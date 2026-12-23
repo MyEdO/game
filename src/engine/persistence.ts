@@ -84,7 +84,7 @@ export const REPORT_DE_COMBATTANT = {
   conditions: { sort: 'etats-persistants' },
   weapons: rencontre(DERIVE), armour: rencontre(DERIVE), items: PERSISTE, encumbrance: rencontre(DERIVE),
   skills: PERSISTE, talents: PERSISTE, loadouts: PERSISTE, activeLoadoutId: PERSISTE, barre: PERSISTE,
-  spells: PERSISTE, sinPoints: PERSISTE, masteredWeapons: PERSISTE, expertConnu: PERSISTE, casier: PERSISTE, contacts: PERSISTE, // CRB 048 l.88 ; DSLF 085 l.11 ; DSLF 050 l.5
+  spells: PERSISTE, sinPoints: PERSISTE, masteredWeapons: PERSISTE, expertConnu: PERSISTE, casier: PERSISTE, revenusInterditsAux: PERSISTE, contacts: PERSISTE, // CRB 048 l.88 ; DSLF 085 l.11 ; Salzenmund 71 l.96 ; DSLF 050 l.5
   castPenalties: PERSISTE,
   activeEffects: PERSISTE, // LDB 46 l.93, CRB 070 l.27
   focus: rencontre('Focalisation en cours d’une incantation de la rencontre'),
@@ -119,7 +119,8 @@ export const REPORT_DE_COMBATTANT = {
   soinRencontreUtilise: { sort: true, entree: false }, // LDB 09 l.260
   perteDePBDansLaRencontre: rencontre(REGLE), // CRB 038 l.17
   dosesDeRencontre: { sort: true, entree: [] }, // LDB 72 l.24, l.30
-  premiersGainsDeRencontre: { sort: true, entree: [] }, // CRB 021 l.624
+  premiersDeRencontre: { sort: true, entree: [] }, // CRB 021 l.624
+  premiersDuJour: PERSISTE, // ADE II 04 l.485, l.503
   prieresDeRencontre: { sort: true, entree: {} }, // LDB 41 l.17
   marquesDeDose: PERSISTE, // LDB 72 l.22, l.28
   dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE,

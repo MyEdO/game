@@ -78,16 +78,16 @@ import { armeLeModeDeTouche, distraireDe, feinteDe, transmetLElanAuRang } from '
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 
 /** Op d'attaque gratuite (Frénésie/talent) — narrowing partagé. */
-import { distanceDeContact } from './monde/footprint';
+import { auContact, distanceDeContact } from './monde/footprint';
 import { type Scene } from './monde/scene';
 import type { IdDIntimidation } from './designations';
 import type { PlayerText } from '../i18n/playerText';
 import { profilDuPorteur } from '../engine/statblock';
 import { fearsBy } from '../engine/skillCombatApps';
 import { valeurDuChefDeGuerre } from './monde/commandTeam';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { type Pt } from './monde/path';
-import { chebyshev, porteeEnCases } from '../engine/grid';
+import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { combatantsWithinRadius, smokeOf } from './monde/combatGeometry';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { cibleDegagee, makeLosMemo, smokeZone } from './monde/lineOfSight';
@@ -211,7 +211,7 @@ export function cibleDEcartDeTaille(scene: Scene | null, battle: BattleState, c:
       !isOutOfAction(t, cat) &&
       !!t.pos &&
       !!c.pos &&
-      distanceDeContact(scene, c, t, cat) <= 1 &&
+      auContact(scene, c, t, cat) &&
       sizeGap(c.size, t.size, cat) >= ecart,
   );
 }
@@ -483,7 +483,7 @@ const vivante = (c: Combatant, cat: Catalogue): boolean => !isInanimate(c) && !t
  *  LDB 85 l.138 ; LDB 85 l.170 ; LDB 85 l.213 ; CRB 115 l.198 ; CRB 115 l.328 */
 export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: Pick<BattleState, 'zones'>, attacker: Combatant, def: ManeuverDef, c: Combatant, cat: Catalogue): 'interdite' | 'range' | 'los' | null {
   if (def.cibleVivante && !vivante(c, cat)) return 'interdite';
-  if (def.ciblage === 'melee') return distanceDeContact(scene, attacker, c, cat) <= 1 ? null : 'range';
+  if (def.ciblage === 'melee') return auContact(scene, attacker, c, cat) ? null : 'range';
   if (def.ciblage !== 'distance' || !attacker.pos || !c.pos) return null;
   const portee = measureMeters(def.range, attacker, cat);
   if (portee != null && distanceDeContact(scene, attacker, c, cat) * sceneMetresPerTile(scene) > portee) return 'range';
@@ -508,7 +508,7 @@ function defenderRoll(tgt: Combatant, defense: ManeuverDef['defense'], cat: Cata
 /** Émet la ZONE (empreinte centre ± rayon, clippée à la scène) que `de` pose, au rendu `rendu` de sa manœuvre — montre
  *  pourquoi plusieurs cibles sont affectées (R7). Émis pour TOUTE manœuvre de zone (ennemi/joueur). */
 function emitAoe(get: Get, de: string, center: Pt, radius: number, rendu: string | undefined): void {
-  const tiles = clampZoneTiles(discTiles(center, radius), get().scene?.dimensions);
+  const tiles = clampZoneTiles(discTiles(center, radius, undefined, echelleDe(get().scene)), get().scene?.dimensions);
   bus.emit(EVT.ANIM_AOE, { de, centre: { ...center }, tiles, ...(rendu ? { rendu } : {}) });
 }
 
@@ -516,28 +516,28 @@ function emitAoe(get: Get, de: string, center: Pt, radius: number, rendu: string
  *  d'impact ou de population) — pure, lue par la résolution (`resolveManeuver`). `chosenTarget` = clic joueur ; absent ou écarté → le plus proche. */
 interface CiblesDeManoeuvre { affected: Combatant[]; center: Combatant | null; blast?: number; radius?: number }
 function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, attacker: Combatant, def: ManeuverDef, chosenTarget: Combatant | undefined, cat: Catalogue): CiblesDeManoeuvre {
-  const mpt = sceneMetresPerTile(scene);
+  const echelle = echelleDe(scene);
   const alive = (c: Combatant) => campOf(c) !== campOf(attacker) && !isOutOfAction(c, cat) && !!c.pos;
   const inPlay = (c: Combatant) => c.id !== attacker.id && !isOutOfAction(c, cat) && !!c.pos; // population SANS camp (`toutAutour`)
-  const nearest = (cands: Combatant[]) => cands.reduce((p, c) => (chebyshev(attacker.pos!, p.pos!) <= chebyshev(attacker.pos!, c.pos!) ? p : c));
+  const nearest = (cands: Combatant[]) => cands.reduce((p, c) => (distanceEntre(echelle, attacker.pos!, p.pos!) <= distanceEntre(echelle, attacker.pos!, c.pos!) ? p : c));
   if (def.ciblage === 'soi') return { affected: [], center: null };
   if (def.ciblage === 'zone') {
-    const rangeTiles = porteeEnCases(measureMeters(def.range, attacker, cat) ?? bonus(effectiveChar(attacker, 'endurance', cat)), mpt);
-    const foes = combatantsWithinRadius(attacker.pos!, rangeTiles, battle.combatants, alive);
-    const center = chosenTarget && alive(chosenTarget) && chebyshev(attacker.pos!, chosenTarget.pos!) <= rangeTiles
+    const rangeTiles = porteeEnCases(measureMeters(def.range, attacker, cat) ?? bonus(effectiveChar(attacker, 'endurance', cat)), echelle);
+    const foes = combatantsWithinRadius(scene, attacker.pos!, rangeTiles, battle.combatants, alive);
+    const center = chosenTarget && alive(chosenTarget) && distanceEntre(echelle, attacker.pos!, chosenTarget.pos!) <= rangeTiles
       ? chosenTarget : foes[0] ?? null; // `foes` est trié par distance (combatantsWithinRadius) → le plus proche d'abord
     if (!center) return { affected: [], center: null };
     // Rayon de Souffle : `blast` résolu contre la CIBLE au centre (« Bonus de Force » → BF de la cible, RAW l.251 ;
     // Vomi « 2 mètres » → littéral, 1 case). Aucune regex `/force/i` — la mesure structurée porte le référent.
-    const blast = porteeEnCases(measureMeters(def.blast, center, cat) ?? 0, mpt);
-    return { affected: combatantsWithinRadius(center.pos!, blast, battle.combatants, alive), center, blast };
+    const blast = porteeEnCases(measureMeters(def.blast, center, cat) ?? 0, echelle);
+    return { affected: combatantsWithinRadius(scene, center.pos!, blast, battle.combatants, alive), center, blast };
   }
   if (def.ciblage === 'adversairesAutour' || def.ciblage === 'toutAutour') {
     // Hurlement fantomatique (LDB 85 l.170) : `toutAutour`, aucun camp ; `adversairesAutour` sert les textes qui
     // DÉSIGNENT le camp (Hurlement de la Bête indomptable, Middenheim 04 l.22). Les vivantes seules : `cibleVivante`.
-    const radius = porteeEnCases(measureMeters(def.range, attacker, cat) ?? 0, mpt);
+    const radius = porteeEnCases(measureMeters(def.range, attacker, cat) ?? 0, echelle);
     const pop = def.ciblage === 'toutAutour' ? inPlay : alive;
-    const affected = combatantsWithinRadius(attacker.pos!, radius, battle.combatants, (c) => pop(c) && !refusDeCibleDeManoeuvre(scene, battle, attacker, def, c, cat));
+    const affected = combatantsWithinRadius(scene, attacker.pos!, radius, battle.combatants, (c) => pop(c) && !refusDeCibleDeManoeuvre(scene, battle, attacker, def, c, cat));
     return { affected, center: null, radius };
   }
   // melee / ranged : cible unique (clic joueur, ou la plus proche pour l'IA/auto) que la manœuvre atteint.
@@ -646,7 +646,7 @@ export function resolveManeuver(
     // Fumée (LDB 85 l.329) : GÉOMÉTRIE moteur (pas un GameOp) ; aucune zone à BE 0.
     const dur = def.fumee ? bonus(effectiveChar(attacker, 'endurance', cat)) : 0;
     if (dur > 0) {
-      const rawTiles = clampZoneTiles(smokeZone(attacker.pos!, center.pos!, blast!), get().scene?.dimensions); // bornée à la carte au site d'écriture
+      const rawTiles = clampZoneTiles(smokeZone(attacker.pos!, center.pos!, blast!, echelleDe(get().scene)), get().scene?.dimensions); // bornée à la carte au site d'écriture
       // z propagé (cf. placeZoneFromOp/combatFlow, zoneAreaTiles §782/#799) : la fumée posée à l'étage du centre
       // ne bloque pas la Ligne de Vue à un autre étage de même (x,y).
       const cz = center.pos!.z;
@@ -1033,7 +1033,7 @@ function etapeDeLaCle(get: Get, mover: Combatant, cle: string): BuiltCascadeStep
     if (!foe) return undefined;
     if (!regleDElanJoue('commandementDuLDB', cat)) return etapeDIntimider(get, mover, 'intimider', [foe], { opposant: foe, test: CALME }, INTIMIDATION, DIFFICULTE_PAR_DEFAUT);
     const depuis = garanti(mover.pos, mover.id, 'case de l’intimidateur');
-    const cibles = [foe, ...foes.filter((c) => c !== foe && c.pos).sort((a, b) => chebyshev(depuis, a.pos!) - chebyshev(depuis, b.pos!))];
+    const cibles = [foe, ...foes.filter((c) => c !== foe && c.pos).sort((a, b) => distanceEntre(echelleDe(get().scene), depuis, a.pos!) - distanceEntre(echelleDe(get().scene), depuis, b.pos!))];
     return etapeDIntimider(get, mover, 'intimider', cibles, { opposant: garanti(membreAuTest(cibles, CALME, 'meilleur', cat), mover.id, 'cibles d’Intimider'), test: CALME }, INTIMIDATION, DIFFICULTE_PAR_DEFAUT, true);
   }
   const camp = cle.slice(CLE_DE_BANDE.length) as Camp;

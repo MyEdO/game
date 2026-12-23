@@ -71,6 +71,9 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly membresVivants: (faction: Id<'faction'>) => number;
   /** La valeur de la bande que forment toutes les compagnies de la faction (`valeurDeLaBande`, noyau). */
   readonly valeurDeLaFaction: (faction: Id<'faction'>) => number;
+  /** Les natures dont répondent les lots que le groupe transporte (`lotsIllicites`, `noyau/carriers.ts`) ; aucune pour une
+   *  autre compagnie. Salzenmund 69 l.35-46 */
+  readonly naturesIllicites: () => readonly string[];
   /** La région à plan la plus proche du lieu (`villeDe`) ; `undefined` : il n'est dans aucune ville. */
   readonly villeDuLieu: (lieu: IdDeLieu) => string | undefined;
   /** Le Contact dont l'évolution se joue (`InterludeState.contactEnJeu`), lu par la Condition `contact`. DSLF 053 l.9 */

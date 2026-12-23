@@ -4110,14 +4110,6 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Les archives de l'Empire volume 2/04 - Un peu de magie.md",
-      "ref": "objets-insolites#1 :: d100|capacité",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Les archives de l'Empire volume 2/04 - Un peu de magie.md",
       "ref": "particularites-et-maledictions#1 :: d100|effet",
       "occurrence": 1,
       "lot": "#1384 B1",
@@ -4166,14 +4158,6 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Les archives de l'Empire volume 2/04 - Un peu de magie.md",
-      "ref": "tableau-des-anneaux#1 :: 01-37|anneau de sort : un anneau de sort fonctionne de la même façon qu'un parchemin et permet à son porteur de lancer un seul sort. contrairement à un parchemin, l'anneau ne se détruit pas une fois qu'il a lancé le sort, et le porteur n'a pas besoin de réussir un test de langue. déterminez le sort contenu dans un anneau de sort avec la même méthode que pour un parchemin. lorsque le porteur lance le sort, l'anneau ne peut plus être utilisé pendant 24 heures. les anneaux de sort sont rares dans l'empire, et sont tous immanquablement appelés l'anneau de volans (comme s'il n'y en avait qu'un), à la grande frustration des sorciers plus avisés, car les techniques nécessaires aux sorciers humains pour fabriquer ces artefacts ont été initialement enseignées sous la supervision de volans.",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Les archives de l'Empire volume 2/04 - Un peu de magie.md",
       "ref": "tableau-des-armes-magiques#1 :: résultat|d100|résultat",
       "occurrence": 1,
       "lot": "#1384 B1",
@@ -4191,14 +4175,6 @@
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Les archives de l'Empire volume 2/04 - Un peu de magie.md",
       "ref": "tableau-des-parchemins#1 :: d100|domaine|ni max|d100|domaine|ni max",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Les archives de l'Empire volume 2/04 - Un peu de magie.md",
-      "ref": "tableau-des-talismans#1 :: d100|capacité",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -14948,14 +14924,6 @@
       "famille": "donnee-en-tete",
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/12 - Artefacts magiques.md",
       "ref": "tableau-d-incantation-imparfaite-de-grimoire#1 :: 01-02|marquer les esprits le sorcier a l'impression que sa tête va exploser de douleur et subit 1d10 + 1 dégâts qui ignorent les points d'armure. cependant, il mémorise immédiatement le sort.",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "donnee-en-tete",
-      "fichier": "Source/Warhammer v4 - Les archives de l'Empire volume 2/04 - Un peu de magie.md",
-      "ref": "tableau-des-anneaux#1 :: 01-37|anneau de sort : un anneau de sort fonctionne de la même façon qu'un parchemin et permet à son porteur de lancer un seul sort. contrairement à un parchemin, l'anneau ne se détruit pas une fois qu'il a lancé le sort, et le porteur n'a pas besoin de réussir un test de langue. déterminez le sort contenu dans un anneau de sort avec la même méthode que pour un parchemin. lorsque le porteur lance le sort, l'anneau ne peut plus être utilisé pendant 24 heures. les anneaux de sort sont rares dans l'empire, et sont tous immanquablement appelés l'anneau de volans (comme s'il n'y en avait qu'un), à la grande frustration des sorciers plus avisés, car les techniques nécessaires aux sorciers humains pour fabriquer ces artefacts ont été initialement enseignées sous la supervision de volans.",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"

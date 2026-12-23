@@ -21,6 +21,9 @@
         }
       ]
     },
+    "grantGroups": [
+      "agitateur"
+    ],
     "source": {
       "book": "livre-de-base",
       "page": 53
@@ -1505,6 +1508,22 @@
     "source": {
       "book": "livre-de-base",
       "page": 94
+    },
+    "avantLesRevenus": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "tirageCommun",
+            "table": {
+              "id": "evenements-de-contrebande"
+            },
+            "cible": "heros"
+          }
+        ]
+      }
     },
     "enGeole": true
   },
@@ -3481,6 +3500,9 @@
     "class": {
       "id": "citadins"
     },
+    "grantGroups": [
+      "agitateur"
+    ],
     "races": [
       "nain",
       "halfling",
@@ -5786,6 +5808,22 @@
       }
     ],
     "coeur": "5e",
+    "avantLesRevenus": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "tirageCommun",
+            "table": {
+              "id": "evenements-de-contrebande"
+            },
+            "cible": "heros"
+          }
+        ]
+      }
+    },
     "enGeole": true
   },
   {

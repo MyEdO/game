@@ -169,14 +169,17 @@ function ecrireLesLignes(get: Get, lignes: readonly LigneDEntretien[]): void {
  *  d'incantation (LDB 46/40) ET buffs de sort à durée en minutes/heures/jours (LDB 47 — cascade #T3).
  *  Appelée par la COUTURE du temps (`purgeSurAvanceDHorloge`, tirée par `avancerLHorloge`) ET par
  *  l'entretien quotidien, sur les porteurs que l'horloge suit (`surLesPorteursDHorloge`).
+ *  `ecoulees`, les minutes de l'avance, disent le jour franchi (`rendreLePremierDegat`).
  *  RENVOIE les dissipations (reprises dans le rapport du jour au franchissement). */
-export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
+export function purgeClockEffects(get: Get, set: Set, ecoulees = 0): LigneDEntretien[] {
   const { gameTime: now } = get();
+  const nouveauJour = dayIndex(now) > dayIndex(now - ecoulees);
   const expiredLog: LigneDEntretien[] = [];
   surLesPorteursDHorloge(get, set, (h) => {
     const purge = purgerLHorlogeDuPorteur(get, set, h, now);
     expiredLog.push(...lignesDEntretien(purge.lignes, h.id));
-    return purge.mute || purge.lignes.length > 0;
+    const rendu = nouveauJour && rendreLePremierDegat(h);
+    return purge.mute || rendu || purge.lignes.length > 0;
   });
   ecrireLesLignes(get, expiredLog);
   return expiredLog;
@@ -212,6 +215,13 @@ function surLesPorteursDHorloge(get: Get, set: Set, geste: (h: Combatant) => boo
     set({ party: [...get().party], compagnies, detenus: gardes, possessions: possessionsDesBetesTouchees(get()) });
     garderSousLeursScenes(get, set, gardees);
   }
+}
+
+/** Au jour neuf, les objets de `h` ignorent de nouveau leur premier Dégât ; rend si l'un l'avait fait. ADE II 04 l.349 */
+function rendreLePremierDegat(h: Combatant): boolean {
+  const uses = (h.items ?? []).filter((it) => it.premierDegatDuJour);
+  for (const it of uses) delete it.premierDegatDuJour;
+  return uses.length > 0;
 }
 
 /** Un contrecoup d'incantation échu à la minute `a`. */
@@ -296,12 +306,23 @@ export function dissipationsEnAttente(get: Get): LigneDEntretien[] {
  *  mer, chantier naval) dissipe ce qui est échu, y compris ceux qui n'appellent PAS `runDailyUpkeep` (le voyage terrestre et la journée de
  *  mer diffèrent l'entretien à la cascade de nuit). Les lignes attendent le prochain bilan. */
 export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): void {
+  rouvrirLesPremiersDuJour(get, set, minutes);
   dissipationsEnAttente(get).push(
-    ...purgeClockEffects(get, set),
+    ...purgeClockEffects(get, set, minutes),
     ...lignesDEntretien(jeterLesVivresPourris(get, set)),
     ...lignesDEntretien(engagerLesRecueillisEchus(get, set)),
     ...lignesDEntretien(avancerLEquipage(get, set, minutes)),
   );
+}
+
+/** Au changement de jour, le premier État ou la première Blessure Critique du jour s'évite de nouveau (`eviterLePremier`).
+ *  ADE II 04 l.485, l.503 */
+function rouvrirLesPremiersDuJour(get: Get, set: Set, minutes: number): void {
+  const { gameTime: now } = get();
+  const porteurs = herosPlaces(get()).filter((h) => h.premiersDuJour);
+  if (dayIndex(now) === dayIndex(now - minutes) || !porteurs.length) return;
+  for (const h of porteurs) delete h.premiersDuJour;
+  set(touchActors(get()));
 }
 
 /** MDG 15 l.204 */

@@ -3,7 +3,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { applyOps } from './ops';
 import { removeActiveEffects } from './conditions';
-import { attachMutation } from './corruption';
+import { attacherLaMutation } from './items';
 import { rollMutation } from '../data/schemas/catalogue/mutations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -174,9 +174,9 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
     expect((c.traits ?? []).some((t) => t.id === 'sang-corrosif')).toBe(false);
   });
 
-  it('chemin CORRUPTION (attachMutation direct) reste PERMANENT : aucun effet porteur, jamais détaché', () => {
+  it('chemin CORRUPTION (attacherLaMutation direct) reste PERMANENT : aucun effet porteur, jamais détaché', () => {
     const c = dummy();
-    attachMutation(c, rollMutation('edoc-phys-nurgle', fixed(4), undefined, catalogue), desDuTest, catalogue);
+    attacherLaMutation(c, rollMutation('edoc-phys-nurgle', fixed(4), undefined, catalogue), desDuTest, [], catalogue);
     expect((c.mutations ?? []).some((m) => m.id === 'sang-acide')).toBe(true);
     expect((c.activeEffects ?? []).some((e) => e.grantedMutation)).toBe(false); // permanent : pas de porteur
     removeActiveEffects(c, () => true, [], catalogue); // aucune expiration ne l'atteint

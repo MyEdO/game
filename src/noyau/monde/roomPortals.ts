@@ -1,6 +1,7 @@
 import {
   edgeOf,
   isWalkable,
+  porteBatieOuverte,
   porteEnJeu,
   structureIsDown,
   wallIsOpen,
@@ -10,9 +11,13 @@ import {
 import { pointDeCase, tileKey, walkComponentAt, walkComponentsFrom, walkNeighbors, type Pt } from './path';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { PorteDuBati } from './bati/portesDuBati';
+import { espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
+import { porteeDuContact } from './footprint';
 import { memoByRefDeps } from './sceneMemo';
 import { aretesA } from './wallIndex';
 import { occupiedRoomIds, roomsByTile } from './rooms';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { parUnitesDeCode } from '../../lib/ordre.mjs';
 
 export type RoomPortalKind = 'passage' | 'door-open' | 'door-closed';
@@ -27,6 +32,13 @@ export interface RoomPortal {
   exterior: boolean;
   from: Pt;
   to: Pt;
+}
+
+/** Une porte du bâti d'une scène au déplacement libre, l'accès que `RoomPortal` est à une arête. */
+export interface PorteBatie {
+  id: string;
+  kind: 'door-open' | 'door-closed';
+  porte: PorteDuBati;
 }
 
 /** Clé d'une ARÊTE dans l'`id` d'un accès. */
@@ -136,8 +148,10 @@ function reachedOnFootFrom(scene: Scene, from: Pt, cat: Catalogue): (p: Pt) => b
 }
 
 /** Accès de pièce qu'un mobile posé en `partyPos` peut emprunter : ceux des pièces qu'il occupe
- *  (`occupiedRoomIds`), et hors de toute pièce, les entrées que sa composante marchable rejoint. */
+ *  (`occupiedRoomIds`), et hors de toute pièce, les entrées que sa composante marchable rejoint. Aucun au déplacement
+ *  libre, dont les accès sont les `portesBatiesAuContact`. */
 export function portalsForParty(scene: Scene, partyPos: Pt, cat: Catalogue = catalogueDuProcessus()): RoomPortal[] {
+  if (scene.deplacement === 'libre') return [];
   const occupiedZoneIds = occupiedRoomIds(scene, [partyPos]);
   if (occupiedZoneIds.size) return portalsFromRooms(scene, occupiedZoneIds, cat);
   // Sorties ACCESSIBLES au groupe. L'environnement de traversée est FIXE ici — aucune case bloquée,
@@ -158,4 +172,12 @@ export function portalsForParty(scene: Scene, partyPos: Pt, cat: Catalogue = cat
       from: portal.to,
       to: portal.from,
     }));
+}
+
+/** Les portes du bâti à portée de contact (`porteeDuContact`) d'un corps posé en `pos` ; aucune sur une grille.
+ *  LDB 62 l.163-164 */
+export function portesBatiesAuContact(scene: Scene, pos: PiedPose, cat: Catalogue = catalogueDuProcessus()): PorteBatie[] {
+  if (scene.deplacement !== 'libre') return [];
+  return espaceDeLaScene(scene, cat).portesAPortee(pos, porteeDuContact(scene) * sceneMetresPerTile(scene))
+    .map((porte) => ({ id: porte.id, kind: porteBatieOuverte(scene, porte) ? 'door-open' : 'door-closed', porte }));
 }
