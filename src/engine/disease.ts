@@ -23,6 +23,7 @@
  */
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import { findTableEntry } from './tables';
 import {
   Combatant,
   Difficulty,
@@ -223,7 +224,7 @@ export const tireSonEpreuve = (id: string, cat: Catalogue): boolean => !!entreeD
 /** L'épreuve que tire la maladie `id` au dé tombé à `total`. Lustria 79 l.111-126 */
 export function epreuveAuDe(id: string, total: number, cat: Catalogue): EpreuveDeMaladie {
   const { entries } = garanti(entreeDe('maladies', id, cat)?.epreuveTiree, id, 'épreuve tirée');
-  const { test: { skill, difficulty } } = garanti(entries.find((e) => total >= e.min && total <= e.max), id, 'rangée de l’épreuve tirée');
+  const { test: { skill, difficulty } } = findTableEntry(entries, total);
   return { sujet: { skill, disease: id }, difficulty };
 }
 
