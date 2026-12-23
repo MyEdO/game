@@ -286,7 +286,7 @@ export function viseeDAction(e: PartieDuRoguelite, h: Heros, action: IdActionAJe
   if (!apercu?.teste) return undefined;
   return {
     competence: testSkillLabel(apercu.teste),
-    cible: apercu.ligne.target,
+    cible: apercu.seuil,
     chances: Math.round(100 * apercu.chances),
   };
 }
