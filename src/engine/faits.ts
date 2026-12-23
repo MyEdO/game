@@ -210,9 +210,9 @@ export interface FaitDeJauge extends FaitSurUneCible {
   genre: 'jauge';
   /** Une jauge du catalogue (`jauges`), ou les Salissures et le sabotage par leur clé. */
   jauge: Designe | 'salissures' | 'sabotage';
-  /** Variation signée réelle ; jamais 0 (la borne se dit par `entreeSansObjet`). */
+  /** Variation signée du fait, jamais 0 : celle d'un facteur au recalcul est la sienne, avant les bornes de la jauge. */
   valeur: number;
-  /** La jauge après le fait. */
+  /** La jauge après le fait, bornée. */
   total: number;
   /** Le facteur de la jauge qui a joué. */
   facteur?: Designe;
@@ -472,7 +472,7 @@ export interface FicheDeSequelle {
 }
 
 /** La séquelle d'un critique sans fiche de Traumatisme, par son libellé en donnée : membre désactivé, plaie qui se
- *  rouvre (`criticals.json`). LDB 18 l.101, l.120, l.179 */
+ *  rouvre (`criticals.json`). LDB 18 l.114, l.120, l.179 */
 export interface MarqueDeCritique {
   marque: string;
 }

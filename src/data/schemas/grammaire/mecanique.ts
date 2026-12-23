@@ -675,7 +675,7 @@ const uneSeuleEcheance = (o: { durationRounds?: unknown; durationMinutes?: unkno
 const ECHEANCE_UNIQUE = { path: ['jusquALaFinDuProchainTour'], message: 'Une op a une seule échéance ; celle au Turn finit avec la rencontre.' };
 
 /** Les bornes d'un `testMod` : les Groupes s'y nomment ou s'y lisent à l'événement, `psych` n'y borne que le contexte `psych`.
- *  LDB 09 l.126 ; DSLF 060 l.49 ; GMB 23 l.23 */
+ *  LDB 09 l.126 ; DSLF 060 l.49 ; GMB 23 l.23 ; HEPG 16 l.42 */
 const verifierLeModDeTest = z.superRefine<Record<string, unknown>>((o, ctx) => {
   const refuser = (champ: string, message: string) => ctx.addIssue({ code: 'custom', path: [champ], message });
   if (o.groupes && o.groupesAdverses) refuser('groupesAdverses', '`groupes` nomme les Groupes visés, `groupesAdverses` les lit à l’événement : l’un ou l’autre');
@@ -683,6 +683,9 @@ const verifierLeModDeTest = z.superRefine<Record<string, unknown>>((o, ctx) => {
   if (!uneSeuleEcheance(o as Parameters<typeof uneSeuleEcheance>[0])) ctx.addIssue({ code: 'custom', ...ECHEANCE_UNIQUE });
   if (o.durationDays !== undefined && (o.durationRounds !== undefined || o.jusquALaFinDuProchainTour)) refuser('durationDays', ECHEANCE_UNIQUE.message);
   if (o.psych && o.contexte !== 'psych') refuser('psych', '`psych` borne un `testMod` de contexte `psych`');
+  if (o.domains && o.contexte !== 'incantation') refuser('domains', '`domains` borne un `testMod` de contexte `incantation`');
+  if (o.saufContexte && o.contexte) refuser('saufContexte', '`contexte` et `saufContexte` s’excluent');
+  if ((o.contexte === 'incantation' || o.saufContexte) && o.unite !== 'dr') refuser('unite', '`contexte: incantation` et `saufContexte` bornent un `testMod` en DR');
 });
 
 const ciblePsyDeGroupe = ref(idDe('groupe', undefined, { nue: true }));
@@ -858,7 +861,7 @@ export const compagnieDeLaPartieSchema = ref(z.string());
 const formuleOuIndice = ouReserve(formuleNommee, nommerNoeud(enumNomme({ [INDICE_TEMPLATE]: 'valeur de l’indice' }), { label: 'valeur de l’indice' }));
 
 /** L'op `jauge`, d'une jauge que tient `porteur`, de toute jauge sans lui. MDG 14 l.143-179 ; MDG 15 l.97-124 */
-const opJaugeDe = (porteur?: 'personnage') => z.union([
+const opJaugeDe = <P extends 'personnage' | undefined = undefined>(porteur?: P) => z.union([
   marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), delta: effetSigneSchema }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }), 'opJaugeDe', 'variation'),
   marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), facteur: facteurDeLaJaugeSchema }).check(raffinementDeCatalogue((lire) => {
     const cat = lire.catalogueLu('jauge');
@@ -2312,12 +2315,16 @@ const DECLARATIONS_D_OPS = {
     groupes: refs('groupe', { min: 1, sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     /** Ceux des adversaires en présence à l'événement, figés en `groupes` (`figerLEvenement`). GMB 23 l.23 */
     groupesAdverses: reserve(z.literal(true).optional()),
+    /** Les incantations dans l'un de ces Domaines (`domaineDuLancement`). HEPG 16 l.42 */
+    domains: refs('domain', { min: 1 }).optional(),
+    /** Tout Test hors de ce contexte. HEPG 16 l.42 */
+    saufContexte: contexteDeTestSchema.optional(),
     /** L'effet durable qui le porte : une seule pose à la fois. MSRC 04 l.211 */
     effet: effetDurableSchema.optional(),
     durationDays: formulaSchema.optional(),
     ...champsDuModExecute,
     ...CHAMPS_D_ECHEANCE,
-  }, { ...META_D_ECHEANCE, contexte: { label: "contexte du Test", hint: "Absent : tout Test" }, psych: { label: "Traits Psychologiques résistés", hint: "Absent : tout Trait Psychologique", texte: { regime: "technique" } }, op: { label: "opération"  }, amount: { label: "quantité" }, characteristic: { label: "caractéristique" }, movementOnly: { label: "Mouvement uniquement" }, sense: { label: "sens"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, skills: { label: "Compétences visées" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, exceptSkills: { label: "Compétences exclues" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, attaque: { label: "Tests d’attaque seuls" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, groupes: { label: "envers les groupes", texte: { regime: "technique" } }, groupesAdverses: { label: "envers les Groupes des adversaires en présence" }, effet: { label: "effet durable" }, durationDays: { label: "durée en jours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, duBras: { label: "Tests du bras" }, weaponHand: { label: "main de l’arme"  } }, verifierLeModDeTest),
+  }, { ...META_D_ECHEANCE, contexte: { label: "contexte du Test", hint: "Absent : tout Test" }, psych: { label: "Traits Psychologiques résistés", hint: "Absent : tout Trait Psychologique", texte: { regime: "technique" } }, op: { label: "opération"  }, amount: { label: "quantité" }, characteristic: { label: "caractéristique" }, movementOnly: { label: "Mouvement uniquement" }, sense: { label: "sens"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, skills: { label: "Compétences visées" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, exceptSkills: { label: "Compétences exclues" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, attaque: { label: "Tests d’attaque seuls" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, groupes: { label: "envers les groupes", texte: { regime: "technique" } }, groupesAdverses: { label: "envers les Groupes des adversaires en présence" }, domains: { label: "Domaines du lancement", hint: "Absents : tout Domaine", texte: { regime: "technique" } }, saufContexte: { label: "sauf dans le contexte", hint: "Exclusif du contexte" }, effet: { label: "effet durable" }, durationDays: { label: "durée en jours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, duBras: { label: "Tests du bras" }, weaponHand: { label: "main de l’arme"  } }, verifierLeModDeTest),
   incomingAttackMod: nommerChamps(z.strictObject({
     op: z.literal('incomingAttackMod'),
     mode: porteeDAssautSchema,
@@ -2711,8 +2718,10 @@ type OpPosePsy = z.output<typeof posePsyExecutee>;
 type ChargeDOp = SortiesDOps<Regimes>[Exclude<keyof DeclarationsDOps, 'beginPsych' | 'grantPsychTrait' | 'removePsychTrait'>];
 type ChargePsyExecutee = OpPosePsy | OpAvecCibleExecutee<SortiesDOps<Regimes>['grantPsychTrait' | 'removePsychTrait']>;
 
-/** Sortie des charges strictes et des formes de Cible construites à l’exécution. */
-export type GameOp = FermerOp<ChargeDOp, false> | ChargePsyExecutee | SuspensionDeTalentsPassive;
+type OpJaugeDuNavire = AlternativesStrictes<z.output<ReturnType<typeof opJaugeDe<undefined>>>>;
+
+/** Sortie des charges strictes et des formes de Cible construites à l’exécution, et l'op `jauge` d'une feuille du navire. */
+export type GameOp = FermerOp<ChargeDOp, false> | OpJaugeDuNavire | ChargePsyExecutee | SuspensionDeTalentsPassive;
 
 type ModDesBlessures = Extract<SortiesDOps<Regimes>['attrMod'], { attr: 'wounds' }>;
 type ChargePassiveDesBlessures = z.output<typeof modDesBlessuresPassifSchema>;
@@ -2733,7 +2742,7 @@ export type OpPassive = FermerOp<Exclude<ChargeDOp, ChargesAScission | ChargesHo
  *  (`GameOpAuteur`), une op de navire ni `attaquesSubies` ne s'écrit. #5663 #5676 */
 type GameOpDeToutesLesCharges = Exclude<FermerOp<SortiesDOps<Record<never, never>>[keyof DeclarationsDOps], true>, { op: NomsDesClasses['marqueursDeCombat'] }>;
 type ListesDuNavire = FermerOp<{ [K in keyof DeclarationsDuNavire]: AlternativesStrictes<z.output<DeclarationsDuNavire[K]>> }[keyof DeclarationsDuNavire], true>;
-type GameOpDeSceneAuteur = Exclude<GameOpDeToutesLesCharges, { op: keyof DeclarationsDuNavire | OpsRefusees<typeof REGIMES_DE_SCENE> }> | ListesDuNavire;
+type GameOpDeSceneAuteur = Exclude<GameOpDeToutesLesCharges, { op: keyof DeclarationsDuNavire | OpsRefusees<typeof REGIMES_DE_SCENE> }> | ListesDuNavire | OpJaugeDuNavire;
 /** L'op d'auteur des listes jouées une fois par héros visé (`REGIMES_DES_HEROS_VISES`) : ni charge de scène, ni op du
  *  groupe, ni différée, qu'aucune liste d'auteur hors d'elles ne joue (la différée d'un consommable :
  *  `FlowDeConsommableAuteur`), ni téléportation ni rebond, que seul le sort joue (sa famille, `mecaniqueDe`). #5663 #5676
@@ -4117,6 +4126,8 @@ export const effectTriggerSchema = enumNomme({
   /** Le PORTEUR vient d'utiliser l'objet qui porte l'effet, et lui seul (`utiliserLObjetPorte`) : un usage payé (`payerLUsage`), ou, une fois par
    *  combat, l'arme qui attaque et la protection qui encaisse (`objetsEnCombat`). ADE II 04 l.162, l.169, l.212 */
   onObjetUtilise: 'En utilisant l’objet',
+  /** Le PORTEUR vient de gagner de la Corruption (`gainCorruption`). HEPG 16 l.23 */
+  onGainDeCorruption: 'En gagnant un Point de Corruption',
 });
 
 

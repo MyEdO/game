@@ -240,12 +240,12 @@ export const membresDeLaCompagnieDuGroupe = (s: EtatDesCompagnies): Combatant[] 
 /** Ce que lit un interlude de ses participants. */
 export type EtatDesParticipants = Pick<Jeu, 'party' | 'detenus' | 'compagnieDuGroupe'>;
 
-/** Les détenus de la compagnie du groupe. */
-const detenusDuGroupe = (s: Pick<Jeu, 'detenus' | 'compagnieDuGroupe'>): Combatant[] =>
-  s.detenus.flatMap((d) => (d.compagnie === s.compagnieDuGroupe ? [d.heros] : []));
+/** Les détenus de la compagnie du groupe, ceux qu'elle a détachés compris (`gages.detacheDe`). */
+export const detenusDuGroupe = (s: Pick<Jeu, 'detenus' | 'compagnieDuGroupe'>): Jeu['detenus'] =>
+  s.detenus.filter(({ heros, compagnie }) => compagnie === s.compagnieDuGroupe || heros.gages?.detacheDe === s.compagnieDuGroupe);
 
 /** Les héros de l'interlude du groupe : le groupe engagé, puis les détenus de sa compagnie. DSLF 093 l.5 ; DSLF 094 l.5 */
-export const herosDeLInterlude = (s: EtatDesParticipants): Combatant[] => [...s.party, ...detenusDuGroupe(s)];
+export const herosDeLInterlude = (s: EtatDesParticipants): Combatant[] => [...s.party, ...detenusDuGroupe(s).map((d) => d.heros)];
 
 /** Le héros `heroId` est-il détenu ? */
 export const estDetenu = (s: Pick<Jeu, 'detenus'>, heroId: string): boolean => s.detenus.some((d) => d.heros.id === heroId);
@@ -253,7 +253,7 @@ export const estDetenu = (s: Pick<Jeu, 'detenus'>, heroId: string): boolean => s
 /** Ce que désigne `IdDeMembre`, l'argument des verbes hors scène : les membres de la compagnie du groupe, puis ses
  *  détenus. */
 export const membresEtDetenusDuGroupe = (s: EtatDesCompagnies & Pick<Jeu, 'detenus'>): Combatant[] =>
-  [...membresDeLaCompagnieDuGroupe(s), ...detenusDuGroupe(s)];
+  [...membresDeLaCompagnieDuGroupe(s), ...detenusDuGroupe(s).map((d) => d.heros)];
 
 /** Les héros qu'un verbe hors scène désigne : le groupe engagé en combat, hors combat les membres de la compagnie du
  *  groupe (`membresDeLaCompagnieDuGroupe`). MyEdO/game#5251 */

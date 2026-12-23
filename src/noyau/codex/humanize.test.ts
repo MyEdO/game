@@ -82,12 +82,12 @@ describe('humanize — registre JOUEUR', () => {
     expect(humanizeFormula({ charOf: 'endurance' }, CAT)).toBe('la Endurance');
     expect(humanizeFormula({ dice: { n: 1, sides: 10, plus: 2 } }, CAT)).toBe('1d10+2');
     expect(humanizeFormula(5, CAT)).toBe('5');
-    // AA 07 l.113, LDB 18 l.88
+    // AA 07 l.113, LDB 18 l.110
     expect(humanizeFormula({ minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } }, CAT))
       .toBe('1d10 + le Bonus d’Endurance × -1 (minimum de 1)');
   });
 
-  it('une op à durée propre DIT sa durée, borne comprise (AA 07 l.113, LDB 18 l.88)', () => {
+  it('une op à durée propre DIT sa durée, borne comprise (AA 07 l.113, LDB 18 l.110)', () => {
     const DUREE: Formula = { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } };
     expect(humanizeOp({ op: 'maxWeaponHands', hands: 1, durationRounds: DUREE } as GameOp, CAT))
       .toBe('ne peut manier que des armes à 1 main pendant 1d10 + le Bonus d’Endurance × -1 (minimum de 1) Rounds');
@@ -274,6 +274,14 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     const op: GameOp = { op: 'skillDRBonus', skill: { id: 'calme' }, milieux: [FORET, PRAIRIE], bonus: 2 };
     expect(dit(op)).toBe('gagne +2 DR aux Tests de Calme (terrains : Forêt ou Prairie)');
     expect(opRow(op, undefined, CAT_DES_OPS)).toMatchObject({ t: 'ref', category: 'skills', id: 'calme', badge: '+2 DR (terrains : Forêt ou Prairie)' });
+  });
+
+  it('testMod : le contexte du Test, ses Domaines, et le contexte excepté', () => {
+    const cat = catalogueDeTest({ 'domains.json': [{ id: 'feu', type: 'domains', label: 'Feu', desc: '', source }, { id: 'ombres', type: 'domains', label: 'Ombres', desc: '', source }] });
+    const portee = (champs: object) => humanizeOp({ op: 'testMod', amount: -1, unite: 'dr', ...champs } as GameOp, cat).replace(/^.*?aux Tests/, 'aux Tests');
+    expect(portee({ contexte: 'incantation', domains: ['feu', 'ombres'] })).toBe('aux Tests pour incanter un Sort (Feu ou Ombres)');
+    expect(portee({ contexte: 'incantation' })).toBe('aux Tests pour incanter un Sort');
+    expect(portee({ saufContexte: 'incantation' })).toBe('aux Tests, sauf pour incanter un Sort');
   });
 
   it('un compte s’accorde, jamais le pluriel-code « (s) »', () => {

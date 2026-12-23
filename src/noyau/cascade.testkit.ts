@@ -20,6 +20,7 @@ import { lignesDe } from '../engine/modLine.testkit';
 import type { TestDesigne } from '../engine/skills';
 import type { IdDeCombattant } from './designations';
 import { findEffectTableById } from '../data/effectTables';
+import { lesDesA } from './battleRng.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
@@ -120,6 +121,9 @@ export function jetSansEffet(tableId: string): number {
   if (n === undefined) throw new Error(`${tableId} : aucune rangée sans effet`);
   return n;
 }
+
+/** Le geste `corps`, chaque d100 tombé sur la rangée sans effet du tableau des événements d'interlude. LDB 22 */
+export const sansEvenementDInterlude = (corps: () => void): void => lesDesA(5, jetSansEffet('tableau-des-evenements'), corps);
 
 /** Pose, sur chaque dé de table non tombé dont les rangées déclarent leurs effets (une table d'effets du catalogue), la
  *  rangée sans effet de sa table (`rangeeSansEffet`) ; le dé d'une autre table, ou d'une table dont chaque rangée a son
