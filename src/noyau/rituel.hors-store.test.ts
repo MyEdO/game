@@ -165,7 +165,7 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02
 
   it.each([[false, 33], [true, 28]])('sous la règle à %s, il s’ouvre après toutes les tables de l’Imparfaite, « Incanter » fermé par celle-ci, puis rouvert quand ses Rounds sont passés', (vdm, majeure) => {
     const { banc } = commencer({ vdm });
-    expect(focaliserEnPerdantLesMots(banc, 98, majeure)).toEqual(['tableDIncantationImparfaite', 'tableDIncantationImparfaite', 'incantationImparfaite']);
+    expect(focaliserEnPerdantLesMots(banc, 98, majeure)).toEqual(['tableDIncantationImparfaite', 'tableDIncantationImparfaite', 'incantationImparfaite', 'operationsDe']);
     expect(offre(banc, 'incanter').refus).toMatchObject({ motif: 'incantationBloquee' });
     expect(banc.getState().pendingCascade!.participants.filter((e) => e.kind === 'tourDuRituel')).toHaveLength(2);
     const restants = heros(banc).castPenalties![0]!.roundsLeft!;

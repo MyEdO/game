@@ -11,7 +11,8 @@ import { catalogueSpecs, estSpecialisable, idsDe, idsDeLaSousListe } from '../ca
 import { entreeOuverte } from '../catalogue/marqueurs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from './sousListes';
-import { conditionSchema, famillesConstruites, gameOpSchema, hasConditionSchema, hasWhatSchema, tablesDeCiblesSchema } from './mecanique';
+import { conditionSchema, famillesConstruites, gameOpSchema, hasConditionSchema, hasWhatSchema } from './mecanique';
+import { tablesDeCiblesSchema } from './valeurs';
 import { descendre, ouverts, pasDeDonnee } from './descente';
 import { valeursDe } from './meta';
 import { DEFS_DE_DOCUMENT } from '../validate';

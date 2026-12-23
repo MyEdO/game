@@ -12,13 +12,13 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items';
-import { battleRng, seedBattleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { echoirLesEffets, echuAHorloge, hasCondition } from '../engine/conditions';
 import { alcoholFailures, dessouler, porteurDIvresse } from '../engine/drunkenness';
 import { testValue } from '../engine/skills';
 import { hasTrait } from '../engine/traits/dispatch';
 import { applierDe } from './cascade';
-import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { enregistrerEntree } from '../data/atelierDuCodex';
 import { entreesDeLaCategorie } from '../data/schemas/catalogue/atelier';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
@@ -95,19 +95,21 @@ describe('belladone (LDB 72 l.18) — Test au boire RESTREINT au buveur, sommeil
 });
 
 describe('mystracine (LDB 71 l.33) — durée « 1d10 × 10 minutes » bakée, purge à l’échéance', () => {
-  it('pose les testMod char-qualifiés à durée d’horloge, dissipés après 100 min max', () => {
+  it('pose les testMod char-qualifiés à la durée que dit son d10, dissipés à cette échéance', () => {
     const h = hero('h1');
     giveItem(h, 'mystracine', 'mys1');
     banc.setState({ party: [h] });
     banc.getState().utiliserLObjet('mys1');
+    const pris = banc.getState().gameTime;
+    expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(3)), 'le d10 de la durée passe par la porte (#7587)').toBe('valeurLieeDe');
     const p = banc.getState().party.find((c) => c.id === 'h1')!;
     const fx = (p.activeEffects ?? []).filter((e) => e.testModChar);
     expect(fx).toHaveLength(5); // +10 E/FM, −10 Ag/I/Int (LDB 71 l.33)
     for (const e of fx) {
       expect(e.label).toBe('Mystracine');
-      expect(e.duration.scale).toBe('clock');
+      expect(e.duration).toEqual({ scale: 'clock', until: pris + 30 });
     }
-    banc.getState().avancerLeTemps(101); // 1d10×10 ≤ 100 min
+    banc.getState().avancerLeTemps(31);
     expect((banc.getState().party.find((c) => c.id === 'h1')!.activeEffects ?? []).filter((e) => e.testModChar)).toHaveLength(0);
   });
 });
@@ -220,9 +222,8 @@ describe('difficulté de consommation (TAV 16 l.17, l.53, l.61, l.71, l.77 ; MDG
 });
 
 describe('bière naine et mauvaise bière (TAV 16 l.25 ; TAV 17 l.11)', () => {
-  /** Boit l'objet `id`, chaque Test d'alcool jeté sur la graine 14, sa suite jouée sur la graine `suite` ;
-   *  rend le nombre de Tests joués. */
-  function boire(id: string, suite = 14): number {
+  /** Boit l'objet `id`, chaque Test d'alcool jeté sur la graine 14 ; rend le nombre de Tests joués. */
+  function boire(id: string): number {
     const h = buveur('h1');
     giveItem(h, id, 'chope');
     banc.setState({ party: [h] });
@@ -231,7 +232,6 @@ describe('bière naine et mauvaise bière (TAV 16 l.25 ; TAV 17 l.11)', () => {
     for (; banc.getState().pendingTest?.sujet?.skill?.id === 'resistance-a-l-alcool'; tests++) {
       seedBattleRng(14);
       banc.getState().jetLancer('test');
-      seedBattleRng(suite);
       banc.getState().jetValider('test');
     }
     return tests;
@@ -241,10 +241,9 @@ describe('bière naine et mauvaise bière (TAV 16 l.25 ; TAV 17 l.11)', () => {
     expect(boire('biere-naine-pinte')).toBe(3);
   });
 
-  it.each([[7, true], [2, false]])('mauvaise bière, risque sur la graine %i : exposé à la Courante galopante %s', (graine, expose) => {
-    seedBattleRng(graine);
-    expect(battleRng().int(1, 10) === 1).toBe(expose);
-    expect(boire('biere-mauvaise', graine)).toBe(1);
+  it.each([[1, true], [2, false]])('mauvaise bière, son d10 à %i : exposé à la Courante galopante %s', (face, expose) => {
+    expect(boire('biere-mauvaise')).toBe(1);
+    avanceEtapeCascade(banc.getState, () => face);
     expect(banc.getState().pendingCascade?.participants.some((p) => p.id === 'infection-h1-contagion-courante-galopante') ?? false).toBe(expose);
   });
 });

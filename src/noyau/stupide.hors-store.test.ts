@@ -19,7 +19,6 @@ import { mountMovement } from './mount';
 import { seedBattleRng } from './battleRng';
 import { attacherLaMutation } from '../engine/items';
 import { mutationById } from '../data/mutations';
-import { makeRNG } from '../engine/dice';
 import { setCadence, type Cadence } from '../engine/cadence';
 import { testScene } from '../scenes/test-fixture';
 import { scenario } from '../scenes/test-scenarios/entrainement';
@@ -50,7 +49,7 @@ const estHeros = (p: Porteur) => p.startsWith('heros');
 /** Un héros Stupide par la mutation Crétin (EDO, `grantTrait` stupide), le chemin d'un héros réel. */
 function herosCretin(): Combatant {
   const h = heroDuDuel();
-  attacherLaMutation(h, mutationById('cretin')!, makeRNG(1), []);
+  attacherLaMutation(h, mutationById('cretin')!, [], []);
   return h;
 }
 

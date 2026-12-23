@@ -171,7 +171,7 @@ function jouerLePilote(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie,
 export function recompenserLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie, recompense: TermeDeBareme): void {
   const membres = effectifDeLaCompagnie(get(), compagnie).map((h) => h.id);
   const { lignes } = jouerLesOpsDuMonde(get, set, [{ op: 'px', amount: recompense }], {
-    label: compagnieParId(get(), compagnie)?.label, rng: battleRng(),
+    label: compagnieParId(get(), compagnie)?.label,
     referent: () => (membres.length ? membreParId(get(), membres[0]) : undefined), heros: () => membres,
   });
   get().ecrireAuJournal(lignes);

@@ -279,7 +279,7 @@ function resoudreLaFouille(
 ): { applique: Applique; dejaDites?: true } {
   const avant = new Set((hero.items ?? []).map((i) => i.uid));
   const depuis = get().gameTime;
-  const { applique } = appliquerIssueActivite(get, hero, def, spec, roll);
+  const { applique } = appliquerIssueActivite(get, set, hero, def, spec, roll);
   set(touchActors(get()));
   const voyageurs: VoyageursDuTrajet = porteurDuFlow(get(), hero.id) ?? 'groupe';
   if (def.poursuite) {

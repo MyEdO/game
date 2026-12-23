@@ -33,7 +33,7 @@ export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Co
   if (!heros.length) return [];
   const source = ev.id ? { source: ev.id } : {};
   const { reste, lignes } = jouerLesOpsDuMonde(get, set, ev.ops, {
-    label: ev.label, rng: battleRng(), referent: () => heros[0], heros: () => heros.map((h) => h.id), ...source, ...(bete ? { bete } : {}),
+    label: ev.label, referent: () => heros[0], heros: () => heros.map((h) => h.id), ...source, ...(bete ? { bete } : {}),
   });
   const sortie: Applique = [...lignes];
   if (bete !== undefined && reste.length) {

@@ -17,7 +17,8 @@ import { clampTarget, evaluateTest, reverseRoll, cibleDuTest } from '../engine/t
 import { applyOps } from '../engine/ops';
 import { desDuTest } from '../engine/dice.testkit';
 import { volatileCharLines } from '../engine/characteristics';
-import { traumaAvecConvalescence, dechirureFractureFicheId } from '../engine/trauma';
+import { dechirureFractureFicheId } from '../engine/trauma';
+import { traumaAuxDes } from '../engine/trauma.testkit';
 import { inexplique } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { engage } from '../engine/engagement';
@@ -368,7 +369,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
    * compte, et leur ligne doit porter le nom de SON octroyeur, jamais un libellé de famille partagé.
    */
   it('POOL non-cumul : buff ET séquelle sortent de la base en lignes DISTINCTES, cible intacte', () => {
-    const trauma = traumaAvecConvalescence(dechirureFractureFicheId('fracture', 'majeur', 'corps'), { be: 3, d10: 5 }, 'corps');
+    const trauma = traumaAuxDes(dechirureFractureFicheId('fracture', 'majeur', 'corps'), { be: 3, d10: 5 }, 'corps');
     const belier = { label: 'Bélier', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [], resolveChar: 'force' } as never;
     const a = combatant({
       id: 'A', weapons: [belier], traumas: [trauma] as never,

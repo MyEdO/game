@@ -131,7 +131,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     const { e, groupe, restes, autres, depart, auHameau, r } = derouteOu(({ e, idsDuGroupe, groupe, restes }) => {
       gagnerEnRoute(e, 40);
       const [perdu, ...autres] = idsDuGroupe;
-      for (const { c } of groupe()) c.fate = c.id === perdu ? 0 : 99;
+      for (const { c } of groupe()) c.fate = c.id === perdu ? 0 : 5;
       jusquAuDernier([e.heros(perdu)!]);
       return { autres, depart: sous(groupe()) - 40 * PA_PER_CO, auHameau: bourses(restes()) };
     }, ({ groupe }, { fin }, { autres }) => fin === 'defaite' && groupe().length === autres.length);

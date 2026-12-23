@@ -11,6 +11,7 @@ import { charDRBonusOf } from '../engine/ops';
 import type { CastResult } from '../engine/magic';
 import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
+import { draineEtapes } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -24,6 +25,7 @@ function lancer(domaine: string, sortId: string, cast: boolean): Combatant {
   const w = { ...herosDeScenario(idsDeTest, 'sorcier'), groups: ['skaven'], talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }] } as Combatant;
   banc.setState({ party: [w] });
   applyCast(banc.getState, banc.setState, w, [w], findSpellById(sortId)!, jet(cast), false);
+  draineEtapes(banc.getState);
   return banc.getState().party.find((h) => h.id === w.id)!;
 }
 

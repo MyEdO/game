@@ -187,7 +187,7 @@ describe('l’anneau à trois usages, au Sort de sa fiche', () => {
 
 describe('le tirage de ce que porte l’anneau', () => {
   it('le Sort suit les deux jets de la table des parchemins (l.402, l.465)', () => {
-    expect(tirerLeSort({ table: { id: TABLE } } as never, makeRNG(4), CAT)).toBe(SORT_NOIR);
+    expect(tirerLeSort({ table: { id: TABLE } } as never, () => 1, CAT)).toBe(SORT_NOIR);
   });
   it('la Créature sort du Tableau de créature aléatoire (l.468)', () => {
     const h = porteur(objet(ANNEAU, SORT));

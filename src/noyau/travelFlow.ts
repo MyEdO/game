@@ -77,8 +77,8 @@ import {
 import { bonus } from '../engine/characteristics';
 import { joursDeVivres, vivresAssuresParmi } from '../engine/provisions';
 import { nourrisAuSite } from './milieuxDeLaCarte';
-import { mountIncidentEffects} from '../engine/travelTables';
-import { jouerFlowEntier, applyEffectsLoot } from './combatEffects';
+import { mountIncidentEffects } from '../engine/travelTables';
+import { jouerFlowEntier, applyEffectsLoot, revealPurpose } from './combatEffects';
 import { declareDisease } from '../engine/disease';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -115,7 +115,7 @@ import {
   voyageursDuMeta,
   type TrajetDEtape,
 } from './voyageursDuTrajet';
-import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
+import { WORLD_STEP_OWNER, type CascadeStep, type Cloture, type PendingCascade, type Suite } from './pendings';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';
 import {
@@ -1199,10 +1199,19 @@ function forcedPaceBeastLines(animaux: ForcedPaceAnimalOutcome[]): EntreeDuJourn
   }));
 }
 
-/** Le véhicule du trajet et ses occupants subissent la rangée `id`, `avant` ses entrées déjà dites, et la chaîne de
- *  Conduite se clôt sur le reste de `journee`. EDOC 07 l.266-286 */
-function subirLeProbleme(get: Get, set: Set, id: string, journee: NonNullable<LandDayContext['forcedPaceResult']>, avant: readonly EntreeDuJournal[]) {
-  return finalizeForcedPace(get, set, journee, infligerLeProbleme(get, set, id, get().party.filter((h) => !h.dead && !h.outOfRencontre), avant));
+/** Le véhicule du trajet et ses occupants subissent la rangée `id`, `avant` ses entrées déjà dites ; ses dés tombés, la
+ *  chaîne de Conduite se clôt sur le reste de `journee` (`cloreLePasDeCourse`), puis `suite`. EDOC 07 l.266-286 */
+function subirLeProbleme(get: Get, set: Set, id: string, journee: NonNullable<LandDayContext['forcedPaceResult']>, avant: readonly EntreeDuJournal[], suite: Suite) {
+  const applique = infligerLeProbleme(get, set, id, get().party.filter((h) => !h.dead && !h.outOfRencontre), avant);
+  return { applique, suite: [{ verbe: 'cloreLePasDeCourse', journee }, ...suite] satisfies Suite };
+}
+
+/** Clôt la chaîne de Conduite du jour une fois tombés les dés d'un Problème de véhicule : ses étapes suivent celle qui les
+ *  portait. EDOC 07 l.266-286 */
+function cloreLePasDeCourse(get: Get, set: Set, { journee }: Extract<Cloture, { verbe: 'cloreLePasDeCourse' }>): void {
+  const { applique, insert } = finalizeForcedPace(get, set, journee, []);
+  applique.forEach((l) => get().ecrireAuJournal(l));
+  insert?.forEach((etape) => pushStep(set, etape, revealPurpose('travelDay', false)));
 }
 
 /** Le CONDUCTEUR d'un attelage forcé et son Soutien, quand aucune étape ne le fait désigner : `conducteur` s'il tient
@@ -1511,7 +1520,7 @@ export const TABLES = {
       if (!tiree) return;
       const journee = journeeDuPasDeCourse(step);
       const { subie, aMaitriser, dites } = suiteDuProbleme(get, tiree.id);
-      if (!aMaitriser) return subirLeProbleme(get, set, subie, journee, dites);
+      if (!aMaitriser) return subirLeProbleme(get, set, subie, journee, dites, step.meta?.apresSuite ?? []);
       const driver = forcedPaceDriver(get, hero);
       const reprise = driver && monoStep({
         id: `${step.id}-control`, kind: 'rythmeForceATerreControle', icon: 'voyage/charrette',
@@ -1521,7 +1530,7 @@ export const TABLES = {
         meta: { ...journee, nonMaitrise: subie },
       }, get().catalogue);
       return reprise ? { applique: dites, insert: [reprise] }
-        : subirLeProbleme(get, set, subie, journee, [...dites, entreeDeRefus(refusPersonneNePeutTenter(CONDUITE_D_ATTELAGE))]);
+        : subirLeProbleme(get, set, subie, journee, [...dites, entreeDeRefus(refusPersonneNePeutTenter(CONDUITE_D_ATTELAGE))], step.meta?.apresSuite ?? []);
     },
     /** EDOC 07 l.284 */
     rythmeForceATerreControle: (get, set, step) => {
@@ -1529,9 +1538,10 @@ export const TABLES = {
       const journee = journeeDuPasDeCourse(step);
       return step.result.success
         ? finalizeForcedPace(get, set, journee, [])
-        : subirLeProbleme(get, set, String(garanti(step.meta?.nonMaitrise, step.id, 'rangée subie')), journee, []);
+        : subirLeProbleme(get, set, String(garanti(step.meta?.nonMaitrise, step.id, 'rangée subie')), journee, [], step.meta?.apresSuite ?? []);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  clotures: { cloreLePasDeCourse },
   famillesTirables: [tablesDeMeteo, tableDesProblemes],
   interruptionsDePeril: {
     // PROTOCOLE DE REPRISE TERRESTRE : les effets d'un péril interrompant ne s'appliquent PAS tout de
