@@ -187,11 +187,11 @@ export function refusDAccesDuPreneur(s: JeuDExploration, acces: Pick<OffrePrise,
   return refusDAcces(acces, preneur ? ccDuHeros(s, garanti(placeDuHeros(s, preneur.id), preneur.id, 'place du preneur')) : conditionCtxDe(s));
 }
 
-/** Refus du `preneur` imposé au premier Test de `flow` : sa Compétence, qu'il ne peut pas tenter (`peutTenter`) ; `null`
- *  sans Test ou quand il le peut. PUR. LDB 09 l.30 */
+/** Refus du `preneur` imposé au premier Test de `flow` qu'il jette seul (sans `chacun`) : sa Compétence, qu'il ne peut pas
+ *  tenter (`peutTenter`) ; `null` sans Test ou quand il le peut. PUR. LDB 09 l.30 */
 function refusDuPreneur(preneur: Combatant, flow: Flow, cat: Catalogue): RaisonDuRefus | null {
   let skill: FlowTest['skill'];
-  walkFlow(flow, (n) => (n.kind === 'test' ? ((skill = n.test.skill), 'stop') : undefined));
+  walkFlow(flow, (n) => (n.kind === 'test' && !n.test.chacun ? ((skill = n.test.skill), 'stop') : undefined));
   return skill && !peutTenter(preneur, { skill }, cat) ? refusNePeutTenter(preneur, { skill }) : null;
 }
 

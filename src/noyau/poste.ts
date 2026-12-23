@@ -15,7 +15,7 @@ import type { CrewRoleData, ShipStationData } from '../data';
 import { BENCHED } from './shipCrew';
 
 /** Identité assignable commune : ce qu'il faut pour NOMMER une ligne et l'ouvrir au Codex. L'`icon` est
- *  optionnelle (absente pour un rôle d'équipage). Les Compétences que le poste met en jeu restent au
+ *  optionnelle (absente pour une station). Les Compétences que le poste met en jeu restent au
  *  catalogue, que lisent les RÉSOLVEURS (`crewRoleValue`, `stageAssignmentFromRoles`). La PROSE n'est pas
  *  ici : le libellé de chaque ligne est un déclencheur `CodexRef` qui rend le verbatim depuis le
  *  catalogue, par id. */
@@ -36,9 +36,9 @@ export function stationAsPoste(s: ShipStationData): Poste {
   return { id: s.id, label: s.label };
 }
 
-/** Rôle d'équipage (`crewRoles`, MDG 14) → Poste ; pas d'icône. */
+/** Rôle d'équipage (`crewRoles`, MDG 14) → Poste. */
 export function crewRoleAsPoste(r: CrewRoleData): Poste {
-  return { id: r.id, label: r.label };
+  return { id: r.id, label: r.label, icon: r.icon };
 }
 
 /**
@@ -49,7 +49,7 @@ export function crewRoleAsPoste(r: CrewRoleData): Poste {
  * vient de `BENCHED` — source unique de la valeur.
  */
 export function reposAsPoste(): Poste {
-  return { id: BENCHED, label: 'Repos' };
+  return { id: BENCHED, label: 'Repos', icon: 'navigation/repos' };
 }
 
 /**

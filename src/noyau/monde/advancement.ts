@@ -175,8 +175,6 @@ export interface AdvancementView {
   targets: CareerTarget[];
   /** Coût d'un changement vers une carrière donnée (id, sélecteur), Classe comprise. LDB 07 l.144 ; CRB 048 l.72 */
   changeCostFor: (careerId: string) => number;
-  /** Refus du changement vers le premier niveau (`rangDEntree`) d'une carrière donnée (sélecteur) — celui que rend `changerDeCarriere`. */
-  refusChangementVers: (careerId: string) => RaisonDuRefus | null;
   /** Refus de TOUTE dépense de PX dans l'état courant (`refusDepensePx`), ou `null`. */
   refus: RaisonDuRefus | null;
   /** Refus d'une dépense de `cost` PX : `refus`, sinon PX insuffisants, sinon `null`. */
@@ -363,22 +361,36 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     talents,
     targets,
     changeCostFor,
-    refusChangementVers: (careerId: string) => refusDuChangementDeCarriere(s, hero, careerId, rangDEntree(careerId, cat), completed),
     refus,
     refusPx,
   };
 }
 
-/** Les autres carrières offertes (`careersForSpecies`) au premier niveau, rangées par Classe. La vue chiffre et refuse le changement
- *  exactement comme le geste. Les retours et sauts de la carrière actuelle sont déjà dans ses `targets`. */
+/** Les niveaux de la carrière `career`, alternatifs ouverts à son peuple compris, dits au sexe du héros : l'entrée de chacun, son
+ *  rang, son nom, son Statut, et si c'est un `alternatif`. #7492 */
+export function niveauxDeLaCarriere(hero: Combatant, career: string, cat: Catalogue) {
+  const sex = sexeDuPorteur(hero, cat);
+  return entreesDeNiveau(career, cat).filter((l) => !l.alternatifA || !niveauFerme(hero, l, cat)).map((l) => ({ id: l.id, level: l.level, alternatif: l.alternatifA !== undefined, label: displayLabelForSex(sex, l.label, l.labelF), statut: libelleDuStatut(l.status) }));
+}
+
+/** Le changement du héros vers le niveau `level` de la carrière `career`, à l'entrée `alternatif` s'il est donné : son coût (`validateCareerChange`), son geste
+ *  et le refus que rend `changerDeCarriere`. LDB 07 l.118, l.135-148 ; CRB 048 l.45, l.72 */
+export function changementVers(s: EtatDAvancement, hero: Combatant, vue: AdvancementView, career: string, level: number, alternatif?: string): Pick<CareerTarget, 'geste' | 'refus'> & { cout: number } {
+  return {
+    cout: validateCareerChange(hero, career, level, contexteDeChangement(hero, career, level, vue.completed, catalogueDu(s), alternatif)).cost,
+    geste: { verbe: 'changerDeCarriere', args: alternatif ? [hero.id, career, level, alternatif] : [hero.id, career, level] },
+    refus: refusDuChangementDeCarriere(s, hero, career, level, vue.completed, alternatif),
+  };
+}
+
+/** Les autres carrières offertes (`careersForSpecies`), rangées par Classe, au rang (`rangDEntree`) et au coût de leur premier niveau. */
 export function autresCarrieres(s: EtatDAvancement, hero: Combatant, vue: AdvancementView) {
   const cat = catalogueDu(s);
   const carrieres = careersForSpecies(undefined, true, cat);
   if (!vue.career) return [];
   return collectionDuCatalogue('classes', cat).flatMap((classe) => {
     const offres = carrieres.filter((c) => c.id !== vue.career && c.class.id === classe.id).map((c) => ({
-      id: c.id, label: careerLabelFor({ career: c.id, appearance: hero.appearance }, cat), cout: vue.changeCostFor(c.id), refus: vue.refusChangementVers(c.id),
-      geste: { verbe: 'changerDeCarriere', args: [hero.id, c.id, rangDEntree(c.id, cat)] } satisfies GesteDAchatDeProgression<'changerDeCarriere'>,
+      id: c.id, label: careerLabelFor({ career: c.id, appearance: hero.appearance }, cat), niveau: rangDEntree(c.id, cat), cout: vue.changeCostFor(c.id),
     }));
     return offres.length ? [{ id: classe.id, label: classe.label, offres }] : [];
   });

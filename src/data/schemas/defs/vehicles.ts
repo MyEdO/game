@@ -103,7 +103,7 @@ const doc = document(
       propulsion: z.enum(['terrestre', 'fluvial', 'maritime']),
       /** Côté N de l'empreinte de grille N×N (`footprintN`, `src/noyau/monde/footprint.ts`) ; absent = 1. */
       footprint: z.number().int().positive().optional(),
-      /** Table de Localisation des coups (`shipHitLocation`, `src/engine/combat.ts`) — vocabulaire
+      /** Table de Localisation des coups (`tableDeLocalisationDeNavire`, `src/noyau/tablesDeLocalisation.ts`) — vocabulaire
        *  FERMÉ : une coquille d'authoring résoudrait sinon la coque fluviale sur la table maritime.
        *  Absent/`null` = `navire` (MDG 13) ; `navire-fluvial` = MSRC 7. */
       locationTable: z.enum(['navire', 'navire-fluvial']).nullable().optional(),

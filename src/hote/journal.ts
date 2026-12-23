@@ -702,11 +702,6 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     issue: t(e.reussi ? 'casc.autoRowHit' : 'casc.autoRowMiss'),
     nomme: true, dr: true,
   }),
-  mainEnsanglantee: (_c, e) => ({
-    label: t('cf.mainEnsanglanteeLabel', { test: libelleDuSujet(e.camp.sujet) }),
-    issue: t(e.reussi ? 'cf.mainEnsanglanteeTenue' : 'casc.autoRowMiss'),
-    nomme: true, dr: true,
-  }),
   ambitionAneantie: (_c, e) => ({
     label: t('eff.ambitionLabel', { skill: nomDuSujet(e.camp.sujet) }),
     issue: t(e.reussi ? 'eff.ambitionTenue' : 'eff.ambitionTrauma'),
@@ -756,11 +751,6 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
   testDAgir: (_c, e) => ({
     label: libelleDuSujet(e.camp.sujet),
     issue: t(e.reussi ? 'turn.issueAgirLibre' : 'turn.issueAgirEntrave'),
-    nomme: true, dr: true,
-  }),
-  protection: (_c, e) => ({
-    label: t('cs.protectionLabel', { test: libelleDuSujet(e.camp.sujet) }),
-    issue: t(e.reussi ? 'cs.protectionFranchie' : 'cs.protectionRetenue'),
     nomme: true, dr: true,
   }),
   secondeVue: (_c, e) => ({
@@ -949,11 +939,13 @@ function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { 
   const tete = touche.surSoi ? t('touche.teteSurSoi', { attaquant: touche.attaquant }) : touche.sort ? t('touche.teteDuSort', { attaquant: touche.attaquant, sort: refLabel('spells', touche.sort), cible: touche.cible }) : t('touche.tete', { attaquant: touche.attaquant, cible: touche.cible });
   if (touche.coque) return t('touche.sansEffetCoque', { tete, raison: t(touche.coque === 'petites-armes' ? 'touche.coquePetitesArmes' : 'touche.coqueTropPetit') });
   const nomme = chiffres.lieu ? locationLabel(chiffres.lieu, touche.forme) : '';
-  const localisee = nomme ? t('touche.localisee', { tete, lieu: chiffres.relance ? t('touche.nouvelleLocalisation', { lieu: nomme }) : nomme }) : tete;
+  const aTirer = chiffres.relance === 'aTirer';
+  const lieu = aTirer ? t('touche.nouvelleLocalisationATirer') : nomme && chiffres.relance ? t('touche.nouvelleLocalisation', { lieu: nomme }) : nomme;
+  const localisee = lieu ? t('touche.localisee', { tete, lieu }) : tete;
   if (sansPrise === 'sauvegarde') return t('touche.sauvegarde', { tete: localisee });
   const damage = chiffres.degats * (touche.siege ?? 1);
   const degats = touche.siege ? t('touche.degatsDoubles', { degats: chiffres.degats, total: damage }) : damage;
-  const phrase = sansPrise || transferee ? localisee : t('touche.chiffree', { tete: localisee, degats, absorbes: damage - chiffres.blessures, mitigation: libelleDeMitigation(touche), blessures: chiffres.blessures });
+  const phrase = sansPrise || transferee ? localisee : aTirer ? t('touche.degatsSeuls', { tete: localisee, degats }) : t('touche.chiffree', { tete: localisee, degats, absorbes: damage - chiffres.blessures, mitigation: libelleDeMitigation(touche), blessures: chiffres.blessures });
   const dite = ponctuee(chiffres.critique ? t('touche.critique', { phrase }) : phrase);
   // LDB 14 l.159
   return sansPrise === 'empoignade' ? `${dite} ${t('cf.debutDEmpoignade', { name: touche.attaquant, foe: touche.cible })}` : dite;
@@ -1012,6 +1004,9 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'detteReduite': return t(detail.reste > 0 ? 'entreprise.detteReduite' : 'entreprise.detteEffacee', { entreprise: libelle(), montant: formatMoney(fromBrass(detail.montant)), reste: formatMoney(fromBrass(detail.reste)) });
     case 'entrepriseRachetee': return t(detail.nom === undefined ? 'entreprise.rachetee' : 'etablissement.rachete', { entreprise: libelle(), nom: detail.nom ?? '', montant: formatMoney(fromBrass(detail.montant)) });
     case 'marquePosee': return t(detail.compte === undefined ? 'marque.posee' : 'marque.comptee', { sorte: libelle(), marque: detail.marque, compte: detail.compte ?? '' });
+    case 'marqueLevee': return t(detail.reste === undefined ? 'marque.levee' : 'marque.reduite', { sorte: libelle(), marque: detail.marque, perdus: detail.perdus ?? '', reste: detail.reste ?? '' });
+    case 'exploitationReglee': return t('exploitation.reglee', { sorte: libelle(), gains: formatMoney(fromBrass(detail.gains)), charges: formatMoney(fromBrass(detail.charges)) })
+      + (detail.part ? t('exploitation.part', { part: formatMoney(fromBrass(detail.part)) }) : '') + (detail.impaye ? t('exploitation.impaye', { impaye: formatMoney(fromBrass(detail.impaye)) }) : '');
     case 'detention': {
       const sujet = { nom: detail.nom, lieu: detail.lieu };
       if (detail.jours !== undefined) return t(`justice.detention.${detail.geole}.jours`, { ...sujet, jours: detail.jours });
@@ -1022,7 +1017,6 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'acquittement': return t('justice.acquittement', { nom: detail.nom });
     case 'mandat': return t('justice.mandat', { nom: detail.nom, lieu: detail.lieu, montant: formatMoney(fromBrass(detail.montant)) });
     case 'condamnation': return t('justice.condamnation', { nom: detail.nom, gravite: libelleDeValeur(graviteSchema, detail.gravite).toLowerCase() });
-    case 'marqueLevee': return t('marque.levee', { sorte: libelle(), marque: detail.marque });
     case 'contact': return t(`contact.${detail.fait}`, {
       nom: detail.nom, sorte: libelle(), lieu: detail.lieu,
       service: libelleDeValeur(serviceDuContactSchema, detail.service).toLowerCase(), relation: libelleDeValeur(relationDuContactSchema, detail.relation).toLowerCase(),

@@ -6,7 +6,12 @@
  * MyEdO/game#5303 ; MyEdO/game#5600 ; MyEdO/game#5601
  */
 import type { RaisonDuRefus } from '../../engine/journal';
-import { CAREER_SKILLS_ADVANCED, niveauAcheve, seuilsDAchevement } from '../../engine/advancement';
+import {
+  CAREER_SKILLS_ADVANCED,
+  niveauAcheve,
+  seuilsDAchevement,
+  caracteristiqueInexistante,
+} from '../../engine/advancement';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { bourseOf, withBourseMoney } from '../../engine/bourse';
 import { casesDuNiveau, couvre } from '../../engine/casesDeCarriere';
@@ -26,15 +31,18 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { carriereSousLEdition } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { bandesDe } from '../../data/schemas/catalogue/objets';
+import { charAbr } from '../../data/schemas/catalogue/libelles';
 import { levelsForCareer, ligneDuHeros, premierNiveau } from '../../data/schemas/catalogue/porteurs';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { objetDeCatalogueSchema, type ObjetDeCatalogue } from '../../data/schemas/grammaire/reference';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
-import type { GesteFermable } from '../actionsDuNoyau';
+import type { GesteDuNoyau, GesteFermable } from '../actionsDuNoyau';
 import { membreParId } from '../compagnies';
 import type { Jeu } from '../etat';
 import type { Get } from '../flowTypes';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import { t } from '../../i18n';
+import type { PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
 import { prixDAchat } from '../merchantFlow';
 import { remettreEtPorter } from '../remiseDObjets';
@@ -63,6 +71,36 @@ export function exigenceDuNiveau(c: Combatant, cat: Catalogue = catalogueDuProce
       const seuil = passage.seuils[niveau - 1];
       return seuil === undefined ? null : { type: 'cases', cases: casesDuNiveau(c, c.career ?? '', niveau), seuil };
     }
+  }
+}
+
+/** Une condition du niveau courant : où le héros en est (`n`) sur ce qu'elle demande (`sur`), les points de chaque
+ *  Augmentation qu'elle compte (`points`), les Caractéristiques qu'elle vise (`caracs`). */
+export type ConditionDuNiveau = { n: number; sur: number } & (
+  | { genre: 'cases' } | { genre: 'talent' } | { genre: 'competences'; points: number } | { genre: 'caracteristiques'; points: number; caracs: readonly CharKey[] });
+
+/** Chaque condition de l'exigence du niveau courant de `c` (`exigenceDuNiveau`), lue de sa vue d'avancement `vue` ;
+ *  aucune sans exigence. LDB 07 l.124-131 ; CRB 048 l.45 */
+export function conditionsDuNiveau(c: Combatant, vue: VueDAvancement, cat: Catalogue = catalogueDuProcessus()): ConditionDuNiveau[] {
+  const exigence = exigenceDuNiveau(c, cat);
+  if (!exigence) return [];
+  if (exigence.type === 'cases') return [{ genre: 'cases', n: exigence.cases, sur: exigence.seuil }];
+  const { points, competences } = exigence;
+  const caracs = vue.chars.filter((r) => r.inCareer && !caracteristiqueInexistante(c, r.key, cat));
+  return [
+    { genre: 'caracteristiques', points: points.caracteristiques, caracs: caracs.map((r) => r.key), n: caracs.filter((r) => r.advances >= points.caracteristiques).length, sur: caracs.length },
+    { genre: 'competences', points: points.competences, n: Math.min(competences, vue.competencesDeCompletionValidees), sur: competences },
+    { genre: 'talent', n: Number(vue.talentDuNiveauAcquis), sur: 1 },
+  ];
+}
+
+/** Ce que dit une condition du niveau (`ConditionDuNiveau`). LDB 07 l.124-131 ; CRB 048 l.45 */
+export function libelleDeLaCondition(c: ConditionDuNiveau, cat: Catalogue): PlayerText {
+  switch (c.genre) {
+    case 'cases': return t('ecran.progression.condition.cases');
+    case 'caracteristiques': return t('ecran.progression.condition.caracteristiques', { points: c.points, caracs: c.caracs.map((k) => charAbr(k, cat)).join(', ') });
+    case 'competences': return t('ecran.progression.condition.competences', { points: c.points, nombre: c.sur });
+    case 'talent': return t('ecran.progression.condition.talent');
   }
 }
 
@@ -122,6 +160,17 @@ export function offresDeTalent(vue: VueDAvancement): OffreDeTalent[] {
     : [{
       ref: r.geste.args[1], label: r.label, possede: r.times, cout: r.nextCost, auMaxi: r.maxReached, geste: r.geste, duNiveau: r.duNiveau, refus: r.refus,
     }]), (r) => r.ref);
+}
+
+/** Ce que le héros `membreId` a déjà et qu'un emplacement à désigner de sa vue peut tenir : l'emplacement (`entry`) et
+ *  le geste qui l'y désigne sans achat, par Compétence et par Talent (`refKey`). LDB 09 l.34-44 ; CRB 045 l.25 */
+export function designationsOffertes(vue: VueDAvancement, membreId: string) {
+  const offre = (r: { slotKey: string; entry: string }, ref: RefDesignee) =>
+    [refKey(ref.id, ref.spec), { entry: r.entry, geste: { verbe: 'designerLeCreneau', args: [membreId, r.slotKey, ref] } satisfies GesteDuNoyau }] as const;
+  return {
+    competences: new Map(vue.skillSlotsOpen.flatMap((r) => r.options.filter((o) => o.ownedAdvances > 0).map((o) => offre(r, o.skill)))),
+    talents: new Map(vue.talents.flatMap((r) => (r.options ?? []).filter((o) => o.owned).map((o) => offre(r, o.geste.args[1])))),
+  };
 }
 
 /** Les Caractéristiques de carrière de la vue. */

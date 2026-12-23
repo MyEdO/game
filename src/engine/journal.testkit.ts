@@ -162,3 +162,7 @@ export const issueDuCoupDeTest = (touche: boolean) => touche ? TOUCHE_DE_TEST : 
 
 /** L'entrée du dé posé à `roll` par le geste « Dés fixés » de `nom`, un d100 sauf `des`. */
 export const dePoseDe = (nom: PlayerText | null, roll: number, des = { n: 1, sides: 100 }): EntreeDuJournal => ({ sorte: 'dePose', nom, des, roll });
+
+/** L'issue de chaque Test de `characteristic` parmi `entrees`, dans l'ordre. */
+export const issuesDesTestsDe = (characteristic: CharKey, entrees: readonly EntreeDuJournal[]): (boolean | undefined)[] => entrees.flatMap((e) =>
+  (e.sorte === 'jet' && 'teste' in e.camp.sujet && 'characteristic' in e.camp.sujet.teste && e.camp.sujet.teste.characteristic === characteristic ? [e.reussi] : []));

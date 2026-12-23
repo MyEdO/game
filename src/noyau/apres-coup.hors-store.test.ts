@@ -18,6 +18,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
+import type { RepriseDeCasse } from './pendings';
 import { maybeOpenDefense, openAttackCascade, applyAttackResult, jouerLApresCoup, aiCreatureFreeAttacks } from './combatFlow';
 import { battleRng, seedBattleRng } from './battleRng';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
@@ -26,7 +27,7 @@ import { resolveMelee, freeAttackWeapon, type AttackResult } from '../engine/com
 import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { makeRNG } from '../engine/dice';
 import type { Combatant, Weapon } from '../engine/types';
-import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, jouerLaMaladresse } from './cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
@@ -126,8 +127,8 @@ function jouer(): string[] {
     const pc = g().pendingCascade;
     const st = pc?.participants[pc.cursor];
     if (!pc || !st) break;
-    if (st.jet === 'maladresse') {
-      trace.push(`jetDeMaladresse:${st.actorId}(${st.maladresse!.weapon.label})`);
+    if (st.kind === 'jetDeMaladresse') {
+      trace.push(`jetDeMaladresse:${st.actorId}(${(st.casse!.reprise as Extract<RepriseDeCasse, { mode: 'oups' }>).weapon.label})`);
       avanceEtapeCascade(g);
       continue;
     }
@@ -238,13 +239,12 @@ describe('Maladresse de l’ATTAQUANT : une écriture, au temps `oupsAttaquant` 
       defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: { roll: 33, success: false, sl: -2 },
     } as unknown as AttackResult } });
     g().jetValider('attaque');
-    const maladresses = () => (g().pendingCascade?.participants ?? []).filter((st) => st.jet === 'maladresse' && st.actorId === h.id);
+    const maladresses = () => (g().pendingCascade?.participants ?? []).filter((st) => st.kind === 'jetDeMaladresse' && st.actorId === h.id);
     expect(maladresses(), 'une seule étape de Maladresse pour l’attaquant').toHaveLength(1);
     expect(g().battle!.acted, 'la suite attend la Maladresse').toBe(true);
     const pc = g().pendingCascade!;
-    expect(pc.participants[pc.cursor].jet, 'le curseur est sur la Maladresse').toBe('maladresse');
-    g().jetLancer('maladresse');
-    g().jetValider('maladresse');
+    expect(pc.participants[pc.cursor].kind, 'le curseur est sur la Maladresse').toBe('jetDeMaladresse');
+    jouerLaMaladresse(g);
     expect(g().battle!.acted, 'la suite (Action de la manœuvre gratuite rendue) joue après la Maladresse').toBe(false);
     expect(maladressesDe('h')).toBe(1);
   });
@@ -256,7 +256,7 @@ describe('mise hors de combat automatique (`autoKill`, LDB 16 l.113) : l’aprè
     (h as { fate?: number }).fate = 0;
     const res = { hit: true, autoKill: true, attackerRoll: 20, netSL: 2, location: 'corps', damage: 5, woundsLost: 3, critical: false,
       advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST } as unknown as AttackResult;
-    applyAttackResult(g, banc.setState, e, h, e.weapons[0], res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'morsure' }, enchainement: { mode: 'aucun' } } });
+    applyAttackResult(g, banc.setState, e, h, e.weapons[0], res, { suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'morsure' }, enchainement: { mode: 'aucun' } } });
     expect(g().battle!.combatants.find((c) => c.id === 'h')!.wounds.current, 'la cible est mise hors de combat').toBe(0);
     expect(g().battle!.acted, 'frappe GRATUITE : la suite rend l’Action consommée par la mort-auto').toBe(false);
   });
@@ -432,7 +432,7 @@ describe('deux Maladresses du même porteur dans une séquence', () => {
     const coup = { attackerId: 'h', targetId: 'e', weapon: h.weapons[0], res, depuis: 'oupsDefenseur' as const, suite: { enchainement: { mode: 'aucun' as const } } };
     jouerLApresCoup(g, banc.setState, coup);
     jouerLApresCoup(g, banc.setState, coup);
-    const maladresses = () => g().pendingCascade!.participants.filter((s) => s.jet === 'maladresse');
+    const maladresses = () => g().pendingCascade!.participants.filter((s) => s.kind === 'jetDeMaladresse');
     expect(maladresses().map((s) => s.actorId)).toEqual(['e', 'e']);
     expect(new Set(maladresses().map((s) => s.id)).size, maladresses().map((s) => s.id).join(',')).toBe(2);
     for (const attendu of maladresses().map((s) => s.id)) {

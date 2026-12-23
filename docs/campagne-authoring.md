@@ -209,6 +209,11 @@ Défaut littéral `false` — un objectif `destroyStructure` ne l'active PAS. R�
 (`src/noyau/combatFlow.ts`), consommé par `buildAiInput` ; sans effet sur les dégâts, l'immunité
 (`structureImmune`) ni le ciblage joueur.
 
+Une rencontre du tour de campagne se joue sur la scène de son lieu (`MapPlace.scene`) ou de sa route (`MapRoute.ambush`),
+résolue par `plateauDeLaRencontre` (`src/noyau/tourDeCampagne.ts`). Murs, portes et chemins de ronde s'y posent comme
+dans toute scène (`structures.json`, `docs/map-authoring.md` ; exemple `src/scenes/test-scenarios/siege-enceinte.ts`) ;
+sans eux, les camps s'y battent à découvert, le lieu fût-il un château.
+
 ## 9. Flags, états de campagne et gating
 
 L'état narratif d'une partie se partitionne par la FORME de ce que le récit retient :

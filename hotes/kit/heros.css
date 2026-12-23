@@ -66,6 +66,8 @@
 .panneau-de-pieces .chose-ouverte.sans{align-items:center;justify-content:center;text-align:center;border-style:dashed;border-color:var(--trait-encre);background:none;box-shadow:none}
 .panneau-de-pieces .chose-ouverte>.livre{flex:1;min-height:40px;padding-right:6px}
 .panneau-de-pieces .chose-ouverte>.livre>.glose{display:block;margin-top:6px}
+.chose-ouverte .mentions{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 7px}
+.chose-ouverte .passage{margin-bottom:6px}
 /* les gestes de la chose ouverte : deux par rang, à parts égales ; celui qui porte un prix, ou que son libellé ne laisse
    pas tenir à côté d'un autre, seul sur son rang */
 .panneau-de-pieces .gestes-o{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px}

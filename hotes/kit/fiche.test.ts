@@ -182,6 +182,20 @@ describe('les Augmentations et le volet de la fiche du héros (#7066)', () => {
     expect([...volet.querySelectorAll('.gestes-o .plaque')].map((p) => p.textContent)).toEqual(['Augmenter · 15 PX', 'Ouvrir au Codex']);
   });
 
+  it('le volet de la carrière dit ce que le niveau demande et donne, puis ses niveaux, avant le texte du livre ; les autres listes suivent', () => {
+    const liste = (id: string, libelle: string, nom: string) => ({ type: 'liste' as const, id, ton: 'neutre' as const, libelle, focus: false, refus: null, valeurs: [bouton(`${id}/0`, nom, null)] });
+    const carriere = { ...entite('carriere', 'Soldate', []), page: entite('carriere', 'Soldate', [
+      entite('passage', 'Pour achever Recrue', [{ ...puce('condition/talent', 'Un Talent de ce niveau', '1 / 1'), ton: 'reussite' as const }, puce('condition/competences', '8 Compétences à +5', '6 / 8')]),
+      entite('apport/0', 'Talents', [puce('talent/0', 'Vigilance', null)]),
+      liste('classe/guerriers', 'Changer de carrière : Guerriers', 'Cavalier'), liste('parcours', 'Les niveaux de la carrière', 'Recrue'),
+      { type: 'ligne' as const, id: 'texte', ton: 'neutre' as const, texte: 'Le livre.', detail: null, touche: null },
+    ]) };
+    const volet = fiche({ 'fiche.sections': [entite('section/talents', 'Talents', [puce('talent/0', 'Sang-froid', null)])], 'fiche.objet': [carriere] }).querySelector('.chose-ouverte')!;
+    const rangs = ['Pour achever Recrue', '6 / 8', 'Talents', 'Vigilance', 'Les niveaux de la carrière', 'Recrue', 'Le livre.', 'Changer de carrière'].map((mot, k, tous) => volet.textContent!.indexOf(mot, k ? volet.textContent!.indexOf(tous[k - 1]) + 1 : 0));
+    expect(rangs.every((r, k) => r >= 0 && (!k || r > rangs[k - 1])), rangs.join()).toBe(true);
+    expect([...volet.querySelectorAll('.passage .ligne-de-liste')].map((l) => l.querySelector('svg') !== null), 'seule la condition remplie porte la coche').toEqual([true, false]);
+  });
+
   it('une case du profil augmentée dit ce qui la compose, l’ouverte cernée', () => {
     const carac = (abr: string, valeur: string, ton: Puce['ton'], page?: Entite): Puce => ({ ...puce(`carac/${abr}`, abr, valeur), ton, ...(page ? { page } : {}) });
     const page = fiche({ 'fiche.profil': [carac('M', '4', 'neutre'), carac('Int', '80', 'reussite', entite('Int', 'Intelligence', [puce('initiale', 'Initiale', '65'), puce('augmentations', 'Augmentations', '+15')])), carac('F', '26', 'neutre', entite('F', 'Force', [puce('initiale', 'Initiale', '26'), puce('augmentations', 'Augmentations', null)]))] });

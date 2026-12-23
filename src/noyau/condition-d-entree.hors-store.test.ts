@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { humanizeCondition } from './codex/humanize';
-import { buildAdvancementView } from './monde/advancement';
+import { buildAdvancementView, changementVers } from './monde/advancement';
 import { ecrireActeur } from './monde/combatants';
 import { lignesJouablesDeTest } from '../data/carriereDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -55,15 +55,16 @@ function entrer(banc: Banc, career: string, niveau: number, alternatif?: string)
 }
 const oublier = (banc: Banc) => banc.setState((s) => ecrireActeur(s, HEROS, (h) => ({ ...h, spells: [] })));
 const vue = (banc: Banc) => buildAdvancementView(banc.getState(), heros(banc));
+const refusVers = (banc: Banc, career: string) => changementVers(banc.getState(), heros(banc), vue(banc), career, 1).refus;
 const RESERVE = { motif: 'accesReserve', texte: REFUS };
 
 describe('l’entrée dans un niveau réservé aux sorts connus', () => {
   it('se refuse dans une autre carrière au texte de la donnée, puis s’ouvre au quatrième sort de la liste appris', () => {
     const banc = monter(1, [A, B, C, HORS_LISTE]);
-    expect([entrer(banc, autre, 1), vue(banc).refusChangementVers(autre)]).toEqual([[etude, 1, RESERVE], RESERVE]);
+    expect([entrer(banc, autre, 1), refusVers(banc, autre)]).toEqual([[etude, 1, RESERVE], RESERVE]);
     banc.getState().acheterLeSort(HEROS, D);
     expect(heros(banc).spells).toContain(D);
-    expect(vue(banc).refusChangementVers(autre)).toBeNull();
+    expect(refusVers(banc, autre)).toBeNull();
     expect(entrer(banc, autre, 1)).toEqual([autre, 1, null]);
   });
 

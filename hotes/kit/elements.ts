@@ -164,15 +164,15 @@ const attenteDes = (champs: readonly Saisie[]): string | undefined => {
   return undefined;
 };
 
-/** Un formulaire : son libellé, ses saisies dans l'ordre des arguments de son verbe, puis la plaque qui le joue, fermée
- *  par son refus, ou, sans refus, par l'attente d'une saisie à choix requise (`data-attente` sur la plaque, que
- *  `ouvrirSelonLesSaisies` relit). */
-const formulaire = (f: Formulaire) => {
-  const attente = f.refus === null ? attenteDes(f.champs) : undefined;
-  const raison = f.refus ?? attente;
-  const attrs = `data-a="formulaire"${f.refus === null ? ' data-attente' : ''}`;
-  return `<form ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisie).join('')}${plaque(esc(f.libelle), attrs, { armee: f.focus || f.principal, fermee: raison !== undefined && raison !== null, titre: esc(raison ?? '') })}${f.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}</form>`;
+/** La plaque qui joue le formulaire `f`, fermée par son refus, ou, sans refus, par l'attente d'une saisie à choix requise
+ *  (`data-attente`, que `ouvrirSelonLesSaisies` relit). */
+export const plaqueDuFormulaire = (f: Formulaire, { armee = false, icone }: { armee?: boolean; icone?: DessinDIcone } = {}): string => {
+  const raison = f.refus ?? attenteDes(f.champs);
+  return plaque(esc(f.libelle), `data-a="formulaire"${f.refus === null ? ' data-attente' : ''}`, { armee, fermee: raison !== undefined, titre: esc(raison ?? ''), ...(icone ? { icone } : {}) });
 };
+/** Un formulaire : ses saisies dans l'ordre des arguments de son verbe, puis la plaque qui le joue. */
+const formulaire = (f: Formulaire) =>
+  `<form ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisie).join('')}${plaqueDuFormulaire(f, { armee: f.focus || f.principal })}${f.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}</form>`;
 
 /** Un curseur : son libellé et le nombre réglé, son verbe et ses arguments posés sur sa place. */
 const curseur = (c: Curseur) =>
@@ -191,21 +191,21 @@ export const seuilDuJet = (j: Pick<Jet, 'cible' | 'modificateurs'>): string => (
 
 /** À gauche le premier testeur, à droite son opposant. Le dé masqué, les tables et les dés autres que
  *  le d100 gardent la lecture que sert la projection. */
-export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
+export function campDuJet(j: Jet, d: DessinsDeLHote): string {
   const de = j.resultat;
   const deNumerique = de !== null && /^(?:\d{1,2}|100)$/.test(de);
   const sens = sensDuJet(j);
   const resultat = de === null && (j.cible !== null || j.id === 'defense')
     ? d10('') + d10('') + sceau('', 'moyen', { etat: 'vide' })
-    : deNumerique && (j.cible !== null || marchand)
+    : deNumerique && j.cible !== null
     ? facesDuD100(de).map((f) => d10(f)).join('') + sceau(esc(de), 'moyen', { etat: sens === 'echec' ? '' : sens })
-    : deNumerique ? d10(de) : marchand ? '' : esc(de ?? '');
+    : deNumerique ? d10(de) : esc(de ?? '');
   const qui = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) : '';
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
-    ${j.combattant ? d.portrait(j.combattant) : marchand ? d.pnj?.('marchand') ?? '' : ''}
+    ${j.combattant ? d.portrait(j.combattant) : ''}
     <div class="lecture-du-jet"${apercuDe(j.apercu)}>${qui}${rubrique({ texte: esc(j.libelle) })}
       <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${seuilDuJet(j)}</span>` : ''}${resultat}</div></div>
-    <div class="issue-du-jet">${esc([marchand && !resultat && de, j.verdict, j.dr].filter(Boolean).join(' · '))}</div>
+    <div class="issue-du-jet">${esc([j.verdict, j.dr].filter(Boolean).join(' · '))}</div>
   </div>`;
 }
 
@@ -459,8 +459,8 @@ function valeurDe(place: HTMLElement): unknown {
   }
 }
 
-/** Les saisies posées directement dans `racine`, dans leur ordre. */
-const saisiesDe = (racine: HTMLElement): HTMLElement[] => [...racine.children].filter((c): c is HTMLElement => c instanceof HTMLElement && c.dataset.saisie !== undefined);
+/** Les saisies de `racine` qu'aucune autre ne tient, dans leur ordre, où que son écran les pose. */
+const saisiesDe = (racine: HTMLElement): HTMLElement[] => [...racine.querySelectorAll<HTMLElement>('[data-saisie]')].filter((c) => c.parentElement!.closest('[data-saisie], form') === racine);
 
 /** L'appel du formulaire `form` : son verbe sur ses saisies dans leur ordre ; une saisie optionnelle laissée vide clôt
  *  les arguments, une saisie requise laissée vide part `null`. */
@@ -486,7 +486,7 @@ function fermerLeBouton(b: HTMLButtonElement, ferme: boolean, classe: 'fermee' |
 /** La plaque du formulaire `form` qu'aucun refus ne ferme (`data-attente`), fermée comme `plaque` la ferme par l'attente
  *  de sa première saisie à choix requise sans valeur, ouverte quand chacune en a une. */
 function ouvrirSelonLesSaisies(form: HTMLElement): void {
-  const b = form.querySelector<HTMLButtonElement>(':scope > [data-a="formulaire"][data-attente]');
+  const b = form.querySelector<HTMLButtonElement>('[data-a="formulaire"][data-attente]');
   if (!b) return;
   const attente = [...form.querySelectorAll<HTMLElement>('[data-saisie="saisieChoix"][data-attente]')].find((p) => valeurDe(p) === undefined)?.dataset.attente;
   fermerLeBouton(b, attente !== undefined, 'fermee');
@@ -495,7 +495,7 @@ function ouvrirSelonLesSaisies(form: HTMLElement): void {
 }
 
 /** La saisie de nombre que règle le rond `rond` (`data-pas`, le pas qu'il ajoute) : sa valeur avance d'un pas dans
- *  ses bornes (son champ, `min` et `max`), son chiffre (`output`) la montre dans son unité (`data-unite`), et chacun de
+ *  ses bornes (son champ, `min` et `max`), son chiffre (`output`), s'il se lit hors du champ, la montre dans son unité (`data-unite`), et chacun de
  *  ses ronds se ferme à sa borne. */
 function reglerLeNombre(rond: HTMLButtonElement): void {
   const place = rond.closest<HTMLElement>('[data-saisie="saisieNombre"]')!;
@@ -503,14 +503,14 @@ function reglerLeNombre(rond: HTMLButtonElement): void {
   const [min, max] = [Number(champ.min), Number(champ.max)];
   const v = Math.min(max, Math.max(min, Number(champ.value) + Number(rond.dataset.pas)));
   champ.value = String(v);
-  const chiffre = place.querySelector('output')!;
-  chiffre.value = [v, chiffre.dataset.unite].filter((x) => x !== undefined).join(' ');
+  const chiffre = place.querySelector('output');
+  if (chiffre) chiffre.value = [v, chiffre.dataset.unite].filter((x) => x !== undefined).join(' ');
   place.querySelectorAll<HTMLButtonElement>('[data-pas]').forEach((b) => fermerLeBouton(b, Number(b.dataset.pas) < 0 ? v <= min : v >= max, 'ferme'));
 }
 
 /** Le jeu que joue un clic sur `cible` : celui de l'élément pressé, une case du plateau en SVG comprise, ou l'appel du
  *  formulaire dont la plaque est pressée ; `null` sur un élément fermé ou qui ne se joue pas. La valeur pressée d'une
- *  saisie à choix devient la valeur tenue, le rond d'une saisie de nombre la règle (`reglerLeNombre`). */
+ *  saisie à choix devient la valeur tenue, le rond d'une saisie de nombre la règle (`reglerLeNombre`), et joue le formulaire qui se joue dès qu'il est écrit. */
 export function jeuDuClic(cible: EventTarget | null): Jeu | null {
   if (!(cible instanceof Element)) return null;
   const presse = cible.closest<HTMLButtonElement>('button');
@@ -526,7 +526,8 @@ export function jeuDuClic(cible: EventTarget | null): Jeu | null {
   }
   if (presse?.dataset.pas) {
     reglerLeNombre(presse);
-    return null;
+    const ecrit = presse.closest<HTMLElement>('form[data-a="ecrit"]');
+    return ecrit ? appelDuFormulaire(ecrit) : null;
   }
   if (presse?.dataset.a === 'formulaire') return appelDuFormulaire(presse.closest<HTMLElement>('form')!);
   const jeu = cible.closest('[data-jeu]')?.getAttribute('data-jeu');
@@ -573,7 +574,7 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
   racine.addEventListener('input', (ev) => { suivreLaPrise(ev.target); ecrireLeCode(ev.target); });
   // Un formulaire écrit (`data-a="ecrit"`) se joue dès que sa saisie est écrite : Entrée, ou le champ quitté.
   racine.addEventListener('change', (ev) => {
-    const ecrit = ev.target instanceof HTMLInputElement ? ev.target.closest<HTMLElement>('form[data-a="ecrit"]') : null;
+    const ecrit = ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement ? ev.target.closest<HTMLElement>('form[data-a="ecrit"]') : null;
     const jeu = ecrit ? appelDuFormulaire(ecrit) : jeuDuCurseur(ev.target);
     if (jeu) jouer(jeu);
   });

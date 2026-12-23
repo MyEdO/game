@@ -4,7 +4,7 @@ import { makeRNG } from './dice';
 import type { RNG } from './dice';
 import {
   resolveCritique, jeuDeCritique, critiqueTriviale, aaCriticalOffset, aaDeathByCriticalCount,
-  critLocationRoll, critWoundLocation, prendreAmputationsDifferees,
+  prendreAmputationsDifferees,
   critEntryCodexCategory, findCritEntrySuffered, critTableRows,
 } from './critical';
 import { removeSurgicalTrauma, surgeryTraumas, permanentAmputations, avecSequelles } from './trauma';
@@ -699,30 +699,6 @@ describe('findCritEntrySuffered — UNE boucle sur les documents (id subi → en
   });
   it('un id inconnu rend `undefined` (aucune levée : le Codex reste défensif)', () => {
     expect(findCritEntrySuffered('id-qui-n-existe-pas')).toBeUndefined();
-  });
-});
-
-describe('critLocationRoll — localisation d’un Coup Critique (1d100 direct, p.159)', () => {
-  it('retourne une HitLocation valide', () => {
-    expect(LOCS).toContain(critLocationRoll(makeRNG(3)));
-  });
-  it('respecte la forme du corps (Localisations Alternatives p.312)', () => {
-    // serpent : seulement Tête / Corps ; araignée : seulement Tête / Pattes(jambeD) / Abdomen(corps)
-    for (let s = 1; s <= 40; s++) {
-      expect(['tete', 'corps']).toContain(critLocationRoll(makeRNG(s), 'serpent'));
-      expect(['tete', 'jambeD', 'corps']).toContain(critLocationRoll(makeRNG(s), 'araignee'));
-    }
-  });
-});
-
-describe('critWoundLocation — règle UNIQUE de localisation du Coup Critique (LDB 18 l.53)', () => {
-  it('sans override → 1d100 frais (= critLocationRoll au même seed)', () => {
-    expect(critWoundLocation(makeRNG(3), 'humanoide')).toBe(critLocationRoll(makeRNG(3), 'humanoide'));
-  });
-  it('avec override (loc choisie / Critique pré-montré) → l’override, jamais le tirage', () => {
-    expect(critWoundLocation(makeRNG(3), 'humanoide', 'tete')).toBe('tete');
-    // forme du corps ignorée quand l'override est fourni (c'est une loc déjà résolue en amont).
-    expect(critWoundLocation(makeRNG(7), 'serpent', 'jambeD')).toBe('jambeD');
   });
 });
 

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { humanizeRefus } from './codex/refus';
-import { autresCarrieres, buildAdvancementView, type CareerTarget } from './monde/advancement';
+import { autresCarrieres, buildAdvancementView, changementVers, type CareerTarget } from './monde/advancement';
 import { exigenceDuNiveau, niveauSuivant, planDuNiveau } from './monde/planDuNiveau';
 import { emptyScene } from './monde/scene';
 import { valeurDuCombattant } from './valeurDuCombattant';
@@ -58,7 +58,10 @@ function prendre(banc: Banc, id: string): void {
   expect(offre.refus).toBeNull();
   banc.actions.changerDeCarriere(...offre.geste.args);
 }
-const offreDe = (banc: Banc, career: string) => autresCarrieres(banc.getState(), lui(banc), vueDe(banc)).flatMap((c) => c.offres).find((o) => o.id === career)!;
+const offreDe = (banc: Banc, career: string) => {
+  const o = autresCarrieres(banc.getState(), lui(banc), vueDe(banc)).flatMap((c) => c.offres).find((x) => x.id === career)!;
+  return { ...o, ...changementVers(banc.getState(), lui(banc), vueDe(banc), career, o.niveau) };
+};
 
 describe('un niveau alternatif', () => {
   it('s’offre après l’origine au peuple visé, qui prend l’un puis l’autre au coût du passage', () => {

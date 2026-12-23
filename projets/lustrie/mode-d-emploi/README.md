@@ -31,7 +31,7 @@ Comparer le [récit à l’entrée du site](recit.jpg) et l’[arrivée à Swamp
 
 ## Acheter et vendre
 
-La halle et le port partagent le même registre de cargaison. Choisir le négociant puis le porteur et la quantité. Pour vendre, choisir « Vendre » puis un lot du chargement. Chaque lot affiche sa quantité et, si elle existe, son estimation avant marchandage. Le premier lot est sélectionné par défaut. « Brader ou déplacer le lot » ouvre les autres actions. Sur [téléphone](halle-vente-mobile.jpg), le compte suit la liste des lots. Les commandes de vente, de braderie et de transfert restent soumises aux conditions du moteur. L’échoppe traite séparément les possessions des héros et le paiement du panier.
+La halle et le port partagent le même registre de cargaison. Choisir le négociant, puis le porteur et la quantité : la page donne le compte et la part de chaque bourse. Pour vendre, choisir un lot sous son porteur : la page montre son prix de base, sa mise à prix et ses trois voies, « Vendre », « Brader » et « Déplacer ». Une voie fermée dit sa raison au survol. Sur [téléphone](halle-vente-mobile.jpg), la page suit la liste des lots. L’échoppe traite séparément les possessions des héros et le paiement du panier.
 
 | Achat en halle | Vente du lot |
 | --- | --- |

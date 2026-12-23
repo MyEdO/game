@@ -20024,6 +20024,12 @@
        "id": "port-de-colonie"
       },
       "niveau": 1
+     },
+     {
+      "id": "gisement",
+      "kind": {
+       "id": "gisement"
+      }
      }
     ],
     "region": {

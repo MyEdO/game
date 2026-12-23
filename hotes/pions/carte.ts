@@ -57,8 +57,8 @@ export const ecu = (l: number) => {
 };
 
 /** Ce que la page montre du plan : l'indice de son niveau de zoom (`MondeAMontrer.niveaux`) et le centre de sa fenêtre,
- *  en fractions du plan. */
-export interface VueDeLaCarte { niveau: number; centre: { x: number; y: number } }
+ *  en fractions du plan ; ou la `boite` qu'elle montre, au repère de son cadre. */
+export interface VueDeLaCarte { niveau: number; centre: { x: number; y: number }; boite?: { x: number; y: number; largeur: number; hauteur: number } }
 
 /** La vue d'ensemble du plan : son premier niveau, centrée. */
 export const VUE_D_ENSEMBLE: VueDeLaCarte = { niveau: 0, centre: { x: 0.5, y: 0.5 } };
@@ -75,6 +75,7 @@ export function bornerLaVue(monde: MondeAMontrer, vue: VueDeLaCarte): VueDeLaCar
 
 /** La `viewBox` de la vue `vue` du plan `monde` (`bornerLaVue`), au repère de son cadre. */
 export function viewBoxDeLaVue(monde: MondeAMontrer, vue: VueDeLaCarte): string {
+  if (vue.boite) return `${vue.boite.x} ${vue.boite.y} ${vue.boite.largeur} ${vue.boite.hauteur}`;
   const { niveau, centre } = bornerLaVue(monde, vue);
   const { w: L, h: H } = monde.cadre;
   const z = monde.niveaux[niveau];
@@ -86,8 +87,9 @@ export function viewBoxDeLaVue(monde: MondeAMontrer, vue: VueDeLaCarte): string 
 /** Ce qu'un écran pose sur la carte : l'aperçu de chaque lieu au survol (`apercuDe` du kit ; sans lui, son nom en
  *  `<title>`), son calque entre les marques des lieux et leurs noms (`calque`, au repère du cadre : un nom reste lisible
  *  sur un pion), l'échelle de chaque nom autour de son ancre (`echelle`, 1 par défaut : le corps que le plan lui donne
- *  pour sa boîte, `Plan.ecran`), et le lieu choisi, cerclé (`choisi`). */
-export interface OptionsDeLaCarte { apercuDuLieu?: (l: LieuAMontrer) => Apercu; calque?: string; echelle?: number; choisi?: string | null }
+ *  pour sa boîte, `Plan.ecran`), le lieu choisi, cerclé (`choisi`), et les lieux dont
+ *  l'écran pose lui-même le nom (`tus`). */
+export interface OptionsDeLaCarte { apercuDuLieu?: (l: LieuAMontrer) => Apercu; calque?: string; echelle?: number; choisi?: string | null; tus?: ReadonlySet<string> }
 
 /** Le `<svg>` du sol du plan `monde`, au repère de son cadre : son décor, ses symboles dessinés par `motifs`, et chaque
  *  route en ligne brisée par son tracé (`RouteDuPlan.trace`). MyEdO/game#7300 Il ne change pas d'un niveau de zoom à l'autre : sans `vue`, sans `viewBox`
@@ -157,15 +159,16 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
   });
   /** Le nom de chaque lieu nommé au niveau (`etiquetteAuNiveau`), au-dessus de toutes les marques. */
   const noms = monde.lieux.flatMap((l) => {
-    const e = etiquetteAuNiveau(l, niveau);
+    const e = o.tus?.has(l.id) ? null : etiquetteAuNiveau(l, niveau);
     return e ? [noeud(l, nomPose(l, ...point.get(l.id)!, e))] : [];
   });
   return `<svg class="carte-du-monde" preserveAspectRatio="xMidYMid slice" viewBox="${viewBoxDeLaVue(monde, vue)}" data-niveau="${niveau}" role="group" aria-label="${esc(monde.ville?.nom ?? 'Carte du monde')}">`
     + `<defs>${symbolesDesMotifs(ref, motifs)}${symbolesDesEmblemes(refEmblemes, motifs.emblemes)}</defs><g class="lieux">${marques.join('')}</g>${o.calque ?? ''}<g class="noms">${noms.join('')}</g></svg>`;
 }
 
-/** La carte `monde` figée à la vue `vue`, son sol sous ses lieux, le lieu `choisi` cerclé. */
-export function carteFigee(monde: MondeAMontrer, vue: VueDeLaCarte, choisi?: string): string {
+/** La carte `monde` figée à la vue `vue`, son sol sous ses lieux, le lieu `choisi` cerclé, le nom des lieux
+ *  `tus` laissé à l'écran. */
+export function carteFigee(monde: MondeAMontrer, vue: VueDeLaCarte, { choisi, tus }: Pick<OptionsDeLaCarte, 'choisi' | 'tus'> = {}): string {
   const motifs = motifsDesPlans();
-  return `<div class="plan-de-la-carte">${dessinerLeSol(monde, motifs, vue)}${dessinerLaCarte(monde, motifs, vue, { choisi })}</div>`;
+  return `<div class="plan-de-la-carte">${dessinerLeSol(monde, motifs, vue)}${dessinerLaCarte(monde, motifs, vue, { choisi, tus })}</div>`;
 }

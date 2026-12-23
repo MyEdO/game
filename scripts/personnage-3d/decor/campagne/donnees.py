@@ -1,5 +1,6 @@
 """Données de la campagne (#6477) : un GLB par décor `epouvantail`, `haie-vive`, `tronc-couche`, `tas-de-bois`,
-`bruyere`, `oie`, `poule`, `meule-de-foin`, `tas-de-fumier`, `linge-tendu` et `filet` de `src/data/props.json`, bâti dans
+`bruyere`, `oie`, `poule`, `meule-de-foin`, `tas-de-fumier`, `linge-tendu`, `filet`,
+`tas-de-charbon`, `gibier-pendu` et `affut-de-chasse` de `src/data/props.json`, bâti dans
 l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au corpus ne montre ces pièces de
 près : proportions d'adaptation, chacune en fraction de la primitive qui la porte (son rang dans la recette), dans le
 repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le haut).
@@ -26,13 +27,17 @@ repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le h
   en plus vers le bas ; un panier d'osier, du linge dedans.
 - `filet` : l'étendoir du linge tendu, une fourche en tête de chaque poteau ; une nappe de mailles en losange, de
   brins de corde croisés, entre une ralingue haute et une ralingue basse ; dans le panier, une brassée de filet.
+- `tas-de-charbon` : trois mottes l'une sur l'autre ; des blocs taillés semés sur leurs pentes, plus menus vers le haut.
+- `gibier-pendu` : deux perches et leur traverse ; un chevreuil, un lièvre et un faisan pendus la tête en bas, sans rig.
+- `affut-de-chasse` : trois claies, une devant et une de chaque côté, des rameaux feuillus plantés entre des
+  gaules ; les deux poteaux de la recette et sa lisse, au-dessus de la claie de devant ; un tronc pour siège.
 
 Écart aux recettes. Le cylindre du corps de l'oie et de la poule s'arrête à 2 cm et 1 cm du sol : l'enveloppe ne
 touche pas le sol, et leurs pattes s'arrêtent à son point le plus bas.
 
 Matières : celles des recettes, sauf la `corne` du bec et des pattes des oiseaux, que leurs recettes ne nomment pas ;
 les bûches du tas de bois prennent l'`ecorce` de sa bûche tombée, et le `bois-chene` de sa recette va à leurs coupes
-et aux piquets ; la coupe du tronc couché prend le `bois-mort` de son chicot. Le catalogue n'a ni foin, ni fumier
+et aux piquets ; le siège de l'affût a l'écorce de sa recette et la coupe de son `bois-mort` ; la coupe du tronc couché prend le `bois-mort` de son chicot. Le catalogue n'a ni foin, ni fumier
 (`paille`, `terre-battue`, que nomment les recettes), ni ronce. Aucun décor n'a de `SELON` : la haie et la bruyère
 gardent en toute saison le feuillage tel que bâti. Aucun emplacement de palette ne nomme la terre, la pierre, la
 plume, l'osier ni la fleur : ils prennent `corps` ; la corde et la corne, `accent`."""
@@ -57,13 +62,19 @@ MATERIAUX = {
     "linge-tendu": {**CHENE, "corde": ("accent", "corde"), "toile": ("vet1", "toile-ecrue"),
                     "drap": ("vet2", "drap-terne"), "osier": ("corps", "osier")},
     "filet": {**CHENE, "corde": ("accent", "corde"), "osier": ("corps", "osier")},
+    "tas-de-charbon": {"charbon": ("corps", "ombre")},
+    "gibier-pendu": {"bois": ("bois", "bois-mort"), "peau": ("corps", "peau-morte"), "poil": ("corps", "crin"),
+                     "plume": ("corps", "plume"), "corde": ("accent", "corde")},
+    "affut-de-chasse": {"bois": ("bois", "bois-mort"), **FEUILLAGE, "ecorce": ("bois", "ecorce")},
 }
 
 BUDGET_TRIANGLES = {"epouvantail": 1200, "haie-vive": 1500, "tronc-couche": 400, "tas-de-bois": 3800, "bruyere": 900,
-                    "oie": 500, "poule": 500, "meule-de-foin": 500, "tas-de-fumier": 600, "linge-tendu": 900, "filet": 1100}
+                    "oie": 500, "poule": 500, "meule-de-foin": 500, "tas-de-fumier": 600, "linge-tendu": 900, "filet": 1100,
+                    "tas-de-charbon": 1100, "gibier-pendu": 1500, "affut-de-chasse": 3000}
 
 ANGLE_LISSE = {"bois": 40, "ecorce": 40, "drap": 60, "toile": 60, "pierre": 12, "terre": 60, "feuillage": 5,
-               "fleur": 5, "plume": 60, "corne": 40, "paille": 35, "corde": 50, "osier": 40}
+               "fleur": 5, "plume": 60, "corne": 40, "paille": 35, "corde": 50, "osier": 40,
+               "charbon": 5, "peau": 60, "poil": 60}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : le feuillage, la fleur et la
 pierre restent à facettes, une étoffe, une plume et une motte de terre sont rondes."""
 
@@ -224,4 +235,80 @@ LINGE = {
 FILET = {
     "poteaux": (0, 1), "corde": 2, "nappe": 3, "panier": 4, "brassee": "corde",
     "fourche": (0.07, 0.75, 0.35, 5), "mailles": (0.11, 0.0035, 0.006, 4),
+}
+
+# Tas de charbon : rangs de ses mottes dans la recette ; `enfonces` : ce dont chacune descend dans celle qui la porte (en
+# hauteurs d'elle). `blocs` : leur nombre par motte ; `assise`, le rayon où ils se tiennent (part de celui de la
+# motte) ; `leve`, ce dont ils se tournent vers le haut ; `bloc`, demi-côté et hauteur (`geometrie.clou`) ;
+# `grosseur` (fraction de l'apothème, tirée), divisée par `reduit` à chaque motte.
+CHARBON = {
+    "mottes": (0, 1, 2), "enfonces": (0.0, 0.8, 1.0),
+    "blocs": {"nombres": (60, 34, 16), "assise": 0.86, "leve": 0.4, "bloc": (1.0, 1.0), "grosseur": (0.05, 0.13),
+              "reduit": 0.8},
+}
+
+# Gibier pendu : rangs des perches, de la traverse, des cordes et des bêtes (leur nœud, leurs données) dans la recette.
+# `fut` : profil d'une perche (`geometrie.tourne`), ce dont une corde entre dans ses voisines (parts de sa longueur),
+# côtés du bois.
+GIBIER = {
+    "perches": (0, 1), "traverse": 2, "cordes": (7, 8, 9), "cotes_corde": 5,
+    "betes": ((3, "peau", "CHEVREUIL"), (5, "poil", "LIEVRE"), (6, "plume", "FAISAN")),
+    "fut": (((0.0, 1.0), (0.6, 0.92), (1.0, 0.75)), (0.6, 0.4), 7),
+}
+
+# Bête pendue (`modele.bete`) : ses `pieces`, des sections (position en demi-côtés de sa boîte ; rayons en travers puis
+# dans l'épaisseur, en demi-largeurs d'elle) et leur pointe ; `paires` : celles que porte chaque côté.
+CHEVREUIL = {
+    "cotes": 8, "paires": ("oreille", "cuisse", "epaule"),
+    "pieces": {
+        "tronc": ((((0, 0, 0.72), 0.20, 0.24), ((0, 0, 0.60), 0.46, 0.50), ((0, 0, 0.36), 0.58, 0.64),
+                   ((0.03, 0, 0.0), 0.54, 0.66), ((0.08, 0, -0.38), 0.60, 0.82), ((0.06, 0, -0.68), 0.42, 0.52)), None),
+        "cou": ((((0.05, 0, -0.62), 0.46, 0.50), ((0.10, 0, -0.98), 0.33, 0.38), ((0.15, 0, -1.22), 0.30, 0.34)), None),
+        "tete": ((((0.18, 0, -1.16), 0.26, 0.28), ((0.10, 0, -1.34), 0.32, 0.38), ((-0.05, 0, -1.58), 0.17, 0.20)),
+                 (-0.10, 0, -1.68)),
+        "oreille": ((((0.22, 0.24, -1.24), 0.05, 0.12),), (0.55, 0.62, -1.36)),
+        "cuisse": ((((0.02, 0.34, 0.40), 0.32, 0.44), ((0.16, 0.38, 0.74), 0.15, 0.20), ((0.0, 0.14, 1.10), 0.08, 0.09)),
+                   None),
+        "epaule": ((((0.10, 0.44, -0.44), 0.22, 0.32), ((0.62, 0.42, -0.72), 0.11, 0.14), ((0.60, 0.36, -1.10), 0.07, 0.08)),
+                   None),
+    },
+}
+LIEVRE = {
+    "cotes": 7, "paires": ("oreille", "cuisse", "epaule"),
+    "pieces": {
+        "tronc": ((((0, 0, 0.42), 0.45, 0.45), ((0, 0, 0.10), 0.85, 0.85), ((0, 0, -0.30), 0.72, 0.78),
+                   ((0, 0, -0.52), 0.45, 0.48)), None),
+        "tete": ((((0.05, 0, -0.46), 0.36, 0.38), ((0, 0, -0.66), 0.46, 0.54), ((-0.05, 0, -0.86), 0.22, 0.26)),
+                 (-0.08, 0, -0.95)),
+        "oreille": ((((0.35, 0.20, -0.58), 0.10, 0.16), ((0.55, 0.32, -0.84), 0.12, 0.18)), (0.65, 0.40, -1.12)),
+        "cuisse": ((((0, 0.42, 0.28), 0.34, 0.42), ((0.12, 0.34, 0.64), 0.16, 0.18), ((0, 0.14, 1.06), 0.10, 0.10)), None),
+        "epaule": ((((0.05, 0.42, -0.24), 0.20, 0.24), ((0.55, 0.36, -0.50), 0.10, 0.12)), (0.60, 0.34, -0.66)),
+    },
+}
+FAISAN = {
+    "cotes": 7, "paires": ("aile", "patte"),
+    "pieces": {
+        "tronc": ((((0, 0, 0.46), 0.34, 0.34), ((0, 0, 0.08), 0.80, 0.86), ((0, 0, -0.34), 0.70, 0.78),
+                   ((0, 0, -0.60), 0.34, 0.36)), None),
+        "cou": ((((0, 0, -0.52), 0.32, 0.34), ((0.05, 0, -0.84), 0.22, 0.22)), None),
+        "tete": ((((0.05, 0, -0.80), 0.24, 0.26), ((0, 0, -0.96), 0.28, 0.34)), (-0.25, 0, -1.20)),
+        "queue": ((((0.30, 0, 0.36), 0.26, 0.12), ((0.62, 0, 0.10), 0.22, 0.08)), (1.20, 0, -0.70)),
+        "aile": ((((0, 0.72, 0.22), 0.12, 0.52), ((0, 1.05, -0.20), 0.08, 0.44)), (0.10, 1.35, -0.78)),
+        "patte": ((((0, 0.22, 0.40), 0.10, 0.10), ((0, 0.12, 1.08), 0.07, 0.07)), None),
+    },
+}
+
+# Affût de chasse : rangs des poteaux, des claies (et leur nombre de rameaux), de la lisse et du siège dans la recette.
+# Un rameau : `rameau`, la hauteur de sa tête (part de celle de la claie, tirée) ; `penche`, ce dont elle s'écarte (en
+# pas) ; ses `feuilles`, `nombre` d'elles, d'un côté puis de l'autre, de `pied` à la tête ; leur `longueur` et leur
+# demi-largeur (en hauteurs de la claie), leur montée (part de leur portée, tirée), ce dont elles sortent de la claie
+# (tiré), leur part la plus large et leur `pli` (fraction de leur demi-largeur). `perches` : rayons d'un rameau et d'une
+# gaule (fractions de l'épaisseur de la claie), leurs côtés ; `gaules` : leurs hauteurs (parts de celle de la claie) ;
+# `parement` : leur écart à l'axe de la claie (en demi-épaisseurs).
+AFFUT = {
+    "poteaux": (0, 1), "claies": ((2, 10), (3, 4), (4, 4)), "lisse": 5, "siege": 6,
+    "rameau": (0.92, 1.04), "penche": 0.7,
+    "feuilles": {"nombre": 11, "pied": 0.04, "longueur": (0.24, 0.32), "largeur": 0.075, "monte": (0.5, 1.1),
+                 "sort": (-0.35, 0.35), "ventre": 0.42, "pli": 0.35},
+    "perches": (0.06, 0.07, 5), "gaules": (0.30, 0.68), "parement": 0.90,
 }

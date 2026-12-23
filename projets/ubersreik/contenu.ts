@@ -1,12 +1,13 @@
 /** LE CONTENU DU PROJET UBERSREIK (MyEdO/game#5994) : la taille de son groupe, ce qu'il déclare à l'ouverture de sa
  *  partie, dont les profils des compagnies de l'IA et le réglage de son tour de campagne, et sa campagne, le paquet du
- *  plan redessiné d'Ubersreik (`ContenuDUnJeu`, `src/hote/contenu.ts`), remis à sa partie (`partie.ts`). */
+ *  plan redessiné d'Ubersreik et de son duché (`ContenuDUnJeu`, `src/hote/contenu.ts`), remis à sa partie (`partie.ts`). */
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
 import { campagneDuPaquet, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
 import ubersreikProjet from './ubersreik-projet.json';
 
-/** Le paquet du projet : le plan d'Ubersreik, ses quartiers et leurs établissements, ses compagnies de départ, la scène
- *  de rencontre de chacun de ses lieux et la scène des rues. MyEdO/game#5994 */
+/** Le paquet du projet : le duché d'Ubersreik, ses fiefs, ses lieux et ses routes, et le plan de la ville, ses quartiers et
+ *  leurs établissements, les compagnies de départ, la scène de rencontre de chacun des lieux et celles des rues et des
+ *  routes. MyEdO/game#5994, MyEdO/game#7553 */
 export const ubersreik: BuiltinCampaign = campagneDuPaquet(ubersreikProjet, 'ubersreik-projet.json');
 
 /** Une recrue de profil. */
@@ -15,19 +16,35 @@ type Recrue = ProfilsDeCompagnie[string]['recrues'][number];
 /** La fiche d'une recrue du bestiaire. */
 type FicheDeRecrue = Extract<Recrue, { fiche: unknown }>['fiche'];
 
-/** `n` recrues de la créature `ref` du bestiaire, au parcours des carrières `carrieres` (`ParcoursDeCarriere`). */
-const creatures = (n: number, ref: FicheDeRecrue['ref'], carrieres: NonNullable<FicheDeRecrue['parcours']>['carrieres']): Recrue[] =>
-  Array.from({ length: n }, () => ({ fiche: { ref, parcours: { carrieres } } }));
+/** `n` recrues de la créature `ref` du bestiaire, au parcours des carrières `carrieres` quand elle en a un
+ *  (`ParcoursDeCarriere`). */
+const creatures = (n: number, ref: FicheDeRecrue['ref'], carrieres?: NonNullable<FicheDeRecrue['parcours']>['carrieres']): Recrue[] =>
+  Array.from({ length: n }, () => ({ fiche: carrieres ? { ref, parcours: { carrieres } } : { ref } }));
+
+/** `n` recrues de la carrière `carriere`, engagées sans budget. */
+const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere']): Recrue[] =>
+  Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }));
 
 /** Un profil des compagnies de départ, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée
- *  d'un kilomètre, la traversée de la ville, huit heures de marche par jour, et un repli sous la moitié de son effectif.
- *  Valeur d'adaptation MyEdO/game#5994, MyEdO/game#6081 */
-const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[]): ProfilsDeCompagnie[string] => ({
+ *  de `portee` km, par défaut d'un kilomètre, la traversée de la ville, huit heures de marche par jour, et un repli sous la
+ *  moitié de son effectif. Valeur d'adaptation MyEdO/game#5994, MyEdO/game#6081, MyEdO/game#7553 */
+const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[], portee = 1): ProfilsDeCompagnie[string] => ({
   effectif: liste.length, recrues: liste,
-  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 1, heuresParJour: 8, seuilDeRepli: 1 / 2 },
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee, heuresParJour: 8, seuilDeRepli: 1 / 2 },
 });
 
-/** Les profils, un par puissance de la ville, chacun des membres que le livre d'Ubersreik de la Boîte d'initiation lui
+/** La portée, en km, d'une compagnie du duché : la journée de route d'un coureur de routes, la demi-journée d'une garde
+ *  de fief, qui ne quitte pas ses terres. Valeur d'adaptation MyEdO/game#7553 */
+const PORTEE = { route: 30, fief: 15 } as const;
+
+/** Les buts des compagnies du duché, par rôle : la garde et la patrouille défendent leurs places, la harde son
+ *  repaire, les veneurs et les gobelins chassent, les brigands guettent les voyageurs (DSLF 099 l.7) ; la chasse aux
+ *  délits de la ville reste au Guet. Valeur d'adaptation MyEdO/game#7553 */
+const GARDIEN = { defendre: 1 } as const;
+const CHASSEUR = { chasser: 1, defendre: 0.6 } as const;
+const BRIGAND = { detrousser: 1 } as const;
+
+/** Les profils de la ville, un par puissance, chacun des membres que le livre d'Ubersreik de la Boîte d'initiation lui
  *  donne : la patrouille du Guet d'un sergent et de trois hommes, les gangs du Baron de voyous et d'un voleur, les
  *  rançonneurs Havrebas halflings, les Doigts Crochus, voleurs et prêtre de Ranald. Le Guet chasse et défend, les gangs
  *  vivent de leurs délits, conquièrent et chassent, les Doigts Crochus tiennent leur tripot. Chaque recrue porte la
@@ -37,7 +54,7 @@ const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'],
  *  un voleur qui a son nom sur l'avis, se terre, sans but. Valeur
  *  d'adaptation MyEdO/game#5993 (passages cités), MyEdO/game#5994, MyEdO/game#6083, MyEdO/game#7420,
  *  MyEdO/game#7467 */
-const PROFILS: ProfilsDeCompagnie = {
+const PROFILS_DE_LA_VILLE: ProfilsDeCompagnie = {
   'patrouille-du-guet': profil({ chasser: 1, defendre: 0.6 }, [...creatures(1, 'sergent-du-guet', { milicien: 3 }), ...creatures(3, 'homme-du-guet', { milicien: 2 })]),
   'bande-du-baron': profil({ sevir: 1.5, conquerir: 1, chasser: 0.6 }, [...creatures(3, 'voyou', { ranconneur: 1 }), ...creatures(1, 'voleur', { voleur: 2 })]),
   'bande-havrebas': profil({ sevir: 1.5, conquerir: 1, chasser: 0.6 }, [...creatures(2, 'halfling', { ranconneur: 1 }), ...creatures(2, 'racketteur', { ranconneur: 2 })]),
@@ -46,11 +63,29 @@ const PROFILS: ProfilsDeCompagnie = {
   recherche: profil({}, [{ carriere: 'voleur', budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }]),
 };
 
+/** Les profils du duché, un par rôle, aux effectifs et aux membres de ceux de Chroniques : la patrouille routière, les
+ *  brigands, les gobelins de la Mort Rampante, la harde ; la garnison d'un seigneur ou de l'armée, de six, huit ou douze
+ *  soldats là où le livre en compte deux cents au plus, trois à quatre cents, ou mille (BI, « La province d'Ubersreik », table
+ *  des garnisons) ; les veneurs du graf Steirlich, qui chassent les bandits sur ses terres (BI, « Les Duchés de Grauwerk et
+ *  de Karstadt »). Valeur d'adaptation MyEdO/game#7553 */
+const PROFILS_DU_DUCHE: ProfilsDeCompagnie = {
+  'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier'), PORTEE.route),
+  garnison: profil(GARDIEN, recrues(6, 'soldat'), PORTEE.fief),
+  'forte-garnison': profil(GARDIEN, recrues(8, 'soldat'), PORTEE.fief),
+  regiment: profil(GARDIEN, recrues(12, 'soldat'), PORTEE.fief),
+  veneurs: profil(CHASSEUR, [...recrues(3, 'garde-chasse'), ...recrues(2, 'soldat')], PORTEE.route),
+  brigands: profil(BRIGAND, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')], PORTEE.route),
+  gobelins: profil(CHASSEUR, creatures(6, 'gobelin-des-forets'), PORTEE.route),
+  harde: profil(GARDIEN, [...creatures(1, 'chamane-brey'), ...creatures(2, 'gor'), ...creatures(3, 'ungor')], PORTEE.fief),
+};
+
+const PROFILS: ProfilsDeCompagnie = { ...PROFILS_DE_LA_VILLE, ...PROFILS_DU_DUCHE };
+
 /** La levée de chaque puissance de la ville, sous le profil de ses compagnies de départ, au plafond de celles-ci plus
  *  une : les gangs chaque semaine, le Guet et les Doigts Crochus chaque quinzaine ; les chasseurs de primes chaque quinzaine,
  *  une compagnie ; le tribunal recherche un voleur de plus chaque semaine, quatre au plus, chacun caché dans la ville sous un
  *  mandat tiré (DSLF 104 l.67-90). Valeur d'adaptation MyEdO/game#6081, MyEdO/game#7467 */
-const LEVEES: NonNullable<ReglageDuTour['levees']> = {
+const LEVEES_DE_LA_VILLE: NonNullable<ReglageDuTour['levees']> = {
   'guet-d-ubersreik': { profil: 'patrouille-du-guet', label: 'Levée du Guet', rythme: { semaines: 2 }, plafond: 4 },
   'gangs-du-baron': { profil: 'bande-du-baron', label: 'Levée du Baron', rythme: { semaines: 1 }, plafond: 3 },
   'clan-havrebas': { profil: 'bande-havrebas', label: 'Levée des Havrebas', rythme: { semaines: 1 }, plafond: 3 },
@@ -61,6 +96,23 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
     puis: [{ op: 'tirageCommun', table: { id: 'mandat-du-tribunal' }, cible: 'heros' }],
   },
 };
+
+/** La levée de chaque faction qui a des compagnies de départ au duché, sous le profil de celles-ci, au plafond de celles-ci
+ *  plus une, la harde seule : les gardiens chaque quinzaine, les pillards chaque semaine. Valeur d'adaptation MyEdO/game#7553 */
+const LEVEES_DU_DUCHE: NonNullable<ReglageDuTour['levees']> = {
+  'service-imperial-des-patrouilleurs-routiers': { profil: 'patrouille-routiere', label: 'Levée de la patrouille routière', rythme: { semaines: 2 }, plafond: 3 },
+  'armee-reguliere-du-reikland': { profil: 'garnison', label: 'Levée de la garnison', rythme: { semaines: 2 }, plafond: 2 },
+  'maison-jungfreud': { profil: 'regiment', label: 'Levée des von Jungfreud', rythme: { semaines: 2 }, plafond: 4 },
+  'maison-aschaffenberg': { profil: 'garnison', label: 'Levée des Aschaffenberg', rythme: { semaines: 2 }, plafond: 3 },
+  'maison-bruner': { profil: 'forte-garnison', label: 'Levée des von Bruner', rythme: { semaines: 2 }, plafond: 3 },
+  'maison-schluessel': { profil: 'garnison', label: 'Levée des von Schluessel', rythme: { semaines: 2 }, plafond: 2 },
+  'maison-schadelfaust': { profil: 'garnison', label: 'Levée des Schadelfaust', rythme: { semaines: 2 }, plafond: 2 },
+  bandits: { profil: 'brigands', label: 'Levée des brigands', rythme: { semaines: 1 }, plafond: 3 },
+  'gobelins-des-forets': { profil: 'gobelins', label: 'Levée de la Mort Rampante', rythme: { semaines: 1 }, plafond: 3 },
+  'hommes-betes': { profil: 'harde', label: 'Levée de la harde', rythme: { semaines: 1 }, plafond: 1 },
+};
+
+const LEVEES: NonNullable<ReglageDuTour['levees']> = { ...LEVEES_DE_LA_VILLE, ...LEVEES_DU_DUCHE };
 
 /** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu (le plateau de son quartier) et les levées
  *  (`LEVEES`) ; une rencontre de rue se joue au combat de sa rue (`MapRoute.ambush`). Valeur d'adaptation

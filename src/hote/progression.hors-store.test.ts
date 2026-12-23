@@ -4,8 +4,19 @@
  * d'avancement lues au noyau, chacune jouée par son bouton. LDB 07 ; CRB 015 l.7 ; CRB 045 ; CRB 048 l.21-25
  */
 import { describe, it, expect } from 'vitest';
-import { buildAdvancementView, creerPartie, etatInitialDuJeu, offresDeCarac, offresDeCompetence, offresDeTalent, refKey, type Jeu } from '../noyau/index';
-import { poserLaCarriereDeTest } from '../data/carriereDeTest.testkit';
+import {
+  buildAdvancementView,
+  changementVers,
+  composantsOfferts,
+  creerPartie,
+  etatInitialDuJeu,
+  offresDeCarac,
+  offresDeCompetence,
+  offresDeTalent,
+  refKey,
+  type Jeu,
+} from '../noyau/index';
+import { lignesJouablesDeTest, poserLaCarriereDeTest, poserLesLignesJouables } from '../data/carriereDeTest.testkit';
 import { emptyScene } from '../noyau/monde/scene';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -160,32 +171,92 @@ describe('la fiche d’un membre du groupe ouvre toute chose au volet (#7066)', 
   });
 });
 
+describe('le volet de la carrière : un niveau alternatif et une carrière qui commence plus haut (#7492)', () => {
+  const lignes = lignesJouablesDeTest('nain');
+  poserLesLignesJouables(lignes);
+  const { etude, suite, variante } = lignes;
+  const valeursDe = (v: Entite, garde: (id: string) => boolean) => v.page!.elements.flatMap((e) => (e.type === 'liste' && garde(e.id) ? e.valeurs : []));
+  const parcours = (h: Combatant) => {
+    const o = partie(h);
+    try { return valeursDe(volet(o.partie.etat(), 'carriere'), (id) => id === 'parcours').map((b) => [b.id, b.presse]); } finally { o.partie.fermer(); }
+  };
+  const nain = (over: Partial<Combatant> = {}): Combatant => ({ ...heros(5000), species: 'nains', career: etude, careerLevel: 2, ...over });
+  const cle = (career: string, niveau: number, alternatif?: string) => ['niveau', career, niveau, ...(alternatif ? [alternatif] : [])].join('/');
+
+  it('l’alternatif suit le niveau qu’il remplace, l’entrée tenue seule pressée ; il est tu à un autre peuple', () => {
+    const attendu = (presse: string) => [cle(etude, 1), cle(etude, 2), cle(etude, 2, variante), ...[3, 4, 5].map((n) => cle(etude, n))].map((id) => [id, id === presse]);
+    expect(parcours(nain())).toEqual(attendu(cle(etude, 2)));
+    expect(parcours(nain({ niveauxPris: { [etude]: [variante] } }))).toEqual(attendu(cle(etude, 2, variante)));
+    expect(parcours(nain({ species: 'humains-reiklander' })).map(([id]) => id)).not.toContain(cle(etude, 2, variante));
+  });
+
+  it('son volet passe à cette entrée ; une autre carrière s’ouvre au premier de ses niveaux', () => {
+    const o = partie(nain({ careerLevel: 1 }));
+    try {
+      const etat = o.partie.etat();
+      expect(boutonDe(volet(etat, cle(etude, 2, variante)).elements, 'devenir')?.jeu).toEqual({ type: 'changerDeCarriere', args: [ID, etude, 2, variante] });
+      expect(valeursDe(volet(etat, 'carriere'), (id) => id.startsWith('classe/')).map((b) => b.id)).toContain(cle(suite, 3));
+    } finally { o.partie.fermer(); }
+  });
+});
+
 describe('le volet de la carrière : le niveau suivant et le changement de carrière', () => {
-  it('chaque autre carrière dans sa Classe, au coût et au refus de la vue du noyau', () => {
+  /** Le volet ouvert sur la carrière, et ses listes `parcours` ou `classe/<id>`. */
+  const listesDe = (v: Entite, debut: string) => v.page!.elements.filter((e): e is Choix => e.type === 'liste' && e.id.startsWith(debut));
+
+  it('chaque autre carrière dans sa Classe, au coût de la vue : elle s’ouvre au volet, qui y passe au coût et au refus du geste', () => {
     const o = partie(heros(0));
     try {
       const etat = o.partie.etat();
-      const vue = buildAdvancementView(etat, etat.party[0]);
-      const classes = volet(etat, 'carriere').page!.elements.filter((e): e is Choix => e.type === 'liste' && e.id.startsWith('classe/'));
+      const [membre] = etat.party;
+      const vue = buildAdvancementView(etat, membre);
+      const classes = listesDe(volet(etat, 'carriere'), 'classe/');
       expect(classes.length).toBeGreaterThan(1);
       const carrieres = classes.flatMap((c) => c.valeurs);
-      expect(carrieres.some((b) => b.id === CARRIERE)).toBe(false);
+      expect(carrieres.some((b) => b.id === `niveau/${CARRIERE}/1`)).toBe(false);
       for (const b of carrieres) {
-        expect(b.detail).toBe(t('ecran.px', { px: vue.changeCostFor(b.id) }));
-        expect(b.jeu).toEqual({ type: 'changerDeCarriere', args: [ID, b.id, 1] });
-        expect(b.refus).toBe(humanizeRefus(vue.refusChangementVers(b.id)));
+        const career = b.id.split('/')[1];
+        expect([b.detail, b.jeu]).toEqual([t('ecran.px', { px: vue.changeCostFor(career) }), fiche(`niveau/${career}/1`)]);
       }
+      const [premiere] = carrieres;
+      const career = premiere.id.split('/')[1];
+      const ouvert = volet(etat, premiere.id);
+      const attendu = changementVers(etat, membre, vue, career, 1);
+      expect(boutonDe(ouvert.elements, 'devenir')).toMatchObject({ jeu: { type: 'changerDeCarriere', args: [ID, career, 1] }, refus: humanizeRefus(attendu.refus) });
+      expect(attendu.refus, 'sans PX, le noyau refuse').not.toBeNull();
+      expect(ouvert.page!.elements.some((e) => e.type === 'entite' && e.id.startsWith('apport/')), 'il montre ce que le niveau donne').toBe(true);
+      expect(boutonDe(ouvert.elements, 'carriere')?.jeu, 'et ramène à la carrière tenue').toEqual(fiche('carriere'));
     } finally { o.partie.fermer(); }
   });
 
-  it.each([false, true])('les niveaux en plus du suivant respectent la règle de saut (%s)', (saut) => {
-    const o = partie({ ...sorcier(), careerLevel: 2 }, saut);
+  it.each([false, true])('chaque niveau de la carrière s’ouvre au volet, le tenu pressé ; en sauter un suit la règle de saut (%s)', (saut) => {
+    const o = partie({ ...sorcier(), careerLevel: 2, xp: 10_000 }, saut);
     try {
       const v = volet(o.partie.etat(), 'carriere');
-      const niveaux = v.page!.elements.find((e): e is Choix => e.type === 'liste' && e.id === 'autresNiveaux');
-      expect(niveaux?.valeurs.map((b) => b.id)).toEqual(saut ? ['sorcier-1', 'sorcier-4'] : ['sorcier-1']);
+      const [parcours] = listesDe(v, 'parcours');
+      expect(parcours.valeurs.map((b) => [b.id, b.presse])).toEqual([1, 2, 3, 4].map((n) => [`niveau/sorcier/${n}`, n === 2]));
       expect(boutonDe(v.elements, 'niveau')?.jeu).toEqual({ type: 'changerDeCarriere', args: [ID, 'sorcier', 3] });
+      const devenir = (n: number) => boutonDe(volet(o.partie.etat(), `niveau/sorcier/${n}`).elements, 'devenir');
+      expect(devenir(2), 'il tient déjà ce niveau').toBeUndefined();
+      expect(devenir(4)?.refus).toBe(humanizeRefus(changementVers(o.partie.etat(), o.partie.etat().party[0], buildAdvancementView(o.partie.etat(), o.partie.etat().party[0]), 'sorcier', 4).refus));
+      expect(devenir(4)?.refus?.includes(t('refus.jumpNeedsGm')) ?? false).toBe(!saut);
     } finally { o.partie.fermer(); }
+  });
+
+  it('ce que le niveau demande encore : chaque condition, où le héros en est, cochée une fois remplie (LDB 07 l.124-131)', () => {
+    const lire = (h: Combatant) => {
+      const o = partie(h);
+      try {
+        const passage = volet(o.partie.etat(), 'carriere').page!.elements.find((e): e is Entite => e.type === 'entite' && e.id === 'passage')!;
+        return passage.elements.map((e) => (e.type === 'puce' ? [e.id, e.valeur, e.ton] : null));
+      } finally { o.partie.fermer(); }
+    };
+    const debutant = sorcier();
+    const caracs = offresDeCarac(buildAdvancementView(partie(debutant).partie.etat(), debutant));
+    const sur = caracs.length;
+    expect(lire({ ...debutant, charAdvances: {} })[0]).toEqual(['condition/caracteristiques', `0 / ${sur}`, 'neutre']);
+    expect(lire({ ...debutant, charAdvances: Object.fromEntries(caracs.map((c) => [c.id, 5])) })[0]).toEqual(['condition/caracteristiques', `${sur} / ${sur}`, 'reussite']);
+    expect(lire(heros(0)).map((c) => c![0]), 'en 5e, les cases de carrière').toEqual(['condition/cases']);
   });
 
   it('un sort accessible s’apprend au bout de sa ligne et quitte « À apprendre »', () => {
@@ -198,6 +269,41 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
       expect(o.partie.etat().party[0].spells).toContain('drain');
       expect(o.partie.etat().party[0].xp).toBe(10);
       expect(offert()).toBeUndefined();
+    } finally { o.partie.fermer(); }
+  });
+});
+
+describe('ce que le héros sait déjà : le composant d’un sort, l’emplacement à choix qu’il peut tenir', () => {
+  it('un sort de Domaine connu vend son composant au bout de sa ligne et au volet, au refus du geste (LDB 46 l.107-113)', () => {
+    const o = partie({ ...sorcier(), spells: ['choc', 'mur-de-feu'] });
+    try {
+      const etat = o.partie.etat();
+      const offres = composantsOfferts(etat.party[0]);
+      expect(offres.map((x) => x.id)).toEqual(['mur-de-feu']);
+      const lignes = section(etat, 'sorts').filter((e): e is Puce => e.type === 'puce' && /^sort\/\d+$/.test(e.id));
+      const achats = lignes.map((p) => (p.page ? boutonDe(p.page.elements, 'acheter') : undefined));
+      expect(achats.filter(Boolean)).toHaveLength(1);
+      const vendu = lignes[achats.findIndex(Boolean)];
+      const auVolet = boutonDe(volet(etat, vendu.id).elements, 'composant')!;
+      expect([auVolet.jeu, auVolet.refus]).toEqual([{ type: 'acheterLaComposante', args: [ID, 'mur-de-feu'] }, humanizeRefus(offres[0].refus)]);
+    } finally { o.partie.fermer(); }
+  });
+
+  it('une Compétence déjà augmentée se désigne sans achat pour l’emplacement à choix qui la couvre (LDB 09 l.34-44)', () => {
+    const soldat = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Soldat', seed: 707 }), id: ID, careerLevel: 2, xp: 0 };
+    const o = partie(soldat);
+    try {
+      const vue = buildAdvancementView(o.partie.etat(), o.partie.etat().party[0]);
+      const libre = vue.skillSlotsOpen[0].options.find((x) => !x.ownedAdvances)!.skill;
+      const h = o.partie.etat().party[0];
+      const p = partie({ ...h, skills: [...h.skills, { ...h.skills[0], id: libre.id, ...(libre.spec ? { spec: libre.spec } : {}), advances: 5 }] });
+      try {
+        const id = `competence/${refKey(libre.id, libre.spec)}`;
+        const b = boutonDe(volet(p.partie.etat(), id).elements, 'designer')!;
+        jouerLeJeu(p, b.jeu, fiche(id));
+        expect(boutonDe(volet(p.partie.etat(), id).elements, 'designer'), 'désignée, elle ne se propose plus').toBeUndefined();
+        expect(p.partie.etat().party[0].xp).toBe(0);
+      } finally { p.partie.fermer(); }
     } finally { o.partie.fermer(); }
   });
 });

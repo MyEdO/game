@@ -29,7 +29,6 @@ import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structur
 import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, lireCritiqueDeStructure } from '../engine/structureCritical';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { createHero } from '../engine/character';
-import { makeRNG } from '../engine/dice';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { occupied } from './monde/combatGeometry';
 import { woundsFromHit } from '../engine/woundsCalc';
@@ -215,10 +214,10 @@ describe('Structures de siège — à 0 Blessure, la Structure reste debout (AA 
 
   it('à 0, le coup suivant SANS double est un Critique de Structure ; au-dessus de 0, non', () => {
     const { S, H } = start('porte');
-    expect(rederivePassiveAttack(H, S!, hache, sansDouble, 'melee', { rng: makeRNG(1595) }).critical, 'contrôle : Structure intacte').toBe(false);
+    expect(rederivePassiveAttack(H, S!, hache, sansDouble, 'melee', {}).critical, 'contrôle : Structure intacte').toBe(false);
     S!.wounds.current = 0;
     expect(critiquesDuCoup(S!, { coupCritique: null, prise: true, current: 0, touche: true, relance: relanceLaLocalisation(S!, { coupCritique: null, prise: true, current: 0 }), blessures: 1 }).critiques.map((c) => c.origine)).toEqual(['a-zero']);
-    const res = rederivePassiveAttack(H, S!, hache, sansDouble, 'melee', { rng: makeRNG(1595) });
+    const res = rederivePassiveAttack(H, S!, hache, sansDouble, 'melee', {});
     expect(res.critical, 'le Coup Critique seul').toBe(false);
     applyAttackResult(banc.getState, banc.setState, H, S!, hache, res);
     expect(etapesDeCritique()).toBe(1);
