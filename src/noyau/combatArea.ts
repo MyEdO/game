@@ -56,6 +56,8 @@ export interface AreaHit {
   /** Point d'impact CHOISI (pilonnage indirect) : l'aire se centre ICI. Absent → centre = `primaryTarget.pos`
    *  (tir direct/bordée — STRICTEMENT inchangé). Présent : l'Explosion frappe tout le rayon autour de la case. */
   center?: Pt;
+  /** Cibles de l'Explosion que le tireur a payées d'une munition chacune ; absent, l'Atout ne se paie pas. ADE I 08 l.80 */
+  ciblesPayees?: number;
   /** DR (Degrés de Réussite) du jet de tir — propagé aux effets `onHit` des cibles de zone (`ctx.issue`) pour
    *  les échelles `valuePerSL` (Canon à flammes nain : « 2 + DR En flammes », ADE II 8 l.243). Absent → 0. */
   margin?: number;
@@ -66,7 +68,7 @@ export interface AreaHit {
  * « proches »/prioritaires aux moins, les cibles candidates EXCLUANT la primaire. `resolveWeaponArea`
  * applique ensuite le plafond d'Indice (Tir de zone) ou prend toute la liste (Explosion).
  */
-export type AreaTargets = (hit: AreaHit, cat: Catalogue) => Combatant[];
+export type AreaTargets = (hit: Pick<AreaHit, 'primaryTarget' | 'center'>, cat: Catalogue) => Combatant[];
 
 /** Rayon (en CASES, Chebyshev) de l'aire d'une qualité d'aire à l'échelle de la scène, converti comme le disque d'une ZdE
  *  (`formeDeLaZdE`) : l'Indice chiffre le rayon, ou le diamètre que l'Explosion déclare ; le Tir de zone chiffre un rayon.
@@ -154,7 +156,7 @@ export function resolveWeaponArea(
   // ── Explosion : toutes les cibles candidates, sans plafond d'Indice. LDB 62 l.254 ; CRB 086 l.212 ──
   const expl = quals.find((r) => r.caps?.explosion);
   if (expl) {
-    for (const victim of targetsFor(expl)(hit, cat))
+    for (const victim of targetsFor(expl)(hit, cat).slice(0, hit.ciblesPayees))
       lines.push(...hitSecondary(get, set, hit, victim, hit.damage, expl.id, rng));
   }
 

@@ -109,6 +109,25 @@
     }
   },
   {
+    "id": "ingenierie-de-melee",
+    "type": "weaponGroups",
+    "label": "Ingénierie de mêlée",
+    "icon": "objet/arme",
+    "kind": "weapon",
+    "combat": "melee",
+    "rendu": {
+      "id": "arme-blanche"
+    },
+    "sansAugmentation": {
+      "removeType": "atout"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 93,
+      "note": "DPG 25 l.15 ; LDB 62 l.139"
+    }
+  },
+  {
     "id": "escrime",
     "type": "weaponGroups",
     "label": "Escrime",
@@ -489,18 +508,6 @@
       "book": "livre-de-base",
       "page": 296,
       "note": "Munitions pour poudre noire, LDB 62 l.129."
-    }
-  },
-  {
-    "id": "feu-dragon",
-    "type": "weaponGroups",
-    "label": "Feu-dragon",
-    "icon": "objet/munition",
-    "kind": "ammo",
-    "source": {
-      "book": "guide-des-nains",
-      "page": 93,
-      "note": "DPG 25 l.41"
     }
   },
   {

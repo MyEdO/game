@@ -1897,6 +1897,8 @@ export const fr = {
   'attaque.immobile.noteNonArme': 'Tir mobile : -10 « Tir en bougeant » (tu gardes ton Mouvement).',
   'attaque.sansLaCorde.noteCoupee': 'Corde séparée : Portée 60, mais la cible n\'est plus Immobilisée.',
   'attaque.sansLaCorde.noteTenue': 'Corde tenue : Immobilisante, Portée 20.',
+  'attaque.atoutPayant': '{atout} (une munition de plus par cible touchée)',
+  'attaque.sansAtoutPayant': 'Sans',
   'attaque.sansEquipe': 'Sans servant ni allié adjacent : {pertes}.',
   'attaque.retenir.noteAa': 'Non létal : Critique seulement si la cible tombe à 0 ; sans Empaleuse/Percutante/Perforante/Taille.',
   'attaque.retenir.noteCrb': 'Les Blessures critiques sont ignorées, même en cas de dépassement. Dévastatrice, Taille, Empaleuse et Perforante sont sans effet.',

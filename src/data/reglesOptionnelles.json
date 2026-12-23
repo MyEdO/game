@@ -350,6 +350,21 @@
     "hint": "Applique les profils réimprimés dans Aux Armes. Désactivé, utilise les profils du Livre de base."
   },
   {
+    "id": "armement-nain-dpg",
+    "type": "reglesOptionnelles",
+    "label": "Profils des armes naines (Dwarf Player’s Guide)",
+    "ref": "DPG 25 l.11",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 92
+    },
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "reprojetteEquipement": true,
+    "hint": "Applique aux armes naines les profils du Dwarf Player’s Guide, qui remplacent ceux des Archives de l’Empire I. Désactivé, utilise ceux des Archives de l’Empire I. Activé par défaut, comme le demande le livre."
+  },
+  {
     "id": "combat-tir-dans-la-melee",
     "type": "reglesOptionnelles",
     "label": "Tir dans un corps à corps",

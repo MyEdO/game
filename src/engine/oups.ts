@@ -11,7 +11,8 @@ import { groupeAPoudre } from './weaponGroup';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { oupsTable, oupsMisfire, incidentDeTirDuCoeur, tableDIncidentDeTir, type OupsKind } from '../data/schemas/catalogue/oups';
-import { resolveQualities, hasQuality, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
+import type { QualityCapabilities } from '../data/schemas/defs/qualities';
+import { resolveQualities, hasQuality, isUnbreakable } from './qualities/dispatch';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { TABLE_SALVE_MISFIRE } from './artilleryMisfire';
 import type { DemandeDe } from './ops';
@@ -57,15 +58,25 @@ export function armeAPoudre(w: Weapon, cat: Catalogue = catalogueDuProcessus()):
   return groupeAPoudre(groupe, cat) || groupe === 'explosifs' || resolveQualities(w, cat).some((r) => r.caps?.firearm);
 }
 
+/** Ce qui cause l'Incident de Tir de l'arme selon ses qualités ; chaque tir l'emporte. ADE I 08 l.99 */
+function causeDIncident(arme: Weapon, cat: Catalogue): QualityCapabilities['incidentDeTir'] {
+  const causes = resolveQualities(arme, cat).flatMap((r) => r.caps?.incidentDeTir ?? []);
+  return causes.includes('chaqueTir') ? 'chaqueTir' : causes[0];
+}
+
+/** Chaque tir de l'arme cause-t-il un Incident de Tir, son Test fût-il réussi. ADE I 08 l.99 */
+export const incidentAChaqueTir = (arme: Weapon, cat: Catalogue): boolean => causeDIncident(arme, cat) === 'chaqueTir';
+
 /** L'Incident de Tir que cause ce jet de Maladresse sous le cœur de `cat` : résolu par le jet même, ou à tirer sur sa
- *  table (`desDOups`) ; `null` hors incident, ou hors d'un double pair sous `incidentSurDoublePair`. LDB 14 l.19, l.34 ;
- *  CRB 036 l.102 ; DPG 27 l.58 */
+ *  table (`desDOups`) ; `null` hors incident, dont les jets sont ceux de la qualité `incidentDeTir` de l'arme, sinon ceux
+ *  du cœur. LDB 14 l.19, l.34 ; CRB 036 l.102 ; DPG 25 l.64 ; DPG 27 l.58 ; ADE I 08 l.99 */
 export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalogue = catalogueDuProcessus()): OupsResolved | IncidentATirer | null {
   if (!armeAPoudre(arme, cat)) return null;
   const { jets } = incidentDeTirDuCoeur(cat);
   const pair = jetDeMaladresse % 2 === 0;
-  const incident = qualiteACapacite(arme, 'incidentSurDoublePair', cat) ? pair && isDoubleRoll(jetDeMaladresse)
-    : jets === 'pairs' ? pair : jets.includes(jetDeMaladresse);
+  const cause = causeDIncident(arme, cat);
+  const incident = !cause ? jets === 'pairs' ? pair : jets.includes(jetDeMaladresse)
+    : cause === 'chaqueTir' || (cause === 'doubleZero' ? jetDeMaladresse === 100 : pair && isDoubleRoll(jetDeMaladresse));
   if (!incident) return null;
   if (tableDIncidentDeTir(cat)) return { tableau: 'incidentDeTir', jetDuTest: jetDeMaladresse };
   const { id, label } = oupsMisfire(cat);

@@ -40,8 +40,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansModificateurDePorteeAuContact: z.boolean().optional(),
   /** LSS 32 l.43 */
   sansPenaliteDePortee: z.boolean().optional(),
-  /** DPG 27 l.58 */
-  incidentSurDoublePair: z.boolean().optional(),
+  /** DPG 25 l.64 ; DPG 27 l.58 ; ADE I 08 l.99 */
+  incidentDeTir: enumNomme({ doublePair: 'un double pair', doubleZero: '00 seulement', chaqueTir: 'chaque tir, réussi ou non' }).optional(),
   /** CRB 086 l.304 */
   critiqueAuPlusBas: z.boolean().optional(),
   /** À Répétition : chargeur (Indice). */
@@ -111,7 +111,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   canFireWhileEngaged: { label: 'Tir au contact' },
   sansModificateurDePorteeAuContact: { label: 'Sans modificateur de portée au contact', hint: 'Au contact de la cible, le tir n’emploie pas le modificateur de sa bande de portée' },
   sansPenaliteDePortee: { label: 'Sans pénalité de portée', hint: 'Le tir ne subit pas la pénalité de sa bande de portée' },
-  incidentSurDoublePair: { label: 'Incident de Tir sur double pair', hint: 'Seul un jet raté sur un double pair cause un Incident de Tir' },
+  incidentDeTir: { label: 'Incident de Tir sur', hint: 'Les jets qui causent un Incident de Tir, à la place de ceux du Tableau des Oups !' },
   critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme se tire deux fois, le résultat le plus bas gardé' },
   magazine: { label: 'Chargeur' },
   salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },

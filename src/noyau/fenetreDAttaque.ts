@@ -60,7 +60,7 @@ import { itemCapability } from '../engine/capabilities';
 import { objetSourceDeLArme } from '../engine/weaponLoad';
 import { retraitsDits } from '../engine/weaponDamage';
 import { qualityRefLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
+import { atoutsAChoisir } from '../engine/atoutsOptionnels';
 import { t } from '../i18n';
 import { difficultyText } from './difficultyText';
 import { libelleDuJet, libelleDuReglage } from './libelles';
@@ -262,7 +262,10 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
         }))
       : null,
     choixDAtout: !res && !pa.weapon && arme.uid && arme.atoutOptionnel !== undefined
-      ? choix('atoutOptionnel', arme.atoutOptionnel, atoutsOptionnelsDe(arme, cat).map((q) => ({ valeur: q.id, libelle: qualityRefLabel(q, cat) })))
+      ? choix('atoutOptionnel', arme.atoutOptionnel, atoutsAChoisir(arme, cat).map(({ id, qualite, payant }) => ({
+          valeur: id,
+          libelle: !qualite ? t('attaque.sansAtoutPayant') : payant ? t('attaque.atoutPayant', { atout: qualityRefLabel(qualite, cat) }) : qualityRefLabel(qualite, cat),
+        })))
       : null,
     localisation: res || isInanimate(cible)
       ? null

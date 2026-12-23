@@ -126,7 +126,7 @@ export function improvisedProfile(
     onHitEffects: undefined,
     damage: { ...t.damage },
     qualities: (t.qualities ?? []).map(qualityInstance),
-    ...(w.atoutOptionnel !== undefined ? { atoutOptionnel: undefined } : {}),
+    ...(w.atoutOptionnel !== undefined ? { atoutOptionnel: undefined, atoutsPayants: undefined } : {}),
     reach: t.reach ?? undefined,
     damageTaken: 0,
     noFamilyQualities: true,
