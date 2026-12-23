@@ -114,7 +114,6 @@ const JOURNAL_MJ = new Map<string, string>([
   ['dedoublement', 'scission en 2 horreurs bleues à la mort/Critique — pas de spawn-on-death dans le moteur (MJ/auteur)'],
   ['feu-de-tzeentch', 'aura de feu entre Horreurs du même type — pas de système d’aura inter-créatures (MJ)'],
   // Traits de créature EDO (Appendice 2) — desc verbatim, mécaniques complexes sans système support.
-  ['amorphe', 'demi-Blessures hors feu/froid/magie + immunité aux Critiques — pas de réduction de dégâts typée (MJ)'],
   ['decerebre', 'sans I/Int/FM/Soc, joue toujours en dernier — pas de système « sans Initiative » (MJ)'],
   ['voleur-de-chair', 'revêt la peau d’un humain tué (trait de Gideon) — pas de système de déguisement (MJ)'],
   // Traits ZI sans système support (desc verbatim, MJ).
@@ -149,7 +148,7 @@ const JOURNAL_MJ = new Map<string, string>([
 // grantsManeuvers de la donnée). Tout trait de traits.json qui n'est NI ici NI dans les maps ci-dessus
 // échoue le test de couverture — on n'oublie aucun trait dans un trou.
 const DISPATCH = new Set<string>([
-  'a-sang-froid', 'affame', 'armure', 'belliqueux', 'bestial', 'bond', 'brutal', 'champion', 'coriace',
+  'a-sang-froid', 'affame', 'amorphe', 'armure', 'belliqueux', 'bestial', 'bond', 'brutal', 'champion', 'coriace',
   // Dressé (Guerre) : passive +10 CC (charMod) + marqueur du gate Nerveux (bruits). Dompté : suppression
   // GÉNÉRIQUE du Trait Bestial (suppressesCapabilities, lue par traitCapability ; +2d10 Soc = profil cuit
   // à l'authoring). Garde : capability `territorial` (lue par isTerritorial). Tous DISPATCH (LDB 85 l.106/108/110).

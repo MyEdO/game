@@ -3338,6 +3338,7 @@ export const fr = {
   'cf.libelleDuSort': 'Incantation / NI {ni}',
   'cf.libelleDeLaPriere': 'Prière',
   'cf.coqueSansCritique': '{name} est un véhicule, pas un navire : il ne subit pas de Blessure Critique.',
+  'cf.critiqueImmunite': '{name} est immunisé aux Critiques : la Blessure critique est écartée.',
   'cf.critiqueImpenetrable': "L'armure Impénétrable de {name} ({loc}) ignore la Blessure critique du coup impair.",
   'cf.titreDuCritiqueDevie': 'Blessure Critique déviée',
   'cf.debutDEmpoignade': '{name} empoigne {foe} : ils sont Empoignés et {foe} gagne l’État Empêtré.',

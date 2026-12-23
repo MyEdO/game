@@ -1341,9 +1341,9 @@ export type RaisonSansObjet =
   | { motif: 'dispenseDuTest'; talent: string }
   /** Le repos ne rend aucune Blessure (`refusDeRecuperation`). LDB 16 l.74, l.105 ; LDB 18 l.338 */
   | { motif: 'sansRecuperation'; cause: MotifDeRefusDeRecuperation }
-  /** La Blessure critique écartée : un véhicule routier n'en subit pas (EDOC 07 l.334), ou l'armure Impénétrable de la
-   *  `localisation` l'ignore (`forme` absente : humanoïde). LDB 60 l.50 */
-  | { motif: 'critiqueEcartee'; cause: 'vehiculeRoutier' }
+  /** La Blessure critique écartée : un véhicule routier n'en subit pas (EDOC 07 l.334), son porteur y est immunisé
+   *  (EERC 030 l.17), ou l'armure Impénétrable de la `localisation` l'ignore (`forme` absente : humanoïde). LDB 60 l.50 */
+  | { motif: 'critiqueEcartee'; cause: 'vehiculeRoutier' | 'immunite' }
   | { motif: 'critiqueEcartee'; cause: 'impenetrable'; localisation: HitLocation; forme?: BodyShape }
   /** Le composant (`par` absent, LDB 46 l.111) ou la capacité `par` (LDB 10 l.344, l.556) absorbe l'Incantation Imparfaite. */
   | { motif: 'imparfaiteAbsorbee'; par?: EffectSource }

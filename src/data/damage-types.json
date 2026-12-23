@@ -143,5 +143,16 @@
         "arbalete"
       ]
     }
+  },
+  {
+    "id": "critiques",
+    "type": "damage-types",
+    "label": "Critiques",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 25,
+      "note": "EERC 030 l.17"
+    },
+    "critiques": true
   }
 ]

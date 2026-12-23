@@ -8,7 +8,7 @@ import {
   regleDElanJoue,
 } from './elan';
 import { featuresOf } from './combatFeatures/dispatch';
-import { retraitsDifferes, traitPassiveMods } from './traits/dispatch';
+import { retraitsDifferes, traitCapability, traitPassiveMods } from './traits/dispatch';
 import { suffocationTick } from './suffocation';
 import { plaiesOuvertesActives } from './plaiesOuvertes';
 import { regimeDesBlessures } from './regimeDesBlessures';
@@ -1769,15 +1769,17 @@ export function horsDeCombatParMortSubite(c: Combatant, cat: Catalogue = catalog
 }
 
 /** Hors de combat : mort, ou Inconscient, ou figurant sorti par la Mort Subite, ou COQUE coulée, ou objet noté BE et B
- *  brisé à 0 Blessure (EDO 11 l.89-95). Un héros à 0 PB reste actif (À Terre) — pas hors de combat (LDB 18 l.15). Une
- *  Structure ou une coque à 0 reste en jeu (AA 10 l.114, MDG 13 l.656, MSRC 07 l.74). */
+ *  brisé à 0 Blessure (EDO 11 l.89-95), ou créature dont un Trait porte `horsDeCombatAZero` à 0 Blessure (LDB 85 l.98 ;
+ *  CRB 115 l.88, l.362). Un héros à 0 PB reste actif (À Terre) — pas hors de combat (LDB 18 l.15). Une Structure ou une
+ *  coque à 0 reste en jeu (AA 10 l.114, MDG 13 l.656, MSRC 07 l.74). */
 export function isOutOfAction(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   // Un OBJET INERTE servi (affût d'artillerie) n'est jamais une PERTE par Blessures (il en a 0, immune) :
   // « hors de combat » seulement s'il est explicitement retiré (détruit hors-combat / éjecté de la rencontre).
   if (c.inert) return c.dead === true || c.outOfRencontre === true;
   if (isVehicle(c)) return c.dead === true || c.outOfRencontre === true || porteEtat(c, ETATS_HORS_DE_COMBAT.vehicule); // MDG 13 l.674
   if (isObjet(c)) return c.dead === true || c.outOfRencontre === true || c.wounds.current <= 0;
-  return c.dead === true || c.outOfRencontre === true || porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat);
+  return c.dead === true || c.outOfRencontre === true || porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat)
+    || (c.wounds?.current <= 0 && traitCapability(c.traits, 'horsDeCombatAZero', cat)); // LDB 85 l.98 ; CRB 115 l.88, l.362
 }
 
 /** La primitive de bascule : `geste` joué sur `c` ; s'il le met hors de combat (`isOutOfAction`), `auteur` en est

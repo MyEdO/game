@@ -2,6 +2,7 @@
  * Schéma de `damage-types.json` — registre des Types que nomme le Trait Immunité (`src/data/index.ts`,
  * `DamageTypeData`) : argument du Trait et valeur de la Condition `has … what:'immunity'`. LDB 85 l.174
  */
+import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { classeDeCoupsSchema } from '../grammaire/classeDeCoups';
 import { ref } from '../grammaire/ref';
@@ -17,10 +18,13 @@ const doc = document(
     domaine: ref('domain').optional(),
     /** EERC 030 l.17 */
     coups: classeDeCoupsSchema.optional(),
+    /** EERC 030 l.17 */
+    critiques: z.literal(true).optional(),
   },
   {
     domaine: { label: 'Domaine', hint: 'L’Immunité à ce Type rend le porteur insensible aux effets des Sorts de ce Domaine' },
     coups: { label: 'Coups d’arme', hint: 'L’Immunité à ce Type annule les Blessures des coups de ces armes ; un seul critère suffit' },
+    critiques: { label: 'Blessures critiques', hint: 'L’Immunité à ce Type écarte toute Blessure critique ; les Blessures du coup restent' },
   },
   {
     codex: {

@@ -34,7 +34,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const EXCLUDED = (rel: string) => estFichierVitest(rel) || estKitDeTest(rel);
 
 const BASELINES: Record<string, number> = {
-  'src/engine/traits/dispatch.ts': 2, // isUnstable, isBestial
+  'src/engine/traits/dispatch.ts': 1, // isBestial
   'src/noyau/monde/ai.ts': 6,
   'src/noyau/combatManeuvers.ts': 1, // isBestial
   'src/engine/rest.ts': 2,

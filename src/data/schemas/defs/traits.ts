@@ -75,7 +75,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   counterOnDefenseWin: z.boolean().optional(),
   counterRequiresFastParry: z.boolean().optional(),
   counterDeclaredPerLevel: z.boolean().optional(),
-  unstable: z.boolean().optional(),
+  /** LDB 85 l.98 ; CRB 115 l.88, l.362 */
+  horsDeCombatAZero: z.boolean().optional(),
   painless: z.boolean().optional(),
   psychImmuneIfAhead: z.boolean().optional(),
   /** CRB 115 l.19 */
@@ -156,7 +157,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   counterOnDefenseWin: { label: 'Riposte après défense réussie' },
   counterRequiresFastParry: { label: 'Riposte avec parade rapide' },
   counterDeclaredPerLevel: { label: 'Riposte déclarée, plafond par Niveau' },
-  unstable: { label: 'Instable' },
+  horsDeCombatAZero: { label: 'Hors de combat à 0 Blessure', hint: 'Quelle que soit la source de la perte' },
   painless: { label: 'Insensible à la douleur' },
   psychImmuneIfAhead: { label: 'Immunité psychologique en supériorité' },
   psychImmuneAvecElan: { label: 'Immunités psychologiques avec Momentum', hint: 'Psychologies auxquelles le porteur est immunisé tant qu’il a du Momentum' },

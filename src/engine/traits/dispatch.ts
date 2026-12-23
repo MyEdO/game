@@ -300,11 +300,6 @@ export function maneuverPaidByMovement(traits: TraitList | undefined, maneuverId
   return traitCapability(traits, 'freeTrample', cat) && (traits ?? []).some((t) => entreeDe('traits', t.id, cat)?.capabilities?.freeTrample?.id === maneuverId);
 }
 
-/** Instable (LDB 85 l.199). */
-export function isUnstable(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return traitCapability(traits, 'unstable', cat);
-}
-
 /** Insensible à la douleur : capacité `painless`. LDB 85 l.195 */
 export function isPainless(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(traits, 'painless', cat);

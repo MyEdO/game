@@ -609,6 +609,7 @@ import { domainOnHitEffects, domainCasterOps, isSorceryDomain, domainEnvironment
 import { decayZones, discTiles, entreeDeZone, wallTiles, clampZoneTiles, resolveZoneMeters, casesDeLaZdE, casesCouvrent, type BattleZone } from './monde/zones';
 import { carryOverState, entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
+import { immuniseAuxCritiques } from '../engine/immunites';
 import {
   expositionDue,
   applyContraction,
@@ -3111,6 +3112,10 @@ export function applyCriticalToTarget(
     log.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'vehiculeRoutier' })); // EDOC 07 l.334
     return 'aucune';
   }
+  if (porteur === 'immunise') {
+    log.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'immunite' })); // EERC 030 l.17
+    return 'aucune';
+  }
   if (porteur === 'navire') {
     const profil = garanti(profilNavalDe(target, cat), target.creatureId, 'profil naval du navire (MDG 12 l.131)');
     const rig = garanti(rigDuNavire(profil), target.creatureId, 'gréement du navire (schéma `vehicles`, MDG 12 l.131)');
@@ -3546,7 +3551,7 @@ function subirLeCritiqueSec(
   const garde = mode ? undefined : gardeDuCritique(auteur, ctx.weaponObj, cat);
   const c2: DeviationCtx = { ...ctx, attackerKind: auteur?.kind, critTwice: garde };
   const duMode = mode && resolveCritSeverity(victim, loc, 0, undefined, undefined, { get, modeDeTouche: mode }).crit;
-  const deviable = regleActive('combat-deviation-critique', cat) && deviatableArmourAt(victim, loc, cat);
+  const deviable = regimeDePorteur(victim, cat).fenetre && regleActive('combat-deviation-critique', cat) && deviatableArmourAt(victim, loc, cat);
   if (deviable && !tenuParUnHumain(get(), victim.id)) {
     if (autoDeviate(get, set, victim, loc, ctx, roll, log, heroConcerned)) { casserLaBaclee(); return false; }
   } else if (deviable) {
@@ -5009,6 +5014,10 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
       log.push(...applyOps(c, [{ op: 'loseTurn', what: r.kind === 'loseMovement' ? 'movement' : 'action' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue, source: OUPS }));
       break;
     case 'trauma': {
+      if (immuniseAuxCritiques(c, catalogue)) {
+        log.push(entreeDeSansObjet(nomDe(c), { motif: 'critiqueEcartee', cause: 'immunite' })); // EERC 030 l.17
+        break;
+      }
       c.criticalWounds = (c.criticalWounds ?? 0) + 1; // LDB 14 l.29
       const leg = tireeParmi(JAMBES); // LDB 14 l.29
       log.push(...poserLesSequelles(c, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), { be: bonus(effectiveChar(c, 'endurance', catalogue)), d10: undefined }, leg, catalogue)]));

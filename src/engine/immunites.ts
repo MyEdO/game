@@ -1,4 +1,4 @@
-/** Ce que le Trait Immunité arrête d'un coup d'arme, lu dans `damage-types.json` (`coups`). LDB 85 l.174 ; CRB 115 l.142 */
+/** Ce que le Trait Immunité arrête d'un coup, lu dans `damage-types.json` (`coups`, `critiques`). LDB 85 l.174 ; CRB 115 l.142 */
 import type { Combatant, Weapon } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -19,4 +19,9 @@ export function immuniteAuCoup(
       || !!coups.formes?.some((id) => id === arme.shape?.id)
       || !!coups.groupes?.some((id) => id === groupeDeLArme(arme, cat)));
   });
+}
+
+/** `c` ne reçoit-il aucune Blessure critique ? EERC 030 l.17 ; EDO 11 l.226 */
+export function immuniseAuxCritiques(c: Pick<Combatant, 'traits'>, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return immunityTypes(c.traits, cat).some((type) => !!entreeDe('damageTypes', type, cat)?.critiques);
 }

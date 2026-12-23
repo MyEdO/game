@@ -103186,6 +103186,10 @@
         "arg": "fleches-carreaux"
       },
       {
+        "id": "immunite",
+        "arg": "critiques"
+      },
+      {
         "id": "immunite-psychologique"
       },
       {
@@ -103270,6 +103274,10 @@
       {
         "id": "immunite",
         "arg": "fleches-carreaux"
+      },
+      {
+        "id": "immunite",
+        "arg": "critiques"
       },
       {
         "id": "immunite-psychologique"
@@ -103360,6 +103368,10 @@
       {
         "id": "immunite",
         "arg": "fleches-carreaux"
+      },
+      {
+        "id": "immunite",
+        "arg": "critiques"
       },
       {
         "id": "immunite-psychologique"

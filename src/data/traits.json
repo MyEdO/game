@@ -809,7 +809,8 @@
       "wardSave": true,
       "grantGroups": [
         "demon"
-      ]
+      ],
+      "horsDeCombatAZero": true
     },
     "passive": [
       {
@@ -887,7 +888,8 @@
           ],
           "damageImmunity": [
             "poison"
-          ]
+          ],
+          "horsDeCombatAZero": true
         }
       }
     ]
@@ -1792,9 +1794,6 @@
       "book": "livre-de-base",
       "page": 340
     },
-    "capabilities": {
-      "unstable": true
-    },
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -1881,6 +1880,9 @@
           "page": 363,
           "note": "CRB 115 l.362"
         },
+        "capabilities": {
+          "horsDeCombatAZero": true
+        },
         "effects": [
           {
             "trigger": "onRoundEnd",
@@ -1893,49 +1895,48 @@
                 "value": 0
               },
               "alors": {
-                "kind": "sequence",
-                "etapes": [
-                  {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "wounds",
-                          "amount": 2,
-                          "ignoreTB": true,
-                          "ignoreAP": true
-                        }
-                      ]
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 2,
+                      "ignoreTB": true,
+                      "ignoreAP": true
                     }
-                  },
-                  {
-                    "kind": "si",
-                    "condition": {
-                      "kind": "compare",
-                      "subject": {
-                        "who": "target",
-                        "field": "woundsCurrent"
-                      },
-                      "op": "<=",
-                      "value": 0
-                    },
-                    "alors": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "banish",
-                            "narration": "unravel"
-                          }
-                        ]
-                      }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "trigger": "onSlain",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "woundsCurrent"
+                },
+                "op": "<=",
+                "value": 0
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "banish",
+                      "narration": "unravel"
                     }
-                  }
-                ]
+                  ]
+                }
               }
             }
           }
@@ -3851,6 +3852,11 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 147
+    },
+    "capabilities": {
+      "damageImmunity": [
+        "critiques"
+      ]
     }
   },
   {
