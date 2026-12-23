@@ -13035,14 +13035,6 @@
         ]
       }
     },
-    "stakeForm": "descripteur",
-    "stake": [
-      {
-        "genre": "regle",
-        "titre": "",
-        "effet": "une Rancune de groupe de plus, une fois le serment juré par tous les Nains du groupe pendant le même intermède."
-      }
-    ],
     "enCommun": true,
     "temps": {
       "activites": 1

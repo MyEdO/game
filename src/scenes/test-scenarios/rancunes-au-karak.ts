@@ -1,5 +1,4 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { createHero } from '../../engine/character';
 import type { Combatant } from '../../engine/types';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { buildScene } from '../../noyau/mapSpec';
@@ -10,6 +9,7 @@ import type { Scene } from '../../noyau/monde/scene';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { idDeLieuSchema } from '../../data/schemas/grammaire/lieu';
+import { HEROS_DE_SCENARIO, herosDeScenario } from './_heros';
 import { renforcerCompetence, type TestScenario } from './_shared';
 
 const SCENE = 'test-rancunes-au-karak';
@@ -43,12 +43,11 @@ const construireNarratif = (): NarratifBlock => ({
 });
 
 function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const heros = ([['durin', 'Durin', 'nains', 'M', 7490], ['brunhild', 'Brunhild', 'nains', 'F', 7491], ['hilde', 'Hilde', 'humains-reiklander', 'F', 7492]] as const)
-    .map(([id, label, speciesId, sex, seed]) => {
-      const h = createHero({ idNeuf, speciesId, careerId: 'soldat', label, seed, id });
-      h.appearance = { species: especeDApparence(speciesId), sex };
-      return h;
-    });
+  const heros = ([['durin', 'Durin', 'tueur', 'M'], ['brunhild', 'Brunhild', 'tueur', 'F'], ['hilde', 'Hilde', 'soldat', 'F']] as const)
+    .map(([id, label, role, sex]): Combatant => ({
+      ...herosDeScenario(idNeuf, role), id, label,
+      appearance: { species: especeDApparence(HEROS_DE_SCENARIO[role].speciesId), sex },
+    }));
   renforcerCompetence(heros[0], 'charme', 10, undefined, cat);
   return heros;
 }
