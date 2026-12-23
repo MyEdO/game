@@ -4122,7 +4122,8 @@
           "domaine": {
             "id": "feu"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4206,7 +4207,8 @@
           "domaine": {
             "id": "cieux"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4282,7 +4284,8 @@
           "domaine": {
             "id": "ombres"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4359,7 +4362,8 @@
           "domaine": {
             "id": "metal"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4442,7 +4446,8 @@
           "domaine": {
             "id": "bete"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4543,7 +4548,8 @@
           "domaine": {
             "id": "vie"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4638,7 +4644,8 @@
           "domaine": {
             "id": "lumiere"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4715,7 +4722,8 @@
           "domaine": {
             "id": "mort"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
