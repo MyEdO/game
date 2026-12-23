@@ -4,7 +4,7 @@ import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
-import { fixtureText } from '../i18n/fixtureText';
+import { t } from '../i18n';
 import type { CoureurDePoursuite } from './coureurs';
 import type { Jeu } from './etat';
 import type { CascadeStep } from './pendings';
@@ -33,7 +33,7 @@ export function poursuiteEnCours(s: Pick<Jeu, 'party'>, { role = 'fleeing', foes
 /** Une manche de course close : la bande, une rangée par coureur, au DR de son Test. */
 export function mancheCourue(drs: Readonly<Record<string, number>>, skill = 'athletisme'): MancheClose {
   const participants: CascadeStep[] = [{
-    id: 'pursuit-1', kind: 'mouvementDePoursuite', label: fixtureText('Manche 1 — Athlétisme'), aggregate: 'none',
+    id: 'pursuit-1', kind: 'mouvementDePoursuite', label: t('pursuit.titreManche', { n: 1 }), aggregate: 'none',
     participants: Object.entries(drs).map(([id, dr]) => ({
       id, label: 'Athlétisme', difficulty: 'intermediaire', teste: { skill: { id: skill } }, base: 40, target: 40, interactive: true,
       result: { roll: 40, target: 40, sl: drFixe(dr), success: verdictFixe(dr >= 0) },

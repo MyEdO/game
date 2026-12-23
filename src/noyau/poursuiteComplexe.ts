@@ -13,7 +13,7 @@ import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import { catalogueDu } from '../engine/catalogueDu';
 import { carryOverState, sortieDeRencontre } from '../engine/persistence';
 import { comparerEn4e } from '../engine/combat';
-import { COND, hasCondition, isConditionLocked, estTerrasse, resserrerLEtreinte, retirerLEtat } from '../engine/conditions';
+import { COND, isConditionLocked, estTerrasse, resserrerLEtreinte, retirerLEtat } from '../engine/conditions';
 import {
   avanceDeRuptureComplexe, avancerLesCoureurs, DR_DU_COUP_RECU, drDeProgression, environnementDe, epreuveDEpuisement, obstacleDevant, obstaclesPossibles,
   pointsDeDepart, pointsDeLaRangee, pointsParRound, rangeeDeProgression, type ObstaclePose, type PositionsDeCourse,
@@ -35,6 +35,7 @@ import type { Combatant, Difficulty, EffectSource, ItemInstance, LigneDeDR, ModL
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { battleRng } from './battleRng';
 import type { CascadeApplier } from './cascade';
 import { etapeDeRecuperation, issueDeLaRecuperation } from './combat/recover';
@@ -183,6 +184,9 @@ const coureur = (get: Get, id: string | undefined): Coureur => coureurDe(get(), 
  *  LDB 16 l.35, l.66, l.125, l.135 */
 const entraves = (c: Combatant, cat: Catalogue): Combatant['conditions'][number][] =>
   c.conditions.filter((e) => { const g = entreeDe('etats', e.id, cat)?.gating; return g?.action === 'none' || g?.movement === 'crawl' || g?.movement === 'none'; });
+
+/** L'État qui tient `c` en place et dont il se libère par un Test (`recover`). AA 10 l.351-353 ; LDB 16 l.66 */
+const prise = (c: Combatant, cat: Catalogue): Combatant['conditions'][number] | undefined => entraves(c, cat).find((e) => entreeDe('etats', e.id, cat)?.recover);
 
 /** `c` ne se déplace plus librement : un État l'entrave, chez lui ou sous lui, ou son pied reste pris. AA 10 l.351-353 */
 const gene = (p: CourseEnPoints, { h, corps }: Coureur, cat: Catalogue): boolean =>
@@ -345,8 +349,9 @@ function etapeDeLEntrave(get: Get, p: CourseEnPoints, c: Coureur): BuiltCascadeS
   if (p.etrier[c.h.id] !== undefined) {
     return monoStep({ ...carte(get, 'courseEtrierDegagement', c.h.id), label: t('step.course.etrierDegage', { nom }), ...testDe(c.h), test: { skill: { id: 'athletisme' } }, difficulty: 'intermediaire', stake: enjeu(cat) }, cat);
   }
-  const pris = [c.h, c.corps].find((x) => hasCondition(x, COND.empetre, cat));
-  return pris ? etapeDeRecuperation(get, pris, COND.empetre, { ...carte(get, 'courseLiberation', c.h.id), label: t('step.course.libere', { nom: nomDe(pris) }) })
+  const pris = [c.h, c.corps].find((x) => prise(x, cat));
+  const etat = pris && prise(pris, cat);
+  return etat ? etapeDeRecuperation(get, pris, etat.id, { ...carte(get, 'courseLiberation', c.h.id), label: t('step.course.libere', { nom: nomDe(pris) }) })
     : displayStep({ ...carte(get, 'courseRelevement', c.h.id), label: t('step.course.releve', { nom }), actorId: c.h.id });
 }
 
@@ -618,8 +623,8 @@ function rendre(p: CourseEnPoints): CourseEnPoints {
 
 const denouer: NonNullable<SequenceDef<CourseEnPoints>['denouer']> = (get, set, seq, issue) => {
   const p = seq.chargeUtile;
-  for (const [id, { rangee }] of Object.entries(p.enlises)) {
-    for (const h of porteurs(get(), p, [{ id }])) for (const c of [h, coureurDe(get(), p, h).corps]) reprendreSonSouffle(c, obstacleDe(get(), rangee).label);
+  for (const h of porteurs(get(), p, Object.keys(p.enlises).map((id) => ({ id })))) {
+    for (const c of [h, coureurDe(get(), p, h).corps]) reprendreSonSouffle(c, REGLE);
   }
   set(touchActors(get()));
   if (!get().battle) sortirDeLaCourse(get, set, p);
@@ -667,7 +672,7 @@ function briserLeVehicule(get: Get, set: Set, id: string, rangee: string, avant:
       const cle = p.fuyards.some((c) => c.id === id) ? 'fuyards' : 'poursuivants';
       return {
         [cle]: [...p[cle], ...passagers.map((x) => ({ id: x }))], aPied: [...p.aPied, ...bord], attelage: undefined,
-        positions: { ...p.positions, ...Object.fromEntries(passagers.map((x) => [x, p.positions[id]])) },
+        positions: { ...p.positions, ...tableTotale(passagers, () => p.positions[id]) },
       };
     });
   } else if (vehiculeAuPas(plan, cat)) changer(get, set, (p) => ({ auPas: [...p.auPas, id] }));
@@ -791,8 +796,8 @@ export const TABLES = {
       const o = obstacleDe(s, enlise.rangee);
       const { enlisement } = o;
       const pris = prisDe(get, step);
-      if (!enlisement || !hasCondition(pris, COND.empetre, cat)) {
-        reprendreSonSouffle(pris, o.label);
+      if (!enlisement || !prise(pris, cat)) {
+        reprendreSonSouffle(pris, REGLE);
         set(touchActors(get()));
         changer(get, set, (p) => ({ enlises: sans(p.enlises, id) }));
         return { applique };

@@ -1,7 +1,8 @@
 /**
  * Noyade et Suffocation. LDB 18 l.344-346 ; MDG 16 l.19 ; LDB 41 ; LDB 13 l.13 ; #497
  */
-import type { Combatant } from './types';
+import { effectRef, type Combatant, type EffectSource } from './types';
+import { memeSource } from './suspension';
 import { hasActiveFlag } from './activeFlags';
 import { loseWounds, poserLEtat } from './conditions';
 import { entreeDeFait, type Applique } from './faits';
@@ -89,9 +90,9 @@ export function suffocationTick(c: Combatant, cat: Catalogue = catalogueDuProces
   return lines;
 }
 
-/** Rend l'air à `c`, que l'effet nommé `libelle` étouffait. Mute `c`. AA 10 l.398 ; LDB 18 l.344-346 */
-export function reprendreSonSouffle(c: Combatant, libelle: string): void {
-  c.activeEffects = c.activeEffects?.filter((e) => !(e.suffocates && e.label === libelle));
+/** Rend l'air à `c`, que `source` étouffait. Mute `c`. AA 10 l.398 ; LDB 18 l.344-346 */
+export function reprendreSonSouffle(c: Combatant, source: EffectSource): void {
+  c.activeEffects = c.activeEffects?.filter((e) => !(e.suffocates && memeSource(effectRef(e), effectRef({ source }))));
   if (hasActiveFlag(c, 'suffocates')) return;
   delete c.suffocationCountdown;
   delete c.breathHoldSeconds;
