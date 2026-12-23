@@ -37,7 +37,6 @@ import {
   placeDuHeros,
   type PlaceDuHeros,
 } from './compagnies';
-import { gardeDuLieu } from './garde';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { faitsDuMouvement, payeursDeLAmende, payFromGroup } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
@@ -61,12 +60,11 @@ export function lieuDuHeros(s: Jeu & CatalogueDeLaPartie, heroId: string): RefDe
   return place && lieuDeLaPlace(s, place);
 }
 
-/** Une compagnie de la justice (`factions.justice`), debout et pas vaincue, ou la garde du lieu (`gardeDuLieu`) si elle en
- *  est, se tient-elle au lieu `lieu`. DSLF 084 l.33 ; MyEdO/game#7672 */
+/** Une compagnie de la justice (`factions.justice`), debout et pas vaincue, se tient-elle au lieu `lieu` : elle y patrouille.
+ *  Une garnison garde ses murs, et le Guet du lieu compte à sa présence (`presenceDuGuet`). DSLF 084 l.13-33 */
 export function patrouilleAuLieu(s: Jeu & CatalogueDeLaPartie, lieu: RefDeLieu['lieu']): boolean {
   const deLaJustice = (faction: Id<'faction'> | undefined) => entreeDe('factions', faction, catalogueDu(s))?.justice !== undefined;
-  return deLaJustice(gardeDuLieu(s, lieu)?.faction)
-    || s.compagnies.some((c) => c.position?.lieu === lieu && !c.vaincue && deLaJustice(c.faction) && membresDebout(s, c.id).length > 0);
+  return s.compagnies.some((c) => c.position?.lieu === lieu && !c.vaincue && deLaJustice(c.faction) && membresDebout(s, c.id).length > 0);
 }
 
 /** L'établissement du lieu `lieu` dont la sorte est de celles qu'admet `admet`. */
