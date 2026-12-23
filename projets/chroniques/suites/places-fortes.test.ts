@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { paquetDuJeu } from '../../../src/noyau';
 import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
+import { tableTotale } from '../../../src/lib/tableTotale';
 import { jouerUnAssaut } from '../../../src/hote/assaut.testkit';
 import { chroniques } from '../contenu';
 import { partie } from '../partie';
@@ -29,7 +30,7 @@ const assaut = (id: string, assaillante: string, graine: number) => jouerUnAssau
 describe('les places fortes de Chroniques (MyEdO/game#7594)', () => {
   it('chaque lieu clos porte son enceinte, et nul autre', () => {
     const closes = paquetDuJeu(chroniques).worldMap!.places.flatMap((p) => (p.assaut ? [[p.assaut.id, p.id]] : []));
-    expect(Object.fromEntries(Object.keys(ENCEINTES).map((s) => [s, closes.flatMap(([scene, id]) => (scene === s ? [id] : [])).sort()]))).toEqual(ENCEINTES);
+    expect(tableTotale(Object.keys(ENCEINTES), (s) => closes.flatMap(([scene, id]) => (scene === s ? [id] : [])).sort())).toEqual(ENCEINTES);
     expect(closes).toHaveLength(20);
   });
 
