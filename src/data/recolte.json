@@ -85,5 +85,14 @@
         "id": "magique"
       }
     }
-  ]
+  ],
+  "seuilParDangerosite": {
+    "inoffensive": 0,
+    "inquietante": 1200,
+    "menacante": 8000,
+    "mortelle": 16000
+  },
+  "provenanceDesSeuils": {
+    "maison": "Seuils calés sur les créatures dont le livre imprime la dangerosité (ZI 13 l.319-385)."
+  }
 }

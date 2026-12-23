@@ -4,7 +4,8 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import type { Id } from '../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
-import { harvestProfileFor, harvestSizeOf, harvestYield, pieceDUneDesCreatures, type HarvestProfile } from './harvest';
+import { rareteDeLaCreature } from '../data/schemas/catalogue/porteurs';
+import { harvestSizeOf, harvestYield, pieceDUneDesCreatures, type HarvestProfile } from './harvest';
 import { formatMoney } from './money';
 import type { SizeCategory } from './size';
 
@@ -12,15 +13,15 @@ const ID_DE_CREATURE = 'creature-privee-de-recolte';
 const ID_DE_TALENT = 'talent-prive-de-taille' as Id<'talent'>;
 const SOURCE = { book: 'LDB', page: 1 } as const;
 
-const exotique = { rarity: 'exotique', danger: 'menacante', uses: '' } satisfies HarvestProfile;
-const rare = { rarity: 'rare', danger: 'inquietante', uses: '' } satisfies HarvestProfile;
+const exotique = { rarity: 'exotique', danger: 'menacante' } satisfies HarvestProfile;
+const rare = { rarity: 'rare', danger: 'inquietante' } satisfies HarvestProfile;
 
 function catalogueDeRecolte(harvest: HarvestProfile, size: SizeCategory) {
   return catalogueDeTest({
     'creatures.json': [{
       id: ID_DE_CREATURE, type: 'creatures', label: 'Créature du banc', source: SOURCE,
       title: null, folder: null, char: { B: 10 }, traits: [], optionals: [], skills: [],
-      talents: [{ id: ID_DE_TALENT }], trappings: [], spells: [], appearance: { species: 'humain' }, harvest,
+      talents: [{ id: ID_DE_TALENT }], trappings: [], spells: [], appearance: { species: 'humain' }, harvest: { ...harvest, uses: '' },
     }],
     'talents.json': [{
       id: ID_DE_TALENT, type: 'talents', label: 'Talent du banc', source: SOURCE,
@@ -37,7 +38,7 @@ describe('harvest — Précieuses Entrailles (ZI)', () => {
     const catalogueGrand = catalogueDeRecolte(exotique, 'grande');
     const lire = (cat: typeof catalogueGrand) => {
       const creature = entreeDe('creatures', ID_DE_CREATURE, cat)!;
-      const profil = harvestProfileFor(creature.id, cat)!;
+      const profil = { rarity: rareteDeLaCreature(creature, cat)!, danger: creature.harvest!.danger! };
       const taille = harvestSizeOf(creature, cat);
       const resultat = harvestYield(profil, taille, 0, 'conserve');
       return { profil, taille, enc: resultat.enc, total: formatMoney(resultat.total) };
@@ -105,7 +106,7 @@ describe('harvest — Précieuses Entrailles (ZI)', () => {
 it('chaque créature d’un composant essentiel se récolte, sur elle ou sur une de son genre', () => {
   const cat = catalogueDuProcessus();
   const pieces = collectionDuCatalogue('trappings', cat).filter((t) => t.specsSource === 'creatures')
-    .flatMap(({ id }) => collectionDuCatalogue('creatures', cat).filter((c) => c.harvest).map((c) => ({ trappingId: id, spec: c.id })));
+    .flatMap(({ id }) => collectionDuCatalogue('creatures', cat).filter((c) => rareteDeLaCreature(c, cat)).map((c) => ({ trappingId: id, spec: c.id })));
   const sansPiece = collectionDuCatalogue('trappings', cat).flatMap((t) => (t.fabrication?.composant?.creatures ?? [])
     .filter((c) => !pieces.some((p) => pieceDUneDesCreatures(p, [c], cat))).map((c) => `${t.id} : ${c}`));
   expect(sansPiece).toEqual([]);

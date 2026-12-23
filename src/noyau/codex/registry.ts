@@ -168,6 +168,7 @@ import { formatDice, formatEffetSigne, type DiceSpec } from '../../engine/dice';
 import { dureeEnJours } from '../../engine/clock';
 import { formatDiseaseTime, sujetDeContraction } from '../../engine/disease';
 import { costPerEnc } from '../../engine/harvest';
+import { harvestProfileFor } from '../recolteDeLaCreature';
 import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
 import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } from './describe';
 import { facesDeLaTable, opRows, tableRows } from './opRows';
@@ -1394,6 +1395,7 @@ const CODEX_SPECS = {
         sections: sections(
           table(tr('codex.fiche.recolteCoutParRarete'), harvestRaritySchema.options.map((x) => ({ t: 'kv', k: libelleDeValeur(harvestRaritySchema, x), v: formatMoney(r.valeurParRarete[x]) }))),
           table(tr('codex.fiche.recolteDangerosite'), harvestDangerSchema.options.map((x) => ({ t: 'kv', k: libelleDeValeur(harvestDangerSchema, x), v: tr('codex.fiche.facteur', { n: r.facteurParDangerosite[x] }) }))),
+          table(tr('codex.fiche.recolteSeuils'), harvestDangerSchema.options.map((x) => ({ t: 'kv', k: libelleDeValeur(harvestDangerSchema, x), v: tr('codex.fiche.recolteSeuil', { n: r.seuilParDangerosite[x] }) }))),
           table(tr('codex.fiche.recolteQuantite'), harvestSizeSchema.options.map((x) => ({ t: 'kv', k: libelleDeValeur(harvestSizeSchema, x), v: tr('codex.fiche.enc', { n: r.quantiteParTaille[x] }) }))),
           table(tr('codex.fiche.recolteConservation'), conservationSchema.options.map((x) => ({
             t: 'kv', k: libelleDeValeur(conservationSchema, x),
@@ -2019,34 +2021,37 @@ const CODEX_SPECS = {
   },
   creatures: {
     label: 'codex.fiche.creatures', genre: 'codex.genre.creatures', group: 'monde',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('creatures', cat).map((c) => depuisEnveloppe(c, {
-      sub: c.title ?? undefined, group: c.folder ?? undefined,
-      statblock: creatureStatblock(c, cat),
-      meta: facts(
-        // pastille d'en-tête TOUJOURS visible : marque l'individu nommé (lu via `isNamed`, jamais via `title`).
-        isNamed(c) ? fact(tr('codex.fiche.type'), tr('codex.fiche.individuNomme')) : null,
-        c.harvest ? fact(tr('codex.fiche.recolte1Enc'), formatMoney(costPerEnc(c.harvest, cat))) : null,
-      ),
-      sections: sections(
-        chips(tr('codex.fiche.traitsOptionnels'), (c.optionals ?? []).map((e) => (isOptionalNote(e) ? { t: 'chip', label: e.label } as CodexRow : idRefRow('traits', e.id, undefined, traitLisible(e, undefined, cat), cat)))),
-        chips(tr('codex.fiche.competences'), competencesLuesSous(c.skills, cat).map((r) => idRefRow('skills', r.id, r.spec, skillRefLabel(r, cat), cat))),
-        chips(tr('codex.fiche.talents'), c.talents.map((r) => idRefRow('talents', r.id, r.spec, talentRefLabel(r, cat), cat))),
-        chips(tr('codex.fiche.sorts'), c.spells.map((id) => idRefRow('spells', id, undefined, undefined, cat))),
-        trappingChips(tr('codex.fiche.possessions'), c.trappings, cat),
-        c.harvest
-          ? {
-              title: tr('codex.fiche.recoltePrecieusesEntrailles'),
-              layout: 'list',
-              rows: [
-                { t: 'kv', k: tr('codex.fiche.rarete'), v: libelleDeValeur(harvestRaritySchema, c.harvest.rarity) },
-                { t: 'kv', k: tr('codex.fiche.dangerosite'), v: libelleDeValeur(harvestDangerSchema, c.harvest.danger) },
-                { t: 'kv', k: tr('codex.fiche.valeur1EncConserve'), v: formatMoney(costPerEnc(c.harvest, cat)) },
-                { t: 'text', text: c.harvest.uses, porteur: { chemin: 'harvest.uses' } },
-              ],
-            }
-          : null,
-      ),
-    }, cat)),
+    build: (_bibliotheque, cat) => collectionDuCatalogue('creatures', cat).map((c) => {
+      const recolte = harvestProfileFor(c.id, cat);
+      return depuisEnveloppe(c, {
+        sub: c.title ?? undefined, group: c.folder ?? undefined,
+        statblock: creatureStatblock(c, cat),
+        meta: facts(
+          // pastille d'en-tête TOUJOURS visible : marque l'individu nommé (lu via `isNamed`, jamais via `title`).
+          isNamed(c) ? fact(tr('codex.fiche.type'), tr('codex.fiche.individuNomme')) : null,
+          recolte ? fact(tr('codex.fiche.recolte1Enc'), formatMoney(costPerEnc(recolte, cat))) : null,
+        ),
+        sections: sections(
+          chips(tr('codex.fiche.traitsOptionnels'), (c.optionals ?? []).map((e) => (isOptionalNote(e) ? { t: 'chip', label: e.label } as CodexRow : idRefRow('traits', e.id, undefined, traitLisible(e, undefined, cat), cat)))),
+          chips(tr('codex.fiche.competences'), competencesLuesSous(c.skills, cat).map((r) => idRefRow('skills', r.id, r.spec, skillRefLabel(r, cat), cat))),
+          chips(tr('codex.fiche.talents'), c.talents.map((r) => idRefRow('talents', r.id, r.spec, talentRefLabel(r, cat), cat))),
+          chips(tr('codex.fiche.sorts'), c.spells.map((id) => idRefRow('spells', id, undefined, undefined, cat))),
+          trappingChips(tr('codex.fiche.possessions'), c.trappings, cat),
+          recolte
+            ? {
+                title: tr('codex.fiche.recoltePrecieusesEntrailles'),
+                layout: 'list',
+                rows: [
+                  { t: 'kv', k: tr('codex.fiche.rarete'), v: libelleDeValeur(harvestRaritySchema, recolte.rarity) },
+                  { t: 'kv', k: tr('codex.fiche.dangerosite'), v: libelleDeValeur(harvestDangerSchema, recolte.danger) },
+                  { t: 'kv', k: tr('codex.fiche.valeur1EncConserve'), v: formatMoney(costPerEnc(recolte, cat)) },
+                  ...(c.harvest?.uses ? [{ t: 'text' as const, text: c.harvest.uses, porteur: { chemin: 'harvest.uses' } }] : []),
+                ],
+              }
+            : null,
+        ),
+      }, cat);
+    }),
   },
   traits: {
     label: 'codex.fiche.traits', genre: 'codex.genre.traits', group: 'monde',

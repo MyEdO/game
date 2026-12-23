@@ -781,6 +781,7 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 **Les composants d'un ouvrage** (Zoo impérial) :
 
 - `ZI 13 l.437-468` : Métiers et modificateurs des potions, des onguents et des poisons.
+- `ZI 13 l.278-385` : rareté et dangerosité des pièces de créature. Valeurs maison pour ce que le tableau n'imprime pas : une variante prend la rareté de son espèce, un monstre nommé est Unique, une autre espèce reçoit une rareté par comparaison (`creatures.json`), et la dangerosité se lit sur la valeur du profil (1 200, 8 000 et 16 000 PX, `recolte.json`). Ne se récoltent pas : les gens, peaux-vertes, skavens, hommes-bêtes, hommes-lézards, animaux domestiques et familiers, démons, morts-vivants éthérés et êtres sans chair.
 - `ZI 13 l.761` : composants que fournissent les Personnages.
 - `ZI 13 l.864-884` : DR et composants des objets magiques, Difficulté du Savoir (Magie).
 

@@ -6510,6 +6510,8 @@ export const fr = {
   'codex.fiche.recolteDesCreatures': 'Récolte des créatures',
   'codex.fiche.recolteCoutParRarete': 'Coût de base d’un point d’Encombrement',
   'codex.fiche.recolteDangerosite': 'Multiplicateur de dangerosité',
+  'codex.fiche.recolteSeuils': 'Dangerosité par valeur du profil',
+  'codex.fiche.recolteSeuil': 'à partir de {n} PX',
   'codex.fiche.recolteQuantite': 'Quantité exploitable par Taille',
   'codex.fiche.recolteConservation': 'Degré de conservation',
   'codex.fiche.recolteTests': 'Tests admis',

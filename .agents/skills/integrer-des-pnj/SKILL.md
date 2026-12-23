@@ -35,6 +35,18 @@ recopiée ni traduite (`user-doctrine-vo-fournit-la-donnee-mecanique-absente-de-
 5. **Sorts imprimés** : la liste du profil (`spells`) fait foi en entier et n'est jamais complétée : n'y
    mets jamais une liste partielle. Sans liste imprimée, pose seulement les Talents et Traits de lanceur
    (règle ci-dessous). Un sort qui n'existe qu'en VO ou sans GameOp reste hors du profil et va au ticket.
+6. **Récolte** : chaque profil dit si ses pièces se vendent et à quelle rareté (`rareteDeLaCreature`,
+   `src/data/schemas/catalogue/porteurs.ts`), sinon le bestiaire est refusé au chargement.
+   - Ligne imprimée (ZI 13 l.319-385) : copie rareté, dangerosité et usages dans `harvest`.
+   - Variante d'une espèce : pose son `genre` ; elle en prend la rareté et les Groupes.
+   - Monstre nommé (`named`) : rien à saisir s'il a un `genre` qui se récolte, il est Unique ; sinon `harvest`
+     à la rareté Unique.
+   - Espèce neuve : une rareté par comparaison (Chat sauvage Commune, Rhinox Limitée, Géant Rare, Chimère
+     Exotique) et sa phrase `maison`, qui nomme la bête comparée.
+   - Personne, peau-verte, skaven, homme-bête, démon, bête domestique : son Groupe suffit (`sansRecolte` de
+     `groups.json`) ; un être sans chair hors de ces Groupes porte sa propre phrase `sansRecolte`.
+   - Dangerosité que le livre n'imprime pas : ne la saisis jamais, la valeur du profil la donne
+     (`src/noyau/recolteDeLaCreature.ts`).
 
 ## Poser un PNJ dans une scène
 

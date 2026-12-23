@@ -132,7 +132,8 @@ import {
   type PorteurABord,
   type PosteDuBord,
 } from './shipCrew';
-import { harvestProfileFor, harvestSizeOf, harvestYield, testsDeRecolte } from '../engine/harvest';
+import { harvestSizeOf, harvestYield, testsDeRecolte } from '../engine/harvest';
+import { harvestProfileFor } from './recolteDeLaCreature';
 import { applySummon } from './summonFlow';
 import { contractDiseaseOnce, exposerALaMaladie, applyContraction, expositionSansObjet } from '../engine/disease';
 import { HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';

@@ -2,25 +2,25 @@
 import type { z } from 'zod';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { genresDeLaCreature, tailleDuProfil } from '../data/schemas/catalogue/porteurs';
-import { harvestSizeSchema, type conservationSchema } from '../data/schemas/grammaire/valeurs';
+import { genresDeLaCreature, rareteDeLaCreature, tailleDuProfil } from '../data/schemas/catalogue/porteurs';
+import { harvestSizeSchema, type conservationSchema, type harvestDangerSchema, type harvestRaritySchema } from '../data/schemas/grammaire/valeurs';
 import { fromBrass, toBrass, type Money } from './money';
 import type { TraitsDesignes } from './statEntry';
 import type { TestDesigne } from './skills';
 import { hasTraitKey } from './traits/dispatch';
 import type { ItemInstance } from './types';
 
-export type HarvestProfile = NonNullable<EntreeDuDataset<'creatures'>['harvest']>;
-export type Rarity = HarvestProfile['rarity'];
+export type Rarity = z.infer<typeof harvestRaritySchema>;
+export type Dangerosite = z.infer<typeof harvestDangerSchema>;
+/** Ce que vaut la récolte d'une créature. ZI 13 l.280-299 */
+export interface HarvestProfile {
+  readonly rarity: Rarity;
+  readonly danger: Dangerosite;
+}
 export type Conservation = z.infer<typeof conservationSchema>;
 export type HarvestSize = z.infer<typeof harvestSizeSchema>;
 
 const SIZE_LADDER = harvestSizeSchema.options;
-
-/** ZI 13 l.319-385 */
-export function harvestProfileFor(creatureId: string | undefined, cat: Catalogue = catalogueDuProcessus()): HarvestProfile | undefined {
-  return entreeDe('creatures', creatureId, cat)?.harvest ?? undefined;
-}
 
 /** ZI 13 l.304-310, LDB 10 l.943 */
 export function harvestSizeOf(
@@ -76,8 +76,10 @@ function creatureDeLaPiece(it: Pick<ItemInstance, 'trappingId' | 'spec'>, cat: C
 }
 
 /** La rareté de récolte de la créature dont vient la pièce `it` ; `undefined` d'un autre objet. ZI 13 l.319-385 */
-export const rareteDeLaPiece = (it: Pick<ItemInstance, 'trappingId' | 'spec'>, cat: Catalogue): Rarity | undefined =>
-  creatureDeLaPiece(it, cat)?.harvest?.rarity;
+export function rareteDeLaPiece(it: Pick<ItemInstance, 'trappingId' | 'spec'>, cat: Catalogue): Rarity | undefined {
+  const creature = creatureDeLaPiece(it, cat);
+  return (creature && rareteDeLaCreature(creature, cat)) ?? undefined;
+}
 
 /** La pièce `it` vient-elle d'une des `creatures`, ou d'une créature de leur genre ? ZI 13 l.761 */
 export function pieceDUneDesCreatures(it: Pick<ItemInstance, 'trappingId' | 'spec'>, creatures: readonly string[], cat: Catalogue): boolean {

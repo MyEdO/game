@@ -385,7 +385,7 @@
           "files": [
             "recolte.json"
           ],
-          "desc": "Barèmes de la RÉCOLTE d'une créature vaincue (ZI 13) : coût par rareté, dangerosité, quantité par Taille, conservation, Tests admis, Possession reçue — lus par `src/engine/harvest.ts`"
+          "desc": "Barèmes de la RÉCOLTE d'une créature vaincue (ZI 13) : coût par rareté, dangerosité, quantité par Taille, conservation, Tests admis, Possession reçue, seuil de valeur par dangerosité (maison) — lus par `src/engine/harvest.ts` et `src/noyau/recolteDeLaCreature.ts`"
         }
       ]
     },
