@@ -182,7 +182,7 @@ export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas
 export { champsDeChoix, parAdresse } from '../data/schemas/grammaire/choixDeCreation';
 export { quantiteImprimee } from '../data/schemas/grammaire/ficheDeHeros';
 export { parserSousCatalogue } from '../data/schemas/catalogue/references';
-export { fluxDeCreation, type ChoixDeCreation } from '../engine/character';
+export { fluxDeCreation } from '../engine/character';
 export { tableDeTalents } from '../data/schemas/catalogue/creation';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
