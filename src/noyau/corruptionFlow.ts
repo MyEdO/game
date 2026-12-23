@@ -431,10 +431,9 @@ export function ouvrirLaMutationDEntreeDeNiveau(get: Get, set: Set, hero: Combat
  *  mutation + effets dérivés, journal & révélation, puis LIMITES (l.87) → damné. Les Points sont
  *  déjà débités par `applyMutation` (l.76, « D'abord… »). */
 function finishMutation(get: Get, set: Set, hero: Combatant, m: Mutation, cibles: readonly string[]): EntreeDuJournal[] {
-  const rng = battleRng();
   const { catalogue: cat } = get();
   const lines: Applique = [];
-  attacherLaMutation(hero, m, rng, lines, cat, cibles);
+  attacherLaMutation(hero, m, cibles, lines, cat);
 
   // LDB 19 l.87-89
   if (mutationLimitExceeded(hero, cat) && placeDuHeros(get(), hero.id)) {

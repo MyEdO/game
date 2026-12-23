@@ -21,6 +21,8 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './ba
 import { avecLesProfils, saisonsDuCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { battleRng, seedBattleRng } from './battleRng';
+import { imposerLesD100 } from './battleRng.testkit';
+import { bonus } from '../engine/characteristics';
 import type { BatchParticipant } from './pendings';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
@@ -867,16 +869,16 @@ describe('Péripétie terrestre — base NUE + Soutien NOMMÉ, cible invariante 
  * NOMMÉE une seule fois.
  */
 describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seule grandeur', () => {
-  function attelage(): { lead: Combatant; aide: Combatant } {
-    const lead = hero({ id: 'lead', label: 'Lead', skills: [{ id: 'conduite-d-attelage', advances: 40 } as never] });
+  function attelage(avances: number): { lead: Combatant; aide: Combatant } {
+    const lead = hero({ id: 'lead', label: 'Lead', skills: [{ id: 'conduite-d-attelage', advances: avances } as never] });
     const aide = hero({ id: 'aide', label: 'Aide', skills: [{ id: 'conduite-d-attelage', advances: 5 } as never] });
     return { lead, aide };
   }
 
-  function ouvreJournee(): void {
+  function ouvreJournee(avances = 40): void {
     reglerLaPartie('voyage-allures', true);
     seedBattleRng(1);
-    const { lead, aide } = attelage();
+    const { lead, aide } = attelage(avances);
     banc.setState({ party: [lead, aide], gameTime: campaignStart(), travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
     get().chargerLeProjet({ scenes: [sceneA(), sceneB()], entryId: 'lieu-a-scene', worldMap: { id: 'c', label: 'c', places: [
       { id: 'pa', label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'lieu-a-scene' } },
@@ -994,6 +996,17 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   };
   const probleme = (id: string) => entreeDeDonnee({ category: 'problemesVehicule', id }, { nature: 'problemeDeVehicule', vehicule: nomDe(get().travelPlan!.vehicle!) });
   const coque = () => get().travelPlan!.vehicle!;
+  const D2D10 = { n: 2, sides: 10 };
+  const desOuverts = () => (get().pendingCascade?.participants ?? []).filter((e) => e.kind === 'operationsDe' && !e.de!.result).map((e) => [e.actorId, e.de!.spec]);
+  /** Le km raté de 6 DR, joué par la porte, tire la rangée du d100 `d100` ; rend les entrées dites depuis. EDOC 07 l.253 */
+  function raterLeKm(d100: number): readonly EntreeDuJournal[] {
+    ouvreJournee(5);
+    const avant = get().journal.length;
+    imposerLesD100(50, 50, 50, d100); // le d100 du km, reposé à 100 ; les deux bêtes ; la table
+    expect(avanceEtapeCascade(get, () => 100)).toBe('rythmeForceATerre');
+    vi.restoreAllMocks();
+    return get().journal.slice(avant);
+  }
   const etatsDe = (c: Combatant) => c.conditions.map((e) => e.id);
 
   it('EDOC 07 l.253 — un Échec ordinaire du conducteur ne tire aucun Problème de véhicule', () => {
@@ -1008,7 +1021,6 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     const tiree = problemeTire('incontrolable');
     // Le conducteur et son aide tombent Inconscients pendant le km (LDB 16 l.113).
     banc.setState({ party: get().party.map((h) => ({ ...h, conditions: [...h.conditions, { id: 'inconscient', value: 1 }] })) });
-    const intacte = coque().wounds.current;
     const out = applierDe('rythmeForceATerreVehicule')!(get, set, tiree, get().party[0], { steps: [tiree], index: 0 });
     expect(out?.insert ?? [], 'aucune reprise de contrôle à jouer').toEqual([]);
     expect(out?.applique?.slice(0, 3)).toEqual([
@@ -1016,8 +1028,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
       { sorte: 'refus', raison: refusPersonneNePeutTenter({ skill: { id: 'conduite-d-attelage' } }) },
       probleme('accident'),
     ]);
-    expect(etatsDe(coque())).toContain('vehicule-hors-d-usage');
-    expect(coque().wounds.current).toBeLessThan(intacte);
+    expect(desOuverts()).toEqual([[undefined, D2D10], ['lead', D2D10], ['aide', D2D10]]);
   });
 
   it('EDOC 07 l.274 — « Endommagé » : la coque garde ses Blessures, ne roule plus qu’au pas, et nul n’est blessé', () => {
@@ -1029,14 +1040,29 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect([coque().wounds.current, get().party.map((h) => h.wounds.current)]).toEqual([intacte, indemnes]);
   });
 
-  it('EDOC 07 l.268 — « Cassé » au pas de course se traite comme un Accident : la coque hors d’usage, chaque occupant blessé', () => {
-    ouvreJournee();
+  it('EDOC 07 l.268 — « Cassé » au pas de course se traite comme un Accident : ses dés tombés, la coque hors d’usage, chaque occupant blessé', () => {
+    const dites = raterLeKm(80);
+    expect(dites.filter((e) => e.sorte === 'donnee')).toEqual([probleme('casse'), probleme('accident')]);
     const [intacte, indemnes] = [coque().wounds.current, get().party.map((h) => h.wounds.current)];
-    const out = jouerLeProbleme('casse');
-    expect(out?.applique?.slice(0, 2)).toEqual([probleme('casse'), probleme('accident')]);
+    expect(etatsDe(coque()), 'rien avant la chute des dés').toEqual([]);
+    expect(desOuverts(), 'la coque et chaque occupant ont le leur').toEqual([[undefined, D2D10], ['lead', D2D10], ['aide', D2D10]]);
+    const roulante = coque();
+    avanceEtapeCascade(get, () => 20);
     expect(etatsDe(coque())).toEqual(['vehicule-hors-d-usage']);
-    expect(coque().wounds.current).toBeLessThan(intacte);
+    expect(coque().wounds.current).toBe(Math.max(0, intacte - (20 - bonus(roulante.characteristics.endurance))));
+    avanceEtapeCascade(get, () => 20);
+    avanceEtapeCascade(get, () => 20);
     get().party.forEach((h, i) => expect(h.wounds.current, h.id).toBeLessThan(indemnes[i]));
+  });
+
+  it('la journée ne s’achève qu’une fois tombé le dernier dé de l’accident (EDOC 07 l.229, l.284)', () => {
+    raterLeKm(100);
+    for (const reste of [2, 1, 0]) {
+      expect(get().travelPlan, 'le trajet attend').not.toBeNull();
+      avanceEtapeCascade(get, () => 2);
+      expect(desOuverts()).toHaveLength(reste);
+    }
+    expect(get().journal[get().journal.length - 1]).toMatchObject({ sorte: 'jalon', jalon: { flux: 'voyage', moment: 'arrivee' } });
   });
 
   it('reprise de contrôle : MÊME conducteur soutenu que le km, sur les DEUX surfaces (B4)', () => {
@@ -1061,7 +1087,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect(issue(true)).toEqual([]);
     expect(etatsDe(coque())).toEqual([]);
     expect(issue(false)[0]).toEqual(probleme('accident'));
-    expect(etatsDe(coque())).toEqual(['vehicule-hors-d-usage']);
+    expect(desOuverts()).toEqual([[undefined, D2D10], ['lead', D2D10], ['aide', D2D10]]);
   });
 });
 

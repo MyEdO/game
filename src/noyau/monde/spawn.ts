@@ -85,10 +85,11 @@ import { apportsDesTalents } from '../../engine/talentsPossedes';
 import { parsePsychTraits } from '../../engine/psychology';
 import { reposerLesEffetsActifs } from '../../engine/conditions';
 import { traitCharMods, traitPassiveMods, mutationsAtSpawn, markMutationsAtSpawn, isSwarm } from '../../engine/traits/dispatch';
-import { rollMutation, mutationById } from '../../data/schemas/catalogue/mutations';
+import { mutationById, tirerLaMutation } from '../../data/schemas/catalogue/mutations';
+import { cibleTiree, deDeCible } from '../../data/schemas/catalogue/obsessions';
 import { makeRNG, rollDice, type RNG } from '../../engine/dice';
 import { alignementDesTablesEdoc, mutationTableIdFor } from '../corruptionFlow';
-import type { Mutation } from '../../engine/corruption';
+import { tablesDeCiblesDe, type Mutation } from '../../engine/corruption';
 import { heroDeFiche } from '../../engine/heroDeFiche';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { partDeLaFiche, possessionsAuxDes, quantiteImprimee, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
@@ -181,10 +182,11 @@ function applySwarmBuild(chars: Characteristics): Characteristics {
 function spawnMutations(traits: TraitList | undefined, rng: RNG, cat: Catalogue): Mutation[] {
   const specs = mutationsAtSpawn(traits, cat);
   const mark = markMutationsAtSpawn(traits, cat);
+  const tirer = (table: string): Mutation => garanti(tirerLaMutation(table, (_table, de) => rollDice(de, rng), cat), table, 'mutation tirée');
   const mutations = specs.map((s) => {
     if (!s.mutationId) {
       const table = s.alignement && alignementDesTablesEdoc(cat) ? mutationTableIdFor(s.kind, s.alignement, cat) : s.kind;
-      return rollMutation(table, rng, undefined, cat);
+      return tirer(table);
     }
     const m = mutationById(s.mutationId, cat);
     if (!m) throw new Error(`spawn : la mutation « ${s.mutationId} » d'un trait de statbloc ne résout aucune entrée (#1853).`);
@@ -197,7 +199,7 @@ function spawnMutations(traits: TraitList | undefined, rng: RNG, cat: Catalogue)
     const other = mark.first === 'mentale' ? 'physique' : 'mentale';
     for (let i = 0; i < count; i++) {
       const kind = i % 2 === 0 ? mark.first : other;
-      mutations.push(rollMutation(kind === 'mentale' ? mark.mentalTable : mark.physTable, rng, undefined, cat));
+      mutations.push(tirer(kind === 'mentale' ? mark.mentalTable : mark.physTable));
     }
   }
   return mutations;
@@ -224,7 +226,7 @@ function porterLesMutationsChoisies(c: Combatant, ids: readonly string[], cat: C
 
 /** `c` porte chaque mutation de `mutations` comme la mutation gagnée en jeu (`attacherLaMutation`), sur `rng`. */
 function porterLesMutations(c: Combatant, mutations: readonly Mutation[], rng: RNG, cat: Catalogue): void {
-  for (const m of mutations) attacherLaMutation(c, m, rng, [], cat);
+  for (const m of mutations) attacherLaMutation(c, m, tablesDeCiblesDe(m).map((table) => cibleTiree(table, rollDice(deDeCible(table, cat), rng), cat)), [], cat);
 }
 
 /** Une `SkillInstance` (id + spec) depuis l'`id` STABLE (pour la Caractéristique) + valeur de Test

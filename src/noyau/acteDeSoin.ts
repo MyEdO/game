@@ -413,7 +413,7 @@ export function soinDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMo
 
 /**
  * LE BROUILLON DU SOIN, tenu par la transition du jeu (`transitionDuJeu`) dans les deux sens. Hors combat, un soin
- * sans jet existe si et seulement si l'infirmerie est ouverte sans passe ni maladresse en attente, sur son patient courant et
+ * sans jet existe si et seulement si l'infirmerie est ouverte sans passe ni soin dont le dé attend, sur son patient courant et
  * un acte ouvert : posé au premier acte ouvert (la reprise de l'opération armée d'abord) quand il manque, effacé quand
  * il est en trop, reposé quand le patient change ou que son acte se ferme. Un soin lancé et le combat n'y sont jamais
  * touchés.
@@ -423,9 +423,9 @@ export function brouillonTenu(s: EtatDesPatients & Pick<Jeu, 'medic' | 'pendingH
   if (s.battle || ph?.roll != null) return {};
   const m = s.medic;
   if (!m || s.pendingSurgery) return ph ? { pendingHeal: null } : {};
-  const maladresse = [s.pendingCascade, ...(s.suspendedCascades ?? [])].some((suite) =>
-    suite?.participants.some((e) => e.kind === 'maladresseDeSoin' && !e.committed));
-  if (maladresse) return ph ? { pendingHeal: null } : {};
+  const attente = [s.pendingCascade, ...(s.suspendedCascades ?? [])].some((suite) =>
+    suite?.participants.some((e) => e.meta?.soinEnAttente && !e.committed));
+  if (attente) return ph ? { pendingHeal: null } : {};
   if (ph?.targetId === m.patientId && !m.soigneursDuRound?.includes(ph.healerId) && refusDeLActeALInfirmerie(s, ph.mode) === null) return {};
   const acte = (m.surgery ? [m.surgery.kind, ...actesDeSoin(catalogueDu(s))] : actesDeSoin(catalogueDu(s))).find((a) => refusDeLActeALInfirmerie(s, a) === null);
   if (acte) return { pendingHeal: soinDeLActe(s, acte) };

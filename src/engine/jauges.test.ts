@@ -22,7 +22,7 @@ const JAUGE = {
 function compter(ids: readonly string[], face: (id: string) => number, jauge = JAUGE): { etat: EtatDeJauge; issues: (number | string)[] } {
   let etat = etatDeLaJauge(undefined, jauge);
   const issues = ids.map((id) => {
-    const compte = compterLeFacteur(etat, jauge, jauge.facteurs.find((f) => f.id === id)!, { int: () => face(id) });
+    const compte = compterLeFacteur(etat, jauge, jauge.facteurs.find((f) => f.id === id)!, ({ n, plus = 0 }) => n * face(id) + plus);
     etat = compte.etat;
     return 'sansObjet' in compte ? compte.sansObjet : 'delta' in compte ? compte.delta : 'note';
   });
@@ -97,10 +97,10 @@ describe('les paliers d’une jauge (MDG 14 l.187-202)', () => {
 
 describe('le recalcul périodique d’une jauge (MDG 14 l.143)', () => {
   it('un facteur compté se note sans rien tirer, une fois', () => {
-    const jamais = desEnSuite([]);
-    const { etat, ...compte } = compterLeFacteur({ score: 3 }, CADENCEE, facteurDuBanc('faute'), jamais);
+    const refus = () => { throw new Error('dé lancé'); };
+    const { etat, ...compte } = compterLeFacteur({ score: 3 }, CADENCEE, facteurDuBanc('faute'), refus);
     expect([etat, compte]).toEqual([{ score: 3, notes: ['faute'] }, { note: true }]);
-    expect(compterLeFacteur(etat, CADENCEE, facteurDuBanc('faute'), jamais)).toEqual({ etat, sansObjet: 'dejaCompte' });
+    expect(compterLeFacteur(etat, CADENCEE, facteurDuBanc('faute'), refus)).toEqual({ etat, sansObjet: 'dejaCompte' });
   });
 
   it('dans un groupe, le dernier noté compte seul', () => {

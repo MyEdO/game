@@ -12,7 +12,7 @@ import type { SortTire, SortTireDeRangee } from '../data/schemas/grammaire/valeu
 import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { garanti } from '../lib/garanti';
-import { rollDice, tirerUn, type RNG } from './dice';
+import type { DiceSpec } from './dice';
 import { findTableEntry } from './tables';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { argumentDeLObjet } from './argumentDeLObjet';
@@ -115,14 +115,21 @@ export function sortsAuNi(tire: Pick<SortTireDeRangee, 'famille' | 'domaine'>, n
   return sorts.filter(({ cn }) => cn === retenu).map(({ s }) => s);
 }
 
-/** Tire le Sort de `tire` : le premier jet donne sa famille et son Domaine, quand `tire` ne les nomme pas ; le second, le Niveau
- *  d'Incantation au plus ; puis l'un des Sorts à ce Niveau. ADE II 04 l.402-416, l.465 */
-export function tirerLeSort(tire: SortTire, rng: RNG, cat: Catalogue): string {
+/** Le Sort de `tire`, `lancer` rendant la face de chaque jet : le premier donne sa famille et son Domaine, quand `tire` ne les
+ *  nomme pas ; le second, le Niveau d'Incantation au plus ; le dernier choisit parmi les Sorts à ce Niveau. Rien tant qu'un
+ *  jet n'est pas tombé. ADE II 04 l.402-416, l.465 */
+export function tirerLeSort(tire: SortTire, lancer: (champ: 'famille' | 'niveau' | 'sort', de: DiceSpec) => number | undefined, cat: Catalogue): string | undefined {
   const { id } = tire.table;
-  const rangee = (): SortTireDeRangee => {
-    const { ops } = findTableEntry(findEffectTableById(id, cat).entries, rollDice(effectTableDie(id, cat), rng));
+  const rangee = (champ: 'famille' | 'niveau'): SortTireDeRangee | undefined => {
+    const jet = lancer(champ, effectTableDie(id, cat));
+    if (jet === undefined) return undefined;
+    const { ops } = findTableEntry(findEffectTableById(id, cat).entries, jet);
     return garanti(ops.flatMap((o) => (o.op === 'giveTrapping' && o.sortTire && 'ni' in o.sortTire ? [o.sortTire] : []))[0], id, 'Sort de la rangée tirée');
   };
-  const porte = 'ni' in tire ? tire : rangee();
-  return garanti(tirerUn(sortsAuNi(porte, rangee().ni, cat), rng), porte.domaine?.id ?? porte.famille, 'Sort tiré').id;
+  const porte = 'ni' in tire ? tire : rangee('famille');
+  const niveau = porte && rangee('niveau');
+  if (!niveau) return undefined;
+  const sorts = sortsAuNi(porte, niveau.ni, cat);
+  const rang = sorts.length > 1 ? lancer('sort', { n: 1, sides: sorts.length }) : 1;
+  return rang === undefined ? undefined : garanti(sorts[rang - 1], porte.domaine?.id ?? porte.famille, 'Sort tiré').id;
 }

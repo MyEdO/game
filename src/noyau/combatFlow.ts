@@ -902,7 +902,7 @@ import {
 import { HORIZON_DE_BENEFICE, cloneSousLesOps, harmOfOps, spellActionValue, valeurNetteDeZone } from './monde/aiSpellValue';
 import { spellIsOffensive } from '../engine/polariteDesOps';
 import { chargeReach, testDuCavalier } from '../engine/movement';
-import { deMax, RNG_FERME, type DiceSpec, type RNG } from '../engine/dice';
+import { plageNaturelle, RNG_FERME, type DiceSpec, type RNG } from '../engine/dice';
 import { decharger } from '../engine/recharge';
 import { objetChargeDe, pouvoirDeLObjet } from '../engine/consumables';
 import { ancreDeLaZdE } from '../engine/spellRange';
@@ -7884,7 +7884,7 @@ export function aiOvercastPlan(
   const clesDe = (prises: readonly OptionDuLancement[]) => prises.map((o) => o.cle);
   const survitAuPrix = (prises: readonly OptionDuLancement[], drDOption = 0): boolean => {
     const prix = groupesPris(groupes, clesDe(prises), drDOption).flatMap((g) => g.prix ?? []);
-    return !prix.length || cloneSousLesOps(caster, prix, undefined, cat, {}, deMax).wounds.current > 0;
+    return !prix.length || cloneSousLesOps(caster, prix, undefined, cat, {}, (de) => plageNaturelle(de).max).wounds.current > 0;
   };
   const cible = pool.find((c) => c.id === pc.targetId);
   const valeurDuSort = (sort: SortJoue, extras: readonly Combatant[], drDOption?: number): number => {
@@ -9162,7 +9162,7 @@ export function crochetDeZone(get: Get): Required<Pick<OpsCtx, 'onZone'>> {
 export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onInvocation' | 'onReconstitution'>> {
   return {
     onInvocation: (op, cible, ctx) => applySummon(get, set, ctx.caster ?? cible, op, {
-      issue: ctx.issue, drDIncantation: ctx.drDIncantation, drDOption: ctx.drDOption, rounds: ctx.defaultDurationRounds ?? null, rng: battleRng(),
+      issue: ctx.issue, drDIncantation: ctx.drDIncantation, drDOption: ctx.drDOption, rounds: ctx.defaultDurationRounds ?? null,
       ...(ctx.sourceSpellId ? { label: ctx.label, spellId: ctx.sourceSpellId } : {}),
     }),
     onReconstitution: (op, tirage, cible, ctx) => programmerLaReconstitution(set, ctx.caster ?? cible, op, tirage),

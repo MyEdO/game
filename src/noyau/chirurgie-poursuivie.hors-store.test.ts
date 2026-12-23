@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { t } from '../i18n';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
@@ -75,6 +75,7 @@ function passe(jet: number): void {
   s().jetLancer('chirurgie');
   s().jetImposerLeResultat('chirurgie', jet);
   s().jetValider('chirurgie');
+  if (s().pendingCascade?.participants[s().pendingCascade!.cursor]?.kind === 'blessuresDeChirurgie') avanceEtapeCascade(s);
 }
 
 /** L'opération reste armée sans passe posée : le brouillon de l'infirmerie en offre la reprise. */
@@ -177,6 +178,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     s().jetImposerLeResultat('chirurgie', 85);
     projeterLesEtats(leChirurgien(), [...leChirurgien().conditions, { id: 'inconscient', value: 1 }]);
     s().jetValider('chirurgie');
+    expect(avanceEtapeCascade(s)).toBe('blessuresDeChirurgie');
     expect(s().medic?.surgery).toBeUndefined();
     expect(s().pendingSurgery).toBeNull();
   });

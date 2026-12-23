@@ -502,7 +502,7 @@ function applyPoste(
   if (def.unavailableIfExtenue && plan?.stage && aSouffertDExtenue(hero, plan.stage)) {
     return [entreeDeSansObjet(nomDe(hero), { motif: 'extenuePendantLEtape', activite: dataLabel(def.label) })];
   }
-  const { result, applique } = appliquerIssueActivite(get, hero, def, spec, roll);
+  const { result, applique } = appliquerIssueActivite(get, set, hero, def, spec, roll);
   if (result.success) applique.push(...donnerLIssueIndividuelle(get, set, voyageurs, hero, result.stageOutcome));
   const stage = trajetDEtape(get(), voyageurs)?.stage;
   if (stage) ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, stage: { ...stage, results: [...stage.results, { ...result, ...(posting.gibier === undefined ? {} : { gibier: posting.gibier }), ...(betes ? { betes } : {}) }] } }));
@@ -637,11 +637,11 @@ function carteDeLEtape(jets: readonly JetDEtendu[], prev: number, cible: number,
 
 /** Applique à l'auteur du jet `acheveur`, qui achève un Test étendu, ce que son Activité déclare à l'achèvement
  *  (`extended.acheve`). EDOC 8 l.161 */
-function appliquerLAchevement(get: Get, acheveur: JetDEtendu): Applique {
+function appliquerLAchevement(get: Get, set: Set, acheveur: JetDEtendu): Applique {
   const def = garanti(activityById(acheveur.activityId, get().catalogue), acheveur.activityId, 'Activité du Test étendu');
   const ops = def.extended?.acheve;
   const auteur = porteurParId(get(), acheveur.actorId);
-  return ops && auteur ? appliquerLesOpsDeLActivite(get, auteur, def, ops, undefined) : [];
+  return ops && auteur ? appliquerLesOpsDeLActivite(get, set, auteur, def, ops, undefined) : [];
 }
 
 /** Les rations que porte `h`, par `uid`. */
@@ -707,7 +707,7 @@ function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, depuis:
   const prises = bilan.prises.flatMap(({ chasseur, activityId, prise, sl }) => {
     const hero = porteurParId(get(), chasseur);
     const def = garanti(activityById(activityId, catalogue), activityId, 'Activité de chasse');
-    return hero ? appliquerLesOpsDeLActivite(get, hero, def, [prise], issueDeMarge(sl)) : [];
+    return hero ? appliquerLesOpsDeLActivite(get, set, hero, def, [prise], issueDeMarge(sl)) : [];
   });
   const { carte } = bilan;
   let etendu: Applique = [];
@@ -716,7 +716,7 @@ function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, depuis:
     // ACHEVÉ : progression FIGÉE à la cible, `buildStageSteps` n'ouvre plus de jet (F1).
     const cumul = carte.done ? carte.cible : carte.echoue ? 0 : carte.total; // CRB 076 l.113
     ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, extendedProgress: cumul }));
-    acheve = carte.acheveur ? appliquerLAchevement(get, carte.acheveur) : [];
+    acheve = carte.acheveur ? appliquerLAchevement(get, set, carte.acheveur) : [];
     const activite = { sorte: 'etendu', test: 'activite', objet: carte.objet, cumul, cible: carte.cible } as const;
     if (carte.echoue) etendu = [{ ...activite, echoue: true }];
     else if (!acheve.length) etendu = [activite];

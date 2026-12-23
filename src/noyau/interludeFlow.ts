@@ -23,7 +23,6 @@ import {
 } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
-import { roll } from '../engine/dice';
 import {
   isImpressiveSuccess,
   isImpressiveFailure,
@@ -42,7 +41,10 @@ import { aggregateBatchRolls, pushStep, startCascade } from './cascade';
 import { appliquerLeChoixDeLEntreprise, jouerLesOpsDuMonde } from './opsDuMonde';
 import { estOpDuMonde } from '../engine/faitsDOp';
 import {
+  cloturer,
+  comptePorteursDeSuite,
   drainPendingLog,
+  jouerDesOps,
   jouerFlowEntier,
   jouerLesClotures,
   lierLaSuite,
@@ -60,11 +62,10 @@ import {
   coutDesMateriaux,
   depenserDesActivites,
   differerALaCloture,
-  reporterALaProchaineAventure,
   type ModificateurDIntermede,
 } from './opsDIntermede';
 import { type RollLineParts } from './ligneDeJet';
-import type { CascadeStep, CascadeStepMeta, Cloture, CommandeDOuvrage } from './pendings';
+import type { CascadeStep, CascadeStepMeta, Cloture, CommandeDOuvrage, SoupconDObjet } from './pendings';
 import { spawnEnemy } from './monde/spawn';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { CascadeApplier, TableStepDef } from './cascade';
@@ -221,14 +222,12 @@ import {
 } from '../engine/activities';
 import { actorStatus } from '../engine/social';
 import { campOf } from '../engine/relations';
-import { appliquerLesOps, applyOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtx, type OpsCtxGele } from '../engine/ops';
+import { appliquerLesOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtxGele } from '../engine/ops';
 import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { ritualReduction } from '../engine/grimoire';
 import { focusSkillFor, consumeMalepierre } from '../engine/magic';
-import { crochetsDeCorruption } from './corruptionFlow';
 import { fireOwnTestFailed } from './triggeredEffects';
 import { applyMiscast } from './combatFlow';
-import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { depenserPx, jouerAchatDeProgression, passerLaSeance, seanceEnFenetre } from './partyFlow';
 import type { TestDesigne } from '../engine/skills';
 import { groupsFor } from '../engine/groups';
@@ -1567,12 +1566,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
         return apprend({ issue: 'identifiee', valeur: 1 });
       }
       if (isImpressiveFailure(pa.success, pa.sl, paliers)) { // ADE II 04 l.51-52
-        const fakes = falseQualities(it, isAstoundingFailure(pa.success, pa.sl, paliers) ? 2 : 1, cat);
-        const [premier, ...autres] = fakes;
-        if (premier !== undefined) {
-          it.suspectedQualities = [...new Set([...(it.suspectedQualities ?? []), ...fakes])];
-          return apprend({ issue: 'meprise', valeur: 0, soupcons: [{ id: premier }, ...autres.map((id) => ({ id }))] });
-        }
+        return { lines: seMeprendre(get, set, h, { objet: it.uid, ...(activite ? { activite } : {}), nombre: isAstoundingFailure(pa.success, pa.sl, paliers) ? 2 : 1, soupcons: [] }) };
       }
       if (pa.sl <= -2) return apprend({ issue: 'meprise', valeur: 0 }); // ADE II 04 l.50-52
       return { lines: [] }; // ADE II 04 l.49
@@ -1622,13 +1616,8 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // AA 12 l.45-49
       const competence = pa.teste.skill;
       if (!pa.success || !competence) return { lines: [] };
-      const pistoles = roll(2, 10, battleRng());
-      const gain = fromBrass(pistoles * PA_PER_SC);
-      // Jeton posé AVANT le crédit : `creditBourse` clone le groupe et capte la mutation de `h`.
-      const tokenLines = appliquerLesOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat });
-      creditBourse(get, set, h.id, gain); // revenu PERSO (vente du récit DE ce héros), pas partagé par tête
-      const entite = activitySource(pa);
-      return { lines: [entreeDeFait(h, faitDArgent(h, toBrass(gain)), entite && { entite }), ...tokenLines] };
+      const ops: GameOp[] = [{ op: 'grantReverseToken', skill: competence }, { op: 'money', montant: { brass: { times: { of: { dice: { n: 2, sides: 10 } }, factor: PA_PER_SC } } } }];
+      return { lines: jouerDesOps(get, set, h, ops, { idNeuf: get().forgerUnId, auteurId: null, rng: battleRng(), label: pa.label, source: activitySource(pa), catalogue: cat }) };
     }
     case 'reputation': {
       const entite = activitySource(pa);
@@ -1681,19 +1670,31 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
   }
 }
 
-/** Les ids de `count` Particularités du catalogue (sous-type `particularite`) que `item` ne porte pas, tirés au hasard.
- *  ADE II 04 l.51-52 */
-function falseQualities(item: ItemInstance, count: number, cat: Catalogue): string[] {
-  const have = new Set(resolveQualities(item, cat).map((r) => r.id)); // qualités RÉELLEMENT portées (propres + de FAMILLE), par id
-  const pool = collectionDuCatalogue('qualities', cat)
-    .filter((q) => q.subType === 'particularite' && !have.has(q.id))
-    .map((q) => q.id);
-  const out: string[] = [];
-  while (out.length < count && pool.length) {
-    const i = roll(1, pool.length, battleRng()) - 1;
-    out.push(pool.splice(i, 1)[0]);
+/** Les Particularités du catalogue (sous-type `particularite`) que `item` ne porte pas, ni en propre ni de famille, hors
+ *  `deja`. ADE II 04 l.51-52 */
+function particularitesASoupconner(item: ItemInstance, deja: readonly string[], cat: Catalogue): string[] {
+  const exclues = new Set([...resolveQualities(item, cat).map((r) => r.id), ...deja]);
+  return collectionDuCatalogue('qualities', cat).filter((q) => q.subType === 'particularite' && !exclues.has(q.id)).map((q) => q.id);
+}
+
+/** `h` se méprend sur l'objet étudié (`etude`) : un dé désigne chaque Particularité qu'il lui prête à tort, la seule
+ *  candidate sans dé ; toutes désignées, l'objet les porte et l'entrée rendue le dit. ADE II 04 l.51-52 */
+function seMeprendre(get: Get, set: Set, h: Combatant, etude: SoupconDObjet): EntreeDuJournal[] {
+  const item = garanti(h.items?.find((i) => i.uid === etude.objet), etude.objet, 'objet étudié');
+  const { activite, soupcons } = etude;
+  const parmi = soupcons.length < etude.nombre ? particularitesASoupconner(item, soupcons, get().catalogue) : [];
+  if (parmi.length === 1) return seMeprendre(get, set, h, { ...etude, soupcons: [...soupcons, parmi[0]] });
+  if (parmi.length) {
+    pushDie(set, {
+      id: `qualiteDObjet-${h.id}`, kind: 'qualiteDObjet', actorId: h.id, icon: 'navigation/des',
+      label: stepDetail(t('step.qualiteDObjet'), dataLabel(item.label)), spec: { n: 1, sides: parmi.length },
+      meta: { etude: { ...etude, parmi } },
+    }, INTERLUDE_PURPOSE);
+    return [];
   }
-  return out;
+  const [premier, ...autres] = soupcons.map((id) => ({ id }));
+  if (premier) item.suspectedQualities = [...new Set([...(item.suspectedQualities ?? []), ...soupcons])];
+  return [entreeDeFait(h, faitDeConnaissance(h, objetTenu(item), { issue: 'meprise', valeur: 0, ...(premier ? { soupcons: [premier, ...autres] } : {}) }), activite ? { entite: activite } : undefined)];
 }
 
 /** Passer commande (LDB 23 l.178-184 ; CRB 048 l.78-84) : marchandise chiffrée hors du stock ordinaire (`orderBlockOf`,
@@ -1828,16 +1829,13 @@ function reprendreAvecLeTuteur(get: Get, set: Set, c: Extract<Cloture, { verbe: 
 }
 
 /** Joue sur `h` les ops d'issue `ops` de l'Activité `def` sous l'issue `issue` : une issue sans objet se DIT (`applyOps` la tait),
- *  celles « pendant la prochaine aventure » partent à la clôture (`reporterALaProchaineAventure`), le reste s'applique
- *  tout de suite. Rend les lignes du journal. ACE 12 l.15 */
+ *  le reste suit le chemin d'une feuille (`jouerDesOps`). Rend les lignes du journal. ACE 12 l.15 */
 function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def: ActivityDef, issue: IssueDeTest): EntreeDuJournal[] {
   const source: EffectSource = { kind: 'activite', id: def.id };
   const lines: EntreeDuJournal[] = [];
   const sansObjet = reussiteSansObjet(h, ops, { issue, source });
   if (sansObjet) lines.push(entreeSansObjet(h, sansObjet));
-  const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, rng: battleRng(), label: def.label, now: get().gameTime, source, issue, catalogue: get().catalogue, ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set) };
-  const immediate = reporterALaProchaineAventure(get, set, h.id, ops, ctx);
-  if (immediate.length) lines.push(...applyOps(h, immediate, ctx));
+  lines.push(...jouerDesOps(get, set, h, ops, { idNeuf: get().forgerUnId, auteurId: null, rng: battleRng(), label: def.label, source, issue, catalogue: get().catalogue }));
   return lines;
 }
 
@@ -1904,7 +1902,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   set(touchActors(get()));
   for (const l of lines) get().ecrireAuJournal(l);
   // Après l'écriture du héros : une op du monde réécrit l'état qu'elle lit. LSS 41 l.33
-  const { lignes } = jouerLesOpsDuMonde(get, set, opsDuMonde, { label: def.label, rng: battleRng(), issue, referent: () => h, heros: () => [h.id] });
+  const { lignes } = jouerLesOpsDuMonde(get, set, opsDuMonde, { label: def.label, issue, referent: () => h, heros: () => [h.id] });
   for (const l of lignes) get().ecrireAuJournal(l);
   // DSLF 099 l.23-41
   const suite = patch.didRevenus && pa.sourceId === undefined && h.career ? entreeDe('careers', h.career, get().catalogue)?.suiteDesRevenus : undefined;
@@ -2177,14 +2175,16 @@ function jouerLesSuitesDeCloture(get: Get, set: Set, suites: Pick<SuiteDuReposDI
 /** ACE 12 l.15 ; CRB 048 l.19 ; ADE II 8 ; ADE3 07 l.27-29 */
 function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposDInterlude): void {
   if (suite.lots.length) {
+    const avant = comptePorteursDeSuite(get());
     const after: EntreeDuJournal[] = [];
     for (const { heroId, lots } of suite.lots) {
       const h = membreParId(get(), heroId);
       if (!h || h.dead) continue;
-      for (const lot of lots) after.push(...applyOps(h, lot.ops, { idNeuf: get().forgerUnId, ...lot.ctx, rng: battleRng(), now: get().gameTime, catalogue: get().catalogue, ...crochetsDeBlessure(get, set) }));
+      for (const lot of lots) after.push(...jouerDesOps(get, set, h, lot.ops, { idNeuf: get().forgerUnId, ...lot.ctx, rng: battleRng(), catalogue: get().catalogue }));
     }
     set(touchActors(get()));
     for (const l of after) get().ecrireAuJournal(l);
+    return cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'terminerLInterlude', suite: { ...suite, lots: [] } }]);
   }
   // La séquence ouverte la dernière tient la main : la bataille s'ouvre d'abord, sous les Tests de clôture. ADE II 08 l.65
   if (get().massBattle?.phase === 'prep') {
@@ -2351,7 +2351,7 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDuBien', 'exploitationDuBien', 'evolutionDuContact', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'choixDUnObjet', 'bonusDeDressage', 'expeditionFinancee', 'seanceDArtefact', 'produitFini'] as const;
+export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDuBien', 'exploitationDuBien', 'evolutionDuContact', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'choixDUnObjet', 'bonusDeDressage', 'expeditionFinancee', 'seanceDArtefact', 'produitFini', 'qualiteDObjet'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** Le d10 de l'Indice d'un placement (`etapeDeLIndice`). */
@@ -2381,6 +2381,14 @@ export const TABLES = {
     reprendreAvecLeTuteur,
   },
   appliers: {
+    /** La Particularité que désigne le dé, puis la suivante (`seMeprendre`). ADE II 04 l.51-52 */
+    qualiteDObjet: (get, set, step, hero) => {
+      const total = step.de?.result?.total;
+      const tenue = step.meta?.etude;
+      if (!hero || !tenue || total === undefined) return;
+      const { parmi, ...etude } = tenue;
+      return { applique: seMeprendre(get, set, hero, { ...etude, soupcons: [...etude.soupcons, parmi[total - 1]] }) };
+    },
     /** La LIGNE tirée résout l'événement régional. */
     evenementRegional: (get, set, step) => {
       const rolled = step.table?.result;

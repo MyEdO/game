@@ -37,8 +37,7 @@ import { groupeAPoudre, groupeLance, maniementRetenu, type ManiementRetenu } fro
 import type { TriggeredEffect } from './flowCore';
 import { partieDuBrasInutilisable } from './bras';
 import { cannotWieldTwoHanded, handAmputated } from './trauma';
-import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, tablesDeCiblesDe, userLePADeMutation, type Mutation } from './corruption';
-import { tirerUneCible } from '../data/schemas/catalogue/obsessions';
+import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation, type Mutation } from './corruption';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
@@ -775,12 +774,6 @@ export const objetsAPrix = (c: Combatant, cat: Catalogue): ItemInstance[] => (c.
 /** L'objet le plus précieux de `c` parmi ceux qui ont un prix (le premier à valeur égale), ou `undefined`. LDB 22 l.107 */
 export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
   return objetsAPrix(c, cat).reduce<ItemInstance | undefined>((m, i) => (!m || valeurDeLObjet(i, cat) > valeurDeLObjet(m, cat) ? i : m), undefined);
-}
-
-/** Un objet de `c` qui a un prix, tiré au hasard par `rng`, ou `undefined`. CRB 047 l.69 */
-export function objetAuHasard(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
-  const objets = objetsAPrix(c, cat);
-  return objets.length ? objets[rng.int(0, objets.length - 1)] : undefined;
 }
 
 /** L'objet est-il une ration de voyage : capacité `isRations` de l'objet, non gatée sur le port, lue par id au catalogue.
@@ -1588,11 +1581,10 @@ export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, a: App
   return change;
 }
 
-/** `c` porte la mutation `m` (`attachMutation`, ses Cibles non données et ses fourchettes tirées), le dit dans `a` par le fait `mutation` (de durée `duree` si elle est
- *  temporaire), puis s'y rapproche (`rapprocherDesMutations`). Rend l'instance attachée. LDB 85 l.245 ; LDB 19 l.76 */
+/** `c` porte la mutation `m` aux Cibles tirées `cibles`, une par table de `tablesDeCiblesDe` (`attachMutation`), le dit dans `a`
+ *  par le fait `mutation` (de durée `duree` si elle est temporaire), puis s'y rapproche (`rapprocherDesMutations`). Rend l'instance attachée. LDB 85 l.245 ; LDB 19 l.76 */
 export function attacherLaMutation(
-  c: Combatant, m: Mutation, rng: RNG, a: Applique, cat: Catalogue = catalogueDuProcessus(),
-  cibles: readonly string[] = tablesDeCiblesDe(m).map((table) => tirerUneCible(table, rng, cat)), duree?: DureeDuFait,
+  c: Combatant, m: Mutation, cibles: readonly string[], a: Applique, cat: Catalogue = catalogueDuProcessus(), duree?: DureeDuFait,
 ): Mutation {
   return rapprocherDesMutations(c, () => {
     const inst = attachMutation(c, m, { cibles, fourchette: (plage, graine) => tirerLaFourchette(plage, graine) }, cat);

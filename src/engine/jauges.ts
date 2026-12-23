@@ -4,7 +4,7 @@
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { echeancesFranchies } from './clock';
-import { tirerSigne, type RNG } from './dice';
+import { rollDice, totalSigne, type DiceSpec, type RNG } from './dice';
 import type { OpPassive, PassiveMod } from './ops';
 import { findTableEntry, tableOuverte } from './tables';
 
@@ -106,6 +106,10 @@ export function varier(etat: EtatDeJauge, jauge: Jauge, delta: number): { etat: 
   return { etat: { ...etat, score }, delta: score - etat.score };
 }
 
+/** Les dés que le compte de `facteur` demande sur `etat`, s'il en lance un (`compterLeFacteur`). MDG 14 l.143 ; MDG 15 l.85 */
+export const deDuFacteur = (etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge): DiceSpec | undefined =>
+  (jauge.cadence || !facteur.effect.dice.n || (jauge.uneFois && etat.appliques?.[facteur.id] !== undefined) ? undefined : facteur.effect.dice);
+
 /** Ce que rend le compte d'un facteur : l'état d'après, et sa variation, ou sa note au prochain recalcul, ou pourquoi il reste
  *  sans objet. */
 export type CompteDuFacteur = { etat: EtatDeJauge } & ({ delta: number } | { note: true } | { sansObjet: 'dejaCompte' | 'depasse' });
@@ -124,13 +128,13 @@ export function noterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: Facteur
 }
 
 /** Compte le facteur `facteur` de `jauge` sur `etat` : noté au prochain recalcul d'une jauge à `cadence`, sinon son effet
- *  tiré par `rng`. MDG 14 l.143 ; MDG 15 l.85 */
-export function compterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge, rng: RNG): CompteDuFacteur {
+ *  aux dés que rend `lancer`. MDG 14 l.143 ; MDG 15 l.85 */
+export function compterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge, lancer: (de: DiceSpec) => number): CompteDuFacteur {
   if (jauge.cadence) return etat.notes?.includes(facteur.id) ? { etat, sansObjet: 'dejaCompte' } : { etat: noterLeFacteur(etat, jauge, facteur), note: true };
-  if (!jauge.uneFois) return varier(etat, jauge, tirerSigne(facteur.effect, rng));
+  if (!jauge.uneFois) return varier(etat, jauge, totalSigne(facteur.effect, lancer));
   const deja = etat.appliques ?? {};
   if (deja[facteur.id] !== undefined) return { etat, sansObjet: 'dejaCompte' };
-  const obtenu = tirerSigne(facteur.effect, rng);
+  const obtenu = totalSigne(facteur.effect, lancer);
   const duGroupe = facteur.groupe === undefined ? []
     : jauge.facteurs.flatMap((f) => (f.groupe === facteur.groupe && deja[f.id] !== undefined ? [deja[f.id]] : []));
   const apres = varier({ ...etat, appliques: { ...deja, [facteur.id]: obtenu } }, jauge, duGroupe.length ? Math.max(0, obtenu - Math.max(...duGroupe)) : obtenu);
@@ -149,7 +153,7 @@ export function recalculer(etat: EtatDeJauge, jauge: Jauge, suscites: readonly s
   const { notes = [], ...reste } = etat;
   let courant: EtatDeJauge = { ...reste, depuis: quand };
   const jets = [...new Set([...suscites, ...notes])].flatMap((id) => jauge.facteurs.find((f) => f.id === id) ?? []).map((facteur) => {
-    const apres = varier(courant, jauge, tirerSigne(facteur.effect, rng));
+    const apres = varier(courant, jauge, totalSigne(facteur.effect, (de) => rollDice(de, rng)));
     courant = apres.etat;
     return { facteur, delta: apres.delta, score: courant.score };
   });

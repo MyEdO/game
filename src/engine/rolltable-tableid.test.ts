@@ -4,16 +4,16 @@ import { describe, it, expect } from 'vitest';
 import { applyOps } from './ops';
 import { removeActiveEffects } from './conditions';
 import { attacherLaMutation } from './items';
-import { rollMutation } from '../data/schemas/catalogue/mutations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant } from './types';
-import { deFixe, desDuTest } from './dice.testkit';
+import { deFixe } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { campOf } from './relations';
 import { issueDeMarge } from './issueDeTest';
+import { mutationAuxDes } from './mutationsDeTest.testkit';
 
 /**
  * Op `rollTable` variante `table` (dé-stub Allure démoniaque, EDOC 13) + multiplicité `extraRollsPerStep`
@@ -176,7 +176,7 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
 
   it('chemin CORRUPTION (attacherLaMutation direct) reste PERMANENT : aucun effet porteur, jamais détaché', () => {
     const c = dummy();
-    attacherLaMutation(c, rollMutation('edoc-phys-nurgle', fixed(4), undefined, catalogue), desDuTest, [], catalogue);
+    attacherLaMutation(c, mutationAuxDes('edoc-phys-nurgle', fixed(4), catalogue), [], [], catalogue);
     expect((c.mutations ?? []).some((m) => m.id === 'sang-acide')).toBe(true);
     expect((c.activeEffects ?? []).some((e) => e.grantedMutation)).toBe(false); // permanent : pas de porteur
     removeActiveEffects(c, () => true, [], catalogue); // aucune expiration ne l'atteint

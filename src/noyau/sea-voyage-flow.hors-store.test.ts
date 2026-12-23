@@ -970,16 +970,17 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   beforeEach(freshState);
 
   /** La journée de mer RÉELLE sous l'Infestation `ligne` de la donnée (son op appliquée par son Flow) : le d100 de
-   *  chaque rangée de l'Extermination POSÉ à `d100(cible)`, la graine `graine` posée au moment de ce jet (elle tire
-   *  les 1d10 heures puis le soir : `membreAuHasard`, dés de `chaqueNuit`). Rend l'état à la tombée de la nuit. */
-  function journeeInfestee(ligne: 'infestation-de-rats-geants' | 'infestation-de-rats', d100: (cible: number) => number, graine: number) {
+   *  chaque rangée de l'Extermination POSÉ à `d100(cible)`, la graine 1 posée au moment de ce jet, la
+   *  face `face` au dé qui tire le membre du bord assailli. Rend l'état à la tombée de la nuit. */
+  function journeeInfestee(ligne: 'infestation-de-rats-geants' | 'infestation-de-rats', d100: (cible: number) => number, face = 1) {
     const ev = seaBoardEventById(ligne, get().catalogue)!;
     jouerFlowEntier(runFlow(get, set, ev.consequence!, ev.label));
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     for (let i = 0; i < 30 && !get().pendingRest; i++) {
       if (!get().pendingCascade) break;
-      avanceEtapeCascade(get, (e, rangee) => (e.kind === 'equipage-extermination' && rangee ? (seedBattleRng(graine), d100(rangee.target!)) : undefined));
+      avanceEtapeCascade(get, (e, rangee) => (e.kind === 'equipage-extermination' && rangee ? (seedBattleRng(1), d100(rangee.target!)) : undefined));
     }
+    if (get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind === 'effetDe') avanceEtapeCascade(get, () => face);
     return get();
   }
 
@@ -1023,7 +1024,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
 
   it('Extermination à DR négatif : au soir, le dé `nombre` sur le héros tiré, la journée close, `chaqueNuit` jouée ; puis la série', () => {
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 100, basePriceGold: 1 }] } });
-    const s = journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10, 1);
+    const s = journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10);
     expect(s.travelPlan!.kmDone).toBeGreaterThan(0);
     expect(s.pendingRest).toBeTruthy();
     expect(s.vessel!.infestation!.assaillie).toBeUndefined();
@@ -1039,7 +1040,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   });
 
   it('échec à DR 0, `test-etendu-dr-minimum` désactivée : aucune attaque', () => {
-    const s = journeeInfestee('infestation-de-rats', (cible) => cible + 1, 3);
+    const s = journeeInfestee('infestation-de-rats', (cible) => cible + 1);
     expect(s.pendingRest).toBeTruthy();
     expect(etapesDAttaques(s)).toEqual([]);
     expect(s.serieSubie).toBeNull();
@@ -1047,7 +1048,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
 
   it('échec à DR 0, `test-etendu-dr-minimum` activée : l’étape compte −1 DR, les rats attaquent (LDB 12 l.185)', () => {
     poserLaRegle('test-etendu-dr-minimum', true);
-    const s = journeeInfestee('infestation-de-rats', (cible) => cible + 1, 3);
+    const s = journeeInfestee('infestation-de-rats', (cible) => cible + 1);
     expect(s.pendingRest).toBeTruthy();
     expect(etapesDAttaques(s).map((e) => e.actorId)).toEqual(['soldat-de-test']);
   });
@@ -1055,13 +1056,13 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   it('réussite à DR 0, `test-etendu-dr-minimum` activée : l’étape compte +1 DR, aucune attaque (LDB 12 l.185 ; MDG 14 l.13)', () => {
     poserLaRegle('test-etendu-dr-minimum', true);
     permettreLeSuccesDEquipageAZero();
-    const s = journeeInfestee('infestation-de-rats', (cible) => cible, 3);
+    const s = journeeInfestee('infestation-de-rats', (cible) => cible);
     expect(s.vessel!.infestation!.progres).toBe(1);
     expect(etapesDAttaques(s)).toEqual([]);
   });
 
   it('rats géants : une touche qui blesse expose à la fièvre du rongeur (MDG 15 l.164)', () => {
-    journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10, 1);
+    journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10);
     const coup = uneAttaquePerdue([20, 23]);
     expect(coup.hit && (coup.woundsLost ?? 0) > 0).toBe(true);
     const s = get();
@@ -1071,7 +1072,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   });
 
   it('rats : une touche qui blesse n’expose à aucune maladie (MDG 15 l.178)', () => {
-    journeeInfestee('infestation-de-rats', (cible) => cible + 10, 1);
+    journeeInfestee('infestation-de-rats', (cible) => cible + 10);
     const coup = uneAttaquePerdue([20, 23]);
     expect(coup.hit && (coup.woundsLost ?? 0) > 0).toBe(true);
     const s = get();
@@ -1082,7 +1083,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   it('rats (Très petite) contre un héros halfling (Petite) : la ligne « plus petit » +10 est dans leur jet (LDB 85 l.366)', () => {
     set({ party: tousLesHerosDeScenario(idsDeTest).filter((h) => h.id === 'voleur-de-test') });
     expect(get().party[0].size).toBe('petite');
-    journeeInfestee('infestation-de-rats', (cible) => cible + 10, 1);
+    journeeInfestee('infestation-de-rats', (cible) => cible + 10);
     avanceEtapeCascade(get, () => 1);
     const pd = get().pendingDefense!;
     expect(pd.defenderId).toBe('voleur-de-test');
@@ -1090,7 +1091,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   });
 
   it('un membre de l’équipage tiré au sort sous l’attaque des rats : le dé `nombre` est porté par le monde, la série vise un Mousse (MDG 15 l.161 ; MDG 14 l.15)', () => {
-    const s = journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10, 13);
+    const s = journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10, 9);
     expect(s.pendingRest).toBeTruthy();
     const [etape, ...autres] = etapesDAttaques(s);
     expect(autres).toEqual([]);

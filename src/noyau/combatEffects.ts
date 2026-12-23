@@ -53,8 +53,6 @@ import {
 import { petitePriereAnswered } from '../engine/prayer';
 import {
   appliquerLesOps,
-  applyOps,
-  resolveFormula,
   cleDeDe,
   demandesDeDes,
   demandesDeDesDuMonde,
@@ -64,14 +62,12 @@ import {
   estOpDuMonde,
   estOpDuPaiementEnObjets,
   seJoueSurLesHerosVises,
-  tirerLaTable,
   type OpsCtx,
   type DemandeDe,
-  type Formula,
   type GameOp,
   incomingTestLines,
 } from '../engine/ops';
-import { estUnDelai, poserLesDes, TEMPS_DU_DIFFERE } from '../engine/faitsDOp';
+import { estUnDelai, poserLesDes, tablesDepliees, TEMPS_DU_DIFFERE } from '../engine/faitsDOp';
 import { referentDuLancer, valeurAuxDes, valeurSansTirage, type Referent } from '../engine/formule';
 import {
   entreeDeFait,
@@ -156,7 +152,6 @@ import {
   perdreUnMembreDuBord,
   porteursABord,
   posteDuMembre,
-  postesDuTirage,
   shipboardSouls,
   type PorteurABord,
   type PosteDuBord,
@@ -339,7 +334,7 @@ import {
   porteursDeLaCompagnie,
   rencontreEngagee,
 } from './monde/combatants';
-import { appliquerAuNavire, coqueVisee, faitsDesVivres, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
+import { appliquerAuNavire, coqueReprise, faitsDesVivres, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
 import { espacesDEquipageOccupes } from './carriers';
 import { marinsDuRole } from '../engine/shipCritical';
 import { garanti } from '../lib/garanti';
@@ -768,7 +763,7 @@ function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[])
     // Reconstitution DIFFÉRÉE (Gardien éternel) : ré-invoque la créature programmée à la mort, près de sa
     // position de chute et dans son camp (`applySummon`, MÊME résolveur que les invocations de sort). Le
     // `caster` est un instantané minimal du défunt — applySummon n'en lit que id/name/kind/pos.
-    if (s.respawn) { for (const line of applySummon(get, set, s.respawn.caster as unknown as Combatant, s.respawn.summon, { rng: battleRng() })) get().ecrireAuJournal(line); continue; }
+    if (s.respawn) { for (const line of applySummon(get, set, s.respawn.caster as unknown as Combatant, s.respawn.summon, {})) get().ecrireAuJournal(line); continue; }
     if (s.evenementDePort) {
       const restants = entrees.slice(i + 1);
       jouerLesClotures(get, set, [{ verbe: 'evenementDePort', ...s.evenementDePort }, ...(restants.length ? [{ verbe: 'effetsProgrammes' as const, restants }] : [])]);
@@ -875,7 +870,7 @@ export function nePeutPasDifferer(applique: SignalDeSuite, site: string): void {
 /** Applique les ops d'UNE feuille EffectOp à `c` — SOURCE UNIQUE des exécuteurs d'EffectOp (handler de
  *  scène `ops`, `runCombatFlow`, runner de consommable) : pendant un interlude, celles « pendant la prochaine aventure »
  *  partent à la clôture (`reporterALaProchaineAventure`), les `delayed` sont PROGRAMMÉES
- *  (`scheduleDelayedOps`), celles des héros visés jouées d'abord sur `c` (`jouerLesOpsDuMonde`), les `zone` qui portent leur durée posées (`crochetDeZone`), les invocations jouées (`crochetsDInvocation`), les poussées (`crochetDePoussee`) et les téléportations (`crochetDeTeleportation`), le reste passe par `applyOps` avec le contexte de la FEUILLE (`leafOpsCtx` —
+ *  (`scheduleDelayedOps`), celles des héros visés jouées d'abord sur `c` (`jouerLesOpsDuMonde`), les `zone` qui portent leur durée posées (`crochetDeZone`), les invocations jouées (`crochetsDInvocation`), les poussées (`crochetDePoussee`) et les téléportations (`crochetDeTeleportation`), le reste passe par `appliquerLesOps` avec le contexte de la FEUILLE (`leafOpsCtx` —
  *  untilTime/label bakés priment, sinon le contexte appelant). Renvoie le journal, ou `MAIN_RENDUE`
  *  si les dés de la feuille sont partis à la porte (l'appelant confie alors SA SUITE à l'étape ouverte,
  *  cf. `confierLaSuite`).
@@ -898,7 +893,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const maintenant = reporterALaProchaineAventure(get, set, visee.id, e.ops, ctx);
   const avant = comptePorteursDeSuite(get());
   const { reste: rest, lignes: duMonde } = jouerLesOpsDuMonde(get, set, maintenant, {
-    label: ctx.label, rng: ctx.rng, referent: () => visee, heros: () => [visee.id], ...(ctx.issue !== undefined ? { issue: ctx.issue } : {}),
+    label: ctx.label, referent: () => visee, heros: () => [visee.id], ...(ctx.issue !== undefined ? { issue: ctx.issue } : {}),
   });
   const lignes = [...duMonde];
   const c = apresLesOpsDuMonde(get, visee, maintenant);
@@ -912,7 +907,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   }
   programmerLesDifferees(get, set, c, rest, ctx);
   const immediates = rest.filter((o) => o.op !== 'delayed');
-  if (immediates.length) lignes.push(...applyOps(c, immediates, ctx));
+  if (immediates.length) lignes.push(...appliquerLesOps(c, immediates, ctx));
   // La touche de la feuille se lit aux nœuds suivants du Flow, comme au marcheur pur (`runPureFlowLines`).
   base.woundsDealt = ctx.woundsDealt;
   base.blessuresRecues = ctx.blessuresRecues;
@@ -921,6 +916,14 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   set(touchActors(get()));
   journaliser(get, set, lignes, 'etat', { actorId: c.id });
   return MAIN_RENDUE;
+}
+
+/** Joue `ops` sur `cible` par le chemin complet d'une feuille (`applyLeafOps`) ; rend les lignes du journal à dire tout de
+ *  suite, aucune quand ses dés sont partis à la porte : la conséquence se dit alors à leur chute. */
+export function jouerDesOps(get: Get, set: SetFn, cible: Combatant, ops: readonly GameOp[], base: OpsCtx): EntreeDuJournal[] {
+  if (!ops.length) return [];
+  const issue = applyLeafOps(get, set, cible, { type: 'ops', ops: [...ops] }, base);
+  return issue === MAIN_RENDUE ? [] : issue;
 }
 
 /** L'acteur `c` relu de l'état quand une op de `ops` s'est jouée sur les héros visés, dont le geste écrit un acteur neuf
@@ -991,7 +994,7 @@ function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ct
  * voyageurs du héros porteur `porteurId` (`voyageursDuHeros`), dont le dé suit la tenue (`cascade.porteurDe`). La grappe se reconnaît par
  * `opsDeCle`/`opsDeGroupe` (`desDeLaGrappe`) ; l'applier du `kind` ouvre le dé suivant ou joue le demandeur.
  */
-function pousserUnDeDuMonde(get: Get, set: SetFn, kind: 'operationsDuMondeDe' | 'valeurLieeDe' | 'possessionDe', demande: DemandeDe, porteurId: string | undefined, meta: CascadeStepMeta, groupe?: string): void {
+function pousserUnDeDuMonde(get: Get, set: SetFn, kind: 'operationsDuMondeDe' | 'valeurLieeDe' | 'possessionDe' | 'effetDe', demande: DemandeDe, porteurId: string | undefined, meta: CascadeStepMeta, groupe?: string): void {
   pushDie(set, {
     id: `${kind}-${demande.cle}`,
     kind,
@@ -1007,15 +1010,16 @@ function pousserUnDeDuMonde(get: Get, set: SetFn, kind: 'operationsDuMondeDe' | 
 /**
  * OUVRE à la porte UN dé demandé par une op du MONDE (#1508, `demandesDeDesDuMonde`) ; l'applier `operationsDuMondeDe`
  * enchaîne le dé suivant de la grappe, ou rejoue l'op par `jouerLesOpsDuMonde` avec les dés tombés. Le contexte du
- * monde (libellé, héros visés, rangée source) est porté en ids, sous la tenue du premier héros visé. CRB 046 l.9 ; MyEdO/game#7138
+ * monde (libellé, héros visés, rangée source, compagnie qui cotise) est porté en ids, sous la tenue du premier héros visé. CRB 046 l.9 ; MyEdO/game#7138
  */
-export function ouvrirLeDeDuMonde(get: Get, set: SetFn, o: GameOp, ctx: Pick<ContexteDuMonde, 'label' | 'heros' | 'source'>, demande: DemandeDe, groupe?: string): void {
+export function ouvrirLeDeDuMonde(get: Get, set: SetFn, o: GameOp, ctx: Pick<ContexteDuMonde, 'label' | 'heros' | 'source' | 'cotisation'>, demande: DemandeDe, groupe?: string): void {
   const heros = ctx.heros();
   pousserUnDeDuMonde(get, set, 'operationsDuMondeDe', demande, heros[0], {
     operationsDe: [o],
     mondeHeros: [...heros],
     ...(ctx.label !== undefined ? { mondeLabel: ctx.label } : {}),
     ...(ctx.source !== undefined ? { mondeSource: ctx.source } : {}),
+    ...(ctx.cotisation !== undefined ? { mondeCompagnie: ctx.cotisation.compagnie } : {}),
   }, groupe);
 }
 
@@ -1026,7 +1030,7 @@ const referentDuPorteur = (s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: str
 
 /** Le héros qui porte la suite `reprise` hors du combat ; `undefined` sans porteur, ou pour un Flow de combat. */
 const porteurDeLaReprise = (reprise: ClotureALier): string | undefined =>
-  (reprise.verbe === 'reprendreFlow' ? reprise.porteur?.heroId : reprise.verbe === 'reprendreAvecLeTuteur' ? reprise.heroId : undefined);
+  (reprise.verbe === 'reprendreFlow' ? reprise.porteur?.heroId : reprise.verbe === 'reprendreFlowDeCombat' ? undefined : reprise.heroId);
 
 type DonDePossession = Extract<Effect, { type: 'givePossession' }>;
 
@@ -1053,8 +1057,9 @@ function donResolu(e: DonDePossession, total: number): DonDePossession | null {
 }
 
 /** Le référent des valeurs liées d'une suite, lu de sa reprise : le lanceur et la cible de la pile pour un Flow de combat
- *  (`surLaCible`), le porteur de la suite sinon (`referentDuPorteur`). */
+ *  (`surLaCible`), l'acteur qui la porte pour une durée, le porteur de la suite sinon (`referentDuPorteur`). */
 function referentDeLaReprise(get: Get, reprise: ClotureALier): Combatant | Referent {
+  if (reprise.verbe === 'jouerLUsage' || reprise.verbe === 'poserLaPeineDeReeducation') return garanti(porteurParId(get(), reprise.heroId), reprise.heroId, 'porteur de la durée');
   if (reprise.verbe !== 'reprendreFlowDeCombat') return garanti(referentDuPorteur(get(), porteurDeLaReprise(reprise)), 'valeur liée', 'porteur ou meneur du groupe');
   const cible = garanti(actorIn(get(), reprise.cibleId), 'valeur liée', 'cible de la pile');
   const lanceur = reprise.ctx.casterId ? actorIn(get(), reprise.ctx.casterId) : undefined;
@@ -1101,8 +1106,9 @@ function programmerLesDifferees(get: Get, set: SetFn, cible: Combatant, ops: rea
 
 function appliquerLesOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx) {
   programmerLesDifferees(get, set, cible, ops, ctx);
-  const journal = applyOps(cible, ops, ctx);
+  const journal = appliquerLesOps(cible, ops, ctx);
   set(touchActors(get()));
+  if (!get().battle) ouvrirLesContagions(get, set, [cible.id]);
   return { applique: journal };
 }
 
@@ -1543,11 +1549,11 @@ const porteeDeLOpDuMonde = (o: GameOp): PorteeDeCotisation | undefined =>
   (estOpDeLaBourseDuGroupe(o) && o.groupe === 'compagnie') || (estOpDuPaiementEnObjets(o) && o.portee === 'compagnie') ? 'compagnie' : undefined;
 
 /** MDG 15 l.245-247 ; LDB 22 l.64 ; CRB 046 l.5, l.89 */
-function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp | null {
+function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp): EffectOp | null {
   if (!e.ops.some(estOpDuMonde)) return e;
   const cotisation = porteurDuFlow(env.get(), env.porteurId);
   const { reste, lignes } = jouerLesOpsDuMonde(env.get, env.set, e.ops, {
-    label: e.label ?? env.label, rng,
+    label: e.label ?? env.label,
     referent: (o) => (cotisation && porteursDeLaCotisation(env.get(), cotisation).find((h) => !h.dead)) ?? referentDeScene(env.get(), porteeDeLOpDuMonde(o))
       ?? (env.porteurId === undefined ? undefined : membreParId(env.get(), env.porteurId)),
     heros: () => env.targets(e.on === 'heros' ? 'heros' : 'groupe', e.heroId).map((c) => c.id),
@@ -1560,46 +1566,39 @@ function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp 
   env.get().ecrireAuJournal(lignes, env.porteurId);
   return reste.length ? { ...e, ops: reste } : null;
 }
-/** La feuille `e` dont la durée `pendantJours` est TIRÉE une fois (sur `sujet`) puis bakée en échéance
- *  d'horloge, sous la source du Flow ; sa durée se dit par la `duree` des faits de ses poses. MDG 15 l.211-212, l.233-234 */
-function avecDureeTiree(env: EffectEnv, e: EffectOp, pendantJours: Formula, sujet: Combatant, rng: RNG): EffectOp {
+/** La feuille `e`, sa durée `pendantJours` de `jours` bakée en échéance d'horloge sous la source du Flow ; sa durée se dit par
+ *  la `duree` des faits de ses poses. MDG 15 l.211-212, l.233-234 */
+function avecSaDuree(env: EffectEnv, e: EffectOp, jours: number): EffectOp {
   const { pendantJours: _tiree, ...reste } = e;
-  const jours = Math.max(0, Math.round(resolveFormula(pendantJours, sujet, rng, undefined, undefined, undefined, undefined, undefined, undefined, env.get().catalogue)));
   const label = e.label ?? env.label;
-  return { ...reste, untilTime: env.get().gameTime + jours * MINUTES_PER_DAY, ...(label ? { label } : {}) };
+  return { ...reste, untilTime: env.get().gameTime + Math.max(0, Math.round(jours)) * MINUTES_PER_DAY, ...(label ? { label } : {}) };
 }
 
 /** MDG 15 l.161, l.176 ; MDG 14 l.15 */
 export const indiceDeMembreDuBord = (rng: RNG, postes: number): number => rng.int(0, postes - 1);
 
-/** Un membre du bord tiré au hasard, au prorata des âmes à bord (`shipboardSouls`) : un héros vivant, ou un membre de
- *  l'effectif PNJ à son poste (`posteDuMembre`), que porte l'équipage collectif (`porteursABord`) ; `null` sans âme à
- *  bord. Un seul tirage sur les âmes fois les `postesDuTirage` : chaque héros en tient autant que de postes, chaque
- *  poste autant que l'effectif présent. MDG 15 l.161, l.176 ; MDG 14 l.15 */
-function membreDuBordAuHasard(get: Get, set: SetFn, rng: RNG): { heros: Combatant } | { equipage: PorteurABord; poste: PosteDuBord } | null {
-  const s = get();
-  const heros = effectTargets(s, 'groupe');
-  const presents = shipboardSouls(s).crew;
-  if (!heros.length && !presents) return null;
-  const postes = postesDuTirage(s);
-  const i = indiceDeMembreDuBord(rng, (heros.length + presents) * postes);
-  if (i < heros.length * postes) return { heros: heros[Math.floor(i / postes)] };
-  return { equipage: equipageABord(get, set), poste: posteDuMembre(s, Math.floor((i - heros.length * postes) / presents)) };
+/** Combien d'âmes à bord tient le tirage d'un membre du bord, une face chacune : les héros vivants, puis l'effectif PNJ.
+ *  MDG 15 l.161, l.176 ; MDG 14 l.15 */
+const amesDuBord = (s: Jeu): number => effectTargets(s, 'groupe').length + shipboardSouls(s).crew;
+
+/** Le membre du bord que désigne la `face` d'un dé à `amesDuBord` faces : un héros, ou un membre de l'effectif PNJ à son
+ *  poste (`posteDuMembre`), que porte l'équipage collectif (`porteursABord`). MDG 15 l.161, l.176 ; MDG 14 l.15 */
+function membreTire(get: Get, set: SetFn, face: number): { heros: Combatant } | { equipage: PorteurABord; poste: PosteDuBord } {
+  const heros = effectTargets(get(), 'groupe');
+  return face <= heros.length ? { heros: heros[face - 1] }
+    : { equipage: equipageABord(get, set), poste: posteDuMembre(get(), face - 1 - heros.length) };
 }
 
 /** L'équipage collectif à bord (`porteursABord`). */
 const equipageABord = (get: Get, set: SetFn): PorteurABord =>
   garanti(porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER), WORLD_STEP_OWNER, 'équipage collectif à bord');
 
-/** La feuille `e` tirée sur l'équipage collectif `equipage` : ses ops de maladie, tables développées (`tirerLaTable`) ;
- *  toute autre op est écartée et dite. Hors combat seulement. MDG 15 l.161, l.176 ; LDB 20 l.25/51 */
-function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: EffectOp, ctx: { rng: RNG; issue?: IssueDeTest }): void {
-  const file = [...e.ops];
+/** La feuille `e` tirée sur l'équipage collectif `equipage` : les maladies de ses ops `ops`, tables dépliées
+ *  (`tablesDepliees`) ; toute autre op est écartée et dite. Hors combat seulement. MDG 15 l.161, l.176 ; LDB 20 l.25/51 */
+function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: EffectOp, ops: readonly GameOp[]): void {
   let expositions: DiseaseExposure[] = [];
   let ecartees = 0;
-  while (file.length) {
-    const o = file.shift()!;
-    if (o.op === 'rollTable') { file.unshift(...[...tirerLaTable(o, { ...ctx, catalogue: env.get().catalogue }, ctx.rng)].flatMap((r) => r.ops)); continue; }
+  for (const o of ops) {
     if (o.op !== 'exposeDisease' && o.op !== 'contractDisease') { ecartees++; continue; }
     if (env.get().battle) throw new Error(t('eff.maladieDeLEquipageEnCombat'));
     if (o.op === 'exposeDisease') { expositions = exposerALaMaladie(expositions, o); continue; }
@@ -1610,6 +1609,92 @@ function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: EffectOp
   }
   if (ecartees) env.get().ecrireAuJournal(entreeDeSansObjet(dataLabel(e.label ?? env.label, t('eff.titreDeFlux')), { motif: 'marinSansFiche' }), env.porteurId);
   exposerLEquipage(env.get, env.set, equipage, expositions);
+}
+
+/** La clé du dé qui désigne le membre du bord d'une feuille `on: 'membreAuHasard'`. */
+const CLE_DU_MEMBRE_DU_BORD = 'membre';
+
+/** Le porteur du Flow d'un lot d'Effets, relu de son environnement. */
+const porteurDeLEnv = ({ porteurId, source, activite, objet }: EffectEnv): PorteurDuFlow | undefined =>
+  (porteurId === undefined ? undefined : { heroId: porteurId, ...(source !== undefined ? { source } : {}), ...(activite !== undefined ? { activite } : {}), ...(objet !== undefined ? { objet } : {}) });
+
+/** La cible de scène de la feuille `e` ; lève sur une cible que le marcheur de scène ne joue pas. */
+function cibleJouable(e: EffectOp): 'groupe' | 'porteurs' | 'heros' | 'navire' | 'membreAuHasard' | CibleDeRole {
+  const on = e.on ?? 'groupe';
+  if (!estCibleDeScene(on)) throw new Error(messageCibleHorsScene(e, on));
+  if (typeof on === 'object' && 'volontaires' in on) throw new Error(t('eff.volontairesHorsFlow', { question: on.volontaires }));
+  if (on === 'participants') throw new Error(t('eff.participantsHorsDuTest'));
+  return on;
+}
+
+/** Joue la feuille `e` sur ses cibles de scène, ses ops du monde jouées, aux dés tombés `des` ; le premier dé qui manque (membre
+ *  du bord, table de l'équipage, durée) s'ouvre au monde dans la grappe `groupe`, et la feuille se rejoue une fois tombé
+ *  (`effetDe`). MDG 15 l.161-164, l.176-178, l.211-212 ; #7587 */
+function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<string, number> = new Map(), groupe?: string): void {
+  const on = cibleJouable(e);
+  if (on === 'navire') {
+    appliquerAuNavire(env.get, env.set, e, { ...baseDeLaFeuille(env), idNeuf: env.get().forgerUnId, label: e.label ?? env.label }).forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
+    return;
+  }
+  const ouvrir = (demande: DemandeDe): void => {
+    const flowPorteur = porteurDeLEnv(env);
+    pousserUnDeDuMonde(env.get, env.set, 'effetDe', demande, env.porteurId, {
+      effetATirer: [e], ...(flowPorteur ? { flowPorteur } : {}),
+      ...(env.label !== undefined ? { flowLabel: env.label } : {}), ...(env.issue !== undefined ? { issue: env.issue } : {}),
+    }, groupe);
+  };
+  const issue = env.issue === undefined ? {} : { issue: env.issue };
+  const catalogue = env.get().catalogue;
+  let targets: Combatant[];
+  if (on === 'membreAuHasard') {
+    const faces = amesDuBord(env.get());
+    if (!faces) return;
+    const face = faces > 1 ? des.get(CLE_DU_MEMBRE_DU_BORD) : 1;
+    if (face === undefined) { ouvrir({ cle: CLE_DU_MEMBRE_DU_BORD, spec: { n: 1, sides: faces }, libelle: t('eff.membreAuHasard.de') }); return; }
+    const tire = membreTire(env.get, env.set, face);
+    if ('equipage' in tire) {
+      const serie = e.ops.find(estOpDAttaquesSubies);
+      if (serie) { ouvrirLeNombreDAttaquesSubies(env.set, serie, { poste: tire.poste }); return; }
+      const depliees = tablesDepliees(e.ops, { ...issue, catalogue }, des);
+      if (depliees.manque) ouvrir(depliees.manque);
+      else appliquerALEquipage(env, tire.equipage, e, depliees.ops);
+      return;
+    }
+    targets = [tire.heros];
+  } else targets = typeof on === 'object' ? marinsDuRole(env.targets('groupe'), on.role.id) : ciblesDesOperations(env.get(), on, e, e.heroId ?? env.porteurId, env.targets);
+  if (!targets.length) {
+    if (typeof on === 'object') env.get().ecrireAuJournal(entreeDeSansObjet(dataLabel(e.label ?? env.label, t('eff.titreDeFlux')), { motif: 'roleSansTitulaire', role: on.role.id }), env.porteurId);
+    return;
+  }
+  let manque: DemandeDe | undefined;
+  const jours = e.pendantJours === undefined ? undefined : valeurAuxDes(e.pendantJours, targets[0], (spec, rang) => {
+    const cle = cleDeDe(rang, 'pendantJours');
+    if (!des.has(cle)) manque ??= { cle, spec, libelle: t('op.differe.deDuree'), unite: 'jours' };
+    return des.get(cle) ?? 0;
+  }, catalogue);
+  if (manque) { ouvrir(manque); return; }
+  const feuille = jours === undefined ? e : avecSaDuree(env, e, jours);
+  jouerSurLesCibles(env, targets, feuille, e.portee);
+  const serie = feuille.ops.find(estOpDAttaquesSubies);
+  if (serie) ouvrirLeNombreDAttaquesSubies(env.set, serie, { heros: targets[0] });
+}
+
+/** Le contexte d'ops d'une feuille jouée par le marcheur de scène. */
+const baseDeLaFeuille = (env: EffectEnv): Pick<OpsCtx, 'rng' | 'issue' | 'label' | 'objet'> & { auteurId: null } =>
+  ({ rng: battleRng(), issue: env.issue, auteurId: null, label: env.label, ...(env.objet !== undefined ? { objet: env.objet.uid } : {}) });
+
+/** Les ops de `feuille` sur chaque cible de `cibles` (`applyLeafOps`), dans leur ordre ; celle dont un dé part à la porte se
+ *  dit à la résolution de ce dé. #1508 */
+function jouerSurLesCibles(env: EffectEnv, cibles: readonly Combatant[], feuille: EffectOp, portee?: EffectOp['portee']): void {
+  const base = baseDeLaFeuille(env);
+  const lines = cibles.flatMap((c) => {
+    const issue = applyLeafOps(env.get, env.set, c, feuille, { idNeuf: env.get().forgerUnId, ...base, ...campAdvantageHooks(env.get), ...crochetDuSol(env.get, env.set) });
+    return issue === MAIN_RENDUE ? [] : issue;
+  });
+  env.set(portee === undefined || env.get().battle ? touchActors(env.get())
+    : ecrireActeur(env.get(), cibles.map((c) => c.id), (c) => ({ ...c })));
+  lines.forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
+  if (!env.get().battle) ouvrirLesContagions(env.get, env.set, cibles.map((c) => c.id));
 }
 
 /** Les `expositions` de l'équipage collectif `equipage` ouvrent chacune sa bande de Contraction. LDB 20 l.25/51 ; MDG 15 l.161 */
@@ -2905,7 +2990,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const tirage = tirageDuDon(e);
       if (tirage) {
         return pousserUnDeDuMonde(env.get, env.set, 'possessionDe', tirage, env.porteurId ?? owner.id, {
-          possessionATirer: flowFromEffects([e]), flowPorteur: { heroId: env.porteurId ?? owner.id, ...(env.source !== undefined ? { source: env.source } : {}) },
+          possessionATirer: flowFromEffects([e]), flowPorteur: porteurDeLEnv(env) ?? { heroId: owner.id },
           ...(env.label !== undefined ? { flowLabel: env.label } : {}),
         });
       }
@@ -3047,50 +3132,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // (`party`/`hero`, défaut `party`). `applyLeafOps` = SOURCE UNIQUE : contexte de FEUILLE
       // (untilTime/label bakés par un consommable — la branche d'un `test` suspendu garde sa durée)
       // + programmation des ops `delayed`.
-      const on = feuilleAuthoree.on ?? 'groupe';
-      if (!estCibleDeScene(on)) throw new Error(messageCibleHorsScene(feuilleAuthoree, on));
       const horsCible = messageOpHorsDeSaCible(feuilleAuthoree);
       if (horsCible) throw new Error(horsCible);
+      cibleJouable(feuilleAuthoree);
       // Refusée AVANT tout `set` (aucune op de la feuille, aucun dé posé) : la série s'ouvre hors bataille, une à la fois.
       if (feuilleAuthoree.ops.some(estOpDAttaquesSubies) && rencontreEngagee(env.get())) throw new Error(t('eff.attaquesSubiesSerieEngagee'));
-      const base = { rng: battleRng(), issue: env.issue, auteurId: null, label: env.label, ...(env.objet !== undefined ? { objet: env.objet.uid } : {}) };
-      const e = resoudreLesOpsDuMonde(env, feuilleAuthoree, base.rng);
+      const e = resoudreLesOpsDuMonde(env, feuilleAuthoree);
       if (!e) return;
-      if (on === 'navire') { appliquerAuNavire(env.get, env.set, e, { idNeuf: env.get().forgerUnId, ...base, label: e.label ?? env.label }).forEach((l) => env.get().ecrireAuJournal(l, env.porteurId)); return; }
-      if (typeof on === 'object' && 'volontaires' in on) throw new Error(t('eff.volontairesHorsFlow', { question: on.volontaires }));
-      if (on === 'participants') throw new Error(t('eff.participantsHorsDuTest'));
-      let targets: Combatant[];
-      if (on === 'membreAuHasard') {
-        const tire = membreDuBordAuHasard(env.get, env.set, base.rng);
-        if (!tire) return;
-        if ('equipage' in tire) {
-          const serie = e.ops.find(estOpDAttaquesSubies);
-          if (serie) ouvrirLeNombreDAttaquesSubies(env.set, serie, { poste: tire.poste });
-          else appliquerALEquipage(env, tire.equipage, e, base);
-          return;
-        }
-        targets = [tire.heros];
-      } else targets = typeof on === 'object' ? marinsDuRole(env.targets('groupe'), on.role.id) : ciblesDesOperations(env.get(), on, e, e.heroId ?? env.porteurId, env.targets);
-      if (!targets.length) {
-        if (typeof on === 'object') env.get().ecrireAuJournal(entreeDeSansObjet(dataLabel(e.label ?? env.label, t('eff.titreDeFlux')), { motif: 'roleSansTitulaire', role: on.role.id }), env.porteurId);
-        return;
-      }
-      // Durée TIRÉE une fois pour la feuille (MDG 15 l.212 « Pendant les 1d10 prochains jours ») puis
-      // bakée en échéance, sous la source du Flow.
-      const feuille = e.pendantJours == null ? e : avecDureeTiree(env, e, e.pendantJours, targets[0], base.rng);
-      // Une cible dont la feuille part à la PORTE (#1508) n'a pas de ligne ICI : sa conséquence se dit
-      // à la résolution de son dé. Les autres s'appliquent normalement, dans l'ordre des cibles.
-      const lines: EntreeDuJournal[] = [];
-      for (const c of targets) {
-        const issue = applyLeafOps(env.get, env.set, c, feuille, { idNeuf: env.get().forgerUnId, ...base, ...campAdvantageHooks(env.get), ...crochetDuSol(env.get, env.set) });
-        if (issue !== MAIN_RENDUE) lines.push(...issue);
-      }
-      env.set(e.portee === undefined || env.get().battle ? touchActors(env.get())
-        : ecrireActeur(env.get(), targets.map((c) => c.id), (c) => ({ ...c })));
-      lines.forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
-      if (!env.get().battle) ouvrirLesContagions(env.get, env.set, targets.map((c) => c.id));
-      const serie = feuille.ops.find(estOpDAttaquesSubies);
-      if (serie) ouvrirLeNombreDAttaquesSubies(env.set, serie, { heros: targets[0] });
+      jouerLaFeuille(env, e);
     },
     // Un contenu de scène fautif se refuse dans l'ÉDITEUR (`validateScene`), avec le MÊME message
     // que la levée du marcheur.
@@ -3109,13 +3158,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const etat = env.get();
       const targets = ciblesDuSouffle(etat, e);
       if (!targets.length) return;
-      const resolveTrapping = objetDuNarratif(etat.campaignNarratif, etat.catalogue);
       // La géométrie se lit sur le pool ci-dessus ; les Effets s'appliquent à l'acteur en jeu par id (`actorIn`, #4860).
-      const consequences = targets.flatMap((c) => applyOps(actorIn(env.get(), c.id) ?? c, e.ops, {
-        idNeuf: etat.forgerUnId, rng: battleRng(), auteurId: null, catalogue: etat.catalogue, resolveTrapping,
-      }));
-      env.set(touchActors(env.get()));
-      env.get().ecrireAuJournal(consequences, env.porteurId);
+      jouerSurLesCibles(env, targets.map((c) => actorIn(env.get(), c.id) ?? c), { type: 'ops', ops: e.ops });
     },
     refs: (e, ctx) => {
       const out: EffectRefIssue[] = [];
@@ -3275,11 +3319,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // LDB 19 l.29 ; VDM 05 l.269
       const hero = corruptionTarget(env.get(), e.heroId || env.porteurId, env.get().catalogue);
       if (!hero) return;
-      const issue = applyLeafOps(env.get, env.set, hero, { type: 'ops', ops: [{ op: 'corruptionExposure', level: e.level, nature: e.nature }] },
+      const lignes = jouerDesOps(env.get, env.set, hero, [{ op: 'corruptionExposure', level: e.level, nature: e.nature }],
         { idNeuf: env.get().forgerUnId, rng: battleRng(), auteurId: null });
-      if (issue !== MAIN_RENDUE && issue.length) {
+      if (lignes.length) {
         env.set(touchActors(env.get()));
-        issue.forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
+        lignes.forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
       }
     },
   },
@@ -3980,7 +4024,7 @@ function ouvrirLaRecolte(get: Get, set: SetFn, porteurId: string, r: EtatDeRecol
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'echeanceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'effetDe', 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'echeanceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -4025,8 +4069,8 @@ export const TABLES = {
       if (!ops || (!step.de?.result && !step.table?.result)) return;
       const cibleId = step.meta?.choiceTargetId;
       const membre = cibleId ? porteurParId(get(), cibleId) : porteur;
-      const visee = membre ? null : coqueVisee(get, set);
-      const cible = membre ?? (visee?.coque.id === cibleId ? visee?.coque : undefined);
+      const visee = membre || !cibleId ? null : coqueReprise(get, set, cibleId);
+      const cible = membre ?? visee?.coque;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
       if (!cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
@@ -4050,12 +4094,14 @@ export const TABLES = {
       const heros = Array.isArray(step.meta?.mondeHeros) ? step.meta.mondeHeros.filter((x): x is string => typeof x === 'string') : [];
       const label = typeof step.meta?.mondeLabel === 'string' ? step.meta.mondeLabel : undefined;
       const source = typeof step.meta?.mondeSource === 'string' ? step.meta.mondeSource : undefined;
+      const compagnie = step.meta?.mondeCompagnie;
+      const cotisation = compagnie === undefined ? undefined : { compagnie };
       const ctx: ContexteDuMonde = {
-        rng: battleRng(),
-        referent: (op) => heros.flatMap((id) => porteurParId(get(), id) ?? []).find((h) => !h.dead) ?? referentDeScene(get(), porteeDeLOpDuMonde(op)),
+        referent: (op) => (cotisation && porteursDeLaCotisation(get(), cotisation).find((h) => !h.dead)) ?? heros.flatMap((id) => porteurParId(get(), id) ?? []).find((h) => !h.dead) ?? referentDeScene(get(), porteeDeLOpDuMonde(op)),
         heros: () => heros, des, groupe: groupeDe(step),
         ...(label !== undefined ? { label } : {}),
         ...(source !== undefined ? { source } : {}),
+        ...(cotisation ? { cotisation } : {}),
       };
       const reste = demandesDeDesDuMonde([o]).filter((d) => !des.has(d.cle));
       if (reste.length) { ouvrirLeDeDuMonde(get, set, o, ctx, reste[0], groupeDe(step)); return; }
@@ -4081,6 +4127,13 @@ export const TABLES = {
         const effet = donResolu(n.effet, total);
         return effet ? { ...n, effet } : EMPTY_FLOW;
       }), flowLabel, flowPorteur));
+      return { applique: [] };
+    },
+    /** APPLIER d'un dé d'une feuille de scène (`jouerLaFeuille`) : la feuille rejouée avec les dés de sa grappe. MDG 15 l.161, l.211-212 */
+    effetDe: (get, set, step, _hero, sctx) => {
+      const { effetATirer, flowLabel, flowPorteur, issue } = step.meta ?? {};
+      if (!effetATirer || !step.de?.result) return;
+      jouerLaFeuille(makeEffectEnv(get, set, issue, flowLabel, flowPorteur), effetATirer[0], desDeLaGrappe(step, sctx), groupeDe(step));
       return { applique: [] };
     },
     choixDOp: (get, set, step, cible) => {

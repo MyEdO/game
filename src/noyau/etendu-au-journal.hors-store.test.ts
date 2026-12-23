@@ -8,7 +8,7 @@
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineCascade, TESTE_DE_TEST } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, TESTE_DE_TEST, tomberLesDes } from './cascade.testkit';
 import { franchirLeTour, openRoundEndCascade } from './combatFlow';
 import { testScene } from '../scenes/test-fixture';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -135,6 +135,7 @@ describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opér
     g().jetLancer('soins');
     g().jetImposerLeResultat('chirurgie', de(garanti(g().pendingSurgery?.target, mode, 'cible de la passe')));
     g().jetValider('chirurgie');
+    tomberLesDes(g);
   }
 
   it('cœur 4e, passe à −2 DR, cible 7 : l’entrée de la passe, sans le DR que la rangée montre', () => {

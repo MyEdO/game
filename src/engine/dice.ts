@@ -51,9 +51,6 @@ export function makeRNG(seed: number): RNGAGraine {
   };
 }
 
-/** Chaque tirage rend la borne haute de sa plage. */
-export const deMax: RNG = { int: (_min, max) => max };
-
 export const d10 = (rng: RNG) => rng.int(1, 10);
 export const d100 = (rng: RNG) => rng.int(1, 100);
 export const roll = (n: number, sides: number, rng: RNG) => {
@@ -106,8 +103,8 @@ export const tirerUn = <T>(liste: readonly T[], rng: RNG): T | undefined => (lis
 
 /** Modificateur de dés SIGNÉ (`effetSigneSchema`) : `n` vaut 0 quand seul `plus` compte. */
 export interface EffetSigne { sign: 1 | -1; dice: DiceSpec }
-/** Le total signé d'un `EffetSigne` : `sign × rollDice(dice)`. PUR (RNG injecté). */
-export const tirerSigne = (e: EffetSigne, rng: RNG): number => e.sign * rollDice(e.dice, rng);
+/** Le total signé d'un `EffetSigne`, `lancer` rendant celui de ses dés ; sans dé, son seul `plus`. */
+export const totalSigne = ({ sign, dice }: EffetSigne, lancer: (de: DiceSpec) => number): number => sign * (dice.n ? lancer(dice) : totalDuDe(dice, 0));
 /** Écriture d'un `EffetSigne` (« +2d10 », « −1d10 », « +2d10+5 », « +5 ») — affichage. */
 export const formatEffetSigne = (e: EffetSigne): string =>
   (e.dice.n > 0 ? avecSigne(e.sign, () => formatDice(e.dice)) : avecSigne(e.sign * (e.dice.plus ?? 0)));

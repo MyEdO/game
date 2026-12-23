@@ -30,7 +30,7 @@ import { cleActionJouee } from './monde/usable';
 import { ouvrirDialogue } from './dialogue';
 import { runCombatFlow, bandeTriggeredTest } from './combat/triggeredTest';
 import { seedBattleRng } from './battleRng';
-import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
 import { stepInteraction, suspendActiveCascade, runCascadeImmediate, pushStep, startCascade, resolveRemainingCascade } from './cascade';
 import { checkPartyWiped } from './partyWipe';
 import { canFixDie } from './netOwnership';
@@ -508,21 +508,24 @@ describe('(vi) CONTEXTE de la feuille : la reprise applique le MÊME contexte qu
   });
 });
 
-describe('(vii) DETTE DITE : les dés d’une op IMBRIQUÉE ne passent pas encore par la porte', () => {
-  // #1508 T2 est de NIVEAU 1. Une op `fall` emballée dans une rangée de `rollTable` tire encore ses
-  // deux dés sous `applyOps` (`imbrique` retire `ctx.des`) : c'est une dette COMPTÉE (stock
-  // `DES_HORS_PORTE_STOCK`, à l'`applyOps` de l'appelant), pas une classe exemptée. Ce contrat FIXE
-  // l'état mesuré pour qu'un futur train le voie rougir en l'adoptant, au lieu de le croire fait.
-  const imbriquee = () => [{ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: opsDeChute() }] }] as unknown as GameOp[];
-
-  it('`demandesDeDes` n’annonce RIEN pour la forme imbriquée, et aucune fenêtre ne s’ouvre', () => {
+describe('(vii) les dés d’une op IMBRIQUÉE passent par la porte (#7587)', () => {
+  const imbriquee = () => [{ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 5, ops: opsDeChute() }, { min: 6, max: 10, ops: [] }] }] as unknown as GameOp[];
+  const jouer = (rangee: number) => {
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       party: [marin('gabier', { kind: 'heros', shipStation: 'greement' } as Partial<Combatant>), coque()] });
-    const gabier = banc.getState().party[0];
-    expect(demandesDeDes(imbriquee(), gabier, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, hull: coque() }), 'niveau 1 : rien à annoncer').toEqual([]);
-    applyLeafOps(banc.getState, banc.setState, gabier, feuille(imbriquee()), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, hull: coque() });
-    expect(banc.getState().pendingCascade, 'aucune étape de dé — la dette est ICI').toBeNull();
-    expect(banc.getState().party[0].wounds.current, 'les deux dés sont tombés sous `applyOps`').toBeLessThan(200);
+    applyLeafOps(banc.getState, banc.setState, banc.getState().party[0], feuille(imbriquee()), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, hull: coque() });
+    const poses = [rangee, 11, 4];
+    return draineEtapes(banc.getState, 9, () => poses.shift()).length;
+  };
+
+  it('la rangée tombée ouvre les deux dés de sa chute, et les Dégâts sont ceux des dés posés', () => {
+    expect(jouer(5), 'la table, la hauteur, les Dégâts').toBe(3);
+    expect(banc.getState().party[0].wounds.current).toBe(200 - (3 * 11 + 4 - BE));
+  });
+
+  it('la rangée sans chute n’en ouvre aucun', () => {
+    expect(jouer(6)).toBe(1);
+    expect(banc.getState().party[0].wounds.current).toBe(200);
   });
 });
 

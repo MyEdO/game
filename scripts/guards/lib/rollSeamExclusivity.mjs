@@ -312,8 +312,8 @@ function constantesAuRngFerme(corps) {
 }
 
 /** L'appel `node` passe-t-il ce RNG, nu, dans son contexte ou par une des constantes `fermees` ? @param {ts.CallExpression} node
- *  @param {Set<string>} fermees @returns {boolean} */
-const recoitLeRngFerme = (node, fermees) => node.arguments.some((a) => porteLeRngFerme(a) || (ts.isIdentifier(a) && fermees.has(a.text)));
+ *  @param {Set<string>} [fermees] @returns {boolean} */
+export const recoitLeRngFerme = (node, fermees = new Set()) => node.arguments.some((a) => porteLeRngFerme(a) || (ts.isIdentifier(a) && fermees.has(a.text)));
 
 /**
  * EXPORTS de `src/engine` derrière lesquels UN DÉ TOMBE (#1508) — `applyFall`,
@@ -408,7 +408,7 @@ export function scanDesHorsPorte(relPath, contenu, table, sourceFile, checker) {
     /** @type {Map<string, { line: number, name: string }>} */
     const vus = new Map();
     const visit = (node) => {
-      if (ts.isCallExpression(node) && !inSpecCallback(node)) {
+      if (ts.isCallExpression(node) && !inSpecCallback(node) && !recoitLeRngFerme(node)) {
         const nom = estAppelDeclare(node, sf, table, contexte) ?? (estAppelDeDe(node) ? 'rng.int' : null);
         if (nom) {
           const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;

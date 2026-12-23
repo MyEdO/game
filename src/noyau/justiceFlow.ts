@@ -10,6 +10,7 @@ import type { Compagnie, Detenu, Jeu, Peine } from './etat';
 import type { ScheduledEffect } from './pendings';
 import type { IdDeCompagnie } from './designations';
 import type { Combatant } from '../engine/types';
+import { RNG_FERME } from '../engine/dice';
 import type { OpDeLaJustice } from '../engine/faitsDOp';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Geole } from '../data/schemas/grammaire/justice';
@@ -134,12 +135,12 @@ const aVie = (d: Detenu): boolean => d.terme === undefined && d.amende === undef
 
 /** Le héros de la place `place` gardé par l'op `o` (`detenir`) ; détenu dont la détention court encore, il purge cette peine
  *  à la suite, avant toute détention à vie. Rien hors de la carte, ni pour le dernier héros vivant du groupe. DSLF 085 l.11 ; DSLF 090 */
-function emprisonner(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'emprisonner' }>, place: PlaceDuHeros, ctx: ContexteDuMonde): EntreeDuJournal[] {
+function emprisonner(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'emprisonner' }>, place: PlaceDuHeros): EntreeDuJournal[] {
   const s = get();
   const { heros } = place;
   const ici = lieuDeLaPlace(s, place);
   if (!ici || (place.ou === 'groupe' && !s.party.some((h) => h.id !== heros.id && !h.dead))) return [];
-  const quantite = (f: Parameters<typeof resolveFormula>[0]) => Math.max(1, Math.round(resolveFormula(f, heros, ctx.rng)));
+  const quantite = (f: Parameters<typeof resolveFormula>[0]) => Math.max(1, Math.round(resolveFormula(f, heros, RNG_FERME)));
   const peine: Peine = {
     geole: o.geole,
     ...(o.terme === undefined ? {} : 'jours' in o.terme
@@ -250,7 +251,7 @@ export function jouerLOpDeLaJustice(get: Get, set: SetFn, o: OpDeLaJustice, hero
       ecrireLeCasier(get, set, place.heros, (c) => horsLaLoiAu(c, lieu));
       return [entree({ nature: 'horsLaLoi', nom, lieu: designeLeLieu(s.worldMap, lieu).nom })];
     }
-    case 'emprisonner': return emprisonner(get, set, o, place, ctx);
+    case 'emprisonner': return emprisonner(get, set, o, place);
     case 'mandat': return rechercher(get, set, o, place);
   }
 }

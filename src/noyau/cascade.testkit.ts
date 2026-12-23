@@ -231,6 +231,18 @@ export function draineEtapes(get: () => Jeu, max = 200, poser?: PoseDe, choisir?
   return etapes;
 }
 
+/** La plus haute face de tout dé nu non tombé. */
+export const poseLeMaximum: PoseDe = ({ de }) => (de && !de.result ? de.spec.n * de.spec.sides : undefined);
+
+/** Fait tomber les dés nus au curseur (`poser`, lancés par défaut) jusqu'à la première étape qui n'en est pas un. */
+export function tomberLesDes(get: () => Jeu, poser?: PoseDe): void {
+  for (let i = 0; i < 200; i++) {
+    const p = get().pendingCascade;
+    if (!p?.participants[p.cursor]?.de) return;
+    avanceEtapeCascade(get, poser);
+  }
+}
+
 /** Joue la cascade ouverte jusqu'au bout, le d100 de chaque risque de contagion posé à `de` ; rend les héros exposés à
  *  `maladie`, dans l'ordre des Tests de Contraction ouverts. */
 export function exposesAuRisque(get: () => Jeu, maladie: string, de: number): string[] {

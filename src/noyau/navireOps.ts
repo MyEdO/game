@@ -8,7 +8,7 @@ import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, typ
 import { garanti } from '../lib/garanti';
 import { meneurDuMonde } from './monde/combatants';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
-import type { RNG } from '../engine/dice';
+import { rollDice, type RNG } from '../engine/dice';
 import { dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import type { DureeEnJours } from '../data/schemas/grammaire/valeurs';
 import type { CrewHireATerme } from '../engine/crewMorale';
@@ -106,6 +106,16 @@ export function coqueVisee(get: Get, set: Set): { coque: Combatant; persister: (
   return { coque, persister: (lignes) => { ecrire(); noteSeaLine(get, set, lignes); } };
 }
 
+/** La coque `id` que vise un dé tombé, et l'écriture qui la persiste : celle du navire de campagne (`coqueVisee`), sinon le
+ *  véhicule du trajet ; `null` quand elle n'est plus là. EDOC 07 l.268-286 */
+export function coqueReprise(get: Get, set: Set, id: string): ReturnType<typeof coqueVisee> {
+  const visee = coqueVisee(get, set);
+  if (visee?.coque.id === id) return visee;
+  const vehicule = get().travelPlan?.vehicle;
+  if (vehicule?.id !== id) return null;
+  return { coque: vehicule, persister: () => { const plan = get().travelPlan; if (plan) set({ travelPlan: { ...plan } }); } };
+}
+
 /** Le RÉFÉRENT des formules du navire de campagne : sa coque, sa Taille (longueur, MDG 12 l.54) et la valeur de
  *  sa cargaison (MDG 15 l.247) ; `null` sans navire de campagne à coque. PUR. */
 export function referentDuNavire(s: Jeu & Partial<CatalogueDeLaPartie>): Referent | null {
@@ -140,7 +150,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
   switch (o.op) {
     case 'jauge': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
-      const { portees, entrees, sansObjet } = jouerLOpDeJauge(coque, vessel.jauges, o, { now: get().gameTime, rng: ctx.rng, source, cat });
+      const { portees, entrees, sansObjet } = jouerLOpDeJauge(coque, vessel.jauges, o, { now: get().gameTime, lancer: (de) => rollDice(de, ctx.rng), source, cat });
       set({ vessel: { ...vessel, jauges: portees } });
       return sansObjet ? [entreeSansObjet(coque, sansObjet)] : entrees;
     }

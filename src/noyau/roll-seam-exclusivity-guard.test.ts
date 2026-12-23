@@ -398,6 +398,18 @@ describe('garde-fou « rng vivant → résolveur moteur » — un flux state/** 
     expect(scanBattleRngEngineLeak('src/state/x.ts', regressed, contexte()).length).toBe(1);
   });
 
+  it('zéro faux positif : le même résolveur sous `RNG_FERME`, voisin d’un battleRng(), ne matche pas (#7587)', () => {
+    const ferme = [
+      "import { resolveFormula } from '../engine/ops';",
+      "import { RNG_FERME } from '../engine/dice';",
+      "import { battleRng } from '../noyau/battleRng';",
+      'const v = resolveFormula(f, ref, RNG_FERME);',
+      'tirer(battleRng());',
+    ].join('\n');
+    expect(scanBattleRngEngineLeak('src/state/x.ts', ferme, contexte())).toEqual([]);
+    expect(scanBattleRngEngineLeak('src/state/x.ts', ferme.replace('ref, RNG_FERME', 'ref, battleRng()'), contexte()).length).toBe(1);
+  });
+
   it('le scanner MORD le rng HOISTÉ (battleRng() et resolveXxx( sur des lignes séparées, #370)', () => {
     const hoisted = [
       "import { resolveMelee } from '../engine/combat';",
@@ -1247,6 +1259,12 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
   it('zéro faux positif : un `roll` LOCAL (déclencheur de flux, non importé du moteur) n’est pas un dé', () => {
     const ui = "export function Modale({ roll }) { return <button onClick={() => roll()}>Lancer</button>; }";
     expect(scanDesHorsPorte('src/ui/x.tsx', ui, desRollers())).toEqual([]);
+  });
+
+  it('un export tireur appelé sous `RNG_FERME` n’est pas un dé, le même sous un RNG reçu si (#7587)', () => {
+    const lit = (rng: string) => `import { resolveFormula } from '../engine/ops';\nexport const f = (o, ref, rng) => resolveFormula(o, ref, ${rng});`;
+    expect(scanDesHorsPorte('src/state/x.ts', lit('RNG_FERME'), desRollers())).toEqual([]);
+    expect(scanDesHorsPorte('src/state/x.ts', lit('rng'), desRollers()).map((s) => s.name)).toEqual(['resolveFormula']);
   });
 
   it('(S) position de spec : un dé dans le callback `resolve` d’une spec de flux reste exclu', () => {

@@ -9,7 +9,8 @@ import { ouvrirLeMedecin } from './medicFlow';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { applyEffects } from './combatEffects';
 import { finalizeBattle } from './combatFlow';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
+import { MINUTES_PER_DAY } from '../engine/clock';
 import { testScene } from '../scenes/test-fixture';
 import { jouerUnReglage } from '../hote/reglages';
 import { bourseOf } from '../engine/bourse';
@@ -378,6 +379,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     for (let i = 0; i < 12 && banc.getState().medic?.surgery; i++) {
       banc.getState().jetLancer('chirurgie');     // jet de Médecine du chirurgien (influençable)
       banc.getState().jetValider('chirurgie');      // applique + cumule ; réouvre ou termine
+      tomberLesDes(banc.getState);
     }
     const p = banc.getState().party.find((c) => c.id === 'p')!;
     expect(p.traumas!.length).toBe(0); // blessure chirurgicale réparée par le Test étendu
@@ -455,6 +457,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     for (let i = 0; i < 12 && banc.getState().medic?.surgery; i++) {
       banc.getState().jetLancer('chirurgie');
       banc.getState().jetValider('chirurgie'); // à la cible : ouvre la cascade d'infection (aucun jet inline)
+      tomberLesDes(banc.getState);
     }
     const pc = banc.getState().pendingCascade;
     expect(pc).not.toBeNull(); // le Test d'infection est une modale différée, pas un jet subi
@@ -551,10 +554,13 @@ describe('Guérison — infirmerie (hors combat)', () => {
     }
     const p = banc.getState().party.find((c) => c.id === 'p')!;
     expect(p.traumas!.some((t) => t.drCible != null)).toBe(false); // membre désactivé retiré (usage récupéré)
+    expect(p.activeEffects ?? [], 'la peine attend le d10 de sa durée').toEqual([]);
+    expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(4))).toBe('valeurLieeDe');
     expect(p.wounds.current).toBe(40); // récupération = Guérison pure : AUCUN dégât (≠ Chirurgie)
     expect(p.conditions.some((c) => c.id === 'hemorragique')).toBe(false);
     expect(p.activeEffects).toContainEqual(expect.objectContaining({
       characteristic: 'capacite-de-combat', bonus: -10, source: { kind: 'regle', id: 'blessures-critiques' },
+      duration: { scale: 'clock', until: banc.getState().gameTime + 4 * MINUTES_PER_DAY },
     }));
     expect(banc.getState().medic).not.toBeNull();
   });

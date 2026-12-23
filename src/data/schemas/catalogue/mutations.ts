@@ -1,4 +1,3 @@
-import { rollDice, type RNG } from '../../../engine/dice';
 import { findTableEntry, type DeDeTable } from '../../../engine/tables';
 import type { Mutation } from '../../../engine/corruption';
 import { enTete } from '../../../i18n';
@@ -65,15 +64,10 @@ export function mutationTableDie(table: string, cat: Catalogue): DeDeTable {
   return deDeTirageDe<typeof tablesDeCorruption>(collectionDuCatalogue('mutationTables', cat), table);
 }
 
-function mutationOfRange(table: string, roll: number, range: MutationTable['entries'][number] | undefined, cat: Catalogue): Mutation {
-  if (!range) throw new Error(`mutations : jet ${roll} hors table « ${table} »`);
-  return mutationOfRow(range.id, roll, cat);
-}
-
 /** LOOKUP d'une table par un jet DÉJÀ tiré : aucun dé consommé, aucune récursion — le site de
- *  résolution d'UN niveau, partagé par `rollMutation` et par l'étape à table du flux de Corruption. */
+ *  résolution d'UN niveau, partagé par `tirerLaMutation` et par l'étape à table du flux de Corruption. */
 export function mutationAt(table: string, roll: number, cat: Catalogue): Mutation {
-  return mutationOfRange(table, roll, findTableEntry(tableOf(table, cat).entries, roll), cat);
+  return mutationOfRow(findTableEntry(tableOf(table, cat).entries, roll).id, roll, cat);
 }
 
 /** SOUS-TABLE d'une mutation tirée sur `table` (ex. « Tête bestiale » EDOC) : `${subTable}${suffixe}`,
@@ -86,7 +80,7 @@ export function mutationSubTableFor(table: string, m: Pick<EntreeDuDataset<'muta
 }
 
 /** Les mutations FEUILLES de la table `table`, dans l'ordre de ses lignes : une ligne à sous-table (`mutationSubTableFor`)
- *  y est remplacée par les feuilles de sa sous-table, comme `rollMutation` la suit. EDOC 12 l.71 ; EDOC 12 l.152 */
+ *  y est remplacée par les feuilles de sa sous-table, comme `tirerLaMutation` la suit. EDOC 12 l.71 ; EDOC 12 l.152 */
 export function mutationsFeuillesDeLaTable(table: string, cat: Catalogue): string[] {
   return mutationTableRows(table, cat).flatMap((r) => {
     const sub = mutationSubTableFor(table, garanti(entreeDe('mutations', r.id, cat), r.id, 'mutation de la ligne'), cat);
@@ -94,21 +88,14 @@ export function mutationsFeuillesDeLaTable(table: string, cat: Catalogue): strin
   });
 }
 
-/** Tire une mutation sur la TABLE d'`id` `table` (LDB : 'physique'/'mentale' ; Compagnon T1 : 'khorne'…), à son dé
- *  de tirage (`mutationTableDie`), RNG seedable.
- *  Les plages référencent les mutations par **id** (plus de label).
- *
- *  `forcedRoll` = jet IMPOSÉ (dé posé, test) : il résout la ligne de CETTE table et le tirage S'ARRÊTE
- *  là — une ligne à sous-table rend la mutation de la ligne, dont la sous-table est un SECOND tirage,
- *  injectable à son tour (`mutationSubTableFor` + un nouvel appel) : la descente devient pilotable
- *  niveau par niveau. Sans `forcedRoll`, la sous-table est ré-tirée dans la foulée. */
-export function rollMutation(table: string, rng: RNG, forcedRoll: number | undefined, cat: Catalogue): Mutation {
-  if (forcedRoll != null) return mutationAt(table, forcedRoll, cat);
-  const { entries } = tableOf(table, cat);
-  const roll = rollDice(mutationTableDie(table, cat), rng);
-  const m = mutationOfRange(table, roll, findTableEntry(entries, roll), cat);
+/** La mutation que donnent la table d'`id` `table` et la sous-table de sa ligne (`mutationSubTableFor`), `lancer` rendant
+ *  la face du dé de chacune ; rien tant que l'un n'est pas tombé. */
+export function tirerLaMutation(table: string, lancer: (table: string, de: DeDeTable) => number | undefined, cat: Catalogue): Mutation | undefined {
+  const roll = lancer(table, mutationTableDie(table, cat));
+  if (roll === undefined) return undefined;
+  const m = mutationAt(table, roll, cat);
   const sub = mutationSubTableFor(table, m, cat);
-  return sub ? rollMutation(sub, rng, undefined, cat) : m;
+  return sub ? tirerLaMutation(sub, lancer, cat) : m;
 }
 
 /** Mutation EXPLICITE par **id** (sans tirage — ex. trait « Mutation (Cornes asymétriques) » résolu en id

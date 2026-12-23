@@ -18,7 +18,7 @@ import { alcoholFailures, dessouler, porteurDIvresse } from '../engine/drunkenne
 import { testValue } from '../engine/skills';
 import { hasTrait } from '../engine/traits/dispatch';
 import { applierDe } from './cascade';
-import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { enregistrerEntree } from '../data/atelierDuCodex';
 import { entreesDeLaCategorie } from '../data/schemas/catalogue/atelier';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
@@ -95,19 +95,21 @@ describe('belladone (LDB 72 l.18) — Test au boire RESTREINT au buveur, sommeil
 });
 
 describe('mystracine (LDB 71 l.33) — durée « 1d10 × 10 minutes » bakée, purge à l’échéance', () => {
-  it('pose les testMod char-qualifiés à durée d’horloge, dissipés après 100 min max', () => {
+  it('pose les testMod char-qualifiés à la durée que dit son d10, dissipés à cette échéance', () => {
     const h = hero('h1');
     giveItem(h, 'mystracine', 'mys1');
     banc.setState({ party: [h] });
     banc.getState().utiliserLObjet('mys1');
+    const pris = banc.getState().gameTime;
+    expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(3)), 'le d10 de la durée passe par la porte (#7587)').toBe('valeurLieeDe');
     const p = banc.getState().party.find((c) => c.id === 'h1')!;
     const fx = (p.activeEffects ?? []).filter((e) => e.testModChar);
     expect(fx).toHaveLength(5); // +10 E/FM, −10 Ag/I/Int (LDB 71 l.33)
     for (const e of fx) {
       expect(e.label).toBe('Mystracine');
-      expect(e.duration.scale).toBe('clock');
+      expect(e.duration).toEqual({ scale: 'clock', until: pris + 30 });
     }
-    banc.getState().avancerLeTemps(101); // 1d10×10 ≤ 100 min
+    banc.getState().avancerLeTemps(31);
     expect((banc.getState().party.find((c) => c.id === 'h1')!.activeEffects ?? []).filter((e) => e.testModChar)).toHaveLength(0);
   });
 });
