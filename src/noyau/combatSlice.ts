@@ -157,6 +157,7 @@ import {
   mountMovement,
   mountUp,
   harnacher,
+  depenserLeMouvement,
   dismount,
   mountOf,
   mountablesNear,
@@ -1065,7 +1066,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
       const b2 = get().battle;
       if (b2) {
         const { tirImmobile: _depensee, ...restantes } = b2.stances?.[attacker.id] ?? {};
-        set({ battle: { ...b2, movementUsed: mountMovement(b2, attacker, sceneMetresPerTile(get().scene)), stances: { ...b2.stances, [attacker.id]: restantes } } });
+        set({ battle: { ...b2, movementUsed: mountMovement(b2, attacker, sceneMetresPerTile(get().scene), get().catalogue), stances: { ...b2.stances, [attacker.id]: restantes } } });
       }
     }
     // CE QUE CE SITE FERA APRÈS LE COUP (#1508) — donnée d'ENTRÉE : tout ce qui DÉPEND de l'issue du
@@ -1155,7 +1156,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // LDB 14 l.182 ; CRB 115 l.274
       if (isControlledMount(mount, get().catalogue)) sortirDeLOrdre(get, set, battle, new Set([mount.id]));
       const apres = get().battle!;
-      set({ battle: { ...apres, movementUsed: mountMovement(apres, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: prolonger(get(), apres.log, lien.map((e) => evDAction('deplacement', 'mise-en-selle', e, active.id))) } });
+      set({ battle: { ...apres, movementUsed: mountMovement(apres, active, sceneMetresPerTile(get().scene), get().catalogue), action: null, reachable: new Map(), log: prolonger(get(), apres.log, lien.map((e) => evDAction('deplacement', 'mise-en-selle', e, active.id))) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
     mettrePiedATerre: () => {
@@ -1174,7 +1175,7 @@ export function createCombatSlice(get: Get, set: Set) {
         orderPatch.baseOrder = insertByInitiative(battle.baseOrder ?? battle.order, battle.combatants, mount.id);
         Object.assign(orderPatch, pointeurDeplace(battle, active.id, orderPatch.order.indexOf(active.id))); // garder le pointeur sur le cavalier qui descend
       }
-      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: prolonger(get(), battle.log, lien.map((e) => evDAction('deplacement', 'pied-a-terre', e, active.id))) } });
+      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene), get().catalogue), action: null, reachable: new Map(), log: prolonger(get(), battle.log, lien.map((e) => evDAction('deplacement', 'pied-a-terre', e, active.id))) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -1291,7 +1292,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // Mouvement décomposable : cumule le coût du segment ; reste en mode neutre → le joueur peut
       // re-cliquer une case (s'il reste du Mouvement) OU enchaîner une Action. Si ce segment précède
       // l'Action, on marque `movedPreAction` (verrouille tout Mouvement post-Action).
-      set({ battle: { ...battle, moveSnapshot: snapshot, movementUsed: (battle.movementUsed ?? 0) + movement.cost, movedPreAction: battle.movedPreAction || !battle.acted, action: null, reachable: new Map(), preview: null } });
+      set({ battle: { ...battle, ...depenserLeMouvement(battle, active, movement.cost), moveSnapshot: snapshot, action: null, reachable: new Map(), preview: null } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -1321,7 +1322,7 @@ export function createCombatSlice(get: Get, set: Set) {
         facing: { ...snap.facing },
         // `annulerLeDeplacement` est l'INVERSE de l'économie du tour : il la rend à son état d'avant le segment,
         // empreinte comprise (`endTurnGuard.ts`) — donc il désarme la fin de tour.
-        battle: { ...battle, log: prolonger(get(), battle.log, rendus), movementUsed: 0, movedPreAction: snap.movedPreAction, moveSnapshot: null, action: null, reachable: new Map(), preview: null, endTurnArmed: undefined },
+        battle: { ...battle, log: prolonger(get(), battle.log, rendus), movementUsed: 0, movedPreAction: snap.movedPreAction, reserveDeMouvement: snap.reserveDeMouvement, moveSnapshot: null, action: null, reachable: new Map(), preview: null, endTurnArmed: undefined },
       });
       bus.emit(EVT.SCENE_DIRTY);
     },
@@ -1582,7 +1583,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const inst = active.conditions.find((c) => c.id === COND.aTerre);
       if (!inst || isConditionLocked(inst, active, get().catalogue)) return;
       const [releve, ...suites] = retirerLEtat(active, COND.aTerre, 1, get().catalogue, { entite: { kind: 'action', id: 'relevement' } });
-      set({ battle: { ...battle, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, log: prolonger(get(), battle.log, [evDAction('deplacement', 'relevement', releve, active.id), ...evLines(suites, 'etat', active.id)]) } });
+      set({ battle: { ...battle, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene), get().catalogue), action: null, log: prolonger(get(), battle.log, [evDAction('deplacement', 'relevement', releve, active.id), ...evLines(suites, 'etat', active.id)]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -1628,7 +1629,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!battle || battle.over || !scene) return;
       if (battle.action === 'poussee') return void get().desarmerLeMode();
       const active = activeCombatant(battle);
-      const poussee = active && preparerPoussee(battle, scene, active);
+      const poussee = active && preparerPoussee(battle, scene, active, get().catalogue);
       if (!poussee) return;
       set({ battle: { ...battle, action: 'poussee', reachable: poussee.reachable, preview: null } });
       bus.emit(EVT.SCENE_DIRTY);
@@ -2905,7 +2906,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
             battle: {
               ...b,
               action: null, // LDB 15 l.47
-              reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene)), moveEnv(b, geom, get().catalogue), get().catalogue),
+              reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene), get().catalogue), moveEnv(b, geom, get().catalogue), get().catalogue),
               log: prolonger(get(), b.log, [sacrifice
                 ? evDAction('fuite', 'desengagement', entreeDeFait(mover, sacrifice, { entite: { kind: 'action', id: 'desengagement' } }), mover.id)
                 : evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'joue', entite: { kind: 'action', id: 'desengagement' } })]),
@@ -3074,7 +3075,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
           if (gain) dits.push(ev('detail', entreeDeFait(mover, gain), mover.id));
           const geom = mountOf(b, mover) ?? mover;
           set({
-            battle: { ...b, action: null, reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene)), moveEnv(b, geom, get().catalogue), get().catalogue), log: prolonger(get(), b.log, dits) },
+            battle: { ...b, action: null, reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene), get().catalogue), moveEnv(b, geom, get().catalogue), get().catalogue), log: prolonger(get(), b.log, dits) },
           });
         } else if (pd.result === 'egalite') {
           // LDB 12 l.160 ; LDB 15 l.49

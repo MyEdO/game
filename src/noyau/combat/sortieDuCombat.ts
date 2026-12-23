@@ -37,6 +37,6 @@ export function refusDeQuitterLeCombat({ scene, battle, active }: { scene: Scene
   if (isFrenzied(active)) return { motif: 'frenzyOnly' };
   if (adversairesEngages({ battle, active }, cat).length) return { motif: 'alreadyEngaged' };
   if (!plateauAQuitter(scene) || !surUneIssue(scene, active, cat)) return { motif: 'horsDIssue' };
-  const mouvement = refusDuMouvement(battle, active, sceneMetresPerTile(scene));
+  const mouvement = refusDuMouvement(battle, active, sceneMetresPerTile(scene), cat);
   return refusDeFuirSousEffet(active) ?? refusDuBinome(scene, battle, active, cat) ?? refusDeLaMontureEmportee(battle, active, cat) ?? (mouvement && { motif: mouvement, qui: nomDe(active) });
 }

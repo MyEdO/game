@@ -277,6 +277,14 @@ On peut, **en Action**, sprinter : cela exige un **Average (+2 SL) Athletics** T
 
 La formule *Run movement + SL* (`CRB 035 l.37`) n'a pas de plancher écrit : un SL inférieur ou égal à l'opposé de la Run movement (par exemple –8 SL avec Movement 2) donnerait une distance nulle ou négative. Le livre ne le traite pas. Silence RAW, non tranché ici.
 
+**Lectures maison révisables** (#6790) :
+
+- le Move se **court** : la distance d'un Turn est la Run movement, sans Test (`CRB 035 l.7`, `CRB 035 l.9`) ; elle revient à la Walk pour qui rampe (*Prone*, `CRB 042 l.109`) ou porte un Trait qui interdit la course ;
+- *Sprinter* (`CRB 115 l.284`) multiplie toute distance courue, le Move, le Sprint, la Charge et la fuite ; *Bounce* (`CRB 115 l.37`) multiplie la Charge et le Sprint, pas le Move ni la fuite, qui se fait « you may Flee as your Move » (`CRB 035 l.55`) ;
+- « Walk 4 squares or Run 8 squares » (`CRB 035 l.7`) n'a pas de pendant au LDB, qui ne donne que 4 cases pour Movement 4 (`LDB 15 l.12`) : le Mouvement du cœur 4e reste la Marche.
+
+Données : `src/data/regles.json › mouvement` (champ `allure`) et `› course`, variantes du cœur 5e.
+
 **Sources RAW** :
 - `CRB 035 l.5` — theatre of the mind : positions relatives, le GM arbitre
 - `CRB 035 l.7` — grille de 1 pouce = 2 yards, Movement 4 = Walk 4 cases ou Run 8 cases, occupation selon *Size*, sans grille 1 Movement = 1 pouce
@@ -853,6 +861,8 @@ La table de mêlée donne +1 SL contre une cible *Surprised*, le texte de la Con
 
 Le livre ne dit pas si les lignes de table qui nomment une Condition (*Surprised* et *Prone* au tir, `CRB 036 l.159` ; *Surprised* et *Entangled* en mêlée, `CRB 036 l.168`, `CRB 036 l.170`) s'ajoutent aux effets propres de ces Conditions (`CRB 042`) ou les remplacent. Silence RAW, non tranché ici.
 
+**Lecture maison révisable** (#6790) : « Attacker moved before firing » (`CRB 036 l.161`) ne vise que le Mouvement parcouru avant le tir pendant le même Turn, pousser un engin compris ; se déplacer après le tir ne le gêne pas. Donnée : `src/data/regles.json › tir-en-mouvement`, champ `avantLeTir`.
+
 **Sources RAW** :
 - `CRB 036 l.149` — Combat Tests en général Challenging (+0 SL), modificateurs de circonstance
 - `CRB 036 l.151` — modificateurs réservés aux Attack Tests ; le +1 SL d'outnumbering de l'attaquant n'est pas un –1 SL du défenseur
@@ -1113,9 +1123,11 @@ La plupart des montures étant plus grandes que les personnages, elles peuvent c
 - « every Test involving them » (`CRB 032 l.55`) : tout Test **fait** par la monture chevauchée ou par son cavalier, en bataille ; jamais un Test qui les vise ;
 - « most likely they will simply flee » (`CRB 032 l.55`) laisse la fuite au MJ : règle optionnelle maison à modéliser, suivie par #6793 ;
 - la Charge montée peut compter le Strength Bonus de la monture : le meilleur des deux Strength Bonus, avec la **Taille du cavalier** (`CRB 036 l.243`) ; les Dégâts de Taille au 5e sont suivis par #6741 ;
-- *Skittish* ne retire pas son Turn à la monture (`CRB 115 l.274`) : la monture chevauchée qui le porte garde son tour.
+- *Skittish* ne retire pas son Turn à la monture (`CRB 115 l.274`) : la monture chevauchée qui le porte garde son tour ;
+- le Sprint monté est une Free Action (`CRB 036 l.239`) : sa distance s'ajoute au Move sans l'entamer, elle se court avant ou après l'Action, et la Charge reste ouverte tant que le Move est intact (#6790) ;
+- **un seul Sprint monté par Turn** : le livre ne borne pas les Free Actions et s'en remet au bon sens (`CRB 034 l.39`). Donnée : `src/data/actions.json › course`, champ `coutDuCavalier` (#6790).
 
-**Dépendances** : toucher le cavalier (`CRB 036 l.241`) suppose le Test opposé de toucher (`CRB 070 l.35`), qui n'existe pas au code ; l'Esquive des manœuvres hors de l'environnement de défense est suivie par #6715 ; le Ride Test en Free Action (`CRB 036 l.239`) est suivi par #6790.
+**Dépendances** : toucher le cavalier (`CRB 036 l.241`) suppose le Test opposé de toucher (`CRB 070 l.35`), qui n'existe pas au code ; l'Esquive des manœuvres hors de l'environnement de défense est suivie par #6715.
 
 **Sources RAW** :
 - `CRB 036 l.237` — le combat monté suit les règles ordinaires, plus les ajouts
