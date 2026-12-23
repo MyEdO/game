@@ -17,7 +17,7 @@ import type { TestScenario } from './_shared';
  * chat, l'intermède et le combat ; les Rituels font naître les familiers.
  */
 function lanceuse(idNeuf: FabriqueDId, id: string, label: string, domaine: string, sorts: string[], cat: Catalogue): Combatant {
-  const h = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'sorcier', label, motivation: 'Test', seed: 7465, id, xpBonus: 2000, progression: coeurDeLaPartie(cat) === '5e' ? '5e' : undefined }, cat);
+  const h = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'sorcier', label, motivation: 'connaissance', seed: 7465, id, xpBonus: 2000, progression: coeurDeLaPartie(cat) === '5e' ? '5e' : undefined }, cat);
   Object.assign(h, { appearance: { species: especeDApparence('humains-reiklander'), sex: 'F' }, spells: [...(h.spells ?? []), ...sorts], fate: 4, resilience: 3 });
   setChars(h, { intelligence: 80, 'force-mentale': 80, initiative: 50, endurance: 45 });
   h.wounds = blessuresPosees(h, undefined, undefined, cat);

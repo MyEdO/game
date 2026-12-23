@@ -8,7 +8,7 @@ import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
-  applyTriggeredEffects, ciblesDeLEffet, effectSourcesOf, fireConditionEffects, fireOwnTestFailed, fireTriggers,
+  applyTriggeredEffects, ciblesDeLEffet, effectSourcesOf, fireConditionEffects, fireTriggers, jouerLIssueDuTest,
 } from './triggeredEffects';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -550,6 +550,10 @@ const withCrampes = (over: Partial<Combatant> = {}): Combatant => mk({
 } as Partial<Combatant>);
 const cond = (c: Combatant, name: string) => c.conditions.find((x) => x.id === name);
 
+/** L'issue d'un Test de Résistance raté de `c`. */
+const testRate = (get: Banc['getState'], c: Combatant, o: Pick<Parameters<typeof jouerLIssueDuTest>[2], 'sl' | 'rng' | 'set'>) =>
+  jouerLIssueDuTest(get, c, { reussi: false, jet: { porteur: c.id, teste: { skill: { id: 'resistance' } } }, ...o });
+
 describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
   it('symptôme ACTIF = SOURCE du dispatcher (effectSourcesOf) : 3 effets, tous onOwnTestFailed', () => {
     const c = withCrampes();
@@ -561,13 +565,13 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
 
   it('EARLY-OUT : un combattant sans source onOwnTestFailed → aucun effet, aucune ligne', () => {
     const c = mk({ id: 'sain' });
-    expect(fireOwnTestFailed(noBattle(), c, { sl: -6, rng: makeRNG(1) })).toEqual([]);
+    expect(testRate(noBattle(), c, { sl: -6, rng: makeRNG(1) })).toEqual([]);
     expect(c.conditions).toEqual([]);
   });
 
   it('palier « échec normal » (DR ≤ −2) → Sonné seul (ctx.margin lu par slThreshold)', () => {
     const c = withCrampes();
-    fireOwnTestFailed(noBattle(), c, { sl: drFixe(-2), rng: makeRNG(1) });
+    testRate(noBattle(), c, { sl: drFixe(-2), rng: makeRNG(1) });
     expect(cond(c, 'sonne')?.value).toBe(1);
     expect(cond(c, 'a-terre')).toBeUndefined();
     expect(cond(c, 'inconscient')).toBeUndefined();
@@ -576,21 +580,21 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
   it('palier « Impressionnant » (DR ≤ −4) → Sonné + Test de FM raté → À Terre (résolu INLINE)', () => {
     const c = withCrampes();
     // rng FM raté (jet haut) : le sous-Test se résout inline, sa branche fail pose À Terre.
-    fireOwnTestFailed(noBattle(), c, { sl: drFixe(-4), rng: deFixe(98) });
+    testRate(noBattle(), c, { sl: drFixe(-4), rng: deFixe(98) });
     expect(cond(c, 'sonne')?.value).toBe(1);
     expect(cond(c, 'a-terre')?.value).toBe(1);
   });
 
   it('palier « Impressionnant » — Test de FM RÉUSSI → pas d’À Terre (branche success vide)', () => {
     const c = withCrampes();
-    fireOwnTestFailed(noBattle(), c, { sl: drFixe(-4), rng: deFixe(1) }); // jet bas → réussite
+    testRate(noBattle(), c, { sl: drFixe(-4), rng: deFixe(1) }); // jet bas → réussite
     expect(cond(c, 'sonne')?.value).toBe(1);
     expect(cond(c, 'a-terre')).toBeUndefined();
   });
 
   it('palier « Stupéfiant » (DR ≤ −6) : les trois paliers tirent cumulativement (« ou pire »)', () => {
     const c = withCrampes();
-    fireOwnTestFailed(noBattle(), c, { sl: drFixe(-6), rng: deFixe(98) }); // FM raté
+    testRate(noBattle(), c, { sl: drFixe(-6), rng: deFixe(98) }); // FM raté
     expect(cond(c, 'sonne')?.value).toBe(1);
     expect(cond(c, 'a-terre')?.value).toBe(1);
     expect(cond(c, 'inconscient')?.value).toBe(1);
@@ -600,7 +604,7 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
     const c = withCrampes();
     // Le FM raté a un DR très négatif (cible basse ≈ FM−20) : sans garde, il ré-émettrait onOwnTestFailed
     // et empilerait un 2ᵉ Sonné. La garde de ré-entrance le bloque → Sonné reste à 1 pion.
-    fireOwnTestFailed(noBattle(), c, { sl: drFixe(-4), rng: deFixe(99) });
+    testRate(noBattle(), c, { sl: drFixe(-4), rng: deFixe(99) });
     expect(cond(c, 'sonne')?.value).toBe(1);
   });
 });
@@ -612,16 +616,16 @@ const addCrampes = (c: Combatant) => { c.diseases = [{ id: 'colique', phase: 'ac
 
 describe('onOwnTestFailed — cadence-aware + seam central de cascade (corrections coordinateur)', () => {
 
-  it('HÉROS en combat : le FM de palier 2 (DR ≤ −4) devient une ÉTAPE de cascade (influençable, tamponnée noOwnTestFailed)', () => {
+  it('HÉROS en combat : le FM de palier 2 (DR ≤ −4) devient une ÉTAPE de cascade (influençable, tamponnée issueTue)', () => {
     seedBattleRng(1);
     const { H } = ouvrirLeCombatDeTest();
     addCrampes(H);
-    fireOwnTestFailed(banc.getState, H, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
+    testRate(banc.getState, H, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
     expect(hasCondition(H, 'sonne', cat)).toBe(true);   // palier 1 inline
     expect(hasCondition(H, 'a-terre', cat)).toBe(false); // palier 2 DIFFÉRÉ en cascade (pas résolu inline)
     const step = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'testDeclenche');
     expect(step).toBeTruthy();
-    expect(step?.meta?.noOwnTestFailed).toBe(true); // garde de ré-entrance portée par l'étape
+    expect(step?.meta?.issueTue).toBe(true); // garde de ré-entrance portée par l'étape
   });
 
   it('RÉ-ENTRANCE en cascade : résoudre le FM raté n’empile PAS un 2ᵉ Sonné (le sous-Test ne ré-émet pas)', () => {
@@ -629,7 +633,7 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
     const { H } = ouvrirLeCombatDeTest();
     H.characteristics['force-mentale'] = 1; // FM minimale → le Test de FM échoue à coup sûr
     addCrampes(H);
-    fireOwnTestFailed(banc.getState, H, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
+    testRate(banc.getState, H, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
     const before = cond(H, 'sonne')?.value ?? 0;
     banc.getState().jetLancer('cascade'); // résout le FM (échec) → À Terre, PAS un 2ᵉ Sonné
     const H2 = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
@@ -642,7 +646,7 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
     const { E } = ouvrirLeCombatDeTest();
     E.characteristics['force-mentale'] = 1; // FM minimale → échec inline → À Terre
     addCrampes(E);
-    fireOwnTestFailed(banc.getState, E, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
+    testRate(banc.getState, E, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
     expect(banc.getState().pendingCascade?.participants.some((s) => s.kind === 'testDeclenche')).toBeFalsy();
     expect(hasCondition(E, 'a-terre', cat)).toBe(true); // résolu inline (PNJ)
   });

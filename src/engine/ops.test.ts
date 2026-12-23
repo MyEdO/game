@@ -1157,3 +1157,23 @@ describe('op `narrative` : une entrée `narration`, la prose de la donnée telle
     }
   });
 });
+
+describe('op `wounds` à une jambe au hasard, `testMod` en jours (AA 10 l.392 ; DSLF 030 l.38)', () => {
+  it('les PA déduits sont ceux de la jambe tirée', () => {
+    const c = combattantDeTest();
+    const pertes = [...Array(12).keys()].map((graine) => {
+      const cible = combattantDeTest({ armour: { ...c.armour, corps: 9, jambeG: 2, jambeD: 5 } });
+      const avant = cible.wounds.current;
+      applyOps(cible, [{ op: 'wounds', amount: 8, ignoreTB: true, ignoreAP: false, apFrom: 'jambe' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(graine + 1) });
+      return avant - cible.wounds.current;
+    });
+    expect([...new Set(pertes)].sort()).toEqual([3, 6]);
+  });
+
+  it('le modificateur dure ses jours et ne garde pas sa durée en passif', () => {
+    const c = combattantDeTest();
+    applyOps(c, [{ op: 'testMod', amount: -2, unite: 'dr', characteristic: 'sociabilite', durationDays: 3 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, now: 0 });
+    expect(c.activeEffects![0].duration).toEqual({ scale: 'clock', until: 3 * 24 * 60 });
+    expect(JSON.stringify(c.activeEffects![0])).not.toContain('durationDays');
+  });
+});

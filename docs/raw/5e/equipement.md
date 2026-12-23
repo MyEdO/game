@@ -211,6 +211,8 @@ Lecture consignée à #6986 : le mot *each* compte une fois chaque type porté (
 
 > « The armour does not cover the entire Hit Location. If a strike's Hit Location number is even (see page 164), it ignores the *Partial* armour's AP. » — `CRB 087 l.48`
 
+Lecture de l'orchestrateur, révisable (#7547) : le numéro de Localisation est le dé qui l'a tirée, sur toute touche, celle d'une explosion ou d'un allié touché par erreur comprise ; une Localisation désignée par la règle n'a pas de numéro, et la pièce protège.
+
 La qualité *Shield* (`CRB 087 l.32-40`) relève de #6163.
 
 **Implémente :** [État calculé](../implemente.generated.md#5eequipementarmour-qualities-et-armour-flaws)

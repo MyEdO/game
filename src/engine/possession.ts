@@ -344,7 +344,7 @@ function chargePortee(p: Possession, all: Possession[], visited: Set<string>, ca
   const childrenEnc = all
     .filter((c) => !c.destroyed && c.location.kind === 'embarquee' && c.location.hostUid === p.uid)
     .reduce((s, child) => s + encTotal(child, all, visited, cat), 0);
-  const porteur = p.nature === 'bete' ? { id: p.uid, traits: profilDeLaBete(p, cat).traits } : undefined;
+  const porteur = p.nature === 'bete' ? { id: p.uid, ...profilDeLaBete(p, cat) } : undefined;
   return itemsEncumbrance(p.items, cat, porteur) + cargoTotalEnc(p.cargo ?? []) + childrenEnc;
 }
 

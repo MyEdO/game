@@ -12,7 +12,7 @@ import { resolveCritique } from '../engine/critical';
 import { deFixe, deMax, deMin, desDuTest } from '../engine/dice.testkit';
 import type { RNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { armuresRapides, itemFromTrappingById, loadoutCreate, recomputeLoadout, loadoutSetSlot } from '../engine/items';
+import { armuresSousLesRegles, itemFromTrappingById, loadoutCreate, recomputeLoadout, loadoutSetSlot } from '../engine/items';
 import { AUCUNE_ARME, choixParDefaut, choixProposes, emplacementDeNaissance, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { applyOps } from '../engine/ops';
 import { ecrireLeCorpsDeLaBete, type Possession } from '../engine/possession';
@@ -170,7 +170,7 @@ describe('portées en combat, à la place de celles de la fiche (l.497-499)', ()
   it('fondue en une armure d’une pièce, son armure reste de départ ; mêlée d’une pièce acquise, non (LDB 63 l.95-103)', () => {
     const regle = composerLeJeu({ regles: { 'armure-regles-rapides': true } });
     const pieces = nee(COMBAT, []).items;
-    const fonte = (items: ItemInstance[]) => armuresRapides(items, regle).map((i) => [i.trappingId, i.possessionDeDepart]);
+    const fonte = (items: ItemInstance[]) => armuresSousLesRegles(items, regle).map((i) => [i.trappingId, i.possessionDeDepart]);
     expect(fonte(pieces)).toEqual([['armure-lourde', 'pos-7']]);
     expect(fonte([...pieces.slice(1), objet(pieces[0].trappingId!)])).toEqual([['armure-lourde', undefined]]);
   });

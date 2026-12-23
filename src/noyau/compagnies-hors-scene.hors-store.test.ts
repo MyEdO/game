@@ -306,8 +306,8 @@ describe('les verbes hors scène d’un membre en réserve', () => {
 
   it('il écrit son historique, qui se persiste', () => {
     const { banc, enReserve, persistes } = unMembreEnReserve();
-    banc.getState().ecrireLHistorique('r', { motivation: 'Venger son frère' });
-    expect(enReserve().motivation).toBe('Venger son frère');
+    banc.getState().ecrireLHistorique('r', { motivation: 'vengeance' });
+    expect(enReserve().motivation).toBe('vengeance');
     expect(persistes[persistes.length - 1]).toBe(enReserve());
   });
 

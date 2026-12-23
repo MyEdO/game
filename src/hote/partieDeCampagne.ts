@@ -3,6 +3,7 @@
  *  entrées d'un en-tête (`ouvrirLaCampagne`, MyEdO/game#7230), la sauvegarde
  *  (`SaveGame`), seul état durable, le rechargement, la projection et le tour ; et ce que sa page dit d'un tour joué, la
  *  chronique de ses faits et le lieu et les camps de chacune de ses rencontres. */
+import { enListe } from '../lib/enListe';
 import {
   nomDeLaRoute,
   paquetDuJeu,
@@ -77,9 +78,6 @@ export function endroitDeLaRencontre(o: PartieAuGroupe, r: RencontreJouee): { ou
   const route = carte.routes.find((x) => x.id === r.route)!;
   return { ou: { entre: [route.a.id, route.b.id] }, nom: nomDeLaRoute(carte, route) };
 }
-
-/** Les noms `noms` en liste : « A », « A et B », « A, B et C ». */
-const enListe = (noms: readonly string[]): string => (noms.length < 2 ? noms.join('') : `${noms.slice(0, -1).join(', ')} et ${noms[noms.length - 1]}`);
 
 /** Les camps de la rencontre `r`, « A et B contre C », chaque compagnie par son nom tel que son rapport le porte : une
  *  compagnie dissoute depuis n'est plus à l'état. MyEdO/game#5959, MyEdO/game#6081 */

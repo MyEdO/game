@@ -73,10 +73,6 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .tirage-c{flex:none;display:flex;align-items:center;gap:10px;height:44px;margin-top:4px}
 .tirage-c>.l{flex:1}
 .tirage-c .plaque{flex:none;width:250px}
-/* la plaque d'un tirage : son libellé trop long passe à la ligne, la plaque à sa hauteur ; celle des tirées prend la
-   largeur de son libellé tant que leurs pastilles la lui laissent */
-:is(.tirage-c,.tirees)>.plaque{display:flex;height:auto}
-:is(.tirage-c,.tirees)>.plaque>div{flex:1;height:auto;white-space:normal;text-align:center}
 .panneau-de-pieces .tirage{display:flex;gap:18px;align-items:center}
 .panneau-de-pieces .tirage>.des-tires{flex:0 1 auto;flex-wrap:wrap;min-width:0}
 .panneau-de-pieces .tirage .col{flex:1;display:flex;flex-direction:column;gap:5px;min-width:50%}
@@ -158,15 +154,18 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .physique .mesure{display:flex;align-items:center;gap:11px}
 .physique .mesure>.libelle-valeur{flex:1;min-width:0}
 .ligne-ecrite{align-self:stretch;margin-top:9px}
-.ligne-ecrite>[data-saisie="saisieTexte"]{margin-top:2px;height:30px;display:flex;align-items:flex-end;padding:0 4px 3px;border-bottom:1px solid var(--trait-encre);font-family:"Fell";font-style:italic;font-size:17px;line-height:23px;color:#2b1a3a;white-space:nowrap;overflow:hidden}
-.ligne-ecrite:is(.saisi,:focus-within)>[data-saisie="saisieTexte"]{border:2px solid var(--laiton);border-radius:3px;background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour);padding:0 8px 2px}
+.ligne-ecrite>[data-saisie="saisieTexte"],.ligne-ecrite>.liste-a-choisir>.tete{margin-top:2px;height:30px;display:flex;align-items:flex-end;padding:0 4px 3px;border-bottom:1px solid var(--trait-encre);font-family:"Fell";font-style:italic;font-size:17px;line-height:23px;color:var(--encre-9);white-space:nowrap;overflow:hidden}
+.ligne-ecrite:is(.saisi,:focus-within)>[data-saisie="saisieTexte"],.ligne-ecrite:focus-within>.liste-a-choisir>.tete{border:2px solid var(--laiton);border-radius:3px;background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour);padding:0 8px 2px}
 .ligne-ecrite svg{flex:none;margin:0 0 3px auto;color:var(--encre-2)}
 .ligne-ecrite .champ{flex:1;min-width:0;font:inherit}
 .ligne-ecrite .champ>input{width:calc(100% + 4px);height:23px;margin-left:-4px;padding:0;text-indent:4px;color:inherit;caret-color:currentColor;background:none;border-radius:0;box-shadow:none}
 .ligne-ecrite .champ>.valeur-saisie{align-items:flex-end;padding:0;overflow:visible;color:inherit}
+.ligne-ecrite>.liste-a-choisir>.tete>.champ>input{padding-right:34px}
+.ligne-ecrite>.liste-a-choisir>.tete>.vider{display:none}
+.ligne-ecrite>.liste-a-choisir>.tete>.voir{right:-6px;bottom:5px;height:24px;line-height:24px}
 .ligne-ecrite .curseur-texte{width:1.5px;margin-left:2px;background:currentColor}
 .signature{align-self:stretch;display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:auto}
-.motivation{margin-top:2px;font-family:"Fell";font-style:italic;font-size:16px;line-height:21px;color:#2b1a3a;white-space:nowrap;overflow:hidden}
+.motivation{margin-top:2px;font-family:"Fell";font-style:italic;font-size:16px;line-height:21px;color:var(--encre-9);white-space:nowrap;overflow:hidden}
 /* le porteur présenté dans un panneau d'identité (`ident`) : son portrait et, à côté de lui, son nom, ce qu'il est en
    petites capitales, ses faits ; sa mesure, ses réserves sur la largeur ; ses compteurs deux par rang sous le filet
    (`identite/reserves`, `dossier.ts`) */

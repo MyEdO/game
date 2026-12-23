@@ -41,14 +41,14 @@
 #lieu .forces { font-size: 11.5px; line-height: 14px; color: var(--creme-2); }
 #lieu .pnj { display: flex; gap: 12px; align-items: center; }
 #lieu .pnj b { font-family: "Fell SC"; font-weight: 400; font-size: 13px; letter-spacing: 1px; color: var(--or); }
-#lieu .pnj p { margin: 2px 0 0; font-style: italic; font-size: 13.5px; line-height: 18px; color: #e6dabd; }
+#lieu .pnj p { margin: 2px 0 0; font-style: italic; font-size: 13.5px; line-height: 18px; color: var(--creme-3); }
 .interlude .activite {
   position: relative; display: flex; gap: 9px; align-items: center; box-sizing: border-box; width: 100%; padding: 5px 10px; font: inherit; color: inherit; text-align: left;
   border: 0; border-radius: 3px; background: rgba(0,0,0,.28); box-shadow: inset 0 0 0 1px rgba(201,185,149,.22);
 }
 .interlude .activite.prise { background: rgba(226,192,106,.1); box-shadow: inset 0 0 0 1px rgba(226,192,106,.85), 0 0 12px rgba(255,214,140,.2); }
 .interlude .activite > div:last-child { min-width: 0; }
-.interlude .activite i { display: block; margin-top: 1px; font-size: 11.5px; line-height: 15px; color: #d9ccac; white-space: pre-line; }
+.interlude .activite i { display: block; margin-top: 1px; font-size: 11.5px; line-height: 15px; color: var(--creme-7); white-space: pre-line; }
 .interlude button.activite:not(:disabled) { cursor: pointer; }
 .interlude button.activite:not(:disabled):hover { box-shadow: inset 0 0 0 1px rgba(226,192,106,.85); }
 .interlude button.activite:disabled { opacity: .6; }
@@ -66,7 +66,7 @@
 #lieu .defile .plaque > div { white-space: normal; min-height: 24px; padding: 3px 6px; }
 
 /* les avis de la reprise, chacun à son sceau */
-.interlude .nouvelles { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 0; font-style: italic; font-size: 12.5px; line-height: 16.5px; color: #e6dabd; }
+.interlude .nouvelles { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 0; font-style: italic; font-size: 12.5px; line-height: 16.5px; color: var(--creme-3); }
 .interlude .nouvelles > * { flex: none; }
 .interlude .nouvelles:has(> :nth-child(2)) { overflow: auto; }
 .interlude .avis { display: flex; align-items: flex-start; gap: 10px; }

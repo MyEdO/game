@@ -54,8 +54,6 @@ function ouvrir(o: { vdm?: boolean; interlude?: boolean; domaines?: string[]; so
   h.talents = [...h.talents, ...(o.domaines ?? ['feu']).map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 }))];
   h.spells = o.sorts ?? [RITUEL];
   h.items = [...h.items ?? [], ...(o.objets ?? ['baton-de-combat']).map((x) => garanti(itemFromTrappingById(x, idsDeTest), x, 'objet'))];
-  h.fortune = 2;
-  h.resolve = 1;
   const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [h] } });
   reglerLaPartie(REGLE, o.vdm === true);
   banc.actions.lancerLaScene(testScene());
@@ -63,6 +61,7 @@ function ouvrir(o: { vdm?: boolean; interlude?: boolean; domaines?: string[]; so
     banc.actions.ouvrirLInterlude(3);
     draineCascade(banc.getState, 200, poseSansEffet);
   }
+  banc.setState((s) => ({ party: s.party.map((c) => ({ ...c, fortune: 2, resolve: 1 })) }));
   return { banc, id: h.id };
 }
 
@@ -475,7 +474,8 @@ describe('Les refus du Rituel, avant toute dépense', () => {
   it.each(HORS_D_ETAT)('un lanceur %s', (_, mettre, motif) => {
     const { banc, id } = ouvrir();
     mettre(banc);
-    expect(tenter(banc, id, RITUEL)).toEqual({ motif });
+    tenter(banc, id, RITUEL);
+    expect(refusDuChoix(banc.getState(), 'interlude', 'activite', ACTIVITE, id)).toEqual({ motif });
     const { banc: scene, id: mage } = ouvrir({ interlude: false });
     mettre(scene);
     for (const geste of [() => scene.actions.focaliserLeSort(mage, RITUEL), () => scene.actions.incanterLeSort(mage, RITUEL, mage)]) {

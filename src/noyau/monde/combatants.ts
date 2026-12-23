@@ -40,16 +40,19 @@ export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
   return !!s.battle?.over;
 }
 
-/** Les combattants où se cherche un acteur, choisis par l'état : la file de combat ; après le report
+/** Les combattants où se cherche un acteur, choisis par l'état : la file de combat et les fiches d'une course (`fichesDeLaCourse`) ; après le report
  *  (`apresLeReport`), les héros placés (`herosPlaces`, #5252) et les combattants de la
  *  file hors d'eux (par id), une bête possédée par sa projection (`acteurApresLeReport`, #7465) ; hors combat, le groupe,
- *  les combattants de la série d'attaques subies (`combattantsDeLaSerie`), les PNJ de scène hébergés (`pnjsHeberges`) et les
- *  bêtes qui y agissent (`betesActrices`). Le groupe seul se lit par `groupeEnJeu` ;
+ *  les combattants de la série d'attaques subies (`combattantsDeLaSerie`), les fiches d'une course, les PNJ de scène
+ *  hébergés (`pnjsHeberges`) et les bêtes qui y agissent (`betesActrices`). Le groupe seul se lit par `groupeEnJeu` ;
  *  `porteurParId` y ajoute les héros hors de la file. #4860 #7465 */
-export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'detenus' | 'serieSubie' | 'pnjsHeberges' | 'pendingCast' | 'possessions'> & CatalogueDeLaPartie>): readonly Combatant[] {
+export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'detenus' | 'serieSubie' | 'sequence' | 'pnjsHeberges' | 'pendingCast' | 'possessions'> & CatalogueDeLaPartie>): readonly Combatant[] {
   const party = s.party ?? [];
-  if (!s.battle) return [...party, ...combattantsDeLaSerie(s), ...(s.pnjsHeberges ?? []).map((h) => h.fiche), ...betesActrices(s)];
-  if (!s.battle.over) return s.battle.combatants;
+  if (!s.battle) return [...party, ...combattantsDeLaSerie(s), ...fichesDeLaCourse(s), ...(s.pnjsHeberges ?? []).map((h) => h.fiche), ...betesActrices(s)];
+  if (!s.battle.over) {
+    const deLaCourse = fichesDeLaCourse(s);
+    return deLaCourse.length ? [...s.battle.combatants, ...deLaCourse] : s.battle.combatants;
+  }
   const places = herosPlaces({ party, compagnies: s.compagnies ?? [], detenus: s.detenus ?? [] });
   const ids = new Set(places.map((h) => h.id));
   const { battle, possessions = [], catalogue } = s;
@@ -83,7 +86,7 @@ export function betesActrices(s: Parameters<typeof acteursEnJeu>[0]): Combatant[
 
 /** Les membres vivants du groupe engagé (`party`), damnés exclus (LDB 19 l.89), lus dans `acteursEnJeu` : en combat comme après le report, jamais une
  *  réserve ni l'adversaire. La source unique du « groupe » d'un Effet ou d'un Test de scène. MyEdO/game#5204 */
-export function groupeEnJeu(s: Partial<Pick<Jeu, 'battle' | 'compagnies' | 'detenus' | 'serieSubie' | 'pnjsHeberges'>> & Pick<Jeu, 'party'>): Combatant[] {
+export function groupeEnJeu(s: Partial<Pick<Jeu, 'battle' | 'compagnies' | 'detenus' | 'serieSubie' | 'sequence' | 'pnjsHeberges'>> & Pick<Jeu, 'party'>): Combatant[] {
   const engages = new Set(s.party.map((h) => h.id));
   return acteursEnJeu(s).filter((c) => engages.has(c.id) && !c.dead && !c.damned);
 }
@@ -91,6 +94,12 @@ export function groupeEnJeu(s: Partial<Pick<Jeu, 'battle' | 'compagnies' | 'dete
 /** Acteur d'une action joueur résolu dans le bon ensemble (`acteursEnJeu`). */
 export function actorIn(state: Parameters<typeof acteursEnJeu>[0], id: string): Combatant | undefined {
   return acteursEnJeu(state).find((c) => c.id === id);
+}
+
+/** Les adversaires qu'héberge la poursuite en cours, sans porteur ailleurs (`CampsDePoursuite.fiches`). LDB 15 l.92 */
+export function fichesDeLaCourse(s: Partial<Pick<Jeu, 'sequence'>>): Combatant[] {
+  const p = s.sequence?.chargeUtile;
+  return (p && 'fuyards' in p && p.fiches) || [];
 }
 
 /** Les combattants qu'HÉBERGE la série d'attaques subies (`serieSubie`), hors du groupe : lus par `acteursEnJeu`.

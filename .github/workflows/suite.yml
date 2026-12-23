@@ -17,8 +17,10 @@ on:
 permissions:
   contents: read
 
+# L'état de brouillon entre au groupe : le push qui précède de peu la sortie du brouillon arrive parfois après elle, et sa
+# course sautée annulait la vraie.
 concurrency:
-  group: suite-${{ github.event.pull_request.number }}
+  group: suite-${{ github.event.pull_request.number }}-${{ github.event.pull_request.draft }}
   cancel-in-progress: true
 
 jobs:

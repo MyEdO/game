@@ -148,6 +148,7 @@ import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { aDessouler } from '../engine/drunkenness';
+import { nourrirLesObjets } from '../engine/magieDesObjets';
 
 /** Un membre de la réserve soumis à l'entretien et ce que lui sert chacun de ses logements ; `membre` se relit après une
  *  note impayée (`sejourClos`). */
@@ -173,7 +174,8 @@ function ecrireLesLignes(get: Get, lignes: readonly LigneDEntretien[]): void {
  *  d'incantation (LDB 46/40) ET buffs de sort à durée en minutes/heures/jours (LDB 47 — cascade #T3).
  *  Appelée par la COUTURE du temps (`purgeSurAvanceDHorloge`, tirée par `avancerLHorloge`) ET par
  *  l'entretien quotidien, sur les porteurs que l'horloge suit (`surLesPorteursDHorloge`).
- *  `ecoulees`, les minutes de l'avance, disent le jour franchi (`rendreLePremierDegat`).
+ *  `ecoulees`, les minutes de l'avance, disent le jour franchi (`rendreLePremierDegat`) et les matins passés
+ *  (`nourrirLesObjets`).
  *  RENVOIE les dissipations (reprises dans le rapport du jour au franchissement). */
 export function purgeClockEffects(get: Get, set: Set, ecoulees = 0): LigneDEntretien[] {
   const { gameTime: now } = get();
@@ -183,7 +185,10 @@ export function purgeClockEffects(get: Get, set: Set, ecoulees = 0): LigneDEntre
     const purge = purgerLHorlogeDuPorteur(get, set, h, now);
     expiredLog.push(...lignesDEntretien(purge.lignes, h.id));
     const rendu = nouveauJour && rendreLePremierDegat(h);
-    return purge.mute || rendu || purge.lignes.length > 0;
+    const matin: EntreeDuJournal[] = [];
+    const nourri = nourrirLesObjets(h, now - ecoulees, now, matin, get().catalogue);
+    expiredLog.push(...lignesDEntretien(matin, h.id));
+    return purge.mute || rendu || nourri || purge.lignes.length > 0;
   });
   ecrireLesLignes(get, expiredLog);
   return expiredLog;
@@ -578,7 +583,7 @@ function journeeDuHeros(
 ): LigneDEntretien[] {
   // LDB 18 l.337-343
   const r = dailyFoodUpkeep(
-    h, service.gardeManger, testValue(h, RESISTANCE, undefined, cat), defer, cat, service.joursEntreLesTestsDeFaim,
+    h, service.gardeManger, testValue(h, RESISTANCE, undefined, cat), defer, cat, service.joursEntreLesTestsDeFaim, d,
   );
   const lignes: EntreeDuJournal[] = [...r.log];
   // LDB 18 l.340

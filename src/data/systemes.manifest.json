@@ -325,6 +325,19 @@
     "notes": "LDB 15 l.88-108."
   },
   {
+    "id": "armures",
+    "type": "systemes.manifest",
+    "label": "Armures : essayage, réparation et ajustement",
+    "modules": [
+      "src/engine/repair.ts",
+      "src/noyau/reparationFlow.ts",
+      "src/noyau/usureDArmure.ts"
+    ],
+    "etat": "complet",
+    "ticket": null,
+    "notes": "L'armure d'un vaincu s'essaie avant de se porter (`ItemInstance.mesures`, règle `armure-recuperee`) et s'ajuste. Un héros du Métier la répare sans l'artisan (reparationFlow.ts), en Test étendu d'une heure sous `armures-ade3`. Le dé d'un casque d'Archives III use ou bloque la pièce (usureDArmure.ts)."
+  },
+  {
     "id": "justice",
     "type": "systemes.manifest",
     "label": "Justice (Guet, procès, peines, geôle)",

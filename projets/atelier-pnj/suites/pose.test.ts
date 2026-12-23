@@ -1,0 +1,83 @@
+/** La pose de PNJ dans la session d'une rencontre : sur chaque plateau de projet, toute l'empreinte de chacun tient
+ *  debout, hors des autres, d'où l'on rejoint l'autre camp à pied. MyEdO/game#6553 */
+import { describe, expect, it } from 'vitest';
+import { lireLesPaquets } from '../../../scripts/source/projetLivre.mjs';
+import { plateauxDesProjets } from '../../../src/hote/plateauxDesProjets';
+import { chebyshev, coteDeLEmpreinte, entiteFootTiles, sceneEnJeu, sceneMetresPerTile, startOf, tientDebout } from '../../../src/noyau';
+import { catalogue, editionDeLaRencontre, mesurerLaRencontre, personnageDuProfil, sceneEditee, type Scene } from '../atelier';
+import { rencontreNeuve } from '../mesPnj';
+import { auCoinNordOuest, faceALAutreCamp, poser, type Ancrage } from '../pose';
+import { candidatsDuMilieu, milieuxATirer } from '../tirage';
+
+const cat = catalogue();
+const profils = milieuxATirer().flatMap((m) => candidatsDuMilieu(m.id)).map((c) => personnageDuProfil(c.profil));
+const auCote = (n: number) => profils.find((e) => coteDeLEmpreinte(e, cat) === n)!;
+const [petit, grand] = [auCote(1), auCote(2)];
+const arene = rencontreNeuve('Essai').scene;
+const plateaux = [arene, ...plateauxDesProjets(lireLesPaquets()).flatMap((p) => p.plateaux.map((x) => x.scene))];
+/** Les plateaux dont le départ est sur la couche du placement, le rez. */
+const auRez = plateaux.filter((scene) => !startOf(scene)!.z);
+
+/** Quatre alliés posés au départ de `scene`, puis quatre petits et un grand ennemis à l'ancrage `ancrage`. */
+function rencontre(scene: Scene, ancrage: Ancrage) {
+  const auDepart: Ancrage = (s) => startOf(sceneEditee(s))!;
+  const allies = poser(editionDeLaRencontre('Essai', scene), [{ entite: petit, fois: 4 }], { combat: null, camp: 'allie', ancrage: auDepart });
+  const ennemis = poser(allies.session, [{ entite: petit, fois: 4 }, { entite: grand, fois: 1 }], { combat: allies.combat, camp: 'ennemi', ancrage });
+  return { allies, ennemis, scene: sceneEditee(ennemis.session) };
+}
+
+describe.each([['face à l’autre camp', faceALAutreCamp], ['au coin nord-ouest', auCoinNordOuest]] as const)('la pose %s', (_, ancrage) => {
+  it.each(auRez.map((s) => [s.id, s] as const))('%s : chacun debout, sans chevauchement, joignable à pied', (_id, plateau) => {
+    const { allies, ennemis, scene } = rencontre(plateau, ancrage);
+    expect([allies.refus, ennemis.refus, ennemis.ids.length]).toEqual([[], [], 5]);
+    const vue = sceneEnJeu(scene, cat);
+    const cases = (id: string) => entiteFootTiles(scene.entities.find((e) => e.id === id)!, sceneMetresPerTile(scene), cat);
+    const debout = tientDebout(vue, cases(allies.ids[0])[0], new Set(), cat);
+    const poses = [...allies.ids, ...ennemis.ids].flatMap(cases);
+    const autres = plateau.entities.filter((e) => e.kind === 'personnage' && !e.z).flatMap((e) => cases(e.id));
+    expect(poses.filter((c) => !debout(c.x, c.y))).toEqual([]);
+    expect(new Set([...poses, ...autres].map((c) => `${c.x},${c.y}`)).size).toBe(poses.length + autres.length);
+    expect(scene.encounters.find((r) => r.id === ennemis.combat)!.members!.map((m) => [m.entityId.id, m.side ?? 'ennemi']))
+      .toEqual([...allies.ids.map((id) => [id, 'allie']), ...ennemis.ids.map((id) => [id, 'ennemi'])]);
+    expect(scene.entities.length).toBe(plateau.entities.length + 9);
+  });
+});
+
+describe('la pose', () => {
+  it('l’ancrage face à l’autre camp garde huit cases où le plateau les offre', () => {
+    const depart = startOf(arene)!;
+    expect(chebyshev(faceALAutreCamp(editionDeLaRencontre('Essai', arene), null, 'ennemi')!, depart)).toBe(8);
+  });
+
+  it('un allié posé, l’ancrage se compte de lui, plus du départ', () => {
+    const coin = { x: 0, y: 0 };
+    const { session, combat, ids } = poser(editionDeLaRencontre('Essai', arene), [{ entite: petit, fois: 1 }], { combat: null, camp: 'allie', ancrage: () => coin });
+    const allie = sceneEditee(session).entities.find((e) => e.id === ids[0])!;
+    expect(chebyshev(faceALAutreCamp(session, combat, 'ennemi')!, allie.pos)).toBe(8);
+  });
+
+  it('un départ à un autre étage que le placement ne donne pas de case, et la session reste telle quelle', () => {
+    const [plateau, pos] = auRez.flatMap((s) => {
+      const debout = s.layers.flatMap(({ z }) => (z ? Array.from({ length: s.dimensions.w * s.dimensions.h }, (_, i) => ({ x: i % s.dimensions.w, y: Math.floor(i / s.dimensions.w), z })) : []))
+        .find((p) => tientDebout(s, p, new Set(), cat)(p.x, p.y));
+      return debout ? [[s, debout] as const] : [];
+    })[0];
+    const scene = { ...plateau, entities: plateau.entities.map((e) => (e.kind === 'heroStart' ? { ...e, pos: { x: pos.x, y: pos.y }, z: pos.z } : e)) };
+    const s = editionDeLaRencontre('Essai', scene);
+    const { session, ids, refus } = poser(s, [{ entite: petit, fois: 2 }], { combat: null, camp: 'ennemi', ancrage: faceALAutreCamp });
+    expect([session === s, ids, refus.length]).toEqual([true, [], 1]);
+  });
+
+  it('un plateau plein dit combien ont tenu', () => {
+    const fois = arene.dimensions.w * arene.dimensions.h + 1;
+    const { ids, refus } = poser(editionDeLaRencontre('Essai', arene), [{ entite: petit, fois }], { combat: null, camp: 'ennemi', ancrage: faceALAutreCamp });
+    expect(ids.length).toBeLessThan(fois);
+    expect(refus).toEqual([expect.stringContaining(`posé ${ids.length} fois sur ${fois}`)]);
+  });
+
+  it('la rencontre posée se joue jusqu’à une issue, là où le coin du plateau ne se marche pas', () => {
+    const plateau = auRez.find((s) => !tientDebout(s, startOf(s)!, new Set(), cat)(0, 0))!;
+    const { scene, ennemis } = rencontre(plateau, faceALAutreCamp);
+    expect([...mesurerLaRencontre(scene, ennemis.combat!, 1, 3)].map((m) => m.impasses)).toEqual([0, 0, 0]);
+  });
+});

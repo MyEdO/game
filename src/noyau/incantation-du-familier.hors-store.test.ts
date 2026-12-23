@@ -153,7 +153,9 @@ describe('incanter hors combat (VDM 02 l.509)', () => {
   it('maladroit : la Corruption de l’Imparfaite est sur la bête, sauvegarde relue', () => {
     const { bete } = sorcier(ARMURE);
     let gagnee = 0;
+    const { possessions } = g();
     for (let ligne = 3; ligne <= 100 && !gagnee; ligne += 5) {
+      banc.setState({ possessions: structuredClone(possessions) });
       g().incanterLeSort(bete, ARMURE);
       expect(jouer(99, ligne).isFumble).toBe(true);
       gagnee = lu(bete).corruption ?? 0;

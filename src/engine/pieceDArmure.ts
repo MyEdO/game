@@ -57,7 +57,7 @@ export type PorteurDObjets = Porteur & { loadouts?: readonly WeaponLoadout[] };
 type QualiteDuCatalogue = EntreeDuDataset<'qualities'>;
 
 /** Lit si un objet a, en propre ou de famille, une Qualité que `retient` garde, ou qui en confère une (`confere`).
- *  ADE II 04 l.212, l.216 */
+ *  ADE II 04 l.171, l.212, l.216 */
 export function lecteurDeQualites(retient: (q: QualiteDuCatalogue) => boolean): (it: QualityCarrier, cat: Catalogue) => boolean {
   const retenues = memoParIdentite((cat: Catalogue): { ids: ReadonlySet<string>; groupes: ReadonlySet<string> } => {
     const qualites = collectionDuCatalogue('qualities', cat);
@@ -74,14 +74,16 @@ export function lecteurDeQualites(retient: (q: QualiteDuCatalogue) => boolean): 
   };
 }
 
-/** L'objet a-t-il une Qualité `auFourreau` ? ADE II 04 l.212 */
-const sertAuFourreau = lecteurDeQualites((q) => q.auFourreau === true);
+/** L'objet agit-il au fourreau ou au sac par une Qualité à portée (`agit`) ? ADE II 04 l.171, l.212 */
+const agitHorsDuPort = lecteurDeQualites((q) => q.agit !== undefined);
 
-/** Les Qualités de l'objet `it` qui servent `c` : toutes celles en vigueur s'il le porte ou le tient (`isHeld`), celles
- *  `auFourreau` d'une arme rangée. ADE II 04 l.212 */
+/** Les Qualités de l'objet `it` qui agissent sur `c` : toutes celles en vigueur s'il le porte ou le tient (`isHeld`), sinon
+ *  celles que leur portée (`agit`) sert encore, au fourreau ou au sac. ADE II 04 l.171, l.212 */
 export function qualitesQuiServent(c: PorteurDObjets, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
   if (isHeld(c, it)) return qualitesEnVigueur(c, it, cat);
-  return sertAuFourreau(it, cat) && estAuFourreau(c, it.uid) ? resolveQualities(it, cat).filter((q) => q.data?.auFourreau) : [];
+  if (!agitHorsDuPort(it, cat)) return [];
+  const rangee = estAuFourreau(c, it.uid);
+  return resolveQualities(it, cat).filter(({ data }) => data?.agit === 'sac' || (rangee && data?.agit === 'fourreau'));
 }
 
 /** Les capacités en vigueur des pièces portées à `loc`. ADE II 04 l.353 */

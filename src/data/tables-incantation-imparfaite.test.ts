@@ -1,7 +1,8 @@
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { describe, expect, it } from 'vitest';
-import { miscastTableRows } from '../engine/miscast';
+import { miscastTableId, miscastTableRows } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
+import type { Coeur } from '../engine/modeleDeProgression';
 import { facesDuDe } from '../engine/tables';
 import { effectTableDie } from './schemas/catalogue/effectTables';
 import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
@@ -66,5 +67,23 @@ describe('Tableaux des Incantations Imparfaites — `VDM 02 l.218-263`', () => {
       expect(tirage.rangee.id, d.id).toBe('mineure-vdm-marque-par-la-magie');
       expect(relance, d.id).toEqual({ gravite: 'majeure' });
     }
+  });
+});
+
+describe('Tableaux des Incantations Imparfaites de la 5e — `CRB 070 l.161-209`', () => {
+  const auCoeur = (coeur: Coeur, vdm = false) => catalogueDeTest({ ...livreDe(cataloguePour(vdm)), coeur });
+
+  it('20 rangées par table, fourchettes contiguës de 01 à 00', () => {
+    for (const tableId of ['miscast-mineure-crb', 'miscast-majeure-crb']) {
+      const rows = miscastTableRows(tableId, auCoeur('5e'));
+      expect(rows.map((r) => [r.min, r.max]), tableId).toEqual(Array.from({ length: 20 }, (_, i) => [i * 5 + 1, i * 5 + 5]));
+    }
+  });
+
+  it('le cœur de la partie choisit la table, l’option de Vents de Magie ne vaut qu’à la 4e', () => {
+    const lues = (coeur: Coeur, vdm: boolean) => (['mineure', 'majeure', 'colere'] as const).map((g) => miscastTableId(g, auCoeur(coeur, vdm)));
+    expect(lues('4e', false)).toEqual(['miscast-mineure', 'miscast-majeure', 'miscast-colere']);
+    expect(lues('4e', true)).toEqual(['miscast-mineure-vdm', 'miscast-majeure-vdm', 'miscast-colere']);
+    for (const vdm of [false, true]) expect(lues('5e', vdm)).toEqual(['miscast-mineure-crb', 'miscast-majeure-crb', 'miscast-colere']);
   });
 });

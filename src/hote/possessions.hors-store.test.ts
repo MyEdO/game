@@ -2,7 +2,11 @@
 import { avanceEtapeCascade } from '../noyau/cascade.testkit';
 import { expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ouvrirLeBanc } from '../noyau/banc.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
+import { garanti } from '../lib/garanti';
+import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
+import { emptyScene } from '../noyau/monde/scene';
 import { lancerLeScenario } from '../noyau/lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { scenario } from '../scenes/test-scenarios/14-voyage-maritime';
@@ -246,4 +250,21 @@ it('la bête porte son portrait à son dossier, au transfert et à bord, un véh
   const traits = part(`bien/${familier}`, 'contenu').find((e): e is Entite => e.type === 'entite' && e.id === 'traits')!.elements;
   const icones = Object.fromEntries(traits.map((e) => (e.type === 'entite' ? [e.nom, e.icone] : [])));
   expect(icones).toMatchObject({ 'Familier créé': 'mecanique/invocation', Magique: 'interface/etoile' });
+});
+
+it('dit ce qui s’ôte avec la doublure, et offre d’ouvrir puis de fermer la visière du casque', () => {
+  const catalogue = catalogueDuBanc({ 'armures-ade3': true });
+  const { getState, setState } = ouvrirLeBanc({ catalogue });
+  const porte = (id: string) => ({ ...garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogue), id, 'objet de test'), uid: id, equipped: true });
+  setState({ party: [combattantDeTest({ id: 'h', kind: 'heros', items: ['doublure', 'brassards', 'armet'].map(porte) })], scene: emptyScene('place', 4, 4), partyPos: { x: 1, y: 1 } });
+  const dossier = (objet: string) => {
+    const s = getState();
+    const p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
+    return zonesDeLEcran(s, p, fenetreADessiner(s), { fiche: { porteur: 'h', objet } }, null, [])['fiche.objet'][0].elements;
+  };
+  expect(dossier('doublure')).toContainEqual(expect.objectContaining({ id: 'emporte', texte: 'S’ôte avec : Brassards' }));
+  expect(dossier('brassards').some((e) => e.id === 'emporte' || e.id === 'visiere')).toBe(false);
+  expect(dossier('armet')).toContainEqual(expect.objectContaining({ id: 'visiere', libelle: 'Ouvrir la visière' }));
+  getState().basculerLaVisiere('armet');
+  expect(dossier('armet')).toContainEqual(expect.objectContaining({ id: 'visiere', libelle: 'Fermer la visière' }));
 });

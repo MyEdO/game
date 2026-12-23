@@ -12,6 +12,7 @@ import { datasetDe } from '../data/schemas/datasets';
 import { garanti } from '../lib/garanti';
 import type { QualityId } from './qualities/ids';
 import type { TraitsDesignes } from './statEntry';
+import type { OpposedResult } from './tests';
 import type { ActiveEffect, CharKey } from './types';
 import type { Coeur } from './modeleDeProgression';
 import { replier } from '../lib/ordre.mjs';
@@ -230,6 +231,19 @@ export function forceOpposedOutcome(a: SizeCategory | undefined, b: SizeCategory
   if (gap >= 2) return 'autoWin';
   if (gap <= -1) return 'needCrit';
   return 'normal';
+}
+
+/** Ce que la Taille impose à chaque camp d'un Test opposé de Force. LDB 85 l.378 ; CRB 115 l.242 */
+export type IssuesSelonLaTaille = Readonly<Record<'attaquant' | 'defenseur', ReturnType<typeof forceOpposedOutcome>>>;
+
+/** L'issue `o` d'un Test opposé de Force sous les `issues` de la Taille : le plus grand l'emporte d'office, ou faute d'un
+ *  Critique du plus petit. LDB 85 l.378 ; CRB 115 l.242 */
+export function trancherParLaTaille(o: OpposedResult, issues: IssuesSelonLaTaille): OpposedResult {
+  const camp = { attaquant: o.attacker, defenseur: o.defender };
+  const cede = (c: keyof typeof camp): boolean => issues[c] === 'needCrit' && !(camp[c].success && camp[c].isDouble);
+  const gagnant = (['attaquant', 'defenseur'] as const).find((c) => issues[c] === 'autoWin' || cede(c === 'attaquant' ? 'defenseur' : 'attaquant'));
+  if (!gagnant || o.winner === gagnant) return o;
+  return { ...o, winner: gagnant, attackerWins: gagnant === 'attaquant', netSL: 0, decidedBy: 'force' };
 }
 
 /** Un terme des Blessures de base : `n` fois le Bonus de la Caractéristique `bonus`, ou `n` seul. */

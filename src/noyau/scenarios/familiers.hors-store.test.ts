@@ -100,7 +100,7 @@ describe('scénario « Les familiers »', () => {
     const { uid } = bete(b, HEDDA);
     ouvrirLIntermede(b);
     pratiquer(b.getState, HEDDA, 'dressage', { animalUid: uid, disciplineId: 'dresse-dompte' });
-    confirmerLeTestDuFlow(b, true, 1);
+    expect(etape(b)?.kind).toBe('bonusDeDressage');
     draineCascade(b.getState);
     clore(b);
     b.actions.incanterLeSort(HEDDA, 'lien-spirituel');

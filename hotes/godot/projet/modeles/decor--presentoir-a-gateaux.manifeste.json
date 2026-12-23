@@ -1,0 +1,51 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "presentoir-a-gateaux"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "gres",
+      "palette": "corps",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "etain",
+      "palette": "metal2",
+      "matiere": "prop--acier-battu"
+    },
+    {
+      "nom": "pate",
+      "palette": "accent",
+      "matiere": "prop--croute"
+    },
+    {
+      "nom": "creme",
+      "palette": "corne",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "fruit",
+      "palette": "vet2",
+      "matiere": "prop--chapeau-rouge"
+    },
+    {
+      "nom": "verre",
+      "palette": "vitre",
+      "matiere": "prop--verre-bouteille-vert"
+    }
+  ],
+  "glb": {
+    "sha256": "9fd8ee4b326cb3f1a8267aecfef860489c13e17e33dd3fed74a2764e47c4eb5c",
+    "octets": 165636
+  }
+}
