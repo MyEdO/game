@@ -7,7 +7,7 @@ import { drPassifs } from './conditions';
 import { totalEncumbrance } from './items';
 import type { Combatant, ItemInstance, QualityInstance } from './types';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DES_COMPETENCES } from './competencesDeTest.testkit';
 
 const source = { book: 'livre-de-base', page: 292 } as const;
@@ -26,7 +26,7 @@ const cat = catalogueDeTest({
     id: 'armure-moyenne', type: 'trappings', label: 'Armure moyenne', accord: 'feminin', categorie: 'armor', subType: { id: 'mailles' },
     availability: 'limitee', qualities: [], price: null, source, remplace: ['mailles'],
   }],
-  'reglesOptionnelles.json': [{ id: LAID, type: 'reglesOptionnelles', label: 'Objets Laids', ref: 'LDB 60 l.54', group: 'Possessions', kind: 'flag', default: true, hint: 'Laid.' }],
+  'reglesOptionnelles.json': [...REGLES_DES_FLUX, { id: LAID, type: 'reglesOptionnelles', label: 'Objets Laids', ref: 'LDB 60 l.54', group: 'Possessions', kind: 'flag', default: true, hint: 'Laid.' }],
   'qualities.json': [
     { id: 'pratique', type: 'qualities', label: 'Pratique', polarite: 'atout', subType: 'objet', source, capabilities: { penalitesDePort: 'reduitesDUnNiveau' } },
     { id: 'peu-fiable', type: 'qualities', label: 'Peu Fiable', polarite: 'defaut', subType: 'objet', source, capabilities: { penalitesDePort: 'doublees' } },

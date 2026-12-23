@@ -26,6 +26,8 @@ export const croissanceSemee = (cat: Catalogue) => collectionDuCatalogue('croiss
 export const astreSeme = (cat: Catalogue) => collectionDuCatalogue('astres', cat)[0]?.id;
 /** Le dieu d'une Condition `respectDesExigences` neuve. */
 export const dieuSeme = (cat: Catalogue) => collectionDuCatalogue('gods', cat)[0]?.id;
+/** La sorte de Contact d'une Condition `contact` ou d'une op `etablirUnContact` neuve. */
+export const contactSeme = (cat: Catalogue) => collectionDuCatalogue('contacts', cat)[0]?.id;
 /** La règle optionnelle d'une Condition `regle` neuve. */
 export const regleSemee = (cat: Catalogue) => collectionDuCatalogue('reglesOptionnelles', cat)[0];
 /** La marchandise d'une op `apporterDuFret` neuve. */

@@ -272,22 +272,37 @@ function qualitesDeLaFiche(c: Combatant, w: Weapon, cat: Catalogue) {
   });
 }
 
+/** Où est chaque possession de `c` (`PossessionDeLaFiche.etat`). */
+function etatsDesPossessions(c: Combatant, cat: Catalogue): (it: ItemInstance) => PossessionDeLaFiche['etat'] {
+  const actif = activeLoadout(c);
+  const enPanoplie = new Set((c.loadouts ?? []).filter((lo) => lo !== actif).flatMap((lo) => [lo.main, lo.secondaire]));
+  return (it) => {
+    const aTenir = (it.kind === 'melee' || it.kind === 'distance') && !isWearable(it, cat);
+    return isWeaponActive(c, it.uid) ? { sorte: 'enMain' }
+      : !aTenir && isHeld(c, it) ? { sorte: 'portee' }
+        : enPanoplie.has(it.uid) ? { sorte: 'autrePanoplie' }
+          : itemCapability(it, 'isSpellComponent') ? { sorte: 'composant', lie: it.sortLie === undefined ? null : entreeDe('spells', it.sortLie, cat)?.label ?? it.sortLie }
+            : null;
+  };
+}
+
+/** Les possessions de `c` avec leur état et la clé que partagent celles qui se comptent ensemble (`PossessionDeLaFiche`),
+ *  `null` pour ce qui tient argent ou objet. */
+export function possessionsAvecCle(c: Combatant, cat: Catalogue): { it: ItemInstance; etat: PossessionDeLaFiche['etat']; cle: string | null }[] {
+  const etatDe = etatsDesPossessions(c, cat);
+  return (c.items ?? []).map((it) => {
+    const etat = etatDe(it);
+    return { it, etat, cle: it.money || it.container ? null : `${jsonCanonique(etat)}|${jsonCanonique({ ...it, uid: undefined, qty: undefined })}` };
+  });
+}
+
 /** La fiche du combattant `c`, les individus que nomment ses Traits par `nom` ; `null` pour une coque (`aUneFiche`). PUR. */
 export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogue = catalogueDuProcessus()): FicheDuPorteur | null {
   if (!aUneFiche(c)) return null;
   const items = c.items ?? [];
   const possessions: PossessionDeLaFiche[] = [];
   const empilables = new Map<string, PossessionDeLaFiche>();
-  const actif = activeLoadout(c);
-  const enPanoplie = new Set((c.loadouts ?? []).filter((lo) => lo !== actif).flatMap((lo) => [lo.main, lo.secondaire]));
-  for (const it of items) {
-    const aTenir = (it.kind === 'melee' || it.kind === 'distance') && !isWearable(it, cat);
-    const etat: PossessionDeLaFiche['etat'] = isWeaponActive(c, it.uid) ? { sorte: 'enMain' }
-      : !aTenir && isHeld(c, it) ? { sorte: 'portee' }
-        : enPanoplie.has(it.uid) ? { sorte: 'autrePanoplie' }
-          : itemCapability(it, 'isSpellComponent') ? { sorte: 'composant', lie: it.sortLie === undefined ? null : entreeDe('spells', it.sortLie, cat)?.label ?? it.sortLie }
-            : null;
-    const cle = it.money || it.container ? null : `${jsonCanonique(etat)}|${jsonCanonique({ ...it, uid: undefined, qty: undefined })}`;
+  for (const { it, etat, cle } of possessionsAvecCle(c, cat)) {
     const meme = cle === null ? undefined : empilables.get(cle);
     if (meme) {
       meme.nombre += unitesDeLObjet(it);

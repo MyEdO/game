@@ -3,6 +3,8 @@ import type { DocumentRemis } from './campagne';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
+import type { GameOp } from '../engine/ops';
 import type { PlayerText } from '../i18n/playerText';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
@@ -47,7 +49,6 @@ import type {
   PendingLoot,
   PendingTest,
   PendingAttack,
-  PendingHandGate,
   PendingSiegeAim,
   PendingCleave,
   PendingDualStrike,
@@ -356,6 +357,19 @@ export interface Objective {
    *  minute de la première relecture vraie, effacée à une relecture fausse ; seul écrivain de `depuis`,
    *  `solderLesObjectifsAtteints`. Forme de la pose datée de `DureeDeLaPose`. MyEdO/game#7216 */
   tenue?: { minutes: number; depuis?: number };
+  /** La chasse à un recherché : le héros `cible` et le lieu `lieu` de son mandat (`Casier.mandats`), figés par l'Effet
+   *  `setObjective` ; `piste`, le porteur sait où il se cache (`Compagnie.cachee`) ; `refus`, il ne s'est pas rendu et se
+   *  bat (`noyau/chasse.ts`). Le mandat clos, l'objectif échoue. MyEdO/game#7467 */
+  mandat?: { cible: IdDeHerosPlace; lieu: IdDeLieu; piste?: true; refus?: true };
+}
+
+/** Une Condition relue `vraie` ou fausse à la minute `maintenant`, à tenir `minutes`, vraie depuis `depuis` à la relecture
+ *  d'avant : la minute de sa première relecture vraie, absente à une fausse, et si elle a tenu (`atteinte`). Règle UNIQUE
+ *  des objectifs (`Objective.tenue`) et des fins de campagne (`Jeu.finsTenues`). PUR. MyEdO/game#7216 ; MyEdO/game#7432 */
+export function relireLaTenue(vraie: boolean, { minutes, depuis }: NonNullable<Objective['tenue']>, maintenant: number): { depuis?: number; atteinte: boolean } {
+  if (!vraie) return { atteinte: false };
+  const debut = depuis ?? maintenant;
+  return { depuis: debut, atteinte: maintenant - debut >= minutes };
 }
 
 /** Les objectifs `a` et `b` ont-ils la même clé : même porteur, de la même branche, même `id`. Égalité UNIQUE de la pile
@@ -424,10 +438,10 @@ export interface CampaignVessel {
   upgrades?: import('../engine/types').NavalTraitRef[];
   /** Salissures (MDG 13 l.144-159) : niveau 0-5 + garde hebdomadaire du Test. */
   fouling?: { level: number; lastTestDay?: number };
-  /** Coque tenue par une réparation temporaire, jusqu'à la réparation au port (`portRepairVessel`). MDG 13 l.651 */
+  /** Coque tenue par une réparation temporaire, jusqu'à la réparation au port (`reparerAuPort`). MDG 13 l.651 */
   reparationTemporaire?: true;
-  /** Humeur de Manann (MDG 15 l.83-125) — par navire, registre des facteurs déjà appliqués. */
-  manann?: import('../engine/seaVoyage').ManannMood;
+  /** Les jauges que le navire tient (`jauges.json`) ; absente, une jauge vaut sa base. MDG 15 l.85 */
+  jauges?: import('../engine/jauges').JaugesPortees;
   /** MDG 15 l.15, l.19 */
   daysToEvent?: number;
   /** SABOTAGE authoré sur cette coque (MDG 14 l.45-47) — clampé [-5,0] par `shipSaboteurDR`,
@@ -594,10 +608,38 @@ export interface Compagnie {
    *  qui garde un membre vivant (`apresLaRencontreDeLieu`), lu par `enLice` et `ordreDeLIA`, retiré par `avecLaPosition` : son
    *  départ. MyEdO/game#6081 */
   readonly vaincue?: true;
+  /** Absent : la compagnie se montre. Cachée au lieu de sa position : hors de lice (`enLice`), elle y tient, et nul autre ne
+   *  l'y voit ; posé par sa levée (`LeveeDeFaction.cachee`), retiré par qui la débusque (`noyau/chasse.ts`) ou par
+   *  `avecLaPosition`. DSLF 104 l.7 ; MyEdO/game#7467 */
+  readonly cachee?: true;
   /** Absent : aucun drapeau, et toujours sur la compagnie du groupe, dont les drapeaux sont ceux de la partie
    *  (`EtatDeJeu.flags`). Posés par l'Effet `setFlag` d'un porteur de la compagnie, lus par `conditionCtxDe`.
    *  MyEdO/game#7012 */
   readonly flags?: Record<string, boolean>;
+}
+
+/** Un héros détenu, ni engagé au groupe ni en réserve : la compagnie d'où il vient, le lieu et la geôle qui le gardent, la
+ *  gravité du délit qui l'y a mené, la minute de son entrée, et ce qui l'en sort : son `terme` (minute de jeu) ou le paiement de son `amende` (sous de cuivre) ; sans l'un ni
+ *  l'autre, rien ; `ensuite` : les peines qu'il purge après elle. Posé et retiré par `noyau/justiceFlow.ts`. DSLF 085 l.11 ; DSLF 090 ; MyEdO/game#7420 */
+export interface Detenu {
+  readonly heros: Combatant;
+  readonly compagnie: IdDeCompagnie;
+  readonly lieu: RefDeLieu;
+  readonly geole: Geole;
+  readonly gravite: Gravite;
+  readonly depuis: number;
+  readonly terme?: number;
+  readonly amende?: number;
+  readonly ensuite?: readonly Peine[];
+}
+
+/** Une peine de détention : sa geôle, et ses `jours`, au bout desquels se jouent les ops `puis`, ou son `amende` (sous de
+ *  cuivre) ; sans l'un ni l'autre, à vie. DSLF 090 ; MyEdO/game#7420 */
+export interface Peine {
+  readonly geole: Geole;
+  readonly jours?: number;
+  readonly amende?: number;
+  readonly puis?: readonly GameOp[];
 }
 
 /** La fiche gardée d'un PNJ de scène (`EtatDeJeu.fichesDesPnj`) : la scène où il vit et sa fiche, à l'id de son entité. */
@@ -630,8 +672,10 @@ export interface EtatDeJeu {
    *  lecture d'une save juge à son format (`lireSave`) ; `null` tant que le projet n'en a posé aucun. MyEdO/game#5300 */
   contenuDuProjet: ContenuDuProjet | null;
   /** Les compagnies de la partie : chacune tient sa réserve, des héros hors du groupe engagé (`party`). Un héros n'a
-   *  qu'une place, `party` ou une réserve (`placeDuHeros`). MyEdO/game#5251 */
+   *  qu'une place, `party`, une réserve ou une geôle (`placeDuHeros`). MyEdO/game#5251 */
   compagnies: Compagnie[];
+  /** Les héros détenus, hors du groupe et de toute réserve (`placeDuHeros`). MyEdO/game#7420 */
+  detenus: Detenu[];
   /** La compagnie dont le groupe engagé (`party`) fait partie, née avec l'état (`ID_DE_LA_COMPAGNIE_DU_GROUPE`) ; sa
    *  `position` est celle du groupe (`positionDuGroupe`). MyEdO/game#5251 ; MyEdO/game#5474 */
   compagnieDuGroupe: IdDeCompagnie;
@@ -730,17 +774,26 @@ export interface EtatDeJeu {
    *  (`fenetreValider('ouverture')`), re-posée à la clôture (`fenetreValider('finDeChapitre')`) ; null = aucun chapitre borné. */
   chapitreDepuis: ChapitreDepuis | null;
   /** La clôture authorée du paquet courant a été CONSOMMÉE (#717) — posé par `fenetreValider('finDeChapitre')`, lu par
-   *  `armChapterRecapIfDue`. La clôture est une Condition, et une Condition vraie le RESTE (un drapeau
-   *  ne se retire pas) : sans ce fait, le verbe suivant ré-armerait un récap vide, à l'infini.
-   *  Un seul booléen suffit : un paquet porte UNE `narratif.cloture`, et le fait meurt avec la partie
+   *  `armChapterRecapIfDue`. Une fin atteinte le RESTE (`finAtteinte`) : sans ce fait, le verbe suivant ré-armerait un récap vide, à l'infini.
+   *  Un seul booléen suffit : la première fin atteinte de `narratif.clotures` ferme le paquet, plus aucun tour de campagne
+   *  ne s'y résout (`refusDeResoudreLeTour`), et le fait meurt avec la partie
    *  (`lancerLaScene` remet l'état à l'init, `chargerLeProjet` y repasse pour tout paquet chargé). */
   clotureConsommee: boolean;
+  /** La minute de la première relecture vraie de chaque fin de `narratif.clotures` vraie à la dernière, par son id
+   *  (`relireLaTenue`) ; seul écrivain, `armChapterRecapIfDue`. Vidée en nouvelle partie. MyEdO/game#7432 */
+  finsTenues: Record<string, number>;
+  /** L'id de la fin de `narratif.clotures` dont le récap s'est armé, `null` avant elle : elle reste due, sa Condition
+   *  retombée (`clotureDue`) ; seul écrivain, `armChapterRecapIfDue`. Vidée en nouvelle partie. MyEdO/game#7432 */
+  finAtteinte: string | null;
   /** Ouverture cérémonielle EN ATTENTE (#717) — posée par `chargerLeProjet` APRÈS `lancerLaScene` (qui remet
    *  l'état à l'init), tenue par la fenêtre `ouverture` (`modalArbiter.ts`). */
   pendingOuverture: OuvertureBlock | null;
   /** Récap de fin de chapitre EN ATTENTE (#717) — armé par `armChapterRecapIfDue` quand la CLÔTURE
    *  authorée devient vraie, tenu par la fenêtre `finDeChapitre` (`modalArbiter.ts`). */
   pendingChapterRecap: ChapterRecap | null;
+  /** Le récap ajourné par sa sortie (`sortiesDuChapitre`) : `armChapterRecapIfDue` ne le repose pas avant la prochaine
+   *  intention, que `Partie.envoyer` ouvre en l'effaçant. MyEdO/game#7432 */
+  recapAjourne: boolean;
   /** État runtime du carnet d'enquête (#670, mécanique MAISON) — keyé par id d'`Indice`
    *  (`indiceDuNarratif`), absent = indice CACHÉ. CAMPAGNE-scopée : survit aux transitions
    *  de scène (une enquête traverse plusieurs scènes), vidée en nouvelle partie (`lancerLaScene`). */
@@ -828,9 +881,6 @@ export interface EtatDeJeu {
    *  un Test RAW roulé en silence. Vidée un à un par `releaseCorruptionSlot` (`corruptionFlow`). */
   corruptionQueue: PendingCorruption[];
   pendingAttack: PendingAttack | null;
-  /** Test de Dextérité PAR ACTION de « Main ensanglantée » (AA 07 l.117) — interposé AVANT l'attaque quand
-   *  l'arme employée est tenue dans une main gatée (`attackHandGate`). Modale influençable. */
-  pendingHandGate: PendingHandGate | null;
   /** Pilonnage INDIRECT en cours (« viser une case », AA 10 l.169-171) : pièce indirecte servie en attente du
    *  point d'impact (placeur de zone source 'siege'). Clic-case → `poserLePointDImpact`. */
   pendingSiegeAim: PendingSiegeAim | null;
@@ -959,10 +1009,10 @@ export interface EtatDeJeu {
   /** Interlude « Entre deux aventures » (LDB 22-23, Jalon 5) — état + dépôts bancaires + commandes. */
   interlude: InterludeState | null;
   bank: BankDeposit[];
-  /** Ce qui attend un interlude à venir : l'objet commandé (LDB 23 l.182), l'expédition financée et sa mise en CO
+  /** Ce qui attend un interlude à venir : l'article commandé (`articleACommander`, LDB 23 l.182 ; ADE3 69 l.13), l'expédition financée et sa mise en CO
    *  (Lustria 88 l.76-78), l'ouvrage et le jour où il est prêt : achevé en retard (ADE II 04 l.111), ou commandé, son
    *  produit fini encore à jeter (`commande`, ADE II 04 l.83, l.102). */
-  pendingOrders: ({ genre: 'commande'; heroId: string; trappingId: string } | { genre: 'expedition'; heroId: string; table: string; mise: number } | { genre: 'ouvrage'; heroId: string; objet: ItemInstance; pretLe: number; commande?: CommandeDOuvrage })[];
+  pendingOrders: ({ genre: 'commande'; heroId: string; articleId: string } | { genre: 'expedition'; heroId: string; table: string; mise: number } | { genre: 'ouvrage'; heroId: string; objet: ItemInstance; pretLe: number; commande?: CommandeDOuvrage })[];
   /** Système de Faveurs (LDB 23 l.139-151, #509) — contrepartie future acceptée en échange d'une
    *  aide immédiate ; persistée SOURCE UNIQUE, même patron que `bank`/`pendingOrders`. */
   favors: Favor[];
@@ -1016,6 +1066,9 @@ export interface EtatDeJeu {
    *  la Condition `blocus` ; purgés à l'ouverture de l'interlude suivant (`purgeAdventureEffects`) ou levés par l'Effet
    *  `leverLeBlocus`. Lustria 87 l.75 ; MyEdO/game#5480 */
   blocus: Record<import('../lib/idDeLieu').IdDeLieu, true>;
+  /** Les lieux dont le Guet est renforcé, posés par l'op `renforcerLeGuet`, lus au tirage de sa présence dans toute la ville
+   *  (`auTraitDuLieu`) ; purgés à l'ouverture de l'interlude suivant (`purgeAdventureEffects`). DSLF 084 l.18 */
+  guetRenforce: Record<import('../lib/idDeLieu').IdDeLieu, true>;
   /** La jungle qui avance sur les colonies, par id de lieu : les Déforestations encore dues avant toute Construction,
    *  posées par l'op `jungleQuiAvance`, décomptées par l'op `defricher`, lues par la Condition `jungle`. Lustria 87 l.91 ;
    *  MyEdO/game#5480 */
@@ -1118,6 +1171,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     mecenes: {},
     ruinesAnnoncees: {},
     blocus: {},
+    guetRenforce: {},
     jungle: {},
     worldMapOpen: false,
     cadreDeLaCarte: null,
@@ -1169,6 +1223,9 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     contratsOffertsAuGroupe: [],
     chapitreDepuis: null,
     clotureConsommee: false,
+    finsTenues: {},
+    finAtteinte: null,
+    recapAjourne: false,
     clues: {},
     explored: {},
     personnesVues: {},

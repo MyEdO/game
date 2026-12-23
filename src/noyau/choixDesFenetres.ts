@@ -36,9 +36,8 @@ import type {
   IdDObjetDuCatalogue,
   IdDeSorteDEtablissement,
   IdDeDieu,
-  IdDeGroupe,
-  IdDeVehicule,
   IdDeCreancier,
+  IdDeCompetenceDAtelier,
   IdDeSourceDeRevenu,
   IdDuCoupleMonte,
   IdDePosteDeBataille,
@@ -53,7 +52,9 @@ import type {
   IdDePossession,
   IdDeDisciplineDeDressage,
   IdDeCompagnie,
-  IdDeCompetenceDAtelier,
+  IdDePossessionDuCatalogue,
+  IdDeGroupe,
+  IdDeSorteDeContact,
 } from './designations';
 import type { RefusDeLaDette } from './entreprises';
 import type { RestFood } from './restFlow';
@@ -204,14 +205,15 @@ export interface ChoixDesFenetres {
     discipline: IdDeDisciplineDeDressage;
     /** Lustria 88 l.39-41 : la structure que bâtit l'Activité. */
     batiment: IdDeSorteDEtablissement;
+    contact: IdDeSorteDeContact;
     /** #6733 : la divinité de la structure que bâtit l'Activité. */
     dieu: IdDeDieu;
     /** Lustria 86 l.82 : la Bénédiction de la structure que bâtit l'Activité. */
     benediction: IdDeSort;
     /** Lustria 88 l.27 ; DSLF 061 l.11 : l'établissement que vise l'Activité. */
     etablissement: CleDEtablissement;
-    /** Lustria 88 l.33 : le bateau que construit l'Activité. */
-    vehicule: IdDeVehicule;
+    /** Lustria 88 l.33 ; ADE3 69 l.7-11 : le bateau que construit l'Activité, ou l'animal qu'elle cherche. */
+    possession: IdDePossessionDuCatalogue;
     /** Lustria 88 l.33, l.76 : le Timber pris au lieu, ou la mise de l'expédition en couronnes d'or ; ADE3 07 l.15 : la
      *  dette remboursée, en sous de cuivre. */
     montant: number;
@@ -364,7 +366,7 @@ export const CHOIX_DES_FENETRES = {
   // Chaque héros compose son Activité et la pratique, à son siège.
   interlude: {
     activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
-    objet: duHeros, sort: duHeros, groupe: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, vehicule: duHeros, montant: duHeros,
+    objet: duHeros, sort: duHeros, groupe: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, contact: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, possession: duHeros, montant: duHeros,
     associe: duHeros, ingredient: duHeros, apport: duHeros, creancier: duHeros, competence: duHeros, refus: duHeros, source: duHeros, pratiquer: figeDuHeros,
   },
   batailleDeMasse: { scene: figeParLeMonde, engager: figeParLeMonde, rallier: figeParLeMonde, ajouterAuPoste: duHerosParLeMonde, retirerDuPoste: duHerosParLeMonde, alea: figeParLeMonde },

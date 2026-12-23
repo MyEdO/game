@@ -17,7 +17,7 @@ import type { CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
 import type { WallSide as WallSideCanon } from '../data/schemas/grammaire/arete';
 import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
-import type { CibleEtendue, ModeDeTouche, NatureDeMention } from '../data/schemas/grammaire/valeurs';
+import type { CibleEtendue, ModeDeTouche, NatureDeMention, PreparationId } from '../data/schemas/grammaire/valeurs';
 import type { GenreDeDeuxJets } from './combatFeatures/types';
 import type { DotationDeMention } from '../data/schemas/grammaire/reference';
 import type { StagePosting } from './activities';
@@ -524,7 +524,7 @@ export interface ConditionInstance {
    *  décrémenté en fin de Round, l'État se dissipe à 0. Un ajout NON temporisé du même État
    *  efface la durée (l'État redevient régi par ses règles normales — on n'écourte jamais). */
   roundsLeft?: number;
-  /** Fins de Round écoulées depuis la pose, posé à 0 sur l'État dont un effet porte une période (`tousLes`) et compté par
+  /** Fins de Round écoulées depuis la pose, posé à 0 sur l'État dont un effet `onRoundEnd` porte une période (`tousLes`) et compté par
    *  `tickDurations` ; lu par `sourcesDEtats`. CRB 042 l.73, l.103 */
   roundsDepuisLaPose?: number;
   /** Le prochain retrait de cet État ne joue pas : posé au gain chez un porteur dont un Trait le diffère
@@ -664,9 +664,9 @@ export interface LigneDeDR extends Omit<ModLine, 'value'> {
 
 /** UNE source d'Avantage ou de Désavantage d'un Test, sans montant : le pendant de `ModLine` que la porte des jets
  *  compte (`avantageDuTest`). `cause` dit qui la pose, la règle et sa rangée (`regles/<règle>/<rangée>`) ou l'entrée
- *  (`<catégorie>/<id>`) : une cause ne compte qu'une source. CRB 024 l.50-54, l.144 */
+ *  (`<catégorie>/<id>`) : une cause ne compte qu'une source. CRB 024 l.50-54, l.144 ; `unites` CRB 021 l.680 */
 export interface LigneDeSource extends Omit<ModLine, 'value' | 'by'> {
-  sens: SensDuJeton;
+  sens: SensDuJeton | 'unites';
   cause: string;
 }
 
@@ -677,7 +677,7 @@ export const estLigneDeDR = (l: LigneDeModificateur): l is LigneDeDR => 'dr' in 
 
 /** Le nombre que porte une ligne, dans sa colonne ; une source n'en porte aucun, et LÈVE. */
 export function montantDe(l: LigneDeModificateur): number {
-  if ('sens' in l) throw new Error(`Ligne « ${l.label} » : une source d'${l.sens} ne porte aucun montant.`);
+  if ('sens' in l) throw new Error(`Ligne « ${l.label} » : une source (${l.sens}) ne porte aucun montant.`);
   if ('dr' in l) return l.dr;
   if ('value' in l) return l.value;
   const jamais: never = l;
@@ -737,6 +737,8 @@ export interface EffectSource {
   kind: EffectSourceKind;
   /** id STABLE de l'entité source, tel qu'il vit dans son catalogue (`src/data/*.json`). */
   id: string;
+  /** La préparation de l'objet qui l'a produit, absente pour son usage par défaut (`UsageDeConsommable`). MSRC 04 l.77-93 */
+  preparation?: PreparationId;
 }
 
 /**
@@ -795,19 +797,27 @@ export interface ActiveEffect {
    *  Sommés par `corruptionEaseSteps`, consommés à la POSE de toute exposition. */
   corruptionEase?: number;
   /** Ops RÉCURRENTES re-jouées à CHAQUE fin de Round tant que l'effet dure (op `perRound` — sorts
-   *  multi-Rounds : 1 État X par Round, 1 Ration par Round de « Récolte de Rhya », etc.). Les valeurs
-   *  sont déjà résolues à l'incantation (littérales) — `endOfRound` les ré-applique via `applyOps`
-   *  sans avoir besoin du lanceur. La durée (donc le nombre de répétitions) suit `duration`, qui
+   *  multi-Rounds : 1 État X par Round, 1 Ration par Round de « Récolte de Rhya », etc.). `endOfRound`
+   *  les ré-applique via `applyOps`, sans le lanceur, avec l'`origineDuCoup` et le `drDIncantation` de l'effet. La durée (donc le nombre de répétitions) suit `duration`, qui
    *  intègre la Surincantation de Durée (LDB 47). */
   opsPerRound?: import('./ops').GameOp[];
   /** Origine des ops différées portée jusqu'à leur exécution. CRB 038 l.92 */
   origineDuCoup?: 'attaque' | 'critique';
+  /** DR du Test d'Incantation qui a posé l'effet, lu par ses `opsPerRound`. VDM 10 l.518 */
+  drDIncantation?: import('./formule').DrsDuCtx['drDIncantation'];
   /** Flow joué sur le porteur quand CET effet s'achève (op `atExpiry`) : fin de Rounds (`tickDurations`), purge
    *  d'horloge (`purgeClockEffects`) ou Dissipation (`dissipateSpell`). LDB 71 l.20 ; VDM 04 l.339 ; LDB 46 l.160 */
   flowAtExpiry?: import('./flowCore').Flow;
+  /** Ce que le porteur joue à son gré pour se remettre de la source de CET effet (op `rachat`), et la durée en minutes de
+   *  ce que ce Flow pose (`seRemettre`) ; `rouvre` : la minute de jeu avant laquelle son Test résolu ne se rejoue pas.
+   *  MSRC 04 l.211 */
+  rachat?: { flow: import('./flowCore').Flow; minutes: number; rouvre?: number };
   /** Effets déclenchés que le porteur porte tant que CET effet dure (op `effetsDeclenches`), énumérés par `effectSourcesOf`
    *  comme ceux d'un Trait. LRCC 23 l.245 */
   effects?: import('./flowCore').TriggeredEffect[];
+  /** La minute d'où se comptent ses `effects` `onHorloge` à période en minutes, posée au premier pas d'horloge qui le voit
+   *  (`releverLesCadences`, `noyau/clockHooks.ts`). */
+  cadenceDepuis?: number;
   /** Ops PASSIVES PORTÉES par cet effet, émises par `passiveMods` tant qu'il dure (#1695) — une op
    *  `condition` y devient un pion DÉRIVÉ (`derivedFrom`, réconcilié par `syncDerivedConditions`) :
    *  LDB 48 l.495, « qui persistent tous pour la durée du Sort ». L'effet EST la durée et le verrou du
@@ -947,9 +957,6 @@ export interface ActiveEffect {
   /** « N'a pas besoin de manger ou de boire » (Graisse de la terre, LDB 48) : exempte de la Faim —
    *  `dailyFoodUpkeep` saute la consommation de ration et l'aggravation tant que l'effet dure. */
   noHunger?: boolean;
-  /** Détermination : « ignorer les modificateurs négatifs de l'ivresse jusqu'à la fin du prochain
-   *  Round » (LDB 09 l.487) — lu par `passiveMods` (les pénalités d'Ivresse ne sont pas émises). */
-  drunkIgnore?: boolean;
   /** « Vous êtes mon meilleur ami ! » (Ivresse 3-4, LDB 09 l.480) : ignore Préjugés et Animosités
    *  existants tant que l'effet dure. */
   ignoreAnimosity?: boolean;
@@ -1485,10 +1492,25 @@ export type RaisonDuRetrait =
   | 'firstBlood'
   /** MDG 15 l.143 ; #215 */
   | 'repousse'
-  /** MSRC 14 l.163-165 ; LDB 13 l.19 */
+  /** MSRC 14 l.163-165 ; LDB 13 l.19 ; CRB 033 l.19 */
   | 'fuite'
   /** LDB 46 l.93 ; LDB 47 l.29 */
-  | 'finDInvocation';
+  | 'finDInvocation'
+  /** LDB 19 l.87-89 */
+  | 'damnation'
+  /** MDG 15 l.161-164 */
+  | 'retourABord';
+
+/** La raison d'une entrée dans une rencontre ouverte (`entreeEnPresence`). */
+export type RaisonDeLEntree =
+  /** LDB 50 l.43 */
+  | 'invocation'
+  /** Middenheim 04 p.115 */
+  | 'reconstitution'
+  /** MDG 15 l.150, l.171 */
+  | 'renfort'
+  /** MDG 15 l.161-164 */
+  | 'assailli';
 
 /** L'Entreprise de départ d'un héros, choisie à l'Étape 5 de sa création : la sorte d'établissement qu'elle fonde, l'apport
  *  payé sur sa richesse de départ, en sous de cuivre, le créancier qui prête le reste du coût, et la Compétence que sert son
@@ -1747,6 +1769,10 @@ export interface Combatant {
   /** Le héros connaît un expert : posé par l'op `expertTrouve`, lu par la Condition `expertConnu` et par ce qui l'exige
    *  (`ActivityDef.expert`). CRB 048 l.80, l.88 */
   expertConnu?: true;
+  /** Ce que la justice retient de lui (`engine/justice.ts`), lu par la Condition `casier`. DSLF 085 ; MyEdO/game#7420 */
+  casier?: import('./justice').Casier;
+  /** Ses Contacts (`engine/contacts.ts`), lus par la Condition `contact`. DSLF 050 ; MyEdO/game#7420 */
+  contacts?: readonly import('./contacts').Contact[];
   /** Effets magiques actifs et temporisés (buffs de Bénédiction/Sort). */
   activeEffects?: ActiveEffect[];
   /** Pénalités/blocages d'incantation temporisés (contrecoups des tables d'Imparfaites/Colère,
@@ -1756,8 +1782,12 @@ export interface Combatant {
   castPenalties?: CastPenalty[];
   /** Réserve de Focalisation : Sort focalisé et DR cumulé, lus par `reserveDeFocalisation`. LDB 46 l.130 ; VDM 02 l.131.
    *  `roundsLeft` : franchissements de Round que vit la réserve aboutie, posé par `roundsDeReserveAboutie`,
-   *  décrémenté par `tickDurations` ; présent = Focalisation achevée. LDB 46 l.130, l.136, l.144 */
-  focus?: { spell: string; dr: number; roundsLeft?: number };
+   *  décrémenté par `tickDurations` ; présent = Focalisation achevée. LDB 46 l.130, l.136, l.144
+   *  `composant` : le composant du Sort focalisé, engagé par `appliquerLaFocalisation`. LDB 46 l.109-113 ; CRB 070 l.41-45 */
+  focus?: { spell: string; dr: number; roundsLeft?: number; composant?: true };
+  /** Le traitement que ce soigneur mène avec l'objet `objet` sur le patient `patientId` : `faits` Rounds, le dernier au Round
+   *  `round`. LDB 67 l.13 ; CRB 091 l.9 */
+  traitement?: { patientId: string; objet: string; faits: number; round: number };
   /** Accumulateur de DISSIPATION permanente (LDB 46 l.158-162) : Test étendu de Langue (Magick) en cours,
    *  DR cumulé vers la NI d'UN sort durable (identifié par sort + lanceur). Persiste entre Rounds de combat
    *  (une Action/Round) ; effacé à la dissipation (DR ≥ NI) ou à la fin du combat. Cf. `caster.focus`. */
@@ -1829,8 +1859,7 @@ export interface Combatant {
   /** Mutations subies (LDB 19, Tableaux p.184-185) — DONNÉE persistée ; les effets (caracs
    *  permanentes, Mouvement, PA naturels, mods de Tests, Traits) sont lus à la volée. */
   mutations?: import('./corruption').Mutation[];
-  /** Damné (LDB 19 l.87) : plus de mutations physiques que BE ou mentales que BFM — l'âme
-   *  appartient aux Dieux Sombres. Hors-jeu définitif (traité comme mort, affiché « Damné »). */
+  /** Damné : il sort de la rencontre (`sortirDeLaRencontre`), puis du groupe (`emporterLesDamnes`). LDB 19 l.87-89 */
   damned?: boolean;
   /** Trauma psychologique « Cauchemars » (LDB 21 l.95) : chaque nuit, Test de Calme Facile (+40) ou
    *  Exténué. Posé par l'Effet d'éditeur `inflictNightmares` (assigné par l'auteur, jamais inventé). */
@@ -1841,6 +1870,11 @@ export interface Combatant {
   infectionsDePlaie?: number;
   /** CRB 038 l.13. Blessures encore dues à chaque clôture dont le Test de récupération attend sa résolution. */
   recuperationsEnAttente?: { jour: number; manque: number }[];
+  /** Les jours (`dayIndex`) que l'Étape de voyage où il a pris soin de lui compte pour lui en repos : `du` son ouverture,
+   *  `au` son dernier jour, absent tant qu'elle dure (`journeeDeRepos`). EDOC 08 l.176 */
+  etapeDeRepos?: { du: number; au?: number };
+  /** Blessures relevées à chaque défaillance d'Exposition, par genre ; se lit borné (`blessuresDExposition`). MSRC 04 l.213 */
+  blessuresDExposition?: Partial<Record<import('./exposure').ExposureKind, number>>;
   /** Maladies et infections en cours (LDB 20) — incubation/durée décomptées au repos ; symptômes =
    *  donnée (`symptoms.json`) lus par `diseasePassiveOps` (fièvre…) / `rest.ts` (Malaise→Exténué, Blessé). */
   diseases?: import('./disease').Disease[];
@@ -1848,6 +1882,10 @@ export interface Combatant {
   regimeDeBord?: RegimeDeBord;
   /** CRB 037 l.55. L'échéance d'une attente exposée ne court qu'entre deux attentes contiguës. */
   attenteExposee?: { volet: import('./exposure').ExposureKind; intervalle: number; jusqua: number; prochainTest: number };
+  /** La minute d'où se compte chaque source du corps à effets `onHorloge` de période en minutes, par clé de source, posée au
+   *  premier pas d'horloge qui la voit (`releverLesCadences`, `noyau/clockHooks.ts`) ; un effet actif porte la sienne
+   *  (`ActiveEffect.cadenceDepuis`). */
+  cadences?: Record<string, number>;
   /** Faim (LDB 18 l.337-343) : jours sans manger, Tests tentés (−10 cumulatif), échecs (malus de
    *  caracs lus par `hungerCharPenalties`). Absent = nourri. Entretien quotidien : `dailyFoodUpkeep`. */
   hunger?: import('./provisions').HungerState;
@@ -2124,9 +2162,10 @@ export function isNightTestKind(k: string): k is NightTestKind {
 export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
 
 /** CONTEXTE de Test que vise une source d'inversion (LDB 12 l.42) : `psych` ADE II 09 l.33, LDB 21 l.9 ;
- *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; amateurs ACE 12 l.60-62 ; `dissipation` ADE II 04 l.479 ;
+ *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; `course`, `saut` CRB 021 l.612 ; `premierJourEnMer`,
+ *  `tempeteEnMer` CRB 021 l.562 ; amateurs ACE 12 l.60-62 ; `dissipation` ADE II 04 l.479 ;
  *  `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498. */
-export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'dissipation' | 'poison' | 'contraction' | 'document' | Amateur;
+export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer' | 'dissipation' | 'poison' | 'contraction' | 'document' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

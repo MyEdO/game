@@ -19,7 +19,7 @@ import { listerEntrees } from '../../scripts/guards/lib/lister.mjs';
 const RACINE = fileURLToPath(new URL('../../', import.meta.url));
 const SOURCES = 'hotes/godot/cibles/propositions/sources/';
 /** Le kit, depuis la racine : un dossier (fini par `/`) et tout ce qu'il contient, ou un fichier. */
-const KIT = ['hotes/kit/', ...['gestes.js', 'lieux-et-nuit/commun.js'].map((f) => `${SOURCES}${f}`)];
+const KIT = ['hotes/kit/', `${SOURCES}gestes.js`];
 /** Une marque écrite : en attribut, par `dataset` ou par `setAttribute`. */
 const ECRITURE = /data-(?:primitive|emplacement)\s*=|dataset\.(?:primitive|emplacement)\s*=(?!=)|setAttribute\(\s*['"`]data-(?:primitive|emplacement)/;
 

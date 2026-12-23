@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // LE REJEU DES TEXTURES ÉPINGLÉES (#4527) : la commande de `rejouerLesTextures` (`asset/texture.ts`). Elle refabrique
-// chaque texture nommée (toutes, sans nom) depuis sa source CC0 par le traitement de sa provenance
+// chaque texture nommée (sans nom, toutes sauf celles aux octets fournis, dont elle dit le nombre) depuis sa source CC0 par le traitement de sa provenance
 // (`projet/textures/provenance.json`), dans un dossier temporaire, et la compare à celle que la provenance épingle,
 // tirée au projet si elle y manque (`recupererEpingles`, `verdictDuRejeu`) : mêmes octets, ou mêmes pixels sous d'autres
 // octets JPEG, elle est reproduite ; elle dit chaque texture différente, et sort alors en 1. Avec `--epingler`, elle
@@ -14,15 +14,16 @@ import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chargerAssets } from './asset/charger.mjs'
+import { DOSSIER_DES_TEXTURES } from './asset/dossierDeProduction.ts'
 
 const { values: o, positionals: nommes } = parseArgs({ options: { epingler: { type: 'boolean' } }, allowPositionals: true })
 if (o.epingler && !nommes.length) {
   console.error('--epingler attend les textures à déposer\nUsage : node hotes/godot/textures.mjs [--epingler] [<fichier>.jpg ...]')
   process.exit(2)
 }
-const { rejouerLesTextures, epinglerLesTextures, verdictDuRejeu, recupererEpingles, DOSSIER_DES_TEXTURES } = await chargerAssets([
-  "export { rejouerLesTextures, epinglerLesTextures, verdictDuRejeu } from '/hotes/godot/asset/texture.ts';",
-  "export { recupererEpingles, DOSSIER_DES_TEXTURES } from '/hotes/godot/asset/epingles.ts';",
+const { origineDe, rejouerLesTextures, epinglerLesTextures, verdictDuRejeu, recupererEpingles } = await chargerAssets([
+  "export { origineDe, rejouerLesTextures, epinglerLesTextures, verdictDuRejeu } from '/hotes/godot/asset/texture.ts';",
+  "export { recupererEpingles } from '/hotes/godot/asset/epingles.ts';",
 ])
 const provenance = JSON.parse(readFileSync(join(DOSSIER_DES_TEXTURES, 'provenance.json'), 'utf8'))
 
@@ -35,14 +36,16 @@ async function epingler() {
 /** Le nombre de textures rejouées qui diffèrent de leur épingle, chaque verdict dit. */
 async function comparer() {
   await recupererEpingles({ dossiers: [DOSSIER_DES_TEXTURES] })
+  const rejouables = Object.keys(provenance).filter((nom) => !('fournie' in origineDe(provenance[nom].source)))
   const temporaire = mkdtempSync(join(tmpdir(), 'wfrp-textures-'))
   try {
-    const sommes = await rejouerLesTextures(nommes.length ? nommes : Object.keys(provenance), provenance, temporaire)
+    const sommes = await rejouerLesTextures(nommes.length ? nommes : rejouables, provenance, temporaire)
     const verdicts = [...sommes].map(([nom, somme]) => ({ nom, somme, verdict: verdictDuRejeu(somme, provenance[nom].sha256, join(temporaire, nom), join(DOSSIER_DES_TEXTURES, nom)) }))
     const compte = (verdict) => verdicts.filter((v) => v.verdict === verdict).length
     for (const { nom } of verdicts.filter((v) => v.verdict === 'pixels')) console.log(`[textures] ${nom} : reproduite, octets JPEG différents`)
     for (const { nom, somme } of verdicts.filter((v) => v.verdict === 'differente')) console.log(`[textures] ${nom} : DIFFÉRENTE, rejouée ${somme}, épinglée ${provenance[nom].sha256}`)
     console.log(`[textures] ${sommes.size} texture(s) rejouée(s) : ${compte('octets')} identique(s) à l'octet, ${compte('pixels')} identique(s) aux pixels, ${compte('differente')} différente(s)`)
+    if (!nommes.length) console.log(`[textures] ${Object.keys(provenance).length - rejouables.length} texture(s) aux octets fournis, non rejouée(s)`)
     return compte('differente')
   } finally {
     rmSync(temporaire, { recursive: true })

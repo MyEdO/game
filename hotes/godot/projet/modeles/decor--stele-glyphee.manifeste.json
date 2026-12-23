@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "stele-glyphee"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "glyphe",
+      "palette": "corps",
+      "matiere": "prop--pierre-chaos"
+    }
+  ],
+  "glb": {
+    "sha256": "39da4074b26b66b315971e3a65feba291f7a216ffea1cb89db4e6df643c0cd03",
+    "octets": 154012
+  }
+}

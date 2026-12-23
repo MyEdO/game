@@ -85,7 +85,7 @@ export type GesteDePossession =
 
 /** Tranche d'état que lit le verdict : le registre, le groupe (propriétaires), le lieu courant et la rencontre
  *  engagée (`rencontreEngagee`). */
-export type EtatDesPossessions = Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'battle' | 'serieSubie'>;
+export type EtatDesPossessions = Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'battle' | 'serieSubie'>;
 
 type Condition<G extends GesteDePossession> = (p: Possession, s: EtatDesPossessions, geste: G) => RaisonDuRefus | null;
 
@@ -97,9 +97,10 @@ interface RegleDeGeste<G extends GesteDePossession> {
   autreBout?: (p: Possession, s: EtatDesPossessions, geste: G) => Possession | undefined;
 }
 
-type EtatDAcces = Pick<EtatDesPossessions, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>;
+type EtatDAcces = Pick<EtatDesPossessions, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>;
 
-function hoteDe(p: Possession, s: EtatDAcces): Possession | undefined {
+/** L'hôte intact sur lequel `p` est embarquée. */
+export function hoteDe(p: Possession, s: EtatDAcces): Possession | undefined {
   const l = p.location;
   return l.kind === 'embarquee' ? s.possessions.find((h) => h.uid === l.hostUid && !h.destroyed) : undefined;
 }

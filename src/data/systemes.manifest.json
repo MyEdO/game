@@ -60,6 +60,7 @@
     "label": "Voyage terrestre",
     "modules": [
       "src/noyau/travelFlow.ts",
+      "src/noyau/journeeEnSelle.ts",
       "src/engine/travel.ts",
       "src/engine/travelStages.ts",
       "src/engine/travelTables.ts",
@@ -67,8 +68,8 @@
       "src/noyau/billetFlow.ts"
     ],
     "etat": "partiel",
-    "ticket": "#298 (openRoll TER : fourche forcedPaceDay dupliquée, travelFlow.ts:368-381)",
-    "notes": "fourche forcée d'openRoll à dédupliquer."
+    "ticket": "#4574 (Résistance des bêtes de trait repassées au pas, `forcedPaceBeastCheck`, et marche forcée d'un jour sans halte, `forcedMarchTest`)",
+    "notes": "Ces deux Tests se jouent encore sans étape."
   },
   {
     "id": "voyage-fluvial",
@@ -89,6 +90,7 @@
     "modules": [
       "src/noyau/seaVoyageFlow.ts",
       "src/engine/seaVoyage.ts",
+      "src/engine/jauges.ts",
       "src/engine/seaNavigation.ts",
       "src/engine/seaWeather.ts",
       "src/engine/seaPerils.ts"
@@ -127,6 +129,19 @@
     "etat": "complet",
     "ticket": null,
     "notes": "Activités partagées avec interlude (budget max 3 RAW commun)."
+  },
+  {
+    "id": "structures",
+    "type": "systemes.manifest",
+    "label": "Structures et assaut d'une enceinte (murs, portes, herses, chemins de ronde, armes de siège)",
+    "modules": [
+      "src/engine/structures.ts",
+      "src/engine/structureCritical.ts",
+      "src/noyau/monde/siegeEmplacement.ts"
+    ],
+    "etat": "partiel",
+    "ticket": "#7566 (aucun lieu de campagne ne joue encore d'assaut)",
+    "notes": "ADE II 08 l.249-300 ; `structures.json` posées sur les arêtes d'une scène (`docs/map-authoring.md`, `siege-enceinte.ts`), `EncounterDef.siege` pour l'IA (`docs/campagne-authoring.md` § 8)."
   },
   {
     "id": "interlude",
@@ -289,11 +304,12 @@
     "type": "systemes.manifest",
     "label": "Consommables (drogues, herbes, potions, nécessaires)",
     "modules": [
-      "src/noyau/consumableFlow.ts"
+      "src/noyau/consumableFlow.ts",
+      "src/noyau/remede.ts"
     ],
     "etat": "partiel",
-    "ticket": "#3549 (consommables à Test de Guérison)",
-    "notes": "—"
+    "ticket": "#1816 (herbes de MSRC 04 sans mécanique)",
+    "notes": "Un objet curatif donné à un autre passe par l'acte de soin `remede`."
   },
   {
     "id": "poursuite",
@@ -305,5 +321,22 @@
     "etat": "complet",
     "ticket": null,
     "notes": "LDB 15 l.88-108."
+  },
+  {
+    "id": "justice",
+    "type": "systemes.manifest",
+    "label": "Justice (Guet, procès, peines, geôle)",
+    "modules": [
+      "src/noyau/justiceFlow.ts",
+      "src/noyau/justiceDuTour.ts",
+      "src/noyau/opsDuTour.ts",
+      "src/noyau/mandats.ts",
+      "src/noyau/chasse.ts",
+      "src/noyau/evasionFlow.ts",
+      "src/engine/justice.ts"
+    ],
+    "etat": "partiel",
+    "ticket": "#7420 (les Contacts et l'avocat)",
+    "notes": "DSLF 084-095 ; `docs/raw/4e/justice.md`."
   }
 ]

@@ -18,6 +18,42 @@ divergent, jamais une source de règles ni de stats).
 Lancez les outils Atlas qui manipulent des chemins relatifs du dépôt depuis la racine du
 worktree. Les chemins relatifs donnés en argument partent du répertoire de lancement.
 
+## Ce que je veux faire → la commande → la section
+
+Dans l'ordre du parcours. `<clé>` est l'id du livre au registre, ou le chemin de sa description s'il est hors
+registre ; pour un livre du registre, `folio-bootstrap` et `anchor-fill` prennent son sigle. Une réparation sans
+`--apply` rend ce qu'elle ferait ; rejouée sur un livre réparé, elle n'écrit rien, sauf les corrections à la main
+(§ 7), qui se rejouent sur une découpe neuve.
+
+| Je veux | Commande | Section |
+|---|---|---|
+| décrire un livre dont le texte reste privé | un JSON hors du dépôt | « Livre hors registre », ci-dessous |
+| extraire le PDF par morceaux, reprendre après un arrêt | `bash scripts/raw/reextract-all.sh --tranches <clé>` | § 1 |
+| lister les fichiers à découper, depuis les signets | `node scripts/raw/liste-des-signets.mjs <clé> [--niveau N] --sortie <liste.json>` | § 2 |
+| découper un livre neuf | `node scripts/raw/split-livre.mjs <clé> [--dry]` | § 2 |
+| re-découper un livre déjà servi | `node scripts/raw/recouper-source.mjs <id> [--dry]` | § 2 |
+| poser les folios d'un livre sans ancre | `node scripts/raw/folio-bootstrap.mjs <clé> --apply` | § 7, étape 5 |
+| retirer les onglets et folios mêlés au texte | `node scripts/raw/reparer-mobilier.mjs <id> [--apply]` | § 0 |
+| remettre les titres à leur place | `node scripts/raw/sonde-titres.mjs <id>`, puis `node scripts/raw/reparer-titres.mjs <id> [--apply]` | § 2 |
+| rendre les tirets longs perdus | `node scripts/raw/sonde-titres.mjs <clé> --formes T --json <t.json>`, puis `node scripts/raw/reparer-titres.mjs <clé> --sites <t.json> --apply` ; sonde à relancer après chaque passage | § 2 |
+| rendre les traits d'union perdus | `node scripts/raw/reparer-typographie.mjs <clé> [--apply]` | § 0 |
+| remettre en table les profils à plat | `node scripts/raw/reparer-profils.mjs <clé> [--apply]` | § 0 |
+| écrire les schémas de progression | `node scripts/raw/reparer-schemas-de-progression.mjs <clé> [--releve <json>] [--apply]` | § 0 |
+| lister les tables à relire au PDF | `node scripts/raw/check-source-tables.mjs <clé>` | § 7 |
+| corriger à la main, de façon rejouable | `node scripts/raw/corriger-livre.mjs <clé> <corrections.json> [--apply]` | § 7 |
+| contrôler les schémas contre le PDF | `node scripts/raw/reparer-schemas-de-progression.mjs <clé> [--releve <json>] --check` | § 0 |
+| contrôler tout le `Source/` | `npm run raw:check-source-format`, `npm run raw:check-source-tables` | § 0, § 7 |
+
+**Livre hors registre.** Un texte non publiable n'entre jamais dans ce dépôt : sa description, sa liste de
+découpe, son dossier découpé et ses corrections vivent dans un dépôt privé. La description :
+`{ "id", "titre", "pdf", "marker", "decoupe", "dir" }`, tous requis, chemins relatifs à ce fichier, et
+`"language": "VF"` si le livre est en français. Sont refusés l'id d'un livre EXTRAIT du registre (un livre inscrit
+sans texte, comme `salzenmund`, est admis), un champ manquant, une description ou une sortie sous le dépôt. Après une correction à la main, rejouer la réparation des schémas : un
+titre de niveau restitué y reçoit son glyphe.
+
+**Durée mesurée** (2026-12-22, CPU 16 cœurs, 30 Go) : 7 à 16 s par tranche de 40 pages, 44 s pour un livre de 128
+pages, puis 31 s pour tout le reste du parcours, relevé des schémas compris.
+
 ## 0. Format canonique (la forme UNE de toute extraction)
 
 Toutes les extractions de `Source/` ont **UN** format, décrit ici et mesuré par
@@ -28,33 +64,10 @@ porte que sur le résidu que la chaîne canonique ne sait pas produire, et un d�
 depuis un autre chantier se dépose en faits sur #1739, qui tranche (`user-doctrine-format-unifie-reextraction-permise`).
 Un livre en service se ré-extrait ; « FORME jamais SENS » reste.
 
-**La chaîne JOUABLE aujourd'hui** — c'est exactement celle des §1 et §2, et rien d'autre n'est
-committé :
-
-- `marker-pdf` (CPU), config `scripts/raw/marker-paginate.json` (`paginate_output: true`, inchangée
-  depuis `09b30a7b8`) : le markdown de sortie porte des séparateurs `{N}----`, N = page PDF
-  **0-indexée**.
-- Une passe **PLEINE** par livre (§1), ou le driver `scripts/raw/reextract-all.sh <id>…` qui boucle
-  les livres passés en argument vers le staging `Source/_marker/split/<id>/` sans jamais écraser `Source/`.
-- Découpe par `scripts/raw/marker-split.mjs` : il pose lui-même la ligne 1 `*Pages PDF …*` et passe
-  chaque nom de fichier par `nomAscii`. Il s'**aligne sur la structure `Source/` préexistante** —
-  il lit les anciens `NN - X.md` et leur marqueur `Pages PDF` pour retrouver les frontières. Un
-  dossier qui n'en porte pas (les 6 livres en `*Folio N+*`, les 4 dossiers pré-pipeline) ne lui
-  donne aucun chapitre : sa structure cible se pose d'abord (§2).
-- Folios ensuite : `scripts/raw/folio-bootstrap.mjs` puis `scripts/raw/anchor-fill.mjs` (§ 7, étape 5).
-  Le bootstrap ne retient comme folio imprimé que l'UNIQUE nombre nu non nul de la page, présent à
-  ses bords : deux nombres nus distincts (bandeau de double page, cellule `d10`) rendent la page non lue.
-
-**Découpage en tranches (reste de #1739).** La session d'extraction produit le PDF par tranches de
-40 pages ; le séparateur `{N}----` portant l'index **absolu** de page quelle que soit la tranche,
-les tranches s'unissent **par page** (une page en double ou un texte hors pagination doivent être
-refusés). L'union vit dans `scripts/raw/lib/marker-pages.mjs` : `mdsDeMarker` accepte un `.md` d'un
-tenant comme un dossier de tranches (`<a>-<b>/<pdf>/<pdf>.md`, ordonnées par borne basse) et
-`pagesDeMarker` les unit page par page, en levant sur du texte hors pagination comme sur une page
-extraite deux fois. `marker-split.mjs` la consomme par son 2ᵉ argument. Les contraintes de machine
-citées avec — MAX_PATH (260) dépassé par `<out>/<nom du PDF>/<nom du PDF>.md` et l'échec **après**
-conversion, ~7 Go de pointe, 15-20 s par page CPU, un seul Marker à la fois — sont un **témoignage
-relevé le 2026-09-14** par la session d'extraction, non mesuré ici.
+**La chaîne** est celle du tableau de tête. Marker y rend un markdown paginé (`scripts/raw/marker-paginate.json`,
+séparateurs `{N}----`, N = page PDF **0-indexée**) ; l'index restant **absolu** dans une tranche, les tranches
+s'unissent **par page** (`mdsDeMarker` et `pagesDeMarker`, `scripts/raw/lib/marker-pages.mjs`), qui lèvent sur un
+texte hors pagination comme sur une page extraite deux fois.
 
 **La forme CIBLE**, telle que la garde la mesure — **aucune extraction ne l'atteint aujourd'hui**,
 LDB compris ; la garde imprime le compte de dossiers hors format à chaque exécution :
@@ -77,11 +90,11 @@ LDB compris ; la garde imprime le compte de dossiers hors format à chaque exéc
 | Mot composé | une seule graphie par mot composé dans un dossier, sa majoritaire (`luimême` → `lui-même`, `sac-rée` → `sacrée`) ; une forme que le PDF imprime s'exempte AU SITE dans `scripts/guards/lib/typographieExemptions.mjs` (`EXEMPTIONS_COMPOSE`) | livre au registre, hors VO, à `pdf` : `compose-soude`, rouge nommé, sans stock |
 | Espace de ponctuation | aucune espace perdue avant `? ! ; : »`, après `«`, ni après `:` et `;` (prédicat de `scripts/guards/lib/typographie.mjs`) ; une forme que le PDF imprime collée s'exempte AU SITE dans `scripts/guards/lib/typographieExemptions.mjs` (`EXEMPTIONS_ESPACE`) | livre au registre, hors VO, à `pdf` : `espace-ponctuation`, rouge nommé, sans stock |
 
-**Le GRAIN, et son régime.** Un fichier par section majeure (#1739). Le grain d'un livre est sa **LISTE DE DÉCOUPE** (§ 2,
-`scripts/raw/decoupes/<id>.json`) — jamais un seuil deviné, jamais une comparaison du titre au NOM
-du fichier. Cette donnée UNE s'applique par DEUX voies : le **découpeur**, quand le livre est
-(ré-)extrait ; **`recouper-source.mjs`**, quand le `.md` en service porte des réparations de contenu
-qu'un rejeu de la sortie Marker écraserait (§ 7). D'où deux régimes de garde :
+**Le GRAIN, et son régime.** Un fichier par section majeure (#1739). Le grain d'un livre est sa **LISTE DE DÉCOUPE**
+(§ 2, `scripts/raw/decoupes/<id>.json`) — jamais un seuil deviné, jamais une comparaison du titre au NOM du fichier.
+Cette donnée UNE s'applique par DEUX voies : le **découpeur**, quand le livre est (ré-)extrait ;
+**`recouper-source.mjs`**, quand le `.md` en service porte des réparations de contenu qu'un rejeu de la sortie Marker
+écraserait (§ 7). D'où deux régimes de garde :
 
 - **livre AVEC liste** : `raw:check-source-format` CONFRONTE le dossier à la liste — noms, ligne 1,
   titre d'ouverture (prédicat unique `scripts/raw/lib/titres.mjs`), index. Tout écart est un **rouge
@@ -135,89 +148,103 @@ rend fausse (titre soudé, bandeau lu comme table), jamais un mot. Un prédicat,
 
 **Le TITRE DE NIVEAU DE CARRIÈRE, et son régime (#5341).** Un livre imprime ses niveaux de carrière
 (`Sergent Patrouilleur – Argent 4`) dans un seul style ; le `.md` en porte une seule forme,
-`#### <glyphe> **<titre>**`, le glyphe étant l'icône de niveau imprimée devant le titre : `h` (ou `H`)
-au Niveau 1, `②`, `③`, `④` aux Niveaux 2, 3 et 4 (`scripts/raw/lib/schema-de-progression.mjs`).
-Le texte du titre ne change pas d'un caractère, tirets et coquilles compris ; une ancre de page se pose
-après `#### `, en tête du texte qu'elle ouvre. Un prédicat, deux réparations, une garde :
+`#### <glyphe> **<titre>**`, le glyphe étant l'icône de niveau imprimée devant le titre : `h` (ou `H`) au Niveau 1,
+`②`, `③`, `④`, `⑤` aux Niveaux 2 à 5 (`src/data/schemas/source/glyphes-de-niveau.ts`). Le texte du titre ne change pas
+d'un caractère, tirets et coquilles compris ; une ancre de page se pose après `#### `, en tête du texte qu'elle ouvre.
+Un prédicat, deux réparations, une garde :
 
-- **Le prédicat** (`scripts/raw/lib/titres-de-niveau.mjs`) lit une ligne `<Nom> <tiret> <Métal> <N>`
-  en gras (tiret `–`, `—` ou `-`, métaux `Bronze`, `Argent`, `Or`, `Brass`, `Silver`, `Gold`) sous
-  toutes ses têtes : blanc de tête, marque `#` ou rien, glyphe `h`, `<sup>h</sup>`, `②`–`④` ou rien,
-  ancres comprises ; et le titre SOUDÉ à son étiquette, `**<titre> Compétences :** …`. Une ligne de
-  table n'en est jamais un.
-- **La réparation de forme** : `node scripts/raw/reparer-titres-de-niveau.mjs <id>`, puis `--apply`.
-  Chaque site prend sa forme canonique, glyphe gardé ; le soudé devient trois lignes, le titre, une
-  ligne vide, `**Compétences :** …`. Elle REFUSE d'écrire si le multi-ensemble des mots d'un fichier
-  perd autre chose que les `sup` du glyphe rendu nu, en gagne un, ou si une ligne hors site change.
-  Ensuite, le recalage du § 7, étape 2.
+- **Le prédicat** (`scripts/raw/lib/titres-de-niveau.mjs`) lit une ligne `<Nom> <tiret> <Métal> <N>` en gras (tiret
+  `–`, `—` ou `-`, métaux `Bronze`, `Argent`, `Or`, `Brass`, `Silver`, `Gold`) sous toutes ses têtes : blanc de tête,
+  marque `#` ou rien, glyphe `h`, `<sup>h</sup>`, `②`–`⑤` ou rien, ancres comprises ; et le titre SOUDÉ à son
+  étiquette, `**<titre> Compétences :** …`. Une ligne de table n'en est jamais un.
+- **La réparation de forme** : `node scripts/raw/reparer-titres-de-niveau.mjs <id>`, puis `--apply`. Chaque site prend
+  sa forme canonique, glyphe gardé ; le soudé devient trois lignes, le titre, une ligne vide, `**Compétences :** …`.
+  Elle REFUSE d'écrire si le multi-ensemble des mots d'un fichier perd autre chose que les `sup` du glyphe rendu nu,
+  en gagne un, ou si une ligne hors site change. Ensuite, le recalage du § 7, étape 2.
 - **La réparation du glyphe** : la réparation du schéma de progression (paragraphe suivant) pose sur
   chaque titre le glyphe que le PDF imprime devant lui.
-- **La garde** : la famille `titre-de-niveau` de `raw:check-source-format`, sur tout dossier suivi :
-  un titre hors forme, et un titre dont le glyphe manque ou rompt le cycle `h` → `②` → `③` → `④` de
-  son fichier : une table de schéma de progression ramène l'attendu au niveau 1, sinon l'attendu est le
-  successeur du titre précédent (`rupturesDeCycle`, la même règle au relevé PDF). Un livre qui porte
-  des titres de niveau rougit aussi si son `niveauDeSection` (`src/data/books.json`) vaut 4 ou plus :
-  un titre de niveau n'ouvre jamais une section.
+- **La garde** : la famille `titre-de-niveau` de `raw:check-source-format`, sur tout dossier suivi : un titre hors
+  forme, et un titre dont le glyphe manque ou rompt le cycle `h` → `②` → `③` → `④` (→ `⑤`) de son fichier : une table
+  de schéma de progression donne le premier et le dernier niveau attendus ; une phrase imprimée « replace(s) the Nth
+  level » annonce un niveau de rechange, le titre qui la suit porte le glyphe N et l'attendu revient à 1 ; sinon l'attendu
+  est le successeur du titre précédent (`rupturesDeCycle`, la même règle au relevé PDF). Un livre qui porte des titres de niveau rougit aussi si
+  son `niveauDeSection` (`src/data/books.json`) vaut 4 ou plus : un titre de niveau n'ouvre jamais une section.
 
-**Le SCHÉMA DE PROGRESSION d'une carrière, et son régime (#5362).** La table imprimée des dix
-Caractéristiques (LDB 07 l.41) a une forme canonique au `.md` : la rangée des dix en-têtes tels
-qu'imprimés, son séparateur, la rangée des marqueurs (`h`/`H` au Niveau 1, `②`, `③`, `④`, vide
-ailleurs) ; une bannière imprimée dans la table la précède avec son propre séparateur
+**Le SCHÉMA DE PROGRESSION d'une carrière, et son régime (#5362).** La table imprimée des dix Caractéristiques
+(LDB 07 l.41) a une forme canonique au `.md` : la rangée des dix en-têtes tels qu'imprimés, son séparateur, la rangée des
+marqueurs (`h`/`H` au Niveau 1, `②` à `⑤`, vide ailleurs ; compositions admises : trois Niveaux 1 puis `②③④`, les
+mêmes et `⑤`, ou cinq `③` puis `④⑤`) ; une bannière imprimée dans la table la précède avec son propre séparateur
 (`scripts/raw/lib/schema-de-progression.mjs`, seule définition).
 
-- **Le relevé** : `python scripts/raw/releve-schemas-de-progression.py <id>` lit au PDF chaque bande
-  de marqueurs, chaque icône de titre et chaque icône posée dans la prose, folio imprimé compris ; il
-  n'écrit rien et nomme tout échec.
-- **La réparation** : `node scripts/raw/reparer-schemas-de-progression.mjs <id>`, puis `--apply`.
-  Elle apparie chaque bande à sa table du `.md` folio par folio (le titre imprimé en second témoin), la
-  réécrit à la forme canonique, pose le glyphe de chaque titre de niveau et chaque icône de la prose à
-  son mot. Elle REFUSE d'écrire tout le livre au moindre échec du relevé, au moindre appariement
-  incertain, si un titre du `.md` porte un glyphe de niveau sans titre relevé, ou si un fichier change
-  d'autres mots que glyphes et balises. `--check` rend 1 tant que le `.md` ne dit pas ce que le PDF
-  imprime ; seul il voit un cycle tronqué en fin de carrière (titre perdu ou illisible), que la règle de
-  cycle ne voit pas.
+- **Le relevé** : `python scripts/raw/releve-schemas-de-progression.py <clé>` lit au PDF chaque bande de marqueurs,
+  chaque icône de titre et chaque icône posée dans la prose, folio imprimé compris ; il classe une icône par sa forme,
+  ou par son caractère quand le livre l'imprime dans une police d'icônes (`ICONES_DE_POLICE`), n'écrit rien et nomme
+  tout échec. Un folio illisible partout : déclarer `policeFolio` (§ 2).
+- **La réparation** : `node scripts/raw/reparer-schemas-de-progression.mjs <clé>`, puis `--apply`. Elle apparie chaque
+  bande à sa table du `.md` folio par folio (le titre imprimé en second témoin), la réécrit à la forme canonique, pose
+  le glyphe de chaque titre de niveau et chaque icône de la prose à son mot. D'un schéma réduit à sa rangée
+  d'en-têtes, elle pose la table à cette place, à la Carrière dont le titre la précède. Un site incertain est REFUSÉ,
+  nommé, laissé tel quel, le reste s'écrit ; un échec du relevé retient sa page, un fichier qui changerait d'autres
+  mots que glyphes et balises n'est pas écrit ; sortie 1 dans tous ces cas. `--check` rend 1 tant que le `.md` ne dit
+  pas ce que le PDF imprime ; seul il voit un cycle tronqué en fin de carrière. `--releve <json>` rejoue un relevé
+  écrit par `--sortie <json>`, quand le `python3` du poste n'a pas PyMuPDF.
 - **La garde** : la famille `schema-de-progression` de `raw:check-source-tables` (§ 7, « Défaut de
   table »).
 
-**La TYPOGRAPHIE, et son régime (#5526, #5536).** L'extraction perd le trait d'union d'un mot composé
-(`luimême`) ou en pose un de trop (`sac-rée`), et perd l'espace autour d'une ponctuation (`l'envers!`,
-`«Lors`). Un module de prédicats, `scripts/guards/lib/typographie.mjs`, deux consommateurs :
+**Les PROFILS À PLAT (#7482).** L'extraction soude parfois un bloc de statistiques VO en une ligne
+(`**NOM M WS BS … W** 4 41 …`). `node scripts/raw/reparer-profils.mjs <clé>`, puis `--apply` : le nom devient un
+titre, les douze valeurs une table, en-têtes, valeurs et gras restent tels qu'imprimés. Un profil qui n'a pas douze
+valeurs (cases vides au PDF) est refusé, nommé, et se corrige d'après la page (§ 7) ; les autres s'écrivent, sortie 1.
 
-- **La réparation** : `node scripts/raw/reparer-typographie.mjs <id> --apply`, puis
-  `npm run raw:reanchor -- --apply`.
+**La TYPOGRAPHIE, et son régime (#5526, #5536).** L'extraction perd le trait d'union d'un mot composé (`luimême`) ou
+en pose un de trop (`sac-rée`), et perd l'espace autour d'une ponctuation (`l'envers!`, `«Lors`). Un module de
+prédicats, `scripts/guards/lib/typographie.mjs`, deux consommateurs :
+
+- **La réparation** : `node scripts/raw/reparer-typographie.mjs <clé> --apply`, puis, au registre,
+  `npm run raw:reanchor -- --apply`. Hors du français, elle ne juge que les mots composés, au regard du seul livre, et
+  LISTE les coupures de fin de ligne qu'il n'atteste nulle part (`coupure sans attestation`). Un site que le PDF ne
+  situe pas est nommé (`introuvable au PDF`) : à trancher à la main.
 - **La garde** : les familles `compose-soude` et `espace-ponctuation` de `raw:check-source-format`, sur
   tout livre au registre, hors VO, qui déclare un `pdf`. La majoritaire d'un mot composé se lit au
   DOSSIER du livre. Une forme que le PDF imprime telle quelle s'exempte AU SITE dans
   `scripts/guards/lib/typographieExemptions.mjs`, une liste par famille, au régime des exemptions de
   mobilier (`scripts/guards/lib/exemptionsAuSite.mjs`) ; sa `raison` commence par `PDF p.<N> : `.
 
-**La garde et son stock.** `node scripts/raw/check-source-format.mjs` balaie les **dossiers FR
-suivis** — les livres à `dir` de `src/data/books.json` plus les dossiers antérieurs au pipeline,
-atteints par balayage des préfixes `Warhammer v4 - `, `WH - V4 - `, `WH4_FR_`, `Boite d'Initiation`
-— et compare ce qu'elle mesure au stock nominatif
-`scripts/raw/source-format-stock.json` : une entrée par (famille, dossier, détail). Les deux sens
-sont rouges — un écart hors du stock (rejouer la chaîne sur le livre, ou déclarer l'entrée au
-message par `CLIQUET:`), une entrée sans écart mesuré (la chaîne a été rejouée : l'entrée se
-retire). `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-format.mjs` régénère le stock ; une entrée NEUVE y exige son lot,
-`--lot <#N …>`, sans quoi rien n'est écrit (`regenererStock`, politique `SOUS_LOT`,
-`scripts/guards/lib/regenStock.mts`), et les entrées existantes gardent le leur. Comme la `ref` d'une entrée porte un **compte**
-(« ×N »), **tout geste non canonique se voit** : corriger une occurrence sur N déplace la clé et
-rougit la garde — c'est voulu. **Comment le stock décroît** : un livre repassé par la chaîne en sort
-dans le train qui l'intègre — remplacement du dossier suivi, `node scripts/raw/reanchor.mjs --apply
---remap`, `node scripts/source/reparer-adresses.mjs --apply`, stocks régénérés, le tout dans le
-MÊME commit. L'ordre de ré-extraction vit sur le ticket #1739. Le stock ne remonte jamais sans un
-`CLIQUET:` porté au message.
+**La garde et son stock.** `node scripts/raw/check-source-format.mjs` balaie les **dossiers FR suivis** — les livres à
+`dir` de `src/data/books.json` plus les dossiers antérieurs au pipeline, atteints par balayage des préfixes
+`Warhammer v4 - `, `WH - V4 - `, `WH4_FR_`, `Boite d'Initiation` — et compare ce qu'elle mesure au stock nominatif
+`scripts/raw/source-format-stock.json` : une entrée par (famille, dossier, détail). Les deux sens sont rouges — un
+écart hors du stock (rejouer la chaîne sur le livre, ou déclarer l'entrée au message par `CLIQUET:`), une entrée sans
+écart mesuré (la chaîne a été rejouée : l'entrée se retire).
+`npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-format.mjs` régénère le stock ; une entrée NEUVE y
+exige son lot, `--lot <#N …>`, sans quoi rien n'est écrit (`regenererStock`, politique `SOUS_LOT`,
+`scripts/guards/lib/regenStock.mts`), et les entrées existantes gardent le leur. Comme la `ref` d'une entrée porte un
+**compte** (« ×N »), **tout geste non canonique se voit** : corriger une occurrence sur N déplace la clé et rougit la
+garde — c'est voulu. **Comment le stock décroît** : un livre repassé par la chaîne en sort dans le train qui l'intègre
+— remplacement du dossier suivi, `node scripts/raw/reanchor.mjs --apply --remap`,
+`node scripts/source/reparer-adresses.mjs --apply`, stocks régénérés, le tout dans le MÊME commit. L'ordre de
+ré-extraction vit sur le ticket #1739. Le stock ne remonte jamais sans un `CLIQUET:` porté au message.
 
 ## 1. Extraction Marker (PDF → markdown paginé)
 
-Le PDF est gitignoré, donc présent dans l'arbre PRINCIPAL seulement : son nom se DÉCLARE au registre
-(champ `pdf` de `src/data/books.json`, § 3) et son chemin ne se construit que par la couture `pdfDe`
-(`scripts/raw/_lib.mjs`) — depuis le shell ou Python, par sa CLI `scripts/raw/pdf-de.mjs`, qui résout
-aussi `Source/_marker/` et la COPIE DE TRAVAIL `Source/_marker/<id>.pdf` que Marker lit (MAX_PATH,
-ci-dessus). Les sorties Marker se nomment par l'**id de livre** du registre (`<id>` de
-`src/data/books.json`, jamais son sigle ni le nom de son PDF) : copie de travail
-`Source/_marker/<id>.pdf`, sortie `Source/_marker/full/<id>/` (`copieMarkerDe`, `sortieMarkerDe`) ; un
-lecteur de sortie LÈVE en listant les dossiers de `full/` qu'aucun id ne nomme.
+**Ce que la chaîne exige du poste** (les outils du dépôt n'en installent rien) :
+
+- une commande `python` qui importe `pdfminer.six`, lue par toute vérification au PDF : sous Ubuntu,
+  `sudo apt install python-is-python3 python3-pdfminer` ;
+- `pdfinfo` (`sudo apt install poppler-utils`), pour `--tranches` ;
+- PyMuPDF (module `fitz`) dans ce même Python, pour le seul relevé des schémas de progression
+  (`rendu_composite` de `scripts/raw/lib/pdf_geometrie.py`, donc `releve-schemas-de-progression.py` et
+  `reparer-schemas-de-progression.mjs`, § 0) : sous Ubuntu, `sudo apt install python3-pymupdf` ;
+- Marker : `uv tool install marker-pdf --python 3.13 --torch-backend cpu` (chaîne jouée avec marker-pdf
+  2.2.1 et surya-ocr 0.24.1).
+
+Le PDF est gitignoré, donc présent dans l'arbre PRINCIPAL seulement : son nom se DÉCLARE au registre (champ `pdf` de
+`src/data/books.json`, § 3) et son chemin ne se construit que par la couture `pdfDe` (`scripts/raw/_lib.mjs`) — depuis
+le shell ou Python, par sa CLI `scripts/raw/pdf-de.mjs`, qui résout aussi `Source/_marker/` et la COPIE DE TRAVAIL
+`Source/_marker/<id>.pdf` que Marker lit (le nom officiel dépasse MAX_PATH). Les sorties Marker se nomment par l'**id
+de livre** du registre (`<id>` de `src/data/books.json`, jamais son sigle ni le nom de son PDF) : copie de travail
+`Source/_marker/<id>.pdf`, sortie `Source/_marker/full/<id>/` (`copieMarkerDe`, `sortieMarkerDe`) ; un lecteur de
+sortie LÈVE en listant les dossiers de `full/` qu'aucun id ne nomme.
 
 L'extraction passe par `marker-pdf` (CPU), avec la couche texte exacte **désactivant l'OCR** —
 plus fidèle que l'ancien pymupdf4llm sur les tables :
@@ -228,25 +255,16 @@ marker_single "$(node scripts/raw/pdf-de.mjs --copie-marker <id>)" --output_form
   --output_dir "$(node scripts/raw/pdf-de.mjs --sortie-marker <id>)" --disable_image_extraction
 ```
 
-Long (~45 min pour un livre dense) — lancer en arrière-plan. `--config_json marker-paginate.json`
-active `paginate_output=true` : le markdown de sortie porte des séparateurs `{N}----` (N = page
-PDF **0-indexée**).
+`reextract-all.sh --tranches <clé>…` boucle cette commande par morceaux de 40 pages, sous
+`<sortie Marker>/slices/<a>-<b>/` : un morceau présent est sauté, donc la même commande reprend un arrêt. Un livre
+hors registre s'y arrête ; un livre du registre se découpe ensuite vers le **staging** `Source/_marker/split/<id>/`,
+sans jamais écraser `Source/` — la promotion reste manuelle, après revue. Sans `--tranches`, l'extraction est d'un
+tenant et efface la sortie précédente.
 
-**Diagnostiquer un arrêt** : un `exit 143` au premier plan est le plafond d'appel de l'outil shell,
-pas un tueur — mesurer le temps écoulé. La preuve de vie est la RAM/CPU du process python, jamais la
-taille de la sortie (bufferisée). Un vrai arrêt en fond se relance UNE fois ; au second, extraire par
-tranches `--page_range` de moins de 10 min (§ 2, dossier de tranches).
-
-**Piège connu** : Marker **gate par mise en page** — un livre
-saturé d'illustrations en zones « figure » peut perdre une grosse part du texte en `--disable_ocr`
-(vécu sur *Le Zoo Impérial* : -70 %, ré-extrait en OCR classique, seul livre du corpus dans ce cas).
-Vérifier après coup que le `.md` produit fait une taille plausible (comparer au nombre de pages du
-PDF) avant de découper ; si la perte est massive, relancer **sans** `--disable_ocr`.
-
-Pour ré-extraire en lot, le driver `scripts/raw/reextract-all.sh <id>…` (bash) boucle la commande
-ci-dessus + l'étape 2 sur les livres passés en argument, vers un **staging**
-(`Source/_marker/split/<id>/`) sans jamais écraser `Source/` — la promotion reste une étape
-manuelle après revue.
+**Piège connu** : Marker **gate par mise en page** — un livre saturé d'illustrations en zones « figure » peut perdre
+une grosse part du texte en `--disable_ocr` (vécu sur *Le Zoo Impérial* : -70 %, ré-extrait en OCR classique, seul
+livre du corpus dans ce cas). Vérifier après coup que le `.md` produit fait une taille plausible (comparer au nombre
+de pages du PDF) avant de découper ; si la perte est massive, relancer **sans** `--disable_ocr`.
 
 ## 2. Découpe en fichiers `Source/<Livre>/NNN - Titre.md`
 
@@ -262,15 +280,16 @@ Un fichier par livre, nommé par son **id stable** (`src/data/books.json`), lu p
 | `page`, `pageFin` | la PLAGE de pages PDF 1-based du fichier, **lue au livre** — les outils la COPIENT, aucun ne la calcule ; deux voisins **partagent** une page quand la section suivante n'ouvre pas la sienne (`pageFin(i) = page(i+1)`), une page sans texte suit le fichier qui la précède |
 | `chapitre` | le CHAPITRE du livre auquel le fichier appartient, tel que le sommaire l'imprime — **absent** des pièces hors chapitre (couverture, sommaire, crédits, index, feuille de personnage) |
 
-**Où la liste se tire** : du **SOMMAIRE IMPRIMÉ** du livre, pas d'une mesure de polices — ouvertures
-de chapitre et entrées de **premier rang** ; une entrée **en retrait** est une sous-section et
-n'ouvre rien ; une **série de fiches** de même gabarit (les Carrières) reste **entière** dans le
-fichier de la section qui l'introduit. Intégrité : `scripts/raw/decoupes.test.mjs` (le nom du
-fichier est l'id d'un livre couvert, chaque entrée porte exactement son jeu de clés, les plages
-PAVENT le livre — débuts croissants, aucun trou, au plus une page partagée —, les entrées d'un
-chapitre sont contiguës et son titre n'ouvre que sa première, aucune entrée en double, chaque titre
-survit à `nomAscii`, `onglets` est déclaré — chiffres romains valides, étendues dans le livre,
-disjointes et ordonnées, chaque `chapitre` couvert par au moins une ; `gabaritOnglet` non nul si et
+**Où la liste se tire** : des signets du PDF, par `liste-des-signets.mjs`, qui écrit les entrées dont la page imprime
+le titre et mesure chaque niveau (retenu : la plus grande part de titres retrouvés) ; chaque `SIGNET SANS TITRE`
+s'ajoute à la main, au titre imprimé que l'outil cite. Le résultat se relit au **SOMMAIRE IMPRIMÉ** du livre, pas
+d'une mesure de polices — ouvertures de chapitre et entrées de **premier rang** ; une entrée **en retrait** est une
+sous-section et n'ouvre rien ; une **série de fiches** de même gabarit (les Carrières) reste **entière** dans le
+fichier de la section qui l'introduit. Intégrité : `scripts/raw/decoupes.test.mjs` (le nom du fichier est l'id d'un
+livre couvert, chaque entrée porte exactement son jeu de clés, les plages PAVENT le livre — débuts croissants, aucun
+trou, au plus une page partagée —, les entrées d'un chapitre sont contiguës et son titre n'ouvre que sa première,
+aucune entrée en double, chaque titre survit à `nomAscii`, `onglets` est déclaré — chiffres romains valides, étendues
+dans le livre, disjointes et ordonnées, chaque `chapitre` couvert par au moins une ; `gabaritOnglet` non nul si et
 seulement si `onglets` l'est, et bien formé ; `sansFolio` absent ou `true`).
 
 **Un livre SANS FOLIO IMPRIMÉ** — clé `sansFolio`, FACULTATIVE au niveau du LIVRE, à côté de `book` :
@@ -305,8 +324,9 @@ de ligne CONTIENT), `accompagnement` (celles qui peuvent la suivre dans ce run :
 en italique, sort à lore en gras italique), `encadre` (titre d'encadré ou de tableau), `capitales`
 (nom de créature en petites capitales, toute taille), `intertitre` (titre du fil du texte d'un corps
 plus petit, en tête de run : événements, niveaux de carrière) et `exclusions` (une ligne qui en porte une n'est
-pas un titre : en-têtes de statbloc) ; `null` pour un livre non sondé. La sonde,
-`node scripts/raw/sonde-titres.mjs <id> [--boites <boites.json>] [--json <sites.json>]`, lit le PDF
+pas un titre : en-têtes de statbloc) ; `null` pour un livre non sondé, dont seule la
+forme **T** se sonde (`--formes T`). La sonde,
+`node scripts/raw/sonde-titres.mjs <clé> [--formes <F,…>] [--boites <boites.json>] [--json <sites.json>]`, lit le PDF
 par `python scripts/raw/lib/pdf-lignes.py <id> <boites.json>` : l'analyse de mise en page de pdfminer
 (paramètres de pdfminer à `all_texts=True` — ses défauts, plus le texte des figures où vivent les encadrés) rend
 boîtes et lignes avec leurs spans typographiques ; `scripts/raw/lib/colonnes.mjs` ne fait qu'ORDONNER
@@ -354,7 +374,7 @@ deux emphases, l'occurrence n'y est pas désignée), **T** tiret cadratin perdu 
 ligne ou à sa jointure, `X Y` au `.md`), **J** joint mal fait (`X/ Y` au `.md`, là où une ligne du
 PDF finit par `X/` et la suivante s'ouvre par `Y` ; pour `X- Y`, le livre doit imprimer `X-Y`
 ailleurs). Une ligne du `.md` ne répond qu'aux lignes du PDF de SA plage de pages, bornée par
-les titres à leur place qui l'encadrent. Sites en `NNN:ligne`, avec `titreMd` (le texte EXACT du titre dans le `.md`), la
+les titres à leur place qui l'encadrent. Sites en `NNN:ligne` (numéro tel que le fichier l'écrit), avec `titreMd` (le texte EXACT du titre dans le `.md`), la
 page, la position au PDF et la ligne CIBLE ; pour tout titre à poser, `ligneTitre` (la ligne de titre
 complète : texte du `.md`, ou texte imprimé pour un S′ ; niveau et gras du FRÈRE TYPOGRAPHIQUE
 précédent — même gabarit, à sa place dans le MÊME fichier —, le suivant pour le premier du fichier ;
@@ -429,7 +449,8 @@ références (§ 4, `reanchor.mjs`) et des coordonnées citées hors `docs/raw/`
 ### Découper un livre NEUF depuis la sortie Marker
 
 Un découpeur coupe une sortie Marker **FRAÎCHE** et ne connaît rien des réparations de contenu
-faites aux `.md` : le rejouer sur un livre EN SERVICE les écraserait. Le geste rejouable sur un livre
+faites aux `.md` : le rejouer sur un livre EN SERVICE les écraserait, et `split-livre.mjs` refuse
+d'écrire dans un dossier qui porte déjà des chapitres. Le geste rejouable sur un livre
 servi est `recouper-source.mjs` (ci-dessus). Selon que le livre a ou non une structure `Source/`
 **préexistante** à réaligner :
 
@@ -447,14 +468,14 @@ servi est `recouper-source.mjs` (ci-dessus). Selon que le livre a ou non une str
   ne se recopie pas — le fichier de sortie prend le **titre imprimé** (texte de l'en-tête Marker qui a
   matché, réduit par `nomAscii`) ; si aucun en-tête n'a matché pour ce chapitre, le script **échoue**
   en le nommant (jamais un `Sans titre` écrit sous `Source/`).
-- **Livre neuf, sans structure à réaligner** : `node scripts/raw/split-livre.mjs <id> [--dry]`, le
+- **Livre neuf, sans structure à réaligner** : `node scripts/raw/split-livre.mjs <clé> [--dry]`, le
   découpeur générique — il lit l'extraction Marker sous `sortieMarkerDe(<id>)`, d'un tenant ou par
   tranches (`slices/`), puis sa LISTE DE DÉCOUPE (ci-dessus), et coupe à la LIGNE du titre
   d'ouverture **dans la page déclarée** (`couperAuxTitres`), une page pouvant porter deux sections.
   Sortie : `Source/<Livre>/NNN - Titre.md` (en-tête `*Pages PDF X*` ou `*Pages PDF X-Y*`, plage
   **COPIÉE** de la liste ; séparateurs `{N}----` retirés) + `00 - Index.md` récapitulatif. `--dry`
   n'écrit rien et **rapporte les titres d'ouverture introuvables** dans la sortie Marker — un
-  découpage réel les REFUSE, il ne devine aucune coupe.
+  découpage réel les REFUSE, comme toute ligne qu'aucun fichier ne porterait.
   `scripts/raw/split-mdg.mjs` et `scripts/raw/split-vdm.mjs` sont deux découpeurs du même patron
   **dont la liste vit encore DANS le code** (`CHAPTERS`) : leur livre n'a pas encore de fichier de
   découpe, et la garde `raw:check-source-format` le NOMME (famille `sans-decoupe`).
@@ -929,7 +950,10 @@ stock et rougit la garde — c'est ainsi qu'un geste non canonique se voit.
    `RECALÉE`** ; les trois autres se règlent à la main, au PDF. Le relevé de rappel
    (`scripts/raw/releve-rappel.json`) se rejoue de même, hors des racines par défaut :
    `--racine scripts/raw --dataset releve-rappel --cle adresse`.
-5. `node scripts/raw/anchor-fill.mjs <ABBR> --ch NN --apply` s'il reste des blocs sans folio (PDF du
+5. Un livre SANS ancre : `node scripts/raw/folio-bootstrap.mjs <clé> --apply` lit le folio imprimé (l'unique nombre
+   nu non nul de la page, à ses bords) et abandonne si l'écart page/folio n'est pas le même partout ; l'écart vrai
+   lu dans son refus se donne alors : `node scripts/raw/anchor-fill.mjs <clé> --offset <K − folio> --apply`.
+   Ensuite, `node scripts/raw/anchor-fill.mjs <ABBR> --ch NN --apply` s'il reste des blocs sans folio (PDF du
    registre SEUL, lu par pdfminer : `lib/pdf-lignes.py` puis `lib/colonnes.mjs`) : il pose des ancres
    `data-folio` **ciblées**, et saute tout candidat absent, multiple ou hors bornes. Aucune ligne ne
    bouge, aucun mot ne change ; l'ancre se pose APRÈS la marque de bloc de sa ligne (`# `, `> `,
@@ -951,17 +975,32 @@ stock et rougit la garde — c'est ainsi qu'un geste non canonique se voit.
    Le banc des têtes de page réelles, étiquetées au PDF, est `scripts/raw/lib/fixtures/tetes-de-page.json`.
 6. `npm run gates && git commit` — tout dans le même commit.
 
+### Corrections rejouables — `corriger-livre.mjs`
+
+Ce qu'aucune réparation ne sait rendre se corrige d'après la page, dans un JSON rejouable sur une découpe NEUVE du livre :
+`[{ "fichier": "NN - X.md", "avant": "…", "apres": "…", "preuve": "PDF p.N : …" }]`, `avant` présent une seule fois.
+`node scripts/raw/corriger-livre.mjs <clé> <corrections.json>`, puis `--apply`, APRÈS les autres réparations. Un mot
+ajouté que la page citée n'imprime pas, un mot perdu qu'elle imprime, un fragment introuvable : refus nommé, rien
+n'est écrit. Quand la page donne raison à la correction (mot imprimé dans une image, en-tête d'une table coupée puis
+réunie), le champ facultatif `"admis": ["mot"]` recopie les mots du refus, vérifiés à l'œil ; un mot admis qui
+n'aurait pas été refusé est lui-même un refus. En place, une correction déjà posée est dite, mais une correction sans
+`apres`, ou retouchée par une suivante, est refusée : pour tout rejouer, repartir de la découpe. Un signe changé
+(`+10` → `-10`) ou un mot déplacé n'est pas vu. Pour un livre du registre, suivre les étapes 2 à 6 ci-dessus.
+
 ### Défaut de table → geste
 
 Les tables sont là où Marker casse le plus, et une table cassée est une table **inadressable** (une
 `descRef` de cellule vise une ligne par sa CLÉ et une colonne par son EN-TÊTE). L'inventaire est
 MESURÉ et cliqueté : `node scripts/raw/check-source-tables.mjs` — une entrée par site dans
 `scripts/raw/source-tables-stock.json`, un site hors stock comme une entrée sans site sont rouges.
-Le fichier de stock est l'**INVENTAIRE** des sites mesurés ; la **dette** est le compte `à trier`
-(entrées sans `preuve`), qui décroît vers zéro. Deux gestes soldent donc un site : **corriger** le
-`.md` (le site disparaît, on retire son entrée), ou **prouver au PDF** que la forme est celle du livre
-(`"preuve": "PDF p.N : …"` + `"date"` sur l'entrée, qui RESTE — le site existe toujours, il est
-jugé). Une `preuve` vide, ou posée sur un site qui n'est plus mesuré, est rouge.
+Le fichier de stock est l'**INVENTAIRE** des sites mesurés ; la **dette** est le compte `à trier` (entrées sans
+`preuve`), qui décroît vers zéro. Deux gestes soldent donc un site : **corriger** le `.md` (le site disparaît, on
+retire son entrée), ou **prouver au PDF** que la forme est celle du livre (`"preuve": "PDF p.N : …"` + `"date"` sur
+l'entrée, qui RESTE — le site existe toujours, il est jugé). Une `preuve` vide, ou posée sur un site qui n'est plus
+mesuré, est rouge. Après une correction, le stock se régénère par
+`npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-tables.mjs`. Avec une `<clé>`, le même outil LISTE
+les tables à relire de ce seul livre, sans stock, et y ajoute `de-non-couvert` : une table tirée dont les rangées ne
+couvrent pas le dé (trou, rangée manquante ou sans fourchette).
 
 | Défaut (famille du détecteur) | À quoi ça ressemble | Geste au `.md` |
 |---|---|---|
@@ -970,7 +1009,7 @@ jugé). Une `preuve` vide, ou posée sur un site qui n'est plus mesuré, est rou
 | `donnee-en-tete` | une table dont les « en-têtes » sont `\| 81-85 \| Bouche explosée \|` | c'est la **continuation** de la table précédente coupée par un saut de page : **fusionner** les deux blocs sous les en-têtes réels |
 | `cle-de-ligne-ambigue` | deux tables d'une même section partagent la clé `01-10`, et leurs TITRES ne les séparent pas | restituer les **titres IMPRIMÉS** qui séparent les tables au livre : heading de section, ou légende `**X**` de la table (la cellule s'adresse alors dans SA table, `FragmentCellule.table`) — jamais inventer un titre |
 | `table-avalee-par-titre` | `## **BAILIFF ADVANCE SCHEME WS BS S T I Ag Dex Int WP Fel** h h h` — bandeau (gras ou nu), rangée de labels et valeurs à plat sur la ligne du titre | **restituer la table telle qu'imprimée**, à l'IMAGE de la page : bandeau → légende `**X**`, rangée de labels → en-têtes, valeurs → rangées. Une cellule **fusionnée** (pas de rowspan en GFM) voit sa valeur **répétée** sur chaque rangée qu'elle couvre — c'est de la FORME. Les paragraphes qui suivent le titre et portent la fin de la table (rangées orphelines) rentrent dans la table |
-| `schema-de-progression` | un schéma de progression dont les marqueurs des Niveaux 2 à 4 manquent (`\|  \| h \|  \|`), dont l'en-tête est imprimé sous les marqueurs, soudé (`CT<br>F<br>…`) ou débordé de texte voisin | **jamais à la main** : `node scripts/raw/reparer-schemas-de-progression.mjs <id> --apply`, qui réécrit le livre entier depuis le PDF (§ 0, « Le SCHÉMA DE PROGRESSION ») |
+| `schema-de-progression` | un schéma de progression dont les marqueurs des Niveaux 2 à 5 manquent (`\|  \| h \|  \|`), dont l'en-tête est imprimé sous les marqueurs, soudé (`CT<br>F<br>…`) ou débordé de texte voisin | **jamais à la main** : `node scripts/raw/reparer-schemas-de-progression.mjs <id> --apply`, qui réécrit le livre entier depuis le PDF (§ 0, « Le SCHÉMA DE PROGRESSION ») |
 | catégorie en mauvaise colonne | `ARMES D'HAST` en 5ᵉ colonne | la ramener en **colonne 1**, comme le bandeau intérieur du PDF — la table reste **UNE et entière**, jamais découpée en headings |
 | bandeau de titre en MAJUSCULES | `\| \| TABLEAU DES MOUVEMENTS \| \|` devant les en-têtes | **RIEN** : le parseur l'absorbe (`parseTable` → `titre`), les en-têtes réels remontent tout seuls |
 | `banniere-suspecte`, bandeau **non majuscule** ou d'**une seule lettre** | `\| Effet \| \|` (en-tête réel d'une table à UNE colonne), `\| A \| \|` (séparateur d'index), `\| \| \| 159 \|` (folio capté) | **trier au PDF, un par un** : en-tête réel → on n'y touche pas ; folio capté ou séparateur d'index → se retire ou se sort de la table. Jamais d'élargissement de la garde, qui sauterait un en-tête réel |
@@ -986,10 +1025,6 @@ Ce que chaque outil voit, et ce qu'il ne voit **pas** :
 | `src/data/prose-resolution.test.ts` | que toute `descRef` du dépôt rend son texte AUJOURD'HUI (empreintes comprises) | il nomme la rupture, il ne la répare pas |
 | `scripts/source/reparer-adresses.mjs` | où le texte d'origine a atterri, et le re-prouve à l'octet | il n'écrit que les `RECALÉE` — une source **réécrite** n'est pas un déplacement |
 
-Deux précédents exécutés de bout en bout : `850ae3199` (le folio 88 du livre de base restitué — la
-page du Juriste revenue à la vérité citable, la donnée suivant le livre) et `8d7465698` (20
-lignes-titres de carrières restituées au chapitre 08, `careers.json` repassé au folio imprimé).
-
 ## Piège des PDF sources faillibles
 
 Un écart entre `src/data/*.json` et la Source `.md` **n'implique pas que le JSON est faux** — les
@@ -1003,11 +1038,8 @@ sert d'arbitre — jamais comme source de la donnée affichée, qui reste recoll
 
 ## Gardes
 
-- `node scripts/raw/coverage.mjs` — couverture chapitre-par-chapitre du livre (doit atteindre ⬜0).
-- `node scripts/raw/reconcile.mjs` — Sens A (règle codée absente de l'Atlas) doit rester à 0 après
-  toute extension de `src/engine`/`src/data` qui cite le nouveau livre.
-- `node scripts/raw/reanchor.mjs` (+ `--apply`, one-shot `--remap` avant commit de la Source) —
-  citations verbatim de l'Atlas alignées sur la Source courante.
+En plus de celles des § 0 (forme), § 6 (couverture, réconciliation, ré-ancrage) et § 7 (tables, adresses) :
+
 - `npm test -- src/data/no-html-in-prose.test.ts` — aucune description collée en HTML. Son prédicat
   `HTML_TAG` vit dans `src/data/schemas/source/normalize.ts` et sert AUSSI au volet E de
   `src/data/prose-resolution.test.ts` : la prose **adressée** ne rend pas plus de HTML que la prose
@@ -1022,10 +1054,6 @@ sert d'arbitre — jamais comme source de la donnée affichée, qui reste recoll
   la plage se recale aussi à la liste de découpe du livre s'il en a une). Une page réellement partagée, texte
   des deux côtés, est légitime. L'index `00` est hors des volets entre chapitres. Seconde passe : les
   ancres sans contenu, triées au PDF (`empty-folios-perdues-stock.json`, `empty-folios-benignes-stock.json`).
-- `node scripts/raw/check-source-tables.mjs` — tables cassées du `Source/` (cinq familles, stock
-  nominatif décroissant `scripts/raw/source-tables-stock.json`) ; le geste est le tableau
-  « défaut de table → geste » du §7. `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-tables.mjs` régénère le stock après une
-  correction.
 - `node scripts/raw/check-source-puces.mjs` — la PUCE imprimée que l'extraction a rendue par le CODE
   de son glyphe d'ornement (Core Rulebook 5e : le `0` de la police `onlyskulls`, un petit crâne) :
   une liste dont au moins DEUX items consécutifs s'ouvrent par le MÊME jeton d'un seul caractère est
@@ -1039,16 +1067,15 @@ sert d'arbitre — jamais comme source de la donnée affichée, qui reste recoll
   `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-puces.mjs` régénère le stock après une correction.
 - `node scripts/raw/check-renvois.mjs` (#1393) — les renvois « page N » du texte, résolus en ADRESSE
   par `src/data/schemas/source/renvoi.ts` (niveaux `table`, `section-adjacente`, `section-englobante` — aucun
-  titre dans la clause, un seul titre du folio la CONTIENT, plusieurs → `ambigu` —, `section-phrase`, `page`),
+  titre dans la clause, un seul titre du folio la CONTIENT, plusieurs → `ambigu` —, `section-phrase`, `page`,
+  `externe` — le texte nomme un AUTRE livre du registre, la page est `{ book: <livre visé>, page }` de l'édition
+  VO, sans cible ; ses titres et sigles se déclarent au champ `titresCites` de l'entrée du livre visé dans
+  `src/data/books.json`, relevés au corpus, un titre ne désignant qu'un livre),
   pour tout livre extrait dont la `language` a ses motifs (`MOTIFS_DE_RENVOI`, construits par comptage
   du corpus — une langue neuve se mesure avant de s'y ajouter). Stock nominatif décroissant
   `scripts/raw/renvois-stock.json` : les renvois `ambigu` et `introuvable`, clé
   `slug#occ :: p.N :: rang R` de la section porteuse. Une entrée part quand son renvoi se résout ;
   `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-renvois.mjs` régénère le stock, `--lot <#N>` requis pour toute entrée neuve.
-- `node scripts/raw/check-source-format.mjs` — écart de FORME des 20 dossiers FR au format canonique
-  (sept familles, stock nominatif décroissant `scripts/raw/source-format-stock.json`) ; le geste est
-  de REJOUER la chaîne canonique sur le livre (§0), jamais une correction manuelle.
-  `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-format.mjs` régénère le stock après ce passage.
 - `node scripts/raw/check-ancres.mjs` (`npm run raw:check-ancres`) — les RENVOIS D'ANCRE des pages de
   l'Atlas : tout `](#un-titre)`, `](autre.md#un-titre)`, `](../coeur/autre.md#un-titre)` désigne une
   ancre EXISTANTE de la page visée. Refus DUR, aucun stock : l'ancre d'un titre se CALCULE
@@ -1059,8 +1086,3 @@ sert d'arbitre — jamais comme source de la donnée affichée, qui reste recoll
   le texte du lien nomme. Si aucun titre ne le porte (un `#implemente` vise un CHAMP, pas une
   section) : dans un SOMMAIRE, l'entrée annonce une section qui n'existe pas — elle part en entier ;
   dans la PROSE, le balisage de lien part et le texte reste.
-- `node scripts/source/reparer-adresses.mjs` (+ `--apply`, `--dataset <nom>`, `--depuis <ref-git>`,
-  `--racine <dossier>`, `--cle <nom>`) — adresses `descRef` recalées après une correction d'extraction ;
-  sortie 1 tant qu'une adresse reste cassée. La garde qui les JUGE est `src/data/prose-resolution.test.ts`.
-  Le relevé de rappel se recale par
-  `--racine scripts/raw --dataset releve-rappel --cle adresse` (ses adresses vivent sous `adresse`).

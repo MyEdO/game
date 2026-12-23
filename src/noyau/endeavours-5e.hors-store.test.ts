@@ -22,6 +22,7 @@ import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, poseSansEffet, jetSansEffet } from './cascade.testkit';
 import { clore, confirmerLeTestDuFlow, offreALOp, outiller, pratiquer } from './interlude.testkit';
+import { DESIGNATIONS } from './designations';
 import { walkFlow } from '../engine/flowCore';
 import { opsDeReussite, refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -47,12 +48,13 @@ const lui = (banc: Banc) => banc.getState().party[0];
 const restantes = (banc: Banc) => banc.getState().interlude!.perHero[lui(banc).id].left;
 const accordees = (banc: Banc) => banc.getState().interlude!.perHero[lui(banc).id].granted;
 
-/** L'entrée 5e jouable de forme `forme`. */
-const entree5e = (forme: (a: ActivityDef) => boolean): ActivityDef => {
-  const a = ACTIVITIES.find((x) => forme(x) && !x.blocked && offertASonEdition(x, '5e'));
-  if (!a) throw new Error('aucune entrée 5e de cette forme');
+/** L'entrée jouable de l'édition `edition`, de forme `forme`. */
+const entree = (edition: '4e' | '5e', forme: (a: ActivityDef) => boolean): ActivityDef => {
+  const a = ACTIVITIES.find((x) => forme(x) && !x.blocked && offertASonEdition(x, edition));
+  if (!a) throw new Error(`aucune entrée ${edition} de cette forme`);
   return a;
 };
+const entree5e = (forme: (a: ActivityDef) => boolean): ActivityDef => entree('5e', forme);
 
 /** Le dé de la rangée de la table `tableId` dont une op a la forme `forme`. */
 const rangeeDe = (tableId: string, forme: (o: ReturnType<typeof evenementDuJet>['ops'][number]) => boolean): number => {
@@ -211,7 +213,7 @@ describe('Commission : l’expert d’abord, un objet par Endeavour (CRB 048 l.7
     const banc = bancDe({ ...heros('soldat-5e', '5e'), expertConnu: true });
     ouvrir(banc);
     banc.actions.commanderLObjet(lui(banc).id, OBJET);
-    expect([banc.getState().pendingOrders, accordees(banc) - restantes(banc)]).toEqual([[{ genre: 'commande', heroId: lui(banc).id, trappingId: OBJET }], 1]);
+    expect([banc.getState().pendingOrders, accordees(banc) - restantes(banc)]).toEqual([[{ genre: 'commande', heroId: lui(banc).id, articleId: OBJET }], 1]);
   });
 
   it('A Useful Connection : la Commission offerte, chez l’artisan, sans expert ni Endeavour', () => {
@@ -221,11 +223,18 @@ describe('Commission : l’expert d’abord, un objet par Endeavour (CRB 048 l.7
     expect([banc.getState().pendingOrders?.length, restantes(banc)]).toEqual([1, accordees(banc)]);
   });
 
-  it('héros 4e : Passer commande n’exige aucun expert (LDB 23 l.178-184)', () => {
+  it('héros 4e : la commande attend l’expert, que Consulter un expert fait connaître (LDB 23 l.120, l.178-184)', () => {
+    const commande = entree('4e', (a) => a.resolver === 'commande');
+    const consulter = entree('4e', (a) => !!a.consultationLibre);
     const banc = bancDe(heros('soldat'));
-    ouvrir(banc);
+    ouvrir(banc, undefined, 3);
+    expect(refusDeCommande(banc.getState(), lui(banc).id, OBJET)).toEqual({ motif: 'expertRequis', qui: 'H', activite: commande.label });
+    pratiquer(banc.getState, lui(banc).id, consulter.id);
+    confirmerLeTestDuFlow(banc, true, 1);
+    const avant = restantes(banc);
     banc.actions.commanderLObjet(lui(banc).id, OBJET);
-    expect(banc.getState().pendingOrders?.length).toBe(1);
+    expect([banc.getState().pendingOrders, avant - restantes(banc), banc.getState().interlude!.perHero[lui(banc).id].activitesPrises])
+      .toEqual([[{ genre: 'commande', heroId: lui(banc).id, articleId: OBJET }], 1, [consulter.id, commande.id]]);
   });
 });
 
@@ -320,8 +329,9 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
     const banc = inventeur();
     planifier(banc, true, 1);
     const avant = toBrass(bourseOf(lui(banc)));
+    expect(DESIGNATIONS.IdDArticle.lire(banc.getState()), 'la clé que l’hôte admet').toContain(RESULTAT);
     banc.actions.commanderLObjet(lui(banc).id, RESULTAT);
     expect([avant - toBrass(bourseOf(lui(banc))), banc.getState().pendingOrders, lui(banc).craft])
-      .toEqual([INVENTER.commandeDeConstruction! * composants, [{ genre: 'commande', heroId: lui(banc).id, trappingId: RESULTAT }], undefined]);
+      .toEqual([INVENTER.commandeDeConstruction! * composants, [{ genre: 'commande', heroId: lui(banc).id, articleId: RESULTAT }], undefined]);
   });
 });

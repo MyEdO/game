@@ -1,15 +1,12 @@
 /** La halle, le marchandage et les quatre services du port. MyEdO/game#5236, #6506 */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { CAPTURES, choisirSurLaCarte, erreurs, lancer, page, polices } from './commun.mjs';
+import { CAPTURES, choisirSurLaCarte, erreurs, joueAuPilote, lancer, page, polices } from './commun.mjs';
 
-const script = fileURLToPath(new URL('./halle.ts', import.meta.url));
-const parties = JSON.parse(execFileSync(process.execPath, ['--import', 'tsx', script], { encoding: 'utf8' }));
+const parties = joueAuPilote('halle');
 const navigateur = await lancer();
 try {
-  for (const cas of ['achat', 'vente', 'port']) {
+  for (const cas of ['achat', 'vente', 'butin', 'port']) {
     const p = await page(navigateur, [1280, 720], parties[cas], '.commerce .ecran-plein');
     p.setDefaultTimeout(30000);
     const clic = (s) => p.locator(s).first().click();
@@ -50,7 +47,7 @@ try {
         assert.ok(await p.locator('.autres-gestes [data-id="brader"]').isVisible());
         await clic('[data-negoce="achat"]');
         await clic('.ouvrir-offre');
-        await p.locator('.compte [data-id$="#acheter/true"]').waitFor();
+        await p.locator('.compte [data-id*="#porteur/"]').waitFor();
         await clic('[data-negoce="vente"]');
         await capture('halle-vente');
         await redimensionner(390, 844);
@@ -61,6 +58,18 @@ try {
         await clic('.compte [data-id="vendre"]');
         await p.locator('.marchandage [data-id^="jetLancer"]').waitFor();
         await capture('acheteur');
+      } else if (cas === 'butin') {
+        await clic('[data-negoce^="vente/"]');
+        const ornements = p.getByRole('button', { name: /Ajouter.*Ornements d’or/ });
+        await ornements.click();
+        const compte = p.locator('.compte');
+        const couronnes = async () => Number((await compte.innerText()).match(/Bourse\s+(?:(\d+) CO)?/)[1] ?? 0);
+        const avant = await couronnes();
+        assert.match(await compte.innerText(), /Vendre le lot · 7 CO/);
+        await capture('vente-butin');
+        await clic('[data-id="vendre"]:enabled');
+        assert.equal(await couronnes(), avant + 7);
+        assert.equal(await ornements.count(), 0);
       } else {
         for (const { id, registre } of [
           { id: 'negoce' }, { id: 'chantier', registre: true },

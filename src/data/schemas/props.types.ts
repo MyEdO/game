@@ -47,6 +47,9 @@ import type { z } from 'zod';
 import type { EntreeDe } from './datasets';
 import type * as propsDef from './defs/props';
 
+/** Ce qui tourne un décor posé : son cap (absent = `CAP_IDENTITE_PROP`) et son biais, en degrés horaires au-delà de ce cap. */
+export interface OrientationDeDecor { facing?: Dir8; biaisDeg?: number }
+
 /**
  * Le CAP d'un décor volumique, résolu. Une entité sans `facing` vaut `S` : le défaut du monde, et le
  * CAP D'IDENTITÉ des recettes (`CAP_IDENTITE_PROP`, cf. l'en-tête de ce module) — un décor posé sans
@@ -54,7 +57,8 @@ import type * as propsDef from './defs/props';
  * La DIAGONALE est refusée, pour deux raisons MESURÉES : (1) l'empreinte est un RECTANGLE d'axes de
  * grille, et la boîte englobante d'un corps tourné de 45° enfle jusqu'à ×√2 par axe — une table 2×1 en
  * diagonale muterait 2×2 cases pour un corps qui n'en occupe vraiment aucune entière : du
- * SUR-blocage, pas du débordement ; (2) le corps ne se cuit qu'au cap cardinal (`AncrageVolume`).
+ * SUR-blocage, pas du débordement ; (2) l'écart à un cap cardinal se dit par `biaisDeg`, seule écriture
+ * d'un angle intermédiaire (`OrientationDeDecor`).
  * Le prédicat est `capDecorAdmis`, lu tel quel : `undefined` = cap refusé, que le cuiseur du monde
  * rend en billboard d'ERREUR (#877) sans lever. La chaîne : le schéma de
  * scène la refuse au parse (`schemas/defs-scenes/scene.ts`), `changePropRef` la fait retomber au cap
@@ -73,24 +77,28 @@ export function capVolumique(facing: Dir8 | undefined): Dir4 | undefined {
  */
 export const CAP_IDENTITE_PROP = 'S' as const satisfies Dir4;
 
-/**
- * CRANS de 45° horaires que le cap d'une instance fait subir à une recette, comptés DEPUIS le cap
- * d'identité. Source UNIQUE de ce décompte : la rotation de géométrie (`rotatePropLocal`) et celle du
- * cap d'un corps assis (`noyau/monde/seating.ts`, `rotateDir8(slot.facing, crans)`) tournent du MÊME
- * nombre de crans — deux décomptes divergeraient au premier changement de repère. PURE.
- */
-export const cransDepuisCapIdentite = (facing: Dir8): number =>
+/** CRANS de 45° horaires d'un cap, comptés DEPUIS le cap d'identité. PURE. */
+const cransDepuisCapIdentite = (facing: Dir8): number =>
   (DIR8_ORDER.indexOf(facing) - DIR8_ORDER.indexOf(CAP_IDENTITE_PROP) + 8) % 8;
+
+/** L'angle horaire, en radians, dont `orientation` tourne une recette depuis son cap d'identité. PURE. */
+export const angleDuDecor = ({ facing = CAP_IDENTITE_PROP, biaisDeg = 0 }: OrientationDeDecor): number =>
+  (cransDepuisCapIdentite(facing) * 45 + biaisDeg) * Math.PI / 180;
+
+/** Les crans de 45° horaires les plus proches de cet angle (`angleDuDecor`), de 0 à 7 : ce dont tourne le cap d'un corps
+ *  assis sur ce décor (`noyau/monde/seating.ts`), qui n'a que les huit caps. PURE. */
+export const cransDuDecor = (orientation: OrientationDeDecor): number =>
+  (Math.round(angleDuDecor(orientation) * 4 / Math.PI) + 8) % 8;
 
 /**
  * Rotation d'un point du repère LOCAL d'une recette vers le repère de la scène, au cap d'auteur —
- * l'UNIQUE définition de ce que `SceneEntity.facing` fait subir à une géométrie de décor (volumes,
+ * l'UNIQUE définition de ce que le cap et le biais d'une entité font subir à une géométrie de décor (volumes,
  * ancres de place, cases d'abord). Vit ici, à l'étage NEUTRE, pour être servie aussi bien au
  * builder volumique qu'à la résolution d'assise : deux copies divergeraient.
- * `CAP_IDENTITE_PROP` est l'identité ; chaque cran vaut 45° horaires. PURE.
+ * `CAP_IDENTITE_PROP` sans biais est l'identité ; chaque cran vaut 45° horaires. PURE.
  */
-export function rotatePropLocal(x: number, y: number, facing: Dir8): [number, number] {
-  const a = cransDepuisCapIdentite(facing) * Math.PI / 4;
+export function rotatePropLocal(x: number, y: number, orientation: OrientationDeDecor): [number, number] {
+  const a = angleDuDecor(orientation);
   return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
 }
 
@@ -408,18 +416,18 @@ const empreintesDerivees = new WeakMap<PropVolumeRecipe, WeakMap<readonly PropSe
  * décor à recette est `capDecorAdmis`, tenu par le schéma de scène, le validateur et l'émetteur
  * (`capVolumique`) ; une empreinte qui lèverait ferait tomber la MARCHABILITÉ d'une scène fautive,
  * donc l'éditeur où l'auteur doit justement lire l'erreur.
- * PURE (mémoïsée par identité de recette, cap et échelle).
+ * PURE (mémoïsée par identité de recette, angle et échelle).
  */
-export function empreinteDeriveeDuProp(prop: PropData, facing: Dir8, mpt: number): { w: number; h: number } {
+export function empreinteDeriveeDuProp(prop: PropData, orientation: OrientationDeDecor, mpt: number): { w: number; h: number } {
   let parPlaces = empreintesDerivees.get(prop.volume);
   if (!parPlaces) { parPlaces = new WeakMap(); empreintesDerivees.set(prop.volume, parPlaces); }
   const places = prop.seatSlots ?? SANS_PLACES;
   let parCap = parPlaces.get(places);
   if (!parCap) { parCap = new Map(); parPlaces.set(places, parCap); }
-  const cle = `${facing}|${mpt}`;
+  const cle = `${angleDuDecor(orientation)}|${mpt}`;
   const connue = parCap.get(cle);
   if (connue) return connue;
-  const corps = emprisePlanTournee(prop, facing, (primitive) => !placeAssiseDe(prop, primitive));
+  const corps = emprisePlanTournee(prop, orientation, (primitive) => !placeAssiseDe(prop, primitive));
   // LE site de conversion mètres → cases de ce module (#1507, déclaré par `noyau/monde/echelle-de-scene.test.ts`).
   const enCases = (metres: number): number => Math.max(1, Math.ceil(metres / mpt - 1e-9));
   const val = corps ? { w: enCases(corps.x1 - corps.x0), h: enCases(corps.y1 - corps.y0) } : UNE_CASE;
@@ -427,15 +435,15 @@ export function empreinteDeriveeDuProp(prop: PropData, facing: Dir8, mpt: number
   return val;
 }
 
-/** Emprise AU PLAN des primitives `retenue` d'une recette tournée au cap `facing`, en mètres autour de l'ancre,
+/** Emprise AU PLAN des primitives `retenue` d'une recette tournée à `orientation`, en mètres autour de l'ancre,
  *  mesurée sur `polygonesDePrimitive` ; `undefined` sans primitive retenue. PURE. */
-export function emprisePlanTournee(prop: PropData, facing: Dir8, retenue: (p: PropPrimitive) => boolean): { x0: number; x1: number; y0: number; y1: number } | undefined {
+export function emprisePlanTournee(prop: PropData, orientation: OrientationDeDecor, retenue: (p: PropPrimitive) => boolean): { x0: number; x1: number; y0: number; y1: number } | undefined {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (const primitive of prop.volume.primitives) {
     if (!retenue(primitive)) continue;
     for (const poly of polygonesDePrimitive(primitive))
       for (const s of poly) {
-        const [rx, ry] = rotatePropLocal(s.xM, s.yM, facing);
+        const [rx, ry] = rotatePropLocal(s.xM, s.yM, orientation);
         x0 = Math.min(x0, rx); x1 = Math.max(x1, rx);
         y0 = Math.min(y0, ry); y1 = Math.max(y1, ry);
       }
@@ -448,9 +456,9 @@ export function emprisePlanTournee(prop: PropData, facing: Dir8, retenue: (p: Pr
  * consommateurs de cases (walkability, Ligne de Vue, lumière, halo) : le CORPS tourné de sa recette ;
  * un type que le catalogue ne résout pas (#877) n'occupe que sa case. PURE.
  */
-export function empreinteDuProp(prop: PropData | undefined, facing: Dir8 | undefined, mpt: number): { w: number; h: number } {
+export function empreinteDuProp(prop: PropData | undefined, orientation: OrientationDeDecor, mpt: number): { w: number; h: number } {
   if (!prop) return UNE_CASE;
-  return empreinteDeriveeDuProp(prop, facing ?? CAP_IDENTITE_PROP, mpt);
+  return empreinteDeriveeDuProp(prop, orientation, mpt);
 }
 
 /**
@@ -467,22 +475,21 @@ export function offsetAncre(foot?: { w: number; h: number }): { x: number; y: nu
  *  axe du monde, de -1 (plaqué à l'ouest, au nord) à +1 (à l'est, au sud) ; 0 = centré. */
 export interface Calage { x: number; y: number }
 
-/** Le JEU LIBRE d'un décor au cap `facing` à l'échelle `mpt`, en mètres par axe du monde : de combien son corps peut
+/** Le JEU LIBRE d'un décor tourné à `orientation` à l'échelle `mpt`, en mètres par axe du monde : de combien son corps peut
  *  glisser de chaque côté du centre de son empreinte sans en sortir, sièges COMPRIS (un tabouret ne passe pas le mur).
  *  Chaque intervalle contient 0, si bien qu'un corps qui déborde déjà reste centré. PURE. */
-function jeuLibre(prop: PropData | undefined, facing: Dir8 | undefined, mpt: number): { x: readonly [number, number]; y: readonly [number, number] } {
-  const cap = facing ?? CAP_IDENTITE_PROP;
-  const corps = prop && emprisePlanTournee(prop, cap, () => true);
+function jeuLibre(prop: PropData | undefined, orientation: OrientationDeDecor, mpt: number): { x: readonly [number, number]; y: readonly [number, number] } {
+  const corps = prop && emprisePlanTournee(prop, orientation, () => true);
   if (!corps) return { x: [0, 0], y: [0, 0] };
-  const { w, h } = empreinteDuProp(prop, cap, mpt);
+  const { w, h } = empreinteDuProp(prop, orientation, mpt);
   const borne = (demi: number, a: number, b: number) => [Math.min(0, -demi - a), Math.max(0, demi - b)] as const;
   return { x: borne(w * mpt / 2, corps.x0, corps.x1), y: borne(h * mpt / 2, corps.y0, corps.y1) };
 }
 
 /** Le DÉCALAGE de l'ancre d'un décor depuis le centre de son empreinte, en cases, que son `calage` dit. PURE. */
-export function decalageDuCalage(prop: PropData | undefined, facing: Dir8 | undefined, mpt: number, calage: Calage | undefined): { x: number; y: number } {
+export function decalageDuCalage(prop: PropData | undefined, orientation: OrientationDeDecor, mpt: number, calage: Calage | undefined): { x: number; y: number } {
   if (!calage) return { x: 0, y: 0 };
-  const jeu = jeuLibre(prop, facing, mpt);
+  const jeu = jeuLibre(prop, orientation, mpt);
   // LE site de conversion mètres → cases du calage (#1507, déclaré par `noyau/monde/echelle-de-scene.test.ts`).
   const axe = (c: number, [lo, hi]: readonly [number, number]) => (c >= 0 ? c * hi : -c * lo) / mpt;
   return { x: axe(calage.x, jeu.x), y: axe(calage.y, jeu.y) };
@@ -490,8 +497,8 @@ export function decalageDuCalage(prop: PropData | undefined, facing: Dir8 | unde
 
 /** Le CALAGE qui pose l'ancre d'un décor au `decalage` voulu (cases, depuis le centre de son empreinte), borné à son
  *  jeu libre : l'inverse de `decalageDuCalage`. PURE. */
-export function calageDuDecalage(prop: PropData | undefined, facing: Dir8 | undefined, mpt: number, decalage: { x: number; y: number }): Calage {
-  const jeu = jeuLibre(prop, facing, mpt);
+export function calageDuDecalage(prop: PropData | undefined, orientation: OrientationDeDecor, mpt: number, decalage: { x: number; y: number }): Calage {
+  const jeu = jeuLibre(prop, orientation, mpt);
   const axe = (cases: number, [lo, hi]: readonly [number, number]) => {
     const m = cases * mpt;
     return m >= 0 ? (hi > 0 ? Math.min(1, m / hi) : 0) : (lo < 0 ? Math.max(-1, -m / lo) : 0);
@@ -510,13 +517,12 @@ function dansLePolygone(x: number, y: number, poly: readonly (readonly [number, 
   return dedans;
 }
 
-/** La hauteur, en mètres depuis son pied, du DESSUS d'un décor au cap `facing` à l'aplomb du point `(xM, yM)` (mètres
+/** La hauteur, en mètres depuis son pied, du DESSUS d'un décor tourné à `orientation` à l'aplomb du point `(xM, yM)` (mètres
  *  depuis son ancre, repère du monde) : le sommet de sa primitive la plus haute à cet aplomb, quand ce sommet y est une face
  *  horizontale (`polygonesDePrimitive`), celle d'une caisse ou d'un cylindre debout. `undefined` sous un sommet qui n'est
  *  pas plat (couvercle bombé, faîte) ou hors du décor. PURE. */
-export function dessusSous(prop: PropData | undefined, facing: Dir8 | undefined, xM: number, yM: number): number | undefined {
-  const cap = facing ?? CAP_IDENTITE_PROP;
-  const contient = (poly: readonly PropPoint3[]) => dansLePolygone(xM, yM, poly.map((s) => rotatePropLocal(s.xM, s.yM, cap)));
+export function dessusSous(prop: PropData | undefined, orientation: OrientationDeDecor, xM: number, yM: number): number | undefined {
+  const contient = (poly: readonly PropPoint3[]) => dansLePolygone(xM, yM, poly.map((s) => rotatePropLocal(s.xM, s.yM, orientation)));
   let haut: { h: number; plat: boolean } | undefined;
   for (const primitive of prop?.volume.primitives ?? []) {
     const faces = polygonesDePrimitive(primitive);
@@ -563,19 +569,18 @@ export const caseDe = (x: number, y: number): { x: number; y: number } => ({ x: 
  *    est paire, et deux places symétriques recevraient des abords asymétriques.
  * PURE.
  */
-export function placesLocalesDuProp(prop: PropData | undefined, facing: Dir8 | undefined, mpt: number, calage?: Calage): PlaceLocale[] {
+export function placesLocalesDuProp(prop: PropData | undefined, orientation: OrientationDeDecor, mpt: number, calage?: Calage): PlaceLocale[] {
   const slots = prop?.seatSlots ?? [];
   if (!slots.length) return [];
-  const cap = facing ?? CAP_IDENTITE_PROP;
-  const milieu = offsetAncre(empreinteDuProp(prop, cap, mpt));
-  const decalage = decalageDuCalage(prop, cap, mpt, calage);
+  const milieu = offsetAncre(empreinteDuProp(prop, orientation, mpt));
+  const decalage = decalageDuCalage(prop, orientation, mpt, calage);
   const centre = { x: milieu.x + decalage.x, y: milieu.y + decalage.y };
   return slots.map((slot) => {
     // LE site de conversion mètres → cases des places (#1507, déclaré par `noyau/monde/echelle-de-scene.test.ts`).
-    const [ax, ay] = rotatePropLocal(slot.anchor.xM / mpt, slot.anchor.yM / mpt, cap);
+    const [ax, ay] = rotatePropLocal(slot.anchor.xM / mpt, slot.anchor.yM / mpt, orientation);
     const ancre = { x: centre.x + ax, y: centre.y + ay };
     const siege = caseDe(ancre.x, ancre.y);
-    const [px, py] = rotatePropLocal(slot.approach.x, slot.approach.y, cap);
+    const [px, py] = rotatePropLocal(slot.approach.x, slot.approach.y, orientation);
     return { slot, ancre, siege, abord: caseDe(siege.x + px, siege.y + py) };
   });
 }
@@ -661,8 +666,8 @@ export function validatePropCatalog(entries: readonly PropData[], mpt: number): 
     // L'empreinte se MESURE sur la géométrie : une primitive sans géométrie (axe inconnu, cote non
     // finie) n'en a pas, et son diagnostic est déjà rendu.
     if (formes.some((forme) => !forme.mesurable)) continue;
-    const { w, h } = empreinteDuProp(prop, CAP_IDENTITE_PROP, mpt);
-    for (const { slot, siege, abord } of placesLocalesDuProp(prop, CAP_IDENTITE_PROP, mpt)) {
+    const { w, h } = empreinteDuProp(prop, { facing: CAP_IDENTITE_PROP }, mpt);
+    for (const { slot, siege, abord } of placesLocalesDuProp(prop, { facing: CAP_IDENTITE_PROP }, mpt)) {
       const key = `${abord.x},${abord.y}`;
       const siegeKey = `${siege.x},${siege.y}`;
       // AMBIGUÏTÉ D'ABORD — une case d'abord qui dessert DEUX SIÈGES DISTINCTS ne dit plus où l'on

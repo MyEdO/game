@@ -12,6 +12,7 @@ import {
   verser,
   type Difficulty,
   type LigneDeModificateur,
+  type ContexteDeTest,
   type LigneDeSource,
   type ModificateursDuTest,
 } from './types';
@@ -40,7 +41,8 @@ import { traumaSkillPenalty, traumaSkillPenaltyParts, passiveSkillSum, passiveSk
 import type { FormuleSansTirage, GameOp, PairedSense } from './ops';
 import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
-import { evalCondition, type ConditionCtx, type FlowTest } from './flowCore';
+import type { MenaceId } from './menace';
+import { evalCondition, type Condition, type ConditionCtx, type FlowTest } from './flowCore';
 import { valeurSansTirage } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
@@ -48,6 +50,7 @@ import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psy
 import { maxBy } from './pick';
 import { nomDe } from './nom';
 import { caracteristiqueSubstituee } from './traits/dispatch';
+import { effetsAgissants } from './suspension';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
  *  règle ↔ compétence ↔ Caractéristique vit ENTIÈREMENT sur l'entrée de `skills.json`
@@ -112,7 +115,7 @@ export function testValue(
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const base = effectiveChar(c, ck, cat);
   const states = testStatePenalty(c, skill, { sense, disease, contexte, characteristic: ck }, cat);
-  const traumaSkill = traumaSkillPenalty(c, skill, sense, cat); // séquelle permanente (fracture Langue l.300 ; Surdité l.363)
+  const traumaSkill = traumaSkillPenalty(c, skill, sense, cat); // LDB 18 l.200-202, l.259, l.277
   // Passifs INTRINSÈQUES d'élément (Σ), tous via le collecteur unifié : compétence nommée + port d'armure
   // (`passiveSkillSum` : Groin poilu +10 Pistage, −N% en X du port d'armure) + mods de Test char-qualifiés
   // (`passiveTestMod` : mutation Visage inversé −20 Soc, objet Laid −Soc).
@@ -154,7 +157,7 @@ export const cleDuTeste = (teste: TestDesigne): string => (teste.skill ? refKey(
 /** La voie de Test que désigne la clé `cle` (`cleDuTeste`). */
 export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { characteristic: cle } : { skill: parseRefKey(cle) });
 
-export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'groupes'> & Pick<FlowTest, 'modificateurs'> & Pick<ConditionCtx, 'monde'>;
+export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'groupes'> & Pick<FlowTest, 'modificateurs' | 'menace'> & Pick<ConditionCtx, 'monde'>;
 
 /** Le membre de `membres` à la plus faible, ou à la meilleure valeur de Test au `sujet` (`testValue`), selon `sens`, le
  *  premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.273 */
@@ -259,7 +262,7 @@ export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catal
 
 /** Un effet `competenceDeBase` rend-il la Compétence `skill` (id) de Base au porteur ? Lustria 86 l.82 */
 export function deBaseParEffet(c: Pick<Combatant, 'activeEffects'>, skill: string): boolean {
-  return (c.activeEffects ?? []).some((e) => e.competenceDeBase === skill);
+  return effetsAgissants(c).some((e) => e.competenceDeBase === skill);
 }
 
 /** Qui peut TENTER un Test ACTIF — le mener, le soutenir, s'y porter candidat. LDB 09 l.30, LDB 16 l.113.
@@ -356,7 +359,7 @@ function caracteristiqueDuSujet({ skill, characteristic }: SujetDuJet, cat: Cata
  *  (`ActiveEffect.chanceInterdite`) ; sans `sujet`, la dépense n'est pas celle d'un Test. Lustria 83 l.126 ; CRB 047 l.77 */
 export function chanceInterdite(c: Combatant, sujet: SujetDuJet | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   const car = sujet && caracteristiqueDuSujet(sujet, cat);
-  return (c.activeEffects ?? []).some((e) => e.chanceInterdite === 'toute' || (car !== undefined && e.chanceInterdite === car));
+  return effetsAgissants(c).some((e) => e.chanceInterdite === 'toute' || (car !== undefined && e.chanceInterdite === car));
 }
 
 /** Le Test au choix où `actor` a la plus forte valeur, parmi ceux qu'il peut tenter (`peutTenter`), et cette valeur ;
@@ -526,6 +529,12 @@ export interface OptionsDuGroupe {
   /** Qui peut mener ou jeter seul le Test au lieu de qui possède sa Compétence (`possesses`), la mise hors d'action
    *  restant exclue ; les aidants n'en dépendent pas (`aidantsEligibles`). LDB 46 l.156 ; LDB 85 l.205-207 */
   tenter?: (c: Combatant) => boolean;
+  /** Ce qui décide les sources d'Avantage de chaque membre, que sa chance compte : le contexte du Test et ses Conditions
+   *  (`sourcesDAvantage`), et les sources que sa ligne lui déclare. CRB 024 l.50-54 ; CRB 021 l.5 */
+  contexte?: ContexteDeTest;
+  menace?: MenaceId;
+  whenHolds?: (cond: Condition) => boolean;
+  sources?: (c: Combatant) => readonly LigneDeSource[];
 }
 
 /** Une voie d'un Test au choix : le Test, la Difficulté qui lui est propre pour chaque jeteur (sans elle, celle de tout le

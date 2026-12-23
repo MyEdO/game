@@ -33,6 +33,8 @@ donc une ref de l'Atlas pointe le **même** endroit que le code.
 | **PDTP** | T3 — Prétirés | `Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Pretires/` | Deux prétirés (Erina Eberhauer, Golthog) |
 | **LRC** | T4 — Le Rat Cornu | `Warhammer v4 - 4.0 Le Rat Cornu/` | Scénario (L'Ennemi Intérieur, tome 4) |
 | **LRCC** | T4 — Compagnon | `Warhammer v4 - 4.0 Le Rat Cornu Compagnon/` | Skavens (histoire, clans, arsenal, magie, bestiaire), carrière Brise-fer, Croc Jaune, Montagnes du Milieu, aventures |
+| **EER** | T5 — L'Empire en Ruine | `Warhammer v4 - 5.0 L'Empire en Ruine/` | Scénario (L'Ennemi Intérieur, tome 5) ; par passage : créatures et profils génériques, Traits, objets, runes, sorts, dirigeable, *Le Carroburg* |
+| **EERC** | T5 — Compagnon | `Warhammer v4 - 5.0 L'Empire en Ruine Compagnon/` | Clan Jabo'fou, Ostlanders impériaux, Nordland, Changelin, aventures ; par passage : créatures, Traits, objets, sorts |
 | **ACE** | Aldorf, la Couronne de l'Empire | `Warhammer v4 - Aldorf la Couronne de l'Empire/` | Objets magiques, gangs, règles de cadre |
 | **AU1** | Aventures à Ubersreik | `Warhammer v4 - Aventures a Ubersreik/` | Contenu de cadre (peu de règles de combat) |
 | **AU2** | Aventures à Ubersreik II | `Warhammer v4 - Aventures a Ubersreik II/` | Scénario (aventures à Ubersreik), duché de Roche noire |
@@ -48,9 +50,30 @@ donc une ref de l'Atlas pointe le **même** endroit que le code.
 | **VDM** | Les Vents de Magie (*Winds of Magic*) | `Warhammer v4 - Les Vents de Magie/` | Magie des 8 Collèges : règles d'incantation révisées + rituels, sorts par domaine, carrières de sorcier, artefacts magiques, créatures magiques (élémentaires/familiers), sites & lignes de force |
 | **CRB** | Warhammer Fantasy Roleplay *5th Edition* — **VO** | `Warhammer Fantasy Roleplay 5e Core Rulebook/` | Cœur des règles de la 5e édition : création de personnage, classes & carrières, compétences & talents, règles générales et de combat, entre-aventures, religion & miracles, magie, direction de jeu, Reikland, équipement, bestiaire |
 | **ADE3** | *Archives of the Empire, Volume III* — **VO** (système manquant, #5064) | `Archives of the Empire - Volume III/` | Entreprises : fondation, créanciers, Expansion, Événements, gangs criminels et guerres de territoire |
-| **DSLF** | *Deft Steps, Light Fingers* — **VO** (système manquant, #5064) | `Deft Steps Light Fingers/` | Crime organisé : diriger un gang, guerre des gangs |
+| **DSLF** | *Deft Steps, Light Fingers* — **VO** (système manquant, #5064) | `Deft Steps Light Fingers/` | Crime organisé : diriger un gang, guerre des gangs · Chasse, chiens et faucons |
 | **Lustria** | *Lustria* — **VO** (système manquant, #5064) | `Lustria/` | Campagne en Lustrie : exploration et pillage des cités-temples, colonies |
 | **TT** | *Tribes and Tribulations* — **VO** (système manquant, #6005) | `Tribes and Tribulations/` | Orcs, Gobelins, Ogres et Trolls : gabarits de créature (Soldat, Tirailleur, Élite, Chef, Seigneur de guerre, Chaman), montures, tribus, magie Waaagh!, Némésis |
+| **HEPG** | *High Elf Player's Guide* — **VO** (#5400) | `High Elf Player's Guide/` | Haute Magie, prêtres elfes, yenlui, obsessions et rêves, elfes anciens, danse de l'épée, intrigue ; carrières, origines, armurerie, navires |
+| **DPG** | *Dwarf Player's Guide* — **VO** (#5400) | `Dwarf Player's Guide/` | forge runique, Rancunes, carrières et origines naines, artillerie, engins à vapeur, aéronefs, submersibles |
+| **Salzenmund** | *Salzenmund: City of Salt & Silver* — **VO** (#5400) | `Salzenmund - City Of Salt & Silver/` | mine, contrebande, carrière de contrebandier, esprits du Laurelorn |
+| **LSS** | *Lords of Stone and Steel* — **VO** (#5400) | `Lords of Stone and Steel/` | exploration souterraine, état des tunnels, combat souterrain, Activités naines, tatouages |
+| **TOS** | *Temple of Spite* — **VO** (#5400) | `Temple of Spite/` | magie noire elfique, Dons de Khaine, navires tirés par une bête ; bestiaire et équipement elfes noirs |
+| **SWC** | *Sea Wardens of Cothique* — **VO** (#5400) | `Sea Wardens of Cothique/` | char de guerre en combat ; bestiaire d'Ulthuan |
+| **TAV** | *Taverns of the Old World* — **VO** (#5400) | `Taverns of the Old World/` | générateur de taverne |
+| **HOW** | *Hirelings of the Old World* — **VO** (#5400) | `Hirelings of the Old World/` | Activité confiée à un mercenaire, tarifs, profils |
+| **GMB** | *GM Screen Booklet* — **VO** (#5400) | `GM Screen Booklet/` | Statut d'un lieu, mort héroïque, Motivations |
+| **EW** | *The Emperor's Wrath* — **VO** (#5400) | `The Emperor's Wrath/` | tank à vapeur |
+| **SYL** | *Sylvania: The Cursed County* — **VO** (#5400) | `Sylvania - The Cursed County/` | donnée seule : créatures, armes, bateaux, tables de voyage |
+| **FOH** | *Forest of Hate* — **VO** (#5400) | `Forest of Hate/` | donnée seule : créatures, herbes, maladie |
+| **CCF** | *The Corsairs of Captain Flariel* — **VO** (#5400) | `The Corsairs of Captain Flariel/` | donnée seule : créatures et objets |
+| **TNP** | *The Night Parade* — **VO** (#5400) | `The Night Parade/` | donnée seule : créatures et objets |
+| **WBM** | *The Warband of Bayl of Many Eyes* — **VO** (#5400) | `The Warband of Bayl of Many Eyes/` | donnée seule : gabarits du Chaos, Destrier du Chaos, Marque de Nurgle |
+| **AU3** | *Ubersreik Adventures III* — **VO** (#5400) | `Ubersreik Adventures III/` | scénarios ; donnée par passage |
+| **FOB** | *Feast of Blood* — **VO** (#5400) | `Feast of Blood/` | scénario ; donnée par passage |
+| **SHP** | *Skarok and a Hard Place* — **VO** (#5400) | `Skarok and a Hard Place/` | scénario ; donnée par passage |
+| **SKC** | *Skeleton Crew* — **VO** (#5400) | `Skeleton Crew/` | scénario ; donnée par passage |
+| **SOM** | *Spirit of Mondstille* — **VO** (#5400) | `Spirit of Mondstille/` | scénario ; donnée par passage |
+| **RM** | *Reikland Miscellanea* — **VO** (#5400) | `Reikland Miscellanea/` | recueil de livrets déjà au registre : aucune donnée ne le cite |
 
 > **Règle 1 du projet** : toute règle vient de ces livres ; en cas de doute, **lire le `.md` et citer**.
 > Les tomes/suppléments sont des **sources de règles** (leur donnée mécanique = RAW) ; seule leur prose

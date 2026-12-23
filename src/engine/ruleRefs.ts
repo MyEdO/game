@@ -181,6 +181,9 @@ export const TESTS_DE_REGLE = {
   corrompu: ['contenir'],
   'temps-de-voyage': ['marche-forcee'],
   'bras-de-fer-en-ville': ['initier', 'tenir-tete'],
+  'chasse-a-l-homme': ['sommer', 'sommer-sous-termes-favorables', 'refuser-de-se-rendre', 'poursuivre', 'fuir'],
+  'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
+  detroussement: ['menacer', 'tenir-bon'],
   'traitement-des-maladies': ['protection-du-soignant'],
   'creation-d-artefact': ['enchanter', 'achever-la-magie', 'achever-l-ouvrage'],
 } as const satisfies Partial<Record<IdsParEspace['regles.json'], readonly string[]>>;

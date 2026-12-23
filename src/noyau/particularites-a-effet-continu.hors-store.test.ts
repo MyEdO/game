@@ -15,7 +15,7 @@ import { CHAR_KEYS, montantDe, type Combatant, type Difficulty, type ItemInstanc
 import { tableTotale } from '../lib/tableTotale';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
-import { fireClockTriggers } from './clockHooks';
+import { fireWakeTriggers } from './clockHooks';
 import { runCombatFlow } from './combat/triggeredTest';
 import { applySurprise, attackEnv, castNearCorruption, defenseEnv, etatDeTourNeuf } from './combatFlow';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie } from './index';
@@ -91,7 +91,7 @@ describe.each(jumelles('runes-naines'))('%s : la Discrétion un cran plus dure (
 describe('un cran de Difficulté compte aussi au Test qu’un effet jette d’office (l.160)', () => {
   const flow = { kind: 'test', test: { skill: { id: 'discretion' }, difficulty: 'intermediaire', label: 'Se glisser' },
     reussite: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } }, echec: { kind: 'sequence', etapes: [] } };
-  const cat = catalogueAvec({ 'qualities.json': [...fixtures, { ...fixtures[0], id: 'glissante-fx', passive: undefined, effects: [{ trigger: 'onDayStart', on: 'soi', flow }] }] } as never, { regles: {}, coeur: '4e' });
+  const cat = catalogueAvec({ 'qualities.json': [...fixtures, { ...fixtures[0], id: 'glissante-fx', passive: undefined, effects: [{ trigger: 'onWake', on: 'soi', flow }] }] } as never, { regles: {}, coeur: '4e' });
   /** Le plus haut d100 qui réussit la Discrétion du porteur, jetée par `jeter`. */
   const seuil = (jeter: (banc: Banc) => void, ...qualites: string[]) => {
     const reussit = (d100: number) => {
@@ -104,7 +104,7 @@ describe('un cran de Difficulté compte aussi au Test qu’un effet jette d’of
   };
   it.each([
     ['en combat', (banc: Banc) => runCombatFlow({ get: banc.getState, set: banc.setState, target: lu(banc, 'e'), caster: lu(banc, 'e'), label: 'Fixture' }, flow as never)],
-    ['à l’horloge', (banc: Banc) => { fireClockTriggers(banc.getState, 'onDayStart', { rng: battleRng() }, [lu(banc, 'e')]); }],
+    ['au réveil', (banc: Banc) => { fireWakeTriggers(banc.getState, { rng: battleRng() }, [lu(banc, 'e')]); }],
   ])('%s', (_, jeter) => {
     expect([seuil(jeter), seuil(jeter, 'runes-naines-fx')]).toEqual([40, 30]);
   });
@@ -241,7 +241,10 @@ describe('la malepierre portée expose une fois par jour (l.166, l.183)', () => 
     expect([pendingCorruption!, ...corruptionQueue].map((p) => p.heroId)).toEqual(['h', 'h2']);
   });
   it.each([...mineure, ...moderee])('%s dans le groupe : le Sort se lance près d’une source de Corruption (LDB 46 l.89)', (qualite) => {
-    const pres = (...qualites: string[]) => castNearCorruption(enRoute([heros(CAT_4E, [epee('nue'), epee('m', ...qualites)])]).getState);
+    const pres = (...qualites: string[]) => {
+      const banc = enRoute([heros(CAT_4E, [epee('nue'), epee('m', ...qualites)])]);
+      return castNearCorruption(banc.getState, lu(banc));
+    };
     expect([pres(), pres(qualite)]).toEqual([false, true]);
   });
 });

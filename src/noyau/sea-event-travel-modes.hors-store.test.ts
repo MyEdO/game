@@ -52,7 +52,7 @@ describe('le délai de l’événement de bord hors des jours de mer détaillés
     const get = banc.getState;
     const h = get().party[0];
     h.infectionsDePlaie = 1;
-    banc.setState({ vessel: { ...get().vessel!, manann: { score: 1000, applied: [] }, waterLitres: 1000 } });
+    banc.setState({ vessel: { ...get().vessel!, jauges: { 'humeur-de-manann': { score: 1000 } }, waterLitres: 1000 } });
     const debut = get().gameTime;
     get().partirEnVoyage('mer', 'mer', { fast: true });
     const jours = get().travelPlan!.sea!.fast!.days;

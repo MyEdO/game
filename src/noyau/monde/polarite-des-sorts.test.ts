@@ -73,7 +73,7 @@ const OPPOSE_GARDE = sort('oppose-garde', {
 });
 
 const scene = emptyScene('scene-test', 20, 20, CAT);
-const castable = (data: SpellData): CastableSpell => ({ id: data.id, data, cn: 0, range: 20, shape: 'single', landProb: 1, focusState: 'none', active: false });
+const castable = (data: SpellData): CastableSpell => ({ id: data.id, data, cn: 0, range: 20, shape: 'single', landProb: () => 1, focusState: 'none', active: false });
 function tour(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnInput>): EnemyTurnInput {
   return { enemy, heroes, scene, catalogue: CAT, env: { blocked: new Set(heroes.map((h) => `${h.pos!.x},${h.pos!.y}`)) }, movement: enemy.movement, manoeuvresSurSoiOffertes: [], spells: [], ...extra };
 }

@@ -68,7 +68,7 @@ describe('Câblage — axe Dégâts de la Surincantation VDM, Carreau, chemin de
     const { enemy: enemy2 } = setup();
     const before2 = enemy2.wounds.current;
     banc.getState().jetRegler('incantation', 'surincantationDegats', 3);
-    expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 0, damage: 3 });
+    expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 0, damage: 3, option: 0 });
     banc.getState().jetValider('incantation');
     const after2 = banc.getState().battle!.combatants.find((c) => c.id === enemy2.id)!.wounds.current;
     // missileOvercastDamageBonus('arcane', 3) === 3 (palier 3 du Tableau, VDM 02 l.207-215).

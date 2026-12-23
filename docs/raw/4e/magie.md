@@ -28,6 +28,7 @@
 - [Influences Malfaisantes (le « 8 »)](#influences-malfaisantes-le--8-)
 - [Tableau des Incantations Imparfaites Mineures (d100 verbatim)](#tableau-des-incantations-imparfaites-mineures-d100-verbatim)
 - [Tableau des Incantations Imparfaites Majeures (d100 verbatim)](#tableau-des-incantations-imparfaites-majeures-d100-verbatim)
+- [Tableau Magie sauvage (d100 verbatim)](#tableau-magie-sauvage-d100-verbatim)
 - [Focalisation (Test étendu)](#focalisation-test-étendu)
 - [Focalisation Critique](#focalisation-critique)
 - [Maladresse de Focalisation](#maladresse-de-focalisation)
@@ -227,6 +228,10 @@ totale* (`LDB 46 l.31`) ne retire pas le NI : un Sort que le jet a lancé garde 
 (augmenté des dizaines du lancer sous `VDM 02 l.55`) ; un Sort qu'elle seule lance n'a aucun pas. Un Sort
 dissipé (`LDB 46 l.156`) n'a aucun pas. La Focalisation sous `magie-vdm-incantation`
 (`VDM 02 l.133`, `l.137` : NI réduit de la réserve) n'est pas encore ce calcul : écart suivi depuis #3059.
+Une clause « par +N DR » ou « si vous obtenez +N DR » de la description (`LDB 47 l.17`, `LDB 42 l.13`)
+est l'**option du Sort** : en donnée, `de: 'option'` sur son échelle ou son palier. Le lanceur lui alloue des DR du même
+surplus, par crans (`cransDOption`, `src/engine/overcast.ts`). Une formule « + DR » ou « pour chaque
+DR au Test d'Incantation » lit le DR total.
 Le surplus se répartit librement entre les axes (même axe répétable). L'EFFET d'un pas **dépend de la
 source** :
 
@@ -243,7 +248,7 @@ un Miracle « Vous » porte les deux, `LDB 42 l.11`) ; la ZdE centrée sur le la
 restent extensibles ; toute Durée chiffrée (Rounds, minutes, heures) se prolonge, pas une Durée
 Instantané, absente ou « Spécial » ; pas de ZdE sur un sort sans ZdE ; Cible « **Spécial** » → pas de
 cibles supplémentaires (`LDB 47 l.28`). Prédicat unique `overcastAxesFor` (`src/engine/overcast.ts`),
-budget unique `castOvercastBudget` (`src/engine/magic.ts`) : la modale et le noyau les lisent.
+surplus et budget uniques `castOvercastSurplus`, `castOvercastBudget` (`src/engine/magic.ts`) : la modale et le noyau les lisent.
 
 > **Verbatim Sort** (`LDB 47 l.15`) : « Pour chaque +2 DR que vous obtenez à un Test d'Incantation, vous
 > pouvez ajouter une valeur de Portée, de Zone d'Effet, de Durée ou de Cible égale à la valeur initiale
@@ -330,6 +335,34 @@ Incanter à proximité d'une **source de Corruption** (voir LDB 19) rend le cont
 **Implémente :** [État calculé](../implemente.generated.md#4emagietableau-des-incantations-imparfaites-majeures-d100-verbatim)
 
 > **Note :** La table de la **Colère des dieux** (prières, LDB 40 l.52-101) est implémentée dans `src/data/miscast.json` (table `miscast-colere`, lue par `src/engine/miscast.ts`) mais appartient au domaine **Religion** → voir `religion.md`, « Table d100 — Colère des dieux (verbatim) ».
+
+---
+
+## Tableau Magie sauvage (d100 verbatim)
+
+**Sources RAW :** `EERC 021 l.65`, `EERC 022 l.48-62`
+
+Près d'une puissante source de Chaos, ce tableau peut remplacer ceux des Incantations Imparfaites : à Altdorf, ou dans un autre des neuf lieux tombant sous l'œil de Tzeentch, après la récupération de Ghal-Maraz (`EERC 021 l.65`, « vous pouvez remplacer »).
+
+| d100 | Effet |
+|---|---|
+| 01-20 | Les Vents se calment : les Vents de Magie meurent autour de vous, cessant de nourrir les créatures démoniaques. Toutes les créatures situées à 2d10 mètres ou moins et possédant à la fois les Traits Démoniaque et Instable doivent effectuer un Test de Commandement Intermédiaire (+0). Celles qui échouent se dissolvent immédiatement et retournent dans le royaume du Chaos. |
+| 21-35 | Caprice de Tzeentch : choisissez au hasard un PNJ ou un monstre situé à 1d10 mètres ou moins du lanceur. Cette créature doit effectuer un Test de Commandement Complexe (–10). Si elle échoue, elle subit un Dégât par Degré d’Échec. En cas de Maladresse Critique, la créature reçoit 1d10 Dégâts par Degré d’Échec. Rien ne peut réduire ces Dégâts, y compris l’Armure, les Talents et les Sorts. |
+| 36-45 | Recul du Chaos : toutes les créatures situées à 2d10 mètres ou moins et possédant le Trait Démoniaque voient leur nombre d’Indice réduit d’1d10 (max. 10) pour ce Round uniquement. |
+| 46-55 | Tempête de feu rose : quiconque tente de lancer un Sort à 2d10 mètres ou moins produit automatiquement une langue de flammes roses au lieu de l’effet du Sort voulu. Il s’agit d’un Projectile magique qui inflige +6 Dégâts ignorant l’Armure. |
+| 56-65 | Équilibre précaire : les Vents de Magie sont temporairement en équilibre avec la puissance du Chaos. Faites un jet dans les tableaux des Incantations Imparfaites normalement. |
+| 66-75 | L’œil du cyclone : les Vents de Magie ne sont pas troublés et rien ne se passe… pour cette fois. |
+| 76-85 | Déferlement de Magie : les Vents de Magie connaissent une montée brutale et inattendue. Faites deux jets dans les tableaux des Incantations Imparfaites. |
+| 86-90 | Vague rose : toutes les créatures situées à 1d10 mètres ou moins et possédant le Trait Démoniaque ne peuvent effectuer ni Mouvement ni Action lors de ce Round. Au lieu de cela, leur chair bout et tremble, et une horreur rose sort de leur peau à la fin du Round, atterrissant à côté d’elles. Les créatures elles mêmes ne sont pas blessées par ce phénomène. |
+| 91-94 | Marée chaotique : toutes les créatures situées à 1d10 mètres ou moins et possédant le Trait Démoniaque diminuent leur Indice de 1 pour ce Round uniquement. |
+| 95-99 | Possession démoniaque : choisissez au hasard un lanceur de Sorts ennemi situé à 2d10 mètres ou moins. Le PNJ ou le monstre choisi doit réussir un Test de Force Mentale Complexe (–10) sous peine de passer le Round à se tordre de douleur tandis que son corps se déforme et se métamorphose. À la fin du Round, la peau du lanceur de Sorts tombe comme une mue et un démon sort des vestiges du cadavre. Si aucun lanceur de Sorts ennemi n’est à portée, considérez ce résultat comme 66-75 : L’œil du cyclone. |
+| 100 | Invoqué d’au-delà du monde : de nouveaux démons apparaissent dans le royaume des mortels aux côtés du lanceur de Sorts. 1d10 entités démoniaques appropriées surgissent. |
+
+**État du code :** la table est au catalogue (`magie-sauvage-eerc`, `src/data/tables.json`), ses rangées en texte. Dette ouverte, #7422 : `miscastTableId` (`src/engine/miscast.ts`) ne l'offre pas à la place des Incantations Imparfaites, et ses effets ne s'appliquent pas.
+
+**Voir aussi :** [Tableau des Incantations Imparfaites Mineures](#tableau-des-incantations-imparfaites-mineures-d100-verbatim), [Tableau des Incantations Imparfaites Majeures](#tableau-des-incantations-imparfaites-majeures-d100-verbatim)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagietableau-magie-sauvage-d100-verbatim)
 
 ---
 
@@ -497,7 +530,7 @@ Les sorts indiqués *Projectile magique* suivent des règles de résolution spé
 
 - **Déviation d'un Critique de Projectile, RAW déduit, évaluation d'arbitre révisable, non entérinée** (#1595 c.6231943159, feuille 5) : la Blessure critique d'une Incantation Critique (« si le Sort inflige des Dégâts, il inflige également une Blessure Critique » — `LDB 46 l.30`) portée par un *Projectile magique* se dévie. La Déviation exige « une Blessure Critique issue d'une attaque visant un emplacement protégé par une armure » (`LDB 63 l.30`) ; le livre range les sorts parmi les attaques (« contre les Attaques magiques ou à distance » — `LDB 47 l.410`), le Projectile touche une Localisation et ses Dégâts « sont réduits normalement par l'Endurance et les PA de la cible » (`LDB 46 l.101`). La Blessure supplémentaire suit le recompte des Dégâts du sort à PA−n (voir `combat.md` [§ 5 Déviation Critique par l'armure](combat.md#5-déviation-critique-par-larmure-ldb-63)).
 - **Sort qui ignore les PA, ou dont un Domaine contourne les PA** : **Lecture du silence, décision d'orchestrateur révisable, non entérinée** (#1595 c.6232294713, 2026-10-17) : sa Blessure critique se dévie, la Déviation se lisant sur la pièce (`LDB 63 l.13`, `l.30`, `l.21`) ; la lecture contraire est citable (`LDB 63 l.32`, `ADE II 04 l.349`) ; le livre écrit ses exclusions ailleurs (`EDO 11 l.196`, Impénétrable `LDB 63 l.78`). Blessure supplémentaire 0 ; Métal : [§ Domaine du Métal](#domaine-du-métal-chamon--vent-doré). Verbatims : `combat.md` [§ 5](combat.md#5-déviation-critique-par-larmure-ldb-63).
-- **Sort Souffle, Projectile délivré par l'attaque de Souffle, lecture d'orchestrateur révisable, non entérinée** (#6109) : « Souffle est un *Projectile magique* dont les Dégâts sont égaux à votre Bonus d'Endurance » (`LDB 47 l.509`) ; *Flot de Corruption* « compte comme un *Projectile magique* avec des Dégâts équivalents à votre Bonus d'Endurance, et il ignore les PA » et porte les Traits Corrosif et Poison (`LDB 51 l.17`). Le Test opposé CT/Esquive du Souffle (`LDB 85 l.320`) décide qui est touché ; chaque cible touchée subit le total du Projectile (l.101), sur le DR tel qu'elle le subit (`LDB 85 l.302`, `LDB 10 l.1026`). La clause « Pour chaque tranche de +2 DR, vous pouvez augmenter les Dégâts de +2 » (`LDB 51 l.17`) est un bénéfice de Surincantation (`LDB 47 l.17`) ; elle n'est pas jouée (#6288). Le Vomissement du Troll de bile joue ce sort (`TT 10 l.169`) : une Attaque gratuite à 3 Avantages (`LDB 85 l.445`), sans Test de Langue, dont les Dégâts sont le Bonus d'Endurance plus le Bonus de Force Mentale de la créature (l.101).
+- **Sort Souffle, Projectile délivré par l'attaque de Souffle, lecture d'orchestrateur révisable, non entérinée** (#6109) : « Souffle est un *Projectile magique* dont les Dégâts sont égaux à votre Bonus d'Endurance » (`LDB 47 l.509`) ; *Flot de Corruption* « compte comme un *Projectile magique* avec des Dégâts équivalents à votre Bonus d'Endurance, et il ignore les PA » et porte les Traits Corrosif et Poison (`LDB 51 l.17`). Le Test opposé CT/Esquive du Souffle (`LDB 85 l.320`) décide qui est touché ; chaque cible touchée subit le total du Projectile (l.101), sur le DR tel qu'elle le subit (`LDB 85 l.302`, `LDB 10 l.1026`). La clause « Pour chaque tranche de +2 DR, vous pouvez augmenter les Dégâts de +2 » (`LDB 51 l.17`) est un bénéfice de Surincantation (`LDB 47 l.17`) : l'option du Sort (`damagePerSL`), payée sur le surplus au-delà du NI (#6288). Le Vomissement du Troll de bile joue ce sort (`TT 10 l.169`) : une Attaque gratuite à 3 Avantages (`LDB 85 l.445`), sans Test de Langue, dont les Dégâts sont le Bonus d'Endurance plus le Bonus de Force Mentale de la créature (l.101).
 
 > **Verbatim** (l.101) : « Quand un Projectile magique est lancé avec succès et qu'il cible un autre Personnage, la Localisation atteinte est déterminée en inversant les dés lancés pour le Test de Langue (Magick). […] Le DR du Test de Langue (Magick) est ajouté aux Dégâts du Sort et à votre Bonus de Force Mentale pour déterminer le total de Dégâts infligés. Ces Dégâts sont réduits normalement par l'Endurance et les PA de la cible. »
 
@@ -757,7 +790,7 @@ La Sorcellerie n'est pas réellement malveillante mais a une réputation mérit�
 **Règles spécifiques du Domaine de Sorcellerie :**
 - **Corruption obligatoire** : chaque fois qu'un jet est effectué sur le Tableau des Incantations Imparfaites (quelle que soit la cause), gagner **1 Point de Corruption**.
 - **État Hémorragique infligeable** : on peut infliger 1 État Hémorragique à toute cible d'un sort du Domaine de Sorcellerie.
-- **Imparfaite systématique** : focaliser ou lancer des Sorts de ce Domaine **nécessite systématiquement** un jet sur le Tableau des Incantations Imparfaites Mineures, à moins d'utiliser un composant (qui annule le jet ou réduit la sévérité normalement).
+- **Imparfaite systématique** : focaliser ou lancer des Sorts de ce Domaine **nécessite systématiquement** un jet sur le Tableau des Incantations Imparfaites Mineures, à moins d'utiliser un composant. Si un jet sur le Tableau des Incantations Imparfaites doit malgré tout être effectué, le composant ne sert à rien : il n'en réduit pas la sévérité.
 - **Composants bon marché** : NI du sort en **sous de cuivre** (au lieu des pistoles d'argent habituelles). Trouvables avec Survie en extérieur : 1 + DR composants.
 
 > **Verbatim** (LDB 49 l.5-5) : « À chaque fois qu'un pratiquant de la Sorcellerie fait un jet sur le Tableau des Incantations Imparfaites, il gagne 1 Point de Corruption. »
@@ -1348,7 +1381,7 @@ Changer la forme du familier modifie le NI :
 
 **Apparences par Vent.** Ce défaut humanoïde est précisé par `VDM 13 l.292-359` (« Apparences des familiers ») : une forme décrite pour chacune des 24 cases 8 Vents (*Hysh*, *Chamon*, *Ghyran*, *Azyr*, *Ulgu*, *Shyish*, *Aqshy*, *Ghur*) × 3 catégories (combat, pouvoir, sorts) — ex. `VDM 13 l.339` (*Shyish*, combat) : « Un corbeau étrangement grand et puissant avec des yeux améthyste. » Les 24 descriptions vivent verbatim dans [`catalogue-creatures.md`](catalogue-creatures.md) (§ `[VDM 13] Créatures magiques`).
 
-**Voir aussi :** [Rituels — liste (VDM)](#rituels--liste-vdm), [Nouvelles Activités magiques (VDM)](#nouvelles-activités-magiques-vdm)
+**Voir aussi :** [Rituels — liste (VDM)](#rituels--liste-vdm), [Nouvelles Activités magiques (VDM)](#nouvelles-activités-magiques-vdm), [Atlas Familiers](familiers.md)
 
 ---
 

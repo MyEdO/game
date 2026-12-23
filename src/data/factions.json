@@ -93,7 +93,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
   },
   {
     "id": "patrouille-fluviale-imperiale",
@@ -117,7 +120,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
   },
   {
     "id": "armee-reguliere-du-reikland",
@@ -147,7 +153,11 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    },
+    "couleur": "#a8322a"
   },
   {
     "id": "repurgateurs",
@@ -255,7 +265,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-bandits"
+    }
   },
   {
     "id": "pirates-des-rivieres",
@@ -273,7 +286,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-bandits"
+    }
   },
   {
     "id": "gobelins-des-forets",
@@ -327,7 +343,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
   },
   {
     "id": "clan-havrebas",
@@ -351,7 +370,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-gang"
+    }
   },
   {
     "id": "gangs-du-baron",
@@ -375,7 +397,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-gang"
+    }
   },
   {
     "id": "doigts-crochus",
@@ -385,6 +410,191 @@
       "book": "boite-d-initiation",
       "page": 24,
       "note": "livre d’Ubersreik, « Le Marteau Tordu »"
+    },
+    "delits": {
+      "id": "delits-de-gang"
+    }
+  },
+  {
+    "id": "maison-jungfreud",
+    "type": "factions",
+    "label": "La maison von Jungfreud",
+    "couleur": "#2f62a8",
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 58,
+      "note": "livre d’Ubersreik, « Le Duché de Roche Noire et Graustadt »"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gobelins-des-forets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "hommes-betes"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "armee-reguliere-du-reikland"
+        },
+        "attitude": "rival"
+      },
+      {
+        "faction": {
+          "id": "maison-schadelfaust"
+        },
+        "attitude": "rival"
+      }
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
+  },
+  {
+    "id": "maison-aschaffenberg",
+    "type": "factions",
+    "label": "La maison Aschaffenberg",
+    "couleur": "#c98a1b",
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 57,
+      "note": "livre d’Ubersreik, « Le Duché d’Aschaffenberg »"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gobelins-des-forets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "hommes-betes"
+        },
+        "attitude": "hostile"
+      }
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
+  },
+  {
+    "id": "maison-bruner",
+    "type": "factions",
+    "label": "La maison von Bruner",
+    "couleur": "#2f7a3f",
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 59,
+      "note": "livre d’Ubersreik, « Les Duchés de Grauwerk et de Karstadt »"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gobelins-des-forets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "hommes-betes"
+        },
+        "attitude": "hostile"
+      }
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
+  },
+  {
+    "id": "maison-schluessel",
+    "type": "factions",
+    "label": "La maison von Schluessel",
+    "couleur": "#7b3f94",
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 56,
+      "note": "livre d’Ubersreik, « La Baronnie de Teufeltal »"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gobelins-des-forets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "hommes-betes"
+        },
+        "attitude": "hostile"
+      }
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
+  },
+  {
+    "id": "maison-schadelfaust",
+    "type": "factions",
+    "label": "La maison Schadelfaust",
+    "couleur": "#c4602a",
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 57,
+      "note": "livre d’Ubersreik, « Le Comté du Val de la Veuve »"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gobelins-des-forets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "hommes-betes"
+        },
+        "attitude": "hostile"
+      }
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
     }
   },
   {
@@ -544,7 +754,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-gang"
+    }
   },
   {
     "id": "crochets",
@@ -562,6 +775,50 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-gang"
+    }
+  },
+  {
+    "id": "chasseurs-de-primes",
+    "type": "factions",
+    "label": "Les chasseurs de primes",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 108,
+      "note": "DSLF 104 l.43-65"
+    }
+  },
+  {
+    "id": "brunner",
+    "type": "factions",
+    "label": "Brunner",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 110,
+      "note": "DSLF 105"
+    }
+  },
+  {
+    "id": "recherches",
+    "type": "factions",
+    "label": "Les recherchés",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 109,
+      "note": "DSLF 104 l.67-90"
+    }
+  },
+  {
+    "id": "deserteurs",
+    "type": "factions",
+    "label": "Les déserteurs",
+    "source": {
+      "book": "lustria",
+      "page": 51,
+      "note": "Lustria 22 l.17"
+    },
+    "maison": "Les déserteurs d’une expédition, réfugiés au Cast Away ; valeur d’adaptation MyEdO/game#7467."
   }
 ]

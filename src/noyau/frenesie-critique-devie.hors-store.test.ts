@@ -9,7 +9,7 @@ import { etatDeTourNeuf } from './combatFlow';
 import { opPsy } from '../engine/psych/opsPsy';
 import { makeRNG } from '../engine/dice';
 import { openAttackCascade } from './combatFlow';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, tirerLesLocalisations } from './cascade.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 
@@ -64,7 +64,8 @@ function monte() {
   g().jetValider('attaque');
   defenseEchoue(gob.id);
 
-  // L'étape critique : sévérité tirée, puis « Dévier ».
+  // L'étape critique : la Localisation, la sévérité tirée, puis « Dévier ».
+  tirerLesLocalisations(g);
   const etape = g().pendingCascade?.participants.find((s) => s.kind === 'deviation');
   expect(etape, 'l’étape de Déviation doit s’ouvrir pour le porteur tenu').toBeTruthy();
   const pc = g().pendingCascade!;

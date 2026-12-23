@@ -1,8 +1,12 @@
 // Une expédition par les commandes du jeu publié. MyEdO/game#6497, #5236
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { CAPTURES, choisirSurLaCarte, entrer, erreurs, lancer, page, polices } from './commun.mjs';
+import { CAPTURES, choisirSurLaCarte, entrer, erreurs, joueAuPilote, lancer, page, polices } from './commun.mjs';
 
+/** Les gestes au plus d'un `avancer` : un trajet de jungle à quatre blessés en ouvre plus de cent. */
+const GESTES_AU_PLUS = 180;
+
+const graines = joueAuPilote('graines');
 const navigateur = await lancer();
 try {
   const p = await page(navigateur, [1280, 800], {}, '[data-graine]');
@@ -17,7 +21,7 @@ try {
   const commande = (id) => clic(`[data-commande^="${id}"]:enabled`);
   const vues = new Set();
   const avancer = async (jusqua = '[data-commande]:visible') => {
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < GESTES_AU_PLUS; i++) {
       const scene = await p.locator('.route-voyage').evaluateAll((els) => els[0]?.dataset.enceinte ? 'arrivee' : els[0]?.dataset.voie);
       const nom = scene ?? (await p.locator('.halte-de-nuit').count() ? 'nuit' : '');
       if (nom && !vues.has(nom)) {
@@ -137,43 +141,8 @@ try {
     for (const nom of ['terre', 'nuit', 'recit', 'arrivee']) assert.ok(vues.has(nom), nom);
 
     // #6509. Depuis la fondation, sans modifier la sauvegarde, les ressources ou le résultat des dés.
-    // La graine 21, sous le cœur par défaut : le premier héros réussit l'excavation (Lustria 84 l.45).
     await p.setViewportSize({ width: 1280, height: 800 });
-    await recommencer(21);
-    await travailler(0, 'Déforestation');
-    await travailler(1, 'Courtiser un mécène');
-    await avancer();
-    await partir('pyramides-des-lianes');
-    await avancer();
-    await commande('entrerAuSite');
-    await avancer();
-    await commande('fouille/excaver-la-pyramide/');
-    await avancer();
-    if (await p.locator('[data-commande^="fouille/fuir-la-patrouille/"]:enabled').count()) {
-      await commande('fouille/fuir-la-patrouille/');
-      await avancer();
-    }
-    await commande('quitterLeSite');
-    await avancer();
-    await partir('swamp-town');
-    await avancer();
-    await commande('boutique/');
-    await clic('[data-negoce^="vente/"]');
-    const ornements = p.getByRole('button', { name: /Ajouter.*Ornements d’or/ });
-    await ornements.click();
-    const compte = p.locator('.compte');
-    const couronnes = async () => Number((await compte.innerText()).match(/Bourse\s+(?:(\d+) CO)?/)[1] ?? 0);
-    const avant = await couronnes();
-    const prix = Number((await compte.innerText()).match(/Vendre le lot · (\d+) CO/)?.[1]);
-    assert.ok(prix >= 1 && prix <= 10, 'le lot vaut 1d10 CO');
-    await capture('vente-butin');
-    await clic('[data-id="vendre"]:enabled');
-    assert.equal(await couronnes(), avant + prix);
-    assert.equal(await ornements.count(), 0);
-    await clic('[data-id="fenetreFermer@marchand"]');
-
-    // La graine 227 : deux fermes, un port. Les deux coupes de bois financent les constructions avec le stock de départ.
-    await recommencer(227);
+    await recommencer(graines.victoire);
     await travailler(0, 'Déforestation');
     await travailler(1, 'Courtiser un mécène');
     await avancer();
@@ -199,7 +168,7 @@ try {
     assert.equal(await objectif(), 'Faire commerce');
 
     // Lustria 87 l.15. La ruine menace dès le tirage, mais la compagnie peut partir avant la destruction.
-    await recommencer(37);
+    await recommencer(graines.ruine);
     const menace = p.locator('.interlude .services .glose').filter({ hasText: 'La colonie sera détruite au prochain interlude' });
     assert.ok(await menace.isVisible());
     assert.ok(await menace.evaluate((e) => {

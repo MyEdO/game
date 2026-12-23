@@ -59,7 +59,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger',
   }],
   ['Condition has.what', hasWhatSchema, {
-    group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', skill: 'la Compétence',
+    group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', skill: 'la Compétence', objet: 'l’effet de l’objet',
   }],
   ['Condition partyDead|skill|career|species|status.who', partyWhoSchema, {
     any: 'un héros au moins', all: 'tout le groupe',
@@ -84,7 +84,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onCorpseFound: 'En tombant sur un cadavre récent', onCharged: 'Quand Chargé', onHitTaken: 'Quand touché', onAttacked: 'Quand attaqué',
     onGainCondition: 'En gagnant un État', onCombatStart: 'Au début du combat', onDegaine: 'En dégainant',
     onCombatEnd: 'À la fin du combat', onRoundEnd: 'À la fin du Round', onTurnStart: 'Au début de son tour',
-    onTurnEnd: 'À la fin de son tour', onDayStart: 'Au début de chaque jour', onWake: 'Au réveil', onReveilDuDormeur: 'Réveillé de force',
+    onTurnEnd: 'À la fin de son tour', onHorloge: 'À intervalle régulier', onWake: 'Au réveil', onReveilDuDormeur: 'Réveillé de force',
     onAttackResolved: 'Après une attaque résolue', onCastResolved: 'Après une incantation résolue',
     onMiscast: 'Sur une Imparfaite', onDistraction: 'En distrayant un adversaire',
     onBattement: 'En battant la lame d’un adversaire', onProtectionPretee: 'En prêtant la protection de son bouclier',

@@ -235,13 +235,22 @@ export const D10_AU_MOINS: DeDeSauvegarde = Object.freeze({ faces: 10, sens: 'au
 /** Le « 1d100 ≤ Indice » d'un objet qui a tant de chances sur cent. ADE II 04 l.479 */
 export const D100_AU_PLUS: DeDeSauvegarde = Object.freeze({ faces: 100, sens: 'auPlus' });
 
-/** Le total `total` sauve-t-il à ce seuil ? */
-export const sauveA = (seuil: Pick<DeDeSauvegarde, 'sens'> & { indice: number }, total: number): boolean =>
+/** Le seuil d'une sauvegarde, sur son dé et dans son sens : l'Indice, ce qui l'offre, et si un Dôme l'octroie.
+ *  LDB 85 l.98, l.278 ; LDB 47 l.410 ; LDB 60 l.30 ; ADE II 04 l.368, l.395, l.479 */
+export interface SeuilDeSauvegarde extends DeDeSauvegarde {
+  indice: number;
+  source: SourceDeSauvegarde;
+  dome: boolean;
+}
+
+/** Le `total` d'un dé atteint-il l'Indice du `seuil`, dans son sens : la sauvegarde tient. LDB 85 l.98, l.278 ; LDB 47 l.410 ;
+ *  LDB 60 l.30 ; ADE II 04 l.395, l.479 */
+export const seuilAtteint = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, total: number): boolean =>
   (seuil.sens === 'auMoins' ? total >= seuil.indice : total <= seuil.indice);
 
 /** Le signe qui compare le total `total` à l'Indice de `seuil`. */
-export const signeDuSeuil = (seuil: Pick<DeDeSauvegarde, 'sens'> & { indice: number }, total: number): string =>
-  (seuil.sens === 'auMoins' ? (sauveA(seuil, total) ? '≥' : '<') : sauveA(seuil, total) ? '≤' : '>');
+export const signeDuSeuil = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, total: number): string =>
+  (seuil.sens === 'auMoins' ? (seuilAtteint(seuil, total) ? '≥' : '<') : seuilAtteint(seuil, total) ? '≤' : '>');
 
 /** LDB 47 l.410 ; LDB 60 l.30-32 ; ADE II 04 l.395, l.479 */
 export function formatWardSave(

@@ -33,7 +33,14 @@ import {
 } from './brouillon';
 import { remplirJusquAuTirage } from './defauts';
 import { apresLeGeste, brouillonDeLaPartie, gestesOfferts, porteurDuBrouillon, type GesteDuBrouillon } from './vueDeLaCreation';
-import { intentionDEngagement, refusDeLEntreeDeLEngagement, type EntreeAJuger, type EntreeDeLEngagement } from './engagement';
+import {
+  intentionDEngagement,
+  refusDeLEdition,
+  refusDEngagement,
+  refusDeLEntreeDeLEngagement,
+  type EntreeAJuger,
+  type EntreeDeLEngagement,
+} from './engagement';
 import type { Jeu } from '../etat';
 import type { Get, Set, SetDesClesReservees } from '../flowTypes';
 import type { ActionsDuNoyau } from '../actionsDuNoyau';
@@ -68,7 +75,7 @@ import type { PlayerText } from '../../i18n/playerText';
 
 /** La création en cours : son brouillon, son porteur (l'id stable du brouillon dans la suite de la partie,
  *  `porteurDuBrouillon`, que `net.ownership` attribue au siège qui crée) et l'entrée où l'engagement le fait entrer
- *  (`intentionDEngagement`). */
+ *  (`intentionDEngagement`), ou hors du groupe. */
 export interface CreationEnCours {
   brouillon: CreatorDraft;
   porteur: string;
@@ -84,7 +91,7 @@ export const refusDOuvrirLaCreation = (s: Pick<Jeu, 'creation'> & Parameters<typ
   (s.creation ? { motif: 'creationDejaOuverte', siege: nomDuSiege(s.net, siegeDe(s, s.creation.porteur)) } : refusDeLEntreeDeLEngagement(s, entree));
 
 /** La création en cours que tient le siège qui décide (`decidingSeat`) ; `null` sans création, ou celle d'un autre siège. */
-export const creationDuSiege = (s: Pick<Jeu, 'creation' | 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): CreationEnCours | null =>
+export const creationDuSiege = (s: Pick<Jeu, 'creation' | 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>): CreationEnCours | null =>
   (s.creation && siegeDe(s, s.creation.porteur) === decidingSeat(s) ? s.creation : null);
 
 /** L'écrivain unique de la suite des brouillons (`suiteDesBrouillons`, clé réservée) : le brouillon de son rang et son
@@ -109,18 +116,18 @@ function poserLaCreation(get: Get, set: Set, pose: { creation: CreationEnCours; 
   set({ creation: pose?.creation ?? null, net: { ...net, ownership } });
 }
 
-/** L'ouverture de la création en cours sur le prochain brouillon de la partie, à engager par `entree`, au siège qui
- *  décide (`decidingSeat`) ; refusée et dite quand une autre est en cours ou que l'entrée se refuse
- *  (`refusDOuvrirLaCreation`). */
+/** L'ouverture de la création en cours sur le prochain brouillon de la partie, ou sur une copie de `brouillon` au porteur de ce
+ *  prochain, à engager par `entree`, au siège qui décide (`decidingSeat`) ; refusée et dite quand une autre est en cours,
+ *  que l'entrée se refuse (`refusDOuvrirLaCreation`) ou l'édition de `brouillon` (`refusDeLEdition`). */
 export function creerActionsDeLaCreation(get: Get, set: Set) {
   return {
-    ouvrirLaCreation: (entree: EntreeDeLEngagement) => {
-      const refus = refusDOuvrirLaCreation(get(), entree);
+    ouvrirLaCreation: (entree, brouillon) => {
+      const refus = refusDOuvrirLaCreation(get(), entree) ?? (brouillon ? refusDeLEdition(brouillon.procedure, get().catalogue) : null);
       if (refus) {
         refuserGeste(get, set, refus);
         return;
       }
-      poserLaCreation(get, set, { creation: { ...get().tirerUnBrouillon(), entree }, siege: decidingSeat(get()) });
+      poserLaCreation(get, set, { creation: { ...get().tirerUnBrouillon(), ...(brouillon ? { brouillon: structuredClone(brouillon) } : {}), entree }, siege: decidingSeat(get()) });
     },
   } satisfies Pick<ActionsDuNoyau, 'ouvrirLaCreation'>;
 }
@@ -141,11 +148,18 @@ export function choixDeLaCreation(get: Get, set: Set) {
   } satisfies Partial<CorpsDesChoix>;
 }
 
-/** L'engagement de la création en cours (`intentionDEngagement`, par son entrée) ; engagée, elle se retire. */
+/** L'engagement de la création en cours (`intentionDEngagement`, par son entrée) ; engagée, elle se retire. Hors du groupe,
+ *  aucune intention : son brouillon admis (`refusDEngagement`), elle se retire ; refusé, il se dit et elle reste ouverte. */
 export function validationsDeLaCreation(get: Get, set: Set) {
   return {
     creation: () => {
       const c = enCours(get);
+      if ('horsGroupe' in c.entree) {
+        const refus = refusDEngagement(get(), c.brouillon, c.entree);
+        if (refus) refuserGeste(get, set, refus);
+        else poserLaCreation(get, set, null);
+        return;
+      }
       const i = intentionDEngagement(c.brouillon, c.entree);
       if (i.type === 'recruterLeHeros' ? recruterLeHeros(get, set, ...i.args) : remplacerLeHeros(get, set, ...i.args)) poserLaCreation(get, set, null);
     },

@@ -11,6 +11,7 @@ import {
   enumNomme,
   hitLocationSchema,
   maisonSchema,
+  modeDeToucheSchema,
   plageOuverteSchema,
   sourceRefSchema,
   formulaSchema,
@@ -105,6 +106,8 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   label: z.string(),
   // CRB 038 l.160
   membreAleatoire: z.literal('bras').optional(),
+  // CRB 021 l.191
+  modeDeTouche: modeDeToucheSchema.optional(),
   ops: executeesDe().optional(),
   test: noeudCritique.optional(),
   lethal: z.boolean().optional(),
@@ -126,6 +129,7 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
   membreAleatoire: { label: 'Membre tiré pour les effets immédiats' },
+  modeDeTouche: { label: 'Mode de touche', hint: 'Mode dont la touche inflige cette rangée sans tirer le tableau' },
   ops: { label: 'opérations' },
   test: { label: 'Test' },
   lethal: { label: 'mortel' },

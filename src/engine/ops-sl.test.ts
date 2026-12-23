@@ -69,7 +69,7 @@ describe('PerSL — échelle « par +N DR » (OpsCtx.sl)', () => {
   it('slBonus `de: incantation` : lit le DR d’Incantation, jamais le DR du Test courant ; absent, il lève (LRCC 23 l.235)', () => {
     expect(slBonus({ sl: -2, drDIncantation: 3 }, { every: 1, amount: 1, de: 'incantation' })).toBe(3);
     expect(slBonus({ sl: 4, drDIncantation: 1 }, { every: 1, amount: 1, de: 'incantation' })).toBe(1);
-    expect(() => slBonus({ sl: 4 }, { every: 1, amount: 1, de: 'incantation' })).toThrow(/DR du Test d'Incantation/);
+    expect(() => slBonus({ sl: 4 }, { every: 1, amount: 1, de: 'incantation' })).toThrow(/OpsCtx\.drDIncantation/);
   });
 
   it('wounds 1d10 + DR (Comète à Deux Queues, LDB 42)', () => {
@@ -167,8 +167,8 @@ describe('DR d’Incantation (`OpsCtx.drDIncantation`) lu par une op (LRCC 23 l.
   it('ctx privé de `drDIncantation` : l’échelle et le terme `incantation` lèvent, jamais un 0 muet', () => {
     const ctx = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 3 };
     expect(() => applyOps(dummy(), [{ op: 'condition', id: { id: 'sonne' }, value: 0, valuePerSL: { every: 1, amount: 1, de: 'incantation' } }], ctx))
-      .toThrow(/DR du Test d'Incantation/);
-    expect(() => applyOps(dummy(), [{ op: 'wounds', amount: { sl: 'incantation' } }], ctx)).toThrow(/DR du Test d'Incantation/);
+      .toThrow(/OpsCtx\.drDIncantation/);
+    expect(() => applyOps(dummy(), [{ op: 'wounds', amount: { sl: 'incantation' } }], ctx)).toThrow(/OpsCtx\.drDIncantation/);
   });
 
   it('`fall { metres }` : la chute d’une hauteur formulée, sans table ni coque', () => {

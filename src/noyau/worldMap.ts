@@ -45,7 +45,7 @@ import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { noeudDe } from '../engine/factions';
 import { compagnieDeLaPlace, compagnieParId, employeurDuGroupe, placeDuHeros } from './compagnies';
-import type { IdDeCompagnie } from './designations';
+import type { IdDeCompagnie, IdDeRoute } from './designations';
 import type { IdDeLieu, IdDEtablissement, IdDeRegion } from '../lib/idDeLieu';
 import { idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { tableTotale } from '../lib/tableTotale';
@@ -56,7 +56,7 @@ import { type LandMarketProfile } from '../engine/landCargo';
 import { isTradeHubEntry } from '../engine/cargo';
 import type { RestPlaces } from './restFlow';
 import { catalogueDu } from '../engine/catalogueDu';
-import { evalCondition, objetsQuiCouvrent, type ConditionCtx } from '../engine/flowCore';
+import { evalCondition, objetsQuiCouvrent, refusDAcces, type ConditionCtx } from '../engine/flowCore';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
@@ -144,6 +144,10 @@ export interface MapPlace extends ChampsDAmarrage {
   croissance?: { id: Id<'croissance'> };
   /** Site à fouiller, connu ou à découvrir. Lustria 84 l.9-11, l.44 */
   site?: z.output<typeof mapPlaceSchema>['site'];
+  /** Ce que le lieu ajoute à la présence du Guet. DSLF 084 l.13-22 */
+  presenceDuGuet?: number;
+  /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour (`rapporterLeLieu`). MyEdO/game#7431 */
+  rapporte?: z.output<typeof mapPlaceSchema>['rapporte'];
 }
 
 /** Une région de la carte (`regionSchema`). MyEdO/game#5490 */
@@ -192,14 +196,6 @@ export type RoutePeril = z.infer<typeof routePerilSchema>;
 
 /** Route entre deux lieux (`a` ↔ `b`, bidirectionnelle par défaut), praticable ou fermable. */
 export type MapRoute = MapRouteTrace & Acces;
-
-/** La raison de la fermeture de l'accès `acces` sous `ctx`, ou `null` : il est ouvert. Source unique du verdict d'un
- *  accès réservé (`Acces`), route, établissement et offre ; `when` posé exige `refus` (`refuserLAccesMuet`). PUR. */
-export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: ConditionCtx): RaisonDuRefus | null {
-  return acces.when !== undefined && !evalCondition(acces.when, ctx, catalogueDu({ catalogue: ctx.monde?.cat }))
-    ? { motif: 'accesReserve', texte: dataLabel(garanti(acces.refus, 'refus', 'accès réservé').texte) }
-    : null;
-}
 
 /** La route `route` dessert-elle le mode `mode` : un de ses modes, ou la selle là où elle offre la marche. Source
  *  unique du verdict d'un trajet (`refusDuTrajet`) et de la save du tour. EDOC 07 l.140 ; PUR. */
@@ -375,6 +371,12 @@ export function nomDuLieu(map: WorldMap | null | undefined, id: IdDeLieu) {
 /** Le lieu `id` de la carte `map` désigné au journal, nommé par `nomDuLieu`. */
 export const designeLeLieu = (map: WorldMap | null | undefined, id: IdDeLieu): Designe => ({ id, nom: nomDuLieu(map, id) });
 
+/** La route `id` de la carte de `s` désignée au journal : ses deux lieux. */
+export function designeLaRoute(s: { readonly worldMap: WorldMap | null }, id: IdDeRoute): readonly [Designe, Designe] {
+  const route = garanti(s.worldMap?.routes.find((x) => x.id === id), id, 'route désignée');
+  return [designeLeLieu(s.worldMap, route.a.id), designeLeLieu(s.worldMap, route.b.id)];
+}
+
 /** Le nom de la route `route` de la carte `map` : « Départ – Arrivée », chaque bout nommé par `nomDuLieu`. */
 export function nomDeLaRoute(map: WorldMap | null | undefined, route: Pick<MapRouteTrace, 'a' | 'b'>) {
   return t('carte.route', { depart: nomDuLieu(map, route.a.id), arrivee: nomDuLieu(map, route.b.id) });
@@ -458,7 +460,7 @@ export function lieuDuGroupe(s: EtatDuLieuDuGroupe, compagnie: IdDeCompagnie = s
 
 /** Le lieu où se tient le héros `heroId`, du groupe ou d'une réserve : celui de la compagnie de sa place (`lieuDuGroupe`) ;
  *  `undefined` en route, hors carte ou sans place. */
-export function lieuDuHeros(s: EtatDuLieuDuGroupe & Pick<EtatDeJeu, 'party'>, heroId: string): MapPlace | undefined {
+export function lieuDuHeros(s: EtatDuLieuDuGroupe & Pick<EtatDeJeu, 'party' | 'detenus'>, heroId: string): MapPlace | undefined {
   const place = placeDuHeros(s, heroId);
   return place && lieuDuGroupe(s, compagnieDeLaPlace(s, place));
 }
@@ -487,7 +489,7 @@ export function regionDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | 
   return id === undefined ? undefined : carte.regions?.find((r) => r.id === id);
 }
 
-/** La ville du lieu `lieu` de la carte `carte` (`villeDe`) ; `undefined` hors de toute ville. DSLF 059 l.5 */
+/** L'id de la ville du lieu `lieu` sur la carte `carte` (`villeDe`) ; `undefined` : il n'est dans aucune ville. */
 export const villeDuLieu = (carte: WorldMap | null | undefined, lieu: IdDeLieu): IdDeRegion | undefined =>
   villeDe(carte?.regions ?? [], regionDe(carte, { lieu }))?.id;
 
@@ -745,8 +747,9 @@ export const OFFRE_QUI_DEVELOPPE = 'developper';
  * duplication de vérité : chaque payload RÉFÉRENCE sa donnée d'origine (port, marché, offre de repos) ; il n'en est jamais
  * recopié une seconde source. Consommée par le hub de lieu, l'écran du lieu (`lieuEnVue`), le
  * repos (`reposDuLieu`), l'auberge (`recueillirLesRumeurs`), l'échoppe (`ouvrirLaBoutique`) et `validateScene`.
+ * `vue.affiches` : les primes du lieu, offertes par ses établissements qui les affichent (`offresDesMandats`).
  */
-export function placeServices(place: MapPlace, scene: Scene | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), vue: Pick<VueDuRavitaillement, 'niveauxEffectifs'> = {}): ResolvedPlaceService[] {
+export function placeServices(place: MapPlace, scene: Scene | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), vue: Pick<VueDuRavitaillement, 'niveauxEffectifs'> & { affiches?: () => readonly OffreDEtablissement[] } = {}): ResolvedPlaceService[] {
   const out: ResolvedPlaceService[] = [];
   const defs = cat['lieux-services.json'] ?? [];
   if (place.port) {
@@ -771,7 +774,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       hostLine: def?.hostLine,
       backdrop: def?.backdrop?.id,
       merchantArchetype: def?.merchantArchetype?.id,
-      offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def)],
+      offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def), ...(def?.affiche ? vue.affiches?.() ?? [] : [])],
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };
@@ -915,6 +918,12 @@ export function distancesDepuis<N extends string, A>(
  *  `cout(route)` : les voisins d'un lieu pour `distancesDepuis`. PUR. */
 export const arcsDesRoutes = (routes: readonly MapRoute[], lieu: IdDeLieu, cout: (route: MapRoute) => number) =>
   routes.map((r) => ({ noeud: otherEnd(r, lieu), cout: cout(r), arc: r }));
+
+/** Les lieux de la carte `map` que ses routes relient à `depuis`, lui compris, du plus proche au plus lointain en
+ *  kilomètres (`distancesDepuis`), à égalité par id. PUR. */
+export const lieuxParDistance = (map: WorldMap, depuis: IdDeLieu): IdDeLieu[] =>
+  [...distancesDepuis(depuis, (l) => arcsDesRoutes(routesFrom(map, l), l, (r) => r.km)).distance]
+    .sort(([a, x], [b, y]) => x - y || (a < b ? -1 : 1)).map(([l]) => l);
 
 // ── Cadre du plan de la carte ─────────────────────────────────────────────────────────────
 /** Le cadre de la carte, en unités du viewBox. */

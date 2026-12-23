@@ -2,7 +2,7 @@
  *  L'hôte tient la partie, le journal, les panneaux, les sauvegardes et le passage au combat. MyEdO/game#5236, #5742 */
 import { refaireLesZones, zonesDeLEcran } from '../../src/hote/ecran';
 import { bouton, choix, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
-import { jouerLeJeu, jouerLeResultat, refusDesResultats, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { jouerLeJeu, jouerLeResultat, lignesSuivantes, refusDesResultats, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { fenetreADessiner } from '../../src/hote/gestes';
@@ -194,11 +194,14 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     fonder = false;
     ouvrirLeCombat(combat, {
       partie: o, recus: [rencontre.entree], dessins, stockage,
-      fin: () => tenter(() => rencontre.terminer((r) => {
-        const refusee = refusDesResultats(o, [r]);
-        if (refusee) throw new Error(refusee);
-        poser(jouerLeResultat(o, r, panneau));
-      })),
+      fin: ({ journal }) => tenter(() => {
+        lignes.push(...lignesSuivantes(o, journal));
+        rencontre.terminer((r) => {
+          const refusee = refusDesResultats(o, [r]);
+          if (refusee) throw new Error(refusee);
+          poser(jouerLeResultat(o, r, panneau));
+        });
+      }),
     });
   };
   brancher((jeu) => {

@@ -31,7 +31,7 @@ import { garderLesFichesDesPnj } from './combatPlacement';
 import { testeDeLaCle } from '../engine/skills';
 import type { IdDeVoie } from './designations';
 import { sommeDesModificateursDR, type Combatant, type Difficulty } from '../engine/types';
-import { roll, d100, formatDice, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
+import { roll, d100, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
 import { deDivise, findTableEntry, type DeDeTable } from '../engine/tables';
 import type {
   CascadeStep,
@@ -55,15 +55,8 @@ import type {
   Cloture,
   Suite,
   StepEvaluation,
-  SeuilDeSauvegarde,
 } from './pendings';
 import type { RollParticipant } from './rollFlowFactory';
-import {
-  formatWardSave,
-  signeDuSeuil,
-  sauveA,
-} from '../engine/traits/dispatch';
-import { t } from '../i18n';
 import { refuserGeste } from './refusVisible';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
@@ -81,8 +74,9 @@ import {
   surfaceDesEtapes,
   surfaceOf,
 } from './rollSeam';
-import { rangeesDuRound, roundsOuverts } from './progresEtendu';
+import { rangeesDuRound, rangeesDuRoundCourant, roundsOuverts } from './progresEtendu';
 import { garanti } from '../lib/garanti';
+import { getTestPolicy } from '../engine/testPolicy';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -114,9 +108,10 @@ import {
   type EchecSansJet,
   type JetDeTest,
   type TestResult,
+  contexteDuJet,
 } from '../engine/tests';
 import { battleRng } from './battleRng';
-import { piloteInterrompu } from './partyWipe';
+import { laisserPartirLesDamnes, piloteInterrompu } from './partyWipe';
 import { type AuteurDuGeste, journaliser } from './combatLog';
 import { tablesPosees } from './tablesPosees';
 import { cloturer, comptePorteursDeSuite, confierAuGeste, gesteOuvert, MAIN_RENDUE } from './combatEffects';
@@ -128,6 +123,7 @@ import { fermetureDuReglage } from './rollFlowSpecs';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
 import { KINDS_HORS_ORDRES, noterAuProcesVerbal } from './voyageCadence';
 import { faitsDe } from '../engine/faits';
+import { infirmerieDuRound, testDeSortie } from './sortieDeLEtat';
 
 /**
  * Conséquence d'une étape, appliquée à la VALIDATION. Mute le héros (via get/set), renvoie ce qu'il a
@@ -188,15 +184,15 @@ export type CascadeApplier = (
 
 /** Ce qu'une étape dira en se validant, quand son monteur ne pouvait pas le poser d'avance, lu sur l'état que les
  *  étapes d'avant ont laissé : pour une étape d'AFFICHAGE, à l'arrivée du curseur, ses lignes posées en `outcome` ;
- *  pour une étape-JET, une fois son jet posé (`step.result`). Ses faits sont prévus à la lecture (`faitsAnnonces`).
+ *  pour une étape à dé, une fois son jet ou sa table tirés. Ses faits sont prévus à la lecture (`faitsAnnonces`).
  *  Déclarer une annonce engage le `kind` à appliquer le MÊME calcul, sans tirer de dé : la fenêtre annonce ce que
  *  « Continuer » applique. */
 export type AnnonceDEtape = (s: Jeu, step: CascadeStep, cat: Catalogue) => Applique;
 
-/** Les faits que l'annonce d'une étape prévoit (`AnnonceDEtape`) : une étape d'affichage, ou une étape dont le jet est
- *  posé ; aucun pour une autre étape. */
+/** Les faits que l'annonce d'une étape prévoit (`AnnonceDEtape`) : une étape d'affichage, ou une étape dont le jet ou la
+ *  table est tiré ; aucun pour une autre étape. */
 export function faitsAnnonces(s: Jeu, step: CascadeStep, cat: Catalogue = catalogueDuProcessus()): FaitApplique[] {
-  const lisible = stepInteraction(step) === 'affichage' || estJete(step.result);
+  const lisible = stepInteraction(step) === 'affichage' || estJete(step.result) || !!step.table?.result;
   return lisible ? faitsDe(tablesPosees().annonces[step.kind]?.(s, step, cat) ?? []) : [];
 }
 
@@ -455,33 +451,6 @@ function lireLaTable(def: TableStepDef, decl: CascadeTableDecl, de: CascadeDeRes
 }
 
 /**
- * LA LECTURE EN SEUIL d'un dé déjà tombé (#1508) — JUMELLE de `lireEnTable` : même tirage (`roulerDe`),
- * troisième lecture. Ici le total est confronté à un INDICE déclaré SUR l'étape (`CascadeDeDecl.seuil`) :
- * il sauve au moins ou au plus à cet Indice (`sauveA`, `LDB 85 l.98`, `LDB 85 l.278`, `LDB 47 l.410`, `ADE II 04 l.395`, `ADE II 04 l.479`). Le TOTAL est le dé EFFECTIF,
- * comme il l'est pour le lookup d'une table — la même convention pour les trois lectures.
- *
- * La LIGNE de journal est rendue ICI, à l'unique graphie du seuil (`formatWardSave`) : un dé JETÉ s'ÉCRIT,
- * qu'il sauve ou non — sans la ligne du raté, le porteur voit ses Blessures tomber sous sa propre
- * protection sans que rien ne le lui explique. PURE (aucun état lu).
- */
-export function lireEnSeuil(
-  seuil: SeuilDeSauvegarde, de: CascadeDeResult, nom: PlayerText, cat: Catalogue = catalogueDuProcessus(),
-): { sauve: boolean; ligne: string } {
-  const sauve = sauveA(seuil, de.total);
-  return {
-    sauve,
-    ligne: t(seuil.source.kind === 'objet' ? (sauve ? 'cf.sortDejoue' : 'cf.sortNonDejoue') : sauve ? 'cf.sauvegardeReussie' : 'cf.sauvegardeRatee', {
-      name: nom,
-      de: formatDice({ n: 1, sides: seuil.faces }),
-      roll: de.total,
-      signe: signeDuSeuil(seuil, de.total),
-      trait: formatWardSave(seuil, cat),
-      src: seuil.dome ? t('cf.sauvegardeDuDome') : '',
-    }),
-  };
-}
-
-/**
  * RE-POSE POST-TIRAGE de l'enjeu d'une étape à TABLE (#1117 L2) — l'étape énonce son enjeu à la
  * CONSTRUCTION, mais la LIGNE jouée n'existe qu'APRÈS le dé : tant que le tirage n'est pas tombé,
  * l'enjeu ne peut parler que du `kind` (« une Blessure critique »), jamais de ce qui vient d'arriver
@@ -628,6 +597,16 @@ export function secondReadOf(second: CascadeSecondRead | undefined, result: Casc
   };
 }
 
+/** Le Test opposé de deux étapes jetées, `attaque` contre `defense`, chacune son issue entière (`issueEntiere`) : le juge
+ *  (`resolveOpposed`) et les deux Tests qu'il a lus. LDB 12 l.160 ; CRB 024 l.83 */
+export function issueOpposee(attaque: CascadeStep, defense: CascadeStep, cat: Catalogue) {
+  const [a, d] = [attaque, defense].map((etape) => {
+    const r = issueEntiere(etape);
+    return hydrateTR({ ...garanti(estJete(r) ? r : undefined, etape.id, 'Test opposé jeté'), base: etape.base }, cat);
+  });
+  return { ...resolveOpposed(a, d, getTestPolicy(cat), 'attaquant'), a, d };
+}
+
 /** L'issue ENTIÈRE du jet d'une étape ou d'une rangée `p` : un Test combiné (`second`) n'est réussi que si ses deux
  *  lectures le sont, au DR de la plus faible. LDB 12 l.206 */
 export function issueEntiere<P extends { second?: CascadeSecondRead; result?: CascadeRoll | EchecSansJet | null }>(p: P): P['result'] {
@@ -685,17 +664,12 @@ export function lireDeEtape(roll: number, target: number, evaluation?: StepEvalu
 
 /** Le jet de Test d'une étape (#4848) : son porteur (`null` pour une étape du MONDE) et ce qu'elle teste. */
 export function jetDeLEtape(st: CascadeTestStep): JetDeTest {
-  return { porteur: st.actorId ?? null, teste: st.teste, ...sujetDuJet(st) };
+  return { porteur: st.actorId ?? null, teste: st.teste, ...contexteDuJet(st) };
 }
 
 /** Le jet de Test d'une rangée de bande (#4848) : son porteur (`null` pour le MONDE) et ce qu'elle teste. */
 export function jetDeLaRangee(p: BatchParticipant): JetDeTest {
-  return { porteur: p.id === WORLD_STEP_OWNER ? null : p.id, teste: p.teste, ...sujetDuJet(p) };
-}
-
-/** Le contexte et le Trait Psychologique résisté que porte une étape ou une rangée, pour son jet. */
-function sujetDuJet(p: Pick<JetDeTest, 'contexte' | 'psych'>): Pick<JetDeTest, 'contexte' | 'psych'> {
-  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}) };
+  return { porteur: p.id === WORLD_STEP_OWNER ? null : p.id, teste: p.teste, ...contexteDuJet(p) };
 }
 
 /** Le dé `roll` jeté pour `jet`, celui d'une étape ou d'une rangée `p` : un Test combiné (`second`) jette sa seconde
@@ -896,6 +870,9 @@ function nomDuPorteurDeTrace(s: Jeu, id: string): PlayerText | null {
   return porteur ? nomDe(porteur) : null;
 }
 
+/** La trace d'un jet, et l'id de la rangée de bande qui la porte ; sans lui, l'étape la porte. */
+type TraceDeJet = { entree: EntreeDuJournal; porteur?: string };
+
 /**
  * TRACES des jets d'une étape qu'AUCUNE SURFACE n'a montrés — une entrée par jet, que l'hôte rédige :
  * porteur — libellé : dé/cible → issue (DR). Deux formes :
@@ -916,24 +893,25 @@ function nomDuPorteurDeTrace(s: Jeu, id: string): PlayerText | null {
  * réserve (cf. `cascade-consequence-guard.test.ts`). Règle de CADENCE : une cadence qui réduit les
  * interruptions ne réduit jamais les TRACES.
  */
-function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean, rowSurface?: RowSurface): EntreeDuJournal[] {
-  const out: EntreeDuJournal[] = [];
+function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean, rowSurface?: RowSurface): TraceDeJet[] {
+  const out: TraceDeJet[] = [];
   for (const row of rowSurface ? [] : step.participants ?? []) {
     if (!(row.meta?.autoResolved || (unwitnessed && row.interactive === false && nomDuPorteurDeTrace(get(), row.id) != null)) || !row.result) continue;
     const trace = traceDeLaRangee(get, row, step.label);
-    if (trace) out.push(trace);
+    if (trace) out.push({ entree: trace, porteur: row.id });
   }
   const refusMono = refusSansJet(step);
   const nomDuPas = step.actorId ? nomDuPorteurDeTrace(get(), step.actorId) : null;
-  if (unwitnessed && !step.participants && refusMono != null) out.push(entreeDeRefus(refusMono));
+  if (unwitnessed && !step.participants && refusMono != null) out.push({ entree: entreeDeRefus(refusMono) });
   if (unwitnessed && !step.participants && estJete(step.result) && step.target != null && stepInteraction(step) === 'jet') {
-    out.push(entreeDuJetMono(step, nomDuPas, step.result, get().catalogue));
+    out.push({ entree: entreeDuJetMono(step, nomDuPas, step.result, get().catalogue) });
   }
   // DÉ NU (#1508) : même règle, même déclaration du pilote — le dé qu'aucune fenêtre n'a montré a le
   // journal pour SEULE surface. Le total (et son unité) y figure : c'est lui qui fait la conséquence.
   if (unwitnessed && !step.participants && step.de?.result) {
     const { roll, total } = step.de.result;
-    out.push({ sorte: 'de', nom: nomDuPas, ...(step.label ? { libelle: step.label } : {}), roll, total, ...(step.de.unite ? { unite: step.de.unite } : {}) });
+    const { unite, seuil } = step.de;
+    out.push({ entree: { sorte: 'de', nom: nomDuPas, ...(step.label ? { libelle: step.label } : {}), roll, total, ...(unite ? { unite } : {}), ...(seuil ? { seuil } : {}) } });
   }
   return out;
 }
@@ -1007,22 +985,6 @@ export function setCascadeAmount(get: Get, set: Set, stepId: string, n: number):
   poserLaCourante(get, set, { ...cur, amount: clampStepAmount(cur.quantity, n) });
 }
 
-/** La Maladresse (LDB 14) que joue l'étape COURANTE de `p` (`jet:'maladresse'`), absente sinon : la rangée du flux `maladresse`. */
-export function maladresseCourante(p: PendingCascade | null | undefined): (CascadeStep & { maladresse: NonNullable<CascadeStep['maladresse']> }) | undefined {
-  const cur = p?.participants[p.cursor];
-  return cur && estUneMaladresse(cur) ? cur : undefined;
-}
-
-const estUneMaladresse = (st: CascadeStep): st is CascadeStep & { maladresse: NonNullable<CascadeStep['maladresse']> } => st.jet === 'maladresse' && !!st.maladresse;
-
-/** Le refus d'un geste sur l'étape `stepId` qui n'est pas l'étape COURANTE (`refusDEtape`), `null` si elle l'est. Garde
- *  des verbes du flux `maladresse`, dont l'étape ne sert aucune interaction de cascade. */
-export function refusHorsDeLEtapeCourante(s: Pick<Jeu, 'pendingCascade'>, stepId: string): RaisonDuRefus | null {
-  const p = s.pendingCascade;
-  const cur = p?.participants[p.cursor];
-  return refusDEtape(p, stepId, cur ? stepInteraction(cur) : 'jet');
-}
-
 /** Le porteur du dé de l'étape `cur` : sa table ou son dé nu (une étape n'a jamais les deux), `null` sans dé. */
 const porteurDuDe = (cur: CascadeStep): 'table' | 'de' | null => (cur.de ? 'de' : cur.table ? 'table' : null);
 
@@ -1048,10 +1010,13 @@ export function tirerLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep): CascadeStep
   return tableStepResolved(cur, table, rollTableStep(table, battleRng(), { get }), get);
 }
 
-/** Les faces du dé de l'étape `cur` et son dé NATUREL tombé (`null` avant le tirage) ; `null` sans dé. */
-export function deDEtape(cur: CascadeStep, cat: Catalogue = catalogueDuProcessus()): { roll: number | null; max: number } | null {
-  if (cur.de) return { roll: cur.de.result?.roll ?? null, max: plageNaturelle(cur.de.spec).max };
-  return cur.table ? { roll: cur.table.result?.roll ?? null, max: tableStepNaturalRange(cur.table, cat).max } : null;
+/** Les dés de l'étape `cur`, son total NATUREL tombé (`null` avant le tirage) et le plus haut qu'ils sortent ; `null` sans
+ *  dé. */
+export function deDEtape(cur: CascadeStep, cat: Catalogue = catalogueDuProcessus()): { roll: number | null; max: number; des: Pick<DiceSpec, 'n' | 'sides'> } | null {
+  const tirage = cur.de ? { spec: cur.de.spec, result: cur.de.result } : cur.table ? { spec: tableSpec(cur.table, cat), result: cur.table.result } : null;
+  if (!tirage) return null;
+  const { n, sides } = tirage.spec;
+  return { roll: tirage.result?.roll ?? null, max: plageNaturelle(tirage.spec).max, des: { n, sides } };
 }
 
 /** Étape à dé NU RÉSOLUE : la déclaration qui a tiré + son résultat. Jumeau PUR de `tableStepPosee`
@@ -1256,6 +1221,10 @@ export function idDeLaDernierePoussee(): string | null {
 export function ancreDeLaCascade(s: Pick<Jeu, 'pendingCascade'>): PendingCascade['purpose'] | undefined {
   return fenetreInsertion?.purpose ?? s.pendingCascade?.purpose;
 }
+
+/** L'accueil d'une étape du monde : la séquence en cours, sinon celle de l'arène en bataille, sinon une séquence neuve. MyEdO/game#7138 */
+export const accueilDuMonde = (s: Pick<Jeu, 'pendingCascade' | 'battle'>): PendingCascade['purpose'] =>
+  ancreDeLaCascade(s) ?? (s.battle ? 'combat' : 'sequence');
 
 /**
  * La FENÊTRE qui accueille une poussée, ou `null` si elle doit aller au STORE (#1508). DEUX formes
@@ -1550,10 +1519,12 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // TRACE des jets qu'aucune SURFACE n'a montrés — AVANT la conséquence : le dé se lit d'abord, l'effet
   // ensuite, comme dans la fenêtre qui ne s'est pas ouverte.
   const traces = unwitnessedTraceLines(get, step, unwitnessed, rowSurface);
-  // L'auteur des lignes de l'étape, et l'entité de son geste (`meta.source`) : son jet comme sa conséquence la nomment. #5876
-  const auteur: AuteurDuGeste = step.actorId ? { actorId: step.actorId, entite: step.meta?.source } : {};
-  journaliser(get, set, traces, 'information', auteur);
-  if (rowSurface) noterAuProcesVerbal(get, set, step);
+  // L'auteur des lignes de l'étape, et l'entité de son geste (`meta.source`) : son jet comme sa conséquence la nomment ;
+  // une étape de trajet sans acteur a pour auteur la compagnie qui marche. #5876
+  const voyageurs = voyageursDuMeta(step.meta);
+  const auteur: AuteurDuGeste = step.actorId ? { actorId: step.actorId, entite: step.meta?.source } : voyageurs === 'groupe' ? {} : { actorId: voyageurs.compagnie };
+  for (const { entree, porteur } of traces) journaliser(get, set, [entree], 'information', porteur === undefined ? auteur : { actorId: porteur });
+  if (rowSurface) noterAuProcesVerbal(get, set, step, traces.map(({ entree }) => entree));
   // FENÊTRE D'INSERTION (#1508) ouverte le temps que l'applier — et la continuation qui le suit —
   // tournent : une étape poussée pendant ce temps est la SUITE IMMÉDIATE de celle-ci, pas la fin de la
   // séquence. Rendue à sa valeur précédente ensuite (un applier peut en déclencher un autre).
@@ -1709,9 +1680,10 @@ export function suspendActiveCascade(get: Get, set: Set): void {
  *  (les sorties de la victoire et de la défaite, `sortiesDIssueDeCombat`) et, hors combat, par la reprise
  *  partagée (`reprendreLaPile`). Une séquence du pilote immédiat (`piloteImmediat`)
  *  ne revient pas au slot : son pilote la reprend (`piloterDepuisLeCurseur`). Renvoie `true` si une
- *  cascade a été résumée. */
+ *  cascade a été résumée. Les damnés de la rencontre quittent d'abord le groupe (`laisserPartirLesDamnes`). */
 export function resumeSuspendedCascade(get: Get, set: Set): boolean {
   if (get().pendingCascade) return false;
+  laisserPartirLesDamnes(get, set);
   const stack = get().suspendedCascades;
   if (!stack.length) return false;
   const parquee = stack[stack.length - 1];
@@ -1761,12 +1733,13 @@ export function conduireLaSequenceSansSiege(get: Get, set: Set): void {
 
 /** LA REPRISE PARTAGÉE de la pile (#942 L1, #4006) : hors combat et slot libre, la tête de `suspendedCascades`
  *  revient (`resumeSuspendedCascade`), puis les PNJ hébergés que plus rien ne porte sortent (`libererLesPnjsHeberges`). Une
- *  séquence parquée par `lancerLeCombat` reste au teardown du combat (`sortiesDIssueDeCombat`). Lue par la clôture de
+ *  séquence parquée par `lancerLeCombat` reste au teardown du combat (`sortiesDIssueDeCombat`), celle que l'infirmerie
+ *  d'un Round a mise de côté, à sa fermeture (`infirmerieDuRound`). Lue par la clôture de
  *  cascade (`dispatchCascadeDone`), par la sortie d'hôte (`sortirDeLHote`) et par le pilote immédiat qui vient de
  *  parquer sa séquence sous ce qu'un applier a ouvert (`piloteImmediat`). */
 export function reprendreLaPile(get: Get, set: Set): void {
   if (enSortieDHote.has(get)) return;
-  if (!get().battle && !get().pendingCascade) resumeSuspendedCascade(get, set);
+  if (!get().battle && !get().pendingCascade && !infirmerieDuRound(get())) resumeSuspendedCascade(get, set);
   libererLesPnjsHeberges(get, set);
 }
 
@@ -1867,17 +1840,28 @@ export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: ()
 }
 
 /**
- * L'ANNULATION DE L'ÉTAPE COURANTE avant son dé (`CascadeStep.annulable`, l'`onCancel` du flux `cascade`) : comme la
- * sortie d'hôte au curseur (`sortirDeLHote`), l'étape se marque validée sans jet (`rendreLHoteAuCurseur`), ses
- * étapes de `remplacement` se posent derrière elle dans la fenêtre d'insertion de son commit (`avancerDepuis`), puis la
- * séquence continue ou se dénoue (`clotureDeCascade`) et la pile reprend (`reprendreLaPile`).
+ * L'ÉTAPE COURANTE SE PASSE SANS JET : comme la sortie d'hôte au curseur (`sortirDeLHote`), elle se marque validée
+ * (`rendreLHoteAuCurseur`), ses étapes de `remplacement` se posent derrière elle dans la fenêtre d'insertion de son
+ * commit (`avancerDepuis`), puis la séquence continue ou se dénoue (`clotureDeCascade`) et la pile reprend
+ * (`reprendreLaPile`).
  */
+export function passerLEtapeCourante(get: Get, set: Set, remplacement: readonly CascadeStep[] = []): void {
+  const { purpose } = garanti(get().pendingCascade, 'cascade', 'séquence de l’étape passée');
+  rendreLHoteAuCurseur(set, {});
+  clotureDeCascade(avancerDepuis(get, set, remplacement.length ? () => remplacement.forEach((st) => pushStep(set, st, purpose)) : undefined));
+  reprendreLaPile(get, set);
+}
+
+/** L'État quitté, son Test de sortie est sans objet : il se passe sans jet, sa suite se joue. MyEdO/game#7415 */
+export function passerLeTestSansObjet(get: Get, set: Set): void {
+  if (testDeSortie(get())?.porte === false) passerLEtapeCourante(get, set);
+}
+
+/** L'annulation de l'étape courante avant son dé (`CascadeStep.annulable`, l'`onCancel` du flux `cascade`) :
+ *  `passerLEtapeCourante`, ses étapes de remplacement derrière elle. */
 export function annulerLEtapeCourante(get: Get, set: Set): void {
   const p = garanti(get().pendingCascade, 'cascade', 'séquence de l’étape annulée');
-  const { remplacement = [] } = garanti(p.participants[p.cursor]?.annulable, p.cursor, 'étape annulable');
-  rendreLHoteAuCurseur(set, {});
-  clotureDeCascade(avancerDepuis(get, set, remplacement.length ? () => remplacement.forEach((st) => pushStep(set, st, p.purpose)) : undefined));
-  reprendreLaPile(get, set);
+  passerLEtapeCourante(get, set, garanti(p.participants[p.cursor]?.annulable, p.cursor, 'étape annulable').remplacement);
 }
 
 /**
@@ -1949,7 +1933,7 @@ export function porteursDeLEtape(st: CascadeStep): string[] {
  * TABLE **ET** JET (#1479) : une étape MONO qu'aucun humain ne tient bloquait la séquence net — aucune
  * fenêtre ne la lançait, `stepReady` la refusait, `jetValider('cascade')` restait fermé pour toujours. Les BANDES
  * n'en sont pas (leurs rangées naissent déjà témoins-roulées, `rollSeam.surfaceRow`), les CHOIX non plus
- * (une décision ne se tire pas : `runCascadeImmediate` exige un défaut authoré).
+ * (une décision ne se tire pas : `choixSansSiege`).
  */
 function tirageSansSiege(get: Get, st: CascadeStep | undefined): boolean {
   if (!st) return false;
@@ -1957,6 +1941,13 @@ function tirageSansSiege(get: Get, st: CascadeStep | undefined): boolean {
   if (interaction !== 'table' && interaction !== 'de' && interaction !== 'jet') return false;
   if (interaction === 'jet' && (st.result || st.target == null)) return false;
   return !surfaceOf(get, porteurDe(st));
+}
+
+/** Le CHOIX que l'étape `st` prend d'office : son défaut authoré, quand personne ne tient son porteur, hors cadence
+ *  (`rollSeam.openChoice`) ; `undefined` : il se tranche dans sa fenêtre. MyEdO/game#7452 */
+function choixSansSiege(get: Get, st: CascadeStep | undefined): string | undefined {
+  if (!st || st.chosen != null || stepInteraction(st) !== 'choix' || tenuParUnHumain(get(), porteurDe(st))) return undefined;
+  return st.defaultChoice;
 }
 
 /**
@@ -2014,8 +2005,8 @@ function annoncerALArrivee(get: Get, p: PendingCascade): PendingCascade {
  *
  * EXCEPTION UNIQUE, et elle n'est pas une exception au porteur : AUCUN siège humain ne tient l'étape
  * (`tirageSansSiege`, donc `rollSeam.surfaceOf`) — cadence déférée à un automate, héros conduit par l'IA,
- * ennemi sans siège MJ, porteur introuvable. Le socle tire l'étape ICI — TABLE comme JET (#1479) — et
- * `advanceCascade` la FRANCHIT dans le même geste.
+ * ennemi sans siège MJ, porteur introuvable. Le socle tire l'étape ICI — TABLE comme JET (#1479) —, prend le défaut
+ * d'un CHOIX (`choixSansSiege`), et `advanceCascade` la FRANCHIT dans le même geste.
  *
  * Résolveur et composition sont ceux de la modale (`liveTableDecl` + `rollTableStep` +
  * `tableStepResolved`, calque `runCascadeImmediate` ; `roulerDeEtape` pour un jet) : le dé est consommé
@@ -2024,6 +2015,9 @@ function annoncerALArrivee(get: Get, p: PendingCascade): PendingCascade {
 function poserLeCurseur(get: Get, p: PendingCascade, arrivee = true): PendingCascade {
   const pose = arrivee ? annoncerALArrivee(get, franchirLesHotesOrphelins(get, p)) : p;
   const st = pose.participants[pose.cursor];
+  const remplacee = (etape: CascadeStep): PendingCascade => ({ ...pose, participants: pose.participants.map((x, k) => (k === pose.cursor ? etape : x)) });
+  const chosen = choixSansSiege(get, st);
+  if (chosen !== undefined) return remplacee({ ...st, chosen });
   if (!tirageSansSiege(get, st)) return pose;
   let resolue: CascadeStep;
   const interaction = stepInteraction(st);
@@ -2036,7 +2030,7 @@ function poserLeCurseur(get: Get, p: PendingCascade, arrivee = true): PendingCas
   } else if (st.target != null) {
     resolue = { ...st, result: roulerDeEtape(st, battleRng()) };
   } else return pose;
-  return { ...pose, participants: pose.participants.map((x, k) => (k === pose.cursor ? resolue : x)) };
+  return remplacee(resolue);
 }
 
 /**
@@ -2114,7 +2108,7 @@ function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingC
     ...(etape.jet === 'testEtendu' && pet ? {
       pendingExtendedTest: {
         ...avecLaCibleDe(pet, jet), actorId: id,
-        rounds: rangeesDuRound(jet, roundsOuverts(pet)),
+        rounds: [...pet.rounds.slice(0, -rangeesDuRoundCourant(pet).length), ...rangeesDuRound(jet, roundsOuverts(pet))],
       },
     } : {}),
   });
@@ -2172,6 +2166,31 @@ export function fenetreDesParticipants(s: Jeu & Partial<CatalogueDeLaPartie>): {
  */
 export function advanceCascade(get: Get, set: Set): PendingCascade | null {
   return avancerDepuis(get, set, undefined);
+}
+
+/** La séquence au slot dont le curseur ouvre sur un tirage qu'aucun siège ne tient, posé d'office (`poserLeCurseur`), le
+ *  franchit comme celle qui y arrive (`avanceUnPas`) ; allée au bout, son dénouement passe par la clôture de cascade. */
+export function franchirLeTirageDOuverture(get: Get, set: Set): void {
+  const p = get().pendingCascade;
+  const cur = p?.participants[p.cursor];
+  if (!cur || !(cur.result || cur.de?.result) || surfaceOf(get, porteurDe(cur))) return;
+  franchirLEtape(get, set);
+}
+
+/** Valide l'étape de couture (`CascadeStep.couture`) où se tient le curseur, puis celle qui la suit, tant qu'il s'y tient :
+ *  à la fin de chaque appel de la partie (`creerPartie`). MyEdO/game#7557 */
+export function franchirLesCoutures(get: Get, set: Set): void {
+  const surUneCouture = () => {
+    const p = get().pendingCascade;
+    return !!p?.participants[p.cursor]?.couture;
+  };
+  while (surUneCouture()) franchirLEtape(get, set);
+}
+
+/** Valide l'étape au curseur ; allée au bout, le dénouement de la séquence passe par la clôture de cascade. */
+function franchirLEtape(get: Get, set: Set): void {
+  const done = advanceCascade(get, set);
+  if (done) clotureDeCascade(done);
 }
 
 /** `advanceCascade`, la première étape validée portant la suite d'un hôte qui se clôt (`sortirDeLHote`). */
@@ -2411,7 +2430,7 @@ export function finalizeCascade(get: Get, set: Set): PendingCascade | null {
  * `ctx.rowSurface` : l'appelant DÉCLARE que les rangées de ses BANDES se montrent ailleurs qu'au
  * journal (procès-verbal structuré de traversée) — le socle n'en trace alors pas les dés (#1291) et écrit
  * chaque bande au compte rendu du trajet à son commit (`noterAuProcesVerbal`). Les étapes MONO du même
- * tableau gardent leur ligne : elles n'ont pas de rangée au PV.
+ * tableau gardent leur ligne au journal, et aux lignes du jour de mer : elles n'ont pas de rangée au PV.
  *
  * `ctx.arret` : l'étape où le pilote rend la main, parquée au curseur (`curseurPose`) avant tout jet ou défaut —
  * `'vraisChoix'` (`attendUnVraiChoix`, #3534), `'tenues'` : la surface de CETTE étape n'est pas `'I'`

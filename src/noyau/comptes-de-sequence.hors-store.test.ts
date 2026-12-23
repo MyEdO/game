@@ -173,10 +173,13 @@ describe('le compteur d’une manche de taverne part en donnée (C11-C15b ; NADJ
     ]);
   });
 
-  it('C15b — le tour combiné raté dit la gorgée de qui a échoué', () => {
+  it('C15b — le tour combiné raté dit la chouette tracée à −4 DR, puis la gorgée de qui a échoué', () => {
     const entrees = partie('cerevis-fixture', { opponent: { kind: 'heros', id: 's1' }, avecS1: true });
     jouerLeTour({ s0: 99, s1: 1 });
-    expect(comptes(entrees)).toEqual([C({ flux: 'jeuDeTaverne', quoi: 'gorgee', joueur: S0 })]);
+    expect(comptes(entrees)).toEqual([
+      C({ flux: 'jeuDeTaverne', quoi: 'chouette', joueur: S0, dr: -4 }),
+      C({ flux: 'jeuDeTaverne', quoi: 'gorgee', joueur: S0 }),
+    ]);
   });
 
   it('C15a — effacer une chouette est le geste du seul joueur qui l’a choisi', () => {

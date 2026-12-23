@@ -1,17 +1,17 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { RNG } from './dice';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { makeRNG } from './dice';
 import { RULE_REF } from './ruleRefs';
 import { t } from '../i18n';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { strandingPenalty } from './seaPerils';
 import {
-  rollRiverWind, riverForces, riverForceLabel, tickRiverWind, tickRiverWindDay, savoirVoiesFluvialesBonus,
-  riverControlKept, riverDayKm, riverDriftKm, navPenaltyMods,
+  rollRiverWind, riverForces, riverForceLabel, tickRiverWind, tickRiverWindDay, drDuSavoirFluvial,
+  riverDayKm, riverDriftKm, navPenaltyMods,
   capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes,
   resolveRiverImpact, rollBarrage, echouageDamage, findRiverPeril,
 } from './riverNavigation';
-import { rollShipCritical } from './shipCritical';
+import { lireCritiqueDeNavire } from './shipCritical';
 import { jeuDesCritiquesFluviales, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import { EMPTY_FLOW } from './flowCore';
 import { aucunDe, deMax, deMin, desEnSuite } from './dice.testkit';
@@ -108,20 +108,12 @@ describe('Table des vents (MSRC 7 l.21-33)', () => {
 });
 
 describe('Navigation & rame (l.11-17)', () => {
-  it('Savoir (Voies fluviales) → +1 DR si la Compétence est ACQUISE (avances > 0), sinon 0 (l.13)', () => {
+  it('Savoir (Voies fluviales) → +1 DR si la Compétence est ACQUISE (avances > 0), sinon rien (l.13)', () => {
     const h = combattantDeTest({ skills: [] });
-    expect(savoirVoiesFluvialesBonus(h, catVent)).toBe(0);
+    expect(drDuSavoirFluvial(h, catVent)).toEqual([]);
     h.skills.push({ id: 'savoir', spec: 'voies-fluviales', characteristic: 'intelligence', advances: 10 });
-    expect(savoirVoiesFluvialesBonus(h, catVent)).toBe(1);
+    expect(drDuSavoirFluvial(h, catVent)).toEqual([{ label: refLabel('skills', { id: 'savoir', spec: 'voies-fluviales' }, undefined, catVent), famille: 'jet', dr: 1, ref: { category: 'skills', id: 'savoir' } }]);
   });
-
-  it('contrôle gardé : réussite TOUJOURS ; échec de peu rattrapé par Savoir +1 DR (l.13)', () => {
-    expect(riverControlKept(true, -5, 0)).toBe(true); // une réussite garde le cap
-    expect(riverControlKept(false, -1, 1)).toBe(true); // échec −1 DR + Savoir +1 = 0 → rattrapé
-    expect(riverControlKept(false, -1, 0)).toBe(false); // sans Savoir → contrôle perdu
-    expect(riverControlKept(false, -5, 1)).toBe(false); // trop loin (−5 + 1 = −4) → perdu
-  });
-
 
   it('km du jour = base × (1 + vent %) × Agilité ; dérive = 25 % de la base (l.29-33, note 2)', () => {
     expect(riverDayKm(48, 25, 1)).toBe(60); // vent arrière +25 %
@@ -178,7 +170,7 @@ describe('Critiques de bateau (l.72-94)', () => {
     },
     'stakes.json': [{ type: 'stakes', cascade: 'combat', id: 'bateau-coup-equipage', label: 'Coup à l’équipage', rule: { type: 'regle', id: 'critiques-de-bateau' }, source }],
   });
-  const critique = (location: ShipCritKey) => rollShipCritical(location, makeRNG(1), undefined, jeuDesCritiquesFluviales(cat), cat);
+  const critique = (location: ShipCritKey) => lireCritiqueDeNavire(location, null, jeuDesCritiquesFluviales(cat), cat);
   it('le même critique projette les effets de la rangée du catalogue reçu', () => {
     const doc = cat['river-criticals.json'];
     const coque = doc.tables.coque[0];
@@ -189,7 +181,7 @@ describe('Critiques de bateau (l.72-94)', () => {
       }] } },
     });
     for (const [catalogue, attendu] of [[cat, coque.ops], [variante, [derive]], [cat, coque.ops]] as const) {
-      const result = rollShipCritical('coque', aucunDe, undefined, jeuDesCritiquesFluviales(catalogue), catalogue);
+      const result = lireCritiqueDeNavire('coque', null, jeuDesCritiquesFluviales(catalogue), catalogue);
       expect(result.ops).toEqual(attendu);
     }
   });

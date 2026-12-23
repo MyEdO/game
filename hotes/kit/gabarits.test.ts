@@ -70,6 +70,12 @@ describe('le gabarit de la gestion', () => {
     expect(cadreAuRole(page, 'campagnes')).not.toBeNull();
   });
 
+  it('sans personne à recruter, la composition d’une compagnie ne pose que le groupe (#7525)', () => {
+    const rubans = (zones: typeof ZONES) => [...poser(zones, { compagnie: { titre: 'Votre groupe', aide: '', raccourci: null }, geste: bouton('partir', 'Partir', { type: 'x', args: [] }) }).querySelectorAll('.fondation > .cadre > .ruban')].map((r) => r.textContent);
+    expect(rubans(ZONES)).toEqual(['Recruter', 'Votre groupe']);
+    expect(rubans({ ...ZONES, 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.heros': [] } as never)).toEqual(['Votre groupe']);
+  });
+
   it('une liste toute fermée de la même raison la dit une fois au-dessus d’elle ; une entité offerte, ou deux raisons, ne disent rien (MyEdO/game#7400)', () => {
     const pretire = (id: string, refus: string | null) => entite(`pretire/${id}`, id, [bouton(`recruter/${id}`, 'Recruter', { type: 'recruter', args: [id] }, refus), bouton(`voir/${id}`, 'Voir', { type: 'voir', args: [id] })]);
     const dites = (...refus: (string | null)[]) => {
@@ -569,6 +575,94 @@ describe('le gabarit des sauvegardes (#4411, #7160)', () => {
   });
 });
 
+/** Les zones de la fin de séance, à la forme que `zonesDeLaSeance` (`src/hote/seance.ts`) leur donne. */
+const caseDe = (id: string, detail: string, presse = false, refus: string | null = null): Bouton => ({ ...bouton(id, `Case ${id}`, { type: 'fenetreChoisir', args: ['finDeSeance', id as never, !presse] }, refus), detail, presse });
+const herosDeSeance = (n: number): Entite => entite(`heros/h${n}`, `Héros ${n}`, [
+  { type: 'portrait', id: 'portrait', combattant: `h${n}` }, ligne('carriere', 'Tueur'), ligne('gain/px', '+50 PX'), ligne('gain/determination', '+1 Dét.'),
+  entite('motivation', 'Motivation', [{ type: 'puce', id: 'determination', ton: 'neutre', libelle: 'Détermination', valeur: '1 / 2', detail: null, jeu: null }, ligne('ecrit', 'La <gloire>'), caseDe('motivation', '+1 Dét.', true)]),
+  entite('ambitionShort', 'Ambition à court terme', [ligne('absent', 'Aucune'), caseDe('ambitionPersonnelleCourte', '+50 PX', false, 'Le scénario décide.')]),
+]);
+const SEANCE_OUVERTE = {
+  'seance.heros': [herosDeSeance(1), herosDeSeance(2)],
+  'seance.groupe': [caseDe('ambitionCourte', '+50 PX à chaque héros')],
+};
+const GESTES_DE_SEANCE = [
+  bouton('fenetreFermer/finDeSeance', 'Continuer', { type: 'fenetreFermer', args: ['finDeSeance'] }),
+  bouton('fenetreValider/finDeSeance', 'Terminer la séance', { type: 'fenetreValider', args: ['finDeSeance'] }),
+];
+
+describe('le gabarit de la fin de séance (#5295, #7160)', () => {
+  const monter = (zones: Parameters<typeof monterLeGabarit<'seance'>>[1], avis = ''): HTMLElement => {
+    document.body.innerHTML = monterLeGabarit('seance', zones, DESSINS, { avis });
+    return document.body;
+  };
+  const ZONES_DE_SEANCE = { ...SEANCE_OUVERTE, 'fenetre.titre': [ligne('titre', 'Fin de séance')], 'fenetre.gestes': GESTES_DE_SEANCE, 'partie.menu': [] };
+
+  it('un feuillet par héros : ses gains, ce qu’il a écrit, ses cases à leur gain, la cochée cochée, la refusée fermée et sa raison en bulle', () => {
+    const page = monter(ZONES_DE_SEANCE);
+    const feuillets = page.querySelectorAll('.seance-heros');
+    expect(feuillets).toHaveLength(2);
+    expect(feuillets[0].querySelector('.gain')!.textContent).toBe('+50 PX+1 Dét.');
+    expect([...feuillets[0].querySelectorAll('.ecrit')].map((p) => p.textContent)).toEqual(['La <gloire>', 'Aucune']);
+    const [cochee, refusee] = feuillets[0].querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+    expect([cochee.checked, cochee.disabled, refusee.checked, refusee.disabled]).toEqual([true, false, false, true]);
+    expect(refusee.closest<HTMLElement>('label')!.dataset.bulle).toBe('Le scénario décide.');
+    expect(jeuDuClic(cochee)).toEqual({ type: 'fenetreChoisir', args: ['finDeSeance', 'motivation', false] });
+  });
+
+  it('la croix referme, l’action de coin termine, une seule fois chacune ; au-dessus, l’avis de l’hôte', () => {
+    const page = monter(ZONES_DE_SEANCE, '<span role="status">Choix enregistré.</span>');
+    expect(jeuDuClic(page.querySelector('[data-piece="fermer"]')!)).toEqual({ type: 'fenetreFermer', args: ['finDeSeance'] });
+    expect([...page.querySelectorAll('[data-piece="action-de-coin"] button')].map((b) => [b.textContent, b.classList.contains('armee')])).toEqual([['Terminer la séance', true]]);
+    expect(page.querySelector('[role="status"]')!.textContent).toBe('Choix enregistré.');
+  });
+
+  it('au-delà de quatre héros, les feuillets se serrent ; sans héros, rien ne se pose', () => {
+    expect(monter(ZONES_DE_SEANCE).querySelector('#feuillets')!.className).toBe('');
+    expect(monter({ ...ZONES_DE_SEANCE, 'seance.heros': [1, 2, 3, 4, 5].map(herosDeSeance) }).querySelector('#feuillets')!.className).toBe('nombreux');
+    expect(monter({ ...ZONES_DE_SEANCE, 'seance.heros': [] }).innerHTML).toBe('');
+  });
+});
+
+describe('le gabarit du chapitre (#717, #7160)', () => {
+  const SANS_FENETRE = { 'fenetre.titre': [], 'fenetre.corps': [], 'fenetre.gestes': [], 'groupe.heros': [] };
+  const monter = (zones: Parameters<typeof monterLeGabarit<'chapitre'>>[1]): HTMLElement => {
+    document.body.innerHTML = monterLeGabarit('chapitre', zones, DESSINS);
+    return document.body;
+  };
+
+  it('le chapitre qui s’ouvre : son numéro sur la toile, son texte en paragraphes, la compagnie au bandeau', () => {
+    const page = monter({
+      ...SANS_FENETRE,
+      'fenetre.corps': [ligne('chapitre/numero', 'III'), ligne('chapitre/titre', 'La traversée'), ligne('chapitre/recit', 'Une barque.\n\nUne rive.')],
+      'fenetre.gestes': [bouton('fenetreValider/ouverture', 'Commencer', { type: 'fenetreValider', args: ['ouverture'] })],
+    });
+    expect(page.querySelector('.toile')!.textContent).toBe('III');
+    expect([...page.querySelectorAll('#carton p')].map((p) => p.textContent)).toEqual(['Une barque.', 'Une rive.']);
+    expect(page.querySelector('#seance')).toBeNull();
+  });
+
+  it('celui qui se clôt : ses PX signés, chaque liste ou son vide, la fin de séance qu’il ouvre en colonnes', () => {
+    const page = monter({
+      ...SANS_FENETRE, 'fenetre.titre': [ligne('titre', 'Fin de chapitre')],
+      'fenetre.corps': [
+        ligne('chapitre/titre', 'À quai'), { ...ligne('chapitre/px', '12 PX'), gain: '+12' }, ligne('chapitre/chronique', 'Chronique'), ligne('chapitre/objectif/0', 'Passe franchie'),
+        ligne('chapitre/tombes', 'Tombés'), ligne('chapitre/sansPerte', 'Aucune perte'), ligne('chapitre/lieux', 'Lieux'), ligne('chapitre/lieu/0', 'Altdorf'),
+      ],
+      ...SEANCE_OUVERTE,
+    });
+    expect(page.querySelector('.px b')!.textContent).toBe('+12');
+    expect(page.querySelector('.solde')!.textContent).toContain('Passe franchie');
+    expect([...page.querySelectorAll('.deux p')].map((p) => p.textContent)).toEqual(['Altdorf', 'Aucune perte']);
+    expect(page.querySelectorAll('#seance .col')).toHaveLength(3);
+    expect(page.querySelector('#seance.nombreux')).toBeNull();
+  });
+
+  it('une autre fenêtre ne pose rien', () => {
+    expect(monter({ ...SANS_FENETRE, 'fenetre.corps': [ligne('butin', 'Une bourse')] }).innerHTML).toBe('');
+  });
+});
+
 /** Les zones du menu de la partie, à la forme que `zonesDeLaPartie` (`src/hote/groupe.ts`) et `zonesDeLaPause`
  *  (`src/hote/sauvegardes.ts`) leur donnent. */
 const MENU = {
@@ -665,5 +759,82 @@ describe('le gabarit du menu de la partie (#4411, #7160)', () => {
     expect(nu.querySelector('[data-piece="coins"]')).toBeNull();
     expect(places(nu, 'entrees')).toEqual([['entrees/autres', 'Sauvegardes']]);
     expect(monterLeGabarit('menu', { ...MENU, 'partie.menu': [] }, DESSINS), 'sans menu, rien').toBe('');
+  });
+});
+
+describe('le gabarit de l’exploration (#7160)', () => {
+  const monter = (zones: Parameters<typeof monterLeGabarit<'exploration'>>[1], o?: Parameters<typeof monterLeGabarit<'exploration'>>[3]): HTMLElement => {
+    document.body.innerHTML = monterLeGabarit('exploration', zones, DESSINS, o);
+    return document.body;
+  };
+  const LIEU_OUVERT = {
+    'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [], 'fenetre.gestes': [], 'journal.lignes': [],
+    'exploration.gestes': [], 'dialogue.orateur': [], 'dialogue.replique': [], 'dialogue.reponses': [],
+    'exploration.lieu': [entite('scene', 'La Diligence', [ligne('sous', 'Le soir')])],
+    'groupe.heros': [entite('heros/mira', 'Mira', [])],
+  };
+  const verbe = (id: string): Jeu => ({ type: 'cliquerLaCase', args: [id] }) as unknown as Jeu;
+  const texte = (page: HTMLElement, s: string) => page.querySelector(s)?.textContent?.trim();
+
+  it('chaque geste va à sa place : la chose sur la scène, le geste au bord gauche, la sortie au pied', () => {
+    const page = monter({
+      ...LIEU_OUVERT,
+      'exploration.gestes': [
+        { ...bouton('comptoir', 'Parler', verbe('comptoir')), place: 'champ', sur: 'gustav' }, { ...bouton('fouiller', 'Fouiller', verbe('fouiller'), 'Rien à fouiller.'), place: 'gestes' },
+        { ...bouton('carte', 'Carte', verbe('carte')), place: 'ecrans' }, { ...bouton('sortir', 'Sortir', verbe('sortir')), place: 'retour' },
+      ],
+    });
+    expect(texte(page, '[data-piece="cartouche"] .gothique')).toBe('La Diligence');
+    expect(jeuDuClic(page.querySelector('.marque-de-scene[data-sur="gustav"]'))).toEqual(verbe('comptoir'));
+    expect(texte(page, '#gestes-groupe .rubrique')).toBe('Fouiller');
+    expect(jeuDuClic(page.querySelector('#gestes-groupe button')), 'un geste refusé ne se joue pas').toBeNull();
+    expect(jeuDuClic(page.querySelector('[data-piece="ouvrir-1"]'))).toEqual(verbe('carte'));
+    expect(jeuDuClic(page.querySelector('[data-piece="retour"]'))).toEqual(verbe('sortir'));
+  });
+
+  it('la conversation : une réponse par plaque, son Test annoncé et son prix, la refusée fermée de sa raison', () => {
+    const page = monter({
+      ...LIEU_OUVERT,
+      'dialogue.orateur': [ligne('orateur', 'Gustav')], 'dialogue.replique': [ligne('replique', 'Que voulez-vous ?')],
+      'dialogue.reponses': [
+        { ...bouton('sonder', 'Le sonder', verbe('sonder')), page: entite('sonder', 'Le sonder', [{ type: 'puce', id: 'test', ton: 'neutre', libelle: 'Intuition', valeur: 'Difficile', detail: null, jeu: null }]) },
+        { ...bouton('chopes', 'Quatre chopes', verbe('chopes'), 'Pas assez d’argent.'), page: entite('chopes', 'Quatre chopes', [{ type: 'puce', id: 'prix', ton: 'neutre', libelle: 'Prix', valeur: '4 sc', detail: null, jeu: null }]) },
+      ],
+    });
+    const [sonder, chopes] = page.querySelectorAll<HTMLElement>('#jet .reponses .plaque');
+    expect(texte(page, '.camp.parle [data-texte="réplique"]')).toBe('Que voulez-vous ?');
+    expect(sonder!.querySelector('.annonce')!.textContent).toMatch(/Intuition.*Difficile/);
+    expect(jeuDuClic(sonder!)).toEqual(verbe('sonder'));
+    expect([jeuDuClic(chopes!), chopes!.textContent]).toEqual([null, expect.stringContaining('4 sc')]);
+    expect(page.querySelector('.bandeau-des-heros, [data-piece="bandeau"]'), 'la conversation prend la place du groupe').toBeNull();
+  });
+
+  it('la fouille : une prise par héros et par objet, celle qui le tient cochée, et « Laisser »', () => {
+    const prise = (id: string, libelle: string, presse = false): Bouton => ({ ...bouton(id, libelle, verbe(id)), presse });
+    const page = monter({
+      ...LIEU_OUVERT, 'fenetre.titre': [ligne('titre', 'Butin')],
+      'fenetre.corps': [entite('fouille', 'Le corps', [ligne('par', 'Fouillé par Mira')]), entite('charge/mira', 'Mira', []), entite('charge/bjorn', 'Bjorn', [])],
+      'fenetre.reglages': [{ type: 'choix', id: 'epee', ton: 'neutre', libelle: 'Épée', page: entite('epee', 'Épée', []), valeurs: [prise('mira', 'Mira', true), prise('bjorn', 'Bjorn'), prise('laisser', 'Laisser')] } as unknown as Choix],
+    });
+    const prises = [...page.querySelectorAll<HTMLElement>('.partage .prise')];
+    expect(prises.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+    expect(jeuDuClic(prises[1]!)).toEqual(verbe('bjorn'));
+    expect(texte(page, '.partage .laisser')).toBe('Laisser');
+  });
+
+  it('un choix de plus de trois valeurs tient en cartes paginées, à la page de la valeur retenue, que ses pas tournent', () => {
+    const page = monter({
+      ...LIEU_OUVERT, 'fenetre.titre': [ligne('titre', 'Désigner un héros')],
+      'fenetre.reglages': [{ type: 'choix', id: 'heros', ton: 'neutre', libelle: '', valeurs: ['Bjorn', 'Mira', 'Aldric', 'Greta'].map((n) => ({ ...bouton(n, n, verbe(n)), presse: n === 'Greta' })) } as unknown as Choix],
+      'fenetre.gestes': [bouton('valider', 'Désigner', verbe('valider'))],
+    });
+    const joues: Jeu[] = [];
+    brancherLesElements(page, (jeu) => joues.push(jeu));
+    const vues = () => [...page.querySelectorAll<HTMLElement>('.paginee > .carte:not([hidden]) .n')].map((n) => n.textContent);
+    expect(vues()).toEqual(['Greta']);
+    page.querySelector<HTMLElement>('[data-tourner="-1"]')!.click();
+    expect([vues(), joues]).toEqual([['Bjorn', 'Mira', 'Aldric'], []]);
+    page.querySelector<HTMLElement>('.paginee > .carte')!.click();
+    expect(joues).toEqual([verbe('Bjorn')]);
   });
 });

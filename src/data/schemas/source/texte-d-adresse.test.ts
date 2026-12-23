@@ -73,12 +73,9 @@ const cellule = (row: string, col: string, table: string) =>
 const [CLE_ESSAIS, CLE_RECHUTES] = tablesOf(ESSAIS).map((t) => t.cle!);
 
 const ADRESSES = adressesDuDepot()
-  .map(({ ref: brut, noeud }) => {
+  .map(({ ref: brut, source }) => {
     const ref = brut as DescRef;
-    const source = noeud.source;
-    const page = source && typeof source === 'object' && 'book' in source && source.book === ref?.book
-      && 'page' in source && typeof source.page === 'number' ? source.page : undefined;
-    return { ref, page };
+    return { ref, page: source?.book === ref?.book ? source?.page : undefined };
   })
   .filter(({ ref }) => ref && Array.isArray(ref.parts));
 

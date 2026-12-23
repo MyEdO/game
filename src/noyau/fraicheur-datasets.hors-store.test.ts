@@ -48,7 +48,6 @@ import { dawnMinute, duskMinute, isTravelDaylight, daysPerYear } from '../engine
 import { SEA_BOARD_EVENT_TABLE } from './seaVoyageFlow';
 import { STAKES, flowStakeRef, combatStakeRef, resolveStake, seaShanties, maladies } from '../data/index';
 import { traitLabelById } from '../engine/traits/dispatch';
-import { conditionIdInText, conditionSeverity } from '../engine/conditions';
 import { versionDuDataset } from '../data/versionDataset';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { deFixe } from '../engine/dice.testkit';
@@ -117,22 +116,6 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
     setDataset('characteristics', characteristics.map((c) => (c.id === 'capacite-de-combat' ? { ...c, abr: 'ZZ' } : c)));
     banc.recomposerSurLaBase();
     expect(charAbr('capacite-de-combat')).toBe('ZZ');
-  });
-
-  it('un État RENOMMÉ : le journal reconnaît le NOUVEAU libellé, et son importance suit l’id', () => {
-    expect(conditionIdInText('Grim est Sonné', banc.getState().catalogue)).toBe('sonne');
-    setDataset('etats', etats.map((e) => (e.id === 'sonne' ? { ...e, label: 'Assommé' } : e)));
-    banc.recomposerSurLaBase();
-    expect(conditionIdInText('Grim est Assommé', banc.getState().catalogue)).toBe('sonne');
-    expect(conditionIdInText('Grim est Sonné', banc.getState().catalogue)).toBeUndefined();
-    // Ce que le journal en fait (`noyau/combatLog.isImportantEvent`) : la sévérité se lit sur l’ID rendu,
-    // 80 pour `sonne` — le libellé n’a servi qu’à le reconnaître dans un texte français.
-    expect(conditionSeverity(conditionIdInText('Grim est Assommé', banc.getState().catalogue)!, banc.getState().catalogue)).toBe(80);
-  });
-
-  it('un marqueur NARRATIF hors catalogue (Pétrifié, LDB 85) reste reconnu par le même scan', () => {
-    expect(conditionIdInText('La statue : Ulrika est Pétrifié', banc.getState().catalogue)).toBe('petrifie');
-    expect(conditionSeverity('petrifie', banc.getState().catalogue)).toBe(95);
   });
 
   it('une saison RETIRÉE de `weather` quitte le REGISTRE des tables d’étape, pour tout lecteur', () => {

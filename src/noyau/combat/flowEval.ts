@@ -25,7 +25,7 @@ import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, monde?: () => ConditionCtx['monde']): ConditionCtx {
   const cat = catalogueDu(ctx);
   return {
-    flags: {}, gameTime: ctx.now ?? 0, party: c ? [c] : [], sl: ctx.sl,
+    flags: {}, gameTime: ctx.now ?? 0, party: c ? [c] : [], sl: ctx.sl, drDIncantation: ctx.drDIncantation, drDOption: ctx.drDOption,
     location: ctx.location, woundsDealt: ctx.woundsDealt, engagedAdvantageGap: ctx.engagedAdvantageGap, engagedAdvantageLead: ctx.engagedAdvantageLead,
     attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, startleCause: ctx.startleCause,
     foeInLoS: ctx.foeInLoS, hiddenFromFoes: ctx.hiddenFromFoes, enPleineLumiere: ctx.enPleineLumiere, engaged: ctx.engaged, nearestFoeDist: ctx.nearestFoeDist, aBougeOuAgi: ctx.aBougeOuAgi, elanEnJeu: ctx.elanEnJeu,

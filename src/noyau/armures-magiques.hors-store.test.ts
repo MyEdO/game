@@ -141,7 +141,7 @@ describe('un coup entier contre une pièce magique (ADE II 04 l.343, l.364-370, 
   it('gromril : ni une perte hors coup au-delà de 0, ni une Blessure critique imposée ne passent', () => {
     const horsCoup = (qualite: string) => { const { banc: b, c } = banc(plastron(qualite)); perdreDesBlessures(b.getState, b.setState, c, { blessures: 25, lieu: 'corps', auteur: null, mitigation: 'sans' }, [], c); draineEtapes(b.getState); return c.criticalWounds ?? 0; };
     expect([horsCoup('armure-en-gromril'), horsCoup('armure-magique')]).toEqual([0, 1]);
-    const imposee = (qualite: string) => { const { banc: b, c } = banc(porter(qualite, 'jambieres-d-acier')); subirUneBlessureCritique(b.getState, b.setState, c, 'jambe', []); draineEtapes(b.getState); return c.criticalWounds ?? 0; };
+    const imposee = (qualite: string) => { const { banc: b, c } = banc(porter(qualite, 'jambieres-d-acier')); subirUneBlessureCritique(b.getState, b.setState, c, { op: 'blessureCritique', lieu: 'jambe' }, []); draineEtapes(b.getState); return c.criticalWounds ?? 0; };
     expect([imposee('armure-en-gromril'), imposee('armure-magique')]).toEqual([0, 1]);
   });
 });

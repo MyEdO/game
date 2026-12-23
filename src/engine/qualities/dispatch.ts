@@ -361,7 +361,7 @@ export function dangerousNine(w: QualityCarrier | undefined, roll: number, succe
     if (r.caps?.fumbleOn9) digits.add(9);
     for (const d of r.caps?.fumbleDigits ?? []) digits.add(d);
   }
-  if (crewedTeamIndice(w, cat) >= 4) digits.add(9);
+  if (crewedTeamIndice(w, cat) >= 4 && !w?.removedQualities?.includes('dangereuse')) digits.add(9);
   if (success || digits.size === 0) return false;
   return digits.has(roll % 10) || digits.has(Math.floor(roll / 10) % 10);
 }

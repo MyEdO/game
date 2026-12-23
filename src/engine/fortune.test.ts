@@ -5,7 +5,6 @@ import { evaluateTest, cibleDuTest } from './tests';
 import { rederivePassiveAttack } from './combat';
 import { rederiveCastSL, type SortNomme } from './magic';
 import type { Combatant, Weapon } from './types';
-import { makeRNG } from './dice';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { drFixe } from './tests.testkit';
 import { COND } from './conditions';
@@ -67,14 +66,14 @@ describe('rederivePassiveAttack — +1 DR (re-dérive un tir figé sans relancer
     const a = ranger();
     const d = cible(30); // BE(30) = 3, PA = 0
     const atk = evaluateTest(20, cibleDuTest(50), undefined, getTestPolicy(CAT)); // réussi, DR = 5 - 2 = 3
-    const r0 = rederivePassiveAttack(a, d, bow, atk, 'distance', { rng: makeRNG(1595), catalogue: CAT });
-    const r1 = rederivePassiveAttack(a, d, bow, { ...atk, sl: drFixe(atk.sl + 1) }, 'distance', { rng: makeRNG(1595), catalogue: CAT });
+    const r0 = rederivePassiveAttack(a, d, bow, atk, 'distance', { catalogue: CAT });
+    const r1 = rederivePassiveAttack(a, d, bow, { ...atk, sl: drFixe(atk.sl + 1) }, 'distance', { catalogue: CAT });
     expect(r0.hit).toBe(true);
     expect(r1.woundsLost!).toBe(r0.woundsLost! + 1); // +1 DR = +1 dégât = +1 Blessure
   });
   it('+1 DR ne fabrique pas une touche sur un tir raté (succès = d100, inchangé)', () => {
     const atk = evaluateTest(80, cibleDuTest(50), undefined, getTestPolicy(CAT)); // d100 raté
-    const r = rederivePassiveAttack(ranger(), cible(), bow, { ...atk, sl: drFixe(atk.sl + 1) }, 'distance', { rng: makeRNG(1595), catalogue: CAT });
+    const r = rederivePassiveAttack(ranger(), cible(), bow, { ...atk, sl: drFixe(atk.sl + 1) }, 'distance', { catalogue: CAT });
     expect(r.hit).toBe(false);
   });
 });
@@ -116,7 +115,7 @@ describe('survivreParLeDestin — « Meurs un autre jour » émet chaque mutatio
   const extenue = { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.extenue, valeur: 1 };
   const blessureRendue = { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: 1 };
   const inconscient = { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.inconscient, valeur: 1 };
-  const retrait = { genre: 'retrait', cible: 'h', camp: 'groupe', raison: 'destin', valeur: -1 };
+  const retrait = { genre: 'presence', cible: 'h', camp: 'groupe', raison: 'destin', valeur: -1 };
 
   it('0 PB, 1 Hémorragique, en rencontre : Destin, Hémorragique et sa sortie (LDB 16 l.109), Blessure, Inconscient, retrait, dans cet ordre', () => {
     const c = heros(0, [{ id: COND.hemorragique, value: 1 }]);

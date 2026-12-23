@@ -418,7 +418,8 @@
             "kind": "test",
             "test": {
               "characteristic": "dexterite",
-              "difficulty": "accessible"
+              "difficulty": "accessible",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -638,7 +639,8 @@
                   "cond": {
                     "kind": "slThreshold",
                     "op": ">=",
-                    "value": 10
+                    "value": 10,
+                    "de": "option"
                   },
                   "difficulty": "impossible"
                 },
@@ -646,7 +648,8 @@
                   "cond": {
                     "kind": "slThreshold",
                     "op": ">=",
-                    "value": 8
+                    "value": 8,
+                    "de": "option"
                   },
                   "difficulty": "presqueImpossible"
                 },
@@ -654,7 +657,8 @@
                   "cond": {
                     "kind": "slThreshold",
                     "op": ">=",
-                    "value": 6
+                    "value": 6,
+                    "de": "option"
                   },
                   "difficulty": "tresDifficile"
                 },
@@ -662,7 +666,8 @@
                   "cond": {
                     "kind": "slThreshold",
                     "op": ">=",
-                    "value": 4
+                    "value": 4,
+                    "de": "option"
                   },
                   "difficulty": "difficile"
                 },
@@ -670,11 +675,13 @@
                   "cond": {
                     "kind": "slThreshold",
                     "op": ">=",
-                    "value": 2
+                    "value": 2,
+                    "de": "option"
                   },
                   "difficulty": "complexe"
                 }
-              ]
+              ],
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -1420,7 +1427,8 @@
                   "amount": 0,
                   "perSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   },
                   "temporary": true
                 }
@@ -1513,7 +1521,8 @@
                 "skill": {
                   "id": "calme"
                 },
-                "difficulty": "intermediaire"
+                "difficulty": "intermediaire",
+                "menace": "magie"
               },
               "reussite": {
                 "kind": "sequence",
@@ -2009,7 +2018,8 @@
                   "id": "calme"
                 },
                 "difficulty": "complexe",
-                "label": "Goinfre costaud"
+                "label": "Goinfre costaud",
+                "menace": "magie"
               },
               "reussite": {
                 "kind": "sequence",
@@ -2106,7 +2116,8 @@
                 "id": "esquive"
               },
               "difficulty": "intermediaire",
-              "label": "La Gueule"
+              "label": "La Gueule",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "effet",
@@ -3397,7 +3408,8 @@
                     "every": 2,
                     "metersFormula": {
                       "charOf": "force-mentale"
-                    }
+                    },
+                    "de": "option"
                   }
                 }
               ]
@@ -3480,7 +3492,8 @@
                           "spec": "vie"
                         }
                       }
-                    }
+                    },
+                    "menace": "magie"
                   }
                 }
               ]
@@ -3716,7 +3729,8 @@
                   "count": 1,
                   "countPerSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   }
                 }
               ]
@@ -3836,7 +3850,8 @@
                     "skill": {
                       "id": "resistance"
                     },
-                    "difficulty": "accessible"
+                    "difficulty": "accessible",
+                    "menace": "magie"
                   },
                   "reussite": {
                     "kind": "sequence",
@@ -3890,7 +3905,8 @@
                       "skill": {
                         "id": "resistance"
                       },
-                      "difficulty": "difficile"
+                      "difficulty": "difficile",
+                      "menace": "magie"
                     },
                     "reussite": {
                       "kind": "sequence",
@@ -4499,7 +4515,8 @@
                 "skill": {
                   "id": "calme"
                 },
-                "difficulty": "intermediaire"
+                "difficulty": "intermediaire",
+                "menace": "magie"
               },
               "reussite": {
                 "kind": "sequence",
@@ -4873,21 +4890,7 @@
     "apres": {
       "effects": {
         "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Flot de Corruption : Pour chaque tranche de +2 DR, vous pouvez augmenter les Dégâts de +2."
-                }
-              ]
-            }
-          }
-        ]
+        "etapes": []
       }
     }
   },
@@ -4989,7 +4992,8 @@
               "skill": {
                 "id": "resistance"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -5106,7 +5110,8 @@
               "skill": {
                 "id": "calme"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -5120,7 +5125,12 @@
                 "ops": [
                   {
                     "op": "corruption",
-                    "amount": 1
+                    "amount": 1,
+                    "perSL": {
+                      "every": 2,
+                      "amount": 1,
+                      "de": "option"
+                    }
                   }
                 ]
               }
@@ -5132,10 +5142,6 @@
               "type": "ops",
               "on": "target",
               "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Feu spirituel : Pour chaque +2 DR, vous pouvez faire gagner un Point de Corruption supplémentaire à la Cible dont le Test de Calme est raté."
-                },
                 {
                   "op": "narrative",
                   "text": "Feu spirituel : Si une Mutation se produit à la suite de ce Sort, la Cible effectue automatiquement un jet sur le tableau des Mutations mentales, et gagne +1 État En flammes alors que du feu surnaturel jaillit de chaque orifice de sa tête."
@@ -5217,7 +5223,8 @@
               "opposed": {
                 "attacker": "force-mentale"
               },
-              "label": "Malédiction de Tzeentch"
+              "label": "Malédiction de Tzeentch",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -5468,7 +5475,8 @@
                   "op": "giveTrapping",
                   "perSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   },
                   "objet": {
                     "id": "ration"
@@ -5970,7 +5978,8 @@
                   "value": 1,
                   "valuePerSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   }
                 },
                 {
@@ -6266,7 +6275,8 @@
                   "amount": 1,
                   "perSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   }
                 },
                 {
@@ -6684,7 +6694,8 @@
                   "amount": -1,
                   "perSL": {
                     "every": 2,
-                    "amount": -1
+                    "amount": -1,
+                    "de": "option"
                   }
                 },
                 {
@@ -6804,35 +6815,28 @@
             }
           },
           {
-            "kind": "si",
-            "condition": {
-              "kind": "slThreshold",
-              "op": ">=",
-              "value": 2
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "wounds",
-                    "amount": 0,
-                    "perSL": {
-                      "every": 2,
-                      "amount": 2
-                    },
-                    "onlyGroups": [
-                      "peau-verte",
-                      "mort-vivant",
-                      "chaos"
-                    ],
-                    "ignoreTB": true,
-                    "ignoreAP": true
-                  }
-                ]
-              }
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 0,
+                  "perSL": {
+                    "every": 2,
+                    "amount": 2,
+                    "de": "option"
+                  },
+                  "onlyGroups": [
+                    "peau-verte",
+                    "mort-vivant",
+                    "chaos"
+                  ],
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
             }
           },
           {
@@ -6950,7 +6954,8 @@
                   "value": 1,
                   "valuePerSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   },
                   "escapeStrength": {
                     "charOf": "force-mentale"
@@ -7583,7 +7588,8 @@
                   "value": 1,
                   "valuePerSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   },
                   "escapeStrength": {
                     "charOf": "force-mentale"
@@ -8085,7 +8091,8 @@
               "skill": {
                 "id": "esquive"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "effet",
@@ -8193,45 +8200,55 @@
             }
           },
           {
-            "kind": "choix",
-            "invite": "Chaque +1 DR : ajouter un État Empêtré à la cible (sinon, la faire léviter de 2 mètres de plus, jusqu'à 10 mètres)",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "empetre"
-                    },
-                    "value": 2,
-                    "valuePerSL": {
-                      "every": 1,
-                      "amount": 1
-                    },
-                    "escapeStrength": {
-                      "charOf": "force-mentale"
-                    },
-                    "durationRounds": {
-                      "bonusOf": "force-mentale"
-                    }
-                  }
-                ]
-              }
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 1,
+              "de": "option"
             },
-            "non": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Collet d'Abulla : Pour chaque +1 DR que vous obtenez, vous pouvez ajouter un État *Empêtré* à la cible ou la faire léviter de 2 mètres de plus en hauteur (jusqu'à atteindre 10 mètres)."
-                  }
-                ]
+            "alors": {
+              "kind": "choix",
+              "invite": "Chaque +1 DR : ajouter un État Empêtré à la cible (sinon, la faire léviter de 2 mètres de plus, jusqu'à 10 mètres)",
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "empetre"
+                      },
+                      "value": 0,
+                      "valuePerSL": {
+                        "every": 1,
+                        "amount": 1,
+                        "de": "option"
+                      },
+                      "escapeStrength": {
+                        "charOf": "force-mentale"
+                      },
+                      "durationRounds": {
+                        "bonusOf": "force-mentale"
+                      }
+                    }
+                  ]
+                }
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "narrative",
+                      "text": "Collet d'Abulla : Pour chaque +1 DR que vous obtenez, vous pouvez ajouter un État *Empêtré* à la cible ou la faire léviter de 2 mètres de plus en hauteur (jusqu'à atteindre 10 mètres)."
+                    }
+                  ]
+                }
               }
             }
           },
@@ -8306,7 +8323,8 @@
               "skill": {
                 "id": "esquive"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -8394,7 +8412,8 @@
                   "blocksLoS": true,
                   "lengthPerSL": {
                     "every": 2,
-                    "metersFormula": 5
+                    "metersFormula": 5,
+                    "de": "option"
                   }
                 },
                 {
@@ -8607,7 +8626,8 @@
               "skill": {
                 "id": "esquive"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -8872,7 +8892,8 @@
             "test": {
               "characteristic": "force-mentale",
               "difficulty": "intermediaire",
-              "label": "Résister à la pétrification"
+              "label": "Résister à la pétrification",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -8924,7 +8945,8 @@
             "condition": {
               "kind": "slThreshold",
               "op": ">=",
-              "value": 4
+              "value": 4,
+              "de": "option"
             },
             "alors": {
               "kind": "effet",
@@ -9079,7 +9101,8 @@
             "test": {
               "characteristic": "force-mentale",
               "difficulty": "intermediaire",
-              "label": "Résister à la pétrification"
+              "label": "Résister à la pétrification",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -9218,7 +9241,8 @@
             "condition": {
               "kind": "slThreshold",
               "op": ">=",
-              "value": 2
+              "value": 2,
+              "de": "option"
             },
             "alors": {
               "kind": "effet",
@@ -9572,7 +9596,8 @@
                   "crossTest": {
                     "characteristic": "agilite",
                     "difficulty": "intermediaire",
-                    "label": "Cri de guerre du Druide"
+                    "label": "Cri de guerre du Druide",
+                    "menace": "magie"
                   }
                 }
               ]
@@ -9687,7 +9712,8 @@
             "kind": "test",
             "test": {
               "characteristic": "force",
-              "label": "Êtres du dessous"
+              "label": "Êtres du dessous",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -9749,7 +9775,8 @@
                   "value": 0,
                   "valuePerSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   }
                 }
               ]
@@ -9815,7 +9842,8 @@
               "test": {
                 "characteristic": "force-mentale",
                 "difficulty": "accessible",
-                "label": "Transformation en arbre"
+                "label": "Transformation en arbre",
+                "menace": "magie"
               },
               "reussite": {
                 "kind": "sequence",
@@ -10161,7 +10189,8 @@
             "condition": {
               "kind": "slThreshold",
               "op": ">=",
-              "value": 6
+              "value": 6,
+              "de": "option"
             },
             "alors": {
               "kind": "choix",
@@ -10256,7 +10285,8 @@
                 "id": "resistance"
               },
               "difficulty": "difficile",
-              "label": "Mistral de la stratosphère"
+              "label": "Mistral de la stratosphère",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -10491,7 +10521,8 @@
                     "every": 2,
                     "metersFormula": {
                       "bonusOf": "force-mentale"
-                    }
+                    },
+                    "de": "option"
                   },
                   "impact": {
                     "degats": 7,
@@ -10801,7 +10832,8 @@
             "alors": {
               "kind": "test",
               "test": {
-                "characteristic": "force-mentale"
+                "characteristic": "force-mentale",
+                "menace": "magie"
               },
               "reussite": {
                 "kind": "sequence",
@@ -10882,7 +10914,8 @@
             "kind": "test",
             "test": {
               "characteristic": "force-mentale",
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -11115,7 +11148,8 @@
               "skill": {
                 "id": "esquive"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -11367,7 +11401,8 @@
               "skill": {
                 "id": "calme"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -11397,7 +11432,8 @@
                     "skill": {
                       "id": "calme"
                     },
-                    "difficulty": "facile"
+                    "difficulty": "facile",
+                    "menace": "magie"
                   },
                   "reussite": {
                     "kind": "sequence",
@@ -11507,7 +11543,8 @@
             "condition": {
               "kind": "slThreshold",
               "op": ">=",
-              "value": 4
+              "value": 4,
+              "de": "option"
             },
             "alors": {
               "kind": "effet",
@@ -11563,7 +11600,8 @@
               "characteristic": "force-mentale",
               "opposed": {
                 "attacker": "force-mentale"
-              }
+              },
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -11630,7 +11668,8 @@
               "skill": {
                 "id": "calme"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -11685,7 +11724,8 @@
                           "skill": {
                             "id": "calme"
                           },
-                          "difficulty": "intermediaire"
+                          "difficulty": "intermediaire",
+                          "menace": "magie"
                         },
                         "reussite": {
                           "kind": "sequence",
@@ -11733,7 +11773,8 @@
             "condition": {
               "kind": "slThreshold",
               "op": ">=",
-              "value": 2
+              "value": 2,
+              "de": "option"
             },
             "alors": {
               "kind": "sequence",
@@ -11758,7 +11799,8 @@
                     "kind": "test",
                     "test": {
                       "characteristic": "force-mentale",
-                      "difficulty": "intermediaire"
+                      "difficulty": "intermediaire",
+                      "menace": "magie"
                     },
                     "reussite": {
                       "kind": "sequence",
@@ -11809,7 +11851,8 @@
                 "skill": {
                   "id": "calme"
                 },
-                "difficulty": "intermediaire"
+                "difficulty": "intermediaire",
+                "menace": "magie"
               },
               "reussite": {
                 "kind": "sequence",
@@ -12011,7 +12054,8 @@
                     "skill": {
                       "id": "calme"
                     },
-                    "difficulty": "intermediaire"
+                    "difficulty": "intermediaire",
+                    "menace": "magie"
                   },
                   "reussite": {
                     "kind": "sequence",
@@ -12081,7 +12125,8 @@
                                 "skill": {
                                   "id": "calme"
                                 },
-                                "difficulty": "intermediaire"
+                                "difficulty": "intermediaire",
+                                "menace": "magie"
                               },
                               "reussite": {
                                 "kind": "sequence",
@@ -12247,7 +12292,8 @@
                     "exceptGroups": [
                       "demon",
                       "mort-vivant"
-                    ]
+                    ],
+                    "menace": "magie"
                   },
                   "reussite": {
                     "kind": "sequence",
@@ -12454,7 +12500,8 @@
                       "amount": 8,
                       "perSL": {
                         "every": 1,
-                        "amount": 1
+                        "amount": 1,
+                        "de": "incantation"
                       },
                       "ignoreTB": false,
                       "ignoreAP": false
@@ -12470,7 +12517,8 @@
               "skill": {
                 "id": "athletisme"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -12681,7 +12729,8 @@
               "skill": {
                 "id": "calme"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -12869,7 +12918,8 @@
               "skill": {
                 "id": "resistance"
               },
-              "difficulty": "complexe"
+              "difficulty": "complexe",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -12899,7 +12949,8 @@
                             "amount": 10,
                             "perSL": {
                               "every": 1,
-                              "amount": 1
+                              "amount": 1,
+                              "de": "incantation"
                             },
                             "ignoreTB": false,
                             "ignoreAP": true
@@ -13097,7 +13148,8 @@
             "condition": {
               "kind": "slThreshold",
               "op": ">=",
-              "value": 4
+              "value": 4,
+              "de": "option"
             },
             "alors": {
               "kind": "choix",
@@ -13107,7 +13159,8 @@
                 "test": {
                   "characteristic": "force-mentale",
                   "difficulty": "complexe",
-                  "label": "Bête indomptée"
+                  "label": "Bête indomptée",
+                  "menace": "magie"
                 },
                 "reussite": {
                   "kind": "sequence",
@@ -13471,7 +13524,8 @@
                   "id": "calme"
                 },
                 "difficulty": "difficile",
-                "label": "Transe ambrée"
+                "label": "Transe ambrée",
+                "menace": "magie"
               },
               "reussite": {
                 "kind": "sequence",
@@ -13818,7 +13872,8 @@
                 "characteristic": "endurance",
                 "opposed": {
                   "attacker": "force-mentale"
-                }
+                },
+                "menace": "magie"
               },
               "reussite": {
                 "kind": "sequence",
@@ -13869,7 +13924,8 @@
               "characteristic": "force-mentale",
               "opposed": {
                 "attacker": "force-mentale"
-              }
+              },
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -13941,7 +13997,8 @@
                   },
                   "valuePerSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   },
                   "escapeStrength": {
                     "charOf": "intelligence"
@@ -13956,7 +14013,8 @@
               "skill": {
                 "id": "calme"
               },
-              "difficulty": "accessible"
+              "difficulty": "accessible",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -14101,7 +14159,8 @@
               "skill": {
                 "id": "resistance"
               },
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -14198,7 +14257,8 @@
               "skill": {
                 "id": "resistance"
               },
-              "difficulty": "accessible"
+              "difficulty": "accessible",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -14372,7 +14432,8 @@
                 "skill": {
                   "id": "esquive"
                 },
-                "difficulty": "accessible"
+                "difficulty": "accessible",
+                "menace": "magie"
               },
               "reussite": {
                 "kind": "sequence",
@@ -14440,7 +14501,8 @@
               "skill": {
                 "id": "resistance"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -14534,7 +14596,8 @@
               "opposed": {
                 "attacker": "initiative",
                 "attackerSkill": "intuition"
-              }
+              },
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -14795,7 +14858,8 @@
                   },
                   "crans": -1
                 }
-              ]
+              ],
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -14994,7 +15058,8 @@
               "skill": {
                 "id": "calme"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",
@@ -15074,7 +15139,8 @@
                 "skill": {
                   "id": "calme"
                 },
-                "difficulty": "accessible"
+                "difficulty": "accessible",
+                "menace": "magie"
               },
               "reussite": {
                 "kind": "sequence",
@@ -15238,7 +15304,8 @@
                 "skill": {
                   "id": "calme"
                 },
-                "difficulty": "intermediaire"
+                "difficulty": "intermediaire",
+                "menace": "magie"
               },
               "reussite": {
                 "kind": "sequence",
@@ -15321,7 +15388,8 @@
                 "skill": {
                   "id": "resistance"
                 },
-                "difficulty": "intermediaire"
+                "difficulty": "intermediaire",
+                "menace": "magie"
               },
               "reussite": {
                 "kind": "sequence",
@@ -15821,7 +15889,8 @@
               "kind": "test",
               "test": {
                 "characteristic": "force-mentale",
-                "difficulty": "intermediaire"
+                "difficulty": "intermediaire",
+                "menace": "magie"
               },
               "reussite": {
                 "kind": "sequence",
@@ -15892,7 +15961,8 @@
               "characteristic": "force-mentale",
               "opposed": {
                 "attacker": "force-mentale"
-              }
+              },
+              "menace": "magie"
             },
             "reussite": {
               "kind": "sequence",

@@ -1,4 +1,22 @@
 # The Emperor's Wrath - Index
 
-- [The Emperor's Wrath](<01 - The Emperor's Wrath.md>) — p. 1-20
-- [APPENDIX: STEAM TANK RULES](<02 - APPENDIX- STEAM TANK RULES.md>) — p. 21-31
+- [01 - The Emperor's Wrath](<01 - The Emperor's Wrath.md>) (p.1-3)
+- [02 - INTRODUCTION](<02 - INTRODUCTION.md>) (p.3)
+- [03 - Adventure Summary](<03 - Adventure Summary.md>) (p.3)
+- [04 - The Eight Wonders of the Empire](<04 - The Eight Wonders of the Empire.md>) (p.4-5)
+- [05 - One of our tanks is missing](<05 - One of our tanks is missing.md>) (p.5-7)
+- [06 - Bogged Down](<06 - Bogged Down.md>) (p.8-9)
+- [07 - Wrath Rescinded](<07 - Wrath Rescinded.md>) (p.9-11)
+- [08 - Meet the Team](<08 - Meet the Team.md>) (p.12)
+- [09 - Alp Batbayar (tank driver)](<09 - Alp Batbayar (tank driver).md>) (p.12)
+- [10 - Alrick Waller (main weapon operator)](<10 - Alrick Waller (main weapon operator).md>) (p.12-14)
+- [11 - Swamp Things](<11 - Swamp Things.md>) (p.14-16)
+- [12 - Back in the Driving Seat](<12 - Back in the Driving Seat.md>) (p.16-17)
+- [13 - The Battle of Schattenlas](<13 - The Battle of Schattenlas.md>) (p.17-19)
+- [14 - Matthias's Mercenaries](<14 - Matthias's Mercenaries.md>) (p.19)
+- [15 - Matthias Haile](<15 - Matthias Haile.md>) (p.20)
+- [16 - APPENDIX- STEAM TANK RULES](<16 - APPENDIX- STEAM TANK RULES.md>) (p.21)
+- [17 - Steam Tank Mishaps](<17 - Steam Tank Mishaps.md>) (p.21-22)
+- [18 - Tank Combat](<18 - Tank Combat.md>) (p.22-24)
+- [19 - Steam Tank Weapons](<19 - Steam Tank Weapons.md>) (p.24-28)
+- [20 - Main Weapon Modifications](<20 - Main Weapon Modifications.md>) (p.28-31)

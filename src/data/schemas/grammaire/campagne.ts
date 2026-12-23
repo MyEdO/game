@@ -30,8 +30,8 @@ import type { AxeDuGroupe } from '../../../engine/modeleDeProgression';
  */
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
-  'skill', 'career', 'species', 'status', 'effetDurable',
-  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'grief', 'faveurDue', 'gereUneEntreprise',
+  'skill', 'talent', 'career', 'species', 'status', 'effetDurable', 'casier', 'contact', 'soutien',
+  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'presenceDuGuet', 'grief', 'lieuxTenus', 'membresVivants', 'faveurDue', 'gereUneEntreprise', 'regle',
   'all', 'any', 'not',
 ]);
 
@@ -79,7 +79,7 @@ export const remplacementDeTableSchema = structureDuDomaine(nommerChamps(z.stric
  *  qui, sans elle, la dérive de la Condition de l'objectif (`conduiteDuQuand`). MyEdO/game#7020 ; MyEdO/game#7113 */
 export const conduiteSchema = structureDuDomaine(nommerChamps(z.strictObject({
   but: enumNomme({
-    conquerir: 'conquérir', defendre: 'défendre', chasser: 'chasser', explorer: 'explorer', commercer: 'commercer', servir: 'servir',
+    conquerir: 'conquérir', defendre: 'défendre', chasser: 'chasser', explorer: 'explorer', commercer: 'commercer', servir: 'servir', sevir: 'sévir', detrousser: 'détrousser',
   } satisfies Record<Exclude<ButDeCampagne, 'replier'>, string>),
   lieu: ref(LIEUX_DU_PROJET).optional(),
 }), { but: { label: 'but' }, lieu: { label: 'lieu visé', texte: { regime: 'technique' } } }), {
@@ -171,7 +171,7 @@ export const identiteSchema = nommerChamps(z.strictObject({
 /** Ouverture CÉRÉMONIELLE du chapitre (#717, `OuvertureBlock`). Rendu par `<Prose>` : titre et
  *  pitch non vides sont la seule exigence. */
 export const sousTitreOuvertureSchema = proseNommee(nommerChamps(z.strictObject({}), {}), 'narratif.ouverture.sousTitre.texte');
-export const sousTitreClotureSchema = proseNommee(nommerChamps(z.strictObject({}), {}), 'narratif.cloture.sousTitre.texte');
+export const sousTitreClotureSchema = proseNommee(nommerChamps(z.strictObject({}), {}), 'narratif.clotures[].sousTitre.texte');
 export const ouvertureSchema = proseNommee(nommerChamps(z.strictObject({
   surtitre: z.string().optional(),
   titre: z.string().min(1, 'titre vide.'),
@@ -180,14 +180,19 @@ export const ouvertureSchema = proseNommee(nommerChamps(z.strictObject({
   ambiance: z.enum(['veillee', 'parchemin']).optional(),
 }), { surtitre: { label: "surtitre" , texte: { regime: "designation"} }, titre: { label: "titre" , texte: { regime: "designation"} }, sousTitre: { label: "sous-titre" }, chapitre: { label: "chapitre" , texte: { regime: "designation"} }, ambiance: { label: "ambiance"  } }), 'narratif.ouverture.pitch');
 
-/** CLÔTURE du chapitre (#717, `ClotureBlock`) — `when` évalué au contexte HORS COMBAT (`condCtx`),
+/** Une FIN de la campagne (#717, `ClotureBlock`), la première atteinte dans l'ordre de `narratif.clotures` fermant le
+ *  chapitre (`clotureDue`) ; `pendantJours`, la tenue de `when` avant elle (`Jeu.finsTenues`). `when` évalué au contexte HORS COMBAT (`condCtx`),
  *  d'où le MÊME schéma borné que le `when` d'un lieu de carte (un kind non évaluable serait FAUX
  *  en silence : le chapitre ne se fermerait jamais, sans qu'aucune donnée ne soit fautive). */
-export const clotureSchema = nommerChamps(z.strictObject({
+export const clotureSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  id: z.string().min(1, 'id vide.'),
   when: conditionCondCtxSchema,
+  pendantJours: z.number().positive().optional(),
   titre: z.string().min(1, 'titre vide.'),
   sousTitre: sousTitreClotureSchema.optional(),
-}), { when: { label: "condition" }, titre: { label: "titre" , texte: { regime: "designation"} }, sousTitre: { label: "sous-titre" } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, when: { label: "condition" }, pendantJours: { label: "jours à tenir" }, titre: { label: "titre" , texte: { regime: "designation"} }, sousTitre: { label: "sous-titre" } }), {
+  raison: 'une fin de la campagne, que seul le narratif du paquet compose', ticket: 7432,
+});
 
 /** Pose la VALEUR `valeur` (id déclaré) de l'état de campagne ÉNUMÉRÉ `etat` (`narratif.etats`, #2539) —
  *  EDO 01 l.241. Forme et valeur contrôlées au chargement (`fautesDUsageDEtat`). */

@@ -31,11 +31,12 @@ import { seedBattleRng } from '../battleRng';
 import { reglerLaPartie } from '../reglesDeLaPartie.testkit';
 import { emptyScene } from '../monde/scene';
 import { stepInteraction } from '../cascade';
+import { lectureDuTotal } from '../jetsEnVue';
 import type { CascadeStep } from '../pendings';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { MAIN_RENDUE } from '../combatEffects';
-import { avanceEtapeCascade, cascadeDeTest } from '../cascade.testkit';
+import { avanceEtapeCascade, cascadeDeTest, jouerLaMaladresse } from '../cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
@@ -92,6 +93,7 @@ const sauvegardesOuvertes = (): CascadeStep[] =>
 let lues: string[] = [];
 function capter(): void {
   for (const s of banc.getState().pendingCascade?.participants ?? []) {
+    if (s.de?.seuil && s.de.result && !lues.includes(lectureDuTotal(s.de, s.de.result.total))) lues.push(lectureDuTotal(s.de, s.de.result.total));
     for (const l of s.outcome ?? []) if (!lues.includes(texteRedige(l.entree))) lues.push(texteRedige(l.entree));
   }
 }
@@ -101,6 +103,7 @@ function poser(valeur: number): void {
   const st = etapeCourante()!;
   expect(st, 'aucune étape à jouer').toBeDefined();
   banc.getState().jetImposerLeResultat('cascadeTirage', valeur, st.id);
+  capter();
   banc.getState().jetValider('cascade');
   capter();
 }
@@ -151,20 +154,20 @@ describe('coup physique — le dé naît à la porte, AVANT toute mutation', () 
     expect((banc.getState().pendingCascade?.participants ?? []).some((s) => s.kind === 'deviation'), 'aucune fenêtre de Critique avant la sauvegarde').toBe(false);
   });
 
-  it('dé POSÉ à 6 (= Indice) : « le coup est ignoré » — aucune Blessure, et la ligne le dit', () => {
+  it('dé POSÉ à 6 (= Indice) : « le coup est ignoré » — aucune Blessure, le dé et le coup le disent', () => {
     const { cible, archer } = monteDome();
     applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche());
     poser(6);
     expect(cible.wounds.current, 'LDB 85 l.278 : « supérieur ou égal » sauve').toBe(30);
-    expect(lignesLues().some((l) => /ignore le coup — sauvegarde 1d10 : 6 ≥ Protection \(6\+\) du Dôme\./.test(l)), lignesLues().join(' | ')).toBe(true);
+    expect(lignesLues()).toEqual(expect.arrayContaining(['6 ≥ Protection (6+) du Dôme', expect.stringMatching(/, mais la sauvegarde ignore le coup\. \(dé fixé\)$/)]));
   });
 
-  it('dé POSÉ à 5 (< Indice) : le coup s’applique, et la RATÉE s’écrit aussi', () => {
+  it('dé POSÉ à 5 (< Indice) : le coup s’applique, et la RATÉE se lit aussi', () => {
     const { cible, archer } = monteDome();
     applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche());
     poser(5);
     expect(cible.wounds.current, 'la sauvegarde a manqué : les Blessures tombent').toBeLessThan(30);
-    expect(lignesLues().some((l) => /n’ignore pas le coup — sauvegarde 1d10 : 5 < Protection \(6\+\) du Dôme\./.test(l)), lignesLues().join(' | ')).toBe(true);
+    expect(lignesLues()).toContain('5 < Protection (6+) du Dôme');
   });
 
   it('GRAPPE : le 2ᵉ dé n’existe QUE si le 1ᵉʳ a raté, et les deux lignes s’écrivent', () => {
@@ -180,8 +183,8 @@ describe('coup physique — le dé naît à la porte, AVANT toute mutation', () 
     poser(9); // Protection (6+) du Dôme → sauvé
     expect(cible.wounds.current, 'le second Trait a sauvé : le coup est ignoré').toBe(30);
     const lues = lignesLues();
-    const rate = lues.findIndex((l) => /n’ignore pas le coup — sauvegarde 1d10 : 3 < Démoniaque \(8\+\)\./.test(l));
-    const sauve = lues.findIndex((l) => /ignore le coup — sauvegarde 1d10 : 9 ≥ Protection \(6\+\) du Dôme\./.test(l));
+    const rate = lues.indexOf('3 < Démoniaque (8+)');
+    const sauve = lues.indexOf('9 ≥ Protection (6+) du Dôme');
     expect(rate, `la ratée du Trait propre manque : ${lues.join(' | ')}`).toBeGreaterThanOrEqual(0);
     expect(sauve, `la réussie du Dôme manque : ${lues.join(' | ')}`).toBeGreaterThanOrEqual(0);
     expect(rate, 'les dés se lisent dans l’ordre où ils sont tombés').toBeLessThan(sauve);
@@ -370,7 +373,7 @@ describe('ce que l’appelant allait faire APRÈS le coup est parqué sur SON é
     }
     const lignes = lignesLues();
     const vu = `sauvegardes : ${vus.join(', ')} — PB h2=${h2.wounds.current} h3=${h3.wounds.current} h4=${h4.wounds.current} — ${lignes.join(' | ')}`;
-    const rang = (id: string): number => lignes.findIndex((l) => new RegExp(`${id}.*sauvegarde 1d10`).test(l));
+    const rang = (id: string): number => lignes.findIndex((l) => l.startsWith(`${id} — Sauvegarde : dé `));
     expect(rang('h2'), `h2 a joué SA sauvegarde — ${vu}`).toBeGreaterThanOrEqual(0);
     expect(rang('h3'), `h3 aussi — ${vu}`).toBeGreaterThanOrEqual(0);
     // h4 est le maillon PARQUÉ DEPUIS UN APPLIER : sa poussée vit dans la fenêtre d'insertion, pas dans
@@ -441,7 +444,7 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
     // `res` FORGÉ passé DIRECTEMENT à `applyAttackResult` — ce qui court-circuite `maybeOpenDefense`.
     // S'y ajoute la Protection (6+) du porteur : la SAUVEGARDE s'ouvre d'abord, la DÉVIATION ensuite, sur
     // le MÊME coup. La suite sous contrat est l'Avantage DIFFÉRÉ du Maniement de deux armes
-    // (LDB 10 l.767-773) : c'est la seule dont l'effet se MESURE après les deux fenêtres (`ApplicationDuCoup.sousAttaque`).
+    // (LDB 10 l.767-773) : c'est la seule dont l'effet se MESURE après les deux fenêtres (`SuiteDeCoup.deferAttackerAdvantage`).
     const gourdin = { label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
     const brute = mk('ennemi', 'brute', { pos: { x: 1, y: 0 }, weapons: [gourdin] });
     const porteur = mk('heros', 'porteur', {
@@ -732,8 +735,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     expect(etapes.filter((s) => s.kind === 'jetDeMaladresse' && s.actorId === h1.id),
       `la Maladresse de h1 est poussée — étapes vues : ${etapes.map((s) => s.kind).join(', ')}`).toHaveLength(1);
     // La chaîne est la SUITE du coup : elle vient APRÈS la Maladresse du défenseur (`APRES_COUP`).
-    banc.getState().jetLancer('maladresse');
-    banc.getState().jetValider('maladresse');
+    jouerLaMaladresse(banc.getState);
     const coups = (banc.getState().battle?.log ?? []).map((l) => texteRedige(l.entree)).filter((x) => /^ogre touche/.test(x));
     expect(coups.filter((x) => /h2/.test(x)).length, `la chaîne reprend tout de même sur h2 — ${coups.join(' | ')}`).toBe(1);
   });

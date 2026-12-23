@@ -225,7 +225,7 @@ describe('validatePropCatalog — invariants de données du décor', () => {
     // ses deux places y tombent ensemble et partagent leur abord — aucun siège à départager, donc
     // aucune anomalie. C'est l'état que les scènes à 10 m/case donnent à TOUT meuble à N places.
     const murale = findPropById('table-murale-2-tabourets')!;
-    expect(placesLocalesDuProp(murale, CAP_IDENTITE_PROP, 10).map((pl) => `${pl.siege.x},${pl.siege.y}|${pl.abord.x},${pl.abord.y}`))
+    expect(placesLocalesDuProp(murale, { facing: CAP_IDENTITE_PROP }, 10).map((pl) => `${pl.siege.x},${pl.siege.y}|${pl.abord.x},${pl.abord.y}`))
       .toEqual(['0,0|0,-1', '0,0|0,-1']);
     expect(validatePropCatalog([murale], 10)).toEqual([]);
   });
@@ -384,13 +384,13 @@ describe('empreinte dérivée — la RECETTE et les PLACES la décident toutes l
     const avecPlaces = { ...ronde, volume: { ...ronde.volume! } };
     const sansPlaces = { ...avecPlaces, seatSlots: [] };
     expect(sansPlaces.volume, 'la recette doit être PARTAGÉE : sinon ce contrat ne mesure aucun cache').toBe(avecPlaces.volume);
-    expect(empreinteDeriveeDuProp(avecPlaces, 'S', 1), 'places d’abord : les tabourets sont exclus du corps').toEqual({ w: 2, h: 2 });
-    expect(empreinteDeriveeDuProp(sansPlaces, 'S', 1), 'même recette, SANS place : les tabourets redeviennent du corps').toEqual({ w: 3, h: 3 });
+    expect(empreinteDeriveeDuProp(avecPlaces, { facing: 'S' }, 1), 'places d’abord : les tabourets sont exclus du corps').toEqual({ w: 2, h: 2 });
+    expect(empreinteDeriveeDuProp(sansPlaces, { facing: 'S' }, 1), 'même recette, SANS place : les tabourets redeviennent du corps').toEqual({ w: 3, h: 3 });
 
     const froidSansPlaces = { ...ronde, volume: { ...ronde.volume! }, seatSlots: [] };
     const froidAvecPlaces = { ...froidSansPlaces, seatSlots: ronde.seatSlots };
-    expect(empreinteDeriveeDuProp(froidSansPlaces, 'S', 1)).toEqual({ w: 3, h: 3 });
-    expect(empreinteDeriveeDuProp(froidAvecPlaces, 'S', 1)).toEqual({ w: 2, h: 2 });
+    expect(empreinteDeriveeDuProp(froidSansPlaces, { facing: 'S' }, 1)).toEqual({ w: 3, h: 3 });
+    expect(empreinteDeriveeDuProp(froidAvecPlaces, { facing: 'S' }, 1)).toEqual({ w: 2, h: 2 });
   });
 
   it('deux décors SANS place partagent bien leur entrée de cache (l’absence de place est UNE clé, pas N)', () => {
@@ -398,7 +398,7 @@ describe('empreinte dérivée — la RECETTE et les PLACES la décident toutes l
     // mort pour tout le catalogue sans siège. Mesuré par l'IDENTITÉ du résultat, que seul un cache rend.
     const a = { ...ronde, volume: { ...ronde.volume! }, seatSlots: undefined };
     const b = { ...a };
-    expect(empreinteDeriveeDuProp(b, 'S', 1)).toBe(empreinteDeriveeDuProp(a, 'S', 1));
+    expect(empreinteDeriveeDuProp(b, { facing: 'S' }, 1)).toBe(empreinteDeriveeDuProp(a, { facing: 'S' }, 1));
   });
 });
 
@@ -493,10 +493,10 @@ describe('materials.json, domaine `prop` — les matières du décor', () => {
   it('porte les matières du décor, en couleur hexadécimale et sans émission', () => {
     expect(matieresDe('prop').map((m) => m.id)).toEqual([
       'bois-chene', 'pierre-atre', 'fer-noirci', 'braises', 'prop-ardoise', 'toile-rouge', 'laiton-dore',
-      'albatre', 'feuillage', 'bois-mort', 'os', 'sang-repandu', 'eau-dormante', 'paille', 'toile-ecrue',
+      'albatre', 'feuillage', 'bois-mort', 'os', 'sang-repandu', 'eau-dormante', 'paille', 'toile-ecrue', 'toile-de-jute',
       'toile-chaos', 'pierre-chaos', 'rune-chaos', 'ombre', 'terre-battue', 'roseau', 'soie', 'ecaille',
       'chapeau-rouge', 'drap-terne', 'peau-morte', 'corde', 'cuir-tanne',
-      'laine', 'fourrure', 'acier-battu', 'mailles', 'verre', 'verre-opaque', 'papier', 'cire', 'cire-a-cacheter', 'encre-noire', 'terre-cuite',
+      'laine', 'fourrure', 'acier-battu', 'mailles', 'verre', 'verre-opaque', 'verre-bouteille-vert', 'verre-bouteille-ambre', 'papier', 'cire', 'cire-a-cacheter', 'encre-noire', 'brique', 'croute', 'terre-cuite',
       'chitine', 'petale', 'toile-peinte', 'crin', 'corne', 'chevelure', 'chair-champignon', 'massette',
       'ecorce', 'ecorce-hetre', 'ecorce-pin',
       'cuivre', 'bronze-patine', 'or-fin', 'plume', 'osier', 'emaille', 'velours', 'fer-rouille', 'cuir-use',

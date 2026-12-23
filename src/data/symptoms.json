@@ -3,7 +3,20 @@
     "id": "fievre",
     "type": "symptoms",
     "label": "Fièvre",
-    "desc": "Votre température est haute, vous transpirez abondamment et vous n'avez vraiment pas l'air en forme. Subissez une pénalité de -10 à tous vos Tests Physiques et de Sociabilité. Si la fièvre dont vous souffrez est indiquée comme (Grave), vous vous retrouvez dans un état de faiblesse totale vous obligeant à rester alité. Gagnez l'État *Inconscient*, même si la dépense de Points de Détermination peut vous ramener à la conscience pendant quelques minutes.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fievre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "54e9d90d81aaf89a"
+        }
+      ]
+    },
     "passive": [
       {
         "op": "testMod",
@@ -125,7 +138,20 @@
     "id": "bubons",
     "type": "symptoms",
     "label": "Bubons",
-    "desc": "Vous êtes victime d'une inflammation des ganglions lymphatiques de l'aine, du cou ou des aisselles. Outre le fait que c'est extrêmement douloureux, cela peut causer des saignements ou des épanchements de pus. Leur aspect est dégoûtant, l'odeur répugnante et certains vont penser qu'il s'agit là de signes de faveurs de la part du Seigneur des Épidémies et vont supposer qu'ils renferment de minuscules démons en pleine croissance. Pour se défaire de ces horreurs et de ce qui peut s'y nicher, la pratique la plus courante consiste à les percer, même si cela aboutit souvent à une *Blessure Purulente*. Subissez une pénalité de -10 à tous vos Tests Physiques ainsi qu'à tous vos Tests de Sociabilité si ces bubons sont apparents (ou peuvent être sentis) !",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bubons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a950809f10cdb0b0"
+        }
+      ]
+    },
     "passive": [
       {
         "op": "testMod",
@@ -261,7 +287,20 @@
     "id": "convulsions",
     "type": "symptoms",
     "label": "Convulsions",
-    "desc": "Votre corps est la proie de spasmes ou de tremblements alors que l'infection vous transforme petit à petit en pantin. Subissez une pénalité de -10 à tous vos Tests Physiques alors que votre corps convulse sans que vous ne puissiez le contrôler. Si le symptôme est indiqué (Modéré), cette pénalité passe à -20. Si le symptôme est indiqué comme (Grave), vous devez être attaché sous peine de risquer de vous blesser tout seul, ce qui vous laisse dans un état d'incapacité totale.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "convulsions",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6e0e3b03680c9dbe"
+        }
+      ]
+    },
     "passive": [
       {
         "op": "testMod",
@@ -412,7 +451,20 @@
     "id": "demangeaisons",
     "type": "symptoms",
     "label": "Démangeaisons",
-    "desc": "Vous êtes recouvert de pustules, de gonflements, d'éruptions cutanées ou de boutons qui vous démangent, et c'est loin de vous rendre attirant. Les démangeaisons constituent surtout un problème esthétique, et impliquent une pénalité de -10 à tous les Tests de Sociabilité. De plus, n'oubliez pas d'interpréter ces démangeaisons en cours de jeu. Si vous voulez vous retenir un tant soi peu, réussissez un Test de **Calme Accessible (+20)**. Lorsque les démangeaisons s'arrêtent, effectuez un Test de **Calme Accessible (+20)**. Sur un échec, intervertissez les deux chiffres du résultat et vous recevez une cicatrice permanente à la Localisation correspondante, montrant ainsi l'endroit où ces démangeaisons n'ont pas été correctement traitées. Si la Localisation est la Tête, perdez définitivement 1 Point de Sociabilité. Voir **Combat** pour en apprendre plus sur les Localisations.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "demangeaisons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0b09971a6d7e8edd"
+        }
+      ]
+    },
     "passive": [
       {
         "op": "testMod",
@@ -581,7 +633,20 @@
     "id": "crampes-abdominales",
     "type": "symptoms",
     "label": "Crampes abdominales",
-    "desc": "De violentes crampes abdominales saisissent le patient par intermittence, l'obligeant à se tordre de douleur.\n\nCe dernier subit une pénalité de –20 à tous les Tests en raison de la perturbation provoquée par ces crampes douloureuses.\n\nLorsqu'un Test se solde par un échec normal ou pire, il se plie en deux de douleur, incapable de bouger ou d'agir pendant le prochain Round, et gagne l'État *Sonné*.\n\nSur un Échec Impressionnant ou pire, il doit effectuer un Test de **Force Mentale** ou tomber au sol, gagnant l'État *À Terre*.\n\nSur un Échec Stupéfiant, il s'évanouit de douleur, gagnant l'État *Inconscient*.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "crampes-abdominales",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "684b69336ee3520a"
+        }
+      ]
+    },
     "passive": [
       {
         "op": "testMod",
@@ -686,7 +751,20 @@
     "id": "gangrene",
     "type": "symptoms",
     "label": "Gangrène",
-    "desc": "Votre chair noircit et pourrit, infectée par quelque chose d'horrible. Et cela ne semble pas s'arranger. Effectuez un lancer de pourcentage pour déterminer une Localisation (voir **Combat**). Si vous obtenez Corps, vous avez de la chance, la *Gangrène* ne s'est pas propagée au cours de l'infection. Si vous obtenez la Tête, c'est votre nez qui est touché. Si vous obtenez Bras, ce sont vos doigts. Si c'est la jambe, c'est votre pied qui est atteint. Chaque jour, effectuez un Test de **Résistance Accessible (+20)**. Sur un succès, la *Gangrène* est contenue. Sur un échec, elle empire. Si vous obtenez plus d'échecs que votre Bonus d'Endurance, la Localisation devient totalement inutilisable. Si cela se produit, utilisez les mêmes règles que pour l'Amputation (voir Blessures critiques). Tant que vous souffrez de la *Gangrène*, subissez une pénalité de -10 à tous vos Tests de Sociabilité, et vous subissez le symptôme Blessé. De plus, comme si ce n'était pas suffisant, vous souffrez également de *Toxine* tant que le tissu affecté ne sera pas amputé. Et cela perdurera même après que vous avez été guéri de la maladie à l'origine de la *Gangrène*.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gangrene",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "216bdc5944644ed8"
+        }
+      ]
+    },
     "passive": [
       {
         "op": "testMod",
@@ -999,7 +1077,20 @@
     "id": "blesse",
     "type": "symptoms",
     "label": "Blessé",
-    "desc": "Vous avez une blessure ou une plaie ouverte qui ne guérit pas correctement à cause d'une infection. Pour chaque symptôme Blessé dont vous souffrez, vous ne pouvez pas guérir l'une de vos Blessures, qui reste donc ouverte et vous fait souffrir. Certains écoulements de pus sont même possibles. Chaque jour, réussissez un Test de **Résistance Accessible (+20)** ou subissez une Blessure Purulente si vous n'en avez pas déjà une.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "blesse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "466a00b811e71913"
+        }
+      ]
+    },
     "onTick": {
       "test": {
         "kind": "test",
@@ -1086,7 +1177,20 @@
     "id": "toxine",
     "type": "symptoms",
     "label": "Toxine",
-    "desc": "Vous êtes gravement malade et sans doute plus très loin des Portes de Morr car un poison mortel se répand dans votre corps. Effectuez un Test de **Résistance Très Facile (+60)** tous les jours (en général pendant votre sommeil) ou vous mourrez, peut-être dans votre sommeil, ou en délirant de fièvre, ou encore dans la pire agonie. Si *Toxine* est indiqué (*Modéré*), le Test est **Facile (+40)**. Si elle est indiquée (*Grave*), le Test est **Accessible (+20)**.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "toxine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "88872d9b17da010a"
+        }
+      ]
+    },
     "onTick": {
       "test": {
         "kind": "test",
@@ -1214,7 +1318,20 @@
     "id": "persistant",
     "type": "symptoms",
     "label": "Persistant",
-    "desc": "Vous avez une infection qui perdure. De ce fait, vous craignez que cela empire… Après que votre maladie est arrivée à la fin de sa Durée, effectuez un Test de Résistance avec la Difficulté indiquée entre parenthèses après le symptôme comme ceci : Persistant (Accessible) ou Persistant (Facile). Sur un échec Minime (0), rajoutez 1d10 jours à la durée. Sur un échec (-2), vous subissez une *Blessure Purulente*. Sur un échec Stupéfiant (-6), vous développez *Infection du sang*.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "persistant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "106f5ce9ff3d0514"
+        }
+      ]
+    },
     "capabilities": {
       "endTest": true
     },
@@ -1227,7 +1344,20 @@
     "id": "malaise",
     "type": "symptoms",
     "label": "Malaise",
-    "desc": "Vous ne vous sentez pas bien du tout. Vous êtes fatigué, ressentez des difficultés à vous concentrer. En fait, vous vous sentez malade. Gagnez un État *Exténué* dont vous ne pourrez vous défaire qu'une fois votre maladie guérie.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "malaise",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "064ab4e2ad5cbecd"
+        }
+      ]
+    },
     "passive": [
       {
         "op": "condition",
@@ -1311,7 +1441,20 @@
     "id": "nausee",
     "type": "symptoms",
     "label": "Nausée",
-    "desc": "Vous vous sentez bien malade et vous risquez de vomir si vous vous déplacez trop vite. Chaque fois que vous échouez à un Test qui implique un déplacement physique, votre nausée prend le dessus et vous vomissez. Vous gagnez l'État *Sonné* qui représente les conséquences de ces vomissements répétitifs ou de la déshydratation, en fonction des circonstances.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nausee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2b5db785a49efc2e"
+        }
+      ]
+    },
     "capabilities": {
       "nausea": true
     },
@@ -1432,7 +1575,20 @@
     "id": "touxEternuements",
     "type": "symptoms",
     "label": "Toux et éternuements",
-    "desc": "Vous toussez et éternuez régulièrement, propageant ainsi votre maladie tout autour de vous. Tout Personnage se trouvant dans votre environnement immédiat s'expose à la maladie dont vous êtes porteur et doit effectuer un Test pour en éviter la Contraction une fois par heure entamée d'exposition.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "toux-et-eternuements",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "be5163e3fcb27222"
+        }
+      ]
+    },
     "capabilities": {
       "contagious": true
     },
@@ -1599,7 +1755,20 @@
     "id": "rage-meurtriere",
     "type": "symptoms",
     "label": "Rage meurtrière",
-    "desc": "Vous êtes empli de furie et d'un désir de vous en prendre à tous ceux que vous rencontrez. Vous devenez sujet aux Traits psychologiques *Haine (toutes les choses vivantes)* et *Frénésie* (à l'exception du fait que la frénésie ne vous empêche pas d'être sujet à la *Haine*). Le désir de vous en prendre aux êtres vivants est si puissant que des Tests pour éviter les effets de la *Haine* doivent être effectués tous les cinq Rounds, de sorte que vous puissiez y succomber même après avoir réussi les Tests de Psychologie initiaux.\n\nSi vous réussissez le Test de Psychologie pour éviter les effets de la *Haine*, vous êtes suffisamment lucide pour pouvoir interagir de manière rudimentaire avec d'autres êtres vivants. Cette interaction se limite à les fuir, ou à les avertir qu'ils doivent s'écarter de votre chemin.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rage-meurtriere",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c76ab38075aa32e7"
+        }
+      ]
+    },
     "passive": [
       {
         "op": "grantPsychTrait",

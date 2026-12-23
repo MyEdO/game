@@ -50,7 +50,7 @@ const etat = (dlg: Dialogue, over: Partial<Jeu> = {}, cat: Catalogue = catalogue
   ({
     dialogue: { dialogue: dlg, nodeId: 'n1', session: 1 },
     flags: {}, gameTime: 0, party: [hero(0)], catalogue: cat,
-    compagnies: initial.compagnies, compagnieDuGroupe: initial.compagnieDuGroupe,
+    compagnies: initial.compagnies, detenus: initial.detenus, compagnieDuGroupe: initial.compagnieDuGroupe,
     net: { mode: 'local', mySeat: 0, ownership: {} },
     battle: null,
     ...over,

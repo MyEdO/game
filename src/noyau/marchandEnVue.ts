@@ -9,14 +9,14 @@
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
-import { AVAILABILITIES } from '../engine/types';
+import { AVAILABILITIES, type Combatant } from '../engine/types';
 import type { Money } from '../engine/money';
 import { isShieldTrapping, itemLabel } from '../engine/items';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import { catalogEntryOf } from '../engine/articles';
 import {
-  catalogEntryOf,
   ficheDeLArticle,
   contexteDAchat,
   devisDeVente,
@@ -30,6 +30,8 @@ import { totalDesBourses } from './bourseFlow';
 import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
+import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import { possessionsAvecCle } from './ficheDuPorteur';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { nomDuMembre } from './visionDuGroupe';
 import { effectifDeLaCompagnie } from './compagnies';
@@ -46,9 +48,10 @@ export interface FamilleEnVue { id: string; nom: string; articles: ArticleEnVue[
  *  qui en ôte une unité. */
 export interface LigneDuPanierEnVue { id: string; nom: string; qty: number; unitaire: Money | null; sousTotal: Money | null; oter: GesteDuNoyau }
 
-/** Une possession d'un héros, vendable à l'échoppe : son uid, l'id du trapping dont elle dérive (`null` : objet custom),
- *  son gain, ce qui l'empêche de se vendre, si elle est au lot, et le geste qui l'y met ou l'en retire. */
-export interface PossessionAVendre { uid: string; objet: string | null; nom: string; gain: Money; refus: RaisonDuRefus | null; auLot: boolean; basculer: GesteDuNoyau }
+/** Une possession d'un héros, vendable à l'échoppe : son uid (le premier de celles comptées ensemble), l'id du trapping dont elle dérive (`null` : objet custom),
+ *  combien sont pareilles (`possessionsAvecCle`), au même gain, au même refus et toutes au lot ou toutes hors de lui, le
+ *  gain d'une, ce qui l'empêche de se vendre, si elle est au lot, et le geste qui y met ou en retire une. */
+export interface PossessionAVendre { uid: string; objet: string | null; nom: string; nombre: number; gain: Money; refus: RaisonDuRefus | null; auLot: boolean; basculer: GesteDuNoyau }
 
 /** Les possessions d'un héros. */
 export interface HerosVendeur { id: string; nom: PlayerText; possessions: PossessionAVendre[] }
@@ -123,6 +126,24 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   const vente = devisDeVente(m, s, resolveTrapping, cat);
   const auLot = new Set((m.sellCart ?? []).map((c) => c.uid));
+  const possessionsAVendre = (h: Combatant): PossessionAVendre[] => {
+    const pareilles = new Map<string, PossessionAVendre>();
+    return possessionsAvecCle(h, cat).flatMap(({ it, cle }): PossessionAVendre[] => {
+      const vendue = { gain: sellGain(it, m, resolveTrapping, s, cat), refus: sellRefusal(it, resolveTrapping, { s, m }, cat), auLot: auLot.has(it.uid) };
+      const cleDeVente = cle && `${cle}|${jsonCanonique(vendue)}`;
+      const meme = cleDeVente ? pareilles.get(cleDeVente) : undefined;
+      if (meme) {
+        meme.nombre++;
+        return [];
+      }
+      const possession: PossessionAVendre = {
+        uid: it.uid, objet: it.trappingId ?? null, nom: itemLabel(it, cat), nombre: 1, ...vendue,
+        basculer: choix(vendue.auLot ? 'retirerDeLaVente' : 'ajouterALaVente', it.uid),
+      };
+      if (cleDeVente) pareilles.set(cleDeVente, possession);
+      return [possession];
+    });
+  };
   return {
     marchand: m.entityId,
     bourse: totalDesBourses(contexte.party),
@@ -135,10 +156,7 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
     vente: {
       heros: effectifDeLaCompagnie(s, m.compagnie).map((h) => ({
         id: h.id, nom: nomDuMembre(s, h),
-        possessions: (h.items ?? []).map((it) => ({
-          uid: it.uid, objet: it.trappingId ?? null, nom: itemLabel(it, cat), gain: sellGain(it, m, resolveTrapping, s, cat), refus: sellRefusal(it, resolveTrapping, { s, m }, cat), auLot: auLot.has(it.uid),
-          basculer: choix(auLot.has(it.uid) ? 'retirerDeLaVente' : 'ajouterALaVente', it.uid),
-        })),
+        possessions: possessionsAVendre(h),
       })),
       total: vente.total,
       vendre: { geste: choix('vendre', true), refus: vente.refus },

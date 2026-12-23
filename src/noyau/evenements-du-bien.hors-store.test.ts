@@ -83,7 +83,7 @@ const CATALOGUE = catalogueAvec({
   'tables.json': [{ id: TABLE, type: 'tables', kind: 'tiree', label: 'Table de fixture', source, die: { n: 1, sides: NOMS.length }, enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
     entries: NOMS.map((nom) => ({ id: `rangee-${nom}`, min: de(nom), max: de(nom), label: nom, ...(Array.isArray(RANGEES[nom]) ? { ops: RANGEES[nom] } : { ops: [], consequence: RANGEES[nom] }) })) } as never],
   'lieux-services.json': [{ id: REPAIRE, type: 'lieux-services', label: 'Repaire', icon: 'objet/dague', source,
-    niveaux: COUTS.map((brass) => ({ cout: { montant: { brass }, payeur: 'heros' }, source })), bienDeHeros: true, entretien: { id: TENIR }, evenementDInterlude: { table: { id: TABLE } },
+    niveaux: COUTS.map((brass) => ({ cout: { montant: { brass }, payeur: 'heros' }, source })), bienDeHeros: true, entretien: [TENIR], evenementDInterlude: { table: { id: TABLE } },
     marques: [
       { id: 'interlude', label: 'Interlude', duree: { borne: 'cloture', n: 1 }, interdit: [TENIR] },
       { id: 'suivant', label: 'Suivant', duree: { borne: 'cloture', n: 1 }, desLInterludeSuivant: true, interdit: [TENIR] },

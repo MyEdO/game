@@ -31,6 +31,7 @@ button.plaque:is(.armee,[aria-pressed=true]):hover:not(:disabled)>div{color:var(
    la principale au-dessus */
 .action-de-coin{position:absolute;right:24px;bottom:28px;width:136px;display:flex;flex-direction:column;gap:9px}
 .action-de-coin .plaque{flex:none}
+.action-de-coin .plaque>div{padding:0 6px;line-height:15px;white-space:normal;text-align:center}
 
 /* la carte de choix (`carte`) : une plaque haute, un portrait et deux lignes, dont la plus longue passe à la ligne quand
    la carte est étroite ; la seule pièce qui s'étire, de 200 à 262, les cartes d'une rangée (`.cartes`) à parts égales ;
