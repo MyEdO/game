@@ -21,7 +21,7 @@ import { fromBrass, toBrass, type Money } from '../engine/money';
 import { evalCondition } from '../engine/flowCore';
 import { resoudreFlowTest, type ContexteDuTest } from '../engine/decisionDuTest';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { speakerEntity, type Dialogue, type DialogueChoice } from './monde/scene';
+import { speakerEntity, type Dialogue, type DialogueChoice, type SceneEntity } from './monde/scene';
 import { nomDEntite } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -85,6 +85,8 @@ export interface TestAnnonce {
   characteristic?: CharKey;
   difficulty: Difficulty;
   drCible?: number;
+  /** L'interlocuteur le jette (`FlowTest.interlocuteur`). ADE II 04 l.498 */
+  interlocuteur?: true;
 }
 
 /** Une réponse VISIBLE du nœud courant. */
@@ -164,7 +166,7 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
       return testAnnonce(evalCondition(flow.condition, ctx.cc, catalogueDu(ctx)) ? flow.alors : flow.sinon, ctx);
     case 'test': {
       const decision = resoudreFlowTest(flow.test, ctx);
-      return decision.joue ? { ...decision.sujet, difficulty: decision.difficulty } : undefined;
+      return decision.joue ? { ...decision.sujet, difficulty: decision.difficulty, ...(flow.test.interlocuteur ? { interlocuteur: true } : {}) } : undefined;
     }
     case 'effet': {
       const e = flow.effet;
@@ -180,7 +182,8 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
 }
 
 /**
- * Ce que la réponse ANNONCE, en clair : « Compétence — Difficulté », plus le DR CUMULÉ d'un Test ÉTENDU. Les ids
+ * Ce que la réponse ANNONCE, en clair : « Compétence — Difficulté », plus le DR CUMULÉ d'un Test ÉTENDU ou le jeteur
+ * d'un Test que fait l'interlocuteur. Les ids
  * STABLES viennent du FLUX (`testAnnonce`) ; ici, et ici seulement, ils se résolvent en libellés au registre
  * (`testSkillLabel`, `libelleDeDifficulte`), pour l'hôte qui l'affiche (`hote/ecran.ts`) — un auteur n'écrit JAMAIS la
  * Compétence dans le libellé de sa réponse (garde `scripts/guards/lib/dialogueLabelTest.mjs`).
@@ -188,7 +191,8 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
 export function libelleDuTestAnnonce(test: TestAnnonce, cat: Catalogue = catalogueDuProcessus()): string {
   const quoi = testSkillLabel(test, cat) ?? '';
   const diff = libelleDeDifficulte(test.difficulty, coeurDeLaPartie(cat));
-  return test.drCible != null ? t('dlg.testTagCumul', { quoi, diff, dr: test.drCible }) : t('dlg.testTag', { quoi, diff });
+  if (test.drCible != null) return t('dlg.testTagCumul', { quoi, diff, dr: test.drCible });
+  return t(test.interlocuteur ? 'dlg.testTagInterlocuteur' : 'dlg.testTag', { quoi, diff });
 }
 
 /** Une réponse en vue : la réponse visible (son Test annoncé, `test`, son coût, son refus) et le geste qui la choisit. */
@@ -205,12 +209,18 @@ export interface ConversationEnVue {
   reponses: ReponseEnVue[];
 }
 
-/** L'interlocuteur du nœud courant : l'entité du nœud, à défaut celle de la conversation (`speakerEntity`), son id et
- *  son nom (`nomDEntite`) ; `undefined` hors dialogue ou sans interlocuteur nommé. */
-function interlocuteur(s: Jeu & Partial<CatalogueDeLaPartie>): { id: string; nom: string } | undefined {
+/** L'entité qui parle au nœud courant : celle du nœud, à défaut celle de la conversation (`speakerEntity`) ;
+ *  `undefined` hors dialogue ou sans interlocuteur. */
+export function entiteInterlocutrice(s: Pick<Jeu, 'dialogue' | 'scene'>): SceneEntity | undefined {
   const etat = s.dialogue;
   const node = etat?.dialogue.nodes.find((n) => n.id === etat.nodeId);
-  const locuteur = etat && node && speakerEntity(s.scene?.entities ?? [], node, etat);
+  return etat && node ? speakerEntity(s.scene?.entities ?? [], node, etat) : undefined;
+}
+
+/** L'interlocuteur du nœud courant (`entiteInterlocutrice`), son id et son nom (`nomDEntite`) ; `undefined` sans
+ *  interlocuteur nommé. */
+function interlocuteur(s: Jeu & Partial<CatalogueDeLaPartie>): { id: string; nom: string } | undefined {
+  const locuteur = entiteInterlocutrice(s);
   const nom = locuteur && nomDEntite(locuteur, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, catalogueDu(s));
   return locuteur && nom ? { id: locuteur.id, nom } : undefined;
 }

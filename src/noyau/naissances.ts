@@ -23,6 +23,7 @@ import { ficheDeLaBete, spawnEnemy } from './monde/spawn';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { dieStep, sourceAuxFaces, sourceDeLaGraine, stepDetail } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
+import { metaDesVoyageurs } from './voyageursDuTrajet';
 
 const NAISSANCE = 'naissance';
 
@@ -42,7 +43,7 @@ function etapesDesJets(groupe: string, sujet: SujetDeNaissance, faces: ReadonlyM
   return dus.filter(({ cle }) => !faces.has(cle)).map(({ cle, spec: { n, sides }, libelle, graine }) => garanti(dieStep({
     id: `${NAISSANCE}-${groupe}-${cle}`, kind: NAISSANCE, label: nom ? stepDetail(dataLabel(nom), libelle) : libelle, icon: 'navigation/des', worldOwner: true,
     spec: { n, sides }, forcedRoll: graine,
-    meta: { naissance: { ...sujet, graine }, opsDeCle: cle, opsDeGroupe: `${NAISSANCE}-${groupe}` },
+    meta: { ...('individus' in sujet && sujet.compagnie !== undefined && metaDesVoyageurs({ compagnie: sujet.compagnie })), naissance: { ...sujet, graine }, opsDeCle: cle, opsDeGroupe: `${NAISSANCE}-${groupe}` },
   }), cle, 'dé de naissance'));
 }
 
@@ -54,8 +55,8 @@ const beteDe = (get: Get, uid: string) => get().possessions.find((p) => p.uid ==
 function etapesDeLaNaissance(get: Get, sujet: SujetDeNaissance, faces: ReadonlyMap<string, number>): BuiltCascadeStep[] {
   const { campaignNarratif, catalogue, scene } = get();
   if ('individus' in sujet) {
-    return sujet.individus.flatMap(({ id, porteur }) => {
-      const deriver = (des: SourceDeDes) => spawnEnemy(porteur, id, undefined, des, undefined, catalogue);
+    return sujet.individus.flatMap(({ id, porteur, sansBourse }) => {
+      const deriver = (des: SourceDeDes) => spawnEnemy(porteur, id, undefined, des, { sansBourse }, catalogue);
       return etapesDesJets(sujet.individus[0].id, sujet, faces, deriver, (des) => nomDe(deriver(des)));
     });
   }
@@ -89,15 +90,16 @@ export function ouvrirLaNaissanceDeLaBete(get: Get, set: Set, uid: string): void
   if (etapes.length) faireTomber(get, set, etapes, possessionLabel(garanti(beteDe(get, uid), uid, 'bête acquise'), get().catalogue));
 }
 
-/** Tire les dés que demandent les fiches d'`individus`, puis joue `suite` à leurs faces : aussitôt quand ils tombent sur
- *  place, sinon à la clôture de leur séquence, qui fait attendre la suite de l'appelant (`differeLaSuite`). #7589 */
-export function ouvrirLesNaissancesPuis(get: Get, set: Set, individus: SujetIndividus['individus'], suite: SuiteDeNaissance): void {
-  const etapes = etapesDeLaNaissance(get, { individus }, new Map());
+/** Tire les dés que demandent les fiches des individus de `sujet`, puis joue `suite` à leurs faces : aussitôt quand ils
+ *  tombent sur place, sinon à la clôture de leur séquence, qui fait attendre la suite de l'appelant (`differeLaSuite`).
+ *  #7589 */
+export function ouvrirLesNaissancesPuis(get: Get, set: Set, sujet: Omit<SujetIndividus, 'suite'>, suite: SuiteDeNaissance): void {
+  const etapes = etapesDeLaNaissance(get, sujet, new Map());
   const jouees = etapes.length ? faireTomber(get, set, etapes, etapes[0].label ?? t('naissance.titre')) : [];
   if (jouees) return jouerLesClotures(get, set, [{ ...suite, faces: Object.fromEntries(jouees.flatMap((x) => (x.meta?.opsDeCle && x.de?.result ? [[x.meta.opsDeCle, x.de.result.total]] : []))) }]);
   const ids = etapes.map((x) => x.id);
   set(({ pendingCascade: c }) => ({
-    pendingCascade: c && { ...c, participants: c.participants.map((x) => (ids.includes(x.id) ? { ...x, meta: { ...x.meta, differeLaSuite: true, naissance: { individus, suite, graine: garanti(x.meta?.naissance, x.id, 'naissance').graine } } } : x)) },
+    pendingCascade: c && { ...c, participants: c.participants.map((x) => (ids.includes(x.id) ? { ...x, meta: { ...x.meta, differeLaSuite: true, naissance: { ...sujet, suite, graine: garanti(x.meta?.naissance, x.id, 'naissance').graine } } } : x)) },
   }));
 }
 

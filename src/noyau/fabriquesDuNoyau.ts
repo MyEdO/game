@@ -40,6 +40,7 @@ import {
   validationsDeBatailleDeMasse,
 } from './massBattleFlow';
 import { creerActionsDesFaveurs } from './favorFlow';
+import { creerActionsDeLEcriture } from './ecritureDeParchemin';
 import { creerActionsDeLObjetPrevu } from './objetPrevu';
 import { choixDeLaFinDeSeance, creerActionsDuGroupe, sortiesDuGroupe, validationsDuGroupe } from './partyFlow';
 import {
@@ -190,14 +191,14 @@ export type VerrouDesMots<S extends string> = Verrou<Exclude<Mots<S>, `${number}
  *  `partieLue`, scripts/docs/lib/verbesDeLaPartie.mjs) : les actions du lexique, et les mots que ses domaines nomment
  *  (#3614), et ceux des littéraux du noyau, du moteur, des ids de raccourci et des clés `codex.op.*` (#3924, #3928, #3938). */
 type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | ActionDeJet | Mots<Availability>
-  | '4e' | '5e' | 'a' | 'abandon' | 'abandonner' | 'abregee' | 'abri' | 'absence' | 'absent' | 'accepter' | 'achat' | 'acheteur' | 'acquise' | 'acquitte' | 'acquittee' | 'acrobaties'
+  | '4e' | '5e' | 'a' | 'abandon' | 'abandonner' | 'abregee' | 'abri' | 'absence' | 'absent' | 'absorption' | 'accepter' | 'achat' | 'acheteur' | 'acquise' | 'acquitte' | 'acquittee' | 'acrobaties'
   | 'acteur' | 'action' | 'active' | 'activite' | 'activites' | 'adapte' | 'adherer' | 'adversaire' | 'adversaires' | 'adverse' | 'affaler' | 'aggrave' | 'agir'
   | 'aide' | 'air' | 'alea' | 'aleatoire' | 'aliments' | 'allie' | 'allies' | 'alors' | 'ambition' | 'amis' | 'amputer' | 'aneantissement' | 'animal' | 'animaux' | 'animosite'
   | 'anneau' | 'annoncer' | 'annulation' | 'apercu' | 'apport' | 'approche' | 'apres' | 'architecture' | 'arete' | 'argent' | 'arme' | 'armee' | 'armes' | 'armure' | 'arriere' | 'article'
   | 'aspersion' | 'asphyxie' | 'associe' | 'assures' | 'astrologie' | 'attaquant' | 'attaque' | 'attaques' | 'atteints' | 'attenuation' | 'attenue' | 'atout' | 'attitude' | 'attribut' | 'au' | 'auberge' | 'aura' | 'aucun' | 'aucune'
   | 'augmentee' | 'auto' | 'autour' | 'avance' | 'autre' | 'aux' | 'avant' | 'avantage' | 'aventure' | 'averti' | 'b' | 'baisser' | 'balayage' | 'bancaire' | 'bandage' | 'bande' | 'barrage' | 'bannissement' | 'barreur' | 'bas'
-  | 'classe' | 'composer' | 'compte' | 'demarquer' | 'severite' | 'quota' | 'base' | 'bataille' | 'batiment' | 'battement' | 'batterie' | 'benediction' | 'beneficiaire' | 'bete' | 'bien' | 'bilan' | 'blessure' | 'blessures' | 'bloquer' | 'bloque' | 'bois' | 'boisson' | 'guet' | 'ignore' | 'terme' | 'rangee' | 'prison' | 'loi' | 'flagrant' | 'geste' | 'justice' | 'emprisonner' | 'delit' | 'coupable' | 'confisquer' | 'amende'
-  | 'bonus' | 'bord' | 'bordee' | 'bornes' | 'bouclier' | 'bourse' | 'bras' | 'breche' | 'brisee' | 'briser' | 'brut' | 'butin' | 'cacher'
+  | 'classe' | 'composer' | 'compte' | 'demarquer' | 'severite' | 'quota' | 'base' | 'bataille' | 'batiment' | 'battement' | 'batterie' | 'benediction' | 'beneficiaire' | 'bete' | 'bien' | 'bilan' | 'blessure' | 'blessures' | 'bloquer' | 'bloque' | 'bois' | 'boisson'
+  | 'bonus' | 'bord' | 'bordee' | 'bornes' | 'bouclier' | 'bourse' | 'bras' | 'breche' | 'brisee' | 'brise' | 'briser' | 'brut' | 'butin' | 'cacher' | 'guet' | 'ignore' | 'terme' | 'rangee' | 'prison' | 'loi' | 'flagrant' | 'geste' | 'justice' | 'emprisonner' | 'delit' | 'coupable' | 'confisquer' | 'amende'
   | 'cadre' | 'camera' | 'camp' | 'campagne' | 'campement' | 'camps' | 'canons' | 'capacite' | 'car' | 'caracteristique' | 'cargaison'
   | 'carriere' | 'carte' | 'cascade' | 'cases' | 'casse' | 'categorie' | 'cauchemar' | 'caudale' | 'chacun' | 'chaine' | 'chance' | 'change' | 'chanson'
   | 'chapitre' | 'charge' | 'charges' | 'chasse' | 'chavirage' | 'chef' | 'chemin' | 'chercher' | 'chirurgie' | 'choisie' | 'choix' | 'chute'
@@ -206,7 +207,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'connecte' | 'connexion' | 'connu' | 'conseil' | 'constructeur' | 'contact' | 'contagion' | 'contamine' | 'continent' | 'contour'
   | 'compagnies' | 'contractee' | 'coques' | 'contre' | 'controle' | 'convalescence' | 'copier' | 'corde' | 'cornes' | 'corps' | 'correct'
   | 'corruption' | 'couchage' | 'coucher' | 'coup' | 'coups' | 'course' | 'courte' | 'cout' | 'creation' | 'creature' | 'crenelage' | 'critique'
-  | 'creancier' | 'critiques' | 'cumuls' | 'curseur' | 'd' | 'dans' | 'de' | 'debout' | 'debris' | 'debut' | 'decaler' | 'declaration'
+  | 'creancier' | 'critiques' | 'cumuls' | 'curseur' | 'd' | 'dans' | 'de' | 'debout' | 'debris' | 'artefact' | 'debut' | 'defaut' | 'produit' | 'recommencer' | 'retarder' | 'decaler' | 'declaration'
   | 'declenche' | 'declenches' | 'decor' | 'defaite' | 'defense' | 'defricher' | 'defenseur' | 'defensive' | 'definition' | 'degagement' | 'degats' | 'dehors'
   | 'deja' | 'delestage' | 'demande' | 'depart' | 'depecer' | 'depense' | 'deplacement' | 'depot' | 'depots' | 'derive' | 'deroute' | 'derriere' | 'des'
   | 'desarmement' | 'destructions' | 'desavantage' | 'desengagement' | 'desertion' | 'designation' | 'dessoulage' | 'destin' | 'destinee' | 'detail' | 'dette' | 'detection' | 'devant' | 'devoirs'
@@ -217,20 +218,20 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'encombrement' | 'endommage' | 'endommagee' | 'energie' | 'engage' | 'engages' | 'enjamber' | 'ennemi' | 'ennemis' | 'ensanglantee' | 'entite' | 'entrainement' | 'entrelace' | 'entree' | 'entreprise'
   | 'entretien' | 'epargne' | 'epreuve' | 'epuise' | 'epuisement' | 'equipage' | 'equipe' | 'equipement' | 'escalade' | 'escale' | 'escalier' | 'escarmouche' | 'espace'
   | 'espece' | 'esquive' | 'et' | 'etablissement' | 'etal' | 'etape' | 'etapes' | 'etat' | 'etendu' | 'etendue' | 'etreinte' | 'evacuation' | 'evaluation' | 'evenement' | 'evenements'
-  | 'eviter' | 'exact' | 'exclusion' | 'expedition' | 'expert' | 'exploitation' | 'exploration' | 'expose' | 'exposition' | 'extermination' | 'f' | 'facade' | 'facteur' | 'faction' | 'facultatifs'
-  | 'faillite' | 'faim' | 'fatigue' | 'faveur' | 'feinte' | 'fer' | 'fermer' | 'feu' | 'file' | 'fin' | 'financee' | 'financement' | 'financer' | 'fini' | 'fixe' | 'fleches' | 'fleuve' | 'flux' | 'focalisation' | 'fois' | 'force'
-  | 'forcee' | 'forcer' | 'forme' | 'fortune' | 'fouille' | 'foule' | 'fourniture' | 'fourrage' | 'fracture' | 'frappe' | 'frenesie' | 'fuir' | 'ailleurs' | 'etablir' | 'evolue' | 'evolution' | 'relation'
+  | 'evite' | 'eviter' | 'exact' | 'exclusion' | 'expedition' | 'expert' | 'exploitation' | 'exploration' | 'expose' | 'exposition' | 'extermination' | 'f' | 'facade' | 'facteur' | 'faction' | 'facultatifs'
+  | 'faillite' | 'faim' | 'fatigue' | 'faveur' | 'feinte' | 'fer' | 'feu' | 'file' | 'fin' | 'financee' | 'financement' | 'financer' | 'fini' | 'fixe' | 'fleches' | 'fleuve' | 'flux' | 'focalisation' | 'fois' | 'force'
+  | 'forcee' | 'forcer' | 'forme' | 'fortune' | 'fouille' | 'foule' | 'fourrage' | 'fracture' | 'frappe' | 'frenesie' | 'fuir' | 'fourniture' | 'ailleurs' | 'etablir' | 'evolue' | 'evolution' | 'relation'
   | 'fuite' | 'fumee' | 'fuyards' | 'g' | 'gagne' | 'gain' | 'galop' | 'gatees' | 'gates' | 'gauche' | 'generique' | 'gomme' | 'gratuite'
   | 'greement' | 'groupe' | 'guerison' | 'gueule' | 'halle' | 'hasard' | 'haut' | 'hauteur' | 'hemorragie' | 'heros' | 'hors' | 'hostile' | 'hote'
-  | 'hurlement' | 'hydrique' | 'ignoree' | 'ignorees' | 'ignorer' | 'illimite' | 'immobile' | 'immuniser' | 'imparfaite' | 'importe' | 'imposee'
-  | 'incantation' | 'incident' | 'incision' | 'inconscient' | 'ineluctable' | 'infection' | 'infestation' | 'infirmerie' | 'information' | 'initiative'
+  | 'hurlement' | 'hydrique' | 'ignoree' | 'ignorees' | 'ignorer' | 'illimite' | 'immobile' | 'immuniser' | 'immunite' | 'imparfaite' | 'importe' | 'imposee'
+  | 'incantation' | 'incident' | 'incision' | 'inconscient' | 'ineluctable' | 'infection' | 'infestation' | 'infirmerie' | 'information' | 'ingredient' | 'initiative'
   | 'inspecter' | 'instance' | 'intention' | 'interet' | 'interaction' | 'interdit' | 'interdite' | 'interdits' | 'interlude' | 'intermede' | 'interrompue' | 'intimidation' | 'inverse'
   | 'inventee' | 'inversion' | 'investir' | 'investisseurs' | 'invite' | 'invocation' | 'iso' | 'issue' | 'ivre' | 'ivresse' | 'jambe' | 'jauge' | 'jet' | 'jeter'
   | 'jeton' | 'jets' | 'jeu' | 'jeux' | 'joueur' | 'jour' | 'journal' | 'jungle' | 'jours' | 'jusqu' | 'jusqua' | 'l' | 'la' | 'lame' | 'lanceur'
-  | 'langue' | 'le' | 'les' | 'levee' | 'liberation' | 'liberer' | 'liee' | 'lieu' | 'lieux' | 'ligne' | 'local' | 'localisation' | 'localisee' | 'longue' | 'lot' | 'lourds'
-  | 'lumiere' | 'm' | 'magie' | 'magique' | 'main' | 'mains' | 'maison' | 'maj' | 'majeure' | 'majore' | 'mal' | 'maladie' | 'mandat'
+  | 'langue' | 'le' | 'lecture' | 'les' | 'levee' | 'liberation' | 'liberer' | 'liee' | 'lieu' | 'lieux' | 'ligne' | 'local' | 'localisation' | 'localisee' | 'longue' | 'lot' | 'lourds'
+  | 'lumiere' | 'm' | 'magie' | 'magique' | 'main' | 'mains' | 'maison' | 'maj' | 'majeure' | 'majore' | 'mal' | 'maladie'
   | 'maladresse' | 'malgre' | 'malus' | 'manann' | 'manche' | 'manches' | 'manoeuvre' | 'marchand' | 'marchandage' | 'marche' | 'marin' | 'martyr'
-  | 'masse' | 'materiaux' | 'max' | 'mecenat' | 'mecene' | 'medicale' | 'melee' | 'membre' | 'menu' | 'mer' | 'mes' | 'metal' | 'meteo' | 'metier' | 'mineure' | 'mise' | 'mod'
+  | 'masse' | 'materiaux' | 'max' | 'mecenat' | 'mecene' | 'medicale' | 'melee' | 'membre' | 'menu' | 'mer' | 'mes' | 'metal' | 'meteo' | 'milieu' | 'mineure' | 'mise' | 'mod'
   | 'mode' | 'modificateur' | 'moitie' | 'momentum' | 'monde' | 'montant' | 'monte' | 'monture' | 'moral' | 'morsure' | 'mort' | 'morte' | 'mortelle' | 'mot' | 'motif'
   | 'motivation' | 'mouvement' | 'multiplie' | 'munition' | 'mur' | 'mutation' | 'naissance' | 'narratif' | 'natation' | 'nature' | 'naturelle' | 'naufrage'
   | 'navigation' | 'navire' | 'negatifs' | 'neglige' | 'neutre' | 'niveau' | 'nocturne' | 'nom' | 'nombre' | 'nommee' | 'non' | 'normal' | 'nourri' | 'nourrir' | 'objet' | 'objets' | 'obliges' | 'obstacle' | 'obstacles' | 'octroi' | 'offert' | 'offerte' | 'offre'
@@ -241,11 +242,11 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'peur' | 'phare' | 'phase' | 'physique' | 'piece' | 'pied' | 'piege' | 'pietinement' | 'pillee' | 'pirates' | 'pire' | 'pires' | 'pitance'
   | 'pister' | 'pivot' | 'placarde' | 'place' | 'plaie' | 'plan' | 'plancher' | 'planque' | 'plateau' | 'plein' | 'plus' | 'pnj' | 'polymorphie' | 'port'
   | 'porte' | 'portee' | 'porteur' | 'porteurs' | 'pose' | 'possession' | 'possible' | 'poste' | 'posture' | 'pot' | 'pour' | 'pourcentage' | 'poursuite' | 'pouvoir'
-  | 'poursuivre' | 'poursuivants' | 'poussee' | 'pratiquer' | 'precedente' | 'precieux' | 'preparation' | 'presence' | 'present' | 'prevention' | 'priere' | 'prise' | 'privation' | 'prix'
+  | 'poursuivre' | 'poursuivants' | 'poussee' | 'pratiquer' | 'precedente' | 'precieux' | 'premier' | 'preparation' | 'presence' | 'present' | 'prevention' | 'priere' | 'prise' | 'prix'
   | 'prochain' | 'prochaine' | 'production' | 'profil' | 'progres' | 'progression' | 'prolonge' | 'promouvoir' | 'protecteur' | 'protection' | 'provisions' | 'provisoire'
-  | 'psychologie' | 'psychologique' | 'puissance' | 'px' | 'qualite' | 'quantite' | 'quotidien' | 'r' | 'rabais' | 'rabaissee' | 'raccourci' | 'ragot'
-  | 'qui' | 'rallier' | 'ramassage' | 'rang' | 'rangees' | 'rapide' | 'rassemblement' | 'rate' | 'rates' | 'rattrapee' | 'ration' | 'rations' | 'ravitaillement' | 'reaction' | 'reapparition'
-  | 'reassigne' | 'recentrer' | 'recevoir' | 'rachat' | 'rachetee' | 'recharge' | 'rechargement' | 'recit' | 'recolte' | 'reconnexion' | 'recu' | 'recuperation'
+  | 'psy' | 'psychologie' | 'psychologique' | 'puissance' | 'px' | 'qualite' | 'quantite' | 'quotidien' | 'r' | 'rabais' | 'rabaissee' | 'raccourci' | 'ragot'
+  | 'qui' | 'rallier' | 'ramassage' | 'rang' | 'rangees' | 'rapide' | 'rassemblement' | 'rate' | 'rates' | 'ration' | 'rations' | 'ravitaillement' | 'reaction' | 'reapparition'
+  | 'reassigne' | 'recentrer' | 'recevoir' | 'rachetee' | 'recharge' | 'rechargement' | 'recit' | 'recolte' | 'reconnexion' | 'recu' | 'recuperation' | 'privation' | 'rattrapee' | 'rachat'
   | 'redemarrage' | 'redressement' | 'reduction' | 'reduit' | 'reduite' | 'reeducation' | 'refus' | 'refuser' | 'refute' | 'regard' | 'region' | 'regional' | 'regle' | 'reglement' | 'relache'
   | 'relance' | 'relevement' | 'rembourser' | 'remede' | 'remise' | 'rencontre' | 'rendu' | 'renier' | 'renoncement' | 'reparation' | 'repartition'
   | 'repas' | 'repli' | 'reponse' | 'repos' | 'repousse' | 'repousser' | 'requise' | 'resistance' | 'resoudre'
@@ -253,14 +254,14 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'revenus' | 'rien' | 'riposte' | 'role' | 'roulade' | 'round' | 'route' | 'ruine' | 'rumeur' | 'rythme' | 'sacrifier' | 'saisie' | 'salissures' | 'sans'
   | 'saturation' | 'sauvegarde' | 'scene' | 'scorbut' | 'seance' | 'second' | 'secondaire' | 'seconde' | 'section' | 'selecteur' | 'selection'
   | 'selle' | 'sequence' | 'sequelle' | 'service' | 'ses' | 'seuil' | 'si' | 'sinistre' | 'siege' | 'siens' | 'signe' | 'simple' | 'sinon' | 'site' | 'social' | 'soi' | 'soif' | 'soignant' | 'soigneur' | 'soin'
-  | 'soins' | 'sol' | 'solde' | 'solo' | 'sommation' | 'sort' | 'sorte' | 'sortie' | 'sorts' | 'souffle' | 'source' | 'sous' | 'soutenu' | 'specialisation'
+  | 'soins' | 'sol' | 'solde' | 'solo' | 'sommation' | 'sort' | 'sorte' | 'sortie' | 'sorts' | 'souffle' | 'source' | 'sous' | 'soutenu' | 'specialisation' | 'mandat' | 'metier' | 'parchemin' | 'sentinelle'
   | 'spirituelle' | 'standing' | 'statut' | 'stock' | 'stupefiant' | 'subi' | 'subie' | 'subies' | 'subit' | 'subjectif' | 'suite' | 'suivant' | 'suivante' | 'supplement'
   | 'supplementaire' | 'supplementaires' | 'suppression' | 'sur' | 'surincantation' | 'surplus' | 'survie' | 'survitesse' | 'survivre'
-  | 'suspendre' | 'suspension' | 'suspendu' | 'suspendue' | 'symptome' | 'systeme' | 'table' | 'tableau' | 'talent' | 'talents' | 'tapi' | 'tas' | 'taverne' | 'teleportation'
-  | 'temporaire' | 'tenant' | 'tenir' | 'tentacules' | 'tenue' | 'terrain' | 'terre' | 'terreur' | 'test' | 'testeur' | 'tests' | 'tete' | 'tir' | 'tirage' | 'tire' | 'tiree' | 'tireur' | 'toit'
-  | 'tonneau' | 'touche' | 'tour' | 'tourbillon' | 'tous' | 'tout' | 'toutes' | 'trace' | 'train' | 'trait' | 'trajet' | 'transformation' | 'traque' | 'travail' | 'travailler' | 'traumatisme'
+  | 'suspendre' | 'suspendu' | 'suspendue' | 'symptome' | 'systeme' | 'table' | 'tableau' | 'taille' | 'talent' | 'talents' | 'tapi' | 'tas' | 'taverne' | 'teleportation'
+  | 'temoins' | 'temporaire' | 'tenant' | 'tenir' | 'tentacules' | 'tenue' | 'terrain' | 'terre' | 'terreur' | 'test' | 'testeur' | 'tests' | 'tete' | 'tir' | 'tirage' | 'tire' | 'tiree' | 'tireur' | 'toit'
+  | 'tonneau' | 'touche' | 'tour' | 'tourbillon' | 'tous' | 'tout' | 'toutes' | 'trace' | 'train' | 'trait' | 'trajet' | 'transformation' | 'travail' | 'travailler' | 'traumatisme'
   | 'tribut' | 'troc' | 'troquer' | 'trot' | 'trouve' | 'tuteur' | 'un' | 'unanime' | 'une' | 'unique' | 'unites' | 'usage' | 'usure' | 'utile' | 'vainqueurs' | 'validation' | 'valeur' | 'vapeur' | 'variable' | 'vdm' | 'vehicule' | 'vendre'
-  | 'vendu' | 'vent' | 'vente' | 'victime' | 'victoire' | 'vider' | 'vie' | 'vif' | 'vin' | 'virage' | 'virement' | 'visee' | 'viser' | 'vision' | 'vivres' | 'voie' | 'vol'
+  | 'vendu' | 'vent' | 'vente' | 'victime' | 'victoire' | 'vider' | 'vie' | 'vin' | 'virage' | 'virement' | 'visee' | 'viser' | 'vision' | 'vivres' | 'voie' | 'volee' | 'vol' | 'suspension' | 'traque' | 'vif'
   | 'volontaire' | 'volontaires' | 'vomi' | 'vote' | 'voyage' | 'vue' | 'zero' | 'zone';
 /** Une clé de libellé, ses segments joints par des tirets. */
 export type Segments<S extends string> = S extends `${infer A}.${infer B}` ? `${A}-${Segments<B>}` : S;
@@ -487,6 +488,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDuRepos(get, set),
     ...creerActionsDeLEquipage(get, set),
     ...creerActionsDesTestsDeScene(get, set),
+    ...creerActionsDeLEcriture(get, set),
     ...creerActionsDuJournal(get, set),
     ...creerActionsDuReseau(get, set),
     ...creerActionsDuContenuDuProjet(get, set),

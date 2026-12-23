@@ -5,13 +5,12 @@ import {
 } from './aretes';
 import { aretesDesEmprises } from './volume/emprises';
 import { edgeKey } from './facades';
-import { EYE_H } from './iso';
 import type { Pt } from './path';
 import { emptyScene, heightAt, isWalkable, setDoorOpen, setDoorRevealed, setStructureDown, setTileCollapsed, type Scene, type WallSeg } from './scene';
 import { blocDeLaCase, volumeDepuis, volumeDuMonde } from './volume/volume';
 import { casesMontrees } from './volume/volume.testkit';
 import { depuisBase64 } from '../../lib/base64';
-import { METRES_PER_LEVEL } from './relief';
+import { METRES_PER_LEVEL, EYE_H } from './relief';
 import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../lib/garanti';
 import { estAbsent, terrainAbsent } from './terrain';

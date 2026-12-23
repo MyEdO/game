@@ -362,7 +362,7 @@ describe('aiOvercastPlan — Bénédictions, Miracles et sorts non Projectile', 
     const choc = findSpellById('choc')!; // Contact, Cible 1, État Sonné
     const lanceur = pretre();
     const pool = [lanceur, pose('e1', 'ennemi', 1), pose('e2', 'ennemi', 1, 1), pose('a1', 'heros', 0, 1)];
-    expect(overcastTargetCandidates(null, pool, lanceur, 'e1', choc, 'arcane', 0).map((c) => c.id)).toEqual(['e2']);
+    expect(overcastTargetCandidates(null, pool, lanceur, 'e1', choc, 0).map((c) => c.id)).toEqual(['e2']);
     expect(aiOvercastPlan(null, lanceur, { targetId: 'e1' }, choc, jet(2), pool).extraTargetIds).toEqual(['e2']);
   });
 });

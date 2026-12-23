@@ -13,6 +13,7 @@ import { brouillonAuxJets } from './creation/remplir.testkit';
 import { auxDesDuPlan, herosDeLEngagement, jetsDuPlan, niveauDeLEngagement, verdictDEngagement } from './creation/engagement';
 import { planDuNiveau, porterAuNiveau, porterParLeBudget } from './monde/planDuNiveau';
 import { effectifDeLaCompagnie } from './compagnies';
+import { refusDeRenvoyer } from './partyFlow';
 import { jouerPourLIA } from './cascade';
 import { sourceDeLaGraine } from './rollSeam';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -112,6 +113,14 @@ describe('dés fixés allumés', () => {
     expect(spec(membre(), 'beni')).not.toBe(spec(graine, 'beni'));
     expect(spec(membre(), 'invocation')).toBe(spec(membre(), 'beni'));
     expect([membre().careerLevel, membre().xp]).toEqual([graine.careerLevel, graine.xp]);
+  }));
+
+  it('le héros dont un dé du plan attend ne se renvoie pas ; un autre, si', () => aDesFixes(() => {
+    banc.setState({ party: [heros('nonne', 3000), { ...heros('nonne', 3000), id: 'h2' }] });
+    g().suivreLePlanDuHeros('h1');
+    expect([refusDeRenvoyer(g(), 'h1'), refusDeRenvoyer(g(), 'h2')]).toEqual([{ motif: 'mainTenue' }, null]);
+    jouerLesDes();
+    expect(refusDeRenvoyer(g(), 'h1')).toBeNull();
   }));
 
   it('les sorts inclus : une face posée au premier sort en change la liste, à 0 PX et au même nombre', () => aDesFixes(() => {

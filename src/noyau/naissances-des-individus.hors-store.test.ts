@@ -141,6 +141,7 @@ describe('un figurant né sans dé', () => {
     expect(refusDesFigurants({ type: 'startPursuit', foes: [{ id: 'humain' }, { id: 'homme-du-guet' }] }, catalogue)).toHaveLength(1);
     expect(refusDesFigurants({ op: 'navireHostile', equipage: { id: 'homme-du-guet', nombre: 3 } }, catalogue)).toHaveLength(1);
     expect(refusDesFigurants({ op: 'summon', creature: { id: 'loup' } }, catalogue)).toEqual([]);
+    expect(refusDesFigurants({ op: 'summon', creature: { id: 'loup' }, addTraits: [{ id: 'peur', plage: { min: 1, max: 2 } }] }, catalogue), 'le Trait ajouté').toHaveLength(1);
   });
 
   it('la validation d’une campagne le refuse, à la poursuite d’une scène comme au vendeur d’un billet', () => {

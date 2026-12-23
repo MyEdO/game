@@ -673,7 +673,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   function serieSurLeBeni(des: number[], nombre: number) {
     const { banc, H } = horsBataille(testScene());
     const beni = structuredClone(garanti(banc.getState().party.find((h) => h.id === H.id), H.id, 'héros du banc'));
-    applyOps(beni, [{ op: 'attackWardFM' }], { source: { kind: 'sort', id: 'benediction-de-protection' }, defaultDurationRounds: 6, auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng() });
+    applyOps(beni, [{ op: 'attackWardFM', difficulty: 'accessible' }], { source: { kind: 'sort', id: 'benediction-de-protection' }, defaultDurationRounds: 6, auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng() });
     banc.setState({ party: banc.getState().party.map((h) => (h.id === H.id ? beni : h)) });
     applyEffects(banc.getState, banc.setState, [attaques('heros', H.id)]);
     const etape = banc.getState().pendingCascade!.participants[0];

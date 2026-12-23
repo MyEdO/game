@@ -10,8 +10,7 @@ import type { Conduit } from '../bati/cheminees';
 import type { Comble } from '../bati/combleHabitable';
 import { battantsOuverts, distanceAuDebattement, vantauxDePorte } from '../bati/charniere';
 import type { PorteDuBati } from '../bati/portesDuBati';
-import { EYE_H } from '../iso';
-import { RAYON_DE_L_OEIL_M } from '../volume/partsDesCases';
+import { EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
 import { CONTREMARCHE_M } from '../volume/pente';
 import { espaceLibre } from './espaceLibre';
 import {

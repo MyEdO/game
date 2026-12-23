@@ -274,7 +274,7 @@ describe('la fiche d’un PNJ, engagée sous le cœur de la partie (CRB 116 l.7,
 
   it('la fiche engagée sous le cœur 5e donne un héros de l’édition 5e, que le lancement admet', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUE_5E });
-    const party = [herosDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE } }, fabriqueLocale('fiche'), CATALOGUE_5E)];
+    const party = [herosDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE }, id: 'recrue', faces: {} }, fabriqueLocale('fiche'), CATALOGUE_5E)];
     expect(party.map(cleDeProgression)).toEqual(['5e']);
     poserLeLancement(banc.getState, { party, scene: emptyScene('place', 6, 6, CATALOGUE_5E), projet: null });
     expect(banc.getState().party.map((h) => h.id), 'témoin : le membre est lancé').toEqual(party.map((h) => h.id));

@@ -22,8 +22,8 @@ import { CHAR_LABELS, CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
 import { combatGeomOf, mountMovement } from '../mount';
-import { sceneMetresPerTile } from '../../geometry/grid';
-import { distanceDeContact } from '../monde/footprint';
+import { echelleDe } from '../../geometry/grid';
+import { auContact } from '../monde/footprint';
 import { tientLeTour } from '../monde/combatants';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
@@ -91,7 +91,7 @@ function tombeSurDesCadavresRecents(etat: ReturnType<Get>, c: Combatant): boolea
   if (!battle || isOutOfAction(c, cat) || !regle('combat-cadavre-recent', cat)) return false;
   const corps = combatGeomOf(battle, c);
   const connus = new Set([...(c.cadavresRencontres ?? []), ...(c.misHorsDeCombat ?? [])]);
-  const neufs = battle.combatants.filter((x) => x.dead && !connus.has(x.id) && distanceDeContact(scene, corps, x, cat) <= 1);
+  const neufs = battle.combatants.filter((x) => x.dead && !connus.has(x.id) && auContact(scene, corps, x, cat));
   if (!neufs.length) return false;
   c.cadavresRencontres = [...(c.cadavresRencontres ?? []), ...neufs.map((x) => x.id)];
   return true;
@@ -274,7 +274,7 @@ export const TABLES = {
         set({ battle: { ...battle, acted: true, reserveTenue: true } });
         return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'action' }, valeur: 1 })] };
       }
-      set({ battle: { ...battle, movementUsed: mountMovement(battle, hero, sceneMetresPerTile(get().scene)) } });
+      set({ battle: { ...battle, movementUsed: mountMovement(battle, hero, echelleDe(get().scene)) } });
       return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'movement' }, valeur: 1 })] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

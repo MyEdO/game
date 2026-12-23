@@ -99,7 +99,7 @@ describe('coque routière au combat : la scène porte son corps, qui ne bouge pa
     const s = banc.getState();
     expect(dil.pos).toMatchObject(ANCRE);
     expect(s.refus?.raison).toEqual({ motif: 'corpsImmobile', qui: nomDe(dil) });
-    const occ = occupied(s.battle!, heros, catalogueDuProcessus());
+    const occ = occupied(null, s.battle!, heros, catalogueDuProcessus());
     expect(cases.map((c) => [isWalkable(s.scene!, c.x, c.y, 0), occ.has(tileKey(c.x, c.y, 0))])).toEqual(Array(4).fill([false, false]));
   });
 

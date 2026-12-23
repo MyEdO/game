@@ -1,25 +1,34 @@
 import { type Scene, type SceneEntity, isWalkable } from './scene';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { memoByRefDeps } from './sceneMemo';
-import { entityBlockedAt } from './sceneRules';
+import { aUnCorpsSolide, entityBlockedAt } from './sceneRules';
 import { entitesEnCaseEtage } from './decorIndex';
-import { cheminsDepuis, walkNeighbors, type CheminsDepuis, type MoveEnv, type Pt } from './path';
+import { abordsDuCorps, cheminsDepuis, pasAutour, type CheminsDepuis, type MoveEnv, type Pt } from './path';
 import { portalsForParty } from './roomPortals';
 import { memeCase, placesJouables, seatSlotsOf } from './seating';
 import { estUtilisable } from './usable';
-import { DIR8_ORDER, DIR8_DELTA, type Dir8 } from '../../geometry/dir8';
-import { chebyshev } from '../../engine/grid';
+import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
+import { distanceEntre, porteeEnCases } from '../../engine/grid';
+import { espaceDeLaScene, memeNiveau } from './espaceDeLaScene';
+import { ancreDuDecor, porteeDuContact, rayonDeLEntite, rayonDuCorps } from './footprint';
+import { empreinteDuProp } from '../../data/schemas/props.types';
 import { maxJumpTiles, slowestMovement } from '../../engine/movement';
 import { niMortNiATerre } from './combatants';
 import type { Combatant } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { RectDeCases } from '../../data/schemas/grammaire/valeurs';
 
 /** Case adjacente (8-voisins) libre et ATTEIGNABLE la plus proche d'une cible, pour le move-to-interact
- *  (P5). À l'ÉTAGE de la cible (un PNJ de loge s'aborde depuis une case voisine, même z). */
+ *  (P5). À l'ÉTAGE de la cible (un PNJ de loge s'aborde depuis une case voisine, même z). Au déplacement libre, le point au
+ *  contact de la cible le plus court à gagner (`abordsDuCorps`). */
 export function adjacentWalkable(sc: Scene, target: Pt, from: Pt, cat: Catalogue = catalogueDuProcessus()): Pt | null {
   const tz = target.z ?? 0;
+  if (sc.deplacement === 'libre') {
+    const mpt = sceneMetresPerTile(sc), homme = rayonDuCorps({}, mpt, cat), chemins = espaceDeLaScene(sc, cat).pour(homme).cheminsDepuis(from);
+    const abords = abordsDuCorps(sc, { p: target, rayonM: homme }, homme, chemins, cat);
+    return abords.length ? abords.reduce((a, b) => (b.cout < a.cout ? b : a)).p : null;
+  }
   const chemins = cheminsDepuis(sc, from, { blocked: new Set() }, cat);
   let best: Pt | null = null;
   let bestLen = Infinity;
@@ -39,16 +48,41 @@ export function adjacentWalkable(sc: Scene, target: Pt, from: Pt, cat: Catalogue
 }
 
 /** PORTÉE D'UN GESTE SUR UNE CHOSE DU CHAMP — SOURCE UNIQUE (#1687) : elle est à portée de `pos` (le
- *  groupe en exploration, le combattant ACTIF en combat) quand elle est 8-adjacente (ou sous les
- *  pieds) ET au MÊME étage. L'étage fait partie de la portée, il n'en est pas un raffinement : deux
+ *  groupe en exploration, le combattant ACTIF en combat) à la portée du contact (`porteeDuContact`, la case
+ *  8-adjacente d'une grille) ET au MÊME étage (`memeNiveau`). L'étage fait partie de la portée, il n'en est pas un raffinement : deux
  *  cases superposées sont à distance de Chebyshev 0 et pourtant séparées par un plancher (#800).
  *
  *  Ce prédicat est le MÊME pour ce que la pastille montre, pour ce que le clic joue sur place, pour
  *  ce que `jouerAction` accepte, pour ce que l'abord décide et pour ce qu'un Round permet de
  *  ramasser : l'écrire deux fois, c'est promettre d'un côté ce que l'autre refuse. */
-export function aPorteeDe(pos: Pt, ent: SceneEntity): boolean {
-  return chebyshev(pos, ent.pos) <= 1 && (ent.z ?? 0) === (pos.z ?? 0);
+export function aPorteeDe(scene: Scene | null, pos: Pt, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return distanceEntre(echelleDe(scene), pos, ent.pos) <= porteeDuContact(scene) && memeNiveau(scene, pos, { ...ent.pos, z: ent.z }, cat);
 }
+
+/** Le GROUPE peut-il être posé en `pt`, case de SON étage ? Seule lecture de cette question : le pas du
+ *  groupe (`deplacerLeGroupe`), l'atterrissage de l'Effet `fall` et la validation de ses réfs (`validateScene`). Au déplacement libre,
+ *  un homme y tient debout. */
+export function groupePosable(scene: Scene, pt: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (scene.deplacement !== 'libre') return isWalkable(scene, pt.x, pt.y, pt.z ?? 0, undefined, cat);
+  return espaceDeLaScene(scene, cat).pour(rayonDuCorps({}, sceneMetresPerTile(scene), cat)).tient(pt);
+}
+
+/** Les entités sous `p`, et si un corps solide l'occupe : celles qui s'ancrent à sa case (`entitesEnCaseEtage`,
+ *  `entityBlockedAt`), au déplacement libre celles dont le disque ou l'empreinte couvre le point à son niveau. */
+function entitesSous(sc: Scene, p: Pt, cat: Catalogue): { entites: readonly SceneEntity[]; occupe: boolean } {
+  if (sc.deplacement !== 'libre') return { entites: entitesEnCaseEtage(sc, p.x, p.y, p.z ?? 0, cat), occupe: entityBlockedAt(sc, p.x, p.y, p.z ?? 0, cat) };
+  const mpt = sceneMetresPerTile(sc);
+  const couvre = (e: SceneEntity) => {
+    if (e.kind === 'personnage') return distanceEntre(echelleDe(sc), e.pos, p) <= porteeEnCases(rayonDeLEntite(e, mpt, cat), echelleDe(sc));
+    const ancre = ancreDuDecor(e, mpt, cat), { w, h } = empreinteDuProp(entreeDe('props', e.decor?.id, cat), e, mpt);
+    return Math.abs(p.x - ancre.x) <= w / 2 && Math.abs(p.y - ancre.y) <= h / 2;
+  };
+  const entites = sc.entities.filter((e) => (e.kind === 'personnage' || e.kind === 'prop') && couvre(e) && memeNiveau(sc, { ...e.pos, z: e.z }, p, cat));
+  return { entites, occupe: entites.some((e) => aUnCorpsSolide(sc, e, cat)) };
+}
+
+/** Un corps solide occupe-t-il `p` (`entitesSous`) ? */
+export const corpsSolideEn = (sc: Scene, p: Pt, cat: Catalogue = catalogueDuProcessus()): boolean => entitesSous(sc, p, cat).occupe;
 
 /** Case d'ARRIVÉE qu'un clic/survol sur `tile` enverrait au groupe en EXPLORATION — SOURCE UNIQUE
  *  partagée par l'aperçu de chemin (IsoStage `explorePath`) et le clic (`performClick`), pour qu'ils
@@ -58,7 +92,6 @@ export function aPorteeDe(pos: Pt, ent: SceneEntity): boolean {
  *  case adjacente atteignable. Pour un déplacement simple on renvoie la case telle quelle — le filtrage
  *  « marchable » reste à `pathTo` (aperçu) / `exploreMovePlan` (clic). */
 export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt, cat: Catalogue = catalogueDuProcessus()): Pt | null {
-  const tz = tile.z ?? 0;
   // Plusieurs entités tiennent dans une case : celle qui arrête la marche (utilisable, personnage ou décor qui occupe).
   // On ne marche jamais SUR un personnage ni sur un décor qui OCCUPE sa case : on s'approche d'une case
   // adjacente (sinon le groupe entrerait dans le corps du PNJ, et la case d'un décor bloquant est
@@ -68,11 +101,11 @@ export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt, cat: Catalogu
   // action) reste du SOL — on marche DESSUS, comme sur la case nue.
   // L'ABORD se décide sur l'OFFRE qui EXISTE, drapeaux non comptabilisés : on s'approche d'un coffre
   // qu'on a déjà vidé comme on s'en approchait avant — c'est le geste, arrivé, qui dit qu'il est vide.
-  const occupe = entityBlockedAt(sc, tile.x, tile.y, tz, cat);
-  const ent = entitesEnCaseEtage(sc, tile.x, tile.y, tz).find((e) => estUtilisable(sc, e, undefined, cat) || e.kind === 'personnage' || (e.kind === 'prop' && occupe));
+  const { entites, occupe } = entitesSous(sc, tile, cat);
+  const ent = entites.find((e) => estUtilisable(sc, e, undefined, cat) || e.kind === 'personnage' || (e.kind === 'prop' && occupe));
   if (ent) {
-    if (aPorteeDe(partyPos, ent)) return null; // déjà à portée → interaction/échange/badaud sur place
-    return adjacentWalkable(sc, ent.pos, partyPos, cat);
+    if (aPorteeDe(sc, partyPos, ent, cat)) return null; // déjà à portée → interaction/échange/badaud sur place
+    return adjacentWalkable(sc, { ...ent.pos, z: ent.z }, partyPos, cat);
   }
   // Déplacement simple : on renvoie la case cliquée telle quelle. Le franchissement vertical s'auto-dérive
   // du relief le long du chemin (`pathTo` via `surfaceLink` — rampe/falaise), sans escalier explicite.
@@ -94,7 +127,7 @@ export function mouvementDuGroupe(party: readonly Combatant[]): number {
  * par le clic : la portée de saut découle du `mouvementDuGroupe`. PUR.
  */
 export function optionsDeCheminDuGroupe(scene: Scene, party: readonly Combatant[]): PathOpts {
-  return { blocked: new Set(), jump: maxJumpTiles(mouvementDuGroupe(party), sceneMetresPerTile(scene)) };
+  return { blocked: new Set(), jump: maxJumpTiles(mouvementDuGroupe(party), echelleDe(scene)) };
 }
 
 const cheminsParScene = memoByRefDeps<Scene, CheminsDepuis>();
@@ -164,7 +197,7 @@ export function exploreMovePlan(
   // porte une fouille se rejoint encore par une case adjacente.
   // ...et seulement si l'auteur a ACTIVÉ l'instance (`placesJouables`, #1687) : la destination du
   // clic est une lecture d'INTERACTION, comme le halo et le curseur.
-  const meuble = entitesEnCaseEtage(scene, tile.x, tile.y, tile.z ?? 0).find((e) => e.kind === 'prop' && placesJouables(scene, e.id, cat).length);
+  const meuble = entitesSous(scene, tile, cat).entites.find((e) => e.kind === 'prop' && placesJouables(scene, e.id, cat).length);
   if (meuble) {
     const place = exploreSeatPlan(scene, meuble.id, chemins, cat);
     if (place && place.path.length >= 2) return { dest: place.approach, path: place.path };
@@ -190,7 +223,7 @@ export function exploreMovePlan(
  */
 const ALIGN_MIN = 0.6;
 
-/** Case d'ARRIVÉE d'un PAS clavier en exploration : la surface voisine CONNECTÉE (`walkNeighbors` —
+/** Case d'ARRIVÉE d'un PAS clavier en exploration : la surface voisine CONNECTÉE (`pasAutour` —
  *  même connectivité que le BFS : `flat`/`ramp`, arête non murée, z auto-dérivé) qui colle le mieux à la
  *  direction ÉCRAN poussée. L'`alignement` d'un voisin (normalisé, >0 ⇒ dans le sens poussé) est la
  *  projection d'écran de l'appelant (`stepPartyDir` : `screenStepDot`, partagée avec le curseur de
@@ -200,7 +233,7 @@ const ALIGN_MIN = 0.6;
 export function exploreStepDest(scene: Scene, from: Pt, alignement: (voisin: Pt) => number, cat: Catalogue = catalogueDuProcessus()): Pt | null {
   let best: Pt | null = null;
   let bestDot = 0; // strictement positif : sinon aucune surface voisine ne part dans ce sens écran
-  for (const n of walkNeighbors(scene, from, cat)) {
+  for (const n of pasAutour(scene, from, cat)) {
     const dot = alignement(n);
     if (dot > bestDot) {
       bestDot = dot;
@@ -211,20 +244,20 @@ export function exploreStepDest(scene: Scene, from: Pt, alignement: (voisin: Pt)
 }
 
 /** Case d'ARRIVÉE d'un pas en vue SUBJECTIVE (POV) dans une direction MONDE `worldDir` (Dir8, ≠ écran :
- *  le POV raisonne en cap réel, indépendant de la caméra). La surface voisine CONNECTÉE (`walkNeighbors` —
+ *  le POV raisonne en cap réel, indépendant de la caméra). La surface voisine CONNECTÉE (`pasAutour` —
  *  même connectivité que le BFS : rampes/tabliers/arête non murée, z auto-dérivé) dont le delta grille a le
  *  MÊME signe (x ET y) que le delta unitaire de `worldDir` (`DIR8_DELTA`). `null` si aucune (bord/mur/vide).
- *  PUR — réutilise `walkNeighbors` (zéro géométrie ré-implémentée). */
+ *  PUR — réutilise `pasAutour` (zéro géométrie ré-implémentée). */
 export function povStepDest(scene: Scene, from: Pt, worldDir: Dir8, cat: Catalogue = catalogueDuProcessus()): Pt | null {
   const d = DIR8_DELTA[worldDir];
-  for (const n of walkNeighbors(scene, from, cat)) {
+  for (const n of pasAutour(scene, from, cat)) {
     if (Math.sign(n.x - from.x) === Math.sign(d.gx) && Math.sign(n.y - from.y) === Math.sign(d.gy)) return n;
   }
   return null;
 }
 
 /** Orientation du MENEUR à l'ENTRÉE d'une scène (spawn / transition) : regarde vers le CONTENU —
- *  le centroïde du rectangle jouable `zone` (`rectJouable`, (x+(w−1)/2, y+(h−1)/2)) quantifié en Dir8 par SECTEURS de 45° (atan2, PAS le
+ *  le centroïde du rectangle jouable `zone` (`rectJouable`, (x+(w−1)/2, y+(h−1)/2)) quantifié en Dir8 par SECTEURS de 45° (`secteurDe`, PAS le
  *  signe du delta : depuis le bord sud d'une carte large on regarde N, pas NE/NO au moindre décalage).
  *  Sans cela, le défaut 'S' fait contempler le VIDE hors-carte en vue subjective (POV) au bord sud.
  *  Entrée déjà au centre → 'S' (aucune direction « vers le contenu » ne domine). PUR.
@@ -233,8 +266,5 @@ export function spawnFacing(pos: { x: number; y: number }, zone: RectDeCases): D
   const dx = zone.x + (zone.w - 1) / 2 - pos.x;
   const dy = zone.y + (zone.h - 1) / 2 - pos.y;
   if (dx === 0 && dy === 0) return 'S';
-  // Cap horaire depuis le nord (grille : N = −y) : 0 = N, π/2 = E, ±π = S, −π/2 = O → cran de 45°
-  // le plus proche (l'ex-aequo de frontière de secteur arrondit au cran horaire suivant).
-  const step = Math.round(Math.atan2(dx, -dy) / (Math.PI / 4));
-  return DIR8_ORDER[((step % 8) + 8) % 8];
+  return secteurDe(dx, dy);
 }

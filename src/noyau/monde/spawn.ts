@@ -43,7 +43,8 @@ import { estNavire } from '../../engine/coque';
 import { inanimateCombatant } from '../../engine/inanimate';
 import { hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
 import { requiredTerrains } from '../../engine/ops';
-import { type Scene, heightAt, tileAt } from './scene';
+import { type Scene, hauteurDe, layerTiles, tileAt } from './scene';
+import { espaceDeLaScene } from './espaceDeLaScene';
 import { porteParLaScene } from './footprint';
 import { corpsDuCouple } from './combatants';
 import type { BattleState } from '../etat';
@@ -101,11 +102,11 @@ import { estPoseParSesPonts } from '../planDeNavire';
 import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCreature';
 import { completerLaPose, deplierLeProfil, deplierLesDotations, quotasDesGabarits, sortsConnusDesGabarits } from '../../engine/gabaritsDeCreature';
 
-/** La position d'un corps posé en `p` : `h` = sol de sa case d'ancrage (`heightAt`). `z` omis quand nul, `h` à 0 m
- *  et sans scène. PUR. */
-export function positionPosee(scene: Scene | null | undefined, p: { x: number; y: number; z?: number }): NonNullable<Combatant['pos']> {
+/** La position d'un corps posé en `p` : `h` = sol de sa case d'ancrage (`hauteurDe`), au déplacement libre celui de
+ *  l'espace (`Espace.coteDe`). `z` omis quand nul, `h` à 0 m et sans scène. PUR. */
+export function positionPosee(scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): NonNullable<Combatant['pos']> {
   const z = p.z ?? 0;
-  const h = scene ? heightAt(scene, p.x, p.y, z) : 0;
+  const h = !scene ? 0 : scene.deplacement === 'libre' ? espaceDeLaScene(scene, cat).coteDe(p) ?? 0 : hauteurDe(scene, p);
   return { x: p.x, y: p.y, ...(z ? { z } : {}), ...(h ? { h } : {}) };
 }
 
@@ -121,12 +122,12 @@ export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?:
   const ancre = entite ? { ...entite.pos, z: entite.z ?? 0 } : porte ? c.pos : undefined;
   const pose = ancre ?? p;
   const z = pose.z ?? 0;
-  c.pos = positionPosee(scene, pose);
+  c.pos = positionPosee(scene, pose, cat);
   // Drapeau POSITIONNEL « hors de son terrain » (op passive `offTerrainMod` — Créature marine MDG 16 l.17 /
   // Aquatique MSRC 15 l.139) : re-dérivé à CHAQUE placement (chokepoint UNIQUE du positionnement). Un porteur
   // dont la case n'est pas de son terrain d'élection (`eau`) subit mSet/testDR ; sans passif, no-op.
   const req = c.traits ? requiredTerrains(c as Combatant, cat) : [];
-  if (req.length) c.offTerrain = !req.includes(tileAt2(scene ?? null, pose.x, pose.y, z, cat));
+  if (req.length) c.offTerrain = !req.includes(terrainSousLeCorps(scene ?? null, pose, cat));
   else if (c.offTerrain) delete c.offTerrain;
   // Drapeau POSITIONNEL « navire sur ses ponts » (#3686) : re-dérivé au même chokepoint.
   if (scene && estPoseParSesPonts(scene, c.id, cat)) c.surSesPonts = true;
@@ -140,11 +141,12 @@ export function placerLeCouple(battle: Pick<BattleState, 'combatants'> | null, s
   return corpsDuCouple(battle, c).map((corps) => placeCombatant(corps, scene, p, cat))[0];
 }
 
-/** Terrain de la case, tolérant une scène absente : PAS de scène = pas de tuile, donc le terrain que le
+/** Terrain sous un corps posé en `p` : celui de sa case, le seul de la ville au déplacement libre. PAS de scène = pas de tuile, donc le terrain que le
  *  dataset déclare comme l'ABSENCE (`terrainAbsent`, `noyau/monde/terrain`) — aucun porteur ne l'élit, le
  *  drapeau `offTerrain` tombe donc à VRAI, comme avec le repli d'id récité qui vivait ici (#1789). */
-function tileAt2(scene: Scene | null, x: number, y: number, z: number, cat: Catalogue): string {
-  return scene ? tileAt(scene, x, y, z, cat) : terrainAbsent(cat);
+export function terrainSousLeCorps(scene: Scene | null, p: { x: number; y: number; z?: number }, cat: Catalogue): string {
+  if (!scene) return terrainAbsent(cat);
+  return scene.deplacement === 'libre' ? layerTiles(scene)[0] : tileAt(scene, p.x, p.y, p.z ?? 0, cat);
 }
 
 /** Forme du corps d'un Combattant aux Traits `traits` (Tableau de Localisation, LDB 76 l.15-29), lue de même par le spawn
@@ -785,7 +787,7 @@ export function spawnEnemy(
   id: string,
   pos: { x: number; y: number; z?: number } | undefined, // z (étage) conservé sur c.pos via les spreads/shorthands ; absente : un assaillant sans case (`serieSubie`)
   des: SourceDeDes,
-  opts?: { appearance?: EntityAppearance; inventaire?: InventaireDAuteur; objetsLibres?: readonly ObjetLibre[]; resolveTrapping?: TrappingResolver; mutations?: readonly string[] } & SpawnExtras,
+  opts?: { appearance?: EntityAppearance; inventaire?: InventaireDAuteur; objetsLibres?: readonly ObjetLibre[]; resolveTrapping?: TrappingResolver; mutations?: readonly string[]; sansBourse?: true } & SpawnExtras,
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant {
   const c = porteur.presetCreature ? creatureToCombatant(porteur.presetCreature, id, des, pos, opts, cat)
@@ -823,30 +825,31 @@ export function spawnEnemy(
   }
   const libres = [...opts?.objetsLibres ?? [], ...dotations.objetsLibres];
   if (libres.length) c.items = [...(c.items ?? []), ...objetsLibresDe(libres, id)];
-  if (porteur.parcours || porteur.heros) argentDuPnj(c, des, cat);
+  if ((porteur.parcours || porteur.heros) && !opts?.sansBourse) argentDuPnj(c, des, cat);
   lierLesComposants(c, cat);
   deciderApparencesDesArmes(resolveTrapping, c.weapons, c.appearanceOverride, c.creatureId, c.items, cat);
   chargerLesArmesDuCombattant(resolveTrapping, c, cat);
   return structuredClone(c); // #2097
 }
 
-/** Le nom de la fiche du porteur `porteur` et ce que décide le premier dé qu'elle demande, qu'un figurant né sans dé
- *  (`sourceSansDe`) ne tire pas ; `null` : aucun. #7589 */
-function deDuFigurant(porteur: PorteurDeFiche, cat: Catalogue): { nom: string; quoi: string } | null {
+/** Ce que décide le premier dé que demande la fiche du porteur `porteur`, ses Traits `ajoutes` compris, qu'un figurant né
+ *  sans dé (`sourceSansDe`) ne tire pas ; `null` : aucun. #7589 */
+function deDuFigurant(porteur: PorteurDeFiche, ajoutes: TraitsDesignes, cat: Catalogue): string | null {
   try {
-    spawnEnemy(porteur, '__figurant__', undefined, sourceSansDe, undefined, cat);
+    const c = spawnEnemy(porteur, '__figurant__', undefined, sourceSansDe, undefined, cat);
+    traitsDeLIndividu(ajoutes, porteurDuProfil(c.id, c.characteristics, cat), sourceSansDe, { dejaPortes: c.traits }, cat);
     return null;
   } catch (e) {
     if (!(e instanceof DeSansPorte)) throw e;
-    return { nom: profilDuPorteur(porteur, cat)?.label ?? porteur.ref ?? '', quoi: e.quoi };
+    return e.quoi;
   }
 }
 
-/** Le refus d'auteur du figurant `porteur`, posé à l'emplacement `ou`, dont la fiche demande un dé ; `null` s'il n'en
- *  demande aucun. #7589 */
-export function refusDuFigurant(ou: string, porteur: PorteurDeFiche, cat: Catalogue): string | null {
-  const de = porteur.ref !== undefined && !entreeDe('creatures', porteur.ref, cat) ? null : deDuFigurant(porteur, cat);
-  return de && `${ou} → « ${de.nom} » laisse un tirage libre (${de.quoi}) : fixe-le dans sa fiche, ou choisis un profil qui n’en a pas.`;
+/** Le refus d'auteur du figurant `porteur` aux Traits `ajoutes`, posé à l'emplacement `ou`, dont la fiche demande un dé ;
+ *  `null` s'il n'en demande aucun. #7589 */
+export function refusDuFigurant(ou: string, porteur: PorteurDeFiche, cat: Catalogue, ajoutes: TraitsDesignes = []): string | null {
+  const quoi = porteur.ref !== undefined && !entreeDe('creatures', porteur.ref, cat) ? null : deDuFigurant(porteur, ajoutes, cat);
+  return quoi && `${ou} → « ${profilDuPorteur(porteur, cat)?.label ?? porteur.ref ?? ''} » laisse un tirage libre (${quoi}) : fixe-le dans sa fiche, ou choisis un profil qui n’en a pas.`;
 }
 
 /** Les refus des figurants que `valeur` (Effet, op, entrée de donnée) fait naître sans dé : la créature d'une invocation
@@ -854,9 +857,9 @@ export function refusDuFigurant(ou: string, porteur: PorteurDeFiche, cat: Catalo
 export function refusDesFigurants(valeur: unknown, cat: Catalogue): string[] {
   if (Array.isArray(valeur)) return valeur.flatMap((v) => refusDesFigurants(v, cat));
   if (typeof valeur !== 'object' || valeur === null) return [];
-  const v = valeur as { op?: unknown; type?: unknown; creature?: { id: string }; foes?: LivingRef[]; equipage?: { id: string } };
+  const v = valeur as { op?: unknown; type?: unknown; creature?: { id: string }; addTraits?: TraitsDesignes; foes?: LivingRef[]; equipage?: { id: string } };
   const siens = [
-    v.op === 'summon' && v.creature ? refusDuFigurant('Invocation', { ref: v.creature.id }, cat) : null,
+    v.op === 'summon' && v.creature ? refusDuFigurant('Invocation', { ref: v.creature.id }, cat, v.addTraits) : null,
     v.op === 'navireHostile' && v.equipage ? refusDuFigurant('Équipage hostile', { ref: v.equipage.id }, cat) : null,
     ...(v.type === 'startPursuit' ? v.foes ?? [] : []).map((f) => refusDuFigurant('Poursuite', 'id' in f ? { ref: f.id } : { statblock: f.custom }, cat)),
   ].filter((r): r is string => r !== null);

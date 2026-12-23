@@ -3,7 +3,7 @@ import { targetedTrigger, isPsychImmune, sourceCombattant } from '../psychology'
 import { encounterPsych } from '../encounterPsych';
 import { parsePsychTraits } from '../psych/registry';
 import { hasTalent } from '../magic';
-import { careerTalentAdditions, traitGrantedTalents, effectiveTalents } from '../talentEffects';
+import { careerTalentAdditions, talentsOctroyes, effectiveTalents } from '../talentEffects';
 import { groupesDe, hiddenGroupsOf } from '../groups';
 import { makeRNG, hashSeed } from '../dice';
 import { markMutationsAtSpawn } from './dispatch';
@@ -28,7 +28,7 @@ const bearer = (): Combatant => {
 
 describe('Marque de Tzeentch — câblage (#568)', () => {
   it('Savoir-vivre (Disciples de Tzeentch) : octroyé structurellement par le passif du Trait', () => {
-    expect(traitGrantedTalents(bearer())).toEqual([{ id: 'savoir-vivre', spec: 'disciples-de-tzeentch' }]);
+    expect(talentsOctroyes(bearer())).toEqual([{ id: 'savoir-vivre', spec: 'disciples-de-tzeentch' }]);
   });
 
   it('Savoir-vivre : POSSESSION effective et REQUÊTABLE — sur la fiche (`effectiveTalents`) et par `hasTalent`', () => {

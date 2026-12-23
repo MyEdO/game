@@ -15,7 +15,8 @@ import { hasCondition } from '../engine/conditions';
 import { critTableRows, critTableKeyFor } from '../engine/critical';
 import { blessuresDeLaLigne } from '../engine/critical.testkit';
 import { findTableEntry } from '../engine/tables';
-import { armureUtilisable, recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items';
+import { armureUtilisable } from '../engine/pieceDArmure';
 import { testScene } from '../scenes/test-fixture';
 import { spawnEnemy } from './monde/spawn';
 import { t as tr } from '../i18n';
@@ -461,7 +462,7 @@ describe("Impénétrable et Bâclée au Projectile et au Critique opposé (LDB 6
   it('Critique opposé, double 33 et Impénétrable : aucune Blessure critique, une ligne, la Bâclée casse', () => {
     const { cible } = oppose(33);
     expect(cible.criticalWounds ?? 0).toBe(0);
-    expect(banc.getState().battle!.log.map((l) => l.entree).filter((l) => l.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDe(cible), raison: expect.objectContaining({ motif: 'critiqueEcartee', cause: 'impenetrable' }) }]);
+    expect(banc.getState().battle!.log.map((l) => l.entree).filter((l) => l.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDe(cible), raison: expect.objectContaining({ motif: 'critiqueEcartee', cause: 'armure' }) }]);
     expect(casse(cible, 'p1')).toBe(true);
   });
 

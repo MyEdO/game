@@ -189,7 +189,7 @@ const RESISTANCE_DE_CONTRACTION = { skill: { id: 'resistance' }, characteristic:
 
 /** LDB 20 l.25, l.41, l.51, l.64, l.90 ; LDB 16 l.105 */
 export function sujetDeContraction(disease: string, cat: Catalogue = catalogueDuProcessus()): SujetContextualise {
-  return { ...(entreeDe('maladies', disease, cat)?.testDeContraction ?? RESISTANCE_DE_CONTRACTION), disease };
+  return { ...(entreeDe('maladies', disease, cat)?.testDeContraction ?? RESISTANCE_DE_CONTRACTION), disease, contexte: 'contraction' };
 }
 
 /** Un Test contre une maladie : ce qu'il teste et sa Difficulté. */
@@ -200,7 +200,7 @@ function epreuveTiree(id: string, rng: RNG, cat: Catalogue): EpreuveDeMaladie | 
   const tirage = entreeDe('maladies', id, cat)?.epreuveTiree;
   if (!tirage) return undefined;
   const { test: { skill, difficulty } } = findTableEntry(tirage.entries, rollDice(tirage.die, rng));
-  return { sujet: { skill, disease: id }, difficulty };
+  return { sujet: { skill, disease: id, contexte: 'contraction' }, difficulty };
 }
 
 /** La Difficulté de Contraction que déclare la maladie `id`. LDB 20 l.25 */

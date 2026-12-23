@@ -9,7 +9,7 @@
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { METRES_PER_LEVEL } from './relief';
+import { METRES_PER_LEVEL, EYE_H } from './relief';
 import { LEVEL_H, WALL_H } from '../../geometry/iso';
 import { heightAt, plafondDe, type Scene } from './scene';
 import { walkNeighbors, type Pt } from './path';
@@ -22,8 +22,6 @@ export const isoPxToM = (px: number): number => (px / LEVEL_H) * METRES_PER_LEVE
  *  exactement `METRES_PER_LEVEL` (4 m) : un mur atteint le plafond, UNE seule échelle de hauteur dans
  *  tout le monde. Vérité partagée builder/backends/POV. */
 export const WALL_H_M = isoPxToM(WALL_H);
-/** Hauteur de l'œil au-dessus de la surface où se tient le groupe (mètres), debout. */
-export const EYE_H = 1.7;
 /** Ce que l'œil garde sous un plafond (m) : l'épaisseur du plancher du dessus (le bordé d'un pont de la caraque,
  *  0,1 m sous son sol) et le haut de la tête au-dessus de l'œil. */
 export const MARGE_SOUS_PLAFOND_M = 0.3;
@@ -34,8 +32,10 @@ function sousLePlafond(scene: Scene, q: Pt, sol: number, cat: Catalogue): number
 }
 
 /** L'œil de la case `p` (m au-dessus de son sol) : debout (`EYE_H`), abaissé sous le plafond de cette seule case. Le
- *  tireur et le spectateur regardent de là (`lineOfSightCover`, `computeVisible`). PUR. */
+ *  tireur et le spectateur regardent de là (`lineOfSightCover`, `computeVisible`). Au déplacement libre un corps ne va que
+ *  là où il tient debout. PUR. */
 export function oeilDeLaCase(scene: Scene, p: Pt, cat: Catalogue = catalogueDuProcessus()): number {
+  if (scene.deplacement === 'libre') return EYE_H;
   return Math.min(EYE_H, sousLePlafond(scene, p, heightAt(scene, p.x, p.y, p.z ?? 0), cat));
 }
 
@@ -44,6 +44,7 @@ export function oeilDeLaCase(scene: Scene, p: Pt, cat: Catalogue = catalogueDuPr
  *  la case d'avant : il n'entre jamais dans un plafond, et le sol qu'il cherche sous lui devant ses pas est celui de la
  *  case basse, jamais le plancher qui la couvre. PUR. */
 export function hauteurDeLOeil(scene: Scene, p: Pt, cat: Catalogue = catalogueDuProcessus()): number {
+  if (scene.deplacement === 'libre') return oeilDeLaCase(scene, p, cat);
   const sol = heightAt(scene, p.x, p.y, p.z ?? 0);
   return Math.min(oeilDeLaCase(scene, p, cat), ...walkNeighbors(scene, p, cat).map((q) => sousLePlafond(scene, q, sol, cat)));
 }

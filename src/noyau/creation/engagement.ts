@@ -4,7 +4,7 @@
  * ET par l'écran, et ce que l'engagement d'un brouillon écrit au roster. La procédure sur le roster d'un hôte : `engagerLeHeros` (`hote/roster.ts`).
  */
 import { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../../engine/fabriqueDId';
-import { GENRE_DU_HEROS, idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
+import { idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant } from '../../engine/types';
 import { fromBrass, gainDeStatut, type Money } from '../../engine/money';
@@ -49,8 +49,8 @@ import { remettreEtPorter } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { cleDeProgression, type Coeur } from '../../engine/modeleDeProgression';
-import { sourceAuxFaces, sourceDeLaGraine, type JetDeSource } from '../rollSeam';
-import type { SourceDeDes } from '../../engine/dice';
+import { sourceAuxFaces, type JetDeSource } from '../rollSeam';
+import type { FacesDeNaissance, SourceDeDes } from '../../engine/dice';
 import { tirerLePlan, type GesteDuBrouillon } from './vueDeLaCreation';
 
 /** La fiche de recrutement peut prévoir des spécialisations et des objets hors de sa dotation de création. */
@@ -93,6 +93,12 @@ export type FicheDeCreature = Pick<Extract<PorteurDeFiche, { ref: string }>, 're
  *  donnée (`fiche`), que le geste bâtit comme le brouillon. Le noyau en bâtit le héros (`herosDeLEngagement`).
  *  MyEdO/game#5958 */
 export type HerosEngage = EngagementDuBrouillon | { pretire: IdDePretire } | { fiche: HorsDesignation<FicheDeCreature> };
+
+/** Ce qui remplace un héros du groupe : un brouillon ou un pré-tiré. */
+export type RemplacantEngage = Exclude<HerosEngage, { fiche: unknown }>;
+
+/** Un engagement prêt à bâtir : la fiche de créature à son id et aux faces de ses dés tombés (`naissances.ts`). #7589 */
+export type HerosABatir = RemplacantEngage | { fiche: FicheDeCreature; id: string; faces: FacesDeNaissance };
 
 /** Ce qui refuse la fiche `f` sous `cat` : une créature inconnue, ou son parcours refusé au porteur du profil de la
  *  créature (`refusDuParcours`) ; `null` si elle est admise. MyEdO/game#5958 */
@@ -147,14 +153,15 @@ function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies'
 }
 
 /** Le héros que le noyau bâtit de `h`, que `verdictDEngagement` admet : le pré-tiré de la donnée (`pretire`), sans ses
- *  possessions à quantité aux dés (`possessionsDeLEngagement`), le combattant de la fiche (`spawnEnemy`) sous l'édition de son engagement
+ *  possessions à quantité aux dés (`possessionsDeLEngagement`), le combattant de la fiche (`spawnEnemy`), sans
+ *  l'argent que tire sa Richesse de départ (`richesseDeLEngagement`), sous l'édition de son engagement
  *  (`editionDeLEngagement`), ou le héros du brouillon (`herosDuBrouillon`). #4208 ; MyEdO/game#5303 ; MyEdO/game#5601 ;
  *  MyEdO/game#5958 ; #7129 */
-export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
+export function herosDeLEngagement(h: HerosABatir, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
   if ('pretire' in h) return pretire(idNeuf, h.pretire, cat);
   if ('fiche' in h) {
     const edition = editionDeLEngagement(h, cat);
-    return { ...spawnEnemy(h.fiche, idNeuf(GENRE_DU_HEROS), undefined, sourceDeLaGraine, undefined, cat), kind: 'heros', ...(edition === '5e' ? { progression: edition } : {}) };
+    return { ...spawnEnemy(h.fiche, h.id, undefined, sourceAuxFaces(new Map(Object.entries(h.faces))).des, { sansBourse: true }, cat), kind: 'heros', ...(edition === '5e' ? { progression: edition } : {}) };
   }
   return herosDuBrouillon(h, idNeuf, desDuPlanDe(h.brouillon).des, cat);
 }

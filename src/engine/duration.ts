@@ -65,6 +65,9 @@ export function tickRound(d: Duration): Duration {
  *  pendant son Turn, une sinon. CRB 021 l.63 */
 export const jusquALaFinDuProchainTourDe = (par: string, pendantSonTour: boolean): Duration => ({ scale: 'tours', par, left: pendantSonTour ? 2 : 1 });
 
+/** La durée qui court jusqu'à la fin du Turn de `par`. CRB 038 l.179-185 ; ADE II 04 l.466 */
+export const jusquALaFinDuTourDe = (par: string): Duration => ({ scale: 'tours', par, left: 1 });
+
 /** Avance une durée de la fin d'UN Turn de `parId`, joué ou sauté : seule l'échelle `tours` de ce `par` bouge. CRB 021 l.63 */
 export function tickTurn(d: Duration, parId: string): Duration {
   return d.scale === 'tours' && d.par === parId ? { ...d, left: d.left - 1 } : d;

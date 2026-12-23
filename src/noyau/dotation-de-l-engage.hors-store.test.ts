@@ -103,6 +103,15 @@ describe('la dotation d’un engagé se tire à la porte (#7589)', () => {
     expect(verses).toEqual([toBrass({ gold: 0, silver: 0, brass: 0, [unite]: 3 * de.n })]);
   });
 
+  it('la bourse d’une créature à parcours est la somme de ses dés, une seule fois', () => {
+    const banc = ouvrirLeBanc({ catalogue: catalogueAvec(LIVRE_DE_LA_BETE) });
+    banc.getState().recruterLeHeros({ fiche: { ref: BETE_DE_FIXTURE, parcours: { carrieres: { soldat: 2 } } } });
+    expect(toBrass(bourseOf(banc.getState().party[0]))).toBe(0);
+    draineEtapes(banc.getState, 50, () => 3);
+    const verses = banc.getState().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' ? [Number(e.fait.valeur)] : []));
+    expect(toBrass(bourseOf(banc.getState().party[0]))).toBe(verses.reduce((a, b) => a + b, 0));
+  });
+
   it('la créature engagée est un héros du groupe : son camp, son siège et ses dés (#7589)', () => {
     const banc = ouvrirLeBanc({ catalogue: catalogueAvec(LIVRE_DE_LA_BETE) });
     banc.getState().recruterLeHeros({ fiche: { ref: BETE_DE_FIXTURE, parcours: { carrieres: { soldat: 2 } } } });
@@ -145,5 +154,39 @@ describe('le lancement solde les dés d’un héros entré (#7589)', () => {
     const temoins = temoinApresUneFacePosee();
     banc.getState().lancerLaScene(testScene());
     expect(banc.getState().party.map(recu)).toEqual(temoins);
+  });
+});
+
+describe('les dés de la fiche d’une créature engagée (#7589)', () => {
+  const MUTANT = { fiche: { ref: 'mutant' } } as const;
+  const mutations = (h: Combatant) => (h.mutations ?? []).map((m) => m.id);
+  const tirages = (banc: Banc) => banc.getState().journal.filter((e) => e.sorte === 'tirages');
+
+  it('dés fixés éteints : tombés sur place, dits au journal', () => {
+    const banc = ouvrirLeBanc();
+    banc.getState().recruterLeHeros(MUTANT);
+    expect([banc.getState().pendingCascade, banc.getState().party.length, tirages(banc).length]).toEqual([null, 1, 1]);
+    expect(mutations(banc.getState().party[0])).toHaveLength(1);
+  });
+
+  it('allumés : la recrue attend ses dés, et la face posée fait sa mutation', () => {
+    const temoin = ouvrirLeBanc();
+    temoin.getState().recruterLeHeros(MUTANT);
+    const [sansPose, id] = [mutations(temoin.getState().party[0]), temoin.getState().party[0].id];
+    const banc = ouvrirLeBanc({ desFixes: true });
+    banc.getState().recruterLeHeros(MUTANT);
+    expect([banc.getState().party.length, banc.getState().pendingCascade?.participants[0].kind]).toEqual([0, 'naissance']);
+    draineEtapes(banc.getState, 50, (e) => (e.kind === 'naissance' ? (e.de!.forcedRoll === 1 ? 2 : 1) : undefined));
+    expect(banc.getState().party.map((h) => h.id)).toEqual([id]);
+    expect(mutations(banc.getState().party[0])).not.toEqual(sansPose);
+  });
+
+  it('levée par une compagnie de l’IA : aucune fenêtre, dés fixés allumés, et ses dés au journal', () => {
+    const profil: ProfilDeCompagnie<Livre> = { effectif: 2, periode: 60, recompense: { bareme: 'seance/bonne' }, recrues: [{ fiche: { ref: 'mutant' } }] };
+    const banc = ouvrirLeBanc({ desFixes: true, etat: { tientUneReserve: true, profilsDeCompagnie: { bande: profil } } });
+    banc.getState().creerLaCompagnie('Bande', 'bande');
+    const { id } = banc.getState().compagnies.find((c) => c.label === 'Bande')!;
+    banc.getState().recruterLeHeros(MUTANT, id);
+    expect([banc.getState().pendingCascade, effectifDeLaCompagnie(banc.getState(), id).length, tirages(banc).length]).toEqual([null, 1, 1]);
   });
 });

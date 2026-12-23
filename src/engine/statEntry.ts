@@ -156,6 +156,8 @@ export interface TraitInstance extends SansFourchette {
    *  porté nativement ou accordé par un tiers (Haine d'une prière, LDB 226) n'est pas touché.
    *  Absent = instance NATIVE (statbloc/authoring). */
   src?: EffectSource;
+  /** L'objet porté ou tenu qui confère le Trait (`ItemInstance.uid`, `synchroniserLesTraitsDesObjets`). ADE II 04 l.482 */
+  objet?: string;
   /** Identité de l'instance qui porte un état d'équipement. #3693 */
   uid?: string;
   /** État du Trait qui tient lieu d'arme. LDB 62 l.135, l.280, l.335 */
@@ -220,6 +222,13 @@ function poserPour(poses: readonly TraitPose[], porteur: PorteurDeTraits, fourch
  */
 export function traitsDuPorteur(poses: readonly TraitPose[], porteur: PorteurDeTraits, fourchette: Fourchette, dejaPortes: TraitsDesignes = [], { src }: { src?: EffectSource } = {}): TraitInstance[] {
   return poserPour(poses, porteur, fourchette, porteur.id, dejaPortes).map((pose) => resoudreTrait(pose, { src }));
+}
+
+/** Les Traits posés `poses` tels que `porteur` les reçoit sans dé : une fourchette y est refusée. ADE II 04 l.482 */
+export function traitsSansTirage(poses: readonly TraitPose[], porteur: PorteurDeTraits, src: EffectSource, cat: Catalogue): TraitInstance[] {
+  return poserPour(poses, porteur, (_plage, ici) => {
+    throw new Error(`« ${ici} » : la fourchette d'un Trait conféré par « ${src.id} » se tire.`);
+  }, porteur.id, []).map((pose) => resoudreTrait(pose, { src }, cat));
 }
 
 /**

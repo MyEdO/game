@@ -1,0 +1,45 @@
+/** ZI 13 l.276-316, l.388-405 */
+import { z } from 'zod';
+import { document } from '../grammaire/document';
+import { ref } from '../grammaire/ref';
+import { testDeRecolteSchema } from '../grammaire/testDeRecolte';
+import { conservationSchema, harvestDangerSchema, harvestRaritySchema, harvestSizeSchema, moneySchema } from '../grammaire/valeurs';
+
+export const file = 'recolte.json';
+export const famille = 'config';
+
+const doc = document(
+  'recolte',
+  famille,
+  {
+    piece: ref('trapping'),
+    /** ZI 13 l.280-287 */
+    valeurParRarete: z.record(harvestRaritySchema, moneySchema),
+    /** ZI 13 l.294-299 */
+    facteurParDangerosite: z.record(harvestDangerSchema, z.number().positive()),
+    /** ZI 13 l.304-310 */
+    quantiteParTaille: z.record(harvestSizeSchema, z.number().int().positive()),
+    /** ZI 13 l.402-405 */
+    facteurParConservation: z.record(conservationSchema, z.number().positive()),
+    /** ZI 13 l.400 */
+    raretesVendables: z.partialRecord(conservationSchema, z.array(harvestRaritySchema).min(1)),
+    /** ZI 13 l.316 */
+    tests: z.array(testDeRecolteSchema).min(1),
+  },
+  {
+    piece: { label: 'Possession récoltée', hint: 'La Possession que reçoit le récolteur, spécialisée à la créature dépecée' },
+    valeurParRarete: { label: 'Coût de base par rareté', hint: 'Coût d’un point d’Encombrement de pièces brutes' },
+    facteurParDangerosite: { label: 'Multiplicateur de dangerosité', hint: 'Ce que multiplie le coût de base' },
+    quantiteParTaille: { label: 'Quantité exploitable par Taille', hint: 'Points d’Encombrement de pièces ; un Degré d’échec descend d’une ligne' },
+    facteurParConservation: { label: 'Modificateur de conservation', hint: 'Ce que multiplie le prix, selon l’état des pièces' },
+    raretesVendables: { label: 'Raretés encore vendables', hint: 'Par état des pièces : les seules raretés qui gardent de la valeur ; un état absent les garde toutes' },
+    tests: { label: 'Tests admis', hint: 'Les Compétences qui reconnaissent les pièces ; avec un Trait, seulement sur une créature qui le porte' },
+  },
+  { codex: { keys: ['recolte'] }, edit: { object: 'unique' } },
+  { exiges: ['source'] },
+);
+
+export const schema = doc.schema;
+export const meta = doc.meta;
+
+export const exposition = doc.exposition;

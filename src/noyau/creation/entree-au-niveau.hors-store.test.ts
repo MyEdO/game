@@ -8,7 +8,7 @@ import { buildHero, desDesDotations, draftLevel, draftStatus, draftWealth, newDr
 import { brouillonAuxJets } from './remplir.testkit';
 import { buildAdvancementView } from '../monde/advancement';
 import { HORS_COMBAT, planDe } from '../monde/planDuNiveau';
-import { auxDesDuPlan, carriereDeLEngagement, herosDeLEngagement, intentionDEngagement, niveauDeLEngagement, type HerosEngage } from './engagement';
+import { auxDesDuPlan, carriereDeLEngagement, herosDeLEngagement, intentionDEngagement, niveauDeLEngagement, type HerosEngage, type RemplacantEngage } from './engagement';
 import { prixDAchat } from '../merchantFlow';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -231,7 +231,7 @@ describe('remplacement : la Bourse du remplacé et la dotation d’un autre hér
     expect(bourseDe('a'), 'témoin : les deux Bourses diffèrent').not.toBe(bourseDe('temoin'));
     const i = intentionDEngagement(marchand, { idDeLEntree: 'a' as never, heroId: 'a' });
     for (const fois of ['une', 'deux']) {
-      banc.getState().remplacerLeHeros(...(i.args as [string, HerosEngage]));
+      banc.getState().remplacerLeHeros(...(i.args as [string, RemplacantEngage]));
       expect(bourseDe('a'), fois).toBe(bourseDe('temoin'));
     }
   });

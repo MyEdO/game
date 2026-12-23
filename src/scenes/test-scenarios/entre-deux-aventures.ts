@@ -1,6 +1,7 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { withBourseMoney } from '../../engine/bourse';
 import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
+import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
 import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { Scene } from '../../noyau/monde/scene';
@@ -42,13 +43,14 @@ const FICHES = {
 } satisfies Record<string, FicheDeHeros>;
 
 /**
- * « Entre deux aventures » (LDB 23) : un interlude ouvert au lancement, sans bataille. Le forgeron, Métier en main et
+ * « Entre deux aventures » (LDB 23) : un interlude ouvert au lancement, sans bataille. Le forgeron, Métier et outils en main et
  * bourse pleine, peut engager un ouvrage d'Artisanat (ses Atouts et Défauts visés) et déposer en banque ; la
  * marchande, de Statut Argent, peut investir.
  */
 function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const forgeron = heroDeFiche(FICHES.forgeron, idNeuf);
   renforcerCompetence(forgeron, 'metier', 10, 'forgeron', cat);
+  forgeron.items = [...(forgeron.items ?? []), itemFromTrappingById('outils-professionnels-forgeron', idNeuf, undefined, contexteDeNaissanceDObjet(forgeron, cat), cat)!];
   forgeron.appearance = { species: especeDApparence('nains'), sex: 'M' };
   const marchande = withBourseMoney(heroDeFiche(FICHES.marchande, idNeuf), { gold: 0, silver: 8, brass: 0 }, idNeuf, cat);
   marchande.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
@@ -70,7 +72,7 @@ export const scenario: TestScenario = {
   icon: 'scenario/marche',
   title: 'Entre deux aventures',
   tests: 'Interlude ouvert au lancement : Activités par héros, ouvrage d’Artisanat à engager (Atouts et Défauts), dépôt en banque (investir, planquer).',
-  partyNote: 'Durin (forgeron, Métier) · Hilde (marchande, Statut Argent)',
+  partyNote: 'Durin (forgeron, Métier, outils) · Hilde (marchande, Statut Argent)',
   money: { gold: 20, silver: 0, brass: 0 },
   interludeWeeks: 2,
   construire: (idNeuf, cat) => ({ party: groupe(idNeuf, cat), scene: construireScene(cat) }),
