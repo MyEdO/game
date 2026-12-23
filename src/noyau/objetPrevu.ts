@@ -114,7 +114,7 @@ function prendreDansSesPoches(get: Get, set: Set, membreId: string, trappingId: 
   }));
   const source = { entite: { kind: 'talent', id: de.id } } as const;
   get().ecrireAuJournal([
-    { sorte: 'usageDeSeance', nom: nomDe(hero), talent: de }, ...dits,
+    { sorte: 'usageDeSeance', nom: nomDe(hero), source: { category: 'talents', ...de } }, ...dits,
     entreeDeFait(hero, faitDArgent(hero, -toBrass(prix)), source), entreeDeFait(hero, faitDePossession(hero, objetPossede(objet), unitesDeLObjet(objet)), source),
   ]);
 }

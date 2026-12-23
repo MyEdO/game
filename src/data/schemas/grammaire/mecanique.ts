@@ -90,6 +90,8 @@ import {
   charKeySchema,
   cibleEtendueSchema,
   contexteDeTestSchema,
+  issueDuTestSchema,
+  momentDeLUsageSchema,
   combatFeatureSchema,
   consumableDurationSchema,
   deDeTirageSchema,
@@ -765,6 +767,9 @@ const nomDOpDeitySkillMod = { op: z.literal('deitySkillMod') };
 const cransDeQualite = z.number().int().refine((n) => n !== 0, 'un décalage nul ne change rien');
 const nomDOpLeverLEffetDurable = { op: z.literal('leverLEffetDurable') };
 const nomDOpSkillDRBonus = { op: z.literal('skillDRBonus') };
+/** Ce qu'une op `issueDeSeance` décide : les issues offertes, leur moment, le DR d'une réussite. */
+const champsDIssueDeSeance = { op: z.literal('issueDeSeance'), issues: z.array(issueDuTestSchema).min(1), moment: momentDeLUsageSchema, dr: formuleSansTirageSchema.optional() };
+const metaDIssueDeSeance = { op: { label: 'opération' }, issues: { label: 'issues au choix' }, moment: { label: 'moment' }, dr: { label: 'DR de la réussite', hint: 'Absent : +0 DR, ou ce qui manque à un Test étendu' } };
 const nomDOpRollTable = { op: z.literal('rollTable') };
 const nomDOpGrantWeapon = { op: z.literal('grantWeapon') };
 
@@ -1814,6 +1819,13 @@ const DECLARATIONS_D_OPS = {
     trait: ref('trait'),
     parTranche: z.number().int().min(2),
   }), { op: { label: "opération" }, trait: { label: "Trait", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, parTranche: { label: "diviseur du dé" } }),
+  /** `issueDeSeance` — passif : une fois par séance, le porteur décide l'issue d'un Test contre la menace de l'instance
+   *  (la spécialisation d'un Talent) ou de ce contexte (`issuesOffertes`, `engine/issueDeSeance.ts`). LDB 10 l.1016-1020 ;
+   *  CRB 021 l.514 ; HEPG 17 l.21 */
+  issueDeSeance: z.union([
+    nommerChamps(z.strictObject({ ...champsDIssueDeSeance, menaceDeLInstance: z.literal(true) }), { ...metaDIssueDeSeance, menaceDeLInstance: { label: 'contre la menace de la spécialisation' } }),
+    nommerChamps(z.strictObject({ ...champsDIssueDeSeance, contexte: contexteDeTestSchema }), { ...metaDIssueDeSeance, contexte: { label: 'contexte du Test' } }),
+  ], { error: () => 'portée EXCLUSIVE : « menaceDeLInstance » (la menace de la spécialisation) OU « contexte » (le contexte du Test) — exactement une des deux.' }),
   /** `statutAuxTests` — passif : le Statut du porteur compte `echelons` Échelons de plus, au plus haut, aux Tests sociaux des
    *  `competences` (`statutAuTest`, `engine/social.ts`). Salzenmund 65 l.90 */
   statutAuxTests: nommerChamps(z.strictObject({
@@ -3697,6 +3709,9 @@ export const effectTriggerSchema = enumNomme({
   onOwnTestFailed: 'En échouant à un Test',
   /** Le PORTEUR vient de gagner de la Corruption (`gainCorruption`). HEPG 16 l.23 */
   onGainDeCorruption: 'En gagnant un Point de Corruption',
+  /** Le PORTEUR a décidé l'issue d'un Test (op `issueDeSeance`), le Test clos : ne joue que les effets de l'entité dont vient
+   *  l'usage (`jouerLIssueChoisie`). HEPG 17 l.21 */
+  onIssueChoisie: 'Après un Test dont il a décidé l’issue',
 });
 
 
@@ -3777,6 +3792,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   expertTrouve: 'Connaître un expert',
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
   statutAuxTests: 'Échelons de Statut en plus à des Tests sociaux',
+  issueDeSeance: 'Issue d’un Test au choix, une fois par séance',
   visionNocturne: 'Vision nocturne : voir clairement, étendre les lumières',
   jetDeTraitDivise: 'Dé d’un Trait divisé',
   desertionALaRelache: 'Désertion de l’équipage à la relâche',

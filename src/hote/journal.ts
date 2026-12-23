@@ -224,7 +224,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'jalon': return texteDuJalon(e.jalon);
     case 'compte': return texteDuCompte(e.compte);
     case 'piste': return texteDeLaPiste(e.piste);
-    case 'usageDeSeance': return t('journal.usageDeSeance', { name: e.nom, talent: refLabel('talents', e.talent) });
+    case 'usageDeSeance': return t('journal.usageDeSeance', { name: e.nom, source: refLabel(e.source.category, e.source) });
     case 'dePose': return t(e.nom != null ? 'journal.dePose' : 'journal.dePose.sansNom', { ...(e.nom != null ? { name: e.nom } : {}), de: nomDesDes(e.des), n: e.roll });
     case 'testDEquipage': return t('journal.testDEquipage', { libelle: e.libelle, dr: avecSigne(e.dr), issue: t(e.reussi ? 'journal.testDEquipage.reussi' : 'journal.testDEquipage.rate') });
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {

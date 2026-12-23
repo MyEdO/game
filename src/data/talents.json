@@ -10005,14 +10005,19 @@
       "book": "livre-de-base",
       "page": 144
     },
-    "combat": {
-      "reussiteDeMenace": {
+    "passive": [
+      {
+        "op": "issueDeSeance",
+        "issues": [
+          "reussite"
+        ],
         "moment": "toutMoment",
         "dr": {
           "bonusOf": "endurance"
-        }
+        },
+        "menaceDeLInstance": true
       }
-    },
+    ],
     "variants": [
       {
         "when": {
@@ -10049,11 +10054,16 @@
             }
           ]
         },
-        "combat": {
-          "reussiteDeMenace": {
-            "moment": "avantLeJet"
+        "passive": [
+          {
+            "op": "issueDeSeance",
+            "issues": [
+              "reussite"
+            ],
+            "moment": "avantLeJet",
+            "menaceDeLInstance": true
           }
-        }
+        ]
       }
     ]
   },

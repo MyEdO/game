@@ -15,8 +15,11 @@ import { setCadence } from '../engine/cadence';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { applySurprise } from './combatFlow';
 import { runFlow } from './combatEffects';
-import { drDeReussiteDuTest } from './rollFlowSpecs';
+import { apportsDuPorteur } from './soldeDuJet';
+import { cibleDuTest } from '../engine/tests';
 import { garanti } from '../lib/garanti';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { Combatant } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { avecLaPosition } from './compagnies';
 import { carteEcrite } from './worldMap';
@@ -81,13 +84,15 @@ describe('le Test de Discrétion que chacun fait', () => {
     const banc = auSite(site, [{ id: DES_BOIS }]);
     runFlow(banc.getState, banc.setState, { kind: 'test', test: { skill: { id: 'discretion' }, difficulty: 'intermediaire', chacun: 'tous' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW }, 'Se cacher');
     const rangees = banc.getState().pendingCascade?.participants[0]?.participants;
-    expect(rangees?.map((r) => [r.id, r.bonusSlOnSuccess])).toEqual([['h', vaut ? 4 : undefined], ['ami', undefined]]);
+    expect(rangees?.map((r) => [r.id, r.siReussite])).toEqual([['h', vaut ? 4 : 0], ['ami', 0]]);
   });
 
+  /** Les DR de réussite que `c` apporte à son Test de `skill`. */
+  const drDeReussite = (s: ReturnType<Banc['getState']>, c: Combatant, skill: RefDesignee) => apportsDuPorteur(s, { porteur: c.id, teste: { skill } }, c, cibleDuTest(40)).cible.apports?.siReussite ?? 0;
   /** Le +DR du porteur à un Test de Discrétion de Spécialisation `spec`. */
   const dr = (site: Site, spec?: string) => {
     const s = auSite(site, [{ id: DES_BOIS }]).getState();
-    return drDeReussiteDuTest(s, s.party[0], { skill: { id: 'discretion', ...(spec ? { spec } : {}) } });
+    return drDeReussite(s, s.party[0], { id: 'discretion', ...(spec ? { spec } : {}) });
   };
 
   it('dans une agglomération de la forêt, la Spécialisation qui se joue hors d’elle le reçoit, l’autre non', () => {
@@ -106,6 +111,6 @@ describe('le Test de Discrétion que chacun fait', () => {
         places: [...s.worldMap!.places, { id: 'futaie', label: 'Futaie', pos: { x: 5, y: 5 }, scene: { id: 's' }, region: { id: 'bois' } }] } as never),
       compagnies: [...s.compagnies, { id: 'eclaireurs', label: 'Les éclaireurs', reserve: [{ heros: eclaireur, lieu: null }], position: { lieu: lieuDeTest('futaie') } }],
     }) as never);
-    expect(drDeReussiteDuTest(banc.getState(), eclaireur, { skill: { id: 'discretion' } })).toBe(4);
+    expect(drDeReussite(banc.getState(), eclaireur, { id: 'discretion' })).toBe(4);
   });
 });

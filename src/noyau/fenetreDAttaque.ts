@@ -95,6 +95,7 @@ interface AttaqueAJeter extends Pick<CibleMesuree, 'sources'> {
   target: number;
   mods: ModLine[];
   modsDR?: LigneDeDR[];
+  surReussite?: LigneDeDR[];
   difficulty: Difficulty;
   difficulte: string;
   difficultyCombined?: number;
@@ -313,6 +314,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
               target: Math.max(0, Math.min(100, apercu.target)),
               mods: apercu.mods,
               ...(apercu.modsDR ? { modsDR: apercu.modsDR } : {}),
+              ...(apercu.surReussite ? { surReussite: apercu.surReussite } : {}),
               ...(apercu.sources ? { sources: apercu.sources } : {}),
               difficulty: apercu.difficulty, // LDB 13 l.118 ; palier composé LDB 14 l.91-96
               difficulte: difficultyText(apercu.difficulty, apercu.difficultyCombined ?? undefined),

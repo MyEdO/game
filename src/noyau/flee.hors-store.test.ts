@@ -1,4 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -109,7 +110,7 @@ describe('Fuite intégrée à la modale (store)', () => {
         fuir: {
           participants: [
             { id: E.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 4, woundsLost: 4, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
-            { id: H.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: false, roll: 70, target: 50, sl: -2 } },
+            { id: H.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: verdictFixe(false), roll: 70, target: 50, sl: drFixe(-2) } },
           ],
         },
       },
@@ -212,7 +213,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
         fuir: {
           participants: [
             { id: frappeur.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 40, netSL: 2, location: 'corps', damage: 5, woundsLost: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
-            { id: fuyard.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: true, roll: 10, target: 50, sl: 2 } },
+            { id: fuyard.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: verdictFixe(true), roll: 10, target: 50, sl: drFixe(2) } },
           ],
         },
       },
@@ -394,7 +395,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
         fuir: {
           participants: [
             { id: frappeur.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 33, netSL: 2, location: 'corps', critLocation: 'corps', damage: 6, woundsLost: 6, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
-            { id: fuyard.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: false, roll: 70, target: 50, sl: -1 } },
+            { id: fuyard.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: verdictFixe(false), roll: 70, target: 50, sl: drFixe(-1) } },
           ],
         },
       },

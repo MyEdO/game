@@ -47,6 +47,7 @@ import type {
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
 import { enchainementOuvert, PENDING_BY_JET, type HostJet } from './slotsDeJet';
+import { milieuxDuTest } from './milieuxDeLaCarte';
 import { designeDuSujet, rollLine, type RollLineCombat, type RollLineDecl, type RollLineSpec } from './ligneDeJet';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
@@ -520,7 +521,7 @@ export function bandCommonMeta(metas: readonly (CascadeStepMeta | undefined)[]):
  *  fraîchement construite, peuplés sur une étape venue d'une sauvegarde. */
 const ROW_DEPUIS_ETAPE = [
   'base', 'target', 'mods', 'modsDR', 'clamped', 'difficulty', 'menace', 'teste',
-  'rerolled', 'forcee', 'fixed', 'outcome',
+  'contexte', 'psych', 'bonusSlOnSuccess', 'extendedDrTarget', 'rerolled', 'forcee', 'fixed', 'outcome',
 ] as const;
 
 /** RANGÉE dérivée d'une étape MONO — le jet descend, la situation reste à la bande. Le `meta` ENTIER
@@ -638,6 +639,9 @@ export interface LigneDuGroupe {
   difficulty: Difficulty | ((actor: Combatant) => Difficulty);
   sources?: (actor: Combatant) => readonly LigneDeSource[];
   surLeDR?: (actor: Combatant) => readonly LigneDeDR[];
+  surReussite?: (actor: Combatant) => readonly LigneDeDR[];
+  /** Les milieux où l'acteur fait le Test (`RollLineSpec.milieux`). */
+  milieux?: (actor: Combatant, test: SujetDuJet) => readonly string[];
   sense?: PairedSense;
   modificateurs?: SujetContextualise['modificateurs'];
   contexte?: ContexteDeTest;
@@ -714,6 +718,8 @@ export function candidatsDuTest(
         ...(surLaCible.length ? { surLaCible } : {}),
         ...(sources.length ? { sources } : {}),
         ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),
+        ...(ligne.surReussite ? { surReussite: ligne.surReussite(actor) } : {}),
+        ...(ligne.milieux ? { milieux: ligne.milieux(actor, test) } : {}),
         ...(ligne.pont !== undefined ? { pont: ligne.pont } : {}),
         whenHolds: ligne.whenHolds,
       }, cat);
@@ -735,7 +741,7 @@ export function candidatsDuTest(
       const siennes = ligne.sources?.(aidant) ?? [];
       return { id, ...cibleMesuree(rollStep({
         actor: aidant, test: sujet, difficulty, whenHolds: ligne.whenHolds, ...(siennes.length ? { sources: siennes } : {}),
-        ...(surLaCible.length ? { surLaCible } : {}), ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),
+        ...(surLaCible.length ? { surLaCible } : {}), ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}), ...(ligne.milieux ? { milieux: ligne.milieux(aidant, test) } : {}),
       }, cat)) };
     }) : [];
     return {
@@ -828,7 +834,7 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
  *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
 const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
   base: true, mods: true, modsDR: true, difficulty: true, support: true, aidants: true,
-  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, forcee: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, siReussite: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, forcee: true,
 } satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'modsDR' | 'difficulty' | 'support' | 'aidants', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */
@@ -865,7 +871,7 @@ function buildMonoStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: Cas
   const actor = actorId ? porteurParId(get(), actorId) : undefined;
   const teste = designeDuSujet(req.test);
   if (!teste) return refusSansSujet(`mono « ${kind} »`);
-  const line = rollLine({ actor, test: req.test, difficulty: req.difficulty, whenHolds: conditionsTenues(get()) }, cat);
+  const line = rollLine({ actor, test: req.test, difficulty: req.difficulty, whenHolds: conditionsTenues(get()), ...(actor ? { milieux: milieuxDuTest(get(), actor.id, req.test) } : {}) }, cat);
   return {
     id: kind,
     kind,

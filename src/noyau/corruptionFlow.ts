@@ -50,7 +50,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { mutationKindSchema } from '../data/schemas/grammaire/valeurs';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
-import { pushStep, type TableStepDef } from './cascade';
+import { issueDecideeDe, pushStep, type TableStepDef } from './cascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { touchActors } from './combatOrParty';
 import { groupeEnJeu, inBattleId, porteurParId } from './monde/combatants';
@@ -61,7 +61,7 @@ import type { OpsCtx } from '../engine/ops';
 import { type Applique, type FaitDeCorruption, entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
-import { pushReveal } from './combatEffects';
+import { cloturer, comptePorteursDeSuite, MAIN_RENDUE, pushReveal } from './combatEffects';
 import { jouerLeGainDeCorruption } from './triggeredEffects';
 import { checkPartyWiped } from './partyWipe';
 import { journaliser } from './combatLog';
@@ -630,7 +630,9 @@ export function cloturesDeCorruption(get: Get, set: Set) {
       const pc = get().pendingCorruption;
       if (!pc) return;
       set({ pendingCorruption: null });
+      const avant = comptePorteursDeSuite(get());
       resolveCorruptionPending(get, set, pc);
+      cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, issueDecideeDe(pc.heroId, pc));
       releaseCorruptionSlot(get, set);
     },
   } satisfies Partial<CloturesDuJet>;

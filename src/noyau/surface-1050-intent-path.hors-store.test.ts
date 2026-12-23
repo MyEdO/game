@@ -5,12 +5,12 @@
  * joue sur SON état local, et le snapshot suivant de l'hôte l'efface — sans message ni journal.
  *
  * Quatre familles, une par cause :
- *  - opposition de cible (`jetResister('opposition')`/`jetValider('opposition')`) : la cible d'un Sort opposé pouvait
+ *  - opposition de cible (`jetDeciderLIssue('opposition', 'reussite')`/`jetValider('opposition')`) : la cible d'un Sort opposé pouvait
  *    jeter mais pas appliquer ;
  *  - hotbar (`armerLAttaque`, offre `attaque`) : rendue dès `controlsCombatant`, clic invité = no-op silencieux ;
  *  - Tir rapide (`debutDuRound.viser`/`declencherLeTirPreventif`, Talent « Tir rapide ») : pendant la pause de début
  *    de Round il n'y a AUCUN combattant actif, donc le repli universel rendait l'hôte ;
- *  - Résistance (Menace) d'une étape de cascade (`jetResister('cascade')`).
+ *  - Résistance (Menace) d'une étape de cascade (`jetDeciderLIssue('cascade', 'reussite')`).
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -86,13 +86,13 @@ function ouvreOpposition() {
 }
 
 describe('#1050 — opposition de cible : la cible invitée RÉSISTE et APPLIQUE (Sort ennemi)', () => {
-  it('jetResister@opposition : seul le siège de la CIBLE l’obtient, et son auto-succès est écrit', () => {
+  it('jetDeciderLIssue@opposition : seul le siège de la CIBLE l’obtient, et son auto-succès est écrit', () => {
     setup();
     ouvreOpposition();
-    expect(applyIntent(2, 'jetResister', ['opposition', 'h2']), 'un tiers brûlait le Talent de la cible').toBe('refusee');
-    expect(applyIntent(0, 'jetResister', ['opposition', 'h2']), 'l’hôte n’est pas le porteur de la rangée').toBe('refusee');
+    expect(applyIntent(2, 'jetDeciderLIssue', ['opposition', 'reussite', 'h2']), 'un tiers brûlait le Talent de la cible').toBe('refusee');
+    expect(applyIntent(0, 'jetDeciderLIssue', ['opposition', 'reussite', 'h2']), 'l’hôte n’est pas le porteur de la rangée').toBe('refusee');
     expect(banc.getState().pendingCastOpposition!.participants[0].result).toBeNull();
-    expect(applyIntent(1, 'jetResister', ['opposition', 'h2'])).toBe('appliquee');
+    expect(applyIntent(1, 'jetDeciderLIssue', ['opposition', 'reussite', 'h2'])).toBe('appliquee');
     const part = banc.getState().pendingCastOpposition!.participants[0];
     expect(part.result!.resisted, 'la cible résiste (LDB : le Test réussit d’office)').toBe(true);
     expect(part.result!.oppose.sl, 'DR imposé = Bonus d’Endurance').toBe(bonus(43));
@@ -101,7 +101,7 @@ describe('#1050 — opposition de cible : la cible invitée RÉSISTE et APPLIQUE
   it('jetValider@opposition : la cible invitée APPLIQUE — la fenêtre d’opposition se referme', () => {
     setup();
     ouvreOpposition();
-    expect(applyIntent(1, 'jetResister', ['opposition', 'h2'])).toBe('appliquee');
+    expect(applyIntent(1, 'jetDeciderLIssue', ['opposition', 'reussite', 'h2'])).toBe('appliquee');
     expect(applyIntent(1, 'jetValider', ['opposition']), 'la cible pouvait jeter mais pas appliquer').toBe('appliquee');
     expect(banc.getState().pendingCastOpposition, 'l’opposition reste ouverte : le Sort ne se résout jamais').toBeNull();
   });
@@ -123,7 +123,7 @@ describe('#1050 — opposition de cible : la cible invitée RÉSISTE et APPLIQUE
   it('NON-RÉGRESSION SOLO : hors coop, la cible résiste et applique comme avant', () => {
     setup({ mode: 'local', mySeat: 0, ownership: {}, slots: [0, 0, 0, 0] });
     ouvreOpposition();
-    banc.getState().jetResister('opposition', 'h2');
+    banc.getState().jetDeciderLIssue('opposition', 'reussite', 'h2');
     banc.getState().jetValider('opposition');
     expect(banc.getState().pendingCastOpposition).toBeNull();
   });
@@ -224,12 +224,12 @@ describe('#1050 — Résistance (Menace) d’une étape de cascade : routée sur
     });
   };
 
-  it('jetResister@cascade : le siège de l’acteur de l’étape agit ; la fenêtre partagée n’ouvre PAS le geste à tous', () => {
+  it('jetDeciderLIssue@cascade : le siège de l’acteur de l’étape agit ; la fenêtre partagée n’ouvre PAS le geste à tous', () => {
     cascadeMenace();
-    expect(applyIntent(2, 'jetResister', ['cascade', 'st0']), 'étape partagée : un tiers brûlait la Résistance d’autrui').toBe('refusee');
-    expect(applyIntent(0, 'jetResister', ['cascade', 'st0'])).toBe('refusee');
+    expect(applyIntent(2, 'jetDeciderLIssue', ['cascade', 'reussite', 'st0']), 'étape partagée : un tiers brûlait la Résistance d’autrui').toBe('refusee');
+    expect(applyIntent(0, 'jetDeciderLIssue', ['cascade', 'reussite', 'st0'])).toBe('refusee');
     expect(banc.getState().pendingCascade!.participants[0].result).toBeUndefined();
-    expect(applyIntent(1, 'jetResister', ['cascade', 'st0'])).toBe('appliquee');
+    expect(applyIntent(1, 'jetDeciderLIssue', ['cascade', 'reussite', 'st0'])).toBe('appliquee');
     const step = banc.getState().pendingCascade!.participants[0];
     expect(step.result!.success).toBe(true);
     expect(step.result!.sl, 'DR imposé = Bonus d’Endurance').toBe(bonus(43));
@@ -237,7 +237,7 @@ describe('#1050 — Résistance (Menace) d’une étape de cascade : routée sur
 
   it('étape INCONNUE (fermée) : personne ne joue le verbe', () => {
     cascadeMenace();
-    for (const seat of [0, 1, 2]) expect(applyIntent(seat, 'jetResister', ['cascade', 'inexistante']), `siège ${seat}`).toBe('refusee');
+    for (const seat of [0, 1, 2]) expect(applyIntent(seat, 'jetDeciderLIssue', ['cascade', 'reussite', 'inexistante']), `siège ${seat}`).toBe('refusee');
   });
 });
 

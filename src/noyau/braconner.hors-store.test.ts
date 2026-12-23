@@ -252,11 +252,11 @@ describe('le terrain où la tenue de feuillage cache', () => {
     tenter(banc, CERF);
     poserLeDe(banc, UN_GARDE);
     expect(etape(banc)).toMatchObject({ kind: 'testOppose', teste: { skill: DISCRETION } });
-    return etape(banc)?.bonusSlOnSuccess;
+    return etape(banc)?.siReussite;
   };
 
   it('en forêt, un milieu qu’elle contient compris, +2 DR au Test de la ronde ; en ville ou en prairie, rien', () => {
-    expect([FORET, CONIFERES, VILLE, PRAIRIE].map((milieu) => ronde({ milieu, tenues: 1 }))).toEqual([2, 2, undefined, undefined]);
+    expect([FORET, CONIFERES, VILLE, PRAIRIE].map((milieu) => ronde({ milieu, tenues: 1 }))).toEqual([2, 2, 0, 0]);
   });
 
   it('l’interlude ouvert depuis une auberge ne l’enferme pas', () => {
@@ -264,7 +264,7 @@ describe('le terrain où la tenue de feuillage cache', () => {
   });
 
   it('sans tenue, rien ; deux tenues portées valent une seule', () => {
-    expect([0, 2].map((tenues) => ronde({ milieu: FORET, tenues }))).toEqual([undefined, 2]);
+    expect([0, 2].map((tenues) => ronde({ milieu: FORET, tenues }))).toEqual([0, 2]);
   });
 });
 

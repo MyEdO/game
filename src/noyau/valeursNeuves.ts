@@ -275,6 +275,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     // terrain NON franchissable à pied du registre — dérivé du dataset, jamais un id récité.
     case 'offTerrainMod': return { op: 'offTerrainMod', terrain: { id: terrainDElectionParDefaut(cat) }, mSet: 1, testDR: -2 };
     case 'statutAuxTests': return { op: 'statutAuxTests', competences: [''], echelons: 1 };
+    case 'issueDeSeance': return { op: 'issueDeSeance', issues: ['reussite'], moment: 'avantLeJet', contexte: 'psych' };
     case 'jetDeTraitDivise': return { op: 'jetDeTraitDivise', trait: { id: '' }, parTranche: 2 };
     case 'desertionALaRelache': return { op: 'desertionALaRelache', seuil: 1 };
     case 'attrMod': return { op: 'attrMod', attr: 'fortune', mod: 1 };

@@ -91,8 +91,8 @@ describe('rangée de bande', () => {
       title: 'T', purpose: 'test',
       steps: [bande([rangee('a', { menace: 'maladie', bonusSlOnSuccess: 2 }), rangee('b', { menace: 'maladie' })], { menace: 'maladie' })],
     });
-    g().jetResister('cascadeEnBande', 'a');
-    g().jetResister('cascadeEnBande', 'b');
+    g().jetDeciderLIssue('cascadeEnBande', 'reussite', 'a');
+    g().jetDeciderLIssue('cascadeEnBande', 'reussite', 'b');
     expect(jetDe('b').sl, 'prémisse : DR imposé = Bonus d’Endurance').toBe(4);
     expect(jetDe('a').sl).toBe(6);
   });

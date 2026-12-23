@@ -14,7 +14,7 @@ import {
   type Weapon,
 } from '../engine/types';
 import { atteinteDuSens } from '../engine/sequellesDuTest';
-import type { PairedSense } from '../engine/ops';
+import { drDesReussites, type PairedSense } from '../engine/ops';
 import type { ModLine } from '../engine/combat';
 import { combatBaseValue, combatValueModParts, conditionModLines, combatCharKey, combineMods, composeDifficulty } from '../engine/combat';
 import { volatileCharLines } from '../engine/characteristics';
@@ -44,6 +44,7 @@ import {
 } from '../engine/conditions';
 import type { Condition } from '../engine/flowCore';
 import {
+  avecSiReussite,
   avecSource,
   clampTarget,
   cibleDuTest,
@@ -121,6 +122,11 @@ interface RollLineBase {
   surLaCible?: ModLine[];
   /** Lignes au DR, hors de la valeur. CRB 037 l.59+63 */
   surLeDR?: LigneDeDR[];
+  /** Les DR que la seule réussite ajoute, à la place de ceux des passifs et effets de l'acteur (`drDesReussites`) : les
+   *  lignes de réussite d'un Test de magie, qui les comprennent. LDB 10 l.19 */
+  surReussite?: readonly LigneDeDR[];
+  /** Les milieux où se fait le Test (`milieuxDuTest`), que lisent les DR de réussite bornés à un terrain. LDB 85 l.29 */
+  milieux?: readonly string[];
   /** PLAFONNEMENT des `surLaCible` (`LDB 14 l.91-96`) : le monteur combine lui-même les
    *  modificateurs (`combineMods`, plafonds data-driven `combat-plafond-bonus-difficulte`/`-malus`, appliqués
    *  aux seules `famille: 'circonstance'`) et, quand la combinaison diffère de la somme brute, ÉMET
@@ -369,8 +375,12 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   if (compo) assertSeparabilite(surLaCible, combine, compo.circCombined);
   const policy = getTestPolicy(cat);
   // CRB 024 l.58-63 ; CRB 028 l.220
-  const surLeDR = [...(spec.surLeDR ?? []), ...(spec.actor ? drDesEffets(spec.actor, t, cat) : [])];
-  const cible = cibleDuTest(value, spec.difficulty, combine, policy, sommeDesModificateursDR(surLeDR));
+  // Les DR d'effet d'une attaque sont des lignes de ses modificateurs (`attackModifiers`).
+  const acteur = spec.combat?.kind === 'melee' || spec.combat?.kind === 'distance' ? undefined : spec.actor;
+  const surLeDR = [...(spec.surLeDR ?? []), ...(acteur ? drDesEffets(acteur, t, cat) : [])];
+  const nue = cibleDuTest(value, spec.difficulty, combine, policy, sommeDesModificateursDR(surLeDR));
+  const teste = designeDuSujet(t);
+  const cible = acteur ? avecSiReussite(nue, sommeDesModificateursDR(spec.surReussite ?? (teste ? drDesReussites(acteur, teste, { milieux: spec.milieux }, cat) : []))) : nue;
   const sens = spec.actor && t.sense ? atteinteDuSens(spec.actor, entreeDe('skills', t.skill?.id, cat), t.sense) : [];
   const siennes = spec.actor && (t.skill || t.characteristic) ? sourcesDAvantage(spec.actor, t, spec.whenHolds ?? (() => false), cat) : [];
   return {

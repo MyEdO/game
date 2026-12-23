@@ -270,6 +270,12 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       const { H: [H], E: [C] } = combat([herosDeLElan()], 1);
       Object.assign(vif(C).characteristics, { force: 70, 'capacite-de-combat': 10 });
       tourDeLIA(C, 1);
+      const [defense] = banc.getState().pendingCascade!.participants;
+      expect([defense.kind, defense.actorId, defense.result, peurs(H)], 'le tour attend le Calme du héros').toEqual(['defenseDIntimidation', H.id, null, []]);
+      banc.getState().jetLancer('cascade', defense.id);
+      banc.getState().jetValider('cascade');
+      banc.jusquA((s) => !tientLeTour(s.battle, C.id));
+      expect(tientLeTour(banc.getState().battle, C.id), 'puis la main passe').toBe(false);
       banc.abandonner();
       expect(peurs(H).map(([source]) => source)).toEqual([C.id]);
     });

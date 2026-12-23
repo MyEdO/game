@@ -687,10 +687,12 @@ export interface ModificateursDuTest {
   mods: ModLine[];
   modsDR: LigneDeDR[];
   sources: LigneDeSource[];
+  /** Les DR que sa seule réussite ajoute, quand la composition les nomme à la place de la porte des jets. LDB 10 l.19 */
+  surReussite?: LigneDeDR[];
 }
 
 /** `m` augmenté des lignes de DR `dr`. */
-export const avecDR = (m: ModificateursDuTest, dr: readonly LigneDeDR[]): ModificateursDuTest => ({ mods: m.mods, modsDR: [...m.modsDR, ...dr], sources: m.sources });
+export const avecDR = (m: ModificateursDuTest, dr: readonly LigneDeDR[]): ModificateursDuTest => ({ ...m, modsDR: [...m.modsDR, ...dr] });
 
 /** La somme des modificateurs de DR `mods`. CRB 024 l.58-63 */
 export function sommeDesModificateursDR(mods: readonly LigneDeDR[] | undefined): number {

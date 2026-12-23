@@ -185,6 +185,9 @@ import {
   gesteOuvert,
   confierLaSuite,
   runFlow,
+  cloturer,
+  comptePorteursDeSuite,
+  MAIN_RENDUE,
 } from './combatEffects';
 import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
@@ -393,6 +396,7 @@ import {
   confierLaHalte,
   reprendreLePilote,
   bornerLaSequenceOuverte,
+  issueDecideeDe,
 } from './cascade';
 import { abandonSequence, closeSequenceRound, pasVersLAbandon } from './sequenceCore';
 import { checkPartyWiped } from './partyWipe';
@@ -3232,7 +3236,9 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const outcome: Record<string, { resisted: boolean; margin: number }> = {};
       for (const part of pco.participants) if (part.result) outcome[part.id] = { resisted: part.result.resisted, margin: part.result.margin };
       set({ pendingCastOpposition: null, pendingCast: { ...pc, opposedOutcome: outcome } });
+      const avant = comptePorteursDeSuite(get());
       get().jetValider('incantation'); // opposition résolue → application (cibles résistantes ignorées, autres à la marge)
+      cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, pco.participants.flatMap((part) => issueDecideeDe(part.id, part)));
     },
   } satisfies Partial<CloturesDuJet>;
 }

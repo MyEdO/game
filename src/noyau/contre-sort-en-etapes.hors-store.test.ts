@@ -379,7 +379,7 @@ describe('#6586 — Contre-sort en étapes : DR de Dissipation', () => {
     const bonus = castTestDRModsSurReussite(combattant('ilyanwe'), 'dissipation', { env: {} }, g().catalogue);
     expect(bonus, 'prémisse : le Talent lié donne un DR sur réussite').toBeGreaterThan(0);
     expect(castTestDRModsInconditionnels(combattant('ilyanwe'), 'dissipation', { env: {} }, g().catalogue), 'prémisse : rien sur un échec').toBe(0);
-    expect(courante().participants![0].bonusSlOnSuccess).toBe(bonus);
+    expect(courante().participants![0].siReussite).toBe(bonus);
   });
 });
 

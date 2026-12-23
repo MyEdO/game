@@ -28,6 +28,7 @@ import {
   psychDRAdjust,
   woundsFromHit,
   type AttackModOpts,
+  cibleAuxModificateurs,
 } from '../../engine/combat';
 import { talentDamageBonus } from '../../engine/combatFeatures/dispatch';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
@@ -35,7 +36,7 @@ import { missileDamage } from '../../engine/magic';
 import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
 import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import { makeRNG, type RNG } from '../../engine/dice';
-import { avecSource, probabiliteDeReussite, cibleDuJetDeCombat, type Cible } from '../../engine/tests';
+import { probabiliteDeReussite, cibleDuJetDeCombat, type Cible } from '../../engine/tests';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { soldeDuTest } from '../../engine/reverseToken';
 import { getTestPolicy } from '../../engine/testPolicy';
@@ -73,12 +74,12 @@ function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: Weapon,
   const m = attackModifiers(attacker, target, weapon, opts, cat);
   const targetVal = finite(val + combineMods(m.mods, cat), NaN);
   if (!Number.isFinite(targetVal)) return null;
-  const cible = m.sources.reduce(avecSource, cibleDuJetDeCombat(targetVal, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR)));
+  const cible = cibleAuxModificateurs(cibleDuJetDeCombat(targetVal, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR)), m);
   return { cible, solde: soldeDuTest(attacker, attackTestOf(attacker, weapon, opts.kind, { cat }), cible, cat).net };
 }
 
 const chancesDeToucher = ({ cible, solde }: { cible: Cible; solde: number }, cat: Catalogue): number =>
-  probabiliteDeReussite(cible, getTestPolicy(cat), cat, { solde, dr: 0 });
+  probabiliteDeReussite(cible, getTestPolicy(cat), cat, solde);
 
 /**
  * Probabilité de TOUCHER (0..1) d'une attaque, dérivée de la valeur cible RAW (base + modificateurs

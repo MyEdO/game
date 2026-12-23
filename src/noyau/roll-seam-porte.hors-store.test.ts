@@ -306,10 +306,10 @@ describe('#4243 — la rangée de MONDE se JOUE comme toute rangée', () => {
     expect(jouee.result?.target, 'le dé tombe contre la valeur posée').toBe(40);
     expect(typeof jouee.result?.roll).toBe('number');
     const f = FLOWS.cascadeEnBande.fermetures(banc.getState, WORLD_STEP_OWNER);
-    const influences = { relancer: f.relancer, ajouterUnDR: f.ajouterUnDR, pactiser: f.pactiser, forcerLaReussite: f.forcerLaReussite, resister: f.resister, inverser: f.inverser };
+    const influences = { relancer: f.relancer, ajouterUnDR: f.ajouterUnDR, pactiser: f.pactiser, forcerLaReussite: f.forcerLaReussite, deciderLIssue: f.deciderLIssue, inverser: f.inverser };
     const fermee = expect.any(String);
     expect(influences, 'sans fiche, aucune influence de personnage : chacune est fermée').toEqual({
-      relancer: fermee, ajouterUnDR: fermee, pactiser: fermee, forcerLaReussite: fermee, resister: fermee, inverser: fermee,
+      relancer: fermee, ajouterUnDR: fermee, pactiser: fermee, forcerLaReussite: fermee, deciderLIssue: fermee, inverser: fermee,
     });
     banc.getState().jetValider('cascade');
     expect(banc.getState().pendingCascade, 'la bande validée, la cascade avance').toBeNull();

@@ -18,7 +18,7 @@
  */
 import type { RNG } from './dice';
 import {
-  rollTest,
+  avecSiReussite,
   jeterLeTest,
   resolveOpposed,
   isDoubleRoll,
@@ -52,7 +52,7 @@ import {
 } from './conditions';
 import { t } from '../i18n';
 import { nomDe } from './nom';
-import { resolveFormula, skillDRBonusLines, offTerrainTestDRLines } from './ops';
+import { drDesReussites, resolveFormula, offTerrainTestDRLines } from './ops';
 import { valeurSansTirage } from './formule';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
@@ -563,7 +563,7 @@ export function talentTestSLBonus(
 }
 
 /** Les lignes de DR d'une réussite au LANCEMENT : une par Talent lié à la Compétence d'incantation (`matchApplies`, comme
- *  `talentTestSLBonus`), une par autre porteur d'un bonus de DR (`skillDRBonusLines`, auras comprises), une par Trait hors
+ *  `talentTestSLBonus`), une par autre porteur d'un bonus de DR (`drDesReussites`, auras comprises), une par Trait hors
  *  de son terrain (`offTerrainTestDRLines`). Le casting n'a pas de vue de combat : les `when` ne s'appliquent pas.
  *  LDB 10 l.19 ; MDG 16 l.17 */
 export function castTestTalentDR(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus(), domaine?: string): LigneDeDR[] {
@@ -572,7 +572,7 @@ export function castTestTalentDR(c: Combatant, skill: RefDesignee, cat: Catalogu
     return talent?.test?.matches?.some((m) => !m.donne && matchApplies(m, c, inst, { skill }, () => false))
       ? [{ label: talent.label, dr: inst.times, famille: 'jet' as const, ref: { category: 'talents', id: talent.id } }] : [];
   });
-  return [...talents, ...skillDRBonusLines(c, skill, { domaine }, cat), ...offTerrainTestDRLines(c, cat)];
+  return [...talents, ...drDesReussites(c, { skill }, { domaine }, cat), ...offTerrainTestDRLines(c, cat)];
 }
 
 /**
@@ -865,7 +865,7 @@ export function lignesDuTestDeMagie(
   const spell = kind === 'dissipation' || !ctx.spell ? null : auDomaineDuLancement(caster, ctx.spell, cat);
   const lieu = lignesDuLieu(spell ?? {}, kind, part, ctx.env, caster, cat);
   if (part === 'reussite') {
-    const skill: RefDesignee = kind === 'focalisation' ? { id: 'focalisation' }
+    const skill: RefDesignee = kind === 'focalisation' ? (spell && focalisationTestee(caster, spell)) ?? { id: 'focalisation' }
       : kind === 'dissipation' ? incantationArcane().skill
         : spell ? castInfo(spell).skill : { id: 'langue' };
     return [...castTestTalentDR(caster, skill, cat, spell?.domainId?.id), ...lieu];
@@ -957,7 +957,7 @@ export function castTestTarget(
   const info = castInfo(spell);
   if (!knowsCastingSkill(caster, info.skill, cat)) return null;
   const dr = sommeDesModificateursDR(drDesEffets(caster, testDuLancement(caster, spell, cat), cat));
-  return cibleDuTest(castingValue(caster, info, cat), difficulty, extraMod, getTestPolicy(cat), dr);
+  return avecSiReussite(cibleDuTest(castingValue(caster, info, cat), difficulty, extraMod, getTestPolicy(cat), dr), 0);
 }
 
 /** Le dé `r` du Test `test` de `c` contre `cible`, énuméré sans être jeté : les DR des États et des passifs du porteur, que la
@@ -1445,7 +1445,8 @@ export function resolveFocus(
     return { dr: 0, success: false, isCritical: false, isFumble: false, roll: 0 };
   }
   const value = focalisationValue(caster, skill, cat) + extraMod;
-  const jet = rollTest({ porteur: caster.id, teste: { skill } }, value, difficulty, rng, 0, getTestPolicy(cat), cat, [], sommeDesModificateursDR(drDesEffets(caster, {}, cat)));
+  const cible = avecSiReussite(cibleDuTest(value, difficulty, 0, getTestPolicy(cat), sommeDesModificateursDR(drDesEffets(caster, {}, cat))), 0);
+  const jet = jeterLeTest({ porteur: caster.id, teste: { skill } }, cible, rng, undefined, getTestPolicy(cat), cat);
   const { adj, dr, malepierreConsumed } = focusDROf(caster, spell, jet, atSea, windCtx, env, cat);
   return { dr, success: adj.success, ...critiqueEtMaladresseDeFocalisation(adj, auDomaineDuLancement(caster, spell, cat), atSea, cat), roll: jet.roll, ...cibleMesuree(jet), sl: adj.sl, ...(malepierreConsumed ? { malepierreConsumed } : {}) };
 }

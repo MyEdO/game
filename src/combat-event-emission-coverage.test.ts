@@ -22,6 +22,7 @@ const BUS_OWNED = ['src/noyau/combat/roundHooks.ts', 'src/noyau/combat/turnHooks
 // (pas d'`emitCombatEvent`, ils tirent aussi hors combat), mais un point d'émission RÉEL et unique.
 //  - `fireOwnTestFailed` (triggeredEffects) : seams de résolution de Test (modale joueur, cascade
 //    d'entretien, jets inline) ;
+//  - `jouerLIssueChoisie` (triggeredEffects) : la clôture d'un Test dont le porteur a décidé l'issue ;
 //  - `jouerLeGainDeCorruption` (triggeredEffects) : le gain de Corruption, en combat comme hors combat ;
 //  - `fireWakeTriggers` (clockHooks, bus-owned) émet `onWake` pour chaque dormeur au réveil ;
 //  - `jouerLEcheance` (clockHooks) joue une échéance `onHorloge` par `applyTriggeredEffects`.

@@ -4,7 +4,7 @@ import { entreeDeCompte } from '../engine/journal';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
 import { objetTenu } from '../engine/items';
 import { runFlow, cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE } from './combatEffects';
-import { fireOwnTestFailed } from './triggeredEffects';
+import { fireOwnTestFailed, jouerLIssueChoisie } from './triggeredEffects';
 import { battleRng } from './battleRng';
 import { touchActors } from './combatOrParty';
 import { evDuGeste, journaliser, prolonger } from './combatLog';
@@ -15,7 +15,7 @@ import { progresDuRound, rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { issueDeTest } from '../engine/issueDeTest';
 import { issueAgregee } from '../engine/tests';
 import { t } from '../i18n';
-import { poserLaVoie, poserLesParticipants, sortirDeLHote } from './cascade';
+import { issueDecideeDe, poserLaVoie, poserLesParticipants, sortirDeLHote } from './cascade';
 import { tablesPosees, type FragmentDeTables } from './tablesPosees';
 import type { CloturesDuJet } from './rollFlowSpecs';
 import { armeDEnfoncement, bilanDuRound } from './enfoncerUnePorte';
@@ -104,6 +104,11 @@ export const TABLES = {
      *  abdominales → Sonné/À Terre par paliers de DR, MSRC 16 l.152), donc il attend le dé comme le reste. */
     testRateDeLActeur: (get, set, c) => {
       const fired = fireOwnTestFailed(get, c.actorId, { sl: c.sl, rng: battleRng(), set });
+      journaliser(get, set, fired, 'etat', { actorId: c.actorId, extra: drainPendingLog(get, set) });
+      set(touchActors(get()));
+    },
+    issueChoisie: (get, set, c) => {
+      const fired = jouerLIssueChoisie(get, set, c.actorId, c.de, battleRng());
       journaliser(get, set, fired, 'etat', { actorId: c.actorId, extra: drainPendingLog(get, set) });
       set(touchActors(get()));
     },
@@ -221,6 +226,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         //    palier 2) → il ne RÉ-ÉMET PAS. Il suit l'échec même, avant ce qui suit le Test (MSRC 16 l.152).
         const clotures: Cloture[] = [];
         if (!pt.success && !pt.noOwnTestFailed) clotures.push({ verbe: 'testRateDeLActeur', actorId: pt.actorId, sl: pt.sl });
+        clotures.push(...issueDecideeDe(pt.actorId, pt));
         cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : signal, clotures);
       });
     },

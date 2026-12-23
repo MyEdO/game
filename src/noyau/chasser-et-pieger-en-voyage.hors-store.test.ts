@@ -231,11 +231,11 @@ describe('le Talent dont la ligne « Tests » nomme la chasse ajoute son niveau 
     expect(rangeeDuPoste()?.bonusSlOnSuccess).toBeUndefined();
   });
 
-  it('un effet qui donne des DR à la Compétence compte aussi (`drDeReussiteDuTest`)', () => {
+  it('un effet qui donne des DR à la Compétence compte aussi, à sa ligne', () => {
     composer();
     poserAu('lande', 'lande', { ...heros([ARC], { activityId: 'chasse' }), activeEffects: [{ label: 'Pisteur', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'survie-en-exterieur' }, bonus: 1 }] }] as never });
     partir();
-    expect(rangeeDuPoste()?.bonusSlOnSuccess).toBe(1);
+    expect(rangeeDuPoste()?.siReussite).toBe(1);
   });
 });
 
