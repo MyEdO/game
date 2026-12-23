@@ -180,7 +180,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     const meneur = get().party[0];
     meneur.talents = [...meneur.talents, { talentId: 'negociateur', times: 1 }];
     meneur.skills = [...meneur.skills.filter((sk) => sk.id !== 'marchandage'), { id: 'marchandage', advances: 60 } as never];
-    banc.setState({ party: [meneur], landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0], conditionCtxDe(banc.getState()))!), offers: [{ cargoId: 'metal', label: 'Métal', enc: 20, basePrice: 10 }] } } as never);
+    banc.setState({ party: [meneur], landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0], conditionCtxDe(banc.getState()))!), offers: [{ id: 'metal', cargoId: 'metal', label: 'Métal', enc: 20, basePrice: 10 }] } } as never);
     seedBattleRng(3);
     const before = partyMoneyTotal(get).gold;
     lesDesA(1, 99, () => acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, 'metal', 20));
@@ -364,7 +364,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
   it('rumeur commerciale (l.180) : le bien se vend au DOUBLE au Lieu DÉSIGNÉ par la rumeur du board (#99)', () => {
     const mkt = { taille: 4, richesse: 3, produits: ['vivres', 'commerce-terre'] };
     const lot: CargoLot = { uid: 'lot-5', cargoId: 'vivres', enc: 100, basePriceGold: 1 };
-    const rum: TradeRumour = { porteur: get().compagnieDuGroupe, placeId: lieuDeTest('A'), biens: ['vivres'], mult: 2, rangee: 'rangee-de-test', heardDay: 0 };
+    const rum: TradeRumour = { porteur: get().compagnieDuGroupe, placeId: lieuDeTest('A'), biens: ['vivres'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: 'rangee-de-test', heardDay: 0 };
     setCarrierCargo([lot]);
     banc.setState({ tradeRumours: [], landMarket: { placeId: 'A', label: 'X', market: mkt, offers: [] } } as never);
     seedBattleRng(2);
@@ -386,8 +386,8 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     const lot: CargoLot = { uid: 'lot-6', cargoId: 'metal', enc: 100, basePriceGold: 1 };
     const porteur = get().compagnieDuGroupe;
     const rums: TradeRumour[] = [
-      { porteur, placeId: lieuDeTest('A'), biens: ['vivres'], mult: 2, rangee: 'rangee-de-test', heardDay: 0 },
-      { porteur, placeId: lieuDeTest('B'), biens: ['metal'], mult: 2, rangee: 'rangee-de-test', heardDay: 0 },
+      { porteur, placeId: lieuDeTest('A'), biens: ['vivres'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: 'rangee-de-test', heardDay: 0 },
+      { porteur, placeId: lieuDeTest('B'), biens: ['metal'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: 'rangee-de-test', heardDay: 0 },
     ];
     setCarrierCargo([lot]);
     banc.setState({ tradeRumours: [], landMarket: { placeId: 'A', label: 'X', market: mkt, offers: [] } } as never);

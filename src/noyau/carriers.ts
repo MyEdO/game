@@ -10,7 +10,7 @@
  * mutations passent par le tronc (`loadCargo`/`unloadCargo`/`transferCargo`) puis sont RE-PERSISTÉES sur
  * ces mêmes champs par `persistCarriersCargo` (patron `shipDamage.ts`).
  */
-import { membreParId, navireAmarreAilleurs } from './compagnies';
+import { membreParId, navireAmarreAilleurs, positionDuGroupe } from './compagnies';
 import { porteurLocalise } from './monde/carrier';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
@@ -38,13 +38,16 @@ import {
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { PatchDeFlux } from './flowTypes';
-import { estBateauFluvial } from './worldMap';
+import type { Get, PatchDeFlux, Set } from './flowTypes';
+import { estBateauFluvial, placeById } from './worldMap';
 import { cargoOverload, overloadMaxEnc, overloadNominalMaxEnc, type CargoOverload } from '../engine/seaVoyage';
 import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeFait, faitDeChargement } from '../engine/faits';
+import { natureIllicite } from '../engine/contrebande';
+import type { GameOp } from '../engine/ops';
+import { campOf } from '../engine/relations';
 import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../engine/journal';
 import { navireVise } from './navireOps';
 import { effectifNominal, nombreDInscrits } from './shipCrew';
@@ -248,6 +251,27 @@ export function bulkCargoRefs(s: CarrierStateSlice, cat: Catalogue = catalogueDu
   return bulkCarriers(s, cat).flatMap((c) => c.cargo.map((lot) => ({ carrierId: c.id, carrierLabel: c.label, lot })));
 }
 
+/** L'état dont se lit ce qu'un lot du groupe a d'illicite : ses porteurs et la carte. */
+type EtatDesLotsIllicites = CarrierStateSlice & Pick<Jeu, 'worldMap'>;
+
+/** La lecture de la nature dont répond un lot du groupe là où il se tient (`natureIllicite`, `market.trafic` du lieu) : hors
+ *  de tout lieu ou sans marché, la sienne seule. Salzenmund 69 l.35-46 */
+function natureAuLieuDuGroupe(s: EtatDesLotsIllicites, cat: Catalogue): (lot: CargoLot) => string | undefined {
+  const lieu = positionDuGroupe(s)?.lieu;
+  const trafic = lieu === undefined || !s.worldMap ? undefined : placeById(s.worldMap, lieu)?.market?.trafic;
+  return (lot) => natureIllicite(lot, trafic, cat);
+}
+
+/** Les lots illicites que le groupe transporte (`bulkCargoRefs`), chacun avec son porteur, à la nature dont il répond là où il se tient. PUR.
+ *  Salzenmund 69 l.35-46 ; MyEdO/game#7473 */
+export function lotsIllicites(s: EtatDesLotsIllicites, cat: Catalogue): { carrierId: string; lot: CargoLot; nature: string }[] {
+  const natureDe = natureAuLieuDuGroupe(s, cat);
+  return bulkCargoRefs(s, cat).flatMap(({ carrierId, lot }) => {
+    const nature = natureDe(lot);
+    return nature === undefined ? [] : [{ carrierId, lot, nature }];
+  });
+}
+
 /** Le lot de vrac `uid` et le porteur qui le tient, `undefined` hors des porteurs du groupe. */
 export function lotDeCargaison(s: CarrierStateSlice, uid: string, cat: Catalogue = catalogueDuProcessus()): { porteur: CargoCarrier; lot: CargoLot } | undefined {
   for (const porteur of bulkCarriers(s, cat)) {
@@ -309,6 +333,24 @@ export function landBulkCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessio
   return [...vehicles, ...beasts];
 }
 
+/** Ce qu'une réécriture retire à la cargaison du porteur `porteurId` : l'Enc de chaque lot touché, et ce qui lui `reste`. */
+interface PertesDuPorteur { porteurId: string; pertes: { cargoId: string; enc: number }[]; reste: number }
+
+/** Les cargaisons de `porteurs` passées par `reecrire`, qui rend les lots gardés et leurs pertes, `null` pour une cargaison
+ *  intacte : le patch d'état (`persistCarriersCargo`) et les pertes de chaque porteur touché. PUR. */
+function reecrireLesCargaisons(
+  s: CarrierStateSlice, porteurs: readonly CargoCarrier[], reecrire: (lots: CargoLot[]) => { lots: CargoLot[]; pertes: PertesDuPorteur['pertes'] } | null,
+): { patch: PatchDeFlux; pertes: PertesDuPorteur[] } {
+  const touches = porteurs.flatMap((c) => {
+    const r = reecrire(c.cargo);
+    return r ? [{ porteurId: c.id, ...r }] : [];
+  });
+  return {
+    patch: touches.length ? persistCarriersCargo(s, touches.map((r) => ({ carrierId: r.porteurId, cargo: r.lots }))) : {},
+    pertes: touches.map(({ porteurId, lots, pertes }) => ({ porteurId, pertes, reste: cargoTotalEnc(lots) })),
+  };
+}
+
 /** VOL TERRESTRE GRADUÉ (#327 A5.1, arbitrage 2026-07-11) : quand une péripétie dangereuse terrestre se
  *  solde par un combat, la cargaison des porteurs du convoi subit un % d'Enc SELON L'ISSUE — combat gagné
  *  = rien ; fuite = `vol-terrestre-fuite-pct` ; défaite = `vol-terrestre-defaite-pct` (params maison). Retire des lots
@@ -316,16 +358,47 @@ export function landBulkCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessio
  *  touché, lot par lot, et l'Enc qui lui reste — le call-site les dit en faits (`faitsDeCargaison`). */
 export function applyLandCargoRaid(
   s: CarrierStateSlice, outcome: CargoRaidOutcome, cat: Catalogue = catalogueDuProcessus(),
-): { patch: PatchDeFlux; pct: number; pertes: { porteurId: string; pertes: { cargoId: string; enc: number }[]; reste: number }[] } {
+): { patch: PatchDeFlux; pct: number; pertes: PertesDuPorteur[] } {
   const pct = cargoRaidLossPct(outcome, regle('vol-terrestre-fuite-pct', cat), regle('vol-terrestre-defaite-pct', cat));
-  const pertes: { porteurId: string; pertes: { cargoId: string; enc: number }[]; reste: number }[] = [];
-  const updates: { carrierId: string; cargo: CargoLot[] }[] = [];
-  if (pct > 0) for (const c of landBulkCarriers(s, cat)) {
-    if (!c.cargo.length) continue;
-    const r = spoilCargoByPct(c.cargo, pct);
-    if (r.pertes.length) { updates.push({ carrierId: c.id, cargo: r.lots }); pertes.push({ porteurId: c.id, pertes: r.pertes, reste: cargoTotalEnc(r.lots) }); }
-  }
-  return { patch: updates.length ? persistCarriersCargo(s, updates) : {}, pct, pertes };
+  return { pct, ...reecrireLesCargaisons(s, landBulkCarriers(s, cat), (lots) => {
+    const r = spoilCargoByPct(lots, pct);
+    return r.pertes.length ? r : null;
+  }) };
+}
+
+/** Le SORT des lots illicites du groupe (`natureAuLieuDuGroupe`), sur chacun de ses porteurs de vrac, navire compris :
+ *  `saisis`, retirés, chaque perte dite en fait de chargement (`faitsDeCargaison`) ; `enRegle`, pourvus de papiers pour la
+ *  nature dont ils répondent, un fait d'effet par porteur. Salzenmund 69 l.46 ; MyEdO/game#7473 */
+export function statuerSurLesLotsIllicites(get: Get, set: Set, o: Extract<GameOp, { op: 'lotsIllicites' }>, source: SourceDuFait | undefined): EntreeDuJournal[] {
+  const s = get();
+  const cat = catalogueDu(s);
+  const natureDe = natureAuLieuDuGroupe(s, cat);
+  const { patch, pertes } = reecrireLesCargaisons(s, bulkCarriers(s, cat), (lots) => {
+    if (!lots.some(natureDe)) return null;
+    if (o.sort === 'enRegle') return { lots: lots.map((l) => { const papiers = natureDe(l); return papiers === undefined ? l : { ...l, papiers }; }), pertes: [] };
+    return { lots: lots.filter((l) => !natureDe(l)), pertes: lots.filter(natureDe).map(({ cargoId, enc }) => ({ cargoId, enc })) };
+  });
+  set(patch);
+  return pertes.flatMap((p) => {
+    if (o.sort === 'saisis') return faitsDeCargaison(s, p.porteurId, p.pertes.map((l) => ({ ...l, enc: -l.enc })), p.reste, source);
+    const { cible } = cibleDuPorteur(s, p.porteurId);
+    return [entreeDeFait(cible, { genre: 'effet', cible: cible.id, camp: campOf(cible), op: o, valeur: 1 }, source)];
+  });
+}
+
+/** Les lots du groupe, sur chacun de ses porteurs de vrac, sont passés au lieu `lieu` (`CargoLot.passe`). MyEdO/game#7473 */
+export function marquerLePassage(get: Get, set: Set, lieu: IdDeLieu): void {
+  const s = get();
+  set(reecrireLesCargaisons(s, bulkCarriers(s, catalogueDu(s)), (lots) =>
+    (lots.every((l) => l.passe === lieu) ? null : { lots: lots.map((l) => ({ ...l, passe: lieu })), pertes: [] })).patch);
+}
+
+/** Sur qui se dit la cargaison du porteur `porteurId` : la coque du navire de campagne, ou le propriétaire de la
+ *  Possession qui la porte. */
+function cibleDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string): { cible: Combatant; possession?: Possession } {
+  if (s.vessel?.uid === porteurId) return { cible: garanti(navireVise(s), porteurId, 'coque du navire de campagne').coque };
+  const possession = garanti(s.possessions.find((p) => p.uid === porteurId), porteurId, 'Possession qui porte la cargaison');
+  return { cible: garanti(membreParId(s, possession.ownerId), possession.ownerId, 'propriétaire de la Possession qui porte la cargaison'), possession };
 }
 
 /** Les faits `chargement` de cargaison du porteur `porteurId`, un par lot de `variations` (Enc signés), dans leur ordre,
@@ -336,11 +409,7 @@ export function faitsDeCargaison(
 ): EntreeDuJournal[] {
   if (!variations.length) return [];
   const cat = catalogueDu(s);
-  const surLaCoque = s.vessel?.uid === porteurId;
-  const possession = surLaCoque ? undefined : garanti(s.possessions.find((p) => p.uid === porteurId), porteurId, 'Possession qui porte la cargaison');
-  const cible = possession
-    ? garanti(membreParId(s, possession.ownerId), possession.ownerId, 'propriétaire de la Possession qui porte la cargaison')
-    : garanti(navireVise(s), porteurId, 'coque du navire de campagne').coque;
+  const { cible, possession } = cibleDuPorteur(s, porteurId);
   const porteur = possession ? { porteur: { id: possession.uid, nom: possessionLabel(possession, cat) } } : {};
   let stock = reste - variations.reduce((n, v) => n + v.enc, 0);
   return variations.map(({ cargoId, enc }) => {

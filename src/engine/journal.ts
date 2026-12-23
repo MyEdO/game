@@ -138,9 +138,10 @@ type DetailDeDonnee =
   | { nature: 'evenementDuHeros'; nom: PlayerText }
   /** Le facteur environnemental du Round d'une bataille de masse. ADE II 08 l.309 */
   | { nature: 'aleaDeBataille' }
-  /** Un modificateur de la période de `pct` pour cent `sur` les revenus ou l'argent placé, `rangee` la rangée d'intermède
+  /** Un modificateur de la période de `pct` pour cent, ou un gain tiré deux fois (`meilleurDeDeux`), `sur` les revenus ou l'argent placé, `rangee` la rangée d'intermède
    *  qui l'a posé quand on la connaît. LDB 22 l.5 ; LDB 23 l.164-170, l.191 */
-  | { nature: 'modDeLaPeriode'; sur: 'revenus' | 'depots'; pct: number; rangee?: CodexTarget }
+  | { nature: 'modDeLaPeriode'; sur: 'revenus' | 'depots'; pct: number; meilleurDeDeux?: undefined; rangee?: CodexTarget }
+  | { nature: 'modDeLaPeriode'; sur: 'revenus' | 'depots'; meilleurDeDeux: true; pct?: undefined; rangee?: CodexTarget }
   /** Le dé de rencontre du jour, `survenue` quand il tombe sur la face de la route. LDB 51 l.208 */
   | { nature: 'rencontreDuJour'; survenue: boolean }
   /** La météo du jour en mer (`cible` : seaWeather), le vent `ventDe`, le `cap`. MDG 13 l.164 */
@@ -478,7 +479,7 @@ export type RaisonDuRefus =
   | { motif: 'offrandeExigee' | 'achatsOuverts' | 'activiteSansCible' | 'detteEnCours' | 'financementInterdit' | 'apportInvalide'
       | 'talentInconnu' | 'sansMaisonDeBanque' | 'mecenatHorsLieu' | 'bankIndiceHorsPlacement' | 'faveurDueAuHeros'
       | 'faveurImportanteHorsActivite' }
-  | { motif: 'drawPending' | 'deEnAttente' | 'noActivityLeft' | 'activiteHorsAccueil' | 'revenusObliges' | 'dissensionNotReady' | 'sansCompetenceDeGain'
+  | { motif: 'drawPending' | 'deEnAttente' | 'noActivityLeft' | 'activiteHorsAccueil' | 'revenusObliges' | 'revenusInterditsIci' | 'dissensionNotReady' | 'sansCompetenceDeGain'
       | 'sourceSansCompetenceDeGain' | 'sourceInconnue' | 'sansEntreprise' | 'sansDetteDEntreprise' | 'dejaInvestisseur'
       | 'craftNoSkill' | 'craftNone' | 'inventionNonPlanifiee' | 'entrainementUnknown' | 'rituelNoSelection' | 'noSavoirMagie'
       | 'noPsychTrait' | 'psychTraitNotTarget' | 'noWeaponToMaster' | 'weaponNotTarget' | 'noArtefact' | 'artefactNotTarget'
@@ -620,7 +621,9 @@ export type RaisonDuRefus =
   | { motif: 'pasDuVin' | 'vinEvalue'; offre: NomDeDonnee }
   | { motif: 'lotMinimal'; min: number }
   | { motif: 'bourseSousPlancher'; plancher: Money }
-  | { motif: 'bradageRefuse' | 'dumpRefused'; cargaison: { id: string } }
+  | { motif: 'bradageRefuse' | 'dumpRefused' | 'cargaisonIllicite'; cargaison: { id: string } }
+  | { motif: 'venteAuLieuDAchat' | 'venteSansAcheteur'; cargaison: { id: string }; jour: number }
+  | { motif: 'milieuDejaCherche' }
   | { motif: 'roleSansSolde' | 'aucunABord'; role: { id: string } }
   | { motif: 'vivreHorsVente'; vivre: { id: string } }
   | { motif: 'aucunMarinAEntrainer' | 'navireSansEncLibre' | 'entretienSansUsure' | 'entretienMatATerre' | 'entretienTravauxCaducs'
@@ -837,8 +840,8 @@ export type EcheanceDuFait = 'cloture' | 'prochainInterlude' | { jours: number }
 export type Piste =
   /** revealClue, discreditClue */
   | { genre: 'indice'; issue: 'revele' | 'precise' | 'reactive' | 'ecarte'; indice: Designe }
-  /** MSRC 13 l.180 */
-  | { genre: 'rumeur'; biens: readonly CodexTarget[]; lieu: Designe }
+  /** `milieu` : ce que la contrebande y fait de ces biens. MSRC 13 l.180 ; Salzenmund 71 l.98-113 */
+  | { genre: 'rumeur'; biens: readonly CodexTarget[]; lieu: Designe; milieu?: 'demande' | 'offre' }
   /** setObjective, poserAmbition ; CRB 101 l.5 */
   | { genre: 'objectif'; issue: 'pose' | 'accompli' | 'echoue'; objectif: Designe; porteur?: Designe };
 

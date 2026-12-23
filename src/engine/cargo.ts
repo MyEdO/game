@@ -1,5 +1,6 @@
 /** MSRC 13 ; MDG 15 */
 import type { FabriqueDId } from './fabriqueDId';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -106,6 +107,16 @@ export interface CargoLot {
   cargoId: string;
   enc: number;
   basePriceGold: number;
+  /** La nature sous laquelle le lot fut acheté sous le manteau (`contrebande.json › natures`). Salzenmund 71 l.71-81 */
+  nature?: string;
+  /** La nature que ses papiers régularisent, et les moindres (`natureIllicite`). Salzenmund 69 l.46 */
+  papiers?: string;
+  /** Son achat à une halle : le lieu, le jour de campagne, et le prix payé en CO par point d'Enc. MSRC 13 l.143 ; Salzenmund 71 l.59 */
+  achat?: { lieu: IdDeLieu; jour: number; prixGold: number };
+  /** La halle où sa vente s'est close sans acheteur, et le jour. MSRC 13 l.146 */
+  refus?: { lieu: IdDeLieu; jour: number };
+  /** Le dernier lieu où il est entré. MyEdO/game#7473 */
+  passe?: IdDeLieu;
 }
 
 /** VALEUR de la cargaison au prix de base noté de chaque lot, en sous de cuivre. PUR. MDG 15 l.335, l.436 */

@@ -1,0 +1,13 @@
+{
+  "model": "decor--table-de-jeu.glb",
+  "model_sha256": "72fe0ddce26f11ecd3c4e39e7c6d7be006ec5d2ee85c73d48fab13a013af3cc4",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

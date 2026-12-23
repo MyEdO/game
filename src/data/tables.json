@@ -20369,7 +20369,7 @@
     "type": "tables",
     "kind": "parValeur",
     "label": "La sanction du Guet",
-    "maison": "La protection d’un gang passe avant toute sanction, que son chef soit libre d’en user ou de la garder ; un délit Mineur ne lui coûte rien quand le Guet est dans l’embarras. Un noble est relâché. Un délit Modéré ou pire, ou une récidive, mène au poste pour un jour, puis en prison six jours, jusqu’au procès. Un délit Mineur, larcin ou tapage, se règle dans la rue : l’amende pour qui est d’Échelon Argent ou plus, la correction pour les autres.",
+    "maison": "La protection d’un gang passe avant toute sanction, que son chef soit libre d’en user ou de la garder ; un délit Mineur ne lui coûte rien quand le Guet est dans l’embarras. Un noble est relâché. Un délit Modéré ou pire, ou une récidive, mène au poste pour un jour, puis en prison six jours, jusqu’au procès. Un délit Mineur, larcin ou tapage, se règle dans la rue : l’amende pour qui est d’Échelon Argent ou plus, la correction pour les autres. Qui ne répond que de contrebande plaide avant d’être arrêté.",
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 94,
@@ -20513,6 +20513,68 @@
                 }
               },
               "non": {
+                "kind": "si",
+                "condition": {
+                  "kind": "casier",
+                  "contrebande": true
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "rangeeDeTable",
+                        "table": {
+                          "id": "plaidoyer-de-contrebande"
+                        },
+                        "valeur": 2
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "rangeeDeTable",
+                        "table": {
+                          "id": "sanction-du-guet"
+                        },
+                        "valeur": 2
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "casier",
+                "contrebande": true
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "plaidoyer-de-contrebande"
+                      },
+                      "valeur": 2
+                    }
+                  ]
+                }
+              },
+              "sinon": {
                 "kind": "effet",
                 "effet": {
                   "type": "ops",
@@ -20527,22 +20589,6 @@
                     }
                   ]
                 }
-              }
-            },
-            "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "rangeeDeTable",
-                    "table": {
-                      "id": "sanction-du-guet"
-                    },
-                    "valeur": 2
-                  }
-                ]
               }
             }
           }
@@ -20663,6 +20709,606 @@
                     }
                   ]
                 }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "controle-des-cargaisons",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Le contrôle des cargaisons",
+    "maison": "Le livre dit qui contrôle, sans dire quand ni comment. Le contrôle suit la présence du Guet, au D10 plus celle du lieu : à 5 ou moins, la cargaison passe ; à 6 ou plus, on la fouille. Un Test opposé de Discrétion (urbaine) contre la Perception du Guet la cache, aux modificateurs de la patrouille selon sa distance. Le garde connaît les tours du métier et reconnaît la contrebande qu’il trouve, sans Test de Savoir (Loi).",
+    "source": {
+      "book": "salzenmund",
+      "page": 136,
+      "note": "Salzenmund 69 l.31 ; DSLF 084 l.13-41"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "modDuLieu": "presenceDuGuet",
+    "entries": [
+      {
+        "id": "cargaison-non-controlee",
+        "min": 1,
+        "max": 5,
+        "label": "Aucune fouille",
+        "ops": []
+      },
+      {
+        "id": "fouille-rapide",
+        "min": 6,
+        "max": 8,
+        "label": "Fouille rapide",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "discretion",
+              "spec": "urbaine"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "initiative",
+              "attackerSkill": "perception",
+              "adversaire": {
+                "id": "homme-du-guet"
+              },
+              "modificateurs": [
+                {
+                  "label": "Distance de la patrouille",
+                  "mod": -30
+                },
+                {
+                  "label": "Soutien de la patrouille",
+                  "mod": 30
+                }
+              ]
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "plaidoyer-de-contrebande"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "fouille-serieuse",
+        "min": 9,
+        "max": 9,
+        "label": "Fouille sérieuse",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "discretion",
+              "spec": "urbaine"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "initiative",
+              "attackerSkill": "perception",
+              "adversaire": {
+                "id": "homme-du-guet"
+              },
+              "modificateurs": [
+                {
+                  "label": "Distance de la patrouille",
+                  "mod": -10
+                },
+                {
+                  "label": "Soutien de la patrouille",
+                  "mod": 30
+                }
+              ]
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "plaidoyer-de-contrebande"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "fouille-complete",
+        "min": 10,
+        "max": 10,
+        "label": "Fouille complète",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "discretion",
+              "spec": "urbaine"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "initiative",
+              "attackerSkill": "perception",
+              "adversaire": {
+                "id": "homme-du-guet"
+              },
+              "modificateurs": [
+                {
+                  "label": "Distance de la patrouille",
+                  "mod": 20
+                },
+                {
+                  "label": "Soutien de la patrouille",
+                  "mod": 30
+                }
+              ]
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "plaidoyer-de-contrebande"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "plaidoyer-de-contrebande",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Pris avec la contrebande",
+    "maison": "La contrebande est un délit Modéré, Grave dès la marchandise interdite, Odieux dès la subversive ; un autre délit en attente la mène droit à la sanction du Guet. Le Test se fait à la Difficulté de la pire marchandise transportée, celle de la Subornation. L’amende, que le livre ne chiffre pas, vaut 10 % de la cargaison illicite, le droit de douane de MDG 15 l.247, payée par le groupe ; elle achète des papiers, et qui ne la paie pas est saisi et condamné. Un marchand d’interdit ordinaire plaide comme le fraudeur. Récidiviste ou subversif, on ne se voit offrir aucune amende : saisi si le Test réussit, arrêté s’il rate. La Subornation réussie dit le prix du garde sans deviner d’abord son intégrité.",
+    "source": {
+      "book": "salzenmund",
+      "page": 136,
+      "note": "Salzenmund 69 l.33-48 ; DSLF 091 l.25, l.65-67, l.75 ; DSLF 096 l.5-26"
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "cargaison-trouvee",
+        "min": 1,
+        "max": 1,
+        "label": "Transport de contrebande",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "lotsIllicites",
+                "nature": {
+                  "id": "subversive"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "delit",
+                      "gravite": "odieux",
+                      "contrebande": true
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "si",
+                "condition": {
+                  "kind": "lotsIllicites",
+                  "nature": {
+                    "id": "interdite"
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "delit",
+                        "gravite": "grave",
+                        "contrebande": true
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "delit",
+                        "gravite": "modere",
+                        "contrebande": true
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "casier",
+                "contrebande": true
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Le garde a trouvé la contrebande. Plaider votre cause ? Sinon, vous tentez de le soudoyer.",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "rangeeDeTable",
+                        "table": {
+                          "id": "plaidoyer-de-contrebande"
+                        },
+                        "valeur": 2
+                      }
+                    ]
+                  }
+                },
+                "non": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "subornation"
+                    },
+                    "difficulty": "intermediaire",
+                    "difficultyBy": [
+                      {
+                        "cond": {
+                          "kind": "lotsIllicites",
+                          "nature": {
+                            "id": "subversive"
+                          }
+                        },
+                        "difficulty": "tresDifficile"
+                      },
+                      {
+                        "cond": {
+                          "kind": "lotsIllicites",
+                          "nature": {
+                            "id": "interdite"
+                          }
+                        },
+                        "difficulty": "difficile"
+                      },
+                      {
+                        "cond": {
+                          "kind": "lotsIllicites",
+                          "nature": {
+                            "id": "taxee-de-luxe"
+                          }
+                        },
+                        "difficulty": "complexe"
+                      }
+                    ]
+                  },
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "tirageCommun",
+                          "table": {
+                            "id": "integrite-du-guet"
+                          },
+                          "cible": "heros"
+                        }
+                      ]
+                    }
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rangeeDeTable",
+                          "table": {
+                            "id": "plaidoyer-de-contrebande"
+                          },
+                          "valeur": 2
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "sanction-du-guet"
+                      },
+                      "valeur": 1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "plaider-la-contrebande",
+        "min": 2,
+        "max": null,
+        "label": "Plaider sa cause",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "charme"
+            },
+            "ou": [
+              {
+                "skill": {
+                  "id": "savoir",
+                  "spec": "loi"
+                }
+              }
+            ],
+            "difficulty": "intermediaire",
+            "difficultyBy": [
+              {
+                "cond": {
+                  "kind": "lotsIllicites",
+                  "nature": {
+                    "id": "subversive"
+                  }
+                },
+                "difficulty": "tresDifficile"
+              },
+              {
+                "cond": {
+                  "kind": "lotsIllicites",
+                  "nature": {
+                    "id": "interdite"
+                  }
+                },
+                "difficulty": "difficile"
+              },
+              {
+                "cond": {
+                  "kind": "lotsIllicites",
+                  "nature": {
+                    "id": "taxee-de-luxe"
+                  }
+                },
+                "difficulty": "complexe"
+              }
+            ]
+          },
+          "reussite": {
+            "kind": "si",
+            "condition": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "casier",
+                  "condamne": true
+                },
+                {
+                  "kind": "lotsIllicites",
+                  "nature": {
+                    "id": "subversive"
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "lotsIllicites",
+                    "sort": "saisis"
+                  },
+                  {
+                    "op": "delitSolde",
+                    "issue": "coupable"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "choix",
+              "invite": "Payer l’amende, qui achète les papiers de la cargaison ? Sinon, elle est saisie et vous êtes condamné.",
+              "prix": {
+                "montant": {
+                  "brass": {
+                    "parTranche": 10,
+                    "of": {
+                      "valeurCargaison": "illicite"
+                    }
+                  }
+                },
+                "payeur": "groupe"
+              },
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "lotsIllicites",
+                      "sort": "enRegle"
+                    },
+                    {
+                      "op": "delitSolde",
+                      "issue": "ignore"
+                    }
+                  ]
+                }
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "lotsIllicites",
+                      "sort": "saisis"
+                    },
+                    {
+                      "op": "delitSolde",
+                      "issue": "coupable"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "maladresse"
+                },
+                {
+                  "kind": "casier",
+                  "condamne": true
+                },
+                {
+                  "kind": "lotsIllicites",
+                  "nature": {
+                    "id": "subversive"
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "lotsIllicites",
+                    "sort": "saisis"
+                  },
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "sanction-du-guet"
+                    },
+                    "valeur": 2
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": {
+                        "times": {
+                          "of": {
+                            "parTranche": 10,
+                            "of": {
+                              "valeurCargaison": "illicite"
+                            }
+                          },
+                          "factor": -1
+                        }
+                      }
+                    },
+                    "groupe": true
+                  },
+                  {
+                    "op": "lotsIllicites",
+                    "sort": "saisis"
+                  },
+                  {
+                    "op": "delitSolde",
+                    "issue": "coupable"
+                  }
+                ]
               }
             }
           }
@@ -24738,6 +25384,340 @@
           ]
         },
         "ops": []
+      }
+    ]
+  },
+  {
+    "id": "evenements-de-contrebande",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Événements de contrebande",
+    "maison": "La part du parrain, 60 %, se prend sur le gain doublé : il reste 80 % du gain ordinaire. L’interdit du Guet corrompu se lève quand le héros prend ses Revenus dans une autre ville.",
+    "source": {
+      "book": "salzenmund",
+      "page": 140,
+      "note": "Salzenmund 71 l.85-96"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "contrebande-denonce",
+        "min": 1,
+        "max": 1,
+        "label": "Dénoncé",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "discretion",
+              "spec": "rurale"
+            },
+            "ou": [
+              {
+                "skill": {
+                  "id": "discretion",
+                  "spec": "urbaine"
+                }
+              }
+            ],
+            "difficulty": "difficile"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusDIntermede",
+                  "pct": -100
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "contrebande-vendeur-aux-abois",
+        "min": 2,
+        "max": 2,
+        "label": "Vendeur aux abois",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50
+          }
+        ]
+      },
+      {
+        "id": "contrebande-marchandise-envolee",
+        "min": 3,
+        "max": 3,
+        "label": "Marchandise envolée",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "difficile"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusDIntermede",
+                  "pct": -100
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "contrebande-marche-sature",
+        "min": 4,
+        "max": 4,
+        "label": "Marché saturé",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": -50
+          }
+        ]
+      },
+      {
+        "id": "contrebande-trouvaille",
+        "min": 5,
+        "max": 5,
+        "label": "Trouvaille",
+        "ops": [
+          {
+            "op": "money",
+            "montant": {
+              "brass": {
+                "times": {
+                  "of": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "factor": 240
+                }
+              }
+            },
+            "pourLaProchaineAventure": "pendant"
+          }
+        ]
+      },
+      {
+        "id": "contrebande-parrain-gourmand",
+        "min": 6,
+        "max": 6,
+        "label": "Un parrain gourmand",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "charme"
+            },
+            "difficulty": "complexe"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusDIntermede",
+                  "pct": 100
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusDIntermede",
+                  "pct": -20
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "contrebande-acheteur-presse",
+        "min": 7,
+        "max": 7,
+        "label": "Acheteur pressé",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "marchandage"
+            },
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "si",
+            "condition": {
+              "kind": "talent",
+              "id": "negociateur"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "revenusDIntermede",
+                    "pct": 200
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "revenusDIntermede",
+                    "pct": 100
+                  }
+                ]
+              }
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      },
+      {
+        "id": "contrebande-camelote",
+        "min": 8,
+        "max": 8,
+        "label": "Camelote",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "evaluation"
+            },
+            "difficulty": "difficile"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusDIntermede",
+                  "pct": -100
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "contrebande-jour-de-foire",
+        "min": 9,
+        "max": 9,
+        "label": "Jour de foire",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "meilleurDeDeux": true
+          }
+        ]
+      },
+      {
+        "id": "contrebande-guet-corrompu",
+        "min": 10,
+        "max": 10,
+        "label": "Guet corrompu",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": -100
+          }
+        ],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Payer le Guet pour pouvoir reprendre ses Revenus dans cette ville ?",
+          "prix": {
+            "montant": {
+              "brass": {
+                "tire": "potDeVin",
+                "de": {
+                  "times": {
+                    "of": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "factor": 12
+                  }
+                }
+              }
+            },
+            "payeur": "heros"
+          },
+          "oui": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusInterdits",
+                  "auLieu": true
+                }
+              ]
+            }
+          }
+        }
       }
     ]
   },

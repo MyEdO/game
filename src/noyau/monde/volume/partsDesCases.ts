@@ -105,9 +105,9 @@ function* primitivesDesDecors(scene: Scene, cat: Catalogue, z: number, retenu = 
   }
 }
 
-/** Le départ de fumée de chaque foyer à conduit posé au sol (`PropData.conduit`) : le contour et la cote de sa primitive la plus haute. */
+/** Le départ de fumée de chaque foyer à conduit (`PropData.conduit`), au sol et aux étages des maisons : le contour et la cote de sa primitive la plus haute. */
 export function departsDeFumee(scene: Scene, cat: Catalogue): ContourDeDecor[] {
-  return [...primitivesDesDecors(scene, cat, 0)].filter(({ prop }) => prop.conduit).map(({ sol, primitives }) => {
+  return etagesDesDecors(scene, cat).flatMap((z) => [...primitivesDesDecors(scene, cat, z)]).filter(({ prop }) => prop.conduit).map(({ sol, primitives }) => {
     const sommets = primitives.map((faces) => Math.max(...faces.flatMap(({ poly }) => poly.map((p) => p.h))));
     const haut = Math.max(...sommets);
     return Object.assign(enveloppeConvexe(primitives[sommets.indexOf(haut)].flatMap(({ poly }) => poly.map(({ x, y }) => ({ x, y })))), { solM: sol, sommetM: haut - sol });

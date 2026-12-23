@@ -144,7 +144,7 @@ describe('les vies du duché', () => {
     seRendre(banc, 'graustadt');
     banc.actions.ouvrirLeMarche();
     draineCascade(banc.getState);
-    expect(refusDeVenteALaHalle(banc.getState(), offre.cargoId)).toBeNull();
+    expect(refusDeVenteALaHalle(banc.getState(), ref.lot)).toBeNull();
     const avant = toBrass(bourseOf(lui(banc)));
     banc.actions.fenetreChoisir('marcheDeTerre', 'vendre', ref.lot.uid);
     trouverLAcheteur(banc.getState, () => banc.reprendreLesEnAttente(), 1, 10, 100);

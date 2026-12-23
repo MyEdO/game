@@ -129,7 +129,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // de la réserve (MyEdO/game#5302) : des décisions de groupe, celles du siège du monde.
   creerLaCompagnie: 'monde', changerDeCompagnie: 'monde', installerLeMembre: 'monde',
   // Lieu et bourse du groupe : médecin, échoppe, marché terrestre, cale, port, navire.
-  ouvrirLaBoutique: 'monde', ouvrirLeMarche: 'monde', evaluerLeVin: 'monde',
+  ouvrirLaBoutique: 'monde', ouvrirLeMarche: 'monde', chercherLaContrebande: 'monde', evaluerLeVin: 'monde',
   deplacerLaCargaison: 'monde', ouvrirLePort: 'monde', ouvrirEntretienDuNavire: 'monde', reparerLeNavire: 'monde',
   reparerParLeGroupe: 'monde', carenerLeNavire: 'monde', installerLAmelioration: 'monde', recruterLEquipage: 'monde',
   renvoyerLEquipage: 'monde', avitaillerLeNavire: 'monde',

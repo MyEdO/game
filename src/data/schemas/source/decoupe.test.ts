@@ -98,6 +98,56 @@ const FORGES = {
     '*« Mon oncle en a croisé un sur la route, et il n’a plus jamais parlé de la forêt. »*',
     '',
   ],
+  /** Ligne à intitulé avant un saut de folio, une forme par section : intitulé en tête (deux-points dans le gras,
+   *  puis après), au milieu de la dernière ligne, sur une ligne antérieure ; suite en minuscule ; prose
+   *  sans intitulé, nue puis avec un gras sans deux-points. */
+  intitules: [
+    '# **Intitulés forgés**',
+    '',
+    '## En tete',
+    '',
+    '**Biens :** barque à fond plat, perche ferrée',
+    '',
+    `${A(41)}Les passeurs du marais ne quittent leur rive que pour enterrer un des leurs.`,
+    '',
+    '## Deux-points apres',
+    '',
+    '**Biens**: lanterne sourde, cape huilée',
+    '',
+    `${A(42)}Les veilleurs du quai se relaient jusqu’à ce que la brume se lève.`,
+    '',
+    '## Au milieu',
+    '',
+    'et phares côtiers) **Biens :** deux apprentis, cartes annotées',
+    '',
+    `${A(43)}Les gardiens de phare vivent seuls la moitié de l’année.`,
+    '',
+    '## Ligne anterieure',
+    '',
+    '**Biens :** filet, hameçons.',
+    'Le pêcheur du lac connaît chaque courant et chaque',
+    '',
+    `${A(44)}Rocher de la rive nord, qu’il nomme comme un parent.`,
+    '',
+    '## Suite en minuscule',
+    '',
+    '**Biens :** luth, vielle et tambour. Les plus grands',
+    '',
+    `${A(45)}instruments coûtent le salaire d’une saison entière.`,
+    '',
+    '## Prose nue',
+    '',
+    'Le bac traverse deux fois par jour, sauf quand le vieux',
+    '',
+    `${A(46)}Matthias a trop bu la veille et dort au fond de la barque.`,
+    '',
+    '## Gras sans deux-points',
+    '',
+    'Le guet exige un test de **Calme Facile** avant de rencontrer le capitaine',
+    '',
+    `${A(47)}Ulrich, qui ne reçoit que le matin.`,
+    '',
+  ],
   /** Cellule clé de ligne × en-tête ; ancre qui ouvre la section, table sans span interne. */
   corruption: [
     '# TABLEAU D’ALTÉRATIONS PHYSIQUES',
@@ -441,6 +491,28 @@ describe('parseChapitre — blocs, folios, sections', () => {
     expect(biens).toBeGreaterThanOrEqual(0);
     expect(/[.!?»”:;]$/.test(sec.blocks[biens].md)).toBe(false);
     expect(sec.blocks[biens + 1].md.startsWith('*Respecté et prospère')).toBe(true);
+  });
+
+  it.each([
+    ['en-tete', 'perche ferrée', 'Les passeurs du marais'],
+    ['deux-points-apres', 'cape huilée', 'Les veilleurs du quai'],
+    ['au-milieu', 'cartes annotées', 'Les gardiens de phare'],
+  ])('D1 : un intitulé en gras sur la dernière ligne et une majuscule après le folio font deux blocs (%s)', (slug, fin, debut) => {
+    const mds = sectionOf('intitules', slug).blocks.map((b) => b.md);
+    expect(mds).toHaveLength(2);
+    expect(mds[0].endsWith(fin)).toBe(true);
+    expect(mds[1].startsWith(debut)).toBe(true);
+  });
+
+  it.each([
+    ['ligne-anterieure', 'chaque courant et chaque Rocher de la rive nord'],
+    ['suite-en-minuscule', 'Les plus grands instruments coûtent'],
+    ['prose-nue', 'sauf quand le vieux Matthias a trop bu'],
+    ['gras-sans-deux-points', 'rencontrer le capitaine Ulrich, qui ne reçoit'],
+  ])('recollage : la phrase coupée par le folio reste d\'un seul tenant (%s)', (slug, couture) => {
+    const mds = sectionOf('intitules', slug).blocks.map((b) => b.md);
+    expect(mds).toHaveLength(1);
+    expect(mds[0]).toContain(couture);
   });
 
   // Le marqueur `data-folio="185"` ouvre la section, aucun span n'est INTERNE au bloc
