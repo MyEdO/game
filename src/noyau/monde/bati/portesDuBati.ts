@@ -1,10 +1,10 @@
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { porteeEnCases } from '../../../engine/grid';
-import { carreDeLaDistanceAuSegment, seCoupent } from '../../../geometry/contour';
+import { carreDeLaDistanceAuSegment, dansLeContour, seCoupent } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
-import { dansLeContour } from '../../decorDeCarte';
 import type { Emprise, Scene } from '../scene';
-import { contourAuRez, partsDesCases, RAYON_DE_L_OEIL_M, type ContourDeDecor } from '../volume/partsDesCases';
+import { RAYON_DE_L_OEIL_M } from '../relief';
+import { contourAuRez, partsDesCases, type ContourDeDecor } from '../volume/partsDesCases';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from './angles';
 import { atelierDeBati, flush, type LotDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import { battantDePorte, distanceAuDebattement, NB_PANS_CINTRE, vantauxDePorte } from './charniere';

@@ -513,6 +513,8 @@ export type RaisonDuRefus =
   | { motif: 'componentNotAComponent'; objet: NomDeDonnee }
   /** ZI 13 l.548-550 */
   | { motif: 'versementSansSolvant' | 'versementSansDose'; objet: NomDeDonnee }
+  /** MSRC 04 l.81, l.85, l.89 */
+  | { motif: 'preparationSansCompetence'; objet: NomDeDonnee; competence: RefDesignee }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
   | { motif: 'sansApprenti'; sort: { id: string } }
   | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'grimoireRefuse' | 'spellUnknown'; qui: NomDeDonnee; sort: { id: string } }
@@ -535,7 +537,7 @@ export type RaisonDuRefus =
   | { motif: 'talentRetireParLePeche'; qui: NomDeDonnee; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }
   | { motif: 'priereImposee'; qui: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'soinsParLaBarre' | 'personneASoigner' | 'patientIntrouvable' | 'infirmerieFermee' | 'jetDeSoinEnCours'
-      | 'operationEnCours' | 'aideMedicaleRequise' | 'aucunChirurgien' | 'aucunSoigneurDAnimal' }
+      | 'operationEnCours' | 'acteAuDelaDuRound' | 'soigneursDuRoundPris' | 'aideMedicaleRequise' | 'aucunChirurgien' | 'aucunSoigneurDAnimal' }
   | { motif: 'sansFournitures' | 'poseSansTest' | 'bandageAEngager' | 'exigeSoinAuxAnimaux' | 'sansGuerison'
       | 'sansSoinAuxAnimaux' | 'pasUnAnimal' | 'soinAuxAnimauxHorsActe' | 'dexteriteSansFiche' | 'bandageHorsEtatPanse'
       | 'dexteriteHorsEtatPanse' | 'dexteriteSansBandages' | 'soinIncidentUtilise' | 'soinDejaRecu' | 'soinHorsCombat'
@@ -602,7 +604,7 @@ export type RaisonDuRefus =
   | { motif: 'mouvementInsuffisant'; qui: NomDeDonnee; cout: number; geste: 'grimper' | 'enjamber' | 'sauter' | 'seSuspendre' }
   | { motif: 'testSansAction'; qui: NomDeDonnee; test: 'escalade' | 'chute' }
   | { motif: 'horsDePas' | 'formationAvantLeCombat' | 'herosVivantAttendu' | 'meneurEnCombat' | 'sautHorsDeLaCaseDuGroupe'
-      | 'aucunSautVersLaCase' | 'accesHorsDePortee' | 'accesDejaOuvert' }
+      | 'aucunSautVersLaCase' | 'accesHorsDePortee' | 'accesDejaOuvert' | 'corpsDansLaPorte' }
   | { motif: 'autreEtage'; etage: number }
   | { motif: 'tempsEnRounds' | 'tempsParLeTour' | 'dureeNonEntiere' }
   | { motif: 'planEnCombat' | 'tirageEnAttente' | 'echoppesSansObjet' }
@@ -624,7 +626,7 @@ export type RaisonDuRefus =
   | { motif: 'lieuHorsCarte' | 'routeAbsente' | 'departEnCombat' | 'deplacementParOrdre' | 'routeASensUnique'
       | 'destinationInconnue' | 'portBloque' }
   | { motif: 'posteNonTenu'; poste: { id: string } }
-  | { motif: 'aucunTour' | 'tourRevele' | 'ordreNonOffert' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
+  | { motif: 'aucunTour' | 'campagneFinie' | 'tourRevele' | 'ordreNonOffert' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
       | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession' }
   | { motif: 'compagnieEnRoute' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
       | 'retenueAuTravail'; compagnie: NomDeDonnee }
@@ -632,7 +634,8 @@ export type RaisonDuRefus =
   | { motif: 'allureRefusee'; heures: number; max: number }
   | { motif: 'ordresAttendus' | 'siegeDistant'; sieges: readonly NomDeDonnee[] }
   | { motif: 'dureeDuTourNonEntiere'; duree: number }
-  | { motif: 'delaiDOubliNonEntier'; oubli: number };
+  | { motif: 'delaiDOubliNonEntier'; oubli: number }
+  | { motif: 'paliersDeVictoireNonCroissants'; rapports: readonly number[] };
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */
 export type RefusNonTentable = Extract<RaisonDuRefus, { motif: 'nonTentable' }>;
 

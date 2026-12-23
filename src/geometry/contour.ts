@@ -361,3 +361,38 @@ export function contourRecule(contour: readonly Sommet[], retrait: number): Bord
   }
   return boucles;
 }
+
+/** `p` est-il dans le polygone `sommets` (parité des croisements d'une demi-droite horizontale) ? */
+export function dansLeContour(p: Sommet, sommets: readonly Sommet[]): boolean {
+  let dedans = false;
+  for (let i = 0, j = sommets.length - 1; i < sommets.length; j = i++) {
+    const [a, b] = [sommets[i], sommets[j]];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) dedans = !dedans;
+  }
+  return dedans;
+}
+
+/** L'enveloppe convexe des points `points` (chaîne monotone), ses sommets dans le sens des angles croissants du cadre,
+ *  sans sommet aligné ni doublon : un seul sommet pour des points confondus. */
+export function enveloppeConvexe(points: readonly Sommet[]): Sommet[] {
+  const tries = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  const croix = (o: Sommet, a: Sommet, b: Sommet) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const demi = (suite: readonly Sommet[]) => suite.reduce<Sommet[]>((h, p) => {
+    while (h.length >= 2 && croix(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop();
+    return [...h, p];
+  }, []);
+  const bas = demi(tries);
+  const haut = demi([...tries].reverse());
+  const tour = [...bas.slice(0, -1), ...haut.slice(0, -1)];
+  return tour.length ? tour : tries.slice(0, 1);
+}
+
+/** Où le segment `a`–`b` croise le segment `c`–`d` : la fraction de `a` vers `b`, `undefined` sans croisement. */
+export function croisement(a: Sommet, b: Sommet, c: Sommet, d: Sommet): number | undefined {
+  if (Math.max(c.x, d.x) < Math.min(a.x, b.x) || Math.min(c.x, d.x) > Math.max(a.x, b.x) || Math.max(c.y, d.y) < Math.min(a.y, b.y) || Math.min(c.y, d.y) > Math.max(a.y, b.y)) return undefined;
+  const det = (b.x - a.x) * (d.y - c.y) - (b.y - a.y) * (d.x - c.x);
+  if (det === 0) return undefined;
+  const t = ((c.x - a.x) * (d.y - c.y) - (c.y - a.y) * (d.x - c.x)) / det;
+  const u = ((c.x - a.x) * (b.y - a.y) - (c.y - a.y) * (b.x - a.x)) / det;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : undefined;
+}

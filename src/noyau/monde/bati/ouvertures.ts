@@ -12,8 +12,8 @@ import { coteDuPalier, type EscalierDeTour, type EscalierDuBati } from './escali
 import { couleur, type NiveauDeFacade, type Plan } from './lot';
 import { panDeBois, type MaisonMarchande } from './maison';
 import type { PorteDuBati } from './portesDuBati';
-import type { BaieDeRonde } from './ronde';
-import { profilDeTour } from './visExterieure';
+import { type BaieDeRonde, HAUTEUR_DE_BAIE_M } from './ronde';
+import { largeurDeBaie, profilDeTour } from './visExterieure';
 
 type Coord = [u: number, y: number];
 interface Baie {
@@ -402,9 +402,9 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
   });
   for (const [id, tour] of tours) {
     const { cote, niveau, largeurM } = tour.vis;
-    const m = murs.get(id)![0].cotes[cote], bas = niveau * tour.story, haut = bas + 2.35;
+    const m = murs.get(id)![0].cotes[cote], bas = niveau * tour.story, haut = bas + HAUTEUR_DE_BAIE_M;
     const [x, z] = tour.plan.anneau[(cote + 1) % tour.plan.anneau.length];
-    const centre = abscisse(m, x, z) / 2, r = Math.max(1.4, largeurM) / (2 * tour.rapport(haut));
+    const centre = abscisse(m, x, z) / 2, r = largeurDeBaie(largeurM) / (2 * tour.rapport(haut));
     if (r >= Math.abs(centre)) throw new Error('Le pan est trop étroit pour le débouché de la vis extérieure.');
     m.baies.push({ palier: true, devant: 0.01, contour: [
       [centre - r, bas], [centre + r, bas], [centre + r, haut], [centre - r, haut],
@@ -415,7 +415,7 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
     const u = abscisse(m, debut.x, debut.y), v = abscisse(m, fin.x, fin.y);
     const gauche = Math.min(u, v), droite = Math.max(u, v);
     m.baies.push({ palier: true, devant: 0.01, contour: [
-      [gauche, sol], [droite, sol], [droite, sol + 2.35], [gauche, sol + 2.35],
+      [gauche, sol], [droite, sol], [droite, sol + HAUTEUR_DE_BAIE_M], [gauche, sol + HAUTEUR_DE_BAIE_M],
     ] });
   }
   for (const p of joues.pieces) resultat.push(p);

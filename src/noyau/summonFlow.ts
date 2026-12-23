@@ -48,7 +48,7 @@ export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: Porteur
  *  depuis `center`), parmi les cases `dans` (clés `x,y,z`) quand elles sont données, hors de toute empreinte en bataille et
  *  des empreintes déjà rendues. Un lanceur posé sur un chemin de ronde `z>0` invoque sur SON étage, jamais au sol en contrebas. */
 export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, center: Pt, n: number, pose: Parameters<typeof footprintN>[0], cat: Catalogue, dans?: ReadonlySet<string>): Pt[] {
-  const blocked = occupied(battle, '__summon-placement__', cat); // un id ⇒ toutes les empreintes bloquent
+  const blocked = occupied(scene, battle, '__summon-placement__', cat); // un id ⇒ toutes les empreintes bloquent
   const z = center.z ?? 0;
   const cote = footprintN(pose, cat);
   const debout = tientDebout(scene, center, blocked, cat);

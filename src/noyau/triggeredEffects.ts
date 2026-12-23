@@ -52,7 +52,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
 import { cranDeTaille } from '../engine/size';
 import { distanceDeCombat } from './monde/footprint';
-import { chebyshev, porteeEnCases } from '../engine/grid';
+import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { tileSeenByFoe } from './monde/lineOfSight';
 import { smokeOf, combatantsWithinRadius } from './monde/combatGeometry';
 import { echelleDe } from '../geometry/grid';
@@ -60,7 +60,7 @@ import { isHeld } from '../engine/capabilities';
 import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { activeSymptoms } from '../engine/disease';
 import type { TraitInstance } from '../engine/statEntry';
-import { auDRRequis, difficulteDeLArg, rollTest } from '../engine/tests';
+import { auDRRequis, contexteDuJet, difficulteDeLArg, rollTest } from '../engine/tests';
 import { rawCombatTestBase } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
@@ -234,7 +234,7 @@ function targetsFor(get: Get, actor: Combatant, on: TriggeredEffect['on'], victi
     // ORCHESTRATEUR d'aire PARTAGÉ (combatantsWithinRadius), distance d'EMPREINTE (la Taille compte) : un effet
     // déclenché SOURCE-AGNOSTIQUE (Trait/Talent/Atout/État portant `on:{near,radiusMeters}`) applique son Flow
     // de GameOps à TOUTES les cibles du rayon — MÊME collecte que munitions/zoneBlast/manœuvres.
-    return combatantsWithinRadius(center.pos, radius, battle.combatants,
+    return combatantsWithinRadius(get().scene, center.pos, radius, battle.combatants,
       (c) => (c.id === inclus || (c.id !== center.id && c.id !== actor.id)) && !isOutOfAction(c, cat)
         && (inner === undefined || dist(c) > inner),
       (_ctr, c) => dist(c));
@@ -374,7 +374,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const rng = ctx.rng;
   const teste = designeGaranti(ft, skillLabel);
-  const res = rollTest({ porteur: c.id, teste }, base, difficulty, rng, combatTestPenalty(c, { skill: ft.skill?.id, characteristic: ft.characteristic }, cat), getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR));
+  const res = rollTest({ porteur: c.id, teste, ...contexteDuJet(ft) }, base, difficulty, rng, combatTestPenalty(c, { skill: ft.skill?.id, characteristic: ft.characteristic }, cat), getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR));
   // La branche suit le verdict au DR exigé (`auDRRequis`). LDB 12 l.92-94
   const issue = { sl: res.sl, success: auDRRequis(res, ft.requireSL ?? 0) };
   const branch = issue.success ? flow.reussite : flow.echec;
@@ -439,7 +439,7 @@ export function geometrieDuBrise(get: Get, actor: Combatant): { hiddenFromFoes: 
   const cat = catalogueDu(get());
   const foes = battle.combatants.filter((e) => campOf(e) !== campOf(actor) && !isOutOfAction(e, cat) && e.pos);
   const hiddenFromFoes = !!scene && foes.length > 0 && !tileSeenByFoe(scene, foes, actor.pos, smokeOf(battle), cat);
-  const nearestFoeDist = foes.length ? Math.min(...foes.map((e) => chebyshev(actor.pos!, e.pos!))) : Infinity;
+  const nearestFoeDist = foes.length ? Math.min(...foes.map((e) => distanceEntre(echelleDe(scene), actor.pos!, e.pos!))) : Infinity;
   return { hiddenFromFoes, engaged: isEngaged(actor, battle.combatants, cat), nearestFoeDist };
 }
 

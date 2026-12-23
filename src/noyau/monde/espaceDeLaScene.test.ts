@@ -7,7 +7,7 @@ import type { TestScenario } from '../../scenes/test-scenarios/_shared';
 import { creerEmprise } from './bati/tracerEmprise';
 import { batiDeLaScene, deposerLeBati, espaceDeLaScene } from './espaceDeLaScene';
 import type { Emprise, Scene } from './scene';
-import { RAYON_DE_L_OEIL_M as HOMME_M } from './volume/partsDesCases';
+import { RAYON_DE_L_OEIL_M as HOMME_M } from './relief';
 
 const cat = catalogueDuProcessus();
 const M = 2, repere = { origineDuReleve: { x: 0, z: 0 }, metresPerTile: M };
@@ -90,6 +90,62 @@ describe('les chemins', () => {
   it('cherche par à-coups', () => {
     const recherche = espace(villeDe([maison('ouest', [10, 10, 20, 14])])).pour(HOMME_M).cheminsDepuis(en(15, 7)).chercher(en(15, 17));
     expect(recherche.next()).toEqual({ done: false, value: undefined });
+  });
+});
+
+describe('les tours à vis', () => {
+  /** Une tour de trois étages de 3,4 m, sa porte au sud. */
+  const tour = (id: string, contour: number[], plus: object = {}): Emprise => {
+    const e = maison(id, contour, [2]);
+    return { ...e, batisseur: { ...e.batisseur!, floors: 3, story: 3.4, h: 10.2, ...plus } as Emprise['batisseur'] };
+  };
+  const enceinte = villeDe([tour('ouest', [10, 10, 17, 17], { courtineVers: 'est' }), tour('est', [35, 10, 42, 17])]);
+  const rue = en(13.5, 20), tablier = en(26, 13.5, 2);
+  /** De palier à palier, vis de rayon 1,12 : foulée à 0,683, arc au sol de 3,254, deux quarts de palier de 0,519 + 0,857. */
+  const VIS_M = 6.006;
+
+  it('monte de la rue à la ronde par la vis, et redescend par la tour voisine', () => {
+    const e = espace(enceinte, (id) => id.includes('ouest')), chemins = e.pour(HOMME_M).cheminsDepuis(rue), points = chemins.vers(tablier)!;
+    // Au relevé : le palier, puis l'ouest de la vis, et le jambage de la baie.
+    const pied = [[13.5, 20], [13.489, 16.104]], ronde = [[13.489, 16.104], [13.43, 15.51], [13.628, 14.77], [14.17, 14.228], [16.38, 13.45], [26, 13.5]];
+    const long = (l: number[][]) => l.slice(1).reduce((s, [x, y], i) => s + Math.hypot(x - l[i][0], y - l[i][1]), 0);
+    expect(chemins.cout(tablier)).toBeCloseTo(long(pied) + 2 * VIS_M + long(ronde), 1);
+    expect(points.map((p) => p.z)).toEqual([0, 0, 1, 2, 2, 2, 2, 2, 2]);
+    expect(e.coteDe(tablier)).toBe(6.8);
+    expect(e.pieceA(tablier)).toEqual({ batiment: 'ouest', niveau: 2, piece: undefined });
+    expect(chemins.vers(en(38.5, 13))!.map((p) => p.z)).toEqual(expect.arrayContaining([0, 1, 2]));
+    expect(espace(enceinte, () => false).pour(HOMME_M).cheminsDepuis(rue).vers(tablier)).toBeNull();
+  });
+
+  it('arrête le corps au parapet de la ronde et aux murs de la tour', () => {
+    const m = espace(enceinte).pour(HOMME_M);
+    expect([12.4, 12.1].map((y) => m.trajet(tablier, en(26, y))?.z ?? null)).toEqual([2, null]);
+    expect([11, 9].map((y) => m.trajet(en(12, 12, 1), en(12, y))?.z ?? null)).toEqual([1, null]);
+  });
+
+  it('ne pose aucun arrêt sur la vis, et repart d’un palier sans détour', () => {
+    const m = espace(enceinte).pour(HOMME_M), portee = m.cheminsDepuis(rue, { budget: 22 }).portee();
+    expect([...new Set(portee.map(({ p }) => p.z))].sort()).toEqual([0, 1, 2]);
+    const paliers = portee.filter(({ p }) => Math.hypot(p.x * M - 13.489, p.y * M - 16.104) < 0.01).sort((a, b) => a.cout - b.cout);
+    expect(paliers.map(({ p }) => p.z)).toEqual([0, 1, 2]);
+    expect(m.cheminsDepuis(paliers[1].p).cout(paliers[2].p)).toBeCloseTo(VIS_M, 2);
+  });
+
+  it('refuse la vis au corps plus large qu’elle', () => {
+    const [homme, geant] = [HOMME_M, 0.8].map((r) => espace(enceinte).pour(r)), dessous = en(12.5, 12.5, 1);
+    expect([tablier, dessous].map((p) => geant.trajet(p, p))).toEqual([tablier, dessous]);
+    expect([homme, geant].map((m) => m.cheminsDepuis(tablier).vers(dessous) !== null)).toEqual([true, false]);
+  });
+
+  it('gravit une vis extérieure la porte close, au corps qu’elle porte', () => {
+    const coins = [[-4, -4], [4, -4], [4, 4], [-4, 4]].map(([u, v]) => ({ u, v, t: 0 }));
+    const toit = { pans: coins.map((c, i) => ({ sommets: [c, coins[(i + 1) % 4], { u: 0, v: 0, t: 1 }] })) };
+    const beffroi = (largeurM: number) => espace(villeDe([tour('beffroi', [16, 16, 24, 24],
+      { genre: 'roc', toit, visExterieure: { rapportSommet: 0.9, cote: 0, niveau: 2, departDeg: 0, toursComplets: 0, largeurM } })]), () => false);
+    const pied = en(24.8, 19.3), rue = en(27, 17), salle = en(20, 17.6, 2);
+    // Trois quarts de tour à 0,8 m d'un fût de 8 m, mesurés au sol.
+    expect(beffroi(1.6).pour(HOMME_M).cheminsDepuis(pied).cout(salle)).toBeCloseTo(29.38, 1);
+    expect([1.6, 1.5].map((l) => beffroi(l).pour(0.8).cheminsDepuis(rue).cout(salle) !== null)).toEqual([true, false]);
   });
 });
 

@@ -14,7 +14,7 @@ import { aRecharger } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
 import { indiceDeRecharge } from '../../engine/crewedWeapon';
 import { coupsRestants, indiceDeRepetition } from '../../engine/qualities/dispatch';
-import { distanceDeContact, footprintN, footprintTiles, porteParLaScene } from './footprint';
+import { auContact, footprintN, footprintTiles, porteParLaScene } from './footprint';
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, DELTA_DIR8, type Dir8 } from '../../geometry/dir8';
 import { dansLaZoneJouable, isWalkable, tileAt, type Scene } from './scene';
 import { pointDeCase, tileKey } from './path';
@@ -478,7 +478,7 @@ export function servablePostes(scene: Scene | null, actor: Combatant, combatants
   if (!actor.pos || isOutOfAction(actor)) return [];
   const out: { hull: Combatant; poste: ShipPoste }[] = [];
   for (const hull of combatants) {
-    if (!hull.postes?.length || !hull.pos || distanceDeContact(scene, actor, hull) > 1) continue;
+    if (!hull.postes?.length || !hull.pos || !auContact(scene, actor, hull)) continue;
     for (const poste of hull.postes) if (!(poste.crewIds ?? []).includes(actor.id)) out.push({ hull, poste });
   }
   return out;

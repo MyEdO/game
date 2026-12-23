@@ -4,7 +4,7 @@ import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { atelierDuMonde, decorsDuBati } from '../../noyau/monde/bati/atelierDuMonde';
 import { maisonsVoisines, signalementsDuBatiment } from '../../noyau/monde/batiment/verifications';
-import { EYE_H } from '../../noyau/monde/iso';
+import { EYE_H } from '../../noyau/monde/relief';
 import type { Scene } from '../../noyau/monde/scene';
 import { contoursDesDecors } from '../../noyau/monde/volume/partsDesCases';
 import { lireVille, scenarioDeVille } from './ville';

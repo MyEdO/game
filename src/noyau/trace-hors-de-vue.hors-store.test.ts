@@ -397,7 +397,7 @@ describe('designerLaPersonne — le décideur surfacé sans personne connue ne d
     const etat = banc.getState() as unknown as Jeu;
     banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id !== cache.id && combattantEnVue(etat, c) ? { ...c, outOfRencontre: true } : c)) } });
     const apres = banc.getState() as unknown as Jeu;
-    expect(personneDuDecideurAuto(cache, personnesCandidates(apres, cache)), 'un allié hors de vue que la désignation d’office retiendrait').toBeDefined();
+    expect(personneDuDecideurAuto(null, cache, personnesCandidates(apres, cache)), 'un allié hors de vue que la désignation d’office retiendrait').toBeDefined();
     runCombatFlow({ get: banc.getState, set: banc.setState, target: cache, caster: heros, label: 'Colérique' }, PREJUGE_ENVERS);
     expect(banc.getState().pendingCascade?.participants.find((e) => e.kind === 'personneChoisie')).toBeUndefined();
     expect(enversDe(banc, cache.id)).toEqual([]);
@@ -411,7 +411,7 @@ describe('designerLaPersonne — la désignation d’office lit toutes les perso
     const etat = banc.getState() as unknown as Jeu;
     const cas = etat.battle!.combatants
       .filter((c) => c.kind === 'ennemi' && c.id !== vu.id)
-      .map((cible) => ({ cible, attendue: personneDuDecideurAuto(cible, personnesCandidates(etat, cible)) }))
+      .map((cible) => ({ cible, attendue: personneDuDecideurAuto(null, cible, personnesCandidates(etat, cible)) }))
       .find(({ attendue }) => attendue && !combattantEnVue(etat, actorIn(etat, attendue.id)!));
     expect(cas, 'une cible dont l’allié le plus proche est hors de vue').toBeDefined();
     runCombatFlow({ get: banc.getState, set: banc.setState, target: cas!.cible, caster: vu, label: 'Colérique' }, PREJUGE_ENVERS);

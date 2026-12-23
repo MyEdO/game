@@ -104,7 +104,7 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
   const get = () => banc.getState();
 
   it('le `when` de la clôture est le drapeau du producteur', () => {
-    expect(paquet.narratif?.cloture?.when).toEqual({ kind: 'flag', expr: CLOS });
+    expect(paquet.narratif?.clotures.map((c) => c.when)).toEqual([{ kind: 'flag', expr: CLOS }]);
   });
 
   it('du relais à la porte du Loup, les gestes du groupe posent les drapeaux et la clôture solde les deux objectifs', () => {
@@ -163,7 +163,7 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
       partie.envoyer({ type: 'cliquerLaCase', args: [{ x: 7, y: 9 }] });
       const s = partie.etat();
       expect(s.flags[CLOS]).toBe(true);
-      expect(s.pendingChapterRecap?.titre).toBe(paquet.narratif!.cloture!.titre);
+      expect(s.pendingChapterRecap?.titre).toBe(paquet.narratif!.clotures[0].titre);
       expect(s.pendingChapterRecap?.objectifs)
         .toEqual(['Trouver une place à bord d’une diligence pour Altdorf.', 'Examiner les lieux de l’embuscade.', 'Se rendre à Altdorf.']);
     } finally {
@@ -203,9 +203,9 @@ describe('ch.1 — chaque producteur se joue au geste ou au pas du groupe, sur d
       expect(ent!.usable?.actions?.map((a) => a.id), `« ${p.entite} » ne porte pas le geste « ${p.action} »`).toContain(p.action);
 
       const depart = startOf(scene)!;
-      expect(aPorteeDe(depart, ent!), `l'arrivée (${depart.x},${depart.y}) ne doit pas être à portée de « ${p.entite} »`).toBe(false);
+      expect(aPorteeDe(null, depart, ent!), `l'arrivée (${depart.x},${depart.y}) ne doit pas être à portée de « ${p.entite} »`).toBe(false);
       const atteint = reachableCells(scene, depart);
-      const abords = [...atteint].map((k) => k.split(',').map(Number)).filter(([x, y, z]) => aPorteeDe({ x, y, z }, ent!));
+      const abords = [...atteint].map((k) => k.split(',').map(Number)).filter(([x, y, z]) => aPorteeDe(null, { x, y, z }, ent!));
       expect(abords.length, `aucun abord de « ${p.entite} » atteignable depuis l'arrivée`).toBeGreaterThan(0);
 
       expect(get().flags[p.flag]).toBeFalsy();

@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { STYLES_DES_MOTIFS } from '../data/schemas/motifs';
 import { COULEURS_DES_FACTIONS, GUILDE, LIGUE, catalogueDesFactions, catalogueDesFactionsEnCouleur } from '../engine/factionsDeTest.testkit';
-import { dansLeContour, decorDuPlan } from './decorDeCarte';
+import { dansLeContour } from '../geometry/contour';
+import { decorDuPlan } from './decorDeCarte';
 import { CADRE, RAYON_DU_LIEU, auCadre, carteEcrite, type WorldMap } from './worldMap';
 
 /** Les lieux de la carte : deux au duché, un au fief, un au comté. */

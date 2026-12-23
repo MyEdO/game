@@ -13,7 +13,7 @@ import { outnumberCountBonus } from '../../engine/combatFeatures/dispatch';
 import { bouclierQuiAFrappe } from '../../engine/qualities/dispatch';
 import { compteAuSurnombre, cranDeTaille } from '../../engine/size';
 import { isInanimate } from '../../engine/structures';
-import { distanceDeContact } from '../monde/footprint';
+import { auContact } from '../monde/footprint';
 import { estUnEspaceClos } from '../monde/path';
 
 function compteDansLeCombat(c: Combatant, cat: Catalogue): boolean {
@@ -140,7 +140,7 @@ export function surnombreSubi(combattants: readonly Combatant[], cible: Combatan
 
 /** Les combattants posés et au contact de la cible. ZI 13 l.193 ; arbitrage #4202. */
 export function auContactParmi(scene: Scene | null, combattants: readonly Combatant[], cible: Combatant, kind: Combatant['kind'], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  return combattants.filter((c) => c.kind === kind && !c.riderId && compteDansLeCombat(c, cat) && c.pos && distanceDeContact(scene, c, cible, cat) <= 1);
+  return combattants.filter((c) => c.kind === kind && !c.riderId && compteDansLeCombat(c, cat) && c.pos && auContact(scene, c, cible, cat));
 }
 
 /** Les alliés (même `kind`) posés au contact de `c`, lui exclu. */

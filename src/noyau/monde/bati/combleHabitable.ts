@@ -1,10 +1,8 @@
 /** LE COMBLE OÙ L'ON MARCHE : son sol, la hauteur libre sous le toit et dans les tourelles, et ce que ses murs arrêtent. */
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
-import { carreDeLaDistanceAuSegment, seCoupent } from '../../../geometry/contour';
-import { dansLeContour } from '../../decorDeCarte';
-import { EYE_H } from '../iso';
+import { carreDeLaDistanceAuSegment, dansLeContour, seCoupent } from '../../../geometry/contour';
+import { EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
 import type { Emprise, Scene } from '../scene';
-import { RAYON_DE_L_OEIL_M } from '../volume/partsDesCases';
 import { emprisesDuBati, type Emprise3 } from './angles';
 import type { PointDeBati } from './atelier';
 import { lotDe } from './lot';

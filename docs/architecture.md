@@ -596,9 +596,12 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                               `releaseUnavailableSeats`). PUR : aucun store, aucun rendu, aucun `gameIso`
   monde/espaceDeLaScene.ts    ESPACE CONTINU d'une scène (#7456) : où un corps d'un rayon donné tient et par où il passe,
                               dedans et dehors, sans case, sur le bâti que la 3D dessine (`deposerLeBati`) ; `Pt.z` y
-                              est l'étage, fractionnaire sur une volée. Ses chemins et leur portée viennent du graphe
+                              est l'étage, fractionnaire sur une volée ; une vis de tour lie ses paliers sans
+                              arrêt, la ronde est à l'étage où ses tours s'ouvrent. Ses chemins et leur portée viennent du graphe
                               de visibilité de `monde/cheminsLibres.ts`, ses bâtiments de `monde/batiment/`
-                              (`plan.ts`, `espaceLibre.ts`). Lu par `immersion`
+                              (`plan.ts`, `espaceLibre.ts`). Il dit ce qui sépare deux corps, leur niveau
+                              (`memeNiveau`) et les portes au contact. Lu par `immersion` et par les distances, les
+                              poses et les portes du noyau (`footprint.ts`, `spawn.ts`, `roomPortals.ts`)
   monde/campaignNarratif.ts NARRATIF VIDE d'un paquet de campagne (#765) : `emptyNarratif` pose une liste vide par
                             registre (`REGISTRES_NARRATIFS`). Le bloc (`NarratifBlock` et ses types frères) vit
                             avec son schéma, `data/schemas/defs-scenes/narratif.ts` : EMBARQUÉ dans le JSON du
@@ -845,6 +848,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             L'Atelier déclare ses données de saisie (`saisieDAtelier.ts`), ses listes (`catalogueDAtelier.ts`)
                             et ses dialogues (`dialoguesDAtelier.ts`). Les sélecteurs et les événements de la page sont
                             interprétés par `gestesDAtelier.ts` qui fournit au projet les valeurs et la ligne touchée.
+                            La création pas à pas s'y ouvre dans une partie jetable, par la page des jeux de gestion
+                            (`creationDAtelier.ts`, `monterLaGestion`), et rend son brouillon au projet.
                             Les fiches de PNJ et du catalogue (`hotes/pions/ficheDePnj.ts`) rendent le profil et les
                             sections. Le texte, le Markdown et la vue imprimée lisent les mêmes données de la fiche
                             (`src/hote/ficheDePnj.ts`). L'Atelier (`hotes/pions/pageDAtelier.ts`) affiche l'encadré en
