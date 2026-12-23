@@ -995,9 +995,6 @@ const ATTENDU = {
   // `dist/lustrie-recette/`, que git ignore et qu'aucune gate ne lit.
   'lustrie:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'scripts/web/construire-une-page.mjs'],
   'lustrie:recette': ['projets/lustrie/recette/lot.mjs'],
-  // #7007, ECRIT_LU (`scripts/gates/toutes.mjs`) : le banc de la tranche (`projets/lustrie/mesure.ts`) n'atteint aucun
-  // module écrivain ; la sauvegarde qu'il mesure va dans un `Stockage` en mémoire.
-  'lustrie:mesure': [],
   // #5584, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page d'observation et ses
   // feuilles sous `dist/chroniques/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
   'chroniques:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'scripts/web/construire-une-page.mjs'],

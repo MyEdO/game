@@ -682,17 +682,6 @@ export const ECRIT_LU = {
       'dist/lustrie/, absent d’un checkout propre : c’est l’`ecritFerme` de `lustrie:construire`, qui le précède dans ' +
       'le job `lustrie-recette` de ci.yml, une SÉRIE',
   },
-  'lustrie:mesure': {
-    ecrit: [],
-    ...lectureDesZones(['lustrie'], [
-      'tsconfig.json', 'package.json', 'scripts/lancer-local.mjs', 'scripts/outillage-local.mjs',
-      'scripts/guards/lib/invocation.mjs', 'scripts/guards/lib/codesDeSortie.mjs',
-    ]),
-    raison:
-      'Le banc de la tranche (projets/lustrie/mesure.ts, #7007), lancé par scripts/lancer-local.mjs sous tsx, joue la ' +
-      'partie de Skeggi (`skeggi.ts`, qui lit les zones) sur vingt graines et dix mois et écrit son relevé sur la sortie ' +
-      'standard ; la sauvegarde qu’il mesure va dans un `Stockage` en mémoire (une `Map`), jamais sur le disque',
-  },
   'chroniques:construire': {
     ecrit: [],
     ecritFerme: {
