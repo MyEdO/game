@@ -778,6 +778,8 @@ import {
   metresDeMarcheParCase,
   reserveDeCourse,
   movementRemaining,
+  fuitSonAdversaire,
+  moveDeFuiteDe,
   refusDuMouvement,
   riderFearSize,
   combatGeomOf,
@@ -899,6 +901,7 @@ import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { peserLesBandes } from './deroute';
 import { offrirLaPoursuite, passerLOccasion, poursuivreLesFuyards } from './poursuiteDuCombat';
+import { proposerLaPoursuite } from './poursuiteDuDesengage';
 import { AVANCE_DE_RUPTURE } from '../engine/pursuit';
 import { balayerLesGrappins, estAmarree, tientSaLigne } from './grappins';
 import { massBattleTrackHit } from './massBattleFlow';
@@ -2224,9 +2227,16 @@ export function resolveMovement(get: Get, pt: Pt, armement?: { courseArmee: bool
 }
 
 /** La case `pt` ne rapproche-t-elle pas `c` de la cible que sa Frénésie lui impose (`frenzyTarget`) ? LDB 21 l.33 */
-function eloigneDeSaCibleDeFrenesie(get: Get<JeuAvecCatalogue>, c: Combatant, pt: Pt): boolean {
+export function eloigneDeSaCibleDeFrenesie(get: Get<JeuAvecCatalogue>, c: Combatant, pt: Pt): boolean {
   const ft = frenzyTarget(get, c);
   return !!ft?.pos && !!c.pos && chebyshev(pt, ft.pos) >= chebyshev(c.pos, ft.pos);
+}
+
+/** Le chemin de `c`, monture comprise, de `depart` à `vers` : la ligne droite en Vol, sinon la route ; `null` sans route.
+ *  LDB 85 l.433 */
+export function cheminDuDeplacement(scene: Scene, battle: BattleState, c: Combatant, depart: Pt, vers: Pt, cat: Catalogue): Pt[] | null {
+  const geom = mountOf(battle, c) ?? c;
+  return mouvementDeVol(geom) != null ? [{ ...depart }, ...tilesBetween(depart, vers), { ...vers }] : pathTo(scene, depart, vers, moveEnv(battle, geom, cat), cat);
 }
 
 function resoudreLaCase(get: Get, pt: Pt): MovementResolution {
@@ -2250,9 +2260,7 @@ function resoudreLaCase(get: Get, pt: Pt): MovementResolution {
     && preview.tile.x === pt.x && preview.tile.y === pt.y && (preview.tile.z ?? 0) === (pt.z ?? 0)) {
     return { status: 'possible', kind: preview.kind, path: preview.path, cost: preview.cost };
   }
-  const geom = mountOf(battle, active) ?? active;
-  // LDB 85 l.433
-  const path = mouvementDeVol(geom) != null ? [{ ...depart }, ...tilesBetween(depart, pt), { ...pt }] : pathTo(scene, depart, pt, moveEnv(battle, geom, get().catalogue), get().catalogue);
+  const path = cheminDuDeplacement(scene, battle, active, depart, pt, get().catalogue);
   if (!path || path.length < 2) return { status: 'bloque', reason: 'sansChemin' };
   return { status: 'possible', kind: inWalk ? 'deplacement' : 'course', path, cost: (inWalk ? reach.get(k) : runReach!.get(k)) ?? 0 };
 }
@@ -2284,8 +2292,37 @@ export function disengageOutcome(winner: VainqueurOppose): IssueOpposee {
 export function sacrifierLAvantagePourPartir(get: Get, mover: Combatant): FaitDAvantage | null {
   const foes = adversairesEngages({ active: mover, battle: get().battle! });
   const fait = campSpend(get, mover, groupAdvantage(get().catalogue) ? retreatAdvantageCost(mover, get().catalogue) : Math.max(0, elanDe(mover) - keptAdvantageOnDisengage(mover, get().catalogue)));
-  for (const f of foes) desengagerLeCouple(get().battle!, mover, f);
+  seDesengagerDe(get().battle!, mover, foes);
   return fait;
+}
+
+/** `mover` se Désengage de `foes` : chaque Engagement levé, chaque adversaire retenu parmi les quittés du Tour
+ *  (`BattleState.quittes`). CRB 021 l.510 */
+export function seDesengagerDe(battle: BattleState, mover: Combatant, foes: readonly Combatant[]): void {
+  for (const f of foes) desengagerLeCouple(battle, mover, f);
+  battle.quittes = [...(battle.quittes ?? []), ...foes.map((f) => f.id)];
+}
+
+/** Le déplacement rouvert à `mover` parti du contact : son Move de plus loin de `quitte`, l'adversaire dont il s'est
+ *  Désengagé (`moveDeFuiteDe`), que l'annulation du déplacement ne reprend pas, et ses cases. LDB 15 l.47-49 ; CRB 035 l.47,
+ *  l.51 ; CRB 021 l.278 */
+export function rouvrirLeMouvement(get: Get, battle: BattleState, mover: Combatant, quitte: Combatant | undefined): Pick<BattleState, 'action' | 'reachable' | 'moveDeFuite' | 'moveSnapshot'> {
+  const { scene, catalogue: cat } = get();
+  const moveDeFuite = moveDeFuiteDe(battle, mover, quitte, sceneMetresPerTile(scene), cat);
+  const verse = moveDeFuite ? { moveDeFuite, moveSnapshot: null } : {};
+  return { action: null, ...verse, reachable: casesDuMouvement(garanti(scene, mover.id, 'scène du Désengagement'), { ...battle, ...verse }, mover, cat) };
+}
+
+/** Les cases que `c` gagne de sa case avec le Mouvement qui lui reste, celles du Move de fuite réservées aux pas qui
+ *  n'approchent pas l'adversaire quitté (`fuitSonAdversaire`). Vide sans case, ou quand `refusDuMouvement` le retient. */
+function casesDuMouvement(scene: Scene, battle: BattleState, c: Combatant, cat: Catalogue): Map<string, number> {
+  const mpt = sceneMetresPerTile(scene);
+  if (!c.pos || refusDuMouvement(battle, c, mpt, cat)) return new Map();
+  const geom = mountOf(battle, c) ?? c;
+  const libre = movementRemaining(battle, c, mpt, cat);
+  const enFuyant = movementRemaining(battle, c, mpt, cat, true);
+  const reach = moveReachFor(geom, scene, c.pos, enFuyant, moveEnv(battle, geom, cat), cat);
+  return enFuyant > libre ? new Map([...reach].filter(([k, cases]) => cases <= libre || fuitSonAdversaire(battle, c, tileFromKey(k)))) : reach;
 }
 
 /** Lance le Désengagement d'un combattant Engagé (LDB 15 l.43-49) : départ libre (LDB 85 l.253,
@@ -2296,15 +2333,15 @@ export function startDisengage(get: Get, set: SetFn, mover: Combatant): void {
   const battle = get().battle!;
   const ctx = { active: mover, battle, scene: get().scene };
   const libre = voieDeDepartLibre(ctx, get().catalogue);
+  const quitte = libre === 'sans-desengagement' ? undefined : adversaireDeReference(ctx, get().catalogue);
   const couverts = libre === 'sans-desengagement' ? [] : adversairesCouverts(ctx, get().catalogue);
-  for (const f of couverts) desengagerLeCouple(battle, mover, f);
+  seDesengagerDe(battle, mover, couverts);
   if (libre || couverts.length) battle.log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: libre === 'sans-desengagement' ? 'plusPetits' : 'couvert' })]);
   const foes = adversairesEngages(ctx);
   if (!foes.length || libre) {
     if (libre) for (const f of foes) desengagerLeCouple(battle, mover, f);
     // Lien d'Engagement périmé (foe mort/parti) OU départ libre : rouvrir le déplacement normal.
-    const geom = mountOf(battle, mover) ?? mover;
-    set({ battle: { ...battle, action: null, reachable: moveReachFor(geom, get().scene!, mover.pos!, mountMovement(battle, mover, sceneMetresPerTile(get().scene), get().catalogue), moveEnv(battle, geom, get().catalogue), get().catalogue) } });
+    set({ battle: { ...battle, ...rouvrirLeMouvement(get, battle, mover, quitte) } });
     return;
   }
   // Les options du MENU (`noyau/combat/desengagement.ts`) : l'Avantage (LDB 15 l.47 ; AA 11 l.37), l'Esquive
@@ -2583,9 +2620,7 @@ export function computeMoveReach(get: Get<JeuAvecCatalogue>): Map<string, number
   const tour = mobileDuTour(get(), battle);
   if ('refus' in tour) return new Map();
   const active = tour.mobile;
-  const geom = mountOf(battle, active) ?? active;
-  const reach = moveReachFor(geom, scene, tour.case, movementRemaining(battle, active, sceneMetresPerTile(scene), catalogueDu(get())), moveEnv(battle, geom, catalogueDu(get())), catalogueDu(get()));
-  return briseFleeFilter(scene, battle, active, reach, catalogueDu(get()));
+  return briseFleeFilter(scene, battle, active, casesDuMouvement(scene, battle, active, catalogueDu(get())), catalogueDu(get()));
 }
 
 /** État qui verrouille l'Action et le Mouvement (`isActionLocked`) : LDB 16 l.52. Cases hors de vue de tout
@@ -2744,7 +2779,7 @@ export function frenzyTarget(get: Get<JeuAvecCatalogue>, c: Combatant): Combatan
 
 /** Source de PEUR active dont `dest` RAPPROCHE l'acteur (LDB 21 l.27) — null si aucune, ou si
  *  immunisé à la Psychologie. « Sous l'emprise » : `sousPeur`. Pure. */
-function fearedSourceTowards(get: Get, battle: BattleState, active: Combatant, dest: Pt) {
+export function fearedSourceTowards(get: Get, battle: BattleState, active: Combatant, dest: Pt) {
   if (!active.pos || isPsychImmune(active, undefined, get().catalogue)) return null;
   const { scene, campaignNarratif, catalogue: cat } = get();
   for (const p of active.psychState ?? []) {
@@ -7679,6 +7714,15 @@ function ciblesDeStructureIA(battle: BattleState, acteur: Combatant, cat: Catalo
   return assiege(battle, acteur) ? battle.combatants.filter((cible) => isStructure(cible) && !isOutOfAction(cible, cat) && !!cible.pos) : [];
 }
 
+/** La zone que le Désengagement réussi de `enemy`, Engagé, lui ouvrira avec son Move de fuite (`moveDeFuiteDe`) ; aucune
+ *  sans lui, ni par un départ sans Désengagement. CRB 021 l.278 */
+function zoneDuDesengagementAVenir(scene: Scene, battle: BattleState, enemy: Combatant, cat: Catalogue): Pick<EnemyTurnInput, 'zonePosee'> {
+  const ctx = { active: enemy, battle, scene };
+  if (voieDeDepartLibre(ctx, cat) === 'sans-desengagement') return {};
+  const moveDeFuite = moveDeFuiteDe(battle, enemy, adversaireDeReference(ctx, cat), sceneMetresPerTile(scene), cat);
+  return moveDeFuite ? { zonePosee: casesDuMouvement(scene, { ...battle, moveDeFuite }, enemy, cat) } : {};
+}
+
 export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { resolveTrapping: TrappingResolver } {
   const resolveTrapping = objetDuNarratif(get().campaignNarratif, get().catalogue);
   const battle = get().battle!;
@@ -7762,7 +7806,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   return {
     metresDeMarcheParCase: metresDeMarcheParCase(battle, enemy, sceneMetresPerTile(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(battle, geom, get().catalogue), movement, spells,
     ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), footprintN(geom, get().catalogue), get().catalogue), sautOuvert: (arrivee: Pt) => !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
-    ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : {}),
+    ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : auContact && movement > 0 ? zoneDuDesengagementAVenir(scene, battle, enemy, get().catalogue) : {}),
     // La case que le geste a refusée à une décision de ce tour, ou qui rapproche d'une source de Peur après l'échec
     // du Test (`retenuParLaPeur`, LDB 21 l.27).
     deplacementRetenu: (to) => refuses.has(tileKey(to.x, to.y, to.z ?? 0)) || (battle.fearGate === 'failed' && !!fearedSourceTowards(get, battle, enemy, to)),
@@ -10391,11 +10435,11 @@ export function resumeSuspendedAI(get: Get, set: SetFn): void {
  *  tirs d'interruption (`ouvrirLeRound`) et le `turn` de recette (`devtools.ts`). Le site y ajoute ce qui
  *  lui est propre (index du Tour, Mouvement/Action déjà perdus, état de Round). Une valeur neuve par appel (`reachable`). */
 export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'teleportes' | 'selectedAttack' | 'selectedSpellId' | 'movementUsed' | 'movedPreAction' | 'acted' | 'balayagesDuTour'
-  | 'reserveTenue' | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'reserveDeMouvement' | 'fearGate' | 'moveSnapshot' | 'avance'> {
+  | 'reserveTenue' | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'reserveDeMouvement' | 'moveDeFuite' | 'quittes' | 'fearGate' | 'moveSnapshot' | 'avance'> {
   return {
     action: null, teleportes: undefined, selectedAttack: undefined, selectedSpellId: null, movementUsed: 0, movedPreAction: false, acted: false, balayagesDuTour: undefined,
     reserveTenue: undefined,
-    loadoutSwapped: false, stances: {}, reachable: new Map(), preview: null, runBudget: null, reserveDeMouvement: null, fearGate: null, moveSnapshot: null, avance: undefined,
+    loadoutSwapped: false, stances: {}, reachable: new Map(), preview: null, runBudget: null, reserveDeMouvement: null, moveDeFuite: null, quittes: undefined, fearGate: null, moveSnapshot: null, avance: undefined,
   };
 }
 
@@ -10438,7 +10482,9 @@ export function advanceTurn(get: Get, set: SetFn) {
 
   const courant = get().battle;
   const sortant = courant && inBattleId(courant, courant.order[courant.turn]);
-  if (sortant && ouvrirLeTestDePerteDeSang(get, set, sortant)) return;
+  const perteDeSang = !!sortant && ouvrirLeTestDePerteDeSang(get, set, sortant);
+  const poursuite = !!sortant && proposerLaPoursuite(get, set, sortant);
+  if (perteDeSang || poursuite) return;
   franchirLeTour(get, set);
 }
 
@@ -11203,6 +11249,21 @@ export function approachFearTrigger(get: Get, set: SetFn, mover: Combatant, from
 export function noteApproachMove(c: Combatant, from: Pt): void {
   if (!c.pos) return;
   c.approachMoves = [...(c.approachMoves ?? []), { from: { x: from.x, y: from.y }, to: { x: c.pos.x, y: c.pos.y } }];
+}
+
+/** `c` et son couple vont au bout de `chemin`, les zones de `traversees` jouées ; rien n'en est dépensé. */
+export function menerLeCouple(get: Get, set: SetFn, c: Combatant, chemin: Pt[], traversees: Pt[]): void {
+  const battle = garanti(get().battle, c.id, 'combat du déplacement');
+  const from = { ...garanti(c.pos, c.id, 'case du mobile') };
+  if (isActionLocked(c, get().catalogue)) lacherLeBouclierDuBinome(get, set, c); // fuite forcée : ZI 13 l.193
+  const corps = corpsDuCouple(battle, c);
+  placerLeCouple(battle, get().scene, c, chemin[chemin.length - 1], get().catalogue);
+  displaceSmaller(get, mountOf(battle, c) ?? c); // un grand « dégage » les plus petits sous son empreinte (85 l.373-374)
+  for (const k of corps) get().orienterSelonLeChemin(k.id, chemin);
+  for (const k of corps) bus.emit(EVT.ANIM_MOVE, { id: k.id, path: chemin });
+  applyZoneCrossings(get, set, c, traversees); // Mur de feu & co (L11) : traverser coûte
+  journaliserLEscalade(get, c, chemin);
+  noteApproachMove(c, from); // LDB 21 l.27 — événement EN ATTENTE : scellé à l'Action ou à la fin du tour
 }
 
 /** Purge les événements d'approche en attente de `c` — le déplacement a été DÉFAIT (la position d'avant

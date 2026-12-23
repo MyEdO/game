@@ -239,12 +239,12 @@ it.each([['rangees', RANGEES_DE_REGLE], ['tests', TESTS_DE_REGLE]] as const)(
 /**
  * Les Tests NOMMÉS lus en donnée, confrontés au LIVRE (#1173), sous chaque cœur (#1816) : compétence et Difficulté
  * imprimées à la réf. `LIVRE_TESTS` couvre le vocabulaire `TESTS_DE_REGLE` sous le cœur 4e, hors la garde de la Focalisation
- * qu'il n'offre pas (CRB 070 l.59), `CRB_TESTS` les Tests que le CRB republie ou ajoute, sous le cœur 5e.
+ * et la poursuite du désengagé, qu'il n'offre pas (CRB 070 l.59 ; CRB 021 l.510), `CRB_TESTS` les Tests que le CRB republie ou ajoute, sous le cœur 5e.
  */
 type TestAttendu = { skill: string; difficulty: Difficulty; ref: string };
 type TestsDuCoeur = { [R in RegleATest]?: Record<(typeof TESTS_DE_REGLE)[R][number], TestAttendu> };
 
-const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation'>> = {
+const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'desengagement'>> = {
   course: { courir: { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.41' } },
   chute: { tenter: { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.82' } },
   saut: {
@@ -294,6 +294,7 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation'>> = {
 };
 
 const CRB_TESTS: TestsDuCoeur = {
+  desengagement: { poursuivre: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'CRB 021 l.510' } },
   'interruption-de-focalisation': { maintenir: { skill: 'calme', difficulty: 'difficile', ref: 'CRB 070 l.65' } },
   'garde-de-la-focalisation': { garder: { skill: 'resistance', difficulty: 'accessible', ref: 'CRB 070 l.59' } },
   chute: { tenter: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'CRB 032 l.43' } },

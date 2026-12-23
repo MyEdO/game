@@ -5370,6 +5370,7 @@
         "test": null,
         "combat": {
           "fuiteSansBrise": true,
+          "moveDeFuite": true,
           "poursuite": {
             "role": "fleeing",
             "dr": 1
@@ -6071,6 +6072,7 @@
           "note": "CRB 021 l.510"
         },
         "combat": {
+          "poursuitQuiSeDesengage": true,
           "poursuite": {
             "role": "pursuing",
             "dr": 1

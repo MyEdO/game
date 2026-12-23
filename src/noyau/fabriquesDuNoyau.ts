@@ -209,7 +209,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'creancier' | 'critiques' | 'cumuls' | 'curseur' | 'd' | 'dans' | 'de' | 'debout' | 'debris' | 'debut' | 'decaler' | 'declaration'
   | 'declenche' | 'declenches' | 'decor' | 'defaite' | 'defense' | 'defricher' | 'defenseur' | 'defensive' | 'definition' | 'degagement' | 'degats' | 'dehors'
   | 'deja' | 'delestage' | 'demande' | 'depart' | 'depecer' | 'depense' | 'deplacement' | 'depot' | 'depots' | 'derive' | 'dernier' | 'deroute' | 'derriere' | 'des'
-  | 'desarmement' | 'destructions' | 'desavantage' | 'desengagement' | 'desertion' | 'designation' | 'dessoulage' | 'destin' | 'destinee' | 'detail' | 'dette' | 'detection' | 'devant' | 'devoirs'
+  | 'desarmement' | 'destructions' | 'desavantage' | 'desengage' | 'desengagement' | 'desertion' | 'designation' | 'dessoulage' | 'destin' | 'destinee' | 'detail' | 'dette' | 'detection' | 'devant' | 'devoirs'
   | 'determination' | 'deux' | 'deviation' | 'dexterite' | 'dialogue' | 'dieu' | 'dieux' | 'differe' | 'difficulte' | 'direction' | 'discipline' | 'discret' | 'dispersion' | 'disponibilite'
   | 'dissipation' | 'distance' | 'distraire' | 'divin' | 'divinite' | 'document' | 'domaine' | 'dome' | 'double' | 'dr' | 'dressage' | 'dresser' | 'droite' | 'du' | 'due' | 'dupliquer' | 'durable'
   | 'duree' | 'eau' | 'ecart' | 'echap' | 'echec' | 'echelle' | 'echelon' | 'echouage' | 'ecran' | 'editeur' | 'effacement' | 'effet' | 'effets' | 'egalite' | 'eligible' | 'eloigne' | 'embuscade' | 'embusquer' | 'empetrer'

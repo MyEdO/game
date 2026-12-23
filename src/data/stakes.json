@@ -1987,6 +1987,23 @@
     }
   },
   {
+    "id": "desengagement-poursuivre",
+    "type": "stakes",
+    "label": "Désengagement — poursuivre",
+    "cascade": "flux",
+    "template": "Réussite : vous quittez tous vos autres adversaires et faites un Mouvement vers celui qui s’est désengagé. Échec : vous restez sur place.",
+    "form": "descripteur",
+    "rule": {
+      "id": "desengagement",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 124,
+      "note": "CRB 021 l.510"
+    }
+  },
+  {
     "id": "desengagement-fuir",
     "type": "stakes",
     "label": "Désengagement — Fuite",

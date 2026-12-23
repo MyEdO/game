@@ -183,6 +183,7 @@ export const TESTS_DE_REGLE = {
   course: ['courir'],
   chute: ['tenter'],
   saut: ['avec-elan', 'sans-elan'],
+  desengagement: ['poursuivre'],
   fuite: ['touche-en-fuyant'],
   'calme-d-approche': ['se-rapprocher', 'source-se-rapproche'],
   'interruption-de-focalisation': ['maintenir'],

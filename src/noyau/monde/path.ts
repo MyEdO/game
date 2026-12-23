@@ -500,16 +500,14 @@ export function pullToward(
   return { dest: pointDeCase(cur.x, cur.y, tz), pulled };
 }
 
+/** Le pas de `from` à `to` n'approche-t-il pas `foe` (Tchebychev) ? LDB 15 l.68 ; CRB 021 l.278 */
+export const nApprochePas = (from: Pt, to: Pt, foe: Pt): boolean => chebyshev(to, foe) >= chebyshev(from, foe);
+
 /** Cases atteignables pour une FUITE (LDB 15 l.68 : « dans la direction OPPOSÉE à celle de
  *  votre adversaire ») : la portée de Course (`range`) restreinte aux cases qui n'APPROCHENT PAS `foe` —
  *  leur distance de Tchebychev à l'adversaire doit être ≥ à celle de la case de départ. Pur. */
 export function fleeReachable(scene: Scene, from: Pt, foe: Pt, range: number, env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): Map<string, number> {
-  const here = chebyshev(from, foe);
-  const out = new Map<string, number>();
-  for (const [k, v] of reachable(scene, from, range, env, cat)) {
-    if (chebyshev(tileFromKey(k), foe) >= here) out.set(k, v);
-  }
-  return out;
+  return new Map([...reachable(scene, from, range, env, cat)].filter(([k]) => nApprochePas(from, tileFromKey(k), foe)));
 }
 
 /** Les plus courts chemins (BFS) depuis une case, sous un `MoveEnv` : `vers(but)` rend le chemin de `depart` à `but`
