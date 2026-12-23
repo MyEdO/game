@@ -1120,7 +1120,7 @@ export function refusDeComposerLeHeros(s: Pick<Jeu, 'battle' | 'net' | 'party' |
 
 /** Ce que lit l'entrée d'un héros dans une compagnie. */
 export type EtatDeLEntree = Pick<Jeu,
-  'battle' | 'party' | 'net' | 'possessions' | 'tailleDuGroupe' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tientUneReserve' | 'succession'
+  'battle' | 'party' | 'net' | 'possessions' | 'tailleDuGroupe' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tientUneReserve' | 'succession' | 'gameTime'
 > & Partial<CatalogueDeLaPartie>;
 
 /** Où entre un recruté : au groupe, ou à la réserve d'une compagnie. */
@@ -1142,23 +1142,27 @@ function entreeDuRecrute(s: EtatDeLEntree, heroId: string | undefined, compagnie
 }
 
 /** Raison du refus de RECRUTER `heros` pour la compagnie `compagnie` (celle du groupe par défaut) par le siège qui
- *  décide (`decidingSeat`) : le refus de son entrée (`entreeDuRecrute`) du héros qu'il bâtira, puis la raison qui refuse
- *  l'engagement lui-même (`verdictDEngagement`) ; `null` s'il se recrute. Verdict UNIQUE de `recruterLeHeros` et des
- *  écrans qui l'offrent. */
-export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
-  const recrue = recrutement(s, heros, compagnie);
+ *  décide (`decidingSeat`), selon `options` : le refus de son entrée (`entreeDuRecrute`) du héros qu'il bâtira, la raison
+ *  qui refuse l'engagement lui-même (`verdictDEngagement`), puis celle de son avance (`avanceDesGages`) ; `null` s'il se
+ *  recrute. Verdict UNIQUE de `recruterLeHeros`, de l'Effet `engagerAGages` et des écrans qui l'offrent. */
+export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie?: IdDeCompagnie, options: OptionsDeRecrutement = {}): RaisonDuRefus | null {
+  const recrue = recrutement(s, heros, compagnie, options);
   return 'refus' in recrue ? recrue.refus : null;
 }
 
 /** Le recrutement de `heros` pour la compagnie `compagnie` par le siège qui décide : son entrée (`entreeDuRecrute`) et
- *  le héros engagé (`verdictDEngagement`), ou le refus de l'entrée puis celui de l'engagement. La résolution que
- *  `refusDeRecruter` et `recruterLeHeros` consomment. MyEdO/game#5251 */
-function recrutement(s: EtatDeLEntree, heros: HerosEngage, compagnie: IdDeCompagnie | undefined): { entree: EntreeDuRecrute; seat: number } | { refus: RaisonDuRefus } {
+ *  le héros engagé (`verdictDEngagement`), son avance s'il entre à gages (`avanceDesGages`), ou le refus de l'entrée, celui
+ *  de l'engagement, puis celui de l'avance. La résolution que `refusDeRecruter` et `recruterLeHeros` consomment.
+ *  MyEdO/game#5251 ; MyEdO/game#7489 */
+function recrutement(s: EtatDeLEntree, heros: HerosEngage, compagnie: IdDeCompagnie | undefined, options: OptionsDeRecrutement): { entree: EntreeDuRecrute; seat: number; avance: AvanceDesGages | undefined } | { refus: RaisonDuRefus } {
   const verdict = verdictDEngagement(s, heros);
   const seat = decidingSeat(s);
   const entree = entreeDuRecrute(s, 'refus' in verdict ? undefined : verdict.id, compagnie, seat);
   if ('refus' in entree) return { refus: entree.refus };
-  return 'refus' in verdict ? verdict : { entree, seat };
+  if ('refus' in verdict) return verdict;
+  const cat = catalogueDu(s);
+  const avance = avanceDesGages(s, statutTenu(carriereDeLEngagement(heros, cat), cat), compagnieDeLEntree(s, entree), options);
+  return avance?.refus ? { refus: avance.refus } : { entree, seat, avance };
 }
 
 /** Raison du refus d'entrée du héros `heroId` (un héros encore à bâtir s'il manque) dans la compagnie `compagnie`,
@@ -1202,14 +1206,12 @@ export function partieEnCours(s: Pick<Jeu, 'scene' | 'pendingCampaign'>): boolea
 export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagnie?: IdDeCompagnie, options: OptionsDeRecrutement = {}): boolean {
   const s = get();
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
-  const recrue = recrutement(s, heros, compagnie);
+  const recrue = recrutement(s, heros, compagnie, options);
   if ('refus' in recrue) {
     refuserGesteDuSiege(get, set, recrue.refus);
     return false;
   }
-  const avance = avanceDesGages(s, statutTenu(carriereDeLEngagement(heros, s.catalogue), s.catalogue), compagnieDeLEntree(s, recrue.entree), options);
-  if (compositionRefusee(get, set, avance?.refus ?? null)) return false;
-  const { entree, seat } = recrue;
+  const { entree, seat, avance } = recrue;
   const bati = ensureBourse(herosDeLEngagement(heros, s.forgerUnId, battleRng(), s.catalogue), s.forgerUnId, s.catalogue);
   const { heros: recrute, succession } = reprendreLeHeros(s.succession, bati);
   const wealth = richesseDeLEngagement(heros, battleRng(), s.catalogue);

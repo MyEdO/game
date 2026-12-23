@@ -13,10 +13,20 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { crochetDuSol } from './objetsAuSol';
 import type { Get, PatchDeFlux, Set as SetFn } from './flowTypes';
 import { armChapterRecapIfDue } from './chapitreRecap';
-import { ambitionsDuPorteur, sorteDe, sousLeCoeurDe } from './partyFlow';
+import {
+  ambitionsDuPorteur,
+  sorteDe,
+  sousLeCoeurDe,
+  recruterLeHeros,
+  refusDeRecruter,
+  type OptionsDeRecrutement,
+} from './partyFlow';
 import { franchirLesEtapes, terminerLaSeance, transmettreDesDefunts } from './paieDesAmbitions';
 import { dropExpiredGrantedPsych, grantPsychTrait, memeTraitPsy } from '../engine/grantedTraits';
 import { cibleDeRef, type CiblePsy } from '../engine/psych/ciblage';
+import { engagementDeLaPersonne, engagementNomme, refusDeLaFiche, type PersonneAEngager } from './creation/engagement';
+import { avecLeDepart } from './generateur';
+import { etablissementEcrit, majLieu } from './worldMapEdit';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import { tableTotale } from '../lib/tableTotale';
 import { tablesPosees, type ClotureApplier, type FragmentDeTables, type PartDeTable } from './tablesPosees';
@@ -209,6 +219,7 @@ import {
   ouSeTient,
   regionDe,
   lignee,
+  ecrireLaCarte,
 } from './worldMap';
 import { contratsOuverts, lieuxDesContrats } from './lieuFlow';
 import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
@@ -683,7 +694,7 @@ export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[],
 
 /** applyEffects + fenêtre de loot : hors combat, l'équipement trouvé (giveTrapping sans heroId)
  *  devient ATTRIBUABLE dans `pendingLoot` au lieu d'aller en silence au 1er héros ; l'argent
- *  s'applique à la bourse ET s'affiche ; les textes `journal` du lot deviennent le texte
+ *  s'applique à la bourse ET s'affiche, sauf celui qu'apporte un membre entré par ce lot (`engagerAGages`) ; les textes `journal` du lot deviennent le texte
  *  d'ambiance de la fenêtre. Sans butin (ou en combat : Ramasser/victoire ont leurs flux, ou porté par
  *  une compagnie hors du groupe, `porteurDuFlow` : MyEdO/game#7312), strictement équivalent à applyEffects. Fenêtre déjà ouverte → le butin s'y AJOUTE. */
 export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title: string, issue?: IssueDeTest, porteur?: PorteurDuFlow): SignalDeSuite {
@@ -694,12 +705,13 @@ export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title:
   const { gear, rest } = gearFromEffects(structuredClone(effects), objetDuNarratif(etat.campaignNarratif, cat), etat.forgerUnId, cat); // #2097
   // #2689
   const avant = toBrass(totalDesBourses(etat.party));
+  const membres = new Set(etat.party.map((h) => h.id));
   const differe = applyEffects(get, set, rest, issue, title, porteur);
   if (differe) {
     if (gear.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects(gear.map((g) => g.effect)), label: title, ...(issue !== undefined ? { issue } : {}), ...(porteur !== undefined ? { porteur } : {}) }]);
     return differe;
   }
-  const found = toBrass(totalDesBourses(get().party)) - avant;
+  const found = toBrass(totalDesBourses(get().party.filter((h) => membres.has(h.id)))) - avant;
   if (!gear.length && found <= 0) return undefined; // dépense ou simple récit : pas de fenêtre
   const messages = effects.flatMap((e) => (e.type === 'journal' && e.desc ? [e.desc] : []));
   set((s: Jeu) => {
@@ -2428,6 +2440,12 @@ type WaterExposureMode = Extract<Effect, { type: 'waterExposure' }>['mode'];
 const creatureSemee = (cat: Catalogue) =>
   premierOffert(collectionDuCatalogue('creatures', cat), 'Créature semée par un effet neuf');
 
+const personneSemee = (cat: Catalogue): PersonneAEngager =>
+  ({ profil: { id: creatureSemee(cat) }, carriere: { id: premierOffert(collectionDuCatalogue('careers', cat), 'Carrière semée par un effet neuf') }, niveau: 1 });
+
+/** Un engagé l'est à gages. LDB 75 l.5 ; CRB 101 l.13 */
+const A_GAGES: OptionsDeRecrutement = { aGages: true };
+
 const sequelleSemee = (cat: Catalogue) =>
   premierOffert(collectionDuCatalogue('traumas', cat), 'Séquelle semée par un effet neuf');
 
@@ -2916,6 +2934,27 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         env.set({ scene: normaliserLesAppuis(emporterLesObjets(sc, pose, e.id.id, cat), cat) });
       }
       if (e.remove) removeEntity(env.get, env.set, e.id.id); // APRÈS le repositionnement (fuite-puis-disparition)
+    },
+  },
+  engagerAGages: {
+    group: 'Récompenses', label: libelleEffet('engagerAGages'), icon: 'interface/ajouter',
+    make: (cat) => ({ type: 'engagerAGages', personne: personneSemee(cat) }),
+    refusDOuverture: (e, s) => refusDeRecruter(s, engagementDeLaPersonne(e.personne, catalogueDu(s)), e.compagnie?.id, A_GAGES),
+    apply: (e, env) => {
+      const refus = EFFECT_HANDLERS.engagerAGages.refusDOuverture(e, env.get(), env.porteurId);
+      if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
+      const { catalogue } = env.get();
+      if (!recruterLeHeros(env.get, env.set, engagementNomme(e.personne, battleRng(), catalogue), e.compagnie?.id, A_GAGES) || !e.lieu) return;
+      const { lieu, etablissement } = refDeLieuDe(e.lieu);
+      ecrireLaCarte(env.get, env.set, (carte) => {
+        const place = placeById(carte, lieu);
+        const quitte = place?.services?.find((sv) => sv.id === etablissement);
+        return place && quitte ? majLieu(carte, lieu, etablissementEcrit(place, avecLeDepart(quitte, e.personne, catalogue))) : carte;
+      });
+    },
+    refs: (e, { catalogue = catalogueDuProcessus() }) => {
+      const refus = refusDeLaFiche(engagementDeLaPersonne(e.personne, catalogue).fiche, catalogue);
+      return refus ? [{ level: 'error', message: `Engager à gages « ${e.personne.profil.id} » : ${humanizeRefus(refus, catalogue)}` }] : [];
     },
   },
   engendrer: {
@@ -3422,7 +3461,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Temps & repos', label: libelleEffet('confierUneActivite'), icon: 'temps/calendrier',
     make: (cat) => ({
       type: 'confierUneActivite', activite: { id: '' },
-      executant: { profil: { id: creatureSemee(cat) }, carriere: { id: premierOffert(collectionDuCatalogue('careers', cat), 'Carrière semée par un effet neuf') }, niveau: 1 },
+      executant: personneSemee(cat),
     }),
     refusDOuverture: (e, s, porteurId) => (s.interlude ? refusDeConfier(s, porteurId ?? meneurDuMonde(s)?.id, e) : { motif: 'horsDInterlude' }),
     apply: (e, env) => {

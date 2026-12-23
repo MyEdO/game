@@ -41,6 +41,7 @@ import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type 
 import { souffleDuType } from '../engine/creatureAttacks';
 import { ACTIVITIES, lieuxServices, profilsDeVoyage, rangeesNommees } from '../data';
 import { avecLEtablissement } from './lieuFlow';
+import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import { consequenceDeLaRangee, flowDeLActivite } from './verdictsDInterlude';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { scanFlowTestEngineRoll, siteLabel } from '../../scripts/guards/lib/flowTestEngineRoll.mjs';
@@ -95,7 +96,7 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // passe tel quel à `conclureLaPrise`.
   'activities.json': () => ACTIVITIES.flatMap((a) => (a.flow ? noeudsTestDe(flowDeLActivite({ ...a, flow: a.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
   // `flow` d'une offre d'établissement (#7472) : la prise enjeue chacun de ses Tests à la sorte (`avecLEtablissement`).
-  'lieux-services.json': () => lieuxServices.flatMap((s) => (s.offres ?? []).flatMap((o) => noeudsTestDe(avecLEtablissement(o.flow, { id: s.id, kind: s.id }, catalogueDuBanc())).map((n) => ({ entryId: s.id, stake: n.test.stake })))),
+  'lieux-services.json': () => lieuxServices.flatMap((s) => (s.offres ?? []).flatMap((o) => noeudsTestDe(avecLEtablissement(o.flow, idDeLieuSchema.parse('lieu'), { id: s.id, kind: s.id }, catalogueDuBanc())).map((n) => ({ entryId: s.id, stake: n.test.stake })))),
   // Tests du Tableau d'Ivresse, au cœur 4e comme à sa variante 5e : le réveil d'une rangée renvoie à la Compétence dont la
   // fiche porte le tableau, la gueule de bois au dessoûlage ; l'effet d'ivresse les joue à son échéance
   // (`jouerLesFinsDEffet`), l'enjeu authoré tel quel. LDB 09 l.483-485 ; CRB 028 l.224
