@@ -5,6 +5,7 @@
  *  tendent une embuscade ; une tour s'y prend devant son enceinte. BI, « La province d'Ubersreik » ; Guide de Roche Noire, « Configuration du terrain » ; MSRC 13 l.127-131 ; ADE3 17 l.5-31 ; DSLF 098 l.5-7 */
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { garanti } from '../../../src/lib/garanti';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { exporterLaSauvegarde, paquetDuJeu, type SaveGame } from '../../../src/noyau';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
@@ -115,8 +116,7 @@ describe('les vies du duché', () => {
     banc.actions.fenetreChoisir('marchand', 'payer', true);
     banc.actions.fenetreValider('marchand');
     banc.actions.fenetreFermer('marchand');
-    const porteur = banc.getState().possessions.find((p) => p.nature === 'vehicule')!;
-    expect(porteur, 'la charrette du colporteur').toMatchObject({ ownerId: lui(banc).id });
+    const porteur = garanti(banc.getState().possessions.find((p) => p.nature === 'vehicule' && p.ownerId === lui(banc).id), 'charrette', 'charrette du colporteur');
 
     const offreDuJour = () => banc.getState().landMarket?.offers.find((o) => o.enc >= minCargoEnc());
     for (let jour = 0; jour < 14 && !offreDuJour(); jour++) {

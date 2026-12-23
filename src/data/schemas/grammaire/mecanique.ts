@@ -2067,8 +2067,8 @@ const DECLARATIONS_D_OPS = {
     plusHaut: nommerChamps(z.strictObject({ niveau: formuleSansTirageSchema, px: z.int().positive() }), { niveau: { label: 'Niveau d’entrée' }, px: { label: 'PX dépensés' } }).optional(),
   }), { op: { label: "opération" }, carrieres: { label: 'Carrières, une par édition', texte: { regime: 'technique' } }, plusHaut: { label: 'entrée à un Niveau supérieur' } }),
   /** Le groupe du porteur, héros et compagnons, se nourrit et s'abreuve sans entamer ses vivres (`vivresAssures`,
-   *  `noyau/upkeep.ts`). Lustria 88 l.68 */
-  vivresAssures: nommerChamps(z.strictObject({ op: z.literal('vivresAssures'), ...champsDuModExecute }), { op: { label: "opération" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+   *  `noyau/upkeep.ts`) ; en expédition, `etapes` Étapes seulement. Lustria 88 l.68 */
+  vivresAssures: nommerChamps(z.strictObject({ op: z.literal('vivresAssures'), etapes: z.int().positive().optional(), ...champsDuModExecute }), { op: { label: "opération" }, etapes: { label: 'Étapes d’une expédition couvertes' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Le porteur peut tenir une Ambition de plus (`Combatant.ambitionsDePlus`). LDB 22 l.60 */
   ambitionDePlus: nommerChamps(z.strictObject({ op: z.literal('ambitionDePlus') }), { op: { label: "opération" } }),
   /** Le porteur connaît un expert (`Combatant.expertConnu`). LDB 23 l.126 ; CRB 048 l.88 */
@@ -2147,13 +2147,15 @@ const DECLARATIONS_D_OPS = {
     sort: ref('spell').optional(),
     deLaBenediction: z.literal(true).optional(),
     competenceDeGain: z.literal(true).optional(),
+    cessible: z.literal(true).optional(),
     ...champsDuModExecute,
   }).refine((o) => !(o.jusquALaFinDuTourDuPorteur && o.durationRounds != null)
     && (!(o.jusquALaFinDuTourDuPorteur || o.durationRounds != null) || (!o.entreDeuxAventures && !o.pourLaProchaineAventure && !!o.sens)), {
     path: ['durationRounds'], message: 'Un Avantage ou Désavantage temporaire porte une seule échéance.',
   }).refine((o) => !(o.sort && o.deLaBenediction), { path: ['deLaBenediction'], message: 'Le jeton vise un sort nommé ou la Bénédiction de l’établissement choisi, pas les deux.' })
-    .refine((o) => !(o.skill && o.competenceDeGain), { path: ['competenceDeGain'], message: 'Le jeton vise une Compétence nommée ou la Compétence de gain, pas les deux.' }), { op: { label: "opération"  }, skill: { label: "Compétence" }, characteristic: { label: "Caractéristique du Test" }, contexte: { label: "contexte du Test" }, illimite: { label: "jamais consommé" }, sens: { label: "Avantage ou Désavantage" }, movementOnly: { label: "Déplacement uniquement" },
-    durationRounds: META_D_ECHEANCE.durationRounds, jusquALaFinDuTourDuPorteur: { label: "Jusqu’à la fin du Tour du porteur" }, activite: { label: "Activité dont les Tests sont visés" }, entreDeuxAventures: { label: "entre deux aventures seulement" }, sort: { label: "sort dont le Test de lancement est visé" }, deLaBenediction: { label: "Bénédiction de l’établissement choisi" }, competenceDeGain: { label: "Compétence de gain du porteur" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+    .refine((o) => !(o.skill && o.competenceDeGain), { path: ['competenceDeGain'], message: 'Le jeton vise une Compétence nommée ou la Compétence de gain, pas les deux.' })
+    .refine((o) => !(o.cessible && o.sens), { path: ['cessible'], message: 'Seule une inversion se cède à un allié.' }), { op: { label: "opération"  }, skill: { label: "Compétence" }, characteristic: { label: "Caractéristique du Test" }, contexte: { label: "contexte du Test" }, illimite: { label: "jamais consommé" }, sens: { label: "Avantage ou Désavantage" }, movementOnly: { label: "Déplacement uniquement" },
+    durationRounds: META_D_ECHEANCE.durationRounds, jusquALaFinDuTourDuPorteur: { label: "Jusqu’à la fin du Tour du porteur" }, activite: { label: "Activité dont les Tests sont visés" }, entreDeuxAventures: { label: "entre deux aventures seulement" }, sort: { label: "sort dont le Test de lancement est visé" }, deLaBenediction: { label: "Bénédiction de l’établissement choisi" }, competenceDeGain: { label: "Compétence de gain du porteur" }, cessible: { label: "sert aussi le Test d’un allié" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   exposeDisease: nommerChamps(z.strictObject({
     op: z.literal('exposeDisease'),
     disease: ref(ouReserve(idDe('maladie', undefined, { nue: true }), ARG_TEMPLATE)),

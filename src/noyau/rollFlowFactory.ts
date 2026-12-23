@@ -42,6 +42,7 @@ import type { DiceSpec } from '../engine/dice';
 import { touchActors } from './combatOrParty';
 import { journaliser } from './combatLog';
 import { surfaceOf } from './rollSeam';
+import { requeteDuTesteur } from './voyageursDuTrajet';
 import { gainCorruption } from './corruptionFlow';
 import { recoitLaCorruption } from '../engine/corruption';
 import { estUnHeros } from '../engine/relations';
@@ -882,7 +883,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     if (!spec.rolled(slot, s)) return 'jetNonLance';
     const actor = spec.actor(s, slot, p); if (!actor) return 'sansActeur';
     const cur = rev.current(slot, p);
-    const q = cur && rev.skillOf(s, slot, actor, get, p);
+    const teste = cur && rev.skillOf(s, slot, actor, get, p);
+    const q = teste && { ...teste, ...requeteDuTesteur(s, actor.id, teste.contexte) };
     if (!cur || !q) return 'sansVoieDInversion';
     const evaluer: EvaluationDeRangee = (tr) => rev.evaluate(s, slot, actor, get, tr, p)?.issue ?? null;
     const policy = spec.die?.policy?.(s, p);

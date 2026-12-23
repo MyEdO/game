@@ -20,6 +20,7 @@ import { equipConflicts, gabaritDObjet } from '../../engine/items';
 import { add, subtract, type Money } from '../../engine/money';
 import { refKey } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
+import { degatsSubis, isRepairable } from '../../engine/repair';
 import { hashSeed, makeRNG, tirerUn } from '../../engine/dice';
 import { casterTalents, talentOuvre } from '../../engine/grimoire';
 import { priestCult } from '../../engine/magic';
@@ -347,12 +348,12 @@ function couvreAuPlan(ref: ObjetDuPlan['ref'], id: string, cat: Catalogue): bool
 }
 
 /** L'équipement que le plan de `c` (`planDe`) attend à son niveau courant (`equipementAttendu`) et que `c` ne possède
- *  pas : une possession compte pour un objet qu'elle couvre (`couvreAuPlan`), l'armure d'une pièce pour tous ceux qu'elle
- *  couvre. CRB 018 l.25 ; MyEdO/game#5601 */
+ *  pas : une possession qui sert encore ou se répare (`isRepairable`) compte pour un objet qu'elle couvre (`couvreAuPlan`),
+ *  l'armure d'une pièce pour tous ceux qu'elle couvre. CRB 018 l.25 ; LDB 62 l.135 ; MyEdO/game#5601 ; MyEdO/game#5602 */
 export function equipementManquant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ObjetDuPlan[] {
   const plan = planDe(c, cat);
   if (!plan) return [];
-  const libres = (c.items ?? []).flatMap((i) => (i.trappingId ? [i.trappingId] : []));
+  const libres = (c.items ?? []).flatMap((i) => (i.trappingId && (degatsSubis(i) === 0 || isRepairable(i, cat)) ? [i.trappingId] : []));
   return equipementAttendu(plan, c.careerLevel ?? 1, cat).filter(({ ref }) => {
     const i = libres.findIndex((id) => couvreAuPlan(ref, id, cat));
     if (i < 0) return true;

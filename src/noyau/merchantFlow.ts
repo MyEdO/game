@@ -395,6 +395,13 @@ export function contexteDAchat(s: Jeu, m: MerchantState, cat: Catalogue = catalo
   };
 }
 
+/** Qui reçoit les achats payés au marchand `m` : qui y cotise, et sous un tour de campagne tout l'effectif de la compagnie
+ *  du groupe, qui se tient au même lieu. MyEdO/game#5602 */
+export function receveursDesAchats(s: Jeu, m: MerchantState, cat: Catalogue): Combatant[] {
+  const { party, cotisation } = contexteDAchat(s, m, cat);
+  return cotisation === undefined && s.tourDeCampagne ? effectifDeLaCompagnie(s, m.compagnie) : party;
+}
+
 /** Refus du héros `hero` de payer seul le total `total` du panier : la raison affichée, ou `null`. Verdict UNIQUE du
  *  payeur, lu par le devis (`devisDuPanier`) et par les valeurs du choix `marchand.payeur`. */
 export const refusDuPayeur = (hero: Combatant, total: Money): RaisonDuRefus | null => refusDeBourse(hero, total, (qui, cout) => ({ motif: 'bourseDuPayeurInsuffisante', qui, cout }));

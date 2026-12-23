@@ -137,9 +137,9 @@ export function quorumAtteint(s: Pick<Jeu, 'party' | 'net'>, readyBySeat: Record
 interface RetourDuSiege {
   get: Get;
   refuser: (raison: RaisonDuRefus) => void;
-  /** Le PILOTE IA (#5042) : l'IA joue le geste d'un combattant qu'elle conduit (`aiDriven`), par le verbe du joueur.
+  /** Le PILOTE IA (#5042) : l'IA joue le geste de ce combattant qu'elle conduit (`aiDriven`), ou du monde (`WORLD_STEP_OWNER`), par le verbe du joueur.
    *  Posé par le tour de l'IA au siège qui le tient (`siegeDe`), jamais par le transport (`appliquerLIntentionDUnSiege`). */
-  pilote?: 'ia';
+  pilote?: string;
 }
 
 let actionDuSiege: { siege: number; retour?: RetourDuSiege } | null = null;
@@ -159,9 +159,10 @@ export function withActingSeat<T>(seat: number, fn: () => T, retour?: RetourDuSi
   }
 }
 
-/** Le PILOTE IA (`RetourDuSiege.pilote`) joue-t-il MAINTENANT le geste du siège agissant (`withActingSeat`) ? #5042 */
-export function piloteIAAgit(): boolean {
-  return actionDuSiege?.retour?.pilote === 'ia';
+/** Le PILOTE IA (`RetourDuSiege.pilote`) joue-t-il MAINTENANT le geste du siège agissant (`withActingSeat`), et celui de `acteurId` s'il est donné ? #5042 */
+export function piloteIAAgit(acteurId?: string): boolean {
+  const pilote = actionDuSiege?.retour?.pilote;
+  return pilote !== undefined && (acteurId === undefined || pilote === acteurId);
 }
 
 /** Confie le refus de ce jeu au contexte du siège distant qui y agit. */

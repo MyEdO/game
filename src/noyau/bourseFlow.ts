@@ -159,7 +159,7 @@ export function resoudreLePrix(s: Jeu, prix: PrixDuChoix, payeurId: string | und
   const cotisation = cotisationDuPrix(s, prix.payeur, payeurId);
   const referent = typeof cotisation === 'object'
     ? porteursDeLaCotisation(s, cotisation).slice(0, 1).map((h) => referentDuHeros(s, h))[0]
-    : garanti(referentDeScene(s, prix.payeur === 'compagnie' ? prix.payeur : undefined), 'prix', 'porteur de la cotisation');
+    : referentDeScene(s, prix.payeur === 'compagnie' ? prix.payeur : undefined);
   const montantLu = (lu: Extract<PrixDuChoix['montant'], { deLEntreprise: unknown }>['deLEntreprise']): number => {
     const ref = payeurId === undefined ? undefined : lu.sorte ? bienDuHeros(s, payeurId, lu.sorte.id) : entrepriseDuHeros(s, payeurId);
     return ref ? montantDeLEtablissement(s, ref, lu) : 0;
@@ -185,9 +185,9 @@ export const prixHorsChoix = (s: Jeu, prix: Prix, preneurId?: string): PrixResol
  *  inventaires de ses porteurs ne couvrent pas (`refusDesObjets`), puis son fret que le lieu du groupe ne tient pas
  *  (`refusDuFret`) ; `null` s'il se paie. */
 export function refusDuPrix(s: EtatDesCompagniesEtPlaces & EtatDesObjets & EtatDuFret, prix: PrixResolu): RaisonDuRefus | null {
-  const refus = refusDuMontant(s, prix.montant, prix.cotisation);
-  if (refus) return refus;
   const porteurs = porteursDeLaCotisation(s, prix.cotisation);
+  const refus = porteurs.length ? refusDuMontant(s, prix.montant, prix.cotisation) : { motif: 'prixSansPayeur' as const };
+  if (refus) return refus;
   return prix.objets.map((o) => refusDesObjets(s, porteurs, o.objet, o.nombre)).find((r) => r !== null) ?? refusDuFret(s, prix.fret);
 }
 

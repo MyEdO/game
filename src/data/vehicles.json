@@ -97,6 +97,10 @@
     },
     "enc": 5,
     "chargement": 10,
+    "porteurs": {
+      "nombre": 2,
+      "part": 1
+    },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "07",
@@ -152,6 +156,10 @@
     },
     "enc": 10,
     "chargement": 10,
+    "porteurs": {
+      "nombre": 2,
+      "part": 1
+    },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "07",
@@ -207,6 +215,10 @@
     },
     "enc": 20,
     "chargement": 20,
+    "porteurs": {
+      "nombre": 2,
+      "part": 1
+    },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "07",
@@ -753,6 +765,10 @@
     },
     "enc": 5,
     "chargement": 50,
+    "porteurs": {
+      "nombre": 1,
+      "part": 0.1
+    },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "07",

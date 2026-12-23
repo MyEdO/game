@@ -86,6 +86,20 @@ describe('Les préparatifs d’un trajet (MyEdO/game#5602)', () => {
     expect(de(preparatifs(3, 2), 'vivres')).toEqual([]);
   });
 
+  it('des vivres assurés couvrent la route ; en expédition, leurs seules Étapes (Lustria 88 l.68)', () => {
+    const requis = (assures: { etapes?: number }, etapes: number) => {
+      equiper({ ...heros('a'), activeEffects: [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: assures }] }, heros('b'));
+      return de(preparatifsDuTrajet(banc.getState(), 'groupe', trajet(8, 4).map((t) => ({ ...t, etapes }))), 'vivres').map((p) => p.requis);
+    };
+    expect(requis({ etapes: 3 }, 2), 'hors expédition').toEqual([]);
+    const { catalogue } = banc.getState();
+    const { regles, ...livre } = livreDe(catalogue);
+    const enExpedition = composer({ ...livre, 'profils-de-voyage.json': livre['profils-de-voyage.json']!.map((p) => (p.id === ORIENTATION_A_LA_CARTE ? { ...p, journeesResumees: true as const } : p)) }, { regles: regles ?? {} });
+    (banc.setState as (patch: object) => void)({ catalogue: enExpedition });
+    reglerLaPartie('voyage-etapes', true);
+    expect([requis({}, 2), requis({ etapes: 3 }, 2), requis({ etapes: 1 }, 2)]).toEqual([[], [2 * 2], [2 * 8]]);
+  });
+
   it('un vêtement chacun et un abri pour tous, contre le temps que la saison du profil peut lever', () => {
     equiper(heros('a', portant(PELISSE)), heros('b'));
     const [vetement] = de(preparatifs(2), 'vetement');

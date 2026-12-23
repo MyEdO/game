@@ -2296,9 +2296,7 @@ function resolveSeaCrisisRound(get: Get, set: Set, issue: { success: boolean; sl
   // LDB 12 l.174 ; MDG 13 l.528, l.533-537 ; CRB 076 l.113 ; #6162 (maison)
   const { total, done, echoue } = extendedTestStep(c.progress, { success: issue.success, sl: issue.sl + w.manDR, isDouble: issue.isDouble }, c.need, getTestPolicy(get().catalogue));
   const progress = echoue ? 0 : total;
-  const hull = plan!.vehicle!;
-  const dmg = Math.max(0, w.ic - Math.floor(effectiveChar(hull, 'endurance', get().catalogue) / 10));
-  const faits = damageVesselHull(get, set, hull, dmg, { label: w.label });
+  const faits = damageVesselHull(get, set, plan!.vehicle!, w.ic, { label: w.label });
   const evasion = { sorte: 'etendu', test: 'evasion', objet: dataLabel(w.label), cible: c.need } as const;
   const j: EntreeDuJournal[] = [echoue ? { ...evasion, cumul: 0, echoue: true } : { ...evasion, cumul: progress }, ...faits];
   if (done) patchSea(get, set, { crisis: undefined });
@@ -2700,7 +2698,7 @@ function compterLUsure(get: Get, set: Set, avant: number): void {
 }
 
 /** Le navire HEURTE le péril `hazardId` (op `perilDeMer`) : Dégâts = Indice de Collision du péril + M du
- *  navire − BE de coque, puis la chance d'empêtrement ou d'Échouage que la donnée du péril porte, au dé du monde ; un
+ *  navire, puis la chance d'empêtrement ou d'Échouage que la donnée du péril porte, au dé du monde ; un
  *  modificateur du navire qui l'évite (`navireMod.evite`) l'écarte. Rend les lignes. MDG 13 l.446, l.471-499 ;
  *  MDG 15 l.181-183, l.229 */
 export function heurterLePeril(get: Get, set: Set, coque: Combatant, hazardId: string): EntreeDuJournal[] {
@@ -2709,9 +2707,8 @@ export function heurterLePeril(get: Get, set: Set, coque: Combatant, hazardId: s
   if (evite) return [entreeSansObjet(coque, { op: 'perilDeMer', peril: hazard.id, evitePar: dataLabel(evite.label) })];
   garanti(get().travelPlan?.sea, hazardId, 'navire en mer');
   const eff = effectiveSeaM(get);
-  const dmg = Math.max(0, hazard.ic + (eff.m ?? 1) - Math.floor(effectiveChar(coque, 'endurance', get().catalogue) / 10));
   // MDG 13 l.446/475-499
-  const j = damageVesselHull(get, set, coque, dmg, { label: hazard.label });
+  const j = damageVesselHull(get, set, coque, hazard.ic + (eff.m ?? 1), { label: hazard.label });
   const [kind, cible, risque] = hazard.entangleChancePct != null
     ? [CHANCE_D_EMPETREMENT, hazard.entangleChancePct, t('step.empetrement')] as const // MDG 13 l.485
     : [CHANCE_D_ECHOUAGE, hazard.strandChancePct, t('step.echouage')] as const; // MDG 13 l.497, l.499

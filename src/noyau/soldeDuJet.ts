@@ -19,6 +19,7 @@ import { type Combatant, type ReverseQuery } from '../engine/types';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
 import { porteurParId } from './monde/combatants';
+import { requeteDuTesteur } from './voyageursDuTrajet';
 import { sourcesDeMonture } from './mount';
 
 export type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
@@ -54,7 +55,7 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
   const effets = atteintes ? sequellesDuTest(c, entreeDe('skills', teste.skill?.id, cat), carac, cible.combat) : undefined;
   const sources = [...sourcesDeMonture(s, c, cat), ...(effets?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, conditionsTenues(s), cat)];
   const activite = activiteJetee(s, c.id);
-  const q: ReverseQuery = { ...teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) };
+  const q: ReverseQuery = { ...teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}), ...(contexte ? { contexte } : {}), ...requeteDuTesteur(s, c.id, contexte) };
   const bras = effets?.prise;
   const drs = [drDesTestsBruts(c, q), effets?.dr ?? 0,
     bras?.weaponHand || bras?.deuxMains ? activeDRDuBras(c, bras) : 0,

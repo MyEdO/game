@@ -16,6 +16,7 @@
  * L'invariant que ce flux ne paie jamais : la fenêtre ne change rien par sa seule existence. Valider
  * sans rien poser rejoue les dés enregistrés et rend l'étal identique.
  */
+import type { IdDeCompagnie } from './designations';
 import type { Get, Set } from './flowTypes';
 import type { EtalLotRow } from './pendings';
 import type { RNG } from '../engine/dice';
@@ -27,32 +28,33 @@ import type { CloturesDuJet } from './rollFlowSpecs';
 import { tablesPosees } from './tablesPosees';
 
 /** Un générateur d'étal : il TIRE (via le rng qu'on lui donne), il POSE son état, il ne rend rien.
- *  `phase` lui sert à NOMMER ce que chaque dé décide — sans nom, un dé n'est pas posable. */
-export type EtalGenerateur = (get: Get, set: Set, rng: RNG, phase: (label: string) => void) => void;
+ *  `phase` lui sert à NOMMER ce que chaque dé décide — sans nom, un dé n'est pas posable. `compagnie` : celle à qui
+ *  l'étal s'ouvre. */
+export type EtalGenerateur = (get: Get, set: Set, rng: RNG, phase: (label: string) => void, compagnie: IdDeCompagnie) => void;
 
 /** Les étals du jeu. Leur entrée porte le générateur et `apres`, ce qui suit l'étal une fois posé (le
  *  Test de Ragot de la halle, la rumeur du milieu) — il ne doit PAS s'ouvrir avant la validation du lot. */
 export type CibleDEtal = 'land' | 'milieu' | 'port';
 
 /**
- * Ouvre un étal : soit d'un trait, soit par la fenêtre de lot. `label` titre la fenêtre.
+ * Ouvre un étal à la compagnie `compagnie`, celle du groupe par défaut : soit d'un trait, soit par la fenêtre de lot. `label` titre la fenêtre.
  *
  * `surfaceOf` porte DÉJÀ la cadence (auto → aucun siège à la manœuvre) : une fenêtre n'a pas de sens
  * quand le joueur a demandé qu'on joue à sa place.
  */
-export function ouvrirEtal(get: Get, set: Set, cible: CibleDEtal, label: string): void {
+export function ouvrirEtal(get: Get, set: Set, cible: CibleDEtal, label: string, compagnie: IdDeCompagnie = get().compagnieDuGroupe): void {
   const entree = tablesPosees().generateursDEtal[cible];
   if (!surfaceOf(get, WORLD_STEP_OWNER)) {
-    entree.gen(get, set, battleRng(), () => {});
-    entree.apres?.(get, set);
+    entree.gen(get, set, battleRng(), () => {}, compagnie);
+    entree.apres?.(get, set, compagnie);
     return;
   }
   // Un siège tient le monde : on tire pour de vrai (le flux d'aléa est celui d'avant), on montre les dés, et
   // l'état d'étal produit par ce passage sera REMPLACÉ par le rejeu de la validation.
   const lot = lotEnregistreur(battleRng());
-  entree.gen(get, set, lot.rng, lot.phase);
-  if (!lot.draws.length) { entree.apres?.(get, set); return; } // aucun dé à poser : rien à demander
-  set({ pendingEtalLot: { label, cible, participants: lot.draws.map(enRangee) } });
+  entree.gen(get, set, lot.rng, lot.phase, compagnie);
+  if (!lot.draws.length) { entree.apres?.(get, set, compagnie); return; } // aucun dé à poser : rien à demander
+  set({ pendingEtalLot: { label, cible, compagnie, participants: lot.draws.map(enRangee) } });
 }
 
 /** Un dé du lot devient une RANGÉE : posable, sans acteur, déjà tombée (aucun jet à lancer). */
@@ -71,8 +73,8 @@ function appliquerLotEtal(get: Get, set: Set): void {
   const entree = tablesPosees().generateursDEtal[p.cible];
   set({ pendingEtalLot: null });
   const rejeu = lotRejoueur(p.participants.map((r) => ({ id: r.id, label: r.label, min: r.min, max: r.max, value: r.value })), battleRng());
-  entree.gen(get, set, rejeu.rng, () => {});
-  entree.apres?.(get, set);
+  entree.gen(get, set, rejeu.rng, () => {}, p.compagnie);
+  entree.apres?.(get, set, p.compagnie);
 }
 
 export function cloturesDuLotDEtal(get: Get, set: Set) {

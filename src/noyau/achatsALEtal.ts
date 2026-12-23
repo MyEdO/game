@@ -1,19 +1,23 @@
 /**
  * LES ACHATS À L'ÉTAL DU LIEU, par les seuls verbes du joueur : un panier payé d'une bourse ou de la cotisation de la
  * compagnie, chaque article rangé chez son destinataire (`payerALEtal`), aux étals du lieu l'un après l'autre
- * (`auxEtalsDuLieu`). Le plan d'un héros (`delegationDuPlan`) et les préparatifs d'un trajet (`preparatifs`) y achètent.
+ * (`auxEtalsDuLieu`). Le plan d'un héros (`delegationDuPlan`) et les préparatifs d'un trajet (`preparatifs`) y achètent ;
+ * les objets abîmés de la compagnie s'y réparent (`faireReparer`).
  * MyEdO/game#5214 ; MyEdO/game#5601 ; MyEdO/game#5602
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import { fromBrass, toBrass } from '../engine/money';
 import { refKey } from '../engine/careerSlots';
+import { isRepairable } from '../engine/repair';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { Get } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeCompagnie } from './designations';
-import { etalsDuLieu, type EtalDuLieu } from './merchantFlow';
+import { coutDeReparation, etalsDuLieu, objetsAReparer, type EtalDuLieu } from './merchantFlow';
 import { cotisationDeLaCompagnie, refusDuMontant } from './bourseFlow';
+import { effectifDeLaCompagnie } from './compagnies';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { echoppesAchetables, refusDeLOffreDuService } from './lieuFlow';
 import { porterSiPossible } from './affairesDesMorts';
 import { refusDuChoixNomme } from './choixDeFenetre';
@@ -74,8 +78,8 @@ export function auxEtalsDuLieu(actions: ActionsDuNoyau, get: Get, compagnie: IdD
     actions.prendreLOffre(svc.id, offre.id, compagnie);
     if (!get().merchant && get().pendingCascade) return { motif: 'tirageEnAttente' };
     const verdict = geste();
-    if (verdict !== undefined) return verdict;
     fermerLEtal(actions, get);
+    if (verdict !== undefined) return verdict;
   }
   return undefined;
 }
@@ -158,4 +162,23 @@ export function faireLesEmplettes(actions: ActionsDuNoyau, get: Get, compagnie: 
     payerALEtal(actions, get, achats);
     fermerLEtal(actions, get);
   }
+}
+
+/** La compagnie `compagnie` fait réparer aux étals de son lieu (`auxEtalsDuLieu`) chaque objet abîmé de ses membres que le
+ *  choix `reparer` admet, tant que sa cotisation garde `reserve` sous de cuivre. LDB 62 l.135 ; LDB 63 l.64 ; MyEdO/game#5602 */
+export function faireReparer(actions: ActionsDuNoyau, get: Get, compagnie: IdDeCompagnie, reserve: number): void {
+  const abimes = () => effectifDeLaCompagnie(get(), compagnie).some((h) => (h.items ?? []).some((i) => isRepairable(i, get().catalogue)));
+  if (!abimes()) return;
+  auxEtalsDuLieu(actions, get, compagnie, () => {
+    const { merchant, campaignNarratif, catalogue } = get();
+    if (!merchant) return undefined;
+    const resoudre = objetDuNarratif(campaignNarratif, catalogue);
+    for (const { item } of objetsAReparer(get(), merchant, resoudre, catalogue)) {
+      const s = get();
+      const cout = toBrass(coutDeReparation(s, item, resoudre, catalogue));
+      if (refusDuChoixNomme(s, 'marchand', 'reparer', item.uid) || refusDuMontant(s, fromBrass(reserve + cout), cotisationDeLaCompagnie(s, compagnie))) continue;
+      actions.fenetreChoisir('marchand', 'reparer', item.uid);
+    }
+    return abimes() ? undefined : null;
+  });
 }

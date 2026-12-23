@@ -35,11 +35,18 @@ function preparatif(e: Entite, d: DessinsDeLHote): string {
     nom({ texte: esc(e.nom), taille: 'petit' })}${sousTitre({ texte: esc(partie(e, 'ligne', 'usage')?.texte ?? '') })}</div><b class="compte">${esc(partie(e, 'puce', 'compte')?.valeur ?? '')}</b><div class="achat">${fin}</div></div>`;
 }
 
+/** Les puces de `e`, sauf `sauf`, une ligne chacune. */
+const chiffres = (e: Entite, sauf?: Element): string[] =>
+  e.elements.flatMap((x) => (x.type === 'puce' && x !== sauf ? [ligne({ libelle: esc(x.libelle), valeur: esc(x.valeur ?? ''), format: 'nombre' })] : []));
+
+/** La cargaison du convoi : où elle va, ce qu'elle pèse et ce qu'elle vaut. MyEdO/game#7625 */
+const cargaison = (e: Entite): string => `<div class="cargaison" ${designe('entite', e.id, e.ton)}>${rubrique({ texte: esc(e.nom) })}${sousTitre({ texte: esc(partie(e, 'ligne', 'usage')?.texte ?? '') })}${chiffres(e).join('')}</div>`;
+
 /** L'argent de la route : ce qu'elle coûte, puis la réserve que − et + règlent. */
 function argent(e: Entite, d: DessinsDeLHote): string {
   const [moins, plus, epargne] = [partie(e, 'bouton', 'moins'), partie(e, 'bouton', 'plus'), partie(e, 'puce', 'epargne')];
   const attrs = (b: Bouton | undefined) => (b ? gesteDuBouton(b) : 'disabled');
-  return `<div class="argent" ${designe('entite', e.id, e.ton)}>${rubrique({ texte: esc(e.nom) })}${e.elements.flatMap((x) => (x.type === 'puce' && x !== epargne ? [ligne({ libelle: esc(x.libelle), valeur: esc(x.valeur ?? ''), format: 'nombre' })] : [])).join('')}${
+  return `<div class="argent" ${designe('entite', e.id, e.ton)}>${rubrique({ texte: esc(e.nom) })}${chiffres(e, epargne).join('')}${
     epargne ? `<div class="epargne">${sousTitre({ texte: esc(epargne.libelle) })}${moinsPlus(`<b>${esc(epargne.valeur ?? '')}</b>`, {
       dessins: { moins: d.icone('interface/retirer'), plus: d.icone('interface/ajouter') }, attrsMoins: attrs(moins), attrsPlus: attrs(plus), moins: !!moins, plus: !!plus,
     })}</div>` : ''}</div>`;
@@ -67,18 +74,18 @@ export function preparatifs(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: Pag
   if (!vers) return '';
   const famille = (prefixe: string) => corps.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith(prefixe));
   const section = (titre: string, es: readonly Entite[]) => (es.length ? rubrique({ texte: titre }) + es.map((e) => preparatif(e, d)).join('') : '');
-  const [vivres, tout, garde] = [seul('ligne', 'depart/vivres'), seul('bouton', 'tout'), seul('entite', 'argent')];
+  const [vivres, tout, garde, charge] = [seul('ligne', 'depart/vivres'), seul('bouton', 'tout'), seul('entite', 'argent'), seul('entite', 'cargaison')];
   const gestes = (z['fenetre.gestes'] ?? []).filter((g): g is Bouton => g.type === 'bouton');
   const partir = gestes.find((g) => g.focus) ?? gestes[0];
   const postes = famille('poste/').map((e) => {
-    const [qui, recruter] = [partie(e, 'ligne', 'qui'), partie(e, 'bouton', 'recruter')];
-    return `<div class="poste-de-la-route" ${designe('entite', e.id, e.ton)}>${rang({ portrait: '', nom: esc(e.nom), gothique: 'petit', sous: esc(qui?.texte ?? '') })}${recruter ? bouton(recruter, d, 'petite') : ''}</div>`;
+    const [qui, compte, recruter] = [partie(e, 'ligne', 'qui'), partie(e, 'puce', 'compte'), partie(e, 'bouton', 'recruter')];
+    return `<div class="poste-de-la-route" ${designe('entite', e.id, e.ton)}>${rang({ portrait: '', nom: esc(e.nom), gothique: 'petit', sous: esc(qui?.texte ?? ''), fin: compte ? `<b class="compte">${esc(compte.valeur ?? '')}</b>` : '' })}${recruter ? bouton(recruter, d, 'petite') : ''}</div>`;
   }).join('');
   const [cherche, personne, annonce, revenir] = [seul('ligne', 'recrutement/poste'), seul('ligne', 'recrutement/personne'), seul('entite', 'affiche'), seul('bouton', 'retour')];
   const demandes = cherche
     ? `${rubrique({ texte: esc(cherche.texte) })}${rubrique({ texte: MOTS.auLieu })}${famille('candidat/').map((e) => candidat(e, d)).join('')}${personne ? glose({ texte: esc(personne.texte) }) : ''}${
       annonce ? rubrique({ texte: MOTS.affiche }) + affiche(annonce, d) : ''}${revenir ? `<div class="retour-au-materiel">${bouton(revenir, d, 'petite')}</div>` : ''}`
-    : section(MOTS.necessaire, famille('necessaire/')) + section(MOTS.utile, famille('utile/'));
+    : (charge ? cargaison(charge) : '') + section(MOTS.necessaire, famille('necessaire/')) + section(MOTS.utile, famille('utile/'));
   const contenu = `<div class="demandes"><div class="vers">${nom({ texte: esc(vers.texte), taille: 'grand' })}${sousTitre({ texte: esc(seul('ligne', 'depart/sous')?.texte ?? '') })}</div>${demandes}</div><div class="route"><div class="postes">${rubrique({ texte: MOTS.postes })}${
     vivres ? glose({ texte: esc(vivres.texte), variante: 'avertissement' }) : ''}${postes}</div>${garde ? argent(garde, d) : ''}${o.avis ?? ''}<div class="partir">${tout ? bouton(tout, d) : ''}${
     partir ? plaque(esc(partir.libelle), gesteDuBouton(partir) + (partir.refus ? ` disabled data-bulle="${esc(partir.refus)}"` : ''), { icone: d.icone('voyage/a-pied'), armee: partir.refus === null, fermee: partir.refus !== null, taille: 'appel' }) : ''}</div></div>`;

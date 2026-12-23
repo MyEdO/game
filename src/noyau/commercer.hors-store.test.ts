@@ -33,8 +33,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { isRation, itemFromTrappingById } from '../engine/items';
+import { degatsSubis } from '../engine/repair';
 import { jouerPourLIA } from './cascade';
-import { emplettesDesPreparatifs, faireLesEmplettes } from './achatsALEtal';
+import { emplettesDesPreparatifs, faireLesEmplettes, faireReparer } from './achatsALEtal';
 import type { Preparatif, SorteDePreparatif } from './preparatifs';
 import { patchDuTransfert, porteurDeLObjet } from './monde/carrier';
 import { orDeLaPartie } from './bourseFlow';
@@ -361,6 +362,25 @@ describe('les préparatifs achetés à l’étal du lieu (MyEdO/game#5602)', () 
   });
 });
 
+describe('la réparation à l’étal du lieu (MyEdO/game#5602)', () => {
+  it('chaque objet abîmé que sa cotisation paie, la réserve gardée ; rien quand rien n’est abîmé, l’étal refermé', () => {
+    const { C } = ouvrir();
+    const reparer = (reserve: number) => jouerPourLIA(g, 'c1', (actions) => faireReparer(actions, g, C, reserve));
+    const abimes = () => ['c1', 'c2'].map((id) => (heros(id).items ?? []).filter((i) => degatsSubis(i) > 0).length);
+    reparer(0);
+    expect(g().merchant).toBeNull();
+    donner('c1', objet(ARMURE, 'abimee-1', { usure: { tete: 1 } } as never));
+    donner('c2', objet(ARMURE, 'abimee-2', { usure: { tete: 1 } } as never));
+    const avant = bourse('c1') + bourse('c2');
+    reparer(avant);
+    expect([abimes(), bourse('c1') + bourse('c2')], 'la réserve ne laisse rien').toEqual([[1, 1], avant]);
+    reparer(0);
+    expect(abimes()).toEqual([0, 0]);
+    expect(bourse('c1') + bourse('c2')).toBeLessThan(avant);
+    expect(g().merchant).toBeNull();
+  });
+});
+
 describe('l’acheteuse d’un objet à un lieu (MyEdO/game#7016)', () => {
   it('l’étal du lieu qui prend toutes les prises de la compagnie, lu d’ailleurs ; aucun quand l’acheteuse ne paie pas', () => {
     const { B, C } = ouvrir();
@@ -575,16 +595,16 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
     }
   }, 60_000);
 
-  it('tenue à un lieu qui ne la nourrit pas, elle va refaire ses vivres quand ses sacs ne couvrent plus un tour, son motif gardé (MyEdO/game#7616)', () => {
-    for (const [rations, vers] of [[0, X], [60, null]] as const) {
+  it('tenue à un lieu qui ne la nourrit pas, elle va refaire ses vivres quand ses sacs ne couvrent plus un tour, son motif gardé ; un profil qui ne s’en procure pas tient sa place (MyEdO/game#7616)', () => {
+    for (const [profil, rations, vers] of [['prevoyants', 0, X], ['prevoyants', 60, null], ['gardiens', 0, null]] as const) {
       const o = lancer();
       try {
-        const tenante = poser(o, Y, 'gardiens');
+        const tenante = poser(o, Y, profil);
         const effet = (e: object) => o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: e } } as never);
         effet({ type: 'poserAmbition', ambitionId: GARDER_LE_HAMEAU.id, heroId: 'v1' });
         if (rations) effet({ type: 'ops', on: 'heros', heroId: 'v1', ops: [{ op: 'giveTrapping', objet: { id: VIVRES }, count: rations }] });
         const { ordre, motif } = ordreDeLIA(o.partie.etat() as never, tenante);
-        expect({ vers: ordre.verbe === 'deplacer' ? ordre.vers.lieu : null, motif }, `${rations} rations`).toEqual({ vers, motif: { but: 'defendre', cible: { lieu: Y } } });
+        expect({ vers: ordre.verbe === 'deplacer' ? ordre.vers.lieu : null, motif }, `${profil}, ${rations} rations`).toEqual({ vers, motif: { but: 'defendre', cible: { lieu: Y } } });
       } finally { o.partie.fermer(); }
     }
   }, 60_000);

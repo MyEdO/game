@@ -113,6 +113,7 @@ const grouperLesJetsDeNuit = makeBandFactory<BuiltCascadeStep>({
     ...(step.icon ? { icon: step.icon } : {}),
     ...(step.stake ? { stake: step.stake } : {}),
     ...(step.menace ? { menace: step.menace } : {}),
+    ...(step.contexte ? { contexte: step.contexte } : {}),
   }),
   meta: (steps) => bandCommonMeta(steps.map((s) => s.meta)),
 });

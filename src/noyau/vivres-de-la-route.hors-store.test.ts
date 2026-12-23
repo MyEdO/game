@@ -55,10 +55,12 @@ describe('Les postes d’une route selon les vivres (MyEdO/game#7616)', () => {
   });
 
   it('une route à auberges et des vivres assurés dispensent de chercher', () => {
+    const auDepart = () => Object.values(etatInitialDEtape(banc.getState(), 'groupe', 'r1', 1, 9).postes!).filter((p) => activityById(p.activityId, cat())!.fourrage).length;
+    expect(auDepart(), 'prémisse : les sacs vides').toBe(3);
     banc.setState({ worldMap: carte(true) });
-    expect(fourrageurs(9)).toBe(0);
-    banc.setState({ worldMap: carte(false), party: [heros('a', 0, { activeEffects: [{ id: 'v', label: 'v', vivresAssures: true, duration: { kind: 'permanent' } }] as never }), heros('b')] });
-    expect(fourrageurs(9)).toBe(0);
+    expect(auDepart()).toBe(0);
+    banc.setState({ worldMap: carte(false), party: [heros('a', 0, { activeEffects: [{ id: 'v', label: 'v', vivresAssures: {}, duration: { kind: 'permanent' } }] as never }), heros('b')] });
+    expect(auDepart()).toBe(0);
   });
 
   it('le rôle que le joueur a choisi est tenu tel quel, et compte s’il nourrit', () => {
@@ -70,7 +72,8 @@ describe('Les postes d’une route selon les vivres (MyEdO/game#7616)', () => {
   });
 
   it('des vivres gâtés en route envoient chercher ceux que rien ne nourrit plus (Lustria 83 l.119)', () => {
-    banc.setState({ party: [heros('a', 9), heros('b', 9)] });
+    const assures = { id: 'v', label: 'v', vivresAssures: {}, duration: { kind: 'permanent' } };
+    banc.setState({ party: [heros('a', 9, { activeEffects: [assures] as never }), heros('b', 9)] });
     const s = banc.getState();
     const stage = { index: 0, weather: 'beau', season: 'ete', livingIds: ['a', 'b'], results: [], relevesDuCamp: [], ravitailles: {} };
     banc.setState({ travelPlan: { routeId: 'r1', km: 24, mode: 'pied', ...etatInitialDEtape(s, 'groupe', 'r1', 1, 9), stage } as never });
@@ -78,6 +81,7 @@ describe('Les postes d’une route selon les vivres (MyEdO/game#7616)', () => {
     expect(fourragent()).toBe(0);
     gaterLesVivres(banc.getState, banc.setState, 'groupe', undefined);
     expect(fourragent()).toBe(2);
+    expect(banc.getState().party.flatMap((h) => h.activeEffects ?? []), 'les vivres assurés du départ sont gâtés aussi').toEqual([]);
   });
 
   it('la vue des rôles dit l’Activité au mieux et celle que prend le héros à court de vivres', () => {

@@ -88189,6 +88189,9 @@
      "y": 20.7
     },
     "taille": 4,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 5,
     "market": {
      "produits": [
@@ -88425,6 +88428,9 @@
      "y": 16
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-quai"
     },
@@ -88472,6 +88478,9 @@
      "y": 17.5
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-ruelle"
     },
@@ -88519,6 +88528,9 @@
      "y": 23.4
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-ruelle"
     },
@@ -88584,6 +88596,15 @@
     "scene": {
      "id": "plateau-tour"
     },
+    "services": [
+     {
+      "id": "caserne",
+      "kind": {
+       "id": "caserne"
+      },
+      "label": "La caserne"
+     }
+    ],
     "assaut": {
      "id": "plateau-enceinte-de-chateau"
     },
@@ -88608,6 +88629,9 @@
      "y": 31
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -88655,6 +88679,9 @@
      "y": 36.9
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-ruelle"
     },
@@ -88714,6 +88741,9 @@
      "y": 37.9
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -88776,6 +88806,9 @@
      "y": 41.7
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -88838,6 +88871,9 @@
      "y": 38.2
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -88897,6 +88933,9 @@
      "y": 31.9
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -88944,6 +88983,9 @@
      "y": 42.7
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-ruelle"
     },
@@ -88994,6 +89036,9 @@
      "y": 57
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-ruelle"
     },
@@ -89053,6 +89098,9 @@
      "y": 64.6
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-quai"
     },
@@ -89153,6 +89201,9 @@
      "y": 72
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-quai"
     },
@@ -89212,6 +89263,9 @@
      "y": 79.5
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-ruelle"
     },
@@ -89274,6 +89328,9 @@
      "y": 48.5
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-ruelle"
     },
@@ -89349,6 +89406,9 @@
      "y": 86.7
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -89500,6 +89560,9 @@
      "y": 16.9
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -90730,6 +90793,9 @@
      "y": 35.3
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "motif": "lieu/chateau",
     "scene": {
      "id": "plateau-chateau-cour"
@@ -90913,6 +90979,9 @@
      "y": 63.1
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -90960,6 +91029,9 @@
      "y": 52.25
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "scene": {
      "id": "plateau-ville-marche"
     },
@@ -91786,6 +91858,15 @@
     "scene": {
      "id": "plateau-cercle-de-pierres"
     },
+    "services": [
+     {
+      "id": "campement",
+      "kind": {
+       "id": "campement"
+      },
+      "label": "Le campement du cercle"
+     }
+    ],
     "presences": [
      "couronne-rouge",
      "hommes-betes"
@@ -91834,6 +91915,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -91859,6 +91943,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -91884,6 +91971,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -91909,6 +91999,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -91934,6 +92027,10 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
+    "ecluses": 3,
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -91959,6 +92056,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -91984,6 +92084,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92009,6 +92112,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92034,6 +92140,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92059,6 +92168,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92084,6 +92196,10 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
+    "ecluses": 1,
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92109,6 +92225,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92134,6 +92253,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92159,6 +92281,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92184,6 +92309,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92209,6 +92337,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92234,6 +92365,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92259,6 +92393,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92284,6 +92421,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92309,6 +92449,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92334,6 +92477,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92359,6 +92505,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92384,6 +92533,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92409,6 +92561,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92434,6 +92589,10 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
+    "ecluses": 1,
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92459,6 +92618,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92484,6 +92646,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92509,6 +92674,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92534,6 +92702,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92559,6 +92730,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92584,6 +92758,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92609,6 +92786,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92634,6 +92814,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92659,6 +92842,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92684,6 +92870,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92709,6 +92898,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92734,6 +92926,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92759,6 +92954,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92784,6 +92982,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92809,6 +93010,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92834,6 +93038,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92859,6 +93066,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92884,6 +93094,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92909,6 +93122,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -93350,6 +93566,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93375,6 +93594,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93400,6 +93622,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93425,6 +93650,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93450,6 +93678,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93475,6 +93706,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93500,6 +93734,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93525,6 +93762,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93550,6 +93790,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93575,6 +93818,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93600,6 +93846,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93625,6 +93874,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93650,6 +93902,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93675,6 +93930,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93700,6 +93958,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93725,6 +93986,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93750,6 +94014,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93775,6 +94042,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93800,6 +94070,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93825,6 +94098,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93850,6 +94126,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93875,6 +94154,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -93900,6 +94182,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du chemin relevé sur la carte de garde de la 5e, MyEdO/game#5702"

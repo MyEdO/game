@@ -36,6 +36,8 @@ const doc = document(
     merchantArchetype: ref('merchant').optional(),
     /** Service d'HÉBERGEMENT : son offre de couchage est celle du lieu, sinon celle de la scène liée (`placeServices`). */
     hebergement: z.literal(true).optional(),
+    /** Un établissement de cette sorte loge et nourrit sans note les compagnies de qui le tient (`logementDuLieu`). MyEdO/game#7616 */
+    nourritLesSiens: z.literal(true).optional(),
     /** Les couchages d'auberge par défaut d'un établissement de ce type d'hébergement, qui ne déclare pas les siens
      *  (`placeServices`). LDB 66 l.12-16, l.28 */
     couchages: couchagesDAubergeSchema.optional(),
@@ -101,6 +103,7 @@ const doc = document(
     detruiteALaPlace: { label: 'Détruite à la place', hint: 'Le joueur peut la détruire à la place d’une structure qu’un événement détruit' },
     siege: { label: 'Siège', hint: 'Qui tient un établissement de cette sorte en fonction dirige le lieu, tant que la condition y est vraie' },
     creanciers: { label: 'Créanciers', hint: 'Les créanciers au choix des héros qui empruntent sur le crédit d’un niveau', texte: { regime: 'designation' } },
+    nourritLesSiens: { label: 'Nourrit les siens', hint: 'Les compagnies de qui le tient y ont le gîte et le couvert sans payer' },
     geole: { label: 'Geôle', hint: 'Les prisonniers que garde un établissement de cette sorte' },
     affiche: { label: 'Affiche les primes', hint: 'Les mandats du lieu s’y prennent, chacun un contrat' },
     avisSous: { label: 'Avis réservés', hint: 'La condition pour prendre les avis placardés de sa ville' },

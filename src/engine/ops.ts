@@ -19,7 +19,7 @@ import type { RegleOptionnelleId } from './policy';
 import type { FabriqueDId } from './fabriqueDId';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
-import { RNG, RNG_FERME, type DiceSpec, rollDice, totalDuDe } from './dice';
+import { RNG, RNG_FERME, type DiceSpec, rollDice, moyenneDuDe } from './dice';
 import { bonus, caracDeProfil, effectiveChar, effectiveArmourAt } from './characteristics';
 import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
@@ -536,7 +536,7 @@ export function formulaExpectation(f: Formula, ref: Combatant, cat: Catalogue = 
 /** Le terme de jet à son espérance (`formulaExpectation`) : dé moyen, `{rolled}` 5,5, `{sl}`, une valeur liée relue
  *  et tout objet inconnu (formule malformée) 0 ; une définition `{tire, de}` vaut l'espérance de `de`. */
 function jetEspere(t: TermeDeJet): number {
-  if ('dice' in t) return totalDuDe(t.dice, t.dice.n * (t.dice.sides + 1) / 2);
+  if ('dice' in t) return moyenneDuDe(t.dice);
   if ('rolled' in t) return 5.5;
   return 0;
 }
@@ -2231,6 +2231,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.contexte ? { contexte: o.contexte } : {}), ...(o.illimite ? { illimite: true } : {}), ...(o.sens ? { sens: o.sens } : {}),
           ...(o.activite ? { activite: o.activite.id } : {}), ...(o.entreDeuxAventures ? { entreDeuxAventures: true } : {}),
           ...(o.sort ? { sort: o.sort.id } : {}), ...(o.competenceDeGain ? { competenceDeGain: true } : {}),
+          ...(o.cessible ? { cessible: true } : {}),
         } });
         appliquer(sansDuree(o), duree.scale === 'adventure' ? undefined : duree);
         break;
@@ -3272,7 +3273,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'vivresAssures': {
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
-        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, vivresAssures: true });
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, vivresAssures: { ...(o.etapes && { etapes: o.etapes }) } });
         appliquer(o, duree);
         break;
       }

@@ -39420,7 +39420,148 @@
        "faction": {
         "id": "maisonnee-du-negociant"
        }
-      }
+      },
+      "offres": [
+       {
+        "id": "ravitailler-le-cast-away",
+        "label": "Porter des marchandises au Cast Away",
+        "prix": {
+         "montant": {
+          "brass": 720
+         },
+         "payeur": "groupe"
+        },
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "giveTrapping",
+            "objet": {
+             "id": "marchandises"
+            },
+            "qty": 5,
+            "price": {
+             "brass": 72
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "giveTrapping",
+            "objet": {
+             "id": "marchandises"
+            },
+            "qty": 5,
+            "price": {
+             "brass": 72
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "giveTrapping",
+            "objet": {
+             "id": "marchandises"
+            },
+            "qty": 5,
+            "price": {
+             "brass": 72
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "giveTrapping",
+            "objet": {
+             "id": "marchandises"
+            },
+            "qty": 5,
+            "price": {
+             "brass": 72
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "setObjective",
+            "id": "ravitaillement-du-cast-away",
+            "titre": "Ravitailler le Cast Away",
+            "desc": "Porter vingt charges de marchandises au Cast Away, à une journée de marche de la Playa : la Maisonnée du négociant rend la caution de 3 couronnes d’or et en paie 2 de plus.",
+            "afterDays": 16,
+            "quand": {
+             "kind": "all",
+             "of": [
+              {
+               "kind": "hasItem",
+               "objet": {
+                "id": "marchandises"
+               },
+               "count": 20
+              },
+              {
+               "kind": "position",
+               "lieu": {
+                "lieu": {
+                 "id": "cast-away"
+                }
+               }
+              }
+             ]
+            },
+            "poseur": {
+             "faction": {
+              "id": "maisonnee-du-negociant"
+             }
+            },
+            "montantAuSolde": {
+             "brass": 1200
+            },
+            "auSolde": {
+             "kind": "sequence",
+             "etapes": [
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                 {
+                  "op": "payerEnObjets",
+                  "objet": {
+                   "id": "marchandises"
+                  },
+                  "count": 20
+                 }
+                ]
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "sessionEnd"
+               }
+              }
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "when": {
+         "kind": "always"
+        },
+        "refus": {
+         "texte": "Le Cast Away n’attend rien."
+        },
+        "exclusif": true
+       }
+      ]
      }
     ],
     "presences": [

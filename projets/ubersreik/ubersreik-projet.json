@@ -82462,6 +82462,9 @@
      "y": 32.1
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "motif": "lieu/chateau",
     "scene": {
      "id": "rencontre-roche-noire"
@@ -82707,6 +82710,9 @@
      "y": 42.2
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 4,
     "market": {
      "produits": [
@@ -83008,6 +83014,9 @@
      "y": 69.3
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 4,
     "market": {
      "produits": [
@@ -83186,7 +83195,12 @@
       "kind": {
        "id": "guilde"
       },
-      "label": "La Guilde des Marchands"
+      "label": "La Guilde des Marchands",
+      "tenant": {
+       "faction": {
+        "id": "guilde-des-marchands-d-ubersreik"
+       }
+      }
      },
      {
       "id": "bourse-aux-grains",
@@ -83265,6 +83279,13 @@
       "profil": "bande-havrebas",
       "faction": {
        "id": "clan-havrebas"
+      }
+     },
+     {
+      "label": "Le convoi de la Guilde des Marchands",
+      "profil": "convoi-de-la-guilde",
+      "faction": {
+       "id": "guilde-des-marchands-d-ubersreik"
       }
      }
     ],
@@ -84022,6 +84043,9 @@
      "y": 50.39
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 3,
     "motif": "lieu/chateau",
     "scene": {
@@ -84203,6 +84227,9 @@
      "y": 33.98
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 3,
     "motif": "lieu/ville",
     "scene": {
@@ -84569,6 +84596,15 @@
     "scene": {
      "id": "plateau-foret"
     },
+    "services": [
+     {
+      "id": "campement",
+      "kind": {
+       "id": "campement"
+      },
+      "label": "Le campement de la harde"
+     }
+    ],
     "presences": [
      "hommes-betes"
     ],
@@ -84817,6 +84853,9 @@
      "y": 52.64
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 4,
     "motif": "lieu/ville",
     "scene": {
@@ -85033,6 +85072,15 @@
     "scene": {
      "id": "plateau-montagne"
     },
+    "services": [
+     {
+      "id": "campement",
+      "kind": {
+       "id": "campement"
+      },
+      "label": "Le campement de la Mort Rampante"
+     }
+    ],
     "presences": [
      "gobelins-des-forets"
     ],
@@ -85070,6 +85118,9 @@
      "y": 81.05
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 3,
     "motif": "lieu/ville",
     "scene": {
@@ -87974,6 +88025,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88002,6 +88056,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88030,6 +88087,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88058,6 +88118,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88086,6 +88149,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88114,6 +88180,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88142,6 +88211,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88170,6 +88242,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88198,6 +88273,9 @@
      "barge-fluviale"
     ],
     "river": true,
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"

@@ -10,7 +10,7 @@
  * mutations passent par le tronc (`loadCargo`/`unloadCargo`/`transferCargo`) puis sont RE-PERSISTÉES sur
  * ces mêmes champs par `persistCarriersCargo` (patron `shipDamage.ts`).
  */
-import { membreParId, navireAmarreAilleurs, positionDuGroupe } from './compagnies';
+import { membreParId, navireAmarreAilleurs, positionDuGroupe, vueDeLaCompagnie } from './compagnies';
 import { porteurLocalise } from './monde/carrier';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
@@ -67,7 +67,7 @@ function possessionCarrier(s: Pick<CarrierStateSlice, 'party' | 'compagnies' | '
 }
 
 /** Possessions terrestres intactes qui suivent un propriétaire engagé au groupe (`avec-son-proprietaire`). */
-function partyLandPossessions(s: Pick<CarrierStateSlice, 'party' | 'possessions'>): Possession[] {
+export function partyLandPossessions(s: Pick<CarrierStateSlice, 'party' | 'possessions'>): Possession[] {
   const ownerIds = new Set(s.party.filter(heroInParty).map((h) => h.id));
   return s.possessions.filter((p) =>
     (p.nature === 'vehicule' || p.nature === 'bete') && !p.destroyed && ownerIds.has(p.ownerId) && p.location.kind === 'avec-son-proprietaire');
@@ -232,6 +232,10 @@ export function bulkCarriers(s: CarrierStateSlice, cat: Catalogue = catalogueDuP
 
 const mostFree = (list: CargoCarrier[]): CargoCarrier | undefined =>
   list.reduce<CargoCarrier | undefined>((best, c) => (!best || carrierFreeEnc(c) > carrierFreeEnc(best) ? c : best), undefined);
+
+/** L'état tel que le lit la compagnie qui se tient à la halle ouverte (`LandMarketState.compagnie`), celle du groupe à
+ *  défaut (`vueDeLaCompagnie`). PUR. MyEdO/game#7625 */
+export const vueDuMarche = (s: Jeu): Jeu => vueDeLaCompagnie(s, s.landMarket?.compagnie ?? s.compagnieDuGroupe);
 
 /** Porteur DE DÉFAUT d'un achat de cargaison (verrou 4 / décision 7) : navire de campagne s'il est accessible,
  *  sinon le véhicule terrestre le plus libre, sinon la bête de bât la plus libre. `undefined` = le groupe

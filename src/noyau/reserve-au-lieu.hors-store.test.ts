@@ -32,7 +32,7 @@ import { hasCondition } from '../engine/conditions';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { installerLeReserviste, refusDesSejoursDus, serviceDuLieu } from './lieuDeLaReserve';
+import { installerLeReserviste, noteDuJour, refusDesSejoursDus, serviceDuLieu } from './lieuDeLaReserve';
 import { niveauDe } from './developpement';
 import { refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -60,6 +60,7 @@ const GUERISON = [{ id: 'guerison', advances: 10, characteristic: 'intelligence'
 /** Les sortes d'établissement de la suite : un hébergement, et une échoppe qui ne loge personne. */
 const HEBERGEMENT = 'hebergement-de-test';
 const ECHOPPE = 'echoppe-de-test';
+const CASERNE = 'caserne-de-test';
 /** Un hébergement dont le niveau 1 sert une grande chambre. */
 const HEBERGEMENT_A_NIVEAUX = 'hebergement-a-niveaux-de-test';
 /** Une maladie de fixture sans incubation dont le Test quotidien de Résistance, à la Difficulté `difficulty`, est sans
@@ -84,6 +85,7 @@ const CATALOGUE = catalogueAvec({
       niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { rest: { quality: 'grande' } }, source: SOURCE }],
     },
     { id: ECHOPPE, type: 'lieux-services', label: 'Échoppe de test' },
+    { id: CASERNE, type: 'lieux-services', label: 'Caserne de test', nourritLesSiens: true },
   ],
   'maladies.json': [maladieATestQuotidien('maladie-difficile-de-test', 'difficile'), maladieATestQuotidien('maladie-tres-difficile-de-test', 'tresDifficile')],
 });
@@ -187,7 +189,7 @@ const dureeDe = (h: Combatant) => h.diseases![0].minutesLeft;
 const extenue = (h: Combatant) => (h.conditions ?? []).find((c) => c.id === 'extenue')?.value ?? 0;
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
 const dernier = (banc: Banc) => banc.getState().refus?.raison;
-const qualiteServie = (s: Pick<Jeu, 'compagnies' | 'worldMap' | 'entreprises'>, id: string) => {
+const qualiteServie = (s: Jeu, id: string) => {
   const m = reserveDuHeros(s, id)!.membre;
   return serviceDuLieu(m.heros, m.lieu!.noeud, { ...s, catalogue: CATALOGUE }).nuit.quality;
 };
@@ -982,8 +984,21 @@ const AUBERGE = etablissement('auberge', { couchages: [couchage('chambre', 20), 
 describe('la note d’un établissement payant (LDB 66 l.12-16, MyEdO/game#5906)', () => {
   it('le membre loge à son couchage sous toit le moins cher et prend le repas offert', () => {
     const carte = carteDeTest([AUBERGE, etablissement('chambre-bon-marche', { couchages: [couchage('chambre', 2), couchage('commune', 8)] })]);
-    expect(serviceDuLieu(hero('m'), a('auberge'), { worldMap: carte, entreprises: {}, catalogue: CATALOGUE })).toMatchObject({ couchage: 'commune', pitance: 'repas' });
-    expect(serviceDuLieu(hero('m'), a('chambre-bon-marche'), { worldMap: carte, entreprises: {}, catalogue: CATALOGUE }).couchage).toBe('chambre-1');
+    const etat = { ...bancALaReserve([], [hero('m')], carte).getState(), catalogue: CATALOGUE };
+    expect(serviceDuLieu(hero('m'), a('auberge'), etat)).toMatchObject({ couchage: 'commune', pitance: 'repas' });
+    expect(serviceDuLieu(hero('m'), a('chambre-bon-marche'), etat).couchage).toBe('chambre-1');
+  });
+
+  it('une caserne loge et nourrit sans rien prendre les hommes de qui la tient, et eux seuls (MyEdO/game#7616)', () => {
+    const banc = bancALaReserve([], [hero('m')], carteDeTest([AUBERGE, etablissement('caserne', undefined, undefined, CASERNE)]));
+    const [c] = banc.getState().compagnies;
+    const service = (tenant: IdDeCompagnie) => {
+      banc.setState({ tenants: { [cleDuNoeud(a('caserne'))]: { compagnie: { id: tenant } } } });
+      const { nuit, couchage, pitance } = serviceDuLieu(hero('m'), a('caserne'), banc.getState());
+      return { offerte: !!nuit.offerte, couchage, pitance, note: noteDuJour(hero('m'), a('caserne'), banc.getState()) };
+    };
+    expect(service(c.id)).toEqual({ offerte: true, couchage: 'maison', pitance: 'maison', note: 0 });
+    expect(service('une-autre-compagnie' as IdDeCompagnie)).toMatchObject({ offerte: false, couchage: null, pitance: null });
   });
 
   it('le membre de la réserve du groupe paie sa pitance et sa nuit de sa seule bourse : aucun débit sur le groupe engagé', () => {

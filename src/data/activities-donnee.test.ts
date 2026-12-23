@@ -12,13 +12,13 @@ import { walkFlow } from '../engine/flowCore';
 import type { SLTier } from '../engine/tests';
 import { ACTIVITIES, byId, rangeesDesSites, regles } from './index';
 
-const CONTEXTS: ActivityContext[] = ['interlude', 'voyage', 'mer', 'bataille', 'bataille-round', 'auberge'];
+const CONTEXTS: ActivityContext[] = ['interlude', 'voyage', 'mer', 'bataille', 'bataille-round', 'auberge', 'convoi'];
 
 /** L'Activité porte-t-elle une issue que le moteur sait jouer ? (issue de Personnage, d'Étape ou de
- *  Scène de bataille — `sceneKind`/`grantsFlag` sont résolus par `massBattleFlow` ; effet du Flow d'une entrée d'offre.) */
+ *  Scène de bataille — `sceneKind`/`grantsFlag` sont résolus par `massBattleFlow` ; effet du Flow d'une entrée d'offre ; part d'un convoi, lue par `besoinsDeLaCargaison`.) */
 function produitQuelqueChose(def: ActivityDef): boolean {
   if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'effet' ? 'stop' : undefined));
-  return !!(def.resolver || def.onSuccess?.length || def.outcomes?.length || def.stageOutcome || def.sceneKind || def.grantsFlag);
+  return !!(def.resolver || def.onSuccess?.length || def.outcomes?.length || def.stageOutcome || def.sceneKind || def.grantsFlag || def.convoi);
 }
 
 describe('catalogue d’Activités livré', () => {

@@ -1,7 +1,7 @@
 /**
- * Foyer COQUE — vocabulaire UNIQUE des Dégâts/soins de coque (MSRC 7, MDG 13-15) : les Dégâts de
- * coque RAW sont des valeurs FINALES (bélier, échouage, collision, réparation temporaire) — jamais
- * mitigées par BE/PA, `ignoreTB`/`ignoreAP` du GameOp `wounds` (LDB 18) l'expriment directement.
+ * Foyer COQUE — vocabulaire UNIQUE des Dégâts/soins de coque (MSRC 7, MDG 13-15) : les Dégâts reçus (bélier,
+ * échouage, collision, réparation temporaire) se déduisent du BE et des PA de la coque par l'op `wounds`.
+ * MSRC 07 l.46 ; MDG 12 l.58
  *
  * SOURCE UNIQUE de la coque : `state.vessel.wounds` (#296). Le Combattant-coque de trajet
  * (`travelPlan.vehicle`) reste une COPIE DE TRAVAIL nécessaire à `applyOps` (langue unique des effets)
@@ -14,11 +14,11 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
 import { appliquerLesOps, type OpsCtx } from '../../engine/ops';
 
-/** Inflige `amount` Dégâts de coque (valeur finale, ignore BE+PA) au Combattant-coque. Mute `hull` en
+/** Inflige `amount` Dégâts, BE et PA de la coque déduits, au Combattant-coque. MSRC 07 l.46 ; MDG 12 l.58. Mute `hull` en
  *  place ; renvoie le journal `applyOps`, ses faits sous la source de `lot` (`sourceDuLot`). */
 export function damageHull(hull: Combatant, amount: number, lot: Pick<OpsCtx, 'idNeuf' | 'label' | 'source'>): EntreeDuJournal[] {
   if (amount <= 0) return [];
-  return appliquerLesOps(hull, [{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }], { ...lot, auteurId: null });
+  return appliquerLesOps(hull, [{ op: 'wounds', amount, ignoreTB: false, ignoreAP: false }], { ...lot, auteurId: null });
 }
 
 /** Restaure `amount` Blessures de coque (plafonné au max) au Combattant-coque. Mute `hull` en place ;

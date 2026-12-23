@@ -117,6 +117,8 @@ export interface MapPlace extends ChampsDAmarrage {
    *  offre des opportunités de commerce de cargaison (achat/vente/rumeurs). Colonne Produits,
    *  éditable par l'auteur ; la Taille et la Richesse sont celles du lieu en jeu (`marcheDuLieu`). */
   market?: MarcheDAuteur;
+  /** Le droit que la ville lève à ses portes (`peagesDuTrajet`). EDOC 05 l.240 */
+  octroi?: z.output<typeof mapPlaceSchema>['octroi'];
   /** SERVICES EXTENSIBLES du lieu au-delà du port et du marché (#343) — auberge/temple/forgeron/guilde…,
    *  `kind` désigne une entrée du catalogue `lieux-services.json`. Port et marché NE sont PAS dupliqués ici : ils
    *  gardent leur propre champ riche (`port`/`market`) et `placeServices` les compose avec ceux-ci en

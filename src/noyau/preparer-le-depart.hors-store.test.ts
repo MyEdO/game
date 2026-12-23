@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
 import { fromBrass, toBrass } from '../engine/money';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
@@ -88,6 +89,20 @@ describe('Préparer le départ (MyEdO/game#5602)', () => {
     }
     s().fenetreChoisir('preparatifs', 'poste', null);
     expect(depart().recrutement).toBeNull();
+  });
+
+  it('un convoi à livrer montre sa cargaison, et combien de gardes sa valeur demande (LDB 75 l.17-23)', () => {
+    expect([depart().cargaison, depart().postes.some((p) => p.requis !== undefined)]).toEqual([null, false]);
+    const quand = { kind: 'all', of: [{ kind: 'hasItem', objet: { id: 'marchandises' } }, { kind: 'position', lieu: { lieu: { id: FORT } } }] };
+    const ballot = { ...itemFromTrappingById('marchandises', idsDeTest)!, valeurDeMarche: fromBrass(12_000) };
+    banc.setState({
+      objectives: [{ id: 'livraison', titre: 'Livrer.', text: 'Livrer.', quand, porteur: { compagnie: s().compagnieDuGroupe } } as never],
+      party: s().party.map((h) => ({ ...h, items: [...(h.items ?? []), ballot] })),
+    });
+    const { cargaison, postes } = depart();
+    expect([cargaison?.vers, toBrass(cargaison!.valeur)]).toEqual([['Fort'], 12_000]);
+    const garde = garanti(postes.find((p) => p.requis !== undefined), 'garde', 'poste de convoi');
+    expect(garde.requis).toBeGreaterThan(garde.qui.length);
   });
 
   it('sans auberge ni tableau, aucun poste ne se recrute', () => {

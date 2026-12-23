@@ -21,9 +21,9 @@ type FicheDeRecrue = Extract<Recrue, { fiche: unknown }>['fiche'];
 const creatures = (n: number, ref: FicheDeRecrue['ref'], carrieres?: NonNullable<FicheDeRecrue['parcours']>['carrieres']): Recrue[] =>
   Array.from({ length: n }, () => ({ fiche: carrieres ? { ref, parcours: { carrieres } } : { ref } }));
 
-/** `n` recrues de la carrière `carriere`, engagées sans budget. */
-const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere']): Recrue[] =>
-  Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }));
+/** `n` recrues de la carrière `carriere`, engagées avec `or` couronnes, sans le sou par défaut. */
+const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere'], or = 0): Recrue[] =>
+  Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: or, silver: 0, brass: 0 } } }));
 
 /** Un profil des compagnies de départ, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée
  *  de `portee` km, par défaut d'un kilomètre, la traversée de la ville, huit heures de marche par jour, un repli sous la
@@ -68,7 +68,9 @@ const PROFILS_DE_LA_VILLE: ProfilsDeCompagnie = {
  *  brigands, les gobelins de la Mort Rampante, la harde ; la garnison d'un seigneur ou de l'armée, de six, huit ou douze
  *  soldats là où le livre en compte deux cents au plus, trois à quatre cents, ou mille (BI, « La province d'Ubersreik », table
  *  des garnisons) ; les veneurs du graf Steirlich, qui chassent les bandits sur ses terres (BI, « Les Duchés de Grauwerk et
- *  de Karstadt ») ; un bélier au régiment et à la forte garnison. Valeur d'adaptation MyEdO/game#7553, MyEdO/game#7632 */
+ *  de Karstadt ») ; un bélier au régiment et à la forte garnison ; le convoi de la Guilde des Marchands (BI, « La Guilde des
+ *  Marchands »), un marchand à quarante couronnes, un muletier et deux gardes, sur un chariot léger. Valeur d'adaptation
+ *  MyEdO/game#7553, MyEdO/game#7632, MyEdO/game#7625 */
 const PROFILS_DU_DUCHE: ProfilsDeCompagnie = {
   'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier'), PORTEE.route),
   garnison: profil(GARDIEN, recrues(6, 'soldat'), PORTEE.fief),
@@ -77,6 +79,7 @@ const PROFILS_DU_DUCHE: ProfilsDeCompagnie = {
   veneurs: profil(CHASSEUR, [...recrues(3, 'garde-chasse'), ...recrues(2, 'soldat')], PORTEE.route),
   brigands: profil(BRIGAND, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')], PORTEE.route),
   gobelins: profil(CHASSEUR, creatures(6, 'gobelin-des-forets'), PORTEE.route),
+  'convoi-de-la-guilde': { ...profil({ commercer: 1 }, [...recrues(1, 'marchand', 40), ...recrues(1, 'muletier'), ...recrues(2, 'soldat')], PORTEE.route), vehicules: ['chariot-leger'] },
   harde: profil(GARDIEN, [...creatures(1, 'chamane-brey'), ...creatures(2, 'gor'), ...creatures(3, 'ungor')], PORTEE.fief),
 };
 
@@ -108,6 +111,7 @@ const LEVEES_DU_DUCHE: NonNullable<ReglageDuTour['levees']> = {
   'maison-bruner': { profil: 'forte-garnison', label: 'Levée des von Bruner', rythme: { semaines: 2 }, plafond: 3 },
   'maison-schluessel': { profil: 'garnison', label: 'Levée des von Schluessel', rythme: { semaines: 2 }, plafond: 2 },
   'maison-schadelfaust': { profil: 'garnison', label: 'Levée des Schadelfaust', rythme: { semaines: 2 }, plafond: 2 },
+  'guilde-des-marchands-d-ubersreik': { profil: 'convoi-de-la-guilde', label: 'Convoi de la Guilde des Marchands', rythme: { semaines: 2 }, plafond: 2 },
   bandits: { profil: 'brigands', label: 'Levée des brigands', rythme: { semaines: 1 }, plafond: 3 },
   'gobelins-des-forets': { profil: 'gobelins', label: 'Levée de la Mort Rampante', rythme: { semaines: 1 }, plafond: 3 },
   'hommes-betes': { profil: 'harde', label: 'Levée de la harde', rythme: { semaines: 1 }, plafond: 1 },

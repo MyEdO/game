@@ -775,7 +775,7 @@ function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
 
 /** Le mode `m` d'un trajet en clair : son nom, ses jours de route, les vivres qui y manquent et le prix de son passage. */
 export const libelleDuMode = (m: TrajetEnVue['modes'][number]): string =>
-  [m.jours === null ? m.mode.nom : t('ecran.carte.mode', { mode: m.mode.nom, jours: m.jours }), ...(m.jours !== null && m.vivres !== null ? [t('wm.vivres', { dispo: m.vivres, requis: m.jours })] : []), ...(m.prix ? [formatMoney(m.prix)] : [])].join(' · ');
+  [m.jours === null ? m.mode.nom : t('ecran.carte.mode', { mode: m.mode.nom, jours: m.jours }), ...(m.jours !== null && m.vivres !== null ? [t('wm.vivres', { dispo: m.vivres, requis: m.jours })] : []), ...(m.prix ? [formatMoney(m.prix)] : []), ...(m.contourne ? [t('ecran.carte.contourne')] : [])].join(' · ');
 
 /** Le départ d'un trajet, un choix (`id` : la route) titré de sa longueur : chacun de ses modes (`libelleDuMode`), pressé
  *  quand son ordre est déjà donné, fermé avec sa raison (`trajetEnEntite`), puis le guet de sa route ; au kit, le lieu où
@@ -1500,7 +1500,7 @@ function annoncesDeLEtape(etat: Jeu & { readonly catalogue?: Catalogue }, cle: s
   const e = pc?.participants[pc.cursor];
   if (cle !== 'cascade' || !e) return [];
   const vapeur = e.kind === 'mer-fuite-de-vapeur';
-  const navigation = vapeur || e.kind === 'fleuveChoixDObstacle' || e.kind === 'fleuvePerilNavigation' || e.kind === 'fleuveDetectionDePeril';
+  const navigation = vapeur || e.kind === 'fleuveChoixDObstacle' || e.kind === 'fleuvePerilNavigation' || e.kind === 'fleuveDetectionDePeril' || e.kind === 'fleuveManoeuvreDEcluse';
   const ref = e.stake && 'key' in e.stake ? e.stake : undefined;
   const enjeu = ref && (navigation || ref.key.dataset === 'flux')
     && (!e.actorId || porteurEnVue(etat, e.actorId))
@@ -1599,8 +1599,8 @@ function depart(p: Projection, cat: Catalogue): Element[] {
   const d = p.depart;
   if (!d) return [];
   const { argent, epargner } = d;
-  const montant = (garde: 'passages' | 'auberges' | 'epargne') => puce(garde, t(`ecran.preparatifs.${garde}`), formatMoney(argent[garde]));
-  const du = (frais: 'passages' | 'auberges') => (toBrass(argent[frais]) > 0 ? [montant(frais)] : []);
+  const montant = (garde: 'passages' | 'peages' | 'auberges' | 'epargne') => puce(garde, t(`ecran.preparatifs.${garde}`), formatMoney(argent[garde]));
+  const du = (frais: 'passages' | 'peages' | 'auberges') => (toBrass(argent[frais]) > 0 ? [montant(frais)] : []);
   return [
     ligne('depart/date', jourImperial(p.temps.date)),
     ligne('depart/vers', t('ecran.preparatifs.vers', { lieu: d.vers })),
@@ -1614,15 +1614,21 @@ function depart(p: Projection, cat: Catalogue): Element[] {
       ], x.present >= x.requis ? 'reussite' : x.necessaire ? 'alerte' : 'neutre'),
       icone: x.icone,
     })),
+    ...(d.cargaison ? [entite('cargaison', t('ecran.preparatifs.cargaison'), [
+      ...(d.cargaison.vers.length ? [ligne('usage', t('ecran.preparatifs.aLivrer', { lieux: d.cargaison.vers.join(', ') }))] : []),
+      puce('charge', t('ecran.marche.charge'), t('ecran.marche.enc', { enc: d.cargaison.enc })),
+      puce('valeur', t('ecran.preparatifs.valeur'), formatMoney(d.cargaison.valeur)),
+    ])] : []),
     ...d.postes.map((x) => entite(`poste/${x.activite?.id ?? 'route'}`, x.activite?.nom ?? t('ecran.preparatifs.trouverLaRoute'), [
-      x.qui.length ? ligne('qui', x.fauteDeVivres ? t('ecran.preparatifs.fauteDeVivres', { qui: x.qui.join(', ') }) : x.qui.join(', ')) : ligne('qui', t('ecran.preparatifs.personne'), 'alerte'),
+      ...(x.requis === undefined ? [] : [puce('compte', t('ecran.preparatifs.presents'), t('ecran.preparatifs.compte', { present: x.qui.length, requis: x.requis }))]),
+      x.qui.length ? ligne('qui', x.fauteDeVivres ? t('ecran.preparatifs.fauteDeVivres', { qui: x.qui.join(', ') }) : x.qui.join(', ')) : ligne('qui', t(x.requis === undefined ? 'ecran.preparatifs.personne' : 'ecran.preparatifs.aucun'), 'alerte'),
       ...(x.recruter ? [boutonDeGeste('recruter', t('ecran.preparatifs.recruter'), x.recruter, null)] : []),
-    ], x.qui.length ? 'neutre' : 'alerte')),
+    ], x.qui.length >= (x.requis ?? 1) ? 'neutre' : 'alerte')),
     ...(d.recrutement ? recrutement(d.recrutement, cat) : []),
     ...(d.vivres ? [ligne('depart/vivres', t(d.vivres.jours > 1 ? 'ecran.preparatifs.vivresPour' : d.vivres.jours === 1 ? 'ecran.preparatifs.vivresPourUn' : 'ecran.preparatifs.sansVivres', d.vivres), 'alerte')] : []),
     entite('argent', t('ecran.preparatifs.argent'), [
       puce('bourse', t('ecran.bourse'), formatMoney(argent.bourse)),
-      ...du('passages'), ...du('auberges'), montant('epargne'),
+      ...du('passages'), ...du('peages'), ...du('auberges'), montant('epargne'),
       ...(epargner.moins ? [boutonDeGeste('moins', t('ecran.preparatifs.garderMoins'), epargner.moins, null)] : []),
       ...(epargner.plus ? [boutonDeGeste('plus', t('ecran.preparatifs.garderPlus'), epargner.plus, null)] : []),
     ]),

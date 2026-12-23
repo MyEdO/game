@@ -1,8 +1,9 @@
 import { nommerChamps } from '../grammaire/meta';
-/** MSRC 7 l.119-166 */
+/** MSRC 7 l.119-166 ; MSRC 06 l.69-91 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { sourceRefSchema, tirageSchema } from '../grammaire/valeurs';
+import { ecluseSchema } from '../grammaire/ecluse';
 import { marquerCollection, marqueDeListe } from '../grammaire/collection-cle';
 
 export const file = 'river-perils.json';
@@ -17,7 +18,7 @@ const doc = document(
       nommerChamps(z.strictObject({
         id: z.string(),
         label: z.string(),
-        kind: z.enum(['navigation', 'obstacle', 'perception']),
+        kind: z.enum(['navigation', 'obstacle', 'perception', 'ecluse']),
         /** Débris (l.125) : Test de Navigation raté → `hullHits` coups à la coque. */
         onFail: nommerChamps(z.strictObject({ hullHits: z.number(), damagePerHit: z.number() }), { hullHits: { label: 'Coups à la coque' }, damagePerHit: { label: 'Dégâts par coup' } }).optional(),
         /** Barrage (l.128) : Endurance/Blessures tirées, bélier +`ramDamage`. */
@@ -45,6 +46,8 @@ const doc = document(
           echouageChancePct: { label: 'Risque d’échouage (%)' },
         })
           .optional(),
+        /** Écluse : posée par le nombre d'écluses de sa route (`MapRoute.ecluses`), jamais par un tirage. */
+        ecluse: ecluseSchema.optional(),
         ref: z.string(),
         source: sourceRefSchema,
       }), {
@@ -55,6 +58,7 @@ const doc = document(
         obstacle: { label: 'Obstacle' },
         clear: { label: 'Dégagement' },
         onHit: { label: 'À l’impact' },
+        ecluse: { label: 'Écluse' },
         ref: { label: 'Référence' },
         source: { label: 'Source' },
       }),
@@ -70,7 +74,7 @@ const doc = document(
     marqueDeListe<{ id: string }>('id'),
   ),
   },
-  { perils: { label: 'Dangers fluviaux', hint: 'Catalogue des dangers (Débris/Barrage/Rochers/Eaux peu profondes)' } },
+  { perils: { label: 'Dangers fluviaux', hint: 'Catalogue des dangers (Débris/Barrage/Rochers/Eaux peu profondes/Écluse)' } },
   {
     edit: { niche: { categories: { riverPerils: 'perils' } } },
   },

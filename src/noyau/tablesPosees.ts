@@ -8,6 +8,7 @@
  * Module FEUILLE : il n'importe que des types — les listes de clés des modules comprises, lues par
  * `typeof` —, si bien que tout lecteur du socle peut le lire sans cycle d'évaluation.
  */
+import type { IdDeCompagnie } from './designations';
 import type { Get, Set } from './flowTypes';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
@@ -95,7 +96,7 @@ export interface Departage {
 /** Le générateur d'un étal, et ce qui le suit une fois posé. */
 export interface EntreeDEtal {
   gen: EtalGenerateur;
-  apres?: (get: Get, set: Set) => void;
+  apres?: (get: Get, set: Set, compagnie: IdDeCompagnie) => void;
 }
 
 /** Les clés de CODE d'une table fermée : l'union des listes `as const` que ses modules déclarent, chacun

@@ -58,7 +58,7 @@ import {
   type HealMode,
 } from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
-import { COND, pionsRetirables, retirerLEtat, stacks } from '../engine/conditions';
+import { COND, pionsRetirables, removeActiveEffects, retirerLEtat, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { extendedTestSteps, isDoubleRoll, type EchecSansJet, type JetPose } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -122,7 +122,16 @@ import { ecrireActeur, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { tenuParUnHumain } from './sieges';
-import { ecrireLEtatDEtape, metaDesVoyageurs, postesDeLaRoute, trajetDEtape, voyageursDuMeta, type TrajetDEtape } from './voyageursDuTrajet';
+import {
+  ecrireLEtatDEtape,
+  joursANourrir,
+  marcheursDe,
+  metaDesVoyageurs,
+  postesDeLaRoute,
+  trajetDEtape,
+  voyageursDuMeta,
+  type TrajetDEtape,
+} from './voyageursDuTrajet';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
@@ -714,7 +723,7 @@ const ravitaillesApres = (ravitailles: StageContext['ravitailles'], vivants: rea
   })),
 });
 
-/** Gâte les vivres des `voyageurs` : leurs rations se perdent, hors celles du fourrage de l'Étape (`ravitailles`), leurs postes
+/** Gâte les vivres des `voyageurs` : leurs rations se perdent, hors celles du fourrage de l'Étape (`ravitailles`), et leurs vivres assurés, leurs postes
  *  se redonnent sans vivres (`postesDeLaRoute`), et leur Faim se teste à la fin de chaque Étape (`epreuvesDeFaimDeLEtape`).
  *  Lustria 83 l.119 ; MyEdO/game#7616 */
 export function gaterLesVivres(get: Get, set: Set, voyageurs: VoyageursDuTrajet, source: SourceDuFait | undefined): Applique {
@@ -724,9 +733,11 @@ export function gaterLesVivres(get: Get, set: Set, voyageurs: VoyageursDuTrajet,
   for (const h of voyageursEnRoute(get(), voyageurs)) {
     const gatees = (h.items ?? []).filter((i) => isRation(i) && !ravitailles[h.id]?.includes(i.uid));
     if (gatees.length) retirerLesUnites(h, Object.fromEntries(gatees.map((i) => [i.uid, unitesDeLObjet(i)])), pertes, source, catalogue);
+    removeActiveEffects(h, (e) => e.vivresAssures !== undefined, pertes, catalogue);
   }
-  const { routeId } = garanti(trajetDEtape(get(), voyageurs), 'vivresGates', 'trajet en cours');
-  const postes = postesDeLaRoute(get(), voyageurs, routeId, Infinity);
+  const { routeId, etapes } = garanti(trajetDEtape(get(), voyageurs), 'vivresGates', 'trajet en cours');
+  const aNourrir = joursANourrir(get(), marcheursDe(get(), voyageurs), [{ route: { id: routeId }, jours: Infinity, etapes }]);
+  const postes = postesDeLaRoute(get(), voyageurs, routeId, aNourrir);
   ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, vivresGates: true, postes }));
   set(touchActors(get()));
   return pertes;
@@ -734,7 +745,7 @@ export function gaterLesVivres(get: Get, set: Set, voyageurs: VoyageursDuTrajet,
 
 /** Les Tests de Faim de la fin de l'Étape en cours des `voyageurs` : un par héros en route que le fourrage de l'Étape n'a pas
  *  ravitaillé, que le Talent d'un des siens ne nourrit pas (`nourrisDuJour`), et dont le sac est vide, si les vivres ont
- *  gâté, ou qui n'a pas mangé, si l'Étape résume ses journées (`etapeResumee`). Lustria 83 l.17, l.119 */
+ *  gâté, ou qui n'a pas mangé, si l'Étape résume ses journées (`etapeResumee`). Lustria 83 l.17, l.119 ; Lustria 88 l.60 */
 export function epreuvesDeFaimDeLEtape(get: Get, voyageurs: VoyageursDuTrajet): BuiltCascadeStep[] {
   const s = get();
   const { catalogue: cat } = s;
@@ -748,7 +759,7 @@ export function epreuvesDeFaimDeLEtape(get: Get, voyageurs: VoyageursDuTrajet): 
   const aFaim = trajet.vivresGates ? (h: Combatant) => !joursDeVivres(h, cat) : isStarving;
   const demunis = enRoute.filter((h) => !stage.ravitailles[h.id] && aFaim(h));
   const nourris = nourrisDuJour(s, voyageurs === 'groupe' ? s.compagnieDuGroupe : voyageurs.compagnie, enRoute, jourDeLEffort, demunis);
-  const dus = demunis.filter((h) => !nourris.has(h.id)).map((h) => testDeFaim(s, h, jour));
+  const dus = demunis.filter((h) => !nourris.has(h.id)).map((h) => ({ ...testDeFaim(s, h, jour), ...(trajet.vivresGates ? { contexte: 'rencontreDExpedition' as const } : {}) }));
   return nightBands(deferredUpkeepSteps(s, dus, stage.index * enRoute.length, cat), get);
 }
 

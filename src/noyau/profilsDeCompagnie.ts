@@ -53,6 +53,8 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   /** Les engins de siège avec lesquels la compagnie est posée ou levée (`poserUneCompagnie`, `noyau/tourDeCampagne.ts`) ;
    *  absent : aucun. MyEdO/game#7632 */
   engins?: readonly IdDuJeu<'engin', L>[];
+  /** Les véhicules avec lesquels elle l'est aussi, où charger ses cargaisons ; absent : aucun. MyEdO/game#7625 */
+  vehicules?: readonly IdDuJeu<'vehicle', L>[];
   /** Absent : la compagnie tient à chaque tour de campagne. Les ordres que l'IA lui donne (`ordreDeLIA`,
    *  `noyau/tourDeCampagne.ts`) : le poids de chacun de ses buts hors `replier`, sa portée en km, l'allure de ses marches,
    *  en heures de route par jour (absente : la base de la carte), et la fraction de son effectif sous laquelle ses vivants
@@ -115,15 +117,17 @@ function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): Rai
 
 /** Ce qui refuse le profil `p` sous `cat` sur la carte `carte` : une recrue refusée (`refusDeLaRecrue`), un effectif non
  *  entier, nul ou au-delà de ses recrues, chacune une place, une période non entière ou non positive, un terme de récompense
- *  refusé (`refusDuTermeDeBareme`), un engin inconnu, des ordres refusés (`refusDesOrdres`), ou, la carte connue, une allure qu'elle refuse
+ *  refusé (`refusDuTermeDeBareme`), un engin ou un véhicule inconnus, des ordres refusés (`refusDesOrdres`), ou, la carte connue, une allure qu'elle refuse
  *  (`allureRefusee`) ; `null` s'il est admis. */
 export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue, carte: WorldMap | null): RaisonDuRefus | null {
   const allure = p.ordres?.heuresParJour;
   const enginInconnu = p.engins?.find((id) => !entreeDe('siegeEngines', id, cat));
+  const vehiculeInconnu = p.vehicules?.find((id) => !entreeDe('vehicles', id, cat));
   return refusDesRecrues(p, [cat, versionDesDatasets()], () => p.recrues.map((r) => refusDeLaRecrue(r, cat)).find((refus) => refus !== null) ?? null)
     ?? (Number.isInteger(p.effectif) && p.effectif >= 1 && p.effectif <= p.recrues.length ? null : { motif: 'profilEffectif', recrues: p.recrues.length, effectif: p.effectif })
     ?? (Number.isInteger(p.periode) && p.periode > 0 ? null : { motif: 'profilPeriode', periode: p.periode })
     ?? (enginInconnu === undefined ? null : { motif: 'enginInconnu' as const, id: enginInconnu })
+    ?? (vehiculeInconnu === undefined ? null : { motif: 'vehiculeInconnu' as const, id: vehiculeInconnu })
     ?? refusDuTermeDeBareme(p.recompense)
     ?? (p.ordres ? refusDesOrdres(p.ordres) : null)
     ?? (allure !== undefined && carte !== null && allureRefusee(allure, carte) ? { motif: 'ordresAllure', heures: allure } : null);

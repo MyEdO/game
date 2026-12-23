@@ -7,17 +7,18 @@ import { abriTrouve, activitesDEtape, stageAssignmentFromRoles } from '../engine
 import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { isOutOfAction } from '../engine/conditions';
-import { aCourtDeVivres } from '../engine/provisions';
+import { aCourtDeVivres, etapesAssurees } from '../engine/provisions';
 import { abriterDeLExposition, fixerLEcheanceDExposition } from '../engine/exposure';
 import { temperatureDef, weatherCondition } from '../engine/travelStages';
-import type { Combatant } from '../engine/types';
+import type { Combatant, ContexteDeTest, ReverseQuery } from '../engine/types';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { compagnieDeLaPlace, effectifDesVoyageurs, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
 import { betesHorsRencontre } from './monde/combatants';
-import type { Jeu } from './etat';
-import { profilDeVoyageDeLaRoute } from './worldMap';
+import type { EtatDeJeu, Jeu } from './etat';
+import { etapeResumee, profilDeVoyageDeLaRoute, type MapRoute } from './worldMap';
 import type { TrajetDuTour } from './tourDeCampagne';
 import type { PatchDeFlux, Set } from './flowTypes';
 import type { CascadeStepMeta } from './pendings';
@@ -49,6 +50,31 @@ export function voyageursDuHeros(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus'
   const place = s.tourDeCampagne ? placeDuHeros(s, heroId) : undefined;
   return place ? { compagnie: compagnieDeLaPlace(s, place) } : 'groupe';
 }
+
+/** Les compagnons de route du héros `heroId`, lui compris (`voyageursDuHeros`) ; aucun à qui n'en est pas. */
+function alliesDuTesteur(s: EtatDeJeu, heroId: string): readonly Combatant[] {
+  const siens = effectifDesVoyageurs(s, voyageursDuHeros(s, heroId));
+  return siens.some((h) => h.id === heroId) ? siens : [];
+}
+
+/** Le Test de `heroId` au `contexte` naît-il d'une rencontre d'expédition : hors combat, sur une route qui résume ses
+ *  Étapes (`etapeResumee`), celui de l'Empoisonnement, ou la Contraction (`maladieDeFinDeCombat`) qui suit, dans la cascade
+ *  ouverte, le tirage d'une table de rencontre. Lustria 83 l.118, l.125, l.128 ; Lustria 88 l.60 */
+function suitUneRencontre(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, heroId: string, contexte: ContexteDeTest | undefined): boolean {
+  if (s.battle || (contexte !== 'contraction' && contexte !== 'poison')) return false;
+  const cat = catalogueDu(s);
+  const trajet = trajetDEtape(s, voyageursDuHeros(s, heroId));
+  if (!trajet || !etapeResumee(s.worldMap, trajet.routeId, cat)) return false;
+  const { pendingCascade: p } = s;
+  return contexte === 'poison' || (p?.participants[p.cursor]?.kind === 'maladieDeFinDeCombat' && p.participants.slice(0, p.cursor)
+    .some((st) => st.table?.result && entreeDe('effectTables', st.table.tableId, cat)?.nature === 'rencontre'));
+}
+
+/** Ce que l'état dit d'un Test de `heroId` au `contexte` à ses jetons d'inversion : ses compagnons (`alliesDuTesteur`), et s'il
+ *  suit une rencontre (`suitUneRencontre`). Lustria 88 l.60 */
+export const requeteDuTesteur = (s: EtatDeJeu & Partial<CatalogueDeLaPartie>, heroId: string, contexte: ContexteDeTest | undefined): Pick<ReverseQuery, 'allies' | 'suiteDeRencontre'> => ({
+  allies: () => alliesDuTesteur(s, heroId), ...(suitUneRencontre(s, heroId, contexte) ? { suiteDeRencontre: true } : {}),
+});
 
 /** Le patch qui passe l'état des Étapes des `voyageurs` par `changer`, sur `travelPlan` ou sur leur `TrajetDuTour`. */
 function avecLEtatDEtape(s: Jeu, voyageurs: VoyageursDuTrajet, changer: (e: EtatDEtape) => EtatDEtape): PatchDeFlux {
@@ -119,21 +145,39 @@ export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: numb
 export const maladiesAuDepart = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): string[] =>
   [...effectifDesVoyageurs(s, voyageurs), ...betesHorsRencontre(s, voyageurs)].flatMap((h) => (h.diseases ?? []).map((d) => cleDeMaladieDeVoyage(h.id, d.id)));
 
-/** Le poste de chaque marcheur des `voyageurs` sur la route `route`, dont il reste `jours` jours, parmi les Activités de son
+/** Les jours du chemin `troncons` que les sacs des `membres` nourrissent, hors de ceux que leurs vivres assurés couvrent : en
+ *  expédition (`etapeResumee`), tant d'Étapes (`etapesAssurees`) ; ailleurs, tous. PUR. Lustria 88 l.68 */
+export function joursANourrir(s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPartie>, membres: readonly Combatant[], troncons: readonly { route: Pick<MapRoute, 'id'>; jours: number; etapes?: number }[]): number {
+  const cat = catalogueDu(s);
+  let assurees = etapesAssurees(membres);
+  return Math.ceil(troncons.reduce((n, { route, jours, etapes }) => {
+    if (assurees <= 0) return n + jours;
+    const enExpedition = etapes !== undefined && etapeResumee(s.worldMap, route.id, cat);
+    if (!enExpedition || assurees >= etapes) {
+      if (enExpedition) assurees -= etapes;
+      return n;
+    }
+    const aDecouvert = etapes - assurees;
+    assurees = 0;
+    return n + (jours * aDecouvert) / etapes;
+  }, 0));
+}
+
+/** Le poste de chaque marcheur des `voyageurs` sur la route `route`, dont il reste `aNourrir` jours à nourrir (`joursANourrir`), parmi les Activités de son
  *  profil (`stageAssignmentFromRoles`, `activitesDEtape`), ceux que leurs vivres n'y portent pas à nourrir
  *  (`aCourtDeVivres`), hors d'une route à auberges. EDOC 08 l.131 ; LDB 51 l.195 ; MyEdO/game#7616 */
-export function postesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, jours: number): EtatDEtape['postes'] {
+export function postesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, aNourrir: number): EtatDEtape['postes'] {
   const cat = catalogueDu(s);
   const marcheurs = marcheursDe(s, voyageurs);
   const auberges = s.worldMap?.routes.find((r) => r.id === route)?.inns;
-  return stageAssignmentFromRoles(marcheurs, activitesDEtape(profilDeVoyageDeLaRoute(s.worldMap, route, cat), undefined, cat), cat, auberges ? 0 : aCourtDeVivres(marcheurs, jours, cat).length);
+  return stageAssignmentFromRoles(marcheurs, activitesDEtape(profilDeVoyageDeLaRoute(s.worldMap, route, cat), undefined, cat), cat, auberges ? 0 : aCourtDeVivres(marcheurs, aNourrir, cat).length);
 }
 
 /** L'état initial des `etapes` Étapes, en `jours` jours, du trajet des `voyageurs` sur la route `route` : aucune ouverte, le
  *  poste de chaque marcheur (`postesDeLaRoute`) et les maladies au départ (`maladiesAuDepart`). Le constructeur des deux départs.
  *  EDOC 08 l.9, l.23 ; EDOC 09 l.21 */
 export const etatInitialDEtape = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, etapes: number, jours: number): EtatDEtape =>
-  ({ etapes, etapesOuvertes: 0, postes: postesDeLaRoute(s, voyageurs, route, jours), diseasesAtStart: maladiesAuDepart(s, voyageurs) });
+  ({ etapes, etapesOuvertes: 0, postes: postesDeLaRoute(s, voyageurs, route, joursANourrir(s, marcheursDe(s, voyageurs), [{ route: { id: route }, jours, etapes }])), diseasesAtStart: maladiesAuDepart(s, voyageurs) });
 
 /** L'horloge arrive à la minute `minute` : l'abri trouvé à une Étape ouverte, ni close ni interrompue, y vaut encore (`abriterDeLExposition`), et les
  *  pénalités d'une température tentée à son ouverture (`aLOuverture`) y pèsent encore (`fixerLEcheanceDExposition`).

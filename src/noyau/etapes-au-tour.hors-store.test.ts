@@ -367,7 +367,7 @@ describe('la chaîne d’Étape sert les voyageurs du trajet (MyEdO/game#7127)',
     const o = defricheursEnMarche(AUX_VIVRES);
     const r = rouverte(o, JEU, (data) => avecLeHeros(data, 'r1', (h) => ({
       ...h, items: [...(h.items ?? []), objetDeTest('ration', { uid: EMPORTEE })],
-      activeEffects: [...(h.activeEffects ?? []), { label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: true }],
+      activeEffects: [...(h.activeEffects ?? []), { label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: {} }],
       travelRole: { activityId: 'approvisionnement' }, skills: [...(h.skills ?? []), { id: 'survie-en-exterieur', advances: 90 } as never],
     })));
     onTestFinished(() => r.partie.fermer());
@@ -512,11 +512,14 @@ describe('le camp d’une compagnie de l’IA seule (MyEdO/game#7138)', () => {
 });
 
 describe('l’Étape qui résume ses journées (Lustria 83 l.17, l.76, l.119)', () => {
-  /** Les Étapes d'une marche de six jours sans vivres sous `profil`, jouées jusqu'à l'arrivée par des tours d'un jour. */
-  const marcheSansVivres = (profil: string) => {
-    const o = lancer(carteDesEtapes(profil, 200), jeuAccompagne({ ...REGLAGE, duree: MINUTES_PER_DAY }), REGLES);
+  /** Les Étapes d'une marche de six jours sans rations sous `profil`, `d1` portant les vivres `assures`, jouées jusqu'à
+   *  l'arrivée par des tours d'un jour. */
+  const marcheSansVivres = (profil: string, assures?: Combatant['activeEffects']) => {
+    const jeu = jeuAccompagne({ ...REGLAGE, duree: MINUTES_PER_DAY });
+    const depart = lancer(carteDesEtapes(profil, 200), jeu, REGLES);
+    const c = defricheurs(depart, false);
+    const o = rouverte(depart, jeu, (data) => avecLeHeros(data, 'd1', (h) => ({ ...h, activeEffects: [...(h.activeEffects ?? []), ...(assures ?? [])] })));
     const relevees = espionnerLesEtapes(o);
-    const c = defricheurs(o, false);
     let n = 0;
     do resoudreLeTour(o); while (trajetDe(o, c) && ++n < 12);
     expect(trajetDe(o, c), 'prémisse : la compagnie arrive').toBeUndefined();
@@ -528,6 +531,10 @@ describe('l’Étape qui résume ses journées (Lustria 83 l.17, l.76, l.119)', 
     const { fins, camps, faims } = marcheSansVivres(AU_RESUME);
     expect(fins, 'prémisse : deux Étapes').toHaveLength(2);
     expect({ camps, faims }).toEqual({ camps: [], faims: fins });
+  }, 120_000);
+  it('des vivres assurés pour une Étape la couvrent, pas la suivante (Lustria 88 l.68)', () => {
+    const { fins, faims } = marcheSansVivres(AU_RESUME, [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: { etapes: 1 } }]);
+    expect(faims).toEqual(fins.slice(1));
   }, 120_000);
   it('sans ce résumé, chaque nuit a son Test de camp et la Faim suit le rythme de ses jours', () => {
     const { fins, camps, faims } = marcheSansVivres(AU_JOUR);

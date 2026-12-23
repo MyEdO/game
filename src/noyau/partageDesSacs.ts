@@ -10,6 +10,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { prendreSurLesMorts, prisesSurLesMorts } from './affairesDesMorts';
 import { jouerPourLIA } from './cascade';
 import { effectifDeLaCompagnie } from './compagnies';
+import { donsDeLaCargaison } from './convoi';
 import type { IdDeCompagnie } from './designations';
 import type { Get } from './flowTypes';
 import type { Preparatif } from './preparatifs';
@@ -39,12 +40,13 @@ function donsDe(membres: readonly Combatant[], garde: (it: ItemInstance) => bool
 /** Les dons entre `membres`, sorte après sorte. PUR. MyEdO/game#7616 */
 export const donsDesSacs = (membres: readonly Combatant[]): DonDeSac[] => EN_COMMUN.flatMap((garde) => donsDe(membres, garde));
 
-/** Les membres de la compagnie `id` partagent leurs sacs (`donsDesSacs`) et prennent à leurs morts ce qui leur sert
+/** Les membres de la compagnie `id` partagent leurs sacs (`donsDesSacs`), répartissent leur cargaison
+ *  (`donsDeLaCargaison`) et prennent à leurs morts ce qui leur sert
  *  (`prisesSurLesMorts`), dont ce qui manque des `preparatifs` de leur route, au siège de l'IA qui les tient.
  *  MyEdO/game#7616 */
 export function partagerLesSacs(get: Get, id: IdDeCompagnie, preparatifs: () => readonly Preparatif[]): void {
   const membres = effectifDeLaCompagnie(get(), id);
-  const dons = donsDesSacs(membres);
+  const dons = [...donsDesSacs(membres), ...donsDeLaCargaison(get(), id)];
   const prises = prisesSurLesMorts(get(), membres, preparatifs);
   if (dons.length || prises.length) jouerPourLIA(get, membres[0].id, (actions) => {
     for (const { uid, vers } of dons) actions.transmettreLObjet(uid, vers);

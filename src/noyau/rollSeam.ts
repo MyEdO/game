@@ -90,6 +90,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { memeSource } from '../engine/suspension';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import { piloteIAAgit } from './netOwnership';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
 import { porteurParId } from './monde/combatants';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -368,8 +369,9 @@ export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surfa
  * ELLE EST KEYÉE PAR LE PORTEUR (#1426), jamais par son TYPE — un héros (en combat comme hors
  * combat), un ennemi, le MONDE passent par le MÊME appel, et la RÉSOLUTION du porteur comme celle du
  * siège qui le tient appartiennent au module de tenue (`sieges.tenuParUnHumain`, qui y
- * route la sentinelle du monde). Cette fonction n'ajoute donc QUE la cadence : la fenêtre s'ouvre si
- * un siège humain tient le porteur et que la cadence n'est pas déférée à un automate. L'option de
+ * route la sentinelle du monde). Cette fonction n'ajoute donc QUE la cadence et le pilote : la fenêtre s'ouvre si
+ * un siège humain tient le porteur, que la cadence n'est pas déférée à un automate, et que le PILOTE IA ne joue pas
+ * le geste du monde pour lui (`piloteIAAgit`, MyEdO/game#7625). L'option de
  * confort « Dés fixés » n'entre PAS dans la surface : elle ne gate que la POSE du dé
  * (`netOwnership.canFixDie`), jamais le fait de VOIR le jet.
  *
@@ -377,7 +379,7 @@ export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surfa
  * au site ; les sites divergent (#1265).
  */
 export function surfaceOf(get: Get<Jeu>, porteurId: string | undefined): boolean {
-  if (cadenceAuto()) return false;
+  if (cadenceAuto() || (porteurId === WORLD_STEP_OWNER && piloteIAAgit(WORLD_STEP_OWNER))) return false;
   return tenuParUnHumain(get(), porteurId);
 }
 
@@ -945,10 +947,10 @@ export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: strin
 }
 
 /** Le Test du GROUPE (#6561) : le proposé de `candidatsDuTest` jette, les joueurs retiennent d'autres participants
- *  (réglage `participants`). `sansSoutien` : LDB 12 l.197. */
+ *  (réglage `participants`). `sansSoutien` : LDB 12 l.197. `membres` : ceux de la compagnie qui le passe, le groupe par défaut. */
 export function openPartyTest(
   get: Get, set: Set,
-  spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; actionLabel: string; difficulty: LigneDuGroupe['difficulty']; stake: StakeRef | undefined },
+  spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; membres?: readonly Combatant[]; actionLabel: string; difficulty: LigneDuGroupe['difficulty']; stake: StakeRef | undefined },
   kind: GenreDEtape,
   meta?: CascadeStepMeta,
 ): void {
@@ -957,7 +959,7 @@ export function openPartyTest(
   const step = monoStep({
     id: idDansLaSequence(get, kind, 'test'), kind, label: composeRollLabel(undefined, actionLabel, { skill, characteristic }, cat), difficulty, stake,
     ...(menace ? { menace } : {}), ...(meta ? { meta } : {}),
-    groupe: { membres: get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense, whenHolds: conditionsTenues(get()) },
+    groupe: { membres: spec.membres ?? get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense, whenHolds: conditionsTenues(get()) },
   }, cat);
   if (step) ouvrirLEtape(get, set, step, actionLabel);
 }

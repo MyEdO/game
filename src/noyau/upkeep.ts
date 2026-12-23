@@ -90,7 +90,15 @@ import {
   syncDerivedConditions,
   finDEffet,
 } from '../engine/conditions';
-import { type CastPenalty, type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
+import {
+  type CastPenalty,
+  type Combatant,
+  type ConditionInstance,
+  type ContexteDeTest,
+  type Difficulty,
+  type UpkeepDeferTest,
+  type TestIds,
+} from '../engine/types';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { openSequence, rollStep, type LigneMontee } from './rollSeam';
@@ -417,6 +425,8 @@ export type DeferredUpkeepTest = {
    *  même id dans une seule fenêtre — injoignables. */
   day: number;
   meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel jusqu'à l'applier
+  /** Contexte du Test (`CascadeStepCore.contexte`). */
+  contexte?: ContexteDeTest;
 } & (LigneMontee & {
   kind: TestDeNuit['kind'];
   /** Ids du Test (`UpkeepDeferTest.test`) quand le producteur les porte — la base est alors le Niveau
@@ -725,8 +735,10 @@ export function runDailyUpkeep(
   const waterLitres = aBord ? get().vessel?.waterLitres : undefined;
   const eauDuPays = regle('penurie-d-eau', cat) !== true;
   // Lustria 88 l.68
-  const assures = vivresAssuresParmi(party);
-  const hasWater = assures || (waterLitres != null ? waterLitres > 0 : eauDuPays);
+  const compagniesAssurees = new Set([...party, ...servicesDeLaReserve.map(({ membre }) => membre.heros).filter((h) => idsAuMonde.has(h.id))]
+    .filter((h) => vivresAssuresParmi([h])).map((h) => compagnieParHeros.get(h.id)));
+  const assure = (h: Combatant): boolean => compagniesAssurees.has(compagnieParHeros.get(h.id));
+  const hasWater = compagniesAssurees.has(etat.compagnieDuGroupe) || (waterLitres != null ? waterLitres > 0 : eauDuPays);
   const provisions = aBord ? get().vessel?.provisions : undefined;
   const cale = provisions && { lots: provisions };
   const incubation = incubationPendantLeVoyage(get);
@@ -838,9 +850,9 @@ export function runDailyUpkeep(
         if (opts.fedDaily === 'offert' || nourriParSonTravail(h.id, minuit) || (opts.fedDaily === 'paye' && payeParSaCompagnie(h, d))) {
           lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
         }
-        attabler(h, !assures || vivresGatesPour(get, h.id));
+        attabler(h, !assure(h));
       }
-      for (const { heros, lieu } of reserveDuJour) if (!lieu && !heros.dead && idsAuMonde.has(heros.id)) attabler(vivant(heros), true);
+      for (const { heros, lieu } of reserveDuJour) if (!lieu && !heros.dead && idsAuMonde.has(heros.id)) attabler(vivant(heros), !assure(heros));
       // LDB 10 l.864, l.915 ; CRB 021 l.270, l.324
       const nourris = new Map([...tables].flatMap(([compagnie, { membres, bouches }]) => [...nourrisDuJour(etat, compagnie, membres, d - 1, bouches)]));
       for (const porteur of new Set(nourris.values())) {
@@ -851,7 +863,7 @@ export function runDailyUpkeep(
         if (h.dead) continue;
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
         const lignesDuJour = journeeDuHeros(h, {
-          gardeManger: nourris.has(h.id) || (assures && !vivresGatesPour(get, h.id)) ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : vivresDuVoyageur(get, h, cat),
+          gardeManger: nourris.has(h.id) || assure(h) ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : vivresDuVoyageur(get, h, cat),
           hasWater,
           soigne: soigne(h, 'groupe', reposeDepuisLAube(d - 1, opts.reposDepuis, cat)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
@@ -904,7 +916,7 @@ export function runDailyUpkeep(
           for (const c of contagionsDesCouchages(service!.nuit, prise, h, dayIndex(debut), cat)) contagion(c);
         }
         const lignesDuJour = journeeDuHeros(h, {
-          gardeManger: nourris.has(h.id) ? vivresDuGroupe : vivresDuVoyageur(get, h, cat), hasWater: eauDuPays, soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
+          gardeManger: nourris.has(h.id) || (!lieu && assure(h)) ? vivresDuGroupe : vivresDuVoyageur(get, h, cat), hasWater: eauDuPays || (!lieu && assure(h)), soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
         }, d, defer, cat);
         entretienDesPlaies(h, d, defer);

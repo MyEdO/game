@@ -11,19 +11,19 @@ import { objetsQuiCouvrent, walkConditionLeaves, walkFlow, type Condition, type 
 import { unitesDuTrapping } from '../engine/items';
 import { BANDAGES } from '../engine/healing';
 import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
-import { rationCount, rationsPour, vivresAssuresParmi } from '../engine/provisions';
+import { rationCount, rationsPour } from '../engine/provisions';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { saisonDuProfil, temperatureDef, weatherCondition, type ProfilDeVoyage } from '../engine/travelStages';
 import type { Combatant, Difficulty } from '../engine/types';
 import { collectionDuCatalogue, ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
-import { marcheursDe } from './voyageursDuTrajet';
+import { joursANourrir, marcheursDe } from './voyageursDuTrajet';
 import type { VoyageursDuTrajet } from './compagnies';
 import { lignee, profilDeVoyageDeLaRoute, regionDe, routeSansEtape, type MapRoute } from './worldMap';
 
-/** Un tronçon du trajet : sa route, et les jours qu'elle prend. */
-export interface Troncon { route: MapRoute; jours: number }
+/** Un tronçon du trajet : sa route, les jours qu'elle prend et ses Étapes. */
+export interface Troncon { route: MapRoute; jours: number; etapes?: number }
 
 /** Ce qu'un préparatif sert : la faim, les plaies à panser, un vêtement contre les intempéries, l'abri et le couchage du camp, la carte du
  *  trajet, l'objet qui aide à s'orienter, celui qu'une Activité de la route exige. */
@@ -86,9 +86,9 @@ const pourTous = (sorte: SorteDePreparatif, voies: Preparatif['voies'], voyageur
 
 const porteLaCapacite = (h: Combatant, cap: CapaciteDObjet): boolean => (h.items ?? []).some((i) => itemCapability(i, cap));
 
-/** Les vivres des `jours` jours de route, chaque sac le sien ; aucun sous des vivres assurés. LDB 18 l.338 ; Lustria 88 l.68 */
+/** Les vivres des `jours` jours de route, chaque sac le sien ; aucun quand ils sont tous assurés. LDB 18 l.338 */
 function vivres(voyageurs: readonly Combatant[], jours: number, cat: Catalogue): Preparatif[] {
-  if (vivresAssuresParmi(voyageurs)) return [];
+  if (jours <= 0) return [];
   const compte = voyageurs.map((h) => ({ id: h.id, requis: rationsPour(h, jours, cat), porte: rationCount(h) }));
   return [{
     sorte: 'vivres', voies: voiesDuCommerce(cat, (o) => o.capabilities?.isRations === true), duGroupe: false,
@@ -199,7 +199,7 @@ export function preparatifsDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyag
   const membres = marcheursDe(s, voyageurs).filter((h) => !h.dead);
   const dehors = trajet.filter(({ route }) => !route.inns);
   const jours = dehors.reduce((n, troncon) => n + troncon.jours, 0);
-  const survie = jours > 0 ? [...vivres(membres, jours, cat), ...pansements(membres, jours, cat)] : [];
+  const survie = jours > 0 ? [...vivres(membres, joursANourrir(s, membres, dehors), cat), ...pansements(membres, jours, cat)] : [];
   if (!regle('voyage-etapes', cat)) return survie;
   const profilDe = ({ route }: Troncon) => profilDeVoyageDeLaRoute(s.worldMap, route.id, cat);
   const distincts = (troncons: readonly Troncon[]) => [...new Set(troncons.map(profilDe))];

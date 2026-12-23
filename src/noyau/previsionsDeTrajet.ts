@@ -14,11 +14,12 @@ import { echoppesAchetables, refusDeLOffreDuService } from './lieuFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { vendDesVivres } from './merchantFlow';
 import { preparatifsDuTrajet, type Preparatif, type Troncon } from './preparatifs';
+import { joursANourrir, marcheursDe } from './voyageursDuTrajet';
 import { placeById, type MapRoute } from './worldMap';
 
-/** Un tronçon du chemin d'une compagnie : son mode de voyage, le lieu où il mène, et le prix de son passage, en sous de
- *  cuivre. */
-export interface TronconPaye extends Troncon { mode: TravelMode; vers: IdDeLieu; passage: number }
+/** Un tronçon du chemin d'une compagnie : son mode de voyage, le lieu où il mène, et le prix de son passage et de ses péages, en
+ *  sous de cuivre. */
+export interface TronconPaye extends Troncon { mode: TravelMode; vers: IdDeLieu; passage: number; peages: number }
 
 /** Une échoppe du lieu `lieu` vend-elle des vivres à la compagnie `id` ? */
 export const ravitaille = (s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieu: IdDeLieu): boolean => {
@@ -26,9 +27,10 @@ export const ravitaille = (s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieu
   return echoppesAchetables(surPlace, id).some(({ echoppe, offre }) => vendDesVivres(echoppe.merchantArchetype, s.catalogue) && refusDeLOffreDuService(surPlace, echoppe.id, offre.id, id) === null);
 };
 
-/** Les prévisions d'un trajet : ses jours, ceux du retour compris quand il se prépare d'ici (`allerRetour`), ses
- *  préparatifs, et, en sous de cuivre, ses passages et les notes de ses haltes. */
-export interface PrevisionsDeTrajet { jours: number; allerRetour: boolean; preparatifs: Preparatif[]; passages: number; auberges: number }
+/** Les prévisions d'un trajet : ses jours, ceux du retour compris quand il se prépare d'ici (`allerRetour`), ceux que les
+ *  sacs y nourrissent (`joursANourrir`), ses
+ *  préparatifs, et, en sous de cuivre, ses passages, ses péages et les notes de ses haltes. */
+export interface PrevisionsDeTrajet { jours: number; aNourrir: number; allerRetour: boolean; preparatifs: Preparatif[]; passages: number; peages: number; auberges: number }
 
 /** Les prévisions des `voyageurs` pour le chemin `aller`, `sejour` jours sur place s'il prend des jours, et `retour` (vide :
  *  aucun) ; les préparatifs s'arrêtent au bout de l'aller quand il ravitaille (`ravitaille`), et chaque halte coûte
@@ -37,7 +39,7 @@ export function previsionsDeTrajet(s: Jeu & CatalogueDeLaPartie, voyageurs: Voya
   const id = voyageurs === 'groupe' ? s.compagnieDuGroupe : voyageurs.compagnie;
   const bout = aller[aller.length - 1];
   const allerRetour = bout !== undefined && retour.length > 0 && !ravitaille(s, id, bout.vers);
-  const surPlace = aller.some(({ jours }) => jours > 0) ? [{ ...bout, jours: sejour }] : [];
+  const surPlace = aller.some(({ jours }) => jours > 0) ? [{ ...bout, jours: sejour, etapes: undefined }] : [];
   const chemin = allerRetour ? [...aller, ...surPlace, ...retour] : aller;
   const membres = effectifDesVoyageurs(s, voyageurs).filter((h) => !h.dead);
   const noteDeLaHalte = (lieu: IdDeLieu) => {
@@ -47,9 +49,11 @@ export function previsionsDeTrajet(s: Jeu & CatalogueDeLaPartie, voyageurs: Voya
   const haltes = [aller, retour].flatMap((c) => c.slice(0, -1).filter(({ jours }) => jours > 0));
   return {
     jours: chemin.reduce((n, { jours }) => n + jours, 0),
+    aNourrir: joursANourrir(s, marcheursDe(s, voyageurs), chemin),
     allerRetour,
     preparatifs: preparatifsDuTrajet(s, voyageurs, chemin),
     passages: [...aller, ...retour].reduce((n, { passage }) => n + passage, 0),
+    peages: [...aller, ...retour].reduce((n, { peages }) => n + peages, 0),
     auberges: haltes.reduce((n, { vers }) => n + noteDeLaHalte(vers), 0),
   };
 }

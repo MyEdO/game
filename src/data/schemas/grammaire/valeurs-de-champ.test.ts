@@ -240,7 +240,7 @@ const NOMMES = [
   'gable|stone-entry|sign|window-band|belfry|faitage',
   'flag|param|mode',
   'fleche|carreau|balle|boulet|pierre|objet-lance|trait-magique|jet-de-flammes|jet-de-souffle|eclair|rayon',
-  'interlude|voyage|mer|bataille|bataille-round|auberge',
+  'interlude|voyage|mer|bataille|bataille-round|auberge|convoi',
   'melee|distance|zone|adversairesAutour|toutAutour|soi',
   'peau|cheveux|yeux|vet1|vet2|cuir|metal|metal2|corps|accent|bois|corne|fourrure|plume|vegetal|planche|joint|gravats|barreau|traverse|vitre',
   'physique|mentale',
@@ -326,6 +326,7 @@ const NOMMES = [
   // CRB 036 l.203.
   'allie|quiconque',
   'bravoure|ami|staggering|belligerent|blackout',
+  'excedent|vehicules|valeur',
   'execrable|mediocre|correct|superieur|excellent',
   'fixed|perDR|perHit|perKill',
   'froide|incertaine|moyenne|bonne|solide',
@@ -346,7 +347,7 @@ const NOMMES = [
   'presenceDuGuet',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document',
+  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document|rencontreDExpedition',
   // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680
   'avantage|unites|dispense',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
@@ -630,7 +631,7 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'min|max|sum|first',
   'movement|all',
   'm|km',
-  'navigation|obstacle|perception',
+  'navigation|obstacle|perception|ecluse',
   'navire|navire-fluvial',
   'nuit|voyage|meteo|flux|activite|combat',
   'none|half|crawl',

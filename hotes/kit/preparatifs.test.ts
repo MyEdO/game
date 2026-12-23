@@ -49,6 +49,14 @@ describe('preparatifs', () => {
     expect(['chasser', 'soigner'].map((x) => page.querySelectorAll(`[data-id="poste/${x}"] button`).length)).toEqual([0, 1]);
   });
 
+  it('la cargaison d’un convoi, sa charge et sa valeur ; son poste compte ceux qui le tiennent', () => {
+    const page = poser([...DEPART, entite('cargaison', 'Cargaison', [ligne('usage', 'À livrer au fort'), puce('charge', '20 points'), puce('valeur', '6 CO')]),
+      entite('poste/escorter', 'Escorter', [puce('compte', '1 / 2'), ligne('qui', 'Hilda'), bouton('recruter', 'Recruter')], 'alerte')]);
+    expect(['À livrer au fort', '20 points', '6 CO'].every((x) => texteDe(page, 'cargaison').includes(x))).toBe(true);
+    expect(texteDe(page, 'poste/escorter')).toContain('1 / 2');
+    expect(poser(DEPART).querySelector('[data-id="cargaison"]')).toBeNull();
+  });
+
   it('au recrutement, ceux qui s’offrent et l’affiche tiennent la place du matériel', () => {
     const page = poser([...DEPART, ligne('recrutement/poste', 'Quelqu’un pour soigner'),
       entite('candidat/ute', 'Ute', [ligne('metier', 'Médecin'), puce('gages', '8/– la semaine'), bouton('engager', 'Engager', 'Bourse trop légère')]),

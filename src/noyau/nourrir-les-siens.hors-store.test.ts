@@ -175,15 +175,15 @@ describe('le repas du Talent (LDB 10 l.864, l.915)', () => {
     expect(journee([chasseur(), bouche('Bert', 1)], { changer: ([hans]) => { feedFromMeal(hans); } }).dit).toEqual([repas('Hans', false, 'Bert')]);
   });
 
-  it('au groupe dont les vivres sont assurés, le porteur nourrit un réserviste non logé de sa compagnie (Lustria 88 l.68)', () => {
+  it('des vivres assurés nourrissent toute la compagnie, réserviste non logé compris, sans repas du Talent (Lustria 88 l.68)', () => {
     const b = banc([pecheur({ rations: 0 }), bouche('Bert', 0)], { ou: { lieu: 'etang' }, changer: ([greta]) => {
-      greta.activeEffects = [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: true }];
+      greta.activeEffects = [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: {} }];
     } });
     b.setState((s) => ({ compagnies: avecLaReserve(s.compagnies, s.compagnieDuGroupe, () => [{ heros: voyageur(bouche('Rolf', 1), '4e'), lieu: null }]) }));
     const dit = runDailyUpkeep(b.getState, b.setState, { onDeferTest: () => {}, onContagion: () => {} }).map(({ entree }) => entree).filter((e) => e.sorte === 'repasDuTalent');
     const { party, compagnies } = b.getState();
     expect([...party, ...compagnies.flatMap((c) => c.reserve.map(({ heros }) => heros))].map((h) => [h.id, rationCount(h), h.hunger?.days ?? 0])).toEqual([['Greta', 0, 0], ['Bert', 0, 0], ['Rolf', 1, 0]]);
-    expect(dit).toEqual([repas('Greta', false, 'Rolf')]);
+    expect(dit).toEqual([]);
   });
 
   it('qui a déjà mangé ne prend aucune place', () => {

@@ -73,16 +73,17 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   const { cible: cibleM, q, dr, echec } = apportsDuPorteur(s, { ...jet, teste }, c, usage ? avecSource(cible, usage.levee) : cible);
   const changee = cibleM === cible ? {} : { cible: cibleM };
   if (echec) return { roll, dr: 0, solde: 0, echec: true, ...changee };
-  const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);
+  const m = avantageDuTest(c, q, roll, cibleM, s.catalogue, dr);
   if (!m) return cibleM === cible && !dr ? undefined : { roll, dr: 0, sequelles: dr, solde: 0, ...changee };
-  const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));
-  if (c && consommes.size) {
+  for (const porteurDuJeton of new Set(m.consommes.map(({ porteur }) => porteur))) {
+    const { id, activeEffects } = porteurDuJeton;
+    const siens = new Set(m.consommes.filter(({ porteur }) => porteur === porteurDuJeton).map(({ effet }) => (activeEffects ?? []).indexOf(effet)));
     let dit: Applique = [];
-    set(ecrireActeur(get(), c.id, (x) => {
+    set(ecrireActeur(get(), id, (x) => {
       const porteur = structuredClone(x);
       const effets = porteur.activeEffects ?? [];
       const portes: Applique = [];
-      const echus = removeActiveEffects(porteur, (e) => consommes.has(effets.indexOf(e)), portes, s.catalogue);
+      const echus = removeActiveEffects(porteur, (e) => siens.has(effets.indexOf(e)), portes, s.catalogue);
       dit = [...echus.map((e) => finDEffet(porteur, e)), ...portes];
       return porteur;
     }));

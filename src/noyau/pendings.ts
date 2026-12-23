@@ -1442,6 +1442,8 @@ export interface PendingEtalLot extends MultiPending<EtalLotRow> {
   label: string;
   /** Quel générateur rejouer. */
   cible: import('./etalLotFlow').CibleDEtal;
+  /** La compagnie à qui l'étal s'ouvre. */
+  compagnie: IdDeCompagnie;
 }
 
 /** Test Étendu (LDB 12 l.172-174 : « atteindre un certain DR … les DR obtenus à chaque Round sont

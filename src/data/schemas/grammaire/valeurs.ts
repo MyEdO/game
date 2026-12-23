@@ -173,6 +173,7 @@ export const contexteDeTestSchema = enumNomme({
   poison: 'pour éliminer un poison',
   contraction: 'pour éviter de contracter une maladie',
   document: 'face à un document présenté',
+  rencontreDExpedition: 'face à une Rencontre d’expédition',
 } satisfies Record<ContexteDeTest, string>);
 
 /** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 12 l.60-62). */

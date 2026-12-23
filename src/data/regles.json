@@ -3296,6 +3296,32 @@
     }
   },
   {
+    "id": "navigation-ecluse",
+    "type": "regles",
+    "label": "Navigation — Négocier les écluses",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "negocier-les-ecluses",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "ecluses-et-tableau-des-echecs",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "939405d539728eda"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 25,
+      "note": "MSRC 06 l.69-91"
+    }
+  },
+  {
     "id": "navigation-coque-percee",
     "type": "regles",
     "label": "Navigation — Coque percée",

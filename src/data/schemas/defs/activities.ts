@@ -1,3 +1,4 @@
+import { partDuConvoiSchema } from '../grammaire/convoi';
 import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 /**
  * Schéma de `activities.json` — catalogue UNIQUE des Activités (LDB 23, EDOC 8, MDG 15,
@@ -77,6 +78,7 @@ const activityContextSchema = enumNomme({
   bataille: 'Bataille — préparation',
   'bataille-round': 'Bataille — Scène de Round',
   auberge: 'Auberge (hub de ville)',
+  convoi: 'Convoi',
 });
 
 const preparationDeBatailleSchema = enumNomme({ planned: 'Planification réussie', scouted: 'Repérage réussi' });
@@ -223,6 +225,8 @@ const doc = document(
      *  EDOC 08 l.131 ; Lustria 83 l.68 */
     profils: refs('profilDeVoyage', { min: 1 }).optional(),
     unavailableIfExtenue: z.boolean().optional(),
+    /** Ce qu'une personne de ce poste couvre d'une cargaison (`besoinsDeLaCargaison`, `noyau/convoi.ts`). LDB 75 l.17-23 */
+    convoi: partDuConvoiSchema.optional(),
     // ── Bataille de masse (ADE II 8) ──
     assisted: z.boolean().optional(),
     requires: z.array(preparationDeBatailleSchema).optional(),
@@ -322,6 +326,7 @@ const doc = document(
     campAuChoix: { label: 'Camp au choix', hint: 'Réussi, le camp retire un État Exténué, un de plus par DR, ou soigne du même jet de Guérison ; absent, chaque DR se dépense à l’un ou à l’autre' },
     profils: { label: 'Profils de voyage', hint: 'Les profils de voyage dont l’Étape offre l’Activité ; absent = tous' },
     unavailableIfExtenue: { label: 'Indisponible si Exténué' },
+    convoi: { label: 'Part du convoi', hint: 'Ce qu’une personne de ce poste couvre de la cargaison' },
     assisted: { label: 'Test à soutien', hint: 'Les assistants capables ajoutent un bonus au meneur du Test' },
     requires: { label: 'Préparations requises', hint: 'Préparations à satisfaire avant de proposer l’Activité' },
     grantsFlag: {
@@ -387,9 +392,12 @@ const doc = document(
     variantes: ['tests', 'stake', 'descRef', 'source'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const a = v as { id: string; resolver?: string; fourrage?: string; contexts: string[]; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; outcomes?: { ops?: GameOp[] }[] };
+        const a = v as { id: string; convoi?: unknown; resolver?: string; fourrage?: string; contexts: string[]; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; outcomes?: { ops?: GameOp[] }[] };
         if (a.contexts.includes('bataille-round') !== (a.sceneKind !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['sceneKind'], message: `${a.id} : une nature de scène est requise pour le contexte bataille-round et lui est réservée.` });
+        }
+        if (a.contexts.includes('convoi') !== (a.convoi !== undefined)) {
+          ctx.addIssue({ code: 'custom', path: ['convoi'], message: `${a.id} : la part du convoi est requise pour le contexte convoi et lui est réservée.` });
         }
         if ((a.resolver === 'forage') !== (a.fourrage !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['fourrage'], message: `${a.id} : la méthode de fourrage est requise par le résolveur « forage » et lui est réservée.` });

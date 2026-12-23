@@ -6,7 +6,7 @@
 .preparer-le-depart .demandes > .rub:not(:nth-child(2)) { margin-top: 8px; }
 .preparatif { display: grid; grid-template-columns: 38px minmax(0, 1fr) 62px 176px; align-items: center; gap: 10px; padding: 5px 2px; border-bottom: 1px solid #ffffff14; }
 .preparatif .compte { text-align: right; font: 600 15px 'Alegreya Sans', sans-serif; }
-.preparatif[data-ton='alerte'] .compte { color: var(--cire-clair); }
+.preparatif[data-ton='alerte'] .compte, .poste-de-la-route[data-ton='alerte'] .compte { color: var(--cire-clair); }
 .preparatif .achat { display: grid; text-align: center; }
 .preparer-le-depart .route { display: flex; flex-direction: column; gap: 6px; min-height: 0; padding-left: 20px; border-left: 1px solid #ffffff1c; }
 .preparer-le-depart .postes { flex: 1 1 0; min-height: 90px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
@@ -15,7 +15,7 @@
 .poste-de-la-route > :first-child { flex: 1 1 0; min-width: 0; }
 .poste-de-la-route > .plaque { flex: none; }
 .candidat { display: grid; grid-template-columns: minmax(0, 1fr) 170px 130px; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid #ffffff14; }
-.candidat .compte { text-align: right; font: 600 15px 'Alegreya Sans', sans-serif; }
+.candidat .compte, .poste-de-la-route .compte { text-align: right; font: 600 15px 'Alegreya Sans', sans-serif; }
 .candidat .achat, .affiche-du-depart .achat { display: grid; gap: 6px; }
 .affiche-du-depart { display: grid; grid-template-columns: minmax(0, 1fr) 130px; gap: 14px; align-items: center; padding: 6px 2px; }
 .affiche-du-depart .parchemin { padding: 12px 18px; border-radius: 2px; box-shadow: 0 3px 8px #0009; transform: rotate(-.4deg); background: #e4d5ae; color: #2a1d12; }

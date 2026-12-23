@@ -2219,6 +2219,11 @@ const CODEX_SPECS = {
     // Ce qui nomme le profil, en références inverses. MyEdO/game#6498
     build: (bibliotheque, cat) => collectionDuCatalogue('profilsDeVoyage', cat).map((p) => depuisEnveloppe(p, { sections: sections(...reverseSections('profilsDeVoyage', p.id, bibliotheque, cat)) }, cat)),
   },
+  reseauRoutier: {
+    label: 'codex.fiche.reseauRoutier', genre: 'codex.genre.reseauRoutier', group: 'monde',
+    // Les routes et les villes qui nomment l'entrée, en références inverses. MyEdO/game#7624
+    build: (bibliotheque, cat) => collectionDuCatalogue('reseauRoutier', cat).map((r) => depuisEnveloppe(r, { sections: sections(...reverseSections('reseauRoutier', r.id, bibliotheque, cat)) }, cat)),
+  },
   generateurs: {
     label: 'codex.fiche.generateurs', genre: 'codex.genre.generateurs', group: 'tables',
     // Ce qui nomme le générateur, en références inverses. MyEdO/game#7489

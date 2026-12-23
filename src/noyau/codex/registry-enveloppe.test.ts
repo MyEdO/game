@@ -196,6 +196,7 @@ const CLES: Record<string, string> = {
   "tavernGames": '632aa0a2a519310f',
   "obsessions": '06f42ede145518a6',
   "reglesOptionnelles": '093173b82fd8356c',
+  "reseauRoutier": 'e7c4d982f6782f0b',
   "surincantation": '865800cac699c951',
   "structureCriticals": 'ed935a21da6026cc',
   "artefacts": 'de209928012422c0',
@@ -358,6 +359,7 @@ const FORME: Record<string, string> = {
   "tavernGames": 'desc id label meta source',
   "obsessions": 'id label sub',
   "reglesOptionnelles": 'desc id label maison meta sections source sub',
+  "reseauRoutier": 'desc id label sections source',
   "surincantation": 'id label meta source sub',
   "structureCriticals": 'desc id label meta sub',
   "artefacts": 'id label maison meta sections source',
@@ -423,7 +425,6 @@ const ORPHELINS: string[] = [
   // Les rangées du Tableau des rumeurs (#7082) : identifiées pour que la rumeur entendue désigne sa rangée, que le
   // carnet relit ; une table nichée, même angle mort que celles de `sea-navigation.json`.
   "land-cargo.json#0",
-  "reseau-routier.json#0",
   "river-navigation.json#1",
   "sea-cargo.json#0",
   "sea-navigation.json#1",

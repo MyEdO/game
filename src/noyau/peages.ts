@@ -1,0 +1,59 @@
+/**
+ * LES PÉAGES D'UN TRAJET (MyEdO/game#7624) : les postes d'une route (`MapRoute.peage`), les écluses d'un fleuve
+ * (`MapRoute.ecluses`) et l'octroi des villes à ses deux bouts (`MapPlace.octroi`), aux tarifs du réseau routier
+ * (`reseau-routier.json`). Lu par le devis du trajet (`devisDeTrajet`). EDOC 10 l.30-32 ; EDOC 05 l.240 ; MSRC 06 l.42-52
+ */
+import { catalogueDu } from '../engine/catalogueDu';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { tenantDe } from '../engine/factions';
+import { betesDuHeros } from '../engine/mountTravel';
+import type { TravelMode } from '../engine/travel';
+import type { Combatant } from '../engine/types';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import type { Jeu } from './etat';
+import { otherEnd, placeById, villeDuLieu, type MapRoute } from './worldMap';
+
+const milieu = (min = 0, max = min): number => (min + max) / 2;
+
+/** Les jambes qui passent la barrière : celles des `marcheurs`, hors en selle, et celles de leurs bêtes. EDOC 10 l.32 */
+function jambesDe(marcheurs: readonly Combatant[], possessions: Jeu['possessions'], mode: TravelMode): number {
+  const betes = marcheurs.reduce((n, h) => n + betesDuHeros(h, possessions).length, 0);
+  return 4 * betes + (mode === 'monture' ? 0 : 2 * marcheurs.length);
+}
+
+/** Les postes de péage de la route `route` : un tous les espacements moyens de sa sorte (`MapRoute.peage`), plus ses
+ *  écluses. Valeur maison entre les bornes du livre. EDOC 10 l.30 ; MSRC 06 l.48 */
+function postesDeLaRoute(route: MapRoute, cat: Catalogue): number {
+  const poste = route.peage && entreeDe('reseauRoutier', route.peage.id, cat);
+  return poste ? Math.round(route.km / milieu(poste.espacementKmMin, poste.espacementKmMax)) + (route.ecluses ?? 0) : 0;
+}
+
+/** Ce que le trajet des `voyageurs` par `route` depuis `de` en `mode` coûte de péages et d'octrois, en sous de cuivre :
+ *  chaque poste (`postes`, `postesDeLaRoute`) au tarif moyen par jambe (`jambesDe`), ou au mètre de la coque `coque` qui navigue,
+ *  compris dans le billet d'un `passage` ; et, à l'entrée comme à la sortie, l'octroi par jambe de chaque bout qui en lève
+ *  un (`octrois`), quand l'autre bout n'est pas de la même ville (`villeDuLieu`) et qu'une autre faction que la `faction` des voyageurs le tient (`tenantDe`). PUR.
+ *  Valeur maison entre les bornes du livre. EDOC 10 l.30-32 ; EDOC 05 l.240 ; MSRC 06 l.48-52 */
+export function peagesDuTrajet(
+  s: Pick<Jeu, 'worldMap' | 'tenants' | 'possessions'> & Parameters<typeof catalogueDu>[0], route: MapRoute, de: IdDeLieu, mode: TravelMode,
+  { voyageurs, coque, passage, faction }: { voyageurs: readonly Combatant[]; coque: Combatant | null; passage: boolean; faction: string | undefined },
+): { postes: number; octrois: number } {
+  const cat = catalogueDu(s);
+  const vers = otherEnd(route, de);
+  const jambes = jambesDe(voyageurs, s.possessions, mode);
+  const poste = route.peage && entreeDe('reseauRoutier', route.peage.id, cat);
+  const ship = coque?.creatureId === undefined ? undefined : entreeDe('vehicles', coque.creatureId, cat)?.ship;
+  const parPoste = !poste || passage ? 0
+    : coque ? (poste.tarifBrassParMetre ?? 0) * (ship?.fluvialLengthM ?? ship?.lengthM ?? 0)
+      : milieu(poste.tarifBrassMin, poste.tarifBrassMax) * jambes;
+  const ville = villeDuLieu(s.worldMap, de);
+  const dansSaVille = ville !== undefined && ville === villeDuLieu(s.worldMap, vers);
+  const octrois = dansSaVille ? [] : [de, vers].flatMap((lieu) => {
+    const octroi = placeById(s.worldMap!, lieu)?.octroi;
+    const tenant = tenantDe(s, { lieu });
+    return octroi && !(faction !== undefined && tenant && 'faction' in tenant && tenant.faction.id === faction) ? [entreeDe('reseauRoutier', octroi.id, cat)] : [];
+  });
+  return {
+    postes: Math.ceil(parPoste * postesDeLaRoute(route, cat)),
+    octrois: Math.ceil(octrois.reduce((n, o) => n + milieu(o?.tarifBrassMin, o?.tarifBrassMax) * jambes, 0)),
+  };
+}

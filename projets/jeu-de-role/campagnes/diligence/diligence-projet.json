@@ -48893,6 +48893,9 @@
     },
     "motif": "lieu/capitale",
     "taille": 4,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "prose": "Les murs blancs d’Altdorf, capitale de l’Empire, la plus grande et la plus riche de ses cités. Le Palais Impérial se dresse près du Reik et domine toute la ville. Dans les rues, on repeint une façade tandis que sa voisine tombe en ruine, et des agitateurs réclament par dizaines la venue d’un ordre nouveau. Tout le monde a quelque part où aller, et personne n’y arrive assez vite.",
     "adapteDe": {
      "book": "ennemi-dans-l-ombre",
@@ -48925,6 +48928,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "billets": {
      "diligence": {
       "prix": {
@@ -49012,6 +49018,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "speed": {
      "diligence": 15
     },
@@ -49064,6 +49073,9 @@
      "pied",
      "diligence"
     ],
+    "peage": {
+     "id": "poste-de-peage"
+    },
     "speed": {
      "diligence": 15
     },

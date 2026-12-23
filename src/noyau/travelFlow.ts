@@ -45,6 +45,7 @@ import { touchActors } from './combatOrParty';
 import {
   cadreDuGroupe,
   estBateauFluvial,
+  etapeResumee,
   lieuDuGroupe,
   modeDesservi,
   placeById,
@@ -73,7 +74,7 @@ import {
   type ForcedPaceAnimal, type ForcedPaceAnimalOutcome,
 } from '../engine/vehicle';
 import { bonus } from '../engine/characteristics';
-import { joursDeVivres, vivresAssuresParmi } from '../engine/provisions';
+import { entamerLesVivresAssures, joursDeVivres } from '../engine/provisions';
 import { nourrisAuSite } from './milieuxDeLaCarte';
 import { mountIncidentEffects} from '../engine/travelTables';
 import { jouerFlowEntier, applyEffectsLoot } from './combatEffects';
@@ -85,8 +86,8 @@ import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { getTestPolicy } from '../engine/testPolicy';
 import { peutTenter, refusPersonneNePeutTenter} from '../engine/skills';
 import type { Applique } from '../engine/faits';
-import type { Money } from '../engine/money';
-import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant } from './bourseFlow';
+import { fromBrass, toBrass, type Money } from '../engine/money';
+import { condCtx, faitsDuMouvement, payFromGroup, porteursDeLaCotisation, refusDuMontant, totalDesBourses } from './bourseFlow';
 import { refuseSi } from './verrousDeFiche';
 import { tableOuverte, type BandeOuverte } from '../engine/tables';
 import { cloreLEtapeDeRepos } from '../engine/rest';
@@ -102,10 +103,21 @@ import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef,
 import { monoStep, coutureStep, displayStep, tableStep, pousseSi, testeurDOffice } from './rollSeam';
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
-import { avecLaRouteFinie, effectifDeLaCompagnie, effectifDesVoyageurs, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
+import { peagesDuTrajet } from './peages';
+import { partyLandPossessions } from './carriers';
+import {
+  avecLaRouteFinie,
+  compagnieParId,
+  effectifDeLaCompagnie,
+  effectifDesVoyageurs,
+  positionDuGroupe,
+  vueDeLaCompagnie,
+  type VoyageursDuTrajet,
+} from './compagnies';
 import {
   ecrireLEtatDEtape,
   etatInitialDEtape,
+  joursANourrir,
   maladiesAuDepart,
   marcheursDe,
   metaDesVoyageurs,
@@ -225,6 +237,8 @@ export interface TravelPlan {
   /** Allure EDOC (règle `voyage-allures`) : en selle = pas/trot/galop (EDOC 07 l.140-144) ; sur un
    *  attelage, `'galop'` = allure forcée (EDOC 07 l.229). Absent = cadence de base. */
   allure?: Allure;
+  /** Parti sans payer ses péages (`DevisDeTrajet.contourne`) : le trajet va à travers champs. MyEdO/game#7624 */
+  contourne?: true;
   km: number;
   kmDone: number;
   /** Interrompu par une péripétie (combat/transition) — reprise via `reprendreLeVoyage`. */
@@ -315,6 +329,9 @@ export function baseHoursPerDay(map: WorldMap | null): number {
 const dureeDesEtapesFixee = (route: MapRoute, cat: Catalogue): boolean => route.etapes !== undefined && regle('voyage-etapes-duree', cat);
 /** La vitesse à pied (km/h) des `voyageurs` (`marcheursDe`, `partyWalkSpeed`). PUR. */
 export const vitesseAPied = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): number => partyWalkSpeed(marcheursDe(s, voyageurs));
+
+/** La route `route` prise à travers champs. */
+const aTraversChamps = (route: MapRoute): MapRoute => ({ ...route, horsPiste: true });
 
 /** Vitesse terrestre (km/h) du groupe sur `route` : `travelSpeed` (LDB 51 l.193), multipliée hors-piste par le facteur de la
  *  carte (`offRoadSpeedFactor`, défaut maison `TRAVEL_DEFAULTS`). Sous la règle `voyage-etapes-duree`, sur une route qui
@@ -447,7 +464,7 @@ export interface DevisDeTrajet {
   /** Héros qui voyagent (vivants, dans la rencontre). */
   voyageurs: number;
   /** Les jours que tient le voyageur le moins pourvu en vivres (`joursDeVivres`) ; `null` : la route a ses auberges, les
-   *  vivres sont assurés (`vivresAssuresParmi`), un Talent nourrit les siens sur toute la route (`nourrisAuSite`), ou
+   *  vivres sont assurés (`joursANourrir`), un Talent nourrit les siens sur toute la route (`nourrisAuSite`), ou
    *  personne n'a faim. LDB 18 l.338 ; LDB 51 l.195 ; Lustria 88 l.68 ; LDB 10 l.864, l.915 */
   vivres: number | null;
   /** Le nombre d'Étapes du trajet (`etapesDuTrajet`) sous la règle `voyage-etapes`. EDOC 08 l.23, l.25 */
@@ -455,6 +472,11 @@ export interface DevisDeTrajet {
   /** Passage payant (EDO 01 l.142 ; LDB 51 l.178) : l'offre (`null` : aucun tarif pour ce mode) et, hors
    *  billet en main, la classe, le prix du groupe et sa couverture par les bourses. `null` : pas de passage. */
   passage: { offre: OffreDePassage | null; classeId: string; cost: Money | null; abordable: boolean } | null;
+  /** Les péages et les octrois du trajet (`peagesDuTrajet`), en sous de cuivre ; les seuls octrois, à hauteur de
+   *  ses bourses, de qui n'a pas de quoi tout payer. EDOC 05 l.240 ; MyEdO/game#7624 */
+  peages: number;
+  /** Qui marche ou chevauche sans pouvoir payer les postes de la route, ni mener un véhicule, les contourne à travers champs (`MapRoute.horsPiste`). Valeur maison. EDOC 10 l.30 ; MyEdO/game#7624 */
+  contourne: boolean;
 }
 
 /** La part de place, en pour cent, que paie chaque passager de `passagers` d'un passage en `mode` : sur un bateau
@@ -473,7 +495,8 @@ function partsDuPassage(passagers: readonly Combatant[], mode: TravelMode, cat: 
  *  marchandages, ses bourses. Une compagnie du tour de campagne : ses membres debout (`marcheursDe`), partie au début de
  *  son jour, sans coque, sans billet ni marchandage, les vivants de son effectif pour passagers et pour payeurs sa
  *  cotisation (plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.18). Le passage se paie par passager, à sa part
- *  (`partsDuPassage`). Son plan : la route à sa vitesse (`travelPlanCalc`, `vitesseSurLaRoute`), aux Étapes de ses
+ *  (`partsDuPassage`). Les péages et les octrois s'y ajoutent (`peagesDuTrajet`), et qui marche ou chevauche sans
+ *  pouvoir les payer ni mener un véhicule les contourne (`contourne`). Son plan : la route à sa vitesse (`travelPlanCalc`, `vitesseSurLaRoute`), aux Étapes de ses
  *  marcheurs (`etapesDuTrajet`) sous le voyage par Étapes. MyEdO/game#7014. `aPied` : la vitesse à pied de ces
  *  voyageurs (`vitesseAPied`), que l'appelant de plusieurs routes ne calcule qu'une fois (MyEdO/game#6761). SOURCE UNIQUE de `refusDuTrajet`, de `partirEnVoyage`, de l'estimation de la carte du monde (#3059)
  *  et du départ d'une compagnie au tour de campagne (`tourDeCampagne.ts`, MyEdO/game#5753, #5585, #5894). PUR. */
@@ -494,24 +517,34 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
     : opts.allure === 'galop' && regle('voyage-allures', cat) && vehicleTravel(mode, cat)?.draft ? 'galop' : undefined;
   const coqueFluviale = groupe ? coqueDeDescente(s, route, mode, cat) : null;
   const etapes = regle('voyage-etapes', cat) ? etapesDuTrajet({ worldMap: map, possessions: s.possessions, catalogue: cat }, { routeId: route.id, km: route.km, mode }, marcheurs) : undefined;
-  const kmh = coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
-    : vitesseSurLaRoute(map, route, marcheurs, s.possessions, mode, allure, cat, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied);
-  const premierJour = travelDayBudget(mode, hours, prior);
-  const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
+  const cotisation = groupe ? undefined : { compagnie: voyageurs.compagnie };
   const passagers = (groupe ? s.party : effectifDeLaCompagnie(s, voyageurs.compagnie)).filter((h) => !h.dead && !h.outOfRencontre);
   const passagePayant = mode !== 'pied' && mode !== 'monture' && mode !== 'mer' && !coqueFluviale;
+  const dus = mode === 'mer' ? { postes: 0, octrois: 0 } : peagesDuTrajet(s, route, fromId, mode, {
+    voyageurs: passagers, coque: coqueFluviale, passage: passagePayant, faction: compagnieParId(s, groupe ? s.compagnieDuGroupe : voyageurs.compagnie)?.faction,
+  });
+  const aSec = !passagePayant && !coqueFluviale && refusDuMontant(s, fromBrass(dus.postes + dus.octrois), cotisation) !== null;
+  const attele = aSec && partyLandPossessions(groupe ? s : vueDeLaCompagnie(s, voyageurs.compagnie)).some((p) => p.nature === 'vehicule'); // EDOC 10 l.30
+  const contourne = aSec && !attele && dus.postes > 0;
+  const kmh = coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
+    : vitesseSurLaRoute(map, contourne ? aTraversChamps(route) : route, marcheurs, s.possessions, mode, allure, cat, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied);
+  const premierJour = travelDayBudget(mode, hours, prior);
+  const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
   const offre = !passagePayant ? undefined
     : groupe ? offreDePassage(map, route, mode, fromId, s.billetEnMain, s.marchandagesDeBillet) : offreDePassage(map, route, mode, fromId, null, {});
   const achat = offre && !offre.couvert ? offre : null;
   const classeId = achat ? classeRetenue(achat.tarif, opts.classeId ?? '') : '';
   const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;
-  const sansVivres = route.inns || vivresAssuresParmi(passagers) ? [] : passagers;
+  const jours = plan?.days ?? 0;
+  const aNourrir = joursANourrir({ worldMap: map, catalogue: cat }, passagers, [{ route, jours, etapes }]);
+  const sansVivres = route.inns || aNourrir === 0 ? [] : passagers;
   const nourris = nourrisAuSite(map, [{ route: route.id }], sansVivres, { marcheForcee: mode === 'pied' && hours > base, partout: true }, cat);
-  const vivres = Math.min(...sansVivres.filter((h) => !nourris.has(h.id)).map((h) => joursDeVivres(h, cat)));
-  const cotisation = groupe ? undefined : { compagnie: voyageurs.compagnie };
+  const vivres = Math.min(...sansVivres.filter((h) => !nourris.has(h.id)).map((h) => joursDeVivres(h, cat) + jours - aNourrir));
+  const peages = aSec && (contourne || !dus.postes) ? Math.min(dus.octrois, toBrass(totalDesBourses(porteursDeLaCotisation(s, cotisation)))) : dus.postes + dus.octrois;
   return {
     hours, allure, kmh, coqueFluviale, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length, vivres: Number.isFinite(vivres) ? vivres : null, ...(etapes === undefined ? {} : { etapes }),
-    passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || refusDuMontant(s, cost, cotisation) === null },
+    passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || refusDuMontant(s, fromBrass(toBrass(cost) + peages), cotisation) === null },
+    peages, contourne,
   };
 }
 
@@ -529,7 +562,8 @@ export function refusDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
   const devis = devisDeTrajet(s, voyageurs, route, fromId, mode, opts, aPied);
   if (!devis.coqueFluviale && devis.kmh <= 0) return { motif: marcheursDe(s, voyageurs).length ? 'groupeTropCharge' : 'sansMembreDebout' };
   if (devis.passage && !devis.passage.offre) return { motif: 'passageSansTarif' };
-  if (devis.passage?.cost && !devis.passage.abordable) return { motif: 'bourseInsuffisante', cout: devis.passage.cost };
+  if (devis.passage?.cost && !devis.passage.abordable) return { motif: 'bourseInsuffisante', cout: fromBrass(toBrass(devis.passage.cost) + devis.peages) };
+  if (devis.peages) return refusDuMontant(s, fromBrass(devis.peages), voyageurs === 'groupe' ? undefined : voyageurs);
   return null;
 }
 
@@ -569,6 +603,13 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   const { vessel } = s;
   if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, catalogueDu(s))) return { motif: 'pasAQuai' };
   return refusDuDepartEnMer(() => s);
+}
+
+/** Les voyageurs paient `peages` sous de cuivre de péages et d'octrois de leur `cotisation` (`payFromGroup`, motif `peage`), par
+ *  avance ; chaque porteur débité reçoit son fait d'argent au journal. EDOC 10 l.32 ; MyEdO/game#7624 */
+export function payerLesPeages(get: Get, set: Set, peages: number, cotisation?: Parameters<typeof payFromGroup>[4]): void {
+  const debits = garanti(payFromGroup(get, set, fromBrass(peages), { motif: 'peage' }, cotisation), 'péages', 'péages payables (`refusDuTrajet`)');
+  get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.peages') }));
 }
 
 /** Démarre un voyage depuis le lieu courant le long d'une route de la carte. */
@@ -621,6 +662,8 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     runSeaDay(get, set);
     return;
   }
+
+  if (devis.peages) payerLesPeages(get, set, devis.peages);
 
   // Route FLUVIALE JOUÉE (MSRC 7 « Navigation fluviale ») : sur une embarcation (barge…), la descente
   // se JOUE jour par jour (Test de Navigation, table des vents, périls, chavirage) au lieu d'un transport
@@ -677,6 +720,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     hoursPerDay: hours, km: route.km, kmDone: 0, interrupted: false,
     orders: { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence },
     ...(allure ? { allure } : {}),
+    ...(devis.contourne ? { contourne: true as const } : {}),
     ...(devis.etapes === undefined ? {} : etatInitialDEtape(get(), 'groupe', routeId, devis.etapes, garanti(devis.plan, routeId, 'plan du voyage').days)),
     ...(vehicle ? { vehicle } : {}),
   };
@@ -765,7 +809,7 @@ function runTravelDays(get: Get, set: Set): void {
     // Vitesse du jour (à pied, l'Encombrement/les États du moment comptent ; en selle, l'allure et les
     // Incidents de monte de la veille — recalculée chaque jour). EDOC 07 l.280
     const auPas = vehiculeAuPas(plan, get().catalogue);
-    const kmh = vitesseSurLaRoute(worldMap, route, party, get().possessions, plan.mode, auPas ? undefined : plan.allure, get().catalogue,
+    const kmh = vitesseSurLaRoute(worldMap, plan.contourne ? aTraversChamps(route) : route, party, get().possessions, plan.mode, auPas ? undefined : plan.allure, get().catalogue,
       plan.etapes === undefined ? undefined : { nombre: plan.etapes, heures: plan.hoursPerDay });
     if (kmh <= 0) {
       set({ travelPlan: { ...plan, interrupted: true } });
@@ -1427,7 +1471,10 @@ export const TABLES = {
       const stage = garanti(plan.stage, step.id, 'Étape terrestre en cours');
       const kmFin = Number(garanti(step.meta?.kmFin, step.id, 'km parcourus au soir'));
       const { bande, applique } = dispenseParLePleinAir(stage) ? { bande: [], applique: [] } : buildExposureSteps(get(), voyageurs, stage, 'fin');
-      for (const h of effectifDesVoyageurs(get(), voyageurs)) quitterLAbriDeLEtape(h);
+      const { worldMap, catalogue } = get();
+      const effectif = effectifDesVoyageurs(get(), voyageurs);
+      for (const h of effectif) quitterLAbriDeLEtape(h);
+      if (etapeResumee(worldMap, plan.routeId, catalogue)) entamerLesVivresAssures(effectif, applique, catalogue);
       ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, stage: { ...stage, close: true } }));
       set(touchActors(get()));
       return { applique, insert: [

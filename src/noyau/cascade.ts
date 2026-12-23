@@ -2687,7 +2687,7 @@ export function jouerPourLIA(get: Get, acteurId: string, geste: (actions: Action
   withActingSeat(siegeDe(get(), acteurId), () => {
     geste(get());
     jouerLesFenetresDuPiloteIA(get);
-  }, { get, refuser: (raison) => { refus ??= raison; }, pilote: 'ia' });
+  }, { get, refuser: (raison) => { refus ??= raison; }, pilote: acteurId });
   return refus;
 }
 

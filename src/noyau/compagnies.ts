@@ -61,6 +61,13 @@ export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): 
   return id === s.compagnieDuGroupe ? [...s.party, ...reserve] : reserve;
 }
 
+/** L'état tel que le lit la compagnie `id` quand elle agit : ses membres vivants y sont le groupe engagé, sans navire de
+ *  campagne ; celui du groupe, l'état lui-même. PUR. MyEdO/game#7625 */
+export const vueDeLaCompagnie = <S extends EtatDesCompagnies & Pick<Jeu, 'vessel'>>(s: S, id: IdDeCompagnie): S => (id === s.compagnieDuGroupe ? s : {
+  ...s, party: effectifDeLaCompagnie(s, id).filter((h) => !h.dead), compagnieDuGroupe: id, vessel: null,
+  compagnies: s.compagnies.map((c) => (c.id === id ? { ...c, reserve: [] } : c)),
+});
+
 /** Les membres vivants de la compagnie `id` de `s` détachés d'une autre (`Combatant.gages`) : ceux qu'elle emploie. Lus
  *  par les sièges d'une affaire (`siegesDeLaRencontre`) et la tenue d'une compagnie de l'IA (`tientAuMonde`). PUR.
  *  MyEdO/game#7015 ; MyEdO/game#7022 */

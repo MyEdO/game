@@ -28,6 +28,8 @@ import {
   mangerLaCale,
   vivrePerissable,
   donnerLesRations,
+  entamerLesVivresAssures,
+  etapesAssurees,
 } from './provisions';
 import { applyOps, opSansObjet, type GameOp } from './ops';
 import { jourDEau, jourDeVivres, testDePrivation } from './privation.testkit';
@@ -637,5 +639,31 @@ describe('régime de bord — écrit en mangeant (MDG 14 l.230-232)', () => {
     expect(mangerLaCale(cale, 1, 1, 3 * MINUTES_PER_DAY, a).repas).toEqual([BISCUITS]);
     expect(mangerLaCale(cale, 1, 1, 3 * MINUTES_PER_DAY, b)).toMatchObject({ repas: [undefined], manque: 1 });
     expect(mangerLaCale(cale, 1, 1, MINUTES_PER_DAY, a).repas).toEqual([BISCUITS]);
+  });
+});
+
+describe('les vivres assurés d’une expédition (Lustria 88 l.62-68)', () => {
+  const assures = (id: string, etapes?: number): Combatant =>
+    ({ ...hero(), id, activeEffects: [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: { ...(etapes && { etapes }) } }] });
+
+  it('chaque porteur couvre les siennes, un mort aucune ; sans nombre d’Étapes, toutes', () => {
+    expect(etapesAssurees([assures('a', 3), assures('b', 3), { ...assures('c', 3), dead: true }])).toBe(6);
+    expect(etapesAssurees([assures('a', 3), assures('b')])).toBe(Infinity);
+    expect(etapesAssurees([hero()])).toBe(0);
+  });
+
+  it('chaque Étape en entame une, porteur après porteur, et le dernier effet part avec elle', () => {
+    const groupe = [assures('a', 1), assures('b', 2)];
+    const restes = [0, 1, 2, 3].map(() => {
+      entamerLesVivresAssures(groupe, [], catalogueDuProcessus());
+      return [etapesAssurees(groupe), groupe.map((h) => h.activeEffects!.length)];
+    });
+    expect(restes).toEqual([[2, [0, 1]], [1, [0, 1]], [0, [0, 0]], [0, [0, 0]]]);
+  });
+
+  it('sans nombre d’Étapes, aucune ne les entame', () => {
+    const groupe = [assures('a'), assures('b', 2)];
+    entamerLesVivresAssures(groupe, [], catalogueDuProcessus());
+    expect(groupe.map((h) => h.activeEffects![0].vivresAssures)).toEqual([{}, { etapes: 2 }]);
   });
 });

@@ -527,7 +527,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   avitaillerLeNavire: (quantites: import('../engine/provisions').QuantitesDeVivres, tonneaux: number) => void;
   /** Ouvre l'écran Marché si le groupe est à un Lieu de commerce terrestre de la carte (`MapPlace.market`) ; ses
    *  achats, ventes et bradages sont ses choix (`fenetreChoisir('marcheDeTerre', …)`, comme au port, `cargaison.ts`). */
-  ouvrirLeMarche: () => void;
+  ouvrirLeMarche: (compagnie?: IdDeCompagnie) => void;
   /** Cherche une cargaison de contrebande à la halle ouverte (Test de Ragot, Salzenmund 71 l.13), une fois par lieu et par
    *  jour ; le refus est dit (`refusDeChercherLaContrebande`, `landMarketFlow.ts`). */
   chercherLaContrebande: () => void;

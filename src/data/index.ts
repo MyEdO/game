@@ -152,6 +152,7 @@ import type * as factionsDef from './schemas/defs/factions';
 import type * as milieuxDef from './schemas/defs/milieux';
 import type * as lisieresDef from './schemas/defs/lisieres';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
+import type * as reseauRoutierDef from './schemas/defs/reseau-routier';
 import type * as generateursDef from './schemas/defs/generateurs';
 import type * as croissancesDef from './schemas/defs/croissances';
 import type * as artefactsDef from './schemas/defs/artefacts';
@@ -276,6 +277,7 @@ import factionsJson from './factions.json';
 import milieuxJson from './milieux.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
+import reseauRoutierJson from './reseau-routier.json';
 import generateursJson from './generateurs.json';
 import croissancesJson from './croissances.json';
 import artefactsJson from './artefacts.json';
@@ -1146,6 +1148,8 @@ export const milieux = datasetDe<typeof milieuxDef>(milieuxJson);
 export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 /** Les profils du voyage par Étapes (`profils-de-voyage.json`, MyEdO/game#6498). */
 export const profilsDeVoyage = datasetDe<typeof profilsDeVoyageDef>(profilsDeVoyageJson);
+/** Le réseau routier : relais, compagnies de diligences, péages et patrouilles (`reseau-routier.json`, MyEdO/game#7624). */
+export const reseauRoutier = datasetDe<typeof reseauRoutierDef>(reseauRoutierJson);
 /** Les générateurs composés (`generateurs.json`, MyEdO/game#7489). */
 export const generateurs = datasetDe<typeof generateursDef>(generateursJson);
 /** Les croissances d'un lieu (`croissances.json`, MyEdO/game#5480). */

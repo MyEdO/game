@@ -14,11 +14,12 @@ import { Combatant, estLigneDeDR, ItemInstance, UpkeepDeferTest, type TestIds } 
 import type { DiceSpec } from './dice';
 import { bonus, effectiveChar } from './characteristics';
 import { hasActiveFlag } from './activeFlags';
+import { effetsAgissants } from './suspension';
 import { itemCapability } from './capabilities';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { isOutOfAction, loseWounds, reconcilierLesBlessures } from './conditions';
+import { isOutOfAction, loseWounds, reconcilierLesBlessures, removeActiveEffects } from './conditions';
 import { valeurSansTirage } from './formule';
 import type { OpPassive } from './ops';
 import { perdreLaBase } from './perteDeBase';
@@ -290,7 +291,28 @@ export function fourrageDeLEtape(c: Combatant, uids: readonly string[], cat: Cat
 }
 
 /** Les vivres sont-ils assurés à tous ceux de `membres` par l'un d'eux, vivant (`vivresAssures`) ? Lustria 88 l.68 */
-export const vivresAssuresParmi = (membres: readonly Combatant[]): boolean => membres.some((h) => !h.dead && hasActiveFlag(h, 'vivresAssures'));
+export const vivresAssuresParmi = (membres: readonly Combatant[]): boolean => etapesAssurees(membres) > 0;
+
+/** Les vivres assurés que portent les vivants de `membres`. */
+const vivresAssuresDe = (membres: readonly Combatant[]) => membres.filter((h) => !h.dead).flatMap((h) => effetsAgissants(h).flatMap((e) => e.vivresAssures ?? []));
+
+/** Les Étapes d'expédition que les vivres assurés de `membres` couvrent encore, chacun les siennes ; `Infinity` : toutes ;
+ *  0 : sans vivres assurés. Lustria 88 l.68 */
+export const etapesAssurees = (membres: readonly Combatant[]): number => vivresAssuresDe(membres).reduce((n, v) => n + (v.etapes ?? Infinity), 0);
+
+/** Une Étape d'expédition passée, les vivres assurés de `membres` en couvrent une de moins, au premier qui en porte ; à la
+ *  dernière, leur effet finit, ce que dit `recueil`. Lustria 88 l.68 */
+export function entamerLesVivresAssures(membres: readonly Combatant[], recueil: Applique, cat: Catalogue): void {
+  if (!Number.isFinite(etapesAssurees(membres))) return;
+  for (const h of membres) {
+    const entame = h.dead ? undefined : effetsAgissants(h).find((e) => e.vivresAssures);
+    if (!entame) continue;
+    const reste = entame.vivresAssures!.etapes! - 1;
+    if (reste > 0) h.activeEffects = h.activeEffects!.map((e) => (e === entame ? { ...e, vivresAssures: { etapes: reste } } : e));
+    else removeActiveEffects(h, (e) => e === entame, recueil, cat);
+    return;
+  }
+}
 
 /** Les jours que le sac de `c` nourrit (`dailyFoodUpkeep`), sa journée déjà couverte comprise ; `Infinity` : il ne connaît
  *  pas la faim. LDB 10 l.139 ; LDB 48 l.762 ; ADE II 02 l.751 */
@@ -307,10 +329,9 @@ export function rationsPour(c: Combatant, jours: number, cat: Catalogue): number
   return Math.ceil(repas * traitConsumptionFactor(c, cat));
 }
 
-/** Ceux de `membres` dont le sac ne couvre pas `jours` jours (`joursDeVivres`) ; aucun sous des vivres assurés
- *  (`vivresAssuresParmi`). LDB 18 l.338 ; Lustria 88 l.68 */
+/** Ceux de `membres` dont le sac ne couvre pas `jours` jours à nourrir (`joursDeVivres`). LDB 18 l.338 */
 export const aCourtDeVivres = (membres: readonly Combatant[], jours: number, cat: Catalogue): Combatant[] =>
-  (vivresAssuresParmi(membres) ? [] : membres.filter((h) => !h.dead && joursDeVivres(h, cat) < jours));
+  membres.filter((h) => !h.dead && joursDeVivres(h, cat) < jours);
 
 /** LDB 10 l.139 */
 const subsisteAvecPeu = (c: Combatant, cat: Catalogue): boolean => passiveMods(c, cat).some((m) => m.op.op === 'subsisterAvecPeu');

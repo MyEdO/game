@@ -781,7 +781,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'tavernGames.json · source',
     'trappings.json · accord',
     'trappings.json · source',
-    // #677 — `reseau-routier` naît adopté : ses 15 entrées portent toutes leur folio EDOC, `source`
+    // #677 — `reseau-routier` naît adopté : ses 17 entrées portent toutes leur folio, `source`
     // est donc exigible dès la création. `desc` ne l'est pas (les 6 compagnies de la liste l.27-34
     // n'ont que leur nom au Source — aucune prose à recopier, aucune à inventer).
     'reseau-routier.json · source',

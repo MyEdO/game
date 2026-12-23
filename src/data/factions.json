@@ -354,6 +354,25 @@
     }
   },
   {
+    "id": "guilde-des-marchands-d-ubersreik",
+    "type": "factions",
+    "label": "La Guilde des Marchands d’Ubersreik",
+    "couleur": "#7a5c1e",
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 35,
+      "note": "livre d’Ubersreik, « Quartier des Marchands », « La Guilde des Marchands »"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
     "id": "clan-havrebas",
     "type": "factions",
     "label": "Le clan Havrebas",

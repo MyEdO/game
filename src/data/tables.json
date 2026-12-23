@@ -11035,7 +11035,8 @@
                 "entryId": "migration-de-lezards-tonnerre",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "rencontreDExpedition"
           },
           "reussite": {
             "kind": "sequence",
@@ -11101,7 +11102,8 @@
                 "entryId": "pieges-des-hommes-lezards",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "rencontreDExpedition"
           },
           "reussite": {
             "kind": "sequence",
@@ -11141,7 +11143,8 @@
                       "entryId": "pieges-des-hommes-lezards",
                       "entryCategory": "effectTableRows"
                     }
-                  }
+                  },
+                  "contexte": "rencontreDExpedition"
                 },
                 "reussite": {
                   "kind": "sequence",
@@ -11204,7 +11207,8 @@
                 "entryId": "predateurs-a-l-affut",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "rencontreDExpedition"
           },
           "reussite": {
             "kind": "sequence",
@@ -11290,7 +11294,8 @@
                 "entryId": "crues-subites",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "rencontreDExpedition"
           },
           "reussite": {
             "kind": "sequence",
@@ -11420,7 +11425,8 @@
                 "entryId": "terre-avide",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "rencontreDExpedition"
           },
           "reussite": {
             "kind": "sequence",
@@ -11478,7 +11484,8 @@
                 "entryId": "malediction-magique",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "rencontreDExpedition"
           },
           "reussite": {
             "kind": "sequence",
@@ -11536,7 +11543,8 @@
                 "entryId": "pistes-mouvantes",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "rencontreDExpedition"
           },
           "reussite": {
             "kind": "sequence",
@@ -11592,7 +11600,8 @@
                 "entryId": "nuage-de-spores",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "rencontreDExpedition"
           },
           "reussite": {
             "kind": "sequence",
@@ -11675,7 +11684,8 @@
                 "entryId": "nuee-d-insectes",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "rencontreDExpedition"
           },
           "reussite": {
             "kind": "sequence",
@@ -11762,7 +11772,8 @@
                 "entryId": "mauvais-presages",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "rencontreDExpedition"
           },
           "reussite": {
             "kind": "sequence",
@@ -11825,7 +11836,8 @@
                 "entryId": "protections-de-desorientation",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "rencontreDExpedition"
           },
           "reussite": {
             "kind": "sequence",

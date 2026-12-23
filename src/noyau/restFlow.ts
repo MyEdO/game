@@ -105,6 +105,7 @@ import {
   jourSansSoins,
   type Besoin,
   nourrirParLeFourrage,
+  vivresAssuresParmi,
 } from '../engine/provisions';
 import { forageYield, type Weather } from '../engine/travelStages';
 import { tempsSubiPar } from './meteoDuLieu';
@@ -616,7 +617,7 @@ function ordreDuPourvoi(campeurs: readonly Combatant[], cat: Catalogue): Combata
  *  (`etapeDuCamp`) parmi ceux que le Test aurait à pourvoir ; sous une tente (`partyHasTent`), qui a ses vivres
  *  (`aCourtDeVivres`) est déjà pourvu, valeur maison. LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 ; MyEdO/game#7616 */
 export function etapesDuCamp(campeurs: Combatant[], day: number, cat: Catalogue): BuiltCascadeStep[] {
-  const demunis = partyHasTent(campeurs) ? aCourtDeVivres(campeurs, 1, cat) : campeurs;
+  const demunis = partyHasTent(campeurs) ? aCourtDeVivres(campeurs, vivresAssuresParmi(campeurs) ? 0 : 1, cat) : campeurs;
   const pourvus = campeurs.filter((h) => !demunis.includes(h)).map((h) => h.id);
   const st = etapeDuCamp(demunis, { day, campeurs: campeurs.map((h) => h.id), pourvus, testes: [] }, cat);
   return nightBands(st ? [st] : []);
@@ -657,7 +658,7 @@ export function deferredUpkeepSteps(
       // La compétence se DÉRIVE des ids quand le producteur les porte (Dessoûlage = Résistance à
       // l'alcool, LDB 09 l.485) ; sans ids, le repli reste la Résistance de l'entretien (LDB 18 l.338).
       icon: UPKEEP_STEP_ICON[t.kind] ?? 'navigation/des', rollLabel: testSkillLabel(t.test ?? {}, cat) ?? SKILL_RESISTANCE(cat),
-      difficulty: t.difficulty,
+      difficulty: t.difficulty, ...(t.contexte ? { contexte: t.contexte } : {}),
       // L'ENTRÉE JOUÉE (le symptôme dû ce jour) entre dans la clé : le renvoi descend à SA fiche.
       stake: stakeRef('nuit', t.kind, { entryId: symptomOf(t.meta as CascadeStepMeta | undefined) }, cat),
       // Ligne montée par le wrapper d'entretien (`upkeep.ts`, `rollStep`) AU MOMENT du Test dû : la
