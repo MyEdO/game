@@ -73,7 +73,7 @@ import {
   poursuivreLaSerie,
   advanceTurn,
   franchirLeTour,
-  reprendreLaMortaliteDuRound,
+  jouerLaFinDuRound,
   resolveRoundBoundary,
   enterRoundStartPause,
   lancerLeRound,
@@ -397,7 +397,7 @@ import {
   passerLeTestSansObjet,
   reprendreLaPile,
   sortirDeLHote,
-  confierLaHalte,
+  confierLaBorne,
   reprendreLePilote,
   bornerLaSequenceOuverte,
 } from './cascade';
@@ -908,9 +908,9 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   if (done?.portArrival) { finalizePortArrival(get, set, done.portArrival); handled = true; }
   // HALTE DE VOYAGE : la route reprend au matin, quel que soit le `purpose` de la séquence qui porte la borne — la nuit
   // elle-même, ou la séquence qui tenait la main quand la nuit sans jet s'est close. Une séquence qui tient encore le
-  // slot la reçoit à son tour (`confierLaHalte`). #5167
+  // slot la reçoit à son tour (`confierLaBorne`). #5167
   if (done?.travelHalt) {
-    if (!confierLaHalte(get, set)) travelFlow.continueTravelAfterNight(get, set);
+    if (!confierLaBorne(get, set, { travelHalt: true })) travelFlow.continueTravelAfterNight(get, set);
     handled = true;
   }
   // La SUITE confiée à la séquence (#5904, `combatEffects.confierLaSuite`) : la continuation de l'appelant, pas un
@@ -933,7 +933,7 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   // Chemin sans producteur mesuré aujourd'hui : `combatGate` bloque la fusion pendant un combat.
   else if (done?.maneuverResume) { resumeManeuverDefense(get, set, done.maneuverResume); handled = true; } // défense de manœuvre de zone close → reprendre le tour de la créature (attaques gratuites restantes / avance)
   else if (done?.turnBoundary) { franchirLeTour(get, set); handled = true; }
-  else if (done?.mortaliteDuRound) { reprendreLaMortaliteDuRound(get, set, done.mortaliteDuRound); handled = true; }
+  else if (done?.repriseDuRound) { jouerLaFinDuRound(get, set, done.repriseDuRound); handled = true; }
   else if (done?.roundBoundary) { enterRoundStartPause(get, set); handled = true; } // Peur de fin de Round close → pause de début de Round (PAS resolveRoundBoundary : décomptes déjà appliqués)
   // REPRISE DE L'IA à la clôture — fondée sur l'ÉTAT (un combat tourne), jamais sur le `purpose` de
   // la séquence close : une séquence `'test'`/`'affichage'` peut s'ouvrir EN COMBAT (Test déclenché

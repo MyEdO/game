@@ -928,10 +928,20 @@ export function castTestDRModsInconditionnels(caster: Combatant, kind: CastTestK
  *  en mer (`domainSeaFocalisationDoubled`) n'y sont pas (LDB 46 l.173 ; MDG 02 l.186). Rend `t` À L'IDENTIQUE quand le
  *  delta est nul. */
 export function withCastTestDRMods(caster: Combatant, kind: CastTestKind, t: TestResult, ctx: CastTestModsContext, cat: Catalogue = catalogueDuProcessus()): TestResult {
+  return modulateurDuTestDeMagie(caster, kind, ctx, cat)(t);
+}
+
+/** `withCastTestDRMods` pour tous les jets d'un même Test : ses lignes se lisent une fois, celles d'une réussite à la première. */
+function modulateurDuTestDeMagie(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext, cat: Catalogue): (t: TestResult) => TestResult {
+  const policy = getTestPolicy(cat);
   const toujours = castTestDRModsInconditionnels(caster, kind, ctx, cat);
-  const m = toujours ? bumpSL(t, drCompte(t, toujours), getTestPolicy(cat)) : t;
-  const surReussite = m.success ? castTestDRModsSurReussite(caster, kind, ctx, cat) : 0;
-  return surReussite ? bumpSL(m, surReussite, getTestPolicy(cat)) : m;
+  let surReussite: number | undefined;
+  return (t) => {
+    const m = toujours ? bumpSL(t, drCompte(t, toujours), policy) : t;
+    if (!m.success) return m;
+    surReussite ??= castTestDRModsSurReussite(caster, kind, ctx, cat);
+    return surReussite ? bumpSL(m, surReussite, policy) : m;
+  };
 }
 
 /** Test d'Incantation / de Prière. */
@@ -1006,11 +1016,13 @@ export function castLandProbability(caster: Combatant, spell: SpellLike, ctx: Om
   if (!cible) return 0;
   const policy = getTestPolicy(cat);
   const reserve = malepierreReserveOf(caster, cat);
+  const moduler = modulateurDuTestDeMagie(caster, 'incantation', { ...ctx, spell }, cat);
+  const juger = jugeDeLIncantation(caster, spell, !!ctx.sea?.atSea, ctx.env, ctx.niMods, cat);
   let lands = 0;
   for (let r = 1; r <= 100; r++) {
-    const t = withCastTestDRMods(caster, 'incantation', evaluateTest(r, cible, undefined, policy), { ...ctx, spell }, cat);
+    const t = moduler(evaluateTest(r, cible, undefined, policy));
     const double = t.success ? malepierreDR(Math.max(0, t.sl), reserve) : 0;
-    if (evaluateCasting(caster, spell, double ? bumpSL(t, double, policy) : t, !!ctx.sea?.atSea, ctx.env, ctx.niMods, cat).cast) lands++;
+    if (juger(double ? bumpSL(t, double, policy) : t).cast) lands++;
   }
   return lands / 100;
 }
@@ -1033,21 +1045,30 @@ export function evaluateCasting(
   niMods: readonly CastingNumberMod[] = [],
   cat: Catalogue = catalogueDuProcessus(),
 ): CastResult {
+  return jugeDeLIncantation(caster, spell, atSea, env, niMods, cat)(jet);
+}
+
+/** `evaluateCasting` pour tous les jets d'une même incantation : ce que le jet ne change pas se lit une fois. */
+function jugeDeLIncantation(
+  caster: Combatant, spell: SpellLike, atSea: boolean, env: MagicEnvironment, niMods: readonly CastingNumberMod[] | undefined, cat: Catalogue,
+): (jet: TestResult) => CastResult {
   const info = castInfo(spell);
-  // « Pensez à vos actes » (Colère des dieux, LDB 40) : tout Test de PRIÈRE réussi
-  // ne peut pas obtenir plus de 0 DR pendant la durée du contrecoup.
-  if (castInfoIsPrayer(spell) && jet.success && jet.sl > 0 && prayerMaxZeroDR(caster, cat)) {
-    jet = bumpSL(jet, -jet.sl);
-  }
+  const priere = castInfoIsPrayer(spell);
+  const sansDR = priere && prayerMaxZeroDR(caster, cat); // « Pensez à vos actes » (LDB 40)
   const ni = castingNumberOf(spell, env, niMods, caster, cat);
-  const cast = jet.success && (!info.requireNI || jet.sl >= ni);
-  const widenSea = domainSeaWidensCritFumble(auDomaineDuLancement(caster, spell, cat), atSea, cat) && jet.roll % 10 === 0;
-  const widenEnv = !castInfoIsPrayer(spell) && environmentWidensCrit(env, cat) && jet.roll % 10 === 0;
-  const isCritical = (jet.isDouble || widenSea || widenEnv) && jet.success;
-  const isFumble = (jet.isDouble || widenSea) && !jet.success;
+  const elargiEnMer = domainSeaWidensCritFumble(auDomaineDuLancement(caster, spell, cat), atSea, cat);
+  const elargiAuLieu = !priere && environmentWidensCrit(env, cat);
   // `base` : le Niveau de Compétence du lanceur, RELU à sa source canonique — jamais `t.base`, que le
   // seam de jet a chargé de la valeur TESTÉE (Avantage, contrecoup, ward, Soutien fondus). LDB 12 l.160.
-  return { cast, roll: jet.roll, ...cibleMesuree(jet), sl: jet.sl, base: castingBaseValue(caster, info, cat), isCritical, isFumble, ...(info.requireNI ? { niRequired: ni } : spell.lecture ? { niDeReference: ni } : {}) };
+  const base = castingBaseValue(caster, info, cat);
+  return (t) => {
+    const jet = sansDR && t.success && t.sl > 0 ? bumpSL(t, -t.sl) : t;
+    const cast = jet.success && (!info.requireNI || jet.sl >= ni);
+    const finitParZero = jet.roll % 10 === 0;
+    const isCritical = (jet.isDouble || (finitParZero && (elargiEnMer || elargiAuLieu))) && jet.success;
+    const isFumble = (jet.isDouble || (finitParZero && elargiEnMer)) && !jet.success;
+    return { cast, roll: jet.roll, ...cibleMesuree(jet), sl: jet.sl, base, isCritical, isFumble, ...(info.requireNI ? { niRequired: ni } : spell.lecture ? { niDeReference: ni } : {}) };
+  };
 }
 
 // ── Résistance à la Magie : le DR du Sort CONTRE une cible ────────────────────────────────────────

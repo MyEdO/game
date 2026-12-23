@@ -245,7 +245,7 @@ const NOMMES = [
   'peau|cheveux|yeux|vet1|vet2|cuir|metal|metal2|corps|accent|bois|corne|fourrure|plume|vegetal|planche|joint|gravats|barreau|traverse|vitre',
   'physique|mentale',
   // `couchageDAubergeSchema` (#4277) : les couchages d'auberge d'un hébergement (LDB 66 l.12-16, l.28).
-  'commune|chambre|grande|repas',
+  'commune|chambre|grande|belle|repas',
   // `availabilitySchema`, `dispoPctAvailabilitySchema`, `harvestRaritySchema`, `harvestDangerSchema` (#3691),
   // `harvestSizeSchema`, `conservationSchema` (#738) : Disponibilité (LDB 59) et récolte (ZI 13 l.286-310, l.402-405), en ids nommés.
   'commune|limitee|rare|exotique',
@@ -344,6 +344,8 @@ const NOMMES = [
   'premier|courant|extreme',
   // `modDuLieu` d'une table (#7420) : le trait du lieu qu'ajoute son jet. DSLF 084 l.13-22
   'presenceDuGuet',
+  // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
+  'saisis|enRegle',
   'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document',
   // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680
   'avantage|unites|dispense',
@@ -480,6 +482,8 @@ const NOMMES = [
   // #6164. Régime de la variante et offre du réglage associé dans le livre de la partie.
   'coeur|aa',
   'supplement|crb',
+  // `tableTirableSchema` (`grammaire/generateur.ts`, MyEdO/game#7489) : ce que tire une étape de générateur.
+  'table|especesAleatoires',
   // `refDEtatSchema` (`grammaire/mecanique.ts`, #3606 M2a2) : les marqueurs narratifs, réserve de la référence d'État.
   'petrifie',
   // `signalDuPortSchema` (#4357) : le signal d'un port, phare ou clocher (MDG 13 l.333-351).
@@ -517,6 +521,7 @@ const NOMMES = [
   'rencontre|jour|blessureCritique',
   // `detruireDesStructures.substitution` (#5480) : la substitution d'une Fortification, Lustria 87 l.23, l.27.
   'unique|aucune',
+  'units-lowest|nul|remise',
   // `castPenalty.sort` (#5480) : le malus qui ne vise qu'un sort ouvert par un effet `sortOuvert`, Lustria 87 l.143.
   'ouvert',
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
@@ -642,7 +647,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'terrestre|fluvial|maritime',
   'tete|brasG|brasD|corps|jambeG|jambeD',
   'trait|amelioration',
-  'units-lowest|nul',
   'valide|renonce',
   'veillee|parchemin',
   'verbatim|descripteur',

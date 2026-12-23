@@ -962,7 +962,7 @@ export function openPartyTest(
 
 /**
  * FORME STÉRÉOTYPÉE 2/2 (#352 extension) : dé du siège MONDE — recherche d'acheteur, chance d'un péril
- * d'auteur, désertion : aucune compétence, un NOMBRE VISÉ posé par l'appelant. L'étape est celle de
+ * d'auteur : aucune compétence, un NOMBRE VISÉ posé par l'appelant. L'étape est celle de
  * `worldStep` (possession `worldOwner`, même lecture `'seuil'`, même verdict exigé) ; sa SURFACE
  * est celle de son porteur, dérivé de l'étape (`ouvrirLEtape`). SOURCE UNIQUE, cf.
  * `openPartyTest`.
@@ -1891,6 +1891,8 @@ export interface DieStepSpec {
   /** LECTURE EN SEUIL du tirage (#1508, `seuilAtteint`) : l'Indice contre lequel le total se lit.
    *  Déclaré à l'étape — c'est lui que la rangée MONTRE (« 1d10 : 8 ≥ Protection (6+) »). */
   seuil?: SeuilDeSauvegarde;
+  /** LECTURE DÉ PAR DÉ d'un lot (`CascadeDeDecl.chacunSous`). MDG 14 l.187-202 */
+  chacunSous?: number;
   /** CHARGE de l'étape de sauvegarde (#1508) : les seuils restants + la suite du coup suspendu, que
    *  l'applier ré-entre : la donnée vit SUR l'étape. */
   wardSave?: PendingWardSave;
@@ -1931,6 +1933,7 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
       ...(spec.forcedRoll != null ? { forcedRoll: spec.forcedRoll } : {}),
       ...(spec.unite ? { unite: spec.unite } : {}),
       ...(spec.seuil ? { seuil: spec.seuil } : {}),
+      ...(spec.chacunSous !== undefined ? { chacunSous: spec.chacunSous } : {}),
     },
     ...(spec.wardSave ? { wardSave: spec.wardSave } : {}),
     ...(spec.absorption ? { absorption: spec.absorption } : {}),
@@ -2063,9 +2066,9 @@ export function openSequence(get: Get, set: Set, opts: {
   icon?: IconId;
   purpose: PendingCascade['purpose'];
   steps: readonly BuiltCascadeStep[];
-  borne?: 'turnBoundary' | 'roundBoundary' | 'combatEndBoundary' | { mortaliteDuRound: NonNullable<PendingCascade['mortaliteDuRound']> }
+  borne?: 'turnBoundary' | 'roundBoundary' | 'combatEndBoundary'
     | { ouvertureDuCombat: NonNullable<PendingCascade['ouvertureDuCombat']> };
-  mortaliteDuRound?: never;
+  repriseDuRound?: never;
   ouvertureDuCombat?: never;
   travelHalt?: never;
   restNights?: never;

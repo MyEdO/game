@@ -2,6 +2,7 @@
  * Construction de Combattants depuis le bestiaire (réf.) ou un statblock
  * personnalisé d'une scène. Sert au combat tactique.
  */
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { ELAN_NUL } from '../../engine/elan';
 import {
   Combatant,
@@ -390,7 +391,7 @@ function posesGagnees(poses: readonly TraitPose[], extras: SpawnExtras | undefin
 }
 
 /** Le porteur d'un profil IMPRIMÉ (« – » → 0, #2304) : ses Indices formulés se lisent sur ce profil. Rendu
- *  d'exploration d'une entité, invocation. Middenheim 04 l.29 */
+ *  d'exploration d'une entité, invocation. Middenheim 04 l.40 */
 export const porteurDuProfil = (id: string, char: Partial<Record<string, number | null>>, cat: Catalogue = catalogueDuProcessus()): PorteurDeTraits => {
   const profil = charsFrom(char, 0);
   return { id, indice: indiceSurLeProfil((k) => profil[k], cat) };
@@ -520,7 +521,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
   const poses = posesALaForceAugmentee([...sousLesGabarits.poses, ...optPoses], chars.force, auteur.augmentations.force, cat);
   const gagnes = posesGagnees(poses, avecGabarits, auteur.retires, cat);
   const charsEff = withTraitChars(chars, [...optPoses, ...gagnes], cat);
-  // Traits de l'individu, leurs Indices formulés lus sur ce profil (Middenheim 04 l.29). Variante « swap »
+  // Traits de l'individu, leurs Indices formulés lus sur ce profil (Middenheim 04 l.40). Variante « swap »
   // (ZI) : RETIRE les Traits qu'elle nomme (Bestial/Dressé/Territorial) — en échange d'un bonus (appliqué
   // plus haut). Traits FACULTATIFS (LDB 76 l.45) fusionnés AVANT toutes les dérivations (armes, armure,
   // psy, nuée…), puis les Traits retirés par les variantes sont ôtés.
@@ -626,7 +627,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
   // (`blessuresPosees`) ; sinon, ou si le profil a changé, la formule par Taille (LDB 85).
   const livre = auteur.blessuresImposees ?? (!auteur.profilChange && typeof sb.char.B === 'number' ? sb.char.B : undefined);
   const charsEff = withTraitChars(ajoute(chars, apportsImprimes), designes, cat);
-  const individu = traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) }, des, { gagnes }, cat); // Middenheim 04 l.29
+  const individu = traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) }, des, { gagnes }, cat); // Middenheim 04 l.40
   const traits = individu.filter((t) => !auteur.retires.has(t.id));
   const ajoutes = new Set(individu.slice(sousLesGabarits.gardes.length));
   const swarm = isSwarm(traits, cat);
@@ -770,6 +771,11 @@ function objetsLibresDe(libres: readonly ObjetLibre[], id: string): ItemInstance
   let n = 0;
   return libres.flatMap((l) => Array.from({ length: quantiteImprimee(l.count) }, () => customTrapping(l.text, () => `${id}-libre-${n++}`)));
 }
+
+/** Un PNJ de la fiche `porteur` nommé `label`, aux dés de `des`, sans case, rencontre ni bourse : le marin d'un rôle,
+ *  l'exécutant d'une tâche payée. */
+export const pnjSansCase = (porteur: PorteurDeFiche, id: string, label: string, des: SourceDeDes, cat: Catalogue): Combatant =>
+  ({ ...spawnEnemy(porteur, id, undefined, des, { sansBourse: true }, cat), kind: 'pnj', label: dataLabel(label) });
 
 /** Le PNJ créé façon PJ de la fiche `fiche` (`heroDeFiche`) : il n'est pas un héros (`porteurDeFiche`, `kind`). Son nom
  *  d'appoint est celui de son espèce. #5704 */

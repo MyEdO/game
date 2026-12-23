@@ -51,7 +51,8 @@ import { nourrisAuSite } from './milieuxDeLaCarte';
 import { baseHoursPerDay } from './travelFlow';
 import { heuresDuJour, trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
 import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
-import { avancerLesMaladies, infectionsActives, aggravationDeLInfection } from '../engine/disease';
+import { avecLesTemps } from './maladiesALaPorte';
+import { avancerLesMaladies, tempsALEntretien, infectionsActives, aggravationDeLInfection } from '../engine/disease';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY, semainesCompletes, toDate } from '../engine/clock';
 import { faitsDuRecalcul } from '../engine/faitsDeJauge';
@@ -85,13 +86,12 @@ import {
   syncDerivedConditions,
   finDEffet,
 } from '../engine/conditions';
-import { type CastPenalty, type Combatant, type ConditionInstance, type BodyShape, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
+import { type CastPenalty, type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
-import { openSequence, rollStep } from './rollSeam';
+import { openSequence, rollStep, type LigneMontee } from './rollSeam';
 import { compteurDeSequence } from './cascade';
-import type { LigneDeDR, ModLine } from '../engine/types';
 import {
   applyRecoveryDay,
   cloreLEtapeDeRepos,
@@ -105,7 +105,7 @@ import type { CycleDeFiche } from '../engine/disease';
 import { incubationPendantLeVoyage } from './expositionAMaladie';
 import { t } from '../i18n';
 import { tickTraumaRecovery } from '../engine/trauma';
-import { applyOps } from '../engine/ops';
+import { appliquerLesOps } from '../engine/ops';
 import { fireWakeTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
@@ -129,7 +129,7 @@ import {
   possessionsDesBetesTouchees,
 } from './monde/combatants';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
-import { bandesDeContagion, type ContagionSpec } from './contagion';
+import { etapesDeContagion, type ContagionSpec } from './contagion';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu, Logement, MembreDeLaReserve } from './etat';
@@ -340,10 +340,12 @@ function avancerLEquipage(get: Get, set: Set, minutes: number): EntreeDuJournal[
   if (vessel?.escale !== undefined && !estBateauFluvial(vessel)) {
     for (let jours = dayIndex(now) - dayIndex(now - minutes); jours > 0; jours--) noterLeRepas(equipage.porteur, 'repas', cat);
   }
-  const lignes = avancerLesMaladies(equipage.porteur, minutes, battleRng(), undefined, cat);
-  equipage.ecrire();
-  if (lignes.length) get().ecrireAuJournal(lignes);
-  return lignes;
+  return avecLesTemps(get, set, (ouvrir) => {
+    const lignes = avancerLesMaladies(equipage.porteur, minutes, ouvrir, undefined, cat);
+    equipage.ecrire();
+    if (lignes.length) get().ecrireAuJournal(lignes);
+    return lignes;
+  });
 }
 
 /** MDG 14 l.238 ; LDB 47 l.93-97 */
@@ -395,12 +397,16 @@ type Carnet = Map<string, { cotisation: Cotisation | undefined; du: number; part
 /** Ce sous quoi le journal dit le couvert payé par la compagnie. LDB 57 l.36 */
 const SOURCE_DU_COUVERT = { entite: { kind: 'regle', id: 'statut' } } as const;
 
+/** Un Test d'entretien, à l'id de son enjeu de nuit (#1117 point 5) : un `kind` inventé ne compile pas. */
+type TestDeNuit = Extract<Parameters<UpkeepDeferTest>[0], { difficulty: Difficulty }>;
+
+/** Un dé d'entretien qui n'est pas un Test : table ou dé nu. */
+type DeDEntretien<S = Exclude<Parameters<UpkeepDeferTest>[0], TestDeNuit>> = S extends { kind: unknown } ? Pick<S, Extract<keyof S, 'kind' | 'tirage' | 'de'>> : never;
+
 /** Un Test de Résistance d'entretien DIFFÉRÉ, prêt à devenir une étape de cascade de nuit, ou un tirage de Localisation
  *  (`tirage`, MSRC 16 l.140 ; LDB 20 l.176). */
 export type DeferredUpkeepTest = {
   heroId: string;
-  /** L'id de l'enjeu de nuit du Test (#1117 point 5) — un kind inventé ne compile pas. */
-  kind: Parameters<UpkeepDeferTest>[0]['kind'];
   label: string;
   /** JOUR calendaire (`dayIndex`) auquel ce Test est DÛ — l'entretien traite chaque franchissement
    *  (boucle ci-dessous), donc un saut de 3 jours doit 3 Tests de Dessoûlage au MÊME héros. Le jour
@@ -408,22 +414,16 @@ export type DeferredUpkeepTest = {
    *  même id dans une seule fenêtre — injoignables. */
   day: number;
   meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel jusqu'à l'applier
-} & ({
-  base: number;
+} & (LigneMontee & {
+  kind: TestDeNuit['kind'];
   /** Ids du Test (`UpkeepDeferTest.test`) quand le producteur les porte — la base est alors le Niveau
    *  de Compétence NU et le libellé de compétence de l'étape s'en DÉRIVE (`testSkillLabel`). */
   test?: TestIds;
   /** Difficulté DÉCLARÉE du Test (comprise dans `target`) — la ligne de jet la DIT (#1112). */
   difficulty: Difficulty;
-  /** Modificateurs NOMMÉS compris dans `target` (Faim/Soif : « -10 % de plus pour chaque Test », LDB 18 l.338). */
-  mods?: ModLine[];
-  modsDR?: LigneDeDR[];
-  target: number;
-  /** Écrêtage RÉELLEMENT subi par la cible (`clampTarget`) — rendu « plafond 99 » sur la ligne. */
-  clamped?: number;
   tirage?: never;
-} | {
-  tirage: { forme: BodyShape };
+  de?: never;
+} | DeDEntretien & {
   base?: never; test?: never; difficulty?: never; mods?: never; modsDR?: never; target?: never; clamped?: never;
 });
 
@@ -462,8 +462,11 @@ export function nourrisDuJour(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompa
 /** Le Test d'entretien `spec` du héros `h` au jour `d`, prêt à devenir une étape (`deferredUpkeepSteps`), sa ligne montée
  *  par la porte (`rollStep`) au moment où il est dû. */
 export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepDeferTest>[0], cat: Catalogue): DeferredUpkeepTest {
+  const commun = { heroId: h.id, label: spec.label, day: d, meta: spec.meta };
+  if (spec.kind === 'temps-de-maladie') return { ...commun, kind: spec.kind, de: spec.de };
+  if (spec.kind === 'epreuve-de-maladie') return { ...commun, kind: spec.kind, tirage: spec.tirage };
   // MSRC 16 l.140 ; LDB 20 l.176
-  if (spec.tirage) return { heroId: h.id, kind: spec.kind, label: spec.label, day: d, tirage: spec.tirage, meta: spec.meta };
+  if (spec.tirage) return { ...commun, kind: spec.kind, tirage: spec.tirage };
   // Les modificateurs du producteur passent TELS QUELS : ce site ne re-classe rien (famille) et ne perd rien
   // (renvoi Codex) — il transporte.
   const surLaCible = spec.mods ?? [];
@@ -505,7 +508,7 @@ export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest
 function contracte(get: Get, set: Set, onContagion: (c: ContagionSpec) => void): (c: ContagionSpec) => void {
   return (c) => {
     if (!estMembreHorsGroupe(get(), c.porteurId)) return onContagion(c);
-    openSequence(get, set, { title: t('step.contagion'), purpose: 'upkeep', steps: bandesDeContagion(get, set, [c]) });
+    openSequence(get, set, { title: t('step.contagion'), purpose: 'upkeep', steps: etapesDeContagion(get, set, [c]) });
   };
 }
 
@@ -591,7 +594,7 @@ function journeeDuCorps(
 ): EntreeDuJournal[] {
   if (c.protectionsDeMaladie) c.protectionsDeMaladie = c.protectionsDeMaladie.filter((p) => p.jour >= d - 1);
   const lignes = [
-    ...(regle('maladie-mode', cat) !== 'off' ? dailyDiseaseUpkeep(c, battleRng(), defer, soin, peutDeclarer, cat) : []),
+    ...(regle('maladie-mode', cat) !== 'off' ? dailyDiseaseUpkeep(c, tempsALEntretien(defer, cat), defer, soin, peutDeclarer, cat) : []),
     ...tickTraumaRecovery(c, 1, defer, cat),
   ];
   if (c.jauges) {
@@ -877,7 +880,7 @@ export function runDailyUpkeep(
         const lieu = borne && prise && !paieLaNote(entree, borne, prise, minuit) ? null : borne;
         if (lieu && prise) {
           lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
-          for (const c of contagionsDesCouchages(service!.nuit, prise, h, rng, dayIndex(debut), cat)) contagion(c);
+          for (const c of contagionsDesCouchages(service!.nuit, prise, h, dayIndex(debut), cat)) contagion(c);
         }
         const lignesDuJour = journeeDuHeros(h, {
           gardeManger: nourris.has(h.id) ? vivresDuGroupe : rationsDuSac(h, cat), hasWater: eauDuPays, soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
@@ -903,7 +906,7 @@ export function runDailyUpkeep(
       const prise = service?.couchage ? { lodging: service.couchage, food: 'rien' } as const : null;
       const lieu = borne && prise && !paieLaNote(entree, borne, prise, aube) ? null : borne;
       if (!lieu && !idsAuMonde.has(heros.id)) continue;
-      if (lieu && prise) for (const c of contagionsDesCouchages(service!.nuit, prise, heros, rng, d - 1, cat)) contagion(c);
+      if (lieu && prise) for (const c of contagionsDesCouchages(service!.nuit, prise, heros, d - 1, cat)) contagion(c);
       lines.push(...lignesDEntretien(nuitDuDormeur(heros, differe(get, set, heros, d, opts.onDeferTest, cat), { jour: d - 1 }, cat), heros.id));
       dormeurs.push(heros);
     }
@@ -934,8 +937,8 @@ export function runDailyUpkeep(
       for (const membre of party) {
         const h = quotidien ? inBattleId(etat.battle, membre.id) ?? membre : membre;
         if (h.dead) continue;
-        const applique = applyOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], {
-          idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat, source: { kind: 'regleOptionnelle', id: privation },
+        const applique = appliquerLesOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], {
+          idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, source: { kind: 'regleOptionnelle', id: privation },
         });
         lines.push(...lignesDEntretien(applique, h.id));
       }
@@ -964,7 +967,7 @@ export function runDailyUpkeep(
     if (fiche.dead) continue;
     for (let d = last + 1; d <= today; d++) {
       const defer: UpkeepDeferTest = (spec) => {
-        if (!horsBataille && !quotidien) return;
+        if (!horsBataille && !quotidien && spec.kind !== 'temps-de-maladie') return;
         differe(get, set, porteurDe(fiche), d, opts.onDeferTest, cat)(spec);
       };
       if (horsBataille || quotidien) entretienDesPlaies(fiche, d, defer);

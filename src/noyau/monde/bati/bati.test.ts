@@ -114,6 +114,14 @@ describe('poserLesCheminees', () => {
     largeurs[1].forEach((l, i) => expect(l).toBeCloseTo(largeurs[0][i], 6));
   });
 
+  it('relie aussi un foyer posé à l’étage, depuis le plancher qui le porte', () => {
+    const e = maison('logis', rectangle(10, 10, 20, 18));
+    if (e.batisseur?.type === 'maisonMarchande') Object.assign(e.batisseur, { cheminee: true, floors: 2, story: 3, h: 6 });
+    const { conduits, cheminees } = batir(30, [e], [{ ...four('haut', 15, 13), z: 1 }]);
+    expect(cheminees).toHaveLength(1);
+    expect(Math.min(...conduits.map((c) => c.bas))).toBeCloseTo(3 + 2.8, 6);
+  });
+
   it('bâtit un âtre au pied de la cheminée d’une maison sans foyer', () => {
     expect(Math.min(...batir(30, [aCheminee()]).conduits.map((c) => c.bas))).toBe(0);
   });
@@ -142,6 +150,21 @@ describe('portesDuBati', () => {
     ]);
     const dehors = Object.fromEntries(portes.map((p) => [p.emprise, [Math.round(p.nx), Math.round(p.nz)].map((v) => v + 0)]));
     expect(dehors).toEqual({ nord: [0, -1], sud: [0, 1], ouest: [-1, 0], est: [1, 0] });
+  });
+});
+
+describe('les enseignes suspendues', () => {
+  it.each([['potence', 2], ['applique', 1]] as const)('montée en %s, l’image se lit de %d côté(s), jamais à l’envers', (montage, cotes) => {
+    const enseigne = { type: 'enseigneSuspendue', cote: 0, x: 0, y: 2.7, z: 0.3, w: 1.2, h: 1.2, image: 'enseigne40.webp', montage } as const;
+    const lot = batir(30, [maison('auberge', rectangle(10, 10, 20, 18), [enseigne])]).lots.find((l) => l.mat === 'enseigne-image:enseignes/enseigne40.webp')!;
+    // D'un triangle direct vu de sa normale, les UV tournent dans le même sens : l'image est à l'endroit.
+    const sommet = (i: number) => [...lot.positions.slice(i * 3, i * 3 + 3)], normales = new Set<string>();
+    for (let i = 0; i < lot.indices.length; i += 3) {
+      const [a, b, c] = lot.indices.slice(i, i + 3), [p, q, r] = [a, b, c].map(sommet), [u, v, w] = [a, b, c].map((k) => lot.uv.slice(k * 2, k * 2 + 2));
+      expect((v[0] - u[0]) * (w[1] - u[1]) - (w[0] - u[0]) * (v[1] - u[1])).toBeGreaterThan(0);
+      normales.add([0, 2].map((k) => Math.sign(Math.round(1e3 * ((q[(k + 1) % 3] - p[(k + 1) % 3]) * (r[(k + 2) % 3] - p[(k + 2) % 3]) - (q[(k + 2) % 3] - p[(k + 2) % 3]) * (r[(k + 1) % 3] - p[(k + 1) % 3]))))).join());
+    }
+    expect(normales.size).toBe(cotes);
   });
 });
 

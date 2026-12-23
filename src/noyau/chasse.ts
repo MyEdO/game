@@ -262,7 +262,7 @@ function remplirLeMandat(get: Get, set: SetFn, c: Chasse, chasseur: IdDeCompagni
   journaliser(get, c, chasseur, cible.dead ? { issue: 'mort' } : { issue: 'pris', ...justice });
   if (cible.dead) return;
   const { gravite } = mandat;
-  ecrireLeCasier(get, set, cible, (casier) => (gravite ? avecLeDelit(sansMandat(casier), gravite) : sansMandat(casier)));
+  ecrireLeCasier(get, set, cible, (casier) => (gravite ? avecLeDelit(sansMandat(casier), { gravite }) : sansMandat(casier)));
   if (objectif.poseur !== undefined && compagnieParId(s, objectif.poseur)) remettreALaCompagnie(get, set, cible.id, objectif.poseur);
 }
 

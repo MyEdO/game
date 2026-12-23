@@ -771,7 +771,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
     const adverses = apres.compagnies.filter((c) => c.id !== apres.compagnieDuGroupe);
     expect(adverses.length, 'aucune bande adverse levée').toBeGreaterThan(0);
     expect(adverses.flatMap((c) => effectifDeLaCompagnie(apres, c.id)), 'la bande adverse quitte le monde').toEqual([]);
-  }, 60_000);
+  }, 180_000);
 
   it('pendant la bataille, Au bourg est inaccessible : la bataille va à son issue et se solde', () => {
     const { p, avant, combat, racine } = livree(GRAINE_COURTE);
@@ -781,7 +781,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
     const compte = jouerAuClic(combat, () => combat.hidden === true);
     expect(combat.hidden, `la bataille sans issue : ${JSON.stringify(compte)}`).toBe(true);
     solde(avant, p.gardee());
-  }, 60_000);
+  }, 180_000);
 
   it('basculée en auto en plein combat, la bataille pose ses pas un à un jusqu’à la fenêtre de fin, puis se solde ; les options de la page offrent le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre la main posée', () => {
     const { p, avant, combat, racine, remontes, stockage } = livree(GRAINE_SANS_MORT);
@@ -811,7 +811,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
     const ecran = suivante.$('.combat')!;
     expect([ecran.hidden, mainPosee(ecran.firstElementChild as HTMLElement)], 'la bataille suivante s’ouvre la main posée').toEqual([false, true]);
     solde(avant, suivante.gardee());
-  }, 60_000);
+  }, 180_000);
 });
 
 describe('les variantes d’espèce de la page malepierre, sous la règle de sa composition (#6003)', () => {

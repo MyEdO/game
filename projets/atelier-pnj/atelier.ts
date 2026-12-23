@@ -35,12 +35,15 @@ import {
   careersForSpecies,
   categoryByKey,
   documentDeProjet,
+  effectTableDie,
   emptyNarratif,
   entreeDe,
   entreeOuverte,
   estSpecialisable,
   especesOffertes,
   facultatifsOfferts,
+  findEffectTableById,
+  findTableEntry,
   fautesDeLEntite,
   isOutOfAction,
   brouillonALaDivinite,
@@ -70,6 +73,7 @@ import {
   quantiteImprimee,
   quotasDesGabarits,
   refusDesGabarits,
+  roll,
   valeursDeLEmplacement,
   valeurDuCombattant,
   type ChoixDeDotation,
@@ -95,6 +99,7 @@ import {
   type Faute,
   type FicheDuPorteur,
   type ParcoursDeCarriere,
+  type RNG,
   type ResultatDeLAppel,
   type Scene,
   type SceneEntity,
@@ -263,13 +268,18 @@ export function brouillonDuPJ(espece: string, carriere: string, graine: number, 
   return leve(withCareer({ ...withSpecies(newDraft(graine), espece), ignoreRestrictions, ...(pnj ? { pnj } : {}) }, carriere), 'presentation');
 }
 
-/** Les Niveaux que tire « PNJ au hasard », un par chance : valeur d'adaptation de l'atelier d'origine (`randomNpc`),
- *  MyEdO/game#5817. */
-const NIVEAUX_DU_HASARD = [1, 1, 2, 2, 3, 4] as const;
+/** Le Niveau que `rng` tire à l'étape du Niveau du générateur `pnj-de-l-empire`. MyEdO/game#5817 ; MyEdO/game#7489 */
+function niveauDuHasard(rng: RNG): number {
+  const cat = catalogue();
+  const generateur = entreeDe('generateurs', 'pnj-de-l-empire', cat);
+  if (generateur?.sortie.genre !== 'pnj') throw new Error('le générateur « pnj-de-l-empire » ne rend pas un PNJ');
+  const de = effectTableDie('niveau-de-pnj', cat);
+  return generateur.sortie.niveau.parRangee[findTableEntry(findEffectTableById('niveau-de-pnj', cat).entries, roll(de.n, de.sides, rng)).id ?? ''];
+}
 /** Ce que l'auteur fige au tirage d'un PNJ au hasard : son espèce, sa carrière, ou la classe de sa carrière, sa divinité. */
 export interface Figes { espece?: string; carriere?: string; classe?: string; divinite?: string }
 /** Le PNJ que tire « PNJ au hasard » sur la graine `graine`, hors ce que l'auteur fige (`figes`) : l'espèce et la
- *  carrière comme à la création d'un héros, levées par la porte (`leve`, LDB 04 l.91, LDB 05 l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`NIVEAUX_DU_HASARD`),
+ *  carrière comme à la création d'un héros, levées par la porte (`leve`, LDB 04 l.91, LDB 05 l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`niveauDuHasard`),
  *  le sexe, et une divinité de la carrière (`divinitesOffertes`), la figée si la carrière l'offre. MyEdO/game#5817 ;
  *  MyEdO/game#6622 */
 export function tirageDuHasard(graine: number, figes: Figes): { espece: string; carriere: string; niveau: number; sexe: 'M' | 'F'; divinite?: string } {
@@ -278,7 +288,7 @@ export function tirageDuHasard(graine: number, figes: Figes): { espece: string; 
   const d = leve(figes.espece ? withSpecies(neuf, figes.espece) : neuf, 'career');
   const deLaClasse = figes.classe ? carrieresOuvertes(d.speciesId, false).filter((c) => entreeDe('careers', c.id, catalogue())?.class.id === figes.classe) : [];
   const carriere = figes.carriere ?? (deLaClasse.length ? deLaClasse[rng.int(0, deLaClasse.length - 1)].id : d.careerId);
-  const tire = { espece: d.speciesId, carriere, niveau: NIVEAUX_DU_HASARD[rng.int(0, NIVEAUX_DU_HASARD.length - 1)], sexe: rng.int(0, 1) ? 'F' as const : 'M' as const };
+  const tire = { espece: d.speciesId, carriere, niveau: niveauDuHasard(rng), sexe: rng.int(0, 1) ? 'F' as const : 'M' as const };
   const dieux = divinitesDeLaCarriere(carriere, catalogue());
   const divinite = figes.divinite && dieux.includes(figes.divinite) ? figes.divinite : dieux.length ? dieux[rng.int(0, dieux.length - 1)] : undefined;
   return { ...tire, ...(divinite ? { divinite } : {}) };

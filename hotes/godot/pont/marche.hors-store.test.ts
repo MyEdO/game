@@ -102,7 +102,7 @@ describe('le marché de cargaison par le pont', () => {
     expect(corps(jete)[consequences[consequences.length - 1]], 'les biens et l’argent de l’achat, puis son prix').toMatchObject({ prix: { de: formatMoney(de), vers: formatMoney(vers) } });
   });
 
-  it('un lot acheté : son porteur et son Enc, sa vente, son bradage, son transfert vers la mule', () => {
+  it('un lot acheté : son porteur et son Enc, sa revente refusée au lieu d’achat, son bradage, son transfert vers la mule', () => {
     const { jouer, choix } = composerLAchat();
     const jete = jouer({ type: 'jetLancer', args: ['cascade'] });
     const prevu = prixDe(jete);
@@ -123,7 +123,7 @@ describe('le marché de cargaison par le pont', () => {
       { libelle: 'Mule · 14/14 Enc libres', presse: false },
       { libelle: 'Barge fluviale · 259/300 Enc libres', presse: true },
     ] });
-    expect(dans(lot, 'vendre'), 'il se vend').toMatchObject({ jeu: { type: 'fenetreChoisir', args: ['marcheDeTerre', 'vendre', lot.id.slice('lot/'.length)] }, refus: null });
+    expect(dans(lot, 'vendre'), 'acheté ici, il ne s’y revend pas avant une semaine (MSRC 13 l.143)').toMatchObject({ jeu: { type: 'fenetreChoisir', args: ['marcheDeTerre', 'vendre', lot.id.slice('lot/'.length)] }, refus: expect.stringContaining('Laine') });
     expect(dans(lot, 'brader'), 'son bradage dit sa raison').toMatchObject({ jeu: { type: 'fenetreChoisir', args: ['marcheDeTerre', 'jeter', lot.id.slice('lot/'.length)] } });
     const deplacer = dans(lot, 'deplacer') as Formulaire;
     expect(deplacer, 'il passe sur la mule').toMatchObject({ verbe: 'deplacerLaCargaison', refus: null });

@@ -152,6 +152,7 @@ import type * as factionsDef from './schemas/defs/factions';
 import type * as milieuxDef from './schemas/defs/milieux';
 import type * as lisieresDef from './schemas/defs/lisieres';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
+import type * as generateursDef from './schemas/defs/generateurs';
 import type * as croissancesDef from './schemas/defs/croissances';
 import type * as artefactsDef from './schemas/defs/artefacts';
 import type * as jaugesDef from './schemas/defs/jauges';
@@ -273,6 +274,7 @@ import factionsJson from './factions.json';
 import milieuxJson from './milieux.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
+import generateursJson from './generateurs.json';
 import croissancesJson from './croissances.json';
 import artefactsJson from './artefacts.json';
 import jaugesJson from './jauges.json';
@@ -327,6 +329,7 @@ import riverNavigationJson from './river-navigation.json';
 import seaCargoJson from './sea-cargo.json';
 import crewMoraleJson from './crew-morale.json';
 import landCargoJson from './land-cargo.json';
+import contrebandeJson from './contrebande.json';
 import { CharKey, type HitLocation, VehicleData, StructureData } from '../engine/types';
 import type * as seaNavigationDef from './schemas/defs/sea-navigation';
 import type * as seaCargoDef from './schemas/defs/sea-cargo';
@@ -339,6 +342,7 @@ import type * as seaShantiesDef from './schemas/defs/sea-shanties';
 import type * as seaEventsDef from './schemas/defs/sea-events';
 import type * as steamBreakdownDef from './schemas/defs/steam-breakdown';
 import type * as landCargoDef from './schemas/defs/land-cargo';
+import type * as contrebandeDef from './schemas/defs/contrebande';
 
 /** La donnée de l'Empoignade : `init` à la touche déclarée, `win` par issue du Test gagné, jouée avec `ctx.issue` au DR par
  *  l'étape `issueDEmpoignade`. LDB 14 l.159-169 */
@@ -908,7 +912,7 @@ const traitNavalParId = indexParId('navalTraits', NAVAL_TRAITS);
 export function findNavalTrait(id: string): NavalTraitData | undefined {
   return traitNavalParId(id);
 }
-/** Index des ports de la Mer des Griffes (#217, MDG 15 l.439-506) — catalogue app-owned éditable au
+/** Index des ports de la Mer des Griffes (#217, MDG 15 l.441-506) — catalogue app-owned éditable au
  *  Codex, consommé PAR RÉFÉRENCE depuis un lieu de la carte du monde (`MapPlace.port.ref`,
  *  `noyau/worldMap.ts`). `production`/`surplus`/`demande` sont keyés par id de la voie `mer` de `cargoes.json`
  *  (+ marqueurs `commerce-mer`/`minimum-vital`), même vocabulaire que `PortProfile` (`engine/seaVoyage.ts`). */
@@ -946,6 +950,8 @@ export const seaCargo = datasetDe<typeof seaCargoDef>(seaCargoJson);
 /** Paies et constats du bord qui déplacent le Moral d'équipage. MDG 14 l.133-179 */
 export const crewMorale = datasetDe<typeof crewMoraleDef>(crewMoraleJson);
 export const landCargo = datasetDe<typeof landCargoDef>(landCargoJson);
+/** Règles de la contrebande. Salzenmund 69 l.35-42 ; Salzenmund 71 l.9-113 */
+export const contrebande = datasetDe<typeof contrebandeDef>(contrebandeJson);
 
 /** Vocabulaire des SERVICES de lieu (#343, `lieux-services.json`) — catalogue EXTENSIBLE désigné par
  *  `ref('serviceDeLieu')` (`MapPlace.services[].kind`, et `PlacePoi.service` hors des établissements du lieu) et résolu par `placeServices`
@@ -1131,6 +1137,8 @@ export const milieux = datasetDe<typeof milieuxDef>(milieuxJson);
 export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 /** Les profils du voyage par Étapes (`profils-de-voyage.json`, MyEdO/game#6498). */
 export const profilsDeVoyage = datasetDe<typeof profilsDeVoyageDef>(profilsDeVoyageJson);
+/** Les générateurs composés (`generateurs.json`, MyEdO/game#7489). */
+export const generateurs = datasetDe<typeof generateursDef>(generateursJson);
 /** Les croissances d'un lieu (`croissances.json`, MyEdO/game#5480). */
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
 /** Les genres d'artefact magique (`artefacts.json`, MyEdO/game#738). */

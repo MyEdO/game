@@ -35,19 +35,17 @@ function auRelais(graine: number, palier: number, coeur?: Coeur): PartieDuRoguel
 }
 
 describe('recrues du relais', () => {
-  it.each(['4e', '5e'] as const)('sous le cœur %s, chaque profil du roster se recrute aux graines 1 à 5, dans sa carrière sous l’édition et son Talent d’identité', (coeur) => {
-    for (const graine of [1, 2, 3, 4, 5]) {
-      const e = nouvellePartie(graine, coeur);
-      try {
-        const cat = e.etat.catalogue;
-        expect(coeurDeLaPartie(cat)).toBe(coeur);
-        for (const p of PROFILS) {
-          const h = recrue(e, p);
-          expect(h.c.career, `${p.id} graine ${graine}`).toBe(carriereSousLEdition(p.id, cat));
-          expect(h.c.talents.some((t) => t.talentId === identiteDuProfil(p, cat).identite.talent.id), `${p.id} graine ${graine}`).toBe(true);
-        }
-      } finally { e.session.partie.fermer(); }
-    }
+  it.each((['4e', '5e'] as const).flatMap((coeur) => [1, 2, 3, 4, 5].map((graine) => [coeur, graine] as const)))('sous le cœur %s, à la graine %i, chaque profil du roster se recrute dans sa carrière sous l’édition et son Talent d’identité', (coeur, graine) => {
+    const e = nouvellePartie(graine, coeur);
+    try {
+      const cat = e.etat.catalogue;
+      expect(coeurDeLaPartie(cat)).toBe(coeur);
+      for (const p of PROFILS) {
+        const h = recrue(e, p);
+        expect(h.c.career, p.id).toBe(carriereSousLEdition(p.id, cat));
+        expect(h.c.talents.some((t) => t.talentId === identiteDuProfil(p, cat).identite.talent.id), p.id).toBe(true);
+      }
+    } finally { e.session.partie.fermer(); }
   });
 
   it('les dés d’une recrue, espèce et bourse comprises, tiennent en une entrée du journal, à son nom (MyEdO/game#7529)', () => {

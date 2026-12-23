@@ -101,6 +101,7 @@ import {
   type EtapeDeConvalescence,
   penaliteDIvresse,
   codexLookupById,
+  LIBELLES_DE_CHAMBRE,
   TITRE_DE_LA_NUIT,
   toneOf,
   nomEnVue,
@@ -115,6 +116,7 @@ import {
   type Equipe,
   type Money,
   type IconId,
+  type MarcheEnVue,
   type IdDeCouche,
   type LieuDuPlan,
   type LieuMisEnPage,
@@ -883,7 +885,7 @@ function gesteDuServiceEnElement(g: GesteDuService, cat: Catalogue): Element {
 /** L'écran du lieu (`lieuEnVue`), dont le nom est le titre de la fenêtre : la date impériale (`lieu/date`), puis sa
  *  description (`lieu/description`), quand il en a une ; le plan de la carte vu d'ici (`lieu/plan`, `planDeLaCarte`, rien sous ses lieux) et le bouton
  *  qui ouvre la carte (`lieu/carte`) ; sous leur titre (`lieu/services`), chacun de ses services en entité, son fond
- *  (`fond`), son icône (`icone`), le boniment de son hôte (`accueil`) et ce qu'on y fait (`gesteDuServiceEnElement`), chacun des points d'intérêt de son plan et son
+ *  (`fond`), son icône (`icone`), le boniment de son hôte (`accueil`), chaque rangée vue de son tirage (`vue/<étape>`), son texte au détail, et ce qu'on y fait (`gesteDuServiceEnElement`), chacun des points d'intérêt de son plan et son
  *  entrée ; son site (`site`), ses fouilles puis l'entrée ou la sortie ; sous leur titre (`lieu/compagnies`), chaque
  *  compagnie que le groupe rejoint ou quitte (`compagnie/<id>`), ce qu'elle fait (`but`) et le geste ; puis, sous leur titre (`lieu/trajets`), chaque trajet qui en part, sa destination et son départ
  *  (`departDuTrajet`), et sous le leur (`lieu/marche`) les rôles de marche de chaque membre du groupe (`marche/<héros>`),
@@ -904,6 +906,7 @@ function ecranDuLieu(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projecti
         ...(svc.fond ? [{ type: 'fond', id: 'fond', fond: svc.fond } as const] : []),
         { type: 'icone', id: 'icone', icone: svc.icone },
         ...(svc.accueil ? [ligne('accueil', svc.accueil)] : []),
+        ...svc.vues.map((v) => puce(`vue/${v.etape}`, v.libelle, v.rangee, v.texte)),
         ...svc.gestes.map((g) => gesteDuServiceEnElement(g, cat)),
       ],
     })),
@@ -1107,7 +1110,7 @@ const choixDuDormeur = (id: string, c: Repos['dormeurs'][number]['pitance'], cat
   type: 'choix', id, ton: 'neutre', libelle: c.libelle, focus: false, refus: null,
   valeurs: c.valeurs.map((v, i): Bouton => {
     const lit = 'chambre' in v ? (v as Repos['dormeurs'][number]['couchage']['valeurs'][number]).chambre : null;
-    const detail = lit && lit.occupants.length ? t(lit.couchage === 'grande' ? 'rf.grandeChambre' : 'rf.chambre', { n: lit.numero, lits: lit.lits }) : null;
+    const detail = lit && lit.occupants.length ? t(LIBELLES_DE_CHAMBRE[lit.couchage].prise, { n: lit.numero, lits: lit.lits }) : null;
     const occupe = lit?.occupants.length ?? 0;
     return {
       type: 'bouton', id: String(i), libelle: v.libelle, jeu: { type: v.geste.verbe, args: v.geste.args }, presse: v.choisie, focus: false, detail, touche: null, refus: humanizeRefus(v.refus, cat),
@@ -1117,7 +1120,7 @@ const choixDuDormeur = (id: string, c: Repos['dormeurs'][number]['pitance'], cat
 });
 
 /** Le dessin de chaque offre de la maison. */
-const DESSIN_DE_L_OFFRE: Record<NonNullable<Repos['offres']>[number]['id'], IconId> = { commune: 'repos/lit', chambre: 'interface/cle', grande: 'interface/cle', repas: 'repos/ragout' };
+const DESSIN_DE_L_OFFRE: Record<NonNullable<Repos['offres']>[number]['id'], IconId> = { commune: 'repos/lit', chambre: 'interface/cle', belle: 'interface/cle', grande: 'interface/cle', repas: 'repos/ragout' };
 
 /** La nuit à régler (`Projection.repos`) : la tête de sa scène (`scene` : le paysage de la halte, le temps sous le ciel de
  *  nuit, la nuit et son lieu), le temps qu'il fait (en alerte quand il expose), puis la note, en alerte quand les bourses ne la couvrent
@@ -1157,10 +1160,8 @@ function tablesDeJeu(etat: Jeu & { readonly catalogue?: Catalogue }): Element[] 
       ];
       if (table.allies.length) champs.push({ ...champ('allyProfil'), type: 'saisieChoix', libelle: t('tavern.allie'), attente: attenteDuChoix(t('tavern.allie')),
         valeurs: table.allies.map((a, i) => ({ libelle: a.nom, valeur: a.id, presse: !i, refus: null })) });
-      if (h.mise) champs.push(
-        { ...champ('stakeBrass'), type: 'saisieNombre', libelle: t('tavern.miseUnitaire'), valeur: h.mise, min: 1, max: Math.max(1, h.bourse), pas: 1 },
-        { ...champ('tablePlayers'), type: 'saisieNombre', libelle: t('tavern.effectif'), valeur: 2, min: 2, max: 12, pas: 1 },
-      );
+      champs.push({ ...champ('stakeBrass'), type: 'saisieNombre', libelle: t('tavern.miseUnitaire'), valeur: h.mise, min: table.miseMin, max: Math.max(table.miseMin, h.bourse), pas: 1 });
+      if (table.effectifReglable) champs.push({ ...champ('tablePlayers'), type: 'saisieNombre', libelle: t('tavern.effectif'), valeur: 2, min: 2, max: 12, pas: 1 });
       return auSiege(etat, { type: 'formulaire', verbe: NOM_DE_VERBE.jouerALaTaverne, id, libelle: t('tavern.jouerAvec', { who: h.nom }),
         refus: premier ? null : humanizeRefus(h.options[0]?.refus ?? { motif: 'personneDansLaSalle' }, cat), focus: false, champs: [
           { type: 'fixe', id: id + '/heroId', nom: 'heroId', optionnel: false, valeur: h.id },
@@ -1506,7 +1507,16 @@ function voyage(p: Projection): Element[] {
   ];
 }
 
-/** Le marché de cargaison ouvert (`Projection.marche`) : la bourse, chaque offre en entité, son Enc disponible, son prix
+/** Ce qu'un lot en vue a d'illicite ici : sa nature, les marchandises licites qui le cachent chez son porteur, ses papiers ; rien
+ *  d'un lot licite. Salzenmund 69 l.46 ; Salzenmund 71 l.49 */
+export const pucesDeContrebande = (l: Pick<MarcheEnVue['cargaison'][number]['lots'][number], 'nature' | 'couverture' | 'enRegle'>): Puce[] => [
+  ...(l.nature === null ? [] : [puce('nature', t('ecran.marche.nature'), l.nature)]),
+  ...(l.couverture ? [puce('couverture', t('ecran.marche.couverture'), t('ecran.marche.encDeCouverture', { licite: l.couverture.licite, illicite: l.couverture.illicite }), t(l.couverture.cachee ? 'ecran.marche.cachee' : 'ecran.marche.aDecouvert'))] : []),
+  ...(l.enRegle ? [puce('papiers', t('ecran.marche.papiers'), t('ecran.marche.enRegle'))] : []),
+];
+
+/** Le marché de cargaison ouvert (`Projection.marche`) : la bourse, la recherche de contrebande, chaque offre en entité, son
+ *  Enc disponible, sa nature illicite, son prix
  *  par Enc, la qualité de son vin ou son évaluation, puis le bouton qui en compose l'achat, pressé quand il se compose,
  *  et son estimation (le porteur, l'Enc et la conclusion de l'achat en composition sont des réglages de la fenêtre) ;
  *  chaque lot des porteurs du groupe en entité, son porteur et son Enc, son prix de base, sa vente, son bradage, puis
@@ -1525,6 +1535,7 @@ function marche(p: Projection, cat: Catalogue): Element[] {
     puce('marche/stock', t('ecran.marche.stock'), enc(m.offres.reduce((n, o) => n + o.dispo, 0))),
     puce('marche/charge', t('ecran.marche.charge'), enc(m.cargaison.flatMap((c) => c.lots).reduce((n, l) => n + l.enc, 0))),
     puce('marche/marchandage', t('ecran.marche.marchandage'), marchandage),
+    ...(m.milieu ? [boutonDuNoyau('marche/milieu', { ...m.milieu, libelle: t('ecran.marche.milieu') }, cat)] : []),
     ...(m.production.length ? [puce('marche/production', t('ecran.marche.production'), m.production.join(', '))] : []),
     ...(m.demande.length ? [puce('marche/demande', t('ecran.marche.demande'), m.demande.join(', '))] : []),
     ...m.porteurs.map((c) => puce('marche/porteur/' + c.id, t('ecran.marche.porteur'), t('valeur.porteur', { nom: c.nom, libre: c.libre, capacite: c.capacite }))),
@@ -1534,6 +1545,7 @@ function marche(p: Projection, cat: Catalogue): Element[] {
       type: 'entite', id: `offre/${o.id}`, ton: 'neutre', nom: o.nom,
       elements: [
         puce('dispo', t('ecran.marche.dispo'), enc(o.dispo)),
+        ...(o.nature === null ? [] : [puce('nature', t('ecran.marche.nature'), o.nature)]),
         parEnc(o.prixParEnc),
         ...(o.qualite ? [{ ...puce('qualite', t('ecran.marche.qualite'), o.qualite.fiable ? o.qualite.nom : t('ecran.marche.incertaine', { qualite: o.qualite.nom })), ton: o.qualite.fiable ? 'neutre' : 'alerte' } satisfies Puce] : []),
         ...(o.evaluer ? [boutonDuNoyau('evaluer', { ...o.evaluer, libelle: t('ecran.marche.evaluer') }, cat)] : []),
@@ -1548,10 +1560,11 @@ function marche(p: Projection, cat: Catalogue): Element[] {
       elements: [
         puce('porteur', c.nom, enc(l.enc)),
         puce('quantite', t('ecran.marche.quantite'), enc(l.enc)),
+        ...pucesDeContrebande(l),
         parEnc(l.prixParEnc),
         ...(l.devis && !l.vendre.refus ? [
           puce('estimation', t('ecran.marche.vente'), formatMoney(l.devis.estimation)),
-          puce('acheteur', t('ecran.marche.acheteur'), t(l.devis.ragot ? 'ecran.marche.ragot' : 'ecran.marche.cible', { cible: l.devis.cible })),
+          puce('acheteur', t('ecran.marche.acheteur'), l.devis.cible === null ? t('ecran.marche.acheteurConnu') : t(l.devis.ragot ? 'ecran.marche.ragot' : 'ecran.marche.cible', { cible: l.devis.cible })),
           puce('marchandage', t('ecran.marche.marchandage'), marchandage),
         ] : []),
         puce('braderie', t('ecran.marche.braderie'), l.devis?.braderie && !l.brader.refus ? formatMoney(l.devis.braderie) : humanizeRefus(l.brader.refus, cat)),

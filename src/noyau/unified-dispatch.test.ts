@@ -10,8 +10,13 @@ import { effectiveChar } from '../engine/characteristics';
 import { creatureToCombatant } from './monde/spawn';
 import type { CreatureData } from '../data/schemas/creatures.types';
 import type { Combatant } from '../engine/types';
-import { type RNG } from '../engine/dice';
-import { deSelonLaPlage, desDuTest } from '../engine/dice.testkit';
+import { ouvrirLeBanc } from './banc.testkit';
+import { battleRng } from './battleRng';
+import { deDeCombat } from './ouvertureDuTour.testkit';
+import { draineEtapes } from './cascade.testkit';
+import { reluDans } from './combatDeTest.testkit';
+import { etatDeTourNeuf } from './combatFlow';
+import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 
@@ -33,19 +38,22 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 })) as unknown as Combatant;
 
 const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
-const fire = (c: Combatant, rng: RNG = desDuTest) =>
-  fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng });
-// rng DÉTERMINISTE : d10 bas (dégâts d'En Flammes contrôlés) MAIS d100 = 100 → le Test de Calme de
-// récupération du Brisé (joué au MÊME onRoundEnd dès qu'un Brisé est présent) ÉCHOUE — on n'observe ainsi
-// QUE l'effet testé (Bestial), sans le bruit de la récupération du Brisé.
-const noRecover = (d10 = 1) => deSelonLaPlage((_min, max) => (max <= 10 ? d10 : max));
+const fire = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: desDuTest });
+/** La fin de Round de `c` au combat, tout d100 à 100 (le Brisé n'est pas récupéré), le dé d'En Flammes à `d10`. */
+function finirLeRound(c: Combatant, d10 = 1): Combatant {
+  const banc = ouvrirLeBanc();
+  banc.setState({ battle: { ...etatDeTourNeuf(), combatants: [c], order: [c.id], baseOrder: [c.id], turn: 0, round: 1, log: [], over: null } });
+  deDeCombat(100);
+  fireTriggers(banc.getState, reluDans(banc.getState, c), 'onRoundEnd', { rng: battleRng(), set: banc.setState });
+  draineEtapes(banc.getState, 10, () => d10);
+  return reluDans(banc.getState, c);
+}
 
 describe('Dispatcher unique — Traits ET États réagissent au même Trigger, sans chemin par-kind', () => {
   it('TRAIT Bestial (LDB 85) : En Flammes en fin de Round → gagne Brisé (effet de DONNÉE, plus de hook)', () => {
     const c = mk({ traits: [{ id: 'bestial' }] as never });
     poserLEtat(c, COND.enFlammes, 1, catalogueDuProcessus(), { auteur: null });
-    fire(c, noRecover());
-    expect(hasCondition(c, COND.brise)).toBe(true);
+    expect(hasCondition(finirLeRound(c), COND.brise)).toBe(true);
   });
 
   it('Bestial sans En Flammes → aucun Brisé (la Condition Flow `if` filtre)', () => {
@@ -58,17 +66,16 @@ describe('Dispatcher unique — Traits ET États réagissent au même Trigger, s
     const c = mk({ traits: [{ id: 'bestial' }] as never });
     poserLEtat(c, COND.enFlammes, 1, catalogueDuProcessus(), { auteur: null });
     poserLEtat(c, COND.brise, 1, catalogueDuProcessus()); // déjà Brisé d'une autre source
-    fire(c, noRecover()); // récupération du Brisé neutralisée → on n'observe QUE le non-restack de Bestial
-    expect(stacks(c, COND.brise)).toBe(1); // la Condition `brise == 0` empêche le re-stack
+    expect(stacks(finirLeRound(c), COND.brise)).toBe(1); // la Condition `brise == 0` empêche le re-stack
   });
 
   it('UN SEUL appel `fireTriggers(onRoundEnd)` joue à la fois l’effet de TRAIT et l’effet d’ÉTAT', () => {
     const c = mk({ traits: [{ id: 'bestial' }] as never }); // BE=4, PAmin=0
     poserLEtat(c, COND.enFlammes, 1, catalogueDuProcessus(), { auteur: null }); // déclenche le TRAIT Bestial (→ Brisé) ET l'ÉTAT En Flammes (→ dégâts)
     const before = c.wounds.current;
-    fire(c, noRecover(8)); // d10=8 → En Flammes : max(1, 8 − 4 − 0) = 4 PB ; d100=100 → pas de récupération du Brisé
-    expect(hasCondition(c, COND.brise)).toBe(true); // effet de TRAIT (donnée)
-    expect(before - c.wounds.current).toBe(4);      // effet d'ÉTAT (donnée) — MÊME appel
+    const apres = finirLeRound(c, 8);
+    expect(hasCondition(apres, COND.brise)).toBe(true); // effet de TRAIT (donnée)
+    expect(before - apres.wounds.current).toBe(4);  // effet d'ÉTAT (donnée), MÊME appel : max(1, 8 − 4 − 0)
   });
 });
 

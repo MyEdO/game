@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items';
-import { restCost, type PendingRest } from './restFlow';
+import { couchagesDeLaNuit, restCost, type PendingRest } from './restFlow';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
@@ -61,6 +61,14 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
     const h = hero('a');
     const cost = restCost(basePending({ a: { lodging: 'commune', food: 'rien' } }), [h], livreDesTarifs);
     expect(toBrass(cost)).toBe(34);
+  });
+
+  it('belle chambre/nuit : deux lits, au double de la chambre (TAV 18 l.29-31)', () => {
+    const p = { ...basePending({ a: { lodging: 'belle-1', food: 'rien' }, b: { lodging: 'belle-1', food: 'rien' } }), couchages: [{ id: 'belle', source } as const] };
+    const troupe = [hero('a'), hero('b'), hero('c')];
+    expect(toBrass(restCost(p, troupe, livreDesTarifs))).toBe(110);
+    expect(couchagesDeLaNuit(p, troupe, 'c').flatMap(({ id, chambre, refus }) => (chambre ? [[id, chambre.lits, refus]] : [])))
+      .toEqual([['belle-1', 2, { motif: 'chambrePleine' }], ['belle-2', 2, null]]);
   });
 
   it('chambre privée/nuit (2 convives) : restCost == price du trapping "chambre-privee-nuit"', () => {

@@ -7,7 +7,6 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { effetDArgentDuGroupe, flowFromEffects } from '../../noyau/monde/flow';
 import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
-import { makeRNG } from '../../engine/dice';
 import { contractDisease } from '../../engine/disease';
 import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
 import { Combatant } from '../../engine/types';
@@ -111,7 +110,7 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   renforcerCompetence(greta, 'survie-en-exterieur', 0, undefined, cat);
   greta.wounds.current = Math.max(1, greta.wounds.max - 6);
   greta.nightmares = true;
-  greta.diseases = [contractDisease('verole-urticante', makeRNG(1503), { incubation: 0, duration: 5 })!];
+  greta.diseases = [contractDisease('verole-urticante', { incubation: 0, duration: 5 })!];
   greta.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
   bjorn.wounds.current = Math.max(1, bjorn.wounds.max - 8); // un blessé de plus → jet de Récupération de nuit
 
@@ -148,7 +147,7 @@ const construireVillage = (cat: Catalogue): Scene => buildScene({
           desc: 'Une table, une chope, un lit ? Tout se paie, mais tout est bon.',
           choices: [
             { id: 'prendre-chambres', label: 'Prendre des chambres pour la nuit.', flow: flowFromEffects([{ type: 'rest', lodging: 'auberge' }]) },
-            { id: 'juste-repas', label: 'Juste un repas.', prix: { montant: { brass: 4 }, payeur: 'groupe' }, aliment: true, flow: flowFromEffects([{ type: 'mealParty' }]) },
+            { id: 'juste-repas', label: 'Juste un repas.', prix: { montant: { brass: 4 }, payeur: 'groupe' }, aliment: true, flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'nourrir' }, { op: 'nourrir' }] }, { type: 'journal', desc: 'Une assiette pleine, du pain et une chope : personne ne repart le ventre creux.' }]) },
             { id: 'autre-fois-partir', label: 'Une autre fois. (Partir)' },
           ],
         },

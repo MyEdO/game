@@ -79,7 +79,12 @@ export function ouvrirLesNaissances(get: Get, set: Set): void {
   const { scene, scenesNees } = get();
   if (!scene || scenesNees.includes(scene.id)) return;
   set({ scenesNees: [...scenesNees, scene.id] });
-  const etapes = scene.entities.flatMap((ent) => (ficheGardee(get(), scene.id, ent.id) ? [] : etapesDeLaNaissance(get, { sceneId: scene.id, entite: ent.id }, new Map())));
+  faireNaitre(get, set, scene.id, scene.entities.map((ent) => ent.id));
+}
+
+/** Fait naître les PNJ `entites` de la scène `sceneId`, celle du groupe, ceux que rien ne garde encore. #7589 */
+export function faireNaitre(get: Get, set: Set, sceneId: string, entites: readonly string[]): void {
+  const etapes = entites.flatMap((entite) => (ficheGardee(get(), sceneId, entite) ? [] : etapesDeLaNaissance(get, { sceneId, entite }, new Map())));
   if (etapes.length) faireTomber(get, set, etapes, t('naissance.titre'));
 }
 
@@ -166,7 +171,7 @@ export const TABLES = {
       if (!attendues.length) conclure(get, set, { ...sujet, graine: _graine }, faces, tombees.some((x) => sienne(x) && posee(x)), suite);
       return {
         ...(relues ? { insert: [...relues, ...reste.filter((x): x is BuiltCascadeStep => !sienne(x))], stopSequence: true as const } : {}),
-        ...(suite.length && 'individus' in sujet ? { suiteGardee: true as const } : {}),
+        ...(suite.length && 'individus' in sujet ? { suite: [] } : {}),
       };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

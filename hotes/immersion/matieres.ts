@@ -154,7 +154,7 @@ async function matiereDuPrototype(nom: string, lire: ReturnType<typeof texturesS
   if (nom.startsWith('enseigne-image:')) {
     if (!milieu.lireReleve) throw new Error('Dossier du relevé absent pour ' + nom);
     const map = await carte(nom.slice('enseigne-image:'.length), true, milieu.lireReleve);
-    return new MeshLambertMaterial({ name: nom, side: DoubleSide, vertexColors: true, map, alphaTest: 0.4 });
+    return new MeshLambertMaterial({ name: nom, vertexColors: true, map, alphaTest: 0.4 });
   }
   if (nom.startsWith('embleme:')) {
     const map = await milieu.emblemes(nom.slice('embleme:'.length));

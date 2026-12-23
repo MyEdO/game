@@ -175,7 +175,8 @@ describe('Les dominos — NADJ 16 l.105', () => {
     for (const jeu of collectionDuCatalogue('tavernGames', get().catalogue).filter((g) => g.mode === 'oppose')) {
       const borneCombinee = (jeu.combined?.tours ?? 0) * phasesParTourCombine * (1 + camps);
       banc.setState({ party: [a], sequence: null, pendingCascade: null, tavernGames: null });
-      get().jouerALaTaverne(a.id, { gameId: jeu.id, opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' }, ...(jeu.team ? { allyProfil: 'elfe-haut-et-sylvain' } : {}) });
+      creditBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass: 1 });
+      get().jouerALaTaverne(a.id, { gameId: jeu.id, opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' }, stakeBrass: 1, ...(jeu.team ? { allyProfil: 'elfe-haut-et-sylvain' } : {}) });
       const seq = get().sequence;
       expect(seq?.definition, `${jeu.id} : même orchestrateur pour tous`).toBe(TAVERN_SEQUENCE);
       expect(seq?.parametres, jeu.id).toEqual({
