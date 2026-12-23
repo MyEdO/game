@@ -2,18 +2,22 @@
  *  générateurs livrés. MyEdO/game#7489 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
-import { avecLePnj, relancer, tirer } from './generateur';
+import { avecLePnj, etablissementTire, relancer, tirer } from './generateur';
 import { tableStepDef } from './cascade';
 import type { SceneEntity } from './monde/scene';
+import type { PlaceService } from './worldMap';
+import { etablissementDeTest } from '../engine/lieuDeTest.testkit';
 import { makeRNG } from '../engine/dice';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sceneEntitySchema, refusDeLEntite } from '../data/schemas/defs-scenes/scene';
+import { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import {
   AFFAIRE,
   AUTRE_ESPECE,
   AUTRE_PROFIL,
+  BOUTIQUE,
   CARRIERE,
   CARRIERE_5E,
   ESPECE,
@@ -21,6 +25,7 @@ import {
   PNJ,
   PROFIL,
   SANS_JUMELLE,
+  TAVERNE,
 } from '../data/schemas/defs/generateurDeTest.testkit';
 
 const CAT = catalogueAvec(LIVRE_DU_GENERATEUR);
@@ -138,5 +143,98 @@ describe('le PNJ que rend un générateur', () => {
       }
     }
     expect(ecarts).toEqual([]);
+  });
+});
+
+describe('l’établissement que rend un générateur', () => {
+  type Gen = Parameters<typeof etablissementTire>[1];
+  type Des = Readonly<Record<string, number>>;
+  /** Une taverne de ville au rang bronze : ragoût seul, cuisine complète, sans lit. */
+  const DES = { situation: 1, rang: 1, nom: 1, cuisine: 1, plat: 1, lit: 1 };
+  const RELAIS = 3, REDUIT = 3, ET_SECOND = 3, SECOND_LIT = 3, ARGENT = 3;
+  const service = (gen: Gen, porte: Omit<Partial<PlaceService>, 'when' | 'refus'> = {}): PlaceService => ({ id: etablissementDeTest('ici'), kind: { id: gen.sortie.sorte.id }, ...porte });
+  const rendu = (gen: Gen, des: Des, depart = service(gen)): PlaceService => {
+    const r = etablissementTire(depart, gen, { generateur: { id: gen.id }, des }, CAT);
+    if ('fautes' in r) throw new Error(JSON.stringify(r.fautes));
+    return r.service;
+  };
+  const prixDe = ({ offres }: PlaceService) => (offres ?? []).map((o) => [o.id, o.prix?.montant.brass]);
+  /** `TAVERNE` à l'apport `parRangee` de la cuisine. */
+  const aLaCuisine = (parRangee: Gen['sortie']['apports'][number]['parRangee']): Gen =>
+    ({ ...TAVERNE, sortie: { ...TAVERNE.sortie, apports: TAVERNE.sortie.apports.map((a) => (a.etape.id === 'cuisine' ? { ...a, parRangee } : a)) } });
+
+  it.each([['une taverne', TAVERNE], ['une boutique', BOUTIQUE]] as const)('la même graine rend %s, que ses dés seuls relisent et que le schéma de la carte admet', (_cas, gen) => {
+    const tires = (): PlaceService[] => GRAINES.map((g) => rendu(gen, tirer(gen, makeRNG(g), CAT).des));
+    expect(tires()).toEqual(tires());
+    expect(new Set(tires().map((sv) => JSON.stringify(sv))).size).toBeGreaterThan(1);
+    const cat = catalogueAvec({ ...LIVRE_DU_GENERATEUR, 'generateurs.json': [gen] });
+    for (const sv of tires()) {
+      expect(rendu(gen, sv.tirage!.des, sv)).toEqual(sv);
+      expect(parserSousCatalogue(placeServiceSchema, sv, cat)).toEqual({ success: true, data: sv });
+    }
+  });
+
+  it('l’étape facultative se tire à sa condition seule : absente, elle n’a ni dé ni rangée ; posée quand même, son dé tombe', () => {
+    const sans = tirer(TAVERNE, makeRNG(1), CAT, DES);
+    expect(sans.des).toEqual(DES);
+    expect(sans.rangees).not.toHaveProperty('second');
+    expect(rendu(TAVERNE, { ...DES, second: 1 }).tirage?.des).toEqual(DES);
+    const avec = tirer(TAVERNE, makeRNG(1), CAT, { ...DES, plat: ET_SECOND });
+    expect(avec.rangees.second).toMatch(/^(tourte|encore-ragout)$/);
+    expect(prixDe(rendu(TAVERNE, DES))).toEqual([['ragout', 10]]);
+    expect(prixDe(rendu(TAVERNE, { ...DES, plat: ET_SECOND, second: 1 }))).toEqual([['ragout', 10], ['tourte', 7]]);
+    expect(prixDe(rendu(TAVERNE, { ...DES, plat: ET_SECOND, second: 3 }))).toEqual([['ragout', 10]]);
+  });
+
+  it('une rangée échange ou ôte les offres posées ; ses échanges sont simultanés, et ses ajouts viennent après', () => {
+    const reduite = { ...DES, cuisine: REDUIT };
+    expect(prixDe(rendu(TAVERNE, reduite)).map(([id]) => id)).toEqual(['mauvais-ragout']);
+    expect(rendu(TAVERNE, { ...reduite, rang: ARGENT })).not.toHaveProperty('offres');
+    const deux = { ...reduite, plat: ET_SECOND, second: 1 };
+    const croisee = aLaCuisine({ reduit: { remplace: { ragout: 'tourte', tourte: 'roti' }, offres: ['ragout', 'roti'] } });
+    expect(prixDe(rendu(croisee, deux)).map(([id]) => id)).toEqual(['tourte', 'roti', 'ragout']);
+  });
+
+  it('les variations de prix se cumulent, à l’arrondi du sou, sur les prix littéraux des offres, jamais sur les couchages', () => {
+    const relais = { ...DES, situation: RELAIS };
+    expect(prixDe(rendu(TAVERNE, relais))).toEqual([['ragot', undefined], ['roti', 39]]);
+    const enBas = rendu(TAVERNE, { ...relais, rang: 3, cuisine: REDUIT, lit: SECOND_LIT });
+    expect(prixDe(enBas)).toEqual([['ragot', undefined], ['mauvais-ragout', 8]]);
+    expect(enBas.rest?.couchages?.map((c) => c.prix)).toEqual([{ brass: 10 }]);
+    expect(prixDe(rendu(aLaCuisine({ complet: { prixPct: -130 } }), DES))).toEqual([['ragout', 0]]);
+    const formule = { rule: 'regle-de-fixture' } as never;
+    const aFormule: Gen = { ...TAVERNE, sortie: { ...TAVERNE.sortie, offres: TAVERNE.sortie.offres.map((o) => ({ ...o, prix: { montant: { brass: formule }, payeur: 'groupe' } })) } };
+    expect(prixDe(rendu(aFormule, { ...DES, cuisine: REDUIT }))).toEqual([['mauvais-ragout', formule]]);
+  });
+
+  it('le repos réunit la qualité et les couchages de ses étapes ; une taverne sans lit écrit une liste vide', () => {
+    expect(rendu(TAVERNE, DES).rest).toEqual({ quality: 'pietre', couchages: [] });
+    expect(rendu(TAVERNE, { ...DES, rang: ARGENT, lit: SECOND_LIT }).rest).toMatchObject({ quality: 'normale', couchages: [{ id: 'commune' }, { id: 'chambre' }] });
+    const enDeux = aLaCuisine({ complet: { rest: { couchages: [{ id: 'repas', source: { book: 'livre-de-base', page: 1 } }] } } });
+    expect(rendu(enDeux, DES).rest?.couchages?.map((c) => c.id)).toEqual(['repas']);
+    expect(rendu(enDeux, { ...DES, lit: SECOND_LIT }).rest?.couchages?.map((c) => c.id)).toEqual(['repas', 'commune']);
+    expect(rendu(BOUTIQUE, { nom: 1, etal: 1 })).not.toHaveProperty('rest');
+  });
+
+  it('il réécrit le nom, le repos, les offres et le tirage ; tout autre champ de l’auteur reste', () => {
+    const gardes = { tenant: { faction: { id: 'faction-de-fixture' as never } }, presences: ['faction-de-fixture' as never], scene: { id: 'salle' }, niveau: 1 } satisfies Partial<PlaceService>;
+    const ancien = service(BOUTIQUE, {
+      ...gardes, label: 'Ancien nom', rest: { quality: 'grande' }, offres: [{ ...BOUTIQUE.sortie.offres[0], id: 'ancienne' }], tirage: { generateur: { id: TAVERNE.id }, des: DES },
+    });
+    expect(rendu(BOUTIQUE, { nom: 3, etal: 3 }, ancien)).toEqual(service(BOUTIQUE, {
+      ...gardes, label: 'Rangée 1', offres: [BOUTIQUE.sortie.offres[1], BOUTIQUE.sortie.offres[0]], tirage: { generateur: { id: BOUTIQUE.id }, des: { nom: 3, etal: 3 } },
+    }));
+  });
+
+  it('un établissement d’une autre sorte, ou un tirage à qui manque un dé, facultatif compris, est refusé à son champ', () => {
+    const { nom: _, ...sansNom } = DES;
+    const chemins = (des: Des, sv = service(TAVERNE)) => {
+      const r = etablissementTire(sv, TAVERNE, { generateur: { id: TAVERNE.id }, des }, CAT);
+      return 'fautes' in r ? r.fautes.map((f) => f.chemin.join('.')) : [];
+    };
+    expect(chemins(DES, service(BOUTIQUE))).toEqual(['kind']);
+    expect(chemins(sansNom)).toEqual(['tirage.des.nom']);
+    expect(chemins({ ...DES, plat: ET_SECOND })).toEqual(['tirage.des.second']);
+    expect(chemins(DES)).toEqual([]);
   });
 });

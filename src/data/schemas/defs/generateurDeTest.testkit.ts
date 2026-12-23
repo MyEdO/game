@@ -4,7 +4,10 @@
  *   témoin que rien ne lit ;
  * - `PNJ`, à sortie « PNJ » : l'espèce, sa carrière, son Niveau, son sexe ;
  * - deux espèces, chacune à sa colonne : la première tire une carrière du cœur 4e à jumelle 5e, la seconde une carrière
- *   du cœur 4e sans jumelle ; une troisième, `SANS_PROFIL`, sans profil standard.
+ *   du cœur 4e sans jumelle ; une troisième, `SANS_PROFIL`, sans profil standard ;
+ * - `TAVERNE`, à sortie « établissement » d'hébergement : une situation, le rang qu'elle décide, un nom, une cuisine, un
+ *   plat du rang, le second que certaines rangées du plat appellent, un lit du rang ;
+ * - `BOUTIQUE`, à sortie « établissement » d'une autre sorte, sans hébergement.
  */
 import type { EntreeDuDataset } from '../catalogue/catalogue';
 import { catalogueDeTest, documentDeRaceDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../catalogue/catalogueDeTest.testkit';
@@ -29,6 +32,8 @@ export const AUTRE_PROFIL = profil('autre-profil-du-generateur');
 export const CARRIERE = carriere('carriere-du-generateur');
 export const CARRIERE_5E = carriere('carriere-du-generateur-5e');
 export const SANS_JUMELLE = carriere('carriere-sans-jumelle-du-generateur');
+export const AUBERGE = idDeFixtureSousCatalogue('serviceDeLieu', 'auberge-du-generateur', undefined, VIDE);
+export const ECHOPPE = idDeFixtureSousCatalogue('serviceDeLieu', 'echoppe-du-generateur', undefined, VIDE);
 const COLONNE = colonne('colonne-du-generateur');
 const AUTRE_COLONNE = colonne('autre-colonne-du-generateur');
 
@@ -67,6 +72,15 @@ export const LIVRE_DU_GENERATEUR: Omit<LivreDeTest, 'regles'> = {
     table('lieu-de-fixture', ['ville', 'foret']), table('ville-de-fixture', ['rue', 'taverne']), table('foret-de-fixture', ['clairiere', 'grotte']),
     table('ecart-de-fixture', ['faible', 'moyen', 'fort']), table('a-l-autre-de', ['mare', 'arbre', 'hutte']),
     table('sans-enjeu', ['un', 'deux'], false), table('sans-id', ['un', undefined]),
+    table('situation', ['ville', 'relais']), table('rang-ville', ['bronze', 'argent']), table('rang-relais', ['argent', 'bronze']),
+    table('enseigne', ['cygne', 'cerf']), table('cuisine', ['complet', 'reduit']),
+    table('plat-bronze', ['ragout', 'ragout-et-second']), table('plat-argent', ['roti', 'roti-et-second']), table('second', ['tourte', 'encore-ragout']),
+    table('lit-bronze', ['aucun', 'commune']), table('lit-argent', ['commune', 'chambre']), table('etal', ['corde', 'lanterne']),
+    { ...table('sans-libelle', ['un', 'deux']), entries: [{ id: 'un', min: 1, max: 4, ops: [] }] },
+  ],
+  'lieux-services.json': [
+    { id: AUBERGE, type: 'lieux-services', label: 'Auberge de fixture', hebergement: true },
+    { id: ECHOPPE, type: 'lieux-services', label: 'Échoppe de fixture' },
   ],
   'especes-aleatoires.json': [tableauDesRaces('races-du-generateur', [ESPECE, AUTRE_ESPECE]), tableauDesRaces('races-sans-profil', [ESPECE, SANS_PROFIL])],
   'carrieres-aleatoires.json': [colonneDeFixture(COLONNE, CARRIERE), colonneDeFixture(AUTRE_COLONNE, SANS_JUMELLE)],
@@ -107,5 +121,55 @@ export const PNJ = {
   sortie: {
     genre: 'pnj' as const, espece: { id: 'espece' }, carriere: { id: 'carriere' },
     niveau: { etape: { id: 'lieu' }, parRangee: { ville: 1, foret: 4 } }, sexe: { etape: { id: 'lieu' }, parRangee: { ville: 'M' as const, foret: 'F' as const } },
+  },
+} satisfies Generateur;
+
+const selon = (etape: string, tables: Readonly<Record<string, string>>) =>
+  ({ sur: 'selon' as const, etape: { id: etape }, tables: Object.fromEntries(Object.entries(tables).map(([rangee, id]) => [rangee, deTable(id)])) });
+/** L'offre de fixture `id`, au prix de `brass` sous, sans prix quand il manque. */
+const offre = (id: string, brass?: number) => ({
+  id, label: `Offre ${id}`, flow: { kind: 'effet' as const, effet: { type: 'ouvrirLEtablissement' as const, ecran: 'rumeurs' as const } },
+  ...(brass === undefined ? {} : { prix: { montant: { brass }, payeur: 'groupe' as const } }),
+});
+const couchage = (id: 'commune' | 'chambre', brass: number) => ({ id, prix: { brass }, source });
+
+/** Les apports de `TAVERNE`, par leur étape. */
+export const APPORTS = {
+  situation: { etape: { id: 'situation' }, parRangee: { relais: { offres: ['ragot'], prixPct: 25 } } },
+  rang: { etape: { id: 'rang' }, parRangee: { bronze: { rest: { quality: 'pietre' as const } }, argent: { rest: { quality: 'normale' as const } } } },
+  plat: {
+    etape: { id: 'plat' },
+    parRangee: { ragout: { offres: ['ragout'] }, 'ragout-et-second': { offres: ['ragout'] }, roti: { offres: ['roti'] }, 'roti-et-second': { offres: ['roti'] } },
+  },
+  second: { etape: { id: 'second' }, parRangee: { tourte: { offres: ['tourte'] }, 'encore-ragout': { offres: ['ragout'] } } },
+  cuisine: { etape: { id: 'cuisine' }, parRangee: { reduit: { remplace: { ragout: 'mauvais-ragout', roti: null }, prixPct: -50 } } },
+  lit: {
+    etape: { id: 'lit' },
+    parRangee: { aucun: { rest: { couchages: [] } }, commune: { rest: { couchages: [couchage('commune', 10)] } }, chambre: { rest: { couchages: [couchage('commune', 10), couchage('chambre', 120)] } } },
+  },
+};
+export const TAVERNE = {
+  ...enveloppe, id: idDeFixtureSousCatalogue('generateur', 'taverne-de-fixture', undefined, VIDE), label: 'Taverne de fixture',
+  etapes: [
+    { id: 'situation', label: 'Situation', tirage: surLaTable('situation') },
+    { id: 'rang', label: 'Rang', tirage: selon('situation', { ville: 'rang-ville', relais: 'rang-relais' }) },
+    { id: 'nom', label: 'Nom', tirage: surLaTable('enseigne') },
+    { id: 'cuisine', label: 'Cuisine', tirage: surLaTable('cuisine') },
+    { id: 'plat', label: 'Plat', tirage: selon('rang', { bronze: 'plat-bronze', argent: 'plat-argent' }) },
+    { id: 'second', label: 'Second plat', tirage: surLaTable('second'), si: { etape: { id: 'plat' }, rangees: ['ragout-et-second', 'roti-et-second'] } },
+    { id: 'lit', label: 'Lit', tirage: selon('rang', { bronze: 'lit-bronze', argent: 'lit-argent' }) },
+  ],
+  sortie: {
+    genre: 'etablissement' as const, sorte: { id: AUBERGE }, nom: { id: 'nom' }, vues: ['cuisine', 'second'],
+    offres: [offre('ragot'), offre('ragout', 10), offre('roti', 31), offre('tourte', 7), offre('mauvais-ragout', 10)],
+    apports: [APPORTS.situation, APPORTS.rang, APPORTS.plat, APPORTS.second, APPORTS.cuisine, APPORTS.lit],
+  },
+} satisfies Generateur;
+export const BOUTIQUE = {
+  ...enveloppe, id: idDeFixtureSousCatalogue('generateur', 'boutique-de-fixture', undefined, VIDE), label: 'Boutique de fixture',
+  etapes: [{ id: 'nom', label: 'Nom', tirage: surLaTable('enseigne') }, { id: 'etal', label: 'Étal', tirage: surLaTable('etal') }],
+  sortie: {
+    genre: 'etablissement' as const, sorte: { id: ECHOPPE }, nom: { id: 'nom' }, offres: [offre('corde', 20), offre('lanterne', 60)],
+    apports: [{ etape: { id: 'etal' }, parRangee: { corde: { offres: ['corde'] }, lanterne: { offres: ['lanterne', 'corde'] } } }],
   },
 } satisfies Generateur;

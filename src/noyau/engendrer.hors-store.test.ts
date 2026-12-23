@@ -10,7 +10,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { effectSchema, type Effect } from '../data/schemas/defs-scenes/effets';
-import { AFFAIRE, LIVRE_DU_GENERATEUR, PNJ, SANS_JUMELLE, AUTRE_ESPECE, AUTRE_PROFIL } from '../data/schemas/defs/generateurDeTest.testkit';
+import { AFFAIRE, LIVRE_DU_GENERATEUR, PNJ, SANS_JUMELLE, AUTRE_ESPECE, AUTRE_PROFIL, TAVERNE } from '../data/schemas/defs/generateurDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { resumeSuspendedCascade } from './cascade';
@@ -25,7 +25,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { newEffect } from './valeursNeuves';
 import { scenario } from '../scenes/test-scenarios/pnj-tire-par-generateur';
 
-const CAT = catalogueAvec({ ...LIVRE_DU_GENERATEUR, 'generateurs.json': [AFFAIRE, PNJ] });
+const CAT = catalogueAvec({ ...LIVRE_DU_GENERATEUR, 'generateurs.json': [AFFAIRE, PNJ, TAVERNE] });
 const SUITE = 'La suite du dialogue.';
 const VOYAGEUR: SceneEntity = { id: 'voyageur', kind: 'personnage', pos: { x: 4, y: 2 }, creature: { id: 'humain' }, dialogueId: { id: 'dlg' } };
 const TIRER_LE_PNJ = { type: 'engendrer', generateur: { id: PNJ.id }, entityId: { id: 'voyageur' } } as const satisfies Effect;
@@ -193,6 +193,7 @@ describe('le chargement', () => {
     expect([TIRER_LE_PNJ, TIRER_L_AFFAIRE].map(fautes)).toEqual([[], []]);
     expect(fautes({ type: 'engendrer', generateur: { id: PNJ.id } })).toEqual(['entityId']);
     expect(fautes({ ...TIRER_L_AFFAIRE, entityId: { id: 'voyageur' } })).toEqual(['entityId']);
+    expect(fautes({ type: 'engendrer', generateur: { id: TAVERNE.id } })).toEqual(['generateur']);
   });
 
   it('un Effet neuf, au premier générateur du catalogue, ouvre le champ « entityId » d’une sortie « PNJ »', () => {

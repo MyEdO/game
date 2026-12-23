@@ -1,7 +1,7 @@
 /** Ce que le chargement de `generateurs.json` refuse, sur les générateurs de fixture. MyEdO/game#7489 */
 import { describe, expect, it } from 'vitest';
 import { schema } from './generateurs';
-import { AFFAIRE, ETAPES, LIVRE_DU_GENERATEUR, PNJ } from './generateurDeTest.testkit';
+import { AFFAIRE, APPORTS, BOUTIQUE, ETAPES, LIVRE_DU_GENERATEUR, PNJ, TAVERNE } from './generateurDeTest.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
 
@@ -21,10 +21,18 @@ const auMod = (parRangee: object, etape = 'lieu') => ({ ...ecart, mod: { etape: 
 const selon = (tables: object) => ({ ...endroit, tirage: { ...endroit.tirage, tables } });
 const { ville, foret } = endroit.tirage.tables;
 
+/** `TAVERNE` à la sortie changée de `sortie`, ou à ses étapes changées par `etapes`, chacune à son id. */
+const taverne = (sortie: object, etapes: Readonly<Record<string, object>> = {}) =>
+  ({ ...TAVERNE, etapes: TAVERNE.etapes.map((e) => ({ ...e, ...etapes[e.id] })), sortie: { ...TAVERNE.sortie, ...sortie } });
+/** `TAVERNE` dont l'apport de l'étape `etape` a en plus ou à la place les rangées `parRangee`. */
+const auxApports = (etape: keyof typeof APPORTS, parRangee: object) =>
+  taverne({ apports: TAVERNE.sortie.apports.map((a) => (a.etape.id === etape ? { ...a, parRangee: { ...a.parRangee, ...parRangee } } : a)) });
+const facultative = { si: { etape: { id: 'situation' }, rangees: ['ville'] } };
+const LIT = { id: 'commune', source: { book: 'livre-de-base', page: 1 } };
+
 describe('le chargement d’un générateur (MyEdO/game#7489)', () => {
-  it('admet les deux générateurs de la fixture', () => {
-    expect(fautes(AFFAIRE)).toEqual([]);
-    expect(fautes(PNJ)).toEqual([]);
+  it('admet chaque générateur de la fixture', () => {
+    for (const gen of [AFFAIRE, PNJ, TAVERNE, BOUTIQUE]) expect(fautes(gen), gen.id).toEqual([]);
   });
 
   it.each<[string, object, string]>([
@@ -47,6 +55,27 @@ describe('le chargement d’un générateur (MyEdO/game#7489)', () => {
     ['un Niveau hors de 1 à 4', pnj({ niveau: { etape: { id: 'lieu' }, parRangee: { ville: 1, foret: 5 } } }), 'sortie.niveau.parRangee.foret : '],
     ['un sexe inconnu', pnj({ sexe: { etape: { id: 'lieu' }, parRangee: { ville: 'M', foret: 'X' } } }), 'sortie.sexe.parRangee.foret : '],
     ['une étape de sortie absente', pnj({ espece: { id: 'nulle-part' } }), 'sortie.espece.id : '],
+    ['un « si » qui cite une rangée absente', taverne({}, { second: { si: { etape: { id: 'plat' }, rangees: ['ragout-et-second', 'mer'] } } }), 'etapes.5.si.rangees.1 : rangée « mer » absente'],
+    ['un « si » qui lit une étape qui la suit', taverne({}, { second: { si: { etape: { id: 'lit' }, rangees: ['aucun'] } } }), 'etapes.5.si.etape : étape « lit » lue avant'],
+    ['un « si » sans rangée', taverne({}, { second: { si: { etape: { id: 'plat' }, rangees: [] } } }), 'etapes.5.si.rangees : '],
+    ['un « si » qui lit une étape facultative', taverne({}, { lit: { si: { etape: { id: 'second' }, rangees: ['tourte'] } } }), 'etapes.6.si.etape : étape « second » facultative'],
+    ['un « selon » qui lit une étape facultative', taverne({}, { rang: facultative }), 'etapes.4.tirage.etape : étape « rang » facultative'],
+    ['un modificateur qui lit une étape facultative', taverne({}, { lit: { mod: { etape: { id: 'second' }, parRangee: { tourte: 0, 'encore-ragout': 1 } } } }), 'etapes.6.mod.etape : étape « second » facultative'],
+    ['des carrières qui lisent une espèce facultative', pnj({}, [lieu, { ...ETAPES.espece, si: { etape: { id: 'lieu' }, rangees: ['ville'] } }, carriere]), 'etapes.2.tirage.etape : étape « espece » facultative'],
+    ['une sortie « PNJ » dont la carrière est facultative', pnj({}, [lieu, ETAPES.espece, { ...carriere, si: { etape: { id: 'lieu' }, rangees: ['ville'] } }]), 'sortie.carriere : étape « carriere » facultative'],
+    ['un nom tiré d’une étape facultative', taverne({}, { nom: facultative }), 'sortie.nom : étape « nom » facultative'],
+    ['un nom tiré d’une étape sans libellé', taverne({}, { nom: { tirage: surLaTable('sans-libelle') } }), 'sortie.nom : l’étape « nom » ne nomme pas'],
+    ['un nom tiré d’une espèce', taverne({}, { nom: { tirage: ETAPES.espece.tirage } }), 'sortie.nom : l’étape « nom » ne nomme pas'],
+    ['une étape vue absente', taverne({ vues: ['nulle-part'] }), 'sortie.vues.0 : '],
+    ['un apport à une rangée absente', auxApports('lit', { mer: { prixPct: 1 } }), 'sortie.apports.5.parRangee.mer : rangée « mer » absente'],
+    ['une offre ajoutée hors du répertoire', auxApports('situation', { ville: { offres: ['ragot', 'absente'] } }), 'sortie.apports.0.parRangee.ville.offres.1 : offre « absente » hors du répertoire'],
+    ['une offre échangée hors du répertoire', auxApports('cuisine', { complet: { remplace: { absente: null } } }), 'sortie.apports.4.parRangee.complet.remplace.absente : offre « absente » hors du répertoire'],
+    ['un échange vers une offre hors du répertoire', auxApports('cuisine', { complet: { remplace: { ragout: 'absente' } } }), 'sortie.apports.4.parRangee.complet.remplace.ragout : offre « absente » hors du répertoire'],
+    ['une offre du répertoire qu’aucun apport ne cite', taverne({ offres: [...TAVERNE.sortie.offres, { ...TAVERNE.sortie.offres[0], id: 'oubliee' }] }), 'sortie.offres.5 : offre « oubliee » qu’aucun apport ne pose'],
+    ['un échange d’une offre qu’aucun apport antérieur ne pose', auxApports('plat', { roti: { offres: ['roti'], remplace: { ragout: null } } }), 'sortie.apports.2.parRangee.roti.remplace.ragout : offre « ragout » qu’aucun apport antérieur ne pose'],
+    ['un couchage que deux apports écrivent', auxApports('situation', { ville: { rest: { couchages: [LIT] } } }), 'sortie.apports.5.parRangee.commune.rest.couchages.0 : couchage « commune »'],
+    ['une qualité que deux apports écrivent', auxApports('lit', { aucun: { rest: { quality: 'grande', couchages: [] } } }), 'sortie.apports.5.parRangee.aucun.rest.quality : qualité du repos'],
+    ['un repos sur une sorte sans hébergement', { ...BOUTIQUE, sortie: { ...BOUTIQUE.sortie, apports: [{ etape: { id: 'etal' }, parRangee: { corde: { offres: ['corde', 'lanterne'], rest: { couchages: [] } } } }] } }, 'sortie.apports.0.parRangee.corde.rest : la sorte'],
   ])('refuse %s, à son champ', (_cas, gen, attendu) => {
     expect(fautes(gen).filter((f) => f.startsWith(attendu)), fautes(gen).join('\n')).toHaveLength(1);
   });

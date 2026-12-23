@@ -566,11 +566,13 @@ export const franchirLaGardeSchema = nommerChamps(z.strictObject({ type: z.liter
 /** Lève le blocus du lieu `lieu` (`EtatDeJeu.blocus`) : l'aventure qui l'a repoussé. Lustria 87 l.75 */
 export const leverLeBlocusSchema = nommerChamps(z.strictObject({ type: z.literal('leverLeBlocus'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
 
-/** Un Effet `engendrer` nomme son personnage quand son générateur rend un PNJ, et lui seul. MyEdO/game#7489 */
+/** Un Effet `engendrer` nomme son personnage quand son générateur rend un PNJ, et lui seul ; un générateur qui rend un
+ *  établissement y est refusé. MyEdO/game#7489 */
 const controleDuPersonnageEngendre = raffinementDeCatalogue<{ generateur: { id: string }; entityId?: { id: string } }>((lire) => {
   const cat = lire.catalogueLu('generateur');
   return ({ generateur, entityId }, ctx) => {
     const gen = entreeDe('generateurs', generateur.id, cat());
+    if (gen?.sortie.genre === 'etablissement') return void ctx.addIssue({ code: 'custom', path: ['generateur'], message: `engendrer : « ${gen.id} » rend un établissement, que l’Effet n’écrit pas` });
     if (!gen || (gen.sortie.genre === 'pnj') === (entityId !== undefined)) return;
     ctx.addIssue({ code: 'custom', path: ['entityId'], message: entityId
       ? `engendrer : « ${gen.id} » ne rend pas un PNJ, « entityId » est refusé`

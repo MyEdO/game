@@ -98,7 +98,7 @@ function ecrireLaSortie(get: Get, set: Set, gen: Generateur, des: Des, rangees: 
     return [];
   }
   const ent = refusDEngendrer(get(), effet) === null ? scene?.entities.find((e) => e.id === effet.entityId?.id) : undefined;
-  const pnj = ent && avecLePnj(ent, { ...gen, sortie }, tirage, cat);
+  const pnj = sortie.genre === 'pnj' && ent && avecLePnj(ent, { ...gen, sortie }, tirage, cat);
   if (!scene || !pnj || 'fautes' in pnj) return [entreeDeConsequencePerdue({ libelle: dataLabel(gen.label) }, 'cible')];
   set((s: Jeu) => ({ scene: { ...scene, entities: scene.entities.map((e) => (e === ent ? pnj.ent : e)) }, ...sansLesFichesGardees(s, scene.id, [ent.id]) }));
   bus.emit(EVT.SCENE_DIRTY);

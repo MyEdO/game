@@ -1,11 +1,14 @@
 /**
  * LE TIRAGE D'UN GÉNÉRATEUR COMPOSÉ (`generateurs.json`) : ses étapes dans l'ordre, chacune lue sur sa table du catalogue
- * passé, et le PNJ de scène qu'elles composent. PUR, à RNG injecté, comme `rollTableStep`. MyEdO/game#7489
+ * passé, et le PNJ de scène ou l'établissement de la carte qu'elles composent. PUR, à RNG injecté, comme
+ * `rollTableStep`. MyEdO/game#7489
  */
 import { lireLaTable, roulerDe, type TableStepDef } from './cascade';
 import type { CascadeTableDecl } from './pendings';
 import type { SceneEntity } from './monde/scene';
+import type { PlaceService, ReposDAuberge } from './worldMap';
 import { makeRNG, type RNG } from '../engine/dice';
+import { montantAuPct } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
@@ -17,6 +20,7 @@ import type { TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
 type Generateur = EntreeDuDataset<'generateurs'>;
 type Etape = Generateur['etapes'][number];
 type GenerateurDePnj = Generateur & { sortie: Extract<Generateur['sortie'], { genre: 'pnj' }> };
+type GenerateurDEtablissement = Generateur & { sortie: Extract<Generateur['sortie'], { genre: 'etablissement' }> };
 /** Le dé NATUREL de chaque étape tirée. */
 type Des = TirageDuGenerateur['des'];
 /** L'id de la rangée tirée par chaque étape. */
@@ -49,11 +53,13 @@ function tableDuCatalogue(id: string, cat: Catalogue): TableStepDef {
   return lue({ die: effectTableDie(id, cat), entries: garanti(issueDeTable(findEffectTableById(id, cat)), id, 'table tirable').entries });
 }
 
-/** Le tirage de `gen` : chaque étape à son dé de `des`, sinon jeté sur `rng` ; ses rangées, lues au catalogue `cat`. */
+/** Le tirage de `gen` : chaque étape à son dé de `des`, sinon jeté sur `rng` ; ses rangées, lues au catalogue `cat`.
+ *  Une étape facultative que sa condition (`si`) écarte n'a ni dé ni rangée. */
 export function tirer(gen: Generateur, rng: RNG, cat: Catalogue, des: Des = {}): { des: Des; rangees: Rangees } {
   const tires: Des = {};
   const rangees: Record<string, string> = {};
   for (const etape of gen.etapes) {
+    if (etape.si && !etape.si.rangees.includes(rangees[etape.si.etape.id])) continue;
     const decl = { ...tirageDeLEtape(etape, rangees, cat), forcedRoll: des[etape.id] };
     const def = tableDuCatalogue(decl.tableId, cat);
     const { roll, id } = lireLaTable(def, decl, roulerDe(decl, def.die, rng), undefined);
@@ -67,6 +73,13 @@ export function tirer(gen: Generateur, rng: RNG, cat: Catalogue, des: Des = {}):
 export function relancer(gen: Generateur, des: Des, etape: string, rng: RNG, cat: Catalogue): ReturnType<typeof tirer> {
   const { [etape]: _, ...gardes } = des;
   return tirer(gen, rng, cat, gardes);
+}
+
+/** Le tirage durable `tirage` de `gen` relu à ses dés seuls, ou ses fautes : chaque étape tirée qui n'y a pas son dé. */
+function relire(gen: Generateur, tirage: TirageDuGenerateur, cat: Catalogue): ReturnType<typeof tirer> | { fautes: FauteDEntite[] } {
+  const lu = tirer(gen, makeRNG(0), cat, tirage.des);
+  const sansDe = gen.etapes.filter((e) => lu.des[e.id] !== undefined && tirage.des[e.id] === undefined);
+  return sansDe.length ? { fautes: sansDe.map((e) => ({ chemin: ['tirage', 'des', e.id], message: `étape « ${e.label} » sans dé` })) } : lu;
 }
 
 /** Ce qu'un PNJ tiré ne garde pas de l'entité : ses profils d'auteur et ses corps, et les choix de son ancien parcours. */
@@ -83,9 +96,9 @@ function sansLesCles<T extends object>(objet: T | undefined, part: (cle: string)
  *  standard de son espèce, porté au Niveau tiré de sa carrière, celle de l'édition (`carriereSousLEdition`). Ce que
  *  l'auteur a écrit d'autre reste. EDO 11 l.17-21 ; CRB 013 l.9-13 */
 export function avecLePnj(ent: SceneEntity, gen: GenerateurDePnj, tirage: TirageDuGenerateur, cat: Catalogue): { ent: SceneEntity } | { fautes: FauteDEntite[] } {
-  const sansDe = gen.etapes.filter((e) => tirage.des[e.id] === undefined);
-  if (sansDe.length) return { fautes: sansDe.map((e) => ({ chemin: ['tirage', 'des', e.id], message: `étape « ${e.label} » sans dé` })) };
-  const { des, rangees } = tirer(gen, makeRNG(0), cat, tirage.des);
+  const lu = relire(gen, tirage, cat);
+  if ('fautes' in lu) return lu;
+  const { des, rangees } = lu;
   const { espece, carriere, niveau, sexe } = gen.sortie;
   const tiree = rangees[carriere.id];
   const jouee = carriereSousLEdition(tiree, cat);
@@ -103,4 +116,45 @@ export function avecLePnj(ent: SceneEntity, gen: GenerateurDePnj, tirage: Tirage
   };
   const fautes = refusDeLEntite(pnj, cat);
   return fautes.length ? { fautes } : { ent: pnj };
+}
+
+/** L'établissement `service` devenu celui que `tirage` tire de `gen` sous `cat`, ou ses fautes : son nom, son repos et ses
+ *  offres, composés dans l'ordre des apports de la sortie. Ce que l'auteur a écrit d'autre reste. MyEdO/game#7489 */
+export function etablissementTire(service: PlaceService, gen: GenerateurDEtablissement, tirage: TirageDuGenerateur, cat: Catalogue): { service: PlaceService } | { fautes: FauteDEntite[] } {
+  const { sorte, nom, offres: repertoire, apports } = gen.sortie;
+  if (service.kind.id !== sorte.id) return { fautes: [{ chemin: ['kind'], message: `« ${gen.label} » tire un établissement de la sorte « ${sorte.id} », pas « ${service.kind.id} »` }] };
+  const lu = relire(gen, tirage, cat);
+  if ('fautes' in lu) return lu;
+  const { des, rangees } = lu;
+  let posees: string[] = [];
+  let prixPct = 0;
+  let rest: ReposDAuberge | undefined;
+  for (const { etape, parRangee } of apports) {
+    const apport = parRangee[rangees[etape.id]];
+    if (!apport) continue;
+    const echangees = posees.flatMap((id) => {
+      const vers = apport.remplace?.[id];
+      return vers === undefined ? [id] : vers === null ? [] : [vers];
+    });
+    posees = [...new Set([...echangees, ...(apport.offres ?? [])])];
+    prixPct += apport.prixPct ?? 0;
+    const couchages = [rest, apport.rest].flatMap((r) => (r?.couchages ? [r.couchages] : []));
+    if (apport.rest) rest = { ...rest, ...apport.rest, ...(couchages.length ? { couchages: couchages.flat() } : {}) };
+  }
+  const offres = posees.map((id) => {
+    const offre = garanti(repertoire.find((o) => o.id === id), id, 'offre du répertoire');
+    const brass = offre.prix?.montant.brass;
+    return offre.prix && typeof brass === 'number' ? { ...offre, prix: { ...offre.prix, montant: { brass: montantAuPct(brass, prixPct) } } } : offre;
+  });
+  const { tableId } = tirageDeLEtape(garanti(gen.etapes.find((e) => e.id === nom.id), nom.id, 'étape du nom'), rangees, cat);
+  const enseigne = findEffectTableById(tableId, cat).entries.find((r) => r.id === rangees[nom.id]);
+  return {
+    service: {
+      ...sansLesCles(service, (cle) => cle === 'rest' || cle === 'offres')!,
+      label: garanti(enseigne, rangees[nom.id], 'rangée du nom').label,
+      ...(rest ? { rest } : {}),
+      ...(offres.length ? { offres } : {}),
+      tirage: { generateur: tirage.generateur, des },
+    },
+  };
 }

@@ -24,7 +24,7 @@ import { placesJouables, RANG_MENEUR, seatPoseOf, releaseSeat, memeCase, type Se
 import { meneurDuMonde, poserCapDuGroupe } from './monde/combatants';
 import { referentDeScene } from './navireOps';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
-import { fromBrassParCle } from '../engine/money';
+import { fromBrassParCle, montantAuPct } from '../engine/money';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';
 import { ccDuHeros, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow } from './combatEffects';
@@ -149,21 +149,20 @@ function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: stri
 type OffrePrise = Pick<OffreDEtablissement, 'when' | 'refus' | 'prix' | 'negoce'> & { temps?: OffreDEtablissement['temps'] | TempsDActivite };
 
 /** L'offre `offre` et son Flow `flow` à la variation signée `pct` du Marchandage (`variationDuNegoce`) : le prix d'un
- *  achat, ou chaque `money` positif du Flow d'une vente, multiplié par `1 + pct / 100` et arrondi au sou
- *  (`prixDuLotDeCargaison`) ; une offre sans `negoce`, telle quelle. Immuable. PUR. Lustria 86 l.40 ; LDB 59 l.43 */
+ *  achat, ou chaque `money` positif du Flow d'une vente (`montantAuPct`) ; une offre sans `negoce`, telle
+ *  quelle. Immuable. PUR. Lustria 86 l.40 ; LDB 59 l.43 */
 export function offreAuNegoce<O extends OffrePrise>(offre: O, flow: Flow, pct: number): { offre: O; flow: Flow } {
-  const auNegoce = (brass: number) => Math.round(brass * (1 + pct / 100));
   if (offre.negoce === 'achat') {
     const prix = garanti(offre.prix, 'achat', 'prix de l’achat marchandé');
     const brass = garanti(typeof prix.montant.brass === 'number' ? prix.montant.brass : undefined, 'achat', 'montant littéral de l’achat marchandé');
-    return { offre: { ...offre, prix: { ...prix, montant: { brass: auNegoce(brass) } } }, flow };
+    return { offre: { ...offre, prix: { ...prix, montant: { brass: montantAuPct(brass, pct) } } }, flow };
   }
   if (offre.negoce !== 'vente') return { offre, flow };
   return {
     offre,
     flow: reecrireFlow(flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops'
       ? { ...n, effet: { ...n.effet, ops: n.effet.ops.map((op) => (op.op === 'money' && typeof op.montant.brass === 'number' && op.montant.brass > 0
-        ? { ...op, montant: { brass: auNegoce(op.montant.brass) } } : op)) } }
+        ? { ...op, montant: { brass: montantAuPct(op.montant.brass, pct) } } : op)) } }
       : n)),
   };
 }
