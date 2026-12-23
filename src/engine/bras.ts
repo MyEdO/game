@@ -1,6 +1,7 @@
 /** CRB 038 l.218+260+272+280. Une main absente peut encore laisser un bras pour un bouclier sanglé. */
 import type { Combatant, Main, Trauma } from './types';
 import { brasDeLaMain } from './localisations';
+import { effetsAgissants } from './suspension';
 
 type Porteur = Pick<Combatant, 'traumas' | 'activeEffects' | 'items'>;
 
@@ -31,7 +32,7 @@ export function perteDeLaMainPrincipale(c: Porteur): Trauma | undefined {
 /** Partie du membre qui empêche encore l’usage de la main demandée. */
 export function partieDuBrasInutilisable(c: Porteur, main: Main): 'main' | 'bras' | undefined {
   let mainSeule = false;
-  for (const e of c.activeEffects ?? []) {
+  for (const e of effetsAgissants(c)) {
     if (e.membreInutilisable?.main !== main) continue;
     if (e.membreInutilisable.partie === 'bras') return 'bras';
     mainSeule = true;

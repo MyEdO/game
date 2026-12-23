@@ -50,7 +50,7 @@ try {
         assert.ok(await p.locator('.autres-gestes [data-id="brader"]').isVisible());
         await clic('[data-negoce="achat"]');
         await clic('.ouvrir-offre');
-        await p.locator('.compte [data-id$="#acheter/true"]').waitFor();
+        await p.locator('.compte [data-id*="#porteur/"]').waitFor();
         await clic('[data-negoce="vente"]');
         await capture('halle-vente');
         await redimensionner(390, 844);

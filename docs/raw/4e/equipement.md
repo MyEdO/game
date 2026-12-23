@@ -408,6 +408,8 @@ Contient : petit couteau + herbes + bocal de sangsue.
 > LDB 67 l.13 : « Un Test de Guérison réussi avec un nécessaire antipoison retire tous les États
 > *Empoisonné*. Le traitement prend au moins deux Rounds. »
 
+Le Test se joue à la Difficulté du poison du patient (`LDB 16 l.70`), au dernier des deux Rounds, chacun d'une Action. Lectures maison révisables : raté, il se rejoue au Round suivant sans reprendre le traitement (`LDB 12 l.174`) ; une perte de Blessures du soigneur l'interrompt (`LDB 62 l.335`, `LDB 43 l.97`, `LDB 09 l.308`).
+
 #### Nécessaire de déguisement (6/6, Limitée ; Enc 0)
 Pas de bonus chiffré dans LDB 67 — l'usage relève de la Compétence **Tromperie** (LDB 09).
 Inclus pour mémoire (référencé dans les Carrières).
@@ -567,7 +569,7 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 
 **Fichiers engine** : `src/engine/encumbrance.ts`, `src/engine/items.ts`, `src/engine/consumables.ts`
 
-**Noyau** : `src/noyau/consumableFlow.ts` (`refusDeConsommer`, `runConsumable`), `src/noyau/combatSlice.ts` (`utiliserLObjet`)
+**Noyau** : `src/noyau/verdictDeConsommation.ts` (`refusDeConsommer`), `src/noyau/consumableFlow.ts` (`runConsumable`), `src/noyau/combatSlice.ts` (`utiliserLObjet`), `src/noyau/remede.ts` (`remedeDe`, `traitementDuSoin`)
 
 **Données** : `src/data/trappings.json` (catalogue avec `enc`, `kind`, `desc`)
 
@@ -575,9 +577,6 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 - **Prothèses** : Crochet (réduction pénalité par PX) et Fausse jambe (récupération Mouvement + Esquive)
   non suivis dans `src/engine/`. Le `Combatant` n'a pas de champ `prosthetics` — à implémenter si les
   Blessures Critiques permanentes sont jouées (LDB 18).
-- **Nécessaire antipoison** : règle « retire tous les États Empoisonné après Test Guérison » non
-  distincte dans le moteur (le Test Guérison retire Empoisonné via `poisonResistApply` en fin de Round,
-  mais le nécessaire comme objet requis n'est pas vérifié).
 - **Bésicles** (`LDB 67 l.7`) : portées, elles donnent +20 à tout Test de Perception (`besicles.passive`), sans
   distinguer la recherche de détails précis ; le +20 à Lire/Écrire pour déchiffrer une écriture minuscule ou
   inintelligible reste narratif, aucun Test du jeu n'étant désigné comme un déchiffrage.

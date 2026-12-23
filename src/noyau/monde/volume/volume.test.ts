@@ -39,6 +39,7 @@ import { buildScene } from '../../mapSpec';
 import { poserLesNavires, poserUnNavire, provenanceDesNavires } from '../../planDeNavire';
 import { buildOpaque } from '../vision';
 import { capsSolid } from './floors';
+import { facesDuDecor } from './propVolumes';
 import { dessusDe, hauteurDuDessus } from './pente';
 import { parseAsciiRows } from '../asciiMap';
 import { cretesDesFacades } from './creneaux';
@@ -315,6 +316,24 @@ describe('les décors posés du volume (#4335)', () => {
     ]);
     const tris = trianglesDuVolume(volumeDuMonde(s, undefined, CAT)).filter((t) => t.surface.decor === 'tonneau');
     expect(Math.min(...tris.flatMap((t) => t.ys))).toBeCloseTo(0.5, 2);
+  });
+
+  it('un décor de biais porte son `biaisDeg`, et ses faces tournent d’autant autour de son ancre, dans le sens horaire de la carte', () => {
+    const poser = (biaisDeg?: number) => {
+      const s = emptyScene('scene-test', 4, 4, CAT);
+      s.entities.push({ id: 'table', kind: 'prop', decor: { id: 'table-2x1' }, pos: { x: 1, y: 1 }, facing: 'S', ...(biaisDeg ? { biaisDeg } : {}) });
+      return s;
+    };
+    const [droite, biaise] = [poser(), poser(24)].map((s) => posesDesDecors(s, CAT)[0]);
+    expect(droite).not.toHaveProperty('biaisDeg');
+    expect(biaise.biaisDeg).toBe(24);
+    const faces = (p: typeof droite) => facesDuDecor(p.prop, { ancre: p.ancre, facing: p.cap, biaisDeg: p.biaisDeg, baseHeightM: p.piedM }, 2, CAT)!.flatMap((f) => f.poly);
+    const [avant, apres] = [faces(droite), faces(biaise)], a = (24 * Math.PI) / 180;
+    avant.forEach((q, i) => {
+      const [x, y] = [q.x - droite.ancre.x, q.y - droite.ancre.y];
+      expect(apres[i].x - biaise.ancre.x).toBeCloseTo(x * Math.cos(a) - y * Math.sin(a));
+      expect(apres[i].y - biaise.ancre.y).toBeCloseTo(x * Math.sin(a) + y * Math.cos(a));
+    });
   });
 
   it('un décor qui éclaire porte `luminaire` à sa pose comme à ses surfaces', () => {

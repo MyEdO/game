@@ -93,7 +93,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
   },
   {
     "id": "patrouille-fluviale-imperiale",
@@ -117,7 +120,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
   },
   {
     "id": "armee-reguliere-du-reikland",
@@ -147,7 +153,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
   },
   {
     "id": "repurgateurs",
@@ -255,7 +264,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-bandits"
+    }
   },
   {
     "id": "pirates-des-rivieres",
@@ -273,7 +285,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-bandits"
+    }
   },
   {
     "id": "gobelins-des-forets",
@@ -327,7 +342,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
   },
   {
     "id": "clan-havrebas",
@@ -351,7 +369,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-gang"
+    }
   },
   {
     "id": "gangs-du-baron",
@@ -375,7 +396,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-gang"
+    }
   },
   {
     "id": "doigts-crochus",
@@ -385,6 +409,9 @@
       "book": "boite-d-initiation",
       "page": 24,
       "note": "livre d’Ubersreik, « Le Marteau Tordu »"
+    },
+    "delits": {
+      "id": "delits-de-gang"
     }
   },
   {
@@ -544,7 +571,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-gang"
+    }
   },
   {
     "id": "crochets",
@@ -562,6 +592,9 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-gang"
+    }
   }
 ]

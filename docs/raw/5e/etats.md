@@ -263,6 +263,8 @@ Le retrait tient à « a chance to clean yourself » (`CRB 042 l.47`) : ni duré
 
 **Effet.** On perd **1 Wound à la fin de chaque Round**, en ignorant **Toughness Bonus et Armour Points**. **À 0 Wounds**, on **cesse de perdre des Wounds** ; à la place, à la fin de chaque Round, on fait un **Challenging (+0 SL) Endurance** Test pour ne pas tomber *Unconscious* (`CRB 042 l.53`).
 
+**Gain réduit.** Le Talent *Implacable* : « Any time you would gain one or more *Bleeding* Conditions, you gain one less. » — `CRB 021 l.332`
+
 **Mort.** Si l'on est à la fois *Unconscious*, *Bleeding* et à 0 Wounds, on jette **un d10 à la fin de chaque Round** : un résultat **inférieur ou égal au nombre de *Bleeding*** tue ; un **10** retire un *Bleeding*. On **ne peut pas se réveiller** tant que tous les *Bleeding* ne sont pas retirés. Atteindre **10 *Bleeding* ou plus** dans cet état **tue** (`CRB 042 l.55`).
 
 **Retrait** (`CRB 042 l.57`) :

@@ -29,7 +29,7 @@ const ETAT = { type: 'etats', desc: 'Texte.', source: SOURCE, marqueCouleur: '#6
 
 function catalogueDeLaRecuperation() {
   const base = livreDe(catalogueDuBanc());
-  const remede = (id: string, etat: string) => ({ id, type: 'actions', label: id, surface: 'situation', gate: ['action-libre', 'etat-porte', 'etat-recuperable-par-test', 'remede-atteignable'], run: 'seRemettreDeLEtat', coutAction: 'action', rule: { id: etat, type: 'etat' }, rendu: null });
+  const remede = (id: string, etat: string) => ({ id, type: 'actions', label: id, surface: 'situation', gate: ['action-libre', 'etat-porte', 'etat-recuperable-par-test', 'remede-atteignable'], run: 'seRemettre', coutAction: 'action', rule: { id: etat, type: 'etat' }, rendu: null });
   return catalogueDeTest({
     ...base,
     'etats.json': [...(base['etats.json'] ?? []),
@@ -75,7 +75,10 @@ function setBattle(combatants: Combatant[], activeId: string) {
   });
 }
 
-/** L'étape du Test de récupération de la cascade ouverte (`seRemettreDeLEtat`). */
+/** L'id de l'actif du combat posé. */
+const actif = () => { const b = banc.getState().battle!; return b.order[b.turn]; };
+
+/** L'étape du Test de récupération de la cascade ouverte (`seRemettre`). */
 const etape = () => banc.getState().pendingCascade?.participants.find((s) => s.kind === 'liberation');
 /** Lance cette étape, y pose le d100 `roll` (`jetImposerLeResultat`), puis la valide. */
 const jeterEtValider = (roll: number) => {
@@ -89,7 +92,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
   it('En flammes : se rouler (Athlétisme) → retire 1 + DR pions, consomme l’Action', () => {
     const h = hero({ id: 'h', conditions: [{ id: FLAMMES, value: 2 }] });
     setBattle([h], 'h');
-    banc.getState().seRemettreDeLEtat(FLAMMES);
+    banc.getState().seRemettre(actif(), FLAMMES);
     expect(etape()).toMatchObject({ actorId: 'h', result: null, teste: { skill: { id: 'athletisme' } }, meta: { etat: FLAMMES } });
     expect(etape()!.meta?.opposed).toBeUndefined();
     jeterEtValider(50); // Athlétisme 60 : DR +1
@@ -103,7 +106,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
     const src = enemy({ id: 'pieuvre', label: 'Pieuvre', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 20, endurance: 30, initiative: 20, agilite: 20, dexterite: 20, intelligence: 20, 'force-mentale': 20, sociabilite: 20 } as any });
     setBattle([h, src], 'h');
     deDeCombat(95); // le jet de l’entrave, figé à l’ouverture
-    banc.getState().seRemettreDeLEtat(ENTRAVE);
+    banc.getState().seRemettre(actif(), ENTRAVE);
     expect(etape()!.meta?.opposed).toMatchObject({ attackerId: 'pieuvre', attackerName: 'Pieuvre', test: { characteristic: 'force' }, defenderMustWin: true, aT: { roll: 95 } });
     jeterEtValider(10);
     expect(porteur('h').conditions.find((c) => c.id === ENTRAVE)).toBeUndefined();
@@ -113,7 +116,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
   it('Empêtré sans source vivante → Test simple (non opposé)', () => {
     const h = hero({ id: 'h', conditions: [{ id: ENTRAVE, value: 1, sourceId: 'parti' }] });
     setBattle([h], 'h'); // la source 'parti' n’est pas dans le combat
-    banc.getState().seRemettreDeLEtat(ENTRAVE);
+    banc.getState().seRemettre(actif(), ENTRAVE);
     expect(etape()!.meta?.opposed).toBeUndefined();
     expect(etape()!.teste).toEqual({ characteristic: 'force' });
   });
@@ -121,7 +124,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
   it('échec : aucun pion retiré, l’Action est tout de même consommée', () => {
     const h = hero({ id: 'h', conditions: [{ id: FLAMMES, value: 1 }] });
     setBattle([h], 'h');
-    banc.getState().seRemettreDeLEtat(FLAMMES);
+    banc.getState().seRemettre(actif(), FLAMMES);
     jeterEtValider(99);
     expect(porteur('h').conditions.find((c) => c.id === FLAMMES)?.value).toBe(1); // intact
     expect(banc.getState().battle!.acted).toBe(true);
@@ -136,7 +139,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
     applyOps(h, [{ op: 'condition', id: { id: ENTRAVE }, value: 1, escapeStrength: { charOf: 'force-mentale' } }], { auteurId: caster.id, idNeuf: idsDeTest, rng: desDuTest, caster, catalogue: CAT });
     expect(h.conditions.find((c) => c.id === ENTRAVE)?.escapeStrength).toBe(55);
     setBattle([h], 'h'); // pas de source vivante dans le combat → sans escapeStrength, ce serait un Test simple
-    banc.getState().seRemettreDeLEtat(ENTRAVE);
+    banc.getState().seRemettre(actif(), ENTRAVE);
     const opp = etape()!.meta?.opposed;
     expect(opp, 'grâce à la Force d’entrave figée').toMatchObject({ aT: { target: 55, base: 55 } }); // FM du lanceur, pas sa Force (25)
     expect(opp && 'attackerName' in opp && opp.attackerName, 'sans source au combat, l’entrave est l’État lui-même (#1882)').toBe('Entrave de la fixture');
@@ -148,7 +151,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
     applyOps(h, [{ op: 'condition', id: { id: ENTRAVE }, value: 1, escapeStrength: 40 }], { auteurId: caster.id, idNeuf: idsDeTest, rng: desDuTest, caster, catalogue: CAT });
     projeterLesEtats(h, h.conditions.map((c) => (c.id === ENTRAVE ? { ...c, sourceId: 'src' } : c)));
     setBattle([h, caster], 'h');
-    banc.getState().seRemettreDeLEtat(ENTRAVE);
+    banc.getState().seRemettre(actif(), ENTRAVE);
     const opp = etape()!.meta?.opposed;
     expect(opp).toMatchObject({ attackerName: 'Liane', test: { characteristic: 'force' }, difficulty: 'intermediaire', aT: { target: 40, base: 40 } });
     expect(opp && 'attackerId' in opp, 'une entrave figée n’a aucun porteur').toBe(false);
@@ -163,7 +166,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
     // L'op ne pose pas de sourceId — on simule une entrave dont la source serait aussi présente :
     projeterLesEtats(h, h.conditions.map((c) => (c.id === ENTRAVE ? { ...c, sourceId: 'src' } : c)));
     setBattle([h, caster], 'h');
-    banc.getState().seRemettreDeLEtat(ENTRAVE);
+    banc.getState().seRemettre(actif(), ENTRAVE);
     // FM figée, PAS la Force 80 de la source vivante ; nom de la source si présente
     expect(etape()!.meta?.opposed).toMatchObject({ attackerName: 'Liane', aT: { target: 30 } });
   });
@@ -171,7 +174,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
   it('Filet (ZI 02 l.176) : réussite du d100 SOUS le DR exigé → échec, entangleOnFail AGGRAVE (+1 État Empêtré)', () => {
     const h = hero({ id: 'h', conditions: [{ id: ENTRAVE, value: 1, escapeThreshold: 3, entangleOnFail: true }], armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 } });
     setBattle([h], 'h');
-    banc.getState().seRemettreDeLEtat(ENTRAVE);
+    banc.getState().seRemettre(actif(), ENTRAVE);
     expect(etape()!.requireSL).toBe(3);
     banc.getState().jetLancer('cascade', etape()!.id);
     banc.getState().jetImposerLeResultat('cascade', 75, etape()!.id); // Force 80 : réussite à DR +1
@@ -184,7 +187,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
     const h = hero({ id: 'h', conditions: [{ id: ENTRAVE, value: 1, escapeStrength: 47 }] });
     setBattle([h], 'h');
     deDeCombat(5); // l’entrave : DR +4
-    banc.getState().seRemettreDeLEtat(ENTRAVE);
+    banc.getState().seRemettre(actif(), ENTRAVE);
     jeterEtValider(79); // DR +1 : l’entrave l’emporte
     expect(porteur('h').conditions.find((c) => c.id === ENTRAVE)?.value).toBe(1); // inchangé
   });
@@ -196,7 +199,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
       armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 },
       conditions: [{ id: ENTRAVE, value: 1, escapeThreshold: 3, entangleOnFail: true, struggleDamage: 1 }] }));
     setBattle([h], 'h');
-    banc.getState().seRemettreDeLEtat(ENTRAVE);
+    banc.getState().seRemettre(actif(), ENTRAVE);
     jeterEtValider(10); // DR +7 ≥ 3
     expect(porteur('h').wounds!.current).toBe(11); // 1 Blessure malgré 5 PA (ignore l’armure)
     expect(porteur('h').conditions.find((c) => c.id === ENTRAVE)).toBeUndefined(); // libéré
@@ -208,7 +211,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
       armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 },
       conditions: [{ id: ENTRAVE, value: 1, escapeThreshold: 3, entangleOnFail: true, struggleDamage: 1 }] }));
     setBattle([h], 'h');
-    banc.getState().seRemettreDeLEtat(ENTRAVE);
+    banc.getState().seRemettre(actif(), ENTRAVE);
     jeterEtValider(75); // DR +1 < 3
     expect(porteur('h').wounds!.current).toBe(11); // Dégâts infligés MÊME sur échec
     expect(porteur('h').conditions.find((c) => c.id === ENTRAVE)?.value).toBe(2); // + aggravation
@@ -217,7 +220,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
   it('Résilience sur une étape à DR exigé : au moins ce DR (LDB 17 l.68)', () => {
     const h = hero({ id: 'h', resilience: 1, conditions: [{ id: ENTRAVE, value: 1, escapeThreshold: 3 }] });
     setBattle([h], 'h');
-    banc.getState().seRemettreDeLEtat(ENTRAVE);
+    banc.getState().seRemettre(actif(), ENTRAVE);
     banc.getState().jetLancer('cascade', etape()!.id);
     banc.getState().jetImposerLeResultat('cascade', 99, etape()!.id);
     banc.getState().jetForcerLaReussite('cascade', etape()!.id);
@@ -228,7 +231,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
   it('cancel avant le jet : pas de coût d’Action', () => {
     const h = hero({ id: 'h', conditions: [{ id: FLAMMES, value: 1 }] });
     setBattle([h], 'h');
-    banc.getState().seRemettreDeLEtat(FLAMMES);
+    banc.getState().seRemettre(actif(), FLAMMES);
     banc.getState().jetAnnuler('cascade');
     expect(banc.getState().pendingCascade).toBeNull();
     expect(banc.getState().battle!.acted).toBe(false);
@@ -253,7 +256,7 @@ describe('Récupération d’État — joueur et IA, une application : le fait d
     const h = sousLesFlammesPortees(hero({ id: 'h', resilience: 1 }), FLAMMES);
     setBattle([h], 'h');
     expect(stacks(h, FLAMMES, CAT)).toBe(3);
-    banc.getState().seRemettreDeLEtat(FLAMMES);
+    banc.getState().seRemettre(actif(), FLAMMES);
     banc.getState().jetLancer('cascade', etape()!.id);
     banc.getState().jetImposerLeResultat('cascade', 99, etape()!.id);
     banc.getState().jetForcerLaReussite('cascade', etape()!.id);
@@ -286,7 +289,7 @@ describe('Récupération d’État sans surface (cadence Rapide) : le jet a le j
     const h = hero({ id: 'h', conditions: [{ id: FLAMMES, value: 1 }] });
     setBattle([h], 'h');
     seedBattleRng(1);
-    banc.getState().seRemettreDeLEtat(FLAMMES);
+    banc.getState().seRemettre(actif(), FLAMMES);
     banc.reprendreTout();
     const log = banc.getState().battle!.log;
     const jets = log.filter((x) => x.entree.sorte === 'jet');
@@ -304,7 +307,7 @@ describe('Coop Rapide : la fenêtre de l’invité reste montrée, son jet n’a
     banc.setState({ battle: { ...banc.getState().battle! }, net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } });
     seedBattleRng(1);
     const l0 = banc.getState().battle!.log.length;
-    withActingSeat(1, () => banc.getState().seRemettreDeLEtat(FLAMMES));
+    withActingSeat(1, () => banc.getState().seRemettre(actif(), FLAMMES));
     expect(etapeDuGenre(banc.getState, 'liberation'), 'aucune fenêtre ne reste ouverte').toBeUndefined();
     expect(banc.getState().battle!.acted, 'la clôture a joué').toBe(true);
     const duJet = banc.getState().battle!.log.slice(l0).filter((x) => x.actorId === H.id).map((x) => x.entree.sorte);

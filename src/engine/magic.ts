@@ -85,6 +85,7 @@ import { auDomaineDuLancement, casterTalents, ritualReduction, canCastFromGrimoi
 import { spellOps, type Flow } from './flowCore';
 import { campDuJet, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
+import { effetsAgissants } from './suspension';
 
 /** Sous-ensemble des champs de sort nécessaires au moteur (cf. src/data/spells.json). */
 export interface SpellLike {
@@ -247,7 +248,7 @@ export function prayerMaxZeroDR(c: Combatant, cat: Catalogue = catalogueDuProces
 /** Libellé de l'effet qui impose au porteur des Tests de Prière pour son Action (op `prayerForAction`),
  *  ou null. LDB 40 l.74 */
 export function prayerForActionBy(c: Combatant): string | null {
-  return (c.activeEffects ?? []).find((e) => e.prayerForAction)?.label ?? null;
+  return effetsAgissants(c).find((e) => e.prayerForAction)?.label ?? null;
 }
 
 /** La Prière `spell` de `caster` échoue-t-elle sur `target` ? Oui quand la divinité sous laquelle il la prie
@@ -255,7 +256,7 @@ export function prayerForActionBy(c: Combatant): string | null {
 export function prayerBannedOn(target: Combatant, caster: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!castInfoIsPrayer(spell)) return false;
   const dieu = diviniteDeLaPriere(caster, spell.id, cat);
-  return !!dieu && (target.activeEffects ?? []).some((e) => e.deityBan === dieu);
+  return !!dieu && effetsAgissants(target).some((e) => e.deityBan === dieu);
 }
 
 /** CULTE du prêtre : la spécialisation de son Talent de Prière (Béni (Sigmar) / Invocation (Sigmar)),

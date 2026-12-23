@@ -2026,21 +2026,22 @@ export function wornArmourPoints<I extends GabaritDObjet>(
 
 /**
  * PA portés à `loc` IGNORÉS par cette touche, selon les capacités des qualités de chaque pièce. Différence entre les PA
- * dérivés avec et sans les pièces ignorées. LDB 63 l.86, l.90 ; CRB 087 l.48, l.52 ; CRB 036 l.19
+ * dérivés avec et sans les pièces ignorées. LDB 63 l.86, l.90 ; CRB 087 l.48, l.52 ; CRB 036 l.19 ;
+ * CRB 021 l.676
  */
 export function ignoredArmourAP(
   c: Combatant,
   loc: HitLocation,
-  hit: { roll: number; critical: boolean; empaleuse: boolean },
+  hit: { roll: number; critical: boolean; empaleuse: boolean; defautsIgnores?: readonly string[] },
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   const items = c.items ?? [];
   if (!items.length) return 0;
   const even = hit.roll % 2 === 0;
   const localisationPaire = reverseRoll(hit.roll) % 2 === 0;
-  const ignored = (it: ItemInstance): boolean => resolveQualities(it, cat).some(({ caps }) => !!caps && (
+  const ignored = (it: ItemInstance): boolean => resolveQualities(it, cat).some(({ id, caps }) => !!hit.defautsIgnores?.includes(id) || (!!caps && (
     (caps.apIgnoredOnEven && even) || (caps.apIgnoredOnEvenLocation && localisationPaire) || (caps.apIgnoredOnCrit && hit.critical)
-    || (caps.apIgnoredOnImpaleCrit && hit.critical && hit.empaleuse)));
+    || (caps.apIgnoredOnImpaleCrit && hit.critical && hit.empaleuse))));
   if (!items.some((it) => it.equipped && it.kind === 'armor' && it.locs?.includes(loc) && ignored(it))) return 0;
   return Math.max(0, wornArmourPoints(items, undefined, cat)[loc] - wornArmourPoints(items, (it, l) => (ignored(it) ? 0 : paNette(it, l)), cat)[loc]);
 }

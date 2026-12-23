@@ -3,8 +3,9 @@
  *  leurs trajets, les rencontres du dernier tour marquées sur la carte, que l'on revoit dans l'écran de combat (`ouvrirLeCombat`) ; son cartouche
  *  dit la date impériale, l'heure et le tour, que « Tour suivant » joue, les pions glissant vers leur nouvelle place ; ses
  *  panneaux, la chronique de chaque tour joué (`dansLaChronique`), ses faits rédigés (`redigerLEntree`),
- *  et les rencontres jouées. Devant elle, l'écran titre du jeu : « Continuer » reprend la sauvegarde automatique, que
- *  chaque tour et chaque geste écrit avec son suivi (`SuiviDeLaCampagne`). Feuille : `pageDeCampagne.css`. MyEdO/game#7160 */
+ *  et les rencontres jouées. Devant elle, l'écran titre du jeu : « Continuer » et « Jouer »
+ *  mènent à la partie du groupe (`joueurDeCampagne`), « Observer le monde » à cette carte, dont chaque tour et chaque geste
+ *  écrit la sauvegarde automatique avec son suivi (`SuiviDeLaCampagne`). Feuille : `pageDeCampagne.css`. MyEdO/game#7160 */
 import { domainesDeLaPartie } from '../../src/hote/domaines';
 import { ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert, type RencontreDeLaCarte } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
@@ -156,12 +157,15 @@ export function servirLaPartie(partie: PartieDeCampagne): (demande: DemandeALaPa
 }
 
 /** Le jeu de campagne `partie` d'une page : son `titre`, l'`adresse` du module qui sert son fil de fond, et le jeu
- *  `joueur` dont l'id nomme ses sauvegardes, celle de la carte et celle de la partie joueur (`joueurDeCampagne`). */
+ *  `joueur` dont l'id nomme ses sauvegardes, celle de la carte observée et celle de la partie du groupe
+ *  (`joueurDeCampagne`). */
 interface Campagne {
   partie: PartieDeCampagne;
   titre: string;
   adresse: string;
   joueur: JeuQuiRelitSesSauvegardes;
+  /** Le lieu où « Jouer » fait partir le groupe. Valeur d'adaptation MyEdO/game#7541 */
+  depart: string;
   visites?: ReadonlyMap<string, Visite>;
   survol?: { accueil: Visite; vues: readonly string[] };
 }
@@ -176,12 +180,12 @@ export function pageDeCampagne(config: Campagne) {
   };
 }
 
-/** L'écran titre du jeu sous `page`, puis sa partie, neuve ou reprise, sur l'écran de la carte de
- *  `titre`, redessiné à chaque tour, les pions en marche ; la vue et le choix survivent au tour, et se perdent au
+/** L'écran titre du jeu sous `page`, puis la partie de son groupe ou son monde observé, neufs ou repris ; le monde sur
+ *  l'écran de la carte de `titre`, redessiné à chaque tour, les pions en marche ; la vue et le choix survivent au tour, et se perdent au
  *  rechargement. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, visites, survol }: Campagne, stockage: Stockage | null): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, visites, survol }: Campagne, stockage: Stockage | null): void {
   page.classList.add('page-de-campagne');
   page.innerHTML = '<div class="monde" hidden></div><div class="combat" hidden></div><section class="accueil-de-campagne"></section>';
   const poser = installerLaPage();
@@ -281,38 +285,64 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   const { afficher, brancher } = monterLaGestion(seuil, dessins, poser);
   const titrer = () => {
     page.dataset.theme = 'gestion';
-    const vue = vueDeLAccueil(stockage, joueur, { sur: 'Warhammer Fantasy', nom: titre, campagne: 'La campagne', decor: [...PAYSAGE_DU_SOIR] });
+    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne: 'La campagne', decor: [...PAYSAGE_DU_SOIR] }, ['jouer', 'observer']);
     afficher({ ...vue, zones: { ...vue.zones, 'partie.gestes': [] }, refus: null });
   };
-  /** Une partie neuve s'annonce quand elle prendra la place de la sauvegarde. */
-  const annoncer = ({ texte, remplacer }: NonNullable<ReturnType<typeof avisDeRemplacement>>) => dire(
-    seuil.querySelector<HTMLElement>('.vue')!, texte, [plaque(esc(remplacer), 'data-remplacer', { armee: true }), plaque(t('verbe.annuler'), 'data-accueil')], null);
+  /** Ce que l'écran titre demande avant d'ouvrir : `texte`, ses `gestes`, et « Annuler ». */
+  const demanderAuTitre = (texte: string, gestes: readonly string[]) =>
+    dire(seuil.querySelector<HTMLElement>('.vue')!, texte, [...gestes, plaque(t('verbe.annuler'), 'data-accueil')], null);
+  /** Une section neuve de la page pour la partie du groupe, l'écran `derriere` caché ; `fermer` la retire. */
+  const sectionDuGroupe = (derriere: HTMLElement) => {
+    const section = document.createElement('section');
+    section.className = 'joueur-de-campagne';
+    page.append(section);
+    page.dataset.theme = 'gestion';
+    derriere.hidden = true;
+    return { section, fermer: () => { section.remove(); derriere.hidden = false; } };
+  };
+  /** La partie du groupe depuis l'écran titre, neuve ou de sa `reprise`, à qui sa sortie rend la main. */
+  const mener = (reprise: Sauvegarde | null) => {
+    const { section, fermer } = sectionDuGroupe(seuil);
+    duGroupe.lancer(section, depart, reprise, () => { fermer(); titrer(); });
+  };
+  /** Le monde observé, repris de sa sauvegarde `save`. */
+  const reprendreLObservation = (save: Sauvegarde) => ouvrir({ ouvrir: titre, reprise: { save, suivi: lireLeSuivi(stockage, joueur, save.savedAt) } });
   brancher((jeu) => {
     if ('accueil' in jeu) {
-      const avis = avisDeRemplacement(stockage, joueur);
-      return avis ? annoncer(avis) : ouvrir({ ouvrir: titre });
+      if (jeu.accueil === 'observer') {
+        return lireLaSauvegarde(stockage, joueur, AUTO_SLOT) ? demanderAuTitre(t('ecran.accueil.observer.reprise'), [
+          plaque(t('ecran.accueil.observer.reprendre'), 'data-observation="reprendre"', { armee: true }), plaque(t('ecran.accueil.observer.nouvelle'), 'data-observation="nouvelle"'),
+        ]) : ouvrir({ ouvrir: titre });
+      }
+      const avis = avisDeRemplacement(duGroupe.garde, duGroupe.jeu);
+      return avis ? demanderAuTitre(avis.texte, [plaque(esc(avis.remplacer), 'data-remplacer', { armee: true })]) : mener(null);
     }
-    const save = 'charger' in jeu && lireLaSauvegarde(stockage, joueur, jeu.charger);
-    if (save) ouvrir({ ouvrir: titre, reprise: { save, suivi: lireLeSuivi(stockage, joueur, save.savedAt) } });
+    const save = 'charger' in jeu && lireLaSauvegarde(duGroupe.garde, duGroupe.jeu, jeu.charger);
+    if (save) mener(save);
     else titrer();
   }, (reglage) => {
     jouerUnReglage(stockage, reglesDuStockage(stockage), reglage, null);
     titrer();
   });
-  titrer();
   addEventListener('resize', () => { if (!ecran) ajusterLaScene(720); });
   const revenirALaCarte = (selecteur: string) => {
     racine.hidden = false;
     ecran?.redessiner();
     racine.querySelector<HTMLElement>(selecteur)?.focus();
   };
-  const jouer = joueurDeCampagne(partie, joueur, stockage, poser, visites && survol ? {
+  const duGroupe = joueurDeCampagne(partie, joueur, stockage, poser, visites && survol ? {
     destination: (lieu) => visites.get(lieu),
     ouvrir: (visite, retour) => explorer(page, visite, retour),
   } : undefined);
+  titrer();
   page.addEventListener('click', (e) => {
     const cible = e.target as Element;
-    if (cible.closest('[data-remplacer]')) return ouvrir({ ouvrir: titre });
+    if (cible.closest('[data-remplacer]')) return mener(null);
+    const observation = cible.closest<HTMLElement>('[data-observation]')?.dataset.observation;
+    if (observation) {
+      const save = observation === 'reprendre' && lireLaSauvegarde(stockage, joueur, AUTO_SLOT);
+      return save ? reprendreLObservation(save) : ouvrir({ ouvrir: titre });
+    }
     // La partie ouverte rend la main avec son fil : la page repart de son titre.
     if (cible.closest('[data-accueil]:enabled')) return ecran ? location.reload() : titrer();
   });
@@ -326,13 +356,9 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     }
     const ici = cible.closest<HTMLElement>('[data-jouer-ici]');
     if (ici && !enCours && !racine.hidden) {
-      const section = document.createElement('section');
-      section.className = 'joueur-de-campagne';
-      page.append(section);
-      page.dataset.theme = 'gestion';
-      racine.hidden = true;
-      return jouer(section, ici.dataset.jouerIci!, ici.dataset.nomDepart!, () => {
-        section.remove();
+      const { section, fermer } = sectionDuGroupe(racine);
+      return duGroupe.depuisLaCarte(section, ici.dataset.jouerIci!, ici.dataset.nomDepart!, () => {
+        fermer();
         if (theme) page.dataset.theme = theme;
         else delete page.dataset.theme;
         revenirALaCarte('[data-jouer-ici]');
