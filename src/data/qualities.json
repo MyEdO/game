@@ -3285,7 +3285,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 27
+      "page": 27,
+      "note": "EER 010 l.539"
     },
     "alsoIn": [
       {
@@ -3316,7 +3317,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 27
+      "page": 27,
+      "note": "EER 010 l.541"
     },
     "alsoIn": [
       {
@@ -3369,7 +3371,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 160
+      "page": 160,
+      "note": "EER 084 l.447"
     }
   },
   {
@@ -3394,7 +3397,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 160
+      "page": 160,
+      "note": "EER 084 l.447"
     }
   },
   {
@@ -3419,7 +3423,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 160
+      "page": 160,
+      "note": "EER 084 l.447"
     }
   }
 ]

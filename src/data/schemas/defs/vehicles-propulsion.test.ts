@@ -6,11 +6,11 @@ import { describe, expect, it } from 'vitest';
 import { schema } from './vehicles';
 import vehiclesJson from '../../vehicles.json';
 import { vehicles } from '../../index';
-import { versDisque } from '../grammaire/prose';
 import { parserSousCatalogue } from '../catalogue/references';
+import { versDisque } from '../grammaire/prose';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
-const clone = () => versDisque(vehicles);
+const clone = () => structuredClone(versDisque(vehicles));
 
 describe('vehicles.json — un navire porte Voiles ou Avirons', () => {
   it('m0 TÉMOIN : le document RÉEL parse', () => {

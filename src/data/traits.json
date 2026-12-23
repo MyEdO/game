@@ -6844,7 +6844,8 @@
     },
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 62
+      "page": 62,
+      "note": "EERC 078 l.29"
     }
   },
   {
@@ -6867,7 +6868,8 @@
     },
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 63
+      "page": 63,
+      "note": "EERC 079 l.21"
     },
     "effects": [
       {
@@ -6935,7 +6937,8 @@
     },
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 64
+      "page": 64,
+      "note": "EERC 080 l.25"
     }
   },
   {
@@ -6958,7 +6961,8 @@
     },
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 64
+      "page": 64,
+      "note": "EERC 080 l.27"
     },
     "effects": [
       {
@@ -7009,7 +7013,8 @@
     },
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 21
+      "page": 21,
+      "note": "EERC 024 l.49"
     }
   },
   {
@@ -7032,7 +7037,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 191
+      "page": 191,
+      "note": "EER 103 l.143"
     }
   }
 ]

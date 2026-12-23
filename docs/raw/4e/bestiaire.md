@@ -31,6 +31,7 @@
 - **La Mer des Griffes (MDG)** <!-- MDG-INTEGRATION -->
 - Trait de créature : Créature marine (MDG) — `MDG 16 l.15-19`
 - Trait Redoutable — variante de formulation (MDG, clause Avantage de groupe AA) — `MDG 16 l.9-13`
+- [Traits de créature de *L'Empire en Ruine* (EER, EERC)](#traits-de-créature-de-lempire-en-ruine-eer-eerc) — `EER 103 l.141-145`, `EERC 078 l.29`, `EERC 079 l.21`, `EERC 080 l.25-27`
 
 ---
 
@@ -521,6 +522,43 @@ Indices observés dans le bestiaire MDG : Redoutable 1 (Baudroye, Hydre d'os, Sa
 **Voir aussi** : [Avantage permanent — Trait *Redoutable* (Grim) (ZI)](combat.md#avantage-permanent--trait-redoutable-grim-zi) — `combat.md` ; Avantage de groupe (AA) — `combat.md`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairetrait-redoutable-variante-de-formulation-mdg)
+
+---
+
+## Traits de créature de L'Empire en Ruine (EER, EERC)
+
+**Source RAW** : `EER 103 l.141-145`, `EERC 078 l.29`, `EERC 079 l.21`, `EERC 080 l.25-27`
+
+**Portail vivant** — Sheerargetru, exalté et supérieurement exalté (`EER 103 l.115`, `l.133`) :
+
+- Le démon consacre son Action à un Test de **Force Mentale Intermédiaire (+0)** ; en cas de succès, 1d10 démons mineurs appropriés à son dieu apparaissent (`EER 103 l.143`).
+- S'il subit des Blessures pendant le Round : Test de **Calme Accessible (+20)**, sous peine de ne pas pouvoir invoquer et de devoir refaire un Test au Round suivant (`EER 103 l.145`).
+- Échec Impressionnant ou pire : le portail est fermé pour le reste de la rencontre (`EER 103 l.145`).
+
+> « En cas d'Échec Impressionnant ou pire, le démon exalté a perdu la faveur de son dieu, qui a fermé le portail pour le reste de la rencontre. » — `EER 103 l.145`
+
+**Main massue** — ettin maudit (`EERC 078 l.29`) :
+
+> « Toutes les Blessures Critiques infligées par un ettin maudit gagnent +30 sur le jet de sévérité. » — `EERC 078 l.29`
+
+**Trépas dangereux** — squig colossal (`EERC 079 l.21`) : à sa mort, la créature s'effondre.
+
+> « Quiconque se trouve à 3 mètres ou moins d'un squig colossal quand il meurt doit réussir un Test d'**Esquive Intermédiaire (+0)** sous peine de subir 2d10 Dégâts, réduits par le Bonus d'Endurance et les Points d'Armure, mais restant toujours de 1 minimum. » — `EERC 079 l.21`
+
+**Imprégné de mort** — colosse nécrofex (`EERC 080 l.25`), dans un rayon de 80 mètres autour de la créature :
+
+- Sort du Domaine de la Mort ou de la Nécromancie lancé avec succès : +1 DR.
+- Sort des Domaines de *Ghyran*, *Hysh* et *Azyr* : pénalité de –10 à la tentative de lancement.
+
+**Jardin de cadavres** — colosse nécrofex (`EERC 080 l.27`) :
+
+> « si le colosse est vaincu, 3d10 zombies jaillissent de ses restes et attaquent toute créature vivante à proximité. » — `EERC 080 l.27`
+
+Les profils de l'ettin maudit, du squig colossal et du colosse nécrofex sont au [catalogue](catalogue-creatures.md).
+
+**Voir aussi** : [Index des Traits de créature](#index-des-traits-de-créature).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ebestiairetraits-de-creature-de-l-empire-en-ruine-eer-eerc)
 
 ## Bilan de fidélité
 
