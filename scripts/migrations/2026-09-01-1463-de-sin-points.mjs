@@ -48,7 +48,7 @@ const ATTENDUS_DES = {
   'colere-qu-allez-vous-sacrifier › amount': 1,
   'colere-purifier-la-chair › amount': 2,
 };
-/** Un site dont la formule vit désormais sous une autre clé de sa rangée (`duree.durationRounds`). */
+/** Un site dont la formule vit sous une autre clé de sa rangée (`duree.durationRounds`). */
 const DEPLACES = { 'colere-tenez-compte-de-mes-enseignements › rounds': 'colere-tenez-compte-de-mes-enseignements › durationRounds' };
 /** Les « 1 + (Points de Péché) » : montant de Blessures et VALEUR d'État (pions gagnés). */
 const ATTENDUS_UN = [
