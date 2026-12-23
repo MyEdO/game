@@ -43,7 +43,8 @@ import { jugerLesTrainsDeVie } from './trainDeVie';
 import { reglerLesGages } from './gages';
 import { payerLeTravail } from './travailDesCompagnies';
 import { WORLD_STEP_OWNER } from './pendings';
-import { estBateauFluvial, fatigueTenaceDe } from './worldMap';
+import { estBateauFluvial, etapeResumee, fatigueTenaceDe } from './worldMap';
+import type { StageContext } from './travelPostes';
 import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
 import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { avancerLesMaladies, infectionsActives, aggravationDeLInfection } from '../engine/disease';
@@ -62,6 +63,7 @@ import {
   testDeFaimHorsDesJours,
   vivresAssuresParmi,
   vivresDuGroupe,
+  fourrageDeLEtape,
   type GardeManger,
 } from '../engine/provisions';
 import { faitsDesVivres, navireVise } from './navireOps';
@@ -388,9 +390,23 @@ interface ServiceDuJour {
 /** Le voyageur `heroId` est-il sur un trajet aux vivres gâtés (`vivresGates`) ? Lustria 83 l.119 */
 const vivresGatesPour = (get: Get, heroId: string): boolean => !!trajetDEtape(get(), voyageursDuHeros(get(), heroId))?.vivresGates;
 
-/** Les jours entre deux Tests de Faim du voyageur `heroId` : aucun Test du jour sur un trajet aux vivres gâtés, que la fin
- *  de l'Étape éprouve (`epreuvesDeFaimDeLEtape`, `noyau/travelPostes.ts`) ; `undefined` : le rythme de la règle. Lustria 83 l.119 */
-const joursEntreLesTestsDeFaim = (get: Get, heroId: string): number | undefined => (vivresGatesPour(get, heroId) ? Infinity : undefined);
+/** L'Étape en cours du voyageur `heroId` qui résume ses journées (`etapeResumee`) ; `undefined` : ses journées se jouent. Lustria 83 l.17 */
+const etapeResumeePour = (s: Jeu & { catalogue: Catalogue }, heroId: string): StageContext | undefined => {
+  const trajet = trajetDEtape(s, voyageursDuHeros(s, heroId));
+  return trajet?.stage?.livingIds.includes(heroId) && etapeResumee(s.worldMap, trajet.routeId, s.catalogue) ? trajet.stage : undefined;
+};
+
+/** Les jours entre deux Tests de Faim du voyageur `heroId` : aucun Test du jour sur un trajet aux vivres gâtés ni dans une
+ *  Étape qui résume ses journées, que la fin de l'Étape éprouve (`epreuvesDeFaimDeLEtape`, `noyau/travelPostes.ts`) ;
+ *  `undefined` : le rythme de la règle. Lustria 83 l.17, l.119 */
+const joursEntreLesTestsDeFaim = (get: Get, heroId: string): number | undefined =>
+  (vivresGatesPour(get, heroId) || etapeResumeePour(get(), heroId) ? Infinity : undefined);
+
+/** Le sac du voyageur `h`, ou le fourrage qui l'a ravitaillé dans une Étape qui résume ses journées. LDB 66 l.20 ; Lustria 83 l.76 */
+const vivresDuVoyageur = (get: Get, h: Combatant, cat: Catalogue): GardeManger => {
+  const fourrage = etapeResumeePour(get(), h.id)?.ravitailles[h.id];
+  return fourrage ? fourrageDeLEtape(h, fourrage, cat) : rationsDuSac(h, cat);
+};
 
 /** Le temps que subit en route le voyageur `heroId` (`tempsSubiPar`), aucun hors d'un trajet. EDOC 08 l.82 ; Lustria 83 l.56 */
 const tempsDuVoyageur = (s: Jeu, heroId: string): Weather | undefined => (trajetDEtape(s, voyageursDuHeros(s, heroId)) ? tempsSubiPar(s, heroId) : undefined);
@@ -739,7 +755,7 @@ export function runDailyUpkeep(
           lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
         }
         const lignesDuJour = journeeDuHeros(h, {
-          gardeManger: assures && !vivresGatesPour(get, h.id) ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h, cat),
+          gardeManger: assures && !vivresGatesPour(get, h.id) ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : vivresDuVoyageur(get, h, cat),
           hasWater,
           soigne: soigne(h, 'groupe', reposeDepuisLAube(d - 1, opts.reposDepuis, cat)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
@@ -792,7 +808,7 @@ export function runDailyUpkeep(
           for (const c of contagionsDesCouchages(service!.nuit, prise, h, rng, dayIndex(debut), cat)) contagion(c);
         }
         const lignesDuJour = journeeDuHeros(h, {
-          gardeManger: rationsDuSac(h, cat), hasWater: eauDuPays, soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
+          gardeManger: vivresDuVoyageur(get, h, cat), hasWater: eauDuPays, soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
         }, d, defer, cat);
         entretienDesPlaies(h, d, defer);
@@ -832,10 +848,10 @@ export function runDailyUpkeep(
       }
     }
     lines.push(...fireClockTriggers(get, 'onWake', { rng }, dormeurs));
-    // LDB 09 l.554 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17
+    // LDB 09 l.554 ; Lustria 83 l.17 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17
     for (const compagnie of compagniesQuiCampent) {
       const campeurs = servicesDeLaReserve.flatMap(({ membre }) =>
-        (compagnieParHeros.get(membre.heros.id) === compagnie && !membre.heros.dead && !lieuALaBorne(membre, aube) ? [membre.heros] : []));
+        (compagnieParHeros.get(membre.heros.id) === compagnie && !membre.heros.dead && !lieuALaBorne(membre, aube) && !etapeResumeePour(get(), membre.heros.id) ? [membre.heros] : []));
       if (campeurs.length) openSequence(get, set, { title: t('step.campement'), icon: 'repos/campement', purpose: 'upkeep', steps: etapesDuCamp(campeurs, d, cat) });
     }
   }

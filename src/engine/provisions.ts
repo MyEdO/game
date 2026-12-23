@@ -226,15 +226,24 @@ export type GardeManger = (besoin: number, a: Applique) => RepasDuJour | null;
 /** Les vivres assurés pour l'aventure (`vivresAssures`) : un repas chaque jour, sans rien prendre. Lustria 88 l.68 */
 export const vivresDuGroupe: GardeManger = () => 'repas';
 
-/** Le sac du héros : ses objets `isRations`, dans l'ordre de l'inventaire. LDB 66 l.20 */
-export function rationsDuSac(c: Combatant, cat: Catalogue = catalogueDuProcessus()): GardeManger {
+/** Le sac du héros : ses objets `isRations` (`uids` : ceux-là seuls), dans l'ordre de l'inventaire. LDB 66 l.20 */
+export function rationsDuSac(c: Combatant, cat: Catalogue = catalogueDuProcessus(), uids?: readonly string[]): GardeManger {
   return (besoin, a) => {
-    const prises = (c.items ?? []).filter(isRation).slice(0, besoin);
+    const prises = (c.items ?? []).filter((i) => isRation(i) && (!uids || uids.includes(i.uid))).slice(0, besoin);
     if (prises.length < besoin) return null;
     const vivres = new Set(prises.map((it) => it.trappingId));
     const [seul] = vivres;
     retirerLesUnites(c, Object.fromEntries(prises.map((it) => [it.uid, unitesDeLObjet(it)])), a, { entite: { kind: 'regle', id: 'faim-et-soif' } }, cat);
     return vivres.size === 1 && seul !== undefined ? seul as Id<'trapping'> : undefined;
+  };
+}
+
+/** Le fourrage qui nourrit `c` pour l'Étape : ses rations `uids`, puis un repas chaque jour, sans rien prendre. Lustria 83 l.76 */
+export function fourrageDeLEtape(c: Combatant, uids: readonly string[], cat: Catalogue): GardeManger {
+  const sac = rationsDuSac(c, cat, uids);
+  return (besoin, a) => {
+    const repas = sac(besoin, a);
+    return repas === null ? 'repas' : repas;
   };
 }
 

@@ -13,6 +13,7 @@ import { Characteristics, Combatant, ItemInstance, type UpkeepDeferTest } from '
 import { makeRNG, RNG } from './dice';
 import {
   dailyFoodUpkeep,
+  fourrageDeLEtape,
   rationsDuSac,
   rationsDeLaCale,
   isStarving,
@@ -144,6 +145,13 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     expect(r.rationConsumed).toBe(true);
     expect(rationCount(c)).toBe(1);
     expect(isStarving(c)).toBe(false);
+  });
+
+  it('le fourrage de l’Étape nourrit chaque jour : ses rations d’abord, jamais celles du départ (Lustria 83 l.76)', () => {
+    const c = hero({ rations: 2 });
+    const [depart, fourrage] = c.items!.filter((i) => i.trappingId === RATION).map((i) => i.uid);
+    for (let jour = 0; jour < 3; jour++) expect(jourDeVivres(c, fourrageDeLEtape(c, [fourrage], catalogueDuProcessus()), 30, makeRNG(1), catalogue).ate).toBe(true);
+    expect(c.items!.map((i) => i.uid)).toEqual([depart]);
   });
 
   it('le repas pris au sac se dit EXACTEMENT par la ration perdue, sous la Faim et la Soif ; un ogre en dit deux (ADE II 02 l.751)', () => {

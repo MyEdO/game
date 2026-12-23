@@ -474,6 +474,30 @@ export function plaieAPanser(c: Pick<Combatant, 'tookCriticalThisFight' | 'wound
   return !!c.tookCriticalThisFight && !c.woundDressed;
 }
 
+/** Ouvre le soin de Blessures de `target` : le jet de la rencontre est pris, la plaie pansée si le soin panse. */
+function ouvrirLeSoin(target: Combatant, bandages: boolean, success: boolean, cat: Catalogue): Applique {
+  // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre »
+  // (LDB 09 l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
+  target.soinRencontreUtilise = true;
+  const log: Applique = [];
+  if (bandages || success) log.push(...panserLaPlaie(target));
+  // CRB 042 l.57 et 100 l.44. Le Bandage s’ajoute aux seuls PB effectifs, avant le contrôle du réveil.
+  if (bandages && regimeDesBlessures(cat).regime === 'crb') {
+    for (const etat of actesDeSoin(cat)) {
+      if (!estActeDuCorps(etat) && retraitParSoins(etat, cat)?.bandage && pionsRetirables(target, etat, false, cat) > 0) log.push(...retirerLEtat(target, etat, 1, cat));
+    }
+  }
+  return log;
+}
+
+/** Le soin de Blessures réussi, sans aucun dé : la part de `resolveWoundsHeal` qu'un succès joue. */
+export function reussirLeSoin(target: Combatant, intBonus: number, sl: number, p: ParametresDeSoin, cat: Catalogue): { log: Applique; healed: number } {
+  const log = ouvrirLeSoin(target, p.bandages, true, cat);
+  const healed = applyHealWounds(target, healWoundsDelta(intBonus, sl, true, p.test), log, {}, cat);
+  if (p.test === 'guerison' && p.bandages && plaieAPanser(target)) target.woundDressed = true;
+  return { log, healed };
+}
+
 /** SOURCE UNIQUE de l'application d'un soin de Blessures (mode `blessures`) : delta BI+DR appliqué (mutation).
  *  Guérison (LDB 09 l.260-262) : l'échec peut blesser, Infection Mineure sur Échec Stupéfiant, réussi sous Bandages la
  *  Blessure Critique de la rencontre est pansée (`plaieAPanser`). Soin aux animaux (LDB 09 l.527) : le succès seul.
@@ -481,26 +505,14 @@ export function plaieAPanser(c: Pick<Combatant, 'tookCriticalThisFight' | 'wound
 export function resolveWoundsHeal(
   target: Combatant, intBonus: number, sl: number, success: boolean, rng: RNG, jour: number, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(), deMaladresse?: number,
 ): { log: EntreeDuJournal[]; healed: number } {
-  // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre »
-  // (LDB 09 l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
-  target.soinRencontreUtilise = true;
-  const guerison = p.test === 'guerison';
-  const crb = regimeDesBlessures(cat).regime === 'crb';
-  const log: Applique = [];
-  if (p.bandages || success) log.push(...panserLaPlaie(target));
-  // CRB 042 l.57 et 100 l.44. Le Bandage s’ajoute aux seuls PB effectifs, avant le contrôle du réveil.
-  if (p.bandages && crb) {
-    for (const etat of actesDeSoin(cat)) {
-      if (!estActeDuCorps(etat) && retraitParSoins(etat, cat)?.bandage && pionsRetirables(target, etat, false, cat) > 0) log.push(...retirerLEtat(target, etat, 1, cat));
-    }
-  }
-  if (crb && !success) {
+  if (success) return reussirLeSoin(target, intBonus, sl, p, cat);
+  const log = ouvrirLeSoin(target, p.bandages, false, cat);
+  if (regimeDesBlessures(cat).regime === 'crb') {
     const perte = deMaladresse === undefined ? 0 : maladresseDeSoin(target, deMaladresse, log, cat);
     return { log, healed: perte ? -perte : 0 };
   }
-  const healed = applyHealWounds(target, healWoundsDelta(intBonus, sl, success, p.test), log, {}, cat);
-  if (guerison && success && p.bandages && plaieAPanser(target)) target.woundDressed = true;
+  const healed = applyHealWounds(target, healWoundsDelta(intBonus, sl, false, p.test), log, {}, cat);
   // LDB 09 l.263
-  if (entreeOfferteDe('maladies', 'infection-mineure', cat) && guerison && isAstoundingFailure(success, sl, getTestPolicy(cat).paliers)) log.push(...applyContraction(target, 'infection-mineure', false, rng, jour, undefined, cat));
+  if (entreeOfferteDe('maladies', 'infection-mineure', cat) && p.test === 'guerison' && isAstoundingFailure(success, sl, getTestPolicy(cat).paliers)) log.push(...applyContraction(target, 'infection-mineure', false, rng, jour, undefined, cat));
   return { log, healed };
 }

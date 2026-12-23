@@ -52,7 +52,7 @@ import {
   libelleDeLActe,
   raisonDeModeDeSoin,
   resolveSoinDEtat,
-  resolveWoundsHeal,
+  reussirLeSoin,
   type HealMode,
 } from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
@@ -81,7 +81,7 @@ import {
 import { weatherTestMods } from '../engine/weatherTestMod';
  // #341
 import { abriterDeLExposition, exposureFirstFailChars, partyHasTent, quitterLAbriDeLEtape } from '../engine/exposure';
-import { donnerLesRations, estNourriParLeFourrage, joursDeVivres, nourrirParLeFourrage } from '../engine/provisions';
+import { donnerLesRations, estNourriParLeFourrage, isStarving, joursDeVivres, nourrirParLeFourrage } from '../engine/provisions';
 import { dayIndex } from '../engine/clock';
 import { cloreLEtapeDeRepos } from '../engine/rest';
 import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items';
@@ -121,7 +121,7 @@ import { ecrireLEtatDEtape, metaDesVoyageurs, trajetDEtape, voyageursDuMeta, typ
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
-import { ouSeTient, profilDeVoyageDeLaRoute, type OuSurLaCarte } from './worldMap';
+import { etapeResumee, ouSeTient, profilDeVoyageDeLaRoute, type OuSurLaCarte } from './worldMap';
 import { generateTradeRumour } from './landMarketFlow';
 import { etapeDeRencontre, referentDesVoyageurs, tablesDEtape } from './rencontresDeVoyage';
 import { lieuDeLaRoute } from '../engine/modeleDeProgression';
@@ -679,16 +679,18 @@ export function gaterLesVivres(get: Get, set: Set, voyageurs: VoyageursDuTrajet,
   return pertes;
 }
 
-/** Les Tests de Faim de la fin de l'Étape en cours des `voyageurs` dont les vivres ont gâté : un par héros en route que le
- *  fourrage de l'Étape n'a pas ravitaillé et dont le sac est vide. Lustria 83 l.119 */
+/** Les Tests de Faim de la fin de l'Étape en cours des `voyageurs` : un par héros en route que le fourrage de l'Étape n'a pas
+ *  ravitaillé et dont le sac est vide, si les vivres ont gâté, ou qui n'a pas mangé, si l'Étape résume ses journées
+ *  (`etapeResumee`). Lustria 83 l.17, l.119 */
 export function epreuvesDeFaimDeLEtape(get: Get, voyageurs: VoyageursDuTrajet): BuiltCascadeStep[] {
   const s = get();
   const { catalogue: cat } = s;
   const trajet = trajetDEtape(s, voyageurs);
   const enRoute = voyageursEnRoute(s, voyageurs);
-  if (!trajet?.vivresGates) return [];
-  const stage = garanti(trajet.stage, 'vivresGates', 'Étape en cours');
-  const dus = enRoute.filter((h) => !stage.ravitailles[h.id] && !joursDeVivres(h, cat)).map((h) => testDeFaim(s, h));
+  if (!trajet || (!trajet.vivresGates && !etapeResumee(s.worldMap, trajet.routeId, cat))) return [];
+  const stage = garanti(trajet.stage, 'epreuvesDeFaimDeLEtape', 'Étape en cours');
+  const aFaim = trajet.vivresGates ? (h: Combatant) => !joursDeVivres(h, cat) : isStarving;
+  const dus = enRoute.filter((h) => !stage.ravitailles[h.id] && aFaim(h)).map((h) => testDeFaim(s, h));
   return nightBands(deferredUpkeepSteps(s, dus, stage.index * enRoute.length, cat), get);
 }
 
@@ -898,10 +900,10 @@ export const TABLES = {
         if (stage && !stage.relevesDuCamp.includes(patientId)) ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, stage: { ...stage, relevesDuCamp: [...stage.relevesDuCamp, patientId] } }));
       } else if (camp.campAuChoix) {
         // Lustria 83 l.88
-        const { catalogue, gameTime } = get();
+        const { catalogue } = get();
         const [bi, soin] = [bonusDe(campeur, 'intelligence', undefined, catalogue), { test: HEAL_SKILL, bandages: false, roll: null } as const];
         lignes.push(...(usage === 'guerison'
-          ? resolveWoundsHeal(patient, bi, camp.sl, true, battleRng(), dayIndex(gameTime), soin, catalogue).log
+          ? reussirLeSoin(patient, bi, camp.sl, soin, catalogue).log
           : resolveSoinDEtat(patient, garanti(actesDeSoin(catalogue).find((acte) => acte === usage), usage, 'soin du camp'), camp.sl, true, soin, catalogue, bi)));
       } else {
         // EDOC 08 l.180, CRB 038 l.31. Seuls les PB effectivement rendus soignent la plaie du jour.

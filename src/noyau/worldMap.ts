@@ -576,6 +576,10 @@ export function fatigueTenaceDe(
   return !!profilDeVoyageOu(s.worldMap, ou, cat).fatigueTenace;
 }
 
+/** L'Étape du trajet sur la route `route` résume-t-elle ses journées (`journeesResumees`) ? Lustria 83 l.17 */
+export const etapeResumee = (carte: WorldMap | null | undefined, route: string, cat: Catalogue): boolean =>
+  !!profilDeVoyageDeLaRoute(carte, route, cat).journeesResumees;
+
 /** La route maritime `route` traverse-t-elle une mer plus chaude : l'une de ses régions la déclare. MDG 13 l.166 */
 export function merChaudeSurLaRoute(carte: WorldMap | null | undefined, route: string): boolean {
   return lignee(carte, regionDe(carte, { route })).some((r) => r.merChaude);

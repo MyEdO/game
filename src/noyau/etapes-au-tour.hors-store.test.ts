@@ -33,6 +33,7 @@ import { draineCascade } from './cascade.testkit';
 import { fenetreDuJeu } from './combatAuto';
 import { surfaceDesEtapes } from './rollSeam';
 import { etapesDuJour } from './travelFlow';
+import { MINUTES_PER_DAY } from '../engine/clock';
 import { epreuvesDeFaimDeLEtape } from './travelPostes';
 import { rationCount } from '../engine/provisions';
 import { auSiege } from '../hote/geste.testkit';
@@ -58,9 +59,9 @@ import {
 
 const VIDE = catalogueDeTest({});
 const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 31 };
-/** Les profils de fixture : la table du mal seule, au choix avec la table calme, la table du détour seule, ou
- *  celle des vivres gâtés seule. */
-const [AU_TIRAGE, AU_CHOIX, AU_DETOUR, AUX_VIVRES] = ['tirage-de-fixture', 'choix-de-fixture', 'detour-de-fixture', 'vivres-de-fixture'].map((id) => idDeFixtureSousCatalogue('profilDeVoyage', id, undefined, VIDE));
+/** Les profils de fixture : la table du mal seule, au choix avec la table calme, la table du détour seule, celle
+ *  des vivres gâtés seule, ou la table calme seule, l'Étape jouant ses journées ou les résumant. */
+const [AU_TIRAGE, AU_CHOIX, AU_DETOUR, AUX_VIVRES, AU_JOUR, AU_RESUME] = ['tirage-de-fixture', 'choix-de-fixture', 'detour-de-fixture', 'vivres-de-fixture', 'jour-de-fixture', 'resume-de-fixture'].map((id) => idDeFixtureSousCatalogue('profilDeVoyage', id, undefined, VIDE));
 const [MAL, CALME, DETOUR, VIVRES, MAUX] = ['mal-de-fixture', 'calme-de-fixture', 'detour-de-fixture', 'vivres-de-fixture', 'maux-de-fixture'].map((id) => idDeFixtureSousCatalogue('table', id, undefined, VIDE));
 const MALADIE = idDeFixtureSousCatalogue('maladie', 'maladie-d-etape-de-fixture', undefined, VIDE);
 const REGION = regionDeTest('region-des-etapes-au-tour');
@@ -83,8 +84,8 @@ const EFFROI = {
 
 poserLeBancDeLExpedition({
   ...LIVRE_DE_LA_BETE,
-  'profils-de-voyage.json': Object.entries({ [AU_TIRAGE]: [MAL], [AU_CHOIX]: [MAL, CALME], [AU_DETOUR]: [DETOUR], [AUX_VIVRES]: [VIVRES] }).map(([id, tablesDEtape]) => ({
-    type: 'profils-de-voyage', id, label: id, source, saisons: saisonSchema.options, modificateurs: [], tablesDEtape,
+  'profils-de-voyage.json': Object.entries({ [AU_TIRAGE]: [MAL], [AU_CHOIX]: [MAL, CALME], [AU_DETOUR]: [DETOUR], [AUX_VIVRES]: [VIVRES], [AU_JOUR]: [CALME], [AU_RESUME]: [CALME] }).map(([id, tablesDEtape]) => ({
+    type: 'profils-de-voyage', id, label: id, source, saisons: saisonSchema.options, modificateurs: [], tablesDEtape, ...(id === AU_RESUME ? { journeesResumees: true } : {}),
   })),
   'tables.json': [
     tableDEtape(MAL, [{ op: 'tirageCommun', table: { id: MAUX } }]),
@@ -113,12 +114,12 @@ const JEU = jeuAccompagne({ ...REGLAGE, duree: 30 });
 const REGLES = { 'voyage-etapes': true, 'voyage-attraper-froid': true };
 
 /** La carte de l'expédition en deux Étapes, sa route dans la région au profil `profil`. */
-function carteDesEtapes(profil: string): WorldMap {
+function carteDesEtapes(profil: string, km?: number): WorldMap {
   const carte = carteAuSite({ rangee: RANGEES.profanee }, 2);
   return {
     ...carte,
     regions: [{ id: REGION, label: 'Région des Étapes', profilDeVoyage: { id: profil as never }, provenanceDuProfilDeVoyage: { maison: 'Banc des Étapes au tour.' } }],
-    routes: carte.routes.map((r) => ({ ...r, region: { id: REGION } })),
+    routes: carte.routes.map((r) => ({ ...r, region: { id: REGION }, ...(km === undefined ? {} : { km }) })),
   };
 }
 
@@ -507,5 +508,30 @@ describe('le camp d’une compagnie de l’IA seule (MyEdO/game#7138)', () => {
     expect(camp.length, 'prémisse : le campeur réussit, son camp se joue').toBeGreaterThan(0);
     expect(camp[0].releve, 'le premier DR rend des Blessures à d1').toBeGreaterThan(3);
     expect(s.journal.slice(avant).some((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.cible === 'd1'), 'au journal').toBe(true);
+  }, 120_000);
+});
+
+describe('l’Étape qui résume ses journées (Lustria 83 l.17, l.76, l.119)', () => {
+  /** Les Étapes d'une marche de six jours sans vivres sous `profil`, jouées jusqu'à l'arrivée par des tours d'un jour. */
+  const marcheSansVivres = (profil: string) => {
+    const o = lancer(carteDesEtapes(profil, 200), jeuAccompagne({ ...REGLAGE, duree: MINUTES_PER_DAY }), REGLES);
+    const relevees = espionnerLesEtapes(o);
+    const c = defricheurs(o, false);
+    let n = 0;
+    do resoudreLeTour(o); while (trajetDe(o, c) && ++n < 12);
+    expect(trajetDe(o, c), 'prémisse : la compagnie arrive').toBeUndefined();
+    const fins = relevees.filter((r) => r.kind === 'etapeFinDEtape').map((r) => r.minute);
+    const enRoute = (kind: string) => relevees.filter((r) => r.kind === kind && r.minute <= fins[fins.length - 1]).map((r) => r.minute);
+    return { fins, camps: enRoute('campement'), faims: enRoute('faim') };
+  };
+  it('aucun Test de camp la nuit, et un Test de Faim à la fin de chaque Étape pour qui n’y a pas mangé', () => {
+    const { fins, camps, faims } = marcheSansVivres(AU_RESUME);
+    expect(fins, 'prémisse : deux Étapes').toHaveLength(2);
+    expect({ camps, faims }).toEqual({ camps: [], faims: fins });
+  }, 120_000);
+  it('sans ce résumé, chaque nuit a son Test de camp et la Faim suit le rythme de ses jours', () => {
+    const { fins, camps, faims } = marcheSansVivres(AU_JOUR);
+    expect(camps.length).toBeGreaterThan(fins.length);
+    expect(faims).not.toEqual(fins);
   }, 120_000);
 });
