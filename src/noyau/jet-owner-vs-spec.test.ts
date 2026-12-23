@@ -71,7 +71,7 @@ describe('#1015 — le porteur déclaré (`FLOW_VERBS.jetOwner`) EST l’acteur 
     // 14 → 13 (#6639, 2026-12-12) : `focalisation` devient une étape de la cascade (LDB 46 l.128-132).
     // 13 → 12 (#6639, 2026-12-12) : `approche` devient une étape de la cascade (LDB 21 l.27).
     // 12 → 11 (#6639, 2026-12-12) : `course` devient une étape de la cascade (LDB 15 l.41).
-    // 11 → 10 (#7317, 2026-12-22) : `mainEnsanglantee` devient une étape de la cascade (LDB 18 l.114).
+    // 11 → 10 (#7317, 2026-12-22) : `mainEnsanglantee` devient une étape de la cascade (AA 07 l.117).
     expect(MONO.length).toBeGreaterThanOrEqual(10);
     expect(MONO.filter(([, w]) => !w.jetOwner).map(([k]) => k)).toEqual([]);
   });
