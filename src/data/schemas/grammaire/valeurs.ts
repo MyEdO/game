@@ -2071,3 +2071,6 @@ export const tuileDeMotifSchema = z.string().superRefine((svg, ctx) => {
   const refus = refusDeSvg(svg, 'motif');
   if (refus) ctx.addIssue({ code: 'custom', message: `la tuile ${refus}` });
 });
+
+/** La famille de Localisation d'un tableau des Blessures critiques. LDB 76 l.21 */
+export const critTableSchema = enumNomme({ tete: 'Tête', bras: 'Bras', corps: 'Corps', jambe: 'Jambe' });

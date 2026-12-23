@@ -14,6 +14,7 @@ import {
   modeDeToucheSchema,
   plageOuverteSchema,
   sourceRefSchema,
+  critTableSchema,
   formulaSchema,
 } from '../grammaire/valeurs';
 import { executeesDe, flowSchema, noeudTest, passifsDe } from '../grammaire/mecanique';
@@ -21,7 +22,6 @@ import { idDe, refs } from '../grammaire/ref';
 import { SANS_CONVALESCENCE } from '../grammaire/sousListes';
 
 
-export const critTableSchema = enumNomme({ tete: 'Tête', bras: 'Bras', corps: 'Corps', jambe: 'Jambe' });
 
 export const file = 'criticals.json';
 // Un FICHIER, DOCUMENTS-tables : famille `entite` + charge `options.rangee` (patron `miscast.ts`).

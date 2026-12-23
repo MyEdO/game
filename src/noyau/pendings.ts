@@ -632,7 +632,8 @@ export interface DeviationCtx {
   /** La garde de la sévérité tirée deux fois (`combatFlow.gardeDuCritique`) : au choix du porteur, ou imposée au plus
    *  bas ; absente, un seul jet. LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 */
   critTwice?: 'auChoix' | 'auPlusBas' | 'inversible';
-  /** Ce que la règle qui impose la Blessure ajoute au jet du Tableau des Critiques. AA 12 l.57 */
+  /** Ce que la règle qui impose la Blessure, ou l'arme qui l'inflige, ajoute au jet du Tableau des Critiques.
+   *  AA 12 l.57 ; ADE II 04 l.147 */
   severite?: number;
   /** Le coup qui porte le Critique, pour le marin d'un Critique de coque à l'Équipage (MDG 13 l.584). */
   coup?: CoupDeTouche;
@@ -755,6 +756,8 @@ export type PendingCritSeverity = CoupSuspendu & {
   decides: readonly DecisionDeCritique[];
   /** La garde de la sévérité (`DeviationCtx.critTwice`) : elle double l'étape et garde la bifurcation AA. LDB 41 l.170 */
   twice?: DeviationCtx['critTwice'];
+  /** ADE II 04 l.147 */
+  severite?: number;
 };
 /**
  * LE REBOND d'un Projectile « Attaques en chaîne » (op `chain`, `LDB 47 l.340`) en DONNÉE (#1508) : ce

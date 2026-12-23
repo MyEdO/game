@@ -13754,5 +13754,60 @@
       "id": "creation-d-artefact",
       "type": "regle"
     }
+  },
+  {
+    "id": "rajuster-une-armure",
+    "type": "activities",
+    "label": "Faire rajuster son armure",
+    "icon": "objet/divers",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armures-m-agiques",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "1aea574ae2495f43"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 62,
+      "note": "ADE II 04 l.306"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "taillerLObjet",
+            "armures": true,
+            "retire": [
+              "armure-trop-grande"
+            ]
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "prix": {
+      "montant": {
+        "brass": 720
+      },
+      "payeur": "heros"
+    },
+    "expert": "requis",
+    "maison": "Le livre ne dit ni le prix ni la durée du rajustement (ADE II 04 l.306) : une Activité, et 3 CO, le dixième d’un harnois de plates complet (LDB 63 l.64 : une réparation se paie au dixième du prix par PA). Le forgeron compétent est l’expert que le héros a consulté, sans Test, et il reprend ensemble toutes les armures du héros."
   }
 ]

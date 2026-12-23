@@ -894,6 +894,20 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 
 ---
 
+## Enchantements temporaires — ADE II 04
+
+**Source :** ADE II 04 l.289-297.
+
+> « Le MJ doit choisir les situations pouvant entraîner un enchantement temporaire sur un objet. À titre indicatif, de tels enchantements ne durent généralement pas plus de 1d100 jours et sont rarement aussi puissants que leur version définitive. Pour déterminer les effets d'un enchantement temporaire, effectuez un lancer sur le tableau associé, mais divisez résultat du dé par deux. L'effet ne dure que 1d100 jours. » — `ADE II 04 l.293`
+
+> « Il obtient 82. Normalement, sa hache recevrait l'effet De mort languissante. Cependant, le résultat est divisé et tombe à 41 : une lame robuste. » — `ADE II 04 l.295`
+
+**Voir aussi** : [Trouver un artefact magique](#trouver-un-artefact-magique--ade-ii-04), [Particularités et Malédictions](#particularités-et-malédictions--ade-ii-04).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesenchantements-temporaires-ade-ii-04)
+
+---
+
 ## Règles optionnelles connexes
 
 | Règle | Source | Flag / Note |
