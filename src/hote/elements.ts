@@ -109,6 +109,8 @@ export interface Puce {
   page?: Entite;
   /** l'entrée du catalogue qu'elle nomme, montrée au survol ; absent : elle n'en nomme aucune. */
   apercu?: ChampDuKit<Apercu>;
+  /** la rubrique et la valeur que le kit dessine à la place des siennes, en toutes lettres (`Bouton.couple`). */
+  couple?: ChampDuKit<{ rubrique: string; valeur: string }>;
   /** ce que `valeur` change, avant et après (le prix marchandé). */
   prix?: ChampDuKit<{ de: string; vers: string }>;
   /** l'offre qu'elle dit est prise. */

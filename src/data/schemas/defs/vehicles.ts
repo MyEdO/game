@@ -7,6 +7,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, profilDePropulsionSchema, profilDeVoileSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
+import { tractionSchema } from '../grammaire/route';
 import { navalTraitRefSchema } from '../grammaire/reference';
 import { coqueDesPonts, defautsDesPonts, grilleDesPonts } from '../grammaire/carte-ascii';
 import { cadreDeLaCoque, refusDeSvg } from '../grammaire/svg';
@@ -84,6 +85,8 @@ const doc = document(
      *  uniquement. Champ parallèle à `ship.capacity` (même concept, facette `ship` inadaptée : ses autres
      *  champs — crew/manoeuvre/lengthM naval — n'ont pas d'équivalent EDOC pour un attelage terrestre). */
     chargement: z.number().optional(),
+    /** Mode (EDOC 07 l.231-243, note 2) : ce qui tire ou porte le véhicule, et combien. */
+    traction: tractionSchema.optional(),
     /** Disponibilité : LDB 70 l.7-14 ; MSRC 07 l.172-178. */
     purchase: nommerChamps(z.strictObject({
       price: moneySchema,
@@ -158,6 +161,7 @@ const doc = document(
       label: 'Chargement',
       hint: 'Points d’Encombrement que la section bagages contient (véhicules terrestres)',
     },
+    traction: { label: 'Mode', hint: 'Animaux qui tirent le véhicule ou porteurs qui le mènent, de combien à combien' },
     purchase: { label: 'Facette Achat', hint: 'Prix, et Disponibilité quand le livre en imprime une' },
     travel: { label: 'Facette Voyage', hint: 'Passage payant : vitesse et milieu du trajet, classes de passage' },
     hull: {

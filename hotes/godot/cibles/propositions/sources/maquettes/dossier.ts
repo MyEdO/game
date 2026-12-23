@@ -20,6 +20,8 @@ const fiche = (objet?: string) => ({ fiche: { porteur: 'bjorn', ...(objet ? { ob
 const figure = (forme: string): Element => ({ type: 'icone', id: `figure/${forme}`, icone: forme === 'navire' ? 'voyage/navire-a-voile' : 'voyage/en-selle' });
 /** Une puce de profil : son abréviation, sa valeur (`null` : la Caractéristique n'en a pas), son nom au survol. */
 const carac = (ab: string, nom: string, valeur: string | null): Puce => puce(`profil/${ab}`, ab, valeur, nom);
+/** La puce `p`, écrite en toutes lettres : sa rubrique et sa valeur. */
+const ecrite = (p: Puce, rubrique: string, valeur: string): Puce => ({ ...p, couple: { rubrique, valeur } });
 /** Un compteur nommé. */
 const compteur = (id: string, nom: string, n: number): Puce => puce(id, nom, String(n));
 /** Une jauge dont le texte est sa seule valeur. */
@@ -41,10 +43,10 @@ const porteur = (id: string, nom: string, forme: string, qui: Puce, charge: [num
 const volets = (uid: string, noms: [string, string][], ouvert: string): Bouton[] => noms.map(([id, nom]) => bouton(`volet/${id}`, nom, fiche(`bien/${uid}/${id}`), id === ouvert));
 
 /** Le dossier `uid` : son identité (`infos`, ses `compteurs`), son profil, ses volets, ses gestes, le volet ouvert. */
-const dossier = (uid: string, nom: string, o: { infos: Element[]; compteurs: Puce[]; profil: [string, Puce[]]; volets: Bouton[]; gestes: Element[]; contenu: [string, Element[]] }): Entite =>
+const dossier = (uid: string, nom: string, o: { infos: Element[]; compteurs: Puce[]; profil: [string, Puce[]]; volets: Bouton[]; gestes: Element[]; contenu: [string, Element[], Entite?] }): Entite =>
   entite(`dossier/${uid}`, nom, [
     { ...entite('identite', nom, o.infos), compteurs: o.compteurs }, entite('profil', o.profil[0], o.profil[1]),
-    entite('volets', nom, o.volets), entite('gestes', nom, o.gestes), entite('contenu', o.contenu[0], o.contenu[1]),
+    entite('volets', nom, o.volets), entite('gestes', nom, o.gestes), { ...entite('contenu', o.contenu[0], o.contenu[1]), ...(o.contenu[2] ? { page: o.contenu[2] } : {}) },
     bouton('retour', 'Retour à la fiche', fiche(), false),
   ]);
 
@@ -57,7 +59,7 @@ const etat = (nom: string, d: Entite, pressee?: string, survol?: string): EtatDu
 
 /** La Sterne, son volet `ouvert` et ce qu'il montre. */
 const sterne = (ouvert: string, contenu: [string, Element[]]) => dossier('sterne', 'La Sterne', {
-  infos: [figure('navire'), puce('nature', 'Navire à voile', null), puce('modele', 'Modèle', 'Cogue'), ligne('groupe', 'Avec le groupe'),
+  infos: [figure('navire'), ecrite(puce('nature', 'Navire', null), 'Navire à voile', ''), puce('modele', 'Modèle', 'Cogue'), ligne('groupe', 'Avec le groupe'),
     jauge('blessures', 'Coque', 50, 50), seule(jauge('moral', 'Moral', 75, 100)), jauge('charge', 'Cale', 130, 300), puce('prix', 'Prix', '300 CO'), puce('longueur', '25 mètres', null)],
   compteurs: [compteur('equipage', 'Équipage', 15), compteur('voiles', 'Aux voiles', 8), compteur('postes', 'Héros à un poste', 4)],
   profil: ['Profil du navire', [carac('M', 'Mouvement', '5'), carac('E', 'Endurance', '45'), carac('B', 'Blessures', '50'), carac('Man', 'Manœuvrabilité', '−1'), carac('Éq', 'Équipage', '15'), carac('Cap', 'Capacité', '300')]],
@@ -66,9 +68,9 @@ const sterne = (ouvert: string, contenu: [string, Element[]]) => dossier('sterne
 });
 /** La charrette de Bjorn, là où le sel peut aller. */
 const charrette = porteur('destination', 'Charrette', 'vehicule', puce('proprietaire', 'Propriétaire', 'Bjorn'), [0, 25]);
-/** Un lot de la cale : son Enc, son transfert vers la charrette (`k`, `libelle` : ce que la quantité déplace). */
-const lot = (k: number, nom: string, enc: number, libelle: string): Entite => entite(`lot/${k}`, nom, [puce('enc', 'Encombrement', String(enc)),
-  formulaire(`transfert/${k}/0`, 'Déplacer', 'transfererLeVrac', [{ type: 'saisieNombre', id: 'enc', nom: 'enc', libelle, ton: 'neutre', optionnel: false, min: 1, max: Math.min(enc, 25), pas: 1, valeur: Math.min(enc, 25) }], charrette)]);
+/** Un lot de la cale : son Enc, son transfert vers la charrette (`k`, son rang). */
+const lot = (k: number, nom: string, enc: number): Entite => entite(`lot/${k}`, nom, [puce('enc', 'Encombrement', String(enc)),
+  formulaire(`transfert/${k}/0`, 'Déplacer vers Charrette', 'deplacerLaCargaison', [{ type: 'saisieNombre', id: 'enc', nom: 'enc', libelle: 'Quantité (Enc.)', ton: 'neutre', optionnel: false, min: 1, max: Math.min(enc, 25), pas: 1, valeur: Math.min(enc, 25) }], charrette)]);
 
 export default {
   etats: [
@@ -76,11 +78,12 @@ export default {
       entite('traits', 'Traits', [
         trait(0, 'action/tenir-la-barre', 'Peu maniable', 'Chaque niveau impose une pénalité de –1 DR sur tous les Tests de Ramer et de Voile.'),
         trait(1, 'nautique/coque', 'Robuste', 'Un navire Robuste reçoit +2 DR sur ses Tests d’équipage d’Affaler les voiles.')]),
-      puce('eau', 'Eau douce', '2 900 L'), puce('vivres', 'Vivres de l’équipage', '735 rations'), puce('salissures', 'Salissures', 'aucune'), puce('avaries', 'Avaries', 'aucune')]])),
+      ecrite(puce('eau', 'Eau (L)', '2900'), 'Eau douce', '2 900 L'), ecrite(puce('vivres', 'Vivres (rations)', '735'), 'Vivres', '735 rations'),
+      ecrite(puce('salissures', 'Salissures', '0'), 'Salissures', 'aucune'), ecrite(puce('avaries', 'Avaries', '0'), 'Avaries', 'aucune')]])),
     etat('dossier-du-navire-cargaison', sterne('charge', ['Cargaison', [
-      lot(0, 'Laine', 60, 'Déplacer la laine vers'), lot(1, 'Sel', 40, 'Déplacer le sel vers'), lot(2, 'Métaux', 30, 'Déplacer les métaux vers'),
-      entite('abord', 'À bord', [entite('bien/0', 'Marguerite', [figure('bete'), puce('modele', 'Modèle', 'Mule'), puce('proprietaire', 'Propriétaire', 'Bjorn'), puce('place', 'Place à bord (Enc.)', '15'),
-        bouton('debarquement/0', 'Débarquer', { type: 'debarquer', args: ['marguerite'] })])])]]), 'transfert/1/0'),
+      lot(0, 'Laine', 60), lot(1, 'Sel', 40), lot(2, 'Métaux', 30),
+      entite('abord', 'À bord', [{ ...entite('bien/0', 'Marguerite', [puce('place', 'Place à bord (Enc.)', '15'), bouton('debarquement/0', 'Débarquer', { type: 'debarquer', args: ['marguerite'] })]),
+        page: entite('bien', 'Marguerite', [figure('bete'), puce('modele', 'Modèle', 'Mule'), puce('proprietaire', 'Propriétaire', 'Bjorn')]) }])]]), 'transfert/1/0'),
     etat('dossier-de-la-bete', dossier('marguerite', 'Marguerite', {
       infos: [figure('bete'), puce('nature', 'Bête', null), puce('modele', 'Modèle', 'Mule'), puce('proprietaire', 'Propriétaire', 'Bjorn'), puce('lieu', 'Lieu', 'Avec le groupe · Salzenmund'),
         jauge('blessures', 'Blessures', 12, 12), jauge('charge', 'Charge', 9, 14), puce('prix', 'Prix', '5 CO'), puce('place', 'Place à bord (Enc.)', '15')],
@@ -101,13 +104,12 @@ export default {
         jauge('charge', 'Chargement', 0, 25), puce('prix', 'Prix', '20 CO')],
       compteurs: [compteur('capacite', 'Enc de chargement', 25), compteur('enc', 'Enc du véhicule', 10), compteur('attelage', 'Bête de trait', 1)],
       profil: ['Profil du véhicule', [carac('Enc', 'Encombrement', '10'), carac('Ch', 'Chargement', '25'), carac('Att', 'Attelage : 1 bête', '1')]],
-      volets: volets('charrette', [['etat', 'État'], ['charge', 'Chargement']], 'etat'),
+      volets: volets('charrette', [['etat', 'État'], ['charge', 'Chargement']], ''),
       gestes: [renommer('Charrette'), bouton('reprendre', 'Reprendre', { type: 'reprendre', args: ['charrette'] }),
         { ...choix('embarquement', 'Embarquer', [], 'liste'), refus: 'Cette possession doit être avec le groupe pour embarquer.' },
         bouton('volet/abandon', 'Abandonner', fiche('bien/charrette/abandon'), true)],
-      contenu: ['État', [
-        ligne('livre', 'Les charrettes sont de petits véhicules à deux roues de toutes sortes, y compris les charrettes à âne, les chars et les cabriolets. Les charrettes de passagers comprennent une banquette pouvant accueillir jusqu’à deux personnes, tandis que celles qui transportent des marchandises ont un siège plus petit avec un côté ouvert pour le chargement. Les charrettes sont tirées par un seul animal. Des bras dépassent de chaque côté du châssis, auxquels est attaché un harnais, ou un collier.'),
-        entite('abandon', 'Abandonner la charrette', [bouton('confirmer', 'Confirmer l’abandon', { type: 'abandonner', args: ['charrette'] })])]],
+      contenu: ['Abandonner', [{ ...ligne('perte', 'L’abandon est définitif. Le chargement sera perdu.'), ton: 'alerte' }, bouton('confirmer', 'Confirmer l’abandon', { type: 'cederLaPossession', args: ['charrette'] })],
+        entite('etat', 'État', [ligne('livre', 'Les charrettes sont de petits véhicules à deux roues de toutes sortes, y compris les charrettes à âne, les chars et les cabriolets. Les charrettes de passagers comprennent une banquette pouvant accueillir jusqu’à deux personnes, tandis que celles qui transportent des marchandises ont un siège plus petit avec un côté ouvert pour le chargement. Les charrettes sont tirées par un seul animal. Des bras dépassent de chaque côté du châssis, auxquels est attaché un harnais, ou un collier.')])],
     }), undefined, 'embarquement'),
   ],
 } satisfies Ecran;

@@ -22,6 +22,7 @@ const dessins: DessinsDeLHote = {
 const entite = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id, ton: 'neutre', nom, elements });
 const puce = (id: string, libelle: string, valeur: string | null, detail: string | null = null): Puce => ({ type: 'puce', id, ton: 'neutre', libelle, valeur, detail, jeu: null });
 const jauge = (id: string, libelle: string, courant: number, max: number, texte = `${courant} / ${max}`): Jauge => ({ type: 'jauge', id, ton: 'neutre', libelle, courant, max, texte });
+const ligne = (id: string, texte: string): Element => ({ type: 'ligne', id, ton: 'neutre', texte, detail: null, touche: null });
 const bouton = (id: string, libelle: string, jeu: Bouton['jeu'], presse = false, refus: string | null = null): Bouton => ({ type: 'bouton', id, libelle, jeu, presse, focus: false, detail: null, touche: null, refus });
 const fiche = (objet?: string) => ({ fiche: { porteur: 'bjorn', ...(objet ? { objet } : {}) } });
 const figure = (forme: string): Element => ({ type: 'icone', id: `figure/${forme}`, icone: 'voyage/en-selle' });
@@ -93,9 +94,9 @@ describe('le dossier d’une possession', () => {
 
   it('montre les traits par leur pictogramme et les puces de l’état en états', () => {
     const page = poser(sterne('etat', [entite('traits', 'Traits', [{ ...entite('trait/0', 'Robuste', [{ type: 'ligne', id: 'texte', ton: 'neutre', texte: '+2 DR.', detail: null, touche: null }]), icone: 'nautique/coque' }]),
-      puce('eau', 'Eau (L)', '2900'), puce('avaries', 'Avaries', '0')]));
+      { ...puce('eau', 'Eau (L)', '2900'), couple: { rubrique: 'Eau douce', valeur: '2 900 L' } }, puce('avaries', 'Avaries', '2')]));
     expect(textes(page, '.arme.trait .texte')).toEqual(['Robuste+2 DR.']);
-    expect(textes(page, '.etats .etat-n')).toEqual(['Eau (L)2900', 'Avaries0']);
+    expect(textes(page, '.etats .etat-n')).toEqual(['Eau douce2 900 L', 'Avaries2']);
   });
 
   it('ouvre le transfert pressé d’un lot : ses destinations, la quantité réglée dans ses bornes, le geste qui la déplace', () => {
@@ -111,11 +112,11 @@ describe('le dossier d’une possession', () => {
   });
 
   it('totalise au titre des biens à bord leur place sur la capacité de la cale', () => {
-    const bien = (k: number, nom: string, place: string) => entite(`bien/${k}`, nom, [figure('bete'), puce('modele', 'Modèle', 'Mule'), puce('place', 'Place à bord (Enc.)', place),
-      bouton(`debarquement/${k}`, 'Débarquer', { type: 'debarquer', args: [k] })]);
+    const bien = (k: number, nom: string, place: string) => ({ ...entite(`bien/${k}`, nom, [puce('place', 'Place à bord (Enc.)', place),
+      bouton(`debarquement/${k}`, 'Débarquer', { type: 'debarquer', args: [k] })]), page: entite('bien', nom, [figure('bete'), puce('modele', 'Modèle', 'Mule'), puce('proprietaire', 'Propriétaire', 'Bjorn')]) });
     const page = poser(sterne('charge', [entite('abord', 'À bord', [bien(0, 'Marguerite', '15'), bien(1, 'Brunehilde', '6')])]));
     expect(textes(page, '#f-sections .defile > .rub')).toEqual(['À bord21 / 300 Enc']);
-    expect(textes(page, '.embarquee .sous-titre')).toEqual(['Mule · 15 Enc à bord', 'Mule · 6 Enc à bord']);
+    expect(textes(page, '.embarquee .sous-titre')).toEqual(['Mule de Bjorn · 15 Enc à bord', 'Mule de Bjorn · 6 Enc à bord']);
   });
 
   it('dit sur l’état où se trouve le bien et ses gestes, principal le bouton pressé ; la liste d’embarquement pressée s’ouvre principale', () => {
@@ -132,8 +133,18 @@ describe('le dossier d’une possession', () => {
 
   it('dit les lots d’une charrette chargée et les porteurs de leur transfert aux mots de tout bien, sans cale ni navire', () => {
     const { page } = charretteChargee();
-    expect(textes(page, '#f-sections .rub')).toEqual(['Lots au chargement', 'Quantité (Enc.) les porteurs qui sont là où est le bien']);
+    expect(textes(page, '#f-sections .rub')).toEqual(['Lots au chargement', 'Déplacer vers les porteurs qui sont là où est le bien']);
     expect(page.querySelector('#f-sections')!.textContent).not.toMatch(/cale|navire/i);
+  });
+
+  it('l’abandon ouvert laisse lire l’état du bien, son onglet allumé, puis dit ce qu’il coûte ; « Annuler » rouvre l’état', () => {
+    const bien = sterne('', [ligne('perte', 'L’abandon est définitif.'), bouton('confirmer', 'Confirmer l’abandon', { type: 'cederLaPossession', args: ['p1'] })]);
+    const contenu = bien.elements.find((e): e is Entite => e.type === 'entite' && e.id === 'contenu')!;
+    contenu.page = entite('etat', 'État', [ligne('livre', 'Une cogue.')]);
+    const page = poser(bien);
+    expect(textes(page, '#f-sections p.livre')).toEqual(['Une cogue.', 'L’abandon est définitif.']);
+    expect(textes(page, '.onglets .ruban')).toEqual(['État']);
+    expect([...page.querySelectorAll('.plaques .plaque')].slice(-2).map((p) => jeuDuClic(p))).toEqual([{ type: 'cederLaPossession', args: ['p1'] }, fiche('bien/p1/etat')]);
   });
 
   it('n’allume aucune case du bandeau, le bouton de la fiche ouverte fût-il pressé', () => {

@@ -172,12 +172,46 @@ it('le dossier dit ce que la maquette dessine : compteurs nommés, mesures, titr
 
   expect(part('bien/' + diligence, 'identite').compteurs).toEqual([
     expect.objectContaining({ libelle: 'Enc de chargement', valeur: '80' }), expect.objectContaining({ libelle: 'Enc du véhicule', valeur: '100' }),
-    expect.objectContaining({ libelle: 'Bêtes de trait', valeur: '2' }),
+    expect.objectContaining({ libelle: 'Bêtes de trait', valeur: '2-4' }),
   ]);
   expect(part('bien/' + diligence, 'identite').elements).toContainEqual(expect.objectContaining({ id: 'charge', libelle: 'Chargement' }));
   expect(part('bien/' + diligence, 'profil')).toMatchObject({ nom: 'Profil du véhicule' });
-  expect(part('bien/' + diligence, 'profil').elements).toContainEqual(expect.objectContaining({ id: 'profil/Att', detail: 'Attelage : 2 bêtes' }));
+  expect(part('bien/' + diligence, 'profil').elements).toContainEqual(expect.objectContaining({ id: 'profil/Att', detail: 'Attelage : 2-4 bêtes' }));
   expect(part('bien/' + diligence, 'profil').elements).toContainEqual(expect.objectContaining({ id: 'profil/Ch', libelle: 'Ch', detail: 'Chargement' }));
+  const attelage = (vehicleId: string) => {
+    const bienNeuf = `bien/${actions.ajouterLaPossession({ ...bien, nature: 'vehicule', vehicleId })}`;
+    return [part(bienNeuf, 'identite').compteurs!, part(bienNeuf, 'profil').elements].map((els) => els[els.length - 1]).map((e) => e.type === 'puce' && [e.libelle, e.valeur, e.detail]);
+  };
+  expect(attelage('charrette'), 'EDOC 07 l.233').toEqual([['Bête de trait', '1', null], ['Att', '1', 'Attelage : 1 bête']]);
+  expect(attelage('chaise'), 'EDOC 07 l.234').toEqual([['Porteurs', '2', null], ['Por', '2', 'Porteurs : 2']]);
+});
+
+it('le dossier écrit pour le kit ce que la maquette dessine, sans changer ce que Godot lit (MyEdO/game#7200)', () => {
+  const { getState, setState, actions } = ouvrirLeBanc();
+  lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
+  const capitaine = getState().party[0];
+  const bien = { ownerId: capitaine.id, location: { kind: 'avec-son-proprietaire' } as const, items: [] };
+  const sterne = actions.ajouterLaPossession({ ...bien, nature: 'navire', vehicleId: 'cogue', label: 'La Sterne', jauges: moralDeTest({ score: 60 }) });
+  const mule = actions.ajouterLaPossession({ ...bien, nature: 'bete', ref: { id: 'mule' } });
+  actions.embarquer(mule, sterne);
+  const part = (objet: string, id: string) => {
+    const s = getState();
+    return zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), { fiche: { porteur: capitaine.id, objet } }, null, [])['fiche.objet'][0].elements
+      .find((e): e is Entite => e.type === 'entite' && e.id === id)!;
+  };
+  const cogue = `bien/${getState().vessel!.uid}`;
+  expect(part(cogue, 'identite').elements).toContainEqual(expect.objectContaining({ id: 'nature', couple: { rubrique: 'Navire à voile', valeur: '' } }));
+  expect(part(cogue, 'contenu').elements).toEqual(expect.arrayContaining([
+    expect.objectContaining({ id: 'salissures', libelle: 'Salissures', valeur: '0', couple: { rubrique: 'Salissures', valeur: 'aucune' } }),
+    expect.objectContaining({ id: 'eau', couple: { rubrique: 'Eau douce', valeur: expect.stringMatching(/ L$/) } }),
+    expect.objectContaining({ id: 'vivres', couple: { rubrique: 'Vivres', valeur: expect.stringMatching(/ rations$/) } }),
+  ]));
+  const abord = part(`bien/${sterne}/charge`, 'contenu').elements.find((e): e is Entite => e.type === 'entite' && e.id === 'abord')!;
+  expect(abord.elements[0]).toMatchObject({ id: 'bien/0', page: { elements: expect.arrayContaining([
+    expect.objectContaining({ type: 'icone', id: 'figure/bete' }), expect.objectContaining({ id: 'modele', valeur: 'Mule' }), expect.objectContaining({ id: 'proprietaire', valeur: capitaine.label }),
+  ]) } });
+  const abandon = part(`bien/${sterne}/abandon`, 'contenu');
+  expect([abandon.elements.map((e) => e.id), abandon.page?.id, abandon.page?.elements.map((e) => e.id)]).toEqual([['perte', 'confirmer'], 'etat', expect.arrayContaining(['salissures', 'avaries'])]);
 });
 
 it('à quai, Entrée reste sur la fermeture du port malgré les formulaires de recrutement et de vivres', () => {
