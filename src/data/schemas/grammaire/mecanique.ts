@@ -1280,7 +1280,7 @@ const DECLARATIONS_D_OPS = {
   /** Le modificateur du prochain jet de Météo d'Étape du trajet terrestre (`TravelPlan.prochaineMeteo`). EDOC 08 l.230 */
   meteoDuProchainJet: nommerChamps(z.strictObject({ op: z.literal('meteoDuProchainJet'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "modificateur du prochain jet de Météo" } }),
   /** Le nombre d'Étapes du trajet en cours des voyageurs du porteur (`EtatDEtape.etapes`) change de `n`, au minimum 1, une
-   *  baisse avant sa première Étape seulement. EDOC 08 l.27 ; Lustria 83 l.17, l.122, l.127 */
+   *  baisse sur les seules Étapes qui restent à ouvrir. EDOC 08 l.27 ; Lustria 83 l.17, l.122, l.127 ; LSS 34 l.9 ; LSS 37 l.22 */
   etapes: nommerChamps(z.strictObject({ op: z.literal('etapes'), n: z.number().int().refine((n) => n !== 0, 'un changement de zéro Étape ne change rien.') }), { op: { label: "opération" }, n: { label: "Étapes ajoutées (négatif : retirées)" } }),
   /** Les rations des voyageurs du porteur se perdent, hors celles que le fourrage leur donne à l'Étape en cours, et leur
    *  Faim se teste à la fin de chaque Étape du trajet (`EtatDEtape.vivresGates`). Lustria 83 l.119 */
@@ -1698,6 +1698,8 @@ const DECLARATIONS_D_OPS = {
   desertionALaRelache: nommerChamps(z.strictObject({
     op: z.literal('desertionALaRelache'), seuil: z.number().int().min(1).max(100),
   }), { op: { label: 'opération' }, seuil: { label: 'part au d100, à ce jet ou moins' } }),
+  /** `etatTenace` — passif : le repos ne retire pas l'État `etat` au porteur (`pionsRetirables`). LSS 36 l.9 */
+  etatTenace: nommerChamps(z.strictObject({ op: z.literal('etatTenace'), etat: ref('etat') }), { op: { label: 'opération' }, etat: { label: 'État' } }),
   /** `jetDeTraitDivise` — passif : le dé que lance le Trait `trait` (op `rollThreshold`) vaut ⌊dé / `parTranche`⌋ pour les
    *  ops de ses seuils, que le dé lui-même départage. TT 10 l.167 */
   jetDeTraitDivise: nommerChamps(z.strictObject({
@@ -1752,8 +1754,13 @@ const DECLARATIONS_D_OPS = {
    *  Lustria 86 l.90 */
   retraitParDetermination: nommerChamps(z.strictObject({ op: z.literal('retraitParDetermination'), etat: ref('etat'), ...champsDuModExecute }), { op: { label: "opération" }, etat: { label: "État" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Le groupe du porteur, héros et compagnons, se nourrit et s'abreuve sans entamer ses vivres (`vivresAssures`,
-   *  `noyau/upkeep.ts`). Lustria 88 l.68 */
-  vivresAssures: nommerChamps(z.strictObject({ op: z.literal('vivresAssures'), ...champsDuModExecute }), { op: { label: "opération" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+   *  `noyau/upkeep.ts`) ; `eauSeule`, il s'abreuve seulement, `durationDays` jours. Lustria 88 l.68 ; LSS 36 l.15 */
+  vivresAssures: nommerChamps(z.strictObject({ op: z.literal('vivresAssures'), eauSeule: z.literal(true).optional(), durationDays: formulaSchema.optional(), ...champsDuModExecute })
+    .refine((o) => o.durationDays == null || !o.pourLaProchaineAventure, { path: ['durationDays'], message: 'Une seule durée pour les vivres assurés.' }), {
+    op: { label: "opération" }, eauSeule: { label: 'l’eau seulement' },
+    durationDays: { label: 'durée en jours', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    pourLaProchaineAventure: { label: 'pour la prochaine aventure' },
+  }),
   /** Un effet durable nommé `effet` (id stable) posé sur le porteur, que la Condition `effetDurable` lit : sans échéance
    *  jusqu'à ce que `leverLEffetDurable` le lève, sinon pour `durationRounds` Rounds ou jusqu'à la fin du prochain Turn de
    *  l'auteur des ops (`jusquALaFinDuProchainTour`) ; le même effet de même échéance est remplacé. `finDeRencontre` : il
@@ -2082,6 +2089,16 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     repousseAPct: z.number().int().min(1).max(99).optional(),
     victoire: liens.flowJoueEnScene().optional(),
   }), { op: { label: "opération"  }, adversaire: { label: "adversaire" }, repousseAPct: { label: "repoussé à (% des Blessures)" }, victoire: { label: "sur la victoire" } }), 'declarationsDOpsRecursives', 'combatEnMer'),
+  /** Le groupe fuit `nombre` poursuivants à pied sur la route du trajet terrestre en cours (`startGroundPursuit`) ; rattrapé, il
+   *  tombe dans l'embuscade de la route, à défaut `rattrape` se joue. LSS 35 l.77 ; LDB 15 l.88-94 */
+  poursuiteDeRoute: marquerProduit(nommerChamps(z.strictObject({
+    op: z.literal('poursuiteDeRoute'),
+    distance: z.number().int().min(1),
+    perSL: perSLSchema.optional(),
+    competence: refOuSpec('skill'),
+    poursuivants: ref('creature', { nombre: nommerNoeud(z.number().int().min(1), { nom: 'effectif' }) }),
+    rattrape: liens.flowJoueEnScene(),
+  }), { op: { label: "opération" }, distance: { label: "Distance de départ" }, perSL: { label: "Distance par DR" }, competence: { label: "Compétence de la course" }, poursuivants: { label: "poursuivants" }, rattrape: { label: "rattrapé, sans embuscade sur la route" } }), 'declarationsDOpsRecursives', 'poursuiteDeRoute'),
   /** `navireHostile` — MDG 15 l.150-151, l.171-173 ; `tributLivre` : MDG 14 l.170 */
   navireHostile: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('navireHostile'),
@@ -2743,6 +2760,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Le Momentum en jeu à la pose de l’État', reservee('elanEnJeu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('elanEnJeu') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.elanEnJeu'))),
     // EDOC 08 l.50, l.92
     variante('Étape de voyage en saison froide', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etapeEnSaisonFroide') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.etapeEnSaisonFroide')),
+    // LSS 36 l.21
+    variante('Étape de voyage où un guet veille', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('groupeAuxAguets') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.groupeAuxAguets')),
     variante('Hors de son terrain', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('horsDeSonTerrain') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.horsDeSonTerrain')),
     variante('Allié au contact', reservee('allieAuContact', conditionAllieAuContactSchema)),
     variante('Test d’une action', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testDAction'), action: ref('action') }), { kind: { label: "type" }, action: { label: "action" } }), 'conditionDe', 'condition.testDAction')),
@@ -3172,9 +3191,10 @@ const flowTestAVoiesSchema = testDeDonnee(
   stakeRefSchema, { ...ajoutDuTestDeFlux, ...champsDesVoies }, { ...metaDeLAjoutDuTestDeFlux, ...metaDesVoies }, opposeSchema,
 );
 
-/** Le Test que chaque héros fait (`chacun`), et qui il tranche : tous réussissent, un seul suffit, ou chacun pour soi, sa
- *  branche portée par lui. EDOC 08 l.227 ; Lustria 83 l.114-127 */
-const chacunSchema = enumNomme({ tous: 'réussi si tous réussissent', unSuffit: 'réussi si un seul réussit', pourSoi: 'chacun pour soi' });
+/** Le Test que chaque héros fait (`chacun`), et qui il tranche : tous réussissent, un seul suffit, chacun pour soi, sa
+ *  branche portée par lui, ou tous encore, la branche jouée au DR du nombre de réussites. EDOC 08 l.227 ;
+ *  Lustria 83 l.114-127 ; LSS 35 l.77 */
+const chacunSchema = enumNomme({ tous: 'réussi si tous réussissent', unSuffit: 'réussi si un seul réussit', pourSoi: 'chacun pour soi', compter: 'réussi si tous réussissent, la suite au nombre de réussites' });
 
 /** Le Test de flux de la famille que `runFlow` joue (`REGIMES_DE_SCENE`) : `chacun`, chaque héros vivant admis par sa
  *  `gate` fait le Test (étape à participants), sur sa meilleure voie. EDOC 08 l.227 ; Lustria 83 l.117 */
@@ -3572,6 +3592,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   expertTrouve: 'Connaître un expert',
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
   visionNocturne: 'Vision nocturne : voir clairement, étendre les lumières',
+  etatTenace: 'État que le repos ne retire pas',
   jetDeTraitDivise: 'Dé d’un Trait divisé',
   desertionALaRelache: 'Désertion de l’équipage à la relâche',
   crewTestMod: 'Modif. aux Tests individuels d’un Test d’équipage',
@@ -3783,6 +3804,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   navireHostile: 'Navire hostile',
   infestation: 'Infestation du navire',
   combatEnMer: 'Combat en mer',
+  poursuiteDeRoute: 'Poursuite sur la route (voyage)',
   attaquesSubies: 'Attaques subies',
   commission: 'Commission de transport',
   constructeurDEscale: 'Constructeur de navires d’escale',

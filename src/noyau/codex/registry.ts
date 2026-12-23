@@ -2185,16 +2185,15 @@ const CODEX_SPECS = {
     // (`engine/weatherTestMod.ts`, `noyau/combatFlow.ts`, `noyau/travelPostes.ts`).
     build: (_bibliotheque, cat) => collectionDuCatalogue('weatherConditions', cat).map((c) => {
       const auTir = weatherAttackLine(c.id as Weather, 'distance', cat);
-      return {
-      id: c.id, label: c.label, desc: c.desc, source: src(c.source, cat),
-      meta: facts(
-        fact(tr('codex.fiche.visibilite'), c.visibiliteM != null ? `${c.visibiliteM} m` : null),
-        fact(tr('codex.fiche.armesADistance'), c.rangedUseless ? tr('codex.fiche.inutilisables') : auTir && montantAffiche(auTir)),
-        fact(tr('codex.fiche.testsPhysiques'), c.physicalTestMod != null ? String(c.physicalTestMod) : null),
-        fact(tr('codex.fiche.mouvement'), c.movementWalkOnly ? tr('codex.fiche.marcheSeulement') : null),
-        fact(tr('codex.fiche.poudreExposee'), c.powderUseless ? tr('codex.fiche.inutilisable') : null),
-      ),
-      };
+      return depuisEnveloppe(c, {
+        meta: facts(
+          fact(tr('codex.fiche.visibilite'), c.visibiliteM != null ? `${c.visibiliteM} m` : null),
+          fact(tr('codex.fiche.armesADistance'), c.rangedUseless ? tr('codex.fiche.inutilisables') : auTir && montantAffiche(auTir)),
+          fact(tr('codex.fiche.testsPhysiques'), c.physicalTestMod != null ? String(c.physicalTestMod) : null),
+          fact(tr('codex.fiche.mouvement'), c.movementWalkOnly ? tr('codex.fiche.marcheSeulement') : null),
+          fact(tr('codex.fiche.poudreExposee'), c.powderUseless ? tr('codex.fiche.inutilisable') : null),
+        ),
+      }, cat);
     }),
   },
   weatherTemperatures: {
@@ -2250,7 +2249,7 @@ const CODEX_SPECS = {
           ? a.tests.map((o) => [testSkillLabelAuCatalogue(o, cat), o.difficulty && libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat))].filter(Boolean).join(' ')).join(' / ')
           : null),
         fact(tr('codex.fiche.difficulte'), a.difficulty ? libelleDeDifficulte(a.difficulty, coeurDeLaPartie(cat)) : null),
-        fact(tr('codex.fiche.testEtendu'), a.extended ? tr('codex.fiche.drEtape', { drPerStage: a.extended.drPerStage }) : null),
+        fact(tr('codex.fiche.testEtendu'), a.extended ? (a.extended.drPerStage === undefined ? tr('codex.fiche.reussiteParEtape') : tr('codex.fiche.drEtape', { drPerStage: a.extended.drPerStage })) : null),
       ),
       sections: sections(
         chips(tr('codex.fiche.testsAuChoixListe'), testsDeLActivite(a).flatMap((t) => (t.skill ? [idRefRow('skills', t.skill.id, t.skill.spec, undefined, cat)] : charRefRows([t.characteristic])))),

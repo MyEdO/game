@@ -283,9 +283,9 @@ export interface ConditionCtx {
   monde?: MondeEnLecture;
   /** Le voyage en cours : le groupe en route (`GroupeEnRoute`, posé par `stageCount`), lu par les Conditions
    *  `mouvementDuGroupe` et `groupeEnSelle`, et l'Étape ouverte (`TravelPlan.stage`, posée par `conditionCtxDe`), dont la
-   *  saison est celle de sa table tirée, lue par `etapeEnSaisonFroide`. Absents → elles sont fausses. EDOC 08 l.25, l.50,
-   *  l.92 ; MyEdO/game#6498 */
-  enRoute?: { groupe?: GroupeEnRoute; etape?: { saison: SaisonDeMeteo['id'] } };
+   *  saison est celle de sa table tirée, lue par `etapeEnSaisonFroide`, et dont `auxAguets` dit si un guet y veille, lu par
+   *  `groupeAuxAguets`. Absents → elles sont fausses. EDOC 08 l.25, l.50, l.92, l.157 ; LSS 36 l.21 ; MyEdO/game#6498 */
+  enRoute?: { groupe?: GroupeEnRoute; etape?: { saison: SaisonDeMeteo['id']; auxAguets: boolean } };
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).
    *  `target` = l'unité affectée (la « cible » du sous-Flow) ; `caster` = le lanceur/porteur. */
   target?: ActorView;
@@ -568,6 +568,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
     case 'horsDeSonTerrain': return ctx.target?.horsDeSonTerrain === true;
+    case 'groupeAuxAguets': return ctx.enRoute?.etape?.auxAguets === true;
     case 'etapeEnSaisonFroide': {
       const saison = ctx.enRoute?.etape?.saison;
       return !!saison && entreeDe('weather', saison, cat)?.froide === true;

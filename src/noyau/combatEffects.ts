@@ -1948,7 +1948,7 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
  * Ouvre le Test d'un nœud `test` que chaque héros fait (`chacun`) : une bande (`openBand`) d'une rangée par héros du
  * `groupe` du Flow qu'admet la `gate`, sous le contexte `cc` du Flow, chacune à la Difficulté que sa décision lui donne,
  * sur sa meilleure voie (`voieDuHeros`) ; son applier `testDeChacun` joue la branche du verdict commun (`tous`,
- * `unSuffit`) sous le `porteur` du Flow, ou celle de chacun sous lui (`pourSoi`), porteuse de la suite (`differeLaSuite`).
+ * `unSuffit`, ou `compter`, au DR du nombre de réussites) sous le `porteur` du Flow, ou celle de chacun sous lui (`pourSoi`), porteuse de la suite (`differeLaSuite`).
  * `false` : personne ne peut tenter. EDOC 08 l.227 ; Lustria 83 l.114-127 ; MyEdO/game#7105
  */
 function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], sl?: number, porteur?: PorteurDuFlow): boolean {
@@ -1967,7 +1967,7 @@ function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 
   if (!porteurs.length) return false;
   openBand(get, set, {
     id: idDansLaSequence(get, 'testDeChacun', 'test'), kind: 'testDeChacun', icon: 'navigation/des', label: dataLabel(node.test.label, testSkillLabel(node.test, cat) ?? label),
-    aggregate: node.test.chacun === 'unSuffit' ? 'unSuffit' : node.test.chacun === 'pourSoi' ? 'none' : 'tous',
+    aggregate: node.test.chacun === 'pourSoi' ? 'none' : node.test.chacun,
     difficulty: resoudreFlowTest(node.test, { cc, catalogue: cat }).difficulty, porteurs,
     ...(node.test.stake ? { stake: node.test.stake } : {}),
     ...(node.test.requireSL ? { requireSL: node.test.requireSL } : {}),
@@ -3374,8 +3374,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   startPursuit: {
     group: 'Combat & social', label: libelleEffet('startPursuit'), icon: 'voyage/a-pied',
     make: (cat) => ({ type: 'startPursuit', partyRole: 'fleeing', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: creatureSemee(cat) }] }),
-    refusDOuverture: (e, s) => refusDeLaPoursuite(s, e.foes),
-    apply: (e, env) => { startGroundPursuit(env.get, env.set, { partyRole: e.partyRole, distance: e.distance, escapeAt: e.escapeAt, skill: e.skill.id, foes: e.foes, encounter: e.encounter?.id, policy: e.policy }); },
+    refusDOuverture: (e, s) => refusDeLaPoursuite(s.party, e.foes),
+    apply: (e, env) => { startGroundPursuit(env.get, env.set, env.get().party, { partyRole: e.partyRole, distance: e.distance, escapeAt: e.escapeAt, skill: e.skill.id, foes: e.foes, encounter: e.encounter?.id, policy: e.policy }); },
     refs: (e, ctx) => {
       const cat = catalogueDu(ctx);
       const issues: EffectRefIssue[] = [];
@@ -3950,7 +3950,7 @@ export const TABLES = {
         return { applique: [] };
       }
       if (!step.result) return;
-      jouerLaBranche(get, set, step, auDRRequis(step.result, step.requireSL ?? 0) ? step.meta?.onSuccess : step.meta?.onFail, step.meta?.flowSl);
+      jouerLaBranche(get, set, step, auDRRequis(step.result, step.requireSL ?? 0) ? step.meta?.onSuccess : step.meta?.onFail, step.aggregate === 'compter' ? step.result.sl : step.meta?.flowSl);
       return { applique: [] };
     },
     /** Verdict du Test opposé hors combat (`ouvrirLeTestOppose`) : la branche, au DR net de l'opposition. LDB 12 l.160 */

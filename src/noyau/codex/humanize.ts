@@ -417,6 +417,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'aBougeOuAgi': return t(neg ? 'codex.c.aBougeOuAgi.non' : 'codex.c.aBougeOuAgi');
     case 'elanEnJeu': return t(neg ? 'codex.c.elanEnJeu.non' : 'codex.c.elanEnJeu');
     case 'horsDeSonTerrain': return t(neg ? 'codex.c.horsDeSonTerrain.non' : 'codex.c.horsDeSonTerrain');
+    case 'groupeAuxAguets': return t(neg ? 'codex.c.groupeAuxAguets.non' : 'codex.c.groupeAuxAguets');
     case 'etapeEnSaisonFroide': return t(neg ? 'codex.c.etapeEnSaisonFroide.non' : 'codex.c.etapeEnSaisonFroide');
     case 'allieAuContact': return t(neg ? 'codex.c.allieAuContact.non' : 'codex.c.allieAuContact', { tel: humanizeCondition(c.tel, etats, false, cat) });
     case 'testDAction': return t(neg ? 'codex.c.testDAction.non' : 'codex.c.testDAction', { action: refLabel('actions', c.action, undefined, cat) });
@@ -886,7 +887,9 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'faveurRabaissee': return t('codex.op.faveurRabaissee');
     case 'modDeGain': return t('codex.op.modDeGain', { mod: avecSigne(o.mod) });
     case 'rembourser': return o.montant === undefined ? t('codex.op.rembourser.bornes') : t('codex.op.rembourser', { montant: formatMoney(fromBrass(o.montant)) });
-    case 'vivresAssures': return t('codex.op.vivresAssures') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
+    case 'vivresAssures': return t(o.eauSeule ? 'codex.op.eauAssuree' : 'codex.op.vivresAssures')
+      + (o.durationDays === undefined ? '' : pendant(o, cat))
+      + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'faveurAcquittee': return t(o.continent ? 'codex.op.faveurAcquittee.continent' : 'codex.op.faveurAcquittee', { niveaux: o.niveaux.map((n) => libelleDeValeur(favorLevelSchema, n)).join(t('codex.ou')) });
     case 'rabaisDIntermede': return t('codex.op.rabaisDIntermede');
     case 'effetDurable': {
@@ -941,6 +944,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       return `${t(o.mod >= 0 ? 'codex.op.modificateurDeMouvement.gagne' : 'codex.op.modificateurDeMouvement.subit', { mod: avecSigne(o.mod) })}${echelle}`;
     }
     case 'offTerrainMod': return t('codex.op.malusHorsTerrain');
+    case 'etatTenace': return t('codex.op.etatTenace', { etat: refLabel('etats', o.etat, undefined, cat) });
     case 'jetDeTraitDivise': return t('codex.op.jetDeTraitReduit', { trait: refLabel('traits', o.trait, undefined, cat), n: o.parTranche });
     case 'desertionALaRelache': return t('codex.op.desertionALaRelache', { seuil: o.seuil });
     case 'attrMod': return t('codex.op.modificateurDAttribut', { n: humanizeFormula(o.mod, cat), attr: ATTR_LABEL[o.attr] }) + `${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`;
@@ -1079,6 +1083,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'etapes': return t('codex.op.etapes', { n: avecSigne(o.n) });
     case 'vivresGates': return t('codex.op.vivresGates');
     case 'activiteDeVoyageSupplementaire': return t('codex.op.activiteDeVoyageSupplementaire');
+    case 'poursuiteDeRoute': return t('codex.op.poursuiteDeRoute', { nombre: o.poursuivants.nombre, adversaire: refLabel('creatures', { id: o.poursuivants.id }, undefined, cat), skill: refLabel('skills', o.competence, undefined, cat), distance: o.perSL ? `${o.distance} (${humanizePerSL(o.perSL)})` : o.distance, rattrape: humanizeFlow(o.rattrape, [], cat) });
     case 'embuscadeDeRoute': return t(o.surpris ? 'codex.op.embuscadeDeRoute' : 'codex.op.embuscadeDeRoute.averti');
     case 'jourDeRetard': return t('codex.op.jourDeRetard');
     case 'montureEnFuite': return t('codex.op.montureEnFuite');

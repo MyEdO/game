@@ -51,6 +51,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'elanEnJeu': return { kind: 'elanEnJeu' };
     case 'horsDeSonTerrain': return { kind: 'horsDeSonTerrain' };
     case 'etapeEnSaisonFroide': return { kind: 'etapeEnSaisonFroide' };
+    case 'groupeAuxAguets': return { kind: 'groupeAuxAguets' };
     case 'allieAuContact': return cond.kind === 'allieAuContact' ? cond : { kind: 'allieAuContact', tel: CONDITION_TOUJOURS };
     case 'testDAction': {
       if (cond.kind === kind) return cond;

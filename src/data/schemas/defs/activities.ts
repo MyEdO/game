@@ -33,6 +33,7 @@ import { sceneFlowSchema } from '../defs-scenes/effets';
 import { walkConditionLeaves } from '../../../engine/flowCore';
 import { recordDIds, refOuSpec, refs } from '../grammaire/ref';
 import { voieDeGroupeSchema } from '../grammaire/dressage';
+import { campDEtapeSchema } from '../grammaire/campDEtape';
 import type { SLTier } from '../../../engine/tests';
 import type { ConditionCondCtx } from '../grammaire/campagne';
 
@@ -162,9 +163,12 @@ const doc = document(
     combined: z.boolean().optional(),
     // ── ActivityDef propre ──
     freeSkill: z.array(refOuSpec('skill')).min(1).optional(),
-    /** Test ÉTENDU (LDB 12 l.170-185) : les DR requis par Étape, et ce que l'achèvement applique à l'auteur du jet qui
-     *  atteint la cible. EDOC 08 l.161 */
-    extended: nommerChamps(z.strictObject({ drPerStage: z.number(), acheve: executeesDe().optional() }), { drPerStage: { label: "DR par étape" }, acheve: { label: "à l’achèvement" } }).optional(),
+    /** Test ÉTENDU (LDB 12 l.170-185) : les DR requis par Étape, ou une réussite à chacune (`reussiteParEtape`), et ce que
+     *  l'achèvement applique à l'auteur du jet qui atteint la cible. EDOC 08 l.161 ; LSS 36 l.31 */
+    extended: nommerChamps(z.strictObject({ drPerStage: z.number().optional(), reussiteParEtape: z.literal(true).optional(), acheve: executeesDe().optional() })
+      .refine((e) => (e.drPerStage === undefined) !== (e.reussiteParEtape === undefined), { error: 'Un Test étendu d’Étape compte ses DR ou une réussite par Étape, l’un des deux.' }),
+    { drPerStage: { label: "DR par étape" }, reussiteParEtape: { label: 'une réussite à chaque Étape' }, acheve: { label: "à l’achèvement" } }).optional(),
+    camp: campDEtapeSchema.optional(),
     failExtenue: z.boolean().optional(),
     weatherMod: recordDIds('weatherCondition', z.number()).optional(),
     resolver: activityResolverSchema.optional(),
@@ -264,7 +268,8 @@ const doc = document(
       label: 'Compétence libre',
       hint: 'Compétences parmi lesquelles le joueur choisit celle pratiquée ; une Compétence sans Spécialisation les couvre toutes',
     },
-    extended: { label: 'Test étendu', hint: 'DR requis = un montant par Étape' },
+    extended: { label: 'Test étendu', hint: 'DR requis = un montant par Étape, ou une réussite à chaque Étape' },
+    camp: { label: 'Camp', hint: 'Les DR que le camp réussi offre en plus des siens, et la Compétence dont le succès soigne ; absent, chaque DR retire un Exténué ou soigne' },
     failExtenue: { label: 'Échec inflige Exténué' },
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },

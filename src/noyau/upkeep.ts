@@ -61,6 +61,7 @@ import {
   rationsDuSac,
   testDeFaimHorsDesJours,
   vivresAssuresParmi,
+  eauAssureeParmi,
   vivresDuGroupe,
   type GardeManger,
 } from '../engine/provisions';
@@ -622,9 +623,9 @@ export function runDailyUpkeep(
   const aBord = get().travelPlan?.sea != null;
   const waterLitres = aBord ? get().vessel?.waterLitres : undefined;
   const eauDuPays = regle('penurie-d-eau', cat) !== true;
-  // Lustria 88 l.68
+  // Lustria 88 l.68 ; LSS 36 l.15
   const assures = vivresAssuresParmi(party);
-  const hasWater = assures || (waterLitres != null ? waterLitres > 0 : eauDuPays);
+  const hasWater = assures || eauAssureeParmi(party) || (waterLitres != null ? waterLitres > 0 : eauDuPays);
   const provisions = aBord ? get().vessel?.provisions : undefined;
   const cale = provisions && { lots: provisions };
   const incubation = incubationPendantLeVoyage(get);

@@ -9,6 +9,7 @@ import { giveTrappingLabel, prisesDuTrapping, retirerLesUnites, unitesDuTrapping
 import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, toMoney, fromBrass, type Money } from '../engine/money';
 import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf, withBourseMoney } from '../engine/bourse';
 import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, type MotifDeDepense, type TrainDeVie } from '../engine/trainDeVie';
+import { guetVeille } from '../engine/activities';
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
 import type { Detenu, Jeu } from './etat';
@@ -278,7 +279,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
       trajet: { route, regions: regionsDuTrajet.map((r) => r.id), savoirs: [...new Set(regionsDuTrajet.flatMap((r) => (r.savoir === undefined ? [] : [r.savoir])))] },
     }),
   };
-  return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde, ...(etape ? { enRoute: { etape: { saison: etape.season } } } : {}) };
+  return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde, ...(etape ? { enRoute: { etape: { saison: etape.season, auxAguets: guetVeille(etape.results) } } } : {}) };
 }
 
 /** L'établissement bâti de la sorte `sorte` que tient le héros `heroId` dans la ville du lieu évalué

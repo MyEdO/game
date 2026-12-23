@@ -56,7 +56,7 @@ function sousLesTempsDeTest(): void {
     ...livreDe(origine),
     'weather.json': {
       ...meteo,
-      conditions: [...meteo.conditions, { id: GIVRE, label: 'Givre de test', temperature: GLACE }, { id: FOURNAISE, label: 'Fournaise de test', temperature: BRULANT }, { id: VERGLAS, label: 'Verglas de test', temperature: VERGLACANT }, { id: ETUVE, label: 'Étuve de test', temperature: TORRIDE }],
+      conditions: [...meteo.conditions, { id: GIVRE, label: 'Givre de test', icon: 'meteo/beau', temperature: GLACE }, { id: FOURNAISE, label: 'Fournaise de test', icon: 'meteo/beau', temperature: BRULANT }, { id: VERGLAS, label: 'Verglas de test', icon: 'meteo/beau', temperature: VERGLACANT }, { id: ETUVE, label: 'Étuve de test', icon: 'meteo/beau', temperature: TORRIDE }],
       temperatures: [
         ...meteo.temperatures,
         { id: GLACE.id, label: 'Glace de test', testEveryHours: 4, difficulty: 'difficile', exposure: 'froid', source },

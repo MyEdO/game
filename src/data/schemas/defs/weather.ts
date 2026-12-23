@@ -4,7 +4,10 @@ import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
 import {
   charKeySchema,
+  idDeCoucheSchema,
+  idDIconeSchema,
   jourDuCalendrierSchema,
+  maisonSchema,
   plageOuverteSchema,
   saisonSchema,
   sourceRefSchema,
@@ -12,9 +15,10 @@ import {
 import { temperatureSchema } from '../grammaire/temperature';
 import { ecartsDeCouvertureDeclaree } from '../grammaire/couverture-table';
 import { formatDice, type DiceSpec } from '../../../engine/dice';
+import { META_PROSE, proseAdressable } from '../grammaire/prose';
 import { listeCle } from '../grammaire/collection-cle';
-import { ref } from '../grammaire/ref';
-import { mecaniqueDe, REGIMES_DE_SCENE } from '../grammaire/mecanique';
+import { ref, refs } from '../grammaire/ref';
+import { mecaniqueDe, passifsDe, REGIMES_DE_SCENE } from '../grammaire/mecanique';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { estRegleAUneRangee } from '../../../engine/ruleRefs';
 
@@ -61,14 +65,15 @@ const doc = document(
   /** EDOC 8 l.82 */
   physicalTestChars: z.array(charKeySchema),
   conditions: listeCle(
-    nommerChamps(z.strictObject({
+    nommerChamps(proseAdressable(z.strictObject({
       id: z.string(),
       /** Le NOM de la météo à l'écran, et le seul (`weatherCondition(w).label`). `.min(1)` STRUCTUREL,
        *  patron de l'enveloppe (`grammaire/document.ts`) : tant que le nom venait du catalogue i18n, le
        *  non-vide était acquis par construction — la donnée reprend la garantie avec la charge. */
       label: z.string().min(1),
-      /** Description VERBATIM (Markdown) de la source — rendue par `<Prose>` (règle 5). */
-      desc: z.string().optional(),
+      icon: idDIconeSchema,
+      /** Ce que ce temps pose devant le paysage du voyage. */
+      couche: idDeCoucheSchema.optional(),
       /** Visibilité en mètres (0 ≈ nulle) — plafonne la portée du tir en combat. */
       visibiliteM: z.number().optional(),
       /** Armes à distance INUTILES (blizzard). */
@@ -91,11 +96,21 @@ const doc = document(
       epreuve: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
       /** L'énoncé VERBATIM de l'enjeu de l'épreuve, que nomme la clé `meteo` d'un Test (`texteDeLEnjeu`). */
       enjeu: z.string().optional(),
+      /** Les passifs des voyageurs tant que l'Étape est ouverte sous ce temps (`passifsDuTemps`). LSS 35 l.55 */
+      passive: passifsDe().optional(),
+      /** Les tirages de la rencontre d'Étape sous ce temps, dont les voyageurs retiennent un. LSS 35 l.35 */
+      rencontresTirees: z.number().int().min(2).optional(),
+      /** Les Activités de voyage que ce temps ferme à l'Étape (`posteDuMoment`). LSS 35 l.35, l.45 ; LSS 36 l.39 */
+      activitesFermees: refs('activity', { min: 1 }).optional(),
       source: sourceRefSchema.optional(),
-    }), {
+      maison: maisonSchema.optional(),
+    }), { type: 'weather', exigeProse: false, porteurs: ['descRef'] }), {
       id: { label: 'Identifiant' },
       label: { label: 'Libellé' },
-      desc: { label: 'Description' },
+      ...META_PROSE,
+      icon: { label: 'Icône' },
+      couche: { label: 'Couche du paysage', hint: 'Ce que ce temps pose devant le paysage du voyage' },
+      maison: { label: 'Arbitrage maison' },
       visibiliteM: { label: 'Visibilité (m)' },
       rangedUseless: { label: 'Tir inutilisable' },
       powderUseless: { label: 'Poudre inutilisable' },
@@ -106,6 +121,9 @@ const doc = document(
       attaque: { label: 'Règle d’attaque' },
       epreuve: { label: 'Épreuve de traversée', hint: 'Ce que le groupe joue à l’ouverture de l’Étape sous ce temps' },
       enjeu: { label: 'Enjeu de l’épreuve' },
+      passive: { label: 'Effets passifs', hint: 'Ce que subit chaque voyageur jusqu’à l’Étape suivante' },
+      rencontresTirees: { label: 'Rencontres tirées', hint: 'Combien de rencontres se tirent à l’Étape, le groupe retenant la sienne ; absent : une seule' },
+      activitesFermees: { label: 'Activités fermées', hint: 'Les Activités de voyage qu’on ne peut pas tenir à l’Étape sous ce temps' },
       source: { label: 'Source' },
     }),
     'id',

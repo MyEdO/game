@@ -101,16 +101,17 @@ const CARTES_DE_FIXTURE = 'cartes-de-fixture';
 /** Otto, le second cartographe. */
 const otto = (): Combatant => ({ ...cartoHero(), id: 'o', label: 'Otto' });
 
-/** Hilda et Otto tiennent l'Activité de fixture à `drPerStage` DR par Étape sur un trajet de 2 Étapes. */
-function poserLesCartographes(drPerStage: number): void {
+/** Hilda et Otto tiennent l'Activité de fixture, qui compte `parEtape`, sur un trajet de 2 Étapes. */
+function poserLesCartographes(parEtape: { drPerStage: number } | { reussiteParEtape: true }): void {
   const fond = banc.getState().catalogue;
   banc.recomposer(catalogueDeTest({
     ...bibliothequeDe(fond),
     'trappings.json': [...fond['trappings.json'], LIVRE_DE_LA_CARTE.carte],
+    'profils-de-voyage.json': fond['profils-de-voyage.json'].map(({ activites: _fermees, ...profil }) => profil),
     'activities.json': [...fond['activities.json'], {
       id: CARTES_DE_FIXTURE, type: 'activities', label: 'Cartes de fixture', icon: 'navigation/campagne', contexts: ['voyage'], source: LIVRE_DE_LA_CARTE.carte.source,
       tests: [{ skill: { id: 'metier', spec: 'cartographe' }, difficulty: 'intermediaire' }],
-      extended: { drPerStage, acheve: [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }] }, stageOutcome: 'mapMade',
+      extended: { ...parEtape, acheve: [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }] }, stageOutcome: 'mapMade',
     }],
   }));
   banc.setState({
@@ -120,11 +121,11 @@ function poserLesCartographes(drPerStage: number): void {
   });
 }
 
-/** Joue une Étape : les DR `dr` de chaque cartographe, dans l'ordre des rangées, puis le bilan. */
+/** Joue une Étape : les DR `dr` de chaque cartographe, dans l'ordre des rangées, un DR négatif échouant, puis le bilan. */
 function jouerLEtape(dr: Readonly<Record<string, number>>): void {
   const steps = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0);
   const batch = steps.find((s) => s.kind === 'etapePosteEnBande');
-  for (const part of batch?.participants ?? []) part.result = { roll: 30, target: part.target, sl: drFixe(dr[part.id] ?? 0), success: verdictFixe(true) };
+  for (const part of batch?.participants ?? []) part.result = { roll: 30, target: part.target, sl: drFixe(dr[part.id] ?? 0), success: verdictFixe((dr[part.id] ?? 0) >= 0) };
   if (batch) applierDe('etapePosteEnBande')!(banc.getState, banc.setState, batch, undefined, { steps: [batch], index: 0 });
   const bilan = steps.find((s) => s.kind === 'etapeBilan')!;
   applierDe('etapeBilan')!(banc.getState, banc.setState, bilan, undefined, { steps, index: steps.indexOf(bilan) });
@@ -134,7 +135,7 @@ function jouerLEtape(dr: Readonly<Record<string, number>>): void {
 const cartes = () => Object.fromEntries(banc.getState().party.map((h) => [h.id, (h.items ?? []).filter((i) => i.trappingId === CARTE_DE_FIXTURE).map((i) => i.spec)]));
 
 describe('le bilan d’Étape clôt le Test étendu à la cible de son Activité, DR par Étape × Étapes ; CRB 076 l.107', () => {
-  beforeEach(() => { poserLesCartographes(3); });
+  beforeEach(() => { poserLesCartographes({ drPerStage: 3 }); });
 
   it('3 DR par Étape sur 2 Étapes : 5 DR ne clôt pas, le jet qui atteint 6 clôt', () => {
     jouerLEtape({ h: 2, o: 3 });
@@ -145,7 +146,7 @@ describe('le bilan d’Étape clôt le Test étendu à la cible de son Activité
 });
 
 describe('l’achèvement d’un Test étendu d’Étape donne à l’auteur du jet qui clôt ce que son Activité déclare ; EDOC 08 l.161', () => {
-  beforeEach(() => { poserLesCartographes(2); });
+  beforeEach(() => { poserLesCartographes({ drPerStage: 2 }); });
 
   it('rien avant la cible : 3 DR sur 4, aucune carte', () => {
     jouerLEtape({ h: 1, o: 2 });
@@ -163,5 +164,22 @@ describe('l’achèvement d’un Test étendu d’Étape donne à l’auteur du 
   it('le premier jet de l’Étape peut clore : son auteur la reçoit', () => {
     jouerLEtape({ h: 4, o: 4 });
     expect(cartes()).toEqual({ h: ['r'], o: [] });
+  });
+});
+
+describe('la carte qui veut une réussite à chaque Étape ; LSS 36 l.31', () => {
+  beforeEach(() => { poserLesCartographes({ reussiteParEtape: true }); });
+
+  it('une Étape compte une réussite, quels que soient ses DR et ses cartographes ; la seconde achève, à son auteur', () => {
+    jouerLEtape({ h: 5, o: 3 });
+    expect([banc.getState().travelPlan!.extendedProgress, cartes()]).toEqual([1, { h: [], o: [] }]);
+    jouerLEtape({ h: -2, o: 0 });
+    expect([banc.getState().travelPlan!.extendedProgress, cartes()]).toEqual([2, { h: [], o: ['r'] }]);
+  });
+
+  it('une Étape sans réussite ne compte pas, et n’efface rien', () => {
+    jouerLEtape({ h: 1, o: -1 });
+    jouerLEtape({ h: -1, o: -3 });
+    expect([banc.getState().travelPlan!.extendedProgress, cartes()]).toEqual([1, { h: [], o: [] }]);
   });
 });

@@ -103,6 +103,7 @@ import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
 import { effectifDeLaCompagnie, effectifDesVoyageurs, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
 import {
+  dureParSesEtapes,
   ecrireLEtatDEtape,
   etatInitialDEtape,
   maladiesAuDepart,
@@ -302,18 +303,19 @@ export function baseHoursPerDay(map: WorldMap | null): number {
 }
 
 /** Vitesse terrestre (km/h) du groupe sur `route` : `travelSpeed` (LDB 51 l.193), multipliée hors-piste par le facteur de la
- *  carte (`offRoadSpeedFactor`, défaut maison `TRAVEL_DEFAULTS`). Sous la règle `voyage-etapes-duree`, sur une route qui
- *  fixe ses Étapes (`MapRoute.etapes`), un trajet aux Étapes `etapes` à `heures` de marche par jour va à la vitesse qui
- *  couvre ses km en `etapes` × `voyage-etapes-duree-semaines` semaines ; une marche impossible le reste. EDOC 08 l.9 ;
- *  Lustria 83 l.11 ; MyEdO/game#5702, MyEdO/game#7014 */
+ *  carte (`offRoadSpeedFactor`, défaut maison `TRAVEL_DEFAULTS`). Un trajet dont l'Étape a une durée, celle du profil de
+ *  voyage de la route (`joursParEtape`), sinon, sous la règle `voyage-etapes-duree` et sur une route qui fixe ses Étapes
+ *  (`MapRoute.etapes`), `voyage-etapes-duree-semaines` semaines, va à la vitesse qui couvre ses km dans la durée de ses
+ *  Étapes `etapes` à `heures` de marche par jour ; une marche impossible le reste. EDOC 08 l.9 ; Lustria 83 l.11 ;
+ *  LSS 34 l.7 ; MyEdO/game#5702, MyEdO/game#7014 */
 function vitesseSurLaRoute(
   map: WorldMap | null, route: MapRoute, party: Combatant[], possessions: Possession[], mode: TravelMode, allure: Allure | undefined, cat: Catalogue,
   etapes?: { nombre: number; heures: number },
 ): number {
   const kmh = travelSpeed(party, possessions, mode, route.speed?.[mode], allure, cat);
-  if (kmh > 0 && etapes && etapes.nombre > 0 && route.etapes !== undefined && regle('voyage-etapes-duree', cat)) {
-    return route.km / (etapes.nombre * dureeEnJours({ semaines: regle('voyage-etapes-duree-semaines', cat) }, cat) * etapes.heures);
-  }
+  const jours = profilDeVoyageDeLaRoute(map, route.id, cat).joursParEtape
+    ?? (route.etapes !== undefined && regle('voyage-etapes-duree', cat) ? dureeEnJours({ semaines: regle('voyage-etapes-duree-semaines', cat) }, cat) : undefined);
+  if (kmh > 0 && etapes && etapes.nombre > 0 && jours !== undefined) return route.km / (etapes.nombre * jours * etapes.heures);
   return route.horsPiste ? kmh * (map?.params?.offRoadSpeedFactor ?? TRAVEL_DEFAULTS.offRoadSpeedFactor) : kmh;
 }
 
@@ -658,7 +660,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     hoursPerDay: hours, km: route.km, kmDone: 0, interrupted: false,
     orders: { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence },
     ...(allure ? { allure } : {}),
-    ...(devis.etapes === undefined ? {} : etatInitialDEtape(get(), 'groupe', devis.etapes)),
+    ...(devis.etapes === undefined ? {} : etatInitialDEtape(get(), 'groupe', routeId, devis.etapes)),
     ...(vehicle ? { vehicle } : {}),
   };
   set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, billetEnMain: billet, ...quitterLeLieu(get()) });
@@ -926,6 +928,21 @@ const etapeSuivanteAtteinte = (plan: TrajetDEtape, index: number, kmFin: number)
 const finDEtapeAtteinte = (plan: TrajetDEtape, index: number, kmFin: number): boolean =>
   etapeSuivanteAtteinte(plan, index, kmFin) || (index + 1 === plan.etapes && plan.km - kmFin < 1e-9);
 
+/** Le `meta` d'une étape de l'Étape de rang `etape` du trajet des `voyageurs`, un jour qui finit à `kmFin` km, au nombre
+ *  d'Étapes de sa pose (`kmAuSoir`). */
+const metaDeLEtape = (get: Get, voyageurs: VoyageursDuTrajet, etape: number, kmFin: number) =>
+  ({ etape, kmFin, etapes: garanti(trajetDEtape(get(), voyageurs)?.etapes, 'etapes', 'Étapes du trajet'), ...metaDesVoyageurs(voyageurs) });
+
+/** Les km parcourus au soir que porte l'étape `step` (`metaDeLEtape`), au rang d'Étape qu'ils valaient à sa pose quand le
+ *  trajet dure ce que durent ses Étapes (`dureParSesEtapes`), leur nombre changé depuis. LSS 34 l.7 */
+function kmAuSoir(get: Get, step: CascadeStep): number {
+  const voyageurs = voyageursDuMeta(step.meta);
+  const kmFin = Number(garanti(step.meta?.kmFin, step.id, 'km parcourus au soir'));
+  if (!dureParSesEtapes(get(), voyageurs)) return kmFin;
+  const { etapes, km } = garanti(trajetDEtape(get(), voyageurs), step.id, 'trajet en cours');
+  return Math.min(km, (kmFin * Number(step.meta?.etapes)) / garanti(etapes, step.id, 'Étapes du trajet'));
+}
+
 /** La Météo « au début de chaque étape » de rang `index` (EDOC 08 l.50) du trajet des `voyageurs`, un jour qui finit à
  *  `kmFin` km. Construite quand l'Étape s'ouvre, elle sert le `mod` du prochain jet qu'un événement des Étapes passées a
  *  posé (EDOC 08 l.230). Son applier ouvre l'Étape et insère ce que son temps commande. */
@@ -940,7 +957,7 @@ function etapeDeMeteo(get: Get, voyageurs: VoyageursDuTrajet, index: number, kmF
     label: t('step.stageWeather'),
     table: { tableId: stageWeatherTableId(saison.id), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(worldMap, routeId, catalogue) + (travelPlan?.prochaineMeteo?.mod ?? 0)) },
     stake: stakeRef('voyage', STAGE_WEATHER_KIND, undefined, catalogue),
-    meta: { etape: index, kmFin, saison: saison.id, ...metaDesVoyageurs(voyageurs) },
+    meta: { ...metaDeLEtape(get, voyageurs, index, kmFin), saison: saison.id },
   }));
   return steps;
 }
@@ -957,8 +974,8 @@ function etapeDOrientation(get: Get, voyageurs: VoyageursDuTrajet): BuiltCascade
 
 /** La fin de l'Étape de rang `index` du trajet des `voyageurs` (`etapeFinDEtape`), un jour qui finit à `kmFin` km : son
  *  applier insère les jets d'Exposition, puis l'ouverture de l'Étape suivante si le jour l'atteint. EDOC 08 l.90 */
-const etapeDeFinDEtape = (voyageurs: VoyageursDuTrajet, index: number, kmFin: number): BuiltCascadeStep =>
-  displayStep({ id: `stage-fin${suffixeDEtape(index)}`, kind: ETAPE_FIN_KIND, icon: 'repos/froid', label: t('step.stageFin'), worldOwner: true, meta: { etape: index, kmFin, ...metaDesVoyageurs(voyageurs) } });
+const etapeDeFinDEtape = (get: Get, voyageurs: VoyageursDuTrajet, index: number, kmFin: number): BuiltCascadeStep =>
+  displayStep({ id: `stage-fin${suffixeDEtape(index)}`, kind: ETAPE_FIN_KIND, icon: 'repos/froid', label: t('step.stageFin'), worldOwner: true, meta: metaDeLEtape(get, voyageurs, index, kmFin) });
 
 /**
  * La première Étape EDOC que le trajet des `voyageurs`, `kmFin` km parcourus, ouvre ou clôt (EDOC 08 l.9) : au départ, le
@@ -976,7 +993,7 @@ export function etapesDuJour(get: Get, voyageurs: VoyageursDuTrajet, kmFin: numb
   if (!plan || plan.etapes === undefined || !regle('voyage-etapes', get().catalogue)) return [];
   const ouvertes = plan.etapesOuvertes ?? 0;
   if (ouvertes === 0) return [...etapeDOrientation(get, voyageurs), ...etapeDeMeteo(get, voyageurs, 0, kmFin)];
-  return finDEtapeAtteinte(plan, ouvertes - 1, kmFin) ? [etapeDeFinDEtape(voyageurs, ouvertes - 1, kmFin)] : [];
+  return finDEtapeAtteinte(plan, ouvertes - 1, kmFin) ? [etapeDeFinDEtape(get, voyageurs, ouvertes - 1, kmFin)] : [];
 }
 
 /** La Météo de l'Étape en cours, qui tient le jour où aucune Étape ne s'ouvre : celle du dernier jour clos du trajet,
@@ -1050,8 +1067,9 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     set({ travelPlan: { ...get().travelPlan!, kmDone } });
     // EDOC 07 l.268, l.274
     if (vehiculeHorsDUsage(plan, get().catalogue)) set({ travelPlan: { ...get().travelPlan!, mode: 'pied', allure: undefined } });
-    if (recapDay) { recapDay.kmTo = get().travelPlan?.kmDone ?? recapDay.kmTo; recapDay.hours = fp.hours; }
+    if (recapDay) recapDay.hours = fp.hours;
   }
+  if (recapDay) recapDay.kmTo = get().travelPlan!.kmDone;
   // Arrivée recalculée depuis `plan.kmDone` À JOUR (posé au build sur le chemin synchrone, ci-dessus
   // sur le chemin différé) — source UNIQUE, sans champ `LandDayContext.arrived` figé au build.
   const arrived = (get().travelPlan?.km ?? 0) - (get().travelPlan?.kmDone ?? 0) < 1e-9;
@@ -1412,7 +1430,7 @@ export const TABLES = {
       const tiree = step.table?.result;
       if (!tiree) return {};
       const index = Number(step.meta?.etape);
-      const kmFin = Number(garanti(step.meta?.kmFin, step.id, 'km parcourus au soir'));
+      const kmFin = kmAuSoir(get, step);
       const w = tiree.id as Weather;
       const season = garanti(step.meta?.saison, step.id, 'saison d’Étape');
       const voyageurs = voyageursDuMeta(step.meta);
@@ -1433,7 +1451,7 @@ export const TABLES = {
         applique: [entreeDeDonnee(weatherRef(w))],
         insert: [
           ...etapeDeLEpreuve(get(), voyageurs, w, index), ...buildStageSteps(get, set, voyageurs, w, season, index),
-          ...(finDEtapeAtteinte(garanti(trajetDEtape(get(), voyageurs), step.id, 'trajet en cours'), index, kmFin) ? [etapeDeFinDEtape(voyageurs, index, kmFin)] : []),
+          ...(finDEtapeAtteinte(garanti(trajetDEtape(get(), voyageurs), step.id, 'trajet en cours'), index, kmFin) ? [etapeDeFinDEtape(get, voyageurs, index, kmFin)] : []),
         ],
       };
     },
@@ -1442,7 +1460,7 @@ export const TABLES = {
       const voyageurs = voyageursDuMeta(step.meta);
       const plan = garanti(trajetDEtape(get(), voyageurs), step.id, 'trajet en cours');
       const stage = garanti(plan.stage, step.id, 'Étape terrestre en cours');
-      const kmFin = Number(garanti(step.meta?.kmFin, step.id, 'km parcourus au soir'));
+      const kmFin = kmAuSoir(get, step);
       const { bande, applique } = dispenseParLePleinAir(stage) ? { bande: [], applique: [] } : buildExposureSteps(get(), voyageurs, stage);
       return { applique, insert: [
         ...bande,

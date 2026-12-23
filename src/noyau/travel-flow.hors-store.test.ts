@@ -257,7 +257,7 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
     for (const saison of get().catalogue['weather.json'].seasons) {
       const desordre = [...saison.entries].reverse();
       const rows = stageWeatherRows(desordre);
-      for (let jet = 1; jet <= 100; jet++) {
+      for (let jet = saison.die.n; jet <= saison.die.n * saison.die.sides; jet++) {
         expect(findTableEntry(rows, jet).id, `saison ${saison.id}, jet ${jet}`).toBe(findTableEntry(tableOuverte(desordre), jet).weather.id);
       }
     }
@@ -1580,7 +1580,7 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
         seasons: saisonsDuCalendrierDeFixture([
           { min: 1, max: 60, weather: { id: 'beau' } }, { min: 61, max: 90, weather: { id: 'pluie' } }, { min: 91, max: null, weather: { id: 'blizzard' } },
         ], { n: 1, sides: 100 }),
-        conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}` })),
+        conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, icon: 'meteo/beau' })),
         physicalTestChars: [],
       },
       ...LIVRE_DES_PROFILS,
@@ -1699,7 +1699,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
         seasons: saisonsDuCalendrierDeFixture([
           ...(pluie ? [] : [{ min: 1, max: 60, weather: { id: 'beau' as const } }]), { min: pluie ? 1 : 61, max: null, weather: { id: 'pluie' as const } },
         ], { n: 1, sides: 100 }),
-        conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
+        conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, icon: 'meteo/beau', ...(id === 'pluie' ? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
         temperatures: [...fond['weather.json'].temperatures, ...TEMPERATURES_DE_TEST],
         physicalTestChars: [],
       },
@@ -2361,7 +2361,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
       'weather.json': {
         ...fond['weather.json'],
         seasons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: meteo } }], { n: 1, sides: 100 }),
-        conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
+        conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, icon: 'meteo/beau', ...(id === 'pluie' ? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
         temperatures: [...fond['weather.json'].temperatures, ...TEMPERATURES_DE_TEST],
         physicalTestChars: [],
       },

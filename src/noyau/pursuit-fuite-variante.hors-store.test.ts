@@ -76,7 +76,7 @@ function distanceAfterRound(h: Combatant, partyRole: RoleDansLaPoursuite): numbe
       definition: 'pursuit', manche: 1, cumuls: {}, parametres: { score: { fleeing: 'min', pursuers: 'max' } },
       chargeUtile: {
         partyRole, distance: 5, escapeAt: 10, skill: 'athletisme', policy: { ...PURSUIT_POLICY_DEFAUT },
-        foes: [{ id: 'foe-1', label: fixtureText('Bandit'), movement: 4, skill: 40 }], manche: 1, phase: 'course', retires: [],
+        foes: [{ id: 'foe-1', label: fixtureText('Bandit'), movement: 4, skill: 40 }], manche: 1, phase: 'course', retires: [], coureurs: [h.id],
       },
     },
   });
@@ -108,7 +108,7 @@ describe('Fuite ! — Cible d’une Poursuite (variante AA 13 l.68)', () => {
       definition: 'pursuit', manche: 1, cumuls: {}, parametres: { score: { fleeing: 'min', pursuers: 'max' } },
       chargeUtile: {
         partyRole: 'fleeing', distance: 7, escapeAt: 10, skill: COURSE_DE_TEST, policy: { ...PURSUIT_POLICY_DEFAUT },
-        foes: [{ id: 'foe-1', label: fixtureText('Bandit'), movement: 4, skill: 40 }], manche: 1, phase: 'course', retires: [],
+        foes: [{ id: 'foe-1', label: fixtureText('Bandit'), movement: 4, skill: 40 }], manche: 1, phase: 'course', retires: [], coureurs: [h.id],
       },
     };
     const mancheClose = doneRound(h, 0, COURSE_DE_TEST);

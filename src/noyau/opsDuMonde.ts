@@ -62,7 +62,9 @@ import { jouerLOpDeLaBete } from './incidentsDeBetes';
 import { applyEffects, jouerFlowEntier, ouvrirLeDeDuMonde, runFlow } from './combatEffects';
 import { priestCult } from '../engine/magic';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { valeurSansTirage, type Referent } from '../engine/formule';
+import { slBonus, valeurSansTirage, type Referent } from '../engine/formule';
+import type { Flow } from '../engine/flowCore';
+import { startGroundPursuit } from './pursuitFlow';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { jouerLOpDeLaTenue, refusDeLOpDeLaTenue } from './tenueFlow';
@@ -159,7 +161,7 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     refus: (s, o, porteurId) => {
       const trajet = trajetDuPorteur(s, porteurId);
       if (trajet?.etapes === undefined) return { motif: 'horsDuTrajetParEtapes' };
-      return o.n < 0 && trajet.etapesOuvertes ? { motif: 'etapeDejaOuverte' } : null;
+      return o.n < 0 && trajet.etapesOuvertes && trajet.etapes + o.n < trajet.etapesOuvertes ? { motif: 'etapeDejaOuverte' } : null;
     },
     jouer: (get, set, o, ctx) => {
       changerLesEtapes(set, voyageursDuHeros(get(), garanti(ctx.heros()[0], 'etapes', 'voyageur du trajet')), o.n);
@@ -181,6 +183,23 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
       const plan = garanti(travelPlan, 'embuscadeDeRoute', 'trajet terrestre');
       const route = garanti(worldMap?.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
       return tomberDansLEmbuscade(get, set, route, o.surpris);
+    },
+  },
+  poursuiteDeRoute: {
+    refus: (s, _o, porteurId) => (trajetDuPorteur(s, porteurId) ? null : { motif: 'horsDuTrajet' }),
+    jouer: (get, set, o, ctx) => {
+      const { worldMap, travelPlan, catalogue: cat } = get();
+      const fuyards = ctx.heros().flatMap((id) => membreParId(get(), id) ?? []);
+      const porteur: PorteurDuFlow = { heroId: garanti(fuyards[0], 'poursuiteDeRoute', 'voyageur du trajet').id, pourSaCompagnie: true };
+      const route = trajetTerrestre(get())?.land && worldMap?.routes.find((r) => r.id === travelPlan?.routeId);
+      const rattrape: Flow = route && route.ambush?.scene.id && route.ambush.encounter
+        ? { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'embuscadeDeRoute', surpris: false }] } } : o.rattrape;
+      startGroundPursuit(get, set, fuyards, {
+        distance: o.distance + slBonus({ sl: ctx.sl }, o.perSL), skill: o.competence.id,
+        foes: Array.from({ length: o.poursuivants.nombre }, () => ({ id: o.poursuivants.id })),
+        rattrape: [{ verbe: 'reprendreFlow', flow: rattrape, label: refLabel('creatures', { id: o.poursuivants.id }, undefined, cat), porteur }],
+      });
+      return [];
     },
   },
   jourDeRetard: {

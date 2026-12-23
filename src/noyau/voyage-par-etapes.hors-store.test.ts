@@ -105,7 +105,7 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
         ...saisonsDuCalendrierDeFixture(variante.meteos ?? [{ min: 1, max: null, weather: { id: 'pluie' } }], { n: 1, sides: 100 }),
         ...LIVRE_DES_DEUX_SAISONS.saisons,
       ],
-      conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
+      conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, icon: 'meteo/beau', ...(id === 'pluie' ? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
       temperatures: [...fond['weather.json'].temperatures, ...TEMPERATURES_DE_TEST],
       physicalTestChars: [],
     },
@@ -655,7 +655,7 @@ describe('l’op `etapes` du trajet terrestre en cours ; EDOC 08 l.27', () => {
     expect([0, -1, 2].map((n) => mecaniqueDe(REGIMES_DE_SCENE).flow.safeParse(flow(n)).success)).toEqual([false, true, true]);
   });
 
-  it('refusée sans trajet, sans Étapes au trajet (règle éteinte), puis, à la baisse, une Étape ouverte', () => {
+  it('refusée sans trajet, sans Étapes au trajet (règle éteinte), puis, à la baisse, sans Étape qui reste à ouvrir', () => {
     poser(enEtapes(3), false);
     const sansTrajet = refusDOpDuMonde(get(), op);
     partir();
@@ -667,9 +667,10 @@ describe('l’op `etapes` du trajet terrestre en cours ; EDOC 08 l.27', () => {
     jeterLeTest(96);
     for (let i = 0; i < 20 && get().pendingCascade && !get().travelPlan?.etapesOuvertes; i++) avanceEtapeCascade(get);
     expect(get().travelPlan?.etapesOuvertes, 'prémisse : la Météo a ouvert la première Étape').toBe(1);
-    expect([sansTrajet, sansEtapes, auDepart, refusDOpDuMonde(get(), op)]).toEqual([
+    expect([sansTrajet, sansEtapes, auDepart, refusDOpDuMonde(get(), { op: 'etapes', n: -3 })]).toEqual([
       { motif: 'horsDuTrajetParEtapes' }, { motif: 'horsDuTrajetParEtapes' }, null, { motif: 'etapeDejaOuverte' },
     ]);
+    expect(refusDOpDuMonde(get(), { op: 'etapes', n: -2 }), 'les Étapes qui restent à ouvrir se sautent (LSS 37 l.22)').toBeNull();
     expect(refusDOpDuMonde(get(), { op: 'etapes', n: 1 }), 'une Étape de plus se joue en route (Lustria 83 l.122, l.127)').toBeNull();
   });
 });

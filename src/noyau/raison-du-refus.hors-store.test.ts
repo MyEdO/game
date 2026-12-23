@@ -485,7 +485,7 @@ describe('un Effet ou un flux refusé écrit au journal sa raison typée, jamais
 
   it('poursuite sans adversaire : `poursuiteSansParticipant`', () => {
     poserLeGroupe();
-    startGroundPursuit(banc.getState, banc.setState, { foes: [], distance: 3, skill: 'athletisme' });
+    startGroundPursuit(banc.getState, banc.setState, banc.getState().party, { foes: [], distance: 3, skill: 'athletisme' });
     expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'poursuiteSansParticipant' })]);
   });
 });

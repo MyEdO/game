@@ -47,10 +47,12 @@ import {
   pursuitOutcome, pursuitMoveBonus, pursuitLaggard, npcSacrificeChoice, npcPursuerChoice,
   PURSUIT_ESCAPE_DISTANCE, type IssueDePoursuite, type PursuitFoe, type PursuitPolicy, type PursuitRunner, type RoleDansLaPoursuite,
 } from '../engine/pursuit';
+import { jouerLesClotures } from './combatEffects';
+import { membreParId } from './compagnies';
 import { startSequence, sequenceScoreOf } from './sequenceCore';
 import { SEQUENCE_BORNE, type SequenceRound, type SequenceState, type SequenceVerdict, type MancheClose } from './sequenceContract';
 import type { RNG } from '../engine/dice';
-import type { BatchParticipant, CascadeStep } from './pendings';
+import type { BatchParticipant, CascadeStep, Suite } from './pendings';
 import type { Jeu } from './etat';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -77,6 +79,8 @@ export interface PursuitSpec {
   encounter?: string;
   /** Politique du camp PNJ pour les trois décisions de l.94 — valeurs maison, éditables par scène. */
   policy?: PursuitPolicy;
+  /** Ce que joue le RATTRAPAGE, comme la fuite abandonnée, à la suite de la poursuite. LSS 35 l.77 */
+  rattrape?: Suite;
 }
 
 /**
@@ -116,6 +120,9 @@ export interface PursuitPayload {
   skill: string;
   foes: PursuitFoe[];
   encounter?: string;
+  rattrape?: Suite;
+  /** Les héros partis dans la course, par id. */
+  coureurs: string[];
   policy: PursuitPolicy;
   /** Numéro de MANCHE DE COURSE (les fenêtres de décision n'en consomment pas). */
   manche: number;
@@ -153,9 +160,12 @@ export function pursuitOf(s: Jeu): PursuitPayload | null {
   return seq && seq.definition === PURSUIT_SEQUENCE ? seq.chargeUtile : null;
 }
 
-/** Héros du groupe ENCORE en course (vivants, dans la rencontre, non retirés par une décision de l.94). */
-function runners(s: Pick<Jeu, 'party'>, retires: readonly string[] = []): Combatant[] {
-  return s.party.filter((h) => !h.dead && !h.outOfRencontre && !retires.includes(h.id));
+/** Le héros `h` court-il ? Vivant, dans la rencontre. */
+const enCourse = (h: Combatant): boolean => !h.dead && !h.outOfRencontre;
+
+/** Héros partis ENCORE en course (vivants, dans la rencontre, non retirés par une décision de l.94). */
+function runners(s: Jeu, p: Pick<PursuitPayload, 'coureurs' | 'retires'>): Combatant[] {
+  return p.coureurs.flatMap((id) => membreParId(s, id) ?? []).filter((h) => enCourse(h) && !p.retires.includes(h.id));
 }
 
 /** Mouvement d'un héros DANS la course (LDB 15 l.104-108) : son Mouvement effectif, +1 pour la Cible
@@ -194,7 +204,7 @@ function pursuitRow(s: Jeu, h: Combatant, skill: string, label: PlayerText, cat:
 function pursuitRoundBand(get: Get, p: PursuitPayload): BuiltCascadeStep | undefined {
   const s = get();
   const label = testSkillLabel({ skill: { id: p.skill } }, s.catalogue);
-  const participants = runners(s, p.retires).map((h) => pursuitRow(s, h, p.skill, label, s.catalogue));
+  const participants = runners(s, p).map((h) => pursuitRow(s, h, p.skill, label, s.catalogue));
   return bandStep({
     // L'id est une ADRESSE (rang dans la séquence) ; la MANCHE, elle, voyage sur `meta.round` (#1852).
     id: idDansLaSequence(get, 'pursuit'),
@@ -216,12 +226,13 @@ function resolvePursuitFoe(ref: LivingRef, index: number, skillId: string, cat: 
 }
 
 /** Pourquoi la poursuite ne démarre pas : aucun adversaire ou aucun coureur ; `null` sinon. PUR. */
-export const refusDeLaPoursuite = (s: Pick<Jeu, 'party'>, foes: readonly unknown[]): RaisonDuRefus | null =>
-  (foes.length && runners(s).length ? null : { motif: 'poursuiteSansParticipant' });
+export const refusDeLaPoursuite = (heros: readonly Combatant[], foes: readonly unknown[]): RaisonDuRefus | null =>
+  (foes.length && heros.some(enCourse) ? null : { motif: 'poursuiteSansParticipant' });
 
-/** Démarre une poursuite terrestre (Effet `startPursuit`) : instancie le socle puis ouvre la 1ʳᵉ manche. */
-export function startGroundPursuit(get: Get, set: Set, spec: PursuitSpec): void {
-  const refus = refusDeLaPoursuite(get(), spec.foes);
+/** Démarre la poursuite terrestre des `heros` (Effet `startPursuit`, op `poursuiteDeRoute`) : instancie le socle puis ouvre
+ *  la 1ʳᵉ manche. */
+export function startGroundPursuit(get: Get, set: Set, heros: readonly Combatant[], spec: PursuitSpec): void {
+  const refus = refusDeLaPoursuite(heros, spec.foes);
   if (refus) return void get().ecrireAuJournal(entreeDeRefus(refus));
   const escapeAt = spec.escapeAt ?? PURSUIT_ESCAPE_DISTANCE;
   // Distance de départ bornée dans la course (1 .. escapeAt−1) — hors bornes = déjà rattrapé/semé.
@@ -231,6 +242,8 @@ export function startGroundPursuit(get: Get, set: Set, spec: PursuitSpec): void 
     partyRole, distance, escapeAt, skill: spec.skill,
     foes: spec.foes.map((f, i) => resolvePursuitFoe(f, i, spec.skill, get().catalogue)),
     ...(spec.encounter ? { encounter: spec.encounter } : {}),
+    ...(spec.rattrape ? { rattrape: spec.rattrape } : {}),
+    coureurs: heros.map((h) => h.id),
     policy: { ...PURSUIT_POLICY_DEFAUT, ...(spec.policy ?? {}) },
     manche: 0, phase: 'course', retires: [],
   };
@@ -271,7 +284,7 @@ function pursuitRoundFactory(get: Get, seq: PursuitSequence): SequenceRound<Purs
 /** DÉCISION (a) des poursuivis, l.94 — portée par un coureur du camp AUTRE que le retardataire (on ne
  *  demande pas à l'abandonné de décider de son sort). */
 function choixFuyards(get: Get, p: PursuitPayload, pris: PursuitPris): BuiltCascadeStep | undefined {
-  const camp = runners(get(), p.retires);
+  const camp = runners(get(), p);
   const porteur = camp.find((h) => h.id !== pris.laggard.id) ?? camp[0];
   if (!porteur) return undefined;
   return choiceStep({
@@ -291,7 +304,7 @@ function choixFuyards(get: Get, p: PursuitPayload, pris: PursuitPris): BuiltCasc
 /** DÉCISIONS (b)+(c) des poursuivants, l.94 — une voie par poursuivant qui peut s'arrêter, plus
  *  l'abandon pur et simple du retardataire. */
 function choixPoursuivants(get: Get, p: PursuitPayload, pris: PursuitPris): BuiltCascadeStep | undefined {
-  const camp = runners(get(), p.retires);
+  const camp = runners(get(), p);
   if (!camp.length) return undefined;
   return choiceStep({
     id: `pursuit-${p.manche}-poursuivants`,
@@ -346,7 +359,7 @@ function campsOf(get: Get, p: PursuitPayload, done: MancheClose, rng: RNG, log: 
     .filter((s) => s.kind === PURSUIT_MOVE_KIND)
     .flatMap((s) => (s.participants ?? []).map((r) => ({ actorId: r.id, sl: r.result?.sl ?? 0 })));
   const s = get();
-  const heros = runners(s, p.retires).map((h) => ({ id: h.id, label: nomDe(h), m: pursuedMovement(h, p.partyRole, s.catalogue) }));
+  const heros = runners(s, p).map((h) => ({ id: h.id, label: nomDe(h), m: pursuedMovement(h, p.partyRole, s.catalogue) }));
   // Plus lent de la course = min des Mouvements de TOUS les participants (héros + adversaires).
   const slowest = Math.min(...heros.map((h) => h.m), ...p.foes.map((f) => f.movement));
   const party: PursuitRunner[] = heros.map((h) => ({
@@ -485,14 +498,15 @@ function estHeros(p: PursuitPayload, r: PursuitRunner): boolean {
 }
 
 /** DÉNOUEMENT de la poursuite (l.94) — l'état est déjà retiré : on ne fait que raconter et enchaîner. */
-function pursuitSettle(get: Get, _set: Set, seq: PursuitSequence, outcome: string): void {
+function pursuitSettle(get: Get, set: Set, seq: PursuitSequence, outcome: string): void {
   const p = seq.chargeUtile;
   if (outcome === SEQUENCE_BORNE) return;
   // LDB 15 l.94
   const issue: IssueDePoursuite = outcome === 'escaped' ? 'escaped' : outcome === 'abandon' ? 'abandon' : 'caught';
   get().ecrireAuJournal(entreeDeJalon({ flux: 'poursuite', moment: 'cloture', role: p.partyRole, issue }));
-  // Rattrapage, ou fuite abandonnée : combat si une rencontre est fournie.
-  if (p.encounter && (issue === 'caught' || (issue === 'abandon' && p.partyRole === 'fleeing'))) get().lancerLeCombat(p.encounter);
+  if (issue !== 'caught' && !(issue === 'abandon' && p.partyRole === 'fleeing')) return;
+  if (p.rattrape) jouerLesClotures(get, set, p.rattrape);
+  if (p.encounter) get().lancerLeCombat(p.encounter);
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

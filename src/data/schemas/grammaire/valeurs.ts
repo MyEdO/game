@@ -65,6 +65,7 @@ import { libelleDeValeur } from './meta';
 import { descendre } from './descente';
 import { marquerProduit, produitDe } from './interne/produits';
 import { LIBELLES_DES_ICONES } from '../icons';
+import { LIBELLES_DES_COUCHES } from '../paysages/index';
 import { libellesDesMotifs } from '../motifs';
 import { MAX_FRAGMENTS, estGraphieDeChapitre } from '../source/decoupe';
 
@@ -121,6 +122,9 @@ export const familleDEnginSchema = enumNomme({ canon: 'Canons', pierrier: 'Pierr
 
 /** Id d'icône du registre `src/data/schemas/icons/` (`npm run gen`) : un id hors registre se refuse au parse. */
 export const idDIconeSchema = enumNomme(LIBELLES_DES_ICONES);
+
+/** Id d'une couche du registre `src/data/schemas/paysages/` (`npm run gen`) : un id hors registre se refuse au parse. */
+export const idDeCoucheSchema = enumNomme(LIBELLES_DES_COUCHES);
 
 /** L'accord d'un libellé, son genre et son nombre : ce qui s'accorde à lui à l'écran (« Porté », « Portée »). #6916 */
 export const accordSchema = enumNomme({ masculin: 'Masculin', feminin: 'Féminin', masculinPluriel: 'Masculin pluriel', femininPluriel: 'Féminin pluriel' });

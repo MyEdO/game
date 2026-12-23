@@ -1688,6 +1688,7 @@ export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | LigneDeDR[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
     | PendingHeal | PendingSurgery
+    | readonly { naturel: number; effectif: number }[]
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('../engine/rest').JourneeVecue | import('./recolte').EtatDeRecolte | import('./recolte').Chasse | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
     | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
@@ -1920,9 +1921,9 @@ export const WORLD_STEP_OWNER = '__world-step__';
  *  chaque `part.result` porte SEULE sa conséquence (patron `etapePosteEnBande`, arbitrage
  *  user 2026-07-11 : « jets INDÉPENDANTS, un par héros posté »). Sans cette valeur, `summed-dr` (le défaut)
  *  se calcule quand même — un calcul MORT, jamais lu par l'applier ni affiché (aucun `step.outcome`).
- *  `'tous'` : le Test que chaque participant fait, réussi si chacun réussit (EDOC 08 l.227) ; `'unSuffit'` : réussi si l'un
+ *  `'tous'` : le Test que chaque participant fait, réussi si chacun réussit (EDOC 08 l.227) ; `'compter'` : de même, au nombre de réussites (LSS 35 l.77) ; `'unSuffit'` : réussi si l'un
  *  d'eux réussit (Lustria 83 l.127). */
-export type CascadeAggregate = 'best' | 'opposed' | 'summed-dr' | 'tous' | 'unSuffit' | 'none';
+export type CascadeAggregate = 'best' | 'opposed' | 'summed-dr' | 'tous' | 'compter' | 'unSuffit' | 'none';
 
 /**
  * SECONDE LECTURE d'un jet — Test COMBINÉ (`LDB 12 l.202-208`, verbatim l.206 : « Faire un seul Test,

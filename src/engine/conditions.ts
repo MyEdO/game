@@ -562,13 +562,14 @@ export function hasSurgeryLockedCondition(c: Combatant): boolean {
  * non (#1695) — sinon il survivrait au fait qui le porte.
  *
  * Pions de l'État `name` qu'un retrait peut ôter à `c` : aucun si l'État est absent ou verrouillé (LDB 18),
- * hors pions qu'un canal passif porte ; tous par sa source (`parSaSource`) ; sans ceux qui portent leur propre échéance
- * au repos (`parLeRepos`).
+ * hors pions qu'un canal passif porte ; tous par sa source (`parSaSource`) ; au repos (`parLeRepos`), sans ceux qui portent
+ * leur propre échéance, et aucun d'un État qu'un passif projeté rend tenace (op `etatTenace`). LSS 36 l.9
  */
 export function pionsRetirables(c: Combatant, name: string, parSaSource = false, cat: Catalogue = catalogueDuProcessus(), parLeRepos = false): number {
   etatExige(name, cat);
   const existing = c.conditions.find((x) => x.id === name);
   if (!existing || (!parSaSource && isConditionLocked(existing, c, cat))) return 0;
+  if (parLeRepos && c.passifsProjetes?.some((m) => m.op.op === 'etatTenace' && m.op.etat.id === name)) return 0;
   return parSaSource ? existing.value : Math.max(0, natifs(existing) - nombreProtege(existing, c, cat, parLeRepos));
 }
 

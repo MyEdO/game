@@ -78,16 +78,16 @@ export interface GroupeEnRoute {
 /** Un profil du voyage par Étapes (`profils-de-voyage.json`). MyEdO/game#6498 */
 export type ProfilDeVoyage = EntreeDuDataset<'profilsDeVoyage'>;
 
-/** Le nombre d'Étapes du `trajet` : sa base, les Étapes supplémentaires, puis les modificateurs du `profil` dans leur
+/** Le nombre d'Étapes du `trajet` : sa base (les siennes, sinon sa longueur à `kmParEtape` du `profil`, `etapesMax` au plus), les Étapes supplémentaires, puis les modificateurs du `profil` dans leur
  *  ordre, chacun quand sa Condition sur le `groupe` en route est vraie ; une division arrondit à l'inférieur (maison).
- *  EDOC 08 l.23, l.25, l.40 ; règle `voyage-etapes-km-par-etape` */
+ *  EDOC 08 l.23, l.25, l.40 ; LSS 34 l.7 */
 export function stageCount(
   trajet: { km: number; etapes?: number },
   groupe: GroupeEnRoute | undefined,
   profil: ProfilDeVoyage,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const base = trajet.etapes ?? Math.min(4, Math.max(1, Math.ceil(trajet.km / regle('voyage-etapes-km-par-etape', cat))));
+  const base = trajet.etapes ?? Math.min(profil.etapesMax ?? Infinity, Math.max(1, Math.ceil(trajet.km / valeurSansActeur(profil.kmParEtape, cat))));
   const stages = base + (regle('voyage-etapes-supplementaires', cat) ? Math.floor(regle('voyage-etapes-supplementaires-nombre', cat)) : 0);
   const ctx: ConditionCtx = { flags: {}, gameTime: 0, ...(groupe ? { enRoute: { groupe } } : {}) };
   const modifie = profil.modificateurs.reduce((n, { quand, effet }) => {

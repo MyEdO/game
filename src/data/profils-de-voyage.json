@@ -106,6 +106,22 @@
       "rencontres-positives",
       "rencontres-fortuites",
       "rencontres-dangereuses"
+    ],
+    "kmParEtape": {
+      "rule": "voyage-etapes-km-par-etape"
+    },
+    "etapesMax": 4,
+    "activites": [
+      "plein-air",
+      "chasser-et-pecher",
+      "pieger",
+      "approvisionnement",
+      "recueillir-informations",
+      "rester-aux-aguets",
+      "etablir-cartes",
+      "pratiquer-competence",
+      "recuperer",
+      "monter-camp"
     ]
   },
   {
@@ -211,6 +227,114 @@
     "tablesDEtape": [
       "rencontres-de-jungle",
       "rencontres-de-riviere-lustrie"
+    ],
+    "kmParEtape": {
+      "rule": "voyage-etapes-km-par-etape"
+    },
+    "etapesMax": 4,
+    "activites": [
+      "plein-air",
+      "chasser-et-pecher",
+      "pieger",
+      "approvisionnement",
+      "recueillir-informations",
+      "rester-aux-aguets",
+      "etablir-cartes",
+      "pratiquer-competence",
+      "recuperer",
+      "monter-camp"
+    ]
+  },
+  {
+    "id": "souterrain",
+    "type": "profils-de-voyage",
+    "label": "Expédition sous terre",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 52,
+      "note": "LSS 34 l.5-9"
+    },
+    "maison": "LSS 34 l.9 donne +2 DR à la carte et LSS 36 l.33 un +20 au même Test, qui ne rend que réussite ou échec : le +20 joue seul. LSS 36 l.9 : tout Exténué du voyageur tient jusqu’à l’arrivée, d’où qu’il vienne.",
+    "kmParEtape": 21,
+    "joursParEtape": 1,
+    "relief": "relief-galerie",
+    "modificateurs": [],
+    "orientation": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "orientation"
+        },
+        "difficulty": "intermediaire",
+        "modificateurs": [
+          {
+            "when": {
+              "kind": "hasItem",
+              "objet": {
+                "id": "carte"
+              },
+              "duTrajet": true
+            },
+            "mod": 20,
+            "label": "Carte récente et précise"
+          }
+        ],
+        "stake": {
+          "key": {
+            "dataset": "voyage",
+            "kind": "etape-orientation",
+            "entryId": "souterrain",
+            "entryCategory": "profilsDeVoyage"
+          }
+        }
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "groupe",
+          "ops": [
+            {
+              "op": "etapes",
+              "n": -1
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "saisons": [
+      "tunnels-ungdrin-ankor",
+      "tunnels-frontiere-naine",
+      "terriers-redoutes"
+    ],
+    "activites": [
+      "trouver-de-l-eau",
+      "rester-aux-aguets",
+      "monter-camp-sous-terre",
+      "cartographier-sous-terre",
+      "recuperer-sous-terre"
+    ],
+    "passive": [
+      {
+        "op": "etatTenace",
+        "etat": {
+          "id": "extenue"
+        }
+      }
+    ],
+    "cadence": {
+      "die": {
+        "n": 1,
+        "sides": 10
+      },
+      "seuil": 8
+    },
+    "tablesDEtape": [
+      "rencontres-souterraines"
     ]
   }
 ]

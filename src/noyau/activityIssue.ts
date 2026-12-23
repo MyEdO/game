@@ -37,7 +37,7 @@ export function appliquerIssueActivite(
     ? [{ op: 'grantReverseToken', skill: spec.test.skill }]
     : [];
   const extenue: GameOp[] = r.extenue ? [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] : [];
-  applique.push(...appliquerLesOpsDeLActivite(get, hero, def, [...r.ops, ...jetonDePratique, ...extenue]));
+  applique.push(...appliquerLesOpsDeLActivite(get, hero, def, [...r.ops, ...jetonDePratique, ...extenue], r.sl));
   return { result: r, applique };
 }
 

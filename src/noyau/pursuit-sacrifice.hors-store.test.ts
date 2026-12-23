@@ -54,7 +54,7 @@ function pursuitSeq(p: Partial<PursuitPayload> & { foes: PursuitFoe[] }): EtatDe
     parametres: { score: { fleeing: 'min', pursuers: 'max' } },
     chargeUtile: {
       partyRole: 'fleeing', distance: 2, escapeAt: 10, skill: 'athletisme',
-      policy: { ...PURSUIT_POLICY_DEFAUT }, manche: 1, phase: 'course', retires: [],
+      policy: { ...PURSUIT_POLICY_DEFAUT }, manche: 1, phase: 'course', retires: [], coureurs: banc.getState().party.map((h) => h.id),
       ...p,
       foes: p.foes.map((f, i) => ({ ...f, id: f.id ?? `foe-${i + 1}` })),
     },

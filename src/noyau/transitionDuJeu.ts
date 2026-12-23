@@ -14,6 +14,8 @@ import { testValue } from '../engine/skills';
 import { ecrireActeur } from './monde/combatants';
 import { siegeDuHeros } from './sieges';
 import { passifsDesRolesABord } from './shipCrew';
+import { passifsDuVoyage } from './voyageursDuTrajet';
+import type { PassiveMod } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 
 /**
@@ -39,25 +41,35 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJe
  * LE PASSIF PROJETÉ SUIT SON PORTEUR : toute écriture qui remplace le combat ou la scène reprojette
  * les auras (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
  * (déplacement, lancer, dissipation, fin de Round) ; toute écriture qui remplace le navire, le groupe, sa place ou le combat reprojette
- * les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 14 l.187-202), sur le groupe hors combat. En combat, les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
+ * les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 14 l.187-202) et ceux du voyage (`passifsDuVoyage` ; LSS 35 l.55), sur le
+ * groupe et la réserve des compagnies hors combat. En combat, les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
  * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
  * copier son tableau `combatants` (à la différence de `touchActors`), que si une aura a bougé ; rejouée sans changement,
  * l'observation ne rend rien (réentrance structurelle).
  */
 function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
   const { battle, vessel, party } = s;
-  if (battle === prev.battle && vessel === prev.vessel && s.travelPlan === prev.travelPlan && s.compagnies === prev.compagnies && s.compagnieDuGroupe === prev.compagnieDuGroupe && (battle ? s.scene === prev.scene : party === prev.party)) return {};
-  const desRoles = passifsDesRolesABord(s);
+  if (battle === prev.battle && vessel === prev.vessel && s.travelPlan === prev.travelPlan && s.tourDeCampagne === prev.tourDeCampagne && s.compagnies === prev.compagnies && s.compagnieDuGroupe === prev.compagnieDuGroupe && (battle ? s.scene === prev.scene : party === prev.party)) return {};
+  const [desRoles, duVoyage] = [passifsDesRolesABord(s), passifsDuVoyage(s)];
+  const portes = (id: string): PassiveMod[] => [...(desRoles.get(id) ?? []), ...(duVoyage.get(id) ?? [])];
+  const vouluDe = (projetes: PassiveMod[]): Combatant['passifsProjetes'] => (projetes.length ? projetes : undefined);
   const memes = (c: Combatant, voulu: Combatant['passifsProjetes']): boolean => JSON.stringify(voulu) === JSON.stringify(c.passifsProjetes);
   if (!battle) {
-    const changes = party.filter((h) => !memes(h, desRoles.get(h.id)));
-    return changes.length ? { party: party.map((h) => (changes.includes(h) ? { ...h, passifsProjetes: desRoles.get(h.id) } : h)) } : {};
+    const suivi = (h: Combatant): Combatant => { const voulu = vouluDe(portes(h.id)); return memes(h, voulu) ? h : { ...h, passifsProjetes: voulu }; };
+    const groupe = party.map(suivi);
+    const compagnies = s.compagnies.map((c) => {
+      const reserve = c.reserve.map((m) => { const heros = suivi(m.heros); return heros === m.heros ? m : { ...m, heros }; });
+      return reserve.some((m, i) => m !== c.reserve[i]) ? { ...c, reserve } : c;
+    });
+    return {
+      ...(groupe.some((h, i) => h !== party[i]) ? { party: groupe } : {}),
+      ...(compagnies.some((c, i) => c !== s.compagnies[i]) ? { compagnies } : {}),
+    };
   }
   const auras = aurasDuCombat(s.scene, battle.combatants);
   let change = false;
   for (const c of battle.combatants) {
-    const projetes = [...(auras.get(c.id) ?? []), ...(desRoles.get(c.id) ?? [])];
-    const voulu = projetes.length ? projetes : undefined;
+    const voulu = vouluDe([...(auras.get(c.id) ?? []), ...portes(c.id)]);
     if (memes(c, voulu)) continue;
     c.passifsProjetes = voulu;
     change = true;
