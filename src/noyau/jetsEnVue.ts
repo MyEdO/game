@@ -50,7 +50,7 @@ import type { TestNomme } from '../engine/reglesChiffrees';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
   avecSource,
-  cibleDe,
+  cibleDuTest,
   clampTarget,
   estJete,
   evaluateTest,
@@ -62,6 +62,7 @@ import {
   type OrigineDuJet,
   palierDuJet,
   seuilDeReussite,
+  seuilModule,
   type TestResult,
   bumpSL,
   sommeDesDRComptes,
@@ -695,7 +696,9 @@ export type LigneDeJet = DonneesDeLigne & {
 };
 /** Une ligne telle que son lecteur la pose, avant ce que le groupe en voit : une ligne masquée garde son Test jeté
  *  (`jete`), que le groupe ne voit pas encore. */
-type LigneLue = DonneesDeLigne & { id?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete };
+type LigneLue = DonneesDeLigne & { id?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete;
+  /** La valeur bornée et les modificateurs de DR dont `cible` est le seuil, avant le jet. */
+  annonce?: { target: number; drComptes: number } };
 
 /** Test opposé tranché : l'index de la ligne gagnante (null pour une égalité) et le DR net du vainqueur. */
 export interface OppositionEnVue { gagnante: number | null; drNet: number }
@@ -851,12 +854,14 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
   const { id, reference, sort, masque, composition, seuil, mods, modsDR, forcee, critique } = options;
   const sources = r?.sources ?? options.sources;
   const c = r?.target ?? annonce?.target ?? null;
-  const seuilDuDe = c === null ? null : seuilDeReussite({ target: c, drComptes: r?.drComptes ?? (modsDR ? sommeDesModificateursDR(modsDR) : annonce?.drComptes) }, getTestPolicy(cat), cat);
+  const drComptes = r?.drComptes ?? (modsDR ? sommeDesModificateursDR(modsDR) : annonce?.drComptes) ?? 0;
+  const seuilDuDe = c === null ? null : seuilDeReussite({ target: c, drComptes }, getTestPolicy(cat), cat);
   const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, cibleBrute({ ...r, target: c }), undefined, getTestPolicy(cat)).success);
   const dr = r ? r.sl ?? 0 : null;
   return {
     genre: 'test', id, qui: qui ?? null, test, reference, ...(sort ? { sort } : {}),
     cible: masque ? null : seuilDuDe,
+    ...(!r && c !== null ? { annonce: { target: c, drComptes } } : {}),
     jet: r && masque !== 'roll' ? {
       d100: r.roll, dr, reussi, verdict: reussi ? 'reussite' : 'echec',
       ...(dr !== null && !seuil && palierDuJet(dr, r.roll, cat) === 'stupefiant' ? { stupefiant: true } : {}),
@@ -1326,7 +1331,7 @@ function consequenceEnVue(s: Jeu, f: FaitApplique): ConsequenceEnVue {
 export function jetsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): JetEnVue[] {
   return jetsLus(s).filter((j) => j.lignes.length).map((lu) => ({ ...lu, lignes: lignesLevees(s, lu) })).map((j) => ({
     ...j,
-    lignes: j.lignes.map(({ id, masque, reference, faits, jete: _jete, ...l }, i): LigneDeJet => {
+    lignes: j.lignes.map(({ id, masque, reference, faits, jete: _jete, annonce: _annonce, ...l }, i): LigneDeJet => {
       const porteurHorsDeVue = l.qui !== null && !porteurEnVue(s, l.qui);
       const qui = porteurHorsDeVue ? null : l.qui;
       const quiUnique = qui && j.lignes.filter((r) => r.qui === qui).length === 1 ? qui : null;
@@ -1344,12 +1349,15 @@ export function jetsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): JetEnVue[] {
 function lignesLevees(s: Jeu & Partial<CatalogueDeLaPartie>, j: JetLuEnVue): LigneLue[] {
   const vues = new Set<string>();
   return j.lignes.map((l) => {
-    if (l.genre !== 'test' || l.jet || l.masque || l.qui === null || l.cible === null || vues.has(l.qui)) return l;
+    if (l.genre !== 'test' || l.jet || l.masque || l.qui === null || !l.annonce || vues.has(l.qui)) return l;
     vues.add(l.qui);
     const levee = FLOWS[j.flux].leveeEnAttente(() => s, l.id ?? l.qui);
     if (levee?.porteur !== l.qui || !levee.source) return l;
-    const { target } = clampTarget(avecSource(cibleDe({ target: l.cible, clamped: l.composition?.clamped }), levee.source), getTestPolicy(catalogueDu(s)));
-    return { ...l, cible: target, sources: [...(l.sources ?? []), levee.source] };
+    const cat = catalogueDu(s);
+    const policy = getTestPolicy(cat);
+    const { target, drComptes } = l.annonce;
+    const cible = avecSource(cibleDuTest(target - (l.composition?.clamped ?? 0), 'intermediaire', 0, policy, drComptes), levee.source);
+    return { ...l, cible: seuilModule(cible, { solde: 0, dr: 0 }, policy, cat), sources: [...(l.sources ?? []), levee.source] };
   });
 }
 

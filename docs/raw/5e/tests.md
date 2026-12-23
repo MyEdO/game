@@ -1148,7 +1148,7 @@ L'**Outcomes Table** est la grille de lecture du SL final d'un Test : elle conve
 
 — `CRB 024 l.97-108`
 
-### Corruption Test — les Points gagnés selon le SL
+**Corruption Test : les Points gagnés selon le SL.**
 
 Une table d'outcomes dédiée, que le livre écrit en phrases, une par niveau d'Influence corruptrice (`CRB 043 l.9-40`) ; le reste du chapitre relève de l'aire `corruption`, fiche à extraire.
 

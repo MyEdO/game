@@ -180,13 +180,17 @@ const signatureDuGeste = (g: GesteDuJeu): string =>
   signature(g.verbe, parametresDuGeste(g).map((p) => (p.nom === 'flux' && g.flux ? { ...p, forme: { genre: 'litteral' as const, valeur: g.flux } } : p)));
 
 /** Les gestes ouverts de la fenêtre, chacun par sa signature (`signatureDuGeste`), repliés, et l'id que leurs
- *  paramètres `pid` attendent ; puis ceux que son jet ferme maintenant, chacun avec sa raison (`Projection.fenetre.fermes`). */
+ *  paramètres `pid` attendent ; puis ceux que son jet ferme maintenant, par raison (`Projection.fenetre.fermes`). */
 const ligneDeVerbes = (f: NonNullable<Projection['fenetre']>): string[] => {
   const ouverts = f.gestes.filter((g) => !(cleDuGeste(g) in f.fermes));
-  const fermes = Object.entries(f.fermes);
+  const fermes = new Map<string, string[]>();
+  for (const [geste, refus] of Object.entries(f.fermes)) {
+    const raison = humanizeRefus(refus);
+    fermes.set(raison, [...(fermes.get(raison) ?? []), geste]);
+  }
   return [
     ...(ouverts.length ? replier(`verbes${f.pid ? ` (pid ${f.pid})` : ''} : ${ouverts.map(signatureDuGeste).join(' · ')}`) : []),
-    ...(fermes.length ? replier(`fermés : ${fermes.map(([v, raison]) => `${v} (${humanizeRefus(raison)})`).join(' · ')}`) : []),
+    ...(fermes.size ? replier(`fermés : ${[...fermes].map(([raison, gestes]) => `${raison} [${gestes.join(' · ')}]`).join(' ')}`) : []),
   ];
 };
 
