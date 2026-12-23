@@ -875,6 +875,16 @@ describe('le journal rédige le Trait psychologique accordé envers un individu,
   });
 });
 
+describe('le journal rédige le repas du Talent (LDB 10 l.864, l.915)', () => {
+  it.each([
+    [true, [], 'Hans trouve de quoi manger, sans entamer les rations.'],
+    [true, ['Bert', 'Carl'], 'Hans trouve de quoi manger, et nourrit Bert et Carl, sans entamer les rations.'],
+    [false, ['Bert'], 'Hans nourrit Bert, sans entamer les rations.'],
+  ])('porteur nourri %s, siens %j', (nourri, siens, texte) => {
+    expect(redigerLEntree({ sorte: 'repasDuTalent', porteur: fixtureText('Hans'), nourri, siens: siens.map((n) => fixtureText(n)) })).toBe(texte);
+  });
+});
+
 describe('le journal rédige la Faveur par son issue, le Niveau de carrière perdu et le Standing par leur raison (LDB 23 l.33, l.139-151 ; CRB 048 l.19-25, l.206)', () => {
   const faveur = { sorte: 'faveur', nom: fixtureText('Cobaye'), level: 'majeure', owedTo: fixtureText('un noble') } as const;
   const sur = { cible: 'h', camp: 'groupe' } as const;

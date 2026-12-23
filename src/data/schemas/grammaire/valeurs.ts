@@ -624,7 +624,8 @@ export const estAdresseDeProse = (noeud: unknown): boolean => produitDe(noeud)?.
  * ENTRÉE DE CATALOGUE DE SPÉCIALISATION (`SpecEntry`, `src/data/index.ts`) — ce qu'une def de
  * Compétence/Talent énumère sous `specs[]` : l'id STABLE manipulé par la logique, son `label` FR
  * d'affichage, l'attestation de l'entrée quand elle vient d'un autre folio (`source`/`alsoIn`) ou l'arbitrage `maison` d'une entrée qu'aucun livre ne nomme, et
- * `pool: false` pour une entrée VALIDE mais non PROPOSÉE d'office (`LDB 09 l.40`). SOURCE UNIQUE :
+ * `pool: false` pour une entrée VALIDE mais non PROPOSÉE d'office (`LDB 09 l.40`), et `horsDesMurs` pour celle qui se joue
+ * hors des agglomérations (`milieuxDuTest`, DSLF 125 l.16). SOURCE UNIQUE :
  * `specsSchema` la compose — c'est le catalogue que `specRef`/`refOuSpec` confrontent
  * (`grammaire/ref.ts`, espace `<fichier>#[<id>].specs` de l'INDEX DES IDS).
  */
@@ -634,8 +635,9 @@ const specEntrySchema = nommerChamps(z.strictObject({
   source: sourceRefSchema.optional(),
   alsoIn: z.array(secondarySourceRefSchema).optional(),
   pool: z.literal(false).optional(),
+  horsDesMurs: z.literal(true).optional(),
   maison: maisonSchema.optional(),
-}), { id: { label: "identifiant" }, label: { label: "libellé" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, pool: { label: "réserve" }, maison: { label: "arbitrage maison" } });
+}), { id: { label: "identifiant" }, label: { label: "libellé" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, pool: { label: "réserve" }, horsDesMurs: { label: "se joue hors des agglomérations" }, maison: { label: "arbitrage maison" } });
 
 /**
  * CATALOGUE DE SPÉCIALISATIONS d'une entrée (`specs[]`) : un ESPACE DE NOMS, clé `id`, désigné par

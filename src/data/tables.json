@@ -22285,6 +22285,294 @@
     ]
   },
   {
+    "id": "ronde-du-garde-chasse",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "La ronde du garde-chasse",
+    "maison": "Le livre dit la partie qui se joue entre garde-chasse et braconnier sans la chiffrer. Personne ne passe sur la moitié du D10 ; sinon, Test opposé de Discrétion (Rurale) contre la Perception du garde-chasse, au profil du Patrouilleur rural, homme de loi des campagnes comme lui. Vu, le braconnier est pris : un délit Grave se paie à la peine du braconnier ; pour un délit Mineur, le garde-chasse le chasse des terres sans autre peine (DSLF 122 l.9). Un noble est relâché. Valeurs maison révisables.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 139,
+      "note": "DSLF 131 l.81-85"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "ronde-personne",
+        "min": 1,
+        "max": 5,
+        "label": "Personne en vue",
+        "ops": []
+      },
+      {
+        "id": "ronde-garde-chasse",
+        "min": 6,
+        "max": 10,
+        "label": "Un garde-chasse approche",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "discretion",
+              "spec": "rurale"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "initiative",
+              "attackerSkill": "perception",
+              "adversaire": {
+                "id": "patrouilleur-rural"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "casier",
+                  "gravite": "grave"
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "talent",
+                    "id": "noblesse"
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "peine-du-braconnier"
+                    },
+                    "cible": "heros"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delitSolde",
+                    "issue": "ignore"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "peine-du-braconnier",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "La peine du braconnier",
+    "maison": "Les quatre peines du livre : le doigt tranché, la plus courante, six parts sur dix ; le service au culte de Taal ou de Rhya, trente jours, deux parts ; les chiens lâchés et la nuit sans armes en forêt, une part chacun. Les deux dernières se jouent par un Test, Athlétisme opposé à un chien de chasse ou Survie en extérieur Difficile, dont l’échec coûte une Blessure critique ; la peine est purgée dans les deux cas. Le dernier vivant du groupe n’est pas retenu au service du culte. Valeurs maison révisables.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 141,
+      "note": "DSLF 132 l.87"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "braconnier-doigt",
+        "min": 1,
+        "max": 6,
+        "label": "Un doigt tranché",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "amputer",
+                "sequels": [
+                  "doigt-ampute"
+                ],
+                "partieDuBras": "main"
+              },
+              {
+                "op": "delitSolde",
+                "issue": "coupable"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "braconnier-culte",
+        "min": 7,
+        "max": 8,
+        "label": "Au service de Taal ou de Rhya",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "emprisonner",
+                "geole": "poste",
+                "terme": {
+                  "jours": 30,
+                  "puis": [
+                    {
+                      "op": "liberer",
+                      "auTerme": true
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "delitSolde",
+                "issue": "coupable"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "braconnier-chiens",
+        "min": 9,
+        "max": 9,
+        "label": "Les chiens lâchés",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delitSolde",
+                    "issue": "coupable"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "athletisme"
+                },
+                "difficulty": "intermediaire",
+                "opposed": {
+                  "attacker": "agilite",
+                  "attackerSkill": "athletisme",
+                  "adversaire": {
+                    "id": "chien-de-chasse"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "blessureCritique",
+                      "lieu": "aleatoire"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "braconnier-nuit",
+        "min": 10,
+        "max": 10,
+        "label": "Une nuit sans armes en forêt",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delitSolde",
+                    "issue": "coupable"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "survie-en-exterieur"
+                },
+                "difficulty": "difficile"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "blessureCritique",
+                      "lieu": "aleatoire"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "id": "pris-par-la-patrouille",
     "type": "tables",
     "kind": "parValeur",

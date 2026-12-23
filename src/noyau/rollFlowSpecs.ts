@@ -54,6 +54,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { ActiviteDuTest } from '../engine/flowCore';
 import { soinSansTest, HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
 import type { MenaceId } from '../engine/menace';
 import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
@@ -227,6 +228,7 @@ import { entreeDeFait } from '../engine/faits';
 import { ev, prolonger } from './combatLog';
 import type { IssueDuDe } from '../engine/reverseToken';
 import { chancesDuJet, conditionsTenues, seuilDuJet } from './soldeDuJet';
+import { milieuxDuTest } from './milieuxDeLaCarte';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
  *  choisi) : Test opposé si un défenseur a joué, attaque passive sinon — partagé attaque/force.
@@ -357,16 +359,15 @@ function testeDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingAttack
  *  Condition `roundDeCombat`), PLUS les +DR d'effet actif/trait par Compétence (`skillDRBonus`,
  *  MDG 09 l.232) et par Caractéristique (`charDRBonusOf`, MDG 09 l.236), le −DR hors de son terrain
  *  (MDG 16 l.17), et le Niveau du Chef de guerre en vue (`drDuChefDeGuerreEnVue`, LDB 10 l.1085). Lu par le jet naturel
- *  et par l'inversion, du Test de scène comme du soin. */
-function drDeReussiteDuTest(s: Jeu & Partial<CatalogueDeLaPartie>, actor: Combatant, test: SujetDuJet): number {
+ *  et par l'inversion, du Test de scène comme du soin, et par la bande des postes d'une Étape (`bandeDePostes`). */
+export function drDeReussiteDuTest(s: Jeu & Partial<CatalogueDeLaPartie>, actor: Combatant, test: SujetDuJet, activiteDuTest?: ActiviteDuTest): number {
   const cat = catalogueDu(s);
-  return talentTestSLBonus(actor, test, conditionsTenues(s), cat)
-    + (test.skill ? skillDRBonus(actor, test.skill, undefined, cat) : 0)
+  return talentTestSLBonus(actor, test, conditionsTenues(s, activiteDuTest), cat)
+    + (test.skill ? skillDRBonus(actor, test.skill, { milieux: milieuxDuTest(s, actor.id, test, activiteDuTest) }, cat) : 0)
     + charDRBonusOf(actor, test.characteristic ?? (test.skill ? effectiveSkillCharKey(actor, test, undefined, cat) : undefined), cat)
     + offTerrainTestDR(actor, cat)
     + (s.battle ? drDuChefDeGuerreEnVue(s.battle, s.scene, actor, test, cat) : 0);
 }
-
 
 /** Ce que teste le soin `test` : Guérison, ou Dextérité. LDB 09 */
 const testeDuSoin = (test: TestDeSoin): TestDesigne => designeGaranti(IDS_DU_TEST_DE_SOIN[test], test);
@@ -778,7 +779,7 @@ function issueApresLOutil(p: PendingTest, actor: Combatant | undefined, avant: T
 /** Issue d'avant l'outil d'un dé `d` du Test de scène `p` : +DR de réussite (`drDeReussiteDuTest`, LDB 10) sur un d100
  *  réussi, Capricieux (MSRC 15 l.149-159). */
 const avantLOutil = (s: Jeu, p: PendingTest, actor: Combatant | undefined, d: TestResult): TestResult =>
-  bumpSL(d, (d.success && actor ? drDeReussiteDuTest(s, actor, p.sujet ?? {}) : 0) + (p.capriciousDR ?? 0));
+  bumpSL(d, (d.success && actor ? drDeReussiteDuTest(s, actor, p.sujet ?? {}, p.porteur?.activiteDuTest) : 0) + (p.capriciousDR ?? 0));
 
 /** Issue EFFECTIVE d'un dé `d` du Test de scène `p` (évalué contre `p.target`) — SOURCE UNIQUE du jet naturel, du dé
  *  imposé et de l'inversion : issue d'avant l'outil (`avantLOutil`), puis l'outil et le seuil (`issueApresLOutil`). */

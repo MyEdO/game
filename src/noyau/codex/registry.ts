@@ -737,14 +737,20 @@ export function creatureStatblock(c: EntreeDuDataset<'creatures'>, cat: Catalogu
 /** Fiche d'un Trait, projetée par DEUX catégories (`traits` et le filtre `psychologie`). */
 const traitItem = (t: EntreeDuDataset<'traits'>, bibliotheque: BibliothequeDuCodex, cat: Catalogue): CodexItem => {
   const cap = t.capabilities;
+  const chasse = t.disciplineDeChasse;
   return depuisEnveloppe(t, {
     sub: traitArgSkeleton(t),
     meta: facts(
       cap?.psychType ? fact(tr('codex.fiche.psychologie'), refLabelAuCatalogue('psychologies', { id: cap.psychType }, undefined, cat)) : null,
       cap?.psychIndice != null ? fact(tr('codex.fiche.indice'), cap.psychIndice) : null,
+      chasse ? fact(tr('codex.fiche.difficulte'), libelleDeDifficulte(chasse.difficulty, coeurDeLaPartie(cat))) : null,
+      // DSLF 126 l.61 ; DSLF 127 l.43
+      chasse ? fact(tr('codex.fiche.aideALaChasse'), tr('codex.fiche.aideALaChasse.texte')) : null,
     ),
     sections: sections(
+      chips(tr('codex.fiche.competence'), (chasse?.specialisations ?? []).map((spec) => idRefRow('skills', 'dressage', spec, undefined, cat))),
       chips(tr('codex.fiche.manoeuvresConferees'), (t.grantsManeuvers ?? []).map((r) => idRefRow('maneuvers', r.id, undefined, undefined, cat))),
+      chips(tr('codex.fiche.traitConfere'), t.confereTrait ? [idRefRow('traits', t.confereTrait.id, undefined, undefined, cat)] : []),
       passiveSection(t.passive, undefined, cat), effectsSection(t.effects, ETATS_DU_CODEX, undefined, cat),
       ...reverseSections('traits', t.id, bibliotheque, cat), // Créatures ayant ce trait · Mutations le conférant
     ),
@@ -1687,7 +1693,8 @@ const CODEX_SPECS = {
       meta: facts(fact(tr('codex.fiche.max'), talentMaxLabel(e.max)), testDuTalent(e.test, cat), fact(tr('codex.fiche.specialisations'), specsFact('talents', e, cat))),
       sections: sections(
         careerGrantSection(e.passive, undefined, cat),
-        passiveSection(e.passive, undefined, cat),
+        // `talentPassiveMods` répète les ops par niveau ; celle qui n'a aucun paramètre n'a rien à cumuler.
+        passiveSection(e.passive, e.max !== 1 && e.passive?.some((o) => Object.keys(o).length > 1) ? tr('codex.describe.modificateursPassifsParNiveau') : undefined, cat),
         effectsSection(e.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
         ...reverseSections('talents', e.id, bibliotheque, cat),
       ),
@@ -1732,7 +1739,7 @@ const CODEX_SPECS = {
             idRefRow('qualities', id, undefined, qualityRefLabel(t.qualities.find((q) => q.id === id)!, cat), cat))),
           props.length ? { title: tr('codex.fiche.proprietes'), layout: 'list', rows: [{ t: 'text', text: props.join(' · ') }] } : null,
           prixParSujetSection(t, cat),
-          passiveSection(t.passifDArme, undefined, cat),
+          passiveSection([...(t.passive ?? []), ...(t.passifDArme ?? [])], undefined, cat),
           effectsSection(t.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
           ...reverseSections('trappings', t.id, bibliotheque, cat),
         ),

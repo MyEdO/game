@@ -132,12 +132,21 @@ export function possessionRideable(p: Possession, cat: Catalogue = catalogueDuPr
   return !mountIncidentEffects(p.mountInjury, cat)?.preventsMount;
 }
 
+/** Les ids de Traits qui s'ajoutent aux `poses` d'une créature : ses Traits `appris`, et celui que confère chaque Trait
+ *  posé ou appris (`traits.json › confereTrait`). PUR. LDB 23 l.130 ; LDB 85 l.108 ; CRB 115 l.346 ; DSLF 126 l.59 */
+export function idsDesTraitsGagnes(poses: TraitsDesignes, appris: readonly string[], cat: Catalogue): string[] {
+  const portes = new Set(poses.map((t) => t.id));
+  const conferes = [...portes, ...appris].flatMap((id) => entreeDe('traits', id, cat)?.confereTrait?.id ?? []);
+  return [...new Set([...appris, ...conferes])].filter((id) => !portes.has(id));
+}
+
 /** Profil d'une bête-possession tel que le spawn le projette (`creatureToCombatant`, `statblockToCombatant`) : traits
- *  innés et appris, Taille du profil (`livingSize`, `tailleDuProfil`), id de la fiche du bestiaire. PUR. */
+ *  innés, appris et conférés (`idsDesTraitsGagnes`), Taille du profil (`livingSize`, `tailleDuProfil`), id de la fiche du bestiaire. PUR. */
 export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Catalogue = catalogueDuProcessus()): { traits: TraitsDesignes; size: SizeCategory; creatureId?: string } {
   const profil = 'id' in p.ref ? entreeDe('creatures', p.ref.id, catalogue) : p.ref.custom;
+  const innes = profil?.traits ?? [];
   return {
-    traits: [...(profil?.traits ?? []), ...(p.learnedTraits ?? []).map((id) => ({ id }))],
+    traits: [...innes, ...idsDesTraitsGagnes(innes, p.learnedTraits ?? [], catalogue).map((id) => ({ id }))],
     size: tailleDuProfil(profil ?? {}, catalogue),
     creatureId: 'id' in p.ref ? p.ref.id : undefined,
   };

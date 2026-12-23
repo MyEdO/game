@@ -278,7 +278,7 @@
         ]
       }
     ],
-    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Gibier visé (DSLF 121 l.15, DSLF 124 l.7-39) : sa Difficulté durcit celle de l’Activité des crans qui la séparent d’Intermédiaire ; un Test réussi le prend autant de fois que son rendement nourrit ses jours de nourriture, une fois au moins ; absent de la route, il cède au petit gibier. Une bête prise reste en bon état : la décote de DSLF 124 l.5 n’est pas chiffrée. Valeurs maison révisables."
+    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Gibier visé (DSLF 121 l.15, DSLF 124 l.7-39) : sa Difficulté durcit celle de l’Activité des crans qui la séparent d’Intermédiaire ; un Test réussi le prend autant de fois que son rendement nourrit ses jours de nourriture, une fois au moins ; absent de la route, il cède au petit gibier. Une bête prise reste en bon état : la décote de DSLF 124 l.5 n’est pas chiffrée. Bêtes de chasse (DSLF 126 l.61, DSLF 127 l.43) : toute bête possédée, présente avec la compagnie et en état d’agir, qu’un Trait dit dressée à la chasse aide au Test comme un Soutien, sous le même plafond que les héros et sans Augmentation exigée ; au petit gibier et à un gibier de chair, ni au poisson ni au piégeage ; Dressé (Dompté) seul ne suffit pas. En voyage, chacune aide un seul chasseur par Étape, son maître s’il chasse, sinon le premier dont le plafond n’est pas atteint, sans tenir de poste. Valeurs maison révisables."
   },
   {
     "id": "pieger",
@@ -3531,7 +3531,8 @@
         "effet": "ton animal apprend une Compétence, choisie parmi les Traits Dressé."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Disciplines de chasse (DSLF 126 l.45, DSLF 127 l.33) : l’Activité les apprend comme les autres, une par Test réussi, aux seules bêtes des Spécialisations que nomme la discipline et à sa Difficulté d’apprentissage ; l’heure ou les trois heures de leçon et le jour de repos après un échec tiennent dans la semaine de l’Activité. À une bête adulte et encore sauvage d’un Groupe qui a sa propre voie (ADE3 70 l.5), la plus dure des deux Difficultés s’applique. Dressé (Dompté) d’abord (« should ») est un conseil : la discipline se propose en tête, sans être exigée. Les Tests que nomme chaque discipline (DSLF 126 l.49-57, DSLF 127 l.37-41) sont ceux de l’ordre donné, pas de l’apprentissage. Valeurs maison révisables."
   },
   {
     "id": "dernieres-nouvelles",
@@ -4542,7 +4543,8 @@
         "effet": "une Compétence du Trait Dressé à ton animal."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Disciplines de chasse (DSLF 126 l.45, DSLF 127 l.33) : l’Activité les apprend comme les autres, une par Test réussi, aux seules bêtes des Spécialisations que nomme la discipline et à sa Difficulté d’apprentissage ; l’heure ou les trois heures de leçon et le jour de repos après un échec tiennent dans la semaine de l’Activité. À une bête adulte et encore sauvage d’un Groupe qui a sa propre voie (ADE3 70 l.5), la plus dure des deux Difficultés s’applique. Dressé (Dompté) d’abord (« should ») est un conseil : la discipline se propose en tête, sans être exigée. Les Tests que nomme chaque discipline (DSLF 126 l.49-57, DSLF 127 l.37-41) sont ceux de l’ordre donné, pas de l’apprentissage. Valeurs maison révisables."
   },
   {
     "id": "faites-moi-une-faveur",
@@ -6267,6 +6269,80 @@
     ],
     "stakeForm": "descripteur",
     "maison": "« the Character may make three Tests, and the results are cumulative » (DSLF 121 l.17) : les prises s’ajoutent, chaque Test vise la sienne ; le chasseur choisit avant chacun le petit gibier ou une bête, et peut rentrer. Le petit gibier rend le rendement du Test en rations, une bête la même prise qu’en voyage. Un Test raté ne prend rien : l’État Exténué et la météo sont de l’Étape (EDOC 08 l.133). Le terrain est celui des sites à une journée de marche (MSRC 04 l.61). L’équipement exigé est celui de la chasse en voyage. Valeurs maison révisables."
+  },
+  {
+    "id": "braconner",
+    "type": "activities",
+    "label": "Braconner",
+    "icon": "action/tirer",
+    "contexts": [
+      "interlude"
+    ],
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "chasser",
+        "activite": {
+          "id": "chasser-et-pecher"
+        },
+        "tests": 3,
+        "domaine": {
+          "crans": 1,
+          "delit": "mineur",
+          "delitNoble": "grave",
+          "ronde": {
+            "id": "ronde-du-garde-chasse"
+          }
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 141,
+      "note": "DSLF 132 l.87 ; DSLF 131 l.81-85 ; DSLF 122 l.9-11 ; DSLF 121 l.17"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "132",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "punishment",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2e4981300ce4711b"
+        }
+      ]
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "la prise va au sac du chasseur, et il en répond : un délit Mineur au petit gibier, Grave au cerf ou au sanglier."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "ce Test ne prend rien et n’ajoute aucun délit ; les prises et les délits précédents restent."
+      },
+      {
+        "genre": "regle",
+        "titre": "La ronde",
+        "effet": "tant que le chasseur répond d’un délit, le garde-chasse peut passer après chaque Test. Pris, il ne chasse plus ; un délit Grave lui coûte une peine, un doigt le plus souvent ; rentré sans avoir été vu, son délit s’éteint."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "presenceDuGuet"
+    },
+    "refus": {
+      "texte": "Aucun Guet ne veille en ce lieu : là où la loi ne va pas, nul seigneur ne garde ses bois."
+    },
+    "maison": "Le livre dit le braconnage, sa tolérance et ses peines sans en faire une Activité : elle suit celle de la chasse entre deux aventures (DSLF 121 l.17), même coût, mêmes trois Tests au plus, même équipement, mêmes aides. Les terres d’un seigneur sont giboyeuses : elles offrent partout le petit gibier et le gibier noble (petit cerf, grand cerf, sanglier : DSLF 122 l.11 ; MSRC 09 l.110), celui-ci plus facile d’un cran. Une prise de petit gibier est un délit Mineur (DSLF 122 l.9), une prise noble un délit Grave (DSLF 122 l.11). La ronde du garde-chasse se tire après chaque Test tant que le chasseur répond d’un délit : il peut rentrer avant le suivant (DSLF 131 l.85). Pris, il perd les Tests restants et garde ses prises : un délit Grave se paie à la peine du braconnier, un délit Mineur ne coûte que d’être chassé des terres ; un noble est relâché. Rentré sans avoir été vu, le délit s’éteint. Qui répond déjà d’un délit ne braconne pas. Valeurs maison révisables."
   },
   {
     "id": "alchimie-ordinaire",

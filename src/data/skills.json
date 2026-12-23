@@ -372,7 +372,8 @@
     "specs": [
       {
         "id": "rurale",
-        "label": "Rurale"
+        "label": "Rurale",
+        "horsDesMurs": true
       },
       {
         "id": "souterrains",

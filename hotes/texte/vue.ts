@@ -9,7 +9,7 @@ import {
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
   CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDuJeu, tenueDuLieu,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
-  catalogueDu, elanDe, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, formatMoney, fromBrass, humanizeRefus, type RaisonDuRefus,
+  catalogueDu, elanDe, libelleDeLaLigne, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, formatMoney, fromBrass, humanizeRefus, type RaisonDuRefus,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -231,7 +231,7 @@ function texteDuDeDeLigne(l: LigneDeJet): string {
     case 'test': {
       const sujet = `${qui}${l.test}`;
       if (l.etat === 'masque') return `${sujet} ${t('ecran.jet.cache')}`;
-      const sources = (l.sources ?? []).map((s) => ` ${s.label} : ${montantAffiche(s)}`).join('');
+      const sources = [...(l.mods ?? []).filter((m) => m.by), ...(l.sources ?? [])].map((s) => ` ${libelleDeLaLigne(s)} : ${montantAffiche(s)}`).join('');
       if (!l.jet) return `${sujet} à jeter${l.cible === null ? '' : ` (cible ${l.cible})`}${sources}`;
       const dr = l.jet.dr === null ? '' : ` DR ${avecSigne(l.jet.dr)}`;
       const verdict = l.jet.stupefiant ? libelleDuStupefiant(l.jet.verdict) : l.jet.verdict === 'reussite' ? 'réussi' : 'raté';

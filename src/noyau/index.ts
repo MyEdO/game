@@ -706,6 +706,7 @@ export {
   consequencesDeLEtape,
   faitsDeLEtape,
   jetsEnVue,
+  libelleDeLaLigne,
   lectureDuTotal,
   referenceDuSujet,
   type ConsequenceEnVue,

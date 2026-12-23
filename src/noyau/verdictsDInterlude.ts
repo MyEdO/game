@@ -5,7 +5,8 @@
  */
 import { estDetenu, herosDeLInterlude, positionDuGroupe, type EtatDesParticipants } from './compagnies';
 import { milieuxAuSite } from './milieuxDeLaCarte';
-import { auNouveauMonde, lieuDuGroupe, niveauQuiSuit, ouSeTient, regionDe, trouveDans, type PlaceService } from './worldMap';
+import { auNouveauMonde, lieuDuGroupe, niveauQuiSuit, ouSeTient, regionDe, type PlaceService } from './worldMap';
+import { trouveDans } from '../engine/milieux';
 import { avecLaBenediction, etablissementsBatis, laisseLaBenediction, litLaBenediction, structuresVacantes } from '../engine/croissances';
 import { biensDesHeros, refusDeBatir, refusDeDevelopper } from './developpement';
 import { refusDeLaMarque } from './marques';
@@ -36,7 +37,7 @@ import type { RNG } from '../engine/dice';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
 import { evalCondition, lierLesTirages, poserEnjeu, reecrireFlow, walkFlow, type Condition, type Flow } from '../engine/flowCore';
-import { reverseRoll } from '../engine/tests';
+import { DIFFICULTY_LADDER, reverseRoll } from '../engine/tests';
 import type { Flow as FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { activityStakeRef } from '../data';
 import { valeurAuxDes, valeurSansActeur, valeurSansTirage } from '../engine/formule';
@@ -98,7 +99,16 @@ import { focusSkillFor, focusValueOf } from '../engine/magic';
 import { RULE_REF, type CodexTarget } from '../engine/ruleRefs';
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import type { TestDOption } from '../data/schemas/defs/activities';
-import { ETAPES_D_INVENTION, sommeDesModificateursDR, type CharKey, type Combatant, type Difficulty, type ItemInstance, type LigneDeDR } from '../engine/types';
+import {
+  DIFFICULTE_PAR_DEFAUT,
+  ETAPES_D_INVENTION,
+  type CharKey,
+  type Combatant,
+  type Difficulty,
+  type ItemInstance,
+  sommeDesModificateursDR,
+  type LigneDeDR,
+} from '../engine/types';
 import { favorRequiredActivities } from '../engine/favor';
 import { learnableSpells } from '../engine/grimoire';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
@@ -1775,7 +1785,9 @@ function voiesDuTest(
       // ADE3 70 l.5
       const sauvage = animal.disciplines.some((d) => d.id === animal.voie?.discipline.id) ? animal.voie : undefined;
       const duGroupe = cibles.disciplineId === undefined || cibles.disciplineId === sauvage?.discipline.id ? sauvage : undefined;
-      const difficulty = sauvage && !bete.jeune ? sauvage.mature : def.tests?.[0]?.difficulty;
+      // DSLF 126 l.45 ; DSLF 127 l.33
+      const apprentissage = animal.disciplines.find((d) => d.id === cibles.disciplineId)?.disciplineDeChasse?.difficulty ?? def.tests?.[0]?.difficulty ?? DIFFICULTE_PAR_DEFAUT;
+      const difficulty = sauvage && !bete.jeune ? maxBy([apprentissage, sauvage.mature], (d) => DIFFICULTY_LADDER.indexOf(d))?.item : apprentissage;
       return { voies: [
         ...(spec === undefined ? [] : [{ test: { skill: { id: 'dressage', spec } }, difficulty }]),
         ...(duGroupe ? [{ test: { skill: duGroupe.competence }, difficulty }] : []),

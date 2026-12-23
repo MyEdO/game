@@ -2405,7 +2405,7 @@ describe('la rencontre de lieu se dénoue (MyEdO/game#6081)', () => {
     }
   });
 
-  it('la save refuse une défaite hors de toute position, ou d’une autre valeur que `true`', () => {
+  it('la save refuse une défaite hors de toute position ou d’une autre valeur que `true`, et une route finie hors de sa forme', () => {
     const o = lancerSur(carte());
     const ligue = poser(o, 'Ligue', 'l1', D, LIGUE, false);
     try {
@@ -2414,6 +2414,7 @@ describe('la rencontre de lieu se dénoue (MyEdO/game#6081)', () => {
       expect(typeof lire((c) => ({ ...c, vaincue: true })), 'vaincue à son lieu').toBe('object');
       expect(lire((c) => ({ ...c, vaincue: true, position: null })), 'hors de toute position').toBe('sceneInvalide');
       expect(lire((c) => ({ ...c, vaincue: false })), 'autre valeur').toBe('sceneInvalide');
+      expect([[], [{ route: 'r', jour: 3 }, { route: 'r', jour: 3, heures: 2 }], [{ route: 'r', jour: 3 }, { route: 'r', jour: -1 }], [{ jour: 3 }], { route: 'r', jour: 3 }].map((routesFinies) => typeof lire((c) => ({ ...c, routesFinies }))), 'les routes finies').toEqual(['object', 'object', 'string', 'string', 'string']);
     } finally {
       o.partie.fermer();
     }

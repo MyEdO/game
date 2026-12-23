@@ -7816,14 +7816,139 @@
     },
     "test": {
       "raw": "N'importe quel Test pour traquer ou capturer du gibier",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "survie-en-exterieur"
+          },
+          "when": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "testDActivite",
+                "activite": {
+                  "id": "chasser-et-pecher"
+                },
+                "milieux": [
+                  "prairie",
+                  "foret",
+                  "colline",
+                  "marais"
+                ]
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "testDActivite",
+                  "activite": {
+                    "id": "chasser-et-pecher"
+                  },
+                  "gibier": {
+                    "id": "gibier-poisson"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "skill": {
+            "id": "piegeage"
+          },
+          "when": {
+            "kind": "testDActivite",
+            "activite": {
+              "id": "pieger"
+            }
+          }
+        }
+      ]
     },
     "desc": "Vous êtes un chasseur expérimenté et connaissez toutes les meilleures techniques pour trouver du gibier.\n\nQuand vous voyagez à travers des régions giboyeuses, vous êtes automatiquement capable de chasser suffisamment de gibier pour vous nourrir vous et un nombre de personnes égal à votre niveau d'Œil du chasseur, tant que vous avez le temps et l'équipement approprié. Vous pouvez fournir plus de nourriture encore en utilisant les règles normales de Recherche de nourriture (voir page 131).",
     "specs": [],
     "source": {
       "book": "livre-de-base",
       "page": 142
-    }
+    },
+    "maison": "Les régions giboyeuses sont les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») : prairies, forêts, collines et marais ; un seul de ces terrains sur la route suffit, et une route au terrain inconnu n’en a aucun. L’équipement est celui de Chasser et pêcher, hors pêche, ou un piège à animal. Le Talent nourrit chaque jour passé sur la route, celui de l’arrivée compris, sauf un jour de marche forcée, qui en prend le temps : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte sur ces mêmes terrains, sauf s’il vise le poisson, et celui de Piéger partout ; au petit gibier, ce bonus et celui de Pêcheur se cumulent. Valeurs maison révisables.",
+    "passive": [
+      {
+        "op": "nourrirLesSiens",
+        "autres": 1,
+        "milieux": [
+          "prairie",
+          "foret",
+          "colline",
+          "marais"
+        ],
+        "outils": [
+          "arc",
+          "arc-court",
+          "arc-long",
+          "arc-elfique",
+          "arc-d-empathie-sanglante",
+          "lance",
+          "lance-de-fortune",
+          "grande-lance",
+          "piege-a-animaux"
+        ],
+        "enRoute": true
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "hunter-s-eye",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b110eb94af0c5d17"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 120,
+          "note": "CRB 021 l.324"
+        },
+        "max": 1,
+        "test": null,
+        "passive": [
+          {
+            "op": "nourrirLesSiens",
+            "autres": {
+              "bonusOf": "initiative"
+            },
+            "milieux": [
+              "prairie",
+              "foret",
+              "colline",
+              "marais"
+            ],
+            "outils": [
+              "arc",
+              "arc-court",
+              "arc-long",
+              "arc-elfique",
+              "arc-d-empathie-sanglante",
+              "lance",
+              "lance-de-fortune",
+              "grande-lance",
+              "piege-a-animaux"
+            ],
+            "enRoute": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "orateur",
@@ -8156,7 +8281,52 @@
     },
     "test": {
       "raw": "Tout Test concernant la pêche",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "survie-en-exterieur"
+          },
+          "when": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "testDActivite",
+                "activite": {
+                  "id": "chasser-et-pecher"
+                },
+                "gibier": null,
+                "milieux": [
+                  "prairie",
+                  "foret",
+                  "colline",
+                  "marais",
+                  "riviere",
+                  "mer",
+                  "regions-cotieres"
+                ]
+              },
+              {
+                "kind": "testDActivite",
+                "activite": {
+                  "id": "chasser-et-pecher"
+                },
+                "gibier": {
+                  "id": "gibier-poisson"
+                },
+                "milieux": [
+                  "prairie",
+                  "foret",
+                  "colline",
+                  "marais",
+                  "riviere",
+                  "mer",
+                  "regions-cotieres"
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -8176,7 +8346,72 @@
     "source": {
       "book": "livre-de-base",
       "page": 143
-    }
+    },
+    "maison": "L’étendue d’eau suffisante (LDB 10 l.915) est celle d’une rivière, d’une mer, d’une côte ou d’un marais, pas d’un lac ; une seule de ces eaux sur la route ou au lieu suffit, et un terrain inconnu n’en a aucune. L’équipement est une canne à pêche, un filet de pêche ou des hameçons ; les appâts vont avec la ligne, sans être exigés. Le Talent nourrit chaque jour, en route comme à l’arrêt, marche forcée comprise : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte s’il vise le petit gibier ou le poisson, sur les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») et là où est l’eau de LDB 10 l.915 ; au petit gibier, ce bonus et celui d’Œil du chasseur se cumulent. Valeurs maison révisables.",
+    "passive": [
+      {
+        "op": "nourrirLesSiens",
+        "autres": 1,
+        "milieux": [
+          "riviere",
+          "mer",
+          "regions-cotieres",
+          "marais"
+        ],
+        "outils": [
+          "canne-a-peche",
+          "filet-de-peche",
+          "hamecon"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fisherman",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2b2283e64af990d1"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 119,
+          "note": "CRB 021 l.270"
+        },
+        "max": 1,
+        "test": null,
+        "passive": [
+          {
+            "op": "nourrirLesSiens",
+            "autres": {
+              "bonusOf": "initiative"
+            },
+            "milieux": [
+              "riviere",
+              "mer",
+              "regions-cotieres",
+              "marais"
+            ],
+            "outils": [
+              "canne-a-peche",
+              "filet-de-peche",
+              "hamecon"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "perception-de-la-magie",
