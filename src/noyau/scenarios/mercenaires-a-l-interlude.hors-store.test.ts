@@ -18,7 +18,7 @@ import { scenario } from '../../scenes/test-scenarios/mercenaires-a-l-interlude'
 const CAT = catalogueDuBanc();
 
 function ouvrirLaTaverne(): { banc: Banc; meneur: string } {
-  const banc = ouvrirLeBanc({ graine: 7489, desFixes: true });
+  const banc = ouvrirLeBanc({ graine: 7489, desFixes: false });
   lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest, CAT));
   draineCascade(banc.getState);
   return { banc, meneur: banc.getState().party[0].id };
@@ -44,8 +44,7 @@ describe('de l’offre à la phase d’Activités', () => {
     expect([avant - bourse(banc, meneur), banc.getState().pendingOrders.map((o) => o.heroId)]).toEqual([prix, [meneur]]);
     sortir(banc);
     const { left } = participant(banc, meneur);
-    avanceEtapeCascade(banc.getState);
-    lesDesA(1, roll, () => avanceEtapeCascade(banc.getState, () => 1));
+    lesDesA(1, roll, () => avanceEtapeCascade(banc.getState));
     expect(banc.getState().flags[drapeau]).toBe(true);
     tirerSansEffet(banc.getState);
     expect([banc.getState().interlude?.phase, banc.getState().pendingOrders]).toEqual(['activities', []]);

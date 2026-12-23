@@ -7,7 +7,7 @@ import {
   bourseDeLaCompagnie, brouillonDeLaPartie, careersForSpecies, carriereSousLEdition, especesOffertes, paquetDuJeu, rencontreAuxDesDuMonde,
   siteEnVue, toBrass, withCareer, withSpecies,
 } from '../../../src/noyau';
-import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
+import { draineCascade, drainerCeQuiArrete, poseSansEffet } from '../../../src/noyau/cascade.testkit';
 import { bus, EVT } from '../../../src/noyau/bus';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros, positionDuGroupe } from '../../../src/noyau/compagnies';
 import { placesOffertes } from '../../../src/noyau/creation/engagement';
@@ -81,16 +81,8 @@ function leverLeHeros(x: Partie, carriere: string): string {
   return party[party.length - 1].id;
 }
 
-/** Un tour de `x` (`partie.jouerLeTour`) ; la séquence qui l'arrête, l'Étape d'un trajet ou l'Entretien d'un jour, drainée,
- *  chaque dé de table d'effets qui a une rangée sans effet posé sur elle (`poseSansEffet`), les autres et les Tests tirés. MyEdO/game#7221 */
-function jouerUnTour(x: Partie): void {
-  try {
-    partie.jouerLeTour(x);
-  } catch (erreur) {
-    if (!x.partie.etat().pendingCascade) throw erreur;
-    draineCascade(() => x.partie.etat(), 200, poseSansEffet);
-  }
-}
+/** Un tour de `x` (`partie.jouerLeTour`), sa séquence qui l'arrête drainée (`drainerCeQuiArrete`). MyEdO/game#7221 */
+const jouerUnTour = (x: Partie): void => drainerCeQuiArrete(x.partie.etat, () => partie.jouerLeTour(x));
 
 /** Le groupe de `x` mené à `lieu` par la route qui l'y relie, à l'écran de son lieu, en un tour. */
 function allerA(x: Partie, lieu: string): void {
