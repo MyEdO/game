@@ -191,6 +191,8 @@ export const TYPES = {
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
   // EDOC 08 l.25 ; MyEdO/game#6498
   profilDeVoyage: { espace: 'profils-de-voyage.json', catalogue: 'profils de voyage' },
+  // HEPG 51
+  methodeDIntrigue: { espace: 'methodes-d-intrigue.json', catalogue: 'méthodes d’intrigue' },
   // MyEdO/game#7489
   generateur: { espace: 'generateurs.json', catalogue: 'générateurs' },
   especesAleatoires: { espace: 'especes-aleatoires.json', catalogue: 'Tableaux des Races aléatoires' },

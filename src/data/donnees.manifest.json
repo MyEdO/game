@@ -248,6 +248,12 @@
         },
         {
           "files": [
+            "methodes-d-intrigue.json"
+          ],
+          "desc": "Méthodes d'intrigue (`complexites`, `adhesions`, `tactiques`, `leviers` au d100, `actes` et leurs `issues` au DR, `complications` au d100, `demasque`) ; jouées par `src/engine/intrigues.ts`"
+        },
+        {
+          "files": [
             "generateurs.json"
           ],
           "desc": "Générateurs composés (`etapes` : des tables tirées dans l'ordre, chacune pouvant lire une étape antérieure ; `sortie` : un PNJ ou une affaire) ; désignés par `ref('generateur')` depuis le tirage qu'un PNJ de scène garde"

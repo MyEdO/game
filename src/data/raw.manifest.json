@@ -353,5 +353,19 @@
     "type": "raw.manifest",
     "label": "Corruption et mort d'un familier",
     "ticket": "#7465"
+  },
+  {
+    "id": "4e/intrigue#suivre-la-reputation-tracking-reputation",
+    "type": "raw.manifest",
+    "label": "Suivre la réputation",
+    "ticket": "#7489",
+    "bloque": "Option de campagne, sans Test ni valeur (SWC 07 l.133-149) : la réputation positive est hors du plan. La mauvaise réputation d’un intrigant démasqué est l’effet durable `reputation-entachee` (HEPG 52 l.13)."
+  },
+  {
+    "id": "4e/intrigue#intrigue-et-commerce-intrigue-and-trade",
+    "type": "raw.manifest",
+    "label": "Intrigue et commerce",
+    "ticket": "#7489",
+    "bloque": "Hors du plan : le marchandage et le négoce gardent leurs Tests (SWC 07 l.159-161)."
   }
 ]

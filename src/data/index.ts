@@ -153,6 +153,7 @@ import type * as milieuxDef from './schemas/defs/milieux';
 import type * as lisieresDef from './schemas/defs/lisieres';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as generateursDef from './schemas/defs/generateurs';
+import type * as methodesDIntrigueDef from './schemas/defs/methodes-d-intrigue';
 import type * as croissancesDef from './schemas/defs/croissances';
 import type * as artefactsDef from './schemas/defs/artefacts';
 import type * as jaugesDef from './schemas/defs/jauges';
@@ -275,6 +276,7 @@ import milieuxJson from './milieux.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
 import generateursJson from './generateurs.json';
+import methodesDIntrigueJson from './methodes-d-intrigue.json';
 import croissancesJson from './croissances.json';
 import artefactsJson from './artefacts.json';
 import jaugesJson from './jauges.json';
@@ -1135,6 +1137,8 @@ export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 export const profilsDeVoyage = datasetDe<typeof profilsDeVoyageDef>(profilsDeVoyageJson);
 /** Les générateurs composés (`generateurs.json`, MyEdO/game#7489). */
 export const generateurs = datasetDe<typeof generateursDef>(generateursJson);
+/** Les méthodes d'intrigue (`methodes-d-intrigue.json`). HEPG 51 */
+export const methodesDIntrigue = datasetDe<typeof methodesDIntrigueDef>(methodesDIntrigueJson);
 /** Les croissances d'un lieu (`croissances.json`, MyEdO/game#5480). */
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
 /** Les genres d'artefact magique (`artefacts.json`, MyEdO/game#738). */
