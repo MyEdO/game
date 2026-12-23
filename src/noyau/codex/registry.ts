@@ -865,6 +865,7 @@ function lignesDeConsequences(flow: Flow, afficherSuite: boolean, cat: Catalogue
         if (afficherSuite) rows.push({ t: 'text', text: tr('codex.fiche.suiteDuJet', { v: libelleDeJet(noeud, cat) }) });
         return 'ignorer';
       case 'choix':
+      case 'repartition':
         return 'ignorer';
     }
   });

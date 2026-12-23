@@ -3660,7 +3660,7 @@
                 },
                 "perSL": {
                   "every": 2,
-                  "metersFormula": {
+                  "formule": {
                     "bonusOf": "force-mentale"
                   },
                   "de": "option"
@@ -3900,7 +3900,7 @@
                 },
                 "perSL": {
                   "every": 2,
-                  "metersFormula": {
+                  "formule": {
                     "bonusOf": "force-mentale"
                   },
                   "de": "option"
@@ -6423,7 +6423,7 @@
                 },
                 "lengthPerSL": {
                   "every": 2,
-                  "metersFormula": {
+                  "formule": {
                     "bonusOf": "force-mentale"
                   },
                   "de": "option"
@@ -6498,7 +6498,7 @@
                     },
                     "lengthPerSL": {
                       "every": 2,
-                      "metersFormula": {
+                      "formule": {
                         "bonusOf": "force-mentale"
                       },
                       "de": "option"
@@ -10368,7 +10368,7 @@
                 },
                 "perSL": {
                   "every": 2,
-                  "metersFormula": {
+                  "formule": {
                     "charOf": "force-mentale"
                   },
                   "de": "option"
@@ -19252,7 +19252,7 @@
                 "mod": -20,
                 "perSL": {
                   "every": 2,
-                  "radiusFormula": {
+                  "formule": {
                     "bonusOf": "sociabilite"
                   },
                   "de": "option"
@@ -22971,7 +22971,7 @@
                 "blocksLoS": true,
                 "lengthPerSL": {
                   "every": 2,
-                  "metersFormula": 5,
+                  "formule": 5,
                   "de": "option"
                 }
               },
@@ -25971,20 +25971,31 @@
                 "id": {
                   "id": "a-terre"
                 }
-              },
-              {
-                "op": "condition",
-                "id": {
-                  "id": "sonne"
-                },
-                "value": 0,
-                "valuePerSL": {
-                  "every": 2,
-                  "amount": 1,
-                  "de": "option"
-                }
               }
             ]
+          }
+        },
+        {
+          "kind": "repartition",
+          "parDR": {
+            "every": 2,
+            "formule": 1,
+            "de": "option"
+          },
+          "effets": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  }
+                }
+              ]
+            }
           }
         },
         {
@@ -27480,7 +27491,7 @@
                 },
                 "perSL": {
                   "every": 2,
-                  "metersFormula": {
+                  "formule": {
                     "bonusOf": "force-mentale"
                   },
                   "de": "option"
@@ -27768,7 +27779,7 @@
                     "meters": 100,
                     "perSL": {
                       "every": 2,
-                      "metersFormula": 100,
+                      "formule": 100,
                       "de": "option"
                     }
                   }
@@ -27787,7 +27798,7 @@
                   "meters": 100,
                   "perSL": {
                     "every": 2,
-                    "metersFormula": 100,
+                    "formule": 100,
                     "de": "option"
                   }
                 }
@@ -29956,68 +29967,36 @@
           }
         },
         {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": ">=",
-            "value": 2,
+          "kind": "repartition",
+          "parDR": {
+            "every": 2,
+            "formule": 1,
             "de": "option"
           },
-          "alors": {
-            "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Destin de Bjuna : Si vous obtenez +2 DR vous pouvez entourer une cible dans la ZdE d'énergie violette, et une cible supplémentaire pour chaque +2 DR additionnel."
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "choix",
-                "invite": "Destin de Bjuna : entourer cette cible d'énergie violette ?",
-                "options": [
+          "distinctes": true,
+          "effets": {
+            "kind": "test",
+            "test": {
+              "characteristic": "force-mentale",
+              "difficulty": "intermediaire",
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
                   {
-                    "id": "oui",
-                    "label": "Oui",
-                    "flow": {
-                      "kind": "test",
-                      "test": {
-                        "characteristic": "force-mentale",
-                        "difficulty": "intermediaire",
-                        "menace": "magie"
-                      },
-                      "reussite": {
-                        "kind": "sequence",
-                        "etapes": []
-                      },
-                      "echec": {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "target",
-                          "ops": [
-                            {
-                              "op": "suffocate"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "id": "non",
-                    "label": "Non"
+                    "op": "suffocate"
                   }
                 ]
               }
-            ]
+            }
           }
         }
       ]
@@ -48589,58 +48568,43 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "si",
-          "condition": {
-            "kind": "all",
-            "of": [
-              {
-                "kind": "relation",
-                "who": "target",
-                "is": "allie"
-              },
-              {
-                "kind": "has",
-                "who": "target",
-                "what": "group",
-                "ref": {
-                  "id": "peau-verte"
-                }
-              }
-            ]
+      "kind": "repartition",
+      "parDR": {
+        "every": 1,
+        "formule": 1,
+        "de": "incantation"
+      },
+      "parmi": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
           },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "gainAdvantage",
-                  "amount": {
-                    "sl": true
-                  }
-                }
-              ]
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "peau-verte"
             }
           }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Several points of Advantage may be granted to one target, or spread among those available to the Shaman."
-              }
-            ]
-          }
+        ]
+      },
+      "effets": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "gainAdvantage",
+              "amount": 1
+            }
+          ]
         }
-      ]
+      }
     },
     "source": {
       "book": "lustria",
@@ -48691,53 +48655,74 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "si",
-          "condition": {
+      "kind": "repartition",
+      "parDR": {
+        "every": 1,
+        "formule": 1,
+        "de": "incantation"
+      },
+      "parmi": {
+        "kind": "all",
+        "of": [
+          {
             "kind": "relation",
             "who": "target",
             "is": "allie"
           },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "grantTrait",
-                  "trait": {
-                    "id": "protection",
-                    "value": 10
-                  },
-                  "onlyGroups": [
-                    "peau-verte"
-                  ]
-                }
-              ]
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "peau-verte"
             }
           }
+        ]
+      },
+      "effets": {
+        "kind": "si",
+        "condition": {
+          "kind": "has",
+          "who": "target",
+          "what": "trait",
+          "ref": {
+            "id": "protection"
+          }
         },
-        {
+        "alors": {
           "kind": "effet",
           "effet": {
             "type": "ops",
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "For every SL scored on the casting roll, the Shaman may imbue an allied Orc or Goblin within range with the Ward 10 Creature Trait."
-              },
+                "op": "indiceMod",
+                "trait": {
+                  "id": "protection"
+                },
+                "amount": -1,
+                "min": 7
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
               {
-                "op": "narrative",
-                "text": "If the target already has a Ward Trait, the rating of the Trait is improved by 1, so a Ward 10 Trait would become a Ward 9+ Trait. A Ward Trait may not be reduced below Ward 7+ in this manner."
+                "op": "grantTrait",
+                "trait": {
+                  "id": "protection",
+                  "value": 10
+                }
               }
             ]
           }
         }
-      ]
+      }
     },
     "source": {
       "book": "lustria",

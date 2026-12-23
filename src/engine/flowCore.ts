@@ -737,7 +737,7 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  * Un nœud de Flow, GÉNÉRIQUE sur le type de sa FEUILLE `E` (défaut `EffectOp` — engine pur ; la couche
  * `state` instancie `Flow<Effect>`), du Test `T` de ses nœuds `test` et du coût d'Avantage `C` de ses
  * `choix`, et de la Condition `D` des nœuds `si`. `arbreDeFlow` (`grammaire/mecanique.ts`) compose les
- * sorties de ces schémas dans chaque arbre (par exemple le Flow de scène, `FlowDeScene`). Cinq formes, RÉCURSIVES, jamais cycliques :
+ * sorties de ces schémas dans chaque arbre (par exemple le Flow de scène, `FlowDeScene`). Six formes, RÉCURSIVES, jamais cycliques :
  *  - `sequence` : exécute `etapes` dans l'ordre (forme Flow d'une liste d'effets) ;
  *  - `effet`    : une feuille — applique un effet `E` (action) ;
  *  - `si`       : évalue `condition` (PUR) → `alors` / `sinon` ;
@@ -747,6 +747,8 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *    (Frappe Réactive « vous POUVEZ tenter », Déstabilisante « vous POUVEZ dépenser 2 Av ») et, à
  *    terme, des choix de dialogue/pièges. Son exécuteur (`resolveFlowChoice`) pousse une étape-choix
  *    GÉNÉRIQUE `choixDeclenche` (`pushCombatStep` + applier unique) — il n'invente pas de mécanisme.
+ *  - `repartition` : l'auteur du Flow désigne une cible, `nombre` + `parDR` fois, et `effets` se joue sur elle ; seul un
+ *    sort en porte, joué une fois par lancer. VDM 06 l.427
  */
 export type Flow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = ArbreDeFlow<E, T, C, D>;
 
@@ -761,6 +763,9 @@ export type FlowTestNode<E = EffectOp, T = FlowTest, C = number | IndiceTemplate
 
 /** Une option d'un nœud `choix`. */
 export type OptionDeChoix<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = Extract<Flow<E, T, C, D>, { kind: 'choix' }>['options'][number];
+
+/** Le nœud qui laisse l'auteur du Flow désigner une cible par effet. VDM 06 l.427 */
+export type NoeudDeRepartition<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = Extract<Flow<E, T, C, D>, { kind: 'repartition' }>;
 
 /** L'option qui se joue sans décision quand les autres se ferment ou se refusent : la dernière, toujours ouverte
  *  (`refuserLesOptions`, `grammaire/mecanique.ts`). */
@@ -820,7 +825,8 @@ export function flattenFlow<E = EffectOp>(flow: Flow<E>, ctx: ConditionCtx, cat:
     case 'test':
       throw new Error('flattenFlow: un nœud `test` est interactif — utiliser runFlow (store).');
     case 'choix':
-      throw new Error('flattenFlow: un nœud `choice` est interactif — utiliser runFlow (store).');
+    case 'repartition':
+      throw new Error(`flattenFlow: un nœud \`${flow.kind}\` est interactif — utiliser runFlow (store).`);
   }
 }
 
@@ -842,6 +848,12 @@ export function isEffectOp(e: unknown): e is EffectOp {
  *  la liste d'ops. Visite récursive (les feuilles peuvent vivre sous si/test). `on` absent ⇒ `target`. */
 export function spellOps<E = EffectOp>(flow: Flow<E> | undefined, on: 'target' | 'caster'): GameOp[] {
   return opsDuSort(flow, on, false);
+}
+
+/** Le Flow d'un sort a-t-il quelque chose à jouer dans la passe du lanceur (`spellFlowFor`) : une op de sa cible `caster`, ou une
+ *  répartition ? */
+export function aUnePasseDuLanceur<E = EffectOp>(flow: Flow<E> | undefined): boolean {
+  return spellOps(flow, 'caster').length > 0 || (!!flow && !walkFlow(flow, (n) => (n.kind === 'repartition' ? 'stop' : undefined)));
 }
 
 /** OPS VISÉES d'un Flow de sort : celles de `spellOps`, sauf qu'un `test` joué dans la passe de cible
@@ -901,6 +913,7 @@ export function certainFlowOps<E = EffectOp>(flow: Flow<E> | undefined): GameOp[
       case 'si':
       case 'test':
       case 'choix':
+      case 'repartition':
         return 'stop';
       default:
         noeud satisfies never;
@@ -915,7 +928,7 @@ export function certainFlowOps<E = EffectOp>(flow: Flow<E> | undefined): GameOp[
  *  d'un AUTRE `on` devient un `sequence` vide (neutre) ; un `effet` non-ops est rattaché à la cible. Un nœud
  *  INTERACTIF (`test`, `choix`) se joue dans UNE seule passe, ENTIER (ses feuilles des deux `on`, que
  *  `runCombatFlow` adresse chacune à son porteur) : celle de la cible dès qu'il porte une feuille de
- *  cible ou n'en porte aucune, celle du lanceur sinon. Une décision ou un jet n'est ainsi jamais joué deux
+ *  cible ou n'en porte aucune, celle du lanceur sinon. Une `repartition` est de la passe du lanceur, jouée une fois. Une décision ou un jet n'est ainsi jamais joué deux
  *  fois pour une même cible : la passe de cible se rejoue, elle, à chaque cible du lancement. */
 export function spellFlowFor<E = EffectOp>(flow: Flow<E> | undefined, on: 'target' | 'caster'): Flow<E> {
   if (!flow) return { kind: 'sequence', etapes: [] };
@@ -928,6 +941,7 @@ export function spellFlowFor<E = EffectOp>(flow: Flow<E> | undefined, on: 'targe
       case 'test':
       case 'choix':
         return passeDuNoeud(f) === on ? f : vide;
+      case 'repartition': return on === 'caster' ? f : vide;
     }
   };
   return keep(flow);
@@ -960,18 +974,18 @@ export function walkConditionLeaves(cond: Condition, cb: (feuille: Condition) =>
   }
 }
 
-/** Un `si` ou une option de `choix` du Flow lit-il, à quelque profondeur, la Condition de `kind` ? */
+/** Un `si`, une option de `choix` ou une `repartition` du Flow lit-il, à quelque profondeur, la Condition de `kind` ? */
 export function flowLitLaCondition<E = EffectOp>(flow: Flow<E>, kind: Condition['kind']): boolean {
   let lu = false;
   walkFlow(flow, (n) => {
-    for (const condition of n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => o.quand ?? []) : [])
+    for (const condition of n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => o.quand ?? []) : n.kind === 'repartition' && n.parmi ? [n.parmi] : [])
       walkConditionLeaves(condition, (c) => { lu ||= c.kind === kind; });
     return lu ? 'stop' : undefined;
   });
   return lu;
 }
 
-/** Le Flow contient-il un nœud INTERACTIF — `test` (jet) ou `choix` (décision joueur) ? Si oui, son
+/** Le Flow contient-il un nœud INTERACTIF — `test` (jet), `choix` ou `repartition` (décision joueur) ? Si oui, son
  *  exécution doit passer par l'exécuteur interactif (`runFlow`/`runCombatFlow`), pas un aplatissage. */
 export function flowHasTest<E = EffectOp>(flow: Flow<E>): boolean {
   switch (flow.kind) {
@@ -980,6 +994,7 @@ export function flowHasTest<E = EffectOp>(flow: Flow<E>): boolean {
     case 'si': return flowHasTest(flow.alors) || (flow.sinon ? flowHasTest(flow.sinon) : false);
     case 'test': return true;
     case 'choix': return true;
+    case 'repartition': return true;
   }
 }
 
@@ -991,6 +1006,7 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
     case 'si': return flowPorteUneOp(flow.alors, pred) || (flow.sinon ? flowPorteUneOp(flow.sinon, pred) : false);
     case 'test': return flowPorteUneOp(flow.reussite, pred) || flowPorteUneOp(flow.echec, pred);
     case 'choix': return flow.options.some((o) => o.flow && flowPorteUneOp(o.flow, pred));
+    case 'repartition': return flowPorteUneOp(flow.effets, pred);
   }
 }
 
@@ -1027,7 +1043,7 @@ export function testFlow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate
 /** Champ COMPAGNON obligatoire de chaque forme de nœud (`Flow`) — le second critère de reconnaissance :
  *  un `kind` seul ne suffit pas (l'algèbre des `Condition` en porte un aussi, et rien n'interdit à une
  *  donnée future de nommer un champ `kind`). Un objet qui a LES DEUX est un nœud de Flow. */
-const FLOW_SHAPE: { readonly [K in Flow['kind']]: Exclude<keyof Extract<Flow, { kind: K }>, 'kind'> } = { sequence: 'etapes', effet: 'effet', si: 'alors', test: 'reussite', choix: 'options' };
+const FLOW_SHAPE: { readonly [K in Flow['kind']]: Exclude<keyof Extract<Flow, { kind: K }>, 'kind'> } = { sequence: 'etapes', effet: 'effet', si: 'alors', test: 'reussite', choix: 'options', repartition: 'parDR' };
 
 /** Cette valeur EST-elle un nœud de Flow ? Reconnaissance par la FORME (kind + champ compagnon), jamais
  *  par l'endroit où on l'a trouvée. PURE. */
@@ -1114,6 +1130,7 @@ export function avecLesParticipants<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, p
     case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLesParticipants(s, participants)) };
     case 'si': return { ...flow, alors: avecLesParticipants(flow.alors, participants), ...(flow.sinon ? { sinon: avecLesParticipants(flow.sinon, participants) } : {}) };
     case 'choix': return parOption(flow, (f) => avecLesParticipants(f, participants));
+    case 'repartition': return { ...flow, effets: avecLesParticipants(flow.effets, participants) };
     case 'test': return flow;
     case 'effet': {
       const { effet } = flow;
@@ -1138,6 +1155,7 @@ export function participantsHorsDeLeurTest<E, T extends { crewTestType?: unknown
     case 'sequence': return flow.etapes.flatMap((s, i) => participantsHorsDeLeurTest(s, [...chemin, 'etapes', i], sousSonTest));
     case 'si': return [...dans(flow.alors, 'alors'), ...dans(flow.sinon, 'sinon')];
     case 'choix': return flow.options.flatMap((o, i) => dans(o.flow, ['options', i, 'flow']));
+    case 'repartition': return dans(flow.effets, 'effets');
     case 'test': {
       const unique = flow.test.crewTestType === undefined && !flow.test.chacun;
       return [...dans(flow.reussite, 'reussite', unique), ...dans(flow.echec, 'echec', unique)];
@@ -1157,6 +1175,7 @@ export function reecrireFlow<E, T, C, D>(
     case 'si': return f({ ...flow, alors: reecrireFlow(flow.alors, f), ...(flow.sinon ? { sinon: reecrireFlow(flow.sinon, f) } : {}) });
     case 'test': return f({ ...flow, reussite: reecrireFlow(flow.reussite, f), echec: reecrireFlow(flow.echec, f) });
     case 'choix': return f(parOption(flow, (n) => reecrireFlow(n, f)));
+    case 'repartition': return f({ ...flow, effets: reecrireFlow(flow.effets, f) });
     case 'effet': return f(flow);
   }
 }
@@ -1304,6 +1323,7 @@ export function walkFlow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate
       return walkFlow(flow.reussite, visit, [...chemin, 'reussite']) && walkFlow(flow.echec, visit, [...chemin, 'echec']);
     case 'choix':
       return flow.options.every((o, i) => !o.flow || walkFlow(o.flow, visit, [...chemin, 'options', i, 'flow']));
+    case 'repartition': return walkFlow(flow.effets, visit, [...chemin, 'effets']);
     case 'effet': return true;
     default:
       flow satisfies never;
@@ -1327,11 +1347,18 @@ export interface HoteDeFlow<E, R> {
   feuille(noeud: Extract<Flow<E>, { kind: 'effet' }>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
   test(noeud: FlowTestNode<E>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
   choix(noeud: Extract<Flow<E>, { kind: 'choix' }>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
-  /** Avant chaque DÉCISION (`si`, `test`, `choix`) ; le nœud, non consommé, n'est pas dans `reste()`. */
+  repartition(noeud: NoeudDeRepartition<E>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
+  /** Avant chaque DÉCISION (`si`, `test`, `choix`, `repartition`) ; le nœud, non consommé, n'est pas dans `reste()`. */
   avantDecision?(noeud: Flow<E>, reste: ResteDuFlow<E>): ArretDeFlow<R> | undefined;
   /** Valeur rendue quand la pile est épuisée. */
   fin(): R;
 }
+
+/** Le `repartition` d'un hôte qui ne joue pas le lancer d'un sort : la grammaire n'y admet pas ce nœud, il lève.
+ *  `noyau/combat/triggeredTest.runCombatFlow` le joue. VDM 06 l.427 */
+export const repartitionHorsDuLancer = (): never => {
+  throw new Error('executerFlow: un nœud `repartition` ne se joue qu’au lancer d’un sort (runCombatFlow).');
+};
 
 /** EXÉCUTION d'un Flow, à PILE : `sequence` empile ses étapes, `si` sa branche ; le reste va à l'hôte. */
 export function executerFlow<E, R>(flow: Flow<E>, hote: HoteDeFlow<E, R>, cat: Catalogue = catalogueDuProcessus()): R {
@@ -1345,6 +1372,7 @@ export function executerFlow<E, R>(flow: Flow<E>, hote: HoteDeFlow<E, R>, cat: C
       case 'si': pas = hote.avantDecision?.(noeud, reste) ?? (evalCondition(noeud.condition, hote.conditions(), cat) ? noeud.alors : noeud.sinon); break;
       case 'test': pas = hote.avantDecision?.(noeud, reste) ?? hote.test(noeud, reste); break;
       case 'choix': pas = hote.avantDecision?.(noeud, reste) ?? hote.choix(noeud, reste); break;
+      case 'repartition': pas = hote.avantDecision?.(noeud, reste) ?? hote.repartition(noeud, reste); break;
       default: return noeud satisfies never;
     }
     if (pas && 'arret' in pas) return pas.arret;

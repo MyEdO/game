@@ -39,6 +39,7 @@ import { cleDuTeste, testValue, rawCombatTestBase, skillBaseValue, effectiveSkil
 import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
+import { caracDuCombattant, quantiteParDR, valeurSansTirage } from '../../engine/formule';
 import { sommeDesModificateursDR, type ActiveEffect, type Combatant, type Difficulty, type EffectSource, type LigneDeDR } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -71,7 +72,7 @@ import {
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { combatConditionCtx, runPureFlowLines } from './flowEval';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { FreeAttackFreeze, BladeTrapFreeze, BatchParticipant, CascadeStep, OpposedFreeze, PendingTest, Cloture } from '../pendings';
+import type { FreeAttackFreeze, BladeTrapFreeze, BatchParticipant, CascadeStep, OpposedFreeze, PendingTest, Cloture, RepartitionEnCours } from '../pendings';
 import { battleRng } from '../battleRng';
 import { openSkillTest, applyLeafOps, voiesDuTestDeFlux, drainPendingLog, enfilerAuJournal,
   confierLaSuite, desDeLaGrappe, groupeDe, porterOpsCtx, ctxRepris, comptePorteursDeSuite, lierLaSuite, MAIN_RENDUE, type SignalDeSuite } from '../combatEffects';
@@ -94,7 +95,7 @@ import {
   type BandLigne,
 } from '../rollSeam';
 import { choixDeploye, offreDesOptions, optionPrise, optionsOuvertes, ouiOuNon, type NoeudDeChoix, type OptionOuverte } from '../choixDeFlow';
-import { HORIZON_DE_BENEFICE, meilleureOption } from '../monde/aiSpellValue';
+import { HORIZON_DE_BENEFICE, meilleureCible, meilleureOption } from '../monde/aiSpellValue';
 import { designeGaranti, rollLine, type RollLineSpec } from '../ligneDeJet';
 import { conditionsTenues } from '../soldeDuJet';
 import { type BuiltCascadeStep } from '../stepBrand';
@@ -652,6 +653,13 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       resolveFlowChoice(vivant, node, reste());
       return FIN_DU_FLOW;
     },
+    repartition: (node, reste) => {
+      const lanceur = garanti(ctx.caster, oc.auteurId ?? undefined, 'lanceur de la répartition');
+      const referent = caracDuCombattant(lanceur, catalogue);
+      const total = Math.floor(valeurSansTirage(node.nombre ?? 0, referent, catalogue) + quantiteParDR(node.parDR, oc, referent, catalogue));
+      jouerLaRepartition(vivant, { noeud: node, rang: 1, total, ids: oc.ciblesDesignables ?? [] }, reste());
+      return FIN_DU_FLOW;
+    },
     fin: () => undefined,
   }, catalogue);
 }
@@ -901,6 +909,56 @@ function designerLaPersonne(ctx: ExecCtx, cible: Combatant, effet: EffectOp, oc:
   return fluxDEnvers(effet, auto, !!auto && sontAmis(cible, auto));
 }
 
+/** Les combattants que le lanceur peut désigner : encore en jeu, et admis par la condition du nœud. */
+function ciblesADesigner(ctx: ExecCtx, { noeud, ids }: RepartitionEnCours): Combatant[] {
+  const { catalogue } = ctx.get();
+  return ids.flatMap((id) => {
+    const c = actorIn(ctx.get(), id);
+    return c && !c.dead && !c.outOfRencontre && (!noeud.parmi || evalCondition(noeud.parmi, conditionsDuFlow({ ...ctx, target: c }, catalogue), catalogue)) ? [c] : [];
+  });
+}
+
+/** La répartition une fois `id` désigné : le rang suivant, `id` retiré si les cibles sont distinctes. */
+const repartitionSuivante = (e: RepartitionEnCours, id: string): RepartitionEnCours =>
+  ({ ...e, rang: e.rang + 1, ids: e.noeud.distinctes ? e.ids.filter((x) => x !== id) : e.ids });
+
+/**
+ * Joue les désignations restantes d'une RÉPARTITION, puis la continuation `after`. Lanceur SURFACÉ : une étape
+ * `cibleRepartie` par désignation, à son siège, dont il peut se passer ; sinon chacune va à la cible qui vaut le plus
+ * (`meilleureCible`), à égalité la moins servie, et s'arrête quand aucune ne vaut rien. VDM 06 l.427 ; VDM 09 l.340 ; Lustria 78 l.77, l.105
+ */
+function jouerLaRepartition(ctx: ExecCtx, depart: RepartitionEnCours, after: Flow): void {
+  const lanceur = garanti(ctx.caster, ctx.label, 'lanceur de la répartition');
+  const servies: string[] = [];
+  const fois = (c: Combatant): number => servies.filter((id) => id === c.id).length;
+  for (let e = depart; e.rang <= e.total;) {
+    const cibles = ciblesADesigner(ctx, e);
+    if (!cibles.length) break;
+    if (surfaceOf(ctx.get, lanceur.id)) {
+      const oc: OpsCtx = { idNeuf: ctx.get().forgerUnId, rng: battleRng(), caster: lanceur, ...ctx.opsCtx, auteurId: auteurDuFlow(ctx.opsCtx, lanceur) };
+      const enCours = e;
+      pushChoice(ctx.set, (i) => ({
+        id: `cibleRepartie-${lanceur.id}-${i}`,
+        kind: 'cibleRepartie', actorId: lanceur.id, icon: 'interface/reflexion',
+        label: t('step.repartition', { src: nomDeSource(oc), n: enCours.rang, total: enCours.total }),
+        options: [...cibles.map((c) => ({ key: c.id, label: nomDe(c) })), { key: PASSER, label: t('step.repartition.passer') }],
+        defaultChoice: PASSER,
+        meta: { repartition: enCours, after, opsDeCtx: porterOpsCtx(oc), differeLaSuite: true },
+      }));
+      return;
+    }
+    const cible = meilleureCible(lanceur, e.noeud.effets, [...cibles].sort((a, b) => fois(a) - fois(b)), { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: ctx.get().catalogue, drDOption: ctx.opsCtx?.drDOption });
+    if (!cible) break;
+    runCombatFlow({ ...ctx, target: cible }, e.noeud.effets);
+    servies.push(cible.id);
+    e = repartitionSuivante(e, cible.id);
+  }
+  if (after !== EMPTY_FLOW) runCombatFlow(ctx, after);
+}
+
+/** La clé de l'option qui renonce aux désignations restantes. */
+const PASSER = 'passer';
+
 /** L'entrée de journal qui dit la personne désignée pour `cible`, ou qu'il n'y en a aucune. */
 export function ligneDeDesignation(cible: Combatant, personne: Pick<Personne, 'id' | 'label'> | undefined, oc: Pick<OpsCtx, 'label' | 'source'>): EntreeDuJournal {
   return personne
@@ -1044,7 +1102,7 @@ export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: 
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['testDeclencheEnBande', 'testDeclenche', 'choixDeclenche', 'personneChoisie', 'cibleAcquise', 'traitDeTraumatisme', 'ciblesDeLEffet'] as const;
+export const GENRES_D_ETAPE = ['testDeclencheEnBande', 'testDeclenche', 'choixDeclenche', 'personneChoisie', 'cibleRepartie', 'cibleAcquise', 'traitDeTraumatisme', 'ciblesDeLEffet'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -1170,6 +1228,22 @@ export const TABLES = {
       enfilerAuJournal(get, set, [ligneDeDesignation(cible, personne, oc)], cible.id);
       runCombatFlow(ctx, { kind: 'sequence', etapes: [fluxDEnvers(feuille.effet, personne, !!personne && sontAmis(cible, personne)), step.meta?.after ?? EMPTY_FLOW] });
       return { applique: drainPendingLog(get, set).map((e) => e.entree) };
+    },
+    /**
+     * Étape `cibleRepartie` : le lanceur a désigné une cible (`chosen`), les effets de la répartition se jouent sur elle,
+     * puis la désignation suivante s'ouvre (`jouerLaRepartition`) ; passer les abandonne toutes. Le contexte d'ops est PORTÉ.
+     */
+    cibleRepartie: (get, set, step, hero) => {
+      const e = step.meta?.repartition;
+      if (!hero || !e) return;
+      const oc = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
+      if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      const lanceur = oc.caster ?? hero;
+      const ctx: ExecCtx = { get, set, target: lanceur, caster: lanceur, label: nomDeSource(oc), opsCtx: oc };
+      const cible = ciblesADesigner(ctx, e).find((c) => c.id === step.chosen);
+      if (cible) runCombatFlow({ ...ctx, target: cible }, e.noeud.effets);
+      jouerLaRepartition(ctx, cible ? repartitionSuivante(e, cible.id) : { ...e, rang: e.total + 1 }, step.meta?.after ?? EMPTY_FLOW);
+      return { applique: drainPendingLog(get, set).map((entree) => entree.entree) };
     },
     /** APPLIER du dé de ciblage d'un effet déclenché (`ouvrirLeDeDuCiblage`), rayon ou cible au hasard : la grappe relue, le
      *  dé suivant ouvert s'il en reste, sinon l'effet joué sur les cibles que ces dés donnent, dans le contexte PORTÉ. */

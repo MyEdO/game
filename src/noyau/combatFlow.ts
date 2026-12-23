@@ -411,6 +411,7 @@ import {
 import { optionDesignee } from '../engine/optionsDuChoix';
 import { slBonus, type DrsDuCtx } from '../engine/formule';
 import {
+  aUnePasseDuLanceur,
   certainFlowOps,
   evalCondition,
   spellFlowFor,
@@ -7351,6 +7352,7 @@ export function resoudreLeSortDeZone(
     drDOption: pc.overcast?.option ?? 0,
     overcastDamageSteps: pc.overcast?.damage ?? 0,
     overcastZoneSteps: pc.overcast?.zone ?? 0,
+    overcastRangeSteps: pc.overcast?.range ?? 0,
     optionsDeSurincantation: pc.optionsDeSurincantation,
     chosenTableRolls: pc.chosenTableRolls,
     pose,
@@ -7682,10 +7684,22 @@ export function overcastTargetCandidates(
   return pool.filter((m) => {
     if (m.id === targetId) return false;
     if (offensif ? campOf(m) === camp || isOutOfAction(m, cat) : campOf(m) !== camp || m.dead || m.outOfRencontre) return false;
-    if (range != null && caster.pos && m.pos && distanceDeCombat(scene, caster, m, cat) > range) return false;
-    // Ligne de Vue (LDB 46 l.121) : une cible supplémentaire doit aussi être visible du lanceur.
-    return !spellSightBlocked(sight, caster, m, cat);
+    return aPorteeEnVue(scene, caster, m, range, sight, cat);
   });
+}
+
+/** `m` est-il à `range` cases du lanceur, quand les positions existent, et visible de lui ? LDB 46 l.121 */
+const aPorteeEnVue = (scene: Scene | null, caster: Combatant, m: Combatant, range: number | null | undefined, sight: SpellSight | undefined, cat: Catalogue): boolean =>
+  !(range != null && caster.pos && m.pos && distanceDeCombat(scene, caster, m, cat) > range) && !spellSightBlocked(sight, caster, m, cat);
+
+/** Ids que les répartitions du Sort laissent désigner (`OpsCtx.ciblesDesignables`) : `atteintes`, celles qu'il touche, pour un
+ *  Sort à zone ou à nombre de cibles ; sinon tout combattant en jeu à sa portée, étendue de `pasDePortee` pas de Surincantation. VDM 06 l.427 ; VDM 09 l.340 ; Lustria 78 l.77, l.105 */
+function ciblesDesignables(get: Get, caster: Combatant, spell: SortJoue, pasDePortee: number, atteintes: () => readonly Combatant[]): string[] {
+  const s = get();
+  const cat = s.catalogue;
+  if (spell.target?.kind === 'area' || spell.target?.kind === 'count') return atteintes().map((c) => c.id);
+  const range = effectiveSpellRangeTiles(spell.range, caster, overcastSourceOf(spell), pasDePortee, sceneMetresPerTile(s.scene), cat, spell.initiales?.range);
+  return acteursEnJeu(s).filter((c) => !c.dead && !c.outOfRencontre && aPorteeEnVue(s.scene, caster, c, range, spellSightOf(get), cat)).map((c) => c.id);
 }
 
 /** Le Sort `spell` sous les choix du lanceur, joués une fois pour tout le lancer : l'option de son effet racine `choix`
@@ -7977,9 +7991,9 @@ function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Co
     ? runCastFlow(get, set, target, caster, spellFlowFor(spell.effects, 'target'),
       ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell }))
     : [];
-  if (spellOps(spell.effects, 'caster').length) {
+  if (aUnePasseDuLanceur(spell.effects)) {
     lignes.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'),
-      ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell })));
+      { ...ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell }), ciblesDesignables: ciblesDesignables(get, caster, spell, 0, () => (cibleAdmise ? [target] : [])) }));
   }
   poserLaZoneDuSort(get, caster, spell, target, centreDirect, { paliers: 0, drs: { issue: issueDeMarge(sl), drDIncantation: sl, drDOption: 0 }, rounds: dureeDuLancer(get, caster, spell, sl).defaultDurationRounds ?? 1 }, lignes);
   lignes.push(entreeDIncantation(caster, spell, { id: 'lance', dr: sl, garanti: true }));
@@ -8307,6 +8321,7 @@ export function applyCast(
     drDOption?: number;
     overcastDamageSteps?: number;
     overcastZoneSteps?: number;
+    overcastRangeSteps?: number;
     optionsDeSurincantation?: PendingCast['optionsDeSurincantation'];
     chosenTableRolls?: number;
     conjureForm?: ConjureForm;
@@ -8539,11 +8554,12 @@ export function applyCast(
     logLines.push(...domainCasterOps(caster, sortDuDomaine, battleRng(), get().forgerUnId, get().catalogue));
     // Effets sur le LANCEUR (feuilles `on:'caster'` de `spell.effects` — Vol de vie « retirez tout État
     // Exténué dont vous souffrez », buffs de soi d'un sort offensif) : appliqués UNE seule fois par lancement.
-    if (spellOps(spell.effects, 'caster').length) {
-      logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'), ctxDuLancer(get, set, caster, spell, {
+    if (aUnePasseDuLanceur(spell.effects)) {
+      const atteintes = () => targets.filter((t) => atteinteDuSort(get, caster, spell, t, { mres: res, zoneTalentMod: zoneMod(t), resiste: extras?.opposedOutcome?.[t.id]?.resisted }).atteint);
+      logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'), { ...ctxDuLancer(get, set, caster, spell, {
         sl: slFor(caster), duree: dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds),
         overcastDurationSteps, drDOption, chosenTableRolls, sourceSpell, conjureForm: extras?.conjureForm,
-      })));
+      }), ciblesDesignables: ciblesDesignables(get, caster, spell, extras?.overcastRangeSteps ?? 0, atteintes) }));
     }
   }
 

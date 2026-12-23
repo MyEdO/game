@@ -65,20 +65,20 @@ describe('Option du Sort — chaque canal lit les DR alloués', () => {
     expect(c.liveTraits?.find((t) => t.id === 'peur')?.value).toBe(1 + crans);
   });
 
-  it.each(ALLOUES)('metersFormula (poussée, téléportation) : %i DR, +%i × 3 m', (dr, crans) => {
+  it.each(ALLOUES)('formule (poussée, téléportation) : %i DR, +%i × 3 m', (dr, crans) => {
     const metres: number[] = [];
     const crochets = {
       onPoussee: (_o: unknown, m: number) => { metres.push(m); return { parcourus: 0, heurte: null, entrees: [] }; },
       onTeleportation: (_o: unknown, m: number) => { metres.push(m); return []; },
     } as unknown as Partial<OpsCtx>;
-    const perSL = { every: 2, metersFormula: 3, de: 'option' } as const;
+    const perSL = { every: 2, formule: 3, de: 'option' } as const;
     jouer({ op: 'push', meters: 4, perSL }, dr, {}, crochets);
     jouer({ op: 'teleport', meters: 4, perSL }, dr, {}, crochets);
     expect(metres).toEqual([4 + 3 * crans, 4 + 3 * crans]);
   });
 
-  it.each(ALLOUES)('radiusFormula (castWard) : %i DR, +%i × 4 m', (dr, crans) => {
-    const c = jouer({ op: 'castWard', radius: 4, mod: -20, perSL: { every: 2, radiusFormula: 4, de: 'option' } }, dr);
+  it.each(ALLOUES)('formule (castWard) : %i DR, +%i × 4 m', (dr, crans) => {
+    const c = jouer({ op: 'castWard', radius: 4, mod: -20, perSL: { every: 2, formule: 4, de: 'option' } }, dr);
     expect(c.activeEffects?.[0].castWard).toEqual({ radiusMeters: 4 + 4 * crans, mod: -20 });
   });
 
@@ -112,7 +112,7 @@ describe('cransDOption — les crans que la donnée porte', () => {
 
   it('l’axe s’ouvre sur la donnée du Sort, celle de la table qu’il tire comprise', () => {
     const table = { id: 'table-a-option', type: 'tables', kind: 'tiree', label: 'T', die: { n: 1, sides: 10 }, source: { book: 'livre-de-base', page: 1 },
-      entries: [{ id: 'nord', min: 1, max: 10, label: 'N', ops: [{ op: 'push', meters: 2, direction: 'N', perSL: { every: 2, metersFormula: 2, de: 'option' } }] }] };
+      entries: [{ id: 'nord', min: 1, max: 10, label: 'N', ops: [{ op: 'push', meters: 2, direction: 'N', perSL: { every: 2, formule: 2, de: 'option' } }] }] };
     const avecTable = catalogueDeTest({ 'tables.json': [table] as never });
     const tire = sort(effet([{ op: 'rollTable', table: { id: table.id } }]));
     expect(overcastAxesFor(tire, false, avecTable)).toEqual(['option']);
@@ -135,7 +135,7 @@ describe('Une seule clause d’option par Sort (LDB 47 l.17)', () => {
   });
   it('compte la clause des tables que le Sort tire', () => {
     const table = (every: number) => ({ id: 'table-a-option', type: 'tables', kind: 'tiree', label: 'T', die: { n: 1, sides: 10 }, source,
-      entries: [{ id: 'nord', min: 1, max: 10, label: 'N', ops: [{ op: 'push', meters: 2, direction: 'N', perSL: { every, metersFormula: 2, de: 'option' } }] }] });
+      entries: [{ id: 'nord', min: 1, max: 10, label: 'N', ops: [{ op: 'push', meters: 2, direction: 'N', perSL: { every, formule: 2, de: 'option' } }] }] });
     const sous = (every: number) => catalogueDeTest({ ...livreDuJuge, 'tables.json': [table(every)] as never });
     const tireEtSoigne = effet([{ op: 'rollTable', table: { id: 'table-a-option' } }, echelle(2, 'option')]);
     expect(lire(tireEtSoigne, {}, sous(2))).toEqual([]);

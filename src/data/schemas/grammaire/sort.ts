@@ -10,7 +10,7 @@ import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { ref } from './ref';
 import { structureDuDomaine } from './interne/domaine';
-import { attendUnArgument, isEffectOp, isFlowNode, opsRetenues, walkConditionLeaves, walkFlow, type Flow } from '../../../engine/flowCore';
+import { attendUnArgument, carriedFlows, isEffectOp, isFlowNode, opsRetenues, walkConditionLeaves, walkFlow, type Flow } from '../../../engine/flowCore';
 
 /** Portée d'un Sort (`SpellRange` en dérive, `engine/spellRange.ts`). */
 export const spellRangeSchema = z.discriminatedUnion('kind', [
@@ -107,6 +107,22 @@ function refuserLeGabaritHorsDUneSource(flow: Flow<unknown>, ctx: z.RefinementCt
   });
 }
 
+/** Une répartition se joue une fois par lancer, après ses cibles (`applyCast`, `noyau/combatFlow.ts`) : jamais sous un Test,
+ *  un choix joué par cible, une autre répartition ou le Flow que porte une op. Le `choix` racine se joue une fois au lancer.
+ *  VDM 06 l.427 */
+function refuserLaRepartitionHorsDuLancer(flow: Flow<unknown>, ctx: z.RefinementCtx, chemin: readonly (string | number)[] = []): void {
+  walkFlow(flow, (noeud, ici) => {
+    if (noeud.kind === 'effet') {
+      for (const porte of carriedFlows(noeud.effet)) refuserLaRepartitionHorsDuLancer(porte.flow, ctx, [...chemin, ...ici, 'effet', ...porte.chemin]);
+      return;
+    }
+    if (noeud.kind !== 'repartition') return;
+    const sous = ici[0] === 'options' ? ici.slice(3) : ici;
+    if (chemin.length || sous.some((cle) => ['reussite', 'echec', 'options', 'effets'].includes(String(cle))))
+      ctx.addIssue({ code: 'custom', path: [...chemin, ...ici], message: 'une répartition se joue une fois par lancer : l’écrire hors de tout Test, choix par cible, autre répartition ou effet différé.' });
+  });
+}
+
 /** Le Flow des effets d'un Sort. Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge
  *  (VDM 10 l.327-330) ; l'op différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops
  *  des autres crochets du walker ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
@@ -124,11 +140,13 @@ export const effetsDeSortSchema = mecaniqueDe({
   teleportations: 'admis',
   rebonds: 'admis',
   dureeDeLaSource: 'admis',
+  repartitions: 'admis',
 }).flow
   .superRefine((v, ctx) => {
     if (!isFlowNode(v)) return;
     refuserLesOpsDuLancerHorsDuLanceur(v, ctx);
     refuserLeGabaritHorsDUneSource(v, ctx);
+    refuserLaRepartitionHorsDuLancer(v, ctx);
   });
 
 // ── Options de Surincantation. LDB 47 l.17 ──────────────────────────────────────────────────────────────────────────

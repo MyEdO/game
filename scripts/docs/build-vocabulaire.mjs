@@ -19,8 +19,8 @@ import {
   OP_DEFS,
   REGIMES_DU_MONDE,
   conditionSchema,
-  flowSchema,
 } from '../../src/data/schemas/grammaire/mecanique.ts'
+import { effetsDeSortSchema } from '../../src/data/schemas/grammaire/sort.ts'
 import {
   estNomDAttaqueGratuite, estNomDAttaquesSubies, estNomDeMarqueurDeCombat, estNomDeZone, estNomDOpDesHerosVises, estNomDOpDifferee,
   estNomDOpDuGroupe, estNomDOpDuNavire,
@@ -238,7 +238,8 @@ function rendu() {
   if (!opRows.length) throw new Error(`${TOOL} — charges de GameOp introuvables dans ${MECA_SRC}`)
   const opRawCount = opRows.reduce((compte, r) => compte + r.fieldGroups.length, 0)
   const conditions = lireBranches(conditionSchema, 'kind')
-  const flows = lireBranches(flowSchema, 'kind')
+  // Les effets d'un sort : la seule famille qui admet chaque forme.
+  const flows = lireBranches(effetsDeSortSchema, 'kind')
   const ops = loadSource(OPS_SRC)
   const meca = loadSource(MECA_SRC)
 

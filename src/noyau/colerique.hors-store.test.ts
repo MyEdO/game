@@ -34,8 +34,8 @@ import { drFixe } from '../engine/tests.testkit';
 const SOURCE = { kind: 'sort', id: 'colerique' } as const;
 const HEURE = 60;
 
-/** Ce que tranche le joueur : le palier (Haine, Animosité), la personne, le dé du Test de Calme. */
-interface Gestes { haine?: boolean; animosite?: boolean; personne?: string; calme?: number }
+/** Ce que tranche le joueur : le sentiment, la personne, le dé du Test de Calme. */
+interface Gestes { sentiment?: 'haine' | 'animosite' | 'prejuge'; personne?: string; calme?: number }
 
 function reussirLIncantation(banc: Banc, dr: number): void {
   if (!banc.getState().pendingCast!.result) banc.getState().jetLancer('incantation');
@@ -53,7 +53,6 @@ function reussirLIncantation(banc: Banc, dr: number): void {
 /** L'incantation ouverte réussit à `dr` DR, le surplus au-delà du NI 2 allé au plus haut palier (LDB 47 l.17), puis la cascade se joue selon `gestes` ; rend ses étapes. */
 function reussirEtJouer(banc: Banc, dr: number, gestes: Gestes = {}): CascadeStep[] {
   reussirLIncantation(banc, dr);
-  const oui = (v: boolean | undefined) => (v ? 'oui' : 'non');
   return draineEtapes(banc.getState, 20, (e) => (e.kind === 'testDeclenche' ? gestes.calme : undefined), (e) => {
     if (e.kind === 'personneChoisie') {
       if (gestes.personne === undefined) return undefined;
@@ -61,8 +60,9 @@ function reussirEtJouer(banc: Banc, dr: number, gestes: Gestes = {}): CascadeSte
       if (!option) throw new Error(`Personne non offerte : ${gestes.personne}`);
       return option.key;
     }
-    if (e.kind !== 'choixDeclenche') return undefined;
-    return e.label?.includes('Haine') ? oui(gestes.haine) : oui(gestes.animosite);
+    if (e.kind !== 'choixDeclenche' || !gestes.sentiment) return undefined;
+    expect(e.options?.map((o) => o.key)).toContain(gestes.sentiment);
+    return gestes.sentiment;
   });
 }
 
@@ -70,7 +70,7 @@ const genres = (vues: CascadeStep[]) => vues.map((v) => v.kind);
 const bfm = (lanceur: Combatant) => resolveFormula({ bonusOf: 'force-mentale' }, lanceur, desDuTest);
 /** Les Traits accordés par Colérique, et l'échéance de leur effet porteur. */
 const accordes = (c: Combatant) => ({
-  traits: (c.psychTraits ?? []).filter((p) => p.src?.id === SOURCE.id),
+  traits: (c.psychTraits ?? []).flatMap((p) => (p.src?.id === SOURCE.id ? [{ ...p, src: { kind: p.src.kind, id: p.src.id } }] : [])),
   echeances: (c.activeEffects ?? []).filter((e) => e.grantedPsychTrait).map((e) => (e.duration.scale === 'clock' ? e.duration.until : null)),
 });
 
@@ -107,7 +107,8 @@ describe('Colérique hors combat — le lanceur du groupe tranche tout (VDM 10 l
 
   it('DR 6 : l’Animosité se choisit, (BFM) jours', () => {
     const { banc, w, s, p, heros, maintenant } = auCamp();
-    const vues = reussirEtJouer(banc, 6, { animosite: true, personne: p.label, calme: 100 });
+    const vues = reussirEtJouer(banc, 6, { sentiment: 'animosite', personne: p.label, calme: 100 });
+    expect(vues[0].options?.map((o) => o.key)).toEqual(['animosite', 'prejuge']);
     expect(genres(vues)).toEqual(['choixDeclenche', 'personneChoisie', 'testDeclenche']);
     expect(vues[0].actorId).toBe(w.id);
     expect(accordes(heros(s.id))).toEqual({
@@ -116,25 +117,26 @@ describe('Colérique hors combat — le lanceur du groupe tranche tout (VDM 10 l
     });
   });
 
-  it('DR 6, Animosité refusée : le Préjugé reste', () => {
+  it('DR 6 : le Préjugé reste au choix', () => {
     const { banc, s, p, heros } = auCamp();
-    reussirEtJouer(banc, 6, { animosite: false, personne: p.label, calme: 100 });
+    reussirEtJouer(banc, 6, { sentiment: 'prejuge', personne: p.label, calme: 100 });
     expect(accordes(heros(s.id)).traits.map((t) => t.type)).toEqual(['prejuge']);
   });
 
   it('DR 10 : la Haine se choisit, (BFM) semaines', () => {
     const { banc, w, s, p, heros, maintenant } = auCamp();
-    reussirEtJouer(banc, 10, { haine: true, personne: p.label, calme: 100 });
+    reussirEtJouer(banc, 10, { sentiment: 'haine', personne: p.label, calme: 100 });
     expect(accordes(heros(s.id))).toEqual({
       traits: [{ type: 'haine', cible: ciblePsy.individu(p.id), src: SOURCE }],
       echeances: [maintenant + bfm(w) * 8 * MINUTES_PER_DAY],
     });
   });
 
-  it('DR 10, Haine refusée : l’Animosité s’offre encore', () => {
+  it('DR 10 : la Haine, l’Animosité et le Préjugé s’offrent d’un même choix', () => {
     const { banc, s, p, heros } = auCamp();
-    const vues = reussirEtJouer(banc, 10, { haine: false, animosite: true, personne: p.label, calme: 100 });
-    expect(genres(vues)).toEqual(['choixDeclenche', 'choixDeclenche', 'personneChoisie', 'testDeclenche']);
+    const vues = reussirEtJouer(banc, 10, { sentiment: 'animosite', personne: p.label, calme: 100 });
+    expect(vues[0].options?.map((o) => o.key)).toEqual(['haine', 'animosite', 'prejuge']);
+    expect(genres(vues)).toEqual(['choixDeclenche', 'personneChoisie', 'testDeclenche']);
     expect(accordes(heros(s.id)).traits.map((t) => t.type)).toEqual(['animosite']);
   });
 
@@ -172,7 +174,7 @@ describe('Colérique en combat', () => {
   it('un héros vise un Mutant envers un héros : pas d’amis, pas de Test de Calme', () => {
     const { banc, a, e0, e1 } = enCombat('sorcier');
     castSpell(banc.getState, banc.setState, a, e0, 'colerique');
-    const vues = reussirEtJouer(banc, 10, { haine: true, personne: a.label });
+    const vues = reussirEtJouer(banc, 10, { sentiment: 'haine', personne: a.label });
     const designation = vues.find((v) => v.kind === 'personneChoisie')!;
     const defaut = designation.options?.find((o) => o.key === designation.defaultChoice);
     expect(defaut?.label, 'la proposition par défaut est l’allié le plus proche en vue').toBe(e1.label);

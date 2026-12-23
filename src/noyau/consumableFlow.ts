@@ -26,7 +26,7 @@ import { testDeSoinDe } from '../engine/healing';
 import type { RachatPorte } from '../engine/rachat';
 import { ficheDObjetPorte } from '../engine/items';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
-import { executerFlow, optionDOffice, type ArretDeFlow, type Flow as FlowDuMoteur } from '../engine/flowCore';
+import { executerFlow, optionDOffice, repartitionHorsDuLancer, type ArretDeFlow, type Flow as FlowDuMoteur } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import { doseDe, drinkerCtx, sourceDeLUsage, type EtatDeConsommation } from './verdictDeConsommation';
@@ -84,6 +84,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
       return fini;
     },
     choix: (node) => optionDOffice(node.options).flow,
+    repartition: repartitionHorsDuLancer,
     fin: () => undefined,
   });
 }
