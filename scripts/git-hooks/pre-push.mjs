@@ -51,6 +51,7 @@ import {
 } from '../guards/lib/gitPorte.mjs'
 import { DEPOT } from '../guards/lib/ticketsGh.mjs'
 import { croissancesDeLaPlage, raisonDeRefusDePlage } from '../guards/lib/plageStock.mjs'
+import { verdictDePublication } from '../guards/lib/livraison.mjs'
 import { raisonDeRefusDeReclassement } from '../guards/lib/reclassementCss.mjs'
 import { journaliserLeHook } from './journal.mjs'
 
@@ -155,7 +156,11 @@ export async function jugerPush({ cwd, stdin, lireRefs = refsDistantes }) {
     }
 
     if (refDistante === REF_PROTEGEE) refus.push(REFUS_PUSH_VERS_MAIN)
-    else notes.push(`${refDistante} : push libre — c’est la CI de cette branche qui juge le contenu`)
+    else {
+      notes.push(`${refDistante} : push libre — c’est la CI de cette branche qui juge le contenu`)
+      const publication = verdictDePublication(depotDe(cwd), { tete: shaLocal })
+      if (!publication.ok) notes.push(`livraison:plage, que la CI de cette branche joue : ${publication.texte}`)
+    }
   }
 
   return { refus, notes }
