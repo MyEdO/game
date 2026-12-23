@@ -4,7 +4,8 @@
  * (`lecteurDe`, `references.ts`), au `cat` reçu en dernier paramètre ; dans un raffinement, ce `cat` est celui de
  * `lire.catalogueLu(…)`. #5256
  */
-import { entreeDe, fichierDuDataset, type Catalogue } from './catalogue';
+import { carriereOfferte } from './carrieresAleatoires';
+import { collectionDuCatalogue, entreeDe, fichierDuDataset, type Catalogue } from './catalogue';
 import { groupeLuSous } from './objets';
 import { lecteurDe } from './references';
 import { lecturesDesIds, memeSpecialisation, refCouvre, type RefASpecialisation, type RefusDeSpec, type SousListe, type TypeEntite } from '../grammaire/ref';
@@ -46,13 +47,14 @@ const sourceDeGroupes = (src: SpecsSource | undefined): boolean =>
   !!src && sourceAuCatalogue(src) && lireCleDEspace(SOURCES_DE_SPECS[src].univers).fichier === fichierDuDataset('weaponGroups');
 
 /** Le POOL de spécialisations d'une Compétence ou d'un Talent sous `cat` : celui de sa `specsSource` (`LDB 09 l.40`),
- *  sans le Groupe qui se lit sous un autre (`groupeLuSous`), aucun pour une source de lieux, dont le sujet se pose en
+ *  sans le Groupe qui se lit sous un autre (`groupeLuSous`), les Carrières offertes (`carriereOfferte`), aucun pour une source de lieux, dont le sujet se pose en
  *  jeu, sinon ses entrées `specs[]` sans `pool: false`. CRB 020 l.169 ; #6163 */
 export function poolDeSpecs(def: { readonly specsSource?: SpecsSource; readonly specs?: readonly { readonly id: string; readonly pool?: boolean }[] }, cat: Catalogue): string[] {
   if (!def.specsSource) return (def.specs ?? []).filter((e) => e.pool !== false).map((e) => e.id);
   if (!sourceAuCatalogue(def.specsSource)) return [];
   const source: { readonly univers: string; readonly pool?: string } = SOURCES_DE_SPECS[def.specsSource];
   const pool = [...(idsDeLEspaceSous(source.pool ?? source.univers, cat) ?? [])];
+  if (def.specsSource === 'careers') return collectionDuCatalogue('careers', cat).flatMap((c) => (carriereOfferte(c, cat) ? [c.id] : []));
   return sourceDeGroupes(def.specsSource) ? pool.filter((id) => groupeLuSous(id, cat) === id) : pool;
 }
 

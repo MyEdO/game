@@ -95,7 +95,7 @@ export function evaluer<J>(
   if ('paDuBouclier' in f) return ref.paDuBouclier?.() ?? 0;
   if ('mouvement' in f) return ref.mouvement?.() ?? 0;
   if ('cransSousLaTaille' in f) return ref.cransSousLaTaille?.(f.cransSousLaTaille) ?? 0;
-  if ('tailleDuLieu' in f) return 0;
+  if ('tailleDuLieu' in f || 'mise' in f) return 0;
   if ('standing' in f) return ref.standing?.() ?? 0;
   if ('surLaCible' in f) return evaluer((f as { surLaCible: FormuleDe<J> }).surLaCible, ref.cible ?? cibleNonLiee(), jet, indice, stacks, gap, woundsDealt, cat);
   if ('rule' in f) { const v = regleActive(f.rule, cat); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }

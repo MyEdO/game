@@ -17,6 +17,7 @@ import {
   CADRE,
   carnetEnVue,
   type GainDAmbition,
+  texteDuGain,
   LARGEUR_DU_SYMBOLE,
   DECOR_DU_PLAN_VIDE,
   EMPRISE_ENTIERE,
@@ -80,7 +81,7 @@ import {
   type EntreeDuDataset,
   RYTHME_DES_ACTIVITES,
   type Catalogue,
-  pursuitOf, enCourse, roleDansLaPoursuite,
+  pursuitOf, enCourse, roleDansLaPoursuite, courseEnPointsOf, ecartAuPlusProche, type CourseEnPoints,
   taverneEnVue,
   fromBrass,
   totalDesBourses,
@@ -114,6 +115,7 @@ import {
   nomEnVue,
   porteurEnVue,
   refusDuSiege,
+  renvoiDeLArticle,
   renvoyable,
   distanceEnMots,
   echelleDe,
@@ -202,7 +204,6 @@ import { apercuDuRenvoyable } from './ficheDePnj';
 import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
 import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
-import { zonesDeLaSeance, type ZonesDeLaSeance } from './seance';
 import type { RosterMontre } from './roster';
 import {
   avecCout,
@@ -273,7 +274,7 @@ import { fermetureDuCompendium, zonesDeConsultation, type ZonesDuCompendium } fr
  * porte d'abord ce refus, celui que son clic dit (`refusDuSiege`), et un choix dont le siège refuse toutes les valeurs
  * le porte aussi.
  */
-export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesDeLaPartie, Partial<ZonesDeLaSeance>, Partial<ZonesDuChapitre>, Partial<ZonesDuCompendium> {
+export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesDeLaPartie, Partial<ZonesDuChapitre>, Partial<ZonesDuCompendium> {
   /** le titre de la fenêtre qui tient la main. */
   'fenetre.titre': Ligne[];
   /** l'étape de séquence quand elle n'est pas le titre, et le nom de qui tient la main quand aucun jet du corps ne
@@ -687,6 +688,25 @@ function surLesCartes(etat: Jeu & { readonly catalogue?: Catalogue }, p: Project
   return { restants, parHeros };
 }
 
+/** Les noms d'un camp, chaque homonyme compté une fois. */
+const nomsRegroupes = (noms: readonly string[]): string => noms.flatMap((n, k) => {
+  const memes = noms.filter((m) => m === n).length;
+  return noms.indexOf(n) === k ? [memes > 1 ? t('ecran.arrivee.plusieurs', { nom: n, n: memes }) : n] : [];
+}).join(', ');
+
+/** L'écart de chaque poursuivi d'une poursuite complexe à ceux qui le chassent encore. AA 10 l.310, l.346 */
+function ecartsDesPoursuivis(etat: Jeu, course: CourseEnPoints): Element[] {
+  const fuit = roleDansLaPoursuite(etat, course) === 'fleeing';
+  const chasseurs = enCourse(etat, course, 'pursuing');
+  return enCourse(etat, course, 'fleeing').map(({ id, label }) => ({
+    ...jauge(`poursuite/terre/${id}`, label, [Math.max(0, Math.min(course.evasion, ecartAuPlusProche(course, id))), course.evasion]),
+    course: {
+      role: t('pursuit.poursuivant'), nom: nomsRegroupes(chasseurs.filter((c) => !course.depasses[c.id]?.includes(id)).map((c) => c.label)),
+      issues: fuit ? [t('pursuit.rattrapes'), t('pursuit.semes')] as const : [t('pursuit.rejointe'), t('pursuit.echappee')] as const,
+    },
+  }));
+}
+
 // Seule la distance publique est projetée. Les tests adverses restent ceux de la cascade.
 function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
   if (cle !== 'cascade' && cle !== 'voyage') return [];
@@ -694,15 +714,13 @@ function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
   if (mer?.kind === 'poursuite') {
     return [{ ...jauge('poursuite/mer', mer.label, [mer.distance, mer.escapeAt]), course: { role: t('pursuit.poursuivant'), nom: mer.label, issues: [t('pursuit.abordage'), t('pursuit.semes')] } }];
   }
+  const enPoints = courseEnPointsOf(etat);
+  if (enPoints) return ecartsDesPoursuivis(etat, enPoints);
   const course = pursuitOf(etat);
   if (!course) return [];
   const role = roleDansLaPoursuite(etat, course);
   const fuit = role === 'fleeing';
-  const noms = enCourse(etat, fuit ? course.poursuivants : course.fuyards, fuit ? 'pursuing' : 'fleeing', course.skill).map((c) => c.label);
-  const nom = noms.flatMap((n, k) => {
-    const memes = noms.filter((m) => m === n).length;
-    return noms.indexOf(n) === k ? [memes > 1 ? t('ecran.arrivee.plusieurs', { nom: n, n: memes }) : n] : [];
-  }).join(', ');
+  const nom = nomsRegroupes(enCourse(etat, course, fuit ? 'pursuing' : 'fleeing').map((c) => c.label));
   return [{
     ...jauge('poursuite/terre', t('step.manche', { n: String(course.manche), quoi: t(fuit ? 'pursuit.openFleeing' : 'pursuit.openPursuing') }), [course.distance, course.escapeAt]),
     course: { role: t(fuit ? 'pursuit.poursuivant' : 'pursuit.proie'), nom, issues: fuit ? [t('pursuit.rattrapes'), t('pursuit.semes')] : [t('pursuit.rejointe'), t('pursuit.echappee')] },
@@ -961,6 +979,7 @@ function herosDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pr
     ...(itl.regional ? [ligne('repit/regional', t('ecran.repit.regional', { evenement: itl.regional.nom }))] : []),
     ...(itl.gaspille ? [ligne('repit/cloture', t('ecran.repit.cloture', { montant: formatMoney(itl.gaspille) }), 'alerte')] : []),
     ...itl.entretiensManques.map((e, i) => ligne(`repit/entretien/${i}`, t('ecran.repit.entretien', e), 'alerte')),
+    ...itl.dettes.map((d, i) => ligne(`repit/dette/${i}`, t(!d.payee ? 'ecran.repit.detteEntiere' : d.reste ? 'ecran.repit.detteDue' : 'ecran.repit.dettePayee', { nom: d.nom, payee: formatMoney(d.payee ?? fromBrass(0)), reste: formatMoney(d.reste ?? fromBrass(0)) }), d.reste ? 'alerte' : 'neutre')),
     ...itl.quotas.map((q, i) => ligne(`repit/quota/${i}`, t(q.paye ? 'ecran.repit.quotaPaye' : 'ecran.repit.quotaDu', { nom: q.nom, sorte: q.sorte, montant: formatMoney(q.montant) }), q.paye ? 'neutre' : 'alerte')),
     ...(itl.achats ?? []).map((g) => boutonDuNoyau(`repit/achats/${g.id}`, g, cat)),
     ...itl.heros.map((h): Entite => ({
@@ -1315,26 +1334,26 @@ function echoppe(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection):
   const m = p.marchand;
   if (!m) return [];
   const cat = catalogueDu(etat);
-  const apercu = (nom: string, id: string | null) => apercuDuRenvoyable(renvoyable('trappings', id ?? undefined, nom, cat), cat);
+  const apercuDeLArticle = (nom: string, id: string) => apercuDuRenvoyable(renvoiDeLArticle(id, nom, cat), cat);
   return [
     puce('bourse', t('ecran.bourse'), formatMoney(m.bourse)),
     ...m.etal.map((f): Entite => ({
       type: 'entite', id: `etal/${f.id}`, ton: 'neutre', nom: f.nom,
       elements: f.articles.map((a) => {
         const nom = a.recoursDeGuilde ? t('mf.guildeArticleARechercher', { article: a.nom }) : a.nom;
-        return { ...boutonDeGeste(a.id, avecCout(nom, a.prix && { prix: a.prix }), a.ajouter.geste, humanizeRefus(a.ajouter.refus, cat), a.auPanier > 0), apercu: apercu(a.nom, a.id) };
+        return { ...boutonDeGeste(a.id, avecCout(nom, a.prix && { prix: a.prix }), a.ajouter.geste, humanizeRefus(a.ajouter.refus, cat), a.auPanier > 0), apercu: apercuDeLArticle(a.nom, a.id) };
       }),
     })),
     {
       type: 'entite', id: 'panier', ton: 'neutre', nom: t('ecran.echoppe.panier'),
       elements: [
-        ...m.panier.lignes.map((l) => ({ ...boutonDeGeste(l.id, avecCout(t('ecran.echoppe.ligne', { nom: l.nom, qty: l.qty }), l.sousTotal && { prix: l.sousTotal }), l.oter, null), apercu: apercu(l.nom, l.id) })),
+        ...m.panier.lignes.map((l) => ({ ...boutonDeGeste(l.id, avecCout(t('ecran.echoppe.ligne', { nom: l.nom, qty: l.qty }), l.sousTotal && { prix: l.sousTotal }), l.oter, null), apercu: apercuDeLArticle(l.nom, l.id) })),
         boutonDeGeste('payer', t('ecran.echoppe.payer', { total: formatMoney(m.panier.total) }), m.panier.payer.geste, humanizeRefus(m.panier.payer.refus, cat)),
       ],
     },
     ...m.vente.heros.map((h): Entite => ({
       type: 'entite', id: `vente/${h.id}`, ton: 'neutre', nom: h.nom,
-      elements: h.possessions.map((o) => ({ ...boutonDeGeste(o.uid, o.nombre > 1 ? t('ecran.echoppe.pareilles', { nom: o.nom, qty: o.nombre, prix: formatMoney(o.gain) }) : avecCout(o.nom, { prix: o.gain }), o.basculer, humanizeRefus(o.refus, cat), o.auLot), apercu: apercu(o.nom, o.objet) })),
+      elements: h.possessions.map((o) => ({ ...boutonDeGeste(o.uid, o.nombre > 1 ? t('ecran.echoppe.pareilles', { nom: o.nom, qty: o.nombre, prix: formatMoney(o.gain) }) : avecCout(o.nom, { prix: o.gain }), o.basculer, humanizeRefus(o.refus, cat), o.auLot), apercu: apercuDuRenvoyable(renvoyable('trappings', o.objet ?? undefined, o.nom, cat), cat) })),
     })),
     boutonDeGeste('vendre', t('ecran.echoppe.vendre', { total: formatMoney(m.vente.total) }), m.vente.vendre.geste, humanizeRefus(m.vente.vendre.refus, cat)),
   ];
@@ -2235,31 +2254,41 @@ export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: 
  * nommé par son titre : son récit, son poseur, son montant, son échéance au jour impérial et les jours qui restent avant
  * elle, son état, puis le lieu que vise sa condition de solde) et chaque Ambition (`ambition/<id>/<porteur>`, son porteur, ce
  * qu'elle rapporte, ses étapes `etape/<id>`, franchies dites) du groupe ; puis le choix d'une Ambition à chaque
- * emplacement libre (`choix/<emplacement>`, ce qu'elle rapporte, chaque offerte avec son récit, ses étapes et le geste
+ * emplacement libre (`choix/<héros>/<place>`, `choix/<place>` pour le groupe, ce que toutes les offertes rapportent, ou chacune le sien s'il diffère, ce qu'une de plus coûte, chaque offerte avec son récit, ses étapes et le geste
  * `choisir`), celui d'un emplacement tenu dans l'Ambition qu'il tient, ou la raison qui la garde (`refus`) ; le carnet a
  * un titre dès qu'il a l'un ou l'autre. MyEdO/game#4411 ; MyEdO/game#7024 ; MyEdO/game#7315 */
 function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.affaires' | 'carnet.documents'> {
   const { affaires, objectifs, choix } = carnetEnVue(etat);
   const cat = catalogueDu(etat);
-  const gain = (g: GainDAmbition) => ('px' in g ? t('carnet.gain.px', { n: g.px }) : t('carnet.gain.destin', { n: g.destin, s: pluriel(g.destin) }));
+  const gains = (id: string, libelle: string, tous: readonly GainDAmbition[]) => (tous.length ? [puce(id, libelle, tous.map(texteDuGain).join(' · '))] : []);
+  const nomDuChoix = ({ heros, place, seule }: (typeof choix)[number]): string => {
+    const deNom = heros && deElide(heros.nom.split(' ')[0]);
+    if (seule) return deNom === undefined ? t('carnet.choix.groupe') : t('carnet.choix.heros', { deNom });
+    return deNom === undefined ? place.nom : t('carnet.choix.heros.place', { place: place.nom, deNom });
+  };
   /** Deux héros tiennent la même Ambition, chacun sous son id. */
   const idDAmbition = (id: string, porteur: string | undefined) => ['ambition', id, ...(porteur ? [porteur] : [])].join('/');
-  const choixEnElement = (c: (typeof choix)[number]): Entite => ({
-    type: 'entite', id: `choix/${c.id}`, ton: 'neutre',
-    nom: c.heros ? t('carnet.choix.heros', { deNom: deElide(c.heros.nom.split(' ')[0]) }) : t('carnet.choix.groupe'),
-    elements: [
-      ...(c.recompenses.progres ? [puce('progres', t('carnet.progres'), gain(c.recompenses.progres))] : []),
-      ...(c.recompenses.accomplissement ? [puce('accomplissement', t('carnet.accomplissement'), gain(c.recompenses.accomplissement))] : []),
-      ...c.offertes.map((o): Entite => ({
-        type: 'entite', id: idDAmbition(o.ambition.id, c.heros?.id), nom: o.ambition.nom, ton: 'neutre',
-        elements: [
-          ligne('recit', o.recit),
-          boutonDeGeste('choisir', t('carnet.choisir'), o.choisir, null),
-          ...o.etapes.map((e): Entite => ({ type: 'entite', id: `etape/${e.id}`, nom: e.nom, ton: 'neutre', elements: [] })),
-        ],
-      })),
-    ],
-  });
+  const choixEnElement = (c: (typeof choix)[number]): Entite => {
+    const rapports = c.offertes.map(({ recompenses }) => [...gains('progres', t('carnet.progres'), recompenses.progres), ...gains('accomplissement', t('carnet.accomplissement'), recompenses.accomplissement)]);
+    const commun = rapports.every((r) => JSON.stringify(r) === JSON.stringify(rapports[0]));
+    return {
+      type: 'entite', id: ['choix', ...(c.heros ? [c.heros.id] : []), c.place.id].join('/'), ton: 'neutre',
+      nom: nomDuChoix(c),
+      elements: [
+        ...(commun ? rapports[0] : []),
+        ...(c.prochaine ? [puce('cout', t('carnet.cout'), t('carnet.cout.chance', { n: c.prochaine, s: pluriel(c.prochaine) }))] : []),
+        ...c.offertes.map((o, k): Entite => ({
+          type: 'entite', id: idDAmbition(o.ambition.id, c.heros?.id), nom: o.ambition.nom, ton: 'neutre',
+          elements: [
+            ...(commun ? [] : rapports[k]),
+            ligne('recit', o.recit),
+            boutonDeGeste('choisir', t('carnet.choisir'), o.choisir, null),
+            ...o.etapes.map((e): Entite => ({ type: 'entite', id: `etape/${e.id}`, nom: e.nom, ton: 'neutre', elements: [] })),
+          ],
+        })),
+      ],
+    };
+  };
   /** Ce que l'emplacement de l'Ambition tenue `id` par `porteur` lui ajoute : la raison qui la garde, ou de quoi changer. */
   const changer = (id: string, porteur: string | undefined): Element[] => {
     const c = choix.find((x) => x.tenue === id && x.heros?.id === porteur);
@@ -2285,7 +2314,7 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
       type: 'entite', id: idDAmbition(o.ambition.id, o.porteur?.id), nom: o.ambition.nom, ton: 'neutre',
       elements: [
         ...(o.porteur ? [puce('porteur', t('carnet.porteur'), o.porteur.nom)] : []),
-        ...(o.recompenses.accomplissement ? [puce('accomplissement', t(o.accomplie && o.recompenses.auSolde ? 'carnet.recompenseRecue' : 'carnet.accomplissement'), gain(o.recompenses.accomplissement))] : []),
+        ...gains('accomplissement', t(o.accomplie ? 'carnet.recompenseRecue' : 'carnet.accomplissement'), o.recompenses.accomplissement),
         ...(o.accomplie ? [puce('accomplie', t('carnet.accomplie'), null)] : []),
         ...changer(o.ambition.id, o.porteur?.id),
         ...o.etapes.map(({ etape, franchie }): Entite => ({
@@ -2367,7 +2396,6 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     })),
     ...zonesDuDialogue(p, fenetre !== null, cat),
     ...zonesDuCarnet(etat),
-    ...zonesDeLaSeance(etat),
     ...zonesDuChapitre(etat, fenetreDuJeu(etat)?.cle),
     'groupe.heros': c ? [] : herosDuGroupe(etat, roster, fiche, gestesSurLesCartes, jetsSurLesCartes, !!p.carte),
     ...zonesDeLaFiche(etat, fiche),

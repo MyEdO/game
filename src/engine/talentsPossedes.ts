@@ -11,7 +11,7 @@ import { indiceSurLeProfil } from './formule';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { passifsDesObjetsPortes } from './passifsDObjet';
 import { sourceSuspended, effetsAgissants } from './suspension';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet, TestVise } from '../data/schemas/grammaire/mecanique';
 import type { Condition } from './flowCore';
 import type { MenaceId } from './menace';
 import { DIFFICULTY_LADDER } from './tests';
@@ -133,6 +133,19 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
     });
 }
 
+/** Le Test visé `m` couvre-t-il le Test joué `q` ? `voulue` : la spécialisation demandée, celle que `m` nomme par défaut.
+ *  CRB 021 l.105, l.366, l.612 */
+export function viseLeTest(m: TestVise, q: SujetDeLaLigneTests, voulue: string | undefined = m.skill?.spec): boolean {
+  if (m.skill) {
+    if (m.skill.id !== q.skill?.id) return false;
+    const meme = voulue === q.skill.spec;
+    if (m.sauf ? meme : voulue != null && !meme) return false;
+  }
+  if (m.characteristic && m.characteristic !== q.characteristic) return false;
+  if (m.menace && m.menace !== q.menace) return false;
+  return !m.contexte || m.contexte === q.contexte;
+}
+
 /** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :
  *  `talentTestSLBonus`, `sourcesDAvantage` et `talentQuiDispense` le lisent. `whenHolds` évalue la Condition `when`, que le moteur ne résout
  *  pas (règle 3 d'AGENTS.md). `c` porte le Talent `t`, dont il compte l'usage de séance (`apresLUsage`).
@@ -143,16 +156,8 @@ export function matchApplies(
 ): boolean {
   if (m.manual) return false;
   if (m.apresLUsage && usagesDeSeancePris(c, { id: t.talentId, spec: t.spec }) === 0) return false;
-  if (m.skill) {
-    if (m.skill.id !== q.skill?.id) return false;
-    const voulue = m.specFromInstance ? t.spec : m.skill.spec;
-    const meme = voulue === q.skill.spec;
-    if (m.sauf ? meme : voulue != null && !meme) return false;
-  }
-  if (m.characteristic && m.characteristic !== q.characteristic) return false;
-  if (m.menace && m.menace !== q.menace) return false;
   if (m.menaceDeLInstance && (q.menace === undefined || t.spec !== q.menace)) return false;
-  if (m.contexte && m.contexte !== q.contexte) return false;
+  if (!viseLeTest(m, q, m.specFromInstance ? t.spec : m.skill?.spec)) return false;
   return m.when ? whenHolds(m.when) : true;
 }
 

@@ -24,7 +24,7 @@ export const TEINTE = 'aethyrique';
 
 /** La Lame aethyrique : l'épée teinte tenue, les brassards portés. */
 function lameAethyrique(idNeuf: FabriqueDId): Combatant {
-  const h = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'agitateur', label: 'Lame aethyrique', motivation: 'Test', seed: 3456, id: 'lame-aethyrique' });
+  const h = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'agitateur', label: 'Lame aethyrique', seed: 3456, id: 'lame-aethyrique' });
   const porte = (id: string) => {
     const it = itemFromTrappingById(id, idNeuf)!;
     it.equipped = true;

@@ -35,7 +35,7 @@ const apprend = (c: Combatant, id: string, spec?: string): void => {
 /** Trois aérostiers, dont `pilotes` savent la Voile (Aéronef) et le Savoir (Ingénierie). */
 function equipage(pilotes: number): Combatant[] {
   return ['Anton', 'Berta', 'Clara'].map((label, i) => {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label, motivation: 'x', seed: 20 + i, id: `aero-${i}` });
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label, motivation: 'explorer', seed: 20 + i, id: `aero-${i}` });
     apprend(h, 'perception');
     if (i < pilotes) { apprend(h, 'voile', 'aeronef'); apprend(h, 'savoir', 'ingenierie'); }
     return h;

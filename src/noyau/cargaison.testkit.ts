@@ -3,6 +3,7 @@
  * vente jusqu'à son étape de conclusion, et les fixtures d'un port et d'une halle.
  */
 import type { Jeu } from './etat';
+import { journalDepuis } from './banc.testkit';
 import { refusDuChoix } from './choixDeFenetre';
 import type { FenetreDuMarche } from './cargaison';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
@@ -118,11 +119,11 @@ export function jeterLeMarchandage(get: () => Jeu, d100: number): CascadeStep {
  *  drainée (`reprendre`) ; rend ce que le journal a reçu de sa validation. */
 export function validerLeMarchandage(get: () => Jeu, reprendre: () => void, d100?: number): EntreeDuJournal[] {
   if (d100 !== undefined) jeterLeMarchandage(get, d100);
-  const j0 = get().journal.length;
+  const j0 = get().lignesAuJournal;
   get().jetValider('cascade');
   reprendre();
   draineCascadeDifferee(get, reprendre);
-  return get().journal.slice(j0);
+  return journalDepuis(get(), j0);
 }
 
 /** Le port de test : Taille 10, Richesse 4, sans production. */

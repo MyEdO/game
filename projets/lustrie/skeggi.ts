@@ -99,9 +99,43 @@ const REPONSES: NonNullable<ReglageDuTour['reponses']> = {
  *  MyEdO/game#6501, MyEdO/game#7022, MyEdO/game#7129 */
 const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, rencontres: 'resumees', oubli: 99 };
 
+const surLeHeros = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops } });
+const enchaine = (jours: number) => ({ op: 'emprisonner', geole: 'poste', terme: { jours, puis: [{ op: 'liberer', auTerme: true }] } });
+
+/** La justice de Skeggi, qui n'a ni loi ni procès (Lustria 18 l.5) : un délit Mineur vaut la correction, tout autre la
+ *  confiscation et les chaînes de Chain Rock, un jour pour qui s'y bat bien, sept pour les autres (Lustria 21 l.91-93).
+ *  Valeur d'adaptation MyEdO/game#7651 */
+const JUSTICE_DE_SKEGGI = {
+  'presence-du-guet': { label: 'La présence des Gardes' },
+  interpellation: { label: 'Interpellé par les Gardes' },
+  'sanction-du-guet': { label: 'La sanction des Gardes' },
+  'justice-du-lieu': {
+    label: 'La justice de Skeggi',
+    source: { book: 'lustria', page: 50 },
+    maison: 'Skeggi n’a ni loi ni procès. Un délit Mineur se règle dans la rue, par une correction. Tout autre coûte la bourse, l’objet le plus précieux et les chaînes de Chain Rock : un Test de Corps à corps (Bagarre) contre les autres captifs, réussi, vous y laisse un jour ; manqué, sept jours et une Blessure critique.',
+    entries: [{
+      id: 'devant-les-gardes', min: 1, max: null, label: 'Devant les Gardes', ops: [],
+      consequence: {
+        kind: 'si', condition: { kind: 'casier', gravite: 'modere' },
+        alors: {
+          kind: 'sequence', etapes: [
+            surLeHeros({ op: 'confisquer' }, { op: 'delitSolde', issue: 'coupable' }),
+            {
+              kind: 'test', test: { skill: { id: 'corps-a-corps', spec: 'bagarre' }, difficulty: 'intermediaire' },
+              reussite: surLeHeros(enchaine(1)),
+              echec: surLeHeros({ op: 'blessureCritique', lieu: 'aleatoire' }, enchaine(7)),
+            },
+          ],
+        },
+        sinon: surLeHeros({ op: 'blessureCritique', lieu: 'aleatoire' }, { op: 'delitSolde', issue: 'coupable' }),
+      },
+    }],
+  },
+} as NonNullable<ContenuDUnJeu['composition']['modifications']>['effectTables'];
+
 /** Un héros, aucun contenu de projet, aucune succession de patron, une réserve, où le héros se détache auprès d'une
  *  compagnie (valeur d'adaptation MyEdO/game#7015), une richesse de départ de 20 couronnes
- *  d'or par compagnie (Lustria 18 l.19 ; valeur d'adaptation MyEdO/game#7016), les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, avec le voyage par
+ *  d'or par compagnie (Lustria 18 l.19 ; valeur d'adaptation MyEdO/game#7016), les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e et la justice de Skeggi (`JUSTICE_DE_SKEGGI`), avec le voyage par
  *  Étapes de la jungle (`voyage-etapes`, Lustria 83 l.11), chaque Étape d'une durée de marche (`voyage-etapes-duree`,
  *  MyEdO/game#7014) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu = {
@@ -112,7 +146,7 @@ export const contenu: ContenuDUnJeu = {
   tientUneReserve: true,
   richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: { 'voyage-etapes': true, 'voyage-etapes-duree': true }, coeur: '5e' },
+  composition: { regles: { 'voyage-etapes': true, 'voyage-etapes-duree': true }, coeur: '5e', modifications: { effectTables: JUSTICE_DE_SKEGGI } },
   tailleDuGroupe: 1,
   campagnes: [paquet],
   scenarios: [],

@@ -162,6 +162,8 @@ import type * as croissancesDef from './schemas/defs/croissances';
 import type * as artefactsDef from './schemas/defs/artefacts';
 import type * as jaugesDef from './schemas/defs/jauges';
 import type * as contactsDef from './schemas/defs/contacts';
+import type * as motivationsDef from './schemas/defs/motivations';
+import type * as sortesDAmbitionDef from './schemas/defs/sortesDAmbition';
 import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
 import type * as creatureTemplatesDef from './schemas/defs/creatureTemplates';
 import type * as doctrinesDef from './schemas/defs/doctrines';
@@ -290,6 +292,8 @@ import croissancesJson from './croissances.json';
 import artefactsJson from './artefacts.json';
 import jaugesJson from './jauges.json';
 import contactsJson from './contacts.json';
+import motivationsJson from './motivations.json';
+import sortesDAmbitionJson from './sortesDAmbition.json';
 import plansDeCarriereJson from './plans-de-carriere.json';
 import creatureTemplatesJson from './creatureTemplates.json';
 import doctrinesJson from './doctrines.json';
@@ -462,6 +466,9 @@ const STAKE_ENTRY_POOLS = {
   regles: (id) => regles.some((r) => r.id === id),
   actions: (id) => findActionById(id) !== undefined,
   activities: (id) => ACTIVITIES.some((a) => a.id === id),
+  // L'acte d'une Motivation (`motivations.json`, source `motivation`) : sa fiche porte la règle. LDB 05 l.431-443
+  motivations: (id) => motivations.some((m) => m.id === id),
+  sortesDAmbition: (id) => sortesDAmbition.some((s) => s.id === id),
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
   domains: (id) => findDomainById(id) !== undefined,
   // La COMPÉTENCE testée est le foyer quand le jet n'existe que par elle (cumuler l'Avantage :
@@ -1173,6 +1180,11 @@ export const artefacts = datasetDe<typeof artefactsDef>(artefactsJson);
 export const jauges = datasetDe<typeof jaugesDef>(jaugesJson);
 /** Les sortes de Contact (`contacts.json`, MyEdO/game#7420). */
 export const contacts = datasetDe<typeof contactsDef>(contactsJson);
+
+/** Les Motivations (`motivations.json`). LDB 05 l.431-443 */
+export const motivations = datasetDe<typeof motivationsDef>(motivationsJson);
+/** Les sortes d'Ambition (`sortesDAmbition.json`). LDB 05 l.793-841 ; CRB 017 l.13-25, l.68-70 */
+export const sortesDAmbition = datasetDe<typeof sortesDAmbitionDef>(sortesDAmbitionJson);
 /** Un plan de carrière d'archétype (`plans-de-carriere.json`, #5600). */
 export type PlanDeCarriere = EntreeDe<typeof plansDeCarriereDef>;
 /** Les plans de carrière d'archétype (`plans-de-carriere.json`, #5600). */

@@ -1762,6 +1762,54 @@ const CODEX_SPECS = {
       }, cat);
     }),
   },
+  motivations: {
+    label: 'codex.fiche.motivations', genre: 'codex.genre.motivations', group: 'personnage',
+    // Les actes où le jeu la reconnaît et ce que chacun rend (la règle `motivation`), puis ce qui la nomme. LDB 17 l.79-83
+    build: (bibliotheque, cat) => {
+      const regle = entreeDe('regles', 'motivation', cat)?.acteReconnu;
+      return collectionDuCatalogue('motivations', cat).map((m) => depuisEnveloppe(m, {
+        sections: sections({
+          title: tr('codex.fiche.actesReconnus'),
+          rows: regle ? [
+            ...m.reconnue.map((acte) => ({ t: 'kv' as const, k: acte.label, v: tr(acte.parLieu ? 'codex.fiche.acteReconnuParLieu' : 'codex.fiche.acteReconnu', { n: regle.determination }) })),
+            idRefRow('regles', 'motivation', undefined, undefined, cat),
+          ] : [],
+        }, ...reverseSections('motivations', m.id, bibliotheque, cat)),
+      }, cat));
+    },
+  },
+  sortesDAmbition: {
+    label: 'codex.fiche.sortesDAmbition', genre: 'codex.genre.sortesDAmbition', group: 'personnage',
+    // Qui la porte, sa place, son Trait et ce qu'elle rapporte sous le cœur de la partie. LDB 05 l.793-841 ;
+    // CRB 017 l.13-25, l.68-70 ; DPG 22 l.7-67
+    build: (bibliotheque, cat) => collectionDuCatalogue('sortesDAmbition', cat).map((s) => {
+      const c = s.coeurs[coeurDeLaPartie(cat)];
+      return depuisEnveloppe(s, {
+        meta: facts(
+          fact(tr('codex.fiche.ambition.porteur'), c?.when && humanizeCondition(c.when, ETATS_DU_CODEX, false, cat)),
+          fact(tr('codex.fiche.ambition.auDepart'), c?.places?.auDepart),
+          fact(tr('codex.fiche.ambition.parSeance'), c?.places?.parSeance),
+          fact(tr('codex.fiche.ambition.auDela'), c?.places?.auDela === undefined ? undefined : tr('carnet.cout.chance', { n: c.places.auDela, s: pluriel(c.places.auDela) })),
+          fact(tr('codex.fiche.ambition.retraite'), c?.retraite && tr('codex.fiche.ambition.retraite.valeur')),
+          fact(tr('codex.fiche.ambition.retenueAuDeces'), c?.retenueAuDeces === undefined ? undefined : tr('codex.fiche.ambition.retenueAuDeces.valeur', { px: c.retenueAuDeces })),
+        ),
+        sections: sections({
+          title: tr('codex.fiche.rapporte'),
+          rows: c ? [
+            ...(c.auProgres ? [{ t: 'sub' as const, label: tr('carnet.progres') }, ...opRows(c.auProgres, undefined, cat)] : []),
+            { t: 'sub' as const, label: tr('carnet.accomplissement') }, ...opRows(c.auSolde, undefined, cat),
+          ] : [],
+        }, {
+          title: tr('codex.fiche.ambition.tantQuElleCourt'),
+          rows: c ? [
+            ...(c.tantQuElleCourt ? [idRefRow('psychologies', c.tantQuElleCourt.trait.id, undefined, undefined, cat)] : []),
+            ...(c.aLaPlaceDe ? [{ t: 'sub' as const, label: tr('codex.fiche.aLaPlaceDe') }, idRefRow('sortesDAmbition', c.aLaPlaceDe.id, undefined, undefined, cat)] : []),
+            ...(c.exclusiveDe ? [{ t: 'sub' as const, label: tr('codex.fiche.ambition.jamaisAvec') }, ...c.exclusiveDe.map((id) => idRefRow('sortesDAmbition', id, undefined, undefined, cat))] : []),
+          ] : [],
+        }, ...reverseSections('sortesDAmbition', s.id, bibliotheque, cat)),
+      }, cat);
+    }),
+  },
   skills: {
     label: 'codex.fiche.competences', genre: 'codex.genre.competences', group: 'competences',
     build: (bibliotheque, cat) => collectionDuCatalogue('skills', cat).map((s) => depuisEnveloppe(s, {
@@ -2444,7 +2492,7 @@ const CODEX_SPECS = {
       const actuelle = garanti(carriereActuelle({ carrieres: p.carrieres }), p.id, 'carrière actuelle du pré-tiré');
       return depuisEnveloppe(p, {
         sub: join(entreeDe('species', p.species.id, cat)?.label ?? p.species.id, careerLabelFor({ career: actuelle.id, appearance: { sex: p.sex } }, cat), tr('codex.fiche.niveau2', { level: actuelle.niveau })),
-        meta: facts(fact(tr('codex.fiche.motivation'), p.motivation)),
+        meta: facts(fact(tr('codex.fiche.motivation'), refLabelAuCatalogue('motivations', { id: p.motivation }, undefined, cat))),
       }, cat);
     }),
   },
@@ -3388,6 +3436,7 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.bornes'), r.kind === 'param' ? tr('codex.fiche.deA', { min: r.min, max: r.max, v: r.step ? tr('codex.fiche.pasDe', { step: r.step }) : '' }) : null),
         fact(tr('codex.fiche.actionAttachee'), r.action ? tr('codex.fiche.si', { label: r.action.label, v: ruleValueLabel(r.action.when) }) : null),
       ),
+      sections: sections(effectsSection(r.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat)),
     }, cat)),
   },
   surincantation: {

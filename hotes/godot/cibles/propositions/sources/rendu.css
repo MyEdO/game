@@ -31,14 +31,9 @@
    sous la croix */
 #affaire>.fond{height:100%;box-sizing:border-box}
 
-/* 2. Gestion, la fin de séance : un feuillet par héros tendu sous le cartouche, le groupe au bas jusqu'à l'action de
-   coin */
-#feuillets{position:absolute}
-#feuillets:has(>.seance-heros){gap:12px}
-
 /* 1. Ouverture : le grand titre à 84 du bord gauche, la colonne des entrées à 88 dessous ; à l'accueil les outils au coin
-   bas-droit, au menu la pastille du système 30 / 23 du coin ; au chapitre le carton, la compagnie au bandeau, ou la fin de
-   séance à 8 du bas tendue de la marge à l'action de coin, les gestes en action de coin */
+   bas-droit, au menu la pastille du système 30 / 23 du coin ; au chapitre le carton, la compagnie au
+   bandeau, les gestes en action de coin */
 
 /* 8. Outil d'édition : l'illustration du document ouvert au rect du plan, sous le plan de travail du kit ; l'esquisse de
    la scène le remplit ; la carte se dessine dans la surface de l'éditeur, à 9 du rect sous le bois du cadre, son plan
