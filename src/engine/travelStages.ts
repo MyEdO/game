@@ -19,6 +19,7 @@ import { ligneDeRegle } from './reglesChiffrees';
 import { estRegleAUneRangee, RANGEES_DE_REGLE, type CodexTarget } from './ruleRefs';
 import { evalCondition, type ConditionCtx } from './flowCore';
 import { slBonus, valeurSansActeur } from './formule';
+import { issueDeMarge } from './issueDeTest';
 import type { GameOp } from './ops';
 
 /** EDOC 08 l.52-59 */
@@ -195,7 +196,7 @@ const rendementDuFourrage = (methode: ForageMethod, cat: Catalogue) =>
 export function forageYield(test: { success: boolean; sl: number }, methode: ForageMethod, cat: Catalogue): number {
   if (!test.success) return 0;
   const { aLaReussite, perSL } = rendementDuFourrage(methode, cat);
-  return aLaReussite + slBonus({ sl: test.sl }, perSL);
+  return aLaReussite + slBonus({ issue: issueDeMarge(test.sl) }, perSL);
 }
 
 /** Ce que rapporte au chasseur un Test réussi de la méthode `methode`, au DR du Test : le `gibier` visé, autant de bêtes que

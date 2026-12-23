@@ -26,6 +26,7 @@ import { estCoqueTerrestre, isVehicle } from '../../engine/coque';
 import { chebyshev } from '../../engine/grid';
 import { verticalTiles } from './relief';
 import { losClear, pointDeVueDe, pointVise } from './lineOfSight';
+import { grilleDesMasses, masseOcculte, solDuRegard } from './opacite';
 import { rectangleDesPontsPoses } from '../../data/schemas/catalogue/poseDesPonts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -215,6 +216,7 @@ export function pairesEnRegard(a: Corps, b: Corps, cat: Catalogue = catalogueDuP
 
 /** Distance horizontale de contact : la plus petite distance de Chebyshev entre une case de chaque empreinte que
  *  nulle arête ne sépare pour le coup (`wallOnSight` sous `areteSepareLeCoupEntre`, à la couche la plus haute des deux) ; `Infinity` s'il n'y en a aucune.
+ *  Au coin de deux cases en diagonale, une masse opaque (`masseOcculte`, au plus haut des deux sols) ferme son contournement comme une arête (#7566).
  *  Une ancre de la scène (`ancreDeLaScene`) n'est séparée de personne par une arête. LDB 13 l.94 ; LDB 13 l.114. */
 function horizontalDeContact(scene: Scene | null, a: Combatant, b: Combatant, aPos: Pt, bPos: Pt, cat: Catalogue): number {
   const an = footprintN(a, cat), bn = footprintN(b, cat);
@@ -222,7 +224,11 @@ function horizontalDeContact(scene: Scene | null, a: Combatant, b: Combatant, aP
   const z = Math.max(aPos.z ?? 0, bPos.z ?? 0);
   let best = Infinity;
   const separe = (ax: number, ay: number, bx: number, by: number) => areteSepareLeCoupEntre(scene, ax, ay, bx, by, z, cat);
-  for (const { ta, tb, d } of pairesDeCases(aPos, an, bPos, bn)) if (d < best && !wallOnSight(scene, ta, tb, z, separe, cat)) best = d;
+  const masses = grilleDesMasses(scene, cat);
+  const sol = solDuRegard(scene, aPos, bPos);
+  const auCoin = (ta: Pt, tb: Pt) => (ax: number, ay: number, bx: number, by: number) =>
+    separe(ax, ay, bx, by) || [[ax, ay], [bx, by]].some(([x, y]) => (x !== ta.x || y !== ta.y) && (x !== tb.x || y !== tb.y) && masseOcculte(masses, y * masses.w + x, sol));
+  for (const { ta, tb, d } of pairesDeCases(aPos, an, bPos, bn)) if (d < best && !wallOnSight(scene, ta, tb, z, d === 1 ? auCoin(ta, tb) : separe, cat)) best = d;
   return best;
 }
 

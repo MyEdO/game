@@ -20,7 +20,7 @@ type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 
 const sort = (id: string, family: Sort['family'], ecole: string, subType: string | null = null, domainId?: Sort['domainId']): Sort => ({
   id, type: 'spells', label: id, family, ecole, subType, domainId,
-  cn: null, range: null, target: null, duration: null, desc: 'Sort de test.', source: SOURCE,
+  cn: family === 'arcane' ? 4 : null, range: null, target: null, duration: null, desc: 'Sort de test.', source: SOURCE,
 });
 
 const talent = (id: string, label: string, castingKind: CastingKind, specsSource?: Talent['specsSource']): Talent => ({

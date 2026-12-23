@@ -18,14 +18,14 @@ import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 
 
 /** SOURCE UNIQUE du `ConditionCtx` de combat : vues des acteurs + l'`OpsCtx` de la touche/du Round (géométrie
- *  d'arène, sl/location/woundsDealt, verdict de Cible en vue…). `target` = le combattant visé ou qui jette
+ *  d'arène, issue/location/woundsDealt, verdict de Cible en vue…). `target` = le combattant visé ou qui jette
  *  (absent hors cible) ; `caster` = le porteur (`ctx.caster`). Toute clé d'`OpsCtx` lue par une Condition
  *  passe ICI, pour toutes les voies (cascade, inline, nœud `si` de `runCombatFlow`). `monde` : la vue du monde que lisent
  *  les Conditions de campagne, dérivée à la première qui la lit. */
 export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, monde?: () => ConditionCtx['monde']): ConditionCtx {
   const cat = catalogueDu(ctx);
   return {
-    flags: {}, gameTime: ctx.now ?? 0, party: c ? [c] : [], sl: ctx.sl,
+    flags: {}, gameTime: ctx.now ?? 0, party: c ? [c] : [], issue: ctx.issue, drDIncantation: ctx.drDIncantation, drDOption: ctx.drDOption,
     location: ctx.location, woundsDealt: ctx.woundsDealt, engagedAdvantageGap: ctx.engagedAdvantageGap, engagedAdvantageLead: ctx.engagedAdvantageLead,
     attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, startleCause: ctx.startleCause,
     foeInLoS: ctx.foeInLoS, hiddenFromFoes: ctx.hiddenFromFoes, engaged: ctx.engaged, nearestFoeDist: ctx.nearestFoeDist, aBougeOuAgi: ctx.aBougeOuAgi, elanEnJeu: ctx.elanEnJeu,
@@ -50,7 +50,7 @@ function vueDeLaCible(vue: ActorView | undefined, blessuresRecues: number | unde
  * Domaine — JAMAIS les sorts, qui passent par `runCastFlow`→`runCombatFlow`) : exécute `sequence`/`effet`/`si`
  * contre une CIBLE (et le lanceur/porteur pour les feuilles `on:'caster'`), accumulant son journal dans
  * des entrées RENDUES, sans `get`/`set`. Couvre la Condition `compare` lue sur `target`/`caster` +
- * `sl`/`location`/`woundsDealt`/`attackKind` du contexte d'incantation.
+ * `issue`/`location`/`woundsDealt`/`attackKind` du contexte d'incantation.
  *
  * GARDE-FOU anti-jet-silencieux (calque `flattenFlow:280`) : un nœud `test` LÈVE — un Test EN COMBAT est
  * interactif/cadence-aware (étape de cascade ou jet inline avec branche honorée), résolu par

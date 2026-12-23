@@ -11,14 +11,14 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (ANGLES, AXES, BRAISES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, autour, barre, cap, cercle,
-                       charbons, cheville, clou, coque, courbee, normales, partage, pave, planche, profilee, rond,
-                       tournee)
+from geometrie import (ANGLES, AXES, BRAISES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, apotheme, autour, barre, bordage,
+                       cap, cercle, charbons, cheville, clou, coque, courbee, normales, partage, pave, planche, profile,
+                       profilee, rond, tournee)
 from gabarit import NOEUD_EMISSIF, VERSANTS
 from maille import poutre, tour
 
 DECORS = ("enclume", "foyer-de-forge", "cuve-brasserie", "marmite", "roue-dentee", "scie-chevalet", "rack-armes",
-          "rack-lances")
+          "rack-lances", "wagonnet-de-mine")
 
 
 def rondin(pieces, p0, p1, rayon, R):
@@ -463,8 +463,71 @@ def presentoir(D, G, pieces, a):
                 haut / 2 * demi_h, haut * D["ARETE"])
 
 
+def wagonnet(D, G, pieces, a):
+    """Un wagonnet de mine d'après `WAGONNET` : caisse de planches, ses cornières et ses ceintures de fer, châssis, roues à
+    boudin sur leurs essieux, anneau d'attelage, bout de voie, charbon jusqu'au-dessus du bord."""
+    W, bois, fer = D["WAGONNET"], pieces[MAT], pieces["fer"]
+    c, (lx, ly, lz) = pave(G.primitives[W["caisse"]])
+    dx, dy = lx / 2 * W["parement"], ly / 2 * W["parement"]
+    epais, arete = ly * W["planche"], ly * W["planche"] * D["ARETE"]
+    fond = c - HAUT * (lz / 2)
+    for cote in COTES:
+        bordage(bois, c + Y * (cote * (dy - epais / 2)), X, HAUT, 2 * dx, lz, epais, W["bords"], D, a)
+        bordage(bois, c + X * (cote * (dx - epais / 2)), Y, HAUT, 2 * (dy - epais), lz, epais, W["bords"], D, a)
+    planche(bois, fond + HAUT * (epais / 2) - X * (dx - epais), fond + HAUT * (epais / 2) + X * (dx - epais), Y, HAUT,
+            dy - epais, epais / 2, arete)
+
+    large, mince = (ly * part for part in W["corniere"])
+    for sx, sy in ANGLES:
+        for angle, dehors, long in ((X * (sx * (dx - large / 2)) + Y * (sy * (dy + mince / 2)), Y, X),
+                                    (X * (sx * (dx + mince / 2)) + Y * (sy * (dy - large / 2)), X, Y)):
+            planche(fer, fond + angle, fond + angle + HAUT * lz, long, dehors, large / 2, mince / 2, mince * D["ARETE"], "fer")
+    for rang in W["ceintures"]:
+        b, (bx, by, bz) = pave(G.primitives[rang])
+        cote = math.copysign(1, b.y)
+        dehors = abs(b.y) + by / 2
+        axe = Vector((b.x, cote * (dy + dehors) / 2, b.z))
+        planche(fer, axe - X * (bx / 2), axe + X * (bx / 2), HAUT, Y, bz / 2, (dehors - dy) / 2, by * D["ARETE"], "fer")
+
+    longeron, haut_l = (ly * part for part in W["longerons"])
+    r_essieu, cotes, boudin = W["roue"]
+    axes = {}
+    for rang in W["roues"]:
+        roue_ = G.primitives[rang]
+        r, _, epaisseur = rond(roue_)
+        dedans = Y * -math.copysign(1, r.y)
+        rayon = apotheme(roue_)
+        tournee(fer, r - dedans * (epaisseur / 2), r + dedans * (epaisseur / 2), *normales(dedans), rayon, boudin, cotes, "fer")
+        axes.setdefault(round(r.x, 6), []).append((r, rayon))
+    for bouts_ in axes.values():
+        (g, rayon), (d, _) = sorted(bouts_, key=lambda b: b[0].y)
+        tournee(fer, g, d, *normales(Y), rayon * r_essieu, CYLINDRE, W["cotes"], "fer")
+    for cote in COTES:
+        axe = Vector((c.x, cote * ly * W["voie"], fond.z - haut_l / 2))
+        planche(bois, axe - X * dx, axe + X * dx, Y, HAUT, longeron / 2, haut_l / 2, haut_l * D["ARETE"])
+        for (g, _), _ in axes.values():
+            planche(bois, Vector((g.x, axe.y, g.z - haut_l / 2)), Vector((g.x, axe.y, fond.z - haut_l / 2)), X, Y, longeron,
+                    longeron / 2 * W["palier"], haut_l * D["ARETE"])
+    r_anneau, fil_anneau = (ly * part for part in W["anneau"])
+    cercle(fer, "y", (c.x + dx + r_anneau * 0.8, c.y, fond.z + r_anneau), r_anneau, fil_anneau, fil_anneau, W["cotes"] * 2, "fer")
+
+    for rang in W["rails"]:
+        profile(fer, G.primitives[rang], "x", POTEAU, "fer")
+    r, (rx, _, rz) = pave(G.primitives[W["rails"][0]])
+    demi_t, haut_t = W["traverse"]
+    for part in W["traverses"]:
+        t = Vector((rx / 2 * part, 0, rz * haut_t / 2))
+        planche(bois, t - Y * abs(r.y), t + Y * abs(r.y), X, HAUT, ly * demi_t, rz * haut_t / 2, rz * D["ARETE"])
+
+    k, (kx, ky, kz) = pave(G.primitives[W["charbon"]])
+    barre(pieces["charbon"], [(k + HAUT * (kz * monte), kx / 2 * part, ky / 2 * part, ky / 2 * coupe)
+                              for monte, part, coupe in W["comble"]], X, Y, "charbon")
+    charbons(pieces["charbon"], k + HAUT * (kz * W["comble"][-1][0]), kx / 2 * W["semis"], ky / 2 * W["semis"], W["blocs"], a,
+             "charbon")
+
+
 BATIR = {"enclume": enclume, "foyer-de-forge": foyer, "cuve-brasserie": cuve, "marmite": marmite, "roue-dentee": roue,
-         "scie-chevalet": scie, "rack-armes": ratelier, "rack-lances": presentoir}
+         "scie-chevalet": scie, "rack-armes": ratelier, "rack-lances": presentoir, "wagonnet-de-mine": wagonnet}
 
 
 def construire(D, id_):

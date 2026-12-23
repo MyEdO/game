@@ -72,7 +72,7 @@ describe('sceneLightSources — la liste UNIQUE que le champ mécanique et le re
   it('c’est bien CETTE liste que le champ de lumière consomme (aucune seconde collecte)', () => {
     const input = { catalogue: CAT, scene: avecBrasero(), battle: null, party: [porteur('h1', 1, 1, true)], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 1, y: 1 }, gameTime: DAY, lightLevel: 0 };
     const attendu = computeLightField(input.scene, 0, sceneLightSources(input, CAT), undefined, undefined, CAT);
-    const { light } = sceneLightField(input, undefined, CAT);
+    const { light } = sceneLightField(input, CAT);
     for (const [x, y] of [[5, 0], [1, 1], [8, 2]]) expect(light.at(x, y)).toBeCloseTo(attendu.at(x, y), 12);
   });
 });
@@ -91,10 +91,10 @@ describe('la vision et la lumière sous deux catalogues privés', () => {
 
     const ferme = { ...entree, catalogue: fermee };
     const ajoure = { ...entree, catalogue: ajouree };
-    expect(sceneLightField(ferme, undefined, fermee).light.at(2, 0)).toBe(0);
+    expect(sceneLightField(ferme, fermee).light.at(2, 0)).toBe(0);
     expect(computeStateVisible(ferme).has(derriere)).toBe(false);
     expect(perceivedTiles(ferme, porteurDeLumiere).has(derriere)).toBe(false);
-    expect(sceneLightField(ajoure, undefined, ajouree).light.at(2, 0)).toBeGreaterThan(0);
+    expect(sceneLightField(ajoure, ajouree).light.at(2, 0)).toBeGreaterThan(0);
     expect(computeStateVisible(ajoure).has(derriere)).toBe(true);
     expect(perceivedTiles(ajoure, porteurDeLumiere).has(derriere)).toBe(true);
     expect(computeStateVisible(ferme).has(derriere)).toBe(false);

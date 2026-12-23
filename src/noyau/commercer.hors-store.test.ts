@@ -45,6 +45,7 @@ import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, enVilleSur, jeu, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
+import { ordreDeLIA } from './tourDeCampagne';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { JeuOuvert } from '../hote/partie';
 import type { GameOp } from '../engine/ops';
@@ -437,9 +438,16 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
     routes: [...carteDuTour.routes, { ...carteDuTour.routes[0], id: 'route-de-la-rive', a: { id: Y }, b: { id: Z } }],
   } as never;
 
+  /** `carteDeLaRive`, le Bourg et le Hameau dans une même ville à plan, la Rive hors d'elle. */
+  const villeDeLaRive: WorldMap = {
+    ...carteDeLaRive,
+    regions: [...villeDuTour.regions!, { id: regionDeTest('campagne'), label: 'Campagne' }],
+    places: [...villeDuTour.places, { ...carteDeLaRive.places[2], region: { id: regionDeTest('campagne') } }],
+  } as never;
+
   function lancer(worldMap: WorldMap = carteDuTour): PartieAuGroupe {
     const scenes = [...worldMap.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
-    return ouvrirLeLancement({ ...ENTREES } as typeof ENTREES, jeuDuCommerce, () => lancementDuProjet({ scenes, worldMap, narratif: { ...emptyNarratif(), ambitions: [GARDER_LE_HAMEAU, ...(worldMap === carteDeLaRive ? [GARDER_LA_RIVE] : [])] } }, [], scenes[0].id, null), () => {});
+    return ouvrirLeLancement({ ...ENTREES } as typeof ENTREES, jeuDuCommerce, () => lancementDuProjet({ scenes, worldMap, narratif: { ...emptyNarratif(), ambitions: [GARDER_LE_HAMEAU, ...(worldMap.places.some((p) => p.id === Z) ? [GARDER_LA_RIVE] : [])] } }, [], scenes[0].id, null), () => {});
   }
   /** Pose les marchands de la guilde au Bourg, à 100 CO chacun, et les vendeurs, sous le profil `profil`, à `depuis`, la
    *  prise chez leur membre. */
@@ -544,8 +552,25 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
         effet({ type: 'ops', on: 'heros', heroId: 'v1', ops: [{ op: 'money', montant: { brass: -1_000_000 } }] });
         if (brass) effet({ type: 'ops', on: 'heros', heroId: 'v1', ops: [{ op: 'money', montant: { brass } }] });
         effet({ type: 'poserAmbition', ambitionId: GARDER_LA_RIVE.id, heroId: 'v1' });
+        expect(ordreDeLIA(o.partie.etat() as never, voyageuse, [X]).ordre, 'l’étal quitté ce tour-ci ne la rappelle pas').toMatchObject({ vers: { lieu: Z } });
         resoudreLeTour(o);
         expect(leFait(o, 'ordre')).toContainEqual(expect.objectContaining({ compagnie: expect.objectContaining({ id: voyageuse }), but: 'defendre', cible: expect.objectContaining({ id: Z }), vers: expect.objectContaining({ id: vers }) }));
+      } finally { o.partie.fermer(); }
+    }
+  }, 60_000);
+
+  it('dans sa ville, elle ne s’équipe pas pour la traverser ; partie par elle vers la Rive, elle achète à l’étal du Bourg avant de quitter la ville (MyEdO/game#7616)', () => {
+    for (const [ambition, arrivee, equipee] of [[GARDER_LE_HAMEAU, Y, false], [GARDER_LA_RIVE, Z, true]] as const) {
+      const o = lancer(villeDeLaRive);
+      try {
+        const voyageuse = poser(o, X, 'prevoyants');
+        const effet = (e: object) => o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: e } } as never);
+        effet({ type: 'ops', on: 'heros', heroId: 'v1', ops: [{ op: 'money', montant: { brass: 24_000 } }] });
+        effet({ type: 'poserAmbition', ambitionId: ambition.id, heroId: 'v1' });
+        const total = orDeLaPartie(o.partie.etat());
+        resoudreLeTour(o);
+        expect(compagnieParId(o.partie.etat(), voyageuse)?.position?.lieu, ambition.id).toBe(arrivee);
+        expect(orDeLaPartie(o.partie.etat()) < total, `${ambition.id} : des vivres payés`).toBe(equipee);
       } finally { o.partie.fermer(); }
     }
   }, 60_000);

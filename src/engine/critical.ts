@@ -1,8 +1,7 @@
 /** LDB 18 l.17+53 ; AA 07 l.36 ; CRB 038 l.45-53 */
-import { d100, d10, rollDice, RNG } from './dice';
+import { d10, rollDice, RNG } from './dice';
 import { findTableEntry, tableOuverte } from './tables';
 import { bonus, effectiveChar } from './characteristics';
-import { hitLocationByShape } from './localisationDuCoup';
 import { brasDeLaMain } from './localisations';
 import { BodyShape, Combatant, FORMES_DE_PERSONNAGE, HitLocation, MAINS } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -22,7 +21,7 @@ import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enj
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import type { CodexTarget } from './ruleRefs';
-import { traumaAvecConvalescence, traumaFicheById, stampCriticalEscalation, fireCritTriggers, type SequelleNeuve } from './trauma';
+import { deDeConvalescence, traumaAvecConvalescence, stampCriticalEscalation, fireCritTriggers, type SequelleNeuve } from './trauma';
 import { poserEnjeu, reecrireFlow, walkFlow, type Flow, type FlowTestNode } from './flowCore';
 import type * as criticalsDef from '../data/schemas/defs/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
@@ -135,21 +134,6 @@ export function findCritEntrySuffered(
     if (entry) return { entry, table: doc.localisation, jeu: doc.jeu };
   }
   return undefined;
-}
-
-/** Localisation d'un Coup Critique : 1d100 lu directement sur le Tableau de Localisation de la forme
- *  du corps (humanoïde p.159 / Localisations Alternatives p.312). */
-export function critLocationRoll(rng: RNG, shape: BodyShape = 'humanoide', cat: Catalogue = catalogueDuProcessus()): HitLocation {
-  return hitLocationByShape(d100(rng), shape, cat);
-}
-
-/** Localisation de la Blessure critique : 1d100 (LDB 18 l.53 ; AA 07 l.32), ou `override` déjà décidée
- *  (LDB 17 l.68 ; #1595 c.6226467544). */
-export function critWoundLocation(
-  rng: RNG, bodyShape: BodyShape = 'humanoide',
-  override: HitLocation | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-): HitLocation {
-  return override ?? critLocationRoll(rng, bodyShape, cat);
 }
 
 /** LDB 18 l.17 ; #1595 c.6222318751. */
@@ -457,7 +441,7 @@ export function resolveCritique(
   // Convalescence de chaque fiche, à la localisation du coup : le 1d10 n'est tiré que pour une fracture, le flux RNG
   // d'un critique sans fracture est inchangé. LDB 18 l.202, l.222
   const traumas = traumaRefs.map((id) =>
-    traumaAvecConvalescence(id, { be, d10: traumaFicheById(id, cat).kind === 'fracture' ? d10(rng) : undefined }, location, cat, jeu === 'crb'));
+    traumaAvecConvalescence(id, { be, d10: deDeConvalescence(id, cat) && d10(rng) }, location, cat, jeu === 'crb'));
   // LDB 18 l.124/171/180/237 ; AA 07 l.129/171/180.
   if (!entry.lethal && entry.amputation) {
     const { flow, timing } = entry.amputation;

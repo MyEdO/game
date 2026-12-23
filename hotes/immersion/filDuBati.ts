@@ -9,6 +9,6 @@ fil.addEventListener?.('message', ({ data }) => {
   const [scene, decors] = data;
   const bati = atelierDuMonde(scene, decors, (part) => repondre({ part }));
   const lots = [...bati.lots, ...bati.portes.flatMap((p) => p.vantail ?? [])];
-  const tampons = lots.flatMap((l) => [l.positions, l.normales, l.couleurs, l.uv, l.indices].map((t) => t.buffer as ArrayBuffer));
+  const tampons = lots.flatMap((l) => [l.positions, l.normales, l.couleurs, l.uv, l.indices, ...(l.usures ? [l.usures] : [])].map((t) => t.buffer as ArrayBuffer));
   repondre({ bati }, [...new Set(tampons)]);
 });

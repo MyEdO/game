@@ -23,6 +23,7 @@ import {
   activityById,
   activitesDEtape,
   activitiesFor,
+  chasseAvecDesBetes,
   competencesAPratiquer,
   defaultTravelRole,
   meilleureActivite,
@@ -59,7 +60,7 @@ import {
 import { bonusDe } from '../engine/characteristics';
 import { COND, pionsRetirables, retirerLEtat, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { extendedTestSteps, isDoubleRoll, type EchecSansJet } from '../engine/tests';
+import { extendedTestSteps, isDoubleRoll, type EchecSansJet, type JetPose } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIssue';
 import { rollStep, coutureStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
@@ -72,13 +73,16 @@ import {
   entreeDeSansObjet,
 } from '../engine/journal';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
-import { gibierAuxSites, sitesAUneJournee } from './recolte';
+import { drDeReussiteDuTest } from './rollFlowSpecs';
+import { milieuxAuSite } from './milieuxDeLaCarte';
+import { betesDeChasse, gibierAuxSites, sitesAUneJournee } from './recolte';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import {
   stageCount, forageYield, priseDeChasse, weatherResistanceTest, severiteDExposition,
   weatherCondition, temperatureDef, type Weather, type SaisonDeMeteo, type GroupeEnRoute,
 } from '../engine/travelStages';
+import { issueDeMarge } from '../engine/issueDeTest';
 import { weatherTestMods } from '../engine/weatherTestMod';
  // #341
 import { abriterDeLExposition, exposureFirstFailChars, partyHasTent, quitterLAbriDeLEtape } from '../engine/exposure';
@@ -89,8 +93,8 @@ import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import type { SourceDuFait } from '../engine/journal';
 import type { Flow } from '../engine/flowCore';
 import { deferredUpkeepSteps } from './restFlow';
-import { testDeFaim } from './upkeep';
-import { effectiveSkillCharKey } from '../engine/skills';
+import { nourrisDuJour, testDeFaim } from './upkeep';
+import { cranDuSoutien, effectiveSkillCharKey, soutienDe, type SupportDetail, type TestDesigne } from '../engine/skills';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
 import { weatherRef } from '../engine/travelStages';
@@ -294,6 +298,28 @@ export function buildStageSteps(get: Get, set: Set, voyageurs: VoyageursDuTrajet
   return steps;
 }
 
+/** Le Soutien que les bêtes de chasse des `voyageurs` (`betesDeChasse`) donnent aux `chasseurs` d'une bande, par id de
+ *  chasseur, chacun avec le Test de son poste : chaque bête qui n'a encore aidé personne à l'Étape aide son maître s'il
+ *  chasse, puis celles qui restent le premier chasseur dont leur aide monte le cran du Soutien (`cranDuSoutien`).
+ *  PUR. DSLF 126 l.61 ; LDB 12 l.198 ; CRB 024 l.144 */
+function soutienDesBetes(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, chasseurs: readonly { hero: Combatant; test: TestDesigne }[]): Map<string, SupportDetail> {
+  const soutiens = new Map<string, SupportDetail>();
+  if (!chasseurs.length) return soutiens;
+  const prises = new Set(trajetDEtape(s, voyageurs)?.stage?.results.flatMap((r) => r.betes ?? []));
+  const maitres = new Map(s.possessions.map((p) => [p.uid, p.ownerId]));
+  const aider = (id: string, parmi: typeof chasseurs): boolean => parmi.some(({ hero, test }) => {
+    const avant = soutiens.get(hero.id);
+    const apres = soutienDe(hero, test, [...(avant?.ids ?? []), id], s.catalogue);
+    if (cranDuSoutien(apres) <= (avant ? cranDuSoutien(avant) : 0)) return false;
+    soutiens.set(hero.id, apres);
+    return true;
+  });
+  const libres = betesDeChasse(s, voyageurs).flatMap(({ id }) => (prises.has(id) ? [] : [id]));
+  const sansMaitre = libres.filter((id) => !aider(id, chasseurs.filter((c) => c.hero.id === maitres.get(id))));
+  for (const id of sansMaitre) aider(id, chasseurs);
+  return soutiens;
+}
+
 /** Les étapes d'une BANDE de postes des `voyageurs` (`postes` : chaque héros et le poste qu'il tient), ids suffixés de
  *  `suffixe` : un jet par poste TESTÉ, un pas d'AFFICHAGE par poste sans Test (Récupérer) ou achevé. Chaque étape et chaque
  *  rangée porte son poste en meta (`metaDuPoste`), chaque étape ses voyageurs (`metaDesVoyageurs`). Ne consomme AUCUN RNG. */
@@ -306,21 +332,25 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
   // 2026-07-11 : « chacun a son propre jet », pas de séquence « jet 1/5 »). Primitive #328 (`BatchParticipant`,
   // flux `cascadeEnBande`). Postes SANS Test → pas d'affichage à conséquence immédiate.
   const batchParts: BatchParticipant[] = [];
-  for (const [hero, posting] of postes) {
+  const milieux = plan ? milieuxAuSite(get().worldMap, { route: plan.routeId }, cat) : [];
+  const tenus = postes.flatMap(([hero, posting]) => {
     const def = activityById(posting.activityId, cat);
-    if (!def) continue;
-    const spec = travelActivitySpec(hero, def, { skillMod: weatherModOf(def, weather), stages, freeSkill: posting.freeSkill, voies: voiesDuGibier(def, posting.gibier, cat) }, cat);
-    if (!spec) continue; // poste non tenu (`postingTenu`, EDOC 8 l.172)
+    const spec = def && travelActivitySpec(hero, def, { skillMod: weatherModOf(def, weather), stages, freeSkill: posting.freeSkill, voies: voiesDuGibier(def, posting.gibier, cat) }, cat);
+    return def && spec ? [{ hero, posting, def, spec }] : []; // poste non tenu (`postingTenu`, EDOC 8 l.172)
+  });
+  const soutiens = soutienDesBetes(get(), voyageurs, tenus.flatMap(({ hero, posting, def, spec }) =>
+    (spec.test && !spec.refus && chasseAvecDesBetes(def, posting.gibier, cat) ? [{ hero, test: spec.test }] : [])));
+  for (const { hero, posting, def, spec } of tenus) {
     // LDB 12 l.170-186
     const cumul = plan?.extendedProgress ?? 0;
     if (spec.drTarget != null && cumul >= spec.drTarget) {
-      steps.push(displayStep({ id: `poste-${hero.id}${suffixe}`, kind: 'etapePosteFini', actorId: hero.id, icon: def.icon ?? 'voyage/boussole',
+      steps.push(displayStep({ id: `poste-${hero.id}${suffixe}`, kind: 'etapePosteFini', actorId: hero.id, icon: def.icon,
         label: dataLabel(def.label), outcome: recapDe([{ sorte: 'etendu', test: 'activite', objet: dataLabel(def.label), cumul, cible: spec.drTarget }]) }));
       continue;
     }
     if (spec.target == null) {
       // Activité SANS Test (Récupérer) : pas de rangée de jet — un pas d'affichage dont l'applier applique l'issue.
-      steps.push(displayStep({ id: `poste-${hero.id}${suffixe}`, kind: 'etapePoste', actorId: hero.id, icon: def.icon ?? 'voyage/boussole', label: dataLabel(def.label), meta: { ...metaDuPoste(posting), ...metaDesVoyageurs(voyageurs) } }));
+      steps.push(displayStep({ id: `poste-${hero.id}${suffixe}`, kind: 'etapePoste', actorId: hero.id, icon: def.icon, label: dataLabel(def.label), meta: { ...metaDuPoste(posting), ...metaDesVoyageurs(voyageurs) } }));
     } else {
       // label = Compétence RÉELLEMENT utilisée, résolue AVEC sa spec (« Métier (Cartographe) ») via
       // `testSkillLabel` ; base/cible déjà influençables. Test ÉTENDU (Établir des cartes, EDOC 8 l.161) : la
@@ -335,6 +365,9 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
       const pMod = weatherTestMods(abriTrouve(stage.results) ? undefined : weather, char, cat).reduce((s, l) => s + l.value, 0); // CANAL UNIQUE (#341)
       const mods = [...spec.mods, ...(stageActivityMods(weather, wMod, pMod, cat) ?? [])];
       const difficulty = spec.difficulty;
+      const support = soutiens.get(hero.id);
+      // LDB 10 l.19
+      const bonusSlOnSuccess = drDeReussiteDuTest(get(), hero, spec.test, { id: def.id, gibier: posting.gibier, milieux });
       batchParts.push({
         id: hero.id,
         label: testSkillLabel(spec.test, cat),
@@ -345,7 +378,9 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
         meta: metaDuPoste(posting),
         // Les mods de MÉTÉO (`wMod`/`pMod`) s'ajoutent à la CIBLE, ils ne sont pas dans la valeur. Poste
         // qu'il ne peut pas tenter (`spec.refus`) : la ligne naît `ECHEC_SANS_JET` (LDB 09 l.30 ; #2588 Q1).
-        ...rollStep({ actor: hero, test: spec.test, valeur: spec.value, difficulty, surLaCible: mods, refus: spec.refus }, cat),
+        ...rollStep({ actor: hero, test: spec.test, valeur: spec.value + (support?.bonus ?? 0), ...(support ? { soutien: support } : {}), difficulty, surLaCible: mods, refus: spec.refus }, cat),
+        ...(support ? { support } : {}),
+        ...(bonusSlOnSuccess ? { bonusSlOnSuccess } : {}),
         ...(spec.drTarget != null ? { extendedDrDone: Math.min(plan?.extendedProgress ?? 0, spec.drTarget), extendedDrTarget: spec.drTarget, extendedDrPartage: true } : {}),
       });
     }
@@ -503,13 +538,14 @@ function donnerLIssueIndividuelle(get: Get, set: Set, voyageurs: VoyageursDuTraj
 }
 
 /** UN poste RÉSOLU : son issue (`appliquerIssueActivite`, source unique terre et mer) enregistrée dans le
- *  contexte d'Étape (l'agrégation `etapeBilan` la relira), puis ce qu'elle donne à son titulaire
+ *  contexte d'Étape (l'agrégation `etapeBilan` la relira) avec les `betes` qui l'ont aidé, puis ce qu'elle donne à son titulaire
  *  (`donnerLIssueIndividuelle`) ; sans effet pour qui a souffert d'un État Exténué pendant l'Étape, si l'Activité s'y
  *  ferme (`unavailableIfExtenue`). Partagé par le pas d'affichage (`etapePoste`, sans Test) et le pas BATCH
  *  (`etapePosteEnBande`, avec Test). EDOC 08 l.176 */
 function applyPoste(
   get: Get, set: Set, voyageurs: VoyageursDuTrajet, hero: Combatant, def: ActivityDef, posting: StagePosting,
-  roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null,
+  roll: JetPose | EchecSansJet | null,
+  betes?: string[],
 ): Applique {
   const plan = trajetDEtape(get(), voyageurs);
   const spec = travelActivitySpec(hero, def, {
@@ -522,7 +558,7 @@ function applyPoste(
   const { result, applique } = appliquerIssueActivite(get, hero, def, spec, roll);
   if (result.success) applique.push(...donnerLIssueIndividuelle(get, set, voyageurs, hero, result.stageOutcome));
   const stage = trajetDEtape(get(), voyageurs)?.stage;
-  if (stage) ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, stage: { ...stage, results: [...stage.results, { ...result, ...(posting.gibier === undefined ? {} : { gibier: posting.gibier }) }] } }));
+  if (stage) ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, stage: { ...stage, results: [...stage.results, { ...structuredClone(result), ...(posting.gibier === undefined ? {} : { gibier: posting.gibier }), ...(betes ? { betes } : {}) }] } }));
   if (result.success && result.stageOutcome === 'abri') for (const h of voyageursEnRoute(get(), voyageurs)) abriterDeLExposition(h, get().gameTime, get().catalogue);
   return applique;
 }
@@ -662,7 +698,7 @@ function appliquerLAchevement(get: Get, acheveur: JetDEtendu): Applique {
   const def = garanti(activityById(acheveur.activityId, get().catalogue), acheveur.activityId, 'Activité du Test étendu');
   const ops = def.extended?.acheve;
   const auteur = porteurParId(get(), acheveur.actorId);
-  return ops && auteur ? appliquerLesOpsDeLActivite(get, auteur, def, ops) : [];
+  return ops && auteur ? appliquerLesOpsDeLActivite(get, auteur, def, ops, undefined) : [];
 }
 
 /** Les rations que porte `h`, par `uid`. */
@@ -697,8 +733,8 @@ export function gaterLesVivres(get: Get, set: Set, voyageurs: VoyageursDuTrajet,
 }
 
 /** Les Tests de Faim de la fin de l'Étape en cours des `voyageurs` : un par héros en route que le fourrage de l'Étape n'a pas
- *  ravitaillé et dont le sac est vide, si les vivres ont gâté, ou qui n'a pas mangé, si l'Étape résume ses journées
- *  (`etapeResumee`). Lustria 83 l.17, l.119 */
+ *  ravitaillé, que le Talent d'un des siens ne nourrit pas (`nourrisDuJour`), et dont le sac est vide, si les vivres ont
+ *  gâté, ou qui n'a pas mangé, si l'Étape résume ses journées (`etapeResumee`). Lustria 83 l.17, l.119 */
 export function epreuvesDeFaimDeLEtape(get: Get, voyageurs: VoyageursDuTrajet): BuiltCascadeStep[] {
   const s = get();
   const { catalogue: cat } = s;
@@ -706,8 +742,13 @@ export function epreuvesDeFaimDeLEtape(get: Get, voyageurs: VoyageursDuTrajet): 
   const enRoute = voyageursEnRoute(s, voyageurs);
   if (!trajet || (!trajet.vivresGates && !etapeResumee(s.worldMap, trajet.routeId, cat))) return [];
   const stage = garanti(trajet.stage, 'epreuvesDeFaimDeLEtape', 'Étape en cours');
+  const jour = dayIndex(s.gameTime);
+  // LDB 51 l.195 ; #340
+  const jourDeLEffort = voyageurs === 'groupe' && (s.travelPlan?.mode === 'pied' || s.travelPlan?.mode === 'monture') ? s.travelDayHours.day : jour;
   const aFaim = trajet.vivresGates ? (h: Combatant) => !joursDeVivres(h, cat) : isStarving;
-  const dus = enRoute.filter((h) => !stage.ravitailles[h.id] && aFaim(h)).map((h) => testDeFaim(s, h));
+  const demunis = enRoute.filter((h) => !stage.ravitailles[h.id] && aFaim(h));
+  const nourris = nourrisDuJour(s, voyageurs === 'groupe' ? s.compagnieDuGroupe : voyageurs.compagnie, enRoute, jourDeLEffort, demunis);
+  const dus = demunis.filter((h) => !nourris.has(h.id)).map((h) => testDeFaim(s, h, jour));
   return nightBands(deferredUpkeepSteps(s, dus, stage.index * enRoute.length, cat), get);
 }
 
@@ -727,7 +768,7 @@ function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, depuis:
   const prises = bilan.prises.flatMap(({ chasseur, activityId, prise, sl }) => {
     const hero = porteurParId(get(), chasseur);
     const def = garanti(activityById(activityId, catalogue), activityId, 'Activité de chasse');
-    return hero ? appliquerLesOpsDeLActivite(get, hero, def, [prise], sl) : [];
+    return hero ? appliquerLesOpsDeLActivite(get, hero, def, [prise], issueDeMarge(sl)) : [];
   });
   const { carte } = bilan;
   let etendu: Applique = [];
@@ -809,7 +850,7 @@ function choixDuCamp(
 function jouerPourLesVoyageurs(get: Get, set: Set, voyageurs: VoyageursDuTrajet, flow: Flow, label: PlayerText): { applique: Applique } {
   const porteur = { heroId: garanti(referentDesVoyageurs(get(), voyageurs), label, 'héros référent des voyageurs').id, pourSaCompagnie: true } as const;
   const refus = refusDOuvrirLeFlow(get(), flow, porteur.heroId);
-  if (!refus) jouerFlowEntier(runFlow(get, set, flow, label, undefined, porteur));
+  if (!refus) jouerFlowEntier(runFlow(get, set, flow, label, porteur));
   return { applique: refus ? [entreeDeRefus(refus)] : [] };
 }
 
@@ -838,7 +879,7 @@ export const TABLES = {
         const hero = porteurParId(get(), part.id);
         const def = posting ? activityById(posting.activityId, get().catalogue) : undefined;
         if (!hero || !def || !posting) { part.outcome = []; continue; }
-        const applique = applyPoste(get, set, voyageurs, hero, def, posting, part.result ?? null);
+        const applique = applyPoste(get, set, voyageurs, hero, def, posting, part.result ?? null, part.support?.ids);
         // Conséquence SUR SA rangée (le portrait attribue), puis au journal : une ligne par héros, pas d'agrégat.
         for (const l of denouerLaRangee(part, applique)) get().ecrireAuJournal(l.entree, part.id);
       }

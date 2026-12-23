@@ -336,7 +336,7 @@ describe('famille (10) — un 2ᵉ jeu à lanceurs est une ENTRÉE JSON', () => 
     id: 'sonde-lanceurs',
     type: 'tavernGames',
     label: 'Sonde à lanceurs',
-    desc: 'Entrée de SONDE (jamais livrée au catalogue) : elle mesure qu’un 2ᵉ jeu à lanceurs se déclare.',
+    descRef: TORCHON_DE_FIXTURE.descRef,
     skill: { id: 'projectiles', spec: 'lancer' },
     mode: 'oppose' as const,
     team: { size: 2 },

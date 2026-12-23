@@ -4,30 +4,72 @@ import { charKeySchema, statutSchema } from '../grammaire/valeurs';
 import { trappingRefSchema } from '../grammaire/reference';
 import { avancement, rangDeLEmplacement } from '../grammaire/avancement';
 import { document } from '../grammaire/document';
-import { raffinementDeCatalogue, ref, refOuSpec, type RefASpecialisation } from '../grammaire/ref';
+import { champsDAcces, refuserLAccesMuet } from '../grammaire/acces';
+import { raffinementDeCatalogue, ref, refOuSpec, refs, type RefASpecialisation } from '../grammaire/ref';
 
 export const file = 'careerLevels.json';
 export const famille = 'entite';
 
-/** LDB 07 l.41-43. */
-const MARQUES_PAR_NIVEAU: Readonly<Record<number, number>> = { 1: 3, 2: 1, 3: 1, 4: 1 };
+/** Ce que lisent les raffinements : un niveau propre porte `career`, `level` et `characteristics` ; un alternatif, `alternatifA`. */
+interface NiveauLu {
+  readonly id: string;
+  readonly career?: { readonly id: string };
+  readonly level?: number;
+  readonly characteristics?: readonly string[];
+  readonly gain?: RefASpecialisation;
+  readonly alternatifA?: readonly string[];
+}
 
 const verifierLesNiveaux = raffinementDeCatalogue((lire) => {
   const { ids } = lire.catalogue('career');
-  return (v, ctx) => {
-    const parCarriere = new Map<string, { id: string; level: number; characteristics: readonly string[] }[]>();
-    for (const n of v as { id: string; career: { id: string }; level: number; characteristics: readonly string[] }[])
-      parCarriere.set(n.career.id, [...(parCarriere.get(n.career.id) ?? []), n]);
-    for (const carriere of ids())
-      if (!parCarriere.has(carriere)) parCarriere.set(carriere, []);
-    for (const [carriere, niveaux] of parCarriere) {
-      const presents = niveaux.map((n) => n.level).sort((a, b) => a - b);
-      if (presents.join(',') !== '1,2,3,4')
-        ctx.addIssue({ code: 'custom', path: [], message: `careerLevels.json : la carrière « ${carriere} » doit porter les niveaux 1, 2, 3 et 4 une fois chacun — niveaux présents [${presents.join(', ')}] (${niveaux.map((n) => n.id).join(', ')}).` });
-      const marques = niveaux.flatMap((n) => n.characteristics);
+  return (dataset, ctx) => {
+    const v = dataset as readonly NiveauLu[];
+    const refuser = (message: string, path: (string | number)[] = []) => ctx.addIssue({ code: 'custom', path, message: `careerLevels.json : ${message}` });
+    const parId = new Map(v.map((n) => [n.id, n]));
+    const parCarriere = new Map<string, { id: string; rang: number; level: number; characteristics?: readonly string[]; gain?: RefASpecialisation }[]>(
+      [...ids()].map((carriere) => [carriere, []]),
+    );
+    for (const [rang, { id, career, level, characteristics, gain }] of v.entries())
+      if (career && level !== undefined) parCarriere.set(career.id, [...(parCarriere.get(career.id) ?? []), { id, rang, level, characteristics, gain }]);
+    const premiers = new Set<string>();
+    for (const [carriere, desordre] of parCarriere) {
+      const niveaux = desordre.sort((a, b) => a.level - b.level);
+      if (!niveaux.length) {
+        refuser(`la carrière « ${carriere} » n’a aucun niveau — ajoute-lui au moins son premier niveau.`);
+        continue;
+      }
+      const premier = niveaux[0].level;
+      premiers.add(niveaux[0].id);
+      if (niveaux.some((n, i) => n.level !== premier + i))
+        refuser(`les niveaux de la carrière « ${carriere} » se suivent sans trou ni doublon — niveaux présents [${niveaux.map((n) => n.level).join(', ')}] (${niveaux.map((n) => n.id).join(', ')}).`);
+      for (const { id, rang, level, characteristics, gain } of niveaux) {
+        const attendues = level === premier ? level + 2 : 1;
+        if (characteristics && characteristics.length !== attendues)
+          refuser(`« ${id} » ouvre ${characteristics.length} caractéristique(s) — le Schéma de Progression en ouvre ${attendues} au niveau ${level}.`, [rang, 'characteristics']);
+        if (gain && level !== premier)
+          refuser(`« ${id} » porte une compétence de gain — seul le premier niveau de la carrière (${premier}) en porte une.`, [rang, 'gain']);
+      }
+      const marques = niveaux.flatMap((n) => n.characteristics ?? []);
       const doublons = [...new Set(marques.filter((c, i) => marques.indexOf(c) !== i))];
       if (doublons.length)
-        ctx.addIssue({ code: 'custom', path: [], message: `careerLevels.json : la carrière « ${carriere} » ouvre deux fois [${doublons.join(', ')}] — chaque caractéristique du Schéma de Progression porte une seule marque.` });
+        refuser(`la carrière « ${carriere} » ouvre deux fois [${doublons.join(', ')}] — chaque caractéristique du Schéma de Progression porte une seule marque.`);
+    }
+    for (const [rang, { id, alternatifA = [], characteristics }] of v.entries()) {
+      const parCarriereRemplacee = new Map<string, string>();
+      for (const remplace of alternatifA) {
+        const cible = parId.get(remplace);
+        if (cible?.alternatifA)
+          refuser(`« ${id} » remplace « ${remplace} », lui-même alternatif — désigne le niveau propre d’une carrière.`, [rang, 'alternatifA']);
+        else if (premiers.has(remplace))
+          refuser(`« ${id} » remplace « ${remplace} », premier niveau de sa carrière — un alternatif remplace un niveau suivant.`, [rang, 'alternatifA']);
+        else if (cible?.characteristics && characteristics && characteristics.length !== cible.characteristics.length)
+          refuser(`« ${id} » ouvre ${characteristics.length} caractéristique(s) — le niveau remplacé « ${remplace} » en ouvre ${cible.characteristics.length}.`, [rang, 'characteristics']);
+        if (!cible?.career) continue;
+        const premier = parCarriereRemplacee.get(cible.career.id);
+        if (premier)
+          refuser(`« ${id} » remplace « ${premier} » et « ${remplace} », deux niveaux de la carrière « ${cible.career.id} » — un alternatif en remplace un seul par carrière.`, [rang, 'alternatifA']);
+        parCarriereRemplacee.set(cible.career.id, remplace);
+      }
     }
   };
 });
@@ -37,26 +79,36 @@ const doc = document(
   famille,
   {
     /** Carrière (`CareerData.id`). */
-    career: ref('career'),
-    level: z.number(),
+    career: ref('career').optional(),
+    level: z.number().int().min(1).optional(),
+    /** #7492 */
+    alternatifA: refs('careerLevel', { min: 1 }).optional(),
+    /** #7492 */
+    races: refs('race').optional(),
     skills: z.array(avancement('skill')),
-    /** Compétence de gain, l'une des `skills` du Niveau 1. LDB 07 l.82 ; CRB 018 l.65 */
+    /** Compétence de gain, l'une des `skills` du premier Niveau de la Carrière. LDB 07 l.82 ; CRB 018 l.65 */
     gain: refOuSpec('skill', undefined, 'specOuChoixFacultatifs').optional(),
     talents: z.array(avancement('talent')),
     trappings: z.array(trappingRefSchema),
-    characteristics: z.array(charKeySchema),
+    characteristics: z.array(charKeySchema).optional(),
+    /** #7492 */
+    augmentationsDeCaracteristique: z.number().int().min(1).optional(),
     /** Statut du Niveau. LDB 08 l.26 */
     status: statutSchema,
+    /** L'accès réservé du Niveau, jugé sur le héros seul qui y monte ou y entre en partie (`refusDuNiveauReserve`). DSLF 099 l.43 ; DSLF 100 l.9 ; #7492 */
+    ...champsDAcces,
   },
   {
-    career: { label: 'Carrière', hint: 'Carrière à laquelle appartient ce Niveau' },
-    level: { label: 'Niveau', hint: 'Rang du Niveau au sein de la Carrière' },
+    career: { label: 'Carrière', hint: 'Carrière à laquelle appartient ce Niveau ; vide pour un alternatif' },
+    level: { label: 'Niveau', hint: 'Rang du Niveau au sein de la Carrière ; vide pour un alternatif' },
+    alternatifA: { label: 'Alternatif à', hint: 'Présent : ce Niveau se prend au choix à la place de chacun de ces Niveaux, ou en plus ; sa Carrière et son rang sont les leurs' },
+    races: { label: 'Races', hint: 'Présentes : seules ces races se voient offrir ce Niveau alternatif' },
     skills: {
       label: 'Compétences du Niveau',
       inverseCodex: true,
       hint: 'Compétences ouvertes à l’Augmentation par ce Niveau (cumul des Niveaux ≤ courant)',
     },
-    gain: { label: 'Compétence de gain', hint: 'Au Niveau 1 seulement : la Compétence de ce Niveau qui sert à Gagner de l’argent' },
+    gain: { label: 'Compétence de gain', hint: 'Au premier Niveau de la Carrière seulement : la Compétence de ce Niveau qui sert à Gagner de l’argent' },
     talents: {
       label: 'Talents du Niveau',
       inverseCodex: true,
@@ -70,9 +122,12 @@ const doc = document(
     characteristics: {
       label: 'Caractéristiques du Niveau',
       inverseCodex: { cle: 'characteristic' },
-      hint: 'Caractéristiques de Carrière ouvertes par ce Niveau (Augmentations au coût standard, ×2 hors carrière) ; les Niveaux ≤ courant se cumulent',
+      hint: 'Caractéristiques de Carrière ouvertes par ce Niveau (Augmentations au coût standard, ×2 hors carrière) ; les Niveaux ≤ courant se cumulent ; vide pour un alternatif : celles du Niveau remplacé',
     },
+    augmentationsDeCaracteristique: { label: 'Augmentations de Caractéristique', hint: 'Augmentations que chaque Caractéristique de Carrière exige pour achever ce Niveau ; vide : 5 par rang' },
     status: { label: 'Statut social', hint: 'Échelon Bronze/Argent/Or de ce Niveau' },
+    when: { label: 'Condition', hint: 'Ce qui ouvre ce Niveau, alternatif compris, au héros qui y monte, ou qui y entre pour la première fois depuis une autre Carrière, en partie' },
+    refus: { label: 'Refus', hint: 'Ce que lit le joueur quand la condition le lui ferme' },
   },
   {
     codex: { keys: ['careerLevels'] },
@@ -82,17 +137,21 @@ const doc = document(
   {
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const n = v as { id: string; career: { id: string }; level: number; characteristics: readonly string[]; skills: readonly object[]; gain?: RefASpecialisation };
-        const attendu = `${n.career.id}-${n.level}`;
-        if (n.id !== attendu)
-          ctx.addIssue({ code: 'custom', path: ['id'], message: `careerLevels.json : l’id « ${n.id} » est désaccordé de la paire carrière+niveau qui le compose — attendu « ${attendu} ».` });
-        const marques = MARQUES_PAR_NIVEAU[n.level];
-        if (marques !== undefined && n.characteristics.length !== marques)
-          ctx.addIssue({ code: 'custom', path: ['characteristics'], message: `careerLevels.json : « ${n.id} » ouvre ${n.characteristics.length} caractéristique(s) — le Schéma de Progression en ouvre ${marques} au niveau ${n.level}.` });
-        if (n.gain && n.level !== 1)
-          ctx.addIssue({ code: 'custom', path: ['gain'], message: `careerLevels.json : « ${n.id} » porte une compétence de gain — seul le Niveau 1 en porte une.` });
-        else if (n.gain && rangDeLEmplacement(n.skills, n.gain) < 0)
-          ctx.addIssue({ code: 'custom', path: ['gain'], message: `careerLevels.json : la compétence de gain de « ${n.id} » (${JSON.stringify(n.gain)}) n’est pas une compétence de ce Niveau.` });
+        refuserLAccesMuet(v as Parameters<typeof refuserLAccesMuet>[0], ctx, 'un Niveau');
+        const n = v as unknown as NiveauLu & { skills: readonly object[]; races?: unknown };
+        const refuser = (champ: string, message: string) => ctx.addIssue({ code: 'custom', path: [champ], message: `careerLevels.json : ${message}` });
+        if (n.alternatifA) {
+          for (const champ of ['career', 'level', 'gain'] as const)
+            if (n[champ] !== undefined) refuser(champ, `« ${n.id} » est un niveau alternatif et porte \`${champ}\` — retire ce champ : la carrière et le rang se lisent du niveau remplacé, le gain du premier niveau.`);
+        } else {
+          for (const champ of ['career', 'level', 'characteristics'] as const)
+            if (n[champ] === undefined) refuser(champ, `« ${n.id} » n’a pas de \`${champ}\` — renseigne-le, ou nomme les niveaux remplacés (« Alternatif à »).`);
+          if (n.races) refuser('races', `« ${n.id} » porte \`races\` sans \`alternatifA\` — ce champ borne un niveau alternatif : nomme les niveaux remplacés (« Alternatif à »).`);
+          if (n.career && n.level !== undefined && n.id !== `${n.career.id}-${n.level}`)
+            refuser('id', `l’id « ${n.id} » est désaccordé de la paire carrière+niveau qui le compose — attendu « ${n.career.id}-${n.level} ».`);
+        }
+        if (n.gain && rangDeLEmplacement(n.skills, n.gain) < 0)
+          refuser('gain', `la compétence de gain de « ${n.id} » (${JSON.stringify(n.gain)}) n’est pas une compétence de ce Niveau.`);
       }),
     affinerDataset: (dataset) => dataset.check(verifierLesNiveaux),
   },

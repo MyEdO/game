@@ -14,6 +14,7 @@ export const objetSeme = (cat: Catalogue): string => trappingsInstanciables(cat)
 export const actionSemee = (cat: Catalogue) => collectionDuCatalogue('actions', cat)[0]?.id;
 /** Le Trait d'une Condition `beteAuTrait` neuve. */
 export const traitSeme = (cat: Catalogue) => collectionDuCatalogue('traits', cat)[0]?.id;
+export const activiteSemee = (cat: Catalogue) => collectionDuCatalogue('activities', cat)[0]?.id;
 export const factionSemee = (cat: Catalogue) => collectionDuCatalogue('factions', cat)[0]?.id;
 /** La sorte d'établissement d'une Condition `etablissements` neuve. */
 export const sorteSemee = (cat: Catalogue) => collectionDuCatalogue('lieuxServices', cat)[0]?.id;

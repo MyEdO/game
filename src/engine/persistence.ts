@@ -62,7 +62,7 @@ export const REPORT_DE_COMBATTANT = {
   commandePar: rencontre(REGLE), // AA 13 l.29-35 ; CRB 021 l.720
   patron: PERSISTE, // LDB 75 l.11
   gages: PERSISTE, // LDB 75 l.5
-  species: PERSISTE, career: PERSISTE, faction: PERSISTE, planDeCarriere: PERSISTE, careerHistory: PERSISTE, offrandeAuNiveau: PERSISTE,
+  species: PERSISTE, career: PERSISTE, faction: PERSISTE, planDeCarriere: PERSISTE, careerHistory: PERSISTE, niveauxPris: PERSISTE, offrandeAuNiveau: PERSISTE,
   offTerrain: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
   structureEdge: rencontre(COQUE), inert: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),
   effondree: rencontre(REGLE), // AA 10 l.127
@@ -91,7 +91,7 @@ export const REPORT_DE_COMBATTANT = {
   traitement: rencontre('estampille au Round de la rencontre'), // LDB 67 l.13 ; CRB 091 l.9
   dispel: rencontre('cumul du Test étendu de Dissipation mené pendant la rencontre'), // LDB 46 l.158-162
   craft: PERSISTE, ritual: PERSISTE, movement: PERSISTE,
-  fate: PERSISTE, destinee: PERSISTE, fortune: PERSISTE, resilience: PERSISTE, resolve: PERSISTE, fortuneDeBase: PERSISTE, resistanceUsed: PERSISTE,
+  fate: PERSISTE, destinee: PERSISTE, fortune: PERSISTE, resilience: PERSISTE, resolve: PERSISTE, fortuneDeBase: PERSISTE, usagesDeSeance: PERSISTE,
   motivation: PERSISTE, mentions: PERSISTE, entrepriseDeDepart: PERSISTE, star: PERSISTE, details: PERSISTE, criticalWounds: PERSISTE,
   tookCriticalThisFight: rencontre(REGLE, false), // LDB 20 l.90
   critEntriesSuffered: PERSISTE,
@@ -99,6 +99,7 @@ export const REPORT_DE_COMBATTANT = {
   woundDressed: rencontre(REGLE, false), // LDB 09 l.260
   traumas: PERSISTE, handGates: PERSISTE, corruption: PERSISTE, mutations: PERSISTE, damned: PERSISTE, nightmares: PERSISTE,
   attenteExposee: rencontre('Une rencontre interrompt la série d’attentes sous le même péril'), // CRB 037 l.55
+  cadences: PERSISTE,
   blessuresDExposition: PERSISTE, // MSRC 04 l.213
   recuperationsEnAttente: PERSISTE, // CRB 038 l.13, Tests reportés (#253)
   etapeDeRepos: PERSISTE, // EDOC 08 l.176
@@ -131,7 +132,8 @@ export const REPORT_DE_COMBATTANT = {
   summon: rencontre('invocation liée à la rencontre (`summonFlow`)'),
   shotsThisTurn: rencontre(TOUR),
   modeDeTouche: rencontre(REGLE), // LDB 62 l.272-274 ; CRB 021 l.63
-  auraMods: rencontre(REGLE), // LDB 85 l.262
+  passifsProjetes: rencontre(REGLE), // LDB 85 l.262
+  jauges: PERSISTE,
   xp: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,
   progression: PERSISTE, casesDeCarriere: PERSISTE,
   pos: rencontre(POSITION), initiative: rencontre('Initiative de la rencontre'),

@@ -38,7 +38,6 @@ import type {
   IdDIntention,
   IdDIntimidation,
   IdDeLigneDeButin,
-  IdDArticle,
   IdDeCargaison,
   IdDePorteurDeCargaison,
   IdDOffreDeCargaison,
@@ -52,6 +51,7 @@ import type {
   IdDApparence,
   IdDeTalent,
   IdDeCarriere,
+  IdDeNiveau,
   IdDeCreneau,
   IdDeCompetenceOuDeTalent,
   IdDActionDEntite,
@@ -69,9 +69,10 @@ import type {
   IdDAttaque,
   IdDeManoeuvre,
   IdDObjetRamassable,
-  IdDePreparation,
   IdDeRangeeDeSite,
   IdDeFouille,
+  IdDArticle,
+  IdDePreparation,
   IdDAffliction,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
@@ -197,8 +198,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  la sortie de la bordée. L'annulation est gratuite, rien n'étant engagé avant le clic-cible. */
   desarmerLeMode: () => void;
   /** Incante le sort `spellId` de `lanceurId` (LDB 46) : en combat, il arme le mode d'incantation, la cible se
-   *  désignant au clic ; hors combat, sur `cibleId` (le lanceur par défaut), un sort non offensif. */
-  incanterLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, cibleId?: IdDeCombattant, fromGrimoire?: boolean) => void;
+   *  désignant au clic ; hors combat, sur `cibleId` (le lanceur par défaut), un sort non offensif. Un sort qu'il n'a pas
+   *  mémorisé se lit au grimoire qu'il porte (LDB 47 l.21). */
+  incanterLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, cibleId?: IdDeCombattant) => void;
   /** Focalise le sort d'Arcane ou de Domaine `spellId` de `lanceurId` : ouvre la modale du Test étendu (LDB 46). */
   focaliserLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort) => void;
   /** Évacue la réserve de Focalisation de `lanceurId`, pour son Action, sans Test ni Incantation Imparfaite (VDM 02 l.141). */
@@ -260,11 +262,11 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  gages (`options.aGages`), sa première semaine se paie d'avance par la compagnie qu'il rejoint, refusé sinon.
    *  LDB 75 l.5 */
   recruterLeHeros: (heros: HerosEngage, compagnie?: IdDeCompagnie, options?: OptionsDeRecrutement) => void;
-  /** Ouvre la création en cours (`Jeu.creation`, #6048) sur le prochain brouillon de la partie, ou sur `brouillon`, au
-   *  siège qui décide, à engager par `entree` (`intentionDEngagement`), ou hors du groupe ; refusée et dite quand une
-   *  autre est en cours, que l'entrée se refuse (`refusDOuvrirLaCreation`) ou l'édition de `brouillon`. Ses gestes sont ceux de sa fenêtre (`fenetreChoisir`, `fenetreValider`,
+  /** Ouvre la création en cours (`Jeu.creation`, #6048) sur le brouillon `depart`, sinon sur le prochain de la partie, au
+   *  siège qui décide, à engager par `entree` (`intentionDEngagement`), ou hors du groupe ; refusée et dite quand une autre
+   *  est en cours, que l'entrée ou l'édition de `depart` se refuse (`refusDOuvrirLaCreation`). Ses gestes sont ceux de sa fenêtre (`fenetreChoisir`, `fenetreValider`,
    *  `fenetreFermer`). */
-  ouvrirLaCreation: (entree: EntreeDeLEngagement, brouillon?: HorsDesignation<CreatorDraft>) => void;
+  ouvrirLaCreation: (entree: EntreeDeLEngagement, depart?: HorsDesignation<CreatorDraft>) => void;
   /** Renvoie un héros du groupe ou de la réserve d'une compagnie (propriétaire seul). */
   renvoyerLeHeros: (herosPlaceId: IdDeHerosPlace) => void;
   /** Compagnies (#5251) : crée une compagnie, la première tenant le groupe, pilotée par un profil du jeu (#5214) ; engage au groupe un héros de la réserve
@@ -283,8 +285,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  joue entretien, repas, veille et nuit ; sans logement, il est à la position de sa compagnie (#5302, #5474). */
   installerLeMembre: (membreId: IdDeMembre, logement?: RefDeLieu) => void;
   /** Remplace EN PLACE le héros `heroId` par celui que le noyau bâtit de `heros` (substitution atomique, possession
-   *  transférée au siège qui possédait `heroId` ; ne touche pas la bourse) — créateur (édition) et bouton « Remplacer »
-   *  du slot. */
+   *  transférée au siège qui possédait `heroId`) : un autre héros porte la bourse du remplacé ; le même, édité avant la
+   *  partie seulement, porte celle de son brouillon. */
   remplacerLeHeros: (heroId: IdDeHeros, heros: HerosEngage) => void;
   /** Coop : attribue le héros `heroId` au siège `siege` (`attribuerLeHeros`) ; refusé, et dit, par
    *  `refusDAttribuerLeHeros` (`noyau/sieges.ts`). */
@@ -333,6 +335,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   entrainerLaMainSecondaire: (membreId: IdDeMembre) => void;
   /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */
   acheterLaComposante: (membreId: IdDeMembre, spellId: IdDeSort) => void;
+  /** Tire de ses poches un objet prévu, payé sur sa bourse, sous un Talent (`objetPrevu`). LDB 10 ; CRB 021 l.740 */
+  prendreDansSesPoches: (membreId: IdDeMembre, trappingId: IdDArticle) => void;
   /** Le membre `membreId` suit son plan conseillé, PX et objets de l'étal de son lieu, jusqu'au premier refus
    *  (`delegationDuPlan.ts`). MyEdO/game#5601 */
   suivreLePlanDuHeros: (membreId: IdDeMembre) => void;
@@ -344,8 +348,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   fixerLaDestinee: (membreId: IdDeMembre, texteAttendu: TexteLibre, accord: boolean) => void;
   /** Entraîne une prothèse portée par dépense de PX (Fausse jambe → réapprendre l'Esquive, 200 PX, LDB 73). */
   entrainerLaProthese: (uid: IdDObjet) => void;
-  /** Change de Carrière/Niveau (validation LDB 07 l.137 / LDB 08 : complétion, +100 hors Classe). */
-  changerDeCarriere: (membreId: IdDeMembre, newCareer: IdDeCarriere, newLevel: number) => void;
+  /** Change de Carrière/Niveau (validation LDB 07 l.137 / LDB 08 : complétion, +100 hors Classe) ; `alternatif` : l'entrée
+   *  visée à ce Niveau, absent pour celle d'origine. #7492 */
+  changerDeCarriere: (membreId: IdDeMembre, newCareer: IdDeCarriere, newLevel: number, alternatif?: IdDeNiveau) => void;
   /** Le clic de la case `pt`, sur ce que le geste y désigne (`entite`), le combat lu dans `battle`. En combat, un
    *  combattant désigné se joue par `cliquerLeCombattant` (le mode de ciblage, le Tir rapide de la pause de Round), une
    *  case libre par `cliquerLaCaseDuCombat` ; `opts` porte la confirmation et l'intention du clic (`OptionsDuClic`).

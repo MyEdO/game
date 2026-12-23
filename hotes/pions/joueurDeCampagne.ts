@@ -1,5 +1,6 @@
 /** Un groupe jouable sur la carte initiale du projet. La chronique en observation reste dans son fil. */
 import { domainesDeLaPartie } from '../../src/hote/domaines';
+import { contracter } from '../../src/i18n';
 import { motifsDesPlans, type Bouton, type Entite, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { quandDuMonde } from '../../src/hote/projection';
@@ -16,7 +17,9 @@ import { AUTO_SLOT, avisDesRetraits, ecrireLaSauvegarde, lireLaSauvegarde, type 
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { avecLaMemoire, type Stockage } from '../../src/lib/stockage';
 import { dessinerLesElements, journalAuPied } from '../kit/elements';
-import { cadre, esc, plaque } from '../kit/kit';
+import { ajusterLaScene } from '../kit/ecran';
+import { monterLeGabarit } from '../kit/gabarits';
+import { esc, plaque } from '../kit/kit';
 import { cartesDesHeros } from '../kit/lieuOuvert';
 import { glose, nom as nomDuKit } from '../kit/textes';
 import { dessinsDeLaPage, type installerLaPage } from './page';
@@ -122,7 +125,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     };
     const rendre = () => {
       const s = etat();
-      const { lieu, disposition, monde, zones: vue } = vueDeGestion(table(), panneau, () => null);
+      const { lieu, disposition, monde, commerce, zones: vue } = vueDeGestion(table(), panneau, () => null);
       const { ici, employeur } = groupeALaTable(table());
       const lieuActuel = joueur.lieu();
       if (balade && !section.hidden) {
@@ -175,13 +178,13 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       recusDits ||= auLieu || !sequence;
       if (!commencee && !panneau) return afficher({
         type: 'gestion', zones, refus, titre: 'Votre groupe', aide: 'Créez un héros ou recrutez un personnage dans le registre.',
-        geste: { id: 'commencer', libelle: 'Commencer à ' + joueur.depart, refus: joueur.refusDuDepart() }, raccourcis: [],
+        geste: { id: 'commencer', libelle: `Commencer ${contracter('à', joueur.depart)}`, refus: joueur.refusDuDepart() }, raccourcis: [],
       });
       if (lieu) return afficher({
         type: 'lieu', zones, refus, colonie: domainesDeLaPartie(s).find((d) => d.ici && d.colonie),
         retour: observer() + avertissement,
       });
-      afficher({ type: 'panneau', zones, disposition, refus, monde, auLieu: { sortie: observer() + parcourir + interlude, appel, avis: recu + avertissement } });
+      afficher({ type: 'panneau', zones, disposition, refus, monde, commerce, auLieu: { sortie: observer() + parcourir + interlude, appel, avis: recu + avertissement } });
     };
     const recevoir = (resultats: CoupJoue['resultats']) => {
       const raison = refusDesResultats(table(), resultats);
@@ -337,11 +340,12 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const reprise = lireLaSauvegarde(garde, projet, AUTO_SLOT);
     if (!reprise) return session(section, depart, retour, null, SORTIES.carte);
     const accueil = document.createElement('div');
-    accueil.innerHTML = cadre(glose({ texte: 'La partie joueur est distincte de votre observation. Un nouveau départ remplacera sa sauvegarde au lancement du groupe.' })
-      + '<div class="gestes">' + plaque('Reprendre', 'data-reprendre', { armee: true })
-      + plaque(esc('Nouvelle partie à ' + nom), 'data-nouvelle') + plaque('Retour à la carte', 'data-observer') + '</div>',
-    { ruban: 'Partie joueur', fond: 'parchemin' });
+    accueil.innerHTML = monterLeGabarit('annonce', {
+      titre: 'Partie joueur', texte: 'La partie joueur est distincte de votre observation. Un nouveau départ remplacera sa sauvegarde au lancement du groupe.',
+      reponses: [{ nom: 'Reprendre', attrs: 'data-reprendre' }, { nom: 'Nouvelle partie à ' + nom, attrs: 'data-nouvelle' }, { nom: 'Retour à la carte', attrs: 'data-observer' }],
+    }, dessinsDeLaPage(() => { throw new Error('annonce : aucune partie'); }));
     section.append(accueil);
+    ajusterLaScene(720);
     accueil.addEventListener('click', (e) => {
       const cible = e.target as Element;
       if (cible.closest('[data-observer]')) retour();

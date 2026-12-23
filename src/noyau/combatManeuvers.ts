@@ -19,12 +19,11 @@ import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
+import { drainPendingLog } from './combatEffects';
 import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import type { RNG } from '../engine/dice';
 import {
-  combatValue,
-  combatBaseValue,
   defenseValue,
   defenseBaseValue,
   DEFENSE_LABEL,
@@ -455,18 +454,6 @@ export function selectedAttackOption(scene: Scene | null, active: Combatant, bat
   return opts.find((o) => o.id === want) ?? opts.find((o) => o.id === 'arme'); // armée, repli sur l'Arme si périmée
 }
 
-// ---------------------------------------------------------------------------
-// JET de l'attaquant d'une manœuvre résolue sans étape (Souffle d'un Sort, `applyAreaAttack`)
-// ---------------------------------------------------------------------------
-
-/** Jet d'attaquant d'une manœuvre : CC (mêlée) ou CT (distance/zone), à la Difficulté `difficulty`
- *  (`maneuverAttackerDifficulty`). Une manœuvre sans `stat` n'en a pas. LDB 85 l.170, l.320, l.445 */
-export function rollManeuverAttacker(attacker: Combatant, stat: 'capacite-de-combat' | 'capacite-de-tir', rng: RNG, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, cat: Catalogue = catalogueDuProcessus()): TestResult {
-  const kind = stat === 'capacite-de-combat' ? 'melee' : 'distance';
-  const jet = { porteur: attacker.id, teste: attackTestOf(attacker, undefined, kind, { cat }) };
-  return { ...rollTest(jet, combatValue(attacker, kind, undefined, cat), difficulty, rng, 0, getTestPolicy(cat)), base: combatBaseValue(attacker, kind, undefined, { cat }) }; // LDB 12 l.160
-}
-
 /** Difficulté du jet d'ATTAQUANT propre à une manœuvre. LDB 85 l.445 */
 export function maneuverAttackerDifficulty(kind: AttackKind): Difficulty {
   return kind === 'vomi' ? 'facile' : 'intermediaire';
@@ -492,11 +479,12 @@ function measureMeters(spec: ManeuverMeasure | undefined, ref: Combatant, cat: C
 const vivante = (c: Combatant, cat: Catalogue): boolean => !isInanimate(c) && !traitCapability(c.traits, 'undead', cat);
 
 /** Ce qui écarte `c` de la manœuvre `def` de `attacker` : une cible non vivante quand elle n'en vise que de vivantes
- *  (`cibleVivante`) ; à distance, hors de sa Portée (`range`, en mètres depuis l'attaquant), ou hors de sa Ligne de Vue
+ *  (`cibleVivante`) ; en mêlée, hors de contact (`distanceDeContact`) ; à distance, hors de sa Portée (`range`, en mètres depuis l'attaquant), ou hors de sa Ligne de Vue
  *  dégagée, `voile` compris.
- *  LDB 85 l.170 ; LDB 85 l.213 ; CRB 115 l.198 ; CRB 115 l.328 */
+ *  LDB 85 l.138 ; LDB 85 l.170 ; LDB 85 l.213 ; CRB 115 l.198 ; CRB 115 l.328 */
 export function refusDeCibleDeManoeuvre(scene: Scene | null, voile: VoileDeVue, attacker: Combatant, def: ManeuverDef, c: Combatant, cat: Catalogue): 'interdite' | 'range' | 'los' | null {
   if (def.cibleVivante && !vivante(c, cat)) return 'interdite';
+  if (def.ciblage === 'melee') return distanceDeContact(scene, attacker, c, cat) <= 1 ? null : 'range';
   if (def.ciblage !== 'distance' || !attacker.pos || !c.pos) return null;
   const portee = measureMeters(def.range, attacker, cat);
   if (portee != null && distanceDeContact(scene, attacker, c, cat) * sceneMetresPerTile(scene) > portee) return 'range';
@@ -588,7 +576,7 @@ function defenseursSurfacesDeManoeuvre(s: Jeu, def: ManeuverDef, atk: TestResult
  * jet, Hurlement), `spent` = Avantage dépensé, `chosenTarget` = clic joueur (victime mêlée/distance, ou
  * centre de zone). La GÉOMÉTRIE dérive de `def.ciblage`+`range`/`blast` ; les effets AUTHORÉS
  * (`def.effects`, GameOp : Dégâts `wounds` + États) sont appliqués aux cibles GAGNÉES avec l'Indice
- * (`{indiceOf}`) et la marge (`ctx.sl` : slThreshold/valuePerSL). N'appelle pas `checkBattleOver`.
+ * (`{indiceOf}`) et la marge (`ctx.issue` : slThreshold/valuePerSL). N'appelle pas `checkBattleOver`.
  */
 export function resolveManeuver(
   get: Get, set: SetFn, attacker: Combatant, def: ManoeuvreComposee, indice: number, atk: TestResult | null, spent: number, chosenTarget?: Combatant,
@@ -616,7 +604,7 @@ export function resolveManeuver(
     get().orienterVers(attacker.id, from, to);
   };
   const flushLog = () => {
-    journaliser(get, set, lines, 'attaque', { actorId: attacker.id });
+    journaliser(get, set, lines, 'attaque', { actorId: attacker.id, extra: drainPendingLog(get, set) });
     bus.emit(EVT.SCENE_DIRTY);
   };
 

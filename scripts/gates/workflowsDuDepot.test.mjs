@@ -20,6 +20,7 @@ import {
   DOSSIER_ACTIONS,
   ETATS,
   PORTE,
+  SUITE,
   SIGNALEUR,
   WORKFLOWS,
   branchesDePush,
@@ -237,17 +238,19 @@ test('un workflow déclaré mais ABSENT du disque fait rougir la garde', () => {
   }
 })
 
-test('la PORTE est celle que `coursesCi` consulte — mesuré sur les args réellement passés à `gh`', () => {
-  let vus = null
-  coursesCi({ commit: 'a'.repeat(40), spawn: (cmd, args) => {
-    vus = [cmd, ...args]
-    return { status: 0, stdout: '{"total_count":0,"workflow_runs":[]}', stderr: '' }
-  } })
-  const [cmd, api, chemin] = vus
-  assert.deepEqual([cmd, api], ['gh', 'api'])
-  const consulte = /\/actions\/workflows\/([^/]+)\/runs\?/.exec(chemin)?.[1]
-  assert.equal(consulte, PORTE, 'la porte au push consulte un autre workflow que PORTE')
-  assert.equal(WORKFLOWS[consulte]?.etat, 'porte', `${consulte} n’est pas déclaré « porte » au registre`)
+test('les workflows « porte » sont ceux que `coursesCi` consulte pour un commit ; un événement se lit sur PORTE seule — mesuré sur les args réellement passés à `gh`', () => {
+  const consultes = (question) => {
+    const vus = []
+    coursesCi({ ...question, spawn: (cmd, [api, chemin]) => {
+      assert.deepEqual([cmd, api], ['gh', 'api'])
+      vus.push(/\/actions\/workflows\/([^/]+)\/runs\?/.exec(chemin)?.[1])
+      return { status: 0, stdout: '{"total_count":0,"workflow_runs":[]}', stderr: '' }
+    } })
+    return vus
+  }
+  assert.deepEqual(consultes({ commit: 'a'.repeat(40) }), [PORTE, SUITE])
+  assert.deepEqual(consultes({ evenement: 'merge_group' }), [PORTE])
+  assert.deepEqual(Object.keys(WORKFLOWS).filter((f) => WORKFLOWS[f].etat === 'porte').sort(), [PORTE, SUITE].sort())
 })
 
 // PIPEFAIL (#3028) : un step sans `shell` tourne sous `bash -e {0}`, SANS pipefail (fixture de log :

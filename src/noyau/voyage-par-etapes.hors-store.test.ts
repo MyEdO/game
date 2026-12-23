@@ -4,6 +4,8 @@
  * à sa fin (l.90) — quel que soit le nombre de jours de marche (LDB 51 l.193-195), qui restent ceux du Livre de base avec
  * leurs péripéties (LDB 51 l.208).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { describe, it, expect, beforeEach, vi, onTestFinished } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
@@ -669,7 +671,7 @@ describe('l’op `etapes` du trajet terrestre en cours ; EDOC 08 l.27', () => {
 
   it('`n` est un entier non nul', () => {
     const flow = (n: number) => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n }] } });
-    expect([0, -1, 2].map((n) => mecaniqueDe(REGIMES_DE_SCENE).flow.safeParse(flow(n)).success)).toEqual([false, true, true]);
+    expect([0, -1, 2].map((n) => parserSousCatalogue(mecaniqueDe(REGIMES_DE_SCENE).flow, flow(n), catalogueDuProcessus()).success)).toEqual([false, true, true]);
   });
 
   it('refusée sans trajet, sans Étapes au trajet (règle éteinte), puis, à la baisse, une Étape ouverte', () => {

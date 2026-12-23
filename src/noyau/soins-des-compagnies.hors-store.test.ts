@@ -2,10 +2,11 @@
  * Les soins du soir d'une compagnie que personne ne tient (`soignerLesCompagnies`) : ses compagnons pansent et traitent les
  * siens avant la clôture du jour. CRB 038 l.17, l.31 ; CRB 042 l.57 ; MyEdO/game#7616
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { blesseDeTest } from '../engine/combattantDeTest.testkit';
-import { loseWounds } from '../engine/conditions';
+import { resetCadence, setCadence } from '../engine/cadence';
+import { loseWounds, poserLEtat, stacks } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, unitesDuTrapping } from '../engine/items';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -15,7 +16,7 @@ import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
 import type { IdDeCompagnie } from './designations';
 import { avecLaCompagnie, placeDuHeros } from './compagnies';
-import { soignerLesCompagnies } from './medicFlow';
+import { soignerDOffice, soignerLesCompagnies } from './medicFlow';
 
 const cat = catalogueDuJeu5e();
 const MEDECIN: Partial<Combatant> = { skills: [{ id: 'guerison', advances: 60, characteristic: 'intelligence' }] };
@@ -29,6 +30,7 @@ beforeEach(() => {
   banc.setState({ compagnies: [duGroupe, { ...duGroupe, id: ia, label: 'Les Ombres', position: { lieu: lieuDeTest('pa') }, reserve: [] }] });
   banc.setState({ battle: null, gameTime: 480, lastUpkeepDay: 0 });
 });
+afterEach(resetCadence);
 
 /** Un héros intact, ses `bandages` au sac, puis blessé d'une perte à ciel ouvert s'il est `blesse`. */
 function heros(id: string, { bandages = 0, blesse = false, ...over }: { bandages?: number; blesse?: boolean } & Partial<Combatant> = {}): Combatant {
@@ -73,5 +75,31 @@ describe('Les soins du soir d’une compagnie que personne ne tient (MyEdO/game#
     deRoute(heros('a', { blesse: true }), heros('b', { bandages: 1 }));
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     expect([lu('a').infectionsDePlaie ?? 0, unitesDuTrapping([lu('b')], BANDAGES)]).toEqual([0, 0]);
+  });
+
+  it('une Hémorragie se panse d’autant de Bandages qu’elle a de pions, sans Test (CRB 042 l.57)', () => {
+    const saigne = heros('a');
+    poserLEtat(saigne, 'hemorragique', 3, cat, { auteur: null });
+    deRoute(saigne, heros('b', { bandages: 5 }));
+    soigner();
+    expect([stacks(lu('a'), 'hemorragique', cat), unitesDuTrapping([lu('b')], BANDAGES)]).toEqual([0, 2]);
+  });
+
+  it.each(['manuel', 'rapide', 'auto'] as const)('en cadence %s, le soir ne dépense ni les Bandages ni le soin d’un héros que tient son joueur', (cadence) => {
+    setCadence(cadence);
+    banc.setState({ party: [heros('j', { blesse: true, bandages: 3 }), heros('k', MEDECIN)] });
+    const avant = structuredClone(lu('j'));
+    soigner();
+    expect(lu('j')).toEqual(avant);
+  });
+
+  it('le soin d’office d’un compagnon use le Bandage d’un compagnon, jamais celui du joueur', () => {
+    const saigne = () => { const h = heros('a', { aiControlled: true }); poserLEtat(h, 'hemorragique', 1, cat, { auteur: null }); return h; };
+    const stocks = (compagnon: number) => {
+      banc.setState({ party: [heros('j', { bandages: 2 }), saigne(), heros('b', { aiControlled: true, bandages: compagnon })] });
+      soignerDOffice(banc.getState, banc.setState, lu('a'), []);
+      return [unitesDuTrapping([lu('j')], BANDAGES), unitesDuTrapping([lu('b')], BANDAGES), stacks(lu('a'), 'hemorragique', cat)];
+    };
+    expect([stocks(2), stocks(0)]).toEqual([[2, 1, 0], [2, 0, 1]]);
   });
 });

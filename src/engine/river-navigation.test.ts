@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { RNG } from './dice';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { makeRNG } from './dice';
 import { RULE_REF } from './ruleRefs';
 import { t } from '../i18n';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -12,7 +11,7 @@ import {
   capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes,
   resolveRiverImpact, rollBarrage, echouageDamage, findRiverPeril,
 } from './riverNavigation';
-import { rollShipCritical } from './shipCritical';
+import { lireCritiqueDeNavire } from './shipCritical';
 import { jeuDesCritiquesFluviales, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import { EMPTY_FLOW } from './flowCore';
 import { aucunDe, deMax, deMin, desEnSuite } from './dice.testkit';
@@ -171,7 +170,7 @@ describe('Critiques de bateau (l.72-94)', () => {
     },
     'stakes.json': [{ type: 'stakes', cascade: 'combat', id: 'bateau-coup-equipage', label: 'Coup à l’équipage', rule: { type: 'regle', id: 'critiques-de-bateau' }, source }],
   });
-  const critique = (location: ShipCritKey) => rollShipCritical(location, makeRNG(1), undefined, jeuDesCritiquesFluviales(cat), cat);
+  const critique = (location: ShipCritKey) => lireCritiqueDeNavire(location, null, jeuDesCritiquesFluviales(cat), cat);
   it('le même critique projette les effets de la rangée du catalogue reçu', () => {
     const doc = cat['river-criticals.json'];
     const coque = doc.tables.coque[0];
@@ -182,7 +181,7 @@ describe('Critiques de bateau (l.72-94)', () => {
       }] } },
     });
     for (const [catalogue, attendu] of [[cat, coque.ops], [variante, [derive]], [cat, coque.ops]] as const) {
-      const result = rollShipCritical('coque', aucunDe, undefined, jeuDesCritiquesFluviales(catalogue), catalogue);
+      const result = lireCritiqueDeNavire('coque', null, jeuDesCritiquesFluviales(catalogue), catalogue);
       expect(result.ops).toEqual(attendu);
     }
   });

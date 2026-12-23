@@ -14,6 +14,8 @@ import { SEMIS_DES_MOTIFS, STYLE_DU_SOL, STYLES_DES_MOTIFS, VARIANTES_PAR_MOTIF,
 import type { CollectionDuDecor, DecorDeCarte, PoseDeCarte, ZoneDeCarte } from '../data/schemas/grammaire/decor';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { n } from '../data/schemas/paysages/formes';
+import type { Id } from '../data/schemas/grammaire/ref';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { cerne } from '../data/schemas/motifs/formes';
 import { hash32, seedStream } from '../lib/hash';
 import { memoByRef } from './monde/sceneMemo';
@@ -299,27 +301,31 @@ function zoneDeLaRegion(carte: Pick<WorldMap, 'regions'> & { places: readonly Pi
   return lieux.length ? enveloppeElargie(lieux.map((p) => auCadre(p.pos)), RAYON_DU_LIEU) : undefined;
 }
 
+/** La faction qui tient un lieu de la carte ; `undefined` : aucune. MyEdO/game#7563 */
+export type FactionDuLieu = (lieu: IdDeLieu) => Id<'faction'> | undefined;
+
 /** Les zones des régions de la carte `carte` (`zoneDeLaRegion`), en fragments SVG au cadre, chaque région parente
- *  avant ses sous-régions ; une région sans zone ne se dessine pas. À la couleur de la faction qui la tient au catalogue
- *  `cat` (`Faction.couleur`), sinon d'un trait seul à l'encre. */
-function zonesDesRegions(carte: Pick<WorldMap, 'regions'> & { places: readonly Pick<MapPlace, 'pos' | 'region'>[] }, cat: Catalogue): string[] {
+ *  avant ses sous-régions ; une région sans zone ne se dessine pas. À la couleur, au catalogue
+ *  `cat` (`Faction.couleur`), de la faction qui la tient, celle de son chef-lieu quand elle en a un (`factionDuLieu`),
+ *  sinon d'un trait seul à l'encre. */
+function zonesDesRegions(carte: Pick<WorldMap, 'regions'> & { places: readonly Pick<MapPlace, 'pos' | 'region'>[] }, cat: Catalogue, factionDuLieu: FactionDuLieu): string[] {
   return (carte.regions ?? [])
     .map((region) => ({ region, rang: lignee(carte, region).length }))
     .sort((a, b) => a.rang - b.rang)
     .flatMap(({ region }) => {
       const d = zoneDeLaRegion(carte, region);
       if (!d) return [];
-      const couleur = entreeDe('factions', region.tenant?.faction.id, cat)?.couleur;
+      const couleur = entreeDe('factions', region.chefLieu ? factionDuLieu(region.chefLieu.id) : region.tenant?.faction.id, cat)?.couleur;
       return [`<path d="${d}" ${couleur ? styleDeLaRegion(couleur) : STYLE_DE_LA_REGION_NEUTRE}/>`];
     });
 }
 
 /** Le décor de la carte `carte` sur son plan (`DecorDuPlan`) : son sol, le fond de ses zones semées, les aplats de ses
- *  zones, les zones de ses régions aux couleurs de leurs tenants au catalogue `cat` (`zonesDesRegions`), ses tracés, ses
+ *  zones, les zones de ses régions aux couleurs de leurs tenants au catalogue `cat` (`zonesDesRegions`, `factionDuLieu`), ses tracés, ses
  *  poses et celles que ses zones sèment (`semerLaZone`) ; sans décor, son sol et les zones de ses régions. PUR. */
-export function decorDuPlan(carte: Pick<WorldMap, 'decor' | 'regions'> & { places: readonly Pick<MapPlace, 'pos' | 'region'>[] }, cat: Catalogue): DecorDuPlan {
+export function decorDuPlan(carte: Pick<WorldMap, 'decor' | 'regions'> & { places: readonly Pick<MapPlace, 'pos' | 'region'>[] }, cat: Catalogue, factionDuLieu: FactionDuLieu): DecorDuPlan {
   const decor = carte.decor;
-  const regions = zonesDesRegions(carte, cat);
+  const regions = zonesDesRegions(carte, cat, factionDuLieu);
   if (!decor) return { fragments: [SOL, ...regions], poses: [] };
   const semees = decor.zones.filter(deNature('seme'));
   return {

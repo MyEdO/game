@@ -18,16 +18,15 @@ import { arcanePhenomena } from './arcanePhenomena';
 import { castingNumberOf } from '../engine/magic';
 import { effectiveCastingNumber, type CastingNumberMod } from '../engine/castingNumber';
 import { GRIMOIRE_NI_MODS } from '../engine/grimoire';
+import { versDisque } from './schemas/grammaire/prose';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 /** Entrée de sort RÉELLE (Caresse de Laniph), re-taguée Rituel — même forme que la donnée committée. */
 const asRituel = () => {
-  const e = JSON.parse(JSON.stringify(spells.find((s) => s.id === 'caresse-de-laniph')));
-  delete e.variants; // le tag n'est pas un champ résolu de variante : on éprouve l'entrée de base
-  e.id = 'rituel-temoin';
-  e.isRitual = true;
-  return e;
+  // le tag n'est pas un champ résolu de variante : on éprouve l'entrée de base
+  const { variants: _variants, ...base } = versDisque(spells.find((s) => s.id === 'caresse-de-laniph'))!;
+  return { ...base, id: 'rituel-temoin', isRitual: true };
 };
 
 describe('schéma — `isRitual` est un champ ADMIS de `spells.json`', () => {

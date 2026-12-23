@@ -2,6 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { buildSeaPlan, continueSeaDayAfterExhaustion, engineerOf, runSeaDay } from './seaVoyageFlow';
@@ -21,6 +22,7 @@ import { avanceEtapeCascade, avanceJusquAuGenre, type PoseDe } from './cascade.t
 import { t } from '../i18n';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
@@ -52,7 +54,7 @@ describe('Panne de Vapeur — déclenchée par le Test de Progression (MDG 12 l.
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       battle: null, worldMap: seaMap, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null, pendingRest: null,
       pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0, journal: [],
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', upgrades: [{ id: 'propulsion-a-vapeur' }], morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', upgrades: [{ id: 'propulsion-a-vapeur' }], jauges: moralDeTest() },
     } as never);
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     for (let i = 0; i < 30 && !get().pendingRest; i++) {
@@ -102,7 +104,7 @@ function jusquALaPanne(id: string, kind: string, patch: { roundsDeRedemarrageMax
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null, worldMap: seaMap, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null, pendingRest: null,
     pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0, journal: [],
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', upgrades: [{ id: 'propulsion-a-vapeur' }], morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', upgrades: [{ id: 'propulsion-a-vapeur' }], jauges: moralDeTest() },
   } as never);
   set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })! });
   runSeaDay(get, set);
@@ -205,6 +207,7 @@ describe('Panne de Vapeur — chaque dé est une étape de la journée (MDG 12 l
     const mecano = engineerOf(get().party, get().catalogue)!;
     const avant = mecano.wounds.current;
     avanceEtapeCascade(get, () => 1);
+    expect(jouerLaFile(get)).toEqual(['critiqueDeNavire']);
     expect(get().party.find((h) => h.id === mecano.id)!.wounds.current).toBeLessThan(avant);
     expect(get().vessel!.upgrades!.some((u) => u.id === 'propulsion-a-vapeur')).toBe(false);
     expect(get().vessel!.criticals!.length).toBeGreaterThan(0);

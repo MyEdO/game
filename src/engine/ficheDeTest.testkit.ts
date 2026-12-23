@@ -23,6 +23,16 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   corrompu: { contenir: ['esquive', 'complexe'] },
   'temps-de-voyage': { 'marche-forcee': ['athletisme', 'difficile'] },
   'bras-de-fer-en-ville': { initier: ['commandement', 'difficile'], 'tenir-tete': ['charme', 'complexe'] },
+  'chasse-a-l-homme': {
+    sommer: ['charme', 'difficile'], 'sommer-sous-termes-favorables': ['commandement', 'complexe'], 'refuser-de-se-rendre': ['resistance', 'complexe'],
+    poursuivre: ['escalade', 'complexe'], fuir: ['esquive', 'difficile'],
+  },
+  'embuscade-de-hors-la-loi': {
+    reperer: ['intuition', 'complexe'], guetter: ['esquive', 'complexe'], barrer: ['crochetage', 'complexe'],
+    'eviter-en-selle': ['athletisme', 'complexe'], 'eviter-en-voiture': ['escalade', 'complexe'],
+  },
+  detroussement: { menacer: ['commandement', 'difficile'], 'tenir-bon': ['resistance', 'complexe'] },
+  poursuite: { 'a-pied': ['chevaucher', 'difficile'], 'en-selle': ['athletisme', 'complexe'], 'a-l-attelage': ['escalade', 'complexe'] },
   'traitement-des-maladies': { 'protection-du-soignant': ['soin-aux-animaux', 'difficile'] },
 };
 

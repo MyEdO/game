@@ -24,8 +24,10 @@ import { battleRng } from './battleRng';
 import { d10 } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import { extendedTestStep, isDoubleRoll } from '../engine/tests';
+import { issueDeTest } from '../engine/issueDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import { COND, hasCondition, poserLEtat, releaseConditionLocks } from '../engine/conditions';
+import { guerisonEnPlus } from '../engine/combatFeatures/dispatch';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
 import { inciserLeSymptome, traiterLaMaladie } from '../engine/disease';
 import { dayIndex } from '../engine/clock';
@@ -48,6 +50,7 @@ import { bus, EVT } from './bus';
 import { entiteDAction, journaliser, prolonger } from './combatLog';
 import { designeGaranti } from './ligneDeJet';
 import { surfaceOf } from './rollSeam';
+import { tenuParUnHumain } from './sieges';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { RaisonDuRefus } from '../engine/journal';
 import { finishPlayerAction, instantaneAvantLeCoup, openContractionCascade, perdreDesBlessures } from './combatFlow';
@@ -416,7 +419,8 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
   const params = { test: ph.test, bandages: panse, roll: ph.roll };
   const dr = ph.sl;
   if (ph.mode === 'blessures') {
-    const r = resolveWoundsHeal(target, ph.intBonus, dr, ph.success, battleRng(), dayIndex(st.gameTime), params, st.catalogue, deMaladresse);
+    const enPlus = ph.healerId === ph.targetId ? guerisonEnPlus(target, st.catalogue) : 0;
+    const r = resolveWoundsHeal(target, ph.intBonus, dr, ph.success, battleRng(), dayIndex(st.gameTime), { ...params, enPlus }, st.catalogue, deMaladresse);
     log.push(...r.log);
     if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
   } else if (ph.mode === 'bandage') {
@@ -493,7 +497,7 @@ function administrerLeRemede(get: Get, set: Set, ph: PendingHeal, target: Combat
   const avant = comptePorteursDeSuite(get());
   const recu = attend ? undefined : patientDuSoin(get(), ph.targetId);
   if (recu) {
-    runConsumable(get, set, recu, item, preparation, noeud ? { success: ph.success, sl: ph.sl } : undefined);
+    runConsumable(get, set, recu, item, preparation, noeud ? issueDeTest({ ...ph, roll: garanti(ph.roll, ph.healerId, 'dé du remède') }, { requis: 0 }, st.catalogue) : undefined);
     const { battle } = get();
     if (battle) set({ battle: { ...battle, log: prolonger(get(), battle.log, drainPendingLog(get, set)) } });
   }
@@ -508,21 +512,25 @@ function administrerLeRemede(get: Get, set: Set, ph: PendingHeal, target: Combat
 export function soignerDOffice(get: Get, set: Set, patient: Combatant, soigneursDuRound: readonly string[]): string | undefined {
   const { catalogue } = get();
   const acte = actesDeSoin(catalogue).find((a) => retraitParSoins(a, catalogue) && acteDOfficeOuvert(get, patient, a, soigneursDuRound));
-  return acte && jouerLActeDOffice(get, set, patient, acte, soigneursDuRound);
+  return acte && jouerLActeDOffice(get, set, patient, acte, soigneursDuRound)?.soigneur;
 }
 
-/** Les soins du soir du groupe et de la réserve à l'entretien (`reserveSoumiseALEntretien`), à qui personne ne tient
- *  (`surfaceOf`), joués d'office avant la clôture du jour, hors combat : un essai de chaque acte qui s'offre, hors remède, opération et incision, dans l'ordre des actes
- *  (`actesDeSoin`). CRB 038 l.17, l.31 ; CRB 039 l.67 ; MyEdO/game#7616 */
+/** Les soins du soir du groupe, hors des héros que tient un joueur (`tenuParUnHumain`), et de la réserve à l'entretien
+ *  (`reserveSoumiseALEntretien`), joués d'office avant la clôture du jour, hors combat : chaque acte qui s'offre, hors
+ *  remède, opération et incision, dans l'ordre des actes (`actesDeSoin`), une fois s'il demande un Test, tant qu'il
+ *  s'offre sinon. CRB 038 l.17, l.31 ; CRB 039 l.67 ; CRB 042 l.57 ; MyEdO/game#7616 */
 export function soignerLesCompagnies(get: Get, set: Set): void {
   if (get().battle) return;
   const actes = actesDeSoin(get().catalogue).filter((a) => a !== 'remede' && a !== 'incision' && !estOperation(a));
   for (const id of [...get().party, ...reserveSoumiseALEntretien(get()).map((m) => m.heros)].map((h) => h.id)) {
-    if (surfaceOf(get, id)) continue;
+    if (tenuParUnHumain(get(), id)) continue;
     for (const acte of actes) {
-      const patient = patientDe(get(), id);
-      if (!patient || patient.dead) break;
-      if (acteDOfficeOuvert(get, patient, acte)) jouerLActeDOffice(get, set, patient, acte);
+      let pose = true;
+      while (pose) {
+        const patient = patientDe(get(), id);
+        if (!patient || patient.dead) break;
+        pose = acteDOfficeOuvert(get, patient, acte) && !!jouerLActeDOffice(get, set, patient, acte)?.sansTest;
+      }
     }
   }
 }
@@ -541,24 +549,25 @@ function infirmerieDOffice(get: Get, patient: Combatant, pris: readonly string[]
 const acteDOfficeOuvert = (get: Get, patient: Combatant, acte: HealMode, pris?: readonly string[]): boolean =>
   refusDeLActeALInfirmerie(infirmerieDOffice(get, patient, pris), acte) === null;
 
-/** Joue d'office l'acte ouvert `acte` sur `patient`, un Bandage de ceux qui sont auprès de lui engagé s'il panse
- *  (`bandagesRepris`), et rend son soigneur ; `undefined` : une pose sans Bandage. CRB 042 l.57 */
-function jouerLActeDOffice(get: Get, set: Set, patient: Combatant, acte: HealMode, pris?: readonly string[]): string | undefined {
+/** Joue d'office l'acte ouvert `acte` sur `patient`, un Bandage de ceux qui sont auprès de lui, hors des héros que
+ *  tient un joueur (`tenuParUnHumain`), engagé s'il panse (`bandagesRepris`), et rend son soigneur, `sansTest` si aucun
+ *  Test ne l'a jugé ; `undefined` : une pose sans Bandage. CRB 042 l.57 */
+function jouerLActeDOffice(get: Get, set: Set, patient: Combatant, acte: HealMode, pris?: readonly string[]): { soigneur: string; sansTest: boolean } | undefined {
   const { catalogue } = get();
   const s = infirmerieDOffice(get, patient, pris);
-  const bandage = porteursDuSoin(s, null, patient).flatMap((h) => h.items ?? []).find((i) => i.trappingId === BANDAGES && unitesDeLObjet(i) > 0);
+  const bandage = porteursDuSoin(s, null, patient).flatMap((h) => (tenuParUnHumain(get(), h.id) ? [] : h.items ?? [])).find((i) => i.trappingId === BANDAGES && unitesDeLObjet(i) > 0);
   const soin = soinDeLActe(s, acte, bandage?.uid ?? null);
   if (soinSansTest(soin.test, catalogue, null, acte)) {
     if (soin.fourniture === null) return undefined;
     appliquerLeSoin(get, set, soin);
-    return soin.healerId;
+    return { soigneur: soin.healerId, sansTest: true };
   }
   const jet = jetDuSoin(s, soin, porteurParId(s, soin.healerId));
   const lance: PendingHeal = { ...soin, ...jet };
   const sujet: SujetDuCamp = { teste: designeGaranti(IDS_DU_TEST_DE_SOIN[soin.test], soin.test), difficulte: soin.difficulty, ...(estActeDuCorps(acte) ? {} : { precision: { entite: { kind: 'etat', id: acte } } }) };
   journaliser(get, set, [{ sorte: 'jet', camp: campDuJet(soin.healerName, sujet, { ...jet, target: soin.target }), reussi: jet.success }], 'soin', { actorId: soin.healerId });
   appliquerLeSoin(get, set, lance, exigeLeDeDeMaladresse(lance, acte, catalogue) ? d10(battleRng()) : undefined);
-  return soin.healerId;
+  return { soigneur: soin.healerId, sansTest: false };
 }
 
 export function cloturesDuMedecin(get: Get, set: Set) {

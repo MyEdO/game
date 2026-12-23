@@ -44,10 +44,10 @@ function stockageEnMemoire(): Stockage & { contenu: () => string } {
 }
 
 /** La page démarrée sous un conteneur du document, sur `stockage`, et ses gestes au clic. */
-function page(stockage: Stockage) {
+function page(stockage: Stockage, graine = 1) {
   const racine = document.createElement('main');
   document.body.replaceChildren(racine);
-  demarrer(racine, stockage, 1);
+  demarrer(racine, stockage, graine);
   quitterLAccueil(racine);
   const $ = (sel: string) => racine.querySelector<HTMLElement>(sel);
   /** Clique `cible`, puis exige qu'aucun refus ne s'affiche. */
@@ -64,7 +64,7 @@ function page(stockage: Stockage) {
   const mener = (jusqua?: string) => {
     for (let n = 0; n < 40; n++) {
       if (jusqua && $(jusqua)) return;
-      const armee = $('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee, .vue .ecran-plein.lieu [data-zone="fenetre.gestes"] [data-jeu]');
+      const armee = $('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee, .vue .ecran-plein.lieu [data-zone="fenetre.gestes"] [data-jeu], .vue .ecran-plein.lieu [data-place$="/geste"] .plaque.armee[data-jeu]');
       if (!armee) return;
       cliquer(armee);
     }
@@ -333,7 +333,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
 
     p.geste('dormir');
-    expect(p.$('[data-zone="fenetre.gestes"]'), 'la fenêtre du repos').toBeTruthy();
+    expect(p.$('.vue .ecran-plein.lieu #dortoir'), 'la nuit s’ouvre').toBeTruthy();
     const refus = gesteDuRepos(p.gardee()).refus;
     expect(refus, 'le repos ouvert se refuse').not.toBeNull();
     expect(p.$('[data-geste="dormir"]'), 'la fenêtre remplace les commandes du camp').toBeNull();
@@ -343,13 +343,13 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
-    const stockage = stockageDUneBande(6, 5);
+    const stockage = stockageDUneBande(2, 5);
     let p = page(stockage);
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
     const bourse = () => toBrass(totalDesBourses(p.gardee().party));
     const avant = bourse();
-    p.cliquer(p.$('[data-negoce^="vente/"]'));
+    p.cliquer(p.$('[data-commerce-choisi^="vente/"]'));
     p.cliquer(p.jouant((j) => 'type' in j && j.type === 'fenetreChoisir' && j.args[1] === 'ajouterALaVente')[0] ?? null);
     p.cliquer(p.$('.vue [data-element="bouton"][data-id="vendre"]'));
     expect(bourse(), 'la vente paie la bande').toBeGreaterThan(avant);
@@ -379,7 +379,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('l’interlude tient seul le lieu, reprend l’Activité du chef et rend la main à la partie à la clôture (#5742)', () => {
-    const stockage = stockageDUneBande(12, 5);
+    const stockage = stockageDUneBande(1, 5);
     const p = page(stockage);
     const chef = p.gardee().party[0]!.id;
     const valider = '.vue .ecran-plein.lieu [data-zone="fenetre.gestes"] [data-id="fenetreValider@interlude"]';
@@ -401,7 +401,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(revenus(p)).toBeUndefined();
     p.cliquer(p.$('.vue .ecran-plein.lieu [data-id^="repit/achats/"]'));
     expect(p.gardee().merchant).not.toBeNull();
-    expect(p.$('.vue [data-a="onglet"], .vue .ecran-plein.lieu, .vue [data-id="creation"]'), 'l’échoppe seule tient la main').toBeNull();
+    expect(p.$('.vue [data-a="onglet"], .vue [data-id^="repit/achats/"], .vue [data-id="creation"]'), 'l’échoppe seule tient la main').toBeNull();
     p.cliquer(p.jouant((j) => 'type' in j && j.type === 'fenetreFermer' && j.args[0] === 'marchand')[0] ?? null);
     p.cliquer(fin(p, 'Passer aux Activités'));
     expect(p.gardee().interlude?.phase).toBe('activities');
@@ -409,20 +409,21 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(toBrass(totalDesBourses(p.gardee().party)), 'des pièces hors de la banque').toBeGreaterThan(0);
     expect([interludeEnVue(p.gardee())?.gaspille, p.$('.vue .perte')], 'sans la règle `argent-a-gaspiller`, la clôture ne perd aucune bourse et le lieu ne l’annonce pas (MyEdO/game#7129)').toEqual([null, null]);
     const second = p.gardee().party[1]!.id;
-    p.cliquer(p.$(`.vue .carte[data-membre-du-lieu="repit/${second}"]`));
+    p.cliquer(p.$(`.vue .case-du-heros[data-membre-du-lieu="repit/${second}"]`));
     expect(revenus(p)).toBeUndefined();
     p.cliquer(p.$('.vue [data-service="banque"]'));
     expect(p.$(`.vue [data-id="depot/${second}"]`)).not.toBeNull();
-    p.cliquer(p.$(`.vue [data-id="fiche/${second}"]`));
+    p.cliquer(p.$(`.vue .case-du-heros[data-id="heros/${second}"]`));
     expect(p.$('.vue .ecran-plein.lieu')).toBeNull();
     p.cliquer(p.$('.vue [data-piece="fermer"]'));
     expect(p.$(`.vue [data-id="depot/${second}"]`)).not.toBeNull();
     p.cliquer(p.$(`.vue .habitant[data-membre-du-lieu="repit/${chef}"]`));
-    p.cliquer(p.$('.vue [data-service="activites"]'));
+    p.cliquer(p.$('.vue [data-service="port"]'));
+    const nomDesRevenus = revenus(p)!.querySelector('.nom-propre')!.textContent!;
     p.cliquer(revenus(p) ?? null);
     const reprise = page(stockage);
     expect(reprise.gardee().interlude?.perHero[chef]?.composition?.activite).toBe('revenus-5e');
-    expect(revenus(reprise)?.getAttribute('aria-pressed')).toBe('true');
+    expect(reprise.$('.vue .activite.prise .nom-propre')?.textContent, 'l’Activité prise, au lieu où elle se mène').toBe(nomDesRevenus);
     reprise.cliquer(fin(reprise, 'Clore l’interlude'));
     expect(reprise.gardee().interlude).toBeNull();
     expect(reprise.$('.vue .ecran-plein.lieu')).toBeNull();
@@ -719,9 +720,9 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   afterEach(() => { vi.useRealTimers(); });
 
   /** La graine où la bataille menée au clic est la plus courte, mesurées de 1 à 16. */
-  const GRAINE_COURTE = 14;
+  const GRAINE_COURTE = 12;
   /** Une graine où la bataille basculée en auto ne laisse aucun mort au groupe. */
-  const GRAINE_SANS_MORT = 10;
+  const GRAINE_SANS_MORT = 7;
 
   /** La page d'une bande prête à la graine `graine`, la bataille livrée ; `remontes`, les clics de l'écran de combat que la page a reçus. */
   function livree(graine: number) {
@@ -836,31 +837,29 @@ describe('les variantes d’espèce de la page malepierre, sous la règle de sa 
   }, 60_000);
 
   it('un gobelin choisi Venimeux à sa création, seul contre un adversaire, l’empoisonne en bataille du coup qui le blesse, et sa fiche montre le Venin', () => {
-    const stockage = stockageEnMemoire();
-    const p = page(stockage);
-    aLaVariante(p, 'gobelins');
-    const lue = reprendre(stockage)!;
-    const venin = entreeDe('traits', 'venin', lue.partie.etat().catalogue)!.label;
-    lue.partie.fermer();
-    const options = [...p.racine.querySelectorAll<HTMLElement>('[data-piece="choix"] .ligne-de-liste[data-jeu]')];
-    p.cliquer(options.find((b) => b.textContent?.trim() === venin) ?? null);
-    p.cliquer(p.$('[data-piece="pas-du-parcours"] [data-id="suivante"]'));
-    p.achever();
-    const o = reprendre(stockage)!;
-    try {
-      const [gobelin, ...autres] = o.partie.etat().party;
-      expect([gobelin!.species, autres], 'le gobelin seul au groupe : tout coup du groupe est le sien').toEqual(['gobelins', []]);
-      const fiche = vueDeGestion(o, { fiche: { porteur: gobelin!.id } }, refusDuJeu).zones['fiche.sections'];
-      expect(fiche.flatMap((e) => e.elements).filter((x): x is Puce => x.type === 'puce').map((x) => x.libelle), 'le Venin à la fiche').toContain(venin);
-    } finally {
-      o.partie.fermer();
-    }
-    // L'adversaire de chaque essai est le brouillon suivant de la partie rechargée, levé par la porte : le premier
-    // combat où le gobelin blesse est retenu.
-    for (let essai = 0; essai < 10; essai++) {
+    // Chaque essai est une page à sa graine : le premier combat où le gobelin blesse est retenu.
+    for (let graine = 1; graine <= 10; graine++) {
+      const stockage = stockageEnMemoire();
+      const p = page(stockage, graine);
+      aLaVariante(p, 'gobelins');
+      const lue = reprendre(stockage)!;
+      const venin = entreeDe('traits', 'venin', lue.partie.etat().catalogue)!.label;
+      lue.partie.fermer();
+      const options = [...p.racine.querySelectorAll<HTMLElement>('[data-piece="choix"] .ligne-de-liste[data-jeu]')];
+      p.cliquer(options.find((b) => b.textContent?.trim() === venin) ?? null);
+      p.cliquer(p.$('[data-piece="pas-du-parcours"] [data-id="suivante"]'));
+      p.achever();
+      const o = reprendre(stockage)!;
+      try {
+        const [gobelin, ...autres] = o.partie.etat().party;
+        expect([gobelin!.species, autres], 'le gobelin seul au groupe : tout coup du groupe est le sien').toEqual(['gobelins', []]);
+        const fiche = vueDeGestion(o, { fiche: { porteur: gobelin!.id } }, refusDuJeu).zones['fiche.sections'];
+        expect(fiche.flatMap((e) => e.elements).filter((x): x is Puce => x.type === 'puce').map((x) => x.libelle), 'le Venin à la fiche').toContain(venin);
+      } finally {
+        o.partie.fermer();
+      }
       const partie = reprendre(stockage)!;
       try {
-        for (let i = 0; i < essai; i++) partie.partie.tirerUnBrouillon();
         const [gobelin] = partie.partie.etat().party;
         const { adversaire } = leverLaBandeAdverse(partie, 1);
         const issue = livrerBataille(partie, adversaire);
@@ -873,6 +872,6 @@ describe('les variantes d’espèce de la page malepierre, sous la règle de sa 
         partie.partie.fermer();
       }
     }
-    throw new Error('aucun des dix adversaires n’a été blessé par le gobelin');
+    throw new Error('aucune des dix graines ne donne un adversaire blessé par le gobelin');
   }, 60_000);
 });

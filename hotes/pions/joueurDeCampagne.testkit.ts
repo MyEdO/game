@@ -88,7 +88,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       clic('[data-geste=commencer]:enabled');
       expect(stockage.getItem(cle)).toBeTruthy();
       clic('[data-interlude]');
-      for (let i = 0; i < 10 && !$('[data-service=activites]'); i++) {
+      for (let i = 0; i < 10 && !$('[data-service=administration]'); i++) {
         const suite = Array.from(page.querySelectorAll<HTMLElement>('.joueur-de-campagne [data-jeu]:enabled'));
         const suivant = suite.find((x) => x.dataset.jeu?.includes('jetValider')) ?? suite.find((x) => x.dataset.jeu?.includes('jetLancer'));
         if (!suivant && $('.interlude [data-id="fenetreValider@interlude"]')) {
@@ -98,8 +98,8 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
         if (!suivant) break;
         suivant.click();
       }
-      clic('[data-service=activites]');
-      const fonder = Array.from(page.querySelectorAll<HTMLButtonElement>('.services button')).find((b) => b.textContent?.trim() === 'Fonder une Entreprise')!;
+      clic('[data-service=administration]');
+      const fonder = Array.from(page.querySelectorAll<HTMLButtonElement>('.services button')).find((b) => b.querySelector('.nom-propre')?.textContent === 'Fonder une Entreprise')!;
       expect(fonder.disabled).toBe(false);
       fonder.click();
       expect($('.services')?.textContent).toContain('Service de coursiers');
@@ -113,7 +113,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       expect(stockage.getItem(cle)).toBe(avant);
       clic('[data-jouer-ici]');
       clic('[data-reprendre]');
-      expect($('[data-service=activites]')).toBeTruthy();
+      expect($('[data-service=administration]')).toBeTruthy();
       clic('[data-observer]');
       page.remove();
     }, 120000);

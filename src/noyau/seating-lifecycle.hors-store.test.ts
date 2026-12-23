@@ -83,9 +83,9 @@ describe('composition du groupe — le corps qui sort quitte sa place', () => {
     expect(banc.getState().scene!.seatAssignments).toEqual({});
   });
 
-  it('un remplacement À MÊME ID (édition en place) ne fait PAS lever le meneur', () => {
+  it('un corps réécrit À MÊME ID ne fait PAS lever le meneur', () => {
     meneurAssis([hero(ID_CONVIVE)]);
-    banc.getState().remplacerLeHeros(ID_CONVIVE, ENGAGEMENT_DU_CONVIVE);
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, label: 'Convive' })) }));
     expect(banc.getState().party[0]).toMatchObject({ id: ID_CONVIVE, label: 'Convive' });
     expect(poseDe(1)).toMatchObject({ slotId: 'place-1' });
   });

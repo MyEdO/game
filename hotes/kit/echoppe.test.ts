@@ -3,7 +3,7 @@
 import { expect, it } from 'vitest';
 import type { Bouton, Choix, Entite, Jeu } from '../../src/hote/elements';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
-import { pagesDeLEchoppe } from './echoppe';
+import { echoppe } from './echoppe';
 
 const d: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '',
@@ -19,8 +19,9 @@ const geste = (axe: string, valeur: string | boolean) => ({ type: 'fenetreChoisi
 const entite = (id: string, nom: string, elements: Entite['elements']): Entite => ({ type: 'entite', id, nom, elements, ton: 'neutre' });
 const prix = 'fenetreChoisir@marchand#baisserLePrix';
 const repartir = 'fenetreChoisir@marchand#repartition';
-const zones: Parameters<typeof pagesDeLEchoppe>[0] = {
+const zones: Parameters<typeof echoppe>[0] = {
   'fenetre.titre': [{ type: 'ligne', id: 'titre', texte: 'Échoppe', ton: 'neutre', detail: null, touche: null }],
+  'fenetre.etape': [], 'groupe.heros': [],
   'fenetre.corps': [
     { type: 'puce', id: 'bourse', libelle: 'Bourse', valeur: '8 CO', ton: 'neutre', detail: null, jeu: null },
     entite('etal/divers', 'Divers', [
@@ -42,39 +43,45 @@ const zones: Parameters<typeof pagesDeLEchoppe>[0] = {
   'fenetre.gestes': [bouton('valider', 'Distribuer', { type: 'fenetreValider', args: ['marchand'] })],
 };
 
-function afficher(selection: string) {
-  const { rail, centre, detail } = pagesDeLEchoppe(zones, d, selection);
+function afficher(choisi: string) {
   const el = document.createElement('main');
-  el.innerHTML = `<nav>${rail}</nav><section>${centre}</section><aside>${detail}</aside>`;
+  el.innerHTML = echoppe(zones, d, { choisi });
   return { el, clic: (selecteur: string) => jeuDuClic(el.querySelector(selecteur)) };
 }
 
 it('ajoute et ôte un exemplaire avec les gestes distincts de l’étal et du panier', () => {
   const { el, clic } = afficher('ancien-rayon');
-  expect(el.querySelector('[data-negoce="etal/divers"]')?.getAttribute('aria-pressed')).toBe('true');
-  expect(clic('section [data-id="corde"] svg')).toEqual(geste('ajouterAuPanier', 'corde'));
-  expect(clic('aside [data-id="corde"]')).toEqual(geste('oterDuPanier', 'corde'));
+  expect(el.querySelector('[data-commerce-choisi="etal/divers"]')?.getAttribute('aria-pressed')).toBe('true');
+  expect(clic('.negociants [data-id="corde"] svg')).toEqual(geste('ajouterAuPanier', 'corde'));
+  expect(clic('.compte [data-id="corde"]')).toEqual(geste('oterDuPanier', 'corde'));
   expect(clic('[data-id="payer"]')).toEqual(geste('payer', true));
-  expect(el.querySelector('aside')?.textContent).toContain('Corde × 2 · 8/–');
-  expect(el.querySelector('section')?.textContent).toContain('Stock épuisé');
+  expect(el.querySelector('.compte')?.textContent).toContain('Corde × 2 · 8/–');
+  expect(el.querySelector('.negociants')?.textContent).toContain('Stock épuisé');
   expect(clic('[data-id="or"]')).toBeNull();
 });
 
 it('garde le lot de tous les vendeurs, y compris les exemplaires homonymes de deux porteurs', () => {
   const { el, clic } = afficher('vente/b');
   expect(el.querySelector('img')).toBeNull();
-  expect(el.querySelector('section')?.textContent).toContain('<img src=x>');
-  expect(clic('section [data-id="j2"]')).toEqual(geste('ajouterALaVente', 'j2'));
-  expect(clic('aside [data-id="j1"]')).toEqual(geste('retirerDeLaVente', 'j1'));
-  expect(clic('aside [data-id="vendre"]')).toEqual(geste('vendre', true));
-  expect(clic('aside [data-id="payer"]')).toEqual(geste('payer', true));
-  expect(clic('[data-negoce="vente/a"]')).toBeNull();
+  expect(el.querySelector('.negociants')?.textContent).toContain('<img src=x>');
+  expect(clic('.negociants [data-id="j2"]')).toEqual(geste('ajouterALaVente', 'j2'));
+  expect(clic('.compte [data-id="j1"]')).toEqual(geste('retirerDeLaVente', 'j1'));
+  expect(clic('.compte [data-id="vendre"]')).toEqual(geste('vendre', true));
+  expect(clic('.compte [data-id="payer"]')).toEqual(geste('payer', true));
+  expect(clic('[data-commerce-choisi="vente/a"]')).toBeNull();
 });
 
 it('la négociation conserve le prix, les répartitions et la validation de la fenêtre', () => {
   const { el, clic } = afficher(prix);
-  expect(el.querySelector('aside')?.textContent).toContain('8 CO');
-  expect(clic('section [data-id="prix"]')).toEqual(geste('baisserLePrix', 'j2'));
-  expect(clic('aside [data-id="attribuer"]')).toEqual(geste('repartition', 'lot1'));
-  expect(clic('aside [data-id="valider"]')).toEqual({ type: 'fenetreValider', args: ['marchand'] });
+  expect(el.querySelector('.compte')?.textContent).toContain('8 CO');
+  expect(clic('.negociants [data-id="prix"]')).toEqual(geste('baisserLePrix', 'j2'));
+  expect(clic('.compte [data-id="attribuer"]')).toEqual(geste('repartition', 'lot1'));
+  expect(clic('.compte [data-id="valider"]')).toEqual({ type: 'fenetreValider', args: ['marchand'] });
+});
+
+it('un service sans libellé se nomme de son seul geste', () => {
+  const [sansNom] = zones['fenetre.reglages']!.filter((r) => r.id === prix) as Choix[];
+  const el = document.createElement('main');
+  el.innerHTML = echoppe({ ...zones, 'fenetre.reglages': [{ ...sansNom, libelle: '', valeurs: [bouton('marchander', 'Marchander', geste('marchander', true))] }] }, d, { choisi: prix });
+  expect(el.querySelector(`[data-commerce-choisi="${prix}"]`)?.textContent?.trim()).toBe('Marchander');
 });

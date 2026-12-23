@@ -79,7 +79,7 @@ describe('les modes de `chacun`, le fort réussit et le faible échoue', () => {
 });
 
 describe('le Flow que porte un héros', () => {
-  const porte = (f: Flow) => runFlow(banc.getState, banc.setState, f, 'Porté', undefined, { heroId: 'faible' });
+  const porte = (f: Flow) => runFlow(banc.getState, banc.setState, f, 'Porté', { heroId: 'faible' });
 
   it('le Test d’une Compétence avancée qu’il n’a pas est raté sans jet (LDB 09 l.30 ; Lustria 83 l.115)', () => {
     porte({ kind: 'test', test: { skill: { id: AVANCEE } }, reussite: poser(REUSSI, 'heros'), echec: poser(ECHOUE, 'heros') } as never);

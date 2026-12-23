@@ -140,14 +140,15 @@ describe('un temps qui réduit la visibilité borne la vue du combat', () => {
 
 describe('la bordée subit le temps du lieu', () => {
   /** Deux coques à `cases` cases de dix mètres, une pièce de poudre à tribord de `tireuse`, du camp `camp`, au cap
-   *  `cap`, `baliste` à bâbord, `fumee` entre elles, le chef de pièce au bord de la cible en `vigie`, sous le temps `temps`. */
-  function coquesSous(temps: string, cases: number, { camp = 'heros', baliste = false, fumee = false, cap = 'N', vigie = false }: { camp?: 'heros' | 'ennemi'; baliste?: boolean; fumee?: boolean; cap?: 'N' | 'E'; vigie?: boolean } = {}) {
+   *  `cap`, `baliste` à bâbord, `fumee` entre elles, le chef de pièce au bord de la cible en `vigie`,
+   *  `mort` ou non, une seconde pièce de tribord sans chef si `aveugle`, sous le temps `temps`. */
+  function coquesSous(temps: string, cases: number, { camp = 'heros', baliste = false, fumee = false, cap = 'N', vigie = false, mort = false, aveugle = false }: { camp?: 'heros' | 'ennemi'; baliste?: boolean; fumee?: boolean; cap?: 'N' | 'E'; vigie?: boolean; mort?: boolean; aveugle?: boolean } = {}) {
     const coque = (id: string, kind: 'heros' | 'ennemi', x: number, reste: object = {}) => combattantDeTest({ id, kind, bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', pos: { x, y: 5 }, weapons: [], ...reste });
     const piece = (uid: string, side: string, arme: string) => ({ side, crewIds: ['canonnier'], item: { ...itemFromTrappingById(arme, idsDeTest)!, uid } });
-    const postes = [piece('piece', 'tribord', POUDRE), ...(baliste ? [piece('baliste', 'babord', CORDE)] : [])];
+    const postes = [piece('piece', 'tribord', POUDRE), ...(baliste ? [piece('baliste', 'babord', CORDE)] : []), ...(aveugle ? [{ ...piece('aveugle', 'tribord', POUDRE), crewIds: [] }] : [])];
     const tireuse = coque('tireuse', camp, 2, { crewIds: ['canonnier'], postes });
     const cible = coque('cible', camp === 'heros' ? 'ennemi' : 'heros', 2 + footprintN(tireuse) + cases - 1);
-    const combatants = [tireuse, combattantDeTest({ id: 'canonnier', kind: camp, pos: { x: vigie ? cible.pos!.x - 1 : 2, y: 5 }, skills: [{ id: 'voile', characteristic: 'agilite', advances: 60 }, { id: 'ramer', characteristic: 'force', advances: 60 }] }), cible];
+    const combatants = [tireuse, combattantDeTest({ id: 'canonnier', kind: camp, pos: { x: vigie ? cible.pos!.x - 1 : 2, y: 5 }, skills: [{ id: 'voile', characteristic: 'agilite', advances: 60 }, { id: 'ramer', characteristic: 'force', advances: 60 }], ...(mort ? { dead: true } : {}) }), cible];
     applyShipPostes(combatants);
     const battle = { combatants, order: ['tireuse', 'cible'], turn: 0, round: 1, action: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, selectedSpellId: null,
       ...(fumee ? { zones: [{ id: 'fumee', kind: 'fumee', label: 'Fumée', tiles: Array.from({ length: 20 }, (_, y) => ({ x: cible.pos!.x - 1, y })), blocksLoS: true, rounds: 9 }] } : {}) } as unknown as BattleState;
@@ -169,6 +170,12 @@ describe('la bordée subit le temps du lieu', () => {
   });
   it('la vue de la pièce est celle de son chef posté (LDB 13 l.114)', () => {
     expect(bordeeSous('brume-du-matin', 5, { vigie: true })).toEqual({ bloc: null, tire: true });
+    expect(bordeeSous('brume-du-matin', 5, { vigie: true, mort: true })).toEqual({ bloc: 'los', tire: false });
+  });
+  it('seules les pièces dont le chef voit la cible tirent (LDB 13 l.114)', () => {
+    const { banc, c } = coquesSous('brume-du-matin', 5, { vigie: true, aveugle: true });
+    expect(banc.getState().tirerLaBordee('tireuse', 'cible')).toBe(true);
+    expect(c('tireuse').postes!.map((p) => [p.item.uid, p.loaded !== false])).toEqual([['piece', false], ['aveugle', true]]);
   });
   it('la fumée entre les coques l’arrête (LDB 13 l.114)', () => {
     expect(bordeeSous('neige', 5, { fumee: true })).toEqual({ bloc: 'los', tire: false });

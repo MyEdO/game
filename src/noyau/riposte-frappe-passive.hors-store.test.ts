@@ -20,7 +20,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { resetRule, setRule } from '../engine/policy';
 import { weaponsFromTraits } from '../engine/creatureEquip';
 import { findCritEntrySuffered } from '../engine/critical';
-import { makeRNG } from '../engine/dice';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -91,11 +90,21 @@ describe('frappe passive — Riposte par l’applicateur de la touche', () => {
 
   it('R3 — frappe avec l’arme de PARADE Rapide, jamais `weapons[0]` (LDB 10 l.1037)', () => {
     monte({ pbAttaquant: 30, armes: [HACHE, RAPIERE] });
-    const attendu = resolveMeleePassive(cur('d'), cur('a'), RAPIERE, { roll: 12, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, { rng: makeRNG(1595) }).woundsLost!;
-    const hache = resolveMeleePassive(cur('d'), cur('a'), HACHE, { roll: 12, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, { rng: makeRNG(1595) }).woundsLost!;
+    const attendu = resolveMeleePassive(cur('d'), cur('a'), RAPIERE, { roll: 12, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, {}).woundsLost!;
+    const hache = resolveMeleePassive(cur('d'), cur('a'), HACHE, { roll: 12, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, {}).woundsLost!;
     expect(attendu).not.toBe(hache);
     coup(defenseGagnee(RAPIERE)); draine();
     expect(30 - cur('a').wounds.current).toBe(attendu);
+  });
+
+  it('R3 bis — l’arme de la frappe gagne ses Dégâts contre le Groupe de celui qu’elle frappe (EER 093 l.33)', () => {
+    const sainte: Weapon = { ...RAPIERE, contre: { onlyGroups: ['mort-vivant'], damageBonus: 1 } };
+    const perte = (traitsAttaquant: { id: string }[]): number => {
+      monte({ pbAttaquant: 30, armes: [sainte], traitsAttaquant });
+      coup(defenseGagnee(sainte)); draine();
+      return 30 - cur('a').wounds.current;
+    };
+    expect(perte([{ id: 'mort-vivant' }])).toBe(perte([]) + 1);
   });
 
   it('R4 — Niveau 1 : deux défenses gagnées dans le Round, une seule Riposte', () => {
@@ -180,7 +189,7 @@ const esquiveGagnee = (roll = 12, dr = 4): AttackResult => ({
 } as unknown as AttackResult);
 /** Blessures de la frappe de `d` à l'arme `w`, au jet `roll` et au DR `dr`. */
 const blessures = (w: Weapon, dr = 4, roll = 12): number =>
-  resolveMeleePassive(cur('d'), cur('a'), w, { roll, target: 60, success: verdictFixe(true), sl: drFixe(dr), isDouble: false }, { rng: makeRNG(1595) }).woundsLost!;
+  resolveMeleePassive(cur('d'), cur('a'), w, { roll, target: 60, success: verdictFixe(true), sl: drFixe(dr), isDouble: false }, {}).woundsLost!;
 
 describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () => {
   it('Hache d’armes : la frappe passive prend Taille par défaut et ne déclenche pas Assommante (AA 08 l.69-77, l.301)', () => {

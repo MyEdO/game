@@ -252,7 +252,7 @@ Module principal : **`src/engine/characteristics.ts`**
 | Fonction | RAW couvert |
 |----------|-------------|
 | `bonus(value)` | Bonus de Caractéristique = `floor(value / 10)` — LDB 05 l.406 |
-| `baseWithTraits(c, key)` | Carac. de base + charMods des `liveTraits` (Élite/Coriace…), sans effets volatils |
+| `caracDeProfil(c, key)` | Carac. de base + charMods des `liveTraits` (Élite/Coriace…) et des Talents acquis, sans effets volatils |
 | `effectiveChar(c, key)` | Valeur effective : base + passifs permanents + meilleur bonus − pire pénalité des effets magiques actifs — LDB 46 l.119 |
 | `maxWounds(chars, size, traits)` | Blessures d'un profil : `BF + 2×BE + BFM` par Taille, Fabriqué (BF pour BFM), Endurant (+BE avant la Taille) — LDB 05 l.365, LDB 85 l.130/142/393-401 |
 | `effectiveMaxWounds(c)` | Maximum : (`maxWounds` du profil courant à la Taille courante `tailleCourante` + `wounds.ecart`) × 5 sous le Trait Nuée (`isSwarm`, LDB 85 l.253), + `attrMod` de Blessures de tout porteur et des effets — LDB 05 l.1001, LDB 10 l.384 |

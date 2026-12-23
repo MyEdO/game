@@ -663,7 +663,7 @@ export const CONCEPTS: readonly Concept[] = [
   },
   // Porte : `weaponDamageSpecSchema` (`src/data/schemas/grammaire/valeurs.ts`), union de deux branches
   // aux clés DISJOINTES, `{literal}` et `{plusBF, flat, bare?}` — d'où `noyauMin: 1`. `flat` n'est pas
-  // au noyau : `sea-events › effect {d10, flat, sign}` (`manannFactor`) le porte aussi. La
+  // au noyau. La
   // `coPresence` écarte `plusBF` SANS `flat` : les `grantNaturalWeapon` (`mutations`, `traits`,
   // `grammaire/mecanique.ts`) l'étalent sur l'op, mesurés à la dette d'ops. `literal` ne vit que sous
   // `trappings › damage` (mesuré 2026-10-13 sur les 2 racines) : aucun site.
@@ -1030,8 +1030,7 @@ export const ROLES_ENVELOPPE: Record<string, RoleEnveloppe> = {
   'sous-titre': { cible: 'title', divergentes: [] },
   // `effect` et `hint` ne sont pas des divergentes (#1467 L1b V-P2) : le détecteur classe par TYPE,
   // pas par NOM de clé, et ces deux-là ne portent pas de prose.
-  //   `crew-morale.json › factors[].effect` et `sea-events.json › manann.factors[].effect` = effet de
-  //     dés signé `{sign, dice}` (`effetSigneSchema`, `src/data/schemas/grammaire/valeurs.ts`) ;
+  //   `jauges.json › facteurs[].effect` = effet de dés signé `{sign, dice}` (`effetSigneSchema`, `src/data/schemas/grammaire/valeurs.ts`) ;
   //   `hint` = qualificatif d'affichage d'un marqueur de cargaison
   //     (`CLES_DE_MARQUEUR` de `src/data/schemas/defs/cargoes.ts`) et aide de saisie d'une règle
   //     optionnelle (`src/data/schemas/defs/reglesOptionnelles.ts`).

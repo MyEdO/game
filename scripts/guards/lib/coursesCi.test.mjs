@@ -20,7 +20,7 @@ const pageRest = (courses, total = courses.length) => ({
 
 test('la route REST porte le workflow et les filtres cumulés, et projette l’identité de l’essai', () => {
   const branche = 'gh-readonly-queue/main/pr-7-x'
-  const lu = coursesCi({ commit: SHA, evenement: 'merge_group', spawn(cmd, args) {
+  const lu = coursesCi({ commit: SHA, evenement: 'merge_group', workflow: 'ci.yml', spawn(cmd, args) {
     assert.deepEqual([cmd, ...args], ['gh', 'api',
       `repos/MyEdO/game/actions/workflows/ci.yml/runs?head_sha=${SHA}&event=merge_group&exclude_pull_requests=true&per_page=30&page=1`])
     return pageRest([{ ...COURSE_REST, conclusion: null, status: 'in_progress', head_branch: branche }])
@@ -484,6 +484,19 @@ test('verdictDesRuns : la PREMIÈRE course de la liste triée gouverne', () => {
   const vu = verdictDesRuns([course({ conclusion: 'success', databaseId: 2 }), course({ conclusion: 'failure', databaseId: 1 })], 'aaa')
   assert.equal(vu.etat, 'verte')
   assert.equal(vu.course.databaseId, 2)
+})
+
+test('verdictDesRuns : la suite de la tête s’ajoute à la course de branche, le plus bloquant l’emporte ; absente ou sautée, elle ne dit rien (#5041)', () => {
+  const suite = (o) => course({ workflowName: 'Suite', databaseId: 2, ...o })
+  const juge = (ci, s) => { const vu = verdictDesRuns([course(ci), ...(s ? [suite(s)] : [])], 'aaa'); return [vu.etat, vu.course.databaseId] }
+  const [vert, rouge, enVol] = [{ conclusion: 'success' }, { conclusion: 'failure' }, { status: 'in_progress', conclusion: '' }]
+  assert.deepEqual(juge(vert, null), ['verte', 1])
+  assert.deepEqual(juge(vert, { conclusion: 'skipped' }), ['verte', 1])
+  assert.deepEqual(juge(vert, vert), ['verte', 1])
+  assert.deepEqual(juge(vert, enVol), ['en-vol', 2])
+  assert.deepEqual(juge(vert, rouge), ['rouge', 2])
+  assert.deepEqual(juge(enVol, rouge), ['rouge', 2])
+  assert.deepEqual(juge(rouge, vert), ['rouge', 1])
 })
 
 test('verdictDesJobs : une course en ÉCHEC sans job rouge et avec un job ANNULÉ est `annulee` (course 37371342026) ; sans l’un ni l’autre, rouge MARQUÉE', () => {

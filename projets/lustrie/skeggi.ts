@@ -52,14 +52,17 @@ const PROFILS_DES_LEZARDS: ProfilsDeCompagnie = {
  *  leur médecin, qui soigne la route de retour. La
  *  garnison défend et chasse, la bande conquiert, chasse et défend ses places (Lustria 18 l.13), les deux maisonnées
  *  défendent, celle du sterk à la tour d'Eriksson où se paie la chasse au butin, les Défricheurs explorent d'abord les
- *  sites, vendent leurs prises (Lustria 85 l.7), servent, puis chassent et conquièrent (Lustria 82 l.390).
- *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7129, MyEdO/game#7210, MyEdO/game#7460 */
+ *  sites, vendent leurs prises (Lustria 85 l.7), servent, puis chassent et conquièrent (Lustria 82 l.390) ;
+ *  un déserteur, Soldat, se terre au Cast Away (Lustria 22 l.17).
+ *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7129, MyEdO/game#7210,
+ *  MyEdO/game#7460, MyEdO/game#7467 */
 const PROFILS: ProfilsDeCompagnie = {
   'garnison-de-la-dodvakt': profil({ defendre: 1, chasser: 0.8 }, recrues(4, 'marin')),
   'bande-du-sterk': profil({ conquerir: 1, chasser: 0.6, defendre: 0.5 }, recrues(6, 'ranconneur')),
   'maisonnee-du-negociant': profil({ defendre: 1 }, [...recrues(1, 'marchand', 40), ...recrues(2, 'garde'), ...recrues(1, 'eclaireur')]),
   'maisonnee-du-sterk': profil({ defendre: 1 }, recrues(4, 'ranconneur')),
   'compagnie-de-defricheurs': profil({ explorer: 1, commercer: 0.8, servir: 0.6, chasser: 0.6, conquerir: 0.2 }, [...recrues(3, 'defricheur'), ...recrues(1, 'medecin')], ['vivres', 'pansement', 'carte', 'orientation']),
+  'deserteur': profil({ defendre: 1 }, recrues(1, 'soldat')),
   ...PROFILS_DES_LEZARDS,
 };
 
@@ -68,13 +71,18 @@ const PROFILS: ProfilsDeCompagnie = {
  *  qu'elle tient, au plafond de deux compagnies pour chacune, atteint dès le départ (une de chaque
  *  au Cast Away, les autres à la Playa) ; la maisonnée du négociant relevée à son lieu, au plafond d'une compagnie, la
  *  bande du sterk au plafond de deux, la bande
- *  et la maisonnée du sterk posées au départ (Lustria 04 l.7 ; Lustria 18 l.19). Valeur d'adaptation MyEdO/game#7011,
- *  MyEdO/game#7129, MyEdO/game#7007, MyEdO/game#7210 */
+ *  et la maisonnée du sterk posées au départ (Lustria 04 l.7 ; Lustria 18 l.19) ; un déserteur par semaine au Cast Away, au plafond d'un, que la bande
+ *  du sterk recherche vivant pour 5 couronnes d'or au tableau de la tour (Lustria 22 l.17 ; DSLF 104 l.83).
+ *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7129, MyEdO/game#7007, MyEdO/game#7210, MyEdO/game#7467 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs du Cap', rythme: { semaines: 1 }, plafond: 2 },
   'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs de la Baie', rythme: { semaines: 1 }, plafond: 2 },
   'maisonnee-du-negociant': { profil: 'maisonnee-du-negociant', label: 'Maisonnée du négociant', rythme: { semaines: 1 }, plafond: 1 },
   'bande-du-sterk': { profil: 'bande-du-sterk', label: 'Bande du sterk', rythme: { semaines: 1 }, plafond: 2 },
+  'deserteurs': {
+    profil: 'deserteur', label: 'Déserteur', rythme: { semaines: 1 }, plafond: 1,
+    puis: [{ op: 'mandat', vivant: { brass: 1200 }, poseur: { id: 'bande-du-sterk' } }],
+  },
 };
 
 /** La réponse de la cité-temple à chaque poursuite du pillage (Lustria 85 l.27-51) : la bande pour l'or et les gemmes,

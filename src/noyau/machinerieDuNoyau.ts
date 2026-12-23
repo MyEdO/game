@@ -18,6 +18,7 @@ import type { CibleMesuree } from '../engine/tests';
 import type { Scene } from './monde/scene';
 import type { Pt } from './monde/path';
 import type { CampsDeLaRencontre } from './compagnies';
+import type { VerdictDePoursuite } from '../engine/pursuit';
 import type { IdDeCombattant, IdDeHeros, IdDePossession, IdDEntiteDeScene, IdDeFouille, IdDeTireurRapide, IdDIntention } from './designations';
 import type { OpenRestOpts } from './restFlow';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -50,7 +51,7 @@ export interface MachinerieDuNoyau {
   leverLeTirage: (depart: CreatorDraft, tirage: GesteDuBrouillon) => CreatorDraft;
   // ── Horloge ──
   /** Écrivain UNIQUE de l'avance de `gameTime` : pose l'horloge, tire les effets programmés échus
-   *  (`fireScheduledEffects`, #668) puis dissipe les effets à durée d'horloge échus (`purgeSurAvanceDHorloge`, #1599). */
+   *  (`fireScheduledEffects`, #668), joue les échéances `onHorloge` puis dissipe les effets à durée d'horloge échus (`purgeSurAvanceDHorloge`, #1599). */
   avancerLHorloge: (minutes: number) => void;
   /** Avance l'horloge in-game de `minutes` (no-op si ≤ 0) par `avancerLHorloge`, puis ce qui la suit hors combat (#T3 cascade). */
   avancerLeTemps: (minutes: number) => void;
@@ -91,8 +92,8 @@ export interface MachinerieDuNoyau {
   reprendreLaCadence: () => void;
   // ── Combat ──
   /** Lance le combat de la rencontre `encounterId` ; `opts.camps`, les compagnies qui en tiennent les camps (#5252,
-   *  MyEdO/game#5753). */
-  lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: { noSurprise?: boolean | 'groupe'; camps?: CampsDeLaRencontre }) => void;
+   *  MyEdO/game#5753) ; `opts.poursuite`, le verdict de la poursuite qui y mène (`entrerParLaPoursuite`). */
+  lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: { noSurprise?: boolean | 'groupe'; camps?: CampsDeLaRencontre; poursuite?: VerdictDePoursuite }) => void;
   /** La garde ou les poursuivants de l'Activité `fouille` sont franchis (Effet `franchirLaGarde`) : une poursuite répondue, ou
    *  la voie du site libre jusqu'à la vague suivante. Lustria 84 l.44-51, 85 l.27-51 ; MyEdO/game#7442 */
   franchirLaGarde: (fouille: IdDeFouille) => void;

@@ -25,7 +25,7 @@ import { applyOps, resolveFormula, FORMULA_OBJECT_KEYS, type Formula } from '../
 import { activityById, activityAvailableAt } from '../engine/activities';
 import { findEffectTableById } from '../data/effectTables';
 import { schema as activitiesSchema } from '../data/schemas/defs/activities';
-import { actorStatus, statusMeets } from '../engine/social';
+import { actorStatus, statusMeets, statutTenu } from '../engine/social';
 import { aPassifVisible } from '../engine/trauma';
 import { buildActorView } from '../engine/actorView';
 import { ACTIVITIES, careers } from '../data';
@@ -45,6 +45,8 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { pointsDesEffets } from '../engine/auStatut.testkit';
+import { issueDeMarge } from '../engine/issueDeTest';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -69,9 +71,9 @@ function heros(soc: number): Combatant {
 describe('Formula `{sl}` — le DR du Test courant (LDB 09 l.97 « Bonus de Sociabilité x DR »)', () => {
   it('BSoc 4, DR 3 → 12 ; le facteur d’heures multiplie ensuite', () => {
     const h = heros(45); // Bonus de Sociabilité = 4
-    expect(resolveFormula({ times: { of: { bonusOf: 'sociabilite' }, factor: { sl: true } } }, h, makeRNG(1), undefined, undefined, undefined, undefined, undefined, { sl: 3 })).toBe(12);
+    expect(resolveFormula({ times: { of: { bonusOf: 'sociabilite' }, factor: { sl: true } } }, h, makeRNG(1), undefined, undefined, undefined, undefined, undefined, { issue: issueDeMarge(3) })).toBe(12);
     reglerLaPartie('mendier-heures-par-jour', 4);
-    expect(resolveFormula(GAIN, h, makeRNG(1), undefined, undefined, undefined, undefined, undefined, { sl: 3 })).toBe(48);
+    expect(resolveFormula(GAIN, h, makeRNG(1), undefined, undefined, undefined, undefined, undefined, { issue: issueDeMarge(3) })).toBe(48);
     retablirLaPartie('mendier-heures-par-jour');
   });
 
@@ -113,11 +115,11 @@ describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, L
     expect(faitsDe(lignes)).toEqual([expect.objectContaining({ genre: 'argent', cible: h.id, valeur: -10 })]);
   });
 
-  it('le montant est une `Formula` : `{sl}` y entre par `ctx.sl`', () => {
+  it('le montant est une `Formula` : `{sl}` y entre par `ctx.issue`', () => {
     const h = heros(45);
     h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
     reglerLaPartie('mendier-heures-par-jour', 4);
-    applyOps(h, [{ op: 'money', montant: { brass: GAIN } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), sl: 3 });
+    applyOps(h, [{ op: 'money', montant: { brass: GAIN } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), issue: issueDeMarge(3) });
     expect(bourseBrass(h)).toBe(48);
     retablirLaPartie('mendier-heures-par-jour');
   });
@@ -130,7 +132,7 @@ describe('Exemption de Statut (LDB 09 l.99) — DÉRIVÉE du registre des carri�
   /** Les carrières dont le Statut d'ENTRÉE (niveau 1) n'atteint pas Bronze 1 : « sans ressources ». */
   const sansRessources = careers
     .map((c) => c.id)
-    .filter((id) => !statusMeets(actorStatus({ career: id, careerLevel: 1 }), { tier: 'bronze', standing: 1 }));
+    .filter((id) => !statusMeets(statutTenu({ career: id, careerLevel: 1 }), { tier: 'bronze', standing: 1 }));
 
   it('le registre en porte au moins une, et Mendiant en est', () => {
     expect(sansRessources.length).toBeGreaterThan(0);
@@ -305,7 +307,7 @@ describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', (
 
   const heroId = () => banc.getState().party[0].id;
   const bourse = () => toBrass(bourseOf(banc.getState().party[0]));
-  const standing = () => (banc.getState().party[0].activeEffects ?? []).reduce((n, e) => n + (e.statusMod ?? 0), 0);
+  const standing = () => pointsDesEffets(banc.getState().party[0]).reduce((n, p) => n + p, 0);
 
   /** Pratique Mendier, pose le Test (`success`, `sl`), puis draine : le d100 d'être surpris est posé à `surpris`, toute
    *  table tirée garde son dé. Rend les étapes jouées. */

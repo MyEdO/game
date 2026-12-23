@@ -1,6 +1,6 @@
 """Données de la maçonnerie (#4335) : un GLB par décor `puits`, `fontaine`, `abreuvoir`, `autel`, `sarcophage`,
-`tombe`, `colonne-brisee`, `colonne`, `arcade`, `portail-de-tombeau`, `calvaire`, `borne-milliaire` et `auge` de
-`src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette
+`tombe`, `colonne-brisee`, `colonne`, `arcade`, `portail-de-tombeau`, `calvaire`, `borne-milliaire`, `auge` et
+`chevalement-de-mine` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette
 (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la primitive qui la
 porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le
 haut) ; un azimut est un angle en degrés dans le plan du sol, de +x vers +y.
@@ -38,6 +38,13 @@ haut) ; un azimut est un angle en degrés dans le plan du sol, de +x vers +y.
   pied.
 - `auge` : une auge de pierre d'un seul bloc : un corps en retrait, à pied en talus, sous une margelle aux arêtes
   abattues qui fait le tour de la cuve ; son fond à nu.
+- `chevalement-de-mine` : le mur rond du puits et sa bouche d'ombre ; les quatre poteaux, les entraits et l'entretoise
+  de la recette, à chanfreins arrêtés ; un lien de chaque poteau à son entrait ; la molette de la recette, une roue à
+  rais ferrée, son essieu entre deux paliers que portent deux solives ; sa corde à deux brins, l'un qui descend dans la
+  bouche, l'autre qui tient un cuffat, le seau du puits.
+
+Écart à la recette. `chevalement-de-mine` : la solive de la recette, dans le plan de la molette, se dédouble de part et
+d'autre d'elle.
 
 Matières : celles des recettes. Le puits prend `fer-noirci`, que sa recette ne nomme pas, pour sa manivelle, les cercles
 et l'anse de son seau ; l'autel prend `ombre` pour la mèche de ses cierges. Le catalogue n'a ni eau vive ni eau claire
@@ -66,11 +73,13 @@ MATERIAUX = {
     "calvaire": PIERRE,
     "borne-milliaire": {**PIERRE, "terre": ("corps", "terre-battue")},
     "auge": PIERRE,
+    "chevalement-de-mine": {**PIERRE, **BOIS, "fer": ("metal", "fer-noirci"), "corde": ("accent", "corde"),
+                            "ombre": ("accent", "ombre")},
 }
 
 BUDGET_TRIANGLES = {"puits": 5200, "fontaine": 3600, "abreuvoir": 1500, "autel": 2800, "sarcophage": 1700, "tombe": 700,
                     "colonne-brisee": 2200, "colonne": 2100, "arcade": 5600, "portail-de-tombeau": 2300, "calvaire": 400,
-                    "borne-milliaire": 500, "auge": 300}
+                    "borne-milliaire": 500, "auge": 300, "chevalement-de-mine": 4500}
 
 ANGLE_LISSE = {"pierre": 30, "marbre": 35, "bois": 40, "ardoise": 30, "fer": 40, "corde": 50, "ombre": 30, "eau": 30,
                "sang": 40, "cire": 35, "meche": 40, "terre": 60}
@@ -344,4 +353,22 @@ AUGE = {
     # `corps` : son profil (`modele.dalle`) ; `prise` : ce dont la margelle descend sur le corps (fraction de la
     # hauteur de la cuve) ; `arete` : chanfrein de la margelle (fraction de l'épaisseur d'un bord).
     "corps": ((0.0, 0.14, 0.04), (0.30, 0.05, 0.05), (1.0, 0.05, 0.05)), "prise": 0.14, "arete": 0.16,
+}
+
+# Chevalement de mine : rangs du mur, des poteaux, des entraits (celui du fond, celui de devant), de la molette, de la
+# corde et de l'entretoise dans la recette. `maconnerie` et `bouche` : ceux du puits. `liens` : le pied d'un lien (part
+# de la hauteur du poteau), sa tête (part de l'écart du poteau au milieu de l'entrait), sa demi-largeur et sa
+# demi-épaisseur (fractions du côté d'un poteau). `roue` : épaisseur de son cerclage, rayon de son moyeu (fractions du
+# rayon de la molette), demi-longueur de ce moyeu (fraction de sa largeur), ses pans. `paliers` : place des deux solives
+# (en rayons de la molette), leur demi-largeur (fraction du côté d'un poteau), écart des deux paliers (en largeurs de la
+# molette), leur demi-largeur (fraction du côté d'un poteau), leur demi-longueur (en rayons). `essieu` : son rayon
+# (fraction de celui de la molette), ce dont il dépasse les paliers (en largeurs). `brins` : écart des brins de la corde
+# (en rayons) ; `fond` : où descend celui de la bouche (part de la demi-hauteur du mur) ; `cuffat` : rayon (en rayons de
+# la molette), hauteur et garde au-dessus du mur (parts de la hauteur d'un poteau).
+CHEVALEMENT = {
+    "mur": 0, "poteaux": (2, 3, 4, 5), "entraits": (6, 7), "molette": 9, "corde": 10, "entretoise": 11,
+    "maconnerie": PUITS["maconnerie"], "bouche": PUITS["bouche"],
+    "liens": (0.70, 0.42, (0.30, 0.22)), "roue": (0.07, 0.22, 0.75, 16),
+    "paliers": (1.35, 0.42, 1.15, 0.22, 1.65), "essieu": (0.08, 0.9), "brins": 0.96, "fond": 0.15,
+    "cuffat": (0.62, 0.13, 0.16), "cotes": 6,
 }

@@ -356,10 +356,10 @@ Vous imprégnez une plante ou un arbre de *Ghyran*, ce qui entraîne sa croissan
 
 Vous inondez de la puissance de *Ghyran* une zone délabrée ou désertique. Vous pouvez par exemple cibler un lit de rivière asséché, un puits, un champ ou un animal domestique. Si vous lancez le Sort avec succès, la cible reprend vie :
 
-- 0 Une rivière asséchée recommence à couler.
-- 0 Un puits asséché ou pollué devient potable et frais.
-- 0 Un champ, un vignoble ou un verger fourmille de vie et toutes les cultures atteignent immédiatement leur pleine maturité.
-- 0 Un animal improductif ou malade guérit de toutes ses maladies, devenant à nouveau vigoureux et plein d'entrain.
+- Une rivière asséchée recommence à couler.
+- Un puits asséché ou pollué devient potable et frais.
+- Un champ, un vignoble ou un verger fourmille de vie et toutes les cultures atteignent immédiatement leur pleine maturité.
+- Un animal improductif ou malade guérit de toutes ses maladies, devenant à nouveau vigoureux et plein d'entrain.
 
 #### **Eau de la terre**
 

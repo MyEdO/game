@@ -26,7 +26,7 @@ import { jouerLeCombat } from '../../../src/hote/combat';
 import { choisirSansJoueur } from '../../../src/hote/rencontre';
 
 it('sans « Argent à gaspiller », n’annonce aucune perte et la clôture ne retire des 30 CO du départ que les jours de repos payés, sans que personne ait faim (LDB 57 l.36 ; MyEdO/game#7129)', () => {
-  const o = ouvrir(7);
+  const o = ouvrir(9);
   const { passer } = pilote(o);
   const bourse = () => toBrass(totalDesBourses(o.partie.etat().party));
   try {
@@ -46,7 +46,7 @@ it('sans « Argent à gaspiller », n’annonce aucune perte et la clôture ne r
 }, 60_000);
 
 it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte réelle avant de clore et déduit la somme mise en planque (LDB 23 l.15, l.166)', () => {
-  const o = ouvrir(7);
+  const o = ouvrir(9);
   const { passer, agir } = pilote(o);
   try {
     expect(reglerUneRegleMaison(null, {}, o.partie, 'argent-a-gaspiller', true)).not.toBeNull();
@@ -94,9 +94,11 @@ it('garde le choix de Déforestation au premier plan tant que le double quart re
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-/** Le départ aux Terres des cendres s'arrête en route, un héros hors d'état de marcher. */
+/** Le départ aux Terres des cendres, d'un groupe déjà épuisé, s'arrête en route, un héros hors d'état de marcher. */
 function immobilises(o: PartieDeLHote): boolean {
-  const { passer, choisir } = pilote(o);
+  const { passer, choisir, agir } = pilote(o);
+  passer();
+  agir(o.partie.jouerLeFlowDeScene({ label: 'Veillée', flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 3 }] }]) }));
   choisir('terres-des-cendres');
   passer();
   return cycle(o).objectif === 'Groupe immobilisé';
@@ -213,7 +215,7 @@ it('la halle sans offre le dit, avec ce que le lieu produit et demande', () => {
 
 it('la ruine annoncée ne devient une défaite qu’au prochain interlude', () => {
   // Lustria 87 l.15. Cette compagnie tire « Ruine des cités » à la première semaine.
-  const o = ouvrir(37);
+  const o = ouvrir(11);
   const { passer, choisir } = pilote(o);
   try {
     passer();
@@ -235,7 +237,7 @@ function porteUnJoyauALaBoutique(o: PartieDeLHote): boolean {
   passer();
   agir(o.partie.jouerLeFlowDeScene({ label: 'Trouvaille', flow: flowFromEffects([{ type: 'ops', on: 'membreAuHasard', ops: [{ op: 'giveTrapping', objet: { id: 'joyau' } }] }]) }));
   choisir('boutique');
-  return marchandEnVue(o.partie.etat(), o.partie.etat().catalogue) !== null;
+  return !!marchandEnVue(o.partie.etat(), o.partie.etat().catalogue)?.vente.heros.some((h) => h.possessions.some((p) => p.objet === 'joyau'));
 }
 
 it('sous la 4e, vend un joyau à Swamp Town au prix annoncé (Lustria 85 l.7, #6506)', () => {
@@ -258,7 +260,7 @@ it('sous la 4e, vend un joyau à Swamp Town au prix annoncé (Lustria 85 l.7, #6
 }, 60_000);
 
 it('établit la colonie quand les constructions franchissent les deux paliers', () => {
-  const o = ouvrir(10);
+  const o = ouvrir(7);
   const { passer, agir } = pilote(o);
   try {
     passer();

@@ -34,7 +34,7 @@ import {
   type Main,
   MAINS,
 } from './types';
-import { RNG } from './dice';
+import type { DiceSpec, RNG } from './dice';
 import { brasDeLaMain, mainDuBras } from './localisations';
 import type { CritEscalation } from '../data/schemas/catalogue/criticals';
 import type { CibleEtendue } from '../data/schemas/grammaire/valeurs';
@@ -61,6 +61,7 @@ import { t as tr } from '../i18n'; // alias : `t` est un identifiant local très
 import { isHeld } from './weaponLoad';
 import type { EntreeDuJournal } from './journal';
 import { entreeDeFait, type Applique, type EtapeDeConvalescence, type FicheDeSequelle, type PoseDeSequelle } from './faits';
+import { passifsDesJaugesDuPersonnage } from './jauges';
 import { campOf } from './relations';
 import { garanti } from '../lib/garanti';
 import { isPsychAfflictionActive } from './psychology';
@@ -189,8 +190,13 @@ export function traumaRecoveryDays(kind: TraumaKind, severity: TraumaSeverity, {
   return 30 + d10 + (severity === 'majeur' ? 10 : 0);
 }
 
-/** Résout la fiche de déchirure/fracture (`traumas.json`) pour un `{kind,severity,location}` — utilisé
- *  par `resolveCritique` (refs déjà résolues dans `criticals.json`) et l'éditeur (`inflictTrauma`). */
+/** Le dé que tire la convalescence de la séquelle de fiche `id` : le 1d10 d'une fracture ; `undefined`, une séquelle qui n'en
+ *  tire pas. LDB 18 l.202, l.222 */
+export function deDeConvalescence(id: string, cat: Catalogue): DiceSpec | undefined {
+  return traumaFicheById(id, cat).kind === 'fracture' ? { n: 1, sides: 10 } : undefined;
+}
+
+/** La fiche de déchirure ou de fracture (`traumas.json`) d'un `{kind,severity,location}`. */
 export function dechirureFractureFicheId(kind: TraumaKind, severity: TraumaSeverity, location: HitLocation): string {
   const onLeg = LEG.includes(location);
   const sevW = severity === 'majeur' ? 'majeure' : 'mineure';
@@ -1175,6 +1181,7 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // Talents POSSÉDÉS (LDB 10) : leur `passive: OpPassive[]` (Coup puissant, Dur à cuire… ou Frénésie →
   // grantFreeAttack) émis kind `intrinseque`, par niveau — comme les traits. Disjoint → zéro double-compte.
   out.push(...talentPassiveMods(c, cat));
+  out.push(...passifsDesJaugesDuPersonnage(c, cat));
   for (const e of c.activeEffects ?? []) {
     // `src`/`label` = L'EFFET émetteur : un `skillMod` de SORT doit s'annoncer au nom de son sort, pas
     // au repli de famille de son seau (`kind:'magique'` tombe côté volatil, donc « Séquelle » —

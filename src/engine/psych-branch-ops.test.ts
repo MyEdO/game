@@ -21,6 +21,7 @@ import type { Combatant } from './types';
 import { desDuTest } from './dice.testkit';
 import { ciblePsy } from './psych/ciblage';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { issueDeMarge } from './issueDeTest';
 
 const cat = catalogueDeTest({
   ...livre,
@@ -48,21 +49,21 @@ describe('#1189 — psychBranchOps : l’arithmétique APPLIQUÉE est celle du R
   it('l’échec d’un Test de Terreur inflige l’Indice plus les DR inférieurs à 0 en États Brisé (LDB 21 l.54)', () => {
     for (const [sl, brise] of [[0, 3], [-1, 4], [-6, 9], [3, 3]] as const) {
       const c = hero();
-      applyOps(c, psychBranchOps(terreur(3), { success: false }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl });
+      applyOps(c, psychBranchOps(terreur(3), { success: false }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(sl) });
       expect(briseOf(c), `DR ${sl}`).toBe(brise);
     }
   });
 
   it('la réussite n’inflige AUCUN État — seule la Peur héritée est posée (LDB 21 l.54/l.56, #1190) ; non estampillée : seul un Test de la Peur l’estampille (LDB 21 l.25, l.50)', () => {
     const c = hero();
-    applyOps(c, psychBranchOps(terreur(5), { success: true, round: 3 }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 2 });
+    applyOps(c, psychBranchOps(terreur(5), { success: true, round: 3 }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(2) });
     expect(c.conditions, 'la réussite n’exempte que de la Terreur, elle n’inflige rien').toEqual([]);
     expect(c.psychState).toEqual([{ type: 'peur', sourceId: 'src', indice: 5, calmeDR: 0, surmontee: false }]);
   });
 
   it('l’échec pose l’État PUIS la MÊME Peur héritée, à plein Indice', () => {
     const c = hero();
-    applyOps(c, psychBranchOps(terreur(5), { success: false, round: 3 }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: -2 });
+    applyOps(c, psychBranchOps(terreur(5), { success: false, round: 3 }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(-2) });
     expect(briseOf(c)).toBe(7);
     expect(c.psychState).toEqual([{ type: 'peur', sourceId: 'src', indice: 5, calmeDR: 0, surmontee: false }]);
   });
@@ -100,7 +101,7 @@ describe('#1189 — la branche de RÉUSSITE est l’état qu’un porteur IMMUNI
 describe('#1189 — UPSERT : un second Test contre la MÊME source ne dédouble pas l’entrée', () => {
   it('Terreur re-testée sur une Peur déjà entamée : UNE entrée, son DR remis à l’état de la règle', () => {
     const c = hero([{ type: 'peur', sourceId: 'src', indice: 5, calmeDR: 4 }]);
-    applyOps(c, psychBranchOps(terreur(5), { success: false, round: 4 }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: -1 });
+    applyOps(c, psychBranchOps(terreur(5), { success: false, round: 4 }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(-1) });
     expect(c.psychState).toHaveLength(1);
     expect(c.psychState![0]).toEqual({ type: 'peur', sourceId: 'src', indice: 5, calmeDR: 0, surmontee: false });
   });
@@ -125,7 +126,7 @@ describe('#1189 — UPSERT : un second Test contre la MÊME source ne dédouble 
 
   it('Peur étendue : le DR cumulé calculé par le site est versé sur l’entrée EXISTANTE', () => {
     const c = hero([{ type: 'peur', sourceId: 'sp', indice: 4, calmeDR: 1, lastTestRound: 1 }]);
-    applyOps(c, psychBranchOps({ kind: 'peur', sourceId: 'sp', indice: 4 }, { success: false, calmeDR: 0, round: 2 }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: -3 });
+    applyOps(c, psychBranchOps({ kind: 'peur', sourceId: 'sp', indice: 4 }, { success: false, calmeDR: 0, round: 2 }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(-3) });
     expect(c.psychState).toEqual([{ type: 'peur', sourceId: 'sp', indice: 4, calmeDR: 0, fromTest: true, lastTestRound: 2 }]);
   });
 
@@ -139,7 +140,7 @@ describe('#1189 — UPSERT : un second Test contre la MÊME source ne dédouble 
 
 /** Les faits `psychologie` que rapporte l'application de `ops` à `c`, en `[id, valeur]`. */
 const transitions = (c: Combatant, ops: Parameters<typeof applyOps>[1], sl = 0) =>
-  faitsDe(applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl })).flatMap((f) => (f.genre === 'psychologie' && 'id' in f ? [[f.id, f.valeur]] : []));
+  faitsDe(applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(sl) })).flatMap((f) => (f.genre === 'psychologie' && 'id' in f ? [[f.id, f.valeur]] : []));
 
 describe('le fait `psychologie` dit une TRANSITION de l’affliction, jamais une pose (LDB 21 l.9, l.19, l.25, l.56 ; LDB 10 l.1051)', () => {
   const PEUR: PsychAffliction = { type: 'peur', sourceId: 's', indice: 3, calmeDR: 0 };

@@ -72,6 +72,7 @@ import {
   ordreDeLIA,
   ordresDuSiege,
   partieDeLaRencontre,
+  plateauDeLaRencontre,
   rapportDeLaRencontre,
   refusDuReglageDuTour,
   rencontresDuMonde,
@@ -1608,6 +1609,71 @@ const jeuAuxProfils = (profils: Record<string, ProfilDeCompagnie>): JeuOuvert =>
 const choixDeLIA = (o: PartieAuGroupe, id: string) => ordreDeLIA(o.partie.etat(), id);
 const vise = (but: string, lieu: string) => ({ but, cible: { lieu } });
 
+/** La carte du tour, D à la guilde et clos d'une enceinte, les autres lieux à la ligue, et les scènes de son lancement : l'enceinte y porte l'assaut des camps `assauts`. MyEdO/game#7566 */
+const ENCEINTE = 'scene-enceinte';
+const carteALEnceinte = (clos = true): WorldMap => ({
+  ...carte(), places: carte().places.map((p) => (p.id === D && clos ? { ...p, assaut: { id: ENCEINTE as never } } : p.id === D ? p : { ...p, tenant: { faction: { id: LIGUE } } })),
+});
+const scenesALEnceinte = (assauts: readonly ('groupe' | 'ennemis')[]): Scene[] => [
+  ...[...LIEUX, 'route'].map((l) => sceneDu(l)),
+  buildScene({
+    id: ENCEINTE, label: 'Enceinte', size: [8, 8], terrain: 'herbe', heroStart: [1, 1], ambientLight: 'jour', entryPoints: { adverse: [6, 6] },
+    encounters: assauts.map((siege) => ({ id: `assaut-${siege}`, siege, adversaire: { id: 'adverse' } })),
+  }),
+];
+const lancerALEnceinte = (assauts: readonly ('groupe' | 'ennemis')[] = ['groupe', 'ennemis'], jeuOuvert: JeuOuvert = JEU) => {
+  const scenes = scenesALEnceinte(assauts);
+  return ouvrirLeLancement(ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carteALEnceinte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+};
+
+describe('l’assaut d’un lieu clos (MyEdO/game#7566)', () => {
+  it('le lancement refuse une enceinte où l’un des deux camps n’a pas de rencontre d’assaut', () => {
+    for (const assauts of [[], ['groupe'], ['ennemis']] as const) {
+      expect(() => lancerALEnceinte(assauts), assauts.join()).toThrow(JSON.stringify({ motif: 'enceinteSansAssaut', lieu: 'Lieu 3', scene: ENCEINTE }));
+    }
+    lancerALEnceinte().partie.fermer();
+  });
+
+  it('la rencontre d’un lieu clos se joue devant son enceinte, le camp sans place au lieu à l’assaut ; entre deux étrangers au lieu, et à un lieu ouvert, sur la scène du lieu', () => {
+    const o = lancerALEnceinte();
+    try {
+      const garde = poser(o, 'Garde', 'g1', D, GUILDE, false);
+      const ligue = poser(o, 'Ligue', 'l1', D, LIGUE, false);
+      const rivale = poser(o, 'Rivale', 'r1', D, RIVALE, false);
+      const plateau = (lieu: string, ...camps: [string, string]) => plateauDeLaRencontre(o.partie.etat(), { lieu: { lieu: lieu as never }, camps: camps.map((id) => [id]) as never, fait: 0 });
+      expect(plateau(D, ligue, garde), 'le camp du groupe assaille').toEqual({ scene: ENCEINTE, rencontre: 'assaut-groupe' });
+      expect(plateau(D, garde, ligue), 'le camp adverse assaille').toEqual({ scene: ENCEINTE, rencontre: 'assaut-ennemis' });
+      expect(plateau(D, ligue, rivale), 'aucun n’y tient les murs').toEqual({ scene: `scene-${D}`, rencontre: REGLAGE.rencontre });
+      expect(plateau(C, ligue, garde), 'lieu ouvert').toEqual({ scene: `scene-${C}`, rencontre: REGLAGE.rencontre });
+      expect(plateauDeLaRencontre(o.partie.etat(), { lieu: { lieu: D as never }, visite: ligue } as never), 'une visite').toEqual({ scene: `scene-${D}` });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('sous son `rapportMin`, une compagnie ne chasse ni ne conquiert un lieu clos à force égale, mais bien le même lieu ouvert ; à deux pour un, ou sans seuil, elle y va', () => {
+    const profils = (but: 'chasser' | 'conquerir') => {
+      const sage = auxButs({ [but]: 1 }, 12);
+      return jeuAuxProfils({ sage: { ...sage, ordres: { ...sage.ordres!, rapportMin: 2 / 3 } }, waaagh: sage });
+    };
+    for (const but of ['chasser', 'conquerir'] as const) {
+      const visee = (clos: boolean, profil: string, membres: readonly string[]) => {
+        const o = clos ? lancerALEnceinte(undefined, profils(but)) : lancerSur(carteALEnceinte(false), profils(but));
+        try {
+          poser(o, 'Garde', 'g1', D, GUILDE, false);
+          return choixDeLIA(o, poserSous(o, 'Ligue', membres, E, LIGUE, profil)).motif?.cible.lieu;
+        } finally {
+          o.partie.fermer();
+        }
+      };
+      expect(visee(true, 'sage', ['l1']), `${but} : clos, un contre un`).not.toBe(D);
+      expect(visee(false, 'sage', ['l1']), `${but} : ouvert, un contre un`).toBe(D);
+      expect(visee(true, 'sage', ['l1', 'l2']), `${but} : clos, deux contre un`).toBe(D);
+      expect(visee(true, 'waaagh', ['l1']), `${but} : clos, sans seuil`).toBe(D);
+    }
+  });
+});
+
 describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
   it('chaque but choisit sa cible : conquérir le lieu le plus proche que sa faction ne tient pas, chasser une compagnie hostile où elle se tient puis là où elle marche, défendre le lieu de sa faction vers lequel elle marche ; sans menace, tenir à sa place au but `defendre` ; le fait `ordre` porte le but et la cible (MyEdO/game#7129)', () => {
     const PROFILS = { conquerir: auxButs({ conquerir: 1 }), defendre: auxButs({ defendre: 1 }), chasser: auxButs({ chasser: 1 }) };
@@ -2339,7 +2405,7 @@ describe('la rencontre de lieu se dénoue (MyEdO/game#6081)', () => {
     }
   });
 
-  it('la save refuse une défaite hors de toute position, ou d’une autre valeur que `true`', () => {
+  it('la save refuse une défaite hors de toute position ou d’une autre valeur que `true`, et une route finie hors de sa forme', () => {
     const o = lancerSur(carte());
     const ligue = poser(o, 'Ligue', 'l1', D, LIGUE, false);
     try {
@@ -2348,6 +2414,7 @@ describe('la rencontre de lieu se dénoue (MyEdO/game#6081)', () => {
       expect(typeof lire((c) => ({ ...c, vaincue: true })), 'vaincue à son lieu').toBe('object');
       expect(lire((c) => ({ ...c, vaincue: true, position: null })), 'hors de toute position').toBe('sceneInvalide');
       expect(lire((c) => ({ ...c, vaincue: false })), 'autre valeur').toBe('sceneInvalide');
+      expect([[], [{ route: 'r', jour: 3 }, { route: 'r', jour: 3, heures: 2 }], [{ route: 'r', jour: 3 }, { route: 'r', jour: -1 }], [{ jour: 3 }], { route: 'r', jour: 3 }].map((routesFinies) => typeof lire((c) => ({ ...c, routesFinies }))), 'les routes finies').toEqual(['object', 'object', 'string', 'string', 'string']);
     } finally {
       o.partie.fermer();
     }
@@ -2432,7 +2499,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       expect([auSiegeN(o, 1, 'ordonner', [h, { verbe: 'tenir' }]).issue, auSiegeN(o, 0, 'ordonner', [anna, { verbe: 'tenir' }]).issue]).toEqual(['refusee', 'refusee']);
       expect(auSiegeN(o, 1, 'ordonner', [anna, marche(1, B)]).issue).toBe('appliquee');
       const [{ compagnie, offre, ordre }] = ordresDuSiege(o.partie.etat(), 1);
-      expect([compagnie, ordre, offre.map((x) => (x.verbe === 'deplacer' ? x.vers.lieu : null))]).toEqual([anna, marche(1, B), [null, B, D]]);
+      expect([compagnie, ordre, offre.map((x) => (x.verbe === 'deplacer' ? x.vers.lieu : x.verbe))]).toEqual([anna, marche(1, B), ['tenir', 'embusquer', 'embusquer', B, D]]);
       expect(siegesEnAttente(o.partie.etat())).toEqual([]);
       expect(refusAuSiege(o, 'resoudreLeTour')).toBeNull();
       expect(ou(o, anna)).toBe(B);

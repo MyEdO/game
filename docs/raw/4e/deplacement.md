@@ -810,9 +810,6 @@ imprévisible. `EDO 12 l.13`, `EDO 12 l.17`
 **Mois** (`EDO 12 l.36-47`), dans l'ordre : Nachhexen, Jahrdrung, Pflugzeit, Sigmarzeit, Sommerzeit,
 Vorgeheim, Nachgeheim, Erntezeit, Brauzeit, Kaldezeit, Ulriczeit, Vorhexen.
 
-> L'extraction des deux listes ouvre chaque item par `0` (`- 0 Wellentag …`) : c'est la puce imprimée
-> lue comme un jeton (site au stock `scripts/raw/source-puces-stock.json`), pas du texte.
-
 **Jours intercalés, place dans la table** (`EDO 12 l.60-203`) :
 
 | Jour | Titre imprimé | Place |
@@ -1258,11 +1255,13 @@ Le **Moral** mesure la confiance de l'équipage envers son capitaine ; on peut l
 
 Modificateurs (extrait) : paie généreuse / capitaine compétent → **+2d10** ; faveur de Manann probable, ≥1 officier pour 10, capitaine vaillant, nourriture > rations, bon présage, paie régulière, relâche à terre → **+1d10** ; manque de bras, pas de port depuis une semaine, mauvais présage, paie irrégulière, eaux non cartographiées, monstre marin vu, biscuits seuls → **–1d10** ; pas de relâche après accostage, eaux hostiles, < 1 officier pour 30, déplaisir de Manann, sous-ration, maladie, capitaine lâche/irrespectueux/incompétent, paie chiche → **–2d10** ; pas de paie, < 1 officier pour 50 → **–3d10**. `MDG 14 l.149-179`
 
-**Nourriture** : les trois facteurs de la nourriture s'excluent ; le repas du dernier jour avant le recalcul les choisit : « La nourriture ne se résume pas à de simples rations de base | +1d10 » (`MDG 14 l.156`) quand le seul frais de la cale nourrit tout l'équipage, « La nourriture est uniquement composée de biscuits de mer | –1d10 » (`MDG 14 l.166`) quand ce sont les seuls biscuits, « La nourriture n'est même pas suffisante pour constituer une ration de base | –2d10 » (`MDG 14 l.171`) quand la cale est à court.
+**Nourriture** : les trois facteurs de la nourriture s'excluent ; le repas du dernier jour avant le recalcul les choisit : « La nourriture ne se résume pas à de simples rations de base | +1d10 » (`MDG 14 l.156`) quand le seul frais de la cale nourrit tout l'équipage, « La nourriture est uniquement composée de biscuits de mer | –1d10 » (`MDG 14 l.166`) quand ce sont les seuls biscuits, « La nourriture n'est même pas suffisante pour constituer une ration de base | –2d10 » (`MDG 14 l.171`) quand la cale est à court. Règle maison : la dernière nourriture de la semaine compte seule (`groupe` de `jauges.json`), le livre ne disant pas de quel jour elle se juge.
 
-**Maladie** : « La maladie fait rage au sein de l'équipage | –2d10 » (`MDG 14 l.172`) ne dit pas quand il s'applique ; « Si un membre d'équipage souffre d'une maladie comportant le symptôme toux et éternuements, tout le monde à bord y est exposé » (`MDG 14 l.208`). Règle maison `mer-moral-maladie-contagieuse-a-bord` (défaut actif) : le facteur entre au recalcul de la semaine, sans se persister, dès qu'un Personnage vivant porte une maladie contagieuse déclarée (incubation exclue) ; les Personnages comptent au Moral (`MDG 14 l.143`). L'équipage PNJ est un porteur de maladies collectif (`CampaignVessel.porteurDeLEquipage`), qui teste sa Résistance à la valeur maison `mer-resistance-de-l-equipage` ; toute maladie déclarée de ce porteur pose aussi le facteur, sous le drapeau `maladieFaitRage` de la donnée du Moral, hors de la règle maison qui ne vise que les Personnages. `MDG 14 l.172`, `MDG 14 l.208-209`, `MDG 14 l.230`
+**Paie** : le livre ne chiffre que son effet de Moral ; son coût, en multiple de la solde (généreuse 2, régulière 1, chiche 0,5, aucune 0), est une valeur maison (`maison` de `crew-morale.json`). `MDG 14 l.151-177`
 
-**Effets du Moral** : 101+ → Tests de Commandement du capitaine +2 DR, tous les Tests d'équipage +1 DR ; 76-100 → Commandement +1 DR ; 51-75 → équipage satisfait (1d100 par membre en relâche, ≤04 ne revient pas) ; 50 ou moins → Commandement –1 DR, Tests d'équipage –1 DR, ≤16 ne revient pas en relâche. `MDG 14 l.186-202`
+**Maladie** : « La maladie fait rage au sein de l'équipage | –2d10 » (`MDG 14 l.172`) ne dit pas quand il s'applique ; « Si un membre d'équipage souffre d'une maladie comportant le symptôme toux et éternuements, tout le monde à bord y est exposé » (`MDG 14 l.208`). Règle maison `mer-moral-maladie-contagieuse-a-bord` (défaut actif) : le facteur entre au recalcul de la semaine, sans se persister, dès qu'un Personnage vivant porte une maladie contagieuse déclarée (incubation exclue) ; les Personnages comptent au Moral (`MDG 14 l.143`). L'équipage PNJ est un porteur de maladies collectif (`CampaignVessel.porteurDeLEquipage`), qui teste sa Résistance à la valeur maison `mer-resistance-de-l-equipage` ; toute maladie déclarée de ce porteur pose aussi le facteur, par le constat `maladie` de `crew-morale.json`, hors de la règle maison qui ne vise que les Personnages. `MDG 14 l.172`, `MDG 14 l.208-209`, `MDG 14 l.230`
+
+**Effets du Moral** : 101+ → Tests de Commandement du capitaine +2 DR, tous les Tests d'équipage +1 DR ; 76-100 → Commandement +1 DR ; 51-75 → équipage satisfait (1d100 par membre en relâche, ≤04 ne revient pas) ; 50 ou moins → Commandement –1 DR, Tests d'équipage –1 DR, ≤16 ne revient pas en relâche. `MDG 14 l.186-202` Le « capitaine » est une seule personne, le titulaire du rôle Capitaine aux Tests de progression, dont ce rôle est l'essentiel (`MDG 14 l.17-32`) ; son DR joue à chacun de ses Tests de Commandement, réussi ou raté (`paliers[].parRole` de `jauges.json`). Lecture maison : le livre vise la difficulté à motiver l'équipage (`MDG 14 l.181`), le DR ne vaut donc que lorsque le groupe est avec le navire, en mer ou au port où il est à quai. Une coque adverse, sans Moral suivi, ne reçoit rien.
 
 **Voir aussi :** [Tests d'équipage (MDG)](#tests-déquipage-mdg) (Rude épreuve), [Humeur de Manann et événements en mer (MDG)](#humeur-de-manann-et-événements-en-mer-mdg).
 
@@ -1322,7 +1321,7 @@ Pour un voyage de plusieurs semaines : on calcule la vitesse moyenne (modifiée 
 
 **Source :** MDG 15 l.81-263
 
-Chaque jour en mer, on tient un **total cumulé d'Humeur de Manann** (chaque modificateur une seule fois, sacrifices non cumulatifs) qui modifie les jets sur le **Tableau des événements de bord** (1d10 jours d'intervalle). `MDG 15 l.83-89`
+Chaque jour en mer, on tient un **total cumulé d'Humeur de Manann** (chaque modificateur une seule fois, sacrifices non cumulatifs) qui modifie les jets sur le **Tableau des événements de bord** (1d10 jours d'intervalle). `MDG 15 l.83-89` Règle maison : de plusieurs sacrifices, seul le meilleur effet obtenu compte (`groupe` et `maison` de `jauges.json`), `MDG 15 l.85` ne disant pas lequel.
 
 **Effet sur l'Humeur** (extrait) : vaincre des suivants de Stromfels +3d10 ; grand sacrifice à Manann +5+2d10 ; coiffe de naissance +2d10 ; prêtre de Manann sans Péché +5+1d10 ; prières à chaque quart +5 à +1d10 ; Mannslieb pleine +1d10 ; chat du navire heureux +1d10 ; ciel rouge –5 ; chapeau perdu par-dessus bord –5 ; voyage commencé un Festag –1d10 ; cargaison de bananes –1d10 ; invoquer d'autres dieux que Manann –(5+1d10) ; insulter la mer –2d10 ; tuer un albatros –(5+2d10) ; invoquer les Puissances de la Ruine/Stromfels –5d10. `MDG 15 l.99-124`
 

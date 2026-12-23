@@ -12,6 +12,7 @@ import tavernGamesJson from './tavernGames.json';
 import crewRolesJson from './crew-roles.json';
 import { schema as activitiesSchema } from './schemas/defs/activities';
 import { schema as talentsSchema } from './schemas/defs/talents';
+import { versDisque } from './schemas/grammaire/prose';
 import { refOuSpec } from './schemas/grammaire/ref';
 import { estSpecialisable, specAuCatalogue } from './schemas/catalogue/ids';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -112,7 +113,7 @@ describe('#1342 L3 — contrat `pool` des spécialisations', () => {
 
 describe('#1600 — spécialisations de Compétence au parse des Talents et des Activités', () => {
   it('Concocter désigne Savoir (Apothicaire) dans le LDB et Métier (Apothicaire ou Alchimiste) dans VDM', () => {
-    const [concocter] = jugerSousCatalogue(catalogueDuProcessus(), () => talentsSchema.parse([talentsJson.find((t) => t.id === 'concocter')]));
+    const [concocter] = jugerSousCatalogue(catalogueDuProcessus(), () => talentsSchema.parse([versDisque(talentsJson.find((t) => t.id === 'concocter'))]));
     expect(concocter.test?.matches.map((m) => m.skill)).toEqual([{ id: 'savoir', spec: 'apothicaire' }]);
     const vdm = concocter.variants?.find((v) => v.source?.book === 'vents-de-la-magie');
     expect(vdm?.test?.matches.map((m) => m.skill)).toEqual([
@@ -131,7 +132,7 @@ describe('#1600 — spécialisations de Compétence au parse des Talents et des 
   });
 
   it('Établir des cartes désigne Art (Dessin) par son id de catalogue', () => {
-    const [cartes] = jugerSousCatalogue(catalogueDuProcessus(), () => activitiesSchema.parse([activitiesJson.find((a) => a.id === 'etablir-cartes')]));
+    const [cartes] = jugerSousCatalogue(catalogueDuProcessus(), () => activitiesSchema.parse([versDisque(activitiesJson.find((a) => a.id === 'etablir-cartes'))]));
     const index = cartes.tests!.findIndex((t) => t.skill?.id === 'art');
     expect(cartes.tests![index]?.skill).toEqual({ id: 'art', spec: 'dessin' });
 

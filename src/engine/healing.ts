@@ -115,13 +115,15 @@ export function etatDuRemede(remede: Flow, cat: Catalogue): { id: ActeDEtat; tou
 /** CRB 038 l.27, l.88 */
 const soinDesAnimauxParSoinAuxAnimaux = (cat: Catalogue): boolean => entreeDe('regles', 'guerison-des-blessures', cat)?.soinDesAnimauxParSoinAuxAnimaux === true;
 
-/** Ce que le soigneur déclare avant le jet, lu à l'identique par l'annonce et par le résolveur. */
+/** Ce que le soigneur déclare avant le jet, lu à l'identique par l'annonce et par le résolveur. CRB 021 l.534 */
 export interface ParametresDeSoin {
   test: TestDeSoin;
   bandages: boolean;
   roll?: number | null;
   /** Le Flow de l'objet engagé dans l'acte `remede`. */
   remede?: Flow;
+  /** Les Blessures de plus de qui se soigne lui-même (`guerisonEnPlus`). */
+  enPlus?: number;
 }
 
 /** `c` porte-t-il au moins une unité de Bandages ? */
@@ -493,7 +495,8 @@ function ouvrirLeSoin(target: Combatant, bandages: boolean, success: boolean, ca
 /** Le soin de Blessures réussi, sans aucun dé : la part de `resolveWoundsHeal` qu'un succès joue. */
 export function reussirLeSoin(target: Combatant, intBonus: number, sl: number, p: ParametresDeSoin, cat: Catalogue): { log: Applique; healed: number } {
   const log = ouvrirLeSoin(target, p.bandages, true, cat);
-  const healed = applyHealWounds(target, healWoundsDelta(intBonus, sl, true, p.test), log, {}, cat);
+  const delta = healWoundsDelta(intBonus, sl, true, p.test);
+  const healed = applyHealWounds(target, delta > 0 ? delta + (p.enPlus ?? 0) : delta, log, {}, cat);
   if (p.test === 'guerison' && p.bandages && plaieAPanser(target)) target.woundDressed = true;
   return { log, healed };
 }

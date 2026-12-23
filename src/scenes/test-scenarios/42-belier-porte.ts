@@ -68,7 +68,7 @@ function construireScene(cat: Catalogue): Scene {
         // hors d'action alors que la porte tenait toujours (bug du ticket).
         victoryCondition: { type: 'destroyStructure', edge: { x: 5, y: 4, side: 'N' } },
         // Rencontre de SIÈGE déclarée — champ SÉPARÉ de `victoryCondition` : l'objectif ne l'active pas.
-        siege: true,
+        siege: 'groupe',
         enemies: [
           { creature: { id: 'gobelin' }, pos: { x: 5, y: 2 }, facing: 'S' }, // index 0 : défenseur
           // index 1 : emplacement du bélier, trapping du sous-type `armes-de-siege`,

@@ -17,13 +17,13 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
 import type { Get, Set } from './flowTypes';
 import type { ActionDeClasse } from './classesDesActions';
-import type { Combatant, ModLine } from '../engine/types';
+import type { Combatant, ModLine, ShipPoste } from '../engine/types';
 import { memeSource } from '../engine/suspension';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import type { DifficultyShown } from '../engine/combat';
 import { ciblesBasculees } from './reglagesDuJet';
 import { attackTestLabel, attackTestOf, isHelplessTarget, rangeBandId } from '../engine/combat';
-import { castInfo, incantationArcane, isMagicMissile, missileDamage } from '../engine/magic';
+import { castInfo, incantationArcane, isMagicMissile, missileDamage, toucheParLIncantation } from '../engine/magic';
 import { bonus, bonusDeForce, effectiveChar } from '../engine/characteristics';
 import { effectiveRange } from '../engine/weaponDamage';
 import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
@@ -55,13 +55,11 @@ import { mountOf, mountMovement, attackGeomOf, combatGeomOf, pickAttackWeapon } 
 import { pilotedByHuman } from './netOwnership';
 import { acteursEnJeu, actorIn, corpsDuCouple, inBattleId } from './monde/combatants';
 import { detenteurDuCiblage } from './targetingHolder';
-import { entiteDAction } from './combatLog';
 import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
-import { derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import type { BuiltCascadeStep } from './stepBrand';
-import { DIFFICULTE_DE_LA_GARDE_PAR_FM } from '../engine/ops';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { chargeArmee, intentionLocale } from './localIntent';
 import { t, type MsgKey } from '../i18n';
@@ -86,6 +84,7 @@ import {
   overcastTargetCandidates,
   ciblesDuBalayage,
   ciblesDeLaDoubleFrappe,
+  etapeDeProtection,
   castZoneSpell,
   castSpell,
   spellSightOf,
@@ -104,6 +103,7 @@ import {
   type AttackPreview,
   type AttackPlan,
   piecesQuiTirent,
+  effectiveSpellOf,
 } from './combatFlow';
 import { voileDuLieu } from './meteoDuLieu';
 import { pointDeVueDe } from './monde/lineOfSight';
@@ -272,6 +272,17 @@ function effetParRelation(flow: EntreeDuDataset<'spells'>['effects']): boolean {
 // Affordances (réticule au survol)
 // ───────────────────────────────────────────────────────────────────────────
 
+/** Les pièces de `ship` qui tirent au bord `side` (`piecesQuiTirent`) et dont la vue atteint `target` : celle de leur chef
+ *  posté en état d'agir, sinon celle de la coque. PUR. LDB 13 l.114 ; EDOC 08 l.76, l.82 */
+export function piecesQuiVoient(get: Get, ship: Combatant, side: ShipPoste['side'], target: Combatant): ShipPoste[] {
+  const { battle } = get();
+  const cat = catalogueDu(get());
+  return piecesQuiTirent(get, ship, side).filter((p) => {
+    const tireur = battle?.combatants.find((c) => c.id === p.crewIds?.[0] && c.pos && !c.outOfRencontre && !isOutOfAction(c, cat)) ?? ship;
+    return !castTargetSightBlocked(get, pointDeVueDe(tireur, tireur.pos!, cat), target);
+  });
+}
+
 /**
  * BORDÉE — ce qui EMPÊCHE la volée sur cette cible, ou `null`. MESURE UNIQUE : le survol en tire son
  * `invalid` (rien ne s'affiche) et le commit (`ouvrirLaBordee`) en tire son refus DIT — sans elle, le
@@ -290,14 +301,12 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { re
   // un seuil écrit ici : la pièce la plus longue du bord donne la Portée moyenne, le socle fait le reste.
   const mpt = sceneMetresPerTile(s.scene);
   const gbf = () => bonusDeForce(ship, cat); // paresseux : la portée navale est fixe (number) → BF jamais évalué
-  const maxRange = Math.max(...postes.map((p) => effectiveRange(p.item.range, gbf) ?? 0)); // mètres — la plus longue pièce du bord
+  const voient = piecesQuiVoient(get, ship, side, target);
+  const maxRange = Math.max(...(voient.length ? voient : postes).map((p) => effectiveRange(p.item.range, gbf) ?? 0)); // mètres — la plus longue pièce du bord
   const distance = distanceDeCombat(s.scene, ship, target, cat);
   if (maxRange && rangeBandId(distance, maxRange, mpt, cat) == null)
     return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
-  // La vue de la bordée est celle de ses pièces, chacune de son chef posté, sinon de la coque. LDB 13 l.114 ; EDOC 08 l.76, l.82
-  const tireurs = postes.map((p) => s.battle?.combatants.find((c) => c.pos && c.id === p.crewIds?.[0]) ?? ship);
-  if (tireurs.every((c) => castTargetSightBlocked(get, pointDeVueDe(c, c.pos!, cat), target))) return { reason: 'los', refus: { motif: 'ligneDeVueMasquee' } };
-  return null;
+  return voient.length ? null : { reason: 'los', refus: { motif: 'ligneDeVueMasquee' } };
 }
 
 /** Mode BORDÉE (navire) : le bord qui porte est dérivé de la cible (`targetArc`) ; réticule si une pièce
@@ -330,12 +339,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   // 2ᵉ écriture ferait diverger ce que le survol montre de ce que le geste fait.
   const horsAtteinte = castTargetBlock(get, active, spell, target);
   if (horsAtteinte) return horsAtteinte.reason === 'cible-invalide' ? { kind: 'none' } : { kind: 'invalid', reason: horsAtteinte.reason };
-  const pv = previewCast(active, spell, {
-    missile,
-    // L'affordance de survol vise une CIBLE désignée : elle annonce la cible réelle (protection de
-    // la victime + Domaine/environnement), la même que la modale et que le jet.
-    ctx: { s, target },
-  }, cat);
+  const pv = previewCast(s, { missile: toucheParLIncantation(spell) }, active, target, spell, null, cat);
   const dmg = missile ? missileDamage(spell) : null;
   return {
     kind: 'ok',
@@ -573,7 +577,7 @@ function overcastAffordance(get: Get, _active: Combatant, target: Combatant): Ho
   const pool = acteursEnJeu(s);
   const caster = actorIn(s, pc.casterId);
   const cat = catalogueDu(s);
-  const spell = entreeDe('spells', pc.spellId, cat);
+  const spell = effectiveSpellOf(pc, caster, cat);
   if (!caster || !spell || !overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get), cat).some((c) => c.id === target.id)) return { kind: 'none' };
   return { kind: 'ok', line: 'dashed', title: spell.label, skill: testSkillLabel(incantationArcane(), cat), base: 0, mod: 0, dmg: null };
 }
@@ -690,13 +694,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // LDB 41 l.142 : le Test de la cible bénie précède tout engagement, charge comprise ; son applier `protection` rejoue
   // ce clic, la garde franchie (`wardCleared`).
   if (!opts?.wardCleared && hasActiveFlag(target, 'attackWardFM')) {
-    const etape = monoStep({
-      id: idDansLaSequence(get, 'protection'), kind: 'protection', label: t('fenetre.protection'), actor: active,
-      ligne: { test: { characteristic: 'force-mentale' } }, difficulty: DIFFICULTE_DE_LA_GARDE_PAR_FM,
-      stake: stakeRef('flux', 'protection-test', undefined, cat),
-      meta: { source: entiteDAction('attaque'), adversaire: target.id, ...(opts?.intentionId ? { intentionId: opts.intentionId } : {}) },
-      annulable: {},
-    }, cat);
+    const etape = etapeDeProtection(get, active, target, opts?.intentionId ? { intentionId: opts.intentionId } : {});
     if (etape) ouvrirLEtape(get, set, etape, t('fenetre.protection'));
     return;
   }
@@ -909,7 +907,7 @@ const OVERCAST_MODE = {
     const pool = acteursEnJeu(s);
     const caster = pc && actorIn(s, pc.casterId);
     const cat = catalogueDu(s);
-    const spell = pc && entreeDe('spells', pc.spellId, cat);
+    const spell = pc && effectiveSpellOf(pc, caster ?? undefined, cat);
     if (!pc || !caster || !spell) return [];
     return overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get), cat);
   },

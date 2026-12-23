@@ -4,6 +4,9 @@
    choix d'une Ambition, un bloc par Ambition offerte. */
 #rail>.fond{display:flex;flex-direction:column;padding:20px 15px}
 #rail>.fond>.defile{flex:1;display:flex;flex-direction:column;gap:6px}
+#rail .plaque{flex:none}
+#rail .plaque>div{justify-content:flex-start}
+#rail .glose{margin-top:3px;text-align:center}
 #rail .documents{display:flex;flex-direction:column;gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(226,192,106,.28)}
 #rail .documents .rub{text-align:center}
 #rail .plaque .prix{margin-left:auto}

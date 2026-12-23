@@ -48,10 +48,10 @@ describe('lumiereDeLaScene', () => {
     scene.entities = [{ id: 'lampe', kind: 'prop', pos: { x: 1, y: 1 }, decor: { id: feu.id } }];
     const vue = etat(scene, MINUIT, 0);
     expect(lumiereDeLaScene(vue, 'tactique', avec).sources.map((source) => source.cle)).toEqual(['posee/lampe']);
-    expect(sceneLightField(vue, undefined, avec).light.at(1, 1)).toBeGreaterThan(0);
+    expect(sceneLightField(vue, avec).light.at(1, 1)).toBeGreaterThan(0);
     expect(posesDesDecors(scene, avec).find((pose) => pose.entId === 'lampe')?.luminaire).toBe(true);
     expect(lumiereDeLaScene(vue, 'tactique', sans).sources).toEqual([]);
-    expect(sceneLightField(vue, undefined, sans).light.at(1, 1)).toBe(0);
+    expect(sceneLightField(vue, sans).light.at(1, 1)).toBe(0);
     expect(posesDesDecors(scene, sans).find((pose) => pose.entId === 'lampe')?.luminaire).toBeUndefined();
     expect(lumiereDeLaScene(vue, 'tactique', avec).sources).toHaveLength(1);
   });

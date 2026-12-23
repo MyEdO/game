@@ -7,7 +7,6 @@
  *  offre ces espèces à la création. LDB 77 l.110 ; CRB 102 l.19 ; CRB 006 l.5 ; CRB 018 l.69 ; CRB 048 l.72 */
 import { describe, expect, it } from 'vitest';
 import {
-  apresLeGeste,
   buildAdvancementView,
   carriereSousLEdition,
   entreeDe,
@@ -55,11 +54,12 @@ const colonneDe = (espece: string): string[] => colonneNommee(espece).flatMap((i
 const offertesDuLivre = (cat: Catalogue): string[] =>
   especesOffertes(newDraft(0, cat), cat).map((e): string => e.id).filter((id) => ESPECES_DU_LIVRE.includes(id));
 
-/** Le brouillon `d` après le geste `id` de sa page de l'identité, que la page doit offrir. */
-function presser(d: CreatorDraft, id: string, cat: Catalogue): CreatorDraft {
-  const r = rubriquesDeLaPage(d, 'details', {}, cat).find((x) => x.id === id);
+/** Le brouillon `d` après le tirage `id` de sa page de l'identité, que la page doit offrir, levé dans la partie de `o`
+ *  (`leverLeTirage`). */
+function presser(o: ReturnType<typeof ouvrir>, d: CreatorDraft, id: string): CreatorDraft {
+  const r = rubriquesDeLaPage(d, 'details', {}, o.partie.etat().catalogue).find((x) => x.id === id);
   if (r?.genre !== 'geste') throw new Error(`La page de l’identité doit offrir le geste « ${id} »`);
-  return apresLeGeste(d, r.geste, cat);
+  return o.partie.leverLeTirage(d, r.geste);
 }
 
 describe('les espèces du livre Peuples du bestiaire', () => {
@@ -69,7 +69,7 @@ describe('les espèces du livre Peuples du bestiaire', () => {
     const o = ouvrir(5216);
     try {
       const cat = o.partie.etat().catalogue;
-      const brouillon = ['nom', 'physique'].reduce((d, id) => presser(d, id, cat), brouillonLeve(o, withSpecies(newDraft(5216, cat), espece)));
+      const brouillon = ['nom', 'physique'].reduce((d, id) => presser(o, d, id), brouillonLeve(o, withSpecies(newDraft(5216, cat), espece)));
       expect(brouillon.procedure).toBe('5e');
       expect(brouillon.speciesId).toBe(espece);
       leverLeMembre(o, brouillon);

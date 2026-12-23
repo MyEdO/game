@@ -411,11 +411,6 @@ const V8C5: Site[] = [
     apres: trappingRefLabel({ id: 'costume-de-cour', qualityChoice: 'haute' }),
   },
   {
-    site: 'social.ts — modificateur de Statut en mendicité (LDB 08 l.63)',
-    avant: `Statut (${'mendicité '}${'Bronze<Argent'}) ${'+'}${10}`,
-    apres: t('social.statusMod', { beg: t('social.fragBegging'), side: 'Bronze<Argent', mod: '+10' }),
-  },
-  {
     site: 'traits/dispatch.ts — squelette d’argument d’un Trait (fonction de PRODUCTION)',
     avant: '(Indice) (Type de dégâts) (Portée)',
     apres: traitArgSkeleton({ indice: { label: 'Indice' }, specsSource: 'damageTypes', range: true })!,
@@ -483,8 +478,8 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(8);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(5);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(8);
-    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(12);
-    expect(TOUS.length).toBe(61);
+    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(11);
+    expect(TOUS.length).toBe(60);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

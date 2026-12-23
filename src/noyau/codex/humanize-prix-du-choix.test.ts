@@ -8,7 +8,7 @@ const choix = (brass: unknown, payeur: 'groupe' | 'heros'): Flow => ({
   kind: 'choix', invite: 'Payer la rançon',
   prix: { montant: { brass }, payeur } as Extract<Flow, { kind: 'choix' }>['prix'],
   oui: EMPTY_FLOW,
-  non: { kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'manann', delta: { sign: -1, dice: { n: 4, sides: 10 } } }] } as never },
+  non: { kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: -1, dice: { n: 4, sides: 10 } } }] } as never },
 });
 
 describe('le Codex d’un `choix` à prix', () => {

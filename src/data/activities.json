@@ -32,7 +32,20 @@
       "blizzard": -30
     },
     "stageOutcome": "suppressExposure",
-    "desc": "Grâce à une bonne affinité avec la nature et à un bon flair pour la météo, vous pouvez atténuer les pires intempéries rencontrées. Tentez un Test de **Survie en extérieur Intermédiaire (+0)**, modifié de -10 par degré de temps éloigné de Beau temps (voir page 32). En cas de réussite, vous et vos compagnons n'avez pas besoin de faire de Test d'Exposition à cause du mauvais temps.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "plein-air",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ca672173e8501c3a"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -1243,7 +1256,7 @@
         ]
       }
     ],
-    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Gibier visé (DSLF 121 l.15, DSLF 124 l.7-39) : sa Difficulté durcit celle de l’Activité des crans qui la séparent d’Intermédiaire ; un Test réussi le prend autant de fois que son rendement nourrit ses jours de nourriture, une fois au moins ; absent de la route, il cède au petit gibier. Une bête prise reste en bon état : la décote de DSLF 124 l.5 n’est pas chiffrée. Valeurs maison révisables."
+    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Gibier visé (DSLF 121 l.15, DSLF 124 l.7-39) : sa Difficulté durcit celle de l’Activité des crans qui la séparent d’Intermédiaire ; un Test réussi le prend autant de fois que son rendement nourrit ses jours de nourriture, une fois au moins ; absent de la route, il cède au petit gibier. Une bête prise reste en bon état : la décote de DSLF 124 l.5 n’est pas chiffrée. Bêtes de chasse (DSLF 126 l.61, DSLF 127 l.43) : toute bête possédée, présente avec la compagnie et en état d’agir, qu’un Trait dit dressée à la chasse aide au Test comme un Soutien, sous le même plafond que les héros et sans Augmentation exigée ; au petit gibier et à un gibier de chair, ni au poisson ni au piégeage ; Dressé (Dompté) seul ne suffit pas. En voyage, chacune aide un seul chasseur par Étape, son maître s’il chasse, sinon le premier dont le plafond n’est pas atteint, sans tenir de poste. Valeurs maison révisables."
   },
   {
     "id": "pieger",
@@ -1388,7 +1401,20 @@
       "sec": -10
     },
     "resolver": "forage",
-    "desc": "Il est souvent impossible de transporter toute la nourriture et l'eau nécessaires à un long voyage, et se réapprovisionner au fur et à mesure du voyage peut aboutir à un coût prohibitif. La plupart des voyageurs complètent leurs rations avec des aliments et de l'eau trouvés sur le terrain, que ce soit par la chasse, des pièges ou la recherche de nourriture. Effectuez un Test de **Survie en extérieur** comme indiqué à la page 131 du **Livre de Règles**, en prenant en compte la règle optionnelle « Trouver de la nourriture et des herbes ».",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "approvisionnement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1d5622ebff4dd842"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -1469,7 +1495,20 @@
     ],
     "failExtenue": true,
     "stageOutcome": "gatherInfo",
-    "desc": "Bien que l'Empire dispose d'un corps de messagers, la plupart des informations circulent de bouche à oreille. Un Personnage peut choisir de passer son temps à papoter et à poser des questions dans les auberges, si la route est assez fréquentée pour le permettre. Effectuez un Test de **Ragot Intermédiaire (+0)**, et posez au MJ autant de questions que de DR obtenus, le MJ doit répondre avec autant de sincérité que les habitants de cette région le feraient. Alternativement, le Personnage peut souhaiter entendre les ragots qui circulent actuellement, voir **L'Ennemi dans l'Ombre** pour une sélection de rumeurs circulant dans l'Empire.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recueillir-des-informations",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2152f8d7dbd43b12"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -1509,7 +1548,20 @@
     ],
     "failExtenue": true,
     "stageOutcome": "noSurprise",
-    "desc": "Alors que tout voyageur de l'Empire digne de ce nom est conscient de ce qui l'entoure, certains renoncent à d'autres occupations, dorment moins, ne bavardent pas inutilement, font du repérage, etc, pour rester vigilant à tout moment. En réussissant un Test de **Perception Intermédiaire (+0)**, les Personnages ne peuvent pas être surpris pendant cette étape de leur voyage.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rester-aux-aguets",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "09adbcf2b9695e09"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -1568,7 +1620,20 @@
     },
     "failExtenue": true,
     "stageOutcome": "mapMade",
-    "desc": "Les longues heures passées sur la route sont souvent ennuyeuses pour les érudits, parfois peu habitués aux tâches physiques du voyage. Cependant, les voyages futurs peuvent être considérablement facilités par la création d'une carte, et avec des fournitures suffisantes, papier, plumes et encre, cette activité est possible. Pour créer une carte de l'itinéraire, un Personnage doit commencer un Test étendu de **Métier (Cartographe)** ou d'**Art (Dessin)**, avec un nombre requis de DR égal au double du nombre d'Étapes du voyage. Ce Test peut être répété chaque fois que cette Activité est entreprise.\n\nUne carte appropriée d'une région rend les Tests de **Savoir** ou d'**Orientation** lors d'un voyage **Accessible (+20)**, plutôt qu'**Intermédiaire (+0)** (page 31). Les cartes peuvent se négocier à partir d'une pistole pour des lignes mal esquissées, jusqu'à des dizaines ou des centaines de couronnes pour des œuvres d'art particulièrement léchées (bien qu'il soit peu probable qu'elles soient achevées durant le voyage).",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "etablir-des-cartes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "47e46274518c5c6d"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "etendu",
@@ -1748,7 +1813,20 @@
     "failExtenue": true,
     "stageOutcome": "reverseToken",
     "maison": "La liste des Compétences « qu'il est possible de pratiquer en voyageant » est ouverte (« etc. », EDOC 8 l.172) : par défaut, toutes les Compétences du catalogue, chacune offerte si le Personnage peut la tenter (LDB 09 l.30), une Spécialisation à la fois (LDB 09 l.44).",
-    "desc": "La monotonie du voyage représente pour de nombreux Personnages le moment idéal pour pratiquer leurs Compétences en vue des épreuves à venir. Un Personnage peut effectuer un Test **Intermédiaire (+0)** d'une seule Compétence qu'il est possible de pratiquer en voyageant : Orientation, Métier (Herboristerie), Langue (Wastelander), etc. Une Réussite signifie que le Personnage peut inverser le résultat d'un Test en utilisant cette Compétence au cours de l'aventure suivante, ou de toute étape ultérieure du voyage.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pratiquer-une-competence",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "66435a050c64c574"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -1812,7 +1890,20 @@
     ],
     "failExtenue": true,
     "stageOutcome": "campCare",
-    "desc": "Souvent, les voyageurs se concentrent trop sur la destination et pas assez sur le voyage lui-même ; à l'arrivée, ils sont hagards, épuisés et mal préparés à ce qu'ils vont affronter. N'importe qui peut planter une tente ou déployer une couverture. Les voyageurs chevronnés, eux, prennent le temps de s'installer confortablement pour la nuit en choisissant un bon emplacement, en ramassant du bois de chauffage, en préparant de l'eau, etc. Effectuez un Test de **Survie en extérieur** ou de **Guérison Intermédiaire (+0)**. Chaque DR de l'un ou l'autre de ces Tests peut être dépensé pour retirer les État *Exténué* d'un Personnage ou pour le guérir (voir page 123 du **Livre de Règles**).",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "monter-un-camp",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "34cd51005b7c1337"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -1835,6 +1926,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "port"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 199
@@ -1894,7 +1988,21 @@
         "payoutPct": 0,
         "note": "LDB 08 l.110"
       }
-    ]
+    ],
+    "when": {
+      "kind": "not",
+      "of": {
+        "kind": "effetDurable",
+        "id": "camp-menace"
+      }
+    },
+    "refus": {
+      "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 100
+      }
+    }
   },
   {
     "id": "revenus-5e",
@@ -1923,6 +2031,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "port"
+    },
     "difficulty": "accessible",
     "resolver": "income",
     "outcomes": [
@@ -1949,7 +2060,21 @@
         "effet": "la moitié, arrondie à l'inférieur. L'argent est crédité à la reprise de l'aventure."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "not",
+      "of": {
+        "kind": "effetDurable",
+        "id": "camp-menace"
+      }
+    },
+    "refus": {
+      "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 100
+      }
+    }
   },
   {
     "id": "craft",
@@ -1959,6 +2084,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 196
@@ -1972,7 +2100,20 @@
       }
     ],
     "resolver": "craftExtended",
-    "desc": "Plutôt que de courir les échoppes ou de passer commande auprès de quelqu'un pour faire le travail, vous pouvez confectionner votre propre équipement. *Artisanat* vous permet de créer de l'équipement du **Chapitre 11 : Guide de l'équipement** (ou toute autre chose que le MJ vous autorise à créer) si vous possédez les Compétences Métier appropriées. Pour cela, vous avez besoin des Outils de la profession, de matériaux de base, et d'un accès à un atelier adéquat. En général, les matières premières pour créer l'équipement de votre choix coûteront un quart du prix de l'équipement, et devront être achetées avant le début de l'Activité *Artisanat*.\n\nPour créer l'équipement, effectuez un Test **étendu de Métier**, dont la Difficulté est fixée par le MJ, généralement basé sur la Disponibilité de l'Équipement.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "artisanat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5589aa8cf1a1c84f"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "etendu",
@@ -2017,6 +2158,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "tests": [
       {
         "skill": {
@@ -2039,17 +2183,33 @@
     "id": "learn",
     "type": "activities",
     "label": "Apprentissage particulier",
-    "icon": "navigation/compendium",
+    "icon": "scenario/maitre",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 196
     },
     "difficulty": "difficile",
     "resolver": "learnTalent",
-    "desc": "C'est une chose d'acquérir une Compétence qui peut être facilement pratiquée, c'en est une autre d'apprendre quelque chose pour laquelle on n'a aucune aptitude. Cette Activité vous permet d'essayer d'apprendre un Talent en dehors de votre Carrière. Il n'y a aucune garantie que cette tentative réussisse, ce qui signifie qu'il y a de bonnes chances pour que vous échouiez dans l'apprentissage du Talent que vous espériez acquérir, dépensant en vain des PX et de l'argent.\n\nVous ne pouvez apprendre un Talent que si vous avez le tuteur approprié. Une fois que vous avez trouvé un tuteur, le prix pour apprendre le Talent est de 2D10 pistoles d'argent par 100PX que coûte l'achat du Talent. Tentez un Test **Difficile (-20)** en utilisant la Caractéristique ou la Compétence la plus pertinente pour le Talent, telle que déterminée par le MJ. Sur un succès, vous avez appris le Talent. Sinon, vous avez échoué cette fois-ci, mais pourrez essayer de nouveau avec une future Activité et gagnez un modificateur de +10 pour chaque tentative ratée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "apprentissage-particulier",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "5d254608889bcf27"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -2090,10 +2250,13 @@
       "page": 201,
       "note": "CRB 048 l.222-226"
     },
-    "icon": "navigation/compendium",
+    "icon": "scenario/maitre",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "resolver": "learnTalent",
     "enGeole": {
       "faveur": "majeure"
@@ -2103,16 +2266,32 @@
     "id": "entrainement",
     "type": "activities",
     "label": "Entraînement",
-    "icon": "navigation/compendium",
+    "icon": "scenario/entrainement",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 197
     },
     "resolver": "entrainement",
-    "desc": "L'Activité *Entraînement* vous permet de vous entraîner dans une Compétence ou une Caractéristique en dehors de votre Carrière, en considérant que vous êtes en formation. En plus du coût en PX normal, vous devez aussi rémunérer votre tuteur.\n\nL'entraînement pour des Compétences de Base et toutes les Caractéristiques coûte PX + 1D10 sous de cuivre, où PX est le coût d'achat en PX de l'Augmentation. Le tutorat pour les Compétences Avancées coûte le double de ce montant. Pour plus d'informations, voir Progrès dans le **Chapitre 3 : Classes et Carrières.**",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "entrainement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a21de7d8ebdcbec1"
+        }
+      ]
+    },
     "enGeole": {
       "faveur": "majeure"
     }
@@ -2140,10 +2319,13 @@
       "page": 201,
       "note": "CRB 048 l.214-220"
     },
-    "icon": "navigation/compendium",
+    "icon": "scenario/entrainement",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "resolver": "entrainement",
     "expert": "pourAvancee",
     "maison": "Training (CRB 048 l.216) : « For some specialist Skills » et « The GM chooses an Advanced Skill » (CRB 046 l.21) — l'expert (Consulter un expert) est exigé pour toute Compétence avancée.",
@@ -2159,6 +2341,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 53
@@ -2226,6 +2411,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "hospice"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -2270,7 +2458,20 @@
       "book": "archives-de-l-empire-2",
       "page": 92
     },
-    "desc": "Vous faites des efforts concertés pour vous reposer et réfléchir, et tenter de trouver la paix sans vous soucier des peines d'autrui. Effectuez un Test de **Calme Très Difficile (–30)**. La difficulté peut être réduite en fonction de la qualité des soins reçus. En cas de réussite, vous pouvez éliminer un Trait Psychologique de votre choix. Même en cas d'échec, vous vous sentez mieux après avoir fait face à vos problèmes et pouvez inverser un Test de **Calme** pour résister aux effets du Trait Psychologique au cours de votre prochaine aventure.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouvelle-activite-convalescence",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6d9b8447998cab72"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -2293,6 +2494,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
@@ -2305,7 +2509,20 @@
         "difficulty": "accessible"
       }
     ],
-    "desc": "Située au cœur de l'Empire, Altdorf est le centre du culte de Sigmar, son divin patron. Les adorateurs de Sigmar ont donc tendance à trouver une grande paix spirituelle dans la ville, malgré ses nombreuses distractions séculières.\n\nIl est commun pour les fidèles tombés en disgrâce d'entreprendre un pèlerinage à Altdorf en pénitence, afin de raviver la foi dans leur cœur. Si vous le désirez, vous pouvez entreprendre un tel voyage spirituel pour vous débarrasser des points de Péché que vous auriez accumulés. Si vous êtes déjà à Altdorf, la ville contient des chemins saints, dont on dit qu'ils retracent les pas de Sigmar lui-même, ou bien de l'un de ses fidèles suivants : emprunter ces chemins peut vous faire regagner ses faveurs.\n\nAprès un pèlerinage adéquat, faites un Test de **Prière Accessible (+20)**. Si vous réussissez, enlevez 1 point de Péché, ou 2 sur un Succès Impressionnant (+4 DR) ou mieux. Si vous échouez ce Test, vous subissez 1 État *Exténué* le premier jour de votre prochaine aventure : vous souffrez d'une fatigue physique et spirituelle. Si vous faites une Maladresse sur le jet, réalisez un Test sur le Tableau de la Colère des Dieux (**WFJDR**, p. 218) à la place.",
+    "descRef": {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "penitence",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "005b94385fc57a7f"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2400,6 +2617,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
@@ -2419,7 +2639,20 @@
       }
     ],
     "resolver": "masterWeapon",
-    "desc": "Certaines armes sont si inhabituelles que pour les maîtriser, leur nouveau propriétaire doit passer un temps considérable à s'entraîner. Par exemple, peu de Personnages sont capables d'utiliser efficacement le couteau de lancer de Harald L'Infâme, forgé par Magnin. Les tuteurs ne peuvent pas faire de miracles : pour véritablement maîtriser une telle arme, il faut avoir la patience d'échouer et de recommencer indéfiniment.\n\nAprès ce difficile entraînement, faites un Test de **Corps à corps** ou de **Projectiles Complexe (−10)** selon la spécialisation de l'arme que vous tentez de maîtriser. Si le Test réussit, vous avez maîtrisé l'arme. Si vous échouez, le Personnage devra attendre le prochain moment de pause après une aventure pour recommencer.",
+    "descRef": {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "entrainement-avec-une-arme-inhabituelle",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "48ada560ab098f6d"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2456,6 +2689,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 219
@@ -2469,7 +2705,20 @@
       }
     ],
     "resolver": "identifyByResearch",
-    "desc": "Au cours de leurs aventures, les Personnages peuvent tomber sur des objets magiques. Ils peuvent avoir des effets évidents et simples à comprendre, ou des effets passifs qui s'activent qu'on les ait compris ou pas.\n\nCependant, certains artéfacts magiques ne peuvent être activés que par un code secret, un geste spécifique, ou en résolvant une énigme. Bien qu'il existe des personnes spécialisées dans la compréhension de ces artéfacts, leurs services peuvent être chers et leurs résultats peu fiables. Les Personnages qui ont la Compétence Recherche peuvent passer du temps à essayer de comprendre leurs qualités et particularités, mais cela peut s'avérer risqué.\n\nCe qu'ils apprennent dépend du résultat d'un Test de **Recherche Complexe (−10)**.",
+    "descRef": {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tester-des-objets-magiques",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "f53d5423f4618414"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2560,6 +2809,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "spectacle"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 220
@@ -2573,7 +2825,20 @@
       }
     ],
     "resolver": "mecenat",
-    "desc": "Altdorf accueille de nombreux comédiens, saltimbanques, et charlatans, qui se battent tous pour attirer l'attention d'un mécène fortuné.\n\nSi vous le souhaitez, lorsque vous pratiquez une Opération Bancaire (**WFJDR**, p. 196) à Altdorf, vous pouvez choisir d'investir votre argent durement gagné en sponsorisant un dramaturge prometteur. C'est une bonne façon de gagner une réputation de mécène des arts, et parfois, d'avoir un retour sur son investissement. Comme pour n'importe quel investissement, vous devez réaliser deux Opérations : une première quand vous donnez votre argent (au moins 5 CO) et une seconde quand vous essayez de le récupérer. Quand vous tentez de récupérer votre investissement, faites un Test d'**Évaluation Intermédiaire (+0)** pour voir si vous avez été capable de trouver un auteur de talent, et consultez le tableau ci-contre pour déterminer le résultat.",
+    "descRef": {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mecenat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bbb38392a38dd3d1"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2675,6 +2940,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 220
@@ -2688,7 +2956,28 @@
       }
     ],
     "resolver": "memorizeDiscount",
-    "desc": "Les collèges de Magie sont les principales réserves de connaissances magiques humaines de l'Empire. Les sorciers officiels peuvent s'y rendre pour consulter les ouvrages de leur bibliothèque et utiliser leurs laboratoires arcaniques pour leurs recherches. Cette activité vous permet de mémoriser des sorts plus facilement.\n\nUne fois au Collège, réalisez un Test de **Recherche Intermédiaire (+0)**. Chaque +DR vous permet de mémoriser un sort pour 100PX de moins que son prix normal (pour un minimum de 100PX). Pour bénéficier de cette réduction, vous devez acheter le sort immédiatement. Cette activité est inutile pour les nouveaux sorciers qui n'ont pas encore appris un nombre de sorts égal à leur Bonus d'Intelligence, mais les sorciers plus expérimentés bénéficient grandement de ces visites, qui leur permettent de rafraîchir leurs connaissances.",
+    "descRef": {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recherche-universitaire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bbd24786ac779d81"
+        },
+        {
+          "kind": "blocs",
+          "sec": "recherche-universitaire",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "2ed57067f6de070e"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2729,7 +3018,20 @@
       }
     ],
     "resolver": "opportunityTrade",
-    "desc": "Si votre voyage vous fait passer par des ports appropriés, vous pouvez tenter de faire du commerce d'opportunité. Un achat ou une vente rapide peut faire une grosse différence. Vous pouvez investir jusqu'à l'équivalent de la valeur totale d'Encombrement disponible et non surchargé de votre bateau en couronnes d'or. Effectuez un Test étendu de **Marchandage Complexe (–10)** nécessitant 10 DR et autorisant jusqu'à trois tentatives. Reportez-vous au tableau ci-dessous pour connaitre le résultat de votre investissement.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "commerce-d-opportunite",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "530ab1feda4348ff"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "etendu",
@@ -2761,7 +3063,20 @@
       }
     ],
     "resolver": "seaChart",
-    "desc": "Vous dessinez une carte qui peut être reproduite et vendue pour faire un bénéfice, mais aussi servir d'outil pour s'orienter. Effectuez un Test de **Métier (Cartographe) Complexe (–10)** et désignez deux ports. En cas de succès, vous produisez une carte ayant une valeur en CO égale au nombre de DR obtenus sur le Test. Quand vous voyagez entre les deux ports désignés, la carte fournit +2 DR sur les Tests d'Orientation.\n\nLors de la confection de la carte, vous pouvez aussi tenter gratuitement l'Activité *Opérations bancaires : Planque* (voir page 199 de **WFJDR**) quand vous fabriquez la carte pour cacher votre butin dans un endroit indiqué sur cette carte. Votre trésor est en sécurité tant que vous gardez la carte, mais si quelqu'un met la main dessus, il est découvert sur un 50 ou moins plutôt que le 10 ou moins habituel sur le lancer d'1d100.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cartographie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "61f2e3967ac7c04d"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -2797,7 +3112,20 @@
       }
     ],
     "resolver": "crewTraining",
-    "desc": "Votre équipage pourrait devenir plus compétent. Choisissez l'une de vos Compétences utiles à la gestion d'un bateau. Vous passez votre temps à former l'équipage à cette Compétence. Effectuez un Test de **Commandement Difficile (–20)** suivi d'un Test **Difficile (–20)** dans la Compétence à entraîner. En cas de succès, augmentez le score de l'équipage dans la Compétence que vous lui avez apprise d'un nombre égal au nombre de DR obtenus sur le Test de Commandement et dépensez 2 pistoles d'argent en frais et en grog de félicitations par membre de l'équipage entraîné. Vous ne pouvez pas augmenter un score de Compétence au-delà de vos propres Augmentations dans cette Compétence. Seuls les PNJ peuvent gagner des Augmentations grâce à cette Activité.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "entrainement-d-equipage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9dfb7501383d9aa6"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -2868,6 +3196,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 84
@@ -2884,7 +3215,20 @@
       "gap": "armyMight",
       "roundTo": 10
     },
-    "desc": "Un Personnage peut tenter d'inspirer les troupes avant la bataille. Cela nécessite de réussir un Test de Commandement avec une Difficulté déterminée par la différence de Puissance entre les armées, arrondie à la dizaine la plus proche. En cas de Succès, l'armée obtient un bonus de +10 au Test de Puissance pendant le premier Round de bataille.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "discours-inspirant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9f64d6d19aad6006"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2914,6 +3258,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 84
@@ -2930,7 +3277,20 @@
     "assisted": true,
     "grantsFlag": "planned",
     "testModFrom": "planningBonus",
-    "desc": "Assis dans une pièce autour d'un verre de vin et d'une carte décorée de figurines de bois, les généraux débattent pour mettre au point l'élément le plus important : le plan de bataille. Pour concevoir un bon plan, un Personnage doit réussir un Test de Savoir (Guerre). La Difficulté de ce Test dépend principalement de la différence de Puissance entre les armées, du champ de bataille choisi et du plan lui-même. Un Personnage avec au moins une Augmentation en Savoir (Guerre) peut aider au Test. En cas de Succès, l'armée obtient un bonus de +10 à tous les Tests de Puissance pendant la bataille. En cas de Succès Stupéfiant (+6), ce bonus passe à +20.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "planification",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "93136440e37be0c1"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -3003,6 +3363,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 84
@@ -3025,7 +3388,20 @@
     "requires": [
       "planned"
     ],
-    "desc": "Après une Activité Planification réussie, un Personnage peut infiltrer le camp adverse et voler ses plans en réussissant un Test combiné de Discrétion et de Perception dont la Difficulté est déterminée par le MJ. Il peut aussi tenter de se faire passer pour un soldat de l'armée ennemie en réussissant un Test combiné de Divertissement (Interprétation) et de Perception. D'autres options peuvent être disponibles en fonction des résultats de l'Activité Repérage. En cas de Succès, le Personnage obtient un bonus de +20 à l'Activité Planification. En cas d'Échec, le Personnage est obligé de fuir du camp ennemi sous peine d'être capturé.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "infiltration",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d861f6ec54f78975"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -3060,6 +3436,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85
@@ -3084,7 +3463,20 @@
         "difficulty": "intermediaire"
       }
     ],
-    "desc": "Un Personnage peut tenter de renforcer son armée avec des troupes supplémentaires avant la bataille. Il existe de nombreuses façons de rassembler des troupes. Des mercenaires, tels que les terrifiantes troupes de choc des ogres, peuvent être engagés ; les paysans du coin peuvent être mobilisés ; et les nobles peuvent être charmés, soudoyés ou intimidés. Certaines de ces actions nécessitent des Tests de Compétences avec une Difficulté déterminée au cas par cas. En cas de Succès, le rassemblement augmente la Puissance de l'armée de +5. En cas de Succès Stupéfiant (+6), la Puissance augmente de +10. En cas d'Échec Stupéfiant (–6), elle est réduite de –10, peut-être à cause d'une mutinerie, ou d'une perte de moral entraînant une désertion.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rassembler-des-forces",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "557b5d9b6428d1d6"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -3174,6 +3566,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85
@@ -3194,7 +3589,20 @@
     ],
     "combined": true,
     "grantsFlag": "scouted",
-    "desc": "Un Personnage peut effectuer un Test combiné de Chevaucher et de Perception Intermédiaire (+0) pour obtenir des informations sur l'armée adverse : ses effectifs, la distance qui les sépare et les troupes dont elle dispose. Toutes ces informations sont précieuses pour un général. Un Test réussi permet de toutes les obtenir, y compris la Puissance de l'armée adverse, en plus d'un bonus de +10 à l'Activité Planification. En cas d'échec, le Personnage récupère de fausses informations ou met trop de temps à revenir, et n'obtient aucun bonus. En cas d'Échec Stupéfiant (–6), il risque même de devoir semer les éclaireurs ennemis ou de se faire capturer.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reperage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4109b982a19582df"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -3229,6 +3637,9 @@
     "contexts": [
       "bataille"
     ],
+    "service": {
+      "id": "camp-armee"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85
@@ -3250,7 +3661,20 @@
     "requires": [
       "scouted"
     ],
-    "desc": "Après une Activité Repérage réussie, une Activité Sabotage peut être réalisée. Le Sabotage peut varier de l'explosion de la poudre à canon de l'ennemi à l'empoisonnement de ses vivres. Les options présentées dépendent des résultats de l'Activité Repérage. Cependant, la plupart requièrent un Test de Discrétion ou de Divertissement (Interprétation) et peuvent être réalisées dans le cadre de l'Activité Infiltration. En cas de Succès, l'ennemi perd –5 de Puissance. En cas de Succès Stupéfiant (+6), sa Puissance est réduite de –10. En cas d'Échec, les Personnages doivent s'enfuir ou se battre pour s'échapper du camp adverse.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sabotage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7b76e801edf3e0ac"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -3318,7 +3742,7 @@
     "id": "motivation",
     "type": "activities",
     "label": "Motivation",
-    "icon": "caracteristique/soc",
+    "icon": "objet/couronne",
     "contexts": [
       "bataille-round"
     ],
@@ -3347,7 +3771,20 @@
         "difficulty": "intermediaire"
       }
     ],
-    "desc": "Parfois, la source du problème n'est pas l'ennemi, mais sa propre armée : troupes blessées, moral au plus bas, désertion, etc. Un Personnage peut résoudre ces soucis en utilisant un Test de Compétence au cours d'une Scène de Motivation. En cas de Succès, la Puissance de l'armée augmente de +DR. Il peut s'agir d'une Scène courte et ne durer qu'une tentative, ou d'un Test étendu sur plusieurs Rounds de bataille. Une Scène de Motivation peut également être composée de différents Tests de Compétence accordant un bonus important.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "motivation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "975d3caa6323ba09"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -3374,7 +3811,7 @@
     "id": "pluie-de-fleches",
     "type": "activities",
     "label": "Pluie de flèches",
-    "icon": "action/roulade",
+    "icon": "action/tirer",
     "contexts": [
       "bataille-round"
     ],
@@ -3384,7 +3821,20 @@
     },
     "sceneKind": "combat",
     "rounds": 2,
-    "desc": "Si un ou plusieurs Personnages sont équipés d'Armes à distance, ils disposent de 2 Rounds pour attaquer l'ennemi en approche. Les Personnages peuvent ouvrir le feu dès qu'ils sont à portée. Ils peuvent tirer jusqu'à ce que l'ennemi les attaque ou jusqu'à atteindre un lieu sûr. Les ennemis courent et se déplacent à leur vitesse maximum. Chaque attaque réussie réduit la Puissance adverse de 1 pour chaque ennemi touché. Si une cible est neutralisée ou tuée, la Puissance adverse est encore réduite de 2. Les attaques à distance visant une foule ne touchent jamais la même cible deux fois. Au cours de ces Scènes, les Personnages qui en sont capables peuvent également utiliser des armes de siège.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pluie-de-fleches",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b90207c0416cca81"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -3419,7 +3869,20 @@
     },
     "sceneKind": "combat",
     "rounds": 3,
-    "desc": "Une arme ou un allié important doit être protégé de l'ennemi pendant quelques Rounds pendant qu'il récupère ou prépare une attaque puissante. Cette situation est résolue en 3 Rounds de Combat, pendant lesquels l'ennemi tente d'attaquer une cible précise. Les Personnages doivent protéger la cible pendant la durée de la Scène. En cas de succès, réduisez la Puissance adverse de –5 ou augmentez celle de votre armée de +5. Un Personnage qui réussit un Test de Compétence en soutien à la cible réduit le nombre de Rounds de 1.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protection",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3aa3199217b0168d"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -3438,7 +3901,7 @@
     "id": "tenez-votre-position",
     "type": "activities",
     "label": "Tenez votre position",
-    "icon": "scenario/siege",
+    "icon": "objet/bouclier",
     "contexts": [
       "bataille-round"
     ],
@@ -3467,7 +3930,20 @@
       "maxRounds": 5,
       "enemyBonusPerHold": 10
     },
-    "desc": "Les Personnages ont pris le contrôle d'une position avantageuse, mais l'ennemi est en train de les submerger. Chaque Round, l'ennemi effectue un Test opposé contre les Personnages en utilisant des Compétences adaptées à la situation. On nomme le nombre cumulé des DR : Point de rupture. Si le Point de rupture atteint 10 ou plus, ou si 5 Rounds se sont écoulés, les Personnages sont écrasés et la Scène se conclut par une déroute. Les Personnages vont devoir lutter pour s'enfuir s'ils ont essuyé une défaite cuisante au cours des Rounds précédents. Pour chaque Round où les Personnages ont tenu leur position avant que le Point de rupture n'atteigne 10, l'armée adverse perd –2 de Puissance, mais obtient un bonus cumulatif de +10 pour les Rounds successifs.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tenez-votre-position",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3bf842346cb2210d"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -3523,7 +3999,20 @@
         "difficulty": "intermediaire"
       }
     ],
-    "desc": "Les Personnages ont 3 Rounds pour empêcher l'ennemi de porter un coup dévastateur à leur armée et réduire sa Puissance de –10. Échouer à une Scène de Compte à rebours entraîne une Scène de Motivation, permettant aux Personnages d'aider à guérir ou motiver les troupes blessées.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "compte-a-rebours",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1a558970dd86bc49"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -3571,7 +4060,20 @@
     },
     "sceneKind": "combat",
     "rounds": 3,
-    "desc": "Qu'il s'agisse d'aborder un navire ennemi, ou charger les remparts d'un château à l'aide d'une tour de siège, une Scène de Percée nécessite qu'un Personnage prenne le contrôle d'une position ennemie en éliminant tous les soldats adverses ou en remplissant un objectif précis. Les Personnages disposent de 3 Rounds pour accomplir leur objectif, ce qui augmentera la Puissance de leur armée de +10. En cas d'échec, les Personnages peuvent décider de battre en retraite ou participer à une Scène de Charge si l'ennemi appelle des renforts.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "percee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4395da4c7aaadfeb"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -3622,7 +4124,20 @@
         "difficulty": "intermediaire"
       }
     ],
-    "desc": "Au milieu du chaos de la bataille, un Personnage aperçoit soudain un capitaine ennemi isolé non loin de lui. Il peut le charger ou l'attaquer à une distance de 12 mètres. En cas de Succès, l'ennemi perd –5 de Puissance. Si c'est le général qui est tué ou neutralisé, la Puissance diminue encore de –5. Après cette attaque, les troupes ennemies encerclent le Personnage, qui doit battre en retraite. S'il veut attaquer de nouveau, il est libre de le faire au risque de sa vie, car il est submergé par ses adversaires. S'il choisit d'attaquer, le Personnage est obligé de participer à une Scène de Charge lors du prochain Round de bataille, où seul l'ennemi peut charger et est en supériorité numérique (WFJDR p.162) de 3 contre 1.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ligne-de-mire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f6b9d4b6a26531bf"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -3671,7 +4186,20 @@
     },
     "sceneKind": "combat",
     "rounds": 3,
-    "desc": "L'ennemi a libéré une créature gigantesque. Elle inflige des dégâts importants aux troupes. Vainquez-la en 3 Rounds pour diminuer la Puissance de l'ennemi de –10. Divisez les Blessures de départ de la créature par deux pour tenir compte des autres troupes qui l'attaquent. Dans le cas d'une créature de Taille Monstrueuse, les Personnages seront peut-être obligés de grimper dessus ou d'utiliser une arme de siège à proximité pour la tuer. Les créatures de Taille Monstrueuse peuvent essayer de se débarrasser de ceux qui lui grimpent dessus dans le cadre d'une action en faisant un Test opposé de Corps à corps (Bagarre) / Escalade. Si la créature échoue, les Personnages peuvent l'attaquer comme si elle était Sans défense.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tuez-la-bete",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "279e4b869b9ba0b3"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -3708,7 +4236,20 @@
         "difficulty": "intermediaire"
       }
     ],
-    "desc": "Une monture volante accorde aux Personnages une unique tentative pour surprendre le général ennemi à l'arrière des lignes. Réussir un Test de Chevaucher Intermédiaire (+0) permet aux Personnages d'effectuer une attaque à distance, ou toute autre Action réalisable à une distance de 15 moins DR mètres. En cas de succès Stupéfiant (+6), ils peuvent se rapprocher suffisamment pour des attaques au Corps à corps, à Bout portant ou des Actions similaires. Si l'attaque réussit, l'ennemi perd –5 de Puissance. Si le général ennemi est neutralisé ou tué, la Puissance diminue encore de –15. En cas d'Échec Stupéfiant (–6), les Personnages font une chute de 5 mètres et s'écrasent au milieu de la bataille. Au cours du prochain Round de bataille, ils doivent prendre part à une Scène de Charge où seul l'ennemi charge.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "survol",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "419c3fca356cb901"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -3770,7 +4311,20 @@
     },
     "sceneKind": "combat",
     "rounds": 2,
-    "desc": "Si un ou plusieurs Personnages chargent à corps perdu dans la mêlée, ils peuvent se battre pendant un maximum de 2 Rounds. Le camp qui mène une charge commence avec 1 Avantage, puis chacun agit tour à tour par ordre d'Initiative. Pour chaque ennemi touché par les Personnages, la Puissance ennemie diminue de 1. Pour chaque ennemi neutralisé ou tué, la Puissance diminue encore de 2.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "charge",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8ad69e4e990745d7"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -3804,7 +4358,20 @@
       "page": 223
     },
     "sceneKind": "combat",
-    "desc": "Le champ de bataille se retrouve soudainement figé lorsque les généraux (dont idéalement l'un des Personnages) de chaque armée se font face. D'un accord tacite, chacun dégaine son arme, tandis que les troupes les encerclent pour les laisser se battre. Le camp vaincu au cours du duel voit sa Puissance réduite de –20 tandis que les troupes assistent à la mort de leur commandant. Si un autre Personnage intervient et tue le général adverse, leur Puissance n'est réduite que de –10 et ils sont impliqués dans une Scène de Charge contre l'ennemi.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duel",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e58dab7d2045f2ca"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -3863,7 +4430,20 @@
     "threat": {
       "penalty": -20
     },
-    "desc": "Attirés par le sang et la mort sur le champ de bataille, un groupe de sanguinaires de Khorne s'est infiltré dans le camp des Personnages. Les troupes sont incontrôlables sous l'effet de la peur et de la panique. Tant que les sanguinaires ne sont pas vaincus, tous les Tests qu'impliquent les autres Scènes subissent une pénalité de -20, à cause du désordre occasionné.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intrus",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e56f308290c7256d"
+        }
+      ]
+    },
     "outcomes": []
   },
   {
@@ -3887,7 +4467,20 @@
         "difficulty": "intermediaire"
       }
     ],
-    "desc": "**Le rassemblement :** alors qu'ils s'arrêtent pour récupérer, tous les Personnages peuvent effectuer un Test de **Résistance Intermédiaire (+0)** pour guérir un nombre de Blessures égal au DR + le Bonus d'Endurance. Un Personnage avec la Compétence Guérison peut effectuer un Test de **Guérison Intermédiaire (+0)** pour aider les autres Personnages à soigner des Blessures supplémentaires. Il est également possible d'utiliser des potions de guérison et d'autres possessions.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-bataille",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "21615433fa4a074a"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -3905,6 +4498,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "ferme"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 197
@@ -3917,7 +4513,20 @@
         "difficulty": "accessible"
       }
     ],
-    "desc": "Vous passez du temps à entraîner l'un de vos animaux. Effectuez un Test de **Dressage Accessible (+20)**. En cas de réussite, ajoutez une Compétence à votre animal, choisie parmi les Traits de créature Dressé (voir page 339).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dressage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "52e6c34e9b3d2fc3"
+        }
+      ]
+    },
     "resolver": "dressageAnimal",
     "voiesParGroupe": [
       {
@@ -3950,7 +4559,8 @@
         "effet": "ton animal apprend une Compétence, choisie parmi les Traits Dressé."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Disciplines de chasse (DSLF 126 l.45, DSLF 127 l.33) : l’Activité les apprend comme les autres, une par Test réussi, aux seules bêtes des Spécialisations que nomme la discipline et à sa Difficulté d’apprentissage ; l’heure ou les trois heures de leçon et le jour de repos après un échec tiennent dans la semaine de l’Activité. À une bête adulte et encore sauvage d’un Groupe qui a sa propre voie (ADE3 70 l.5), la plus dure des deux Difficultés s’applique. Dressé (Dompté) d’abord (« should ») est un conseil : la discipline se propose en tête, sans être exigée. Les Tests que nomme chaque discipline (DSLF 126 l.49-57, DSLF 127 l.37-41) sont ceux de l’ordre donné, pas de l’apprentissage. Valeurs maison révisables."
   },
   {
     "id": "dernieres-nouvelles",
@@ -3960,6 +4570,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 200
@@ -4042,7 +4655,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "Cette Activité vous permet d'apprendre les dernières nouvelles venant de loin. Tentez un Test de **Ragot Intermédiaire (+0)**. Sur un succès, vous apprenez une rumeur intéressante : chaque DR ajoute une autre rumeur, et elles peuvent même être en lien avec votre aventure à venir. Si vous échouez sérieusement (un Échec Impressionnant), vous apprenez quelque chose de faux, mais êtes convaincu que c'est réel ; pour faciliter les choses, le MJ peut effectuer le lancer en secret à votre place.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dernieres-nouvelles",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "54770a84b5878c9d"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -4085,6 +4711,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "si",
       "condition": {
@@ -4171,6 +4800,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 200
@@ -4197,7 +4829,20 @@
       "outsidePenalty": 1
     },
     "resolver": "combatTraining",
-    "desc": "Des Guerriers trop longtemps éloignés du champ de bataille peuvent voir leurs Compétences de combat perdre en efficacité. Un entraînement rigoureux et régulier atténue non seulement ce souci, mais peut apporter un avantage supplémentaire au moment opportun. Si vous entreprenez cette Activité, vous passez vos journées à vous entraîner avec les armes que vous connaissez, perfectionnant vos Compétences pour le jour où cela sera crucial. Après avoir entrepris cette Activité, tentez un Test de **Compétence Intermédiaire (+0)** en utilisant une Compétence de Corps à corps ou Projectiles. Sur un succès, vous pouvez inverser un Test de la Compétence associée une fois pendant votre prochaine aventure. Notez-le sur votre Feuille de Personnage. Vous pouvez entreprendre cette Activité plusieurs fois si vous le souhaitez.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "entrainement-au-combat",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "c8e2034997857996"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -4239,6 +4884,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "flow": {
       "kind": "effet",
       "effet": {
@@ -4283,10 +4931,13 @@
       "page": 196,
       "note": "CRB 048 l.43-45"
     },
-    "icon": "navigation/compendium",
+    "icon": "ressource/experience",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "resolver": "passageDeNiveau"
   },
   {
@@ -4312,10 +4963,13 @@
       "page": 197,
       "note": "CRB 048 l.70-72"
     },
-    "icon": "navigation/compendium",
+    "icon": "outil-de-carte/personnage",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "resolver": "changementDeCarriere",
     "maison": "« Assuming your GM agrees » et « not every Career is available to every Species » (CRB 048 l.72) : le changement est permis vers toute carrière que la donnée ouvre à l'Espèce du héros (`races` de la carrière), refusé vers les autres.",
     "enGeole": {}
@@ -4347,6 +5001,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "si",
       "condition": {
@@ -4475,6 +5132,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "si",
       "condition": {
@@ -4634,10 +5294,13 @@
       "page": 199,
       "note": "LDB 23 l.178-184"
     },
-    "icon": "navigation/compendium",
+    "icon": "objet/marteau",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "resolver": "commande",
     "expert": "requis",
     "maison": "Passer commande (LDB 23 l.182-184) : le « fournisseur approprié pour ce type d’objet » est l’expert que le héros connaît, quel que soit l’objet commandé ; un seul *Consulter un expert* réussi suffit donc à toutes ses commandes."
@@ -4665,10 +5328,13 @@
       "page": 197,
       "note": "CRB 048 l.78-84"
     },
-    "icon": "navigation/compendium",
+    "icon": "objet/marteau",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "resolver": "commande",
     "expert": "requis"
   },
@@ -4695,10 +5361,13 @@
       "page": 198,
       "note": "CRB 048 l.121-123"
     },
-    "icon": "navigation/compendium",
+    "icon": "objet/armure",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "flow": {
       "kind": "sequence",
       "etapes": []
@@ -4734,10 +5403,13 @@
       "page": 198,
       "note": "LDB 23 l.155-163"
     },
-    "icon": "navigation/compendium",
+    "icon": "navigation/atelier",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "tests": [
       {
         "skill": {
@@ -4795,10 +5467,13 @@
       "page": 199,
       "note": "CRB 048 l.159-172"
     },
-    "icon": "navigation/compendium",
+    "icon": "navigation/atelier",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "tests": [
       {
         "skill": {
@@ -4856,10 +5531,13 @@
       "page": 196,
       "note": "CRB 048 l.47-49"
     },
-    "icon": "navigation/compendium",
+    "icon": "action/commander",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "ferme"
+    },
     "tests": [
       {
         "skill": {
@@ -4893,7 +5571,8 @@
         "effet": "une Compétence du Trait Dressé à ton animal."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Disciplines de chasse (DSLF 126 l.45, DSLF 127 l.33) : l’Activité les apprend comme les autres, une par Test réussi, aux seules bêtes des Spécialisations que nomme la discipline et à sa Difficulté d’apprentissage ; l’heure ou les trois heures de leçon et le jour de repos après un échec tiennent dans la semaine de l’Activité. À une bête adulte et encore sauvage d’un Groupe qui a sa propre voie (ADE3 70 l.5), la plus dure des deux Difficultés s’applique. Dressé (Dompté) d’abord (« should ») est un conseil : la discipline se propose en tête, sans être exigée. Les Tests que nomme chaque discipline (DSLF 126 l.49-57, DSLF 127 l.37-41) sont ceux de l’ordre donné, pas de l’apprentissage. Valeurs maison révisables."
   },
   {
     "id": "faites-moi-une-faveur",
@@ -4918,10 +5597,13 @@
       "page": 197,
       "note": "LDB 23 l.139-151"
     },
-    "icon": "navigation/compendium",
+    "icon": "marchand/marche-conclu",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "resolver": "rachatDeFaveur",
     "maison": "Faites-moi une faveur ! (LDB 23 l.147-149) : l’« accord du MJ » est toujours donné ; une Faveur Mineure s’acquitte par une Activité, une Faveur Majeure par deux Activités consécutives, le minimum de « deux Activités consécutives ou plus »."
   },
@@ -4948,10 +5630,13 @@
       "page": 200,
       "note": "CRB 048 l.196-206"
     },
-    "icon": "navigation/compendium",
+    "icon": "marchand/marche-conclu",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "resolver": "rachatDeFaveur"
   },
   {
@@ -4981,6 +5666,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "administration"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -5044,6 +5732,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "place"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 200
@@ -5106,7 +5797,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "Vous utilisez cette Activité pour observer une cible potentielle et obtenir des avantages lors de futures entreprises criminelles. Un Charlatan peut étudier un marchand afin d'usurper au mieux son identité lors d'une escroquerie future, ou un Pilleur de Tombes peut rôder autour d'un Temple de Morr, surveillant les allées et venues des prêtres pour avoir une idée de leurs pratiques et de l'agencement des Jardins de Morr.\n\nTentez un Test de **Perception Intermédiaire (+0)**, bien que la Difficulté puisse être modifiée pour une cible particulièrement facile ou difficile. Sur un succès, vous pouvez inverser un Test concernant votre cible une fois pendant votre prochaine aventure. Notez-le sur votre Feuille de Personnage. Vous pouvez entreprendre cette Activité plusieurs fois si vous le souhaitez. En outre, le MJ devrait vous fournir des informations (ou désinformations !) concernant votre cible en fonction des DR que vous obtenez.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "observer-une-cible",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "609fc08861a3b195"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -5144,6 +5848,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "place"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -5187,10 +5894,13 @@
     "id": "recherche-de-savoir",
     "type": "activities",
     "label": "Recherche de savoir",
-    "icon": "navigation/compendium",
+    "icon": "fichier/document",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 201
@@ -5210,7 +5920,20 @@
       "outsidePenalty": 1
     },
     "resolver": "knowledgeResearch",
-    "desc": "Cette Activité vous permet d'étendre vos connaissances sur un sujet spécifique, comme le site d'une bataille, un événement historique célèbre ou un individu. Le Personnage doit avoir accès à une mine de savoir, comme une bibliothèque, les archives d'une forteresse naine, les registres d'une Guilde ou un Temple de Verena.\n\nTentez un Test de **Savoir Accessible (+20)**, en utilisant la spécialisation de Savoir appropriée pour la connaissance que vous recherchez. Si nous n'avez pas la bonne spécialisation de Savoir et que vous êtes instruit, vous pouvez toujours tenter d'apprendre quelque chose, mais il faudra pour cela un Test d'**Intelligence Complexe** (-10). Sur un succès, vous apprenez une part de connaissance intéressante, utile ou cachée sur le sujet recherché ; chaque DR ajoute une autre tranche d'informations pertinentes. Si vous échouez sérieusement (un Échec Impressionnant), vous apprenez quelque chose de faux, mais êtes convaincu que c'est vrai ; pour faciliter les choses, le MJ peut effectuer le lancer en secret, à votre place.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recherche-de-savoir",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "5f380eaf880b72fc"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -5264,10 +5987,13 @@
       "page": 200,
       "note": "CRB 048 l.190-194"
     },
-    "icon": "navigation/compendium",
+    "icon": "fichier/document",
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "temple"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -5332,6 +6058,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 201
@@ -5346,7 +6075,20 @@
       "outsidePenalty": 1
     },
     "resolver": "reputation",
-    "desc": "C'est bien connu, l'argent est roi. Si vous cherchez à exercer votre influence et à élever votre statut social, vous devez être prêt à lâcher un peu de votre fortune. Tout élan donné à votre réputation retombera quand l'argent cessera de couler, alors vous devriez exploiter cet avantage tant que ça dure.\n\nLes Personnages peuvent dépenser de l'argent pour augmenter leur Standing de +1 pour la prochaine aventure, après quoi le bonus disparaît. Cela coûte le maximum de vos revenus standards (p 52). Donc si vos revenus sont de 4D10 sous de cuivre, il vous en coûtera 40sc et nécessite un Test de **Compétence de Carrière Intermédiaire (+0)** (voir Gagner de l'argent grâce au Statut p.51). Sur un succès, votre Standing augmente de +1. Si vous obtenez un Succès Stupéfiant (+6), il augmente de +2. Si vous échouez, vous avez juste gaspillé votre argent. Si vous obtenez un Échec Stupéfiant (-6), votre basse flatterie a tellement exaspéré vos pairs que votre Standing diminue de -1 pour la durée entière de votre prochaine aventure.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reputation",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "326b169a9b62c7d3"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "regle",
@@ -5393,6 +6135,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "resolver": "reputation"
   },
   {
@@ -5403,6 +6148,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 201
@@ -5423,7 +6171,20 @@
       "outsidePenalty": 1
     },
     "resolver": "dissensionScout",
-    "desc": "Si vous cherchez à créer des troubles sociaux, entreprenez l'Activité *Semer la dissension*. En discutant avec les citoyens locaux, en animant des réunions et en vous impliquant, vous pouvez orienter les conversations pour nourrir lentement la colère et le ressentiment envers un individu en particulier, un groupe ou une institution. Mais cela prend du temps, il faut donc deux Activités pour tenter de *Semer la dissension* (et cela sera aussi considéré comme une Activité *Revenus* si vous avez une Carrière d'Agitateur).\n\nPour entreprendre l'Activité, vous devez d'abord tenter un Test de **Ragot Accessible (+20)** pour comprendre qui sont les personnes influentes du coin.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "semer-la-dissension",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "8f034f1277303c05"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -5465,6 +6226,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "tests": [
       {
         "skill": {
@@ -5506,6 +6270,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 201
@@ -5527,7 +6294,20 @@
     },
     "resolver": "dissensionEmeute",
     "maison": "Difficulté « déterminée par la façon dont la cible peut être mal vue » (LDB 23 l.242) — le RAW ne fixe aucune table, seulement deux exemples (Facile/Difficile) : `difficulty:'intermediaire'` est le repli maison, non cité par la source.",
-    "desc": "Sur un succès, tentez un Test de **Charme** dont la Difficulté est déterminée par la façon dont la cible peut être mal vue. Susciter la colère contre un noble oppresseur peut être un Test **Facile (+40)**, alors que soulever une foule pour protester contre les bonnes œuvres d'un hospice de Shallya peut être **Difficile (-20)**. Si vous échouez à l'un de ces Tests, l'Activité n'est pas un succès.\n\nSur un succès, vous trouverez plus facile de déchaîner le courroux des foules sur la cible de votre choix. Pendant votre prochaine aventure, vous pouvez tenter un Test de **Charme** pour rassembler une foule contre la même cible, dont la Difficulté sera déterminée par le MJ en fonction de la constitution de la foule.\n\nUn seul succès signifie que vous rassemblez suffisamment de citadins en colère pour accoster la cible, en criant des insultes, en demandant justice, en lançant des légumes et plus généralement en abordant le point central de leur colère. Un Succès Impressionnant ou Stupéfiant peut mener à des lynchages incontrôlables ou même à des tentatives d'incendies ! Un échec signifie que les gens n'ont pas l'envie de se révolter ; échouer de plusieurs DR peut signifier que la cible, ou ses sympathisants prennent connaissance de vos actions…\n\nUne fois que vous avez l'oreille d'une foule (entreprenant avec succès cette Activité), vous pouvez tenter de mobiliser la foule contre une cible différente pendant une aventure, bien que cela soit plus difficile, et que la Difficulté du Test de **Charme** soit plus élevée de deux niveaux.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "semer-la-dissension",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "5f01c7debaa6c1f3"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "regle",
@@ -5574,6 +6354,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "tests": [
       {
         "skill": {
@@ -5616,6 +6399,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "aux-armes",
       "page": 138
@@ -5681,6 +6467,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "aux-armes",
       "page": 137
@@ -5727,7 +6516,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "Comme tous les guerriers ne le savent que trop bien, chaque style possède sa méthode pour le contrer. Un épéiste est vaincu par la longue allonge d'une lance et une zweihänder ne parvient pas à toucher un noble agile armé d'une rapière.\n\nCe sont ces expériences frustrantes qui poussent souvent un combattant à explorer de nouvelles approches, par exemple frapper son adversaire avec la garde de son épée, lui donner des coups de tête ou attraper sa lame à mains nues. Ces tactiques sont risquées par nature, mais elles déstabilisent un opposant qui s'attendait à une attaque plus organisée.\n\nLes plus braves consultent le fascicule décrivant la Défense de Leitdorf, censé avoir été rédigé par le comte Marius Leitdorf d'Averland. Paradoxalement, il décrit une série de manœuvres offensives inhabituelles pour contrer les défenses orthodoxes. Après avoir utilisé cette technique, d'abord vous panserez vos blessures et ensuite, vous pourriez décider de ne plus jamais tenter de bravade aussi excessive.\n\nAprès avoir entrepris cette Activité, effectuez un Test de **Corps à Corps Complexe (–10)**. En cas de Succès, une fois au cours de la prochaine aventure, vous pouvez faire appel au bénéfice suivant : après un ou plusieurs Rounds lors desquels vous êtes Engagé contre un adversaire, vous pouvez déclarer que vous employez la Défense de Leitdorf. Portez une attaque en effectuant un Test opposé de **Corps à Corps** avec une pénalité de -10.\n\nVotre adversaire ne peut ni utiliser ses Talents ni ajouter ses Augmentations de Compétence quand il se défend contre cette attaque. Après avoir résolu l'attaque, si vous remportez le Test, vous subissez 1d10 Dégâts qui ignorent l'Armure. Si votre adversaire remporte le Test, il vous inflige un Coup Critique car la manœuvre risquée vous expose et vous rend vulnérable.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "defense-de-leitdorf-guerriers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "dfc488d80cb8c123"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -5745,6 +6547,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "caserne"
+    },
     "source": {
       "book": "aux-armes",
       "page": 138
@@ -5809,6 +6614,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "source": {
       "book": "aux-armes",
       "page": 138
@@ -5836,7 +6644,20 @@
       "scope": "ever"
     },
     "resolver": "punchausen",
-    "desc": "L'avènement de l'imprimerie a répandu les pamphlets parmi les masses. Certains de ceux qui font imprimer des prospectus se concentrent sur les prêches religieux ou la dénonciation de leurs opposants politiques, mais il en existe toujours qui recherchent des textes susceptibles d'attirer un public plus large, et les histoires sanglantes des aventuriers itinérants sont toujours très demandées. Imprimés sur le papier le moins cher possible et illustrés d'estampes montrant des scènes sensationnelles pour susciter la curiosité des illettrés, ces contes d'épouvante sont populaires dans de nombreuses parties de l'Empire. Les guerriers qui veulent un peu d'argent et de célébrité peuvent tenter de raconter leurs aventures à un imprimeur.\n\nAprès avoir entrepris cette Activité, effectuez un Test de **Charme Complexe (–10)** ou un Test de **Divertissement (Narration) Intermédiaire (+0)**. En cas de Succès, vous recevez 2d10 pistoles et une fois au cours de la prochaine aventure, vous pouvez inverser les dés sur un Test de **Charme** ou de **Divertissement (Narration)** car l'une des personnes qui vous écoutent a récemment lu ou entendu lire à haute voix votre récit.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fabuleuse-vente-des-aventures-du-comte-de-punchausen-guerriers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "044c2b8608be74d7"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -5859,6 +6680,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "forgeron"
+    },
     "source": {
       "book": "aux-armes",
       "page": 138
@@ -6001,7 +6825,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "Le bon équipement fait souvent la différence entre le succès et l'échec, la victoire et la défaite, la vie et la mort. Le matériel de première qualité est souvent bien trop cher pour un humble aventurier, mais dans les parties plus ou moins louches du Vieux Monde, quelques pièces et un mot glissés discrètement à un vieux compagnon peuvent révéler une occasion d'acquérir ce que vous désirez. Les missions à accomplir pour cela sont toujours dangereuses et souvent fatales, mais le jeu peut en valoir les cicatrices.\n\nPour entreprendre cette Activité, choisissez une Possession, appliquez-lui les Atouts souhaités et calculez son coût final, en arrondissant à la couronne d'or la plus proche. Le coût devrait normalement être limité à 20 CO, mais le MJ peut lever cette limite s'il le veut.\n\nEnsuite, effectuez un Test de **Ragot Intermédiaire (+0)** pour localiser un ancien associé qui peut vous envoyer sur une mission adéquate. En cas de Succès, ce contact vous détaille un travail lors duquel vous pouvez mettre la main sur l'objet demandé, soit en paiement, soit en vous en emparant pendant la mission elle-même.\n\nLa mission est dangereuse. Effectuez un Test de **Corps à Corps** ou de **Projectiles Complexe (–10)**. En cas de Succès, vous recevez à la fois l'objet désiré et une Blessure Critique sur une Localisation tirée au hasard mais en enlevant 20 sur le jet du Tableau des Critiques (minimum 01). En cas d'Échec, vous recevez l'objet et une Blessure Critique sur une Localisation tirée au hasard, mais en ajoutant au lancer sur le Tableau des Critiques autant que le coût de l'objet en Couronnes d'or. Vous ne pouvez pas dévier ce Critique avec votre armure, mais un point de Destin pourrait vous permettre d'éviter certaines conséquences.\n\nConsultez le tableau en page 139 pour générer les détails d'une mission aléatoire.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "remaniement-du-contremaitre-guerriers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "72003e23499c8872"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -6034,12 +6871,28 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 34
     },
     "resolver": "ritualFocus",
-    "desc": "Les Rituels peuvent être accomplis entre les aventures en tant qu'Activité. Il est avisé de consacrer autant de temps que possible pour en préparer un et de l'effectuer sans se presser. Il y a des avantages à l'entreprendre en tant qu'Activité plutôt que de le réaliser pendant le temps de jeu normal. Mais l'inconvénient est que ses effets pourraient s'estomper au moment où l'aventure recommence, ou bien que les ennemis du lanceur de sorts aient eu vent des travaux magiques engagés et prennent des contre-mesures.\n\nUn Rituel entrepris en tant qu'Activité peut avoir lieu dans un environnement propice à l'activité magique et il existe de tels endroits partout dans le monde. Si le MJ et le Joueur sont d'accord, le lanceur de sorts devrait trouver assez facilement un site de Saturation magique Élevée ou Extrême.\n\nComme le lanceur de sorts peut aborder le Rituel à un rythme régulier, il a ainsi plus de chances de l'accomplir sans incident. Afin de représenter ce second avantage, le NI du Rituel est réduit de moitié (arrondi à l'entier supérieur). Il ne s'agit pas tant de canaliser moins d'énergie magique, mais de consacrer de longues périodes à préparer correctement le rite et à le suivre lentement et prudemment.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "accomplir-un-rituel",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0f9b940f14e19632"
+        }
+      ]
+    },
     "maison": "Le passage ne fixe ni Compétence ni Difficulté PROPRES à l'Activité : chaque Activité est un Round de Focalisation (`VDM 02 l.129-141`, `resolveFocus`, `engine/magic.ts`) cumulant du DR jusqu'au NI réduit de moitié (`VDM 02 l.777`, `openRitualFocus`, `noyau/interludeFlow.ts`) ; Difficulté Intermédiaire non fixée par le RAW, alignée sur `resolveFocus` en combat. Composants/Conditions/Sacrifices/Conséquences (`SpellData['ritual']`) sont en PROSE non structurée — non consommés/appliqués (#879 volet 1). Les 3 Rituels au NI FORMULE (`cn: null`) ne sont pas engageables ici (#879 volet 2).",
     "blocked": {
       "ticket": "#879",
@@ -6054,6 +6907,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -6085,7 +6941,20 @@
       "book": "vents-de-la-magie",
       "page": 34
     },
-    "desc": "Les familiers sont assez limités dans leurs capacités à s'améliorer, étant en partie mus par le pouvoir de leur sorcier créateur. Ils ne peuvent pas utiliser les règles d'Activités, sauf si leur créateur passe du temps à les éduquer.\n\nPour améliorer son familier, le sorcier qui l'a créé doit choisir cette Activité et effectuer un Test de **Recherche Difficile (−20)**. Le familier peut lui apporter son soutien. S'il réussit ce Test, le sorcier peut imprégner son familier du pouvoir nécessaire pour qu'il entreprenne une Activité de son propre chef. Toutefois, même si le sorcier est parvenu à donner une Activité à son familier, celui-ci doit encore la réaliser pour en avoir les bénéfices.\n\nLe familier peut immédiatement entreprendre l'une des Activités suivantes chaque fois que son créateur accomplit l'Activité *Améliorer un familier* :\n\n- 0 Entraînement (voir **WFJDR**, page 197)\n- 0 Apprentissage particulier (voir **WFJDR**, page 196 ; un familier ne peut pas apprendre les Talents Béni, Invocation ou Âme pure)\n- 0 Entraînement avec une arme inhabituelle (voir **Altdorf**, page 219 ; uniquement pour les familiers de combat)\n- 0 Tester des objets magiques (voir **Altdorf**, page 219 ; uniquement pour les familiers de sorts et de pouvoir)",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ameliorer-un-familier",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "87e83f5b19877cfe"
+        }
+      ]
+    },
     "blocked": {
       "ticket": "#731",
       "raison": "Aucun familier n'existe en donnée ni en entité de jeu : l'Activité octroyée au familier n'a aucun porteur, et le budget d'Activités ne connaît que les héros du groupe."
@@ -6107,6 +6976,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "apothicairerie"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 34
@@ -6220,7 +7092,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "La création de potions peut être un procédé laborieux et les Personnages souhaiteront peut-être s'y atteler entre deux aventures. Un Personnage peut s'y essayer sur une potion précise en suivant le procédé décrit à la page 160. Ceci suppose qu'il a tous les ingrédients sous la main ou qu'il réussit à les trouver en choisissant l'Activité *Passer commande* ou *Réunir des ingrédients*.\n\nIl doit également avoir accès à un laboratoire, sauf s'il a le Talent *Concocter* (page 161).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brasser-une-potion",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "b70976bc527a232f"
+        }
+      ]
+    },
     "maison": "Le Test de brassage a quatre approches (Métier (Alchimiste)/(Apothicaire)/(Herboriste) ou Focalisation) et sa Difficulté croise l'Instabilité de la potion (VDM 12 folio 160) ; l'Instabilité et la Difficulté de création ne sont pas des champs de la potion — Métier (au choix) + Focalisation, Intermédiaire (+0) par défaut.",
     "blocked": {
       "ticket": "#2999",
@@ -6243,6 +7128,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "apothicairerie"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -6279,7 +7167,20 @@
       "book": "vents-de-la-magie",
       "page": 34
     },
-    "desc": "Réunir des ingrédients pour des potions suppose qu'un Personnage passe une semaine dans un lieu adéquat comme expliqué à la page 155. Si le MJ pense qu'un tel endroit est suffisamment proche, le Personnage peut dépenser une Activité à réunir des ingrédients. S'il échoue au premier essai, il peut réessayer en réalisant une deuxième Activité.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reunir-des-ingredients",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4fa8d7f6f81fc951"
+        }
+      ]
+    },
     "maison": "Le lieu « suffisamment proche » (VDM 02 l.800) est l’arbitrage maison de la règle optionnelle `ingredients-a-proximite`.",
     "stake": [
       {
@@ -6303,6 +7204,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "apothicairerie"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -6421,6 +7325,80 @@
     "maison": "« the Character may make three Tests, and the results are cumulative » (DSLF 121 l.17) : les prises s’ajoutent, chaque Test vise la sienne ; le chasseur choisit avant chacun le petit gibier ou une bête, et peut rentrer. Le petit gibier rend le rendement du Test en rations, une bête la même prise qu’en voyage. Un Test raté ne prend rien : l’État Exténué et la météo sont de l’Étape (EDOC 08 l.133). Le terrain est celui des sites à une journée de marche (MSRC 04 l.61). L’équipement exigé est celui de la chasse en voyage. Valeurs maison révisables."
   },
   {
+    "id": "braconner",
+    "type": "activities",
+    "label": "Braconner",
+    "icon": "action/tirer",
+    "contexts": [
+      "interlude"
+    ],
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "chasser",
+        "activite": {
+          "id": "chasser-et-pecher"
+        },
+        "tests": 3,
+        "domaine": {
+          "crans": 1,
+          "delit": "mineur",
+          "delitNoble": "grave",
+          "ronde": {
+            "id": "ronde-du-garde-chasse"
+          }
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 141,
+      "note": "DSLF 132 l.87 ; DSLF 131 l.81-85 ; DSLF 122 l.9-11 ; DSLF 121 l.17"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "132",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "punishment",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2e4981300ce4711b"
+        }
+      ]
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "la prise va au sac du chasseur, et il en répond : un délit Mineur au petit gibier, Grave au cerf ou au sanglier."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "ce Test ne prend rien et n’ajoute aucun délit ; les prises et les délits précédents restent."
+      },
+      {
+        "genre": "regle",
+        "titre": "La ronde",
+        "effet": "tant que le chasseur répond d’un délit, le garde-chasse peut passer après chaque Test. Pris, il ne chasse plus ; un délit Grave lui coûte une peine, un doigt le plus souvent ; rentré sans avoir été vu, son délit s’éteint."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "presenceDuGuet"
+    },
+    "refus": {
+      "texte": "Aucun Guet ne veille en ce lieu : là où la loi ne va pas, nul seigneur ne garde ses bois."
+    },
+    "maison": "Le livre dit le braconnage, sa tolérance et ses peines sans en faire une Activité : elle suit celle de la chasse entre deux aventures (DSLF 121 l.17), même coût, mêmes trois Tests au plus, même équipement, mêmes aides. Les terres d’un seigneur sont giboyeuses : elles offrent partout le petit gibier et le gibier noble (petit cerf, grand cerf, sanglier : DSLF 122 l.11 ; MSRC 09 l.110), celui-ci plus facile d’un cran. Une prise de petit gibier est un délit Mineur (DSLF 122 l.9), une prise noble un délit Grave (DSLF 122 l.11). La ronde du garde-chasse se tire après chaque Test tant que le chasseur répond d’un délit : il peut rentrer avant le suivant (DSLF 131 l.85). Pris, il perd les Tests restants et garde ses prises : un délit Grave se paie à la peine du braconnier, un délit Mineur ne coûte que d’être chassé des terres ; un noble est relâché. Rentré sans avoir été vu, le délit s’éteint. Qui répond déjà d’un délit ne braconne pas. Valeurs maison révisables."
+  },
+  {
     "id": "alchimie-ordinaire",
     "type": "activities",
     "label": "L'alchimie ordinaire",
@@ -6428,6 +7406,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "apothicairerie"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 49
@@ -6487,7 +7468,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "Quiconque possède la Compétence Métier (Alchimiste) peut s'essayer à l'alchimie ordinaire ou « Basse Alchimie ». Pour l'essentiel, elle consiste à isoler des éléments chimiques, les combiner pour créer des composés, ou encore se servir de la connaissance scientifique lors de la création de petits artefacts simples.\n\nPour pouvoir utiliser la Compétence Métier (Alchimiste), un Personnage a besoin d'un laboratoire ou de posséder le Talent Concocter (**WFJDR**, page 135).\n\nLes procédés alchimiques ne sont pas sans risque. Si un Personnage obtient une Maladresse à un Test de Métier (Alchimiste) pour créer un artefact alchimique, quelque chose s'est terriblement mal passé. Lancez 1d10, ajoutez les degrés d'échec et consultez le **Tableau des Catastrophes de brassage** à la page 161.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-alchimie-ordinaire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "936f8a87ed4cb420"
+        }
+      ]
+    },
     "maison": "Aucune Difficulté n'est fixée pour la Basse Alchimie en général (elle l'est par artefact) : Intermédiaire (+0) par défaut.",
     "blocked": {
       "ticket": "#730",
@@ -6510,6 +7504,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 52
@@ -6570,7 +7567,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "La Haute Alchimie prend une pincée des principes appris dans l'alchimie ordinaire et ajoute au mélange une touche de *Chamon*. Un alchimiste peut créer des artefacts d'une grande puissance en choisissant des composants riches en énergie magique. Seuls les Personnages dotés du Talent *Seconde vue* peuvent s'y essayer.\n\nLes sorciers Dorés et les alchimistes ordinaires chevronnés fabriquent des matériaux avec la Haute Alchimie. Pour ce faire, l'alchimiste doit d'abord créer une substance ordinaire associée au matériau. Il n'y a que lui qui puisse le faire, afin de s'assurer de la bonne utilisation des énergies magiques latentes contenues dans les matériaux bruts. Il effectue ensuite un Test étendu de **Métier (Alchimiste)** pour imprégner la substance de la qualité magique.\n\nLorsqu'ils tournent mal, les travaux de Haute Alchimie peuvent être désastreux. Si un Personnage effectue un Test de Métier (Alchimiste) et obtient une Maladresse, lancez 1d10 + 3. Ajoutez les degrés d'échec et consultez le **Tableau des Catastrophes de brassage** à la page 161.\n\nCréer un objet à l'aide de la Haute Alchimie est source de fierté pour un sorcier Doré ou un alchimiste. Les créateurs de ces concoctions grandioses gagnent le respect profond de leurs pairs et, s'ils vendaient ces objets précieux, ils pourraient en majorer le prix de 100 fois celui du matériau brut.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-haute-alchimie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "0c0476fc31772f2f"
+        }
+      ]
+    },
     "maison": "Le RAW impose le Talent Seconde vue, qui n'a pas de champ de gate sur ActivityDef. La Difficulté et la cible de DR du Test étendu sont fixées PAR matériau (Al-kahest Difficile (−20)/20 DR, Poudre de Leonardo Complexe (−10)/20 DR…) : Intermédiaire (+0) par défaut, cible de DR non exprimable sans résolveur.",
     "blocked": {
       "ticket": "#730",
@@ -6593,6 +7603,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 44,
@@ -6916,7 +7929,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "L'Augure est une Compétence Avancée et la capacité à glaner des informations sur le futur. Il existe de nombreuses méthodes pour utiliser cette Compétence, mais les plus\n\n- L'interprétation des rêves ou les visions prophétiques reçues par les Prêtres de Morr ou les Sœurs de Sigmar.\n- La lecture du futur dans les étoiles par les sorciers Célestes.\n- Les outils divinatoires, comme des cartes ou des dés, dont se servent les Mystiques.\n- La consultation du Thaumodivinator à Altdorf.\n- Les pactes passés avec des démons tels que Kairos le Tisseur de Destins ou un Gardien des Secrets.\n\nUn Personnage ne peut effectuer qu'un seul Test d'Augure par jour. Il peut également faire des Tests d'Augure au nom d'autres Personnages, mais transmettre des visions prophétiques de façon pertinente s'avère compliqué. Ces Tests sont alors des Tests d'**Augure Complexes (−10)**.\n\nLe MJ devra décider quelle information apporter à un Test d'Augure réussi. Dans ce cas, l'augure pourra percevoir des développements d'intrigues plausibles ou les motivations d'un PNJ clef. Les échecs donnent souvent lieu à des informations trompeuses et dangereuses. Si le MJ ne veut pas les révéler, il existe un autre système pour se servir de cette Compétence de manière plus figurative.\n\nConsultez le **Tableau d'Augure** pour connaître l'effet de la prédiction, puis appliquez l'Effet indiqué en vous référant au Tableau des Symboles. Si vous obtenez le même symbole plus d'une fois, les jets suivants sont perdus : l'Augure est à ce point versatile. Vous ne pouvez pas choisir de symboles inversés.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "augure-int",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "1adfd062f4f45897"
+        }
+      ]
+    },
     "maison": "Tableau d'Augure (VDM 03 l.487-497, regles.json id `tableau-augure`) : les DR « Succès Stupéfiant »/« Succès » laissent au joueur le CHOIX d'un ou deux symboles — aucune primitive de pick manuel en table, modélisé par un jet supplémentaire (comme les DR à lancer). Le bonus/malus DR différé « au premier Test dans la Compétence listée » n'est pas appliqué mécaniquement (le symbole tiré reste narratif) — #914.",
     "stake": [
       {
@@ -6959,6 +7985,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "guilde"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -6984,7 +8013,20 @@
       "book": "vents-de-la-magie",
       "page": 153
     },
-    "desc": "Il est possible de créer des parchemins en entreprenant l'Activité *Artisanat* comme cela est expliqué dans **Archives de l'Empire Vol. II**. Un lanceur de sorts peut également créer un parchemin en cours de partie selon le procédé suivant :\n\n- 0 Il doit avoir accès au Sort qu'il souhaite lier, grâce à sa mémoire ou à l'aide d'un grimoire.\n- 0 Il doit posséder un nécessaire d'écriture et un parchemin ou du papier vélin.\n- 0 Il doit avoir le Talent *Lire/Écrire*.\n- 0 Il doit effectuer un Test étendu de **Savoir (Magie) Intermédiaire (+0)**, totalisant 20 DR (chaque Test dure 1 minute).\n- 0 Il doit lancer le Sort sans Incantation Imparfaite et peut se servir de la Focalisation. S'il réussit, le Sort n'est pas lancé, mais est correctement inscrit sur le parchemin. S'il échoue, le parchemin est détruit.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ecrire-des-parchemins",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "edd2db38154181b1"
+        }
+      ]
+    },
     "maison": "Le Test est ÉTENDU et totalise 20 DR (chaque Test dure 1 minute) : ActivityDef.extended n'exprime qu'un DR PAR Étape de voyage, pas une cible cumulée — la cible de 20 DR reste non exprimable sans résolveur (patron craftExtended).",
     "blocked": {
       "ticket": "#890",
@@ -7012,6 +8054,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "place"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 119,
@@ -7162,7 +8207,8 @@
                       "ops": [
                         {
                           "op": "statusMod",
-                          "amount": -1
+                          "amount": -1,
+                          "pourLaProchaineAventure": "jusquALaFin"
                         }
                       ]
                     }
@@ -7177,7 +8223,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "La Compétence de Charme peut être utilisée pour mendier dans les rues. Un Test réussi vous vaudra un nombre de sous de cuivre égal à votre Bonus de Sociabilité x DR par heure de la part des passants, dont la Difficulté est modifiée par le discours choisi pour mendier et à quel point votre apparence peut susciter la sympathie. Si vous n'obtenez pas de DR, mais que vous réussissez quand même le Test, vous ne réussissez à glaner qu'un sou. Un Échec Stupéfiant (-6) signifie que vous vous êtes peut-être attiré des ennuis avec les gardes locaux, ou avec d'autres mendiants du coin, ou que vous avez essuyé d'importants échecs.\n\n**Remarque :** les Personnages surpris à mendier par leurs pairs ou associés perdront probablement leur Statut, à moins qu'ils n'aient déjà une Carrière de Mendiant, ou une autre Carrière sans ressources.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mendier",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "73e2922f011c13ea"
+        }
+      ]
+    },
     "maison": "Le livre donne un gain PAR HEURE sans dire combien d'heures dure une journée de mendicité, ne chiffre ni le modificateur de discours ni celui d'apparence, ne détaille pas les trois « ennuis » d'un Échec Stupéfiant, ne chiffre ni la chance d'être surpris par ses pairs ni l'amende des gardes : cinq règles optionnelles éditables (groupe Social) et la table `mendier-ennuis` portent ces valeurs, aucune n'est figée au moteur. La DIFFICULTÉ de base est elle aussi maison — `intermediaire` : LDB 09 l.97 ne chiffre que la MODIFICATION de la Difficulté (discours, apparence), jamais son socle. Enfin, AUCUN gate de lieu : le livre situe l'Activité « dans les rues », ce qu'aucun champ de `MapPlace` (`data/schemas/defs-scenes/worldmap.ts`) n'exprime aujourd'hui — l'indice de Taille de communauté (1 Hameau … 4 Grande ville) n'existe que NICHÉ dans `port` et `market`, jamais sur le lieu ; gater l'Activité sur une offre de marché reviendrait à lire « au marché » là où le livre dit « dans les rues », et la fermerait sur les 10 lieux des 4 campagnes livrées (mesuré 2026-09-06 : 0 lieu porte `market`).",
     "stake": [
       {
@@ -7825,6 +8884,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "marche"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -7885,6 +8947,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -7950,6 +9015,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "spectacle"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -8011,6 +9079,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -8076,6 +9147,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "flow": {
       "kind": "test",
       "test": {
@@ -8180,6 +9254,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "prison"
+    },
     "tests": [
       {
         "skill": {
@@ -8238,6 +9315,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "place"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "091",
@@ -8387,6 +9467,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "marche"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "091",
@@ -8593,6 +9676,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "091",
@@ -8747,6 +9833,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "demeure"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "091",
@@ -8901,6 +9990,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "prison"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "090",
@@ -8962,6 +10054,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "prison"
+    },
     "when": {
       "kind": "contact",
       "sortes": [
@@ -10081,6 +11176,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "administration"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 6,
@@ -10116,6 +11214,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "administration"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 9,
@@ -10139,6 +11240,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "banque"
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 8,
@@ -10168,6 +11272,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "058",
@@ -10227,6 +11334,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "059",
@@ -10299,6 +11409,613 @@
         "page": 58
       }
     }
+  },
+  {
+    "id": "rejoindre-une-bande",
+    "type": "activities",
+    "label": "Rejoindre une bande",
+    "icon": "objet/dague",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "098",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "joining-an-outlaw-band",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "44dfe76c4f49c28f"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 99,
+      "note": "DSLF 098 l.5-7"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "casier",
+              "gravite": "mineur"
+            },
+            "alors": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "grave"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "adherer",
+                  "sorte": {
+                    "id": "bande-de-hors-la-loi"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "la bande vous admet, au prix d’un délit Grave si vous n’avez encore aucun crime à votre nom ; une pièce de votre Échelon par niveau de la bande et par mois."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "personne ne vous mène au camp."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "bande-de-hors-la-loi"
+      ],
+      "min": 1,
+      "adhesion": "aRejoindre"
+    },
+    "refus": {
+      "texte": "Aucune bande de hors-la-loi ne peut vous accueillir ici : son chef n’en rejoint pas d’autre.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 99
+      }
+    },
+    "maison": "Ragot Complexe (−10) : trouver une bande qui en vaille la peine est « hard », sans Difficulté nommée (DSLF 098 l.5). L’initiation, « committing serious crimes », est un délit Grave ; qui répond déjà d’un délit en est dispensé (« If you aren’t particularly notorious »). Un héros est d’une seule bande."
+  },
+  {
+    "id": "former-une-bande",
+    "type": "activities",
+    "label": "Former une bande",
+    "icon": "action/commander",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "099",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "and",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2008f952be178e51"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 101,
+      "note": "DSLF 099 l.43-45"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "batir",
+        "sortes": [
+          "bande-de-hors-la-loi"
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "career",
+              "id": "hors-la-loi"
+            },
+            {
+              "kind": "career",
+              "id": "hors-la-loi-5e"
+            }
+          ]
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "bande-de-hors-la-loi"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "partout": true
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un hors-la-loi sans bande à lui peut en former une.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 101
+      }
+    },
+    "maison": "Le livre ne donne ni Test ni prix pour réunir les deux hors-la-loi d’une bande (DSLF 099 l.43) ; son niveau les représente. Elle campe dans les bois du lieu où elle se forme, et un héros n’en mène qu’une."
+  },
+  {
+    "id": "soigner-le-camp",
+    "type": "activities",
+    "label": "Soigner le camp",
+    "icon": "repos/marmite",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "099",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "and",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "8268566d8c0714e4"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 101,
+      "note": "DSLF 099 l.51"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "marquer",
+              "sorte": {
+                "id": "bande-de-hors-la-loi"
+              },
+              "marque": "bon-camp"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le camp et ses vivres valent +2 DR à votre Commandement au prochain interlude."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le camp reste ce qu’il est ; la bande, elle, a vu son chef."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "bande-de-hors-la-loi"
+      ],
+      "min": 1,
+      "duHeros": true
+    },
+    "refus": {
+      "texte": "Seul le chef d’une bande peut prendre cette Activité, à son camp.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 101
+      }
+    },
+    "maison": "Le livre donne le +2 DR, non ce qui fait « a good quality camp and stable food supply » (DSLF 099 l.51) : une Activité, Survie en extérieur Intermédiaire (+0). Il vaut au prochain interlude."
+  },
+  {
+    "id": "amenager-un-antre",
+    "type": "activities",
+    "label": "Aménager un repaire",
+    "icon": "repos/campement",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "100",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "building-an-outlaw-fiefdom",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5a2ac34824e50543"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 102,
+      "note": "DSLF 100 l.5"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "marquer",
+              "sorte": {
+                "id": "bande-de-hors-la-loi"
+              },
+              "marque": "antre"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le camp devient un repaire, sans lequel il n’est pas de fief."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "les lieux ne se laissent pas aménager cette fois."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "bande-de-hors-la-loi"
+          ],
+          "min": 1,
+          "duHeros": true
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "bande-de-hors-la-loi"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "antre"
+            }
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul le chef d’une bande sans repaire peut prendre cette Activité, à son camp.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 102
+      }
+    },
+    "maison": "Un repaire va du comptoir fortifié à la ruine ou à la caverne, « more permanent than a regular camp » (DSLF 100 l.5), sans prix ni Test : une Activité, Survie en extérieur Intermédiaire (+0)."
+  },
+  {
+    "id": "batir-un-fief",
+    "type": "activities",
+    "label": "Bâtir un fief",
+    "icon": "objet/couronne",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "100",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "building-an-outlaw-fiefdom",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0c09fb5fd9225ce0"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 102,
+      "note": "DSLF 100 l.5-9 ; DSLF 099 l.51"
+    },
+    "flow": {
+      "kind": "choix",
+      "invite": "En imposer au chef voisin par votre Commandement ? Sinon, vous l’intimiderez.",
+      "oui": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire",
+          "opposed": {
+            "attacker": "force-mentale",
+            "attackerSkill": "calme",
+            "adversaire": {
+              "id": "chef-de-hors-la-loi-dslf"
+            },
+            "bonus": [
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "bande-de-hors-la-loi"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "bon-camp"
+                  }
+                },
+                "dr": 2,
+                "label": "Camp bien tenu"
+              }
+            ]
+          }
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "developper",
+            "sorte": {
+              "id": "bande-de-hors-la-loi"
+            }
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      },
+      "non": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "intermediaire",
+          "opposed": {
+            "attacker": "force-mentale",
+            "attackerSkill": "calme",
+            "adversaire": {
+              "id": "chef-de-hors-la-loi-dslf"
+            }
+          }
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "developper",
+            "sorte": {
+              "id": "bande-de-hors-la-loi"
+            }
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le chef voisin vous jure fidélité : votre bande devient un fief."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "il garde ses hommes et sa liberté."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "bande-de-hors-la-loi"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "marque": {
+            "id": "antre"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "bande-de-hors-la-loi"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "niveau": 2
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul le chef d’une bande pourvue d’un repaire peut rallier une seconde bande, à son camp.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 102
+      }
+    },
+    "maison": "« Other chiefs whose camps occupy the king’s lands must be sufficiently impressed or intimidated » (DSLF 100 l.9), sans Test : Commandement ou Intimidation, opposé au Calme du chef voisin, Intermédiaire (+0). Le bon camp ne sert que le Commandement (DSLF 099 l.51)."
+  },
+  {
+    "id": "lever-le-camp",
+    "type": "activities",
+    "label": "Lever le camp",
+    "icon": "voyage/en-selle",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "099",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "outlaws-in-downtime-the-income-endeavour",
+          "secOcc": 1,
+          "row": "2",
+          "col": "Result",
+          "sum": "2684abc1ae69abb8"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 100,
+      "note": "DSLF 099 l.34"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "leverLEffetDurable",
+            "effet": "camp-menace"
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "effetDurable",
+      "id": "camp-menace"
+    },
+    "refus": {
+      "texte": "Aucune menace ne pèse sur votre camp.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 100
+      }
+    },
+    "maison": "« If this group isn’t dealt with you must move on and set up somewhere new » (DSLF 099 l.34) : une Activité vaut l’une ou l’autre issue. Le camp change de clairière, non de lieu."
   },
   {
     "id": "reprendre-l-ancien-repaire",
@@ -10415,6 +12132,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "059",
@@ -11804,6 +13524,9 @@
     "contexts": [
       "interlude"
     ],
+    "service": {
+      "id": "taverne"
+    },
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "059",
@@ -12084,6 +13807,94 @@
       }
     },
     "maison": "DSLF 061 ne donne aucun Test pour rejoindre un gang : celui de Ragot Facile est celui qui approche les Petits Rois (MCLB 06 l.80). Aucun droit d’entrée : « This might be a one-off payment » (DSLF 061 l.9) n’a pas de montant. Un héros est d’un seul gang."
+  },
+  {
+    "id": "rejoindre-la-guilde-des-chasseurs",
+    "type": "activities",
+    "label": "Rejoindre la guilde des chasseurs de primes",
+    "icon": "fichier/note",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bounty-hunter-guilds",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "c498b34ce70f3069"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 108,
+      "note": "DSLF 104 l.31-39"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "facile"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "adherer",
+              "sorte": {
+                "id": "guilde-de-chasseurs-de-primes"
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le héros est de la guilde : une pièce de son Échelon par niveau et par mois, et les avis placardés de la ville lui sont ouverts."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "la guilde ne vous reçoit pas."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "guilde-de-chasseurs-de-primes"
+      ],
+      "min": 1,
+      "adhesion": "aRejoindre"
+    },
+    "refus": {
+      "texte": "Aucune guilde de chasseurs de primes ne peut vous accueillir ici, ou vous en êtes déjà.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 108
+      }
+    },
+    "maison": "DSLF 104 ne donne aucun Test pour entrer à la guilde, ni droit d’entrée : celui de Ragot Facile est celui qui approche un gang (MyEdO/game#7467). Un héros n’est que d’une guilde."
   },
   {
     "id": "ranconner-pour-son-gang",
@@ -13164,5 +14975,1279 @@
     ],
     "stakeForm": "descripteur",
     "maison": "Une Activité vaut un seul Test, quand le livre en demande un par nuit de méditation. Le joueur choisit l’espèce, que le livre laisse au meneur. L’animal venu suit le héros, sans être dompté."
+  },
+  {
+    "id": "defendre-la-forteresse",
+    "type": "activities",
+    "label": "Défendre la forteresse",
+    "icon": "scenario/siege",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "01-04-infestation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "83c773315857051c"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 61,
+      "note": "LSS 41 l.9"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "accessible"
+      },
+      {
+        "skill": {
+          "id": "projectiles"
+        },
+        "difficulty": "accessible"
+      }
+    ],
+    "resolver": "income",
+    "statut": {
+      "tier": "argent",
+      "standing": 1,
+      "impose": true
+    },
+    "compteCommeRevenus": "toutes",
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "",
+        "effet": "Les Revenus, au Statut Argent 1, quel que soit le tien."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "la totalité."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "la moitié."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec Stupéfiant (−6 DR)",
+        "effet": "rien."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "interlude",
+          "rangee": "karak-infestation"
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "classeDeCarriere",
+            "classes": [
+              "guerriers"
+            ]
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un héros qui n’est pas de la Classe Guerriers peut rejoindre ces combats, quand la forteresse est assaillie par en dessous.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 61
+      }
+    },
+    "maison": "Infestation (LSS 41 l.9) : la Difficulté et les issues sont celles des Revenus, dont le livre ne change que la Compétence et le Statut."
+  },
+  {
+    "id": "suivre-l-ost",
+    "type": "activities",
+    "label": "Suivre l’ost",
+    "icon": "action/attaquer",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "35-38-call-to-arms",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "633b6e9e979bc5ff"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 62,
+      "note": "LSS 41 l.53"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "projectiles"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "resolver": "income",
+    "compteCommeRevenus": "toutes",
+    "outcomes": [
+      {
+        "on": "reussite",
+        "resolver": "income",
+        "payoutPct": 150,
+        "ops": [
+          {
+            "op": "faveurAcquise",
+            "level": "majeure"
+          }
+        ]
+      },
+      {
+        "on": "echec",
+        "resolver": "income",
+        "payoutPct": 150,
+        "ops": [
+          {
+            "op": "faveurAcquise",
+            "level": "majeure",
+            "sens": "due"
+          }
+        ]
+      }
+    ],
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "",
+        "effet": "Les Revenus de ton Statut, augmentés de moitié."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un combattant te doit une Faveur Majeure."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "tu dois une Faveur Majeure."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "interlude",
+          "rangee": "karak-appel-aux-armes"
+        },
+        {
+          "kind": "classeDeCarriere",
+          "classes": [
+            "guerriers"
+          ]
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un héros de la Classe Guerriers peut suivre l’ost, quand les cors appellent les clans à la guerre.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 62
+      }
+    },
+    "maison": "Call to Arms (LSS 41 l.53) : la solde normale est la totalité des Revenus, que le Test soit réussi ou raté."
+  },
+  {
+    "id": "deblayer-l-eboulement",
+    "type": "activities",
+    "label": "Déblayer l’éboulement",
+    "icon": "voyage/reparer",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "05-07-cave-in",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "42a1acf1476d2ef0"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 61,
+      "note": "LSS 41 l.13"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "difficile"
+      },
+      {
+        "skill": {
+          "id": "savoir",
+          "spec": "geologie"
+        },
+        "difficulty": "difficile"
+      }
+    ],
+    "outcomes": [
+      {
+        "on": "reussite",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "L’allié enseveli est dégagé vivant."
+          }
+        ]
+      },
+      {
+        "on": "echec",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "L’allié reste sous les pierres."
+          }
+        ]
+      }
+    ],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "l’allié enseveli est dégagé vivant."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "il reste sous les pierres, et y périt si nul ne réussit avant la fin de l’intermède."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "interlude",
+      "rangee": "karak-eboulement"
+    },
+    "refus": {
+      "texte": "Seul un éboulement dans la forteresse ouvre cette Activité.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 61
+      }
+    }
+  },
+  {
+    "id": "prononcer-le-serment-de-tueur",
+    "type": "activities",
+    "label": "Prononcer le Serment de Tueur",
+    "icon": "objet/hache",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "take-the-slayer-oath",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "035f93bfcdd8010c"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 67,
+      "note": "LSS 42 l.122-128"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "entrerEnCarriere",
+            "carrieres": [
+              "tueur",
+              "tueur-5e"
+            ],
+            "plusHaut": {
+              "niveau": {
+                "rule": "interlude-serment-de-tueur-niveau"
+              },
+              "px": 100
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "species",
+              "id": "nains"
+            },
+            {
+              "kind": "species",
+              "id": "nains-altdorf"
+            },
+            {
+              "kind": "species",
+              "id": "nains-norse"
+            }
+          ]
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "career",
+                "id": "tueur"
+              },
+              {
+                "kind": "career",
+                "id": "tueur-5e"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un Nain qui n’est pas encore Tueur peut prononcer ce Serment.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 67
+      }
+    },
+    "maison": "Take the Slayer Oath (LSS 42 l.122-128) : l’entrée à un Niveau supérieur pour 100 PX, laissée au MJ, suit une règle optionnelle ; qui n’a pas ces PX entre au premier Niveau. Les biens dont le Nain se défait tiennent en récit : il garde son équipement."
+  },
+  {
+    "id": "tatouer-les-gardes-de-grimnir",
+    "type": "activities",
+    "label": "Tatouer les Gardes de Grimnir",
+    "icon": "foi/priere",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wards-of-grimnir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "8272d15a10cfec49"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 77,
+      "note": "LSS 50 l.31-47"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "savoir",
+          "spec": "theologie"
+        },
+        "difficulty": "tresDifficile"
+      },
+      "reussite": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "runes"
+          },
+          "difficulty": "difficile"
+        },
+        "reussite": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "art",
+              "spec": "tatouage"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "resistance-a-la-magie"
+                  },
+                  "enPlus": 2
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Les Gardes de Grimnir sont confuses ou inachevées : tout est à reprendre.",
+              "adapteDe": {
+                "book": "lords-of-stone-and-steel",
+                "page": 77
+              }
+            }
+          }
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "journal",
+            "desc": "Les tatouages impressionnent, mais les runes sont fausses : ils n’écartent aucune magie.",
+            "adapteDe": {
+              "book": "lords-of-stone-and-steel",
+              "page": 77
+            }
+          }
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "journal",
+          "desc": "Les tatouages impressionnent, mais la légende de Grimnir y est trahie : ils n’écartent aucune magie.",
+          "adapteDe": {
+            "book": "lords-of-stone-and-steel",
+            "page": 77
+          }
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "career",
+              "id": "tueur"
+            },
+            {
+              "kind": "career",
+              "id": "tueur-5e"
+            }
+          ]
+        },
+        {
+          "kind": "skill",
+          "id": "savoir",
+          "spec": "theologie",
+          "advances": 1
+        },
+        {
+          "kind": "skill",
+          "id": "savoir",
+          "spec": "runes",
+          "advances": 1
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un Tueur versé en Savoir (Théologie) et en Savoir (Runes) peut graver les Gardes de Grimnir.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 77
+      }
+    },
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "",
+        "effet": "Trois Tests à la suite : Théologie, Runes, puis Tatouage."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Trois réussites",
+        "effet": "2 niveaux de plus à ton Talent Résistance à la magie, si tu le possèdes."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "les tatouages n’apportent rien."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Wards of Grimnir (LSS 50 l.31-47) : le Tueur se tatoue lui-même, en une Activité (10 + 2d10 heures moins le Bonus de Dextérité, l.43), où qu’il soit et sans avoir à trouver les tatoueurs du Sanctuaire de Grimnir (l.35) ; la tradition qui réserve les Gardes aux prêtres du destin et aux Tueurs éprouvés (l.33) tient en la Carrière de Tueur. Un échec, Art (Tatouage) compris, à n’importe quel Test, laisse recommencer la suite entière par une nouvelle Activité. Porter les Gardes deux fois n’ajoute rien."
+  },
+  {
+    "id": "concocter-du-feu-dragon",
+    "type": "activities",
+    "label": "Concocter du feu-dragon",
+    "icon": "objet/munition",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "concoct-drakefire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "25f3259daa33f5c8"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 66,
+      "note": "LSS 42 l.75-79"
+    },
+    "prix": {
+      "montant": {
+        "brass": 24
+      },
+      "payeur": "heros"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "metier",
+          "spec": "alchimiste"
+        },
+        "ou": [
+          {
+            "skill": {
+              "id": "metier",
+              "spec": "ingenieur"
+            },
+            "difficulty": "intermediaire"
+          }
+        ],
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "giveTrapping",
+              "objet": {
+                "id": "feu-dragon"
+              },
+              "count": 12,
+              "perSL": {
+                "every": 1,
+                "amount": 1
+              },
+              "aLUnite": true
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "maladresse"
+        },
+        "alors": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "journal",
+                "desc": "Le mélange explose.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 66
+                }
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "sum": [
+                        {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        4
+                      ]
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "localisationAuHasard": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "laboratoire-alchimique"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "laboratoire-alchimique-portatif"
+          }
+        },
+        {
+          "kind": "talent",
+          "id": "concocter"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut un laboratoire alchimique, ou le Talent Concocter.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 66
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "12 tirs de feu-dragon, et un de plus par DR."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "les ingrédients sont perdus."
+      },
+      {
+        "genre": "echecCritique",
+        "titre": "Maladresse",
+        "effet": "le mélange explose : 1d10 + 4 Dégâts à une Localisation au hasard."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Concoct Drakefire (LSS 42 l.75-79) : l’accès à un laboratoire est celui que le héros porte ; les réparations du laboratoire après l’explosion (« probably ») tiennent en récit."
+  },
+  {
+    "id": "prospecter",
+    "type": "activities",
+    "label": "Prospecter",
+    "icon": "objet/marteau",
+    "contexts": [
+      "interlude"
+    ],
+    "source": {
+      "book": "salzenmund",
+      "page": 125,
+      "note": "Salzenmund 65 l.37-66"
+    },
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "65",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "how-large-a-strike",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "6b29bde7f2059cf8"
+        }
+      ]
+    },
+    "flow": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "geologie"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "unSuffit"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "indice-geologie"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "region"
+            },
+            "difficulty": "complexe",
+            "chacun": "unSuffit"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "indice-savoir-local"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ragot"
+            },
+            "difficulty": "difficile",
+            "chacun": "unSuffit"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "indice-ragot"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "talent",
+            "id": "seconde-vue",
+            "portee": "compagnie"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "indice-seconde-vue"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "activitesDuGroupe",
+            "atLeast": 1
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Le groupe consacre-t-il une Activité de plus à deux semaines de recherches ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDuGroupe",
+                    "n": 1
+                  },
+                  {
+                    "op": "effetDurable",
+                    "effet": "indice-temps"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "tresDifficile",
+            "modificateurs": [
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-geologie"
+                },
+                "mod": 10,
+                "label": "Géologie"
+              },
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-seconde-vue"
+                },
+                "mod": 10,
+                "label": "Seconde vue"
+              },
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-savoir-local"
+                },
+                "mod": 10,
+                "label": "Savoir local"
+              },
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-ragot"
+                },
+                "mod": 10,
+                "label": "Ragots"
+              },
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "passage-de-gnistre"
+                  ],
+                  "min": 1
+                },
+                "mod": 20,
+                "label": "Passage de Gnistre"
+              },
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-temps"
+                },
+                "mod": 10,
+                "label": "Deux semaines de plus"
+              },
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gisement-convoite"
+                  ],
+                  "min": 1
+                },
+                "mod": -10,
+                "label": "Prospecteurs aux alentours"
+              },
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gisement-ecume"
+                  ],
+                  "min": 1
+                },
+                "mod": -20,
+                "label": "Terrain déjà prospecté"
+              },
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gisement-ecume-par-les-nains"
+                  ],
+                  "min": 1
+                },
+                "mod": -40,
+                "label": "Terrain déjà prospecté par des Nains"
+              }
+            ]
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 6
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "batir",
+                    "sorte": {
+                      "id": "mine"
+                    },
+                    "niveau": 4
+                  }
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": ">=",
+                    "value": 4
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "batir",
+                      "sorte": {
+                        "id": "mine"
+                      },
+                      "niveau": 3
+                    }
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 2
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "batir",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "niveau": 2
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "batir",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "niveau": 1
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-geologie"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-savoir-local"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-ragot"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-seconde-vue"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-temps"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": -6
+                },
+                "alors": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "athletisme"
+                    },
+                    "difficulty": "intermediaire"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          "ignoreTB": true,
+                          "ignoreAP": true
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": "<=",
+                    "value": -2
+                  },
+                  "alors": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "hasItem",
+                          "objet": {
+                            "id": "pioche"
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "payerEnObjets",
+                                "objet": {
+                                  "id": "pioche"
+                                },
+                                "count": 1
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "slThreshold",
+                          "op": "<=",
+                          "value": -4
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "fall",
+                                "hauteur": {
+                                  "metres": {
+                                    "dice": {
+                                      "n": 1,
+                                      "sides": 10
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-geologie"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-savoir-local"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-ragot"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-seconde-vue"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-temps"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "gisement"
+          ],
+          "min": 1
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Rien à prospecter ici, ou vous y tenez déjà une mine."
+    },
+    "maison": "How Large a Strike? (Salzenmund 65 l.35-66) : chaque +1 DR de la table vaut +10 à la Perception ; les Tests d’indice sont ceux du groupe, un seul suffit. Le Ragot est « Challenging (–20) » : la valeur vaut, donc Difficile (l.46). La seconde vue d’un membre du groupe vaut l’indice sans autre Test (l.44). Les deux semaines de plus coûtent une Activité au groupe (l.48). Un DR de −6 ou moins fait croiser une bande hostile : Athlétisme pour la semer, sinon 1d10 Blessures ; la chute est de 1d10 mètres.",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "une mine s’ouvre, d’autant plus grande que le DR est haut."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien ; un outil brisé, une chute ou une mauvaise rencontre selon le DR."
+      }
+    ],
+    "stakeForm": "descripteur"
   }
 ]

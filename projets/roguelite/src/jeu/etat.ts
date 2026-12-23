@@ -5,6 +5,7 @@ import {
   dotationsDeCarriere,
   HAMEAU,
   idDObjet,
+  ilManqueUnDe,
   LOGEMENT_DU_RELAIS,
   lireLaRecrue,
   NOM_DE_VERBE,
@@ -13,6 +14,7 @@ import {
   PartieDuRoguelite,
   remiseDuPlanALaRecrue,
   especeDeLaRecrue,
+  tirerLaBourse,
   type HerosEnVue,
   type InitialisationDuRecrute,
   type Sejour, humanizeRefus,
@@ -83,11 +85,13 @@ function identiteDeLaRecrue(e: PartieDuRoguelite, p: Profil) {
   return { espece, identite };
 }
 
-/** Le brouillon et les dotations choisies entrent dans la compagnie, par la même création du noyau. */
+/** Le brouillon, les dés de sa bourse tombés au Statut du niveau de la recrue (`tirerLaBourse`), et les dotations choisies
+ *  entrent dans la compagnie, par la même création du noyau. */
 function placerUneRecrue(e: PartieDuRoguelite, p: Profil, compagnie?: string): Heros {
   const { espece, identite } = identiteDeLaRecrue(e, p);
   const graine = prendreUneGraine(e);
-  const brouillon = brouillonDeLaRecrue(e.session.partie, graine, p.id, espece, identite, estUtile);
+  const cree = brouillonDeLaRecrue(e.session.partie, graine, p.id, espece, identite, estUtile);
+  const brouillon = ilManqueUnDe(cree, p.niveau, e.etat.catalogue) ? e.session.partie.leverLeTirage(cree, tirerLaBourse(p.niveau)) : cree;
   const apercu = lireLaRecrue(brouillon, graine, p.id);
   const dotations = dotationsDeCarriere(apercu, p.possessionsDeCarriere ?? [], prendreUneGraine(e), e.etat.catalogue);
   const munitions = new Set(dotations.flatMap(({ ref }) => MUNITIONS[ref.id] ?? []));
