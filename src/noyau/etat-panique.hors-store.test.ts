@@ -1,7 +1,10 @@
-/** L'État Paniqué, joué depuis le catalogue réel. EER p.151 */
+/** L'État Paniqué, joué depuis le catalogue réel. EER 084 l.77-85 */
 import { describe, expect, it } from 'vitest';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition, poserLEtat, stacks, testStatePenalty } from '../engine/conditions';
+import { deFixe } from '../engine/dice.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { applyOps, opSansObjet, type GameOp } from '../engine/ops';
 import { TIME_COST } from '../engine/timeCost';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { sourcesDEtats } from './triggeredEffects';
@@ -16,7 +19,7 @@ function panique() {
   return { banc, c };
 }
 
-describe('Paniqué (EER p.151)', () => {
+describe('Paniqué (EER 084 l.77-85)', () => {
   it('+10 en Perception, −10 à tout autre Test, un seul pion', () => {
     const { c } = panique();
     poserLEtat(c, 'panique', 1, cat);
@@ -26,6 +29,27 @@ describe('Paniqué (EER p.151)', () => {
     const { c } = panique();
     poserLEtat(c, 'brise', 1, cat);
     expect([hasCondition(c, 'panique', cat), hasCondition(c, 'brise', cat)]).toEqual([false, true]);
+  });
+  it('ce qui retire Brisé le retire, sans Brisé porté comme avec lui, et le journal dit sa fin', () => {
+    const retrait: GameOp = { op: 'removeCondition', id: { id: 'brise' } };
+    const perdu = (id: string, x: object) => ({ sorte: 'fait', fait: { genre: 'etat', id, valeur: -1, ...x } });
+    const jouer = (c: ReturnType<typeof panique>['c']) => applyOps(c, [retrait], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), catalogue: cat });
+    const { c: seul } = panique();
+    expect(opSansObjet(seul, retrait, { catalogue: cat })).toBeNull();
+    expect(jouer(seul)).toMatchObject([perdu('panique', { tous: true })]);
+    expect(seul.conditions).toEqual([]);
+    expect(opSansObjet(seul, retrait, { catalogue: cat })).toEqual({ op: 'removeCondition', etat: 'brise' });
+    const lesDeux = combattantDeTest({ id: 'deux', kind: 'heros', wounds: blessuresDeBase(12) });
+    poserLEtat(lesDeux, 'brise', 2, cat);
+    poserLEtat(lesDeux, 'panique', 1, cat);
+    expect(jouer(lesDeux)).toMatchObject([perdu('brise', {}), perdu('panique', { tous: true })]);
+    expect([stacks(lesDeux, 'brise', cat), hasCondition(lesDeux, 'panique', cat)]).toEqual([1, false]);
+  });
+  it('retirer un autre État le laisse', () => {
+    const { c } = panique();
+    poserLEtat(c, 'assourdi', 1, cat);
+    applyOps(c, [{ op: 'removeCondition', id: { id: 'assourdi' } }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), catalogue: cat });
+    expect([hasCondition(c, 'assourdi', cat), hasCondition(c, 'panique', cat)]).toEqual([false, true]);
   });
   it('le Test de Calme s’offre à la demi-heure d’horloge, pas une minute avant', () => {
     const { banc } = panique();

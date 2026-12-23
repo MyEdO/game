@@ -4,9 +4,7 @@
  * l'HUMEUR DE MANANN, les ÉVÉNEMENTS de bord/de port et le COMMERCE MARITIME.
  *
  * RAW :
- *  - Humeur de Manann (l.83-125) : total cumulé PAR NAVIRE ; « Vous ne pouvez obtenir chaque
- *    modificateur qu'une seule fois et les sacrifices ne sont pas cumulatifs » (l.85) → chaque
- *    facteur appliqué UNE fois (registre `applied`).
+ *  - Humeur de Manann (l.83-125) : la jauge que désigne `humeur.jauge`, tenue par le navire (`jauges.ts`).
  *  - Événements de bord (l.89) : « Tous les 1d10 jours … Les lancers dans ce tableau sont modifiés
  *    par le score actuel d'Humeur de Manann ».
  *  - Événements de port (l.127-129) : à l'accostage, au dé de sa table (« dans les 2d10 heures ») ; Humeur
@@ -24,7 +22,8 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntryIndex, tableOuverte, type DeDeTable } from './tables';
-import { d10, tirerSigne, type DiceSpec, type RNG } from './dice';
+import { d10, type DiceSpec, type RNG } from './dice';
+import { etatDeLaJauge, jaugeDuCatalogue, type JaugesPortees } from './jauges';
 import { rollTest, type JetDeTest, type TestResult } from './tests';
 import type { Difficulty } from './types';
 import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
@@ -38,9 +37,6 @@ import { tableTotale } from '../lib/tableTotale';
 export const VOIE_MARITIME: Voie = 'mer';
 
 // ── Types de la donnée ───────────────────────────────────────────────────────────────────────────
-
-/** Un facteur d'Humeur de Manann (MDG 15 l.83-129). */
-export type ManannFactor = SeaEventsData['manann']['factors'][number];
 
 /** Modificateur du navire posé par l'op `navireMod` : levé au carénage (`carenage`), au prochain événement de
  *  bord (`evenementDeBord`) ou à son échéance d'horloge (minute `gameTime`). `evite` : les périls que le navire
@@ -106,7 +102,6 @@ export const commerceDOpportunite = (cat: Catalogue): SeaCargoData['opportunite'
 /** La table du Prix d'offre telle que `findTableEntry` la lit (`tableOuverte`, tronc commun — sa
  *  dernière bande est OUVERTE, MDG 15 l.383 « 4 ou plus »). */
 const bandesDuPrixDOffre = memoParIdentite((cat: Catalogue) => tableOuverte(cargaisonsMaritimes(cat).vente.prixDOffre));
-export const findManannFactor = (id: string, cat: Catalogue = catalogueDuProcessus()): ManannFactor | undefined => entreeDe('seaManannFactors', id, cat);
 
 // ── Surcharge de la cale (MDG 12 l.70-75) ──────────────────────────────────────────────────────
 
@@ -158,30 +153,9 @@ export function overloadMaxEnc(capacity: number, cat: Catalogue = catalogueDuPro
 
 // ── Humeur de Manann (l.83-125) ──────────────────────────────────────────────────────────────────
 
-/** Humeur de Manann PERSISTANTE d'un navire (l.85 : « Ce nombre s'applique au navire lui-même »). */
-export interface ManannMood {
-  score: number;
-  /** Facteurs DÉJÀ appliqués (l.85 : chaque modificateur une seule fois, sacrifices non cumulatifs). */
-  applied: string[];
-}
-
-/** Humeur de Manann d'un registre NEUF, sa base lue à l'appel. */
-export const manannBase = (cat: Catalogue = catalogueDuProcessus()): ManannMood => ({ score: evenementsMaritimes(cat).manann.base, applied: [] });
-
-/** Applique un facteur d'Humeur (id du tableau EFFET SUR L'HUMEUR DE MANANN) : roule ses dés signés,
- *  UNE seule fois par navire (l.85) — déjà appliqué → no-op. PUR (nouvel état). */
-export function applyManannFactor(mood: ManannMood, factorId: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { mood: ManannMood; delta: number; label?: string } {
-  const f = findManannFactor(factorId, cat);
-  if (!f || mood.applied.includes(factorId)) return { mood, delta: 0 };
-  const delta = tirerSigne(f.effect, rng);
-  return { mood: { score: mood.score + delta, applied: [...mood.applied, factorId] }, delta, label: f.label };
-}
-
-/** Delta LIBRE d'Humeur (événements : « ajoutez 2d10 à son Humeur », Fête de Manann…) — pas un facteur
- *  du tableau, donc hors registre `applied`. PUR. */
-export function addManann(mood: ManannMood, delta: number): ManannMood {
-  return { ...mood, score: mood.score + delta };
-}
+/** Le score d'Humeur de Manann parmi les jauges `portees` d'un navire : celui de la jauge que désigne `humeur.jauge`. */
+export const scoreDHumeur = (portees: JaugesPortees | undefined, cat: Catalogue): number =>
+  etatDeLaJauge(portees, jaugeDuCatalogue(evenementsMaritimes(cat).humeur.jauge.id, cat)).score;
 
 // ── Événements (l.89 + l.127-129) ────────────────────────────────────────────────────────────────
 
@@ -193,9 +167,9 @@ export const HEURES_AVANT_L_EVENEMENT_DE_PORT: DiceSpec = { n: 2, sides: 10 };
 /** Événement de bord NOMMÉ par son `id`. Pour forcer un tirage en recette (#332). */
 export const seaBoardEventById = (id: string, cat: Catalogue = catalogueDuProcessus()): SeaEventDef | undefined => entreeDe('seaBoardEvents', id, cat);
 
-/** Ce que l'Humeur `manannScore` ajoute au dé des événements de port. MDG 15 l.129 */
-export const modDeLEvenementDePort = (manannScore: number, cat: Catalogue): number =>
-  (manannScore === 0 ? 0 : Math.sign(manannScore) * evenementsMaritimes(cat).manann.portEventMod);
+/** Ce que l'Humeur `humeur` ajoute au dé des événements de port. MDG 15 l.129 */
+export const modDeLEvenementDePort = (humeur: number, cat: Catalogue): number =>
+  (humeur === 0 ? 0 : Math.sign(humeur) * evenementsMaritimes(cat).humeur.modDePort);
 
 // ── Longs voyages TRÈS RAPIDES (l.21-37) ─────────────────────────────────────────────────────────
 

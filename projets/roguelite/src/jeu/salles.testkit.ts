@@ -1,4 +1,4 @@
-import { relireLaPartie } from './partie.testkit';
+import { relireLaPartie, sauverLaPartie } from './partie.testkit';
 import { expect } from 'vitest';
 import {
   avancer,
@@ -6,6 +6,7 @@ import {
   nouvellePartie,
   partir,
   recrue,
+  reprendreLaPartie,
   PROFILS,
   type PartieDuRoguelite,
   type RecitDeSalle,
@@ -14,11 +15,22 @@ import {
   type Coeur,
 } from './index';
 
+/** La sauvegarde de la partie neuve (`nouvellePartie`) de chaque graine et cœur déjà demandés : une seconde de création
+ *  par partie. */
+const neuves = new Map<string, string>();
+/** `nouvellePartie`, rechargée de sa sauvegarde. */
+export function partieNeuve(graine: number, coeur?: Coeur): PartieDuRoguelite {
+  const cle = JSON.stringify([graine, coeur]);
+  let save = neuves.get(cle);
+  if (save === undefined) neuves.set(cle, (save = sauverLaPartie(nouvellePartie(graine, coeur))));
+  return reprendreLaPartie(JSON.parse(save));
+}
+
 /** Une partie à la graine `graine`, sous le cœur `coeur` (absent : celui du jeu), partie au Reikwald avec ses `renforts`
  *  (carrières du roster), ses premières salles remplacées par `premieres`, puis rechargée (aller-retour JSON, comme
  *  `sauver` et `charger`) ; aucune salle n'est encore ouverte. */
 export function enRoute(graine: number, premieres: Salle[], renforts: string[] = [], coeur?: Coeur): PartieDuRoguelite {
-  const e = nouvellePartie(graine, coeur);
+  const e = partieNeuve(graine, coeur);
   const titulaires = e.roster.slice(0, 4 - renforts.length);
   const venus = renforts.map((id) => recrue(e, PROFILS.find((p) => p.id === id)!));
   expect(partir(e, 'reikwald', [...titulaires, ...venus].map((h) => h.c.id))).toBeNull();

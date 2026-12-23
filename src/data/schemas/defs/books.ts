@@ -17,6 +17,7 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { coeurSchema, enumNomme } from '../grammaire/valeurs';
+import { cle } from '../source/renvoi';
 
 /**
  * TENEUR d'un livre : ce que ses chapitres NON couverts par une fiche contiennent réellement.
@@ -54,6 +55,9 @@ const doc = document(
     teneur: teneurSchema.nullable().optional(),
     /** Niveau de heading qui porte les SUJETS de ce livre ; absent = 2 (`niveauDeSectionDe`). */
     niveauDeSection: z.number().int().min(2).max(6).nullable().optional(),
+    /** Titres et sigles sous lesquels un livre VO cite ce livre, relevés au corpus : `titresCitesPar`
+     *  (`src/data/schemas/source/renvoi.ts`) en tire le livre visé par un « page N ». Un titre désigne UN livre. */
+    titresCites: z.array(z.string().min(1)).min(1).nullable().optional(),
     folder: z.string().nullable(),
     /** Livre sans folio imprimé (livre d'un projet de jeu) : ses réfs de source n'ont pas de `page` (`sourceRefSchema`). */
     sansFolio: z.literal(true).optional(),
@@ -66,12 +70,28 @@ const doc = document(
     coeur: { label: 'Cœur de règles', hint: 'Corps de règles dont ce livre est le cœur ; vide pour un supplément' },
     teneur: { label: 'Teneur', hint: 'Ce que contiennent les chapitres non couverts par une fiche ; vide = livre de règles' },
     niveauDeSection: { label: 'Niveau de section', hint: 'Niveau de heading qui porte les sujets de ce livre (2 à 6) ; vide = 2' },
+    titresCites: { label: 'Titres cités', hint: 'Titres et sigles sous lesquels un livre anglais cite ce livre ; un titre ne désigne qu’un livre' },
     folder: { label: 'Rayon de classement', hint: 'Catégorie de rangement du livre (Livre de Règle, Cadre de campagne…) — le RAYON de bibliothèque, jamais la teneur' },
     sansFolio: { label: 'Sans folio', hint: 'Livre sans folio imprimé : ses sources se citent sans page' },
   },
   {
     codex: { keys: ['books'] },
     edit: { dataset: 'books' },
+  },
+  {
+    affinerDataset: (dataset) =>
+      dataset.superRefine((v, ctx) => {
+        const porteurs = new Map<string, string>();
+        for (const b of v as { id: string; titresCites?: string[] | null }[]) {
+          for (const titre of b.titresCites ?? []) {
+            const autre = porteurs.get(cle(titre));
+            if (autre !== undefined && autre !== b.id) {
+              ctx.addIssue({ code: 'custom', path: [], message: `books.json : le titre cité « ${titre} » désigne deux livres, « ${autre} » et « ${b.id} ».` });
+            }
+            porteurs.set(cle(titre), b.id);
+          }
+        }
+      }),
   },
 );
 

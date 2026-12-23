@@ -22,7 +22,7 @@ Le donjon emploie un petit nombre de vrais gardiens. Le gouverneur van Zandt fai
 
 # DÉFENSE D'ENTRER
 
-0 Des chaînes d'argent ornent les murs d'une pièce spéciale. Elle est utilisée pour les prisonniers soupçonnés d'être plus qu'humains : des sorciers, des Enfants d'Ulric, et des vampires. Si un Personnage découvre cette cellule, il pourrait se faire des amis hétéroclites et puissants : avec tous les dangers et les opportunités que cela implique.
+- Des chaînes d'argent ornent les murs d'une pièce spéciale. Elle est utilisée pour les prisonniers soupçonnés d'être plus qu'humains : des sorciers, des Enfants d'Ulric, et des vampires. Si un Personnage découvre cette cellule, il pourrait se faire des amis hétéroclites et puissants : avec tous les dangers et les opportunités que cela implique.
 
 
 # <span id="page-209-0" data-folio="207"></span>**Le Tombeau de Brustellin**
@@ -31,8 +31,8 @@ Le professeur séditieux Brustellin a été tué pendant les Grandes Émeutes du
 
 Le sanctuaire est un petit cairn décoré avec les écrits du professeur. Des marques sur les arbres aux alentours indiquent le chemin jusqu'à la tombe. Les pèlerins ont gravé des messages révolutionnaires dans l'écorce. La nuit, quand Morsslieb est pleine, une présence sinistre a l'air d'occuper le sanctuaire. Certains s'inquiètent que le professeur, n'ayant jamais reçu les sacrements de Morr, soit contraint de hanter son tombeau. D'autres s'amusent d'une telle superstition, et affirment que s'inquiéter de la bénédiction d'un prêtre fait honte aux valeurs et à l'œuvre du professeur.
 
-- 0 L'esprit du professeur Brustellin est en paix, mais pas celui d'Ulrike Blumenschein. Vivante, elle a contribué à inspirer la révolution, mais elle a été tuée dès les premières heures des Grandes Émeutes du Brouillard. Son fantôme hante le sanctuaire. Si un visiteur arrive à la faire apparaître, elle pourra lui raconter sa triste histoire. Elle a été tuée par Wolf von Mecklenburg, du Sudenland, et ne trouvera la paix que lorsque le Temple de Verena tiendra son procès. En vérité, Wolf n'a pas commis ce crime terrible. La ferveur révolutionnaire d'Ulrike est telle qu'elle orchestre un coup monté contre l'aristocrate depuis la tombe.
-- 0 Les espions du clan Scruten ont découvert le sanctuaire. Les dirigeants skavens de Sous-Altdorf cherchent à exploiter cette information. S'ils devaient révéler son emplacement aux commandants d'Altdorf les plus violents et partisans, tout en poussant leurs contacts révolutionnaires à y organiser une célébration, cela pourrait provoquer un massacre et instiguer des émeutes. Cette violence ferait perdre de nombreux contacts aux skavens, mais la vie n'est pas une denrée rare.
+- L'esprit du professeur Brustellin est en paix, mais pas celui d'Ulrike Blumenschein. Vivante, elle a contribué à inspirer la révolution, mais elle a été tuée dès les premières heures des Grandes Émeutes du Brouillard. Son fantôme hante le sanctuaire. Si un visiteur arrive à la faire apparaître, elle pourra lui raconter sa triste histoire. Elle a été tuée par Wolf von Mecklenburg, du Sudenland, et ne trouvera la paix que lorsque le Temple de Verena tiendra son procès. En vérité, Wolf n'a pas commis ce crime terrible. La ferveur révolutionnaire d'Ulrike est telle qu'elle orchestre un coup monté contre l'aristocrate depuis la tombe.
+- Les espions du clan Scruten ont découvert le sanctuaire. Les dirigeants skavens de Sous-Altdorf cherchent à exploiter cette information. S'ils devaient révéler son emplacement aux commandants d'Altdorf les plus violents et partisans, tout en poussant leurs contacts révolutionnaires à y organiser une célébration, cela pourrait provoquer un massacre et instiguer des émeutes. Cette violence ferait perdre de nombreux contacts aux skavens, mais la vie n'est pas une denrée rare.
 
 # **Champs d'artillerie**
 
@@ -50,8 +50,8 @@ Le gouvernement ne le nie pas : des interrogations et des assassinats sont organ
 
 ### UNE DÉMONSTRATION DE FORCE
 
-- 0 Le champ d'artillerie est orienté de telle sorte que les visiteurs de Nuln ne peuvent que le voir quand ils arrivent à Altdorf. (On dit partout que ce n'est pas un accident ; les diplomates de Nuln ricanent et se demandent qui Karl Franz croit impressionner comme ça.) La catastrophe provoquée par le tir raté d'une arme expérimentale éveille des soupçons : d'après la rumeur, des agents secrets de la Grande Comtesse von Liebwitz ont commis un acte de sabotage.
-- 0 Les agents du clan Skryre de Sous-Altdorf cherchent à rétroconcevoir de la technologie humaine. Les agents du clan Eshin prétendent être les seuls à pouvoir acquérir des prototypes sans se faire prendre. Les agents du clan Skryre, qui n'ont pas envie de payer le prix exorbitant qu'ils demandent pour leurs services, se rendent la nuit sur le champ d'artillerie pour récupérer des fusées et autres projectiles. Les agents du clan Eshin, qui n'apprécient pas d'être ainsi écartés, ont l'intention de les suivre pour leur donner une leçon.
+- Le champ d'artillerie est orienté de telle sorte que les visiteurs de Nuln ne peuvent que le voir quand ils arrivent à Altdorf. (On dit partout que ce n'est pas un accident ; les diplomates de Nuln ricanent et se demandent qui Karl Franz croit impressionner comme ça.) La catastrophe provoquée par le tir raté d'une arme expérimentale éveille des soupçons : d'après la rumeur, des agents secrets de la Grande Comtesse von Liebwitz ont commis un acte de sabotage.
+- Les agents du clan Skryre de Sous-Altdorf cherchent à rétroconcevoir de la technologie humaine. Les agents du clan Eshin prétendent être les seuls à pouvoir acquérir des prototypes sans se faire prendre. Les agents du clan Skryre, qui n'ont pas envie de payer le prix exorbitant qu'ils demandent pour leurs services, se rendent la nuit sur le champ d'artillerie pour récupérer des fusées et autres projectiles. Les agents du clan Eshin, qui n'apprécient pas d'être ainsi écartés, ont l'intention de les suivre pour leur donner une leçon.
 
 
 # <span id="page-210-0" data-folio="208"></span>**L'Argilière**
@@ -60,8 +60,8 @@ On trouve de grandes fosses le long du Reik, en amont et en aval de sa confluenc
 
 Depuis l'ère des Unberogens, récolter de l'argile sur les rives boueuses des rivières est un travail profitable. La poterie d'Altdorf est reconnue dans tout le Vieux Monde pour son grain fin et sa solidité. On trouve de nombreux potiers dans le Quartier Est ; ils emmènent leurs produits au Grandmarkt chaque Marktag, et ne manquent jamais de clients.
 
-- 0 Une série de catastrophes a affecté trois fosses à argile sur la rive ouest du Reik. L'une a été inondée, la deuxième a subi un incendie, et un géant éméché est sorti de la Reikwald avant de provoquer un éboulement dans la troisième. Les Personnages sont appelés à enquêter, et découvrent qu'aucun de ces incidents n'est accidentel. Les propriétaires des fosses se détestent farouchement, et ont payé pour ces sabotages.
-- 0 La calomnie est une forme de justice punitive parfois employée à Altdorf. La victime calomniée peut exiger un duel judiciaire… dans une fosse d'argile. Les combats sont menés jusqu'à la mort, et leur spectacle prodigue aux travailleurs qui s'acharnent dans les fosses une pause bien méritée.
+- Une série de catastrophes a affecté trois fosses à argile sur la rive ouest du Reik. L'une a été inondée, la deuxième a subi un incendie, et un géant éméché est sorti de la Reikwald avant de provoquer un éboulement dans la troisième. Les Personnages sont appelés à enquêter, et découvrent qu'aucun de ces incidents n'est accidentel. Les propriétaires des fosses se détestent farouchement, et ont payé pour ces sabotages.
+- La calomnie est une forme de justice punitive parfois employée à Altdorf. La victime calomniée peut exiger un duel judiciaire… dans une fosse d'argile. Les combats sont menés jusqu'à la mort, et leur spectacle prodigue aux travailleurs qui s'acharnent dans les fosses une pause bien méritée.
 
 # **La Colline aux crépitements**
 
@@ -85,5 +85,5 @@ Josef, qui est un sigmarite dévoué et un grand amateur d'armes à feu, a connu
 
 ### PAS TROP CUIT
 
-- 0 Les ogres en visite à Altdorf aiment particulièrement assister aux bûchers des sorciers. L'odeur leur met l'eau à la bouche. Tharfth Tharrr, une ogresse bête, mais dotée d'une grande imagination, a compris que si elle devenait une répurgatrice sigmarite, elle aurait le droit de chasser les sorciers. Elle pourrait les condamner à mourir par le feu, interrompre le bûcher avant qu'ils ne soient trop cuits, et profiter d'un bon repas.
-- 0 Pel Bremennacht, Redoutable Ensorceleur de Tahme et Invocateur de l'Hôte Insatiable, aura peut-être droit à un court répit après que plusieurs témoins clés ont été mangés par une personne inconnue. Georg Topfer, qui a fabriqué douze caisses d'assiettes décorées avec le visage du démoniste et la date de son exécution, veut absolument qu'elle ait lieu en temps et en heure.
+- Les ogres en visite à Altdorf aiment particulièrement assister aux bûchers des sorciers. L'odeur leur met l'eau à la bouche. Tharfth Tharrr, une ogresse bête, mais dotée d'une grande imagination, a compris que si elle devenait une répurgatrice sigmarite, elle aurait le droit de chasser les sorciers. Elle pourrait les condamner à mourir par le feu, interrompre le bûcher avant qu'ils ne soient trop cuits, et profiter d'un bon repas.
+- Pel Bremennacht, Redoutable Ensorceleur de Tahme et Invocateur de l'Hôte Insatiable, aura peut-être droit à un court répit après que plusieurs témoins clés ont été mangés par une personne inconnue. Georg Topfer, qui a fabriqué douze caisses d'assiettes décorées avec le visage du démoniste et la date de son exécution, veut absolument qu'elle ait lieu en temps et en heure.

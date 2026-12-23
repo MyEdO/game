@@ -1,5 +1,5 @@
 /** Les données et gestes de la page de compagnie de Malepierre. MyEdO/game#5236, #5742, #5201 */
-import { pageDeGestion, type GestionDeCompagnie } from '../../hotes/pions/partieDeGestion';
+import { pageDeGestion, zoneDeLaBande, type GestionDeCompagnie } from '../../hotes/pions/partieDeGestion';
 import { t } from '../../src/i18n';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
@@ -25,7 +25,7 @@ const gestion: GestionDeCompagnie = {
     || (etat.party.length < MEMBRES_POUR_LIVRER && candidatsOfferts(etat).length > 0)),
   composer: { id: 'composer', titre: 'malepierre.fonder.prete', jouer: (o) => leverLaBande(o, MEMBRES_POUR_LIVRER) },
   onglets: { partie: 'malepierre.onglet.partie', bande: 'malepierre.onglet.bande' },
-  bande: (etat) => ({ membres: membresDeLaCompagnieDuGroupe(etat), bourseDe: (c) => formatMoney(totalDesBourses([c])) }),
+  bande: (etat) => zoneDeLaBande(membresDeLaCompagnieDuGroupe(etat), (c) => formatMoney(totalDesBourses([c]))),
   bataille: {
     id: 'bataille', titre: 'malepierre.geste.bataille', refus: refusDeLivrer,
     ouvrir(o) {
@@ -36,8 +36,9 @@ const gestion: GestionDeCompagnie = {
       return {
         journal, entree,
         terminer(resoudre) {
-          resoudre(solderLaBataille(o, chefAdverse));
-          const morts = o.partie.etat().party.filter((h) => h.dead).map((h) => h.id);
+          const { party } = o.partie.etat();
+          const morts = party.filter((h) => h.dead).map((h) => h.id);
+          if (morts.length < party.length) resoudre(solderLaBataille(o, chefAdverse));
           if (morts.length) resoudre(o.partie.renvoyerLesHeros(morts, 'compagnie'));
           resoudre(renvoyerLaBandeAdverse(o, adversaire));
         },

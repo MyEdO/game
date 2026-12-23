@@ -10,7 +10,7 @@ export function avecDotations<T>(careerId: string, dotations: { classe?: ClassDa
   const classesAvant = [...classes];
   const classeId = findCareerById(careerId)?.class.id;
   const { classe, niveau } = dotations;
-  if (niveau) setDataset('careerLevels', niveaux.map((l) => (l.career.id === careerId && l.level === 1 ? { ...l, trappings: niveau } : l)));
+  if (niveau) setDataset('careerLevels', niveaux.map((l) => (l.career?.id === careerId && l.level === 1 ? { ...l, trappings: niveau } : l)));
   if (classe) setDataset('classes', classesAvant.map((c) => (c.id === classeId ? { ...c, trappings: classe } : c)));
   try {
     return fn();

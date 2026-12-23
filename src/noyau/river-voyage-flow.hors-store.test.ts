@@ -33,7 +33,7 @@ import { appliquerEnChaine, inexplique, soutienDe, avanceEtapeCascade, cascadeDe
 import { composeRollLabel, libelleDuTeste, testeurDOffice } from './rollSeam';
 import { t } from '../i18n';
 import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { feedFromMeal } from '../engine/provisions';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { interpolerLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
@@ -73,6 +73,7 @@ import { avecLesTablesDuJour } from '../engine/profilsDeVoyageDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { planDeDescente } from './aubeDeVoyage.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 /**
  * VOYAGE FLUVIAL (MSRC 7) — la descente du Reik en barge JOUÉE jour par jour. Depuis la Phase B, TOUS
@@ -191,7 +192,7 @@ describe('buildRiverPlan — la descente exige un batelier et une embarcation', 
   // MSRC 07 l.74, l.90
   it('coque à 0 Blessure + batelier → descente jouée ; sans batelier → repli', () => {
     const r = get().worldMap!.routes[0];
-    set({ vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, wounds: { current: 0, max: 60 } } });
+    set({ vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest(), wounds: { current: 0, max: 60 } } });
     try {
       expect(coqueDeDescente(get(), r, 'barge-fluviale', get().catalogue)).toMatchObject({ creatureId: 'barge-fluviale' });
       const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), r, 'barge-fluviale');
@@ -589,7 +590,7 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     const effectifNominal = entreeDe('vehicles', vehicleId, get().catalogue)!.ship!.crew;
     set({
       party: [pilote],
-      vessel: { uid: 'navire-1', vehicleId, morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+      vessel: { uid: 'navire-1', vehicleId, jauges: moralDeTest() },
     });
     expect(shipboardSouls(get())).toEqual({ heroes: 1, crew: 0, total: 1 });
     expect(effectifNominal).toBeGreaterThan(1);
@@ -1686,6 +1687,7 @@ describe('#5167 — la halte d’une nuit sans jet attend le Test qui tient la m
     expect(tests, 'le Test du Brisé s’est ouvert en fenêtre').toContain('r-otto:Récupération du Brisé');
     expect(get().travelPlan, 'la descente est arrivée').toBeNull();
     expect(get().travelRecap?.status).toBe('arrived');
+    expect(get().compagnies[0].routesFinies, 'la route finie').toEqual([{ route: get().worldMap!.routes[0].id, jour: dayIndex(get().gameTime - 1) }]);
   });
 });
 
@@ -1835,7 +1837,7 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
       perils: get().catalogue['river-perils.json'].perils.map((p) => (p.id === 'rochers' ? { ...p, onHit: { hullDamage: 0, holeChancePct: 100 } } : p)),
     } }));
     const lots = [{ uid: 'l1', cargoId: 'vin-eau-de-vie', enc: 5, basePriceGold: 1 }, { uid: 'l2', cargoId: 'laine-terre', enc: 7, basePriceGold: 1 }];
-    set({ party: get().party.map((h) => ({ ...h, aiControlled: true })), vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: lots } });
+    set({ party: get().party.map((h) => ({ ...h, aiControlled: true })), vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest(), cargo: lots } });
     seedBattleRng(8);
     const detect = {
       id: 'river-peril-0', kind: 'fleuveDetectionDePeril' as const, actorId: get().party[0].id, icon: 'nautique/louvoyage' as const, label: fixtureText('Détection'),

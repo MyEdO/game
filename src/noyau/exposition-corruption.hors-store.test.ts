@@ -61,7 +61,7 @@ describe('Exposition à la Corruption en combat — LDB 19 l.29', () => {
     expect(pc).toMatchObject({ heroId: H.id, ...PENDING_MINEURE });
     banc.setState({ pendingCorruption: { ...pc!, roll: 99, target: 30, success: verdictFixe(false), sl: drFixe(-6) } });
     get().jetValider('corruption');
-    expect(combattant(H.id).corruption ?? 0).toBe(corruptionGain('mineure', false, -6));
+    expect(combattant(H.id).corruption ?? 0).toBe(corruptionGain('mineure', false, -6, get().catalogue));
   });
 
   it('une touche sans Blessure n’expose personne', () => {

@@ -149,3 +149,78 @@ test('icônes à cinq niveaux : le nombre de points classe à toute échelle imp
   const oui = (n) => [n, true]
   assert.deepEqual(JSON.parse(r.stdout), [[oui(1), oui(1), oui(2), oui(2), oui(3), oui(4), oui(4), oui(5), oui(5), oui(2), [null, true], [null, true], [null, false], oui(2), [null, false]], null])
 })
+
+// `read_book` sur des pages FABRIQUÉES, sans PDF ni PyMuPDF. Un élément de page : `t` une ligne de texte, `i` une icône
+// vectorielle de niveau 1 ou 2, `r` un aplat gris de fond de rangée.
+const SONDE_DE_PAGE = `
+import sys, json, importlib
+from types import SimpleNamespace as O
+sys.path.insert(0, sys.argv[1])
+m = importlib.import_module("releve-schemas-de-progression")
+from pdf_geometrie import Page
+def car(c, police, x, y):
+    o = m.LTChar.__new__(m.LTChar)
+    o.set_bbox((x, y, x + 4, y + 9))
+    o._text, o.fontname, o.size = c, police, 9
+    return o
+def boite(x, y, w, h, gris, **k):
+    return O(x0=x, y0=y, x1=x + w, y1=y + h, width=w, height=h, fill=True, non_stroking_color=gris, **k)
+def page(numero, elements):
+    chars, rects, courbes = [], [], []
+    for genre, x, y, v, *police in elements:
+        if genre == "t":
+            chars += [car(c, police[0], x + 4 * i, y) for i, c in enumerate(v)]
+        elif genre == "r":
+            rects.append(boite(x, y, 20, 10, 0.815))
+        else:
+            n, w, h = {1: (40, 6.5, 9.0), 2: (57, 9.1, 8.4)}[v]
+            courbes.append(boite(x, y, w, h, 0.0, pts=[0] * n))
+    return Page(numero, 600, 800, chars, rects, courbes)
+m.lire_pages = lambda *_: [page(i + 1, p) for i, p in enumerate(json.loads(sys.argv[2]))]
+m.rendu_composite = lambda _: lambda numero, aplats: (aplats, [], [])
+m.police_folio_de = lambda _: "caslonantique"
+print(json.dumps(m.read_book("forge", "", None)))
+`
+const releveDePages = (t, ...pages) => {
+  const absent = paquetAbsent('pdfminer')
+  if (absent) {
+    t.skip(absent)
+    return null
+  }
+  const r = spawnSync(PYTHON, ['-B', '-c', SONDE_DE_PAGE, fileURLToPath(new URL('.', import.meta.url)), JSON.stringify(pages)], { encoding: 'utf8', timeout: 60000 })
+  assert.equal(r.status, 0, r.stderr)
+  return JSON.parse(r.stdout)
+}
+const FOLIO = ['t', 50, 20, '7', 'CaslonAntique']
+const corps = (y, v) => ['t', 50, y, v, 'ACaslonPro-Regular']
+const titre = (y, v) => ['t', 60, y, v, 'ACaslonPro-Bold']
+const lus = (r) => r.titresDeNiveau.map((x) => [x.texte, x.niveau, x.glyphe])
+const motifs = (r) => r.echecs.map((e) => e.motif)
+
+test('niveau de rechange au PDF : la phrase, coupée à la ligne et justifiée, dit le niveau du titre qui la suit ; le cycle d’après repart à 1', (t) => {
+  const suite = [['i', 50, 560, 1], titre(560, 'Un — Brass 1'), ['i', 50, 520, 2], titre(520, 'Deux — Brass 2')]
+  const rechange = (rang) => [FOLIO, corps(700, `Forgeurs  replace  the  ${rang}`), corps(688, 'level of the Essai Career.'), ['i', 50, 660, 2], titre(660, 'Forgeur — Silver 1'), ...suite]
+  const r = releveDePages(t, rechange('2nd'))
+  if (!r) return
+  assert.deepEqual(lus(r), [['Forgeur — Silver 1', 2, null], ['Un — Brass 1', 1, 'h'], ['Deux — Brass 2', 2, null]])
+  assert.deepEqual(r.echecs, [])
+  assert.deepEqual(motifs(releveDePages(t, rechange('3rd'))), ['titre de niveau 2 où le cycle attend le niveau 3'])
+  assert.deepEqual(motifs(releveDePages(t, [FOLIO, ['i', 50, 660, 2], titre(660, 'Forgeur — Silver 1'), ...suite])), ['titre de niveau 2 où le cycle attend le niveau 1', 'titre de niveau 1 où le cycle attend le niveau 3'])
+})
+
+test('police d’icônes `HighElf-SC700` : chaque caractère classe son titre, hors page il n’est pas imprimé, inconnu il est un échec nommé', (t) => {
+  const icone = (y, c, x = 50) => ['t', x, y, c, 'ABCDEF+HighElf-SC700']
+  // L'icône est imprimée 5 pt plus haut que sa ligne (folio 64).
+  const niveaux = (lettres) => [FOLIO, icone(400, 'B', -60), ...[...lettres].flatMap((c, i) => [icone(705 - 40 * i, c), titre(700 - 40 * i, `T${i + 1} — Gold 1`)])]
+  const r = releveDePages(t, niveaux('EACD'))
+  if (!r) return
+  assert.deepEqual(lus(r), [['T1 — Gold 1', 1, 'h'], ['T2 — Gold 1', 2, null], ['T3 — Gold 1', 3, null], ['T4 — Gold 1', 4, null]])
+  assert.deepEqual([r.prose, r.echecs], [[], []])
+  assert.deepEqual(releveDePages(t, niveaux('EAZ')).echecs.map((e) => [e.motif, e.candidats]), [['forme non classée devant un titre', ['« Z » HighElf-SC700', 'T3 — Gold 1']]])
+})
+
+test('fonds de rangée d’un tableau sur une page sans folio imprimé : pas une page de marqueurs, aucun échec', (t) => {
+  const r = releveDePages(t, [['r', 100, 600, null], ['r', 130, 600, null], corps(602, 'Rangée')])
+  if (!r) return
+  assert.deepEqual([r.bandes, r.titresDeNiveau, r.prose, r.echecs], [[], [], [], []])
+})

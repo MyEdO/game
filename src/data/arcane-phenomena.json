@@ -7,6 +7,9 @@
       "id": "basse",
       "label": "Basse",
       "order": 1,
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "effectsMin": 0,
       "effectsMax": 0,
       "testMods": [
@@ -33,6 +36,9 @@
       "id": "normale",
       "label": "Normale",
       "order": 2,
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "effectsMin": 0,
       "effectsMax": 0,
       "source": {
@@ -45,6 +51,9 @@
       "id": "elevee",
       "label": "Élevée",
       "order": 3,
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "effectsMin": 1,
       "effectsMax": 2,
       "testMods": [
@@ -74,6 +83,9 @@
       "id": "extreme",
       "label": "Extrême",
       "order": 4,
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "effectsMin": 3,
       "effectsMax": 4,
       "testMods": [
@@ -116,6 +128,9 @@
       "id": "corrompue",
       "label": "Corrompue",
       "order": 5,
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "effectsMin": 0,
       "effectsMax": 0,
       "corrupts": true,
@@ -458,6 +473,9 @@
       "id": "ligne-de-force-naturelle",
       "label": "Ligne de force naturelle",
       "kind": "ligne-de-force",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 193
@@ -489,6 +507,9 @@
       "id": "ligne-de-force-artificielle",
       "label": "Ligne de force artificielle",
       "kind": "ligne-de-force",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 193
@@ -520,6 +541,9 @@
       "id": "pierre-gardienne-attraction",
       "label": "Pierre gardienne d'attraction",
       "kind": "pierre-gardienne",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 194
@@ -530,6 +554,9 @@
       "id": "pierre-gardienne-refraction",
       "label": "Pierre gardienne de réfraction",
       "kind": "pierre-gardienne",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 194
@@ -596,6 +623,9 @@
       "id": "pierre-gardienne-attenuation",
       "label": "Pierre gardienne d'atténuation",
       "kind": "pierre-gardienne",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 194
@@ -638,6 +668,9 @@
       "id": "pierre-gardienne-isolation",
       "label": "Pierre gardienne d'isolation",
       "kind": "pierre-gardienne",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 194
@@ -656,6 +689,9 @@
       "id": "pierre-gardienne-amplification",
       "label": "Pierre gardienne d'amplification",
       "kind": "pierre-gardienne",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 194
@@ -688,6 +724,9 @@
       "id": "cercle-d-oghams",
       "label": "Cercle d'oghams",
       "kind": "pierre-gardienne",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 195
@@ -726,6 +765,9 @@
       "id": "grand-vortex",
       "label": "Grand Vortex",
       "kind": "vortex",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 196
@@ -744,6 +786,9 @@
       "id": "ligne-de-dhar",
       "label": "Ligne de *Dhar*",
       "kind": "ligne-de-force",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 197
@@ -758,7 +803,9 @@
           "scope": {
             "domains": [
               "sorcellerie",
-              "dhar"
+              "dhar",
+              "necromancie",
+              "demonologie"
             ],
             "chaosMagic": true
           },
@@ -775,6 +822,9 @@
       "id": "jonction-tellurique",
       "label": "Jonction tellurique",
       "kind": "nexus",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 197
@@ -799,6 +849,9 @@
       "id": "nexus-toile-geomantique",
       "label": "Nexus de la Toile Géomantique",
       "kind": "nexus",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 197
@@ -822,6 +875,9 @@
       "id": "jonction-saturee",
       "label": "Jonction saturée",
       "kind": "appui-arcanique",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 198
@@ -856,6 +912,9 @@
       "id": "faille-du-warp",
       "label": "Faille du Warp",
       "kind": "appui-arcanique",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 198
@@ -895,6 +954,9 @@
       "id": "portail-magique",
       "label": "Portail magique",
       "kind": "appui-arcanique",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 198
@@ -933,6 +995,9 @@
       "id": "reserve-de-dhar",
       "label": "Réserve de *Dhar*",
       "kind": "nexus",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 198
@@ -947,7 +1012,9 @@
           "scope": {
             "domains": [
               "sorcellerie",
-              "dhar"
+              "dhar",
+              "necromancie",
+              "demonologie"
             ],
             "chaosMagic": true
           },
@@ -967,6 +1034,9 @@
       "id": "tempete-de-magie",
       "label": "Tempête de Magie",
       "kind": "tempete",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 192
@@ -1020,6 +1090,9 @@
       "id": "corruption-chaotique",
       "label": "Corruption chaotique",
       "kind": "corruption",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 191
@@ -1051,6 +1124,9 @@
       "id": "corruption-necromantique",
       "label": "Corruption nécromantique",
       "kind": "corruption",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 191
@@ -1069,7 +1145,9 @@
           "dr": 1,
           "scope": {
             "domains": [
-              "dhar"
+              "dhar",
+              "necromancie",
+              "demonologie"
             ]
           },
           "source": {
@@ -1084,6 +1162,9 @@
       "id": "forge-d-henoth",
       "label": "Forge d'Henoth",
       "kind": "site",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 200
@@ -1128,6 +1209,9 @@
       "id": "taverne-d-uli",
       "label": "Taverne d'Uli",
       "kind": "site",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 201
@@ -1174,6 +1258,9 @@
       "id": "pierres-de-barbaneagra",
       "label": "Pierres de Barbaneagra",
       "kind": "site",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 204
@@ -1203,6 +1290,9 @@
       "id": "haute-loge",
       "label": "Haute Loge",
       "kind": "site",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 205
@@ -1234,6 +1324,9 @@
       "id": "caverne-de-l-attache",
       "label": "Caverne de l'Attache",
       "kind": "site",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 205
@@ -1263,6 +1356,9 @@
       "id": "complexe-cairnapan",
       "label": "Complexe Cairnapan",
       "kind": "site",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 207
@@ -1287,6 +1383,609 @@
           "desc": "**Effets :** les sorciers qui manipulent le Domaine de la Vie trouvent qu'il est plus facile d'accomplir des rituels dans la région. Le NI des Rituels qui utilisent *Ghyran* est réduit de moitié, arrondi à l'inférieur."
         }
       ]
+    },
+    {
+      "id": "empreint-de-ghur",
+      "label": "Empreint de *Ghur*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 149,
+        "note": "EER 084 l.7"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "bete"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 149,
+            "note": "EER 084 l.7"
+          },
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-1-la-taniere-de-la-grande-bete",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "aa4da23dcf0e81d0"
+              }
+            ]
+          }
+        }
+      ],
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-1-la-taniere-de-la-grande-bete",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "aa4da23dcf0e81d0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "empreint-d-ulgu",
+      "label": "Empreint d'*Ulgu*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 150,
+        "note": "EER 084 l.47"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "ombres"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 150,
+            "note": "EER 084 l.47"
+          },
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-2-les-ombres-du-desespoir",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "d0cffdfb70a0451c"
+              }
+            ]
+          }
+        }
+      ],
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-2-les-ombres-du-desespoir",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "d0cffdfb70a0451c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "empreint-de-chamon",
+      "label": "Empreint de *Chamon*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 152,
+        "note": "EER 084 l.98"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "metal"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 152,
+            "note": "EER 084 l.98"
+          },
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-3-tentation",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "fcdd85601d56dc57"
+              }
+            ]
+          }
+        }
+      ],
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-3-tentation",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "fcdd85601d56dc57"
+          }
+        ]
+      }
+    },
+    {
+      "id": "empreint-d-azyr",
+      "label": "Empreint d'*Azyr*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 153,
+        "note": "EER 084 l.196"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "cieux"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 153,
+            "note": "EER 084 l.196"
+          },
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-4-la-tempete",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "e0e4197299e3bbeb"
+              }
+            ]
+          }
+        }
+      ],
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-4-la-tempete",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "e0e4197299e3bbeb"
+          }
+        ]
+      }
+    },
+    {
+      "id": "empreint-de-shyish",
+      "label": "Empreint de *Shyish*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 154,
+        "note": "EER 084 l.222"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "mort"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 154,
+            "note": "EER 084 l.222"
+          },
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-5-les-morts-furieux",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "4ff194ae378bddf7"
+              }
+            ]
+          }
+        }
+      ],
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-5-les-morts-furieux",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "4ff194ae378bddf7"
+          }
+        ]
+      }
+    },
+    {
+      "id": "empreint-d-aqshy",
+      "label": "Empreint d'*Aqshy*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 155,
+        "note": "EER 084 l.269"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "feu"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 155,
+            "note": "EER 084 l.269"
+          },
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-6-feu-et-horreur",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "a09121601f586da3"
+              }
+            ]
+          }
+        }
+      ],
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-6-feu-et-horreur",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "a09121601f586da3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "empreint-d-hysh",
+      "label": "Empreint d'*Hysh*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 156,
+        "note": "EER 084 l.323"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "lumiere"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 156,
+            "note": "EER 084 l.323"
+          },
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-7-la-fausse-prophetie",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "1593e4f6a48cc891"
+              }
+            ]
+          }
+        }
+      ],
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-7-la-fausse-prophetie",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "1593e4f6a48cc891"
+          }
+        ]
+      }
+    },
+    {
+      "id": "empreint-de-ghyran",
+      "label": "Empreint de *Ghyran*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 158,
+        "note": "EER 084 l.385"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "vie"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 158,
+            "note": "EER 084 l.385"
+          },
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-8-le-bois-infernal",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "ea757035fb05957a"
+              }
+            ]
+          }
+        }
+      ],
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-8-le-bois-infernal",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "ea757035fb05957a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "empreint-de-dhar",
+      "label": "Empreint de *Dhar*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 159,
+        "note": "EER 084 l.423"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "dhar",
+              "necromancie",
+              "demonologie"
+            ],
+            "chaosMagic": true
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 159,
+            "note": "EER 084 l.423"
+          },
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-9-la-prison",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "6c835d2e0bb24633"
+              }
+            ]
+          }
+        }
+      ],
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-9-la-prison",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "6c835d2e0bb24633"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chateau-reiksguard",
+      "label": "Château Reiksguard",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 69,
+        "note": "EER 040 l.15"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation",
+            "focalisation",
+            "dissipation"
+          ],
+          "dr": -3,
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 69,
+            "note": "EER 040 l.15"
+          },
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "040",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "chateau-reiksguard",
+                "secOcc": 1,
+                "b0": 5,
+                "b1": 5,
+                "sum": "7debed8482396549"
+              }
+            ]
+          }
+        },
+        {
+          "tests": [
+            "incantation",
+            "focalisation"
+          ],
+          "dr": -3,
+          "scope": {
+            "domains": [
+              "sorcellerie",
+              "necromancie",
+              "demonologie"
+            ],
+            "chaosMagic": true
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 69,
+            "note": "EER 040 l.15"
+          },
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "040",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "chateau-reiksguard",
+                "secOcc": 1,
+                "b0": 5,
+                "b1": 5,
+                "sum": "7debed8482396549"
+              }
+            ]
+          }
+        }
+      ],
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "040",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "chateau-reiksguard",
+            "secOcc": 1,
+            "b0": 5,
+            "b1": 5,
+            "sum": "7debed8482396549"
+          }
+        ]
+      }
     }
   ],
   "tables": [
@@ -1611,7 +2310,9 @@
           "max": 10,
           "label": "Magie noire et Magie du Chaos",
           "domainIds": [
-            "dhar"
+            "dhar",
+            "necromancie",
+            "demonologie"
           ],
           "chaosMagic": true
         }

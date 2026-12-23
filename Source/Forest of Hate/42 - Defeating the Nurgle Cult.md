@@ -1,0 +1,7 @@
+*Pages PDF 31*
+
+### <span id="page-30-0" data-folio="31"></span>**Defeating the Nurgle Cult**
+
+Mulch-Rot can be found in the Tainted Wood by tracking the ill-fated Shallyans from Vesterrup, or by following Maddened Spites into the taint. Mulch-Rot's branches are adorned with severed heads and limbs of Shallyan nuns, and he's accompanied by several Plaguebearers. Disguised as a nature spirit, Mulch-Rot might try to parley with the Characters and persuade them to investigate Ammenvale. Destroying Mulch-Rot is worth **80 XP.** Even if Mulch-Rot is destroyed, a team of charcoal burners will have to spend three days torching rotted trees and culling Maddened Spites and Tree Kin to prevent Red Blight from spreading. Burning down the Tainted Wood counts as a group Endeavour, and awards **1 Resilience Point** per character.
+
+Herr Oswald Kochler cannot be defeated merely by killing him; he must be publicly discredited. Characters may expose Kochler's lies by making **Opposed Charm** tests in Forstfast to debate him. Supporting evidence may earn them a **+20** modifier. Additionally, a *Foment Dissent* Endeavour (**WFRP*,*** page 200) must be undertaken in settlements visited previously by the guildmaster. Should Kochler's lies be exposed at Forstfast and other settlements, he counts as "defeated" and the anti-Elven sentiment abates somewhat. Defeating Herr Kochler temporarily averts outright war (see above) and is worth **80 XP.** Characters might be asked to testify before a travelling judge from Salzenmund.

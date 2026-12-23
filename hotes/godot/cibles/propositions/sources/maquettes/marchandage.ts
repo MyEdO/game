@@ -3,38 +3,40 @@
  * place du bandeau ; l'offre et la page du chargement restent lisibles au-dessus (LDB 59 l.43, MSRC 13 l.127-129)
  * (`../../commerce.md`, sections `marchandage-avant-le-de`, `marchandage`).
  */
-import { avantLeDe, apresLeDe, reserves } from './dome.ts';
-import { combattants, RESERVES } from './compagnie.ts';
-import { chargement, laine, RAIL, TITRE } from './halle.ts';
-import type { Commerce, Ecran, Fenetre, LotMarchande } from './maquette.ts';
+import type { Element, Jet } from '../../../../../../src/hote/elements.ts';
+import { RESERVES } from './compagnie.ts';
+import { apresLeDe, avantLeDe, boutonsDuJet, consequence, reservesDuJet } from './dome.ts';
+import { bouton, jet, ligne, puce } from './elements.ts';
+import { halle, LAINE } from './halle.ts';
+import type { Ecran } from './maquette.ts';
 
-const LOT: LotMarchande = { nom: 'Laine', enc: 25 };
-/** La halle sous la fenêtre `fenetre`, le compte du chargement marchandé ou non. */
-const marche = (nom: string, fenetre: Fenetre, marchande: boolean): Commerce => ({
-  nom, gabarit: 'lieu-et-voyage', decor: 'halle', titre: TITRE, rail: RAIL,
-  scene: [laine({ depliee: true })],
-  page: chargement({ conclure: false, ...(marchande ? { marchande: { libelle: 'Marchandage gagné', detail: { pourcent: -10 }, valeur: { prix: -66 } } } : {}) }),
-  retour: 'Quitter la halle',
-  combattants: combattants({ negociant: { nom: 'Le négociant en laine', buste: 'drapier', ennemi: false, blessures: 12, max: 12, etats: [] } }),
-  fenetre,
-});
+/** Le Marchandage d'Aldric et celui du négociant, leurs dés posés, ou tombés (`tombe`). */
+const duel = (tombe?: { aldric: Partial<Jet>; negociant: Partial<Jet> }): Element[] => [
+  jet('jet', { qui: 'Aldric', combattant: 'aldric', libelle: 'Marchandage', cible: '≤ 45', reserves: reservesDuJet(RESERVES.aldric), ...tombe?.aldric }),
+  jet('defense', { qui: 'Le négociant en laine', combattant: 'drapier', libelle: 'Marchandage', cible: '≤ ?', ...tombe?.negociant }),
+];
+const terme = (id: string, issue: string, effet: string) => puce(`terme/${id}`, issue, effet);
+const REUSSITE = { verdict: 'Réussite', ton: 'reussite' } as const, ECHEC = { verdict: 'Échec', ton: 'echec' } as const;
+const PRIX = { de: '2 CO 15/–', vers: '2 CO 9/– 6 sc' };
 
 export default {
   etats: [
-    marche('marchandage-avant-le-de', {
-      titre: 'Marchander l’achat',
-      heros: { role: 'testeur', qui: 'aldric', test: 'Marchandage', seuil: 45 },
-      autre: { role: 'testeur', qui: 'negociant', test: 'Marchandage', seuil: null },
-      centre: { role: 'marchandage', lot: LOT, estimation: 660, enjeux: [
-        { issue: 'Gagné', pourcent: -10 }, { issue: 'Succès Stupéfiant', pourcent: -20 }, { issue: 'Perdu', pourcent: 10 }, { issue: 'Négociateur', pourcent: 10, enPlus: true }] },
-      gestes: avantLeDe(RESERVES.aldric, { annuler: true }), reserves: reserves(RESERVES.aldric),
-    }, false),
-    marche('marchandage', {
-      titre: 'Marchander l’achat',
-      heros: { role: 'testeur', qui: 'aldric', test: 'Marchandage', seuil: 45, jet: { des: [20, 7], dr: 2, reussite: true } },
-      autre: { role: 'testeur', qui: 'negociant', test: 'Marchandage', seuil: null, jet: { des: [60, 1], dr: -2, reussite: false } },
-      centre: { role: 'issue', sorte: 'oppose', sur: `${LOT.nom} · ${LOT.enc} Enc`, verdict: 'reussite', dr: 2, drNet: 4, consequences: [{ genre: 'prix', valeur: -10, ton: 'gain', detail: 'Prix conclu : 594 sous au lieu de 660', prix: { de: 660, vers: 594 } }], phrase: 'Marchandage gagné', survol: 0 },
-      gestes: [...apresLeDe(RESERVES.aldric, { valider: 'Conclure' }), { libelle: 'Refuser le marché' }], reserves: reserves(RESERVES.aldric),
-    }, true),
+    halle('marchandage-avant-le-de', [LAINE.avant], { zones: {
+      'fenetre.titre': [ligne('titre', 'Marchander l’achat')],
+      'fenetre.corps': [
+        ...duel(), ligne('sujet', `Laine · 25 Enc · estimation ${PRIX.de}`), ligne('sorte', 'Test opposé'),
+        terme('gagne', 'Gagné', '−10 %'), terme('stupefiant', 'Succès Stupéfiant', '−20 %'), terme('perdu', 'Perdu', '+10 %'), terme('negociateur', 'Négociateur', '10 % de plus'),
+      ],
+      'fenetre.gestes': boutonsDuJet(avantLeDe(RESERVES.aldric, { annuler: true }), 'cascade'),
+    } }),
+    { ...halle('marchandage', [LAINE.apres], { zones: {
+      'fenetre.titre': [ligne('titre', 'Marchander l’achat')],
+      'fenetre.corps': [
+        ...duel({ aldric: { resultat: '27', dr: 'DR +2', ...REUSSITE }, negociant: { resultat: '61', dr: 'DR −2', ...ECHEC } }), ligne('sujet', 'Laine · 25 Enc'),
+        { ...consequence('prix', 'Prix', '−10 %', 'reussite', 'marchand/pieces', 'Prix · Prix conclu : 594 sous au lieu de 660'), prix: PRIX },
+        ligne('drNet', 'DR net +4'), ligne('issue', 'Marchandage gagné'),
+      ],
+      'fenetre.gestes': [...boutonsDuJet(apresLeDe(RESERVES.aldric, { valider: 'Conclure' }), 'cascade'), bouton('refuser', 'Refuser le marché', { type: 'jetAnnuler', args: ['cascade'] })],
+    } }), survol: 'consequence/prix' },
   ],
 } satisfies Ecran;

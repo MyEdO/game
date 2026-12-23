@@ -8,6 +8,8 @@ import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { flowFromEffects } from './flow';
 import { evalCondition, flattenFlow, flowHasTest, EMPTY_FLOW, conditionCtx, type Condition } from '../../engine/flowCore';
 import { createHero } from '../../engine/character';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import type { Combatant } from '../../engine/types';
 
 const REIK = 'humains-reiklander';
 
@@ -39,17 +41,20 @@ describe('evalCondition — algèbre close (flags/time/all/any/not)', () => {
   });
 });
 
+/** Un groupe dont chaque membre ne dit que ce que la Condition jugée en lit. */
+const groupe = (...membres: object[]): Combatant[] => membres.map((m, i) => combattantDeTest({ id: `h${i}`, label: `h${i}`, kind: 'heros', ...m }));
+
 describe('evalCondition — état VIVANT du groupe (hasItem / money / partyDead)', () => {
   const base = { flags: {}, gameTime: 0 };
   it('hasItem compte les objets du catalogue et de campagne par leur identifiant', () => {
-    const party = [
+    const party = groupe(
       { items: [{ label: 'corde', trappingId: undefined }, { label: 'Corde usée', trappingId: 'corde' }] },
       { items: [{ label: 'Amulette', trappingId: 'talisman-de-campagne' }, { label: 'Talisman', trappingId: 'talisman-de-campagne' }] },
-    ];
+    );
     const possede = (id: string, count?: number): Condition => ({ kind: 'hasItem', objet: { id }, count });
     expect(evalCondition(possede('corde'), { ...base, party })).toBe(true);
     expect(evalCondition(possede('corde', 2), { ...base, party })).toBe(false);
-    expect(evalCondition(possede('corde'), { ...base, party: [{ items: [party[0].items[0]] }] })).toBe(false);
+    expect(evalCondition(possede('corde'), { ...base, party: groupe({ items: [party[0].items![0]] }) })).toBe(false);
     expect(evalCondition(possede('talisman-de-campagne', 2), { ...base, party })).toBe(true);
     expect(evalCondition(possede('talisman-de-campagne', 3), { ...base, party })).toBe(false);
     expect(evalCondition(possede('corde', 0), base)).toBe(false);
@@ -62,8 +67,8 @@ describe('evalCondition — état VIVANT du groupe (hasItem / money / partyDead)
     expect(evalCondition({ kind: 'money', atLeast: { gold: 1 } }, base)).toBe(false); // pas de bourse → false
   });
   it('partyDead : any (un mort) vs all (tous morts)', () => {
-    const oneDead = [{ dead: true }, { dead: false }];
-    const allDead = [{ dead: true }, { dead: true }];
+    const oneDead = groupe({ dead: true }, { dead: false });
+    const allDead = groupe({ dead: true }, { dead: true });
     expect(evalCondition({ kind: 'partyDead', who: 'any' }, { ...base, party: oneDead })).toBe(true);
     expect(evalCondition({ kind: 'partyDead', who: 'all' }, { ...base, party: oneDead })).toBe(false);
     expect(evalCondition({ kind: 'partyDead', who: 'all' }, { ...base, party: allDead })).toBe(true);
@@ -96,10 +101,7 @@ describe('evalCondition — géométrie d’arène + capacités (récupération 
 describe('evalCondition — Conditions PARTY-level (#711 : skill/career/species/status)', () => {
   const base = { flags: {}, gameTime: 0 };
   it('skill : any (un héros possède) vs all (tous), seuil d’avances', () => {
-    const party = [
-      { skills: [{ id: 'dresser', advances: 2 }] },
-      { skills: [{ id: 'baratin', advances: 1 }] },
-    ];
+    const party = groupe({ skills: [{ id: 'dresser', advances: 2 }] }, { skills: [{ id: 'baratin', advances: 1 }] });
     expect(evalCondition({ kind: 'skill', id: 'dresser' }, { ...base, party })).toBe(true); // any, sans seuil = possession
     expect(evalCondition({ kind: 'skill', id: 'dresser', who: 'all' }, { ...base, party })).toBe(false); // le 2e héros ne l’a pas
     expect(evalCondition({ kind: 'skill', id: 'dresser', advances: 2 }, { ...base, party })).toBe(true); // seuil atteint
@@ -108,22 +110,22 @@ describe('evalCondition — Conditions PARTY-level (#711 : skill/career/species/
     expect(evalCondition({ kind: 'skill', id: 'dresser' }, base)).toBe(false); // pas de groupe → false
   });
   it('skill : spec distingue les instances (Métier (Serrurier) ≠ Métier (Brasseur))', () => {
-    const party = [{ skills: [{ id: 'metier', spec: 'serrurier', advances: 1 }] }];
+    const party = groupe({ skills: [{ id: 'metier', spec: 'serrurier', advances: 1 }] });
     expect(evalCondition({ kind: 'skill', id: 'metier', spec: 'serrurier' }, { ...base, party })).toBe(true);
     expect(evalCondition({ kind: 'skill', id: 'metier', spec: 'brasseur' }, { ...base, party })).toBe(false);
   });
   it('career : match par id, any/all', () => {
-    const party = [{ career: 'soldat' }, { career: 'artisan' }];
+    const party = groupe({ career: 'soldat' }, { career: 'artisan' });
     expect(evalCondition({ kind: 'career', id: 'soldat' }, { ...base, party })).toBe(true);
     expect(evalCondition({ kind: 'career', id: 'soldat', who: 'all' }, { ...base, party })).toBe(false);
-    expect(evalCondition({ kind: 'career', id: 'soldat', who: 'all' }, { ...base, party: [{ career: 'soldat' }, { career: 'soldat' }] })).toBe(true);
+    expect(evalCondition({ kind: 'career', id: 'soldat', who: 'all' }, { ...base, party: groupe({ career: 'soldat' }, { career: 'soldat' }) })).toBe(true);
     expect(evalCondition({ kind: 'career', id: 'inconnue' }, { ...base, party })).toBe(false);
   });
   it('species : match par id, any/all', () => {
-    const party = [{ species: REIK }, { species: 'nains' }];
+    const party = groupe({ species: REIK }, { species: 'nains' });
     expect(evalCondition({ kind: 'species', id: REIK }, { ...base, party })).toBe(true);
     expect(evalCondition({ kind: 'species', id: REIK, who: 'all' }, { ...base, party })).toBe(false);
-    expect(evalCondition({ kind: 'species', id: 'nains', who: 'all' }, { ...base, party: [{ species: 'nains' }, { species: 'nains' }] })).toBe(true);
+    expect(evalCondition({ kind: 'species', id: 'nains', who: 'all' }, { ...base, party: groupe({ species: 'nains' }, { species: 'nains' }) })).toBe(true);
   });
   it('status : dérivé d’un VRAI Combatant (createHero) — carrière/niveau réels', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'T', seed: 3 }); // niveau 1 → « Argent 1 »
@@ -134,7 +136,7 @@ describe('evalCondition — Conditions PARTY-level (#711 : skill/career/species/
     expect(evalCondition({ kind: 'status', atLeast: { tier: 'or', standing: 1 } }, { ...base, party })).toBe(false); // Échelon insuffisant
   });
   it('un `when` de dialogue simulé (`conditionCtx`) lit le chemin PARTY-level hors combat', () => {
-    const party = [{ skills: [{ id: 'dresser', advances: 1 }], career: 'soldat', species: REIK }];
+    const party = groupe({ skills: [{ id: 'dresser', advances: 1 }], career: 'soldat', species: REIK });
     const ctx = conditionCtx({ flags: {}, gameTime: 0, party, money: { gold: 0 } });
     expect(evalCondition({ kind: 'all', of: [{ kind: 'skill', id: 'dresser' }, { kind: 'career', id: 'soldat' }] }, ctx)).toBe(true);
     expect(evalCondition({ kind: 'skill', id: 'dresser', advances: 5 }, ctx)).toBe(false);
@@ -143,19 +145,18 @@ describe('evalCondition — Conditions PARTY-level (#711 : skill/career/species/
     // `all` sur aucun membre vivant : jamais vacuously-true (un choix « tout le groupe » ne s'affiche pas sans personne).
     expect(evalCondition({ kind: 'career', id: 'soldat', who: 'all' }, { ...base, party: [] })).toBe(false);
     // Le seul héros qui a la compétence est TOMBÉ → `any` faux (un mort ne prête pas sa compétence).
-    const avecMort = [{ dead: true, skills: [{ id: 'dresser', advances: 2 }] }, { skills: [{ id: 'baratin', advances: 1 }] }];
+    const avecMort = groupe({ dead: true, skills: [{ id: 'dresser', advances: 2 }] }, { skills: [{ id: 'baratin', advances: 1 }] });
     expect(evalCondition({ kind: 'skill', id: 'dresser' }, { ...base, party: avecMort })).toBe(false);
     // `all` ignore le mort : si TOUS les VIVANTS matchent → vrai (le mort ne bloque pas).
-    const unMortUnVivantSoldat = [{ dead: true, career: 'artisan' }, { career: 'soldat' }];
+    const unMortUnVivantSoldat = groupe({ dead: true, career: 'artisan' }, { career: 'soldat' });
     expect(evalCondition({ kind: 'career', id: 'soldat', who: 'all' }, { ...base, party: unMortUnVivantSoldat })).toBe(true);
   });
 });
 
 // EDO 02 l.91 (le sosie : une RÉFÉRENCE à un héros) ; EDO 01 l.241 (l'issue de Phillipe : un ÉNUMÉRÉ).
 describe('evalCondition — états de campagne (#2539 : Condition `etat`, sélecteur `who: {etat}`)', () => {
-  const sosie = { id: 'h-sosie', species: REIK, career: 'soldat', skills: [{ id: 'calme', advances: 5 }] };
-  const autre = { id: 'h-autre', species: 'nains', career: 'artisan', skills: [] };
-  const ctx = (etats: Record<string, string>, party: { id: string; dead?: boolean; species?: string; career?: string }[] = [sosie, autre]) =>
+  const [sosie, autre] = groupe({ id: 'h-sosie', species: REIK, career: 'soldat', skills: [{ id: 'calme', advances: 5 }] }, { id: 'h-autre', species: 'nains', career: 'artisan' });
+  const ctx = (etats: Record<string, string>, party: Combatant[] = [sosie, autre]) =>
     conditionCtx({ flags: {}, gameTime: 0, party, etats });
 
   it('`etat` sans valeur : défini / non défini', () => {

@@ -121,17 +121,17 @@ Les sorciers ont joué un rôle majeur dans le maintien des défenses de Middenh
 
 Le Graf de Middenheim est le seul à pouvoir édicter des lois : les Seigneurs des Lois le conseillent, mais sans son accord, une loi ne peut être instaurée. 11 personnes ou groupes de personnes peuvent influencer le Graf à des degrés variés. Ces groupes et le poids de leur influence, exprimée sous forme de 17 « votes d'influence », sont les suivants :
 
-- 0 Sparsam, le Chancelier : 2 votes
-- 0 Schmiedehammer, le Champion : 1 vote
-- 0 Lafarel, le Ménestrel de la Cour : 1 vote
-- 0 La « princesse » Katarina : 3 votes
-- 0 Zimperlich, le Chaperon : 1 vote
-- 0 Les Middenmarshalls : 1 vote
-- 0 Les sorciers : 1 vote
-- 0 Le Grand Prêtre d'Ulric : 1 vote
-- 0 Emmanuelle, la favorite du Graf : 2 votes
-- 0 Pavarotti, le médecin de la cour : 1 vote
-- 0 Les Seigneurs des Lois : 3 votes
+- Sparsam, le Chancelier : 2 votes
+- Schmiedehammer, le Champion : 1 vote
+- Lafarel, le Ménestrel de la Cour : 1 vote
+- La « princesse » Katarina : 3 votes
+- Zimperlich, le Chaperon : 1 vote
+- Les Middenmarshalls : 1 vote
+- Les sorciers : 1 vote
+- Le Grand Prêtre d'Ulric : 1 vote
+- Emmanuelle, la favorite du Graf : 2 votes
+- Pavarotti, le médecin de la cour : 1 vote
+- Les Seigneurs des Lois : 3 votes
 
 Il existe bien entendu d'autres groupes capables de murmurer à l'oreille du Graf de temps à autre ; les cultes d'Ulric et de Sigmar, la Guilde des Marchands, d'autres guildes, certains petits nobles, etc., mais ce cercle intérieur est celui qui l'influence le plus, notamment dans l'état dans lequel
 

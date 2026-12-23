@@ -23,8 +23,10 @@ import { battleRng } from './battleRng';
 import { d10 } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import { extendedTestStep, isDoubleRoll } from '../engine/tests';
+import { issueDeTest } from '../engine/issueDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import { COND, hasCondition, poserLEtat, releaseConditionLocks } from '../engine/conditions';
+import { guerisonEnPlus } from '../engine/combatFeatures/dispatch';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
 import { avecLesTemps } from './maladiesALaPorte';
 import { inciserLeSymptome, traiterLaMaladie } from '../engine/disease';
@@ -414,7 +416,8 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
   const params = { test: ph.test, bandages: panse, roll: ph.roll };
   const dr = ph.sl;
   if (ph.mode === 'blessures') {
-    const r = avecLesTemps(get, set, (ouvrir) => resolveWoundsHeal(target, ph.intBonus, dr, ph.success, ouvrir, dayIndex(st.gameTime), params, st.catalogue, deMaladresse));
+    const enPlus = ph.healerId === ph.targetId ? guerisonEnPlus(target, st.catalogue) : 0;
+    const r = avecLesTemps(get, set, (ouvrir) => resolveWoundsHeal(target, ph.intBonus, dr, ph.success, ouvrir, dayIndex(st.gameTime), { ...params, enPlus }, st.catalogue, deMaladresse));
     log.push(...r.log);
     if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
   } else if (ph.mode === 'bandage') {
@@ -491,7 +494,7 @@ function administrerLeRemede(get: Get, set: Set, ph: PendingHeal, target: Combat
   const avant = comptePorteursDeSuite(get());
   const recu = attend ? undefined : patientDuSoin(get(), ph.targetId);
   if (recu) {
-    runConsumable(get, set, recu, item, preparation, noeud ? { success: ph.success, sl: ph.sl } : undefined);
+    runConsumable(get, set, recu, item, preparation, noeud ? issueDeTest({ ...ph, roll: garanti(ph.roll, ph.healerId, 'dé du remède') }, { requis: 0 }, st.catalogue) : undefined);
     const { battle } = get();
     if (battle) set({ battle: { ...battle, log: prolonger(get(), battle.log, drainPendingLog(get, set)) } });
   }

@@ -24,6 +24,7 @@ import { findVehicleById, findNavalTrait, findCrewTestTypeById, NAVAL_TRAITS } f
 import type { Combatant } from './types';
 import { schema as schemaDesTraitsNavals } from '../data/schemas/defs/naval-traits';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { versDisque } from '../data/schemas/grammaire/prose';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -147,7 +148,7 @@ describe('Proue-idole de Stromfels (#221) — résout au catalogue, entrée mais
     expect(trait!.kind).toBe('amelioration');
     expect(trait!.maison).toBeTruthy();
     const op = trait!.passive![0];
-    const testTypeId = op.op === 'skillDRBonus' ? op.testType?.id : undefined;
+    const testTypeId = op.op === 'skillDRBonus' && op.testType !== 'tous' ? op.testType?.id : undefined;
     expect(testTypeId).toBe('progression-poursuite');
     expect(findCrewTestTypeById(testTypeId!)).toBeDefined();
   });
@@ -228,7 +229,7 @@ describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, ent
   });
 
   it('un type de bateau est unique dans chaque barème', () => {
-    const bouteur = findNavalTrait('bouteur')!;
+    const bouteur = versDisque(findNavalTrait('bouteur')!);
     const barque = { maxLengthM: 5, value: 8, vehicules: ['barque-fluviale'] };
     const esquif = { maxLengthM: 10, value: 30, vehicules: ['esquif'] };
     const barqueDejaCitee = { ...esquif, vehicules: ['barque-fluviale'] };

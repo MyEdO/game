@@ -1,0 +1,15 @@
+*Pages PDF 97*
+
+# <span id="page-96-0" data-folio="93"></span>**CHAPITRE 7** LE CONCLAVE DE CRISE
+
+À la suite des évènements traumatiques du mariage, Altdorf se retrouve en situation de crise. Craignant que ce ne soit que la première étape d'un coup d'État, les autorités du palais mettent le Prince Héritier en sécurité au château Reiksguard, tandis que les troupes de la Reiksguard et de l'Armée d'Altdorf forment des cordons autour du palais et de la Grande Cathédrale de Sigmar. Les Électeurs en visite se retranchent dans des maisons de ville fortifiées, gardées par les troupes de leur maisonnée.
+
+Une heure après l'évènement, un héraut se présente à chacune des résidences des Électeurs pour délivrer une missive portant le sceau personnel de Karl Franz : une convocation à la Volkshalle pour une réunion d'urgence du Conseil Électoral.
+
+*« Le conclave qui devait avoir lieu après le mariage est maintenant prévu pour trois heures de l'après-midi. Les participants seront résolus à régler les problèmes existants entre eux et à apporter l'harmonie et la paix à Notre Empire, sous la protection de Sigmar et d'Ulric. »* Le message est clairement formulé comme un ordre, pas comme une requête.
+
+Pour les Todbringer, outrés (ou même en deuil) après le mariage, le fait que la cour impériale ait réagi comme si l'assassinat l'avait prise pour cible à la place de Katarina est une insulte grave. Tandis que le héraut attend, le Graf se retire dans un salon privé pour consulter ceux en qui il a le plus confiance : le baron Heinrich, Ar-Ulric, Vieran Thugenheim, la « Princesse » Katarina (si elle est encore en vie) et les Personnages. Le graf Boris veut l'avis de chacun : devrait-il obéir ? Cela pourrait très bien être un piège. *« Nous connaissons tous l'histoire du graf Siegfried et du Conseil de 1547. »* (Il suffit de réussir un Test de **Savoir (Middenheim) Facile (+40)** ou de **Savoir (Histoire) Accessible (+20)** pour se souvenir que le graf Siegfried de Middenheim fut menacé alors qu'il tentait d'émettre son vote électoral, un évènement qui entraîna la période de guerre civile appelée l'Âge des Trois Empereurs.) D'un autre côté, refuser une convocation impériale serait considéré comme un acte de rébellion ouverte.
+
+Le baron Heinrich, Thugenheim et Katarina sont tous en faveur de se rendre au conclave, ne serait-ce que pour avoir une idée de ce que pourraient préparer les sigmarites. Mais Ar-Ulric y est foncièrement opposé. Le Graf demande ensuite à chacun des Personnages ce qu'ils recommandent. Selon leurs réactions, augmentez le score d'allégeance du groupe de +2 maximum ou réduisez-le de –2 maximum si nécessaire.
+
+Une fois qu'il a entendu le conseil de tous, le Graf soupire et déclare : *« Il est de mon devoir envers le peuple de Middenheim et du Nordland de m'assurer que quelqu'un représente ses intérêts. »* Il se tourne ensuite vers les Personnages. *« Accompagnez-nous. Soyez prudents, soyez attentifs et soyez observateurs. Nous sommes des loups qui pénètrent dans la tanière d'un griffon. »*

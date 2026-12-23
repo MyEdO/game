@@ -220,7 +220,6 @@ export function decorDuMarche(port: boolean): string {
   else sceneDeLaHalle(toile, defs);
   el(cadre, 'rect', { width: 1280, height: 720, fill: 'url(#vignette)' });
   el(cadre, 'rect', { y: 460, width: 1280, height: 260, fill: 'url(#bas)' });
-  if (!port) el(cadre, 'rect', { width: 340, height: 720, fill: '#000', opacity: .32 });
   // Les deux décors peuvent être présentés sur la même planche.
   const prefixe = port ? 'quai-' : 'halle-';
   return tracer(cadre).replace(/ id="/g, ' id="' + prefixe).replace(/url\(#(?!f-acier\))/g, 'url(#' + prefixe);

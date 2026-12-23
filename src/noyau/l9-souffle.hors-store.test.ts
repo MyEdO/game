@@ -1,6 +1,6 @@
 /**
  * Sort Souffle et Vomi bileux : LDB 47 l.509 ; LDB 51 l.17 ; LDB 46 l.101 ; LDB 85 l.302, l.320-329, l.445 ;
- * LDB 10 l.1026 ; TT 10 l.169 ; EERC p.21. La Maleflamme est l'entrée du registre ; les autres Types, sorts, manœuvres et Traits du livre sont des fixtures de même forme,
+ * LDB 10 l.1026 ; TT 10 l.169 ; EERC 024 l.33-37. La Maleflamme est l'entrée du registre ; les autres Types, sorts, manœuvres et Traits du livre sont des fixtures de même forme,
  * posées au catalogue du banc.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -53,7 +53,7 @@ const sort = (id: string, breathType?: string) => ({
   range: { kind: 'special', text: 'Spécial' }, target: { kind: 'special', text: 'Spécial' }, duration: { kind: 'instant' },
   effects: rien, missile: true, breathAttack: true, ...(breathType ? { breathType: { id: breathType } } : {}),
 });
-const SORTS = [sort('flot-de-test', 'flot-de-test'), sort('poison-de-test', 'poison-de-test'), sort('souffle-de-test'), { ...sort('flot-ni6', 'flot-de-test'), cn: 6 }, sort('endort-de-test', 'endort-de-test'), sort('maleflamme-de-test', 'maleflamme-de-test')];
+const SORTS = [sort('flot-de-test', 'flot-de-test'), sort('poison-de-test', 'poison-de-test'), sort('souffle-de-test'), { ...sort('flot-ni6', 'flot-de-test'), cn: 6 }, { ...sort('flot-a-option', 'flot-de-test'), damagePerSL: { every: 2, amount: 2, de: 'option' } }, sort('endort-de-test', 'endort-de-test'), sort('maleflamme-de-test', 'maleflamme-de-test')];
 /** LDB 85 l.320, à la forme de sa donnée. */
 const SOUFFLE = {
   id: 'souffle', type: 'maneuvers', label: 'Souffle', kind: 'souffle', activation: 'free', coutEnAvantage: 2, stat: 'capacite-de-tir', defense: 'esquive',
@@ -112,9 +112,9 @@ function combat(kind: Combatant['kind'], victimes: Combatant[], over: Partial<Co
 
 const lance = (sl: number, niRequired?: number): CastResult => ({ cast: true, roll: 30, target: 70, sl: drFixe(sl), isCritical: false, isFumble: false, ...(niRequired !== undefined ? { niRequired } : {}) });
 /** `lanceur` incante `id` sur `ancre` au DR `sl`, au NI `ni`, `degats` pas de Surincantation aux Dégâts, puis
- *  son Test de CT à l'étape `souffleDeSort`, au dé `de`. */
-function incanter(lanceur: Combatant, id: string, ancre: Combatant, sl: number, ni?: number, degats = 0, de = 10): void {
-  applyCast(get, banc.setState, lanceur, [ancre], entreeDe('spells', id, get().catalogue)!, lance(sl, ni), false, undefined, { overcastDamageSteps: degats });
+ *  son Test de CT à l'étape `souffleDeSort`, au dé `de`, `drDOption` DR à son option. */
+function incanter(lanceur: Combatant, id: string, ancre: Combatant, sl: number, ni?: number, degats = 0, de = 10, drDOption = 0): void {
+  applyCast(get, banc.setState, lanceur, [ancre], entreeDe('spells', id, get().catalogue)!, lance(sl, ni), false, undefined, { overcastDamageSteps: degats, drDOption });
   expect(avanceEtapeCascade(get, (e) => (e.kind === 'souffleDeSort' ? de : undefined))).toBe('souffleDeSort');
 }
 const perdues = (id: string, avant = 40) => avant - relu(id).wounds.current;
@@ -148,6 +148,11 @@ describe('Sort Souffle — Projectile magique délivré par l’attaque de Souff
   it('Sort Souffle au Type du Domaine : les Dégâts du Projectile aussi', () => {
     incanter(combat('heros', [victime('t1', 'ennemi', 5)]), 'souffle-de-test', relu('t1'), 3);
     expect(perdues('t1')).toBe(6 + 3 + 4 - 3);
+  });
+
+  it.each([[0, 0], [2, 2], [4, 4]])('%i DR alloués à l’option : +%i Dégâts à la touche (LDB 51 l.17)', (dr, degats) => {
+    incanter(combat('heros', [victime('t1', 'ennemi', 5)]), 'flot-a-option', relu('t1'), 4, undefined, 0, 10, dr);
+    expect(perdues('t1')).toBe(6 + 4 + 4 - 3 + degats);
   });
 
   it('le Test de CT du lanceur, joué à l’étape, décide de la touche (LDB 85 l.318)', () => {
@@ -301,7 +306,7 @@ describe('Type de Souffle à effet sur toute cible blessée (ZI 03 l.27)', () =>
   });
 });
 
-describe('Maleflamme : le Test de Résistance décide des Dégâts (EERC p.21)', () => {
+describe('Maleflamme : le Test de Résistance décide des Dégâts (EERC 024 l.33-37)', () => {
   /** Jet d'attaquant que la victime à Ag 1 ne bat pas. */
   const jet: TestResult = { roll: 10, target: 70, success: verdictFixe(true), sl: drFixe(6), isDouble: false };
   /** Les deux voies du Souffle et les Blessures qu'il inflige à E 30 sans armure : le Trait, le Sort Souffle. */

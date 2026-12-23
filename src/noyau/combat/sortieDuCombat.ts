@@ -2,7 +2,7 @@
  * LA SORTIE D'UN COMBAT PAR LA FUITE (MyEdO/game#7448) : un combattant libre de tout Engagement quitte la rencontre depuis
  * une issue du plateau, pour son Mouvement. Le livre fait finir un combat à la fuite d'un camp sans dire où elle s'achève :
  * l'issue et son coût sont une valeur maison (`actions.json`, `sortie-du-combat`). Purs, ces prédicats ne lisent que le
- * porteur, son combat, sa scène et le catalogue. LDB 13 l.19 ; LDB 15 l.61 ; CRB 033 l.19 ; CRB 035 l.55
+ * porteur, son combat, sa scène et le catalogue. LDB 13 l.19 ; LDB 15 l.61 ; CRB 032 l.122 ; CRB 033 l.19 ; CRB 035 l.55
  */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { sceneMetresPerTile } from '../../geometry/grid';
@@ -35,6 +35,7 @@ export function surUneIssue(scene: Scene, c: Combatant, cat: Catalogue): boolean
 /** Le refus de quitter le combat à `active`, `null` s'il le peut. */
 export function refusDeQuitterLeCombat({ scene, battle, active }: { scene: Scene | null; battle: BattleState; active: Combatant }, cat: Catalogue): RaisonDuRefus | null {
   if (isFrenzied(active)) return { motif: 'frenzyOnly' };
+  if (battle.occasion?.proie === active.id || (battle.accules?.ids.includes(active.id) && battle.round <= battle.accules.jusqua)) return { motif: 'accule' };
   if (adversairesEngages({ battle, active }, cat).length) return { motif: 'alreadyEngaged' };
   if (!plateauAQuitter(scene) || !surUneIssue(scene, active, cat)) return { motif: 'horsDIssue' };
   const mouvement = refusDuMouvement(battle, active, sceneMetresPerTile(scene));

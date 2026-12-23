@@ -8,20 +8,20 @@ import { cadre, esc, poserLesTextures } from '../kit/kit';
 import { champ } from '../kit/saisies';
 import { glose, rubrique, titre } from '../kit/textes';
 import type { TerrainEnVue } from '../../src/hote/projection';
-import { dessinerLePlateau } from './plateau';
+import { auxIdsPropres, dessinerLePlateau } from './plateau';
 
 /** Le grossissement d'un plateau de la galerie sur sa taille en jeu. */
 const LOUPE = 1.5;
 
 /** Le `<svg>` du plateau de `terrain`, cadré sur sa fenêtre à montrer (`cadrage`) au lieu du hors-carte qui l'entoure, à la
- *  loupe. */
-function plateauCadre(terrain: TerrainEnVue): string {
+ *  loupe, aux ids propres à `cle` (`auxIdsPropres`). */
+function plateauCadre(terrain: TerrainEnVue, cle: string): string {
   const { svg, cadrage: { x, y, largeur, hauteur } } = dessinerLePlateau(terrain);
-  return svg.replace(/^<svg class="plateau-sol" viewBox="[^"]*" width="[^"]*" height="[^"]*" style="[^"]*"/, `<svg class="plateau-sol" viewBox="${x} ${y} ${largeur} ${hauteur}" width="${LOUPE * largeur}" height="${LOUPE * hauteur}"`);
+  return auxIdsPropres(svg, cle).replace(/^<svg class="plateau-sol" viewBox="[^"]*" width="[^"]*" height="[^"]*" style="[^"]*"/, `<svg class="plateau-sol" viewBox="${x} ${y} ${largeur} ${hauteur}" width="${LOUPE * largeur}" height="${LOUPE * hauteur}"`);
 }
 
 const vignette = ({ id, libelle, plateaux, sansDessin }: VignetteDeLaGalerie) =>
-  `<figure class="decor-de-galerie" data-cherche="${esc(`${libelle} ${id}`.toLowerCase())}"><div class="plateaux">${plateaux.map(plateauCadre).join('')}</div>`
+  `<figure class="decor-de-galerie" data-cherche="${esc(`${libelle} ${id}`.toLowerCase())}"><div class="plateaux">${plateaux.map((p, i) => plateauCadre(p, `${id}-${i}`)).join('')}</div>`
   + `${sansDessin ? glose({ texte: 'Sans dessin', variante: 'avertissement' }) : ''}<figcaption>${esc(libelle)}<code>${esc(id)}</code></figcaption></figure>`;
 
 /** La galerie des `sections` : chaque section dans son cadre, chaque groupe sous sa rubrique et son compte. */

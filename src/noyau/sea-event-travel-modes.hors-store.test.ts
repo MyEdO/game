@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { toBrass } from '../engine/money';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -11,11 +11,12 @@ import type { WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const navire = (daysToEvent?: number) => ({
   uid: 'cogue-des-pj',
   vehicleId: 'cogue',
-  morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+  jauges: moralDeTest(),
   ...(daysToEvent === undefined ? {} : { daysToEvent }),
 });
 
@@ -51,7 +52,7 @@ describe('le délai de l’événement de bord hors des jours de mer détaillés
     const get = banc.getState;
     const h = get().party[0];
     h.infectionsDePlaie = 1;
-    banc.setState({ vessel: { ...get().vessel!, manann: { score: 1000, applied: [] }, waterLitres: 1000 } });
+    banc.setState({ vessel: { ...get().vessel!, jauges: { 'humeur-de-manann': { score: 1000 } }, waterLitres: 1000 } });
     const debut = get().gameTime;
     get().partirEnVoyage('mer', 'mer', { fast: true });
     const jours = get().travelPlan!.sea!.fast!.days;
@@ -88,6 +89,7 @@ describe('le délai de l’événement de bord hors des jours de mer détaillés
     expect(releve, 'les DR de la Rude épreuve, moins une semaine en mer').toEqual([{ dr: expect.any(Number), mod: releve[0].dr! - 1 }]);
     expect(arrive.gameTime - debut).toBe(9 * MINUTES_PER_DAY);
     expect(arrive.pendingShoreLeave).toBeTruthy();
+    expect(arrive.compagnies[0].routesFinies, 'la route finie').toEqual([{ route: arrive.worldMap!.routes[0].id, jour: dayIndex(arrive.gameTime - 1) }]);
     expect(arrive.travelPlan).toBeNull();
     expect(arrive.vessel?.daysToEvent).toBe(daysToEvent);
   });

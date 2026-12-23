@@ -90,6 +90,7 @@
     "modules": [
       "src/noyau/seaVoyageFlow.ts",
       "src/engine/seaVoyage.ts",
+      "src/engine/jauges.ts",
       "src/engine/seaNavigation.ts",
       "src/engine/seaWeather.ts",
       "src/engine/seaPerils.ts"
@@ -128,6 +129,19 @@
     "etat": "complet",
     "ticket": null,
     "notes": "Activités partagées avec interlude (budget max 3 RAW commun)."
+  },
+  {
+    "id": "structures",
+    "type": "systemes.manifest",
+    "label": "Structures et assaut d'une enceinte (murs, portes, herses, chemins de ronde, armes de siège)",
+    "modules": [
+      "src/engine/structures.ts",
+      "src/engine/structureCritical.ts",
+      "src/noyau/monde/siegeEmplacement.ts"
+    ],
+    "etat": "complet",
+    "ticket": null,
+    "notes": "ADE II 08 l.249-300 ; `structures.json` posées sur les arêtes d'une scène (`docs/map-authoring.md`, `siege-enceinte.ts`), `EncounterDef.siege` pour l'IA, `MapPlace.assaut` pour un lieu de campagne (`docs/campagne-authoring.md` § 8)."
   },
   {
     "id": "interlude",
@@ -315,6 +329,9 @@
     "modules": [
       "src/noyau/justiceFlow.ts",
       "src/noyau/justiceDuTour.ts",
+      "src/noyau/opsDuTour.ts",
+      "src/noyau/mandats.ts",
+      "src/noyau/chasse.ts",
       "src/noyau/evasionFlow.ts",
       "src/engine/justice.ts"
     ],

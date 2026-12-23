@@ -8,6 +8,8 @@ import { compterLaPerteLocalisee, contractDisease, guerison, leverLesPertesLocal
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { desEnSuite, desDuTest } from './dice.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
+import { issueDeTest } from './issueDeTest';
+import { issue } from './tests.testkit';
 import { applyOps } from './ops';
 import { applique, porteEntretien } from './upkeepPorte.testkit';
 import type { gameOpSchema } from '../data/schemas/grammaire/mecanique';
@@ -18,8 +20,8 @@ const vide = catalogueDeTest({});
 const source = { book: 'livre-de-base', page: 189 };
 const id = <T extends 'symptome' | 'maladie' | 'trauma'>(type: T, nom: string) => idDeFixtureSousCatalogue(type, nom, undefined, vide);
 const resistance = idDeFixtureSousCatalogue('skill', 'resistance', undefined, vide);
-const [perte, perte5e, blesse, toxine] = ['perte', 'perte-5e', 'blesse', 'toxine'].map((n) => id('symptome', `${n}-du-banc`));
-const [gangrene, gangrene5e, pourriture, purulente] = ['gangrene', 'gangrene-5e', 'pourriture', 'purulente'].map((n) => id('maladie', `${n}-du-banc`));
+const [perte, perte5e, perteMaladroite, blesse, toxine] = ['perte', 'perte-5e', 'perte-maladroite', 'blesse', 'toxine'].map((n) => id('symptome', `${n}-du-banc`));
+const [gangrene, gangrene5e, maladroite, pourriture, purulente] = ['gangrene', 'gangrene-5e', 'maladroite', 'pourriture', 'purulente'].map((n) => id('maladie', `${n}-du-banc`));
 const [nez, main, pied] = ['nez', 'main', 'pied'].map((n) => id('trauma', `${n}-du-banc`));
 
 const vides = { kind: 'sequence' as const, etapes: [] };
@@ -53,12 +55,17 @@ const cat = catalogueDeTest({
       test: epreuve('difficile'), aLaPerte,
       aLaLocalisation: si(a('corps'), { op: 'contractDisease', disease: { id: purulente } }),
     } }),
+    symptome(perteMaladroite, { perteLocalisee: {
+      test: epreuve('difficile'),
+      aLaPerte: { kind: 'sequence', etapes: [aLaPerte, { kind: 'si', condition: { kind: 'maladresse' }, alors: effet({ op: 'kill' }) }] },
+    } }),
     symptome(blesse, { onTick: cycle }),
     symptome(toxine, { onTick: cycle }),
   ],
   'maladies.json': [
     maladie(gangrene, [{ symptomId: perte }]),
     maladie(gangrene5e, [{ symptomId: perte5e }]),
+    maladie(maladroite, [{ symptomId: perteMaladroite }]),
     maladie(pourriture, [{ symptomId: perte, localisation: 'jambe' }]),
     maladie(purulente, []),
   ],
@@ -71,6 +78,8 @@ function journee(c: ReturnType<typeof malade>) {
   tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, 2, undefined, cat);
   return specs;
 }
+/** L'issue d'un Test raté au d100 `roll`, à −3 DR. */
+const rateA = (roll: number) => issueDeTest({ roll, target: 50, ...issue(-3, false) }, { requis: 0 }, cat);
 const symptomesDe = (c: ReturnType<typeof malade>) => c.diseases![0].symptoms.map((s) => [s.symptomId, !!s.deLaLocalisation]);
 
 describe('le tirage de la Localisation part à la porte (MSRC 16 l.140 ; LDB 20 l.176)', () => {
@@ -137,8 +146,15 @@ describe('la Localisation est perdue au-delà du Bonus d’Endurance (LDB 20 l.1
     const c = malade(gangrene);
     journee(c);
     localiserLaMaladie(c, gangrene, 'tete', cat);
-    expect(compterLaPerteLocalisee(c, gangrene, false, 1, cat).perte).toBeUndefined();
-    expect(compterLaPerteLocalisee(c, gangrene, false, 1, cat).perte).toEqual({ ops: [{ op: 'amputer', sequels: [nez] }], localisation: 'tete' });
+    expect(compterLaPerteLocalisee(c, gangrene, rateA(98), 1, cat).perte).toBeUndefined();
+    expect(compterLaPerteLocalisee(c, gangrene, rateA(98), 1, cat).perte).toEqual({ ops: [{ op: 'amputer', sequels: [nez] }], localisation: 'tete' });
+  });
+
+  it.each([[88, true], [98, false]])('la perte lit l’issue du Test qui la consomme : raté à %i (LDB 12 l.127)', (d100, maladroit) => {
+    const c = malade(maladroite);
+    journee(c);
+    localiserLaMaladie(c, maladroite, 'tete', cat);
+    expect(compterLaPerteLocalisee(c, maladroite, rateA(d100), 0, cat).perte?.ops).toEqual([{ op: 'amputer', sequels: [nez] }, ...(maladroit ? [{ op: 'kill' }] : [])]);
   });
 });
 
@@ -171,7 +187,7 @@ describe('la Toxine survit à la guérison jusqu’à la perte (LDB 20 l.176)', 
     c.diseases!.push(contractDisease(gangrene, { incubation: 0, duration: 10 }, cat)!);
     journee(c);
     localiserLaMaladie(c, gangrene, 'brasD', cat);
-    const issues = [1, 2, 3].map(() => compterLaPerteLocalisee(c, gangrene, false, 2, cat));
+    const issues = [1, 2, 3].map(() => compterLaPerteLocalisee(c, gangrene, rateA(98), 2, cat));
     expect(issues[2].perte?.localisation).toBe('brasD');
     expect(c.diseases!.map((d) => [d.phase, d.echecsDePerte])).toEqual([['sequelle', undefined], ['active', 3]]);
   });

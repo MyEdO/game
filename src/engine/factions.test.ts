@@ -35,7 +35,7 @@ const CARTE: CarteTenue = {
   }],
 };
 
-const MONDE: MondeEnLecture = { worldMap: CARTE, compagnies: [], tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, attitudes: {}, cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null, ravitaillementEchange: {}, mecenes: {}, enInterlude: false, contenanceAFlot: 0, blocus: {}, jungle: {}, faveursDues: [], continentDe: () => undefined, entreprises: {}, detenteursDuGrief: () => [], membresVivants: () => 0, valeurDeLaFaction: () => 0, villeDuLieu: () => undefined };
+const MONDE: MondeEnLecture = { worldMap: CARTE, compagnies: [], tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, attitudes: {}, cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null, ravitaillementEchange: {}, mecenes: {}, enInterlude: false, rangeesTirees: [], contenanceAFlot: 0, blocus: {}, jungle: {}, faveursDues: [], continentDe: () => undefined, entreprises: {}, detenteursDuGrief: () => [], membresVivants: () => 0, valeurDeLaFaction: () => 0, villeDuLieu: () => undefined };
 
 describe('`factionsPresentes` — les présences déclarées du nœud désigné, lui seul', () => {
   it('le lieu rend ses présences, l’établissement les siennes', () => {
@@ -50,6 +50,11 @@ describe('`factionsPresentes` — les présences déclarées du nœud désigné,
 });
 
 describe('`factionsPresentes` — les factions des compagnies posées au nœud exact s’ajoutent aux présences déclarées (#5474)', () => {
+  it('une compagnie cachée ne s’y voit pas (MyEdO/game#7467)', () => {
+    const monde = { ...MONDE, compagnies: [{ id: 'c1', position: { lieu: BOURG }, faction: CONFRERIE, cachee: true as const }] };
+    expect(factionsPresentes(monde, { lieu: BOURG })).toEqual([GUILDE]);
+  });
+
   const avec = (...compagnies: Omit<MondeEnLecture['compagnies'][number], 'id'>[]) => ({ ...MONDE, compagnies: compagnies.map((c, i) => ({ id: `compagnie-${i}`, ...c })) });
 
   it('les présences déclarées, puis les factions des compagnies posées, dans leur ordre', () => {

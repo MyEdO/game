@@ -68,6 +68,8 @@ describe('le combat d’une rencontre, capacité commune (#5200)', () => {
     expect(issue.pas.some((p) => p.coups.length > 0), 'aucun coup relevé').toBe(true);
     expect(issue.pas.flatMap((p) => p['journal.lignes']).length, 'aucune ligne de journal relevée').toBeGreaterThan(0);
     expect(issue.groupe.map((c) => c.id)).toEqual(['h1', 'h2']);
+    expect(issue.journal.map((l) => l.de === 'journal' && l.entree), 'le bilan du combat, écrit au journal de la partie (MyEdO/game#7558)')
+      .toContainEqual(expect.objectContaining({ sorte: 'jalon', jalon: expect.objectContaining({ flux: 'combat', moment: 'bilan', issue: issue.issue }) }));
   });
 
   it('l’arène porte le parcours du PNJ de carrière (`carrieres`) sur son entité', () => {
@@ -337,7 +339,7 @@ describe('le combat de « La salle et le réduit » joué par `jouerLeCombat`, �
       { issue: 'victoire', pas: 17, vidages: [1, 71, 1] },
       { issue: 'victoire', pas: 20, vidages: [1, 83, 1] },
       { issue: 'victoire', pas: 14, vidages: [1, 56, 1] },
-      { issue: 'victoire', pas: 7, vidages: [1, 25, 1] },
+      { issue: 'victoire', pas: 8, vidages: [1, 27, 1] },
       { issue: 'victoire', pas: 26, vidages: [1, 105, 1] },
     ]);
   });
@@ -391,7 +393,7 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
 describe('bilanDesCombats', () => {
   it('compte les issues, et par camp les engagés, ceux hors de combat vivants et les morts, sommés sur les combats (#6546)', () => {
     const issueDe = (issue: IssueDuCombat['issue'], combattants: Combatant[]): IssueDuCombat =>
-      ({ issue, pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants });
+      ({ issue, pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants, journal: [] });
     const debout = (kind: Combatant['kind']) => combattantDeTest({ kind });
     const mort = (kind: Combatant['kind']) => combattantDeTest({ kind, dead: true });
     const sorti = (kind: Combatant['kind']) => combattantDeTest({ kind, outOfRencontre: true });

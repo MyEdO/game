@@ -68,8 +68,8 @@ interface Fixture { patch: Partial<Jeu> | (() => Partial<Jeu>); flux: readonly J
 
 /** Les modales du registre qui déclarent un flux de jet (`ModalDef.flux`) : leur état, le dé tombé. */
 const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
-  manoeuvreDuNavire: { patch: { pendingShipManeuver: { shipId: 'nef', turnSteps: 0, moraleScore: 0, participants: [{ id: H.id, roleId: 'timonier', essential: true, navigation: { id: 'navigation' }, result: jet(40, 45) }] } }, flux: ['manoeuvreDuNavire'] },
-  tirDeBatterie: { patch: { pendingShipBattery: { shipId: 'nef', targetId: 'autre', side: 'babord', moraleScore: 0, participants: [{ id: H.id, roleId: 'capitaine', essential: false, navigation: { id: 'navigation' }, result: jet(40, 45) }] } }, flux: ['tirDeBatterie'] },
+  manoeuvreDuNavire: { patch: { pendingShipManeuver: { shipId: 'nef', turnSteps: 0, participants: [{ id: H.id, roleId: 'timonier', essential: true, navigation: { id: 'navigation' }, result: jet(40, 45) }] } }, flux: ['manoeuvreDuNavire'] },
+  tirDeBatterie: { patch: { pendingShipBattery: { shipId: 'nef', targetId: 'autre', side: 'babord', participants: [{ id: H.id, roleId: 'capitaine', essential: false, navigation: { id: 'navigation' }, result: jet(40, 45) }] } }, flux: ['tirDeBatterie'] },
   chansonDeMarin: { patch: { pendingShanty: { shipId: 'nef', singerId: H.id, shantyId: 'x', result: jet(40, 45) } }, flux: ['chansonDeMarin'] },
   infirmerie: {
     patch: {
@@ -256,7 +256,7 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
     expect(vue.lignes[1]).toMatchObject({ etat: 'revele', jet: { verdict: 'reussite', forcee: true } });
   });
 
-  it('le jet critique : la seule Incantation Critique d’un Sort et la Focalisation critique non forcée, jamais un autre flux', () => {
+  it('le jet critique : la seule Incantation Critique d’un Sort et la Focalisation critique, dé choisi compris (LDB 17 l.68), jamais un autre flux', () => {
     const critiqueDe = (l: LigneDeJet) => (l.genre === 'test' ? l.jet?.critique : undefined);
     const sorts = collectionDuCatalogue('spells', CATALOGUE);
     const sort = sorts.find((x) => !castInfoIsPrayer(x))!;
@@ -274,7 +274,7 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
     expect({
       sortCritique: incantation(sort.id, true), sortNonCritique: incantation(sort.id, false), priereAuDouble: incantation(priere.id, true),
       focalisation: cascadeJetee(etape('focalisation')), focalisationForcee: cascadeJetee(etape('focalisation', true)), autreEtape: cascadeJetee(etape('testDeclenche')),
-    }).toEqual({ sortCritique: true, sortNonCritique: undefined, priereAuDouble: undefined, focalisation: true, focalisationForcee: undefined, autreEtape: undefined });
+    }).toEqual({ sortCritique: true, sortNonCritique: undefined, priereAuDouble: undefined, focalisation: true, focalisationForcee: true, autreEtape: undefined });
   });
 
   it('le jet figé d’un Test opposé reste à lancer, sans gagnante ni DR net, tant que la réponse n’est pas jetée', () => {

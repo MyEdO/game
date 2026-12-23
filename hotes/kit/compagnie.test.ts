@@ -1,0 +1,104 @@
+// @vitest-environment jsdom
+/** La compagnie à composer : d'où viennent les recrues, ceux de la salle et les gestes du visé, la campagne à lancer, le
+ *  groupe et ses places libres. MyEdO/game#7160, #4411 */
+import { expect, it } from 'vitest';
+import type { Entite } from '../../src/hote/elements';
+import { bouton, choix, entite, jauge, ligne, portrait } from '../godot/cibles/propositions/sources/maquettes/elements';
+import { jeuDuClic, type DessinsDeLHote } from './elements';
+import { monterLeGabarit } from './gabarits';
+
+const dessins: DessinsDeLHote = {
+  icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id) => `<i class="portrait" data-qui="${id}"></i>`,
+  motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
+};
+type Zones = Parameters<typeof monterLeGabarit<'gestion'>>[1];
+
+const PLEIN = 'Le groupe est plein.';
+const pretire = (id: string, refus: string | null = null): Entite => entite(`pretire/${id}`, id, [ligne('fiche', 'Humaine · Sorcière'), bouton(`recruter/${id}`, 'Recruter', { type: 'recruterLePretire', args: [id] }, false, refus)]);
+const ZONES: Zones = {
+  'groupe.titre': [entite('compagnie', 'La Compagnie', [ligne('sous', 'Composer le groupe'), { ...jauge('places', 'Places', 2, 4), texte: '2 sur 4' }])],
+  'groupe.coeur': [], 'groupe.avis': [], 'groupe.candidats': [], 'salon.sieges': [],
+  'groupe.gestes': [bouton('creation', 'Créer un personnage', { creation: { geste: 'ouvrir', args: [] } })],
+  'groupe.import': [bouton('importer', 'Importer un personnage…', { roster: { importer: true } })],
+  'groupe.pretires': ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => pretire(id)),
+  'groupe.roster': [entite('roster/astrid', 'Astrid', [bouton('recruter/astrid', 'Recruter', { roster: { recruter: 'astrid' } }), bouton('retirer/astrid', 'Supprimer', { roster: { retirer: 'astrid' } })])],
+  'groupe.campagnes': [
+    { ...entite('campagne/ennemi', 'L’Ennemi Intérieur', [ligne('desc', 'Une place pour Altdorf.'), bouton('lancer/ennemi', 'Lancer', { lancer: 'ennemi' })]), page: entite('affiche/ennemi', 'L’Ennemi Intérieur', [ligne('sur', 'On recherche'), ligne('chapitre', 'Chapitre 1')]) },
+    entite('campagne/arene', 'L’Arène', [ligne('desc', 'Du sable et du sang.'), bouton('lancer/arene', 'Lancer', { lancer: 'arene' }, false, 'Il faut un héros.')]),
+  ],
+  'groupe.heros': [
+    entite('heros/bjorn', 'Bjorn', [portrait('bjorn'), ligne('carriere', 'Chasseur'), bouton('renvoyer/bjorn', 'Renvoyer', { type: 'renvoyer', args: ['bjorn'] })]),
+    entite('heros/mira', 'Mira', [ligne('carriere', 'Éclaireuse')]),
+  ],
+};
+const poser = (zones: Partial<Zones> = {}, o: Parameters<typeof monterLeGabarit<'gestion'>>[3] = {}) => {
+  document.body.innerHTML = monterLeGabarit('gestion', { ...ZONES, ...zones }, dessins, o);
+  return document.body;
+};
+const attributs = (page: HTMLElement, a: string) => [...page.querySelectorAll(`[${a}]`)].map((e) => e.getAttribute(a));
+const visees = (page: HTMLElement) => [...page.querySelectorAll('[data-recrue][aria-pressed="true"]')].map((e) => e.getAttribute('data-recrue'));
+
+it('un onglet par provenance qui a des recrues, aucun quand une seule en a', () => {
+  expect(attributs(poser(), 'data-provenance')).toEqual(['groupe.pretires', 'groupe.roster']);
+  expect(poser().querySelector('.recruter .glose')!.textContent).toBe('5 voyageurs dans la salle, sur 7');
+  expect(attributs(poser({ 'groupe.candidats': [entite('candidat/kurt', 'Kurt', [])] }), 'data-provenance')).toHaveLength(3);
+  expect(attributs(poser({ 'groupe.roster': [] }), 'data-provenance')).toEqual([]);
+  expect(attributs(poser({}, { provenance: 'groupe.roster' }), 'data-recrue')).toEqual(['roster/astrid']);
+});
+
+it('la salle montre cinq recrues ; ses flèches en font le tour, fermées quand toutes y tiennent', () => {
+  const page = poser();
+  expect(attributs(page, 'data-recrue')).toEqual(['pretire/a', 'pretire/b', 'pretire/c', 'pretire/d', 'pretire/e']);
+  expect(attributs(page, 'data-tour-de-salle')).toEqual(['1', '1']);
+  expect(attributs(poser({}, { tour: 1 }), 'data-recrue')).toEqual(['pretire/f', 'pretire/g']);
+  const fleches = poser({}, { provenance: 'groupe.roster' }).querySelectorAll<HTMLButtonElement>('[data-tour-de-salle]');
+  expect([...fleches].map((f) => f.disabled)).toEqual([true, true]);
+});
+
+it('seule la recrue visée porte ses gestes ; celle du milieu l’est d’abord', () => {
+  expect(visees(poser())).toEqual(['pretire/c']);
+  const page = poser({}, { recrue: 'pretire/a' });
+  expect(visees(page)).toEqual(['pretire/a']);
+  expect(jeuDuClic(page.querySelector('.gestes-de-la-recrue .plaque'))).toEqual({ type: 'recruterLePretire', args: ['a'] });
+  expect(page.querySelectorAll('.gestes-de-la-recrue')).toHaveLength(1);
+  const roster = poser({}, { provenance: 'groupe.roster' });
+  expect(jeuDuClic(roster.querySelector('.gestes-de-la-recrue [data-id="retirer/astrid"]'))).toEqual({ roster: { retirer: 'astrid' } });
+  expect(roster.querySelectorAll('button button')).toHaveLength(0);
+});
+
+it('un groupe plein ferme « Recruter » et dit pourquoi au survol', () => {
+  const recruter = poser({ 'groupe.pretires': [pretire('a', PLEIN)] }).querySelector<HTMLButtonElement>('.gestes-de-la-recrue .plaque')!;
+  expect([recruter.disabled, recruter.dataset.bulle, jeuDuClic(recruter)]).toEqual([true, PLEIN, null]);
+});
+
+it('l’affiche porte la campagne choisie et son lancement, les autres se choisissent à leur avis', () => {
+  const page = poser();
+  expect(page.querySelector('.affiche-de-campagne')!.textContent).toContain('Chapitre 1');
+  expect(jeuDuClic(page.querySelector('.affiche-de-campagne .plaque'))).toEqual({ lancer: 'ennemi' });
+  expect(attributs(page, 'data-campagne')).toEqual(['campagne/arene']);
+  expect(page.querySelector<HTMLElement>('[data-campagne]')!.dataset.bulle).toBe('Du sable et du sang.');
+  const arene = poser({}, { campagne: 'campagne/arene' });
+  expect(attributs(arene, 'data-campagne')).toEqual(['campagne/ennemi']);
+  expect(arene.querySelector<HTMLElement>('.affiche-de-campagne .plaque')!.dataset.bulle).toBe('Il faut un héros.');
+});
+
+it('au bandeau, chaque héros ses gestes, puis les places libres : la première dit que le groupe peut partir', () => {
+  const page = poser(), cases = [...page.querySelectorAll('.case-du-heros')];
+  expect(cases.map((c) => c.querySelector('.nom-propre')!.textContent)).toEqual(['Bjorn', 'Mira', 'Place libre', 'Place libre']);
+  expect(jeuDuClic(cases[0].querySelector('.gestes-de-la-case button'))).toEqual({ type: 'renvoyer', args: ['bjorn'] });
+  expect(cases.map((c) => c.textContent!.includes('Le groupe peut partir à deux.'))).toEqual([false, false, true, false]);
+  expect(poser({}, { campagne: 'campagne/arene' }).textContent).not.toContain('peut partir');
+});
+
+it('en ligne, une place libre choisit son siège', () => {
+  const siege = choix('emplacement/2', 'Aventurier 3', [bouton('emplacement/2/0', 'Vous', { type: 'affecterLEmplacementAuSiege', args: [2, 0] }, true), bouton('emplacement/2/1', 'Lena', { type: 'affecterLEmplacementAuSiege', args: [2, 1] })]);
+  const valeurs = poser({ 'salon.sieges': [siege] }).querySelectorAll('.siege .segments>button');
+  expect([...valeurs].map((v) => v.textContent)).toEqual(['Vous', 'Lena']);
+  expect(jeuDuClic(valeurs[1])).toEqual({ type: 'affecterLEmplacementAuSiege', args: [2, 1] });
+});
+
+it('la croix ne se pose que si la page a de quoi fermer ; les refus de la partie se lisent sous Recruter', () => {
+  expect(poser().querySelector('[data-a="fermer-panneau"]')).toBeNull();
+  expect(poser({}, { fermer: true }).querySelector('[data-a="fermer-panneau"]')).not.toBeNull();
+  expect(poser({ 'groupe.avis': [ligne('refus', 'Le fichier ne se lit pas.')] }).querySelector('.recruter')!.textContent).toContain('Le fichier ne se lit pas.');
+});

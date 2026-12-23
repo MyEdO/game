@@ -1,6 +1,6 @@
 """Données de l'atelier (#4335) : un GLB par décor `enclume`, `foyer-de-forge`, `cuve-brasserie`, `marmite`,
-`roue-dentee`, `scie-chevalet`, `rack-armes` et `rack-lances` de `src/data/props.json`, bâti dans l'enveloppe convexe
-des primitives de sa recette (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune en
+`roue-dentee`, `scie-chevalet`, `rack-armes`, `rack-lances` et `wagonnet-de-mine` de `src/data/props.json`, bâti
+dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune en
 fraction de la primitive qui la porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, le front
 de la recette vers -y, z vers le haut) ; un azimut est un angle en degrés dans le plan du sol, de +x vers +y.
 
@@ -29,6 +29,9 @@ de la recette vers -y, z vers le haut) ; un azimut est un angle en degrés dans 
 - `rack-lances` : deux joues à deux montants et deux traverses ; la tablette, deux planches ; la lisse chevillée aux
   joues, un tasseau par lance ; quatre lances penchées, le talon sur la tablette, la hampe au tasseau, la douille et le
   fer en feuille.
+- `wagonnet-de-mine` : une caisse de planches couchées, ses cornières et les deux ceintures de fer de la recette ; un
+  châssis de deux longerons sur les paliers de deux essieux ; quatre roues de fer à boudin ; un anneau d'attelage ; les
+  deux rails de la recette sur trois traverses ; le charbon comble la caisse, des blocs dessus.
 
 Partie émissive : le nœud `emet` (`NOEUD_EMISSIF` de `gabarit.py`) du foyer et de la marmite porte le lit de braises et
 ses charbons, à l'aplomb du centre de la primitive `emet` de la recette.
@@ -65,13 +68,14 @@ MATERIAUX = {
     "scie-chevalet": {**BOIS, **ECORCE, **ACIER},
     "rack-armes": {**BOIS, **FER, **ACIER},
     "rack-lances": {**BOIS, **FER, **ACIER},
+    "wagonnet-de-mine": {**BOIS, **FER, "charbon": ("corps", "ombre")},
 }
 
 BUDGET_TRIANGLES = {"enclume": 700, "foyer-de-forge": 5400, "cuve-brasserie": 2400, "marmite": 2500,
-                    "roue-dentee": 2600, "scie-chevalet": 900, "rack-armes": 1100, "rack-lances": 1700}
+                    "roue-dentee": 2600, "scie-chevalet": 900, "rack-armes": 1100, "rack-lances": 1700, "wagonnet-de-mine": 3400}
 
 ANGLE_LISSE = {"bois": 40, "ecorce": 40, "fer": 35, "acier": 30, "pierre": 30, "cuir": 40, "eau": 30, "corde": 50,
-               "os": 45, "laiton": 35, "emet": 25}
+               "os": 45, "laiton": 35, "emet": 25, "charbon": 5}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : la pierre, l'acier et les
 braises restent facettés, une pièce tournée est ronde."""
 
@@ -363,4 +367,23 @@ PRESENTOIR = {
                           (-0.3, 0.1), (-0.7, 0.27), (-0.78, 0.45), (-0.4, 0.74)),
               "epaisseur": 0.22, "biseau": 0.6, "douille": (0.35, 0.14, 0.92), "cone": ((0.0, 1.0), (1.0, 0.55)),
               "tasseau": (2.4, 0.75)},
+}
+
+# Wagonnet de mine : rangs de la caisse, des ceintures, du charbon, des roues et des rails dans la recette. `parement` de
+# la caisse (part de ses demi-côtés) ; en fractions de sa largeur : épaisseur d'une `planche`, largeur et épaisseur d'une
+# `corniere`, largeur et hauteur d'un des `longerons`, leur écart à l'axe (`voie`), rayon et fer de l'`anneau` ; `palier` :
+# sa demi-épaisseur (en demi-largeurs d'un longeron). `bords` : planches d'un bord (`geometrie.bordage`). `roue` : rayon de
+# l'essieu (fraction du sien), ses côtés, son profil à boudin, du dehors au dedans (`geometrie.tournee`). `traverse` :
+# demi-largeur (fraction de la largeur de la caisse), hauteur (part de celle d'un rail) ; `traverses` : leurs places (parts
+# de la demi-longueur d'un rail). `comble` : le charbon, des sections du dessous au dessus (hauteur depuis le milieu de sa
+# boîte et part de ses demi-côtés, coins abattus) ; `semis` : part de ses demi-côtés où tombent ses `blocs`
+# (`geometrie.charbons`).
+WAGONNET = {
+    "caisse": 0, "ceintures": (1, 2), "charbon": 3, "roues": (4, 5, 6, 7), "rails": (8, 9), "cotes": 7,
+    "parement": 0.94, "planche": 0.055, "corniere": (0.11, 0.016), "longerons": (0.10, 0.07), "voie": 0.26, "palier": 0.8,
+    "anneau": (0.055, 0.02), "bords": {"planches": 3, "ecart": 0.10, "jour": 0.004, "bout": (0.0, 0.004)},
+    "roue": (0.22, 14, ((0.0, 0.30), (0.08, 0.34), (0.10, 0.84), (0.62, 0.86), (0.68, 1.0), (0.92, 1.0), (1.0, 0.90))),
+    "traverse": (0.09, 0.8), "traverses": (-0.8, 0.0, 0.8),
+    "comble": ((-0.95, 0.98, 0.10), (-0.10, 0.98, 0.10), (0.30, 0.62, 0.20)), "semis": 0.62,
+    "blocs": {"charbons": 46, "grosseur": (0.05, 0.13), **CHARBON},
 }

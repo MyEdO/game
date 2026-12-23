@@ -88,7 +88,7 @@ describe('effets onHit des manœuvres de zone/action (data) — appliqués par l
     expect(empetre(foe)?.escapeStrength).toBe(jab.characteristics.force);
   });
 
-  it('Regard pétrifiant → Sonné échelonné sur la marge (1 par 2 DR, via valuePerSL ← ctx.sl)', () => {
+  it('Regard pétrifiant → Sonné échelonné sur la marge (1 par 2 DR, via valuePerSL ← ctx.issue)', () => {
     const basilic = mk({ traits: [{ id: 'regard-petrifiant', value: 0 }] }); const foe = mk({ id: 'f' });
     fire('regard', basilic, foe, 4); // marge 4 → floor(4/2) = 2 Sonné
     expect(foe.conditions.find((c) => c.id === 'sonne')?.value).toBe(2);

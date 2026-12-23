@@ -367,9 +367,9 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
     banc.getState().jetLancer('manoeuvreDuNavire', 'helm'); // le PJ lance SON rôle (interactif)
     expect(banc.getState().pendingShipManeuver!.participants.every((x) => x.result)).toBe(true);
     expect(banc.getState().facing.ship).toBe('N'); // cap encore intact : application différée à la confirmation
-    const { participants, essentialRoleId, moraleScore, undercrew, extraDR } = banc.getState().pendingShipManeuver!;
+    const { participants, essentialRoleId, undercrew, extraDR } = banc.getState().pendingShipManeuver!;
     const { catalogue } = banc.getState();
-    const { dr, success } = deriveManeuverFromCrew(ship(), maneuverCrewTotal(participants, essentialRoleId, moraleScore, undercrew, extraDR, catalogue), 'maritime', catalogue);
+    const { dr, success } = deriveManeuverFromCrew(ship(), maneuverCrewTotal(participants, essentialRoleId, undercrew, extraDR), 'maritime', catalogue);
     banc.getState().jetValider('manoeuvreDuNavire');
     const st = banc.getState();
     expect(st.pendingShipManeuver).toBeNull();
@@ -403,8 +403,8 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
     banc.getState().jetLancer('manoeuvreDuNavire', 'helm');
     const p = banc.getState().pendingShipManeuver!;
     const helmSl = jete(p.participants.find((x) => x.id === 'helm')!.result).sl;
-    const plats = maneuverCrewTotal([], p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR, banc.getState().catalogue);
-    expect(maneuverCrewTotal(p.participants, p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR, banc.getState().catalogue)).toBe(helmSl + plats);
+    const plats = maneuverCrewTotal([], p.essentialRoleId, p.undercrew, p.extraDR);
+    expect(maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR)).toBe(helmSl + plats);
   });
 
   it('rôle non tentable : ni jet, ni Résilience, ni Chance — aucun tirage consommé (LDB 09 l.30 ; #2588 Q1)', () => {
@@ -458,7 +458,7 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
       expect(p.extraDR).toBe(3); // openCrewTestPending : SEUL site d'addition du mod
       banc.getState().jetLancer('manoeuvreDuNavire', 'helm');
       const rolled = banc.getState().pendingShipManeuver!;
-      const total = maneuverCrewTotal(rolled.participants, rolled.essentialRoleId, rolled.moraleScore, rolled.undercrew, rolled.extraDR, banc.getState().catalogue);
+      const total = maneuverCrewTotal(rolled.participants, rolled.essentialRoleId, rolled.undercrew, rolled.extraDR);
       const shipC = banc.getState().battle!.combatants.find((c) => c.id === 'ship')!;
       const params = shipManeuverParams(shipC, 'maritime', banc.getState().catalogue); // n'a jamais lu le mod `testType` (test précédent)
       const result = deriveManeuverFromCrew(shipC, total, 'maritime', banc.getState().catalogue);

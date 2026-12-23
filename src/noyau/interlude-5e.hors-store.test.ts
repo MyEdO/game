@@ -257,7 +257,7 @@ describe('Raise Reputation, sans Test : la dépense dite par son fait d’argent
       pratiquer(banc.getState, lui(banc).id, 'fx-reputation');
       expect(journal).toEqual([
         entreeDeFait(lui(banc), faitDArgent(lui(banc), -40), { entite: { kind: 'activite', id: 'fx-reputation' } }),
-        { sorte: 'differe', echeance: 'cloture', fait: { genre: 'effet', cible: lui(banc).id, camp: 'groupe', op: { op: 'statusMod', amount: 1 }, valeur: 1 }, nom: nomDe(lui(banc)) },
+        { sorte: 'differe', echeance: 'cloture', fait: { genre: 'effet', cible: lui(banc).id, camp: 'groupe', op: { op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }, valeur: 1 }, nom: nomDe(lui(banc)) },
       ]);
     });
   });

@@ -527,6 +527,8 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
   it('Scène de Round : ses postés hors d’état de la tenter → refus nommé (Motivation)', () => {
     start({ situations: [['motivation']] }, groupeDeBataille(), { interludeLeft: 0 });
     const [a, b] = banc.getState().party;
+    const cible = () => batailleEnVue(banc.getState())!.scenes[0].postes!.find((p) => p.id === a.id)!.test?.cible;
+    expect(cible(), 'le Test que chacun y ferait').toBeGreaterThan(0);
     poster('motivation', a.id, b.id);
     banc.setState({ party: banc.getState().party.map(ko) });
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
@@ -1388,6 +1390,11 @@ describe('Test spectaculaire, avancement & issue (l.120/124)', () => {
     expect({ allie: armyMight(mb.allie), ennemi: armyMight(mb.ennemi) }).toEqual({ allie: 60 - 9, ennemi: 40 - 13 });
     expect(mb.awaitingNext).toBe(true);
     expect(mb.round).toBe(1);
+    const vue = batailleEnVue(banc.getState())!;
+    expect(vue.armees.map((a) => a.choc), 'chaque Test se lit à la Puissance d’avant le choc').toEqual([
+      { puissance: 60, bonus: 0, jet: 34, dr: 3, reussi: true, ote: 13 }, { puissance: 40, bonus: 0, jet: 55, dr: -1, reussi: false, ote: 9 },
+    ]);
+    expect(vue.gestes[0].heros, 'le Rassemblement nomme qui le tente').toBe(banc.getState().party[0].id);
   });
 
   it('l’armée alliée jette sous sa préparation, celle du Discours inspirant au premier Round seul (l.71, l.81)', () => {
@@ -1413,6 +1420,7 @@ describe('Test spectaculaire, avancement & issue (l.120/124)', () => {
     const mb = mbState();
     expect(mb.round).toBe(2);
     expect(mb.awaitingNext).toBe(false);
+    expect(batailleEnVue(banc.getState())!.armees.map((a) => a.choc)).toEqual([null, null]);
     expect(mb.resolvedScenes).toEqual([]);
     expect(mb.actedHeroes).toEqual([]);
     expect(mb.situation).toEqual(['ligne-de-mire']);

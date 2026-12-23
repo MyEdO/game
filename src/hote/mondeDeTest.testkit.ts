@@ -13,8 +13,8 @@ const factionDeTest = (id: string) => idDeFixtureSousCatalogue('faction', id, un
 const GUILDE = factionDeTest('guilde-de-fixture');
 const LIGUE = factionDeTest('ligue-de-fixture');
 const ORDRE = factionDeTest('ordre-de-fixture');
-/** Un lieu du plan mis en page, sans symbole, cartouche, nom posé, tenant ni établissement sauf `marque`. */
-const lieu = (id: string, nom: string, x: number, y: number, marque: Partial<Lieu> = {}): Lieu => ({ id, nom, x, y, ici: false, etiquette: null, apparition: null, tenant: null, etablissements: [], ...marque });
+/** Un lieu du plan mis en page, sans symbole, cartouche, nom posé, tenant, établissement ni dessin sauf `marque`. */
+const lieu = (id: string, nom: string, x: number, y: number, marque: Partial<Lieu> = {}): Lieu => ({ id, nom, x, y, ici: false, etiquette: null, apparition: null, tenant: null, etablissements: [], icone: null, ...marque });
 /** Un lac et deux poses au décor, la seconde à demi-échelle et en miroir ; cinq lieux sur trois niveaux de zoom : le
  *  bourg nommé à droite dès le premier, tenu par la guilde, son auberge et sa taverne ; le gué jamais nommé ; la tour
  *  sous son symbole, nommée dessous en cartouche de ville au deuxième, tenue par l'ordre, qui n'a aucune compagnie ; le

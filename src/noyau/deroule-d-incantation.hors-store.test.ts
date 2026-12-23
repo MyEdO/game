@@ -47,6 +47,7 @@ const SP = 'sp-de-test';
 const SF = 'sf-de-test';
 const SB = 'sb-de-test';
 const P = 'p-de-test';
+const PP = 'pp-de-test';
 
 const FORCE: Sort['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 30 }] } };
 const RIEN: Sort['effects'] = { kind: 'sequence', etapes: [] };
@@ -77,6 +78,10 @@ const CAT = catalogueDeTest({
   'localisation.json': LOCALISATION_DU_COMBAT,
   'etats.json': [...ETATS_DU_COMBAT, { id: 'a-terre', type: 'etats', label: 'À terre', marqueCouleur: '#6a6a90', source: SOURCE }],
   'stakes.json': [enjeu('colere-des-dieux', 'combat'), enjeu('incantation-imparfaite-table', 'combat'), enjeu('focalisation-test', 'flux')],
+  'miscast.json': (['mineure', 'majeure', 'colere'] as const).map((gravite) => ({
+    id: `miscast-${gravite}`, type: 'miscast', label: gravite, gravite, die: { n: 1, sides: 100 }, source: SOURCE,
+    entries: [{ id: `${gravite}-de-test`, label: gravite, min: 1, max: null }],
+  })),
   'talents.json': [
     talent(LANCEUR, { castingKind: 'arcane' }),
     talent(DICTION, { castNoMiscastOnDouble: true }),
@@ -101,6 +106,7 @@ const CAT = catalogueDeTest({
     sort(SF, { domainId: { id: FEU } as never }),
     projectile(SB, { breathAttack: true }),
     sort(P, { family: 'invocation', ecole: 'Invocation' }),
+    projectile(PP, { family: 'invocation', ecole: 'Invocation', damage: 4 }),
   ],
 });
 
@@ -269,6 +275,16 @@ describe('Colère des dieux (LDB 40 l.36, l.46)', () => {
   });
 });
 
+describe('Maladresse d’une Prière (LDB 40 l.46)', () => {
+  it.each([[P, false], [PP, true]] as const)('C7b : %s, Projectile magique %s : la Colère des dieux', (sort, missile) => {
+    const H = pion('h', 'heros', 0, [LANCEUR]);
+    const X = pion('e', 'ennemi', 5);
+    combat([H, X]);
+    valider(H, X, sort, jet({ cast: false, roll: 99, sl: -2, isFumble: true }), { missile });
+    expect(get().pendingCascade?.participants.flatMap((p) => (p.incantationImparfaite ? [p.incantationImparfaite.severity] : []))).toEqual(['colere']);
+  });
+});
+
 describe('Vents convergents (LDB 46 l.123-125 ; LDB 14 l.219)', () => {
   /** H puis A lancent SF sur le même ennemi au même Round : la tranche du second. */
   const secondLancer = (a: Partial<Combatant> = {}): { tranche: EntreeDuJournal[]; A: Combatant; X: Combatant } => {
@@ -362,7 +378,7 @@ describe('Surincantation en Durée (LDB 47 l.28-31)', () => {
     const H = pion('h', 'heros', 0, [LANCEUR]);
     const A = pion('a', 'heros', 1);
     combat([H, A, pion('e', 'ennemi', 8)]);
-    const t = lancer(H, A, S, jet({ sl: 4, niRequired: 2 }), { overcast: { range: 0, zone: 0, duration: 1, targets: 0, damage: 0 } } as Partial<PendingCast>);
+    const t = lancer(H, A, S, jet({ sl: 4, niRequired: 2 }), { overcast: { range: 0, zone: 0, duration: 1, targets: 0, damage: 0, option: 0 } } as Partial<PendingCast>);
     expect(t).toEqual([INC(H, S, { id: 'lance', dr: 4 }), EFF(relu(A.id), S, { rounds: 6 })]);
   });
 });

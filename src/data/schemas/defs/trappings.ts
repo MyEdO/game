@@ -33,7 +33,7 @@ import {
   weaponRangeSpecSchema,
 } from '../grammaire/valeurs';
 import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
-import { DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest } from '../../../engine/flowCore';
+import { flowHasFreeAttack, flowHasTest } from '../../../engine/flowCore';
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
 import {
@@ -48,12 +48,13 @@ import {
 } from '../grammaire/mecanique';
 import {
   consequenceDeManiementSchema,
-  gibierSchema,
+  contreSchema,
   manieAussiSchema,
   penaliteDePortSchema,
   qualiteDObjetRefSchema,
   weaponSchema,
   type QualiteDObjetRef,
+  gibierSchema,
 } from '../grammaire/reference';
 import {
   affinerAvecCatalogues,
@@ -135,9 +136,9 @@ const effetsDObjetPorte = restreindreSousPortee(z.array(triggeredEffectSchema), 
   if (flowHasFreeAttack(flow)) return;
   const { trigger, optional } = effet;
   const avecFenetre = flowHasTest(flow);
-  if ((DECLENCHEURS_DE_L_HORLOGE as readonly unknown[]).includes(trigger)) {
+  if (trigger === 'onWake') {
     if (optional === true || avecFenetre)
-      return 'Une référence d’objet de campagne à l’horloge exige un flux exécutable sans fenêtre.';
+      return 'Une référence d’objet de campagne au réveil exige un flux exécutable sans fenêtre.';
     return;
   }
   if (trigger === 'onRoundEnd' && flow.kind !== 'test' && avecFenetre)
@@ -282,6 +283,8 @@ const doc = document(
     requiresMastery: z.boolean().optional(),
     /** AA 08 l.188 ; AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343 */
     manieAussi: manieAussiSchema.optional(),
+    /** EER 010 l.579 ; EER 093 l.33 */
+    contre: contreSchema.optional(),
     /** LDB 62 l.101 ; CRB 086 l.198 */
     reglesIgnorees: refs('regle', { min: 1 }).optional(),
     editionExclusive: z.literal(true).optional(),
@@ -388,6 +391,7 @@ const doc = document(
       label: 'Aussi maniée en',
       hint: 'Par Groupe d’arme dont la Spécialisation manie aussi l’arme : ses Atouts et Défauts, son DR, ses Dégâts, ses mains, à pied seulement',
     },
+    contre: { label: 'Contre un Groupe', hint: 'Atouts et Dégâts de l’arme quand sa cible appartient à l’un des Groupes visés' },
     reglesIgnorees: { label: 'Règles ignorées', hint: 'Règles chiffrées dont les lignes ne s’appliquent pas à l’arme' },
     editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source offre cet objet.' },
     prosthesisTraining: {

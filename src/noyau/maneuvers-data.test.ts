@@ -16,6 +16,7 @@ import { setDataset } from '../data/overrides';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { makeRNG } from '../engine/dice';
+import { issueDeMarge } from '../engine/issueDeTest';
 import { spellOps } from '../engine/flowCore';
 import { applyOps, cleDeDe } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -58,7 +59,7 @@ describe('manœuvres = donnée éditable (GameOp)', () => {
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 9, jambeG: 0, jambeD: 0 }, // PA 9
     });
     const { flow } = findManeuverById('etreinte-glaciale')!.effects![0];
-    applyOps(tank, spellOps(flow, 'target'), { auteurId: 'a', idNeuf: idsDeTest, rng: makeRNG(2), sl: 4, des: new Map([[cleDeDe(0, 'amount'), 6]]) });
+    applyOps(tank, spellOps(flow, 'target'), { auteurId: 'a', idNeuf: idsDeTest, rng: makeRNG(2), issue: issueDeMarge(4), des: new Map([[cleDeDe(0, 'amount'), 6]]) });
     expect(tank.wounds.current).toBe(30 - (6 + 4)); // BE 7, PA 9
   });
 

@@ -238,7 +238,7 @@ function critiqueDEquipageAuProjectile(marin: Combatant): { lieuDeTouche: HitLoc
   poser([mage, nav, marin]);
   const sort = findSpellById('carreau')!;
   const mres = evaluateMissile(mage, nav, sort, { cast: true, roll: 21, target: 90, sl: drFixe(4), isCritical: true, isFumble: false });
-  const coup: CoupDeTouche = { mode: 'projectile', touche: { casterId: mage.id, de: mage.id, targetId: nav.id, spell: sort, mres, zoneTalentMod: 0, critWound: true, overcastDamageSteps: 0, overcastDurationSteps: 0 } };
+  const coup: CoupDeTouche = { mode: 'projectile', touche: { casterId: mage.id, de: mage.id, targetId: nav.id, spell: sort, mres, zoneTalentMod: 0, critWound: true, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0 } };
   critiqueALEquipage(mage, nav, sort.label, coup);
   return { lieuDeTouche: mres.location };
 }

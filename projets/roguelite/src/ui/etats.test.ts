@@ -35,7 +35,7 @@ describe('la cause d’un État, telle que le noyau la donne', () => {
     h.c.activeEffects = [...(h.c.activeEffects ?? []), {
       label: 'Purifier la chair', duration: { scale: 'rounds', left: 1 },
       opsPerRound: [{ op: 'condition', id: { id: COND.inconscient } }],
-      source: { kind: 'colereDesDieux', id: 'colere-purifier-la-chair' },
+      source: { kind: 'imparfaite', id: 'colere-purifier-la-chair' },
     } as never];
     expect(causesDEtat(h.c, inconscient(h)).join(' ')).toContain('Purifier la chair');
   });

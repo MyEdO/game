@@ -348,7 +348,7 @@ describe('structures de la donnée — stock nominatif décroissant (#1463 L0)',
     // Nominatif : un `config` (`crew-morale.ts`) et un `record` enveloppé rendent LEURS clés,
     // pas seulement celles que la fabrique pose d'office.
     expect(Object.keys(DECLARES.find((d) => d.file === 'crew-morale.json')!.cles).sort()).toEqual(
-      expect.arrayContaining(['base', 'bands', 'factors']),
+      expect.arrayContaining(['circonstances', 'jauge', 'paies']),
     );
     expect(Object.keys(DECLARES.find((d) => d.file === 'sizes.json')!.cles).length).toBeGreaterThan(0);
   });
@@ -549,8 +549,8 @@ describe('la référence est ANCRÉE sur l’index des ids (contrats positifs)',
     expect(slotsDuParse({ brutParNom: new Map([[PAQUET_DE_TEST, paquetDeTest]]) }, DEFS)).toEqual(expect.arrayContaining([
       expect.objectContaining({
         dataset: PAQUET_DE_TEST,
-        path: 'scenes[].dialogues[].nodes[].choices[].flow.etapes[].effet.ops[].facteur.id',
-        type: 'manannFactor',
+        path: 'scenes[].dialogues[].nodes[].choices[].flow.etapes[].effet.ops[].jauge.id',
+        type: 'jauge',
       }),
     ]));
   });

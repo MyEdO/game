@@ -23,6 +23,7 @@ import {
   type Catalogue,
   type Combatant,
   type EntreeDuCoup,
+  type LigneDuJournal,
   type ResultatDeLAppel,
   type Scene,
   type EnnemiSansPosition,
@@ -68,6 +69,8 @@ export interface IssueDuCombat {
   /** L'état de chaque combattant de la bataille, tous camps, à son dernier relevé, hors de la vue du groupe : le compte
    *  rendu de la bataille, comme `groupe`, là où les pas sont sa vue. MyEdO/game#5794 */
   combattants: Combatant[];
+  /** Ce que les résultats relevés ont écrit au journal de la partie, celui du combat à part. MyEdO/game#7558 */
+  journal: LigneDuJournal[];
 }
 
 /** Le coup d'une `ChargeDAttaque` : une arme touche (`AttackResult.hit`) ; un sort à projectile touche
@@ -203,8 +206,8 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
 }
 
 /** Le relevé d'un combat sur `o` : `relever` verse chaque résultat reçu au relevé des pas (`releveDesPas`) et retient
- *  les combattants de la bataille à ce relevé ; `issue` rend l'`IssueDuCombat` de la rencontre arrêtée `rencontre`, ses
- *  pas relevés jusque-là, l'état de ces combattants cloné à l'issue, le groupe tel qu'il est parti en impasse. */
+ *  les combattants de la bataille à ce relevé et ce qui s'écrit au journal de la partie ; `issue` rend l'`IssueDuCombat`
+ *  de la rencontre arrêtée `rencontre`, ses pas relevés jusque-là, l'état de ces combattants cloné à l'issue, le groupe tel qu'il est parti en impasse. */
 export function releveDuCombat(o: PartieAuGroupe): {
   relever: (resultat: ResultatDeLAppel) => void;
   pas: Pas[];
@@ -213,16 +216,18 @@ export function releveDuCombat(o: PartieAuGroupe): {
   const groupe = structuredClone(o.partie.etat().party);
   const { relever, pas } = releveDesPas(o);
   let combattants: Combatant[] = [];
+  const journal: LigneDuJournal[] = [];
   function issue(r: RencontreClose): IssueDuCombat & RencontreClose;
   function issue(r: IssueDeRencontre): IssueDuCombat;
   function issue(r: IssueDeRencontre): IssueDuCombat {
     const etat = structuredClone(combattants);
-    if (r.issue === 'impasse') return { issue: r.issue, pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: etat };
-    return { ...r, pas, combattants: etat };
+    if (r.issue === 'impasse') return { issue: r.issue, pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: etat, journal };
+    return { ...r, pas, combattants: etat, journal };
   }
   return {
     relever: (res) => {
       relever(res);
+      journal.push(...res.journal.filter((l) => l.de === 'journal'));
       const b = o.partie.etat().battle;
       if (b) combattants = b.combatants;
     },

@@ -39,13 +39,13 @@ import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
 import type { EtatDeLEtablissement } from '../engine/croissances';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
-import { ligneeDeRegion, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
+import { ligneeDeRegion, villeDe, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { noeudDe } from '../engine/factions';
 import { compagnieParId, employeurDuGroupe } from './compagnies';
-import type { IdDeCompagnie } from './designations';
+import type { IdDeCompagnie, IdDeRoute } from './designations';
 import type { IdDeLieu, IdDEtablissement, IdDeRegion } from '../lib/idDeLieu';
 import { idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { tableTotale } from '../lib/tableTotale';
@@ -57,6 +57,7 @@ import { isTradeHubEntry } from '../engine/cargo';
 import type { RestPlaces } from './restFlow';
 import { catalogueDu } from '../engine/catalogueDu';
 import { evalCondition, objetsQuiCouvrent, refusDAcces, type ConditionCtx } from '../engine/flowCore';
+import { trouveDans } from '../engine/milieux';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
@@ -121,6 +122,8 @@ export interface MapPlace extends ChampsDAmarrage {
   /** Bande d'ambiance du hub de ce lieu (id du registre des fonds de l'hôte) — surcharge le défaut
    *  éventuel porté par le service (`lieux-services.json`, ex. auberge). Éditable dans `WorldMapEditor`. */
   backdrop?: z.output<typeof mapPlaceSchema>['backdrop'];
+  /** L'enceinte du lieu : la scène de son assaut. MyEdO/game#7566 */
+  assaut?: z.output<typeof mapPlaceSchema>['assaut'];
   /** Ce que le groupe voit et sait du lieu en y arrivant, lu à l'écran du lieu. */
   prose?: string;
   source?: SourceRef;
@@ -340,6 +343,10 @@ export function lieuDeLaScene(map: WorldMap | null | undefined, sceneId: string 
     || p.services?.some((sv) => sv.scene?.id === sceneId));
 }
 
+/** L'établissement dont `sceneId` est la scène (`PlaceService.scene`). */
+export const etablissementDeLaScene = (map: WorldMap | null | undefined, sceneId: string | undefined): PlaceService | undefined =>
+  sceneId === undefined ? undefined : map?.places.flatMap((p) => p.services ?? []).find((sv) => sv.scene?.id === sceneId);
+
 /** Écrit la carte de l'état par `ecrire`, et dans la même écriture les états qu'elle entraîne (`entraine`) : seul
  *  écrivain de la carte et des Entreprises, que ses nœuds portent ; sans carte, rien. */
 export const ecrireLaCarte = (get: Get, set: Set, ecrire: (carte: WorldMap) => WorldMap, entraine: Partial<Pick<EtatDeJeu, 'tenants' | 'compagnies' | 'entreprises'>> = {}): void => {
@@ -370,6 +377,12 @@ export function nomDuLieu(map: WorldMap | null | undefined, id: IdDeLieu) {
 
 /** Le lieu `id` de la carte `map` désigné au journal, nommé par `nomDuLieu`. */
 export const designeLeLieu = (map: WorldMap | null | undefined, id: IdDeLieu): Designe => ({ id, nom: nomDuLieu(map, id) });
+
+/** La route `id` de la carte de `s` désignée au journal : ses deux lieux. */
+export function designeLaRoute(s: { readonly worldMap: WorldMap | null }, id: IdDeRoute): readonly [Designe, Designe] {
+  const route = garanti(s.worldMap?.routes.find((x) => x.id === id), id, 'route désignée');
+  return [designeLeLieu(s.worldMap, route.a.id), designeLeLieu(s.worldMap, route.b.id)];
+}
 
 /** Le nom de la route `route` de la carte `map` : « Départ – Arrivée », chaque bout nommé par `nomDuLieu`. */
 export function nomDeLaRoute(map: WorldMap | null | undefined, route: Pick<MapRouteTrace, 'a' | 'b'>) {
@@ -456,14 +469,13 @@ export function lieuDuGroupe(s: EtatDuLieuDuGroupe, compagnie: IdDeCompagnie = s
 export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
 
 /** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon la route de
- *  son trajet, celui du groupe (`travelPlan`) ou celui d'une autre compagnie au tour de campagne
- *  (`TourDeCampagne.trajets`). MyEdO/game#5490, MyEdO/game#6501 */
+ *  son trajet, au tour de campagne (`TourDeCampagne.trajets`) ou celui du groupe hors tour (`travelPlan`). MyEdO/game#5490, MyEdO/game#6501 */
 export function ouSeTient(
   s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne'>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
 ): OuSurLaCarte | undefined {
   const lieu = compagnieParId(s, compagnie)?.position?.lieu;
   if (lieu) return { lieu };
-  const route = compagnie === s.compagnieDuGroupe ? s.travelPlan?.routeId : s.tourDeCampagne?.trajets[compagnie]?.route;
+  const route = s.tourDeCampagne?.trajets[compagnie]?.route ?? (compagnie === s.compagnieDuGroupe ? s.travelPlan?.routeId : undefined);
   return route === undefined ? undefined : { route };
 }
 
@@ -475,6 +487,10 @@ export function regionDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | 
   const id = noeud?.region?.id;
   return id === undefined ? undefined : carte.regions?.find((r) => r.id === id);
 }
+
+/** L'id de la ville du lieu `lieu` sur la carte `carte` (`villeDe`) ; `undefined` : il n'est dans aucune ville. */
+export const villeDuLieu = (carte: WorldMap | null | undefined, lieu: IdDeLieu): string | undefined =>
+  villeDe(carte?.regions ?? [], regionDe(carte, { lieu }))?.id;
 
 /** La région `region` puis ses régions parentes, de la plus interne à la plus large. */
 export function lignee(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): Region[] {
@@ -571,14 +587,6 @@ export function merChaudeSurLaRoute(carte: WorldMap | null | undefined, route: s
  *  VDM 12 l.147 ; MSRC 04 l.17 */
 export function milieuxDe(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): readonly string[] {
   return lignee(carte, region).find((r) => r.milieux !== undefined)?.milieux ?? [];
-}
-
-/** Un des milieux `demandes` se trouve-t-il dans les milieux `presents` : un milieu présent l'est, ou l'un de ses
- *  parents (`milieux.json`). VDM 12 l.147 ; MSRC 04 l.17 */
-export function trouveDans(presents: readonly string[], demandes: readonly string[], cat: Catalogue = catalogueDuProcessus()): boolean {
-  const englobes = (id: string | undefined): string[] => (id === undefined ? [] : [id, ...englobes(entreeDe('milieux', id, cat)?.parent?.id)]);
-  const trouves = new Set(presents.flatMap((m) => englobes(m)));
-  return demandes.some((m) => trouves.has(m));
 }
 
 /** `ou` est-il en ville sur la carte `carte` : les milieux de sa région (`regionDe`, `milieuxDe`) sont tous la ville ou
@@ -730,8 +738,9 @@ export const OFFRE_QUI_DEVELOPPE = 'developper';
  * duplication de vérité : chaque payload RÉFÉRENCE sa donnée d'origine (port, marché, offre de repos) ; il n'en est jamais
  * recopié une seconde source. Consommée par le hub de lieu, l'écran du lieu (`lieuEnVue`), le
  * repos (`reposDuLieu`), l'auberge (`recueillirLesRumeurs`), l'échoppe (`ouvrirLaBoutique`) et `validateScene`.
+ * `vue.affiches` : les primes du lieu, offertes par ses établissements qui les affichent (`offresDesMandats`).
  */
-export function placeServices(place: MapPlace, scene: Scene | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), vue: Pick<VueDuRavitaillement, 'niveauxEffectifs'> = {}): ResolvedPlaceService[] {
+export function placeServices(place: MapPlace, scene: Scene | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), vue: Pick<VueDuRavitaillement, 'niveauxEffectifs'> & { affiches?: () => readonly OffreDEtablissement[] } = {}): ResolvedPlaceService[] {
   const out: ResolvedPlaceService[] = [];
   const defs = cat['lieux-services.json'] ?? [];
   if (place.port) {
@@ -756,7 +765,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       hostLine: def?.hostLine,
       backdrop: def?.backdrop?.id,
       merchantArchetype: def?.merchantArchetype?.id,
-      offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def)],
+      offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def), ...(def?.affiche ? vue.affiches?.() ?? [] : [])],
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };

@@ -303,11 +303,11 @@ Multipliez le coût de base par point d'Encombrement par le nombre donné ci-des
 
 La quantité de matière exploitable potentielle sur un cadavre d'animal dépend de la taille de ce dernier.
 
-- 0 Inférieure à Moyenne 1 Enc
-- 0 Moyenne 2 Enc
-- 0 Grande 4 Enc
-- 0 Énorme 8 Enc
-- 0 Monstrueuse 16 Enc
+- Inférieure à Moyenne 1 Enc
+- Moyenne 2 Enc
+- Grande 4 Enc
+- Énorme 8 Enc
+- Monstrueuse 16 Enc
 
 ### **Quelles pièces ?**
 

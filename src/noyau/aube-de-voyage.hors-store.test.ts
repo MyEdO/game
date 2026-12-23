@@ -8,6 +8,7 @@ import { currentSeason, type Season } from '../engine/travelStages';
 import { garanti } from '../lib/garanti';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
 import { carteDeMer } from './carteDeMer.testkit';
@@ -35,7 +36,7 @@ function aQuai(saison: Season = 'ete', carte: WorldMap = carteDeMer): void {
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null, worldMap: carte, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null, pendingRest: null,
     pendingCascade: null, suspendedCascades: [], gameTime: unJourDe(saison), lastUpkeepDay: 0, journal: [],
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 15 }], daysToEvent: 5 },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }], daysToEvent: 5 },
   });
 }
 

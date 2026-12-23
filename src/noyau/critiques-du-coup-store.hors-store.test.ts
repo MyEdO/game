@@ -583,7 +583,7 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
   beforeEach(() => { banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' })); });
 
   /** Le Projectile en Incantation critique sur la cible debout à 20 PB, PA 0, `choix` = l'effet choisi : la cible après
-   *  la touche, le lanceur et le jet. */
+   *  la touche, le lanceur et le jet. La graine 2 tire une ligne du tableau au-delà des triviales (AA 07 l.79). */
   function lancerSurLaCibleDebout(chanceux: boolean, choix: CritChoice) {
     const { mage, cible } = carreauEnCombat();
     cible.important = true;
@@ -591,6 +591,7 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
     cible.wounds = blessuresDeBase(20, 20, cible);
     if (chanceux) cible.talents = [...(cible.talents ?? []), { talentId: 'chanceux', times: 1 }] as never;
     const res = evaluateMissile(mage, cible, findSpellById('carreau')!, incantationCritique);
+    banc.getState().ensemencerLeTirage(2);
     applyCast(banc.getState, banc.setState, mage, [cible], findSpellById('carreau')!, res, true, choix);
     draineCascade(banc.getState, 200, () => 50);
     return { apres: banc.getState().battle!.combatants.find((c) => c.id === cible.id)!, mage, res };

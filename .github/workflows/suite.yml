@@ -1,0 +1,51 @@
+name: Suite
+
+# LA SUITE ENTIÈRE SUR LA TÊTE D'UNE PR HORS BROUILLON (#5041, arbitrage du 2026-12-23 au ticket) : elle se joue quand la
+# PR sort du brouillon, puis à chaque push. Un push en brouillon ne joue que le job `branche` de `ci.yml`.
+#
+# Ses checks portent les noms que le ruleset exige du job `suite` de `ci.yml` (`JOB_DE_LA_SUITE`, `contextesRequis`,
+# scripts/gates/gatesDeCi.mjs) : la PR n'entre pas en file avant leur vert. En brouillon, le job sauté ne déplie pas sa
+# matrice : aucun de ces checks n'existe sur la tête. Ses steps sont ceux du job `suite` de `ci.yml`, le checkout mis à
+# part, qui prend la tête de la PR et non sa fusion d'essai ; garde : `scripts/ops/ruleset-main.test.mjs`.
+#
+# GitHub ne lance rien sur `pull_request` tant que la PR est en conflit avec sa base (« Workflows will not run on
+# pull_request activity if the pull request has a merge conflict », events-that-trigger-workflows).
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: suite-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  suite:
+    name: suite ${{ matrix.partie }}/${{ strategy.job-total }}
+    runs-on: ubuntu-latest
+    if: ${{ !github.event.pull_request.draft }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        partie: [1, 2, 3]
+    env:
+      WFRP_TEST_PARTIE: ${{ matrix.partie }}/${{ strategy.job-total }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: prologue
+        uses: ./.github/actions/prologue
+      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+        uses: ./.github/actions/caches-3d
+      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+        run: echo "WFRP_TEST_ZONE=${{ steps.prologue.outputs.zone }}" >> "$GITHUB_ENV"
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' test ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm test
+      - name: Arbre inchangé
+        if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+        run: git status --porcelain && test -z "$(git status --porcelain)"

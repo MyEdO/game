@@ -16,6 +16,7 @@ import { entreeDeMaladie } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const carte: WorldMap = {
   id: 'carte-test', label: 'Traversée',
@@ -61,7 +62,7 @@ it.each([
       ...(vapeur ? { skills: [...(heros.skills ?? []), { id: 'commandement', characteristic: 'sociabilite', advances: 10 }] } : {}),
     }],
     vessel: {
-      uid: 'navire-test', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+      uid: 'navire-test', vehicleId: 'cogue', jauges: moralDeTest(),
       ...(vapeur ? { upgrades: [{ id: 'propulsion-a-vapeur' }] } : {}),
     },
     gameTime: 8 * 60, lastUpkeepDay: 0,
@@ -174,7 +175,7 @@ it('#4574 — au recap du jour de mer, la contraction du mal de mer garde le ton
   });
   set({
     party: [{ ...heros, shipRole: 'repos' }],
-    vessel: { uid: 'navire-test', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    vessel: { uid: 'navire-test', vehicleId: 'cogue', jauges: moralDeTest() },
     gameTime: 8 * 60, lastUpkeepDay: 0,
   });
   seedBattleRng(7);

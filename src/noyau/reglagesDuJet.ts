@@ -29,6 +29,7 @@ import type {
   IdDeHeros,
   IdDeRangee,
   IdDObjet,
+  IdDOptionDeSurincantation,
   IdDOptionDEtape,
   IdDeVoie,
 } from './designations';
@@ -97,6 +98,10 @@ export interface ReglagesDuJet {
     surincantationDuree: number;
     surincantationCibles: number;
     surincantationDegats: number;
+    /** En DR : un cran de l'option du Sort (`cransDOption`). LDB 47 l.17 */
+    surincantationOption: number;
+    /** Toutes les options à prix fixe prises. LDB 47 l.17 */
+    optionsDeSurincantation: readonly IdDOptionDeSurincantation[];
     /** LDB 47 */
     ciblesSupplementaires: readonly IdDeCombattant[];
     /** Ce que la carte tient à la place de la fenêtre : la désignation des cibles supplémentaires (LDB 47), la pose de
@@ -242,8 +247,8 @@ export const REGLAGES_DU_JET = {
     choixDeCibles: offertDuSort(avant, 'choixDeCibles'), effetAuChoix: offertDuSort(avant, 'effetAuChoix'),
     directionDePoussee: offertDuSort(avant, 'directionDePoussee'),
     discret: offertDuSort(avant, 'discret'), jetsDeTable: offertDuSort(apres, 'jetsDeTable'),
-    surincantationPortee: apres, surincantationZone: apres, surincantationDuree: apres, surincantationCibles: apres, surincantationDegats: apres,
-    ciblesSupplementaires: apres,
+    surincantationPortee: apres, surincantationZone: apres, surincantationDuree: apres, surincantationCibles: apres, surincantationDegats: apres, surincantationOption: apres,
+    optionsDeSurincantation: apres, ciblesSupplementaires: apres,
     carte: horsDuJet,
   },
   cascade: {
@@ -276,7 +281,7 @@ export const REGLAGES_DU_JET = {
 
 /** Le réglage de la Surincantation de chaque axe. */
 export const REGLAGE_DE_L_AXE = {
-  range: 'surincantationPortee', zone: 'surincantationZone', duration: 'surincantationDuree', targets: 'surincantationCibles', damage: 'surincantationDegats',
+  range: 'surincantationPortee', zone: 'surincantationZone', duration: 'surincantationDuree', targets: 'surincantationCibles', damage: 'surincantationDegats', option: 'surincantationOption',
 } as const satisfies Record<OvercastAxis, ReglageDu<'incantation'>>;
 
 /** Le flux `flux` (une donnée de frontière) a-t-il des réglages ? */

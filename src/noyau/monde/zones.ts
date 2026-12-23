@@ -10,11 +10,12 @@
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { Pt } from './path';
-import type { FormeDeZdE } from '../../engine/magic';
+import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/magic';
 import { chebyshev } from '../../engine/grid';
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { RNG } from '../../engine/dice';
-import { Formula, GameOp, resolveFormula, applyOps, type RaisonSansObjet } from '../../engine/ops';
+import { Formula, GameOp, resolveFormula, applyOps, type PerSL, type RaisonSansObjet } from '../../engine/ops';
+import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import type { FlowTest } from '../../engine/flowCore';
 import type { TrappingResolver } from '../../engine/items';
 import { isDescriptiveZone, type ZoneArea, type SceneEffectZone } from './scene';
@@ -23,7 +24,7 @@ import { isProfane } from '../../engine/corruption';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { immuneToSpellDomain } from '../../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { nomDe } from '../../engine/nom';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import { sourceDuLot } from '../../engine/faits';
@@ -60,10 +61,16 @@ export interface BattleZone {
   noCorruption?: boolean;
   /** Référent des formules de l'effet (« votre BFM » = le lanceur) — résolu à l'application. */
   casterId?: string;
+  /** DR obtenu au Test d'Incantation qui a posé la zone, que son `perRound` lit réduit pour chaque occupant (`spellSLFor`) ;
+   *  absent d'une zone de scène. VDM 10 l.278 ; LDB 85 l.302 */
+  drDIncantation?: DrsDuCtx['drDIncantation'];
   /** ENTITÉ qui a POSÉ la zone (ids stables, `EffectSource`) — le sort/trait dont elle est l'œuvre.
    *  Le Test de traversée (`crossTest`) en DÉRIVE son enjeu et son renvoi Codex (#1262 V2 L6d) :
    *  sans elle, la fenêtre demanderait un jet sans dire ce qui barre le passage. */
   source?: EffectSource;
+  /** Le Domaine où son lanceur a lancé le sort qui la pose (`domaineDuLancement`), figé à la pose : elle survit à son
+   *  lanceur. LDB 47 l.309 */
+  domainId?: { id: string };
   /** Le rendu qui la montre tant qu'elle dure (#3834) : celui de la zone de scène, de la fumée d'un Souffle ; une
    *  zone de sort prend celui de son sort (`source`). Aucun des deux : elle ne se voit pas. */
   rendu?: { id: string };
@@ -77,7 +84,7 @@ const zoneTargets = (z: BattleZone, mover: Combatant, cat: Catalogue): boolean =
  *  (`immuneToSpellDomain`) ; `null` sinon. SEUL prédicat de la traversée, du Test de traversée et du Round.
  *  VDM 13 l.24, l.61 ; ZI 08 l.28 */
 export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = catalogueDuProcessus()): Extract<RaisonSansObjet, { motif: 'immuniteAuDomaine' }> | null =>
-  z.source?.kind === 'sort' && immuneToSpellDomain(c.traits, entreeDe('spells', z.source.id, cat)?.domainId?.id, cat)
+  z.source?.kind === 'sort' && immuneToSpellDomain(c.traits, z.domainId?.id, cat)
     ? { motif: 'immuniteAuDomaine', sort: z.source.id } : null;
 
 /** `tiles` couvrent-elles la case `p`, à son étage ? */
@@ -251,6 +258,7 @@ export function crossZones(
   idNeuf: FabriqueDId,
   resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
+  now?: number,
 ): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
   if (mover.dead || isOutOfAction(mover)) return lines;
@@ -259,14 +267,15 @@ export function crossZones(
     if (!path.some((p) => zoneCovers(z, p))) continue;
     const sansEffet = zoneSansEffetSur(z, mover, cat);
     if (sansEffet) { lines.push(entreeDeSansObjet(nomDe(mover), sansEffet)); continue; }
-    lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat }));
+    lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat, now }));
   }
   return lines;
 }
 
 /** Franchissement de Round : applique le `perRound` de chaque zone à chaque combattant DANS la
  *  zone (« Quiconque se trouve dans la Zone d'Effet au début d'un Round »). Chaque entrée porte
- *  son COMBATTANT — l'entretien de Round partitionne héros (modale) / ennemis (journal seul). */
+ *  son COMBATTANT — l'entretien de Round partitionne héros (modale) / ennemis (journal seul).
+ *  LDB 85 l.302 ; LDB 10 l.1026 */
 export function zonesRoundTick(
   zones: BattleZone[] | undefined,
   combatants: Combatant[],
@@ -274,15 +283,18 @@ export function zonesRoundTick(
   idNeuf: FabriqueDId,
   resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
+  now?: number,
 ): { entree: EntreeDuJournal; combatant: Combatant }[] {
   const out: { entree: EntreeDuJournal; combatant: Combatant }[] = [];
   for (const z of zones ?? []) {
     if (!z.perRound?.length) continue;
     const caster = z.casterId ? combatants.find((c) => c.id === z.casterId) : undefined;
-    for (const c of combatants) {
-      if (!c.pos || c.dead || isOutOfAction(c)) continue;
-      if (!zoneCovers(z, c.pos) || !zoneTargets(z, c, cat) || zoneSansEffetSur(z, c, cat)) continue;
-      for (const entree of applyOps(c, z.perRound, { idNeuf, caster, auteurId: z.casterId ?? null, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat })) out.push({ entree, combatant: c });
+    const occupants = combatants.filter((c) =>
+      c.pos && !c.dead && !isOutOfAction(c) && zoneCovers(z, c.pos) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
+    const zoneTalentMod = zoneTalentSpellDRMod(occupants, cat);
+    for (const c of occupants) {
+      const drDIncantation = z.drDIncantation === undefined ? undefined : spellSLFor(z.drDIncantation, c, zoneTalentMod, cat);
+      for (const entree of applyOps(c, z.perRound, { idNeuf, caster, auteurId: z.casterId ?? null, drDIncantation, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat, now })) out.push({ entree, combatant: c });
     }
   }
   return out;
@@ -291,16 +303,16 @@ export function zonesRoundTick(
 /** Longueur d'un mur en mètres : base + extension « +X m par +N DR » (Mur de feu, LDB 47). */
 export function resolveZoneMeters(
   base: Formula,
-  perSL: { every: number; metersFormula: Formula } | undefined,
+  perSL: { every: number; metersFormula: Formula; de?: PerSL['de'] } | undefined,
   ref: Combatant,
-  sl: number,
+  drs: DrsDuCtx,
   rng: RNG,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   let m = Math.max(0, resolveFormula(base, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat));
   if (perSL) {
     const supplement = resolveFormula(perSL.metersFormula, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat);
-    m += Math.floor(Math.max(0, sl) / Math.max(1, perSL.every)) * Math.max(0, supplement);
+    m += slBonus(drs, { every: perSL.every, amount: 1, de: perSL.de }) * Math.max(0, supplement);
   }
   return m;
 }

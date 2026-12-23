@@ -45,8 +45,8 @@ export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Co
   const consequence = consequenceDeLaRangee(ev, get().catalogue);
   for (const h of heros) {
     if (bete === undefined && reste.length) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: [...reste], ...(ev.label ? { label: ev.label } : {}) }], undefined, undefined, { heroId: h.id, ...source }));
-    if (consequence && porteur === 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, undefined, { heroId: h.id, ...source }));
+    if (consequence && porteur === 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, { heroId: h.id, ...source }));
   }
-  if (consequence && porteur !== 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, undefined, { heroId: porteur.referent, ...source, pourSaCompagnie: true }));
+  if (consequence && porteur !== 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, { heroId: porteur.referent, ...source, pourSaCompagnie: true }));
   return sortie;
 }

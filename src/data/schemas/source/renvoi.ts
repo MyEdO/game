@@ -22,8 +22,10 @@
 //    dans la phrase ;
 //  - `page` : aucun titre, UN seul fichier porte du texte au folio N, la clause ne nomme pas de table ;
 //    la cible est la PAGE, `{ book, page: N }` — jamais une section ;
+//  - `externe` : le texte nomme un AUTRE livre du registre (`ouvrageNomme`) ; `page` est `{ book: <livre visé>, page: N }`,
+//    folio de l'édition VO que cite le texte, sans `cible` : la VF du livre visé peut décaler ;
 //  - `ambigu` : plusieurs candidats (listés), ou une table nommée qu'aucun titre ne porte ;
-//  - `introuvable` : aucun texte du livre au folio N.
+//  - `introuvable` : aucun texte du livre au folio N, ou un autre ouvrage que le registre ne connaît pas.
 // Une clause qui nomme une table ne se résout qu'en `table` ou `ambigu`. Deux sections d'un même
 // fichier au même titre normalisé (un titre et l'intitulé de sa table) sont UNE cible : la première,
 // l'englobante. Un titre à parenthèse finale (`Fear (Rating)`) se compare aussi sans elle. Un titre
@@ -42,6 +44,7 @@ import {
   type DescRef,
   type TableDeSection,
 } from './decoupe.ts';
+import type { EntreeDeLivre } from './livre-extrait.ts';
 import type { SourceRef } from '../grammaire/valeurs.ts';
 
 /** Formes d'un renvoi dans une LANGUE : mesurées sur le corpus, jamais écrites par livre. */
@@ -62,6 +65,16 @@ export interface MotifsDeRenvoi {
   tables: string[];
   /** Liaisons de la forme « table de X » (le mot « table » AVANT X). */
   liaisonsDeTable: string[];
+  /** Liaisons vers l'ouvrage qui SUIT la page (`page 323 of WFRP`). */
+  liaisonsDOuvrage: string[];
+  /** Déterminants admis devant le titre d'un ouvrage (`of the core **WFRP Core Rulebook**`). */
+  determinants: string[];
+  /** Nature d'un ouvrage, admise après son titre (`**Winds of Magic** sourcebook, page 186`). */
+  natures: string[];
+  /** Ce qui introduit l'ouvrage que le lecteur possède, et que vise la page de la même phrase. */
+  possessions: string[];
+  /** Un autre ouvrage désigné sans son titre (`on page 77 of the book`). */
+  ouvragesAnonymes: string[];
   /** Marque du pluriel retirée en fin de mot (mot de 4 lettres ou plus) pour comparer les titres. */
   pluriel: string;
 }
@@ -71,6 +84,7 @@ export interface MotifsDeRenvoi {
  * introducteurs `(see` 143, `(` 129, `see` 85, `on` 26, `found on` 7, `listed on`, `described on`,
  * `explained on`, `presented on` 1 chacun ; plages `–` 8, `-` 1, `and` 3, `to` 1 ; listes `, ` 1
  * (`081 - Consumer Guide.md:13`), `, and ` 1 (`016 - 5. Talents, Trappings, and Final Game Details.md:45`) ;
+ * ouvrages nommés, mesure du 2026-12-23 sur les 1 355 renvois des livres VO extraits ;
  * « table of X » : 2 occurrences au CRB le 2026-09-26, dont 1 renvoi (`047 - Character Events.md:53`).
  */
 export const MOTIFS_DE_RENVOI: Readonly<Partial<Record<string, MotifsDeRenvoi>>> = {
@@ -83,6 +97,11 @@ export const MOTIFS_DE_RENVOI: Readonly<Partial<Record<string, MotifsDeRenvoi>>>
     liaisonsDeListe: ['and'],
     tables: ['table', 'tables'],
     liaisonsDeTable: ['of'],
+    liaisonsDOuvrage: ['of', 'in'],
+    determinants: ['the', 'the core'],
+    natures: ['rulebook', 'core rulebook', 'sourcebook'],
+    possessions: ['if you have', 'if you have a copy of', 'with access to'],
+    ouvragesAnonymes: ['the book'],
     pluriel: 's',
   },
 };
@@ -104,6 +123,24 @@ export interface Renvoi {
   clause: string;
   /** Phrase entière qui porte le renvoi. */
   phrase: string;
+  /** L'ouvrage que le texte nomme pour cette page : l'id de son livre, `null` hors du registre ; absent, aucun. */
+  ouvrage?: string | null;
+}
+
+/** Un titre ou un sigle sous lequel un livre VO cite le livre `book`. */
+export interface TitreCite { titre: string; book: string }
+
+/** Les titres que lit le livre `book` : ceux du registre (`books.json#titresCites`), et le sien. Un livre de cœur
+ *  se nomme lui-même par les titres d'un livre de cœur (« Warhammer Fantasy Roleplay » dans le CRB est le CRB). */
+export function titresCitesPar(
+  book: string,
+  registre: readonly (Pick<EntreeDeLivre, 'coeur' | 'titresCites'> & { id: string; label: string })[],
+): TitreCite[] {
+  const porteur = registre.find((b) => b.id === book);
+  return [
+    ...registre.flatMap((b) => (b.titresCites ?? []).map((titre) => ({ titre, book: porteur?.coeur && b.coeur ? book : b.id }))),
+    ...(porteur ? [{ titre: porteur.label, book }] : []),
+  ];
 }
 
 const echapper = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -122,6 +159,38 @@ const motifRenvoi = (m: MotifsDeRenvoi): RegExp =>
 const elementDeListe = (m: MotifsDeRenvoi): string =>
   `\\s*(?:${alternative(m.separateursDeListe)})\\s*(?:(?:${alternative(m.liaisonsDeListe)})\\s+)?\\d+`;
 
+/**
+ * L'ouvrage que `texte` nomme pour le renvoi `[at, bout)`, dans cet ordre : le titre collé DEVANT la page (`**Sea of
+ * Claws**, page 107`), le titre qui la SUIT (`page 323 of WFRP`), l'ouvrage que le lecteur POSSÈDE dans la phrase (`If
+ * you have a copy of **Lustria**, see the box on page 201`). Devant la page, un titre qui n'est pas un sigle ouvre son
+ * emphase ou sa parenthèse : « the Sea of Claws (page 12) » est la mer. Un ouvrage en emphase après la page que
+ * `titres` ignore, ou un ouvrage anonyme, est `null`. `depuis` borne la phrase lue pour la possession.
+ */
+function ouvrageNomme(texte: string, at: number, bout: number, depuis: number, m: MotifsDeRenvoi, titres: TitreCite[]): string | null | undefined {
+  const desTitres = (ts: TitreCite[]): string => (ts.length ? alternative(ts.map((t) => t.titre)).replace(/['’]/g, "['’]") : '(?!)');
+  const tous = `(${desTitres(titres)})(?![\\p{L}\\p{N}])`;
+  const sigles = desTitres(titres.filter((t) => t.titre === t.titre.toUpperCase()));
+  const introduit = `(?:(?:${alternative(m.introducteurs)})\\s+)?`;
+  const suite = `(?:[*_:]*\\s+(?:${alternative(m.natures)}))?[ *_,(]*`;
+  const determine = `(?:(?:${alternative(m.determinants)})\\s+)?`;
+  const liaison = `(?:${alternative(m.liaisonsDOuvrage)})\\s+`;
+  const livreDe = (titre: string): string | undefined => titres.find((t) => cle(t.titre) === cle(titre))?.book;
+
+  const devant = new RegExp(`(?:(?<![\\p{L}\\p{N}])(${sigles})|(?:[*_]|\\(${introduit})${tous})${suite}$`, 'iu').exec(texte.slice(0, at));
+  if (devant) return livreDe(devant[1] ?? devant[2]);
+
+  const apres = texte.slice(bout);
+  if (texte[bout - 1] !== ')') {
+    const page = `(?!${suite}${introduit}(?:${alternative(m.mots)})\\s)`;
+    const nomme = new RegExp(`^(?:\\s+${liaison}${determine}[*_]*|,\\s*[*_]+)${tous}${page}`, 'iu').exec(apres);
+    if (nomme) return livreDe(nomme[1]);
+    if (new RegExp(`^\\s+${liaison}(?:${determine}[*_]+[\\p{L}\\p{N}]|(?:${alternative(m.ouvragesAnonymes)})(?![\\p{L}\\p{N}]))`, 'iu').test(apres)) return null;
+  }
+
+  const possede = new RegExp(`(?:${alternative(m.possessions)})\\s+['‘"*_]*${tous}[^.;|()]*$`, 'iu').exec(texte.slice(depuis, at));
+  return possede ? livreDe(possede[1]) : undefined;
+}
+
 /** Début de la phrase qui contient la position `at` (ligne ou `. `). */
 export function debutDePhrase(texte: string, at: number): number {
   return Math.max(texte.lastIndexOf('\n', at - 1) + 1, texte.lastIndexOf('. ', at - 1) + 1);
@@ -133,11 +202,12 @@ export function finDePhrase(texte: string, depuis: number): number {
   return bornes.length ? Math.min(...bornes) : texte.length;
 }
 
-/** Renvois « page N » d'un texte, dans l'ordre. */
-export function renvoisDe(texte: string, langue: string): Renvoi[] {
+/** Renvois « page N » d'un texte, dans l'ordre ; `titres`, les ouvrages qu'il peut nommer (`titresCitesPar`). */
+export function renvoisDe(texte: string, langue: string, titres: TitreCite[] = []): Renvoi[] {
   const out: Renvoi[] = [];
+  const motifs = motifsDe(langue);
   let finPrecedent = 0;
-  for (const m of texte.matchAll(motifRenvoi(motifsDe(langue)))) {
+  for (const m of texte.matchAll(motifRenvoi(motifs))) {
     const at = m.index;
     const bout = at + m[0].length;
     const phrase = debutDePhrase(texte, at);
@@ -146,7 +216,12 @@ export function renvoisDe(texte: string, langue: string): Renvoi[] {
     const fermante = ouvrante >= 0 ? texte.indexOf(')', ouvrante) : -1;
     if (fermante >= 0 && fermante < at) bornes.push(fermante + 1);
     const fin = m[2] ?? m[3];
-    const commun = { clause: texte.slice(Math.max(...bornes), at), phrase: texte.slice(phrase, finDePhrase(texte, bout)) };
+    const ouvrage = ouvrageNomme(texte, at, bout, Math.max(phrase, finPrecedent), motifs, titres);
+    const commun = {
+      clause: texte.slice(Math.max(...bornes), at),
+      phrase: texte.slice(phrase, finDePhrase(texte, bout)),
+      ...(ouvrage === undefined ? {} : { ouvrage }),
+    };
     out.push({ folio: Number(m[1]), fin: fin == null ? null : Number(fin), debut: at, ...commun });
     const liste = m[4] ?? '';
     const origine = bout - (m[0].endsWith(')') ? 1 : 0) - liste.length;
@@ -175,13 +250,15 @@ export interface LivreIndexe {
   langue: string;
   chapitres: Map<string, ChapitreParse>;
   parFolio: Map<number, SectionAuFolio[]>;
+  /** Les ouvrages que son texte peut nommer (`titresCitesPar`). */
+  titres: TitreCite[];
 }
 
 /** Les folios où un bloc porte du texte : celui où il ouvre, et ceux de ses marqueurs. */
 const foliosDuBloc = (b: Bloc): number[] => [...(b.folio == null ? [] : [b.folio]), ...b.folios];
 
 /** Indexe un livre : un folio porte une section dès qu'un de ses blocs y ouvre ou y a un marqueur. */
-export function indexerLivre(book: string, langue: string, chapitres: ChapitreDuLivre[]): LivreIndexe {
+export function indexerLivre(book: string, langue: string, chapitres: ChapitreDuLivre[], titres: TitreCite[] = []): LivreIndexe {
   const parFolio = new Map<number, SectionAuFolio[]>();
   for (const { fichier, parse } of chapitres) {
     parse.sections.forEach((s, rang) => {
@@ -193,14 +270,14 @@ export function indexerLivre(book: string, langue: string, chapitres: ChapitreDu
       }
     });
   }
-  return { book, langue, chapitres: new Map(chapitres.map((c) => [c.fichier, c.parse])), parFolio };
+  return { book, langue, chapitres: new Map(chapitres.map((c) => [c.fichier, c.parse])), parFolio, titres };
 }
 
 export type Niveau =
-  | 'table' | 'section-adjacente' | 'section-englobante' | 'section-phrase' | 'page' | 'ambigu' | 'introuvable';
+  | 'table' | 'section-adjacente' | 'section-englobante' | 'section-phrase' | 'page' | 'externe' | 'ambigu' | 'introuvable';
 
 /** Résolution d'un renvoi. `page` est ce que le livre dit, à tout niveau (fin de plage : `fin`) ; au
- *  niveau `page`, c'est LA cible. `cible` n'existe qu'aux niveaux `section-*` et `table` ; `candidats`
+ *  niveau `page`, c'est LA cible ; au niveau `externe`, son `book` est le livre visé. `cible` n'existe qu'aux niveaux `section-*` et `table` ; `candidats`
  *  nomme les sections en lice (`fichier § titre`) ; `table` est le X d'une clause qui nomme « X table ». */
 export interface Resolution {
   niveau: Niveau;
@@ -292,8 +369,12 @@ function adresseDeLaCible(livre: LivreIndexe, { s, t }: Cible): DescRef {
 export function resoudreRenvoi(livre: LivreIndexe, renvoi: Renvoi): Resolution {
   const motifs = motifsDe(livre.langue);
   const base = { page: { book: livre.book, page: renvoi.folio }, fin: renvoi.fin, table: null as string | null };
+  const { ouvrage } = renvoi;
+  if (ouvrage != null && ouvrage !== livre.book) {
+    return { ...base, page: { book: ouvrage, page: renvoi.folio }, niveau: 'externe', cible: null, candidats: [] };
+  }
   const toutes = livre.parFolio.get(renvoi.folio) ?? [];
-  if (!toutes.length) return { ...base, niveau: 'introuvable', cible: null, candidats: [] };
+  if (ouvrage === null || !toutes.length) return { ...base, niveau: 'introuvable', cible: null, candidats: [] };
   const secs = unParTitre(toutes);
   const sg = (k: string): string => singulier(k, motifs.pluriel);
   const rendre = (niveau: Niveau, sections: SectionAuFolio[], table: string | null = null): Resolution =>
@@ -368,7 +449,7 @@ export function renvoisDuLivre(livre: LivreIndexe): RenvoiDuLivre[] {
     for (const s of parse.sections) {
       const rangs = new Map<number, number>();
       for (const texte of [s.title, ...s.blocks.map((b) => b.md)]) {
-        for (const renvoi of renvoisDe(texte, livre.langue)) {
+        for (const renvoi of renvoisDe(texte, livre.langue, livre.titres)) {
           const rang = (rangs.get(renvoi.folio) ?? 0) + 1;
           rangs.set(renvoi.folio, rang);
           out.push({ fichier, slug: s.slug, occ: s.occ, rang, renvoi, resolution: resoudreRenvoi(livre, renvoi) });

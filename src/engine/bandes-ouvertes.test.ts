@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { findTableEntry } from './tables';
-import { moraleBand } from './crewMorale';
+import { palierDeLaJauge } from './jauges';
+import { jaugeDuMoral } from './crewMorale';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { progressionMovement } from './shipNavigation';
 import { orientationOutcome, overspeedRow, pursuitDistanceGain } from './seaNavigation';
 import { evenementsDeBord, paliersDeVoyageRapide } from './seaVoyage';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 
@@ -14,8 +15,9 @@ import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/e
  */
 describe('bandes ouvertes — la valeur extrême tombe dans la bande extrême', () => {
   it('Moral d’équipage (MDG 14 l.188, l.199) : 150 → « Mené de main de maître ! », −1000 → « Des canailles… »', () => {
-    expect(moraleBand(150).label).toBe('Mené de main de maître !');
-    expect(moraleBand(-1000).id).toBe('canailles');
+    const moral = jaugeDuMoral(catalogueDuProcessus());
+    expect(palierDeLaJauge(moral, 150)!.label).toBe('Mené de main de maître !');
+    expect(palierDeLaJauge(moral, -1000)!.id).toBe('canailles');
   });
 
   it('Progression de navire (MDG 13 l.71, l.75) : DR −12 → moitié de M, DR 10 → M+2', () => {

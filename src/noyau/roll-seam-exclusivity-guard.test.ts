@@ -695,12 +695,12 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
 
   it('le call-site de la batterie est VISIBLE au garde (plus aucun Test résolu hors de tout registre)', () => {
     const sites = scanEngineDelegatedRoll(
-      'src/noyau/monde/shipBattery.ts',
-      readFileSync(join(ROOT, 'src/noyau/monde/shipBattery.ts'), 'utf8'),
+      'src/noyau/combatSlice.ts',
+      readFileSync(join(ROOT, 'src/noyau/combatSlice.ts'), 'utf8'),
       delegues(),
     );
     expect(sites.map((s: { name: string }) => s.name)).toContain('resolveCrewTestByRoles');
-    expect(ENGINE_DELEGATED_ROLL_STOCK.has('src/noyau/monde/shipBattery.ts')).toBe(true);
+    expect(ENGINE_DELEGATED_ROLL_STOCK.has('src/noyau/combatSlice.ts')).toBe(true);
   });
 
   it('le compte par fichier est EXACT et fail-closed (site en plus, entrée périmée, fichier hors registre)', () => {

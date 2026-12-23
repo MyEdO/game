@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { MONDE } from './mondeDeTest.testkit';
-import { horsDesNoms, piedsDesPions, pointDeLaCompagnie, teintesDesFactions } from './projection';
+import { horsDesNoms, piedsDesPions, pointDeLaCompagnie, teinteDeLEcu, teintesDesFactions } from './projection';
 
 const [LANCIERS, GARDE, COLONNE] = MONDE.compagnies;
 const proches = (valeurs: number[]) => valeurs.map((v) => expect.closeTo(v, 9));
@@ -27,6 +27,17 @@ describe('la teinte de chaque faction (`teintesDesFactions`), la même pour ses 
     const couleurs = teintes.slice(0, 12).map((t) => new RegExp(`--${t}:(#[0-9a-f]{6});`).exec(jetons)?.[1]);
     expect(new Set(couleurs).size, `couleurs : ${couleurs.join(', ')}`).toBe(12);
     expect(couleurs.every((c) => c !== undefined)).toBe(true);
+  });
+});
+
+describe('la teinte d’une faction à couleur (`Faction.couleur`, MyEdO/game#7563)', () => {
+  it('sa couleur même, au pion de sa compagnie comme à l’écu de son lieu ; les autres se partagent les jetons entre elles, sans trou', () => {
+    const [verte, a, b] = [{ id: 'a-verte', couleur: '#2f7a3f' }, { id: 'b' }, { id: 'c' }];
+    const compagnies = [verte, a].map((f, i) => ({ ...LANCIERS, id: `c${i}` as never, faction: { ...LANCIERS.faction!, ...f, id: f.id as never } }));
+    const lieu = (f: { id: string; couleur?: string }) => ({ ...MONDE.lieux[0], id: `l-${f.id}`, tenant: { genre: 'faction' as const, nom: null, ...f } });
+    const monde = { compagnies, lieux: [lieu(verte), lieu(b)] };
+    expect([verte, a, b].map(teintesDesFactions(monde))).toEqual(['#2f7a3f', 'carte-teinte-0', 'carte-teinte-1']);
+    expect(monde.lieux.map((l) => teinteDeLEcu(monde, l))).toEqual(['#2f7a3f', 'carte-teinte-1']);
   });
 });
 

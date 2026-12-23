@@ -37,6 +37,7 @@ registre ; pour un livre du registre, `folio-bootstrap` et `anchor-fill` prennen
 | remettre les titres à leur place | `node scripts/raw/sonde-titres.mjs <id>`, puis `node scripts/raw/reparer-titres.mjs <id> [--apply]` | § 2 |
 | rendre les tirets longs perdus | `node scripts/raw/sonde-titres.mjs <clé> --formes T --json <t.json>`, puis `node scripts/raw/reparer-titres.mjs <clé> --sites <t.json> --apply` ; sonde à relancer après chaque passage | § 2 |
 | rendre les traits d'union perdus | `node scripts/raw/reparer-typographie.mjs <clé> [--apply]` | § 0 |
+| retirer le code des puces (`- 0 Texte`) | `node scripts/raw/reparer-puces.mjs <clé> [--jeton <c>] [--apply]` | « Gardes » |
 | remettre en table les profils à plat | `node scripts/raw/reparer-profils.mjs <clé> [--apply]` | § 0 |
 | écrire les schémas de progression | `node scripts/raw/reparer-schemas-de-progression.mjs <clé> [--releve <json>] [--apply]` | § 0 |
 | lister les tables à relire au PDF | `node scripts/raw/check-source-tables.mjs <clé>` | § 7 |
@@ -165,8 +166,9 @@ Un prédicat, deux réparations, une garde :
   chaque titre le glyphe que le PDF imprime devant lui.
 - **La garde** : la famille `titre-de-niveau` de `raw:check-source-format`, sur tout dossier suivi : un titre hors
   forme, et un titre dont le glyphe manque ou rompt le cycle `h` → `②` → `③` → `④` (→ `⑤`) de son fichier : une table
-  de schéma de progression donne le premier et le dernier niveau attendus, sinon l'attendu est le successeur du titre
-  précédent (`rupturesDeCycle`, la même règle au relevé PDF). Un livre qui porte des titres de niveau rougit aussi si
+  de schéma de progression donne le premier et le dernier niveau attendus ; une phrase imprimée « replace(s) the Nth
+  level » annonce un niveau de rechange, le titre qui la suit porte le glyphe N et l'attendu revient à 1 ; sinon l'attendu
+  est le successeur du titre précédent (`rupturesDeCycle`, la même règle au relevé PDF). Un livre qui porte des titres de niveau rougit aussi si
   son `niveauDeSection` (`src/data/books.json`) vaut 4 ou plus : un titre de niveau n'ouvre jamais une section.
 
 **Le SCHÉMA DE PROGRESSION d'une carrière, et son régime (#5362).** La table imprimée des dix Caractéristiques
@@ -177,7 +179,8 @@ mêmes et `⑤`, ou cinq `③` puis `④⑤`) ; une bannière imprimée dans la 
 
 - **Le relevé** : `python scripts/raw/releve-schemas-de-progression.py <clé>` lit au PDF chaque bande de marqueurs,
   chaque icône de titre et chaque icône posée dans la prose, folio imprimé compris ; il classe une icône par sa forme,
-  n'écrit rien et nomme tout échec. Un folio illisible partout : déclarer `policeFolio` (§ 2).
+  ou par son caractère quand le livre l'imprime dans une police d'icônes (`ICONES_DE_POLICE`), n'écrit rien et nomme
+  tout échec. Un folio illisible partout : déclarer `policeFolio` (§ 2).
 - **La réparation** : `node scripts/raw/reparer-schemas-de-progression.mjs <clé>`, puis `--apply`. Elle apparie chaque
   bande à sa table du `.md` folio par folio (le titre imprimé en second témoin), la réécrit à la forme canonique, pose
   le glyphe de chaque titre de niveau et chaque icône de la prose à son mot. D'un schéma réduit à sa rangée
@@ -1062,10 +1065,19 @@ En plus de celles des § 0 (forme), § 6 (couverture, réconciliation, ré-ancra
   jeton de ponctuation OUVRANTE — `Pi`/`Ps` : `«`, `“`, `‹`, `(`, `[`… — ouvre une citation, pas un
   item). COUVERTURE : l'item ISOLÉ et la puce INTERNE à une ligne (colonnes effondrées) restent
   invisibles à la garde ; ils se tranchent à la page, pas au stock.
+  **La réparation** : `node scripts/raw/reparer-puces.mjs <clé>`, puis `--apply`. Dans un livre où la garde voit le
+  jeton, elle répare toutes ses lignes, items isolés et titres (`#### 0 **Titre**`) compris, sans bouger un numéro de
+  ligne. Un autre jeton que `0` se juge d'abord à la page, puis se nomme (`--jeton M`). L'item isolé d'un livre sans
+  site passe par `corriger-livre.mjs` (§ 7). Une adresse dont le passage perd une puce est dite `PERDUE` par
+  `reparer-adresses` : son empreinte se recalcule par une migration datée
+  (`scripts/migrations/2026-12-23-7590-empreintes-sans-puce.mjs`).
   `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-puces.mjs` régénère le stock après une correction.
 - `node scripts/raw/check-renvois.mjs` (#1393) — les renvois « page N » du texte, résolus en ADRESSE
   par `src/data/schemas/source/renvoi.ts` (niveaux `table`, `section-adjacente`, `section-englobante` — aucun
-  titre dans la clause, un seul titre du folio la CONTIENT, plusieurs → `ambigu` —, `section-phrase`, `page`),
+  titre dans la clause, un seul titre du folio la CONTIENT, plusieurs → `ambigu` —, `section-phrase`, `page`,
+  `externe` — le texte nomme un AUTRE livre du registre, la page est `{ book: <livre visé>, page }` de l'édition
+  VO, sans cible ; ses titres et sigles se déclarent au champ `titresCites` de l'entrée du livre visé dans
+  `src/data/books.json`, relevés au corpus, un titre ne désignant qu'un livre),
   pour tout livre extrait dont la `language` a ses motifs (`MOTIFS_DE_RENVOI`, construits par comptage
   du corpus — une langue neuve se mesure avant de s'y ajouter). Stock nominatif décroissant
   `scripts/raw/renvois-stock.json` : les renvois `ambigu` et `introuvable`, clé

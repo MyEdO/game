@@ -6,7 +6,6 @@
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Compagnie, Jeu } from './etat';
-import type { CascadeStep } from './pendings';
 import type { GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -14,11 +13,9 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
-import { dataLabel } from '../data/schemas/dataLabel';
-import { applyEffects, cloturer, comptePorteursDeSuite, jouerFlowEntier, MAIN_RENDUE, opsDeLEtape } from './combatEffects';
-import { compagnieParId, effectifDeLaCompagnie, membresDebout, placeDuHeros } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, membresDebout } from './compagnies';
 import { patrouilleAuLieu, solderLesPeines } from './justiceFlow';
-import { displayStep, openSequence } from './rollSeam';
+import { jouerLesOpsDuTour } from './opsDuTour';
 import { placeById } from './worldMap';
 
 /** Un geste de la justice : l'op du monde `op` jouée sur le héros `heros`, `detenu` s'il se joue dans sa geôle. */
@@ -26,6 +23,10 @@ export interface GesteDeJustice { heros: string; detenu?: true; op: Extract<Game
 
 /** La table par laquelle un hors-la-loi se fait reconnaître. DSLF 097 l.17 */
 const TABLE_DU_HORS_LA_LOI = 'hors-la-loi-reconnu';
+/** La table du recherché qu'un chasseur remet à la justice. DSLF 085 l.5-11 */
+const TABLE_DU_CAPTIF = 'sanction-du-guet';
+/** La table de qui tue un recherché dû vivant. DSLF 102 l.21 */
+const TABLE_DU_MEURTRIER = 'meurtre-d-un-recherche';
 /** Le nombre de tours où un délit garde le Guet en éveil au lieu où il fut commis, valeur maison du tour. */
 const TOURS_EN_EVEIL = 4;
 /** La valeur moyenne du D10 de la présence du Guet, arrondie au plus bas, valeur maison du tour. DSLF 084 l.27-33 */
@@ -80,13 +81,25 @@ function gestesDArrestation(s: Jeu & CatalogueDeLaPartie): GesteDeJustice[] {
   });
 }
 
-/** Les gestes de la justice du tour, dans l'ordre : les arrestations, les hors-la-loi au lieu qui les a mis hors la loi, le
- *  délit de chaque compagnie de l'IA que son but `sevir` tient à sa cible, sans y être vaincue, par l'auteur de ce tour (`auteurDuDelit`). DSLF 084 ;
+/** Ceux que les chasses du tour amènent à la justice, lus de ses faits (`noyau/chasse.ts`) : le recherché pris, et le premier
+ *  membre debout de la compagnie qui a tué le sien, dû vivant. DSLF 102 l.21 ; MyEdO/game#7467 */
+function gestesDesChasses(s: Jeu): GesteDeJustice[] {
+  return s.faitsDuTour.flatMap(({ fait }): GesteDeJustice[] => {
+    if (fait.genre !== 'chasse' || fait.numero !== s.tourDeCampagne!.numero || !fait.justice) return [];
+    const heros = fait.issue === 'pris' ? fait.cible.id : membresDebout(s, fait.chasseur.id)[0]?.id;
+    return heros === undefined ? [] : [{ heros, op: { op: 'rangeeDeTable', table: { id: fait.issue === 'pris' ? TABLE_DU_CAPTIF : TABLE_DU_MEURTRIER }, valeur: 1 } }];
+  });
+}
+
+/** Les gestes de la justice du tour, dans l'ordre : ceux de ses chasses (`gestesDesChasses`), les arrestations des autres, les hors-la-loi au lieu qui les a mis hors la loi, le
+ *  délit de chaque compagnie de l'IA que son but `sevir` tient à sa cible, sans y être vaincue ni cachée, par l'auteur de ce tour (`auteurDuDelit`). DSLF 084 ;
  *  DSLF 085 ; DSLF 097 l.17 */
 function gestesDuTour(s: Jeu & CatalogueDeLaPartie): GesteDeJustice[] {
-  const enPlace = s.compagnies.filter((c) => c.position && !c.vaincue);
+  const enPlace = s.compagnies.filter((c) => c.position && !c.vaincue && !c.cachee);
+  const chasses = gestesDesChasses(s);
   return [
-    ...gestesDArrestation(s),
+    ...chasses,
+    ...gestesDArrestation(s).filter(({ heros }) => !chasses.some((g) => g.heros === heros)),
     ...enPlace.flatMap((c) => membresDebout(s, c.id).filter((h) => h.casier?.horsLaLoi?.includes(c.position!.lieu))
       .map((h): GesteDeJustice => ({ heros: h.id, op: { op: 'rangeeDeTable', table: { id: TABLE_DU_HORS_LA_LOI }, valeur: 1 } }))),
     ...enPlace.flatMap((c) => {
@@ -98,26 +111,13 @@ function gestesDuTour(s: Jeu & CatalogueDeLaPartie): GesteDeJustice[] {
   ];
 }
 
-/** Joue l'op d'une étape de la justice du tour sur son héros, à la suite confiée à cette étape ; rien pour un héros mort,
- *  détenu ou libéré depuis. */
-export function jouerLeGesteDeJustice(get: Get, set: SetFn, step: CascadeStep): void {
-  const place = placeDuHeros(get(), garanti(step.actorId, step.id, 'héros du geste de justice'));
-  if (!place || (place.ou === 'geole') !== (step.meta?.detenu === true) || place.heros.dead) return;
-  const ops = garanti(opsDeLEtape(step), step.id, 'op du geste de justice');
-  jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: place.heros.id, ops }], undefined, undefined, { heroId: place.heros.id }));
-}
-
-/** Joue le premier des gestes `gestes` de la justice du tour (`gestesDuTour` quand ils ne sont pas relevés) à la porte des
- *  jets (`openSequence`), et confie les suivants à sa suite (`cloturer`) ; quand il n'en reste aucun, l'IA paie ses amendes
+/** Joue le premier des gestes `gestes` de la justice du tour (`gestesDuTour` quand ils ne sont pas relevés), et confie les
+ *  suivants à sa suite (`jouerLesOpsDuTour`) ; quand il n'en reste aucun, l'IA paie ses amendes
  *  (`solderLesPeines`). */
 export function jugerLeTour(get: Get, set: SetFn, gestes: readonly GesteDeJustice[] = gestesDuTour(get())): void {
   const [geste, ...reste] = structuredClone(gestes); // #2097
   if (!geste) return solderLesPeines(get, set);
   const cat = catalogueDu(get());
   const label = garanti(entreeDe('effectTables', geste.op.table.id, cat), geste.op.table.id, 'table de la justice').label;
-  const avant = comptePorteursDeSuite(get());
-  openSequence(get, set, { title: dataLabel(label), purpose: 'sequence', steps: [displayStep({
-    id: `geste-de-justice-${geste.heros}`, kind: 'gesteDeJustice', label: dataLabel(label), actorId: geste.heros, meta: { operationsDe: [geste.op], differeLaSuite: true, ...(geste.detenu ? { detenu: true } : {}) },
-  })] });
-  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'jugerLeTour', gestes: reste }]);
+  jouerLesOpsDuTour(get, set, { heros: geste.heros, label, ops: [geste.op], detenu: geste.detenu }, [{ verbe: 'jugerLeTour', gestes: reste }]);
 }

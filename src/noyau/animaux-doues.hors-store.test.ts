@@ -159,7 +159,7 @@ describe('Gîte d’animal doué (ADE3 69 l.7)', () => {
       runFlow(banc.getState, banc.setState, { kind: 'sequence', etapes: [
         { kind: 'effet', effet: { type: 'givePossession', nature: 'bete', parmi: [{ id: 'chat-doue', type: 'creature' }, { id: 'renard-doue', type: 'creature' }], auHasard: true, jeune: { chance: 25 }, chance: 40 } },
         { kind: 'effet', effet: { type: 'setFlag', flag: 'suite' } },
-      ] }, 'Trouvaille', undefined, { heroId: id });
+      ] }, 'Trouvaille', { heroId: id });
       const etapes = des.map((de) => poser(banc, de));
       return [etapes, betes(banc).map((b) => [especeDe(b), b.jeune]), banc.getState().flags.suite, banc.getState().pendingCascade];
     };

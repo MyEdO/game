@@ -15,7 +15,7 @@
  * l'écran, ses pions glissés de leur ancienne position à la nouvelle quand il le demande.
  */
 import {
-  bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, VUE_D_ENSEMBLE, type DessinsDeLaCarte, type MondeAMontrer, type VueDeLaCarte,
+  bornerLaVue, dessinerLaCarte, dessinerLeSol, styleDeLaTeinte, viewBoxDeLaVue, VUE_D_ENSEMBLE, type DessinsDeLaCarte, type MondeAMontrer, type VueDeLaCarte,
 } from './carte';
 import {
   dessinerLesCompagnies, ecuDeLaCompagnie, emblemeDeLaCompagnie, pointDeLaRencontre,
@@ -28,7 +28,7 @@ import { cliquerAuClavier, joue, lieuDesigne, pointsAuCadre } from '../kit/eleme
 import { carte, cartouche } from '../kit/figures';
 import { reconnaitreLesGestes } from '../kit/gestes';
 import { cadre, croix, esc, jauge, plaque, reposerLesRondsDuZoom, rond, rondsDuZoom, type Apercu, type DessinDIcone } from '../kit/kit';
-import { ligneDeListe, puce } from '../kit/listes';
+import { defilerAuPied, ligneDeListe, puce } from '../kit/listes';
 import { glose, ligne, rubrique } from '../kit/textes';
 import { piedsDesPions, pointDeLaCompagnie, quandDuMonde, teintesDesFactions } from '../../src/hote/projection';
 import { dessinDeLIcone } from '../../src/hote/icones';
@@ -129,7 +129,7 @@ function miniCarte(m: EcranDeLaCarte, vue: VueDeLaCarte, teinte: TeinteDesFactio
   const lieux = monde.lieux.map((l) => `<circle class="lieu${l.bandeau ? ` ${l.bandeau}` : ''}" cx="${l.x * L}" cy="${l.y * H}" r="${r * (l.bandeau ? 0.28 : 0.16)}"/>`).join('');
   const compagnies = monde.compagnies.map((c) => {
     const p = pointDeLaCompagnie(monde, c);
-    return `<circle class="compagnie ${teinte(c.faction)}" cx="${p.x * L}" cy="${p.y * H}" r="${r * 0.42}"/>`;
+    return `<circle class="compagnie"${styleDeLaTeinte(teinte(c.faction))} cx="${p.x * L}" cy="${p.y * H}" r="${r * 0.42}"/>`;
   }).join('');
   const rencontres = m.rencontres.map((x) => {
     const p = pointDeLaRencontre(monde, x);
@@ -321,6 +321,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const relue = liste();
     if (relue) relue.scrollTop = haut;
     ajusterLaScene(720);
+    defilerAuPied(hud);
   };
 
   /** L'échelle (pixels par unité du cadre) et le décalage, en pixels, de la `viewBox` `b` dans le fond, qu'elle couvre

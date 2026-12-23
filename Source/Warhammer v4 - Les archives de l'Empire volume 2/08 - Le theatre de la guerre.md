@@ -49,7 +49,7 @@ Avant une bataille, le MJ doit décider de la Puissance de chaque armée. Il s'a
 
 ## GARDE À VOUS !
 
-<span id="page-84-0" data-folio="83"></span>0 Les rumeurs de l'infiltration d'un camp militaire par des cultistes abondent. Le capitaine Ernst Flett pourrait demander à des Personnages respectables d'enquêter pour lui. Flett est convaincu que quelqu'un dans le camp se laisse soudoyer pour assurer la discrétion du culte. Les éventuels candidats devront se montrer très discrets, avoir un comportement exemplaire et être prêts à affronter directement les cultistes, dans le pire des cas. C'est à vous qu'il revient de décider du nombre et des profils des cultistes mineurs. Mais une observation attentive dévoile qu'ils ont tous un regard vide. Si un combat éclate, les cultistes se révèlent être des adversaires de taille.
+- <span id="page-84-0" data-folio="83"></span>Les rumeurs de l'infiltration d'un camp militaire par des cultistes abondent. Le capitaine Ernst Flett pourrait demander à des Personnages respectables d'enquêter pour lui. Flett est convaincu que quelqu'un dans le camp se laisse soudoyer pour assurer la discrétion du culte. Les éventuels candidats devront se montrer très discrets, avoir un comportement exemplaire et être prêts à affronter directement les cultistes, dans le pire des cas. C'est à vous qu'il revient de décider du nombre et des profils des cultistes mineurs. Mais une observation attentive dévoile qu'ils ont tous un regard vide. Si un combat éclate, les cultistes se révèlent être des adversaires de taille.
 
 # OPTION : LE COÛT DE LA GUERRE
 
@@ -265,7 +265,7 @@ La section suivante comprend les statistiques des machines de guerre pouvant êt
 
 ## VERT DE JALOUSIE
 
-0 Un village très reculé des Principautés Frontalières était en paix depuis longtemps, jusqu'à il y a une semaine, lorsqu'une horde déchaînée d'hommes-bêtes et d'ungors affamés l'a attaqué et y a provoqué une destruction indescriptible. La doyenne, Agna Kline, prend contact avec le groupe afin de les engager pour défendre le village. Elle sait que les ungors vont revenir, et que cette fois sera pire que la précédente. Deux ungors vindicatifs avec de petites cornes se disputent le pouvoir. Si le groupe s'arrange pour qu'ils se battent entre eux, ils ont une meilleure chance de les vaincre. Leur jalousie devrait avoir raison d'eux.
+- Un village très reculé des Principautés Frontalières était en paix depuis longtemps, jusqu'à il y a une semaine, lorsqu'une horde déchaînée d'hommes-bêtes et d'ungors affamés l'a attaqué et y a provoqué une destruction indescriptible. La doyenne, Agna Kline, prend contact avec le groupe afin de les engager pour défendre le village. Elle sait que les ungors vont revenir, et que cette fois sera pire que la précédente. Deux ungors vindicatifs avec de petites cornes se disputent le pouvoir. Si le groupe s'arrange pour qu'ils se battent entre eux, ils ont une meilleure chance de les vaincre. Leur jalousie devrait avoir raison d'eux.
 
 **Canon à flammes nain :** équipée d'une concoction alchimique à l'intérieur du canon, cette arme utilise la pression pour libérer une gerbe d'huile bouillante qui se répand dans les rangs ennemis. Les canons à flammes nain infligent 2 + DR États *En flammes* à chaque cible affectée.
 

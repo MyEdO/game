@@ -148,6 +148,6 @@ describe('#5576 — Affamé tombe sur un cadavre récent (LDB 85 l.17)', () => {
     const lignes = g().battle!.log.flatMap((l) => { const entite = entiteDeLaLigne(l); return entite?.id === AFFAME ? [{ type: 'geste' as const, de: l.actorId!, entite }] : []; });
     const geste = effetsDeLAppel(g(), lignes);
     expect(geste).toEqual([expect.objectContaining({ quoi: 'geste', de: 'e', couleur: '#7a1f1f', rendu: expect.objectContaining({ visuel: 'machoires' }) })]);
-    expect(marquesDuCombattant(vivant('e'), g().battle, g().catalogue).filter((m) => m.id.id === AFFAME).map((m) => m.perte)).toEqual(['tour']);
+    expect(marquesDuCombattant(vivant('e'), g().battle, vivant, g().catalogue).filter((m) => m.id.id === AFFAME).map((m) => m.perte)).toEqual(['tour']);
   });
 });

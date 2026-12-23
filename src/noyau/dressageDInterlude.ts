@@ -40,7 +40,8 @@ export function animauxDuHeros(s: EtatDesBetesDInterlude, h: Pick<Combatant, 'id
 
 /** Les bêtes que l'Activité `def` dresse : la Spécialisation de chacune, la voie que son Groupe lui ouvre
  *  (`voiesParGroupe`), si le héros y réussit d'office (`dOffice`), et les disciplines qui lui restent, la seule de cette
- *  voie sans Spécialisation. LDB 23 l.130 ; LDB 85 l.100-118 ; CRB 048 l.49 ; CRB 115 l.334-354 ; ADE3 70 l.5 */
+ *  voie sans Spécialisation, une discipline de chasse à ses seules Spécialisations. LDB 23 l.130 ; LDB 85 l.100-118 ;
+ *  CRB 048 l.49 ; CRB 115 l.334-354 ; ADE3 70 l.5 ; DSLF 126 l.45 ; DSLF 127 l.33 */
 export function ciblesDeDressage(s: EtatDesBetesDInterlude, h: Combatant, def: Pick<ActivityDef, 'voiesParGroupe'>) {
   const cat = catalogueDuProcessus();
   const disciplines = disciplinesDeDressage(cat);
@@ -49,7 +50,8 @@ export function ciblesDeDressage(s: EtatDesBetesDInterlude, h: Combatant, def: P
     const { groups = [] } = laBeteHorsRencontre(bete, cat);
     const voie = def.voiesParGroupe?.find((v) => groupMatch(v.groupe.id, groups, cat));
     const acquis = new Set(profilDeLaBete(bete, cat).traits.map((t) => t.id));
-    const libres = disciplines.filter((t) => !acquis.has(t.id) && (spec !== undefined || t.id === voie?.discipline.id));
+    const libres = disciplines.filter((t) => !acquis.has(t.id) && (t.id === voie?.discipline.id
+      || (spec !== undefined && (t.disciplineDeChasse?.specialisations.includes(spec) ?? true))));
     const dOffice = !!voie && hasTalent(h, voie.talent.id, cat) && peutTenter(h, { skill: voie.competence }, cat);
     return libres.length === 0 ? [] : [{ bete, spec, voie, dOffice, disciplines: libres }];
   });

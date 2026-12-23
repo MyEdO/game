@@ -40,10 +40,11 @@ const GIVRE = idDeFixture('weatherCondition', 'givre-de-test');
 const FOURNAISE = idDeFixture('weatherCondition', 'fournaise-de-test');
 const VERGLAS = idDeFixture('weatherCondition', 'verglas-de-test');
 const ETUVE = idDeFixture('weatherCondition', 'etuve-de-test');
+const CANICULE = idDeFixture('weatherCondition', 'canicule-de-test');
 
-/** Le catalogue du banc, plus quatre temps de fixture : un givre (froid, Difficile), une fournaise (chaleur), chacun à
- *  un Test toutes les 4 h, un verglas, le givre dont l'échec rend Exténué sous l'option « Attraper froid », et une
- *  étuve, la fournaise dont l'échec rend Aveuglé. */
+/** Le catalogue du banc, plus cinq temps de fixture : un givre (froid, Difficile), une fournaise (chaleur), chacun à
+ *  un Test toutes les 4 h, un verglas, le givre dont l'échec rend Exténué sous l'option « Attraper froid », une
+ *  étuve, la fournaise dont l'échec rend Aveuglé, et une canicule, la fournaise dont seule la Maladresse rend Aveuglé. */
 function sousLesTempsDeTest(): void {
   const origine = get().catalogue;
   const source = { book: 'livre-de-base', page: 1 };
@@ -52,11 +53,12 @@ function sousLesTempsDeTest(): void {
   const BRULANT = { id: idDeFixture('temperature', 'brulant-de-test') };
   const VERGLACANT = { id: idDeFixture('temperature', 'verglacant-de-test') };
   const TORRIDE = { id: idDeFixture('temperature', 'torride-de-test') };
+  const ACCABLANT = { id: idDeFixture('temperature', 'accablant-de-test') };
   banc.recomposer(catalogueDeTest({
     ...livreDe(origine),
     'weather.json': {
       ...meteo,
-      conditions: [...meteo.conditions, { id: GIVRE, label: 'Givre de test', temperature: GLACE }, { id: FOURNAISE, label: 'Fournaise de test', temperature: BRULANT }, { id: VERGLAS, label: 'Verglas de test', temperature: VERGLACANT }, { id: ETUVE, label: 'Étuve de test', temperature: TORRIDE }],
+      conditions: [...meteo.conditions, { id: GIVRE, label: 'Givre de test', temperature: GLACE }, { id: FOURNAISE, label: 'Fournaise de test', temperature: BRULANT }, { id: VERGLAS, label: 'Verglas de test', temperature: VERGLACANT }, { id: ETUVE, label: 'Étuve de test', temperature: TORRIDE }, { id: CANICULE, label: 'Canicule de test', temperature: ACCABLANT }],
       temperatures: [
         ...meteo.temperatures,
         { id: GLACE.id, label: 'Glace de test', testEveryHours: 4, difficulty: 'difficile', exposure: 'froid', source },
@@ -68,6 +70,10 @@ function sousLesTempsDeTest(): void {
         {
           id: TORRIDE.id, label: 'Torride de test', testEveryHours: 4, difficulty: 'complexe', exposure: 'chaleur',
           consequence: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'aveugle' }, value: 1 }] } }, source,
+        },
+        {
+          id: ACCABLANT.id, label: 'Accablant de test', testEveryHours: 4, difficulty: 'complexe', exposure: 'chaleur',
+          consequence: { kind: 'si', condition: { kind: 'maladresse' }, alors: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'aveugle' }, value: 1 }] } } }, source,
         },
       ],
     },
@@ -81,12 +87,12 @@ beforeEach(() => {
   sousLesTempsDeTest();
 });
 
-/** Le d100 d'une rangée d'Exposition : `1` si elle tient, `100` si elle échoue. */
-const issue = (tient: boolean): number => (tient ? 1 : 100);
+/** Le d100 d'une rangée d'Exposition : `1` si elle tient, `100` si elle échoue, ou celui qu'on lui donne. */
+const issue = (tient: boolean | number): number => (typeof tient === 'number' ? tient : tient ? 1 : 100);
 
 /** Une nuit sous le temps `temps`, au camp (`camp`) ou à l'abri d'une maison : l'abri de fortune échoue, la vague
  *  d'Exposition `n` tient si `vague(n)`. Rend les bandes d'Exposition traversées. */
-function nuit(temps: string, vague: (n: number) => boolean, camp = true): CascadeStep[] {
+function nuit(temps: string, vague: (n: number) => boolean | number, camp = true): CascadeStep[] {
   const sc = emptyScene('scene-test', 10, 10);
   sc.weather = { id: temps as never };
   banc.setState({ scene: sc, pendingCascade: null });
@@ -100,7 +106,7 @@ function nuit(temps: string, vague: (n: number) => boolean, camp = true): Cascad
 }
 
 /** Une nuit dehors sous le temps `temps`. */
-const nuitDehors = (temps: string, vague: (n: number) => boolean): CascadeStep[] => nuit(temps, vague);
+const nuitDehors = (temps: string, vague: (n: number) => boolean | number): CascadeStep[] => nuit(temps, vague);
 
 /** L'effet de scène `exposureNight` au froid, un Test ; chaque rangée prend le d100 `d100(cible)`. */
 function froidDeScene(d100: (cible: number) => number): void {
@@ -170,6 +176,15 @@ describe('l’échec de chaleur joue sa suite, la possession lourde gardée ou n
       nuitDehors(ETUVE, (n) => n > 0);
       expect(effetsDe('a', 'chaleur'), 'l’escalade de LDB 18').toEqual(['force-mentale', 'intelligence']);
       expect(aveugle('a'), 'la suite de la température').toBe(1);
+    });
+  }
+
+  for (const [nom, items] of [['sans délestage', []], ['le délestage refusé', [sac]]] as const) for (const [d100, attendu] of [[88, 1], [89, 0]] as const) {
+    it(`${nom}, raté à ${d100} : la suite sur Maladresse ${attendu ? 'joue' : 'ne joue pas'}. LDB 12 l.127`, () => {
+      banc.setState({ party: [{ ...heros('a'), items: [...items] as Combatant['items'] }] });
+      nuitDehors(CANICULE, (n) => (n > 0 ? true : d100));
+      expect(effetsDe('a', 'chaleur'), 'l’escalade de LDB 18').toEqual(['force-mentale', 'intelligence']);
+      expect(aveugle('a')).toBe(attendu);
     });
   }
 
