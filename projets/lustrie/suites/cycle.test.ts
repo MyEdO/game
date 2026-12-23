@@ -265,7 +265,7 @@ it.each([
   ['terres-des-cendres', 'victoire'],
   ['bassins-de-jade', 'fuite'],
 ])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue) => {
-  const o = ouvrir(2);
+  const o = ouvrir(1);
   const etat = o.partie.etat;
   const cadence = preferenceDef('combat-cadence')!;
   const avant = cadence.get();

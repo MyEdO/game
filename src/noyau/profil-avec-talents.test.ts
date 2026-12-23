@@ -22,6 +22,7 @@ import { perdreLaBase } from '../engine/perteDeBase';
 import { polymorphOps } from '../engine/polymorph';
 import { resetRule, setRule } from '../engine/policy';
 import { CHAR_KEYS, type CharKey, type Combatant } from '../engine/types';
+import { tableTotale } from '../lib/tableTotale';
 
 const COEURS = ['4e', '5e'] as const;
 const plusCinq = (k: CharKey): string => `plus-cinq-${k}`;
@@ -45,7 +46,7 @@ const modeles = (coeur: (typeof COEURS)[number]): Ajouts => ({
 
 /** Le héros aux Talents `TALENTS`, ses quatre Caractéristiques stockées à 25, et la créature qui les imprime à 30. */
 const heros = (over: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
-  id: 'porteur', kind: 'heros', movement: 4, characteristics: Object.fromEntries(PORTEES.map((k) => [k, 25])), talents: TALENTS.map((talentId) => ({ talentId, times: 1 })), ...over,
+  id: 'porteur', kind: 'heros', movement: 4, characteristics: tableTotale(PORTEES, () => 25), talents: TALENTS.map((talentId) => ({ talentId, times: 1 })), ...over,
 });
 const creature = (cat: Catalogue): Combatant => creatureToCombatant({
   id: 'profil-de-test', type: 'creatures', label: 'Profil de test', source: { book: 'livre-de-base', page: 1 }, char: { M: 5, B: 12, ...profilDeTest() },

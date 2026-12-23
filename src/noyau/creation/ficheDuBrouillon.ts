@@ -9,7 +9,7 @@ import { divinitesDeLaCarriere, estUnTalentDePriere, HORS_COMBAT, porterAuNiveau
 import { simulerAchatsDeProgression } from '../partyFlow';
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
 import { unitesDeLObjet } from '../../engine/items';
-import { apportsDesTalents } from '../../engine/talentsPossedes';
+import { caracInitiale } from '../../engine/characteristics';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
 import { CHAR_KEYS, type Combatant, type ItemInstance } from '../../engine/types';
 import { tableTotale } from '../../lib/tableTotale';
@@ -56,13 +56,12 @@ function possessionsDe(c: Combatant, cat: Catalogue): unknown[] {
   return [...lignes.values()].map(({ dotation, n }) => (n === 1 ? dotation : { ...dotation, count: { fixed: n } }));
 }
 
-/** La fiche de héros du héros `c` au parcours `carrieres` et à la variante d'espèce `variante` : ses Initiales, ses
- *  Caractéristiques avec les `charMod` de ses Talents (`apportsDesTalents`), sans ses Augmentations ni les Traits de sa
- *  variante, que la fiche écrit à part ; le Talent de Taille de la variante (`talentDeLaTaille`) n'est pas écrit, la
- *  variante en est la seule source (#6003). */
+/** La fiche de héros du héros `c` au parcours `carrieres` et à la variante d'espèce `variante` : ses Initiales
+ *  (`caracInitiale`), sans les Traits de sa variante, que la fiche écrit à part ; le Talent de Taille de la variante
+ *  (`talentDeLaTaille`) n'est pas écrit, la variante en est la seule source (#6003). */
 function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], variante: { ref: ReferenceDeVariante; talentDeTaille?: string } | undefined, cat: Catalogue): FicheDeHerosEcrite {
   const charAdvances = c.charAdvances ?? {};
-  const { caracteristiques: apports } = apportsDesTalents(c.talents, cat);
+  const sansTraits = { ...c, liveTraits: [] };
   const talents = c.talents.flatMap((t) => {
     const times = t.talentId === variante?.talentDeTaille && !t.spec ? t.times - 1 : t.times;
     return times ? [{ ...t, times }] : [];
@@ -70,7 +69,7 @@ function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], 
   const lu = parserSousCatalogue(ficheDeHerosSchema, {
     species: { id: c.species },
     carrieres,
-    initiales: tableTotale(CHAR_KEYS, (k) => c.characteristics[k] + (apports[k] ?? 0) - (charAdvances[k] ?? 0)),
+    initiales: tableTotale(CHAR_KEYS, (k) => caracInitiale(sansTraits, k, cat)),
     charAdvances: Object.fromEntries(Object.entries(charAdvances).filter(([, n]) => n)),
     skills: c.skills.map(({ id, spec, advances }) => ({ id, ...(spec ? { spec } : {}), advances })),
     talents: talents.map(({ talentId, spec, times }) => ({ id: talentId, ...(spec ? { spec } : {}), times })),
