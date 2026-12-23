@@ -349,7 +349,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
     const dite = (e: Element): Element => {
       if (e.type !== 'entite') return e;
       if (tireur) return e !== tireur || places(e.elements).has('motif') ? e : { ...e, elements: [ligne('motif', etape), ...e.elements] };
-      return e.id !== 'table' || e.nom === etape ? e : { ...e, elements: [...e.elements.slice(0, -1), ligne('motif', etape), ...e.elements.slice(-1)] };
+      return !places(e.elements).has('tirage') || e.nom === etape ? e : { ...e, elements: [...e.elements.slice(0, -1), ligne('motif', etape), ...e.elements.slice(-1)] };
     };
     return { ...rendre(lus.map(dite)), 'fenetre.etape': [] };
   }

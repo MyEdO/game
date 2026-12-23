@@ -2,6 +2,7 @@
 /** La page Rencontres, au clic : composer une rencontre et ses deux camps, son terrain par la galerie, tirer, mesurer un
  *  combat par tâche, la jouer et en revenir avec son bilan, y placer ses pions, y poser des personnages depuis
  *  Personnages. MyEdO/game#7507, MyEdO/game#6553, MyEdO/game#5706, MyEdO/game#6541, MyEdO/game#6549 */
+import { texteDe } from '../../../hotes/kit/textes.testkit';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
 import { cliquer, jouerAuClic, presserLaFenetre } from '../../../hotes/pions/ecranDeCombat.testkit';
@@ -34,7 +35,7 @@ function ouverte(pnj: readonly PnjGarde[], rencontres: readonly RencontreGardee[
 }
 const duel = () => rencontreComposee('Duel', [[CARRIERE, 'allie'], [PROFIL, 'ennemi']]);
 const bouton = (racine: HTMLElement, a: string) => racine.querySelector<HTMLButtonElement>(`button[data-a="${a}"]`);
-const texte = (racine: HTMLElement, sel: string) => racine.querySelector(sel)?.textContent;
+const texte = (racine: HTMLElement, sel: string) => texteDe(racine.querySelector(sel));
 /** Le dialogue ouvert, et ce qu'il dit sous son corps. */
 const dialogue = (racine: HTMLElement) => racine.querySelector<HTMLElement>('.dialogues [role="dialog"]');
 const dit = (racine: HTMLElement) => texte(racine, dialogue(racine) ? '.dialogues .message' : '#toast');
@@ -303,7 +304,7 @@ describe('la page Rencontres', () => {
     choisir(racine, 'nomDeLaNeuve', 'Embuscade');
     presser(racine, 'campDansLaRencontre', 'allie');
     presser(racine, 'poserDansLaRencontre');
-    expect(dialogue(racine)!.textContent).toContain('Carrière de test est dans « Embuscade ».');
+    expect(texteDe(dialogue(racine))).toContain('Carrière de test est dans « Embuscade ».');
     presser(racine, 'fermerDialogue');
     expect(racine.querySelector('.mes-personnages')).not.toBeNull();
     presser(racine, 'choisirPlusieurs');
