@@ -30,7 +30,7 @@ import type { ActionsDuNoyau, GesteDuNoyau, VerbesDeLaBarre } from './actionsDuN
 import type { AttackKind } from '../engine/creatureAttacks';
 import type {
   IdDAttaque, IdDeCombattant, IdDeCompetence, IdDeCondition, IdDeManoeuvre, IdDEntiteDeScene, IdDeSort, IdDePanoplie, IdDObjet,
-  IdDObjetRamassable, IdDePoste, IdDePreparation,
+  IdDAffliction, IdDObjetRamassable, IdDePoste, IdDePreparation,
 } from './designations';
 import { refuserGesteDuSiege } from './refusVisible';
 import { entityPickables } from './combatEffects';
@@ -45,11 +45,21 @@ import { adversairesEngages } from './combat/surnombre';
 import { plateauAQuitter, refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
 import { isVehicle, estNavire } from '../engine/coque';
-import { compatibleAmmo, activeLoadout, bouclierUtilisable, ficheDObjetPorte, itemLabel, loadoutLabel } from '../engine/items';
+import {
+  compatibleAmmo,
+  activeLoadout,
+  bouclierUtilisable,
+  isUnarmed,
+  itemLabel,
+  loadoutLabel,
+  ficheDObjetPorte,
+} from '../engine/items';
 import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
 import { consommableDe, isConsumable, preparationsDe, usageDe } from '../engine/consumables';
-import { refusDeConsommer } from './consumableFlow';
+import { rachatsPortes, refusDeRachat, type RachatPorte } from '../engine/rachat';
+import { subitLIvresse } from '../engine/passifsDIvresse';
+import { refusDeConsommer } from './verdictDeConsommation';
 import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import {
@@ -57,7 +67,7 @@ import {
 } from './combatManeuvers';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { possesses } from '../engine/skills';
-import { healableTargets, modesDOuverture } from '../engine/healing';
+import { estUneOuverture, ouvertureDuSoin } from './soin';
 import { campAuContact } from './monde/combatGeometry';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { alliesAPorteeDeVoix, canAidTeam } from './monde/commandTeam';
@@ -308,10 +318,14 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const verrou = raisonVerrouEtat(inst, ctx.active, cat);
     return verrou ? no(verrou) : ok;
   },
-  /** L'État se retire-t-il par un TEST ? Prérequis du verbe `seRemettreDeLEtat` (`EtatData.recover`),
+  /** L'État se retire-t-il par un TEST ? Prérequis du verbe `seRemettre` (`EtatData.recover`),
    *  pas une propriété du remède : un remède-GESTE ne le porte pas. */
   'etat-recuperable-par-test': (ctx) =>
     entreeDe('etats', etatDeclare(ctx.def), catalogueDu(ctx))?.recover ? ok : no({ motif: 'stateNoRecoverTest' }),
+  /** Verdict `refusDeRachat` de la source que sa case désigne, que lit aussi `seRemettre`. MSRC 04 l.211 */
+  'rachat-ouvert': ({ active, args, gameTime }) => verdict(refusDeRachat(active, args?.afflictionId, gameTime) ?? null),
+  /** PERTINENCE de la dépense contre l'ivresse. LDB 09 l.487 */
+  'sous-l-ivresse': ({ active }) => (subitLIvresse(active) ? ok : no({ motif: 'sansMalusDIvresse' })),
   /** Cumuler l'Avantage (LDB 09 l.305-308) : chaque méthode a SON plafond (`skillAdvantageCap`), et
    *  au plafond le Test ne peut plus rien rendre. Le refus est DIT (« Avantage au plafond (N) ») et la
    *  case reste dessinée : la faire disparaître privait le joueur de la raison. La méthode visée vient
@@ -407,6 +421,10 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     (engagesDe(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).some((f) => sizeGap(f.size, ctx.active.size, catalogueDu(ctx)) <= 0) ? ok : no({ motif: 'adversairesPlusGrands' })),
   /** CRB 021 l.195 */
   'desarmement-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'desarmement', catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
+  /** CRB 021 l.191 */
+  'coup-bas-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'coupBas', catalogueDu(ctx)) ? ok : no({ motif: 'noCoupBas' })),
+  /** Les Mains nues sont l'arme de sa main principale. CRB 021 l.191 */
+  'a-mains-nues': (ctx) => (isUnarmed(armeDeMainPrincipale(ctx.active, catalogueDu(ctx))) ? ok : no({ motif: 'pasAMainsNues' })),
   /** LDB 10 l.306 */
   'desarmer-connu': (ctx) => (hasDesarmer(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
   /** Un adversaire à désarmer (`adversairesADesarmer`). LDB 10 l.306 ; CRB 021 l.195 ; CRB 115 l.204-215 */
@@ -460,8 +478,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
 /** Les gates de PERTINENCE (#2911) : une entrée dont l'un refuse n'a pas lieu d'être pour ce porteur, et
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
-  'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'plateau-a-quitter',
+  'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
+  'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -541,9 +559,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     return sp ? [sp] : [];
   },
   'cibles-soin': (ctx) => {
-    const { active, battle, scene } = ctx;
-    const cat = catalogueDuSelecteur(ctx);
-    return healableTargets(campAuContact(scene, battle, active), cat).filter((c) => modesDOuverture(c, active, cat).length > 0);
+    const s = { ...ctx.state, battle: ctx.battle, catalogue: catalogueDuSelecteur(ctx) };
+    return campAuContact(ctx.scene, ctx.battle, ctx.active).filter((c) => estUneOuverture(ouvertureDuSoin(s, ctx.active, c)));
   },
   'cibles-aspersion': (ctx) =>
     hasWaterContainer(ctx.active) ? waterSprayCandidates(ctx.active, campAuContact(ctx.scene, ctx.battle, ctx.active), catalogueDuSelecteur(ctx)) : [],
@@ -570,6 +587,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   /** Les États PORTÉS, au catalogue `etats` : un marqueur narratif (`NARRATIVE_MARKERS`) n'en est pas un. La réserve de
    *  Détermination est le verdict d'offre (`determination-en-reserve`), qui dit son refus. LDB 17 l.61 ; LDB 85 */
   'etats-retirables': (ctx) => ctx.active.conditions.filter((c) => entreeDe('etats', c.id, catalogueDuSelecteur(ctx))),
+  /** Les effets dont l'actif peut se remettre par un Test, un par source. MSRC 04 l.211 */
+  'rachats-portes': ({ active }) => rachatsPortes(active),
   consommables: (ctx) => {
     const resolveTrapping = objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx));
     return (ctx.active.items ?? []).filter((item) => isConsumable(item, resolveTrapping)).flatMap((objet): UsageOffert[] => {
@@ -748,6 +767,11 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     const etat = c as { id: IdDeCondition };
     return { porteurId: etat.id, args: { conditionId: etat.id }, label: entreeDe('etats', etat.id, cat)?.label };
   }),
+  /** Un effet dont se remettre (`seRemettre`) : sa source. */
+  'rachats-portes': declarerPorteur(['afflictionId'], (c) => {
+    const { id, effet } = c as RachatPorte;
+    return { porteurId: id, args: { afflictionId: id }, label: effet.label };
+  }),
   /** Une attaque de ZONE : `lancerLAttaqueDeZone` la résout par son `kind`. */
   'attaques-de-zone': declarerPorteur(['attackKind'], (c) => {
     const a = c as AttackOption;
@@ -783,6 +807,8 @@ export interface ContexteDOffre {
   preparation?: IdDePreparation;
   loadoutId?: IdDePanoplie;
   conditionId?: IdDeCondition;
+  /** L'effet dont l'actif se remet (`seRemettre`), par sa source. */
+  afflictionId?: IdDAffliction;
   maneuverId?: IdDeManoeuvre;
   attackId?: IdDAttaque;
   attackKind?: AttackKind;
@@ -870,8 +896,6 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   rompreLEngagement: {},
   quitterLeCombat: {},
   gagnerLAvantage: { args: [{ cle: 'skillId' }], requis: ['skillId'] },
-  // L'État traité est celui que l'ENTRÉE déclare : aucun paramètre de case ne le porte.
-  seRemettreDeLEtat: { args: [{ entree: etatDeclare }] },
   seRelever: {},
   faireUnBattement: { args: [{ cle: 'targetId', omissible: true }] },
   tenterDeDistraire: { args: [{ cle: 'targetId', omissible: true }] },
@@ -974,10 +998,13 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
   incanterLeSort: duTour((o) => avec(o.args.spellId, (sort) => geste('incanterLeSort', idDeLActif(o), sort))),
   focaliserLeSort: duTour((o) => avec(o.args.spellId, (sort) => geste('focaliserLeSort', idDeLActif(o), sort))),
   quitterLaFocalisation: duTour((o) => geste('quitterLaFocalisation', idDeLActif(o))),
+  /** L'affliction est l'État que l'ENTRÉE déclare, ou l'effet porté que sa case désigne (`candidates`). */
+  seRemettre: duTour((o) => avec(o.def.candidates ? o.args.afflictionId : etatDeclare(o.def), (a) => geste('seRemettre', idDeLActif(o), a))),
   dissiperLeSort: duTour((o) => (o.args.spellId && o.args.casterId ? geste('dissiperLeSort', idDeLActif(o), o.args.spellId, o.args.casterId) : null)),
   prendreLaPanoplie: duTour((o) => avec(o.args.loadoutId, (id) => geste('prendreLaPanoplie', idDeLActif(o), id))),
   immuniserALaPsychologie: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'immuniserALaPsychologie')),
   ignorerLesCritiques: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'ignorerLesCritiques')),
+  ignorerLIvresse: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'ignorerLIvresse')),
   retirerUnEtat: duTour((o) => avec(o.args.conditionId, (etat) => geste('depenserLaDetermination', idDeLActif(o), 'retirerUnEtat', etat))),
   /** PORTE UNIQUE de la pause d'initiative (LDB 17 l.25) : la validation de la pause, qui marque le siège PRÊT — c'est le
    *  quorum (sièges requis) qui lance, jamais un client ; en solo, le quorum est ce siège. */

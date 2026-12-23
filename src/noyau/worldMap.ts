@@ -56,7 +56,7 @@ import { type LandMarketProfile } from '../engine/landCargo';
 import { isTradeHubEntry } from '../engine/cargo';
 import type { RestPlaces } from './restFlow';
 import { catalogueDu } from '../engine/catalogueDu';
-import { evalCondition, objetsQuiCouvrent, type ConditionCtx } from '../engine/flowCore';
+import { evalCondition, objetsQuiCouvrent, refusDAcces, type ConditionCtx } from '../engine/flowCore';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
@@ -144,6 +144,8 @@ export interface MapPlace extends ChampsDAmarrage {
   croissance?: { id: Id<'croissance'> };
   /** Site à fouiller, connu ou à découvrir. Lustria 84 l.9-11, l.44 */
   site?: z.output<typeof mapPlaceSchema>['site'];
+  /** Ce que le lieu ajoute à la présence du Guet. DSLF 084 l.13-22 */
+  presenceDuGuet?: number;
   /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour (`rapporterLeLieu`). MyEdO/game#7431 */
   rapporte?: z.output<typeof mapPlaceSchema>['rapporte'];
 }
@@ -194,14 +196,6 @@ export type RoutePeril = z.infer<typeof routePerilSchema>;
 
 /** Route entre deux lieux (`a` ↔ `b`, bidirectionnelle par défaut), praticable ou fermable. */
 export type MapRoute = MapRouteTrace & Acces;
-
-/** La raison de la fermeture de l'accès `acces` sous `ctx`, ou `null` : il est ouvert. Source unique du verdict d'un
- *  accès réservé (`Acces`), route, établissement et offre ; `when` posé exige `refus` (`refuserLAccesMuet`). PUR. */
-export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: ConditionCtx): RaisonDuRefus | null {
-  return acces.when !== undefined && !evalCondition(acces.when, ctx, catalogueDu({ catalogue: ctx.monde?.cat }))
-    ? { motif: 'accesReserve', texte: dataLabel(garanti(acces.refus, 'refus', 'accès réservé').texte) }
-    : null;
-}
 
 /** La route `route` dessert-elle le mode `mode` : un de ses modes, ou la selle là où elle offre la marche. Source
  *  unique du verdict d'un trajet (`refusDuTrajet`) et de la save du tour. EDOC 07 l.140 ; PUR. */
@@ -906,6 +900,12 @@ export function distancesDepuis<N extends string, A>(
  *  `cout(route)` : les voisins d'un lieu pour `distancesDepuis`. PUR. */
 export const arcsDesRoutes = (routes: readonly MapRoute[], lieu: IdDeLieu, cout: (route: MapRoute) => number) =>
   routes.map((r) => ({ noeud: otherEnd(r, lieu), cout: cout(r), arc: r }));
+
+/** Les lieux de la carte `map` que ses routes relient à `depuis`, lui compris, du plus proche au plus lointain en
+ *  kilomètres (`distancesDepuis`), à égalité par id. PUR. */
+export const lieuxParDistance = (map: WorldMap, depuis: IdDeLieu): IdDeLieu[] =>
+  [...distancesDepuis(depuis, (l) => arcsDesRoutes(routesFrom(map, l), l, (r) => r.km)).distance]
+    .sort(([a, x], [b, y]) => x - y || (a < b ? -1 : 1)).map(([l]) => l);
 
 // ── Cadre du plan de la carte ─────────────────────────────────────────────────────────────
 /** Le cadre de la carte, en unités du viewBox. */

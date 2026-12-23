@@ -54,7 +54,7 @@ const sommeDesLignes = (lignes: readonly FretDuPrix[]): Map<string, number> => {
 };
 
 /** Les états de l'état de jeu tenus par lieu de la carte, par id de lieu. */
-type EtatParLieu = 'fretDesLieux' | 'ravitaillementEchange' | 'mecenes' | 'ruinesAnnoncees' | 'blocus' | 'jungle';
+type EtatParLieu = 'fretDesLieux' | 'ravitaillementEchange' | 'mecenes' | 'ruinesAnnoncees' | 'blocus' | 'guetRenforce' | 'jungle';
 
 /** Écrit au lieu `lieu` l'état `champ` par `ecrire`, depuis sa valeur (absente : `undefined`) ; `undefined` rendu l'efface.
  *  SEUL écrivain des états tenus par lieu. */
@@ -99,8 +99,8 @@ export function echangerDuRavitaillement(get: Get, set: Set, n: number): EntreeD
 }
 
 /** Le refus d'une op au lieu du groupe, qui y apporte du fret (`apporterDuFret`), y échange du ravitaillement
- *  (`echangerDuRavitaillement`) ou y pose un état (`annoncerLaRuine`, `bloquerLePort`, `jungleQuiAvance`, `defricher`) : le
- *  groupe ne se tient en aucun lieu ; `null` : elle se joue. Lustria 86 l.37, l.40 ; Lustria 87 l.15, l.75, l.91 */
+ *  (`echangerDuRavitaillement`) ou y pose un état (`annoncerLaRuine`, `bloquerLePort`, `renforcerLeGuet`, `jungleQuiAvance`,
+ *  `defricher`) : le groupe ne se tient en aucun lieu ; `null` : elle se joue. Lustria 86 l.37, l.40 ; Lustria 87 l.15, l.75, l.91 */
 export const refusDeLEtatDuLieu = (s: EtatDuFret): RaisonDuRefus | null => (lieuDuFret(s) === undefined ? { motif: 'horsDesLieux' } : null);
 
 /** L'entrée du journal qui dit l'état `etat` du lieu `lieu`. */
@@ -108,12 +108,12 @@ export const entreeDeLEtat = (s: Pick<Jeu, 'worldMap'>, etat: EtatDuLieuJournali
   ({ sorte: 'etatDuLieu', etat, lieu: nomDuLieu(s.worldMap, lieu), ...(n === undefined ? {} : { n }) });
 
 /** Pose au lieu du groupe l'état `champ` (`true`), sans position rien ; rend l'entrée du journal qui le dit.
- *  Lustria 87 l.15, l.75 */
-export function poserAuLieu(get: Get, set: Set, champ: 'ruinesAnnoncees' | 'blocus'): EntreeDuJournal[] {
+ *  Lustria 87 l.15, l.75 ; DSLF 084 l.18 */
+export function poserAuLieu(get: Get, set: Set, champ: 'ruinesAnnoncees' | 'blocus' | 'guetRenforce'): EntreeDuJournal[] {
   const lieu = lieuDuFret(get());
   if (lieu === undefined) return [];
   ecrireAuLieu(get, set, champ, lieu, () => true);
-  return [entreeDeLEtat(get(), champ === 'blocus' ? 'blocus' : 'ruineAnnoncee', lieu)];
+  return [entreeDeLEtat(get(), champ === 'ruinesAnnoncees' ? 'ruineAnnoncee' : champ, lieu)];
 }
 
 /** Lève au lieu `lieu` l'état `champ` posé (l'Effet de scène `leverLaRuine` ou `leverLeBlocus`) ; rend l'entrée du

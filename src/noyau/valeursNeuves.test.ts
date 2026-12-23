@@ -39,6 +39,9 @@ const CAT = catalogueDeTest({
     id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
     tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }],
     poursuite: { prises: [VIVRE] }, adversaires: [{ id: PROFIL, nombre: 1 }], source,
+  }, {
+    id: 'chasse-de-l-atelier', type: 'activities', label: 'Chasse de l’atelier', icon: 'navigation/activite', contexts: ['voyage'],
+    tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }], resolver: 'forage', fourrage: 'chasse', source,
   }],
   'classes.json': [CLASSE_DE_L_ATELIER],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
@@ -132,6 +135,10 @@ const CAT = catalogueDeTest({
     id: 'table-de-l-atelier', type: 'tables', label: 'Table de l’atelier', kind: 'tiree', die: DE,
     entries: [{ id: 'rangee-de-l-atelier', min: 1, max: 1, ops: [] }], source,
   }],
+  'contacts.json': [{
+    id: 'contact-de-l-atelier', type: 'contacts', label: 'Contact de l’atelier', statut: { tier: 'bronze', standing: 1 },
+    profil: { id: PROFIL }, evenementDInterlude: { table: { id: 'table-de-l-atelier' } }, source,
+  }] as never,
   'cargoes.json': [{
     id: 'fret-de-l-atelier', type: 'cargoes', label: 'Fret de l’atelier', voie: 'mer', price: { dice: DE }, source,
   }],

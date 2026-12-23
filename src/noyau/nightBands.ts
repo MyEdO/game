@@ -24,7 +24,7 @@ import type { Get, Set } from './flowTypes';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { isNightTestKind } from '../engine/types';
 import { denouerLaRangee, type CascadeApplier } from './cascade';
-import { estReservisteHorsGroupe, porteurParId } from './monde/combatants';
+import { estMembreHorsGroupe, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import {
   bandStep,
@@ -125,7 +125,7 @@ export function nightBands(steps: readonly BuiltCascadeStep[], get?: Get): Built
   return bandes.map((bande) => {
     const rangs = bande.participants;
     if (entrantes.has(bande) || !rangs?.some((r) => r.interactive && surfaceOf(get, r.id))) return bande;
-    const estTemoin = (r: BatchParticipant) => r.interactive && estReservisteHorsGroupe(etat, r.id);
+    const estTemoin = (r: BatchParticipant) => r.interactive && estMembreHorsGroupe(etat, r.id);
     if (!rangs.some(estTemoin)) return bande;
     return bandStep(bandSpecOf(bande), rangs.map((r) => (estTemoin(r) ? surfaceRow(get, r.id, r) : r))) ?? bande;
   });

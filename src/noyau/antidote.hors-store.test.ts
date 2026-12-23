@@ -1,6 +1,7 @@
 /**
- * L'ANTIDOTE D'UN POISON : une dose versée dans un solvant en fait l'antidote de ce poison (`verserLaDose`), qui lève à
- * sa prise tout effet que ce poison a posé, différé compris, sur la voie retenue de son Test, en combat comme hors combat.
+ * L'ANTIDOTE D'UN POISON : une dose versée dans un solvant en fait l'antidote de ce poison (`verserLaDose`), que l'acte de
+ * soin `remede` administre : il lève tout effet que ce poison a posé, différé compris, sur la voie retenue de son Test, en
+ * combat comme hors combat.
  * Poisons et solvant de fixture. ZI 13 l.519, l.548-550 ; CRB 040 l.5
  */
 import { describe, expect, it } from 'vitest';
@@ -20,8 +21,6 @@ import { testScene } from '../scenes/test-fixture';
 import { catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { runConsumable } from './consumableFlow';
-import { imposerLesD100 } from './battleRng.testkit';
 import { touchActors } from './combatOrParty';
 
 const source = { book: 'core-rulebook-5e', page: 183 } as const;
@@ -62,7 +61,7 @@ const CAT: Catalogue = (() => {
       objet(SOLVANT, {
         specsSource: 'poisons',
         consumable: {
-          kind: 'test', test: { skill: { id: 'guerison' }, difficulty: 'complexe', ou: [{ skill: POISONNEUR, difficulty: 'accessible' }], label: SOLVANT, noSupport: false },
+          kind: 'test', test: { skill: { id: 'guerison' }, difficulty: 'complexe', ou: [{ skill: POISONNEUR, difficulty: 'accessible' }], label: SOLVANT },
           reussite: feuille({ op: 'leverLEffetDurable', origine: { id: '$arg' }, sauf: [{ id: 'extenue' }] }), echec: VIDE,
         } as Objet['consumable'],
       }),
@@ -92,6 +91,20 @@ const jouerLeTest = (banc: Banc, roll: number): void => {
 };
 /** Le héros du banc boit `uid` et rate sa Résistance. */
 const empoisonner = (banc: Banc, uid: string): void => { banc.actions.utiliserLObjet(uid); jouerLeTest(banc, 98); };
+
+/** Le héros `h` s'administre l'objet `uid` par l'infirmerie, son Test imposé à `roll` ; rend le refus de l'ouvrir. */
+const administrer = (banc: Banc, uid: string, roll: number) => {
+  const g = banc.getState;
+  const { refus } = ditParLeGeste(banc, () => banc.actions.ouvrirLeMedecin('h'));
+  if (refus) return refus;
+  g().jetRegler('soins', 'mode', 'remede');
+  g().jetRegler('soins', 'fourniture', uid);
+  g().jetLancer('soins');
+  g().jetImposerLeResultat('soins', roll);
+  g().jetValider('soins');
+  g().fenetreFermer('infirmerie');
+  return null;
+};
 
 describe('estUnPoison : un Test à menace de poison, au boire, sur la lame ou différé', () => {
   it('retient le poison bu et l’enduit d’arme, jamais un autre consommable ni le solvant', () => {
@@ -134,24 +147,18 @@ describe('verserLaDose (ZI 13 l.548)', () => {
   it('le solvant nu ne se boit pas : sans poison versé, il ne lève rien', () => {
     const banc = bancDe(heros(porte(SOLVANT, 's')));
     banc.actions.utiliserLObjet('s');
-    expect(banc.getState().refus?.raison).toEqual({ motif: 'consommableSansEffet', qui: 'H', objet: SOLVANT });
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'objetNonConsommable', objet: SOLVANT });
     expect(h(banc).items).toHaveLength(1);
   });
 });
 
-describe('l’antidote hors combat', () => {
-  /** Le refus de prendre l'antidote du poison `origine`, dont le héros ne porte rien. */
-  const rienALever = (banc: ReturnType<typeof bancDe>, origine: string) => ({
-    motif: 'consommableSansObjet', qui: 'H', objet: h(banc).items!.find((i) => i.uid === 'antidote')!.label, sansObjet: { op: 'leverLEffetDurable', origine },
-  });
-
+describe('l’antidote à l’infirmerie', () => {
   it('lève l’effet de son poison à la réussite, et lui seul', () => {
     const banc = bancDe(heros(porte(POISON, 'p'), porte(AUTRE, 'a'), antidoteDe(POISON)));
     empoisonner(banc, 'p');
     empoisonner(banc, 'a');
     expect(malus(h(banc)).map((e) => e.source)).toEqual([{ kind: 'objet', id: POISON }, { kind: 'objet', id: AUTRE }]);
-    banc.actions.utiliserLObjet('antidote');
-    jouerLeTest(banc, 5);
+    expect(administrer(banc, 'antidote', 5)).toBeNull();
     expect(malus(h(banc)).map((e) => e.source?.id)).toEqual([AUTRE]);
   });
 
@@ -160,98 +167,78 @@ describe('l’antidote hors combat', () => {
     applyOps(h(banc), [etat('empoisonne')], ctxDe(AUTRE));
     empoisonner(banc, 'p');
     expect([pions(h(banc), 'empoisonne'), pions(h(banc), 'extenue')]).toEqual([3, 1]);
-    banc.actions.utiliserLObjet('antidote');
-    jouerLeTest(banc, 5);
+    administrer(banc, 'antidote', 5);
     expect([pions(h(banc), 'empoisonne'), pions(h(banc), 'extenue')]).toEqual([1, 1]);
-  });
-
-  it('un poison qui ne laisse que l’Exténué : refusé, l’antidote gardé (CRB 042 l.95)', () => {
-    const banc = bancDe(heros(porte(FATIGUE, 'p'), antidoteDe(FATIGUE)));
-    empoisonner(banc, 'p');
-    const { journal, refus } = ditParLeGeste(banc, () => banc.actions.utiliserLObjet('antidote'));
-    expect([journal, refus]).toEqual([[], rienALever(banc, FATIGUE)]);
-    expect([pions(h(banc), 'extenue'), h(banc).items!.length]).toEqual([2, 1]);
   });
 
   it('l’échec du Test ne lève rien, l’antidote est pris', () => {
     const banc = bancDe(heros(porte(POISON, 'p'), antidoteDe(POISON)));
     empoisonner(banc, 'p');
-    banc.actions.utiliserLObjet('antidote');
-    jouerLeTest(banc, 98);
+    administrer(banc, 'antidote', 98);
     expect(malus(h(banc))).toHaveLength(1);
     expect(h(banc).items).toHaveLength(0);
   });
 
-  it('l’antidote d’un autre poison est refusé avant d’être pris', () => {
-    const banc = bancDe(heros(porte(POISON, 'p'), antidoteDe(AUTRE)));
+  it.each([
+    ['qui ne laisse que l’Exténué (CRB 042 l.95)', FATIGUE, FATIGUE],
+    ['qu’un autre poison a fait', POISON, AUTRE],
+  ])('un antidote %s ne s’offre pas : l’infirmerie se refuse, l’antidote reste', (_cas, bu, contre) => {
+    const banc = bancDe(heros(porte(bu, 'p'), antidoteDe(contre)));
     empoisonner(banc, 'p');
-    const { journal, refus } = ditParLeGeste(banc, () => banc.actions.utiliserLObjet('antidote'));
-    expect(journal).toEqual([]);
-    expect(refus).toEqual(rienALever(banc, AUTRE));
+    expect(administrer(banc, 'antidote', 5)).toMatchObject({ motif: 'rienASoigner' });
+    expect(h(banc).items).toHaveLength(1);
+  });
+
+  it('l’antidote ne se boit pas sans son Test : l’objet renvoie à l’infirmerie, et le verbe le refuse', () => {
+    const banc = bancDe(heros(porte(POISON, 'p'), antidoteDe(POISON)));
+    empoisonner(banc, 'p');
+    expect(gestesDeLObjet(banc.getState(), 'h', 'antidote')!.utiliser).toEqual({ geste: { verbe: 'ouvrirLeMedecin', args: [] }, refus: null });
+    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('antidote')).refus).not.toBeNull();
     expect(h(banc).items).toHaveLength(1);
   });
 
   it('un poison différé garde son origine : refusé avant son déclenchement, levé après', () => {
     const banc = bancDe(heros(porte(LENT, 'p'), antidoteDe(LENT)));
     empoisonner(banc, 'p');
-    banc.actions.utiliserLObjet('antidote');
-    expect(h(banc).items, 'rien à lever encore').toHaveLength(1);
+    expect(administrer(banc, 'antidote', 5), 'rien à lever encore').not.toBeNull();
     banc.getState().avancerLeTemps(10);
     expect(malus(h(banc)).map((e) => e.source)).toEqual([{ kind: 'objet', id: LENT }]);
-    banc.actions.utiliserLObjet('antidote');
-    jouerLeTest(banc, 5);
+    administrer(banc, 'antidote', 5);
     expect(malus(h(banc))).toEqual([]);
   });
 });
 
-/** Les Difficultés que propose l'étape à voies de clé `voie`. */
-const voiesOuvertes = (banc: Banc) => {
-  const etape = banc.getState().pendingCascade!.participants.slice(-1)[0];
-  return { retenue: etape.voie, difficultes: Object.fromEntries(Object.entries(etape.voies!).map(([cle, v]) => [cle, v.candidats[0].difficulty])), difficulty: etape.difficulty };
-};
-const VOIES = { retenue: 'metier|empoisonneur', difficultes: { guerison: 'complexe', 'metier|empoisonneur': 'accessible' } };
-
 describe('les voies du Test de l’antidote, chacune à sa Difficulté (CRB 040 l.5)', () => {
-  it('hors combat : la plus sûre est présélectionnée, le joueur retient l’autre', () => {
+  const soin = (banc: Banc) => { const ph = banc.getState().pendingHeal!; return [ph.mode, ph.test, ph.difficulty]; };
+
+  it('à l’infirmerie : la plus sûre est présélectionnée, le joueur retient l’autre', () => {
     const banc = bancDe(heros(porte(POISON, 'p'), antidoteDe(POISON)));
     empoisonner(banc, 'p');
-    banc.actions.utiliserLObjet('antidote');
-    expect(voiesOuvertes(banc)).toMatchObject(VOIES);
-    expect(banc.getState().pendingTest!.difficulty).toBe('accessible');
-    banc.getState().jetRegler('test', 'voie', 'guerison');
-    expect(banc.getState().pendingTest!.difficulty).toBe('complexe');
+    banc.actions.ouvrirLeMedecin('h');
+    banc.getState().jetRegler('soins', 'mode', 'remede');
+    banc.getState().jetRegler('soins', 'fourniture', 'antidote');
+    expect(soin(banc)).toEqual(['remede', 'metier-empoisonneur', 'accessible']);
+    banc.getState().jetRegler('soins', 'test', 'guerison');
+    expect(soin(banc)).toEqual(['remede', 'guerison', 'complexe']);
   });
 
-  /** Le combattant du duel que `qui` désigne, versé dans les deux voies, sous l'effet de POISON, prend son antidote ; `de` impose ses jets. */
-  function prendreEnCombat(banc: Banc, qui: 'H' | 'E', de?: number): Combatant {
-    const c = heroFaceAUnEnnemi(banc, testScene())[qui];
-    c.skills = heros().skills;
-    applyOps(c, [MALUS], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, label: POISON, source: { kind: 'objet', id: POISON }, defaultUntilTime: 99_999, now: 0, catalogue: CAT });
+  it('en combat : le soigneur administre l’antidote de son patient par la voie retenue, et lève l’effet', () => {
+    const banc = ouvrirLeBanc({ catalogue: CAT });
+    const { H } = heroFaceAUnEnnemi(banc, testScene());
+    H.skills = heros().skills;
+    H.items = [antidoteDe(POISON)];
+    applyOps(H, [MALUS], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, label: POISON, source: { kind: 'objet', id: POISON }, defaultUntilTime: 99_999, now: 0, catalogue: CAT });
     banc.setState(touchActors(banc.getState()));
-    if (de !== undefined) imposerLesD100(de);
-    runConsumable(banc.getState, banc.setState, c, antidoteDe(POISON));
-    return c;
-  }
-  const enCombat = (banc: Banc, c: Combatant) => banc.getState().battle!.combatants.find((x) => x.id === c.id)!;
-
-  it('en combat : l’étape porte les deux voies, et la voie retenue lève l’effet', () => {
-    const banc = ouvrirLeBanc({ catalogue: CAT });
-    const c = prendreEnCombat(banc, 'H');
-    expect(voiesOuvertes(banc)).toMatchObject({ ...VOIES, difficulty: 'accessible' });
-    const { id } = banc.getState().pendingCascade!.participants.slice(-1)[0];
-    banc.getState().jetRegler('cascade', 'voie', 'guerison', id);
-    expect(voiesOuvertes(banc)).toMatchObject({ retenue: 'guerison', difficulty: 'complexe' });
-    expect(malus(enCombat(banc, c))).toHaveLength(1);
-    banc.getState().jetLancer('cascade', id);
-    banc.getState().jetImposerLeResultat('cascade', 5, id);
-    banc.getState().jetValider('cascade');
-    expect(malus(enCombat(banc, c))).toEqual([]);
-  });
-
-  it('en combat, sans fenêtre : le jet prend la voie la plus sûre', () => {
-    const banc = ouvrirLeBanc({ catalogue: CAT });
-    // Intelligence et Dextérité égales, 10 Augmentations chacune : ce dé échoue à Complexe, réussit à Accessible.
-    expect(malus(enCombat(banc, prendreEnCombat(banc, 'E', 45)))).toEqual([]);
+    const soigne = () => banc.getState().battle!.combatants.find((x) => x.id === H.id)!;
+    banc.setState({ battle: { ...banc.getState().battle!, action: 'soins' } });
+    banc.getState().ouvrirLaGuerison(H.id);
+    expect(soin(banc)).toEqual(['remede', 'metier-empoisonneur', 'accessible']);
+    banc.getState().jetLancer('soins');
+    banc.getState().jetImposerLeResultat('soins', 5);
+    expect(malus(soigne())).toHaveLength(1);
+    banc.getState().jetValider('soins');
+    expect(malus(soigne())).toEqual([]);
+    expect([soigne().items, banc.getState().battle!.acted]).toEqual([[], true]);
   });
 });
 

@@ -7,6 +7,7 @@ import { desservirLesTourelles, type EscalierDeTour, estTourAVis, tourellesAGrav
 import { lotDe } from '../bati/lot';
 import type { PorteDuBati } from '../bati/portesDuBati';
 import type { Emprise, Scene } from '../scene';
+import { pendreLesPortesDuRez } from './batir';
 import { type BalconDuCorps, boutsDeVolee, type CorpsDuNiveau, dansUn, planDuBatiment, type PlanDuBatiment, PlanRefuse, tremiesDe } from './plan';
 import { desservir, type Vitre } from './volees';
 
@@ -47,7 +48,7 @@ function maisonDe(e: Emprise, scene: Scene, plan: Emprise3): Maison | undefined 
 const estDecrit = (b: Batiment) => !!(b.pieces?.length || b.passages?.length);
 
 /** Le dedans de toutes les maisons où l'on monte : les bâtiments décrits, et ceux dont l'escalier se calcule, que leurs
- *  emprises soient ou non réunies par un bâtiment. `sansAcces` nomme les niveaux qu'aucune volée n'atteint. */
+ *  emprises soient ou non réunies par un bâtiment. Une porte qui barrerait l'escalier y change de gond. `sansAcces` nomme les niveaux qu'aucune volée n'atteint. */
 export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], { vitres, souches }: {
   vitres: ReadonlyMap<string, readonly Vitre[]>; souches: readonly { emprise: string; centre: readonly [number, number] }[];
 }) {
@@ -67,7 +68,7 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
     for (const { emprise: e, corps: niveaux, comble } of siennes) {
       const rez = niveaux[0].contour;
       if (niveaux.length < 2 || b.passages?.some((p) => p.type === 'volee' && dansUn({ x: p.trajet[0].x, y: p.trajet[0].z }, [rez]))) continue;
-      const { passages, manque } = desservir({
+      const { passages, manque, gondOppose } = desservir({
         base: complet, emprise: e.id, corps, balcons, portes: seuils, vitres: vitres.get(e.id) ?? [], aveugles: e.cotesAveugles ?? [], comble,
         souches: souches.filter((s) => s.emprise === e.id).map(({ centre: [x, y] }) => ({ x, y })),
         ...(comble && tourellesAGravir(e, scene) && { tourelles: {
@@ -76,10 +77,13 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
         tournante: e.batisseur?.type === 'maisonMarchande' && e.batisseur.escalier === 'tournante',
       });
       complet = { ...complet, passages: [...complet.passages ?? [], ...passages] };
+      if (gondOppose?.gondADroite) delete gondOppose.gondADroite;
+      else if (gondOppose) gondOppose.gondADroite = true;
       if (manque.length) sansAcces.push({ emprise: e.id, niveaux: manque });
     }
     if (!complet.passages?.length && !complet.pieces?.length) continue;
     const plan = planDuBatiment(complet, corps, seuils, balcons);
+    if (complet.pieces?.length) pendreLesPortesDuRez(plan, seuils.filter((p) => b.emprises.includes(p.emprise)));
     batiments.push(complet);
     plans.push(plan);
     for (const { emprise: e, comble } of siennes) {

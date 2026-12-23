@@ -22,6 +22,8 @@ export const marqueSemee = (cat: Catalogue) =>
 export const sorteAQuotaSemee = (cat: Catalogue) => collectionDuCatalogue('lieuxServices', cat).find((s) => s.quotaParNiveau)?.id;
 /** La croissance d'une Condition `croissance` neuve. */
 export const croissanceSemee = (cat: Catalogue) => collectionDuCatalogue('croissances', cat)[0]?.id;
+/** La sorte de Contact d'une Condition `contact` ou d'une op `etablirUnContact` neuve. */
+export const contactSeme = (cat: Catalogue) => collectionDuCatalogue('contacts', cat)[0]?.id;
 /** La règle optionnelle d'une Condition `regle` neuve. */
 export const regleSemee = (cat: Catalogue) => collectionDuCatalogue('reglesOptionnelles', cat)[0];
 /** La marchandise d'une op `apporterDuFret` neuve. */

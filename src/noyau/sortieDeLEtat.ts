@@ -13,6 +13,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { hasCondition } from '../engine/conditions';
 import { catalogueDu } from '../engine/catalogueDu';
 import { porteurParId } from './monde/combatants';
+import { TIME_COST } from '../engine/timeCost';
 
 /** L'État dont l'étape `etape`, avant son jet, est le Test de sortie ; `null` : elle n'en est pas un. */
 export function etatDuTestDeSortie(etape: CascadeStep | undefined): IdDeCondition | null {
@@ -38,6 +39,9 @@ export function roundDuTestDeSortie(c: PendingCascade | null | undefined): Repri
   if (!etatDuTestDeSortie(etape)) return null;
   return etape?.meta?.apresSuite?.flatMap((x) => (x.verbe === 'reprendreEntretienDesRounds' ? [x.reprise] : []))[0] ?? null;
 }
+
+/** La minute où se joue le premier des `rounds` Rounds qui restent jusqu'à `fin`. */
+export const instantDuRound = ({ rounds, fin }: Pick<RepriseEntretienDesRounds, 'rounds' | 'fin'>): number => fin - (rounds - 1) * TIME_COST.combatRound;
 
 /** La séquence `c`, les soigneurs de son Round écrits à sa reprise. */
 export function avecLesSoigneursDuRound(c: PendingCascade, soigneurs: readonly string[]): PendingCascade {
