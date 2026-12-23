@@ -1,3 +1,4 @@
+import type { Camp } from '../engine/relations';
 import type { BrouillonTire, CreationEnCours } from './creation/creationEnCours';
 import type { DocumentRemis } from './campagne';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -41,7 +42,6 @@ import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import type { Possession } from '../engine/possession';
 import type { MerchantState, MerchantStocks } from './merchantFlow';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
-import type { FinDeSeance } from './partyFlow';
 import type { PendingShoreLeave } from './seaVoyageFlow';
 import type * as tavernFlow from './tavernFlow';
 import type {
@@ -72,6 +72,7 @@ import type {
   EtatDialogue,
   SauvegardeSuite,
   Suite,
+  DeviationCtx,
   CommandeDOuvrage,
 } from './pendings';
 import type { MedicState } from './acteDeSoin';
@@ -111,8 +112,8 @@ export type GesteDeSuite =
   | { kind: 'frappePilotee'; pa: PendingAttack; reprise?: GesteDeSuite }
   | { kind: 'frappe'; cibleId: string; weaponUid?: string; deuxArmes?: true; charge?: true }
   | { kind: 'poursuivre' }
-  | { kind: 'sort'; spellId: string; cibleId: string }
-  | { kind: 'zone'; spellId: string; centre: Pt }
+  | { kind: 'sort'; spellId: string; cibleId: string; supportUid?: string }
+  | { kind: 'zone'; spellId: string; centre: Pt; supportUid?: string }
   | { kind: 'deplacer'; vers: Pt; thenTargetId: string; allure: Exclude<AllureDeLIA, 'charge'>; mouvementAvant: number };
 
 /** L'allure que la décision de l'IA porte à son approche (`aiApproachPlan`) : la Marche ou la Course, jouées par le
@@ -167,9 +168,11 @@ export type SerieSubie = { assaillant: Combatant; cibleId: string; restantes: nu
 /** Un membre de l'équipage que la série d'attaques subies héberge : son combattant, au profil de son rôle, et son poste. */
 export interface MembreDuBord { combattant: Combatant; poste: PosteDuBord }
 
-/** Une Blessure critique suspendue à son étape (`etapeId`, Déviation `self` ou Piège-à-lame) : `avantLeCoup`, le porteur
- *  tel qu'avant le coup (`instantaneAvantLeCoup`), lu et retiré par l'applier de l'étape. LDB 17 l.32 */
-export interface CritiqueSuspendu { etapeId: string; porteurId: string; avantLeCoup: Combatant }
+/** Une étape suspendue au sort de son coup (`etapeId` : Déviation `self`, Piège-à-lame, dé de la pièce que le coup menace, Test ou
+ *  choix que le coup a posé) : `avantLeCoup`, le porteur tel qu'avant le coup (`instantaneAvantLeCoup`), retirée quand l'étape
+ *  est jouée ou tombe ; `ctx`,
+ *  le coup dévié, que le dé de la pièce recompte. LDB 17 l.32 ; LDB 63 l.32 ; ADE3 27 l.25 */
+export interface CritiqueSuspendu { etapeId: string; porteurId: string; avantLeCoup: Combatant; ctx?: DeviationCtx }
 
 /** Une bande de la rencontre : ses membres présents au début du combat, et ceux déjà comptés tués ou réduits à 0
  *  Blessure. MSRC 14 l.163-165 */
@@ -273,6 +276,8 @@ export interface BattleState {
   /** Les bandes de la rencontre, par camp (`campOf`) : l'effectif figé à l'ouverture du combat et les membres déjà
    *  comptés comme pertes (`noyau/deroute.ts`). MSRC 14 l.163-165 ; AU1 10 l.387 */
   bandes?: Partial<Record<import('../engine/relations').Camp, BandeDeRencontre>>;
+  /** Les exemplaires (`ItemInstance.uid`) déjà utilisés dans ce combat (`noyau/combat/objetsEnCombat.ts`). ADE II 04 l.212 */
+  objetsUtilises?: string[];
   /** Les fuyards qui ont semé leurs poursuivants : aucun ne les poursuit plus. LDB 15 l.94 */
   semes?: string[];
   /** Les poursuivis acculés par la poursuite qui les a rejoints, qui ne quittent pas le combat jusqu'à la fin du Round
@@ -281,8 +286,8 @@ export interface BattleState {
   /** L'occasion unique des poursuivants lancés sans les leurs : ceux dont le Tour est encore à venir (`chasseurs`) contre
    *  leur `proie`, qui s'échappe après le dernier ; `aVenir`, posée au cours d'un Tour qui n'en est pas un. CRB 032 l.126 */
   occasion?: { proie: string; chasseurs: string[]; aVenir?: true };
-  /** La Distance d'avance que vaut à l'actif sa rupture du combat à ce tour (`AVANCE_DE_RUPTURE`). AA 10 l.422-434 */
-  avance?: number;
+  /** La rupture du combat de l'actif à ce tour, dont sa poursuite tire son avance. AA 10 l.422-434 */
+  rupture?: import('../engine/pursuit').RuptureDeCombat;
   /** La morale de la rencontre (`EncounterDef.deroute`), copiée au démarrage du combat. MSRC 14 l.163-165 */
   deroute?: import('./monde/scene').EncounterDef['deroute'];
   /** Les coques liées par des lignes de grappin, posées au démarrage du combat (`noyau/grappins.ts`). MSRC 14 l.159-161 */
@@ -296,10 +301,11 @@ export interface BattleState {
   domainCasts?: { targetId: string; domain: string }[];
   /** Option « Vents Tourbillonnants » (LDB 46 l.179-190) : force des Vents tirée pour LE combat (ou
    *  re-tirée à chaque Round en grain `round`, `noyau/combat/roundHooks.ts`) — `mod` s'ajoute aux
-   *  Tests d'Incantation ET de Focalisation (`windsMagicModOf`). `revealed` = un porteur de Seconde
-   *  vue a réussi le Test de Perception Facile (+40, l.181) : sa ligne se dit à tout jet (`combatOrParty.ts`). Le `mod`
-   *  reste appliqué (visible au breakdown du jet) même non révélé. Absent = règle inactive. */
-  windsOfMagic?: { roll: number; mod: number; revealed: boolean } | null;
+   *  Tests d'Incantation ET de Focalisation (`windsMagicModOf`). `connusDe` = les camps dont un
+   *  porteur de Seconde vue a réussi le Test de Perception Facile (+40, l.181) : leurs lanceurs les lisent avant leur jet
+   *  (`ventsAnnonces`, `combatOrParty.ts`). Le `mod`
+   *  reste appliqué (visible au breakdown du jet) même ignoré de tous. Absent = règle inactive. */
+  windsOfMagic?: { roll: number; mod: number; connusDe: Camp[] } | null;
   /** Réserves d'Avantage par CAMP (Aux Armes, Annexe I — mode « Avantage de groupe ») : présentes
    *  seulement quand la règle `combat-aa-avantage-groupe` est active. SOURCE DE VÉRITÉ de l'Avantage ;
    *  chaque `Combatant.advantage` en est la PROJECTION du camp (`mirrorPools`). Absent en mode Livre de base. */
@@ -675,7 +681,7 @@ export interface EtatDeJeu {
    *  (`ouvrirAuGroupe`) ; `null` : un jeu sans contenu de projet. MyEdO/game#5300 */
   formatDuContenu: string | null;
   /** CRB 021 l.203 */
-  successionDeDestinee: import('./successionDeDestinee').EtatDeSuccessionDeDestinee;
+  succession: import('./succession').EtatDeSuccession;
   /** CRB 021 l.203 */
   dossiersDeDestinee: Record<string, import('./instructionDeDestinee').DossierDeDestinee>;
   /** Le critère de succession d'un patron mort que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
@@ -780,6 +786,11 @@ export interface EtatDeJeu {
    *  (`solderLesObjectifs`), jamais reposées ni repayées (`poserLesEtapes`) ; toutes consignées, l'Ambition est accomplie
    *  (`ambitionsDuPorteur`). Vidées en nouvelle partie. MyEdO/game#7315 */
   etapesFranchies: Pick<Objective, 'id' | 'porteur'>[];
+  /** Les Ambitions prises au carnet dans une place qui en tient plusieurs (`places`, `sortesDAmbition.json`), à leur
+   *  porteur, chacune avec ses Points de Chance (`chance`) si elle est au-delà de ce qu'il en prend, que la fin de séance lui
+   *  retire (`terminerLaSeance`), et la minute de cette fin (`fin` ; absente : prise depuis). DPG 22 l.33-45 ;
+   *  MyEdO/game#7318 */
+  ambitionsPrises: { ambition: string; porteur?: PorteurDObjectif; chance?: number; fin?: number }[];
   /** Les contrats ouverts au groupe à la dernière relecture (`relireLesConditionsDEtat`, `contratsOuverts`), à leur clé
    *  (lieu, établissement, offre) : un contrat qui y entre sous un tour de campagne ouvert se dit en fait du tour
    *  (`contrat-offert`), un contrat refermé en sort. MyEdO/game#7018 */
@@ -1041,9 +1052,6 @@ export interface EtatDeJeu {
   net: NetState;
   /** Cadence de table reçue par le miroir coop. */
   cadenceHote?: Cadence;
-  /** La fin de séance ouverte (`ouvrirLaFinDeSeance` : l'Effet `sessionEnd` #83, le récap de chapitre, #5295)
-   *  et ses cases cochées ; `null` : fermée. */
-  finDeSeance: FinDeSeance | null;
   /** Combat monté (AA 9 l.36) : clic sur un couple cavalier+monture (deux ennemis) → choisir lequel
    *  frapper (le cavalier −10 si l'on est plus petit que la monture ; abattre la monture désarçonne).
    *  `intentionId` = l'intention du clic qui a ouvert ce choix (cf. `OptionsDuClic`). */
@@ -1205,7 +1213,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     tailleDuGroupe: 0,
     formatDuContenu: null,
     successionDuPatron: null,
-    successionDeDestinee: { titulaireParHeros: {}, droits: [] },
+    succession: { titulaireParHeros: {}, droits: [] },
     dossiersDeDestinee: {},
     contenuDuProjet: null,
     compagnies: [{ id: ID_DE_LA_COMPAGNIE_DU_GROUPE, label: t('compagnie.duGroupe'), reserve: [], position: null }],
@@ -1239,6 +1247,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     objectives: [],
     objectifsSoldes: [],
     etapesFranchies: [],
+    ambitionsPrises: [],
     contratsOffertsAuGroupe: [],
     chapitreDepuis: null,
     clotureConsommee: false,

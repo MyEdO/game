@@ -2,9 +2,7 @@
 import { entreeDeSansObjet } from '../engine/journal';
 import {
   applyEffects,
-  confierLaSuite,
   cloturer,
-  jouerFlowEntier,
   attribuerLaLigne,
   destinerLaLigne,
   livrerLeButin,
@@ -16,7 +14,6 @@ import { applyLandCargoRaid, faitsDeCargaison } from './carriers';
 import { t } from '../i18n';
 import { avecLaPosition } from './compagnies';
 import { lieuDuGroupe, placeById } from './worldMap';
-import { flowFromEffects } from './monde/flow';
 import type { Get, Set } from './flowTypes';
 import { purgerLesEtats } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
@@ -84,16 +81,10 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       const kills = (pv?.defeated ?? []).reduce((n, d) => n + d.count, 0);
       const inMassBattleCombat = !!get().massBattle?.combatScene;
       set({ pendingVictory: null, battle: null, mode: 'exploration' });
-      // DEUX lots à la suite : si le premier ouvre un dé à la porte (#1508), le second est SA suite et
-      // ne doit pas passer devant — il part alors dans la continuation de l'étape ouverte, et le teardown
-      // de combat (couture UNIVERSELLE, noyau/cascade.ts) est la CLÔTURE qui les suit tous les deux.
-      let issue = gear.length ? livrerLeButin(get, set, gear, pv?.destinataires) : undefined;
-      if (cont?.length) {
-        // #9 : téléport/dialogue de onVictory APRÈS la sortie de la victoire. Si le butin a différé, ce lot-ci est SA
-        // suite — confié en APPEND derrière le reste du butin (`confierLaSuite`).
-        if (issue) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects(cont) }]);
-        else issue = applyEffects(get, set, cont);
-      }
+      livrerLeButin(get, set, gear, pv?.destinataires);
+      // #9 : téléport/dialogue de onVictory APRÈS la sortie de la victoire. S'il ouvre un dé (#1508), le teardown de combat
+      // (couture UNIVERSELLE, noyau/cascade.ts) est la CLÔTURE qui le suit.
+      const issue = cont?.length ? applyEffects(get, set, cont) : undefined;
       cloturer(get, set, issue, [{ verbe: 'teardownDeVictoire', kills, batailleDeMasse: inMassBattleCombat }]);
     },
     /** Ferme l'écran de l'ANÉANTISSEMENT hors combat (`checkPartyWiped`) : pas de bataille à reprendre, retour au menu. */
@@ -131,7 +122,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       const pl = get().pendingLoot;
       const leftover = pl?.gear ?? [];
       set({ pendingLoot: null });
-      if (leftover.length) jouerFlowEntier(livrerLeButin(get, set, leftover));
+      livrerLeButin(get, set, leftover);
     },
   } satisfies Partial<SortiesDeFenetre>;
 }

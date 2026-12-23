@@ -187,7 +187,7 @@ export interface EncounterSpec {
   victoryCondition?: VictoryCondition;
   /** Cf. `EncounterDef.siege`. */
   siege?: EncounterDef['siege'];
-  /** Camp adverse tenu par une compagnie de héros, cf. `EncounterDef.adversaire`. */
+  /** Camp adverse que le lancement nomme, cf. `EncounterDef.adversaire`. */
   adversaire?: EncounterDef['adversaire'];
   /** Cf. `EncounterDef.butinDesVaincus`. */
   butinDesVaincus?: true;

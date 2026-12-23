@@ -777,6 +777,28 @@ Si un participant a un **M supérieur** aux autres, il gagne autant de **DR bonu
 > Exemple : Poursuivant M 5 vs poursuivi M 4 → +1 DR bonus au test de poursuite.
 > Exemple : Perdita (cheval M 8) vs Bandit 1 (M 7) vs Bandit 2 (M 9) → Perdita +1 DR, Bandit 2 +2 DR.
 
+### Option : complications de poursuite
+
+**Source :** LDB 15 l.113-119
+
+Deux options que le livre ajoute à la poursuite « sans hésiter à les modifier en fonction de vos envies » (`LDB 15 l.115`) :
+
+- **Esquive-moi ça !** — chaque Round, le Personnage au **DR le plus haut** peut créer un Obstacle (tonneaux renversés, appel à
+  l'aide) et choisit un Personnage : ce dernier subit **DR −1 au prochain Round**. `LDB 15 l.117`
+- **Prendre en compte l'environnement** — le MJ introduit **différents Tests au fil des Rounds** selon le lieu :
+
+  | Round de l'exemple | Test |
+  |---|---|
+  | 1 — chacun court | **Athlétisme** |
+  | 2 — une porte où se trouvent des gardes | **Commandement** ou **Intimidation** |
+  | 3 — sauter par-dessus un petit ruisseau | **Athlétisme** |
+  | 4 — courir dans un champ | **Athlétisme**, « modifié, une nouvelle fois, par le Mouvement » |
+
+  Le livre cite aussi un pont, une faille à sauter et une grille au-dessus de laquelle bondir. `LDB 15 l.119`
+
+*Aux Armes* porte une autre règle, individuelle et chiffrée en mètres :
+[Rompre le combat et Poursuites détaillées](combat.md#aa--rompre-le-combat-et-poursuites-détaillées).
+
 ---
 
 ## Calendrier Impérial (EDO)

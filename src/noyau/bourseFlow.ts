@@ -5,7 +5,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { giveTrappingLabel, prisesDuTrapping, retirerLesUnites, unitesDuTrapping } from '../engine/items';
+import { giveTrappingLabel, prisesDesObjets, retirerLesUnites, unitesDuTrapping } from '../engine/items';
 import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, toMoney, fromBrass, type Money } from '../engine/money';
 import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf, withBourseMoney } from '../engine/bourse';
 import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, type MotifDeDepense, type TrainDeVie } from '../engine/trainDeVie';
@@ -446,7 +446,7 @@ function refusDesObjets(s: EtatDesObjets, porteurs: readonly Combatant[], objet:
 /** Prend `nombre` unités du trapping `objet` dans les inventaires de `porteurs`, dans leur ordre, chacun jusqu'à son stock,
  *  que `refusDesObjets` a laissé passer ; rend le fait de possession de chaque payeur, sous `source`. */
 function prendreLesObjets(get: Get, set: Set, porteurs: readonly Combatant[], objet: string, nombre: number, source: SourceDuFait | undefined): EntreeDuJournal[] {
-  const prises = prisesDuTrapping(porteurs, objet, nombre);
+  const prises = prisesDesObjets(porteurs, (i) => i.trappingId === objet, nombre);
   const cat = catalogueDu(get());
   const faits: EntreeDuJournal[] = [];
   const restes = Object.fromEntries(porteurs.filter((h) => prises[h.id]).map((h) => {

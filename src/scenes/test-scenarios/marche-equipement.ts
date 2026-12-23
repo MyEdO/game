@@ -20,7 +20,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 /** Négociant : épée magique non identifiée (qualité d'ADE II + teinte), maille endommagée, dague à vendre,
  *  selle et harnais (charger une monture/déplacer vers la mule, DoD Possessions testable). */
 function negociant(idNeuf: FabriqueDId): Combatant {
-  const h = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Négociant (test)', motivation: 'Test', seed: 2510, id: 'test-negociant' });
+  const h = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Négociant (test)', seed: 2510, id: 'test-negociant' });
   // Épée bâtarde à qualité magique (« De plaies atroces », ADE II) et teinte bleutée, non identifiée.
   const epee = itemFromGive({ trappingId: 'epee-batarde', teinte: { id: 'aethyrique' }, qualities: ['de-plaies-atroces'] }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h));
   epee.identified = false;
@@ -39,7 +39,7 @@ function negociant(idNeuf: FabriqueDId): Combatant {
 
 /** Maître d'armes : sac garni pour l'écran d'EMPLACEMENTS (couches d'armure LDB 63 + 2 sets d'armes + cape). */
 function maitreArmes(idNeuf: FabriqueDId): Combatant {
-  const h = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: "Maître d'armes (test)", motivation: 'Test', seed: 2606, id: 'test-equipement' });
+  const h = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: "Maître d'armes (test)", seed: 2606, id: 'test-equipement' });
   const take = (id: string, equipped = false) => {
     const it = itemFromTrappingById(id, idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
     it.equipped = equipped;

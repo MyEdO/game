@@ -107,6 +107,12 @@
       "rencontres-fortuites",
       "rencontres-dangereuses"
     ],
+    "agresseurs": {
+      "id": "agresseurs-des-routes"
+    },
+    "milieuxDesRoutes": [
+      "route"
+    ],
     "kmParEtape": {
       "rule": "voyage-etapes-km-par-etape"
     },
@@ -228,6 +234,12 @@
       "rencontres-de-jungle",
       "rencontres-de-riviere-lustrie"
     ],
+    "agresseurs": {
+      "id": "agresseurs-des-routes"
+    },
+    "milieuxDesRoutes": [
+      "route"
+    ],
     "kmParEtape": {
       "rule": "voyage-etapes-km-par-etape"
     },
@@ -335,6 +347,12 @@
     },
     "tablesDEtape": [
       "rencontres-souterraines"
+    ],
+    "agresseurs": {
+      "id": "agresseurs-des-routes"
+    },
+    "milieuxDesRoutes": [
+      "souterrain"
     ]
   }
 ]

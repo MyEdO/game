@@ -65,8 +65,8 @@
 .mesure b { font-size: 19px; line-height: 23px; color: var(--encre); white-space: nowrap; }
 .mesure.mot b { font-size: 14.5px; }
 .mesure i { font-style: normal; font-size: 12px; white-space: nowrap; color: var(--encre-2); }
-.mesure.hausse :is(b, i) { color: var(--vert); }
-.mesure.baisse :is(b, i) { color: var(--sang); }
+.mesure.hausse :is(b, i) { color: var(--encre-verte-5); }
+.mesure.baisse :is(b, i) { color: var(--encre-rouge); }
 .mesure[data-bulle] { cursor: help; }
 .emplacement .mesure b { font-size: 15px; line-height: 18px; }
 .article { align-items: stretch; gap: 5px; padding: 7px 9px; text-align: left; }

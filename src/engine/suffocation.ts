@@ -1,7 +1,8 @@
 /**
  * Noyade et Suffocation. LDB 18 l.344-346 ; MDG 16 l.19 ; LDB 41 ; LDB 13 l.13 ; #497
  */
-import type { Combatant } from './types';
+import { effectRef, type Combatant, type EffectSource } from './types';
+import { memeSource } from './suspension';
 import { hasActiveFlag } from './activeFlags';
 import { loseWounds, poserLEtat } from './conditions';
 import { entreeDeFait, type Applique } from './faits';
@@ -58,7 +59,7 @@ function perdreConnaissance(c: Combatant, a: Applique, be: number, cat: Catalogu
 /** `c` a-t-il un Round de suffocation à jouer (`suffocationTick`) : il suffoque sans `noBreath`, ou porte un décompte,
  *  un souffle retenu ou un arrosage à solder. LDB 18 l.344-346 ; MDG 16 l.19 */
 export function suffocationAuRound(c: Readonly<Combatant>, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (c.dead || c.outOfRencontre) return false;
+  if (c.dead) return false;
   return !!c.wateredThisRound || c.suffocationCountdown != null || c.breathHoldSeconds != null
     || ((hasActiveFlag(c, 'suffocates') || offTerrainSuffocates(c, cat)) && !hasActiveFlag(c, 'noBreath'));
 }
@@ -87,4 +88,12 @@ export function suffocationTick(c: Combatant, cat: Catalogue = catalogueDuProces
   const reste = c.suffocationCountdown == null ? perdreConnaissance(c, lines, bonus(effectiveChar(c, 'endurance', cat)), cat) : (c.suffocationCountdown -= 1);
   if (reste > 0) lines.push(entreeDeFait(c, { ...air, valeur: 0, roundsAvantMort: reste }));
   return lines;
+}
+
+/** Rend l'air à `c`, que `source` étouffait. Mute `c`. AA 10 l.398 ; LDB 18 l.344-346 */
+export function reprendreSonSouffle(c: Combatant, source: EffectSource): void {
+  c.activeEffects = c.activeEffects?.filter((e) => !(e.suffocates && memeSource(effectRef(e), effectRef({ source }))));
+  if (hasActiveFlag(c, 'suffocates')) return;
+  delete c.suffocationCountdown;
+  delete c.breathHoldSeconds;
 }

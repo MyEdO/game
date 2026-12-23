@@ -36,7 +36,6 @@ import {
   capsDeLaPose,
   entiteDeLaSelection,
   fautesDeLEntite,
-  ficheEditee,
   ficheDePersonnage,
   fichesDePersonnage,
   nomDEntite,
@@ -83,6 +82,11 @@ import {
   lightLevels,
   reposDeScene,
   sceneMetresPerTile,
+  dansLaZoneJouable,
+  entiteFootTiles,
+  ficheEditee,
+  footprintN,
+  tientDebout,
   PENTE_TOIT_DEG,
   PROFILS_DE_TOIT,
   COTES_D_EGOUT,
@@ -233,7 +237,7 @@ import { dessine, elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import { ErreurDeGeste, valider } from './partie';
-import { terrainDeLaScene, type TerrainEnVue } from './projection';
+import { apparenceDuCombattant, cleDeLaCase, terrainDeLaScene, type TerrainEnVue } from './projection';
 
 /**
  * L'éditeur de carte (#3508) est un état du pont, qu'aucune partie ne touche : la session d'édition du noyau
@@ -1402,18 +1406,26 @@ function sorts(s: SessionDEdition, ent: Scene['entities'][number]): Ligne[] {
 export const retirerLEntite = (libelle = t('ecran.editeur.inspecteur.supprimer')) =>
   boutonDEdition('entite/supprimer', libelle, { geste: 'supprimer' });
 
-/** Les commandes du pion choisi, dans la seule rencontre que la page sert. MyEdO/game#6787 */
+/** Le pion choisi de la rencontre `combat` : son nom, son camp, le retirer de la scène. MyEdO/game#6787, MyEdO/game#7507 */
 export function inspecteurDuPion(s: SessionDEdition, combat: string | null): ZonesDeLEditeur['editeur.inspecteur'] {
-  const ent = entiteDeLaSelection(sceneEditee(s), s.sel);
-  if (ent?.kind !== 'personnage') return [];
-  return [...ligneDeLaSelection(s), ...rencontres(s, ent, combat), retirerLEntite(t('ecran.editeur.inspecteur.retirer'))];
+  const pion = pionsDuPlacement(s, combat).find((p) => p.choisi);
+  if (!pion) return [];
+  const camp = (cle: 'ennemi' | 'allie', libelle: string, presse: boolean) =>
+    boutonDEdition(`pion/${cle}`, libelle, { geste: 'membre', patch: { rencontre: combat, camp: cle } }, presse);
+  return [
+    ligne('pion', pion.nom),
+    choix('pion/camp', t('ecran.editeur.placement.camp'), [
+      camp('ennemi', t('ecran.editeur.placement.adversaire'), pion.camp === 'ennemi'), camp('allie', t('ecran.editeur.rencontre.allie'), pion.camp === 'heros'),
+    ]),
+    retirerLEntite(t('ecran.editeur.inspecteur.retirer')),
+  ];
 }
 
 /** Les rencontres du personnage `ent` de la session `s` : dans chacune, enrôlé ou non, ennemi ou allié, piloté par l'IA
  *  s'il est allié ; l'enrôler dans une rencontre neuve. */
-export function rencontres(s: SessionDEdition, ent: Scene['entities'][number], combat?: string | null): (Choix | Bouton)[] {
+export function rencontres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Bouton)[] {
   return [
-    ...sceneEditee(s).encounters.filter((enc) => combat === undefined || enc.id === combat).map((enc) => {
+    ...sceneEditee(s).encounters.map((enc) => {
       const m = enc.members?.find((mm) => mm.entityId.id === ent.id);
       const membre = (patch: Omit<Extract<GesteDEdition, { geste: 'membre' }>['patch'], 'rencontre'>): GesteDEdition => ({ geste: 'membre', patch: { rencontre: enc.id, ...patch } });
       const id = `rencontre/${enc.id}`;
@@ -1426,7 +1438,7 @@ export function rencontres(s: SessionDEdition, ent: Scene['entities'][number], c
         ...(m?.side === 'allie' ? [boutonDEdition(`${id}/ia`, t('ecran.editeur.rencontre.ia'), membre({ ia: !m.ai }), !!m.ai)] : []),
       ]);
     }),
-    ...(combat === undefined ? [boutonDEdition('rencontre/neuve', t('ecran.editeur.rencontre.neuve'), { geste: 'membre', patch: { rencontre: null, enrole: true } })] : []),
+    boutonDEdition('rencontre/neuve', t('ecran.editeur.rencontre.neuve'), { geste: 'membre', patch: { rencontre: null, enrole: true } }),
   ];
 }
 
@@ -1726,6 +1738,10 @@ function inspecteurDeZone(s: SessionDEdition, zone: ZoneLue, branches?: readonly
 /** Pourquoi rien ne se colle dans la session `s` : la case pointée n'est pas sur la couche éditée ; `null` si elle l'est. */
 const refusHorsCouche = (s: SessionDEdition): string | null => (s.pointee?.z !== s.z ? t('ecran.editeur.coller.horsCouche') : null);
 
+/** Dupliquer l'entité sélectionnée de la session `s`, refusé de `sansChoix` sans elle. */
+const dupliquer = (s: SessionDEdition, sansChoix: string): Bouton =>
+  boutonDEdition('dupliquer', t('ecran.editeur.dupliquer'), { geste: 'dupliquer' }, false, entiteDeLaSelection(sceneEditee(s), s.sel) ? null : sansChoix);
+
 /** Copier l'entité sélectionnée de la session `s`, la coller sur la case pointée, la dupliquer. */
 function presse(s: SessionDEdition): Bouton[] {
   const choisie = entiteDeLaSelection(sceneEditee(s), s.sel) ? null : t('ecran.editeur.presse.aucune');
@@ -1733,7 +1749,7 @@ function presse(s: SessionDEdition): Bouton[] {
   return [
     boutonDEdition('copier', t('ecran.editeur.copier'), { geste: 'copier' }, false, choisie),
     boutonDEdition('coller', t('ecran.editeur.coller'), { geste: 'coller' }, false, coller),
-    boutonDEdition('dupliquer', t('ecran.editeur.dupliquer'), { geste: 'dupliquer' }, false, choisie),
+    dupliquer(s, t('ecran.editeur.presse.aucune')),
   ];
 }
 
@@ -2640,9 +2656,57 @@ export function reperesDuPlan(s: SessionDEdition) {
   return { titre: label || id, routes, taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
 }
 
-/** Les zones natives d'une composition. Le projet fournit le choix de la rencontre et l'inspecteur de ce pion. */
+/** Les zones natives du placement ; le projet y ajoute le titre, la sortie et l'inspecteur du pion choisi. */
 export function zonesDuPlacement(s: SessionDEdition): ZonesDeLEditeur {
-  return { ...ZONES_VIDES, 'editeur.historique': historique(s), 'editeur.presse': presse(s) };
+  return {
+    ...ZONES_VIDES, 'editeur.historique': historique(s), 'editeur.presse': [dupliquer(s, t('ecran.editeur.placement.aucun'))],
+    'editeur.pointee': [ligne('aide', t('ecran.editeur.placement.aide'))],
+  };
+}
+
+/** Un personnage de la rencontre à placer, tel que le combat le montre. */
+export interface PionDuPlacement extends ReturnType<typeof apparenceDuCombattant> {
+  id: string;
+  nom: string;
+  camp: 'heros' | 'ennemi';
+  x: number;
+  y: number;
+  z: number;
+  /** Le côté de son empreinte, en cases. */
+  empreinte: number;
+  choisi: boolean;
+}
+
+const figureDuPersonnage = memoParIdentiteEtDeps<Scene['entities'][number], Pick<PionDuPlacement, 'portee' | 'forme' | 'empreinte'> | undefined>(memoByRef);
+
+/** Les membres de la rencontre `combat` de la session `s`, chacun à l'apparence de sa fiche (`ficheEditee`,
+ *  `apparenceDuCombattant`) et à son camp. MyEdO/game#7507 */
+export function pionsDuPlacement(s: SessionDEdition, combat: string | null): PionDuPlacement[] {
+  const scene = sceneEditee(s);
+  const { narratif } = projetEdite(s);
+  return (scene.encounters.find((enc) => enc.id === combat)?.members ?? []).flatMap((m) => {
+    const ent = scene.entities.find((e) => e.id === m.entityId.id);
+    const figure = ent && figureDuPersonnage(ent, [narratif, s.catalogue], () => {
+      const fiche = ficheEditee(ent, narratif, s.catalogue);
+      return fiche && { ...apparenceDuCombattant(fiche, s.catalogue), empreinte: footprintN(fiche, s.catalogue) };
+    });
+    return figure ? [{
+      ...figure, id: ent.id, nom: nomALEcran(s, ent), camp: m.side === 'allie' ? 'heros' as const : 'ennemi' as const,
+      x: ent.pos.x, y: ent.pos.y, z: ent.z ?? 0, choisi: s.sel?.type === 'entity' && s.sel.id === ent.id,
+    }] : [];
+  });
+}
+
+/** Le personnage que glisse la session de placement `s` tient-il à la case `p` : toute son empreinte dans la zone
+ *  jouable, debout (`tientDebout`), hors des autres personnages ? */
+function tientALaCase(s: SessionDEdition, p: { x: number; y: number }): boolean {
+  const scene = vueDeLaScene(s);
+  const ent = entiteDeLaSelection(scene, s.sel);
+  if (!ent) return true;
+  const cases = (e: Scene['entities'][number]) => entiteFootTiles(e, sceneMetresPerTile(scene), s.catalogue);
+  const tenues = new Set(scene.entities.filter((e) => e.id !== ent.id && e.kind === 'personnage' && (e.z ?? 0) === s.z).flatMap(cases).map((c) => cleDeLaCase(c.x, c.y, s.z)));
+  const tient = tientDebout(scene, { ...p, z: s.z }, tenues, s.catalogue);
+  return cases({ ...ent, pos: p }).every((c) => dansLaZoneJouable(scene, c.x, c.y) && tient(c.x, c.y));
 }
 
 /** Les zones de l'éditeur de la session `s` : l'historique, le menu Fichier, la logique, l'inspecteur et la validation,
@@ -2867,8 +2931,8 @@ function estUnGesteDuPointeur(g: unknown): g is Extract<GesteDEdition, { point: 
  *  coller (`{ geste: 'coller', entite }`), refusée en `regle` sans case pointée sur la couche (`refusHorsCouche`) ou de sa
  *  première faute (`fautesDeLEntite`, dite par `refusDeValeurDit`), ou le geste d'un bouton des zones
  *  (`boutonDeLEdition`), refusé en `validation` sans lui, en `regle` de son refus. Une valeur que la session n'écrit pas
- *  (`refusDeLaValeurDit`), un nom, un identifiant qu'elle ne donne pas (`refusDuRenommage`) ou un tirage qu'elle ne joue pas
- *  (`refusDuTirageDit`) se refuse en `regle`. Les
+ *  (`refusDeLaValeurDit`), un nom, un identifiant qu'elle ne donne pas (`refusDuRenommage`), un tirage qu'elle ne joue pas
+ *  (`refusDuTirageDit`), ou, au placement, une case où le personnage glissé ne tient pas (`tientALaCase`) se refuse en `regle`. Les
  *  effets d'`enregistrer` et de `tester` restent à l'hôte qui les porte. #6548 */
 export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdition {
   let geste: GesteDEdition;
@@ -2893,7 +2957,10 @@ export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdi
       const [faute] = fautesDeLEntite(edition.entite, s.catalogue);
       if (faute) throw new ErreurDeGeste('regle', refusDeValeurDit({ regle: faute.message }, faute.chemin));
     }
-    else if (!estUnGesteDuPointeur(edition)) {
+    else if (estUnGesteDuPointeur(edition)) {
+      if (s.placementDePersonnages && edition.geste === 'glisse' && s.geste && !tientALaCase(s, edition.point.case)) throw new ErreurDeGeste('regle', t('ecran.editeur.placement.refus'));
+    }
+    else {
       const b = boutonDeLEdition(zonesDeLEditeur(s), edition);
       valider(b, 'editer : edition, un geste du pointeur ({ geste: appui | glisse | relache, point: { case: { x, y }, f: { x, y } } }, la case en entiers), l’issue d’un enregistrement ({ geste: enregistrement, reussi }), celle d’un chargement de planche ({ geste: chargement, image: { largeur, hauteur } | null }), celle du chapitre attendu ({ geste: chapitre, book, ch, texte: texte | null }) ou le geste `{ edition }` d’un bouton des zones editeur.*');
       if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);

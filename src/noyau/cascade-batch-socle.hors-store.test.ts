@@ -220,7 +220,7 @@ describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la P
     expect(b.conditions.some((c) => c.id === 'extenue')).toBe(false);
   });
 
-  it('étampe `noOwnTestFailed` : au niveau de la BANDE elle coupe tout, au niveau d’une RANGÉE elle ne coupe QUE la sienne', () => {
+  it('étampe `issueTue` : au niveau de la BANDE elle coupe tout, au niveau d’une RANGÉE elle ne coupe QUE la sienne', () => {
     const h1 = bandHero('h1', { diseases: [{ ...COLIQUE }] });
     const h2 = bandHero('h2', { diseases: [{ ...COLIQUE }] });
     banc.setState({ party: [h1, h2] });
@@ -228,8 +228,8 @@ describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la P
     startCascade(banc.getState, banc.setState, {
       title: 'X', purpose: 'test',
       steps: [
-        band('bande-seam', [row(h1.id), row(h2.id)], { meta: { noOwnTestFailed: true } }),
-        band('bande-seam', [row(h1.id, { meta: { noOwnTestFailed: true } }), row(h2.id)], { id: 'bande-2' }),
+        band('bande-seam', [row(h1.id), row(h2.id)], { meta: { issueTue: true } }),
+        band('bande-seam', [row(h1.id, { meta: { issueTue: true } }), row(h2.id)], { id: 'bande-2' }),
       ],
     });
     commitRows([LOSE(50), LOSE(50)]); // bande ENTIÈREMENT étampée → personne n'est Sonné

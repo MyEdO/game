@@ -17,8 +17,6 @@ const details = (cle: string) => ({
     nom: { ...AIDE, bySpecies: { [cle]: 'Texte propre à la race' } },
     age: AIDE,
     taille: AIDE,
-    ambitionShort: AIDE,
-    ambitionLong: AIDE,
   },
 });
 

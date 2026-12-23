@@ -9,7 +9,7 @@ import type { CodexTarget } from '../engine/ruleRefs';
 import type { CategorieDeRencontre } from '../engine/travelEncounter';
 import { entreeDeDonnee, entreeDeRefus, type RecapTone } from '../engine/journal';
 import { deDeLaTableTiree, facesDuDe, type DeDeTable } from '../engine/tables';
-import { MODELES_DE_PROGRESSION, lieuDeLaRoute, modeleDe } from '../engine/modeleDeProgression';
+import { MODELES_DE_PROGRESSION, lieuDeLaRoute, modeleDe, type ModeleDeProgression } from '../engine/modeleDeProgression';
 import { TRAVEL_DEFAULTS } from '../engine/travel';
 import { weatherCondition, type ProfilDeVoyage } from '../engine/travelStages';
 import type { Applique } from '../engine/faits';
@@ -32,6 +32,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import {
   profilDeVoyageDeLaRoute,
   type MapRoute,
+  type WorldMap,
 } from './worldMap';
 import { trouveDans } from '../engine/milieux';
 import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
@@ -127,21 +128,28 @@ export function deDeRencontreDeLEtape(profil: ProfilDeVoyage, voyageurs: Voyageu
 /** L'id de la table du dé du jour au dé `de` pour la face `face`. */
 const tableDuDeDuJour = (de: DeDeTable, face: number) => `rencontre-du-jour-d${facesDuDe(de)}-${face}`;
 
-/** Le dé du jour sur la route `route` : le dé de cadence du modèle du héros référent (`ModeleDeProgression.voyage`), sous
- *  sa règle optionnelle quand il en nomme une, dont la face de la route (`MapRoute.perilDie`, 0 éteint) fait tirer les
- *  tables que son modèle nomme au lieu du jour ; aucun sans face, sans table ou règle éteinte, ni sous la règle des Étapes
- *  quand le profil de voyage de la route a le sien (`cadence`). LDB 51 l.208 ; CRB 076 l.183 ; LSS 37 l.7 */
+/** Le péril d'un jour sur la route `route` de la carte `carte` : le dé de cadence du `voyage` d'un modèle
+ *  (`ModeleDeProgression.voyage`), sous sa règle optionnelle quand il en nomme une, la face de la route
+ *  (`MapRoute.perilDie`, 0 éteint) qui fait survenir la rencontre, et les tables qu'elle fait tirer au lieu du jour ;
+ *  aucun sans face, sans table ou règle éteinte. LDB 51 l.208 ; CRB 076 l.183 */
+export function perilDuJour({ tablesDuJour, cadence }: ModeleDeProgression['voyage'], carte: WorldMap | null | undefined, route: MapRoute, cat: Catalogue): { de: DeDeTable; face: number; tables: TableDeRencontre[] } | undefined {
+  if (cadence.regle !== undefined && !regleActive(cadence.regle, cat)) return undefined;
+  const de = deDeLaTableTiree(cadence);
+  const face = route.perilDie ?? carte?.params?.perilDie ?? TRAVEL_DEFAULTS.perilDie;
+  const tables = (tablesDuJour[lieuDeLaRoute(route)] ?? []).map((id) => garanti(entreeDe('effectTables', id, cat), id, 'table du jour'));
+  return Number.isInteger(face) && face >= 1 && face <= facesDuDe(de) && tables.length ? { de, face, tables } : undefined;
+}
+
+/** Le dé du jour sur la route `route`, sous le modèle du héros référent (`perilDuJour`) ; aucun sous la règle des
+ *  Étapes quand le profil de voyage de la route a le sien (`cadence`). LSS 37 l.7 */
 export function deDeRencontreDuJour(get: Get, route: MapRoute, id: string): BuiltCascadeStep | undefined {
   const { party, catalogue, worldMap } = get();
   const referent = party.find((h) => !h.dead);
   if (!referent) return undefined;
   if (regle('voyage-etapes', catalogue) && profilDeVoyageDeLaRoute(worldMap, route.id, catalogue).cadence) return undefined;
-  const { tablesDuJour, cadence } = modeleDe(referent).voyage;
-  if (cadence.regle !== undefined && !regleActive(cadence.regle, catalogue)) return undefined;
-  const de = deDeLaTableTiree(cadence);
-  const face = route.perilDie ?? worldMap?.params?.perilDie ?? TRAVEL_DEFAULTS.perilDie;
-  const tables = (tablesDuJour[lieuDeLaRoute(route)] ?? []).map((id) => garanti(entreeDe('effectTables', id, catalogue), id, 'table du jour'));
-  if (!Number.isInteger(face) || face < 1 || face > facesDuDe(de) || !tables.length) return undefined;
+  const peril = perilDuJour(modeleDe(referent).voyage, worldMap, route, catalogue);
+  if (!peril) return undefined;
+  const { de, face, tables } = peril;
   return tableStep({
     id, kind: DU_JOUR, worldOwner: true, icon: 'interface/attention', label: t('step.rencontreDuJour'),
     table: { tableId: tableDuDeDuJour(de, face) },

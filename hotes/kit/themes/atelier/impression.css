@@ -2,9 +2,9 @@
 @media print {
   @page { margin: 7mm; }
   @page paysage { size: landscape; }
-  html, body, main:is([data-theme="atelier"], [data-theme="atelier-classique"]) { margin: 0; padding: 0; min-height: 0; max-width: none; overflow: visible; background: white; }
-  main:is([data-theme="atelier"], [data-theme="atelier-classique"]) > :not(.impression), .apercu-du-jeu, .bulle-du-jeu { display: none; }
-  main:is([data-theme="atelier"], [data-theme="atelier-classique"]) > .impression { display: block; background: none; padding: 0; }
+  html, body, main[data-theme="atelier"] { margin: 0; padding: 0; min-height: 0; max-width: none; overflow: visible; background: white; }
+  main[data-theme="atelier"] > :not(.impression), .apercu-du-jeu, .bulle-du-jeu { display: none; }
+  main[data-theme="atelier"] > .impression { display: block; background: none; padding: 0; }
   .impression, .impression * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .impression article { break-inside: avoid; margin: 0 0 8mm; }
   .impression article > div { box-decoration-break: clone; -webkit-box-decoration-break: clone; }

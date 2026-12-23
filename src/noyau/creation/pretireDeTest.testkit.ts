@@ -25,7 +25,7 @@ export const PRETIRE_DE_TEST: EntreeVivante<PregenDef> = {
   fate: 2,
   resilience: 3,
   xp: 0,
-  motivation: 'Curiosité',
+  motivation: 'curieux',
   age: 30,
   sex: 'M',
   richesse: { monnaie: 'brass', count: { roll: { n: 4, sides: 10 } } },

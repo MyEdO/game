@@ -1,0 +1,40 @@
+/* Le gabarit d'atelier (`atelier.ts`, MyEdO/game#7507) : du placement seul, la matière vient des primitives. Dans chaque
+   cadre, la tête et le pied gardent leur hauteur, le corps défile seul ; le fond ne coupe rien, un menu ouvert en sort. */
+.atelier-du-kit .ecran-plein.lieu { pointer-events: auto; }
+.atelier-du-kit .place-cadre > .cadre.pan > .fond { gap: 10px; padding: 14px 16px; overflow: visible; }
+.atelier-du-kit [data-zone-posee] { flex: none; min-width: 0; }
+.atelier-du-kit [data-zone-posee]:empty { display: none; }
+.atelier-du-kit :is(.zone-tete, .zone-gestes, .zone-pied) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.atelier-du-kit .zone-corps { flex: 1 1 0; min-height: 0; margin-right: -10px; padding: 2px 10px 2px 2px; }
+.atelier-du-kit .onglets { position: static; flex-wrap: wrap; gap: 6px; }
+/* la barre : le titre, les lieux, les fichiers au bout */
+.atelier-du-kit .barre-d-outils > .cadre.pan > .fond { flex-direction: row; align-items: center; gap: 24px; padding: 0 12px; }
+.atelier-du-kit .zone-titre > .titre { margin: 0; }
+.atelier-du-kit .zone-fichiers { margin-left: auto; }
+/* la tête des réglages : le nom prend la place que les gestes laissent */
+.atelier-du-kit .zone-tete { flex-wrap: nowrap; }
+.atelier-du-kit .zone-tete > .nom-propre { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+/* la fiche garde une largeur de lecture, ses gestes et son pied à son aplomb */
+.atelier-du-kit .atelier-droite [data-zone-posee] { padding-inline: max(2px, 50% - 390px); }
+.atelier-du-kit .zone-gestes > .menu-de-gestes { margin-left: auto; }
+.atelier-du-kit .zone-pied > .glose { flex: 1 1 160px; }
+@media (min-width: 900px) {
+  .atelier-du-kit .retour-a-la-gauche { display: none; }
+}
+/* un cadre à la fois ; la barre, avec la gauche sans tête */
+@media (max-width: 899px) {
+  .atelier-du-kit[data-montre="atelier-droite/corps"] :is(.barre-d-outils, .atelier-gauche),
+  .atelier-du-kit[data-montre="atelier-gauche/corps"] .atelier-droite,
+  .atelier-du-kit:has(.zone-tete:not(:empty)) .barre-d-outils { display: none; }
+  /* le retour et le menu tiennent la première ligne, les gestes la suivante */
+  .atelier-du-kit .zone-gestes > .retour-a-la-gauche { flex: 1 0 calc(100% - 60px); order: -2; }
+  .atelier-du-kit .zone-gestes > .retour-a-la-gauche ~ .menu-de-gestes { order: -1; }
+  .atelier-du-kit .place-cadre { margin-inline: 8px; }
+  .atelier-du-kit .place-cadre > .cadre.pan > .fond { padding: 12px 10px; }
+  .atelier-du-kit .barre-d-outils > .cadre.pan > .fond { flex-wrap: wrap; gap: 4px 10px; }
+  .atelier-du-kit .zone-titre { order: -2; }
+  .atelier-du-kit .zone-fichiers { order: -1; }
+  .atelier-du-kit .zone-corps { flex: none; overflow: visible; margin-right: 0; padding-right: 2px; }
+  .atelier-du-kit .onglets > .plaque { height: 40px; }
+  .atelier-du-kit .onglets > .ruban { padding-inline: 16px; }
+}

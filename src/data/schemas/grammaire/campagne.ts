@@ -12,13 +12,12 @@ import { idDe, ref } from './ref';
 import { LIEUX_DU_PROJET } from './route';
 import { structureDuDomaine } from './interne/domaine';
 import { marquerProduit } from './interne/produits';
-import { conditionSchema } from './mecanique';
+import { ciblePsyExecutee, conditionSchema } from './mecanique';
 import { listeCle } from './collection-cle';
 import { champAdapteDe, proseNommee, refineAdapteDe, META_ADAPTE_DE } from './prose';
 import type { Condition } from '../../../engine/flowCore';
 import type { MiscastSeverity } from '../../../engine/miscast';
 import type { ButDeCampagne } from '../../../engine/journal';
-import type { AxeDuGroupe } from '../../../engine/modeleDeProgression';
 
 /**
  * Kinds de `Condition` réellement ÉVALUABLES avec le contexte de la CARTE (`condCtx`,
@@ -32,8 +31,8 @@ import type { AxeDuGroupe } from '../../../engine/modeleDeProgression';
  */
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
-  'skill', 'talent', 'sorts', 'career', 'classeDeCarriere', 'species', 'status', 'effetDurable', 'casier', 'contact', 'soutien',
-  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'presenceDuGuet', 'lotsIllicites', 'grief', 'lieuxTenus', 'membresVivants', 'faveurDue', 'gereUneEntreprise', 'regle',
+  'skill', 'talent', 'sorts', 'career', 'classeDeCarriere', 'species', 'race', 'motivation', 'status', 'effetDurable', 'casier', 'contact', 'soutien',
+  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'presenceDuGuet', 'agglomeration', 'lotsIllicites', 'grief', 'lieuxTenus', 'membresVivants', 'faveurDue', 'gereUneEntreprise', 'regle',
   'all', 'any', 'not',
 ]);
 
@@ -118,17 +117,18 @@ export const etapeDAmbitionSchema = structureDuDomaine(proseNommee(nommerChamps(
   raison: 'l’étape d’une Ambition, que seul le narratif du paquet compose', ticket: 7019,
 });
 
-/** Une Ambition du paquet : son titre, sa prose, la suite de ses étapes, que l'Effet `poserAmbition` pose toutes à son porteur, et,
- *  pour une Ambition de groupe, son terme (`groupe`, la case du groupe qu'elle remplit sous la 4e) ; absent, elle est
- *  personnelle. Le jeu en constate le progrès à la fin de séance (`casesConstatees`), l'accomplissement au solde de sa
- *  dernière étape (`franchirLEtape`). CRB 017 l.23, l.25, l.68 ; LDB 05 l.816 ; MyEdO/game#7019 ; MyEdO/game#7020 ;
- *  MyEdO/game#7315 */
+/** Une Ambition du paquet : son titre, sa prose, sa sorte (`sortesDAmbition.json`), qui dit qui la porte et ce qu'elle
+ *  rapporte, la Cible envers qui sa sorte fait tenir un Trait tant qu'elle court, s'il la connaît (`raffineNarratif`), et la suite de ses étapes,
+ *  que l'Effet `poserAmbition` pose toutes à son porteur. Le jeu en constate le progrès à la fin de séance (`terminerLaSeance`), l'accomplissement au solde de sa dernière étape (`franchirLesEtapes`).
+ *  CRB 017 l.23, l.25, l.68 ; LDB 05 l.795-841 ; MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7315 ;
+ *  MyEdO/game#7318 ; DPG 22 l.13, l.49 */
 export const ambitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject({
   id: z.string().min(1, 'id vide.'),
   titre: z.string().min(1, 'titre vide.'),
+  sorte: ref('sorteDAmbition'),
+  cible: ciblePsyExecutee.optional(),
   etapes: listeCle(etapeDAmbitionSchema, 'id'),
-  groupe: enumNomme({ ambitionCourte: 'de groupe, à court terme', ambitionLongue: 'de groupe, à long terme' } satisfies Record<AxeDuGroupe, string>).optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, etapes: { label: "étapes" }, groupe: { label: 'Ambition de groupe' } }), 'narratif.ambitions[].desc'), {
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, sorte: { label: 'sorte' }, cible: { label: 'Cible', hint: 'Envers qui sa sorte fait tenir un Trait tant qu’elle court ; absente, un inconnu ou une chose, et aucun Trait' }, etapes: { label: "étapes" } }), 'narratif.ambitions[].desc'), {
   raison: 'l’Ambition en étapes, personnelle ou de groupe, que seul le narratif du paquet compose', ticket: 7019,
 });
 

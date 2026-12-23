@@ -91,6 +91,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
       interets: [], // aucune Entreprise endettée
       entretiensManques: [], // aucun bien de héros à entretenir
       quotas: [], // aucun héros membre d’un établissement
+      dettes: [], // aucun héros endetté
       gaspillages: [{ heroId: a, brass: 3600 }, { heroId: b, brass: 60 }], gaspille: 3660,
       revenus: [{ heroId: a, brass: 120 }], revenu: 120,
       retrogradations: [{ heroId: c, niveau: 2 }], // le mort ne poursuit pas sa Carrière

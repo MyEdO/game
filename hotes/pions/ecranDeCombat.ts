@@ -385,6 +385,8 @@ export function annonceDuCoupSurUnAllie(c: Coup, allie: boolean): { flash: strin
 
 /** L'échelle la plus proche du plateau : 1,8 fois la taille dessinée des figurines. */
 const PLUS_PRES = 1.8 / ECHELLE_DES_FIGURINES;
+/** Les bornes du zoom d'un plateau de recul `recul`. */
+export const bornesDuZoom = (recul: SolDuCombat['recul']) => ({ loin: recul.auPlusLoin / ECHELLE_DES_FIGURINES, pres: PLUS_PRES });
 /** Les dessins des ronds du zoom de l'écran de combat. */
 const DESSINS_DU_ZOOM = { zoomAvant: dessinDeLIcone('interface/zoom-avant'), zoomArriere: dessinDeLIcone('interface/zoom-arriere') };
 /** La place des ronds du zoom sur la scène fixe du kit (1280 × 720), au bord droit entre le journal (`CADRES.journal`)
@@ -559,7 +561,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
   const cadrePlateau = champ.querySelector<HTMLElement>('.plateau-cadre')!;
   // Chaque pose (`poserALEchelle`, `--k`) repeint le calque des effets et les marques du pas posé à la finesse de l'échelle neuve (`finesseDuCalque`).
   zoom = zoomDuChamp(champ, {
-    bornes: { get loin() { return plateau!.recul.auPlusLoin / ECHELLE_DES_FIGURINES; }, pres: PLUS_PRES },
+    bornes: { get loin() { return bornesDuZoom(plateau!.recul).loin; }, pres: PLUS_PRES },
     ronds: DESSINS_DU_ZOOM,
     poser: (k) => {
       cadrePlateau.style.setProperty('--k', String(k));

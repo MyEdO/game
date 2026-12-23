@@ -552,6 +552,7 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
     ['poserEtat', ['etat', 'valeur']],
     ['designerHeros', ['etat']],
     ['poserAmbition', ['ambitionId']],
+    ['ambitionLost', ['ambitionId']],
     ['startMassBattle', ['battle/sceneEncounters']],
     ['startDialogue', ['dialogue/id', 'speakerId']],
     ['castSpell', ['casterId', 'targetId']],

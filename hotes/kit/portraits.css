@@ -30,9 +30,9 @@
 /* le rang d'un personnage : son nom et son sous-titre passent à la ligne plutôt que de sortir de sa colonne */
 .rang{display:flex;align-items:center;gap:10px}
 .rang .qui{min-width:0}
-.rang .nom{font-size:13.5px;color:#eadfc4;white-space:nowrap}
+.rang .nom{font-size:13.5px;color:var(--creme-4);white-space:nowrap}
 .rang :is(.nom-propre,.sous-titre){white-space:normal}
-.rang.ennemi .nom{color:#f0a48e}
+.rang.ennemi .nom{color:var(--braise-3)}
 .parchemin .rang .nom{color:var(--sepia);text-shadow:none}
 /* le rang hors de combat (`classe: 'hors'`) : le portrait désaturé, le nom voilé */
 .rang.hors .portrait{filter:grayscale(1);opacity:.6}

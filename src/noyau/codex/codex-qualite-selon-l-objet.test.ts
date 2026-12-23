@@ -9,7 +9,7 @@ const qualite = (id: string, champs: object) => ({ ...qualiteDeFixture(id, {}), 
 const cat = catalogueAvec({
   'qualities.json': [
     qualite('donnee-fx', {}), qualite('otee-fx', {}),
-    qualite('double-fx', { auFourreau: true, selonLObjet: [
+    qualite('double-fx', { agit: 'fourreau', selonLObjet: [
       { type: 'melee', confere: [{ id: 'donnee-fx' }], retire: ['otee-fx'] },
       { type: 'distance', passive: [{ op: 'charMod', characteristic: 'initiative', mod: 10 }] },
     ] }),
@@ -25,7 +25,7 @@ describe('la fiche d’une Qualité au Codex', () => {
     expect(sections.map(([, rangees]) => ['donnee-fx', 'otee-fx'].filter((id) => rangees.includes(id))).slice(0, 2)).toEqual([['donnee-fx'], ['otee-fx']]);
   });
   it('dit qu’elle agit au fourreau, et la Qualité conférée la cite en retour', () => {
-    expect(texte(fiche('double-fx').meta)).toContain('Agit au fourreau');
+    expect(texte(fiche('double-fx').meta)).toContain('Même au fourreau');
     expect(texte(fiche('donnee-fx').sections)).toContain('double-fx');
   });
 });

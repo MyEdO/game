@@ -531,6 +531,13 @@
     "geole": "prison"
   },
   {
+    "id": "maison-de-maitre",
+    "type": "lieux-services",
+    "label": "Maison d’un maître",
+    "icon": "interface/verrou",
+    "geole": "maitre"
+  },
+  {
     "id": "hospice",
     "type": "lieux-services",
     "label": "Hospice",

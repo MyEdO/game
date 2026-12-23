@@ -67,7 +67,7 @@ function livre({ epreuve, passive, rencontresTirees, ferme, score, rangees }: Va
     'profils-de-voyage.json': [
       ...LIVRE_DES_PROFILS['profils-de-voyage.json'],
       ...MILIEUX.map((m) => ({
-        type: 'profils-de-voyage' as const, id: m.profil, label: m.nom, source, modificateurs: [], tablesDEtape: [TABLES_D_ETAPE[1]],
+        type: 'profils-de-voyage' as const, id: m.profil, label: m.nom, source, modificateurs: [], tablesDEtape: [TABLES_D_ETAPE[1]], agresseurs: { id: 'agresseurs-des-routes' as const }, milieuxDesRoutes: ['souterrain' as const],
         kmParEtape: m.km, joursParEtape: m.jours, saisons: ['printemps' as const, ...MILIEUX.map((x) => x.saison)], activites: [VEILLER, SOUFFLER],
         cadence: { die: { n: 1, sides: 10 }, seuil: m.seuil }, ...(m.tenace ? { passive: [{ op: 'etatTenace' as const, etat: { id: 'extenue' as const } }] } : {}),
       })),

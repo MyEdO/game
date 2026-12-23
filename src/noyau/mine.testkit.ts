@@ -5,6 +5,7 @@ import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
+import { nomDe } from '../engine/nom';
 import type { Catalogue } from '../data/schemas/_catalogue.generated';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -13,6 +14,7 @@ import { avecLaPosition } from './compagnies';
 import type { CleDEtablissement } from './designations';
 import { clore, confirmerLeTestDuFlow, pratiquer } from './interlude.testkit';
 import { refusDePrendreLOffre } from './lieuFlow';
+import { pursuitOf } from './pursuitFlow';
 import type { WorldMap } from './worldMap';
 
 const MINEUR = 'mineur';
@@ -29,12 +31,16 @@ export function mineDuMonde(worldMap: WorldMap | undefined, catalogue: Catalogue
   const banc: Banc = ouvrirLeBanc({ catalogue, graine: 3, desFixes: true, etat: { gameTime: 0, lastUpkeepDay: 0, party: [heros] } });
   banc.setState((s) => ({ worldMap: worldMap ?? null, ...avecLaPosition(s, { lieu: lieu as never }) }));
   const service = () => banc.getState().worldMap!.places.find((p) => p.id === lieu)!.services?.find((x) => x.id === MINE);
-  /** Joue les étapes ouvertes, l'Événement de la mine sur `evenement`, tout Test seul au DR `dr`, tout autre dé sur `de`. */
-  const drainer = ({ evenement = 1, de = 1, poursuite = 1, dr }: DesDeLaMine = {}): void => {
+  /** Joue les étapes ouvertes, l'Événement de la mine sur `evenement`, tout Test seul au DR `dr`, tout autre dé sur `de` ;
+   *  rend les adversaires de la poursuite traversée. */
+  const drainer = ({ evenement = 1, de = 1, poursuite = 1, dr }: DesDeLaMine = {}): readonly string[] => {
+    let adversaires: readonly string[] = [];
     for (let p = banc.getState().pendingCascade; p; p = banc.getState().pendingCascade) {
+      adversaires = pursuitOf(banc.getState())?.fiches?.map(nomDe) ?? adversaires;
       if (dr !== undefined && p.participants[p.cursor]?.jet === 'test') confirmerLeTestDuFlow(banc, dr >= 0, dr);
       else avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result ? (e.table.tableId === 'evenements-de-la-mine' ? evenement : jetSansEffet(e.table.tableId)) : e.kind === 'mouvementDePoursuite' ? poursuite : de));
     }
+    return adversaires;
   };
   const interlude = (des?: DesDeLaMine, semaines = 1): void => {
     banc.setState({ screen: 'interlude' });
@@ -56,15 +62,15 @@ export function mineDuMonde(worldMap: WorldMap | undefined, catalogue: Catalogue
       }
     },
     /** Ouvre un interlude de `semaines`, y prospecte au DR `dr`, tout choix accepté, puis le clôt ; rend les Blessures que la
-     *  prospection a coûtées et les Activités qu'elle a prises ; `poursuite` : le d100 du héros à chaque manche de sa fuite. */
-    prospecter(dr = 6, de = 1, semaines = 1, poursuite?: number): { blessures: number; activites: number } {
+     *  prospection a coûtées, les Activités qu'elle a prises et ses poursuivants ; `poursuite` : le d100 du héros à chaque manche de sa fuite. */
+    prospecter(dr = 6, de = 1, semaines = 1, poursuite?: number): { blessures: number; activites: number; poursuivants: readonly string[] } {
       interlude(undefined, semaines);
       const reste = () => banc.getState().interlude!.perHero[MINEUR].left;
       const budget = reste();
       const avant = banc.getState().party[0].wounds.current;
       pratiquer(banc.getState, MINEUR, 'prospecter');
-      drainer({ dr, de, poursuite });
-      const rendu = { blessures: avant - banc.getState().party[0].wounds.current, activites: budget - reste() };
+      const poursuivants = drainer({ dr, de, poursuite });
+      const rendu = { poursuivants, blessures: avant - banc.getState().party[0].wounds.current, activites: budget - reste() };
       clore(banc);
       return rendu;
     },
