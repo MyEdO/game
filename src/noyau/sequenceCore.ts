@@ -90,14 +90,15 @@ export function sequenceScoreOf(formule: string | undefined, values: readonly nu
 
 /* ── FAMILLE (1bis) : DÉPARTAGE D'ÉGALITÉ DÉCLARÉ ────────────────────────────────────────────────
  * Deux camps à égalité : ce que le jeu en fait est un PARAMÈTRE (`params.tieBreak`), résolu par un
- * réducteur déclaré. `units-lowest` = Dominos (NADJ 16 l.105) ; `nul` = Boules (l.57). MÊME forme
+ * réducteur déclaré. `units-lowest` = Dominos (NADJ 16 l.105) ; `nul` = Boules (l.57) ; `remise` =
+ * L'Impératrice écarlate (l.137), que le réducteur du domaine fait rejouer. MÊME forme
  * que les formules de score : ce qui indexe est le nom d'un DÉPARTAGE, pas un id. */
 export interface SequenceTieSide {
   /** Le d100 obtenu — son chiffre des unités est le « dé d'unités » du départage. */
   roll: number;
   sl: number;
 }
-export type SequenceTieBreak = (a: SequenceTieSide, b: SequenceTieSide) => 'a' | 'b' | 'egalite';
+export type SequenceTieBreak = (a: SequenceTieSide, b: SequenceTieSide) => 'a' | 'b' | 'egalite' | 'remise';
 
 /** Le chiffre des unités du d100 d'un camp, son « dé d'unités » : 100 → 0. NADJ 16 l.105 */
 const chiffreDesUnites = (c: SequenceTieSide): number => c.roll % 10;
@@ -109,7 +110,7 @@ export function departageLu(departage: string | undefined, a: SequenceTieSide, b
 }
 
 /** Départage une égalité selon le nom DÉCLARÉ. Aucun (ou inconnu) : l'égalité reste. */
-export function resolveSequenceTie(departage: string | undefined, a: SequenceTieSide, b: SequenceTieSide): 'a' | 'b' | 'egalite' {
+export function resolveSequenceTie(departage: string | undefined, a: SequenceTieSide, b: SequenceTieSide): ReturnType<SequenceTieBreak> {
   const fn = departage ? tablesPosees().departages[departage]?.departage : undefined;
   return fn ? fn(a, b) : 'egalite';
 }
@@ -573,6 +574,8 @@ export const TABLES = {
   departages: {
     /** L'égalité reste une égalité. */
     nul: { departage: () => 'egalite' },
+    /** La manche se rejoue contre une nouvelle mise. NADJ 16 l.137 */
+    remise: { departage: () => 'remise' },
     /** NADJ 16 l.105 */
     'units-lowest': { lu: chiffreDesUnites, departage: (a, b) => {
       const ua = chiffreDesUnites(a);

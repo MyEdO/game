@@ -1052,10 +1052,8 @@ function tablesDeJeu(etat: Jeu & { readonly catalogue?: Catalogue }): Element[] 
       ];
       if (table.allies.length) champs.push({ ...champ('allyProfil'), type: 'saisieChoix', libelle: t('tavern.allie'), attente: attenteDuChoix(t('tavern.allie')),
         valeurs: table.allies.map((a, i) => ({ libelle: a.nom, valeur: a.id, presse: !i, refus: null })) });
-      if (h.mise) champs.push(
-        { ...champ('stakeBrass'), type: 'saisieNombre', libelle: t('tavern.miseUnitaire'), valeur: h.mise, min: 1, max: Math.max(1, h.bourse), pas: 1 },
-        { ...champ('tablePlayers'), type: 'saisieNombre', libelle: t('tavern.effectif'), valeur: 2, min: 2, max: 12, pas: 1 },
-      );
+      champs.push({ ...champ('stakeBrass'), type: 'saisieNombre', libelle: t('tavern.miseUnitaire'), valeur: h.mise, min: table.miseMin, max: Math.max(table.miseMin, h.bourse), pas: 1 });
+      if (table.effectifReglable) champs.push({ ...champ('tablePlayers'), type: 'saisieNombre', libelle: t('tavern.effectif'), valeur: 2, min: 2, max: 12, pas: 1 });
       return auSiege(etat, { type: 'formulaire', verbe: NOM_DE_VERBE.jouerALaTaverne, id, libelle: t('tavern.jouerAvec', { who: h.nom }),
         refus: premier ? null : humanizeRefus(h.options[0]?.refus ?? { motif: 'personneDansLaSalle' }, cat), focus: false, champs: [
           { type: 'fixe', id: id + '/heroId', nom: 'heroId', optionnel: false, valeur: h.id },

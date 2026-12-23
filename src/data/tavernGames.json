@@ -538,6 +538,34 @@
     }
   },
   {
+    "id": "imperatrice-ecarlate",
+    "type": "tavernGames",
+    "label": "L'Impératrice écarlate",
+    "skill": {
+      "id": "pari"
+    },
+    "mode": "oppose",
+    "difficulty": "accessible",
+    "tieBreak": "remise",
+    "desc": "tous les participants placent une mise dans le pot, puis effectuent un Test de **Pari Accessible (+20)**. En cas d'égalité, tous les joueurs ajoutent une autre mise ou abandonnent la partie. Cela continue jusqu'à ce qu'on ait un gagnant incontesté, qui empoche alors tout le pot",
+    "specials": [
+      {
+        "effet": "difficulte",
+        "hasTalent": "tour-des-souvenirs",
+        "difficulty": "facile",
+        "source": {
+          "book": "nuits-agitees-et-dures-journees",
+          "page": 95,
+          "note": "NADJ 16 l.139"
+        }
+      }
+    ],
+    "source": {
+      "book": "nuits-agitees-et-dures-journees",
+      "page": 95
+    }
+  },
+  {
     "id": "pierres",
     "type": "tavernGames",
     "label": "Les pierres",

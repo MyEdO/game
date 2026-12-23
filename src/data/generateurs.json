@@ -3042,6 +3042,91 @@
               "rule": "auberge-recueillir-informations-minutes"
             }
           }
+        },
+        {
+          "id": "jouer-imperatrice-ecarlate-bronze",
+          "label": "Jouer à l’Impératrice écarlate",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "imperatrice-ecarlate",
+                "stakeBrass": 3
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-imperatrice-ecarlate-bronze-tournoi",
+          "label": "Jouer à l’Impératrice écarlate",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "imperatrice-ecarlate",
+                "stakeBrass": 6
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-imperatrice-ecarlate-argent",
+          "label": "Jouer à l’Impératrice écarlate",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "imperatrice-ecarlate",
+                "stakeBrass": 24
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-imperatrice-ecarlate-argent-tournoi",
+          "label": "Jouer à l’Impératrice écarlate",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "imperatrice-ecarlate",
+                "stakeBrass": 48
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
+          "id": "jouer-imperatrice-ecarlate-or",
+          "label": "Jouer à l’Impératrice écarlate",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "openTavernGames",
+              "jeu": {
+                "id": "imperatrice-ecarlate",
+                "stakeBrass": 240
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
         }
       ],
       "apports": [
@@ -5121,6 +5206,16 @@
                 "jouer-moulins-bronze"
               ]
             },
+            "jeux-bronze-5": {
+              "offres": [
+                "jouer-imperatrice-ecarlate-bronze"
+              ]
+            },
+            "jeux-bronze-6": {
+              "offres": [
+                "jouer-imperatrice-ecarlate-bronze"
+              ]
+            },
             "jeux-bronze-7": {
               "offres": [
                 "jouer-al-zahr-bronze"
@@ -5149,6 +5244,11 @@
             "jeux-argent-3": {
               "offres": [
                 "jouer-moulins-argent"
+              ]
+            },
+            "jeux-argent-4": {
+              "offres": [
+                "jouer-imperatrice-ecarlate-argent"
               ]
             },
             "jeux-argent-5": {
@@ -5184,6 +5284,11 @@
             "jeux-or-4": {
               "offres": [
                 "jouer-moulins-or"
+              ]
+            },
+            "jeux-or-5": {
+              "offres": [
+                "jouer-imperatrice-ecarlate-or"
               ]
             },
             "jeux-or-6": {
@@ -5269,12 +5374,14 @@
                 "jouer-bete-tailleurs-bronze": "jouer-bete-tailleurs-bronze-tournoi",
                 "jouer-pierres-bronze": "jouer-pierres-bronze-tournoi",
                 "jouer-moulins-bronze": "jouer-moulins-bronze-tournoi",
+                "jouer-imperatrice-ecarlate-bronze": "jouer-imperatrice-ecarlate-bronze-tournoi",
                 "jouer-al-zahr-bronze": "jouer-al-zahr-bronze-tournoi",
                 "jouer-dominos-bronze": "jouer-dominos-bronze-tournoi",
                 "jouer-flechettes-bronze": "jouer-flechettes-bronze-tournoi",
                 "jouer-alvatafl-bronze": "jouer-alvatafl-bronze-tournoi",
                 "jouer-pierres-argent": "jouer-pierres-argent-tournoi",
                 "jouer-moulins-argent": "jouer-moulins-argent-tournoi",
+                "jouer-imperatrice-ecarlate-argent": "jouer-imperatrice-ecarlate-argent-tournoi",
                 "jouer-cerevis-argent": "jouer-cerevis-argent-tournoi",
                 "jouer-al-zahr-argent": "jouer-al-zahr-argent-tournoi",
                 "jouer-dominos-argent": "jouer-dominos-argent-tournoi",

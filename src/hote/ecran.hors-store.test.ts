@@ -609,7 +609,7 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
     expect(corps).toContainEqual(['repos/offre/chambre', null, 'neutre']);
   });
 
-  it('les jeux permettent de choisir un adversaire et de régler la mise des tables à pot', () => {
+  it('les jeux permettent de choisir un adversaire et de régler la mise de toute table, et l’effectif d’une table à pot', () => {
     const [hero] = tousLesHerosDeScenario(idsDeTest);
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true }), etat: { party: [hero] } });
     banc.actions.ouvrirLesJeux();
@@ -623,7 +623,8 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
       expect(f.champs[0]).toMatchObject({ type: 'fixe', valeur: hero.id });
       return f.champs[1].champs;
     };
-    expect(partie('dominos').map((c) => c.nom)).toEqual(['gameId', 'opponent']);
+    expect(partie('dominos').map((c) => c.nom)).toEqual(['gameId', 'opponent', 'stakeBrass']);
+    expect([partie('dominos')[2], partie('al-zahr')[2]]).toMatchObject([{ valeur: 0, min: 0 }, { valeur: 1, min: 1 }]);
     expect(partie('al-zahr').map((c) => c.nom)).toEqual(['gameId', 'opponent', 'stakeBrass', 'tablePlayers']);
   });
 

@@ -90,10 +90,7 @@ describe('tavernGames.json — chaque `desc` est le VERBATIM de sa règle dans S
   // Le catalogue est un SOUS-ENSEMBLE du livre tant que des jeux restent à ingérer : ce test
   // NOMME ce qui manque, de sorte que l’ingestion d’un jeu se voie ici (la liste doit décroître).
   it('les jeux du livre encore ABSENTS du catalogue sont nommés (#3000, #1921)', () => {
-    expect(constatsDesLivres().flatMap((c) => ('absent' in c ? [c.absent] : []))).toEqual([
-      'QUESTIONS - RÉPONSES',
-      "L'IMPÉRATRICE ÉCARLATE",
-    ]);
+    expect(constatsDesLivres().flatMap((c) => ('absent' in c ? [c.absent] : []))).toEqual(['QUESTIONS - RÉPONSES']);
   });
 
   it('chaque desc est byte-identique à un bloc « Jeu : » du livre cité (Markdown compris)', () => {

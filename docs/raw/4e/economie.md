@@ -513,7 +513,7 @@ Une taverne se tire table par table : son rang, son nom, son ambiance, une parti
 
 **Particularités à effet de prix ou de carte** (`TAV 08 l.15-33`) : racket ou impôts (prix gonflés de 25 % au plus), offres spéciales (boissons et plats à moitié prix), rien à manger, plats de mauvaise qualité, personnel absent (compte comme un personnel réduit), tournoi (mises doublées), tournoi d'Alvatafl (3 CO la partie), chère d'un rang au-dessus ou au-dessous.
 
-**Jeux** (`TAV 24 l.5-61`). La mise ordinaire est de 3 sc au rang Bronze, 2/– au rang Argent, 1 CO au rang Or. Les règles de TAV sont abrégées et renvoient à *Nuits agitées & dures journées* pour les règles complètes (`TAV 24 l.9`), que le jeu applique (`NADJ 16 l.13-145`). Un établissement qui voit les jeux d'un mauvais œil fait cesser la partie ou sortir les joueurs.
+**Jeux** (`TAV 24 l.5-61`). La mise ordinaire est de 3 sc au rang Bronze, 2/– au rang Argent, 1 CO au rang Or (`TAV 24 l.7`) ; elle vaut pour tout jeu, et un Personnage peut jouer pour le plaisir. L'égalité à l'Impératrice écarlate appelle une nouvelle mise ou l'abandon (`NADJ 16 l.137`). Les règles de TAV sont abrégées et renvoient à *Nuits agitées & dures journées* pour les règles complètes (`TAV 24 l.9`), que le jeu applique (`NADJ 16 l.13-145`). Un établissement qui voit les jeux d'un mauvais œil fait cesser la partie ou sortir les joueurs.
 
 **Spectacle** (`TAV 25 l.5-31`). Une salle publique ne se paie pas ; une salle privée vend des billets. Le rang Bronze n'offre souvent de spectacle que certains soirs, l'Argent et l'Or chaque soir.
 
