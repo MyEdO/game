@@ -23,8 +23,8 @@ import { combatConditionCtx } from './combat/flowEval';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { pushCombatStep } from './combatEffects';
 import { releveDeRound } from './triggeredEffects';
-import { draineCascade } from './cascade.testkit';
-import { bakeConsumableFlow, consumableUntilTime } from '../engine/consumables';
+import { draineCascade, poseLeMaximum, tomberLesDes } from './cascade.testkit';
+import { bakeConsumableFlow, dureeDeLUsage } from '../engine/consumables';
 import { runConsumable } from './consumableFlow';
 import { itemFromTrappingById } from '../engine/items';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
@@ -34,6 +34,7 @@ import { rachatsPortes } from '../engine/rachat';
 import { jouerLeRachat } from './consumableFlow';
 import { resolveCritique } from '../engine/critical';
 import { makeRNG } from '../engine/dice';
+import { valeurAuxDes } from '../engine/formule';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { estOpDeLaBourseDuGroupe } from '../engine/faitsDOp';
@@ -44,6 +45,7 @@ import {
   reecrireFlow,
   walkFlow,
   type Condition,
+  opsRetenues,
 } from '../engine/flowCore';
 import { testDeSoinDe } from '../engine/healing';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -78,12 +80,13 @@ const lesAutres = (exclus: readonly string[] = []): string =>
   JSON.stringify(get().party.filter((c) => c.id !== 'h3' && !exclus.includes(c.id))).replace(/\b(it|lo)-\d+\b/g, '$1-#');
 
 /** Ce qu'une branche a pu PRODUIRE sur le sujet : sa fiche, plus les dépôts qu'une op peut faire
- *  ailleurs dans l'état (effet programmé, drapeau, fenêtre ouverte). Le JOURNAL en est exclu : la
+ *  ailleurs dans l'état (effet programmé, drapeau, intermède, fenêtre ouverte). Le JOURNAL en est exclu : la
  *  résolution du jet y écrit sa ligne pour tout nœud, branche jouée ou lâchée. */
 const consequenceSurLeSujet = (): string => JSON.stringify({
   sujet: get().party.find((c) => c.id === 'h3'),
   scheduledEffects: get().scheduledEffects,
   flags: get().flags,
+  interlude: get().interlude,
   cascade: get().pendingCascade?.participants.map((p) => p.kind),
 // Les identifiants d'objet sont MINTÉS par un compteur de module (`newUid`, `engine/items.ts`) : deux
 // décors successifs n'en portent jamais les mêmes. C'est une IDENTITÉ, pas une conséquence — on la
@@ -116,6 +119,7 @@ function brancheInerteIci(n: Noeud, issue: boolean): boolean {
     runCombatFlow({ get, set, target: sujet, caster: sujet, label: n.entryId,
       opsCtx: { ...opsCtx, issue: issueDeMarge(drFixe(slDe(issue))) } },
     (issue ? n.node.reussite : n.node.echec) ?? EMPTY_FLOW);
+    tomberLesDes(get, poseLeMaximum);
   } catch (e) { leve = e; }
   if (leve !== undefined) throw new Error(`ORACLE — ${String(leve)}`);
   return consequenceSurLeSujet() === avant
@@ -185,7 +189,8 @@ function* descenteVers(n: Noeud): Generator<{ o: unknown; cle: string }> {
 function noeudDeLaPrise(n: Noeud): Noeud {
   for (const { o, cle } of descenteVers(n)) {
     if (cle === 'consumable') {
-      const echeance = consumableUntilTime(o as Parameters<typeof consumableUntilTime>[0], get().gameTime, combattantDeTest({ id: 'h3' }), makeRNG(1), get().catalogue);
+      const duree = dureeDeLUsage(o as Parameters<typeof dureeDeLUsage>[0]);
+      const echeance = duree === undefined ? undefined : get().gameTime + valeurAuxDes(duree, combattantDeTest({ id: 'h3' }), ({ n }) => n, get().catalogue);
       return { ...n, node: bakeConsumableFlow(n.node as Parameters<typeof bakeConsumableFlow>[0], 'h3', echeance, n.entryId) as Noeud['node'] };
     }
   }
@@ -234,7 +239,7 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2, drDOption: 2 } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
-  if (ops.some(estOpDIntermede)) set({ interlude: { weeks: 1, phase: 'activities', perHero: {} } });
+  if (!opsRetenues(ops, (o) => estOpDIntermede(o as unknown as GameOp)).next().done) set({ interlude: { weeks: 1, phase: 'activities', perHero: {} } });
   if (ops.some((o) => o.op === 'activiteOfferte' && o.auFamilier)) set({
     possessions: [familierDeH3()],
     interlude: { weeks: 1, phase: 'activities', perHero: { h3: { left: 1, granted: 1, revenueBrass: 0, composition: { activite: n.entryId, cibles: { animalUid: 'familier' }, atouts: [], defauts: [] } } } },
@@ -379,6 +384,7 @@ function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean 
   const jAvant = lignesDeJournal();
   const { jouee, poses } = jouerParSaPorte(n, sujet, issue, !!opts?.branchesVides);
   if (!jouee) return { jouee: false, autresAvant, autres: autresAvant, etat: etatAvant, lignes: 0, file: false };
+  tomberLesDes(get, poseLeMaximum);
   const pt = get().pendingTest;
   if (pt) {
     set({ pendingTest: {
@@ -387,6 +393,7 @@ function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean 
       roll: issue ? 1 : 99, success: verdictFixe(issue), sl: drFixe(slDe(issue)),
     } });
     get().jetValider('test');
+    tomberLesDes(get, poseLeMaximum);
   }
   return {
     jouee: true,

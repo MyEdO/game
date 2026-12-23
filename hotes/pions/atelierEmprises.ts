@@ -192,12 +192,19 @@ function tourelles(e?: Emprise): readonly TourelleDeToit[] {
   return e?.batisseur?.type === 'maisonMarchande' ? e.batisseur.tourelles ?? [] : [];
 }
 
+type Coiffe = NonNullable<TourelleDeToit['coiffe']>;
+const COIFFES: Record<Coiffe, { nom: string; legende: string }> = {
+  poivriere: { nom: 'Poivrière', legende: 'Flèche du toit (m)' },
+  coupole: { nom: 'Coupole', legende: 'Hauteur du dôme (m)' },
+  cheminee: { nom: 'Grande cheminée ronde', legende: 'Hauteur du conduit (m)' },
+};
+
 function planTourelle({ x, y }: Point, rayon: number, coiffe: TourelleDeToit['coiffe']) {
   const cercle = (r: number) => `M${x - r},${y}a${r},${r} 0 1 0 ${2 * r},0a${r},${r} 0 1 0 ${-2 * r},0`;
-  const toit = 1.2 * rayon, coupole = coiffe === 'coupole';
-  const lanternon = coupole ? rayon * 0.3 : 0, meridiens = coupole ? 16 : 8;
+  const cheminee = coiffe === 'cheminee', toit = (cheminee ? 1 : 1.2) * rayon, coupole = coiffe === 'coupole';
+  const lanternon = coupole ? rayon * 0.3 : cheminee ? rayon * 0.6 : 0, meridiens = coupole ? 16 : 8;
   let d = cercle(rayon) + cercle(toit);
-  if (coupole) d += cercle(lanternon);
+  if (lanternon) d += cercle(lanternon);
   for (let i = 0; i < meridiens; i++) {
     const angle = i * 2 * Math.PI / meridiens, u = Math.cos(angle), v = Math.sin(angle);
     d += `M${x + lanternon * u},${y + lanternon * v}L${x + toit * u},${y + toit * v}`;
@@ -357,10 +364,10 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       <section>
         <h3 data-section-toit>Toiture</h3>
         <div class="ae-ligne">${outil('pignon', 'Pignons')}${outil('croupes', 'Croupes')}</div>
-        ${outil('tourelle', 'Tourelle ou coupole')}
+        ${outil('tourelle', 'Tourelle, coupole, cheminée')}
         <div class="ae-tourelle" hidden>
           <select data-tours aria-label="Tourelle à tracer ou modifier"></select>
-          <label>Coiffe<select data-coiffe><option value="poivriere">Poivrière</option><option value="coupole">Coupole</option></select></label>
+          <label>Coiffe<select data-coiffe>${Object.entries(COIFFES).map(([id, { nom }]) => `<option value="${id}">${nom}</option>`).join('')}</select></label>
           <label>Fût au-dessus de l’égout (m)<input data-fut type="number" step="any" min="1.5" required value="${FUT_PAR_DEFAUT_M}"></label>
           <label><span data-legende-coiffe>Flèche du toit (m)</span><input data-fleche type="number" step="any" min="0.5" required value="4"></label>
           <div data-bardeaux>
@@ -433,7 +440,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const tracesVis = new WeakMap<Emprise, Point[]>();
   const coiffe = chercher<HTMLSelectElement>('[data-coiffe]');
   const heritageCoiffe = entree('heritage-coiffe'), teinteCoiffe = entree('teinte-coiffe');
-  const coiffeChoisie = () => coiffe.value === 'coupole' ? 'coupole' as const : 'poivriere' as const;
+  const coiffeChoisie = () => coiffe.value as Coiffe;
   const avant: Etat[] = [], apres: Etat[] = [];
   const reprises: { points: Sommet[]; pans: Sommet[][] }[] = [];
   let etat: Etat = { secteurs: options.secteurs, selection: options.selection };
@@ -1182,7 +1189,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     diagonaleArmee = false;
     if (suite === 'tourelle') {
       tours.innerHTML = '<option value="-1">Nouvelle tourelle</option>' + tourelles(selection()).map((t, i) =>
-        `<option value="${i}">${i + 1} · ${t.coiffe === 'coupole' ? 'Coupole' : 'Poivrière'} · rayon ${t.rayonM.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} m</option>`).join('');
+        `<option value="${i}">${i + 1} · ${COIFFES[t.coiffe ?? 'poivriere'].nom} · rayon ${t.rayonM.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} m</option>`).join('');
       chargerHauteurs();
     }
     reprises.length = 0;
@@ -1434,8 +1441,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     remplacer({ ...e, batisseur: { ...e.batisseur, visExterieure: { cote, niveau, largeurM, rapportSommet, toursComplets, departDeg } } });
   }
   function legenderCoiffe() {
-    chercher('[data-legende-coiffe]').textContent = coiffeChoisie() === 'coupole' ? 'Hauteur du dôme (m)' : 'Flèche du toit (m)';
-    chercher('[data-bardeaux]').hidden = coiffeChoisie() === 'coupole';
+    chercher('[data-legende-coiffe]').textContent = COIFFES[coiffeChoisie()].legende;
+    chercher('[data-bardeaux]').hidden = coiffeChoisie() !== 'poivriere';
     teinteCoiffe.disabled = heritageCoiffe.checked;
     const bati = selection()?.batisseur;
     if (heritageCoiffe.checked && bati?.type === 'maisonMarchande') teinteCoiffe.value = bati.couleurDuToit;

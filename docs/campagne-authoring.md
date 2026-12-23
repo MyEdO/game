@@ -462,7 +462,9 @@ donne `executeAt <= now` : ce n'est PAS une erreur — l'effet/l'objectif tire a
 
 À la place d'une échéance d'horloge, `delayedEffect` porte `auProchainInterlude: true` : son `flow` se joue à l'ouverture de
 l'interlude suivant, porté par le héros qui a pris l'offre, sinon par le meneur qui l'a payée. L'aide d'un mercenaire à une
-Activité s'écrit ainsi : une offre à prix, ce `delayedEffect`, puis l'op `modificateurDActivite` (`uneFois`).
+Activité s'écrit ainsi : une offre à prix, ce `delayedEffect`, puis `seFaireAider { carriere, aide }`, dont l'`aide` joue l'op
+`modificateurDActivite` (`uneFois`). La Conscience professionnelle de l'employé se tire d'abord (règle optionnelle
+`conscience-professionnelle`).
 
 L'Activité que le mercenaire mène à la place du héros s'écrit de même : une offre à prix, ce `delayedEffect`, puis
 `confierUneActivite { activite, executant: { profil, carriere, niveau }, revers? }`. L'exécutant jette le Test de l'Activité,

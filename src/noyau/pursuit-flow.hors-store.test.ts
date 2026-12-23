@@ -9,6 +9,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DES_FLUX } f
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { brancherLeCatalogue } from '../engine/policy';
+import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
@@ -303,6 +304,8 @@ describe('Poursuite terrestre (#95)', () => {
     expect(p?.phase).toBe('choix-fuyards');
     const choix = banc.getState().pendingCascade!.participants[0];
     expect(choix.options?.map((o) => o.key)).toEqual(['laisser:alix', 'laisser:brun', 'affronter']);
+    expect(p!.distance, 'témoin : la Distance passée sous zéro').toBeLessThan(0);
+    expect(banc.getState().pendingCascade!.title, 'dite à zéro (MyEdO/game#7160)').toContain(t('pursuit.titreDistance', { distance: 0, evasion: p!.escapeAt }));
     // Voie « s'arrêter et les affronter » → rattrapage, poursuite close.
     banc.getState().jetRegler('cascade', 'choix', 'affronter', choix.id);
     banc.getState().jetValider('cascade');

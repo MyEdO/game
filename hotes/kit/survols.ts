@@ -10,11 +10,25 @@
 import { apercu as apercuDuKit, bulle as bulleDuKit, esc, type Apercu } from './kit';
 import { lignesDApercu } from './pages';
 
-/** Ce qui pose sa bulle sur chaque abréviation de `glossaire` (abréviation → son sens) dans les textes d'une racine. */
+/** L'espace d'une ponctuation haute ou d'un guillemet de `texte`, insécable : la ligne ne se coupe ni avant l'une, ni à
+ *  l'intérieur des autres. */
+const insecables = (texte: string): string => texte.replace(/(?<=\S) (?=[»:;!?])|(?<=«) /g, '\u00a0');
+
+/** Rend insécables (`insecables`) les espaces des textes d'une racine ; ceux d'une saisie restent au joueur. */
+export function poserLesInsecables(racine: ParentNode): void {
+  const marcheur = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+  while (marcheur.nextNode()) {
+    const n = marcheur.currentNode as Text, dit = insecables(n.data);
+    if (dit !== n.data && !n.parentElement?.closest('textarea, style, script')) n.data = dit;
+  }
+}
+
+/** Ce qui rend insécables les espaces d'une racine (`poserLesInsecables`), puis pose sa bulle sur chaque abréviation de `glossaire` (abréviation → son sens) dans les textes d'une racine. */
 export function gloserAvec(glossaire: Record<string, string>): (racine: ParentNode) => void {
   const abreviation = new RegExp(`(?<![\\p{L}\\d])(${Object.keys(glossaire).map((k) => k.replace('.', '\\.')).join('|')})(?![\\p{L}\\d])`, 'gu');
   const presente = new RegExp(abreviation.source, 'u');
   return (racine) => {
+    poserLesInsecables(racine);
     const marcheur = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) => (n.parentElement?.closest('button, [data-bulle], [data-apercu], svg, .bulle-du-jeu, .apercu-du-jeu') || !presente.test(n.nodeValue ?? '') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
     });
@@ -46,7 +60,7 @@ function cacher({ bulle, apercu }: Survols) {
 }
 
 function poserLaBulle(bulle: HTMLElement, porteur: HTMLElement, texte: string) {
-  bulle.textContent = texte;
+  bulle.textContent = insecables(texte);
   bulle.hidden = false;
   const r = porteur.getBoundingClientRect();
   const q = bulle.getBoundingClientRect();
@@ -74,6 +88,7 @@ function poserLApercu({ apercu, texte }: Survols, porteur: HTMLElement, a: Aperc
   const rendu = element(apercuDuKit({ nom: esc(a.nom), nature: a.nature && esc(a.nature), corps: a.corps ?? `${a.lignes ? lignesDApercu(a.lignes) : ''}${dits ? corps.outerHTML : ''}`, planche: a.planche, pied: a.pied && esc(a.pied) }));
   apercu.className = `${rendu.className} apercu-du-jeu`;
   apercu.replaceChildren(...rendu.childNodes);
+  poserLesInsecables(apercu);
   apercu.hidden = false;
   const r = porteur.getBoundingClientRect();
   const q = apercu.getBoundingClientRect();

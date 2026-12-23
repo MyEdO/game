@@ -175,6 +175,12 @@ export function lignesSuivantes(o: PartieDeLHote, journal: ResultatDeLAppel['jou
   return lignes;
 }
 
+/** Le journal que la partie `o`, relue d'une sauvegarde, a gardé, en ses premières lignes, chaque jour à sa date. */
+export function journalRelu(o: PartieDeLHote): Ligne[] {
+  const { journal, reperesDuJournal } = o.partie.etat();
+  return lignesSuivantes(o, journal.map((entree, i) => ({ de: 'journal', entree, heure: reperesDuJournal[i].heure })));
+}
+
 /** Ce que l'hôte sans stockage dont l'horloge se vide après chaque appel (`horlogeVirtuelle`) laisse des appels que
  *  `jouer` remet à son `apresLAppel` sur `o` : le panneau que `jouer` rend, rouvert sur la création quand un événement
  *  la demande (`panneauDesEvenements`), les lignes du journal de chaque résultat et ces résultats, reprises de

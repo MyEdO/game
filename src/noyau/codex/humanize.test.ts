@@ -268,8 +268,8 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     ]);
     expect(dit({ op: 'wounds', amount: 1, ignoreAP: false })).toBe('subit 1 Blessure');
     expect(dit({ op: 'wounds', amount: { bonusOf: 'endurance' }, ignoreAP: false })).toBe('subit le Bonus d’Endurance Blessures');
-    expect(dit({ op: 'money', montant: { brass: 1 } })).toBe('gagne 1 sou de cuivre dans sa bourse');
-    expect(dit({ op: 'mandat', vivant: { brass: 1 } } as GameOp)).toBe('est recherché, vivant, contre une prime de 1 sou de cuivre');
+    expect(dit({ op: 'money', montant: { brass: 1 } })).toBe('gagne 1 sc dans sa bourse');
+    expect(dit({ op: 'mandat', vivant: { brass: 1 } } as GameOp)).toBe('est recherché, vivant, contre une prime de 1 sc');
     expect(dit({ op: 'etapes', n: -1 })).toBe('−1 Étape au trajet, au minimum 1');
   });
 

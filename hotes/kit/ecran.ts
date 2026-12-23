@@ -69,7 +69,7 @@ export const CADRES = {
  *  mini-carte, son zoom, et la colonne de gauche ; `titre` et `appelLong`, le cartouche et l'appel au texte long. */
 export const PLACES_SUR_LA_SURFACE = {
   ronds: [980, 18, 276, 56], panneau: [896, 98, 360, 380], appel: [1040, 492, 216, 56], miniCarte: [24, 396, 250, 154],
-  zoom: [282, 442, 48, 108], gauche: [24, 124, 306, 262],
+  zoom: [282, 442, 48, 108], vues: [338, 442, 48, 108], gauche: [24, 124, 306, 262],
   titre: [24, 20, 640, 96], appelLong: [980, 492, 276, 56],
 } satisfies Record<string, Rect>;
 /** Les places du camp d'un testeur dans la place `gauche` de la fenêtre, en miroir dans `droite` : le portrait,
@@ -128,7 +128,7 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'fenetre/gauche': [16, 14, 272, 124], 'fenetre/centre': [300, 14, 342, 112], 'fenetre/droite': [654, 14, 272, 124],
   ...Object.fromEntries(Object.entries(PLACES_DU_CAMP).flatMap(([nom, [x, y, l, h]]) => [[`fenetre/gauche-${nom}`, [16 + x, 14 + y, l, h] as Rect], [`fenetre/droite-${nom}`, [654 + 272 - x - l, 14 + y, l, h] as Rect]])),
   'fenetre/large': [300, 14, 626, 124], 'fenetre/toute': [16, 14, 910, 124],
-  'fenetre/pleine-gauche': [16, 14, 272, 172], 'fenetre/pleine-centre': [300, 14, 342, 172], 'fenetre/pleine-droite': [654, 14, 272, 172],
+  'fenetre/pleine-gauche': [16, 14, 272, 172], 'fenetre/pleine-centre': [300, 14, 342, 172], 'fenetre/pleine-droite': [654, 14, 272, 172], 'fenetre/pleine-large': [300, 14, 626, 172],
   'fenetre/rubrique-1': [300, 14, 200, 16], 'fenetre/rubrique-2': [513, 14, 200, 16], 'fenetre/rubrique-3': [726, 14, 200, 16],
   'fenetre/carte-1': [300, 32, 200, 92], 'fenetre/carte-2': [513, 32, 200, 92], 'fenetre/carte-3': [726, 32, 200, 92],
   'fenetre/cible': [726, 14, 200, 112],
@@ -250,7 +250,7 @@ export const fenetreDuBas = (ruban: string, places: AuxPlaces, plaques: readonly
 `, { fond: `parchemin ${classe}`, ruban, tete: clouer(), attrs: `id="jet" data-piece="fenetre" ${place(CADRES.fenetre)}` });
 };
 
-/** La fenêtre qui tient la main (`fenetreDeCombat`, `decisionDuGroupe`, `bandeauDeJet`) posée au rôle `fenetre` de la
+/** La fenêtre qui tient la main (`decisionDuGroupe`) posée au rôle `fenetre` de la
  *  scène fixe d'un écran, devant ses cadres et leurs rubans, centrée sur son pied : la même place sur tous les écrans ;
  *  `classe` : celle de l'écran qui la pose. */
 export const fenetreAuRole = (fenetre: string, classe = ''): string =>
@@ -346,9 +346,9 @@ export function ajusterLaScene(hauteur: number): void {
   scenes.forEach((s) => ajuster(s, aTailleReelle(s) ? 1 : k));
   // Le décor des lieux s'arrête au haut du socle (`--bas`, en pixels de l'écran).
   document.documentElement.style.setProperty('--bas', `${window.innerWidth < 900 ? 0 : Math.round((720 - CADRES.socle[1]) * k)}px`);
-  // Les survols de bois, posés hors de la scène, se lisent à l'échelle de celle qu'on voit (`--echelle`).
+  // Les survols de bois, posés hors de la scène, se lisent à l'échelle de celle qu'on voit, à la leur sans elle (`--echelle`).
   const vue = scenes.find((s) => !s.closest('[hidden]'));
-  document.documentElement.style.setProperty('--echelle', String(vue && aTailleReelle(vue) ? 1 : k));
+  document.documentElement.style.setProperty('--echelle', String(!vue || aTailleReelle(vue) ? 1 : k));
 }
 
 /** La scène `s` d'un outil, qui garde la taille réelle de son texte : la vue entière fait son cadre. */

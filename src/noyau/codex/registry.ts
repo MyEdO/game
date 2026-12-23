@@ -331,7 +331,8 @@ export interface CodexItem {
  *  champ de l'item ; ses valeurs sont DÉRIVÉES des items au rendu (jamais une liste en dur). */
 export interface CodexFacet {
   key: string;
-  label: string;
+  /** Clé de catalogue de son libellé : deux catégories de même `key` et de même `nom` se filtrent ensemble. */
+  nom: MsgKey;
   valueOf: (item: CodexItem) => string | undefined;
 }
 export interface CodexCategory {
@@ -810,8 +811,8 @@ const GROUP_FACET_LABEL: Partial<Record<CleCodex, MsgKey>> = {
  *  PORTENT le champ (livre source partout ; hiérarchie `group` là où la catégorie en a une). */
 function deriveFacets(key: CleCodex, items: CodexItem[]): CodexFacet[] | undefined {
   const facets: CodexFacet[] = [];
-  if (items.some((i) => i.source?.book)) facets.push({ key: 'book', label: tr('codex.fiche.livre'), valueOf: (i) => i.source?.book });
-  if (items.some((i) => i.group)) facets.push({ key: 'group', label: tr(GROUP_FACET_LABEL[key] ?? 'codex.fiche.groupe'), valueOf: (i) => i.group });
+  if (items.some((i) => i.source?.book)) facets.push({ key: 'book', nom: 'codex.fiche.livre', valueOf: (i) => i.source?.book });
+  if (items.some((i) => i.group)) facets.push({ key: 'group', nom: GROUP_FACET_LABEL[key] ?? 'codex.fiche.groupe', valueOf: (i) => i.group });
   return facets.length ? facets : undefined;
 }
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatEffetSigne, tirer, tirerSigne } from './dice';
+import { formatEffetSigne, rollDice, tirer, totalSigne } from './dice';
 import { aucunDe, deMax, deMin, deSelonLaPlage, desEnSuite } from './dice.testkit';
 
 describe('tirer — la valeur d’une quantité tirée (#1652)', () => {
@@ -20,13 +20,13 @@ describe('tirer — la valeur d’une quantité tirée (#1652)', () => {
   });
 });
 
-describe('tirerSigne — un modificateur de dés signé (#1652)', () => {
+describe('totalSigne — un modificateur de dés signé (#1652)', () => {
   it('le signe s’applique au total tiré, `plus` compris', () => {
-    expect(tirerSigne({ sign: -1, dice: { n: 3, sides: 10 } }, deMax)).toBe(-30);
-    expect(tirerSigne({ sign: 1, dice: { n: 2, sides: 10, plus: 5 } }, desEnSuite([4, 6]))).toBe(15);
+    expect(totalSigne({ sign: -1, dice: { n: 3, sides: 10 } }, (de) => rollDice(de, deMax))).toBe(-30);
+    expect(totalSigne({ sign: 1, dice: { n: 2, sides: 10, plus: 5 } }, (de) => rollDice(de, desEnSuite([4, 6])))).toBe(15);
   });
   it('n = 0 : seule la constante compte, aucun dé ne tombe', () => {
-    expect(tirerSigne({ sign: 1, dice: { n: 0, sides: 10, plus: 5 } }, aucunDe)).toBe(5);
+    expect(totalSigne({ sign: 1, dice: { n: 0, sides: 10, plus: 5 } }, (de) => rollDice(de, aucunDe))).toBe(5);
   });
   it('s’écrit signé, la constante seule quand aucun dé ne tombe', () => {
     expect(formatEffetSigne({ sign: 1, dice: { n: 2, sides: 10 } })).toBe('+2d10');

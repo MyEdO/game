@@ -95,6 +95,12 @@ export const rond = (contenu: DessinDIcone | number, libelle: string, attrs: str
   ? `<span class="${habitDuRond(taille, etat)}" role="img" aria-label="${libelle}" data-primitive="rond">${coeurDuRond(contenu, taille)}</span>`
   : `<button type="button" class="${habitDuRond(taille, etat)}" ${attrs} aria-label="${libelle}" data-bulle="${etat.bulle ?? libelle}"${etat.ferme ? ' disabled' : ''} data-primitive="rond">${coeurDuRond(contenu, taille)}</button>`;
 
+/** Un geste de la page porté par un rond : son libellé, ses attributs, son dessin, s'il ne se presse pas, et s'il
+ *  ouvre la page montrée. */
+export interface GesteEnRond { libelle: string; attrs: string; icone: DessinDIcone; fermee?: boolean; ouvert?: boolean }
+/** Le rond du geste `g`, au `taille` donné. */
+export const gesteEnRond = (g: GesteEnRond, taille: TailleDeRond = 'grand'): string => rond(g.icone, esc(g.libelle), g.attrs, taille, { ferme: g.fermee, arme: g.ouvert });
+
 /** L'outil : un rond et son libellé dessous ; `ouvert` : son écran est posé ; `taille` du rond, `grand` hors du jeu. */
 export const outil = (dessin: DessinDIcone, libelle: string, attrs: string, { ouvert = false, ferme = false, taille = 'petit' as TailleDeRond } = {}): string =>
   `<button type="button" class="outil${ouvert ? ' ouvert' : ''}" ${attrs} aria-pressed="${ouvert}"${ferme ? ' disabled' : ''} data-primitive="outil">${rondDuGeste(dessin, taille, { ferme, arme: ouvert })}<span class="rubrique">${libelle}</span></button>`;

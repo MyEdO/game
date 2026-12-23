@@ -87,14 +87,17 @@ function hooksPosesDe(phase: EffectTrigger): readonly CombatHook[] {
   return index.get(phase) ?? [];
 }
 
+/** L'événement `phase` ouvre le combat ou ferme un Round : ce qu'il joue peut publier une nouvelle bataille, que la suite
+ *  relit à l'état. */
+export const relitLaBataille = (phase: EffectTrigger): boolean => phase === 'onCombatStart' || phase === 'onRoundEnd';
+
 /** Joue les hooks d'un événement, dans l'ordre `order`, en sautant ceux dont la règle optionnelle
  *  `enabledIf` est inactive. SOURCE UNIQUE du dispatch machinerie — appelé par `emitCombatEvent`. */
 export function runCombatHooks(phase: EffectTrigger, ctx: CombatHookCtx): void {
   const hooks = hooksPosesDe(phase);
   for (const h of hooks.slice(hooks.findIndex(({ id }) => id === ctx.reprise?.apres) + 1)) {
     if (h.enabledIf && !regle(h.enabledIf, ctx.get().catalogue)) continue;
-    if (phase !== 'onRoundEnd') { h.run(ctx); continue; }
-    // Une fin d'effet peut publier une nouvelle bataille entre deux crochets du même Round.
+    if (!relitLaBataille(phase)) { h.run(ctx); continue; }
     const courant = ctx.get().battle;
     if (!courant) return;
     h.run({ ...ctx, battle: courant });

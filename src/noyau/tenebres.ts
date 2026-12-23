@@ -8,7 +8,10 @@ import type { Combatant } from '../engine/types';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { testerLaTraverseeDeZone } from './combat/triggeredTest';
+import { battleRng } from './battleRng';
+import { routeTriggeredTest } from './combat/triggeredTest';
+import { drainPendingLog } from './combatEffects';
+import { journaliser } from './combatLog';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -27,7 +30,10 @@ export function courirDansLeNoir(get: Get, set: Set, coureur: Combatant): boolea
   const s = get();
   const regle = regleDesTenebres(s);
   if (!regle || !coureur.pos || coureur.mountId || eclairagePourLePorteur(s, coureur, coureur.pos, coureur.pos, s.catalogue) !== 'noir') return false;
-  testerLaTraverseeDeZone(get, set, coureur, coureur, null, structuredClone(regle.tenebres.course), dataLabel(regle.label), { kind: 'regle', id: regle.id });
+  routeTriggeredTest(get, set, coureur, coureur, structuredClone(regle.tenebres.course), {
+    idNeuf: s.forgerUnId, rng: battleRng(), auteurId: null, label: dataLabel(regle.label), source: { kind: 'regle', id: regle.id },
+  });
+  journaliser(get, set, [], 'information', { extra: drainPendingLog(get, set) });
   return true;
 }
 

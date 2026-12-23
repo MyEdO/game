@@ -2828,6 +2828,23 @@
     }
   },
   {
+    "id": "travail-bacle",
+    "type": "stakes",
+    "label": "Travail bâclé",
+    "cascade": "combat",
+    "template": "Échec : l’employé bâcle son travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "commandement",
+      "type": "skill"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 116,
+      "note": "AA 09 l.467"
+    }
+  },
+  {
     "id": "combat-deroute",
     "type": "stakes",
     "label": "Déroute",
