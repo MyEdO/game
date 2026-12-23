@@ -5516,5 +5516,597 @@
         "id": "vehicule-hors-d-usage"
       }
     }
+  },
+  {
+    "id": "navire-dragon",
+    "type": "vehicles",
+    "label": "Navire-dragon",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.39, l.56"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dragonship",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "b860e15a9b3ba7c1"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas ; le Blindage, de matière non dite, est de bronze (1 PA). Batteries de balistes Serre d’Aigle : chaque coque porte une batterie de proue, une à bâbord et une à tribord.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 12,
+        "crew": 30,
+        "spec": "navire-dragon"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 75,
+        "B": 260
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 80,
+      "manoeuvre": 2,
+      "lengthM": 55,
+      "capacity": 600,
+      "traits": [
+        {
+          "id": "blindage-bronze"
+        },
+        {
+          "id": "clinfoc"
+        },
+        {
+          "id": "eperon-lame-dragon"
+        }
+      ]
+    }
+  },
+  {
+    "id": "navire-aigle",
+    "type": "vehicles",
+    "label": "Navire-aigle",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.40, l.66"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "eagleship",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0678261703c39842"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas ; le Blindage, de matière non dite, est de bronze (1 PA). Batteries de balistes Serre d’Aigle : trois batteries à chaque bord.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 12,
+        "crew": 15,
+        "spec": "navire-aigle"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 75,
+        "B": 175
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 45,
+      "manoeuvre": 2,
+      "lengthM": 45,
+      "capacity": 350,
+      "traits": [
+        {
+          "id": "blindage-bronze"
+        },
+        {
+          "id": "clinfoc"
+        }
+      ]
+    }
+  },
+  {
+    "id": "navire-epervier",
+    "type": "vehicles",
+    "label": "Navire-épervier",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.41, l.70"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hawkship",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4d0a9bb993a5bef2"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas ; le Blindage, de matière non dite, est de bronze (1 PA). Batteries de balistes Serre d’Aigle : deux batteries en proue.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 10,
+        "crew": 10,
+        "spec": "navire-epervier"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 65,
+        "B": 110
+      },
+      "bodyShape": "vehicule",
+      "footprint": 3
+    },
+    "ship": {
+      "crew": 20,
+      "manoeuvre": 3,
+      "lengthM": 35,
+      "capacity": 100,
+      "traits": [
+        {
+          "id": "blindage-bronze"
+        },
+        {
+          "id": "clinfoc"
+        }
+      ]
+    }
+  },
+  {
+    "id": "faucon-sanglant",
+    "type": "vehicles",
+    "label": "Faucon sanglant",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.42, l.72"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hawkship",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "3a85b70fd682ac54"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 11,
+        "crew": 8,
+        "spec": "faucon-sanglant"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 60,
+        "B": 90
+      },
+      "bodyShape": "vehicule",
+      "footprint": 3
+    },
+    "ship": {
+      "crew": 18,
+      "manoeuvre": 3,
+      "lengthM": 30,
+      "capacity": 75,
+      "traits": [
+        {
+          "id": "clinfoc"
+        }
+      ]
+    }
+  },
+  {
+    "id": "navire-faucon",
+    "type": "vehicles",
+    "label": "Navire-faucon",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.43, l.76"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "falconship",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "18ae88bb9b856742"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas. Batteries de balistes Serre d’Aigle : une batterie en proue.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 9,
+        "crew": 8,
+        "spec": "navire-faucon"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 55,
+        "B": 80
+      },
+      "bodyShape": "vehicule",
+      "footprint": 3
+    },
+    "ship": {
+      "crew": 15,
+      "manoeuvre": 2,
+      "lengthM": 25,
+      "capacity": 50,
+      "traits": [
+        {
+          "id": "clinfoc"
+        }
+      ]
+    }
+  },
+  {
+    "id": "albatros",
+    "type": "vehicles",
+    "label": "Albatros",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 42,
+      "note": "HEPG 13 l.7, l.13"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "albatross",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c6b27efd70f30b60"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas. Batteries de balistes Serre d’Aigle : une batterie en proue et deux à chaque flotteur.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 10,
+        "crew": 30,
+        "spec": "albatros"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 65,
+        "B": 200
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 75,
+      "manoeuvre": 1,
+      "lengthM": 50,
+      "capacity": 700,
+      "traits": []
+    }
+  },
+  {
+    "id": "aigle-royal",
+    "type": "vehicles",
+    "label": "Aigle royal",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 42,
+      "note": "HEPG 13 l.8, l.17"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "golden-eagle",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "25271c30fbf77133"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas. Batteries de balistes Serre d’Aigle : une batterie à chaque bord.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 8,
+        "crew": 10,
+        "spec": "aigle-royal"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 65,
+        "B": 150
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 20,
+      "manoeuvre": 1,
+      "lengthM": 40,
+      "capacity": 450,
+      "traits": []
+    }
+  },
+  {
+    "id": "torda",
+    "type": "vehicles",
+    "label": "Torda",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 42,
+      "note": "HEPG 13 l.9, l.21"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "razorbill",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "41d5dbbaa1ac6049"
+        }
+      ]
+    },
+    "maison": "Prix que le livre n’imprime pas.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 6,
+        "crew": 2,
+        "spec": "torda"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 65
+      },
+      "bodyShape": "vehicule",
+      "footprint": 3
+    },
+    "ship": {
+      "crew": 4,
+      "manoeuvre": 1,
+      "lengthM": 20,
+      "capacity": 50,
+      "traits": []
+    }
   }
 ]

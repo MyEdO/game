@@ -1077,5 +1077,55 @@
       "page": 18,
       "note": "EER 010 l.35"
     }
+  },
+  {
+    "id": "asur-de-caledor",
+    "type": "groups",
+    "label": "Asur de Caledor",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.5"
+    }
+  },
+  {
+    "id": "asur-d-ellyrion",
+    "type": "groups",
+    "label": "Asur d’Ellyrion",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.13"
+    }
+  },
+  {
+    "id": "asur-d-avelorn",
+    "type": "groups",
+    "label": "Asur d’Avelorn",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.25"
+    }
+  },
+  {
+    "id": "asur-de-saphery",
+    "type": "groups",
+    "label": "Asur de Saphery",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.33"
+    }
+  },
+  {
+    "id": "monstres-marins",
+    "type": "groups",
+    "label": "Monstres marins",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 72,
+      "note": "HEPG 32 l.31"
+    }
   }
 ]

@@ -10803,6 +10803,15 @@
           "page": 77,
           "note": "EDOC 13 l.206"
         }
+      },
+      {
+        "id": "oceans",
+        "label": "Océans",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 64,
+          "note": "HEPG 27 l.29"
+        }
       }
     ],
     "source": {
@@ -14582,6 +14591,74 @@
       "reglesIgnorees": [
         "tir-en-vol"
       ]
+    }
+  },
+  {
+    "id": "uranai-mal-degrossi",
+    "type": "talents",
+    "label": "Uranai mal dégrossi",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-talent-uncouth-uranai",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bee23e6dd8e416b8"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 57,
+      "note": "HEPG 24 l.36-38"
+    },
+    "passive": [
+      {
+        "op": "statusMod",
+        "amount": -1,
+        "groupes": [
+          "asur-de-caledor",
+          "asur-d-ellyrion",
+          "asur-d-avelorn",
+          "asur-de-saphery"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "arts-martiaux",
+    "type": "talents",
+    "label": "Arts martiaux",
+    "max": {
+      "bonusOf": "capacite-de-combat"
+    },
+    "test": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-weapon-skill-bonus",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "350da33e7a98ef83"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 68,
+      "note": "HEPG 29 l.11-15"
     }
   }
 ]

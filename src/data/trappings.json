@@ -36891,5 +36891,142 @@
     "reutilisable": true,
     "payeDuMouvement": true,
     "maison": "La pierre reste là où elle est posée jusqu’à la fin de la rencontre : le porteur qui la quitte perd ses effets, et les retrouve en y revenant. La reposer ailleurs coûte de nouveau le Mouvement du Tour (DPG 26 l.31)."
+  },
+  {
+    "id": "pendule-de-cristal",
+    "type": "trappings",
+    "label": "Pendule de cristal",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (HEPG 33 l.25) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 74,
+      "note": "HEPG 33 l.25"
+    }
+  },
+  {
+    "id": "huiles-essentielles",
+    "type": "trappings",
+    "label": "Huiles essentielles",
+    "accord": "femininPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (HEPG 33 l.29) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 74,
+      "note": "HEPG 33 l.29"
+    }
+  },
+  {
+    "id": "batonnets-d-encens",
+    "type": "trappings",
+    "label": "Bâtonnets d’encens",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (HEPG 33 l.29) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 74,
+      "note": "HEPG 33 l.29"
+    }
+  },
+  {
+    "id": "diapason",
+    "type": "trappings",
+    "label": "Diapason",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (HEPG 33 l.29) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 74,
+      "note": "HEPG 33 l.29"
+    }
+  },
+  {
+    "id": "aethyrolabe",
+    "type": "trappings",
+    "label": "Aethyrolabe",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 350,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.176"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchanted-items",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "e3687f045e07e1df"
+        }
+      ]
+    }
   }
 ]

@@ -235,7 +235,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     },
     {
       cas: 'refuse un tableau de Races manquant quand une Espèce devient optionnelle',
-      id: 'hauts-elfes',
+      id: 'elfes-sylvains',
       modification: { gatedByRule: { id: 'creation-gnome-jouable' } },
       diagnostic: 'aucun document pour le jeu de races',
     },

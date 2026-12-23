@@ -58505,5 +58505,1541 @@
       "page": 61,
       "note": "DPG 20 l.309"
     }
+  },
+  {
+    "id": "garde-maritime-1",
+    "type": "careerLevels",
+    "label": "Veilleur des mers",
+    "labelF": "Veilleuse des mers",
+    "career": {
+      "id": "garde-maritime"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "soin-aux-animaux"
+      },
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "armes-d-hast"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arbalete"
+      },
+      {
+        "id": "voile",
+        "choix": [
+          "faucon-sanglant",
+          "navire-faucon",
+          "navire-epervier",
+          "navire-dragon"
+        ]
+      },
+      {
+        "id": "natation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "pecheur"
+      },
+      {
+        "id": "dur-a-cuire"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arc-elfique"
+      },
+      {
+        "id": "fleche",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "lance"
+      },
+      {
+        "id": "uniforme"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat",
+      "capacite-de-tir",
+      "agilite"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 1
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 64,
+      "note": "HEPG 27 l.19"
+    }
+  },
+  {
+    "id": "garde-maritime-2",
+    "type": "careerLevels",
+    "label": "Garde maritime",
+    "career": {
+      "id": "garde-maritime"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "pari"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "voile",
+        "choix": [
+          "faucon-sanglant",
+          "navire-faucon",
+          "navire-epervier",
+          "navire-dragon"
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "combattant-en-espace-clos"
+      },
+      {
+        "id": "reflexes-foudroyants"
+      },
+      {
+        "id": "pied-marin"
+      },
+      {
+        "id": "porte-bouclier"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "heaume"
+      },
+      {
+        "id": "chemise-de-mailles"
+      },
+      {
+        "id": "bouclier"
+      }
+    ],
+    "characteristics": [
+      "initiative"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 3
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 64,
+      "note": "HEPG 27 l.23"
+    }
+  },
+  {
+    "id": "garde-maritime-3",
+    "type": "careerLevels",
+    "label": "Maître des mers",
+    "labelF": "Maîtresse des mers",
+    "career": {
+      "id": "garde-maritime"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "voile",
+        "choix": [
+          "faucon-sanglant",
+          "navire-faucon",
+          "navire-epervier",
+          "navire-dragon"
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "exaltant"
+      },
+      {
+        "id": "loup-de-mer"
+      },
+      {
+        "id": "savant",
+        "spec": "oceans"
+      },
+      {
+        "id": "frappe-blessante"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "symbole-de-grade"
+      },
+      {
+        "id": "uniforme",
+        "qualityChoice": "qualite"
+      }
+    ],
+    "characteristics": [
+      "force"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 5
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 64,
+      "note": "HEPG 27 l.27"
+    }
+  },
+  {
+    "id": "garde-maritime-4",
+    "type": "careerLevels",
+    "label": "Heaume des mers",
+    "career": {
+      "id": "garde-maritime"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "conduite-d-attelage"
+      },
+      {
+        "id": "intimidation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "coeur-vaillant"
+      },
+      {
+        "id": "bon-marcheur",
+        "spec": "littoral"
+      },
+      {
+        "id": "nageur-endurant"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "uniforme",
+        "qualityChoice": "qualite"
+      },
+      {
+        "label": "Char fendeur de ciel",
+        "nature": "vehicule"
+      },
+      {
+        "id": "roc-vifplume",
+        "type": "creature"
+      },
+      {
+        "id": "heaume",
+        "spec": "haut heaume des mers",
+        "qualityChoice": "qualite"
+      }
+    ],
+    "characteristics": [
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 1
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 64,
+      "note": "HEPG 27 l.33"
+    }
+  },
+  {
+    "id": "maitre-des-epees-1",
+    "type": "careerLevels",
+    "label": "Gardien des épées",
+    "labelF": "Gardienne des épées",
+    "career": {
+      "id": "maitre-des-epees"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "art",
+        "choix": [
+          "peinture",
+          "sculpture"
+        ]
+      },
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "deux-mains"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "representation",
+        "spec": "acrobaties"
+      },
+      {
+        "id": "musicien",
+        "choix": true
+      }
+    ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "deux-mains"
+    },
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "choix": true
+      },
+      {
+        "id": "frappe-precise"
+      },
+      {
+        "id": "desarmer"
+      },
+      {
+        "id": "arts-martiaux"
+      }
+    ],
+    "trappings": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "outils-professionnels",
+            "spec": "Sculpture"
+          },
+          {
+            "id": "outils-professionnels-artiste"
+          }
+        ]
+      },
+      {
+        "id": "robes",
+        "spec": "amples"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat",
+      "force",
+      "initiative"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 2
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 66,
+      "note": "HEPG 28 l.19"
+    }
+  },
+  {
+    "id": "maitre-des-epees-2",
+    "type": "careerLevels",
+    "label": "Maître des épées",
+    "labelF": "Maîtresse des épées",
+    "career": {
+      "id": "maitre-des-epees"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "art",
+        "spec": "poesie"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "battement"
+      },
+      {
+        "id": "riposte"
+      },
+      {
+        "id": "frappe-blessante"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "livre",
+        "spec": "philosophie"
+      },
+      {
+        "id": "zweihander"
+      },
+      {
+        "id": "chemise-de-mailles"
+      },
+      {
+        "id": "heaume",
+        "spec": "haut heaume"
+      },
+      {
+        "id": "vetements",
+        "spec": "de voyage"
+      }
+    ],
+    "characteristics": [
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 5
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 66,
+      "note": "HEPG 28 l.27"
+    }
+  },
+  {
+    "id": "maitre-des-epees-3",
+    "type": "careerLevels",
+    "label": "Maître des lames",
+    "labelF": "Maîtresse des lames",
+    "career": {
+      "id": "maitre-des-epees"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "art",
+        "choix": [
+          "peinture",
+          "sculpture"
+        ]
+      },
+      {
+        "id": "guerison"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc"
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitrise-du-combat"
+      },
+      {
+        "id": "frappe-reactive"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "coup-puissant"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "livre",
+        "spec": "art de la guerre"
+      },
+      {
+        "id": "peigne",
+        "spec": "peignes de coiffure"
+      },
+      {
+        "id": "symbole-de-grade"
+      }
+    ],
+    "characteristics": [
+      "intelligence"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 1
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 66,
+      "note": "HEPG 28 l.31"
+    }
+  },
+  {
+    "id": "maitre-des-epees-4",
+    "type": "careerLevels",
+    "label": "Seigneur des lames",
+    "labelF": "Dame des lames",
+    "career": {
+      "id": "maitre-des-epees"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "presence-imposante"
+      },
+      {
+        "id": "ame-pure"
+      },
+      {
+        "id": "voyageur-aguerri"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "livre",
+        "spec": "poésie"
+      },
+      {
+        "id": "robes",
+        "qualityChoice": "qualite"
+      },
+      {
+        "label": "Armure ornée",
+        "nature": "titre"
+      }
+    ],
+    "characteristics": [
+      "agilite"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 2
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 66,
+      "note": "HEPG 28 l.39"
+    }
+  },
+  {
+    "id": "guerrier-fantome-1",
+    "type": "careerLevels",
+    "label": "Novice de l’ombre",
+    "career": {
+      "id": "guerrier-fantome"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc"
+      },
+      {
+        "id": "piegeage"
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale"
+      },
+      {
+        "id": "natation"
+      }
+    ],
+    "gain": {
+      "id": "discretion",
+      "spec": "rurale"
+    },
+    "talents": [
+      {
+        "id": "tir-mortel"
+      },
+      {
+        "id": "nomade"
+      },
+      {
+        "id": "grimpeur"
+      },
+      {
+        "id": "bon-marcheur",
+        "spec": "regions-boisees"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "sac-de-couchage"
+      },
+      {
+        "id": "arc-elfique"
+      },
+      {
+        "id": "fleche-barbelee",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "corde"
+      },
+      {
+        "id": "grappin"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat",
+      "capacite-de-tir",
+      "agilite"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 2
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 70,
+      "note": "HEPG 31 l.19"
+    }
+  },
+  {
+    "id": "guerrier-fantome-2",
+    "type": "careerLevels",
+    "label": "Guerrier fantôme",
+    "labelF": "Guerrière fantôme",
+    "career": {
+      "id": "guerrier-fantome"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "calme"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre"
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "guerriers-fantomes"
+      },
+      {
+        "id": "pistage"
+      }
+    ],
+    "talents": [
+      {
+        "id": "imperturbable"
+      },
+      {
+        "id": "sans-peur",
+        "spec": "elfe-noir"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "discret"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "symbole-religieux",
+        "spec": "croissant de Lileath"
+      },
+      {
+        "id": "echarpe",
+        "spec": "voile de visage"
+      },
+      {
+        "id": "heaume"
+      },
+      {
+        "id": "chemise-de-mailles"
+      }
+    ],
+    "characteristics": [
+      "force"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 4
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 70,
+      "note": "HEPG 31 l.25"
+    }
+  },
+  {
+    "id": "guerrier-fantome-3",
+    "type": "careerLevels",
+    "label": "Maître de l’ombre",
+    "labelF": "Maîtresse de l’ombre",
+    "career": {
+      "id": "guerrier-fantome"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "charme"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "guerison"
+      },
+      {
+        "id": "commandement"
+      }
+    ],
+    "talents": [
+      {
+        "id": "tir-precis"
+      },
+      {
+        "id": "maniement-de-deux-armes"
+      },
+      {
+        "id": "identite-secrete"
+      },
+      {
+        "id": "frappe-blessante"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Bande de guerriers fantômes",
+        "nature": "personne"
+      },
+      {
+        "id": "chausse-trappes"
+      },
+      {
+        "id": "necessaire-de-deguisement"
+      }
+    ],
+    "characteristics": [
+      "intelligence"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 1
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 70,
+      "note": "HEPG 31 l.33"
+    }
+  },
+  {
+    "id": "guerrier-fantome-4",
+    "type": "careerLevels",
+    "label": "Marcheur de l’ombre",
+    "labelF": "Marcheuse de l’ombre",
+    "career": {
+      "id": "guerrier-fantome"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "crochetage"
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine"
+      }
+    ],
+    "talents": [
+      {
+        "id": "souplesse-feline"
+      },
+      {
+        "id": "voyageur-aguerri"
+      },
+      {
+        "id": "tireur-d-elite"
+      },
+      {
+        "id": "prevoyant"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "outils-de-crochetage"
+      },
+      {
+        "label": "Réseau de contacts",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 3
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 70,
+      "note": "HEPG 31 l.39"
+    }
+  },
+  {
+    "id": "marchand-aventurier-1",
+    "type": "careerLevels",
+    "label": "Messager des mers",
+    "labelF": "Messagère des mers",
+    "career": {
+      "id": "marchand-aventurier"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "emprise-sur-les-animaux"
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc"
+      },
+      {
+        "id": "voile",
+        "choix": true
+      },
+      {
+        "id": "natation"
+      }
+    ],
+    "gain": {
+      "id": "voile",
+      "choix": true
+    },
+    "talents": [
+      {
+        "id": "pecheur"
+      },
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "sens-de-l-orientation"
+      },
+      {
+        "id": "nageur-endurant"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "boulier"
+      },
+      {
+        "id": "arc-elfique"
+      },
+      {
+        "id": "fleche",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "label": "Fend-marée",
+        "nature": "vehicule"
+      },
+      {
+        "label": "Poisson volant géant",
+        "nature": "bete"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat",
+      "initiative",
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 4
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 72,
+      "note": "HEPG 32 l.19"
+    }
+  },
+  {
+    "id": "marchand-aventurier-2",
+    "type": "careerLevels",
+    "label": "Marchand aventurier",
+    "labelF": "Marchande aventurière",
+    "career": {
+      "id": "marchand-aventurier"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "charme"
+      },
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "marchandage"
+          },
+          {
+            "id": "pari"
+          }
+        ]
+      },
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre"
+      }
+    ],
+    "talents": [
+      {
+        "id": "combat-deloyal"
+      },
+      {
+        "id": "loup-de-mer"
+      },
+      {
+        "id": "pilote"
+      },
+      {
+        "id": "voyageur-aguerri"
+      }
+    ],
+    "trappings": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "faucon-sanglant",
+            "type": "vehicle"
+          },
+          {
+            "id": "torda",
+            "type": "vehicle"
+          }
+        ]
+      },
+      {
+        "label": "Équipage",
+        "nature": "personne"
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "carte-marine"
+      },
+      {
+        "id": "sextant"
+      },
+      {
+        "id": "marchandises",
+        "spec": "biens en tonneaux",
+        "count": {
+          "fixed": 3
+        }
+      }
+    ],
+    "characteristics": [
+      "agilite"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 3
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 72,
+      "note": "HEPG 32 l.21"
+    }
+  },
+  {
+    "id": "marchand-aventurier-3",
+    "type": "careerLevels",
+    "label": "Explorateur des mers",
+    "labelF": "Exploratrice des mers",
+    "career": {
+      "id": "marchand-aventurier"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "subornation"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "langue",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "machoires-d-acier"
+      },
+      {
+        "id": "pied-marin"
+      },
+      {
+        "id": "costaud"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Flottille de Fend-marée",
+        "nature": "vehicule",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "id": "aigle-royal",
+        "type": "vehicle"
+      },
+      {
+        "label": "Équipage",
+        "nature": "personne"
+      },
+      {
+        "label": "Entrepôt",
+        "nature": "immeuble",
+        "sorte": {
+          "id": "entrepot"
+        }
+      }
+    ],
+    "characteristics": [
+      "intelligence"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 1
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 72,
+      "note": "HEPG 32 l.25"
+    }
+  },
+  {
+    "id": "marchand-aventurier-4",
+    "type": "careerLevels",
+    "label": "Chasseur de monstres marins",
+    "labelF": "Chasseuse de monstres marins",
+    "career": {
+      "id": "marchand-aventurier"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "commandement"
+      }
+    ],
+    "talents": [
+      {
+        "id": "presence-imposante"
+      },
+      {
+        "id": "sans-peur",
+        "spec": "monstres-marins"
+      },
+      {
+        "id": "tir-sur"
+      },
+      {
+        "id": "tres-resistant"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "albatros",
+        "type": "vehicle"
+      },
+      {
+        "label": "Équipage",
+        "nature": "personne"
+      },
+      {
+        "label": "Flottille de navires",
+        "nature": "vehicule"
+      },
+      {
+        "label": "Entrepôts",
+        "nature": "immeuble",
+        "sorte": {
+          "id": "entrepot"
+        },
+        "count": {
+          "fixed": 2
+        }
+      }
+    ],
+    "characteristics": [
+      "force"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 3
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 72,
+      "note": "HEPG 32 l.29"
+    }
+  },
+  {
+    "id": "esthete-1",
+    "type": "careerLevels",
+    "label": "Habilleur",
+    "labelF": "Habilleuse",
+    "career": {
+      "id": "esthete"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "art",
+        "choix": true
+      },
+      {
+        "id": "charme"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "divertissement",
+        "choix": true
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "metier",
+        "spec": "joallier"
+      }
+    ],
+    "gain": {
+      "id": "intuition"
+    },
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "choix": true
+      },
+      {
+        "id": "artiste",
+        "choix": true
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "parfum"
+      },
+      {
+        "id": "breloque",
+        "spec": "assortiment"
+      },
+      {
+        "id": "echarpe",
+        "spec": "colorées",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "id": "peigne"
+      }
+    ],
+    "characteristics": [
+      "agilite",
+      "intelligence",
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 3
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 74,
+      "note": "HEPG 33 l.19"
+    }
+  },
+  {
+    "id": "esthete-2",
+    "type": "careerLevels",
+    "label": "Esthète",
+    "career": {
+      "id": "esthete"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "art",
+        "choix": true
+      },
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "savoir",
+        "spec": "region"
+      },
+      {
+        "id": "savoir",
+        "spec": "magie"
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "imperturbable"
+      },
+      {
+        "id": "maitre-artisan",
+        "choix": true
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "nobles"
+      },
+      {
+        "id": "doigts-de-fee"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "pendule-de-cristal"
+      },
+      {
+        "id": "vetements",
+        "spec": "flamboyants"
+      },
+      {
+        "id": "amulette",
+        "count": {
+          "fixed": 3
+        }
+      }
+    ],
+    "characteristics": [
+      "initiative"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 1
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 74,
+      "note": "HEPG 33 l.23"
+    }
+  },
+  {
+    "id": "esthete-3",
+    "type": "careerLevels",
+    "label": "Arbitre du goût",
+    "career": {
+      "id": "esthete"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "subornation"
+      },
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "savoir",
+        "spec": "heraldique"
+      },
+      {
+        "id": "representation",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "noctambule"
+      },
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "sociable"
+      },
+      {
+        "id": "travailleur-qualifie",
+        "choix": true
+      }
+    ],
+    "trappings": [
+      {
+        "id": "huiles-essentielles"
+      },
+      {
+        "id": "batonnets-d-encens"
+      },
+      {
+        "id": "diapason"
+      }
+    ],
+    "characteristics": [
+      "dexterite"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 4
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 74,
+      "note": "HEPG 33 l.27"
+    }
+  },
+  {
+    "id": "esthete-4",
+    "type": "careerLevels",
+    "label": "Maître de l’harmonie",
+    "labelF": "Maîtresse de l’harmonie",
+    "career": {
+      "id": "esthete"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "guerison"
+      },
+      {
+        "id": "commandement"
+      }
+    ],
+    "talents": [
+      {
+        "id": "ergoteur"
+      },
+      {
+        "id": "visions-sacrees"
+      },
+      {
+        "id": "magnum-opus"
+      },
+      {
+        "id": "ame-pure"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "aethyrolabe"
+      },
+      {
+        "id": "robes",
+        "spec": "sobres",
+        "qualityChoice": "qualite"
+      }
+    ],
+    "characteristics": [
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 2
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 74,
+      "note": "HEPG 33 l.31"
+    }
   }
 ]

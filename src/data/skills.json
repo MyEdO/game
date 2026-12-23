@@ -62,6 +62,15 @@
           "page": 34,
           "note": "EDOC 08 l.161"
         }
+      },
+      {
+        "id": "poesie",
+        "label": "Poésie",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 66,
+          "note": "HEPG 28 l.29"
+        }
       }
     ],
     "descRef": {
@@ -2929,6 +2938,15 @@
           "note": "EER 098 l.57"
         },
         "pool": false
+      },
+      {
+        "id": "guerriers-fantomes",
+        "label": "Guerriers fantômes",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 70,
+          "note": "HEPG 31 l.27"
+        }
       }
     ],
     "descRef": {
@@ -3244,6 +3262,76 @@
           "book": "guide-des-nains",
           "page": 112,
           "note": "DPG 30 l.37"
+        },
+        "pool": false
+      },
+      {
+        "id": "faucon-sanglant",
+        "label": "Faucon sanglant",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 64,
+          "note": "HEPG 27 l.21"
+        },
+        "pool": false
+      },
+      {
+        "id": "navire-faucon",
+        "label": "Navire-faucon",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 64,
+          "note": "HEPG 27 l.21"
+        },
+        "pool": false
+      },
+      {
+        "id": "navire-epervier",
+        "label": "Navire-épervier",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 64,
+          "note": "HEPG 27 l.21"
+        },
+        "pool": false
+      },
+      {
+        "id": "navire-aigle",
+        "label": "Navire-aigle",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 40,
+          "note": "HEPG 11 l.40"
+        },
+        "pool": false
+      },
+      {
+        "id": "albatros",
+        "label": "Albatros",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 42,
+          "note": "HEPG 13 l.7"
+        },
+        "pool": false
+      },
+      {
+        "id": "aigle-royal",
+        "label": "Aigle royal",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 42,
+          "note": "HEPG 13 l.8"
+        },
+        "pool": false
+      },
+      {
+        "id": "torda",
+        "label": "Torda",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 42,
+          "note": "HEPG 13 l.9"
         },
         "pool": false
       }

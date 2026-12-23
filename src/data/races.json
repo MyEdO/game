@@ -6371,13 +6371,16 @@
       "Ailevive",
       "Amivrai",
       "Arbregrêle",
+      "Arpentevagues",
       "Astre d'Ombre",
       "Astre-au-Front",
       "Astrefaucon",
       "Aube d'Argent",
       "Belleffraie",
       "Blanchecîme",
+      "Blanchecrête",
       "Blancroseau",
+      "Bleudétroit",
       "Boisfaucon",
       "Bonneracine",
       "Brancheclaire",
@@ -6395,6 +6398,7 @@
       "Dignetour",
       "Eauclaire",
       "ÉclatdeMer",
+      "Écumétoile",
       "Fermeflèche",
       "Feuilled'Argent",
       "Feuillelevante",
@@ -6406,6 +6410,7 @@
       "Fortetour",
       "Grandheaume",
       "Grismanteau",
+      "Guidétoile",
       "Heaume d'Ombres",
       "Heaumebrave",
       "Heaumeclair",
@@ -6416,7 +6421,9 @@
       "Justevent",
       "Lamecuisante",
       "Lamedéliée",
+      "Lamemer",
       "Lameterrible",
+      "Lancenue",
       "Lancepointue",
       "Lestepensée",
       "Longmât",
@@ -6431,6 +6438,7 @@
       "Manteaud'Argent",
       "Mècheblanche",
       "Mèchenoire",
+      "Néauloin",
       "Noblebois",
       "Noircairn",
       "Nuage d'Or",
@@ -6464,6 +6472,7 @@
       "Ventagile",
       "Ventsage",
       "Vertami",
+      "Vertebrise",
       "Vertecombe",
       "Vertefeuille",
       "Vertvallon",
@@ -6696,7 +6705,15 @@
           "max": 20
         }
       ]
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 57,
+        "note": "HEPG 24 l.40-44",
+        "quote": "Epithets frequently include elements referring to the elements and travel"
+      }
+    ]
   },
   {
     "id": "elfe-sylvain",

@@ -13683,7 +13683,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "monstres-marins"
     ],
     "milieux": [
       "mer"
@@ -21411,7 +21412,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "monstres-marins"
     ],
     "milieux": [
       "mer"
@@ -89200,7 +89202,8 @@
     "grantGroups": [
       "bete",
       "monstres",
-      "serpent"
+      "serpent",
+      "monstres-marins"
     ],
     "milieux": [
       "mer"
