@@ -678,7 +678,8 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
 
 /** Les détenus de `data` (`EtatDeJeu.detenus`) sont-ils refusés : leur forme, un terme et une amende ensemble, une détention
  *  datée à venir, une geôle qui ne désigne aucun nœud de la carte de l'état (`resolu`), une compagnie absente de la save, un
- *  héros placé deux fois, le casier d'un héros placé (`Combatant.casier`) hors de sa forme, un terme à venir sans son effet
+ *  héros placé deux fois, le casier d'un héros placé (`Combatant.casier`) ou les lieux de ses Revenus interdits
+ *  (`Combatant.revenusInterditsAux`) hors de leur forme, un terme à venir sans son effet
  *  programmé (`ScheduledEffect.detenu`), ou l'effet du terme d'un héros qui n'est pas détenu ? MyEdO/game#7420 */
 function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): boolean {
   const lus = detenusSchema.safeParse(data.detenus);
@@ -688,7 +689,7 @@ function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean
   const termes = new Set((data.scheduledEffects ?? []).flatMap((e) => e.detenu ?? []));
   return lus.data.some((d) => d.depuis > data.gameTime || !resolu(d.lieu) || !compagnies.has(d.compagnie) || (d.terme !== undefined && d.terme > data.gameTime && !termes.has(d.heros.id)))
     || new Set(places.map((h) => h.id)).size !== places.length
-    || !places.every((h) => casierSchema.optional().safeParse(h.casier).success)
+    || !places.every((h) => casierSchema.optional().safeParse(h.casier).success && z.array(idDeLieuSchema).optional().safeParse(h.revenusInterditsAux).success)
     || !(data.scheduledEffects ?? []).every((e) => e.detenu === undefined || lus.data.some((d) => d.heros.id === e.detenu && d.terme !== undefined));
 }
 

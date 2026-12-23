@@ -22052,5 +22052,339 @@
         ]
       }
     ]
+  },
+  {
+    "id": "evenements-de-contrebande",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Événements de contrebande",
+    "maison": "La part du parrain, 60 %, se prend sur le gain doublé : il reste 80 % du gain ordinaire. L’interdit du Guet corrompu se lève quand le héros prend ses Revenus dans une autre ville.",
+    "source": {
+      "book": "salzenmund",
+      "page": 140,
+      "note": "Salzenmund 71 l.85-96"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "contrebande-denonce",
+        "min": 1,
+        "max": 1,
+        "label": "Dénoncé",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "discretion",
+              "spec": "rurale"
+            },
+            "ou": [
+              {
+                "skill": {
+                  "id": "discretion",
+                  "spec": "urbaine"
+                }
+              }
+            ],
+            "difficulty": "difficile"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusDIntermede",
+                  "pct": -100
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "contrebande-vendeur-aux-abois",
+        "min": 2,
+        "max": 2,
+        "label": "Vendeur aux abois",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50
+          }
+        ]
+      },
+      {
+        "id": "contrebande-marchandise-envolee",
+        "min": 3,
+        "max": 3,
+        "label": "Marchandise envolée",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "difficile"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusDIntermede",
+                  "pct": -100
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "contrebande-marche-sature",
+        "min": 4,
+        "max": 4,
+        "label": "Marché saturé",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": -50
+          }
+        ]
+      },
+      {
+        "id": "contrebande-trouvaille",
+        "min": 5,
+        "max": 5,
+        "label": "Trouvaille",
+        "ops": [
+          {
+            "op": "money",
+            "montant": {
+              "brass": {
+                "times": {
+                  "of": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "factor": 240
+                }
+              }
+            },
+            "pourLaProchaineAventure": "pendant"
+          }
+        ]
+      },
+      {
+        "id": "contrebande-parrain-gourmand",
+        "min": 6,
+        "max": 6,
+        "label": "Un parrain gourmand",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "charme"
+            },
+            "difficulty": "complexe"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusDIntermede",
+                  "pct": 100
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusDIntermede",
+                  "pct": -20
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "contrebande-acheteur-presse",
+        "min": 7,
+        "max": 7,
+        "label": "Acheteur pressé",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "marchandage"
+            },
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "si",
+            "condition": {
+              "kind": "talent",
+              "id": "negociateur"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "revenusDIntermede",
+                    "pct": 200
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "revenusDIntermede",
+                    "pct": 100
+                  }
+                ]
+              }
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      },
+      {
+        "id": "contrebande-camelote",
+        "min": 8,
+        "max": 8,
+        "label": "Camelote",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "evaluation"
+            },
+            "difficulty": "difficile"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusDIntermede",
+                  "pct": -100
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "contrebande-jour-de-foire",
+        "min": 9,
+        "max": 9,
+        "label": "Jour de foire",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "meilleurDeDeux": true
+          }
+        ]
+      },
+      {
+        "id": "contrebande-guet-corrompu",
+        "min": 10,
+        "max": 10,
+        "label": "Guet corrompu",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": -100
+          }
+        ],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Payer le Guet pour pouvoir reprendre ses Revenus dans cette ville ?",
+          "prix": {
+            "montant": {
+              "brass": {
+                "tire": "potDeVin",
+                "de": {
+                  "times": {
+                    "of": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "factor": 12
+                  }
+                }
+              }
+            },
+            "payeur": "heros"
+          },
+          "oui": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusInterdits",
+                  "auLieu": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   }
 ]

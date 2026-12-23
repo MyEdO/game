@@ -21,6 +21,7 @@ import { conditionCtxDe, creditBourse, faitsDuMouvement } from './bourseFlow';
 import { acquitterLaFaveur, courtiserUnMecene, refusDeCourtiserUnMecene } from './favorFlow';
 import { faveursDuesDe } from '../engine/favor';
 import { pushReveal } from './combatEffects';
+import { ecrireActeur } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { herosDeLInterlude, membreParId } from './compagnies';
 import { dansLaRegion, lieuDuGroupe, ouSeTient, regionDe, type Region } from './worldMap';
@@ -91,9 +92,9 @@ export const refusDeLOpDIntermede = (s: Jeu, o: OpDIntermede): RaisonDuRefus | n
 /** Joue l'op d'intermède `o` pour les héros `heroIds` : un modificateur posé sur chacun, ou sur le groupe (`groupe`,
  *  la vérification de faillite), une fois par rangée source ; la planque pillée vide sur-le-champ les planques des
  *  héros ; l'expédition financée attend l'interlude suivant ; la Faveur acquise est gagnée de la rangée `source`, ou due à un notable ou au mécène du lieu du groupe ; la Faveur rappelée
- *  est acquittée ; la dette de l'Entreprise du héros est remboursée. Rend les lignes du journal. Hors intermède, l'op n'a
+ *  est acquittée ; l'interdit de Revenus `auLieu` tient au héros (`interdireLesRevenusIci`) ; la dette de l'Entreprise du héros est remboursée. Rend les lignes du journal. Hors intermède, l'op n'a
  *  pas d'objet : elle crie. LDB 22 l.5, l.12, l.107, l.111 ; CRB 047 l.85 ; Lustria 86 l.38 ; Lustria 87 l.31, l.83 ;
- *  Lustria 88 l.76-78 ; ADE3 07 l.15 */
+ *  Lustria 88 l.76-78 ; ADE3 07 l.15 ; Salzenmund 71 l.96 */
 export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string, label?: string): EntreeDuJournal[] {
   const itl = get().interlude;
   if (!itl) throw new Error(t('if.opHorsIntermede'));
@@ -122,6 +123,10 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
     return [];
   }
   if (o.op === 'rembourser') return heroIds.flatMap((id) => rembourserLaDette(get, set, o, id));
+  if (o.op === 'revenusInterdits' && o.auLieu) {
+    interdireLesRevenusIci(get, set, heroIds);
+    return [];
+  }
   const { groupe, ...op } = { groupe: undefined, ...o };
   const m = structuredClone({ ...op, ...(source ? { source } : {}) }) as ModificateurDIntermede; // #2097
   if (surLEntreprise(o)) {
@@ -137,6 +142,14 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   for (const id of heroIds) if (perHero[id]) perHero[id] = { ...perHero[id], modificateurs: [...(perHero[id].modificateurs ?? []), viseeDe(get(), entrepriseDuHeros(get(), id), m)] };
   set({ interlude: { ...itl, perHero } });
   return [];
+}
+
+/** Interdit à chaque héros `heroIds` ses Revenus dans la ville du lieu où se tient le groupe
+ *  (`Combatant.revenusInterditsAux`) ; sans objet hors d'un lieu. Salzenmund 71 l.96 */
+function interdireLesRevenusIci(get: Get, set: Set, heroIds: readonly string[]): void {
+  const ici = lieuDuGroupe(get())?.id;
+  if (ici === undefined) return;
+  set(ecrireActeur(get(), heroIds, (h) => ({ ...h, revenusInterditsAux: [...(h.revenusInterditsAux ?? []).filter((x) => x !== ici), ici] })));
 }
 
 /** Chaque héros `heroIds` finance l'expédition `o`, en attente jusqu'à l'ouverture de l'interlude suivant
