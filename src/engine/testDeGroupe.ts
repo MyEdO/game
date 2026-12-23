@@ -17,7 +17,7 @@ function gainDuSolde(c: Combatant, { test, sources: deLaVoie }: VoieDuTest, vale
   const siennes = test.skill || test.characteristic ? sourcesDAvantage(c, { ...test, contexte, menace }, whenHolds ?? (() => false), cat) : [];
   const cible = [...siennes, ...(sources?.(c) ?? []), ...(deLaVoie ?? [])].reduce(avecSource, nue);
   const { net } = soldeDuTest(c, { ...test, contexte }, cible, cat);
-  return net === 0 ? 0 : 100 * (probabiliteDeReussite(cible, policy, cat, net) - probabiliteDeReussite(nue, policy, cat, 0));
+  return net === 0 ? 0 : 100 * (probabiliteDeReussite(cible, policy, cat, { solde: net, dr: 0 }) - probabiliteDeReussite(nue, policy, cat, { solde: 0, dr: 0 }));
 }
 
 const sontDesVoies = <V extends VoieDuTest>(v: SujetDuJet | readonly V[]): v is readonly V[] => Array.isArray(v);

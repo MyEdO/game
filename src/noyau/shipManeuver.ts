@@ -10,14 +10,14 @@
  */
 import { entreeDeRefus, type RefusNonTentable } from '../engine/journal';
 import {
-  jeterLeTest,
-  reussiteAuMeilleurDe,
+  rollTest,
+  forcedTR,
   easeDifficulty,
-  type Cible,
-  type TestResult,
+  bestForcedRoll,
   ECHEC_SANS_JET,
   ligneSansJet,
   type EchecSansJet,
+  type JetDeTest,
   cibleDe,
   cibleMesuree,
   bumpSL,
@@ -30,7 +30,7 @@ import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNa
 import { cargoOverload } from '../engine/seaVoyage';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import { avarieDeVoile, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
-import { crewRoleValue, crewRoleTestMods, crewTalentDR, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
+import { crewRoleValue, crewRoleTestMods, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
 import { emettreLaFormation, placementPenalty, translaterFormation } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
@@ -53,8 +53,8 @@ import type { MilieuDeNavigation } from '../engine/shipBuild';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { RNG } from '../engine/dice';
-import type { Combatant, Difficulty, LigneDeDR } from '../engine/types';
-import { drDesReussites, type PairedSense } from '../engine/ops';
+import type { Combatant, Difficulty } from '../engine/types';
+import type { PairedSense } from '../engine/ops';
 import type { Get, Set } from './flowTypes';
 
 import type { CrewRoleRoll } from './pendings';
@@ -81,8 +81,8 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pe
 
 /** Jet d'UN contributeur à son rôle : Test de la compétence du rôle (MDG 14). PUR (RNG injecté). Rend la LIGNE
  *  de la rangée — le jet, ou `ligneSansJet` avec le refus nommé (LDB 09 l.30 ; #2588 Q1). `null` si le
- *  rôle est inconnu. La valeur suit `crewRoleValue` (meilleure compétence du rôle pour ce marin) ; sur un jet
- *  RÉUSSI s'ajoute le +DR de Talent en contexte Test d'équipage (`crewTalentDR` — Commandant émérite, MDG 09 l.54).
+ *  rôle est inconnu. La valeur suit `crewRoleValue` (meilleure compétence du rôle pour ce marin) ;
+ *  la porte lit les DR du marin sous le cadre du Test d'équipage (`CadreDuTest.equipage`). MDG 09 l.54
  *  `sense` (optionnel) : sens narratif du Test précis (Vigie du phare, MDG 13 l.337) — transmis à `crewRoleValue`. */
 export function rollCrewRole(
   crew: Combatant, roleId: string, navigation: RefDesignee, rng: RNG, cumul = false, sense: PairedSense | undefined = undefined,
@@ -92,47 +92,47 @@ export function rollCrewRole(
   if (!role) return null;
   const rv = crewRoleValue(crew, role, navigation, sense, cat);
   if (rv.refus != null) return ligneSansJet(rv.refus);
-  const t = jeterLeTest({ porteur: crew.id, teste: { skill: rv.used } }, cibleDe(ligneDuRoleTentable(crew, role, rv, navigation, cumul, sense, cat)), rng);
-  return { result: issueDuRole(crew, role, navigation, rv.used, critiques, t, cat) };
+  const surCible = crewRoleTestMods(crew, role, navigation, sense, cat).reduce((s, m) => s + m.value, 0);
+  const t = rollTest(jetDuRole(crew, rv.used), rv.value, difficulteDuRole(cumul), rng, surCible);
+  const b = bumpSL(t, drCompte(t, drDuCritiqueDeNavire(critiques, rv.used.id, cat)));
+  return { result: { roll: b.roll, sl: b.sl, ...cibleMesuree(b) } };
 }
 
-/** L'issue du rôle `role` tenu par `crew` au dé `t`, jeté ou relu : le DR des Critiques du navire, et en réussite celui des
- *  Talents du rôle (`crewTalentDR`). MDG 09 l.54 ; MDG 14 */
-function issueDuRole(crew: Combatant, role: CrewRoleData, navigation: RefDesignee, used: RefDesignee, critiques: readonly string[] | undefined, t: TestResult, cat: Catalogue): Exclude<CrewRoleRoll, EchecSansJet> {
-  const b = bumpSL(t, drCompte(t, drDuCritiqueDeNavire(critiques, used.id, cat)) + (t.success ? crewTalentDR(crew, role, navigation, cat) : 0));
-  return { roll: b.roll, sl: b.sl, ...cibleMesuree(b) };
-}
-
-/** Le dé du rôle `roleId` de `crew` : sa cible avant l'issue du rôle, et l'issue qu'un dé y prend. `null` sans jet. */
-export function deDuRole(
-  crew: Combatant, roleId: string, navigation: RefDesignee, cumul = false, sense: PairedSense | undefined = undefined,
-  critiques: readonly string[] | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-): { teste: { skill: RefDesignee }; cible: Cible; modsDR?: LigneDeDR[]; issue: (t: TestResult) => Exclude<CrewRoleRoll, EchecSansJet> } | null {
-  const role = entreeDe('crewRoles', roleId, cat);
-  const rv = role && crewRoleValue(crew, role, navigation, sense, cat);
-  if (!role || !rv || rv.refus != null) return null; // LDB 17 l.68, LDB 09 l.30
-  const ligne = ligneDuRoleTentable(crew, role, rv, navigation, cumul, sense, cat);
-  return {
-    teste: { skill: rv.used },
-    cible: cibleDe(ligne),
-    modsDR: ligne.modsDR,
-    issue: (t) => issueDuRole(crew, role, navigation, rv.used, critiques, t, cat),
-  };
-}
+/** Le jet du marin `crew` à la Compétence `skill` de son rôle, sous le cadre d'un Test d'équipage. MDG 09 l.54 */
+const jetDuRole = (crew: Combatant, skill: RefDesignee): JetDeTest => ({ porteur: crew.id, teste: { skill }, cadre: { equipage: true } });
 
 /** Difficulté du Test d'un rôle ; `cumul` : marin engagé dans un autre Test d'équipage ce Round — MDG 14 l.53. */
 function difficulteDuRole(cumul: boolean): Difficulty {
   return cumul ? easeDifficulty('intermediaire', -2) : 'intermediaire';
 }
 
-function ligneDuRoleTentable(crew: Combatant, role: CrewRoleData, { value: valeur, used }: { value: number; used: RefDesignee }, navigation: RefDesignee, cumul: boolean, sense: PairedSense | undefined, cat: Catalogue): RollLineParts {
-  return rollLine({ actor: crew, difficulty: difficulteDuRole(cumul), valeur, surLaCible: crewRoleTestMods(crew, role, navigation, sense, cat), surReussite: drDesReussites(crew, { skill: used }, {}, cat) }, cat);
+function ligneDuRoleTentable(crew: Combatant, role: CrewRoleData, valeur: number, navigation: RefDesignee, cumul: boolean, sense: PairedSense | undefined, cat: Catalogue): RollLineParts {
+  return rollLine({ actor: crew, difficulty: difficulteDuRole(cumul), valeur, surLaCible: crewRoleTestMods(crew, role, navigation, sense, cat) }, cat);
 }
 
-/** Résilience « Je ne faillirai pas ! » pour UN contributeur (PJ) : le meilleur dé de son rôle (`deDuRole`). LDB 17 l.68 */
-export function forceCrewRole(...role: Parameters<typeof deDuRole>): Exclude<CrewRoleRoll, EchecSansJet> | null {
-  const de = deDuRole(...role);
-  return de && de.issue(reussiteAuMeilleurDe({ porteur: role[0].id, teste: de.teste }, de.cible));
+/** Résilience « Je ne faillirai pas ! » pour UN contributeur (PJ) : DR MAXIMAL à son rôle (LDB 17 l.68). PUR. */
+export function forceCrewRole(
+  crew: Combatant, roleId: string, navigation: RefDesignee, cumul = false, sense: PairedSense | undefined = undefined,
+  critiques: readonly string[] | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): Exclude<CrewRoleRoll, EchecSansJet> | null {
+  const role = entreeDe('crewRoles', roleId, cat);
+  if (!role) return null;
+  const rv = crewRoleValue(crew, role, navigation, sense, cat);
+  if (rv.refus != null) return null; // aucun jet à forcer — LDB 17 l.68, LDB 09 l.30
+  // Résilience à DR max ; cible abaissée de +2 crans si cumul (Manque de bras, l.53). Le dé forcé est
+  // POLICY-AWARE (`bestForcedRoll` : standard → 01 = DR max ; Fast DR → dé le plus haut, LDB 12 l.102) —
+  // un 01 en dur DONNERAIT DR 0 en Fast DR (dizaines du jet).
+  // La cible passe par le MONTEUR, donc par `clampTarget` — le MÊME écrêtage que `rollTest` applique
+  // au jumeau qui roule (`rollCrewRole`, ci-dessus). Effet MESURÉ aux bornes seulement : une valeur
+  // de rôle à 110 rend DR 9 (cible 99), pas DR 11. Alignement VOULU : les deux
+  // voies d'un même Test — roulé et forcé par Résilience — ne peuvent pas jetter sur deux cibles.
+  const ligne = ligneDuRoleTentable(crew, role, rv.value, navigation, cumul, sense, cat);
+  const { target } = ligne;
+  const cible = cibleDe(ligne);
+  const die = bestForcedRoll(target);
+  const critique = drDuCritiqueDeNavire(critiques, rv.used.id, cat);
+  const t = bumpSL(forcedTR(jetDuRole(crew, rv.used), die, cible, { plancher: 1 - critique }, undefined, undefined, cat), critique);
+  return { roll: die, sl: t.sl, ...cibleMesuree(t) };
 }
 
 /** Total du Test d'équipage de MANŒUVRE (MDG 14 l.13) : Σ des DR des contributeurs, le rôle ESSENTIEL compté

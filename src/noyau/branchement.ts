@@ -1,7 +1,7 @@
 /**
  * LE BRANCHEMENT DU JEU (#2889, D7, #4862) — ce qui ferme sur le propriétaire de l'état branché (la partie, le
  * banc) : le hook `onGainCondition` du moteur, le nommeur du texte du moteur (#4017), le lecteur de faction des Groupes
- * (#5474), l'observateur des jets (#4848), la clôture de cascade et les tables du jeu. Un seul propriétaire branché par contexte JS : une seconde pose sans
+ * (#5474), l'observateur des jets (#4848), la lecture de leur porteur, la clôture de cascade et les tables du jeu. Un seul propriétaire branché par contexte JS : une seconde pose sans
  * retrait LÈVE. D'autres propriétaires peuvent être ouverts, suspendus : `suspendreLeJeuBranche` débranche celui qui
  * l'est, après qu'il a gardé ce qu'il pose (`Branchement.suspendre`).
  *
@@ -21,7 +21,7 @@ import { nomDuSujetDeCarte } from './worldMap';
 import { poserLeLecteurDeFaction } from '../engine/groups';
 import {
   avecSource,
-  poserLeLecteurDesApports,
+  poserLaLectureDuPorteur,
   poserLObservateurDesJets,
   poserLeModulateurDesJets,
   type JetDeTest,
@@ -34,10 +34,10 @@ import { bus, EVT } from './bus';
 import { chargeDuJet } from './jetsEnVue';
 import { nomEnVue } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
-import { setClotureDeCascade } from './cascade';
+import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
 import { handleConditionGained } from './combat/triggeredTest';
-import { apportsDuPorteur, porteurDuJet, type PartieLue } from './soldeDuJet';
+import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';
 import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';
 import { poserLesTables, retirerLesTables, type TablesDuJeu } from './tablesPosees';
 
@@ -60,13 +60,16 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   poserLeNommeur((id) => nomEnVue(get(), id));
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
-  poserLObservateurDesJets((jet, r, origine) => bus.emit(EVT.TEST_JETE, chargeDuJet(jet, r, origine)));
+  poserLObservateurDesJets((jet, r, origine) => {
+    if (jet.porteur !== null && r.success && !('puissance' in jet.teste)) marquerLeChefDeGuerre(get, set, jet.porteur, jet.teste);
+    bus.emit(EVT.TEST_JETE, chargeDuJet(jet, r, origine));
+  });
+  poserLaLectureDuPorteur((jet, cible) => lireLePorteur(get(), jet, cible));
   poserLeModulateurDesJets((jet, roll, cible) => modulerLeJet(get, set, jet, roll, cible));
-  poserLeLecteurDesApports((jet, cible) => apportsDuDeRelu(get(), jet, cible));
   setClotureDeCascade((done) => dispatchCascadeDone(get, set, done));
 }
 
-/** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), et ce qu'il y apporte (`apportsDuPorteur`),
+/** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), et les sources qu'il y apporte (`apportsDuPorteur`),
  *  lus sur l'état sous son catalogue ; les jetons à usage unique qui ont servi lui sont retirés (`removeActiveEffects`),
  *  leur fin dite au journal. Les sources du porteur restent sur le jet, même à solde nul. Un porteur qu'aucun siège humain
  *  ne tient y engage ses usages de séance (`usageDeLIA`). CRB 024 l.50-54 ; CRB 021 l.514, l.652 */
@@ -80,9 +83,10 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.de : { category: 'talents', id: usage.id });
   if (usage && 'reussite' in usage) return { roll, dr: 0, solde: 0, reussite: usage.reussite.sl };
   const { cible: cibleM, q, echec } = apportsDuPorteur(s, { ...jet, teste }, c, usage ? avecSource(cible, usage.levee) : cible);
-  if (echec) return { roll, dr: 0, solde: 0, echec: true, cible: cibleM };
+  const changee = cibleM === cible ? {} : { cible: cibleM };
+  if (echec) return { roll, dr: 0, solde: 0, echec: true, ...changee };
   const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);
-  if (!m) return { roll, dr: 0, solde: 0, cible: cibleM };
+  if (!m) return cibleM === cible ? undefined : { roll, dr: 0, solde: 0, ...changee };
   const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));
   if (c && consommes.size) {
     let dit: Applique = [];
@@ -96,13 +100,7 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
     }));
     get().ecrireAuJournal(dit);
   }
-  return { roll: m.roll, dr: m.dr, solde: m.solde, cible: cibleM };
-}
-
-/** Les DR que le porteur du jet `jet` apporte à un dé relu contre `cible` (`apportsDuPorteur`). LDB 17 l.68 */
-function apportsDuDeRelu(s: PartieLue, jet: JetDeTest, cible: Cible): Cible['apports'] {
-  const { teste } = jet;
-  return 'puissance' in teste ? undefined : apportsDuPorteur(s, { ...jet, teste }, porteurDuJet(s, jet), cible).cible.apports;
+  return { roll: m.roll, dr: m.dr, solde: m.solde, ...changee };
 }
 
 /** Retire ce que `brancherLeJeu` a posé. */
@@ -114,8 +112,8 @@ export function debrancherLeJeu(): void {
   poserLeNommeurDeLieu(undefined);
   poserLeLecteurDeFaction(undefined);
   poserLObservateurDesJets(undefined);
+  poserLaLectureDuPorteur(undefined);
   poserLeModulateurDesJets(undefined);
-  poserLeLecteurDesApports(undefined);
   setClotureDeCascade(undefined);
 }
 

@@ -700,12 +700,10 @@ export interface ModificateursDuTest {
   mods: ModLine[];
   modsDR: LigneDeDR[];
   sources: LigneDeSource[];
-  /** Les DR que sa seule réussite ajoute, quand la composition les nomme à la place de la porte des jets. LDB 10 l.19 */
-  surReussite?: LigneDeDR[];
 }
 
 /** `m` augmenté des lignes de DR `dr`. */
-export const avecDR = (m: ModificateursDuTest, dr: readonly LigneDeDR[]): ModificateursDuTest => ({ ...m, modsDR: [...m.modsDR, ...dr] });
+export const avecDR = (m: ModificateursDuTest, dr: readonly LigneDeDR[]): ModificateursDuTest => ({ mods: m.mods, modsDR: [...m.modsDR, ...dr], sources: m.sources });
 
 /** La somme des modificateurs de DR `mods`. CRB 024 l.58-63 */
 export function sommeDesModificateursDR(mods: readonly LigneDeDR[] | undefined): number {
@@ -913,9 +911,9 @@ export interface ActiveEffect {
   ignoreStatesCount?: number;
   /** +DR temporisés (ops `skillDRBonus`/`charDRBonus` exécutées — chansons de marin, MDG 09) : par
    *  Compétence (`skill`, Spécialisation comprise) OU par Caractéristique (`characteristic`), `bonus` déjà résolu numérique.
-   *  Lus par `skillDRBonus`/`charDRBonusOf` (engine/ops) sur un Test RÉUSSI, sauf `testBrut`
-   *  (`drDesTestsBruts`, quelle que soit l'issue). CRB 038 l.159 */
-  drBonus?: ({ skill?: RefDesignee; domaine?: string; milieux?: readonly string[]; bonus: number } | { characteristic: CharKey; bonus: number; testBrut?: true })[];
+   *  Lus par `skillDRBonusLines`/`charDRBonusOf` (engine/ops), `surReussite` sur un Test réussi ; `testBrut` par
+   *  `drDesTestsBruts`. MDG 09 l.232, l.236 ; CRB 038 l.159 */
+  drBonus?: ({ skill?: RefDesignee; domaine?: string; milieux?: readonly string[]; bonus: number; surReussite?: true } | { characteristic: CharKey; bonus: number; testBrut?: true; surReussite?: true })[];
   /** Aucun point de Chance (`toute`), ou aucun aux Tests de cette Caractéristique, sa Compétence comprise (op
    *  `chanceInterdite`). Lu par `chanceInterdite` (engine/skills). Lustria 83 l.126 ; CRB 047 l.77 */
   chanceInterdite?: CharKey | 'toute';
@@ -1655,7 +1653,7 @@ export interface Combatant {
   offrandeAuNiveau?: true;
   /** Drapeau POSITIONNEL dérivé « hors de son terrain d'élection » (op passive `offTerrainMod` — Créature
    *  marine/Aquatique : la case occupée n'est pas `eau`) : posé par `placeCombatant` à CHAQUE placement,
-   *  lu par les consommateurs purs `offTerrainMoveCap`/`offTerrainTestDR` (trauma.ts). Re-dérivé au
+   *  lu par les consommateurs purs `offTerrainMoveCap`/`offTerrainTestDRLines` (`ops.ts`). Re-dérivé au
    *  placement suivant (jamais une vérité à maintenir à la main). */
   offTerrain?: boolean;
   /** Drapeau POSITIONNEL dérivé « navire dont la scène pose les ponts » (#3686) : ses ponts portent son corps, il ne

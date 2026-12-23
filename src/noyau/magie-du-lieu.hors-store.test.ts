@@ -47,9 +47,6 @@ const HAUSSE = 20;
 const PUITS: MagicEnvironment = { phenomena: [{ id: 'puits-de-test' }] };
 /** Le NI de tout sort y baisse d'un point. */
 const SOURCE_VIVE: MagicEnvironment = { phenomena: [{ id: 'source-vive-de-test' }] };
-/** Tout Test de Dissipation réussi y gagne `ELAN_DE_DISSIPATION`. */
-const ELAN_DE_DISSIPATION = 2;
-const ETEIGNOIR: MagicEnvironment = { phenomena: [{ id: 'eteignoir-de-test' }] };
 
 /** Le catalogue vivant, plus trois lieux de fixture aux clauses qu'aucun lieu livré ne porte seules. */
 function catalogueDuLieu(coeur: '4e' | '5e' = '4e'): Catalogue {
@@ -62,7 +59,6 @@ function catalogueDuLieu(coeur: '4e' | '5e' = '4e'): Catalogue {
       ...document.phenomena,
       lieu('puits-de-test', { niMods: [{ delta: HAUSSE, source, desc: '' }] }),
       lieu('source-vive-de-test', { niMods: [{ delta: -1, source, desc: '' }] }),
-      lieu('eteignoir-de-test', { testMods: [{ tests: ['dissipation'], dr: ELAN_DE_DISSIPATION, surReussite: true, source, desc: '' }] }),
     ] },
   }, { regles: {}, coeur });
 }
@@ -377,11 +373,6 @@ describe('Contre-sort (LDB 46 l.156)', () => {
     ]);
   });
 
-  it('un DR du lieu que la réussite demande ne compte que sur un Contre-sort réussi', () => {
-    expect(contrer(ETEIGNOIR, DE).dr).toBe(contrer(NUE, DE).dr + ELAN_DE_DISSIPATION);
-    expect(contrer(ETEIGNOIR, 95).dr).toBe(contrer(NUE, 95).dr);
-  });
-
   it('manqué, l’incantation contrée se confronte au NI du lieu', () => {
     contrer(PUITS, 95);
     g().jetValider('cascade');
@@ -391,25 +382,19 @@ describe('Contre-sort (LDB 46 l.156)', () => {
 });
 
 describe('Dissipation étendue (LDB 46 l.158-162)', () => {
-  const dissiper = (magie: MagicEnvironment, de = DE) => {
-    const cible = combattantDeTest({ id: 'c', label: 'c', kind: 'pnj', activeEffects: [{ label: 'Maléfice', bonus: 0, duration: { scale: 'permanent' }, spell: { spellId: BETE.id, ni: 9, casterId: 'x', label: 'Maléfice' } }] });
-    entrer(magie, mage('m'), cible);
-    const etape = garanti(etapeDeDissipation(g, vivant('m'), { spellId: BETE.id, casterId: 'x', ni: 9, label: 'Maléfice', carriers: ['c'] }), 'dissipation', 'étape');
-    g().dissiperLeSort('m', BETE.id, 'x');
-    avanceEtapeCascade(g, () => de);
-    return { modsDR: etape.modsDR, dr: vivant('m').dispel?.total };
-  };
-
   it('au château, le jeteur perd 3 DR et sa ligne nomme le lieu', () => {
+    const dissiper = (magie: MagicEnvironment) => {
+      const cible = combattantDeTest({ id: 'c', label: 'c', kind: 'pnj', activeEffects: [{ label: 'Maléfice', bonus: 0, duration: { scale: 'permanent' }, spell: { spellId: BETE.id, ni: 9, casterId: 'x', label: 'Maléfice' } }] });
+      entrer(magie, mage('m'), cible);
+      const etape = garanti(etapeDeDissipation(g, vivant('m'), { spellId: BETE.id, casterId: 'x', ni: 9, label: 'Maléfice', carriers: ['c'] }), 'dissipation', 'étape');
+      g().dissiperLeSort('m', BETE.id, 'x');
+      avanceEtapeCascade(g, () => DE);
+      return { modsDR: etape.modsDR, dr: vivant('m').dispel?.total };
+    };
     const nue = dissiper(NUE), chateau = dissiper(CHATEAU);
     expect(nue.modsDR).toBeUndefined();
     expect(chateau.modsDR).toEqual([expect.objectContaining({ label: 'Château Reiksguard', dr: -3 })]);
     expect(chateau.dr).toBe(garanti(nue.dr, 'm', 'cumul de la dissipation') - 3);
-  });
-
-  it('un DR du lieu que la réussite demande ne compte que sur une dissipation réussie', () => {
-    expect(dissiper(ETEIGNOIR).dr).toBe(garanti(dissiper(NUE).dr, 'm', 'cumul de la dissipation') + ELAN_DE_DISSIPATION);
-    expect(dissiper(ETEIGNOIR, 60).dr).toBe(dissiper(NUE, 60).dr);
   });
 });
 

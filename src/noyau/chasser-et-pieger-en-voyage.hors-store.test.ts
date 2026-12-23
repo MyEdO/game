@@ -26,7 +26,9 @@ import { lireSave, snapshotSave } from './persistance/save';
 import { marcheursEnVue } from './travelPostes';
 import { jetsEnVue, libelleDeLaLigne } from './jetsEnVue';
 import { APPRIVOISEE, LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from './betesDeFixture.testkit';
-import type { BatchParticipant } from './pendings';
+import type { BatchParticipant, CascadeRoll } from './pendings';
+import { imposerLesD100 } from './battleRng.testkit';
+import { cibleDe, evaluateTest } from '../engine/tests';
 
 const SOURCE = { book: 'livre-du-fourrage', page: 1 };
 const ARC = 'arc-de-fixture';
@@ -217,25 +219,33 @@ describe('le Talent dont la ligne « Tests » nomme la chasse ajoute son niveau 
     expect(rationsRecues()).toEqual([attendu]);
   });
 
-  it.each([[CERF, undefined], [OURS, 2]])('la chasse qui vise %s : +DR %s', (gibier, bonus) => {
+  /** Le DR que le chasseur ajoute au 01 de son Test de poste. */
+  const drDuPoste = (): number => {
+    const ligne = rangeeDuPoste()!;
+    imposerLesD100(1);
+    get().jetLancer('cascadeEnBande', 'h');
+    return (etapeEnCours()!.participants![0].result as CascadeRoll).sl - evaluateTest(1, cibleDe(ligne)).sl;
+  };
+
+  it.each([[CERF, 0], [OURS, 2]])('la chasse qui vise %s : +DR %s', (gibier, bonus) => {
     composer();
     poserAu('bois', 'bois', { ...heros([ARC], { activityId: 'chasse', gibier }), talents: [{ talentId: TRAQUEUR, times: 2 }] });
     partir();
-    expect(rangeeDuPoste()?.bonusSlOnSuccess).toBe(bonus);
+    expect(drDuPoste()).toBe(bonus);
   });
 
   it('hors de son terrain, aucun bonus', () => {
     composer();
     poserAu('lande', 'lande', { ...heros([ARC], { activityId: 'chasse' }), talents: [{ talentId: TRAQUEUR, times: 2 }] });
     partir();
-    expect(rangeeDuPoste()?.bonusSlOnSuccess).toBeUndefined();
+    expect(drDuPoste()).toBe(0);
   });
 
-  it('un effet qui donne des DR à la Compétence compte aussi, à sa ligne', () => {
+  it('un effet qui donne des DR à la Compétence compte aussi (`drDeReussiteDuTest`)', () => {
     composer();
     poserAu('lande', 'lande', { ...heros([ARC], { activityId: 'chasse' }), activeEffects: [{ label: 'Pisteur', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'survie-en-exterieur' }, bonus: 1 }] }] as never });
     partir();
-    expect(rangeeDuPoste()?.siReussite).toBe(1);
+    expect(drDuPoste()).toBe(1);
   });
 });
 

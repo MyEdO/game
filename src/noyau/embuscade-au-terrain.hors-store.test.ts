@@ -4,27 +4,28 @@
  *
  * Trait, Spécialisations, milieux et carte DÉCLARÉS par la suite.
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
+import { cibleDe, cibleDuTest, evaluateTest } from '../engine/tests';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE } from '../engine/milieuxDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { setCadence } from '../engine/cadence';
-import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
+import { EMPTY_FLOW } from '../engine/flowCore';
 import { applySurprise } from './combatFlow';
-import { runCombatFlow } from './combat/triggeredTest';
 import { runFlow } from './combatEffects';
-import { apportsDuPorteur } from './soldeDuJet';
-import { cibleDuTest } from '../engine/tests';
+import { rollBatchParticipant } from './cascade';
+import { lireLePorteur } from './soldeDuJet';
+import { deFixe } from '../engine/dice.testkit';
 import { garanti } from '../lib/garanti';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { Combatant } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { avecLaPosition } from './compagnies';
 import { carteEcrite } from './worldMap';
 import { emptyScene } from './monde/scene';
+
+afterEach(() => { vi.restoreAllMocks(); });
 
 const DES_BOIS = 'des-bois-de-fixture';
 const [HORS_DES_MURS, DANS_LES_RUES] = ['hors-des-murs-de-fixture', 'dans-les-rues-de-fixture'];
@@ -80,43 +81,20 @@ describe('l’embuscade d’une créature des bois', () => {
   });
 });
 
-describe('le Test déclenché en combat', () => {
-  const DISCRETION = { skill: { id: 'discretion' }, difficulty: 'intermediaire' } as const;
-  /** L'étape du Test `test` que `bete` impose en combat au héros des bois. */
-  const etapeDuHeros = (site: Site, test: FlowTest, traits: { id: string }[] = []) => {
-    const banc = auSite(site, [{ id: DES_BOIS }]);
-    const bete = combattantDeTest({ id: 'e', kind: 'ennemi', label: 'Bête', characteristics: { agilite: 40 }, traits });
-    banc.setState((s) => ({ battle: { combatants: [...s.party, bete], order: ['h', 'e'], turn: 0, round: 1, log: [], over: null } as never }));
-    lesDesA(1, 20, () => runCombatFlow({ get: banc.getState, set: banc.setState, target: banc.getState().battle!.combatants[0], caster: bete, label: 'Filer' }, { kind: 'test', test, reussite: EMPTY_FLOW, echec: EMPTY_FLOW }));
-    return banc.getState().pendingCascade?.participants[0];
-  };
-
-  it.each(SITES)('%s : simple, à voies ou opposé, sa ligne porte le +DR du porteur', (_, site, vaut) => {
-    const voies = { ...DISCRETION, ou: [{ skill: { id: 'perception' } }] } as FlowTest;
-    expect([DISCRETION, voies, { ...DISCRETION, opposed: { attacker: 'initiative', attackerSkill: 'perception' } } as FlowTest].map((t) => etapeDuHeros(site, t)?.siReussite))
-      .toEqual(vaut ? [4, 4, 4] : [0, 0, 0]);
-  });
-
-  it.each(SITES)('%s : le jet figé de l’adversaire aussi', (_, site, vaut) => {
-    const oppose = { skill: { id: 'perception' }, difficulty: 'intermediaire', opposed: { attacker: 'agilite', attackerSkill: 'discretion' } } as FlowTest;
-    expect([[], [{ id: DES_BOIS }]].map((traits) => etapeDuHeros(site, oppose, traits)?.meta?.opposed?.aT.sl)).toEqual([2, vaut ? 6 : 2]);
-  });
-});
-
 describe('le Test de Discrétion que chacun fait', () => {
   it.each(SITES)('%s : la rangée du porteur seul', (_, site, vaut) => {
     const banc = auSite(site, [{ id: DES_BOIS }]);
     runFlow(banc.getState, banc.setState, { kind: 'test', test: { skill: { id: 'discretion' }, difficulty: 'intermediaire', chacun: 'tous' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW }, 'Se cacher');
-    const rangees = banc.getState().pendingCascade?.participants[0]?.participants;
-    expect(rangees?.map((r) => [r.id, r.siReussite])).toEqual([['h', vaut ? 4 : 0], ['ami', 0]]);
+    const rangees = banc.getState().pendingCascade!.participants[0].participants!;
+    const ajoute = (de: number) => rangees.map((r) => [r.id, rollBatchParticipant(r, deFixe(de)).sl - evaluateTest(de, cibleDe(r)).sl]);
+    expect(ajoute(1)).toEqual([['h', vaut ? 4 : 0], ['ami', 0]]);
+    expect(ajoute(95), 'à toute issue (LDB 85 l.154)').toEqual(ajoute(1));
   });
 
-  /** Les DR de réussite que `c` apporte à son Test de `skill`. */
-  const drDeReussite = (s: ReturnType<Banc['getState']>, c: Combatant, skill: RefDesignee) => apportsDuPorteur(s, { porteur: c.id, teste: { skill } }, c, cibleDuTest(40)).cible.apports?.siReussite ?? 0;
   /** Le +DR du porteur à un Test de Discrétion de Spécialisation `spec`. */
   const dr = (site: Site, spec?: string) => {
     const s = auSite(site, [{ id: DES_BOIS }]).getState();
-    return drDeReussite(s, s.party[0], { id: 'discretion', ...(spec ? { spec } : {}) });
+    return lireLePorteur(s, { porteur: 'h', teste: { skill: { id: 'discretion', ...(spec ? { spec } : {}) } } }, cibleDuTest(50)).toute;
   };
 
   it('dans une agglomération de la forêt, la Spécialisation qui se joue hors d’elle le reçoit, l’autre non', () => {
@@ -135,6 +113,6 @@ describe('le Test de Discrétion que chacun fait', () => {
         places: [...s.worldMap!.places, { id: 'futaie', label: 'Futaie', pos: { x: 5, y: 5 }, scene: { id: 's' }, region: { id: 'bois' } }] } as never),
       compagnies: [...s.compagnies, { id: 'eclaireurs', label: 'Les éclaireurs', reserve: [{ heros: eclaireur, lieu: null }], position: { lieu: lieuDeTest('futaie') } }],
     }) as never);
-    expect(drDeReussite(banc.getState(), eclaireur, { id: 'discretion' })).toBe(4);
+    expect(lireLePorteur(banc.getState(), { porteur: 'eclaireur', teste: { skill: { id: 'discretion' } } }, cibleDuTest(50)).toute).toBe(4);
   });
 });

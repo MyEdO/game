@@ -15,7 +15,7 @@ import {
   type Weapon,
 } from '../engine/types';
 import { atteinteDuSens } from '../engine/sequellesDuTest';
-import { drDesReussites, type PairedSense } from '../engine/ops';
+import { charDRBonusOf, offTerrainTestDRLines, skillDRBonusLines, type PairedSense } from '../engine/ops';
 import type { ModLine } from '../engine/combat';
 import { combatBaseValue, combatValueModParts, conditionModLines, combatCharKey, combineMods, composeDifficulty } from '../engine/combat';
 import { volatileCharLines } from '../engine/characteristics';
@@ -26,6 +26,7 @@ import {
   testValueSplit,
   testValueParts,
   skillBaseValue,
+  effectiveSkillCharKey,
   supportSplit,
   cibleSoutenue,
   porteeDuSujet,
@@ -42,18 +43,19 @@ import type { RefusNonTentable } from '../engine/journal';
 import {
   cransPassifs,
   drDesEffets,
+  drDuPorteur,
   testStatePenaltyParts,
   sourcesDAvantage,
 } from '../engine/conditions';
 import type { Condition } from '../engine/flowCore';
 import {
-  avecSiReussite,
   avecSource,
   clampTarget,
   cibleDuTest,
   cibleMesuree,
   DIFFICULTY_LADDER,
   type CibleMesuree,
+  type JetDeTest,
   type MalusDuJet,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -106,6 +108,25 @@ export function malusDeLaLigneDeCombat(l: Parameters<typeof malusDeLaLigne>[0], 
   return m && { ...m, dr: 0, apresLeDe: m.dr };
 }
 
+/** Les modificateurs de DR de toute issue que le porteur `c` ajoute à son Test `jet`, fait aux `milieux` : ses États et
+ *  ses passifs (`drDuPorteur`), hors attaque et parade (`combat`), puis, hors d'un jet qui les compose (`composeSonDR`), ses
+ *  Traits hors de leur terrain et ses bonus de DR par Compétence et par Caractéristique. Ce que la porte des jets compte
+ *  (`apportsDuPorteur`) et ce que sa ligne en dit (`jetsEnVue`). CRB 042 l.13 ; CRB 024 l.58-63 ; MDG 16 l.17 ;
+ *  MDG 09 l.236 ; LDB 85 l.154 */
+export function drDeTouteIssue(
+  c: Combatant, jet: Omit<JetDeTest, 'porteur'> & { teste: TestDesigne; combat?: boolean }, milieux: readonly string[], cat: Catalogue,
+): LigneDeDR[] {
+  const { teste, domaine } = jet;
+  return [
+    ...(jet.combat ? [] : drDuPorteur(c, jet, cat)),
+    ...(jet.composeSonDR ? [] : [
+      ...offTerrainTestDRLines(c, cat),
+      ...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine, milieux }, cat) : []),
+      ...charDRBonusOf(c, effectiveSkillCharKey(c, teste, undefined, cat), cat),
+    ]),
+  ];
+}
+
 /** Ce que désigne un Test dont le producteur garantit le sujet : Test de DONNÉE (`nommerCeQueTesteLeJet`,
  *  `grammaire/mecanique.ts`), défense armée (`defenseTestOf` hors mode social). */
 export function designeGaranti(test: SujetDuJet, ou: string): TestDesigne {
@@ -125,11 +146,6 @@ interface RollLineBase {
   surLaCible?: ModLine[];
   /** Lignes au DR, hors de la valeur. CRB 037 l.59+63 */
   surLeDR?: LigneDeDR[];
-  /** Les DR que la seule réussite ajoute, à la place de ceux des passifs et effets de l'acteur (`drDesReussites`) : les
-   *  lignes de réussite d'un Test de magie, qui les comprennent. LDB 10 l.19 */
-  surReussite?: readonly LigneDeDR[];
-  /** Les milieux où se fait le Test (`milieuxDuTest`), que lisent les DR de réussite bornés à un terrain. LDB 85 l.29 */
-  milieux?: readonly string[];
   /** PLAFONNEMENT des `surLaCible` (`LDB 14 l.91-96`) : le monteur combine lui-même les
    *  modificateurs (`combineMods`, plafonds data-driven `combat-plafond-bonus-difficulte`/`-malus`, appliqués
    *  aux seules `famille: 'circonstance'`) et, quand la combinaison diffère de la somme brute, ÉMET
@@ -381,12 +397,8 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   if (compo) assertSeparabilite(surLaCible, combine, compo.circCombined);
   const policy = getTestPolicy(cat);
   // CRB 024 l.58-63 ; CRB 028 l.220
-  // Les DR d'effet d'une attaque sont des lignes de ses modificateurs (`attackModifiers`).
-  const acteur = spec.combat?.kind === 'melee' || spec.combat?.kind === 'distance' ? undefined : spec.actor;
-  const surLeDR = [...(spec.surLeDR ?? []), ...(acteur ? drDesEffets(acteur, t, cat) : []), ...crans.filter(estLigneDeDR)];
-  const nue = cibleDuTest(value, spec.difficulty, combine, policy, sommeDesModificateursDR(surLeDR));
-  const teste = designeDuSujet(t);
-  const cible = acteur ? avecSiReussite(nue, sommeDesModificateursDR(spec.surReussite ?? (teste ? drDesReussites(acteur, teste, { milieux: spec.milieux }, cat) : []))) : nue;
+  const surLeDR = [...(spec.surLeDR ?? []), ...(spec.actor ? drDesEffets(spec.actor, t, cat) : []), ...crans.filter(estLigneDeDR)];
+  const cible = cibleDuTest(value, spec.difficulty, combine, policy, sommeDesModificateursDR(surLeDR));
   const sens = spec.actor && t.sense ? atteinteDuSens(spec.actor, entreeDe('skills', t.skill?.id, cat), t.sense) : [];
   const siennes = spec.actor && (t.skill || t.characteristic) ? sourcesDAvantage(spec.actor, t, spec.whenHolds ?? (() => false), cat) : [];
   return {

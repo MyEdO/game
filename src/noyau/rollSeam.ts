@@ -47,7 +47,6 @@ import type {
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
 import { enchainementOuvert, PENDING_BY_JET, type HostJet } from './slotsDeJet';
-import { milieuxDuTest } from './milieuxDeLaCarte';
 import { designeDuSujet, rollLine, type RollLineCombat, type RollLineDecl, type RollLineSpec } from './ligneDeJet';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
@@ -68,7 +67,7 @@ import {
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable } from '../engine/journal';
-import { contexteDuJet, type VainqueurOppose } from '../engine/tests';
+import { contexteDuJet, type CadreDuTest, type VainqueurOppose } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
 import {
@@ -522,7 +521,7 @@ export function bandCommonMeta(metas: readonly (CascadeStepMeta | undefined)[]):
  *  fraîchement construite, peuplés sur une étape venue d'une sauvegarde. */
 const ROW_DEPUIS_ETAPE = [
   'base', 'target', 'mods', 'modsDR', 'clamped', 'difficulty', 'menace', 'teste',
-  'contexte', 'psych', 'bonusSlOnSuccess', 'extendedDrTarget', 'rerolled', 'forcee', 'fixed', 'outcome',
+  'contexte', 'psych', 'domaine', 'cadreDuTest', 'extendedDrTarget', 'rerolled', 'forcee', 'fixed', 'outcome',
 ] as const;
 
 /** RANGÉE dérivée d'une étape MONO — le jet descend, la situation reste à la bande. Le `meta` ENTIER
@@ -640,9 +639,6 @@ export interface LigneDuGroupe {
   difficulty: Difficulty | ((actor: Combatant) => Difficulty);
   sources?: (actor: Combatant) => readonly LigneDeSource[];
   surLeDR?: (actor: Combatant) => readonly LigneDeDR[];
-  surReussite?: (actor: Combatant) => readonly LigneDeDR[];
-  /** Les milieux où l'acteur fait le Test (`RollLineSpec.milieux`). */
-  milieux?: (actor: Combatant, test: SujetDuJet) => readonly string[];
   sense?: PairedSense;
   modificateurs?: SujetContextualise['modificateurs'];
   contexte?: ContexteDeTest;
@@ -719,8 +715,6 @@ export function candidatsDuTest(
         ...(surLaCible.length ? { surLaCible } : {}),
         ...(sources.length ? { sources } : {}),
         ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),
-        ...(ligne.surReussite ? { surReussite: ligne.surReussite(actor) } : {}),
-        ...(ligne.milieux ? { milieux: ligne.milieux(actor, test) } : {}),
         ...(ligne.pont !== undefined ? { pont: ligne.pont } : {}),
         whenHolds: ligne.whenHolds,
       }, cat);
@@ -742,7 +736,7 @@ export function candidatsDuTest(
       const siennes = ligne.sources?.(aidant) ?? [];
       return { id, ...cibleMesuree(rollStep({
         actor: aidant, test: sujet, difficulty, whenHolds: ligne.whenHolds, ...(siennes.length ? { sources: siennes } : {}),
-        ...(surLaCible.length ? { surLaCible } : {}), ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}), ...(ligne.milieux ? { milieux: ligne.milieux(aidant, test) } : {}),
+        ...(surLaCible.length ? { surLaCible } : {}), ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),
       }, cat)) };
     }) : [];
     return {
@@ -835,7 +829,7 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
  *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
 const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
   base: true, mods: true, modsDR: true, difficulty: true, support: true, aidants: true,
-  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, siReussite: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, forcee: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, forcee: true,
 } satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'modsDR' | 'difficulty' | 'support' | 'aidants', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */
@@ -872,7 +866,7 @@ function buildMonoStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: Cas
   const actor = actorId ? porteurParId(get(), actorId) : undefined;
   const teste = designeDuSujet(req.test);
   if (!teste) return refusSansSujet(`mono « ${kind} »`);
-  const line = rollLine({ actor, test: req.test, difficulty: req.difficulty, whenHolds: conditionsTenues(get()), ...(actor ? { milieux: milieuxDuTest(get(), actor.id, req.test) } : {}) }, cat);
+  const line = rollLine({ actor, test: req.test, difficulty: req.difficulty, whenHolds: conditionsTenues(get()) }, cat);
   return {
     id: kind,
     kind,
@@ -1057,8 +1051,8 @@ interface BandPorteurBase {
   menace?: MenaceId;
   /** Contribue DOUBLE à l'agrégat sommé (MDG 14 l.19). */
   essential?: boolean;
-  /** +DR ajouté au DR d'un jet réussi (Talent baké à la construction). */
-  bonusSlOnSuccess?: number;
+  /** Le cadre du Test de CETTE rangée (`RollParticipant.cadreDuTest`). */
+  cadreDuTest?: CadreDuTest;
   /** Paramètres sérialisables de la conséquence PROPRE à cette rangée (jumeau du `meta` d'étape). */
   meta?: CascadeStepMeta;
 }
@@ -1083,7 +1077,7 @@ function bandRow(p: BandPorteur, difficulty: Difficulty, cat: Catalogue): BatchP
     ...(menace ? { menace } : {}),
     teste,
     ...(p.essential ? { essential: true } : {}),
-    ...(p.bonusSlOnSuccess ? { bonusSlOnSuccess: p.bonusSlOnSuccess } : {}),
+    ...(p.cadreDuTest ? { cadreDuTest: p.cadreDuTest } : {}),
     ...(p.meta ? { meta: p.meta } : {}),
   };
 }
@@ -1353,10 +1347,12 @@ interface MonoBase {
   menace?: MenaceId;
   /** Contexte du Test (`CascadeStepCore.contexte`). */
   contexte?: ContexteDeTest;
+  /** Le Domaine du Sort lancé ou focalisé (`CascadeStepCore.domaine`). */
+  domaine?: string;
   /** Le DR exigé du Test (`CascadeStepCore.requireSL`). */
   requireSL?: number;
-  /** +DR d'un jet réussi (`RollParticipant.bonusSlOnSuccess`). */
-  bonusSlOnSuccess?: number;
+  /** Le cadre du Test (`RollParticipant.cadreDuTest`). */
+  cadreDuTest?: CadreDuTest;
   /** Valeur cible d'un Test étendu (`RollParticipant.extendedDrTarget`). */
   extendedDrTarget?: number;
   /** ENJEU du jet (#1117) — DÉCLARATION REQUISE (#1262 V2 L6d) : le champ est requis, une
@@ -1474,8 +1470,9 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     result: parts.result ?? null,
     ...(menace ? { menace } : {}),
     ...(spec.contexte ? { contexte: spec.contexte } : {}),
+    ...(spec.domaine ? { domaine: spec.domaine } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
-    ...(spec.bonusSlOnSuccess ? { bonusSlOnSuccess: spec.bonusSlOnSuccess } : {}),
+    ...(spec.cadreDuTest ? { cadreDuTest: spec.cadreDuTest } : {}),
     ...(spec.extendedDrTarget != null ? { extendedDrTarget: spec.extendedDrTarget } : {}),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.second ? { second: spec.second } : {}),

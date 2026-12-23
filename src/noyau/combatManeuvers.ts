@@ -20,7 +20,7 @@ import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog } from './combatEffects';
-import { conditionsTenues, lectureDuTest } from './soldeDuJet';
+import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import {
   defenseValue,
@@ -54,7 +54,7 @@ import {
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
 import { entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { talentTestSLBonus, degatsDuProjectileContre, sousLeNiContre, type IncantationDuProjectile } from '../engine/magic';
+import { degatsDuProjectileContre, sousLeNiContre, type IncantationDuProjectile } from '../engine/magic';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -108,7 +108,7 @@ import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } f
 import { getTestPolicy } from '../engine/testPolicy';
 import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
 import { opSansObjet } from '../engine/ops';
-import { evalCondition, spellEffectOps } from '../engine/flowCore';
+import { spellEffectOps } from '../engine/flowCore';
 import { cibleDeRef } from '../engine/psych/ciblage';
 import { groupAdvantage } from '../engine/advantagePool';
 import { bus, EVT } from './bus';
@@ -915,7 +915,7 @@ export function startBattement(get: Get, set: SetFn, attacker: Combatant, candid
 function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const sujet: TestDesigne = { skill: structuredClone(garanti(distraireDe(mover, cat), mover.id, 'Talent du Distraire').contre) }; // #2097
-  const aT = rollFrozenOpposedAttacker(foe, sujet, 'intermediaire', lectureDuTest(get()), 0, cat);
+  const aT = rollFrozenOpposedAttacker(foe, sujet, 'intermediaire', conditionsTenues(get()), cat);
   return monoStep({
     id: idDansLaSequence(get, 'distraire'), kind: 'distraire', label: t('fenetre.distraire'),
     groupe: { membres: [mover] }, test: testsDuDistraire(mover, cat).map((skill) => ({ test: { skill: structuredClone(skill) } })), difficulty: 'intermediaire',
@@ -950,14 +950,12 @@ function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCasca
     },
   });
   const { teste, ligne } = corpsACorps(mover, armeDeMainPrincipale(mover, cat));
-  const { flags, gameTime } = get();
-  const bonusSlOnSuccess = talentTestSLBonus(mover, teste, (cond) => evalCondition(cond, { flags, gameTime, roundDeCombat: true, actionDuTest: 'desarmer' }, cat), cat);
   const tenue = armeADesarmer(foe, objetDuNarratif(get().campaignNarratif, cat), cat);
   const adverse = corpsACorps(foe, tenue?.type === 'melee' ? tenue : armeDeMainPrincipale(foe, cat));
-  const aT = rollFrozenOpposedAttacker(foe, adverse.teste, DIFFICULTE_PAR_DEFAUT, lectureDuTest(get()), 0, cat, adverse.ligne);
+  const aT = rollFrozenOpposedAttacker(foe, adverse.teste, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), cat, adverse.ligne);
   return monoStep({
     id: idDansLaSequence(get, 'desarmer'), kind: 'desarmer', label: t('fenetre.desarmer'), actor: mover,
-    ligne, teste, bonusSlOnSuccess, difficulty: DIFFICULTE_PAR_DEFAUT,
+    ligne, teste, cadreDuTest: { action: 'desarmer' }, difficulty: DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('flux', 'desarmer-test', undefined, cat),
     meta: { source: entiteDAction('desarmer'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true } },
     annulable: {},
@@ -1023,7 +1021,7 @@ function etapeDIntimider(get: Get, mover: Combatant, engagee: Omit<IntimidationE
   const oppose = { ...opposition.test, contexte: 'psych' as const, psych: PSY.peur };
   // La valeur du Chef de guerre de l'opposant y est fondue : l'effet d'Intimider est la Peur. CRB 021 l.720 ; A55 de #6165
   const ligne = valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], { actor: opposant, test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT }, PSY.peur, cat);
-  if (!tenuParUnHumain(get(), opposant.id)) return etapeDeLIntimidateur(get, mover, engagee, opposition, rollFrozenOpposedAttacker(opposant, oppose, DIFFICULTE_PAR_DEFAUT, lectureDuTest(get()), 0, cat, ligne));
+  if (!tenuParUnHumain(get(), opposant.id)) return etapeDeLIntimidateur(get, mover, engagee, opposition, rollFrozenOpposedAttacker(opposant, oppose, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), cat, ligne));
   return monoStep({
     id: idDansLaSequence(get, 'defenseDIntimidation'), kind: 'defenseDIntimidation', label: t('fenetre.intimider'), actor: opposant,
     ligne: { ...ligne, test: oppose, whenHolds: conditionsTenues(get()) }, difficulty: DIFFICULTE_PAR_DEFAUT, contexte: 'psych',

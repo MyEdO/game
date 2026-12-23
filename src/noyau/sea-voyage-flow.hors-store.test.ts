@@ -76,7 +76,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { applyVesselCrewLoss, navigationDuNavire, nombreDInscrits, resolveVesselWeek, shipboardSouls } from './shipCrew';
 import { navireVise } from './navireOps';
 import { estCompetenceDePropulsion } from '../engine/propulsion';
-import { applierDe, runCascadeImmediate, startCascade, stepInteraction, tableSpec, toutResoudre } from './cascade';
+import { applierDe, rollBatchParticipant, runCascadeImmediate, startCascade, stepInteraction, tableSpec, toutResoudre } from './cascade';
 import { feedFromMeal, noterLeRepas, rationCount } from '../engine/provisions';
 import {
   dayIndex,
@@ -139,6 +139,7 @@ import type { RegleOptionnelleId } from '../engine/policy';
 import { COND, hasCondition, isOutOfAction, sourceDeLEtat, stacks } from '../engine/conditions';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { WORLD_STEP_OWNER } from './pendings';
+import { drDeReussiteDuTest } from './soldeDuJet';
 import { poserLeSiegeMJ, seatOwns } from './sieges';
 import type { CampaignVessel, NetState } from './etat';
 import { modalOwnerOf } from './modalArbiter';
@@ -151,7 +152,7 @@ import { applierQuiOuvre, avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import type { GenreDeCascade } from './tablesPosees';
-import { aucunDe, desDuTest, desEnSuite } from '../engine/dice.testkit';
+import { aucunDe, deFixe, desDuTest, desEnSuite } from '../engine/dice.testkit';
 import { ligneDe } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -1602,6 +1603,21 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     };
     expect(traverser(-2)).toBe(73);
     expect(traverser(3)).toBe(75);
+  });
+
+  it('le capitaine Commandant émérite ajoute son niveau en DR au Test d’équipage qu’il réussit (MDG 09 l.54)', () => {
+    const dr = (times: number): number => {
+      const [capitaine, ...compagnons] = get().party;
+      set({ party: [{
+        ...capitaine, shipRole: 'capitaine', skills: [...capitaine.skills, { id: 'commandement', characteristic: 'sociabilite', advances: 10 }],
+        talents: times ? [{ talentId: 'commandant-emerite', times }] : [],
+      }, ...compagnons.map((h) => ({ ...h, shipRole: 'repos' as const }))] });
+      set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])! });
+      const etape = etapeDEquipage(get, 'progression', 'equipage-progression', stakeRef('voyage', 'equipage-voyage-rapide', undefined, get().catalogue))!;
+      const rangee = etape.participants!.find((r) => r.id === capitaine.id)!;
+      return rollBatchParticipant(rangee, deFixe(1)).sl - evaluateTest(1, cibleDe(rangee)).sl;
+    };
+    expect([dr(0), dr(2)]).toEqual([0, 2]);
   });
 
   it('poursuite : gain de Distance mute la crise EN PLACE (ni échappé, ni rattrapé)', () => {
@@ -6274,7 +6290,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
         for (const rangée of progression.participants ?? []) {
           if (!estJete(rangée.result)) continue;
           const naturel = evaluateTest(rangée.result.roll, cibleDuTest(rangée.target));
-          const talent = naturel.success ? rangée.bonusSlOnSuccess ?? 0 : 0;
+          const talent = naturel.success ? drDeReussiteDuTest(get(), get().party.find((h) => h.id === rangée.id)!, rangée.teste, rangée.cadreDuTest) : 0;
           expect(rangée.result.sl).toBe(naturel.sl + talent - (rangée.teste.skill?.id === 'voile' ? 1 : 0));
           expect(rangée.result.success).toBe(naturel.success);
         }

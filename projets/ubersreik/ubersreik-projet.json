@@ -90639,7 +90639,13 @@
      ],
      "largeur": 0.28
     }
-   ]
+   ],
+   "milieu": {
+    "id": "prairie-temperee"
+   },
+   "provenanceDuMilieu": {
+    "maison": "Le terrain nu du duché, hors de ses forêts, de ses reliefs, de ses marais et de ses lacs, MyEdO/game#6808."
+   }
   },
   "regions": [
    {
@@ -94905,7 +94911,13 @@
           "y": 65
          }
         ],
-        "graine": 6004
+        "graine": 6004,
+        "milieu": {
+         "id": "riviere"
+        },
+        "provenanceDuMilieu": {
+         "maison": "Le fleuve du plan de la ville est une rivière, MyEdO/game#6808."
+        }
        },
        {
         "id": "place-1",

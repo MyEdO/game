@@ -20,7 +20,7 @@ import type { Get } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';
 import type { CascadeRoll, CascadeStep } from '../pendings';
 import { monoStep, rollSansPilote } from '../rollSeam';
-import { lectureDuTest } from '../soldeDuJet';
+import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { rollFrozenOpposedAttacker } from './triggeredTest';
 import { garanti } from '../../lib/garanti';
@@ -123,7 +123,7 @@ export function etapeDeRecuperation(
   const selonLaTaille = source && issuesSelonLaTaille(source, porteur, cat);
   const aT = entrave && (entrave.value !== undefined
     ? { ...rollSansPilote(get, undefined, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
-    : rollFrozenOpposedAttacker(garanti(source, etat, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, lectureDuTest(get()), 0, cat));
+    : rollFrozenOpposedAttacker(garanti(source, etat, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), cat));
   return monoStep({
     ...carte, actor: porteur, ligne: { test: rt.teste }, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat),
     ...(rt.requireSL ? { requireSL: rt.requireSL } : {}),

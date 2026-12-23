@@ -100,6 +100,20 @@ describe('l’issue décidée selon le contexte du Test', () => {
     expect(issue(b)).toEqual({ success: true, sl: 3 });
   });
 
+  it.each(COEURS)('au cœur %s : l’issue décidée compte et range les parts de DR de son porteur, l’échec la seule part de toute issue', (coeur) => {
+    const drBonus = [{ characteristic: 'force', bonus: -1 }, { characteristic: 'force', bonus: 2, surReussite: true }];
+    const decidee = (i: 'reussite' | 'echec') => {
+      const b = banc(coeur);
+      lui(b).activeEffects = [{ label: 'Porte', bonus: 0, duration: { scale: 'adventure' }, drBonus }] as never;
+      ouvrir(b, 'psych');
+      b.getState().jetDeciderLIssue('test', i);
+      const { success, sl, drDeSequelle, drDeReussite } = garanti(b.getState().pendingTest, 'test', 'Test ouvert');
+      return { success, sl, drDeSequelle, drDeReussite };
+    };
+    expect(decidee('reussite')).toEqual({ success: true, sl: 1, drDeSequelle: -1, drDeReussite: 2 });
+    expect(decidee('echec')).toEqual({ success: false, sl: -1, drDeSequelle: -1, drDeReussite: 2 });
+  });
+
   it('le dé tombé, une réussite se change en échec, et un échec ne s’échoue pas', () => {
     const b = banc();
     ouvrir(b, 'psych');

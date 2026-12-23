@@ -77,7 +77,6 @@ import {
 import type { TermeDeBareme } from './modeleDeProgression';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { effectiveSkillCharKey, type TestDesigne } from './skills';
 import {
   effetDurableSchema,
   type EnvironnementDeScene,
@@ -559,18 +558,22 @@ function jetEspere(t: TermeDeJet): number {
  *  (`TraitData.passive`, lue PAR ID — Furtif : +Bonus d'Agilité au DR de Discrétion, LDB 85), PROJETÉE
  *  par une aura ou un rôle à bord (`passifsProjetes`), portée par une SÉQUELLE (`traumaPassiveMods` — LDB 18 l.61/l.72), OU
  *  TEMPORISÉE par un effet actif (`ActiveEffect.drBonus` — chansons de marin, MDG 09). Distincte de
- *  `skillMod` (valeur du Test) — consommée au calcul du DR d'un Test
- *  RÉUSSI (Discrétion de la Surprise, incantation, attaque, Test générique). Le `contexte` du Test borne chaque bonus : son
- *  Domaine à celui du sort, ses milieux à ceux où se fait le Test (`trouveDans`). CRB 046 l.17 ; LDB 85 l.29 ; DSLF 125 l.16 */
+ *  `skillMod` (valeur du Test). Le `contexte` du Test borne chaque bonus : son Domaine à celui du sort, ses milieux à ceux
+ *  où se fait le Test (`trouveDans`), et ce qu'il lit, les bonus d'un Test réussi (`surReussite`) ou de toute issue. CRB 046 l.17 ; LDB 85 l.29 ; DSLF 125 l.16 */
 export function skillDRBonus(c: Combatant, skill: RefDesignee, contexte: ContexteDuBonusDeDR = {}, cat: Catalogue = catalogueDuProcessus()): number {
   return sommeDesModificateursDR(skillDRBonusLines(c, skill, contexte, cat));
 }
 
-/** Ce qui borne un `skillDRBonus` : le Domaine du sort et les milieux du Test. */
-interface ContexteDuBonusDeDR { domaine?: string; milieux?: readonly string[] }
+/** Ce qui borne un `skillDRBonus` : le Domaine du sort, les milieux du Test, et l'issue qu'il exige. MDG 09 l.232, l.236 */
+interface ContexteDuBonusDeDR { domaine?: string; milieux?: readonly string[]; surReussite?: boolean }
 
-/** Les passifs de `c` qui donnent un DR à ses Tests réussis (`skillDRBonus`, `charDRBonus`), chacun une fois. LDB 10 l.19 */
-function passifsDeReussite(c: Combatant, cat: Catalogue): PassiveMod[] {
+/** Les lignes que somme `skillDRBonus`, une par passif ou effet qui donne le bonus, au nom de son porteur et liée à sa
+ *  fiche. LDB 10 l.19 ; CRB 046 l.17 */
+export function skillDRBonusLines(c: Combatant, skill: RefDesignee, contexte: ContexteDuBonusDeDR = {}, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
+  const matches = (s?: RefDesignee, domaine?: string, milieux?: readonly string[], surReussite?: true) => s != null && refCouvre(s, skill)
+    && !!surReussite === !!contexte.surReussite
+    && (domaine === undefined || domaine === contexte.domaine)
+    && (milieux === undefined || trouveDans(contexte.milieux ?? [], milieux, cat));
   // Objets POSSÉDÉS (Boussole, MDG 14 l.275), hors du port comme `lockpicks`/`isRations` ; un objet qui se porte
   // (`isWearable`) ne vaut que porté (`isHeld`, DSLF 125 l.16) ; un seul exemplaire de chaque fiche compte.
   const comptes = new Set<string>();
@@ -580,7 +583,7 @@ function passifsDeReussite(c: Combatant, cat: Catalogue): PassiveMod[] {
     if (it.trappingId !== undefined) comptes.add(it.trappingId);
     return true;
   });
-  return [
+  const passifs: PassiveMod[] = [
     ...traitPassiveMods(c.traits, cat),
     // Séquelles (`c.traumas`) : leurs ops passives, `kind` = `passiveKind` de la fiche, sinon DÉRIVÉ par
     // `traumaOpKind` — qui ne classe que maxWeaponHands/senseLoss/moveScale et rend `douleur` par défaut,
@@ -597,22 +600,14 @@ function passifsDeReussite(c: Combatant, cat: Catalogue): PassiveMod[] {
       op, label: it.label, ...(it.trappingId ? { src: { category: 'trappings', id: it.trappingId } } : {}),
     }))),
   ];
-}
-
-/** Les lignes que somme `skillDRBonus`, une par passif ou effet qui donne le bonus, au nom de son porteur et liée à sa
- *  fiche. LDB 10 l.19 ; CRB 046 l.17 */
-export function skillDRBonusLines(c: Combatant, skill: RefDesignee, contexte: ContexteDuBonusDeDR = {}, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
-  const matches = (s?: RefDesignee, domaine?: string, milieux?: readonly string[]) => s != null && refCouvre(s, skill)
-    && (domaine === undefined || domaine === contexte.domaine)
-    && (milieux === undefined || trouveDans(contexte.milieux ?? [], milieux, cat));
-  const desPassifs = passifsDeReussite(c, cat).flatMap((m) => {
-    if (m.op.op !== 'skillDRBonus' || !('skill' in m.op) || !matches(m.op.skill, m.op.domaine?.id, m.op.milieux)) return [];
+  const desPassifs = passifs.flatMap((m) => {
+    if (m.op.op !== 'skillDRBonus' || !('skill' in m.op) || !matches(m.op.skill, m.op.domaine?.id, m.op.milieux, m.op.surReussite)) return [];
     const dr = valeurSansTirage(m.op.bonus, c, cat);
     const { label, ref } = passivePartLine(m, dr, cat);
     return dr ? [{ label, dr, famille: 'jet' as const, ref }] : [];
   });
   // Effets ACTIFS temporisés (op `skillDRBonus` exécutée, MDG 09 l.228).
-  const desEffets = effetsAgissants(c).flatMap((e) => (e.drBonus ?? []).flatMap((b) => ('skill' in b && b.bonus && matches(b.skill, b.domaine, b.milieux)
+  const desEffets = effetsAgissants(c).flatMap((e) => (e.drBonus ?? []).flatMap((b) => ('skill' in b && b.bonus && matches(b.skill, b.domaine, b.milieux, b.surReussite)
     ? [{ label: e.label, dr: b.bonus, famille: 'jet' as const, ref: effectRef(e) }] : [])));
   return [...desPassifs, ...desEffets];
 }
@@ -654,14 +649,8 @@ export function offTerrainMoveCap(c: Combatant, cat: Catalogue = catalogueDuProc
 }
 
 /** Malus de DR à TOUS les Tests hors de son terrain (op `offTerrainMod.testDR` — Créature marine :
- *  « tous les Tests qu'elle effectue subissent –2 DR », MDG 16 l.17), gaté par `c.offTerrain`. Σ. Consommé
- *  aux épines de Test : attaque (`applyHit` via les sites `skillDRBonus` de combat.ts), Test générique
- *  (`rollFlowSpecs`), incantation (`castTestTalentDR`). PUR. */
-export function offTerrainTestDR(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return sommeDesModificateursDR(offTerrainTestDRLines(c, cat));
-}
-
-/** Les lignes que somme `offTerrainTestDR`, une par op, au nom du Trait qui la porte et liée à sa fiche. MDG 16 l.17 */
+ *  « tous les Tests qu'elle effectue subissent –2 DR », MDG 16 l.17), gaté par `c.offTerrain`, une ligne par op, au nom du
+ *  Trait qui la porte et liée à sa fiche. PUR. */
 export function offTerrainTestDRLines(c: Combatant, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
   if (!c.offTerrain) return [];
   return traitPassiveMods(c.traits, cat).flatMap((m) => {
@@ -680,29 +669,23 @@ export function offTerrainSuffocates(c: Combatant, cat: Catalogue = catalogueDuP
   return offTerrainOps(c, cat).some((o) => o.suffocates);
 }
 
-/** Somme des bonus de DR aux Tests réussis d'une Caractéristique (`charDRBonusLines`). MDG 09 l.236 */
-export function charDRBonusOf(c: Combatant, char: CharKey | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return char ? sommeDesModificateursDR(charDRBonusLines(c, char, cat)) : 0;
-}
-
-/** Les lignes que somme `charDRBonusOf`, une par passif ou effet actif qui donne le bonus, au nom de son porteur. MDG 09 l.236 */
-function charDRBonusLines(c: Combatant, char: CharKey, cat: Catalogue): LigneDeDR[] {
-  const desPassifs = passifsDeReussite(c, cat).flatMap((m) => {
-    if (m.op.op !== 'charDRBonus' || m.op.characteristic !== char) return [];
+/** Les lignes de DR aux Tests d'une CARACTÉRISTIQUE (op `charDRBonus` — chanson « Camarades
+ *  d'équipage » : +1 DR aux Tests de Sociabilité, MDG 09 l.236) : passifs de trait, jauges, auras et effets actifs, hors
+ *  `testBrut` (`drDesTestsBruts`) ; `surReussite` lit les bonus d'un Test réussi, sinon ceux de toute issue. */
+export function charDRBonusOf(c: Combatant, char: CharKey | undefined, cat: Catalogue = catalogueDuProcessus(), surReussite = false): LigneDeDR[] {
+  if (!char) return [];
+  const passifs = [
+    ...traitPassiveMods(c.traits, cat), ...passifsDesJaugesDuPersonnage(c, cat),
+    ...(c.passifsProjetes ?? []).map((m): PassiveMod => (m.src ? m : { ...m, label: t('cond.natureAura') })),
+  ].flatMap((m) => {
+    if (m.op.op !== 'charDRBonus' || m.op.testBrut || m.op.characteristic !== char || !!m.op.surReussite !== surReussite) return [];
     const dr = valeurSansTirage(m.op.bonus, c, cat);
     const { label, ref } = passivePartLine(m, dr, cat);
     return dr ? [{ label, dr, famille: 'jet' as const, ref }] : [];
   });
-  const desEffets = effetsAgissants(c).flatMap((e) => (e.drBonus ?? []).flatMap((b) => ('characteristic' in b && !b.testBrut && b.characteristic === char && b.bonus
+  const effets = effetsAgissants(c).flatMap((e) => (e.drBonus ?? []).flatMap((b) => ('characteristic' in b && b.bonus && !b.testBrut && b.characteristic === char && !!b.surReussite === surReussite
     ? [{ label: e.label, dr: b.bonus, famille: 'jet' as const, ref: effectRef(e) }] : [])));
-  return [...desPassifs, ...desEffets];
-}
-
-/** Les DR que les passifs et les effets de `c` ajoutent à sa seule réussite au Test `test`, par sa Compétence
- *  (`skillDRBonusLines`) et par sa Caractéristique, chacun à son nom. LDB 10 l.19 ; MDG 09 l.232-236 */
-export function drDesReussites(c: Combatant, test: TestDesigne, contexte: ContexteDuBonusDeDR, cat: Catalogue): LigneDeDR[] {
-  const char = effectiveSkillCharKey(c, test, undefined, cat);
-  return [...(test.skill ? skillDRBonusLines(c, test.skill, contexte, cat) : []), ...(char ? charDRBonusLines(c, char, cat) : [])];
+  return [...passifs, ...effets];
 }
 
 /** Les lignes de l'op `incomingAttackMod` des États, des traits et des effets actifs de `cible` que reçoit
@@ -3235,14 +3218,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       // +DR temporisé à une Compétence / une Caractéristique (chansons de marin, MDG 09 l.228/236) :
-      // porté par `ActiveEffect.drBonus`, lu par `skillDRBonus`/`charDRBonusOf` sur un Test RÉUSSI.
+      // porté par `ActiveEffect.drBonus`, lu par `skillDRBonusLines`/`charDRBonusOf`.
       case 'skillDRBonus': {
         const duree: Duration = 'pourLaProchaineAventure' in o && o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
         const bonus = formuleDuCtx(o.bonus, sujets, ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0, duration: duree,
-          drBonus: [{ skill: o.skill ? structuredClone(o.skill) : undefined, ...('domaine' in o && o.domaine ? { domaine: o.domaine.id } : {}), ...('milieux' in o && o.milieux ? { milieux: [...o.milieux] } : {}), bonus }],
+          drBonus: [{ skill: o.skill ? structuredClone(o.skill) : undefined, ...('domaine' in o && o.domaine ? { domaine: o.domaine.id } : {}), ...('milieux' in o && o.milieux ? { milieux: [...o.milieux] } : {}), ...('surReussite' in o && o.surReussite ? { surReussite: true } : {}), bonus }],
         });
         appliquer({ ...sansDuree(o), bonus }, duree);
         break;
@@ -3253,7 +3236,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0, duration: duree,
-          drBonus: [{ characteristic: o.characteristic, bonus, ...(o.testBrut ? { testBrut: true } : {}) }],
+          drBonus: [{ characteristic: o.characteristic, bonus, ...(o.testBrut ? { testBrut: true } : {}), ...(o.surReussite ? { surReussite: true } : {}) }],
         });
         appliquer({ ...sansDuree(o), bonus }, duree);
         break;

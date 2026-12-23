@@ -224,7 +224,7 @@ describe('Localisation au 5e (CRB 036 l.19)', () => {
     ouvrirLeBanc({ catalogue: CAT_5E });
     const avant = poserLeModulateurDesJets((_jet, roll) => ({ roll: reverseRoll(roll), dr: 0, solde: 1 }));
     try {
-      const attaque = jeterLAttaque(JET_DE_TEST, 71, cibleDuJetDeCombat(45, 'intermediaire', 0, p5()), 45, heros('D'), 'melee', { sources: [] }, CAT_5E);
+      const attaque = jeterLAttaque(JET_DE_TEST, 71, cibleDuJetDeCombat(45, 'intermediaire', 0, p5()), 45, heros('D'), 'melee', [], CAT_5E);
       expect(issue(attaque)).toEqual({ success: true, sl: 3 });
       expect([attaque.roll, reverseRoll(attaque.roll)]).toEqual([17, 71]);
     } finally {
@@ -236,7 +236,7 @@ describe('Localisation au 5e (CRB 036 l.19)', () => {
     ouvrirLeBanc({ catalogue: CAT_5E });
     const avant = poserLeModulateurDesJets((_jet, roll) => ({ roll: reverseRoll(roll), dr: 1, solde: 2 }));
     try {
-      const attaque = jeterLAttaque(JET_DE_TEST, 71, cibleDuJetDeCombat(45, 'intermediaire', 0, p5()), 45, heros('D'), 'melee', { sources: [] }, CAT_5E);
+      const attaque = jeterLAttaque(JET_DE_TEST, 71, cibleDuJetDeCombat(45, 'intermediaire', 0, p5()), 45, heros('D'), 'melee', [], CAT_5E);
       expect({ ...issue(attaque), roll: attaque.roll, drDAvantage: attaque.drDAvantage }).toEqual({ success: true, sl: 4, roll: 17, drDAvantage: 1 });
     } finally {
       poserLeModulateurDesJets(avant);
