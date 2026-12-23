@@ -364,7 +364,7 @@ function listeAFiltrer(s: SessionDuCompendium): { offertes: CategorieOfferte[]; 
     .filter((r) => r.entrees.length);
   const declarees = offertes.flatMap((o) => o.categorie.facets ?? []);
   const facettes = declarees.filter((f, k) => declarees.findIndex((g) => g.key === f.key) === k
-    && declarees.every((g) => g.key !== f.key || g.label === f.label));
+    && declarees.every((g) => g.key !== f.key || g.nom === f.nom));
   return { offertes, facettes };
 }
 

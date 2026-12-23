@@ -321,8 +321,8 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const espace = etape?.reveal?.kind;
   if (espace && corps.some((e) => e.id.startsWith(`${espace}/effet/`))) return rendre(critique(etat, p, corps, espace));
   if (corps.some((e) => e.type === 'jet')) {
-    const lus = jets(etat, p, corps), tire = lus.some((e) => e.id === 'table' || e.id === 'tirage');
-    if (!situe || !tire) return rendre(lus);
+    const lus = jets(etat, p, corps), poses = places(lus);
+    if (!situe || !(poses.has('table') || poses.has('tirage'))) return rendre(lus);
     // Le tirage occupe le large : son étape se dit sous qui le tire.
     return { ...rendre(lus.map((e) => (e.type === 'entite' && e.id.startsWith('heros/') && !places(e.elements).has('motif') ? { ...e, elements: [ligne('motif', fenetre.etape!), ...e.elements] } : e))), 'fenetre.etape': [] };
   }

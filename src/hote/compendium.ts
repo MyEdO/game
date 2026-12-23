@@ -321,7 +321,7 @@ export function zonesDuCompendium(s: SessionDuCompendium, { branches }: { branch
     'compendium.categories': categoriesDuCompendium(s),
     'compendium.recherche': [
       formulaireDeTexte('recherche', t('ecran.compendium.rechercher'), 'recherche', 'terme', s.recherche),
-      ...facettesOffertes(s).map(({ facet, values }) => choix(`facette/${facet.key}`, facet.label, [...values].sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, 'fr'))
+      ...facettesOffertes(s).map(({ facet, values }) => choix(`facette/${facet.key}`, t(facet.nom), [...values].sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, 'fr'))
         .map((v) => ({ ...bouton(v.value, v.value, jeu({ geste: 'facette', cle: facet.key, valeur: v.value }), (s.facettes[facet.key] ?? []).includes(v.value)), detail: String(v.count) })), 'liste')),
     ],
     'compendium.liste': listeDuCompendium(s),

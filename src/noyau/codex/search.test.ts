@@ -11,8 +11,8 @@ describe('Codex — facettes', () => {
       { id: 'dotern', label: 'Dötern' },
     ];
     const facets: CodexFacet[] = [
-      { key: 'book', label: 'Livre', valueOf: (i) => i.source?.book },
-      { key: 'group', label: 'Groupe', valueOf: (i) => i.group },
+      { key: 'book', nom: 'codex.fiche.livre', valueOf: (i) => i.source?.book },
+      { key: 'group', nom: 'codex.fiche.groupe', valueOf: (i) => i.group },
     ];
     expect(filterItems(items, '', facets, {})).toHaveLength(4); // aucune facette active = tout passe
     expect(filterItems(items, '', facets, { book: ['LDB'] }).map((i) => i.label)).toEqual(['Averland', 'Carroburg']);
@@ -22,7 +22,7 @@ describe('Codex — facettes', () => {
   });
 
   it('facetValues dérive les valeurs des items (comptées, triées FR)', () => {
-    const facet: CodexFacet = { key: 'book', label: 'Livre', valueOf: (i) => i.source?.book };
+    const facet: CodexFacet = { key: 'book', nom: 'codex.fiche.livre', valueOf: (i) => i.source?.book };
     const items: CodexItem[] = [
       { id: 'a', label: 'A', source: { book: 'LDB', page: 1 } },
       { id: 'b', label: 'B', source: { book: 'ADE', page: 1 } },
@@ -43,8 +43,8 @@ describe('Codex — facettes', () => {
       { id: 'd', label: 'Delberz', source: { book: 'LDB', page: 3 }, group: 'G2' },
     ];
     const facets: CodexFacet[] = [
-      { key: 'book', label: 'Livre', valueOf: (i) => i.source?.book },
-      { key: 'group', label: 'Groupe', valueOf: (i) => i.group },
+      { key: 'book', nom: 'codex.fiche.livre', valueOf: (i) => i.source?.book },
+      { key: 'group', nom: 'codex.fiche.groupe', valueOf: (i) => i.group },
     ];
     const lignes = (term: string, sel: Record<string, string[]>) => facetRows(items, term, facets, sel).map((r) => [r.facet.key, r.values]);
     expect(lignes('', {})).toEqual([

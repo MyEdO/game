@@ -103,6 +103,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       expect(fonder.disabled).toBe(false);
       fonder.click();
       expect($('.services')?.textContent).toContain('Service de coursiers');
+      clic('[data-service=journal]');
       clic('[data-observer]');
       expect($('.monde')?.hidden).toBe(false);
       expect($('.cartouche .etiquette')?.textContent).toBe('Tour 1');
@@ -114,6 +115,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       clic('[data-jouer-ici]');
       clic('[data-reprendre]');
       expect($('[data-service=administration]')).toBeTruthy();
+      clic('[data-service=journal]');
       clic('[data-observer]');
       page.remove();
     }, 120000);
