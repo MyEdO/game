@@ -97,6 +97,7 @@ import {
   etapesDuJour,
   maxHoursPerDay,
   refusDuTrajet,
+  vitesseAPied,
   seuilDEtape,
   travelArrivalCare,
   type DevisDeTrajet,
@@ -349,9 +350,8 @@ const preneusesAuLieu = (s: Jeu, lieu: IdDeLieu): Compagnie[] =>
  *  MyEdO/game#6501 ; MyEdO/game#7129 ; MyEdO/game#7191 */
 function hostileAuLieu(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'>, lieu: IdDeLieu): boolean {
   const tenant = tenantDe(s, { lieu });
-  const reclamee = reclame(s);
   return (tenant !== null && 'faction' in tenant && ennemis({ attitudes: s.attitudes, cat: catalogueDu(s) }, faction, tenant.faction.id))
-    || s.compagnies.some((c) => c.position?.lieu === lieu && reclamee(faction, c.id));
+    || s.compagnies.some((c) => c.position?.lieu === lieu && reclame(s)(faction, c.id));
 }
 
 /** Le lieu `lieu` est-il à prendre pour la faction `faction` : sans tenant (`tenantDe`), ou hostile à elle
@@ -369,21 +369,21 @@ function aPrendre(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'> 
 /** Le refus de la marche de la compagnie `id` par la route `route` depuis `lieu` au mode `mode`, à l'allure
  *  `heuresParJour` : le verdict du trajet (`refusDuTrajet`), passage payé compris ; `null` : elle marche. Verdict UNIQUE
  *  de la marche, de l'offre d'ordres, du refus d'`ordonner`, de la résolution du tour et du Dijkstra de l'IA. PUR. */
-const refusDeLaMarche = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, mode: TravelMode, heuresParJour?: number): RaisonDuRefus | null =>
-  refusDuTrajet(s, { compagnie: id }, route, lieu, mode, { hoursPerDay: heuresParJour });
+const refusDeLaMarche = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, mode: TravelMode, heuresParJour?: number, aPied?: number): RaisonDuRefus | null =>
+  refusDuTrajet(s, { compagnie: id }, route, lieu, mode, { hoursPerDay: heuresParJour }, aPied);
 
 /** Les modes où la compagnie `id` peut voyager par la route `route` depuis `lieu`, à l'allure `heuresParJour` : chaque
  *  mode de la route puis la selle, hors mer (plan § 3.14), que sa marche admet (`refusDeLaMarche`) ; dans cet ordre.
  *  Plan § 3.18 ; PUR. */
-function modesDeLaCompagnie(s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, heuresParJour?: number): TravelMode[] {
+function modesDeLaCompagnie(s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, heuresParJour?: number, aPied?: number): TravelMode[] {
   const candidats = [...new Set<TravelMode>([...route.modes, 'monture'])].filter((m) => m !== 'mer');
-  return candidats.filter((m) => refusDeLaMarche(s, id, route, lieu, m, heuresParJour) === null);
+  return candidats.filter((m) => refusDeLaMarche(s, id, route, lieu, m, heuresParJour, aPied) === null);
 }
 
 /** Les routes du lieu `lieu` que la compagnie `id` connaît (`routesConnues`), ouvertes à elle par au moins un mode
- *  (`modesDeLaCompagnie`). MyEdO/game#7023 */
-const routesOuvertes = (s: Jeu, id: IdDeCompagnie, lieu: IdDeLieu): MapRoute[] =>
-  (s.worldMap ? routesConnues(s.worldMap, lieu, conditionCtxDe(s, id)) : []).filter((r) => modesDeLaCompagnie(s, id, r, lieu).length > 0);
+ *  (`modesDeLaCompagnie`), à sa vitesse à pied `aPied` (`vitesseAPied`). MyEdO/game#7023 */
+const routesOuvertes = (s: Jeu, id: IdDeCompagnie, lieu: IdDeLieu, aPied: number = vitesseAPied(s, { compagnie: id })): MapRoute[] =>
+  (s.worldMap ? routesConnues(s.worldMap, lieu, conditionCtxDe(s, id)) : []).filter((r) => modesDeLaCompagnie(s, id, r, lieu, undefined, aPied).length > 0);
 
 /** Le devis du voyage de la compagnie `id` par la route `route` depuis `lieu` au mode `mode`, à l'allure `heuresParJour` :
  *  le devis du trajet de la compagnie (`devisDeTrajet`). */
@@ -767,8 +767,15 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
   if (!ordres) return tenir();
   const expedition = c!.pilotage!.expedition;
   const visitee = expedition?.visitee === true;
+  const aPied = vitesseAPied(s, { compagnie: id });
+  const arcsLus = new Map<IdDeLieu, ReturnType<typeof arcsDesRoutes>>();
+  const arcs = (l: IdDeLieu) => {
+    const lus = arcsLus.get(l) ?? arcsDesRoutes(routesOuvertes(s, id, l, aPied), l, (r) => r.km);
+    arcsLus.set(l, lus);
+    return lus;
+  };
   const chemins = (evites?: ReadonlySet<IdDeLieu>) => {
-    const { distance, premierPas } = distancesDepuis(depart, (l) => arcsDesRoutes(routesOuvertes(s, id, l), l, (r) => r.km), evites);
+    const { distance, premierPas } = distancesDepuis(depart, arcs, evites);
     return { distance, premierPas, lieux: [...distance.keys()].filter((l) => !(c!.vaincue && l === depart) && !(visitee && l === expedition!.site)).sort() };
   };
   type Chemins = ReturnType<typeof chemins>;
