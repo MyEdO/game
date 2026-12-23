@@ -22,7 +22,7 @@
  * succès ») et annoncée est celle de la RANGÉE du flux (`EvaluationDeRangee` : ré-opposition, +DR), la
  * même que celle qu'elle écrit.
  */
-import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, JetonDInversion, ReverseQuery, SensDuJeton } from './types';
+import type { ActiveEffect, CharKey, Combatant, JetonDInversion, ReverseQuery, SensDuJeton } from './types';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import { bumpSL, evaluateTest, moduleParLeSolde, reverseRoll, type Cible, type TestResult } from './tests';
 import { getTestPolicy, type TestPolicy } from './testPolicy';
@@ -30,7 +30,7 @@ import { talentReverseFailed } from './combatFeatures/dispatch';
 import { isColdBlooded } from './traits/dispatch';
 import { estDistrait } from './effetsActifs';
 import { effectiveSkillCharKey } from './skills';
-import { desavantageDesEtats, finDEffet, isMovementSkill, removeActiveEffects } from './conditions';
+import { contexteCouvre, desavantageDesEtats, finDEffet, isMovementSkill, removeActiveEffects } from './conditions';
 import type { Applique } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, regleDElanJoue } from './elan';
@@ -59,15 +59,6 @@ function naturel(roll: number, cible: Cible, policy: TestPolicy): TestResult {
 /** Caractéristique du Test `q` pour `c` : celle de sa Compétence, sinon la Caractéristique testée. */
 function caracDuTest(c: Combatant, q: ReverseQuery, cat: Catalogue): CharKey | undefined {
   return q.skill ? effectiveSkillCharKey(c, { skill: q.skill }, undefined, cat) : q.characteristic;
-}
-
-/** Contexte PLUS LARGE qu'un contexte inclut : un amateur de théâtre est un amateur d'art (décision de
- *  règle ACE 12 l.60-62 ; 2026-11-03). */
-const CONTEXTE_INCLUS_DANS: Partial<Record<ContexteDeTest, ContexteDeTest>> = { amateurDeTheatre: 'amateurDArt' };
-
-/** Le contexte d'un jeton couvre-t-il celui du Test ? */
-function contexteCouvre(jeton: ContexteDeTest, test: ContexteDeTest | undefined): boolean {
-  return test != null && (jeton === test || CONTEXTE_INCLUS_DANS[test] === jeton);
 }
 
 /** Un jeton d'inversion couvre-t-il le Test `q` de `c` ? Aucun hors d'une aventure (LDB 23 l.209/218 :

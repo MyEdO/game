@@ -98,7 +98,7 @@ import { profilDuPorteur } from './statblock';
 import { cibleSansVue, drDePrise } from './sequellesDuTest';
 import { perteDeLaMainPrincipale } from './bras';
 import { sansEsquive } from './jambes';
-import { traumaDodgePenaltyParts, amputationCombatPenalty, passiveTestModParts, passivePartLine } from './trauma';
+import { traumaDodgePenaltyParts, amputationCombatPenalty, passiveSkillParts, passiveTestModParts, passivePartLine } from './trauma';
 import type { GameOp } from './ops';
 import type { CreatureAttack } from './creatureAttacks';
 import { porteHorsDeSaTaille } from './wearPenalty';
@@ -349,8 +349,9 @@ export function combatBaseValue(c: Combatant, kind: 'melee' | 'distance', weapon
 }
 
 /**
- * Modificateurs FONDUS dans la valeur de combat, en SOMME : mods de Test char-QUALIFIÉS d'effets
- * ACTIFS (`activeCharTestModParts`). Ils vivent DANS la valeur et ne transitent JAMAIS par `combineMods`
+ * Modificateurs FONDUS dans la valeur de combat, en SOMME : `skillMod` de la Compétence d'arme jetée
+ * (`passiveSkillParts`, VDM 12 l.796-906) et mods de Test char-QUALIFIÉS (`passiveTestModParts`,
+ * `activeCharTestModParts`). Ils vivent DANS la valeur et ne transitent JAMAIS par `combineMods`
  * (plafond « Combiner les Difficultés », LDB 14 l.91-96) — les y verser les amputerait à −30.
  * #193 : pénalité de récupération « Tests effectués avec ce bras » (Épaule luxée, LDB/AA) — scopée à
  * l'arme tenue dans CETTE main (`weaponHand`), jamais l'autre. Inerte si `weapon` absent (créature sans
@@ -367,8 +368,9 @@ export function combatValueModParts(c: Combatant, kind: 'melee' | 'distance', we
   if (weapon?.resolveChar) return []; // carac BRUTE (ADE II 8 l.233) : aucun mod de Test char-qualifié
   const charKey = kind === 'melee' ? 'capacite-de-combat' : 'capacite-de-tir';
   return [
-    ...passiveTestModParts(c, charKey, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
-    ...activeCharTestModParts(c, charKey, { weaponHand: weapon?.hand }),
+    ...passiveSkillParts(c, attackTestOf(c, weapon, kind, { cat }).skill, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat)),
+    ...passiveTestModParts(c, charKey, {}, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
+    ...activeCharTestModParts(c, charKey, { weaponHand: weapon?.hand }, cat),
   ];
 }
 
@@ -495,8 +497,8 @@ export function defenseValueModParts(c: Combatant, mode: DefenseMode, weapon: We
   if (mode === 'parade') return combatValueModParts(c, 'melee', weapon ?? defaultParryWeapon(c, cat), cat);
   return [
     ...traumaDodgePenaltyParts(c, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat)),
-    ...passiveTestModParts(c, 'agilite', cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
-    ...activeCharTestModParts(c, 'agilite', { movement: true }),
+    ...passiveTestModParts(c, 'agilite', {}, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
+    ...activeCharTestModParts(c, 'agilite', { movement: true }, cat),
   ].filter((l) => l.value !== 0);
 }
 
@@ -1024,7 +1026,7 @@ export function attackModifiers(
   // Main secondaire (LDB 14 l.78 ; CRB 036 l.170) ; Ambidextre la réduit via le registre combatFeatures.
   if (weapon.hand === 'secondaire') verser(out, penaliteDeMainSecondaire(attacker, cat, opts.kind));
   // AA 08 l.236 : la retenue du gantelet compte au DR quand sa rangée en vigueur est de DR.
-  if (!weapon.resolveChar) out.modsDR.push(...activeCharTestDRParts(attacker, opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', { weaponHand: weapon.hand, deuxMains: weapon.hands === 2 }));
+  if (!weapon.resolveChar) out.modsDR.push(...activeCharTestDRParts(attacker, opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', { weaponHand: weapon.hand, deuxMains: weapon.hands === 2 }, cat));
   // Météo « Tests physiques » (EDOC 8 l.82, #341) : CANAL UNIQUE — le Test d'attaque est physique
   // (Corps à corps = CC, Projectiles = CT). Lu depuis `attacker.envWeather` (posé à l'ouverture du combat).
   out.mods.push(...weatherTestMods(attacker.envWeather, opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', cat));
@@ -1157,7 +1159,7 @@ export function defenseModifiers(
     if (amp) out.mods.push({ label: 'Amputation', value: amp, famille: 'jet', ref: RULE_REF.amputation });
     // AA 08 l.236
     if (parante) out.modsDR.push(...drDePrise(defender, parante));
-    if (!parante?.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante?.hand, deuxMains: parante?.hands === 2 }));
+    if (!parante?.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante?.hand, deuxMains: parante?.hands === 2 }, cat));
   }
   if (mode !== 'social' && defender.dualStrikeDefensePenalty) out.mods.push({ label: 'Maniement deux armes', value: defender.dualStrikeDefensePenalty, famille: 'jet', ref: RULE_REF['combat-deux-armes'] }); // LDB 10 l.773
   out.mods.push(...weatherTestMods(defender.envWeather, defenseTestChar(mode), cat)); // EDOC 8 l.82

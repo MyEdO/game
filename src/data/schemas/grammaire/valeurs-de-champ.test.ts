@@ -312,6 +312,8 @@ const NOMMES = [
   'selfWound|weaponDamageActLast|actionPenalty|loseMovement|loseAction|trauma|hitAlly|misfire',
   'weapon|ammo|armour|inventory',
   'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement',
+  // `sousTypeDOptionSchema` (#6196) : le sous-type des Qualités qu'une option de `choix` tirée du catalogue propose.
+  'arme|objet',
   'ailleurs|perdu',
   'allie|ennemi',
   // `attitudeSchema` (`grammaire/faction.ts`) : le cran d'une faction envers une autre, MyEdO/game#7191.
@@ -338,7 +340,7 @@ const NOMMES = [
   'premier|courant|extreme',
   // `modDuLieu` d'une table (#7420) : le trait du lieu qu'ajoute son jet. DSLF 084 l.13-22
   'presenceDuGuet',
-  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|amateurDArt|amateurDeTheatre',
+  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|detailPrecis|equipage|apaiserLEquipage|endormissement|amateurDArt|amateurDeTheatre',
   // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680
   'avantage|unites|dispense',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.

@@ -18396,7 +18396,12 @@
             "type": "giveTrapping",
             "objet": {
              "id": "grimoire"
-            }
+            },
+            "sortsEcrits": [
+             "eblouissant",
+             "la-lance-d-ambre",
+             "serres-d-ambre"
+            ]
            }
           },
           {

@@ -317,7 +317,7 @@ import { ev, journaliser, type CombatEvent } from './combatLog';
 import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
 import { metaDesVoyageurs, voyageursDuHeros } from './voyageursDuTrajet';
 import { t } from '../i18n';
-import { offreDesOptions, optionPrise, optionsOuvertes, ouiOuNon, type OptionDuNoeud, type OptionPortee } from './choixDeFlow';
+import { choixDeploye, offreDesOptions, optionPrise, optionsOuvertes, ouiOuNon, type OptionDuNoeud, type OptionPortee } from './choixDeFlow';
 import { composerLeJet, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { flowStakeRef } from '../data';
@@ -1377,7 +1377,7 @@ export function effectTargets(s: Jeu, target: 'groupe' | 'heros', heroId?: strin
 
 /**
  * VOCABULAIRE DE CIBLAGE d'un Effet de SCÈNE : une scène vise le GROUPE, UN héros désigné par son
- * `heroId` (`on` absent = `party`), ou le NAVIRE de campagne (`noyau/navireOps.ts`). `target`/`caster` sont ceux du DÉCLENCHÉ — cible et lanceur résolus
+ * `heroId` (`on` absent = `groupe`), ou le NAVIRE de campagne (`noyau/navireOps.ts`). `target`/`caster` sont ceux du DÉCLENCHÉ — cible et lanceur résolus
  * par sa porte (`routeTriggeredTest`, `combat/triggeredTest.ts`) —, que le marcheur de scène ne connaît
  * pas. SOURCE UNIQUE de la LEVÉE du handler `ops`, de sa VALIDATION (`refs`, lue par `validateScene`)
  * et de l'entrée `scene` de `CIBLES_PAR_RACINE`.
@@ -1447,10 +1447,10 @@ export const CIBLES_PAR_RACINE = {
 export type RacineDEffet = keyof typeof CIBLES_PAR_RACINE;
 export type RacineDeCatalogue = Exclude<RacineDEffet, 'scene'>;
 
-/** `on` (défaut `party`) appartient-il au vocabulaire de scène ? Garde de type : le handler narrowe
+/** `on` (défaut `groupe`) appartient-il au vocabulaire de scène ? Garde de type : le handler narrowe
  *  dessus avant d'appeler `env.targets`. */
 export function estCibleDeScene(on: EffectOp['on']): on is Exclude<CibleDEffetDeScene, 'role' | 'volontaires'> | CibleDeRole | CibleDeVolontaires {
-  return CIBLES_D_EFFET_DE_SCENE.some((c) => c.on === (genreDeCible(on) ?? 'party'));
+  return CIBLES_D_EFFET_DE_SCENE.some((c) => c.on === (genreDeCible(on) ?? 'groupe'));
 }
 
 /** La cotisation que l'op du monde `o` sollicite. MyEdO/game#5251 */
@@ -1564,7 +1564,7 @@ const MALADIE_DE_L_EQUIPAGE = 'maladieDeLEquipage';
 export function messageCibleHorsScene(e: { label?: string; on?: EffectOp['on'] }, on: string): string {
   return `Effet ${e.label ? `« ${e.label} » ` : ''}à « on: ${on} » : ce vocabulaire est celui d'un effet DÉCLENCHÉ `
     + '(cible et lanceur résolus par sa porte, `routeTriggeredTest`), que le marcheur de scène ne connaît pas. '
-    + 'Une scène vise `party`, `hero` (+ `heroId`), `navire`, `membreAuHasard`, les `participants` (branche d’un Test), un rôle d’équipage (`{ role }`) ou des volontaires (`{ volontaires }`).';
+    + 'Une scène vise `groupe`, `heros` (+ `heroId`), `navire`, `membreAuHasard`, les `participants` (branche d’un Test), un rôle d’équipage (`{ role }`) ou des volontaires (`{ volontaires }`).';
 }
 
 /** Les cibles de scène que lit `ContexteDuMonde.heros` sans les rabattre sur le groupe (les participants y sont cuits en héros). */
@@ -1948,7 +1948,9 @@ const refusDuBienALaisser = (f: Flow | undefined, decideur: Combatant, cat: Cata
  * à chaque investisseur vivant de l'Entreprise du porteur, héros placé (`herosPlaces`), qui participe à l'interlude
  * ouvert (`perHero`), dans l'ordre des héros placés. ADE3 09 l.139
  */
-function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: 'choix' }>, label: string, cc: ConditionCtx, porteur?: PorteurDuFlow, issue?: IssueDeTest): boolean {
+function ouvrirLeChoixDuFlow(get: Get, set: SetFn, choix: Extract<Flow, { kind: 'choix' }>, label: string, cc: ConditionCtx, porteur?: PorteurDuFlow, issue?: IssueDeTest): boolean {
+  const decideur = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
+  const node = choixDeploye(choix, decideur, get().catalogue);
   if (node.unanime) {
     const s = get();
     const ref = porteur && entrepriseDuHeros(s, porteur.heroId);
@@ -1959,7 +1961,6 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
       ...(porteur !== undefined ? { flowPorteur: porteur } : {}),
     }, node.options, label, node.icon, issue);
   }
-  const decideur = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
   if (!decideur) return false;
   const { catalogue } = get();
   const derniere = optionDOffice(node.options);
@@ -2142,7 +2143,7 @@ export interface EffectEnv {
   porteurId?: string;
   /** L'Activité d'interlude qui joue ce lot (`PorteurDuFlow.activite`). LDB 23 l.5 */
   activite?: PorteurDuFlow['activite'];
-  /** Cibles d'un effet `party`/`hero` (héros vivants concernés, bon ensemble) — `effectTargets`. */
+  /** Cibles d'un effet `groupe`/`heros` (héros vivants concernés, bon ensemble) — `effectTargets`. */
   targets(on: 'groupe' | 'heros', heroId?: string): Combatant[];
   /**
    * Héros choisi, lu là où le jeu le lit : chaque membre du groupe du Flow (`effectifDuFlow`) pris dans la file de combat en
@@ -2780,7 +2781,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const price = e.price && { gold: e.price.gold ?? 0, silver: e.price.silver ?? 0, brass: e.price.brass ?? 0 };
       const it = itemFromGive(
         { ...e, trappingId: e.objet?.id, price }, etat.forgerUnId, undefined, objetDuNarratif(etat.campaignNarratif, cat),
-        destinataire ? contexteDeNaissanceDObjet(destinataire, cat) : undefined, cat,
+        destinataire ? contexteDeNaissanceDObjet(destinataire, cat, battleRng()) : undefined, cat,
       );
       // Butin magique : qualités ajoutées, objet non identifié, aura connue. ADE II 04 l.43-52 ; LDB 10 l.336
       if (e.identified === false) it.identified = false;
@@ -2908,7 +2909,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refusDOuverture: (e, s) => refusSansCible(effectTargets(s, 'heros', e.heroId)),
     apply: (e, env) => {
       // Faveur de départ de campagne ou octroi narratif (#509) — cible : héros désigné, sinon le
-      // premier héros vivant (`env.targets` : même défaut que les autres Effets `hero`).
+      // premier héros vivant (`env.targets` : même défaut que les autres Effets `heros`).
       const hero = env.targets('heros', e.heroId)[0];
       if (hero) env.get().accorderLaFaveur(hero.id, e.level, e.owedTo, garanti(e.desc, e.owedTo, 'texte de la Faveur matérialisé'), 'due');
     },
@@ -2942,7 +2943,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refusDOuverture: (e, s, porteurId) => refusDesOps(s, e, porteurId),
     apply: (feuilleAuthoree, env) => {
       // EffectOp : applique les GameOps (vocabulaire mécanique des sorts) à la cible de SCÈNE
-      // (`party`/`hero`, défaut `party`). `applyLeafOps` = SOURCE UNIQUE : contexte de FEUILLE
+      // (`groupe`/`heros`, défaut `groupe`). `applyLeafOps` = SOURCE UNIQUE : contexte de FEUILLE
       // (untilTime/label bakés par un consommable — la branche d'un `test` suspendu garde sa durée)
       // + programmation des ops `delayed`.
       const on = feuilleAuthoree.on ?? 'groupe';

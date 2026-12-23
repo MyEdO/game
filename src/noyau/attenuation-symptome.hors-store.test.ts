@@ -111,7 +111,7 @@ describe('l’atténuation dure une JOURNÉE, puis l’échelon revient (LDB 20 
     projeterLesEtats(h, []);
     h.diseases![0].symptoms = [{ symptomId: 'convulsions', severity: 'moderee' }];
     banc.setState({ mode: 'exploration', party: [h], gameTime: 0, catalogue } as never);
-    const penalites = (c: Combatant) => passiveTestModParts(c, 'endurance', catalogue)
+    const penalites = (c: Combatant) => passiveTestModParts(c, 'endurance', {}, catalogue)
       .flatMap((m) => m.op.op === 'testMod' ? [m.op.amount] : []);
 
     expect(penalites(h)).toEqual([-20]);

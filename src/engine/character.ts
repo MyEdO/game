@@ -22,6 +22,7 @@ import { ELAN_NUL } from './elan';
 import { RNG, rollDice, fluxDerive, tirerUn } from './dice';
 import { findTableEntry } from './tables';
 import { garanti } from '../lib/garanti';
+import { ecrireLesGrimoires } from './grimoire';
 import { armuresRapides, attacherLaMutation, contexteDeNaissanceDObjet, recomputeLoadout, emptyArmour } from './items';
 import { doterLePorteur } from './bourse';
 import { groupsFor } from './groups';
@@ -804,6 +805,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   const appris = r.spells.filter((id) => !(hero.spells ?? []).includes(id));
   if (appris.length) hero.spells = [...(hero.spells ?? []), ...appris];
 
+  ecrireLesGrimoires(hero, cat);
   recomputeLoadout(hero, cat); // dérive weapons/armure/encombrement ; auto-génère le loadout par défaut (Mêlée/Distance)
   // LDB 85 l.245 ; #6003
   const mutation = mutationsAtSpawn(variante, cat)[0]?.mutationId;

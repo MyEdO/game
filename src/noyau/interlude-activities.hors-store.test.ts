@@ -132,7 +132,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(made).toBeTruthy();
   });
 
-  it('Rituel : `openRitualFocus` engage puis `resolveFocus` cumule le DR jusqu’au NI réduit de moitié, puis clôt (VDM 02 l.777) — Activité `blocked` au catalogue (#879), mécanisme exercé DIRECTEMENT (openRitualFocus + jetLancer@activite/jetValider@activite, hors de la porte fermée au joueur)', () => {
+  it('Rituel : `openRitualFocus` engage puis `appliquerLaFocalisation` cumule le DR jusqu’au NI réduit de moitié, puis clôt (VDM 02 l.777) — Activité `blocked` au catalogue (#879), mécanisme exercé DIRECTEMENT (openRitualFocus + jetLancer@activite/jetValider@activite, hors de la porte fermée au joueur)', () => {
     const h = hero();
     h.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 10 });
     h.spells = ['graver-une-pierre-d-ogham']; // NI 50, aucun Domaine requis (`domains: []`)
@@ -156,13 +156,13 @@ describe('Activités d’interlude (LDB 23)', () => {
         ...r!, label: `Accomplir un Rituel — ${r!.label}`,
       } as PendingActivity,
     });
-    // Seed choisi pour que le PROCHAIN jet (`battleRng()`, consommé une fois par `resolveFocus`) soit
+    // Seed choisi pour que le PROCHAIN jet (`battleRng()`, consommé une fois par le Round) soit
     // un échec net (marge ≥ 15) — preuve indépendante de l'aléa par défaut du fichier (seed 13).
     const effTarget = focus().value + modificateurDeDifficulte('intermediaire', '4e');
     let seed = 1;
     while (makeRNG(seed).int(1, 100) - effTarget < 15) seed++;
     seedBattleRng(seed);
-    banc.getState().jetLancer('activite'); // exerce `resolveFocus` réel (branche `p.ritualSpell`, rollFlowSpecs.ts)
+    banc.getState().jetLancer('activite'); // le jet réel (`lireDeDActivite`, rollFlowSpecs.ts)
     const pa = banc.getState().pendingActivity!;
     expect(pa.success).toBe(false);
     // Un Round raté d'un Test étendu cumule son DR NÉGATIF (LDB 12 l.174) : le Rituel l'emporte au cumul.
@@ -172,7 +172,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(pa.sl).toBe(withCastTestDRMods(hero(), 'focalisation', generic, { spell: findSpellById('graver-une-pierre-d-ogham')!, env: {} }).sl);
     // Round partiel : force 10 DR (déterminisme du cumul testé côté moteur, comme l'Artisanat ci-dessus).
     // ⚠ 10 puis 20 DR forcés ci-dessous EXERCENT le cumul (`extendedTestStep`) — ce ne sont PAS des DR
-    // représentatifs d'un Round réel (`resolveFocus` mesure ~1,39 DR de moyenne) : cette trajectoire de
+    // représentatifs d'un Round réel (~1,39 DR de moyenne) : cette trajectoire de
     // 2 Rounds n'est pas jouable en l'état (#879).
     banc.setState({ pendingActivity: { ...pa, sl: drFixe(10), success: verdictFixe(true) } });
     banc.getState().jetValider('activite');

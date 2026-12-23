@@ -6,10 +6,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { traumaById, avecSequelles } from '../engine/trauma';
 import { applyOps, type GameOp } from '../engine/ops';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND, projeterLesEtats } from '../engine/conditions';
+import { COND, projeterLesEtats, tickDurations } from '../engine/conditions';
 import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { muetPar } from '../engine/magic';
+import { castBlockedBy, muetPar } from '../engine/magic';
 import { dispellableSpellsOn, dissipateSpell } from '../engine/dispel';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
@@ -87,6 +87,24 @@ describe('la privation de parole', () => {
     const refus = { motif: 'incantationBloquee', qui: 'a', par: 'Interdit témoin' };
     expect(interdit(true)).toEqual({ lancer: refus, contre: false, offre: false, refusDeDissiper: refus, focaliser: expect.objectContaining({ par: 'Interdit témoin' }) });
     expect(interdit(false)).toMatchObject({ lancer: refus, contre: true, offre: true, refusDeDissiper: null });
+  });
+
+  it('l’interdit sans durée propre a celle de l’effet qui le pose, et finit avec lui (VDM 11 l.467)', () => {
+    const pose = (duree: object) => {
+      const c = lanceur('a', 'heros');
+      applyOps(c, [{ op: 'castPenalty', skill: { id: 'langue' }, blocked: true }], { rng: desDuTest, idNeuf: idsDeTest, auteurId: 'e', now: 0, catalogue: cat(), label: 'Forme témoin', ...duree, sourceSpell: { spellId: SORT.id, casterId: 'e', label: 'Forme témoin', ni: 2 } } as never);
+      return c;
+    };
+    const lus = (c: Combatant) => (['langue', 'focalisation', 'priere', 'dissipation'] as const).map((s) => castBlockedBy(c, s, cat()));
+    const enRounds = pose({ defaultDurationRounds: 1 });
+    expect(lus(enRounds)).toEqual(['Forme témoin', null, null, null]);
+    expect(refusDuLancer(banc.getState(), enCombat({ activeEffects: enRounds.activeEffects }), banc.getState().battle!.combatants[1], garanti(entreeDe('spells', SORT.id, cat()), SORT.id, 'sort'))).toMatchObject({ motif: 'incantationBloquee', par: 'Forme témoin' });
+    tickDurations(enRounds, cat());
+    expect(lus(enRounds)).toEqual([null, null, null, null]);
+    const dissipe = pose({ defaultUntilTime: 60 });
+    expect(lus(dissipe)[0]).toBe('Forme témoin');
+    dissipateSpell([dissipe], SORT.id, 'e', [] as never, cat());
+    expect(lus(dissipe)[0]).toBeNull();
   });
 
   it('de la Bête indomptée, Sort instantané, elle dure jusqu’à la dissipation (VDM 11 l.280)', () => {

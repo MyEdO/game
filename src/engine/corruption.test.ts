@@ -209,7 +209,7 @@ describe('effets de mutation lus à la volée', () => {
     const c = hero({ skills: [{ id: 'pistage', advances: 5 } as never, { id: 'charme', advances: 0 } as never] });
     attachMutation(c, { type: 'mutations', id: 'groin-poilu', label: 'Groin poilu', desc: '', kind: 'physique', roll: 93, passive: [{ op: 'skillMod', skill: { id: 'pistage' }, mod: 10 }] }, desDuTest, cat);
     attachMutation(c, { type: 'mutations', id: 'visage-inverse', label: 'Visage inversé', desc: '', kind: 'physique', roll: 53, passive: [{ op: 'testMod', amount: -20, characteristic: 'sociabilite' }] }, desDuTest, cat);
-    expect(passiveSkillSum(c, 'pistage')).toBe(10); // compétence nommée → collecteur passif (Σ, intrinsèque)
+    expect(passiveSkillSum(c, { id: 'pistage' })).toBe(10); // compétence nommée → collecteur passif (Σ, intrinsèque)
     expect(passiveTestMod(c, 'sociabilite')).toBe(-20); // Tests char-qualifiés (Visage inversé) → collecteur passif
     expect(testValue(c, { skill: { id: 'charme' } }, undefined, cat)).toBe(30 - 20); // Soc 30, Tests de Sociabilité −20 (bout en bout)
   });

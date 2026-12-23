@@ -23,7 +23,7 @@ import { casesTenues, findFreeTile } from './combatGeometry';
 import { placeCombatant, placerLeCouple } from './spawn';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
-import type { Combatant, ShipPoste, FireArc, Weapon } from '../../engine/types';
+import type { Combatant, ContexteDeTest, ShipPoste, FireArc, Weapon } from '../../engine/types';
 import { corpsDuCouple } from './combatants';
 
 
@@ -115,6 +115,13 @@ export function emettreLaFormation(deplaces: readonly { mobile: Combatant; depar
  *  servant. KIND-AGNOSTIQUE (ne regarde pas le `kind` : héros/allié/ennemi indifférent). PUR. */
 export function shipOfCrew(combatants: Combatant[], crewId: string): Combatant | undefined {
   return combatants.find((c) => c.crewIds?.includes(crewId));
+}
+
+/** Le contexte d'un Test de `de` envers `vers` : `contexte` quand la même coque de `combatants` les porte, sinon aucun.
+ *  MDG 09 l.240, l.252 */
+export function contexteDeBord(combatants: Combatant[], de: string, vers: string, contexte: 'equipage' | 'apaiserLEquipage'): { contexte?: ContexteDeTest } {
+  const coque = shipOfCrew(combatants, de);
+  return coque?.crewIds?.includes(vers) ? { contexte } : {};
 }
 
 /** `c` est-il un PASSAGER au combat — un membre d'ÉQUIPAGE d'une coque présente, à l'échelle MER ? Le NAVIRE agit

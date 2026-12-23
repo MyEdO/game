@@ -53,7 +53,7 @@ import {
   evalCondition,
 } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
-import { armureUtilisable, ficheDObjetPorte, isUnarmed, weaponIdentity, type TrappingResolver } from '../engine/items';
+import { armureUtilisable, domaineDeLObjet, ficheDObjetPorte, isUnarmed, weaponIdentity, type TrappingResolver } from '../engine/items';
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
 import { featureLevel } from '../engine/combatFeatures/dispatch';
 import { degatsDeLEtatIgnores } from '../engine/traits/dispatch';
@@ -147,7 +147,9 @@ export function effectSourcesOf(
   for (const it of actor.items ?? []) {
     if (!isHeld(actor, it)) continue;
     const d = ficheDObjetPorte(it, resolveTrapping);
-    if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'objet', id: d.id }), cap: 1, key: `item:${it.uid}`, label: d.label });
+    const lie = domaineDeLObjet(it, cat);
+    const effets = d?.effects?.filter((e) => !e.domaines || e.domaines.some((d) => d === lie));
+    if (d && effets?.length) out.push({ effects: withSource(effets, { kind: 'objet', id: d.id }), cap: 1, key: `item:${it.uid}`, label: d.label });
     if (it.kind !== 'armor' || !it.equipped || !armureUtilisable(it)) continue;
     for (const { id, data, indice } of resolveQualities(it, cat)) {
       if (data?.subType !== 'armure' || !data.effects?.length || qualitesDArmure.has(id)) continue;

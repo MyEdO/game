@@ -48,6 +48,14 @@ export function effetsAgissants<E extends EffetSuspendable>(c: { readonly active
   return effets.filter((e) => e.suppressedSource || !sourceSuspended(c, effectRef(e)));
 }
 
+/** Les `poses` groupées par lancer (`ActiveEffect.lancement`), une pose hors d'un lancer seule dans le sien : celles d'un
+ *  même lancer se somment, les lancers entre eux se comparent. LDB 47 l.17 ; LDB 46 l.119 */
+export function parLancement<T extends { lancement?: string }>(poses: readonly T[]): T[][] {
+  const groupes = new Map<string | T, T[]>();
+  for (const p of poses) groupes.set(p.lancement ?? p, [...(groupes.get(p.lancement ?? p) ?? []), p]);
+  return [...groupes.values()];
+}
+
 /** Un effet d'id `effectId` agit-il chez `c` (`effetsAgissants`) ? */
 export const effetAgit = (c: { readonly activeEffects?: readonly (EffetSuspendable & Pick<ActiveEffect, 'effectId'>)[] }, effectId: string): boolean =>
   effetsAgissants(c).some((e) => e.effectId === effectId);

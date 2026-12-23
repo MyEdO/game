@@ -5891,10 +5891,10 @@
         }
       ]
     },
-    "maison": "Le passage ne fixe ni Compétence ni Difficulté PROPRES à l'Activité : chaque Activité est un Round de Focalisation (`VDM 02 l.129-141`, `resolveFocus`, `engine/magic.ts`) cumulant du DR jusqu'au NI réduit de moitié (`VDM 02 l.777`, `openRitualFocus`, `noyau/interludeFlow.ts`) ; Difficulté Intermédiaire non fixée par le RAW, alignée sur `resolveFocus` en combat. Composants/Conditions/Sacrifices/Conséquences (`SpellData['ritual']`) sont en PROSE non structurée — non consommés/appliqués (#879 volet 1). Les 3 Rituels au NI FORMULE (`cn: null`) ne sont pas engageables ici (#879 volet 2).",
+    "maison": "Le passage ne fixe ni Compétence ni Difficulté PROPRES à l'Activité : chaque Activité est un Round de Focalisation (`VDM 02 l.129-141`, `appliquerLaFocalisation`, `noyau/combatFlow.ts`) cumulant du DR jusqu'au NI réduit de moitié (`VDM 02 l.777`, `openRitualFocus`, `noyau/interludeFlow.ts`) ; Difficulté Intermédiaire non fixée par le RAW, alignée sur la Focalisation en combat (`jetNaturelDeFocalisation`). Composants/Conditions/Sacrifices/Conséquences (`SpellData['ritual']`) sont en PROSE non structurée — non consommés/appliqués (#879 volet 1). Les 3 Rituels au NI FORMULE (`cn: null`) ne sont pas engageables ici (#879 volet 2).",
     "blocked": {
       "ticket": "#879",
-      "raison": "Le moteur de Round de Focalisation existe (`resolveFocus`, `ritualFocus`), mais rien ne l'expose au joueur : aucun sélecteur ne permet de choisir quel Rituel focaliser (les cibles d'Activité n'offrent un sort qu'à la Recherche universitaire), les effets du Rituel achevé (`SpellData['ritual']`, Composants/Conditions/Sacrifices/Conséquences) ne sont pas appliqués à l'achèvement, et la progression (`InterludeHeroState.ritual`) n'est pas persistée d'un interlude à l'autre."
+      "raison": "Le moteur de Round de Focalisation existe (`appliquerLaFocalisation`, `ritualFocus`), mais rien ne l'expose au joueur : aucun sélecteur ne permet de choisir quel Rituel focaliser (les cibles d'Activité n'offrent un sort qu'à la Recherche universitaire), les effets du Rituel achevé (`SpellData['ritual']`, Composants/Conditions/Sacrifices/Conséquences) ne sont pas appliqués à l'achèvement, et la progression (`InterludeHeroState.ritual`) n'est pas persistée d'un interlude à l'autre."
     }
   },
   {

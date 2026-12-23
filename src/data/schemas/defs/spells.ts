@@ -179,7 +179,14 @@ const doc = document(
           ctx.addIssue({ code: 'custom', path: ['damagePerSL'], message: 'des Dégâts par DR sont ceux de l’option (« de: option ») d’un Projectile magique (« missile »).' });
         }
         const { range, target, breathAttack } = v as Parameters<typeof ancreDeLaZdE>[0] & { breathAttack?: true };
-        for (const { sort, chemin } of options) {
+        for (const { sort, ajoute, chemin } of options) {
+          const attendre = (quoi: 'zone' | 'cibles' | 'duree', tenu: boolean, valeur: string): void => {
+            if (ajoute?.[quoi] !== undefined && !tenu) ctx.addIssue({ code: 'custom', path: [...chemin, 'ajoute', quoi], message: `« ajoute.${quoi} » augmente ${valeur}, que le sort n’a pas sous cette option.` });
+          };
+          const cible = sort?.target ?? target;
+          attendre('zone', cible?.kind === 'area', 'une zone chiffrée');
+          attendre('cibles', cible?.kind === 'count', 'un nombre de cibles');
+          attendre('duree', [e, ...(e.variants ?? [])].every((forme) => ['rounds', 'clock'].includes((sort?.duration ?? forme.duration ?? e.duration)?.kind ?? '')), 'une Durée chiffrée');
           if (!sort) continue;
           if (ancreDeLaZdE({ range: sort.range ?? range, target: sort.target ?? target }) !== ancreDeLaZdE({ range, target })) {
             ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', sort.target ? 'target' : 'range'], message: 'une option garde l’ancrage de la Cible du sort : sans zone, zone au lanceur, zone à la cible ou zone à un point.' });

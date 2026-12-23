@@ -93,7 +93,7 @@ import {
   pousseSi,
   type BandLigne,
 } from '../rollSeam';
-import { offreDesOptions, optionPrise, optionsOuvertes, ouiOuNon, type OptionOuverte } from '../choixDeFlow';
+import { choixDeploye, offreDesOptions, optionPrise, optionsOuvertes, ouiOuNon, type NoeudDeChoix, type OptionOuverte } from '../choixDeFlow';
 import { HORIZON_DE_BENEFICE, meilleureOption } from '../monde/aiSpellValue';
 import { designeGaranti, rollLine, type RollLineSpec } from '../ligneDeJet';
 import { conditionsTenues } from '../soldeDuJet';
@@ -807,7 +807,8 @@ function choiceAffordable(get: Get, decider: Combatant | undefined, advantageCos
  *    plus (`meilleureOption`), sinon la première (l'IA saisit la réaction quand elle le peut ; #3045), le prix débité
  *    avant elle (`payerLePrix`). L'option choisie est jouée par `runCombatFlow`, suivie de la continuation `after`.
  */
-export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'choix' }>, after: Flow): void {
+export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow): void {
+  const node = choixDeploye(choix, ctx.target, ctx.get().catalogue);
   const decider = ctx.caster ?? ctx.target;
   const horsCombat = !decider || !inBattleId(ctx.get().battle, decider.id);
   const cat = ctx.get().catalogue;

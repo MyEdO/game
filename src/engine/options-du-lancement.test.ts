@@ -82,6 +82,25 @@ describe('schéma des options d’un Sort', () => {
     refuse([{ options: [option('a', { effects: ops('target', { op: 'push', meters: 2, direction: 'auChoix' }) })] }], 'aucun cap');
   });
 
+  it('une option « chaque » porte un maximum et des quantités ajoutées ; « max » seul, « ajoute » vide et la prise répétée sans gain se refusent', () => {
+    const effets = { effects: ops('target', SOIN) };
+    expect(lire([{ options: [option('a', { chaque: true, max: { bonusOf: 'force-mentale' }, ...effets }), option('b', { chaque: true, ajoute: { cibles: 1, duree: { bonusOf: 'sociabilite' } } }), option('c', { ajoute: { cibles: 2 } })] }])).toEqual([]);
+    refuse([{ options: [option('a', { max: 2, ...effets })] }], '« max »');
+    refuse([{ options: [option('a', { ajoute: {} })] }], 'retirer « ajoute »');
+    refuse([{ options: [option('a', { chaque: true, sort: { range: { kind: 'touch' } } })] }], 'rien à la deuxième prise');
+    expect(lire([{ options: [option('a', { chaque: true, ajoute: { cibles: { dice: { n: 1, sides: 10 } } } })] }])).not.toEqual([]);
+  });
+
+  it('« ajoute » s’adresse à une zone chiffrée, à un nombre de cibles ou à une Durée chiffrée, après « sort »', () => {
+    const plus = (ajoute: object, valeurs?: object) => [{ options: [option('a', { ajoute, ...(valeurs ? { sort: valeurs } : {}) })] }];
+    const zone = { target: { kind: 'area', span: 'radius', meters: 4 } };
+    refuse(plus({ zone: 1 }), 'zone chiffrée');
+    expect(lire(plus({ zone: 1 }), zone)).toEqual([]);
+    refuse(plus({ cibles: 1 }), 'nombre de cibles', zone);
+    refuse(plus({ duree: 1 }), 'Durée chiffrée', { duration: { kind: 'instant' } });
+    expect(lire(plus({ duree: 1 }, { duration: { kind: 'rounds', value: 1 } }), { duration: { kind: 'instant' } })).toEqual([]);
+  });
+
   it('refuse un id répété, dans un groupe ou d’un groupe à l’autre', () => {
     expect(lire([{ options: [option('a'), option('a')] }])).not.toEqual([]);
     refuse([{ options: [option('a')] }, { options: [option('a')] }], 'déjà dans un autre groupe');
@@ -93,6 +112,7 @@ describe('schéma des options d’un Sort', () => {
     refuse([{ options: [pose()] }], 'au plus une zone', { effects: ops('caster', ZONE) });
     expect(lire([{ options: [pose(true)] }], { effects: ops('caster', ZONE) })).toEqual([]);
     refuse([{ options: [pose(true), { ...pose(true), id: 'b' }] }], 'au plus une zone');
+    refuse([{ options: [{ ...pose(true), chaque: true }] }], 'au plus une zone');
   });
 
   it('juge les effets d’une option à la durée qu’elle pose, et son rebond au Projectile', () => {
@@ -158,6 +178,7 @@ describe('schéma des options d’un Talent', () => {
   it('l’option d’un Talent joue des effets, sans valeur du Sort', () => {
     const offre = (champs: object) => ({ domaine: { id: 'feu' }, groupes: [{ options: [option('a', champs)] }] });
     expect(lire(offre({ effects: ops('target', SOIN), sort: { range: { kind: 'touch' } } }))).toEqual([expect.stringContaining('sort')]);
+    expect(lire(offre({ ajoute: { cibles: 1 } }))).toEqual([expect.stringContaining('« ajoute »')]);
     expect(lire(offre({}))).toHaveLength(1);
   });
 });

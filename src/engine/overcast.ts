@@ -3,7 +3,7 @@
  * la donnée (`spell.family`). Arcane : `LDB 47 l.13-17` ; Miracle : `LDB 42 l.7-13` ; Bénédiction :
  * `LDB 41 l.21-27` ; `magie-vdm-incantation` : `VDM 02 l.194-215`.
  *
- * Pur (consommé par les réglages `incantation.surincantation…`, jetValider('incantation'), overcastTargetCandidates et CastModal).
+ * Pur (consommé par les réglages `incantation.surincantation…`, jetValider('incantation'), overcastTargetCandidates et la fenêtre d'incantation).
  */
 
 import type { GameOp, PerSL } from './ops';
@@ -48,10 +48,12 @@ export interface OvercastSpell {
   damagePerSL?: PerSL;
 }
 
-/** Ce qu'un Sort sous option garde de sa description : les valeurs imprimées que ses options changent, absent sans option
- *  prise. LDB 47 l.15 */
+/** Ce qu'un Sort sous option garde : les valeurs imprimées que ses options changent et, une fois lancé, l'identité du
+ *  lancer ; absents sans option prise. LDB 47 l.15 */
 export interface AuxValeursInitiales {
   initiales?: Required<Pick<OvercastSpell, 'range' | 'target' | 'duration'>>;
+  /** L'identité du lancer (`OpsCtx.lancement`). */
+  lancement?: string;
 }
 
 /** Les échelles et les paliers que l'option du Sort paie (`de: 'option'`), ceux des tables qu'il tire compris. */
@@ -72,7 +74,7 @@ export function cransDOption(spell: OvercastSpell, surplus: number, cat: Catalog
 
 /**
  * Axes de Surincantation PERMIS pour CE sort — prédicat UNIQUE, lu par la modale, par
- * réglage `cast.surincantation*` et par le plan de l'IA. `LDB 47 l.15`, `l.27`, `l.28` ; `LDB 42 l.9-11` ;
+ * les réglages `incantation.surincantation…` et par le plan de l'IA. `LDB 47 l.15`, `l.27`, `l.28` ; `LDB 42 l.9-11` ;
  * `LDB 41 l.21-27` ; `VDM 02 l.198-199` ; `CRB 070 l.77-79`. Sous option, un axe que la valeur initiale ferme reste
  * fermé (LDB 47 l.15), sauf sous le Tableau de `VDM 02 l.203`.
  */
@@ -123,7 +125,7 @@ export function overcastStepCost(source: OvercastSource, cat: Catalogue = catalo
 }
 
 /** Les DR encore à dépenser sur `surplus` : ce qui reste après les pas alloués aux axes (`overcastStepCost` chacun), l'échelle
- *  du Sort (`option`, déjà en DR) et les options à prix fixe prises. LDB 47 l.15-17 ; VDM 02 l.196 */
+ *  du Sort (`option`, déjà en DR) et chaque prise d'une option à prix fixe. LDB 47 l.15-17 ; VDM 02 l.196 */
 export function drRestantsDeSurincantation(
   source: OvercastSource, surplus: number, alloues: Partial<Record<OvercastAxis, number>>, options: readonly { dr: number }[] = [], cat: Catalogue = catalogueDuProcessus(),
 ): number {

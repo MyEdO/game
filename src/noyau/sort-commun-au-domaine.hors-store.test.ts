@@ -7,8 +7,9 @@ import { createHero } from '../engine/character';
 import { hasCondition } from '../engine/conditions';
 import {
   castingNumberOf, castTestDRModsInconditionnels, castTestDRModsSurReussite, drDuJetDeFocalisation, evaluateCasting,
-  evaluateMissile, resolveFocus, type CastResult,
+  evaluateMissile, type CastResult,
 } from '../engine/magic';
+import { resolveFocus } from '../engine/focalisation.testkit';
 import type { CastingNumberMod } from '../engine/castingNumber';
 import { desEnSuite } from '../engine/dice.testkit';
 import { applyOps } from '../engine/ops';

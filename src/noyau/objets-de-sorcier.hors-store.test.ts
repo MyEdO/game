@@ -8,15 +8,19 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/cata
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { contexteDeNaissanceDObjet, inventaireDesDotations, itemFromTrappingById, itemFromTrappingRef } from '../engine/items';
-import { lignesDuTestDeMagie, type CastTestKind } from '../engine/magic';
+import { contexteDeNaissanceDObjet, inventaireDesDotations, itemFromTrappingById, itemFromTrappingRef, recomputeLoadout } from '../engine/items';
+import { castingNumberOf, lignesDuTestDeMagie, niSansFocalisation, type CastTestKind } from '../engine/magic';
+import { MINUTES_PER_DAY } from '../engine/clock';
 import { fromBrass } from '../engine/money';
 import { withBourseMoney } from '../engine/bourse';
 import type { Combatant, ItemInstance } from '../engine/types';
+import type { SpellData } from '../data';
 import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc } from './banc.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { gestesDeLObjet } from './gestesDeLObjet';
+import { niDuSortPour } from './fenetreDIncantation';
+import { openRitualFocus } from './interludeFlow';
 import type { MerchantState } from './merchantFlow';
 import { sortDeTest } from './sortDeTest.testkit';
 
@@ -31,6 +35,17 @@ const domaine = (id: string, reste: Partial<Domaine> = {}): Domaine => ({ id, ty
 const SORT_A = sortDeTest('sort-a-de-la-robe', { domainId: { id: A } as never });
 const SORT_SOMBRE = sortDeTest('sort-sombre-de-la-robe', { domainId: { id: SOMBRE } as never });
 const PRIERE = sortDeTest('priere-de-la-robe', { family: 'beni' });
+const sortANi = (nom: string, cn: number, reste: Parameters<typeof sortDeTest>[1]) => sortDeTest(nom, { cn, ...reste });
+const anatomie = (domains: readonly string[]) => ({ type: 'Type', domains, xp: 0, components: '', conditions: '', sacrifices: '', consequences: '' });
+const SORTS_A_NI = {
+  associe: sortANi('associe-au-baton', 3, { domainId: { id: A } as never }),
+  nul: sortANi('nul-au-baton', 0, { domainId: { id: A } as never }),
+  autre: sortANi('autre-que-le-baton', 3, { domainId: { id: B } as never }),
+  commun: sortANi('commun-au-baton', 3, { commun: true }),
+  rituel: sortANi('rituel-au-baton', 5, { domainId: { id: A } as never, isRitual: true, ritual: anatomie([A]) as never }),
+  rituelOuvert: sortANi('rituel-ouvert-au-baton', 5, { isRitual: true, ritual: anatomie([]) as never }),
+  mineure: sortANi('mineure-au-baton', 3, { family: 'mineure' }),
+};
 
 const catalogueDeLaRobe = (fond: Catalogue): Catalogue => {
   const livre = livreDe(fond);
@@ -38,7 +53,7 @@ const catalogueDeLaRobe = (fond: Catalogue): Catalogue => {
   return catalogueDeTest({
     ...livre, coeur,
     'domains.json': [...(livre['domains.json'] ?? []), domaine(A), domaine(B), domaine(SOMBRE, { dark: true })],
-    'spells.json': [...(livre['spells.json'] ?? []), SORT_A, SORT_SOMBRE, PRIERE] as never,
+    'spells.json': [...(livre['spells.json'] ?? []), SORT_A, SORT_SOMBRE, PRIERE, ...Object.values(SORTS_A_NI)] as never,
     'talents.json': [...(livre['talents.json'] ?? []), { id: ARCANES, type: 'talents', label: ARCANES, max: 1, test: null, specsSource: 'arcaneDomains', source, combat: { castingKind: 'arcane' } }],
     'trappings.json': [...(livre['trappings.json'] ?? []), {
       id: ROBE, type: 'trappings', label: 'Robe témoin', accord: 'feminin', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' }, qualities: [],
@@ -47,6 +62,8 @@ const catalogueDeLaRobe = (fond: Catalogue): Catalogue => {
     } as Objet, {
       id: BATON, type: 'trappings', label: 'Bâton témoin', accord: 'masculin', categorie: 'melee', subType: { id: 'armes-d-hast' }, qualities: [], hands: 2,
       reach: 'Longue', damage: { plusBF: true, flat: 4 }, availability: 'commune', price: { gold: 0, silver: 0, brass: 12 }, enc: 1, specsSource: 'arcaneDomains',
+      niMods: [{ delta: -1, min: 0, ...(coeur === '5e' ? {} : { scope: { sansDomaine: true } }), source, desc: 'Texte.' }],
+      effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', domaines: [SOMBRE], flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } } }],
       source: { book: coeur === '5e' ? 'core-rulebook-5e' : 'livre-de-base', page: 1 },
     } as Objet],
   });
@@ -105,6 +122,84 @@ describe('le DR d’une robe selon son Domaine (VDM 12 l.11, l.23)', () => {
     const baton = robe(B, true, CAT, BATON);
     const c: Combatant = { ...sorcier('s', [A], [baton]), loadouts: [{ id: 'l', main: baton.uid }] as Combatant['loadouts'], activeLoadoutId: 'l' };
     expect([dr(c, 'focalisation'), dr(c, 'incantation')]).toEqual([[[], []], [[], []]]);
+  });
+});
+
+/** `c`, le bâton lié à `spec` en main, ou rangé hors du set actif. */
+const auBaton = (domaines: readonly string[], spec?: string, tenu = true, cat = CAT, reste: ItemInstance[] = []): Combatant => {
+  const baton = robe(spec, false, cat, BATON);
+  const c: Combatant = { ...sorcier('s', domaines, [baton, ...reste]), loadouts: [{ id: 'l', main: tenu ? baton.uid : undefined }] as Combatant['loadouts'], activeLoadoutId: 'l' };
+  recomputeLoadout(c, cat);
+  return c;
+};
+
+describe('le NI sous un bâton (VDM 12 l.48 ; CRB 099 l.9, l.20)', () => {
+  const nis = (c: Combatant, cat = CAT) => Object.fromEntries(Object.entries(SORTS_A_NI).map(([k, s]) => [k, castingNumberOf(s, {}, [], c, cat)]));
+  const IMPRIMES = { associe: 3, nul: 0, autre: 3, commun: 3, rituel: 5, rituelOuvert: 5, mineure: 3 };
+
+  it('en 4e : le Domaine associé, Rituel compris, et tout Sort d’Arcane sans Domaine propre, quel que soit le bâton', () => {
+    expect(nis(auBaton([A], A))).toEqual({ ...IMPRIMES, associe: 2, commun: 2, rituel: 4, rituelOuvert: 4 });
+    expect(nis(auBaton([A], B))).toEqual({ ...IMPRIMES, autre: 2, commun: 2, rituelOuvert: 4 });
+  });
+
+  it('en 5e : le seul Domaine associé, un Sort commun au Domaine où il se lance', () => {
+    expect(nis(auBaton([A], A, true, CAT5), CAT5)).toEqual({ ...IMPRIMES, associe: 2, commun: 2, rituel: 4 });
+    expect(nis(auBaton([A], B, true, CAT5), CAT5)).toEqual({ ...IMPRIMES, autre: 2 });
+  });
+
+  it('ni rangé, ni sans Domaine', () => {
+    expect(nis(auBaton([A], A, false))).toEqual(IMPRIMES);
+    expect(nis(auBaton([A]))).toEqual(IMPRIMES);
+  });
+
+  it('la cible de la Focalisation et le NI à dissiper le lisent, une seule fois', () => {
+    expect(niSansFocalisation(SORTS_A_NI.associe, auBaton([A], A), {}, CAT)).toBe(2);
+  });
+
+  it('le grimoire, lu des deux mains, exclut le bâton (LDB 47 l.21 ; VDM 12 l.650)', () => {
+    const livre = { uid: 'g', label: 'Livre', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false, sortsEcrits: [SORTS_A_NI.associe.id] } as unknown as ItemInstance;
+    const c = auBaton([A], A, true, CAT, [livre]);
+    expect(niSansFocalisation(SORTS_A_NI.associe, c, {}, CAT)).toBe(6);
+    expect(castingNumberOf({ ...SORTS_A_NI.associe, cn: 6 }, {}, [], c, CAT)).toBe(6);
+  });
+
+  it('la page du Sort le montre, grimoire compris ; aucun pour une Prière', () => {
+    const { getState } = ouvrirLeBanc({ catalogue: CAT });
+    const page = (c: Combatant, sort: typeof PRIERE) => niDuSortPour(getState(), c, sort as SpellData, CAT);
+    const livre = { uid: 'g', label: 'Livre', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false, sortsEcrits: [SORTS_A_NI.associe.id] } as unknown as ItemInstance;
+    expect([page(auBaton([A], A), SORTS_A_NI.associe), page(auBaton([A], A, true, CAT, [livre]), SORTS_A_NI.associe), page(auBaton([A], A), PRIERE)]).toEqual([2, 6, null]);
+  });
+
+  it('le Rituel d’intermède : la moitié du NI réduit (VDM 02 l.777)', () => {
+    const c = auBaton([A], A);
+    c.spells = [SORTS_A_NI.rituel.id];
+    c.skills = [...c.skills, { id: 'focalisation', characteristic: 'force-mentale', advances: 10 }] as Combatant['skills'];
+    const b = ouvrirLeBanc({ catalogue: CAT, etat: { party: [c] } });
+    expect(openRitualFocus(b.getState, b.setState, c, SORTS_A_NI.rituel.id)?.drTarget).toBe(2);
+  });
+});
+
+describe('le bâton qui attire Dhar (VDM 12 l.50)', () => {
+  /** Les Expositions ouvertes chez `c` par `jours` jours. */
+  const expositions = (c: Combatant, jours: number, cat = CAT) => {
+    const b = ouvrirLeBanc({ catalogue: cat, etat: { party: [c] } });
+    const niveaux: string[] = [];
+    for (let j = 0; j < jours; j++) {
+      b.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
+      const { pendingCorruption, corruptionQueue } = b.getState();
+      niveaux.push(...[pendingCorruption, ...corruptionQueue].flatMap((p) => (p ? [`${p.heroId}:${p.level}`] : [])));
+      b.setState({ pendingCorruption: null, corruptionQueue: [], pendingCascade: null, suspendedCascades: [] } as never);
+    }
+    return niveaux;
+  };
+
+  it('une Exposition Mineure par jour tant qu’il est en main', () => {
+    expect(expositions(auBaton([SOMBRE], SOMBRE), 2)).toEqual(['s:mineure', 's:mineure']);
+    expect(expositions(auBaton([A], SOMBRE), 1), 'le bâton, non son porteur').toEqual(['s:mineure']);
+  });
+
+  it('ni rangé, ni lié à un autre Domaine, ni sans Domaine', () => {
+    for (const c of [auBaton([SOMBRE], SOMBRE, false), auBaton([SOMBRE], A), auBaton([SOMBRE])]) expect(expositions(c, 1)).toEqual([]);
   });
 });
 

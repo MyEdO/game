@@ -1180,10 +1180,18 @@ export interface ArgumentDInstance {
 /** La référence `r` porte-t-elle le gabarit d'argument au lieu d'une entrée ? */
 const designeLArgument = (r: { readonly id: string }): boolean => r.id === ARG_TEMPLATE;
 
+/** L'op attend-elle l'argument d'une option : le gabarit `ARG_TEMPLATE`, ou la spécialisation au choix d'un Talent ? */
+export const attendUnArgument = (op: GameOp): boolean =>
+  op.op === 'polymorph' ? designeLArgument(op.creature)
+    : op.op === 'freeReroll' ? !!op.competences?.includes(ARG_TEMPLATE)
+      : op.op === 'augmentWeapon' ? [op.addQualities, op.removeQualities].some((ids) => ids?.includes(ARG_TEMPLATE))
+        : op.op === 'grantTalent' && op.talent.choix === true;
+
 /** Le Flow `flow` paramétré par l'instance `p` : chaque gabarit d'op reçoit l'argument ou l'Indice de l'instance, chaque
  *  Test et État `argDifficulty` la Difficulté résolue ; un gabarit de champ requis sans sa valeur omet son op. Immuable.
  *  LDB 85 l.423-425 ; AA 08 l.87 ; CRB 097 l.37 */
 export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, difficulte }: ArgumentDInstance): Flow<E> {
+  const remplir = <I extends string>(ids: readonly I[]): I[] => ids.flatMap((id) => (id !== ARG_TEMPLATE ? [id] : arg === undefined ? [] : [arg as I]));
   const substOp = (op: GameOp): GameOp | null => {
     if (op.op === 'condition' && Object.is(op.escapeStrength, INDICE_TEMPLATE)) {
       return valeur === undefined ? null : substOp({ ...op, escapeStrength: valeur });
@@ -1202,6 +1210,12 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, diffic
     if (op.op === 'leverLEffetDurable' && op.origine && designeLArgument(op.origine)) {
       return arg === undefined ? null : { ...op, origine: { id: arg } };
     }
+    if (op.op === 'polymorph' && designeLArgument(op.creature)) return arg === undefined ? null : { ...op, creature: { id: arg } };
+    if (op.op === 'freeReroll' && op.competences?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, competences: remplir(op.competences) };
+    if (op.op === 'augmentWeapon' && attendUnArgument(op)) {
+      return { ...op, ...(op.addQualities ? { addQualities: remplir(op.addQualities) } : {}), ...(op.removeQualities ? { removeQualities: remplir(op.removeQualities) } : {}) };
+    }
+    if (op.op === 'grantTalent' && op.talent.choix === true && arg !== undefined) return { ...op, talent: { id: op.talent.id, spec: arg } };
     if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
       return valeur === undefined ? null : { ...op, amount: valeur };
     }

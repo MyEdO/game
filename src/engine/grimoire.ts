@@ -18,7 +18,7 @@
  * Objet grimoire (LDB 46 l.95-97, 47 l.19-21) : ÉLIGIBILITÉ (`canCastFromGrimoire`) et NI de lecture
  * (`GRIMOIRE_NI_MODS`), mains qu'elle prend (`refusDeLireAuGrimoire`).
  */
-import { Combatant } from './types';
+import { Combatant, type ItemInstance } from './types';
 import { bonus, effectiveChar } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -32,6 +32,7 @@ import { sortsDisponibles } from './sortsDuPnj';
 import { activeLoadout, deuxMainsUtilisables } from './items';
 import type { RaisonDuRefus } from './journal';
 import { nomDe } from './nom';
+import { hashSeed, makeRNG, tirerUn, type RNG } from './dice';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -261,22 +262,62 @@ export function learnableSpells(c: Combatant, cat: Catalogue = catalogueDuProces
   return out;
 }
 
-/** Un objet-grimoire dans le paquetage (LDB 47 l.19-21 — lecture à deux mains). Capacité par-OBJET
- *  `isGrimoire`, NON gatée sur le port (un grimoire dans le sac reste lisible) — lue PAR ID dans le
- *  catalogue (≠ nom — multilangue-safe). */
-export function carriedGrimoire(c: Combatant): { label: string } | undefined {
-  return (c.items ?? []).find((i) => itemCapability(i, 'isGrimoire') && !i.destroyed);
+/** Les grimoires lisibles du paquetage de `c` : capacité par objet `isGrimoire`, non gatée sur le port. LDB 47 l.19-21 */
+const grimoiresPortes = (c: Combatant): ItemInstance[] => (c.items ?? []).filter((i) => itemCapability(i, 'isGrimoire') && !i.destroyed);
+
+/** Le nombre de Sorts qu'un grimoire contient. VDM 12 l.645 */
+const SORTS_D_UN_GRIMOIRE = 4;
+
+/** Les Sorts du Domaine `domaine` qu'un grimoire peut contenir : d'Arcane à NI imprimé, hors Rituel. VDM 02 l.23 */
+const sortsDeGrimoire = (domaine: string, cat: Catalogue): string[] => collectionDuCatalogue('spells', cat)
+  .filter((sp) => sp.family === 'arcane' && !sp.ritual && sp.cn != null && arcaneDomainsOf(sp, cat)?.includes(domaine)).map((sp) => sp.id);
+
+/** Quatre Sorts distincts du Domaine `domaine`, tirés sur `rng`. VDM 02 l.23 ; VDM 12 l.645 */
+function sortsTires(domaine: string, rng: RNG, cat: Catalogue): string[] {
+  const reste = sortsDeGrimoire(domaine, cat);
+  return Array.from({ length: Math.min(SORTS_D_UN_GRIMOIRE, reste.length) }, () => reste.splice(rng.int(0, reste.length - 1), 1)[0]);
+}
+
+/** Le contenu d'un grimoire sans auteur connu : un Rituel (`grimoire-rituel-pourcent`), sinon quatre Sorts d'un Domaine à
+ *  Vent, tirés sur `rng`. VDM 12 l.645-653 ; VDM 02 l.23 */
+function contenuDeGrimoire(rng: RNG, cat: Catalogue): string[] {
+  const rituels = collectionDuCatalogue('spells', cat).filter((sp) => sp.ritual && sp.cn != null).map((sp) => sp.id);
+  if (rng.int(1, 100) <= regle('grimoire-rituel-pourcent', cat) && rituels.length) return [tirerUn(rituels, rng)!];
+  const domaine = tirerUn(collectionDuCatalogue('domains', cat).filter((d) => d.wind && sortsDeGrimoire(d.id, cat).length >= SORTS_D_UN_GRIMOIRE).map((d) => d.id), rng);
+  return domaine ? sortsTires(domaine, rng, cat) : [];
+}
+
+/** L'objet `objet`, écrit sur `rng` (`contenuDeGrimoire`) si c'est un grimoire vierge. VDM 12 l.645-653 */
+export function ecrireLeGrimoire<T extends Pick<ItemInstance, 'capabilities' | 'sortsEcrits'>>(objet: T, rng: RNG, cat: Catalogue): T {
+  if (!itemCapability(objet, 'isGrimoire') || objet.sortsEcrits) return objet;
+  const sortsEcrits = contenuDeGrimoire(rng, cat);
+  return sortsEcrits.length ? { ...objet, sortsEcrits } : objet;
+}
+
+/** Écrit chaque grimoire vierge que `c` tient de sa dotation, tiré sur la graine de l'objet : des Sorts de son Domaine
+ *  d'Arcane, celui de son auteur. Un héros sans Domaine le garde vierge jusqu'à son Talent ; un autre porteur tient celui
+ *  d'un inconnu (`contenuDeGrimoire`). Mute `c`. VDM 02 l.23, l.367-369 ; LDB 47 l.21-23 */
+export function ecrireLesGrimoires(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
+  const vierges = grimoiresPortes(c).filter((i) => !i.sortsEcrits);
+  if (!vierges.length) return;
+  const domaine = casterTalents(c, cat).find((t) => t.kind === 'arcane' && t.spec)?.spec;
+  for (const it of vierges) {
+    const rng = makeRNG(hashSeed(`grimoire:${c.id}:${it.uid}`));
+    const ecrits = domaine ? sortsTires(domaine, rng, cat) : c.kind === 'heros' ? [] : contenuDeGrimoire(rng, cat);
+    if (ecrits.length) it.sortsEcrits = ecrits;
+  }
 }
 
 /** Le prédicat « `c` lit ce Sort à son grimoire », ses sorts, Groupes et Talents lus une fois : un Sort d'Arcane à NI
- *  imprimé, hors de ceux qu'il lance sans livre (`sortsDisponibles`), qu'un de ses Talents ouvre (`talentOuvre`).
+ *  imprimé, qu'un de ses grimoires contient (`ItemInstance.sortsEcrits`), hors de ceux qu'il lance sans livre (`sortsDisponibles`), qu'un de ses Talents ouvre (`talentOuvre`).
  *  LDB 46 l.95-97 ; LDB 47 l.19-21 ; VDM 12 l.644-652 */
 function lectureAuGrimoire(c: Combatant, cat: Catalogue): (spell: SpellData) => boolean {
-  if (!carriedGrimoire(c)) return () => false;
+  const ecrits = new Set(grimoiresPortes(c).flatMap((i) => i.sortsEcrits ?? []));
+  if (!ecrits.size) return () => false;
   const disponibles = new Set(sortsDisponibles(c, cat));
   const groupes = groupesDe(c, cat);
   const talents = casterTalents(c, cat);
-  return (spell) => spell.family === 'arcane' && spell.cn != null && !disponibles.has(spell.id)
+  return (spell) => ecrits.has(spell.id) && spell.family === 'arcane' && spell.cn != null && !disponibles.has(spell.id)
     && talents.some((ct) => talentOuvre(ct, spell, cat)) && ouvertAuxGroupes(groupes, spell, cat);
 }
 

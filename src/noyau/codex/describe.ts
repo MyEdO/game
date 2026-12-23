@@ -22,7 +22,17 @@ import { statName } from '../../engine/statEntry';
 import { enteteDEffetDeclenche } from './triggerLabels';
 import { t } from '../../i18n';
 import { libelleDElan } from '../../engine/elan';
-import { humanizeFlow, humanizeFlowSentence, humanizeOp, humanizeCondition, dureeDeLaFeuille, coutAvantageTexte, optionsDites } from './humanize';
+import {
+  humanizeFlow,
+  humanizeFlowSentence,
+  humanizeOp,
+  humanizeCondition,
+  dureeDeLaFeuille,
+  coutAvantageTexte,
+  optionsDites,
+  formuleSignee,
+  humanizeFormula,
+} from './humanize';
 
 /** Octrois de carrière (`grantCareerSkill`/`grantCareerTalent`) — affichés à part (cross-réf cliquable),
  *  jamais comme « modificateur continu ». Filtrés ici pour ne pas doublonner avec `careerGrantSection`. */
@@ -130,7 +140,7 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
       return rows;
     }
     case 'choix': {
-      return f.options.flatMap((o) => {
+      return optionsDites(f.options).flatMap((o) => {
         const rows = o.flow ? flowOpRows(o.flow, etats, cat) : [];
         return rows.length ? [{ t: 'sub', label: dataLabel(o.label) }, ...rows] : [];
       });
@@ -151,13 +161,23 @@ export function spellFlowSection(flow: Flow | undefined, etats: readonly EtatDec
   return rows.length ? { title, layout: 'list', rows } : null;
 }
 
+/** Une option de Surincantation nommée avec son coût, « pour chaque » et son maximum si elle se prend plusieurs fois.
+ *  LDB 47 l.17 */
+export const nomDeLOption = ({ label, dr, chaque, max }: Pick<OptionDuLancement, 'label' | 'dr' | 'chaque' | 'max'>, cat: Catalogue): string =>
+  (!chaque ? t('codex.surincantation.option', { label, dr })
+    : max === undefined ? t('codex.surincantation.optionChaque', { label, dr })
+      : t('codex.surincantation.optionChaqueAuPlus', { label, dr, max: humanizeFormula(max, cat) }));
+
 /** Ce qu'une option de Surincantation change et joue, sur une ligne. LDB 47 l.17 */
-export const effetDeLOption = ({ remplace, sort, effects }: Pick<OptionDuLancement, 'remplace' | 'sort' | 'effects'>, etats: readonly EtatDeclare[], cat: Catalogue): string => [
+export const effetDeLOption = ({ remplace, sort, ajoute, effects }: Pick<OptionDuLancement, 'remplace' | 'sort' | 'ajoute' | 'effects'>, etats: readonly EtatDeclare[], cat: Catalogue): string => [
   remplace && t('codex.surincantation.remplace'),
   sort?.range && t('codex.surincantation.portee', { v: formatSpellRange(sort.range) }),
   sort?.target && t('codex.surincantation.cible', { v: formatSpellTarget(sort.target) }),
   sort?.duration && t('codex.surincantation.duree', { v: formatSpellDuration(sort.duration) }),
   sort?.damage !== undefined && t('codex.surincantation.degats', { v: sort.damage }),
+  ajoute?.zone !== undefined && t('codex.surincantation.ajoutDeZone', { v: formuleSignee(ajoute.zone, cat) }),
+  ajoute?.cibles !== undefined && t('codex.surincantation.ajoutDeCibles', { v: formuleSignee(ajoute.cibles, cat) }),
+  ajoute?.duree !== undefined && t('codex.surincantation.duree', { v: formuleSignee(ajoute.duree, cat) }),
   effects && humanizeFlow(effects, etats, cat),
 ].filter(Boolean).join(' ; ');
 
@@ -174,7 +194,7 @@ export function surincantationSection(groupes: EntreeDuDataset<'spells'>['surinc
     ...(prix ? [{ t: 'kv', k: t('codex.surincantation.prix'), v: prixDeLOption(prix, etats, cat) } as const] : []),
     ...(echelle ? [{ t: 'text', text: t('codex.surincantation.echelle') } as const] : []),
     ...(options ?? []).map((option) => ({
-      t: 'kv', k: t('codex.surincantation.option', { label: option.label, dr: option.dr }), v: effetDeLOption(option, etats, cat),
+      t: 'kv', k: nomDeLOption(option, cat), v: effetDeLOption(option, etats, cat),
     } as const)),
   ]);
   return { title: t('codex.surincantation.titre'), layout: 'list', rows };

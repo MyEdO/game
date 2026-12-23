@@ -8356,11 +8356,14 @@
     "qualities": [],
     "passive": [
       {
-        "op": "skillMod",
-        "skill": {
-          "id": "perception"
-        },
-        "mod": 20
+        "op": "testMod",
+        "amount": 20,
+        "skills": [
+          {
+            "id": "perception"
+          }
+        ],
+        "contexte": "detailPrecis"
       },
       {
         "op": "narrative",
@@ -8416,11 +8419,15 @@
         },
         "passive": [
           {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "perception"
-            },
-            "bonus": 2
+            "op": "testMod",
+            "amount": 2,
+            "unite": "dr",
+            "skills": [
+              {
+                "id": "perception"
+              }
+            ],
+            "contexte": "detailPrecis"
           }
         ]
       }
@@ -12645,7 +12652,8 @@
         "test": {
           "characteristic": "force-mentale",
           "difficulty": "tresDifficile",
-          "label": "Fleur de lune"
+          "label": "Fleur de lune",
+          "contexte": "endormissement"
         },
         "reussite": {
           "kind": "effet",
@@ -13323,7 +13331,8 @@
         "skill": {
           "id": "resistance"
         },
-        "label": "Belladone"
+        "label": "Belladone",
+        "contexte": "endormissement"
       },
       "reussite": {
         "kind": "sequence",
@@ -14591,7 +14600,8 @@
               }
             },
             "menace": "poison",
-            "label": "Schlafenkraut"
+            "label": "Schlafenkraut",
+            "contexte": "endormissement"
           },
           "reussite": {
             "kind": "sequence",
@@ -14786,7 +14796,8 @@
                 },
                 "difficulty": "intermediaire",
                 "menace": "poison",
-                "label": "Schlafenkraut"
+                "label": "Schlafenkraut",
+                "contexte": "endormissement"
               },
               "reussite": {
                 "kind": "test",
@@ -25214,6 +25225,47 @@
       "page": 152
     },
     "specsSource": "arcaneDomains",
+    "niMods": [
+      {
+        "delta": -1,
+        "min": 0,
+        "scope": {
+          "sansDomaine": true
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 152
+        },
+        "desc": "Tant qu'un lanceur de sorts porte un bâton enchanté, il réduit de 1 le NI des Sorts du Domaine associé, jusqu'à un minimum de 0. Ceci s'applique également à n'importe quel Sort d'Arcane qu'il lance."
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "domaines": [
+          "necromancie",
+          "demonologie"
+        ],
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "mineure"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "Le bâton est porté quand il est tenu en main (VDM 12 l.48, l.50) : le Sort lu au grimoire, qui prend les deux mains (LDB 47 l.21), ne lui doit rien. Les Domaines qui attirent Dhar sont ceux de la Magie noire, Nécromancie et Démonologie (LDB 45 l.109).",
     "shape": {
       "id": "baton"
     },
@@ -25246,7 +25298,21 @@
           {
             "id": "inoffensive"
           }
-        ]
+        ],
+        "niMods": [
+          {
+            "delta": -1,
+            "min": 0,
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 315,
+              "note": "CRB 099 l.20"
+            },
+            "desc": "If bearing an Enchanted Staff, reduce the CN of Spells from the associated Lore by 1, to a minimum of 0."
+          }
+        ],
+        "effects": [],
+        "maison": "Le bâton est porté quand il est tenu en main (CRB 099 l.20) : le Sort lu au grimoire, qui prend les deux mains (CRB 070 l.123), ne lui doit rien."
       }
     ]
   },
@@ -26669,7 +26735,8 @@
       {
         "op": "skillMod",
         "skill": {
-          "id": "projectiles"
+          "id": "projectiles",
+          "spec": "arc"
         },
         "mod": 20
       }
@@ -26845,7 +26912,8 @@
       {
         "op": "skillMod",
         "skill": {
-          "id": "corps-a-corps"
+          "id": "corps-a-corps",
+          "spec": "base"
         },
         "mod": 20
       }
@@ -26932,7 +27000,8 @@
       {
         "op": "skillMod",
         "skill": {
-          "id": "corps-a-corps"
+          "id": "corps-a-corps",
+          "spec": "base"
         },
         "mod": 30
       }
@@ -27276,7 +27345,8 @@
       {
         "op": "skillMod",
         "skill": {
-          "id": "projectiles"
+          "id": "projectiles",
+          "spec": "poudre-noire"
         },
         "mod": 20
       }

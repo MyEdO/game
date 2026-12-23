@@ -7,6 +7,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { buildActorView } from './actorView';
 import { evalCondition } from './flowCore';
+import { valeurSansTirage } from './formule';
 import { domaineDuLancement } from './grimoire';
 import { effectiveTalents } from './talentEffects';
 import type { Combatant, EffectSource } from './types';
@@ -49,9 +50,16 @@ export function optionsDuLancement(
   })));
 }
 
-/** Les options de `groupes` que `cles` retient, dans l'ordre de l'offre. */
+/** Combien de fois `cles` prend l'option de clé `cle`. LDB 47 l.17 */
+export const nombreDePrises = (cles: readonly string[], cle: string): number => cles.filter((c) => c === cle).length;
+
+/** Les prises que `o` admet au plus : une, ou, sous « chaque », son `max` lu sur `lanceur`. LDB 47 l.17 ; LDB 43 l.20 */
+export const prisesAuPlus = (o: Pick<OptionDuLancement, 'chaque' | 'max'>, lanceur: Combatant, cat: Catalogue): number =>
+  (!o.chaque ? 1 : o.max === undefined ? Infinity : valeurSansTirage(o.max, lanceur, cat));
+
+/** Les options de `groupes` que `cles` retient, dans l'ordre de l'offre, chacune une fois par prise. */
 export const optionsPrises = (groupes: readonly GroupeDuLancement[], cles: readonly string[] = []): OptionDuLancement[] =>
-  groupes.flatMap((g) => g.options).filter((o) => cles.includes(o.cle));
+  groupes.flatMap((g) => g.options).flatMap((o) => cles.filter((c) => c === o.cle).map(() => o));
 
 /** Les groupes dont le prix est dû : une de leurs options est prise, ou des DR vont à l'échelle qu'ils gouvernent. */
 export const groupesPris = (groupes: readonly GroupeDuLancement[], cles: readonly string[] = [], drDOption = 0): GroupeDuLancement[] =>

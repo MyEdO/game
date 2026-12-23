@@ -14,9 +14,10 @@ import {
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
 } from '../data/schemas/catalogue/arcanePhenomena';
 import {
-  resolveCasting, resolveFocus, castLandProbability, castTestDRModsInconditionnels, castTestDRModsSurReussite, castingNumberOf,
+  resolveCasting, castLandProbability, castTestDRModsInconditionnels, castTestDRModsSurReussite, castingNumberOf,
   focalisationAboutie, niSansFocalisation, reserveDeFocalisation, rederiveCastSL,
 } from './magic';
+import { resolveFocus } from './focalisation.testkit';
 import { sommeDesModificateursDR, type Combatant } from './types';
 import { makeRNG, type RNG } from './dice';
 import { GRIMOIRE_NI_MODS } from './grimoire';
@@ -461,7 +462,7 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
     const cat = catDeSorts();
     const lecteur = mk({
       talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] as never,
-      items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false }] as never,
+      items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: [sortAuNi4.id], qualities: [], enc: 0, equipped: false }] as never,
     });
     const double = { ...sortAuNi4, cn: effectiveCastingNumber(sortAuNi4.cn, { id: sortAuNi4.id, kind: 'sort' }, GRIMOIRE_NI_MODS) };
     expect([niSansFocalisation(sortAuNi4, lecteur, au('ni-allege'), cat), castingNumberOf(double, au('ni-allege'), [], lecteur, cat)]).toEqual([6, 6]);
@@ -477,14 +478,14 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
     const s = duDomaine('bete', 6);
     const jet = lance(s, 23, env);
     expect([jet.sl, jet.niRequired, jet.cast]).toEqual([3, 4, false]);
-    expect(rederiveCastSL(mk(), mk(), s, jet, false, 1, env, OFF)).toMatchObject({ sl: 4, niRequired: 4, cast: true });
+    expect(rederiveCastSL(mk(), mk(), s, jet, false, 1, {}, env, OFF)).toMatchObject({ sl: 4, niRequired: 4, cast: true });
   });
 
   it('re-dérivation au cœur 5e : le Test devenu échec perd la ligne, le Test devenu réussite la gagne (CRB 024 l.58-63)', () => {
     const cat = catalogueDeTest({ ...livreDe(OFF), coeur: '5e' });
     const env = au('vent-empreint');
     const s = duDomaine('bete');
-    const rederive = (r: number, bonus: number, e: object) => rederiveCastSL(mk(), mk(), s, lance(s, r, e, mk(), cat), false, bonus, e, cat);
+    const rederive = (r: number, bonus: number, e: object) => rederiveCastSL(mk(), mk(), s, lance(s, r, e, mk(), cat), false, bonus, {}, e, cat);
     expect([lance(s, 23, env, mk(), cat).sl, lance(s, 53, env, mk(), cat).sl]).toEqual([3, -1]);
     expect(rederive(23, 1, env)).toMatchObject({ sl: 4, cast: true });
     expect(rederive(23, -4, env)).toMatchObject({ sl: -2, cast: false });
