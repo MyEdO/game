@@ -92,8 +92,10 @@ describe('la rencontre ouverte', () => {
     expect(lire({ mesure: { enCours: true, joues: 0, combats: 20 } })).toEqual(['Combat 1 sur 20', 'Les deux camps se battent seuls.', 'arreterLaMesure']);
     expect(lire({ mesure: { enCours: true, joues: 6, combats: 20, lecture } })).toEqual(['Combat 7 sur 20 · Difficile', lecture.phrase, 'arreterLaMesure']);
     expect(lire({ mesure: { enCours: false, joues: 6, combats: 20, lecture } })).toEqual(['Difficile', lecture.phrase, 'mesurerLaRencontre']);
-    lire({ bilan: 'Le camp allié l’emporte.' });
-    expect(document.querySelector('.bilan')!.textContent).toBe('Dernier combatLe camp allié l’emporte.');
+    lire({ bilan: { issue: 'Le camp allié l’emporte', camps: [{ titre: 'Alliés debout', survivants: [{ nom: 'Greta <Holz>', etat: '9/12 Blessures, À Terre' }] }, { titre: 'Adversaires debout', survivants: [] }] } });
+    const bilan = document.querySelector('.bilan')!;
+    expect([bilan.querySelector('.issue')!.textContent, [...bilan.querySelectorAll('.rub, .rubrique')].map((x) => x.textContent), [...bilan.querySelectorAll('.ligne-de-liste')].map((l) => [...l.querySelectorAll('.n > *')].map((x) => x.textContent))])
+      .toEqual(['Le camp allié l’emporte', ['Dernier combat', 'Alliés debout (1)', 'Adversaires debout (0)'], [['Greta <Holz>', '9/12 Blessures, À Terre']]]);
   });
 });
 

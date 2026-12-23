@@ -62,7 +62,9 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .atelier .mes-personnages .ligne-de-liste.a-precision { height: auto; min-height: 54px; padding-block: 6px; }
 .atelier .mes-personnages .case-a-cocher { padding-left: 8px; }
 .atelier .compte-de-la-selection { align-self: center; }
-.atelier .bilan { margin-top: 8px; }
+.atelier .bilan { margin-top: 14px; }
+.atelier .bilan > .issue { display: block; font-size: 18px; line-height: 26px; }
+.atelier .bilan > .rub:not(:first-child) { margin-top: 8px; }
 /* les dialogues */
 .dialogues .voile-du-dialogue { grid-template-columns: minmax(0, 1fr); }
 .dialogues .dialogue { width: min(760px, 100%); }
@@ -72,6 +74,7 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .dialogues .dialogue:has(.projet-des-plateaux) > .corps { overscroll-behavior: contain; }
 .dialogues .dialogue:has(.projet-des-plateaux) > .corps > .titre { display: none; }
 .dialogues .projet-des-plateaux { margin-top: 26px; }
+.dialogues .plateaux-de-projet { justify-content: center; }
 .dialogues :is(.plateau-de-projet, .plateau-de-projet > .vue) { max-width: 100%; }
 @media (max-width: 899px) {
   .atelier .entree-du-statbloc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

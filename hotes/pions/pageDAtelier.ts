@@ -14,16 +14,17 @@ import {
 } from './vueDAtelier';
 import { dessinsDeLaPage, installerLaPage, racineDeLaPage } from './page';
 import { ouvrirLeCombat, type SourceVivante } from './ecranDeCombat';
-import { inspecteurDuPion } from '../../src/hote/editeur';
-import { ligne } from '../../src/hote/elements';
+import { inspecteurDuPion, pionsDuPlacement } from '../../src/hote/editeur';
+import { bouton, ligne } from '../../src/hote/elements';
 import { monterLEditeurDuPlateau } from './editeurDuPlateau';
 import { monterLesPlateaux } from './plateaux';
 import { plateauxDesProjets, type PaquetLu, type PlateauDuProjet } from '../../src/hote/plateauxDesProjets';
 
 export type { FicheDuCatalogue, FaitDuCatalogue, SectionsDuCatalogue } from './ficheDePnj';
 export type { BaseDuPersonnage, ListeDAtelier } from './saisieDAtelier';
+export type { BilanDeLaRencontre } from './rencontresDAtelier';
 export type { SaisieDAtelier, SourceDeListe } from './gestesDAtelier';
-export type { DonneesDuCatalogue, EncadreDAtelier, OngletDAtelier } from './vueDAtelier';
+export type { DonneesDuCatalogue, EncadreDAtelier, LieuDAtelier, OngletDAtelier } from './vueDAtelier';
 
 /** A4 à 7 mm de marge. La v1 passe en paysage au-delà de 60 % de la hauteur utile. */
 const LARGEUR_UTILE = 196;
@@ -35,7 +36,7 @@ type Scene = PlateauDuProjet['scene'];
 type Rencontre = {
   combat: () => string | null;
   edition: () => Session;
-  editer: (session: Session) => { rencontre: string | null; enrole: true } | undefined;
+  editer: (session: Session) => void;
 };
 /** Ce qu'une création pas à pas crée : un PNJ, un Personnage Joueur, ou le personnage affiché, repris. */
 type SorteDeCreation = 'pnj' | 'pj' | 'reprise';
@@ -51,7 +52,10 @@ const VUE_DU_GESTE: Record<string, Vue> = {
 type Gestes = Parameters<typeof brancherLesGestesDAtelier>[1];
 
 /** Le projet fournit le document et ses commandes. Les transitions et la fréquence du rendu restent dans l'hôte. */
-export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche' | 'importer' | 'convertir'> {
+export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche'> {
+  /** Garde ce que lit le texte d'un fichier, et rend le lieu où il est entré. */
+  importer: (texte: string) => LieuDAtelier | undefined;
+  convertir: (texte: string) => LieuDAtelier | undefined;
   onglets: [Onglet, string][];
   donnees: () => DonneesDAtelier;
   saisie: (onglet: Onglet, reserves: ReadonlySet<string>) => OngletDAtelier;
@@ -224,8 +228,10 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     vue.hidden = true;
   }
 
-  function montrerLaListe(): void {
-    vueOuverte = 'liste';
+  /** Montre le lieu où une lecture a fait entrer quelque chose ; refusée, elle laisse la page où elle est. */
+  function montrerLaLecture(entree: LieuDAtelier | undefined): void {
+    lieu = entree ?? lieu;
+    if (entree === 'personnages') vueOuverte = 'liste';
     afficher();
   }
   function dire(texte: string): void {
@@ -287,22 +293,24 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     const { terrain } = projet.pageDesRencontres.donnees().ouverte!;
     vue.hidden = true;
     placement.hidden = false;
+    const terminer = () => {
+      editeur.fermer();
+      placement.hidden = true;
+      vue.hidden = false;
+      afficher();
+      rendreLeFocus('placerSurLePlateau');
+    };
     const editeur = monterLEditeurDuPlateau(placement, r.edition(), {
       dessins: dessinsDeLaPage(() => { throw new Error('l’éditeur d’une rencontre ne dessine aucun combattant'); }),
-      quandEdite(session) {
-        const patch = r.editer(session);
-        if (patch) editeur.jouer({ edition: { geste: 'membre', patch } });
-      },
-      fermer() {
-        editeur.fermer();
-        placement.hidden = true;
-        vue.hidden = false;
-        afficher();
-        rendreLeFocus('placerSurLePlateau');
-      },
+      quandEdite: r.editer,
+      pions: (session) => pionsDuPlacement(session, r.combat()),
       projet: {
-        zones: (session) => ({ 'editeur.titre': [ligne('rencontre', nom), ligne('terrain', terrain)], 'editeur.inspecteur': inspecteurDuPion(session, r.combat()) }),
-        jouer: {},
+        zones: (session) => ({
+          'editeur.titre': [ligne('rencontre', nom), ligne('terrain', terrain)],
+          'editeur.presse': [{ ...bouton('terminer', 'Terminé', { type: 'terminer', args: [] }), focus: true }],
+          'editeur.inspecteur': inspecteurDuPion(session, r.combat()),
+        }),
+        jouer: { terminer },
       },
     });
   }
@@ -351,8 +359,8 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
 
   brancherLesGestesDAtelier(racine, {
     fiche: projet.fiche, erreur: dire,
-    importer(texte) { projet.importer(texte); montrerLaListe(); },
-    convertir(texte) { projet.convertir(texte); montrerLaListe(); },
+    importer: (texte) => montrerLaLecture(projet.importer(texte)),
+    convertir: (texte) => montrerLaLecture(projet.convertir(texte)),
     consulter(categorie, id) {
       dialogueOuvert = () => ({ sorte: 'fiche', fiche: projet.consulter(categorie, id) });
       montrerLeDialogue();

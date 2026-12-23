@@ -2,8 +2,8 @@
  * La page des plateaux de combat des projets (#6458, `plateaux/index.html`, construite par `plateaux/construire.mjs`) :
  * chaque projet dans son cadre, chaque scène sur sa carte, son libellé, son id, sa description, les lieux et les routes
  * de la carte du projet qui y entrent, et son plateau (`dessinerLePlateau`), dessiné quand la carte paraît à l'écran ;
- * une recherche filtre par libellé ou id. En mode « désigner », chaque carte porte « Choisir », qui désigne son plateau
- * à la page qui la monte (MyEdO/game#6549).
+ * une recherche filtre par libellé ou id. En mode « désigner », chaque carte ne montre que son dessin, son nom et sa
+ * description, et se presse pour désigner son plateau à la page qui la monte (MyEdO/game#6549, MyEdO/game#7507).
  */
 import { terrainDeLaScene } from '../../src/hote/projection';
 import { plateauxDesProjets, type PaquetLu, type PlateauDuProjet, type ProjetDesPlateaux } from '../../src/hote/plateauxDesProjets';
@@ -21,17 +21,21 @@ const NOMS_MONTRES = 3;
 const entrees = (libelle: string, noms: readonly string[]) =>
   glose({ texte: esc(`${libelle} (${noms.length})${noms.length ? ` : ${noms.slice(0, NOMS_MONTRES).join(', ')}${noms.length > NOMS_MONTRES ? '…' : ''}` : ''}`), secondaire: true });
 
-/** La carte du plateau d'une scène du projet `projet`, « Choisir » en tête de sa légende si la page `designe`. */
-const carte = ({ scene, lieux, routes }: PlateauDuProjet, projet: string, designe: boolean) =>
-  `<figure class="plateau-de-projet" data-projet="${esc(projet)}" data-scene="${esc(scene.id)}" data-cherche="${esc(`${scene.label ?? ''} ${scene.id}`.toLowerCase())}">`
-  + `<div class="vue" data-vue></div><figcaption>${designe ? plaque('Choisir', 'data-designer', { taille: 'petite' }) : ''}${esc(scene.label ?? scene.id)}<code>${esc(scene.id)}</code>`
-  + `${scene.desc ? glose({ texte: esc(scene.desc) }) : ''}${entrees('Lieux', lieux)}${entrees('Routes', routes)}</figcaption></figure>`;
+/** La carte du plateau d'une scène du projet `projet` : son dessin, son nom, sa description ; puis « Choisir » si la page
+ *  `designe`, sinon son id, ses lieux et ses routes. */
+function carte({ scene, lieux, routes }: PlateauDuProjet, projet: string, designe: boolean): string {
+  const nom = scene.label ?? scene.id;
+  const desc = scene.desc ? glose({ texte: esc(scene.desc) }) : '';
+  return `<figure class="plateau-de-projet" data-projet="${esc(projet)}" data-scene="${esc(scene.id)}" data-cherche="${esc(`${nom} ${designe ? scene.desc ?? '' : scene.id}`.toLowerCase())}"${designe ? ' data-designer' : ''}>`
+    + `<div class="vue" data-vue></div><figcaption>${designe ? `<b>${esc(nom)}</b>${desc}${plaque('Choisir', `aria-label="Choisir ${esc(nom)}"`, { taille: 'petite' })}`
+      : `${esc(nom)}<code>${esc(scene.id)}</code>${desc}${entrees('Lieux', lieux)}${entrees('Routes', routes)}`}</figcaption></figure>`;
+}
 
-/** La page des `projets` : chaque projet dans son cadre, sous son libellé, et le compte de ses scènes ; chaque carte à
- *  « Choisir » si la page `designe`. */
+/** La page des `projets` : chaque projet dans son cadre, sous son libellé, et le compte de ses scènes ; chaque carte se
+ *  choisit si la page `designe`. */
 export const pageDesPlateaux = (projets: readonly ProjetDesPlateaux[], designe = false): string =>
-  `${titre({ texte: 'Plateaux de combat', ecran: true })}${champ('Chercher', 'data-recherche', { attente: 'libellé ou id' })}`
-  + projets.map((p) => cadre(`${rubrique({ texte: 'Scènes', note: String(p.plateaux.length) })}<div class="plateaux-de-projet">${p.plateaux.map((s) => carte(s, p.id, designe)).join('')}</div>`,
+  `${titre({ texte: 'Plateaux de combat', ecran: true })}${champ('Chercher', 'data-recherche', { attente: designe ? 'un marché, une cave, un pont…' : 'libellé ou id' })}`
+  + projets.map((p) => cadre(`${rubrique({ texte: designe ? 'Terrains' : 'Scènes', note: String(p.plateaux.length) })}<div class="plateaux-de-projet">${p.plateaux.map((s) => carte(s, p.id, designe)).join('')}</div>`,
     { ruban: esc(p.libelle), classe: 'projet-des-plateaux', attrs: `data-projet="${esc(p.id)}"` })).join('');
 
 /** Dessine dans `vue` le plateau de `scene`, cadré à la largeur d'une carte. */
@@ -43,7 +47,7 @@ function dessiner(vue: HTMLElement, { scene }: PlateauDuProjet): void {
 }
 
 /** Monte dans `racine` la page des `projets`, sa recherche, et le dessin de chaque plateau quand sa carte paraît ; en
- *  mode « désigner », « Choisir » sur une carte passe son plateau à `designer`. */
+ *  mode « désigner », presser une carte passe son plateau à `designer`. */
 export function monterLesPlateaux(racine: HTMLElement, projets: readonly ProjetDesPlateaux[], designer?: (plateau: PlateauDuProjet) => void): void {
   racine.innerHTML = pageDesPlateaux(projets, designer !== undefined);
   const plateaux = new Map(projets.flatMap((p) => p.plateaux.map((s) => [`${p.id}/${s.scene.id}`, s] as const)));
@@ -62,7 +66,7 @@ export function monterLesPlateaux(racine: HTMLElement, projets: readonly ProjetD
   });
   if (!designer) return;
   racine.addEventListener('click', (ev) => {
-    const figure = (ev.target as Element).closest('[data-designer]')?.closest<HTMLElement>('[data-scene]');
+    const figure = (ev.target as Element).closest<HTMLElement>('[data-designer]');
     if (figure) designer(plateaux.get(`${figure.dataset.projet}/${figure.dataset.scene}`)!);
   });
 }

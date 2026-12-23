@@ -6,8 +6,10 @@ import { memoParIdentite } from '../../src/lib/memoParIdentite';
 import {
   pageDAtelier, type ProjetDAtelier, type BaseDuPersonnage, type DonneesDuCatalogue, type EncadreDAtelier,
   type OngletDAtelier, type SaisieDAtelier, type SourceDeListe,
+  type BilanDeLaRencontre, type LieuDAtelier,
 } from '../../hotes/pions/pageDAtelier';
-import { t } from '../../src/i18n';
+import { enListe } from '../../src/lib/enListe';
+import { pluriel, t } from '../../src/i18n';
 import { makeRNG, newDraft, parseRefKey, recrueDeLaCarriere, refKey, humanizeRefus, type CreatorDraft } from '../../src/noyau';
 import { memeJsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { replier } from '../../src/lib/ordre.mjs';
@@ -126,7 +128,6 @@ import {
   type Choix,
   type BrouillonSuivi,
   type Parcours,
-  type Scene,
   type SceneEntity,
   type SessionDEdition,
   type Statbloc,
@@ -174,7 +175,7 @@ import {
   type RencontreGardee,
 } from './mesPnj';
 import { gestesDesRencontres } from './gestesDesRencontres';
-import { membresDe, numerote } from './rencontres';
+import { numerote } from './rencontres';
 
 /** Les modes de création d'un PNJ, ses bases : chacune son libellé et sa glose. MyEdO/game#6541 */
 type Mode = 'profil' | 'carriere' | 'heros' | 'statbloc';
@@ -260,7 +261,7 @@ interface Etat {
   /** Ce que « Garder en troupe » garde (MyEdO/game#5817). */
   troupe: { nombre: number; nomsDifferents: boolean; varies: boolean };
   /** Ce que dit le dernier combat de chaque rencontre, par son nom (MyEdO/game#5817, MyEdO/game#6541). */
-  bilans: Map<string, string>;
+  bilans: Map<string, BilanDeLaRencontre>;
   /** Les adversaires d'une rencontre jouée se tiennent aussi à la main (MyEdO/game#6541). */
   ennemisALaMain: boolean;
   /** Les rangs choisis dans Mes personnages, absents hors de la sélection. */
@@ -723,25 +724,15 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   /** La scène de la rencontre `nom`, que l'hôte monte dans l'éditeur du plateau, et ce que ses gestes en écrivent. */
   function rencontre(nom: string): ReturnType<ProjetDAtelier['rencontre']> {
     const r = e.rencontres.find((x) => x.nom === nom)!;
-    let sceneRendue: Scene;
     return {
       combat: () => r.combat,
-      edition() {
-        sceneRendue = r.scene;
-        return editionDeLaRencontre(r.nom, r.scene);
-      },
+      edition: () => editionDeLaRencontre(r.nom, r.scene),
       editer(s: SessionDEdition) {
         const scene = sceneEditee(s);
-        const avant = sceneRendue;
-        sceneRendue = scene;
-        if (r.combat === null || !scene.encounters.some((enc) => enc.id === r.combat)) r.combat = scene.encounters.find((enc) => !avant.encounters.some((a) => a.id === enc.id))?.id ?? null;
-        if (scene !== r.scene) pageDesRencontres.effacer(r.nom);
+        if (scene === r.scene) return;
+        pageDesRencontres.effacer(r.nom);
         r.scene = scene;
         enregistrer();
-        // Seul le personnage neuf arrive enrôlé. MyEdO/game#6549
-        const sel = s.sel?.type === 'entity' ? s.sel.id : undefined;
-        const neuve = scene.entities.find((x) => x.id === sel && x.kind === 'personnage' && !avant.entities.some((a) => a.id === x.id));
-        if (neuve && !membresDe(r).some((m) => m.entite.id === neuve.id)) return { rencontre: r.combat, enrole: true };
       },
     };
   }
@@ -1169,33 +1160,38 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     e.message ||= `Troupe de ${nombre} gardée.`;
   }
 
-  /** Garde les personnages et les rencontres lus, une rencontre d'un nom déjà pris laissée, et dit `compte`, ce que la
-   *  lecture dit, puis chaque rencontre laissée. Le personnage ouvert, remplacé, se rouvre ; neuf, il cède son id. */
-  function garderLaLecture(lu: Lecture, compte: string): void {
+  /** Garde les personnages et les rencontres lus, une rencontre d'un nom déjà pris laissée ; dit combien sont entrés, au
+   *  participe `fait`, ce que la lecture dit, puis chaque rencontre laissée. Le personnage ouvert, remplacé, se rouvre ;
+   *  neuf, il cède son id. Des rencontres seules mènent à Rencontres, la seule entrée ouverte. */
+  function garderLaLecture(lu: Lecture, fait: 'importé' | 'converti'): LieuDAtelier | undefined {
     const prises = lu.rencontres.filter((r) => e.rencontres.some((x) => x.nom === r.nom));
-    e.rencontres.push(...lu.rencontres.filter((r) => !prises.includes(r)));
+    const entrees = lu.rencontres.filter((r) => !prises.includes(r));
+    const [p, r] = [lu.pnj.length, entrees.length];
+    e.rencontres.push(...entrees);
     const neuf = rangOuvert() < 0;
     garder(lu.pnj);
-    e.message = [compte, ...lu.refus, ...prises.map((r) => `Rencontre « ${r.nom} » : déjà dans le document, laissée telle quelle.`)].join('\n');
+    if (r && !p) pageDesRencontres.ouvrir(r === 1 ? entrees[0].nom : undefined);
+    const compte = enListe([...(p ? [`${p} personnage${pluriel(p)}`] : []), ...(r ? [`${r} rencontre${pluriel(r)}`] : [])]);
+    e.message = [
+      compte ? `${compte} ${fait}${p ? '' : 'e'}${pluriel(p + r)}.` : `Rien n’est ${fait}.`,
+      ...lu.refus, ...prises.map((x) => `Rencontre « ${x.nom} » : déjà dans le document, laissée telle quelle.`),
+    ].join('\n');
     const garde = e.mes[rangOuvert()];
-    if (!garde) return;
-    if (neuf) aUnIdLibre();
-    else ouvrir(garde);
+    if (garde) {
+      if (neuf) aUnIdLibre();
+      else ouvrir(garde);
+    }
+    return p ? 'personnages' : r ? 'rencontres' : undefined;
   }
 
-  /** Importe le document `texte` (`garderLaLecture`). */
-  function importer(texte: string): void {
-    const lu = lireLeDocument(texte);
-    if ('erreur' in lu) e.message = lu.erreur;
-    else garderLaLecture(lu, `${lu.pnj.length} personnage(s) importé(s).`);
+  /** Garde ce que `lu` a lu (`garderLaLecture`), ou dit l'erreur qui le refuse. */
+  function garderOuDire(lu: Lecture | { erreur: string }, fait: 'importé' | 'converti'): LieuDAtelier | undefined {
+    if (!('erreur' in lu)) return garderLaLecture(lu, fait);
+    e.message = lu.erreur;
+    return undefined;
   }
-
-  /** Convertit l'export v1 `texte` (`convertirLExportV1`, `garderLaLecture`). */
-  function convertir(texte: string): void {
-    const lu = convertirLExportV1(texte, pris());
-    if ('erreur' in lu) e.message = lu.erreur;
-    else garderLaLecture(lu, `${lu.pnj.length} personnage(s) converti(s).`);
-  }
+  const importer = (texte: string) => garderOuDire(lireLeDocument(texte), 'importé');
+  const convertir = (texte: string) => garderOuDire(convertirLExportV1(texte, pris()), 'converti');
 
   const pageDesRencontres = gestesDesRencontres(e, {
     tirerUneGraine, enregistrer, vises, offre: offreDePnj, neuf: (cle) => pnjDe(cle).ent,

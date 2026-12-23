@@ -227,7 +227,7 @@ export function refusDuNom(nom: string, autres: readonly RencontreGardee[]): str
 
 /** `rencontres` où celle de nom `de` prend le nom `vers`, son bilan la suivant dans `bilans` ; ou le refus de ce nom
  *  (`refusDuNom`). MyEdO/game#7507 */
-export function renommer(rencontres: readonly RencontreGardee[], bilans: ReadonlyMap<string, string>, de: string, vers: string): { rencontres: RencontreGardee[]; bilans: Map<string, string> } | { refus: string } {
+export function renommer<Bilan>(rencontres: readonly RencontreGardee[], bilans: ReadonlyMap<string, Bilan>, de: string, vers: string): { rencontres: RencontreGardee[]; bilans: Map<string, Bilan> } | { refus: string } {
   const nom = vers.trim();
   const refus = refusDuNom(nom, rencontres.filter((r) => r.nom !== de));
   if (refus) return { refus };

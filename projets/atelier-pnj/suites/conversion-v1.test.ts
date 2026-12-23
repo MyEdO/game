@@ -197,7 +197,7 @@ describe('convertisseur v1', () => {
     };
     expect(await envoyer('importer', EXPORT_V1)).toBe(REFUS_DE_LA_VERSION_1);
     const lu = converti([PNJ_V1]);
-    expect(await envoyer('convertir', EXPORT_V1)).toBe(['1 personnage(s) converti(s).', ...lu.refus].join('\n'));
+    expect(await envoyer('convertir', EXPORT_V1)).toBe(['1 personnage et 1 rencontre convertis.', ...lu.refus].join('\n'));
     expect([gardes(), rencontresGardees()]).toEqual([lu.pnj, lu.rencontres]);
     await envoyer('convertir', exportV1(NU));
     expect(gardes().map((x) => x.entite.id)).toEqual(['v1-1', 'v1-2']);

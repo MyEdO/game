@@ -341,6 +341,7 @@ export function annonceDuCoupSurUnAllie(c: Coup, allie: boolean): { flash: strin
  *  des figurines. */
 const PLUS_PRES = 1.8 / ECHELLE_DES_FIGURINES;
 const PLUS_LOIN = 0.62 / ECHELLE_DES_FIGURINES;
+export const BORNES_DU_ZOOM = { loin: PLUS_LOIN, pres: PLUS_PRES };
 /** Les dessins des ronds du zoom de l'écran de combat. */
 const DESSINS_DU_ZOOM = { zoomAvant: dessinDeLIcone('interface/zoom-avant'), zoomArriere: dessinDeLIcone('interface/zoom-arriere') };
 /** La place des ronds du zoom sur la scène fixe du kit (1280 × 720), au bord droit entre le journal (`CADRES.journal`)

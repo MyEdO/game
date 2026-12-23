@@ -2,7 +2,7 @@
  *  gestes, chacun sur la seule rencontre ouverte. Il assemble les gestes d'une rencontre (`rencontres.ts`) sur le document
  *  de la page, et garde ce qui ne vit que le temps de la page : la rencontre ouverte, sa mesure en cours, la mémoire des
  *  tirages et le dialogue. MyEdO/game#7507, MyEdO/game#6553 */
-import type { EncadreDAtelier, ListeDAtelier, SaisieDAtelier } from '../../hotes/pions/pageDAtelier';
+import type { BilanDeLaRencontre, EncadreDAtelier, ListeDAtelier, SaisieDAtelier } from '../../hotes/pions/pageDAtelier';
 import { enListe } from '../../src/lib/enListe';
 import { parseRefKey, refKey } from '../../src/noyau';
 import {
@@ -38,11 +38,16 @@ function refusDeLancer(r: RencontreGardee): string | undefined {
 
 /** Ce que l'issue d'une rencontre dit pour le camp allié, et les survivants de chaque camp
  *  (`survivantsDeLaRencontre`) : nom, Blessures restantes sur leur maximum, États. */
-function suiteDeLaRencontre(issue: IssueDuCombat): string {
+function bilanDeLaRencontre(issue: IssueDuCombat): BilanDeLaRencontre {
   const survivants = survivantsDeLaRencontre(issue);
-  const liste = (camp: Equipe) => survivants[camp]
-    .map((c) => `${c.nom} (${Math.max(0, c.blessures[0])}/${c.blessures[1]} Blessures${c.etats.length ? `, ${c.etats.map((x) => texteDeLEtat(x.id, x.valeur)).join(', ')}` : ''})`).join(' ; ') || 'aucun';
-  return `${issue.issue === 'victoire' ? 'Le camp allié l’emporte.' : 'Le camp allié est vaincu.'} Survivants alliés : ${liste('allie')}. Survivants adversaires : ${liste('ennemi')}.`;
+  return {
+    issue: issue.issue === 'victoire' ? 'Le camp allié l’emporte' : 'Le camp allié est vaincu',
+    camps: ([['Alliés debout', 'allie'], ['Adversaires debout', 'ennemi']] as const).map(([titre, camp]) => ({
+      titre, survivants: survivants[camp].map((c) => ({
+        nom: c.nom, etat: [`${Math.max(0, c.blessures[0])}/${c.blessures[1]} Blessures`, ...c.etats.map((x) => texteDeLEtat(x.id, x.valeur))].join(', '),
+      })),
+    })),
+  };
 }
 
 /** Ce que la page tient, et que ses gestes écrivent. */
@@ -50,7 +55,7 @@ interface Document {
   mes: readonly PnjGarde[];
   rencontres: RencontreGardee[];
   /** Ce que dit le dernier combat de chaque rencontre, par son nom. */
-  bilans: Map<string, string>;
+  bilans: Map<string, BilanDeLaRencontre>;
   ennemisALaMain: boolean;
   message: string;
 }
@@ -231,7 +236,7 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
   }
 
   return {
-    saisir, effacer, poserSurLeTerrain,
+    saisir, effacer, ouvrir, poserSurLeTerrain,
 
     /** Joue un combat de plus de la mesure en cours ; vrai s'il en reste à jouer. */
     avancerLaMesure(): boolean {
@@ -250,7 +255,7 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
       return {
         partie, recus,
         fin(issue: IssueDuCombat) {
-          e.bilans.set(r.nom, suiteDeLaRencontre(issue));
+          e.bilans.set(r.nom, bilanDeLaRencontre(issue));
           partie.partie.fermer();
         },
       };

@@ -655,6 +655,7 @@ export {
   idDuCorps,
   plancherPresent,
   porteAuteur,
+  dansLaZoneJouable,
   rectJouable,
   reposDeScene,
   secretAuteur,

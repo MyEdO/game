@@ -13,6 +13,8 @@ import { encadreDAtelier, type EncadreDAtelier } from './vueDAtelier';
 
 type Camp = 'ennemi' | 'allie';
 export interface LigneDesRencontres { nom: string; adversaires: number; allies: number; terrain: string; ouverte: boolean }
+/** Ce que dit un combat joué : son issue, et qui reste debout dans chaque camp. */
+export interface BilanDeLaRencontre { issue: string; camps: readonly { titre: string; survivants: readonly { nom: string; etat: string }[] }[] }
 export interface RencontreOuverte {
   nom: string;
   terrain: string;
@@ -24,7 +26,7 @@ export interface RencontreOuverte {
   /** Ce que le dernier tirage a tiré, tant qu'il se retire. */
   tirage?: string;
   mesure?: { enCours: boolean; joues: number; combats: number; lecture?: { libelle: string; phrase: string } };
-  bilan?: string;
+  bilan?: BilanDeLaRencontre;
   adversairesALaMain: boolean;
 }
 export interface PageDesRencontres { liste: readonly LigneDesRencontres[]; ouverte?: RencontreOuverte }
@@ -61,6 +63,10 @@ function camp({ camp: c, titre, valeur, lignes }: RencontreOuverte['camps'][numb
     choix('', `data-a="ajouterALaRencontre" data-sorte="${c}" data-codex="pnj" aria-label="Ajouter : ${titre.toLowerCase()}"`, offre, undefined, 'Ajouter un personnage, un profil…')}${auHasard}</section>`;
 }
 
+const dernierCombat = ({ issue, camps }: BilanDeLaRencontre): string =>
+  `<div class="bilan">${rubrique({ texte: 'Dernier combat' })}<b class="issue">${esc(issue)}</b>${camps.map(({ titre, survivants }) =>
+    rubrique({ texte: `${titre} (${survivants.length})` }) + survivants.map(({ nom, etat }) => ligneDeListe({ nom: esc(nom), precision: esc(etat) })).join('')).join('')}</div>`;
+
 /** La mesure, et le geste qui la joue ou l'arrête ; le bilan du dernier combat. */
 function combats({ mesure, bilan, refus, adversairesALaMain }: RencontreOuverte): string {
   const { enCours = false, joues = 0, combats: n = 0, lecture } = mesure ?? {};
@@ -68,7 +74,7 @@ function combats({ mesure, bilan, refus, adversairesALaMain }: RencontreOuverte)
   return `<section class="bloc">${filet()}${coche('Jouer aussi les adversaires', 'data-a="adversairesALaMain"', adversairesALaMain)}${ligneDeListe({
     nom, precision: esc(lecture?.phrase ?? (enCours ? 'Les deux camps se battent seuls.' : '« Mesurer » l’estime en combats d’essai.')), attrs: 'role="status"',
     fin: enCours ? plaque('Arrêter', 'data-a="arreterLaMesure"', petite) : plaque('Mesurer', 'data-a="mesurerLaRencontre"', { ...petite, fermee: !!refus, titre: esc(refus ?? '') }),
-  })}${bilan ? `<div class="bilan">${rubrique({ texte: 'Dernier combat' })}${esc(bilan)}</div>` : ''}</section>`;
+  })}${bilan ? dernierCombat(bilan) : ''}</section>`;
 }
 
 const corps = (r: RencontreOuverte): string => [

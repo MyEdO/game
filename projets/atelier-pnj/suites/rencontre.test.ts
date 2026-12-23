@@ -8,11 +8,10 @@ import { cliquer, jouerAuClic, presserLaFenetre } from '../../../hotes/pions/ecr
 import { centre, pointer, poserLePointeurDeJsdom } from '../../../hotes/pions/editeurDuPlateau.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
-import { RENCONTRE_DE_L_ARENE } from '../../../src/hote/combat';
 import { documentDeProjet, emptyNarratif, emptyScene } from '../../../src/noyau';
 import { auProfil, carrieresOuvertes, especeDuPersonnage, personnageDuProfil, profilsDuBestiaire, type SceneEntity } from '../atelier';
 import { ecrireLeDocument, rencontreNeuve, type PnjGarde, type RencontreGardee } from '../mesPnj';
-import { cat, choisir, cles, cocher, garder, ouvrir, page, presser, recharger, rencontreComposee, rencontresGardees } from './page.testkit';
+import { cat, choisir, cles, cocher, garder, gardes, ouvrir, page, presser, recharger, rencontreComposee, rencontresGardees } from './page.testkit';
 
 const profils = profilsDuBestiaire();
 /** Un profil du bestiaire dont l'espèce ouvre des carrières. */
@@ -145,7 +144,7 @@ describe('la page Rencontres', () => {
     }
     presser(racine, 'changerDeTerrain');
     await vi.waitFor(() => expect(racine.querySelector('.dialogues [data-designer]')).not.toBeNull());
-    const designer = (scene: string) => racine.querySelector<HTMLElement>(`.dialogues [data-scene="${scene}"] [data-designer]`)!.click();
+    const designer = (scene: string) => racine.querySelector<HTMLElement>(`.dialogues [data-scene="${scene}"][data-designer]`)!.click();
     designer('sans-depart');
     expect([terrain(), membres('Duel').length, dit(racine)]).toEqual(['arene', 2, 'Personne ne tient sur ce terrain : la rencontre garde le sien.']);
     bouton(racine, 'changerDeTerrain')!.focus();
@@ -210,26 +209,90 @@ describe('la page Rencontres', () => {
     expect([ecran.querySelectorAll('.plateau .pion.camp-heros').length, ecran.querySelectorAll('.plateau .pion.camp-ennemi').length]).toEqual([1, 1]);
     jouerAuClic(ecran, () => !combatOuvert());
     expect([combatOuvert(), vue.hidden, document.activeElement]).toEqual([false, false, bouton(racine, 'jouerLaRencontre')]);
-    expect(texte(racine, '.bilan')).toMatch(/^Dernier combatLe camp allié (l’emporte|est vaincu)\. Survivants alliés : .+\. Survivants adversaires : .+\.$/);
+    const lu = racine.querySelector('.bilan')!;
+    expect(lu.querySelector('.issue')!.textContent).toMatch(/^Le camp allié (l’emporte|est vaincu)$/);
+    expect(lu.textContent).toMatch(/Alliés debout \(\d+\).*Adversaires debout \(\d+\)/);
   }, 120_000);
 
-  it('« Placer » : déplacer, dupliquer, retirer un pion s’écrit dans la scène ; l’éditeur n’a pas d’autre commande, et la croix ramène à la rencontre', () => {
-    const racine = ouverte([{ entite: CARRIERE }], [rencontreComposee('Duel', [[CARRIERE, 'allie']])], 'Duel');
-    presser(racine, 'placerSurLePlateau');
-    const hud = racine.querySelector<HTMLElement>('.placement .hud')!;
-    expect([...hud.querySelectorAll<HTMLElement>('[data-id]')].map((x) => x.dataset.id)).toEqual(['rencontre', 'terrain', 'annuler', 'retablir', 'copier', 'coller', 'dupliquer']);
-    toucher(racine, 'Duel', { x: 4, y: 4 });
-    expect(rencontresGardees()[0].scene.entities.flatMap((e) => (e.kind === 'personnage' ? [e.pos] : []))).toEqual([{ x: 4, y: 4 }]);
-    cliquer(boutonDeLEditeur(racine, 'dupliquer'));
-    expect(membres('Duel')).toEqual([['Carrière de test', 'allie'], ['Carrière de test', 'allie']]);
-    cliquer(boutonDeLEditeur(racine, `rencontre/${RENCONTRE_DE_L_ARENE}/enrole`));
-    expect(membres('Duel'), 'la copie sélectionnée, retirée').toEqual([['Carrière de test', 'allie']]);
-    toucher(racine, 'Duel');
-    expect(membres('Duel'), 'la copie retirée le reste').toEqual([['Carrière de test', 'allie']]);
-    cliquer(boutonDeLEditeur(racine, `rencontre/${RENCONTRE_DE_L_ARENE}/ennemi`));
-    hud.querySelector<HTMLButtonElement>('[data-a="fermer-panneau"]')!.click();
-    expect([racine.querySelector('.placement')!.childElementCount, racine.querySelector<HTMLElement>('.vue')!.hidden, document.activeElement]).toEqual([0, false, bouton(racine, 'placerSurLePlateau')]);
-    expect([lignes(racine, 'ennemi'), lignes(racine, 'allie')]).toEqual([[['Carrière de test', 1]], []]);
+  describe('« Placer »', () => {
+    /** La rencontre « Duel » ouverte au placement, ses zones et ses pions. */
+    const placement = (r = rencontreComposee('Duel', [[CARRIERE, 'allie'], [PROFIL, 'ennemi']])) => {
+      const racine = ouverte([{ entite: CARRIERE }], [r], 'Duel');
+      presser(racine, 'placerSurLePlateau');
+      const lieu = racine.querySelector<HTMLElement>('.placement')!;
+      const ids = (sel: string) => [...lieu.querySelectorAll<HTMLElement>(`${sel} [data-id]`)].map((x) => x.dataset.id);
+      const pions = () => [...lieu.querySelectorAll<HTMLElement>('.plateau .pion')];
+      return { racine, lieu, ids, pions };
+    };
+    const places = () => rencontresGardees()[0].scene.entities.flatMap((e) => (e.kind === 'personnage' ? [e.pos] : []));
+
+    it('montre une figurine par personnage, à son camp et à son nom, sans repère du décor ni cadre vide', () => {
+      const arene = rencontreComposee('Duel', [[CARRIERE, 'allie'], [PROFIL, 'ennemi']]);
+      const decor = [{ id: 'depart', kind: 'heroStart' as const, pos: { x: 3, y: 3 } }];
+      const { lieu, ids, pions } = placement({ ...arene, scene: { ...arene.scene, entities: [...arene.scene.entities, ...decor], entryPoints: { porte: { x: 5, y: 5 } } } });
+      expect(pions().map((p) => [p.dataset.bulle, p.classList.contains('camp-heros'), p.classList.contains('camp-ennemi'), p.querySelectorAll('svg.figurine').length]))
+        .toEqual([['Carrière de test', true, false, 1], ['Profil de test', false, true, 1]]);
+      expect([lieu.querySelectorAll('[data-repere], .plateau text, .plateau circle[data-id]').length, lieu.querySelector('.edition-inspecteur'), lieu.querySelector('[data-a="fermer-panneau"]')]).toEqual([0, null, null]);
+      expect(ids('.hud')).toEqual(['rencontre', 'terrain', 'annuler', 'retablir', 'dupliquer', 'terminer', 'aide']);
+      expect(ids('.plateau')).toHaveLength(2);
+    });
+
+    it('les figurines, leurs camps et leurs places sont ceux du combat', () => {
+      const { racine, lieu, pions } = placement();
+      const lire = (ps: HTMLElement[]) => ps.map((p) => [p.dataset.id, p.style.left, p.style.top, p.classList.contains('camp-ennemi'), p.querySelector('svg.figurine')!.outerHTML]).sort();
+      const places = lire(pions());
+      cliquer(lieu.querySelector<HTMLElement>('[data-id="terminer"]')!);
+      presser(racine, 'jouerLaRencontre');
+      vi.runAllTimers();
+      expect(lire([...racine.querySelectorAll<HTMLElement>('.combat .plateau .pion')])).toEqual(places);
+      expect(places).toHaveLength(2);
+    });
+
+    it('le personnage choisi se nomme, et son inspecteur n’offre que son camp et son retrait', () => {
+      const { racine, lieu, ids, pions } = placement();
+      toucher(racine, 'Duel');
+      expect(pions().map((p) => [p.classList.contains('actif'), p.querySelector('.nom-du-pion')?.textContent])).toEqual([[true, 'Carrière de test'], [false, undefined]]);
+      expect(ids('.edition-inspecteur')).toEqual(['pion', 'pion/camp', 'pion/ennemi', 'pion/allie', 'entite/supprimer']);
+      expect([...lieu.querySelectorAll('.edition-inspecteur button')].map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([['Adversaire', 'false'], ['Allié', 'true'], ['Retirer de la rencontre', 'false']]);
+    });
+
+    it('un pion se glisse à sa case ; une case refusée le dit et le laisse où il est', () => {
+      const { racine, lieu } = placement();
+      const [, autre] = places();
+      toucher(racine, 'Duel', { x: 4, y: 4 });
+      expect(places()).toEqual([{ x: 4, y: 4 }, autre]);
+      toucher(racine, 'Duel', autre);
+      expect([places(), texte(lieu, '.edition-pied')]).toEqual([[{ x: 4, y: 4 }, autre], 'Personne ne tient ici : visez une case libre du terrain.']);
+      toucher(racine, 'Duel', { x: 5, y: 4 });
+      expect([places(), texte(lieu, '.edition-pied')]).toEqual([[{ x: 5, y: 4 }, autre], 'Glissez un personnage sur sa case.']);
+    });
+
+    it('dupliquer, retirer, annuler et changer de camp s’écrivent dans la scène ; « Terminé » ramène à la rencontre, qui les relit', () => {
+      const { racine, lieu, pions } = placement(rencontreComposee('Duel', [[CARRIERE, 'allie']]));
+      toucher(racine, 'Duel');
+      cliquer(boutonDeLEditeur(racine, 'dupliquer'));
+      expect([membres('Duel'), places().length, pions().length]).toEqual([[['Carrière de test', 'allie'], ['Carrière de test', 'allie']], 2, 2]);
+      cliquer(boutonDeLEditeur(racine, 'entite/supprimer'));
+      expect([membres('Duel'), places().length, pions().length, lieu.querySelector('.edition-inspecteur')], 'la copie choisie quitte la scène').toEqual([[['Carrière de test', 'allie']], 1, 1, null]);
+      cliquer(boutonDeLEditeur(racine, 'annuler'));
+      expect([membres('Duel').length, pions().length]).toEqual([2, 2]);
+      cliquer(boutonDeLEditeur(racine, 'retablir'));
+      toucher(racine, 'Duel');
+      cliquer(boutonDeLEditeur(racine, 'pion/ennemi'));
+      expect(pions().map((p) => p.classList.contains('camp-ennemi'))).toEqual([true]);
+      cliquer(lieu.querySelector<HTMLElement>('[data-id="terminer"]')!);
+      expect([lieu.childElementCount, racine.querySelector<HTMLElement>('.vue')!.hidden, document.activeElement]).toEqual([0, false, bouton(racine, 'placerSurLePlateau')]);
+      expect([lignes(racine, 'ennemi'), lignes(racine, 'allie')]).toEqual([[['Carrière de test', 1]], []]);
+    });
+  });
+
+  it('un fichier d’une seule rencontre l’importe, le dit et l’ouvre', async () => {
+    const racine = page(ecrireLeDocument([{ entite: CARRIERE }], []));
+    const input = racine.querySelector<HTMLInputElement>('[data-a="importer"]')!;
+    Object.defineProperty(input, 'files', { value: [new File([ecrireLeDocument([], [duel()])], 'duel.json')], configurable: true });
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    await vi.waitFor(() => expect(dit(racine)).toBe('1 rencontre importée.'));
+    expect([racine.querySelector<HTMLInputElement>('[data-a="nomDeLaRencontre"]')?.value, gardes().length]).toEqual(['Duel', 1]);
   });
 
   it('« Dans une rencontre », de la fiche gardée ou de la sélection, y pose sans quitter Personnages ; « Voir la rencontre » y mène', () => {

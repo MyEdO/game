@@ -9,5 +9,11 @@ body { margin: 0; background: var(--chene-nuit); color: var(--ivoire); }
 .plateau-de-projet .plateau { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .plateau-de-projet .plateau-sol { position: absolute; display: block; overflow: visible; }
 .plateau-de-projet figcaption { margin-top: 4px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+/* la carte qui se choisit : pressée entière, son nom en tête, « Choisir » au bout de sa légende */
+.plateau-de-projet[data-designer] { cursor: pointer; }
+.plateau-de-projet[data-designer]:hover { box-shadow: 0 0 0 2px var(--laiton); }
+.plateau-de-projet[data-designer] figcaption { gap: 6px; padding: 4px 6px 6px; font-size: 14px; }
+.plateau-de-projet[data-designer] figcaption > b { font-size: 17px; }
+.plateau-de-projet[data-designer] .plaque { align-self: flex-end; }
 .projet-des-plateaux :is(.rub, figcaption) { color: var(--ivoire); }
 .plateau-de-projet code { font: 10px/13px monospace; opacity: .7; }

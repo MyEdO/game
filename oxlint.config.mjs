@@ -13,9 +13,10 @@ import { SKILLS, racinesDeMods } from './scripts/mods/racines.mjs';
 const RACINE = fileURLToPath(new URL('.', import.meta.url));
 
 /** Les fichiers de `hotes/pions` qui écrivent encore leur HTML sans la pose du kit (MyEdO/game#7507). */
-const PAGES_QUI_ECRIVENT_LEUR_HTML = ['avantApres', 'carteDEdition', 'colonie', 'ecranDeCombat', 'ecranDeLaCarte', 'editeurDuPlateau', 'galerie',
-  'galerieDesDecors', 'joueurDeCampagne', 'mainDuJoueur', 'page', 'pageDAventure', 'pageDeCampagne', 'pageDeGestion', 'pause',
-  'planDeScene', 'plateaux', 'sceneDEdition', 'surfaceDEdition'];
+const PAGES_QUI_ECRIVENT_LEUR_HTML = ['atelierEmprises', 'atelierInterieur', 'avantApres', 'carteDEdition', 'climatDeVisite', 'colonie',
+  'ecranDeCombat', 'ecranDeLaCarte', 'editeurDuPlateau', 'galerie', 'galerieDesDecors', 'immersion', 'joueurDeCampagne', 'mainDuJoueur', 'page',
+  'pageDAtelierDeVille', 'pageDAventure', 'pageDeCampagne', 'pageDeGestion', 'pause', 'planDeScene', 'plateaux', 'sceneDEdition', 'surfaceDEdition',
+  'visiteDeVille'];
 
 const NOMS_DES_MARQUES = marquesDOrigine();
 const MARQUES = `/^(${NOMS_DES_MARQUES.join('|')})$/`;
