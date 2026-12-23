@@ -19,6 +19,7 @@ import { groups, psychologies } from '../data';
 import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { issueDeMarge } from './issueDeTest';
 
 const porteur = (psychState: PsychAffliction[] = []): Combatant => (blessuresSurLeProfil({
   id: 'h1', label: 'h1', kind: 'heros', advantage: elanFixe(0), conditions: [], characteristics: profilDeTest(), psychState, psychTraits: [],
@@ -111,7 +112,7 @@ describe('upsert de la pose (LDB 21 l.9, l.25, l.54-56)', () => {
 
   it('la Peur héritée, fusionnée sur une entrée née d’un Test de même source, garde la mémoire « déjà affrontée »', () => {
     const c = porteur([{ type: devenue!.id, sourceId: 'src', indice: 1, calmeDR: 0, surmontee: false, fromTest: true }]);
-    applyOps(c, psychBranchOps({ kind: devenant!.id, sourceId: 'src', indice: 3 }, { success: true }), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 1 });
+    applyOps(c, psychBranchOps({ kind: devenant!.id, sourceId: 'src', indice: 3 }, { success: true }), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(1) });
     expect(c.psychState).toHaveLength(1);
     expect(c.psychState![0].fromTest).toBeUndefined();
     endEncounterPsych(c);

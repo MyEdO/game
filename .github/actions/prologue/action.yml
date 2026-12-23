@@ -1,6 +1,6 @@
 name: Prologue
 description: >-
-  Prologue de chaque job vérifiant de ci.yml — Node, le classement du push (#1738), npm ci, puis les gates
+  Prologue de chaque job vérifiant de ci.yml et de suite.yml — Node, le classement du push (#1738), npm ci, puis les gates
   sautées du push (#4903 L4).
   Posé APRÈS actions/checkout (une action locale se lit dans l'arbre du runner).
 
@@ -12,8 +12,9 @@ outputs:
     value: ${{ steps.classer.outputs.produit }}
   sautees:
     description: >-
-      Gates sautées du push (scripts/gates/sauteesDuPush.mjs), sous la forme ` <nom> <nom> … ` ; un output vide ne
-      saute rien (fail-closed).
+      Gates sautées du push (scripts/gates/sauteesDuPush.mjs), sous la forme ` <nom> <nom> … ` : celles qui ne lisent
+      rien du diff, et, sur un commit de file dont l'arbre est celui de la tête de la PR, celles que cette tête a
+      jouées (#5041) ; un output vide ne saute rien (fail-closed).
     value: ${{ steps.sautees.outputs.sautees }}
   zone:
     description: >-
@@ -36,7 +37,7 @@ runs:
       shell: bash
       env:
         BASE: ${{ github.event.merge_group.base_sha }}
-        SHA: ${{ github.sha }}
+        SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       run: node scripts/gates/classerPush.mjs >> "$GITHUB_OUTPUT"
     - id: install
       shell: bash
@@ -47,5 +48,5 @@ runs:
       shell: bash
       env:
         BASE: ${{ github.event.merge_group.base_sha }}
-        SHA: ${{ github.sha }}
+        SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       run: node scripts/gates/sauteesDuPush.mjs >> "$GITHUB_OUTPUT"

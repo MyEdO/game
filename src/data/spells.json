@@ -19,7 +19,20 @@
       "kind": "rounds",
       "value": 6
     },
-    "desc": "Votre cible gagne +10 en Capacité de Combat",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "benediction-de-bataille",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "70479b6f0e2ad138"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -123,7 +136,20 @@
       "kind": "rounds",
       "value": 6
     },
-    "desc": "Votre cible gagne +10 en Sociabilité",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "benediction-de-charisme",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d6c706406f861d45"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -621,7 +647,20 @@
       "kind": "rounds",
       "value": 6
     },
-    "desc": "Les ennemis doivent effectuer un Test de Force Mentale Accessible (+20) pour attaquer votre cible à cause de la honte ressentie pour avoir envisagé d'utiliser la violence. Sur un échec, ils doivent choisir une cible ou une Action différente.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "benediction-de-protection",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "d8ed4e72e9feed33"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -632,7 +671,8 @@
             "on": "target",
             "ops": [
               {
-                "op": "attackWardFM"
+                "op": "attackWardFM",
+                "difficulty": "accessible"
               }
             ]
           }
@@ -814,7 +854,20 @@
       "kind": "rounds",
       "value": 6
     },
-    "desc": "Votre cible n'a pas besoin de respirer et ignore les règles de suffocation",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "benediction-de-souffle",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "3210a6347d38ce69"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -857,7 +910,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Votre cible peut retirer 1 Etat.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "benediction-de-tenacite",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d1fabf350e26ecaa"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -1137,7 +1203,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous créez de petits bruits, discrets et indistincts qui résonnent comme s'ils émanaient d'un endroit particulier situé à portée, sans tenir compte de la Ligne de Vue. Les bruits peuvent évoquer quelque chose de spécifique, tel que des bruits de pas, des murmures ou le hurlement d'un animal, mais rien assez distinct pour pouvoir transmettre un message.\n\nTant que le Sort est actif, vous pouvez contrôler les sons en réussissant un Test de Focalisation Accessible (+20). Un succès vous permet de déplacer les sons jusqu'à un autre point à portée, ou d'augmenter ou diminuer le volume sonore.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bruits",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "49e6fefea0073c83"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -1179,7 +1258,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Votre cible reçoit 1 État Sonné",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "choc",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "31f56185b0e33d62"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -1398,7 +1490,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous touchez vos cibles, drainant leur vie. Ce Sort est considéré comme un Projectile magique avec Dégât +0 qui ignore les PA. Puis vous Guérissez 1 Point de Blessure.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "drain",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "a83b0f9668960987"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -1445,7 +1550,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "La cible gagne un État Aveuglé, puis un autre État Aveuglé au début de chaque round pour la durée du Sort.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "eblouissant",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "fd5c3db9b073fae6"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -1498,7 +1616,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous téléportez un petit objet – pas plus gros que votre poing – proche de votre personne entre vos mains.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "en-catimini",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "1118bd113210238a"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -1548,7 +1679,20 @@
       },
       "unit": "minutes"
     },
-    "desc": "Vous créez des lumières magiques scintillantes jusqu'à un nombre égal à votre Bonus d'Intelligence. Elles ressemblent à des torches ou des lampes-tempête. Pourvu qu'elles restent dans la Ligne de vue, pour votre Action, vous pouvez contrôler les lumières en réussissant un Test de Focalisation Accessible (+20) ; un succès vous permet de faire bouger les lumières dans n'importe quelle direction. Elles se déplacent en ligne droite en passant à travers les objets (ou les témoins) sur leur chemin, à moins que vous n'effectuiez un nouveau Test pour modifier leur direction.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "feux-follets",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "0b32b2e056336b59"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -1651,7 +1795,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous faites voler une petite fléchette d'énergie magique depuis vos doigts. Il s'agit d'un Projectile magique avec Dégât +0.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "flechette",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "69cc123fb819e624"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": []
@@ -1683,7 +1840,20 @@
       },
       "unit": "minutes"
     },
-    "desc": "Vous créez une petite lumière, presque équivalente à une torche, qui jaillit de vos mains, de votre bâton ou d'une autre partie de votre personne. Tant que le Sort est actif, vous pouvez choisir d'augmenter la luminosité pour qu'elle soit équivalente à celle d'une lanterne, ou de la diminuer pour obtenir celle d'une bougie, si vous réussissez un Test de Focalisation Accessible (+20).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lumiere",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "47beb4a1fd55ae0e"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -2027,7 +2197,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous détectez l'influx des Vents de la Magie depuis leur source. Vous savez dans quelle direction se trouve le Nord.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reperes",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "8f828730784080f5"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -2073,7 +2256,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous déplacez légèrement un objet. Quelque chose peut tomber d'une étagère, ou un livre peut se refermer en claquant. Si l'objet est tenu, le porteur doit réussir un Test de Dextérité Accessible (+20) ou le laisser tomber.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "secousse",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "ef9be8950d48009e"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -2184,7 +2380,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous touchez votre adversaire, le plongeant dans un profond sommeil. Si la cible possède un État À Terre, elle gagne l'État Inconscient lorsqu'elle s'endort. Elle reste inconsciente pour la durée du Sort, bien que les bruits forts, le fait de la déplacer ou de la bousculer la réveille instantanément. Si votre cible se tient debout ou assise quand elle est affectée, elle commence à se réveiller en touchant le sol, gagnant l'État À Terre, mais en demeurant consciente.\n\nSi votre cible ne résiste pas et qu'elle est suffisamment fatiguée, elle plongera dans un profond sommeil réparateur lorsque le Sort prendra fin.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sommeil",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "0476d8f1fc48e16e"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -2488,7 +2697,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous formez un éperon de magie fracassante, tournoyant vers votre cible. Il s'agit d'un Projectile magique avec Dégâts +4. Si Attaques en chaîne réduit la cible à 0 Blessure, il rebondit sur une autre cible dans la portée initiale du Sort, et à une distance en mètres de la cible précédente égale à votre Bonus de Force Mentale, infligeant de nouveau les mêmes Dégâts. Il peut rebondir un nombre maximum de fois égal à votre Bonus de Force Mentale. Pour chaque +2 DR obtenu, il peut cibler une cible supplémentaire.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "attaques-en-chaine",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "207d2631fa531360"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -2541,7 +2763,20 @@
       },
       "unit": "minutes"
     },
-    "desc": "Vous drainez tous les Vents de la Magie de votre corps et de vos Possessions, retirant toute aura magique. Pour la durée du Sort, vous semblez ordinaire pour les Talents Perception de la magie et similaire. Vous n'avez effectivement aucune capacité magique et votre nature magique ne peut être détectée d'aucune façon. Tant que le Sort est actif, vous ne pouvez lancer aucun autre Sort. Aura ordinaire est instantanément dissipé si vous effectuez un Test de Focalisation.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "aura-ordinaire",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "4ca29c9e17881a7f"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -2722,7 +2957,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous concentrez la magie en un carreau destructeur. Carreau est un Projectile magique avec Dégât +4.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "carreau",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "b155cc5bbd457958"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": []
@@ -2757,7 +3005,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous focalisez la magie dans un objet tenu par un adversaire. Cela peut être une arme, une corde ou la main de quelqu'un. À moins que la cible réussisse un Test de Dextérité Intermédiaire (+0), l'objet tombe. Pour chaque +2 DR, vous pouvez imposer une pénalité de -10 supplémentaire au Test de Dextérité.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "carreau",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 10,
+          "sum": "a08a28f25d558361"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -2863,7 +3124,20 @@
       "kind": "rounds",
       "value": 1
     },
-    "desc": "En utilisant la magie, vous agrippez un objet inanimé pas plus grand que vous, et le déplacez par la seule force de votre volonté, qui est considérée comme ayant une Force égale à votre Force Mentale. Vous pouvez déplacer l'objet jusqu'à une distance en mètres égale à votre Bonus de Force Mentale. Si quelqu'un tente de gêner le déplacement de l'objet, effectuez un Test opposé de Force Mentale/Force. Pour chaque +2 DR, vous pouvez augmenter la distance sur laquelle l'objet est déplacé d'un nombre de mètres égal à votre Bonus de Force Mentale.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "deplacement-d-objet",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "36dcc57cd429db5d"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -2973,7 +3247,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "En vous recouvrant de magie, vous devenez effrayant et intimidant. Gagnez Peur 1. Pour chaque +3 DR, vous pouvez augmenter votre valeur de Peur de 1.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "effrayant",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "df5dd2c161debe08"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -3153,7 +3440,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous focalisez la magie en une onde de choc explosive. Il s'agit d'un Projectile magique de +3 Dégâts qui cible quiconque se trouve dans la Zone d'Effet.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "explosion",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "9e625cb4d415ff11"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": []
@@ -3185,7 +3485,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous vous enveloppez de magie, qui tourbillonne autour de vous, perturbant vos ennemis. Tant que le Sort est actif, vous gagnez le Trait de créature Perturbant (voir page 341).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "perturbant",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "23e134039a0fce30"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -3300,7 +3613,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Toutes les créatures situées à une distance en mètres égale à votre Bonus de Force Mentale sont repoussées d'un nombre de mètres égal à votre Bonus de Force Mentale et gagnent l'État À Terre. Si cela les amène à entrer en contact avec un mur ou un autre grand obstacle, elles subissent un nombre de Dégâts égal à la distance parcourue en mètres. Pour chaque +2 DR, vous pouvez repousser les créatures d'un nombre de mètres supplémentaires égal à votre Bonus de Force Mentale.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poussee",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "d5f02be11f157dc0"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -3424,7 +3750,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous vous imprégnez de magie, donnant à votre sang une puissance effroyable. Vous gagnez le Trait de créature Sang corrosif (voir page 341).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sang-corrosif",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "a016d258246b2d47"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -3471,7 +3810,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous effectuez immédiatement une attaque de Souffle, comme si vous aviez dépensé 2 Avantages pour activer le Trait de créature Souffle (voir page 341). Souffle est un Projectile magique dont les Dégâts sont égaux à votre Bonus d'Endurance. Le MJ détermine quel type d'attaque de Souffle correspond le mieux à votre Talent Magie des Arcanes.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "souffle",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "97cf355a1c0ccd99"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": []
@@ -3501,7 +3853,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "En utilisant la magie, vous pouvez vous téléporter jusqu'à une distance en mètres égale à votre Bonus de Force Mentale. Ce déplacement vous permet de traverser des espaces, d'éviter des dangers et des pièges et d'ignorer les obstacles. Pour chaque +2 DR, vous pouvez augmenter la distance parcourue d'un nombre de mètres égal à votre Bonus de Force Mentale.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "teleportation",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "206e2deb499c4768"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -3555,7 +3920,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous gagnez le Trait de créature Terreur 1 (voir page 343).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "terrifiant",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "f556aa76f43f6947"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -3603,7 +3981,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous renforcez votre Seconde vue pour aider vos sens ordinaires. Tant que le Sort est actif, vous gagnez le Trait de créature Infravision (voir page 340).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vision-dans-l-obscurite",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "43bd985793c52c40"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -3810,7 +4201,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous faites appel à la puissance sauvage de Ghur pour vous imprégner, vous abandonnant à ses délices sauvages. Gagnez les Traits de créature suivants (voir page 338) : Arboricole, Arme (Bonus de Force +2), Armure 2, Belliqueux, Grand, Magique, Morsure (Bonus de Force +1), Peur 1, Rage. Tant que le Sort est actif, vous êtes incapable d'utiliser toutes vos Compétences Langue ou Savoir.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "incarnation-de-wyssan",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "72e827dc21a99a6b"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -3927,7 +4331,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous projetez en ligne droite une grande lance de pur Ghur. Il s'agit d'un Projectile magique avec Dégâts +12. Elle frappe la première créature sur la trajectoire, ignorant les PA des armures faites de cuir et de fourrure. Si la cible subit des Blessures, elle inflige aussi +1 État Hémorragique, après quoi la lance continue sa route, frappant chaque cible de la même façon, mais avec -1 Dégât à chaque fois. Si la lance n'inflige aucune Blessure, sa progression est stoppée et le Sort prend fin. La lance d'Ambre inflige un Point de Blessure minimum (voir page 236) uniquement à la première cible qu'elle frappe.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-lance-d-ambre",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "e975abe0bb059479"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -3990,7 +4407,20 @@
       },
       "unit": "minutes"
     },
-    "desc": "Vous pouvez communiquer avec toutes les créatures possédant le Trait Bestial. Ghur obstrue votre gorge et votre langage devient des grondements, des sifflements ou des rugissements en fonction des bêtes auxquelles vous voulez parler. Bien que les créatures ne soient pas forcées de vous répondre, ou de faire ce que vous demandez, la plupart seront suffisamment curieuses pour vous écouter.\n\nVous gagnez +20 aux Tests d'Emprise sur les animaux et Dressage. Tant que ce Sort est actif, vous pouvez uniquement parler avec des bêtes – vous ne pouvez parler aucune langue civilisée, et pouvez seulement communiquer avec votre groupe en utilisant des gestes ou Langue (Bataille). Notez que cela signifie également que vous ne pouvez lancer aucun Sort tant que Langue bestiale est actif.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "langue-bestiale",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "c519349df3d85aba"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -4074,7 +4504,20 @@
       },
       "unit": "days"
     },
-    "desc": "Votre souffle s'embrase et vos yeux prennent une lueur ambre alors que Ghur s'instille en vous. Votre regard et vos mots persuadent 1 créature possédant le trait Bestial que vous êtes le chef de sa meute, et elle combattra jusqu'à la mort pour vous protéger. Tant qu'elle sera sous votre contrôle, elle suivra vos instructions, comprenant instinctivement des instructions simples. Si la créature est libérée du Sort – parce que la durée est écoulée ou parce que le Sort a été dissipé – elle conservera suffisamment de respect et de crainte résiduels pour ne pas vous attaquer, à moins d'y être contrainte. Vos alliés pourraient ne pas avoir cette chance.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maitre-de-la-bete",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "f223bc08f2977c19"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -4203,7 +4646,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous vous couvrez d'un manteau chatoyant de Ghur. Tant que le Sort est actif, gagnez un bonus de +20 en Endurance et les Traits de créature Peur 1 et Infravision (voir pages 341 et 340), ainsi que le Talent Sens aiguisé (Odorat).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "peau-de-chasseur",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "e9011b44dd493ad1"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -4278,7 +4734,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vos ongles se transforment en serres acérées de cristal ambre. Les attaques à mains nues effectuées en utilisant Corps à corps (Bagarre) sont considérées comme magiques, possèdent une valeur de Dégâts égale à votre Bonus de Force Mentale et infligent +1 État Hémorragique chaque fois qu'elles entraînent la perte des Blessures.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "serres-d-ambre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bad3a33edbdc5f43"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -4540,7 +5009,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Un éclair crépitant jaillit du bout de vos doigts, frappant votre cible. Il s'agit d'un Projectile magique avec Dégâts +10 qui inflige +1 État Aveuglé.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arc-de-t-essla",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "30ae1b9313f23dfe"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -4598,7 +5080,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous vous enfermez dans une cage crépitante d'étincelles d'électricité et d'Azyr. Pour la durée du Sort, gagnez + DR PA à toutes les Localisations contre les Attaques de Corps à corps. Si vous êtes attaqué par une arme en métal –dagues, épées ou lances avec une pointe métal – votre attaquant subit un nombre de Dégâts égal à votre Bonus de Force Mentale.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bouclier-ceruleen",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "b552533ccc05a099"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -5098,7 +5593,20 @@
         "bonusOf": "initiative"
       }
     },
-    "desc": "Gagnez +1 Point de Destin. Si ce Point de Destin n'a pas été utilisé à la fin de la Durée du Sort, il est perdu.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-troisieme-signe-d-amul",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "e9ed0a52b676d5a9"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -5502,7 +6010,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous focalisez Aqshy en une majestueuse couronne de feu inspirant autour de votre front. Gagnez le Trait Peur 1 et +1 Talent Seigneur de guerre tant que le Sort est actif.\n\nPour chaque +2 DR, vous pouvez augmenter la valeur de Peur de +1, ou prendre de nouveau le Talent Seigneur de guerre. De plus, gagnez un bonus de +10 à toutes les tentatives pour Focaliser et Incanter avec Aqshy tant que le Sort est actif.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "couronne-de-flammes",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "a76e580a9291dfa7"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -6024,7 +6545,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous dévorez une tête entière, y compris la cervelle et tout ce qui s'ensuit. Votre prodigieux intestin distille l'essence cauchemardesque du malheureux crâne et la projette autour de vous en une horrible vague nauséabonde. Vous gagnez le Trait de créature Peur 2 (WFJDR p. 341). Ceux qui connaissaient l'ancien propriétaire de la tête dévorée doivent se soumettre à tous les Tests de Calme avec une pénalité de -20 pour résister à la Peur.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bouf-crane",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "f979e74de6bbc96e"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -6080,7 +6614,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous croquez bruyamment quelques os tout en grommelant une malédiction visant un ennemi proche. Broyeur d'os est un Projectile magique avec des Dégâts de +4 qui ignore les Points d'Armure de votre cible, mais pas son Bonus d'Endurance. De plus, si votre attaque inflige une Blessure Critique, ajoutez +20 au lancer sur le Tableau des Blessures Critiques approprié, pour en déterminer la gravité. ",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "broyeur-d-os",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "db2f13cca92907a9"
+        }
+      ]
+    },
     "missile": true,
     "damage": 4,
     "ignorePA": true,
@@ -6233,7 +6780,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous dévorez le cœur d'une bête puissante, puis projetez sa force et sa puissance sur une créature proche. Pendant la durée du sort, votre cible ajoute +2 à son Bonus de Force pour les Dégâts qu'elle inflige ou pour d'autres Tests de Force appropriés.Cependant, lorsque le sort prend fin, elle se retrouve envahie par une faim intense et doit immédiatement se gaver d'un repas conséquent ou gagner un État Exténué.\n\nSi la cible souhaite rejeter votre don, elle peut tenter un Test de Calme Complexe (-10) pour en ignorer les effets.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "goinfre-costaud",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "06d42ee81c3cf849"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -6327,7 +6887,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "En consommant une partie d'un cadavre, vous apprenez quand et comment la créature est morte. Vous découvrez si la victime a été poignardée, empoisonnée, tuée par la magie, si elle est morte de causes naturelles, etc. Les informations que vous obtenez sont générales. Par exemple, vous pouvez apprendre que la victime a été poignardée à mort avec une épée, mais pas quel type d'épée. Vous n'apprenez rien non plus sur les responsables, si ce n'est la méthode qu'ils ont utilisée. Si la cible a subi une mort « propre » (qui n'implique ni poison ni maladie), vous pouvez consommer le reste du cadavre sans crainte. ",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "goutemort",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "71b9af2672fb8c45"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -6382,7 +6955,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous dévorez la meilleure partie d'une grande bête, ce qui provoque l'apparition d'un fragment de la Gueule elle-même. Le sol se fend en deux, dévoilant un millier de dents grinçantes et affamées. Le gouffre est sans fond, sa faim est infinie, ses dents sont des lames de rasoir et le bruit de ses mâchoires rugissantes ressemble à s'y méprendre au grincement du verre sur la pierre.\n\nQuiconque se trouve dans la zone affectée doit immédiatement effectuer un Test d'Esquive Intermédiaire (+0) pour se dégager. En cas de réussite, les cibles subissent +8 Dégâts à une Localisation choisie au hasard, lorsqu'elles s'extraient de la Gueule. Ces Dégâts sont réduits de 1 pour chaque DR obtenu au Test d'Esquive.\n\nQuiconque échoue au Test chute immédiatement dans la Gueule, qui entame le processus méthodique consistant à avaler sa victime vivante. Cette dernière subit immédiatement +10 Dégâts à un emplacement choisi au hasard et gagne 3 États Empêtré. Les tentatives de suppression de ces États sont opposées à la Force de 60 de la Gueule. La victime ne peut pas s'échapper tant qu'elle ne s'est pas débarrassée de ses 3 États Empêtré. À la fin de chacun de leurs tours, les créatures à l'intérieur de la Gueule subissent à nouveau +10 Dégâts à un emplacement choisi au hasard.\n\nLes dents de la Gueule sont acérées et elles n'abandonnent pas leurs proies facilement. Une fois que le sort prend fin, la Gueule disparaît, mais elle tente d'emporter les parties du corps qui se trouvent encore entre ses crocs. Si une créature se trouve à l'intérieur de la Gueule à ce moment précis, elle subit immédiatement une Blessure Critique à un emplacement choisi au hasard.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-gueule",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 6,
+          "sum": "1f07f95aa252a1e9"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -6517,7 +7103,20 @@
         "bonusOf": "endurance"
       }
     },
-    "desc": "Vous avalez une minuscule quantité de bile de troll ou une substance similaire, avant d'absorber et de distiller les immenses pouvoirs de régénération de cette créature que vous transmettez à une autre personne. Votre cible gagne le Trait de créature Régénération (WFJDR p. 341). Les ogres ne subissent aucun effet supplémentaire pour ce sort, mais les autres Races peuvent être moins chanceuses. Tout Personnage autre qu'un ogre qui récupère des Blessures sous l'effet de ce sort doit se soumettre à un Test de Résistance Accessible (+20). En cas d'échec, la chair qui se forme sur les blessures prend une apparence verdâtre ou d'un bleu tacheté, qui ressemble fortement à la peau d'un troll. Cet effet est particulièrement marqué si le sort est à l'origine de la repousse d'un membre. Il n'implique pas une mutation, mais il est susceptible d'être perçu comme tel par toute personne qui le voit et d'entraîner quelques conséquences désagréables. ",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trollboyaux",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "a4c6a639478a6a70"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -6568,7 +7167,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous envoyez depuis vos mains un halo purificateur de Hysh, affectant toutes les créatures à l'intérieur de la Zone d'Effet dont l'Endurance est inférieure à votre Force Mentale. Les cibles possédant les Traits de créature Mort-vivant ou Démoniaque gagnent le Trait de créature Instable (voir page 340). Si elles possèdent déjà le Trait Instable, elles sont réduites à 0 Point de Blessures.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bannissement",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "66b1377808adda73"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -6769,7 +7381,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous invoquez un souffle de Hysh qui traverse la frontière entre le Royaume du Chaos et le monde matériel. Le Test d'Incantation est opposé par la cible effectuant un Test de Force Mentale. Si vous l'emportez, vous annihilez une cible possédant le Trait de créature Démoniaque grâce à une lumière blanche aveuglante, la renvoyant d'où elle venait. Si le Sort bannit avec succès un démon, quiconque regardait en direction de la cible, à moins qu'il possède le Talent Magie des Arcanes (Lumière), reçoit +DR État Aveuglé.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fauche-demon",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "51a693426ca88f57"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -6836,7 +7461,20 @@
       "kind": "special",
       "text": "(Bonus d'Intelligence de la cible) Rounds"
     },
-    "desc": "Vous lancez un délicat filet tissé à partir de fins brins de Hysh sur vos cibles, dont les esprits sont alors submergés par des énigmes et paralysés par l'indécision. Les cibles gagnent +1 État Sonné, qui ne peut être retiré tant que le Sort est actif. En se remettant de cet État, les cibles effectuent un Test d'Intelligence au lieu d'un Test de Résistance. Les cibles possédant le Trait de créature Bestial sont immunisées contre ce Sort.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "filet-d-amyntok",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "ca80cd956f732e04"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -6928,7 +7566,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous émettez un éclair lumineux et aveuglant depuis votre main ou votre bâton. Quiconque regarde dans votre direction, à moins qu'il ne possède le Talent Magie des Arcanes (Lumière), reçoit +DR État Aveuglé.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lumiere-aveuglante",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "25f4aba37a96971a"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -6995,7 +7646,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Votre cible scintille d'une rayonnante lumière purifiante (équivalent à la lumière d'un feu de camp), guérissant d'un nombre de Blessure égal à votre Bonus d'Intelligence + votre Bonus de Force Mentale. Si la cible réussit un Test de Résistance Difficile (-20), elle perd également 1 Point de Corruption gagné dans l'heure précédente.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lumiere-de-guerison",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "b90ac71f0d1d1524"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -7148,7 +7812,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Un voile de Hysh recouvre votre esprit, permettant une accélération de vos pensées. Vous gagnez un Bonus de +20 en Initiative et en Intelligence.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pensee-rapide",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "9f9ef5b2c9c1eb4b"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -7212,7 +7889,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous invoquez une aura protectrice de pure lumière sacrée. Les créatures profanes – celles ayant les Traits de créature Mort-vivant ou Démoniaque, des mutations ou celles ayant plus de Corruption que leurs Bonus de Force Mentale et Bonus d'Endurance combinés – ne peuvent pas entrer dans la Zone d'Effet. Toutes celles déjà à l'intérieur de la Zone gagnent l'État Brisé jusqu'à ce qu'elles la quittent. Les créatures à l'intérieur de la Zone ne peuvent pas gagner de Points de Corruption tant que le Sort est actif.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protection-de-pha",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "efc8e49d16a6aad8"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -7281,7 +7971,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous enveloppez une arme non magique de lourdes bandes de Chamon, ce qui améliore sa puissance. Pour la durée du Sort, l'arme est considérée comme Magique et gagne un bonus au Dégâts égal à votre Bonus de Force Mentale, et l'Atout Incassable (voir page 298). Pour chaque +3 DR, vous pouvez aussi ajouter +1 Atout ou retirer 1 Défaut de l'arme, tant que le Sort est actif.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arme-enchantee",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "14c0dab3a3d72f2a"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -7347,7 +8050,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous focalisez Chamon dans un objet métallique non magique, tel qu'une arme ou une pièce d'armure. L'objet se répand sur le sol sous forme de métal fondu, refroidissant presque instantanément. S'il est tenu, l'objet est lâché. S'il est porté, le porteur subit une frappe équivalente à celle d'un Projectile magique, avec un nombre de Dégâts égal à votre Bonus de Force Mentale qui ignore le Bonus d'Endurance. Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "creuset-de-chamon",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "6df548bbbeac1dec"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -7408,7 +8124,20 @@
         "bonusOf": "endurance"
       }
     },
-    "desc": "Les rafales sauvages de Chamon tourbillonnent autour de vous, déviant les coups et interceptant les projectiles et les Attaques magiques. Gagnez le Trait de créature Protection (9+) (voir page 341) contre toutes les attaques et Sorts vous prenant pour cible. Chaque frappe évitée avec succès augmente l'efficacité de Protection de 1, jusqu'à un maximum de Protection (3+).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ecaille-d-acier",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "ed8e5703cc68cf48"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -7544,7 +8273,20 @@
       },
       "unit": "minutes"
     },
-    "desc": "Vous tissez les vents de Chamon dans un objet non magique constitué de métal, modifiant fondamentalement sa nature alchimique. Pour la durée du Sort, tout le métal de l'objet devient de l'or. Ce n'est pas une illusion : il s'est réellement transformé en or. Quand le Sort prend fin, l'objet revient à son métal d'origine. Ce Sort peut ruiner de bonnes armes, rendre les armures trop lourdes à porter, et changer les pièces de plomb en quelque chose de plus attrayant. Les effets découlant de ce Sort sont à l'entière préférence du MJ.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-or-des-fous",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "ede5225502dabe6e"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -7599,7 +8341,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous touchez un objet non magique composé de métal qui devient instantanément chaud au toucher lorsque vous y faites entrer Chamon. Vous pouvez plier et tordre l'objet avec un Test de Force Accessible (+20). Si vous voulez effectuer une modification plus complexe, vous pouvez faire un Test de Métier (Forgeron ou similaire) Accessible (+20) à la place.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "metal-changeant",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "56e805782c430055"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -7810,7 +8565,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Alors que vous tendez les mains, elles semblent desséchées, même squelettiques, drainant Shyish du corps de votre cible. C'est considéré comme un Projectile magique avec Dégâts +6 qui ignore le Bonus d'Endurance et les PA. Pour chaque tranche de 2 Points de Blessure infligés, vous pouvez récupérer 1 Point de Blessure.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "caresse-de-laniph",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "9c30bd293fa6ec38"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -7944,7 +8712,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous invoquez une faux magique, qui peut être portée en combat, utilisant la Compétence Corps à corps (Arme d'hast). Elle agit comme une faux banale avec une valeur de Dégâts égale à votre Bonus de Force Mentale +3. Les ennemis possédant le Trait de créature Mort-vivant ne reçoivent pas d'Avantage quand ils sont Engagés en combat avec vous.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-faux-de-shyish",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "68005ee55c49e3c6"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -8025,7 +8806,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous confectionnez un voile composé de brins fins de magie violette. Gagnez +(Bonus de Force Mentale) PA à toutes les Localisations, et le Trait de créature Peur 1 (voir page 341). Pour chaque +2 DR, vous pouvez augmenter l'Indice de Peur de 1.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-voile-violet-de-shyish",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "4f344767c744287c"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -8163,7 +8957,20 @@
       },
       "unit": "minutes"
     },
-    "desc": "En traçant un cercle magique, vous le protégez grâce à Shyish, avec une barrière impénétrable pour les morts-vivants. Les créatures possédant le Trait de créature Mort-vivant ne peuvent ni entrer ni sortir du cercle.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sanctifier",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "1b06125f3cc63fa0"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -8314,7 +9121,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous projetez une balle chatoyante de Shyish qui explose en un tourbillon de flammes violettes, composées de visages fantomatiques, la bouche ouverte en une terreur silencieuse. Les cibles à l'intérieur de la Zone d'Effet reçoivent +1 État Brisé. Contre des cibles possédant le Trait de créature Mort-vivant, Vortex d'âmes est un Projectile magique avec Dégâts +10 qui ignore le Bonus d'Endurance et les PA.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vortex-d-ames",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "81e35b2ca6bb87fd"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -8380,7 +9200,20 @@
     "duration": {
       "kind": "untilDawn"
     },
-    "desc": "Vous invoquez un destrier fantomatique. La chair surnaturelle de la créature est noire comme la nuit, et semble parfois aussi solide qu'immatérielle. Utilisez les règles pour un cheval de monte. Quand le Destrier d'Ombre est hors de la lumière du soleil, il gagne également les Traits de créature suivants : Éthéré, Infravision, Magique, Insensible à la douleur, Furtif, Foulée, Peur 1 et Protection (9+).\n\nMême quand ils sont immatériels, les Destriers d'Ombre peuvent être chevauchés. Les cavaliers possédant le Talent Magie des Arcanes (Ombre) le font avec un bonus de +20 aux Tests de Chevaucher. Ceux qui ne possèdent pas le Talent subissent une pénalité de -20 aux Tests de Chevaucher. Les Destriers d'Ombre sont infatigables, ils n'ont donc pas besoin de repos (bien que leurs cavaliers, eux, puissent en avoir besoin!). Aux premiers rayons de l'aube pointant à l'horizon, les Destriers se fondent dans la brume. S'ils sont toujours chevauchés quand le Sort prend fin, ou quand il est dissipé, les cavaliers subissent des Dégâts de Chute (voir page 166).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "destrier-d-ombre",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "19bb38cc25e419c5"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -8573,7 +9406,20 @@
       },
       "unit": "minutes"
     },
-    "desc": "Vous tissez un masque et une cape d'Ulgu autour de votre silhouette, adoptant l'apparence d'une autre créature humanoïde avec laquelle vous êtes familier (comme déterminé par le MJ). Votre apparence trompe quiconque ne possède pas le Talent Seconde vue, bien que certains puissent le remarquer si vos manières sont incorrectes. Ceux possédant ce Talent doivent réussir un Test de Perception Complexe (-10) pour remarquer que vous camouflez votre silhouette. Cela ne leur permet pas de voir à travers le Sort. Pour ce faire, ils doivent le dissiper.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jumeau-malefique",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "858d5ccf027b1b40"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -8651,7 +9497,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous enroulez votre cible dans un linceul d'Ulgu. Elle devient alors invisible et ne peut pas être perçue par les sens ordinaires. Le Sort trompe automatiquement quiconque ne possède pas le Talent Seconde vue. Ceux qui le possèdent doivent réussir un Test de Perception Intermédiaire (+0) pour remarquer que quelqu'un est à proximité, bien qu'ils ne soient pas capables de discerner l'emplacement exact. Pour ce faire, ils doivent dissiper le Linceul d'Invisibilité. La cible est toujours perceptible par les autres sens, et le Sort prend fin si elle attire l'attention sur elle en faisant des bruits forts ou en attaquant quelqu'un.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "linceul-d-invisibilite",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "bb6fdaa54f1d78ec"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -8812,7 +9671,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous enroulez des tentacules d'ombre d'Ulgu autour du cou de vos ennemis. En supposant qu'ils aient besoin de respirer, ils gagnent +1 État Exténué, ne peuvent pas parler et sont soumis aux règles de la Suffocation (voir page 181).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ombres-etrangleuses",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "f21bbe157aa8f3f0"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -8882,7 +9754,20 @@
       },
       "unit": "minutes"
     },
-    "desc": "Vous invoquez de délicats brins d'Ulgu dans l'esprit de votre cible, faisant disparaître tout souvenir de vous pour la durée du Sort. Une fois le Sort terminé, la cible doit réussir un Test d'Intelligence Accessible (+20), ou la perte de mémoire devient permanente jusqu'à ce qu'elle soit dissipée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "perte-de-memoire",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d3a4818ce4941647"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -8937,7 +9822,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous créez un Portail d'Ombre d'Ulgu à travers l'Aethyr. Vous disparaissez de votre emplacement actuel et apparaissez immédiatement à une distance en mètres pouvant être égale jusqu'à votre Force Mentale. Tous les ennemis Engagés avec vous au moment de votre disparition ou réapparition gagnent l'État Surpris.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "portail-d-ombre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "17f3c198fb22218f"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -9008,7 +9906,20 @@
       "kind": "special",
       "text": "Spécial"
     },
-    "desc": "En touchant la terre, vos sens circulent à travers Ghyran en repérant la zone avoisinante. Après avoir communié pendant 1 minute, vous percevez une carte mentale détaillée de toutes les caractéristiques naturelles – reliefs, forêts, rivières, mais pas les zones habitées – à portée. Les zones habitées peuvent être sous-entendues – zones de terrain dégagées, ou tranchées creusées, par exemple. Chaque fois que vous augmentez la portée avec un DR, ajoutez +1 minute le temps de communication avec le terrain.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "configuration-du-terrain",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d05917f5c6e87306"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -9058,7 +9969,20 @@
       "kind": "special",
       "text": "Spécial"
     },
-    "desc": "Ghyran inonde une zone brûlée ou désertique. Vous pouvez cibler un lit de rivière asséché, un puit, un champ ou un animal domestique. Si vous lancez le Sort avec succès, la cible reprend vie :\n\n• Une rivière asséchée recommence à couler\n\n• Un puit asséché ou pollué devient potable et frais\n\n• Un champ, un vignoble ou un verger fourmille de vie et toutes les cultures atteignent immédiatement leur pleine maturité\n\n• Un animal malade ou improductif guérit. La bête affectée est à présent en bonne santé et productive (les vaches produisent du lait, les poules pondent des œufs, les cuirs et toisons des vaches et des moutons sont sains et lustrés) et toutes les maladies sont guéries.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "don-de-vie",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "156ffa88ce029473"
+        }
+      ]
+    },
     "domainId": {
       "id": "vie"
     },
@@ -9280,7 +10204,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Ce Sort peut uniquement cibler un carré de terre (même très petit). Vous faites jaillir un amas dense de ronces et de vignes grimpantes qui recouvre la Zone d'Effet.\n\nTant que le Sort est actif, quiconque tente de traverser la zone à pied sans posséder le Talent Magie des Arcanes (Vie) doit réussir un Test d'Agilité Difficile (-20). Un échec signifie qu'il gagne 1 État Hémorragique et un État Empêtré, qui utilise votre Force Mentale pour sa Force. Une fois le Sort terminé, la végétation persiste mais perd ses propriétés surnaturelles.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "foret-d-epines",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "df96a0463b5333df"
+        }
+      ]
+    },
     "domainId": {
       "id": "vie"
     },
@@ -9374,7 +10311,20 @@
       },
       "unit": "days"
     },
-    "desc": "Vous inondez le corps de la cible du si nourrissant Ghyran. Elle n'a pas besoin de manger ou de boire, mais elle excrétera normalement, bien que les excréments soient d'un vert intense.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "graisse-de-la-terre",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "d9e48add0eb7a914"
+        }
+      ]
+    },
     "domainId": {
       "id": "vie"
     },
@@ -9428,7 +10378,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Votre cible gagne le Trait de créature Régénération (voir page 341).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "regeneration",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "0d1c18edc397a13a"
+        }
+      ]
+    },
     "domainId": {
       "id": "vie"
     },
@@ -10029,7 +10992,20 @@
       "kind": "special",
       "text": "Spécial"
     },
-    "desc": "Vous pouvez cibler aussi bien un puits, qu'un champ ou encore un animal domestique. Si vous parvenez à lancer le Sort, la cible subit une dégradation de son état :\n\n• L'eau d'un puits devient immédiatement stagnante et saumâtre\n\n• Les cultures d'un champ visé pourrissent en une nuit\n\n• Un animal devient malade. La pauvre bête ne produit plus rien (les vaches ne donnent plus de lait, les poules ne pondent plus, les pelages et les peaux sont galeux et inutilisables) et mourra en 10 – DR jours",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "degradation",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "874e4b61cf060b42"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -10078,7 +11054,20 @@
       },
       "unit": "days"
     },
-    "desc": "Vous ciblez un lieu unique, comme une maison ou une clairière, où chaque créature qui entrera sera la victime de rêves obsédants et de cauchemars éveillés. Ceux qui pénètrent dans le lieu pendant que le Sort est actif sont perturbés par d'étranges sensations, des ombres voletantes et des voix murmurantes à la limite de leur audition. À moins de posséder le Talent Magie des Arcanes (Sorcellerie), ils subissent 1 État Exténué. De plus, à moins de réussir un Test de Calme Intermédiaire (+0), ils subissent de nouveau +1 État Exténué ainsi qu'un État Brisé, qui ne disparaitront que lorsqu'ils quitteront le lieu en question.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "horreur-obsedante",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "cef4e7256f152d82"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -10141,7 +11130,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "En poignardant une représentation grossière de votre cible – une poupée ou un mannequin, vous lui infligez une douleur paralysante. Lorsque le Sort est lancé avec succès, choisissez quel endroit vous poignardez :\n\n• Jambe : la jambe devient inutilisable, comme si elle avait été amputée (voir page 180). Si la cible était en train de courir, elle subit un État À Terre et des Dégâts de chute\n\n• Bras : le bras devient inutilisable, comme s'il avait été amputé (voir page 180). Si la cible tenait quelque chose à la main, elle le lâche automatiquement\n\n• Corps : la cible souffre d'agonie, subit +1 État Exténué, et doit réussir un Test Difficile (-20) de Résistance ou subir l'État À Terre\n\n• Tête : la cible gagne 1 État Sonné, et doit réussir un Test Accessible (+20) de Résistance ou subir un État Inconscient qui dure le temps de la durée du Sort\n\nTant que le Sort est effectif, vous pouvez, pour votre Action, effectuer un Test de Focalisation en poignardant de nouveau la poupée pour choisir une nouvelle Localisation.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "malediction-de-douleur-paralysante",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 6,
+          "sum": "57315f678b692c9a"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -10474,7 +11476,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous invoquez une nuée de créatures rampantes et envahissantes qui vont venir harceler vos adversaires. Chaque cible affectée se retrouve Engagée par une nuée de rats géants, d'araignées géantes ou de serpents. Utilisez les caractéristiques classiques du type de créature correspondant, en lui ajoutant le Trait Nuée. Pour votre Action, vous pouvez effectuer un Test d'Emprise sur les animaux Intermédiaire (+0) afin d'envoyer une nuée, ou plus, attaquer une autre cible.\n\nLorsque le Sort s'arrête, les nuées restantes disparaissent dans les ombres.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "menace-rampante",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "b622bb085712cb6b"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -10600,7 +11615,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Votre Sort perturbe Dhar, maintenant le démon ciblé en vie et le draine vers vous. Une cible qui possède le Trait de Créature Démoniaque et qui a une Force Mentale inférieure à la vôtre subit un nombre de Blessures égal à votre Bonus de Force Mentale, en ignorant le Bonus d'Endurance et les PA. De plus, vous pouvez augmenter l'une de vos Caractéristiques de +10 pendant la durée du Sort alors que vous absorbez les énergies profanes.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "destruction-de-demon-mineur",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "6ffb718559ec8d58"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -10957,7 +11985,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous focalisez des relents de Dhar, provoquant une brève déchirure dans la réalité. Un Démon Mineur apparaît immédiatement par cette déchirure (référez-vous à la page 335 pour y trouver deux exemples : Sanguinaires de Khorne et Démonette de Slaanesh). Effectuez un Test opposé de Focalisation (Dhar)/Force Mentale avec le démon. Sur un succès, ce dernier répondra favorablement à un ordre que vous lui donnerez, littéralement, avant de disparaître (en partant du principe qu'il puisse accomplir ce que vous lui avez demandé avant la fin du Sort). Sur un échec, le démon attaque sur le champ.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "manifestation-de-demon-mineur",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "a0dc781960e68fe0"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -11090,7 +12131,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous hurlez les paroles du Sort. Un crâne énorme, noir et entouré de flammes vertes et pourpres se matérialise devant vous, avant de voler droit devant lui, en criant et gloussant. Le crâne se déplace en ligne droite sur toute la portée du Sort, suivant les contours du relief en passant à travers tous les obstacles qu'il rencontre. Crâne hurlant est un Projectile magique qui n'affecte que les cibles ne disposant pas du Trait de créature Mort-vivant, et inflige des Dégâts équivalents à votre Bonus de Force Mentale. Pour chaque blessure infligée par le Sort, il faut réussir un Test de Calme Intermédiaire (+0) ou subir un État Brisé.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "crane-hurlant",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "b465ca63ab9b0bd8"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -11191,7 +12245,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous envoyez les flux complexes de Dhar vers vos cibles, leur insufflant une irrésistible énergie. Un nombre de cibles équivalent à votre Bonus d'Intelligence qui possèdent le Trait de créature Mort-vivant gagnent une Action ou un Mouvement gratuits – vous choisissez l'un ou l'autre, qui sera appliqué à toutes les cibles – au moment de lancer le Sort. Pour chaque DR+2 obtenu, vous pouvez affecter un nombre de cibles supplémentaires équivalent à votre Bonus d'Intelligence.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-appel-de-vanhel",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "74ca37445c3ae17b"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -11243,7 +12310,20 @@
     "duration": {
       "kind": "untilDawn"
     },
-    "desc": "Vous concentrez d'épais filaments de Dhar qui pénètrent des corps, réanimant ceux qui, autrefois, étaient morts. Réanimez un nombre de corps égal à Bonus de Force Mentale + DR (en tant que zombies) ou squelettes (en tant que squelettes) à portée. Ils entrent en jeu avec l'État À Terre. Les morts-vivants sont tous sous votre contrôle et sont capables d'exécuter les ordres simples que vous leur donnez. Si vous mourez ou que vous subissez l'État Inconscient, le Sort s'arrête et les corps réanimés s'effondrent, à nouveau morts. Pour chaque +2 DR obtenu, vous pouvez réanimer Bonus de Force Mentale + DR squelettes ou zombies supplémentaires.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reanimation",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "4c7a5d280c03cd85"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -11536,7 +12616,20 @@
       },
       "plus": true
     },
-    "desc": "Le lanceur de sorts imprègne la Cible (peut-être lui-même) avec un vernis corrompu d'Ulgu infusé par Dhar, l'enveloppant dans une aura de dissimulation. Tant que le Sort est en vigueur, la Cible apparaît sans défaut, ni tache. Les cicatrices, les difformités et, surtout, les Mutations sont indétectables, sauf par des moyens divins. Si les vices évidents sont cachés, les Cibles peuvent paraître étranges ou excentriques, trop débordantes de vie ou anormalement séduisantes. La réussite d'un Test de Perception Difficile (-20) révèle que quelque chose ne va pas, mais sans révéler quoi. Pour les Personnages possédant le Talent Seconde vue, le Test est Intermédiaire (+0), et s'ils le réussissent, ils se rendront compte qu'un Sort est en place, mais pas ce qu'il dissimule.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "aspect-sublime",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "b9745017ef0609d2"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -11586,7 +12679,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous canalisez la Magie noire en un éclair de puissance corrosive. Il s'agit d’un Projectile magique infligeant Dégâts +6. Les Cibles affectées par le Sort doivent réussir un Test de Résistance Intermédiaire (+0), ou gagner 1 Corruption.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "decharge-de-corruption",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "bcc63cc4295afa69"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -11652,7 +12758,20 @@
       },
       "plus": true
     },
-    "desc": "Vos mots ignobles et profanes déchirent le tissu de la réalité, creusant une brèche dans le monde, au travers de laquelle les serviteurs des Dieux Sombres sont libres de passer. Un portail déchiqueté vers l'Aethyr apparaît.\n\nÀ la fin de chaque round, un démon mineur traverse le portail depuis les Royaumes du Chaos. Ces démons ne sont pas sous votre contrôle, mais sont susceptibles de vous défendre et d’attaquer vos ennemis, si telle est la volonté de votre maître impie. Les démons invoqués dépendent de votre Domaine du Chaos : démonettes de Slaanesh, porte-peste de Nurgle, horreurs de Tzeentch, sanguinaires de Khorne, et, pour les sorciers du Chaos Indivisible, des furies du Chaos. Pendant toute la durée du sort, tous les démons qu’il invoque sont immunisés aux effets du Trait de créature Instable.\n\nPour chaque +5 DR de Surincantation, vous pouvez augmenter le rythme d’arrivée des démons de +1.\n\nLes créatures vivantes doivent réussir un Test de Résistance Accessible (+20) à la fin de chaque Round où elles voient la déchirure, ou gagner +1 Corruption. Toute créature vivante assez stupide ou malchanceuse pour entrer dans la faille choit dans les Royaumes du Chaos et est immédiatement tuée, à moins qu’un Point de Destin ne soit dépensé. Dans ce cas, elle est renvoyée dans la réalité, peut-être sauvée par une Puissance quelconque dans un but encore inachevé.\n\nSi vous ratez l’Incantation de ce Sort, les démons qui traversent les Royaumes du Chaos appartiennent à une divinité rivale et peuvent être immédiatement hostiles à leur invocateur !",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dechirer-l-aethyr",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 8,
+          "sum": "75ac09cffaa70ef8"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -11711,7 +12830,20 @@
       "kind": "special",
       "text": "Spéciale"
     },
-    "desc": "Vous implorez votre divinité pour qu'elle s’empare de l’âme de votre Cible et la remplace par quelque chose de terrible. Faites un Test opposé de Force Mentale, que vous devez gagner d’au moins +2 DR. Si vous y parvenez, l’âme de la victime est envoyée dans les Royaumes du Chaos et le corps est possédé par un démon. À moins que la Cible ne dépense un Point de Destin, le contrôle du Personnage passe au MJ. Si vous ne gagnez pas le Test opposé par au moins +2 DR, vous subissez une Incantation imparfaite majeure, et le Sort échoue. Si vous ne réussissez pas le Test, votre arrogance est punie par votre dieu. Votre âme est arrachée à son corps, pour ne jamais revenir, à moins que vous ne dépensiez un Point de Destin pour y résister. Mais votre dieu ne sera guère ravi si vous rejetez son autorité de manière aussi flagrante.\n\nÉtant donné les risques et les limites inhérents à ce Sort, il est généralement lancé sur des victimes qui ont été « préparées » pour leur sacrifice ; elles ont été attachées, droguées et/ou autrement neutralisées.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "esclave-des-tenebres",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "b41d9eb3382b8b7c"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -11768,7 +12900,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous canalisez la Magie profane en un souffle explosif de Corruption. Il s'agit d’un Projectile magique infligeant Dégâts +5 qui Cible tout le monde dans la Zone d’Effet. Toute personne affectée par le Sort doit réussir un Test de Résistance Intermédiaire (+0), ou gagner 1 Corruption.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "explosion-de-corruption",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "77d13ca46ee36349"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -11831,7 +12976,20 @@
       "kind": "special",
       "text": "(DR) jours"
     },
-    "desc": "Vous devez posséder un objet chéri ou précieux appartenant à la Cible. Vous instillez magiquement de la matière brute du Chaos dans l'objet qui, à son tour, affecte la Cible. Elle devient obsédée par quelque chose : la nature précise de l’obsession dépend de l’individu en question, et de votre Domaine. Par exemple, lorsqu’il s’agit de Nurgle, Obsession peut pousser la Cible récemment blessée à gratter frénétiquement ses croûtes. Le Domaine de Slaanesh peut pousser un épicurien ou un gourmand à se goinfrer.\n\nLa Cible doit réussir un Test de Résistance Accessible (+20) toutes les heures, ou succomber à son obsession. En cas d’échec, les Tests suivants deviennent Intermédiaire (+0), puis si les échecs s’enchaînent, les Tests sont de plus en plus difficiles, jusqu’à ce qu’ils deviennent Très difficiles (-30). Si la Cible obtient une Maladresse à l’un d’entre eux (en lançant un double), elle devient complètement obsédée. Elle ne peut rien faire d’autre que céder à cette obsession, quels qu’en soient le coût et les conséquences, pendant un nombre d’heures égal à 1d10 - Bonus de Force Mentale (minimum 1 heure). À la fin de la durée du Sort, en plus de toutes les autres implications physiques, sociales ou financières, la Cible doit réussir un Test de Résistance Intermédiaire (+0) ou gagner +1 Point de Corruption.\n\nUne Cible ne peut être affectée par ce Sort qu’une seule fois pour chaque Domaine avec lequel il est lancé. Toute tentative ultérieure sur la même Cible avec ce Sort est sans effet.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "obsession",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "24dd11eda3460a20"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -11889,7 +13047,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous invoquez un essaim de démons mineurs asservis à votre volonté. Leur forme varie en fonction de la divinité révérée. Les démons porteront un court message (environ vingt-cinq mots) à votre Cible. Ils voyagent presque instantanément et sont invisibles (et inaudibles) pour toute personne ne possédant pas le Talent Seconde vue, même lorsqu'ils délivrent leur message. Toute personne possédant ce Talent peut effectuer un Test de Perception Difficile (-20) pour remarquer l'essaim et entendre son message. Pour chaque +2 DR, vous pouvez doubler la longueur du message.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "odieux-messager",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "b767a482f049fa2d"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -11941,7 +13112,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous appelez les Dieux Sombres du Chaos à vous aider en pratiquant une petite déchirure dans l'Aethyr. Tous les Sorts lancés dans un rayon de quelques mètres du point ciblé par le Sort voient leur NI réduit de moitié. Toute personne se trouvant dans la Zone d’Effet doit réussir un Test de Résistance Accessible (+20) à la fin de chaque Round ou gagner +1 Point de Corruption. Quiconque lance un Sort dans la Zone d’Effet fait son Test avec une Difficulté Accessible (+20).",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pouvoir-du-chaos",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "b5d5ae7b28a52462"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -11992,7 +13176,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Votre gueule se distend de façon horrible avant de vomir un flot d'ordures contaminées et autres horreurs. Effectuez immédiatement une attaque de Souffle comme si vous aviez dépensé 2 Avantages pour activer le Trait de Créature Souffle (voir page 341). Ce dernier compte comme un Projectile magique avec des Dégâts équivalents à votre Bonus d'Endurance, et il ignore les PA. L'attaque dispose également des Traits Corrosif et Poison qui viennent s'ajouter à la suite du Trait de Créature Souffle. De plus, si une cible reçoit plus de Blessures que son Bonus d'Endurance, elle doit réussir un Test de Résistance Intermédiaire (+0) ou contracter Infection du Sang (voir page 187). Pour chaque tranche de +2 DR, vous pouvez augmenter les Dégâts de +2.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "51",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "flot-de-corruption",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "1901b47990f7bff6"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": []
@@ -12037,7 +13234,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Votre magie s'insinue au plus profond de votre cible, lui faisant prendre conscience de tous ses rêves brisés. La Caractéristique d'Initiative de la cible passe à 10, si elle n'était pas déjà inférieure, alors que son esprit se referme. Pendant le Tour de la cible, ses déplacements sont faits au hasard et déterminés par le MJ, pendant que le personnage se lamente sur ce qu'est devenue sa vie, racontant de façon obscène, en agitant les mains en l'air, la façon dont les choses auraient dû se passer. De plus, la cible ne peut effectuer une action que si elle réussit un Test de Calme Intermédiaire (+0) ; sur un échec, la cible est trop occupée à ressasser tout ce qui s'est passé pour entreprendre quoi que ce soit d'autre.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "51",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "consentement",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "c3b6c4f213983bf3"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -12163,7 +13373,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Ce Sort est l'un des plus simples et des plus pratiques dans l’arsenal d’un sorcier de Tzeentch. Un tourbillon de feu jaune est invoqué à partir de l’Aethyr et enveloppe le corps du Lanceur, le protégeant des coups et des projectiles. Tant que le Sort est en vigueur, le Lanceur bénéficie du Trait de créature Protection 9+.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "aura-doree-de-tzeentch",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "8fb3ab1ac1ec5fd5"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -12274,7 +13497,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Un éclair pulsant d'une scintillante énergie chaotique déchire l’air. L’Éclair du changement est un Projectile magique, et la Cible subit des Dégâts +7. De plus, elle doit effectuer un Test de Résistance Intermédiaire (+0). Une Cible qui échoue gagne +1 Point de Corruption. En cas de Maladresse, la Cible effectue immédiatement un jet de Mutation, et gagne le Talent Magie du Chaos (Tzeentch). Un Personnage affecté par ce sort peut résister à une Mutation en dépensant un Point de Détermination.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "eclair-du-changement",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "5cda489edc22f0c3"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -12490,7 +13726,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "L'air se déforme au bout de vos doigts, formant un éclair d’énergie magique brumeuse et chatoyante que vous pouvez lancer sur votre Cible. Toute personne affectée par Feu spirituel doit réussir un Test de Calme Intermédiaire (+0), ou gagner 1 Point de Corruption. Pour chaque +2 DR, vous pouvez faire gagner un Point de Corruption supplémentaire à la Cible dont le Test de Calme est raté. Si une Mutation se produit à la suite de ce Sort, la Cible effectue automatiquement un jet sur le tableau des Mutations mentales, et gagne +1 État En flammes alors que du feu surnaturel jaillit de chaque orifice de sa tête.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "feu-spirituel",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "5c1cf9817f79d6fe"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -12572,7 +13821,20 @@
       },
       "plus": true
     },
-    "desc": "Vous invoquez un torrent de feu magique, qui crache, crépite et brûle sans aucun combustible matériel. Ce feu n'a aucune propriété physique et ne brûle pas, n’endommage pas et n’émet pas de chaleur. Toutes les créatures vivantes et les démons qui peuvent le percevoir peuvent choisir de relancer chaque Test une fois, comme s’ils avaient dépensé un Point de Chance, même s’ils ont réussi le Test. Chaque fois, ils doivent réussir un Test de Résistance Intermédiaire (+0) ou gagner +1 Point de Corruption. Les Personnages portant la marque de Tzeentch sont immunisés à cette Corruption. Le Test pour résister au gain de Corruption ne peut pas être relancé en utilisant l’effet de ce Sort.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "flammes-vacillantes-du-capricieux-destin",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "a344f621482730dc"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -12627,7 +13889,20 @@
       "kind": "special",
       "text": "Variable"
     },
-    "desc": "Ce Sort est une malédiction mesquine utilisée par les sorciers de la Main Pourpre pour intimider et calmer les co-conspirateurs agressifs. De tous les codes non verbaux utilisés par la Main Pourpre, le sens de cette malédiction est clair : corrigez vos actes immédiatement ou soyez punis.\n\nPour lancer le Sort, le sorcier doit d'abord obtenir un petit morceau de sa Cible : un cheveu perdu ou une rognure d’ongle d’orteil suffisent. Si cet objet est obtenu et que le Sort est lancé avec succès, la paumes des mains de la Cible deviennent d’un profond violet. Les effets du Sort durent une heure pour chaque niveau de réussite obtenu par le Lanceur lors de l’Incantation.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-main-pourpre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "6e7ddd1a9a7a0853"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -12674,7 +13949,20 @@
       "kind": "special",
       "text": "Variable"
     },
-    "desc": "Selon la tradition tzeentchienne, tous les Sorts découlent de la volonté du Dieu et lui appartiennent donc. En utilisant ce Sort, un sorcier de Tzeentch peut faire perdre à un autre sorcier la connaissance et la capacité de lancer un Sort dont il avait auparavant la maîtrise.\n\nSi la Malédiction de Tzeentch est un succès, le Lanceur doit alors faire un Test opposé de Force Mentale contre la Cible. Si le Lanceur gagne, la Cible perd l'accès à un Sort pris au hasard. Les effets de la Malédiction durent un jour pour chaque DR obtenu par le Lanceur lors du Test opposé.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "malediction-de-tzeentch",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "8ca09fe37cc5549a"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -12738,7 +14026,20 @@
       },
       "unit": "days"
     },
-    "desc": "Les sorciers de Tzeentch négocient souvent avec leur maître pour obtenir des indications sur leur destin. Cette recherche est dangereuse, car Tzeentch est un dieu capricieux, même envers ses serviteurs favoris. Une fois que le Sort est lancé, il ne peut plus l'être à nouveau, jusqu’à ce que sa durée soit écoulée.\n\nCalculez la réussite du Test de Langue (Magick) nécessaire pour lancer le Sort. Pour chaque DR positif, le Lanceur bénéficie d’un Point de Chance qu’il peut utiliser normalement pendant la durée du Sort. Cependant, si le Sort échoue, pour chaque DR négatif, le Lanceur reçoit un Point de Corruption pour avoir examiné un éventail vertigineux d’inquiétants échos futurs.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maitre-du-destin",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "87f0d46fad5bb5a0"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -12801,7 +14102,20 @@
         "bonusOf": "intelligence"
       }
     },
-    "desc": "Alors que votre langue émet les motifs sonores déformés de ce Sort blasphématoire, deux voix semblent sortir de votre gorge, en une harmonie impie et contre nature. Vos mots renferment une signification supplémentaire pour ceux qui sont affectés par le Sort, même si les Cibles ne peuvent pas se souvenir de ce qui a été dit. Elles en conservent un sentiment obsédant de pressentiment, comme si elles avaient oublié quelque chose de très important concernant leur propre avenir.\n\nLes Cibles vivantes affectées par le Sort doivent faire un Test opposé d'Intelligence. Si la Cible perd, elle gagne 1 État Sonné, +1 État Sonné supplémentaire pour chaque DR d’écart. En cas de Maladresse, elle gagne l’État Inconscient, et +1 Point de Corruption.\n\nUne fois que tous les États ont été retirés, les Cibles affectées doivent réussir un Test de Résistance Accessible (+20), ou gagner +1 Corruption. Si elles obtiennent une Maladresse, elles gagnent immédiatement 1 Mutation mentale, et ne peuvent pas prendre d’Ambition à court terme pendant les 1d10 semaines suivantes.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "parole-de-tzeentch",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 6,
+          "sum": "02f4e3af7eddc3d0"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -12875,7 +14189,20 @@
       "kind": "rounds",
       "value": 1
     },
-    "desc": "Vos yeux brillent de rose et bleu tandis que vous prononcez des mots de pouvoir interdits. Vos yeux se dessillent et vous percevez, pendant quelques instants fugaces, le destin interconnecté de toutes choses. Vous pouvez choisir une Cible que vous pouvez voir, et le MJ doit révéler la Motivation, l'Ambition à court terme et l’Ambition à long terme de cette Cible.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "percevoir-l-echeveau",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "f90ad564ec546055"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -13396,7 +14723,20 @@
         "bonusOf": "sociabilite"
       }
     },
-    "desc": "Votre cible se retrouve immédiatement trempée d'eau salée, et titube comme sur le pont tanguant d'un vaisseau en pleine tempête. Ses cheveux sont balayés par des vents spectraux, et les embruns lui lacèrent la peau. Elle gagne les États Aveuglé, Assourdi et Exténué et doit effectuer un Test d'Agilité Accessible (+20) pour utiliser son Mouvement. Sur un échec, elle gagne aussi l'État À Terre.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mer-dechainee",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "220bc6990ec46bc6"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -13462,7 +14802,20 @@
       "value": 1,
       "unit": "hours"
     },
-    "desc": "Les voiles du vaisseau ciblé s'emplissent de vents favorables, l'entraînant rapidement en toute sécurité vers sa destination. Tant que ce Miracle est actif, le voilier se déplace à sa vitesse maximale, peu importe le vent, la marée ou le courant. Tous les Tests effectués pour diriger le vaisseau gagnent un bonus de +10.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vents-favorables",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "e1a7234105c57094"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -13511,7 +14864,20 @@
         "bonusOf": "sociabilite"
       }
     },
-    "desc": "Vous implorez Manann de noyer vos ennemis. Les poumons de votre cible se remplissent d'eau salée sans discontinuer tant que le Miracle est actif. Ses cheveux flottent autour de sa tête comme si elle était immergée. Votre cible gagne l'État Exténué et est sujet aux règles de Noyade et de Suffocation (page 181) pendant que le Miracle est actif. Quand le Miracle prend fin, votre cible doit effectuer un Test de Résistance Difficile (-20). Sur un échec, elle subit également un État À Terre.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "visage-de-l-homme-noye",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "fd040860718d0b23"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -13723,7 +15089,20 @@
       },
       "unit": "hours"
     },
-    "desc": "Vous touchez les yeux de quelqu'un proche de la mort et vous implorez Morr de guider son âme sans s'en emparer. La cible doit avoir 0 Point de Blessure et être consentante. Pour la durée du Miracle, la cible gagne l'État Inconscient et ne se dégradera pas jusqu'à la fin du Miracle, repoussant la maladie, ignorant les Blessures Critiques, les poisons ou autre. Le Miracle prend fin si une guérison appropriée est apportée, ou si vous pratiquez les rites funéraires. Si vous le faites, ce qui prend environ une minute, l'âme de la cible passera par le Portail vers la mort, et le cadavre ne pourra jamais être utilisé par la Nécromancie.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "main-de-morr",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "8ccc14697f26f98c"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -13801,7 +15180,20 @@
         "bonusOf": "sociabilite"
       }
     },
-    "desc": "Morr œuvre à travers vous, franchissant le Portail pour révéler sa présence à vos ennemis. Votre visage prend un aspect cadavérique et vous gagnez Peur 1.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "masque-mortuaire",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "dc2eff9ce75be777"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -14201,7 +15593,20 @@
         "bonusOf": "sociabilite"
       }
     },
-    "desc": "Si vous portez une lance, elle gagne l'Atout Percutante, et est considérée comme Magique.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lance-de-myrmidia",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "ce8948d55795b518"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -14447,7 +15852,20 @@
       "kind": "rounds",
       "value": 1
     },
-    "desc": "Vous incarnez Myrmidia sous son aspect le plus furieux. Vous gagnez le Trait de créature Terreur 1.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "terrifier-l-ennemi",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "85eeedb49a56a7bd"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -14628,7 +16046,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Sachant que la victoire ne peut être obtenue que si vos forces tiennent leur position, vous invoquez Myrmidia pour qu'elle ôte toute idée de retraite de l'esprit de vos alliés. Tant que le Miracle est actif, vos alliés ne reçoivent pas d'État Brisé.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "en-terrain-dangereux",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "6a1ecb3c26385915"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -14639,8 +16070,10 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "En Terrain Dangereux : Tant que le Miracle est actif, vos alliés ne reçoivent pas d'État Brisé."
+                "op": "conditionWard",
+                "etats": [
+                  "brise"
+                ]
               }
             ]
           }
@@ -14670,7 +16103,20 @@
       "kind": "rounds",
       "value": 3
     },
-    "desc": "Imprégné de la puissance de Myrmidia, vous bénéficiez de réflexes supérieurs et vous pouvez anticiper les actions de votre adversaire. Tant que le Miracle est actif, au début de chaque Round, vous pouvez tenter un Test d'Initiative Intermédiaire (+0) pour gagner une attaque gratuite immédiate en dehors de l'ordre normal du Tour. Cette attaque est résolue avec l'arme que vous tenez dans votre main principale.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "frappe-rapide",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "e1f3b2d419ecf225"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -14795,7 +16241,20 @@
       "kind": "rounds",
       "value": 4
     },
-    "desc": "Vous insufflez en vos alliés le talent aux armes de Myrmidia. Tant que le Miracle est actif, tous les alliés à portée bénéficient d'un bonus de +10 à leur CC et à leur CT.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "prouesses-martiales",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "7cc9d7b5b176faee"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -15493,7 +16952,20 @@
       "kind": "rounds",
       "value": 1
     },
-    "desc": "Vous psalmodiez vos Prières à Rhya, et la vie jaillit. Des fruits, légumes et champignons comestibles poussent aux endroits que vous touchez. Pour chaque round durant lequel le Miracle est actif, vous produisez suffisamment de nourriture pour nourrir une personne. Le type de nourriture dépend de l'endroit où vous vous trouvez : dans une grotte vous pouvez faire pousser des champignons, alors qu'en extérieur vous pouvez produire différents fruits et légumes.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recolte-de-rhya",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "9fc9626d7bb8582c"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -16541,7 +18013,20 @@
         "bonusOf": "sociabilite"
       }
     },
-    "desc": "Vos Prières emplissent vos alliés désignés d'un féroce mépris pour les ennemis de Sigmar. Tous les alliés affectés reçoivent le Trait Psychologique Haine à l'égard des peaux-vertes, des morts-vivants et de tout ce qui est associé au Chaos.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vaincre-les-impies",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "db4b4517a6d297ca"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -18015,7 +19500,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Le chamane prie la Déesse-araignée de frapper les ennemis de sa tribu d'une explosion de venin. Une masse bilieuse et verdâtre de poison bouillonnant vient frapper un point à portée et dans le champ de vision du chamane. Tout ce qui se trouve à (Bonus de Sociabilité) mètres du point ciblé est aspergé de poison mystique, reçoit 1d10 + DR Dégâts qui ignorent les Points d'Armure et subit un État Empoisonné.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "exemples-de-miracles-de-la-deesse-araignee",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "e5c52a35dd778424"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -18173,7 +19671,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "fonctionne exactement de la même manière que le Miracle de Taal *Enchevêtrement* (voir **WFJDR**, p. 227), si ce n'est qu'il prend la forme de masses de toile d'araignée argentée.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "exemples-de-miracles-de-la-deesse-araignee",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "4f78c930ac5a586b"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -18496,7 +20007,20 @@
         "bonusOf": "sociabilite"
       }
     },
-    "desc": "Vous pouvez psalmodier cette prière à l'adresse d'un navire que vous pouvez voir. Le bateau subit –1 M et –1 DR sur sa caractéristique Man.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "contre-courants",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "b7b153daa62d003f"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -19298,7 +20822,22 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous tirez sur le *Ghyran* entourant la zone ciblée et vous le faites tourner sur lui-même. L'eau se met à bouillonner et un tourbillon se forme dans la zone ciblée. Les tourbillons sont décrits en page 113. Ce Sort crée une zone de rotation lente, mais des DR peuvent être dépensés pour agrandir le tourbillon en suivant les règles de Surincantation.\n\n### SURINCANTATION DE TOURBILLON\n\n| DR | Taille du tourbillon |\n|---|---|\n| 5 | Tourbillon |\n| 8 | Puissant vortex |\n| 13 | Maelstrom |\n| 21 ou plus | Maelstrom primordial |",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tourbillon",
+          "secOcc": 1,
+          "b0": 2,
+          "finSec": "surincantation-de-tourbillon",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "955039176529c4e4"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -20162,7 +21701,20 @@
       },
       "unit": "hours"
     },
-    "desc": "Vous éclairez comme en plein jour l'intérieur d'une maison. Si vous obtenez +2 DR vous pourrez faire de même pour une tour ou un grand manoir, et avec +4 DR un château. Tous les endroits clos sont baignés d'une lumière qui s'échappe des fissures. Pour entrer dans le bâtiment, les démons et les morts-vivants doivent réussir un Test de **Force Mentale Intermédiaire (+0)**. S'ils le réussissent et y entrent, ils subissent un nombre de Dégâts égal au total de vos DR lors du Test d'Incantation. Ces Dégâts ignorent leur Bonus d'Endurance et Points d'Armure. Les créatures ne disposant pas de Force Mentale ne peuvent pas entrer.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "edifice-illumine",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "4c87de434879c658"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -20483,7 +22035,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous créez une explosion de pure lumière. Quiconque se trouve dans la Zone d'Effet reçoit 1 État *Aveuglé*, à moins qu'il ne possède le Talent *Magie des Arcanes (Lumière)*. Les démons reçoivent 1 État *Sonné*.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lueur-eblouissante",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "08ad15018a6df38e"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -20892,7 +22457,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous rendez les armures métalliques fragiles et molles. Quiconque en porte une au sein de la Zone d'Effet perd 2 Points d'Armure à chaque Localisation.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armure-de-fer-blanc",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "b4b2294364ec7456"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -22145,7 +23723,20 @@
       "value": 1,
       "unit": "days"
     },
-    "desc": "Vous passez une journée à vous harmoniser avec les flux naturels de magie d'une zone. À la fin de la journée, vous pouvez prévoir les principaux évènements saisonniers et météorologiques de l'année à venir (comme la dernière gelée, une bonne ou une mauvaise récolte, une tempête importante…), mais vous n'en connaissez pas les dates exactes. Si votre résultat est de +2 DR, vous pourrez affiner vos prédictions à la semaine près ; et avec +4 DR, ce sera au jour près. Vous pouvez lancer d'autres Sorts et vous déplacer normalement pendant que vous examinez la zone.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "almanach",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "29d94e95888e0a80"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -23096,7 +24687,20 @@
       },
       "unit": "hours"
     },
-    "desc": "Vous transformez une cible consentante ou vous-même en chêne. La cible peut voir et entendre normalement ainsi qu'être blessée par des haches, du feu ou toute autre attaque qui endommagerait un arbre. Les cibles réticentes peuvent entreprendre un Test de **Force Mentale Accessible (+20)** pour résister au Sort.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "transformation-en-arbre",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "bd0f6ad76a0fff30"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -24002,60 +25606,79 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "immunity",
+              "ref": {
+                "id": "froid"
+              }
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
               {
-                "op": "wounds",
-                "amount": 12,
-                "ignoreTB": false,
-                "ignoreAP": true
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 12,
+                      "ignoreTB": false,
+                      "ignoreAP": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "difficile",
+                  "label": "Mistral de la stratosphère",
+                  "menace": "magie"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "charMod",
+                        "characteristic": "capacite-de-tir",
+                        "mod": -10,
+                        "durationHours": 1
+                      },
+                      {
+                        "op": "charMod",
+                        "characteristic": "agilite",
+                        "mod": -10,
+                        "durationHours": 1
+                      },
+                      {
+                        "op": "charMod",
+                        "characteristic": "dexterite",
+                        "mod": -10,
+                        "durationHours": 1
+                      }
+                    ]
+                  }
+                }
               }
             ]
-          }
-        },
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "resistance"
-            },
-            "difficulty": "difficile",
-            "label": "Mistral de la stratosphère",
-            "menace": "magie"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "charMod",
-                  "characteristic": "capacite-de-tir",
-                  "mod": -10,
-                  "durationHours": 1
-                },
-                {
-                  "op": "charMod",
-                  "characteristic": "agilite",
-                  "mod": -10,
-                  "durationHours": 1
-                },
-                {
-                  "op": "charMod",
-                  "characteristic": "dexterite",
-                  "mod": -10,
-                  "durationHours": 1
-                }
-              ]
-            }
           }
         },
         {
@@ -24240,7 +25863,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous voyez l'avenir à travers l'espace et le temps. Choisissez l'un des 3 effets suivants :\n\n- Connaître le moment le plus opportun pour une action future. Le MJ effectue secrètement pour vous un Test d'**Intelligence Intermédiaire (+0)**, afin de déterminer l'exactitude de votre prédiction. À titre d'exemple : prévoir une météo favorable, les Vents de Magie ou la relève d'une garde.\n- Localiser un objet perdu ou volé. Vous devez avoir vu l'objet auparavant. Le Sort indique sa direction, mais pas sa distance.\n- Modifier un prochain lancer de dés de + ou − 10. Vous devez être très précis quant aux conditions : par exemple la prochaine attaque qu'une créature portera contre vous ou bien le prochain Test d'Esquive que vous effectuerez. Vous ne pouvez avoir qu'un seul effet de ce type à la fois.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "premonition",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "8316dca4d3e9e2f9"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -24848,7 +26484,20 @@
       },
       "unit": "hours"
     },
-    "desc": "Vous modifiez l'apparence d'une cible. Si elle est réticente, elle peut résister au Sort avec un Test opposé de **Force Mentale**. Choisissez l'un des effets suivants :\n\n- Augmentez ou réduisez le charme de la cible ; ajustez sa Sociabilité de + ou − 10.\n- La cible semble être morte, même avec un examen minutieux. Ses sens continuent de fonctionner, mais elle ne peut ni bouger ni parler.\n- La cible devient méconnaissable pour les personnes qui la connaissaient. Si elle souhaite qu'on la reconnaisse, les personnages ciblés peuvent lancer des Tests de **Force Mentale**.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "charme-changeant",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "4ac605ce8c7c0427"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -24970,7 +26619,20 @@
       },
       "unit": "minutes"
     },
-    "desc": "Vous créez une aura d'*Ulgu* qui étouffe les sons et qui se déplace avec la cible. *Chut !* ne peut pas être lancé sur une cible qui ne le souhaite pas, mais un objet ciblé par le Sort peut être récupéré après qu'il a été lancé. Le Sort prend trois formes, choisissez-en une au moment de l'incantation :\n\n- Aucun son ne s'échappe de la Zone d'Effet, mais ils peuvent toujours y entrer.\n- Aucun son n'entre dans la Zone d'Effet, mais ceux produits à l'intérieur peuvent être entendus.\n- Aucun son n'est produit à l'intérieur de la Zone d'Effet.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chut",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "b730df5ac7073375"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -26571,7 +28233,20 @@
     "duration": {
       "kind": "untilDawn"
     },
-    "desc": "Vous exercez votre autorité sur les créatures qui possèdent à la fois les Traits *Mort-vivant* et *Éthéré*. Choisissez l'un des effets suivants :\n\n- Ordonnez à toutes les cibles qui échouent à un Test opposé de **Force Mentale** de vous obéir. Vous pouvez ordonner aux esprits de fuir ou de combattre, mais seul le Sort *Libération de la mort* peut les délivrer.\n- Invoquez un nombre de fantômes (**WFJDR**, page 328) égal à votre DR. Ceux-ci sont arrachés au voile de la mort, mais ne sont pas sous vos ordres sauf si vous lancez à nouveau ce Sort. L'invocation d'esprits est interdite par le Collège d'Améthyste.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "contraindre-les-esprits",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "6879a2b8bf3a7e11"
+        }
+      ]
+    },
     "effects": {
       "kind": "choix",
       "invite": "Contraindre les esprits : soumettre les esprits présents à vos ordres (sinon : arracher des fantômes au voile de la mort)",
@@ -27083,7 +28758,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous piégez des ennemis dans le légendaire Labyrinthe de Cristal qui existe dans l'Aethyr. Les cibles disparaissent et ne peuvent en aucun cas être blessées ou affectées. Chaque cible piégée doit lancer 1d10 à la fin son tour :\n\n| Résultat | Effet |\n| --- | --- |\n| 1–3 | Échappée : La cible revient là où elle a disparu dans le royaume matériel. |\n| 4–6 | Désorientée : La cible effectue un nouveau lancer au prochain Round. |\n| 7–9 | Perdue : La cible est perdue pendant 1d10 heures et effectue un lancer pour résister à l'Exposition Modérée à la Corruption (WFJDR, page 182) lorsqu'elle revient. |\n| 10 | Condamnée : La cible est perdue à jamais dans le Royaume de Tzeentch. |",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-labyrinthe-de-cristal",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "62fbb701d1c0aa1a"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -27427,7 +29115,20 @@
       "kind": "special",
       "text": "(Bonus de Force Mentale) minutes ou jours"
     },
-    "desc": "Vous choisissez l'un des membres de votre cible et l'engourdissez. Il devient inutilisable pendant (Bonus de Force Mentale) minutes. Il est considéré comme amputé (**WFJDR**, page 180).\n\nAu lieu de cela, Membre flétri peut être lancé pour protéger une sépulture. La première personne à la piller est frappée par la « malédiction du pilleur de tombe ». Déterminez au hasard le membre sur lequel l'engourdissement aura lieu. La malédiction dure pendant (Bonus de Force Mentale) jours.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "membre-fletri",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "bd7e66be9b71f3ed"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -28187,7 +29888,20 @@
       "kind": "special",
       "text": "(Bonus de Force Mentale) heures, jours ou semaines"
     },
-    "desc": "Vous poussez une cible à détester une autre personne. La cible est sous l'emprise du Trait Psychologique *Préjugé* (**WFJDR**, page 190) envers une personne de votre choix pendant (Bonus de Force Mentale) heures. Vous devez nommer ou désigner la personne visée par la colère de la cible. Si les deux personnes sont amies, la cible peut résister au Sort avec un Test de **Calme Accessible (+20)**.\n\n- Si vous obtenez +4 DR lors de votre Test d'Incantation, vous pouvez amener la cible à être sujette à l'*Animosité* (**WFJDR**, page 190) pendant (Bonus de Force Mentale) jours.\n- Si vous obtenez +8 DR lors de votre Test d'Incantation, la cible peut être soumise à la *Haine* (**WFJDR**, page 190) pendant (Bonus de Force Mentale) semaines.\n\nJusqu'à ce que cette malédiction prenne fin ou qu'elle soit dissipée, la cible suit les règles habituelles pour résister aux effets de Préjugé, d'Animosité ou de Haine.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "colerique",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "e177b3ae9bcc9705"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -28962,7 +30676,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous relevez des aliments ou un liquide pour les rendre brûlants. Choisissez l'un des effets suivants :\n\n- Une marmite de nourriture devient extrêmement épicée. La manger exige de réussir un Test de **Résistance Facile (+40)** afin d'éviter des problèmes de digestion.\n- Une cruche d'1 litre de n'importe quel liquide se transforme en un alcool fort. Une trace du goût du liquide d'origine subsiste.\n- Une flasque d'1 demi-litre de n'importe quel liquide se transforme en une huile hautement inflammable, utilisée pour les lanternes.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gout-du-feu",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "f1df05dc47d5f947"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29294,7 +31021,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous lancez violemment une boule de feu en forme de tête enflammée d'environ soixante centimètres de diamètre. Elle vole en ligne droite en riant frénétiquement, frappant toutes les cibles sur son chemin, jusqu'à ce qu'elle atteigne la limite de la Portée du Sort.\n\nLes frappes sont des *Projectiles magiques* de Dégâts +4 (ou +0, si la cible réussit un Test d'**Esquive Intermédiaire (+0)**). Tous ceux que la tête enflammée touche reçoivent 1 État *En flammes*. Les cibles qui ont perdu au moins 1 Blessure considèrent que vous possédez le Trait de créature *Peur 1*.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tete-enflammee",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "ca2871eec81e2c59"
+        }
+      ]
+    },
     "missile": true,
     "damage": 4,
     "effects": {
@@ -29434,7 +31174,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous forcez un animal domestique à devenir féroce et entêté. Le MJ décide si l'animal s'enfuit dans la nature ou bien s'il se retourne contre son ancien propriétaire. La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer. Un cavalier doit réussir un Test de **Chevaucher Difficile (−20)** pour éviter d'être jeté de sa monture.\n\nSi vous obtenez +4 DR ou plus lors de votre Test d'Incantation, vous pouvez à la place soumettre un humain à une transformation répugnante. La cible peut y résister en réussissant un Test de **Force Mentale Complexe (−10)**. Si elle échoue, sa pilosité corporelle pousse de façon drue et elle perd sa capacité à parler. Les actions de la cible sont déterminées en lançant 1d10 à chaque Round :\n\n| Résultat | |\n|---|---|\n| 1–3 | Distraite : La cible gratte sa fourrure, se cure le nez ou défèque. |\n| 4–6 | Paniquée : La cible se déplace dans une direction aléatoire et sur son chemin se heurte aux obstacles ou attaque les créatures qui s'y trouvent. |\n| 7–9 | Amicale : La cible se met à rire frénétiquement et court à quatre pattes ou danse en direction du personnage le plus proche. |\n| 10 | Enragée : La cible libère un cri bestial et provoque la Peur (1) chez tous ceux qui l'entendent et qui n'ont pas le Talent Magie des Arcanes (Bête). |\n\nPour les deux usages de la *Bête indomptée*, la cible subit les effets de cette malédiction jusqu'à ce qu'elle soit dissipée.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bete-indomptee",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 7,
+          "sum": "648c1a465bb9c9e5"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -30378,7 +32131,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous vous transformez en une bête monstrueuse. La Taille de la créature doit être Grande ou Énorme et son type est déterminé par le MJ. Par exemple :\n\n- **Sorcier d'Ambre ou elfique :** Demigriffon, Dragon, Hippogriffe, Grand aigle, Griffon\n\n- **Chamane-bray, Sorcier dissident, Sorcier du Chaos :** Manticore, Hydre, Jabberslythe, Vouivre\n\nVous conservez vos scores d'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Vous ne pouvez pas lancer de Sorts sous cette forme et tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre. Lors de votre Test d'Incantation, pour chaque +4 DR ou plus, vous pouvez :\n\n- Choisir 1 Trait de créature optionnel ;\n\n- Lancer la transformation sur quelqu'un d'autre à l'instar d'un Sort de Contact. Les cibles réticentes peuvent y résister avec un Test opposé de **Force Mentale**.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "transformation-de-kadon",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 6,
+          "sum": "653becb2ac1ee9a1"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -30525,7 +32291,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Un musc nauséabond se diffuse depuis vos mains.\n\nChoisissez l'un des effets suivants :\n\n- Aspergez un personnage ou un objet d'une odeur facilement identifiable. Les Tests effectués pour localiser la cible ont un bonus de +2 DR.\n\n- Marquez une zone égale au maximum à votre Bonus de Force Mentale en mètres comme étant votre territoire. Les animaux sauvages ne peuvent entrer dans cette zone que s'ils sont affamés ou menacés et s'ils ont réussi un Test de **Calme Accessible (+20)**. Ceci ne décourage pas les monstres d'y pénétrer.\n\nLe musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +2 DR, rien ne permet de s'en débarrasser.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vaporisation-de-musc",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 6,
+          "sum": "39194b5b5f1bd46c"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -30602,7 +32381,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous invoquez un immense ver brun qui se tortille rapidement en direction de votre cible. Celle-ci est automatiquement *Empoignée* et reçoit +1 État *Empêtré* (**WFJDR**, page 163). Pour l'Empoignade, le ver a une Force de 50. S'il remporte le Test opposé de Force, il peut effectuer l'une des deux actions suivantes :\n\n- Ajouter +1 État *Empêtré* supplémentaire.\n\n- Sécréter une enzyme gluante qui retire 1 Point d'Armure à toutes les localisations. Elle ne s'attaque qu'aux armures en cuir ou du même type. Les objets en cuir comme les bourses ou les sacs à dos sont également dissous.\n\nLe ver ne peut pas infliger de Dégâts avec l'Empoignade, pas plus qu'il ne peut être blessé. Le Sort prend fin si la cible se libère.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ver-fretillant",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 6,
+          "sum": "0dbd5466f168ee73"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -31216,7 +33008,20 @@
       },
       "unit": "minutes"
     },
-    "desc": "Vous créez une zone autour de vous au travers de laquelle aucun bruit ne peut passer. On ne peut entendre aucun son dans celle-ci et les personnes situées en dehors n'en perçoivent rien. Ceci perturbe l'incantation qui subit une pénalité de −3 DR.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "silence",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "b9b638c78b086cda"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -32091,7 +33896,20 @@
     "range": null,
     "target": null,
     "duration": null,
-    "desc": "Étant donné les importantes différences entre plusieurs Fabriqués, il est impossible de tous les inventorier ou de détailler leurs méthodes de création au-delà de quelques principes généraux. Un sorcier qui souhaite créer un Fabriqué doit disposer de matériaux bruts pour façonner son corps. Un automate en métal, une marionnette, un amas de matière organique ou bien une armure vide font partie des matériaux appropriés. La page 177 donne des idées détaillées pour des modèles d'assemblage.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "creer-un-fabrique",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "84f0879246b87b97"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -37873,48 +39691,67 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "immunity",
+              "ref": {
+                "id": "froid"
+              }
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
               {
-                "op": "wounds",
-                "ignoreTB": true,
-                "ignoreAP": true,
-                "amount": {
-                  "dice": {
-                    "n": 1,
-                    "sides": 10
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "ignoreTB": true,
+                      "ignoreAP": true,
+                      "amount": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "intermediaire"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "loseTurn"
+                      }
+                    ]
                   }
                 }
               }
             ]
-          }
-        },
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "resistance"
-            },
-            "difficulty": "intermediaire"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "loseTurn"
-                }
-              ]
-            }
           }
         }
       ]
@@ -37971,6 +39808,13 @@
             "ops": [
               {
                 "op": "weatherWard"
+              },
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "immunite",
+                  "arg": "froid"
+                }
               }
             ]
           }
@@ -46816,5 +48660,262 @@
       "page": 64,
       "note": "ADE3 56 l.159"
     }
+  },
+  {
+    "id": "eveiller-l-idole",
+    "type": "spells",
+    "label": "Éveiller l’idole de Gork (ou Mork)",
+    "ecole": "Rituel",
+    "subType": null,
+    "range": null,
+    "target": null,
+    "duration": null,
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 86,
+      "note": "LSS 55 l.29-47"
+    },
+    "family": "arcane",
+    "isRitual": true,
+    "ritual": {
+      "type": "Waaagh! Magic",
+      "domains": [
+        "waaagh-mineure",
+        "waaagh-majeure"
+      ],
+      "xp": 0,
+      "components": "None",
+      "conditions": "The spellcaster requires an inanimate idol of Gork (or Mork) of suitable size and mass.",
+      "sacrifices": "Each Round of Channelling, the spellcaster must make an **Average (+20) Endurance** Test or permanently lose a point of either *Strength* or *Toughness*.",
+      "consequences": "The ritual fails."
+    },
+    "cn": 100,
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ingredients-none",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "f8d3bbe69ed4f919"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "idole-sauvage"
+            },
+            "count": 1
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onDeath",
+                "on": "invocation",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "table": {
+                          "id": "reaction-de-l-idole"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "maison": "L’Idole combat dans le camp du chaman (LSS 55 l.45) : son humeur est celle de son Trait Stupide. Le Test de Commandement par lequel le chaman la guide chaque Round (l.47) ne se joue pas, elle s’en prend toujours à ses ennemis."
+  },
+  {
+    "id": "eveiller-l-idole-enorme",
+    "type": "spells",
+    "label": "Éveiller l’idole de Gork (ou Mork) (Énorme)",
+    "ecole": "Rituel",
+    "subType": null,
+    "range": null,
+    "target": null,
+    "duration": null,
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 86,
+      "note": "LSS 55 l.29-47"
+    },
+    "family": "arcane",
+    "isRitual": true,
+    "ritual": {
+      "type": "Waaagh! Magic",
+      "domains": [
+        "waaagh-mineure",
+        "waaagh-majeure"
+      ],
+      "xp": 0,
+      "components": "None",
+      "conditions": "The spellcaster requires an inanimate idol of Gork (or Mork) of suitable size and mass.",
+      "sacrifices": "Each Round of Channelling, the spellcaster must make an **Average (+20) Endurance** Test or permanently lose a point of either *Strength* or *Toughness*.",
+      "consequences": "The ritual fails."
+    },
+    "cn": 200,
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ingredients-none",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "f8d3bbe69ed4f919"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "idole-sauvage"
+            },
+            "count": 1,
+            "size": "enorme"
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onDeath",
+                "on": "invocation",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "table": {
+                          "id": "reaction-de-l-idole"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "maison": "L’Idole combat dans le camp du chaman (LSS 55 l.45) : son humeur est celle de son Trait Stupide. Le Test de Commandement par lequel le chaman la guide chaque Round (l.47) ne se joue pas, elle s’en prend toujours à ses ennemis."
+  },
+  {
+    "id": "eveiller-l-idole-monstrueuse",
+    "type": "spells",
+    "label": "Éveiller l’idole de Gork (ou Mork) (Monstrueuse)",
+    "ecole": "Rituel",
+    "subType": null,
+    "range": null,
+    "target": null,
+    "duration": null,
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 86,
+      "note": "LSS 55 l.29-47"
+    },
+    "family": "arcane",
+    "isRitual": true,
+    "ritual": {
+      "type": "Waaagh! Magic",
+      "domains": [
+        "waaagh-mineure",
+        "waaagh-majeure"
+      ],
+      "xp": 0,
+      "components": "None",
+      "conditions": "The spellcaster requires an inanimate idol of Gork (or Mork) of suitable size and mass.",
+      "sacrifices": "Each Round of Channelling, the spellcaster must make an **Average (+20) Endurance** Test or permanently lose a point of either *Strength* or *Toughness*.",
+      "consequences": "The ritual fails."
+    },
+    "cn": 400,
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ingredients-none",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "f8d3bbe69ed4f919"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "idole-sauvage"
+            },
+            "count": 1,
+            "size": "monstrueuse"
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onDeath",
+                "on": "invocation",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "table": {
+                          "id": "reaction-de-l-idole"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "maison": "L’Idole combat dans le camp du chaman (LSS 55 l.45) : son humeur est celle de son Trait Stupide. Le Test de Commandement par lequel le chaman la guide chaque Round (l.47) ne se joue pas, elle s’en prend toujours à ses ennemis."
   }
 ]

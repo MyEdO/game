@@ -12,7 +12,7 @@ import { contourSchema, decorSchema } from './decor';
 import { idDeMotifPoseSchema, pointDuPlanSchema } from './valeurs';
 import { tenantDeFactionSchema } from './faction';
 import { idDeRegionSchema } from './lieu';
-import { provenanceDeValeurSchema, REGIONS_DE_LA_CARTE } from './route';
+import { LIEUX_DE_LA_CARTE, provenanceDeValeurSchema, REGIONS_DE_LA_CARTE } from './route';
 import { structureDuDomaine } from './interne/domaine';
 import { exigerLesProvenances } from './document';
 
@@ -74,6 +74,8 @@ export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   label: z.string().min(1),
   parent: ref(REGIONS_DE_LA_CARTE).optional(),
   tenant: tenantDeFactionSchema.optional(),
+  /** Le lieu dont le tenant, en jeu, tient la région. MyEdO/game#7563 */
+  chefLieu: ref(LIEUX_DE_LA_CARTE).optional(),
   presences: refs('faction').optional(),
   decalageMeteo: decalageMeteoSchema.optional(),
   provenanceDuDecalage: provenanceDeValeurSchema.optional(),
@@ -97,4 +99,6 @@ export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   /** La zone de la région sur la carte, tracée par l'auteur ; sans elle, la zone de ses lieux. */
   contour: contourSchema.optional(),
   plan: planDeVilleSchema.optional(),
-}).superRefine(provenancesExigees), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, nouveauMonde: { label: 'Nouveau Monde' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, valeurDesRencontres: { label: 'valeur des rencontres au hasard' }, provenanceDeLaValeurDesRencontres: { label: 'provenance de la valeur des rencontres' }, profilDeVoyage: { label: 'profil de voyage' }, provenanceDuProfilDeVoyage: { label: 'provenance du profil de voyage' }, savoir: { label: 'Savoir de la région' }, provenanceDuSavoir: { label: 'provenance du Savoir' }, contour: { label: 'contour' }, plan: { label: 'plan de la ville' } }), DE_LA_CARTE);
+}).superRefine(provenancesExigees).superRefine((r, ctx) => {
+  if (r.tenant && r.chefLieu) ctx.addIssue({ code: 'custom', path: ['tenant'], message: 'une région à chef-lieu est à qui tient ce lieu : elle ne déclare pas de tenant.' });
+}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, chefLieu: { label: 'chef-lieu' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, nouveauMonde: { label: 'Nouveau Monde' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, valeurDesRencontres: { label: 'valeur des rencontres au hasard' }, provenanceDeLaValeurDesRencontres: { label: 'provenance de la valeur des rencontres' }, profilDeVoyage: { label: 'profil de voyage' }, provenanceDuProfilDeVoyage: { label: 'provenance du profil de voyage' }, savoir: { label: 'Savoir de la région' }, provenanceDuSavoir: { label: 'provenance du Savoir' }, contour: { label: 'contour' }, plan: { label: 'plan de la ville' } }), DE_LA_CARTE);

@@ -35,7 +35,7 @@ const CARTE: CarteTenue = {
   }],
 };
 
-const MONDE: MondeEnLecture = { worldMap: CARTE, compagnies: [], tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, attitudes: {}, cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null, ravitaillementEchange: {}, mecenes: {}, enInterlude: false, contenanceAFlot: 0, blocus: {}, jungle: {}, faveursDues: [], continentDe: () => undefined, entreprises: {}, detenteursDuGrief: () => [], membresVivants: () => 0, valeurDeLaFaction: () => 0, villeDuLieu: () => undefined };
+const MONDE: MondeEnLecture = { worldMap: CARTE, compagnies: [], tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, attitudes: {}, cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null, ravitaillementEchange: {}, mecenes: {}, enInterlude: false, rangeesTirees: [], contenanceAFlot: 0, blocus: {}, jungle: {}, faveursDues: [], continentDe: () => undefined, entreprises: {}, detenteursDuGrief: () => [], membresVivants: () => 0, valeurDeLaFaction: () => 0, naturesIllicites: () => [], villeDuLieu: () => undefined };
 
 describe('`factionsPresentes` — les présences déclarées du nœud désigné, lui seul', () => {
   it('le lieu rend ses présences, l’établissement les siennes', () => {

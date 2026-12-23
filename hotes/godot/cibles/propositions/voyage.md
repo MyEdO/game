@@ -352,7 +352,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   plaque « Payer ». À droite « Bourses du groupe » : la part de chaque héros, réglable (#3004,
   `bourse({ parts, total })`).
 - Fenêtre : `fC('conseil', 'paie', id)` puis `fF('conseil')` (`src/noyau/shipCrew.ts:402-605`).
-- Règle montrée : la paie et le Moral (MDG 14 l.139, l.147-179, `src/data/crew-morale.json`). Soldes, parts et
+- Règle montrée : la paie et le Moral (MDG 14 l.139, l.147-179, `src/data/crew-morale.json`, `src/data/jauges.json`). Soldes, parts et
   avoirs sont des exemples.
 - À valider : la part de chacun avant « Payer » ; le noyau ne la reçoit pas : `fC('conseil', 'paie', id)` débite
   sans répartition. Choix à créer, `fC('conseil', 'parts', { [heroId]: sous })`, sur le modèle de

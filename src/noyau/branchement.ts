@@ -19,7 +19,7 @@ import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
 import { poserLeLecteurDeFaction } from '../engine/groups';
-import { poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest, type Cible, type ModulateurDesJets } from '../engine/tests';
+import { avecSource, poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest, type Cible, type ModulateurDesJets } from '../engine/tests';
 import { avantageDuTest } from '../engine/reverseToken';
 import { ecrireActeur } from './monde/combatants';
 import { bus, EVT } from './bus';
@@ -30,6 +30,7 @@ import { setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
 import { handleConditionGained } from './combat/triggeredTest';
 import { apportsDuPorteur, porteurDuJet } from './soldeDuJet';
+import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';
 import { poserLesTables, retirerLesTables, type TablesDuJeu } from './tablesPosees';
 
 /** Un propriétaire branché : son état, et ce qui garde et retire les singletons qu'il a posés hors du branchement. */
@@ -58,18 +59,22 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
 
 /** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), et ce qu'il y apporte (`apportsDuPorteur`),
  *  lus sur l'état sous son catalogue ; les jetons à usage unique qui ont servi lui sont retirés (`removeActiveEffects`),
- *  leur fin dite au journal. Les sources du porteur restent sur le jet, même à solde nul. CRB 024 l.50-54 */
+ *  leur fin dite au journal. Les sources du porteur restent sur le jet, même à solde nul. Un porteur qu'aucun siège humain
+ *  ne tient y engage ses usages de séance (`usageDeLIA`). CRB 024 l.50-54 ; CRB 021 l.514, l.652 */
 function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): ReturnType<ModulateurDesJets> {
   const { teste } = jet;
   if ('puissance' in teste) return undefined;
   const s = get();
   const c = porteurDuJet(s, jet);
   if (!c && !cible.sources.length) return undefined;
-  const { cible: cibleM, q, dr, echec } = apportsDuPorteur(s, { ...jet, teste }, c, cible);
-  const sources = cibleM === cible ? {} : { sources: cibleM.sources };
-  if (echec) return { roll, dr: 0, solde: 0, echec: true, ...sources };
+  const usage = c && usageDeLIA(s, c, jet, cible);
+  if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.usage : { id: usage.id });
+  if (usage && 'reussite' in usage) return { roll, dr: 0, solde: 0, reussite: usage.reussite.sl };
+  const { cible: cibleM, q, dr, echec } = apportsDuPorteur(s, { ...jet, teste }, c, usage ? avecSource(cible, usage.levee) : cible);
+  const changee = cibleM === cible ? {} : { cible: cibleM };
+  if (echec) return { roll, dr: 0, solde: 0, echec: true, ...changee };
   const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);
-  if (!m) return cibleM === cible && !dr ? undefined : { roll, dr: 0, sequelles: dr, solde: 0, ...sources };
+  if (!m) return cibleM === cible && !dr ? undefined : { roll, dr: 0, sequelles: dr, solde: 0, ...changee };
   const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));
   if (c && consommes.size) {
     let dit: Applique = [];
@@ -83,7 +88,7 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
     }));
     get().ecrireAuJournal(dit);
   }
-  return { roll: m.roll, dr: m.dr, sequelles: dr, solde: m.solde, ...sources };
+  return { roll: m.roll, dr: m.dr, sequelles: dr, solde: m.solde, ...changee };
 }
 
 /** Retire ce que `brancherLeJeu` a posé. */

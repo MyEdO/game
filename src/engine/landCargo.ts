@@ -16,6 +16,7 @@
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Trafic } from './contrebande';
 import { d100, roll, rollDice, type RNG } from './dice';
 import { deDeLaTableTiree, findTableEntry, findTableEntryIndex } from './tables';
 import type { Difficulty } from './types';
@@ -25,8 +26,16 @@ import { type CargoDef, type Voie, isTradeHubColumn, rollSeasonalCargo, cargoBas
 /** La voie du catalogue que porte la table de ce livre (MSRC 13 l.71-78). */
 export const VOIE_TERRESTRE: Voie = 'terre';
 
-/** Rangée du Tableau des rumeurs commerciales (l.281-303). */
-export type RumourRow = Catalogue['land-cargo.json']['rumeurs']['entries'][number];
+/** Les tables de rumeurs commerciales, chacune à son document : celle du commerce (MSRC 13 l.281-303), celle du milieu
+ *  (Salzenmund 71 l.98-113). */
+export const TABLES_DE_RUMEURS = ['land-cargo.json', 'contrebande.json'] as const;
+export type TableDeRumeurs = (typeof TABLES_DE_RUMEURS)[number];
+/** Ce qu'une rumeur annonce de ses biens : on les y demande, ou on les y offre. */
+export const SENS_DE_RUMEUR = ['demande', 'offre'] as const;
+export type SensDeRumeur = (typeof SENS_DE_RUMEUR)[number];
+
+/** Une rangée d'une table de rumeurs. */
+type RangeeDeRumeur<T extends TableDeRumeurs = TableDeRumeurs> = Catalogue[T]['rumeurs']['entries'][number];
 
 /** Profil COMMERCIAL d'un Lieu terrestre/fluvial (Index géographique, l.183-278) — composé du LIEU de la carte du monde
  *  (`marcheDuLieu` : son marché d'auteur à sa Taille et à sa Richesse). Reproduit les colonnes de l'Index. */
@@ -42,6 +51,8 @@ export interface LandMarketProfile {
   produits: string[];
   /** Biens en Demande (facultatif) — informatif / futur ; la Demande RAW dépend surtout de Taille+Commerce. */
   demande?: string[];
+  /** Ce que le lieu taxe ou interdit (`market.trafic`), lu par `natureAuLieu` (`engine/contrebande.ts`). Salzenmund 71 l.47 */
+  trafic?: readonly Trafic[];
   /** Le Lieu tire sa Richesse du COMMERCE (colonne Produits « Commerce ») → centre de commerce : on inverse
    *  le d100 de quantité et on garde le plus grand (l.40-42). Champ AUTHORÉ, distinct de la qualité de
    *  plaque tournante (`isTradeHubColumn`) : l'inversion ne vise que les Lieux qui en TIRENT leur Richesse. */
@@ -61,10 +72,22 @@ export function hasCommerce(place: LandMarketProfile, cat: Catalogue = catalogue
   return isTradeHubColumn(place.produits, cat);
 }
 
-/** % de CHANCE de trouver un marchand ayant une cargaison à vendre (l.24-26) : (Taille + Richesse) × 10. PUR. */
-export function availabilityPct(place: LandMarketProfile, cat: Catalogue = catalogueDuProcessus()): number {
-  return (place.taille + place.richesse) * cat['land-cargo.json'].achat.multiplicateurDeDisponibilite;
+/** Le barème d'une recherche : ce que vaut chaque point de Taille et de Richesse, et ce qu'ajoute le Commerce en Produits. */
+interface BaremeDeRecherche { multiplicateur: number; bonusDeCommerce: number }
+
+/** % de CHANCE qu'une recherche aboutisse à ce Lieu au barème `bareme` : (Taille + Richesse) × multiplicateur, plus le bonus
+ *  de Commerce ; à défaut du barème, celui d'un marchand ayant une cargaison à vendre. PUR. MSRC 13 l.24-26 ;
+ *  Salzenmund 71 l.43, l.57 */
+export function availabilityPct(
+  place: LandMarketProfile, cat: Catalogue = catalogueDuProcessus(),
+  bareme: BaremeDeRecherche = { multiplicateur: cat['land-cargo.json'].achat.multiplicateurDeDisponibilite, bonusDeCommerce: 0 },
+): number {
+  return (place.taille + place.richesse) * bareme.multiplicateur + (hasCommerce(place, cat) ? bareme.bonusDeCommerce : 0);
 }
+
+/** Le d100 d'une recherche au barème `bareme` : `true` sous sa chance (`availabilityPct`). PUR. Salzenmund 71 l.43 */
+export const rollPresence = (place: LandMarketProfile, rng: RNG, bareme: BaremeDeRecherche, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  d100(rng) <= availabilityPct(place, cat, bareme);
 
 /** Recherche d'une cargaison à l'ACHAT (l.22-34) : 1d100 ≤ %chance → un marchand est trouvé. Un Emplacement
  *  « Commerce » lance DEUX fois (marchandises locales + une cargaison aléatoire de la table). PUR. */
@@ -198,48 +221,54 @@ export function landDumpingPct(place: LandMarketProfile, cat: Catalogue = catalo
 /** Difficulté du Test de Ragot pour dénicher une rumeur commerciale. MSRC 13 l.180 */
 export const gossipRule = (cat: Catalogue = catalogueDuProcessus()) => cat['land-cargo.json'].ragot;
 
-/** Tire une RUMEUR commerciale (Tableau des rumeurs, l.281-303) : le dé de la table (l.283) → une rumeur
- *  pointant les biens très demandés à un Emplacement. PUR. */
-export function rollTradeRumour(rng: RNG, cat: Catalogue = catalogueDuProcessus()): RumourRow {
-  const table = cat['land-cargo.json'].rumeurs;
-  return structuredClone(findTableEntry(table.entries, rollDice(deDeLaTableTiree(table), rng))); // #2097
+/** Tire une rumeur de la table `table`, à son dé. PUR. MSRC 13 l.283 ; Salzenmund 71 l.100 */
+export function rollTradeRumour<T extends TableDeRumeurs>(table: T, rng: RNG, cat: Catalogue = catalogueDuProcessus()): RangeeDeRumeur<T> {
+  const { rumeurs } = cat[table];
+  const entries: readonly RangeeDeRumeur<T>[] = rumeurs.entries;
+  return structuredClone(findTableEntry(entries, rollDice(deDeLaTableTiree(rumeurs), rng))); // #2097
 }
 
-/** La rangée `id` du Tableau des rumeurs de `cat`, sinon `undefined`. MSRC 13 l.283 */
-export function rangeeDeRumeur(id: string, cat: Catalogue = catalogueDuProcessus()): RumourRow | undefined {
-  return cat['land-cargo.json'].rumeurs.entries.find((r) => r.id === id);
+/** La rangée `id` de la table de rumeurs `table` de `cat`, sinon `undefined`. MSRC 13 l.283 ; Salzenmund 71 l.100 */
+export function rangeeDeRumeur<T extends TableDeRumeurs>(id: string, table: T, cat: Catalogue = catalogueDuProcessus()): RangeeDeRumeur<T> | undefined {
+  const entries: readonly RangeeDeRumeur<T>[] = cat[table].rumeurs.entries;
+  return entries.find((r) => r.id === id);
 }
 
-/** La cargaison `cargoId` correspond-elle à une rumeur (l.180 : « ils peuvent en vendre autant qu'ils le
- *  souhaitent pour le double du prix de base ») → le prix double. PUR. */
-export function rumourMatches(rumour: RumourRow, cargoId: string): boolean {
-  return rumour.biens.some((b) => b === cargoId);
+/** Les biens que la rangée `rangee` annonce dans le sens `sens` ; `undefined` si elle n'en dit rien. PUR. */
+export function biensDeLaRumeur(rangee: RangeeDeRumeur, sens: SensDeRumeur): readonly string[] | undefined {
+  if ('biens' in rangee) return sens === 'demande' ? rangee.biens : undefined;
+  return sens === 'demande' ? rangee.demande : rangee.offre?.cargaisons.map((c) => c.cargaison.id);
 }
+
+/** Le multiplicateur du prix de base que paie l'acheteur d'une rumeur de chaque table. MSRC 13 l.180 ; Salzenmund 71 l.81 */
+export const MULT_DES_RUMEURS: Readonly<Record<TableDeRumeurs, number>> = { 'land-cargo.json': 2, 'contrebande.json': 1 };
 
 /** Rumeur commerciale PERSISTANTE, entendue par la compagnie `porteur` (l'id d'une compagnie de la partie,
  *  `IdDeCompagnie` du noyau) : à l'Emplacement `placeId` (un AUTRE Lieu, tiré via l'index géographique = un Lieu à
- *  `market` de la carte du monde), les `biens` sont très demandés et s'y vendent au `mult` du prix de base. Entendue
- *  sur un Test de Ragot Complexe (−10). MSRC 13 l.180 ; MyEdO/game#7023 */
+ *  `market` de la carte du monde), les `biens` sont demandés et s'y vendent au `mult` du prix de base, ou offerts (`sens`).
+ *  MSRC 13 l.180 ; Salzenmund 71 l.98-113 ; MyEdO/game#7023 */
 export interface TradeRumour {
   porteur: string;
   placeId: IdDeLieu;
   biens: string[];
   mult: number;
-  /** L'id de la rangée tirée du Tableau des rumeurs (`land-cargo.json › rumeurs`), dont le carnet relit la prose
-   *  (`rangeeDeRumeur`). MSRC 13 l.283 */
+  /** La table dont la rumeur est tirée, et l'id de sa rangée, que relit le carnet (`rangeeDeRumeur`). MSRC 13 l.283 */
+  table: TableDeRumeurs;
   rangee: string;
+  sens: SensDeRumeur;
   /** Jour de campagne (`dayIndex`) où la rumeur a été entendue, relu au carnet (`carnetEnVue`). */
   heardDay: number;
 }
 
-/** Une rumeur du board, entendue par la compagnie `porteur`, vise-t-elle la vente de `cargoId` au Lieu `placeId` (l.180) ? PUR. */
-export function tradeRumourApplies(r: TradeRumour, porteur: string, placeId: IdDeLieu, cargoId: string): boolean {
-  return r.porteur === porteur && r.placeId === placeId && r.biens.includes(cargoId);
+/** Une rumeur de la table `table`, entendue par la compagnie `porteur`, demande-t-elle `cargoId` au Lieu `placeId` ? PUR.
+ *  MSRC 13 l.180 ; Salzenmund 71 l.55 */
+export function tradeRumourApplies(r: TradeRumour, porteur: string, placeId: IdDeLieu, cargoId: string, table: TableDeRumeurs): boolean {
+  return r.table === table && r.sens === 'demande' && r.porteur === porteur && r.placeId === placeId && r.biens.includes(cargoId);
 }
 
-/** Multiplicateur de prix de vente de `cargoId` à `placeId` pour la compagnie `porteur` d'après le board (l.180 : ×2 si
+/** Multiplicateur de prix d'une vente licite de `cargoId` à `placeId` pour la compagnie `porteur` d'après le board (l.180 : ×2 si
  *  une de ses rumeurs correspond, 1 sinon). PUR. */
 export function tradeRumourMult(board: readonly TradeRumour[], porteur: string, placeId: IdDeLieu, cargoId: string): number {
-  const hit = board.find((r) => tradeRumourApplies(r, porteur, placeId, cargoId));
+  const hit = board.find((r) => tradeRumourApplies(r, porteur, placeId, cargoId, 'land-cargo.json'));
   return hit ? hit.mult : 1;
 }

@@ -18,7 +18,8 @@ import type { Pt } from './monde/path';
 import { spawnEnemy } from './monde/spawn';
 import { freeTilesNear } from './summonFlow';
 import { valeurDuCombattant } from './valeurDuCombattant';
-import { profilDeVoyageDeLaRoute, regionDe, trouveDans, valeurDesRencontresDe, type MapRoute, type WorldMap } from './worldMap';
+import { trouveDans } from '../engine/milieux';
+import { profilDeVoyageDeLaRoute, regionDe, valeurDesRencontresDe, type MapRoute, type WorldMap } from './worldMap';
 
 /** Un profil à tirer : son id au bestiaire, sa valeur (`valeurDuCombattant`), son peuple. */
 export interface Candidat { profil: string; valeur: number; peuple: string }

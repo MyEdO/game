@@ -64,21 +64,20 @@ export const CI_SEULEMENT = {
 /** Le job de `ci.yml` qui joue la course de BRANCHE seule (#3412, en tête de `ci.yml`). */
 export const JOB_DE_BRANCHE = 'branche'
 
-/** Les jobs de `ci.yml` que jouent les DEUX courses (#5041, en tête de `ci.yml`). Les jobs absents d'ici et
- *  autres que `JOB_DE_BRANCHE` jouent la course de FILE seule. */
-export const JOBS_DES_DEUX_COURSES = Object.freeze(['suite'])
+/** Le job matrice de `ci.yml` que `suite.yml` joue aussi, sous les mêmes noms de check, sur la tête d'une PR
+ *  hors brouillon (#5041, en tête de `suite.yml`). */
+export const JOB_DE_LA_SUITE = 'suite'
 
 /** Condition d'événement EXACTE de niveau JOB (`if:`) d'un job de `ci.yml`, par course (#3412, #5041) : hors de
- *  sa course, le job est sauté sans prendre de runner et rend « Success » ; `null`, aucune condition. Garde :
+ *  sa course, le job est sauté sans prendre de runner et rend « Success ». Garde :
  *  `scripts/ops/ruleset-main.test.mjs`. */
 export const SI_DE_COURSE = Object.freeze({
   branche: "${{ github.event_name == 'push' }}",
   file: "${{ github.event_name == 'merge_group' }}",
-  deux: null,
 })
 
 /** La course (clé de `SI_DE_COURSE`) du job `job` de `ci.yml`. PURE. */
-export const courseDuJob = (job) => job === JOB_DE_BRANCHE ? 'branche' : JOBS_DES_DEUX_COURSES.includes(job) ? 'deux' : 'file'
+export const courseDuJob = (job) => job === JOB_DE_BRANCHE ? 'branche' : 'file'
 
 /**
  * Jobs de `ci.yml` dont les steps ne se rejouent PAS localement, avec leur raison. Nominatif : un
@@ -158,7 +157,7 @@ export const LANE_LOCALE_DE_JOB = {
   'lustrie-recette': {
     lane: 'types',
     raison:
-      '`lustrie:construire` et `lustrie:recette` (#7006), puis `lustrie:mesure` (#7007), ont leur job pour raccourcir le chemin critique de la CI ' +
+      '`lustrie:construire` et `lustrie:recette` (#7006) ont leur job pour raccourcir le chemin critique de la CI ' +
       '(#5037) ; le rejeu local tient `PLAFOND_LANES` lanes, et `types` les porte',
   },
   corpus: {
@@ -392,7 +391,7 @@ const SI_DES_COURSES = new Set(Object.values(SI_DE_COURSE))
  *  qu'une condition de course (`SI_DE_COURSE` ; les citations GitHub vivent en tête de `jobs:` dans `ci.yml`)
  *  — de l'arbre (`cwd`/`fichier`) ou d'un `texte` lu ailleurs (`ciALaRef`, scripts/ops/ruleset-main.mjs). */
 export const jobsRequis = (source = {}) =>
-  blocsDeJobs(source).filter((b) => !('needs' in b.cles) && SI_DES_COURSES.has(b.cles.if ?? null))
+  blocsDeJobs(source).filter((b) => !('needs' in b.cles) && (b.cles.if === undefined || SI_DES_COURSES.has(b.cles.if)))
 
 /** Contextes de check requis = les checks des `jobsRequis`, matrices dépliées (`contextesDuJob`). */
 export const contextesRequis = (source = {}) => jobsRequis(source).flatMap(contextesDuJob)

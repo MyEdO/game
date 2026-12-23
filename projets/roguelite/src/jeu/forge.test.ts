@@ -1,10 +1,11 @@
 import { relireLaPartie } from './partie.testkit';
 import { describe, expect, it } from 'vitest';
 import {
-  acheter, acheterUneArme, acheterUneArmure, acheterUneProvision, ameliorer, armesEnVente, armuresEnVente, nouvellePartie,
+  acheter, acheterUneArme, acheterUneArmure, acheterUneProvision, ameliorer, armesEnVente, armuresEnVente,
   panoplie, partir, provisionsEnVente, provisionsPortees, recrue, utiliserUneProvision, voieDe,
   ARMES_DE_LA_FORGE, ECHELLE_DES_PRIX, MUNITIONS, PROFILS, type Coeur, type Heros, type PartieDuRoguelite,
 } from './index';
+import { partieNeuve } from './salles.testkit';
 import {
   articleDuCatalogue,
   DISPONIBILITES,
@@ -28,7 +29,7 @@ const profilDe = (id: string) => PROFILS.find((p) => p.id === id)!;
 /** Une partie riche, sous le cœur `coeur` (absent : celui du jeu), la forge et l'hospice bâtis par le jeu (`ameliorer`)
  *  jusqu'aux paliers donnés. */
 function auHameau(graine: number, forge: number, hospice = 0, coeur?: Coeur): PartieDuRoguelite {
-  const e = nouvellePartie(graine, coeur);
+  const e = partieNeuve(graine, coeur);
   poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
   for (let i = 0; i < forge; i++) expect(ameliorer(e, 'forge')).toBeNull();
   for (let i = 0; i < hospice; i++) expect(ameliorer(e, 'hospice')).toBeNull();
@@ -63,7 +64,7 @@ describe('la forge filtre par les Compétences du héros', () => {
   const groupesVendus = (e: PartieDuRoguelite, carriere: string) => [...new Set(armesEnVente(e, recrue(e, profilDe(carriere))).map((a) => a.groupe))].sort();
 
   it('sous la 4e, un Soldat humain voit les armes de Base, l’arbalète et l’arc de ses Projectiles (Arc) d’espèce, rien d’autre', () => {
-    const e = auHameau(2, 3, 0, '4e');
+    const e = auHameau(3, 3, 0, '4e');
     const h = recrue(e, profilDe('soldat'));
     expect([h.c.species, h.c.skills.filter((s) => s.id === 'projectiles').map((s) => s.spec)]).toEqual(['humains-reiklander', ['arc']]);
     expect([...new Set(armesEnVente(e, h).map((a) => a.groupe))].sort()).toEqual(['arbalete', 'arc', 'base']);
@@ -79,7 +80,7 @@ describe('la forge filtre par les Compétences du héros', () => {
   });
 
   it('sous la 4e, un Chasseur de primes voit les Entraves et l’arbalète de sa carrière, l’arc de ses Compétences d’espèce', () => {
-    expect(groupesVendus(auHameau(2, 3, 0, '4e'), 'chasseur-de-primes')).toEqual(['arbalete', 'arc', 'base', 'entraves']);
+    expect(groupesVendus(auHameau(3, 3, 0, '4e'), 'chasseur-de-primes')).toEqual(['arbalete', 'arc', 'base', 'entraves']);
   });
 });
 

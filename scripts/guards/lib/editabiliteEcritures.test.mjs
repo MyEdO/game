@@ -77,6 +77,18 @@ test('une offre au rang peut changer une composante de la clé sans remplacer le
     { lignes: [editee, autreAuMemesCles] }, chemin, { modele })), []);
 });
 
+test('une clé portée par une référence se change sans remplacer le porteur', () => {
+  const taxe = { statut: { id: 'taxe' }, biens: ['vin'] };
+  const autre = { statut: { id: 'interdit' }, biens: ['armes'] };
+  const avant = { trafic: [taxe, autre] };
+  const chemin = ['trafic', 0, 'statut', 'id'];
+  const modele = { cleDeListe: (_document, _chemin, e) => e.statut?.id, forme: () => 'trafic' };
+  const apres = { trafic: [{ ...taxe, statut: { id: 'luxe' } }, autre] };
+  assert.deepEqual(cheminsCreditesJoues([jouee(avant, apres, chemin, { modele })]), [{ apres, chemin, temoin: { avant, chemin } }]);
+  assert.deepEqual(chemins(jouee(avant, { trafic: [{ statut: { id: 'luxe' }, biens: ['laine'] }, autre] }, chemin, { modele })), []);
+  assert.deepEqual(chemins(jouee(avant, { trafic: [{ ...taxe, statut: { id: 'interdit' } }, autre] }, chemin, { modele })), []);
+});
+
 test('un rescellement suit le fragment, une homonymie de variante ne suit pas son porteur', () => {
   const avant = { parties: [{ forme: 'cellule', ligne: 1, empreinte: 'a' }], autre: { forme: 'a', n: 1 } };
   const apres = { parties: [{ forme: 'cellule', ligne: 2, empreinte: 'b' }], autre: { forme: 'b', n: 2 } };

@@ -465,7 +465,8 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
   ['CountSpec', 'fixed', 'src/data/schemas/catalogue/libelles.ts @count'],
   ['CountSpec', 'roll', 'src/data/schemas/catalogue/libelles.ts @count'],
   ['TrappingRef', 'label', 'src/engine/possessionGrants.ts @commun'],
-  ['FlowTest', 'argDifficulty', 'src/engine/flowCore.ts @visit'],
+  ['FlowTest', 'argDifficulty', 'src/engine/flowCore.ts @parDifficulte'],
+  ['FlowTest', 'argGroup', 'src/engine/flowCore.ts @parGroupe'],
   ['TraitInstance', 'hidden', 'src/engine/groups.ts @hiddenGroupsOf'],
 ];
 
@@ -487,7 +488,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   DomainData: ['grantGroups'],
   EtatData: ['severity'],
   GodData: ['grantGroups'],
-  LocationData: ['prefix', 'provenanceDeLaTaille', 'suffix', 'taille'],
+  LocationData: ['prefix', 'provenanceDeLaTaille', 'suffix'],
   ManeuverDef: ['stakeForm'],
   MaterialEntry: [
     'E', 'O', 'S', 'built', 'foot', 'metalness', 'opacity', 'palette', 'roughness', 'shadeDark', 'vueDeDessus',
@@ -520,7 +521,6 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'TalentData.editionExclusive': 'lu sous la vue structurelle `EntreeEditee` par `entreeDeLEdition` (`src/data/schemas/catalogue/catalogue.ts`), qui sert le Codex, `learnOptionWith` et les carrières (#7066)',
   'CreatureData.milieux': 'lu par clé dynamique : référence inverse du Codex (`inverseCodex`, `src/noyau/codex/projectionInverse.ts`) ; son lecteur de règle est le tirage de rencontre par milieux présents (MyEdO/game#6553)',
   'CreatureData.provenanceDesMilieux': 'provenance des milieux, exigée au schéma (`exigerLesProvenances`) ; lue avec eux par le tirage de rencontre (MyEdO/game#6553)',
-  'LocationData.taille': 'lu hors du corpus `src/`, une fois : la Taille de chaque lieu de la carte du Reikland, posée à la production du paquet manuscrit `projets/chroniques/chroniques-projet.json` (MyEdO/game#5631)',
   'DetailRecipe.courses': 'lu sous la vue apparence de structure par la teinte du joint (`wallPartColor`, `src/noyau/monde/volume/structures.ts`) et en Python par l’outillage d’arête (`scripts/personnage-3d/arete/apparences.py`)',
   'DetailRecipe.timber': 'lu en Python par l’outillage de colombage (`scripts/personnage-3d/arete/colombage/donnees.py`)',
   'MaterialEntry.metalness': 'lu en Python par l’habillage et la revue des décors (`scripts/personnage-3d/habillage.py`, `scripts/personnage-3d/decor/revue.py`)',

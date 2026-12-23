@@ -26,11 +26,15 @@ import type { Combatant, Weapon } from '../engine/types';
 
 const AU_CHOIX = 'talent-critique-au-choix-de-fixture';
 const AU_PLUS_BAS = 'qualite-critique-au-plus-bas-de-fixture';
+const INVERSIBLE = 'qualite-critique-inversible-de-fixture';
 const livre = {
   'talents.json': [{ id: AU_CHOIX, type: 'talents', label: AU_CHOIX, max: null, test: null, specs: [], desc: 'Talent de fixture.', source: sourceDuCoeur('5e'), combat: { deuxJets: ['critique'] } }],
   'qualities.json': [{
     id: AU_PLUS_BAS, type: 'qualities', label: AU_PLUS_BAS, polarite: 'defaut', subType: 'arme', desc: 'Qualité de fixture.', source: sourceDuCoeur('4e'),
     variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), capabilities: { critiqueAuPlusBas: true } }],
+  }, {
+    id: INVERSIBLE, type: 'qualities', label: INVERSIBLE, polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source: { book: 'archives-de-l-empire-2', page: 1 },
+    capabilities: { critiqueInversible: true },
   }],
 } as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const CAT_5E = catalogueAvec(livre, { regles: SANS_DEROUTE, coeur: '5e' });
@@ -119,5 +123,16 @@ describe('Sous les Blessures d’Aux Armes, la sévérité doublée passe aussi 
     expect({ genre: garde.kind, table: (garde.deuxJets?.etape as TableSpec | undefined)?.table.tableId, jets: garde.deuxJets?.jets.map((j) => j.roll) })
       .toEqual({ genre: DEUX_JETS, table: (duCoeur.deuxJets?.etape as TableSpec | undefined)?.table.tableId, jets: [30, 70] });
     expect(genres(frapper(CAT_AA, {}, [30, 70]))).toEqual(['critique']);
+  });
+});
+
+describe('Sévérité inversible : le jet ou ses chiffres inversés, au choix du porteur (ADE II 04 l.248)', () => {
+  it.each([['4e', CAT_4E, [28, 82], '1'], ['5e', CAT_5E, [28, 82], '1'], ['4e', CAT_4E, [71, 17], '0']] as const)('cœur %s : un seul dé, le plus haut par défaut', (_coeur, cat, jets, defaut) => {
+    const [garde] = etapes(frapper(cat, { qualites: [INVERSIBLE] }, [jets[0], 50]));
+    expect({ genre: garde.kind, porteur: garde.actorId, jets: garde.deuxJets?.jets.map((j) => j.roll), defaut: garde.defaultChoice, tranche: garde.chosen })
+      .toEqual({ genre: DEUX_JETS, porteur: 'a', jets: [...jets], defaut, tranche: undefined });
+  });
+  it('avec une arme au plus bas, les deux s’annulent : un seul jet (CRB 024 l.54)', () => {
+    expect(genres(frapper(CAT_5E, { qualites: [INVERSIBLE, AU_PLUS_BAS] }, [28]))).not.toContain(DEUX_JETS);
   });
 });

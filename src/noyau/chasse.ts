@@ -9,7 +9,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep, Cloture } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeApplier } from './cascade';
 import type { Combatant, EffectSource } from '../engine/types';
@@ -18,10 +18,13 @@ import type { TestDe } from '../engine/ruleRefs';
 import { avecLeDelit, rangDeGravite, sansMandat } from '../engine/justice';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { catalogueDu } from '../engine/catalogueDu';
+import { attackTestOf, combatValue } from '../engine/combat';
+import { testValue, type TestDesigne } from '../engine/skills';
 import { formatMoney, fromBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import { findTableEntry } from '../engine/tables';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -42,11 +45,21 @@ import {
 import { ecrireLeCasier, remettreALaCompagnie } from './justiceFlow';
 import { chassesDe, lieuDeLaTraque, recitDuMandat, type Chasse } from './mandats';
 import { jouerLaRangee } from './rangeesDeTable';
-import { displayStep, monoStep, openSequence } from './rollSeam';
+import { tenuParUnSiege } from './coureurs';
+import { ouvrirLaPoursuite } from './pursuitFlow';
+import { choiceStep, displayStep, monoStep, openSequence } from './rollSeam';
+import { jetSurfaced } from './sieges';
 import { designeLeLieu } from './worldMap';
 
-/** Ce que juge une paire d'étapes d'une chasse : la compagnie, l'objectif qu'elle porte, et le Test qui s'y oppose. */
-export interface ActeDeTraque { chasseur: IdDeCompagnie; objectif: string; acte: 'piste' | 'sommation' | 'poursuite' }
+/** Ce que juge une paire d'étapes d'une chasse : la compagnie, l'objectif qu'elle porte, et le Test qui s'y oppose ; `encore`,
+ *  les poursuivants dont l'occasion suit. */
+export interface ActeDeTraque { chasseur: IdDeCompagnie; objectif: string; acte: 'piste' | 'sommation' | 'poursuite' | 'reddition'; encore?: string[] }
+
+/** Mène hors d'atteinte la compagnie d'un recherché qui a semé ses chasseurs. */
+type Fuir = (compagnie: IdDeCompagnie) => void;
+
+/** L'avance d'un recherché qui prend la fuite devant ses chasseurs. LDB 15 l.90 (maison) */
+const DISTANCE_DE_LA_FUITE = 4;
 
 /** La règle de la chasse, enjeu de ses Tests et source de leurs Tests nommés (`testDeRegle`). DSLF 104 l.15-20 */
 const REGLE_DE_LA_CHASSE = { kind: 'regle', id: 'chasse-a-l-homme' } as const satisfies EffectSource;
@@ -76,15 +89,21 @@ const journaliser = (get: Get, { objectif, vise }: Chasse, chasseur: IdDeCompagn
   genre: 'chasse', numero: get().tourDeCampagne!.numero, chasseur: designeLaCompagnie(get(), chasseur), cible: { id: objectif.mandat.cible, nom: nomDe(vise.cible) }, ...suite,
 } });
 
+/** Le titre des séquences d'une chasse : le nom de sa règle. */
+const titreDeLaChasse = (s: Jeu & CatalogueDeLaPartie) => garanti(entreeDe('regles', REGLE_DE_LA_CHASSE.id, catalogueDu(s)), REGLE_DE_LA_CHASSE.id, 'règle de la chasse').label;
+
 /** La paire d'étapes de l'acte `acte` de la chasse `c` : la compagnie qui chasse par le Test de groupe de ses membres debout,
- *  puis sa cible, seule. LDB 12 l.187-206 */
-function paireDeLaChasse(s: Jeu & CatalogueDeLaPartie, { objectif, vise }: Chasse, chasseur: IdDeCompagnie, acte: ActeDeTraque['acte'], tests: readonly [TestDe<'chasse-a-l-homme'>, TestDe<'chasse-a-l-homme'>]): BuiltCascadeStep[] {
+ *  puis sa cible, seule ; `lances`, les poursuivants qui ont chacun leur occasion, la jouent l'un après l'autre.
+ *  LDB 12 l.187-206 ; CRB 032 l.126 */
+function paireDeLaChasse(s: Jeu & CatalogueDeLaPartie, { objectif, vise }: Chasse, chasseur: IdDeCompagnie, acte: ActeDeTraque['acte'], tests: readonly [TestDe<'chasse-a-l-homme'>, TestDe<'chasse-a-l-homme'>], lances?: readonly string[]): BuiltCascadeStep[] {
   const cat = catalogueDu(s);
-  return ([[tests[0], designeLaCompagnie(s, chasseur).nom, membresDebout(s, chasseur)], [tests[1], nomDe(vise.cible), [vise.cible]]] as const).map(([cle, nom, membres], i) => {
+  const [seul, ...encore] = lances ?? [];
+  const debout = membresDebout(s, chasseur);
+  return ([[tests[0], designeLaCompagnie(s, chasseur).nom, seul === undefined ? debout : debout.filter((h) => h.id === seul)], [tests[1], nomDe(vise.cible), [vise.cible]]] as const).map(([cle, nom, membres], i) => {
     const test = testDeRegle('chasse-a-l-homme', cle, cat);
     return garanti(monoStep({
-      id: `${objectif.id}-${chasseur}-${acte}-${i}`, kind: 'traque', label: dataLabel(nom), difficulty: test.difficulty, stake: derivedStake(REGLE_DE_LA_CHASSE, cat),
-      test: { skill: test.skill }, groupe: { membres: [...membres] }, meta: { traque: { chasseur, objectif: objectif.id, acte }, differeLaSuite: true },
+      id: `${objectif.id}-${chasseur}-${acte}-${seul === undefined ? '' : `${seul}-`}${i}`, kind: 'traque', label: dataLabel(nom), difficulty: test.difficulty, stake: derivedStake(REGLE_DE_LA_CHASSE, cat),
+      test: { skill: test.skill }, groupe: { membres: [...membres] }, meta: { traque: { chasseur, objectif: objectif.id, acte, ...(encore.length ? { encore } : {}) }, differeLaSuite: true },
     }, cat), objectif.id, 'Test de la chasse');
   });
 }
@@ -109,7 +128,7 @@ export function chasserLeTour(get: Get, set: SetFn, chasseurs: readonly IdDeComp
       })] });
     } else if (debout.some((h) => h.id === cible.id)) {
       openSequence(get, set, {
-        title: garanti(entreeDe('regles', REGLE_DE_LA_CHASSE.id, catalogueDu(s)), REGLE_DE_LA_CHASSE.id, 'règle de la chasse').label, purpose: 'test',
+        title: titreDeLaChasse(s), purpose: 'test',
         steps: paireDeLaChasse(s, chasse, chasseur, 'sommation', [chargeLegere(chasse) ? 'sommer-sous-termes-favorables' : 'sommer', 'refuser-de-se-rendre']),
       });
     } else if (debout.length) refuser(get, set, chasse, chasseur);
@@ -161,23 +180,63 @@ function refuser(get: Get, set: SetFn, c: Chasse, chasseur: IdDeCompagnie): void
   journaliser(get, c, chasseur, { issue: 'refus' });
 }
 
-/** Juge à son étape `step` l'acte d'une chasse : la piste, par sa rangée (`jouerLaPiste`) ; au second de ses deux Tests
- *  (`issueOpposee`), la sommation gagnée, ou la
- *  poursuite, la cible est prise (`remplirLeMandat`) ; la sommation perdue, à charge légère la cible fuit et la poursuite
- *  s'ouvre, sinon elle se bat (`refuser`) ; la poursuite perdue, elle s'enfuit (`fuir`). DSLF 104 l.17-19 */
-export function jugerLaChasse(get: Get, set: SetFn, step: CascadeStep, ctx: Parameters<CascadeApplier>[4], fuir: (compagnie: IdDeCompagnie) => void): ReturnType<CascadeApplier> {
-  const { chasseur, objectif, acte } = garanti(step.meta?.traque, step.id, 'acte de la chasse');
+/** Le Test du chasseur `h` à la poursuite : Projectiles (Entraves), sous l'arme de ce Groupe qu'il porte, quand il y vaut mieux
+ *  que le Test de Mouvement de la règle. DSLF 104 l.19 (maison) */
+function testDuChasseur(h: Combatant, cat: Catalogue): TestDesigne | undefined {
+  const entrave = h.weapons.find((w) => groupeDeLArme(w, cat) === 'entraves');
+  return entrave && combatValue(h, 'distance', entrave, cat) > testValue(h, testDeRegle('poursuite', 'a-pied', cat), undefined, cat)
+    ? attackTestOf(h, entrave, 'distance', { cat }) : undefined;
+}
+
+/** Le recherché de la chasse `c` s'enfuit (`fuir`). DSLF 104 l.17 */
+function semer(get: Get, c: Chasse, chasseur: IdDeCompagnie, fuir: Fuir): void {
+  journaliser(get, c, chasseur, { issue: 'fuite' });
+  fuir(c.vise.compagnie);
+}
+
+/** Juge la poursuite d'un recherché : semés, ses chasseurs le perdent (`semer`), sauf l'occasion de ceux qui ont continué
+ *  seuls ; rejoint, il se rend ou se bat au choix du siège
+ *  qui le tient ; sans siège, ou dernier vivant du groupe, il se bat (`refuser`). DSLF 104 l.17 ; LDB 15 l.94 ; CRB 032 l.126 */
+export function jugerLaTraque(get: Get, set: SetFn, { chasseur, objectif, verdict }: Extract<Cloture, { verbe: 'jugerLaTraque' }>, fuir: Fuir): void {
+  const s = get();
+  const chasse = chasseEnCours(s, chasseur, objectif);
+  const { cible } = chasse.vise;
+  const lances = verdict.abandonnes.flatMap((x) => x.face ?? []);
+  if (!verdict.rejoints && lances.length) return void openSequence(get, set, { title: titreDeLaChasse(s), purpose: 'sequence', steps: paireDeLaChasse(s, chasse, chasseur, 'poursuite', ['poursuivre', 'fuir'], lances) });
+  if (!verdict.rejoints) return semer(get, chasse, chasseur, fuir);
+  if (!jetSurfaced(s, cible) || dernierDuGroupe(s, cible)) return refuser(get, set, chasse, chasseur);
+  openSequence(get, set, {
+    title: titreDeLaChasse(s), purpose: 'sequence',
+    steps: [garanti(choiceStep({
+      id: `${objectif}-${chasseur}-reddition`, kind: 'traque', label: t('step.recherche.rejoint', { nom: nomDe(cible) }), actorId: cible.id,
+      options: [{ key: 'seRendre', label: t('opt.recherche.seRendre') }, { key: 'seBattre', label: t('opt.recherche.seBattre') }],
+      meta: { traque: { chasseur, objectif, acte: 'reddition' }, differeLaSuite: true },
+    }), objectif, 'choix du recherché rejoint')],
+  });
+}
+
+/** Juge à son étape `step` l'acte d'une chasse : la piste, par sa rangée (`jouerLaPiste`) ; le choix du recherché rejoint
+ *  (`jugerLaTraque`) ; au second de ses deux Tests (`issueOpposee`), la sommation gagnée, ou la poursuite, la cible est prise
+ *  (`remplirLeMandat`) ; la sommation perdue, à charge légère la cible fuit, sinon elle se bat (`refuser`) ; la poursuite
+ *  perdue, elle s'enfuit (`semer`). La fuite se joue à la poursuite de la règle (`ouvrirLaPoursuite`), à l'avance confortable
+ *  du livre, quand un siège tient un coureur, sinon par ses deux Tests opposés. DSLF 104 l.17-19 ; LDB 15 l.90 (maison) */
+export function jugerLaChasse(get: Get, set: SetFn, step: CascadeStep, ctx: Parameters<CascadeApplier>[4], fuir: Fuir): ReturnType<CascadeApplier> {
+  const { chasseur, objectif, acte, encore } = garanti(step.meta?.traque, step.id, 'acte de la chasse');
   if (acte === 'piste') return void jouerLaPiste(get, set, chasseur, objectif);
+  if (acte === 'reddition') return void (step.chosen === 'seRendre' ? remplirLeMandat : refuser)(get, set, chasseEnCours(get(), chasseur, objectif), chasseur);
   const paire = ctx.steps[ctx.index - 1];
-  if (paire?.meta?.traque?.objectif !== objectif || paire.meta.traque.chasseur !== chasseur || paire.meta.traque.acte !== acte) return undefined;
+  if (paire?.meta?.traque?.objectif !== objectif || paire.meta.traque.chasseur !== chasseur || paire.meta.traque.acte !== acte || paire.meta.traque.encore?.length !== encore?.length) return undefined;
   const s = get();
   const chasse = chasseEnCours(s, chasseur, objectif);
   if (issueOpposee(paire, step, catalogueDu(s)).winner === 'attaquant') remplirLeMandat(get, set, chasse, chasseur);
-  else if (acte === 'poursuite') {
-    journaliser(get, chasse, chasseur, { issue: 'fuite' });
-    fuir(chasse.vise.compagnie);
-  } else if (chargeLegere(chasse)) return { insert: paireDeLaChasse(s, chasse, chasseur, 'poursuite', ['poursuivre', 'fuir']) };
-  else refuser(get, set, chasse, chasseur);
+  else if (acte === 'poursuite' && encore) return { insert: paireDeLaChasse(s, chasse, chasseur, 'poursuite', ['poursuivre', 'fuir'], encore) };
+  else if (acte === 'poursuite') semer(get, chasse, chasseur, fuir);
+  else if (chargeLegere(chasse)) {
+    const fuyards = [{ id: chasse.vise.cible.id }];
+    const poursuivants = membresDebout(s, chasseur).map((h) => ({ id: h.id, teste: testDuChasseur(h, catalogueDu(s)) }));
+    if (tenuParUnSiege(s, [...fuyards, ...poursuivants])) return void ouvrirLaPoursuite(get, set, { fuyards, poursuivants, distance: DISTANCE_DE_LA_FUITE, suite: { verbe: 'jugerLaTraque', chasseur, objectif } });
+    return { insert: paireDeLaChasse(s, chasse, chasseur, 'poursuite', ['poursuivre', 'fuir']) };
+  } else refuser(get, set, chasse, chasseur);
   return undefined;
 }
 
@@ -203,7 +262,7 @@ function remplirLeMandat(get: Get, set: SetFn, c: Chasse, chasseur: IdDeCompagni
   journaliser(get, c, chasseur, cible.dead ? { issue: 'mort' } : { issue: 'pris', ...justice });
   if (cible.dead) return;
   const { gravite } = mandat;
-  ecrireLeCasier(get, set, cible, (casier) => (gravite ? avecLeDelit(sansMandat(casier), gravite) : sansMandat(casier)));
+  ecrireLeCasier(get, set, cible, (casier) => (gravite ? avecLeDelit(sansMandat(casier), { gravite }) : sansMandat(casier)));
   if (objectif.poseur !== undefined && compagnieParId(s, objectif.poseur)) remettreALaCompagnie(get, set, cible.id, objectif.poseur);
 }
 

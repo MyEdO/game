@@ -1,6 +1,5 @@
 import {
   dansLaZoneJouable,
-  groupePosable,
   heightAt,
   idDuCorps,
   isMerScene,
@@ -9,6 +8,7 @@ import {
   startOf,
   type Scene,
 } from './monde/scene';
+import { groupePosable } from './monde/exploreNav';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { aUnRoleEnJeu } from './monde/usable';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
@@ -278,6 +278,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
     // Scènes visées : leur portée s'ouvre à la racine du projet (`projetSchema`), hors de la carte validée seule.
     for (const p of worldMap.places) {
       if (!sceneIds.has(p.scene.id)) addWm(p.id, `Lieu « ${p.label} » → scène inexistante « ${p.scene.id} »`);
+      if (p.assaut && !sceneIds.has(p.assaut.id)) addWm(p.id, `Lieu « ${p.label} » → scène d’assaut inexistante « ${p.assaut.id} »`);
       // Le schéma juge le service au catalogue ou aux établissements du lieu ; ici, le LIEU doit le résoudre
       // (`placeServices` à la scène du lieu, source unique, `noyau/worldMap.ts`), port, marché et auberge AUTOMATIQUES
       // compris (#360), chacun sous un id unique (#4277).
@@ -627,6 +628,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         } else if (node.kind === 'test' && !enjeuParleSousCatalogue(node.test.stake, cat)) {
           add('error', scope, refId, `Jet « ${node.test.label ?? node.test.skill ?? node.test.characteristic ?? 'Test'} » sans enjeu : dites ce que ce jet met en jeu (champ Enjeu du bloc Test)`);
         }
+        if (node.kind === 'test' && node.test.interlocuteur && scope !== 'dialogue') add('error', scope, refId, `Test de l’interlocuteur hors d’une réponse de dialogue (« ${refId} ») : personne ne le jette`);
       });
     };
 

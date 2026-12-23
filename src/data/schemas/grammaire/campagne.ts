@@ -8,13 +8,15 @@ import { nommerChamps } from './meta';
 import { z } from 'zod';
 import { alternationDe } from '../../../lib/regex';
 import { enumNomme, sexeSchema, sourceRefSchema } from './valeurs';
-import { idDe, ref, refs } from './ref';
+import { idDe, ref } from './ref';
 import { LIEUX_DU_PROJET } from './route';
 import { structureDuDomaine } from './interne/domaine';
+import { marquerProduit } from './interne/produits';
 import { conditionSchema } from './mecanique';
 import { listeCle } from './collection-cle';
 import { champAdapteDe, proseNommee, refineAdapteDe, META_ADAPTE_DE } from './prose';
 import type { Condition } from '../../../engine/flowCore';
+import type { MiscastSeverity } from '../../../engine/miscast';
 import type { ButDeCampagne } from '../../../engine/journal';
 import type { AxeDuGroupe } from '../../../engine/modeleDeProgression';
 
@@ -30,8 +32,8 @@ import type { AxeDuGroupe } from '../../../engine/modeleDeProgression';
  */
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
-  'skill', 'talent', 'career', 'species', 'status', 'effetDurable', 'casier', 'contact', 'soutien',
-  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'presenceDuGuet', 'grief', 'lieuxTenus', 'membresVivants', 'faveurDue', 'gereUneEntreprise', 'regle',
+  'skill', 'talent', 'sorts', 'career', 'classeDeCarriere', 'species', 'status', 'effetDurable', 'casier', 'contact', 'soutien',
+  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'presenceDuGuet', 'lotsIllicites', 'grief', 'lieuxTenus', 'membresVivants', 'faveurDue', 'gereUneEntreprise', 'regle',
   'all', 'any', 'not',
 ]);
 
@@ -65,13 +67,32 @@ export const conditionCondCtxSchema = conditionAuxKinds(CONDITION_KINDS_CARTE, (
 /** La Condition hors combat, telle qu'un document la porte. */
 export type ConditionCondCtx = z.output<typeof conditionCondCtxSchema>;
 
-/** Les tables qu'une table remplace pour un héros (`tables`), quand sa Condition est vraie au lieu du groupe (`quand`).
- *  Lustria 87 l.7 ; Lustria 86 l.5 */
-export const remplacementDeTableSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  tables: refs('table', { min: 1, sousListe: 'tiree' }),
-  quand: conditionCondCtxSchema,
-}), { tables: { label: 'tables remplacées' }, quand: { label: 'quand' } }), {
-  raison: 'le remplacement d’une table d’intermède, que seul le document des tables compose', ticket: 5480,
+/** Les tables de son document qu'une table remplace (`tables`), quand sa Condition est vraie (`quand`), lu par
+ *  `tableQuiRemplace` (`src/engine/flowCore.ts`) : chaque document pose sa liste et les Conditions que son lecteur nourrit.
+ *  Lustria 87 l.7 ; Lustria 86 l.5 ; VDM 02 l.218, l.243 */
+export const remplacementDeTableSchema = <T extends z.ZodType<readonly string[]>, C extends z.ZodType<Condition>>(tables: T, quand: C) =>
+  structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({ tables, quand }), { tables: { label: 'tables remplacées' }, quand: { label: 'quand' } }), 'remplacementDeTableSchema', 'remplacement', { tables, quand }), {
+    raison: 'le remplacement d’une table par une autre, que seul le document des deux tables compose', ticket: 5480,
+  });
+
+/** La gravité d'un tirage. LDB 46 l.34, l.58 ; LDB 40 l.54 */
+export const graviteSchema = enumNomme({ mineure: 'mineure', majeure: 'majeure', colere: 'Colère des dieux' } satisfies Record<MiscastSeverity, string>);
+
+/** La relance qu'une rangée prescrit : `fois` jets (1) sur la table de `gravite` (celle en cours), dont chaque dé effectif
+ *  d'au moins `relancerDes` se relance ; `sansRemplacement`, la table qui relance n'en remplace plus aucune pour ces jets ni
+ *  pour ceux qu'ils prescrivent. LDB 46 l.54-55 ; VDM 02 l.238-240 ; EERC 022 l.48-60 */
+export const relanceSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  gravite: graviteSchema.optional(),
+  fois: z.int().positive().optional(),
+  relancerDes: z.int().positive().optional(),
+  sansRemplacement: z.literal(true).optional(),
+}), {
+  gravite: { label: 'gravité' },
+  fois: { label: 'nombre de jets' },
+  relancerDes: { label: 'relancer dès' },
+  sansRemplacement: { label: 'sans remplacement' },
+}), {
+  raison: 'la relance d’une rangée d’Incantation Imparfaite, que seul le document de ces tables compose', ticket: 7422,
 });
 
 /** Ce qu'un acteur conduit fait d'une étape : le but de campagne qu'il y poursuit (`but`, `BUTS_DE_CAMPAGNE` hors `replier`)

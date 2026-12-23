@@ -41,6 +41,9 @@ const doc = document(
     couchages: couchagesDAubergeSchema.optional(),
     /** Ce que tout établissement de ce type offre au groupe (`placeServices`). */
     offres: offresDEtablissementSchema.optional(),
+    /** Les ateliers (`trappings.json`, `outillage`) où travaille un artisan dans la ville d'un établissement de cette sorte
+     *  en fonction (`metierDeLOuvrage`). LDB 23 l.76 */
+    ateliers: refs('trapping', { min: 1 }).optional(),
     /** Les niveaux où se développe un établissement de cette sorte, le niveau k au rang k − 1 ; l'établissement part du
      *  niveau 0, sa sorte et ce qu'il écrit. */
     niveaux: niveauxDEtablissementSchema.optional(),
@@ -88,6 +91,7 @@ const doc = document(
     hebergement: { label: 'Hébergement', hint: 'Le service offre le couchage du lieu, à défaut celui de la scène liée' },
     couchages: { label: 'Couchages d’auberge', hint: 'Couchages et repas vendus par défaut par un établissement de ce type' },
     offres: { label: 'Offres', hint: 'Ce que tout établissement de ce type offre au groupe' },
+    ateliers: { label: 'Ateliers', hint: 'Les ateliers qu’un artisan trouve dans la ville d’un établissement de ce type' },
     niveaux: { label: 'Niveaux', hint: 'Les niveaux où se développe un établissement de ce type, du premier au dernier' },
     bienDeHeros: { label: 'Bien d’un héros', hint: 'Le héros qui bâtit un établissement de cette sorte le tient et le développe par son Activité' },
     entretien: { label: 'Entretien', hint: 'Les Activités dont son héros prend l’une à chaque interlude, sans quoi l’établissement perd un niveau' },

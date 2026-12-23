@@ -51,7 +51,7 @@
       "quote": "When used against creatures of different Sizes, more or less poison may be required."
     }
   ],
-  "maison": "côté d'empreinte (`footprintSide`) : LDB 15 l.12 dit seulement « 2, 4 ou même plus de cases » selon la Taille, sans barème — la barre par Taille est un arbitrage maison ; compte au Surnombre (`compteAuSurnombre`) des Tailles Minuscule et Très petite, absentes des cinq crans du CRB (CRB 115 l.206-216) : 1, comme la plus petite (CRB 115 l.248) ; familles sans version de Taille (`versionDePossession.sauf`) : ADE II 02 l.751 dit « la plupart des possessions » et règle à part la nourriture (deux fois plus) et les doses de drogues et de poisons (deux fois la dose) ; les herbes et potions suivent les doses, et ne changent pas non plus le matériel fait à la taille de l'animal, les livres et documents ni les munitions de siège, qu'un engin tire ; objets impossibles hors de sa Taille (`versionDePossession.impossiblesHorsDeTaille`) : ADE II 02 l.753 laisse ouvertes « certaines choses impossibles à faire » et n'en nomme qu'un exemple, le pistolet à répétition, seul retenu ; doses d'un poison comptées à une Taille (`dosage`) : CRB 040 l.15-21 compte des doses entières et ne dit rien d'une fraction (Grande frappée d'une seule dose) ; arrondi à l'inférieur, car une dose est ce qu'il faut pour forcer un Test (CRB 040 l.11) ; la table (CRB 040 l.17, Petite : une dose en vaut 4) l'emporte sur « Small or Average » (CRB 040 l.11) ; la Difficulté qu'aggrave chaque dose de plus (CRB 040 l.11) continue sous Very Hard, dernier cran de la table du CRB (CRB 024 l.75), à −1 DR par cran, sur l'échelle du jeu, jusqu'à −5 DR",
+  "maison": "côté d'empreinte (`footprintSide`) : LDB 15 l.12 dit seulement « 2, 4 ou même plus de cases » selon la Taille, sans barème — la barre par Taille est un arbitrage maison ; rayon du corps sans cases (`rayonM`) : LDB 15 l.12 ne donne que des cases ; jusqu'à Moyenne, celui du corps qui marche dans les villes ; compte au Surnombre (`compteAuSurnombre`) des Tailles Minuscule et Très petite, absentes des cinq crans du CRB (CRB 115 l.206-216) : 1, comme la plus petite (CRB 115 l.248) ; familles sans version de Taille (`versionDePossession.sauf`) : ADE II 02 l.751 dit « la plupart des possessions » et règle à part la nourriture (deux fois plus) et les doses de drogues et de poisons (deux fois la dose) ; les herbes et potions suivent les doses, et ne changent pas non plus le matériel fait à la taille de l'animal, les livres et documents ni les munitions de siège, qu'un engin tire ; objets impossibles hors de sa Taille (`versionDePossession.impossiblesHorsDeTaille`) : ADE II 02 l.753 laisse ouvertes « certaines choses impossibles à faire » et n'en nomme qu'un exemple, le pistolet à répétition, seul retenu ; Groupes impossibles quand ils sont trop petits (`versionDePossession.groupesImpossiblesTropPetits`) : ADE II 04 l.306 réserve la plate à qui a la bonne taille et laisse le reste au MJ, dont l’armure trop grande, qu’un plus petit porte au prix de son Encombrement et de la pénalité d’ADE II 02 l.753 ; doses d'un poison comptées à une Taille (`dosage`) : CRB 040 l.15-21 compte des doses entières et ne dit rien d'une fraction (Grande frappée d'une seule dose) ; arrondi à l'inférieur, car une dose est ce qu'il faut pour forcer un Test (CRB 040 l.11) ; la table (CRB 040 l.17, Petite : une dose en vaut 4) l'emporte sur « Small or Average » (CRB 040 l.11) ; la Difficulté qu'aggrave chaque dose de plus (CRB 040 l.11) continue sous Very Hard, dernier cran de la table du CRB (CRB 024 l.75), à −1 DR par cran, sur l'échelle du jeu, jusqu'à −5 DR",
   "cranCRB": {
     "minuscule": 0,
     "tresPetite": 0,
@@ -88,6 +88,15 @@
     "enorme": 3,
     "monstrueuse": 4
   },
+  "rayonM": {
+    "minuscule": 0.36,
+    "tresPetite": 0.36,
+    "petite": 0.36,
+    "moyenne": 0.36,
+    "grande": 0.8,
+    "enorme": 1.5,
+    "monstrueuse": 2.2
+  },
   "valeur": {
     "grande": 2500,
     "enorme": 5000,
@@ -122,6 +131,9 @@
     },
     "impossiblesHorsDeTaille": [
       "pistolet-a-repetition"
+    ],
+    "groupesImpossiblesTropPetits": [
+      "plate"
     ]
   },
   "dosage": {

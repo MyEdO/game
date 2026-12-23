@@ -6,6 +6,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { ActivityDef } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { commerceDOpportunite } from '../engine/seaVoyage';
+import { scoreDuMoral } from '../engine/crewMorale';
 import { vesselNavalTraits } from '../engine/navalTraits';
 import { rationsDeCale } from '../engine/provisions';
 import { shipStationOuverte } from '../engine/shipCritical';
@@ -62,7 +63,7 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
   const activites = semaine ? seaActivitiesCatalog(s.pendingSeaActivities?.escale, cat) : [];
   return {
     catalogue: cat, nom: nomDuNavire(v, cat), marins: shipboardSouls(s).crew,
-    coque, journee, encLibre: encLibreNominale(s, cat), moral: v.morale.score, eau: v.waterLitres,
+    coque, journee, encLibre: encLibreNominale(s, cat), moral: scoreDuMoral(v.jauges, cat), eau: v.waterLitres,
     vivres: v.provisions == null ? null : rationsDeCale(v.provisions),
     roles, stations, repos: reposAsPoste(),
     heros: s.party.filter((h) => !h.dead && !h.outOfRencontre).map((h) => {

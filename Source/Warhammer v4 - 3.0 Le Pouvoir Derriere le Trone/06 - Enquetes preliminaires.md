@@ -182,11 +182,11 @@ Tous ces arguments ne sont bien sûr que le reflet de préjugés régionaux à p
 
 Une certaine minorité clame que, pour rendre Middenheim glorieuse à nouveau, il est nécessaire d'aborder les questions suivantes :
 
-- 0 Les régulations commerciales sont trop pesantes pour le nord et lui coûtent une fortune en termes de perte d'activité.
-- 0 Altdorf place les intérêts du sud (et du Reikland en particulier) au-dessus de ceux des autres provinces de l'Empire.
-- 0 Des frais de douane sur les produits de luxe en provenance du sud généreraient d'énormes recettes sans pour autant affecter les Middenlanders moyens d'une quelconque manière, ce qui permettrait au Graf d'abaisser considérablement les impôts à Middenheim.
-- 0 Les sudistes et les étrangers en général sont en train d'envahir le nord à un rythme sans précédent, accaparant les emplois, provoquant une inflation des prix du logement, et dominant le commerce de telle manière que les Middenheimers de souche en seront bientôt réduits à des citoyens de seconde zone dans leur propre cité.
-- 0 La mise en place des nouvelles taxes tant controversées n'est nécessaire que parce que le Graf est obligé d'envoyer une bonne partie de l'argent des impôts à Altdorf.
+- Les régulations commerciales sont trop pesantes pour le nord et lui coûtent une fortune en termes de perte d'activité.
+- Altdorf place les intérêts du sud (et du Reikland en particulier) au-dessus de ceux des autres provinces de l'Empire.
+- Des frais de douane sur les produits de luxe en provenance du sud généreraient d'énormes recettes sans pour autant affecter les Middenlanders moyens d'une quelconque manière, ce qui permettrait au Graf d'abaisser considérablement les impôts à Middenheim.
+- Les sudistes et les étrangers en général sont en train d'envahir le nord à un rythme sans précédent, accaparant les emplois, provoquant une inflation des prix du logement, et dominant le commerce de telle manière que les Middenheimers de souche en seront bientôt réduits à des citoyens de seconde zone dans leur propre cité.
+- La mise en place des nouvelles taxes tant controversées n'est nécessaire que parce que le Graf est obligé d'envoyer une bonne partie de l'argent des impôts à Altdorf.
 
 ### **Réfugiés et atrocités**
 

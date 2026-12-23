@@ -91,7 +91,20 @@
     "characteristic": "agilite",
     "acces": "base",
     "specs": [],
-    "desc": "Il s'agit de votre capacité à courir, sauter, à vous déplacer avec rapidité et grâce, et à effectuer toute activité physique générale. Référez-vous à Déplacement (voir page 164) pour plus de détails sur l'utilisation de l'Athlétisme en mouvement de combat.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "athletisme-ag-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "dc7564016a634952"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 118
@@ -132,7 +145,28 @@
     "characteristic": "sociabilite",
     "acces": "base",
     "specs": [],
-    "desc": "Le Charme incite les gens à avoir une bonne opinion de vous, de vos points de vue et des actions proposées.\n\nRéussir un Test opposé de Charme/Calme vous permet d'influencer l'attitude d'une ou plusieurs cibles, jusqu'à un maximum égal à votre Bonus de Sociabilité + DR, affectant en premier la cible ayant la Force Mentale la plus faible. Si une cible est favorable à votre Charme, le Test sera incontesté.\n\nVotre MJ peut vous autoriser à utiliser le Charme en Combat, s'il pense que vos ennemis pourraient être sensibles à votre façon d'implorer pour votre vie ou à des arguments persuasifs pour faire cesser les violences (bonne chance pour charmer un gobelin !)\n\nSi vous utilisez Charme comme Action, calculez normalement le nombre de cibles potentielles. Si vous vous en servez pour vous défendre, l'Action n'affecte que votre adversaire. Sur un succès, les cibles charmées ne vous attaqueront pas pendant ce Round et vous gagnez +1 Avantage normalement. Vous pouvez répéter l'action sur plusieurs Rounds jusqu'à ce que vous arrêtiez ou échouiez, après quoi vos paroles n'auront plus aucune incidence.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "charme-soc-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e403dddedf5a96df"
+        },
+        {
+          "kind": "blocs",
+          "sec": "mendier",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "c93b747989dd7982"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 119
@@ -207,7 +241,20 @@
         "maison": "monture belliqueuse sans spécialisation de Chevaucher sourcée : arbitrage #4842 du 2026-11-23"
       }
     ],
-    "desc": "C'est la façon dont vous maîtrisez le fait de chevaucher un groupe particulier d'animaux ; Chevaucher (Cheval), par exemple, vous permettra de monter des chevaux, des mules, des ânes et autres animaux similaires. Vous aurez besoin de faire un Test uniquement lorsque vous voudrez effectuer quelque chose d'inhabituel, comme une course, du dressage, traverser un terrain dangereux ou charger en combat. Autrement, si vous possédez la Compétence, vous êtes considéré comme capable de chevaucher sans avoir besoin de Test.\n\nSi vous êtes monté sur un destrier, vous vous déplacez en utilisant les statistiques de Mouvement du destrier ; si vous voulez courir, sauter, ou bondir, vous utilisez votre Compétence Chevaucher, et pas Athlétisme. Un Test de Chevaucher étendu peut être nécessaire si vous vous rendez quelque part, le DR cible dépendant de la longueur du voyage, et le nombre de Tests indiquant combien de temps vous mettez à arriver. Un Test de Chevaucher peut être modifié par les conditions environnementales et le tempérament de la monture. Pour plus d'information sur les montures, voir le Chapitre 12 : Bestiaire.\n\nLa Compétence Chevaucher peut être activement utilisée en combat. Voir Chapitre 5 : Règles pour plus d'informations sur le combat monté.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mendier",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 8,
+          "sum": "a375e4e54f151916"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 120
@@ -263,7 +310,20 @@
       "vue"
     ],
     "specsSource": "weaponGroupsMelee",
-    "desc": "La Compétence Corps à corps représente l'entraînement spécifique que vous avez reçu avec un seul type d'armes de combat rapproché. Chaque Spécialisation de Corps à corps indique un entraînement à une classe d'arme spécifique. Si vous n'avez pas la Spécialisation appropriée pour une arme que vous souhaitez utiliser, référez-vous au Chapitre 11 : Guide de l'équipement pour consulter les statistiques de l'arme et savoir quelles pénalités vous subirez. Voir Chapitre 5 : Règles pour plus d'informations sur les combats et l'utilisation de la Compétence Corps à corps.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "corps-a-corps-cc-de-base-groupee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0fcfb7e1bbb9ed78"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 121
@@ -312,7 +372,8 @@
     "specs": [
       {
         "id": "rurale",
-        "label": "Rurale"
+        "label": "Rurale",
+        "horsDesMurs": true
       },
       {
         "id": "souterrains",
@@ -323,7 +384,20 @@
         "label": "Urbaine"
       }
     ],
-    "desc": "Cette Compétence vous permet de vous glisser sournoisement et de vous dissimuler dans les ombres plus facilement que la plupart des gens. Discrétion est généralement opposée à la Compétence Perception de votre adversaire, et les Tests seront modifiés en fonction de l'obscurité ou de la façon dont votre itinéraire est dissimulé, ainsi que par le soin que vous avez mis à vous habiller ou non en conséquence. Un Échec Impressionnant ou Stupéfiant à un Test de Discrétion attirera probablement et immédiatement l'attention des ennemis que vous essayiez en premier lieu d'éviter.\n\nDiscrétion a beaucoup d'applications potentielles en combat, la plupart utiles pour se dissimuler lors de la préparation d'une Embuscade, ou pour vous glisser derrière un adversaire afin de le prendre à revers. Voir le Chapitre 5 : Règles pour plus d'informations sur les conséquences de cette action. Bien sûr, vous pouvez aussi utiliser la Compétence pour fuir un conflit sans être vu...",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "discretion-ag-de-base-groupee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "29806ad0f225c3c5"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 121
@@ -609,7 +683,20 @@
         "pool": false
       }
     ],
-    "desc": "Dressage représente votre compréhension d'un type particulier d'animal, et votre capacité à l'entraîner. Une utilisation réussie de cette Compétence vous permet d'identifier les capacités Dressé possédées par un animal appartenant à votre Spécialisation (voir page 118). La Compétence Dressage permet aussi d'entreprendre l'Activité Dressage entre deux aventures (voir page 197).\n\nEn combat, un Test opposé de Dressage/Force Mentale réussi vous permet d'intimider un seul animal appartenant à votre Spécialisation ; vous instillez la peur chez l'animal ciblé jusqu'à la fin de votre prochain tour (voir page 190). Quand vous insufflez de la peur de cette façon, vous pouvez par la suite utiliser votre Compétence Dressage au lieu de Corps à corps quand vous vous défendez contre votre cible ; avec l'accord du MJ, vous pouvez aussi utiliser Dressage pour attaquer votre cible, en donnant des instructions spécifiques.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dressage-int-avancee-groupee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d1b124286c684c87"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 121
@@ -704,7 +791,20 @@
     "characteristic": "dexterite",
     "acces": "avancee",
     "specs": [],
-    "desc": "Cette Compétence vous permet de faire les poches, d'escamoter des objets, et d'effectuer de petits tours de prestidigitation, ainsi que de tricher aux jeux de hasard. Cette Compétence est en général opposée à la Compétence Perception de votre cible ; une réussite signifie que vous avez pris l'objet, fait les poches, ou échangé les cartes, tandis qu'un Succès Minime peut suggérer que vos mauvais coups ont rendu votre adversaire méfiant.\n\nVous pouvez aussi utiliser Escamotage pour « aider » votre Compétence Pari quand vous jouez à un jeu de hasard approprié. Avant chaque Round (ou équivalent, en fonction du jeu en question), vous pouvez tenter un Test d'Escamotage (qui sera opposé si les autres se méfient). Sur un succès, vous pouvez inverser votre Test de Pari pour le Round si cela entraîne un succès. Sur un échec, vos adversaires peuvent ne pas être franchement ravis...\n\nEscamotage et combat se mélangent rarement, bien que des Joueurs inventifs puissent être capables de créer une diversion spectaculaire avec l'accord du MJ, peut-être même gagner un Avantage en faisant surgir une dague de nulle part, surprenant un ennemi superstitieux.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "escamotage-dex-avancee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "21670621290ee49e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 122
@@ -721,7 +821,20 @@
       "vue"
     ],
     "specs": [],
-    "desc": "L'Esquive est votre capacité à éviter les objets, en esquivant, plongeant ou en vous déplaçant rapidement. Elle est beaucoup utilisée pour éviter les chutes de pierre, les coups portés, les pièges inattendus, etc.\n\nEn combat, l'Esquive est généralement utilisée pour résister aux attaques ou éviter les Dégâts. Référez-vous au Chapitre 5 : Règles pour plus d'informations à ce sujet.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "esquive-ag-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "fc212f10cd3b2583"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 122
@@ -739,7 +852,20 @@
     "characteristic": "intelligence",
     "acces": "avancee",
     "specs": [],
-    "desc": "Évaluation vous permet de déterminer la valeur d'artefacts rares, de marchandises inhabituelles et d'œuvres d'art. Tout le monde est supposé connaître la valeur relative d'objets ordinaires, mais une utilisation réussie d'Évaluation vous permet de déterminer la valeur d'objets étranges et spécifiques. Un Test d'Évaluation réussi peut aussi vous indiquer si les marchandises (ou pièces) que vous analysez sont contrefaites – ce Test est généralement opposé au DR du Test d'Art ou de Métier du faussaire. Votre MJ peut appliquer des modificateurs basés sur la rareté ou la méconnaissance de l'objet, ou sur les Compétences spécifiques de votre Personnage ou son passé.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "evaluation-int-avancee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f6317dcb32719a3c"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 122
@@ -752,7 +878,20 @@
     "characteristic": "force-mentale",
     "acces": "avancee",
     "specsSource": "winds",
-    "desc": "La Compétence Focalisation mesure votre capacité à faire appel et à contrôler les différents Vents de la Magie. Elle est uniquement utilisée avec les règles sur la magie. Voir le Chapitre 8 : Magie pour plus d'informations.\n\nFocalisation est une Compétence très particulière, en cela qu'elle est à la fois Groupée, permettant les Spécialisations, mais aussi non Groupée pour ceux qui ne sont pas correctement formés à focaliser la magie.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "focalisation-fm-avancee-groupee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "348ae8caf6965671"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 122
@@ -765,7 +904,20 @@
     "characteristic": "intelligence",
     "acces": "avancee",
     "specs": [],
-    "desc": "Grâce à cette Compétence, vous pouvez mettre en transe un autre Personnage. Tant qu'elle est hypnotisée, la cible n'a conscience que de votre voix : elle répond à vos questions honnêtement, et peut se rappeler des souvenirs qu'elle a réprimés à cause d'un traumatisme ou oubliés à cause d'un sortilège. De plus, vous pouvez lui suggérer des ordres au niveau inconscient. La cible les mettra à exécution jusqu'à la fin de la séance.\n\nPour que l'hypnose fonctionne, l'attention du sujet doit être focalisée sur l'hypnotiseur pendant au moins une minute. Pendant ce temps, l'hypnotiseur met son sujet en transe en lui parlant d'une voix douce et monotone. Il peut utiliser un pendule s'il le souhaite. Si le sujet coopère, le Test d'Hypnotisme est simple. Sinon, il peut faire un Test de Force Mentale pour y résister.\n\nSur un Test d'Hypnotisme réussi, le sujet entre en transe. Un sujet volontaire reste en transe jusqu'à la fin de la séance d'hypnose. Un sujet contraint a droit à un Test de Calme par Round, opposé à la Compétence d'Hypnotisme de l'hypnotiseur. Si son succès n'est que Minime, il sort de la transe, mais subit un État Sonné.",
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hypnotisme-int-avancee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "d9efef368e98e267"
+        }
+      ]
+    },
     "source": {
       "book": "pouvoir-derriere-le-trone",
       "page": 149
@@ -778,7 +930,20 @@
     "characteristic": "intelligence",
     "acces": "avancee",
     "specs": [],
-    "desc": "Cette Compétence signifie que vous êtes formé à soigner les blessures et les maladies. Un Test de Guérison réussi vous permet de faire l'une des choses suivantes :\n\n-   Diagnostiquer une pathologie, une infection ou une maladie.\n-   Traîter une maladie (voir page 186)\n-   Guérir un nombre de Points de Blessure égal à votre Bonus d'Intelligence + DR (Remarque : un patient ne peut bénéficier que d'un jet de Guérison après chaque rencontre). Si des liquides stériles ou des pansements et des cataplasmes appropriés sont utilisés, aucune Infection ne se développera suite à la blessure (voir page 181).\n-   Arrêter un État Hémorragique (chaque DR retire un État Hémorragique supplémentaire).\n\nUn échec à un Test de Guérison peut potentiellement provoquer des Blessures si le total de votre Bonus d'Intelligence + DR est inférieur à 0. Sur un Échec Stupéfiant, votre patient contractera également une Infection mineure (voir page 187).\n\nSi vous vous occupez d'une personne malade, un Test de Guérison réussi vous protège de la maladie pour ce jour. Chaque DR empêche également un autre Personnage qui rencontre le patient ce même jour de contracter la maladie. Pour chaque journée complète pendant laquelle le patient reste à vos bons soins, la durée de la maladie est réduite de 1, jusqu'à un minimum de 1. Pour plus d'informations, voir Maladie et Infection au Chapitre 5 : Règles.\n\nCertaines blessures nécessitent de la Chirurgie ; voir le Talent Chirurgie pour plus de détails. Pour plus d'informations sur la façon de guérir les blessures, référez-vous au Chapitre 5 : Règles.\n\nVotre MJ peut appliquer des modificateurs aux Tests de Guérison pour illustrer la virulence de la maladie, le caractère approprié des conditions et du matériel, ou le stress dû à votre situation. Si vous guérissez quelqu'un pendant un combat, les Tests seront très probablement Intermédiaires (+0).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "guerison-int-avancee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "3610bda51213f444"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 123
@@ -1050,11 +1215,35 @@
         ]
       }
     ],
-    "desc": "La Compétence Langue indique votre aisance avec différentes langues. Tous les Personnages sont considérés comme capables de parler le « reikspiel » – la langue de l'Empire – et leur langue maternelle (si votre Personnage en possède une différente du reikspiel), sans avoir besoin de faire de Test. Si votre partie ne se déroule pas dans l'Empire, remplacez le reikspiel par la langue locale.\n\nSi vous possédez l'une de ces Compétences, vous êtes généralement capable de vous faire comprendre dans cette langue, ou de comprendre des concepts simples. Vous serez amené à faire un Test de votre Compétence de Langue quand un concept particulièrement difficile doit être transmis, ou qu'un dialecte ou vocabulaire obscur est utilisé.\n\nRemarque : Langue (Magick) est utilisée pour lancer des Sorts et peut, de temps à autre, nécessiter un Test avec... des conséquences fâcheuses en cas d'échec. Référez-vous au Chapitre 8 : Magie pour plus d'information à ce sujet.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "langue-int-avancee-groupee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "195bffe96de42422"
+        },
+        {
+          "kind": "blocs",
+          "sec": "option-caracteristiques-alternatives-pour-l-intimidation",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "6dd17a022b7e14c7"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 124
-    }
+    },
+    "specsDeBase": [
+      "reikspiel"
+    ]
   },
   {
     "id": "marchandage",
@@ -1063,7 +1252,20 @@
     "characteristic": "sociabilite",
     "acces": "base",
     "specs": [],
-    "desc": "Marchandage vous permet d'obtenir de meilleures offres lorsque vous négociez avec autrui. En général, Marchandage est utilisé pour savoir si vous faites, ou non, une bonne affaire, la plupart du temps grâce à un Test opposé de Marchandage. De façon plus spécifique, cette Compétence peut être utilisée quand vous parcourez les échoppes pour trouver les meilleurs prix. Pour plus d'informations à ce sujet, référez-vous au Chapitre 11 : Guide de l'équipement.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marchandage-soc-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "deb77f4bd81ed8a8"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 126
@@ -1333,7 +1535,20 @@
         }
       }
     ],
-    "desc": "Beaucoup de gens au Reikland embrassent une profession ; même les aventuriers ont souvent une Carrière plus fiable ou plus respectable sur laquelle compter entre deux épisodes palpitants.\n\nLa Compétence Métier représente votre capacité à créer quelque chose ou à fournir un service, ainsi que votre connaissance du savoir essentiel entourant votre profession.\n\nPosséder la Compétence est suffisant pour effectuer automatiquement les tâches associées à votre profession, en partant du principe que vous possédez les ressources et des outils adaptés. Vous avez besoin d'effectuer un Test de Métier uniquement si vous cherchez à créer quelque chose rapidement, que les conditions sont défavorables ou que vous cherchez à inventer ou créer un objet de grande qualité.\n\nLes Tests de Métier de ce type sont souvent des Tests étendus, dont le DR et le temps nécessaires dépendent de la portée ou de l'ampleur de ce qui est produit ; un repas rapide avec Métier (Cuisinier) pour impressionner un seigneur local prendra bien moins de temps que la construction d'un navire de guerre avec Métier (Charpentier de marine).\n\nVous pouvez aussi effectuer un Test de Métier comme une Compétence Savoir pour déterminer une information importante concernant la profession en question. Dans de telles circonstances, le MJ peut préférer utiliser l'Int plutôt que la Dex comme Caractéristique de base, bien que cela soit souvent ignoré pour simplifier.\n\nBien que beaucoup de Compétences Métier aient peu d'utilité en combat, il y a autant de Compétences Métier que de professions, et certaines peuvent être utilisées en fonction des circonstances. Par exemple, réussir un Test de Métier (Apothicaire) peut être utile si vous combattez dans une échoppe d'Apothicaire, car vous identifiez des substances âcres à jeter sur vos ennemis.\n\nLa Compétence Métier est aussi utilisée pour effectuer une Activité Artisanat (voir page 196).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "metier-dex-avancee-groupee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "8ff43ac17a01c676"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 126
@@ -1438,7 +1653,20 @@
     "characteristic": "force",
     "acces": "avancee",
     "specs": [],
-    "desc": "C'est votre capacité à nager dans l'eau sans vous noyer. Si vous possédez la Compétence Natation, vous êtes automatiquement en mesure de nager librement sans effectuer de Test. Mais si vous vous trouvez dans des courants difficiles, en course- poursuite, ou que vous fuyez un requin géant envoyé par Stromfels, le dieu de la Noyade, un Test sera nécessaire. Il peut être modifié par les conditions de l'eau, ou par l'encombrement de vos vêtements, de votre armure, ou autre équipement.\n\nNatation est utilisée en combat, uniquement s'il vous arrive de combattre dans l'eau. Alors, elle remplace des Compétences telles que l'Athlétisme pour déterminer le Mouvement. Si une vitesse déterminée est nécessaire, vous nagez à la moitié de votre Caractéristique de Mouvement, en utilisant les règles normales pour se déplacer qui se trouvent à la page 164.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "natation-f-avancee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "8956688ecc2b6d09"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 126
@@ -1534,7 +1762,20 @@
     "characteristic": "dexterite",
     "acces": "avancee",
     "specs": [],
-    "desc": "Du simple piège, ou piège-à-loup, aux appareils les plus spectaculaires tels que l'Enduit-voleur de Von Grizzel, il est peu probable que les Joueurs s'aventurent loin dans le Vieux Monde sans rencontrer de pièges. La Compétence Piégeage mesure votre capacité à poser et désarmer des pièges de toutes sortes. Quiconque la possède est automatiquement considéré comme capable d'activer et de désarmer des pièges avec suffisamment de temps. Un Test n'est en principe nécessaire que si vous essayez d'utiliser la Compétence rapidement ou sous la pression, ou si le piège est particulièrement complexe. Un échantillon de pièges simples se trouve dans le Chapitre 11 : Guide de l'équipement.\n\nPoser ou désarmer la plupart des pièges nécessite un Test de Piégeage Accessible (+20%), mais des appareils plus complexes peuvent nécessiter un Test étendu, demandant plusieurs DR sur plusieurs Rounds.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "piegeage-dex-avancee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "b77f891dd80dfee4"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 127
@@ -1576,7 +1817,20 @@
       "cap": "sociabilite"
     },
     "specs": [],
-    "desc": "Il s'agit de votre capacité à invoquer ou à communier avec une divinité. Pour plus d'informations sur l'utilisation de la Compétence Prière dans l'espoir d'une intervention divine, voir le Chapitre 7 : Religions et Croyances.\n\nEn combat, si votre MJ estime que c'est approprié compte tenu de votre situation et de votre foi, vous pouvez utiliser Prière pour méditer et vous concentrer. Chaque Round que vous passez à prier en combat – réussissant un Test de Prière – vous gagnez +1 Avantage. De cette façon, vous pouvez gagner des Avantages supplémentaires, jusqu'à un maximum égal à votre Bonus de Sociabilité. De plus, si vos ennemis comprennent votre langue et connaissent (ou craignent) votre divinité, le MJ peut vous permettre d'utiliser Prière au lieu de la Compétence Intimidation.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "priere-soc-avancee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "53f8df0030b42e0f"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 127
@@ -1619,7 +1873,20 @@
       "vue"
     ],
     "specsSource": "weaponGroupsRanged",
-    "desc": "Bien que tout le monde puisse lancer une simple pierre en utilisant la Capacité de Tir, il faut de l'entraînement et de la pratique pour utiliser des armes comme des arcs et des pistolets. Chaque Spécialisation de Projectiles représente un groupe particulier d'armes à distance. Si vous ne possédez pas la Spécialisation Projectiles pour une arme dont vous souhaitez user, référez-vous au Chapitre 11 : Guide de l'équipement pour voir quelles pénalités vous subirez en l'utilisant. Voir le Chapitre 5 : Règles pour plus de détails sur le combat à distance.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "projectiles-ct-avancee-groupee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "effd1c2a3b400fb1"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 127
@@ -1636,7 +1903,20 @@
     "characteristic": "sociabilite",
     "acces": "base",
     "specs": [],
-    "desc": "Cette Compétence vous permet de dénicher rapidement des informations utiles et intéressantes, et de répandre vos propres rumeurs. Un Test de Ragot réussi signifie que vous avez trouvé un renseignement utile, que votre MJ peut vous transmettre, au sujet de la région. Chaque DR vous offre soit un renseignement supplémentaire, soit la possibilité de répandre une rumeur auprès d'un nombre d'individus égal à votre Bonus de Sociabilité. Le temps nécessaire pour un Test de Ragot dépend combien les Joueurs sont circonspects, et comment la région est peuplée, ce qui est décidé par le MJ.\n\nIl est peu probable que Ragot puisse être utile en combat, mais si votre attaquant se trouve être de la région et que vous savez quelque chose de vraiment croustillant...",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ragot-soc-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "88723e47aae0ef38"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 128
@@ -1797,7 +2077,20 @@
     "characteristic": "endurance",
     "acces": "base",
     "specs": [],
-    "desc": "La Compétence Résistance est sollicitée quand vous devez supporter des conditions difficiles, faire face à la privation, attendre sans bouger pendant une longue période de temps, ou survivre dans des environnements hostiles. Plus spécifiquement, les Tests de Résistance servent à résister ou à vous remettre de différents États (voir page 167) et vous aident à récupérer vos Points de Blessure perdus. Référez-vous au Chapitre 5 : Règles pour plus d'informations à ce sujet.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "resistance-e-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c047995d303fe8f2"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 129
@@ -1814,7 +2107,20 @@
     "characteristic": "endurance",
     "acces": "base",
     "specs": [],
-    "desc": "Il s'agit de votre capacité à consommer de l'alcool sans que cela n'obscurcisse votre jugement ou ne vous rende déraisonnable.\n\nAprès chaque boisson alcoolisée, faites un Test de Résistance à l'alcool, modifié par la puissance de la boisson. Pour chaque Test auquel vous échouez, vous subissez une pénalité de -10 à vos CC, CT, Ag, Dex et Int, jusqu'à un maximum de -30 par Caractéristique. Si vous échouez à un nombre de Tests égal à votre Bonus d'Endurance, vous êtes Ivre. Faites un lancer sur le tableau suivant pour en connaître les conséquences :\n\n| 1d10 | Ivre |\n| --- | --- |\n| 1–2 | « Bravoure du Marienburgher ! » : Gagnez un bonus de +20 à votre Compétence Calme. |\n| 3–4 | « Vous êtes mon meilleur ami ! » : Ignorez tous vos Préjugés et toutes vos Animosités existantes (voir page 190). |\n| 5–6 | « Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux (voir page 157). |\n| 7–8 | « Je vais tous vous prendre un par un ! » : Gagnez Animosité (Tout le monde !) (voir page 190). |\n| 9–10 | « Comment je suis arrivé là ? » : Vous vous réveillez le lendemain, avec une gueule de bois de tous les diables et peu de souvenirs de ce qui s'est passé. Le MJ et les autres Joueurs qui étaient avec vous combleront les lacunes embarrassantes si vous cherchez à le savoir. Réussissez un Test de Résistance à l'alcool ou gagnez un État Empoisonné (voir page 168). |\n\nAprès une heure passée sans boire, effectuez un Test de Résistance à l'alcool Intermédiaire (+0). Les effets de l'ivresse se dissiperont après 10-DR heures, et tous les modificateurs de Caractéristiques disparaîtront après ce délai. Une fois tous les effets dissipés, effectuez un nouveau Test de Résistance à l'alcool Intermédiaire (+0). Vous avez à présent la gueule de bois, qui correspond à l'État Exténué et ne peut pas être retiré pendant 5 – DR heures.\n\nVous pouvez dépenser 1 Point de Détermination pour ignorer les modificateurs négatifs de l'ivresse jusqu'à la fin du prochain Round (voir page 171).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "resistance-a-l-alcool-e-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "7bc5bfe5f71bdfbe"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 129
@@ -2397,6 +2703,15 @@
           "note": "DSLF 062 l.23"
         },
         "pool": false
+      },
+      {
+        "id": "runes",
+        "label": "Runes",
+        "source": {
+          "book": "guide-des-nains",
+          "page": 80,
+          "note": "DPG 21 l.11"
+        }
       }
     ],
     "descRef": {
@@ -2646,7 +2961,20 @@
     "characteristic": "intelligence",
     "acces": "avancee",
     "specs": [],
-    "desc": "La Compétence Soin aux animaux vous permet de vous occuper des animaux et de les soigner quand ils tombent malades ou sont blessés.\n\nPosséder une seule Augmentation en Soin aux animaux signifie que vous pouvez garder les animaux en bonne santé sans avoir besoin de faire de Test. Vous pouvez également effectuer un Test de Soin aux animaux pour identifier et résoudre des problèmes avec les animaux tels que :\n\n-   Déceler une maladie.\n-   Comprendre les raisons de la désobéissance ou de l'inconfort.\n-   Déterminer les spécificités de l'animal.\n-   Guérir un nombre de blessures égal au Bonus d'Intelligence + DR (Remarque : un animal ne peut bénéficier que d'un lancer de Guérison après chaque rencontre)\n-   Stopper un État Hémorragique.\n-   Préparer l'animal pour une démonstration.\n\nEn combat, vous pouvez évaluer un animal ennemi avec un Test de Soin aux animaux. Sur un succès, vous, et tous ceux que vous en informez, gagnez +10 pour toucher lorsque vous attaquez cet animal – ou quiconque l'utilise comme monture – jusqu'à la fin de votre prochain tour, car vous remarquez un harnachement détaché, une boiterie causée par une blessure mineure, ou mettez en lumière n'importe quelle autre faiblesse ou vulnérabilité. Soin aux animaux ne peut fournir qu'un maximum de +10 pour toucher par animal, quel que soit le nombre de Tests effectués pour déceler une faiblesse.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "soin-aux-animaux-int-avancee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "edd10898ba65c561"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 130
@@ -2659,7 +2987,28 @@
     "characteristic": "sociabilite",
     "acces": "base",
     "specs": [],
-    "desc": "Il s'agit de votre capacité à juger de la probabilité qu'une personne accepte ou non un pot-de-vin, et de la meilleure façon de lui présenter la chose pour qu'elle l'accepte.\n\nUn Test de Subornation réussi vous indique si une cible peut être soudoyée. Si oui, votre MJ détermine secrètement le prix de sa coopération en utilisant le Revenu de la cible (voir page 52), en augmentant le montant en fonction de son honnêteté habituelle et du risque encouru en acceptant le pot-de-vin. Puis vous estimez ce montant cible et le MJ vous indiquera si le prix est supérieur, inférieur ou égal. Chaque DR obtenu lors de votre Test de Subornation vous offre une estimation supplémentaire. À la fin de ce processus, vous déterminez combien d'argent offrir, en vous basant sur les informations obtenues.\n\nEn combat, vous pouvez utiliser ainsi Subornation pour essayer d'arrêter le combat, mais considérez le Test comme Difficile (-20) à cause du stress de la situation. Si votre cible n'est pas réceptive, vous ne pouvez pas offrir de pot-de-vin, ou si votre cible ne parle pas votre langue, vos tentatives pathétiques de l'acheter resteront vaines. Évidemment, s'ils ont l'avantage du nombre, qu'est-ce qui pourrait les empêcher de prendre tout votre argent ?",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "subornation-soc-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "8a9b89aee039e5e1"
+        },
+        {
+          "kind": "blocs",
+          "sec": "subornation-soc-de-base",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "51a674ba05dc6007"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 130
@@ -2675,7 +3024,20 @@
       "cap": "intelligence"
     },
     "specs": [],
-    "desc": "La Compétence Survie en extérieur est utilisée pour la survie dans la nature, et comprend la capacité de pêcher, de chasser, de rechercher de la nourriture, de faire un feu et de construire un abri. Les voyageurs expérimentés sont doués pour repérer les signes d'un changement de météo et les excréments de nombreuses bêtes dangereuses.\n\nQuand vous campez, faites un Test de Survie en extérieur, modifié par la rudesse des conditions – par exemple, un Test est Intermédiaire (+0) s'il pleut, Difficile (-20) lors d'une tempête. Un Test réussi indique que vous pouvez vous procurer de la nourriture et un abri pour la nuit. Chaque DR vous permet de procurer l'équivalent pour un Personnage de plus. Si le Test échoue, vous devez faire un Test de Résistance Intermédiaire (+0) ou recevoir l'État Exténué. Si vous subissez un Échec Stupéfiant, quelque chose de fâcheux est arrivé, déterminé par le MJ ; peut-être votre camp est-il attaqué pendant la nuit ?\n\nQuand vous combattez dans la nature sauvage, vous pouvez effectuer un Test de Survie en extérieur pour recevoir +1 Avantage, de la même façon qu'avec Intuition, pour un nombre maximum d'Avantages égal à votre Bonus d'Intelligence, car vous repérez les terrains dangereux ou intéressants pour les utiliser à votre Avantage.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "survie-en-exterieur-int-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "8d5b7d2eb3c42a37"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 131
@@ -2855,7 +3217,20 @@
     "label": "Augure",
     "characteristic": "intelligence",
     "acces": "avancee",
-    "desc": "L'Augure est une Compétence Avancée et la capacité à glaner des informations sur le futur. Il existe de nombreuses méthodes pour utiliser cette Compétence, mais les plus\n\n- L'interprétation des rêves ou les visions prophétiques reçues par les Prêtres de Morr ou les Sœurs de Sigmar.\n- La lecture du futur dans les étoiles par les sorciers Célestes.\n- Les outils divinatoires, comme des cartes ou des dés, dont se servent les Mystiques.\n- La consultation du Thaumodivinator à Altdorf.\n- Les pactes passés avec des démons tels que Kairos le Tisseur de Destins ou un Gardien des Secrets.\n\nUn Personnage ne peut effectuer qu'un seul Test d'Augure par jour. Il peut également faire des Tests d'Augure au nom d'autres Personnages, mais transmettre des visions prophétiques de façon pertinente s'avère compliqué. Ces Tests sont alors des Tests d'**Augure Complexes (−10)**.\n\nLe MJ devra décider quelle information apporter à un Test d'Augure réussi. Dans ce cas, l'augure pourra percevoir des développements d'intrigues plausibles ou les motivations d'un PNJ clef. Les échecs donnent souvent lieu à des informations trompeuses et dangereuses. Si le MJ ne veut pas les révéler, il existe un autre système pour se servir de cette Compétence de manière plus figurative.\n\nConsultez le **Tableau d'Augure** pour connaître l'effet de la prédiction, puis appliquez l'Effet indiqué en vous référant au Tableau des Symboles. Si vous obtenez le même symbole plus d'une fois, les jets suivants sont perdus : l'Augure est à ce point versatile. Vous ne pouvez pas choisir de symboles inversés.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "augure-int",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "1adfd062f4f45897"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 44,

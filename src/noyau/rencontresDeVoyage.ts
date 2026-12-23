@@ -26,7 +26,11 @@ import { jouerLaRangee } from './rangeesDeTable';
 import { choiceStep, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { trouveDans, type MapRoute, type WorldMap } from './worldMap';
+import {
+  type MapRoute,
+  type WorldMap,
+} from './worldMap';
+import { trouveDans } from '../engine/milieux';
 import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { jetSurfaced } from './sieges';
 import { metaDesVoyageurs, voyageursDuMeta } from './voyageursDuTrajet';

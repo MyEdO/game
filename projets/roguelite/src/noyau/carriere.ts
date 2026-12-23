@@ -28,7 +28,7 @@ import {
   findCreatureById,
   findSpellById,
   entreeDe,
-  levelsForCareer,
+  ligneDuHeros,
   refLabel,
   spells,
   memeSpecialisation,
@@ -245,7 +245,7 @@ export function sortsDuPlan(c: Pick<Combatant, 'career' | 'planDeCarriere'>, tal
 
 /** Les possessions sélectionnées par le profil de recrutement, sous le catalogue `cat`, avec les branches tirées à la graine `graine`. */
 export function dotationsDeCarriere(c: Combatant, niveaux: readonly number[], graine: number, cat: Catalogue) {
-  const dotations = levelsForCareer(c.career ?? '', cat).filter((l) => niveaux.includes(l.level)).flatMap((l) => l.trappings);
+  const dotations = ligneDuHeros(c, c.career ?? '', cat).filter((l) => niveaux.includes(l.level)).flatMap((l) => l.trappings);
   const rng = makeRNG(graine);
   const choix: ChoixDeDotation = {};
   for (const e of emplacementsDeDotation(dotations)) {

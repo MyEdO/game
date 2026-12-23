@@ -151,7 +151,16 @@
           "minutes": 0
         }
       }
-    ]
+    ],
+    "ateliers": [
+      "atelier-forgeron"
+    ],
+    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : la forge ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 196,
+      "note": "LDB 23 l.76"
+    }
   },
   {
     "id": "taverne",
@@ -202,7 +211,16 @@
           "minutes": 0
         }
       }
-    ]
+    ],
+    "ateliers": [
+      "atelier-charpentier"
+    ],
+    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : le chantier naval ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 196,
+      "note": "LDB 23 l.76"
+    }
   },
   {
     "id": "boutique",
@@ -469,7 +487,16 @@
           "minutes": 0
         }
       }
-    ]
+    ],
+    "ateliers": [
+      "atelier-apothicaire"
+    ],
+    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : l’apothicairerie ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 196,
+      "note": "LDB 23 l.76"
+    }
   },
   {
     "id": "administration",
@@ -1295,7 +1322,17 @@
                 "standing": 2
               }
             }
-          ]
+          ],
+          "atelier": {
+            "competences": [
+              "art",
+              "metier"
+            ],
+            "mod": 20,
+            "materiauxOfferts": [
+              "metier"
+            ]
+          }
         },
         "credit": {
           "minimum": 360,
@@ -1304,8 +1341,9 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 13,
-          "note": "ADE3 11 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 11 l.15 ; ADE3 06 l.40, l.46"
-        }
+          "note": "ADE3 11 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 11 l.15, l.19 ; ADE3 06 l.40, l.46"
+        },
+        "maison": "ADE3 11 l.19 ne dit ni où ni pour qui valent les avantages de l’atelier : dans toute la ville de l’établissement, pour chacun de ses investisseurs, et ses matériaux pour un Artisanat ordinaire seul, ni un artefact ni une invention. Valeur maison révisable."
       },
       {
         "cout": {

@@ -1,9 +1,9 @@
 """Les éléments de bâtiment (#4335) : un GLB par décor de `DECORS`, bâti dans l'enveloppe convexe des primitives de sa
 recette (`gabarit.py`), dont il lit les cotes (`geometrie.pave`, `geometrie.rond`, `geometrie.rampant`) et où
 `Gabarit.rentrer` ramène le sommet qui en sortirait. Chaque pièce est une coque close : les assises d'un parement
-(`pan`) ; le claveau d'un arc (`claveau`) ; des brins de paille semés (`brins`) ; un massif en assises harpées, une
+(`pan`) ; le claveau d'un arc (`claveau`) ; un massif en assises harpées, une
 pièce plate découpée d'après son contour, des ardoises en rangs, des charbons, une rampe, des planches côte à côte,
-une section bosselée, une pièce tournée, une planche, une pièce profilée, une cheville, un clou et une chaîne, ceux de
+des brins de paille semés, une section bosselée, une pièce tournée, une planche, une pièce profilée, une cheville, un clou et une chaîne, ceux de
 `geometrie` ; une poutre de `maille`. Chaque matériau du décor est un nœud à son nom, les braises celui qui luit
 (`gabarit.NOEUD_EMISSIF`). L'aléa est semé des codes de caractères de l'id du décor : deux constructions rendent les
 mêmes octets."""
@@ -12,7 +12,7 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (ANGLES, AXES, BRAISES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, appareil, autour, cap, chaine,
+from geometrie import (ANGLES, AXES, BRAISES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, appareil, autour, brins, chaine,
                        charbons, cheville, claveau, clou, coque, decoupee, normales, pave, planche, profilee, rampant,
                        rond, tournee)
 from gabarit import NOEUD_EMISSIF
@@ -32,19 +32,6 @@ def pan(m, milieu, dehors, u, du, dv, queue, assises, pierres, ecart, K, a):
         geometrie.assise(m, milieu + v * (haut * (k + 0.5) - dv), dehors, u, (-du, du), pierres, ecart, haut / 2, queue,
                          K, a)
     return haut / 2 * K["parement"][1]
-
-
-def brins(m, pied, du, dv, epais, B, a):
-    """Des brins de paille couchés sur la couche de milieu de dessous `pied`, de demi-côtés `du` (x) et `dv` (y) et
-    d'épaisseur `epais`, d'après `B` : leur `nombre` ; demi-`longueur` (fractions du plus petit demi-côté, tirée) ;
-    `largeur` (fraction de ce demi-côté) ; `epaisseur` et hauteur de leur milieu (`pose`, tirée), en parts d'`epais`."""
-    court = min(du, dv)
-    for _ in range(B["nombre"]):
-        demi = court * a.uniform(*B["longueur"])
-        fil = cap(a.uniform(0, 360)) * demi
-        p = (pied + X * (a.uniform(-1, 1) * (du - demi)) + Y * (a.uniform(-1, 1) * (dv - demi))
-             + HAUT * (epais * a.uniform(*B["pose"])))
-        poutre(m, p - fil, p + fil, court * B["largeur"], epais * B["epaisseur"], HAUT, "paille")
 
 
 def cheminee(D, G, pieces, a):

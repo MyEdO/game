@@ -3,7 +3,8 @@
  * un milieu demandé se trouve dans un milieu présent qui l'est, ou dont un parent l'est. VDM 12 l.147 ; MSRC 04 l.17
  */
 import { describe, expect, it } from 'vitest';
-import { emptyWorldMap, enVille, milieuxDe, trouveDans, type WorldMap } from './worldMap';
+import { emptyWorldMap, enVille, milieuxDe, type WorldMap } from './worldMap';
+import { trouveDans } from '../engine/milieux';
 import { regionDeTest } from '../engine/lieuDeTest.testkit';
 import { CONIFERES, FORET, PRAIRIE, QUARTIER, VILLE, catalogueDesMilieux } from '../engine/milieuxDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';

@@ -3,10 +3,12 @@
  * § 3.6) : le tenant et les factions présentes d'un nœud de la carte, ce qu'une faction pense d'une autre, et le tenant
  * que désigne une op du monde ou une Condition de campagne. PURES : le noyau leur passe la vue du monde (`MondeEnLecture`).
  */
+import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { attitudeSchema, type Attitude, type Tenant, type TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { StatusTier } from './money';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { etablissementsBatis, type EtablissementCompte, type LieuQuiCroit, type VueDuRavitaillement } from './croissances';
@@ -52,10 +54,16 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly compagnieDuGroupe: string;
   readonly positionDuGroupe: RefDeLieu | null;
   readonly lieuEvalue?: IdDeLieu;
+  /** L'environnement que déclare la scène où se tient le groupe ; absent : elle n'en déclare aucun, ou aucune n'est ouverte. */
+  readonly environnement?: EnvironnementDeScene;
+  /** L'Échelon de l'établissement dont la scène est ouverte ; absent : il n'en déclare aucun, ou nul établissement n'y mène. */
+  readonly echelonDuLieu?: StatusTier;
   readonly mecenes: Readonly<Partial<Record<IdDeLieu, MeceneDuLieu>>>;
   readonly blocus: Readonly<Partial<Record<IdDeLieu, true>>>;
   readonly jungle: Readonly<Partial<Record<IdDeLieu, number>>>;
   readonly enInterlude: boolean;
+  /** Les ids des rangées d'Événement que les héros ont tirées cet interlude. LSS 41 l.9 */
+  readonly rangeesTirees: readonly string[];
   readonly contenanceAFlot: number;
   readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>> }>>>;
   readonly detenteursDuGrief: (faction: Id<'faction'>) => readonly string[];
@@ -63,6 +71,9 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly membresVivants: (faction: Id<'faction'>) => number;
   /** La valeur de la bande que forment toutes les compagnies de la faction (`valeurDeLaBande`, noyau). */
   readonly valeurDeLaFaction: (faction: Id<'faction'>) => number;
+  /** Les natures dont répondent les lots que le groupe transporte (`lotsIllicites`, `noyau/carriers.ts`) ; aucune pour une
+   *  autre compagnie. Salzenmund 69 l.35-46 */
+  readonly naturesIllicites: () => readonly string[];
   /** La région à plan la plus proche du lieu (`villeDe`) ; `undefined` : il n'est dans aucune ville. */
   readonly villeDuLieu: (lieu: IdDeLieu) => string | undefined;
   /** Le Contact dont l'évolution se joue (`InterludeState.contactEnJeu`), lu par la Condition `contact`. DSLF 053 l.9 */

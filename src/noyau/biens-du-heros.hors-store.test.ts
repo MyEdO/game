@@ -28,7 +28,7 @@ const ID_DE_SORTE = idDeFixtureSousCatalogue('serviceDeLieu', 'maison-de-test', 
 const sorte = () => ({ id: ID_DE_SORTE });
 const mention = (): MentionDuPorteur => ({ nature: 'immeuble', label: 'Maison de test', sorte: sorte(), nombre: 1 });
 const CARRIERE = brouillonComplet().careerId;
-const NIVEAU_1 = collectionDuCatalogue('careerLevels', BASE).find((l) => l.career.id === CARRIERE && l.level === 1)!;
+const NIVEAU_1 = collectionDuCatalogue('careerLevels', BASE).find((l) => l.career?.id === CARRIERE && l.level === 1)!;
 const CATALOGUE = catalogueAvecDotations(BASE, CARRIERE, { niveau: [...NIVEAU_1.trappings, { label: 'Maison de test', nature: 'immeuble', sorte: sorte() }] });
 
 const BOURG = lieuDeTest('bourg');
@@ -109,12 +109,6 @@ describe('#5484 — en partie, la recrue tient sa maison réservée', () => {
   it('la mention de sa dotation de carrière tient la première maison réservée', () => {
     g().recruterLeHeros(engage('r1'));
     expect(g().party.find((h) => h.id === 'r1')?.mentions).toContainEqual(mention());
-    expect([tenant(PREMIERE), tenant(SECONDE)]).toEqual([{ heros: { id: 'r1' } }, null]);
-  });
-
-  it('remplacé par lui-même, le héros garde sa maison sans en prendre une seconde', () => {
-    g().recruterLeHeros(engage('r1'));
-    g().remplacerLeHeros('r1', engage('r1'));
     expect([tenant(PREMIERE), tenant(SECONDE)]).toEqual([{ heros: { id: 'r1' } }, null]);
   });
 

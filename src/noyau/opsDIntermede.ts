@@ -9,12 +9,35 @@ import type { ActivityDef } from '../engine/activities';
 import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
 import { activitesNettes, coutDeLActivite, modificateursDeLActivite, offreDe } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/faits';
+import {
+  entreeDeFait,
+  faitDObjet,
+  nomDeSource,
+  sourceDuLot,
+  faitDArgent,
+} from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
-import { objetLePlusPrecieux, prisesEntieres, retirerLesUnites } from '../engine/items';
+import {
+  contexteDeNaissanceDObjet,
+  itemFromTrappingRef,
+  objetLePlusPrecieux,
+  objetTenu,
+  prisesEntieres,
+  recomputeLoadout,
+  retirerLesUnites,
+  unitesDeLObjet,
+} from '../engine/items';
+import type { CommandeDOuvrage, ObjetEnJeu } from './pendings';
+import { degatsSubis, isRepairable, remettreEnEtat } from '../engine/repair';
+import type { Combatant, ItemInstance } from '../engine/types';
+import { dataLabel } from '../data';
 import { actorStatus } from '../engine/social';
 import { fromBrass, toBrass, toMoney } from '../engine/money';
+import { genreDArtefactDe } from '../engine/qualities/craftEconomy';
+import { dayIndex, joursParSemaine } from '../engine/clock';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { campOf } from '../engine/relations';
 import { garanti } from '../lib/garanti';
 import { conditionCtxDe, creditBourse, faitsDuMouvement } from './bourseFlow';
@@ -23,6 +46,10 @@ import { faveursDuesDe } from '../engine/favor';
 import { pushReveal } from './combatEffects';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { herosDeLInterlude, membreParId } from './compagnies';
+import { ecrireActeur } from './monde/combatants';
+import { pushStep, type CascadeApplier } from './cascade';
+import type { CascadeStep } from './pendings';
+import { choiceStep } from './rollSeam';
 import { dansLaRegion, lieuDuGroupe, ouSeTient, regionDe, type Region } from './worldMap';
 import {
   avecLEntreprise, ecrireLesEntreprises, entrepriseAvecEffet, entrepriseDe, entrepriseDuHeros, entrepriseRemboursee, sorteDeLEntreprise, sourceLaPlusPrise,
@@ -34,22 +61,26 @@ import { leverLesMarques } from './marques';
 import { t } from '../i18n';
 
 /** Les ops d'intermède qui MODULENT la période (toutes, sauf celles jouées sur-le-champ : la planque pillée, les
- *  Activités du groupe, l'argent par Échelon, la Faveur acquise, la Faveur acquittée, l'expédition financée et la dette remboursée). */
-type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'faveurAcquise' | 'faveurAcquittee' | 'modificateurDuMarche' | 'financerUneExpedition' | 'rembourser' }>;
+ *  Activités du groupe, l'argent par Échelon, l'objet amélioré, la Faveur acquise, la Faveur acquittée, l'expédition financée, l'ouvrage
+ *  commandé, retardé ou perdu et la dette remboursée). */
+type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'reparerUnObjet' | 'faveurAcquise' | 'faveurAcquittee' | 'modificateurDuMarche' | 'financerUneExpedition' | 'retarderLOuvrage' | 'recommencerLOuvrage' | 'commanderUnOuvrage' | 'rembourser' }>;
 
 type OpDuMarcheDIntermede = Extract<OpDIntermede, { op: 'modificateurDuMarche' }>;
 
 /** CRB 046 l.5, l.89 ; LDB 22 l.64 */
-export type ModificateurDuMarcheDIntermede = Pick<OpDuMarcheDIntermede, 'prixDesAlimentsPct' | 'disponibiliteNonExotique'> & {
+export type ModificateurDuMarcheDIntermede = Pick<OpDuMarcheDIntermede, 'prixDesAlimentsPct' | 'prixDesMateriauxPct' | 'disponibiliteNonExotique'> & {
   source: string;
   region?: IdDeRegion;
 };
+
+/** L'état que lisent les modificateurs du marché. */
+export type EtatDuMarche = Parameters<typeof ouSeTient>[0] & Pick<Jeu, 'worldMap' | 'modificateursDuMarcheDIntermede'>;
 
 /** Où se lit un prix du marché : la région où il se tient, `undefined` hors de toute région. */
 type PositionDuMarche = { region: Region | undefined };
 
 /** La région où se tient le groupe (`ouSeTient`, `regionDe`). MyEdO/game#5490 */
-const regionOuSeTientLeGroupe = (s: Jeu): Region | undefined => regionDe(s.worldMap, ouSeTient(s));
+const regionOuSeTientLeGroupe = (s: EtatDuMarche): Region | undefined => regionDe(s.worldMap, ouSeTient(s));
 
 /** Un modificateur de la période : l'op d'intermède qui l'a posé, sans sa portée (`groupe` dit où il s'écrit), la
  *  rangée du Tableau des Événements qui l'a tirée (`source`, id stable), et la Source de l'Entreprise qu'il vise, résolue
@@ -90,11 +121,11 @@ export const refusDeLOpDIntermede = (s: Jeu, o: OpDIntermede): RaisonDuRefus | n
 
 /** Joue l'op d'intermède `o` pour les héros `heroIds` : un modificateur posé sur chacun, ou sur le groupe (`groupe`,
  *  la vérification de faillite), une fois par rangée source ; la planque pillée vide sur-le-champ les planques des
- *  héros ; l'expédition financée attend l'interlude suivant ; la Faveur acquise est gagnée de la rangée `source`, ou due à un notable ou au mécène du lieu du groupe ; la Faveur rappelée
- *  est acquittée ; la dette de l'Entreprise du héros est remboursée. Rend les lignes du journal. Hors intermède, l'op n'a
+ *  héros ; l'expédition financée attend l'interlude suivant, l'ouvrage commandé son échéance ; l'objet en jeu `objet` est retardé ou perdu ; la Faveur acquise est gagnée de la rangée `source`, ou due à un notable, à un membre d'une carrière ou au mécène du lieu du groupe ; la Faveur rappelée
+ *  est acquittée ; l'interdit de Revenus `auLieu` tient au héros (`interdireLesRevenusIci`) ; la dette de l'Entreprise du héros est remboursée. Rend les lignes du journal. Hors intermède, l'op n'a
  *  pas d'objet : elle crie. LDB 22 l.5, l.12, l.107, l.111 ; CRB 047 l.85 ; Lustria 86 l.38 ; Lustria 87 l.31, l.83 ;
- *  Lustria 88 l.76-78 ; ADE3 07 l.15 */
-export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string, label?: string): EntreeDuJournal[] {
+ *  Lustria 88 l.76-78 ; ADE3 07 l.15 ; ADE II 04 l.79-83, l.111-115 ; Salzenmund 71 l.96 */
+export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string, label?: string, objet?: ObjetEnJeu): EntreeDuJournal[] {
   const itl = get().interlude;
   if (!itl) throw new Error(t('if.opHorsIntermede'));
   if (o.op === 'modificateurDuMarche') {
@@ -103,16 +134,19 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   }
   if (o.op === 'planquePillee') return pillerLesPlanques(get, set, heroIds, o.objetSousLeButin, sourceDuLot({ label }));
   if (o.op === 'argentParEchelon') return heroIds.flatMap((id) => verserSelonLEchelon(get, set, id, o, sourceDuLot({ label })));
+  if (o.op === 'reparerUnObjet') return heroIds.flatMap((id) => choisirUnObjet(get, set, id, o));
   if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds, sourceDuLot({ label }));
   if (o.op === 'faveurAcquise' && o.mecene) {
     for (const id of heroIds) courtiserUnMecene(get, set, id, o.level);
     return [];
   }
   if (o.op === 'faveurAcquise') {
-    const deQui = nomDeSource({ label: rangeesNommees().find((r) => r.rangee.id === source)?.rangee.label });
+    const deQui = nomDeSource({ label: rangeesNommees().find((r) => r.rangee.id === source)?.rangee.label ?? label });
     const ici = lieuDuGroupe(get());
-    // Lustria 87 l.31
-    const creancier = o.sens === 'due' && ici ? t('favor.notable.owedTo', { lieu: ici.label }) : deQui;
+    const carriere = o.envers && refLabel('careers', o.envers, undefined, get().catalogue);
+    // Lustria 87 l.31 ; LDB 23 l.100
+    const creancier = carriere !== undefined ? (ici ? t('favor.carriere.owedTo', { carriere, lieu: ici.label }) : carriere)
+      : o.sens === 'due' && ici ? t('favor.notable.owedTo', { lieu: ici.label }) : deQui;
     for (const id of heroIds) get().accorderLaFaveur(id, o.level, creancier, deQui, o.sens ?? 'acquise');
     return [];
   }
@@ -121,7 +155,16 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
     financerUneExpedition(get, set, o, heroIds);
     return [];
   }
+  if (o.op === 'commanderUnOuvrage') return commanderUnOuvrage(get, set, o, heroIds);
+  if (o.op === 'retarderLOuvrage' || o.op === 'recommencerLOuvrage') {
+    const enJeu = garanti(objet, o.op, 'objet en jeu');
+    return heroIds.flatMap((id) => reprendreLOuvrage(get, set, id, enJeu, o, sourceDuLot({ label })));
+  }
   if (o.op === 'rembourser') return heroIds.flatMap((id) => rembourserLaDette(get, set, o, id));
+  if (o.op === 'revenusInterdits' && o.auLieu) {
+    interdireLesRevenusIci(get, set, heroIds);
+    return [];
+  }
   if (o.op === 'activitesDIntermede' && itl.phase !== 'tirage') return varierLesActivites(get, set, o, heroIds, label);
   const { groupe, ...op } = { groupe: undefined, ...o };
   const m = structuredClone({ ...op, ...(source ? { source } : {}) }) as ModificateurDIntermede; // #2097
@@ -140,11 +183,64 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   return [];
 }
 
+/** Interdit à chaque héros `heroIds` ses Revenus dans la ville du lieu où se tient le groupe
+ *  (`Combatant.revenusInterditsAux`) ; sans objet hors d'un lieu. Salzenmund 71 l.96 */
+function interdireLesRevenusIci(get: Get, set: Set, heroIds: readonly string[]): void {
+  const ici = lieuDuGroupe(get())?.id;
+  if (ici === undefined) return;
+  set(ecrireActeur(get(), heroIds, (h) => ({ ...h, revenusInterditsAux: [...(h.revenusInterditsAux ?? []).filter((x) => x !== ici), ici] })));
+}
+
 /** Chaque héros `heroIds` finance l'expédition `o`, en attente jusqu'à l'ouverture de l'interlude suivant
  *  (`pendingOrders`), sa mise figée par la composition de l'Activité. Lustria 88 l.76-78 */
 function financerUneExpedition(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'financerUneExpedition' }>, heroIds: readonly string[]): void {
   const mise = garanti(o.mise, o.op, 'mise posée par la composition (`flowDeLActivite`)');
   set({ pendingOrders: [...get().pendingOrders, ...heroIds.map((heroId) => ({ genre: 'expedition' as const, heroId, table: o.table.id, mise }))] });
+}
+
+/** Chaque héros `heroIds` commande l'ouvrage que la composition de l'Activité a figé : né à ses Qualités, il attend
+ *  (`pendingOrders`) `facteurDeDelai` fois le temps de création de son genre. ADE II 04 l.79, l.83 */
+function commanderUnOuvrage(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'commanderUnOuvrage' }>, heroIds: readonly string[]): EntreeDuJournal[] {
+  const { catalogue, forgerUnId } = get();
+  const { id, qualites } = garanti(o.ouvrage, o.op, 'ouvrage posé par la composition (`flowDeLActivite`)');
+  const semaines = semainesDeCreation(id, catalogue) * o.facteurDeDelai;
+  return heroIds.map((heroId) => {
+    const h = garanti(membreParId(get(), heroId), heroId, 'héros qui commande');
+    const objet = garanti(itemFromTrappingRef({ id, qualities: qualites }, forgerUnId, undefined, contexteDeNaissanceDObjet(h, catalogue), catalogue), id, 'ouvrage commandé');
+    mettreAuTravail(get, set, heroId, objet, semaines, { semaines, artisans: o.artisans });
+    return entreeDeDonnee({ category: 'trappings', id }, { nature: 'ouvrageAuTravail', etat: 'commande', nom: nomDe(h), semaines });
+  });
+}
+
+/** Les semaines qu'il faut pour créer un artefact du genre de la Possession `trappingId`. ADE II 04 l.25-36 */
+const semainesDeCreation = (trappingId: string | undefined, cat: Catalogue): number =>
+  garanti(genreDArtefactDe(garanti(entreeDe('trappings', trappingId, cat), trappingId ?? 'ouvrage', 'Possession de l’ouvrage'), cat)?.semaines, trappingId ?? 'ouvrage', 'temps de création du genre');
+
+/** L'ouvrage `objet` du héros `heroId` attend `semaines` semaines, son produit fini à jeter sous les termes `commande`. */
+function mettreAuTravail(get: Get, set: Set, heroId: string, objet: ItemInstance, semaines: number, commande?: CommandeDOuvrage): void {
+  const pretLe = dayIndex(get().gameTime) + semaines * joursParSemaine(get().catalogue);
+  set({ pendingOrders: [...get().pendingOrders, { genre: 'ouvrage', heroId, objet, pretLe, ...(commande ? { commande } : {}) }] });
+}
+
+/** Reprend au héros `heroId` l'objet en jeu : perdu, remis au travail par l'artisan de sa commande, ou en retard, attendu (`pendingOrders`) le pourcentage de l'op `o` du
+ *  temps de création de son genre (`genreDArtefactDe`), en semaines entières. ADE II 04 l.111, l.114-115 */
+function reprendreLOuvrage(get: Get, set: Set, heroId: string, { uid, commande }: ObjetEnJeu, o: Extract<OpDIntermede, { op: 'retarderLOuvrage' | 'recommencerLOuvrage' }>, source: SourceDuFait | undefined): EntreeDuJournal[] {
+  const { catalogue } = get();
+  const h = structuredClone(garanti(membreParId(get(), heroId), heroId, 'héros de l’ouvrage'));
+  const porte = garanti(h.items?.find((i) => i.uid === uid), uid, 'objet en jeu');
+  const { inside: _, ...objet } = porte;
+  const ouvrage = { category: 'trappings', id: garanti(objet.trappingId, uid, 'Possession de l’ouvrage') } as const;
+  const faits: EntreeDuJournal[] = [];
+  retirerLesUnites(h, prisesEntieres(h, [porte]), faits, source, catalogue);
+  set(ecrireLesPorteurs(get(), { [heroId]: () => structuredClone(h.items ?? []) }, catalogue));
+  if (o.op === 'recommencerLOuvrage') {
+    if (!o.auxFraisDeLArtisan || !commande) return faits;
+    mettreAuTravail(get, set, heroId, objet, commande.semaines, commande);
+    return [entreeDeDonnee(ouvrage, { nature: 'ouvrageAuTravail', etat: 'recommence', nom: nomDe(h), semaines: commande.semaines })];
+  }
+  const semaines = Math.ceil((semainesDeCreation(objet.trappingId, catalogue) * o.pct) / 100);
+  mettreAuTravail(get, set, heroId, objet, semaines);
+  return [entreeDeDonnee(ouvrage, { nature: 'ouvrageAuTravail', etat: 'enRetard', nom: nomDe(h), semaines })];
 }
 
 /** Le héros `heroId` rembourse la dette de son Entreprise (`entrepriseDuHeros`) du montant que la composition de
@@ -177,20 +273,20 @@ function poserLeModificateurDuMarche(get: Get, set: Set, o: OpDuMarcheDIntermede
     pushReveal(get, set, { kind: 'effet', title: t('if.drawTitle'), lines: [entree] }, { purpose: 'interlude' });
     return [entree];
   }
-  const { prixDesAlimentsPct, disponibiliteNonExotique } = o;
+  const { prixDesAlimentsPct, prixDesMateriauxPct, disponibiliteNonExotique } = o;
   const dejaPose = s.modificateursDuMarcheDIntermede.some((m) => m.region === region && (region === undefined
     ? m.source === source
-    : m.prixDesAlimentsPct === prixDesAlimentsPct && m.disponibiliteNonExotique === disponibiliteNonExotique));
+    : m.prixDesAlimentsPct === prixDesAlimentsPct && m.prixDesMateriauxPct === prixDesMateriauxPct && m.disponibiliteNonExotique === disponibiliteNonExotique));
   if (dejaPose) return [];
   set({ modificateursDuMarcheDIntermede: [
-    ...s.modificateursDuMarcheDIntermede, { source, region, prixDesAlimentsPct, disponibiliteNonExotique },
+    ...s.modificateursDuMarcheDIntermede, { source, region, prixDesAlimentsPct, ...(prixDesMateriauxPct === undefined ? {} : { prixDesMateriauxPct }), disponibiliteNonExotique },
   ] });
   return [];
 }
 
 /** Les modificateurs du marché qui touchent `position`, par défaut la région du groupe : sans région, ou tirés dans sa
  *  région ou l'une de ses régions parentes (`dansLaRegion`). LDB 22 l.64 ; MyEdO/game#5490 */
-export function modificateursDuMarche(s: Jeu, position?: PositionDuMarche): ModificateurDuMarcheDIntermede[] {
+export function modificateursDuMarche(s: EtatDuMarche, position?: PositionDuMarche): ModificateurDuMarcheDIntermede[] {
   const region = position ? position.region : regionOuSeTientLeGroupe(s);
   return s.modificateursDuMarcheDIntermede.filter((effet) => effet.region === undefined || dansLaRegion(s.worldMap, effet.region, region));
 }
@@ -211,6 +307,68 @@ export function refusDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): Rai
 
 export function facteurDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): number {
   return modificateursDuMarche(s, position).reduce((facteur, effet) => facteur * (1 + (effet.prixDesAlimentsPct ?? 0) / 100), 1);
+}
+
+/** Ce que coûtent `brass` sous de cuivre de matériaux d'Artisanat ou de réparation à la région du groupe, au moins un sou
+ *  s'ils en coûtent. LSS 41 l.101 */
+export function coutDesMateriaux(s: EtatDuMarche, brass: number): number {
+  const facteur = modificateursDuMarche(s).reduce((f, effet) => f * (1 + (effet.prixDesMateriauxPct ?? 0) / 100), 1);
+  return facteur === 1 || brass <= 0 ? brass : Math.max(1, Math.floor(brass * facteur));
+}
+
+/** Le genre de l'étape où le héros choisit l'objet qu'améliore `reparerUnObjet` ; son applier est
+ *  `appliquerLeChoixDUnObjet`. */
+const CHOIX_D_UN_OBJET = 'choixDUnObjet' as const;
+
+/** Les objets du héros `h` qu'une main d'artisan reprend : ses armes et ses armures tenues à l'unité, une arme réduite à
+ *  l'état improvisé exceptée (`isRepairable`). LSS 41 l.113 ; LDB 62 l.135 */
+const objetsAAmeliorer = (h: Combatant, cat: Catalogue): ItemInstance[] => (h.items ?? []).filter((it) =>
+  (it.kind === 'melee' || it.kind === 'distance' || it.kind === 'armor') && unitesDeLObjet(it) === 1 && (degatsSubis(it) === 0 || isRepairable(it, cat)));
+
+/** L'étape où le héros `heroId` choisit l'objet que l'op `o` remet en état ou améliore, le premier endommagé par défaut ;
+ *  sans objet, aucune. LSS 41 l.113 */
+function choisirUnObjet(get: Get, set: Set, heroId: string, o: Extract<OpDIntermede, { op: 'reparerUnObjet' }>): [] {
+  const cat = get().catalogue;
+  const h = membreParId(get(), heroId);
+  const objets = h ? objetsAAmeliorer(h, cat) : [];
+  if (!objets.length) return [];
+  const qualite = dataLabel(refLabel('qualities', o.qualite, undefined, cat));
+  const step = choiceStep({
+    id: `${CHOIX_D_UN_OBJET}-${heroId}`, kind: CHOIX_D_UN_OBJET, actorId: heroId, icon: 'voyage/reparer', label: t('step.choixDUnObjet'),
+    options: objets.map((it) => ({
+      key: it.uid,
+      label: degatsSubis(it) > 0 ? t('if.objetARemettreEnEtat', { objet: it.label }) : t('if.objetAAmeliorer', { objet: it.label, qualite }),
+    })),
+    defaultChoice: (objets.find((it) => degatsSubis(it) > 0) ?? objets[0]).uid,
+    meta: { reparerUnObjet: [structuredClone(o)] },
+  });
+  if (step) pushStep(set, step, 'interlude');
+  return [];
+}
+
+/** L'objet choisi est remis en état s'il est endommagé, sinon il gagne la qualité de l'étape, ajoutée à celle qu'il porte
+ *  déjà quand elle a un Indice. LSS 41 l.113 ; LDB 60 l.26 */
+export function appliquerLeChoixDUnObjet(get: Get, set: Set, step: CascadeStep, heros: Combatant | undefined): ReturnType<CascadeApplier> {
+  const cat = get().catalogue;
+  const qualite = step.meta?.reparerUnObjet?.[0].qualite;
+  const objet = heros && objetsAAmeliorer(heros, cat).find((it) => it.uid === step.chosen);
+  if (!heros || !objet || !qualite) return;
+  const abime = degatsSubis(objet) > 0;
+  set((s) => ecrireActeur(s, heros.id, (h) => {
+    const clone: Combatant = structuredClone(h);
+    const it = garanti(clone.items?.find((i) => i.uid === objet.uid), objet.uid, 'objet choisi');
+    if (abime) remettreEnEtat(it);
+    else {
+      const portee = it.qualities.find((q) => q.id === qualite.id);
+      if (!portee) it.qualities.push(structuredClone(qualite));
+      else if (qualite.value !== undefined) portee.value = (portee.value ?? 0) + qualite.value;
+    }
+    recomputeLoadout(clone, cat);
+    return clone;
+  }));
+  return { applique: [abime
+    ? entreeDeFait(heros, faitDObjet(heros, objetTenu(objet), 'reparee'))
+    : entreeDeDonnee({ category: 'qualities', id: qualite.id }, { nature: 'objetAmeliore', nom: nomDe(heros), objet: dataLabel(objet.label) })] };
 }
 
 /** Vide les planques des héros `heroIds` ; sous `objetSousLeButin` sous de cuivre de butin (planque absente comprise),

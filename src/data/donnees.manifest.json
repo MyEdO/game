@@ -190,7 +190,13 @@
             "qualityTypes.json",
             "qualitySubtypes.json"
           ],
-          "desc": "atout/defaut · arme/armure/objet"
+          "desc": "atout/defaut · arme/armure/objet/particularite"
+        },
+        {
+          "files": [
+            "artefacts.json"
+          ],
+          "desc": "Genres d'artefact magique (`cout`, `semaines`, `unites` : ce que demande leur création) ; désignés par `ref('artefact')` depuis les capacités magiques de `qualities.json`"
         },
         {
           "files": [
@@ -374,6 +380,12 @@
             "disponibilite.json"
           ],
           "desc": "Tables numériques de « Faire son marché » (LDB 59) : `dispoPct` (% de Disponibilité par taille de colonie) + `barterRatios` (RATIOS DE TROC) — consommées par `src/engine/disponibilite.ts` (`dispoPct`/`barterRatios`)"
+        },
+        {
+          "files": [
+            "recolte.json"
+          ],
+          "desc": "Barèmes de la RÉCOLTE d'une créature vaincue (ZI 13) : coût par rareté, dangerosité, quantité par Taille, conservation, Tests admis, Possession reçue — lus par `src/engine/harvest.ts`"
         }
       ]
     },
@@ -407,7 +419,7 @@
           "files": [
             "jauges.json"
           ],
-          "desc": "Jauges nommées (`base`, `facteurs` en dés signés, `groupe` de facteurs non cumulatifs) tenues par leur `porteur` et déplacées par l'op `jauge` ; désignées par `ref('jauge')`"
+          "desc": "Jauges nommées (`base`, `facteurs` en dés signés, `groupe` de facteurs non cumulatifs, `cadence` de recalcul, `paliers` aux effets passifs) tenues par leur `porteur` et déplacées par l'op `jauge` ; désignées par `ref('jauge')`"
         },
         {
           "files": [
@@ -496,6 +508,12 @@
         },
         {
           "files": [
+            "contrebande.json"
+          ],
+          "desc": "Règles de la contrebande (Salzenmund 69 et 71) : natures d’illicite et leur Difficulté, recherche d’une cargaison ou d’un acheteur, statuts tirés, Marchandage, rumeurs"
+        },
+        {
+          "files": [
             "reseau-routier.json"
           ],
           "desc": "Réseau routier impérial (EDOC 3 & 6) : classes de route du décret de 2453 et leurs largeurs, auberges relais et espacement des étapes, compagnies de diligences nommées, postes de péage (tarif par jambe, espacement) et effectifs de patrouille — données de CALIBRATION d'une `MapRoute` (`inns`/`billets`/`speed`), aucune extension du vocabulaire de route"
@@ -561,7 +579,7 @@
             "crew-test-types.json",
             "ship-stations.json"
           ],
-          "desc": "Rôles d'équipage · moral · types de Test d'équipage · stations à bord"
+          "desc": "Rôles d'équipage · paies et constats du bord qui déplacent la jauge du Moral · types de Test d'équipage · stations à bord"
         },
         {
           "files": [

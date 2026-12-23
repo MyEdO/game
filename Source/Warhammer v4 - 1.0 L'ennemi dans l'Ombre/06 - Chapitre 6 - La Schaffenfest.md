@@ -73,30 +73,30 @@ Les voyants, les chiromanciens et autres prophètes auto-proclamés s'installent
 
 Ces rumeurs devraient être utilisées de la même manière que celles de la page 15, mais représentent les nouveaux ragots qui ont vu le jour depuis que le groupe a quitté Altdorf. Prenez surtout note de la dernière rumeur, car elle est importante et on l'entend partout.
 
-- 0 *N'achetez pas de chevaux à la Schaffenfest. Le Guet a arrêté une maquignonne d'Averland qui tentait de vendre une jument avec neuf yeux boursouflés dans la bouche ! Elle est désormais pendue à la Porte Est.*
+- *N'achetez pas de chevaux à la Schaffenfest. Le Guet a arrêté une maquignonne d'Averland qui tentait de vendre une jument avec neuf yeux boursouflés dans la bouche ! Elle est désormais pendue à la Porte Est.*
   - Cette rumeur permet de rappeler que la scène se déroule dans l'Empire. À vous de décider si elle est vraie ou non, et si c'est la maquignonne ou la jument qui a été pendue.
-- 0 *Un sorcier de la nièce de la Comtesse de Nuln a assassiné un rival amoureux lors d'une fête pendant la Semaine de la Poudre Noire, il y a quelques semaines. Mais il paraît que c'est fréquent à Nuln.*
+- *Un sorcier de la nièce de la Comtesse de Nuln a assassiné un rival amoureux lors d'une fête pendant la Semaine de la Poudre Noire, il y a quelques semaines. Mais il paraît que c'est fréquent à Nuln.*
 
 Partiellement vrai. Pour en savoir plus sur la Gravin Maria-Ulrike, la nièce de la comtesse, voyez dans **Nuits Agitées & Dures Journées**.
 
-- 0 *La Bögen est infestée de mutants. Trois péniches ont été coulées le mois dernier, sur le tronçon qui passe près du château Grauenburg. Le Graf doit donner plus de moyens aux patrouilleurs fluviaux !*
+- *La Bögen est infestée de mutants. Trois péniches ont été coulées le mois dernier, sur le tronçon qui passe près du château Grauenburg. Le Graf doit donner plus de moyens aux patrouilleurs fluviaux !*
   - Exact, comme les Personnages s'en apercevront au début de la prochaine partie de la campagne de **L'Ennemi Intérieur**, **Mort sur le Reik**.
-- 0 *On raconte qu'une comète à deux queues a été aperçue au-dessus de Lachenbad, mais nulle part ailleurs.* Cette rumeur ne sert qu'à donner vie à l'Empire et à annoncer la Fin des Temps. De tels évènements prémonitoires deviendront de plus en plus fréquents.
-- 0 *Le duc de Midwald a été retrouvé pendu au Grand Chêne de Bluttal avec les yeux dévorés par les corbeaux. Il a été exécuté par les siens parce qu'ils le trouvaient trop proches des ulricains, quand il est rentré d'Altdorf avec trois nouveaux chiens-loups.*
+- *On raconte qu'une comète à deux queues a été aperçue au-dessus de Lachenbad, mais nulle part ailleurs.* Cette rumeur ne sert qu'à donner vie à l'Empire et à annoncer la Fin des Temps. De tels évènements prémonitoires deviendront de plus en plus fréquents.
+- *Le duc de Midwald a été retrouvé pendu au Grand Chêne de Bluttal avec les yeux dévorés par les corbeaux. Il a été exécuté par les siens parce qu'ils le trouvaient trop proches des ulricains, quand il est rentré d'Altdorf avec trois nouveaux chiens-loups.*
 
 Cette rumeur sert à poser l'ambiance des évènements en cours dans l'Empire. À vous de décider si elle est vraie ou non.
 
-- 0 *L'Empereur a tourné le dos aux Collèges de Magie, c'est pour ça qu'il a commandé ces nouvelles tours de communication à l'École d'Ingénieurs d'Altdorf. Il est temps qu'il retrouve la raison et se débarrasse de toute cette sorcellerie !* Partiellement vrai, comme cela sera révélé dans la prochaine partie de **L'Ennemi Intérieur : Mort sur le Reik**.
-- 0 *Ma cousine est récemment revenue d'Altdorf avec les cheveux noirs. Mais elle a toujours été blonde avant ça ! Elle prétend que je mens, mais je vous jure que non !* Peut-être vrai. Il se passe des choses vraiment bizarres à Altdorf, et les choses changent là-bas, comme expliqué page 32.
-- 0 *Le hameau de Sust a été pris d'assaut par des mutants et des hommes-bêtes venus de la forêt. Tout ce qui reste, ce sont des tas de crânes et des os brisés.* Cette rumeur n'est là que pour donner l'ambiance. À vous de décider si elle est vraie ou pas. Elle l'est probablement.
+- *L'Empereur a tourné le dos aux Collèges de Magie, c'est pour ça qu'il a commandé ces nouvelles tours de communication à l'École d'Ingénieurs d'Altdorf. Il est temps qu'il retrouve la raison et se débarrasse de toute cette sorcellerie !* Partiellement vrai, comme cela sera révélé dans la prochaine partie de **L'Ennemi Intérieur : Mort sur le Reik**.
+- *Ma cousine est récemment revenue d'Altdorf avec les cheveux noirs. Mais elle a toujours été blonde avant ça ! Elle prétend que je mens, mais je vous jure que non !* Peut-être vrai. Il se passe des choses vraiment bizarres à Altdorf, et les choses changent là-bas, comme expliqué page 32.
+- *Le hameau de Sust a été pris d'assaut par des mutants et des hommes-bêtes venus de la forêt. Tout ce qui reste, ce sont des tas de crânes et des os brisés.* Cette rumeur n'est là que pour donner l'ambiance. À vous de décider si elle est vraie ou pas. Elle l'est probablement.
 
-- 0 *Le conseiller Teugen ne participe plus aux réunions de la guilde que si elles ont lieu le soir. Il a fait modifier tout l'emploi du temps de la Guilde des Marchands pour qu'elles soient en accord avec ses préférences de noctambule.* Cette rumeur est assez répandue dans Bögenhafen, mais comme la plupart des rumeurs concernant Teugen, elle passe à côté de l'essentiel. Voir page 112 pour en savoir plus sur le conseiller.
-- 0 *Le brouillard sur la Bögen est de pire en pire. Retenez bien ce que je dis, c'est mauvais signe !* Probablement vrai. Le brouillard sur la Bögen est effectivement de plus en plus épais chaque année, et il est vrai qu'il va y avoir des problèmes à Bögenhafen sous peu.
-- 0 *Il n'y a plus de patrouilles dans les égouts de Bögenhafen ! Que fait le conseil de la ville ? Des choses errent là-dessous !* Cette rumeur n'est que trop vraie. L'*Ordo Septenarius* (voir page 54) fait son possible pour que ses activités sous Bögenhafen passent inaperçues.
-- 0 *Le père Huss, un sigmarite massif venu du nord, est passé à Bögenhafen le mois dernier et a demandé à entrer dans le Grand Temple de Sigmar. Qui a déjà entendu parler d'un sigmarite du nord ? Bien sûr qu'il a été refoulé !* Partiellement vrai. Le père Luthor Huss, un sigmarite, est effectivement passé par Bögenhafen récemment, et il est bien originaire du nord. Cependant, l'affirmation selon laquelle il a été refoulé n'est qu'un simple préjugé.
-- 0 *Si vous voyez une corneille, attrapez-la et clouez-la à un poteau ! Les corneilles sont les yeux des Dieux Sombres, voyez-vous. Mais ne les confondez pas avec les corbeaux, si vous ne voulez pas attirer l'attention de Morr !* Cette rumeur est fournie pour l'ambiance. À vous de décider de sa véracité.
-- 0 *J'ai vu tout un régiment de mercenaires au service de la famille Trott marcher vers le sud en direction de Schrabwald. Il doit y avoir des problèmes dans le Vorbergland.* C'est vrai. Il y a des problèmes dans le Vorbergland. La récente alliance entre les maisons Trott et Jungfreud a conduit à la constitution d'une force armée significative près d'Ubersreik. Pour en savoir plus à ce sujet, reportez-vous au Guide **d'Ubersreik, dans** la **Boîte d'Initiation de WFJDR**.
-- 0 *L'Empereur a publié un nouvel édit déclarant qu'il n'y a pas de mutants dans l'Empire. L'exil ou le massacre de ceux qui ont la malchance d'être difforme est désormais illégal et punissable de mort.*
+- *Le conseiller Teugen ne participe plus aux réunions de la guilde que si elles ont lieu le soir. Il a fait modifier tout l'emploi du temps de la Guilde des Marchands pour qu'elles soient en accord avec ses préférences de noctambule.* Cette rumeur est assez répandue dans Bögenhafen, mais comme la plupart des rumeurs concernant Teugen, elle passe à côté de l'essentiel. Voir page 112 pour en savoir plus sur le conseiller.
+- *Le brouillard sur la Bögen est de pire en pire. Retenez bien ce que je dis, c'est mauvais signe !* Probablement vrai. Le brouillard sur la Bögen est effectivement de plus en plus épais chaque année, et il est vrai qu'il va y avoir des problèmes à Bögenhafen sous peu.
+- *Il n'y a plus de patrouilles dans les égouts de Bögenhafen ! Que fait le conseil de la ville ? Des choses errent là-dessous !* Cette rumeur n'est que trop vraie. L'*Ordo Septenarius* (voir page 54) fait son possible pour que ses activités sous Bögenhafen passent inaperçues.
+- *Le père Huss, un sigmarite massif venu du nord, est passé à Bögenhafen le mois dernier et a demandé à entrer dans le Grand Temple de Sigmar. Qui a déjà entendu parler d'un sigmarite du nord ? Bien sûr qu'il a été refoulé !* Partiellement vrai. Le père Luthor Huss, un sigmarite, est effectivement passé par Bögenhafen récemment, et il est bien originaire du nord. Cependant, l'affirmation selon laquelle il a été refoulé n'est qu'un simple préjugé.
+- *Si vous voyez une corneille, attrapez-la et clouez-la à un poteau ! Les corneilles sont les yeux des Dieux Sombres, voyez-vous. Mais ne les confondez pas avec les corbeaux, si vous ne voulez pas attirer l'attention de Morr !* Cette rumeur est fournie pour l'ambiance. À vous de décider de sa véracité.
+- *J'ai vu tout un régiment de mercenaires au service de la famille Trott marcher vers le sud en direction de Schrabwald. Il doit y avoir des problèmes dans le Vorbergland.* C'est vrai. Il y a des problèmes dans le Vorbergland. La récente alliance entre les maisons Trott et Jungfreud a conduit à la constitution d'une force armée significative près d'Ubersreik. Pour en savoir plus à ce sujet, reportez-vous au Guide **d'Ubersreik, dans** la **Boîte d'Initiation de WFJDR**.
+- *L'Empereur a publié un nouvel édit déclarant qu'il n'y a pas de mutants dans l'Empire. L'exil ou le massacre de ceux qui ont la malchance d'être difforme est désormais illégal et punissable de mort.*
 
 Cette rumeur, bien qu'incroyable, est entièrement vraie. Elle atteint Bögenhafen le jour de l'arrivée des joueurs, et est au cœur des conversations de toutes les tavernes et de toutes les buvettes de la ville. Les raisons pour lesquelles l'Empereur a autorisé un tel décret seront expliquées dans le dernier volume de **L'Ennemi Intérieur** : **L'Empire en Ruines**, et provoquent d'importants bouleversements politiques.
 
@@ -195,11 +195,11 @@ Un Test Opposé de **Charme** contre celui du notable permettra de convaincre le
 
 La Schaffenfest accueille de nombreux évènements sportifs simples, dont la plupart sont sponsorisés par des tavernes et auberges locales, qui offrent des lots en bière ou en vin aux vainqueurs. Ces épreuves, qui incluent la course à pied, le retournement d'ancre, l'escalade de poteau graissé, le lancer de marteau, le tir à la corde, ainsi que tous ceux que vous voudrez inventer, ne sont pas organisés de façon centralisée, et n'ont donc pas d'emplacements fixes pour se dérouler. Alors que les Personnages se frayent un chemin dans la foire, il est courant que l'organisateur d'un tel évènement recherche des candidats. Les Personnages participeront-ils ?
 
-- 0 **Course à pied** : effectuez un Test Étendu d'**Athlétisme Accessible (+20)**, et ajoutez votre Mouvement au DR pour obtenir un total à Chaque Round. Le premier à atteindre l'objectif de +15 DR l'emporte.
-- 0 **Retournement d'ancre** : faites un Test de **Force Presque Impossible (-40)**. Une réussite permet de retourner l'énorme ancre une fois. Un Échec Impressionnant (-4 DR) ou pire, vous donne un État *Exténué*. Si vous avez plus d'États *Exténué* que votre Bonus d'Endurance, vous vous effondrez. Une boisson revigorante ou une demi-heure de repos permet d'ôter les États *Exténué*. Le premier à retourner trois fois l'ancre gagne.
-- 0 **Poteau graissé**  : réalisez un Test Étendu d'**Escalade Presque Impossible (-40)**. Le premier à cumuler +8 DR l'emporte.
-- 0 **Lancer de marteau** : effectuez un Test de **Projectiles (Lancer) Accessible (+20)**, et ajoutez votre Bonus de Force au DR pour déterminer la distance à laquelle vous avez pu lancer le marteau. Le Personnage qui obtient le total le plus élevé a lancé le sien le plus loin et gagne. Chacun dispose de 3 tentatives.
-- 0 **Tir à la corde**  : deux équipes de quatre, six ou huit personnes tirent sur les extrémités opposées d'une corde dans une épreuve de force. Chacun fait un Test de **Force Facile (+40)**, ajoute son Bonus de Force au DR obtenu, et additionne son total à celui obtenu par les autres membres de l'équipe pour obtenir le résultat global. L'équipe qui obtient la somme la plus élevée remporte l'épreuve.
+- **Course à pied** : effectuez un Test Étendu d'**Athlétisme Accessible (+20)**, et ajoutez votre Mouvement au DR pour obtenir un total à Chaque Round. Le premier à atteindre l'objectif de +15 DR l'emporte.
+- **Retournement d'ancre** : faites un Test de **Force Presque Impossible (-40)**. Une réussite permet de retourner l'énorme ancre une fois. Un Échec Impressionnant (-4 DR) ou pire, vous donne un État *Exténué*. Si vous avez plus d'États *Exténué* que votre Bonus d'Endurance, vous vous effondrez. Une boisson revigorante ou une demi-heure de repos permet d'ôter les États *Exténué*. Le premier à retourner trois fois l'ancre gagne.
+- **Poteau graissé**  : réalisez un Test Étendu d'**Escalade Presque Impossible (-40)**. Le premier à cumuler +8 DR l'emporte.
+- **Lancer de marteau** : effectuez un Test de **Projectiles (Lancer) Accessible (+20)**, et ajoutez votre Bonus de Force au DR pour déterminer la distance à laquelle vous avez pu lancer le marteau. Le Personnage qui obtient le total le plus élevé a lancé le sien le plus loin et gagne. Chacun dispose de 3 tentatives.
+- **Tir à la corde**  : deux équipes de quatre, six ou huit personnes tirent sur les extrémités opposées d'une corde dans une épreuve de force. Chacun fait un Test de **Force Facile (+40)**, ajoute son Bonus de Force au DR obtenu, et additionne son total à celui obtenu par les autres membres de l'équipe pour obtenir le résultat global. L'équipe qui obtient la somme la plus élevée remporte l'épreuve.
 
 De plus, si vous disposez de **Nuits Agitées & Dures Journées**, vous pouvez également proposer le Torchon trempé et le Middenball, ainsi que tous les autres jeux de taverne que vous souhaiterez.
 
@@ -263,8 +263,8 @@ Un Test d'**Intuition** réussi permet de se rendre compte que l'air épuisé du
 
 Si le défi est relevé (au prix de 2 pistoles), le combat devra durer 18 Rounds afin de couvrir les 3 minutes évoquées. La seule Compétence de combat autorisée est Corps à corps (Bagarre). Le champion (voir page 66), tourne autour de son adversaire avec méfiance pendant les premiers Rounds, accumulant de l'Avantage grâce à sa Compétence Intuition chaque fois qu'il n'est pas attaqué. Il fait semblant d'être moins bon qu'il ne l'est en réalité pour éviter de décourager d'autres futurs volontaires, aussi, au cours des 12 premiers Rounds, même s'il remporte l'opposition, appliquez un DR de +0, quelle que soit sa performance réelle. Après cette période, il cogne dur et cherche réellement à mettre son adversaire au tapis. Le premier Personnage qui atteint 0 Points de Blessure a perdu.
 
-- 0 Le champion de Klaus Schattiger, Braugen « l'Écraseur », s'est tordu la cheville au cours de son dernier combat, et il lui faut un remplaçant jusqu'à la fin de la journée. C'est l'occasion pour un Personnage Guerrier de gagner quelques pièces. Pour simuler la journée de travail sur le ring, effectuez 5 Tests Opposés de **Corps à corps (Bagarre)** contre une Compétence Corps à corps (Bagarre) de 40. Additionnez l'ensemble des DR obtenus. Si le total est de +0 DR ou plus, le Personnage gagne 1 + DR pistoles. Mais s'il est de -0 DR ou moins, l'aventurier devra verser 1d10 pistoles à Klaus pour couvrir le manque à gagner. Indépendamment du résultat, le Personnage perd 1d10 - DR Points de Blessure (minimum 1) et doit réussir un Test de **Résistance Intermédiaire (+0)** sous peine de gagner 1 État *Exténué*, plus un autre par tranche de -2 DR obtenue lors de ce jet.
-- 0 Rosa Blatt, la propriétaire de la Buvette de la Bögen, a peur. Braugen « l'Écraseur » est resté toute la journée à boire sous sa tente, et depuis trois bonnes heures, il ne fait que la fixer du regard d'un air hargneux. Elle propose aux Personnages de la bière gratuite chez elle s'ils peuvent la débarrasser de l'impressionnant lutteur. En fait, « l'Écraseur » est fou amoureux de Rosa. Il a fait semblant de se tordre la cheville plus tôt dans la journée pour pouvoir lui rendre visite et lui
+- Le champion de Klaus Schattiger, Braugen « l'Écraseur », s'est tordu la cheville au cours de son dernier combat, et il lui faut un remplaçant jusqu'à la fin de la journée. C'est l'occasion pour un Personnage Guerrier de gagner quelques pièces. Pour simuler la journée de travail sur le ring, effectuez 5 Tests Opposés de **Corps à corps (Bagarre)** contre une Compétence Corps à corps (Bagarre) de 40. Additionnez l'ensemble des DR obtenus. Si le total est de +0 DR ou plus, le Personnage gagne 1 + DR pistoles. Mais s'il est de -0 DR ou moins, l'aventurier devra verser 1d10 pistoles à Klaus pour couvrir le manque à gagner. Indépendamment du résultat, le Personnage perd 1d10 - DR Points de Blessure (minimum 1) et doit réussir un Test de **Résistance Intermédiaire (+0)** sous peine de gagner 1 État *Exténué*, plus un autre par tranche de -2 DR obtenue lors de ce jet.
+- Rosa Blatt, la propriétaire de la Buvette de la Bögen, a peur. Braugen « l'Écraseur » est resté toute la journée à boire sous sa tente, et depuis trois bonnes heures, il ne fait que la fixer du regard d'un air hargneux. Elle propose aux Personnages de la bière gratuite chez elle s'ils peuvent la débarrasser de l'impressionnant lutteur. En fait, « l'Écraseur » est fou amoureux de Rosa. Il a fait semblant de se tordre la cheville plus tôt dans la journée pour pouvoir lui rendre visite et lui
 
 offrir une fleur afin de lui faire comprendre ses sentiments. Mais paralysé par le doute et la peur, il a fini par chercher refuge dans l'alcool, ce qui l'a conduit à écraser sa fleur et à être d'humeur maussade. « L'Écraseur » réagit très mal aux menaces, mais appréciera d'être écouté. Si un Personnage peut organiser un rendez-vous entre Rosa et lui, il en pleurera de joie, et acceptera même de truquer un combat le jour suivant.
 
@@ -278,12 +278,12 @@ Au cours des deux premiers jours de la foire, les deux espaces principaux accuei
 
 Les espaces d'enchères sont animés tout au long des trois jours que dure la foire, car les animaux sont sortis des enclos et défilent sous les regards critiques des fermiers et des acheteurs. Mais ils le sont toujours plus pendant Geltgrubestag, car c'est le moment où le bétail est effectivement vendu.
 
-0 Un hurlement puissant déchire l'air en provenance du marché aux bestiaux, suivi par un terrible vacarme dû aux animaux qui paniquent dans leurs enclos et aux fermiers qui s'enfuient. S'ils se rendent sur place, les Personnages découvriront un hippogriffe en cage à côté des enclos à 
+- Un hurlement puissant déchire l'air en provenance du marché aux bestiaux, suivi par un terrible vacarme dû aux animaux qui paniquent dans leurs enclos et aux fermiers qui s'enfuient. S'ils se rendent sur place, les Personnages découvriront un hippogriffe en cage à côté des enclos à 
 
 <span id="page-61-0" data-folio="62"></span>
 volaille. Non loin de là, l'air contrarié, Godri Widdensehen, un chasseur de monstres assez connu et originaire des environs, se fait sermonner par un percepteur. *« Non, Herr Widdensehen, peu importe ce que vous en dites, ce n'est pas un poulet géant. Et ce n'est certainement pas un « animal domestique ». Alors vous pouvez le vendre lors de Geltgrubetag si vous le voulez, mais vous devrez payer les taxes si vous le faites ! »*
 
-0 Alberich le mouton, un Hopfberg à longues cornes appartenant à Nanci Alschwartz, est presque assuré d'être couronné roi de la Schaffenfest. Talya Schwering, la propriétaire de Jeph le mouton, un Vorbergland longue laine, est prête à payer pour empêcher que cela se produise. Après tout, si Jeph gagne le titre, il vaudra dix fois son prix actuel. Peut-être même vingt fois ! Est-ce que les Personnages accepteront de tuer Alberich pour 2 CO ? Et s'ils accomplissent cette sombre besogne, comment réagiront-ils lorsqu'un autre que Jeph remportera le prix, et qu'il s'avérera que Talya n'a pas les moyens de les payer ?
+- Alberich le mouton, un Hopfberg à longues cornes appartenant à Nanci Alschwartz, est presque assuré d'être couronné roi de la Schaffenfest. Talya Schwering, la propriétaire de Jeph le mouton, un Vorbergland longue laine, est prête à payer pour empêcher que cela se produise. Après tout, si Jeph gagne le titre, il vaudra dix fois son prix actuel. Peut-être même vingt fois ! Est-ce que les Personnages accepteront de tuer Alberich pour 2 CO ? Et s'ils accomplissent cette sombre besogne, comment réagiront-ils lorsqu'un autre que Jeph remportera le prix, et qu'il s'avérera que Talya n'a pas les moyens de les payer ?
 
 ## **Les lices**
 
@@ -291,8 +291,8 @@ Les membres les plus respectables de la ville se rassemblent près des lices, o�
 
 Si vous voulez plus d'informations sur les Personnages importants de la maison Saponatheim, consultez l'*Annexe 1 : Un guide de Bögenhafen* ainsi que **Nuits Agitées & Dures Journées**.
 
-- 0 Primus von Bildhofen est terrifié. Il ne veut pas participer à la joute, peu lui importe que son grand-père, le Grand-Duc Leopold, l'exige. Alors quand une servante l'informe qu'elle a repéré quelqu'un qui lui ressemble physiquement, une idée brillante lui vient à l'esprit : Primus pourrait envoyer cet individu jouter à sa place ! Après tout, son armure est complètement fermée, donc personne ne saurait que ce n'est pas vraiment lui. Comment cela pourrait-il mal tourner ?
-- 0 Un grand festin est organisé sous le grand pavillon en l'honneur de la présence du Grand-Duc Leopold du Middenland à Bögenhafen. Quand les Personnages repèrent un serviteur agissant de façon suspecte, et qu'ils le voient mettre quelque chose dans le bol à punch doré, que font-ils ?
+- Primus von Bildhofen est terrifié. Il ne veut pas participer à la joute, peu lui importe que son grand-père, le Grand-Duc Leopold, l'exige. Alors quand une servante l'informe qu'elle a repéré quelqu'un qui lui ressemble physiquement, une idée brillante lui vient à l'esprit : Primus pourrait envoyer cet individu jouter à sa place ! Après tout, son armure est complètement fermée, donc personne ne saurait que ce n'est pas vraiment lui. Comment cela pourrait-il mal tourner ?
+- Un grand festin est organisé sous le grand pavillon en l'honneur de la présence du Grand-Duc Leopold du Middenland à Bögenhafen. Quand les Personnages repèrent un serviteur agissant de façon suspecte, et qu'ils le voient mettre quelque chose dans le bol à punch doré, que font-ils ?
 
 <span id="page-62-0" data-folio="63"></span>
 ## OPTIONS : LE NAIN CHANCEUX !
@@ -309,13 +309,13 @@ Tout Personnage accusé d'un crime, à tort ou à raison, est emmené au Tribuna
 
 Si un Personnage est reconnu coupable d'un crime, il est condamné à payer une amende pouvant aller de 1 à 20 pistoles, selon la nature du crime. Les personnes qui ne sont pas en mesure de payer leur amende sont placées dans l'un des deux piloris jusqu'à la tombée de la nuit, ou jusqu'à ce qu'un autre prisonnier ait besoin de la place, ce qui arrive au bout d'1d10 heures. Les individus mis au pilori sont bombardés de fruits pourris et autres substances peu ragoûtantes, lancées par une petite (mais enthousiaste) bande de garnements. Le Personnage doit effectuer un Test de **Résistance Très facile (+60)** à chaque heure écoulée. Au premier échec, il gagne +1 État *Exténué*, qui peut être retiré après une bonne nuit de sommeil dans un lit. Chaque nouvel échec lui fait perdre 1 Point de Blessure.
 
-0 Au moment où les Personnages passent devant le Tribunal des Fêtes, un halfling s'élance dans la foule. « *Arrêtez-le !* » hurle un soldat avant de trébucher sur sa hallebarde et d'atterrir dans la boue tête la première. Le halfling, « Innocent » Havrebas, a Mouvement 3 et Athlétisme 39. Si les Personnages se lancent à sa poursuite, utilisez
+- Au moment où les Personnages passent devant le Tribunal des Fêtes, un halfling s'élance dans la foule. « *Arrêtez-le !* » hurle un soldat avant de trébucher sur sa hallebarde et d'atterrir dans la boue tête la première. Le halfling, « Innocent » Havrebas, a Mouvement 3 et Athlétisme 39. Si les Personnages se lancent à sa poursuite, utilisez
 
 63
 
 les règles de poursuite en fixant la Distance initiale à 2. S'il est rattrapé, Innocent se rend immédiatement. Et si les Personnages n'acceptent pas son offre de 6 pistoles pour oublier qu'ils l'ont vu, il retourne au tribunal sans se plaindre. « *Moi je suis Innocent, m'sieur ! Et j'mens jamais !* » Richter donnera 1 pistole comme récompense pour sa capture. Adressant un grand sourire aux Personnages, il leur dira « *J'me souviendrai de vot' rôle dans cette histoire, les gars !* »
 
-0 « *Hé, les gars, vous auriez pas des trucs en trop ? On n'a plus rien pour jeter sur les gens dans les piloris. On n'a pas d'argent ni rien, mais on en f 'ra bon usage !* » Tout ce que les Personnages leur donneront, ces gamins entreprenants le vendront 1 sou à ceux qui cherchent des munitions pour bombarder les piloris.
+- « *Hé, les gars, vous auriez pas des trucs en trop ? On n'a plus rien pour jeter sur les gens dans les piloris. On n'a pas d'argent ni rien, mais on en f 'ra bon usage !* » Tout ce que les Personnages leur donneront, ces gamins entreprenants le vendront 1 sou à ceux qui cherchent des munitions pour bombarder les piloris.
 
 #### **Scène-clé : l'ivrogne nain**
 
@@ -340,9 +340,9 @@ La corde tendue en demi-cercle forme un enclos contre la muraille de la ville, e
 
 La première fois que les Personnages passent devant la Zoocopée du Docteur Malthusius, elle est fermée. Le bon docteur se prépare dans son chariot. Son compagnon, un nain à l'air miteux nommé Grunni, vérifie les cages. Si quelqu'un s'approche de trop près, il les rabrouera : « *Hé ! On n'a pas encore commencé. Revenez dans une heure. Le Docteur vous recevra à ce moment-là !* »
 
-0 Grunni cherche de la main-d'œuvre pour parcourir le champ de foire en tenant un panneau annonçant : « La Zoocopée du Docteur Malthusius. Venez voir la gueule sans fond ! » Il paiera 1 pistole si la pancarte est portée toute la journée.
+- Grunni cherche de la main-d'œuvre pour parcourir le champ de foire en tenant un panneau annonçant : « La Zoocopée du Docteur Malthusius. Venez voir la gueule sans fond ! » Il paiera 1 pistole si la pancarte est portée toute la journée.
 
-0 Le répurgateur Alprecht Kassel est en ville, et s'intéresse à la Zoocopée. Il veut savoir si le Docteur Malthusius a capturé des mutants et les abrite, ce qui constitue un crime passible de mort. Pour en avoir le cœur net, Kassel engage des gens moins susceptibles d'éveiller les soupçons que lui, pour enquêter sur le spectacle ambulant. Si des mutants sont découverts, Kassel prévoit d'utiliser l'information pour faire chanter Malthusius et l'obliger à le rejoindre au sein des Tours d'Argent, un culte secret consacré à Tzeentch.
+- Le répurgateur Alprecht Kassel est en ville, et s'intéresse à la Zoocopée. Il veut savoir si le Docteur Malthusius a capturé des mutants et les abrite, ce qui constitue un crime passible de mort. Pour en avoir le cœur net, Kassel engage des gens moins susceptibles d'éveiller les soupçons que lui, pour enquêter sur le spectacle ambulant. Si des mutants sont découverts, Kassel prévoit d'utiliser l'information pour faire chanter Malthusius et l'obliger à le rejoindre au sein des Tours d'Argent, un culte secret consacré à Tzeentch.
 
 ## **Scène-clé : le fuyard gobelin**
 
@@ -376,13 +376,13 @@ Une fois que les Personnages ont déposé leurs bagages à l'auberge, ils sont c
 
 En plus de ceux donnés en fin de session pour récompenser la bonne interprétation et les bons moments, les PX suivants devraient être octroyés :
 
-- 0 5 points pour avoir affronté Braugen « L'Écraseur ».
-- 0 10 points pour avoir vaincu Braugen « L'Écraseur ».
-- 0 5 points pour s'être fait dire la bonne aventure par Megret la Mystique.
-- 0 10 points pour avoir fait libérer Gottri Gurnisson.
-- 0 5-10 points pour avoir attrapé le gobelin lors de sa première tentative d'évasion.
-- 0 5-10 points pour avoir résolu un Événement Aléatoires difficile.
-- 0 10 points pour avoir accepté de rattraper le gobelin mutant.
+- 5 points pour avoir affronté Braugen « L'Écraseur ».
+- 10 points pour avoir vaincu Braugen « L'Écraseur ».
+- 5 points pour s'être fait dire la bonne aventure par Megret la Mystique.
+- 10 points pour avoir fait libérer Gottri Gurnisson.
+- 5-10 points pour avoir attrapé le gobelin lors de sa première tentative d'évasion.
+- 5-10 points pour avoir résolu un Événement Aléatoires difficile.
+- 10 points pour avoir accepté de rattraper le gobelin mutant.
 
 Comme toujours, vous êtes libre d'accorder des récompenses pour d'autres exploits, en utilisant la liste ci-dessous comme référence.
 

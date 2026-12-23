@@ -43407,6 +43407,12 @@
      "y": 20.7
     },
     "taille": 4,
+    "richesse": 5,
+    "market": {
+     "produits": [
+      "commerce-terre"
+     ]
+    },
     "motif": "lieu/capitale",
     "embleme": {
      "id": "armoiries-d-altdorf"
@@ -43595,7 +43601,10 @@
       }
      }
     ],
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "controle": {
+     "id": "controle-des-cargaisons"
+    }
    },
    {
     "id": "schilderheim",
@@ -45367,6 +45376,13 @@
      "y": 26.8
     },
     "taille": 2,
+    "richesse": 2,
+    "market": {
+     "produits": [
+      "commerce-terre",
+      "produits-de-luxe-terre"
+     ]
+    },
     "scene": {
      "id": "plateau-village-oree"
     },
@@ -46098,9 +46114,50 @@
      "x": 16.64,
      "y": 45.35
     },
+    "taille": 4,
     "motif": "lieu/forteresse-naine",
     "scene": {
      "id": "plateau-forteresse-naine"
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
+     }
+    ],
+    "presenceDuGuet": 0,
+    "tenant": {
+     "faction": {
+      "id": "royaumes-nains"
+     }
     }
    },
    {
@@ -46110,9 +46167,51 @@
      "x": 47.08,
      "y": 69
     },
+    "taille": 4,
+    "richesse": 4,
     "motif": "lieu/forteresse-naine",
     "scene": {
      "id": "plateau-forteresse-naine"
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
+     }
+    ],
+    "presenceDuGuet": 0,
+    "tenant": {
+     "faction": {
+      "id": "royaumes-nains"
+     }
     }
    },
    {

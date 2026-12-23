@@ -32,10 +32,10 @@ L'objectif est de créer une atmosphère menaçante et annonciatrice d'un drame 
 
 Grissenwald (*carte 7*) est un petit hameau situé au confluent de la Grissen et du Reik. C'est l'une des escales préférées des marins et on y trouve un grand nombre de tavernes sur les quais. Si les aventuriers posent des questions sur les Crêtes Noires dans n'importe laquelle des tavernes, on leur explique qu'il s'agit d'une ancienne mine de charbon située sur les collines, à environ huit kilomètres de là. Quelqu'un doit réussir son Test de **Ragot** ou de **Subornation Intermédiaire (+0)** pour obtenir les informations suivantes :
 
-- 0 Cette mine était autrefois contrôlée par des nains.
-- 0 Les nains sont une bande de bons à rien alcooliques.
-- 0 Les nains ont vendu leur mine à une noble originaire de Nuln il y a de cela trois ans.
-- 0 Les nains fournissaient autrefois la majeure partie du charbon utilisé par la ville.
+- Cette mine était autrefois contrôlée par des nains.
+- Les nains sont une bande de bons à rien alcooliques.
+- Les nains ont vendu leur mine à une noble originaire de Nuln il y a de cela trois ans.
+- Les nains fournissaient autrefois la majeure partie du charbon utilisé par la ville.
 
 Quiconque réussit un Test de **Ragot Difficile (-20)** apprend que la mine appartient désormais à Etelka Herzen. Il s'agit d'une femme sympathique, mais discrète, qui habite près de la mine et qui ne vient que rarement en ville.
 
@@ -403,11 +403,11 @@ Boulette réussira peut-être à monter à bord d'un navire de passage à Grisse
 
 En plus des points attribués en fin de session pour un jeu de qualité et à leurs idées pertinentes, des PX supplémentaires doivent être donnés s'ils réalisent les actions suivantes :
 
-- 0 75 points pour s'être occupé de Herzen et Heidlemann.
-- 0 25 points pour avoir fait ami-ami avec les nains de Khazid Slumbol.
-- 0 25 points pour avoir sauvé la vie de Durak Dimholt.
-- 0 25 points pour avoir aidé les fermiers près des Crêtes Noires.
-- 0 75 points pour avoir vaincu les gobelins.
+- 75 points pour s'être occupé de Herzen et Heidlemann.
+- 25 points pour avoir fait ami-ami avec les nains de Khazid Slumbol.
+- 25 points pour avoir sauvé la vie de Durak Dimholt.
+- 25 points pour avoir aidé les fermiers près des Crêtes Noires.
+- 75 points pour avoir vaincu les gobelins.
 
 <span id="page-51-0" data-folio="52"></span>
 ### **PNJ**
@@ -519,9 +519,9 @@ Boulette sera très impressionnée par tout halfling qui n'est pas cuisinier, pu
 
 Boulette est très heureuse de répondre aux questions des aventuriers, car selon elle, elle n'a plus à faire preuve de loyauté envers Etelka. Si quelqu'un l'insulte ou la menace, elle mettra les aventuriers dans le même panier que sa maîtresse et refusera de les aider.
 
-- 0 Un homme au visage fin de fouine est venu déposer une lettre pour sa maîtresse quelques jours plus tôt (voir *La Chronologie*, p. 26).
-- 0 Etelka et lui sont partis tous les deux : *« Ils se rendaient à la Norn pour se procurer de la colle hystérique. »* (Boulette n'a pas très bien tendu l'oreille et n'a pas entendu correctement *« le long de la Narn, jusqu'aux Collines Stériles »*.)
-- 0 Ils prévoyaient de passer d'abord par Kemperbad.
+- Un homme au visage fin de fouine est venu déposer une lettre pour sa maîtresse quelques jours plus tôt (voir *La Chronologie*, p. 26).
+- Etelka et lui sont partis tous les deux : *« Ils se rendaient à la Norn pour se procurer de la colle hystérique. »* (Boulette n'a pas très bien tendu l'oreille et n'a pas entendu correctement *« le long de la Narn, jusqu'aux Collines Stériles »*.)
+- Ils prévoyaient de passer d'abord par Kemperbad.
 
 **Note :** certaines de ces informations doivent être modifiées si, par exemple, Etelka a rencontré Heidlemann à Kemperbad au lieu de l'attendre ici.
 

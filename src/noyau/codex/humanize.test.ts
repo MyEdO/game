@@ -1,3 +1,5 @@
+import { opRow } from './opRows';
+import { FORET, LIVRE_DES_MILIEUX, PRAIRIE } from '../../engine/milieuxDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   humanizeFlowSentence, humanizeCondition, humanizeOp, humanizeFormula,
@@ -173,6 +175,8 @@ describe('humanizeOp — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.142)', (
   it('une Cible tirée dit sa table (EDOC 12 l.217)', () => {
     expect(humanizeOp({ op: 'grantTrait', trait: { id: 'haine' }, cible: { pick: 1, table: { id: 'obsessions' } } }, CAT))
       .toBe('gagne le Trait Haine (Cible tirée sur le Tableau des Obsessions)');
+    expect(humanizeOp({ op: 'poserDesQualites', qualites: [{ id: 'solide' }], cible: { pick: 2, table: { id: 'creature-aleatoire' } } }, CAT))
+      .toContain('(Cible tirée sur le Tableau de créature aléatoire, 2 fois)');
   });
 });
 
@@ -200,6 +204,7 @@ describe('humanizeCondition — le compte d’une faction (MyEdO/game#7430)', ()
 
 describe('humanizeOp — la rédaction d’une op posée, que le journal et la puce reprennent (#4574)', () => {
   const CAT_DES_OPS = catalogueDeTest({
+    ...LIVRE_DES_MILIEUX,
     'skills.json': [
       { id: 'calme', type: 'skills', label: 'Calme', characteristic: 'force-mentale', acces: 'base', source },
       { id: 'athletisme', type: 'skills', label: 'Athlétisme', characteristic: 'agilite', acces: 'base', source },
@@ -235,7 +240,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'ap', amount: 2, loc: 'tete' })).toBe('gagne +2 PA (Tête)');
     expect(dit({ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 })).toBe('perd 1 DR aux Tests de Calme');
     expect(dit({ op: 'charDRBonus', characteristic: 'agilite', bonus: 2 })).toBe('gagne +2 DR aux Tests d’Agilité');
-    expect(dit({ op: 'statusMod', amount: -1 })).toBe('perd 1 Standing pour la prochaine aventure');
+    expect(dit({ op: 'statusMod', amount: -1, pourLaProchaineAventure: 'pendant' })).toBe('perd 1 Standing pour la prochaine aventure');
     expect(dit({ op: 'statusMod', amount: -1, durationDays: 30 })).toBe('perd 1 Standing pendant 30 jours');
   });
 
@@ -250,6 +255,13 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'chanceInterdite', characteristic: 'intelligence' })).toBe('ne peut dépenser aucun Point de Chance aux Tests d’Intelligence');
     expect(dit({ op: 'testDAgir', characteristic: 'endurance' })).toBe('doit réussir un Test d’Endurance chaque Round pour agir');
     expect(humanizeFormula({ bonusOf: 'initiative' }, CAT_DES_OPS)).toBe('le Bonus d’Initiative');
+  });
+
+  // DSLF 125 l.16
+  it('un bonus de DR borné à un terrain nomme ses milieux, dans sa phrase comme sur sa rangée', () => {
+    const op: GameOp = { op: 'skillDRBonus', skill: { id: 'calme' }, milieux: [FORET, PRAIRIE], bonus: 2 };
+    expect(dit(op)).toBe('gagne +2 DR aux Tests de Calme (terrains : Forêt ou Prairie)');
+    expect(opRow(op, undefined, CAT_DES_OPS)).toMatchObject({ t: 'ref', category: 'skills', id: 'calme', badge: '+2 DR (terrains : Forêt ou Prairie)' });
   });
 
   it('un compte s’accorde, jamais le pluriel-code « (s) »', () => {
@@ -272,7 +284,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'castPenalty', mod: -10 })).toBe('subit −10 aux Tests de magie');
     expect(dit({ op: 'castPenalty', skill: { id: 'athletisme' }, blocked: true })).toBe('ne peut plus effectuer de Tests d’Athlétisme');
     expect(dit({ op: 'castWard', radius: 4, mod: -20 })).toBe('protège un rayon de 4 m : les Sorts qui y ciblent quelque chose ou quelqu’un subissent −20 aux Tests de Langue (Magick)');
-    expect(dit({ op: 'attackWardFM' })).toBe(`ne peut être attaqué qu'après un Test de Force Mentale ${libelleDeDifficulte('accessible', '4e')} réussi`);
+    expect(dit({ op: 'attackWardFM', difficulty: 'accessible' })).toBe(`ne peut être attaqué qu'après un Test de Force Mentale ${libelleDeDifficulte('accessible', '4e')} réussi`);
     expect(dit({ op: 'senseLoss', sense: 'vue' })).toBe('perd un œil');
     expect(dit({ op: 'senseLoss', sense: 'ouie' })).toBe('perd une oreille');
   });

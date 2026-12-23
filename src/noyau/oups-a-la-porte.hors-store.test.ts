@@ -20,6 +20,7 @@
  *    au socle faute de siège ;
  *  - ce que l'appelant fera APRÈS le coup ne se joue qu'APRÈS le dé.
  */
+import { D10_AU_MOINS } from '../engine/traits/dispatch';
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -338,7 +339,7 @@ describe('Bâclé + Solide — le dé naît à la porte, AVANT toute mutation de
     expect(st.kind).toBe('casseDArme');
     expect(stepInteraction(st), 'le dé reste à jeter').toBe('de');
     expect(st.de?.spec, 'un 1d10, celui du RAW').toEqual({ n: 1, sides: 10 });
-    expect(st.de?.seuil, 'l’étape PORTE son seuil — la fenêtre peut le montrer').toEqual({ indice: 9, source: { kind: 'qualite', id: 'solide' }, dome: false });
+    expect(st.de?.seuil, 'l’étape PORTE son seuil — la fenêtre peut le montrer').toEqual({ ...D10_AU_MOINS, indice: 9, source: { kind: 'qualite', id: 'solide' }, dome: false });
     expect(st.actorId, 'le porteur du dé est celui qui tient l’arme').toBe(hero.id);
     expect(brisee(arme), 'aucune casse avant le dé').toBeFalsy();
     expect(hero.nextActionPenalty, 'la Maladresse elle-même attend son dé').toBeFalsy();
@@ -796,19 +797,20 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
 });
 
 describe('Piège-lame — le désarmement ne dépend pas du dé, la destruction si', () => {
+  /** Le DR net d'un Succès Stupéfiant. LDB 62 l.280 */
+  const STUPEFIANT = 6;
   const monte = (): { defenseur: Combatant; attaquant: Combatant; bt: BladeTrapFreeze } => {
     const lame = { uid: 'w1', label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'solide', value: 1 }] } as unknown as Weapon;
     const attaquant = mk('ennemi', 'mercenaire', { weapons: [lame] });
     const defenseur = mk('heros', 'piegeur', {});
     setBattle([attaquant, defenseur], [defenseur]);
-    // marge nette = defenderSL + defSL − attackerSL = 6 → Succès Stupéfiant (LDB 62 l.280).
-    return { defenseur, attaquant, bt: { attackerId: 'mercenaire', weaponUid: 'w1', defSL: 6, attackerSL: 0, mode: { regime: 'opposeDeForce' } } };
+    return { defenseur, attaquant, bt: { attackerId: 'mercenaire', weaponUid: 'w1', mode: { regime: 'opposeDeForce' } } };
   };
   const tientEncore = (): boolean => banc.getState().battle!.combatants.find((c) => c.id === 'mercenaire')!.weapons.some((w) => w.uid === 'w1');
 
   it('le dé part à la porte avant toute mutation, puis un 9 laisse la lame INTACTE — mais désarmée', () => {
     const { defenseur, attaquant, bt } = monte();
-    const issue = applyBladeTrap(banc.getState, banc.setState, defenseur, bt, 0);
+    const issue = applyBladeTrap(banc.getState, banc.setState, defenseur, bt, STUPEFIANT);
     expect(issue).toBe(MAIN_RENDUE);
     expect(tientEncore(), 'rien n’est joué avant le dé').toBe(true);
     expect(etapeCourante()!.actorId, 'le dé appartient au porteur de la lame').toBe(attaquant.id);
@@ -824,7 +826,7 @@ describe('Piège-lame — le désarmement ne dépend pas du dé, la destruction 
     const attaquant = mk('ennemi', 'mercenaire', { weapons: [lame], items: [{ uid: 'w1', id: 'rapiere', label: 'Rapière', kind: 'weapon', weapon: { label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'solide', value: 1 }] } }] as never });
     const defenseur = mk('heros', 'piegeur', {});
     setBattle([attaquant, defenseur], [defenseur]);
-    applyBladeTrap(banc.getState, banc.setState, defenseur, { attackerId: 'mercenaire', weaponUid: 'w1', defSL: 6, attackerSL: 0, mode: { regime: 'opposeDeForce' } }, 0);
+    applyBladeTrap(banc.getState, banc.setState, defenseur, { attackerId: 'mercenaire', weaponUid: 'w1', mode: { regime: 'opposeDeForce' } }, STUPEFIANT);
     poser(8); // < 9+ : la sauvegarde a manqué
     const objets = faitsDe(banc.getState().battle!.log.map((l) => l.entree)).flatMap((f) => (f.genre === 'objet' ? [f.issue] : []));
     expect(objets, 'le journal dit la lame brisée, puis tombée').toEqual(['brisee', 'lachee']);
@@ -833,7 +835,7 @@ describe('Piège-lame — le désarmement ne dépend pas du dé, la destruction 
   it('un 8 (< 9+) : la lame est BRISÉE', () => {
     const { defenseur, bt } = monte();
     const lame = banc.getState().battle!.combatants.find((c) => c.id === 'mercenaire')!.weapons[0];
-    applyBladeTrap(banc.getState, banc.setState, defenseur, bt, 0);
+    applyBladeTrap(banc.getState, banc.setState, defenseur, bt, STUPEFIANT);
     poser(8);
     expect(brisee(lame), 'la sauvegarde a manqué : la lame casse').toBe(true);
     expect(tientEncore()).toBe(false);
@@ -909,7 +911,7 @@ describe('désarmé de sa SEULE arme : l’ennemi frappe ensuite aux Mains nues'
     const brute = mk('ennemi', 'brute', { weapons: [lame], pos: { x: 1, y: 0 } });
     const cible = mk('heros', 'cible', { pos: { x: 0, y: 0 } });
     setBattle([brute, cible], [cible]);
-    applyBladeTrap(banc.getState, banc.setState, cible, { attackerId: 'brute', weaponUid: 'lame-e', defSL: 0, attackerSL: 0, mode: { regime: 'opposeDeForce' } }, 2);
+    applyBladeTrap(banc.getState, banc.setState, cible, { attackerId: 'brute', weaponUid: 'lame-e', mode: { regime: 'opposeDeForce' } }, 2);
     expect(faitsDe(entreesLues()).filter((f) => f.genre === 'objet').map((f) => f.issue), 'l’étape et le journal disent la lame lâchée').toEqual(['lachee', 'lachee']);
     expect(brisee(lame), 'la lame a quitté les mains').toBe(true);
     const coup = resolveAttack(banc.getState, brute, cible, firedWeapon(findTrappingById, banc.getState().scene, brute, cible, undefined, banc.getState().battle?.combatants));
@@ -946,7 +948,7 @@ describe('héros désarmé par Piège-lame : la lame quitte tous les sets et tom
     recomputeLoadout(heros);
     const piegeur = mk('ennemi', 'piegeur', { pos: { x: 0, y: 0 } });
     setBattle([heros, piegeur], [heros]);
-    applyBladeTrap(banc.getState, banc.setState, piegeur, { attackerId: 'bretteur', weaponUid: 'lame-h', defSL: 0, attackerSL: 0, mode: { regime: 'opposeDeForce' } }, 2);
+    applyBladeTrap(banc.getState, banc.setState, piegeur, { attackerId: 'bretteur', weaponUid: 'lame-h', mode: { regime: 'opposeDeForce' } }, 2);
     expect(faitsDe(entreesLues()).filter((f) => f.genre === 'objet').map((f) => f.issue), 'l’étape et le journal disent la lame lâchée').toEqual(['lachee', 'lachee']);
     expect(heros.loadouts!.map((lo) => lo.main)).toEqual([undefined, undefined]);
     heros.activeLoadoutId = 'l2';

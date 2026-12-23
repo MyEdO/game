@@ -205,7 +205,7 @@ Votre grand secret est indissociable de votre Personnage, mais vous pouvez en ch
 
 - <sup>0</sup> **Grand secret :** vous êtes un pacifiste convaincu et vous détestez toute forme de violence. Vous essayez toujours d'éviter les combats, que ce soit par de belles pa- roles ou une bourse bien remplie. En cas de confrontation, vous allez vous dé- fendre et protéger les innocents à proximité, sans jamais attaquer. <sup>0</sup> Vous appartenez à un ordre ranaldien du nom de la Confrérie. Vous haïssez les
 - marchands cupides. Vous essayez toujours de déjouer leurs projets, de préférence
-- de manière humiliante. 0 Si l'alcool et les autres stimulants ne représentent pas un problème particulier, il vous est tout simplement impossible de résister à l'appel des confiseries. Si vous ne
+- de manière humiliante. • Si l'alcool et les autres stimulants ne représentent pas un problème particulier, il vous est tout simplement impossible de résister à l'appel des confiseries. Si vous ne
 - pouvez pas en acheter, vous allez tenter d'en voler. <sup>0</sup> Vos pigments de peinture favoris sont tous enrichis par un additif bien spécifique : le sang de halfling. Vous devez en ajouter régulièrement de petites quantités pour
 - éviter que le matériel ne devienne inutilisable. <sup>0</sup> Vous avez fui Tahme après avoir été accusé d'un crime assez grave pour que des chasseurs de primes soient à vos trousses. Qu'avez-vous donc fait à ce marchand ? HISTORIQUE Ou peut-être êtes-vous innocent ?
 
@@ -370,7 +370,7 @@ Jorunn est originaire de la forteresse naine de Karak Ziflin, dans les Montagnes
 
 Votre grand secret est indissociable de votre Personnage, mais vous pouvez en choisir d'autres. Vous commencez avec 1d10 pistoles d'argent en plus par secret supplémentaire choisi.
 
-- 0 **Grand secret :** vous cachez une terrible maladie. Une partie de votre corps s'est transformée en pierre. D'abord de petite taille, cette excroissance s'étend peu à peu
+- **Grand secret :** vous cachez une terrible maladie. Une partie de votre corps s'est transformée en pierre. D'abord de petite taille, cette excroissance s'étend peu à peu
 - et on trouve des traces de structures cristallines dans votre sang. <sup>0</sup> Vous profitez régulièrement des sigmarites les plus pieux, car vous savez que leur
 - religion leur impose de vous aider. <sup>0</sup> Vous détestez les brutes de toutes sortes et vous nourrissez une haine toute par- ticulière pour les répurgateurs. Vous cherchez à leur nuire par tous les moyens
 - possibles. <sup>0</sup> Malgré toutes vos belles paroles, vous n'avez aucune hésitation à vendre des poi- sons mortels à des clients louches, pourvu qu'ils paient bien. <sup>0</sup> Contrairement à la plupart des nains, vous adorez les chevaux... Ils ont très bon
@@ -513,7 +513,7 @@ Votre grand secret est indissociable de votre Personnage, mais vous pouvez en ch
 
 - <sup>0</sup> **Grand secret :** vous n'avez fait part de votre théorie à personne, mais vous pensez que ce monde est définitivement condamné. Cette perspective vous emplit d'une
 - angoisse parfois insoutenable. Vous obtenez le Symptôme *Malaise* pendant 1d10 heures à chaque échec à un Test dérivé de votre Force Mentale. <sup>0</sup> Vous prenez toujours le temps d'apprécier de belles œuvres d'art, et vous n'hésite- rez pas à vous infiltrer dans un musée fermé ou le palais d'un noble pour satisfaire
-- ce désir. 0 Vous respectez Kurnous, mais vous vénérez aussi Anath Raema, la déesse elfe de la chasse sauvage. Vous sacrifiez une proie glorieuse sur trois à la grande chasseresse
+- ce désir. • Vous respectez Kurnous, mais vous vénérez aussi Anath Raema, la déesse elfe de la chasse sauvage. Vous sacrifiez une proie glorieuse sur trois à la grande chasseresse
 - au cours d'un rituel sanglant. <sup>0</sup> Les rapaces sont votre animal fétiche et vous refusez qu'on leur fasse du mal en votre présence. Vous méprisez les fauconniers et vous cherchez toujours à libérer leurs oiseaux.
 - <sup>0</sup> La crédulité des hommes est irrésistible. Vous mentez systématiquement et ou- vertement aux humains que vous ne connaissez pas, même si cela risque de se retourner ensuite contre vous.
 
@@ -988,8 +988,8 @@ Votre grand secret est indissociable de votre Personnage, mais vous pouvez en ch
 - <sup>0</sup> **Grand secret :** la noblesse a été une source de problèmes sans fin pour votre fa- mille. Vous faites de votre mieux pour le cacher, mais la vérité est que vous ne
 - supportez plus cette classe sociale. Vous avez Animosité (Nobles). <sup>0</sup> Vous vénérez ouvertement un ancien avatar de Rhya, et vous êtes absolument
 - persuadée que Sigmar n'est pas un dieu. <sup>0</sup> Vous craignez d'utiliser de la magie destructrice, pas parce qu'elle vous paraît ré- pugnante ou immorale, mais parce que lorsque vous en faites, vous trouvez cela merveilleux.
-- 0 Vous compatissez avec les malheurs des mutants dans l'Empire, et vous tentez de les aider discrètement à condition qu'ils ne vénèrent pas les Puissances de la Ruine.
-- 0 Vous désirez apprendre le secret de l'invocation d'une bête des marais, mais le Collège de Jade est avare en informations sur ce sujet. Avec une telle créature, vous pourriez prendre votre revanche sur nombre de détracteurs à Altdorf.
+- Vous compatissez avec les malheurs des mutants dans l'Empire, et vous tentez de les aider discrètement à condition qu'ils ne vénèrent pas les Puissances de la Ruine.
+- Vous désirez apprendre le secret de l'invocation d'une bête des marais, mais le Collège de Jade est avare en informations sur ce sujet. Avec une telle créature, vous pourriez prendre votre revanche sur nombre de détracteurs à Altdorf.
 
 |  | NOTES |
 |--|-------|

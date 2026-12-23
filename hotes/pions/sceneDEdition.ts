@@ -4,7 +4,7 @@ import { diamondPath, screenToTileF, type Dims } from '../../src/geometry/iso';
 import type { DessinsDeLHote } from '../kit/elements';
 import { brancherLePointeur, monterLeZoom, planDeLEditeur } from './surfaceDEdition';
 import { monterLePlanDeScene } from './planDeScene';
-import { BORNES_DU_ZOOM, ouvertureDuPlateau } from './ecranDeCombat';
+import { bornesDuZoom, ouvertureDuPlateau } from './ecranDeCombat';
 import { pionPose } from './fondDeGroupe';
 import { dessinerLePlateau, placeDuPion, poserALEchelle, type Plateau } from './plateau';
 
@@ -155,7 +155,7 @@ export function monterLaSceneDEdition(surface: HTMLElement, dessins: DessinsDeLH
     const { pied, pieds } = plateau;
     const plan = planDeLEditeur();
     const coins = [pied(0, 0, 1), pied(w - 1, 0, 1), pied(0, h - 1, 1), pied(w - 1, h - 1, 1)];
-    const { emprise, k } = pieds.length ? ouvertureDuPlateau(pieds, plan, BORNES_DU_ZOOM) : ouvertureDuPlateau(coins, plan, bornes);
+    const { emprise, k } = pieds.length ? ouvertureDuPlateau(pieds, plan, bornesDuZoom(plateau.recul)) : ouvertureDuPlateau(coins, plan, bornes);
     const echelle = zoom.cadrer(k);
     champ.scrollLeft = champ.clientWidth + (emprise.x + emprise.largeur / 2 - boite.x) * echelle - plan.x - plan.largeur / 2;
     champ.scrollTop = champ.clientHeight + (emprise.y + emprise.hauteur / 2 - boite.y) * echelle - plan.y - plan.hauteur / 2;

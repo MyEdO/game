@@ -68,7 +68,7 @@ func _recetter_les_armes(element: Dictionary) -> void:
 			_verifier(embleme != null and embleme.get_width() == 24, "%s : l'emblème %s ne se trace pas à 24 px" % [p.id, p.embleme])
 		if p.has("tenant"):
 			tenus += 1
-			_verifier(teintes.has(p.tenant), "%s : la teinte de son tenant %s n'est pas une teinte de la carte" % [p.id, p.tenant])
+			_verifier(teintes.has(p.tenant) or p.tenant.is_valid_html_color(), "%s : la teinte de son tenant %s n'est ni une couleur ni une teinte de la carte" % [p.id, p.tenant])
 	_verifier(armes > 0 and tenus > 0, "des armes et des lieux tenus : %d emblèmes, %d tenants" % [armes, tenus])
 	print("[marques-de-la-carte] %d emblèmes de lieu, %d lieux tenus" % [armes, tenus])
 

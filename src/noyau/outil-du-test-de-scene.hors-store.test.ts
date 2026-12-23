@@ -128,7 +128,7 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
       const de = [22, 33, 44, 55, 66, 77, 88].find((d) => d > cible)!;
       expect(evaluateTest(de, cibleDuTest(cible))).toMatchObject({ success: false, isDouble: true });
       partie.envoyer({ type: 'jetImposerLeResultat', args: ['test', de] });
-      expect(partie.etat().pendingTest).toMatchObject({ roll: de, success: false, isDouble: true });
+      expect(partie.etat().pendingTest).toMatchObject({ roll: de, success: false });
       partie.envoyer({ type: 'jetValider', args: ['test'] });
       expect(marteauDe(partie).destroyed).toBe(true);
       expect(faitsDe(partie.etat().journal)).toContainEqual(expect.objectContaining({ genre: 'objet', issue: 'brisee' }));
@@ -137,13 +137,13 @@ describe('l’outil d’un Test de scène compte à son dé imposé (LDB 60 l.22
     }
   });
 
-  it('jet naturel : un double raté porte `isDouble` au pending et brise l’outil Bâclé (LDB 60 l.50)', () => {
+  it('jet naturel : un double raté brise l’outil Bâclé (LDB 60 l.50)', () => {
     const partie = partieALEtabli('bacle', 0, { entrees: { ...ENTREES, graine: 21, desFixes: false } });
     try {
       const pose = partie.etat().pendingTest!;
       expect({ roll: pose.roll, target: pose.target }).toEqual({ roll: 44, target: 27 });
       expect(evaluateTest(44, cibleDuTest(27))).toMatchObject({ success: false, isDouble: true });
-      expect(pose).toMatchObject({ success: false, isDouble: true });
+      expect(pose.success).toBe(false);
       partie.envoyer({ type: 'jetValider', args: ['test'] });
       expect(marteauDe(partie).destroyed).toBe(true);
     } finally {

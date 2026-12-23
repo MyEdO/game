@@ -29,6 +29,7 @@ import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
 import type { Id } from '../data/schemas/grammaire/ref';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const PERIODE = 60;
 const PLAN = 'plan-tenue';
@@ -48,7 +49,7 @@ const CHARRETTE = 'pos-charrette';
 const NAVIRE = 'pos-navire';
 const possessions = (membre: string): Possession[] => [
   { uid: CHARRETTE, ownerId: 'g1', nature: 'vehicule', vehicleId: 'charrette-de-test', location: { kind: 'avec-son-proprietaire' }, items: [] },
-  { uid: NAVIRE, ownerId: membre, nature: 'navire', vehicleId: 'navire-de-test', naval: { morale: { score: 0, factors: [], lastMoraleWeek: 0 } }, location: { kind: 'avec-son-proprietaire' }, items: [] },
+  { uid: NAVIRE, ownerId: membre, nature: 'navire', vehicleId: 'navire-de-test', jauges: moralDeTest({ score: 0 }), location: { kind: 'avec-son-proprietaire' }, items: [] },
 ];
 
 /** Le banc où « g1 » est au groupe avec sa charrette et où la compagnie « Bande », pilotée par le profil `pillards`, a

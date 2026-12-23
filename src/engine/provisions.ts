@@ -18,7 +18,9 @@ import { itemCapability } from './capabilities';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { loseWounds, reconcilierLesBlessures } from './conditions';
+import { isOutOfAction, loseWounds, reconcilierLesBlessures } from './conditions';
+import { valeurSansTirage } from './formule';
+import type { OpPassive } from './ops';
 import { perdreLaBase } from './perteDeBase';
 import { fateSaveOrDie } from './fortune';
 import { chuteSansCritique, deDePrivation, degatsDePrivation, penaliteDEchec } from './passifsDePrivation';
@@ -30,7 +32,7 @@ import type { PorteurDeMaladies } from './disease';
 import { t } from '../i18n';
 import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { passiveMods } from './trauma';
-import { contexteDeNaissanceDObjet, isRation, itemFromGive, recevoirLObjet, retirerLesUnites, unitesDeLObjet } from './items';
+import { contexteDeNaissanceDObjet, isRation, itemFromGive, recevoirLObjet, retirerLesUnites, unitesDeLObjet, unitesDuTrapping } from './items';
 import type { FabriqueDId } from './fabriqueDId';
 import { entreeDeFait, faitDePossession, faitDePrivation, objetPossede, type Applique } from './faits';
 
@@ -87,7 +89,7 @@ export function donnerLesRations(membres: readonly Combatant[], n: number, idNeu
     recevoirLObjet(h, ration, cat);
     recues.set(h, [...(recues.get(h) ?? []), ration]);
   }
-  return [...recues].map(([h, rations]) => entreeDeFait(h, faitDePossession(h, objetPossede(rations[0]), rations.reduce((u, r) => u + unitesDeLObjet(r), 0)), source));
+  return [...recues].map(([h, rations]) => entreeDeFait(h, faitDePossession(h, objetPossede(rations[0], cat), rations.reduce((u, r) => u + unitesDeLObjet(r), 0)), source));
 }
 
 /** Sans provisions depuis ≥ 1 jour → pas de récupération naturelle (PB/Exténué), LDB 18 l.338. */
@@ -125,6 +127,28 @@ export function nourrirParLeFourrage(membres: readonly Combatant[], cat: Catalog
  *  LDB 18 l.338 ; valeur maison `animal-neglige` (`stakes.json`) */
 export function jourSansSoins(c: Combatant): void {
   c.hunger = { days: (c.hunger?.days ?? 0) + 1, tests: 0, failures: 0 };
+}
+
+/** L'op passive d'un Talent qui nourrit son porteur et les siens. */
+export type OpDeSubsistance = Extract<OpPassive, { op: 'nourrirLesSiens' }>;
+
+/** Ceux de `bouches` que nourrissent ce jour-là les porteurs valides (`isOutOfAction`) de `nourrirLesSiens` parmi `membres`, là où
+ *  `permise` admet l'op, un de ses outils au sac du porteur (`unitesDuTrapping`) : l'id de chacun et le porteur qui le
+ *  nourrit. Un porteur se nourrit, puis `autres` personnes par niveau de son Talent, celles qui ont le moins de vivres
+ *  d'abord (`joursDeVivres`) ; qui a déjà mangé (`coveredDay`) ou ne connaît pas la faim ne prend aucune place.
+ *  LDB 10 l.864, l.915 ; CRB 021 l.270, l.324 */
+export function nourrisParLesSiens(membres: readonly Combatant[], bouches: readonly Combatant[], permise: (op: OpDeSubsistance) => boolean, cat: Catalogue): Map<string, Combatant> {
+  const sources = membres.filter((c) => !isOutOfAction(c, cat)).flatMap((porteur) => {
+    const ops = passiveMods(porteur, cat).flatMap(({ op }) => (op.op === 'nourrirLesSiens' && permise(op) && op.outils.some((id) => unitesDuTrapping([porteur], id)) ? [op] : []));
+    return ops.length ? [{ porteur, autres: ops.reduce((n, op) => n + valeurSansTirage(op.autres, porteur, cat), 0) }] : [];
+  });
+  const nourris = new Map<string, Combatant>();
+  if (!sources.length) return nourris;
+  const affames = bouches.filter((c) => !c.dead && !hasActiveFlag(c, 'noHunger') && !c.hunger?.coveredDay);
+  for (const { porteur } of sources) if (affames.includes(porteur)) nourris.set(porteur.id, porteur);
+  const reste = affames.filter((c) => !nourris.has(c.id)).sort((a, b) => joursDeVivres(a, cat) - joursDeVivres(b, cat));
+  for (const { porteur, autres } of sources) for (const c of reste.splice(0, autres)) nourris.set(c.id, porteur);
+  return nourris;
 }
 
 export interface FoodUpkeepResult {
@@ -223,7 +247,8 @@ export const testDeFaimHorsDesJours = (c: Combatant, base: number, cat: Catalogu
  *  vivre qui a nourri (`RepasDuJour`), ou `null` sans rien prendre s'il n'y en a pas assez. */
 export type GardeManger = (besoin: number, a: Applique) => RepasDuJour | null;
 
-/** Les vivres assurés pour l'aventure (`vivresAssures`) : un repas chaque jour, sans rien prendre. Lustria 88 l.68 */
+/** Les vivres assurés pour l'aventure (`vivresAssures`) ou pris ce jour-là par un des siens (`nourrisParLesSiens`) : un
+ *  repas, sans rien prendre. Lustria 88 l.68 ; LDB 10 l.864, l.915 */
 export const vivresDuGroupe: GardeManger = () => 'repas';
 
 /** Le sac du héros : ses objets `isRations`, dans l'ordre de l'inventaire. LDB 66 l.20 */

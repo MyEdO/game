@@ -5,9 +5,26 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
-  newDraft, withSpecies, withCareer, avecLeJetDeCarriere, rerollDraftChars, gainDuProchainJet, gainDeLaMethode,
-  repartition, bornesDuCompteur, withCompteur, valeurDuCompteur, etapeDeRang, stepIds, refusDuSousEcran, speciesSkillTier,
-  speciesSkillRefs, withSpeciesSkillTier, careerSkillEntries, careerCharKeys, validateStep,
+  newDraft,
+  withSpecies,
+  withCareer,
+  avecLeJetDeCarriere,
+  caracteristiquesARelancer,
+  gainDuProchainJet,
+  gainDeLaMethode,
+  repartition,
+  bornesDuCompteur,
+  withCompteur,
+  valeurDuCompteur,
+  etapeDeRang,
+  stepIds,
+  speciesSkillTier,
+  speciesSkillRefs,
+  withSpeciesSkillTier,
+  careerSkillEntries,
+  careerCharKeys,
+  validateStep,
+  refusDuSousEcran,
 } from './brouillon';
 import { memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { avecLesFaces, brouillonAuxJets } from './remplir.testkit';
@@ -74,7 +91,7 @@ describe('PX offerts par les gestes de l’assistant', () => {
     expect(gainDeLaMethode(d, 'tire', cat)).toEqual({ px: 50 });
     expect(gainDeLaMethode(d, 'reassigne', cat)).toEqual({ px: 25 });
     expect(gainDeLaMethode(d, 'repartition', cat)).toEqual({});
-    expect(gainDeLaMethode(rerollDraftChars(d), 'tire', cat)).toEqual({});
+    expect(gainDeLaMethode(caracteristiquesARelancer(d), 'tire', cat)).toEqual({});
   });
 });
 

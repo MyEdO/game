@@ -8,6 +8,7 @@
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { semainesCompletes } from '../engine/clock';
 import { gagesHebdo } from '../engine/gages';
+import { actorStatus } from '../engine/social';
 import { entreeDeFait, faitDArgent, faitDeGages } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { fromBrass, toBrass } from '../engine/money';
@@ -46,7 +47,7 @@ export function reglerLesGages(get: Get, set: Set, jour: number): EntreeDuJourna
     const gages = place?.heros.gages;
     if (!place || !gages || place.heros.dead || semaine <= gages.payeeJusqua) continue;
     const semaines = semaine - gages.payeeJusqua + (gages.dangereuse ? 1 : 0);
-    const montant = fromBrass(toBrass(gagesHebdo(place.heros, get().catalogue)) * semaines);
+    const montant = fromBrass(toBrass(gagesHebdo(actorStatus(place.heros, get().catalogue), get().catalogue)) * semaines);
     const debits = payerUnHerosDeLaCompagnie(get, set, compagnieDeLaPlace(get(), place), id, montant, 'gages');
     if (!debits) {
       const origine = gages.detacheDe;

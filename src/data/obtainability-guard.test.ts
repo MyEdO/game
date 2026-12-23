@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import { computeObtainability } from '../../scripts/data/lib/obtainabilityGraph';
+import { lignesDeTest } from './carriereDeTest.testkit';
+import { poserLeDataset } from './datasetDeTest.testkit';
+import { idDeFixture } from './idDeFixture.testkit';
 
 /**
  * Garde-fou « obtenabilité réelle » (#321 lentille 1, cliquet baseline patron `scripts/guards/lib/`) :
@@ -54,6 +57,16 @@ import { computeObtainability } from '../../scripts/data/lib/obtainabilityGraph'
  */
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const BASELINE = { talents: 0, spells: 0 };
+
+describe('chemins d’obtention d’un niveau alternatif', () => {
+  const { etude, autre, variante, livre } = lignesDeTest();
+  const talent = idDeFixture('talent', 'talent-de-variante');
+  poserLeDataset('careerLevels', (vivants) => [...vivants, ...livre['careerLevels.json'].map((n) => (n.id === variante ? { ...n, talents: [{ id: talent }] } : n))]);
+
+  it('le Talent s’obtient au rang remplacé de chaque carrière', () => {
+    expect([...computeObtainability(ROOT, []).talentSources.get(talent)!]).toEqual([`carriere:${etude}#2`, `carriere:${autre}#2`]);
+  });
+});
 
 describe('garde-fou obtenabilité réelle (talents/sorts jamais obtenables)', () => {
   it('le compte de Talents JAMAIS-obtenables ne dépasse pas la baseline gelée', () => {

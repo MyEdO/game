@@ -25,7 +25,7 @@ import { setDesFixes } from '../engine/fixedDie';
 import { stacks, projeterLesEtats } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
-import { pratiquer } from './interlude.testkit';
+import { outiller, pratiquer } from './interlude.testkit';
 import { depenserDesActivites, jouerLOpDIntermede } from './opsDIntermede';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { entreeDeCompte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
@@ -105,6 +105,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     // Activité […] vous permet d'effectuer un lancer pour votre Test étendu ».
     const h = hero();
     h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 });
+    outiller(h);
     const itl0 = banc.getState().interlude!;
     itl0.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl0, modificateurs: undefined } });
@@ -169,7 +170,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const generic = evaluateTest(pa.roll!, cibleDuTest(effTarget));
     expect(generic.sl).toBeLessThan(0);
     // Le DR du Round est celui du Test, ses modificateurs propres compris (`withCastTestDRMods`). LDB 46 l.150
-    expect(pa.sl).toBe(withCastTestDRMods(hero(), 'focalisation', generic, { spell: findSpellById('graver-une-pierre-d-ogham')! }).sl);
+    expect(pa.sl).toBe(withCastTestDRMods(hero(), 'focalisation', generic, { spell: findSpellById('graver-une-pierre-d-ogham')!, env: {} }).sl);
     // Round partiel : force 10 DR (déterminisme du cumul testé côté moteur, comme l'Artisanat ci-dessus).
     // ⚠ 10 puis 20 DR forcés ci-dessous EXERCENT le cumul (`extendedTestStep`) — ce ne sont PAS des DR
     // représentatifs d'un Round réel (`resolveFocus` mesure ~1,39 DR de moyenne) : cette trajectoire de

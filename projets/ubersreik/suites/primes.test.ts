@@ -25,7 +25,7 @@ const issues = (o: PartieAuGroupe) => o.partie.etat().faitsDuTour.flatMap(({ fai
 const tenueParLeJoueur = ({ pilotage: _ia, ...c }: Compagnie): Compagnie => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, lieu: null })) });
 
 /** La partie où un voyou du Baron, au poste pour un délit Grave, s'en échappe au premier jour : hors la loi, il est affiché
- *  à la Marktplatz (`evasion`) ; les chasseurs de primes sont au joueur, si `parLeJoueur`. */
+ *  à la Marktplatz (`evasion`) ; les chasseurs de primes sont au joueur, si `parLeJoueur`, sinon seuls en jeu avec sa bande. */
 function unRecherche(parLeJoueur: boolean): { o: PartieAuGroupe; cible: string; chasseurs: string } {
   const neuve = ouvrir(1);
   const chasseurs = compagnieDe(neuve, 'chasseurs-de-primes').id;
@@ -34,7 +34,8 @@ function unRecherche(parLeJoueur: boolean): { o: PartieAuGroupe; cible: string; 
   const { gameTime, scheduledEffects } = save.data;
   const bande = save.data.compagnies!.find((c) => c.faction === 'gangs-du-baron')!;
   const [{ heros }, ...reserve] = bande.reserve;
-  save.data.compagnies = save.data.compagnies!.map((c) => {
+  const enScene = new Set([save.data.compagnieDuGroupe, chasseurs, bande.id]);
+  save.data.compagnies = save.data.compagnies!.filter((c) => parLeJoueur || enScene.has(c.id)).map((c) => {
     const sienne = c.id === bande.id ? { ...c, reserve } : c;
     return parLeJoueur && (c.id === chasseurs || c.id === bande.id) ? tenueParLeJoueur(sienne) : sienne;
   });
@@ -64,9 +65,9 @@ function marcher(o: PartieAuGroupe, id: string, vers: string): void {
   }
 }
 
-/** La partie `save` où les chasseurs de primes sont au joueur. */
+/** La partie réduite à la ville (`enVille`) où les chasseurs de primes sont au joueur. */
 function auJoueur(): { o: PartieAuGroupe; chasseurs: string } {
-  const neuve = ouvrir(1);
+  const neuve = enVille();
   const chasseurs = compagnieDe(neuve, 'chasseurs-de-primes').id;
   const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, DATE))) as SaveGame;
   neuve.partie.fermer();
@@ -85,6 +86,14 @@ function enVille(): PartieAuGroupe {
   const quartiers = new Set<string>(places.map((p) => p.id));
   save.data.worldMap = { ...carte, places, routes: carte.routes.filter((r) => quartiers.has(r.a.id) && quartiers.has(r.b.id)), regions: carte.regions!.filter((r) => r.plan || !r.parent) };
   save.data.compagnies = save.data.compagnies!.filter((c) => !c.position || quartiers.has(c.position.lieu));
+  return recharger(save);
+}
+/** La partie `o`, où aucun recherché n'est noble : un noble est relâché sans prison. DSLF 085 l.5-11 */
+function sansNoble(o: PartieAuGroupe): PartieAuGroupe {
+  const save = JSON.parse(exporterLaSauvegarde(sauver(o, DATE))) as SaveGame;
+  o.partie.fermer();
+  save.data.compagnies = save.data.compagnies!.map((c) => (c.faction !== 'recherches' ? c
+    : { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, talents: m.heros.talents?.filter((x) => x.talentId !== 'noblesse') } })) }));
   return recharger(save);
 }
 const LA_TRAQUE_REUSSIT = { ...LA_SOMMATION_REUSSIT, ragot: 1, perception: 1, pistage: 1 };
@@ -136,9 +145,9 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
   }, 240_000);
 
   it('le joueur traîne au tribunal, prend l’avis d’un recherché caché, se renseigne, le débusque et le livre ; sa compagnie sort du jeu', () => {
-    const { o, chasseurs } = auJoueur();
+    const { o: neuve, chasseurs } = auJoueur();
+    let o = neuve;
     try {
-      poserLesDes(LA_TRAQUE_REUSSIT);
       marcher(o, chasseurs, 'marktplatz');
       const { gameTime } = o.partie.etat();
       expect(refusDeLOffreDuService(o.partie.etat(), TRIBUNAL, 'trainer-au-tribunal', chasseurs as never)).toBeNull();
@@ -146,6 +155,8 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       expect([o.partie.etat().gameTime, o.partie.etat().tourDeCampagne!.ordres[chasseurs as never]], 'le tour pris, l’horloge commune en place').toEqual([gameTime, { verbe: 'tenir', occupee: true }]);
       expect(refusDeLOffreDuService(o.partie.etat(), TRIBUNAL, 'trainer-au-tribunal', chasseurs as never), 'une prise par tour').toMatchObject({ motif: 'compagnieOccupee' });
       jouerLeTour(o);
+      o = sansNoble(o);
+      poserLesDes(LA_TRAQUE_REUSSIT);
       const [recherche] = recherchesDe(o);
       expect(recherche).toMatchObject({ cachee: true });
       const cible = recherche.reserve[0].heros.id;

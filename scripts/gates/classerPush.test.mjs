@@ -26,6 +26,8 @@ import {
   conditionDeSaut,
   conditionDeSautDe,
   DOSSIERS_HORS_DE_SRC,
+  arbreDeLaTete,
+  gatesDeLaTete,
   gatesSautables,
   gatesSautees,
   zoneDuDiff,
@@ -80,21 +82,24 @@ const gates = gatesDeCi({ cwd: RACINE })
 
 const sautables = gatesSautables({ gates, ecritLu: ECRIT_LU })
 
+/** Les gates de la file que la tête d'une PR a déjà jouées (#5041). */
+const deLaTete = gatesDeLaTete({ cwd: RACINE })
+
 test('chaque gate porte la condition de saut SSI un push peut la sauter, et aucune ne lit `produit`', () => {
   const ecarts = []
   for (const { nom, si } of gates) {
     const conditionnee = (si ?? '').includes(conditionDeSaut(nom))
-    const sautable = sautables.has(nom) || ECRIT_LU[nom]?.zones !== undefined
+    const sautable = sautables.has(nom) || ECRIT_LU[nom]?.zones !== undefined || deLaTete.has(nom)
     if ((si ?? '').includes(CONDITION_PRODUIT))
       ecarts.push(`${nom} : lit \`produit\` dans son \`if\` ; une gate saute par « ${conditionDeSaut(nom)} »`)
     if (sautable && !conditionnee)
       ecarts.push(
-        `${nom} : un push peut ne rien toucher de ce qu'elle lit (${JSON.stringify(ECRIT_LU[nom]?.lit)}) mais elle joue toujours — ` +
+        `${nom} : un push peut ne rien toucher de ce qu'elle lit (${JSON.stringify(ECRIT_LU[nom]?.lit)}), ou la tête de la PR l’a déjà jouée, mais elle joue toujours — ` +
           `un coût payé pour rien ; ajoute « ${conditionDeSaut(nom)} » à son \`if\` dans ci.yml`,
       )
     if (!sautable && conditionnee)
       ecarts.push(
-        `${nom} : LIT un chemin documentaire (${JSON.stringify(ECRIT_LU[nom]?.lit)}) et ne déclare aucune \`zones\`, mais porte ` +
+        `${nom} : LIT un chemin documentaire (${JSON.stringify(ECRIT_LU[nom]?.lit)}) et ne déclare aucune \`zones\`, la tête d’une PR ne la joue pas, mais elle porte ` +
           'la condition de saut — retire-la de son `if` dans ci.yml',
       )
   }
@@ -125,6 +130,40 @@ for (const [cas, fichiers, attendues] of [
 
 test('gatesSautees — sur un push documentaire, les gates sautées sont les sautables de `ci.yml`', () => {
   assert.deepEqual(gatesSautees(['.claude/memory/x.md'], { gates, ecritLu: ECRIT_LU }), sautables)
+})
+
+test('gatesDeLaTete — les gates nommées du job de branche et la suite, toutes de la file sauf `raw:reconcile`, que `docs:build` y joue', () => {
+  assert.deepEqual([...deLaTete].sort(), ['deps:unused', 'livraison:plage', 'raw:check-code-refs', 'raw:reconcile', 'test', 'test:corpus', 'test:raw', 'typecheck'])
+  assert.deepEqual([...deLaTete].filter((nom) => !gates.some((g) => g.nom === nom)), ['raw:reconcile'])
+})
+
+test('arbreDeLaTete — un commit de file à l’arbre de la tête de la PR, et lui seul (#5041)', () => {
+  const { racine, git } = depotJetable()
+  const fusion = (base, tete) => {
+    git(['checkout', '-q', '--detach', base])
+    git(['merge', '-q', '--no-ff', '--no-edit', tete])
+    return git(['rev-parse', 'HEAD'])
+  }
+  const pose = (fichier) => {
+    ecrire(racine, fichier, 'x\n')
+    git(['add', fichier])
+    git(['commit', '-q', '-m', fichier])
+    return git(['rev-parse', 'HEAD'])
+  }
+  try {
+    const base = git(['rev-parse', 'HEAD'])
+    const tete = pose('src/a.ts')
+    git(['checkout', '-q', '--detach', base])
+    const avancee = pose('src/b.ts')
+    const juge = (de, sha) => arbreDeLaTete({ base: de, sha, cwd: racine })
+    const aJour = fusion(base, tete)
+    assert.equal(juge(base, aJour), true)
+    assert.equal(juge('', aJour), false, 'hors de la file (`base_sha` vide)')
+    assert.equal(juge(base, tete), false, 'un commit sans second parent')
+    assert.equal(juge(avancee, fusion(avancee, tete)), false, 'la base a avancé sous la PR : l’arbre est neuf')
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
 })
 
 test('les entrées des rendus docs et du routage corpus couvrent les deux classes de push', () => {
@@ -169,13 +208,14 @@ test('le mur et la garde d’un mod jouent sur un push qui ne touche qu’un mod
 // ci.yml : seule une gate qui SUIT l'écrivain lit ce qu'il aurait écrit.
 test('aucune gate sautée n’écrit ce que lit une gate de son job qui joue après elle', () => {
   const ecarts = []
-  for (const fichiers of [...DOSSIERS_HORS_DE_SRC.map((d) => [`${d}zz.ts`]), ['.claude/memory/x.md']]) {
-    const sautees = gatesSautees(fichiers, { gates, ecritLu: ECRIT_LU })
+  const cas = [...DOSSIERS_HORS_DE_SRC.map((d) => [`${d}zz.ts`]), ['.claude/memory/x.md']]
+    .map((fichiers) => [fichiers[0], gatesSautees(fichiers, { gates, ecritLu: ECRIT_LU })])
+  for (const [quoi, sautees] of [...cas, ['le même arbre que la tête', deLaTete]]) {
     for (const ecrivain of gates.filter((g) => sautees.has(g.nom)))
       for (const lecteur of gates.filter((g, i) => i > gates.indexOf(ecrivain) && g.job === ecrivain.job && !sautees.has(g.nom)))
         for (const chemin of Object.keys(ECRIT_LU[ecrivain.nom].ecritFerme ?? {}))
           if ((ECRIT_LU[lecteur.nom].lit ?? []).some((lu) => lu.startsWith(chemin) || chemin.startsWith(lu)))
-            ecarts.push(`${fichiers[0]} : ${ecrivain.nom} saute mais écrit ${chemin}, que lit ${lecteur.nom}, qui joue (job ${ecrivain.job})`)
+            ecarts.push(`${quoi} : ${ecrivain.nom} saute mais écrit ${chemin}, que lit ${lecteur.nom}, qui joue (job ${ecrivain.job})`)
   }
   assert.deepEqual(ecarts, [])
 })

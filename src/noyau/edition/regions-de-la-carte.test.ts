@@ -84,6 +84,13 @@ describe('les régions de la carte à l’éditeur (MyEdO/game#5490)', () => {
     ]);
   });
 
+  it('poser le chef-lieu de la région retire son tenant, et poser son tenant retire son chef-lieu (MyEdO/game#7563)', () => {
+    const aChefLieu = jouer(POSEE, valeur('region', 'region-1', ['chefLieu'], { id: 'x' }));
+    const tenue = (s: SessionDEdition) => (({ tenant, chefLieu }) => ({ tenant, chefLieu }))(carte(s).regions![1]);
+    expect(tenue(aChefLieu)).toEqual({ tenant: undefined, chefLieu: { id: 'x' } });
+    expect(tenue(jouer(aChefLieu, valeur('region', 'region-1', ['tenant'], { faction: { id: GUILDE } })))).toEqual({ tenant: { faction: { id: GUILDE } }, chefLieu: undefined });
+  });
+
   it('la parente d’une région se choisit parmi les régions de la carte qu’elle ne contient pas : ni elle-même, ni ses sous-régions', () => {
     const parentes = (id: string) => choixDuChamp('region', carte(POSEE).regions!.find((r) => r.id === id)!, ['parent'], cadreDeLaSession(POSEE))!.map((c) => c.valeur);
     expect([parentes('region-0'), parentes('region-1')]).toEqual([[], [{ id: 'region-0' }]]);

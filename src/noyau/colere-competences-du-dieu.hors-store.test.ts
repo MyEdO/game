@@ -16,7 +16,7 @@ import { groupeDeScenario, herosDeScenario } from '../scenes/test-scenarios/_her
 import { ouvrirAuMonument, prierSousLaColere } from './colere.testkit';
 import { resetDesFixes } from '../engine/fixedDie';
 import type { EntreeDuJournal } from '../engine/journal';
-import { miscastRowSource, miscastTableId } from '../engine/miscast';
+import { miscastRowSource } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { applyOps } from '../engine/ops';
 import { priestCult } from '../engine/magic';
@@ -58,7 +58,7 @@ function subirLaColere(p: Combatant, peche: number, de: number, rng: RNG, cat: C
   const m = tirerAuDe('colere', de, cat, { peche });
   const lignes = applyOps(p, m.ops, {
     auteurId: null, idNeuf: idsDeTest, rng, now: MAINTENANT, catalogue: cat,
-    source: miscastRowSource(miscastTableId('colere', cat), m.tirage.rangee.id),
+    source: miscastRowSource(m.tirage.rangee.id),
   });
   return { m, lignes };
 }

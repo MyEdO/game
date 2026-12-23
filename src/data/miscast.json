@@ -12,6 +12,7 @@
       "page": 234,
       "note": "Tableau des Incantations Imparfaites Mineures/Majeures, LDB 46"
     },
+    "gravite": "mineure",
     "entries": [
       {
         "id": "mineure-signe-de-sorciere",
@@ -362,7 +363,10 @@
         "min": 91,
         "max": 95,
         "label": "Multiplication d'infortune",
-        "reroll": "mineure-x2",
+        "relance": {
+          "fois": 2,
+          "relancerDes": 91
+        },
         "source": {
           "book": "livre-de-base",
           "page": 234,
@@ -374,7 +378,9 @@
         "min": 96,
         "max": 100,
         "label": "Chaos en cascade",
-        "reroll": "majeure",
+        "relance": {
+          "gravite": "majeure"
+        },
         "source": {
           "book": "livre-de-base",
           "page": 234,
@@ -396,6 +402,7 @@
       "page": 234,
       "note": "Tableau des Incantations Imparfaites Mineures/Majeures, LDB 46"
     },
+    "gravite": "majeure",
     "entries": [
       {
         "id": "majeure-voix-fantomatiques",
@@ -802,6 +809,19 @@
       "page": 24,
       "note": "TABLEAU DES INCANTATIONS IMPARFAITES MINEURES, VDM 02 l.218-240"
     },
+    "gravite": "mineure",
+    "remplace": {
+      "tables": [
+        "miscast-mineure"
+      ],
+      "quand": {
+        "kind": "regle",
+        "regle": {
+          "id": "magie-vdm-incantation"
+        },
+        "valeur": true
+      }
+    },
     "entries": [
       {
         "id": "mineure-vdm-signe-de-sorciere",
@@ -1137,6 +1157,9 @@
         "max": 90,
         "label": "Marqué par la Magie",
         "domainTable": "arcaneMark",
+        "relance": {
+          "gravite": "majeure"
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 24,
@@ -1148,7 +1171,10 @@
         "min": 91,
         "max": 95,
         "label": "Multiplication d'infortune",
-        "reroll": "mineure-x2",
+        "relance": {
+          "fois": 2,
+          "relancerDes": 91
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 24,
@@ -1160,7 +1186,9 @@
         "min": 96,
         "max": 100,
         "label": "Chaos en cascade",
-        "reroll": "majeure",
+        "relance": {
+          "gravite": "majeure"
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 24,
@@ -1181,6 +1209,19 @@
       "book": "vents-de-la-magie",
       "page": 25,
       "note": "TABLEAU DES INCANTATIONS IMPARFAITES MAJEURES, VDM 02 l.243-263"
+    },
+    "gravite": "majeure",
+    "remplace": {
+      "tables": [
+        "miscast-majeure"
+      ],
+      "quand": {
+        "kind": "regle",
+        "regle": {
+          "id": "magie-vdm-incantation"
+        },
+        "valeur": true
+      }
     },
     "entries": [
       {
@@ -1570,6 +1611,7 @@
       "page": 218,
       "note": "Tableau de la Colère des dieux, LDB 40 l.52-89"
     },
+    "gravite": "colere",
     "entries": [
       {
         "id": "colere-visions-sacrees",

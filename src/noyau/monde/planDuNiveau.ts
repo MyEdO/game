@@ -6,7 +6,12 @@
  * MyEdO/game#5303 ; MyEdO/game#5600 ; MyEdO/game#5601
  */
 import type { RaisonDuRefus } from '../../engine/journal';
-import { CAREER_SKILLS_ADVANCED, caracteristiqueInexistante, careerCompletionAdvances } from '../../engine/advancement';
+import {
+  CAREER_SKILLS_ADVANCED,
+  niveauAcheve,
+  seuilsDAchevement,
+  caracteristiqueInexistante,
+} from '../../engine/advancement';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { bourseOf, withBourseMoney } from '../../engine/bourse';
 import { casesDuNiveau, couvre } from '../../engine/casesDeCarriere';
@@ -28,7 +33,7 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schem
 import { carriereSousLEdition } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { bandesDe } from '../../data/schemas/catalogue/objets';
 import { charAbr } from '../../data/schemas/catalogue/libelles';
-import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
+import { levelsForCareer, ligneDuHeros, premierNiveau } from '../../data/schemas/catalogue/porteurs';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { objetDeCatalogueSchema, type ObjetDeCatalogue } from '../../data/schemas/grammaire/reference';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -52,16 +57,17 @@ type PlanDeCarriere = EntreeDuDataset<'plansDeCarriere'>;
 
 type VueDAvancement = ReturnType<typeof buildAdvancementView>;
 
-/** LDB 07 l.124-131 ; CRB 048 l.45 */
-export type Exigence = { type: 'completion'; points: number; competences: number } | { type: 'cases'; cases: number; seuil: number };
+/** `points` : les Augmentations exigées de chaque Caractéristique et de chaque Compétence ; `competences` : le nombre de
+ *  Compétences qui les atteignent. LDB 07 l.124-131 ; CRB 048 l.45 */
+export type Exigence = { type: 'completion'; points: ReturnType<typeof seuilsDAchevement>; competences: number } | { type: 'cases'; cases: number; seuil: number };
 
-/** L'exigence du niveau courant de `c`, lue du moteur (`modeleDe(c).passage`, `careerCompletionAdvances`,
- *  `casesDuNiveau`) ; `null` au-delà du dernier seuil d'un passage par cases. LDB 07 l.124-131 ; CRB 048 l.45 */
-export function exigenceDuNiveau(c: Combatant): Exigence | null {
+/** L'exigence du niveau courant de `c`, lue du moteur (`modeleDe(c).passage`, `seuilsDAchevement`
+ *  de l'entrée qu'il y tient, `casesDuNiveau`) ; `null` au-delà du dernier seuil d'un passage par cases. LDB 07 l.124-131 ; CRB 048 l.45 */
+export function exigenceDuNiveau(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Exigence | null {
   const niveau = c.careerLevel ?? 1;
   const passage = modeleDe(c).passage;
   switch (passage.type) {
-    case 'completion': return { type: 'completion', points: careerCompletionAdvances(niveau), competences: CAREER_SKILLS_ADVANCED };
+    case 'completion': return { type: 'completion', points: seuilsDAchevement(ligneDuHeros(c, c.career ?? '', cat).find((l) => l.level === niveau) ?? { level: niveau }), competences: CAREER_SKILLS_ADVANCED };
     case 'cases': {
       const seuil = passage.seuils[niveau - 1];
       return seuil === undefined ? null : { type: 'cases', cases: casesDuNiveau(c, c.career ?? '', niveau), seuil };
@@ -77,14 +83,14 @@ export type ConditionDuNiveau = { n: number; sur: number } & (
 /** Chaque condition de l'exigence du niveau courant de `c` (`exigenceDuNiveau`), lue de sa vue d'avancement `vue` ;
  *  aucune sans exigence. LDB 07 l.124-131 ; CRB 048 l.45 */
 export function conditionsDuNiveau(c: Combatant, vue: VueDAvancement, cat: Catalogue = catalogueDuProcessus()): ConditionDuNiveau[] {
-  const exigence = exigenceDuNiveau(c);
+  const exigence = exigenceDuNiveau(c, cat);
   if (!exigence) return [];
   if (exigence.type === 'cases') return [{ genre: 'cases', n: exigence.cases, sur: exigence.seuil }];
   const { points, competences } = exigence;
   const caracs = vue.chars.filter((r) => r.inCareer && !caracteristiqueInexistante(c, r.key, cat));
   return [
-    { genre: 'caracteristiques', points, caracs: caracs.map((r) => r.key), n: caracs.filter((r) => r.advances >= points).length, sur: caracs.length },
-    { genre: 'competences', points, n: Math.min(competences, vue.competencesDeCompletionValidees), sur: competences },
+    { genre: 'caracteristiques', points: points.caracteristiques, caracs: caracs.map((r) => r.key), n: caracs.filter((r) => r.advances >= points.caracteristiques).length, sur: caracs.length },
+    { genre: 'competences', points: points.competences, n: Math.min(competences, vue.competencesDeCompletionValidees), sur: competences },
     { genre: 'talent', n: Number(vue.talentDuNiveauAcquis), sur: 1 },
   ];
 }
@@ -173,7 +179,7 @@ export const offresDeCarac = (vue: VueDAvancement): OffreDeCarac[] => vue.chars.
   id: r.key, label: r.label, points: r.advances, cout: r.nextCost, geste: r.geste, refus: r.refus,
 }));
 
-/** Le niveau suivant de la carrière dans la vue, s'il existe. */
+/** Le niveau suivant de la carrière dans la vue, s'il existe : l'entrée que le héros tient à ce rang, sinon celle d'origine. */
 export const niveauSuivant = (vue: VueDAvancement) => vue.targets.find((r) => r.level === vue.careerLevel + 1);
 
 /** Une Caractéristique ou une Compétence de carrière, cible d'Augmentations. */
@@ -472,12 +478,17 @@ function simulerLePasDuPlan(heros: Combatant, vue: VueDAvancement, { achat, cibl
  *  carrière (`planDe`) jusqu'au niveau courant que la vue offre et que `selection` retient, chacun jusqu'à sa cible,
  *  l'offre d'un Talent prise par `choixDuPlan`, chaque Talent acheté suivi de ses sorts inclus (`sortsInclus`) ; puis, le niveau incomplet sous une exigence (`exigenceDuNiveau`), un Talent du niveau et les Augmentations qui le
  *  complètent, départagés par `selection`, puis par les points, puis par le rang du plan (`rangDansLePlan`) ; puis le
- *  niveau suivant. Chaque étape se simule quand elle est demandée. LDB 07 l.118-131 ; CRB 045 l.58 ; CRB 048 l.45 */
+ *  niveau suivant ; sous le premier niveau de la carrière, le niveau suivant seul. Chaque étape se simule quand elle est demandée. LDB 07 l.118-131 ; CRB 045 l.58 ; CRB 048 l.45 */
 function* etapesDuNiveau(c: Combatant, selection: SelectionDuJeu = () => true, cat: Catalogue = catalogueDuProcessus()): Generator<EtapeDeProgression, void, undefined> {
   const plan = planDe(c, cat);
   const rang = (achat: AchatDuPlan) => (plan ? rangDansLePlan(plan, achat) : undefined) ?? Number.MAX_SAFE_INTEGER;
   let heros = budgetDeDevis(c);
   let vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
+  const passage = (): EtapeDeProgression[] => {
+    const prochain = niveauSuivant(vue);
+    return prochain?.refus === null ? [{ genre: 'niveau', label: prochain.label, fois: 1, cout: prochain.cost, geste: prochain.geste }] : [];
+  };
+  if (vue.careerLevel < (premierNiveau(vue.career, cat)?.level ?? 1)) return yield* passage();
   for (const pas of plan ? pasDuPlan(plan, c.careerLevel ?? 1) : []) {
     const r = simulerLePasDuPlan(heros, vue, pas, selection, cat);
     if (!r) continue;
@@ -485,7 +496,7 @@ function* etapesDuNiveau(c: Combatant, selection: SelectionDuJeu = () => true, c
     heros = r.heros;
     vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
   }
-  const exigence = exigenceDuNiveau(c);
+  const exigence = exigenceDuNiveau(c, cat);
   if (!exigence) return;
 
   const completion = exigence.type === 'completion' ? exigence : null;
@@ -520,7 +531,7 @@ function* etapesDuNiveau(c: Combatant, selection: SelectionDuJeu = () => true, c
   const ciblee = (cible: CibleDuPas, o: { label: string; points: number; geste: GesteDAchatDeProgression }): Cible => ({
     cible, label: o.label, points: o.points, geste: o.geste, palier: Number(selection(cible)), rang: rang(cible),
   });
-  const plafond = completion?.points ?? Infinity;
+  const plafondDe = ({ cible }: Cible) => completion?.points[cible.genre === 'carac' ? 'caracteristiques' : 'competences'] ?? Infinity;
   const refusees = new Set<string>();
   while (!vue.completed) {
     const competences: Cible[] = completion && vue.competencesDeCompletionValidees >= completion.competences
@@ -528,10 +539,10 @@ function* etapesDuNiveau(c: Combatant, selection: SelectionDuJeu = () => true, c
       : offresDeCompetence(vue).filter((k) => !completion || k.dansUnEmplacement).map((k) => ciblee({ genre: 'competence', ref: k.ref }, k));
     const caracs: Cible[] = offresDeCarac(vue).map((k) => ciblee({ genre: 'carac', id: k.id }, k));
     const choisie = [...competences, ...caracs].reduce<Cible | undefined>((m, x) => (
-      x.points < plafond && !refusees.has(cleDe(x)) && (!m || avant(x, m) > 0) ? x : m
+      x.points < plafondDe(x) && !refusees.has(cleDe(x)) && (!m || avant(x, m) > 0) ? x : m
     ), undefined);
     if (!choisie) break;
-    const r = simulerUnPas(heros, choisie.geste, choisie.points, Math.min(butDuPas(choisie.points), plafond), cat);
+    const r = simulerUnPas(heros, choisie.geste, choisie.points, Math.min(butDuPas(choisie.points), plafondDe(choisie)), cat);
     if (r.refus !== null) refusees.add(cleDe(choisie));
     if (!r.fois) continue;
 
@@ -541,8 +552,7 @@ function* etapesDuNiveau(c: Combatant, selection: SelectionDuJeu = () => true, c
     vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
   }
 
-  const prochain = niveauSuivant(vue);
-  if (prochain?.refus === null) yield { genre: 'niveau', label: prochain.label, fois: 1, cout: prochain.cost, geste: prochain.geste };
+  yield* passage();
 }
 
 /** Le plan conseillé entier du niveau courant de `c` (`etapesDuNiveau`). */
@@ -579,17 +589,14 @@ export function equiperDuPlan(c: Combatant, idNeuf: FabriqueDId, cat: Catalogue 
 
 /** `c` porté au niveau `niveau` de sa carrière, hors partie : à chaque niveau traversé, les PX exactement nécessaires à
  *  son plan conseillé (`planDuNiveau`) crédités puis dépensés par ses gestes, le passage au niveau suivant compris
- *  (`simulerAchatsDeProgression`) ; puis, au-delà du niveau 1, une fois au niveau `niveau` atteint, l'équipement que son
- *  plan y attend et qui lui manque (`equiperDuPlan`) ; le plan conseillé sous `selection`. Lève si un niveau n'est pas
- *  atteint ou si des PX restent ou manquent. LDB 05 l.572 ; LDB 07 l.118-131 ; CRB 018 l.77 ; CRB 048 l.45 ;
- *  MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#6622 */
-export function porterAuNiveau(c: Combatant, niveau: number, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus(), selection: SelectionDuJeu = () => true): Combatant {
+ *  (`simulerAchatsDeProgression`), et le niveau `niveau` achevé de même si `acheve` ; puis, au-delà du premier niveau de sa
+ *  carrière, une fois au niveau `niveau` atteint, l'équipement que son plan y attend et qui lui manque (`equiperDuPlan`) ; le
+ *  plan conseillé sous `selection`. Lève si un niveau n'est pas atteint, ou achevé, ou si des PX restent ou manquent. LDB 05 l.572 ; LDB 07 l.118-131 ; CRB 018 l.77 ; CRB 048 l.45 ;
+ *  MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#6622 ; #7492 */
+export function porterAuNiveau(c: Combatant, niveau: number, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus(), selection: SelectionDuJeu = () => true, acheve = false): Combatant {
   let porte = c;
   const xp = c.xp ?? 0;
-  for (;;) {
-    if ((porte.careerLevel ?? 1) >= niveau) return niveau > 1 ? equiperDuPlan(porte, idNeuf, cat).heros : porte;
-    const cible = (porte.careerLevel ?? 1) + 1;
-    const plan = planDuNiveau(porte, selection, cat);
+  const jouer = (plan: readonly EtapeDeProgression[], cible: number): void => {
     const cout = plan.reduce((s, x) => s + x.cout, 0);
     const credite: Combatant = { ...porte, xp: xp + cout };
     const r = simulerAchatsDeProgression({ ...HORS_COMBAT, catalogue: cat }, credite, gestesDuPlan(plan));
@@ -597,7 +604,14 @@ export function porterAuNiveau(c: Combatant, niveau: number, idNeuf: FabriqueDId
       throw new Error(`porterAuNiveau : ${porte.career} ${cible} rendu au niveau ${r.heros.careerLevel}, ${(r.heros.xp ?? 0) - xp} PX d'écart${r.refus ? ` (${JSON.stringify(r.refus)})` : ''}`);
     }
     porte = r.heros;
+  };
+  while ((porte.careerLevel ?? 1) < niveau) jouer(planDuNiveau(porte, selection, cat), (porte.careerLevel ?? 1) + 1);
+  const carriere = porte.career ?? '';
+  if (acheve && !niveauAcheve(porte, carriere, niveau, cat)) {
+    jouer(planDuNiveau(porte, selection, cat).filter((x) => x.genre !== 'niveau'), niveau);
+    if (!niveauAcheve(porte, carriere, niveau, cat)) throw new Error(`porterAuNiveau : ${carriere} ${niveau} inachevé par son plan`);
   }
+  return niveau > (premierNiveau(carriere, cat)?.level ?? 1) ? equiperDuPlan(porte, idNeuf, cat).heros : porte;
 }
 
 /** `c` crédité de `px` PX et de `argent` en Bourse, et porté par eux, hors partie : niveau après niveau, l'équipement de

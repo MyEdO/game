@@ -47,20 +47,20 @@ Les rumeurs suivantes proviennent de la bouche des PNJ de Bögenhafen. Il faudra
 
 #### **Les marchands**
 
-- 0 Les adresses des principales maisons marchandes, qui se trouvent sur l'*Adel Ring* (voir page 90) sont connues de la plupart des habitants. Sur place, chaque propriété affiche le symbole de la famille en évidence au-dessus de la porte.
-- 0 Le Conseiller Magirius fait partie de la Guilde des Marchands. Sa famille est l'une des plus influentes maisons marchandes mineures de la ville. Il passe le plus clair de son temps dans les locaux de la guilde.
-- 0 Les Haagen, les Ruggbroder, les Steinhäger et les Teugen forment les principales maisons marchandes de la ville. Les informations disponibles dans la section Familles marchandes (voir page 119) sont connues de tous.
-- 0 Johannes est à la fois le chef de la famille Teugen et un conseiller influent. Âgé de 50 ans, il est le second fils de Friedrich et Gunnhilde Teugen. Son frère aîné Karl avait pris la tête de la famille à la mort de Friedrich, pendant que Johannes partait étudier à l'Université de Nuln pour devenir un érudit. À la mort de Karl, il y a deux ans de cela,
+- Les adresses des principales maisons marchandes, qui se trouvent sur l'*Adel Ring* (voir page 90) sont connues de la plupart des habitants. Sur place, chaque propriété affiche le symbole de la famille en évidence au-dessus de la porte.
+- Le Conseiller Magirius fait partie de la Guilde des Marchands. Sa famille est l'une des plus influentes maisons marchandes mineures de la ville. Il passe le plus clair de son temps dans les locaux de la guilde.
+- Les Haagen, les Ruggbroder, les Steinhäger et les Teugen forment les principales maisons marchandes de la ville. Les informations disponibles dans la section Familles marchandes (voir page 119) sont connues de tous.
+- Johannes est à la fois le chef de la famille Teugen et un conseiller influent. Âgé de 50 ans, il est le second fils de Friedrich et Gunnhilde Teugen. Son frère aîné Karl avait pris la tête de la famille à la mort de Friedrich, pendant que Johannes partait étudier à l'Université de Nuln pour devenir un érudit. À la mort de Karl, il y a deux ans de cela,
 
 Johannes est revenu à Bögenhafen et a repris l'entreprise familiale en main, ce qui a stoppé net le déclin dont elle avait été victime sous la direction de Karl.
 
 #### **Gideon**
 
-0 Seuls les citoyens les plus riches et ayant des contacts dans les milieux marchands auront entendu parler de Gideon. Ils pensent qu'il s'agit d'un cousin éloigné de Johannes Teugen, arrivé en ville lorsque ce dernier est revenu de Nuln.
+- Seuls les citoyens les plus riches et ayant des contacts dans les milieux marchands auront entendu parler de Gideon. Ils pensent qu'il s'agit d'un cousin éloigné de Johannes Teugen, arrivé en ville lorsque ce dernier est revenu de Nuln.
 
 #### *L'Ordo Septenarius*
 
-0 La plupart des gens nient avoir connaissance de l'existence de cette organisation, qu'ils la connaissent effectivement ou pas. Si un Personnage possédant la Compétence Langue (Guilde) se renseigne auprès de jeunes marchands, un Test de **Ragot Intermédiaire (+0)** réussi permet d'apprendre d'eux les mêmes informations sur les activités caritatives de ce groupe que celles que pourra leur révéler Magirius (voir page 99).
+- La plupart des gens nient avoir connaissance de l'existence de cette organisation, qu'ils la connaissent effectivement ou pas. Si un Personnage possédant la Compétence Langue (Guilde) se renseigne auprès de jeunes marchands, un Test de **Ragot Intermédiaire (+0)** réussi permet d'apprendre d'eux les mêmes informations sur les activités caritatives de ce groupe que celles que pourra leur révéler Magirius (voir page 99).
 
 Si les Personnages lui parlent du temple secret et laissent entendre que le gobelin y a été tué par un démon, Malthusius refuse tout d'abord de les croire. Sont-ils sûrs de ne pas avoir été trompés par les ombres et les échos des égouts ? Un Test de **Charme Accessible (+20)** (ou le bassin du gobelin) permet de le convaincre qu'ils disent la vérité, et ce qui le fait réfléchir.
 
@@ -342,12 +342,12 @@ Si l'un des aventuriers dispose de la Compétence Langue
 
 (Voleurs), il remarquera que Baumann l'utilise, et pourra tenter un Test de **Charme Accessible (+20)** qui sera facilité d'un niveau de Difficulté si le Personnage dispose du Talent Savoir-vivre (Criminels). En cas de réussite, Baumann s'intéresse à lui et lui fournit les informations suivantes au prix de 20sc chacune. Ce montant peut être réduit par la réussite d'un Test Opposé de **Marchandage**.
 
-- 0 L'entrée du temple secret dans les égouts se trouve juste sous les *Bureaux de Steinhäger* (voir page 89). Elle s'y trouve depuis un an, un an et demi.
-- 0 Des membres de la famille Steinhäger et de celles d'autres marchands ont été aperçus à plusieurs reprises entrer dans ces bureaux à diverses heures de la nuit au cours de ces six ou huit derniers mois.
-- 0 Des membres des Doigts Crochus qui circulaient dans les égouts ont entendu des bruits étranges provenant de derrière la porte, notamment des chants bizarres dans une langue inconnue, et un cri de temps à autre.
-- 0 Aucun membre des Doigts Crochus n'a aperçu quoi que ce soit franchir cette porte, mais des corps mutilés ont été découverts à plusieurs reprises en aval dans le canal. Quasiment tous avaient eu le cœur arraché.
-- 0 Plusieurs mendiants sont morts dans des circonstances similaires au cours de l'année écoulée, et leurs corps ont été le plus souvent retrouvés dans la rivière.
-- 0 Les Doigts Crochus connaissaient Gottri Gurnisson. C'était un vagabond alcoolique, arrivé en ville il y a quelques mois de cela.
+- L'entrée du temple secret dans les égouts se trouve juste sous les *Bureaux de Steinhäger* (voir page 89). Elle s'y trouve depuis un an, un an et demi.
+- Des membres de la famille Steinhäger et de celles d'autres marchands ont été aperçus à plusieurs reprises entrer dans ces bureaux à diverses heures de la nuit au cours de ces six ou huit derniers mois.
+- Des membres des Doigts Crochus qui circulaient dans les égouts ont entendu des bruits étranges provenant de derrière la porte, notamment des chants bizarres dans une langue inconnue, et un cri de temps à autre.
+- Aucun membre des Doigts Crochus n'a aperçu quoi que ce soit franchir cette porte, mais des corps mutilés ont été découverts à plusieurs reprises en aval dans le canal. Quasiment tous avaient eu le cœur arraché.
+- Plusieurs mendiants sont morts dans des circonstances similaires au cours de l'année écoulée, et leurs corps ont été le plus souvent retrouvés dans la rivière.
+- Les Doigts Crochus connaissaient Gottri Gurnisson. C'était un vagabond alcoolique, arrivé en ville il y a quelques mois de cela.
 
 Si les Personnages commencent à poser des questions au sujet de la porte dans les égouts, sous le bâtiment, ils seront invités à passer dans l'arrière-salle, où ils seront rapidement rejoints par huit individus. Tout en se curant les ongles, Baumann abordera avec eux la question de la « porte » (voir page 79), en compagnie des fidèles Rein et Rein.
 
@@ -499,19 +499,19 @@ La présence et la préoccupation du dieu peut se manifester de façon plus visi
 
 Voici quelques exemples de « message » que les différents dieux peuvent transmettre :
 
-- 0 **Bögenhauer** : ma rivière va s'assécher, et les échanges cesseront. Partez maintenant, de peur que tout ne soit empoisonné à jamais.
-- 0 **Handrich** : Bögenhafen court à la catastrophe. La richesse et le confort cèderont bientôt la place à la pauvreté et à la misère.
+- **Bögenhauer** : ma rivière va s'assécher, et les échanges cesseront. Partez maintenant, de peur que tout ne soit empoisonné à jamais.
+- **Handrich** : Bögenhafen court à la catastrophe. La richesse et le confort cèderont bientôt la place à la pauvreté et à la misère.
 
 <span id="page-92-0" data-folio="93"></span>
-- 0 **Morr** : ceux qui recherchent le profit causeront de nombreuses morts. Personne ne survivra en ces lieux.
-- 0 **Myrmidia** : une stratégie est à l'œuvre. Les riches qui pensent devenir plus riches encore par leurs actions ne trouveront que la mort.
-- 0 **Ranald** : de dangereux mensonges ont été racontés : un a menti à un, qui a menti à sept, qui ont menti à sept par sept.
-- 0 **Rhya** : la lune grimaçante rit, alors que tout meurt et devient stérile. Agissez, de peur que cette terre ne soit perdue à jamais.
-- 0 **Sigmar :** l'Empire est en péril. Cette ville est infiltrée par le Grand Ennemi.
-- 0 **Shallya :** la cupidité est une maladie qui se répand au cœur de l'Empire !
-- 0 **Taal :** la ville est attaquée. Si elle tombe, tout sera corrompu et ces lieux ne seront plus jamais miens.
-- 0 **Ulric :** préparez-vous ! Les faibles, cherchant des raccourcis vers la force, ont été trompés. Ils n'apporteront que la guerre et la destruction en ce royaume.
-- 0 **Verena :** la magie ne modifie pas les règles du commerce. Elle ne fait que briser les lois de la raison.
+- **Morr** : ceux qui recherchent le profit causeront de nombreuses morts. Personne ne survivra en ces lieux.
+- **Myrmidia** : une stratégie est à l'œuvre. Les riches qui pensent devenir plus riches encore par leurs actions ne trouveront que la mort.
+- **Ranald** : de dangereux mensonges ont été racontés : un a menti à un, qui a menti à sept, qui ont menti à sept par sept.
+- **Rhya** : la lune grimaçante rit, alors que tout meurt et devient stérile. Agissez, de peur que cette terre ne soit perdue à jamais.
+- **Sigmar :** l'Empire est en péril. Cette ville est infiltrée par le Grand Ennemi.
+- **Shallya :** la cupidité est une maladie qui se répand au cœur de l'Empire !
+- **Taal :** la ville est attaquée. Si elle tombe, tout sera corrompu et ces lieux ne seront plus jamais miens.
+- **Ulric :** préparez-vous ! Les faibles, cherchant des raccourcis vers la force, ont été trompés. Ils n'apporteront que la guerre et la destruction en ce royaume.
+- **Verena :** la magie ne modifie pas les règles du commerce. Elle ne fait que briser les lois de la raison.
 
 #### **Le temple de Bögenhauer**
 
@@ -538,9 +538,9 @@ En plus de pouvoir discuter avec Greta, les Personnages ont la possibilité d'ac
 Chaque tentative, qu'elle soit ou non couronnée de succès, prend deux heures si le Personnage utilise la Compétence Recherche, et quatre heures sinon. Greta peut s'en charger pour les joueurs, s'ils font un don approprié (au moins 10 pistoles, ou peut-être un livre rare), ou s'ils réussissent un Test de **Charme Très difficile (-30)**.
 
 <span id="page-93-0" data-folio="94"></span>
-- 0 **Les familles de marchands :** les informations sur les quatre principales familles de marchands se trouvent en page 119. Un jet est nécessaire pour chacune d'entre elles.
-- 0 **La lune grimaçante :** les références de la bibliothèque concernant Morrslieb, la seconde lune, et sa relation présumée avec le Chaos, y compris le passage suivant : « *Las ! Quand la bien-aimée de Morr GRANDIRA et qu'elle s'ornera d'un SOURIRE surnaturel, le temps du changement sera arrivé ! Le Grand Architecte viendra alors assouvir Ses plaisirs et les mortels apaiseront sa faim.* »
-- 0 **Karl Teugen :** il est possible de trouver un journal écrit d'une main tremblante par Ulthar l'instable (voir page 97), qui ne l'a pas signé : « *Karl Teugen souffre d'une étrange maladie, les médecins n'ont pas réussi à l'aider et il va bientôt mourir. Je leur ai dit que les démons sont parmi nous et qu'il a été touché, mais ils ne m'écoutent pas !* » Cette phrase est suivie d'une autre entrée. « *Karl Teugen est mort aujourd'hui, son visage était violacé et ses yeux lui sortaient de sa tête. Sa langue pendait hors de sa bouche comme un grand serpent boursouflé. La marque des Puissances de la Ruine est sur lui et sur tout Bögenhafen !* »
+- **Les familles de marchands :** les informations sur les quatre principales familles de marchands se trouvent en page 119. Un jet est nécessaire pour chacune d'entre elles.
+- **La lune grimaçante :** les références de la bibliothèque concernant Morrslieb, la seconde lune, et sa relation présumée avec le Chaos, y compris le passage suivant : « *Las ! Quand la bien-aimée de Morr GRANDIRA et qu'elle s'ornera d'un SOURIRE surnaturel, le temps du changement sera arrivé ! Le Grand Architecte viendra alors assouvir Ses plaisirs et les mortels apaiseront sa faim.* »
+- **Karl Teugen :** il est possible de trouver un journal écrit d'une main tremblante par Ulthar l'instable (voir page 97), qui ne l'a pas signé : « *Karl Teugen souffre d'une étrange maladie, les médecins n'ont pas réussi à l'aider et il va bientôt mourir. Je leur ai dit que les démons sont parmi nous et qu'il a été touché, mais ils ne m'écoutent pas !* » Cette phrase est suivie d'une autre entrée. « *Karl Teugen est mort aujourd'hui, son visage était violacé et ses yeux lui sortaient de sa tête. Sa langue pendait hors de sa bouche comme un grand serpent boursouflé. La marque des Puissances de la Ruine est sur lui et sur tout Bögenhafen !* »
 
 Greta n'en sait pas plus sur le journal ou son auteur, mais elle confirmera que Karl Teugen est bien mort et que c'est son frère, Johannes, qui a repris les affaires familiales. Si on lui demande qui pourrait leur fournir de plus amples renseignements à ce sujet, elle suggèrera de se tourner vers la *Guilde des Médecins*  (voir page 94) ou celle des Pleureurs.
 
@@ -628,11 +628,11 @@ Magirius, ayant appris que le rituel, qu'il croyait anodin, implique en fait un 
 
 En plus des récompenses que vous avez l'habitude d'octroyer pour une bonne partie et une bonne interprétation, vous devriez accorder les PX suivants :
 
-- 0 5 points pour avoir découvert que le temple secret se trouve sous les bureaux de Steinhäger.
-- 0 10 points pour s'être lié d'amitié avec les Doigts Crochus (si ce n'était pas déjà fait).
-- 0 5 à 10 pour chaque endroit visité où des informations utiles ont pu être obtenues.
-- 0 5 points pour avoir reçu une ou plusieurs visions sacrées.
-- 0 30 points pour s'être rendu à la Truite d'Or avec Magirius.
+- 5 points pour avoir découvert que le temple secret se trouve sous les bureaux de Steinhäger.
+- 10 points pour s'être lié d'amitié avec les Doigts Crochus (si ce n'était pas déjà fait).
+- 5 à 10 pour chaque endroit visité où des informations utiles ont pu être obtenues.
+- 5 points pour avoir reçu une ou plusieurs visions sacrées.
+- 30 points pour s'être rendu à la Truite d'Or avec Magirius.
 
 Si vous souhaitez accorder des Points d'Expérience supplémentaires pour d'autres évènements, utilisez les montants ci-dessus comme indications.
 
