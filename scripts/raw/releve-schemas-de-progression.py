@@ -11,14 +11,16 @@
 #     et `glyphe` comme aux titres ;
 #   - `echecs` : toute lecture refusée, nommée (page, folio, y, motif, candidats) — jamais un saut ;
 #     dont tout titre de niveau hors du CYCLE : une bande ramène l'attendu à son premier niveau (1, ou 3 :
-#     `COMPOSITIONS`) et le borne à son dernier, sinon l'attendu est le successeur du titre précédent
+#     `COMPOSITIONS`) et le borne à son dernier, une phrase de `RECHANGE` ouvre le cycle du seul niveau
+#     qu'elle dit et le titre qui la suit ramène l'attendu à 1, sinon l'attendu est le successeur du titre précédent
 #     (`scripts/raw/lib/titres-de-niveau.mjs#rupturesDeCycle`, la même règle au `.md`).
 #
 # Technique de lecture (mesurée, pas devinée) :
 #   - le folio IMPRIMÉ se lit SUR la page (`printed_folio`, dans la police que la liste de découpe du livre
 #     déclare, `policeFolio`, sinon `POLICE_FOLIO`) : jamais un offset folio<->page PDF, qui n'est pas constant ;
 #   - le titre de Carrière est la ligne en `CaslonAntique` >= 17 pt la plus proche au-dessus de la bande ;
-#   - niveau 1 = glyphe de la police `crossbatstfb`, ou forme vectorielle hors aplat ; niveaux 2 à 5 =
+#   - niveau 1 = glyphe de la police `crossbatstfb`, ou forme vectorielle hors aplat ; une icône de titre peut
+#     aussi être le caractère d'une police d'icônes (`ICONES_DE_POLICE`) ; niveaux 2 à 5 =
 #     `LTRect` PLEINS classés par la forme vectorielle pleine qu'ils contiennent (`FORMES`) et, second témoin,
 #     par leur fond (`SWATCHES`) quand sa teinte est connue ; hors aplat (titres, prose), la forme seule classe ;
 #   - les 10 colonnes sont AUTO-CALIBRÉES sur la ligne d'en-tête trouvée au-dessus de chaque bande ;
@@ -35,7 +37,10 @@ import argparse
 import io
 import json
 import os
+import re
 import sys
+
+from pdfminer.layout import LTChar
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ICI, "lib"))
@@ -102,6 +107,9 @@ FORME_MIN, FORME_MAX = 6, 12
 NOIR_MAX = 0.05
 # Une forme à la signature d'une icône reste une icône imprimée en noir enrichi (0,126, Salzenmund folio 141).
 NOIR_ICONE_MAX = 0.15
+# Polices dont les CARACTÈRES sont les icônes de niveau, et le niveau de chacun : la légende de fabrication du
+# guide des Hauts Elfes, hors du bord du folio 90, dit lequel (« number 1. » à « number 5 »).
+ICONES_DE_POLICE = {"HighElf-SC700": {"E": 1, "A": 2, "C": 3, "D": 4, "B": 5}}
 
 # Les marqueurs que porte une bande, par niveau croissant : quatre niveaux (LDB 07 l.41), cinq (guide des
 # Hauts Elfes folio 90), ou une Carrière ouverte au niveau 3 (folio 100). La même règle au `.md` :
@@ -111,6 +119,10 @@ COMPOSITIONS = [
     [1, 1, 1, 2, 3, 4, 5],
     [3, 3, 3, 3, 3, 4, 5],
 ]
+
+# La phrase qui annonce un niveau de rechange et dit lequel (guide des Nains folios 56 à 61). La même règle au
+# `.md` : `scripts/raw/lib/titres-de-niveau.mjs#RECHANGE`.
+RECHANGE = re.compile(r"\breplaces?\s+the\s+([1-5])(?:st|nd|rd|th)\s+level\b")
 
 # Écart horizontal (pt) qui clôt la ligne de titre à droite de son icône ; un changement de police la clôt
 # aussi (CRB folio 43 : le numéro d'appel `6` à 7,2 pt de « Brass 5 »).
@@ -155,11 +167,16 @@ def est_forme(o):
 
 
 def signature(o):
+    if isinstance(o, LTChar):
+        return f"« {o.get_text()} » {police_de(o)}"
     return f"{len(o.pts or [])} points {o.width:.1f}x{o.height:.1f}"
 
 
 def forme_level(o):
-    """Niveau (1 à 5) d'une forme candidate, par sa signature ; None si elle n'en a aucune."""
+    """Niveau (1 à 5) d'une forme candidate, par sa signature, ou d'un caractère de `ICONES_DE_POLICE` ; None
+    si elle n'en a aucun."""
+    if isinstance(o, LTChar):
+        return ICONES_DE_POLICE[police_de(o)].get(o.get_text())
     n = len(o.pts or [])
     for lv, pts, (w, h), echelle_min in FORMES:
         k = min(1, max(echelle_min, o.width / w))
@@ -306,14 +323,14 @@ def colonne(page, o):
 def lignes_de_colonne(page, lo, hi):
     """Lignes de texte de la colonne [lo, hi[ : [(y0, y1, [chars triés par x])], de haut en bas.
 
-    Les glyphes `crossbatstfb` sont exclus (des marqueurs, pas des mots). Un blanc rejoint la ligne de son
-    ordonnée sans en ouvrir une (CRB folio 43 : une rangée de blancs entre deux lignes y formait une
+    Les glyphes `crossbatstfb` et ceux de `ICONES_DE_POLICE` sont exclus (des marqueurs, pas des mots). Un
+    blanc rejoint la ligne de son ordonnée sans en ouvrir une (CRB folio 43 : une rangée de blancs entre deux lignes y formait une
     fausse ligne). Un glyphe hors de la page n'est pas imprimé (guide des Hauts Elfes folio 90 : une note de
     fabrication, à gauche du bord, recouvrait l'icône d'un titre).
     """
     lignes, blancs = [], []
     for c in sorted(page.chars, key=lambda c: -c.y0):
-        if "crossbat" in (c.fontname or "").lower() or not lo <= (c.x0 + c.x1) / 2 < hi:
+        if "crossbat" in (c.fontname or "").lower() or police_de(c) in ICONES_DE_POLICE or not lo <= (c.x0 + c.x1) / 2 < hi:
             continue
         if not dans_la_page(c, page.largeur, page.hauteur):
             continue
@@ -407,12 +424,17 @@ def muets(bandes_cachees, formes, premiers):
 
 def read_book(book_id, pdf_path, pages):
     bandes, titres, prose, echecs = [], [], [], []
-    bornes = {}  # premier et dernier niveau de chaque bande, par sa clé d'ordre
+    bornes = []  # (clé d'ordre, (premier, dernier niveau)) de chaque bande et de chaque phrase de rechange
     police_folio = police_folio_de(book_id)
     imprimes = rendu_composite(pdf_path)
     for page in lire_pages(pdf_path, pages):
         chars = page.chars
         formes = [o for o in page.courbes if est_forme(o)]
+        formes += [
+            c
+            for c in chars
+            if police_de(c) in ICONES_DE_POLICE and c.get_text().strip() and dans_la_page(c, page.largeur, page.hauteur)
+        ]
         # Marques du Niveau 1, chacune avec son glyphe : le caractère imprimé, `h` pour l'icône vectorielle.
         premiers = [(o, o.get_text()) for o in chars if "crossbat" in (o.fontname or "").lower() and o.get_text().strip()]
         premiers += [(f, "h") for f in formes if forme_level(f) == 1]
@@ -426,9 +448,11 @@ def read_book(book_id, pdf_path, pages):
             and (mark_level(o.non_stroking_color) or any(forme_level(f) and contient(o, f) for f in formes))
         ]
         vus, caches, sans_dessin = imprimes(page.numero, aplats) if aplats else ([], [], [])
-        bands = cluster_bands(vus)
         tus = muets(cluster_bands(caches), formes, premiers)
         formes = [f for f in formes if id(f) not in tus]
+        # Une bande dont aucun aplat ne porte d'icône : ce sont les fonds de rangée d'un tableau, teints comme
+        # l'argent (ADE III folios 14 et 37 ; guide des Nains p.51-52, sans folio imprimé), pas un schéma.
+        bands = [(y, rs) for y, rs in cluster_bands(vus) if any(contient(r, f) for r in rs for f in formes)]
         premiers = [(g, glyphe) for g, glyphe in premiers if id(g) not in tus]
         # Page de marqueurs = page qui porte une bande ou une icône classée. Ailleurs, une forme pleine et
         # noire de la même taille est un ornement (pages de crédits et de sommaire : LDB folio 5, CRB
@@ -451,10 +475,6 @@ def read_book(book_id, pdf_path, pages):
             centers = column_centers(chars, top)
             dedans = [f for f in formes if any(contient(r, f) for r in rs)]
             lues.update(id(f) for f in dedans)
-            # Aucun aplat de la bande ne porte d'icône : ce sont les fonds de rangée d'un tableau, teints
-            # comme l'argent (ADE III folios 14 et 37), pas un schéma.
-            if not dedans:
-                continue
             if centers is None:
                 echec(y, f"bande sans en-tête {' / '.join(EN_TETES)} calibrable", [teinte(r.non_stroking_color) for r in rs])
                 continue
@@ -504,7 +524,7 @@ def read_book(book_id, pdf_path, pages):
             if not admise:
                 echec(y, "bande hors des compositions admises", [f"{c}={v}" for c, v in colonnes.items() if v is not None])
             cle = (page.numero, colonne(page, rs[0])[0], -y, min(r.x0 for r in rs))
-            bornes[cle] = (niveaux_portes[0], niveaux_portes[-1]) if admise else (1, 4)
+            bornes.append((cle, (niveaux_portes[0], niveaux_portes[-1]) if admise else (1, 4)))
             bandes.append((cle, {"page": page.numero, "folio": folio, "titre": title, "colonnes": colonnes}))
 
         for o, glyphe in [(o, g) for o, g in [(f, None) for f in formes] + premiers if id(o) not in lues]:
@@ -516,6 +536,10 @@ def read_book(book_id, pdf_path, pages):
                 if niveau is None:
                     echec(o.y0, "forme non classée devant un titre", [signature(o), titre_de_ligne(droite)])
                     continue
+                for (y0, _, cs), (_, _, suite) in zip(col[:idx], col[1:]):  # une phrase peut passer à la ligne
+                    m = RECHANGE.search(f"{texte(cs)} {texte(suite)}")
+                    if m and m.start() < len(texte(cs)):
+                        bornes.append(((*cle[:2], -y0, cs[0].x0), (int(m[1]), int(m[1]))))
                 titres.append((cle, {"page": page.numero, "folio": folio, "texte": titre_de_ligne(droite), "niveau": niveau, "glyphe": glyphe}))
             elif niveau is None:
                 echec(o.y0, "forme non classée", [signature(o), f"x={o.x0:.1f}"])
@@ -527,9 +551,9 @@ def read_book(book_id, pdf_path, pages):
 
     ouvre, ferme = 1, 4
     attendu = ouvre
-    for cle, t in sorted([(c, None) for c, _ in bandes] + titres, key=lambda x: x[0]):
-        if t is None:
-            ouvre, ferme = bornes[cle]
+    for cle, t in sorted(bornes + titres, key=lambda x: x[0]):
+        if isinstance(t, tuple):
+            ouvre, ferme = t
             attendu = ouvre
             continue
         pdfpage, _, moins_y, _ = cle
@@ -541,7 +565,11 @@ def read_book(book_id, pdf_path, pages):
                 "motif": f"titre de niveau {t['niveau']} où le cycle attend le niveau {attendu}",
                 "candidats": [t["texte"]],
             })
-        attendu = ouvre if t["niveau"] >= ferme else t["niveau"] + 1
+        if ouvre == ferme:
+            ouvre, ferme = 1, 4
+            attendu = ouvre
+        else:
+            attendu = ouvre if t["niveau"] >= ferme else t["niveau"] + 1
 
     def trie(entrees):
         return [e for _, e in sorted(entrees, key=lambda t: t[0])]

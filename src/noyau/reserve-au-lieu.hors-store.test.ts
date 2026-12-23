@@ -16,7 +16,7 @@ import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine
 import { deDeLaPartie, deFixe, deSelonLaPlage, desEnSuite } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
-import { ENTREES_DU_BANC, capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ENTREES_DU_BANC, capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
 import { draineCascade } from './cascade.testkit';
 import { arena } from './mapSpec';
@@ -809,9 +809,10 @@ function sousLesDes<T>(d100: readonly number[], corps: () => T): T {
   poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 100 ? suite.int(min, max) : min))));
   try { return corps(); } finally { seedBattleRng(1); }
 }
-/** Joue et draine la première aube et le minuit suivant de la compagnie de l'IA aux membres `membres`, sous les d100 `d100`. */
-function campe(membres: Combatant[], d100: readonly number[]): Banc {
-  const banc = bancAuLieu([hero('temoin')], []);
+/** Joue et draine la première aube et le minuit suivant de la compagnie de l'IA aux membres `membres`, sous les d100 `d100` et le
+ *  catalogue `catalogue`. */
+function campe(membres: Combatant[], d100: readonly number[], catalogue?: Catalogue): Banc {
+  const banc = bancAuLieu([hero('temoin')], [], catalogue);
   compagnieDeLIA(banc, membres);
   sousLesDes(d100, () => {
     banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
@@ -845,6 +846,12 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     const banc = campe([campeurA('c40', 40), campeurA('c35', 35), campeurA('c25', 25)], [50, 55]);
     expect(testeursDuCamp(banc)).toEqual([['camp', 'c40'], ['camp', 'c35']]);
     expect(rationsRecues(banc)).toEqual([['c40', 1], ['c25', 1], ['c35', 1]]);
+  });
+
+  it('au cœur 5e, le premier DR ne pourvoit que son testeur, le deuxième un campeur de plus (CRB 030 l.25)', () => {
+    const banc = campe([campeurA('c40', 40), campeurA('c35', 35), campeurA('c25', 25)], [50, 35], catalogueDuJeu5e());
+    expect(testeursDuCamp(banc), 'c40 réussit à DR 1, c35 à DR 2').toEqual([['camp', 'c40'], ['camp', 'c35']]);
+    expect(rationsRecues(banc)).toEqual([['c40', 1], ['c35', 1], ['c25', 1]]);
   });
 
   it('des campeurs à Augmentation en Survie en extérieur ne se soutiennent pas : le premier Test porte sa seule valeur, et chaque non pourvu fait le sien (LDB 12 l.189)', () => {

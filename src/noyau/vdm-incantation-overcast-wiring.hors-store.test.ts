@@ -55,7 +55,7 @@ describe('Câblage — « Puissance totale » VDM : +dizaines au DR, donc des pa
     banc.getState().jetRegler('incantation', 'surincantationDuree', 5); // refusé : surplus épuisé
     expect(banc.getState().pendingCast!.overcast).toBeUndefined();
     banc.getState().jetRegler('incantation', 'surincantationDuree', 4);
-    expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 4, targets: 0, damage: 0 });
+    expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 4, targets: 0, damage: 0, option: 0 });
   });
 
   it('option ON, effet Critique AUTRE que « Puissance totale » : DR 8 = NI 8, aucun pas', () => {

@@ -1,7 +1,7 @@
 // Banc du résolveur de renvois (#1393) sur des livres FORGÉS (#5573 : jamais le `Source/` vivant).
 import { describe, it, expect } from 'vitest';
 import { couvertureDe, fragmentCellule, parseChapitre, resoudreAdresse, resoudreFragment, tablesOf } from './decoupe.ts';
-import { indexerLivre, renvoisDe, renvoisDuLivre, resoudreRenvoi, type RenvoiDuLivre } from './renvoi.ts';
+import { indexerLivre, renvoisDe, renvoisDuLivre, resoudreRenvoi, titresCitesPar, type RenvoiDuLivre } from './renvoi.ts';
 
 describe('renvoisDe — motifs VO', () => {
   it('rend le folio, la fin de plage, la clause et la phrase', () => {
@@ -386,5 +386,88 @@ describe('resoudreRenvoi — section-englobante', () => {
 
   it('une clause de moins de deux caractères n’est contenue dans aucun titre (« a » dans « Strike a Foe »)', () => {
     expect(resoudre('a').niveau).toBe('page');
+  });
+});
+
+describe('un « page N » qui nomme un AUTRE livre (#5359) — phrases du corpus, livre FORGÉ', () => {
+  const REGISTRE = [
+    { id: 'base-4e', label: 'Livre de Base', coeur: '4e', titresCites: ['WFRP', 'Warhammer Fantasy Roleplay'] },
+    { id: 'base-5e', label: 'Warhammer Fantasy Roleplay 5th Edition', coeur: '5e' },
+    { id: 'griffes', label: 'La Mer des Griffes', titresCites: ['Sea of Claws'] },
+    { id: 'vents', label: 'Les Vents de Magie', titresCites: ['Winds of Magic'] },
+    { id: 'reik-compagnon', label: 'Mort sur le Reik — Compagnon', titresCites: ['Death on the Reik Companion', 'DRC'] },
+    { id: 'reik', label: 'Mort sur le Reik', titresCites: ['Death on the Reik'] },
+    { id: 'archives-2', label: 'Archives II', titresCites: ['Archives of the Empire Vol. II'] },
+    { id: 'guide', label: "High Elf Player's Guide", titresCites: ["High Elf Player's Guide"] },
+    { id: 'lustria', label: 'Lustria', titresCites: ['Lustria'] },
+    { id: 'porteur', label: 'Lords of Stone and Steel' },
+  ];
+  /** Un livre dont chaque folio de 1 à 399 porte le texte d'UNE section : tout renvoi interne s'y résout. */
+  const md = ['# <span id="page-0-0" data-folio="1"></span>**Rules**', '',
+    ...Array.from({ length: 398 }, (_, i) => [`<span id="page-${i + 1}-0" data-folio="${i + 2}"></span>Text.`, '']).flat()].join('\n');
+  const forger = (book: string) =>
+    indexerLivre(book, 'VO', [{ fichier: '01 - Rules.md', parse: parseChapitre(md) }], titresCitesPar(book, REGISTRE));
+  const lire = (texte: string, book = 'porteur') => {
+    const livre = forger(book);
+    return renvoisDe(texte, livre.langue, livre.titres).map((r) => {
+      const { niveau, page, fin, cible } = resoudreRenvoi(livre, r);
+      expect(niveau === 'externe' && cible !== null).toBe(false);
+      return [niveau, page.book, page.page, fin];
+    });
+  };
+
+  it('le titre collé DEVANT la page : sigle nu, parenthèse, emphase, ponctuation, nature de l’ouvrage', () => {
+    expect(lire('| 01-11 | Black Plague (see WFRP page 186)    |')).toEqual([['externe', 'base-4e', 186, null]]);
+    expect(lire('Batten Down (**Sea of Claws**, page 107) or the sails are torn')).toEqual([['externe', 'griffes', 107, null]]);
+    expect(lire('- **Manann:** Master and Commander (see Sea of Claws page 63)')).toEqual([['externe', 'griffes', 63, null]]);
+    expect(lire('see the **Winds of Magic** sourcebook, page 186.')).toEqual([['externe', 'vents', 186, null]]);
+    expect(lire('the Travel Events described in the **WFRP Core Rulebook** (page 263), however')).toEqual([['externe', 'base-4e', 263, null]]);
+    expect(lire('For details, see **Archives of the Empire Vol. II**, page 54. **Overcasting:**')).toEqual([['externe', 'archives-2', 54, null]]);
+  });
+
+  it('le titre qui SUIT la page, et le plus long des titres emboîtés', () => {
+    expect(lire('Manticore Mount (see page 323 of WFRP, add Trained Trait)')).toEqual([['externe', 'base-4e', 323, null]]);
+    expect(lire('(treat as Black Lotus, see page 158 in **WFRP**)')).toEqual([['externe', 'base-4e', 158, null]]);
+    expect(lire('the rules on page 185 of the core **WFRP Core Rulebook**:')).toEqual([['externe', 'base-4e', 185, null]]);
+    expect(lire('Cold Exposure (see the page 181, **WFRP Core Rulebook**) by 1')).toEqual([['externe', 'base-4e', 181, null]]);
+    expect(lire('more details on page 31 of the *Death on the Reik Companion*. But')).toEqual([['externe', 'reik-compagnon', 31, null]]);
+    expect(lire('see page 121 of the **High Elf Player’s Guide**.')).toEqual([['externe', 'guide', 121, null]]);
+  });
+
+  it('listes et plages : chaque page suit son titre, un titre par page', () => {
+    expect(lire('the trading rules in **Sea of Claws** pages 135–139, or the **Death on the Reik Companion** pages 70–78, can profit'))
+      .toEqual([['externe', 'griffes', 135, 139], ['externe', 'reik-compagnon', 70, 78]]);
+    expect(lire('on foot (see **WFRP**, page 163, and **Sea of Claws**, page 105, for more)'))
+      .toEqual([['externe', 'base-4e', 163, null], ['externe', 'griffes', 105, null]]);
+    expect(lire('found on pages 34 and 40 of **Warhammer Fantasy Roleplay**, respectively')).toEqual([['externe', 'base-4e', 34, 40]]);
+    expect(lire('River Trolls (see WFRP, pages 36, 49)')).toEqual([['externe', 'base-4e', 36, null], ['externe', 'base-4e', 49, null]]);
+  });
+
+  it('l’ouvrage que le lecteur POSSÈDE, dans la même phrase', () => {
+    expect(lire('³ If you have a copy of **Lustria**, see the box on page 201 for additional options.')).toEqual([['externe', 'lustria', 201, null]]);
+    expect(lire('though if you have Lustria it may be better to use Shroud of Fog, page 81)')).toEqual([['externe', 'lustria', 81, null]]);
+    expect(lire('If you have a copy of **Lustria**, use it. See the box on page 201.')).toEqual([['page', 'porteur', 201, null]]);
+  });
+
+  it('un livre qui se NOMME reste interne ; un livre de cœur se nomme par le titre du jeu', () => {
+    expect(lire("see page 121 of the **High Elf Player's Guide**.", 'guide')).toEqual([['page', 'guide', 121, null]]);
+    expect(lire('see page 12 of **Lords of Stone and Steel**.')).toEqual([['page', 'porteur', 12, null]]);
+    expect(lire('described on page 181 of the **Warhammer Fantasy Roleplay Core Rulebook**.', 'base-5e')).toEqual([['page', 'base-5e', 181, null]]);
+  });
+
+  it('un ouvrage HORS du registre, ou désigné sans titre, ne se résout jamais dans le livre porteur', () => {
+    expect(lire('details of which can be found on pages 10 and 11 of **Blood and Bramble**.')).toEqual([['introuvable', 'porteur', 10, 11]]);
+    expect(lire('use the alternate Skill for High Elves on page 77 of the book.')).toEqual([['introuvable', 'porteur', 77, null]]);
+  });
+
+  it('un titre SANS rapport avec la page laisse le renvoi interne', () => {
+    for (const texte of [
+      'an Engineer (***WFRP Core Rulebook***) or Guild Engineer (page 56), both the second level',
+      'a mix of Talents from **WFRP** and from the new Talents list on page 80.',
+      'can be found in **Death on the Reik**, but can be treated as Landlord as per page 14 for the purposes',
+      'they transmute the Winds of Magic into physical form. See the Runic Magic chapter on page 121 for more',
+      'ships lost in the Sea of Claws (page 12)',
+      'Its effects on Eyeslime Fever are found on page 34 of this adventure.',
+    ]) expect(lire(texte).map(([niveau, book]) => [niveau, book]), texte).toEqual([['page', 'porteur']]);
   });
 });

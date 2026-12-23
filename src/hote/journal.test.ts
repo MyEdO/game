@@ -302,8 +302,6 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
 
   it('chaque situation de domaine dit son libellé et son issue selon le jet', () => {
     const cas: [ContexteDuJet, CampDuJet, string, string][] = [
-      [{ id: 'faim', malus: 10 }, campDe('force'), 'Brawn — Faim : Test de Force (−10) : 45/60, il tient bon (DR +2).', 'Brawn — Faim : Test de Force (−10) : 45/60, ÉCHEC (DR +2).'],
-      [{ id: 'soif', malus: 0 }, campDe('force'), 'Brawn — Soif : Test de Force : 45/60, il tient bon (DR +2).', 'Brawn — Soif : Test de Force : 45/60, ÉCHEC (DR +2).'],
       [{ id: 'marcheForcee' }, campDe('force'), "Brawn — marche forcée : Test de Force : 45/60, il tient l'allure (DR +2).", 'Brawn — marche forcée : Test de Force : 45/60, ÉCHEC (DR +2).'],
       [{ id: 'naufrage' }, campDe('force', {}, 'difficile'), `Brawn — ${swimTestLabel('difficile')} : 45/60, rejoint la surface et nage vers la côte.`, `Brawn — ${swimTestLabel('difficile')} : 45/60, emporté par les flots (noyé).`],
       [{ id: 'dansLeDos' }, campDe('force'), 'Brawn — Force (dans le dos) : 45/60, réussi (DR +2).', 'Brawn — Force (dans le dos) : 45/60, échec (DR +2).'],
@@ -1092,7 +1090,7 @@ describe('le journal rédige un score du navire, l’effectif de son équipage e
   const PAS_DE_PAIE = { id: 'pas-de-paie', nom: 'Pas de paie' };
   it.each<[string, FaitApplique, string, string]>([
     ['Moral, facteur et bande', faitDeJauge(coque(), 'moral', -12, 63, { facteur: PAS_DE_PAIE, bande: { id: 'satisfait', nom: 'Satisfait' } }), 'La Sirène : Moral −12 (63) (Pas de paie) — « Satisfait ».', 'echec'],
-    ['Humeur de Manann en hausse', faitDeJauge(coque(), 'manann', 4, 14), 'La Sirène : Humeur de Manann +4 (14).', 'reussite'],
+    ['Humeur de Manann en hausse', faitDeJauge(coque(), { id: 'humeur-de-manann', nom: 'Humeur de Manann' }, 4, 14), 'La Sirène : Humeur de Manann +4 (14).', 'reussite'],
     ['Salissures en hausse, une perte', faitDeJauge(coque(), 'salissures', 1, 2), 'La Sirène : Salissures +1 (niveau 2).', 'echec'],
     ['sabotage qui cesse', faitDeJauge(coque(), 'sabotage', 2, 0), 'La Sirène : sabotage des Tests d’équipage +2 DR (0).', 'reussite'],
     ['perte', faitDEquipage(coque(), 'perte', -2, 13, 15), 'La Sirène : l’équipage perd 2 membre(s) (à bord 13 sur 15).', 'echec'],
@@ -1209,7 +1207,10 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'equipage', role: 'role-du-banc' }, `Cobaye : plus aucune place à bord, ni dans la cale avant son plafond de surcharge : aucun « ${refLabel('crewRoles', { id: 'role-du-banc' })} » de plus.`],
       [{ op: 'equipage' }, 'Cobaye : plus aucune place à bord, ni dans la cale avant son plafond de surcharge.'],
     ],
-    manann: [[{ op: 'manann' }, 'Cobaye : ce facteur de l’Humeur de Manann est déjà appliqué, sans effet.']],
+    jauge: [
+      [{ op: 'jauge', jauge: 'jauge-du-banc', facteur: 'facteur-du-banc', cause: 'dejaCompte' }, `Cobaye, ${refLabel('jauges', { id: 'jauge-du-banc' })} : « facteur-du-banc » ne joue qu’une fois, sans effet.`],
+      [{ op: 'jauge', jauge: 'jauge-du-banc', facteur: 'facteur-du-banc', cause: 'depasse' }, `Cobaye, ${refLabel('jauges', { id: 'jauge-du-banc' })} : « facteur-du-banc » n’ajoute rien, un effet au moins aussi fort compte déjà.`],
+    ],
     marcheDuPort: [
       [{ op: 'marcheDuPort', cause: 'horsPort' }, 'Cobaye : aucun port d’escale, le marché ne change pas.'],
       [{ op: 'marcheDuPort', cause: 'sansAutrePort' }, 'Cobaye : aucun autre port connu sur la carte, la rumeur ne mène nulle part.'],
@@ -1331,6 +1332,10 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['combat, round', { flux: 'combat', moment: 'round', round: 2 }, '— Round 2 —'],
     ['combat, victoire', { flux: 'combat', moment: 'cloture', issue: 'victoire' }, 'Victoire !'],
     ['combat, défaite', { flux: 'combat', moment: 'cloture', issue: 'defaite' }, 'Défaite…'],
+    ['combat gagné, sans perte', { flux: 'combat', moment: 'bilan', issue: 'victoire', adversaires: [{ nom: fixtureText('Rat'), nombre: 2 }], morts: [], horsDeCombat: [] }, 'Combat gagné contre 2 × Rat.'],
+    ['combat perdu, ses pertes', { flux: 'combat', moment: 'bilan', issue: 'defaite', adversaires: [{ nom: fixtureText('Rat'), nombre: 2 }, { nom: fixtureText('Ogre'), nombre: 1 }], morts: [lieu('Anna')], horsDeCombat: [lieu('Berthold'), lieu('Clara')] },
+      'Combat perdu contre 2 × Rat et 1 × Ogre. Hors de combat : Berthold et Clara. Tués : Anna.'],
+    ['combat rompu', { flux: 'combat', moment: 'bilan', issue: 'fuite', adversaires: [{ nom: fixtureText('Rat'), nombre: 1 }], morts: [], horsDeCombat: [] }, 'Combat rompu contre 1 × Rat.'],
     ['interlude, une semaine', { flux: 'interlude', moment: 'ouverture', semaines: 1 }, '— Entre deux aventures : 1 semaine —'],
     ['interlude, trois semaines', { flux: 'interlude', moment: 'ouverture', semaines: 3 }, '— Entre deux aventures : 3 semaines —'],
     ['repos, une nuit', { flux: 'repos', moment: 'ouverture', jours: 1 }, '— Le groupe dort jusqu’à l’aube —'],

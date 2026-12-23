@@ -52,7 +52,7 @@ const rangeesDeLaCategorie = (category: string): { id: string }[] => {
   return d.fichier === fichierDesCritiques ? critiqueEntries(doc) : rangeesDe<typeof miscastDef>(miscastRawJson, doc);
 };
 
-/** `sea-events.json` : seules ses tables d'événements sont des pools (`seaFastVoyage`, `seaManannFactors` n'en sont pas). */
+/** `sea-events.json` : seules ses tables d'événements sont des pools (`seaFastVoyage` n'en est pas). */
 const CATEGORIES = Object.keys(DATASET_DE_LA_CATEGORIE).filter((c) => {
   const { fichier } = DATASET_DE_LA_CATEGORIE[c];
   return fichier === fichierDesEvenementsDeMer

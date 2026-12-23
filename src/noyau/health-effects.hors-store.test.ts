@@ -7,14 +7,15 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects, runFlow } from './combatEffects';
+import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { applierDe } from './cascade';
+import { draineCascade } from './cascade.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findVehicleById } from '../data';
 import { effectiveChar } from '../engine/characteristics';
 import type { WorldMap } from './worldMap';
 import type { GameOp } from '../engine/ops';
 import type { ItemInstance } from '../engine/types';
-import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { redigerLEntree } from '../hote/journal';
 import { entreeDeGeste } from '../engine/journal';
 import { faitsDe, nomDeSource } from '../engine/faits';
@@ -48,6 +49,7 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
     const before = party.map((h) => h.wounds.current);
     banc.setState({ party });
     applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', days: 2, target: 'groupe' }]);
+    expect(draineCascade(banc.getState, 20, () => 10), 'un dé à la porte par héros').toEqual(['privationDe', 'privationDe']);
     const after = banc.getState().party;
     expect(after[0].hunger?.failures).toBe(2);
     // 2ᵉ échec → au moins 1 Blessure sur chaque héros.
@@ -59,13 +61,14 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party });
     applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', days: 2, target: 'heros', heroId: party[0].id }]);
+    draineCascade(banc.getState, 20, () => 1);
     const id = party[0].id;
     expect(faitsDe(banc.getState().journal).filter((f) => f.cible === id && (f.genre === 'privation' || f.genre === 'blessures'))).toEqual([
       { genre: 'privation', cible: id, camp: 'groupe', besoin: 'faim', valeur: 1 },
       { genre: 'blessures', cible: id, camp: 'groupe', valeur: -3 }, // #6093
       { genre: 'privation', cible: id, camp: 'groupe', besoin: 'faim', valeur: 1, aggrave: true },
       { genre: 'blessures', cible: id, camp: 'groupe', valeur: -1 }, // #6093
-      { genre: 'blessures', cible: id, camp: 'groupe', valeur: -1, mitigation: { pa: 'ignores', be: 'deduit' } }, // graine 7 du banc
+      { genre: 'blessures', cible: id, camp: 'groupe', valeur: -1, mitigation: { pa: 'ignores', be: 'deduit' } }, // d10 posé à 1, au moins 1 Dégât
     ]);
   });
 
@@ -207,6 +210,7 @@ describe('Effet inflictThirst (LDB 18 l.340, miroir de la Faim)', () => {
     const before = party.map((h) => h.wounds.current);
     banc.setState({ party });
     applyEffects(banc.getState, banc.setState, [{ type: 'inflictThirst', days: 2, target: 'groupe' }]);
+    expect(draineCascade(banc.getState, 20, () => 10), 'un dé à la porte par héros').toEqual(['privationDe', 'privationDe']);
     const after = banc.getState().party;
     expect(after[0].thirst?.failures).toBe(2);
     expect(after[0].wounds.current).toBeLessThan(before[0]);
@@ -320,7 +324,7 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
         label: 'Le Cormoran',
         morale: { score: 60, lastMoraleWeek: 2, factors: ['x'] },
         wounds: { current: 10, max: 30 },
-        manann: { applied: ['benediction'], score: 5 } as never,
+        jauges: { 'humeur-de-manann': { score: 5, appliques: { 'petit-sacrifice': 5 } } },
         saboteurDR: -2,
         crew: [{ roleId: 'timonier', count: 1 }],
       },
@@ -331,7 +335,7 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
     expect(v.label).toBe('Le Cormoran');
     expect(v.morale).toEqual({ score: 60, lastMoraleWeek: 2, factors: ['x'] });
     expect(v.wounds).toEqual({ current: 10, max: 30 });
-    expect(v.manann).toEqual({ applied: ['benediction'], score: 5 });
+    expect(v.jauges).toEqual({ 'humeur-de-manann': { score: 5, appliques: { 'petit-sacrifice': 5 } } });
     expect(v.crew).toEqual([{ roleId: 'timonier', count: 1 }]);
   });
 
@@ -361,35 +365,48 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
   });
 });
 
-describe('Op `manann` sur la cible `navire` (#213, #1652 — MDG 15 l.83-125)', () => {
-  const manann = (o: Extract<GameOp, { op: 'manann' }>): Effect => ({ type: 'ops', on: 'navire', ops: [o] });
+describe('Op `jauge` sur la cible `navire` (MDG 15 l.83-125)', () => {
+  const HUMEUR = 'humeur-de-manann';
+  const jouer = (o: Extract<GameOp, { op: 'jauge' }>): void => { applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'navire', ops: [o] }]); };
+  const compter = (id: string): void => jouer({ op: 'jauge', jauge: { id: HUMEUR }, facteur: { id } });
+  const humeur = () => banc.getState().vessel!.jauges![HUMEUR];
+  /** Ce que la dernière op a dit au journal. */
+  const raison = () => { const e = banc.getState().journal.slice(-1)[0]; return e?.sorte === 'sansObjet' ? e.raison : undefined; };
   beforeEach(() => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } }, journal: [] });
     banc.getState().ensemencerLeTirage(7);
   });
 
   it('sans navire de campagne : la conséquence perdue se dit, navire absent (#4574)', () => {
-    banc.setState({ vessel: undefined, journal: [] });
-    applyEffects(banc.getState, banc.setState, [manann({ op: 'manann', facteur: { id: 'petit-sacrifice' } })]);
+    banc.setState({ vessel: undefined });
+    compter('petit-sacrifice');
     expect(banc.getState().vessel).toBeUndefined();
     expect(banc.getState().journal).toEqual([{ sorte: 'consequencePerdue', source: { libelle: nomDeSource(undefined) }, absent: 'navire' }]);
   });
 
-  it('facteur du tableau (petit sacrifice) applique son delta, une seule fois par navire (l.85)', () => {
-    applyEffects(banc.getState, banc.setState, [manann({ op: 'manann', facteur: { id: 'petit-sacrifice' } })]);
-    const scoreAfterFirst = banc.getState().vessel!.manann!.score;
-    expect(scoreAfterFirst).toBeGreaterThan(0); // Petit sacrifice à Manann → +5
-    expect(banc.getState().vessel!.manann!.applied).toContain('petit-sacrifice');
-    applyEffects(banc.getState, banc.setState, [manann({ op: 'manann', facteur: { id: 'petit-sacrifice' } })]);
-    expect(banc.getState().vessel!.manann!.score).toBe(scoreAfterFirst); // déjà appliqué → sans effet
+  it('un facteur compte une fois : le second ne change rien et le dit (l.85)', () => {
+    compter('petit-sacrifice');
+    expect(humeur()).toEqual({ score: 5, appliques: { 'petit-sacrifice': 5 } });
+    compter('petit-sacrifice');
+    expect(humeur()).toEqual({ score: 5, appliques: { 'petit-sacrifice': 5 } });
+    expect(raison()).toEqual({ op: 'jauge', jauge: HUMEUR, facteur: 'petit-sacrifice', cause: 'dejaCompte' });
   });
 
-  it('delta signé (hors tableau) s’ajoute sans passer par le registre `applied`', () => {
-    applyEffects(banc.getState, banc.setState, [manann({ op: 'manann', delta: { sign: 1, dice: { n: 0, sides: 10, plus: 3 } } })]);
-    expect(banc.getState().vessel!.manann!.score).toBe(3);
-    expect(banc.getState().vessel!.manann!.applied).toEqual([]);
-    applyEffects(banc.getState, banc.setState, [manann({ op: 'manann', delta: { sign: -1, dice: { n: 0, sides: 10, plus: 3 } } })]);
-    expect(banc.getState().vessel!.manann!.score).toBe(0); // pas de garde-fou d'unicité → cumule
+  it('les sacrifices ne se cumulent pas : après un grand, un petit n’ajoute rien et le dit (l.85)', () => {
+    compter('grand-sacrifice');
+    const { score } = humeur();
+    expect(score).toBeGreaterThan(5);
+    compter('petit-sacrifice');
+    expect(humeur().score).toBe(score);
+    expect(raison()).toEqual({ op: 'jauge', jauge: HUMEUR, facteur: 'petit-sacrifice', cause: 'depasse' });
+  });
+
+  it('une variation libre s’ajoute sans compter de facteur, et se répète', () => {
+    const de = (sign: 1 | -1) => jouer({ op: 'jauge', jauge: { id: HUMEUR }, delta: { sign, dice: { n: 0, sides: 10, plus: 3 } } });
+    de(1); de(1);
+    expect(humeur()).toEqual({ score: 6 });
+    de(-1);
+    expect(humeur()).toEqual({ score: 3 });
   });
 });
 

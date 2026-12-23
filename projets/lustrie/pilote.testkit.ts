@@ -60,5 +60,11 @@ export function pilote(o: PartieDeLHote) {
     if (!b) throw new Error('Décision indisponible ' + String(valeur));
     agir(b.jeu);
   }
-  return { zones, agir, passer, commande, choisir, decider };
+  /** Entreprend l'Activité `activite` du héros `heros` à l'interlude, sur le bâtiment `batiment` s'il s'en choisit un. */
+  function pratiquer(heros: string, activite: string, batiment?: string) {
+    for (const [axe, valeur] of [['activite', activite], ...(batiment ? [['batiment', batiment]] : []), ['pratiquer', true]]) {
+      agir({ type: 'fenetreChoisir', args: ['interlude', axe, valeur, heros] });
+    }
+  }
+  return { zones, agir, passer, commande, choisir, decider, pratiquer };
 }

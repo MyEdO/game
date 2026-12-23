@@ -117,6 +117,15 @@ describe('trappings.json — `specsSource` d’un objet ne désigne que les regi
     qualities: [], availability: null, price: null, source: { book: 'vents-de-la-magie', page: 160 }, specsSource,
   }];
 
+  it('un gibier sans milieu, ou à consommer autrement qu’en le dépeçant, est refusé', () => {
+    const { specsSource: _, ...sansRegistre } = objet('potions')[0];
+    const gibier = { ...sansRegistre, gibier: { jours: 1, difficulty: 'intermediaire' }, milieux: [catalogueDuProcessus()['milieux.json'][0].id] };
+    const message = ['ingredients-de-fixture : un gibier vit dans un milieu (`milieux`), et son seul usage est son dépeçage (sans `consumable`)'];
+    expect(parserSousCatalogue(schema, [gibier], catalogueDuProcessus()).success).toBe(true);
+    expect(refus([{ ...gibier, milieux: undefined }])).toEqual(message);
+    expect(refus([{ ...gibier, consumable: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'giveTrapping', objet: { id: 'ration' } }] } } }])).toEqual(message);
+  });
+
   it('le registre des potions est admis', () => {
     expect(parserSousCatalogue(schema, objet('potions'), catalogueDuProcessus()).success).toBe(true);
   });

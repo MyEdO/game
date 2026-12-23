@@ -6,15 +6,16 @@
  * Pur (consommé par les réglages `incantation.surincantation…`, jetValider('incantation'), overcastTargetCandidates et CastModal).
  */
 
-import type { GameOp } from './ops';
+import type { GameOp, PerSL } from './ops';
+import { opsRetenues } from './flowCore';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { findTierEntry } from './tables';
 
 export type OvercastSource = 'arcane' | 'blessing' | 'miracle';
-export type OvercastAxis = 'range' | 'zone' | 'duration' | 'targets' | 'damage';
+export type OvercastAxis = 'range' | 'zone' | 'duration' | 'targets' | 'damage' | 'option';
 
 /** +6 m / +6 Rounds : l'incrément FIXE des Bénédictions (LDB 41 l.23-25). */
 const BLESSING_STEP = 6;
@@ -34,7 +35,7 @@ function overcastAxes(source: OvercastSource, missile: boolean, cat: Catalogue):
   const base: OvercastAxis[] = source === 'arcane'
     ? ['range', 'zone', 'duration', 'targets']
     : ['range', 'duration', 'targets'];
-  return missile && overcastModel(source, cat) === 'vdm' ? [...base, 'damage'] : base;
+  return [...base, ...(missile && overcastModel(source, cat) === 'vdm' ? ['damage' as const] : []), 'option'];
 }
 
 /** Ce que le prédicat des axes lit d'un sort. */
@@ -43,6 +44,24 @@ export interface OvercastSpell {
   range?: SpellRange | null;
   target?: SpellTarget | null;
   duration?: SpellDuration | null;
+  effects?: unknown;
+  damagePerSL?: PerSL;
+}
+
+/** Les échelles et les paliers que l'option du Sort paie (`de: 'option'`), ceux des tables qu'il tire compris. */
+export function clausesDOption(spell: Pick<OvercastSpell, 'effects' | 'damagePerSL'>, cat: Catalogue): Record<string, unknown>[] {
+  const tables = [...opsRetenues(spell.effects, (n) => n.op === 'rollTable' && n.table !== undefined)]
+    .map((o) => entreeDe('effectTables', (o.table as { id: string }).id, cat)?.entries);
+  return [...opsRetenues([spell.damagePerSL, spell.effects, tables], (n) => n.de === 'option')];
+}
+
+/** Les DR qui achètent un cran de l'option du Sort dans `surplus` DR, croissants : les multiples de l'intervalle de son
+ *  échelle, les valeurs de ses paliers. LDB 47 l.17 ; LDB 42 l.13 ; CRB 070 l.75-77 */
+export function cransDOption(spell: OvercastSpell, surplus: number, cat: Catalogue = catalogueDuProcessus()): number[] {
+  const crans = clausesDOption(spell, cat).flatMap((c) => typeof c.every === 'number'
+    ? Array.from({ length: Math.floor(surplus / c.every) }, (_, i) => (i + 1) * (c.every as number))
+    : [c.value as number]);
+  return [...new Set(crans)].filter((dr) => dr <= surplus).sort((a, b) => a - b);
 }
 
 /**
@@ -59,6 +78,7 @@ export function overcastAxesFor(spell: OvercastSpell, missile: boolean, cat: Cat
     duration: spell.duration?.kind === 'rounds' || spell.duration?.kind === 'clock',
     targets: !vous && spell.target?.kind === 'count',
     damage: true,
+    option: clausesDOption(spell, cat).length > 0,
   };
   return overcastAxes(source, missile, cat).filter((a) => permis[a]);
 }
@@ -77,17 +97,14 @@ function overcastModel(source: OvercastSource, cat: Catalogue): 'ldb' | 'vdm' {
 const vdmRow = (dr: number, cat: Catalogue) => findTierEntry(cat['surincantation.json']?.entries ?? [], dr);
 
 /**
- * Surplus de Surincantation pour un DR et un NI donnés — l'arithmétique de `castOvercastBudget`
- * (`magic.ts`), seul site qui lit le NI effectif du jet.
- * LDB 47 l.13-17 / 41 / 42 : un pas coûte +2 DR au-dessus du NI. `VDM 02 l.196` : « le lanceur de
- * sorts peut dépenser les DR restants » — le surplus se dépense DR par DR, sans division.
+ * Le budget en pas que paie `surplus` DR (`castOvercastSurplus`, `magic.ts`, seul site qui lit le NI effectif du jet).
+ * LDB 47 l.13-17 ; LDB 41 l.21 ; LDB 42 l.13 ; VDM 02 l.196
  *
- * `sl` est le DR OBTENU par le lanceur à son Test d'Incantation (`LDB 47 l.15`), mesuré AVANT toute
- * cible : la Résistance à la Magie réduit le DR du Sort CONTRE une cible (`spellSLFor`), elle n'entre
- * pas dans ce budget. L'asymétrie avec le gate de NI par cible (#1007) est un choix, réf #1023.
+ * Le surplus se mesure AVANT toute cible : la Résistance à la Magie réduit le DR du Sort CONTRE une cible
+ * (`spellSLFor`), elle n'entre pas dans ce budget. L'asymétrie avec le gate de NI par cible (#1007) est un choix,
+ * réf #1023.
  */
-export function overcastBudget(source: OvercastSource, sl: number, ni: number, cat: Catalogue = catalogueDuProcessus()): number {
-  const surplus = Math.max(0, sl - ni);
+export function overcastBudget(source: OvercastSource, surplus: number, cat: Catalogue = catalogueDuProcessus()): number {
   return overcastModel(source, cat) === 'vdm' ? surplus : Math.floor(surplus / 2);
 }
 

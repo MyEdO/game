@@ -22,6 +22,7 @@ import type { NomDeDonnee } from '../i18n/playerText';
 import type { RaisonDuRefus } from './journal';
 import { quotasDesGabarits, sortsConnusDesGabarits } from './gabaritsDeCreature';
 import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
+import { effetsAgissants } from './suspension';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -104,7 +105,7 @@ export function sortsConnus(c: Combatant, cat: Catalogue = catalogueDuProcessus(
 /** Les sorts que les effets `sortOuvert` de `c` lui ouvrent, avec leur modificateur s'il les connaît et la divinité sous
  *  laquelle il les prie. Lustria 86 l.82 ; #6733 */
 export function sortsOuverts(c: Combatant): NonNullable<ActiveEffect['sortOuvert']>[] {
-  return (c.activeEffects ?? []).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : []));
+  return effetsAgissants(c).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : []));
 }
 
 /** Les sorts que `c` lance : ceux qu'il connaît (`sortsConnus`) et ceux qu'un effet lui ouvre (`sortsOuverts`). */

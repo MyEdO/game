@@ -26,7 +26,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { etatInitialDuJeu, type Jeu } from './etat';
 import type { Get } from './flowTypes';
 
-const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
+const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
 const MONO = (Object.entries(FLOW_VERBS) as [string, { kind: string; jetOwner?: JetOwnerRef }][])
   .filter(([, w]) => w.kind === 'mono');
@@ -50,7 +50,7 @@ const stateWith = (pendingKey: string, pending: unknown, ids: string[]): Jeu =>
     battle: null, // hors combat : `actorIn` résout dans le GROUPE
     party: ids.map((id) => ({ id, kind: 'heros' })),
     possessions: [],
-    compagnies, compagnieDuGroupe,
+    compagnies, compagnieDuGroupe, detenus,
     [pendingKey]: pending,
   }) as unknown as Jeu;
 

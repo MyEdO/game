@@ -85,7 +85,7 @@ export const JEU_DU_ROGUELITE = {
     coeur: '5e',
     regles: {
       'magie-vdm-incantation': true, 'armure-regles-rapides': true, 'voyage-privation-de-sommeil': false,
-      'interlude-avancement-par-endeavour': false,
+      'interlude-avancement-par-endeavour': false, 'mener-une-bande': false,
     },
     modifications: MODIFICATIONS_DU_ROGUELITE,
     livre: LIVRE_DU_ROGUELITE,

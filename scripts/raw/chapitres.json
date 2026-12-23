@@ -2605,6 +2605,166 @@
       "catalogue": "creatures"
     },
     {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 8,
+      "catalogue": "equipement",
+      "from": "folio:7",
+      "to": "folio:8",
+      "title": "Reliques et miracle"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 26,
+      "catalogue": "creatures",
+      "from": "ALTDORFER MEURTRIER",
+      "title": "Altdorfer meurtrier"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 27,
+      "catalogue": "creatures",
+      "from": "Les signes des temps",
+      "title": "Enseignes et statues animées"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 28,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 29,
+      "catalogue": "creatures",
+      "from": "Grand meuble animé",
+      "title": "Meubles animés"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 30,
+      "catalogue": "creatures",
+      "from": "Carcasse de vache",
+      "to": "folio:26",
+      "title": "Carcasses animées"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 34,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 35,
+      "catalogue": "creatures",
+      "from": "Les Plongeurs de la Mort",
+      "title": "Les Plongeurs de la Mort"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 36,
+      "catalogue": "equipement",
+      "from": "SAL'GUEULE",
+      "to": "LÂCHEZ LE SQUIG !",
+      "title": "Bombe d'acide"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 53,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 54,
+      "catalogue": "creatures",
+      "from": "folio:42",
+      "to": "folio:43",
+      "title": "Soldat de l'avant-garde"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 72,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 75,
+      "catalogue": "equipement",
+      "from": "folio:58",
+      "to": "LE CHANGELIN COMME HÉRAUT DE LA GUERRE",
+      "title": "Objets imprégnés pour l'invocation"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 77,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 78,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 79,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 80,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 90,
+      "catalogue": "equipement",
+      "from": "folio:75",
+      "to": "La foule en colère",
+      "title": "Purge de Taal"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 117,
+      "catalogue": "equipement",
+      "from": "L'ANTIFANTÔME",
+      "to": "folio:112",
+      "title": "Huile sainte de Morr"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 119,
+      "catalogue": "equipement",
+      "from": "folio:115",
+      "to": "Les héros du jour",
+      "title": "Amulette de scarabée"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 122,
+      "catalogue": "sorts",
+      "from": "NOUVEAU SORT DU DOMAINE DE LA NÉCROMANCIE :",
+      "to": "HANS GRÄBER",
+      "title": "Pas fantomatiques"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 123,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 124,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 125,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 126,
+      "catalogue": "creatures"
+    },
+    {
       "book": "aventures-a-ubersreik-2",
       "ch": 5,
       "catalogue": "sorts",
@@ -2644,6 +2804,93 @@
       "book": "pouvoir-derriere-le-trone",
       "ch": 11,
       "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 15,
+      "catalogue": "creatures",
+      "from": "Le nid d'aigle",
+      "to": "La panne",
+      "title": "Aigle géant"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 39,
+      "catalogue": "equipement",
+      "from": "La proposition de Vieran",
+      "to": "Demander un deuxième avis",
+      "title": "Bannière de Carroburg"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 42,
+      "catalogue": "creatures",
+      "from": "MEMBRE DES NEUF YEUX",
+      "to": "Enquêter sur les Neuf Yeux",
+      "title": "Membre des Neuf Yeux"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 49,
+      "catalogue": "creatures",
+      "from": "COCHONS HÉRALDIQUES IVRES",
+      "to": "folio:82",
+      "title": "Cochons héraldiques ivres"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 68,
+      "catalogue": "equipement",
+      "from": "folio:116",
+      "to": "CERDIC LINDEN",
+      "title": "Pendentif prédateur-proie"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 79,
+      "catalogue": "creatures",
+      "from": "folio:143",
+      "to": "folio:145",
+      "title": "Gobelins du clan Jabo'fou"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 79,
+      "catalogue": "sorts",
+      "from": "MAGIE GOBELINE",
+      "to": "folio:141",
+      "title": "Magie gobeline"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 83,
+      "catalogue": "equipement",
+      "from": "Évènement 2 – Relique sacrée",
+      "title": "Relique sacrée et Don de Shallya"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 90,
+      "catalogue": "creatures",
+      "from": "Du tintamarre à travers les arbres",
+      "to": "Le sergent-major Oldheim",
+      "title": "Homme-bête à tête de renard"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 98,
+      "catalogue": "creatures",
+      "from": "AGENTS DU SPIONWERBER",
+      "to": "Qu'est-ce que c'est que tout ceci ?",
+      "title": "Agents du Spionwerber"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 102,
+      "catalogue": "creatures",
+      "from": "CULTISTES",
+      "to": "SI LES PERSONNAGES",
+      "title": "La fausse garde d'honneur"
     }
   ],
   "entites": [
