@@ -3018,7 +3018,7 @@ const CODEX_SPECS = {
           },
           {
             title: tr('codex.fiche.salissuresTestHebdomadaireDeResistanceDu'), layout: 'list',
-            rows: n.salissures.levels.map((l) => ({ t: 'kv', k: tr('codex.fiche.niveau2', { level: l.level }), v: tr('codex.fiche.manMNavReparation', { manDR: l.manDR, mMod: l.mMod, navDR: l.navDR, repairPctOfBase: l.repairPctOfBase, desc: garanti(l.desc, l.level, 'texte du niveau de Salissures matérialisé') }) } as CodexRow)),
+            rows: n.salissures.levels.map((l) => ({ t: 'kv', k: tr('codex.fiche.niveau2', { level: l.level }), v: tr('codex.fiche.manMNavReparation', { manDR: l.manDR, mMod: l.mMod, navDR: l.navDR, repairPctOfBase: l.repairPctOfBase, desc: l.desc ?? '' }) } as CodexRow)),
           },
           {
             title: tr('codex.fiche.orientationReperes1TestJour'), layout: 'list',
