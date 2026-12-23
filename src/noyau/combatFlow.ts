@@ -446,6 +446,7 @@ import {
 } from '../engine/ops';
 import { applySummon } from './summonFlow';
 import { payerLUsage, runConsumable } from './consumableFlow';
+import { opsDeLUsage, sourceDeLUsage } from './verdictDeConsommation';
 import { deDesVents, documentDesVents } from '../data/schemas/catalogue/vents-tourbillonnants';
 import { windsModFromRoll } from '../engine/windsOfMagic';
 import type { ConjureForm } from '../engine/conjuredWeapons';
@@ -462,7 +463,7 @@ import {
   GRIMOIRE_NI_MODS,
   refusDeLireAuGrimoire,
 } from '../engine/grimoire';
-import { effetsDeLaLecture, lectureDe, refusDeLier } from '../engine/lecture';
+import { effetsDeLaLecture, lectureDe, parcheminsDe, refusDeLier } from '../engine/lecture';
 import { refusDInventaire } from './verrousDeFiche';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { effectiveCastingNumber } from '../engine/castingNumber';
@@ -897,20 +898,22 @@ import {
   adversairesDe,
   chooseEnemyAction,
   consumeAiRanking,
+  decisionNotee,
   degatsDeLaFrappe,
   frappeEsperee,
   gardeSaDistance,
   nouveauMemoDeLaDecision,
+  sortDeLAction,
   type EnemyAction,
   type EnemyTurnInput,
   type CastableSpell,
   type AiCandTrace,
 } from './monde/ai';
-import { HORIZON_DE_BENEFICE, cloneSousLesOps, harmOfOps, spellActionValue, valeurNetteDeZone } from './monde/aiSpellValue';
-import { spellIsOffensive } from '../engine/polariteDesOps';
+import { HORIZON_DE_BENEFICE, cloneSousLesOps, harmOfOps, opChiffree, spellActionValue, valeurNetteDeZone } from './monde/aiSpellValue';
+import { opIsDamage, opIsHostileControl, spellIsOffensive } from '../engine/polariteDesOps';
 import { chargeReach, testDuCavalier } from '../engine/movement';
 import { deMax, type DiceSpec, type RNG } from '../engine/dice';
-import { objetChargeDe, pouvoirDeLObjet } from '../engine/consumables';
+import { consommableDe, isConsumable, objetChargeDe, pouvoirDeLObjet, type UsageVise } from '../engine/consumables';
 import { ancreDeLaZdE } from '../engine/spellRange';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
@@ -7673,7 +7676,7 @@ function isSpellActive(spell: SpellData, caster: Combatant, battle: BattleState 
 }
 
 /**
- * Construit l'entrée de l'IA pour `enemy` : la LISTE complète de ses sorts RÉSOLUS + enrichis
+ * Construit l'entrée de l'IA pour `enemy` : la LISTE complète de ses sorts, connus ou lus sur ses objets, RÉSOLUS + enrichis
  * (`CastableSpell[]` — portée/forme/fiabilité d'incantation/Focalisation/Unicité), plus le contexte
  * tactique partagé (escouade/orientation/perception/mouvement/blocage/fumée/vol). MUTUALISÉ par
  * `runEnemyAI`, le frais d'`aiApproachPlan` et les replans de budget (qui surchargent juste `movement`).
@@ -7711,14 +7714,19 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     { scene, battle, party: get().party, meneurChoisi: get().meneurChoisi, partyPos: get().partyPos, gameTime: get().gameTime, lightLevel: get().lightLevel },
     enemy,
   );
-  // Sorts connus, résolus + enrichis (portée en cases, forme, fiabilité d'incantation, Focalisation, Unicité).
+  // Sorts connus, puis ceux qu'il lit sur ses objets (`parcheminsDe`), résolus + enrichis (portée en cases, forme, fiabilité d'incantation, Focalisation, Unicité).
   const lieu = magieDuLieu(get());
   const spells: CastableSpell[] = [];
-  for (const id of sortsDisponibles(enemy, get().catalogue)) {
-    const data = resolveSpell(id, get().catalogue);
-    if (!data || (refusDIncanter(enemy, data, get().catalogue) ?? refusDuSupport(get(), enemy, data, undefined))) continue;
+  const lances: { id: string; supportUid?: string }[] = [
+    ...sortsDisponibles(enemy, get().catalogue).map((id) => ({ id })),
+    ...parcheminsDe(enemy, resolveTrapping).map(({ item, sort }) => ({ id: sort, supportUid: item.uid })),
+  ];
+  for (const { id, supportUid } of lances) {
+    const spell = resolveSpell(id, get().catalogue);
+    if (!spell || (refusDIncanter(enemy, spell, get().catalogue) ?? refusDuSupport(get(), enemy, spell, supportUid))) continue;
+    const data = supportUid === undefined ? spell : sortAuSupport(get(), enemy, spell, supportUid);
     const cn = data.cn ?? 0;
-    const ready = focalisationAboutie(enemy, data, lieu, get().catalogue);
+    const ready = supportUid === undefined && focalisationAboutie(enemy, data, lieu, get().catalogue);
     const missile = toucheParLIncantation(data);
     const chancesContre = (lanceur: Combatant): CastableSpell['landProb'] => {
       const parModificateur = new Map<number, number>();
@@ -7737,7 +7745,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     // et pose `spell.id` sur le lien → Unicité (plus de re-invocation en boucle). La `target.kind='area'` d'un
     // tel sort (Réanimation) est COSMÉTIQUE — `applySummon` place les invoqués près du lanceur.
     const hasAllySummon = spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && o.allyOfCaster !== false);
-    const rounds = !ready && !hasAllySummon && !refusDeFocalisation(enemy, data, get().catalogue)
+    const rounds = !ready && !hasAllySummon && supportUid === undefined && !refusDeFocalisation(enemy, data, get().catalogue)
       ? roundsDeFocalisationAttendus(enemy, data, jetNaturelDeFocalisation(get(), enemy, data, get().catalogue), get().catalogue) : null;
     const focusState: CastableSpell['focusState'] = ready ? 'ready'
       : rounds !== null ? { rounds, landProbNI0: chancesContre({ ...enemy, focus: { spell: data.id, dr: niSansFocalisation(data, enemy, lieu, get().catalogue) } }) }
@@ -7748,7 +7756,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
         : (data.range?.kind === 'self' || data.target?.kind === 'self') ? 'self'
           : 'single';
     spells.push({
-      id: data.id, data, cn, range: porteeDeLaVisee(forme, data, enemy, 0, echelleDe(scene), get().catalogue), shape, landProb, focusState,
+      id: data.id, ...(supportUid !== undefined ? { supportUid } : {}), data, cn, range: porteeDeLaVisee(forme, data, enemy, 0, echelleDe(scene), get().catalogue), shape, landProb, focusState,
       active: isSpellActive(data, enemy, battle, get().catalogue),
     });
   }
@@ -10620,7 +10628,7 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
         const cible = inBattleId(battle, geste.cibleId);
         if (!cible) { advanceTurn(get, set); return; }
         const avant = etatDuGeste(get, acteur);
-        castSpell(get, set, acteur, cible, geste.spellId);
+        castSpell(get, set, acteur, cible, geste.spellId, geste.supportUid);
         // Étape tenue (ennemi `groupOwner`, héros en Auto-combat) : la modale d'incantation témoin (Lancer →
         // Appliquer, Contre-sort en étapes entre deux) SUSPEND le tour de l'IA ; non tenue, elle se joue d'office (#3892). La reprise
         // est portée par le dénouement de la séquence → resumeEnemyTurn. castSpell peut refuser (contrecoup bloquant,
@@ -10632,7 +10640,7 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
       }
       case 'zone':
         clearActorAoe(get, set, acteur.id);
-        lancerLaZone(get, set, acteur, geste.spellId, geste.centre);
+        lancerLaZone(get, set, acteur, geste);
         return;
       case 'deplacer':
         clearActorMove(get, set, acteur.id);
@@ -10754,8 +10762,8 @@ function intimidationVoulue(get: Get, enemy: Combatant, cible: Combatant): boole
 }
 
 /** Le sort de ZONE d'un tour d'IA (ZdE, LDB 47 l.28), au centre décidé par l'IA pure. */
-function lancerLaZone(get: Get, set: SetFn, acteur: Combatant, spellId: string, centre: Pt): void {
-  if (!castZoneSpell(get, set, acteur, spellId)) { advanceTurn(get, set); return; } // pas une zone chiffrable → passe
+function lancerLaZone(get: Get, set: SetFn, acteur: Combatant, { spellId, supportUid, centre }: Extract<GesteDeSuite, { kind: 'zone' }>): void {
+  if (!castZoneSpell(get, set, acteur, spellId, supportUid)) { advanceTurn(get, set); return; } // pas une zone chiffrable → passe
   const pc = get().pendingCast;
   if (!pc) { resumeEnemyTurn(get, set); return; } // refus (contrecoup bloquant) — castZoneSpell a journalisé
   // Porte le centre auto-choisi sur le pending (zone non encore posée, `center` reste null pour que le
@@ -10829,13 +10837,13 @@ function poserLesReglages(get: Get, acteur: Combatant, jet: HostJet, gestes: rea
 }
 
 /** Ce qu'un geste de l'IA peut changer à son tour : armements, Action, Mouvement, position, Avantage dépensable,
- *  psychologie. */
-function etatDuGeste(get: Get, acteur: Combatant): { armements: number; acted: boolean; mouvement: number; pos: string; avantage: number; psy: string } {
+ *  psychologie, objets. */
+function etatDuGeste(get: Get, acteur: Combatant): { armements: number; acted: boolean; mouvement: number; pos: string; avantage: number; psy: string; objets: string } {
   const battle = get().battle!;
   const moi = inBattleId(battle, acteur.id) ?? acteur;
   return {
     armements: tourEnCoursDe(battle, acteur.id)?.armements ?? 0, acted: battle.acted, mouvement: battle.movementUsed ?? 0, pos: moi.pos ? tileKey(moi.pos.x, moi.pos.y, moi.pos.z ?? 0) : '',
-    avantage: spendableAdvantage(battle, moi), psy: JSON.stringify(moi.psychState ?? []),
+    avantage: spendableAdvantage(battle, moi), psy: JSON.stringify(moi.psychState ?? []), objets: JSON.stringify(moi.items ?? []),
   };
 }
 
@@ -12059,6 +12067,45 @@ function manoeuvreGratuiteVoulue(get: Get, enemy: Combatant, input: EnemyTurnInp
   return meilleure?.id;
 }
 
+/** Un consommable que la barre offre à son porteur : l'objet, et l'usage qu'il en vise. */
+type OffreDeConsommable = { itemUid: string; usage?: UsageVise };
+
+/** Le consommable que l'IA emploie avant son Action, ou `undefined` : parmi ceux que la barre offre ouverts à `enemy`
+ *  (`offresDeLActif`), celui qui vaut le plus, au-dessus de 0 (`valeurDuConsommable`). LDB 13 l.106 ; #7545 */
+function consommableVoulu(get: Get, enemy: Combatant, input: EnemyTurnInput): OffreDeConsommable | undefined {
+  const s = get();
+  const resoudre = objetDuNarratif(s.campaignNarratif, s.catalogue);
+  if (!enemy.items?.some((i) => isConsumable(i, resoudre, s.catalogue))) return undefined;
+  let meilleur: { offre: OffreDeConsommable; valeur: number } | undefined;
+  for (const o of offresDeLActif({ active: enemy, battle: s.battle!, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s })) {
+    const { itemUid, usage } = o.args;
+    if (!o.gate.ok || o.geste?.verbe !== 'utiliserLObjet' || !itemUid) continue;
+    const item = garanti(enemy.items.find((i) => i.uid === itemUid), itemUid, 'consommable offert');
+    const valeur = valeurDuConsommable(get, enemy, input, item, usage);
+    if (valeur > 0 && (!meilleur || valeur > meilleur.valeur)) meilleur = { offre: { itemUid, ...(usage ? { usage } : {}) }, valeur };
+  }
+  return meilleur?.offre;
+}
+
+/** Ce que l'usage de `item` vaut à `enemy`, dans l'unité de la décision : ses ops à la réussite de ses Tests, chacune à
+ *  ce qu'elle chiffre (`opChiffree`), moins le mal de toutes ses issues (`harmOfOps`) ; celles qui ne chiffrent rien valent ce
+ *  qu'elles ajoutent à la note de la décision (`decisionNotee`), rejouée sur un clone qui les a subies. #7545 */
+function valeurDuConsommable(get: Get, enemy: Combatant, input: EnemyTurnInput, item: ItemInstance, usage: UsageVise | undefined): number {
+  const s = get();
+  const cat = s.catalogue;
+  const flow = consommableDe(item, objetDuNarratif(s.campaignNarratif, cat), cat, usage);
+  const ops = flow && opsDeLUsage(s, enemy, flow, 'reussite');
+  const toutes = flow && opsDeLUsage(s, enemy, flow, 'toutes');
+  if (!ops || !toutes) return 0;
+  const ctx = { refEnemy: adversairesDe(input)[0] ?? null, horizon: HORIZON_DE_BENEFICE, catalogue: cat };
+  const notees = ops.filter((o) => !opIsDamage(o) && !opIsHostileControl(o, cat)).map((op) => ({ op, valeur: opChiffree(op, enemy, enemy, ctx) ?? 0 }));
+  const direct = notees.reduce((n, { valeur }) => n + valeur, 0) - harmOfOps(enemy, enemy, toutes, cat);
+  const muettes = notees.flatMap(({ op, valeur }) => (valeur === 0 ? [op] : []));
+  if (!muettes.length) return direct;
+  const clone = cloneSousLesOps(enemy, muettes, sourceDeLUsage(item, usage, cat), cat);
+  return direct + decisionNotee(buildAiInput(clone, get)).utilite - decisionNotee(input).utilite;
+}
+
 /** Les Blessures espérées de la frappe que l'Action de `b` donne ce tour : la frappe décidée, ou celle qui suit
  *  l'approche au contact sans Course (`aiApproachPlan`, budgets de la porte du joueur) ; 0 sinon. LDB 15 l.35-41 */
 function frappeDeLAction(scene: Scene | null, battle: BattleState, input: EnemyTurnInput, b: EnemyAction, cat: Catalogue): number {
@@ -12140,6 +12187,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
   let pieceServie = false;
   let pousseeJouee: EnemyAction | undefined;
   let gratuite: string | undefined;
+  let consommable: OffreDeConsommable | undefined;
   let encourage: Combatant | undefined;
   for (let safety = 8; safety > 0; safety--) {
     if (action.kind === 'depenseDeRessource') {
@@ -12182,6 +12230,13 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       const maneuverId = gratuite; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
       const avant = etatDuGeste(get, enemy);
       jouerSousLePiloteIA(get, enemy, (a) => a.manoeuvrerSurSoi(maneuverId));
+      if (combatAdvanceBlocked(get())) return;
+      if (rienNaBouge(get, enemy, avant)) break;
+    } else if ((consommable = consommableVoulu(get, enemy, input))) {
+      // Employer un consommable (LDB 13 l.106), par le geste du joueur, puis l'IA re-décide.
+      const { itemUid, usage } = consommable; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
+      const avant = etatDuGeste(get, enemy);
+      jouerSousLePiloteIA(get, enemy, (a) => a.utiliserLObjet(itemUid, usage));
       if (combatAdvanceBlocked(get())) return;
       if (rienNaBouge(get, enemy, avant)) break;
     } else if ((encourage = encouragementVoulu(get, enemy, input, action))) {
@@ -12243,7 +12298,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       // Télégraphe d'incantation (parité tir) : ligne pointillée + réticule ~0,7 s avant le jet.
       set({ actorAim: { fromId: enemy.id, toId: ctgt.id, kind: 'incantation' } });
       bus.emit(EVT.SCENE_DIRTY);
-      armerLaSuite(get, set, enemy, { kind: 'sort', spellId: action.spell, cibleId: ctgt.id }, TEMPO.aimTelegraph);
+      armerLaSuite(get, set, enemy, { kind: 'sort', spellId: action.spell, cibleId: ctgt.id, ...(action.supportUid !== undefined ? { supportUid: action.supportUid } : {}) }, TEMPO.aimTelegraph);
       return;
     }
     case 'sortieDuCombat': {
@@ -12271,13 +12326,13 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       // Télégraphe de ZONE (parité missile) : peint les cases de la ZdE ~0,7 s avant la résolution, au lieu de
       // l'ancien `actorAim` dégénéré (ligne enemy→enemy, n'indiquait PAS l'aire). Forme = celle du sort CHOISI
       // (`area` portée par `input.spells`).
-      const chosenAoe = input.spells.find((s) => s.id === action.spell);
+      const chosenAoe = sortDeLAction(input.spells, action);
       const forme = garanti(chosenAoe && typeof chosenAoe.shape === 'object' ? chosenAoe.shape.area : undefined, action.spell, 'forme de la Zone d’Effet');
       const aoeSp = resolveSpell(action.spell, get().catalogue);
       const center = aoeSp && ancreDeLaZdE(aoeSp) === 'caster' ? enemy.pos ?? action.center : action.center;
       set({ actorAoe: { casterId: enemy.id, cases: casesDeLaZdE(forme, enemy.pos ?? center, center, center.z, echelleDe(get().scene)) } });
       bus.emit(EVT.SCENE_DIRTY);
-      armerLaSuite(get, set, enemy, { kind: 'zone', spellId: action.spell, centre: center }, TEMPO.aimTelegraph);
+      armerLaSuite(get, set, enemy, { kind: 'zone', spellId: action.spell, centre: center, ...(action.supportUid !== undefined ? { supportUid: action.supportUid } : {}) }, TEMPO.aimTelegraph);
       return;
     }
     case 'focalisation': {
