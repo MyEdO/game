@@ -6,8 +6,7 @@
  */
 import { fileURLToPath } from 'node:url';
 import { spells, type SpellData } from '../../../src/data/index';
-import { spellSupportOf } from '../../../src/engine/spellspec';
-import { spellEffectOps } from '../../../src/engine/flowCore';
+import { opsDuSort, spellSupportOf } from '../../../src/engine/spellspec';
 // @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { resoudreProse } from '../../source/resoudre.mjs';
 import type { LecteurDeLivres } from '../../source/lieux.mjs';
@@ -30,7 +29,7 @@ const corpsNarratif = (texte: string, label: string): string => {
   return t.startsWith(`${label} : `) ? t.slice(label.length + 3) : t;
 };
 
-type Porteur = Pick<SpellData, 'desc' | 'descRef' | 'effects'>;
+type Porteur = Pick<SpellData, 'desc' | 'descRef' | 'effects' | 'surincantation'>;
 
 /** Prose d'un porteur : le texte RÉSOLU de son `descRef` (`resoudreProse`) au lecteur `lire` (le disque par défaut,
  *  celui de la porte du Source sous test), sinon son `desc` en clair. L'adresse fait foi sous les deux formes de la
@@ -48,7 +47,7 @@ export const sitesNarratifsParaphrases = (corpus: readonly SpellData[] = spells,
 ].flatMap((porteur, i) => {
   if (i > 0 && !porteur.effects) return [];
   const desc = (proseDe(porteur, lire) ?? proseDe(s, lire) ?? '').replace(/\s+/g, ' ');
-  return spellEffectOps(porteur.effects)
+  return opsDuSort(porteur)
     .filter((o) => o.op === 'narrative' && !desc.includes(corpsNarratif(o.text, s.label)))
     .map(() => ({ fichier: FICHIER_DES_SORTS, ref: s.id }));
 }));

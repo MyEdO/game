@@ -390,6 +390,9 @@ import {
   overcastDurationParts,
   overcastAxesFor,
   cransDOption,
+  drRestantsDeSurincantation,
+  valeurSurincantee,
+  type AuxValeursInitiales,
   overcastStepCost,
   extraTargetCapacity,
 } from '../engine/overcast';
@@ -7439,7 +7442,7 @@ export function aiOvercastPlan(
       : 0;
     if (extras.length > plan.extras.length) plan = { range: r, targets, extras };
   }
-  const reste = surplus - (plan.range + plan.targets) * coutDuPas;
+  const reste = drRestantsDeSurincantation(source, surplus, { range: plan.range, targets: plan.targets }, [], cat);
   const option = axes.includes('option') ? Math.max(0, ...cransDOption(spell, reste, cat)) : 0;
   const reliquat = Math.floor((reste - option) / coutDuPas);
   const damage = axes.includes('damage') ? reliquat : 0;
@@ -7456,14 +7459,14 @@ export function overcastTargetCandidates(
   pool: readonly Combatant[],
   caster: Combatant,
   targetId: string,
-  spell: SpellData,
+  spell: SortJoue,
   // `rangeSteps` 0 = portée de base ; étendre la Portée élargit l'ensemble des cibles atteignables. LDB 47 ; LDB 41 ; LDB 42
   source: OvercastSource,
   rangeSteps: number,
   sight: SpellSight | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant[] {
-  const range = effectiveSpellRangeTiles(spell.range, caster, source, rangeSteps, sceneMetresPerTile(scene), cat);
+  const range = effectiveSpellRangeTiles(spell.range, caster, source, rangeSteps, sceneMetresPerTile(scene), cat, spell.initiales?.range);
   const offensif = spellIsOffensive(spell, cat);
   const camp = campOf(offensif ? caster : (pool.find((m) => m.id === targetId) ?? caster));
   return pool.filter((m) => {
@@ -7655,16 +7658,23 @@ function appliquerLeContreSort(get: Get, set: SetFn, step: CascadeStep): void {
   if (retenue) applyCounterspellOutcome(get, set, retenue.jeteur, retenue.out);
 }
 
-type SortJoue = SpellData;
+type SortJoue = SpellData & AuxValeursInitiales;
 
 /** Durée d'un lancement au DR `sl` DU LANCER, SOURCE UNIQUE de ses effets, de sa zone et de son
- *  invocation : Rounds `base × mult + bonus`, sinon échéance d'horloge `base × mult`. LDB 47 ; #1695 ;
- *  LRCC 23 l.459-467. */
+ *  invocation : Rounds `base × mult + bonus`, sinon échéance d'horloge `base × mult`, `mult` sur la durée imprimée quand
+ *  une option l'a changée (`valeurSurincantee`). LDB 47 l.15 ; #1695 ; LRCC 23 l.459-467. */
 function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, sl: number, mult = 1, bonusRounds = 0): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'> {
-  const base = spell.duration?.kind === 'rounds' ? resolveFormula(spell.duration.value, caster, battleRng(), undefined, undefined, undefined, undefined, undefined, { sl, drDIncantation: sl }, get().catalogue) : null;
-  if (base != null) return { defaultDurationRounds: base * mult + bonusRounds };
-  const minutes = durationClockMinutes(spell.duration, caster, get().gameTime, sl, battleRng(), get().catalogue);
-  return minutes != null ? { defaultUntilTime: get().gameTime + minutes * mult } : {};
+  const { catalogue: cat, gameTime } = get();
+  const enMinutes = (d: SortJoue['duration'] | undefined): number | null => (d?.kind === 'rounds'
+    ? resolveFormula(d.value, caster, battleRng(), undefined, undefined, undefined, undefined, undefined, { sl, drDIncantation: sl }, cat) * TIME_COST.combatRound
+    : durationClockMinutes(d, caster, gameTime, sl, battleRng(), cat));
+  const base = enMinutes(spell.duration);
+  if (base == null) return {};
+  const imprimee = mult > 1 ? enMinutes(spell.initiales?.duration) ?? undefined : undefined;
+  const minutes = valeurSurincantee(overcastSourceOf(spell), base, mult, cat, imprimee);
+  return spell.duration?.kind === 'rounds'
+    ? { defaultDurationRounds: minutes / TIME_COST.combatRound + bonusRounds }
+    : { defaultUntilTime: gameTime + minutes };
 }
 
 /** L'identité DISSIPABLE d'un lancement, Sorts seulement, marquée sur ses ActiveEffect durables. Elle

@@ -1,0 +1,46 @@
+/** Les options de Surincantation à la fiche du Codex d'un Sort et d'un Talent, et l'inverse État vers ses porteurs. LDB 47 l.17 */
+import { describe, expect, it } from 'vitest';
+import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { surincantationSection } from './describe';
+import { codexLookupById } from './registry';
+import { reverseGroups } from './relations';
+
+const source = { book: 'livre-de-base', page: 1 };
+const etat = (id: string, label: string) => ({ id, type: 'etats', label, source, marqueCouleur: '#808080' });
+const poser = (id: string) => ({ op: 'condition', id: { id }, value: 1 });
+const effet = (id: string) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [poser(id)] } });
+const GROUPES = [
+  { condition: { kind: 'compare', subject: { who: 'caster', condition: 'aveugle' }, op: '>=', value: 1 }, prix: [poser('extenue')], echelle: true,
+    options: [{ id: 'a', label: 'Éblouir', dr: 3, remplace: true, sort: { range: { kind: 'touch' }, damage: 4 }, effects: effet('sonne') }] },
+];
+const sort = { id: 'sort-a-option', type: 'spells', family: 'arcane', ecole: 'sort', subType: null, cn: 0, label: 'Sort', source, range: null, target: null, duration: null, desc: 'Prose.' };
+const talent = { id: 'pacte', type: 'talents', label: 'Pacte', max: null, test: null, source, surincantation: { domaine: { id: 'feu' }, groupes: GROUPES } };
+const livre = {
+  'etats.json': [etat('aveugle', 'Aveugle'), etat('extenue', 'Exténué'), etat('sonne', 'Sonné')],
+  'spells.json': [{ ...sort, surincantation: GROUPES }], 'talents.json': [talent],
+} as unknown as LivreDeTest;
+const cat = catalogueDeTest(livre);
+
+describe('options de Surincantation au Codex', () => {
+  it('la section dit la condition, le prix, l’échelle, puis chaque option : coût en DR, valeurs changées, effets', () => {
+    const section = surincantationSection(GROUPES as never, [], cat)!;
+    expect(section.rows).toEqual([
+      { t: 'sub', label: expect.stringMatching(/^Si .*Aveugle/) },
+      { t: 'kv', k: 'Prix', v: expect.stringContaining('Exténué') },
+      { t: 'text', text: expect.any(String) },
+      { t: 'kv', k: 'Éblouir (+3 DR)', v: expect.stringMatching(/^remplace.* ; Portée : Contact ; Dégâts : 4 ; .*Sonné/) },
+    ]);
+    expect(surincantationSection(undefined, [], cat)).toBeNull();
+  });
+
+  it.each([['spells', sort.id], ['talents', talent.id]])('la fiche (%s) porte la section', (categorie, id) => {
+    const titre = surincantationSection(GROUPES as never, [], cat)!.title;
+    expect(codexLookupById(categorie, id, livre as never, cat)?.sections?.map((x) => x.title)).toContain(titre);
+  });
+
+  it('un État nomme le Sort et le Talent dont une option ou le prix le pose', () => {
+    for (const id of ['extenue', 'sonne']) {
+      expect(reverseGroups('etats', id, livre as never, cat).flatMap((g) => g.referrers.map((r) => `${r.category}:${r.id}`)).sort()).toEqual(['spells:sort-a-option', 'talents:pacte']);
+    }
+  });
+});

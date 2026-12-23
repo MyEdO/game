@@ -31,7 +31,15 @@ import {
   type CritChoice, type SpellLike,
 } from '../engine/magic';
 import type { TestDesigne } from '../engine/skills';
-import { cransDOption, extraTargetCapacity, missileOvercastDamageBonus, overcastSourceOf, overcastStepCost, type OvercastAxis } from '../engine/overcast';
+import {
+  cransDOption,
+  drRestantsDeSurincantation,
+  extraTargetCapacity,
+  missileOvercastDamageBonus,
+  overcastSourceOf,
+  overcastStepCost,
+  type OvercastAxis,
+} from '../engine/overcast';
 import { t } from '../i18n';
 import type { EntreeDuCoup, RaisonDuRefus } from '../engine/journal';
 import { coupDuProjectile } from '../engine/combat';
@@ -153,7 +161,7 @@ function etatDeLaSurincantation(s: Jeu, cat: Catalogue) {
   const surplus = castOvercastSurplus(pc.result, pc.critChoice, cat);
   const coutDuPas = overcastStepCost(overcastSourceOf(sort), cat);
   const oc = pc.overcast ?? { range: 0, zone: 0, duration: 0, targets: 0, damage: 0, option: 0 };
-  const drRestants = surplus - (oc.range + oc.zone + oc.duration + oc.targets + oc.damage) * coutDuPas - oc.option;
+  const drRestants = drRestantsDeSurincantation(overcastSourceOf(sort), surplus, oc, [], cat);
   return { pc, sort, lanceur, budget, surplus, coutDuPas, oc, drRestants, axes: castOvercastAxes(pc, sort, cat) };
 }
 

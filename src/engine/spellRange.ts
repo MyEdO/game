@@ -4,10 +4,10 @@
  */
 import type { SpellData } from '../data';
 
-/** Portée d'un sort — d'OÙ il peut être lancé (`spellRangeSchema`, `data/schemas/defs/spells.ts`). */
+/** Portée d'un sort — d'OÙ il peut être lancé (`spellRangeSchema`, `data/schemas/grammaire/sort.ts`). */
 export type SpellRange = NonNullable<SpellData['range']>;
 
-/** Cible d'un sort — QUI/QUOI il affecte (`spellTargetSchema`, `data/schemas/defs/spells.ts`). Une ZONE
+/** Cible d'un sort — QUI/QUOI il affecte (`spellTargetSchema`, `data/schemas/grammaire/sort.ts`). Une ZONE
  *  (`area`) n'admet que le candidat dont `affects` est vraie (`target` = le candidat, `caster` = le
  *  lanceur) ; absent = LDB 47 l.28. `maison` : AGENTS.md règle 7. */
 export type SpellTarget = NonNullable<SpellData['target']>;
