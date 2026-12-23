@@ -281,7 +281,8 @@
                       "indiceOf": true
                     },
                     "ignoreTB": false,
-                    "ignoreAP": false
+                    "ignoreAP": false,
+                    "min": 1
                   }
                 ]
               }
@@ -347,7 +348,8 @@
                           "bonusOf": "force"
                         },
                         "ignoreTB": false,
-                        "ignoreAP": false
+                        "ignoreAP": false,
+                        "min": 1
                       }
                     ]
                   }
@@ -732,7 +734,8 @@
                       ]
                     },
                     "ignoreTB": false,
-                    "ignoreAP": false
+                    "ignoreAP": false,
+                    "min": 1
                   }
                 ]
               }

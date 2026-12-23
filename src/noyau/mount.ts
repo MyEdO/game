@@ -460,14 +460,13 @@ export function mountedDodgeMods(defender: Combatant, cat: Catalogue): LigneDeMo
 /** `monture` n'a pas la capacité `montureDeGuerre`. CRB 032 l.55 ; CRB 115 l.354 */
 export const montureNonDressee = (monture: Combatant, cat: Catalogue): boolean => !hasCapability(monture, 'montureDeGuerre', cat);
 
-/** Les sources du Test que fait `c` en bataille sous `s`, monture chevauchée ou cavalier, quand cette monture n'a pas la
+/** Les sources du Test que fait `c` parmi les combattants d'une bataille, monture chevauchée ou cavalier, quand cette monture n'a pas la
  *  capacité `montureDeGuerre` : la rangée `monture-non-dressee` de `combat-monte` en vigueur sous `cat` ; aucune hors
  *  bataille, à pied ou sous une monture de guerre ; un Test qui les vise n'en reçoit aucune, lecture maison de #6163.
  *  CRB 032 l.55 ; CRB 115 l.354 ; CRB 036 l.242 */
-export function sourcesDeMonture(s: Pick<Jeu, 'battle'>, c: Combatant, cat: Catalogue): LigneDeSource[] {
-  const battle = s.battle;
-  if (!battle || !inBattleId(battle, c.id)) return [];
-  const monture = c.riderId ? c : mountOf(battle, c);
+export function sourcesDeMonture(combattants: readonly Combatant[] | undefined, c: Combatant, cat: Catalogue = catalogueDuProcessus()): LigneDeSource[] {
+  if (!combattants?.some((x) => x.id === c.id)) return [];
+  const monture = c.riderId ? c : combattants.find((x) => x.id === c.mountId);
   if (!monture || !monture.riderId || !montureNonDressee(monture, cat)) return [];
   const l = ligneDeRegle('combat-monte', 'monture-non-dressee', undefined, cat);
   if (l && !('sens' in l)) throw new Error('Règle « combat-monte » : la rangée « monture-non-dressee » en vigueur n’est pas une source de Désavantage.');

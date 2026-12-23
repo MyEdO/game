@@ -26,6 +26,7 @@ import { relationDuContactSchema, serviceDuContactSchema } from '../../data/sche
 import { donneDuTalentSchema } from '../../data/schemas/defs/talents';
 import {
   armeAdverseSchema,
+  porteeDAssautSchema,
   marqueurDeGroupeSchema,
   attackKindSchema,
   contexteDeTestSchema,
@@ -105,7 +106,7 @@ import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import { libelleDEtat } from './libellesNarratifs';
 import { enteteDEffetDeclenche } from './triggerLabels';
 import { attitudeSchema, type Relation as RelationDeFaction } from '../../data/schemas/grammaire/faction';
-import { payeurSchema, type PartDeLEntreprise, type PrixDuChoix, type TenantDesigne } from '../../data/schemas/grammaire/mecanique';
+import { payeurSchema, senseSchema, type PartDeLEntreprise, type PrixDuChoix, type TenantDesigne } from '../../data/schemas/grammaire/mecanique';
 import type { RefDeLieuEcrite } from '../../data/schemas/grammaire/lieu';
 import { libelleDElan } from '../../engine/elan';
 
@@ -830,9 +831,19 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       const phrase = o.characteristic
         ? t(o.amount >= 0 ? 'codex.op.modificateurDeTest.car.gagne' : 'codex.op.modificateurDeTest.car.subit', { mod, car: deElide(CHAR_LABELS[o.characteristic]), main })
         : t(o.amount >= 0 ? 'codex.op.modificateurDeTest.gagne' : 'codex.op.modificateurDeTest.subit', { mod, main });
+      const deLaCompetence = (r: NonNullable<typeof o.skills>[number]) => deElide(refLabel('skills', r, undefined, cat));
+      const vises = [
+        ...(o.skills ? [` ${o.skills.map(deLaCompetence).join(t('codex.ou'))}`] : []),
+        ...(o.movementOnly ? [t('codex.op.modificateurDeTest.mouvement')] : []),
+        ...(o.attaque ? [t('codex.op.modificateurDeTest.attaque', { portee: libelleDeValeur(porteeDAssautSchema, o.attaque) })] : []),
+        ...(o.sense ? [t('codex.op.modificateurDeTest.perception', { sens: libelleDeValeur(senseSchema, o.sense) })] : []),
+        ...(o.contexte && !o.psych ? [` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}`] : []),
+        ...(o.diseases ? [t('codex.op.modificateurDeTest.contre', { traits: o.diseases.map((id) => refLabel('maladies', { id }, undefined, cat)).join(t('codex.ou')) })] : []),
+        ...(o.exceptSkills ? [t('codex.op.modificateurDeTest.hors', { competences: o.exceptSkills.map(deLaCompetence).join(t('codex.ou')) })] : []),
+      ].join('');
       const terrain = !o.terrain ? '' : 'id' in o.terrain ? t('codex.op.modificateurDeTest.terrain', { terrain: refLabel('terrainsDElection', o.terrain, undefined, cat) }) : t('codex.op.modificateurDeTest.terrainDuTrait');
       const contre = [...(o.psych ?? []).map((id) => refLabel('psychologies', { id }, undefined, cat)), ...(o.groupes ?? []).map((id) => refLabel('groups', { id }, undefined, cat))];
-      return `${phrase}${terrain}${contre.length ? t('codex.op.modificateurDeTest.contre', { traits: contre.join(t('codex.ou')) }) : ''}${o.menace ? t('codex.op.modificateurDeTest.menace', { menace: specLabel('talents', 'resistance', o.menace, cat) }) : ''}${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`;
+      return `${phrase}${vises}${terrain}${contre.length ? t('codex.op.modificateurDeTest.contre', { traits: contre.join(t('codex.ou')) }) : ''}${o.menace ? t('codex.op.modificateurDeTest.menace', { menace: specLabel('talents', 'resistance', o.menace, cat) }) : ''}${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`;
     }
     case 'weatherWard': return t('codex.op.protectionContreLaMeteo');
     case 'deathWard': return t('codex.op.mortSuspendue');
