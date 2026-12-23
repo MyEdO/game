@@ -159,6 +159,7 @@ function rendu() {
     runFlow: 'hôte de SCÈNE d\'`executerFlow` : modale de Test au groupe, Test d\'équipage d\'un navire.',
     runCombatFlow: 'hôte de COMBAT d\'`executerFlow` : remet le nœud et la continuation à `resolveFlowTest`.',
     runSceneConsumableFlow: 'hôte du consommable bu HORS combat : modale restreinte au buveur.',
+    runConsumable: 'remède administré : le Test de soin s\'est jeté dans la fenêtre du soin (`FLOWS.soins`), sa branche se joue sur le patient.',
     runPureFlowLines: 'hôte PUR des effets déclenchés sans voie de jet : il LÈVE sur un nœud `test`, jamais de branche muette.',
     resolveFlowTest: 'Test d’acteur en combat et hors combat. Le siège qui tient le porteur joue une étape influençable dans la séquence d’accueil. Les automates résolvent le Test directement.',
     resolveInlineFlowTest: 'nœud `test` RACINE d\'un effet déclenché atteint sans store : jet inline, branche jouée par `runPureFlowLines`.',

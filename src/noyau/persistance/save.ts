@@ -528,7 +528,7 @@ function evenementsDInterludeRefuses(data: DonneesDeSave, cat: Catalogue): boole
 const champsDeLEtatDEtape = {
   etapes: z.int().positive().optional(),
   etapesOuvertes: z.int().nonnegative().optional(),
-  postes: z.record(z.string(), z.strictObject({ activityId: z.string(), freeSkill: refOuSpec('skill').optional() })).optional(),
+  postes: z.record(z.string(), z.strictObject({ activityId: z.string(), freeSkill: refOuSpec('skill').optional(), gibier: z.string().optional() })).optional(),
   stage: z.strictObject({
     index: z.int().nonnegative(), weather: z.string(), season: z.string(), livingIds: z.array(z.string()),
     results: z.array(z.looseObject({ activityId: z.string(), actorId: z.string() })), relevesDuCamp: z.array(z.string()),

@@ -10,6 +10,7 @@ import { draineCascade } from './cascade.testkit';
 import { avecLaPosition } from './compagnies';
 import { activiteDuVerbe } from './verdictsDInterlude';
 import { refusDuChoix } from './choixDeFenetre';
+import { fermetureDeLaValidation } from './validationDeFenetre';
 import { tableTotale } from '../lib/tableTotale';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
@@ -49,7 +50,8 @@ const CATALOGUE = catalogueAvec({
   'lieux-services.json': [{ id: BANDE, type: 'lieux-services', label: 'Bande de fixture', icon: 'objet/dague', source,
     niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'heros' }, source }], bienDeHeros: true, entretien: [GAGNER, FORMER] }],
   'activities.json': [
-    activite(GAGNER, { difficulty: 'accessible', resolver: 'income', outcomes: [{ on: 'reussite', resolver: 'income', payoutPct: 100 }, { on: 'echec', resolver: 'income', payoutPct: 50 }] }),
+    activite(GAGNER, { difficulty: 'accessible', resolver: 'income', outcomes: [{ on: 'reussite', resolver: 'income', payoutPct: 100 }, { on: 'echec', resolver: 'income', payoutPct: 50 }],
+      when: { kind: 'not', of: { kind: 'effetDurable', id: 'camp-menace' } }, refus: { texte: 'Le camp est menacé', adapteDe: { book: source.book, page: source.page } } }),
     activite(FORMER, { temps: { activites: 1 }, flow: { kind: 'effet', effet: { type: 'batir', sortes: [BANDE] } },
       when: { kind: 'not', of: partout }, refus: { texte: 'Refus de former', adapteDe: { book: source.book, page: source.page } } }),
   ],
@@ -128,6 +130,22 @@ describe('la suite des Revenus (DSLF 099 l.25-39)', () => {
   it('une carrière sans suite n’en offre aucune', () => {
     const [brigand, honnete] = [enInterlude(), enInterlude({ career: HONNETE })].map((banc) => gagner(banc, 'non').length);
     expect(brigand - honnete).toBe(1);
+  });
+});
+
+describe('les Revenus que la période oblige à prendre (ADE3 09 l.31)', () => {
+  /** Le Chef à sa dernière Activité, les Revenus obligés, sous l'effet durable `effectId` s'il en est un : ce qui lui ferme une autre Activité, ce qui ferme l'interlude. */
+  const fermetures = (effectId?: 'camp-menace') => {
+    const banc = enInterlude();
+    banc.setState((s) => ({
+      party: s.party.map((h) => (h.id === CHEF && effectId ? { ...h, activeEffects: [{ label: effectId, bonus: 0, duration: { scale: 'permanent' }, effectId }] } : h)),
+      interlude: { ...s.interlude!, perHero: { ...s.interlude!.perHero, [CHEF]: { ...st(banc), left: 1, modificateurs: [{ op: 'revenusObliges' }] } } },
+    }));
+    return [refusDuChoix(banc.getState(), 'interlude', 'activite', FORMER, CHEF), fermetureDeLaValidation(banc.getState(), 'interlude')];
+  };
+
+  it('retiennent sa dernière Activité et la clôture ; fermés par un accès réservé, ni l’une ni l’autre', () => {
+    expect([fermetures(), fermetures('camp-menace')]).toEqual([[{ motif: 'revenusObliges', qui: CHEF }, 'revenusObliges'], [null, null]]);
   });
 });
 

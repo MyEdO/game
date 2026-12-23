@@ -238,6 +238,9 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
       ? t('journal.geste.joue.cible', { name, entite: libelleDeLEntite(g.entite), cible: g.cible.nom })
       : t('journal.geste.joue', { name, entite: libelleDeLEntite(g.entite) });
     case 'utiliser': return t('journal.geste.utiliser', { name, objet: g.objet.nom });
+    case 'administrer': return g.traitement
+      ? t('journal.geste.administrer.traitement', { name, objet: g.objet.nom, a: g.a.nom, n: g.traitement.n, sur: g.traitement.sur })
+      : t('journal.geste.administrer', { name, objet: g.objet.nom, a: g.a.nom });
     case 'degainer': return g.armes.length
       ? t('journal.geste.degainer', { name, armes: listeEt(g.armes.map((a) => a.nom)) })
       : t('journal.geste.degainer.mainsNues', { name });
@@ -674,8 +677,6 @@ type Jet = Extract<EntreeDuJournal, { sorte: 'jet' }>;
 type GabaritDuContexte<C extends ContexteDuJet> = (c: C, e: Jet) => GabaritDuJet;
 
 const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<ContexteDuJet & { id: Id }> } = {
-  faim: (c, e) => gabaritDeProvision('prov.faim', c.malus, e, c.enDR),
-  soif: (c, e) => gabaritDeProvision('prov.soif', c.malus, e, c.enDR),
   marcheForcee: (_c, e) => ({
     label: t('trv.forcedMarchLabel', { skill: nomDuSujet(e.camp.sujet) }),
     issue: t(e.reussi ? 'trv.issueHold' : 'trv.issueFail'),
@@ -770,14 +771,6 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
   }),
 };
 
-function gabaritDeProvision(genre: 'prov.faim' | 'prov.soif', malus: number, e: Jet, enDR?: true): GabaritDuJet {
-  return {
-    label: t('prov.testLabel', { kind: t(genre), skill: nomDuSujet(e.camp.sujet), malus: malus > 0 ? t(enDR ? 'prov.fragTestMalusDR' : 'prov.fragTestMalus', { n: malus }) : '' }),
-    issue: t(e.reussi ? 'prov.holdsOn' : 'prov.fail'),
-    nomme: true, dr: true,
-  };
-}
-
 function gabaritDuJet(e: Jet): GabaritDuJet {
   if (!e.contexte) return { label: libelleDuSujet(e.camp.sujet), issue: t(e.reussi ? 'casc.autoRowHit' : 'casc.autoRowMiss'), nomme: true, dr: true };
   const gabarit = GABARIT_DU_CONTEXTE[e.contexte.id] as GabaritDuContexte<ContexteDuJet>;
@@ -848,6 +841,8 @@ function teteDuCoup(e: EntreeDuCoup): string {
     case 'sansDefense': return t('touche.sansDefense', { attaquant: i.attaquant, cible: i.cible });
     // CRB 021 l.195
     case 'desarmement': return t('cf.desarmement', { name: i.attaquant, foe: i.cible });
+    // CRB 021 l.191
+    case 'coupBas': return t('cf.coupBas', { name: i.attaquant, foe: i.cible });
   }
 }
 
@@ -1438,7 +1433,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       const duree = fragmentPendant(f.duree);
       if ('effetActif' in f) {
         const effet = libelleDeLaSource(f.effetActif);
-        return f.valeur === 0 ? t('journal.effet.prolonge', { name, effet, duree }) : t('journal.effet.fin', { name, effet });
+        return f.valeur === 0 ? t('journal.effet.prolonge', { name, effet, duree }) : t(f.demeure ? 'journal.effet.finPartielle' : 'journal.effet.fin', { name, effet });
       }
       const effet = f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.envers && f.op.op === 'grantPsychTrait' ? { ...f.op, cible: undefined } : f.op);
       const src = nomDeSource({ label: source });

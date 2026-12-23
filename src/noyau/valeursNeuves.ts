@@ -8,6 +8,7 @@
 import type { Formula } from '../engine/ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { noeudTestNeuf } from '../data/valeursNeuves';
 import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
 import { contactSeme, marchandiseSemee, marqueSemee, objetSeme, rangeeSemee, sorteAQuotaSemee, sorteSemee } from '../data/schemas/catalogue/semences';
@@ -219,6 +220,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'reduceDiseaseDays': return { op: 'reduceDiseaseDays', days: 1 };
     case 'diseaseTestMod': return { op: 'diseaseTestMod', amount: 10 };
     case 'suppressSymptom': return { op: 'suppressSymptom', symptom: { id: '' } };
+    case 'suspendreLObjet': return { op: 'suspendreLObjet', origine: { id: '' } };
+    case 'rachat': return { op: 'rachat', minutes: 10, flow: noeudTestNeuf() };
+    case 'fermerLeRachat': return { op: 'fermerLeRachat' };
     case 'aggravateSymptom': return { op: 'aggravateSymptom', symptom: { id: '' }, severity: 'grave' };
     case 'attenuateSymptom': return { op: 'attenuateSymptom', disease: { id: '' }, symptom: { id: '' } };
     case 'grantSymptom': return { op: 'grantSymptom', symptom: { id: '' } };

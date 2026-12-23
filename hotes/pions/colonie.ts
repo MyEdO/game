@@ -8,7 +8,7 @@ import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, jouerLeResultat, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { avisDeRemplacement, type AnySlot } from '../../src/hote/sauvegardes';
+import { avisDeRemplacement, sauvegardable, type AnySlot } from '../../src/hote/sauvegardes';
 import { t } from '../../src/i18n';
 import type { Stockage } from '../../src/lib/stockage';
 import { lieuDesigne } from '../kit/elements';
@@ -124,6 +124,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
   }
 
   function enregistrer(slot?: AnySlot) {
+    if (slot === undefined && !sauvegardable(o.partie.etat())) return;
     if (!config.garder(o, stockage, new Date().toISOString(), slot)) refus = t('saveload.error.save');
   }
 

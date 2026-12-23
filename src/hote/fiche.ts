@@ -24,6 +24,7 @@ import {
   ficheDuPorteur,
   formatMoney,
   gestesDeLObjet,
+  gestesDeRachat,
   itemLabel,
   loadoutLabel,
   LOCALISATIONS_DE_COUP,
@@ -325,7 +326,7 @@ function voletDeLaCarriere(r: Renvoyable, achats: AchatsDuHeros | null, cat: Cat
 /** Le porteur de la fiche, la tête de son statbloc : son nom ; son espèce et sa carrière (`voletDeLaCarriere`), chacune
  *  en puce qui s'ouvre au volet (`ouvrir`) ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ;
  *  sa bourse s'il est un héros du groupe, ses PX s'il est de la compagnie (`achats`) ; chacun de ses États en puce qui
- *  s'ouvre au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne. */
+ *  s'ouvre au volet, puis chacun des effets dont il peut se remettre (`gestesDeRachat`), son geste au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne. */
 function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, achats: AchatsDuHeros | null, ouvrir: Ouvrir): Entite {
   const cat = catalogueDu(etat);
   const { espece, carriere } = f;
@@ -339,6 +340,12 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...(etat.party.some((h) => h.id === f.id) ? [puce('bourse', t('ecran.bourse'), formatMoney(f.bourse))] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
       ...etatsEnPuces(f.etats, cat).map((p, i) => ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat))),
+      ...gestesDeRachat(etat, f.id).map((r) => {
+        const objet = renvoyable(r.ref.category, r.ref.id, r.libelle, cat);
+        return ouvrir(terme(puce(`effet/${r.id}`, r.libelle, null, null, 'alerte'), objet, cat), () => voletDuTerme(`effet/${r.id}`, objet, ICONE_DE_REGLE, cat, {
+          gestes: [boutonDeGeste('se-remettre', t('ecran.offre.remise-d-un-effet'), r.geste, humanizeRefus(r.refus, cat))],
+        }));
+      }),
       ...(f.profil === null ? [] : boutonDuRenvoi(f.profil)),
     ],
   };
@@ -914,7 +921,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
     ...(g.mains ? (['main', 'secondaire'] as const).map((m) => boutonDeGeste(m, t(`ecran.objet.${m}`), g.mains![m].geste, humanizeRefus(g.mains![m].refus, cat), g.mains![m].tenue)) : []),
     g.utiliser && ('choix' in g.utiliser
       ? listeDObjet('utiliser', t('ecran.objet.utiliser'), g.utiliser, cat)
-      : boutonDeGeste('utiliser', t('ecran.objet.utiliser'), g.utiliser.geste, humanizeRefus(g.utiliser.refus, cat))),
+      : boutonDeGeste('utiliser', t(g.utiliser.depece ? 'ecran.objet.depecer' : 'ecran.objet.utiliser'), g.utiliser.geste, humanizeRefus(g.utiliser.refus, cat))),
     g.ranger && listeDObjet('ranger', t('ecran.objet.ranger'), g.ranger, cat),
     g.verser && listeDObjet('verser', t('ecran.objet.verser'), g.verser, cat),
     simple('sortir'),

@@ -3,8 +3,7 @@
  * faîtage (`crest`), souches (`flue`), solins et frettes (`fittings`), ferronnerie et lucarnes (`finishRoof`). Les
  * émissions sont de rôle `masse`. La souche, ses solins et sa fumée sont émis ensemble après le choix du foyer.
  */
-import { pointDEcartNul, seCoupent } from '../../../geometry/contour';
-import { dansLeContour } from '../../decorDeCarte';
+import { dansLeContour, pointDEcartNul, seCoupent } from '../../../geometry/contour';
 import type { OpDAngle, PlanDeCoupe } from './angles';
 import { atelierDeBati, patine, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import type { Comble } from './comble';

@@ -31,7 +31,7 @@ export function refuserLAccesMuet(acces: { when?: unknown; refus?: { texte: stri
 /** L'ACCÈS RÉSERVÉ d'une route, d'un établissement ou d'une offre (`champsDAcces`, algèbre `Condition`) — pour la route,
  *  axe ARÊTE du gating narratif, indépendant de `MapPlace.when` : un tronçon se ferme sans que le lieu déjà visité cesse
  *  d'exister sur la carte. `when` absent = toujours ouvert ; posé, il vient avec `refus`, la raison JOUEUR de la
- *  fermeture (infobulle — arbitrage 2026-08-24, jamais inline par défaut). Jugé par `refusDAcces` (`noyau/worldMap.ts`). */
+ *  fermeture (infobulle — arbitrage 2026-08-24, jamais inline par défaut). Jugé par `refusDAcces` (`engine/flowCore.ts`). */
 export type Acces =
   | { when?: undefined; refus?: z.infer<typeof refusDAccesSchema> }
   | { when: NonNullable<z.output<typeof champsDAcces.when>>; refus: z.infer<typeof refusDAccesSchema> };

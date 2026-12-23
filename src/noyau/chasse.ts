@@ -46,7 +46,7 @@ import { displayStep, monoStep, openSequence } from './rollSeam';
 import { designeLeLieu } from './worldMap';
 
 /** Ce que juge une paire d'étapes d'une chasse : la compagnie, l'objectif qu'elle porte, et le Test qui s'y oppose. */
-export interface ActeDeChasse { chasseur: IdDeCompagnie; objectif: string; acte: 'piste' | 'sommation' | 'poursuite' }
+export interface ActeDeTraque { chasseur: IdDeCompagnie; objectif: string; acte: 'piste' | 'sommation' | 'poursuite' }
 
 /** La règle de la chasse, enjeu de ses Tests et source de leurs Tests nommés (`testDeRegle`). DSLF 104 l.15-20 */
 const REGLE_DE_LA_CHASSE = { kind: 'regle', id: 'chasse-a-l-homme' } as const satisfies EffectSource;
@@ -78,13 +78,13 @@ const journaliser = (get: Get, { objectif, vise }: Chasse, chasseur: IdDeCompagn
 
 /** La paire d'étapes de l'acte `acte` de la chasse `c` : la compagnie qui chasse par le Test de groupe de ses membres debout,
  *  puis sa cible, seule. LDB 12 l.187-206 */
-function paireDeLaChasse(s: Jeu & CatalogueDeLaPartie, { objectif, vise }: Chasse, chasseur: IdDeCompagnie, acte: ActeDeChasse['acte'], tests: readonly [TestDe<'chasse-a-l-homme'>, TestDe<'chasse-a-l-homme'>]): BuiltCascadeStep[] {
+function paireDeLaChasse(s: Jeu & CatalogueDeLaPartie, { objectif, vise }: Chasse, chasseur: IdDeCompagnie, acte: ActeDeTraque['acte'], tests: readonly [TestDe<'chasse-a-l-homme'>, TestDe<'chasse-a-l-homme'>]): BuiltCascadeStep[] {
   const cat = catalogueDu(s);
   return ([[tests[0], designeLaCompagnie(s, chasseur).nom, membresDebout(s, chasseur)], [tests[1], nomDe(vise.cible), [vise.cible]]] as const).map(([cle, nom, membres], i) => {
     const test = testDeRegle('chasse-a-l-homme', cle, cat);
     return garanti(monoStep({
-      id: `${objectif.id}-${chasseur}-${acte}-${i}`, kind: 'chasse', label: dataLabel(nom), difficulty: test.difficulty, stake: derivedStake(REGLE_DE_LA_CHASSE, cat),
-      test: { skill: test.skill }, groupe: { membres: [...membres] }, meta: { chasse: { chasseur, objectif: objectif.id, acte }, differeLaSuite: true },
+      id: `${objectif.id}-${chasseur}-${acte}-${i}`, kind: 'traque', label: dataLabel(nom), difficulty: test.difficulty, stake: derivedStake(REGLE_DE_LA_CHASSE, cat),
+      test: { skill: test.skill }, groupe: { membres: [...membres] }, meta: { traque: { chasseur, objectif: objectif.id, acte }, differeLaSuite: true },
     }, cat), objectif.id, 'Test de la chasse');
   });
 }
@@ -105,7 +105,7 @@ export function chasserLeTour(get: Get, set: SetFn, chasseurs: readonly IdDeComp
     if (compagnieParId(s, compagnie)!.cachee) {
       const label = dataLabel(garanti(rangeeDeLaPiste(s, chasse).label, TABLE_DE_LA_PISTE, 'libellé de l’acte'));
       openSequence(get, set, { title: label, purpose: 'sequence', steps: [displayStep({
-        id: `${chasse.objectif.id}-${chasseur}-piste`, kind: 'chasse', label, actorId: membresDebout(s, chasseur)[0].id, meta: { chasse: { chasseur, objectif: chasse.objectif.id, acte: 'piste' }, differeLaSuite: true },
+        id: `${chasse.objectif.id}-${chasseur}-piste`, kind: 'traque', label, actorId: membresDebout(s, chasseur)[0].id, meta: { traque: { chasseur, objectif: chasse.objectif.id, acte: 'piste' }, differeLaSuite: true },
       })] });
     } else if (debout.some((h) => h.id === cible.id)) {
       openSequence(get, set, {
@@ -166,10 +166,10 @@ function refuser(get: Get, set: SetFn, c: Chasse, chasseur: IdDeCompagnie): void
  *  poursuite, la cible est prise (`remplirLeMandat`) ; la sommation perdue, à charge légère la cible fuit et la poursuite
  *  s'ouvre, sinon elle se bat (`refuser`) ; la poursuite perdue, elle s'enfuit (`fuir`). DSLF 104 l.17-19 */
 export function jugerLaChasse(get: Get, set: SetFn, step: CascadeStep, ctx: Parameters<CascadeApplier>[4], fuir: (compagnie: IdDeCompagnie) => void): ReturnType<CascadeApplier> {
-  const { chasseur, objectif, acte } = garanti(step.meta?.chasse, step.id, 'acte de la chasse');
+  const { chasseur, objectif, acte } = garanti(step.meta?.traque, step.id, 'acte de la chasse');
   if (acte === 'piste') return void jouerLaPiste(get, set, chasseur, objectif);
   const paire = ctx.steps[ctx.index - 1];
-  if (paire?.meta?.chasse?.objectif !== objectif || paire.meta.chasse.chasseur !== chasseur || paire.meta.chasse.acte !== acte) return undefined;
+  if (paire?.meta?.traque?.objectif !== objectif || paire.meta.traque.chasseur !== chasseur || paire.meta.traque.acte !== acte) return undefined;
   const s = get();
   const chasse = chasseEnCours(s, chasseur, objectif);
   if (issueOpposee(paire, step, catalogueDu(s)).winner === 'attaquant') remplirLeMandat(get, set, chasse, chasseur);

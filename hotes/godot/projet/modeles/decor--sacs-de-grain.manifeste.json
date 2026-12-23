@@ -11,7 +11,7 @@
     {
       "nom": "toile",
       "palette": "vet1",
-      "matiere": "prop--toile-ecrue"
+      "matiere": "prop--toile-de-jute"
     },
     {
       "nom": "corde",
@@ -20,7 +20,7 @@
     }
   ],
   "glb": {
-    "sha256": "d77536025f1a014e5e947309b1313fc36acef7c1a9683482bd7b816dbb67ac29",
+    "sha256": "998b924d3d6863e64991f455e9003dfc6c7b3ad5123fff894642da29a5220672",
     "octets": 79852
   }
 }

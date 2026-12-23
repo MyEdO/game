@@ -3,7 +3,8 @@
  * route, déclaré par sa région ou dessiné par le décor de son cadre. PUR. VDM 12 l.147 ; MSRC 04 l.17
  */
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { croisement, dansLeContour, longueurHorsDe, traceDansLaMer } from './decorDeCarte';
+import { dansLeContour } from '../geometry/contour';
+import { croisement, longueurHorsDe, traceDansLaMer } from './decorDeCarte';
 import { auCadre, cadreDe, milieuxDe, noeudsDuCadre, regionDe, type OuSurLaCarte, type WorldMap } from './worldMap';
 
 type Point = { x: number; y: number };

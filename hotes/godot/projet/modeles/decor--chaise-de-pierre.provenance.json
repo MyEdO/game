@@ -1,0 +1,13 @@
+{
+  "model": "decor--chaise-de-pierre.glb",
+  "model_sha256": "c60144f04aaa18a9cc3c5e084a4eb169ea126ca118fc01919f0d77801c4b4f41",
+  "importe_le": "2026-12-22",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}
