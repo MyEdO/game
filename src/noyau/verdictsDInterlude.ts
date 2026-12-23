@@ -200,7 +200,7 @@ import {
   type MetaDuPrix,
 } from './bourseFlow';
 import { contactsEnVille } from './contacts';
-import { refusDePx, refusDeChangerDeCarriere } from './depenseDePx';
+import { refusDAcquerirLeTalent, refusDePx, refusDeChangerDeCarriere } from './depenseDePx';
 import { bourseOf } from '../engine/bourse';
 import { contactPresent } from '../engine/contacts';
 import { rangDeGravite } from '../engine/justice';
@@ -956,7 +956,7 @@ function refusDeConstruction(s: EtatDInterlude, heroId: string, def: Pick<Activi
  *  `learnableTalents`. LDB 23 l.68 */
 function refusDuTalentAApprendre(h: Combatant, talentId: string, cat: Catalogue): RaisonDuRefus | null {
   if (!entreeDe('talents', talentId, cat)) return { motif: 'talentInconnu' };
-  return learnOptionOf(h, talentId, cat) ? null : { motif: 'talentNonApprenable', qui: nomDe(h), talent: { id: talentId } };
+  return learnOptionOf(h, talentId, cat) ? null : refusDAcquerirLeTalent(h, talentId, undefined, cat) ?? { motif: 'talentNonApprenable', qui: nomDe(h), talent: { id: talentId } };
 }
 
 /** Refus de l'Apprentissage particulier `activiteId` AVANT le tirage du tuteur : Activité, Talent à apprendre, PX, puis
@@ -2122,10 +2122,10 @@ function voiesDuTest(
       const talent = entreeDe('talents', cibles.talentId, cat);
       if (!talent) return undefined;
       const tMax = talent.max;
-      const char: CharKey = tMax && typeof tMax === 'object' && 'bonusOf' in tMax ? tMax.bonusOf : 'intelligence';
+      const termes: { bonusOf: CharKey }[] = !tMax || typeof tMax !== 'object' ? [] : 'bonusOf' in tMax ? [tMax] : tMax.sum ?? [];
       const tentatives = fails[talent.id] ?? 0;
       return {
-        voies: [{ test: { characteristic: char } }],
+        voies: (termes.length ? termes : [{ bonusOf: 'intelligence' as const }]).map(({ bonusOf }) => ({ test: { characteristic: bonusOf } })),
         mods: tentatives ? [{ label: t('if.acharnement'), value: bonusDesEchecs(tentatives), famille: 'jet', ref: RULE_REF['apprentissage-particulier'] }] : [],
       };
     }

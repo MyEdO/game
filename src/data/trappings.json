@@ -36406,5 +36406,135 @@
       "page": 95,
       "note": "DPG 25 l.77"
     }
+  },
+  {
+    "id": "marteau-nain",
+    "type": "trappings",
+    "label": "Marteau nain",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      }
+    ],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 93,
+      "note": "DPG 25 l.21"
+    },
+    "alsoIn": [
+      {
+        "book": "archives-de-l-empire-1",
+        "page": 92,
+        "note": "ADE I 08 l.24"
+      }
+    ],
+    "shape": {
+      "id": "marteau_guerre"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "grand-marteau-nain",
+    "type": "trappings",
+    "label": "Grand marteau nain",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": "commune",
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 7
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "assommante"
+      }
+    ],
+    "price": {
+      "gold": 4,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 93,
+      "note": "DPG 25 l.26"
+    },
+    "shape": {
+      "id": "marteau_guerre"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "jupe-de-mailles",
+    "type": "trappings",
+    "label": "Jupe de mailles",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "mailles"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": null,
+    "loc": "Jambes",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "flexible"
+      },
+      {
+        "id": "partielle"
+      }
+    ],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.79"
+    },
+    "shape": {
+      "id": "jambieres"
+    }
   }
 ]

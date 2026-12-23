@@ -28,10 +28,10 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import { poolDeSpecs, refLueSous, refusDeSpec, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { domainSpellsKnown } from './grimoire';
-import { t } from '../i18n';
+import { deElide, t } from '../i18n';
 import type { RaisonDuRefus } from './journal';
 
-import { talentMaxReached, type PorteurDeTalents } from './acquisitionTalents';
+import { talentFerme, type PorteurDeTalents } from './acquisitionTalents';
 import { tirerUn, type RNG } from './dice';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 
@@ -39,7 +39,7 @@ export {
   acquerirTalent,
   talentAcquisitions,
   talentMaxById,
-  talentMaxReached,
+  talentFerme,
   type PorteurDeTalents,
 } from './acquisitionTalents';
 
@@ -190,9 +190,9 @@ export function candidatsDuSlot(slot: CareerSlot, cat: Catalogue = catalogueDuPr
 
 /** Un Talent tiré sur `rng` parmi les emplacements `slots` d'un Niveau et les Talents `ajoutes` aux carrières : une
  *  liste (un emplacement, ou les ajouts) qui en offre un dont le Maxi n'est pas atteint pour `porteur`
- *  (`talentMaxReached`), puis l'un de ceux-là. LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
+ *  (`talentFerme`), puis l'un de ceux-là. LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
 export function talentTire(porteur: PorteurDeTalents, slots: CareerSlot[], ajoutes: readonly RefDesignee[], rng: RNG, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
-  const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]].map((l) => l.filter((r) => !talentMaxReached(porteur, r.id, r.spec, cat))).filter((l) => l.length);
+  const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]].map((l) => l.filter((r) => !talentFerme(porteur, r.id, r.spec, cat))).filter((l) => l.length);
   return tirerUn(tirerUn(offerts, rng) ?? [], rng);
 }
 
@@ -334,7 +334,9 @@ export function talentMaxLabel(max: EntreeDuDataset<'talents'>['max']): string {
   if (max == null) return t('slot.maxNone');
   if (typeof max === 'number') return String(max);
   if (max === 'sortsDuDomaine') return t('slot.maxSortsDuDomaine');
-  return 'parSpecialisation' in max ? t('slot.maxParSpecialisation', { n: max.parSpecialisation }) : t('slot.maxBonusOf', { char: CHAR_LABELS[max.bonusOf] });
+  const somme = (termes: readonly { bonusOf: CharKey }[]) => termes.map(({ bonusOf }) => t('slot.maxBonusOf', { char: deElide(CHAR_LABELS[bonusOf]) })).join(' + ');
+  if (!('parSpecialisation' in max)) return somme([max]);
+  return [...(max.sum ? [somme(max.sum)] : []), t('slot.maxParSpecialisation', { n: max.parSpecialisation })].join(', ');
 }
 
 /** `VDM 02 l.190-192` (texte identique `LDB 46 l.177`). Voir `arcaneDomainCap`/`arcaneDomainGate`. */
@@ -363,7 +365,7 @@ export function arcaneDomainCap(hero: Combatant, cat: Catalogue = catalogueDuPro
 
 /** Achat d'un NOUVEAU Domaine (spec d'un Talent `grantsArcaneDomain`) : autorisé/refusé avec raison
  *  LISIBLE (`LDB 46 l.177`, repris `VDM 02 l.190-192`). `domainId` déjà possédé → toujours autorisé
- *  (relève de `talentMaxReached`, pas de ce gate). */
+ *  (relève de `talentFerme`, pas de ce gate). */
 export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus()): { ok: true } | { ok: false; reason: RaisonDuRefus } {
   const held = heldArcaneDomains(hero, cat);
   if (held.normal.includes(domainId) || held.dark.includes(domainId)) return { ok: true };

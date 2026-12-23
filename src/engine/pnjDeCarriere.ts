@@ -8,7 +8,8 @@
 import type { Combatant } from './types';
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { fermeeALaRace } from '../data/schemas/catalogue/carrieresAleatoires';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import {
   acquerirTalent,
@@ -230,7 +231,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catal
     const poser = (k: string, depuis: number) => premierNiveau.set(k, Math.min(depuis, premierNiveau.get(k) ?? depuis));
     for (const s of slots) {
       const k = s.needsChoice ? designations[s.key] : candidatsDuSlot(s, cat)[0];
-      if (k) poser(k, s.level);
+      if (k && !fermeeALaRace(entreeDe('skills', parseRefKey(k).id, cat), c.species, cat)) poser(k, s.level);
     }
     for (const a of ajouts) if (a.rang <= rang) poser(refKey(a.ref.id, a.ref.spec), a.rang === rang ? a.niveau : 1);
     for (const [k, depuis] of premierNiveau) augmenterLaCompetence(c.skills, parseRefKey(k), 5 * (niveau - depuis + 1), cat);

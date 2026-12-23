@@ -9,7 +9,7 @@ import { capaciteDObjetSchema, charKeySchema, enumNomme, specsSchema, specsSourc
 import { document, exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { senseSchema } from '../grammaire/mecanique';
-import { ref } from '../grammaire/ref';
+import { ref, refs } from '../grammaire/ref';
 
 export const file = 'skills.json';
 export const famille = 'entite';
@@ -21,6 +21,8 @@ const doc = document(
     characteristic: charKeySchema,
     /** LDB 09 l.25/l.30 */
     acces: enumNomme({ base: 'Base', avancee: 'Avancée' }),
+    /** DPG 21 l.5 */
+    races: refs('race').optional(),
     specs: specsSchema.optional(),
     specsSource: specsSourceSchema.optional(),
     specsOpen: z.boolean().optional(),
@@ -71,6 +73,7 @@ const doc = document(
       label: 'Accès',
       hint: 'De base (testable sans formation) ou Avancée : sans Augmentation, aucun Test n’est possible',
     },
+    races: { label: 'Races', hint: 'Seules ces races l’apprennent ; vide : toutes' },
     specs: { label: 'Spécialisations', hint: 'Liste fermée de spécialisations proposées' },
     specsSource: { label: 'Registre de spécialisations' },
     specsOpen: { label: 'Spécialisation ouverte' },

@@ -17,7 +17,7 @@ import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, Difficulty, Item
 export type SujetDeLaLigneTests = SujetDuJet & { contexte?: ContexteDeTest; menace?: MenaceId };
 
 /** Le `t.times` d'une instance de Talent, borné au Maxi numérique ou par spécialisation de son entrée ; un Maxi lu d'un
- *  Bonus ou d'un Domaine borne l'achat (`talentMaxReached`). CRB 021 l.5, l.13 */
+ *  Bonus ou d'un Domaine borne l'achat (`talentFerme`). CRB 021 l.5, l.13 */
 function niveauBorne(t: Pick<TalentInstance, 'talentId' | 'times'>, cat: Catalogue): number {
   const max = entreeDe('talents', t.talentId, cat)?.max;
   if (typeof max === 'number') return Math.min(t.times, max);

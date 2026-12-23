@@ -437,21 +437,21 @@
     "type": "raw.manifest",
     "label": "Talismans runiques (Runic Talismans)",
     "ticket": "#7464",
-    "bloque": "Les quatorze runes (DPG 34 l.179-261) sont absentes de `qualities.json`."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-clairvoyance` (obscurité à plusieurs exemplaires, A7 ; brouillard, A15), `rune-de-verite` (A16), `rune-de-vision-lointaine` et `rune-maitresse-de-passage` (A17), `rune-de-la-fournaise` (Dégâts du feu et En flammes, A13), `rune-de-rupture-des-sorts` et `rune-de-devoration-des-sorts` (dissipation et usages, A10), `rune-maitresse-d-equilibre` et `rune-maitresse-de-royaute` (inversion, A9), `rune-maitresse-d-industrie` (A15). En partie : `rune-de-chance`, `rune-de-retablissement` et `rune-de-garde` ne comptent qu’un exemplaire (A7) ; la Chance de `rune-de-chance` ne se gagne ni ne se perd au port (A15) ; `rune-de-garde` ne gêne pas l’incantation (A14)."
   },
   {
     "id": "4e/runes-naines#runes-de-protection-protection-runes",
     "type": "raw.manifest",
     "label": "Runes de protection (Protection Runes)",
     "ticket": "#7464",
-    "bloque": "Les seize runes (DPG 34 l.267-361) et leur zone de 6 yards (l.265) sont absentes de `qualities.json`."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-bravoure`, `rune-de-purification` et `rune-de-sanctuaire` (aura, A8 ; toxines, A15 ; dissipation, A10), `rune-d-alarme`, `rune-de-decouverte` et `rune-de-detection-des-ennemis` (veille, A11), `rune-de-verrouillage` (A16), `rune-de-chatiment` et `rune-de-lenteur` (A17), `rune-maitresse-de-bannissement-du-chaos` (A8, A9), `rune-maitresse-de-grimnir` et `rune-maitresse-de-grungni` (A9), `rune-maitresse-de-valaya` (A8 à A10). En partie : `rune-de-bataille` et `rune-de-tuevermine` ne comptent qu’un exemplaire (A7) ; leur rayon et celui de `rune-maitresse-de-stromni-barbe-rousse` ne doublent pas sur un étendard, et deux porteurs se cumulent (A8) ; `rune-de-tuevermine` frappe au début du Round, pas à l’entrée dans sa zone (A11). L’objet planté ou posé n’a pas de zone (A8)."
   },
   {
     "id": "4e/runes-naines#runes-d-ingenierie-engineering-runes",
     "type": "raw.manifest",
     "label": "Runes d'ingénierie (Engineering Runes)",
     "ticket": "#7464",
-    "bloque": "Les douze runes (DPG 34 l.367-437) sont absentes de `qualities.json`."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-traque` (cible qui vole, A7), `rune-de-forge` et `rune-maitresse-d-embrochement` (usages, A10), `rune-de-l-inebranlable`, `rune-du-vaillant` et `rune-maitresse-de-defense` (équipage, A12), `rune-de-rechargement` et `rune-maitresse-d-immolation` (A14), `rune-maitresse-de-dissimulation` (A17)."
   },
   {
     "id": "4e/runes-naines#enclume-du-destin-et-ses-trois-runes-anvil-of-doom",
@@ -465,14 +465,14 @@
     "type": "raw.manifest",
     "label": "Runes de Lords of Stone and Steel",
     "ticket": "#7464",
-    "bloque": "Les sept runes d’objets nommés (LSS 05 l.49-61, LSS 09 l.45-59, LSS 10 l.55-57, LSS 25 l.37) sont absentes de `qualities.json`."
+    "bloque": "Sans effet dans `qualities.json` : `rune-maitresse-de-skaldour` et `rune-maitresse-d-ecrasement` (A7), `rune-maitresse-de-tuegeant`, `rune-maitresse-du-tueur-de-gobelins` et `rune-de-parade` (inversion, A9), `rune-maitresse-d-epouvante` (une fois par jour, A10)."
   },
   {
     "id": "4e/runes-naines#runes-nommees-par-les-livres-vf",
     "type": "raw.manifest",
     "label": "Runes nommées par les livres VF",
     "ticket": "#7464",
-    "bloque": "Absentes de `qualities.json` : Clairvoyance et Vision Lointaine (MDG 06 l.257-263), Distance (ADE I 04 l.125). Sans effet : `rune-de-tuegobelin`, `rune-de-courage`, `rune-de-brise-sort`, `rune-maitresse-de-bris-de-cranes` (EER 010 l.539, EER 084 l.449-453)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-tuegobelin` (Percutante selon la cible, A7 ; sa Peur 1 aux gobelins, EER 084 l.450, manque aux deux fiches de Ghal-Maraz, l’imitation ne l’a pas, EER 010 l.539), `rune-de-brise-sort` (DR d’un Sort nuisible, A14), `rune-de-distance` (parole à 100 milles, A17). `rune-de-courage` ne compte qu’un exemplaire (A7). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.347, ACE 08 l.30)."
   },
   {
     "id": "4e/runes-naines#lectures-maison",
