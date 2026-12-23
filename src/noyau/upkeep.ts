@@ -49,6 +49,8 @@ import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { avancerLesMaladies, infectionsActives, aggravationDeLInfection } from '../engine/disease';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY, semainesCompletes } from '../engine/clock';
+import { faitsDuRecalcul } from '../engine/faitsDeJauge';
+import { reglerLesJauges } from '../engine/jauges';
 import {
   dailyFoodUpkeep,
   dailyWaterUpkeep,
@@ -487,7 +489,7 @@ function soinsDesBetes(get: Get, party: readonly Combatant[], cat: Catalogue): {
 }
 
 /** UNE journée d'entretien du héros vivant `h` (#T3 — cascade RAW), Tests différés par `defer` : nourriture, eau,
- *  dessoûlage, maladies, convalescence. Rend ses lignes. */
+ *  dessoûlage, maladies, convalescence, recalcul de ses jauges à cadence. Rend ses lignes. */
 function journeeDuHeros(
   h: Combatant, service: ServiceDuJour, d: number, defer: UpkeepDeferTest, cat: Catalogue,
 ): LigneDEntretien[] {
@@ -508,6 +510,11 @@ function journeeDuHeros(
     defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: testValue(h, alcool, undefined, cat), test: alcool, difficulty: 'intermediaire' });
   }
   lignes.push(...maladiesEtConvalescence(h, d, defer, service.soigne, service.peutDeclarer, cat));
+  if (h.jauges) {
+    const { portees, recalculs } = reglerLesJauges('personnage', h.jauges, d * MINUTES_PER_DAY, battleRng(), cat);
+    h.jauges = portees;
+    lignes.push(...recalculs.flatMap((r) => faitsDuRecalcul(h, r.jauge, r.avant, r)));
+  }
   return [...r.vivres.map((entree) => ({ entree, actorId: h.id, repas: true as const })), ...lignesDEntretien(lignes, h.id)];
 }
 

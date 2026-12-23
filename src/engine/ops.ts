@@ -75,6 +75,8 @@ import { choixDuTrait, tablesDuTirage, traitsOctroyes, type ChoixDuTrait } from 
 import { tirerUneCible } from '../data/schemas/catalogue/obsessions';
 import { rollMutation } from '../data/schemas/catalogue/mutations';
 import { easeExposure, corruptionEaseSteps, recoitLaCorruption } from './corruption';
+import { jouerLOpDeJauge } from './faitsDeJauge';
+import { passifsDesJaugesDuPersonnage } from './jauges';
 import { catalogueDu } from './catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
@@ -248,7 +250,7 @@ export {
   estOpDeLaTenue,
   estOpDuMarche,
   estOpDuMonde,
-  estOpDuNavire,
+  estOpABord,
   estOpDuPaiementEnObjets,
   estOpDuFretDuLieu,
   estOpDuRavitaillementDuLieu,
@@ -272,7 +274,7 @@ export {
   type NomDOpDuNavire,
   type NomDOpDuTrajet,
   type NomDOpDuWalkerDeCombat,
-  type OpDuNavire,
+  type OpABord,
   type OpDuTrajet,
 } from './faitsDOp';
 
@@ -485,7 +487,7 @@ export function skillDRBonus(c: Combatant, skill: RefDesignee, domaine: string |
   // donc annulable par Détermination/Insensible/prothèse. Les cicatrices sociales (LDB 18 l.61 et l.72)
   // portent `passiveKind: "intrinseque"` : liste d'annulateurs VIDE, leur DR survit à la Détermination.
   // Une séquelle à `skillDRBonus` SANS `passiveKind` tomberait, elle, en `douleur` (annulée par Insensible).
-  for (const m of traumaPassiveMods(c, cat)) if (m.op.op === 'skillDRBonus' && matches(m.op.skill, domaineDe(m.op))) n += valeurSansTirage(m.op.bonus, c, cat);
+  for (const m of [...traumaPassiveMods(c, cat), ...passifsDesJaugesDuPersonnage(c, cat)]) if (m.op.op === 'skillDRBonus' && matches(m.op.skill, domaineDe(m.op))) n += valeurSansTirage(m.op.bonus, c, cat);
   // `passifsProjetes` : auras (`aurasDuCombat`) et rôles à bord (`passifsDesRolesABord`). Sommé (le DR cumule),
   // comme les passifs de trait.
   for (const m of c.passifsProjetes ?? []) if (m.op.op === 'skillDRBonus' && matches(m.op.skill, domaineDe(m.op))) n += valeurSansTirage(m.op.bonus, c, cat);
@@ -556,8 +558,8 @@ export function offTerrainSuffocates(c: Combatant, cat: Catalogue = catalogueDuP
 }
 
 /** Somme des bonus de DR aux Tests d'une CARACTÉRISTIQUE (op `charDRBonus` — chanson « Camarades
- *  d'équipage » : +1 DR aux Tests de Sociabilité, MDG 09 l.236) : passifs de trait + auras + effets
- *  actifs. Consommée sur un Test RÉUSSI (même règle d'application que `skillDRBonus`/LDB 10 l.19). */
+ *  d'équipage » : +1 DR aux Tests de Sociabilité, MDG 09 l.236) : passifs de trait + jauges + auras +
+ *  effets actifs. Consommée sur un Test RÉUSSI (même règle d'application que `skillDRBonus`/LDB 10 l.19). */
 export function charDRBonusOf(c: Combatant, char: CharKey | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (!char) return 0;
   let n = 0;
@@ -566,7 +568,7 @@ export function charDRBonusOf(c: Combatant, char: CharKey | undefined, cat: Cata
       if (op.op === 'charDRBonus' && op.characteristic === char) n += valeurSansTirage(op.bonus, c, cat);
     }
   }
-  for (const m of c.passifsProjetes ?? []) if (m.op.op === 'charDRBonus' && m.op.characteristic === char) n += valeurSansTirage(m.op.bonus, c, cat);
+  for (const m of [...passifsDesJaugesDuPersonnage(c, cat), ...(c.passifsProjetes ?? [])]) if (m.op.op === 'charDRBonus' && m.op.characteristic === char) n += valeurSansTirage(m.op.bonus, c, cat);
   for (const e of c.activeEffects ?? []) for (const b of e.drBonus ?? []) if ('characteristic' in b && !b.testBrut && b.characteristic === char) n += b.bonus;
   return n;
 }
@@ -2167,6 +2169,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         constaterDeces(target, { genre: o.narration === 'unravel' ? 'dissolution' : 'bannissement' }, auteur, sortie, cat);
         break;
       }
+      case 'jauge': {
+        const { portees, entrees, sansObjet } = jouerLOpDeJauge(target, target.jauges, o, { now: ctx.now ?? 0, rng, source: sourceDuLot(ctx), cat });
+        target.jauges = portees;
+        lines.push(...(sansObjet ? [entreeSansObjet(target, sansObjet)] : entrees));
+        break;
+      }
       case 'removeShipPoste': {
         // MDG 13 l.765 ; la coque (`target`) porte les postes, l'équipage vient de `ctx.crew`.
         const postes = target.postes ?? [];
@@ -2646,7 +2654,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'breakBlade':
       case 'chain':
       case 'delayed':
-      case 'jauge':
       case 'shipCritical':
       case 'navireMod':
       case 'meteoImposee':

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { entreeDe } from '../catalogue/catalogue';
 import { document } from '../grammaire/document';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
-import { refuserLeFacteurInconnu } from '../grammaire/jauge';
+import { refuserLAutrePorteur, refuserLeFacteurInconnu } from '../grammaire/jauge';
 import { circonstanceSchema, paieSchema } from '../grammaire/moralDuBord';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 
@@ -33,7 +33,8 @@ const doc = document(
       return (v, ctx) => {
         const { jauge, paies, circonstances } = v as { jauge: { id: string }; paies: { facteur: { id: string } }[]; circonstances: { facteur: { id: string } }[] };
         const portee = entreeDe('jauges', jauge.id, cat());
-        if (portee && (portee.porteur !== 'navire' || !portee.cadence)) ctx.addIssue({ code: 'custom', path: ['jauge', 'id'], message: `« ${portee.label} » n’est pas une jauge de navire à recalcul périodique.` });
+        refuserLAutrePorteur(jauge.id, 'navire', cat(), ctx, ['jauge', 'id']);
+        if (portee && !portee.cadence) ctx.addIssue({ code: 'custom', path: ['jauge', 'id'], message: `« ${portee.label} » n’a pas de recalcul périodique.` });
         paies.forEach((p, i) => refuserLeFacteurInconnu(jauge.id, p.facteur.id, cat(), ctx, ['paies', i, 'facteur', 'id']));
         circonstances.forEach((c, i) => refuserLeFacteurInconnu(jauge.id, c.facteur.id, cat(), ctx, ['circonstances', i, 'facteur', 'id']));
       };

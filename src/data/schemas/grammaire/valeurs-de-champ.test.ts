@@ -106,7 +106,7 @@ const NOMMES = [
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
   'monture|animal',
   // `jauges.json › porteur` : qui tient la jauge.
-  'navire',
+  'navire|personnage',
   // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
   'perdue|morte',
   // `rollTable.memoriser` (#5277) : la rangée tirée comme Destinée du héros.

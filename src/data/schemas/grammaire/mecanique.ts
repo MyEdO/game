@@ -23,7 +23,7 @@ import {
 } from './valeurs';
 import { proseNommee } from './prose';
 import { relationSchema, tenantDeFactionSchema } from './faction';
-import { facteurDeLaJaugeSchema, refuserLeFacteurInconnu } from './jauge';
+import { facteurDeLaJaugeSchema, refuserLAutrePorteur, refuserLeFacteurInconnu } from './jauge';
 import { refDeLieuSchema } from './lieu';
 import { ptSchema } from '../defs-scenes/communs';
 import { declarerEnfants, defDe } from './descente';
@@ -747,6 +747,28 @@ export const compagnieDeLaPartieSchema = ref(z.string());
 /** Une formule, ou l'Indice de l'instance porteuse (`INDICE_TEMPLATE`), substitué par `avecLArgument` (`engine/flowCore`). */
 const formuleOuIndice = ouReserve(formuleNommee, nommerNoeud(enumNomme({ [INDICE_TEMPLATE]: 'valeur de l’indice' }), { label: 'valeur de l’indice' }));
 
+/** L'op `jauge`, d'une jauge que tient `porteur`, de toute jauge sans lui. MDG 14 l.143-179 ; MDG 15 l.97-124 */
+const opJaugeDe = (porteur?: 'personnage') => z.union([
+  nommerChamps(affinerAvecCatalogues(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge'), delta: effetSigneSchema }), (lire) => {
+    const cat = lire.catalogueLu('jauge');
+    return (o, ctx) => { if (porteur) refuserLAutrePorteur(o.jauge.id, porteur, cat(), ctx, ['jauge', 'id']); };
+  }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }),
+  nommerChamps(affinerAvecCatalogues(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge'), facteur: facteurDeLaJaugeSchema }), (lire) => {
+    const cat = lire.catalogueLu('jauge');
+    return (o, ctx) => {
+      refuserLeFacteurInconnu(o.jauge.id, o.facteur.id, cat(), ctx, ['facteur', 'id']);
+      if (porteur) refuserLAutrePorteur(o.jauge.id, porteur, cat(), ctx, ['jauge', 'id']);
+    };
+  }), { op: { label: "opération"  }, jauge: { label: "jauge" }, facteur: { label: "facteur" , texte: { regime: "technique"} } }),
+], {
+  error: (iss) => {
+    const v = (iss.input ?? {}) as { delta?: unknown; facteur?: unknown };
+    return (v.delta === undefined) === (v.facteur === undefined)
+      ? 'Jauge EXCLUSIVE : « delta » (variation tirée) OU « facteur » (facteur de la jauge) — exactement un des deux.'
+      : messageDeFormes(iss);
+  },
+});
+
 /**
  * Payload STRICT par op (`src/engine/ops.ts`, union `GameOp`). Chaque entrée est un contrat POSITIF
  * vérifié sur toutes les occurrences réelles de l'op dans les 2 racines authorées. Une entrée est un
@@ -1390,22 +1412,9 @@ const DECLARATIONS_D_OPS = {
   faveurRabaissee: nommerChamps(z.strictObject({ op: z.literal('faveurRabaissee') }), { op: { label: "opération" } }),
   /** Le modificateur `mod` posé aux Tests de gain par les Sources de l'Entreprise (`Entreprise.modDeGain`). ADE3 09 l.67 */
   modDeGain: nommerChamps(z.strictObject({ op: z.literal('modDeGain'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
-  // Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/ops.ts`) : résolues sur la cible `navire` d'un EffectOp.
-  /** `jauge` — MDG 14 l.143-179 ; MDG 15 l.97-124 */
-  jauge: z.union([
-    nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge'), delta: effetSigneSchema }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }),
-    nommerChamps(affinerAvecCatalogues(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge'), facteur: facteurDeLaJaugeSchema }), (lire) => {
-      const cat = lire.catalogueLu('jauge');
-      return (o, ctx) => refuserLeFacteurInconnu(o.jauge.id, o.facteur.id, cat(), ctx, ['facteur', 'id']);
-    }), { op: { label: "opération"  }, jauge: { label: "jauge" }, facteur: { label: "facteur" , texte: { regime: "technique"} } }),
-  ], {
-    error: (iss) => {
-      const v = (iss.input ?? {}) as { delta?: unknown; facteur?: unknown };
-      return (v.delta === undefined) === (v.facteur === undefined)
-        ? 'Jauge EXCLUSIVE : « delta » (variation tirée) OU « facteur » (facteur de la jauge) — exactement un des deux.'
-        : messageDeFormes(iss);
-    },
-  }),
+  /** `jauge` : celle d'un personnage ; une famille au régime `opsDuNavire` admet aussi celle d'un navire (`OPS_AU_REGIME_DU_NAVIRE`). */
+  jauge: opJaugeDe('personnage'),
+  // Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/faitsDOp.ts`) : résolues sur la cible `navire` d'un EffectOp.
   /** `shipCritical` — MDG 15 l.153 ; `equipageEpargne` : MDG 15 l.49-51 */
   shipCritical: nommerChamps(z.strictObject({ op: z.literal('shipCritical'), location: z.union([shipLocationSchema, z.literal('aleatoire')]), count: formulaSchema, equipageEpargne: z.literal(true).optional() }), { op: { label: "opération"  }, location: { label: "localisation" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, equipageEpargne: { label: "équipage épargné" } }),
   /** `navireMod` — MDG 15 l.184-185, l.187-188, l.228, l.229 */
@@ -2517,6 +2526,10 @@ const compareSubjectSchema = z.union([
   charRefSchema,
   nommerChamps(z.strictObject({ who: actorRefSchema, skill: ref('skill') }), { who: { label: "acteur" }, skill: { label: "compétence" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, ecart: ecartDeStatutSchema }), { who: { label: "acteur" }, ecart: { label: "écart de Statut avec l’autre acteur" } }),
+  nommerChamps(affinerAvecCatalogues(z.strictObject({ who: actorRefSchema, jauge: ref('jauge') }), (lire) => {
+    const cat = lire.catalogueLu('jauge');
+    return (o, ctx) => refuserLAutrePorteur(o.jauge.id, 'personnage', cat(), ctx, ['jauge', 'id']);
+  }), { who: { label: "acteur" }, jauge: { label: "score de la jauge" } }),
 ]);
 /** La valeur d'une Caractéristique (ou de son Bonus) d'un acteur, à son `factor`. */
 const valeurDeCaracteristiqueSchema = nommerChamps(z.strictObject({ who: actorRefSchema, characteristic: charKeySchema, bonus: z.boolean().optional(), factor: z.number().optional() }), { who: { label: "acteur"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" }, factor: { label: "facteur" } });
@@ -3700,7 +3713,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   charDamage: 'Perte permanente de Caractéristique',
   intoxicate: 'Ivresse (échec de Résistance à l’alcool, ou Ivre d’emblée)',
   narrative: 'Effet narratif (texte libre)',
-  jauge: 'Jauge du navire',
+  jauge: 'Jauge',
   shipCritical: 'Coup critique au navire',
   navireMod: 'Modificateur du navire (M, Manœuvre)',
   meteoImposee: 'Météo imposée au navire',
@@ -3749,9 +3762,9 @@ type SchemaAuRegime<O extends string, D, R> =
     : SchemaDuPayload<O, D, R>;
 
 /** La déclaration de l'op `K` au régime `R` : celle d'une liste jouée en place sous une feuille du navire quand `R` admet
- *  les ops de navire (`RECURSIFS_DU_NAVIRE`). */
-type DeclarationAuRegime<K, D, R> = K extends keyof typeof RECURSIFS_DU_NAVIRE
-  ? ('admis' extends RegimeDuChamp<R, 'opsDuNavire'> ? (typeof RECURSIFS_DU_NAVIRE)[K] : D)
+ *  les ops de navire (`OPS_AU_REGIME_DU_NAVIRE`). */
+type DeclarationAuRegime<K, D, R> = K extends keyof typeof OPS_AU_REGIME_DU_NAVIRE
+  ? ('admis' extends RegimeDuChamp<R, 'opsDuNavire'> ? (typeof OPS_AU_REGIME_DU_NAVIRE)[K] : D)
   : D;
 type CatalogueDePayloads<D, R> = { [K in keyof D & string]: SchemaAuRegime<K, DeclarationAuRegime<K, D[K], R>, R> };
 
@@ -3774,10 +3787,13 @@ const listesDuNavire = <O,>(liens: { rangee: () => z.ZodType<O>; differee: () =>
   rollTable: rollTableDe(liens.rangee()),
   delayed: delayedDe(liens.differee()),
 });
-const RECURSIFS_DU_NAVIRE = listesDuNavire({
-  rangee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ opsDuNavire: 'admis', opsDifferees: 'admis' }).gameOp),
-  differee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDuNavire: 'admis' }).gameOp),
-});
+const OPS_AU_REGIME_DU_NAVIRE = {
+  jauge: opJaugeDe(),
+  ...listesDuNavire({
+    rangee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ opsDuNavire: 'admis', opsDifferees: 'admis' }).gameOp),
+    differee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDuNavire: 'admis' }).gameOp),
+  }),
+};
 
 function payloadsDe<R extends Regimes>(regimes: R): CatalogueDePayloads<typeof CATALOGUE_DES_DECLARATIONS_D_OPS, R> {
   const auPeche = regimes.formule === 'peche';
@@ -3798,7 +3814,7 @@ function payloadsDe<R extends Regimes>(regimes: R): CatalogueDePayloads<typeof C
   const navire = regimes.opsDuNavire === 'admis';
   const catalogue = Object.entries(CATALOGUE_DES_DECLARATIONS_D_OPS).map(([op, declaree]) => {
     const cle = op as keyof DeclarationsDOps;
-    const d = navire && Object.prototype.hasOwnProperty.call(RECURSIFS_DU_NAVIRE, op) ? RECURSIFS_DU_NAVIRE[op as keyof typeof RECURSIFS_DU_NAVIRE] as typeof declaree : declaree;
+    const d = navire && Object.prototype.hasOwnProperty.call(OPS_AU_REGIME_DU_NAVIRE, op) ? OPS_AU_REGIME_DU_NAVIRE[op as keyof typeof OPS_AU_REGIME_DU_NAVIRE] as typeof declaree : declaree;
     return [op, nommerNoeud(d instanceof PayloadDeclare ? ferme(cle, d) : auPeche ? payloadAuPeche(d, op) : d, { label: OP_LABEL[cle] })] as const;
   });
   // Object.fromEntries efface la correspondance entre chaque clé, sa forme et son régime.
@@ -3814,14 +3830,14 @@ function nommerCleRefusee(issue: z.core.$ZodIssue, refus: CleRefusee): z.core.$Z
 }
 
 /** Une table référencée (`rollTable`, `tables.json`) que tire une op de ce conteneur ne porte, à aucune profondeur de ses
- *  rangées, une op d'une classe restreinte que `refusee` nomme : elle y serait aussi inerte qu'écrite en place. #5698 */
-const tablesJoueesSans = (refusee: (op: string) => ClasseRestreinte | undefined) => raffinementDeCatalogue<unknown>((lire) => {
-  const catalogue = lire.catalogueLu('table');
+ *  rangées, une op d'une classe restreinte que `refusee` nomme, ni, hors `auNavire`, l'op d'une jauge de navire : elle y serait aussi inerte qu'écrite en place. #5698 */
+const tablesJoueesSans = (refusee: (op: string) => ClasseRestreinte | undefined, auNavire: boolean) => raffinementDeCatalogue<unknown>((lire) => {
+  const catalogue = lire.catalogueLu('table', 'jauge');
   const refuseeDans = (id: string, vues: Set<string>): { op: string; classe: ClasseRestreinte } | undefined => {
     if (vues.has(id)) return undefined;
     vues.add(id);
     for (const o of entreeDe('effectTables', id, catalogue())?.entries.flatMap((r) => r.ops) ?? []) {
-      const classe = refusee(o.op);
+      const classe = refusee(o.op) ?? (!auNavire && o.op === 'jauge' && entreeDe('jauges', o.jauge.id, catalogue())?.porteur === 'navire' ? 'opsDuNavire' : undefined);
       if (classe) return { op: o.op, classe };
       const imbriquee = o.op === 'rollTable' && 'table' in o ? refuseeDans(o.table.id, vues) : undefined;
       if (imbriquee) return imbriquee;
@@ -3850,7 +3866,7 @@ function unionDesOps<D extends Readonly<Record<string, z.ZodType>>, R extends Re
   },
 ) {
   const refusee = (op: string) => CLASSES_RESTREINTES.find((classe) => regimes[classe] !== 'admis' && OPS_A_CHEMIN_RESTREINT[classe].estNom(op));
-  const tablesJouees = z.unknown().check(tablesJoueesSans(refusee));
+  const tablesJouees = z.unknown().check(tablesJoueesSans(refusee, regimes.opsDuNavire === 'admis'));
   const chargeDe = (v: unknown): D[keyof D] | undefined =>
     estObjet(v) && typeof v.op === 'string' && Object.prototype.hasOwnProperty.call(charges, v.op) ? charges[v.op as keyof D] : undefined;
   const partagee = (v: unknown) => groupe !== undefined && estObjet(v) && !groupe.particulieres.some(op => op === v.op);
@@ -4052,14 +4068,16 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F) {
 const CIBLES_UNIQUES: readonly unknown[] = ['heros', 'membreAuHasard'] satisfies z.infer<typeof cibleDeFeuilleSchema>[];
 
 /** La cible d'une feuille d'une famille qui admet les ops de navire ou les attaques subies : une op de navire, jouée en
- *  place par `appliquerAuNavire`, n'y est admise qu'à `on: 'navire'` ; `attaquesSubies` y est seule (#1508) et vise une
+ *  place par `appliquerAuNavire`, n'y est admise qu'à `on: 'navire'`, et une jauge s'y joue sur son porteur ; `attaquesSubies` y est seule (#1508) et vise une
  *  cible unique. MDG 15 l.163-164 ; #5663 */
-function controlerLaCibleDeLaFeuille(regimes: Regimes) {
-  return (feuille: { on?: unknown; ops: readonly unknown[] }, ctx: z.RefinementCtx): void => {
+const controlerLaCibleDeLaFeuille = (regimes: Regimes) => raffinementDeCatalogue<{ on?: unknown; ops: readonly unknown[] }>((lire) => {
+  const catalogue = lire.catalogueLu('jauge');
+  return (feuille, ctx) => {
     const ops = feuille.ops as readonly GameOpDeSceneAuteur[];
-    if (regimes.opsDuNavire === 'admis' && feuille.on !== 'navire') {
-      for (const { op, chemin } of opsJoueesEnPlace(ops)) if (estNomDOpDuNavire(op))
-        ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'op'], message: `« ${op} » ne se joue que sur le navire : sa feuille vise « on: navire ».` });
+    if (regimes.opsDuNavire === 'admis') for (const { o, chemin } of opsJoueesEnPlace(ops)) {
+      if (o.jauge) refuserLAutrePorteur(o.jauge.id, feuille.on === 'navire' ? 'navire' : 'personnage', catalogue(), ctx, ['ops', ...chemin, 'jauge', 'id']);
+      else if (feuille.on !== 'navire' && estNomDOpDuNavire(o.op))
+        ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'op'], message: `« ${o.op} » ne se joue que sur le navire : sa feuille vise « on: navire ».` });
     }
     if (regimes.opsDuNavire === 'admis')
       for (const chemin of differeesDeRangeeInertes(ops, feuille.on === 'navire'))
@@ -4068,7 +4086,7 @@ function controlerLaCibleDeLaFeuille(regimes: Regimes) {
     if (ops.length > 1) ctx.addIssue({ code: 'custom', path: ['ops'], message: '« attaquesSubies » est seule dans sa feuille : ce qui la suit s’écrit en Effet suivant.' });
     if (!CIBLES_UNIQUES.includes(feuille.on)) ctx.addIssue({ code: 'custom', path: ['on'], message: '« attaquesSubies » vise une cible unique : « on: heros » ou « on: membreAuHasard ».' });
   };
-}
+});
 
 function effetDOperations<S extends z.ZodType>(operations: S, regimes: Regimes) {
   return marquerProduit(nommerChamps(z.strictObject({
@@ -4082,7 +4100,7 @@ function effetDOperations<S extends z.ZodType>(operations: S, regimes: Regimes) 
     pendantJours: formulaSchema.optional(),
   }).refine((v) => v.untilTime === undefined || v.pendantJours === undefined, { message: 'durée EXCLUSIVE : « untilTime » (échéance bakée) OU « pendantJours » (jours tirés à l’application), jamais les deux.' })
     .refine((v) => v.on !== 'participants' || v.heroId === undefined, { path: ['heroId'], message: 'cible EXCLUSIVE : « participants » vise les héros qui ont participé au Test, sans « heroId ».' })
-    .superRefine(controlerLaCibleDeLaFeuille(regimes)), { type: { label: "type"  }, ops: { label: "opérations" }, on: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, portee: { label: "Membres hors scène" }, untilTime: { label: "échéance" }, label: { label: "libellé" , texte: { regime: "designation"} }, pendantJours: { label: "pendant (jours)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }), 'construire', 'effectOp');
+    .check(controlerLaCibleDeLaFeuille(regimes)), { type: { label: "type"  }, ops: { label: "opérations" }, on: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, portee: { label: "Membres hors scène" }, untilTime: { label: "échéance" }, label: { label: "libellé" , texte: { regime: "designation"} }, pendantJours: { label: "pendant (jours)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }), 'construire', 'effectOp');
 }
 
 /** Les régimes `regimes` admettent-ils tout ce qu'admet la famille `famille` ? */

@@ -26,20 +26,25 @@ export interface EtatDeJauge {
 /** Les jauges d'un porteur, par id ; une jauge absente vaut sa base. */
 export type JaugesPortees = Record<string, EtatDeJauge>;
 
+/** L'état d'une `jauge` qui naît à `now` : à sa base, la première période de sa `cadence` ouverte. */
+const etatNeuf = (jauge: Jauge, now: number): EtatDeJauge => ({ score: jauge.base, ...(jauge.cadence ? { depuis: now } : {}) });
+
 /** La jauge `id` du catalogue ; lève hors de lui. */
 export const jaugeDuCatalogue = (id: string, cat: Catalogue): Jauge => garanti(entreeDe('jauges', id, cat), id, 'jauge');
 
 /** Le facteur `id` de `jauge` ; lève hors d'elle. */
 export const facteurDeLaJauge = (jauge: Jauge, id: string): FacteurDeJauge => garanti(jauge.facteurs.find((f) => f.id === id), id, `facteur de la jauge « ${jauge.id} »`);
 
-/** L'état de `jauge` parmi les jauges `portees`. */
-export const etatDeLaJauge = (portees: JaugesPortees | undefined, jauge: Jauge): EtatDeJauge => portees?.[jauge.id] ?? { score: jauge.base };
+/** L'état de `jauge` parmi les jauges `portees` ; absente, elle est à sa base, née à `now` s'il est donné. */
+export const etatDeLaJauge = (portees: JaugesPortees | undefined, jauge: Jauge, now?: number): EtatDeJauge =>
+  portees?.[jauge.id] ?? (now === undefined ? { score: jauge.base } : etatNeuf(jauge, now));
 
-const jaugesDuPorteur = (porteur: Jauge['porteur'], cat: Catalogue): readonly Jauge[] => collectionDuCatalogue('jauges', cat).filter((j) => j.porteur === porteur);
+/** Les jauges du catalogue que tient un `porteur`. */
+export const jaugesDuPorteur = (porteur: Jauge['porteur'], cat: Catalogue): readonly Jauge[] => collectionDuCatalogue('jauges', cat).filter((j) => j.porteur === porteur);
 
 /** Les jauges d'un `porteur` qui naît à `now` : ses jauges à `cadence`, à leur base, leur première période ouverte. */
 export function jaugesNeuves(porteur: Jauge['porteur'], now: number, cat: Catalogue): JaugesPortees {
-  return Object.fromEntries(jaugesDuPorteur(porteur, cat).filter((j) => j.cadence).map((j) => [j.id, { score: j.base, depuis: now }]));
+  return Object.fromEntries(jaugesDuPorteur(porteur, cat).filter((j) => j.cadence).map((j) => [j.id, etatNeuf(j, now)]));
 }
 
 /** Le palier de `jauge` au `score`, s'il en a. MDG 14 l.187-202 */
@@ -69,6 +74,15 @@ export function passifsDesRoles(porteur: Jauge['porteur'], portees: JaugesPortee
       parRole.set(role.id, [...(parRole.get(role.id) ?? []), ...structuredClone(passive).map((op) => ({ op, src: { category: 'jauges', id: jauge.id } as const, label: palier!.label }))]);
   }
   return parRole;
+}
+
+/** Les effets passifs des paliers que tiennent les jauges posées sur un personnage, chacun au nom de son palier. */
+export function passifsDesJaugesDuPersonnage({ jauges }: { jauges?: JaugesPortees }, cat: Catalogue): PassiveMod[] {
+  if (!jauges) return [];
+  return jaugesDuPorteur('personnage', cat).flatMap((jauge) => {
+    const palier = jauges[jauge.id] && palierDeLaJauge(jauge, jauges[jauge.id].score);
+    return (palier?.passive ?? []).map((op) => ({ op, src: { category: 'jauges', id: jauge.id } as const, label: palier!.label }));
+  });
 }
 
 /** Le `score` de `jauge` déplacé de `delta`, arrêté aux bornes extrêmes chiffrées de ses paliers. */

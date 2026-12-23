@@ -147,6 +147,13 @@ describe('le schéma d’une jauge', () => {
     expect(juger({ ...CADENCEE, base: 99, paliers: [{ ...haut, max: 20 }, milieu, bas] })).toEqual([['0.paliers', expect.stringContaining('hors des paliers')]]);
   });
 
+  it('sur un personnage, refuse un palier qui joue par rôle', () => {
+    const passive = [{ op: 'charMod', characteristic: 'force', mod: 1 }];
+    const sur = (paliers: object) => juger({ ...CADENCEE, porteur: 'personnage', paliers: CADENCEE.paliers!.map(({ passive: _passive, ...p }) => ({ ...p, ...paliers })) }).map(([champ]) => champ);
+    expect(sur({ passive })).toEqual([]);
+    expect(sur({ parRole: [{ role: { id: 'capitaine' }, passive }] })).toEqual([0, 1, 2].map((i) => `0.paliers.${i}.parRole`));
+  });
+
   it('un catalogue sans jauge portée rend la base', () => {
     const cat = catalogueDeTest({ 'jauges.json': [JAUGE as never] });
     expect(etatDeLaJauge(undefined, cat['jauges.json']![0]).score).toBe(3);
