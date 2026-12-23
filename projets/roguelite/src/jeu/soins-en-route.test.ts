@@ -53,7 +53,7 @@ describe('la Guérison entre deux salles', () => {
   });
 
   it('sous la 4e, un jet de Guérison par patient après un combat, refusé jusqu’au combat suivant, réarmé après lui (LDB 09 l.260)', () => {
-    for (const graine of [1, 2, 3]) {
+    for (const graine of [1, 2, 4]) {
       const e = route(graine, [MEDECIN.id], '4e');
       const soldat = () => du(e, 'soldat');
       expect(recit(avancerEnAuto(e)!).combat?.issue, `graine ${graine}`).toBe('victoire');

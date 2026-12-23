@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "lits-superposes"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "jute",
+      "palette": "corps",
+      "matiere": "prop--toile-de-jute"
+    },
+    {
+      "nom": "ecru",
+      "palette": "vet1",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "drap",
+      "palette": "vet2",
+      "matiere": "prop--drap-terne"
+    }
+  ],
+  "glb": {
+    "sha256": "6937b6fe6d4c506363c932af54b942736b182ae63e48b4b280d3a53ac1f9f042",
+    "octets": 69612
+  }
+}

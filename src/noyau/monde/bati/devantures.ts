@@ -305,7 +305,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
         } else {
           const bout = z + (montage === 'potence' ? w : 0.85 * w);
           const fond = montage === 'potence' ? z : bout - w;
-          face(matiere, 0xffffff, [[x, y, bout], [x, y, fond], [x, haut, fond], [x, haut, bout]]);
+          for (const [de, a] of [[bout, fond], [fond, bout]]) face(matiere, 0xffffff, [[x, y, de], [x, y, a], [x, haut, a], [x, haut, de]]);
           if (montage === 'potence') consoleEnFer(x - 0.032, bout + 0.045);
         }
       } else if (ajout.type === 'banniereMurale') poserBanniere(atelier, ajout);

@@ -78,20 +78,23 @@ export function marchandageEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, step: Ca
     ? opposition.attackerId ? nomEnVue(s, opposition.attackerId) : opposition.attackerName
     : undefined;
   const billets = billet ? tarifsDuBillet(s, step, resultat?.issue, talent, cat) : undefined;
+  const { termes, ...enVue } = { termes: undefined, ...devis };
   const variation = (won: boolean, drNet: number, negotiator = false) => devis
-    ? variationDuNegoce({ winner: won ? 'attaquant' : 'defenseur', netSL: drNet }, sens, { joueur: negotiator, marchand: !!step.meta?.merchantNegotiator })
+    ? variationDuNegoce({ winner: won ? 'attaquant' : 'defenseur', netSL: drNet }, sens, { joueur: negotiator, marchand: !!step.meta?.merchantNegotiator }, termes)
     : variationDuMarchandage({ won, drNet, negotiator }, sens);
   const enjeux: EnjeuDuPrix[] = [];
   if (!revele && !billets?.some((b) => b.paliers.length)) {
     const seuil = getTestPolicy(cat).paliers.stupefiant;
     const gain = variation(true, 0);
-    enjeux.push({ issue: 'gagne', pourcent: gain },
-      { issue: 'stupefiant', pourcent: variation(true, seuil) },
-      { issue: 'perdu', pourcent: variation(false, 0) });
+    const perte = variation(false, 0, talent);
+    enjeux.push({ issue: 'gagne', pourcent: gain });
+    if (variation(true, seuil) !== gain) enjeux.push({ issue: 'stupefiant', pourcent: variation(true, seuil) });
+    enjeux.push({ issue: 'perdu', pourcent: perte });
     // Le DR net est absolu. Le même palier profite au marchand de cargaison qui gagne.
     // À l'échoppe, il clôt le Marchandage de la visite. Le vendeur de billet n'est pas concerné.
-    if (!billet) enjeux.push({ issue: devis ? 'perteMajoree' : 'mefiance', seuil, pourcent: variation(false, seuil) });
-    if (talent) enjeux.push({ issue: 'negociateur', pourcent: variation(true, 0, true) - gain });
+    if (!billet && (!devis || variation(false, seuil, talent) !== perte)) enjeux.push({ issue: devis ? 'perteMajoree' : 'mefiance', seuil, pourcent: variation(false, seuil) });
+    const duTalent = variation(true, 0, true) - gain;
+    if (talent && duTalent) enjeux.push({ issue: 'negociateur', pourcent: duTalent });
   }
-  return { ...devis, ...(revele ? { estimation: undefined } : {}), sens, enjeux, ...(mefiance ? { mefiance } : {}), ...(billets ? { billets } : {}) };
+  return { ...enVue, ...(revele ? { estimation: undefined } : {}), sens, enjeux, ...(mefiance ? { mefiance } : {}), ...(billets ? { billets } : {}) };
 }

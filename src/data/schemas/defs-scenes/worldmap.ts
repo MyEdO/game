@@ -31,6 +31,7 @@ import {
 import { affinerAvecCatalogues, idDe, recordDIds, ref, refs, type PorteeLocale } from '../grammaire/ref';
 import { refuserLesIndividus } from '../grammaire/reference';
 import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../grammaire/collection-cle';
+import { traficSchema } from '../grammaire/contrebande';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { couvreSchema, PORTEES_DE_LA_SCENE, SCENES_DU_PROJET } from './communs';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
@@ -92,13 +93,15 @@ export const landMarketProfileSchema = nommerChamps(z.strictObject({
   /** Colonne Produits : ids d'entrées de la voie `terre` de `cargoes.json` (marchandises ET marqueurs). */
   produits: refs('cargo', { sousListe: 'terre' }),
   demande: refs('cargo', { sousListe: 'terre' }).optional(),
+  /** Ce que le lieu taxe ou interdit, un statut au plus une fois. Salzenmund 71 l.47 ; #7473 */
+  trafic: listeCle(traficSchema, { nom: 'statut', de: (t) => t.statut.id }).optional(),
   /** Le Lieu tire sa Richesse du COMMERCE (`MSRC 13 l.40-42`) — d100 de quantité inversé. */
   commerceRichesse: z.boolean().optional(),
   /** Régions à Vin/Eau-de-vie supérieurs (`MSRC 13 l.95`). */
   wineBonusEchelons: z.number().optional(),
   hostLine: z.string().optional(),
   backdrop: ref('fond').optional(),
-}), { produits: { label: "produits" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, commerceRichesse: { label: "richesse commerciale" }, wineBonusEchelons: { label: "bonus du vin" }, hostLine: { label: "ligne d’accueil" , texte: { regime: "narration",horsContrat: { motif: "sans-saisie-campagne",preuve: "src/ui/editor/WorldMapPlacePanel.tsx:WorldMapPlacePanel"}} }, backdrop: { label: "fond" } });
+}), { produits: { label: "produits" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, trafic: { label: "trafic" }, commerceRichesse: { label: "richesse commerciale" }, wineBonusEchelons: { label: "bonus du vin" }, hostLine: { label: "ligne d’accueil" , texte: { regime: "narration",horsContrat: { motif: "sans-saisie-campagne",preuve: "src/ui/editor/WorldMapPlacePanel.tsx:WorldMapPlacePanel"}} }, backdrop: { label: "fond" } });
 
 /** Les établissements d'un lieu (`MapPlace.services`), que désigne hors du catalogue le point d'intérêt de son plan
  *  (`PlacePoi.service`) ; le lieu l'ouvre (`mapPlaceSchema`). #4277 */
@@ -263,13 +266,15 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   /** Ce que le lieu ajoute à la présence du Guet : sa ville, son quartier, son mauvais renom ; absent : aucun délit ne s'y
    *  commet. DSLF 082 l.9 ; DSLF 084 l.13-22 */
   presenceDuGuet: z.number().int().min(-5).max(3).optional(),
+  /** La table tirée sur le porteur d'une cargaison illicite à l'entrée du lieu (`noyau/controleDeCargaison.ts`). Salzenmund 69 l.31 */
+  controle: ref('table', undefined, 'tiree').optional(),
   /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour de campagne (`rapporterLeLieu`,
    *  `noyau/tourDeCampagne.ts`). Hors de toute scène, il en ouvre les portées VIDES. MyEdO/game#7431 */
   rapporte: ouvrirPortees(affinerAvecCatalogues(sceneFlowSchema, (lire) => {
     const cat = lire.catalogueLu('trait', 'groupe');
     return (flow, ctx) => refuserLesIndividus(flow, ctx, 'ce que rapporte un lieu', cat());
   }), PORTEES_DE_LA_SCENE, 'vide').optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, assaut: { label: "scène de l’assaut" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" }, rapporte: { label: "ce que le lieu rapporte" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, assaut: { label: "scène de l’assaut" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" }, controle: { label: "contrôle des cargaisons" , texte: { regime: "technique"} }, rapporte: { label: "ce que le lieu rapporte" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
   if (lieu.taille !== undefined && lieu.port !== undefined)
     ctx.addIssue({ code: 'custom', path: ['taille'], message: 'un lieu à port tient sa taille de son port : « taille » ne s’y pose pas.' });
   if (lieu.market !== undefined && lieu.taille === undefined && lieu.port === undefined)

@@ -25,7 +25,7 @@ import { setDesFixes } from '../engine/fixedDie';
 import { stacks, projeterLesEtats } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
-import { pratiquer } from './interlude.testkit';
+import { outiller, pratiquer } from './interlude.testkit';
 import { depenserDesActivites, jouerLOpDIntermede } from './opsDIntermede';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { entreeDeCompte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
@@ -105,6 +105,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     // Activité […] vous permet d'effectuer un lancer pour votre Test étendu ».
     const h = hero();
     h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 });
+    outiller(h);
     const itl0 = banc.getState().interlude!;
     itl0.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl0, modificateurs: undefined } });

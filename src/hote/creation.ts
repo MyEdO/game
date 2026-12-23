@@ -176,18 +176,18 @@ function jetTombe(r: Rubrique<'jet'>, cat: Catalogue): Jet {
         null,
       ];
       case 'signe': return [t('crea.vue.tirageSigne', { die: formatDice(j.de) }), String(j.jet), j.signe?.nom ?? null];
-      case 'bourse': return [t('crea.vue.bourse'), formatMoney(j.montant), j.faces.join(t('crea.vue.separateur'))];
+      case 'bourse': return [t('crea.vue.bourse'), formatMoney(j.montant), j.faces.join(t('crea.vue.separateur')) || null];
     }
   })();
   const page = j.tirage === 'signe' ? pageDuSigneTire(j, libelle, cat) : j.tirage === 'bourse' ? pageDeLaBourse(j, libelle) : undefined;
   return { type: 'jet', id: r.id, ton: 'neutre', qui: null, combattant: null, libelle, cible: null, resultat, dr: null, verdict: null, modificateurs: [], detail, ...(page ? { page } : {}) };
 }
 
-/** La page de la bourse tombée `j`, nommée `libelle` : ses dés et leurs faces, le Statut qui les donne et la formule de
- *  son gain par Standing. LDB 05 l.576-578 */
+/** La page de la bourse tombée `j`, nommée `libelle` : ses dés et leurs faces quand son Statut en a, ce
+ *  Statut et la formule de son gain par Standing. LDB 05 l.576-578 */
 function pageDeLaBourse(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'bourse' }>, libelle: string): Entite {
   return entite('bourse', libelle, [
-    puce('de', formatDice(j.de), j.faces.join(t('crea.vue.separateur'))),
+    ...(j.faces.length ? [puce('de', formatDice(j.de), j.faces.join(t('crea.vue.separateur')))] : []),
     puce('statut', t('codex.fiche.statut'), libelleDuStatut(j.statut)),
     ligne('formule', t('crea.vue.formuleDeLaBourse', { formule: formuleDeRevenus(j.statut.tier) })),
   ]);
@@ -588,7 +588,7 @@ function profilDuHeros(d: Parameters<typeof acquisDuBrouillon>[0], cat: Catalogu
  *  de création (`px`, `etatCivilDuBrouillon`), aucuns pour un PNJ, ce que
  *  chaque page jusqu'à elle a acquis (`acquisDuBrouillon`), en entité `acquis/<page>` nommée de sa page : ce qu'elle a
  *  retenu (`valeur`), son gain (`gain/<part>`) ; son état civil (`etatCivilDuBrouillon`) : son espèce, le Niveau de sa
- *  carrière et sa classe, son signe, son Statut et sa bourse une fois sa carrière choisie, son physique ; son profil
+ *  carrière et sa classe, son signe, son Statut une fois sa carrière choisie et sa bourse une fois tombée, son physique ; son profil
  *  (`profilDuHeros`). */
 function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageDeCreation, sansNom: string, cat: Catalogue): Entite {
   const civil = etatCivilDuBrouillon(d, cat);
@@ -602,7 +602,8 @@ function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageD
     ...(civil.carriere ? [puce('carriere', civil.carriere, null)] : []),
     ...(civil.classe ? [puce('classe', civil.classe, null)] : []),
     ...(civil.signe ? [puce('signe', t('crea.page.star'), civil.signe)] : []),
-    ...(civil.carriere ? [puce('statut', t('codex.fiche.statut'), libelleDuStatut(civil.statut)), puce('bourse', t('ecran.bourse'), formatMoney(civil.bourse))] : []),
+    ...(civil.carriere ? [puce('statut', t('codex.fiche.statut'), libelleDuStatut(civil.statut))] : []),
+    ...(civil.carriere && civil.bourse ? [puce('bourse', t('ecran.bourse'), formatMoney(civil.bourse))] : []),
     ...civil.physique.map((r) => puceDeValeur(r, () => [], cat)),
     ...profilDuHeros(d, cat),
   ]);
@@ -714,10 +715,10 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
   };
 }
 
-/** Le bouton des zones `z` qui joue le geste de la création `creation`, égal en profondeur (`memeJsonCanonique`) ;
- *  `undefined` quand l'écran n'en offre aucun. */
-export function boutonDeLaCreation(z: ZonesDeLaCreation, creation: unknown): (Bouton & { jeu: { creation: GesteDeLaCreation | null } }) | undefined {
+/** Le bouton des zones `z`, cartes du groupe comprises, qui joue le geste de la création `creation`, égal en profondeur
+ *  (`memeJsonCanonique`) ; `undefined` quand l'écran n'en offre aucun. */
+export function boutonDeLaCreation(z: ZonesDeLaCreation & { 'groupe.heros': Entite[] }, creation: unknown): (Bouton & { jeu: { creation: GesteDeLaCreation | null } }) | undefined {
   const joue = { creation };
-  return [...z['groupe.gestes'], ...z['creation.gestes'], ...z['creation.corps'].flatMap((e) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : []))]
+  return [...z['groupe.gestes'], ...z['groupe.heros'].flatMap((h) => h.elements.filter((e) => e.type === 'bouton')), ...z['creation.gestes'], ...z['creation.corps'].flatMap((e) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : []))]
     .find((b): b is Bouton & { jeu: { creation: GesteDeLaCreation | null } } => 'creation' in b.jeu && memeJsonCanonique(b.jeu, joue));
 }

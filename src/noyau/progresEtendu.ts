@@ -20,7 +20,7 @@ import {
 import { garanti } from '../lib/garanti';
 import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import {
-  critiqueEtMaladresseDeFocalisation, deEstime, dispelOwnSpellDR, focalisationPour, focalisationTestee, focalisationValue, focusCriticalDR, focusDROf,
+  critiqueEtMaladresseDeFocalisation, dispelOwnSpellDR, estimateurDuDe, focalisationPour, focalisationTestee, focalisationValue, focusCriticalDR, focusDROf,
   niSansFocalisation,
   type CastTestModsContext, type FocusResult, type SpellLike,
 } from '../engine/magic';
@@ -110,7 +110,7 @@ export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 's
 }
 
 /** Le nombre MOYEN de Rounds de Focalisation qui portent la réserve de `lanceur` au NI de `sort`, sous le contexte `ctx` du
- *  jet : les cent dés de chaque Round (`deEstime`, `focusDROf`), depuis chaque réserve atteinte, au pas que le jeu joue
+ *  jet : les cent dés de chaque Round (`estimateurDuDe`, `focusDROf`), depuis chaque réserve atteinte, au pas que le jeu joue
  *  (`progresDeFocalisation`, puis `focusCriticalDR` sur un Critique). `null` sans Compétence Focalisation, ou quand une
  *  réserve atteinte ne mène jamais au NI. LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145 */
 export function roundsDeFocalisationAttendus(
@@ -123,8 +123,9 @@ export function roundsDeFocalisationAttendus(
   const atSea = !!ctx.sea?.atSea;
   // Les cent dés, groupés par ce que le pas en lit.
   const issues = new Map<string, { res: Parameters<typeof progresDeFocalisation>[1]; critique: boolean; poids: number }>();
+  const estimer = estimateurDuDe(lanceur, { teste: { skill } }, cible, cat);
   for (let roll = 1; roll <= 100; roll++) {
-    const { adj, dr } = focusDROf(lanceur, sort, deEstime(lanceur, { teste: { skill } }, roll, cible, cat), atSea, ctx.wind ?? {}, ctx.env, cat);
+    const { adj, dr } = focusDROf(lanceur, sort, estimer(roll), atSea, ctx.wind ?? {}, ctx.env, cat);
     const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, sort, atSea, cat);
     const cle = [adj.success, dr, adj.sl, adj.isDouble, isCritical].join();
     const issue = issues.get(cle) ?? { res: { success: adj.success, dr, sl: adj.sl, roll }, critique: isCritical, poids: 0 };

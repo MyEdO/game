@@ -28,6 +28,14 @@ describe('le filon', () => {
     expect(coute(-4)).toBeGreaterThan(0);
   });
 
+  it.each([[-6, 'Ungor'], [-7, 'Gobelin'], [-8, 'Nain']] as const)('à %i DR, le groupe fuit : %s aux trousses, 1d10 Blessures à qui est rejoint', (dr, bande) => {
+    const [rejoint, seme] = [terrain(), terrain()];
+    expect(rejoint.prospecter(dr, 1, 1, 99).blessures).toBeGreaterThan(0);
+    expect(seme.prospecter(dr, 1, 1, 1).blessures).toBe(0);
+    expect(JSON.stringify(rejoint.etat().journal)).toContain(bande);
+    expect(rejoint.service()).toBeUndefined();
+  });
+
   it('les deux semaines de plus coûtent une Activité, proposées s’il en reste', () => {
     expect([1, 3].map((semaines) => terrain().prospecter(6, 1, semaines).activites)).toEqual([1, 2]);
   });
@@ -53,6 +61,58 @@ describe('le personnel et l’équipement', () => {
     mine.semaines(1);
     mine.interlude({ de: 25 });
     expect(mine.bourse() - avant).toBe((25 - 5) * CO + 2 * 5 * 120 - 5 * 1.5 * CO - 6 * CO);
+  });
+});
+
+describe('la Conscience professionnelle des mineurs (AA 09 l.454-471)', () => {
+  /** Une mine de cinq mineurs tirés à `conscience`, après les offres `offres`, au DR `dr`. */
+  const equipe = (conscience: number, dr = 1, ...offres: string[]) => {
+    const mine = ouverte();
+    for (const offre of [...offres, 'embaucher-cinq-mineurs']) mine.prendreAux({ de: conscience, dr }, offre);
+    return mine;
+  };
+  /** Ce que rapporte la semaine de `mine`, chaque mineur à l'œuvre au minerai moyen. */
+  const semaine = (mine: ReturnType<typeof equipe>) => {
+    const avant = mine.bourse();
+    mine.semaines(1);
+    mine.interlude({ de: 25 });
+    return mine.bourse() - avant;
+  };
+
+  it.each([
+    [1, { mineurs: 5 }], [40, { mineurs: 5 }], [41, { 'mineurs-aux-jours-chomes': 5 }], [56, {}], [72, { 'mineurs-exigeants': 5 }],
+    [73, { 'mineurs-tire-au-flanc': 5 }], [86, { mineurs: 5 }], [90, { 'mineurs-a-surveiller': 5 }], [100, { 'mineurs-a-surveiller': 5 }],
+  ] as const)('au d100 %i, l’équipe est %j', (conscience, marques) => {
+    expect(equipe(conscience).marques()).toEqual(marques);
+  });
+
+  it('les gages suivent les exigences', () => {
+    expect([1, 41, 61].map((d100) => semaine(equipe(d100)))).toEqual([360, 450, 396].map((gages) => 20 * CO - 5 * gages));
+  });
+
+  it('le tire-au-flanc n’extrait rien, sauf commandé, le mineur à surveiller sauf sous l’œil du propriétaire', () => {
+    const PAYES_A_RIEN = -5 * 360, A_L_OEUVRE = 20 * CO - 5 * 360;
+    const commande = (dr: number) => { const mine = equipe(73); mine.prendreAux({ dr }, 'mettre-au-travail'); return semaine(mine); };
+    expect([semaine(equipe(73)), commande(-1), commande(1)]).toEqual([PAYES_A_RIEN, PAYES_A_RIEN, A_L_OEUVRE]);
+    expect([semaine(equipe(96)), semaine(equipe(96, 1, 'diriger'))]).toEqual([PAYES_A_RIEN, A_L_OEUVRE]);
+  });
+
+  it('le contremaître rend toute l’équipe productive, l’escroc compris (Salzenmund 65 l.77)', () => {
+    expect([57, 73, 96].map((d100) => semaine(equipe(d100, 1, 'embaucher-contremaitre')))).toEqual(Array(3).fill(20 * CO - 5 * 360 - 12 * CO));
+  });
+
+  it('les improductifs se congédient sans les autres', () => {
+    const mine = equipe(73);
+    mine.prendre('embaucher-cinq-mineurs', 'congedier-les-improductifs');
+    expect(mine.marques()).toEqual({ mineurs: 5 });
+    expect(mine.refus('congedier-les-improductifs')).toMatchObject({ motif: 'accesReserve' });
+  });
+
+  it('règle éteinte, aucun mineur ne la tire', () => {
+    const mine = mineDuMonde(worldMap, composerLeJeu({ regles: { 'conscience-des-mineurs': false } }), 'ubersreik');
+    mine.prospecter();
+    mine.prendreAux({ de: 73 }, 'embaucher-un-mineur');
+    expect(mine.marques()).toEqual({ mineurs: 1 });
   });
 });
 
@@ -109,6 +169,12 @@ describe('les Événements du mois', () => {
     expect(apres(79, { mineurs: 2 }, { dr: -1 }).marques).toEqual({ mineurs: 2, augmentation: 1 });
     expect(apres(79, { mineurs: 2, augmentation: 1 }, { dr: -1 }).marques).toEqual({ mineurs: 2, augmentation: 2 });
     expect(apres(79, { mineurs: 2, guilde: 1 }, { dr: -1 }).marques).toEqual({ mineurs: 2, guilde: 1 });
+  });
+
+  it('tout mineur compte, quelle que soit sa Conscience professionnelle', () => {
+    const apres = evenements();
+    expect(apres(79, { 'mineurs-exigeants': 2 }, { dr: -1 }).marques).toEqual({ 'mineurs-exigeants': 2, augmentation: 1 });
+    expect(apres(56, { mineurs: 1, 'mineurs-a-surveiller': 2 }, { de: 60 }).marques).toEqual({ chomage: 1 });
   });
 
   it('la grève et le voleur partent avec le dernier employé', () => {

@@ -38,6 +38,7 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
     case 'talent':
     case 'career':
     case 'species': return [{ ...condition, id: [...idsDe(condition.kind, catalogueDuProcessus())][0] }];
+    case 'domaineDeLObjet': return [jugerSousCatalogue(catalogueDuProcessus(), () => famille.condition.parse({ ...condition, parmi: [[...idsDe('domain', catalogueDuProcessus())][0]] }))];
     case 'has': {
       const ids = {
         group: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus()),

@@ -45,7 +45,7 @@ export function seedStartingPossessions(get: Get, set: Set): void {
     if (get().possessions.some((p) => p.ownerId === hero.id)) continue;
     // #2089 « Semis des Possessions : les choix de dotation du créateur sont ignorés »
     const niveaux = ligneDuHeros(hero, hero.career, catalogue).filter((l) => l.level <= (hero.careerLevel ?? 1));
-    const refs = resolveTrappingChoices([...dotationsDeLaClasse(hero.career, catalogue), ...niveaux.flatMap((l) => l.trappings)], {}, catalogue);
+    const refs = resolveTrappingChoices([...dotationsDeLaClasse(hero.career, catalogue), ...niveaux.flatMap((l) => l.trappings)], {}, catalogue).map(({ ref }) => ref);
     // RNG dédié au semis (déterministe par héros, `hashSeed`, patron `spawn.ts` mutations) — JAMAIS
     // `battleRng()` : le semis n'est pas du combat (#370 exclusivité seam ; #663, duel-naval — un
     // tirage de semis ne doit PAS consommer le RNG de combat partagé).

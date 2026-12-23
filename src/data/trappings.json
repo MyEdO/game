@@ -11205,7 +11205,11 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "specsSource": "metiers",
+    "outillage": {
+      "role": "atelier"
+    }
   },
   {
     "id": "atelier-apothicaire",
@@ -11245,7 +11249,13 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "apothicaire"
+      ]
+    }
   },
   {
     "id": "atelier-charpentier",
@@ -11285,7 +11295,17 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "charpentier",
+        "charpentier-naval",
+        "constructeur-de-navires",
+        "construction-de-bateaux"
+      ]
+    },
+    "maison": "Le livre ne nomme que le charpentier (LDB 69 l.5-30) : servir aussi le charpentier naval et le constructeur de navires ou de bateaux est une valeur maison révisable."
   },
   {
     "id": "atelier-forgeron",
@@ -11325,7 +11345,18 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "forgeron",
+        "armurier",
+        "batteur-d-armure",
+        "ferronnier",
+        "marechal-ferrant"
+      ]
+    },
+    "maison": "Le livre ne nomme que le forgeron (LDB 69 l.5-30) : servir aussi l’armurier, le batteur d’armure, le ferronnier et le maréchal-ferrant est une valeur maison révisable."
   },
   {
     "id": "atelier-graveur",
@@ -11365,7 +11396,13 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "graveur"
+      ]
+    }
   },
   {
     "id": "atelier-artiste",
@@ -11405,7 +11442,15 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "artiste",
+        "peintre"
+      ]
+    },
+    "maison": "Le livre ne nomme que l’artiste (LDB 69 l.5-30) : servir aussi le peintre est une valeur maison révisable."
   },
   {
     "id": "atelier-herboriste",
@@ -11445,7 +11490,13 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "herboriste"
+      ]
+    }
   },
   {
     "id": "atelier-ingenieur",
@@ -11485,7 +11536,13 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "ingenieur"
+      ]
+    }
   },
   {
     "id": "atelier-medecin",
@@ -11578,7 +11635,11 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "specsSource": "metiers",
+    "outillage": {
+      "role": "outils"
+    }
   },
   {
     "id": "outils-professionnels-apothicaire",
@@ -11631,7 +11692,13 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "apothicaire"
+      ]
+    }
   },
   {
     "id": "outils-professionnels-charpentier",
@@ -11684,7 +11751,17 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "charpentier",
+        "charpentier-naval",
+        "constructeur-de-navires",
+        "construction-de-bateaux"
+      ]
+    },
+    "maison": "Le livre ne nomme que le charpentier (LDB 69 l.5-30) : servir aussi le charpentier naval et le constructeur de navires ou de bateaux est une valeur maison révisable."
   },
   {
     "id": "outils-professionnels-forgeron",
@@ -11737,7 +11814,18 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "forgeron",
+        "armurier",
+        "batteur-d-armure",
+        "ferronnier",
+        "marechal-ferrant"
+      ]
+    },
+    "maison": "Le livre ne nomme que le forgeron (LDB 69 l.5-30) : servir aussi l’armurier, le batteur d’armure, le ferronnier et le maréchal-ferrant est une valeur maison révisable."
   },
   {
     "id": "outils-professionnels-graveur",
@@ -11790,7 +11878,13 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "graveur"
+      ]
+    }
   },
   {
     "id": "outils-professionnels-artiste",
@@ -11843,7 +11937,15 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "artiste",
+        "peintre"
+      ]
+    },
+    "maison": "Le livre ne nomme que l’artiste (LDB 69 l.5-30) : servir aussi le peintre est une valeur maison révisable."
   },
   {
     "id": "outils-professionnels-herboriste",
@@ -11883,7 +11985,13 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "herboriste"
+      ]
+    }
   },
   {
     "id": "outils-professionnels-ingenieur",
@@ -11936,7 +12044,13 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "ingenieur"
+      ]
+    }
   },
   {
     "id": "outils-professionnels-medecin",
@@ -12066,6 +12180,12 @@
       "book": "livre-de-base",
       "page": 53,
       "note": "LDB 08 l.199"
+    },
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "imprimerie"
+      ]
     }
   },
   {
@@ -12094,6 +12214,12 @@
       "book": "vents-de-la-magie",
       "page": 50,
       "note": "VDM 03 l.659"
+    },
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "alchimiste"
+      ]
     }
   },
   {
@@ -12121,6 +12247,12 @@
       "book": "vents-de-la-magie",
       "page": 160,
       "note": "VDM 12 l.356"
+    },
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "alchimiste"
+      ]
     }
   },
   {
@@ -25239,9 +25371,424 @@
           {
             "id": "inoffensive"
           }
+        ],
+        "passive": [
+          {
+            "op": "castingNumberMod",
+            "modificateur": {
+              "delta": -1,
+              "min": 0,
+              "scope": {
+                "domains": [
+                  "$arg"
+                ]
+              },
+              "source": {
+                "book": "core-rulebook-5e",
+                "page": 315,
+                "note": "CRB 099 l.20"
+              }
+            }
+          }
         ]
       }
-    ]
+    ],
+    "specsSource": "arcaneDomains",
+    "passive": [
+      {
+        "op": "castingNumberMod",
+        "modificateur": {
+          "delta": -1,
+          "min": 0,
+          "scope": {
+            "domains": [
+              "$arg"
+            ],
+            "commun": true
+          },
+          "source": {
+            "book": "vents-de-la-magie",
+            "page": 152,
+            "note": "VDM 12 l.48"
+          }
+        }
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "dhar",
+              "necromancie",
+              "demonologie"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "VDM 12 l.46 : le bâton attire « les Vents de Magie que le lanceur de sorts utilise » ; lecture maison révisable : un bâton sans Domaine nommé suit celui de son porteur. VDM 12 l.50 : le bâton qui attire Dhar est source d’Exposition Mineure ; lecture maison révisable (ADE II 04 l.430-432) : celui de la Nécromancie, de la Démonologie ou de la Magie du Chaos, pas celui de la Sorcellerie, qui puise dans tous les Vents.",
+    "artefact": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baguette-de-jade",
+    "type": "trappings",
+    "label": "Baguette de jade",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "improvised": true,
+    "enc": 0,
+    "availability": null,
+    "reach": "Variable",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-baguettes",
+          "secOcc": 1,
+          "row": "01–32",
+          "col": "Capacité",
+          "sum": "36e953bb4f12d182"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.448"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "enMainPrincipale": true,
+    "passive": [
+      {
+        "op": "multiplieLesSorts",
+        "axe": "portee",
+        "facteur": 2
+      }
+    ],
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "artefact": {
+      "id": "baguette"
+    }
+  },
+  {
+    "id": "baguette-de-jais",
+    "type": "trappings",
+    "label": "Baguette de jais",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "improvised": true,
+    "enc": 0,
+    "availability": null,
+    "reach": "Variable",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-baguettes",
+          "secOcc": 1,
+          "row": "33–52",
+          "col": "Capacité",
+          "sum": "8e84e24dedffd2c6"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.449"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "enMainPrincipale": true,
+    "passive": [
+      {
+        "op": "multiplieLesSorts",
+        "axe": "duree",
+        "facteur": 2
+      }
+    ],
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "artefact": {
+      "id": "baguette"
+    }
+  },
+  {
+    "id": "baguette-tellurique",
+    "type": "trappings",
+    "label": "Baguette tellurique",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "improvised": true,
+    "enc": 0,
+    "availability": null,
+    "reach": "Variable",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-baguettes",
+          "secOcc": 1,
+          "row": "53–74",
+          "col": "Capacité",
+          "sum": "ddaee6670406afd4"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.450"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "enMainPrincipale": true,
+    "passive": [
+      {
+        "op": "imparfaiteMineureIgnoree"
+      }
+    ],
+    "recharge": {
+      "heures": 24
+    },
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "artefact": {
+      "id": "baguette"
+    }
+  },
+  {
+    "id": "baguette-des-vents",
+    "type": "trappings",
+    "label": "Baguette des vents",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "improvised": true,
+    "enc": 0,
+    "availability": null,
+    "reach": "Variable",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-baguettes",
+          "secOcc": 1,
+          "row": "75–95",
+          "col": "Capacité",
+          "sum": "f137535865a5f187"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.451"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "enMainPrincipale": true,
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "roundDeCombat"
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "effetDurable",
+              "effet": "vents-defavorables-ignores",
+              "durationRounds": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "artefact": {
+      "id": "baguette"
+    }
+  },
+  {
+    "id": "baton-interdit",
+    "type": "trappings",
+    "label": "Bâton interdit",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "improvised": true,
+    "enc": 0,
+    "availability": null,
+    "reach": "Variable",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-baguettes",
+          "secOcc": 1,
+          "row": "96–00",
+          "col": "Capacité",
+          "sum": "e9a40afe01a6c963"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.452"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "enMainPrincipale": true,
+    "passive": [
+      {
+        "op": "blessuresContreDR",
+        "plafond": 3
+      }
+    ],
+    "recharge": {
+      "heures": 24
+    },
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "artefact": {
+      "id": "baguette"
+    }
   },
   {
     "id": "parchemin-de-sort",
@@ -25264,8 +25811,10 @@
           "sec": "parchemins",
           "secOcc": 1,
           "b0": 0,
-          "b1": 6,
-          "sum": "e3369200809d3c5d"
+          "finSec": "ecrire-des-parchemins",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "07d9dc1c17dc2d45"
         }
       ]
     },
@@ -25276,6 +25825,91 @@
     },
     "shape": {
       "id": "parchemin"
+    },
+    "specsSource": "sorts",
+    "lecture": {
+      "talent": {
+        "id": "lire-ecrire"
+      },
+      "langue": "magick",
+      "difficulte": "intermediaire",
+      "difficulteDesAutresLangues": "difficile",
+      "effets": {
+        "kind": "si",
+        "condition": {
+          "kind": "domaineDeLObjet",
+          "parmi": [
+            "demonologie",
+            "necromancie",
+            "dhar"
+          ]
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "moderee"
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "sorcellerie",
+              "magie-naturelle"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "maison": "VDM 12 l.61 : un parchemin de la Sorcellerie est source d’Exposition Mineure, quand ADE II 04 l.418 la dit modérée ; lecture maison révisable : le livre le plus récent, celui dont vient la fiche. VDM 12 l.61 ne dit rien de la Magie naturelle : l’Exposition Mineure vient d’ADE II 04 l.418. LDB 10 l.650 : lire demande le Talent Lire/Écrire.",
+    "artefact": {
+      "id": "parchemin"
+    },
+    "ecriture": {
+      "talent": {
+        "id": "lire-ecrire"
+      },
+      "outil": {
+        "id": "necessaire-d-ecriture"
+      },
+      "supports": [
+        {
+          "id": "parchemin"
+        },
+        {
+          "id": "velin"
+        }
+      ],
+      "test": {
+        "skill": {
+          "id": "savoir",
+          "spec": "magie"
+        },
+        "difficulty": "intermediaire"
+      },
+      "drCible": 20,
+      "minutesParTest": 1
     }
   },
   {
@@ -34484,6 +35118,1644 @@
         "quote": "12 shots of Drakefire can either be purchased for 1GC"
       }
     ]
+  },
+  {
+    "id": "pierre-d-obsidienne",
+    "type": "trappings",
+    "label": "Pierre d’obsidienne",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "echecDuSortHostile",
+        "chance": 30
+      },
+      {
+        "op": "testMod",
+        "amount": 3,
+        "unite": "dr",
+        "contexte": "dissipation"
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.479) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.479"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-talismans",
+          "secOcc": 1,
+          "row": "01–30",
+          "col": "Capacité",
+          "sum": "697f213388f2e91e"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pierre-de-l-aube",
+    "type": "trappings",
+    "label": "Pierre de l’aube",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "briseALaPlaceDeLArmure"
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.480) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9). Portée, elle protège la première pièce d’armure du porteur que l’on endommagerait.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.480"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-talismans",
+          "secOcc": 1,
+          "row": "31–45",
+          "col": "Capacité",
+          "sum": "c4168d06fe7a847f"
+        }
+      ]
+    }
+  },
+  {
+    "id": "amulette-d-opale",
+    "type": "trappings",
+    "label": "Amulette d’opale",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "mitigateIncoming",
+        "mode": "blessures",
+        "dice": {
+          "n": 1,
+          "sides": 10
+        }
+      }
+    ],
+    "recharge": {
+      "heures": 24
+    },
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.481) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.481"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-talismans",
+          "secOcc": 1,
+          "row": "46–58",
+          "col": "Capacité",
+          "sum": "3fa05584d8966707"
+        }
+      ]
+    }
+  },
+  {
+    "id": "graine-de-renaissance",
+    "type": "trappings",
+    "label": "Graine de renaissance",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "regeneration"
+        }
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.482) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.482"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-talismans",
+          "secOcc": 1,
+          "row": "59–65",
+          "col": "Capacité",
+          "sum": "b3924e97d9956dfc"
+        }
+      ]
+    }
+  },
+  {
+    "id": "amulette-de-cuivre-trois-fois-beni",
+    "type": "trappings",
+    "label": "Amulette de cuivre trois-fois-béni",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "mitigateIncoming",
+        "mode": "degats",
+        "amount": 1
+      },
+      {
+        "op": "testMod",
+        "amount": 30,
+        "skills": [
+          {
+            "id": "resistance"
+          }
+        ],
+        "contexte": "poison"
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.483) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.483"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-talismans",
+          "secOcc": 1,
+          "row": "66–73",
+          "col": "Capacité",
+          "sum": "917f74309ebe1ce5"
+        }
+      ]
+    }
+  },
+  {
+    "id": "amulette-d-argent-vertueux",
+    "type": "trappings",
+    "label": "Amulette d’argent vertueux",
+    "accord": "feminin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "immunitePsy",
+        "psych": [
+          "peur"
+        ]
+      },
+      {
+        "op": "testMod",
+        "amount": 2,
+        "unite": "dr",
+        "contexte": "psych",
+        "psych": [
+          "terreur"
+        ]
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.484) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.484"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-talismans",
+          "secOcc": 1,
+          "row": "74–82",
+          "col": "Capacité",
+          "sum": "a16721a20f4884c3"
+        }
+      ]
+    }
+  },
+  {
+    "id": "charme-du-voyageur",
+    "type": "trappings",
+    "label": "Charme du voyageur",
+    "accord": "masculin",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "talisman"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "premierEvite",
+        "quoi": "etat",
+        "etat": {
+          "id": "extenue"
+        },
+        "periode": "jour"
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.485) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.485"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-talismans",
+          "secOcc": 1,
+          "row": "83–00",
+          "col": "Capacité",
+          "sum": "45a0548e63f12cc5"
+        }
+      ]
+    }
+  },
+  {
+    "id": "anneau-de-coups",
+    "type": "trappings",
+    "label": "Anneau de coups",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "anneau"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "roundDeCombat"
+      },
+      "alors": {
+        "kind": "choix",
+        "invite": "Conférer Coup puissant jusqu’à la fin du Tour ?",
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "grantTalent",
+                "talent": {
+                  "id": "coup-puissant"
+                },
+                "jusquALaFinDuTourDuPorteur": true
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "choix",
+          "invite": "Conférer Frappe assommante jusqu’à la fin du Tour ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "frappe-assommante"
+                  },
+                  "jusquALaFinDuTourDuPorteur": true
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "frappe-blessante"
+                  },
+                  "jusquALaFinDuTourDuPorteur": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.466) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). Un seul des trois pouvoirs sert par période de 24 heures.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.466"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-anneaux",
+          "secOcc": 1,
+          "row": "38–64",
+          "col": "Capacité",
+          "sum": "e3cde414ed7578eb"
+        }
+      ]
+    }
+  },
+  {
+    "id": "chaise-percee-auto-nettoyante",
+    "type": "trappings",
+    "label": "Chaise percée auto-nettoyante",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 10,
+        "skills": [
+          {
+            "id": "resistance"
+          }
+        ],
+        "contexte": "contraction"
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.494) : Encombrement posé sur le repère Marmite, Enc 1 (LDB 74 l.32). L’usage régulier est celui de la chaise mise en usage par son porteur.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 67,
+      "note": "ADE II 04 l.494"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "objets-insolites",
+          "secOcc": 1,
+          "row": "01–15",
+          "col": "Capacité",
+          "sum": "fcc47db9df29a20c"
+        }
+      ]
+    }
+  },
+  {
+    "id": "dague-illusoire",
+    "type": "trappings",
+    "label": "Dague illusoire",
+    "accord": "feminin",
+    "shape": {
+      "id": "dague"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": "Très courte",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "aucun": true
+    },
+    "qualities": [],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.495) : Encombrement posé sur le repère Dague, Enc 0 (LDB 62 l.37). La table rend une dague, la forme que le livre dit générale.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 67,
+      "note": "ADE II 04 l.495"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "objets-insolites",
+          "secOcc": 1,
+          "row": "16–22",
+          "col": "Capacité",
+          "sum": "47fa6dd3b10da0c4"
+        }
+      ]
+    }
+  },
+  {
+    "id": "luth-a-accordage-automatique",
+    "type": "trappings",
+    "label": "Luth à accordage automatique",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "skillMod",
+        "skill": {
+          "id": "musicien",
+          "spec": "luth"
+        },
+        "mod": 10
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.496) : Encombrement posé sur le repère Instrument de grande taille, Enc 2 (LDB 74 l.27).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 67,
+      "note": "ADE II 04 l.496"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "objets-insolites",
+          "secOcc": 1,
+          "row": "23–27",
+          "col": "Capacité",
+          "sum": "7a7545f848158695"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sable-de-projection",
+    "type": "trappings",
+    "label": "Sable de projection",
+    "accord": "masculin",
+    "shape": {
+      "id": "bourse"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "categorie": "distance",
+    "subType": {
+      "id": "lancer"
+    },
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "range": {
+      "bf": 2
+    },
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "aucun": true
+    },
+    "qualities": [],
+    "capabilities": {
+      "detruitAuLancer": true
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "location",
+            "is": "tete"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "aveugle"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.497) : Encombrement posé sur le repère Fléchette, Enc 0 (LDB 62 l.86). Une unité est une utilisation : la pochette trouvée en compte quatre.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 67,
+      "note": "ADE II 04 l.497"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "objets-insolites",
+          "secOcc": 1,
+          "row": "28–33",
+          "col": "Capacité",
+          "sum": "dbde378864edd229"
+        }
+      ]
+    }
+  },
+  {
+    "id": "decret-du-cinquieme-domaine",
+    "type": "trappings",
+    "label": "Décret du cinquième domaine",
+    "accord": "masculin",
+    "shape": {
+      "id": "parchemin"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "incomingTestMod",
+        "skills": [
+          {
+            "id": "perception"
+          }
+        ],
+        "amount": -30,
+        "contexte": "document"
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.498) : Encombrement posé sur le repère Parchemin, Enc 0 (LDB 68 l.20).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 67,
+      "note": "ADE II 04 l.498"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "objets-insolites",
+          "secOcc": 1,
+          "row": "34–42",
+          "col": "Capacité",
+          "sum": "21d0ef928c0f19b7"
+        }
+      ]
+    }
+  },
+  {
+    "id": "briquet-de-dazh",
+    "type": "trappings",
+    "label": "Briquet de Dazh",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": "Personnelle",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "aucun": true
+    },
+    "qualities": [],
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "inflammable"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "en-flammes"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.499) : Encombrement posé sur le repère Boîte à amadou, Enc 0 (LDB 74 l.16). La matière inflammable au combat est celle d’une créature au Trait Inflammable, touchée par le briquet.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 67,
+      "note": "ADE II 04 l.499"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "objets-insolites",
+          "secOcc": 1,
+          "row": "43–48",
+          "col": "Capacité",
+          "sum": "de19155ec1453483"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pierre-hurlante",
+    "type": "trappings",
+    "label": "Pierre hurlante",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "sentinelle",
+        "skill": {
+          "id": "perception"
+        },
+        "valeur": 75,
+        "tailleMin": "petite"
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.500) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). En usage, elle regarde vers l’extérieur du Groupe et n’alerte que contre un inconnu qui approche.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 67,
+      "note": "ADE II 04 l.500"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "objets-insolites",
+          "secOcc": 1,
+          "row": "49–50",
+          "col": "Capacité",
+          "sum": "fd04d4db0c82f620"
+        }
+      ]
+    }
+  },
+  {
+    "id": "bottes-d-anti-pistage",
+    "type": "trappings",
+    "label": "Bottes d’anti-pistage",
+    "accord": "femininPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "incomingTestMod",
+        "skills": [
+          {
+            "id": "pistage"
+          }
+        ],
+        "amount": -20
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.501) : Encombrement posé sur le repère Bottes, Enc 1 (LDB 65 l.11).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 67,
+      "note": "ADE II 04 l.501"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "objets-insolites",
+          "secOcc": 1,
+          "row": "51–64",
+          "col": "Capacité",
+          "sum": "e0b716c5a4c1824e"
+        }
+      ]
+    }
+  },
+  {
+    "id": "miroir-d-omnivision",
+    "type": "trappings",
+    "label": "Miroir d’omnivision",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.502) : Encombrement posé sur le repère Miroir à main, Enc 0 (LDB 67 l.38). Les miroirs vont par paires : la table rend l’un des deux.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 67,
+      "note": "ADE II 04 l.502"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "objets-insolites",
+          "secOcc": 1,
+          "row": "65–69",
+          "col": "Capacité",
+          "sum": "3abcecaf2bae49f8"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tasse-belliqueuse",
+    "type": "trappings",
+    "label": "Tasse belliqueuse",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "effects": [
+      {
+        "trigger": "onKill",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "vivant"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "sang-frais",
+                  "durationHours": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "effetDurable",
+        "id": "sang-frais"
+      },
+      "alors": {
+        "kind": "choix",
+        "invite": "Boire le sang frais de l’ennemi vaincu ?",
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "px",
+                "amount": 100
+              },
+              {
+                "op": "corruption",
+                "amount": 1
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "choix",
+          "invite": "Boire un alcool fort plutôt que de l’eau ?",
+          "prix": {
+            "montant": {
+              "brass": 0
+            },
+            "objets": [
+              {
+                "objet": {
+                  "id": "vin-spiritueux-verre"
+                },
+                "count": 1
+              }
+            ],
+            "payeur": "heros"
+          },
+          "oui": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "premierEvite",
+                      "quoi": "blessureCritique",
+                      "periode": "jour"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance-a-l-alcool"
+                  },
+                  "label": "Alcool fort — Résistance à l’alcool",
+                  "difficulty": "difficile"
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "intoxicate",
+                        "reussi": true
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "intoxicate"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "premierEvite",
+                  "quoi": "etat",
+                  "etat": {
+                    "id": "hemorragique"
+                  },
+                  "periode": "jour"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "sinon": {
+        "kind": "choix",
+        "invite": "Boire un alcool fort plutôt que de l’eau ?",
+        "prix": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "objet": {
+                "id": "vin-spiritueux-verre"
+              },
+              "count": 1
+            }
+          ],
+          "payeur": "heros"
+        },
+        "oui": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "premierEvite",
+                    "quoi": "blessureCritique",
+                    "periode": "jour"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance-a-l-alcool"
+                },
+                "label": "Alcool fort — Résistance à l’alcool",
+                "difficulty": "difficile"
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "intoxicate",
+                      "reussi": true
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "intoxicate"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "non": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "premierEvite",
+                "quoi": "etat",
+                "etat": {
+                  "id": "hemorragique"
+                },
+                "periode": "jour"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "dose": "jour",
+    "reutilisable": true,
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.503) : Encombrement posé sur le repère Tasse, Enc 0 (LDB 74 l.38). Un ennemi sans vie n’a pas de sang frais. Le sang recueilli par le porteur qui tient la tasse en usage reste frais une heure. L’alcool fort est un verre de spiritueux, avec son Test de Résistance à l’alcool.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 67,
+      "note": "ADE II 04 l.503"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "objets-insolites",
+          "secOcc": 1,
+          "row": "70–75",
+          "col": "Capacité",
+          "sum": "2b8b6ebe15822309"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cape-elfique",
+    "type": "trappings",
+    "label": "Cape elfique",
+    "accord": "feminin",
+    "shape": {
+      "id": "cape"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "incomingAttackMod",
+        "mode": "distance",
+        "amount": -20,
+        "environments": [
+          "rural",
+          "sauvage"
+        ]
+      },
+      {
+        "op": "incomingTestMod",
+        "skills": [
+          {
+            "id": "perception"
+          }
+        ],
+        "amount": -20,
+        "environments": [
+          "rural",
+          "sauvage"
+        ]
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.504) : Encombrement posé sur le repère Cape, Enc 1 (LDB 65 l.13). Les milieux ruraux comprennent la nature sauvage, où vivent ses fabricants.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 67,
+      "note": "ADE II 04 l.504"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "objets-insolites",
+          "secOcc": 1,
+          "row": "76–89",
+          "col": "Capacité",
+          "sum": "8d347e11b9fb7146"
+        }
+      ]
+    }
+  },
+  {
+    "id": "couronne-de-commandement",
+    "type": "trappings",
+    "label": "Couronne de commandement",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "skillMod",
+        "skill": {
+          "id": "commandement"
+        },
+        "mod": 20
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.505) : Encombrement posé sur le repère Bijoux, Enc 0 (LDB 65 l.10).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 67,
+      "note": "ADE II 04 l.505"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "objets-insolites",
+          "secOcc": 1,
+          "row": "90–00",
+          "col": "Capacité",
+          "sum": "dbb28f9e0fa7589d"
+        }
+      ]
+    }
+  },
+  {
+    "id": "anneau-de-protection",
+    "type": "trappings",
+    "label": "Anneau de protection",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "anneau"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "specsSource": "groupesDAppartenance",
+    "passive": [
+      {
+        "op": "mitigateIncoming",
+        "mode": "diviser",
+        "par": 2,
+        "groupe": {
+          "id": "$arg"
+        }
+      }
+    ],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.468) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). La division s’arrondit au supérieur ; deux anneaux contre la même créature ne se cumulent pas.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.468"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-anneaux",
+          "secOcc": 1,
+          "row": "82–00",
+          "col": "Capacité",
+          "sum": "c136fca72b7120c2"
+        }
+      ]
+    }
+  },
+  {
+    "id": "anneau-de-sort",
+    "type": "trappings",
+    "label": "Anneau de sort",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "anneau"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "specsSource": "sorts",
+    "lecture": {
+      "sansTest": true,
+      "effets": {
+        "kind": "si",
+        "condition": {
+          "kind": "domaineDeLObjet",
+          "parmi": [
+            "demonologie",
+            "necromancie",
+            "sorcellerie",
+            "dhar"
+          ]
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "moderee"
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "magie-naturelle"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.465) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). Il fonctionne « de la même façon » que le parchemin de son livre (ADE II 04 l.465), dont il garde l’Exposition : modérée pour la Démonologie, la Nécromancie, la Sorcellerie et le Chaos, mineure pour la Magie naturelle (ADE II 04 l.418).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.465"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-anneaux",
+          "secOcc": 1,
+          "row": "01–37",
+          "col": "Capacité",
+          "sum": "9ce3ef272ec578fa"
+        }
+      ]
+    }
+  },
+  {
+    "id": "anneau-rubis-de-ruine",
+    "type": "trappings",
+    "label": "Anneau rubis de ruine",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "anneau"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "lecture": {
+      "sansTest": true,
+      "sort": {
+        "id": "grands-feux-d-u-zhul"
+      }
+    },
+    "recharge": {
+      "heures": 24,
+      "usages": 3
+    },
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.467) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.467"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-anneaux",
+          "secOcc": 1,
+          "row": "65–81",
+          "col": "Capacité",
+          "sum": "eb0285685b7333bb"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pieces-de-creature",
+    "type": "trappings",
+    "label": "Pièces de créature",
+    "accord": "femininPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": null,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "zoo-imperial",
+      "page": 99,
+      "note": "ZI 13 l.276-316"
+    },
+    "specsSource": "creatures"
   },
   {
     "id": "eclat-de-pierre-gardienne",

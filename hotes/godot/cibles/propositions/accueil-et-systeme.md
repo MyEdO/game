@@ -45,9 +45,11 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 - État `coop` : la « Place libre » porte le choix de son siège
   (`affecterLEmplacementAuSiege(emplacement, siege)`, `siegesOfferts`, `src/noyau/sieges.ts` ; refus « Cet emplacement est déjà
   occupé. », « Ce siège n’est pas à la table. »), décidé par l'hôte seul.
-- Dans ces deux états, « Modifier » à côté de « Renvoyer » ouvre la création sur le héros. Verbe à modifier :
-  `{creation:{geste:'ouvrir', args:[heroId?]}}` (brouillon de `draftFromHero`, `src/noyau/creation/brouillon.ts:235`) ;
-  l'engagement émet déjà `remplacerLeHeros(heroId, heros)`.
+- Dans ces deux états, « Modifier » à côté de « Renvoyer » ouvre la création sur le héros :
+  `{creation:{geste:'ouvrir', args:[heroId]}}` (`herosDuGroupe`, `src/hote/ecran.ts`), au brouillon de son entrée de
+  roster, sinon à celui de `draftFromHero` (`src/noyau/creation/brouillon.ts`) ; l'engagement le remplace en place
+  (`remplacerLeHeros`, `src/noyau/partyFlow.ts`), sous la même entrée de roster. Fermé quand une création est en cours ou
+  que le héros est d'un autre siège, absent une fois la partie en cours.
 - À valider : cinq voyageurs visibles à la fois ; espèce absente de l'étiquette ; « Modifier » vaut pour tout
   l'écran, l'image de base est laissée telle quelle ; noms de personnages et de joueurs d'exemple ; textes ajoutés
   (« La Compagnie », « Place libre », « Siège ») ; nom de campagne publiée d'exemple.

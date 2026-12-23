@@ -1,3 +1,4 @@
+import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
 /**
  * Fenêtre de CONSCIENCE par Détermination — LDB 20 l.170, verbatim :
  * « Si la fièvre dont vous souffrez est indiquée comme (Grave), vous vous retrouvez dans un état de
@@ -60,12 +61,12 @@ const malade = (): Combatant => {
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    diseases: [contractDisease('pneumonie', seq([5, 5, 5]))!],
+    diseases: [maladieAuxDes('pneumonie', seq([5, 5, 5]))!],
   }) as unknown as Combatant;
   // Chemin RAW : le Test quotidien raté fait passer la Fièvre en (Grave) → EDOC 08 l.104.
   const dz = c.diseases![0];
   dz.symptoms = dz.symptoms.map((s) => (s.symptomId === 'fievre' ? { ...s, severity: 'grave' as const } : s));
-  dailyDiseaseUpkeep(c, seq([]), () => {});
+  dailyDiseaseUpkeep(c, auxDes(seq([])), () => {});
   syncDerivedConditions(c);
   return c;
 };
@@ -300,7 +301,7 @@ describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (
   /** LDB 20 l.188 : le Malaise déclare `resolveWindow: 'none'` → aucune fenêtre, la dépense est refusée. */
   it('Malaise : AUCUNE fenêtre, et la raison NOMME sa source (le refus est en donnée)', () => {
     const c = { id: 'm', label: 'Malade', conditions: [], activeEffects: [], resolve: 2,
-      diseases: [contractDisease('infection-mineure', seq([1]), { incubation: 0, duration: 5 })!] } as unknown as Combatant;
+      diseases: [contractDisease('infection-mineure', { incubation: 0, duration: 5 })!] } as unknown as Combatant;
     syncDerivedConditions(c);
     expect(derivedStacks(c, 'extenue'), 'le Malaise ne porte pas l’Exténué').toBe(1);
     expect(fenetreDetermination(c, 'extenue', 10_000, desDuTest)).toBeUndefined();

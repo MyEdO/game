@@ -222,7 +222,7 @@ const raisonDeFusionsNonJugees = (borne, refus) =>
  * Le verdict de PUBLICATION (#2328 A3) de la plage `merge-base(base, tete)..tete` : `ok`, et son `texte`
  * qui nomme la borne de la plage (`plageEnClair`) — la ligne de succès, `raisonDeFusionsNonJugees`,
  * ou le refus NOMMÉ d'une lecture que git ne rend pas. Joué par la gate `livraison:plage` et le
- * préflight d'`ops:publier`, jamais au pre-push : une fusion se pousse (DoD 1).
+ * préflight d'`ops:publier` ; le pre-push l'annonce sans refuser : une fusion se pousse (DoD 1, #5041).
  * @param {import('./gitPorte.mjs').Depot} depot @param {{ base?: string, tete?: string }} [bornes]
  * @returns {{ ok: boolean, texte: string }}
  */

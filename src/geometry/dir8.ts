@@ -1,3 +1,5 @@
+import { estContinue, type Echelle } from './grid';
+
 /**
  * Orientation MONDE d'une entité/combattant : 8 directions grille (4 cardinales + 4 diagonales).
  * Source de vérité de l'orientation.
@@ -42,10 +44,20 @@ export const DELTA_DIR8: Record<string, Dir8> = {
   '0,1': 'S', '-1,1': 'SO', '-1,0': 'O', '-1,-1': 'NO',
 };
 
-/** Delta grille (to−from) → Dir8 la plus proche (par signe). Défaut 'S' si nul. PUR. */
-export function facingToward(from: { x: number; y: number }, to: { x: number; y: number }): Dir8 {
-  const dx = Math.sign(to.x - from.x);
-  const dy = Math.sign(to.y - from.y);
-  if (dx === 0 && dy === 0) return 'S';
-  return DELTA_DIR8[`${dx},${dy}`];
+/** Le cap du secteur de 45° le plus proche du vecteur (`x`, `y`), non nul. */
+export const secteurDe = (x: number, y: number): Dir8 => DIR8_ORDER[(Math.round((Math.atan2(x, -y) * 4) / Math.PI) + 8) % 8];
+
+/** La direction de `from` vers `to`, à l'échelle `echelle` : sur une grille, l'un des huit caps, par le signe ; sur une échelle
+ *  continue, le vecteur réel. Défaut 'S' si nul. PUR. */
+export function directionVers(from: { x: number; y: number }, to: { x: number; y: number }, echelle?: Echelle): Dir8 | { x: number; y: number } {
+  const x = to.x - from.x;
+  const y = to.y - from.y;
+  if (x === 0 && y === 0) return 'S';
+  return estContinue(echelle) ? { x, y } : DELTA_DIR8[`${Math.sign(x)},${Math.sign(y)}`];
+}
+
+/** Le cap de `from` vers `to` (`directionVers`) : sur une échelle continue, celui de son secteur (`secteurDe`). PUR. */
+export function facingToward(from: { x: number; y: number }, to: { x: number; y: number }, echelle?: Echelle): Dir8 {
+  const direction = directionVers(from, to, echelle);
+  return typeof direction === 'string' ? direction : secteurDe(direction.x, direction.y);
 }

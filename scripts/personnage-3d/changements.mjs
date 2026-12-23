@@ -1,5 +1,6 @@
 // Ce qui a changé pour la chaîne 3D (#3412, lot 4C), imprimé en JSON pour `scripts/personnage-3d/entrees.py` :
-// `{ racines, base, chemins }`. `racines`, ce que lit une reconstruction (`racinesDesReconstructions`, #5037) ;
+// `{ racines, base, chemins }`. `racines`, ce que lit une reconstruction, et la famille de modèles seule à lire
+// chacune, ou `null` (`racinesDesReconstructions`, #5037, #5041) ;
 // `base`, la base du diff de `classerPush` (`baseDuDiff`, scripts/gates/classerPush.mjs), `merge-base origin/main HEAD`
 // hors de son contexte de push ; `chemins`, les chemins suivis changés de cette base à l'arbre de travail et les
 // non-suivis non ignorés. Sans base, `base` et `chemins` valent `null` et `motif` dit pourquoi : l'appelant reconstruit
@@ -11,17 +12,19 @@ import { baseDuDiff } from '../gates/classerPush.mjs'
 import { clotureDImports } from '../guards/lib/importGraph.mjs'
 import { SUIVI, TRAVAIL, ceQuiChange, depotDe, listerImage } from '../guards/lib/gitPorte.mjs'
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
+import { tableTotale } from '../../src/lib/tableTotale.ts'
 
-/** Les fichiers hors de la chaîne qu'ouvre une reconstruction (`construire.py`, `element/construire.py`), relevés par
- *  `construire_en_relevant` (`entrees.py`) : `seuils.py`, `habillage.py`, `arete/apparences.py`, `decor/gabarit.py`,
- *  `vehicule/plan_de_jeu.py`. */
-const LUS_PAR_LA_CHAINE = [
-  'hotes/godot/asset/evaluateur/gardes/seuils.json',
-  'src/data/materials.json',
-  'src/data/structureAppearance.json',
-  'src/data/props.json',
-  'src/data/vehicles.json',
-]
+/** Les fichiers hors de la chaîne qu'ouvre une reconstruction (`construire.py`, `element/construire.py`), et la famille
+ *  seule à l'ouvrir, ou `null` : `seuils.py`, `habillage.py`, `arete/apparences.py`, `decor/gabarit.py`,
+ *  `vehicule/plan_de_jeu.py`. Une autre famille qui en ouvrirait un rougit à son relevé (`construire_en_relevant`,
+ *  `entrees.py`). */
+const LUS_PAR_LA_CHAINE = {
+  'hotes/godot/asset/evaluateur/gardes/seuils.json': null,
+  'src/data/materials.json': null,
+  'src/data/structureAppearance.json': 'arete',
+  'src/data/props.json': 'decor',
+  'src/data/vehicles.json': 'vehicule',
+}
 
 /** Les modules dont un lanceur node d'une reconstruction rend les valeurs (`chargerEvaluateur`,
  *  hotes/godot/asset/charger.mjs), que le relevé ne voit pas : `arete/niveau.mjs`, `arete/positions.mjs`,
@@ -35,10 +38,12 @@ const MODULES_EVALUES = [
 ]
 
 /** Les racines des entrées d'une reconstruction (`est_entree`, entrees.py) : la chaîne, ses modèles publiés, ce
- *  qu'elle ouvre et la clôture d'exécution des modules évalués (`clotureDImports`, scripts/guards/lib/importGraph.mjs). */
+ *  qu'elle ouvre et la clôture d'exécution des modules évalués (`clotureDImports`, scripts/guards/lib/importGraph.mjs) ;
+ *  par racine, la famille seule à la lire, ou `null`. */
 export function racinesDesReconstructions() {
   const evalues = clotureDImports(MODULES_EVALUES, { racine: fileURLToPath(new URL('../..', import.meta.url)), typesEffaces: true })
-  return ['scripts/personnage-3d/', 'hotes/godot/projet/modeles/', ...new Set([...LUS_PAR_LA_CHAINE, ...evalues])]
+  const partagees = ['scripts/personnage-3d/', 'hotes/godot/projet/modeles/', ...evalues]
+  return { ...LUS_PAR_LA_CHAINE, ...tableTotale(partagees, () => null) }
 }
 
 /** Les chemins suivis changés de `base` à l'arbre de travail, et les non-suivis non ignorés, triés. */

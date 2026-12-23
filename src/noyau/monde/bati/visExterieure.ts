@@ -22,6 +22,8 @@ export function profilDeTour(plan: Emprise3, centre: Axe, b: MaisonMarchande) {
 }
 
 type Tour = ReturnType<typeof profilDeTour>;
+/** La largeur (m) de la baie où débouche une vis de `largeurM`. */
+export const largeurDeBaie = (largeurM: number) => Math.max(1.4, largeurM);
 const CHENE = 0x91603b, POUTRE = 0x62402b;
 const TAU = 2 * Math.PI;
 
