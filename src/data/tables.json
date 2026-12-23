@@ -25071,20 +25071,6 @@
         "max": 1,
         "id": "boissons-bronze-1",
         "label": "Petite bière (mauvaise qualité)",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "brass-tier-venues",
-              "secOcc": 1,
-              "row": "1",
-              "col": "Drinks",
-              "sum": "aff95c8063dba2a9"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25092,20 +25078,6 @@
         "max": 2,
         "id": "boissons-bronze-2",
         "label": "Petite bière",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "brass-tier-venues",
-              "secOcc": 1,
-              "row": "2",
-              "col": "Drinks",
-              "sum": "b81c3811964c3e5a"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25113,20 +25085,6 @@
         "max": 3,
         "id": "boissons-bronze-3",
         "label": "Bière (mauvaise qualité)",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "brass-tier-venues",
-              "secOcc": 1,
-              "row": "3",
-              "col": "Drinks",
-              "sum": "a985785978ef1ea2"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25134,20 +25092,6 @@
         "max": 4,
         "id": "boissons-bronze-4",
         "label": "Bière",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "brass-tier-venues",
-              "secOcc": 1,
-              "row": "4",
-              "col": "Drinks",
-              "sum": "3dc592ea3ebb39b3"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25155,20 +25099,6 @@
         "max": 5,
         "id": "boissons-bronze-5",
         "label": "Bière",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "brass-tier-venues",
-              "secOcc": 1,
-              "row": "5",
-              "col": "Drinks",
-              "sum": "3dc592ea3ebb39b3"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25176,20 +25106,6 @@
         "max": 6,
         "id": "boissons-bronze-6",
         "label": "Petite bière, bière",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "brass-tier-venues",
-              "secOcc": 1,
-              "row": "6",
-              "col": "Drinks",
-              "sum": "bb931adf8614b34a"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25197,20 +25113,6 @@
         "max": 7,
         "id": "boissons-bronze-7",
         "label": "Bière, bière forte",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "brass-tier-venues",
-              "secOcc": 1,
-              "row": "7",
-              "col": "Drinks",
-              "sum": "39e2a2791d468dd8"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25218,20 +25120,6 @@
         "max": 8,
         "id": "boissons-bronze-8",
         "label": "Bière, bière forte, alcool rude",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "brass-tier-venues",
-              "secOcc": 1,
-              "row": "8",
-              "col": "Drinks",
-              "sum": "df7a15be775ab687"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25239,20 +25127,6 @@
         "max": 9,
         "id": "boissons-bronze-9",
         "label": "Bière, alcool rude, vin",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "brass-tier-venues",
-              "secOcc": 1,
-              "row": "9",
-              "col": "Drinks",
-              "sum": "cf44c0efb20c7318"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25260,20 +25134,6 @@
         "max": 10,
         "id": "boissons-bronze-10",
         "label": "Bière, bière forte, alcool rude, vin",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "brass-tier-venues",
-              "secOcc": 1,
-              "row": "10",
-              "col": "Drinks",
-              "sum": "4654a06f1d9fb05c"
-            }
-          ]
-        },
         "ops": []
       }
     ]
@@ -25304,20 +25164,6 @@
         "max": 1,
         "id": "boissons-argent-1",
         "label": "Bière",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "silver-tier-venues",
-              "secOcc": 1,
-              "row": "1",
-              "col": "Drinks",
-              "sum": "3dc592ea3ebb39b3"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25325,20 +25171,6 @@
         "max": 2,
         "id": "boissons-argent-2",
         "label": "Bière",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "silver-tier-venues",
-              "secOcc": 1,
-              "row": "2",
-              "col": "Drinks",
-              "sum": "3dc592ea3ebb39b3"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25346,20 +25178,6 @@
         "max": 3,
         "id": "boissons-argent-3",
         "label": "Bière, bière forte",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "silver-tier-venues",
-              "secOcc": 1,
-              "row": "3",
-              "col": "Drinks",
-              "sum": "39e2a2791d468dd8"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25367,20 +25185,6 @@
         "max": 4,
         "id": "boissons-argent-4",
         "label": "Bière, bière forte",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "silver-tier-venues",
-              "secOcc": 1,
-              "row": "4",
-              "col": "Drinks",
-              "sum": "39e2a2791d468dd8"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25388,20 +25192,6 @@
         "max": 5,
         "id": "boissons-argent-5",
         "label": "Bière, bière forte, alcool rude",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "silver-tier-venues",
-              "secOcc": 1,
-              "row": "5",
-              "col": "Drinks",
-              "sum": "df7a15be775ab687"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25409,20 +25199,6 @@
         "max": 6,
         "id": "boissons-argent-6",
         "label": "Bière, bière forte, vin",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "silver-tier-venues",
-              "secOcc": 1,
-              "row": "6",
-              "col": "Drinks",
-              "sum": "5579a7328eac67ad"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25430,20 +25206,6 @@
         "max": 7,
         "id": "boissons-argent-7",
         "label": "Bière, bière naine, bière forte, alcool rude, vin",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "silver-tier-venues",
-              "secOcc": 1,
-              "row": "7",
-              "col": "Drinks",
-              "sum": "c4f405caf51cf229"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25451,20 +25213,6 @@
         "max": 8,
         "id": "boissons-argent-8",
         "label": "Bière, bière forte, spiritueux, vin",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "silver-tier-venues",
-              "secOcc": 1,
-              "row": "8",
-              "col": "Drinks",
-              "sum": "1e3b607786681fe6"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25472,20 +25220,6 @@
         "max": 9,
         "id": "boissons-argent-9",
         "label": "Bière, bière forte, spiritueux, vin",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "silver-tier-venues",
-              "secOcc": 1,
-              "row": "9",
-              "col": "Drinks",
-              "sum": "1e3b607786681fe6"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25493,20 +25227,6 @@
         "max": 10,
         "id": "boissons-argent-10",
         "label": "Bière, bière naine, bière forte, spiritueux, vin, vin fin",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "silver-tier-venues",
-              "secOcc": 1,
-              "row": "10",
-              "col": "Drinks",
-              "sum": "a533f4073c3b8cc2"
-            }
-          ]
-        },
         "ops": []
       }
     ]
@@ -25537,20 +25257,6 @@
         "max": 1,
         "id": "boissons-or-1",
         "label": "Bière, bière forte, spiritueux, vin",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "gold-tier-venues",
-              "secOcc": 1,
-              "row": "1",
-              "col": "Drinks",
-              "sum": "1e3b607786681fe6"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25558,20 +25264,6 @@
         "max": 2,
         "id": "boissons-or-2",
         "label": "Bière, bière forte, spiritueux, vin, vin fin",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "gold-tier-venues",
-              "secOcc": 1,
-              "row": "2",
-              "col": "Drinks",
-              "sum": "70765228a0b5f2d9"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25579,20 +25271,6 @@
         "max": 3,
         "id": "boissons-or-3",
         "label": "Bière, bière forte, spiritueux, vin, vin fin",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "gold-tier-venues",
-              "secOcc": 1,
-              "row": "3",
-              "col": "Drinks",
-              "sum": "70765228a0b5f2d9"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25600,20 +25278,6 @@
         "max": 4,
         "id": "boissons-or-4",
         "label": "Bière, bière naine, bière forte, spiritueux, vin, vin fin",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "gold-tier-venues",
-              "secOcc": 1,
-              "row": "4",
-              "col": "Drinks",
-              "sum": "a533f4073c3b8cc2"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25621,20 +25285,6 @@
         "max": 5,
         "id": "boissons-or-5",
         "label": "Bière, bière forte, spiritueux, vin fin, alcool d’excellence",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "gold-tier-venues",
-              "secOcc": 1,
-              "row": "5",
-              "col": "Drinks",
-              "sum": "ab26af019285e57e"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25642,20 +25292,6 @@
         "max": 6,
         "id": "boissons-or-6",
         "label": "Bière, bière naine, bière forte, spiritueux, vin fin, alcool d’excellence",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "gold-tier-venues",
-              "secOcc": 1,
-              "row": "6",
-              "col": "Drinks",
-              "sum": "9755a0d885590a1f"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25663,20 +25299,6 @@
         "max": 7,
         "id": "boissons-or-7",
         "label": "Bière, bière forte, spiritueux, vin fin, vin légendaire",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "gold-tier-venues",
-              "secOcc": 1,
-              "row": "7",
-              "col": "Drinks",
-              "sum": "9f1552fc969734eb"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25684,20 +25306,6 @@
         "max": 8,
         "id": "boissons-or-8",
         "label": "Bière, bière forte, spiritueux, vin fin, alcool d’excellence, vin légendaire",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "gold-tier-venues",
-              "secOcc": 1,
-              "row": "8",
-              "col": "Drinks",
-              "sum": "d3fad5a4d14dc667"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25705,20 +25313,6 @@
         "max": 9,
         "id": "boissons-or-9",
         "label": "Bière, bière forte, spiritueux, vin fin, alcool d’excellence, vin légendaire",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "gold-tier-venues",
-              "secOcc": 1,
-              "row": "9",
-              "col": "Drinks",
-              "sum": "d3fad5a4d14dc667"
-            }
-          ]
-        },
         "ops": []
       },
       {
@@ -25726,20 +25320,6 @@
         "max": 10,
         "id": "boissons-or-10",
         "label": "Bière, bière naine, spiritueux, vin fin, alcool d’excellence, vin légendaire",
-        "descRef": {
-          "book": "taverns-of-the-old-world",
-          "ch": "10",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "gold-tier-venues",
-              "secOcc": 1,
-              "row": "10",
-              "col": "Drinks",
-              "sum": "0f120abd50fccdd2"
-            }
-          ]
-        },
         "ops": []
       }
     ]
@@ -26452,7 +26032,8 @@
       {
         "book": "taverns-of-the-old-world",
         "page": 13,
-        "note": "TAV 11 l.7"
+        "note": "TAV 11 l.7",
+        "quote": "the lack of a Chef means that it will be of poor quality"
       }
     ],
     "source": {
@@ -26692,7 +26273,8 @@
       {
         "book": "taverns-of-the-old-world",
         "page": 13,
-        "note": "TAV 11 l.7"
+        "note": "TAV 11 l.7",
+        "quote": "the lack of a Chef means that it will be of poor quality"
       }
     ],
     "source": {
@@ -26949,6 +26531,20 @@
         "max": 1,
         "id": "couchage-bronze-1",
         "label": "Aucun couchage",
+        "descRef": {
+          "book": "taverns-of-the-old-world",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "board",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2aaa9ab9c8d1c128"
+            }
+          ]
+        },
         "ops": []
       },
       {
@@ -26956,6 +26552,20 @@
         "max": 2,
         "id": "couchage-bronze-2",
         "label": "Aucun couchage",
+        "descRef": {
+          "book": "taverns-of-the-old-world",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "board",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2aaa9ab9c8d1c128"
+            }
+          ]
+        },
         "ops": []
       },
       {
@@ -26963,6 +26573,20 @@
         "max": 3,
         "id": "couchage-bronze-3",
         "label": "Aucun couchage",
+        "descRef": {
+          "book": "taverns-of-the-old-world",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "board",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2aaa9ab9c8d1c128"
+            }
+          ]
+        },
         "ops": []
       },
       {
@@ -26970,6 +26594,20 @@
         "max": 4,
         "id": "couchage-bronze-4",
         "label": "Aucun couchage",
+        "descRef": {
+          "book": "taverns-of-the-old-world",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "board",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2aaa9ab9c8d1c128"
+            }
+          ]
+        },
         "ops": []
       },
       {
@@ -27131,6 +26769,20 @@
         "max": 1,
         "id": "couchage-argent-1",
         "label": "Aucun couchage",
+        "descRef": {
+          "book": "taverns-of-the-old-world",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "board",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2aaa9ab9c8d1c128"
+            }
+          ]
+        },
         "ops": []
       },
       {
@@ -27372,6 +27024,20 @@
         "max": 1,
         "id": "couchage-or-1",
         "label": "Aucun couchage",
+        "descRef": {
+          "book": "taverns-of-the-old-world",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "board",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2aaa9ab9c8d1c128"
+            }
+          ]
+        },
         "ops": []
       },
       {
@@ -27379,6 +27045,20 @@
         "max": 2,
         "id": "couchage-or-2",
         "label": "Aucun couchage",
+        "descRef": {
+          "book": "taverns-of-the-old-world",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "board",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2aaa9ab9c8d1c128"
+            }
+          ]
+        },
         "ops": []
       },
       {
@@ -29033,6 +28713,20 @@
         "max": 1,
         "id": "spectacle-bronze-1",
         "label": "Aucun spectacle",
+        "descRef": {
+          "book": "taverns-of-the-old-world",
+          "ch": "25",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "entertainment",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "781cecb8dd4f6717"
+            }
+          ]
+        },
         "ops": []
       },
       {
@@ -29040,6 +28734,20 @@
         "max": 2,
         "id": "spectacle-bronze-2",
         "label": "Aucun spectacle",
+        "descRef": {
+          "book": "taverns-of-the-old-world",
+          "ch": "25",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "entertainment",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "781cecb8dd4f6717"
+            }
+          ]
+        },
         "ops": []
       },
       {
@@ -29238,6 +28946,20 @@
         "max": 1,
         "id": "spectacle-argent-1",
         "label": "Aucun spectacle",
+        "descRef": {
+          "book": "taverns-of-the-old-world",
+          "ch": "25",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "entertainment",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "781cecb8dd4f6717"
+            }
+          ]
+        },
         "ops": []
       },
       {
@@ -29457,6 +29179,20 @@
         "max": 1,
         "id": "spectacle-or-1",
         "label": "Aucun spectacle",
+        "descRef": {
+          "book": "taverns-of-the-old-world",
+          "ch": "25",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "entertainment",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "781cecb8dd4f6717"
+            }
+          ]
+        },
         "ops": []
       },
       {
@@ -29464,6 +29200,20 @@
         "max": 2,
         "id": "spectacle-or-2",
         "label": "Aucun spectacle",
+        "descRef": {
+          "book": "taverns-of-the-old-world",
+          "ch": "25",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "entertainment",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "781cecb8dd4f6717"
+            }
+          ]
+        },
         "ops": []
       },
       {
@@ -29471,6 +29221,20 @@
         "max": 3,
         "id": "spectacle-or-3",
         "label": "Aucun spectacle",
+        "descRef": {
+          "book": "taverns-of-the-old-world",
+          "ch": "25",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "entertainment",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "781cecb8dd4f6717"
+            }
+          ]
+        },
         "ops": []
       },
       {
@@ -29478,6 +29242,20 @@
         "max": 4,
         "id": "spectacle-or-4",
         "label": "Aucun spectacle",
+        "descRef": {
+          "book": "taverns-of-the-old-world",
+          "ch": "25",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "entertainment",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "781cecb8dd4f6717"
+            }
+          ]
+        },
         "ops": []
       },
       {
@@ -29763,15 +29541,15 @@
         "label": "Client criminel",
         "descRef": {
           "book": "taverns-of-the-old-world",
-          "ch": "21",
+          "ch": "22",
           "parts": [
             {
-              "kind": "cellule",
-              "sec": "customer-table",
+              "kind": "blocs",
+              "sec": "criminal-customer-table",
               "secOcc": 1,
-              "row": "8",
-              "col": "Guests",
-              "sum": "73fe18520d38b10b"
+              "b0": 0,
+              "b1": 0,
+              "sum": "6cf40abc97c24349"
             }
           ]
         },
@@ -29784,15 +29562,15 @@
         "label": "Client exotique",
         "descRef": {
           "book": "taverns-of-the-old-world",
-          "ch": "21",
+          "ch": "23",
           "parts": [
             {
-              "kind": "cellule",
-              "sec": "customer-table",
+              "kind": "blocs",
+              "sec": "exotic-customer-table",
               "secOcc": 1,
-              "row": "9",
-              "col": "Guests",
-              "sum": "c7fe88732fb98cd8"
+              "b0": 0,
+              "b1": 0,
+              "sum": "6cf40abc97c24349"
             }
           ]
         },
@@ -29847,15 +29625,15 @@
         "label": "Client exotique",
         "descRef": {
           "book": "taverns-of-the-old-world",
-          "ch": "21",
+          "ch": "23",
           "parts": [
             {
-              "kind": "cellule",
-              "sec": "customer-table",
+              "kind": "blocs",
+              "sec": "exotic-customer-table",
               "secOcc": 1,
-              "row": "13",
-              "col": "Guests",
-              "sum": "c7fe88732fb98cd8"
+              "b0": 0,
+              "b1": 0,
+              "sum": "6cf40abc97c24349"
             }
           ]
         },
@@ -29868,15 +29646,15 @@
         "label": "Client criminel",
         "descRef": {
           "book": "taverns-of-the-old-world",
-          "ch": "21",
+          "ch": "22",
           "parts": [
             {
-              "kind": "cellule",
-              "sec": "customer-table",
+              "kind": "blocs",
+              "sec": "criminal-customer-table",
               "secOcc": 1,
-              "row": "14",
-              "col": "Guests",
-              "sum": "73fe18520d38b10b"
+              "b0": 0,
+              "b1": 0,
+              "sum": "6cf40abc97c24349"
             }
           ]
         },

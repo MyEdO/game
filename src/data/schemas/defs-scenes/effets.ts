@@ -641,7 +641,7 @@ export const engendrerSchema = nommerChamps(z.strictObject({
   type: { label: "type" }, generateur: { label: "générateur", texte: { regime: "technique" } },
   entityId: { label: "personnage", texte: { regime: "technique" }, hint: "Celui que le générateur réécrit, pour une sortie « PNJ »" },
   lieu: { label: "lieu", hint: "Pour une sortie « Établissement » : le lieu qui le reçoit, ou celui de ses établissements qui le devient ; absent, le lieu du groupe" },
-  des: { label: "dés imposés", hint: "Le dé naturel des étapes que l’auteur fixe ; les autres se tirent" },
+  des: { label: "dés imposés", texte: { regime: "technique" }, hint: "Le dé naturel des étapes que l’auteur fixe ; les autres se tirent" },
 });
 
 /** LDB 23 l.139-153 */

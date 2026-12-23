@@ -7378,6 +7378,7 @@
       {
         "book": "taverns-of-the-old-world",
         "page": 16,
+        "quote": "3d for a pint",
         "note": "TAV 16 l.17"
       }
     ],
@@ -7709,6 +7710,7 @@
       {
         "book": "taverns-of-the-old-world",
         "page": 16,
+        "quote": "4d per shot",
         "note": "TAV 16 l.53, l.77"
       }
     ],
@@ -33554,6 +33556,7 @@
       {
         "book": "taverns-of-the-old-world",
         "page": 16,
+        "quote": "2d for a pint",
         "note": "TAV 16 l.55-61"
       }
     ],
@@ -33674,6 +33677,7 @@
       {
         "book": "taverns-of-the-old-world",
         "page": 16,
+        "quote": "3d for a pint",
         "note": "TAV 16 l.7-17"
       }
     ],
@@ -34163,15 +34167,8 @@
     "source": {
       "book": "taverns-of-the-old-world",
       "page": 17,
-      "note": "TAV 17 l.7-11"
+      "note": "TAV 17 l.7-11 ; TAV 16 l.87-95"
     },
-    "alsoIn": [
-      {
-        "book": "taverns-of-the-old-world",
-        "page": 17,
-        "note": "TAV 16 l.87-95"
-      }
-    ],
     "consumable": {
       "kind": "effet",
       "effet": {
@@ -34250,15 +34247,8 @@
     "source": {
       "book": "taverns-of-the-old-world",
       "page": 17,
-      "note": "TAV 17 l.7-11"
+      "note": "TAV 17 l.7-11 ; TAV 16 l.97-105"
     },
-    "alsoIn": [
-      {
-        "book": "taverns-of-the-old-world",
-        "page": 17,
-        "note": "TAV 16 l.97-105"
-      }
-    ],
     "aliment": true,
     "consumable": {
       "kind": "effet",
@@ -34336,15 +34326,8 @@
     "source": {
       "book": "taverns-of-the-old-world",
       "page": 17,
-      "note": "TAV 17 l.7-11"
+      "note": "TAV 17 l.7-11 ; TAV 16 l.107-113"
     },
-    "alsoIn": [
-      {
-        "book": "taverns-of-the-old-world",
-        "page": 17,
-        "note": "TAV 16 l.107-113"
-      }
-    ],
     "aliment": true,
     "consumable": {
       "kind": "effet",
@@ -34422,15 +34405,8 @@
     "source": {
       "book": "taverns-of-the-old-world",
       "page": 17,
-      "note": "TAV 17 l.7-11"
+      "note": "TAV 17 l.7-11 ; TAV 16 l.115-123"
     },
-    "alsoIn": [
-      {
-        "book": "taverns-of-the-old-world",
-        "page": 17,
-        "note": "TAV 16 l.115-123"
-      }
-    ],
     "aliment": true,
     "consumable": {
       "kind": "effet",
