@@ -846,14 +846,6 @@ Le DR et le vainqueur du Test opposé ne changent pas. (CRB 036 l.74)
 
 **Le coup fait aussi tomber la cible sous 0** : elle subit deux Blessures critiques, l'une à l'endroit donné par ton jet inversé, l'autre à un endroit tiré au hasard. (CRB 038 l.53)
 
-#### Coup critique › Retenir tes coups
-
-**Dis-le avant de lancer** : tu ignores les Blessures critiques que tu devrais infliger. (CRB 038 l.57)
-
-**Impossible** avec un projectile, un sort, un Miracle ou une arme qui met En Flammes. Ton arme perd Dévastatrice, Taille, Empaleuse et Perforante. (CRB 038 l.59)
-
-**Pour assommer** : retiens tes coups, touche à la tête avec une arme Assommante, et donne-lui plus d'États Sonné que son Bonus d'Endurance. (CRB 038 l.61-66)
-
 #### Maladresse › Un double raté
 
 **Un double raté** à un Test de Corps à corps ou de Projectiles. Dans un Test opposé, tu peux gagner l'échange et subir quand même ta Maladresse. (CRB 036 l.78, CRB 036 l.96)

@@ -613,14 +613,6 @@ Ce tableau est celui des cibles à **forme humanoïde** (bipède). Les créature
 
 Le DR et le vainqueur du Test opposé ne changent pas. (LDB 14 l.3)
 
-#### Coup critique › Retenir tes coups
-
-**Dis-le avant de lancer** : tu ignores les Coups critiques que tu obtiens. (LDB 18 l.30) <!-- id: retenir -->
-
-**Dis-le avant de lancer** : tu n'infliges une Blessure critique que si ta cible tombe à 0. (AA 07 l.59) <!-- remplace: retenir --> <!-- 4e -->
-
-**Impossible** avec un projectile, un sort ou une arme qui met En Flammes. Ton arme perd Empaleuse, Percutante, Perforante et Taille. (AA 07 l.61) <!-- 4e -->
-
 #### Coup critique › Frappe mortelle
 
 **Au choix de la table.** Tu tues un adversaire d'un seul coup au corps à corps : prends sa place et attaque un autre adversaire. Autant de fois que ton Bonus de Capacité de Combat. (LDB 14 l.9)

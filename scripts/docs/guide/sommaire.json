@@ -88,7 +88,9 @@
         "sections": [
           "4e/combat#critiques-et-frappe-mortelle",
           "4e/combat#maladresses-oups--et-incident-de-tir",
-          "5e/combat#critical-hits-and-fumbles--oops-table-et-misfires"
+          "5e/combat#critical-hits-and-fumbles--oops-table-et-misfires",
+          "4e/traumatisme#3-retenir-ses-coups",
+          "5e/traumatisme#pulling-your-blows--retenir-ses-coups-et-assommer"
         ]
       },
       {
@@ -253,6 +255,68 @@
         "sections": [
           "4e/etats#surpris",
           "5e/etats#surprised--surpris"
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "Blessures et guérison",
+    "sujets": [
+      {
+        "titre": "Perdre des Blessures et mourir",
+        "sections": [
+          "4e/traumatisme#1-points-de-blessure--perte-réduction-à-terre-et-inconscient",
+          "4e/traumatisme#5-mort--condition-et-mort-lente",
+          "4e/traumatisme#6-option--mort-subite",
+          "5e/traumatisme#wounds--la-perte-de-wounds-et-le-plancher-de-0",
+          "5e/traumatisme#death--mourir-de-ses-blessures-et-sudden-death"
+        ]
+      },
+      {
+        "titre": "Blessures critiques",
+        "sections": [
+          "4e/traumatisme#2-blessures-critiques--déclenchement-et-overflow",
+          "4e/traumatisme#3-retenir-ses-coups",
+          "4e/traumatisme#4-tableaux-des-critiques--renvoi",
+          "5e/traumatisme#critical-wounds--les-deux-voies-et-la-perte-de-wounds-additionnelle",
+          "5e/traumatisme#pulling-your-blows--retenir-ses-coups-et-assommer",
+          "5e/traumatisme#head-critical-wounds--table-d100-de-la-tête",
+          "5e/traumatisme#arm-critical-wounds--table-d100-du-bras",
+          "5e/traumatisme#body-critical-wounds--table-d100-du-corps",
+          "5e/traumatisme#leg-critical-wounds--table-d100-de-la-jambe"
+        ]
+      },
+      {
+        "titre": "Fractures, déchirures et amputations",
+        "sections": [
+          "4e/traumatisme#7-fractures-mineure--majeure",
+          "4e/traumatisme#8-déchirures-musculaires-mineure--majeure",
+          "4e/traumatisme#9-amputation--choc-traitement-et-séquelles-permanentes",
+          "4e/equipement#prothèses",
+          "5e/traumatisme#injuries--broken-bones-minor-major",
+          "5e/traumatisme#torn-muscles--déchirures-minor-major",
+          "5e/traumatisme#characteristic-loss-et-healing-times-and-downtime--encadrés",
+          "5e/traumatisme#amputated-parts--le-marquage-amputation-difficulty-et-impressive-scars",
+          "5e/traumatisme#amputated-parts--effets-par-partie-perdue",
+          "5e/equipement#reading-lens-et-prothèses--règles-dobjet"
+        ]
+      },
+      {
+        "titre": "Guérir",
+        "sections": [
+          "4e/traumatisme#10-guérison-des-points-de-blessure",
+          "4e/traumatisme#11-guérison-des-blessures-critiques--aide-médicale-et-chirurgie",
+          "5e/traumatisme#healing-wounds--récupération-quotidienne-heal-skill-et-bleeding",
+          "5e/traumatisme#open-wounds--plaies-non-soignées-et-infection--magic-alchemy-and-healing",
+          "5e/traumatisme#healing-critical-wounds--guérison-medical-attention-et-surgery"
+        ]
+      },
+      {
+        "titre": "Froid, chaleur, faim et soif",
+        "sections": [
+          "4e/traumatisme#12-exposition-chaleur-et-froid",
+          "4e/traumatisme#13-faim-et-soif",
+          "5e/combat#exposure-thirst-and-starvation--exposition-soif-et-faim"
         ]
       }
     ]

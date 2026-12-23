@@ -612,6 +612,31 @@ Table MAGICAL ITEMS : `CRB 099 l.13-18`.
 
 ## Reading Lens et prothèses — règles d'objet
 
+### Règle
+
+#### Perdre un membre › Prothèses
+
+| Prothèse | Prix | Enc | Disponibilité |
+|---|---|---|---|
+| Cache-œil | 6 sc | 0 | Commune |
+| Crochet | 3/4 | 1 | Commune |
+| Dents en bois | 10/– | 0 | Rare |
+| Fausse jambe | 16/– | 2 | Limitée |
+| Faux pied | 8/– | 2 | Limitée |
+| Nez doré | 18/– | 0 | Limitée |
+| Œil de verre | 1 CO | 0 | Rare |
+
+(CRB 098 l.11-16, CRB 098 l.22)
+
+Portée, une prothèse a 0 d'Encombrement. (CRB 098 l.5)
+
+- **Crochet** : 100 PX retirent 1 DR du malus aux Tests à deux mains, 200 PX l'effacent. Il compte comme une dague. (CRB 098 l.26)
+- **Dents en bois** : plus aucun malus de dents perdues. (CRB 098 l.28)
+- **Fausse jambe ou faux pied** : 1 de Mouvement retrouvé. 50 PX rendent le dernier point perdu, 100 PX rendent l'Esquive. (CRB 098 l.22)
+- **Nez doré** : plus de malus de Sociabilité pour le nez. (CRB 098 l.24)
+
+### Preuves
+
 Les bésicles (« Reading Lens ») donnent +2 SL aux Tests de déchiffrage et aux Tests de Perception de détails fins (`CRB 091 l.21`).
 
 > « Glass lenses with handles provide a +2 SL bonus to any tests made to decipher tiny or unintelligible writing. Perception Tests to search for fine details such as secret doors or compartments also receive a +2 SL bonus. » — `CRB 091 l.21`

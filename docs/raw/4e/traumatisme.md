@@ -31,6 +31,27 @@
 
 ## 1. Points de Blessure — perte, réduction, À Terre et Inconscient
 
+### Règle
+
+#### Perdre des Blessures › Combien tu en perds
+
+**1 Dégât, c'est 1 Blessure perdue.** D'habitude, retire d'abord ton Bonus d'Endurance et tes Points d'Armure à l'endroit touché. (LDB 18 l.13)
+
+**Exemple.** 10 Dégâts au bras, Bonus d'Endurance 3, 1 Point d'Armure : tu perds 6 Blessures. (LDB 18 l.13)
+
+**Jamais sous 0.** Et perdre des Blessures ne donne aucun malus. (LDB 18 l.19, LDB 18 l.300)
+
+#### Perdre des Blessures › À 0 Blessure
+
+1. **Tu tombes À Terre**, et tu ne peux pas te relever avant d'avoir guéri 1 Blessure. (LDB 18 l.15) <!-- id: zero-terre -->
+2. **Si personne ne te guérit**, tu tombes Inconscient après ton Bonus d'Endurance en Rounds, jusqu'à guérir 1 Blessure. (LDB 18 l.15) <!-- id: zero-inconscient -->
+
+**Un coup de plus qui te blesse** : une Blessure critique. (LDB 18 l.17) <!-- id: zero-coup -->
+
+**Tout coup de plus qui te blesse** : une Blessure critique, avec +10 au lancer par Blessure. (AA 07 l.25, AA 07 l.36) <!-- remplace: zero-terre zero-inconscient zero-coup --> <!-- 4e -->
+
+### Preuves
+
 **Formule de base** (`LDB 18 l.12-19`) :
 
 > Dégâts infligés − Bonus d'Endurance (BE) − PA = PB perdus
@@ -52,6 +73,33 @@ BE et PA réduisent les Dégâts **sauf indication contraire** (certaines règle
 ---
 
 ## 2. Blessures Critiques — déclenchement et overflow
+
+### Règle
+
+#### Subir une Blessure critique › Quand
+
+- **Un Coup critique** : ton adversaire fait un double réussi, même s'il te reste des Blessures. (LDB 18 l.23)
+- **Un coup qui te ferait passer sous 0 Blessure.** (LDB 18 l.17, LDB 18 l.23) <!-- id: quand-zero -->
+- **Un coup qui te fait tomber à 0 Blessure**, ou qui te blesse alors que tu y es déjà. (AA 07 l.25, AA 07 l.36) <!-- remplace: quand-zero --> <!-- 4e -->
+
+#### Subir une Blessure critique › Sur quel tableau lancer
+
+- **Coup critique** : 1d100 pour l'endroit, sans inverser le jet d'attaque, puis 1d100 sur le tableau de cet endroit. (LDB 18 l.53)
+- **Sous 0 Blessure** : 1d100 sur le tableau de l'endroit touché. Si tu as moins de Blessures en trop que ton Bonus d'Endurance, −20 au lancer, au minimum 01. (LDB 18 l.17) <!-- id: overflow -->
+- **À 0 Blessure** : 1d100 sur le tableau de l'endroit touché, +10 par Blessure en trop. (AA 07 l.36) <!-- remplace: overflow --> <!-- 4e -->
+
+**Un coup** n'inflige qu'une seule Blessure critique. (AA 07 l.42) <!-- 4e -->
+
+#### Subir une Blessure critique › Ce que tu subis
+
+1. **Tu perds les Blessures écrites**, sans retirer ni Bonus d'Endurance ni armure. Elles n'entraînent jamais d'autre Blessure critique. (LDB 18 l.53)
+2. **Tu subis les effets écrits** : États, fracture, déchirure musculaire, amputation. (LDB 18 l.53)
+
+**Inconscient** : tu le restes jusqu'à la fin de la rencontre ou jusqu'à des soins médicaux, sauf si le tableau dit autre chose. (LDB 18 l.53)
+
+**Un résultat sans nombre de Blessures** est une Blessure triviale : elle ne compte pas parmi celles qui te font mourir. (AA 07 l.79) <!-- 4e -->
+
+### Preuves
 
 **Deux sources** (`LDB 18 l.22-38`) :
 
@@ -76,6 +124,18 @@ Exemple : BE 4, 2 PB restants, 8 Dégâts → dépassement 6 ≥ BE → **pas** 
 
 ## 3. Retenir ses coups
 
+### Règle
+
+#### Coup critique › Retenir tes coups
+
+**Dis-le avant de lancer** : tu ignores les Coups critiques que tu obtiens. (LDB 18 l.30) <!-- id: retenir -->
+
+**Dis-le avant de lancer** : tu n'infliges une Blessure critique que si ta cible tombe à 0. (AA 07 l.59) <!-- remplace: retenir --> <!-- 4e -->
+
+**Impossible** avec un projectile, un sort ou une arme qui met En Flammes. Ton arme perd Empaleuse, Percutante, Perforante et Taille. (AA 07 l.61) <!-- 4e -->
+
+### Preuves
+
 (`LDB 18 l.30`) Le personnage peut **déclarer qu'il retient ses coups avant d'effectuer le lancer**. Tout Coup Critique obtenu est alors ignoré. Applicable en entraînement ou pour maîtriser un adversaire sans le blesser grièvement.
 
 > « Une fois ces spécificités présentes dans votre esprit, vous pouvez décider d'ignorer tout Coup Critique que vous obtiendrez si vous déclarez que vous "retenez vos coups" **avant d'effectuer votre lancer**. » — `LDB 18 l.30`
@@ -87,6 +147,34 @@ Exemple : BE 4, 2 PB restants, 8 Dégâts → dépassement 6 ≥ BE → **pas** 
 ---
 
 ## 4. Tableaux des Critiques — renvoi
+
+### Règle
+
+#### Tableaux › Tête
+
+Table : table/criticalsTete <!-- 4e --> <!-- id: critiques-tete -->
+
+Table : table/aaCriticalsTete <!-- 4e --> <!-- remplace: critiques-tete -->
+
+#### Tableaux › Bras
+
+Table : table/criticalsBras <!-- 4e --> <!-- id: critiques-bras -->
+
+Table : table/aaCriticalsBras <!-- 4e --> <!-- remplace: critiques-bras -->
+
+#### Tableaux › Corps
+
+Table : table/criticalsCorps <!-- 4e --> <!-- id: critiques-corps -->
+
+Table : table/aaCriticalsCorps <!-- 4e --> <!-- remplace: critiques-corps -->
+
+#### Tableaux › Jambe
+
+Table : table/criticalsJambe <!-- 4e --> <!-- id: critiques-jambe -->
+
+Table : table/aaCriticalsJambe <!-- 4e --> <!-- remplace: critiques-jambe -->
+
+### Preuves
 
 > ⚠️ **Les quatre tableaux de Critiques (Tête / Bras / Torse / Jambe, `LDB 18 l.56-187`) sont transcrits verbatim dans [combat.md § Critiques et Frappe Mortelle](combat.md#critiques-et-frappe-mortelle) (lignes 542–641). Ne pas re-transcrire ici.**
 
@@ -112,6 +200,20 @@ Résultat **00** dans l'un des quatre tableaux = **mort instantanée** (Décapit
 
 ## 5. Mort — condition et mort lente
 
+### Règle
+
+#### Mourir › Quand tu meurs
+
+- **Inconscient, à 0 Blessure, avec plus de Blessures critiques que ton Bonus d'Endurance** : tu meurs à la fin du Round, sauf si on guérit l'une d'elles d'ici là. (LDB 18 l.34)
+- **Un résultat « Mort »** sur un tableau des Blessures critiques. (LDB 18 l.38)
+- **Inconscient, avec un ennemi armé Engagé contre toi** : il peut te tuer s'il le veut. (LDB 18 l.36) <!-- id: achever -->
+- **Inconscient, face à un ennemi armé** : il peut te tuer s'il y dépense une Action. (AA 07 l.75) <!-- remplace: achever --> <!-- 4e -->
+- **Une Blessure triviale** ne compte pas dans ce total. (AA 07 l.79) <!-- 4e -->
+
+**Pour y échapper** : un Point de Destin, s'il t'en reste. (LDB 18 l.40)
+
+### Preuves
+
 **Mort lente** (`LDB 18 l.34`) : si un personnage est **Inconscient** avec **0 PB**, comparer son **total de Blessures critiques** à son **BE**. Si ce total **dépasse** le BE → mort à la **fin du Round**, sauf si quelqu'un guérit au moins une Blessure critique avant.
 
 > « Si vous obtenez l'État *Inconscient* et que vous avez 0 Point de Blessure, comparez le total de Blessures critiques dont vous souffrez avec votre Bonus d'Endurance. Si le total de Blessures critiques dépasse celui de votre Bonus d'Endurance, vous succombez à vos terribles lésions et mourrez à la fin du Round. » — `LDB 18 l.34`
@@ -130,6 +232,20 @@ Résultat **00** dans l'un des quatre tableaux = **mort instantanée** (Décapit
 
 ## 6. Option : Mort Subite
 
+### Règle
+
+#### Mourir › Mort subite
+
+**Au choix de la table**, pour les adversaires sans importance : brigands, cultistes, animaux sauvages. Jamais pour les Personnages ni pour les PNJ importants. (LDB 18 l.44, LDB 18 l.46) <!-- id: subite-qui -->
+
+**Une cible qui subit plus de Dégâts qu'il ne lui reste de Blessures** meurt, ou tombe Inconsciente, au choix. (LDB 18 l.46) <!-- id: subite -->
+
+**Au choix de la table**, pour les adversaires sans importance : brigands, petits cultistes. Jamais pour les Personnages ni pour les PNJ au Talent *Chanceux*. (AA 07 l.65, AA 07 l.67) <!-- remplace: subite-qui --> <!-- 4e -->
+
+**Une cible qui tombe à 0 Blessure** est morte ou Inconsciente, au choix du MJ. (AA 07 l.65) <!-- remplace: subite --> <!-- 4e -->
+
+### Preuves
+
 (`LDB 18 l.44-46`) Règle optionnelle : quand une cible subit **plus de Dégâts qu'elle ne possède de PB**, elle meurt de façon dramatique ou gagne immédiatement l'État **Inconscient** (au choix du MJ). Recommandée pour les PNJ non importants. **Ne s'applique jamais aux PJ ni aux PNJ importants.**
 
 > « Lorsque votre cible subit plus de Dégâts qu'elle ne possède de Points de Blessure, elle meurt de façon dramatique ou gagne immédiatement l'État *Inconscient*. » — `LDB 18 l.46`
@@ -143,6 +259,31 @@ Jeu sans MJ (règle 7) : un héros qui combat dans le camp adverse reste un PJ a
 ---
 
 ## 7. Fractures (Mineure / Majeure)
+
+### Règle
+
+#### Os et muscles › Fracture
+
+| | Mineure | Majeure |
+|---|---|---|
+| L'os | cassé, mais bien aligné | cassé de travers, ou en éclats |
+| Guérison | 30 + 1d10 jours | 40 + 1d10 jours |
+| Test de Résistance à la fin | Accessible (+20) | Intermédiaire (+0) |
+| Raté, pour toujours | −5 | −10 |
+
+(LDB 18 l.198, LDB 18 l.202, LDB 18 l.208, LDB 18 l.212)
+
+**Tant que l'os n'est pas guéri** : (LDB 18 l.200, LDB 18 l.210)
+
+- **Bras ou jambe** : le membre ne sert plus. Compte-le comme perdu. (LDB 18 l.200)
+- **Tête** : −30 aux Tests de Langue, et tu ne prends que du liquide. (LDB 18 l.200)
+- **Corps** : −30 de Force et d'Agilité, Mouvement divisé par deux. (LDB 18 l.200)
+
+**Le malus pour toujours** touche les Tests d'Agilité, ou les Tests de Langue si c'est la tête. (LDB 18 l.202)
+
+**Pour éviter le Test de Résistance** : un Test de Guérison de la même Difficulté, réussi dans la semaine, et un bandage gardé tout du long. S'il se défait, un second Test de Guérison dans les 24 heures. (LDB 18 l.204, LDB 18 l.212)
+
+### Preuves
 
 Source : `LDB 18 l.193-213`.
 
@@ -182,6 +323,21 @@ L'os est salement fracturé ou a éclaté : « Il est fort peu probable qu'il se
 
 ## 8. Déchirures musculaires (Mineure / Majeure)
 
+### Règle
+
+#### Os et muscles › Déchirure musculaire
+
+| | Mineure | Majeure |
+|---|---|---|
+| Tests avec cet endroit | −10 | −20 |
+| Si c'est une jambe | Mouvement divisé par deux | Mouvement divisé par deux |
+| Guérison | 30 jours moins ton Bonus d'Endurance | autant, puis −10 encore pendant la même durée |
+| Test de Guérison réussi | 1 jour de moins, et 1 de plus par DR, une seule fois | ne raccourcit rien |
+
+(LDB 18 l.220, LDB 18 l.222, LDB 18 l.229, LDB 18 l.231)
+
+### Preuves
+
 Source : `LDB 18 l.215-231`.
 
 ### Déchirure musculaire (Mineure) — `LDB 18 l.219-222`
@@ -211,6 +367,37 @@ La Compétence Guérison ne raccourcit pas la Majeure (elle informe seulement qu
 ---
 
 ## 9. Amputation — choc, traitement et séquelles permanentes
+
+### Règle
+
+#### Perdre un membre › Sur le coup
+
+1. **Test de Résistance**, de la Difficulté écrite après « Amputation ». Raté, tu tombes À Terre. (LDB 18 l.237)
+2. **Raté à −2 DR ou pire** : 1 État Sonné aussi. **À −4 DR ou pire** : tu es Inconscient. (LDB 18 l.237)
+3. **Il faut un chirurgien.** Avant lui, cette Blessure critique ne guérit pas. (LDB 18 l.239, LDB 18 l.318)
+
+#### Perdre un membre › Ce que tu perds
+
+| Perdu | Pour toujours |
+|---|---|
+| Doigt | −5 par doigt aux Tests de cette main. Raté, le chiffre des unités donne une Maladresse : 1 avec un doigt perdu, 1 ou 2 avec deux, et ainsi de suite. À 4 doigts, compte la main. |
+| Main | −20 aux Tests avec cette main, et pas d'arme à deux mains. Tu peux sangler un bouclier à ce bras. |
+| Main principale | Aussi −20 aux Tests d'arme de l'autre main. 100 PX en retirent 5. |
+| Bras | Comme la main, sans bouclier. |
+| Orteil | −1 d'Agilité et −1 de Capacité de Combat, par orteil. |
+| Pied | Mouvement divisé par deux, −20 aux Tests où il faut bouger, comme l'Esquive. |
+| Jambe | Comme le pied, et plus d'Esquive du tout. |
+| Œil | −5 aux Tests de Sociabilité par orbite vide visible. |
+| Deux yeux | −30 aux Tests où la vue compte : armes, Esquive, Chevaucher. |
+| Oreille | −5 aux Tests de Sociabilité par oreille, si on voit ton visage. |
+| Deux oreilles | −20 aux Tests de Perception à l'ouïe. |
+| Nez | −20 de Sociabilité, −30 aux Tests d'odorat. |
+| Langue | Tu rates tout Test de Langue parlée. |
+| Dents | −1 de Sociabilité par paire. Passé la moitié (16 humain, 18 elfe, 20 nain ou halfling), tes repas durent deux fois plus longtemps. |
+
+(LDB 18 l.243-285)
+
+### Preuves
 
 Source : `LDB 18 l.233-285`.
 
@@ -257,6 +444,24 @@ Toute amputation nécessite une **Chirurgie** pour être traitée. La blessure n
 
 ## 10. Guérison des Points de Blessure
 
+### Règle
+
+#### Retrouver des Blessures › Par le repos
+
+- **Une fois par jour, après une bonne nuit** : Test de Résistance Accessible (+20). Tu retrouves ton DR + ton Bonus d'Endurance en Blessures. (LDB 18 l.296)
+- **Une journée entière de repos** : ton Bonus d'Endurance en plus. (LDB 18 l.296)
+- **Sans boire ni manger** : rien. (LDB 18 l.338)
+- **Une flèche, un carreau ou une balle encore dans le corps** : 1 Blessure de chacun ne guérit pas. L'ôter demande un Test de Guérison Intermédiaire (+0), et un chirurgien pour une balle. (LDB 62 l.250)
+
+#### Retrouver des Blessures › Par la Compétence Guérison
+
+- **Test de Guérison réussi** : le blessé retrouve ton Bonus d'Intelligence + ton DR en Blessures. Une seule fois par rencontre. (LDB 09 l.260)
+- **Ou bien** : 1 État Hémorragique de moins, et 1 de plus par DR. (LDB 09 l.261)
+- **Avec un bandage** : 1 État Hémorragique de plus en moins, par un Test de Guérison ou de Dextérité réussi. (LDB 74 l.41)
+- **Avec des pansements, un cataplasme ou un liquide stérile** : la blessure ne s'infecte pas. (LDB 09 l.260)
+
+### Preuves
+
 Source : `LDB 18 l.289-300`.
 
 Un personnage est **blessé** s'il a perdu au moins 1 PB. Il n'y a **aucune pénalité** à être blessé (les PB perdus représentent petites coupures et bleus).
@@ -280,6 +485,31 @@ Un personnage est **blessé** s'il a perdu au moins 1 PB. Il n'y a **aucune pén
 ---
 
 ## 11. Guérison des Blessures Critiques — Aide Médicale et Chirurgie
+
+### Règle
+
+#### Guérir une Blessure critique › Quand elle est guérie
+
+Quand tous ses États sont retirés et tous ses malus passagers terminés. (LDB 18 l.304)
+
+#### Guérir une Blessure critique › « Aide médicale »
+
+- **La Compétence Guérison.** (LDB 18 l.310)
+- **Un bandage, un cataplasme de guérison**, ou l'équivalent. Traitée au cataplasme, elle ne donne pas d'Infection mineure. (LDB 18 l.311, LDB 72 l.20)
+- **Un sort ou une prière** qui guérit des Blessures. (LDB 18 l.312)
+
+#### Guérir une Blessure critique › « Chirurgie »
+
+**Les malus écrits restent** jusqu'à ce que tu voies un chirurgien, ou que la magie ou un dieu en fasse l'office. (LDB 18 l.316)
+
+**Le Talent *Chirurgie*** permet de traiter ces Blessures critiques, hors combat. (LDB 10 l.182, LDB 10 l.184)
+
+**Opérer un mal interne** : Test étendu de Guérison Intermédiaire (+0), de 5 à 10 DR d'après le MJ. (LDB 10 l.184)
+
+- **À chaque Test** : le patient perd 1d10 Blessures et prend 1 État Hémorragique. (LDB 10 l.184)
+- **À la fin** : il fait un Test de Résistance Accessible (+20), ou attrape une Infection mineure. (LDB 10 l.184)
+
+### Preuves
 
 Source : `LDB 18 l.303-320`.
 

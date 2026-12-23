@@ -16,8 +16,10 @@ const EN_VO = new Set(REGISTRE_LIVRES.filter((b) => b.language === 'VO').map((b)
 /** Ce que l'écran du jeu montre pour lui-même. */
 const META_DU_JEU = new Set(['Type', 'Classe', 'Règle requise', 'Origine VO', 'Tours (maison)', 'Aide à la chasse', 'Niveau max'])
 /** Une section qui redit en mécanique ce que la prose dit déjà. */
-const REDITE_DE_LA_PROSE = /^(Effets?\b|Modificateurs? |Si le jet|Coup à l|Conséquence|Dégâts|Test imbriqué|Riders|Cycle|Issues par|Tests? |Règle$|Valeurs chiffrées|Dépenses)|si le jet échoue$/
+const REDITE_DE_LA_PROSE = /^(Effets?\b|Modificateurs? |Si le jet|Coup à l|Conséquence|Dégâts|Test imbriqué|Riders|Cycle|Issues par|Tests? |Règle$|Valeurs chiffrées|Dépenses|Traumatismes engendrés$)|(?:si le jet échoue|quoi que donne le jet)$/
 
+/** Ce que la prose d'une rangée de table donne déjà. */
+const DEJA_DIT = /^(Jets?( d’Amputation)?|Quand|Létal)$/
 /** Une rangée qui ne sert qu'à l'écran : un repli, une pastille, une note de l'atelier. */
 const RANGEES_DU_JEU = new Set(['fold', 'couleur', 'nb'])
 /** Les sections longues d'une Race, qu'on n'ouvre qu'au moment de les remplir. */
@@ -115,6 +117,11 @@ export function sansSonTitre(html, titre) {
   if (!lu || Boolean(lu[2]) !== Boolean(lu[3] ?? lu[4])) return html
   return `${lu[1]}${lu[5][0].toUpperCase()}${lu[5].slice(1)}`
 }
+/** Les Blessures qu'une rangée retire dans une colonne à part, que son texte ne redit pas. */
+function blessuresDe(e, corps) {
+  const perte = e.desc && (e.sections ?? []).flatMap((s) => s.rows).find((r) => r.category === 'characteristics' && r.id === 'blessure')
+  return perte && !/Blessures? (?:de moins|en moins)|(?:perd|perds|perdez|subi[ts]?|subissez) [^.]*Blessure/i.test(corps) ? ` <small>${echappe(perte.show)}</small>` : ''
+}
 const plat = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 /** Les entrées d'une catégorie qui valent sous une édition : le livre de base de l'autre édition cède à son jumeau, ou se tait en 4e. */
@@ -145,11 +152,11 @@ export function familiesDuCatalogue(compendium, declaration, traduites = {}) {
   const rangee = (categorie, edition) => (e) => {
     const cle = cleDe(categorie, e.id)
     const nom = nomDe(cle, e, edition)
-    const corps = ficheHtml(cle, { ...e, meta: (e.meta ?? []).filter((m) => m.label !== 'Jet' || !e.desc) }, edition, { lien, vf, titreDe: titreDeRangee })
+    const corps = ficheHtml(cle, { ...e, meta: (e.meta ?? []).filter((m) => !e.desc || !DEJA_DIT.test(m.label)) }, edition, { lien, vf, titreDe: titreDeRangee })
     if (!corps) return [e.sub ?? '', phrase(nom)]
     const dit = plat(corps.replace(/<[^>]*>/g, '')).trim()
     if (dit === plat(nom).trim() || (nom.length > 40 && dit.includes(plat(nom).slice(0, 40)))) return [e.sub ?? '', corps]
-    return [e.sub ?? '', `<b>${phrase(nom)}</b>${sansSonTitre(corps, nom)}`]
+    return [e.sub ?? '', `<b>${phrase(nom)}</b>${blessuresDe(e, corps)}${sansSonTitre(corps, nom)}`]
   }
 
   const tables = {

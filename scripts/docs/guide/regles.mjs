@@ -105,9 +105,9 @@ export function chapitreDe(md, ou) {
 const GENRES = { texte: 0, puce: 1, etape: 2 }
 /** Un passage pour la page : `h` par édition, `g` son genre, `s` une étape qui en suit une autre, `l` son supplément, `x` ce qu'il remplace, `p` ses pages. */
 function passageDePage(passage, ou, phrase) {
+  const marques = { ...(passage.id && { id: passage.id }), ...(passage.remplace && { x: passage.remplace }) }
   if (passage.fiche || passage.liste) {
-    const seule = passage.seulement && { e: Number.parseInt(passage.seulement, 10) }
-    return passage.fiche ? { t: passage.fiche, ...seule } : { v: passage.liste, ...seule }
+    return { ...(passage.fiche ? { t: passage.fiche } : { v: passage.liste }), ...marques, ...(passage.seulement && { e: Number.parseInt(passage.seulement, 10) }) }
   }
   const { editions, livre, pages } = provenance(passage, ou)
   const html = (edition) => {
@@ -116,7 +116,7 @@ function passageDePage(passage, ou, phrase) {
     return phrase(converti ? convertiEn5e(passage.texte) : passage.texte)
   }
   return {
-    ...(passage.id && { id: passage.id }), ...(livre && { l: livre }), ...(passage.remplace && { x: passage.remplace }), ...(passage.jets && { j: passage.jets }),
+    ...marques, ...(livre && { l: livre }), ...(passage.jets && { j: passage.jets }),
     g: passage.rangees ? 3 : GENRES[passage.genre], ...(passage.suite && { s: 1 }),
     h: Object.fromEntries(editions.map((e) => [Number.parseInt(e, 10), html(e)])),
     p: pages,

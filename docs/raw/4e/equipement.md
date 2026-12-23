@@ -870,6 +870,33 @@ Tables : coût de base `ZI 13 l.284-287`, dangerosité `ZI 13 l.296-299`, quanti
 
 **Source : LDB 73 l.4-29**
 
+### Règle
+
+#### Perdre un membre › Prothèses
+
+| Prothèse | Prix | Enc | Disponibilité |
+|---|---|---|---|
+| Cache-œil | 6 sc | 0 | Commune |
+| Crochet | 3/4 | 1 | Commune |
+| Dents en bois | 10/– | 0 | Rare |
+| Fausse jambe | 16/– | 2 | Limitée |
+| Faux pied | 8/– | 2 | Limitée |
+| Merveille d'ingénierie | 20 CO | 1 | Exotique |
+| Nez doré | 18/– | 0 | Limitée |
+| Œil de verre | 1 CO | 0 | Rare |
+
+(LDB 73 l.9-15, LDB 73 l.23)
+
+Portée, une prothèse a 0 d'Encombrement. (LDB 73 l.5)
+
+- **Crochet** : 100 PX retirent 5 du malus aux Tests à deux mains, 400 PX l'effacent. Au combat, il compte comme une dague. (LDB 73 l.19)
+- **Dents en bois** : plus aucun malus de dents perdues. (LDB 73 l.21)
+- **Fausse jambe ou faux pied** : 1 de Mouvement retrouvé. 100 PX rendent le dernier point perdu, 200 PX rendent l'Esquive. (LDB 73 l.23)
+- **Merveille d'ingénierie** : plus aucun effet d'une oreille, d'une main, d'un bras ou d'une jambe perdus. Une Blessure critique à cet endroit la met en panne, et la réparer coûte au moins 10 % de son prix. (LDB 73 l.25)
+- **Nez doré** : plus de perte de Sociabilité pour le nez. (LDB 73 l.27)
+
+### Preuves
+
 > LDB 73 l.5 : « Que ce soit à cause d'une maladie, de la guerre ou de la malchance, il est assez
 > courant dans l'Empire de perdre une partie de son corps. »
 
