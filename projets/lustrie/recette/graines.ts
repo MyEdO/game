@@ -12,13 +12,10 @@ const GRAINES = 200;
 
 /** Deux coupes de bois financent la fortification et le lieu de divertissement, entre deux retours de Swamp Town. */
 function victoire(o: PartieDeLHote): boolean {
-  const { passer, agir, choisir } = pilote(o);
+  const { passer, choisir, pratiquer } = pilote(o);
   const activites = () => passer(() => o.partie.etat().interlude?.phase === 'activities' && !o.partie.etat().pendingActivity && !o.partie.etat().pendingCascade);
   const travailler = (rang: number, activite: string, batiment?: string) => {
-    const { id } = o.partie.etat().party[rang]!;
-    for (const [axe, valeur] of [['activite', activite], ...(batiment ? [['batiment', batiment]] : []), ['pratiquer', true]]) {
-      agir({ type: 'fenetreChoisir', args: ['interlude', axe, valeur, id] });
-    }
+    pratiquer(o.partie.etat().party[rang]!.id, activite, batiment);
     activites();
   };
   activites();
