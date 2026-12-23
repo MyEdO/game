@@ -11,13 +11,13 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (AXES, COTES, CYLINDRE, HAUT, MAT, POTEAU, ROUE, X, Y, anneau, autour, bordage, bosselee, bossue, cap,
-                       cheville, coque, courbee, decoupee, lisse, normales, onde, pave, planche, profile, profilee, rampant, rond, roue,
+from geometrie import (AXES, COTES, CYLINDRE, HAUT, MAT, POTEAU, ROUE, X, Y, anneau, bordage, bosselee, bossue, cap,
+                       cheville, coque, courbee, decoupee, lisse, normales, onde, pave, planche, profilee, rampant, rond, roue,
                        sous_le_rampant, tournee, train)
 from maille import lineaire, tore
 
 DECORS = ("charrette", "epave-carrosse", "barque", "etal-marche", "tente", "tas-foin", "cargaison-bachee", "hamac",
-          "barricade-de-fortune", "etal-renverse")
+          "barricade-de-fortune", "etal-effondre")
 
 
 def charrette(D, G, pieces, a):
@@ -590,53 +590,108 @@ def barricade(D, G, pieces, a):
     tore(pieces["corde"], "z", (cs.x, cs.y, sol.z + hs * part), rs * col, brin, 10, 5, "corde")
 
 
-def etal_renverse(D, G, pieces, a):
-    """Un étal couché d'après `ETAL_RENVERSE` : coffre de planches crevé, plateau dressé, poteaux couchés, auvent à
-    bandes festonnées sur ses lattes, fruits au sol."""
-    E, bois = D["ETAL_RENVERSE"], pieces[MAT]
+def ais_rompu(m, a, b, v, n, demi, e, rompu, arete, mat=MAT):
+    """Une planche de `a` à `b`, de demi-largeur `demi` sur `v` et d'épaisseur `e` sur `n`, son bout `b` rompu d'après
+    `rompu` [(part de la demi-largeur, recul)]."""
+    fil = (b - a).normalized()
+    decoupee(m, [a - v * demi, a + v * demi] + [b + v * (demi * part) - fil * recul for part, recul in rompu],
+             n, (-e / 2, e / 2), arete, mat)
+
+
+def etal_effondre(D, G, pieces, a):
+    """Un étal à demi effondré d'après `ETAL_EFFONDRE` : coffre et plateau debout à gauche, rompus à droite, planches
+    tombées, poteaux et poutre du fond, auvent à bandes qui en pend sur ses chevrons, poteau brisé, poteau au sol, caisse
+    vide, fruits."""
+    E, bois, vieux = D["ETAL_EFFONDRE"], pieces[MAT], pieces["vieux"]
+    e = E["epais"]
+    arete = e * D["ARETE"]
     c, (lx, ly, lz) = pave(G.primitives[E["coffre"]])
-    e, P = E["epais"], E["paroi"]
-    ame = E["ame"]
-    planche(pieces["ombre"], c - Y * (ly / 2 * ame), c + Y * (ly / 2 * ame), X, HAUT, lx / 2 * ame, lz / 2 * ame, e / 4,
-            "ombre")
-    for cote in COTES:
-        bordage(pieces["vieux"], c + Y * (cote * (ly / 2 - e / 2)), X, HAUT, lx, lz, e, P, D, a, "vieux")
-    bordage(bois, c + X * (lx / 2 - e / 2), Y, HAUT, ly - 2 * e, lz, e, P, D, a)
-    large = lx / P["planches"]
-    for rang in range(P["planches"]):
-        if rang != E["crevee"]:
-            axe = c + X * (large * (rang + 1 / 2) - lx / 2) + HAUT * (lz / 2 - e / 2)
-            planche(bois, axe - Y * (ly / 2 - e), axe + Y * (ly / 2 - e), X, HAUT, large / 2 - lx * P["jour"], e / 2,
-                    e * D["ARETE"])
+    gauche, droite, sol = c.x - lx / 2, c.x + lx / 2, c.z - lz / 2
+    for s, passes in ((-1, E["devant"]), (1, E["derriere"])):
+        haut = lz / len(passes)
+        for rang, passe in enumerate(passes):
+            p = Vector((gauche, c.y + s * (ly / 2 - e / 2), sol + haut * (rang + 1 / 2)))
+            ais_rompu(bois, p, p + X * (lx + passe), HAUT, Y, haut * 0.485, e, E["rompu"], arete)
+    bordage(bois, c - X * (lx / 2 - e / 2), Y, HAUT, ly - 2 * e, lz, e, E["bout"], D, a)
     cp, (px, py, pz) = pave(G.primitives[E["plateau"]])
-    bordage(bois, cp, Y, HAUT, py, pz, px, P, D, a)
-    for rang in E["poteaux"]:
-        profile(bois, G.primitives[rang], "x", E["poteau"], MAT)
+    bordage(bois, cp, X, Y, px, py, pz, E["table"], D, a)
+    ct, (tx, _, tz) = pave(G.primitives[E["tombe"]])
+    for y0, y1, large, recul in E["tombees"]:
+        haut = Vector((ct.x - tx / 2, y0, ct.z + tz / 2))
+        pied = Vector((ct.x + tx / 2, y1, ct.z - tz / 2))
+        fil = (pied - haut).normalized()
+        dedans = Y.cross(fil).normalized() * (e / 2)
+        geometrie.rampante(vieux, haut + dedans + fil * recul, pied + dedans - fil * e, large, e / 2, arete, "vieux")
 
-    ca, (ax, ay, az) = pave(G.primitives[E["auvent"]])
-    pied = Vector((ca.x - ax / 2 + E["epais_toile"], ca.y, ca.z - az / 2))
-    pente = (HAUT * az + X * E["penche"])
-    n = pente.cross(Y).normalized()
-    pas = ay / E["bandes"]
-    demi, droit = pas / 2 * (1 - E["jour"]), 1 - E["feston"]
-    for rang in range(E["bandes"]):
-        axe = pied + Y * (pas * (rang + 1 / 2) - ay / 2)
-        contour = [axe - Y * demi, axe + Y * demi]
-        contour += [axe + pente * droit + autour(Y * demi, pente * E["feston"], math.pi * k / E["arc"])
-                    for k in range(E["arc"] + 1)]
-        mat = "ecrue" if rang % 2 else "toile"
-        decoupee(pieces[mat], contour, n, (-E["epais_toile"] / 2, E["epais_toile"] / 2), 0.0, mat)
-    for part, cote in E["lattes"]:
-        axe = pied + pente * part + X * cote
-        planche(bois, axe - Y * (ay / 2 * 0.98), axe + Y * (ay / 2 * 0.98), X, HAUT, cote, cote, cote * D["ARETE"])
+    for rang, penche in (("gauche", 0.0), ("droite", E["penche"])):
+        p, (cote, _, haut) = pave(G.primitives[E[rang]])
+        demi = (cote - penche) / 2 * E["retrait"]
+        montee = HAUT * (haut / 2) - X * (penche / 2)
+        profilee(bois, p - montee, p + montee, (demi, demi), POTEAU)
+    p, (cote, _, haut) = pave(G.primitives[E["devant_gauche"]])
+    pied, demi = p - HAUT * (haut / 2), cote / 2 * E["retrait"]
+    part, echardes = E["brise"]
+    profilee(bois, pied, pied + HAUT * (haut * part), (demi, demi), ((0.0, 1.0, 1.0, 0.2), (1.0, 1.0, 1.0, 0.2)))
+    for dx, dy, large, bout in echardes:
+        base = pied + X * dx + Y * dy
+        profilee(bois, base + HAUT * (haut * (part - 0.02)), base + HAUT * (haut * bout), (large, large),
+                 ((0.0, 1.0, 1.0, 0.2), (0.5, 0.8, 0.9, 0.2), (1.0, 0.1, 0.1, 0.02)))
+    for bout0, bout1, demi in (E["poutre"], E["couche"]):
+        geometrie.rampante(bois, Vector(bout0), Vector(bout1), demi, demi, 2 * demi * D["ARETE"])
 
+    T = E["toile"]
+    x0, x1 = T["x"]
+
+    def rive(t):
+        """Les points de la toile de la poutre au bas, à la part `t` de sa largeur."""
+        return lisse([Vector((x0 + (x1 - x0) * t, y, z - chute * t - ventre * math.sin(math.pi * t)))
+                      for y, z, chute, ventre in T["rangs"]], T["pas"])
+
+    def nappe(t, part):
+        """Le point de la toile à la part `part` de sa longueur, et sa normale vers le dessus."""
+        fil = rive(t)
+        rang = min(int(part * (len(fil) - 1)), len(fil) - 2)
+        d = fil[rang + 1] - fil[rang]
+        return fil[rang] + d * (part * (len(fil) - 1) - rang), X.cross(d).normalized() * -1
+
+    large, k, rangs = 1 / T["bandes"], T["points"], (len(T["rangs"]) - 1) * T["pas"]
+    for bande, coupe in enumerate(T["coupes"]):
+        mat = "ecrue" if bande % 2 else "toile"
+        pointe = T["pointe"] if coupe > 0.5 else T["lambeau"]
+        anneaux = []
+        for rang in range(rangs + 1):
+            part = coupe * rang / rangs
+            dessus, dessous = [], []
+            for j in range(k + 1):
+                s = j / k
+                q, n = nappe((bande + 0.01 + 0.98 * s) * large, part)
+                q = q - n * (T["pli"] * part * math.sin(math.pi * s))
+                if rang == rangs:
+                    q = q - HAUT * (pointe * (1 - abs(2 * s - 1)))
+                dessus.append(q + n * (T["epais"] / 2))
+                dessous.append(q - n * (T["epais"] / 2))
+            anneaux.append(dessus + dessous[::-1])
+        coque(pieces[mat], anneaux, mat)
+    for t, part in E["chevrons"]:
+        (p0, n0), (p1, n1) = nappe(t, 0.02), nappe(t, part)
+        geometrie.rampante(bois, p0 - n0 * E["sous"], p1 - n1 * E["sous"], E["chevron"], E["chevron"],
+                           2 * E["chevron"] * D["ARETE"])
+
+    ck, (kx, ky, kz) = pave(G.primitives[E["caisse"]])
+    ek, P, fond = E["caisse_ais"]
+    for fil, dehors, long, demi in ((X, Y, kx, ky / 2), (Y, X, ky - 2 * ek, kx / 2)):
+        for s in COTES:
+            bordage(vieux, ck + dehors * (s * (demi - ek / 2)), fil, HAUT, long, kz, ek, P, D, a, "vieux")
+    creux = ck - HAUT * (kz * (1 - fond) / 2)
+    planche(pieces["ombre"], creux - X * (kx / 2 - ek), creux + X * (kx / 2 - ek), Y, HAUT, ky / 2 - ek, kz * fond / 2,
+            ek / 4, "ombre")
     for x, y, r in E["fruits"]:
         tournee(pieces["fruit"], Vector((x, y, 0)), Vector((x, y, 2 * r)), X, Y, r, E["galbe"], E["cotes"], "fruit")
 
 
 BATIR = {"charrette": charrette, "epave-carrosse": carrosse, "barque": barque, "etal-marche": etal, "tente": tente,
          "tas-foin": foin, "cargaison-bachee": cargaison, "hamac": hamac,
-         "barricade-de-fortune": barricade, "etal-renverse": etal_renverse}
+         "barricade-de-fortune": barricade, "etal-effondre": etal_effondre}
 
 
 def construire(D, id_):

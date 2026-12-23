@@ -26122,9 +26122,9 @@
     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><ellipse cx=\"-20\" cy=\"1\" rx=\"13\" ry=\"4.5\" fill=\"#000\" opacity=\"0.28\"/><ellipse cx=\"20\" cy=\"7\" rx=\"12\" ry=\"4\" fill=\"#000\" opacity=\"0.28\"/><ellipse cx=\"2\" cy=\"-9\" rx=\"13\" ry=\"4\" fill=\"#000\" opacity=\"0.22\"/><path d=\"M2.3,-11L1.5,-16.1M6.5,-11L5.7,-16.1\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M2.3,-21.2C-4.5,-28 -9.6,-38.2 -18.1,-39.9C-17.2,-36.5 -18.9,-34.8 -16.4,-32.2C-17.2,-29.7 -15.6,-28 -12.1,-27.1C-11.3,-23.8 -7,-21.2 -1.1,-17.8Z\" fill=\"#17171e\" stroke=\"#000\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-6.2,-13.6C-4.5,-22 2.3,-25.4 8.2,-22.9C9.1,-17.8 5.7,-13.6 0.6,-14.1L-13,-9.3L-7.9,-14.4Z\" fill=\"#23232d\" stroke=\"#000\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M4,-22C4,-28 8.2,-31.4 12.5,-29.7L20.1,-27.1L13.3,-25.4C12.5,-21.2 9.9,-18.6 6.5,-17.8Z\" fill=\"#23232d\" stroke=\"#000\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"10.8\" cy=\"-27.5\" rx=\"0.8\" ry=\"0.8\" fill=\"#d9d2c0\"/><path d=\"M5.7,-22C7.4,-31.4 5.7,-39.9 12.5,-46.7C14.2,-43.3 16.8,-42.5 15.9,-39C19.3,-37.3 18.4,-34 15.9,-31.4C16.8,-28 13.3,-22.9 9.1,-19.5Z\" fill=\"#23232d\" stroke=\"#000\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M8.2,-24.6C9.9,-31.4 9.1,-36.5 12.5,-42.5M10.8,-22.9C13.3,-28 13.3,-31.4 15,-34.8\" fill=\"none\" stroke=\"#5d5d70\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-17.1,0L-16.1,-5.7M-21.9,0L-20.9,-5.7\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-7.6,-2.8C-9.5,-12.3 -17.1,-16.1 -23.8,-13.3C-24.7,-7.6 -20.9,-2.8 -15.2,-3.4L0,1.9L-5.7,-3.8Z\" fill=\"#23232d\" stroke=\"#000\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-19,-12.3C-19,-19 -23.8,-22.8 -28.5,-20.9L-37,-18.1L-29.4,-16.1C-28.5,-11.4 -25.6,-8.5 -21.9,-7.6Z\" fill=\"#23232d\" stroke=\"#000\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"-26.6\" cy=\"-18.4\" rx=\"0.9\" ry=\"0.9\" fill=\"#d9d2c0\"/><path d=\"M-10.5,-4.8C-13.3,-10.4 -19,-12.3 -22.8,-10.4M-12.4,-3.8C-15.2,-7.6 -19,-8.5 -21.9,-7.6\" fill=\"none\" stroke=\"#5d5d70\" stroke-width=\"1.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M12.1,9L11.2,3.3M16.9,9L15.9,3.3\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M2.6,6.2C4.5,-3.3 12.1,-7.1 18.8,-4.3C19.7,1.4 15.9,6.2 10.2,5.6L-5,10.9L0.7,5.2Z\" fill=\"#23232d\" stroke=\"#000\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M15.9,-4.3C23.5,-4.3 26.4,0.5 25.4,5.2L28.2,10.9L22.5,6.2C19.7,5.2 17.8,3.3 16.9,1.4Z\" fill=\"#23232d\" stroke=\"#000\" stroke-width=\"0.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"23.5\" cy=\"2.4\" rx=\"0.9\" ry=\"0.9\" fill=\"#d9d2c0\"/><path d=\"M5.5,4.2C8.3,-1.4 14,-3.3 17.8,-1.4M7.4,5.2C10.2,1.4 14,0.5 16.9,1.4\" fill=\"none\" stroke=\"#5d5d70\" stroke-width=\"1.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M27,10l7,3M29,13l5,-4\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"2.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M27,10l7,3M29,13l5,-4\" fill=\"none\" stroke=\"#d8d2bf\" stroke-width=\"1.3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-33,9q4,-3 8,-1q-4,3 -8,1Z\" fill=\"#1c1c25\" stroke=\"#000\" stroke-width=\"0.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M8,14q4,-3 8,-1q-4,3 -8,1Z\" fill=\"#1c1c25\" stroke=\"#000\" stroke-width=\"0.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32,-4q4,-3 8,-1q-4,3 -8,1Z\" fill=\"#1c1c25\" stroke=\"#000\" stroke-width=\"0.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>"
   },
   {
-    "id": "etal-renverse",
+    "id": "etal-effondre",
     "type": "props",
-    "label": "Étal renversé",
+    "label": "Étal effondré",
     "solid": true,
     "cover": "moyenne",
     "source": {
@@ -26132,20 +26132,20 @@
       "page": 161,
       "note": "LDB 14 l.81 « Cible protégée par une couverture moyenne (une barrière en bois, par exemple). »"
     },
-    "maison": "couvert maison : le comptoir couché, de planches à hauteur de taille, vaut l’étalon MOYEN de la barrière en bois (LDB 14 l.81), comme l’étal debout",
+    "maison": "couvert maison : la moitié du comptoir restée debout, de planches à hauteur de taille, vaut l’étalon MOYEN de la barrière en bois (LDB 14 l.81), comme l’étal entier",
     "volume": {
       "capIdentite": "S",
       "primitives": [
         {
           "kind": "box",
           "center": {
-            "xM": 0.35,
+            "xM": -0.32,
             "yM": 0,
             "hM": 0.42
           },
           "size": {
-            "xM": 0.8,
-            "yM": 1.5,
+            "xM": 0.88,
+            "yM": 0.72,
             "hM": 0.84
           },
           "material": "bois-chene"
@@ -26153,92 +26153,137 @@
         {
           "kind": "box",
           "center": {
-            "xM": -0.08,
+            "xM": -0.3,
             "yM": 0,
-            "hM": 0.44
+            "hM": 0.87
           },
           "size": {
-            "xM": 0.08,
-            "yM": 1.6,
-            "hM": 0.88
-          },
-          "material": "bois-chene"
-        },
-        {
-          "kind": "box",
-          "center": {
-            "xM": -0.4,
-            "yM": -0.76,
-            "hM": 0.06
-          },
-          "size": {
-            "xM": 0.9,
-            "yM": 0.06,
+            "xM": 1,
+            "yM": 0.8,
             "hM": 0.06
           },
           "material": "bois-chene"
         },
         {
-          "kind": "box",
+          "kind": "prism",
           "center": {
-            "xM": -0.4,
-            "yM": 0.76,
-            "hM": 0.06
-          },
-          "size": {
-            "xM": 0.9,
-            "yM": 0.06,
-            "hM": 0.06
-          },
-          "material": "bois-chene"
-        },
-        {
-          "kind": "box",
-          "center": {
-            "xM": -0.4,
-            "yM": -0.76,
-            "hM": 0.8
-          },
-          "size": {
-            "xM": 0.9,
-            "yM": 0.06,
-            "hM": 0.06
-          },
-          "material": "bois-chene"
-        },
-        {
-          "kind": "box",
-          "center": {
-            "xM": -0.4,
-            "yM": 0.76,
-            "hM": 0.8
-          },
-          "size": {
-            "xM": 0.9,
-            "yM": 0.06,
-            "hM": 0.06
-          },
-          "material": "bois-chene"
-        },
-        {
-          "kind": "box",
-          "center": {
-            "xM": -0.85,
+            "xM": 0.565,
             "yM": 0,
-            "hM": 0.5
+            "hM": 0.36
+          },
+          "size": {
+            "xM": 0.77,
+            "yM": 0.8,
+            "hM": 0.72
+          },
+          "slope": "x+",
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.76,
+            "yM": -0.36,
+            "hM": 0.93
           },
           "size": {
             "xM": 0.06,
-            "yM": 1.8,
-            "hM": 1
+            "yM": 0.06,
+            "hM": 1.86
           },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.73,
+            "yM": -0.33,
+            "hM": 0.785
+          },
+          "size": {
+            "xM": 0.12,
+            "yM": 0.12,
+            "hM": 1.57
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.76,
+            "yM": 0.36,
+            "hM": 0.51
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 0.06,
+            "hM": 1.02
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "prism",
+          "center": {
+            "xM": -0.47,
+            "yM": 0.09,
+            "hM": 1.61
+          },
+          "size": {
+            "xM": 0.86,
+            "yM": 0.9,
+            "hM": 0.66
+          },
+          "slope": "y+",
+          "material": "toile-rouge"
+        },
+        {
+          "kind": "prism",
+          "center": {
+            "xM": 0.39,
+            "yM": 0.09,
+            "hM": 1.28
+          },
+          "size": {
+            "xM": 0.86,
+            "yM": 0.9,
+            "hM": 0.84
+          },
+          "slope": "y+",
           "material": "toile-rouge"
         },
         {
           "kind": "box",
           "center": {
-            "xM": -0.2,
-            "yM": 0.85,
+            "xM": 0.35,
+            "yM": 0.6,
+            "hM": 0.035
+          },
+          "size": {
+            "xM": 0.9,
+            "yM": 0.06,
+            "hM": 0.07
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.55,
+            "yM": 0.69,
+            "hM": 0.13
+          },
+          "size": {
+            "xM": 0.34,
+            "yM": 0.34,
+            "hM": 0.26
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.18,
+            "yM": 0.74,
             "hM": 0.06
           },
           "size": {
@@ -26252,7 +26297,7 @@
           "kind": "box",
           "center": {
             "xM": 0.3,
-            "yM": 0.9,
+            "yM": 0.78,
             "hM": 0.06
           },
           "size": {
@@ -26264,7 +26309,7 @@
         }
       ]
     },
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><ellipse cx=\"8\" cy=\"1\" rx=\"46\" ry=\"15\" fill=\"#000\" opacity=\"0.3\"/><g transform=\"translate(48,-11) rotate(-66) scale(0.92)\"><polygon points=\"-13.16,-15.68 -11.2,-14.7 -11.2,-105.9 -13.16,-106.88\" fill=\"#523a24\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-9.24,-15.68 -11.2,-14.7 -11.2,-105.9 -9.24,-106.88\" fill=\"#2f2114\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-11.2,-107.86 -9.24,-106.88 -11.2,-105.9 -13.16,-106.88\" fill=\"#6e5236\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"29.4,5.6 31.36,6.58 31.36,-84.62 29.4,-85.6\" fill=\"#523a24\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"33.32,5.6 31.36,6.58 31.36,-84.62 33.32,-85.6\" fill=\"#2f2114\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"31.36,-86.58 33.32,-85.6 31.36,-84.62 29.4,-85.6\" fill=\"#6e5236\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-31.36,-5.6 11.2,15.68 11.2,-24.64 -31.36,-45.92\" fill=\"#6a4c2e\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"31.36,5.6 11.2,15.68 11.2,-24.64 31.36,-34.72\" fill=\"#3f2c1a\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-11.2,-56 31.36,-34.72 11.2,-24.64 -31.36,-45.92\" fill=\"#75593c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polyline points=\"-24.27,-2.05 -24.27,-42.37\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-17.17,1.49 -17.17,-38.83\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-10.08,5.04 -10.08,-35.28\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-2.99,8.59 -2.99,-31.73\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"4.11,12.13 4.11,-28.19\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"24.64,8.96 24.64,-31.36\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"17.92,12.32 17.92,-28\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-31.36,-29.6 11.2,-8.32\" fill=\"none\" stroke=\"#2f2114\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.8\"/><polygon points=\"-34.72,-45.68 11.2,-22.72 11.2,-26.08 -34.72,-49.04\" fill=\"#7a5c38\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"34.72,-34.48 11.2,-22.72 11.2,-26.08 34.72,-37.84\" fill=\"#4a3520\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-11.2,-60.8 34.72,-37.84 11.2,-26.08 -34.72,-49.04\" fill=\"#7d6342\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-33.32,-5.6 -31.36,-4.62 -31.36,-95.82 -33.32,-96.8\" fill=\"#6a4c2e\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-29.4,-5.6 -31.36,-4.62 -31.36,-95.82 -29.4,-96.8\" fill=\"#3f2c1a\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-31.36,-97.78 -29.4,-96.8 -31.36,-95.82 -33.32,-96.8\" fill=\"#75593c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"9.24,15.68 11.2,16.66 11.2,-74.54 9.24,-75.52\" fill=\"#6a4c2e\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"13.16,15.68 11.2,16.66 11.2,-74.54 13.16,-75.52\" fill=\"#3f2c1a\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"11.2,-76.5 13.16,-75.52 11.2,-74.54 9.24,-75.52\" fill=\"#75593c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polyline points=\"-31.36,-88.16 11.2,-66.88\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"-31.36,-88.16 11.2,-66.88\" fill=\"none\" stroke=\"#6a4c2e\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"39.2,-99.44 7.28,-70.04 39.2,-86\" fill=\"#4a1d1b\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-12.32,-125.2 -3.73,-120.91 -35.65,-91.51 -44.24,-95.8\" fill=\"#6a2f2a\" stroke=\"#15131a\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><polygon points=\"-3.73,-120.91 4.85,-116.61 -27.07,-87.21 -35.65,-91.51\" fill=\"#978d73\" stroke=\"#15131a\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><polygon points=\"4.85,-116.61 13.44,-112.32 -18.48,-82.92 -27.07,-87.21\" fill=\"#6a2f2a\" stroke=\"#15131a\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><polygon points=\"13.44,-112.32 22.03,-108.03 -9.89,-78.63 -18.48,-82.92\" fill=\"#978d73\" stroke=\"#15131a\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><polygon points=\"22.03,-108.03 30.61,-103.73 -1.31,-74.33 -9.89,-78.63\" fill=\"#6a2f2a\" stroke=\"#15131a\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><polygon points=\"30.61,-103.73 39.2,-99.44 7.28,-70.04 -1.31,-74.33\" fill=\"#978d73\" stroke=\"#15131a\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><polygon points=\"-12.32,-125.2 39.2,-99.44 7.28,-70.04 -44.24,-95.8\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/><polygon points=\"-4.2,-105.7 2.24,-102.48 -6.16,-94.92 -12.6,-98.14\" fill=\"#17110d\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"-44.24,-95.8 -35.65,-91.51 -35.65,-84.79 -39.95,-82.13 -44.24,-89.08\" fill=\"#4d2220\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><polygon points=\"-35.65,-91.51 -27.07,-87.21 -27.07,-80.49 -31.36,-77.84 -35.65,-84.79\" fill=\"#746c56\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><polygon points=\"-27.07,-87.21 -18.48,-82.92 -18.48,-76.2 -22.77,-73.55 -27.07,-80.49\" fill=\"#4d2220\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><polygon points=\"-18.48,-82.92 -9.89,-78.63 -9.89,-71.91 -14.19,-69.25 -18.48,-76.2\" fill=\"#746c56\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><polygon points=\"-9.89,-78.63 -1.31,-74.33 -1.31,-67.61 -5.6,-64.96 -9.89,-71.91\" fill=\"#4d2220\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><polygon points=\"-1.31,-74.33 7.28,-70.04 7.28,-63.32 2.99,-60.67 -1.31,-67.61\" fill=\"#746c56\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/></g><ellipse cx=\"-6\" cy=\"9\" rx=\"3.8\" ry=\"3.2\" fill=\"#6b5a34\" stroke=\"#15131a\" stroke-width=\"0.9\"/><ellipse cx=\"-7.2\" cy=\"7.9\" rx=\"1\" ry=\"0.7\" fill=\"#a08f5c\"/><ellipse cx=\"4\" cy=\"13\" rx=\"3.8\" ry=\"3.2\" fill=\"#4a4630\" stroke=\"#15131a\" stroke-width=\"0.9\"/><ellipse cx=\"2.8\" cy=\"11.9\" rx=\"1\" ry=\"0.7\" fill=\"#a08f5c\"/><ellipse cx=\"12\" cy=\"11\" rx=\"3.8\" ry=\"3.2\" fill=\"#55392c\" stroke=\"#15131a\" stroke-width=\"0.9\"/><ellipse cx=\"10.8\" cy=\"9.9\" rx=\"1\" ry=\"0.7\" fill=\"#a08f5c\"/><ellipse cx=\"-14\" cy=\"13\" rx=\"3.8\" ry=\"3.2\" fill=\"#55392c\" stroke=\"#15131a\" stroke-width=\"0.9\"/><ellipse cx=\"-15.2\" cy=\"11.9\" rx=\"1\" ry=\"0.7\" fill=\"#a08f5c\"/><ellipse cx=\"22\" cy=\"14\" rx=\"3.8\" ry=\"3.2\" fill=\"#6b5a34\" stroke=\"#15131a\" stroke-width=\"0.9\"/><ellipse cx=\"20.8\" cy=\"12.9\" rx=\"1\" ry=\"0.7\" fill=\"#a08f5c\"/><ellipse cx=\"-24\" cy=\"9\" rx=\"3.8\" ry=\"3.2\" fill=\"#4a4630\" stroke=\"#15131a\" stroke-width=\"0.9\"/><ellipse cx=\"-25.2\" cy=\"7.9\" rx=\"1\" ry=\"0.7\" fill=\"#a08f5c\"/></svg>"
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><ellipse cx=\"0\" cy=\"3\" rx=\"44\" ry=\"17\" fill=\"#000\" opacity=\"0.28\"/><polyline points=\"-11.2,-15.68 -11.2,-106.88\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"5.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"-11.2,-15.68 -11.2,-106.88\" fill=\"none\" stroke=\"#523a24\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"31.36,5.6 28,-72.16\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"5.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"31.36,5.6 28,-72.16\" fill=\"none\" stroke=\"#523a24\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"-31.36,-5.6 -6.72,6.72 -6.72,-33.6 -31.36,-45.92\" fill=\"#6a4c2e\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-6.72,6.72 13.44,-3.36 13.44,-43.68 -6.72,-33.6\" fill=\"#3f2c1a\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-11.2,-56 13.44,-43.68 -6.72,-33.6 -31.36,-45.92\" fill=\"#8a6a44\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polyline points=\"-25.48,-2.66 -25.48,-42.98\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-19.32,0.42 -19.32,-39.9\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-13.16,3.5 -13.16,-36.82\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-31.36,-29.6 -6.72,-17.28\" fill=\"none\" stroke=\"#2f2114\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.8\"/><polygon points=\"-33.6,-45.92 -5.6,-31.92 -5.6,-34.8 -33.6,-48.8\" fill=\"#7a5c38\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-5.6,-31.92 16.8,-43.12 16.8,-46 -5.6,-34.8\" fill=\"#4a3520\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-11.2,-60 16.8,-46 -5.6,-34.8 -33.6,-48.8\" fill=\"#9a7a52\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-6.72,6.72 3.92,12.04 1.68,-3.48 -1.68,-1.32 -4.48,-17.12 -6.72,-22.08\" fill=\"#6a4c2e\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"16.24,-37.64 36.68,2.5 14.84,15.34 -6.16,-25.48\" fill=\"#9a7a52\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-6.16,-25.48 14.84,15.34 14.84,18.22 -6.16,-22.6\" fill=\"#7a5c38\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"14.84,15.34 36.68,2.5 36.68,5.38 14.84,18.22\" fill=\"#4a3520\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polyline points=\"5.6,-32.32 26.04,8.3\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.5\"/><polyline points=\"-14,-108.28 31.64,-70.22\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"-14,-108.28 31.64,-70.22\" fill=\"none\" stroke=\"#6a4c2e\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"-15.12,-110.28 -8.24,-104.71 -18.86,-87.25 -25.2,-92.28\" fill=\"#8a382f\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><polygon points=\"-25.2,-92.28 -18.86,-87.25 -27.84,-68.78 -34.72,-78.02\" fill=\"#5c2622\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><polygon points=\"-34.72,-78.02 -27.84,-68.78 -32.88,-60.5 -36.32,-53.58 -39.76,-70.7\" fill=\"#5c2622\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"-8.24,-104.71 -1.36,-99.15 -11.74,-79.36 -18.86,-87.25\" fill=\"#b8ab8a\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><polygon points=\"-18.86,-87.25 -11.74,-79.36 -20.96,-58.59 -27.84,-68.78\" fill=\"#857a60\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><polygon points=\"-27.84,-68.78 -20.96,-58.59 -26,-50.31 -29.44,-48.19 -32.88,-61.46\" fill=\"#857a60\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"-1.36,-99.15 5.52,-93.58 -4.19,-72.61 -11.74,-79.36\" fill=\"#8a382f\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><polygon points=\"-11.74,-79.36 -4.19,-72.61 -14.08,-54.91 -20.96,-58.59\" fill=\"#5c2622\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><polygon points=\"-20.96,-58.59 -14.08,-54.91 -19.12,-46.63 -22.56,-39.71 -26,-51.27\" fill=\"#5c2622\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"5.52,-93.58 12.4,-88.02 2.83,-68.58 -4.19,-72.61\" fill=\"#b8ab8a\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><polygon points=\"-4.19,-72.61 2.83,-68.58 -7.2,-46.77 -14.08,-54.91\" fill=\"#857a60\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><polygon points=\"-14.08,-54.91 -7.2,-46.77 -12.24,-38.49 -15.68,-36.37 -19.12,-47.59\" fill=\"#857a60\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"12.4,-88.02 19.28,-82.45 9.12,-62.41 7.31,-72.02\" fill=\"#8a382f\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><polygon points=\"19.28,-82.45 26.16,-76.89 15.53,-53.81 9.12,-62.41\" fill=\"#b8ab8a\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><polygon points=\"9.12,-62.41 15.53,-53.81 6.56,-31.68 -0.32,-35.83\" fill=\"#857a60\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><polygon points=\"-0.32,-35.83 6.56,-31.68 1.52,-23.4 -1.92,-21.28 -5.36,-28.51\" fill=\"#857a60\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"26.16,-76.89 33.04,-71.32 22.73,-48.11 15.53,-53.81\" fill=\"#8a382f\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><polygon points=\"15.53,-53.81 22.73,-48.11 13.44,-24.68 6.56,-31.68\" fill=\"#5c2622\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><polygon points=\"6.56,-31.68 13.44,-24.68 8.4,-16.4 4.96,-9.48 1.52,-24.36\" fill=\"#5c2622\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polyline points=\"-15.12,-110.28 33.04,-71.32\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"-5.6,-83.92 -2.8,-79.08 -6.72,-72.96 -9.52,-78.28\" fill=\"#17110d\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"-33.88,-5.6 -31.36,-4.34 -31.36,-48.5 -32.62,-56.81 -33.88,-52.16\" fill=\"#6a4c2e\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-31.36,-4.34 -28.84,-5.6 -28.84,-55.52 -31.36,-48.5\" fill=\"#3f2c1a\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polyline points=\"-22.4,6 8.4,15.8\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"5.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"-22.4,6 8.4,15.8\" fill=\"none\" stroke=\"#6a4c2e\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"-22.4,6 -22.68,1.94\" fill=\"none\" stroke=\"#c9a877\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"-44.24,1.96 -34.72,6.72 -34.72,-5.76 -44.24,-10.52\" fill=\"#5b4229\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-34.72,6.72 -25.2,1.96 -25.2,-10.52 -34.72,-5.76\" fill=\"#36261a\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polygon points=\"-34.72,-15.28 -25.2,-10.52 -34.72,-5.76 -44.24,-10.52\" fill=\"#17110d\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\"/><polyline points=\"-44.24,-4.28 -34.72,0.48\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.6\"/><ellipse cx=\"-22.4\" cy=\"3.76\" rx=\"3.6\" ry=\"3\" fill=\"#6b5a34\" stroke=\"#15131a\" stroke-width=\"0.9\"/><ellipse cx=\"-23.5\" cy=\"2.76\" rx=\"1\" ry=\"0.7\" fill=\"#a08f5c\"/><ellipse cx=\"-22.96\" cy=\"6.84\" rx=\"3.6\" ry=\"3\" fill=\"#4a4630\" stroke=\"#15131a\" stroke-width=\"0.9\"/><ellipse cx=\"-24.06\" cy=\"5.84\" rx=\"1\" ry=\"0.7\" fill=\"#a08f5c\"/><ellipse cx=\"-29.12\" cy=\"5.44\" rx=\"3.6\" ry=\"3\" fill=\"#55392c\" stroke=\"#15131a\" stroke-width=\"0.9\"/><ellipse cx=\"-30.22\" cy=\"4.44\" rx=\"1\" ry=\"0.7\" fill=\"#a08f5c\"/><ellipse cx=\"-13.44\" cy=\"12.72\" rx=\"3.6\" ry=\"3\" fill=\"#6b5a34\" stroke=\"#15131a\" stroke-width=\"0.9\"/><ellipse cx=\"-14.54\" cy=\"11.72\" rx=\"1\" ry=\"0.7\" fill=\"#a08f5c\"/><ellipse cx=\"0.84\" cy=\"12.58\" rx=\"3.6\" ry=\"3\" fill=\"#4a4630\" stroke=\"#15131a\" stroke-width=\"0.9\"/><ellipse cx=\"-0.26\" cy=\"11.58\" rx=\"1\" ry=\"0.7\" fill=\"#a08f5c\"/></svg>"
   },
   {
     "id": "forge-froide",

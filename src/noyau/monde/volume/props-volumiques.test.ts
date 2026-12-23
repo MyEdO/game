@@ -238,7 +238,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'eclats-de-malepierre', 'fissure-de-malepierre', 'bloc-de-malepierre', 'arbre-mutant', 'ronces-noires',
       'excroissance-de-chair', 'champignons-luisants', 'mare-empoisonnee', 'charnier', 'barricade-de-fortune',
       'statue-de-sorcier', 'racines-tentacules', 'gibet-a-cage', 'cranes-aux-bougies', 'trophee-de-piques',
-      'tete-de-colosse', 'cloche-tombee', 'corbeaux', 'etal-renverse', 'forge-froide', 'grille-de-jardin',
+      'tete-de-colosse', 'cloche-tombee', 'corbeaux', 'etal-effondre', 'forge-froide', 'grille-de-jardin',
       'tambours-de-colonne', 'pilier-gothique', 'jambes-de-colosse', 'pilier-gothique-brise', 'souche-de-mur', 'angle-de-mur',
       // #7260 — la Hache et le Marteau.
       'table-de-pierre', 'banc-de-pierre', 'chaise-de-pierre', 'comptoir-de-pierre', 'fut-en-perce',
