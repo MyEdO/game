@@ -30175,9 +30175,8 @@
         "ops": [],
         "conscience": {
           "bacle": {
-            "sans": "ordre",
-            "difficulty": "difficile",
-            "mod": -20
+            "mod": -20,
+            "ordre": "difficile"
           }
         },
         "maison": "Conscience professionnelle (AA 09 l.467) : bâcler vaut −20 à ses Tests, et à son aide d’être perdue ; au mineur, de ne rien extraire, son salaire toujours dû. L’ordre se donne à l’ouverture d’une rencontre, ou en lui payant un travail à l’interlude."
@@ -30226,7 +30225,6 @@
         "ops": [],
         "conscience": {
           "bacle": {
-            "sans": "presence",
             "mod": -20
           }
         },
@@ -30254,7 +30252,6 @@
         "ops": [],
         "conscience": {
           "bacle": {
-            "sans": "presence",
             "mod": -20
           }
         },

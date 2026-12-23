@@ -698,9 +698,9 @@ function travaillerSelonSaConscience(get: Get, set: Set, meta: CascadeStepMeta, 
   const conscience = conscienceDe(rangee, cat);
   const bacle = conscience?.bacle;
   get().ecrireAuJournal([dite, ...(conscience?.absent ? [entreeDeDonnee({ category: 'careers', id: carriereDeLEmploye(travail).id }, { nature: 'employeDisparu' })] : [])]);
-  if (bacle?.sans === 'ordre') {
+  if (bacle?.ordre) {
     openRoll(get, set, {
-      side: { actorId: garanti(meta.flowPorteur?.heroId, travail.type, 'employeur') }, actionLabel: t('gages.ordre', { name: nom }), test: COMMANDEMENT, difficulty: bacle.difficulty,
+      side: { actorId: garanti(meta.flowPorteur?.heroId, travail.type, 'employeur') }, actionLabel: t('gages.ordre', { name: nom }), test: COMMANDEMENT, difficulty: bacle.ordre,
       stake: combatStakeRef('travail-bacle', undefined, cat),
     }, ORDRE_A_L_EXECUTANT, { ...meta, malus: bacle.mod });
   } else if (!conscience?.absent) faireLeTravailPaye(get, set, meta, travail.type === 'seFaireAider' ? undefined : bacle?.mod);

@@ -188,6 +188,7 @@ function assembler() {
     restFlow.clotures,
     rituelFlow.clotures,
     seaVoyageFlow.clotures,
+    sites.clotures,
     testsDeScene.clotures,
     tourDeCampagne.clotures,
     travailDesCompagnies.clotures,

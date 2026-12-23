@@ -1790,6 +1790,8 @@ export type Cloture =
   /** Ce que le véhicule du cocher `cocher` et ses passagers deviennent dans la poursuite, après les dés de son Problème
    *  (`poursuiteComplexe.ts`). EDOC 07 l.266-286 */
   | { verbe: 'suivreLAttelage'; cocher: string }
+  /** La fin d'une fouille après les dés de son butin (`sites.ts`). Lustria 84 l.44-51 */
+  | ({ verbe: 'finirLaFouille' } & import('./sites').FouilleAFinir)
   /** L'événement de port dont l'heure est venue (`seaVoyageFlow.jouerLEvenementDePort`). MDG 15 l.129 */
   | ({ verbe: 'evenementDePort' } & EvenementDePort)
   /** Suite d'un événement à liaison d'équipage (`seaVoyageFlow.jouerLEvenementDePort`), jouée après le retrait des

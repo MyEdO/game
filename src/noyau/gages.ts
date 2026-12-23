@@ -135,11 +135,11 @@ const travailEnRencontre: CombatHook = {
       if (!bacle || !place) continue;
       const employeur = employeurEnRencontre(get(), battle, compagnieDeLaPlace(get(), place));
       if (!employeur) bacler(get, set, h.id);
-      else if (bacle.sans === 'ordre') {
+      else if (bacle.ordre) {
         const ordre = t('gages.ordre', { name: nomDe(h) });
         const etape = monoStep({
           id: idDansLaSequence(get, ORDRE_A_L_ENGAGE, 'test'), kind: ORDRE_A_L_ENGAGE, label: composeRollLabel(employeur, ordre, COMMANDEMENT, cat), actor: employeur,
-          difficulty: bacle.difficulty, ligne: { test: COMMANDEMENT, whenHolds: conditionsTenues(get()) }, stake: combatStakeRef('travail-bacle', undefined, cat), meta: { choiceTargetId: h.id },
+          difficulty: bacle.ordre, ligne: { test: COMMANDEMENT, whenHolds: conditionsTenues(get()) }, stake: combatStakeRef('travail-bacle', undefined, cat), meta: { choiceTargetId: h.id },
         }, cat);
         if (etape) ouvrirLEtape(get, set, etape, ordre);
       }
