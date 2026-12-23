@@ -2,7 +2,7 @@
    héros, que le socle serré tait, le récit et l'épreuve en pièces, le carton sur un écran étroit. */
 .socle-compagnie .rang-heros.serre .ligne-etat { display: none; }
 .recit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 15.5px; line-height: 21px; }
-.recit.defaite p:first-child { color: var(--sang); }
+.recit.defaite p:first-child { color: var(--encre-rouge); }
 /* l'épreuve en pièces : le Test et son sceau, le touché et sa jauge, la bourse ; dessous, ce qu'il advient */
 .recit.epreuve { gap: 10px; }
 .pieces-epreuve { display: flex; gap: 10px; align-items: stretch; }
@@ -14,7 +14,7 @@
 .piece-epreuve .nom-propre { font-size: 21px; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 2px; margin: -4px -2px; }
 .piece-epreuve .issue { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .piece-epreuve .issue .etiquette { height: 24px; padding: 0 11px; font-size: 15px; }
-.piece-epreuve.reussi .issue .etiquette { border-color: var(--vert-sombre); background: linear-gradient(180deg, var(--vert-clair), var(--vert)); }
+.piece-epreuve.reussi .issue .etiquette { border-color: var(--encre-verte-4); background: linear-gradient(180deg, var(--vert-clair), var(--vert)); }
 .piece-epreuve .difficulte { font-size: 15px; color: var(--encre-2); }
 .piece-epreuve .marque-dr { flex: none; display: grid; justify-items: center; gap: 3px; }
 .piece-epreuve .marque-dr .rub { font-size: 13px; line-height: 14px; }
@@ -22,7 +22,7 @@
 .piece-epreuve.touche .dit { min-width: 128px; }
 .piece-epreuve.touche .jauge { height: 10px; }
 .piece-epreuve .reste { font-size: 15px; line-height: 20px; color: var(--encre-2); }
-.piece-epreuve .reste b { font-size: 19px; color: var(--sang); }
+.piece-epreuve .reste b { font-size: 19px; color: var(--encre-rouge); }
 .piece-epreuve.bourse { box-shadow: inset 0 0 0 2px var(--laiton), 0 2px 5px rgba(70,45,20,.25); background: rgba(201,161,74,.26); }
 .piece-epreuve .somme { display: flex; align-items: baseline; gap: 6px; font: 22px/38px "Fell SC", serif; letter-spacing: 1px; color: var(--sepia); white-space: nowrap; }
 .piece-epreuve .somme svg { align-self: center; }
@@ -53,7 +53,7 @@
 .piece-epreuve.action .difficulte { font-size: 14.5px; line-height: 18px; font-weight: 600; color: var(--encre); }
 .piece-epreuve .enjeu { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; font-size: 14px; line-height: 18px; color: var(--encre); }
 .piece-epreuve .enjeu .gain { display: inline-flex; align-items: center; gap: 4px; color: var(--sepia); }
-.piece-epreuve .enjeu .risque { font-weight: 600; color: var(--sang); }
+.piece-epreuve .enjeu .risque { font-weight: 600; color: var(--encre-rouge); }
 @media (max-width: 899px) {
   .piece-epreuve.action { flex: none; }
 }

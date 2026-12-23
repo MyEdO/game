@@ -13,15 +13,18 @@ import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVit
  * Un site d'émission = `emitCombatEvent('<trigger>'` (l'unique porte) OU, pour les événements de
  * CYCLE, la boucle `fireTriggers`/`fireTurnEdgeTriggers` interne aux modules BUS-OWNED
  * (roundHooks/turnHooks/clockHooks) — la machinerie du bus, whitelistée par la quarantaine d'import — OU, pour un
- * trigger CADENCE-AGNOSTIQUE fié aux seams HORS cycle de combat (`onOwnTestFailed` : le porteur échoue un
- * Test — combat OU scène OU entretien, MSRC 16), sa PORTE DÉDIÉE `fireTriggers(…, '<trigger>'` dans le
- * module ÉMETTEUR whitelisté (`triggeredEffects.ts` porte `fireOwnTestFailed`, l'unique point d'émission).
+ * trigger CADENCE-AGNOSTIQUE fié aux seams HORS cycle de combat (`onOwnTestPassed`, `onOwnTestFailed` : l'issue
+ * d'un Test du porteur, combat OU scène OU entretien, MSRC 16, LDB 17), sa PORTE DÉDIÉE `fireTriggers(…, '<trigger>'` dans le
+ * module ÉMETTEUR whitelisté (`triggeredEffects.ts` porte `jouerLIssueDuTest`, l'unique point d'émission).
  */
 const BUS_OWNED = ['src/noyau/combat/roundHooks.ts', 'src/noyau/combat/turnHooks.ts', 'src/noyau/clockHooks.ts'];
 // Portes DÉDIÉES hors cycle de combat : un émetteur nommé fié à un seam qui n'est pas le bus de combat
 // (pas d'`emitCombatEvent`, ils tirent aussi hors combat), mais un point d'émission RÉEL et unique.
-//  - `fireOwnTestFailed` (triggeredEffects) : seams de résolution de Test (modale joueur, cascade
+//  - `jouerLIssueDuTest` (triggeredEffects) : seams de résolution de Test (modale joueur, cascade
 //    d'entretien, jets inline) ;
+//  - `utiliserLObjetPorte` (triggeredEffects) : l'usage d'un objet, aux effets de cet objet seul
+//    (`applyTriggeredEffects(…, 'onObjetUtilise'`) ;
+//  - `jouerLeGainDeCorruption` (triggeredEffects) : le gain de Corruption, en combat comme hors combat ;
 //  - `fireWakeTriggers` (clockHooks, bus-owned) émet `onWake` pour chaque dormeur au réveil ;
 //  - `jouerLEcheance` (clockHooks) joue une échéance `onHorloge` par `applyTriggeredEffects`.
 const DEDICATED_EMITTERS = ['src/noyau/triggeredEffects.ts'];
@@ -42,7 +45,7 @@ function emittedTriggers(): Set<string> {
     for (const m of src.matchAll(/emitCombatEvent\(\s*'(\w+)'/g)) emitted.add(m[1]);
   }
   // (b) boucles de cycle bus-owned + (c) portes DÉDIÉES hors cycle : `fireTriggers(…, '<trigger>'` /
-  //     `fireTurnEdgeTriggers(…, '<trigger>'` dans un module whitelisté (bus OU émetteur dédié nommé).
+  //     `fireTurnEdgeTriggers(…, '<trigger>'` / `applyTriggeredEffects(…, '<trigger>'` dans un module whitelisté (bus OU émetteur dédié nommé).
   for (const { rel, src } of files) {
     if (!BUS_OWNED.includes(rel) && !DEDICATED_EMITTERS.includes(rel)) continue;
     for (const m of src.matchAll(/(?:fireTriggers|fireTurnEdgeTriggers|applyTriggeredEffects)\([^;)]*?'(\w+)'/g)) emitted.add(m[1]);

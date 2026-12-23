@@ -53,7 +53,7 @@
 #journal>.rub{height:34px;display:flex;justify-content:flex-end;align-items:center;gap:9px;margin-bottom:7px}
 #journal .defile{height:115px;margin:-12px -24px;padding:12px 24px}
 #journal .defile:has(p:nth-of-type(4)){clip-path:inset(9px 0 0)}
-#journal p{margin:0 0 5px;font-style:italic;font-size:14.5px;line-height:19px;color:#e6dabd}
+#journal p{margin:0 0 5px;font-style:italic;font-size:14.5px;line-height:19px;color:var(--creme-3)}
 #journal p.vieux{color:#bdb096}
 #journal p.borne-j{font-family:"Fell SC";font-style:normal;font-size:12.5px;letter-spacing:1px;color:var(--creme-2)}
 

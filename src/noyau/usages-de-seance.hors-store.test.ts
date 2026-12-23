@@ -323,6 +323,13 @@ describe('l’objet prévu (CRB 021 l.740 ; LDB 10)', () => {
     expect(refusDeLObjetPrevu(sans.getState().party[0], FLASQUE, prevoyance('5e'))).toMatchObject({ motif: 'objetPrevuSansTalent' });
   });
 
+  it('Inconscient ou mort, il ne tire rien de ses poches (LDB 16 l.113 ; #7580)', () => {
+    for (const etat of [{ dead: true }, { conditions: [{ id: 'inconscient', value: 1 }] }] as Parameters<typeof combattantDeTest>[0][]) {
+      const b = seul(prevoyance('5e'), riche(100, etat));
+      expect([tirer(b), objetsPrevusEnVue(b.getState(), 'H')!.offre.refus]).toEqual([{ motif: 'unableToAct' }, { motif: 'unableToAct' }]);
+    }
+  });
+
   it('la fiche l’offre sur le Talent', () => {
     const b = seul(prevoyance('5e'), riche(100));
     const s = b.getState();

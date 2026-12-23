@@ -85,5 +85,84 @@
         "id": "magique"
       }
     }
-  ]
+  ],
+  "seuilParDangerosite": {
+    "inoffensive": 0,
+    "inquietante": 1200,
+    "menacante": 8000,
+    "mortelle": 16000
+  },
+  "provenanceDesSeuils": {
+    "maison": "Seuils calés sur les créatures dont le livre imprime la dangerosité (ZI 13 l.319-385)."
+  },
+  "evolution": {
+    "nonConservees": [
+      {
+        "jours": 0,
+        "etat": "frais"
+      },
+      {
+        "jours": 2,
+        "etat": "faisande"
+      },
+      {
+        "jours": 5,
+        "etat": "pourri"
+      },
+      {
+        "jours": 7,
+        "etat": "perdu"
+      }
+    ],
+    "conservees": [
+      {
+        "jours": 0,
+        "etat": "conserve"
+      },
+      {
+        "jours": 6,
+        "etat": "faisande"
+      },
+      {
+        "jours": 9,
+        "etat": "pourri"
+      },
+      {
+        "jours": 12,
+        "etat": "perdu"
+      }
+    ]
+  },
+  "conservation": {
+    "materiel": [
+      "spiritueux-pinte"
+    ],
+    "tests": [
+      {
+        "id": "survie-en-exterieur",
+        "difficulty": "intermediaire",
+        "sauf": {
+          "id": "venin"
+        }
+      },
+      {
+        "id": "survie-en-exterieur",
+        "difficulty": "complexe",
+        "trait": {
+          "id": "venin"
+        }
+      },
+      {
+        "id": "metier",
+        "spec": "empoisonneur",
+        "difficulty": "intermediaire",
+        "trait": {
+          "id": "venin"
+        }
+      }
+    ]
+  },
+  "provenanceDeLaConservation": {
+    "maison": "ZI 13 l.392-394 : le livre cite le sel, la saumure ou l’alcool sans quantité ; une pinte de spiritueux conserve un point d’Encombrement de pièces. Les deux Tests sans Difficulté imprimée sont Intermédiaires."
+  }
 }

@@ -1,6 +1,7 @@
 /** Un plateau en fond plein écran, centré sur les figurines du groupe au-dessus du socle. MyEdO/game#6789 */
 import type { TerrainEnVue } from '../../src/hote/projection';
-import { figurine } from './figures';
+import { figurine, hauteurDeLaFigurine } from './figures';
+import { esc } from '../kit/kit';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from './plateau';
 
 interface MembreDuFond {
@@ -10,15 +11,20 @@ interface MembreDuFond {
   gisant: boolean;
 }
 
+/** Une figurine posée à sa `place` sur un plateau, au socle de son camp ; `id` la désigne, son `nom` se lit au survol et,
+ *  `choisi`, au-dessus d'elle. */
+export function pionPose(place: ReturnType<typeof placeDuPion>, { apparence, camp, gisant = false, choisi = false, id, nom }: {
+  apparence: Parameters<typeof figurine>[0]; camp: 'heros' | 'ennemi'; gisant?: boolean; choisi?: boolean; id?: string; nom?: string;
+}): string {
+  return `<div class="pion camp-${camp}${gisant ? ' gisant' : ''}${choisi ? ' actif' : ''}"${id === undefined ? '' : ` data-id="${esc(id)}"`}${nom === undefined ? '' : ` data-bulle="${esc(nom)}"`} style="left:${place.gauche}px;top:${place.haut}px;z-index:${place.rang};--s:${place.echelle};--haut:${hauteurDeLaFigurine(apparence) + 14}px">${figurine(apparence, camp)}${choisi && nom ? `<b class="nom-du-pion">${esc(nom)}</b>` : ''}</div>`;
+}
+
 /** Chaque membre est placé par rapport au coin de la zone jouable. */
 export function fondDeGroupe(terrain: TerrainEnVue, heros: readonly MembreDuFond[]): string {
   const plateau = dessinerLePlateau(terrain);
   const { x: x0, y: y0 } = plateau.terrain.zoneJouable;
   const places = heros.map((h) => placeDuPion(plateau, x0 + h.x, y0 + h.y, 1, 0));
-  const pions = heros.map((h, i) => {
-    const q = places[i];
-    return `<div class="pion camp-heros${h.gisant ? ' gisant' : ''}" style="left:${q.gauche}px;top:${q.haut}px;z-index:${q.rang};--s:${q.echelle}">${figurine(h.apparence, 'heros')}</div>`;
-  }).join('');
+  const pions = heros.map((h, i) => pionPose(places[i], { ...h, camp: 'heros' })).join('');
   const { x, y, largeur, hauteur } = plateau.cadrage;
   const [gx, gy] = places.length ? [places.reduce((t, q) => t + q.px, 0) / places.length, places.reduce((t, q) => t + q.py, 0) / places.length - 50 * places[0].echelle] : [x + largeur / 2, y + hauteur / 2];
   return `<div class="fond-expe" data-cadrage="${x} ${y} ${largeur} ${hauteur}" data-groupe="${gx} ${gy}" aria-hidden="true"><div class="plateau">${plateau.svg}<div class="pions">${pions}</div></div></div>`;

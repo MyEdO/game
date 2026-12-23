@@ -68,12 +68,12 @@ const PROFILS_DE_LA_VILLE: ProfilsDeCompagnie = {
  *  brigands, les gobelins de la Mort Rampante, la harde ; la garnison d'un seigneur ou de l'armée, de six, huit ou douze
  *  soldats là où le livre en compte deux cents au plus, trois à quatre cents, ou mille (BI, « La province d'Ubersreik », table
  *  des garnisons) ; les veneurs du graf Steirlich, qui chassent les bandits sur ses terres (BI, « Les Duchés de Grauwerk et
- *  de Karstadt »). Valeur d'adaptation MyEdO/game#7553 */
+ *  de Karstadt ») ; un bélier au régiment et à la forte garnison. Valeur d'adaptation MyEdO/game#7553, MyEdO/game#7632 */
 const PROFILS_DU_DUCHE: ProfilsDeCompagnie = {
   'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier'), PORTEE.route),
   garnison: profil(GARDIEN, recrues(6, 'soldat'), PORTEE.fief),
-  'forte-garnison': profil(GARDIEN, recrues(8, 'soldat'), PORTEE.fief),
-  regiment: profil(GARDIEN, recrues(12, 'soldat'), PORTEE.fief),
+  'forte-garnison': { ...profil(GARDIEN, recrues(8, 'soldat'), PORTEE.fief), engins: ['belier-ade2'] },
+  regiment: { ...profil(GARDIEN, recrues(12, 'soldat'), PORTEE.fief), engins: ['belier-ade2'] },
   veneurs: profil(CHASSEUR, [...recrues(3, 'garde-chasse'), ...recrues(2, 'soldat')], PORTEE.route),
   brigands: profil(BRIGAND, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')], PORTEE.route),
   gobelins: profil(CHASSEUR, creatures(6, 'gobelin-des-forets'), PORTEE.route),

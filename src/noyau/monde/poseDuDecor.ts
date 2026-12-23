@@ -59,14 +59,18 @@ export function portePar(scene: SceneDuVolume, e: SceneEntity, id: string): bool
   return false;
 }
 
-/** Le sol (m) de l'étage `ent.z` de la maison où tombe l'ancre de `ent`, quand la scène n'a pas de couche à ce rang ;
- *  `undefined` s'il a une couche, ou si aucune maison n'a cet étage là. */
+/** Le sol (m) de l'étage `ent.z` de la maison où tombe l'ancre de `ent`, ou de la cave de son bâtiment au rang −1, quand
+ *  la scène n'a pas de couche à ce rang ; `undefined` s'il a une couche, ou si aucune maison n'a cet étage là. */
 export function solDEtage(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   const z = ent.z ?? 0;
-  if (z <= 0 || !scene.emprises?.length || scene.layers.some((l) => l.z === z)) return undefined;
+  if (z === 0 || !scene.emprises?.length || scene.layers.some((l) => l.z === z)) return undefined;
   const ancre = ancreDuDecor(ent, sceneMetresPerTile(scene), cat);
-  for (const { batisseur, contour } of scene.emprises)
-    if (batisseur?.type === 'maisonMarchande' && z < batisseur.floors && dansLeContour(ancre, contour)) return z * batisseur.story;
+  for (const { id, batisseur, contour } of scene.emprises) {
+    if (batisseur?.type !== 'maisonMarchande' || z >= batisseur.floors || !dansLeContour(ancre, contour)) continue;
+    if (z > 0) return z * batisseur.story;
+    const cave = scene.batiments?.find((b) => b.emprises.includes(id))?.caveM;
+    if (z === -1 && cave) return -cave;
+  }
   return undefined;
 }
 

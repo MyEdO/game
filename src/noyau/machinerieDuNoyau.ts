@@ -78,7 +78,7 @@ export interface MachinerieDuNoyau {
   /** Enregistre la scène construite `scene` et y fait entrer le groupe en gardant le monde (`quitterLaScene`), la met à
    *  l'écran (`screen: 'campaign'`), puis lance le combat direct `combat` s'il est donné (`lancerLeCombat`) : le pont
    *  d'un combat en mer et l'entrée de la porte de l'hôte (`entrerDansLaSceneConstruite`). */
-  entrerDansLaScene: (scene: Scene, combat?: Parameters<MachinerieDuNoyau['lancerLeCombat']>) => void;
+  entrerDansLaScene: (scene: Scene, combat?: Parameters<MachinerieDuNoyau['lancerLeCombat']>, entree?: string) => void;
   /** Ouvre un interlude de N semaines (Effet d'éditeur `interlude` ou appel direct). */
   ouvrirLInterlude: (weeks?: number) => void;
   /** « Dormir / Se reposer N jours » (hors combat) : repos de `days` journée(s) — retire l'Exténué,
@@ -102,7 +102,7 @@ export interface MachinerieDuNoyau {
   /** Passe de la phase pré-bataille (Discours/Planification) aux Rounds de bataille. */
   engagerLaBataille: () => void;
   /** Test Étendu SÉQUENTIEL (LDB 12) : ouvre le flux (ex. crocheter DR 5) ; un Round à la fois. */
-  ouvrirLeTestEtendu: (opts: Omit<CibleMesuree, 'forcee' | 'drDAvantage'> & { actorId: IdDeCombattant; label: string; skillLabel: string; skill?: PendingExtendedTest['skill']; characteristic?: CharKey; drCible: number; tentativesMax?: number; flag?: string; support?: SupportDetail; aidants?: PendingExtendedTest['aidants']; candidats?: CandidatDuTest[]; outcome?: PendingExtendedTest['outcome']; stake?: StakeRef; suite?: Flow }) => void;
+  ouvrirLeTestEtendu: (opts: Omit<CibleMesuree, 'forcee' | 'drDAvantage'> & { actorId: IdDeCombattant; label: string; skillLabel: string; skill?: PendingExtendedTest['skill']; characteristic?: CharKey; drCible: number; tentativesMax?: number; flag?: string; support?: SupportDetail; aidants?: PendingExtendedTest['aidants']; candidats?: CandidatDuTest[]; outcome?: PendingExtendedTest['outcome']; minutesParRound?: number; stake?: StakeRef; suite?: Flow }) => void;
   /** Enfoncer une porte à PLUSIEURS (EDO Appendice 2) : ouvre le flux (objet BE/B) ; chacun frappe. */
   enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[]; flag?: string; suite?: Flow }) => void;
   orienterLesCombattants: () => void;

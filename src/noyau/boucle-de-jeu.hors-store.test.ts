@@ -412,7 +412,7 @@ describe('Boucle de jeu (store)', () => {
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.kind === 'heros')!;
     h.wounds.current = 10;
-    applyOups(banc.getState, banc.setState, h, h.weapons[0], 'oups');
+    applyOups(banc.getState, banc.setState, h, h.weapons[0], { tableau: 'oups', jetDuTest: 33 });
     jouerLaMaladresse(banc.getState, 11);
     const after = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
     expect(after.wounds.current).toBe(9); // -1, ignore BE+PA
@@ -428,7 +428,7 @@ describe('Boucle de jeu (store)', () => {
     banc.abandonner();
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.kind === 'heros')!;
-    applyOups(banc.getState, banc.setState, h, h.weapons[0], 'oups');
+    applyOups(banc.getState, banc.setState, h, h.weapons[0], { tableau: 'oups', jetDuTest: 33 });
     jouerLaMaladresse(banc.getState, 85);
     draineCascade(banc.getState);
     const after = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
@@ -493,7 +493,7 @@ describe('Boucle de jeu (store)', () => {
     const cur = st.pendingCascade?.participants[st.pendingCascade!.cursor];
     expect(cur?.kind).toBe('jetDeMaladresse');
     expect(cur?.actorId).toBe(h.id);
-    expect(cur?.casse?.reprise).toMatchObject({ mode: 'oups', actorId: h.id, maladresse: 'oups' });
+    expect(cur?.casse?.reprise).toMatchObject({ mode: 'oups', actorId: h.id, maladresse: { tableau: 'oups' } });
     // Identité de l'étape poussée = compteur `seq` de la séquence (#1508) : une fixture sans `seq` donne `…-undefined`.
     expect(cur?.id).toBe(`casse-${h.id}-tirage-1`);
     expect(st.pendingCascade!.seq).toBe(2);
@@ -575,7 +575,7 @@ describe('Boucle de jeu (store)', () => {
     const witem = h.items!.find((i) => (i.kind === 'melee' || i.kind === 'distance') && h.weapons.some((w) => w.uid === i.uid))!;
     const weapon = h.weapons.find((w) => w.uid === witem.uid) ?? h.weapons[0];
     // (1) Maladresse 21-40 → 1 Dégât d'arme, écrit sur l'ItemInstance source.
-    applyOups(banc.getState, banc.setState, h, weapon, 'oups');
+    applyOups(banc.getState, banc.setState, h, weapon, { tableau: 'oups', jetDuTest: 33 });
     jouerLaMaladresse(banc.getState, 25);
     const hMid = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
     expect(hMid.items!.find((i) => i.label === witem.label)!.damageTaken).toBe(1);

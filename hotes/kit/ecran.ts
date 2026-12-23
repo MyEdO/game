@@ -54,13 +54,15 @@ export const CADRES = {
   /* la gestion et l'ouverture */
   fermer: [1214, 18, 44, 44], 'colonne-gestion': [24, 136, 372, 560], registre: [420, 60, 674, 636], 'avis-du-registre': [420, 12, 674, 42], signets: [1096, 66, 176, 626],
   affaire: [420, 76, 836, 620], emplacements: [24, 196, 1232, 286], avis: [28, 520, 371, 28],
-  'feuillets-de-seance': [24, 136, 1232, 348], 'groupe-de-seance': [24, 604, 1072, 92], campagnes: [956, 76, 300, 468], salle: [420, 116, 520, 330],
+  campagnes: [956, 76, 300, 468], salle: [420, 116, 520, 330],
   tablee: [412, 136, 428, 560], 'volet-droit': [856, 76, 400, 620],
-  'titre-libre': [84, 32, 980, 182], entrees: [88, 236, 330, 460], outils: [772, 623, 484, 75], 'seance-du-chapitre': [24, 509, 1072, 203],
+  'titre-libre': [84, 32, 980, 182], entrees: [88, 236, 330, 460], outils: [772, 623, 484, 75],
   /* la consultation : la barre, la liste, la fiche ; l'Index posé par-dessus la liste et la fiche */
   'barre-du-compendium': [16, 8, 1248, 44], 'liste-du-compendium': [16, 60, 300, 644], 'fiche-du-compendium': [328, 60, 936, 644], 'index-du-compendium': [16, 60, 1248, 644],
   /* l'outil d'édition */
   'barre-d-outils': [12, 10, 1256, 66], volets: [12, 92, 240, 616], plan: [264, 84, 692, 576], pied: [264, 672, 692, 36], inspecteur: [968, 84, 300, 624],
+  /* l'atelier, sous sa `barre-d-outils` : la liste ou les réglages, la chose ouverte */
+  'atelier-gauche': [12, 92, 492, 616], 'atelier-droite': [520, 92, 748, 616],
 } satisfies Record<string, Rect>;
 /** Les places d'un écran à surface (`.ecran-a-surface`), où une carte prend tout l'écran sous ses pièces : à côté du
  *  cartouche et du socle de `CADRES`, les ronds qui ouvrent, le panneau à droite, l'appel au-dessus du coin du socle, la
@@ -296,6 +298,11 @@ export function fondDeCarton(o: FondDeCarton): string {
     + ici('texte', o.texte) + ici('gestes', `<div class="gestes">${o.gestes}</div>`);
 }
 
+/** Le menu ⋮ : les gestes secondaires `gestes` (des plaques) sous un bouton que `nom` nomme, ouverts au clic et au clavier ;
+ *  `installerLesMenus` (`pose.ts`) les ferme. */
+export const menuDeGestes = (nom: string, gestes: string): string =>
+  `<details class="menu-de-gestes" data-primitive="menuDeGestes"><summary class="bouton-rond laiton moyen" aria-label="${nom}" data-bulle="${nom}"><div><b>⋮</b></div></summary>${cadre(gestes, { fond: 'parchemin', ferre: false })}</details>`;
+
 /** Le socle au pied de l'écran : ses `cartes`, déjà rendues (`carte`), en rangée ; `consigne` : l'écran attend qu'on y
  *  choisisse, et le dit sur son ruban ; `vide` : ce qu'il dit sans carte. */
 interface Socle { cartes: string[]; consigne?: string; vide?: string }
@@ -331,15 +338,21 @@ export const echelleDeLaScene = (hauteur: number): number => (window.innerWidth 
  *  bord le plus proche, ou la centre si elle l'est, et le décor prend la place gagnée (`dispositions.md`, « Vue de
  *  référence et ancrages » ; `placeDe` de `rendu.js`) ; un autre écran garde ses cadres groupés au centre. Une pièce à
  *  `data-etire` prend en plus la hauteur et la largeur que la vue gagne sur 1280 × 720. Sous 900 px de large, les
- *  cadres s'empilent. */
+ *  cadres s'empilent. Un outil (`data-echelle="reelle"`) garde l'échelle 1 : ses cadres étendus prennent ou rendent ce
+ *  que la vue a de plus ou de moins que 1280 × 720. */
 export function ajusterLaScene(hauteur: number): void {
   const k = echelleDeLaScene(hauteur);
-  document.querySelectorAll<HTMLElement>('.scene-fixe').forEach((s) => ajuster(s, k));
+  const scenes = [...document.querySelectorAll<HTMLElement>('.scene-fixe')];
+  scenes.forEach((s) => ajuster(s, aTailleReelle(s) ? 1 : k));
   // Le décor des lieux s'arrête au haut du socle (`--bas`, en pixels de l'écran).
   document.documentElement.style.setProperty('--bas', `${window.innerWidth < 900 ? 0 : Math.round((720 - CADRES.socle[1]) * k)}px`);
-  // Les survols de bois, posés hors de la scène, se lisent à son échelle (`--echelle`).
-  document.documentElement.style.setProperty('--echelle', String(k));
+  // Les survols de bois, posés hors de la scène, se lisent à l'échelle de celle qu'on voit (`--echelle`).
+  const vue = scenes.find((s) => !s.closest('[hidden]'));
+  document.documentElement.style.setProperty('--echelle', String(vue && aTailleReelle(vue) ? 1 : k));
 }
+
+/** La scène `s` d'un outil, qui garde la taille réelle de son texte : la vue entière fait son cadre. */
+const aTailleReelle = (s: HTMLElement): boolean => !!s.closest('[data-echelle="reelle"]');
 
 function ajuster(s: HTMLElement, k: number): void {
   if (window.innerWidth < 900) return void Object.assign(s.style, { transform: '', width: '', height: '' });

@@ -1672,6 +1672,25 @@ describe('l’assaut d’un lieu clos (MyEdO/game#7566)', () => {
       expect(visee(true, 'waaagh', ['l1']), `${but} : clos, sans seuil`).toBe(D);
     }
   });
+
+  it('une machine de siège que ses hommes servent lui ouvre le lieu clos à force égale ; sans la moitié de l’équipe, non (MyEdO/game#7632)', () => {
+    const sage = auxButs({ conquerir: 1 }, 12);
+    const profils = jeuAuxProfils({ sage: { ...sage, ordres: { ...sage.ordres!, rapportMin: 2 / 3 } } });
+    const visee = (hommes: number) => {
+      const o = lancerALEnceinte(undefined, profils);
+      try {
+        for (let i = 0; i < hommes; i++) poser(o, `Garde ${i}`, `g${i}`, D, GUILDE, false);
+        const membres = Array.from({ length: hommes }, (_, i) => `l${i}`);
+        const c = poserSous(o, 'Ligue', membres, E, LIGUE, 'sage');
+        const sans = choixDeLIA(o, c).motif?.cible.lieu;
+        o.partie.etat().ajouterLaPossession({ nature: 'engin', trappingId: 'belier-ade2', ownerId: 'l0', location: { kind: 'avec-son-proprietaire' }, items: [] });
+        return [sans, choixDeLIA(o, c).motif?.cible.lieu].map((l) => l === D);
+      } finally {
+        o.partie.fermer();
+      }
+    };
+    expect([visee(2), visee(3)]).toEqual([[false, false], [false, true]]);
+  });
 });
 
 describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
@@ -2958,7 +2977,7 @@ const carteDeLAmbition = (ambitionId: string | undefined, profil = 'conquerants'
   })),
 });
 /** L'Ambition de groupe `id`, à long terme, à ses étapes `etapes`. */
-const deGroupe = (id: string, etapes: Ambition['etapes']): Ambition => ({ id, titre: `Ambition ${id}`, desc: `Ambition ${id}.`, groupe: 'ambitionLongue', etapes });
+const deGroupe = (id: string, etapes: Ambition['etapes']): Ambition => ({ id, titre: `Ambition ${id}`, desc: `Ambition ${id}.`, sorte: { id: 'ambition-de-groupe-longue' }, etapes });
 /** Une étape `id` qui ne se solde pas, à la conduite `conduite`. */
 const etape = (id: string, conduite?: Ambition['etapes'][number]['conduite']): Ambition['etapes'][number] =>
   ({ id, desc: `Étape ${id}.`, quand: { kind: 'flag', expr: 'jamais' }, ...(conduite ? { conduite } : {}) });
@@ -2983,7 +3002,7 @@ describe('l’Ambition de groupe d’une compagnie de l’IA fixe son but (MyEdO
 
   it('l’ouverture refuse une Ambition de départ inconnue, personnelle, ou donnée sous un profil sans ordres', () => {
     const { ordres: _ordres, ...sansOrdres } = CONQUERANTS;
-    const personnelle: Ambition = { id: 'perso', titre: 'Ambition perso', desc: 'Ambition perso.', etapes: [etape('perso-1')] };
+    const personnelle: Ambition = { id: 'perso', titre: 'Ambition perso', desc: 'Ambition perso.', sorte: { id: 'ambition-longue' }, etapes: [etape('perso-1')] };
     const groupe = deGroupe('groupe', [etape('groupe-1', { but: 'explorer' })]);
     const refus = (motif: string, ambition: string) => ({ motif, lieu: 'Lieu 4', compagnie: 'Ligue 1', ambition });
     for (const [carteDuCas, attendu, jeuOuvert] of [

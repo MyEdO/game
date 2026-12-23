@@ -26,6 +26,8 @@ export type DefZod = {
   rest?: unknown;
   keyType?: unknown;
   valueType?: unknown;
+  /** D'un record de `z.partialRecord`. */
+  partial?: boolean;
   checks?: readonly unknown[];
   /** Champ discriminant d'une `z.discriminatedUnion`. */
   discriminator?: string;

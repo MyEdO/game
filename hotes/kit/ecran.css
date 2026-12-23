@@ -77,12 +77,31 @@
 .socle-compagnie.a-choisir { box-shadow: 0 0 0 2px var(--laiton), 0 0 22px var(--halo-vif); }
 .socle-compagnie.a-choisir > .ruban { font-size: 17px; }
 
+/* le menu ⋮ (`menuDeGestes`) : son bouton est un rond, ses gestes une pile dans un cadre, au-dessus de tout l'écran */
+.menu-de-gestes { position: relative; flex: none; }
+.menu-de-gestes > summary { display: block; list-style: none; }
+.menu-de-gestes > summary::-webkit-details-marker { display: none; }
+.menu-de-gestes > .cadre { position: absolute; z-index: 35; right: 0; top: calc(100% + 6px); width: 270px; max-width: calc(100vw - 48px); }
+.menu-de-gestes > .cadre > .fond { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+.menu-de-gestes .choix { justify-content: space-between; padding: 7px 10px 8px; }
+
 /* Les deux barres du gabarit d'édition laissent le centre du plateau au pointeur ; la barre d'outils tient sur sa
    hauteur, sans défiler. */
 .edition .place-cadre > .edition-barre-d-outils > .fond { padding: 3px 55px 3px 6px; overflow: visible; }
 .edition:not(.edition-complete) .edition-barre-d-outils .gestes { gap: 5px; }
 .edition:not(.edition-complete) .edition-barre-d-outils .plaque { height: 36px; min-height: 36px; }
 .edition:not(.edition-complete) .edition-barre-d-outils .plaque > div { font-size: 13px; letter-spacing: .3px; padding: 0 7px; }
+/* le placement d'une rencontre : son nom et son terrain en tête, « Terminé » au bout ; l'inspecteur à la hauteur du
+   personnage choisi, sous son nom */
+.edition:not(.edition-complete) .edition-barre-d-outils > .fond { padding-right: 6px; }
+.edition:not(.edition-complete) .edition-barre-d-outils .gestes { width: 100%; align-items: center; }
+.edition:not(.edition-complete) .edition-barre-d-outils .glose { margin: 0 12px 0 6px; color: var(--creme-2); }
+.edition:not(.edition-complete) .edition-barre-d-outils [data-id="rencontre"] .glose { margin-right: 0; font: 600 20px/26px "Grenze Gotisch", serif; color: var(--ivoire); }
+.edition:not(.edition-complete) .edition-barre-d-outils [data-id="terminer"] { margin-left: auto; }
+.edition:not(.edition-complete) .place-cadre:has(> .edition-inspecteur) { height: auto !important; }
+.edition:not(.edition-complete) .edition-inspecteur > .ruban { display: none; }
+.edition:not(.edition-complete) .edition-inspecteur [data-id="pion"] .glose { margin: 0 0 6px; font: 600 20px/26px "Grenze Gotisch", serif; color: var(--encre); }
+.edition:not(.edition-complete) .place-cadre:has(> .edition-pied) { pointer-events: none; }
 .edition .place-cadre > .edition-pied { padding-block: 4px; }
 .edition .place-cadre > .edition-pied > .fond { padding: 2px 9px; }
 .edition .edition-pied .glose { margin: 0; line-height: 21px; }
@@ -94,11 +113,17 @@
 .edition .place-cadre .champ { min-width: 0; max-width: 100%; }
 .edition .place-cadre :is(input, textarea, select) { box-sizing: border-box; max-width: 100%; }
 @media (max-width: 899px) {
-  .edition .surface-de-l-ecran { bottom: 52%; }
-  .edition .ecran-plein.lieu { top: 48%; pointer-events: auto; background: var(--chene-nuit); overscroll-behavior: contain; }
+  .edition-complete .surface-de-l-ecran { bottom: 52%; }
+  .edition-complete .ecran-plein.lieu { top: 48%; pointer-events: auto; background: var(--chene-nuit); overscroll-behavior: contain; }
   .edition .place-cadre > .edition-barre-d-outils > .fond { padding-right: 6px; }
   .edition:not(.edition-complete) .edition-barre-d-outils .plaque { max-width: 100%; height: auto; }
-  .edition:not(.edition-complete) .edition-barre-d-outils .plaque > div { white-space: normal; min-height: 32px; }
+  .edition:not(.edition-complete) .edition-barre-d-outils .plaque > div { white-space: normal; min-height: 40px; }
+  .edition:not(.edition-complete) .edition-inspecteur button.plaque > div { min-height: 40px; }
+  .edition:not(.edition-complete) .ecran-plein.lieu { overflow: hidden; }
+  .edition:not(.edition-complete) .scene-fixe { display: flex; flex-direction: column; height: 100% !important; box-sizing: border-box; padding: 8px 0; }
+  .edition:not(.edition-complete) .place-cadre { margin: 0 8px 8px; }
+  .edition:not(.edition-complete) .place-cadre:has(> .edition-pied) { margin-top: auto; }
+  .edition:not(.edition-complete) .edition-barre-d-outils [data-id="terrain"] { flex: 1 0 45%; }
 }
 
 /* Le plan de travail de campagne laisse le dessin vivant sous le cadre et les commandes de couche. */

@@ -4,6 +4,10 @@
  * échoue et RIEN n'est écrit. Une entrée inline hors table est NOMMÉE (`restantes`), jamais touchée ;
  * une entrée adressée n'a plus de `desc` : IDEMPOTENT.
  *
+ * Un nœud IMBRIQUÉ se vise par la clé `<id de l'entrée>.<liste>.<id du nœud>` : `criticals-ldb-tete.entries.coup-a-l-il`.
+ * Une variante, sans `id`, se nomme par la règle de sa garde (`when.rule`) : `fuite.variants.combat-aa-avantage-groupe`.
+ * Il porte sa propre `source`.
+ *
  * FORMATAGE PRÉSERVÉ : réécriture TEXTUELLE ancrée sur le couple `"desc": <chaîne JSON>` exact de l'entrée
  * (`remplacerAncre`) ; le compte TEXTUEL est confronté au compte STRUCTUREL.
  */
@@ -24,6 +28,13 @@ import {
 } from '../../../src/data/schemas/source/decoupe.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+
+/** Une entrée et les nœuds de ses listes que la table vise, chacun sous sa clé. */
+function noeudsVises(entree, id, adresses) {
+  const imbriques = Object.entries(entree ?? {}).filter(([, liste]) => Array.isArray(liste)).flatMap(([nom, liste]) =>
+    liste.map((noeud) => [`${id}.${nom}.${noeud?.id ?? noeud?.when?.rule}`, noeud]));
+  return [[id, entree], ...imbriques.filter(([cle]) => Object.hasOwn(adresses, cle))];
+}
 
 /**
  * Migre le TEXTE d'un document (tableau d'entrées) par la table `adresses` ; sur panne, le texte rendu est
@@ -46,8 +57,8 @@ export function migrerParAdressesFigees(brut, adresses, fichier, lecteur = LECTE
   const data = JSON.parse(brut);
   if (!Array.isArray(data)) return { texte: brut, gestes: [], restantes, echecs: [`${fichier} n'est pas un tableau d'entrées`] };
 
-  for (const [i, entree] of data.entries()) {
-    const id = typeof entree?.id === 'string' ? entree.id : `[${i}]`;
+  const noeuds = data.flatMap((entree, i) => noeudsVises(entree, typeof entree?.id === 'string' ? entree.id : `[${i}]`, adresses));
+  for (const [id, entree] of noeuds) {
     const ou = `${fichier} ${id}`;
     const aDesc = typeof entree?.desc === 'string' && entree.desc.length > 0;
     if (!aDesc) continue;
@@ -65,7 +76,7 @@ export function migrerParAdressesFigees(brut, adresses, fichier, lecteur = LECTE
       echecs.push(`${ou} : ${livre ? `livre sans extraction FR (${livre})` : 'sans `source.book`'}`);
       continue;
     }
-    const preuve = preuveDe(entree, cible, lecteur);
+    const preuve = preuveDe({ ...entree, id }, cible, lecteur);
     if (preuve.erreur) {
       echecs.push(`${fichier} ${preuve.erreur}`);
       continue;

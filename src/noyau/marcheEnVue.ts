@@ -98,8 +98,6 @@ export interface MarcheEnVue {
   cargaison: (PorteurEnVue & { lots: LotEnVue[] })[];
 }
 
-/** Un prix noté en CO. */
-
 /** Le choix `axe` du marché `fenetre`, à la valeur `valeur`. */
 const choix = (fenetre: FenetreDuMarche, axe: AxeDe<FenetreDuMarche>, valeur: string): GesteDuNoyau => ({ verbe: VERBE_DE_CHOIX, args: [fenetre, axe, valeur] });
 

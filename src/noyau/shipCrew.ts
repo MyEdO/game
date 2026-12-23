@@ -68,6 +68,7 @@ import {
   reglerLesJauges,
   varier,
   type Jauge,
+  jaugesDuPorteur,
 } from '../engine/jauges';
 import { faitDuDeplacement, faitsDuRecalcul } from '../engine/faitsDeJauge';
 import { drDuTypeDeTest, hullNavalTraits, navalTestTypeDR } from '../engine/navalTraits';
@@ -728,7 +729,9 @@ export function tickCampaignVesselWeek(get: Get, set: SetFn, today: number, rng:
 function reglerLesAutresJauges(get: Get, set: SetFn, today: number, rng: RNG): EntreeDuJournal[] {
   const { vessel, catalogue } = get();
   if (!vessel) return [];
-  const { portees, recalculs } = reglerLesJauges('navire', vessel.jauges, today * MINUTES_PER_DAY, rng, catalogue, jaugeDuMoral(catalogue).id);
+  const { portees, recalculs } = reglerLesJauges(
+    jaugesDuPorteur('navire', catalogue).filter((j) => j.id !== jaugeDuMoral(catalogue).id), vessel.jauges, today * MINUTES_PER_DAY, rng, catalogue,
+  );
   if (!recalculs.length) return [];
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de campagne');
   set({ vessel: { ...vessel, jauges: portees } });

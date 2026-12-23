@@ -511,9 +511,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           return;
         }
         const o = { avis: message, decor: dessins.paysage(PAYSAGE_DU_SOIR) };
-        const seance = monterLeGabarit('chapitre', v.zones, dessins, o) || (disposition === 'finDeSeance' ? monterLeGabarit('seance', v.zones, dessins, o) : '');
-        if (seance) {
-          vue.innerHTML = seance;
+        const auChapitre = monterLeGabarit('chapitre', v.zones, dessins, o);
+        if (auChapitre) {
+          vue.innerHTML = auChapitre;
           return poserLEcranPlein();
         }
         const auChevet = v.etape ? '' : monterLeGabarit('soins', v.zones, dessins, { ...o, decor: v.zones['soins.praticien']?.length ? decorDuCabinet() : decorDuLieu?.innerHTML || o.decor, auJet: soinAuJet, duJet: v.duJet });

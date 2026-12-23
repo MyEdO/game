@@ -236,4 +236,4 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 .camp-du-jet :is(.nom-propre, .lecture-du-jet > .rub) { white-space: normal; }
 .camp-du-jet .des-du-jet { display: flex; gap: 4px; align-items: center; font-size: 18px; }
 .camp-du-jet .issue-du-jet { font-weight: bold; }
-.camp-du-jet[data-ton="echec"] .issue-du-jet { color: var(--sang); }
+.camp-du-jet[data-ton="echec"] .issue-du-jet { color: var(--encre-rouge); }

@@ -23,7 +23,7 @@
 .affiche-de-campagne>.clou{top:8px;left:14px}
 .affiche-de-campagne>.clou+.clou{left:auto;right:14px}
 .affiche-de-campagne>.sur{font-size:11px;letter-spacing:1px;color:var(--cire-encre);white-space:nowrap;margin-bottom:2px}
-.affiche-de-campagne>.chapitre{font-size:12.5px;color:#3a2a18;white-space:nowrap}
+.affiche-de-campagne>.chapitre{font-size:12.5px;color:var(--encre-5);white-space:nowrap}
 .affiche-de-campagne>.filet{margin:7px 30px 6px}
 .affiche-de-campagne>p{margin:0 0 10px;font-style:italic;font-size:13px;line-height:17px;color:var(--encre);text-align:left}
 .affiche-de-campagne>.plaque{width:max-content;min-width:150px;max-width:100%;margin:0 auto}
