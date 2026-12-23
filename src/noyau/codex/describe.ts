@@ -18,7 +18,7 @@ import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles'
 import { statName } from '../../engine/statEntry';
 import { enteteDEffetDeclenche } from './triggerLabels';
 import { t } from '../../i18n';
-import { humanizeFlowSentence, humanizeOp, humanizeCondition, dureeDeLaFeuille, libelleDuCout, flowMuet } from './humanize';
+import { humanizeFlowSentence, humanizeOp, humanizeCondition, dureeDeLaFeuille, libelleDuCout, flowMuet, precisionsDuJet } from './humanize';
 
 /** Octrois de carrière (`grantCareerSkill`/`grantCareerTalent`) — affichés à part (cross-réf cliquable),
  *  jamais comme « modificateur continu ». Filtrés ici pour ne pas doublonner avec `careerGrantSection`. */
@@ -52,7 +52,7 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
       return f.sinon ? `${base}${t('codex.tech.sinon', { sinon: flowSummary(f.sinon, etats, cat) })}` : base;
     }
     case 'test': {
-      const sujet = testSkillLabel(f.test, cat) ?? '';
+      const sujet = `${testSkillLabel(f.test, cat) ?? ''}${precisionsDuJet(f.test)}`;
       const oppose = f.test.opposed ? t('codex.tech.oppose', { attaquant: f.test.opposed.attackerLabel ?? f.test.opposed.attacker }) : '';
       return t(f.test.chacun ? `codex.tech.jetChacun.${f.test.chacun}` as const : 'codex.tech.jet', { oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
     }

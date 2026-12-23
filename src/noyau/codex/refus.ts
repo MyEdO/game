@@ -89,7 +89,6 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
     case 'mouvementInsuffisant': return `refus.mouvementInsuffisant.${r.geste}`;
     case 'testSansAction': return `refus.testSansAction.${r.test}`;
     case 'aucunChemin': return r.etage === null ? 'refus.aucunChemin' : 'refus.aucunChemin.etage';
-    case 'manoeuvreFermee': return r.condition.kind === 'engaged' ? 'refus.manoeuvreFermee.engage' : 'refus.manoeuvreFermee';
     case 'choixAFaire': return `refus.choixAFaire.${r.choix}`;
     case 'creationInachevee': return `refus.creationInachevee.${r.reste}`;
     case 'competencesDEspece': return r.plus3 ? 'refus.competencesDEspece' : 'refus.competencesDEspece.a5';

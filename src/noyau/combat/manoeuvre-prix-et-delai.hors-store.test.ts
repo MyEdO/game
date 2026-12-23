@@ -161,7 +161,7 @@ describe('l’Engagement jugé au début du tour', () => {
     donner(H[0], 'trait-hargne-de-test');
     ouvrirLeTourSuivant(banc, E[0].id, H[0].id);
     setEngaged(reluDans(g, H[0]), reluDans(g, E[0]));
-    expect(hargne()).toEqual('hargne-de-test : il faut commencer son tour Engagé.');
+    expect(hargne()).toEqual('hargne-de-test s’ouvre quand le porteur a commencé son tour Engagé.');
   });
 
   it('Engagé à l’ouverture, elle reste ouverte son seul adversaire tombé, et se referme au tour d’un autre', () => {
@@ -173,7 +173,7 @@ describe('l’Engagement jugé au début du tour', () => {
     banc.setState({ battle: { ...g().battle! } });
     expect(hargne()).toEqual(null);
     ouvrirLeTourSuivant(banc, H[0].id, H[1].id);
-    expect(hargne()).toEqual(expect.stringContaining('commencer son tour'));
+    expect(hargne()).toEqual(expect.stringContaining('commencé son tour'));
   });
 
   it('de même au premier tour d’un Round, la pause qui l’ouvre n’en gardant rien', () => {
@@ -252,7 +252,7 @@ describe('le Vomissement de chaque édition', () => {
     E[1].pos = { x: 15, y: 15 };
     H[1].pos = { x: 10, y: 12 };
     ouvrirLeTourSuivant(banc, E[0].id, troll.id);
-    expect(fermeture(troll, 'vomissement')).toBe('Vomissement : il faut commencer son tour Engagé.');
+    expect(fermeture(troll, 'vomissement')).toBe('Vomissement s’ouvre quand le porteur a commencé son tour Engagé.');
     setEngaged(troll, E[0]);
     ouvrirLeTourSuivant(banc, E[0].id, troll.id);
     expect(fermeture(troll, 'vomissement')).toBeNull();

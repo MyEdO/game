@@ -22,6 +22,7 @@ import { cliquerSurLeCombattant } from '../combatOrParty';
 import { humanizeRefus } from '../codex/refus';
 import { issuesDeLaManoeuvre } from '../monde/aiSpellValue';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
+import { hoverTargeting } from '../targeting';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const ops = (liste: object[], on = 'target') => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
@@ -53,6 +54,8 @@ const MANOEUVRES = {
   hasardeuse: technique('hasardeuse-de-test', { effects: effets(test({ characteristic: 'agilite', requireSL: 2 }, ops([{ op: 'ap', amount: 1, durationRounds: 1 }]), blessures(10)), 'soi') }),
   forte: figure('forte-de-test', test(AUTEUR, blessures(40), ops([etat('assourdi')], 'caster'))),
   faible: figure('faible-de-test', test({ ...AUTEUR, requireSL: 6 }, ops([etat('assourdi')]))),
+  sansTest: figure('sans-test-de-test', ops([etat('assourdi')])),
+  tiree: figure('tiree-de-test', ops([etat('assourdi')]), { stat: 'capacite-de-tir', defense: 'esquive' }),
   auChoix: technique('au-choix-de-test', { effects: effets({ kind: 'choix', invite: 'Payer', cout: { en: 'avantage', points: 1 }, oui: ops([{ op: 'heal', amount: 5 }]), non: ops([{ op: 'removeCondition', id: { id: 'sonne' } }]) }, 'soi') }),
 };
 poserLeDataset('maneuvers', (livre) => [...livre, ...Object.values(MANOEUVRES)] as never);
@@ -104,6 +107,17 @@ function figurer(m: { id: string }): void {
 const surSoi = (): [string, string | null][] =>
   (projeter(g(), 0, 0, { autres: 0, offres: 100, cibles: 0, gestes: 0, entites: 0 }).combat?.offres?.liste.find((o) => o.id === 'manoeuvre-sur-soi-gratuite')?.candidats ?? [])
     .map((k) => [k.nom, humanizeRefus(k.refus, g().catalogue)]);
+
+it('le réticule nomme le Test que la manœuvre jette : celui de l’auteur, celui de sa caractéristique d’attaque, ou aucun', () => {
+  const vise = (m: { id: string }) => {
+    donner(H, m);
+    g().armerLAttaque(m.id);
+    const survol = hoverTargeting(g, reluDans(g, H), reluDans(g, E));
+    return survol.kind === 'ok' ? [survol.title, survol.skill] : survol;
+  };
+  expect([MANOEUVRES.resistee, MANOEUVRES.tiree, MANOEUVRES.sansTest].map(vise))
+    .toEqual([['resistee-de-test', 'Capacité de Combat'], ['tiree-de-test', 'Projectiles'], ['sans-test-de-test', undefined]]);
+});
 
 describe('un Test à DR exigé et ses trois suites', () => {
   const SUITES: [string, number, string[]][] = [
