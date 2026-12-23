@@ -2,17 +2,20 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import {
+  adaptationDeCarriereSchema,
   echangesDeRaceSchema,
   jetDeRaceSchema,
   suffixesPatronymiquesSchema,
   tableauDeCouleurSchema,
   tableauDesYeuxSchema,
+  type AdaptationDeCarriere,
   type TableauDeCouleurDeRace,
 } from '../grammaire/documentDeRace';
 import { raffinementDeCatalogue, ref } from '../grammaire/ref';
 import { ecartsDuDeDeLaTable } from '../grammaire/valeurs';
 import { file as fichierDesYeux } from './eyes';
 import { file as fichierDesCheveux } from './hairs';
+import { memeJsonCanonique } from '../../../lib/jsonCanonique.mjs';
 
 export const file = 'races.json';
 export const famille = 'entite';
@@ -41,6 +44,22 @@ const verifierLesTableauxDeCouleur = raffinementDeCatalogue((lire) => {
   };
 });
 
+/** Chaque emplacement qu'une adaptation remplace est porté par chaque Niveau qu'elle vise. */
+const verifierLesAdaptations = raffinementDeCatalogue((lire) => {
+  const cat = lire.catalogueLu('careerLevels.json');
+  return (v, ctx) => {
+    const niveaux = new Map((cat()['careerLevels.json'] ?? []).map((n) => [n.id, n]));
+    for (const [i, race] of (v as { id: string; adaptations?: AdaptationDeCarriere[] }[]).entries())
+      for (const [j, { lignes }] of (race.adaptations ?? []).entries())
+        for (const [k, ligne] of lignes.entries())
+          for (const id of ligne.niveaux)
+            for (const champ of ['skills', 'talents', 'trappings'] as const)
+              for (const { de } of ligne[champ] ?? [])
+                if (niveaux.has(id) && !niveaux.get(id)![champ].some((ref) => memeJsonCanonique(ref, de)))
+                  ctx.addIssue({ code: 'custom', path: [i, 'adaptations', j, 'lignes', k, champ], message: `${file} › ${race.id} : « ${id} » n'a pas ${JSON.stringify(de)} à remplacer.` });
+  };
+});
+
 const champs = {
   individu: z.string().min(1),
   groupe: z.string().min(1),
@@ -57,6 +76,7 @@ const champs = {
   eyes: tableauDesYeuxSchema,
   hairs: tableauDeCouleurSchema,
   echanges: echangesDeRaceSchema.optional(),
+  adaptations: z.array(adaptationDeCarriereSchema).min(1).optional(),
 };
 
 const doc = document(
@@ -83,6 +103,7 @@ const doc = document(
     taille: { label: 'Jet de Taille', hint: 'Dés de la Taille de départ de cette race, en cm' },
     eyes: { label: 'Couleur des yeux', hint: 'Tableau de couleur des yeux de cette race' },
     echanges: { label: 'Échanges de dotations', hint: 'Dotations et Compétences d’armes de carrière que cette race peut échanger' },
+    adaptations: { label: 'Adaptations de Carrières', hint: 'Niveaux de Carrière que des origines de cette race adaptent' },
     hairs: { label: 'Couleur des cheveux', hint: 'Tableau de couleur des cheveux de cette race' },
   },
   {
@@ -114,7 +135,7 @@ const doc = document(
         ctx.addIssue({ code: 'custom', message: 'La banque doit pouvoir former un nom pour chaque sexe.' });
       }
     }),
-    affinerDataset: (dataset) => dataset.check(verifierLesTableauxDeCouleur),
+    affinerDataset: (dataset) => dataset.check(verifierLesTableauxDeCouleur, verifierLesAdaptations),
   },
 );
 

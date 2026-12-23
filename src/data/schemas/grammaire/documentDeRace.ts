@@ -11,8 +11,9 @@ import { listeCle } from './collection-cle';
 import { refuserSansProvenance } from './document';
 import { maisonSchema, plageEntiereSchema, sourceRefSchema, tirageSchema } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';
-import { ref } from './ref';
-import { echangeDeDotationSchema } from './reference';
+import { avancement } from './avancement';
+import { ref, refs } from './ref';
+import { echangeDeDotationSchema, trappingRefSchema } from './reference';
 
 const DU_DOCUMENT_DE_RACE = { raison: 'une sous-table du document de race, que seul le document de race compose', ticket: 5892 } as const;
 
@@ -87,3 +88,35 @@ export const echangesDeRaceSchema = structureDuDomaine(nommerChamps(z.strictObje
 }), {
   gatedByRule: { label: 'règle optionnelle requise' }, source: { label: 'source' }, maison: { label: 'maison' }, lignes: { label: 'échanges' },
 }), { raison: 'les échanges de dotations d’une race, sous une seule règle et une seule source', ticket: 7493 });
+
+const DES_ADAPTATIONS = { raison: 'les adaptations de Carrières d’une origine, que seule la race déclare', ticket: 7494 } as const;
+/** Un emplacement de `careerLevels.json`, et celui qui le tient à son rang. */
+const remplacementDe = <T extends z.ZodType>(emplacement: T) => structureDuDomaine(nommerChamps(z.strictObject({
+  de: emplacement, par: emplacement,
+}), { de: { label: 'remplacé' }, par: { label: 'remplaçant' } }), DES_ADAPTATIONS);
+
+/** Les adaptations de Niveaux de Carrière pour des espèces d'une race, sous une règle et une source. HEPG 26 */
+export const adaptationDeCarriereSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  gatedByRule: ref('regleOptionnelle').optional(),
+  source: sourceRefSchema,
+  maison: maisonSchema.optional(),
+  especes: refs('species', { min: 1 }),
+  lignes: z.array(structureDuDomaine(nommerChamps(z.strictObject({
+    niveaux: refs('careerLevel', { min: 1 }),
+    label: z.string().min(1).optional(),
+    labelF: z.string().min(1).optional(),
+    standing: z.number().int().min(1).optional(),
+    skills: z.array(remplacementDe(avancement('skill'))).min(1).optional(),
+    talents: z.array(remplacementDe(avancement('talent'))).min(1).optional(),
+    trappings: z.array(structureDuDomaine(nommerChamps(z.strictObject({
+      de: trappingRefSchema, par: trappingRefSchema.optional(),
+    }), { de: { label: 'remplacée' }, par: { label: 'remplaçante', hint: 'Absente : la dotation est retirée' } }), DES_ADAPTATIONS)).min(1).optional(),
+  }), {
+    niveaux: { label: 'niveaux adaptés' }, label: { label: 'titre' }, labelF: { label: 'titre féminin' },
+    standing: { label: 'Standing en plus' }, skills: { label: 'Compétences' }, talents: { label: 'Talents' }, trappings: { label: 'Possessions' },
+  }), DES_ADAPTATIONS)).min(1),
+}), {
+  gatedByRule: { label: 'règle optionnelle requise' }, source: { label: 'source' }, maison: { label: 'maison' },
+  especes: { label: 'origines' }, lignes: { label: 'adaptations' },
+}), DES_ADAPTATIONS);
+export type AdaptationDeCarriere = z.output<typeof adaptationDeCarriereSchema>;

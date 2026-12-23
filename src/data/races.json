@@ -6713,6 +6713,393 @@
         "note": "HEPG 24 l.40-44",
         "quote": "Epithets frequently include elements referring to the elements and travel"
       }
+    ],
+    "adaptations": [
+      {
+        "gatedByRule": {
+          "id": "carrieres-d-ulthuan-hepg"
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 60,
+          "note": "HEPG 26 l.11, l.15-17, l.25, l.31, l.68-74, l.86, l.106-110, l.138"
+        },
+        "maison": "Le livre propose la Feinte du Gladiateur et les Compétences du Marin des plus beaux navires : elles sont au choix du joueur. Le patronage, la position à la cour et la charte sont des titres, sans prix imprimé.",
+        "especes": [
+          "hauts-elfes-caledor",
+          "hauts-elfes-ellyrion",
+          "hauts-elfes-avelorn",
+          "hauts-elfes-saphery",
+          "hauts-elfes-eataine",
+          "hauts-elfes-tiranoc",
+          "hauts-elfes-nagarythe",
+          "hauts-elfes-chrace",
+          "hauts-elfes-cothique",
+          "hauts-elfes-yvresse"
+        ],
+        "lignes": [
+          {
+            "niveaux": [
+              "soldat-2"
+            ],
+            "skills": [
+              {
+                "de": {
+                  "id": "projectiles",
+                  "choix": true
+                },
+                "par": {
+                  "id": "projectiles",
+                  "choix": [
+                    "arbalete",
+                    "arc",
+                    "entraves",
+                    "explosifs",
+                    "fronde",
+                    "lancer",
+                    "ingenierie",
+                    "catapulte",
+                    "machine-de-guerre"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "cavalier-2"
+            ],
+            "skills": [
+              {
+                "de": {
+                  "id": "projectiles",
+                  "spec": "poudre-noire"
+                },
+                "par": {
+                  "id": "pistage"
+                }
+              }
+            ],
+            "trappings": [
+              {
+                "de": {
+                  "id": "pistolet"
+                },
+                "par": {
+                  "id": "arc-elfique"
+                }
+              },
+              {
+                "de": {
+                  "id": "balle-et-poudre",
+                  "count": {
+                    "fixed": 10
+                  }
+                },
+                "par": {
+                  "id": "fleche",
+                  "count": {
+                    "fixed": 10
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "cavalier-leger-4"
+            ],
+            "skills": [
+              {
+                "de": {
+                  "id": "projectiles",
+                  "spec": "poudre-noire"
+                },
+                "par": {
+                  "id": "signes-secrets",
+                  "spec": "eclaireur"
+                }
+              }
+            ],
+            "trappings": [
+              {
+                "de": {
+                  "pick": 1,
+                  "of": [
+                    {
+                      "lot": [
+                        {
+                          "id": "pistolet",
+                          "count": {
+                            "fixed": 2
+                          }
+                        },
+                        {
+                          "id": "balle-et-poudre",
+                          "count": {
+                            "fixed": 12
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "lot": [
+                        {
+                          "id": "arc"
+                        },
+                        {
+                          "id": "carquois"
+                        },
+                        {
+                          "id": "fleche",
+                          "count": {
+                            "fixed": 10
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "par": {
+                  "text": "Arme magique"
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "gladiateur-1"
+            ],
+            "talents": [
+              {
+                "de": {
+                  "id": "combat-deloyal"
+                },
+                "par": {
+                  "pick": 1,
+                  "of": [
+                    {
+                      "id": "combat-deloyal"
+                    },
+                    {
+                      "id": "feinte"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "sorcier-2"
+            ],
+            "trappings": [
+              {
+                "de": {
+                  "id": "licence-magique"
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "artisan-2"
+            ],
+            "talents": [
+              {
+                "de": {
+                  "id": "savoir-vivre",
+                  "spec": "guildes"
+                },
+                "par": {
+                  "id": "savoir-vivre",
+                  "spec": "nobles"
+                }
+              }
+            ],
+            "trappings": [
+              {
+                "de": {
+                  "id": "licence-de-guilde"
+                },
+                "par": {
+                  "label": "Patronage de haut lignage",
+                  "nature": "titre"
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "artisan-3"
+            ],
+            "skills": [
+              {
+                "de": {
+                  "id": "signes-secrets",
+                  "spec": "guilde"
+                },
+                "par": {
+                  "id": "savoir",
+                  "spec": "magie"
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "artisan-4"
+            ],
+            "label": "Maître exalté",
+            "labelF": "Maîtresse exaltée",
+            "trappings": [
+              {
+                "de": {
+                  "label": "Guilde",
+                  "nature": "titre"
+                },
+                "par": {
+                  "label": "Position à la cour",
+                  "nature": "titre"
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "marchand-2"
+            ],
+            "trappings": [
+              {
+                "de": {
+                  "id": "licence-de-guilde"
+                },
+                "par": {
+                  "label": "Charte de marchand",
+                  "nature": "titre"
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "saltimbanque-1",
+              "saltimbanque-2",
+              "saltimbanque-3",
+              "saltimbanque-4"
+            ],
+            "standing": 1
+          },
+          {
+            "niveaux": [
+              "marin-1"
+            ],
+            "skills": [
+              {
+                "de": {
+                  "id": "resistance-a-l-alcool"
+                },
+                "par": {
+                  "pick": 1,
+                  "of": [
+                    {
+                      "id": "resistance-a-l-alcool"
+                    },
+                    {
+                      "id": "athletisme"
+                    }
+                  ]
+                }
+              },
+              {
+                "de": {
+                  "id": "corps-a-corps",
+                  "spec": "bagarre"
+                },
+                "par": {
+                  "pick": 1,
+                  "of": [
+                    {
+                      "id": "corps-a-corps",
+                      "spec": "bagarre"
+                    },
+                    {
+                      "id": "corps-a-corps",
+                      "spec": "base"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "marin-2"
+            ],
+            "skills": [
+              {
+                "de": {
+                  "id": "athletisme"
+                },
+                "par": {
+                  "pick": 1,
+                  "of": [
+                    {
+                      "id": "athletisme"
+                    },
+                    {
+                      "id": "intuition"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "spadassin-1"
+            ],
+            "trappings": [
+              {
+                "de": {
+                  "id": "coup-de-poing"
+                },
+                "par": {
+                  "id": "epee"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "gatedByRule": {
+          "id": "carrieres-d-ulthuan-hepg"
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 61,
+          "note": "HEPG 26 l.62"
+        },
+        "especes": [
+          "hauts-elfes-tiranoc",
+          "hauts-elfes-nagarythe",
+          "hauts-elfes-chrace",
+          "hauts-elfes-cothique",
+          "hauts-elfes-yvresse"
+        ],
+        "lignes": [
+          {
+            "niveaux": [
+              "intendant-1",
+              "intendant-2",
+              "intendant-3",
+              "intendant-4"
+            ],
+            "standing": 1
+          }
+        ]
+      }
     ]
   },
   {

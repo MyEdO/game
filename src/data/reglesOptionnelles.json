@@ -2615,6 +2615,20 @@
     "hint": "Les Nains tirent leur carrière au tableau de leur forteresse d’origine, et le Brise-fer et le Patrouilleur des karak prennent les niveaux du Dwarf Player’s Guide, qui remplacent ceux du Compagnon du Rat Cornu et des Archives de l’Empire I. Un Nain peut aussi échanger les armes, la munition et la monture de ses dotations, et les Compétences d’armes de sa carrière, contre celles du livre. Désactivé, les Nains tirent au tableau du Livre de base et ces deux carrières gardent leurs premiers niveaux. Activé par défaut, comme le demande le livre."
   },
   {
+    "id": "carrieres-d-ulthuan-hepg",
+    "type": "reglesOptionnelles",
+    "label": "Carrières d’Ulthuan du High Elf Player’s Guide",
+    "ref": "HEPG 26 l.5",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 60
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un Haut elfe né dans l’un des royaumes d’Ulthuan exerce onze Carrières du Livre de base et le Cavalier léger d’Aux Armes comme on les exerce chez lui : des Compétences, des Talents et des possessions en remplacent d’autres, et le Standing du Saltimbanque, comme celui de l’Intendant des royaumes extérieurs, monte d’un point. Désactivé, il les exerce comme un Elfe du Vieux Monde. Activé par défaut, comme le demande le livre."
+  },
+  {
     "id": "possessions-requises",
     "type": "reglesOptionnelles",
     "label": "Possessions requises par la carrière",
