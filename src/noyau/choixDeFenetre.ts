@@ -56,6 +56,8 @@ import {
   activiteDeLEdition,
   brouillonDe,
   capacitesDeLOuvrage,
+  difficulteDuSavoir,
+  seCommandeEnArtefact,
   ciblesDActivite,
   creeUnArtefact,
   sortDeLOuvrage,
@@ -101,7 +103,7 @@ import {
   BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, ficheDeLArticle, contexteDAchat, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
   articlesAuRabaisDIntermede, lignesDAchat, optionsDeTroc, titulairesDuRabaisDIntermede, refusDeMarchandage, refusDuPayeur, refusDeRecherche, refusDeRefusDuMarche, refusDuBienDeTroc, sellRefusal, type MerchantState, type ModeDeMarche,
 } from './merchantFlow';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { couchagesDeLaNuit, dormeurDuRepos, foodOptions, nourrituresDeTroupe } from './restFlow';
 import { itemLabel, unitesDeLObjet, type TrappingResolver } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -110,7 +112,7 @@ import { formatDice } from '../engine/dice';
 import { deDAleaDeBataille } from '../engine/massBattle';
 import { actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
-import type { Combatant, ItemInstance } from '../engine/types';
+import { libelleDeDifficulte, type Combatant, type ItemInstance } from '../engine/types';
 import type { LootGear } from './pendings';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { litLaBenediction } from '../engine/croissances';
@@ -335,12 +337,12 @@ const TALENT = aCout({ lue: (d) => d.resolver === 'learnTalent', liste: (h: Comb
 /** LDB 23 l.132-136 */
 const ENTRAINEMENT = aCout({ lue: (d) => d.resolver === 'entrainement', liste: (h: Combatant, _activite, s, _c, cat) => enseignes(s, h, entrainementOptions(h, cat), cat), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.74-78 ; ADE3 11 l.19 */
-const OUVRAGE = aCout({ lue: aEngager, liste: (h, activite, s, c, cat) => craftCatalog(cat, h.size, { ...c, sort: sortDeLOuvrage(c, cat), offerts: materiauxOfferts({ ...s, catalogue: cat }, h, activite) }), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => (o.materialsBrass === null ? null : { prix: fromBrass(o.materialsBrass) }) });
+const OUVRAGE = aCout({ lue: aEngager, liste: (h, activite, s, c, cat) => craftCatalog(cat, h.size, { ...c, sort: sortDeLOuvrage(c, cat) }, (id) => materiauxOfferts({ ...s, catalogue: cat }, h, activite, id)), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => (o.materialsBrass === null ? null : { prix: fromBrass(o.materialsBrass) }) });
 /** Les Possessions qu'un genre d'artefact couvre, au prix de leur commande. ADE II 04 l.25-36, l.79 */
 const COMMANDE = aCout({
   lue: aCommander,
   liste: (h, def, _s, c, cat) => craftCatalog(cat, h.size).flatMap(({ id, label }) => {
-    const prix = capacitesDeLOuvrage(id, cat).length ? prixDeLArtefactCommande(h, def, { id, capacites: c.atouts }, cat) : undefined;
+    const prix = seCommandeEnArtefact(garanti(entreeDe('trappings', id, cat), id, 'ouvrage'), cat) ? prixDeLArtefactCommande(h, def, { id, capacites: c.atouts }, cat) : undefined;
     return prix === undefined ? [] : [{ id, label, prix }];
   }),
   valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: fromBrass(o.prix) }),
@@ -741,7 +743,7 @@ export const OUVERTS_DU_CHOIX = {
       const offerts = ingredientsDeLaSeance(lu.h, cat);
       return offerts.length || lu.c.ingredient !== undefined ? [
         ouverte(null, t('valeur.ingredient.aucun'), refusDeLaComposition(etat, lu.h.id, sansIngredient, false)),
-        ...offerts.map((piece) => ouverte(piece.uid, t('valeur.ingredient', { piece: itemLabel(piece, cat), unites: unitesDeLObjet(piece) }), refusDeLaValeur(etat, lu.h.id, lu.c, 'ingredient', piece.uid))),
+        ...offerts.map((piece) => ouverte(piece.uid, t('valeur.ingredient', { piece: itemLabel(piece, cat), unites: unitesDeLObjet(piece), difficulte: libelleDeDifficulte(difficulteDuSavoir(lu.h, piece.uid, cat), coeurDeLaPartie(cat)) }), refusDeLaValeur(etat, lu.h.id, lu.c, 'ingredient', piece.uid))),
       ] : [];
     }, (s, pid, cat) => composee(s, pid, poursuitUnArtefact, cat)?.c.ingredient ?? null),
     apport: quantite('interlude', 'apport', bornesDeLApport, (s, pid, cat) => { const lu = financee(s, pid, cat); return lu?.c.apports?.[associeDe(lu.c, pid)] ?? 0; }),

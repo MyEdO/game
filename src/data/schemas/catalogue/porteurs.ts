@@ -1,5 +1,7 @@
 import { sizeFromProfile, sizeFromTalents, type SizeCategory } from '../../../engine/size';
+import type { z } from 'zod';
 import type { RefDesignee } from '../grammaire/ref';
+import type { harvestRaritySchema } from '../grammaire/valeurs';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { memoParIdentiteEtDeps } from '../../../lib/memoParIdentite';
 
@@ -34,8 +36,30 @@ export function levelsForCareer(careerId: string, cat: Catalogue): readonly Entr
   }).get(careerId) ?? [];
 }
 
-export function isNamed(c: EntreeDuDataset<'creatures'>): boolean {
+/** Les genres de `creature`, de genre en genre. */
+export function genresDeLaCreature(creature: Pick<EntreeDuDataset<'creatures'>, 'genre'>, cat: Catalogue): EntreeDuDataset<'creatures'>[] {
+  const genres: EntreeDuDataset<'creatures'>[] = [];
+  for (let e = entreeDe('creatures', creature.genre?.id, cat); e && !genres.includes(e); e = entreeDe('creatures', e.genre?.id, cat)) genres.push(e);
+  return genres;
+}
+
+export function isNamed(c: Pick<EntreeDuDataset<'creatures'>, 'named'>): boolean {
   return c.named === true;
+}
+
+/** Ce que `rareteDeLaCreature` lit d'un profil. */
+type ProfilARecolter = Pick<EntreeDuDataset<'creatures'>, 'genre' | 'named' | 'harvest' | 'sansRecolte' | 'grantGroups' | 'followsCharacterRules'>;
+
+/** La rareté de récolte de `creature` : la sienne, sinon celle du plus proche de ses genres qui en dit une, « Unique » pour
+ *  un individu nommé ; `null` quand elle, ou ce genre, ne se récolte pas ; `undefined` quand rien ne le dit.
+ *  ZI 13 l.286, l.319-385 ; MyEdO/game#738 */
+export function rareteDeLaCreature(creature: ProfilARecolter, cat: Catalogue): z.infer<typeof harvestRaritySchema> | null | undefined {
+  if (creature.harvest) return creature.harvest.rarity;
+  for (const e of [creature, ...genresDeLaCreature(creature, cat)]) {
+    if (e.harvest) return isNamed(creature) ? 'unique' : e.harvest.rarity;
+    if (e.sansRecolte || e.followsCharacterRules || e.grantGroups?.some((g) => entreeDe('groups', g, cat)?.sansRecolte)) return null;
+  }
+  return undefined;
 }
 
 /** LDB 77 l.7 */

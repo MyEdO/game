@@ -20264,7 +20264,20 @@
       "book": "zoo-imperial",
       "page": 104
     },
-    "desc": "Ce puissant poison, qui agit au contact, utilise du venin directement extrait du dard situé au bout de la queue d'une vouivre. Les personnes qui subissent une Blessure à cause d'une lame, d'une flèche ou d'un carreau recouvert de baiser de la vouivre doivent réussir un Test de **Résistance**, sous peine de recevoir immédiatement 5 Blessures supplémentaires qui ignorent l'Endurance et l'Armure. Le baiser de la vouivre se dissipe rapidement à l'air libre. Une arme traitée avec ce produit doit être utilisée dans un délai de 2+1d10 Rounds, avant que le poison ne s'évapore sans danger.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "baiser-de-la-vouivre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "01fd3f067ecb9b2b"
+        }
+      ]
+    },
     "qualities": [],
     "consumable": {
       "kind": "effet",
@@ -20340,7 +20353,19 @@
       }
     },
     "preparation": "onguent",
-    "maison": "ZI 13 l.476 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23)."
+    "maison": "ZI 13 l.474 demande un dard de vouivre ; une pièce de créature ne dit pas de quel organe elle vient : toute pièce de vouivre en tient lieu. ZI 13 l.476 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "vouivre"
+        ],
+        "unites": 2
+      },
+      "formes": [
+        "onguent",
+        "poison"
+      ]
+    }
   },
   {
     "id": "boursoufleur",
@@ -20362,7 +20387,20 @@
       "book": "zoo-imperial",
       "page": 104
     },
-    "desc": "Contrairement à la plupart des poisons d'origine animale, qui sont concentrés par l'alchimiste pour en augmenter la puissance, les poisons dérivés du venin d'arachnarok doivent être affaiblis pour pouvoir être conservés et utilisés sans tuer l'empoisonneur. Un simple contact provoque des boursouflures et fait fondre la chair, et une seule dose suffit généralement pour donner la mort.\n\nUne arme traitée avec ce produit doit être utilisée dans l'heure, avant que le poison ne s'évapore. Les lames recouvertes de ce venin sont tachetées de vert, souvent de manière permanente. La fourberie de ceux qui emploient de telles méthodes est ainsi exposée à la vue de tous.\n\nQuand une arme recouverte de boursoufleur inflige au moins 1 Blessure, elle applique automatiquement 1d10 Blessures supplémentaires. Toute personne ayant la malchance d'ingérer du boursoufleur doit faire un Test de **Résistance Difficile (-20)** ou subir immédiatement une Blessure Critique au niveau du torse.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "boursoufleur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "3929e78a92d9dea5"
+        }
+      ]
+    },
     "qualities": [],
     "consumable": {
       "kind": "test",
@@ -20473,7 +20511,20 @@
         }
       }
     ],
-    "maison": "ZI 13 l.488 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.480 nomme aussi une préparation crue, sans effet propre ni prix (l.726) : elle n’est pas offerte. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23)."
+    "maison": "ZI 13 l.488 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.480 nomme aussi une préparation crue, sans effet propre ni prix (l.726) : elle n’est pas offerte. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "arachnarok"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion",
+        "onguent",
+        "poison"
+      ]
+    }
   },
   {
     "id": "long-sommeil",
@@ -20495,7 +20546,28 @@
       "book": "zoo-imperial",
       "page": 105
     },
-    "desc": "Le venin d'une mangeuse d'hommes de la Drakwald est déjà redoutable lorsqu'il est infligé par une morsure. Toutefois, quand il est distillé correctement par un spécialiste, il devient encore plus redoutable. Ce poison est presque impossible à détecter : toute tentative dans ce sens subit une pénalité de -40. Si une dose complète est ingérée, la victime doit réussir un Test de **Résistance Difficile (-20)**. En cas de succès, il ne se passe rien. Cependant, si le Test se solde par un échec, la victime ne remarque rien d'anormal, sauf une fatigue qui arrive un peu plus rapidement que d'habitude. À ce stade, on peut encore lui sauver la vie avec un antidote puissant ou un sort. En revanche, il est presque impossible de remédier à la situation une fois qu'elle s'est endormie.\n\nLa victime doit alors faire un Test de **Résistance Difficile (-20)**. En cas d'échec, elle ne se réveillera jamais. La plupart des témoins mettront ce décès sur le compte d'un arrêt cardiaque. Nul ne sait combien de grands nobles, de généraux et d'autres dignitaires sont morts du long sommeil au fil des années, mais ce nombre est certainement plus élevé qu'on ne le pense.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "long-sommeil",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "8bd46ee5ac5f871a"
+        },
+        {
+          "kind": "blocs",
+          "sec": "apothicaire-ou-sorcier-dissident",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "173ffe2cf2d35a41"
+        }
+      ]
+    },
     "qualities": [],
     "consumable": {
       "kind": "test",
@@ -20566,7 +20638,19 @@
       "hours": 8
     },
     "preparation": "potion",
-    "maison": "ZI 13 l.496-505 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23)."
+    "maison": "ZI 13 l.496-505 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "mangeuse-d-hommes-de-la-drakwald-araignee-geante"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion",
+        "poison"
+      ]
+    }
   },
   {
     "id": "sibilance",
@@ -20588,7 +20672,20 @@
       "book": "zoo-imperial",
       "page": 105
     },
-    "desc": "La sibilance est elle aussi difficile à détecter, même si elle n'est pas populaire pour autant auprès des empoisonneurs. Pendant six heures après l'ingestion d'une dose de sibilance, la victime se fatigue très facilement. Même les activités les plus ordinaires, comme grimper à une échelle ou marcher sur une courte distance, deviennent épuisantes, quel que soit l'état physique de la personne touchée. Toute tâche impliquant la moindre stimulation physique inflige l'État *Exténué*. Les activités qui causent normalement l'État *Exténué* en appliquent deux à la place.\n\nÀ la fin de chaque heure, la victime peut tenter de faire un Test de **Résistance Intermédiaire (+0)** pour annuler cet effet. En cas de succès, elle ne subit plus d'État *Exténué* supplémentaire lié au poison. Cependant, les États *Exténué* qu'elle possède déjà persistent jusqu'à son prochain repos.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sibilance",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "3a8411c9ae5de440"
+        }
+      ]
+    },
     "qualities": [],
     "consumable": {
       "kind": "si",
@@ -20963,7 +21060,19 @@
       }
     },
     "preparation": "potion",
-    "maison": "ZI 13 l.513-515 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23)."
+    "maison": "ZI 13 l.513-515 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "rhinox"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion",
+        "poison"
+      ]
+    }
   },
   {
     "id": "potion-a-deux-tetes",
@@ -20985,10 +21094,35 @@
       "book": "zoo-imperial",
       "page": 105
     },
-    "desc": "Préparée à partir du sang d'amphisbaena (dont chaque tête mord l'autre, rendant son sang un puissant antidote). Une préparation de sang d'amphisbaena confère un bonus de +40 pour résister aux effets de n'importe quel poison.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "potion-a-deux-tetes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0d8903b7433f745e"
+        }
+      ]
+    },
     "qualities": [],
     "shape": {
       "id": "fiole"
+    },
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "amphisbaena"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion",
+        "onguent"
+      ]
     }
   },
   {
@@ -21011,8 +21145,33 @@
       "book": "zoo-imperial",
       "page": 105
     },
-    "desc": "Boisson immonde préparée à base de plantes des marais et de parties de créatures (sang de rhinox ou de loup), qui force l'organisme à évacuer l'alcool. Dans la minute, elle annule les pénalités de Caractéristique dues à des Tests de Résistance à l'alcool échoués ou à l'État Ivre. Le buveur subit alors un État Exténué pendant (10 − Bonus d'Endurance) heures.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "remede-de-lurek",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "022f61d6c713395d"
+        }
+      ]
+    },
+    "qualities": [],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "rhinox",
+          "loup"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion"
+      ]
+    }
   },
   {
     "id": "solvant-a-bezoard",
@@ -21035,7 +21194,6 @@
       "page": 106,
       "note": "ZI 13 l.548-550"
     },
-    "desc": "Mélange d'alcool conservé une nuit dans un estomac de chèvre. Inutile en l'état, mais il suffit d'y verser une goutte de n'importe quel poison pour en faire un antidote à cette substance précise. L'antidote n'est efficace que contre exactement le même poison issu de la même préparation.",
     "qualities": [],
     "specsSource": "poisons",
     "consumable": {
@@ -21110,7 +21268,26 @@
         },
         "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication. CRB 040 l.5 : le Test « correctly identifies the poison and the antidote required » ; lecture maison révisable : il se joue quand l’antidote est administré, et son échec le gâche. CRB 042 l.95 : l’Exténué « ingesting poison requires a night's sleep » ; l’antidote le laisse au repos."
       }
-    ]
+    ],
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "solvant-a-bezoard",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "836b2d153f10aea0"
+        }
+      ]
+    },
+    "fabrication": {
+      "formes": [
+        "potion"
+      ]
+    }
   },
   {
     "id": "acide-de-troll",
@@ -21132,8 +21309,32 @@
       "book": "zoo-imperial",
       "page": 106
     },
-    "desc": "Sécrétions caustiques du système digestif d'un troll (bile pure), vendues en fioles renforcées. Une seule flasque suffit pour traverser 8 points d'Encombrement d'Équipement et inflige +9 Dégâts de base. Utilisé comme arme de fortune, il possède l'Atout Perforante et le Défaut Dangereuse.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "acide-de-troll",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "9d343cc31ac70820"
+        }
+      ]
+    },
+    "qualities": [],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "troll"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion"
+      ]
+    }
   },
   {
     "id": "bouclier-de-la-forge",
@@ -21155,8 +21356,32 @@
       "book": "zoo-imperial",
       "page": 106
     },
-    "desc": "Onguent dérivé de la bave de gueule d'effroi, utilisé par les nains pour manipuler des matériaux brûlants. Un flacon confère 4 PA contre les Dégâts de feu de toutes sortes (y compris magiques) et immunise contre l'État En flammes, mais inflige -20 à l'Agilité et l'Initiative. Agit une heure (ou éliminé avant en frottant avec de l'alcool).",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bouclier-de-la-forge",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "227abd0f76a840fc"
+        }
+      ]
+    },
+    "qualities": [],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "gueule-d-effroi"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "onguent"
+      ]
+    }
   },
   {
     "id": "camouflarbre",
@@ -21178,8 +21403,32 @@
       "book": "zoo-imperial",
       "page": 107
     },
-    "desc": "Onguent des elfes sylvains à base de chair de sangsue caméléon : étalé sur la peau, il prend lentement l'aspect de l'environnement. Recouvert entièrement, l'utilisateur bénéficie d'un bonus de +40 à tous les Tests de Discrétion basés sur la vue (+10 pour visage et mains seuls, un quart de dose). Son odeur nauséabonde le réserve aux proies à l'odorat peu développé.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "camouflarbre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "8114fa32b522b045"
+        }
+      ]
+    },
+    "qualities": [],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "sangsue-cameleon"
+        ],
+        "unites": 2
+      },
+      "formes": [
+        "onguent"
+      ]
+    }
   },
   {
     "id": "dernier-souffle",
@@ -21201,8 +21450,32 @@
       "book": "zoo-imperial",
       "page": 107
     },
-    "desc": "Potion à base d'os de revenant, versée dans la gorge d'un cadavre frais (moins d'un jour) pour le ramener brièvement à la vie. Il peut répondre à trois questions sans pouvoir mentir (comme le sort Dernières paroles), puis retrouve le repos. Si on lui pose une quatrième question, le cadavre se transforme en une chose du Bois mort et attaque tout le monde.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dernier-souffle",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "253349eecbf72f61"
+        }
+      ]
+    },
+    "qualities": [],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "chevalier-mort-vivant-revenant"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion"
+      ]
+    }
   },
   {
     "id": "esprit-clair",
@@ -21222,10 +21495,34 @@
     },
     "source": {
       "book": "zoo-imperial",
-      "page": 107
+      "page": 108
     },
-    "desc": "Potion rare à base de sang de cornu qui renforce l'esprit. Le consommateur gagne le Trait À sang-froid et peut inverser les Tests échoués basés sur la Force Mentale. S'il reçoit un État Surpris, il n'est pas perdu lors de la première occasion.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "esprit-clair-preparation-potion",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "32e8af02fdda9819"
+        }
+      ]
+    },
+    "qualities": [],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "cornu"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion"
+      ]
+    }
   },
   {
     "id": "feu-de-carroburg",
@@ -21247,8 +21544,32 @@
       "book": "zoo-imperial",
       "page": 108
     },
-    "desc": "Potion à base de gelée d'amibe permettant de cracher du feu. L'utilisateur gagne le Trait Souffle +10 (Feu) qu'il peut activer une fois sans dépenser d'Avantage, après quoi les effets se dissipent. Immédiatement après, il doit faire un Test de Résistance Difficile (-20) ou subir un État En flammes.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "feu-de-carroburg",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 6,
+          "sum": "86de9a4b532baa52"
+        }
+      ]
+    },
+    "qualities": [],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "amibe"
+        ],
+        "unites": 2
+      },
+      "formes": [
+        "potion"
+      ]
+    }
   },
   {
     "id": "feu-liquide",
@@ -21270,8 +21591,32 @@
       "book": "zoo-imperial",
       "page": 108
     },
-    "desc": "Sang de grand taurus traité, mis en fioles. Déversé, il prend feu et brûle sur n'importe quelle surface (même gelée ou marécageuse). Utilisé comme arme, il compte comme une bombe incendiaire, mais les États En flammes qui en résultent ne peuvent pas être annulés pendant 3 Rounds, même immergé.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "feu-liquide",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "5f2fe77297318601"
+        }
+      ]
+    },
+    "qualities": [],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "grand-taurus"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion"
+      ]
+    }
   },
   {
     "id": "fleau-de-la-sorciere",
@@ -21293,8 +21638,32 @@
       "book": "zoo-imperial",
       "page": 108
     },
-    "desc": "Potion de dents de gueule d'effroi broyées. L'utilisateur gagne le Trait Résistance à la Magie 3 (réduit de 3 le DR de tout sort l'affectant) pendant une heure. Chaque dose supplémentaire augmente de 1 la valeur et prolonge d'une heure, mais exige un Test de Résistance Intermédiaire (+0) ; un échec fait sécréter une bave toxique (1 État Empoisonné par Round, et à quiconque le touche) pendant dix Rounds.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fleau-de-la-sorciere",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "b882f59f654a97b2"
+        }
+      ]
+    },
+    "qualities": [],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "gueule-d-effroi"
+        ],
+        "unites": 2
+      },
+      "formes": [
+        "potion"
+      ]
+    }
   },
   {
     "id": "furie-du-preyton",
@@ -21314,10 +21683,35 @@
     },
     "source": {
       "book": "zoo-imperial",
-      "page": 108
+      "page": 109
     },
-    "desc": "Potion de bile de preyton. Quand une personne la boit, elle entre immédiatement dans un État de Frénésie qui dure 1d10 Rounds et ne peut pas être calmé avant ce délai.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fleau-de-la-sorciere",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 7,
+          "sum": "efde6fb97cbfe14c"
+        }
+      ]
+    },
+    "qualities": [],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "preyton"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion",
+        "onguent"
+      ]
+    }
   },
   {
     "id": "liqueur-de-serpent-du-prophete",
@@ -21339,8 +21733,33 @@
       "book": "zoo-imperial",
       "page": 109
     },
-    "desc": "Breuvage distillé avec un peu de venin d'amphisbaena, donnant des visions de passé et de futur (à la discrétion du MJ). L'utilisateur fait un Test de Résistance à l'alcool ; en cas de succès, il peut dépenser un point de Chance dans l'heure pour inverser les dés de n'importe quel Test échoué.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "liqueur-de-serpent-du-prophete",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "0da9c00acd1bf285"
+        }
+      ]
+    },
+    "qualities": [],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "amphisbaena"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion",
+        "onguent"
+      ]
+    }
   },
   {
     "id": "malveillance",
@@ -21362,8 +21781,32 @@
       "book": "zoo-imperial",
       "page": 109
     },
-    "desc": "Sang de chimère mélangé d'ingrédients exotiques et de bière naine. Le buveur fait un Test de Résistance Complexe (-10) : en cas de succès, il obtient le Trait Sang corrosif pendant 3+DR Rounds ; en cas d'échec, il subit deux États Empoisonné. Toute créature Bestiale qui le mord et reçoit des Dégâts ne le mordra plus de ce combat.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "malveillance",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "66dfae485a6365a1"
+        }
+      ]
+    },
+    "qualities": [],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "chimere"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion"
+      ]
+    }
   },
   {
     "id": "poudre-de-veine",
@@ -21572,6 +22015,18 @@
           "sum": "99a7197d13ef6d28"
         }
       ]
+    },
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "volee-de-noctecorbes"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion",
+        "onguent"
+      ]
     }
   },
   {
@@ -21594,8 +22049,32 @@
       "book": "zoo-imperial",
       "page": 110
     },
-    "desc": "Potion préparée à partir des organes (rein ou foie) d'un grand cerf. Bue AVANT toute exposition à un poison, elle immunise pendant une heure contre tous les États Empoisonné et tout autre effet d'un poison naturel ou surnaturel. Inutile contre un poison déjà ingéré. Sa préparation est punie de mort par les elfes sylvains.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protection-du-cerf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "20bec684b32d6505"
+        }
+      ]
+    },
+    "qualities": [],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "grand-cerf"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion"
+      ]
+    }
   },
   {
     "id": "razorflamme",
@@ -21617,8 +22096,33 @@
       "book": "zoo-imperial",
       "page": 110
     },
-    "desc": "Naphte corrompu produit à partir de bile de razorgor. Les bombes incendiaires créées avec produisent des flammes surnaturelles qui consument l'esprit comme la chair et comptent comme une attaque Magique. En onguent étalé sur une arme puis enflammé, l'arme inflige un État En flammes à chaque coup et compte comme Magique pendant 1d10 Rounds. Possession passible du bûcher dans certaines provinces.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "razorflamme",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 5,
+          "sum": "ad8dd8981116b619"
+        }
+      ]
+    },
+    "qualities": [],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "razorgor"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion",
+        "onguent"
+      ]
+    }
   },
   {
     "id": "sang-douleur",
@@ -21640,8 +22144,32 @@
       "book": "zoo-imperial",
       "page": 110
     },
-    "desc": "Préparation crue de bile de squig. Confère le Trait Insensible à la douleur et permet d'ignorer les effets de la plupart des Blessures Critiques (sauf amputation) pendant une heure. Passé ce délai, toutes les blessures subies se font soudain sentir. N'empêche pas de subir une Blessure Critique ou d'en mourir, seulement d'en ignorer les effets.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sang-douleur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "9210b6f26ac18537"
+        }
+      ]
+    },
+    "qualities": [],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "squig-des-cavernes"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion"
+      ]
+    }
   },
   {
     "id": "sang-de-la-mer",
@@ -21661,10 +22189,34 @@
     },
     "source": {
       "book": "zoo-imperial",
-      "page": 110
+      "page": 111
     },
-    "desc": "« Remède » tristement célèbre à base de sang extrait du foie d'un wyrm des mers. L'utilisateur subit immédiatement 3 États Empoisonné irrésistibles, récupère autant de Blessures que son Bonus d'Endurance et obtient le Trait Régénération. Le MJ choisit si la régénération agit plus vite que le poison ; quand tous les États Empoisonné sont dissipés, la Régénération disparaît.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sang-de-la-mer-preparation-potion",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "be893d75a1d440a2"
+        }
+      ]
+    },
+    "qualities": [],
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "wyrm-des-mers"
+        ],
+        "unites": 1
+      },
+      "formes": [
+        "potion"
+      ]
+    }
   },
   {
     "id": "dague-funeste",
@@ -21685,7 +22237,20 @@
       "book": "zoo-imperial",
       "page": 112
     },
-    "desc": "Dague fabriquée à partir d'une serre de cockatrice, fragile mais suintant un poison mortel. Une victime qui subit au moins 1 Blessure reçoit immédiatement un État Empoisonné (Test de Résistance Complexe (-10) pour résister). À chaque utilisation, le MJ lance un d10 en secret : sur un 1, le poison s'épuise et la dague se brisera à la prochaine utilisation. Illégale dans toutes les provinces de l'Empire.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dague-funeste",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "3917ab9800296e87"
+        }
+      ]
+    },
     "reach": "Très courte",
     "loc": null,
     "pa": null,
@@ -21702,7 +22267,15 @@
       "id": "ceinture_avant"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "cockatrice"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "armure-de-plates-du-leviathan",
@@ -21756,7 +22329,20 @@
       "book": "zoo-imperial",
       "page": 113
     },
-    "desc": "Arme simple montée sur une poignée en ramure de grand cerf. Une telle épée ne se brisera jamais pendant la bataille tant que son utilisateur la manie. Si la ramure a été obtenue par la violence, l'épée inflige toujours un État Hémorragique à la fois à son utilisateur et à sa victime chaque fois qu'elle inflige une Blessure Critique.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lame-a-poignee-en-bois-de-cerf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "0b8b31fc333e56c7"
+        }
+      ]
+    },
     "reach": "Moyenne",
     "loc": null,
     "pa": null,
@@ -21773,7 +22359,15 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "grand-cerf"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "trempe-au-sang-de-dragon",
@@ -21816,7 +22410,20 @@
       "book": "zoo-imperial",
       "page": 113
     },
-    "desc": "Dague façonnée par les forgerons nains à partir de la serre d'un grand aigle majestueux. Ces lames sont exceptionnelles ; leur principal intérêt secondaire est de contrarier les elfes sylvains d'Athel Loren.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "surin-de-l-aigle",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "ce120172c9821a53"
+        }
+      ]
+    },
     "reach": "Très courte",
     "loc": null,
     "pa": null,
@@ -21833,7 +22440,15 @@
       "id": "ceinture_avant"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "grand-aigle"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "seve-de-tregara",
@@ -21855,7 +22470,20 @@
       "book": "zoo-imperial",
       "page": 114
     },
-    "desc": "Munitions (6 par 1 Enc de composant). La sève durcissante d'un trégara couvre jusqu'à 6 carreaux ou flèches, qui doivent être tirés dans la journée. Les projectiles ainsi traités gagnent l'Atout Perforante.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "seve-de-tregara",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "204747a0aa2410c1"
+        }
+      ]
+    },
     "reach": null,
     "loc": null,
     "pa": null,
@@ -21868,7 +22496,15 @@
         "id": "perforante"
       }
     ],
-    "enc": 0
+    "enc": 0,
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "tregara"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "empennage-de-griffon",
@@ -21890,7 +22526,20 @@
       "book": "zoo-imperial",
       "page": 114
     },
-    "desc": "Munitions (12 par 1 Enc de composant). Flèches ou carreaux empennés de plumes de griffon par les maîtres-fléchiers d'Ostermark ; ils agissent comme des flèches elfiques.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "empennage-de-griffon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "4d10757e37edc6d5"
+        }
+      ]
+    },
     "reach": null,
     "ammoRangeMod": {
       "add": 50
@@ -21912,7 +22561,15 @@
         "id": "pointue"
       }
     ],
-    "enc": 0
+    "enc": 0,
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "griffon"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "pointes-barbelees",
@@ -21934,7 +22591,20 @@
       "book": "zoo-imperial",
       "page": 114
     },
-    "desc": "Munitions (12 par 1 Enc de composant). Pointes faites d'écailles de dragon barbelé, incroyablement aiguisées (le tranchant se renouvelle quand il s'émousse). Les attaques avec ces munitions qui infligent au moins une Blessure appliquent également un État Hémorragique.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pointes-barbelees",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "22169685efd5940c"
+        }
+      ]
+    },
     "reach": null,
     "loc": null,
     "pa": null,
@@ -21944,7 +22614,15 @@
         "id": "empaleuse"
       }
     ],
-    "enc": 0
+    "enc": 0,
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "dragon-barbele"
+        ],
+        "unites": 1
+      }
+    }
   },
   {
     "id": "broyeur-d-os",
@@ -21956,7 +22634,7 @@
     "subType": {
       "id": "deux-mains"
     },
-    "availability": "exotique",
+    "availability": null,
     "price": null,
     "source": {
       "book": "zoo-imperial",
@@ -22003,6 +22681,21 @@
     },
     "rangement": {
       "id": "dos"
+    },
+    "artefact": {
+      "id": "arme"
+    },
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "stegadon"
+        ],
+        "unites": 3
+      },
+      "dr": 18,
+      "modele": {
+        "id": "marteau-de-guerre"
+      }
     }
   },
   {
@@ -22014,7 +22707,7 @@
     "subType": {
       "id": "base"
     },
-    "availability": "exotique",
+    "availability": null,
     "price": null,
     "source": {
       "book": "zoo-imperial",
@@ -22057,7 +22750,23 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "artefact": {
+      "id": "arme"
+    },
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "sirene"
+        ],
+        "unites": 1
+      },
+      "dr": 15,
+      "modele": {
+        "id": "arme-simple"
+      }
+    },
+    "maison": "ZI 13 l.897 : une épée ou une dague ; la fiche est une épée."
   },
   {
     "id": "vision-de-vie",
@@ -22069,7 +22778,7 @@
       "id": "base"
     },
     "shield": true,
-    "availability": "exotique",
+    "availability": null,
     "price": null,
     "source": {
       "book": "zoo-imperial",
@@ -22117,6 +22826,21 @@
     },
     "rangement": {
       "id": "dos"
+    },
+    "artefact": {
+      "id": "bouclier"
+    },
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "chevalier-mort-vivant-revenant"
+        ],
+        "unites": 2
+      },
+      "dr": 14,
+      "modele": {
+        "id": "bouclier"
+      }
     }
   },
   {
@@ -22128,14 +22852,42 @@
     "subType": {
       "id": "vetements-et-accessoires"
     },
-    "availability": "exotique",
+    "availability": null,
     "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 116
     },
-    "desc": "Cape magique cousue dans la dépouille d'une chimère, d'apparence de peau de loup avec des écailles nacrées sous la fourrure. Son porteur provoque Peur 2 chez les loups, les lions, les chèvres et les chimères. Si d'autres exemplaires sont créés, l'effet porte sur les animaux composant la chimère en question.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cape-du-loup",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "46702234bc94d9b1"
+        }
+      ]
+    },
+    "qualities": [],
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "chimere"
+        ],
+        "unites": 2
+      },
+      "dr": 15,
+      "modele": {
+        "id": "cape"
+      }
+    }
   },
   {
     "id": "gants-de-l-etrangleur",
@@ -22146,14 +22898,42 @@
     "subType": {
       "id": "vetements-et-accessoires"
     },
-    "availability": "exotique",
+    "availability": null,
     "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 116
     },
-    "desc": "Gants magiques cousus à partir des ligaments d'un géant. Pour les Tests opposés de Force et jets similaires uniquement, la Taille du porteur est supérieure d'une catégorie à sa Taille réelle. En contrepartie, ils compliquent l'identification des alliés dans le feu de l'action.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gants-de-l-etrangleur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "9cc7d20450887f25"
+        }
+      ]
+    },
+    "qualities": [],
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "geant"
+        ],
+        "unites": 1
+      },
+      "dr": 19,
+      "modele": {
+        "id": "gants"
+      }
+    }
   },
   {
     "id": "derniere-gorgee",
@@ -22164,14 +22944,42 @@
     "subType": {
       "id": "possessions-diverses"
     },
-    "availability": "exotique",
+    "availability": null,
     "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 117
     },
-    "desc": "Tasse magique créée en liant Shyish au crâne d'une chose du Bois mort. En y buvant n'importe quel liquide, l'utilisateur perçoit, entend et peut communiquer avec les esprits et entités éthérées (qui le prennent pour un esprit) pendant une minute, prolongeable par d'autres gorgées. Risque : être hanté par des esprits de plus en plus malveillants.",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "derniere-gorgee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "68d8bcfbd6f3a2c8"
+        }
+      ]
+    },
+    "qualities": [],
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "choses-du-bois-mort"
+        ],
+        "unites": 1
+      },
+      "dr": 18,
+      "modele": {
+        "id": "tasse"
+      }
+    }
   },
   {
     "id": "pierre-assoiffee",
@@ -22182,14 +22990,42 @@
     "subType": {
       "id": "possessions-diverses"
     },
-    "availability": "exotique",
+    "availability": null,
     "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 117
     },
-    "desc": "Rubis magique (souvent enchâssé dans une bague ou amulette) prélevé sur un grand dragon barbelé, qui absorbe le sang versé dessus. En échange, il confère le Trait Protection 9+ pendant 1d10 Tours. Mais s'il est insatiable : si le porteur subit un État Hémorragique, un Test de Résistance (+0) raté fait s'agripper le rubis à sa peau comme une sangsue (l'État Hémorragique ne se lève qu'en arrachant la pierre par un Test de Force (+20)).",
-    "qualities": []
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierre-assoiffee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "a8b3606fe803cfa0"
+        }
+      ]
+    },
+    "qualities": [],
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "fabrication": {
+      "composant": {
+        "creatures": [
+          "le-fantasma"
+        ],
+        "unites": 2
+      },
+      "dr": 19,
+      "modele": {
+        "id": "amulette"
+      }
+    }
   },
   {
     "id": "carreau-de-baliste",

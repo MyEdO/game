@@ -743,15 +743,15 @@ export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<Item
 /** Unités prises à chaque porteur, par uid d'objet. */
 export type PrisesDObjets = Record<string, Record<string, number>>;
 
-/** Jusqu'à `n` unités du trapping `trappingId` tirées des inventaires de `porteurs`, dans leur ordre, chacun jusqu'à son
- *  stock. */
-export function prisesDuTrapping(porteurs: readonly Pick<Combatant, 'id' | 'items'>[], trappingId: string, n: number): PrisesDObjets {
+/** Jusqu'à `n` unités des objets que retient `convient`, tirées des inventaires de `porteurs`, dans leur ordre, chacun
+ *  jusqu'à son stock. */
+export function prisesDesObjets(porteurs: readonly Pick<Combatant, 'id' | 'items'>[], convient: (i: ItemInstance) => boolean, n: number): PrisesDObjets {
   let reste = n;
   const prises: PrisesDObjets = {};
   for (const c of porteurs) {
     for (const i of c.items ?? []) {
       if (reste <= 0) return prises;
-      if (i.trappingId !== trappingId) continue;
+      if (!convient(i)) continue;
       const m = Math.min(reste, unitesDeLObjet(i));
       (prises[c.id] ??= {})[i.uid] = m;
       reste -= m;

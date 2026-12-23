@@ -48,7 +48,7 @@ const LIVRE: Livre = {
   }],
   'creatures.json': [{
     id: PROFIL, type: 'creatures', label: 'Profil à variantes', source: SOURCE, title: null, folder: null, char: {}, traits: [], skills: [],
-    talents: [], trappings: [], spells: [], appearance: { species: ESPECE_DE_LA_RECRUE },
+    talents: [], trappings: [], spells: [], appearance: { species: ESPECE_DE_LA_RECRUE }, sansRecolte: 'Créature de banc.',
     optionals: [{ id: HORS_CREATION }, { id: PORTE }, { id: ORDINAIRE }, { id: TAILLE, arg: TAILLE_DU_TALENT }, { id: TAILLE, arg: 'minuscule' }, { id: MUTATION }],
   }],
   'species.json': [especeDeLaRecrue, espece(ESPECE, { offreSesVariantes: true }), espece(ESPECE_SANS_OFFRE)],
