@@ -267,18 +267,20 @@ export const lecturesDuDR = (ops: unknown, sousTest = false): Record<string, unk
   ...(sousTest ? [] : opsRetenues(ops, (n) => !nommeUnDRDuLancer(n) && (typeof n.every === 'number' || n.sl === true || n.kind === 'slThreshold'), (n) => n.kind === 'test')),
 ];
 
-/** Refuse, sous `champ`, toute lecture d'un DR que rien ne relaie. */
-export const refuserLesLecturesDuDR = (ctx: z.RefinementCtx, champ: string, ops: unknown, sousTest = false): void => {
-  for (const n of lecturesDuDR(ops, sousTest))
+const litLIncantation = (n: Record<string, unknown>): boolean => n.de === 'incantation' || n.sl === 'incantation';
+
+/** Refuse, sous `champ`, toute lecture d'un DR que rien ne relaie ; celui de l'Incantation l'est à `incantation`. LDB 48 l.286 */
+export const refuserLesLecturesDuDR = (ctx: z.RefinementCtx, champ: string, ops: unknown, sousTest = false, incantation = false): void => {
+  for (const n of lecturesDuDR(ops, sousTest)) if (!incantation || !litLIncantation(n))
     ctx.addIssue({ code: 'custom', path: [champ], message: `« ${champ} » : aucun Test ne donne ce DR ici, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
 };
 
 /** Refuse, dans les ops de `champ` rejouées chaque Round, toute lecture d'un autre DR que celui de l'Incantation, que le
- *  re-jeu ne relaie à aucun Flow porté (`atExpiry`, `effetsDeclenches`). VDM 10 l.518 ; LDB 46 l.101 */
+ *  re-jeu ne relaie à aucun Flow d'expiration (`atExpiry`). VDM 10 l.518 ; LDB 46 l.101 */
 const refusDuDRPerduAuRound = <C extends string>(champ: C) => (v: { readonly [K in C]?: unknown }, ctx: z.RefinementCtx): void => {
-  const directes = new Set(opsRetenues(v[champ], () => true, (n) => n.flow !== undefined));
+  const directes = new Set(opsRetenues(v[champ], () => true, (n) => n.op === 'atExpiry'));
   for (const n of lecturesDuDR(v[champ])) {
-    if (directes.has(n) && (n.de === 'incantation' || n.sl === 'incantation')) continue;
+    if (directes.has(n) && litLIncantation(n)) continue;
     const correction = !directes.has(n) ? 'une valeur fixe' : n.sl === true ? '« sl: incantation »' : '« de: incantation »';
     ctx.addIssue({ code: 'custom', path: [champ], message: `un effet rejoué chaque Round ne garde que le DR du Test d’Incantation : écrire ${correction} à la place de ${JSON.stringify(n)}.` });
   }
@@ -2239,9 +2241,11 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
   /** Le Test que le porteur tente à son gré pour se remettre de ce que l'origine lui a posé, tant que l'effet dure ; ce qu'il
    *  pose dure `minutes`, sans survivre à l'effet, et résolu il ne se rejoue pas pendant elles. MSRC 04 l.211 */
   rachat: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('rachat'), flow: liens.flow().refine((f: unknown) => (f as { kind: string }).kind === 'test', 'le rachat s’ouvre par un Test'), minutes: z.number().int().positive() }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "pour s’en remettre" }, minutes: { label: "durée en minutes" } }), 'declarationsDOpsRecursives', 'rachat'),
-  /** Les effets déclenchés que le porteur porte pour la durée du contexte ; `effet` : l'effet durable qui les porte, que
+  /** Les effets déclenchés que le porteur porte pour la durée du contexte, ou jusqu'à l'échéance que l'op dit (VDM 10 l.518 ;
+   *  VDM 11 l.280) ; `effet` : l'effet durable qui les porte, que
    *  `leverLEffetDurable` lève, une seule pose à la fois. LRCC 23 l.245 ; DSLF 059 l.29 */
-  effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1), effet: effetDurableSchema.optional(), ...champsDuModExecute }), { op: { label: "opération" }, effects: { label: "effets déclenchés" }, effet: { label: "effet durable" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
+  effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1), effet: effetDurableSchema.optional(), jusquALaFinDuTourDuPorteur: z.literal(true).optional(), jusquADissipation: z.literal(true).optional(), ...champsDuModExecute })
+    .refine((o) => [o.jusquALaFinDuTourDuPorteur, o.jusquADissipation, o.pourLaProchaineAventure].filter((e) => e !== undefined).length <= 1, { path: ['jusquADissipation'], message: 'Des effets déclenchés portent une seule échéance.' }), { op: { label: "opération" }, effects: { label: "effets déclenchés" }, effet: { label: "effet durable" }, jusquALaFinDuTourDuPorteur: { label: "Jusqu’à la fin du Tour du porteur" }, jusquADissipation: { label: "Jusqu’à dissipation" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
   /** LRCC 23 l.411 */
   aura: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('aura'), ...champsDAura(liens.passifs()) }), { op: { label: "opération" }, ...metaDAura }), 'declarationsDOpsRecursives', 'aura'),
   /** `tirageDeDivinite` — op du MONDE : un dieu tiré UNE fois parmi `dieux` (dé demandé à la porte, `DES_DUNE_OP_DU_MONDE`,
@@ -2270,14 +2274,14 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     lengthPerSL: longueurDeZoneParDR.optional(),
     blocksLoS: z.boolean().optional(),
     onCross: executeesDe(liens.op()).optional(),
-    perRound: executeesDe(liens.op()).optional(),
+    perRound: liens.flow().optional(),
     crossTest: z.lazy(() => flowTestSchema).optional(),
     barrier: z.boolean().optional(),
     gate: z.literal('profane').optional(),
     noCorruption: z.boolean().optional(),
     durationRounds: formulaSchema.optional(),
     rendu: ref('rendu').optional(),
-  }).superRefine(refusDuDRPerduAuRound('perRound')).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'onCross', v.onCross, v.crossTest !== undefined)), { op: { label: "opération"  }, shape: { label: "forme"  }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, rendu: { label: "rendu" }, radiusMeters: { label: "rayon en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthMeters: { label: "longueur en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthPerSL: { label: "longueur par DR" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, barrier: { label: "barrière" }, gate: { label: "condition d’accès"  }, noCorruption: { label: "sans Corruption" } }), 'declarationsDOpsRecursives', 'zone'),
+  }).superRefine(refusDuDRPerduAuRound('perRound')).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'onCross', v.onCross, v.crossTest !== undefined, true)), { op: { label: "opération"  }, shape: { label: "forme"  }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, rendu: { label: "rendu" }, radiusMeters: { label: "rayon en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthMeters: { label: "longueur en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthPerSL: { label: "longueur par DR" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, barrier: { label: "barrière" }, gate: { label: "condition d’accès"  }, noCorruption: { label: "sans Corruption" } }), 'declarationsDOpsRecursives', 'zone'),
   /** Un effet durable nommé `effet` (id stable) posé sur le porteur, que la Condition `effetDurable` lit : sans échéance
    *  jusqu'à ce que `leverLEffetDurable` le lève, sinon pour `durationRounds` Rounds ou jusqu'à la fin du prochain Turn de
    *  l'auteur des ops (`jusquALaFinDuProchainTour`) ; le même effet de même échéance est remplacé. `finDeRencontre` : il

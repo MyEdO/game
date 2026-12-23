@@ -8120,7 +8120,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   }
   // Interruption de Focalisation : un Projectile magique blesse aussi un focaliseur (LDB 46 l.144).
   checkFocusInterruption(get, set, cible);
-  lignes.push(...riderDuDomaine(get, set, caster, spell, cible));
+  lignes.push(...riderDuDomaine(get, set, caster, spell, cible, { drDIncantation: mres.sl, location: loc }));
   return clore(get, ch, avecLaLigne({ ...coup, location: loc, woundsLost: blessures, critiques: infligees }), { ...mres, location: loc, woundsLost: blessures }, infligees);
 }
 
@@ -8175,9 +8175,9 @@ function atteinteDuSort(
 }
 
 /** Les riders « à la touche » du Domaine du lancement sur `cible` (`domains.json`), un effet du Sort : joués par
- *  l'application par cible, une fois sa touche non ignorée. LDB 48 ; LRCC 23 l.105 ; LDB 85 l.98 ; CRB 025 l.25 */
-function riderDuDomaine(get: Get, set: SetFn, caster: Combatant, spell: SpellData, cible: Combatant): EntreeDuJournal[] {
-  return applyTriggeredEffects(get, caster, domainOnHitEffects(auDomaineDuLancement(caster, spell, get().catalogue), get().catalogue), 'onHit', { victim: cible, rng: battleRng(), set });
+ *  l'application par cible, une fois sa touche non ignorée, au DR et à la Localisation du lancer. LDB 48 l.106 ; LRCC 23 l.105 ; LDB 85 l.98 ; CRB 025 l.25 */
+function riderDuDomaine(get: Get, set: SetFn, caster: Combatant, spell: SpellData, cible: Combatant, lancer: Pick<OpsCtx, 'drDIncantation' | 'location'>): EntreeDuJournal[] {
+  return applyTriggeredEffects(get, caster, domainOnHitEffects(auDomaineDuLancement(caster, spell, get().catalogue), get().catalogue), 'onHit', { victim: cible, rng: battleRng(), set, ...lancer });
 }
 
 /**
@@ -8204,7 +8204,7 @@ function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant, cible:
   }));
   // LDB 46 l.30 ; LDB 18 l.21
   if (avantLeCoup && cible.wounds.current < avantLeCoup.wounds.current) applyCoupCritiqueSec(get, set, cible, s.roll, 'incantation-critique', { attackerId: caster.id, weapon: spell.label }, lignes, caster, avantLeCoup);
-  return [...lignes, ...riderDuDomaine(get, set, caster, spell, cible)];
+  return [...lignes, ...riderDuDomaine(get, set, caster, spell, cible, { drDIncantation: s.sl, location: hitLocationByShape(reverseRoll(s.roll), cible.bodyShape, get().catalogue) })];
 }
 
 /**

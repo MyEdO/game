@@ -69,7 +69,7 @@ const champ = (fichier: string, cle: string): Schema => {
 const JOUEE = { op: 'heal', amount: 1 };
 const DIFFEREE = { op: 'delayed', afterMinutes: 10, ops: [JOUEE] };
 const ZONE = { op: 'zone', shape: 'disc', radiusMeters: 2, durationRounds: 3 };
-const ZONE_DU_SORT = { op: 'zone', shape: 'disc', perRound: [JOUEE] };
+const ZONE_DU_SORT = { op: 'zone', shape: 'disc', perRound: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [JOUEE] } } };
 const GRATUITE = { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' };
 const MARQUEURS = [{ op: 'interruptFocus' }, { op: 'breakBlade' }];
 const INVOCATION = { op: 'summon', creature: { id: CREATURE }, count: 1 };
@@ -387,7 +387,7 @@ describe('#7493 — un Rituel sans durée pose ses effets déclenchés à demeur
     range: null, target: null, duration: null, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
     effects: effet([{ op: 'effetsDeclenches', effects: [{ trigger: 'onDeath', on: 'invocation', flow: effet([JOUEE], 'target') }] }]), ...over,
   });
-  const refus = ['effects op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.'];
+  const refus = ['effects op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment, sauf « jusquADissipation » ou « jusquALaFinDuTourDuPorteur ».'];
 
   it('un Rituel sans durée : admis', () => {
     expect(fautes(sortEntree, sort({ isRitual: true }))).toEqual([]);

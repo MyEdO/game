@@ -1287,20 +1287,27 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "perRound": [
-                    {
-                      "op": "wounds",
-                      "amount": 7,
-                      "ignoreTB": false,
-                      "ignoreAP": false
-                    },
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "aveugle"
-                      }
+                  "perRound": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 7,
+                          "ignoreTB": false,
+                          "ignoreAP": false
+                        },
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "aveugle"
+                          }
+                        }
+                      ]
                     }
-                  ]
+                  }
                 }
               ]
             }
@@ -1696,26 +1703,33 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "perRound": [
-                    {
-                      "op": "wounds",
-                      "amount": {
-                        "dice": {
-                          "n": 1,
-                          "sides": 10,
-                          "plus": 6
+                  "perRound": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10,
+                              "plus": 6
+                            }
+                          },
+                          "ignoreTB": false,
+                          "ignoreAP": true
+                        },
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "en-flammes"
+                          }
                         }
-                      },
-                      "ignoreTB": false,
-                      "ignoreAP": true
-                    },
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "en-flammes"
-                      }
+                      ]
                     }
-                  ]
+                  }
                 }
               ]
             }
@@ -3520,14 +3534,21 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "perRound": [
-                    {
-                      "op": "heal",
-                      "amount": {
-                        "bonusOf": "force-mentale"
-                      }
+                  "perRound": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "heal",
+                          "amount": {
+                            "bonusOf": "force-mentale"
+                          }
+                        }
+                      ]
                     }
-                  ]
+                  }
                 }
               ]
             }
@@ -3574,14 +3595,21 @@
                     {
                       "op": "zone",
                       "shape": "disc",
-                      "perRound": [
-                        {
-                          "op": "heal",
-                          "amount": {
-                            "bonusOf": "force-mentale"
-                          }
+                      "perRound": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "heal",
+                              "amount": {
+                                "bonusOf": "force-mentale"
+                              }
+                            }
+                          ]
                         }
-                      ]
+                      }
                     }
                   ]
                 }
@@ -12626,50 +12654,62 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "perRound": [
-                    {
-                      "op": "wounds",
-                      "amount": 8,
-                      "perSL": {
-                        "every": 1,
-                        "amount": 1,
-                        "de": "incantation"
+                  "perRound": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "wounds",
+                              "amount": 8,
+                              "perSL": {
+                                "every": 1,
+                                "amount": 1,
+                                "de": "incantation"
+                              },
+                              "ignoreTB": false,
+                              "ignoreAP": false
+                            }
+                          ]
+                        }
                       },
-                      "ignoreTB": false,
-                      "ignoreAP": false
-                    }
-                  ]
+                      {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "athletisme"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "magie"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "a-terre"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
                 }
               ]
-            }
-          },
-          {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "athletisme"
-              },
-              "difficulty": "intermediaire",
-              "menace": "magie"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "a-terre"
-                    }
-                  }
-                ]
-              }
             }
           },
           {
@@ -12678,10 +12718,6 @@
               "type": "ops",
               "on": "caster",
               "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Blizzard ardent d'Ygethmor : Les cibles qui se trouvent à l'intérieur de la Zone d'Effet subissent 8 + DR Dégâts à chaque tour et doivent réussir un Test d'**Athlétisme Intermédiaire (+0)** ou recevoir l'État *À Terre*."
-                },
                 {
                   "op": "narrative",
                   "text": "Blizzard ardent d'Ygethmor : Les objets inflammables et les éléments du terrain dans la zone ont 25 % de chance de prendre feu à chaque tour."
@@ -13074,18 +13110,32 @@
                         "value": 2
                       },
                       {
-                        "op": "perRound",
-                        "ops": [
+                        "op": "effetsDeclenches",
+                        "jusquALaFinDuTourDuPorteur": true,
+                        "effects": [
                           {
-                            "op": "wounds",
-                            "amount": 10,
-                            "perSL": {
-                              "every": 1,
-                              "amount": 1,
-                              "de": "incantation"
-                            },
-                            "ignoreTB": false,
-                            "ignoreAP": true
+                            "trigger": "onTurnStart",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "wounds",
+                                    "amount": 10,
+                                    "perSL": {
+                                      "every": 1,
+                                      "amount": 1,
+                                      "de": "incantation"
+                                    },
+                                    "ignoreTB": false,
+                                    "ignoreAP": true
+                                  }
+                                ]
+                              }
+                            }
                           }
                         ]
                       },
@@ -13316,58 +13366,78 @@
                             "op": "muet"
                           },
                           {
-                            "op": "rollTable",
-                            "die": {
-                              "n": 1,
-                              "sides": 10
-                            },
-                            "entries": [
+                            "op": "effetsDeclenches",
+                            "jusquADissipation": true,
+                            "effects": [
                               {
-                                "min": 1,
-                                "max": 3,
-                                "ops": [
-                                  {
-                                    "op": "narrative",
-                                    "text": "Bête indomptée : Distraite : La cible gratte sa fourrure, se cure le nez ou défèque."
+                                "trigger": "onRoundStart",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "rollTable",
+                                        "die": {
+                                          "n": 1,
+                                          "sides": 10
+                                        },
+                                        "entries": [
+                                          {
+                                            "min": 1,
+                                            "max": 3,
+                                            "ops": [
+                                              {
+                                                "op": "narrative",
+                                                "text": "Bête indomptée : Distraite : La cible gratte sa fourrure, se cure le nez ou défèque."
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "min": 4,
+                                            "max": 6,
+                                            "ops": [
+                                              {
+                                                "op": "narrative",
+                                                "text": "Bête indomptée : Paniquée : La cible se déplace dans une direction aléatoire et sur son chemin se heurte aux obstacles ou attaque les créatures qui s'y trouvent."
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "min": 7,
+                                            "max": 9,
+                                            "ops": [
+                                              {
+                                                "op": "narrative",
+                                                "text": "Bête indomptée : Amicale : La cible se met à rire frénétiquement et court à quatre pattes ou danse en direction du personnage le plus proche."
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "min": 10,
+                                            "max": 10,
+                                            "ops": [
+                                              {
+                                                "op": "grantTrait",
+                                                "trait": {
+                                                  "id": "peur",
+                                                  "value": 1
+                                                },
+                                                "durationRounds": 1
+                                              },
+                                              {
+                                                "op": "narrative",
+                                                "text": "Bête indomptée : Enragée : La cible libère un cri bestial et provoque la Peur (1) chez tous ceux qui l'entendent et qui n'ont pas le Talent Magie des Arcanes (Bête)."
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
                                   }
-                                ]
-                              },
-                              {
-                                "min": 4,
-                                "max": 6,
-                                "ops": [
-                                  {
-                                    "op": "narrative",
-                                    "text": "Bête indomptée : Paniquée : La cible se déplace dans une direction aléatoire et sur son chemin se heurte aux obstacles ou attaque les créatures qui s'y trouvent."
-                                  }
-                                ]
-                              },
-                              {
-                                "min": 7,
-                                "max": 9,
-                                "ops": [
-                                  {
-                                    "op": "narrative",
-                                    "text": "Bête indomptée : Amicale : La cible se met à rire frénétiquement et court à quatre pattes ou danse en direction du personnage le plus proche."
-                                  }
-                                ]
-                              },
-                              {
-                                "min": 10,
-                                "max": 10,
-                                "ops": [
-                                  {
-                                    "op": "grantTrait",
-                                    "trait": {
-                                      "id": "peur",
-                                      "value": 1
-                                    }
-                                  },
-                                  {
-                                    "op": "narrative",
-                                    "text": "Bête indomptée : Enragée : La cible libère un cri bestial et provoque la Peur (1) chez tous ceux qui l'entendent et qui n'ont pas le Talent Magie des Arcanes (Bête)."
-                                  }
-                                ]
+                                }
                               }
                             ]
                           }
@@ -14158,48 +14228,87 @@
                   "escapeStrength": {
                     "charOf": "intelligence"
                   }
-                }
-              ]
-            }
-          },
-          {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "calme"
-              },
-              "difficulty": "accessible",
-              "menace": "magie"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "extenue"
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
+                },
                 {
-                  "op": "narrative",
-                  "text": "Bourbier d'abattement : Le Sort s'achève une fois que tous les États Empêtré ont été retirés. À chaque Round durant lequel la cible reste empêtrée, elle doit réussir un Test de **Calme Accessible (+20)** ou recevoir un État *Exténué*."
+                  "op": "effetsDeclenches",
+                  "effet": "bourbier-d-abattement",
+                  "jusquADissipation": true,
+                  "effects": [
+                    {
+                      "trigger": "onRoundEnd",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "calme"
+                          },
+                          "difficulty": "accessible",
+                          "gate": {
+                            "kind": "compare",
+                            "subject": {
+                              "who": "target",
+                              "condition": "empetre"
+                            },
+                            "op": ">=",
+                            "value": 1
+                          },
+                          "menace": "magie"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "extenue"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "trigger": "onRoundEnd",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "not",
+                          "of": {
+                            "kind": "compare",
+                            "subject": {
+                              "who": "target",
+                              "condition": "empetre"
+                            },
+                            "op": ">=",
+                            "value": 1
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "effet": "bourbier-d-abattement"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -14394,14 +14503,21 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "perRound": [
-                    {
-                      "op": "wounds",
-                      "amount": 2,
-                      "ignoreTB": false,
-                      "ignoreAP": false
+                  "perRound": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 2,
+                          "ignoreTB": false,
+                          "ignoreAP": false
+                        }
+                      ]
                     }
-                  ]
+                  }
                 }
               ]
             }
@@ -14957,12 +15073,9 @@
                 {
                   "op": "wounds",
                   "amount": 5,
-                  "perSL": {
-                    "every": 1,
-                    "amount": 1
-                  },
                   "ignoreTB": false,
-                  "ignoreAP": false
+                  "ignoreAP": false,
+                  "localisationAuHasard": true
                 }
               ]
             }
@@ -14977,23 +15090,8 @@
                   "cond": {
                     "kind": "slThreshold",
                     "op": ">=",
-                    "value": 5
-                  },
-                  "crans": -5
-                },
-                {
-                  "cond": {
-                    "kind": "slThreshold",
-                    "op": ">=",
-                    "value": 4
-                  },
-                  "crans": -4
-                },
-                {
-                  "cond": {
-                    "kind": "slThreshold",
-                    "op": ">=",
-                    "value": 3
+                    "value": 3,
+                    "de": "incantation"
                   },
                   "crans": -3
                 },
@@ -15001,7 +15099,8 @@
                   "cond": {
                     "kind": "slThreshold",
                     "op": ">=",
-                    "value": 2
+                    "value": 2,
+                    "de": "incantation"
                   },
                   "crans": -2
                 },
@@ -15009,7 +15108,8 @@
                   "cond": {
                     "kind": "slThreshold",
                     "op": ">=",
-                    "value": 1
+                    "value": 1,
+                    "de": "incantation"
                   },
                   "crans": -1
                 }

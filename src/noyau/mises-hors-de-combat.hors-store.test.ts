@@ -19,7 +19,6 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { COND, hasCondition, sortirDeLaRencontre, sourceDeLEtat, poserLEtat, retirerLEtat, projeterLesEtats } from '../engine/conditions';
 import type { RegleOptionnelleId } from '../engine/policy';
 import { resolveWeaponArea } from './combatArea';
-import { zonesRoundTick } from './monde/zones';
 import { applyManeuverEffects } from './combatManeuvers';
 import { runCombatHooks } from './combatHooks';
 import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
@@ -32,6 +31,7 @@ import { resolveRecoverTest } from './combat/recover';
 import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { drFixe } from '../engine/tests.testkit';
+import { finDeRoundDesZones, surLOccupant } from './monde/zones.testkit';
 
 /** Un Trait témoin : chaque déclencheur pose son État marqueur sur son porteur. */
 type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
@@ -168,8 +168,8 @@ describe('#5347 — les autres chemins à auteur connu', () => {
 
   it('la zone d’un sort (`zonesRoundTick`) : l’auteur est son lanceur (`casterId`)', () => {
     const { H, E } = duel('ennemi');
-    const zone = { label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: [{ op: 'condition', id: { id: 'inconscient' } }] } as never;
-    zonesRoundTick([zone], g().battle!.combatants, battleRng(), g().forgerUnId, undefined, cat());
+    const zone = { label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: surLOccupant({ op: 'condition', id: { id: 'inconscient' } }) } as never;
+    finDeRoundDesZones([zone], g().battle!.combatants, battleRng(), g().forgerUnId, cat());
     expectHorsDeCombatPar(E, H);
   });
 

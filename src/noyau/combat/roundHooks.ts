@@ -425,14 +425,14 @@ export const TABLES = {
       },
     },
     {
-      id: 'zones-round-tick', // zones perRound (Grands feux d'U'Zhul, LDB 47 : « au début d'un Round »)
+      id: 'zones-round-tick', // VDM 10 l.278, l.481 ; VDM 15 l.353 ; LDB 48 l.100
       phase: 'onRoundEnd',
       order: 79,
-      run: ({ get, battle, sink }) => {
-        const { forgerUnId, campaignNarratif, catalogue } = get();
-        const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
-        zonesRoundTick(battle.zones, battle.combatants, battleRng(), forgerUnId, resolveTrapping, catalogue, get().gameTime)
-          .forEach((t) => sink(t.entree, t.combatant));
+      run: ({ get, set, battle, sink }) => {
+        zonesRoundTick(battle.zones, battle.combatants, (occupant, flow, ctx) => {
+          routeTriggeredTest(get, set, occupant, ctx.caster ?? occupant, flow, { ...ctx, idNeuf: get().forgerUnId, rng: battleRng(), now: get().gameTime }, true);
+          return drainPendingLog(get, set).map((e) => e.entree);
+        }, get().catalogue).forEach((t) => sink(t.entree, t.combatant));
       },
     },
     {
