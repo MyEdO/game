@@ -1564,6 +1564,9 @@ export type Cloture =
   | { verbe: 'testRateDeLActeur'; actorId: string; sl: number }
   /** Effets PROGRAMMÉS dus au même pas d'horloge et pas encore joués (`fireScheduledEffects`). */
   | { verbe: 'effetsProgrammes'; restants: ScheduledEffect[] }
+  /** Échéances d'effets `onHorloge` du même pas d'horloge pas encore jouées, puis la purge de ses `minutes`
+   *  (`horloge.ts`, `jouerLesEcheances`). */
+  | { verbe: 'echeancesDHorloge'; restantes: import('./clockHooks').EcheanceDHorloge[]; minutes: number }
   | { verbe: 'reprendreEntretienDesRounds'; reprise: import('./outOfCombatUpkeep').RepriseEntretienDesRounds }
   | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLesRounds?: true; restantes?: number }
   /** CRB 037 l.55. Le Test à cette échéance suit l'entretien, puis le reste de l'attente suit le Test. */

@@ -65,7 +65,7 @@ import { NARRATIVE_MARKERS } from '../../../engine/conditions';
 import {
   ARG_TEMPLATE,
   DECLENCHEURS_D_ATTAQUE_GRATUITE,
-  DECLENCHEURS_SANS_STORE,
+  DECLENCHEURS_HORS_COMBAT,
   flowHasFreeAttack,
   flowHasImpureOp,
   flowHasOpADe,
@@ -106,6 +106,7 @@ import {
   formuleLieeSchema,
   formuleSansActeurSchema,
   formuleSansTirageSchema,
+  periodeDHorlogeSchema,
   genreDArmeSchema,
   hitLocationSchema,
   mainSchema,
@@ -744,7 +745,9 @@ export type PartDeLEntreprise = z.output<typeof montantDeLEntrepriseSchema>['deL
 /** Un prix, lié ou non (`FormuleLiee` ⊇ `FormuleSansTirage`), à montant en sous de cuivre. */
 export type Prix = Omit<PrixDuChoix, 'montant'> & { montant: Extract<PrixDuChoix['montant'], { brass: unknown }> };
 
-const nomDOpManann = { op: z.literal('manann') };
+const nomDOpJauge = { op: z.literal('jauge') };
+/** Le facteur d'une op `jauge`, l'un de ceux de sa jauge : le formulaire les offre au point (`noeudDuChampAuPoint`). */
+export const facteurDeLaJaugeSchema = ref(z.string().min(1));
 const nomDOpCargaison = { op: z.literal('cargaison') };
 const nomDOpEquipage = { op: z.literal('equipage') };
 const nomDOpPerilDeMer = { op: z.literal('perilDeMer') };
@@ -1469,15 +1472,21 @@ const DECLARATIONS_D_OPS = {
   modDeGain: nommerChamps(z.strictObject({ op: z.literal('modDeGain'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
   /** Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/ops.ts`) : résolues sur la cible `navire` d'un EffectOp. */
   shipMorale: nommerChamps(z.strictObject({ op: z.literal('shipMorale'), delta: effetSigneSchema }), { op: { label: "opération"  }, delta: { label: "variation" } }),
-  /** MDG 15 l.97-124 */
-  manann: z.union([
-    nommerChamps(z.strictObject({ ...nomDOpManann, delta: effetSigneSchema }), { op: { label: "opération"  }, delta: { label: "variation" } }),
-    nommerChamps(z.strictObject({ ...nomDOpManann, facteur: ref('manannFactor') }), { op: { label: "opération"  }, facteur: { label: "facteur" , texte: { regime: "technique"} } }),
+  /** `jauge` — MDG 15 l.97-124 */
+  jauge: z.union([
+    nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge'), delta: effetSigneSchema }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }),
+    nommerChamps(affinerAvecCatalogues(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge'), facteur: facteurDeLaJaugeSchema }), (lire) => {
+      const cat = lire.catalogueLu('jauge');
+      return (o, ctx) => {
+        const jauge = entreeDe('jauges', o.jauge.id, cat());
+        if (jauge && !jauge.facteurs.some((f) => f.id === o.facteur.id)) ctx.addIssue({ code: 'custom', path: ['facteur', 'id'], message: `« ${o.facteur.id} » n’est pas un facteur de la jauge « ${jauge.label} ».` });
+      };
+    }), { op: { label: "opération"  }, jauge: { label: "jauge" }, facteur: { label: "facteur" , texte: { regime: "technique"} } }),
   ], {
     error: (iss) => {
       const v = (iss.input ?? {}) as { delta?: unknown; facteur?: unknown };
       return (v.delta === undefined) === (v.facteur === undefined)
-        ? 'Humeur EXCLUSIVE : « delta » (variation tirée) OU « facteur » (facteur du tableau) — exactement un des deux.'
+        ? 'Jauge EXCLUSIVE : « delta » (variation tirée) OU « facteur » (facteur de la jauge) — exactement un des deux.'
         : messageDeFormes(iss);
     },
   }),
@@ -2508,7 +2517,7 @@ export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', att
 
 /** Les régimes d'un effet déclenché dont la source est énumérée par `effectSourcesOf` (`noyau/triggeredEffects.ts`) : la
  *  zone, posée à sa durée par le walker de combat (`crochetDeZone`), et les ops de ses autres crochets, hors des
- *  déclencheurs tirés sans store (`DECLENCHEURS_SANS_STORE`), et l'attaque gratuite, que `resolveFreeAttacks` joue aux
+ *  déclencheurs tirés hors du combat (`DECLENCHEURS_HORS_COMBAT`), et l'attaque gratuite, que `resolveFreeAttacks` joue aux
  *  déclencheurs `DECLENCHEURS_D_ATTAQUE_GRATUITE`. Les effets des manœuvres et des Domaines, joués hors de cette
  *  énumération, restent à la famille fermée. #5676 #5698 */
 export const REGIMES_DES_EFFETS_DECLENCHES = { zones: 'admis', opsDuWalkerDeCombat: 'admis', poussees: 'admis', attaquesGratuites: 'admis' } as const satisfies Regimes;
@@ -3475,9 +3484,9 @@ export const effectTargetingSchema = z.union([
  *  Cycle de vie du COMBAT (au point de hook correspondant — cf. `combatHooks`) : `onCombatStart` (le
  *  combat débute), `onCombatEnd` (le combat se résout, AVANT l'écran de victoire), `onRoundEnd` (fin de
  *  Round, après l'entretien), `onTurnStart`/`onTurnEnd` (début/fin du tour du porteur).
- *  Cycle de l'HORLOGE de campagne (émis par `noyau/clockHooks`, au franchissement de jour de
- *  `runDailyUpkeep`) : `onDayStart` — une fois par JOUR calendaire franchi, rattrapage compris (trois
- *  jours sautés = trois émissions) ; `onWake` — au RÉVEIL, c'est-à-dire le jour d'une nuit JOUÉE
+ *  Cycle de l'HORLOGE de campagne (émis par `noyau/clockHooks`) : `onHorloge` — à chaque échéance de sa période
+ *  `tousLes` que l'avance de l'horloge franchit, rattrapage compris (trois jours sautés = trois émissions d'un effet
+ *  quotidien) ; `onWake` (`runDailyUpkeep`) — au RÉVEIL, c'est-à-dire le jour d'une nuit JOUÉE
  *  (`lastNightDay`) seulement, ou à l'aube d'un dormeur d'une compagnie au monde, le groupe engagé compris sous un
  *  tour de campagne : une avance d'horloge de 24 h sans sommeil ne l'émet pas.
  *  La taxonomie du recensement d'événements de combat (`src/combat-event-emission-coverage.test.ts`) en dérive. */
@@ -3500,7 +3509,7 @@ export const effectTriggerSchema = enumNomme({
   onRoundEnd: 'À la fin du Round',
   onTurnStart: 'Au début de son tour',
   onTurnEnd: 'À la fin de son tour',
-  onDayStart: 'Au début de chaque jour',
+  onHorloge: 'À intervalle régulier',
   onWake: 'Au réveil',
   /** Le PORTEUR, endormi d'un Inconscient à durée, vient d'être réveillé par une attaque (`wake-sleeper`). MSRC 04 l.258 */
   onReveilDuDormeur: 'Réveillé de force',
@@ -3808,7 +3817,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   intoxicate: 'Ivresse (échec de Résistance à l’alcool, ou Ivre d’emblée)',
   narrative: 'Effet narratif (texte libre)',
   shipMorale: 'Moral de l’équipage du navire',
-  manann: 'Humeur de Manann',
+  jauge: 'Jauge du navire',
   shipCritical: 'Coup critique au navire',
   navireMod: 'Modificateur du navire (M, Manœuvre)',
   meteoImposee: 'Météo imposée au navire',
@@ -4137,23 +4146,24 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F) {
      *  proposé (étape de CHOIX de fin de Round, skippable) ; IA / cadence auto → JAMAIS exercé (ni décision
      *  silencieuse ni jet caché). */
     optional: z.boolean().optional(),
-    /** Période en Rounds d'un effet `onRoundEnd` d'État, comptée depuis la pose de l'instance (`ConditionInstance.roundsDepuisLaPose`) :
-     *  il ne joue qu'à chaque multiple. Lu par `sourcesDEtats`. CRB 042 l.73, l.103 */
-    tousLes: formuleSansTirageSchema.optional(),
+    /** Période de l'effet : en Rounds à `onRoundEnd`, comptée depuis la pose de l'État (`ConditionInstance.roundsDepuisLaPose`) et
+     *  lue par `sourcesDEtats` (CRB 042 l.73, l.103) ; en temps d'horloge à `onHorloge`, qui l'exige (`echeancesFranchies`). */
+    tousLes: z.union([variante('Rounds', z.lazy(() => formuleSansTirageSchema)), ...periodeDHorlogeSchema.options]).optional(),
   }).superRefine((v, ctx) => {
     const { trigger } = v;
-    if (v.tousLes != null && trigger !== 'onRoundEnd')
-      ctx.addIssue({ code: 'custom', path: ['tousLes'], message: `période « tousLes » au déclencheur « ${trigger} » : elle ne compte que des fins de Round (« onRoundEnd »).` });
+    const enTemps = periodeDHorlogeSchema.safeParse(v.tousLes).success;
+    if (trigger === 'onHorloge' ? !enTemps : v.tousLes != null && (enTemps || trigger !== 'onRoundEnd'))
+      ctx.addIssue({ code: 'custom', path: ['tousLes'], message: `période « tousLes » au déclencheur « ${trigger} » : « onHorloge » en exige une en minutes, jours, semaines ou mois, « onRoundEnd » n’en admet qu’en Rounds, tout autre déclencheur aucune.` });
     const arbre: unknown = (v as { flow?: unknown }).flow;
     if (!isFlowNode(arbre)) return;
     if (flowHasFreeAttack(arbre) && !(DECLENCHEURS_D_ATTAQUE_GRATUITE as readonly string[]).includes(trigger))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `attaque gratuite au déclencheur « ${trigger} » : « grantFreeAttack » ne se joue qu’à ${DECLENCHEURS_D_ATTAQUE_GRATUITE.map((d) => `« ${d} »`).join(' ou ')}.` });
-    // `runPureFlowLines` (`noyau/combat/flowEval.ts`) joue l'effet tiré sans store, zone comprise. #5676 #5699
-    if ((DECLENCHEURS_SANS_STORE as readonly string[]).includes(trigger) && flowHasOpADe(arbre))
+    // #5676 #5699
+    if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && flowHasOpADe(arbre))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à dé au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun dé ne s’ouvre à la porte.` });
-    else if ((DECLENCHEURS_SANS_STORE as readonly string[]).includes(trigger) && flowHasImpureOp(arbre))
-      ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur se tire sans store, où aucun crochet ne la joue.` });
-  }), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, attackType: { label: "type d’attaque"  }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, tousLes: { label: "tous les N Rounds", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
+    else if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && flowHasImpureOp(arbre))
+      ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.` });
+  }), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, attackType: { label: "type d’attaque"  }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
 }
 
 const CIBLES_UNIQUES: readonly unknown[] = ['heros', 'membreAuHasard'] satisfies z.infer<typeof cibleDeFeuilleSchema>[];

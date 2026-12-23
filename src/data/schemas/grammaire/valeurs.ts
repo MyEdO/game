@@ -1697,6 +1697,15 @@ export const dureeEnJoursSchema = z.union([
 ]);
 export type DureeEnJours = z.infer<typeof dureeEnJoursSchema>;
 
+/** Période d'un effet d'horloge (`echeancesFranchies`, `engine/clock.ts`). */
+export const periodeDHorlogeSchema = z.union([
+  nommerChamps(z.strictObject({ minutes: z.number().int().positive() }), { minutes: { label: 'Minutes' } }),
+  nommerChamps(z.strictObject({ jours: z.number().int().positive() }), { jours: { label: 'Jours' } }),
+  nommerChamps(z.strictObject({ semaines: z.number().int().positive() }), { semaines: { label: 'Semaines' } }),
+  nommerChamps(z.strictObject({ mois: z.number().int().positive() }), { mois: { label: 'Mois' } }),
+]);
+export type PeriodeDHorloge = z.infer<typeof periodeDHorlogeSchema>;
+
 /** `ConsumableDuration` (`src/engine/consumables.ts`) — UNE durée par objet (minutes/heures/jours). */
 export const consumableDurationSchema = nommerChamps(z.strictObject({
   minutes: formulaSchema.optional(),

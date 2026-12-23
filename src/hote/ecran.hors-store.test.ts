@@ -517,7 +517,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     const meteo = cat['sea-weather.json']!.table.entries[0];
     const sea = {
       meteo: { precipitations: meteo.precipitations.id, visibilite: meteo.visibilite.id, vent: meteo.vent.id, temperature: meteo.temperature.id },
-      windFrom: 'ouest' as const, heading: 'est' as const, hullDelta: -3, morale: 52, manann: 4, waterLitres: 0, daysLeft: 2,
+      windFrom: 'ouest' as const, heading: 'est' as const, hullDelta: -3, morale: 52, humeur: 4, waterLitres: 0, daysLeft: 2,
       progression: { cause: 'affale' as const, derive: 7, vent: -1 as const }, panne: { minutes: 40, perdus: 3 },
     };
     const lignes = recit({ ...base, mode: 'mer', status: 'interrupted', km: 30, kmDone: 12, days: [{ ...jour, sea, lines: [] }] });

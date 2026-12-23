@@ -549,8 +549,8 @@ describe('la référence est ANCRÉE sur l’index des ids (contrats positifs)',
     expect(slotsDuParse({ brutParNom: new Map([[PAQUET_DE_TEST, paquetDeTest]]) }, DEFS)).toEqual(expect.arrayContaining([
       expect.objectContaining({
         dataset: PAQUET_DE_TEST,
-        path: 'scenes[].dialogues[].nodes[].choices[].flow.etapes[].effet.ops[].facteur.id',
-        type: 'manannFactor',
+        path: 'scenes[].dialogues[].nodes[].choices[].flow.etapes[].effet.ops[].jauge.id',
+        type: 'jauge',
       }),
     ]));
   });

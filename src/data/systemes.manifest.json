@@ -90,6 +90,7 @@
     "modules": [
       "src/noyau/seaVoyageFlow.ts",
       "src/engine/seaVoyage.ts",
+      "src/engine/jauges.ts",
       "src/engine/seaNavigation.ts",
       "src/engine/seaWeather.ts",
       "src/engine/seaPerils.ts"

@@ -104,7 +104,7 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
         .map((n) => ({ entryId: 'resistance-a-l-alcool', stake: n.test.stake })),
     ]);
   },
-  // `effets` et `testDesDegats` d'un Type de Souffle (LDB 51 l.17 ; ZI 03 l.27 ; EERC p.21) : `souffleDuType` les compose dans la manœuvre qui prend le
+  // `effets` et `testDesDegats` d'un Type de Souffle (LDB 51 l.17 ; ZI 03 l.27 ; EERC 024 l.35-37) : `souffleDuType` les compose dans la manœuvre qui prend le
   // Type pour argument, dont la fiche est le foyer ; la porte dérive l'enjeu de la manœuvre, source de ses effets.
   'breath-types.json': () => {
     const souffle = findManeuverById('souffle')!;

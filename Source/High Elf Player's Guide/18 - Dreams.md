@@ -1,0 +1,28 @@
+*Pages PDF 49-50*
+
+## <span id="page-48-0" data-folio="49"></span>**DREAMS**
+
+In Asur society, inclination toward prophetic dreams is common enough to be regarded as an acceptable eccentricity. Sensitivity to the Winds of Magic is widespread among Elves and often inspires such dreams since prognostication is carried on *Azyr*, the Blue Wind. Those with the favour of Lileath (or the less gentle attentions of Morai-Heg) may dream of the future, especially in times of crisis.
+
+If a player and their GM agree, a High Elf can be inclined to Dreams. When this Character sleeps, the GM may decide that they experienced a significant Dream. This Dream should consist of simple, striking images that relate to but do not literally depict an upcoming challenge. If the Character chooses, they can replace their current Short-term Ambition with the Dream. Otherwise, it is forgotten.
+
+When a Character encounters the situation foretold in their Dream, the GM should inform them that the Dream has come to pass. During the foretold events, any successful Tests made by the Character benefit from an additional +1 SL. The length of time this period lasts should be no shorter than an encounter and no longer than a day.
+
+After a Character's Dream comes true, they may choose a new Short-term Ambition at the end of the session.
+
+Foreshadowed events should occur within the subsequent few sessions of gameplay. Since fate is a fickle thing, GMs are advised to describe Dreams that could be fulfilled in multiple ways. The table below provides a selection of Dreams and ideas about what they might mean.
+
+#### <span id="page-49-0" data-folio="50"></span>EXAMPLE DREAMS
+
+| 1d10 | Dream |
+|---|---|
+| 1 | *The land of Ulthuan is wracked by war, cities burn, and towers topple. To the south, the king and the general clasp their hands in friendship, and the Dragon takes flight.*<br>This Dream recollects the story of Phoenix King Morvael and General Mentheus. Perhaps it urges the dreamer to delegate tasks to those more suited to them. It may warn that a friend faces peril or that disaster looms for the dreamer. |
+| 2 | *A war rages in the heavens. Two mighty figures wearing suits of black iron clash. After a great struggle, one is cast down, and the other yells in triumph.*<br>This Dream reflects Khaine’s victory over Vaul. It may portend that an attempt to exact vengeance will fail or warn that someone is trying to trap the dreamer. |
+| 3 | *You have served the master sculptor Oeric all your life. You watch in awe as he chisels fine detail into the hair of an Elf maiden made from bone white marble.*<br>The Dream may portend a dangerous temptation, the potential recovery of something thought lost, or the undertaking of a masterwork. |
+| 4 | *Storms lash at a high citadel on the northern coast of Ulthuan. A burning green witchfire shines from the narrow windows in the tall towers. Flocks of harpies circle around its tallest towers, and waves crash at its base.*<br>A vision of the tower of Anlec may portend a building that contains great dangers or the fact that enemies are secretly mustering their strength to assail you. |
+| 5 | *Multicoloured winds cascade about you. You are tumbled about, spinning uncontrollably in the furious cyclone. Figures dressed in the panoply of mages float within the tumult, their expressions calm and focused.*<br>This vision of the Great Vortex may indicate that the dreamer must make a great sacrifice to avert disaster or undertake a great or dangerous project. |
+| 6 | *A High Elf with noble bearing, wearing clothing that is expertly tailored but has clearly been worn in by years of travel, clasps hands with a Dwarf wearing the regalia of their high kings. They smile in friendship.*<br>A vision of Malerion before he tried to claim the Phoenix Throne, befriending the Dwarf high king Snorri Whitebeard. Perversely, this vision may portend either the chance to forge a valuable friendship or that someone close to you will betray you. |
+| 7 | *The Bloody-handed God rages. He has been tricked, and his precious treasures have been lost and scattered about, stolen and hidden in the mortal world, where the gods are forbidden to tread.*<br>The Dream may portend the loss or theft of a precious item or the chance to discover something that had been lost or stolen in the past. Alternatively, the Dream may warn that people who had previously seemed friendly may have changed their position, or that the dreamer should beware of a lover’s manipulations. |
+| 8 | *A fortress floats upon a dark sea. Chill winds blow, and mountains of ice drift through the water. The admiral aboard his dragonship orders his crew to close with the enemy and brace for a ram.*<br>The Dream suggests that a great victory may be won if the dreamer takes bold and decisive action. However, paradoxically, it may warn against overextending an effort and risking disaster if a consolidation of recent gains is not taken before greater victory is sought. |
+| 9 | *From their roosting sites among alabaster pillars of rock, gigantic birds with wings of flame take to the air, circling about and calling to one another with harsh cries.*<br>This vision of Flamespyre Phoenixes may promise the dreamer an opportunity to reinvent themselves, find a new purpose in life, or cheat death. |
+| 10 | *The ancient Dragon struggles to rouse itself, but the temperature of the world is not to its liking. It shifts its weight onto its other side and yawns and falls to sleep once more.*<br>The Dream may warn that the dreamer is foolish to ignore a growing threat in favour of enjoying easy comforts. Alternatively, the Dream may hint that the current environment is not conducive to a hoped for course of action. |
