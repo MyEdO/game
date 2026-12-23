@@ -62,7 +62,7 @@ describe('événements du noyau — lus par la seule surface', () => {
   });
 
   it('un Test d’incantation : sa ligne nomme Langue (Magick), le sort en contexte', () => {
-    const sorcier = { ...herosDeScenario(idsDeTest, 'sorcier'), pos: { x: 1, y: 1 } };
+    const sorcier = { ...herosDeScenario(idsDeTest, 'sorcier'), pos: { x: 1, y: 1 }, spells: ['arme-aethyrique'] };
     const scene = { ...emptyScene('cabinet', 4, 4), id: 'cabinet' };
     const partie = creerPartie({ ...etatInitialDuJeu(), party: [sorcier], scene }, ENTREES);
     try {

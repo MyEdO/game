@@ -316,6 +316,9 @@
     "modules": [
       "src/noyau/justiceFlow.ts",
       "src/noyau/justiceDuTour.ts",
+      "src/noyau/opsDuTour.ts",
+      "src/noyau/mandats.ts",
+      "src/noyau/chasse.ts",
       "src/noyau/evasionFlow.ts",
       "src/engine/justice.ts"
     ],

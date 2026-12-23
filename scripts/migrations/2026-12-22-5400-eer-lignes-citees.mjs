@@ -18,6 +18,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { tableTotale } from '../../src/lib/tableTotale.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SIGLES = { 'empire-en-ruine': 'EER', 'empire-en-ruine-compagnon': 'EERC' };
@@ -68,7 +69,7 @@ const FOLIOS = { 'tables magie-sauvage-eerc': [19, 18], 'vehicles le-carroburg':
 const normaliser = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/<[^>]*>/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 /** Les lignes d'un livre, chacune à son chapitre, son rang et les folios qu'elle porte (celui d'entrée, celui de sortie). */
-const lignesDe = Object.fromEntries(Object.keys(SIGLES).map((livre) => {
+const lignesDe = tableTotale(Object.keys(SIGLES), (livre) => {
   let folio;
   const lignes = LECTEUR_DU_DISQUE.textes(livre).filter(({ fichier }) => /^\d{3} /.test(fichier)).flatMap(({ fichier, texte }) => texte.split('\n').map((ligne, i) => {
     const ancres = [...ligne.matchAll(/data-folio="(\d+)"/g)].map((m) => Number(m[1]));
@@ -77,8 +78,8 @@ const lignesDe = Object.fromEntries(Object.keys(SIGLES).map((livre) => {
     folio = ancres.at(-1) ?? folio;
     return { ch: fichier.slice(0, 3), l: i + 1, ligne, norme: normaliser(ligne), folio: entree };
   }));
-  return [livre, lignes];
-}));
+  return lignes;
+});
 
 /** La ligne du premier bloc d'une adresse. */
 function ligneDeLAdresse({ book, ch, parts: [{ sec, secOcc, b0 }] }) {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { malevolentInfluenceSeverity, sorceryMandatoryMiscast } from './magic';
+import { tiragesDImparfaite } from './magic';
 import { domainEnvironmentBonus, isSorceryDomain } from './domainAttributes';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
@@ -12,34 +12,41 @@ const CATALOGUE = catalogueDeTest({
   ],
 });
 
-describe('Règle du 8 — Influences malfaisantes (LDB 46 l.89)', () => {
-  it('dé des unités = 8 près d’une Corruption → Imparfaite Mineure', () => {
-    expect(malevolentInfluenceSeverity(8, false, true, false, CATALOGUE)).toBe('mineure');
-    expect(malevolentInfluenceSeverity(18, false, true, false, CATALOGUE)).toBe('mineure');
-    expect(malevolentInfluenceSeverity(98, false, true, false, CATALOGUE)).toBe('mineure');
-  });
-  it('escalade en Majeure si une Mineure a déjà été obtenue au Test (« 88 »)', () => {
-    expect(malevolentInfluenceSeverity(88, false, true, true, CATALOGUE)).toBe('majeure');
-  });
-  it('rien si pas de Corruption à proximité, ou dé des unités ≠ 8', () => {
-    expect(malevolentInfluenceSeverity(8, false, false, false, CATALOGUE)).toBeNull(); // pas de Corruption
-    expect(malevolentInfluenceSeverity(7, false, true, false, CATALOGUE)).toBeNull(); // unités ≠ 8
-    expect(malevolentInfluenceSeverity(80, false, true, false, CATALOGUE)).toBeNull(); // unités = 0
-  });
-  it('un Test RÉUSSI dont le dé des unités vaut 8 déclenche quand même (LDB : le lancer, pas l’issue)', () => {
-    expect(malevolentInfluenceSeverity(8, true, true, false, CATALOGUE)).toBe('mineure');
-  });
-});
-
-describe('Sorcellerie — composant obligatoire (LDB 49)', () => {
-  it('Sort de Sorcellerie sans composant → Imparfaite Mineure systématique', () => {
-    expect(sorceryMandatoryMiscast(true, false)).toBe(true);
-  });
-  it('avec composant : pas de lancer systématique', () => {
-    expect(sorceryMandatoryMiscast(true, true)).toBe(false);
-  });
-  it('hors Sorcellerie : jamais de lancer systématique', () => {
-    expect(sorceryMandatoryMiscast(false, false)).toBe(false);
+describe('tirages d’Imparfaite d’un Test d’Incantation ou de Focalisation (LDB 46 l.89 ; LDB 49 l.5 ; VDM 02 l.157 ; CRB 070 l.127)', () => {
+  const VDM = catalogueDeTest({ ...LIVRE_D_INCANTATION, regles: { 'magie-vdm-incantation': true } });
+  const CRB = catalogueDeTest({ ...LIVRE_D_INCANTATION, coeur: '5e' });
+  type Entree = Parameters<typeof tiragesDImparfaite>[0];
+  const RIEN: Entree = { propre: null, roll: 27, reussi: true, influence: false, sorcellerie: false, composant: false };
+  const [m, M] = ['mineure', 'majeure'] as const;
+  /** Les tirages attendus, sans puis avec l'emballement de la Magie, et au cœur 5e près d'une influence, d'une Sorcellerie ou non, avec ou sans ingrédient. */
+  const TABLE: { propre: Entree['propre']; sorcellerie: boolean; composant: boolean; calme: Entree['propre'][]; emballee: Entree['propre'][]; crb: Entree['propre'][] }[] = [
+    { propre: null, sorcellerie: false, composant: false, calme: [], emballee: [m], crb: [] },
+    { propre: null, sorcellerie: false, composant: true, calme: [], emballee: [m], crb: [] },
+    { propre: null, sorcellerie: true, composant: false, calme: [m], emballee: [M], crb: [M] },
+    { propre: null, sorcellerie: true, composant: true, calme: [], emballee: [m], crb: [] },
+    { propre: m, sorcellerie: false, composant: false, calme: [m], emballee: [M], crb: [M] },
+    { propre: m, sorcellerie: false, composant: true, calme: [m], emballee: [M], crb: [M] },
+    { propre: m, sorcellerie: true, composant: false, calme: [m], emballee: [M], crb: [M] },
+    { propre: m, sorcellerie: true, composant: true, calme: [m], emballee: [M], crb: [M] },
+    { propre: M, sorcellerie: false, composant: false, calme: [M], emballee: [M, m], crb: [M] },
+    { propre: M, sorcellerie: false, composant: true, calme: [M], emballee: [M, m], crb: [M] },
+    { propre: M, sorcellerie: true, composant: false, calme: [M], emballee: [M, m], crb: [M] },
+    { propre: M, sorcellerie: true, composant: true, calme: [M], emballee: [M, m], crb: [M] },
+  ];
+  it.each(TABLE)('propre $propre, Sorcellerie $sorcellerie, ingrédient $composant', ({ calme, emballee, crb, ...cas }) => {
+    const tirer = (test: Partial<Entree>, cat = CATALOGUE) => tiragesDImparfaite({ ...RIEN, ...cas, ...test }, cat);
+    for (const reussi of [true, false]) {
+      expect(tirer({ roll: 27, reussi, influence: true }), `LDB, 27, réussi ${reussi}`).toEqual(calme);
+      expect(tirer({ roll: 80, reussi, influence: true }), `LDB, 80, réussi ${reussi}`).toEqual(calme);
+      expect(tirer({ roll: 28, reussi, influence: false }), `LDB, 28 loin, réussi ${reussi}`).toEqual(calme);
+      expect(tirer({ roll: 28, reussi, influence: true }), `LDB, 28, réussi ${reussi}`).toEqual(emballee);
+      expect(tirer({ roll: 27, reussi, influence: false }, VDM), `VDM, loin, réussi ${reussi}`).toEqual(calme);
+      expect(tirer({ roll: 27, reussi, influence: true }, CRB), `CRB, 27, réussi ${reussi}`).toEqual(crb);
+      expect(tirer({ roll: 28, reussi, influence: true }, CRB), `CRB, 28, réussi ${reussi}`).toEqual(crb);
+      expect(tirer({ roll: 28, reussi, influence: false }, CRB), `CRB, loin, réussi ${reussi}`).toEqual(calme);
+    }
+    expect(tirer({ roll: 27, reussi: false, influence: true }, VDM), 'VDM, 27 raté').toEqual(emballee);
+    expect(tirer({ roll: 28, reussi: true, influence: true }, VDM), 'VDM, 28 réussi').toEqual(calme);
   });
 });
 

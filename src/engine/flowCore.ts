@@ -51,7 +51,7 @@ import type { CharKey, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
-import { valeurNonLiee } from './formule';
+import { drLu, valeurNonLiee, type DrsDuCtx } from './formule';
 import type { Formula, GameOp } from './ops';
 import type { CibleEnVue } from './psychology';
 import type { GroupeEnRoute, SaisonDeMeteo } from './travelStages';
@@ -292,6 +292,9 @@ export interface ConditionCtx {
   caster?: ActorView;
   /** Marge / DR du contexte (jet d'incantation, opposition de manœuvre) — lu par `slThreshold`. */
   sl?: number;
+  /** DR du lancer que lit un `slThreshold` par son `de`. LRCC 23 l.235 ; LDB 47 l.17 */
+  drDIncantation?: DrsDuCtx['drDIncantation'];
+  drDOption?: DrsDuCtx['drDOption'];
   /** Le Test dont ce Flow est la branche est une Maladresse (`isFumble`) — lu par la Condition `maladresse`. LDB 12 l.127 */
   maladresse?: true;
   /** Localisation de la touche courante (dé inversé) — lue par la Condition `location`. */
@@ -472,12 +475,14 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'etablissements': {
       const monde = ctx.monde;
       const lieu = lieuDeLaCondition(cond.lieu, monde);
-      if (!lieu || !monde) return false;
+      if (!monde) return false;
       const { adhesion, sortes } = cond;
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
-      const siens = (cond.duHeros ? etablissementsDesHeros(monde, heros, sortes, lieu.id)
-        : adhesion && heros.flatMap((id) => etablissementsDeLAdhesion(monde, id, sortes, lieu.id, adhesion, rangDuMois(ctx.gameTime, monde.cat))))?.map(cleDuNoeud);
-      const lieux = siens ? (monde.worldMap?.places ?? []) : [lieu];
+      const siens = (cond.partout ? etablissementsDesHeros(monde, heros, sortes)
+        : !lieu ? []
+          : cond.duHeros ? etablissementsDesHeros(monde, heros, sortes, lieu.id)
+            : adhesion && heros.flatMap((id) => etablissementsDeLAdhesion(monde, id, sortes, lieu.id, adhesion, rangDuMois(ctx.gameTime, monde.cat))))?.map(cleDuNoeud);
+      const lieux = siens || !lieu ? (monde.worldMap?.places ?? []) : [lieu];
       return lieux.flatMap((l) => {
         const vacants = cond.enFonction ? structuresVacantes(l, monde) : new Set<string>();
         return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)
@@ -550,7 +555,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'slThreshold': {
       const seuil = valeurComparee(cond.value, ctx);
-      return seuil != null && applyCompareOp(ctx.sl ?? 0, cond.op, seuil);
+      return seuil != null && applyCompareOp(drLu(ctx, cond.de) ?? 0, cond.op, seuil);
     }
     case 'maladresse': return ctx.maladresse === true;
     case 'location': return ctx.location != null && ctx.location === cond.is;
@@ -1188,6 +1193,16 @@ export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string) 
     return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, lier(x)]));
   };
   return lier(flow) as F;
+}
+
+/** Tout nœud de donnée (op, échelle, Condition) de l'arbre `noeud` que `retenue` retient, hors des sous-arbres que `ferme` ferme. */
+export function* opsRetenues(noeud: unknown, retenue: (n: Record<string, unknown>) => boolean, ferme?: (n: Record<string, unknown>) => boolean): Generator<Record<string, unknown>> {
+  if (Array.isArray(noeud)) { for (const e of noeud) yield* opsRetenues(e, retenue, ferme); return; }
+  if (noeud == null || typeof noeud !== 'object') return;
+  const n = noeud as Record<string, unknown>;
+  if (ferme?.(n)) return;
+  if (retenue(n)) yield n;
+  for (const v of Object.values(n)) yield* opsRetenues(v, retenue, ferme);
 }
 
 /** Visite RÉCURSIVE de tous les nœuds d'un Flow (branches `si`/`test` comprises) — pour la validation

@@ -332,7 +332,7 @@ describe('les fenêtres que personne ne tient, à la partie joueur (MyEdO/game#7
     return { joueur, lignes };
   };
 
-  it('le dé d’une recrue de l’IA se joue sans joueur, du jet au bilan, ses lignes au journal une fois ; rien d’autre ne se joue ensuite', () => {
+  it('le dé d’une recrue de l’IA se joue sans joueur, du jet au bilan, ses lignes écrites une fois et gardées loin du joueur ; rien d’autre ne se joue ensuite', () => {
     const { joueur, lignes } = avecLaRecrue(false);
     const etat = () => joueur.o.partie.etat();
     try {
@@ -343,8 +343,8 @@ describe('les fenêtres que personne ne tient, à la partie joueur (MyEdO/game#7
       expect(ecrites, 'témoin : le dé écrit au journal').toBeGreaterThan(0);
       const recues = coup.resultats.flatMap((r) => r.journal);
       expect(recues.filter((l) => l.de === 'journal').length, 'chaque entrée du monde une fois').toBe(ecrites);
-      expect([joueur.o.lignes - rang, new Set(coup.journal.map((l) => l.id)).size], 'le rang avancé d’autant, aucune ligne doublée').toEqual([recues.length, coup.journal.length]);
-      expect(coup.journal.length, 'témoin : des lignes à montrer').toBeGreaterThan(0);
+      expect(joueur.o.lignes - rang, 'le rang avancé d’autant').toBe(recues.length);
+      expect(coup.journal, 'la recrue se tient loin du groupe : rien à montrer (MyEdO/game#7574)').toEqual([]);
       expect(joueur.sansJoueur(null), 'au repos, un coup vide').toEqual({ panneau: null, journal: [], resultats: [] });
     } finally {
       joueur.o.partie.fermer();

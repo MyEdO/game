@@ -151,6 +151,11 @@ function lignesDEntretien(entrees: readonly EntreeDuJournal[], actorId?: string)
   return entrees.map((entree) => ({ entree, actorId }));
 }
 
+/** Écrit au journal les `lignes`, chacune portée par son acteur. */
+function ecrireLesLignes(get: Get, lignes: readonly LigneDEntretien[]): void {
+  for (const { entree, actorId } of lignes) get().ecrireAuJournal(entree, actorId);
+}
+
 /** Purge les effets à durée d'HORLOGE arrivés à échéance (`untilTime` ≤ maintenant) : contrecoups
  *  d'incantation (LDB 46/40) ET buffs de sort à durée en minutes/heures/jours (LDB 47 — cascade #T3).
  *  Appelée par la COUTURE du temps (`purgeSurAvanceDHorloge`, tirée par `avancerLHorloge`) ET par
@@ -176,7 +181,7 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
     const { compagnies, detenus: gardes } = ecrireActeur(get(), [...reserve, ...detenus].map((h) => h.id), (h) => h);
     set({ party: [...get().party], compagnies, detenus: gardes, possessions: possessionsDesBetesTouchees(get()) });
     garderSousLeursScenes(get, set, gardees);
-    if (expiredLog.length) get().ecrireAuJournal(expiredLog.map(({ entree }) => entree));
+    ecrireLesLignes(get, expiredLog);
   }
   return expiredLog;
 }
@@ -931,7 +936,7 @@ export function runDailyUpkeep(
     payerLeTravail(get, set);
     lines.push(...jugerLesTrainsDeVie(get, set, last, today, opts.fedDaily === 'offert', depensesDatees));
   }
-  get().ecrireAuJournal(lines.map(({ entree }) => entree));
+  ecrireLesLignes(get, lines);
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
   const s = get();
   // les dissipations du jour font partie du bilan affiché ; MyEdO/game#5585

@@ -98,6 +98,18 @@ export function effectifDesVoyageurs(s: EtatDesCompagnies, voyageurs: VoyageursD
 export const membresDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
   effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)));
 
+/** La compagnie `c` est-elle en lice : un membre debout (`membresDebout`), ni vaincue à son lieu (`Compagnie.vaincue`), ni
+ *  cachée (`Compagnie.cachee`) ; elle prend part aux rencontres, menace, prend un lieu. MyEdO/game#6081 ;
+ *  MyEdO/game#7467 */
+export const enLice = (s: Jeu, c: Compagnie): boolean => !c.vaincue && !c.cachee && membresDebout(s, c.id).length > 0;
+
+/** La faction `faction` compte-t-elle déjà toutes les compagnies que sa levée du réglage admet
+ *  (`LeveeDeFaction.plafond`). MyEdO/game#5959 */
+export function leveeAuPlafond(s: Jeu, faction: Id<'faction'>): boolean {
+  const levee = s.reglageDuTour?.levees?.[faction];
+  return levee !== undefined && s.compagnies.filter((c) => c.faction === faction).length >= levee.plafond;
+}
+
 /** Les membres à refaire de la compagnie `id` : son effectif vivant (`effectifDeLaCompagnie`) hors de combat
  *  (`isOutOfAction`) que le repos refuse de soigner pour privation (`refusDeRecuperation`), sous le catalogue de `s`.
  *  Lu par le repli du tour de campagne. LDB 18 l.338 ; MyEdO/game#6112 */
@@ -130,10 +142,11 @@ export const navireAmarreAilleurs = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGro
 export const refusEnRoute = (s: Pick<Jeu, 'travelPlan'>): RaisonDuRefus | null => (s.travelPlan ? { motif: 'enRoute' } : null);
 
 /** Le refus d'un geste entre la compagnie `de` et la compagnie `vers` qui ne se tiennent pas au même lieu de la carte
- *  (`position.lieu` ; deux compagnies hors de la carte se tiennent ensemble), ou `null`. MyEdO/game#5474 */
+ *  (`position.lieu` ; deux compagnies hors de la carte se tiennent ensemble), ou dont l'une se cache (`Compagnie.cachee`),
+ *  ou `null`. MyEdO/game#5474 ; MyEdO/game#7467 */
 export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, vers: IdDeCompagnie): RaisonDuRefus | null {
-  const lieuDe = (id: IdDeCompagnie) => compagnieParId(s, id)?.position?.lieu ?? null;
-  return lieuDe(de) === lieuDe(vers) ? null : { motif: 'compagnieAilleurs', qui: dataLabel(compagnieParId(s, vers)?.label, vers) };
+  const [une, autre] = [de, vers].map((id) => compagnieParId(s, id));
+  return !une?.cachee && !autre?.cachee && une?.position?.lieu === autre?.position?.lieu ? null : { motif: 'compagnieAilleurs', qui: dataLabel(autre?.label, vers) };
 }
 
 /** Les compagnies de `compagnies`, celle d'id `id` passée par `changer`, les autres intactes. MyEdO/game#5474 */
@@ -145,10 +158,10 @@ export const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagni
   avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
 
 /** Le patch qui pose `position` à la compagnie `compagnie`, par défaut celle du groupe, seule changée, sa défaite
- *  (`Compagnie.vaincue`) retirée : l'écriture unique de la position d'une compagnie ; son travail se quitte avant
+ *  (`Compagnie.vaincue`) et sa cachette (`Compagnie.cachee`) retirées : l'écriture unique de la position d'une compagnie ; son travail se quitte avant
  *  (`quitterLeTravail`). MyEdO/game#5474 ; MyEdO/game#5753 ; MyEdO/game#5906 ; MyEdO/game#7147 */
 export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, position: RefDeLieu | null, compagnie: IdDeCompagnie = s.compagnieDuGroupe): Pick<Jeu, 'compagnies'> =>
-  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ vaincue: _vaincue, ...c }) => ({ ...c, position })) });
+  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ vaincue: _vaincue, cachee: _cachee, ...c }) => ({ ...c, position })) });
 
 /** La compagnie que désigne une op du monde (`deplacerCompagnie`, `changerDeFaction`) : la sienne, ou celle du groupe.
  *  MyEdO/game#5753 */

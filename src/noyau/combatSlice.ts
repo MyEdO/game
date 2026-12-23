@@ -152,7 +152,7 @@ import { campOf } from '../engine/relations';
 import { endTurnArmed, turnEconomyStamp, wastesAction } from './endTurnGuard';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW, flowEffects } from '../engine/flowCore';
-import { champAttendSaFenetre } from './targetingHolder';
+import { champAttendSaFenetre, zoneNonPosee } from './targetingHolder';
 import { hasFreeWeaponAttack, sourcesDesGratuitesDArme, refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
 import {
   mountMovement,
@@ -373,7 +373,7 @@ import {
 } from './fenetreDIncantation';
 import { estCapDePoussee } from './reglagesDIncantation';
 import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sortsDuPnj';
-import { canCastFromGrimoire } from '../engine/grimoire';
+import { canCastFromGrimoire, refusDeLireAuGrimoire } from '../engine/grimoire';
 import { moveReachFor, tileKey, Pt } from './monde/path';
 import { chebyshev } from '../engine/grid';
 import { distanceDeCombat } from './monde/footprint';
@@ -447,20 +447,21 @@ export function refusDePrendreLaPanoplie(s: Jeu & Partial<CatalogueDeLaPartie>, 
   return setCompatibleAvecSangle(hero, lo, catalogueDu(s)) ? null : { motif: 'sangleIncompatible' };
 }
 
-/** Refus d'incanter `spell` de `lanceur`. En combat : le tour (`refusDuTourDe`), l'Action dépensée, le sort de
- *  Domaine indisponible ; la cible s'y désigne au clic. Hors combat : un Projectile magique, le sort de Domaine
- *  indisponible hors grimoire, la cible `cibleId` qui n'est pas un héros du groupe (absente : le lanceur), puis
- *  `refusDuLancer`. Verdict UNIQUE d'`incanterLeSort` et de son offre (`gesteDIncantation`). LDB 46 */
-function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined, fromGrimoire = false): RaisonDuRefus | null {
+/** Refus d'incanter `spell` de `lanceur`. En combat : le tour (`refusDuTourDe`), l'Action dépensée, le sort
+ *  indisponible (`refusDuSortIndisponible`), les mains prises pour le lire au grimoire (`refusDeLireAuGrimoire`) ; la cible
+ *  s'y désigne au clic. Hors combat : un Projectile magique, le sort indisponible, la cible `cibleId` qui n'est pas un
+ *  héros du groupe (absente : le lanceur), puis `refusDuLancer`. Verdict UNIQUE d'`incanterLeSort` et de son offre (`gesteDIncantation`). LDB 46 */
+function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   if (s.battle) {
-    return refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) }) ?? refusActionDepensee(s.battle) ?? refusDuSortDeDomaine(lanceur, spell, cat);
+    return refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) }) ?? refusActionDepensee(s.battle)
+      ?? refusDuSortIndisponible(lanceur, spell, cat) ?? refusDeLireAuGrimoire(lanceur, spell, true, cat);
   }
   if (isMagicMissile(spell)) return { motif: 'projectileSansCible', sort: { id: spell.id } };
-  const domaine = fromGrimoire ? null : refusDuSortDeDomaine(lanceur, spell, cat);
-  if (domaine) return domaine;
+  const indisponible = refusDuSortIndisponible(lanceur, spell, cat);
+  if (indisponible) return indisponible;
   const cible = cibleId === undefined ? lanceur : s.party.find((c) => c.id === cibleId);
-  return cible ? refusDuLancer(s, lanceur, cible, spell, fromGrimoire) : { motif: 'cibleAbsente', id: cibleId! };
+  return cible ? refusDuLancer(s, lanceur, cible, spell) : { motif: 'cibleAbsente', id: cibleId! };
 }
 
 /** L'offre de dépenser la Détermination du combattant `combattantId` pour `option` (l'État `etat` à retirer) : le geste
@@ -479,10 +480,12 @@ export function gesteDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur
   return { geste: { verbe: 'incanterLeSort', args: cibleId === undefined ? [lanceurId, spellId] : [lanceurId, spellId, cibleId] }, refus: refusDIncantation(s, lanceur, spell, cibleId) };
 }
 
-function refusDuSortDeDomaine(lanceur: Combatant, sort: SpellData, cat: Catalogue): RaisonDuRefus | null {
-  return sortDeDomaineAccessibleParTrait(sort, cat) && !sortsDisponibles(lanceur, cat).includes(sort.id)
-    ? { motif: 'sortIndisponible', qui: nomDe(lanceur), sort: { id: sort.id } }
-    : null;
+/** Refus d'un Sort d'Arcane ou de Domaine que `lanceur` n'a pas (`sortsDisponibles`) et ne lit pas à son grimoire
+ *  (`canCastFromGrimoire`) : un Sort d'Arcane sans NI imprimé ne s'y lit jamais, et le dit. LDB 46 l.20 ; LDB 47 l.21 */
+function refusDuSortIndisponible(lanceur: Combatant, sort: SpellData, cat: Catalogue): RaisonDuRefus | null {
+  if (sortsDisponibles(lanceur, cat).includes(sort.id) || canCastFromGrimoire(lanceur, sort, cat)) return null;
+  if (sort.family === 'arcane' && sort.cn == null) return { motif: 'rituelNoFormula', sort: { id: sort.id } };
+  return sort.family === 'arcane' || sortDeDomaineAccessibleParTrait(sort, cat) ? { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: sort.id } } : null;
 }
 
 /** Refus de `porteur` de se remettre de `affliction`, un État ou l'effet d'une source (`rachatsPortes`) : en combat, le
@@ -2346,13 +2349,13 @@ export function createCombatSlice(get: Get, set: Set) {
      *  d'incantation de l'actif, et un sort de ZONE ouvre sa modale DIRECTEMENT (flux « jet puis pose », LDB 47 l.15).
      *  Hors combat, le lanceur du groupe cible `cibleId` (lui-même par défaut), un sort NON offensif : les Projectiles
      *  magiques exigent une cible ennemie. */
-    incanterLeSort: (lanceurId: string, spellId: string, cibleId?: string, fromGrimoire?: boolean) => {
+    incanterLeSort: (lanceurId: string, spellId: string, cibleId?: string) => {
       const s = get();
       const battle = s.battle;
       const lanceur = actorIn(s, lanceurId);
       const spell = entreeDe('spells', spellId, get().catalogue);
       if (!lanceur || !spell) return;
-      const refus = refusDIncantation(s, lanceur, spell, cibleId, fromGrimoire);
+      const refus = refusDIncantation(s, lanceur, spell, cibleId);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       if (battle) {
         set({ battle: { ...battle, action: 'incantation', selectedSpellId: spellId, reachable: new Map() } });
@@ -2361,7 +2364,7 @@ export function createCombatSlice(get: Get, set: Set) {
         return;
       }
       const cible = cibleId === undefined ? lanceur : s.party.find((c) => c.id === cibleId)!;
-      castSpell(get, set, lanceur, cible, spellId, fromGrimoire); // pose `pendingCast` (missile:false)
+      castSpell(get, set, lanceur, cible, spellId); // pose `pendingCast` (missile:false)
     },
 
     /** Le porteur de l'objet `uid` (`porteurDeLObjet`) l'utilise (potion, drogue, bandage, outil), sous sa préparation
@@ -2403,8 +2406,8 @@ export function createCombatSlice(get: Get, set: Set) {
 
     /** Focalise le sort d'Arcane ou de Domaine `spellId` de `lanceurId` (Test étendu de Focalisation, LDB 46) : OUVRE
      *  son étape (`etapeDeFocalisation`). En combat, l'actif à sa barre, au verdict de l'entrée `focalisation` ; hors combat,
-     *  un lanceur du groupe, au verdict `refusDeFocalisation`, le sort de Domaine indisponible lu au grimoire
-     *  (`canCastFromGrimoire`, LDB 47 l.21). */
+     *  un lanceur du groupe, aux verdicts `refusDeFocalisation` et `refusDeLireAuGrimoire` ; puis, partout,
+     *  `refusDuSortIndisponible`. */
     focaliserLeSort: (lanceurId: string, spellId: string) => {
       const s = get();
       const battle = s.battle;
@@ -2417,10 +2420,10 @@ export function createCombatSlice(get: Get, set: Set) {
         // Action, sort focalisable, Compétence, contrecoup (LDB 46/40) : le verdict de l'entrée `focalisation`.
         if (refuseParSonEntree(get, set, 'focalisation', lanceur, battle, { spellId })) return;
       } else {
-        const refusDuLanceur = refusDeFocalisation(lanceur, spell, s.catalogue);
+        const refusDuLanceur = refusDeFocalisation(lanceur, spell, s.catalogue) ?? refusDeLireAuGrimoire(lanceur, spell, false, s.catalogue);
         if (refusDuLanceur) return void refuserGeste(get, set, refusDuLanceur);
       }
-      const refus = !battle && canCastFromGrimoire(lanceur, spell, s.catalogue) ? null : refusDuSortDeDomaine(lanceur, spell, s.catalogue);
+      const refus = refusDuSortIndisponible(lanceur, spell, s.catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       const step = etapeDeFocalisation(get, lanceur, spell);
       if (step) ouvrirLEtape(get, set, step, t('fenetre.focalisation')); // sinon refusé par la porte des jets (`refusePorte`)
@@ -2646,7 +2649,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     const pc = garanti(get().pendingCast, 'pendingCast', 'Surincantation');
     const spell = garanti(entreeDe('spells', pc.spellId, get().catalogue), pc.spellId, 'Surincantation');
     const source = overcastSourceOf(spell);
-    const oc = pc.overcast ?? { range: 0, zone: 0, duration: 0, targets: 0, damage: 0 };
+    const oc = pc.overcast ?? { range: 0, zone: 0, duration: 0, targets: 0, damage: 0, option: 0 };
     const next = { ...oc, [axis]: pas };
     // Cible RÉDUITE : on élague les désignations au-delà de la nouvelle capacité (alloc ⊥ désignation).
     const caster = actorIn(get(), pc.casterId);
@@ -2820,6 +2823,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       surincantationDuree: surincantation('duration'),
       surincantationCibles: surincantation('targets'),
       surincantationDegats: surincantation('damage'),
+      surincantationOption: surincantation('option'),
       /** Les cibles ÉLIGIBLES (portée surincantée comprise, éveillées, LDB 47), dans la capacité SOURCE-AWARE : pas ×
        *  cible initiale (×initial arcane/miracle) ; pas × 1 (bénédiction). Une liste hors de ces bornes est refusée. */
       ciblesSupplementaires: (ids) => {
@@ -3270,7 +3274,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // l'UNIQUE sortie d'une ZdE non posée (héros comme IA), exactement la même pour tous. Seul l'éventuel
       // « clic » de pose change de SOURCE (souris du héros / décision de l'IA), comme l'auto-combat fournit
       // déjà ses jets.
-      if (pc.zone && !pc.zone.center) {
+      if (zoneNonPosee(pc)) {
         const caster = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
         const spell = garanti(effectiveSpellOf(pc, get().catalogue), pc.spellId, 'sort');
         const castable = castAfterCrit(lance, pc.critChoice);
@@ -3303,6 +3307,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
           durationMult: ocDur.mult,
           durationBonusRounds: ocDur.bonusRounds,
           overcastDurationSteps: pc.overcast?.duration ?? 0,
+          drDOption: pc.overcast?.option ?? 0,
           overcastDamageSteps: pc.overcast?.damage ?? 0,
           overcastZoneSteps: pc.overcast?.zone ?? 0,
           chosenTableRolls: pc.chosenTableRolls,

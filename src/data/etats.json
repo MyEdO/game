@@ -1818,7 +1818,13 @@
     ],
     "gating": {
       "action": "none",
-      "movement": "half"
+      "movement": "half",
+      "cannotDefend": [
+        {
+          "id": "langue",
+          "spec": "magick"
+        }
+      ]
     },
     "icon": "etat/sonne",
     "severity": 80,
@@ -2184,7 +2190,20 @@
       "book": "mer-des-griffes",
       "page": 115
     },
-    "desc": "Les États *En flammes* affectent un navire à peu près de la même manière qu'un personnage. Un bateau subit 1 Blessure par tour et par État *En flammes*. Un seul et même État *En flammes* ne peut affecter qu'une seule Localisation du vaisseau à la fois.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "etats-en-flammes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "de7025b65ebe0c05"
+        }
+      ]
+    },
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -2619,7 +2638,20 @@
       "book": "livre-de-base",
       "page": 298
     },
-    "desc": "Si l'empalement vient d'une arme à distance, la munition utilisée s'est fermement logée dans le corps de la cible. Les flèches et les carreaux nécessitent un Test de Guérison Intermédiaire pour être retirés – les balles nécessitent un chirurgien (voir le Talent Chirurgie au Chapitre 4 : Compétences et Talents). Chaque flèche ou balle non retirée vous empêche de guérir 1 de vos Blessures.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "empaleuse",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "24a342c5d8652bb6"
+        }
+      ]
+    },
     "maison": "Une arme de jet à Empaleuse (Javelot, LDB 62 l.88) ne loge aucune munition : LDB 62 l.250 ne nomme que flèches, carreaux et balles (lecture A54 de #6165).",
     "persistsAfterCombat": true,
     "retireParSoins": {

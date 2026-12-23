@@ -450,7 +450,10 @@
     "label": "Lancer ce sort",
     "icon": "action/incanter",
     "surface": "gestes",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "mains-pour-le-grimoire"
+    ],
     "run": "incanterLeSort",
     "armed": true,
     "mode": "incantation",
@@ -469,7 +472,8 @@
     },
     "gate": [
       "action-libre-hors-frenesie",
-      "sort-focalisable"
+      "sort-focalisable",
+      "mains-pour-le-grimoire"
     ],
     "run": "focaliserLeSort",
     "candidates": "sorts-du-heros",

@@ -205,7 +205,7 @@ function jouerLaRencontre(get: Get, set: Set, table: TableDeRencontre, id: strin
   const refus = rangee.consequence ? refusDOuvrirLeFlow(get(), rangee.consequence, referent) : null;
   const jouee = refus === null ? rangee : { ...rangee, consequence: undefined };
   // La rangée tirée se journalise avant sa conséquence, que `runFlow` journalise en la jouant.
-  get().ecrireAuJournal(entreeDeDonnee({ category: 'effectTableRows', id }, { nature: 'rangeeCommune', jet: jet.naturel, libelle: dataLabel(label) }));
+  get().ecrireAuJournal(entreeDeDonnee({ category: 'effectTableRows', id }, { nature: 'rangeeCommune', jet: jet.naturel, libelle: dataLabel(label) }), referent);
   return { applique: [...(refus === null ? [] : [entreeDeRefus(refus)]), ...jouerLaRangee(get, set, jouee, heros, { referent })] };
 }
 
