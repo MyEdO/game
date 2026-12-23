@@ -1043,10 +1043,10 @@ function gestesDActiviteDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogu
         ? { type: typeDuChoix(a.gestes.length), id: a.id, ton: 'neutre', libelle: a.libelle, focus: false, refus: humanizeRefus(a.refus, cat), valeurs: a.gestes.map((g, i) => ({ ...boutonDeGeste(`${a.id}/${i}`, avecCout(g.libelle, g.cout), g.geste, humanizeRefus(g.refus, cat)), ...fiche })), ...(a.activite ? lieuDUneActivite(etat, h.id, a.activite) : {}) }
         : { ...boutonDuNoyau(a.id, a.gestes[0], cat), ...fiche, ...aSonLieu(a.id, forcesAPreparer(etat)) };
     }),
-    { ...formulaireDuNoyau(`depot/${h.id}`, t('ecran.repit.depot'), h.depot, h.depot.refus ? [] : [
+    ...(h.depot ? [{ ...formulaireDuNoyau(`depot/${h.id}`, t('ecran.repit.depot'), h.depot, h.depot.refus ? [] : [
       saisieDeValeurs('genre', t('ecran.repit.genre'), h.depot.genres.map((g) => ({ ...g, libelle: t(`interlude.genre.${g.valeur}`), refus: humanizeRefus(g.refus, cat) }))),
       { type: 'saisieNombre', id: 'montant', ton: 'neutre', nom: 'montant', optionnel: false, libelle: t('ecran.repit.montant'), valeur: h.depot.pas, min: h.depot.pas, max: h.depot.max, pas: h.depot.pas },
-    ], cat), lieu: laBanque(cat) },
+    ], cat), lieu: laBanque(cat) }] : []),
   ];
 }
 
@@ -1600,14 +1600,15 @@ function marche(p: Projection, cat: Catalogue): Element[] {
 }
 
 /** L'élément `e` refait par `f`, ses enfants d'abord (les éléments d'une entité, les valeurs d'un choix, les éléments
- *  des points d'un plan), à toute profondeur. */
+ *  des points d'un plan, ceux de sa `page`), à toute profondeur. */
 export function refaire(e: Element, f: (x: Element) => Element): Element {
   const parEnfant = (x: Element) => refaire(x, f);
-  if (e.type === 'entite') return f({ ...e, elements: e.elements.map(parEnfant) });
-  if (e.type === 'bouton' && e.classes) return f({ ...e, classes: e.classes.map(parEnfant).filter((x): x is Bouton => x.type === 'bouton') });
-  if (e.type === 'choix' || e.type === 'liste') return f({ ...e, valeurs: e.valeurs.map(parEnfant).filter((x): x is Bouton => x.type === 'bouton') });
+  const page = 'page' in e && e.page ? { page: { ...e.page, elements: e.page.elements.map(parEnfant) } } : {};
+  if (e.type === 'entite') return f({ ...e, elements: e.elements.map(parEnfant), ...page });
+  if (e.type === 'bouton' && e.classes) return f({ ...e, classes: e.classes.map(parEnfant).filter((x): x is Bouton => x.type === 'bouton'), ...page });
+  if (e.type === 'choix' || e.type === 'liste') return f({ ...e, valeurs: e.valeurs.map(parEnfant).filter((x): x is Bouton => x.type === 'bouton'), ...page });
   if (e.type === 'plan') return f({ ...e, points: e.points.map((p) => ({ ...p, elements: p.elements.map(parEnfant) })) });
-  return f(e);
+  return f({ ...e, ...page });
 }
 
 /** Les clés des choix de fenêtre (`fenetreChoisir`) que jouent les boutons de `elements`, à toute profondeur

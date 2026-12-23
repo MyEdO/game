@@ -1041,6 +1041,16 @@ export function flowHasTest<E = EffectOp>(flow: Flow<E>): boolean {
   }
 }
 
+/** Les branches d'un `choix`, chacune à la clé d'option qui la choisit : `oui`, `non`, et sous un `non` qui est un choix
+ *  dû (`alternative`) d'un choix dû, les siennes (`non.oui`, `non.non`). */
+export function branchesDuChoix<E = EffectOp>(noeud: Extract<Flow<E>, { kind: 'choix' }>): { cle: string; flow: Flow<E> }[] {
+  const { oui, non } = noeud;
+  const suite = non?.kind === 'choix' && noeud.alternative && non.alternative
+    ? branchesDuChoix(non).map((b) => ({ ...b, cle: `non.${b.cle}` }))
+    : [{ cle: 'non', flow: non ?? EMPTY_FLOW }];
+  return [{ cle: 'oui', flow: oui }, ...suite];
+}
+
 /** Le Flow porte-t-il, à quelque profondeur, une op qui satisfait `pred` ? */
 export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) => boolean): boolean {
   switch (flow.kind) {

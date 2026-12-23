@@ -19,6 +19,7 @@ import { t } from '../i18n';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   activeCombatant,
+  actorIn,
   idDeLaStructure,
   ambientScalar,
   ARMES_DU_LIEU,
@@ -745,25 +746,28 @@ export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDu
   return { portee: porteeDuCombattant(c, cat), forme: formeDuCombattant(c, cat) };
 }
 
+/** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur
+ *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre. #4860 ; #7465 */
 function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant | undefined): CombattantProjete {
   const cat = catalogueDu(etat);
   const d = actif ? distanceDeCombat(etat.scene, actif, c, cat) : Infinity;
+  const corps = garanti(actorIn(etat, c.id), c.id, 'corps du combattant projeté');
   const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
   return {
     id: c.id,
     nom: garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté'),
     camp: c.kind,
-    pb: [c.wounds.current, c.wounds.max],
+    pb: [corps.wounds.current, corps.wounds.max],
     avantage: elanDe(c),
     uniteDElan: uniteDElan(cat),
     pos: c.pos ? [c.pos.x, c.pos.y, c.pos.z ?? 0] : null,
     distance: Number.isFinite(d) ? d : null,
     engage: !!actif && c.id !== actif.id && isEngagedWith(actif, c),
-    etats: c.conditions.map((e) => ({ id: e.id, valeur: e.value })),
-    horsCombat: horsCombat(c),
-    horsDAction: isOutOfAction(c, cat),
-    sorti: !!c.outOfRencontre && !c.dead,
-    ...apparenceDuCombattant(c, cat),
+    etats: corps.conditions.map((e) => ({ id: e.id, valeur: e.value })),
+    horsCombat: horsCombat(c) || horsCombat(corps),
+    horsDAction: isOutOfAction(c, cat) || isOutOfAction(corps, cat),
+    sorti: !!c.outOfRencontre && !corps.dead,
+    ...apparenceDuCombattant(corps, cat),
     vehicule,
     vue: vehicule && vueDuVehicule(vehicule, cat),
     empreinte: footprintN(c, cat),
