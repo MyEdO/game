@@ -7,7 +7,7 @@ import { getTestPolicy, type TestPolicy } from '../engine/testPolicy';
 import { resolveOpposed, rollTest, type CeQueTeste, type JetDeTest, type OpposedResult, type TestResult } from '../engine/tests';
 import { catalogueDu } from '../engine/catalogueDu';
 import { battleRng } from './battleRng';
-import { surfaceOf } from './rollSeam';
+import { refusePorte, surfaceOf } from './rollSeam';
 import { jouerLIssueDuTest } from './triggeredEffects';
 
 /** L'issue des Tests que le jeu de `get` résout sans fenêtre (`jouerLIssueDuTest`). */
@@ -23,8 +23,7 @@ export const issueSansFenetre = (get: Get): IssueSansFenetre => (porteur, teste,
  * CADENCE-AWARE (en Rapide/Auto les jets se lancent sans influence, ce repli est alors la voie
  * normale d'un héros).
  *
- * DEV : la violation THROW (le jet silencieux se voit au premier passage) ; en PROD elle se journalise
- * en `console.error` et le jet est rendu quand même — jamais casser une partie en cours.
+ * Un acteur surfacé est refusé par `refusePorte` ; en PROD le jet est rendu quand même.
  *
  * `teste` : ce que le Test teste, dont `actor` est le porteur (#4848) ; `value`/`difficulty`/`rng`/`modifier` : la
  * forme de `rollTest` (`engine/tests.ts`), passés tels quels.
@@ -33,11 +32,7 @@ export function rollSansPilote(
   get: Get, actor: Combatant, teste: CeQueTeste, value: number, difficulty: Difficulty, rng: RNG, denouer: (jet: TestResult) => EntreeDuJournal[],
   modifier = 0, policy?: TestPolicy,
 ): EntreeDuJournal[] {
-  if (surfaceOf(get, actor.id)) {
-    const msg = `[seam] jet silencieux d'un acteur piloté (« ${actor.label} ») — router par openRoll/flow.`;
-    console.error(msg);
-    if (import.meta.env?.DEV) throw new Error(msg);
-  }
+  if (surfaceOf(get, actor.id)) refusePorte(`jet silencieux d'un acteur piloté (« ${actor.label} ») — router par openRoll/flow.`);
   const jet = rollTest({ porteur: actor.id, teste }, value, difficulty, rng, modifier, policy, catalogueDu(get()));
   const entrees = denouer(jet);
   return [...entrees, ...issueSansFenetre(get)(actor, teste, jet)];

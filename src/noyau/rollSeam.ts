@@ -1006,12 +1006,12 @@ export function openWorldTest(
  *     qu'AUCUN siège humain ne tient se résout d'office. Le choix est ici, pas dans l'oubli d'un `if`.
  * ───────────────────────────────────────────────────────────────────────────────────────────────── */
 
-/** Politique de garde de la porte, calque de `rollLine`/`rollSansPilote` : en DEV la violation THROW
+/** Politique de garde de la porte, calque de `rollLine` : en DEV la violation THROW
  *  (elle se voit au premier passage), en PROD elle se journalise — l'appelant de la garde décide
  *  alors de la DÉGRADATION (fenêtre ouverte diminuée, rangée écartée), jamais du silence.
  *
  *  EXPORTÉ pour les fabriques qui montent PAR les mints sans être des mints (`nightBands` : elle
- *  regroupe des déclarations et appelle `bandStep`) — elles refusent par le MÊME canal, jamais par un
+ *  regroupe des déclarations et appelle `bandStep`) et la porte sans fenêtre (`rollSansPilote`) — elles refusent par le MÊME canal, jamais par un
  *  `console.warn` local qui ne casserait rien en DEV. */
 export function refusePorte(msg: string): void {
   const m = `[seam] ${msg}`;
