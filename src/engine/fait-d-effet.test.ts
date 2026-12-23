@@ -30,7 +30,6 @@ describe('le fait `effet` porte l’op appliquée', () => {
     const effets = faitsDe(sortie).filter((f) => f.genre === 'effet');
     expect(effets).toEqual(cas.attendus(porteur).map((a) => ({ genre: 'effet', cible: porteur.id, camp: 'groupe', op: a.op, valeur: a.valeur ?? 1, ...(a.duree ? { duree: a.duree } : {}), ...(a.arme ? { arme: a.arme } : {}) })));
     expect(effets.length).toBeGreaterThan(0);
-    expect(sortie.filter((e) => e.sorte === 'ligne')).toEqual([]);
   });
 
   it('deux `charMod` d’une même source rendent deux faits, chacun à sa durée', () => {

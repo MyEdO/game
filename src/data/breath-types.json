@@ -26,6 +26,9 @@
     },
     "etat": "sonne",
     "trancheDeBlessures": 5,
+    "typeDeDegats": {
+      "id": "froid"
+    },
     "rendu": {
       "id": "souffle-de-froid"
     }
@@ -295,6 +298,107 @@
     "ignoreAP": true,
     "rendu": {
       "id": "souffle-empoisonne"
+    }
+  },
+  {
+    "id": "maleflamme",
+    "type": "breath-types",
+    "label": "Maleflamme",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 21,
+      "note": "EERC 024 l.31"
+    },
+    "etat": "en-flammes",
+    "testDesDegats": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "grantTrait",
+              "trait": {
+                "id": "regeneration"
+              },
+              "durationRounds": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "effets": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "corruptionExposure",
+            "level": "moderee"
+          }
+        ]
+      }
+    },
+    "rendu": {
+      "id": "souffle-de-feu"
+    }
+  },
+  {
+    "id": "soufre",
+    "type": "breath-types",
+    "label": "Feu de soufre",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 84,
+      "note": "LSS 54 l.29-33"
+    },
+    "ignoreAP": true,
+    "etat": "en-flammes",
+    "typeDeDegats": {
+      "id": "feu"
+    },
+    "effets": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "aveugle"
+            }
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "empoisonne"
+            },
+            "value": 2
+          }
+        ]
+      }
+    },
+    "rendu": {
+      "id": "souffle-de-feu"
     }
   }
 ]

@@ -13,7 +13,8 @@ import { itemsEncumbrance } from './items';
 import { mountProfileForCreature } from './mountTravel';
 import type { MountInjury } from './mountTravel';
 import { mountIncidentEffects } from './travelTables';
-import type { CrewHire, ShipMoraleState } from './crewMorale';
+import type { CrewHire } from './crewMorale';
+import type { JaugesPortees } from './jauges';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { tableTotale } from '../lib/tableTotale';
 import { sizeShipboardEnc, type SizeCategory } from './size';
@@ -43,11 +44,6 @@ interface PossessionCommon {
   destroyed?: boolean; // perdue/morte — journal, filtrée partout
 }
 
-/** L'état naval PROPRE d'un navire possédé : le Moral de son équipage. MDG 14 */
-export interface NavalPossessionState {
-  morale: ShipMoraleState;
-}
-
 /** CORPS — union discriminée : zéro champ étranger à sa nature. */
 export type Possession = PossessionCommon &
   (
@@ -59,9 +55,12 @@ export type Possession = PossessionCommon &
         blessures?: number; // Blessures courantes, absentes = au maximum du profil (`projeterLaBete`) ; #4804
         corps?: CorpsDeLaBete; // #6143
         mountInjury?: MountInjury; // EDOC 07 Incidents de Monte
+        convalescente?: string; // la rangée qui la garde au lieu jusqu'à l'intermède suivant (`incidentDeBete.convalescence`), LSS 41 l.45
         sansCavalier?: true; // LDB 85 l.112, #4804
         learnedTraits?: string[]; // dresse-* appris (LDB 23 → LDB 85)
         valeursDesTraitsAppris?: Record<string, number>; // LDB 85 l.106 ; CRB 115 l.338
+        jeune?: true; // ADE3 69 l.5-13
+        harmonie?: { avec: string; jours: number }; // jours négatifs : ce qui reste de la semaine du dressage. ADE3 70 l.7
       }
     | {
         // T3 (LDB 75 + AA 09, #453 prérequis)
@@ -83,7 +82,7 @@ export type Possession = PossessionCommon &
         wounds?: { current: number; max: number };
         upgrades?: NavalTraitRef[]; // MDG 12, MSRC 12
         crew?: CrewHire[]; // marins nommés #250 (individuation)
-        naval: NavalPossessionState;
+        jauges: JaugesPortees; // MDG 14 l.141-143
       }
     | {
         // Engin de siège possédé, servi en poste, jamais un objet de sac (#4143). AA 02 l.335-339
@@ -130,12 +129,21 @@ export function possessionRideable(p: Possession, cat: Catalogue = catalogueDuPr
   return !mountIncidentEffects(p.mountInjury, cat)?.preventsMount;
 }
 
+/** Les ids de Traits qui s'ajoutent aux `poses` d'une créature : ses Traits `appris`, et celui que confère chaque Trait
+ *  posé ou appris (`traits.json › confereTrait`). PUR. LDB 23 l.130 ; LDB 85 l.108 ; CRB 115 l.346 ; DSLF 126 l.59 */
+export function idsDesTraitsGagnes(poses: TraitsDesignes, appris: readonly string[], cat: Catalogue): string[] {
+  const portes = new Set(poses.map((t) => t.id));
+  const conferes = [...portes, ...appris].flatMap((id) => entreeDe('traits', id, cat)?.confereTrait?.id ?? []);
+  return [...new Set([...appris, ...conferes])].filter((id) => !portes.has(id));
+}
+
 /** Profil d'une bête-possession tel que le spawn le projette (`creatureToCombatant`, `statblockToCombatant`) : traits
- *  innés et appris, Taille du profil (`livingSize`, `tailleDuProfil`), id de la fiche du bestiaire. PUR. */
+ *  innés, appris et conférés (`idsDesTraitsGagnes`), Taille du profil (`livingSize`, `tailleDuProfil`), id de la fiche du bestiaire. PUR. */
 export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Catalogue = catalogueDuProcessus()): { traits: TraitsDesignes; size: SizeCategory; creatureId?: string } {
   const profil = 'id' in p.ref ? entreeDe('creatures', p.ref.id, catalogue) : p.ref.custom;
+  const innes = profil?.traits ?? [];
   return {
-    traits: [...(profil?.traits ?? []), ...(p.learnedTraits ?? []).map((id) => ({ id }))],
+    traits: [...innes, ...idsDesTraitsGagnes(innes, p.learnedTraits ?? [], catalogue).map((id) => ({ id }))],
     size: tailleDuProfil(profil ?? {}, catalogue),
     creatureId: 'id' in p.ref ? p.ref.id : undefined,
   };
@@ -149,7 +157,7 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
  *  LDB 16 ; LDB 18 l.25, l.34, l.338 ; LDB 20 l.127-129 ; LDB 46 l.93 ; LDB 09 l.527 ; AA 09 l.13 ; CRB 070 l.27 ;
  *  CRB 038 l.31+92 ; CRB 039 l.175 ; CRB 042 l.55 ; #6143 ; #6145 ; #6146 ; #6159 ; #6306 */
 const CHAMPS_DU_CORPS_DE_LA_BETE = ['conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'traumas', 'handGates', 'diseases', 'maladiesSurvecues', 'protectionsDeMaladie', 'finsDeSymptome', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise',
-  'plaieOuverte', 'infectionsDePlaie', 'recuperationsEnAttente', 'roundsAvantMortParCritiques', 'hemorragieFatale'] as const satisfies readonly (keyof Combatant)[];
+  'plaieOuverte', 'infectionsDePlaie', 'recuperationsEnAttente', 'blessuresDExposition', 'roundsAvantMortParCritiques', 'hemorragieFatale'] as const satisfies readonly (keyof Combatant)[];
 type CorpsDeLaBete = Partial<Pick<Combatant, (typeof CHAMPS_DU_CORPS_DE_LA_BETE)[number]>>;
 
 const porteUneValeur = (v: unknown): boolean => v !== undefined && v !== 0 && v !== false && !(Array.isArray(v) && v.length === 0);

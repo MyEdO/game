@@ -31,6 +31,7 @@ function giveItem(h: Combatant, trappingId: string, uid: string): void {
 
 function sickHero(): Combatant {
   const h = hero('h1');
+  h.skills = [...h.skills, { id: 'metier', spec: 'herboriste', characteristic: 'dexterite', advances: 1 }]; // MSRC 04 l.81
   h.diseases = [{
     id: 'blessure-purulente', symptoms: [], phase: 'active',
     minutesLeft: 20 * MINUTES_PER_DAY, durationMinutes: 20 * MINUTES_PER_DAY,

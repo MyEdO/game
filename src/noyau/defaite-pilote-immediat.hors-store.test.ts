@@ -27,8 +27,9 @@ import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -56,7 +57,7 @@ function journeeDeMer(cadence: VoyageCadence): void {
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null, worldMap: seaMap, travelPlan: null, travelRecap: null, pendingRest: null,
     pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0,
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } }, journal: [], partyWiped: false,
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() }, journal: [], partyWiped: false,
   } as never);
   const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0] as never, { cadence })!;
   set({ travelPlan: plan, party: aTerre(get().party) });
@@ -122,7 +123,7 @@ describe('#1595 — relâche à terre résolue sur place : un groupe à terre n�
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       battle: null, worldMap: seaMap, travelPlan: null, travelRecap: null, pendingRest: null, pendingShoreLeave: null,
       pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0,
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 30, lastMoraleWeek: 0, factors: [] } }, journal: [], partyWiped: false,
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest({ score: 30 }) }, journal: [], partyWiped: false,
     } as never);
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0] as never)!;
     set({ travelPlan: { ...plan, kmDone: plan.km - 5, sea: { ...plan.sea!, daysAtSea: 5, milesToday: 5, weather: { ...plan.sea!.weather, vent: 'calme-plat' } } } });
@@ -135,7 +136,7 @@ describe('#1595 — relâche à terre résolue sur place : un groupe à terre n�
     get().fenetreChoisir('relacheATerre', 'accorder', true);
 
     expect(get().partyWiped).toBe(true);
-    expect(get().journal.some((l) => texteDe(l).includes('Événement de port')), 'aucun événement de port sous l’écran de défaite').toBe(false);
+    expect(get().journal.some((l) => texteRedige(l).includes('Événement de port')), 'aucun événement de port sous l’écran de défaite').toBe(false);
     expect(get().scene?.id, 'aucune transition vers le port').toBe('port-a');
   });
 });

@@ -8,16 +8,15 @@ import {
   resolveMax,
   careerSkillAdditions,
   careerTalentAdditions,
-  baseWithTalents,
 } from './talentEffects';
-import { blessuresPosees } from './characteristics';
+import { blessuresPosees, caracDeProfil } from './characteristics';
 import { passiveMods } from './trauma';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const source = { book: 'livre-de-base', page: 132 } as const;
-const talent = (id: string, passive?: Talent['passive']): Talent => ({ id, type: 'talents', label: `Talent ${id}`, source, max: 1, test: null, passive });
+const talent = (id: string, passive?: Talent['passive']): Talent => ({ id, type: 'talents', label: `Talent ${id}`, source, max: { bonusOf: 'endurance' }, test: null, passive });
 /** Le Talent de fixture qui donne +5 à la Caractéristique `k`. */
 const plusCinq = (k: string) => `plus-cinq-${k}`;
 const cat = catalogueDeTest({
@@ -66,9 +65,9 @@ describe('« +5 à votre Caractéristique de départ » (LDB 10 — ne compte pa
   it('applyTalentAcquisition : +5 passif, valeur effective = 35, AUCUNE Augmentation comptée', () => {
     const h = hero({ talents: [{ talentId: plusCinq('force'), times: 1 }] });
     applyTalentAcquisition(h, plusCinq('force'), undefined, cat); // le talent est déjà dans la liste
-    // La valeur brute reste 30 (non cuite) ; le passif charMod la porte — baseWithTalents = 35.
+    // La valeur brute reste 30 (non cuite) ; le passif charMod la porte — caracDeProfil = 35.
     expect(h.characteristics.force).toBe(30);
-    expect(baseWithTalents(h, 'force', cat)).toBe(35);
+    expect(caracDeProfil(h, 'force', cat)).toBe(35);
     expect(h.charAdvances?.force ?? 0).toBe(0);
   });
   it('+1 Mouvement : passif moveMod, le Mouvement brut reste inchangé (LDB 10)', () => {

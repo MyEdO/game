@@ -1,6 +1,6 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon, entreeDeNarration, type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { entreeDeFait, faitDePossession } from '../engine/faits';
@@ -32,6 +32,7 @@ import { cleDeDe } from '../engine/faitsDOp';
 import { fixtureText } from '../i18n/fixtureText';
 import type { PlayerText } from '../i18n/playerText';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); });
@@ -91,7 +92,7 @@ function freshState() {
     document: null,
     gameTime: 8 * 60,
     lastUpkeepDay: 0,
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 100, basePriceGold: 1 }] },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 100, basePriceGold: 1 }] },
     journal: [],
     pendingCascade: null,
     suspendedCascades: [],
@@ -402,7 +403,7 @@ describe('ce qui sombre avec un navire (#6877 ; MDG 13 l.674 ; Lustria 87 l.35)'
     set({ vessel: null, possessions: [] } as never);
     const navire = ajouterLaPossession(get, set, {
       nature: 'navire', ownerId: h1.id, location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('A') } },
-      items: [], vehicleId: 'cogue', naval: { morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+      items: [], vehicleId: 'cogue', jauges: moralDeTest(),
     });
     const bete = mule(h2.id, { kind: 'embarquee', hostUid: navire });
     const source = { libelle: fixtureText('Incendie du port') };
@@ -483,7 +484,7 @@ describe('document du naufrage (#4574) : les faits du naufrage, les mêmes par c
     set({ party: [a, knockedOut(b), chemin === 'mixte' ? { ...c, aiControlled: true } : c] } as never);
     set({ travelPlan: { routeId: 'r1', fromPlaceId: 'A', toPlaceId: 'B', mode: 'mer', km: 550, kmDone: 500, hoursPerDay: 24, interrupted: false } as never });
     if (chemin === 'direct') setCadence('auto');
-    if (avant) get().ecrireAuJournal(Array.from({ length: avant }, (_, i) => ligneDeTexte(`ligne antérieure ${i}`)));
+    if (avant) get().ecrireAuJournal(Array.from({ length: avant }, (_, i) => entreeDeNarration(fixtureText(`ligne antérieure ${i}`))));
     seedBattleRng(1);
     beginShipwreck(get, set);
     expect(!!get().pendingCascade, `chemin ${chemin}`).toBe(chemin !== 'direct');

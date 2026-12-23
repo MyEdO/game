@@ -12,7 +12,7 @@ import {
   type Piste,
 } from '../engine/journal';
 import {
-  entreeDeFait,
+  entreeDeFait, entreeEnPresence,
   faitDeChargement,
   faitDAmelioration,
   faitDEquipage,
@@ -27,6 +27,7 @@ import {
 import { modeleDe } from '../engine/modeleDeProgression';
 import { formatMoney, fromBrass } from '../engine/money';
 import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
+import { faitsDe } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { rollMiscast, type TirageDeFiasco } from '../engine/miscast';
@@ -35,7 +36,7 @@ import { critEntryCodexCategory, critTableRows, resolveCritique, type CritiqueDu
 import { critiqueDoc } from '../data/schemas/catalogue/criticals';
 import { makeRNG } from '../engine/dice';
 import {
-  appliquerCritiqueDeNavire, rollShipCritical, shipCritEntryCodexCategory, shipLocationLabel, type CritiqueDeCoque, type CritiqueDuNavire,
+  appliquerCritiqueDeNavire, lireCritiqueDeNavire, shipCritEntryCodexCategory, shipLocationLabel, type CritiqueDeCoque, type CritiqueDuNavire,
 } from '../engine/shipCritical';
 import { jeuDesCritiquesFluviales, jeuDesCritiquesMaritimes, type ShipCritKey, type ShipCritTable } from '../data/schemas/catalogue/shipCriticals';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
@@ -70,7 +71,7 @@ import type {
   SujetDuCamp,
 } from '../engine/journal';
 import type { CampsDuCoup, IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
-import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty, type RaisonDuRetrait } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty, type RaisonDeLEntree, type RaisonDuRetrait } from '../engine/types';
 import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
@@ -210,6 +211,7 @@ describe('le journal rédige l’Exposition et la privation d’air (LDB 18 l.33
       'Cobaye — Exposition (froid) — Désavantage aux Tests (Capacité de Tir/Agilité/Dextérité).'],
     ['chaleur, Désavantage du 2e échec', { genre: 'privation', ...sur, besoin: 'chaleur', valeur: 1, aggrave: true, desavantage: true },
       'Cobaye — Exposition (chaleur) — Désavantage aux Tests (tous).'],
+    ['froid, l’échéance de la mort', { genre: 'privation', ...sur, besoin: 'froid', valeur: 0, heuresAvantMort: 3 }, 'Cobaye mourra dans 3 h sans protection.'],
     ['air, souffle retenu', { genre: 'privation', ...sur, besoin: 'air', valeur: 0, souffle: 10 }, 'Cobaye retient son souffle (10 s d\'air).'],
     ['air, privé d’air', { genre: 'privation', ...sur, besoin: 'air', valeur: 1 }, 'Cobaye n\'a plus d\'air — la suffocation commence.'],
     ['air, Rounds avant la mort', { genre: 'privation', ...sur, besoin: 'air', valeur: 0, roundsAvantMort: 3 }, 'Cobaye étouffe — mort dans 3 Round(s).'],
@@ -287,21 +289,30 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
     expect(redigerLEntree({ sorte: 'de', nom: null, roll: 4, total: 6 })).toBe('Tirage : dé 4, soit 6.');
   });
 
+  it('un dé posé : son vrai dé et son total naturel, porteur ou non (#6974)', () => {
+    expect(redigerLEntree({ sorte: 'dePose', nom: fixtureText('Brawn'), des: { n: 1, sides: 100 }, roll: 41 })).toBe('Brawn : d100 à 41.');
+    expect(redigerLEntree({ sorte: 'dePose', nom: fixtureText('Brawn'), des: { n: 1, sides: 10 }, roll: 4 })).toBe('Brawn : d10 à 4.');
+    expect(redigerLEntree({ sorte: 'dePose', nom: null, des: { n: 2, sides: 10 }, roll: 13 })).toBe('2d10 à 13.');
+  });
+
+  it('un Test d’équipage : son DR total et son verdict, au ton du verdict (MDG 14 l.13)', () => {
+    const test = (dr: number, reussi: boolean): EntreeDuJournal => ({ sorte: 'testDEquipage', libelle: fixtureText('Tir de batterie'), dr, reussi });
+    expect([test(2, true), test(-3, false)].map(redigerLEntree)).toEqual(['Test d’équipage (Tir de batterie) : DR +2, réussi.', 'Test d’équipage (Tir de batterie) : DR −3, raté.']);
+    expect([test(2, true), test(-3, false)].map(tonDeLEntree)).toEqual(['reussite', 'echec']);
+  });
+
   it('chaque situation de domaine dit son libellé et son issue selon le jet', () => {
     const cas: [ContexteDuJet, CampDuJet, string, string][] = [
-      [{ id: 'faim', malus: 10 }, campDe('force'), 'Brawn — Faim : Test de Force (−10) : 45/60, il tient bon (DR +2).', 'Brawn — Faim : Test de Force (−10) : 45/60, ÉCHEC (DR +2).'],
-      [{ id: 'soif', malus: 0 }, campDe('force'), 'Brawn — Soif : Test de Force : 45/60, il tient bon (DR +2).', 'Brawn — Soif : Test de Force : 45/60, ÉCHEC (DR +2).'],
       [{ id: 'marcheForcee' }, campDe('force'), "Brawn — marche forcée : Test de Force : 45/60, il tient l'allure (DR +2).", 'Brawn — marche forcée : Test de Force : 45/60, ÉCHEC (DR +2).'],
       [{ id: 'naufrage' }, campDe('force', {}, 'difficile'), `Brawn — ${swimTestLabel('difficile')} : 45/60, rejoint la surface et nage vers la côte.`, `Brawn — ${swimTestLabel('difficile')} : 45/60, emporté par les flots (noyé).`],
       [{ id: 'dansLeDos' }, campDe('force'), 'Brawn — Force (dans le dos) : 45/60, réussi (DR +2).', 'Brawn — Force (dans le dos) : 45/60, échec (DR +2).'],
-      [{ id: 'mainEnsanglantee' }, campDe('dexterite', {}, 'accessible'), 'Brawn — Main ensanglantée, Test de Dextérité Accessible (+20) : 45/60, réussite, il garde sa prise (DR +2).', 'Brawn — Main ensanglantée, Test de Dextérité Accessible (+20) : 45/60, échec (DR +2).'],
       [{ id: 'ambitionAneantie' }, campDe('force-mentale'), 'Brawn — Ambition anéantie (Force Mentale) : 45/60, réussite, sans sombrer (DR +2).', 'Brawn — Ambition anéantie (Force Mentale) : 45/60, échec : il développe un Trauma psychologique, un Trait à choisir (DR +2).'],
-      [{ id: 'beteExtenuee' }, campDe('endurance', { nom: null }), "Une bête de l'attelage (Endurance) : 45/60, elle tient bon (DR +2).", "Une bête de l'attelage (Endurance) : 45/60, Exténuée (DR +2)."],
+      [{ id: 'beteExtenuee', etats: 1, blessures: 0 }, campDe('endurance', { nom: null }), "Une bête de l'attelage (Endurance) : 45/60, elle tient bon (DR +2).", "Une bête de l'attelage (Endurance) : 45/60, Exténuée (DR +2)."],
+      [{ id: 'beteExtenuee', etats: 2, blessures: 3 }, campDe('endurance', { nom: null }), "Une bête de l'attelage (Endurance) : 45/60, elle tient bon (DR +2).", "Une bête de l'attelage (Endurance) : 45/60, Exténuée ×2, 3 Blessures (DR +2)."],
       [{ id: 'calfatage' }, campDe('dexterite', {}, 'difficile'), "calfatage d'urgence (Dextérité Difficile (−20)) : 45/60, la voie d'eau est colmatée (DR +2).", "calfatage d'urgence (Dextérité Difficile (−20)) : 45/60, le calfatage ne tient pas (DR +2)."],
       [{ id: 'renflouage', encombrement: { bateau: 20, cargaison: 4 } }, campDe('force'), 'renflouage (Force Intermédiaire (+0) (malus −24 Enc : 20 bateau + 4 cargaison)) : 45/60, remis à flot (DR +2).', "renflouage (Force Intermédiaire (+0) (malus −24 Enc : 20 bateau + 4 cargaison)) : 45/60, il faudra s'y reprendre (DR +2)."],
       [{ id: 'renflouage' }, campDe('force'), 'renflouage (Force Intermédiaire (+0)) : 45/60, remis à flot (DR +2).', "renflouage (Force Intermédiaire (+0)) : 45/60, il faudra s'y reprendre (DR +2)."],
       [{ id: 'detection' }, { ...campDe('agilite'), sujet: { teste: { characteristic: 'agilite' }, difficulte: 'intermediaire', precision: { libelle: fixtureText('Rochers') } } }, 'Rochers — détection (Agilité Intermédiaire (+0)) : 45/60, évité (DR +2).', 'Rochers — détection (Agilité Intermédiaire (+0)) : 45/60, impact ! (DR +2).'],
-      [{ id: 'repriseDeControle' }, campDe('force'), 'Brawn tente de reprendre le contrôle : 45/60, l’attelage est maîtrisé.', 'Brawn tente de reprendre le contrôle : 45/60, ACCIDENT.'],
       [{ id: 'contreSort', net: -1 }, campDe('force'), 'Contre-sort de Brawn : 45/60, le Sort est DISSIPÉ (DR +2).', "Contre-sort de Brawn : 45/60, insuffisant — l'incantation se résout à DR −1 (DR +2)."],
       [{ id: 'disponibilite', quantite: 3 }, campSansDr('Corde', 33, 70), 'Corde — Disponibilité : 33/70, disponible ×3.', 'Corde — Disponibilité : 33/70, disponible ×3.'],
       [{ id: 'seuil', verdict: fixtureText('verdict') }, campSansDr('Péril', 33, 70), 'Péril : 33/70, verdict.', 'Péril : 33/70, verdict.'],
@@ -364,7 +375,9 @@ describe('le journal rédige un coup (#4574)', () => {
   });
 
   it('une touche sans prise ne chiffre rien ; l’Éthéré, le Bouclier anti-flèches et l’Empoignade se disent (LDB 85 l.134 ; LDB 14 l.159)', () => {
-    expect(redigerLEntree(coup(touche, {}, { sansPrise: 'sauvegarde' }))).toBe('Brawn touche Gobelin (Corps).');
+    expect(redigerLEntree(coup(touche, {}, { sansPrise: 'sauvegarde' }))).toBe('Brawn touche Gobelin (Corps), mais la sauvegarde ignore le coup.');
+    expect(redigerLEntree(coup({ ...touche, surSoi: true }, {}, {}))).toMatch(/^Brawn se touche \(Corps\) : /);
+    expect(redigerLEntree(entreeDeDonnee({ category: 'oups', id: 'arme-qui-explose' }, { nature: 'maladresse', nom: fixtureText('Brawn'), jet: 9, libelle: fixtureText('L’arme explose.') }))).toBe('Brawn — Maladresse ! 9 : L’arme explose.');
     expect(redigerLEntree(coup(touche, {}, { sansPrise: 'ethere' }))).toBe('Brawn touche Gobelin… mais le coup passe au travers (seules les attaques magiques la blessent).');
     expect(redigerLEntree(coup(touche, {}, { sansPrise: 'bouclier-anti-fleches' }))).toBe('Le projectile se désagrège en entrant dans la zone — Gobelin est indemne (Bouclier anti-flèches).');
     expect(redigerLEntree(coup(touche, {}, { sansPrise: 'empoignade' }))).toBe('Brawn touche Gobelin (Corps). Brawn empoigne Gobelin : ils sont Empoignés et Gobelin gagne l’État Empêtré.');
@@ -422,6 +435,7 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
     const elsa = { id: 'e', nom: lanceur };
     const cas: readonly (readonly [EtapeDuSort, string])[] = [
       [{ etape: 'imparfaiteDegradee', lanceur: elsa }, "Elsa : le composant ramène l'Incantation Imparfaite Majeure à Mineure."],
+      [{ etape: 'prixDeSurincantation', lanceur: elsa, source: { kind: 'sort', id: 'carreau' } }, 'Elsa paie le prix de la Surincantation (Carreau).'],
       [{ etape: 'resistanceALaMagie', cible: elsa, reduction: 2 }, 'Elsa résiste à la magie (−2 DR de Sort).'],
       [{ etape: 'rebond', sort, cible: elsa }, `${nomDuSort} rebondit sur Elsa !`],
       [{ etape: 'colere', lanceur: elsa, unites: 2, peche: 3 }, 'Le dé des unités (2) trahit les Péchés de Elsa (3) : Colère des dieux !'],
@@ -504,6 +518,9 @@ describe('le journal rédige le Round d’un Test étendu, par son test et sa ph
       [{ sorte: 'etendu', test: 'activite', objet: cartes, cumul: 2, cible: 4 }, 'Cartes : 2/4 DR.', 'neutre'],
       [{ sorte: 'etendu', test: 'activite', objet: cartes, cumul: 4, cible: 4 }, 'Cartes : achevée (4/4 DR).', 'neutre'],
       [{ sorte: 'etendu', test: 'activite', objet: cartes, cumul: 0, cible: 4, echoue: true }, 'Cartes : manquée, le cumul repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'foyer', objet: fixtureText('Feu éteint'), cumul: 4, cible: 10 }, 'Feu éteint : le charbon se retire du foyer (4/10 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'foyer', objet: fixtureText('Feu éteint'), cumul: 11, cible: 10 }, 'Feu éteint : le foyer est vidé (11/10 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'foyer', objet: fixtureText('Feu éteint'), cumul: 0, cible: 10, echoue: true }, 'Feu éteint : le retrait du charbon échoue, il repart de zéro.', 'echec'],
       [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 5, cible: 80 }, 'La Mouette : voile improvisée, 5/80 DR.', 'neutre'],
       [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 80, cible: 80 }, 'L’équipage a installé une voile improvisée.', 'neutre'],
       [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 0, cible: 80, echoue: true }, "La Mouette : l'installation de la voile improvisée échoue, elle repart de zéro.", 'echec'],
@@ -548,15 +565,15 @@ describe('le journal rédige un tirage d’Incantation Imparfaite ou de Colère 
   });
 
   it('une rangée que le Codex ne connaît plus se dit par son id, et un tirage est au ton neutre', () => {
-    const orpheline: EntreeDuJournal = { sorte: 'fiasco', tirage: { gravite: 'mineure', jet: 7, rangee: { category: 'imparfaiteMineure', id: 'rangee-supprimee' } } };
+    const orpheline: EntreeDuJournal = { sorte: 'fiasco', tirage: { gravite: 'mineure', jet: 7, rangee: { category: 'imparfaiteRows', id: 'rangee-supprimee' } } };
     expect(redigerLEntree(orpheline)).toBe('Incantation Imparfaite Mineure (7) : rangee-supprimee');
     expect(tonDeLEntree(orpheline)).toBe('neutre');
   });
 
   it('la forme refuse une gravité hors vocabulaire, une rangée sans sa table, une chaîne en entrée rédigée', () => {
     // @ts-expect-error une gravité hors du vocabulaire fermé
-    const gravite: TirageDeFiasco = { gravite: 'critique', jet: 7, rangee: { category: 'imparfaiteMineure', id: 'mineure-lait-caille' } };
-    // @ts-expect-error une rangée se désigne dans la catégorie de sa table, jamais par son seul id
+    const gravite: TirageDeFiasco = { gravite: 'critique', jet: 7, rangee: { category: 'imparfaiteRows', id: 'mineure-lait-caille' } };
+    // @ts-expect-error une rangée se désigne dans sa catégorie Codex, jamais par son seul id
     const rangee: TirageDeFiasco = { gravite: 'mineure', jet: 7, rangee: 'mineure-lait-caille' };
     // @ts-expect-error une phrase composée ne se pose pas sur une entrée `fiasco`
     const phrase: EntreeDuJournal = { sorte: 'fiasco', tirage: 'Incantation Imparfaite Mineure (7) : Lait caillé' };
@@ -611,7 +628,7 @@ describe('le journal rédige la Blessure critique d’un combattant (#4574)', ()
   });
 
   it('la forme refuse une rangée sans sa table et une phrase à la place de la Blessure', () => {
-    // @ts-expect-error une rangée se désigne dans la catégorie de sa table, jamais par son seul id
+    // @ts-expect-error une rangée se désigne dans sa catégorie Codex, jamais par son seul id
     const rangee: CritiqueDuCombattant = { localisation: 'corps', rangee: 'rangee-de-test', mortelle: false };
     // @ts-expect-error une phrase composée ne se pose pas sur une entrée `critique`
     const phrase: EntreeDuJournal = { sorte: 'critique', critique: 'Blessure critique (Corps) — Entaille.' };
@@ -640,29 +657,13 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
     expect(tonDeLEntree(critique())).toBe('neutre');
   });
 
-  it('chaque Critique de coque en plus est nommé par sa rangée, au premier rang, sans les Éclats qui ne s’appliquent pas à lui (MDG 13 l.696)', () => {
-    const { loc, rangee: provoque } = garanti(rangeesMaritimes.find((r) => r.rangee.hullCrits), 'maritime', 'rangée à Critiques de coque en plus');
-    const livre = livreDe(catalogueDuProcessus());
-    const doc = garanti(livre['ship-criticals.json'], 'ship-criticals.json', 'jeu maritime du livre');
-    /** Toute rangée de coque porte des Éclats : aucun Critique en plus ne peut les taire par hasard. */
-    const cat = catalogueDeTest({ ...livre, 'ship-criticals.json': { ...doc, tables: { ...doc.tables, coque: doc.tables.coque.map((r) => ({ ...r, shrapnel: r.shrapnel || 3 })) } } });
-    const jeu = jeuDesCritiquesMaritimes(cat);
-    const rng = makeRNG(1);
-    const tire = rollShipCritical(loc, rng, provoque.min, jeu, cat);
-    const out = appliquerCritiqueDeNavire(coque(), [], tire, rng, idsDeTest, null, { set: jeu }, cat);
-    expect(out.extraHullCrits.length, 'prémisse : la rangée provoque des Critiques en plus').toBeGreaterThan(0);
-    expect(critiquesDeNavireDe(out.lines)).toEqual([{ ...tire.critique, ...(tire.shrapnel ? { eclats: tire.shrapnel } : {}) }, ...out.extraHullCrits.map((e) => e.critique)]);
-    expect(out.lines.filter((e) => e.sorte === 'critiqueDeNavire' && e.rattache), 'chaque Critique est une entrée de premier rang').toEqual([]);
-    expect(lignes(out.lines).filter((l) => /Éclats/.test(l ?? '')), 'seul le Critique principal dit ses Éclats').toEqual(tire.shrapnel ? [redigerLEntree(out.lines[0])] : []);
-  });
-
   it('l’Indice d’Éclats du Critique principal est dit même sans marin exposé (MDG 13 l.664)', () => {
     const { loc, rangee } = garanti(rangeesMaritimes.find((r) => r.rangee.shrapnel), 'maritime', 'rangée à Éclats');
     const marin = combattantDeTest({ id: 'marin', label: 'Marin' });
     for (const [cas, equipage, equipageEpargne] of [['équipage vide', [], undefined], ['équipage épargné', [marin], true]] as const) {
-      const tire = rollShipCritical(loc, makeRNG(1), rangee.min);
+      const tire = lireCritiqueDeNavire(loc, rangee.min);
       const out = appliquerCritiqueDeNavire(coque(), [...equipage], tire, makeRNG(1), idsDeTest, null, { ...(equipageEpargne ? { equipageEpargne } : {}) });
-      expect(out.shrapnel, `${cas} : personne n’est touché`).toEqual([]);
+      expect(faitsDe(out.lines).filter((f) => f.genre === 'blessures'), `${cas} : personne n’est touché`).toEqual([]);
       expect(critiquesDeNavireDe(out.lines), cas).toEqual([{ ...tire.critique, eclats: rangee.shrapnel }]);
       expect(lignes(out.lines), cas).toContain(`Critique navire (${shipLocationLabel(loc)}) : ${rangee.label} — Éclats ${rangee.shrapnel}.`);
     }
@@ -671,7 +672,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
   it('une seule source : la rangée dite est celle du jeu de la coque au tirage', () => {
     const fluvial = jeuDesCritiquesFluviales(catalogueDuProcessus());
     const premiere = garanti(fluvial.tables.coque?.[0], fluvial.id, 'rangée de coque du jeu fluvial');
-    const tire = rollShipCritical('coque', makeRNG(1), undefined, fluvial);
+    const tire = lireCritiqueDeNavire('coque', null, fluvial);
     expect(tire.critique.rangee).toEqual({ category: shipCritEntryCodexCategory(fluvial, 'coque'), id: premiere.id });
     expect(tire.critique.rangee.category).not.toBe(coqueMaritime);
     expect(redigerLEntree({ sorte: 'critiqueDeNavire', critique: tire.critique })).toContain(`(${shipLocationLabel('coque')}) : ${premiere.label}`);
@@ -680,7 +681,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
   it('le coup à l’Équipage se dit sur l’entrée du Critique : marin exposé, repli, station fermée (MDG 13 l.584 ; MSRC 07 l.70, l.94)', () => {
     const tete = redigerLEntree(critique());
     expect(redigerLEntree({ sorte: 'critiqueDeNavire', critique: { localisation: 'equipage', marin: fixtureText('Marin') } })).toBe('Équipage touché : Marin encaisse le coup.');
-    expect(redigerLEntree(critique({ repliSansExpose: true }))).toBe(`Coup à l'Équipage, aucun marin exposé : le coup porte sur coque. ${tete}`);
+    expect(redigerLEntree(critique({ repliSansExpose: true }))).toBe(`Coup à l'Équipage qui n'atteint aucun marin : il porte sur coque. ${tete}`);
     expect(redigerLEntree(critique({ stationsFermees: ['cale'] })))
       .toBe(`${tete} Coup à l'Équipage sur ${refLabel('stations', { id: 'cale' })}, que ce bateau n'a pas : personne n'est touché.`);
   });
@@ -691,7 +692,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
     // @ts-expect-error un Critique de coque ne nomme aucun marin
     const coqueEtMarin: CritiqueDuNavire = { localisation: 'coque', rangee: { category: coqueMaritime, id: 'rangee-de-test' }, marin: fixtureText('Marin') };
     expect([marinEtRangee, coqueEtMarin]).toHaveLength(2);
-    // @ts-expect-error une rangée se désigne dans la catégorie de sa table, jamais par son seul id
+    // @ts-expect-error une rangée se désigne dans sa catégorie Codex, jamais par son seul id
     const rangee: CritiqueDuNavire = { localisation: 'coque', rangee: 'rangee-de-test' };
     // @ts-expect-error une phrase composée ne se pose pas sur une entrée `critiqueDeNavire`
     const phrase: EntreeDuJournal = { sorte: 'critiqueDeNavire', critique: 'Critique navire (coque) : Coque abîmée.' };
@@ -719,7 +720,7 @@ describe('le journal rédige un Critique de Structure (#4574)', () => {
   });
 
   it('la forme refuse une rangée sans sa table et une phrase à la place du Critique', () => {
-    // @ts-expect-error une rangée se désigne dans la catégorie de sa table, jamais par son seul id
+    // @ts-expect-error une rangée se désigne dans sa catégorie Codex, jamais par son seul id
     const rangee: CritiqueDeStructure = { rangee: 'secouee' };
     // @ts-expect-error une phrase composée ne se pose pas sur une entrée `critiqueDeStructure`
     const phrase: EntreeDuJournal = { sorte: 'critiqueDeStructure', critique: 'Critique de Structure : Secouée.' };
@@ -875,6 +876,16 @@ describe('le journal rédige le Trait psychologique accordé envers un individu,
   });
 });
 
+describe('le journal rédige le repas du Talent (LDB 10 l.864, l.915)', () => {
+  it.each([
+    [true, [], 'Hans trouve de quoi manger, sans entamer les rations.'],
+    [true, ['Bert', 'Carl'], 'Hans trouve de quoi manger, et nourrit Bert et Carl, sans entamer les rations.'],
+    [false, ['Bert'], 'Hans nourrit Bert, sans entamer les rations.'],
+  ])('porteur nourri %s, siens %j', (nourri, siens, texte) => {
+    expect(redigerLEntree({ sorte: 'repasDuTalent', porteur: fixtureText('Hans'), nourri, siens: siens.map((n) => fixtureText(n)) })).toBe(texte);
+  });
+});
+
 describe('le journal rédige la Faveur par son issue, le Niveau de carrière perdu et le Standing par leur raison (LDB 23 l.33, l.139-151 ; CRB 048 l.19-25, l.206)', () => {
   const faveur = { sorte: 'faveur', nom: fixtureText('Cobaye'), level: 'majeure', owedTo: fixtureText('un noble') } as const;
   const sur = { cible: 'h', camp: 'groupe' } as const;
@@ -913,6 +924,7 @@ describe('le journal rédige une désignation, chose par chose (LDB 09 l.34-44 ;
       'Cobaye lie Racine du banc à sort-du-banc.'],
     ['la personne', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'personne', personne: { id: 'p', nom: 'Grogne' } } },
       'Source du banc : Grogne est la personne désignée pour Cobaye.'],
+    ['le nom d’un navire', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'nom', nom: fixtureText('La Sirène') } }, 'Cobaye s’appelle désormais « La Sirène ».'],
   ])('%s', (_cas, f, texte) => {
     expect(redigerLEntree(entreeDeFait(heros(), f, { libelle: fixtureText('Source du banc') }))).toBe(texte);
   });
@@ -930,6 +942,7 @@ describe('le journal rédige une progression acquise, chose par chose, et la dé
     ['le Sort et sa remise', acquis({ quoi: 'sort', sort: { id: 'sort-du-banc' }, remise: 100 }), 'Cobaye apprend sort-du-banc, remise de 100 PX — Recherche universitaire.'],
     ['le Sort inclus au Talent', acquis({ quoi: 'sort', sort: { id: 'sort-du-banc' }, inclus: true }), 'Cobaye reçoit sort-du-banc (inclus au Talent).'],
     ['la main secondaire', acquis({ quoi: 'main' }), 'Cobaye entraîne sa main secondaire et réduit son malus de mêlée de 1 DR.'],
+    ['la maîtrise d’une arme', acquis({ quoi: 'maitrise', objet: { id: 'arme-du-banc', nom: fixtureText('Arme du banc') } }), 'Cobaye a maîtrisé Arme du banc.'],
     ['la carrière', acquis({ quoi: 'carriere', carriere: { id: 'carriere-du-banc', nom: 'Carrière du banc' }, niveau: 2 }), 'Cobaye : carrière → Carrière du banc (niv. 2).'],
     ['le palier de prothèse', acquis({ quoi: 'palier', objet: { id: 'prothese-du-banc', nom: fixtureText('Crochet du banc') }, palier: fixtureText('Palier du banc') }),
       "Cobaye s'entraîne à Crochet du banc — Palier du banc."],
@@ -953,6 +966,7 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
       `Cobaye installe son ouvrage : ${label} (10 DR à atteindre, ${refLabel('skills', { id: 'metier-du-banc', spec: 'forge' })}).`],
     ['placement posé', entreeDeFait(heros(), { ...depot, depot: 'investir', indice: 4, valeur: 1 }), `Cobaye investit ${M} (Indice d'intérêts 4 — 4 % de gains, faillite sur ≤ 4).`],
     ['planque posée', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: 1 }), `Cobaye planque ${M} (retrait libre — découverte sur ≤ 10).`],
+    ['planque dessinée sur une carte', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: 1, decouverte: 50 }), `Cobaye planque ${M} (retrait libre — découverte sur ≤ 50).`],
     ['dépôt retiré', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: 0 }), `Cobaye retire son dépôt de ${M}.`],
     ['placement perdu', entreeDeFait(heros(), { ...depot, depot: 'investir', indice: 4, valeur: -1 }), `Cobaye — la banque a fait faillite : ${M} perdus !`],
     ['planque perdue', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: -1 }), `Cobaye — la planque a été découverte : ${M} perdus !`],
@@ -961,6 +975,8 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
       `À la clôture de l’interlude : Cobaye gagne ${formatMoney(fromBrass(240))} (Effet).`],
     ['objet au prochain interlude', { sorte: 'differe', echeance: 'prochainInterlude', fait: { genre: 'possession', ...sur, objet: { custom: fixtureText('Épée du banc') }, valeur: 1 }, nom: fixtureText('Cobaye') },
       'Au prochain interlude : Cobaye obtient Épée du banc (Effet).'],
+    ['reconstitution dans 3 jours', { sorte: 'differe', echeance: { jours: 3 }, fait: { genre: 'presence', ...sur, raison: 'reconstitution', valeur: 1 }, nom: fixtureText('Cobaye') },
+      'Dans 3 jours : Cobaye se reconstitue (Effet).'],
   ])('%s', (_cas, e, texte) => {
     expect(redigerLEntree(e)).toBe(texte);
   });
@@ -988,17 +1004,37 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
 });
 
 describe('le journal rédige la sortie vivante de la rencontre, raison par raison (LDB 17 l.31 ; #215 ; #237)', () => {
-  const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true, finDInvocation: true } as const satisfies Record<RaisonDuRetrait, true>;
+  const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true, finDInvocation: true, damnation: true, retourABord: true, poursuite: true } as const satisfies Record<RaisonDuRetrait, true>;
   for (const raison of Object.keys(RAISONS) as RaisonDuRetrait[]) {
-    it(`${raison} : \`sortirDeLaRencontre\` émet exactement le fait de retrait, que le journal dit`, () => {
+    it(`${raison} : \`sortirDeLaRencontre\` émet exactement son fait, que le journal dit`, () => {
       const c = heros();
       const a: Applique = [];
       sortirDeLaRencontre(c, raison, null, a);
-      expect(a.map((e) => (e.sorte === 'fait' ? e.fait : e))).toEqual([{ genre: 'retrait', cible: 'h', camp: 'groupe', raison, valeur: -1 }]);
+      expect(a.map((e) => (e.sorte === 'fait' ? e.fait : e))).toEqual([{ genre: 'presence', cible: 'h', camp: 'groupe', raison, valeur: -1 }]);
       expect(c).toMatchObject({ outOfRencontre: true, exitReason: raison });
-      expect(redigerLEntree(a[0]!)).toBe(t(`journal.retrait.${raison}`, { name: 'Cobaye' }));
+      expect(redigerLEntree(a[0]!)).toBe(t(`journal.presence.${raison}`, { name: 'Cobaye' }));
     });
   }
+});
+
+describe('le journal rédige l’entrée dans la rencontre, raison par raison, par ce qui l’y met', () => {
+  const par = (libelle: string) => ({ libelle: fixtureText(libelle) });
+  it.each<[RaisonDeLEntree, SourceDuFait | undefined, string]>([
+    ['invocation', par('Sort du banc'), 'Cobaye entre dans la rencontre, par invocation (Sort du banc).'],
+    ['reconstitution', undefined, 'Cobaye se reconstitue (Effet).'],
+    ['renfort', par('La Mouette'), 'Cobaye monte à l’abordage depuis La Mouette.'],
+    ['assailli', par('Rats du banc'), 'Un membre de l’équipage est attaqué par Rats du banc : Cobaye.'],
+    ['rejoint', undefined, 'Cobaye est rattrapé et reprend le combat.'],
+  ])('%s', (raison, source, texte) => {
+    const e = entreeEnPresence(heros(), raison, source);
+    expect(e).toEqual({ sorte: 'fait', fait: { genre: 'presence', cible: 'h', camp: 'groupe', raison, valeur: 1 }, nom: 'Cobaye', ...(source ? { source } : {}) });
+    expect(redigerLEntree(e)).toBe(texte);
+  });
+
+  it('la réserve d’abordage se compte à part (MDG 15 l.150)', () => {
+    expect(redigerLEntree(entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire: { id: 'n', nom: fixtureText('La Mouette') }, restant: 16 })))
+      .toBe('La Mouette : 16 marin(s) encore en réserve pour l’abordage.');
+  });
 });
 
 describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.92)', () => {
@@ -1049,9 +1085,10 @@ describe('le journal rédige un score du navire, l’effectif de son équipage e
   const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
   const PAS_DE_PAIE = { id: 'pas-de-paie', nom: 'Pas de paie' };
   it.each<[string, FaitApplique, string, string]>([
-    ['Moral, facteur et bande', faitDeJauge(coque(), 'moral', -12, 63, { facteur: PAS_DE_PAIE, bande: { id: 'satisfait', nom: 'Satisfait' } }), 'La Sirène : Moral −12 (63) (Pas de paie) — « Satisfait ».', 'echec'],
-    ['Humeur de Manann en hausse', faitDeJauge(coque(), 'manann', 4, 14), 'La Sirène : Humeur de Manann +4 (14).', 'reussite'],
+    ['Moral, facteur et bande', faitDeJauge(coque(), { id: 'moral-d-equipage', nom: 'Moral d’équipage' }, -12, 63, { facteur: PAS_DE_PAIE, bande: { id: 'satisfait', nom: 'Satisfait' } }), 'La Sirène : Moral d’équipage −12 (63) (Pas de paie) — « Satisfait ».', 'echec'],
+    ['Humeur de Manann en hausse', faitDeJauge(coque(), { id: 'humeur-de-manann', nom: 'Humeur de Manann' }, 4, 14), 'La Sirène : Humeur de Manann +4 (14).', 'reussite'],
     ['Salissures en hausse, une perte', faitDeJauge(coque(), 'salissures', 1, 2), 'La Sirène : Salissures +1 (niveau 2).', 'echec'],
+    ['sabotage qui cesse', faitDeJauge(coque(), 'sabotage', 2, 0), 'La Sirène : sabotage des Tests d’équipage +2 DR (0).', 'reussite'],
     ['perte', faitDEquipage(coque(), 'perte', -2, 13, 15), 'La Sirène : l’équipage perd 2 membre(s) (à bord 13 sur 15).', 'echec'],
     ['mort, au rôle', faitDEquipage(coque(), 'mort', -1, 14, 15, { role: { id: 'navigateur', nom: 'Navigateur' } }), 'La Sirène : 1 membre(s) de l’équipage mort(s) (« Navigateur ») (à bord 14 sur 15).', 'echec'],
     ['désertion', faitDEquipage(coque(), 'desertion', -3, 12, 15), 'La Sirène : 3 marin(s) ne sont pas revenus à bord (à bord 12 sur 15).', 'echec'],
@@ -1119,7 +1156,9 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
   const psych = (id: string) => refLabel('psychologies', { id });
   const RAISONS = {
     removeCondition: [[{ op: 'removeCondition' }, t('op.sansEtatARetirer', { name: 'Cobaye' })], [{ op: 'removeCondition', etat: 'sonne' }, t('op.sansPionDEtatARetirer', { name: 'Cobaye', cond: refLabel('etats', { id: 'sonne' }) })]],
+    condition: [[{ op: 'condition', etat: 'sonne' }, t('op.etatImmunise', { name: 'Cobaye', cond: refLabel('etats', { id: 'sonne' }) })]],
     removeTrait: [[{ op: 'removeTrait', trait: { id: 'amphibie' } }, t('op.sansTraitARetirer', { name: 'Cobaye', trait: refLabel('traits', { id: 'amphibie' }) })]],
+    indiceMod: [[{ op: 'indiceMod', trait: { id: 'demoniaque' } }, t('op.sansIndiceAChanger', { name: 'Cobaye', trait: refLabel('traits', { id: 'demoniaque' }) })]],
     endPsych: [[{ op: 'endPsych', psych: 'peur' }, t('op.sansPsychologieAFinir', { name: 'Cobaye', psych: psych('peur') })], [{ op: 'endPsych' }, t('op.sansInstanceDePsychologie', { name: 'Cobaye' })]],
     beginPsych: [
       [{ op: 'beginPsych', psych: 'peur', immunisePar: 'frenesie' }, t('op.psychologieImmunisee', { name: 'Cobaye', psych: psych('peur'), etat: psych('frenesie') })],
@@ -1166,19 +1205,29 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'equipage', role: 'role-du-banc' }, `Cobaye : plus aucune place à bord, ni dans la cale avant son plafond de surcharge : aucun « ${refLabel('crewRoles', { id: 'role-du-banc' })} » de plus.`],
       [{ op: 'equipage' }, 'Cobaye : plus aucune place à bord, ni dans la cale avant son plafond de surcharge.'],
     ],
-    manann: [[{ op: 'manann' }, 'Cobaye : ce facteur de l’Humeur de Manann est déjà appliqué, sans effet.']],
+    entrerEnCarriere: [[{ op: 'entrerEnCarriere' }, t('op.carriereDejaSuivie', { name: 'Cobaye' })]],
+    jauge: [
+      [{ op: 'jauge', jauge: 'jauge-du-banc', facteur: 'facteur-du-banc', cause: 'dejaCompte' }, `Cobaye, ${refLabel('jauges', { id: 'jauge-du-banc' })} : « facteur-du-banc » ne joue qu’une fois, sans effet.`],
+      [{ op: 'jauge', jauge: 'jauge-du-banc', facteur: 'facteur-du-banc', cause: 'depasse' }, `Cobaye, ${refLabel('jauges', { id: 'jauge-du-banc' })} : « facteur-du-banc » n’ajoute rien, un effet au moins aussi fort compte déjà.`],
+    ],
+    marcheDuPort: [
+      [{ op: 'marcheDuPort', cause: 'horsPort' }, 'Cobaye : aucun port d’escale, le marché ne change pas.'],
+      [{ op: 'marcheDuPort', cause: 'sansAutrePort' }, 'Cobaye : aucun autre port connu sur la carte, la rumeur ne mène nulle part.'],
+    ],
     embuscadeDeRoute: [[{ op: 'embuscadeDeRoute' }, 'Route de Cobaye : aucune embuscade ne s’y tient, l’alerte reste sans suite.']],
     perilDeMer: [[{ op: 'perilDeMer', peril: PERIL.id, evitePar: fixtureText('Talisman') }, `Cobaye évite ${PERIL.label} (Talisman).`]],
     navireHostile: [[{ op: 'navireHostile' }, 'Cobaye : le navire ne lui paraît pas une cible vulnérable, il passe son chemin.']],
   } as const satisfies { [O in Extract<RaisonSansObjet, { op: string }>['op']]: readonly (readonly [RaisonSansObjet & { op: O }, string])[] };
   const sort = (id: string) => refLabel('spells', { id });
   const MOTIFS = {
+    dispenseDuTest: [[{ motif: 'dispenseDuTest', talent: 'talent-du-banc' }, `Cobaye n’a pas à tenter ce Test (${refLabel('talents', { id: 'talent-du-banc' })}).`]],
     sansRecuperation: [
       [{ motif: 'sansRecuperation', cause: 'instable' }, `Cobaye ne récupère aucune Blessure : ${t('rest.refus.instable')}.`],
       [{ motif: 'sansRecuperation', cause: 'soinBloque' }, `Cobaye ne récupère aucune Blessure : ${t('rest.refus.soinBloque')}.`],
       [{ motif: 'sansRecuperation', cause: 'prive' }, `Cobaye ne récupère aucune Blessure : ${t('rest.refus.prive')}.`],
     ],
     critiqueEcartee: [
+      [{ motif: 'critiqueEcartee', cause: 'equipageEpargne' }, "Cobaye : le Critique vise l'Équipage, que ce voyage épargne."],
       [{ motif: 'critiqueEcartee', cause: 'vehiculeRoutier' }, t('cf.coqueSansCritique', { name: 'Cobaye' })],
       [{ motif: 'critiqueEcartee', cause: 'impenetrable', localisation: 'tete' }, t('cf.critiqueImpenetrable', { name: 'Cobaye', loc: locationLabel('tete') })],
       [{ motif: 'critiqueEcartee', cause: 'impenetrable', localisation: 'brasG', forme: 'quadrupede' }, t('cf.critiqueImpenetrable', { name: 'Cobaye', loc: locationLabel('brasG', 'quadrupede') })],
@@ -1198,6 +1247,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     ],
     zoneSansCible: [[{ motif: 'zoneSansCible' }, t('cf.zoneSansCible', { spell: 'Cobaye' })]],
     zoneSansPlace: [[{ motif: 'zoneSansPlace' }, t('cf.zonePersiste', { spell: 'Cobaye' })]],
+    invocationHorsRencontre: [[{ motif: 'invocationHorsRencontre' }, 'Cobaye : aucune rencontre où placer son invocation, sans effet.']],
     invocationSansCase: [[{ motif: 'invocationSansCase' }, 'Cobaye ne trouve aucune case libre pour son invocation.']],
     invocationSansRenfort: [[{ motif: 'invocationSansRenfort', invoque: 'Racketteur' }, 'Cobaye appelle : Racketteur. Personne ne vient.']],
     sansPersonneADesigner: [[{ motif: 'sansPersonneADesigner' }, 'Cobaye : aucune personne à désigner, sans effet.']],
@@ -1205,8 +1255,11 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     roleSansTitulaire: [[{ motif: 'roleSansTitulaire', role: 'role-du-banc' }, `Cobaye : aucun marin ne tient le rôle « ${refLabel('crewRoles', { id: 'role-du-banc' })} », sans effet.`]],
     sansVolontaire: [[{ motif: 'sansVolontaire' }, t('eff.volontairesAucun', { question: 'Cobaye' })]],
     pillageSansCargaison: [[{ motif: 'pillageSansCargaison' }, 'Cobaye : les pillards ne trouvent aucune cargaison à prendre.']],
+    passageConnu: [[{ motif: 'passageConnu', peril: 'Rochers' }, 'Cobaye connaît le passage : Rochers, sans Test.']],
     salissuresAuPire: [[{ motif: 'salissuresAuPire', niveau: 5 }, 'Cobaye : les Salissures sont déjà au pire (niveau 5).']],
     bourseIntacte: [[{ motif: 'bourseIntacte' }, t('if.noPurseEvent')]],
+    extenuePendantLEtape: [[{ motif: 'extenuePendantLEtape', activite: 'Récupérer' }, 'Cobaye, Exténué pendant cette Étape, ne peut pas Récupérer.']],
+    sansRumeurNeuve: [[{ motif: 'sansRumeurNeuve' }, 'Cobaye n’apprend aucune rumeur neuve sur un marché connu.']],
     marinSansFiche: [[{ motif: 'marinSansFiche' }, 'Cobaye tombe sur un marin de l’équipage, qui n’a pas de fiche : sans effet.']],
     chuteSansDegat: [[{ motif: 'chuteSansDegat' }, t('fall.jumpSafe', { name: 'Cobaye' })]],
     evenementDePortEcarte: [
@@ -1279,6 +1332,10 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['combat, round', { flux: 'combat', moment: 'round', round: 2 }, '— Round 2 —'],
     ['combat, victoire', { flux: 'combat', moment: 'cloture', issue: 'victoire' }, 'Victoire !'],
     ['combat, défaite', { flux: 'combat', moment: 'cloture', issue: 'defaite' }, 'Défaite…'],
+    ['combat gagné, sans perte', { flux: 'combat', moment: 'bilan', issue: 'victoire', adversaires: [{ nom: fixtureText('Rat'), nombre: 2 }], morts: [], horsDeCombat: [] }, 'Combat gagné contre 2 × Rat.'],
+    ['combat perdu, ses pertes', { flux: 'combat', moment: 'bilan', issue: 'defaite', adversaires: [{ nom: fixtureText('Rat'), nombre: 2 }, { nom: fixtureText('Ogre'), nombre: 1 }], morts: [lieu('Anna')], horsDeCombat: [lieu('Berthold'), lieu('Clara')] },
+      'Combat perdu contre 2 × Rat et 1 × Ogre. Hors de combat : Berthold et Clara. Tués : Anna.'],
+    ['combat rompu', { flux: 'combat', moment: 'bilan', issue: 'fuite', adversaires: [{ nom: fixtureText('Rat'), nombre: 1 }], morts: [], horsDeCombat: [] }, 'Combat rompu contre 1 × Rat.'],
     ['interlude, une semaine', { flux: 'interlude', moment: 'ouverture', semaines: 1 }, '— Entre deux aventures : 1 semaine —'],
     ['interlude, trois semaines', { flux: 'interlude', moment: 'ouverture', semaines: 3 }, '— Entre deux aventures : 3 semaines —'],
     ['repos, une nuit', { flux: 'repos', moment: 'ouverture', jours: 1 }, '— Le groupe dort jusqu’à l’aube —'],
@@ -1303,6 +1360,7 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['naufrage, nul rescapé', { flux: 'naufrage', moment: 'cloture', rescapes: [], rivage: lieu('la grève') }, 'Nul rescapé ne touche terre.'],
     ['poursuite, le groupe fuit', { flux: 'poursuite', moment: 'ouverture', role: 'fleeing', distance: 4, evasion: 10 }, 'Poursuite — le groupe prend la fuite (Distance 4, évasion à 10).'],
     ['poursuite, le groupe poursuit', { flux: 'poursuite', moment: 'ouverture', role: 'pursuing', distance: 4, evasion: 10 }, 'Poursuite — le groupe se lance à la poursuite (Distance 4, évasion à 10).'],
+    ['poursuite par Obstacles, le groupe fuit', { flux: 'poursuite', moment: 'ouverture', role: 'fleeing', parObstacles: true }, 'Poursuite — le groupe prend la fuite.'],
     ['poursuite en mer', { flux: 'poursuite', moment: 'ouverture', enMer: true, distance: 4, evasion: 10 }, 'Le navire prend la fuite — Poursuite (Distance de départ 4, évasion à 10).'],
     ['semés', { flux: 'poursuite', moment: 'cloture', role: 'fleeing', issue: 'escaped' }, 'Le groupe a semé ses poursuivants — fuite réussie.'],
     ['proie échappée', { flux: 'poursuite', moment: 'cloture', role: 'pursuing', issue: 'escaped' }, 'La proie s’est échappée — la poursuite est perdue.'],
@@ -1355,6 +1413,11 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     flux: 'jeuDeTaverne', quoi: 'prises', jeu: { category: 'tavernGames', id: jeu },
     prises: { joueur: { cote: nom('Défenseurs'), prises: mien }, adversaire: { cote: nom('Assaillants'), prises: 1 } },
   }) as const;
+  const avecCritiques = (camps: readonly ('joueur' | 'adversaire')[]) => {
+    const compte = prises('cotes-de-fixture', 3);
+    const du = (camp: 'joueur' | 'adversaire') => ({ ...compte.prises[camp], ...(camps.includes(camp) ? { critique: true as const } : {}) });
+    return { ...compte, prises: { joueur: du('joueur'), adversaire: du('adversaire') } };
+  };
   const source = { book: 'livre-de-base', page: 1 };
   const torchon = { category: 'tavernGames', id: 'torchon-de-fixture' } as const;
   const SANCTION = { flux: 'jeuDeTaverne', quoi: 'sanction', jeu: torchon, lanceur: { id: 's0', nom: fixtureText('Siège zéro') } } as const;
@@ -1378,6 +1441,11 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     ['manche perdue', { flux: 'poursuite', quoi: 'manche', manche: 2, ecart: -4, distance: 0, evasion: 10 }, 'Manche 2 : les poursuivants gagnent du terrain (−4 → Distance 0/10).'],
     ['manche gagnée', { flux: 'poursuite', quoi: 'manche', manche: 1, ecart: 3, distance: 5, evasion: 10 }, 'Manche 1 : les poursuivis creusent l’écart (+3 → Distance 5/10).'],
     ['recalcul', { flux: 'poursuite', quoi: 'recalcul', sans: nom('Alix'), ecart: 2, distance: 3, evasion: 10 }, 'Distance recalculée sans Alix : +2 → Distance 3/10.'],
+    ['la porte tient', { flux: 'enfoncement', porte: fixtureText('Porte de chêne'), degats: 3, reste: 1 }, 'Porte de chêne : 3 dégâts, reste 1 Blessure.'],
+    ['la porte cède', { flux: 'enfoncement', porte: fixtureText('Porte de chêne'), degats: 1, reste: 0 }, 'Porte de chêne cède ! (1 dégât)'],
+    ['Facteurs de poursuite', { flux: 'poursuite', quoi: 'facteurs', facteurs: ['oppose', 'allure'], requis: 2, coureurs: 4 }, 'En faveur du groupe : Test opposé remporté, allure supérieure. Obstacles à franchir : 2 sur 4.'],
+    ['aucun Facteur', { flux: 'poursuite', quoi: 'facteurs', facteurs: [], requis: 4, coureurs: 4 }, 'Rien ne favorise le groupe. Obstacles à franchir : 4 sur 4.'],
+    ['Obstacles franchis', { flux: 'poursuite', quoi: 'obstacles', franchis: 1, requis: 2, coureurs: 4 }, 'Obstacles franchis : 1 sur 4, il en fallait 2.'],
     ['manche en mer gagnée', { flux: 'poursuite', quoi: 'manche', enMer: true, ecart: 2 }, "Poursuite : le navire creuse l'écart (+2)."],
     ['manche en mer perdue', { flux: 'poursuite', quoi: 'manche', enMer: true, ecart: -1 }, 'Poursuite : le poursuivant gagne du terrain (−1).'],
     ['Scène résolue', { flux: 'batailleDeMasse', quoi: 'resolution', scene, effets: [{ target: 'might', side: 'ennemi', amount: -10 }, { target: 'allyTestMod', amount: 10 }], enchaine: [] },
@@ -1403,6 +1471,16 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     ['prise, l’unité du jeu au singulier', prises('cotes-de-fixture', 1), 'Défenseurs : 1 pièce prise — Assaillants : 1.'],
     ['prises d’un jeu sans unité : des DR', prises('equipe-de-fixture', 3), 'Défenseurs : 3 DR — Assaillants : 1.'],
     ['gorgée', { flux: 'jeuDeTaverne', quoi: 'gorgee', joueur: nom('Anna') }, 'Anna lâche le nom d’une carte : grosse gorgée.'],
+    ['joueur sans mise', { flux: 'jeuDeTaverne', quoi: 'sansMise', joueur: nom('Anna') }, 'Anna n’a pas de quoi miser : il quitte la table.'],
+    ['chouette', { flux: 'jeuDeTaverne', quoi: 'chouette', joueur: nom('Anna'), dr: -2 }, 'Anna perd le tour (-2 DR au Pari) et marque une chouette.'],
+    ['prises et Critique', avecCritiques(['joueur']), 'Défenseurs : 3 pièces prises — Assaillants : 1. Critique pour Défenseurs.'],
+    ['prises et deux Critiques', avecCritiques(['joueur', 'adversaire']), 'Défenseurs : 3 pièces prises — Assaillants : 1. Critique pour Défenseurs et Assaillants.'],
+    ['Talent raté', { flux: 'interlude', quoi: 'apprentissageRate', par: nom('Anna'), talent: { id: 'talent-du-banc' }, bonus: 20 }, 'Anna échoue à apprendre talent-du-banc ; +20 à la prochaine tentative.'],
+    ['recherche au marché', { flux: 'marche', quoi: 'disponibilite', par: nom('Anna'), pct: 10 }, 'Anna : une journée aux marchés porte ses fruits (Disponibilité +10 %).'],
+    ['pénurie au port', { flux: 'marche', quoi: 'penurie', port: nom('Port du banc') }, 'Pénurie à Port du banc : les marchandises de la Production, la cargaison de commerce comprise, ne sont plus disponibles, celles du Surplus passent en Production, jusqu’au départ.'],
+    ['saturation au port', { flux: 'marche', quoi: 'saturation', port: nom('Port du banc') }, 'Saturation à Port du banc : les marchandises de la Production passent en Surplus (+1), le Surplus double, jusqu’au départ.'],
+    ['offre au port', { flux: 'marche', quoi: 'offre', cargaison: { category: 'cargoes', id: 'cargaison-du-banc' }, enc: 300, remisePct: 50 }, 'Un client propose jusqu’à 300 Enc de cargaison-du-banc à 50 % sous le prix de base, à l’étal du port jusqu’au départ.'],
+    ['Demande d’un jour', { flux: 'marche', quoi: 'demande', cargaison: { category: 'cargoes', id: 'cargaison-du-banc' }, port: nom('Port du banc'), delta: 2, jours: 1 }, 'La Demande de cargaison-du-banc à Port du banc change de +2 pendant 1 jour.'],
     ['mise', { flux: 'jeuDeTaverne', quoi: 'mise', manche: 1, mise: 10, pot: 30 }, `Manche 1 : chacun mise ${argent(10)} — le pot est de ${argent(30)}.`],
     ['total qui sort', { flux: 'jeuDeTaverne', quoi: 'totalDuPot', joueur: nom('Anna'), total: 2, issue: { out: true }, plage: fixtureText('Sortie') }, 'Anna obtient 2 — sortie de la manche.'],
     ['total qui fixe la cible', { flux: 'jeuDeTaverne', quoi: 'totalDuPot', joueur: nom('Anna'), total: 9, issue: { target: 9 }, plage: fixtureText('Cible') }, 'Anna obtient 9 — raté : 9 devient le nombre cible du suivant.'],
@@ -1414,6 +1492,13 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     ['rendu', { flux: 'jeuDeTaverne', quoi: 'rendu', montant: 30 }, `Partie interrompue : ${argent(30)} de mises reprises sur la table.`],
     ['sanction ratée', SANCTION, 'Siège zéro échoue à « Vider la chope (fixture) » : son équipe perd 2 points.'],
     ['balayage', { flux: 'jeuDeTaverne', quoi: 'balayage', jeu: torchon, sobres: { joueur: 1, adversaire: 1 } }, 'Trop sobres : 1 de votre équipe, 1 en face — 1 et 1 points perdus.'],
+    ['rythme forcé', { flux: 'voyage', quoi: 'rythmeForce', m: 2 }, 'Rythme forcé : +2 M aujourd’hui.'],
+    ['travaux en heures', { flux: 'voyage', quoi: 'travaux', minutes: 180 }, 'Les travaux prennent 3 heures.'],
+    ['travaux en jours', { flux: 'voyage', quoi: 'travaux', minutes: 4 * 1440 }, 'Les travaux prennent 4 jours.'],
+    ['réserve du groupe alimentée', { flux: 'combat', quoi: 'reserveAlimentee', par: { id: 'e', nom: 'Dragon' }, camp: 'allies', n: 3, total: 4 }, 'Dragon donne 3 Avantages à la réserve de votre camp, soit 4.'],
+    ['réserve adverse alimentée', { flux: 'combat', quoi: 'reserveAlimentee', par: { id: 'e', nom: 'Dragon' }, camp: 'adversaires', n: 1, total: 1 }, 'Dragon donne 1 Avantage à la réserve adverse, soit 1.'],
+    ['domination du groupe', { flux: 'combat', quoi: 'domination', camp: 'allies', pris: true, reserves: { allies: 3, adversaires: 1 } }, 'Plus nombreux, votre camp prend 1 Avantage à la réserve adverse (3 contre 1).'],
+    ['domination adverse, réserve vide', { flux: 'combat', quoi: 'domination', camp: 'adversaires', pris: false, reserves: { allies: 0, adversaires: 2 } }, 'Plus nombreux, vos adversaires gagnent 1 Avantage (2 contre 0).'],
   ])('%s', (_cas, compte, texte) => {
     const ambiant = catalogueBranche();
     brancherLeCatalogue(() => cat);
@@ -1479,8 +1564,12 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
     ['repères au signal (MDG 13 l.335, l.351)', { nature: 'reperes', dr: 3, phare: { signal: 'clocher', dr: 2 }, repere: fixtureText('Le cap tient.') }, navigation,
       'Orientation (DR +3, Clocher +2) : Le cap tient.'],
     ['repères sans signal (MDG 13 l.307-331)', { nature: 'reperes', dr: 2, repere: fixtureText('Le cap tient.') }, navigation, 'Orientation (DR +2) : Le cap tient.'],
+    ['cale surchargée (MDG 12 l.70-75)', { nature: 'caleSurchargee', palier: fixtureText('Lourde'), pct: 130, m: -1, dr: -2 }, { category: 'vehicles', id: 'cogue' },
+      'Cale SURCHARGÉE (130 % de la Contenance) : Lourde — -1 M, -2 DR Manœuvre.'],
     ['changement de cap (MDG 13 l.322)', { nature: 'changementDeCap', cote: 'babord', rangee: fixtureText('Le navire pique.') }, navigation,
       'Changement de cap (dérive bâbord) : Le navire pique.'],
+    ['Problème de véhicule (EDOC 07 l.259-264)', { nature: 'problemeDeVehicule', vehicule: fixtureText('Coche') }, { category: 'problemesVehicule', id: 'accident' },
+      `Problème de véhicule (Coche) : ${refLabel('problemesVehicule', { id: 'accident' })}.`],
   ])('%s', (_cas, detail, cible, texte) => {
     expect(redigerLEntree(entreeDeDonnee(cible, detail))).toEqual(texte);
   });

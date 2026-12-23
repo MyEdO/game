@@ -35,7 +35,7 @@ import { PENDING_BY_JET, type HostJet } from './slotsDeJet';
 import { cleDeFixture } from './noyau.testkit';
 import { REGLAGES_DU_JET, type DeclarationDuReglage } from './reglagesDuJet';
 
-const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
+const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
 type Entry = { kind: 'mono' | 'multi'; verbs: readonly RollVerb[]; jetOwner?: JetOwnerRef };
 const ENTRIES = Object.entries(FLOW_VERBS) as [string, Entry][];
@@ -53,17 +53,16 @@ const JET_OWNED = ENTRIES.filter(([, w]) => w.kind === 'mono' && !!w.jetOwner);
  * disparue sortirait de l'itération sans rien casser (leçon #1015).
  */
 const INVENTORY: Record<string, readonly RollVerb[]> = {
-  attaque:     ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'annuler', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'valider'],
-  defense:    ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'valider'],
-  incantation:       ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
-  desengagement:  ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
-  mainEnsanglantee:   ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
-  soins:       ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'annuler', 'valider'],
-  chirurgie:    ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
-  corruption: ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'valider'],
-  test:       ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'inverser', 'valider'],
-  activite:   ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'inverser', 'valider'],
-  chansonDeMarin:     ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'],
+  attaque:     ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'annuler', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'valider'],
+  defense:    ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'valider'],
+  incantation:       ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
+  desengagement:  ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
+  soins:       ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'annuler', 'valider'],
+  chirurgie:    ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
+  corruption: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'valider'],
+  test:       ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'inverser', 'valider'],
+  activite:   ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'inverser', 'valider'],
+  chansonDeMarin:     ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'],
 };
 
 const H_HOST = 'h1'; // héros du siège 0 (hôte)
@@ -82,7 +81,7 @@ const state = (jet: JetOwnerRef, ownerId: string, over: Partial<Jeu> = {}): Jeu 
     net: { mode: 'hote', mySeat: 0, gmSeat: 2, seatNames: { 0: 'Hôte', 1: 'Antoine', 2: 'MJ' }, ownership: { h2: 1 }, slots: [0, 1, 0, 0] },
     party: [{ id: H_HOST }, { id: H_GUEST }],
     compagnies,
-    compagnieDuGroupe,
+    compagnieDuGroupe, detenus,
     possessions: [],
     battle: { order: [H_HOST, H_GUEST, ENEMY], turn: 0, combatants: [
       { id: H_HOST, kind: 'heros' }, { id: H_GUEST, kind: 'heros' }, { id: ENEMY, kind: 'ennemi' },

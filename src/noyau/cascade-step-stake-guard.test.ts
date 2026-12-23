@@ -133,7 +133,7 @@ const estRangeeDeBande = (lit: string): boolean => hasTopLevelKey(lit, 'result')
 /** Les bandes du fichier — `bandStep({…})` et les déclarations `makeBandFactory({…})`, dont la
  *  `situation` pose l'étape — portent-elles toutes un enjeu ? Faux sans aucune bande : une rangée sans
  *  étape qui la monte n'a d'enjeu nulle part. Mesure au FICHIER, la rangée étant montée par une
- *  fonction que la bande appelle (`pursuitRow` → `pursuitRoundBand`). */
+ *  fonction que la bande appelle (`rangeeDeCourse` → `pursuitRoundBand`). */
 function bandesAvecEnjeu(s: string): boolean {
   let bandes = 0;
   for (const m of s.matchAll(/\b(?:bandStep|makeBandFactory)\s*(?:<[^>(]*>)?\s*\(\s*\{/g)) {
@@ -465,14 +465,14 @@ describe('une étape de cascade qui LANCE dit son ENJEU (#1117)', () => {
   });
 
   it('PORTEUR D’ÉTAPE (4ᵉ forme) : l’enjeu se demande à l’étape hôte de son `jet`, jamais effacé', () => {
-    const porteurs = Object.entries(PENDING_BY_JET).flatMap(([jet, slot]) => (slot ? [{ jet, slot }] : []));
-    expect(porteurs.length).toBeGreaterThan(0);
+    const porteurs = Object.entries(PENDING_BY_JET).map(([jet, slot]) => ({ jet, slot }));
+    expect(porteurs.length).toBeGreaterThan(1);
     // Un porteur à difficulté, et un porteur SANS : la cible d'un Test étendu, lue au SCHÉMA et non à la
     // garde, pour que la retirer de `COMMENT_IL_SE_LANCE` rende ce cas rouge.
     for (const { jet, slot } of porteurs) for (const comment of ['difficulty', ...Object.keys(cibleEtendueSchema.shape)]) {
       const pose = `set({ ${slot}: { actorId: a.id, characteristic: 'force', ${comment}, roll: null } });`;
       const hote = (j: string, enjeu: string) => `const e = hostStep(get, { id: 'x', kind: 'k', jet: '${j}', actorId: a.id${enjeu} });`;
-      const autre = porteurs.find((p) => p.jet !== jet)?.jet ?? 'maladresse';
+      const autre = porteurs.find((p) => p.jet !== jet)!.jet;
       const cas = `${slot} (${comment})`;
       expect(literalTestsWithoutStake(`${pose}\n${hote(jet, ', ...(f.stake ? { stake: f.stake } : {})')}`), `${cas} : l’étape porte l’enjeu`).toHaveLength(0);
       expect(literalTestsWithoutStake(`${pose}\n${hote(jet, '')}`), `${cas} : étape hôte sans enjeu`).toHaveLength(1);

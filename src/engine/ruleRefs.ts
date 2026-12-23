@@ -94,8 +94,6 @@ export type RuleId =
   | 'navigation-greement'
   | 'navigation-chavirage'
   | 'apprentissage-particulier'
-  /** Modificateur de Statut aux Tests sociaux (`LDB 08` « Charme »). */
-  | 'statut'
   /** Modificateurs d'exposition aux maladies transmises par l'eau (`MSRC 16`). */
   | 'exposition-hydrique'
   /** Précipitations de la Mer des Griffes, qui modulent les Tests en mer (`MDG 13`). */
@@ -103,12 +101,15 @@ export type RuleId =
   | 'echouer-en-mer'
   | 'navigation-echouage'
   | 'lieu-de-l-entretien-du-navire'
+  | 'statut'
   /** Métier (Charpentier) au lieu de Métier (Constructeur de navires) pour réparer un navire (`MDG 13 l.641`). */
   | 'reparer-les-navires'
   /** MSRC 7 l.109-111 */
   | 'reparer-des-bateaux'
   /** LDB 22 l.5 */
-  | 'evenements-d-intermede';
+  | 'evenements-d-intermede'
+  /** LDB 46 l.150-152 ; CRB 070 l.143 */
+  | 'repousser-les-vents';
 
 /**
  * Les règles CHIFFRÉES et les rangées que le moteur lit de leur fiche (`regles.json`, champ `rangees`) :
@@ -154,7 +155,15 @@ export const RANGEES_DE_REGLE = {
   encombrement: ['resister-a-l-extenue'],
   'allure-forcee-attelage': ['par-km'],
   'lieu-de-l-entretien-du-navire': ['en-mer', 'chantier-specialise'],
+  statut: [
+    'mendicite', 'charme-au-dessus', 'charme-au-dessous', 'standing-au-dessus', 'standing-au-dessous', 'intimidation-au-dessus', 'ragot-autre-echelon',
+    'commandement-deux-echelons', 'commandement-un-echelon', 'commandement-au-dessus', 'intimidation-or', 'deux-echelons', 'un-echelon',
+  ],
 } as const satisfies Partial<Record<RuleId & IdsParEspace['regles.json'], readonly string[]>>;
+
+/** La règle dont les rangées se lisent face à un interlocuteur, chacune pour ses Compétences (`modificateursDeStatut`,
+ *  `engine/skills.ts`). LDB 08 l.57-83 ; CRB 028 l.78-82 */
+export const REGLE_DU_STATUT = 'statut' satisfies keyof typeof RANGEES_DE_REGLE;
 
 export type RegleChiffree = keyof typeof RANGEES_DE_REGLE;
 export type RangeeDe<R extends RegleChiffree> = (typeof RANGEES_DE_REGLE)[R][number];
@@ -181,6 +190,10 @@ export const TESTS_DE_REGLE = {
   corrompu: ['contenir'],
   'temps-de-voyage': ['marche-forcee'],
   'bras-de-fer-en-ville': ['initier', 'tenir-tete'],
+  'chasse-a-l-homme': ['sommer', 'sommer-sous-termes-favorables', 'refuser-de-se-rendre', 'poursuivre', 'fuir'],
+  'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
+  detroussement: ['menacer', 'tenir-bon'],
+  poursuite: ['a-pied', 'en-selle', 'a-l-attelage'],
   'traitement-des-maladies': ['protection-du-soignant'],
 } as const satisfies Partial<Record<IdsParEspace['regles.json'], readonly string[]>>;
 
@@ -210,7 +223,6 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   'navigation-greement': { category: 'regles', id: 'navigation-greement' },
   'navigation-chavirage': { category: 'regles', id: 'navigation-chavirage' },
   'apprentissage-particulier': { category: 'activities', id: 'learn' },
-  statut: { category: 'regles', id: 'statut' },
   'exposition-hydrique': { category: 'regles', id: 'exposition-hydrique' },
   'meteo-maritime': { category: 'seaWeather', id: 'seaWeather' },
   'echouer-en-mer': { category: 'seaPerils', id: 'seaPerils' },
@@ -218,4 +230,5 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   'reparer-les-navires': { category: 'regles', id: 'reparer-les-navires' },
   'reparer-des-bateaux': { category: 'regles', id: 'reparer-des-bateaux' },
   'evenements-d-intermede': { category: 'regles', id: 'evenements-d-intermede' },
+  'repousser-les-vents': { category: 'regles', id: 'repousser-les-vents' },
 } satisfies Record<Exclude<RuleId, RegleChiffree>, RenvoiCodex | RenvoiCodexSansEspace>); // #2097

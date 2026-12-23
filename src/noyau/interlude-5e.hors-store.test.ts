@@ -9,7 +9,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avecActiviteRecomposee, capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
@@ -220,7 +220,7 @@ describe('Burdens of Power : au dernier Niveau sans Income, le Test de gain (CRB
     const INCOME = auLivre('revenus', 'fx-income', 'core-rulebook-5e');
     const banc = apresLeTirage(heros('tueur-5e', 4, '5e'));
     cloture(banc, 100);
-    avecActivite(INCOME, () => {
+    avecActiviteRecomposee(banc, INCOME, () => {
       for (let i = 0; i < 2; i++) {
         tirer(banc);
         pratiquer(banc.getState, lui(banc).id, 'fx-income');
@@ -257,7 +257,7 @@ describe('Raise Reputation, sans Test : la dépense dite par son fait d’argent
       pratiquer(banc.getState, lui(banc).id, 'fx-reputation');
       expect(journal).toEqual([
         entreeDeFait(lui(banc), faitDArgent(lui(banc), -40), { entite: { kind: 'activite', id: 'fx-reputation' } }),
-        { sorte: 'differe', echeance: 'cloture', fait: { genre: 'effet', cible: lui(banc).id, camp: 'groupe', op: { op: 'statusMod', amount: 1 }, valeur: 1 }, nom: nomDe(lui(banc)) },
+        { sorte: 'differe', echeance: 'cloture', fait: { genre: 'effet', cible: lui(banc).id, camp: 'groupe', op: { op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }, valeur: 1 }, nom: nomDe(lui(banc)) },
       ]);
     });
   });

@@ -3,7 +3,9 @@
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
-import { niveauEnVue, ravitaillementDuLieu, structuresVacantes } from '../engine/croissances';
+import { refusDAcces } from '../engine/flowCore';
+import { effectifsEnPlace, marqueDeLaSorte, marquesActives, niveauEnVue, ravitaillementDuLieu, structuresVacantes } from '../engine/croissances';
+import { garanti } from '../lib/garanti';
 import { condCtx } from './bourseFlow';
 import { tenueDuNoeud } from './carteEnVue';
 import { entrepriseDe, interetDu, niveauxEffectifs, sourcesDeLEntreprise } from './entreprises';
@@ -12,7 +14,7 @@ import { fretDuLieu, nomDeLaMarchandise } from './etatsDesLieux';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { libelleDAction } from './monde/usable';
 import { nomEnVue } from './visionDuGroupe';
-import { commerceDuLieu, lieuDuGroupe, placeServices, refusDAcces, richesseDuLieu, serviceIcon, tailleDuLieu, visiblePlaces } from './worldMap';
+import { commerceDuLieu, lieuDuGroupe, placeServices, richesseDuLieu, serviceIcon, tailleDuLieu, visiblePlaces } from './worldMap';
 
 type Etat = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -35,7 +37,7 @@ function entreprise(s: Etat, ref: RefDeLieu) {
   };
 }
 
-/** Lustria 86 l.30-40, l.64 ; ADE3 06 l.22-46, 07 l.13-29, 09 l.11 */
+/** Lustria 86 l.30-40, l.64 ; ADE3 06 l.22-46, 07 l.13-29, 09 l.11 ; DSLF 060 ; Salzenmund 65 l.57-95 */
 export function domainesEnVue(s: Etat) {
   if (!s.worldMap) return [];
   const ici = lieuDuGroupe(s);
@@ -65,6 +67,11 @@ export function domainesEnVue(s: Etat) {
         return {
           id: service.id, nom: service.label, icone: serviceIcon(service), sorte: entreeDe('lieuxServices', service.kind, cat)?.label ?? service.label,
           tenue: ref && tenue(s, ref), niveau: bati?.niveau, effectif: bati && niveauEnVue(vue, id, bati),
+          places: bati && effectifsEnPlace(bati, cat).libres,
+          marques: bati ? marquesActives(bati).map(({ id: marque, compte, reste }) => {
+            const declaree = garanti(marqueDeLaSorte(bati.kind.id, marque, cat), marque, 'marque de la sorte');
+            return { nom: declaree.label, compte, reste, borne: declaree.duree?.borne };
+          }) : [],
           vacant, refus, desc: service.desc, entreprise: ref && entreprise(s, ref),
           offres: vacant || refus ? [] : service.offres.filter((o) => !refusDAcces(o, auLieu))
             .map((o) => ({ sens: o.negoce, nom: libelleDAction(o) })),

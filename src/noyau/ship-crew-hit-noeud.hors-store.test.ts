@@ -10,24 +10,26 @@
  *     sujet du jet, ni sa Difficulté, ni la conséquence ;
  *  3. un coup SANS jet n'est pas une épreuve : il porte `ops` (MSRC 07 l.82), et le XOR
  *     `test` ⊕ `ops` est verrouillé par le schéma ;
- *  4. `applyCrewHit` DÉSIGNE et REND : sur 40 seeds × chaque porteur RÉEL, il rend exactement les
- *     victimes que `posteCrew`/`exposedCrew` désignent, le nœud AUTHORÉ tel quel, et ne consomme
- *     AUCUN dé au-delà du tirage du poste — donc aucune Blessure ne tombe hors d'une fenêtre ;
- *  5. l'ENJEU est posé par le PRODUCTEUR (`rollShipCritical`) et renvoie à SA rangée dans la
+ *  4. `applyCrewHit` DÉSIGNE et REND : sur chaque porteur RÉEL, il rend exactement les victimes que
+ *     la rangée vise, le nœud AUTHORÉ tel quel, et ne tire AUCUN dé — aucune Blessure ne tombe hors
+ *     d'une fenêtre ;
+ *  5. l'ENJEU est posé par le PRODUCTEUR (`lireCritiqueDeNavire`) et renvoie à SA rangée dans la
  *     catégorie Codex de la Localisation touchée.
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 
-import { applyCrewHit, exposedCrew, rollShipCritical, shipCritEntryCodexCategory } from '../engine/shipCritical';
+import { applyCrewHit, lireCritiqueDeNavire, shipCritEntryCodexCategory } from '../engine/shipCritical';
 import { spellOps } from '../engine/flowCore';
-import { makeRNG, type RNG } from '../engine/dice';
+import { aucunDe, desDuTest } from '../engine/dice.testkit';
+import { faitsDe } from '../engine/faits';
+import { hydratePoste } from '../engine/items';
 import { categorieDeLEntreeDeLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { jeuxDesCritiquesDeNavire, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import { shipCrewHitSchema, flowSchema, noeudTest } from '../data/schemas/grammaire/mecanique';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';
@@ -53,7 +55,7 @@ const coupsResolus = () =>
   JEUX.flatMap((jeu) =>
     Object.entries(jeu.tables).flatMap(([loc, rows]) => (rows ?? [])
       .filter((e) => e.crewHit)
-      .map((e) => ({ fichier: jeu.fichier, jeu, loc: loc as ShipCritKey, id: e.id, resolu: rollShipCritical(loc as ShipCritKey, makeRNG(1), e.min, jeu, catalogue) }))),
+      .map((e) => ({ fichier: jeu.fichier, jeu, loc: loc as ShipCritKey, id: e.id, resolu: lireCritiqueDeNavire(loc as ShipCritKey, e.min, jeu, catalogue) }))),
   );
 
 /** Marin minimal — assez pour `testValue` (Ag/I) + `applyOps` wounds (BE=3, PA=0). */
@@ -68,38 +70,10 @@ const sailor = (id: string, over: Partial<Combatant> = {}): Combatant =>
 /** Coque RÉELLE (`barge-fluviale`) : elle porte le Trait naval `cale`, donc TOUTES les stations que
  *  les rangées de ce train visent (pont/avirons/cale) sont OUVERTES à son bord — la désignation se
  *  mesure sans être masquée par le gate `requiresTrait` (`MSRC 07 l.94`), qui a ses propres morsures. */
-const coqueAvecPostes = (crewIds: string[]): Combatant => {
-  const poste: ShipPoste = { item: { uid: 'p1', name: 'Canon' } as never, side: 'tribord', crewIds };
-  return {
-    id: 'hull', creatureId: 'barge-fluviale',
-    postes: [poste, { ...poste, item: { uid: 'p2', name: 'Pierrier' } as never, side: 'babord' }],
-  } as unknown as Combatant;
-};
-
-/** RNG qui COMPTE ses tirages — l'ordre de consommation est le vrai gate du train. */
-function rngCompteur(seed: number): RNG & { tirages: number[] } {
-  const base = makeRNG(seed);
-  const tirages: number[] = [];
-  return {
-    tirages,
-    int: (min: number, max: number) => {
-      const v = base.int(min, max);
-      tirages.push(v);
-      return v;
-    },
-  } as RNG & { tirages: number[] };
-}
-
-/** Équipage EXPOSÉ d'un poste tiré au sort — transcription VERBATIM de `posteCrew` (privé au moteur) :
- *  c'est la SEULE part du coup que le RNG décide encore, et ce test la fige. */
-function posteCrewAttendu(hull: Combatant, crew: Combatant[], rng: RNG): Combatant[] {
-  const postes = hull.postes;
-  if (!postes?.length) return [];
-  const poste = postes[rng.int(0, postes.length - 1)];
-  return (poste.crewIds ?? [])
-    .map((id) => crew.find((c) => c.id === id))
-    .filter((c): c is Combatant => !!c && !c.dead && (c.wounds?.current ?? 0) > 0);
-}
+const coqueAvecPostes = ([un, deux]: string[]): Combatant => combattantDeTest({
+  id: 'hull', creatureId: 'barge-fluviale',
+  postes: [un, deux].map((id, i): ShipPoste => ({ ...hydratePoste({ engin: { id: 'canon-petit' } }, `p${i}`, catalogue), side: 'tribord', crewIds: [id] })),
+});
 
 describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#1657 B2c)', () => {
   it('les porteurs sont LUS par la grammaire partagée, et chacun dit ce qu’il est', () => {
@@ -158,39 +132,26 @@ describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#16
 });
 
 describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus (#1657 B3-2)', () => {
-  it('40 seeds × chaque porteur RÉEL : victimes = la désignation `crewTarget`, nœud rendu TEL QUEL, aucun dé d’issue', () => {
+  it('chaque porteur RÉEL : victimes = la désignation `crewTarget`, nœud rendu TEL QUEL, aucun dé d’issue', () => {
     for (const { fichier, id, resolu } of coupsResolus()) {
       const hit = resolu.crewHit!;
-      for (let seed = 1; seed <= 40; seed++) {
-        const ids = ['m1', 'm2', 'm3'];
-        // Chaque marin est ÉPINGLÉ à la station/au rôle que la rangée vise : la désignation se mesure
-        // sur l'épinglage RÉEL, jamais sur une inférence (MDG 13 l.680, MSRC 07 l.78/l.82/l.86/l.94).
-        const cible = hit.crewTarget;
-        const epingle = (c: Combatant): Combatant => Object.assign(c, 'poste' in cible ? {}
-          : 'role' in cible ? { shipRole: cible.role.id }
-            : { station: cible.stations[0] });
-        const equipage = ids.map((i) => epingle(sailor(i)));
-        const temoins = ids.map((i) => epingle(sailor(i)));
-        const rng = rngCompteur(seed);
-        const rngTemoin = rngCompteur(seed);
+      const ids = ['m1', 'm2', 'm3'];
+      // Chaque marin est ÉPINGLÉ à la station/au rôle que la rangée vise : la désignation se mesure
+      // sur l'épinglage RÉEL, jamais sur une inférence (MDG 13 l.680, MSRC 07 l.78/l.82/l.86/l.94).
+      const cible = hit.crewTarget;
+      const epingle = 'poste' in cible ? {} : 'role' in cible ? { shipRole: cible.role.id } : { station: cible.stations[0] };
+      const equipage = ids.map((i) => Object.assign(sailor(i), epingle));
+      const attendues = 'poste' in cible ? ['m2'] : ids;
+      const out = applyCrewHit(coqueAvecPostes(ids), equipage, hit, 'poste' in cible ? 2 : undefined, hit.test ? aucunDe : desDuTest, idsDeTest, null, catalogue);
 
-        const out = applyCrewHit(coqueAvecPostes(ids), equipage, hit, rng, idsDeTest, null, catalogue);
-        const attendues = 'poste' in cible
-          ? posteCrewAttendu(coqueAvecPostes(ids), temoins, rngTemoin)
-          : exposedCrew(temoins).filter((c) => ('role' in cible
-            ? c.shipRole === cible.role.id
-            : cible.stations.some((s) => s === c.station)));
-
-        expect(out.victims, `${fichier}/${id} seed ${seed} : victimes`).toEqual(attendues.map((c) => c.id));
-        expect(rng.tirages, `${fichier}/${id} seed ${seed} : un dé d’ISSUE est encore tiré`).toEqual(rngTemoin.tirages);
-        if (hit.test) {
-          expect(out.testFlow, `${fichier}/${id} : le nœud AUTHORÉ n’est pas rendu tel quel`).toBe(hit.test);
-          expect(out.hits, `${fichier}/${id} : une conséquence est appliquée avant la fenêtre`).toEqual([]);
-          expect(equipage.map((c) => c.wounds.current), `${fichier}/${id} seed ${seed} : Blessures hors fenêtre`).toEqual([40, 40, 40]);
-        } else {
-          // Coup CERTAIN (MSRC 07 l.82) : la conséquence tombe sur place, sans jet.
-          expect(out.hits.map((h) => h.crewId), `${fichier}/${id}`).toEqual(attendues.map((c) => c.id));
-        }
+      expect(out.victims, `${fichier}/${id} : victimes`).toEqual(attendues);
+      if (hit.test) {
+        expect(out.testFlow, `${fichier}/${id} : le nœud AUTHORÉ n’est pas rendu tel quel`).toBe(hit.test);
+        expect(out.applique, `${fichier}/${id} : une conséquence est appliquée avant la fenêtre`).toEqual([]);
+        expect(equipage.map((c) => c.wounds.current), `${fichier}/${id} : Blessures hors fenêtre`).toEqual([40, 40, 40]);
+      } else {
+        // Coup CERTAIN (MSRC 07 l.82) : la conséquence tombe sur place, sans jet.
+        expect(faitsDe(out.applique).map((f) => f.cible), `${fichier}/${id}`).toEqual(attendues);
       }
     }
   });

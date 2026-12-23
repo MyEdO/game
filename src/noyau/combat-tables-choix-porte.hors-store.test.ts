@@ -1,3 +1,4 @@
+import { tirerLesLocalisations } from './cascade.testkit';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -92,6 +93,7 @@ describe('#1262 lot 5b — CHOIX : la charge de l’applier voyage par la décla
     hero.wounds = blessuresDeBase(40, 40, hero);
     seedBattleRng(5);
     applyCoupCritiqueSec(banc.getState, banc.setState, hero, 33, 'double', { attackerId: E[0].id, weapon: 'Hache' }, [], E[0], instantaneAvantLeCoup(hero));
+    tirerLesLocalisations(banc.getState);
 
     const st = parKind('deviation')!;
     expect(st, 'le choix Dévier/Subir est une étape de la séquence').toBeTruthy();
@@ -221,7 +223,7 @@ describe('#1262 lot 5b — AFFICHAGES : une conséquence sans dé ne se rend pas
     const attaquant = E[0];
     attaquant.weapons = [{ ...hache, uid: 'lame-visee' } as Weapon];
     applyBladeTrap(banc.getState, banc.setState, defenseur,
-      { attackerId: attaquant.id, weaponUid: 'lame-visee', defSL: 0, attackerSL: 0, mode: { regime: 'opposeDeForce' } }, 2);
+      { attackerId: attaquant.id, weaponUid: 'lame-visee', mode: { regime: 'opposeDeForce' } }, 2);
 
     const st = parKind('issueDuPiegeALame')!;
     expect(st, 'la conséquence est EMPILÉE comme étape propre').toBeTruthy();

@@ -13,11 +13,12 @@ import type { BattleState } from './etat';
 import { type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { canTakeAction, conditionGating, isActionLocked } from '../engine/conditions';
+import { effetsAgissants } from '../engine/suspension';
 import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
 import { isVehicle } from '../engine/coque';
 import { prayerForActionBy } from '../engine/magic';
-import { isControlledMount, mountMovement } from './mount';
+import { isControlledMount, mountMovement, refusDuMouvement } from './mount';
 import { inBattleId } from './monde/combatants';
 import { nomDe } from '../engine/nom';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -100,6 +101,19 @@ export function refusSansMouvement(scene: Scene | null, battle: BattleState, c: 
 export function refusDeLaMontureEmportee(battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const monture = inBattleId(battle, c.mountId);
   return monture && !isControlledMount(monture, cat) && isActionLocked(monture, cat) ? { motif: 'montureEmportee', qui: nomDe(c) } : null;
+}
+
+/** Le porteur ne peut pas marcher maintenant : à bord (`refusABord`), emporté par sa monture (`refusDeLaMontureEmportee`), ou
+ *  sans Mouvement à prendre (`refusDuMouvement`). */
+export function refusDeMarcher(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  const mouvement = refusDuMouvement(battle, c, sceneMetresPerTile(scene));
+  return refusABord(battle.combatants, c, cat) ?? refusDeLaMontureEmportee(battle, c, cat)
+    ?? (mouvement && mouvement !== 'piedATerreRequis' ? { motif: mouvement, qui: nomDe(c) } : null);
+}
+
+/** Un effet actif retient le porteur au combat (`fleeForbidden`). VDM 09 l.354 */
+export function refusDeFuirSousEffet(c: Combatant): RaisonDuRefus | null {
+  return effetsAgissants(c).some((effect) => effect.fleeForbidden) ? { motif: 'retenuAuCombat' } : null;
 }
 
 /** Le Mouvement du Tour est déjà entamé. */

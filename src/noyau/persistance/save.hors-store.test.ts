@@ -42,6 +42,7 @@ import { testScene } from '../../scenes/test-fixture';
 import { scenario as conditionsEtendues } from '../../scenes/test-scenarios/98-conditions-etendues';
 import { composerLeJeu } from '../../hote/catalogue';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
+import { moralDeTest } from '../../engine/moralDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -54,12 +55,12 @@ const heros = (id: string, ...etats: string[]) => ({ id, label: id, kind: 'heros
 const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persisterLeHeros: () => {} };
 
 describe('snapshotSave — l’état du JEU, jamais l’interface d’un hôte', () => {
-  it('ses clés sont celles de l’état initial du jeu, hors ce que le jeu déclare et `campaignNarratif` ; aucune clé de l’hôte n’entre', () => {
+  it('ses clés sont celles de l’état initial du jeu, hors ce que le jeu déclare, `campaignNarratif` et ce qu’une partie rouverte ne reprend pas ; aucune clé de l’hôte n’entre', () => {
     const save = snapshotSave({ ...etatDUnHote(), catalogue: composerLeJeu({ regles: { 'regle-x': true } }) }, '2026-10-27T00:00:00.000Z');
     const jeu = Object.keys(etatInitialDuJeu());
     const cles = Object.keys(save.data);
     expect(cles.filter((k) => !jeu.includes(k)), 'une clé de la save hors `EtatDeJeu`').toEqual([]);
-    expect(jeu.filter((k) => !cles.includes(k))).toEqual(['tailleDuGroupe', 'formatDuContenu', 'successionDuPatron', 'tientUneReserve', 'offreLesPretires', 'richesseDeDepartDeCompagnie', 'profilsDeCompagnie', 'reglageDuTour', 'campaignNarratif', 'levee']);
+    expect(jeu.filter((k) => !cles.includes(k))).toEqual(['tailleDuGroupe', 'formatDuContenu', 'successionDuPatron', 'tientUneReserve', 'offreLesPretires', 'richesseDeDepartDeCompagnie', 'profilsDeCompagnie', 'reglageDuTour', 'campaignNarratif', 'levee', 'recapAjourne']);
     expect(save).toMatchObject({ version: FORMAT_SAVE, savedAt: '2026-10-27T00:00:00.000Z', sceneLabel: etatInitialDuJeu().compagnies[0].label, gameTime: etatInitialDuJeu().gameTime });
     expect(save.rules).toEqual({ 'regle-x': true });
   });
@@ -192,7 +193,7 @@ describe('lireSave — reprise ou refus', () => {
   it('reprend la coque de voyage dans son milieu et refuse le format antérieur au regroupement', () => {
     const base = etatInitialDuJeu();
     const vehicleId = 'barge-fluviale';
-    const vessel = { vehicleId, uid: 'barge-du-groupe', morale: { score: 75, lastMoraleWeek: 0, factors: [] } };
+    const vessel = { vehicleId, uid: 'barge-du-groupe', jauges: moralDeTest() };
     const vehicle = vehicleCombatant(findVehicleById(vehicleId)!, vessel.uid, 'maritime')!;
     const travelPlan: NonNullable<EtatDeJeu['travelPlan']> = {
       routeId: 'traversee', fromPlaceId: lieuDeTest('a'), toPlaceId: lieuDeTest('b'), km: 25, kmDone: 0, mode: 'mer',

@@ -113,7 +113,7 @@
     "label": "RaisonSansObjet/entreeDeSansObjet/entreeSansObjet/humanizeSansObjet",
     "fichier": "src/engine/ops.ts",
     "concept": "pourquoi une op, un Effet, un événement tiré ou une étape a eu lieu sans rien trouver à changer ni personne à viser, en raison typée produite à sa source (`op` pour une op du moteur, `motif` pour un flux ; `nom`, son sujet figé par `nomDe`) ; l'entrée `sansObjet` du journal la porte (`entreeDeSansObjet`, `src/engine/journal.ts`), et la table unique `humanizeSansObjet` (`src/noyau/codex/humanize.ts`) la rédige pour le journal de l'hôte comme pour les verdicts",
-    "perimetre": "gardes d'`opSansObjet` et des ops qui ne révèlent l'absence qu'à l'application, contraction sans objet (`contractionSansObjet`), repos sans récupération, Critique écarté, immunité de Domaine et Prière interdite, Sort résisté, Sort sous son NI, Souffle sans Type, Imparfaite évitée par une capacité, zone sans cible ni place, invocation sans case, chute sans Dégât, flux du navire, du voyage et de l'interlude",
+    "perimetre": "gardes d'`opSansObjet` et des ops qui ne révèlent l'absence qu'à l'application, contraction sans objet (`contractionSansObjet`), repos sans récupération, Critique écarté, immunité à un État, immunité de Domaine et Prière interdite, Sort résisté, Sort sous son NI, Souffle sans Type, Imparfaite évitée par une capacité, zone sans cible ni place, invocation sans case, chute sans Dégât, flux du navire, du voyage et de l'interlude",
     "verrou": "raison-sans-objet.hors-store.test.ts, journal.test.ts"
   },
   {
@@ -301,9 +301,9 @@
     "type": "primitives.manifest",
     "label": "poserLEtat/retirerLEtat/purgerLesEtats/projeterLesEtats",
     "fichier": "src/engine/conditions.ts",
-    "concept": "portes du champ `conditions` d'un porteur (#6842) : `poserLEtat` pose un État et rend son fait (sa durée comprise, `ModalitesDePose`), puis le fait `avantage` de l'élan que la pose fait perdre (`perdreLElan`, sauf perte déléguée au Talent qui lit `elanEnJeu`), puis ses suites ; l'auteur d'un État à auteur est exigé par le type (`EtatSansAuteur`) ; `retirerLEtat` retire `n` pions ou `'tous'`, natifs libres ou verrou compris, et rend son fait, `tous` lu au résultat, puis les suites de sortie ; `purgerLesEtats` retire, chacun tout entier, les États qu'un prédicat désigne ; `projeterLesEtats` recopie des États dont la variation est déjà dite (patron `reposerLesEffetsActifs`) ; la réconciliation des pions portés (`syncDerivedConditions`) passe par le même cœur ; le champ est fermé (`readonly`, `engine/types.ts`) : ses seules écritures passent par l'accès `inscriptible` de `conditions.ts` (patron `Inscriptible` d'`elan.ts`), refusés au type l'assignation, `push`/`splice` et la mutation d'un champ d'instance ; non murés : la reconstruction par décomposition et `Object.assign`",
+    "concept": "portes du champ `conditions` d'un porteur (#6842) : `poserLEtat` pose un État et rend son fait (sa durée comprise, `ModalitesDePose`), puis le fait `avantage` de l'élan que la pose fait perdre (`perdreLElan`, sauf perte déléguée au Talent qui lit `elanEnJeu`), puis ses suites, ou, sur un porteur que l'op `conditionWard` immunise à l'État (`immuniseALEtat`, lue aussi par `opSansObjet` et la réconciliation), la seule raison du refus ; l'auteur d'un État à auteur est exigé par le type (`EtatSansAuteur`) ; `retirerLEtat` retire `n` pions ou `'tous'`, natifs libres ou verrou compris, et tout entiers les États déclarés retirés avec lui (`EtatData.retireAvec`), et rend son fait, `tous` lu au résultat, puis les suites de sortie ; `purgerLesEtats` retire, chacun tout entier, les États qu'un prédicat désigne ; `projeterLesEtats` recopie des États dont la variation est déjà dite (patron `reposerLesEffetsActifs`) ; la réconciliation des pions portés (`syncDerivedConditions`) passe par le même cœur ; le champ est fermé (`readonly`, `engine/types.ts`) : ses seules écritures passent par l'accès `inscriptible` de `conditions.ts` (patron `Inscriptible` d'`elan.ts`), refusés au type l'assignation, `push`/`splice` et la mutation d'un champ d'instance ; non murés : la reconstruction par décomposition et `Object.assign`",
     "perimetre": "toute pose, tout retrait et toute purge d'État du moteur et du noyau ; le recueil requis de `removeActiveEffects`, `echoirLesEffets` et `dissipateSpell`",
-    "verrou": "poser-et-retirer-un-etat.test.ts (engine) ; conditions-champ-ferme.test.ts (engine) ; etats-de-rencontre-dits.hors-store.test.ts ; sortie-d-etat.hors-store.test.ts"
+    "verrou": "poser-et-retirer-un-etat.test.ts (engine) ; immunite-a-un-etat.hors-store.test.ts ; conditions-champ-ferme.test.ts (engine) ; etats-de-rencontre-dits.hors-store.test.ts ; sortie-d-etat.hors-store.test.ts"
   },
   {
     "id": "referentAuGroupe",
@@ -1512,6 +1512,15 @@
     "verrou": "src/engine/psych-horloge.test.ts, src/noyau/colerique.hors-store.test.ts, src/noyau/psych-acquisition.hors-store.test.ts"
   },
   {
+    "id": "surLesIndicesPropres",
+    "type": "primitives.manifest",
+    "label": "surLesIndicesPropres",
+    "fichier": "src/engine/grantedTraits.ts",
+    "concept": "Indice de Trait changé pour une durée (op `indiceMod`, #7422) : joue un geste sur un porteur dont chaque Trait a repris son Indice propre, puis rejoue dans l’ordre de pose les effets `ActiveEffect.indiceMod` restants, leur écart gardé par instance ; armes de Trait et Peur ou Terreur causées suivent. À la fin de l’effet, l’Indice est celui d’avant, quel que soit l’ordre des retraits",
+    "perimetre": "op `indiceMod` et `removeTrait` (`engine/ops.ts`), octroi (`grantTrait`), retrait d’effets actifs (`removeActiveEffects` : Rounds, horloge, dissipation), repose d’un état sauvegardé (`reposerLesEffetsActifs`)",
+    "verrou": "src/noyau/indice-mod.hors-store.test.ts"
+  },
+  {
     "id": "personneChoisie",
     "type": "primitives.manifest",
     "label": "personnesCandidates/sontAmis/personneDuDecideurAuto/visePersonneChoisie/fluxDEnvers",
@@ -1582,5 +1591,50 @@
     "concept": "table Markdown rendue d'un en-tête et de lignes de cellules (sans échappement ni alignement), et libellé `nom (id)` d'une entrée de catalogue",
     "perimetre": "générateurs de docs (`scripts/docs/build-*.mjs`) et catalogues de projet (`projets/roguelite/catalogue.ts`, `projets/lustrie/catalogue.ts`)",
     "verrou": "npm run docs:check (sorties des générateurs) ; projets/roguelite/src/jeu/catalogue.test.ts, projets/lustrie/suites/catalogue.test.ts"
+  },
+  {
+    "id": "distanceAuSegment",
+    "type": "primitives.manifest",
+    "label": "carreDeLaDistanceAuSegment/abscisseSurLeSegment",
+    "fichier": "src/geometry/contour.ts",
+    "concept": "carré de la distance d'un point du plan à un segment fermé, au premier bout pour un segment nul, et abscisse de sa projection sur ce segment",
+    "perimetre": "raster de l'œil (`partsDesCases`), mitoyenneté des emprises (`aveugles`), pointeur de l'éditeur de carte (traits des routes et des tracés), aimant et glisser de l'Atelier des emprises",
+    "verrou": "src/noyau/monde/volume/partsDesCases.test.ts, src/noyau/monde/volume/emprises.test.ts, src/noyau/edition/pointeur.test.ts"
+  },
+  {
+    "id": "hauteurDeLApparence",
+    "type": "primitives.manifest",
+    "label": "hauteurDeLApparence",
+    "fichier": "src/noyau/monde/volume/structures.ts",
+    "concept": "hauteur d'un mur d'une apparence de structure : son `wallHeightM`, sinon un étage",
+    "perimetre": "sommet d'un mur d'arête (`sommetDuMur`), hauteur d'une arête dessinée (`etendueDeLArete`), hauteur d'étage d'une emprise (`empriseResolue`)",
+    "verrou": "src/noyau/monde/volume/emprises.test.ts, src/noyau/monde/aretes.test.ts"
+  },
+  {
+    "id": "partsDesCases",
+    "type": "primitives.manifest",
+    "label": "partsDesCases",
+    "fichier": "src/noyau/monde/volume/partsDesCases.ts",
+    "concept": "raster de l'œil d'une scène à emprises : points au pas de 0,25 m libres hors des emprises dilatées du rayon de l'œil, et part principale (plus grande composante 4-connexe) de chaque case",
+    "perimetre": "cases couvertes des emprises (`casesCouvertes`)",
+    "verrou": "src/noyau/monde/volume/partsDesCases.test.ts"
+  },
+  {
+    "id": "generateurDesEmprises",
+    "type": "primitives.manifest",
+    "label": "casesCouvertes/caseMaitresse/aveugles/travees/empriseResolue/facesDeMasse/aretesDesEmprises",
+    "fichier": "src/noyau/monde/volume/emprises.ts",
+    "concept": "générateur des emprises d'une scène : seul producteur de leurs cases couvertes (pas local et case maîtresse), mitoyenneté de leurs côtés, travées, recette tirée par la graine (étages, apparences, pente, faîte), faces de leur masse et arêtes de leurs pans libres",
+    "perimetre": "toute lecture d'une emprise de scène : nappes de toit, volume du monde, arêtes de la scène",
+    "verrou": "src/noyau/monde/volume/emprises.test.ts"
+  },
+  {
+    "id": "cleDInstance",
+    "type": "primitives.manifest",
+    "label": "cleDInstance",
+    "fichier": "src/noyau/monde/aretes.ts",
+    "concept": "clé du groupe d'instances d'une pièce de kit posée : catalogue, famille, pièce, position, étirements horizontal et vertical quantifiés au seizième, écart et palette, sans place, sens ni bloc",
+    "perimetre": "tout hôte qui instancie les pièces des arêtes : la zone three.js (`aretesPosees`), Godot (`_poser`)",
+    "verrou": "src/noyau/monde/aretes.test.ts"
   }
 ]

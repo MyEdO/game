@@ -1,12 +1,12 @@
 /* La page d'un jeu de campagne (`pageDeCampagne.ts`) : l'écran de la carte du monde plein page, le contenu de ses
    panneaux (la chronique des tours, les rencontres jouées) et, par-dessus, l'écran de combat qui revoit une rencontre jouée. */
 body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit); color: var(--ivoire); }
-.annonce-de-campagne > .fond { display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; }
-.annonce-de-campagne .glose { font-size: 17px; }
-.annonce-de-campagne .gestes { justify-content: center; }
 .ecran-de-la-carte .avertissement-de-la-carte .glose { background: var(--chene-nuit); padding: 4px 8px; }
 .ecran-de-la-carte .gauche-de-la-carte { flex-direction: column; gap: 6px; pointer-events: none; }
 .ecran-de-la-carte .gauche-de-la-carte > * { pointer-events: auto; }
+/* le journal du groupe tient la hauteur du panneau */
+.panneau-de-la-carte [data-zone="journal.lignes"] { flex: 1; min-height: 0; }
+.panneau-de-la-carte [data-zone="journal.lignes"] > .defile.au-pied { max-height: none; height: 100%; }
 .panneau-de-la-carte .aucune { margin: 0; text-align: center; }
 .panneau-de-la-carte .rencontres { display: grid; gap: 2px; }
 .panneau-de-la-carte .tour-de-la-chronique + .tour-de-la-chronique { margin-top: 12px; }
@@ -20,7 +20,7 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
   .ecran-de-la-carte .scene-fixe {
     display: grid; height: 100%; padding: 10px 14px; gap: 8px;
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: 76px 52px minmax(0, 1fr) 104px;
+    grid-template-rows: 76px 52px minmax(0, 1fr) 122px;
     grid-template-areas: "titre titre" "ronds appel" "plan plan" "socle socle";
   }
   .ecran-de-la-carte .scene-fixe > [data-rect] {
@@ -47,19 +47,19 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
   .ecran-de-la-carte .scene-fixe:has(.panneau-de-la-carte) .panneau-a-gauche { display: none; }
   .ecran-de-la-carte .avertissement-de-la-carte { grid-area: avis; }
   .ecran-de-la-carte .scene-fixe:has(.avertissement-de-la-carte) {
-    grid-template-rows: 76px 52px auto minmax(0, 1fr) 104px;
+    grid-template-rows: 76px 52px auto minmax(0, 1fr) 122px;
     grid-template-areas: "titre titre" "ronds appel" "avis avis" "plan plan" "socle socle";
   }
 }
 @media (min-width: 560px) and (max-width: 899px) {
   .ecran-de-la-carte .scene-fixe {
     grid-template-columns: minmax(0, 1fr) auto minmax(164px, 26%);
-    grid-template-rows: 68px minmax(0, 1fr) 104px;
+    grid-template-rows: 68px minmax(0, 1fr) 122px;
     grid-template-areas: "titre ronds appel" "plan plan plan" "socle socle socle";
   }
   .ecran-de-la-carte :is(.ronds-de-la-carte, .appel-de-la-carte) { align-self: center; }
   .ecran-de-la-carte .scene-fixe:has(.avertissement-de-la-carte) {
-    grid-template-rows: 68px auto minmax(0, 1fr) 104px;
+    grid-template-rows: 68px auto minmax(0, 1fr) 122px;
     grid-template-areas: "titre ronds appel" "avis avis avis" "plan plan plan" "socle socle socle";
   }
 }
@@ -83,6 +83,31 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
 .joueur-de-campagne > header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .joueur-de-campagne > header .glose { color: var(--ivoire); flex: 1 1 260px; }
 .joueur-de-campagne:has(.ecran-plein) > header { display: none; }
+.joueur-de-campagne [data-element="plan"][data-id$="/plan"] > svg { display: block; width: 100%; height: auto; }
+.joueur-de-campagne [data-element="plan"][data-id$="/plan"] > svg > g > g[data-id] > text {
+  font: 1.55px "Fell SC", serif; letter-spacing: .06px; text-anchor: middle;
+  fill: var(--encre); stroke: var(--parchemin-clair); stroke-width: .32; stroke-linejoin: round; paint-order: stroke fill;
+}
+.joueur-de-campagne [data-element="plan"][data-id$="/plan"] > svg > g > g[data-ton="alerte"] > text {
+  fill: var(--ivoire); stroke: var(--lie-sombre); stroke-width: .5;
+}
+
+.visite-de-campagne, .vue-de-la-visite { position: absolute; inset: 0; overflow: hidden; }
+.page-de-campagne .monde > [data-panorama] { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); }
+.visite-de-campagne > [data-retour-carte] { position: absolute; top: 16px; left: 16px; z-index: 3; }
+.visite-de-campagne:has(.sans-commandes) > :is([data-retour-carte], [role]) { display: none; }
+@media (max-width: 899px) {
+  .page-de-campagne .monde > [data-panorama] { top: auto; bottom: 130px; }
+  .page-de-campagne .monde:has(.panneau-de-la-carte) > [data-panorama] { display: none; }
+}
+@media (max-width: 640px) {
+  .visite-de-campagne > [data-retour-carte] { top: auto; bottom: 8px; left: 8px; }
+}
+.visite-de-campagne > [role] {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); pointer-events: none;
+  width: max-content; max-width: 90%; padding: 6px 12px; background: var(--chene-nuit); text-align: center;
+}
+.visite-de-campagne .glose { color: var(--ivoire); }
 /* la fenêtre qui tient la main pendant le tour, sur la carte qu'elle voile */
 .joueur-de-campagne:has(> .carte-du-tour:not([hidden])) > .vue:not(:empty) { position: fixed; inset: 0; z-index: 21; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: 16px; box-sizing: border-box; background: #120c08a6; }
 .joueur-de-campagne:has(> .carte-du-tour:not([hidden])) > .vue > .cadre { justify-self: center; max-width: 100%; }

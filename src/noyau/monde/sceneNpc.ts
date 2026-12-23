@@ -15,7 +15,7 @@ import type { TrappingResolver } from '../../engine/items';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import { idDuCorps, type Scene, type SceneEntity } from './scene';
 import { spawnEnemy } from './spawn';
-import type { PorteurDeFiche } from '../../engine/statblock';
+import { profilDuPorteur, type PorteurDeFiche } from '../../engine/statblock';
 import { parcoursDe } from '../../engine/pnjDeCarriere';
 import { nomDePreset, objetDuNarratif, presetDuNarratif, resolvePresetCreature, type ResolveurDePreset } from './resolveursDuNarratif';
 import type { NomDIndividu } from '../../engine/psych/ciblage';
@@ -52,13 +52,12 @@ function porteurDeFiche(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Cata
   return undefined;
 }
 
-/** La fiche de l'entité `ent` est-elle celle d'un individu nommé (`isNamed`) : sa créature, ou celle de son preset
- *  (`porteurDeFiche`) ; ses Caractéristiques aléatoires y sont sans objet (`creatureToCombatant`). LDB 77 l.85,
+/** La fiche de l'entité `ent` est-elle celle d'un individu nommé (`isNamed`) : son statbloc, sa créature
+ *  ou celle de son preset (`profilDuPorteur`) ; ses Caractéristiques aléatoires y sont sans objet. LDB 77 l.85,
  *  MyEdO/game#5883 */
 export function ficheNommee(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const p = porteurDeFiche(ent, presetDe, cat)?.porteur;
-  const creature = p?.presetCreature ?? (p?.ref === undefined ? undefined : entreeDe('creatures', p.ref, cat));
-  return creature !== undefined && isNamed(creature);
+  const profil = profilDuPorteur(porteurDeFiche(ent, presetDe, cat)?.porteur, cat);
+  return profil !== undefined && isNamed(profil);
 }
 
 /** L'INDIVIDU DE RACE qu'est l'entité `ent` (#3712) : un personnage d'une fiche du bestiaire (un preset n'en porte pas),
@@ -110,8 +109,8 @@ export function nomDIndividu(etat: EtatDesIndividus): NomDIndividu {
   };
 }
 
-/** La fiche sous le NOM de l'entité (`nomDEntite`) sa faction (`SceneEntity.faction`) et sa station (`SceneEntity.station`) : la fiche donne les valeurs,
- *  l'entité le nom et l'appartenance — en combat comme hors combat. L'individu de race (`individuDeRace`), nommé par l'auteur ou non, y reçoit son âge, sa taille, ses yeux et ses cheveux, tirés sur la
+/** La fiche sous le NOM de l'entité (`nomDEntite`), sa faction (`SceneEntity.faction`), sa station (`SceneEntity.station`) et son importance (`SceneEntity.important`) : la fiche donne les valeurs,
+ *  l'entité le nom, l'appartenance et l'importance — en combat comme hors combat. L'individu de race (`individuDeRace`), nommé par l'auteur ou non, y reçoit son âge, sa taille, ses yeux et ses cheveux, tirés sur la
  *  graine de son id (`tirerLesDetails`, #3712). */
 function fiche(
   ent: SceneEntity, p: NonNullable<ReturnType<typeof porteurDeFiche>>, presetDe: ResolveurDePreset,
@@ -132,6 +131,7 @@ function fiche(
   if (nom) c.label = nom;
   if (ent.faction) c.faction = ent.faction.id;
   if (ent.station) c.station = ent.station.id;
+  if (ent.important) c.important = true; // LDB 18 l.46
   const individu = individuDeRace(ent, cat);
   if (individu && porteLesDetails(cat)) {
     c.details = tirerLesDetails(individu.race, makeRNG(hashSeed(`details:${ent.id}`)), cat).details;

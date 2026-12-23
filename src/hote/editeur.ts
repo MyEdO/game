@@ -14,9 +14,11 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { villesParentesDe } from '../data/schemas/grammaire/region';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { environnementDeSceneSchema } from '../data/schemas/grammaire/valeurs';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { levelsForCareer, premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import {
   calqueOuvert,
@@ -149,6 +151,8 @@ import {
   libelleDeLaValeur,
   parcoursDe,
   parcoursRetouche,
+  refusDuParcours,
+  texteDeLaFaute,
   parseRefKey,
   prisParLesAutres,
   refKey,
@@ -197,6 +201,7 @@ import {
   type OutilDeLaCarte,
   type OutilDuPlanDuLieu,
   type PlanDeLaCarte,
+  idsDuBatiment,
   type SorteDeDocument,
   procedureDeLaVoie,
 } from '../noyau/index';
@@ -253,6 +258,10 @@ import { terrainDeLaScene, type TerrainEnVue } from './projection';
  * 'identifier', args: [noeud, id] }`, en `{ geste: 'identifier', id, element: noeud }`, ou d'une réponse d'un de ses
  * nœuds, adressée par lui, `{ type: 'identifier', args: [noeud, reponse, id] }`, en `{ geste: 'identifier', id, element:
  * reponse, parent: noeud }` (`elementDuDialogueRenomme`), refusé de même, le refus du dialogue dit ;
+ * ou d'une emprise de la scène sans sélection, `{ type: 'identifier', args: [emprise, id] }`, d'un de ses bâtiments,
+ * `args: ['batiments', batiment, id]`, d'un local, d'une pièce ou d'un passage de celui-ci, `args: [batiment, element,
+ * id]`, de ses quais, `args: ['quais', quai, id]`, ou de ses pontons, `args: ['pontons', ponton, id]`
+ * (`elementDeLaSceneRenomme`), refusé de même ;
  * celui qui nomme une entrée sélectionnée du narratif lui donne cet identifiant, propagé aux scènes, à la carte et au
  * narratif sur un seul cran (`renommeAuProjet`), et celui d'un écart change son entrée vers une entrée libre ; celui qui
  * change l'identifiant d'un stade de l'indice ou d'une valeur de l'état sélectionné, `{ type: 'identifier', args:
@@ -438,8 +447,8 @@ export interface ZonesDeLEditeur {
    * (`sea-weather.json › visibilites`) en liste, chacun non spécifié ou l'un des siens, sa musique d'ambiance et de
    * combat en liste, chacune automatique, silence ou l'une du catalogue
    * (`allMusicDefs`), le formulaire tiré du schéma de son porteur singulier (`{ sorte: 'scene', id }`), son message de
-   * départ (`startMessage`), son texte en `saisieMultiligne`, vidé le retirant avec sa provenance, la matière de
-   * chaque partie de relief (`PARTS_RELIEF`) en liste parmi `matieresDe('relief')`,
+   * départ (`startMessage`), son texte en `saisieMultiligne`, vidé le retirant avec sa provenance, puis son état
+   * magique (`magie`), retiré avec son dernier champ, la matière de chaque partie de relief (`PARTS_RELIEF`) en liste parmi `matieresDe('relief')`,
    * sa toiture par défaut, couverture en liste, pente et comble à la réglette, son repos sur place, ses lieux et sa
    * qualité (`QUALITES_DE_REPOS`), et, quand la scène offre l'auberge (`couchagesDeLaScene`),
    * `scene/repos/couchage/<couchage>/retirer` par couchage qu'elle vend puis `scene/repos/couchage/ajouter`, en liste,
@@ -485,7 +494,7 @@ export interface ZonesDeLEditeur {
    * choisies ; pour chaque Niveau atteint, en liste, chaque Talent qu'il offre (`talentsDuParcours` : ses emplacements,
    * et ce qu'ajoute un Talent désigné à un Niveau antérieur), pressé s'il est désigné ; chaque emplacement de
    * Compétence « Au choix » des Niveaux atteints, en liste, « Tiré » ou chaque Compétence qu'il admet et qu'un autre
-   * emplacement ne tient pas (`prisParLesAutres`) ; en liste, chaque carrière qu'il ne porte pas, à ajouter au Niveau 1
+   * emplacement ne tient pas (`prisParLesAutres`) ; en liste, chaque carrière qu'il ne porte pas, à ajouter à son premier Niveau
    * comme l'actuelle, les dotations choisies retirées, refusé avec la raison s'il porte une tenue d'auteur ; chaque
    * dotation au choix des Niveaux atteints de la carrière actuelle (`dotationsDuPnj`, `emplacementsDeDotation`), d'id
    * `carriere/dotation/<adresse>`, « Tiré » ou chacune de ses valeurs (`valeursDeLEmplacement`), la branche choisie
@@ -516,9 +525,9 @@ export interface ZonesDeLEditeur {
    * porte ou si sa fiche ouvre une liste de sorts sans imprimer les siens, ses sorts choisis (`combat.spells`) ; son
    * profil personnalisé (`statblock`), champ par champ ; puis sa contrepartie d'amateur des arts (`amateur`), son
    * marchand (`merchant`), son jeu de taverne (`tavernGame`), sa veille des malades (`veilleLesMalades`), son
-   * apparence (`appearance`), sans tenue pour un PNJ de carrière, ses couleurs par emplacement de palette, son
-   * animation (`anim`) et, d'une coque, son véhicule (`vehicule`), ses Améliorations (`upgrades`) et ses postes (`postes`), et,
-   * d'un membre d'équipage, sa station (`station`),
+   * importance (`important`), son apparence (`appearance`), sans tenue pour un PNJ de carrière, ses couleurs par
+   * emplacement de palette, son animation (`anim`) et, d'une coque, son véhicule (`vehicule`), ses Améliorations
+   * (`upgrades`) et ses postes (`postes`), et, d'un membre d'équipage, sa station (`station`),
    * au contexte de sa fiche (`choixDuChamp`) : un preset, chacun de ceux que le narratif déclare, par son nom (toute référence narrative
    * offre les entrées du registre qu'elle désigne, `entreesNarratives`) ; un dialogue, chacun de ceux que sa scène
    * déclare (`dialoguesDeLaScene`) ; un poste neuf ou la pièce d'un poste, chaque engin de siège (`siegeEngines`), un
@@ -588,7 +597,7 @@ export interface ZonesDeLEditeur {
    * sens, `orienterRoute`) ; son formulaire tiré du schéma ; la supprimer.
    *
    * Le narratif ouvert, sans sélection : le formulaire tiré du schéma de son porteur singulier (`{ sorte: 'narratif',
-   * id: 'narratif' }`), son ouverture et sa clôture. D'une entrée d'un registre créable du narratif : le formulaire qui
+   * id: 'narratif' }`), son ouverture. D'une entrée d'un registre créable du narratif : le formulaire qui
    * la renomme, de son identifiant ; d'un état, sa forme, `etat/forme/<forme>` pour chacune de `FORMES_D_ETAT`, la
    * courante pressée, `{ geste: 'forme', kind }`, qui pose la forme neuve (`formeNeuve`), refusé avec sa raison tant
    * qu'une référence le désigne ou qu'il porte une identité (`refusDeForme`) ; d'un indice, pour chacun de ses stades,
@@ -966,9 +975,9 @@ const formulaireDeLIdentifiant = (id: string): Formulaire =>
 
 /** Le formulaire qui change l'identifiant de chaque élément d'identifiant `ids` de la sous-collection `famille` du porteur
  *  sélectionné (`renommerElement`), l'élément désigné par son identifiant en vigueur, précédé de son parent `parent`
- *  quand sa clé n'est unique que dans lui (la réponse, dans son nœud), chacun en saisie fixe, son champ prérempli de
+ *  quand sa clé n'est unique que dans lui (la réponse, dans son nœud ; le quai ou le ponton, dans sa liste), chacun en saisie fixe, son champ prérempli de
  *  lui, libellé `libelle`. */
-const identifiantsDesElements = (famille: 'action' | 'offre' | 'noeud' | 'choix' | 'stade' | 'etape' | 'valeur' | 'repere', ids: readonly string[], libelle: (id: string) => string, parent?: string): Formulaire[] => ids.map((el) => {
+const identifiantsDesElements = (famille: 'action' | 'offre' | 'noeud' | 'choix' | 'stade' | 'etape' | 'valeur' | 'repere' | 'emprise' | 'batiment' | 'quai' | 'ponton', ids: readonly string[], libelle: (id: string) => string, parent?: string): Formulaire[] => ids.map((el) => {
   const id = `identifier/${famille}/${parent === undefined ? '' : `${parent}/`}${el}`;
   return {
     type: 'formulaire', id, libelle: libelle(el), verbe: 'identifier', focus: false, refus: null,
@@ -1191,7 +1200,8 @@ function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix 
  *  ou à retirer ; les Talents choisis de chacun de ses Niveaux atteints ; la Compétence de chacun de ses emplacements à
  *  choix ; une carrière à ajouter, qui devient l'actuelle ; chaque emplacement de dotation de l'actuelle, l'emplacement
  *  de la branche choisie dessous. Ce que l'auteur ne choisit pas se tire au spawn (« Tiré »).
- *  Chaque bouton écrit le parcours entier, retouché (`parcoursRetouche`). */
+ *  Chaque bouton écrit le parcours entier, retouché (`parcoursRetouche`) ; fermé, celui qui laisserait une carrière avant
+ *  le rang de celle qu'elle prolonge (`refusDuParcours`, #7492). */
 function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Ligne | Bouton)[] {
   const cat = s.catalogue;
   const fiche = ficheDePersonnage(ent.creature?.id, cat);
@@ -1203,6 +1213,11 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
   const refusDeTenue = ent.appearance?.tenue ? t('ecran.editeur.carriere.tenue') : null;
   const tiree = (id: string, choisi: boolean, jeu: GesteDEdition) => boutonDEdition(`${id}/tiree`, t('ecran.editeur.carriere.tiree'), jeu, choisi);
   const parTalents = talentsDuParcours(p, cat).niveaux;
+  const refusDuRang = (carrieres: ParcoursDeCarriere['carrieres']): string | null => {
+    const faute = refusDuParcours({ carrieres }, porteur, cat);
+    const nom = (id: string) => entreeDe('careers', id, cat)?.label ?? id;
+    return faute?.motif === 'parcoursCarriereAProlonger' ? texteDeLaFaute({ ...faute, carriere: nom(faute.carriere), prolongee: nom(faute.prolongee) }) : null;
+  };
   const etapes = Object.entries(p.carrieres).flatMap(([id, niveau]) => {
     const levels = levelsForCareer(id, cat);
     const cle = `carriere/${id}`;
@@ -1213,17 +1228,17 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
     const sans = <T>(table: Readonly<Record<string, T>> | undefined, cle: string) => Object.fromEntries(Object.entries(table ?? {}).filter(([c]) => c !== cle));
     return [
       choix(cle, t(id === actuelle?.id ? 'ecran.editeur.carriere.actuelle' : 'ecran.editeur.carriere', { carriere: entreeDe('careers', id, cat)!.label }), [
-        ...levels.map((l) => boutonDEdition(`${cle}/niveau/${l.level}`, t('ecran.editeur.carriere.niveau', { n: l.level, niveau: l.label }), ecrire({ ...p, carrieres: { ...p.carrieres, [id]: l.level } }), l.level === niveau)),
-        boutonDEdition(`${cle}/retirer`, t('ecran.editeur.carriere.retirer'), ecrire({ ...p, carrieres: sans(p.carrieres, id), ...(id === actuelle?.id ? { dotationsDeCarriere: undefined } : {}) })),
+        ...levels.map((l) => {
+          const carrieres = { ...p.carrieres, [id]: l.level };
+          return boutonDEdition(`${cle}/niveau/${l.level}`, t('ecran.editeur.carriere.niveau', { n: l.level, niveau: l.label }), ecrire({ ...p, carrieres }), l.level === niveau, refusDuRang(carrieres));
+        }),
+        boutonDEdition(`${cle}/retirer`, t('ecran.editeur.carriere.retirer'), ecrire({ ...p, carrieres: sans(p.carrieres, id), ...(id === actuelle?.id ? { dotationsDeCarriere: undefined } : {}) }), false, refusDuRang(sans(p.carrieres, id))),
       ]),
-      ...levels.filter((l) => l.level <= niveau).map((l) => {
-        const { offerts } = parTalents[id][l.level - 1];
-        return choix(`${cle}/talents/${l.level}`, t('ecran.editeur.carriere.talents', { n: l.level }), offerts.map((k) => {
+      ...parTalents[id].map(({ niveau: n, offerts }) => choix(`${cle}/talents/${n}`, t('ecran.editeur.carriere.talents', { n }), offerts.map((k) => {
           const pris = talents.some((r) => refKey(r.id, r.spec) === k);
           const autres = talents.filter((r) => refKey(r.id, r.spec) !== k);
-          return boutonDEdition(`${cle}/talents/${l.level}/${k}`, libelleDeRefAuCatalogue('talents', parseRefKey(k), undefined, cat), ecrire({ ...p, talentsDeCarriere: { ...p.talentsDeCarriere, [id]: pris ? autres : [...talents, parseRefKey(k)] } }), pris);
-        }), 'liste');
-      }),
+          return boutonDEdition(`${cle}/talents/${n}/${k}`, libelleDeRefAuCatalogue('talents', parseRefKey(k), undefined, cat), ecrire({ ...p, talentsDeCarriere: { ...p.talentsDeCarriere, [id]: pris ? autres : [...talents, parseRefKey(k)] } }), pris);
+      }), 'liste')),
       ...slots.filter((sl) => sl.needsChoice).map((sl) => {
         const designee = designations[sl.key];
         const pris = prisParLesAutres(sl, slots, designations);
@@ -1252,7 +1267,10 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
   return [
     ...etapes,
     choix('carriere/ajouter', t('ecran.editeur.carriere.ajouter'), collectionDuCatalogue('careers', cat).filter((c) => !(c.id in p.carrieres))
-      .map((c) => boutonDEdition(`carriere/ajouter/${c.id}`, c.label, ecrire({ ...p, carrieres: { ...p.carrieres, [c.id]: 1 }, dotationsDeCarriere: undefined }), false, refusDeTenue)), 'liste'),
+      .map((c) => {
+        const carrieres = { ...p.carrieres, [c.id]: garanti(premierNiveau(c.id, cat), c.id, 'premier niveau de la carrière').level };
+        return boutonDEdition(`carriere/ajouter/${c.id}`, c.label, ecrire({ ...p, carrieres, dotationsDeCarriere: undefined }), false, refusDeTenue ?? (c.prolonge ? refusDuRang(carrieres) : null));
+      }), 'liste'),
     ...(actuelle ? emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat)).filter(estEmplacementRacine).flatMap(dotation) : []),
   ];
 }
@@ -2066,7 +2084,9 @@ function ancresDeBataille(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
 /** L'inspecteur de la scène éditée de la session `s`, sans sélection : le formulaire qui la nomme, celui qui la décrit ;
  *  sa grille, largeur et hauteur à la réglette ; les entrées de fiche qu'elle couvre ; les groupes du lieu
  *  (`groupesDuLieu`) ; son ambiance, son échelle, sa lumière ambiante, son nord, son environnement, son temps et sa visibilité ; sa
- *  musique ; le formulaire tiré du schéma de son porteur singulier (`formulaireDe`), son message de départ ; la matière de chaque partie de son relief ; sa toiture par
+ *  musique ; le formulaire tiré du schéma de son porteur singulier (`formulaireDe`), son message de départ et ses emprises ; de
+ *  chacune de ses emprises, le formulaire qui change son identifiant (`identifiantsDesElements`) et le bouton qui la retire ; de
+ *  chacun de ses bâtiments, de ses quais et de ses pontons, celui qui change son identifiant ; la matière de chaque partie de son relief ; sa toiture par
  *  défaut ; son repos sur place, et, s'il offre l'auberge, ses couchages (`boutonsDesCouchages`), ses couchages déclarés à retirer ;
  *  ses drapeaux de départ, et le
  *  formulaire qui en ajoute un ; ses ancres de bataille. */
@@ -2099,7 +2119,7 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
     ...reglette('scene/nord', scene.northDeg === undefined ? t('ecran.editeur.scene.nord.haut') : t('ecran.editeur.scene.nord', { v: scene.northDeg }), scene.northDeg ?? 0, PAS_DU_NORD,
       (v) => sur({ nord: v }), { libelle: t('ecran.editeur.scene.nord.defaut'), jeu: sur({ nord: null }), presse: scene.northDeg === undefined }),
     choix('scene/environnement', t('ecran.editeur.scene.environnement'), [null, ...ENVIRONNEMENTS].map((e) =>
-      boutonDEdition(`scene/environnement/${e ?? 'aucun'}`, e ? t(`ecran.editeur.scene.environnement.${e}`) : nonDit, scalaire({ environment: e }), (scene.environment ?? null) === e))),
+      boutonDEdition(`scene/environnement/${e ?? 'aucun'}`, e ? libelleDeValeur(environnementDeSceneSchema, e) : nonDit, scalaire({ environment: e }), (scene.environment ?? null) === e))),
     choix('scene/meteo', t('ecran.editeur.scene.meteo'), [
       boutonDEdition('scene/meteo/aucune', nonDit, scalaire({ weather: null }), scene.weather === undefined),
       ...collectionDuCatalogue('weatherConditions', s.catalogue).map((m) => boutonDEdition(`scene/meteo/${m.id}`, m.label, scalaire({ weather: { id: m.id as Id<'weatherCondition'> } }), scene.weather?.id === m.id)),
@@ -2110,6 +2130,14 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
     ], 'liste'),
     ...musiqueDeLaScene(scene),
     ...formulaireDuPorteur(s, { sorte: 'scene', id: scene.id }, scene, branches),
+    ...(scene.emprises ?? []).flatMap(({ id }) => [
+      ...identifiantsDesElements('emprise', [id], (el) => t('ecran.editeur.emprise.identifier', { id: el })),
+      boutonDEdition(`emprise/${id}/supprimer`, t('ecran.editeur.emprise.supprimer', { id }), { geste: 'supprimer', element: id }, false, refusDeRetrait(s, id)),
+    ]),
+    ...identifiantsDesElements('batiment', (scene.batiments ?? []).map((b) => b.id), (id) => t('ecran.editeur.batiment.identifier', { id }), 'batiments'),
+    ...(scene.batiments ?? []).flatMap((b) => identifiantsDesElements('batiment', idsDuBatiment(b), (id) => t('ecran.editeur.batiment.element.identifier', { id, batiment: b.id }), b.id)),
+    ...identifiantsDesElements('quai', (scene.quais ?? []).map((q) => q.id), (id) => t('ecran.editeur.quai.identifier', { id }), 'quais'),
+    ...identifiantsDesElements('ponton', (scene.pontons ?? []).map((p) => p.id), (id) => t('ecran.editeur.ponton.identifier', { id }), 'pontons'),
     ...PARTS_RELIEF.map((part) => choix(`scene/relief/${part}`, t(`ecran.editeur.scene.relief.${part}`), matieresDuCatalogue('relief', s.catalogue).map((m) => {
       const matiere: Scene['reliefDefaults'][typeof part] = { id: m.id };
       return boutonDEdition(`scene/relief/${part}/${m.id}`, m.label, sur({ relief: { [part]: matiere } }), scene.reliefDefaults[part].id === m.id);

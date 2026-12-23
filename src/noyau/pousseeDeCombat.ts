@@ -1,10 +1,8 @@
-import { ligneDeTexte } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { chebyshev } from '../engine/grid';
 import { mannedPosteWeapon } from '../engine/items';
-import { t } from '../i18n';
 import { bus, EVT } from './bus';
-import { evDAction, evLines, prolonger } from './combatLog';
+import { entiteDAction, evDuGeste, evLines, prolonger } from './combatLog';
 import { applyOps } from '../engine/ops';
 import { battleRng } from './battleRng';
 import type { BattleState } from './etat';
@@ -51,12 +49,12 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
     return servant && !servant.loseNextMovement ? [servant] : [];
   });
   const faits = servants.map((servant) => evLines(applyOps(servant, [{ op: 'loseTurn', what: 'movement' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: POUSSEE }), 'detail', servant.id));
-  const dist = chebyshev(delta, { x: 0, y: 0 });
-  const log = prolonger(get(), battle.log, [evDAction('deplacement', 'poussee', ligneDeTexte(t('cs.pushEngine', { name: nomDe(active), weapon: nomDe(plan.hull), n: dist, s: dist > 1 ? 's' : '' })), active.id), ...faits.flat()]);
+  const engin = { id: plan.hull.id, nom: nomDe(plan.hull) };
+  const log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: active.id, nom: nomDe(active) }, { verbe: 'pousser', engin, cases: chebyshev(delta, { x: 0, y: 0 }) }, entiteDAction('poussee')), ...faits.flat()]);
   set({
     battle: {
       ...get().battle!,
-      moveSnapshot: snapshot, ...mouvementDonne(scene, battle, active), action: null, reachable: new Map(), preview: null, log,
+      moveSnapshot: snapshot && { ...snapshot, poussee: engin }, ...mouvementDonne(scene, battle, active), action: null, reachable: new Map(), preview: null, log,
     },
   });
   bus.emit(EVT.SCENE_DIRTY);

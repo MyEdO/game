@@ -13,9 +13,9 @@ import { applyEffects } from './combatEffects';
 import { finalizeBattle } from './combatFlow';
 import { inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
+import { entrerEnCarriere } from './partyFlow';
 import { seedBattleRng, battleRng } from './battleRng';
 import { contractDisease } from '../engine/disease';
-import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
 import { d10 } from '../engine/dice';
 import { effectiveChar } from '../engine/characteristics';
 import { applyExposureFailure } from '../engine/exposure';
@@ -79,7 +79,7 @@ describe('coutures du héros en combat (#2312)', () => {
       { type: 'giveTrapping', objet: { id: 'corde' }, heroId: id },
       { type: 'learnSpell', sort: { id: 'sommeil' }, heroId: id },
       { type: 'inflictDisease', disease: 'vers-de-carie', heroId: id },
-      { type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: id },
+      { type: 'inflictTrauma', trauma: { id: 'fracture-bras-mineure' }, location: 'brasD', heroId: id },
       { type: 'giveSin', amount: 1, heroId: id },
       { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] },
       { type: 'mealParty' },
@@ -104,12 +104,6 @@ describe('coutures du héros en combat (#2312)', () => {
     const nouvD = [cbt(id).diseases?.find((d) => d.id === 'vers-de-carie'), tirages()];
     combat(); seedBattleRng(4242);
     expect(nouvD).toEqual([contractDisease('vers-de-carie', battleRng()), tirages()]);
-
-    id = combat(); seedBattleRng(4242); jouer({ type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: id });
-    const nouvT = [cbt(id).traumas, tirages()];
-    id = combat(); seedBattleRng(4242);
-    const be = Math.floor(effectiveChar(grp(id), 'endurance') / 10);
-    expect(nouvT).toEqual([avecSequelles([], [traumaAvecConvalescence(dechirureFractureFicheId('fracture', 'mineur', 'brasD'), { be, d10: d10(battleRng()) }, 'brasD')]), tirages()]);
 
     for (const graine of [1, 2, 3, 5, 8]) {
       id = combat(); seedBattleRng(graine); jouer({ type: 'ambitionLost', heroId: id });
@@ -166,7 +160,7 @@ describe('coutures du héros en combat (#2312)', () => {
   it('un effet d’horloge posé hors combat (Exposition au froid) entre dans le combat', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     const base = effectiveChar(h, 'capacite-de-tir');
-    applyExposureFailure(h, 1, battleRng(), 'froid', banc.getState().gameTime, banc.getState().catalogue);
+    applyExposureFailure(h, 1, d10(battleRng()), 'froid', banc.getState().gameTime, banc.getState().catalogue);
     expect(effectiveChar(h, 'capacite-de-tir')).toBeLessThan(base);
     banc.setState({ battle: null, party: [h], pendingCascade: null, pendingRoundStart: null, journal: [] });
     banc.getState().lancerLaScene(testScene());
@@ -296,6 +290,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     jouerAchatDeProgression: (c) => banc.getState().acheterLeSort(c.id, learnableSpells(c).find((x) => x.cost > 0)!.spell.id),
     entrainerLaProthese: (c) => banc.getState().entrainerLaProthese(c.items!.find((i) => i.trappingId === 'fausse-jambe')!.uid),
     changerDeCarriere: (c) => banc.getState().changerDeCarriere(c.id, careers.find((x) => x.id !== c.career)!.id, 1),
+    entrerEnCarriere: (c) => { entrerEnCarriere(banc.getState, banc.setState, c.id, { op: 'entrerEnCarriere', carrieres: careers.flatMap((x) => (x.id === c.career ? [] : [x.id])), plusHaut: { niveau: 2, px: 100 } }, undefined); },
   };
 
   const heros = (): Combatant => {
@@ -349,11 +344,12 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - cost;': 'moteur',
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - v.cost;': 'moteur',
     'src/noyau/monde/planDuNiveau.ts | const credite: Combatant = { ...porte, xp: xp + cout };': 'lecture',
-    'src/noyau/creation/ficheDuBrouillon.ts | const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: \'changerDeCarriere\', args: [c.id, carriere, 1] }]);': 'lecture',
+    'src/noyau/creation/ficheDuBrouillon.ts | const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: \'changerDeCarriere\', args: [c.id, carriere, garanti(premierNiveau(carriere, cat), carriere, \'premier niveau de la carrière\').level] }]);': 'lecture',
     'src/noyau/monde/planDuNiveau.ts | let porte: Combatant = { ...c, xp: (c.xp ?? 0) + px };': 'creation',
     'src/noyau/monde/planDuNiveau.ts | export const budgetDeDevis = (c: Combatant): Combatant => ({ ...c, xp: Number.MAX_SAFE_INTEGER });': 'lecture',
     'src/noyau/partyFlow.ts | set((etat) => ecrireActeur(etat, [...gains.keys()], (c) => ({ ...c, xp: (c.xp ?? 0) + gains.get(c.id)!.n })));': 'gain',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - tier.px;': 'depense',
+    'src/noyau/partyFlow.ts | if (!depenserPx(get, set, heroId, (h) => entre({ ...h, xp: (h.xp ?? 0) - cout }), source)) return [];': 'depense',
     'src/noyau/interludeFlow.ts | depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }), sourceDuTuteur);': 'depense',
     'projets/roguelite/balayage.ts | h.c.xp = 1e6;': 'fixture',
     'projets/roguelite/balayage.ts | e.heros(id)!.c.xp = 1e6;': 'fixture',

@@ -34,7 +34,7 @@ import { NEIGHBOURS, capsSolid, floorFaces, isOverhang, montantsDeLaCouche } fro
 import { decorEnVolume, facesDuDecor } from './propVolumes';
 import type { Dir4, Dir8 } from '../../../geometry/dir8';
 import { ancreDuDecor } from '../footprint';
-import { piedDuDecor } from '../poseDuDecor';
+import { piedDuDecor, solDEtage } from '../poseDuDecor';
 import { hash32, hash32AuMillieme } from '../../../lib/hash';
 import { jsonCanonique, memeJsonCanonique } from '../../../lib/jsonCanonique.mjs';
 import { enBase64 } from '../../../lib/base64';
@@ -45,6 +45,7 @@ import { edgeAppearance, sommetDuMur } from './structures';
 import { edgeKey, facadeEdges } from '../facades';
 import { biasPoly, centreDeLaCarte, coplanarRanks, faceGeometry, faceQuadsOriented, trianglesDuPolygone, trianglesOrientes, type Tri } from './worldTris';
 import { buildRoofs, nappeKey } from './toits';
+import { facesDeMasse } from './emprises';
 import { ornementsDuBati, type OrnementDuBati } from './ornements';
 import { spaceCellKey } from './architectureVisibility';
 import { aretesHorsDesNavires, provenanceDesNavires } from '../../planDeNavire';
@@ -104,7 +105,7 @@ interface FaceListee extends Provenance {
   cell: { x: number; y: number; z: number };
 }
 
-/** Le genre d'un morceau du volume : `sol` (sol, relief, raccords, piliers), `pose` (mer, décors et crêtes). */
+/** Le genre d'un morceau du volume : `sol` (sol, relief, raccords, piliers), `pose` (mer, décors, crêtes et masses). */
 type Genre = 'sol' | 'pose';
 
 /** Le côté, en cases, du bloc carré de cases d'une couche que couvre un morceau du volume. */
@@ -139,6 +140,12 @@ interface GeometrieDuMonde {
   /** Couleur sRGB opaque de chaque sommet (rouge, vert, bleu, alpha), canaux dans [0, 1], hors des surfaces `priseSeulement`. */
   couleurs: number[];
   /**
+   * Coordonnées de texture de chaque sommet (`u`, `v`), 2 nombres par sommet, hors des surfaces `priseSeulement`, en
+   * mètres dans le plan de sa face, ancrées à l'origine du monde (`planarFrame`, `src/noyau/monde/volume/worldTris.ts`) :
+   * deux sommets d'une face y sont à leur distance dans le monde, et deux faces coplanaires se raccordent.
+   */
+  uv: number[];
+  /**
    * La case de chaque triangle, sa couche comprise, 3 nombres par triangle (`x`, `y`, `z`), dans l'ordre des
    * triangles : toujours sur la carte, la case de la carte la plus proche pour une face posée hors d'elle (un décor
    * hors de la carte). Dans un morceau (`MorceauDuMonde`), sa couche est
@@ -158,13 +165,14 @@ interface GeometrieDuMonde {
  * Un morceau du volume (`MorceauDuMonde`) : les faces d'un genre des cases d'un bloc de `CASES_PAR_MORCEAU` ×
  * `CASES_PAR_MORCEAU` cases d'une couche de la scène, triangulées avec tout le volume. La face d'une case va au morceau
  * de sa case sur la carte (`caseSurLaCarte`, `cases`) : le sol, la mer, le décor à sa case d'ancrage, la crête à la case
- * crénelée qui la porte (`CreteDePerimetre.case`), quand la case de son arête peut sortir de la carte ; une face
+ * crénelée qui la porte (`CreteDePerimetre.case`), quand la case de son arête peut sortir de la carte, la masse d'une
+ * emprise à sa case couverte la plus proche du milieu de son côté (`FacesDeMasse.case`) ; une face
  * d'une couche absente de la scène (`Scene.layers`) va à la plus basse couche au-dessus d'elle, une face au-dessus de
  * la plus haute couche à aucun.
  */
 export interface MorceauDuMonde extends GeometrieDuMonde {
   /**
-   * `<genre>/<z>/<bx>/<by>` : le genre (`sol` : sol, relief, raccords, piliers ; `pose` : mer, décors et crêtes), puis
+   * `<genre>/<z>/<bx>/<by>` : le genre (`sol` : sol, relief, raccords, piliers ; `pose` : mer, décors, crêtes et masses), puis
    * le bloc de sa case sur la carte (`blocDeLaCase`).
    */
   cle: string;
@@ -186,7 +194,8 @@ export interface MorceauDuMonde extends GeometrieDuMonde {
  * noyau dérivent de la scène, triangulée, orientée et colorée depuis la donnée : le sol de toutes les couches (terrain
  * par case et sa variance de teinte, relief, raccords, piliers), la crête de chaque arête de façade couronnée
  * (`cretesDesFacades`, `src/noyau/monde/volume/creneaux.ts`, matière `structure--<id>` de l'apparence à parapet de la
- * façade), en volumes fermés posés sur sa maçonnerie (`couronnesDesParcours`), et les décors,
+ * façade), en volumes fermés posés sur sa maçonnerie (`couronnesDesParcours`), la masse de chaque emprise
+ * (`facesDeMasse`, `src/noyau/monde/volume/emprises.ts`, matière `structure--<id>` de l'apparence de chaque étage), et les décors,
  * chacun modelé par la recette de son type (`facesDuDecor`,
  * `src/noyau/monde/volume/propVolumes.ts`) : celui que le terrain pose sur chacune de ses cases (`decorDuTerrain`,
  * les arbres du bois), les entités `prop` de la scène et les ornements de son bâti (`ornementsDuBati`,
@@ -274,6 +283,7 @@ function emballer(scene: Pick<Scene, 'dimensions' | 'metresPerTile'>, faces: rea
   const positions: number[] = [];
   const normales: number[] = [];
   const couleurs: number[] = [];
+  const uv: number[] = [];
   const cases: number[] = [];
   const surfaces: SurfaceDuVolume[] = [];
   const ajouterTriangle = (sommets: Tri, { x, y, z }: Case) => {
@@ -295,25 +305,28 @@ function emballer(scene: Pick<Scene, 'dimensions' | 'metresPerTile'>, faces: rea
       const m = face.material;
       const ton = parseHex(couleurDeMatiere(m, cat)) ?? parseHex(MISSING_TONE)!;
       const recette = recetteDeMatiere(m, cat);
-      for (const { sommets, normale } of trianglesOrientes(faceGeometry(face, mpt, quads, rangs), centre)) {
+      const geometrie = faceGeometry(quads, rangs);
+      trianglesOrientes(geometrie, centre).forEach(({ sommets, ordre, normale }, t) => {
         const n = normale ?? { x: 0, y: 1, z: 0 };
         ajouterTriangle(sommets, surLaCarte);
-        for (const p of sommets) {
-          const k = tintVarFactor(recette, { x: arrondi(p.x), y: arrondi(p.y), z: arrondi(p.z) }) / 255;
+        sommets.forEach((p, k) => {
+          const teinte = tintVarFactor(recette, { x: arrondi(p.x), y: arrondi(p.y), z: arrondi(p.z) }) / 255;
+          const { u, v } = geometrie.uv[t][ordre[k]];
           normales.push(arrondi(n.x), arrondi(n.y), arrondi(n.z));
-          couleurs.push(...ton.map((c) => arrondi(Math.min(1, c * k))), 1);
-        }
-      }
+          couleurs.push(...ton.map((c) => arrondi(Math.min(1, c * teinte))), 1);
+          uv.push(arrondi(u), arrondi(v));
+        });
+      });
     }
     surfaces.push({ ...surface, debut, fin: positions.length / 3 });
   }
-  return { positions, normales, couleurs, cases, surfaces };
+  return { positions, normales, couleurs, uv, cases, surfaces };
 }
 
 /** L'empreinte d'une géométrie du monde et de sa rangée au masque, s'il en a une : `hash32` de ses surfaces et de sa
- *  rangée, poursuivi par `hash32AuMillieme` sur ses positions, ses normales, ses couleurs et ses cases, en base 36. */
-function empreinteDe({ positions, normales, couleurs, cases, surfaces, rangee }: GeometrieDuMonde & { rangee?: number }): string {
-  const h = [positions, normales, couleurs, cases].reduce((acc, t) => hash32AuMillieme(t, acc), hash32(jsonCanonique(surfaces), rangee ?? ''));
+ *  rangée, poursuivi par `hash32AuMillieme` sur ses positions, ses normales, ses couleurs, ses UV et ses cases, en base 36. */
+function empreinteDe({ positions, normales, couleurs, uv, cases, surfaces, rangee }: GeometrieDuMonde & { rangee?: number }): string {
+  const h = [positions, normales, couleurs, uv, cases].reduce((acc, t) => hash32AuMillieme(t, acc), hash32(jsonCanonique(surfaces), rangee ?? ''));
   return h.toString(36);
 }
 
@@ -353,8 +366,8 @@ type FaceDuMorceau = FacePlacee & FaceRangee;
  * L'état d'où le volume d'une scène se reprend (`volumeDepuis`) : la scène vue par son volume (`SceneDuVolume`) dont il
  * est issu, les montants de chaque couche (`montantsDeLaCouche`, par case `x,y`), par couche et par case les faces de sol,
  * par décor posé (`PoseDeDecor.cle`) sa pose et ses faces, par crête
- * (sa case et son arête) ses faces, par case de flottaison sa face de mer, les quads de chaque face, et par morceau ses
- * faces, leurs rangs et le morceau.
+ * (sa case et son arête) ses faces, par côté d'emprise (`FacesDeMasse.cle`) les faces de sa masse, par case de
+ * flottaison sa face de mer, les quads de chaque face, et par morceau ses faces, leurs rangs et le morceau.
  */
 export interface EtatDuVolume {
   readonly catalogue: Catalogue;
@@ -363,6 +376,7 @@ export interface EtatDuVolume {
   readonly sols: ReadonlyMap<number, readonly (readonly Face[] | null)[]>;
   readonly decors: ReadonlyMap<string, DecorPose>;
   readonly cretes: ReadonlyMap<string, Readonly<{ canon: string; faces: readonly Face[] }>>;
+  readonly masses: ReadonlyMap<string, Readonly<{ canon: string; faces: readonly Face[] }>>;
   readonly mer: ReadonlyMap<string, readonly Face[]>;
   readonly quads: ReadonlyMap<Face, QuadsDeFace>;
   readonly morceaux: ReadonlyMap<string, Readonly<{ faces: readonly FaceDuMorceau[]; morceau: MorceauDuMonde }>>;
@@ -401,6 +415,8 @@ export interface PoseDeDecor {
    * (`src/data/schemas/props.types.ts`) : `S` laisse la recette telle qu'authorée, chaque cran la tourne de 45° horaires.
    */
   cap: Dir4;
+  /** les degrés horaires dont il tourne au-delà de `cap` (`SceneEntity.biaisDeg`), absent d'un décor droit (`OrnementDuBati.biaisDeg` pour un ornement du bâti). */
+  biaisDeg?: number;
   /**
    * la hauteur de son pied, en mètres : `piedDuDecor` pour une entité `prop`, `heightAt` de sa case pour le terrain,
    * `solM + sureleveM` pour un ornement du bâti.
@@ -421,12 +437,12 @@ export interface PoseDeDecor {
 
 /** `a` et `b` posent-ils le même décor au même endroit, éclairant ou non de même ? */
 const memePose = (a: PoseDeDecor, b: PoseDeDecor): boolean =>
-  a.prop === b.prop && a.ancre.x === b.ancre.x && a.ancre.y === b.ancre.y && a.cap === b.cap && a.piedM === b.piedM
+  a.prop === b.prop && a.ancre.x === b.ancre.x && a.ancre.y === b.ancre.y && a.cap === b.cap && a.biaisDeg === b.biaisDeg && a.piedM === b.piedM
   && memeCase(a.case, b.case) && a.entId === b.entId && a.luminaire === b.luminaire && a.nappe === b.nappe;
 
 /** Ce qu'un site déclare d'un décor à poser (`poser`). */
 type APoser = Readonly<{
-  cle: (surLaCarte: Case) => string; ref: string | undefined; facing: Dir8 | undefined;
+  cle: (surLaCarte: Case) => string; ref: string | undefined; facing: Dir8 | undefined; biaisDeg?: number;
   ancre: { x: number; y: number }; piedM: number; cell: Case; entId?: string; luminaire?: true; nappe?: string;
 }>;
 
@@ -450,14 +466,14 @@ const PREFIXE_DE_CLE = { architecture: 'architecture', ornament: 'ornement', sou
  *  porteuse s'il en a une. PUR. */
 const posesDuBati = (scene: SceneDuBati, cat: Catalogue): PoseAuVolume[] =>
   ornementsDuBati(scene, cat).flatMap((o) => o.cap ? poser(scene, {
-    cle: () => `${PREFIXE_DE_CLE[o.source]}/${o.id}`, ref: o.prop, facing: o.cap,
+    cle: () => `${PREFIXE_DE_CLE[o.source]}/${o.id}`, ref: o.prop, facing: o.cap, ...(o.biaisDeg ? { biaisDeg: o.biaisDeg } : {}),
     ancre: o.ancre, piedM: o.solM + o.sureleveM, cell: o.case, ...(o.nappe ? { nappe: o.nappe } : {}),
   }, cat) : []);
 
 /** Les décors posés de `scene` vue par son volume (`couchesDuVolume` appliqué) : celui que son terrain pose sur chaque
  *  case de chaque couche (`decorDuTerrain`), case par case, puis chaque entité `prop`, dans l'ordre des entités, puis
- *  les ornements du bâti (`posesDuBati`). PUR. */
-function posesDuVolume(scene: Readonly<SceneDuVolume>, cat: Catalogue): PoseAuVolume[] {
+ *  les ornements du bâti (`posesDuBati`). Un décor d'étage de `maisons` (`solDEtage`) tient à la plus haute couche. PUR. */
+function posesDuVolume(scene: Readonly<SceneDuVolume>, cat: Catalogue, maisons = scene.emprises): PoseAuVolume[] {
   const { w, h } = scene.dimensions;
   const mpt = sceneMetresPerTile(scene);
   const luminaires = new Set(mapLights(scene, cat).map((source) => source.srcId));
@@ -469,9 +485,11 @@ function posesDuVolume(scene: Readonly<SceneDuVolume>, cat: Catalogue): PoseAuVo
       ancre: { x, y }, piedM: heightAt(scene, x, y, z), cell: { x, y, z },
     }, cat) : [];
   }).flat());
+  const meublee = { ...scene, emprises: maisons }, plusHaute = Math.max(...scene.layers.map((l) => l.z));
   const desEntites = scene.entities.flatMap((ent) => ent.kind === 'prop' ? poser(scene, {
-    cle: () => `entite/${ent.id}`, ref: ent.decor?.id, facing: ent.facing,
-    ancre: ancreDuDecor(ent, mpt, cat), piedM: piedDuDecor(scene, ent, cat), cell: { ...ent.pos, z: ent.z ?? 0 }, entId: ent.id,
+    cle: () => `entite/${ent.id}`, ref: ent.decor?.id, facing: ent.facing, ...(ent.biaisDeg ? { biaisDeg: ent.biaisDeg } : {}),
+    ancre: ancreDuDecor(ent, mpt, cat), piedM: piedDuDecor(meublee, ent, cat), entId: ent.id,
+    cell: { ...ent.pos, z: solDEtage(meublee, ent, cat) === undefined ? ent.z ?? 0 : plusHaute },
     ...(luminaires.has(ent.id) ? { luminaire: true as const } : {}),
   }, cat) : []);
   return [...duTerrain, ...desEntites, ...posesDuBati(scene, cat)];
@@ -479,8 +497,8 @@ function posesDuVolume(scene: Readonly<SceneDuVolume>, cat: Catalogue): PoseAuVo
 
 /** Le décor `pose` posé, ses faces modelées par la recette de son type (`facesDuDecor`) à l'échelle `mpt`. */
 const decorPose = ({ pose, cell }: PoseAuVolume, mpt: number, cat: Catalogue): DecorPose => {
-  const { prop, ancre, cap, piedM, entId } = pose;
-  const ancrage = { ancre, facing: cap, baseHeightM: piedM, ...(entId !== undefined ? { entId } : {}) };
+  const { prop, ancre, cap, biaisDeg, piedM, entId } = pose;
+  const ancrage = { ancre, facing: cap, biaisDeg, baseHeightM: piedM, ...(entId !== undefined ? { entId } : {}) };
   return { pose, cell, faces: facesDuDecor(prop, ancrage, mpt, cat)! };
 };
 
@@ -557,8 +575,8 @@ const memesFaces = (a: readonly FaceDuMorceau[], b: readonly FaceDuMorceau[]): b
  *  d'où le suivant se reprend, calculé depuis `precedent` : `null`, ou un état d'un autre cadre (`memeCadre`),
  *  refait tout, comme un changement de catalogue. Sinon, seul ce que la différence touche se refait. Le sol de chaque case de chaque couche
  *  (`floorFaces`), à refaire selon `solARefaire` ; la mer de la flottaison de chaque navire (`terrainDeLaMer`, à la hauteur 0,
- *  à la place du sol de la scène hors de ses ponts) ; les crêtes des façades couronnées (`cretesDesFacades`),
- *  reprises à contenu égal ; chaque décor posé (`posesDuVolume`) hors de ceux qu'une nappe porte
+ *  à la place du sol de la scène hors de ses ponts) ; les crêtes des façades couronnées (`cretesDesFacades`) et la
+ *  masse de chaque côté d'emprise (`facesDeMasse`), reprises à contenu égal ; chaque décor posé (`posesDuVolume`) hors de ceux qu'une nappe porte
  *  (`PoseDeDecor.nappe`, `toitsDuMonde`), à son ancre, à son cap et sur son pied, repris à pose égale. Le rang
  *  coplanaire se calcule sur toutes les faces ; chaque face va au morceau de sa case sur la carte
  *  (`caseSurLaCarte`) et de son genre, aucun au-dessus de la plus haute couche ; un morceau aux mêmes faces
@@ -595,6 +613,11 @@ export function volumeDepuis(
     const ancienne = avant?.cretes.get(cle);
     return { cle, case: c.case, canon, faces: ancienne?.canon === canon ? ancienne.faces : c.faces };
   });
+  const masses = facesDeMasse(scene, cat).map((m) => {
+    const canon = jsonCanonique(m.faces);
+    const ancienne = avant?.masses.get(m.cle);
+    return { cle: m.cle, case: m.case, canon, faces: ancienne?.canon === canon ? ancienne.faces : m.faces };
+  });
 
   const duNavire = (cell: Case): Provenance => {
     const navire = provenance.cases.get(spaceCellKey(cell.x, cell.y, cell.z));
@@ -613,6 +636,7 @@ export function volumeDepuis(
     for (const face of mer.get(cle)!) placees.push({ face, cell: { x, y, z }, flottaison: navire, genre: 'pose' });
   }
   for (const c of cretes) for (const face of c.faces) placees.push({ face, cell: c.case, ...duNavire(c.case), genre: 'pose' });
+  for (const m of masses) for (const face of m.faces) placees.push({ face, cell: m.case, genre: 'pose' });
   for (const { pose, cell, faces } of decors) {
     const priseSeulement = decorsServis?.has(pose.prop) ? { priseSeulement: true as const } : {};
     const luminaire = pose.luminaire ? { luminaire: pose.luminaire } : {};
@@ -646,6 +670,7 @@ export function volumeDepuis(
       catalogue: cat, scene, montants, sols,
       decors: new Map(decors.map((d) => [d.pose.cle, d])),
       cretes: new Map(cretes.map((c) => [c.cle, c])),
+      masses: new Map(masses.map((m) => [m.cle, m])),
       mer, quads, morceaux,
     },
   };
@@ -675,13 +700,14 @@ export function volumeDuMonde(
 }
 
 /** Les décors posés de `scene` (`PoseDeDecor`), ceux dont le volume du monde (`volumeDuMonde`) pose les faces, dans
- *  son ordre (`posesDuVolume`). Mémoïsés par scène et catalogue. PUR. */
+ *  son ordre (`posesDuVolume`), un décor d'étage au sol des `maisons` (`solDEtage`). Mémoïsés par scène, catalogue et
+ *  maisons. PUR. */
 const posesRetenues = memoByRefDeps<Scene, PoseDeDecor[]>();
 
-export function posesDesDecors(scene: Scene, cat: Catalogue = catalogueDuProcessus()): PoseDeDecor[] {
-  return posesRetenues(scene, [cat], () => {
+export function posesDesDecors(scene: Scene, cat: Catalogue = catalogueDuProcessus(), maisons = scene.emprises): PoseDeDecor[] {
+  return posesRetenues(scene, [cat, maisons], () => {
     const vue = projectionDuVolume(scene);
-    return posesDuVolume({ ...vue, layers: couchesDuVolume(vue, cat) }, cat).map(({ pose }) => pose);
+    return posesDuVolume({ ...vue, layers: couchesDuVolume(vue, cat) }, cat, maisons).map(({ pose }) => pose);
   });
 }
 

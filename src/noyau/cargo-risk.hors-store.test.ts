@@ -4,12 +4,11 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import {
-  cargoRaidLossPct, findCargoById, spoilCargoByEnc, spoilCargoByPct, cargoTotalEnc, type CargoLot,
+  cargoRaidLossPct, findCargoById, spoilCargoByEnc, spoilCargoByPct, gaterLesLotsNonEtanches, cargoTotalEnc, type CargoLot,
 } from '../engine/cargo';
 import { entreeDeFait } from '../engine/faits';
 import { possessionLabel } from '../engine/possession';
 import { applyLandCargoRaid } from './carriers';
-import { spoilVesselCargoOnLeak } from './seaVoyageFlow';
 import { startCascade } from './cascade';
 import { seedBattleRng } from './battleRng';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -18,8 +17,8 @@ import type { Possession } from '../engine/possession';
 import { vehicleCombatant } from '../engine/vehicle';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { voileSansProfil } from '../engine/seaNavigation';
-import { texteDe } from '../engine/journal.testkit';
 import { t } from '../i18n';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -59,6 +58,13 @@ describe('Risque cargaison — tronc PUR (#327 lot D)', () => {
     // Plus que le contenu : borné au total, jamais négatif.
     expect(spoilCargoByEnc(lots, 999).pertes).toEqual([{ cargoId: 'vin-eau-de-vie', enc: 8 }, { cargoId: 'sel', enc: 6 }]);
     expect(spoilCargoByEnc([], 5).pertes).toEqual([]);
+  });
+
+  it('gaterLesLotsNonEtanches : l’eau gâte chaque lot entier, sauf l’étanche (MDG 13 l.672 ; MSRC 7 l.105)', () => {
+    const lots = [lot('vin-eau-de-vie', 8), lot('sel', 6), lot('laine-terre', 3)];
+    const r = gaterLesLotsNonEtanches(lots, get().catalogue);
+    expect(r.lots).toEqual([lots[0]]);
+    expect(r.pertes).toEqual([{ cargoId: 'sel', enc: 6 }, { cargoId: 'laine-terre', enc: 3 }]);
   });
 
   it('spoilCargoByPct : retire un % de l’Enc total (arrondi), réparti au fil des lots', () => {
@@ -141,26 +147,6 @@ describe('Vol terrestre — dénouement au teardown de combat (store)', () => {
   });
 });
 
-describe('Voie d’eau — la coque percée/heurtée gâte 1d10 Enc (#327 D)', () => {
-  it('spoilVesselCargoOnLeak : borné à 1d10 ET au contenu', () => {
-    seedBattleRng(3);
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [lot('bois-mer', 100)] } } as never);
-    const lines = spoilVesselCargoOnLeak(get, set);
-    const removed = 100 - cargoTotalEnc(get().vessel!.cargo!);
-    expect(removed).toBeGreaterThanOrEqual(1);
-    expect(removed).toBeLessThanOrEqual(10);
-    expect(lines).toEqual([expect.objectContaining({
-      fait: expect.objectContaining({ genre: 'chargement', cible: 'navire-1', contenu: 'cargaison', valeur: -removed, total: 100 - removed }),
-      source: { libelle: t('sv.sourceVoieDEau') },
-    })]);
-  });
-
-  it('cale vide : rien à gâter, aucune ligne', () => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } } as never);
-    expect(spoilVesselCargoOnLeak(get, set)).toHaveLength(0);
-  });
-});
-
 describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
   const hailStep = (): CascadeStep => ({
     id: 'merPiratesSommation', kind: 'merPiratesSommation', label: fixtureText('Cogue pirate'), defaultChoice: 'fuir',
@@ -173,7 +159,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     seedBattleRng(5);
     banc.setState({
       party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 })],
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [lot('vin', 30), lot('sel', 20)], crew: [{ roleId: 'mousse', count: 15 }] } as never,
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [lot('vin', 30), lot('sel', 20)], crew: [{ roleId: 'mousse', count: 15 }] } as never,
       worldMap: null, scene: null, battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], weather: { visibilite: 'degage', vent: 'legere-brise' } } },
     } as never);
@@ -203,7 +189,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
   /** MUTATION : rétablir la ligne de texte de la soumission (`merPiratesSommation`, `seaVoyageFlow.ts`) — l'entrée typée manque. */
   it('soumission sur une cale vide : le pillage reste sans objet, sujet le navire hostile, la même raison que sur terre (#4574)', () => {
     set({
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } as never,
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [] } as never,
       travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], weather: { visibilite: 'degage', vent: 'legere-brise' }, boarding: { shipRef: 'cogue', crewRef: 'humain', nombre: 25, label: 'La Dent de Manann' } } } as never,
     } as never);
     startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
@@ -216,7 +202,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     // Navire hostile de l'événement (cogue pirate) porté sur l'état naval → l'abordage se DÉRIVE (aucune
     // route authorée requise). Coque de campagne = `vessel.vehicleId` (barge — coque distincte de l'ennemi).
     set({
-      vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } as never,
+      vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest(), cargo: [] } as never,
       travelPlan: { interrupted: true, vehicle: coque('barge-fluviale'), sea: { lines: [], weather: { visibilite: 'degage', vent: 'legere-brise' }, boarding: { shipRef: 'cogue', crewRef: 'humain', chefRef: 'jaego-roth', nombre: 25, label: 'Cogue pirate' } } } as never,
     } as never);
     startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
@@ -273,7 +259,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
 
   it('combattre d’emblée → même abordage dérivé (deux coques, ennemis présents)', () => {
     set({
-      vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } as never,
+      vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest(), cargo: [] } as never,
       travelPlan: { interrupted: true, vehicle: coque('barge-fluviale'), sea: { lines: [], weather: { visibilite: 'degage', vent: 'legere-brise' }, boarding: { shipRef: 'cogue', crewRef: 'humain', chefRef: 'jaego-roth', nombre: 25, label: 'Cogue pirate' } } } as never,
     } as never);
     startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
@@ -285,7 +271,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     expect(battle.combatants.filter((c) => c.creatureId === 'barge-fluviale').length).toBe(1);
   });
 
-  it('aucun navire hostile en vue → aucun abordage, report HONNÊTE (pas de pseudo-récit)', () => {
+  it('combattre sans navire hostile en vue : erreur nommée, aucun abordage inventé (#6861)', () => {
     set({
       worldMap: null, scene: null, battle: null,
       travelPlan: { interrupted: true, sea: { lines: [] } } as never, // pas de `boarding` dérivable
@@ -293,8 +279,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     } as never);
     startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'combattre', 'merPiratesSommation');
-    get().jetValider('cascade');
+    expect(() => get().jetValider('cascade')).toThrow(/navire hostile en vue.*abordage/);
     expect(get().battle).toBeNull();
-    expect(get().journal.map((e) => texteDe(e)).join(' ')).toContain('aucune donnée d’abordage');
   });
 });

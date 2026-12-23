@@ -405,6 +405,18 @@
         },
         {
           "files": [
+            "jauges.json"
+          ],
+          "desc": "Jauges nommées (`base`, `facteurs` en dés signés, `groupe` de facteurs non cumulatifs, `cadence` de recalcul, `paliers` aux effets passifs) tenues par leur `porteur` et déplacées par l'op `jauge` ; désignées par `ref('jauge')`"
+        },
+        {
+          "files": [
+            "contacts.json"
+          ],
+          "desc": "Sortes de Contact d'un héros (`statut` : son Statut, donc ce que coûte de l'établir ; `profil` : son profil du Bestiaire ; `evenementDInterlude` : la table de son évolution ; `recel` : ce qu'un receleur écoule par mois, par service) ; désignées par `ref('contact')` depuis l'op `etablirUnContact`, les Conditions `contact` et `soutien` et les niveaux d'un établissement"
+        },
+        {
+          "files": [
             "croissances.json"
           ],
           "desc": "Croissances d'un lieu (`paliers` : la Taille ou la Richesse que prend le lieu dont le prérequis est vrai ; `partoutSous` : la règle optionnelle sous laquelle elle vaut pour toute agglomération) ; désignées par `ref('croissance')` depuis les lieux de la carte et la Condition `croissance`"
@@ -413,7 +425,7 @@
           "files": [
             "milieux.json"
           ],
-          "desc": "Milieux où poussent herbes et ingrédients (`parent` : le milieu plus large qui le contient) ; désignés par `ref('milieu')` depuis les herbes, les potions et les régions de la carte"
+          "desc": "Milieux où poussent herbes et ingrédients (`parent` : le milieu plus large qui le contient ; `motif` : le motif de zone qui le dessine) ; désignés par `ref('milieu')` depuis les herbes, les potions, les régions de la carte et son décor"
         },
         {
           "files": [
@@ -561,7 +573,7 @@
             "crew-test-types.json",
             "stations.json"
           ],
-          "desc": "Rôles d'équipage · moral · types de Test d'équipage · stations à bord"
+          "desc": "Rôles d'équipage · paies et constats du bord qui déplacent la jauge du Moral · types de Test d'équipage · stations à bord"
         },
         {
           "files": [
@@ -705,6 +717,12 @@
             "buildings.json"
           ],
           "desc": "LES types de bâtiment — empreinte offerte à la pose, couverture par défaut des nappes de toit, ornements d'identité posés en billboard ; lu par la façade `src/noyau/monde/buildings.ts`"
+        },
+        {
+          "files": [
+            "modeles-de-batiment.json"
+          ],
+          "desc": "LES modèles de bâtiment — par entrée, la provenance (`source`, `note` : image, page du PDF, valeur d'adaptation), le palier de moyens, l'architecture régionale, la fonction (un type de `buildings.json`), les `valeurs` de maison qu'un modèle copie dans une emprise, ses `declinaisons` (variantes locales, chacune avec son propre `exemplaire` au besoin) et son `exemplaire` (géométrie type tracée à la main, lue par le seul banc d'essai `src/scenes/villes/banc.ts`) ; le rendu ne le lit jamais"
         },
         {
           "files": [

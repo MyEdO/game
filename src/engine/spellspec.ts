@@ -24,7 +24,7 @@ export interface SpellResolutionMeta {
  *    (sorts utilitaires, Traits temporisés, enchantements d'arme…).
  *
  * `spell` : shape partielle de `SpellData` (duck typing — pas d'import circulaire data→engine).
- * `ops`   : feuilles EffectOp extraites du Flow (`spellEffectOps(spell.effects)`).
+ * `ops`   : feuilles EffectOp extraites des Flows du sort (`opsDuSort`).
  * `missile` : vrai si le sort est un Projectile magique (`isMagicMissile(spell)`).
  */
 export function spellSupport(
@@ -34,7 +34,7 @@ export function spellSupport(
 ): 'mecanique' | 'partiel' | 'narratif' {
   // Hors op, seules comptent les métadonnées qui PRODUISENT un effet : la touche du Projectile
   // (`appliquerTouchePourCible`, `src/noyau/combatFlow.ts`) et l'attaque de zone du Souffle
-  // (`applyAreaAttack`, même fichier). Une ZdE (`target.kind === 'area'`) ne fait que CHOISIR les
+  // (`pousserLeSouffle`, même fichier). Une ZdE (`target.kind === 'area'`) ne fait que CHOISIR les
   // cibles (`castCommitZone`, même fichier) des effets portés par les ops.
   const mech = ops.filter((o) => o.op !== 'narrative').length > 0 || missile || spell.breathAttack != null;
   // Une rangée de table (`rollTable.entries[].ops`) peut garder sa clause en prose.
@@ -44,7 +44,13 @@ export function spellSupport(
   return 'narratif';
 }
 
-/** `spellSupport` d'un sort de la donnée : ses ops par `spellEffectOps`, son Projectile par `isMagicMissile`. */
+/** Les ops qu'un sort porte, options de Surincantation comprises. LDB 47 l.17 */
+export function opsDuSort(spell: Pick<SpellData, 'effects' | 'surincantation'>): GameOp[] {
+  return [spell, ...(spell.surincantation ?? []).flatMap((g) => g.options ?? [])].flatMap((porteur) => spellEffectOps(porteur.effects));
+}
+
+/** `spellSupport` d'un sort de la donnée : ses ops et celles de ses options de Surincantation par `spellEffectOps`, son
+ *  Projectile par `isMagicMissile`. */
 export function spellSupportOf(spell: SpellData): ReturnType<typeof spellSupport> {
-  return spellSupport(spellEffectOps(spell.effects), spell, isMagicMissile(spell));
+  return spellSupport(opsDuSort(spell), spell, isMagicMissile(spell));
 }

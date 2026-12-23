@@ -20,6 +20,16 @@
     }
   },
   {
+    "id": "froid",
+    "type": "damage-types",
+    "label": "Froid",
+    "source": {
+      "book": "livre-de-base",
+      "page": 341,
+      "note": "LDB 85 l.324"
+    }
+  },
+  {
     "id": "electrique",
     "type": "damage-types",
     "label": "Électrique",

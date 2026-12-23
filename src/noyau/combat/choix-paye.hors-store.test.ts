@@ -82,7 +82,7 @@ describe('la dispense d’un Test contre un Point de Chance', () => {
   it('payée, elle joue la réussite sans jet, prend un Point et le journal le dit ; l’autre figure se ferme', () => {
     expect(surSoi().slice(0, 2)).toEqual([[DONS.khaine.id, 'ouverte'], [DONS.autre.id, 'ouverte']]);
     g().manoeuvrerSurSoi(DONS.khaine.id);
-    expect([genres(), etape().options!.map((o) => String(o.label)), refusDuOui()]).toEqual([['choixDeclenche'], ['Sans Test (1 Chance)', expect.any(String)], undefined]);
+    expect([genres(), etape().options!.map((o) => String(o.label)), refusDuOui()]).toEqual([['choixDeclenche'], ['Oui (1 Chance)', expect.any(String)], undefined]);
     choisir('oui');
     expect([genres(), etats(H), reluDans(g, H).fortune]).toEqual([[], ['empoisonne'], 1]);
     expect(g().battle!.log.flatMap(({ entree: e }) => (e.sorte === 'fait' && e.fait.genre === 'reserve' ? [[e.fait.champ, e.fait.valeur]] : []))).toEqual([['fortune', -1]]);

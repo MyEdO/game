@@ -39,8 +39,8 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
   o.partie.fermer();
   const conteneur = document.createElement('div');
 
-  it('se joue jusqu’à une victoire ou une défaite', () => {
-    expect(['victoire', 'defaite']).toContain(issue.issue);
+  it('se joue jusqu’à son issue, jamais l’impasse', () => {
+    expect(issue.issue).not.toBe('impasse');
   });
 
   it('chaque pas relève ce que ses coups donnent à voir (`effetsDeLAppel`) : chaque coup rendu est un coup relevé du même pas', () => {

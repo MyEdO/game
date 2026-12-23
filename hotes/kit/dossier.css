@@ -1,6 +1,7 @@
 /* Le dossier d'une possession (`dossier`, `dossier.ts`) : le nom en saisie de son identité (sa tête, ses compteurs, son
    profil et sa figure au dessin de `pieces.css`) ; les sections dessous, leurs traits, leurs états, leurs lots, le
    transfert et sa quantité, l'embarquement, les biens à bord, où se trouve le bien et ses gestes. */
+#identite .filet{margin:9px 26px}
 #identite .renommer{display:flex;align-items:center;gap:7px;margin-top:8px}
 #identite .nom-propre .champ{margin:-2px 0 6px}
 #identite .nom-propre :is(form,[data-saisie]){display:contents}

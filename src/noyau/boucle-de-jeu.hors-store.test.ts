@@ -2,6 +2,7 @@
  * La boucle de jeu au banc du noyau : scène, combat, avancement par PX, fouille et butin, consommables, Chance,
  * Détermination, munitions, Destin et Résilience, horloge, marchand.
  */
+import { entreeDeGeste } from '../engine/journal';
 import { elanDe, poserLElan } from '../engine/elan';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -12,7 +13,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { resetFields } from './stateFields';
 import { acheterAuPanier } from './marchand.testkit';
 import type { BattleState } from './etat';
-import { avanceEtapeCascade, draineCascade, cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, cascadeDeTest, jouerLaMaladresse, TESTE_DE_TEST } from './cascade.testkit';
 import { effetDArgentDuGroupe, flowFromEffects, testFlow } from './monde/flow';
 import { flowEffects, EMPTY_FLOW } from '../engine/flowCore';
 import { buildAdvancementView } from './monde/advancement';
@@ -24,7 +25,7 @@ import { modificateurDeDifficulte, type Combatant, type ItemInstance, type Weapo
 import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
 import { CAP_GROUPE, capDuGroupe } from './monde/combatants';
 import { fleeBackstab, fleeTouche } from './pendings';
-import { applyAttackResult, computeMoveReach, advanceTurn, activeCombatant } from './combatFlow';
+import { applyAttackResult, applyOups, computeMoveReach, advanceTurn, activeCombatant } from './combatFlow';
 import { mountUp } from './mount';
 import { combatValue, resolveMeleePassive } from '../engine/combat';
 import { seedBattleRng } from './battleRng';
@@ -44,7 +45,7 @@ import { toBrass, type Money } from '../engine/money';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
 import { ensureBourse, bourseInstanceOf, bourseOf, withBourseMoney } from '../engine/bourse';
 import { findTrappingById, talentConcrete } from '../data';
-import { baseWithTalents } from '../engine/talentEffects';
+import { caracDeProfil } from '../engine/characteristics';
 import { entityPickables, MAIN_RENDUE, applyEffects, applyEffectsLoot, runFlow } from './combatEffects';
 import { humanizeRefus } from './codex/refus';
 import { ligneDe } from '../engine/modLine.testkit';
@@ -322,7 +323,6 @@ describe('Boucle de jeu (store)', () => {
     runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', tool: 'marteau', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = banc.getState().pendingTest!;
     expect(pt.itemUid).toBe('t1');
-    expect(pt.isDouble).toBe(false); // amorcé à false (pas encore lancé)
   });
 
   it('Effect.test : outil résolu par trappingId (2e objet catalogue, id ≠ label)', () => {
@@ -339,25 +339,6 @@ describe('Boucle de jeu (store)', () => {
     expect(banc.getState().pendingTest!.itemUid).toBe('t2');
   });
 
-  it('jetLancer@test peuple pendingTest.isDouble (booléen, pour la casse Bâclé)', () => {
-    const hero = combattantDeTest({
-      id: 'h1', label: 'Lest', kind: 'heros',
-      characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 50, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-      wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
-      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
-    });
-    banc.setState({
-      party: [hero],
-      pendingTest: {
-        sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 0, target: 50, roll: null, success: verdictFixe(false), sl: drFixe(0), isDouble: undefined,
-        onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
-      },
-    });
-    banc.getState().jetLancer('test');
-    expect(typeof banc.getState().pendingTest!.isDouble).toBe('boolean');
-  });
-
   // LDB 60 l.50
   it('jetValider@test : l’outil Bâclé d’un Test raté sur un double se brise, et le journal le dit par son seul fait', () => {
     const outil = { uid: 't2', label: 'Rossignols', trappingId: 'outils-de-crochetage', kind: 'trapping', qualities: [{ id: 'bacle' }], enc: 0, equipped: false } as unknown as ItemInstance;
@@ -366,7 +347,7 @@ describe('Boucle de jeu (store)', () => {
       party: [hero], flags: {}, journal: [],
       pendingTest: {
         sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire', itemUid: 't2',
-        requireSL: 0, target: 50, roll: 66, success: verdictFixe(false), sl: drFixe(-1), isDouble: true, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
+        requireSL: 0, target: 50, roll: 66, success: verdictFixe(false), sl: drFixe(-1), onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
       },
     });
     banc.getState().jetValider('test');
@@ -386,7 +367,7 @@ describe('Boucle de jeu (store)', () => {
       party: [hero], flags: {}, journal: [],
       pendingTest: {
         sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 1, target: 50, roll: 48, success: verdictFixe(false), sl: drFixe(0), isDouble: false,
+        requireSL: 1, target: 50, roll: 48, success: verdictFixe(false), sl: drFixe(0),
         onSuccess: flowFromEffects([{ type: 'setFlag', flag: 'reussi', value: true }]),
         onFailure: flowFromEffects([{ type: 'setFlag', flag: 'rate', value: true }]),
       },
@@ -421,7 +402,7 @@ describe('Boucle de jeu (store)', () => {
     expect(heroes[0].label).toBe('A');
   });
 
-  it('Maladresse — la clôture du flux `maladresse` applique l’auto-blessure (Oups! 01-20)', () => {
+  it('Maladresse — le dé de sa table applique l’auto-blessure (Oups! 01-20)', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
@@ -431,8 +412,8 @@ describe('Boucle de jeu (store)', () => {
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.kind === 'heros')!;
     h.wounds.current = 10;
-    banc.setState({ battle: { ...b }, pendingCascade: cascadeDeTest([{ id: `cons-maladresse-${h.id}`, kind: 'jetDeMaladresse', jet: 'maladresse', actorId: h.id, maladresse: { weapon: h.weapons[0], tableau: 'oups', result: { roll: 11, kind: 'selfWound', label: 'x' } } }], { title: '', purpose: 'combat' }) });
-    banc.getState().jetValider('maladresse');
+    applyOups(banc.getState, banc.setState, h, h.weapons[0], 'oups');
+    jouerLaMaladresse(banc.getState, 11);
     const after = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
     expect(after.wounds.current).toBe(9); // -1, ignore BE+PA
     expect(banc.getState().pendingCascade).toBeNull(); // l'étape Maladresse unique se ferme (donnée portée par l'étape)
@@ -447,8 +428,9 @@ describe('Boucle de jeu (store)', () => {
     banc.abandonner();
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.kind === 'heros')!;
-    banc.setState({ battle: { ...b }, pendingCascade: cascadeDeTest([{ id: `cons-maladresse-${h.id}`, kind: 'jetDeMaladresse', jet: 'maladresse', actorId: h.id, maladresse: { weapon: h.weapons[0], tableau: 'oups', result: { roll: 85, kind: 'trauma', label: 'x' } } }], { title: '', purpose: 'combat' }) });
-    banc.getState().jetValider('maladresse');
+    applyOups(banc.getState, banc.setState, h, h.weapons[0], 'oups');
+    jouerLaMaladresse(banc.getState, 85);
+    draineCascade(banc.getState);
     const after = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
     expect(after.criticalWounds).toBe(1);
     expect(after.traumas?.[0]?.ops?.some((o) => o.op === 'moveScale')).toBe(true); // jambe → Mouvement ÷2
@@ -474,7 +456,7 @@ describe('Boucle de jeu (store)', () => {
     expect(st.battle!.acted).toBe(true); // l'Action est consommée d'office
   });
 
-  it('Maladresse — fumble du DÉFENSEUR héros (défense ratée + double) → étape jet:maladresse de la cascade', () => {
+  it('Maladresse — fumble du DÉFENSEUR héros (défense ratée + double) → son dé dans la cascade', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
@@ -507,13 +489,13 @@ describe('Boucle de jeu (store)', () => {
     });
     banc.getState().jetValider('defense');
     const st = banc.getState();
-    // La Maladresse est l'étape COURANTE de la cascade combat ; sa donnée (arme/résultat) vit SUR l'étape.
+    // La Maladresse est l'étape COURANTE de la cascade combat ; sa charge vit SUR l'étape.
     const cur = st.pendingCascade?.participants[st.pendingCascade!.cursor];
-    expect(cur?.jet).toBe('maladresse');
+    expect(cur?.kind).toBe('jetDeMaladresse');
     expect(cur?.actorId).toBe(h.id);
-    expect(cur?.maladresse?.weapon).toBeTruthy();
+    expect(cur?.casse?.reprise).toMatchObject({ mode: 'oups', actorId: h.id, maladresse: 'oups' });
     // Identité de l'étape poussée = compteur `seq` de la séquence (#1508) : une fixture sans `seq` donne `…-undefined`.
-    expect(cur?.id).toBe(`cons-maladresse-${h.id}-1`);
+    expect(cur?.id).toBe(`casse-${h.id}-tirage-1`);
     expect(st.pendingCascade!.seq).toBe(2);
   });
 
@@ -593,8 +575,8 @@ describe('Boucle de jeu (store)', () => {
     const witem = h.items!.find((i) => (i.kind === 'melee' || i.kind === 'distance') && h.weapons.some((w) => w.uid === i.uid))!;
     const weapon = h.weapons.find((w) => w.uid === witem.uid) ?? h.weapons[0];
     // (1) Maladresse 21-40 → 1 Dégât d'arme, écrit sur l'ItemInstance source.
-    banc.setState({ battle: { ...b }, pendingCascade: cascadeDeTest([{ id: `cons-maladresse-${h.id}`, kind: 'jetDeMaladresse', jet: 'maladresse', actorId: h.id, maladresse: { weapon, tableau: 'oups', result: { roll: 25, kind: 'weaponDamageActLast', label: 'x' } } }], { title: '', purpose: 'combat' }) });
-    banc.getState().jetValider('maladresse');
+    applyOups(banc.getState, banc.setState, h, weapon, 'oups');
+    jouerLaMaladresse(banc.getState, 25);
     const hMid = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
     expect(hMid.items!.find((i) => i.label === witem.label)!.damageTaken).toBe(1);
     // (2) Fin de combat (victoire) → writeback vers le groupe.
@@ -1492,9 +1474,9 @@ describe('Avancement par PX (store) — câblage moteur', () => {
   it('acheterLeTalent : « +5 Caractéristique de départ » passif à l\'achat (Guerrier né, LDB 10)', () => {
     set1(mkHero({ xp: 1000, career: 'soldat' })); // Recrue : Guerrier né in-carrière
     banc.getState().acheterLeTalent('h', { id: 'guerrier-ne' });
-    // La valeur brute reste inchangée (passif non cuit) ; baseWithTalents lit le charMod du talent.
+    // La valeur brute reste inchangée (passif non cuit) ; caracDeProfil lit le charMod du talent.
     expect(h0().characteristics['capacite-de-combat']).toBe(30); // base INCHANGÉE
-    expect(baseWithTalents(h0(), 'capacite-de-combat')).toBe(35); // base + passif Guerrier né = 35
+    expect(caracDeProfil(h0(), 'capacite-de-combat')).toBe(35); // base + passif Guerrier né = 35
     expect(h0().charAdvances!['capacite-de-combat'] ?? 0).toBe(0); // « ne compte pas comme des Augmentations »
     expect(h0().xp).toBe(900);
   });
@@ -2633,7 +2615,7 @@ describe('Blessures critiques & mort en combat (LDB 18-Traumatisme)', () => {
     // L'IA (E) frappe H en mêlée SANS défense opposable (cible sans réaction, cas imposé RAW) :
     // résolution non opposée, DR d'attaque plein → overkill car 2 PB < dégâts.
     const atk = { roll: 5, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false };
-    const res = resolveMeleePassive(E, H, E.weapons[0], atk, { rng: makeRNG(1595) });
+    const res = resolveMeleePassive(E, H, E.weapons[0], atk, {});
     applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res);
     draineCascade(banc.getState); // la sévérité du Critique se tire DANS la fenêtre (#1426)
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
@@ -3165,7 +3147,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const atk = { roll: 5, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false };
     const weapon: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as Weapon;
     // Touche subie SANS défense opposable (cas imposé RAW) → doit interrompre le rechargement.
-    const res = resolveMeleePassive(E, H, weapon, atk, { rng: makeRNG(1595) }, 'corps');
+    const res = resolveMeleePassive(E, H, weapon, atk, {}, 'corps');
     applyAttackResult(banc.getState, banc.setState, E, H, weapon, res);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.wounds.current).toBeLessThan(h.wounds.max); // a bien encaissé une touche
@@ -3392,6 +3374,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     banc.getState().fenetreChoisir('marchand', 'ajouterAuPanier', id);
     banc.setState((s) => ({ merchant: { ...s.merchant!, bargainBuy: { won: true, drNet: 2, negotiator: false } } })); // négocié
     banc.getState().fenetreFermer('marchand'); // quitte SANS payer
+    expect(banc.getState().journal.filter((e) => e.sorte === 'geste')).toEqual([entreeDeGeste(null, { verbe: 'renierLeMarche' })]);
     banc.getState().ouvrirLeMarchand('pnj'); // réouverture (même réassort)
     expect(banc.getState().merchant!.bargainLocked).toBe(true); // l'info est gardée
     banc.getState().fenetreChoisir('marchand', 'marchander', 'achat');
@@ -3406,6 +3389,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     banc.setState((s) => ({ merchant: { ...s.merchant!, bargainBuy: { won: true, drNet: 2, negotiator: false } } })); // négocié
     banc.getState().fenetreChoisir('marchand', 'refuser', 'achat');
     const st = banc.getState();
+    expect(banc.getState().journal.filter((e) => e.sorte === 'geste')).toEqual([entreeDeGeste(null, { verbe: 'refuserLeMarche' })]);
     expect(st.merchant!.cart).toEqual([]);
     expect(st.merchant!.bargainBuy ?? null).toBeNull(); // remise annulée
     expect(st.merchant!.bargainLocked).toBe(true);

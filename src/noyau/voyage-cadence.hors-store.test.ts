@@ -17,12 +17,12 @@ import { createHero } from '../engine/character';
 import { buildScene } from './mapSpec';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { WorldMap } from './worldMap';
-import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CascadeStep } from './pendings';
 import { fixtureText } from '../i18n/fixtureText';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
@@ -57,7 +57,7 @@ function freshSea() {
     battle: null, worldMap: seaMap, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null,
     pendingRest: null,
     gameTime: 8 * 60, lastUpkeepDay: 0,
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() },
     journal: [], net: { ...banc.getState().net, mode: 'local' },
   } as never);
 }
@@ -168,15 +168,15 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
     };
     const lignes = catalogues.map((catalogue) => {
       set({ travelPlan: plan });
-      noterAuProcesVerbal(() => ({ ...get(), catalogue }), set, step);
+      noterAuProcesVerbal(() => ({ ...get(), catalogue }), set, step, []);
       const ligne = get().travelPlan!.procesVerbal![0];
       const journal = get().travelPlan!.sea!.lines;
-      return [ligne.label, ligne.d?.label, texteDe(journal[journal.length - 1])];
+      return [ligne.label, ligne.d?.label, journal[journal.length - 1]];
     });
     expect(lignes).toEqual([
-      ['Timonier A', 'Voile A', 'Progression : DR +0 → échec.'],
-      ['Timonier B', 'Voile B', 'Progression : DR +0 → succès.'],
-      ['Timonier A', 'Voile A', 'Progression : DR +0 → échec.'],
+      ['Timonier A', 'Voile A', { sorte: 'testDEquipage', libelle: 'Progression', dr: 0, reussi: false }],
+      ['Timonier B', 'Voile B', { sorte: 'testDEquipage', libelle: 'Progression', dr: 0, reussi: true }],
+      ['Timonier A', 'Voile A', { sorte: 'testDEquipage', libelle: 'Progression', dr: 0, reussi: false }],
     ]);
   });
 
@@ -184,7 +184,7 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
     get().partirEnVoyage('r1', 'mer', { cadence: 'commande' });
     const day = get().travelPlan!.log!.slice(-1)[0]!;
     // Un RÉSUMÉ DR par Test (ligne « … : DR … → succès/échec ») au journal du jour, + les entrées.
-    const drLines = day.lines.filter((l) => /DR .* → (succès|échec)/.test(texteDe(l.entree))).length;
+    const drLines = day.lines.filter((l) => l.entree.sorte === 'testDEquipage').length;
     const kinds = new Set(day.entries!.map((e) => (e.id ?? '').split('-')[1]));
     expect(drLines).toBeGreaterThanOrEqual(kinds.size); // au moins une trace par nature de Test joué
   });
@@ -193,7 +193,7 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
    * #1291 — UNE surface par dé. Le PV structuré du jour montre déjà, rangée par rangée, le dé de chaque
    * contributeur d'une BANDE : le journal ne le redit plus (le pilote déclare `rowSurface: 'pv'`). Les
    * étapes MONO du MÊME tableau (Forcer le rythme) n'ont AUCUNE rangée au PV — leur ligne de dé reste au
-   * journal, sinon le jet deviendrait silencieux (aucun dé perdu : chaque jet sur EXACTEMENT une surface).
+   * journal, et le compte rendu du jour la garde avec les autres lignes du jour.
    */
   it('bande à surface PV : son dé est AU PV et PLUS au journal ; le MONO du même tableau garde SA ligne', () => {
     // Rythme FORCÉ à +1 M (MDG 13 l.95-107 : à la voile, seul +1 est jouable) → un mono `mer-forcer-le-rythme`
@@ -209,9 +209,10 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
     for (const e of rows) {
       expect(jets.filter((j) => j.camp.roll === e.d!.roll && j.camp.cible === e.d!.target), `dé de bande RE-dit au journal (${e.id}) :\n${dit}`).toEqual([]);
     }
-    // Forcer le rythme (MDG 13 l.95-107) : étape MONO du tableau auto-résolu — le journal EST sa seule surface.
+    // Forcer le rythme (MDG 13 l.95-107) : étape MONO du tableau auto-résolu, sans rangée au PV : sa ligne est au journal et aux lignes du jour.
     const monos = jets.filter((j) => 'teste' in j.camp.sujet && ['voile', 'ramer'].includes(j.camp.sujet.teste.skill?.id ?? ''));
     expect(monos, `entrée de dé du MONO attendue au journal :\n${dit}`).toEqual([expect.objectContaining({ camp: expect.objectContaining({ dr: expect.any(Number) }) })]);
+    expect(day.lines.map((l) => l.entree).filter((e) => e.sorte === 'jet'), 'le compte rendu du jour garde ce dé').toEqual(monos);
   });
 });
 

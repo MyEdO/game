@@ -16,6 +16,7 @@ import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { emptyScene } from './monde/scene';
 import { toBrass, toMoney, add as moneyAdd, fromBrass, type Money } from '../engine/money';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { partyMoneyTotal } from './bourseFlow';
 import type { CampaignVessel } from './etat';
 import {
   ameliorationsAuChantier,
@@ -46,6 +47,7 @@ import { refusDeDecisionDeGroupe } from './netOwnership';
 import { t } from '../i18n';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const catalogueDuChantier = catalogueDuBanc();
 const COGUE = entreeDe('vehicles', 'cogue', catalogueDuChantier)!;
@@ -53,7 +55,7 @@ const ports = catalogueDuChantier['naval-ports.json'];
 const PORT_A_CHANTIER = ports.find((port) => port.chantierNavalSpecialise)!.id;
 const PORT_SANS_CHANTIER = ports.find((port) => !port.chantierNavalSpecialise)!.id;
 const navire = (patch: Partial<CampaignVessel> = {}): CampaignVessel =>
-  ({ uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, ...patch }) as CampaignVessel;
+  ({ uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), ...patch }) as CampaignVessel;
 
 /** Partie à quai : un héros à la bourse `bourse` au lieu `A`, le navire `vessel` à quai à ce lieu (`escale`). */
 function aQuai(vessel: CampaignVessel, bourse: Money, mode: 'local' | 'invite' = 'local', etat: Partial<EtatDeJeu> = {}): Partie {
@@ -87,19 +89,19 @@ const B = COGUE.hull!.char.B;
 
 describe('#3059 — chantier naval : un seul devis pour l’écran et le geste', () => {
   it('réparation : le débit est le devis, la coque est restaurée', () => {
-    const partie = aQuai(navire({ wounds: { current: B - 4, max: B } }), { gold: 100, silver: 0, brass: 0 });
-    try {
-      const devis = devisDeChantier(partie.etat().vessel!, null, partie.etat().party, partie.etat().catalogue);
-      expect(devis.refusReparation).toBeNull();
-      expect(devis.missing).toBe(4);
-      expect(devis.reparationGold, '1 CO par Blessure restaurée, coque non lissée (MDG 13 l.643)').toBe(4);
-      const avant = bourseDuGroupe(partie);
-      partie.envoyer({ type: 'reparerLeNavire', args: [] });
-      expect(avant - bourseDuGroupe(partie)).toBe(toBrass(toMoney({ gold: devis.reparationGold })));
-      expect(partie.etat().vessel!.wounds).toEqual({ current: B, max: B });
-    } finally {
-      partie.fermer();
-    }
+    const { getState: get } = ouvrirLeBanc({
+      graine: 2, catalogue: catalogueDuChantier, cadence: 'manuel',
+      etat: etatAQuai(navire({ wounds: { current: B - 4, max: B } }), { gold: 100, silver: 0, brass: 0 }, 'local', {}),
+    });
+    const devis = devisDeChantier(get().vessel!, null, get().party, get().catalogue);
+    expect(devis.refusReparation).toBeNull();
+    expect(devis.missing).toBe(4);
+    expect(devis.reparationGold, '1 CO par Blessure restaurée, coque non lissée (MDG 13 l.643)').toBe(4);
+    const avant = toBrass(partyMoneyTotal(get));
+    get().reparerLeNavire();
+    draineCascade(get);
+    expect(avant - toBrass(partyMoneyTotal(get))).toBe(toBrass(toMoney({ gold: devis.reparationGold })));
+    expect(get().vessel!.wounds).toEqual({ current: B, max: B });
   });
 
   it('bourse vide : le devis refuse la réparation et le carénage, le geste dit le même refus', () => {
@@ -430,6 +432,7 @@ describe('#4214 — un geste à quai porte sur le navire à quai au lieu du grou
       partie.envoyer({ type, args: [...args] } as never);
       expect(partie.etat().refus).toBeNull();
       if (type === 'ouvrirLePort') expect(partie.etat().port?.placeId).toBe('D');
+      else if (type === 'reparerLeNavire') expect(partie.etat().pendingCascade?.participants[0].kind).toBe('mer-reparation-au-port');
       else expect(partie.etat().vessel).not.toEqual(avant);
     } finally {
       partie.fermer();

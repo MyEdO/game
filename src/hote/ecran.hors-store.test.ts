@@ -14,7 +14,7 @@ import {
   formatSpellDuration,
   formatSpellRange,
   formatSpellTarget,
-  ligneDeTexte,
+  entreeDeNarration,
   type Jeu,
   type LigneDuJournal,
 } from '../noyau/index';
@@ -24,11 +24,16 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { turnEconomyStamp } from '../noyau/endTurnGuard';
 import { choixPiegeLame, finishVictory } from '../noyau/combatFlow';
 import { bandRowOfStep, bandStep, choiceStep, monoStep } from '../noyau/rollSeam';
-import { flowStakeRef } from '../data';
+import { ACTIVITIES, flowStakeRef, offertASonEdition } from '../data';
 import { estUneCle, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import type { Bouton, Entite } from './elements';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from '../noyau/betesDeFixture.testkit';
+import { runFlow } from '../noyau/combatEffects';
+import { testFlow } from '../noyau/monde/flow';
+import { EMPTY_FLOW } from '../engine/flowCore';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { avanceEtapeCascade } from '../noyau/cascade.testkit';
 import { auContact, combatReduit, heroDuDuel, reluDans } from '../noyau/combatDeTest.testkit';
@@ -44,6 +49,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
 import { fixtureText } from '../i18n/fixtureText';
+import type { Combatant } from '../engine/types';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts, sortDeTest } from '../noyau/sortDeTest.testkit';
@@ -71,6 +77,7 @@ import { redigerLEntree } from './journal';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../noyau/compagnies';
 import { humanizeRefus } from '../noyau/codex/refus';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -84,9 +91,9 @@ describe('le journal de l’écran (`journal.lignes`)', () => {
       const jour = dayIndex(etat.gameTime);
       const heure = etat.gameTime;
       const combat = (kind: Extract<LigneDuJournal, { de: 'combat' }>['evenement']['kind'], text: string, actorId?: string, targetId?: string, h = heure): LigneDuJournal =>
-        ({ de: 'combat', evenement: ev(kind, ligneDeTexte(text), actorId, targetId), heure: h });
+        ({ de: 'combat', evenement: ev(kind, entreeDeNarration(fixtureText(text)), actorId, targetId), heure: h });
       const { lignes, jour: dernier } = lignesDuJournal(etat, 3, [
-        { de: 'journal', entree: ligneDeTexte('Vous entrez.'), heure },
+        { de: 'journal', entree: entreeDeNarration(fixtureText('Vous entrez.')), heure },
         combat('round', 'Round 2'),
         combat('attaque', 'Coup porté.', heros.id, ennemi.id),
         combat('detail', 'Tête, 4 Blessures'),
@@ -105,7 +112,7 @@ describe('le journal de l’écran (`journal.lignes`)', () => {
       expect(dernier, 'le jour de la dernière ligne').toBe(jour);
       expect(lignesDuJournal(etat, 0, [combat('detail', 'Seule')], jour).lignes, 'une sous-ligne sans ligne avant elle dans l’appel reste une ligne').toMatchObject([{ texte: 'Seule', detail: null }]);
       const lendemain = heure + MINUTES_PER_DAY;
-      expect(lignesDuJournal(etat, 0, [{ de: 'journal', entree: ligneDeTexte('Premier mot.'), heure }, { de: 'journal', entree: ligneDeTexte('Au matin.'), heure: lendemain }], null), 'chaque jour s’ouvre sur sa date, le premier compris').toMatchObject({
+      expect(lignesDuJournal(etat, 0, [{ de: 'journal', entree: entreeDeNarration(fixtureText('Premier mot.')), heure }, { de: 'journal', entree: entreeDeNarration(fixtureText('Au matin.')), heure: lendemain }], null), 'chaque jour s’ouvre sur sa date, le premier compris').toMatchObject({
         lignes: [
           { id: `journal/jour/${jour}`, ton: 'alerte', texte: formatJourImperial(heure) },
           { id: 'journal/0', texte: 'Premier mot.' },
@@ -114,6 +121,7 @@ describe('le journal de l’écran (`journal.lignes`)', () => {
         ],
         jour: jour + 1,
       });
+      expect(lignesDuJournal(etat, 0, [{ de: 'journal', entree: { ...entreeDeNarration(fixtureText('Au loin.')), ailleurs: true }, heure: lendemain }], jour), 'ce qui arrive loin du groupe n’ouvre ni ligne ni jour (MyEdO/game#7574)').toEqual({ lignes: [], jour });
     } finally {
       partie.fermer();
     }
@@ -131,7 +139,7 @@ describe('la pastille d’une offre par candidat (`combat.offres`)', () => {
 describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-243)', () => {
   const brouillard = { type: 'puce', libelle: 'Brouillard', valeur: '−2 DR' };
   const vessel = (): CampaignVessel => ({
-    uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+    uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(),
     meteosImposees: [{ label: 'Brouillard', jusqua: 30 * MINUTES_PER_DAY, meteo: { visibilite: { id: 'brouillard' } } }],
   });
   const zones = (etat: Jeu) => zonesDeLEcran(
@@ -221,6 +229,23 @@ describe('la fenêtre de jet nomme les choses du catalogue par leur aperçu (MyE
   });
 });
 
+describe('la puce du Soutien nomme ceux qui aident (LDB 12 l.187-200 ; DSLF 126 l.61)', () => {
+  it('une bête de chasse, par son nom', () => {
+    const CHASSE = 'chasse-de-fixture';
+    const banc = ouvrirLeBanc({ catalogue: catalogueAvec({
+      ...LIVRE_DE_LA_BETE, 'traits.json': TRAITS_DE_DRESSAGE,
+      'activities.json': [{ id: CHASSE, type: 'activities', label: 'Chasse de fixture', icon: 'action/tirer', contexts: ['voyage'], resolver: 'forage', fourrage: 'chasse', tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }], source: { book: 'livre-de-base', page: 1 } }],
+    } as never), etat: { party: [combattantDeTest({ id: 'h1', label: 'Hilda', kind: 'heros' })] } });
+    banc.actions.ajouterLaPossession(beteDressee('h1', 'Rex'));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'survie-en-exterieur' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW), undefined,
+      { heroId: 'h1', activiteDuTest: { id: CHASSE, milieux: [] } });
+    const etat = banc.getState();
+    const ecran = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
+    const jets = [...ecran['fenetre.corps'], ...ecran['groupe.heros'].flatMap((h) => h.elements)].filter((e) => e.type === 'jet');
+    expect(jets.flatMap((j) => j.modificateurs.map((m) => [m.libelle, m.valeur]))).toEqual([[expect.stringMatching(/ \(Rex\)$/), '+10']]);
+  });
+});
+
 describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
   it('ce qui emporte le héros et ses Points de Destin ; le coup ne s’évite que s’il porte', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
@@ -250,6 +275,23 @@ describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
 });
 
 describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () => {
+  it.each([['jamais vu', false], ['vu, puis perdu de vue', true]] as const)('un Griffon %s : le bilan du combat au journal le nomme comme le groupe l’a connu (MyEdO/game#7558)', (_cas, vu) => {
+    const banc = ouvrirLeBanc();
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(CATALOGUE.find((s) => s.id === 'melee-dans-le-noir')!, idsDeTest, banc.getState().catalogue));
+    const battle = banc.getState().battle!;
+    const cache = battle.combatants.find((c) => c.kind === 'ennemi')!;
+    const claire = battle.combatants.find((c) => c.kind !== 'ennemi')!;
+    const mis = (pos: Combatant['pos']) => {
+      const griffon = combattantDeTest({ id: 'griffon-de-test', label: 'Griffon', kind: 'ennemi', creatureId: 'griffon', pos: { ...pos! } });
+      banc.setState({ battle: { ...battle, combatants: [...battle.combatants.filter((c) => c.kind !== 'ennemi'), griffon] } });
+    };
+    if (vu) mis(claire.pos);
+    mis(cache.pos);
+    finishVictory(banc.getState, banc.setState);
+    expect(banc.getState().journal.flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'combat' && e.jalon.moment === 'bilan' ? [e.jalon.adversaires] : [])))
+      .toEqual([[{ nom: vu ? 'Griffon' : t('vision.horsDeVue'), nombre: 1 }]]);
+  });
+
   it.each([['hors de vue', false], ['en vue', true]] as const)('un Griffon vaincu %s : la ligne et la valeur de « Dépecer » le nomment comme la vue (#4017)', (_cas, enVue) => {
     const banc = ouvrirLeBanc();
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(CATALOGUE.find((s) => s.id === 'melee-dans-le-noir')!, idsDeTest, banc.getState().catalogue));
@@ -475,7 +517,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
       : [e.id, ...(e.type === 'ligne' ? [e.texte, e.ton] : [e.type])]);
   };
   const base = { depart: lieuDeTest('pa'), arrivee: lieuDeTest('pb'), route: 'r1', mode: 'pied' } as const;
-  const jour = { kmFrom: 0, kmTo: 11.7, hours: 5.6, lines: [{ entree: ligneDeTexte('Une ornière casse l’allure.', { ton: 'echec' }) }, { entree: ligneDeTexte('La route est calme.') }] };
+  const jour = { kmFrom: 0, kmTo: 11.7, hours: 5.6, lines: [{ entree: { sorte: 'mefiance' as const, marchand: fixtureText('Rolf') } }, { entree: entreeDeNarration(fixtureText('La route est calme.')) }] };
 
   it('l’événement du jour arrivé conserve son texte, son ton et le tirage modifié', () => {
     const cat = ouvrirLeBanc().getState().catalogue;
@@ -551,7 +593,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     const meteo = cat['sea-weather.json']!.table.entries[0];
     const sea = {
       meteo: { precipitations: meteo.precipitations.id, visibilite: meteo.visibilite.id, vent: meteo.vent.id, temperature: meteo.temperature.id },
-      windFrom: 'ouest' as const, heading: 'est' as const, hullDelta: -3, morale: 52, manann: 4, waterLitres: 0, daysLeft: 2,
+      windFrom: 'ouest' as const, heading: 'est' as const, hullDelta: -3, morale: 52, humeur: 4, waterLitres: 0, daysLeft: 2,
       progression: { cause: 'affale' as const, derive: 7, vent: -1 as const }, panne: { minutes: 40, perdus: 3 },
     };
     const lignes = recit({ ...base, mode: 'mer', status: 'interrupted', km: 30, kmDone: 12, days: [{ ...jour, sea, lines: [] }] });
@@ -586,7 +628,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     expect(recit({ ...base, status: 'interrupted', km: 12, kmDone: 11.7, days: [jour] })).toEqual([
       ['recit/issue', 'Voyage interrompu !', 'alerte'],
       ['recit/route', 'Parti d’Altdorf pour Bourg B · 12 km, à pied · aux portes de Bourg B', 'neutre'],
-      ['recit/jour/0', 'Jour 1 — 12 km en 6 h de route', [['Une ornière casse l’allure.', 'echec'], ['La route est calme.', 'neutre']]],
+      ['recit/jour/0', 'Jour 1 — 12 km en 6 h de route', [[t('mefiance.marchand', { marchand: 'Rolf' }), 'echec'], ['La route est calme.', 'neutre']]],
       ['recit/suite', 'Le voyage pourra reprendre depuis la carte du monde.', 'neutre'],
     ]);
   });
@@ -604,7 +646,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     expect(recit({ ...base, status: 'interrupted', km: 24, kmDone: 11.7, days: [jour], then })).toEqual([
       ['recit/issue', 'Embuscade en chemin !', 'echec'],
       ['recit/route', 'Parti d’Altdorf pour Bourg B · 24 km, à pied · 12 km restants', 'neutre'],
-      ['recit/jour/0', 'Jour 1 — 12 km en 6 h de route', [['Une ornière casse l’allure.', 'echec'], ['La route est calme.', 'neutre']]],
+      ['recit/jour/0', 'Jour 1 — 12 km en 6 h de route', [[t('mefiance.marchand', { marchand: 'Rolf' }), 'echec'], ['La route est calme.', 'neutre']]],
       ['recit/suite', 'Impossible de poursuivre : il faut faire face. Le voyage pourra reprendre ensuite depuis la carte.', 'neutre'],
     ]);
   });
@@ -728,6 +770,20 @@ describe('l’interlude à l’écran (`Projection.interlude`, #4574)', () => {
     const heros = corps(etat).find((e): e is Entite => e.id === `repit/${id}`)!;
     return (id: string) => heros.elements.find((e): e is Choix => e.id === id)!.valeurs.map((v) => v.libelle);
   };
+
+  it.each([['4e', undefined], ['5e', '5e']] as const)('la Commande et la Faveur d’un héros %s montrent leur fiche du Codex, sous son édition (LDB 23 l.139-151, l.178-184 ; CRB 048 l.78-84, l.196-206)', (edition, progression) => {
+    const { banc, id } = bancDeLInterlude();
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, progression })) }));
+    banc.getState().accorderLaFaveur(id, 'mineure', 'un aubergiste', 'Un service', 'due');
+    const elements = corps(banc.getState()).find((e): e is Entite => e.id === `repit/${id}`)!.elements;
+    for (const [choix, resolver] of [['order', 'commande'], ['faveur', 'rachatDeFaveur']] as const) {
+      const activite = ACTIVITIES.find((a) => a.resolver === resolver && offertASonEdition(a, edition))!;
+      const offre = elements.find((e): e is Choix => e.id === choix)!;
+      const fiche = expect.objectContaining({ nom: offre.libelle, texte: expect.any(String), pied: expect.stringMatching(new RegExp(` p\\.${activite.source.page}$`)) });
+      expect(offre.valeurs.length, choix).toBeGreaterThan(0);
+      expect(offre.valeurs.map((v) => v.apercu), choix).toEqual(offre.valeurs.map(() => fiche));
+    }
+  });
 
   it('chaque valeur dite avec son coût, en PX ou en prix, par le même composeur que l’échoppe', () => {
     const { banc, id } = bancDeLInterlude();
@@ -920,7 +976,7 @@ describe('les lignes du journal sur deux combats d’une partie (`journal.lignes
     try {
       const etat = partie.etat();
       const heure = etat.gameTime;
-      const combat = (kind: 'round' | 'attaque', text: string): LigneDuJournal => ({ de: 'combat', evenement: ev(kind, ligneDeTexte(text)), heure });
+      const combat = (kind: 'round' | 'attaque', text: string): LigneDuJournal => ({ de: 'combat', evenement: ev(kind, entreeDeNarration(fixtureText(text))), heure });
       const unCombat = [combat('round', 'Round 1'), combat('attaque', 'Coup porté.'), combat('round', 'Round 2'), combat('attaque', 'Coup porté.')];
       const premier = lignesDuJournal(etat, 0, unCombat, null);
       const second = lignesDuJournal(etat, unCombat.length, unCombat, premier.jour);

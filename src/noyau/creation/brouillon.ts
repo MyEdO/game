@@ -41,7 +41,6 @@ import {
   type JetsDuPhysique,
   rangeeDuSigneAuJet,
   signeAuJet,
-  XP_STAR_ROLLED,
   pettySpellQuotaFor,
   applyStarOps,
 } from '../../engine/creation';
@@ -110,7 +109,7 @@ import { procedureDe, type CharMode, type Gain, type MethodeTenue } from './proc
 import { type RefDesignee, type RefASpecialisation, memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { advancementLabel, refLabel, trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
-import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
+import { levelsForCareer, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import {
   coeurDeLaPartie,
@@ -136,7 +135,6 @@ import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
 
 type SpeciesData = EntreeDuDataset<'species'>;
 type CareerData = EntreeDuDataset<'careers'>;
-type CareerLevelData = EntreeDuDataset<'careerLevels'>;
 /** Le jet de carrière puis son second lancer si une variante a été tirée. AA 02 l.109-113 ; VDM 03 l.17-19 */
 interface JetDeCarriere { roll: number; id: string; second?: { roll: number; id: string } }
 
@@ -149,6 +147,8 @@ export interface CreatorDraft
   /** Clé de la procédure de création (`procedureDe`), posée à l'ouverture : celle de la règle `creation-5e` active,
    *  sinon celle du cœur de la partie (`coeurDeLaPartie`). */
   procedure: CleDeProgression;
+  /** Le brouillon crée un PNJ, important ou non (`Combatant.important`) ; absent, un Personnage Joueur. LDB 17 l.9 */
+  pnj?: { important?: true };
   // 1) Espèce
   /** `id` STABLE de l'espèce (`SpeciesData.id`) — ≠ libellé. */
   speciesId: string;
@@ -319,20 +319,23 @@ export function languesDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProc
   }
 }
 /** Les réserves de départ du brouillon : celles de l'espèce (Destin, Résilience et leurs points supplémentaires ; ou
- *  Destin et Fortune du CRB), plus la Fortune d'une espèce tirée gardée et le Destin d'Oh Fickle Fate. LDB 05 l.426 ;
- *  CRB 006 l.7, l.27 ; CRB 016 l.69 */
+ *  Destin et Fortune du CRB), vides quand la procédure ne les donne pas (`reservesDeLEspece`), plus la Fortune d'une
+ *  espèce tirée gardée et le Destin d'Oh Fickle Fate. LDB 05 l.426 ; LDB 17 l.9 ; CRB 006 l.7, l.27 ; CRB 016 l.69 */
 export function reservesDeDepart(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): ReservesDeDepart {
-  const sp = draftSpecies(d, cat);
+  const { progression, reservesDeLEspece } = procedureDe(d);
   const base: ReservesDeDepart = (() => {
     switch (MODELES_DE_PROGRESSION[d.procedure].especes.type) {
-      case 'ldb': return { fate: (sp?.fate.fate ?? 0) + d.fateSplit.fate, resilience: (sp?.fate.resilience ?? 0) + d.fateSplit.resilience };
+      case 'ldb': {
+        const e = reservesDeLEspece ? draftSpecies(d, cat)?.fate : undefined;
+        return { fate: (e?.fate ?? 0) + d.fateSplit.fate, resilience: (e?.resilience ?? 0) + d.fateSplit.resilience };
+      }
       case 'crb': {
-        const e = entreeDe('especesCrb', d.speciesId, cat);
+        const e = reservesDeLEspece ? entreeDe('especesCrb', d.speciesId, cat) : undefined;
         return { fate: e?.fate ?? 0, fortuneDeBase: e?.fortune ?? 0 };
       }
     }
   })();
-  const champ = modeleDe({ progression: procedureDe(d).progression }).reserves.baseDeLaFortune;
+  const champ = modeleDe({ progression }).reserves.baseDeLaFortune;
   const reserves: ReservesDeDepart = { ...base, fate: base.fate + ohFickleFate(d, cat) };
   reserves[champ] = (reserves[champ] ?? 0) + (gainDEspece(d).fortune ?? 0);
   return reserves;
@@ -355,11 +358,11 @@ export const draftPorteur = (d: CreatorDraft, cat: Catalogue = catalogueDuProces
   return sp ? porteurDeLEspece(sp, cat) : {};
 };
 /** Le niveau `niveau` de la carrière du brouillon, le premier par défaut. */
-export const draftLevel = (d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): CareerLevelData | undefined =>
+export const draftLevel = (d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): NiveauDeCarriere | undefined =>
   levelsForCareer(d.careerId, cat).find((l) => l.level === niveau);
 /** Caractéristiques de carrière du Niveau 1 (clés `CharKey` stables) sur lesquelles se répartissent
  *  les 5 Augmentations gratuites de création (LDB 05 l.459). La donnée EST déjà en `CharKey`
- *  (« CT », « F »… ; cf. le champ characteristics de CareerLevelData). SOURCE UNIQUE
+ *  (« CT », « F »… ; cf. le champ characteristics de NiveauDeCarriere). SOURCE UNIQUE
  *  partagée par la grille d'allocation et `validateStep` (plus de re-dérivation divergente). */
 export const careerCharKeys = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CharKey[] => {
   const niveau = draftLevel(d, 1, cat);
@@ -464,11 +467,11 @@ export const coastalSwapAvailable = (d: CreatorDraft, cat: Catalogue = catalogue
 };
 
 /** Les carrières offertes au choix du brouillon (`careersForSpecies`) : celles ouvertes à son espèce, toutes celles
- *  qu'ouvre leur règle sans le filtre de race ; aucune sans espèce. Le jet de carrière lit la table (`avecLeJetDeCarriere`). */
+ *  qu'ouvre leur règle sans le filtre de race, hors celles qui en prolongent une autre (#7492) ; aucune sans espèce. Le jet de carrière lit la table (`avecLeJetDeCarriere`). */
 export function carrieresOffertes(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
   const sp = draftSpecies(d, cat);
   if (!sp) return [];
-  return careersForSpecies(sp, d.ignoreRestrictions, cat);
+  return careersForSpecies(sp, d.ignoreRestrictions, cat).filter((c) => !c.prolonge);
 }
 
 /** Bascule Riverains ↔ Côtiers (MDG 09 l.9 : « avant de lancer les dés ») — VERROUILLÉE dès qu'un
@@ -651,6 +654,12 @@ export function ohFickleFate(d: CreatorDraft, cat: Catalogue = catalogueDuProces
 }
 /** Relance les dix 2d10 : leurs faces s'effacent, que la porte fait retomber. LDB 05 l.341 */
 export const rerollDraftChars = (d: CreatorDraft): CreatorDraft => ({ ...d, charRerolls: d.charRerolls + 1, charFaces: [] });
+/** Le brouillon d'un PNJ `d`, important ou non ; sans importance, ses points de Destin et de Résilience répartis se
+ *  retirent. LDB 17 l.9 */
+export function withImportance(d: CreatorDraft, important: boolean): CreatorDraft {
+  if (important === !!d.pnj?.important) return d;
+  return important ? { ...d, pnj: { important } } : { ...d, pnj: {}, fateSplit: { fate: 0, resilience: 0 } };
+}
 /** Méthode des Caractéristiques (LDB 05 l.337-341). */
 export function withCharMode(d: CreatorDraft, charMode: CharMode): CreatorDraft {
   return charMode === d.charMode ? d : { ...d, charMode };
@@ -663,8 +672,8 @@ export function withAssignment(d: CreatorDraft, k: CharKey, idx: number): Creato
   return { ...d, assignment: { ...d.assignment, [k]: idx, [holder]: d.assignment[k] } };
 }
 
-/** PX du signe astral. ADE II 03 l.36 */
-export const starXp = (d: CreatorDraft): number => (d.starRoll && d.star === d.starRoll ? XP_STAR_ROLLED : 0);
+/** PX du signe astral tiré et gardé. ADE II 03 l.36 */
+export const starXp = (d: CreatorDraft): number => (d.starRoll && d.star === d.starRoll ? procedureDe(d).signeAstral?.px ?? 0 : 0);
 
 export const xpTotal = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number => speciesXp(d) + careerXp(d, cat) + charsXp(d, cat) + starXp(d);
 
@@ -1320,7 +1329,7 @@ export function repartition(d: CreatorDraft, r: Repartition, cat: Catalogue = ca
       return { total: Object.values(d.charAdvancesAlloc).reduce((a, b) => a + (b ?? 0), 0), quota: careerCharKeys(d, cat).length ? quota : 0 };
     }
     case 'destin':
-      return { total: d.fateSplit.fate + d.fateSplit.resilience, quota: draftSpecies(d, cat)?.fate.extra ?? 0 };
+      return { total: d.fateSplit.fate + d.fateSplit.resilience, quota: procedureDe(d).reservesDeLEspece ? draftSpecies(d, cat)?.fate.extra ?? 0 : 0 };
     case 'competence':
       return { total: careerAdvTotal(d, cat), quota: procedureDe(d).competencesDeCarriere.quota };
   }

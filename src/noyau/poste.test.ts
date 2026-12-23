@@ -15,13 +15,13 @@ describe('poste — adaptateurs de projection (donnée-vue commune)', () => {
     expect(p.icon).toBe(def.icon); // les activités portent une icône
   });
 
-  it('crewRoleAsPoste projette un rôle d’équipage en Poste, sans icône', () => {
+  it('crewRoleAsPoste projette un rôle d’équipage en Poste', () => {
     const r = findCrewRoleById('capitaine')!;
     expect(r).toBeTruthy();
     const p = crewRoleAsPoste(r);
     expect(p.id).toBe('capitaine');
     expect(p.label).toBe(r.label);
-    expect(p.icon).toBeUndefined(); // les rôles d'équipage n'ont pas d'icône
+    expect(p.icon).toBe(r.icon);
   });
 
   it('stationAsPoste projette une STATION à bord en Poste', () => {

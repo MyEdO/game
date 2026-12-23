@@ -183,7 +183,7 @@ function siteAuLieu(s: Jeu): SiteAuLieu | null {
     }),
     ...(f.combat ? [{
       id: `${f.activite}/combat`, geste: f.combat.geste, refus: f.combat.refus,
-      libelle: t('site.affronter', { adversaires: f.combat.adversaires.map((a) => t('site.adversaire', a)).join(', ') }),
+      libelle: t('site.affronter', { engages: f.combat.engages, adversaires: f.combat.adversaires.map((a) => t('site.adversaire', a)).join(', ') }),
     }] : []),
   ]);
   const gestes = [...fouilles, ...(acces ? [{ id: acces.geste.verbe, libelle: acces.nom, geste: acces.geste, refus: acces.refus }] : [])];

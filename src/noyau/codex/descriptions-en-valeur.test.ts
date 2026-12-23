@@ -148,6 +148,10 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
       const unite = { ...remise, count: 1 };
       expect(humanizeOp(unite, cat)).toBe(`reçoit ${OBJET.label}`);
       expect(opRow(unite, undefined, cat)).toMatchObject({ t: 'ref', badge: undefined });
+      const parTranche: GameOp = { ...remise, perSL: { every: 2, amount: 1 }, parTranche: 3 };
+      const echelle = '(+1 par 2 DR, une unité par tranche de 3)';
+      expect(humanizeOp(parTranche, cat)).toBe(`reçoit ${quantite}× ${OBJET.label} ${echelle}`);
+      expect(opRow(parTranche, undefined, cat)).toMatchObject({ badge: `×${quantite} ${echelle}` });
     }
   });
 

@@ -7,7 +7,8 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { cargoTotalEnc } from '../engine/cargo';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { fromBrass, toBrass, toMoney } from '../engine/money';
+import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
+import { PREPARER, preparerAQuai, zonesDuCommerce } from '../hote/commerce';
 import { avitaillement } from '../hote/escale';
 import { zonesDeLEcran } from '../hote/ecran';
 import type { Element, Entite, Formulaire } from '../hote/elements';
@@ -64,7 +65,7 @@ function pose(vehicleId: string, { escale = ICI, croissance = false, halle = fal
     } as never,
   });
   setState(avecLaPosition(getState(), { lieu: ICI }));
-  setState({ vessel: { uid: 'navire-1', vehicleId, escale, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo } });
+  setState({ vessel: { uid: 'navire-1', vehicleId, escale, jauges: {}, cargo } });
   creditBourse(getState, setState, 'pilote', { gold: 20, silver: 0, brass: 0 });
   return banc;
 }
@@ -155,7 +156,16 @@ describe('l’avitaillement à l’écran', () => {
     banc.setState({ pendingCascade: null });
     const etat = banc.getState();
     expect(etat.landMarket).not.toBeNull();
-    const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, PROJECTION_SANS_BORNE), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
-    expect(formulaire(corps) !== undefined).toBe(offert);
+    const p = projeter(etat, 0, 0, PROJECTION_SANS_BORNE), fenetre = fenetreADessiner(etat);
+    const zones = zonesDeLEcran(etat, p, fenetre, null, null, []);
+    expect(formulaire(zones['fenetre.corps']) !== undefined).toBe(offert);
+    const tenue = preparerAQuai({}, { type: PREPARER, args: ['carburants', TOURBE, 3] })!;
+    const service = zonesDuCommerce(etat, p, fenetre, zones, tenue)!['commerce.services']!.find((x) => x.id === 'avitaillement');
+    expect(service !== undefined).toBe(offert);
+    if (!service) return;
+    const dit = (id: string) => service.page!.elements.find((e) => e.id === id);
+    expect([dit(TOURBE), dit('total'), dit('avitailler')]).toMatchObject([
+      { valeur: formatMoney(fromBrass(3 * 120)) }, { valeur: formatMoney(fromBrass(3 * 120)) }, { refus: null, jeu: { args: [{}, 0, { [TOURBE]: 3 }] } },
+    ]);
   });
 });

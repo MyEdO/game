@@ -11,9 +11,13 @@ import {
   weaponDamageSpecSchema,
 } from '../grammaire/valeurs';
 import { ref } from '../grammaire/ref';
-import { flowJeteParLAuteur, isFlowNode } from '../../../engine/flowCore';
 import { document } from '../grammaire/document';
-import { conditionSurLaVue, effetDeclencheDeManoeuvreSchema } from '../grammaire/mecanique';
+import {
+  conditionSurLaVue,
+  effetDeclencheDeManoeuvreSchema,
+} from '../grammaire/mecanique';
+import { flowJeteParLAuteur, flowPorteUneOp, isFlowNode, type Flow } from '../../../engine/flowCore';
+import { estNomDOpDuWalkerDeCombat } from '../../../engine/faitsDOp';
 
 export const file = 'maneuvers.json';
 export const famille = 'entite';
@@ -116,7 +120,7 @@ const doc = document(
     variantes: VARIANT_RESOLVED_FIELDS,
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const e = v as { id: string; desc?: string; ciblage?: unknown; effects?: unknown; variants?: readonly { ciblage?: unknown; effects?: unknown }[] };
+        const e = v as { id: string; desc?: string; ciblage?: unknown; effects?: readonly { flow: Flow }[]; variants?: readonly { ciblage?: unknown; effects?: readonly { flow: Flow }[] }[] };
         if (e.desc !== undefined) {
           ctx.addIssue({
             code: 'custom',
@@ -127,7 +131,9 @@ const doc = document(
         for (const [path, x] of [[[], e], ...(e.variants ?? []).map((v, i) => [['variants', i], v] as const)] as const) {
           const [ciblage, effects] = [x.ciblage ?? e.ciblage, x.effects ?? e.effects];
           if (path.length && x.ciblage === undefined && x.effects === undefined) continue;
-          if (CIBLAGES_A_PLUSIEURS.includes(ciblage) && Array.isArray(effects) && effects.some((y: { flow?: unknown }) => isFlowNode(y.flow) && flowJeteParLAuteur(y.flow)))
+          if (ciblage !== 'soi' && effects?.some((y) => flowPorteUneOp(y.flow, (o) => estNomDOpDuWalkerDeCombat(o.op))))
+            ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : une op du walker de combat ne se joue que d’une manœuvre sur soi (« ciblage: soi »)` });
+          if (CIBLAGES_A_PLUSIEURS.includes(ciblage) && effects?.some((y) => isFlowNode(y.flow) && flowJeteParLAuteur(y.flow)))
             ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : \`jeteur\` — l’auteur jette un Test contre une seule cible, jamais sous le ciblage « ${String(ciblage)} ».` });
         }
       }),

@@ -89,7 +89,7 @@ describe('effets onHit des manœuvres de zone/action (data) — appliqués par l
     expect(empetre(foe)?.escapeStrength).toBe(jab.characteristics.force);
   });
 
-  it('Regard pétrifiant → Sonné échelonné sur la marge (1 par 2 DR, via valuePerSL ← ctx.sl)', () => {
+  it('Regard pétrifiant → Sonné échelonné sur la marge (1 par 2 DR, via valuePerSL ← ctx.issue)', () => {
     const basilic = mk({ traits: [{ id: 'regard-petrifiant', value: 0 }] }); const foe = mk({ id: 'f' });
     fire('regard-petrifiant', basilic, foe, 4); // marge 4 → floor(4/2) = 2 Sonné
     expect(foe.conditions.find((c) => c.id === 'sonne')?.value).toBe(2);
@@ -133,7 +133,7 @@ describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-awar
     expect(step.actorId).toBe(H.id);
     expect(step.result).toBeFalsy();        // pas encore lancé → influençable
     expect(step.meta?.after).toBeTruthy();  // la continuation (3 Assourdi) voyage dans le meta (sérialisable)
-    expect(banc.getState().pendingLogQueue.some((q) => q.entree.sorte === 'fait' && q.entree.fait.genre === 'blessures' && q.entree.fait.cible === H.id)).toBe(true); // 1d10 déjà subi
+    expect(banc.getState().battle!.log.some((q) => q.entree.sorte === 'fait' && q.entree.fait.genre === 'blessures' && q.entree.fait.cible === H.id)).toBe(true); // 1d10 déjà subi
 
     banc.getState().jetLancer('cascade', step.id);
     banc.getState().jetValider('cascade');

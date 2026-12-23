@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "pierre-runique"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "rune",
+      "palette": "accent",
+      "matiere": "prop--rune-chaos"
+    }
+  ],
+  "glb": {
+    "sha256": "5fb7634460e7a11239c4aac864447f5887431e7158121342aef5730d5a0b880a",
+    "octets": 50648
+  }
+}

@@ -4256,6 +4256,24 @@
    }
   ],
   "ambitions": [],
+  "clotures": [
+   {
+    "id": "arrivee-a-altdorf",
+    "when": {
+     "kind": "flag",
+     "expr": "edo-ch1-clos"
+    },
+    "titre": "Chapitre 1 — la route d’Altdorf",
+    "sousTitre": {
+     "texte": "Le reste du trajet n’a rien de remarquable : la compagnie arrive à Altdorf.",
+     "adapteDe": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 29,
+      "note": "EDO 02 l.189"
+     }
+    }
+   }
+  ],
   "documents": [
    {
     "id": "edo-document-1-on-recherche",
@@ -4376,21 +4394,6 @@
     "note": "EDO 01 l.5 · l.13"
    },
    "ambiance": "veillee"
-  },
-  "cloture": {
-   "when": {
-    "kind": "flag",
-    "expr": "edo-ch1-clos"
-   },
-   "titre": "Chapitre 1 — la route d’Altdorf",
-   "sousTitre": {
-    "texte": "Le reste du trajet n’a rien de remarquable : la compagnie arrive à Altdorf.",
-    "adapteDe": {
-     "book": "ennemi-dans-l-ombre",
-     "page": 29,
-     "note": "EDO 02 l.189"
-    }
-   }
   }
  },
  "scenes": [
@@ -48794,6 +48797,23 @@
  "worldMap": {
   "id": "carte-edo-ch1",
   "label": "La route d’Altdorf",
+  "regions": [
+   {
+    "id": "reikland",
+    "label": "Reikland",
+    "milieux": [
+     "foret-temperee",
+     "prairie-temperee"
+    ],
+    "provenanceDesMilieux": {
+     "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 14,
+      "note": "ADE I 01 l.301"
+     }
+    }
+   }
+  ],
   "places": [
    {
     "id": "la-diligence",
@@ -48811,6 +48831,9 @@
      "book": "ennemi-dans-l-ombre",
      "page": 13,
      "note": "EDO 01 l.81 · l.27"
+    },
+    "region": {
+     "id": "reikland"
     }
    },
    {
@@ -48828,6 +48851,9 @@
      "book": "ennemi-dans-l-ombre",
      "page": 20,
      "note": "EDO 01 l.340 · EDO 02 l.13 · l.27"
+    },
+    "region": {
+     "id": "reikland"
     }
    },
    {
@@ -48850,6 +48876,9 @@
     "when": {
      "kind": "flag",
      "expr": "edo-ch1-depart"
+    },
+    "region": {
+     "id": "reikland"
     }
    },
    {
@@ -48863,6 +48892,7 @@
      "id": "altdorf-porte-du-loup"
     },
     "motif": "lieu/capitale",
+    "taille": 4,
     "prose": "Les murs blancs d’Altdorf, capitale de l’Empire, la plus grande et la plus riche de ses cités. Le Palais Impérial se dresse près du Reik et domine toute la ville. Dans les rues, on repeint une façade tandis que sa voisine tombe en ruine, et des agitateurs réclament par dizaines la venue d’un ordre nouveau. Tout le monde a quelque part où aller, et personne n’y arrive assez vite.",
     "adapteDe": {
      "book": "ennemi-dans-l-ombre",
@@ -48872,6 +48902,9 @@
     "when": {
      "kind": "flag",
      "expr": "edo-ch1-depart"
+    },
+    "region": {
+     "id": "reikland"
     }
    }
   ],
@@ -48958,6 +48991,9 @@
       "page": 17,
       "note": "EDO 01 l.255"
      }
+    },
+    "region": {
+     "id": "reikland"
     }
    },
    {
@@ -49007,6 +49043,9 @@
       "page": 26,
       "note": "EDO 02 l.89"
      }
+    },
+    "region": {
+     "id": "reikland"
     }
    },
    {
@@ -49044,7 +49083,10 @@
       "maison": "180 − (75 − 10) km (EDO 01 l.340)"
      }
     },
-    "inns": true
+    "inns": true,
+    "region": {
+     "id": "reikland"
+    }
    }
   ]
  }

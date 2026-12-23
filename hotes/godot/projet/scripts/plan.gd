@@ -9,7 +9,7 @@
 ## (`MiseEnPage.cote_du_symbole`) fois son `echelle` au niveau montré (1 sans elle), au lieu de son rond ; un point qui
 ## porte une `sortie`, en flèche large d'un symbole dans son sens (#7024) ; l'emblème
 ## d'un point qui en porte un (`embleme`, `Dessin.embleme`) en pastille à son coin haut droit, l'écu de son tenant à la
-## teinte de sa faction (`tenant`, un jeton des teintes de la famille `motif`) à son coin haut gauche (#5638, #5985).
+## teinte de sa faction (`tenant`, `_teinte`) à son coin haut gauche (#5638, #5985).
 ## Un point dont le noyau pose le nom (`auNiveau`, sur un plan à `noms`, #5644) le montre, au niveau montré, au coin et
 ## au corps qu'il donne
 ## (`MiseEnPage.decalage_au_plan`, `corps_au_plan`), réduit pour tenir dans la largeur qu'il lui mesure
@@ -445,9 +445,10 @@ func _ecu(pointe: Vector2, l: float) -> PackedVector2Array:
 	return contour
 
 
-## La couleur du jeton `jeton` des teintes de la famille des symboles (les `--carte-*` du kit).
-func _teinte(jeton: String) -> Color:
-	return Color.html(str(_famille().teintes[jeton]))
+## La couleur de la teinte `teinte` : elle-même en `#rrggbb`, sinon celle du jeton des teintes de la famille des symboles
+## (les `--carte-*` du kit).
+func _teinte(teinte: String) -> Color:
+	return Color.html(teinte if teinte.begins_with("#") else str(_famille().teintes[teinte]))
 
 
 ## L'esquisse en cours : ses points reliés dans l'ordre, puis chacun en rond, celui qui la clôt au ton `alerte`.

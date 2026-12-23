@@ -62,10 +62,18 @@ function jouer(s: SessionDEdition, geste: GesteDEdition): SessionDEdition {
   return attendu ? editer(joue, { geste: 'chapitre', book: attendu.book, ch: attendu.ch, texte: CORPUS.texte(attendu.book, attendu.ch) }) : joue;
 }
 
+/** Deux jauges de personnage à deux facteurs : le catalogue livré n'en offre aucune aux ops et aux Conditions d'une
+ *  scène, et la première offerte se pose d'office. */
+const PAGE_DE_TEST = { book: 'livre-de-base', page: 1 };
+const JAUGES_DE_PERSONNAGE = ['a', 'b'].map((id) => ({
+  id: `jauge-de-test-${id}`, type: 'jauges', label: `Jauge de test ${id}`, porteur: 'personnage', base: 0, source: PAGE_DE_TEST,
+  facteurs: ['a', 'b'].map((f) => ({ id: `facteur-de-test-${f}`, label: `Facteur de test ${f}`, effect: { sign: 1, dice: { n: 0, sides: 10, plus: 1 } }, source: PAGE_DE_TEST })),
+}));
+
 /** La session d'édition du paquet `paquet`, ouverte comme le pont l'ouvre (`hotes/godot/pont/pont.ts`, méthode
  *  `ouvrir`) : le manifeste du corpus du banc (`CORPUS`) et les entrées des fiches du contenu de test servis, sous
- *  `catalogue` (celui du processus à défaut). */
-const ouvrir = (paquet: ReturnType<typeof paquetDuJeu>, catalogue?: Catalogue): SessionDEdition =>
+ *  `catalogue` (celui du processus et `JAUGES_DE_PERSONNAGE` à défaut). */
+const ouvrir = (paquet: ReturnType<typeof paquetDuJeu>, catalogue: Catalogue = catalogueAvec({ 'jauges.json': JAUGES_DE_PERSONNAGE } as never)): SessionDEdition =>
   ouvrirLEdition(paquet, { duDepot: false, manifeste: manifesteDe(CORPUS), entreesDeFiche: entreesDesFiches(contenu.dossiers) }, catalogue);
 
 /** Les zones d'une session réduites à son inspecteur (`inspecteurDeLaSession`), seul lu par le jeu de ses offres, sous
@@ -195,7 +203,8 @@ function cheminDeLElement(donnee: unknown, id: string): Segment[] | undefined {
  *  porteur singulier du document ouvert (`identifier`), ou d'un élément de ce porteur désigné par ses saisies fixes,
  *  son parent puis lui (`identifier/<famille>/[<parent>/]<élément>`), est joué sous l'identifiant `vers`, ses saisies
  *  fixes dans leur ordre ; l'écriture, avec son chemin depuis le document du porteur, descendu de saisie fixe en saisie
- *  fixe jusqu'à l'élément (`cheminDeLElement`), s'ajoute à `out`. */
+ *  fixe jusqu'à l'élément (`cheminDeLElement`, ou la liste que nomme le parent d'un quai ou d'un ponton), s'ajoute à
+ *  `out`. */
 function identifier(s: SessionDEdition, id: string, vers: string, out: EcritureJouee[]): SessionDEdition {
   const zones = inspecteur(s);
   const formulaire = zones['editeur.inspecteur'].find((e): e is Formulaire => e.type === 'formulaire' && e.id === id);
@@ -206,7 +215,7 @@ function identifier(s: SessionDEdition, id: string, vers: string, out: EcritureJ
   const suite = jouer(s, geste);
   const { donnee, chemin } = porteurDu(s, porteur)!;
   const element = fixes.reduce<{ donnee: unknown; chemin: Segment[] }>((acc, fixe) => {
-    const sous = cheminDeLElement(acc.donnee, fixe)!;
+    const sous = estObjet(acc.donnee) && Array.isArray(acc.donnee[fixe]) ? [fixe] : cheminDeLElement(acc.donnee, fixe)!;
     return { donnee: auChemin(acc.donnee, sous), chemin: [...acc.chemin, ...sous] };
   }, { donnee, chemin: [] }).chemin;
   out.push({
@@ -401,7 +410,8 @@ function tracerLaZoneJouable(s: SessionDEdition, out: EcritureJouee[]): void {
   out.push({ avant: documentDu(s, 'scene'), apres: documentDu(tracee, 'scene'), chemin: ['zoneJouable'], valeur: sceneEditee(tracee).zoneJouable, saisie: 'bouton' });
 }
 
-/** Les écritures jouées sur l'inspecteur d'une scène neuve du projet de test sans sélection, puis sur une zone d'effet neuve qui barre le passage, un déclencheur neuf (`ZONES`), la zone jouable tracée (`tracerLaZoneJouable`) et un personnage de chacune des `FICHES` d'une
+/** Les écritures jouées sur l'inspecteur d'une scène neuve du projet de test sans sélection, l'emprise, puis le quai et le ponton, puis le bâtiment qu'il y
+ *  ajoute renommés (`identifierChaque`), puis sur une zone d'effet neuve qui barre le passage, un déclencheur neuf (`ZONES`), la zone jouable tracée (`tracerLaZoneJouable`) et un personnage de chacune des `FICHES` d'une
  *  scène neuve du projet de test, le manifeste du `Source/` servi, chacun posé à son outil (Zone,
  *  Personnage), le personnage tenant un objet (`tenirUnObjet`), un dialogue que la zone Logique y ajoute, dont l'adresse de prose d'un nœud se compose, une réponse ajoutée à chaque nœud (`REPONSE_AJOUTEE`), puis chacun de ses nœuds et de leurs réponses renommé (`identifierChaque`), une rencontre que la zone Logique y ajoute, où un
  *  personnage d'`ENROLE` et un de la première des `FICHES` s'enrôlent (`enroler`), joués à son inspecteur après un point
@@ -423,7 +433,14 @@ export function ecrituresJouees(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
   let s = sceneNeuve();
   out.push(...ecrituresDesOutilsDeScene(s, { presser, cliquer, poserUnNavire }));
-  jouerLInspecteur(s, out);
+  identifierChaque(jouerLInspecteur(s, out), out);
+  identifierChaque(jouerLInspecteur(s, out, ['valeur/quais/ajouter', 'valeur/pontons/ajouter']), out);
+  const avecBatiment = ['valeur/emprises/ajouter', 'valeur/batiments/ajouter'].reduce((x, id) => presser(x, premierBouton(x, id)), s);
+  jouerLInspecteur(avecBatiment, out, ['valeur/batiments']);
+  const meuble = ['locaux', 'pieces', 'passages'].reduce((x, liste) => presser(x, premierBouton(x, `valeur/batiments/0/${liste}/ajouter`)), avecBatiment);
+  jouerLesVariantes(meuble, 'valeur/batiments/0/passages/0/type', out);
+  identifierChaque(meuble, out);
+  identifierChaque(jouer(meuble, gesteDuChoix(meuble, 'valeur/batiments/0/passages/0/type', (v) => estObjet(v) && v.type === 'volee')), out);
   const aubergiste = consigner(consigner(presser(s, 'scene/repos/auberge'), 'scene/repos/couchage/repas/retirer', ['rest'], out), 'scene/repos/couchage/ajouter/repas', ['rest'], out);
   consigner(jouerLInspecteur(aubergiste, out, ['valeur/rest/']), 'scene/repos/couchages/retirer', ['rest'], out);
   for (const [sorte, de, a, boutons] of ZONES) {
@@ -540,6 +557,7 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
   const decor = cliquer(presser(presser(rencontres, 'outil/prop'), `prop/${DECOR}`), 3, 3);
   const action = presser(decor, choixDeLInspecteur(decor, ACTION_DU_DECOR).valeurs[0].id);
   const flow = jouer(action, gesteDuChoix(action, FLUX_DU_DECOR, (v) => estObjet(v) && v.kind === 'effet'));
+  jouerLeModificateur(action, FLUX_DU_DECOR.slice(0, -'kind'.length), out);
   const sousEffet = EFFET_DU_DECOR.slice(0, -'type'.length);
   const references = [
     ['poserEtat', ['etat', 'valeur']],
@@ -575,20 +593,34 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
   return out;
 }
 
-/** Une clôture dont la condition lit la valeur d'un état énuméré réellement présent au narratif. */
-function ecrituresDeLaCloture(): EcritureJouee[] {
+/** Une clôture, puis le Test que joue le coup d'un objet, dont la condition lit la valeur d'un état énuméré réellement
+ *  présent au narratif. */
+function ecrituresDesEtatsLus(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
   const narratif = presser(presser(narratifMisEnPlace(), 'document/scene'), 'document/narratif');
-  const cloture = jouerLInspecteur(narratif, out, ['valeur/cloture/ajouter']);
-  const when = 'valeur/cloture/when/';
-  const condition = gesteDuChoix(cloture, `${when}kind`, (v) => estObjet(v) && v.kind === 'etat');
-  jouerLInspecteur(jouer(cloture, condition), out, [`${when}etat`, `${when}value`]);
+  const cloture = ajouter(narratif, 'clotures', out);
+  jouerLEtatLu(cloture, 'valeur/when/', out);
+  jouerLeModificateur(presser(ajouter(narratif, 'objets', []), 'valeur/onHitEffects/ajouter'), 'valeur/onHitEffects/0/flow/', out);
   return out;
+}
+
+/** La Condition au préfixe `when` portée à la lecture d'un état de campagne, son état et sa valeur joués. */
+function jouerLEtatLu(s: SessionDEdition, when: string, out: EcritureJouee[]): void {
+  const condition = gesteDuChoix(s, `${when}kind`, (v) => estObjet(v) && v.kind === 'etat');
+  jouerLInspecteur(jouer(s, condition), out, [`${when}etat`, `${when}value`]);
+}
+
+/** Le modificateur ajouté au Test du flux d'id `flux`, sa Condition portée à la lecture d'un état de campagne
+ *  (`jouerLEtatLu`). */
+function jouerLeModificateur(s: SessionDEdition, flux: string, out: EcritureJouee[]): void {
+  const test = jouer(s, gesteDuChoix(s, `${flux}kind`, (v) => estObjet(v) && v.kind === 'test'));
+  const modificateurs = `${flux}test/modificateurs/`;
+  jouerLEtatLu(presser(test, premierBouton(test, `${modificateurs}ajouter`)), `${modificateurs}0/when/`, out);
 }
 
 /** L'offre ajoutée au premier établissement d'un lieu, le choix de la branche de son flux et celui du type de l'Effet de
  *  sa branche `effet`, joués branche par branche (`jouerLesVariantes`), et le formulaire qui change son identifiant. */
-const OFFRE = { ajouter: 'valeur/services/0/offres/ajouter', identifier: 'identifier/offre/', offre: 'valeur/services/0/offres/', flux: 'valeur/services/0/offres/0/flow/kind', effet: 'valeur/services/0/offres/0/flow/effet/type' } as const;
+const OFFRE = { ajouter: 'valeur/services/0/offres/ajouter', identifier: 'identifier/offre/', offre: 'valeur/services/0/offres/', flux: 'valeur/services/0/offres/0/flow/kind', effet: 'valeur/services/0/offres/0/flow/effet/type', racine: 'valeur/services/0/offres/0/flow/' } as const;
 
 /** La péripétie ajoutée à une route, et le préfixe d'id de son premier Effet. */
 const PERIL = { ajouter: 'valeur/perils/ajouter/', effets: 'valeur/perils/0/effects/ajouter', effet: 'valeur/perils/0/effects/0/' } as const;
@@ -658,22 +690,22 @@ function ecrituresDeLaFeuilleDOperations(flux: SessionDEdition, charge: string, 
   }
 }
 
-/** Une sorte d'établissement à deux niveaux qui apportent du ravitaillement et laissent au séjour la Bénédiction de
- *  l'établissement, déclarée au catalogue de son banc (`ecrituresDuNiveau`). */
+/** Une prison à deux niveaux qui apportent du ravitaillement et laissent au séjour la Bénédiction de l'établissement,
+ *  déclarée au catalogue de son banc (`ecrituresDuNiveau`). */
 const SORTE_A_NIVEAUX = 'relais-a-niveaux-de-test';
 
 /** Le niveau d'un établissement, que l'inspecteur n'offre que si sa sorte déclare ses niveaux, son ravitaillement en
- *  plus, offert si son niveau en apporte, et sa Bénédiction et sa divinité, offertes si sa sorte la lit (`litLaBenediction`) : le projet de test ouvert sous un catalogue qui déclare une sorte à deux
+ *  plus, offert si son niveau en apporte, et sa Bénédiction et sa divinité, offertes si sa sorte la lit (`litLaBenediction`), et les issues de son évasion, offertes si sa sorte est une prison : le projet de test ouvert sous un catalogue qui déclare une sorte à deux
  *  niveaux qui en apportent (`SORTE_A_NIVEAUX`), un établissement de cette sorte ajouté au premier lieu de la carte, son
- *  niveau, son ravitaillement en plus, sa Bénédiction et sa divinité joués à l'inspecteur. MyEdO/game#5479 ; MyEdO/game#5480 ; #6733 */
+ *  niveau, son ravitaillement en plus, sa Bénédiction, sa divinité et les issues de son évasion joués à l'inspecteur. MyEdO/game#5479 ; MyEdO/game#5480 ; #6733 */
 function ecrituresDuNiveau(out: EcritureJouee[]): void {
   const niveau = { cout: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { ravitaillement: 1, auSejour: { ops: [{ op: 'sortOuvert', pourLaProchaineAventure: 'pendant' }] } }, source: { book: 'livre-de-base', page: 302 } };
-  const catalogue = catalogueAvec({ 'lieux-services.json': [{ id: SORTE_A_NIVEAUX, type: 'lieux-services', label: 'Relais à niveaux', niveaux: [niveau, niveau] }] } as never);
+  const catalogue = catalogueAvec({ 'lieux-services.json': [{ id: SORTE_A_NIVEAUX, type: 'lieux-services', label: 'Relais à niveaux', niveaux: [niveau, niveau], geole: 'prison' }] } as never);
   const carte = presser(ouvrir(paquetDuJeu(campagneDeTest), catalogue), 'document/carte');
   const lieu = presser(presser(presser(carte, 'outil/select'), `logique/lieu/${projetEdite(carte).worldMap!.places[0].id}`), 'lieu/plan');
   const avecRelais = consigner(lieu, premierBouton(lieu, `lieu/etablissement/ajouter/${SORTE_A_NIVEAUX}`), ['services'], out);
   const rang = (porteurDu(avecRelais, porteurChoisi(avecRelais)!)!.donnee as { services: unknown[] }).services.length - 1;
-  jouerLInspecteur(avecRelais, out, [`valeur/services/${rang}/niveau`, `valeur/services/${rang}/ravitaillementEnPlus`, `valeur/services/${rang}/benediction`, `valeur/services/${rang}/dieu`]);
+  jouerLInspecteur(avecRelais, out, [`valeur/services/${rang}/niveau`, `valeur/services/${rang}/ravitaillementEnPlus`, `valeur/services/${rang}/benediction`, `valeur/services/${rang}/dieu`, `valeur/services/${rang}/evasion`]);
 }
 
 /** Les écritures de la carte du monde du projet de test, son narratif mis en place (`narratifMisEnPlace`) :
@@ -733,6 +765,7 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   const offre = presser(s, premierBouton(s, OFFRE.ajouter));
   jouerLInspecteur(offre, out, [OFFRE.offre]);
   jouerLesVariantes(offre, OFFRE.flux, out);
+  jouerLeModificateur(offre, OFFRE.racine, out);
   const effetDOffre = jouer(offre, gesteDuChoix(offre, OFFRE.flux, (v) => estObjet(v) && v.kind === 'effet'));
   jouerLesVariantes(effetDOffre, OFFRE.effet, out);
   jouerLesChargesDeLaFeuille(effetDOffre, OFFRE.effet.slice(0, -'type'.length), out);
@@ -789,7 +822,7 @@ function glisse(s: SessionDEdition, suite: SessionDEdition, champ: Segment[], ou
 /** Les écritures du décor de la carte du monde de la session `s`, au-dessous des lieux et des routes du projet de test :
  *  une pose posée à l'outil Motif, au second motif de ses options, qui crée le décor ; une zone semée fermée sur son
  *  premier sommet à l'outil Étendue, à un motif semé de ses options, sa densité jouée avant que son motif change ; un tracé fini sur son dernier point à l'outil Tracé ; chacun joué à son inspecteur ; puis à
- *  la sélection, la pose, un sommet de la zone et un point du tracé glissés. #5630 */
+ *  la sélection, la pose, un sommet de la zone et un point du tracé glissés ; puis le terrain nu du décor, à l'inspecteur de la carte. #5630 */
 function ecrituresDuDecor(s: SessionDEdition, out: EcritureJouee[]): void {
   const aMotif = presser(s, 'outil/motif');
   const motifs = boutonsDe(aMotif, 'motif/');
@@ -804,7 +837,8 @@ function ecrituresDuDecor(s: SessionDEdition, out: EcritureJouee[]): void {
   d = presser(d, 'outil/select');
   d = glisse(d, glisserDe(d, 50, 80, 55, 85), ['pos'], out);
   d = glisse(d, glisserDe(d, 40, 65, 45, 60), ['contour'], out);
-  glisse(d, glisserDe(d, 60, 65, 65, 60), ['points'], out);
+  d = glisse(d, glisserDe(d, 60, 65, 65, 60), ['points'], out);
+  jouerLInspecteur(presser(presser(d, 'document/scene'), 'document/carte'), out, ['valeur/decor/']);
 }
 
 /** Un décalage de météo admis, au nord. EDOC 08 l.62-66 */
@@ -840,7 +874,7 @@ function ecrituresDesRegions(s: SessionDEdition, out: EcritureJouee[]): SessionD
 }
 
 /** Les registres du narratif, chacun ajouté à la zone Logique et joué à son inspecteur. */
-const REGISTRES = ['affaires', 'documents', 'presetsPnj', 'indices', 'etats', 'ambitions'] as const;
+const REGISTRES = ['affaires', 'documents', 'presetsPnj', 'indices', 'etats', 'ambitions', 'clotures'] as const;
 
 /** Les choix d'union d'un PNJ et d'un objet du narratif, chacun joué variante par variante (`jouerLesVariantes`) après
  *  les boutons qui l'offrent : l'option d'un profil (« swap »), la forme d'une dotation de lot, la portée d'une arme et
@@ -922,7 +956,7 @@ export function ecrituresDuNarratif(): EcritureJouee[] {
   jouerLInspecteur(presser(objet, 'valeur/derivedWeapon/ajouter'), out, ['valeur/derivedWeapon/']);
   composerLAdresse(jouerLInspecteur(objet, out, ['valeur/descRef/']), 'valeur/descRef/', out);
   jouerLInspecteur(presser(presser(s, 'document/scene'), 'document/narratif'), out);
-  out.push(...ecrituresDeLaCloture());
+  out.push(...ecrituresDesEtatsLus());
   return avecModele('narratif', out);
 }
 

@@ -36,8 +36,8 @@ function hero(id: string, xp: number, over: Partial<Combatant> = {}): Combatant 
   });
 }
 
-const CLOTURE = { when: { kind: 'flag' as const, expr: 'chapitre-clos' }, titre: 'Chapitre 1 — accompli' };
-const narratifClos: NarratifBlock = { ...emptyNarratif(), cloture: CLOTURE };
+const CLOTURE = { id: 'chapitre-1', when: { kind: 'flag' as const, expr: 'chapitre-clos' }, titre: 'Chapitre 1 — accompli' };
+const narratifClos: NarratifBlock = { ...emptyNarratif(), clotures: [CLOTURE] };
 
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
@@ -127,7 +127,7 @@ describe('armement du récap — la CLÔTURE est une Condition relue à la fin d
     partie.relever();
     expect(partie.etat().pendingChapterRecap).toBe(arme); // idempotent : pas de re-dérivation
 
-    const sansCloture = ouvrirLaPartie({ party: [hero('h1', 10)], campaignNarratif: { ...narratifClos, cloture: undefined } });
+    const sansCloture = ouvrirLaPartie({ party: [hero('h1', 10)], campaignNarratif: { ...narratifClos, clotures: [] } });
     jouer(sansCloture, poser('chapitre-clos'));
     expect(sansCloture.etat().pendingChapterRecap).toBeNull();
   });
@@ -206,7 +206,7 @@ describe('la clôture se CONSOMME : « Terminer la séance » ferme le chapitre 
     runFlow(get, set, { kind: 'sequence', etapes: [
       { kind: 'effet', effet: { type: 'setObjective', id: 'porte', titre: 'Porté', desc: 'Porté', quand: { kind: 'flag', expr: 'fait' } } },
       { kind: 'effet', effet: poser('fait') },
-    ] }, 'porté', undefined, { heroId: 'b1' });
+    ] }, 'porté', { heroId: 'b1' });
     const partie = ouvrirLaPartie({ campaignNarratif: narratifClos });
     jouer(partie, { type: 'setObjective', id: 'tard', titre: 'Trop tard', desc: 'Trop tard', afterMinutes: 1 }, { type: 'setObjective', id: 'obj-1', titre: 'Atteindre Altdorf', desc: 'Atteindre Altdorf' });
     partie.etat().avancerLeTemps(10);

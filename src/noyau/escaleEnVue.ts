@@ -2,8 +2,8 @@
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { weeklyCrewWageBrass } from '../engine/crewMorale';
-import { fromBrass, toMoney } from '../engine/money';
-import { LITRES_PAR_TONNEAU, rationsDeCale } from '../engine/provisions';
+import { fromBrass, toBrass, toMoney } from '../engine/money';
+import { LITRES_PAR_TONNEAU, rationsDeCale, type QuantitesDeCarburant, type QuantitesDeVivres } from '../engine/provisions';
 import { cargoTotalEnc } from '../engine/cargo';
 import { encEmbarquable, nomDuNavire, postesRecrutables, recruesSansSurcharge, surchargeDuNavireDeCampagne } from './carriers';
 import type { CampaignVessel, Jeu } from './etat';
@@ -12,33 +12,47 @@ import { enCo } from './marcheEnVue';
 import { devisDAvitaillement, refusAQuai, refusDeDebarquement, refusDEmbauche, refusDeGesteAQuai, rolesRecrutables } from './portFlow';
 import { ameliorationsAuChantier, devisDeChantier } from './seaVoyageFlow';
 
+/** Ce que le joueur compose à quai avant de le jouer : les recrues d'un rôle, les vivres, les tonneaux et le carburant à embarquer. */
+export interface CompositionAQuai { embauche?: { role: string; recrues: number }; vivres?: QuantitesDeVivres; tonneaux?: number; carburants?: QuantitesDeCarburant }
+
 /** L'avitaillement du navire de campagne `vessel` au lieu du groupe (`devisDAvitaillement`) : les vivres et l'eau là où
- *  le quai les vend, le carburant qu'il brûle, son Enc en cale et ce qu'elle en prend encore. PUR.
- *  MDG 14 l.238-252 ; EER p.38 */
-export function avitaillementEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, vessel: CampaignVessel) {
+ *  le quai les vend, le carburant qu'il brûle, son Enc en cale et ce qu'elle en prend encore, et le devis de ce que
+ *  `compose` y prépare. PUR. MDG 14 l.238-252 ; EER p.38 */
+export function avitaillementEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, vessel: CampaignVessel, { vivres: quantites = {}, tonneaux = 0, carburants: pleins = {} }: Omit<CompositionAQuai, 'embauche'> = {}) {
   const cat = catalogueDu(s);
   const refus = refusDeGesteAQuai(s);
-  const tarifs = devisDAvitaillement(s, {}, 0);
-  const vivres = refus || vessel.provisions == null ? [] : tarifs.vivres.map(({ id, prix }) => ({
+  const devis = devisDAvitaillement(s, quantites, tonneaux, pleins);
+  const vivres = refus || vessel.provisions == null ? [] : devis.vivres.map(({ id, prix }) => ({
     id, prix, nom: refLabel('trappings', { id }, undefined, cat),
   }));
-  const eau = refus || vessel.waterLitres == null ? null : { prix: tarifs.tonneau, litres: LITRES_PAR_TONNEAU, reserve: vessel.waterLitres };
-  const carburants = tarifs.carburants.map(({ id, prixGold }) => ({
+  const eau = refus || vessel.waterLitres == null ? null : { prix: devis.tonneau, litres: LITRES_PAR_TONNEAU, reserve: vessel.waterLitres };
+  const carburants = devis.carburants.map(({ id, prixGold }) => ({
     id, prix: enCo(prixGold), nom: refLabel('cargoes', { id }, undefined, cat), enCale: cargoTotalEnc(vessel.cargo ?? [], id), max: encEmbarquable(s, cat),
   }));
   return {
-    eau, vivres, carburants, rations: vessel.provisions == null ? null : rationsDeCale(vessel.provisions),
-    refus: eau || vivres.length ? null : carburants.length ? tarifs.refusDuCarburant : refus ?? { motif: 'vivresSansSuivi' as const },
+    nom: nomDuNavire(vessel, cat), eau, vivres, carburants, rations: vessel.provisions == null ? null : rationsDeCale(vessel.provisions),
+    devis: {
+      lignes: [
+        ...devis.vivres.flatMap(({ id, prix }) => (quantites[id] ? [{ id, nombre: quantites[id], prix, montant: fromBrass(quantites[id] * toBrass(prix)) }] : [])),
+        ...devis.carburants.flatMap(({ id, prixGold }) => (pleins[id] ? [{ id, nombre: pleins[id], prix: enCo(prixGold), montant: enCo(pleins[id] * prixGold) }] : [])),
+      ],
+      eau: tonneaux ? { nombre: tonneaux, prix: devis.tonneau, montant: fromBrass(tonneaux * toBrass(devis.tonneau)) } : null,
+      total: devis.total, refus: devis.refus,
+    },
+    refus: eau || vivres.length ? null : carburants.length ? devis.refusDuCarburant : refus ?? { motif: 'vivresSansSuivi' as const },
   };
 }
 
-export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
+/** Les services du port ouvert, et le devis de ce que `compose` y prépare ; `null` hors d'un port ou sans navire. */
+export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, { embauche, ...provisions }: CompositionAQuai = {}) {
   const { port, vessel } = s;
   if (!port || !vessel) return null;
   const cat = catalogueDu(s);
   const refus = refusDeGesteAQuai(s);
   const chantier = devisDeChantier(vessel, refus, s.party, cat);
   const places = postesRecrutables(s, cat);
+  const solde = weeklyCrewWageBrass(vessel.crew, cat);
+  const ajoutee = embauche ? weeklyCrewWageBrass([{ roleId: embauche.role, count: embauche.recrues }], cat) : 0;
   return {
     nom: nomDuNavire(vessel, cat),
     cale: surchargeDuNavireDeCampagne(s, cat),
@@ -52,7 +66,8 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
       })),
     },
     equipage: {
-      places, sansSurcharge: recruesSansSurcharge(s, cat), solde: fromBrass(weeklyCrewWageBrass(vessel.crew, cat)),
+      places, sansSurcharge: recruesSansSurcharge(s, cat), solde: fromBrass(solde),
+      embauche: { ajoutee: fromBrass(ajoutee), total: fromBrass(solde + ajoutee) },
       roles: rolesRecrutables(cat).map(({ id, label }) => ({
         id, nom: label, inscrits: (vessel.crew ?? []).filter((c) => c.roleId === id).reduce((n, c) => n + c.count, 0),
         prix: fromBrass(weeklyCrewWageBrass([{ roleId: id, count: 1 }], cat)),
@@ -60,6 +75,6 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
         debarquer: refusDeDebarquement(vessel, id, refus),
       })),
     },
-    avitaillement: avitaillementEnVue(s, vessel),
+    avitaillement: avitaillementEnVue(s, vessel, provisions),
   };
 }

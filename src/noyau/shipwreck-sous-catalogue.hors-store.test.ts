@@ -3,13 +3,15 @@ import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/cata
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
-import { capterLeJournal, capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { advanceCascade } from './cascade';
 import { beginShipwreck } from './shipwreck';
 import { faitsDe } from '../engine/faits';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { capterLeJournal } from '../hote/journal.testkit';
 
 const regle = 'mer-naufrage-natation';
 const enjeu = 'mer-naufrage-nage';
@@ -68,10 +70,10 @@ beforeEach(() => {
 function embarquer(cat: typeof catA, party: Combatant[]) {
   catCourant = cat;
   expect(banc.getState().catalogue).not.toBe(catCourant);
-  const morale = { score: 70, lastMoraleWeek: 0, factors: [] };
+  const jauges = moralDeTest({ score: 70 });
   const vehicleId = 'coque-du-banc';
   banc.setState({
-    party, vessel: { uid: 'coque', vehicleId, label: 'Alouette', morale },
+    party, vessel: { uid: 'coque', vehicleId, label: 'Alouette', jauges },
     possessions: [{
       uid: 'mule', nature: 'bete', ref: { id: 'mule' }, ownerId: party[0].id, location: { kind: 'avec-son-proprietaire' },
       label: 'Mule du banc', items: [],

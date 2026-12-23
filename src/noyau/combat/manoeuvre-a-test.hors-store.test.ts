@@ -141,7 +141,7 @@ describe('un Test à DR exigé et ses trois suites', () => {
   });
 
   it('la probabilité compte les jets qui atteignent le DR exigé', () => {
-    const p = (requis: number) => probabiliteDeReussite(cibleDuTest(30), undefined, undefined, requis);
+    const p = (requis: number) => probabiliteDeReussite(cibleDuTest(30), undefined, undefined, undefined, requis);
     expect([p(0), p(2), p(9)]).toEqual([0.3, 0.19, 0]);
   });
 });

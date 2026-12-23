@@ -1,10 +1,14 @@
 /**
- * Schéma de `milieux.json` — les milieux où poussent herbes et ingrédients, et que déclare une région de la carte
- * (MyEdO/game#5491, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.8) : VDM 12 l.147, MSRC 04 l.30-51.
+ * Schéma de `milieux.json` — les milieux où poussent herbes et ingrédients, que déclare une région de la carte ou
+ * que dessine son décor (MyEdO/game#5491, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.8 ; MyEdO/game#7466) :
+ * VDM 12 l.147, MSRC 04 l.30-51.
  * `parent` dit l'inclusion : un milieu demandé est trouvé dans un milieu qui l'est, ou dont un parent l'est (`trouveDans`).
+ * `motif` nomme le motif de zone du décor qui dessine le milieu (`milieuxAuSite`), `voie` les eaux des routes qui le
+ * portent ; un motif, une voie n'en désigne qu'un.
  */
 import { document } from '../grammaire/document';
 import { ref } from '../grammaire/ref';
+import { enumNomme, idDeMotifDeZoneSchema } from '../grammaire/valeurs';
 
 export const file = 'milieux.json';
 export const famille = 'entite';
@@ -14,15 +18,37 @@ const doc = document(
   famille,
   {
     parent: ref('milieu').optional(),
+    motif: idDeMotifDeZoneSchema.optional(),
+    /** CRB 032 l.89-95 */
+    couvert: enumNomme({ dense: 'Dense', ouvert: 'Découvert' }).optional(),
+    voie: ref('voieDeDeplacement').optional(),
   },
   {
     parent: { label: 'Milieu parent', inverseCodex: true, hint: 'Le milieu plus large qui contient celui-ci : une herbe de ce parent s’y trouve aussi' },
+    motif: { label: 'Motif de zone', hint: 'Le motif de carte qui dessine ce milieu : une zone de ce motif en fait le terrain des lieux et des routes qu’elle couvre' },
+    couvert: { label: 'Couvert', hint: 'Dense, plein de cachettes, il sert un camp poursuivi ; découvert, un camp poursuivant. Absent : celui de son parent, ou aucun' },
+    voie: { label: 'Voie', hint: 'La voie des routes qui portent ce milieu, et des lieux où elles finissent' },
   },
   {
     codex: { keys: ['milieux'] },
     edit: { dataset: 'milieux' },
   },
-  { exiges: ['source'] },
+  {
+    exiges: ['source'],
+    affinerDataset: (dataset) =>
+      dataset.superRefine((v, ctx) => {
+        for (const champ of ['motif', 'voie'] as const) {
+          const designes = new Map<string, string>();
+          (v as readonly { id: string; motif?: string; voie?: { id: string } }[]).forEach(({ id, [champ]: designe }, i) => {
+            const valeur = typeof designe === 'object' ? designe.id : designe;
+            if (valeur === undefined) return;
+            const premier = designes.get(valeur);
+            if (premier === undefined) designes.set(valeur, id);
+            else ctx.addIssue({ code: 'custom', path: [i, champ], message: `${file} : ${champ} « ${valeur} » désigne les milieux « ${premier} » et « ${id} » — un seul milieu par ${champ}.` });
+          });
+        }
+      }),
+  },
 );
 
 export const schema = doc.schema;

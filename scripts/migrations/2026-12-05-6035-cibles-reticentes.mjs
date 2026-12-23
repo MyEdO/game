@@ -35,7 +35,7 @@ const opsSur = (on, ops) => ({ kind: 'effet', effet: { type: 'ops', on, ops } })
 const narratif = (text) => ({ op: 'narrative', text });
 const OPPOSITION_GARDEE = { kind: 'resist', characteristic: 'force-mentale', garde: ADVERSAIRE };
 
-const teleportAiles = [{ op: 'teleport', meters: 100, perSL: { every: 2, metersFormula: 100 } }];
+const teleportAiles = [{ op: 'teleport', meters: 100, perSL: { every: 2, metersFormula: 100, de: 'option' } }];
 const charmeDe = (mod) => opsSur('target', [{ op: 'charMod', characteristic: 'sociabilite', mod, durationHours: { bonusOf: 'force-mentale' } }]);
 
 /** Champs que la migration réécrit, par Sort : la forme d'APRÈS. Tout autre champ reste tel quel. */
@@ -45,7 +45,7 @@ const APRES = {
     effects: { kind: 'sequence', etapes: [{
       kind: 'si', condition: ADVERSAIRE,
       alors: {
-        kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'intermediaire' },
+        kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'intermediaire', menace: 'magie' },
         reussite: opsSur('target', [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }]),
         echec: opsSur('target', [{ op: 'grantTrait', trait: { id: 'frenesie' } }]),
       },
@@ -92,7 +92,7 @@ const APRES = {
       {
         kind: 'si', condition: ADVERSAIRE,
         alors: {
-          kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'facile' },
+          kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'facile', menace: 'magie' },
           reussite: { kind: 'sequence', etapes: [] },
           echec: opsSur('target', teleportAiles),
         },

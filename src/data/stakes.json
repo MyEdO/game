@@ -1579,6 +1579,23 @@
     }
   },
   {
+    "id": "route-probleme-vehicule",
+    "type": "stakes",
+    "label": "Problème de véhicule",
+    "cascade": "voyage",
+    "template": "Un tirage sur les Problèmes de véhicule : à cette allure, la plupart entraînent un Accident.",
+    "form": "descripteur",
+    "rule": {
+      "id": "conduite-d-attelage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 28,
+      "note": "EDOC 07 l.253 (Échec Stupéfiant du conducteur), l.255 et l.259-264 (tableau)"
+    }
+  },
+  {
     "id": "route-allure-forcee-controle",
     "type": "stakes",
     "label": "Attelage incontrôlable — reprendre le contrôle",
@@ -1593,6 +1610,74 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 28,
       "note": "MAISON (#270) : EDOC 07 l.284-286 ne nomme aucun Test — « s'il ne prend pas des mesures pour l'arrêter » en 1d10 rounds. L'enjeu énonce la conséquence CODÉE (Accident, l.255), pas une règle de la Source."
+    }
+  },
+  {
+    "id": "route-monture-poussee",
+    "type": "stakes",
+    "label": "Monture poussée au-delà de son endurance",
+    "cascade": "voyage",
+    "template": "Pour chaque heure durant laquelle l'animal est poussé au-delà de son Endurance normale de déplacement, il gagne un État *Exténué* et doit faire un Test de **Résistance Intermédiaire (+0)**. En cas d'échec, l'animal prend un nouvel État *Exténué,* ce qui nécessite un jet sur le Tableau des incidents de monte ci-après.",
+    "form": "verbatim",
+    "rule": {
+      "id": "resistance",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 25,
+      "note": "EDOC 07 l.146"
+    }
+  },
+  {
+    "id": "route-incident-de-monte",
+    "type": "stakes",
+    "label": "Incident de monte",
+    "cascade": "voyage",
+    "template": "Un tirage sur les Incidents de monte : la sellerie cède, l'animal perd un fer, devient Boiteux ou se brise une patte.",
+    "form": "descripteur",
+    "rule": {
+      "id": "chevaucher",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 25,
+      "note": "EDOC 07 l.146, l.148-155 (tableau)"
+    }
+  },
+  {
+    "id": "route-chute-de-selle",
+    "type": "stakes",
+    "label": "Rester en selle",
+    "cascade": "voyage",
+    "template": "Le cavalier doit réussir un Test de **Chevaucher Complexe (-10)** ou tomber (d'une hauteur de 2 mètres).",
+    "form": "verbatim",
+    "rule": {
+      "id": "chevaucher",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 25,
+      "note": "EDOC 07 l.167, l.174"
+    }
+  },
+  {
+    "id": "route-monture-effondree",
+    "type": "stakes",
+    "label": "Monture effondrée",
+    "cascade": "voyage",
+    "template": "Un dernier Test de **Résistance Intermédiaire (+0)** est effectué, sans aucun modificateur ; un échec indique que la pauvre bête a été poussée jusqu'à la mort.",
+    "form": "verbatim",
+    "rule": {
+      "id": "resistance",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 25,
+      "note": "EDOC 07 l.146"
     }
   },
   {
@@ -2052,6 +2137,108 @@
       "book": "livre-de-base",
       "page": 221,
       "note": "LDB 41 l.142"
+    }
+  },
+  {
+    "id": "main-ensanglantee-test",
+    "type": "stakes",
+    "label": "Main ensanglantée",
+    "cascade": "flux",
+    "template": "Réussi : l’Action se poursuit. Raté : l’objet glisse de la main, et l’Action n’a pas lieu.",
+    "form": "descripteur",
+    "rule": {
+      "id": "hemorragique",
+      "type": "etat"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 84,
+      "note": "AA 07 l.117"
+    }
+  },
+  {
+    "id": "mer-panne-de-vapeur",
+    "type": "stakes",
+    "label": "Panne de Vapeur",
+    "cascade": "voyage",
+    "template": "Le moteur se dérègle : la table dit ce qui lui arrive et ce que la journée y perd.",
+    "form": "descripteur",
+    "rule": {
+      "id": "propulsion-a-vapeur",
+      "type": "navalTrait"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "Panne de Vapeur, MDG 12 l.313-352"
+    }
+  },
+  {
+    "id": "mer-redemarrage",
+    "type": "stakes",
+    "label": "Relancer le moteur",
+    "cascade": "voyage",
+    "template": "Réussite : le moteur repart après 5–DR Rounds de mise en pression. Échec : un Round passe, l’essai reprend.",
+    "form": "descripteur",
+    "rule": {
+      "id": "propulsion-a-vapeur",
+      "type": "navalTrait"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "Panne de Vapeur, MDG 12 l.329-348"
+    }
+  },
+  {
+    "id": "mer-redemarrage-etendu",
+    "type": "stakes",
+    "label": "Vider le foyer",
+    "cascade": "voyage",
+    "template": "Test étendu : {drCible} DR cumulés retirent le charbon du foyer. Chaque Test prend un Round.",
+    "form": "descripteur",
+    "rule": {
+      "id": "propulsion-a-vapeur",
+      "type": "navalTrait"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "Panne de Vapeur, MDG 12 l.334-342"
+    }
+  },
+  {
+    "id": "mer-reparation-au-port",
+    "type": "stakes",
+    "label": "Réparations au port",
+    "cascade": "voyage",
+    "template": "Réussite : la coque regagne {degats} Blessures. Réussite ou échec : {heures} heures de travail, et le constructeur continue jusqu’à la coque pleine.",
+    "form": "descripteur",
+    "rule": {
+      "id": "reparer-les-navires",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 116,
+      "note": "MDG 13 l.641-643"
+    }
+  },
+  {
+    "id": "mer-reparation-par-le-constructeur-d-escale",
+    "type": "stakes",
+    "label": "Réparations au port",
+    "cascade": "voyage",
+    "template": "Réussite : la coque regagne {degats} Blessures. Le constructeur itinérant continue jusqu’à la coque pleine.",
+    "form": "descripteur",
+    "rule": {
+      "id": "reparer-les-navires",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 116,
+      "note": "MDG 13 l.641-643 ; MDG 15 l.255"
     }
   },
   {
@@ -2728,6 +2915,23 @@
     }
   },
   {
+    "id": "manoeuvre-du-barreur",
+    "type": "stakes",
+    "label": "Manœuvre d’un navire",
+    "cascade": "combat",
+    "template": "Réussi : le navire vire. Réussi ou raté, il avance, selon le DR au tableau de progression.",
+    "form": "descripteur",
+    "rule": {
+      "id": "navigation-progression",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 104,
+      "note": "MDG 13 l.68-75, l.115-119"
+    }
+  },
+  {
     "id": "combat-psychologie",
     "type": "stakes",
     "label": "Psychologie en combat",
@@ -2787,6 +2991,57 @@
       "book": "livre-de-base",
       "page": 166,
       "note": "LDB 15 l.90-94"
+    }
+  },
+  {
+    "id": "poursuite-oppose",
+    "type": "stakes",
+    "label": "Test opposé de la poursuite",
+    "cascade": "combat",
+    "template": "Le plus rapide des poursuivants contre le plus lent des poursuivis : six DR d’écart terminent la poursuite, sinon chaque personnage affronte un Obstacle.",
+    "form": "descripteur",
+    "rule": {
+      "id": "poursuite",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 158,
+      "note": "CRB 032 l.81-83"
+    }
+  },
+  {
+    "id": "poursuite-obstacle",
+    "type": "stakes",
+    "label": "Obstacle de la poursuite",
+    "cascade": "combat",
+    "template": "Un d10 dit l’Obstacle qui barre la route.",
+    "form": "descripteur",
+    "rule": {
+      "id": "poursuite",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 159,
+      "note": "CRB 032 l.108-110"
+    }
+  },
+  {
+    "id": "poursuite-franchir",
+    "type": "stakes",
+    "label": "Franchir son Obstacle",
+    "cascade": "combat",
+    "template": "Franchis : {franchis}. À franchir pour l’emporter : {requis} sur {coureurs}.",
+    "form": "descripteur",
+    "rule": {
+      "id": "poursuite",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 159,
+      "note": "CRB 032 l.103-114"
     }
   },
   {
@@ -2883,6 +3138,55 @@
     }
   },
   {
+    "id": "navire-localisation",
+    "type": "stakes",
+    "label": "Localisation d’un Critique de navire",
+    "cascade": "combat",
+    "template": "Un d100 tire la Localisation du navire que le Critique endommage, dans la colonne de son gréement.",
+    "form": "descripteur",
+    "rule": {
+      "id": "critiques-de-bateau",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.573-582"
+    }
+  },
+  {
+    "id": "navire-critique",
+    "type": "stakes",
+    "label": "Critique de navire",
+    "cascade": "combat",
+    "template": "Un d10 sur le tableau des Critiques de la Localisation : la ligne tirée dit l’avarie du navire et ce qu’elle fait subir à son équipage.",
+    "form": "descripteur",
+    "rule": {
+      "id": "critiques-de-bateau",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 117,
+      "note": "MDG 13 l.664"
+    }
+  },
+  {
+    "id": "maladresse",
+    "type": "stakes",
+    "label": "Maladresse",
+    "cascade": "combat",
+    "rule": {
+      "id": "maladresse-tableau-des-oups",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 160,
+      "note": "LDB 14 l.17-30"
+    }
+  },
+  {
     "id": "artillerie-salve-incident",
     "type": "stakes",
     "label": "Incident de Tir par Salve",
@@ -2949,7 +3253,7 @@
     "cascade": "combat",
     "template": "Un d100 sur le tableau de la Colère des dieux, +10 par Point de Péché déjà accumulé : la ligne tirée dit la sanction divine. Après le lancer, les Points de Péché baissent de 1, jusqu’à un minimum de 0.",
     "form": "descripteur",
-    "entryCategory": "colereDesDieux",
+    "entryCategory": "imparfaiteRows",
     "source": {
       "book": "livre-de-base",
       "page": 218,
@@ -3081,6 +3385,23 @@
     }
   },
   {
+    "id": "interlude-evolution-de-contact",
+    "type": "stakes",
+    "label": "Ce que devient un Contact",
+    "cascade": "combat",
+    "template": "Ce qui est arrivé à votre Contact pendant la période : son service, votre relation, une absence ou son départ.",
+    "form": "descripteur",
+    "rule": {
+      "id": "evolution-des-contacts",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 53,
+      "note": "DSLF 053 l.9"
+    }
+  },
+  {
     "id": "interlude-rangee-test",
     "type": "stakes",
     "label": "Test d'un événement de la période",
@@ -3092,6 +3413,20 @@
       "book": "livre-de-base",
       "page": 192,
       "note": "LDB 22 l.5"
+    }
+  },
+  {
+    "id": "offre-test",
+    "type": "stakes",
+    "label": "Test de l’offre d’un établissement",
+    "cascade": "combat",
+    "template": "Le Test que l’offre exige : la fiche de l’établissement dit ce que valent la réussite et l’échec.",
+    "form": "descripteur",
+    "entryCategory": "lieuxServices",
+    "source": {
+      "book": "salzenmund",
+      "page": 127,
+      "note": "Salzenmund 65 l.131"
     }
   },
   {
@@ -3770,6 +4105,20 @@
       "book": "vents-de-la-magie",
       "page": 161,
       "note": "VDM 12 l.389, l.423"
+    }
+  },
+  {
+    "id": "reaction-de-l-idole",
+    "type": "stakes",
+    "label": "Réaction de l’idole sauvage",
+    "cascade": "combat",
+    "template": "Un d10 sur la table de réaction : ce que devient l’idole privée de son chaman.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 87,
+      "note": "LSS 55 l.49"
     }
   }
 ]

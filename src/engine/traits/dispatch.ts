@@ -159,7 +159,7 @@ export function traitPassiveMods(traits: TraitsDesignes | undefined, cat: Catalo
   return out;
 }
 
-/** Somme des `charMod` du passif (Élite/Coriace/Brutal…) — pour la base de `effectiveChar` (`baseWithTraits`)
+/** Somme des `charMod` du passif (Élite/Coriace/Brutal…) — pour le profil d'un combattant (`caracDeProfil`)
  *  et le profil du spawn (`withTraitChars`). Extrait du vocab d'ops unifié. */
 export function traitCharMods(traits: TraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): Partial<Record<CharKey, number>> {
   const out: Partial<Record<CharKey, number>> = {};
@@ -217,6 +217,17 @@ export interface SourceDeSauvegarde {
   kind: 'trait' | 'qualite';
   id: string;
 }
+
+/** Le seuil d'une sauvegarde « 1d10 ≥ Indice » : l'Indice, ce qui l'offre, et si un Dôme l'octroie. LDB 85 l.98, l.278 ;
+ *  LDB 47 l.410 ; LDB 60 l.30 */
+export interface SeuilDeSauvegarde {
+  indice: number;
+  source: SourceDeSauvegarde;
+  dome: boolean;
+}
+
+/** Le `total` d'un dé atteint-il l'Indice du `seuil` : la sauvegarde tient. LDB 85 l.98, l.278 ; LDB 47 l.410 ; LDB 60 l.30 */
+export const seuilAtteint = (seuil: Pick<SeuilDeSauvegarde, 'indice'>, total: number): boolean => total >= seuil.indice;
 
 /** LDB 47 l.410 ; LDB 60 l.30-32 */
 export function formatWardSave(source: SourceDeSauvegarde, indice: number | string, cat: Catalogue = catalogueDuProcessus()): string {

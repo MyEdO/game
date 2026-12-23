@@ -26,7 +26,7 @@ import type { Combatant, EffectSource, EffectSourceKind } from '../engine/types'
 import { contractDisease, tickDisease } from '../engine/disease';
 import { dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { lierLesTirages, tiragesDuFlow, type FlowTest } from '../engine/flowCore';
+import { isFlowNode, lierLesTirages, tiragesDuFlow, type FlowTest } from '../engine/flowCore';
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CascadeStep } from './pendings';
@@ -35,6 +35,8 @@ import { draineCascade } from './cascade.testkit';
 import { sceneLieu } from './restFlow';
 import { emptyScene, type Scene } from './monde/scene';
 import { findDiseaseById, findSymptomById, maladies } from '../data';
+import type { ActivityDef } from '../engine/activities';
+import { flowDeLActivite, type ObjetCompose } from './verdictsDInterlude';
 
 const DATA = join(fileURLToPath(new URL('..', import.meta.url)), 'data');
 
@@ -70,14 +72,23 @@ export interface Noeud {
   node: NoeudTest;
   /** Chemin JSON du nœud dans son entrée (ex. `.onTick.test`) — NOMME le site en cas de rouge. */
   chemin: string;
-  /** L'ENTRÉE porteuse telle que la donnée l'écrit : ce que le nœud EST se lit au `chemin` dans elle. */
+  /** L'ENTRÉE porteuse, jouée (`entreeJouee`) : ce que le nœud EST se lit au `chemin` dans elle. */
   entree: unknown;
   /** ENTITÉ PORTEUSE du nœud, quand sa famille en a une (`KIND_PAR_FICHIER`) : tout producteur réel
    *  la passe à la porte (`OpsCtx.source`), et c'est d'elle que le nœud dérive son enjeu. */
   source?: EffectSource;
 }
 
-/** Tous les nœuds `kind:'test'` de la base app-owned, avec l'ENTRÉE qui les porte (id STABLE). Un Flow qui tire des
+/** L'objet que la composition d'une Activité à composer reçoit du kit. */
+const OBJET_COMPOSE: ObjetCompose = { id: 'arme-simple', atouts: [], prix: 1 };
+
+/** L'entrée telle que son producteur la joue : le Flow d'une Activité passe par sa composition (`flowDeLActivite`). */
+function entreeJouee(fichier: string, entree: unknown): unknown {
+  const { flow, ...def } = entree as ActivityDef;
+  return fichier === 'activities.json' && flow ? { ...def, flow: flowDeLActivite({ ...def, flow }, undefined, undefined, { objet: OBJET_COMPOSE }) } : entree;
+}
+
+/** Tous les nœuds `kind:'test'` de la base app-owned, avec l'ENTRÉE qui les porte (id STABLE), jouée (`entreeJouee`). Un Flow qui tire des
  *  valeurs liées les lie d'abord, comme `runFlow` au départ (`lierLesTirages`, chaque tirage à 1) : un nœud n'est
  *  jouable que dans la portée du Flow qui les tire. */
 export function noeudsDeTest(): Noeud[] {
@@ -86,15 +97,16 @@ export function noeudsDeTest(): Noeud[] {
     let json: unknown;
     try { json = JSON.parse(readFileSync(join(DATA, fichier), 'utf8')); } catch { continue; }
     const entrees = Array.isArray(json) ? json : [json];
-    for (const entree of entrees) {
-      const id = (entree as { id?: string })?.id;
+    for (const lue of entrees) {
+      const id = (lue as { id?: string })?.id;
       if (!id) continue;
+      const entree = entreeJouee(fichier, lue);
       const walk = (n: unknown, chemin: string): void => {
         if (Array.isArray(n)) { n.forEach((v, i) => walk(v, `${chemin}[${i}]`)); return; }
         if (!n || typeof n !== 'object') return;
         const brut = n as Record<string, unknown>;
-        const o = typeof brut.kind === 'string' && tiragesDuFlow(brut).definitions.size
-          ? lierLesTirages(brut as unknown as Flow, () => 1) as unknown as Record<string, unknown>
+        const o = isFlowNode(brut) && tiragesDuFlow(brut).definitions.size
+          ? lierLesTirages(brut, () => 1) as unknown as Record<string, unknown>
           : brut;
         if (o.kind === 'test' && o.test) {
           const kind = KIND_PAR_FICHIER[fichier];

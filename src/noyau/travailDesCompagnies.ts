@@ -7,6 +7,7 @@
  * complète lui est due ou qu'aucune ne lui a été payée (`retenueAuTravail`). Aucun entre-deux ne s'y ouvre ni ne s'y clôt.
  * LDB 08 l.107-118 ; CRB 021 l.236, l.736 ; CRB 048 l.143-153 ; Lustria 83 l.100 ; MyEdO/game#7009 ; MyEdO/game#7129
  */
+import { issueDeTest } from '../engine/issueDeTest';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -82,16 +83,16 @@ export function quitterLeTravail(get: Get, set: Set, id: IdDeCompagnie): void {
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, ({ travail: _travail, ...c }) => c) }));
 }
 
-/** La première semaine due de la compagnie au travail `id` (`travail.semaine`, avant la semaine courante), hors combat, est
- *  payée : `travail.semaine` passe à la suivante, puis chaque membre vivant qui y travaille (`travail.depuis`), hors un membre à gages, que ses gages paient
+/** La première semaine due de la compagnie au travail `id` (`travail.semaine`, avant la semaine courante), hors combat et
+ *  le groupe debout (`partyWiped`), est payée : `travail.semaine` passe à la suivante, puis chaque membre vivant qui y travaille (`travail.depuis`), hors un membre à gages, que ses gages paient
  *  (`Combatant.gages`, `reglerLesGages`), fait son Test de gain (`testDeGain`), par la Source de son Entreprise qui passe son Statut
  *  (`sourceDeGain`) s'il en a une, au modificateur de ses Tests de gain sur la cible, chacun une étape mono (`monoStep`,
  *  résolue à l'applier `revenusDuTravail`), toutes dans une séquence (`openSequence`) ; puis la paie se poursuit
- *  (`poursuivreLaPaie`), à la clôture de la séquence quand elle ouvre sa fenêtre (`cloturer`). LDB 08 l.107-118 ; LDB 75 l.5 ;
+ *  (`poursuivreLaPaie`), à la clôture de la séquence quand elle tient la main (`cloturer`). LDB 08 l.107-118 ; LDB 75 l.5 ;
  *  CRB 021 l.236, l.736 ; CRB 048 l.143-153 ; ADE3 06 l.40 ; MyEdO/game#7060 ; MyEdO/game#7129 */
 function payerLaSemaineDue(get: Get, set: Set, id: IdDeCompagnie): void {
   const travail = compagnieParId(get(), id)?.travail;
-  if (get().battle || !travail || travail.semaine >= semaineCourante(get())) return;
+  if (get().battle || get().partyWiped || !travail || travail.semaine >= semaineCourante(get())) return;
   const w = travail.semaine;
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, travail: { ...garanti(c.travail, id, 'travail de la compagnie'), semaine: w + 1 } })) }));
   const cat = get().catalogue;
@@ -109,7 +110,7 @@ function payerLaSemaineDue(get: Get, set: Set, id: IdDeCompagnie): void {
     return step ? [{ step, titre: gain.revenus.label }] : [];
   });
   const resolues = openSequence(get, set, { title: etapes[0]?.titre ?? '', purpose: 'test', steps: etapes.map((e) => e.step) });
-  cloturer(get, set, etapes.length > 0 && !resolues ? MAIN_RENDUE : undefined, [{ verbe: 'poursuivreLaPaie', compagnie: id }]);
+  cloturer(get, set, etapes.length > 0 && !resolues && !get().partyWiped ? MAIN_RENDUE : undefined, [{ verbe: 'poursuivreLaPaie', compagnie: id }]);
 }
 
 /** La paie de la compagnie au travail `id` après les Tests d'une semaine : sa semaine due suivante
@@ -139,8 +140,7 @@ export const TABLES = {
       if (!hero || !step.result) return {};
       const cat = get().catalogue;
       const def = garanti(activityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de Revenus');
-      const { success, sl, roll } = step.result;
-      const bande = garanti(matchOutcomes(def, { success, sl, roll: roll ?? null }).find((b) => b.payoutPct != null), def.id, 'bande d’issue des Revenus');
+      const bande = garanti(matchOutcomes(def, { issue: issueDeTest(step.result, { requis: 0 }, cat), roll: step.result.roll ?? null }, cat).find((b) => b.payoutPct != null), def.id, 'bande d’issue des Revenus');
       const source = sourceDuHeros(get(), hero.id, step.meta?.sourceDeRevenu === undefined ? undefined : String(step.meta.sourceDeRevenu));
       const { brass: gain } = gainDesRevenus(get(), hero, garanti(bande.payoutPct, def.id, 'part des Revenus'), battleRng(), source?.statut, source?.id);
       if (gain === 0) return {};

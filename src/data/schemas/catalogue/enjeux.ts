@@ -7,7 +7,6 @@ import { CLES_CODEX, DATASET_DE_LA_CATEGORIE, type CleCodex } from '../_cles-de-
 import type { z } from 'zod';
 import type { authoredStakeSchema } from '../grammaire/mecanique';
 import type * as criticalsDef from '../defs/criticals';
-import type * as miscastDef from '../defs/miscast';
 import type * as structureCriticalsDef from '../defs/structure-criticals';
 import type * as artilleryMisfireDef from '../defs/artillery-misfire';
 import type * as crewTestTypesDef from '../defs/crew-test-types';
@@ -48,8 +47,8 @@ export type CleDEnjeuSaisie = StakeKey & { dataset: Exclude<StakeDataset, 'etat'
  *  (`src/data/index.ts`). */
 const CATEGORIES_NOMMEES_A_POOL = [
   'symptoms', 'seaShanties', 'maladies', 'psychologies', 'maneuvers', 'spells', 'mutations', 'mutationTables',
-  'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'especes', 'careers', 'stars', 'regles', 'activities', 'skills', 'effectTableRows', 'actions', 'domains',
-  'profilsDeVoyage', 'reglesOptionnelles', 'stations',
+  'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'especes', 'careers', 'stars', 'regles', 'activities', 'skills', 'effectTableRows', 'imparfaiteRows', 'actions', 'domains',
+  'profilsDeVoyage', 'reglesOptionnelles', 'stations', 'lieuxServices',
 ] as const satisfies readonly CleCodex[];
 
 export type CategorieNommeeAPool = (typeof CATEGORIES_NOMMEES_A_POOL)[number];
@@ -58,7 +57,6 @@ export type CategorieNommeeAPool = (typeof CATEGORIES_NOMMEES_A_POOL)[number];
  *  est lié par le type au `file` de son def (#3923). */
 const FICHIERS_DES_TABLES_TIREES: readonly string[] = [
   'criticals.json' satisfies typeof criticalsDef.file,
-  'miscast.json' satisfies typeof miscastDef.file,
   'structure-criticals.json' satisfies typeof structureCriticalsDef.file,
   'artillery-misfire.json' satisfies typeof artilleryMisfireDef.file,
   'crew-test-types.json' satisfies typeof crewTestTypesDef.file,
@@ -66,8 +64,8 @@ const FICHIERS_DES_TABLES_TIREES: readonly string[] = [
   'river-criticals.json' satisfies typeof riverCriticalsDef.file,
 ];
 
-/** Catégories à pool d'un fichier dont les autres catégories n'en sont pas (`sea-events.json` : `seaFastVoyage`,
- *  `seaManannFactors`), liées par le type aux clés Codex (#3923). */
+/** Catégories à pool d'un fichier dont les autres catégories n'en sont pas (`sea-events.json` : `seaFastVoyage`),
+ *  liées par le type aux clés Codex (#3923). */
 const CATEGORIES_DES_TABLES_TIREES: readonly CleCodex[] = ['seaBoardEvents', 'seaPortEvents'];
 
 /** Catégories à pool des TABLES TIRÉES : leurs entrées sont les lignes de la table. */

@@ -24,7 +24,8 @@ import { suffocationAuRound } from '../engine/suffocation';
 import { escaladeEnCours } from '../engine/trauma';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { testDePerteDeSang } from './combat/turnHooks';
-import { openSequence } from './rollSeam';
+import { openSequence, surfaceOf } from './rollSeam';
+import { soignerDOffice } from './medicFlow';
 import { t } from '../i18n';
 import { fateSaveOrDie } from '../engine/fortune';
 import { battleRng } from './battleRng';
@@ -43,6 +44,7 @@ import { libererLesPnjsHeberges } from './cascade';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Get, Set } from './flowTypes';
 import { TIME_COST } from '../engine/timeCost';
+import { instantDuRound } from './sortieDeLEtat';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Applique } from '../engine/faits';
 
@@ -77,6 +79,8 @@ export interface RepriseEntretienDesRounds {
   porteurs: PorteurDesRounds[];
   index: number;
   roundActif: boolean;
+  /** Les soigneurs qui ont déjà agi dans le Round en cours. MyEdO/game#7415 */
+  soigneurs?: string[];
   entretien?: EntretienDuPorteur;
 }
 
@@ -115,9 +119,6 @@ function escaladeHorsCombat(c: Combatant): boolean {
   return !!c.traumas?.some((t) => escaladeEnCours(t, 'horsCombat'));
 }
 
-/** La minute où se joue le premier des `rounds` Rounds qui restent jusqu'à `fin`. */
-const instantDuRound = ({ rounds, fin }: Pick<RepriseEntretienDesRounds, 'rounds' | 'fin'>): number => fin - (rounds - 1) * TIME_COST.combatRound;
-
 function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly EntreeDuJournal[]): void {
   journaliser(get, set, [...lignes, ...drainPendingLog(get, set).map((event) => event.entree)], 'etat', { actorId: c.id });
 }
@@ -149,7 +150,7 @@ function roundsMuetsDevant(c: Readonly<Combatant>, fin: number, catalogue: Catal
 }
 
 /** Les Rounds que `minutes` font passer hors combat jusqu'à la minute `fin`, joués par l'entretien du groupe, de la
- *  réserve soumise à l'entretien (`reserveSoumiseALEntretien`), des bêtes qui suivent le groupe (`betesHorsRencontre`),
+ *  réserve soumise à l'entretien (`reserveSoumiseALEntretien`), des détenus, des bêtes qui suivent le groupe (`betesHorsRencontre`),
  *  puis des fiches gardées des PNJ de scène (`fichesGardees`), où que soit leur scène. #5350 ; MyEdO/game#5585 ; #6143 */
 export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: number, fin: number): SignalDeSuite {
   const rounds = Math.floor(minutes / TIME_COST.combatRound);
@@ -157,6 +158,7 @@ export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: num
   const porteurs = [
     ...get().party.map((c) => ({ id: c.id })),
     ...reserveSoumiseALEntretien(get()).map(({ heros }) => ({ id: heros.id })),
+    ...get().detenus.map(({ heros }) => ({ id: heros.id })),
     ...betesHorsRencontre(get()).map((c) => ({ id: c.id })),
     ...fichesGardees(get()).map((g) => ({ id: g.fiche.id, sceneId: g.sceneId })),
   ];
@@ -181,7 +183,7 @@ function rendreLaMain(get: Get, set: Set, reprise: RepriseEntretienDesRounds): S
  *  prolongation dues. LDB 47 l.311 ; LRCC 23 l.107 */
 export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: RepriseEntretienDesRounds): SignalDeSuite {
   const { porteurs, fin: finDesRounds } = reprise;
-  let { rounds, index, roundActif, entretien } = reprise;
+  let { rounds, index, roundActif, soigneurs = [], entretien } = reprise;
   let mute = false;
   while (rounds > 0) {
     // Les Rounds muets pour tous les porteurs passent d'un pas : seule l'agonie sans dé y avance. #6400
@@ -208,7 +210,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       }
     }
     const instant = instantDuRound({ rounds, fin: finDesRounds });
-    const enCours = (suite: Pick<RepriseEntretienDesRounds, 'index' | 'entretien'>): RepriseEntretienDesRounds => ({ rounds, fin: finDesRounds, porteurs, roundActif, ...suite });
+    const enCours = (suite: Pick<RepriseEntretienDesRounds, 'index' | 'entretien'>): RepriseEntretienDesRounds => ({ rounds, fin: finDesRounds, porteurs, roundActif, ...(soigneurs.length ? { soigneurs } : {}), ...suite });
     for (; index < porteurs.length; index++, entretien = undefined) {
       const p = porteurs[index];
       const lu = porteurDesRounds(get, p);
@@ -225,13 +227,15 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       mute = true;
       if (neuf) {
         roundActif = true;
+        const soigneur = surfaceOf(get, c.id) ? undefined : soignerDOffice(get, set, c, soigneurs);
+        if (soigneur) soigneurs = [...soigneurs, soigneur];
         const avantLaPurge = comptePorteursDeSuite(get());
         direLEntretien(get, set, c, purgerLHorlogeAuRound(get, set, c, instant));
         if (comptePorteursDeSuite(get()) > avantLaPurge) return rendreLaMain(get, set, enCours({ index, entretien: undefined }));
         const avant = comptePorteursDeSuite(get());
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
-        const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue);
+        const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, instant);
         // CRB 042 l.73. Le Round compté depuis la pose peut faire échoir une perte périodique.
         if (!entretien.avecAgonie && effetsDEtatEnFinDeRound(c, catalogue).some(infligeDesDegats)) entretien = { ...entretien, avecAgonie: true };
         direLEntretien(get, set, c, [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)]);
@@ -276,6 +280,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
     rounds--;
     index = 0;
     roundActif = false;
+    soigneurs = [];
   }
   if (mute) set(touchActors(get()));
   libererLesPnjsHeberges(get, set);

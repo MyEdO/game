@@ -3,7 +3,7 @@
  *
  * `tickCombatAuto` regarde la modale ACTIVE (`pickActiveModalKey`) et, si le mode l'autorise et qu'elle
  * relève de l'autorité, la résout en enchaînant ses résolveurs de store — SANS jamais toucher aux
- * actions d'influence (`gagnerUnAvantage`/`relancer`/`forcerLaReussite`/`pactiser`/`ajouterUnDR`) → « zéro dépense » par construction.
+ * actions d'influence (`gagnerUnAvantage`/`jouerSansMalus`/`relancer`/`forcerLaReussite`/`pactiser`/`ajouterUnDR`) → « zéro dépense » par construction.
  *
  * Deux couches de politique (cf. critique : la granularité réelle des jets de combat est l'étape de
  * cascade, pas une clé modale) :
@@ -18,7 +18,7 @@
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { tourEnCoursDe } from './etat';
-import type { CascadeStep, SauvegardeSuite } from './pendings';
+import type { CascadeStep, PendingCascade, SauvegardeSuite } from './pendings';
 import type { Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { spellEffectOps } from '../engine/flowCore';
@@ -47,7 +47,7 @@ import {
   type SurfaceHorsPendingDef,
   type VerbesDeFenetre,
 } from './modalArbiter';
-import { fermetureHoteDeToutResoudre, maladresseCourante, stepInteraction } from './cascade';
+import { fermetureHoteDeToutResoudre, stepInteraction } from './cascade';
 import type { HostJet } from './slotsDeJet';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowKey, type FlowVerbs } from './flowVerbs';
 import { aiDriven, decidingSeat, detientLAutoriteDuJeu, ownsLocal, seatInfluences, withActingSeat } from './netOwnership';
@@ -75,6 +75,10 @@ interface FenetreReactive { flux: FlowKey; rangees: (s: Jeu) => readonly RangeeR
  *  valeurs se règlent à `fenetreDeDetermination`. */
 export const VERBES_DU_JET_PSY = ['depenserLaDetermination'] as const satisfies VerbesDeFenetre;
 
+/** Les verbes généraux qu'offre le Test de sortie d'un État : la Détermination du porteur et le soin d'un compagnon, leurs
+ *  valeurs à `fenetreDeDetermination` et `fenetreDesSoinsDuRound` ; fermés hors de lui (`FERMETURES_DES_VERBES`). #7415 */
+export const VERBES_DU_TEST_DE_SORTIE = ['depenserLaDetermination', 'ouvrirLeMedecin'] as const satisfies VerbesDeFenetre;
+
 /** Le flux de jet (`FLOW_VERBS`) de chaque étape-jet de COMBAT : ses verbes (pose du dé, relance, Fortune…) et ses
  *  réglages (`REGLAGES_DU_JET`) s'ajoutent à son drive. Un flux multi déclare ses `rangees`, que ses verbes
  *  désignent par leur id (`pid`). `reactives` : les fenêtres que l'étape ouvre en son sein, dans l'ordre de la chaîne
@@ -83,7 +87,6 @@ export const VERBES_DU_JET_PSY = ['depenserLaDetermination'] as const satisfies 
 export const FENETRE_DU_JET: Record<NonNullable<CascadeStep['jet']>, { flux: FlowKey; rangees?: (s: Jeu) => readonly RangeeDeFenetre[] | undefined; reactives?: readonly FenetreReactive[]; verbes?: VerbesDeFenetre }> = {
   attaque: { flux: 'attaque' },
   defense: { flux: 'defense' },
-  maladresse: { flux: 'maladresse', rangees: (s) => { const m = maladresseCourante(s.pendingCascade); return m && [{ id: m.id, result: m.maladresse.result }]; } },
   incantation: {
     flux: 'incantation',
     reactives: [
@@ -145,7 +148,6 @@ export function jouerLaPaireDuJet(get: Get, jet: HostJet): void {
 export const JET_AUTO: Record<NonNullable<CascadeStep['jet']>, AutoPolicy> = {
   attaque: { mode: 'self', drive: paireDuJet('attaque') },
   defense: { mode: 'self', drive: paireDuJet('defense') },
-  maladresse: { mode: 'self', drive: paireDuJet('maladresse') },
   test: { mode: 'self', drive: paireDuJet('test') },
   incantation: { mode: 'choice', autoDrive: paireDuJet('incantation') }, // Rapide : le joueur décide (surincantation) ; Auto-combat : l'IA incante et surincante (`aiOvercastPlan`)
   desengagement: { mode: 'choice', autoDrive: paireDuJet('desengagement') }, // Rapide : le joueur choisit (Fuir / Esquiver / sacrifier) ; Auto-combat : la décision de l'IA l'a réglé
@@ -208,7 +210,7 @@ const regleePar = (reglage: Exclude<ReglageDEtape, 'issue'>, lecture: (g: GesteD
  *  (`pid`), le réglage de l'argument qui suit (`reglage` : les clés d'un choix, les bornes d'une quantité) et le flux de
  *  jet qui la joue (`flux`). Record total : une interaction neuve nomme ses gestes. */
 export const VERBES_D_INTERACTION: Record<ReturnType<typeof stepInteraction>, { gestes: readonly GesteDuJeu[]; pid: (e: CascadeStep) => string | undefined; reglage?: (e: CascadeStep) => Reglage; flux?: FlowKey }> = {
-  jet: joueePar('cascade'),
+  jet: joueePar('cascade', VERBES_DU_TEST_DE_SORTIE),
   batch: joueePar('cascadeEnBande', VERBES_DU_JET_PSY),
   table: { flux: 'cascadeTirage', get gestes() { return gestesDuFlux('cascadeTirage'); }, pid: idDEtape },
   de: { flux: 'cascadeTirage', get gestes() { return gestesDuFlux('cascadeTirage'); }, pid: idDEtape },
@@ -431,13 +433,16 @@ function driveSelf(get: Get, set: Set, siege: number, drive: readonly GesteDuJeu
   step();
 }
 
+/** Le BILAN de la cascade `pc` se ferme-t-il sans que le joueur le lise ? Celui du combat, et celui de toute séquence jouée
+ *  en plein combat (une manche de poursuite) ; en voyage, la nuit ou au Test, le RÉSUMÉ reste au joueur (« Terminer »). */
+const bilanSansLecteur = ({ battle }: Jeu, pc: PendingCascade): boolean => pc.purpose === 'combat' || (!!battle && !battle.over);
+
 /** Auto-résout la cascade active : jet de COMBAT bespoke (JET_AUTO) ou jet générique nuit/voyage. */
 function autoResolveCascade(get: Get, set: Set, siege: number): void {
   const pc = get().pendingCascade;
   if (!pc) return;
   if (pc.cursor >= pc.participants.length) {
-    // BILAN : combat → fermer ; voyage/nuit/test → laisser le RÉSUMÉ au joueur (« Terminer »).
-    if (pc.purpose === 'combat') jouerPourLeSiege(get(), siege, () => get().fenetreFermer('cascade'));
+    if (bilanSansLecteur(get(), pc)) jouerPourLeSiege(get(), siege, () => get().fenetreFermer('cascade'));
     return;
   }
   const cur = pc.participants[pc.cursor];
@@ -512,7 +517,7 @@ export function willAutoResolve(s: Jeu): boolean {
     case 'partial': {
       const pc = s.pendingCascade;
       if (!pc) return false;
-      if (pc.cursor >= pc.participants.length) return pc.purpose === 'combat'; // bilan : combat masqué ; voyage/nuit MONTRÉ
+      if (pc.cursor >= pc.participants.length) return bilanSansLecteur(s, pc);
       return stepAutoResolved(s, pc.participants[pc.cursor], siege);
     }
   }

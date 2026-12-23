@@ -54,7 +54,7 @@ describe('composeur — canal journal: déprécié des CascadeApplier (#295, ver
       const n = dupCounts(readFileSync(join(ROOT, rel), 'utf8'));
       if (n.journalArrays || n.jetDup || n.verdict) over.push(`${rel} : journalArrays=${n.journalArrays} jetDup=${n.jetDup} verdict=${n.verdict}`);
     }
-    expect(over, `Régression canal journal: déprécié — migrer vers applique: { lignes: [ligneDeTexte(...)], faits } :\n${over.join('\n')}`).toEqual([]);
+    expect(over, `Régression canal journal: déprécié — migrer vers applique: { lignes: [entreeDeNarration(...)], faits } :\n${over.join('\n')}`).toEqual([]);
   });
 
   it('fail-closed : le compteur détecte une duplication SYNTHÉTIQUE de jet dans un littéral journal:', () => {
@@ -77,7 +77,7 @@ describe('composeur — canal journal: déprécié des CascadeApplier (#295, ver
  * Garde du composeur d'affichage (#295, Lot 5 — CONTENU) : le canal `journal:` a disparu (verrou
  * ci-dessus), mais la migration Lot 1 n'avait touché que le TYPE — pas le TEXTE. Cette seconde garde
  * scanne, PAR FICHIER, le motif `${…roll}/${…target}` sur TOUT le fichier (pas seulement les
- * littéraux `journal:`, morts) : un re-print du jet dans un texte de conséquence (`ligneDeTexte(...)`,
+ * littéraux `journal:`, morts) : un re-print du jet dans un texte de conséquence (`entreeDeNarration(...)`,
  * `tell(...)`, `log(...)`…) juste au-dessus d'une rangée qui l'affiche déjà (CascadeModal,
  * RenounceModal…) est le symptôme exact du mandat user (« le pire c'est les résultats qui remettent le
  * résultat du jet visible juste au-dessus »).
@@ -87,9 +87,8 @@ describe('composeur — canal journal: déprécié des CascadeApplier (#295, ver
  * liste (merchantFlow:206,226 ; portFlow:361,364 ; engine/magic ; engine/provisions ; engine/travel),
  * qu'un nouveau flow aurait franchi en silence. Tout nouveau fichier naît couvert. ABSOLUE : aucun
  * fichier de CODE ne re-printe un jet ; le jet est une entrée `jet`/`opposition`/`de` du journal que
- * l'hôte rédige (`redigerLEntree`, `src/hote/journal.ts` — #1262 V3 Lj, #1294, #4574), et les re-prints
- * IRRÉDUCTIBLES au rédacteur vivent au CATALOGUE, comptés par `CATALOG_BASELINE` ci-dessous (#295, #1318) — une migration i18n
- * ne fait donc pas DISPARAÎTRE un site du compte.
+ * l'hôte rédige (`redigerLEntree`, `src/hote/journal.ts` — #1262 V3 Lj, #1294, #4574), et le volet CATALOGUE
+ * ci-dessous refuse le même re-print écrit par une clé (#295, #1318).
  *
  * CE QUE CE SCAN NE VOIT PAS, dit sans détour (il ne lit qu'un motif de TEXTE `${x.roll}/${x.target}`) :
  * une recopie du dé par un autre gabarit (`${roll} sur ${target}`, concaténation, `join`), une recopie
@@ -109,20 +108,13 @@ const CONTENT_DIRS = porteeDeGarde(['noyau', 'engine', 'hote']);
  *
  * Seul le RÉDACTEUR des jets (`redigerLEntree`, `src/hote/journal.ts`) dit un dé et sa cible : les clés
  * qu'il nomme se DÉRIVENT de son source, aucune liste écrite à la main. Toute autre clé dont la valeur
- * porte `{roll}` et `{target}` est refusée, hors `CATALOG_BASELINE`.
+ * porte `{roll}` et `{target}` est refusée.
  *
- * CIBLE : `CATALOG_BASELINE` décroît par RÉSORPTION (le site devient une entrée de jet), jamais par
- * déplacement. Ce que ce volet ne voit pas : un re-print recomposé au call-site à partir de deux clés,
+ * Ce que ce volet ne voit pas : un re-print recomposé au call-site à partir de deux clés,
  * ou une paraphrase du dé (« {roll} sur {target} ») — même angle mort que le compteur de code.
  */
 const CATALOG_FILE = 'src/i18n/messages/fr.ts';
 const REDACTEUR_FILE = 'src/hote/journal.ts';
-/** Clés de catalogue qui RE-PRINTENT un jet hors rédacteur, avec leur raison — cible de résorption. */
-const CATALOG_BASELINE = [
-  // #3002 — `seaVoyageFlow.runRestart` : le Test de redémarrage se relance jusqu'à la réussite (MDG 12 l.329-338) et
-  // la ligne ne dit que le dernier jet ; sa forme attend la règle.
-  'sv.engineRestart',
-].sort();
 
 /** Une valeur de catalogue dit-elle un dé ET sa cible ? */
 const porteUnJet = (valeur: string): boolean => /\{roll\}/.test(valeur) && /\{target\}/.test(valeur);
@@ -165,12 +157,8 @@ describe('composeur — CONTENU des conséquences : re-print roll/target hors ra
     expect(over, `Régression — re-print roll/target hors rangée (#295 Lot 5) :\n${over.join('\n')}`).toEqual([]);
   });
 
-  it('CATALOGUE : les clés qui re-printent un jet sont EXACTEMENT celles déclarées (rédacteur exempté)', () => {
-    const mesure = catalogJetEchoKeys();
-    const nouvelles = mesure.filter((k) => !CATALOG_BASELINE.includes(k));
-    const disparues = CATALOG_BASELINE.filter((k) => !mesure.includes(k));
-    expect(nouvelles, 'NOUVEAU re-print de jet au catalogue — émettre une entrée `jet` (`EntreeDuJournal`), que l’hôte rédige').toEqual([]);
-    expect(disparues, 'clé RÉSORBÉE : retire-la de CATALOG_BASELINE (le cliquet ne fait que décroître)').toEqual([]);
+  it('CATALOGUE : aucune clé ne re-printe un jet hors du rédacteur', () => {
+    expect(catalogJetEchoKeys(), 're-print de jet au catalogue — émettre une entrée `jet` (`EntreeDuJournal`), que l’hôte rédige').toEqual([]);
   });
 
   it('fail-closed : le volet catalogue MESURE (une valeur à `{roll}` et `{target}` est vue, le rédacteur non)', () => {
@@ -182,14 +170,14 @@ describe('composeur — CONTENU des conséquences : re-print roll/target hors ra
   });
 
   it('fail-closed : le compteur détecte un re-print roll/target SYNTHÉTIQUE hors littéral journal:', () => {
-    const regressed = "  return { applique: { lignes: [ligneDeTexte(`${hero.name} : ${step.result.roll}/${step.result.target} → réussi.`)], faits: [] } };";
+    const regressed = "  return { applique: { lignes: [entreeDeNarration(`${hero.name} : ${step.result.roll}/${step.result.target} → réussi.`)], faits: [] } };";
     expect(jetEchoCount(regressed)).toBe(1);
   });
 });
 
 /**
  * VOLET APPLIER (#5181) — QUESTION : un applier de conséquence (`CascadeApplier`, `NightRowApplier`) ÉCRIT-il le
- * dé, la cible ou les DR du jet de son étape ou de ses rangées → dans un texte (`t`, `tr`, `ligneDeTexte`, gabarit) ou
+ * dé, la cible ou les DR du jet de son étape ou de ses rangées → dans un texte (`t`, `tr`, gabarit) ou
  * dans une entrée de journal (littéral à `sorte`) → que la rangée de jet affiche déjà (`.claude/rules/contrat-hote.md`) ?
  * Le LIRE pour décider (verdict, marge, palier) reste licite : seule l'écriture est refusée.
  *
@@ -205,8 +193,8 @@ describe('composeur — CONTENU des conséquences : re-print roll/target hors ra
  * paramètre d'une fonction de la région (ou une variable qui en descend), ses alias directs (`const jet = step.result`),
  * et les valeurs qui en sont l'alias direct (`const dr = row.result?.sl ?? 0`, déstructuration). Dans une fonction
  * atteinte par passage, seuls les paramètres qui reçoivent le jet sont des racines. PUITS : la liaison locale du `t`
- * importé du catalogue (`t`, `t as msg`, `t as tr`), `ligneDeTexte`, un gabarit, un littéral d'entrée à `sorte` ; dans un
- * puits, seule la valeur du jet LUE TELLE QUELLE est une écriture : la fouille ne descend pas dans un autre appel.
+ * importé du catalogue (`t`, `t as msg`, `t as tr`), un constructeur d'entrée du journal (`entreeDe…`), un
+ * gabarit, un littéral d'entrée à `sorte` ; dans un puits, seule la valeur du jet LUE TELLE QUELLE est une écriture : la fouille ne descend pas dans un autre appel.
  *
  * ANGLES MORTS : une valeur dérivée par calcul (`Math.max(0, sl)` : c'est la conséquence) ; un écrit hors des puits ;
  * un alias se lit sur toute la région, sans portée lexicale ; un passage par une fonction importée d'un autre module.
@@ -215,13 +203,15 @@ describe('composeur — CONTENU des conséquences : re-print roll/target hors ra
 const TYPES_D_APPLIER = /\b(CascadeApplier|NightRowApplier)\b/;
 const VALEURS_DU_JET = new Set(['roll', 'target', 'sl']);
 
-/** Les puits d'un fichier : les noms locaux du `t` importé du catalogue, et `ligneDeTexte`. */
+/** Les puits d'un fichier : les noms locaux du `t` importé du catalogue, et ceux des constructeurs d'entrée du journal, hors
+ *  `entreeDeDonnee`, dont le détail dit le dé qui a tiré la rangée. */
 function puitsDuFichier(sf: ts.SourceFile): Set<string> {
-  const noms = new Set(['ligneDeTexte']);
+  const noms = new Set<string>();
   for (const st of sf.statements) {
-    if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier) || !/(^|\/)i18n$/.test(st.moduleSpecifier.text)) continue;
+    if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier)) continue;
+    const puitsDuModule = /(^|\/)i18n$/.test(st.moduleSpecifier.text) ? /^t$/ : /(^|\/)(journal|faits)$/.test(st.moduleSpecifier.text) ? /^entree(De|En)(?!Donnee$)/ : undefined;
     const liaisons = st.importClause?.namedBindings;
-    if (liaisons && ts.isNamedImports(liaisons)) for (const el of liaisons.elements) if ((el.propertyName ?? el.name).text === 't') noms.add(el.name.text);
+    if (puitsDuModule && liaisons && ts.isNamedImports(liaisons)) for (const el of liaisons.elements) if (puitsDuModule.test((el.propertyName ?? el.name).text)) noms.add(el.name.text);
   }
   return noms;
 }
@@ -410,33 +400,40 @@ describe('composeur — un applier n’écrit pas le jet de son étape (#5181)',
   const temoin = (corps: string, entete = "import { t } from '../i18n';\n") => ecrituresDesAppliers([{ rel: 'src/noyau/temoin.ts', text: entete + corps }]);
 
   it('fail-closed : chaque forme d’écriture est vue, en direct comme par alias', () => {
-    expect(temoin("export const TABLES = { appliers: { k: (get, set, step) => ({ applique: [ligneDeTexte(t('k', { target: step.result.target }))] }) } };")).toHaveLength(1);
+    expect(temoin("export const TABLES = { appliers: { k: (get, set, step) => ({ applique: [entreeDeNarration(t('k', { target: step.result.target }))] }) } };")).toHaveLength(1);
     expect(temoin("export const TABLES = { appliers: { k: (get, set, step) => { const jet = step.result; return { applique: [{ sorte: 'jet', camp: { roll: jet.roll, cible: jet.target } }] }; } } };")).toHaveLength(2);
-    expect(temoin('export const TABLES = { appliers: { k: (get, set, step) => { for (const row of step.participants) { const dr = row.result?.sl ?? 0; ligneDeTexte(`${dr}`); } } } };')).toHaveLength(1);
+    expect(temoin('export const TABLES = { appliers: { k: (get, set, step) => { for (const row of step.participants) { const dr = row.result?.sl ?? 0; entreeDeNarration(`${dr}`); } } } };')).toHaveLength(1);
     expect(temoin("const a: CascadeApplier = (g, s, step) => { const { sl } = step.result; return t('k', { sl }); };")).toHaveLength(1);
-    expect(temoin('export function f(r: NightRowApplier): CascadeApplier { return null!; }\nconst x = f((g, s, band, row) => ligneDeTexte(`${row.result.sl}`));')).toHaveLength(1);
+    expect(temoin('export function f(r: NightRowApplier): CascadeApplier { return null!; }\nconst x = f((g, s, band, row) => entreeDeNarration(`${row.result.sl}`));')).toHaveLength(1);
     expect(temoin("function nommee(get, set, step) { return t('k', { n: step.result.roll }); }\nexport const TABLES = { appliers: { k: nommee } };")).toHaveLength(1);
+  });
+
+  it('fail-closed : un constructeur d’entrée importé est un puits', () => {
+    const importe = "import { entreeDeCompte } from '../engine/journal';\n";
+    const applier = 'export const TABLES = { appliers: { k: (g, s, step) => ({ applique: [entreeDeCompte({ dr: step.result.sl })] }) } };';
+    expect(temoin(applier, importe)).toHaveLength(1);
+    expect(temoin(applier, '')).toEqual([]);
   });
 
   it('fail-closed : le puits est la liaison du `t` importé, quel que soit son nom local', () => {
     const msg = "import { t as msg } from '../i18n';\n";
-    expect(temoin("export const TABLES = { appliers: { k: (g, s, step) => ligneDeTexte(msg('k', { roll: step.result.roll })) } };", msg)).toHaveLength(1);
-    expect(temoin("export const TABLES = { appliers: { k: (g, s, step) => { const j = [msg('k', { roll: step.result.roll })]; return { applique: j.map(ligneDeTexte) }; } } };", msg)).toHaveLength(1);
+    expect(temoin("export const TABLES = { appliers: { k: (g, s, step) => entreeDeNarration(msg('k', { roll: step.result.roll })) } };", msg)).toHaveLength(1);
+    expect(temoin("export const TABLES = { appliers: { k: (g, s, step) => { const j = [msg('k', { roll: step.result.roll })]; return { applique: j.map(entreeDeNarration) }; } } };", msg)).toHaveLength(1);
     expect(temoin("export const TABLES = { appliers: { k: (g, s, step) => { const msg = (x) => x; return msg({ roll: step.result.roll }); } } };", '')).toEqual([]);
   });
 
   it('fail-closed : la fonction locale à qui l’applier passe son jet est fouillée, par l’étape comme par une valeur', () => {
-    expect(temoin("function aide(g, s, step) { return [ligneDeTexte(t('k', { r: step.result.roll }))]; }\nexport const TABLES = { appliers: { k: (g, s, step) => ({ applique: aide(g, s, step) }) } };")).toHaveLength(1);
-    expect(temoin("function solder(g, dep, roll) { return [ligneDeTexte(t('k', { roll }))]; }\nfunction appliquer(g, s, step) { return solder(g, null, step.result.roll); }\nexport const TABLES = { appliers: { k: appliquer } };")).toHaveLength(1);
+    expect(temoin("function aide(g, s, step) { return [entreeDeNarration(t('k', { r: step.result.roll }))]; }\nexport const TABLES = { appliers: { k: (g, s, step) => ({ applique: aide(g, s, step) }) } };")).toHaveLength(1);
+    expect(temoin("function solder(g, dep, roll) { return [entreeDeNarration(t('k', { roll }))]; }\nfunction appliquer(g, s, step) { return solder(g, null, step.result.roll); }\nexport const TABLES = { appliers: { k: appliquer } };")).toHaveLength(1);
     expect(temoin("function aide(g, step, autre) { return t('k', { r: autre.result.roll }); }\nexport const TABLES = { appliers: { k: (g, s, step) => aide(g, step, null) } };")).toEqual([]);
   });
 
   it('fail-closed : la LECTURE qui décide, la valeur dérivée et le hors-applier ne sont pas des écritures', () => {
-    expect(temoin("export const TABLES = { appliers: { k: (get, set, step) => (step.result.sl > 2 ? { applique: [ligneDeTexte(t('ok'))] } : {}) } };")).toEqual([]);
-    expect(temoin("export const TABLES = { appliers: { k: (get, set, step) => { const gold = Math.max(0, step.result.sl); return { applique: [ligneDeTexte(t('k', { gold }))] }; } } };")).toEqual([]);
-    expect(temoin("export const TABLES = { appliers: { k: (get, set, step) => ({ applique: [ligneDeTexte(t('k', { gold: Math.max(0, step.result.sl) }))] }) } };")).toEqual([]);
+    expect(temoin("export const TABLES = { appliers: { k: (get, set, step) => (step.result.sl > 2 ? { applique: [entreeDeNarration(t('ok'))] } : {}) } };")).toEqual([]);
+    expect(temoin("export const TABLES = { appliers: { k: (get, set, step) => { const gold = Math.max(0, step.result.sl); return { applique: [entreeDeNarration(t('k', { gold }))] }; } } };")).toEqual([]);
+    expect(temoin("export const TABLES = { appliers: { k: (get, set, step) => ({ applique: [entreeDeNarration(t('k', { gold: Math.max(0, step.result.sl) }))] }) } };")).toEqual([]);
     expect(temoin("export function trace(step) { return t('k', { r: step.result.roll }); }")).toEqual([]);
-    expect(temoin("export const TABLES = { appliers: { k: (get, set, step) => { const total = step.result.sl; return { applique: [ligneDeTexte(t('k', { n: step.de.total }))] }; } } };")).toEqual([]);
+    expect(temoin("export const TABLES = { appliers: { k: (get, set, step) => { const total = step.result.sl; return { applique: [entreeDeNarration(t('k', { n: step.de.total }))] }; } } };")).toEqual([]);
     expect(temoin('export const TABLES = { appliers: { k: (get, set, step) => { if (step.result.roll > 100) throw new Error(`dé ${step.result.roll}`); } } };')).toEqual([]);
   });
 });

@@ -50,10 +50,12 @@ import {
   type JetPose,
   type CibleMesuree,
   type CeQueTeste,
+  type EchecSansJet,
 } from '../engine/tests';
 import { isDrunk } from '../engine/drunkenness';
 import { hasCondition } from '../engine/conditions';
 import { applyOps, avantageDeCampSansFiche } from '../engine/ops';
+import { issueDeTest } from '../engine/issueDeTest';
 import { peutTenter, refusNePeutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -154,7 +156,6 @@ import {
   entreeDeCompte,
   entreeDeGeste,
   entreeDeJalon,
-  ligneDeTexte,
   type Designe,
   type EntreeDuJournal,
   type JalonDeFlux,
@@ -559,7 +560,7 @@ function combinedSecondRead(game: TavernGame, acteur: Combatant | undefined, dif
   };
 }
 
-/** RANGÉE d'un camp HÉROS dans une bande de manche — patron `pursuitFlow.pursuitRow` : ligne montée
+/** RANGÉE d'un camp HÉROS dans une bande de manche — patron `coureurs.rangeeDeCourse` : ligne montée
  *  par le monteur canonique (`rollStep`), surfaçage SEAT-AGNOSTIQUE (`jetSurfaced`) pour que le héros
  *  d'un AUTRE siège garde son jet À JOUER. Le porteur qu'aucun siège ne tient (ou toute rangée en
  *  cadence Auto/Rapide) naît TÉMOIN, son jet déjà roulé. */
@@ -622,7 +623,7 @@ const sourcesDuCamp = (opt: TavernOption, porteur: Combatant | Elan, cat: Catalo
 };
 
 /** RANGÉE d'un FIGURANT : témoin AUTO (aucun siège ne le tient), son jet déjà roulé — patron des
- *  rangées témoins de la bande (`pursuitFlow.pursuitRow`). Aucun Combatant : sa valeur est celle que
+ *  rangées témoins de la bande (`coureurs.rangeeDeCourse`). Aucun Combatant : sa valeur est celle que
  *  la table lui donne, montée par le monteur CANONIQUE en valeur ÉTRANGÈRE (ce n'est pas un Niveau de
  *  Compétence de fiche) — la Difficulté de l'option et l'Avantage DE SON CAMP entrent dans la cible
  *  comme pour un héros (l'Avantage est gagné par l'ÉQUIPE, l.119, pas par ses seuls héros). */
@@ -882,12 +883,12 @@ function sanctionDeTaverneStep(
   }, cat);
 }
 
-/** Les ops `ops` du Test de DR `sl` qu'a passé `acteur` au jeu `gameId`, à l'heure de la partie. */
+/** Les ops `ops` du Test jeté `jet` qu'a passé `acteur` au jeu `gameId`, à l'heure de la partie. */
 function effetsDeLaSanction(
-  get: Get, gameId: string, acteur: Combatant | undefined, ops: SequenceThrowerPenalty['ops'], sl: number,
+  get: Get, gameId: string, acteur: Combatant | undefined, ops: SequenceThrowerPenalty['ops'], jet: JetPose | EchecSansJet,
 ): EntreeDuJournal[] {
   if (!acteur || !ops?.length) return [];
-  return applyOps(acteur, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, now: get().gameTime, sl, source: { kind: 'jeuDeTaverne', id: gameId } });
+  return applyOps(acteur, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, now: get().gameTime, issue: issueDeTest(jet, { requis: 0 }, get().catalogue), source: { kind: 'jeuDeTaverne', id: gameId } });
 }
 
 /** Le Test PROPRE d'une rangée de taverne : le verdict du d100 (`evaluateTest`, LDB 12 l.25-28), jamais
@@ -946,17 +947,17 @@ function torchonRate(get: Get, set: Set, rows: readonly BatchParticipant[]): Ent
 /** CE QUE FAIT le Test de la sanction : réussi, ses `opsSurReussite` au lanceur ; raté, ses `ops` au lanceur et ses
  *  `points` à son camp — retirés de l'ACCUMULATEUR du socle EN COURS DE MANCHE (`setSequenceCumuls`), la clôture les
  *  relit là. Le récit est le compte `sanction`, que l'hôte rédige depuis le jeu. */
-function torchonBoit(get: Get, set: Set, lanceurId: string, camp: CampDeTaverne, label: string, jet: { success: boolean; sl: number }): EntreeDuJournal[] {
+function torchonBoit(get: Get, set: Set, lanceurId: string, camp: CampDeTaverne, label: string, jet: JetPose | EchecSansJet): EntreeDuJournal[] {
   const seq = activeSequence<TavernPayload>(get);
   const regles = seq?.parametres.throwerPenalty;
   if (!seq || !regles) return [];
   const acteur = actorIn(get(), lanceurId);
-  if (jet.success) return effetsDeLaSanction(get, seq.chargeUtile.gameId, acteur, regles.opsSurReussite, jet.sl);
+  if (jet.success) return effetsDeLaSanction(get, seq.chargeUtile.gameId, acteur, regles.opsSurReussite, jet);
   const perte = regles.points ?? 0;
   const lignes: EntreeDuJournal[] = perte
     ? [entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'sanction', jeu: { category: 'tavernGames', id: seq.chargeUtile.gameId }, lanceur: { id: lanceurId, nom: label } })]
     : [];
-  lignes.push(...effetsDeLaSanction(get, seq.chargeUtile.gameId, acteur, regles.ops, jet.sl));
+  lignes.push(...effetsDeLaSanction(get, seq.chargeUtile.gameId, acteur, regles.ops, jet));
   if (perte) setSequenceCumuls(get, set, { ...seq.cumuls, [camp]: (seq.cumuls[camp] ?? 0) - perte });
   return lignes;
 }
@@ -1458,9 +1459,8 @@ function potOuvreManche(get: Get, seq: SequenceState<TavernPayload>, game: Taver
   const manche = p.manche ?? 1;
   const ante = p.stakeBrass;
   const out = seats.filter((s) => !potSolvable(get, p.net ?? {}, s, ante)).map((s) => s.id);
-  const log = seats.filter((s) => out.includes(s.id)).map((s) => t('tavern.potInsolvable', { who: s.label }));
   const enJeu = seats.filter((s) => !out.includes(s.id));
-  for (const ligne of log) get().ecrireAuJournal(ligneDeTexte(ligne));
+  get().ecrireAuJournal(seats.filter((s) => out.includes(s.id)).map((s) => entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'sansMise', joueur: { id: s.id, nom: s.label } })));
   if (enJeu.length < 2) {
     get().ecrireAuJournal(entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }));
     return potFin({ ...p, out, pot: 0, mises: {} });
@@ -2403,11 +2403,10 @@ function sidesClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): Seq
   const log: EntreeDuJournal[] = [entreeDeCompte({
     flux: 'jeuDeTaverne', quoi: 'prises', jeu: { category: 'tavernGames', id: game.id },
     prises: {
-      [CAMP_PLAYER]: { cote: { id: mien.id, nom: mien.label }, prises: cumuls[CAMP_PLAYER] },
-      [CAMP_OPPONENT]: { cote: { id: sien.id, nom: sien.label }, prises: cumuls[CAMP_OPPONENT] },
+      [CAMP_PLAYER]: { cote: { id: mien.id, nom: mien.label }, prises: cumuls[CAMP_PLAYER], ...(critMien ? { critique: true } : {}) },
+      [CAMP_OPPONENT]: { cote: { id: sien.id, nom: sien.label }, prises: cumuls[CAMP_OPPONENT], ...(critSien ? { critique: true } : {}) },
     },
   })];
-  if (critMien || critSien) log.push(ligneDeTexte(t('tavern.sideCritique', { camp: critMien ? mien.label : sien.label })));
   if (!gagneMien && !gagneSien) return { suite: 'poursuivre', cumuls, chargeUtile, log };
   return {
     suite: 'fin',
@@ -2498,7 +2497,7 @@ function combinedBoit(get: Get, set: Set, seq: SequenceState<TavernPayload>, ste
 
   const acteurDuBanc = actorIn(get(), acteur.id);
   const buveur = acteurDuBanc ?? structuredClone(acteur);
-  const lignes = effetsDeLaSanction(get, game.id, buveur, ops, step.result.sl);
+  const lignes = effetsDeLaSanction(get, game.id, buveur, ops, step.result);
   if (p.ficheAdverseDeLaPartie) setSequenceChargeUtile(get, set, { ...p, ficheAdverseDeLaPartie: buveur });
   else if (!acteurDuBanc) garderLesFichesDesPnj(get, set, [buveur]);
   return lignes;
@@ -2612,8 +2611,8 @@ function combinedClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): 
   const perdant = !regles.markLoser || drMien === drSien ? undefined : drMien < drSien ? CAMP_PLAYER : CAMP_OPPONENT;
   if (perdant) {
     marques[perdant] = (marques[perdant] ?? 0) + 1;
-    const qui = perdant === CAMP_PLAYER ? nomDe(garanti(sides.acteurDuJoueur, p.challengerId, 'cérévis')) : p.opponentName;
-    log.push(ligneDeTexte(t('tavern.cerevisChouette', { who: qui, dr: perdant === CAMP_PLAYER ? drMien : drSien })));
+    const joueur = perdant === CAMP_PLAYER ? { id: p.challengerId, nom: nomDe(garanti(sides.acteurDuJoueur, p.challengerId, 'cérévis')) } : { id: idAdverse(p), nom: p.opponentName };
+    log.push(entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'chouette', joueur, dr: perdant === CAMP_PLAYER ? drMien : drSien }));
   }
 
   for (const camp of CAMPS_DE_TAVERNE) {

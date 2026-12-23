@@ -2,18 +2,22 @@
 // en statique sur un port libre de la boucle locale (sans export, rien d'autre que les modèles et le dépôt : le pont
 // vivant, `vivant.mjs`), et, à côté de la page, le dossier des modèles : `GET /modeles/listage.json`
 // rend ses manifestes validés contre leur GLB et les os qui en portent les meshes rigides (`listage`), calculés au lancement
-// puis à nouveau quand un fichier du dossier change (`listageDuDossier`), et `GET /modeles/<fichier>` chacun de ses fichiers, en `Cache-Control: no-store` ; tout autre chemin est un fichier de
+// puis à nouveau quand un fichier du dossier change (`listageDuDossier`), et `GET /modeles/<fichier>` chacun de ses fichiers, en `Cache-Control: no-store` ;
+// de même `GET /textures/<fichier>`, chaque fichier du dossier épinglé des textures (`DOSSIER_DES_TEXTURES`, `asset/dossierDeProduction.ts`) ; tout autre chemin est un fichier de
 // l'export, ses planches comprises (`planches/`, `planches.mjs`, #3935). Avec `--statique`, l'export seul, tel que le site le publie : ses
-// modèles déposés en scènes fabriquées et ses planches (`construire.mjs --export`, #3946). Avec `--depot`, l'éditeur de carte y
-// lit et y écrit les projets manuscrits du dépôt (`pont/CONTRAT.md`, section « Éditeur ») : `GET /depot/<id>` et
-// `PUT /depot/<id>`, le Compendium y écrit les données de `src/data` (section « Compendium ») : `PUT /donnees/<fichier>`, et y lit le `Source/` du dépôt : `GET /source/manifest.json` et `GET /source/<livre>/<NNN>.md`
+// modèles déposés en scènes fabriquées et ses planches (`construire.mjs --export`, #3946). Avec `--depot <racine>`, l'éditeur de carte y
+// lit et y écrit les projets manuscrits du dépôt de racine `<racine>` (`pont/CONTRAT.md`, section « Éditeur ») : `GET /depot/<id>` et
+// `PUT /depot/<id>`, le Compendium y écrit les données de `src/data` (section « Compendium ») : `PUT /donnees/<fichier>`,
+// l'Atelier des villes y lit et y écrit les villes de `src/scenes/villes` (section « Villes ») : `GET /villes/<id>` et
+// `PUT /villes/<id>`, et y lit le `Source/` du dépôt : `GET /source/manifest.json` et `GET /source/<livre>/<NNN>.md`
 // (`servirLaSource`, `scripts/source/prose-source-plugin.mjs`). Une requête défaillante reçoit son statut d'erreur, le
 // serveur continue.
 //
-//   node hotes/godot/servir.mjs --web <dossier de l'export> [--modeles <dossier> | --statique] [--depot]
+//   node hotes/godot/servir.mjs --web <dossier de l'export> [--modeles <dossier> | --statique] [--depot <racine>]
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { dossierDesProjetsLivres, estManuscrit, listerProjetsLivres } from '../../scripts/guards/lib/projetsLivres.mjs'
 import { lireProjetLivre } from '../../scripts/source/projetLivre.mjs'
@@ -21,8 +25,11 @@ import { violationDuDocument } from '../../scripts/source/porteDuSource.mjs'
 import { servirLaSource } from '../../scripts/source/prose-source-plugin.mjs'
 import { ecrireTexteAtomique } from '../../scripts/guards/lib/ecritureJsonAtomique.mjs'
 import { DOSSIER_DES_MODELES, LISTAGE, listage } from './listage.mjs'
+import { DOSSIER_DES_TEXTURES } from './asset/dossierDeProduction.ts'
 import { ecouter, rendre, TYPES } from './statique.mjs'
 import { hash32 } from '../../src/lib/hash.ts'
+import { doublonDeVille } from '../../src/lib/doublonsDeVille.ts'
+import { prendreVerrouAsync } from '../../scripts/test/verrou.mjs'
 import { SORTIES_DES_ESPACES } from '../../scripts/docs/lib/cibles-registres.mjs'
 
 /** Le WebGL 2 de l'export, en logiciel dans un Chrome sans GPU, sans l'avertissement de repli. */
@@ -31,14 +38,12 @@ export const WEBGL_LOGICIEL = ['--use-angle=swiftshader', '--enable-unsafe-swift
  *  qui lit un GLB ou dessine en WebGL logiciel une vue à deviceScaleFactor 2 dure plus que le défaut du kit. */
 export const FIL_DE_LA_PAGE_MS = 120000
 
-/** La racine du dépôt où ce serveur vit, que `--depot` sert. */
-const RACINE_DU_DEPOT = fileURLToPath(new URL('../..', import.meta.url))
 /** Le plus gros corps qu'un `PUT depot/<id>` reçoit, en octets. */
 const CORPS_MAX = 32 * 1024 * 1024
 
 /**
  * @contrat Éditeur
- * Le dépôt est servi par `servir.mjs` lancé avec `--depot` (`npm run godot:editeur` exporte le projet dans `dist/godot`
+ * Le dépôt est servi par `servir.mjs` lancé avec `--depot <racine>` (`npm run godot:editeur` exporte le projet dans `dist/godot`
  * puis l'y sert), ou par le pont vivant (`vivant.mjs`, `npm run godot:ouvrir`) : `GET depot/` rend la liste des ids de ses
  * projets manuscrits, dans l'ordre du corpus (`listerProjetsLivres`), en `no-store` ; `GET depot/<id>` rend le projet manuscrit d'id `id` (`estManuscrit`,
  * `scripts/guards/lib/projetsLivres.mjs`), prose adressée matérialisée (`lireProjetLivre`), en `no-store` ; `PUT
@@ -112,7 +117,7 @@ const FICHIERS_DE_L_ATELIER = SORTIES_DES_ESPACES.atelier
 
 /**
  * @contrat Compendium
- * Le dépôt servi (`--depot`, ou le pont vivant) reçoit aussi les données du Compendium : `PUT donnees/<fichier>` écrit
+ * Le dépôt servi (`--depot <racine>`, ou le pont vivant) reçoit aussi les données du Compendium : `PUT donnees/<fichier>` écrit
  * son corps à la place du fichier `<fichier>` de l'atelier (`FICHIERS_DE_L_ATELIER`), 200 ; 404 hors de ces fichiers,
  * 405 une autre méthode, 422 et sa raison un corps qui n'est pas du JSON ou pas en forme dépôt (`violationDuDocument`), 409 si
  * l'en-tête `If-Match` n'est pas l'empreinte (`hash32`) du fichier sur le disque : le disque a changé depuis l'export du
@@ -149,6 +154,119 @@ async function servirLesDonnees(req, res, depot, fichier, corpus) {
   res.writeHead(200).end()
 }
 
+/**
+ * @contrat Villes
+ * Le dépôt servi (`--depot <racine>`) sert aussi les villes de `src/scenes/villes` à l'Atelier des villes. `GET villes/`
+ * rend les ids de ses fichiers `*.json`, en `no-store`. `GET villes/<id>` rend `{ ville, empreintes }`, en `no-store` :
+ * `empreintes` donne pour chaque secteur son empreinte, `hash32(JSON.stringify(secteur))`. `PUT villes/<id>` reçoit
+ * `{ id, secteurs: [{ apres, secteur }], retires, attendues }` : chaque secteur écrit remplace le secteur de même id à sa
+ * place, ou s'insère après le secteur `apres` (`null` en tête), chaque id de `retires` sort de la ville, et `attendues`
+ * porte, pour chaque secteur écrit ou retiré, l'empreinte que la page a reçue (`null` pour un secteur absent de sa base).
+ * Succès : 200 `{ empreintes }`, celles des secteurs écrits. Refus, dans l'ordre : 404 hors des villes, 405 une autre
+ * méthode, 413 un corps de plus de `CORPS_MAX` octets, 422 `{ raison }` un corps illisible ou mal formé ; puis, sous le
+ * verrou de la ville : 409 `{ raison, secteurs }` si l'empreinte d'un de ces secteurs sur le disque n'est pas l'attendue,
+ * 422 `{ raison }` un `apres` qui ne désigne aucun secteur placé avant, 422 `{ raison, secteur }` un id en double entre
+ * secteurs après la fusion (`doublonDeVille`), `secteur` étant le secteur du corps qui le porte, et 503 `{ raison }` si
+ * le verrou ne se prend pas. Un chemin plus profond sous `villes/` reste un fichier de l'export : les ressources d'une
+ * ville servie y vivent (`villes/<base>/`).
+ */
+
+/** Le dossier des villes du dépôt `depot`. */
+const dossierDesVilles = (depot) => join(depot, 'src', 'scenes', 'villes')
+
+/** L'empreinte du secteur `secteur`, telle que la route la rend et l'attend. */
+const empreinteDuSecteur = (secteur) => hash32(JSON.stringify(secteur))
+
+/** Les empreintes des secteurs de la ville `ville`, par id de secteur. */
+const empreintesDe = (ville) => Object.fromEntries(ville.secteurs.map((s) => [s.id, empreinteDuSecteur(s)]))
+
+/** Le verrou du fichier de ville `cible`, hors de l'arbre, nommé par l'empreinte de son chemin absolu. */
+const verrouDeLaVille = (cible) =>
+  join(homedir(), '.cache', 'wfrp-villes', `${createHash('sha256').update(resolve(cible)).digest('hex').slice(0, 16)}.verrou`)
+
+/** Le corps `texte` d'un `PUT villes/<id>` lu (`corps`), ou pourquoi il ne se lit pas (`raison`) : ni du JSON, ni la
+ *  ville `id`, ou mal formé. */
+function corpsDeVille(texte, id) {
+  let corps
+  try {
+    corps = JSON.parse(texte)
+  } catch {
+    return { raison: 'JSON illisible' }
+  }
+  if (corps?.id !== id) return { raison: `la ville ${corps?.id} au lieu de ${id}` }
+  const { secteurs, retires, attendues } = corps
+  if (!Array.isArray(secteurs) || !Array.isArray(retires) || typeof attendues !== 'object' || attendues === null) return { raison: 'corps mal formé : secteurs, retires et attendues attendus' }
+  for (const { secteur, apres } of secteurs) {
+    if (typeof secteur?.id !== 'string' || !secteur.id) return { raison: 'secteur sans id' }
+    if (apres !== null && typeof apres !== 'string') return { raison: `apres du secteur ${secteur.id} ni null ni un id` }
+  }
+  for (const sid of [...secteurs.map((s) => s.secteur.id), ...retires]) {
+    if (!Object.hasOwn(attendues, sid)) return { raison: `secteur ${sid} sans empreinte attendue` }
+  }
+  return { corps }
+}
+
+/** La ville `ville` où les secteurs du corps `corps` sont fusionnés : les retirés sortis, chaque secteur écrit à sa place
+ *  ou inséré après son `apres` ; ou la raison d'un `apres` qui ne désigne aucun secteur placé avant. */
+function fusion(ville, { secteurs, retires }) {
+  const liste = ville.secteurs.filter((s) => !retires.includes(s.id))
+  for (const { apres, secteur } of secteurs) {
+    const ici = liste.findIndex((s) => s.id === secteur.id)
+    if (ici >= 0) {
+      liste[ici] = secteur
+      continue
+    }
+    const rang = apres === null ? 0 : liste.findIndex((s) => s.id === apres) + 1
+    if (rang === 0 && apres !== null) return { raison: `apres ${apres} du secteur ${secteur.id} ne désigne aucun secteur placé avant` }
+    liste.splice(rang, 0, secteur)
+  }
+  return { ville: { ...ville, secteurs: liste } }
+}
+
+/** `GET villes/`, `GET villes/<id>` et `PUT villes/<id>` du dépôt `depot`, comme le dit le contrat ; une ville
+ *  illisible sur le disque ou une écriture en erreur rejette (`ecouter` répond 500), et libère le verrou. */
+async function servirLesVilles(req, res, depot, id) {
+  const dossier = dossierDesVilles(depot)
+  const ids = readdirSync(dossier).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -'.json'.length)).sort()
+  const json = (statut, corps) => void res.writeHead(statut, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(JSON.stringify(corps))
+  if (id === '') {
+    if (req.method !== 'GET') return void res.writeHead(405, { Allow: 'GET' }).end()
+    return json(200, ids)
+  }
+  if (!ids.includes(id)) return void res.writeHead(404).end()
+  const cible = join(dossier, `${id}.json`)
+  if (req.method === 'GET') {
+    const ville = JSON.parse(readFileSync(cible, 'utf8'))
+    return json(200, { ville, empreintes: empreintesDe(ville) })
+  }
+  if (req.method !== 'PUT') return void res.writeHead(405, { Allow: 'GET, PUT' }).end()
+  const texte = await lireLeCorps(req)
+  if (texte === null) return void res.writeHead(413).end()
+  const lu = corpsDeVille(texte, id)
+  if (!lu.corps) return json(422, { raison: lu.raison })
+  const verrou = await prendreVerrouAsync({ chemin: verrouDeLaVille(cible), libelle: `ville ${id}`, attente: { echeanceMs: 10000, pasMs: 500 } })
+  if (verrou.etat !== 'pris') return json(503, { raison: verrou.message })
+  try {
+    const ville = JSON.parse(readFileSync(cible, 'utf8'))
+    const disque = empreintesDe(ville)
+    const { secteurs, retires, attendues } = lu.corps
+    const ecrits = secteurs.map((s) => s.secteur.id)
+    const changes = [...ecrits, ...retires].filter((sid) => (disque[sid] ?? null) !== attendues[sid])
+    if (changes.length) return json(409, { raison: `Ville modifiée ailleurs, secteurs ${changes.join(', ')} : rechargez`, secteurs: changes })
+    const fusionnee = fusion(ville, lu.corps)
+    if (!fusionnee.ville) return json(422, { raison: fusionnee.raison })
+    const doublon = doublonDeVille(fusionnee.ville.secteurs)
+    if (doublon) {
+      const [secteur, autre] = ecrits.includes(doublon.second) ? [doublon.second, doublon.premier] : [doublon.premier, doublon.second]
+      return json(422, { raison: `id ${doublon.id} déjà dans le secteur ${autre}`, secteur })
+    }
+    ecrireTexteAtomique(cible, JSON.stringify(fusionnee.ville, null, 1) + '\n')
+    return json(200, { empreintes: Object.fromEntries(secteurs.map(({ secteur }) => [secteur.id, empreinteDuSecteur(secteur)])) })
+  } finally {
+    verrou.liberer()
+  }
+}
+
 /** L'empreinte du dossier `dossier` : le nom, la taille et la date de chacun de ses fichiers ; le code de l'erreur s'il ne
  *  se lit pas. */
 function empreinteDu(dossier) {
@@ -172,16 +290,17 @@ function listageDuDossier(dossier) {
   }
 }
 
-/** Sert le dossier `modeles` sous `/modeles/`, sur un port libre de 127.0.0.1 ; avec `web`, l'export en statique,
- *  ses `planches/` comprises, sans lui 404 hors de `/modeles/`, `/depot/` et `/source/` ; avec `statique`, `web`
+/** Sert le dossier `modeles` sous `/modeles/`, et le dossier `textures` sous `/textures/` s'il est donné, sur un port
+ *  libre de 127.0.0.1 ; avec `web`, l'export en statique,
+ *  ses `planches/` comprises, sans lui 404 hors de `/modeles/`, `/textures/`, `/depot/` et `/source/` ; avec `statique`, `web`
  *  seul, ses `modeles/` déposés compris ; avec `depot`, la racine
- *  d'un dépôt, ses projets manuscrits sous `/depot/` (`servirLeDepot`), et le `Source/` de ce dépôt-ci sous `/source/`,
+ *  d'un dépôt, ses projets manuscrits sous `/depot/` (`servirLeDepot`), ses villes sous `/villes/` (`servirLesVilles`), et le `Source/` de ce dépôt-ci sous `/source/`,
  *  son index des chapitres et chacun de ses chapitres (`servirLaSource`), jamais sans lui ; `corpus`, que seuls les tests
  *  injectent (corpus forgé hors dépôt), en remplace le `Source/`, et lit le Source des projets et des données de ce dépôt-là. Une
  *  route qui lève ou rejette reçoit 500 et sa raison (`ecouter`). Le pont vivant annonce son
  *  adresse dès l'écoute avec `attendreLeListage: false`, puis le serveur prépare le listage. La sonde fournit
  *  son propre JSON déjà validé, identique pour toutes les recettes de sa copie jetable (`listageFige`). */
-export async function servir({ web, modeles = DOSSIER_DES_MODELES, depot, statique = false, attendreLeListage = true, listageFige, corpus }) {
+export async function servir({ web, modeles = DOSSIER_DES_MODELES, textures, depot, statique = false, attendreLeListage = true, listageFige, corpus }) {
   const racine = web && resolve(web)
   const dossier = resolve(modeles)
   const lireLeListage = !statique && (listageFige === undefined ? listageDuDossier(dossier) : () => listageFige)
@@ -189,6 +308,7 @@ export async function servir({ web, modeles = DOSSIER_DES_MODELES, depot, statiq
   const traiter = async (req, res, rel) => {
     if (depot && rel.startsWith('depot/')) return servirLeDepot(req, res, resolve(depot), rel.slice('depot/'.length), corpus)
     if (depot && rel.startsWith('donnees/')) return servirLesDonnees(req, res, resolve(depot), rel.slice('donnees/'.length), corpus)
+    if (depot && /^villes\/[^/]*$/.test(rel)) return servirLesVilles(req, res, resolve(depot), rel.slice('villes/'.length))
     if (depot && rel.startsWith('source/')) return void (servirLaSource(`/${rel}`, res, corpus) || res.writeHead(404).end())
     if (lireLeListage && rel === `modeles/${LISTAGE}`) {
       const texte = await lireLeListage()
@@ -197,6 +317,7 @@ export async function servir({ web, modeles = DOSSIER_DES_MODELES, depot, statiq
     const sansCache = { 'Cache-Control': 'no-store' }
     const [base, chemin, entetes] = statique ? [racine, rel || 'index.html', {}]
       : rel.startsWith('modeles/') ? [dossier, rel.slice('modeles/'.length), sansCache]
+      : textures && rel.startsWith('textures/') ? [resolve(textures), rel.slice('textures/'.length), sansCache]
       : [racine, rel || 'index.html', {}]
     return rendre(res, base, chemin, entetes)
   }
@@ -213,8 +334,8 @@ export async function servir({ web, modeles = DOSSIER_DES_MODELES, depot, statiq
 }
 
 if (import.meta.main) {
-  const { values: o } = parseArgs({ options: { web: { type: 'string' }, modeles: { type: 'string' }, statique: { type: 'boolean' }, depot: { type: 'boolean' } } })
-  if (!o.web || (o.modeles && o.statique)) throw new Error('usage : node hotes/godot/servir.mjs --web <dossier de l’export> [--modeles <dossier> | --statique] [--depot]')
-  const { url } = await servir({ web: o.web, ...(o.modeles && { modeles: o.modeles }), ...(o.statique && { statique: true }), ...(o.depot && { depot: RACINE_DU_DEPOT }) })
+  const { values: o } = parseArgs({ options: { web: { type: 'string' }, modeles: { type: 'string' }, statique: { type: 'boolean' }, depot: { type: 'string' } } })
+  if (!o.web || (o.modeles && o.statique)) throw new Error('usage : node hotes/godot/servir.mjs --web <dossier de l’export> [--modeles <dossier> | --statique] [--depot <racine>]')
+  const { url } = await servir({ web: o.web, ...(o.modeles && { modeles: o.modeles }), ...(!o.statique && { textures: DOSSIER_DES_TEXTURES }), ...(o.statique && { statique: true }), ...(o.depot && { depot: o.depot }) })
   console.log(url)
 }

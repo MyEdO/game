@@ -754,6 +754,7 @@
     "group": "Social",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "La table de Réaction au Statut détermine la réaction de l’interlocuteur. « Braver le Statut » annule le modificateur et « Réactions classiques » le conserve. « Opinions extrêmes » inverse le modificateur en Charme. En Commandement, Intimidation et Ragot, cette réaction donne +10 ou −10 selon l’avis de l’interlocuteur."
   },
   {
@@ -765,6 +766,7 @@
     "group": "Social",
     "kind": "mode",
     "default": "non-renseigne",
+    "coeur": "4e",
     "options": [
       "non-renseigne",
       "favorable",
@@ -789,7 +791,8 @@
     "group": "Social",
     "kind": "flag",
     "default": false,
-    "hint": "La mendicité est plus efficace juste au-dessus de soi : un personnage Bronze qui mendie auprès d’un Échelon Argent obtient +10 au lieu de −10 (Bronze → Argent uniquement)."
+    "coeur": "4e",
+    "hint": "La mendicité est plus efficace juste au-dessus de soi : un personnage qui mendie auprès de l’Échelon juste supérieur au sien obtient +10 au lieu de −10."
   },
   {
     "id": "conserver-les-apparences",
@@ -814,6 +817,7 @@
     "group": "Social",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Une différence de Standing compte aussi au Test de Charme entre deux personnes du même Échelon : +10 face à un Standing inférieur, −10 face à un Standing supérieur."
   },
   {
@@ -1260,6 +1264,43 @@
     "hint": "Un personnage elfe perd 1 Activité (interlude ≥ 3 semaines) pour son devoir envers les siens. Désactiver lève cette restriction."
   },
   {
+    "id": "interlude-tueur-sans-devoirs",
+    "type": "reglesOptionnelles",
+    "label": "Tueur sans devoirs de rang",
+    "ref": "LSS 50 l.29",
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "coeur": "4e",
+    "hint": "Un Tueur de haut rang qui néglige ses Revenus pendant un interlude garde son niveau de carrière. Désactiver lui rend les devoirs de son rang, comme à toute carrière.",
+    "maison": "LSS 50 l.29 laisse la dispense au MJ (« at the GM’s discretion ») ; elle est active par défaut, un Tueur n’ayant « no real social status to lose anyway »."
+  },
+  {
+    "id": "interlude-serment-de-tueur-niveau",
+    "type": "reglesOptionnelles",
+    "label": "Serment de Tueur : Niveau d’entrée",
+    "ref": "LSS 42 l.128",
+    "group": "Activités",
+    "kind": "param",
+    "default": 1,
+    "min": 1,
+    "max": 4,
+    "step": 1,
+    "hint": "Le Niveau de la Carrière de Tueur où entre le Nain qui prononce le Serment. Au premier, l’entrée est gratuite ; au-delà, elle coûte 100 PX, et qui ne les a pas entre au premier.",
+    "maison": "LSS 42 l.128 laisse l’entrée à un Niveau supérieur au MJ (« If your GM permits you ») : elle se fait au premier par défaut."
+  },
+  {
+    "id": "interlude-hospitalite-naine",
+    "type": "reglesOptionnelles",
+    "label": "Hospitalité naine : exceptions",
+    "ref": "LSS 40 l.9",
+    "group": "Activités",
+    "kind": "flag",
+    "default": false,
+    "hint": "Dans une forteresse naine, un héros d’un autre peuple peut s’entraîner au combat, fabriquer un ouvrage et consulter un expert. Désactivée, il n’y entreprend aucune Activité.",
+    "maison": "LSS 40 l.9 pose le refus de toute Activité (« by default ») et laisse ces exceptions au MJ (« GMs can make exceptions ») : elles sont fermées par défaut."
+  },
+  {
     "id": "argent-a-gaspiller",
     "type": "reglesOptionnelles",
     "label": "Argent à gaspiller",
@@ -1325,11 +1366,11 @@
     "type": "reglesOptionnelles",
     "label": "Ingrédients à proximité (maison)",
     "ref": "VDM 02 l.800",
-    "maison": "VDM 02 l.800 laisse au MJ de juger qu’un lieu de récolte est « suffisamment proche ». Par défaut, il l’est quand l’un des milieux de la potion se trouve dans la région où se tient le groupe.",
+    "maison": "VDM 02 l.800 laisse au MJ de juger qu’un lieu de récolte est « suffisamment proche ». Par défaut, il l’est quand l’un des milieux de la potion se trouve là où se tient le groupe : ceux que déclare sa région, sinon ceux que dessine la carte.",
     "group": "Activités",
     "kind": "flag",
     "default": true,
-    "hint": "Une Activité qui donne les ingrédients d’une potion n’admet une potion que si l’un de ses milieux se trouve dans la région où se tient le groupe ; une potion dont l’emplacement n’est pas un milieu de la carte est refusée. Désactivez cette règle pour admettre toute potion."
+    "hint": "Une Activité qui donne les ingrédients d’une potion n’admet une potion que si l’un de ses milieux se trouve là où se tient le groupe ; une potion dont l’emplacement n’est pas un milieu de la carte est refusée. Désactivez cette règle pour admettre toute potion."
   },
   {
     "id": "colonies-hors-du-nouveau-monde",
@@ -1398,6 +1439,20 @@
     "hint": "Majoration, en pour cent, des prix d’achat au marché d’un lieu du Nouveau Monde (une région qui le déclare). 0 la désactive ; 50 est la valeur maison proposée."
   },
   {
+    "id": "remaniement-plafond",
+    "type": "reglesOptionnelles",
+    "label": "Remaniement du contremaître : prix maximal",
+    "ref": "AA 12 l.53",
+    "maison": "AA 12 l.53 limite « normalement » l’objet à 20 CO et laisse au MJ de lever cette limite : le plafond est laissé au réglage, à 20 par défaut.",
+    "group": "Activités",
+    "kind": "param",
+    "default": 20,
+    "min": 20,
+    "max": 500,
+    "step": 10,
+    "hint": "Prix maximal, en couronnes d’or, de l’objet que le Remaniement du contremaître peut viser, ses Atouts compris."
+  },
+  {
     "id": "ragot-selon-la-taille",
     "type": "reglesOptionnelles",
     "label": "Ragot selon la taille du lieu (maison)",
@@ -1457,6 +1512,28 @@
     "kind": "flag",
     "default": true,
     "hint": "Activée, le porteur d’une carrière d’ascension, comme le Guerrier de Tzeentch, ne monte à un niveau supérieur de sa carrière qu’après une offrande à son niveau courant : une recrue entrée dans sa compagnie, ou un lieu que sa compagnie prend (MSRC 17 l.303). Désactivée, le MJ le dispense d’offrande."
+  },
+  {
+    "id": "vieillissement-au-nouvel-an",
+    "type": "reglesOptionnelles",
+    "label": "Vieillissement au Nouvel An",
+    "ref": "LDB 05 l.711",
+    "group": "Avancement",
+    "kind": "flag",
+    "default": true,
+    "hint": "Activée, chaque personnage vivant vieillit d’un an à chaque Nouvel An. Désactivée, chacun garde l’âge de sa création.",
+    "maison": "Le livre tire un âge de départ, en années, et ne dit pas quand il augmente. Tous les personnages prennent un an le même jour, au Nouvel An du calendrier impérial : aucun livre ne donne de date de naissance (#7488)."
+  },
+  {
+    "id": "mener-une-bande",
+    "type": "reglesOptionnelles",
+    "label": "Mener une bande de hors-la-loi",
+    "ref": "DSLF 099 l.43 ; DSLF 100 l.5",
+    "maison": "La bande et le fief ne sont exigés qu’en partie, au passage du niveau : la création d’un personnage au-delà du deuxième niveau en est dispensée. Une bande se forme pendant un interlude : sans la règle Entre deux aventures, rien n’est exigé, et un jeu qui n’en ouvre aucun éteint cette règle-ci (MyEdO/game#7467).",
+    "group": "Avancement",
+    "kind": "flag",
+    "default": true,
+    "hint": "Activée, un hors-la-loi ne devient Chef de bande qu’à la tête d’une bande, et Roi des bandits qu’à la tête d’un fief pourvu d’un repaire (DSLF 099 l.43 ; DSLF 100 l.5). Désactivée, l’expérience y suffit."
   },
   {
     "id": "vents-tourbillonnants",
@@ -1940,7 +2017,19 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "À chaque aube, une compagnie au monde autre que celle du groupe campe : chacun de ses membres sans logement qui peut tenter et qu’aucun DR n’a pourvu fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien (LDB 09 l.554). Un succès procure une ration au testeur, plus une par DR à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
+    "hint": "À chaque aube, une compagnie au monde autre que celle du groupe campe : chacun de ses membres sans logement qui peut tenter et qu’aucun DR n’a pourvu fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien (LDB 09 l.554). Un succès procure une ration au testeur, plus une par DR (en 5e, par DR au-delà du premier, CRB 030 l.25) à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
+  },
+  {
+    "id": "fourrage-outils",
+    "type": "reglesOptionnelles",
+    "label": "Outils de chasse et de pêche",
+    "ref": "CRB 030 l.27",
+    "maison": "CRB 030 l.27 laisse au MJ l’allègement que donnent les outils appropriés (« may reduce the Difficulty by one step, at the GM’s discretion ») : par défaut, il s’applique toujours. Valeur maison révisable.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": true,
+    "coeur": "5e",
+    "hint": "Chasser et pêcher avec un arc, une lance ou un matériel de pêche est plus facile d’un cran : Accessible au lieu d’Intermédiaire. Si l’option est désactivée, la Difficulté reste Intermédiaire."
   },
   {
     "id": "equipage-zero-dr-succes",

@@ -52,7 +52,7 @@ describe('Résistance (Corruption) — exposition (modale pendingCorruption, LDB
     const done = banc.getState().pendingCorruption!;
     expect(done.success).toBe(true);
     expect(done.sl).toBe(bonus(43)); // « utilisez votre Bonus d'Endurance comme DR » → 4
-    expect(banc.getState().party[0].resistanceUsed).toContain('corruption');
+    expect(banc.getState().party[0].usagesDeSeance).toEqual({ 'resistance|corruption': 1 });
     // Modérée + succès à DR 4 (≥ 2) → 0 Point de Corruption au resolve.
     banc.getState().jetValider('corruption');
     expect(banc.getState().party[0].corruption ?? 0).toBe(0);
@@ -86,7 +86,7 @@ describe('Résistance (Corruption) — exposition (modale pendingCorruption, LDB
     expect(banc.getState().pendingCorruption!.success).toBe(false);
     banc.getState().jetResister('corruption'); // rattrapage post-échec
     expect(banc.getState().pendingCorruption!.success).toBe(true);
-    expect(banc.getState().party[0].resistanceUsed).toContain('corruption');
+    expect(banc.getState().party[0].usagesDeSeance).toEqual({ 'resistance|corruption': 1 });
   });
 
   // « Si le DR requis est important, utilisez votre Bonus d'Endurance comme DR pour le Test »
@@ -102,7 +102,7 @@ describe('Résistance (Corruption) — exposition (modale pendingCorruption, LDB
     expect({ roll: jet.roll, target: jet.target, success: jet.success, sl: jet.sl }).toEqual({ roll: 40, target: 43, success: true, sl: 0 });
     banc.getState().jetResister('corruption');
     expect(banc.getState().pendingCorruption!.sl).toBe(bonus(43)); // DR = Bonus d'Endurance = 4
-    expect(banc.getState().party[0].resistanceUsed).toContain('corruption');
+    expect(banc.getState().party[0].usagesDeSeance).toEqual({ 'resistance|corruption': 1 });
     banc.getState().jetValider('corruption');
     // Majeure : « Sur un Succès Minime (0-1 DR), gagnez 2 Points […] Sur un Succès Impressionnant
     // (4+ DR), vous ne gagnez aucun Point » (LDB 19 l.58).
@@ -118,7 +118,7 @@ describe('Résistance (Corruption) — exposition (modale pendingCorruption, LDB
     expect(banc.getState().pendingCorruption!.sl).toBe(bonus(43));
     banc.getState().jetResister('corruption');
     expect(banc.getState().pendingCorruption!.roll).toBe(2); // le jet naturel tient
-    expect(banc.getState().party[0].resistanceUsed ?? []).toEqual([]);
+    expect(banc.getState().party[0].usagesDeSeance).toBeUndefined();
   });
 
   it('spec non couverte → resist NO-OP (pas de dépense)', () => {
@@ -127,7 +127,7 @@ describe('Résistance (Corruption) — exposition (modale pendingCorruption, LDB
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: a.id }]);
     banc.getState().jetResister('corruption');
     expect(banc.getState().pendingCorruption!.roll).toBeUndefined();
-    expect(banc.getState().party[0].resistanceUsed ?? []).toEqual([]);
+    expect(banc.getState().party[0].usagesDeSeance).toBeUndefined();
   });
 });
 
@@ -144,7 +144,7 @@ describe('Résistance (Mutation) — Test de SEUIL de Corruption (LDB 19 l.70)',
     expect(banc.getState().pendingCorruption!.success).toBe(true);
     banc.getState().jetValider('corruption');
     expect((a.mutations ?? []).length).toBe(0); // contenu « pour cette fois »
-    expect(a.resistanceUsed).toContain('mutation');
+    expect(a.usagesDeSeance).toEqual({ 'resistance|mutation': 1 });
   });
 });
 
@@ -166,7 +166,7 @@ describe('Résistance (Maladie) — Contraction de fin de combat (LDB 20 l.25/51
     expect(rolled.result).toEqual({ roll: 1, target: row.target, sl: bonus(43), success: true, forcee: true });
     banc.getState().jetValider('cascade');
     expect(a.diseases ?? []).toHaveLength(0); // résisté → pas de Blessure Purulente
-    expect(a.resistanceUsed).toContain('maladie');
+    expect(a.usagesDeSeance).toEqual({ 'resistance|maladie': 1 });
   });
 });
 
@@ -188,6 +188,6 @@ describe('Résistance (Magie) — opposition à un Sort (« résister aux sorts 
     expect(part.result!.resisted).toBe(true);
     expect(part.result!.oppose.sl).toBe(bonus(43));
     expect(part.result!.margin).toBe(Math.max(0, 6 - bonus(43)));
-    expect(a.resistanceUsed).toContain('magie');
+    expect(a.usagesDeSeance).toEqual({ 'resistance|magie': 1 });
   });
 });

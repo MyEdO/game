@@ -131,8 +131,7 @@
 .carte-du-monde .lieu.capitale .nom { fill: var(--carte-parchemin); }
 .carte-du-monde .lieu[role=button] { cursor: pointer; }
 .carte-du-monde .lieu[data-apercu]:hover use.symbole, .carte-du-monde .lieu[data-apercu]:hover circle, .carte-du-monde .lieu[data-apercu]:hover .sortie { filter: drop-shadow(0 0 3px var(--or-eclat)); }
-/* les compagnies et les tenants des lieux : la teinte de chaque faction (jetons `--carte-teinte-<n>` du kit), l'écu et son effectif, le trajet fléché, la marque d'une rencontre */
-.carte-teinte-0 { --teinte: var(--carte-teinte-0); } .carte-teinte-1 { --teinte: var(--carte-teinte-1); } .carte-teinte-2 { --teinte: var(--carte-teinte-2); } .carte-teinte-3 { --teinte: var(--carte-teinte-3); } .carte-teinte-4 { --teinte: var(--carte-teinte-4); } .carte-teinte-5 { --teinte: var(--carte-teinte-5); } .carte-teinte-6 { --teinte: var(--carte-teinte-6); } .carte-teinte-7 { --teinte: var(--carte-teinte-7); } .carte-teinte-8 { --teinte: var(--carte-teinte-8); } .carte-teinte-9 { --teinte: var(--carte-teinte-9); } .carte-teinte-10 { --teinte: var(--carte-teinte-10); } .carte-teinte-11 { --teinte: var(--carte-teinte-11); } .carte-sans-faction { --teinte: var(--carte-sans-faction); }
+/* les compagnies et les tenants des lieux : l'écu à la teinte de sa faction (`--teinte`, `styleDeLaTeinte`) et son effectif, le trajet fléché, la marque d'une rencontre */
 .pion-de-compagnie { cursor: pointer; }
 .pion-de-compagnie .ecu, .ecu-de-compagnie .ecu, .carte-du-monde .tenant-du-lieu .ecu { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .pion-de-compagnie .ecu { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.7)); }
@@ -142,11 +141,11 @@
 .pion-de-compagnie.choisie .ecu { stroke-width: 3; filter: drop-shadow(0 0 4px var(--or-eclat)) drop-shadow(0 0 2px var(--or-eclat)); }
 .pion-de-compagnie .anneau { fill: rgba(255,226,166,.35); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; animation: anneau 1.4s ease-in-out infinite; }
 @keyframes anneau { 50% { fill: rgba(255,226,166,.6); } }
-.trajet line { stroke: var(--teinte); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.trajet .sous-trait { stroke: var(--carte-parchemin); stroke-width: 6; opacity: .75; }
-.trajet path { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.trajet.choisie line { stroke-width: 5; }
-.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity: .9; }
+g.trajet line { stroke: var(--teinte); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+g.trajet .sous-trait { stroke: var(--carte-parchemin); stroke-width: 6; opacity: .75; }
+g.trajet path { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1; vector-effect: non-scaling-stroke; }
+g.trajet.choisie line { stroke-width: 5; }
+g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity: .9; }
 .carte-du-monde .rencontre { cursor: pointer; }
 .carte-du-monde .rencontre circle { fill: var(--cire); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; animation: rencontre 1.6s ease-in-out infinite; }
 .carte-du-monde .rencontre path { stroke: var(--ivoire); stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
@@ -180,6 +179,8 @@
 .fiche-de-la-carte .aucun { margin: 0; }
 .fiche-de-la-carte .gestes { justify-content: flex-start; }
 .fiche-de-la-carte .ligne-de-liste > svg { flex: none; }
+:is(.fiche-de-la-carte, [data-registre-domaines]) .ligne-de-liste { height: auto; min-height: 44px; }
+:is(.fiche-de-la-carte, [data-registre-domaines]) .ligne-de-liste > .n { white-space: normal; }
 .portrait-de-compagnie { display: grid; place-items: center; width: 44px; flex: none; }
 @media (prefers-reduced-motion: reduce) { .carte-du-monde .rencontre circle, .pion-de-compagnie .anneau { animation: none; } }
 
@@ -240,9 +241,10 @@
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 5px;
   max-width:100%; flex:1 1 auto;
 }
-.barre-du-tour .reglage-du-jet .segments { max-width:100%; min-width:0; }
+/* des noms : jamais coupés dans un mot, à la ligne quand leur rangée ne les tient plus */
+.barre-du-tour .reglage-du-jet .segments { max-width:100%; min-width:0; flex-wrap:wrap; }
 .barre-du-tour .reglage-du-jet .segments button {
-  white-space:normal; overflow-wrap:anywhere; min-width:0; letter-spacing:0; padding:3px 6px;
+  flex:1 1 80px; min-width:min-content; white-space:normal; letter-spacing:0; padding:3px 6px;
 }
 .barre-du-tour .reglage-du-jet .segments button:focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
 .barre-du-tour .duel [data-place="fenetre/droite"] .seuil-du-jet { order:1; }
@@ -250,6 +252,8 @@
 /* Le jet simple réserve davantage de place aux conséquences. Les duels gardent deux camps égaux. */
 .fenetre-du-tour .motif-jet { font: bold 19px/1.1 "Fell",serif; }
 .fenetre-du-tour .verdict-jet { display:block; font: bold 22px/1.15 "Fell",serif; margin-top:5px; }
+/* l'issue tirée d'une table se lit, elle ne se proclame pas */
+.fenetre-du-tour .verdict-jet[data-ton="neutre"] { font: 16px/1.15 "Fell",serif; }
 .fenetre-du-tour .verdict-jet[data-ton="echec"] { color:var(--sang); }
 .fenetre-du-tour .verdict-jet[data-ton="reussite"], .fenetre-du-tour .enjeu-du-jet[data-genre="reussite"] strong { color:#284b2e; }
 .fenetre-du-tour .enjeu-du-jet { border-left:3px solid var(--trait-encre); padding-left:9px; font-size:15px; line-height:1.15; }
@@ -266,6 +270,7 @@
     display:grid; grid-template-columns:30fr 26fr 44fr; grid-template-rows:minmax(max-content,1fr) 42px;
     padding:17px 18px 10px; gap:6px 12px;
   }
+  .fenetre-au-role #jet > .simple { grid-template-rows:minmax(0,1fr) 42px; }
   .fenetre-du-tour #jet > .simple > :is(.place,#suites) { position:static!important; width:auto!important; height:auto!important; min-width:0; }
   .fenetre-du-tour #jet > .simple > .place { align-content:safe center; }
   .fenetre-du-tour #jet > .simple > [data-place="fenetre/centre"] { grid-column:2; border-inline:1px solid var(--trait-encre); padding-inline:8px; }
@@ -278,6 +283,7 @@
   .fenetre-du-tour #jet:has(> .simple):not(:has([data-place="fenetre/droite"], #suites .plaque:nth-child(4))) { width:660px!important; }
   .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/droite"])) { grid-template-columns:1fr 1fr; }
   .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/droite"])) > [data-place="fenetre/centre"] { border-right:0; }
+  .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/droite"])):has(.verdict-jet[data-ton="neutre"]) { grid-template-columns:1fr 2fr; }
   .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/centre"])) > [data-place="fenetre/gauche"] { grid-column:1/3; justify-self:center; }
 }
 

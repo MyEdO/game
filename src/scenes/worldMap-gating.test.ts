@@ -5,15 +5,16 @@
  * `ConditionCtx` fabriqué par l'appelant ; sans `ctx`, la carte est intégralement ouverte.
  */
 import { describe, it, expect } from 'vitest';
-import { parseProject, refusDAcces, routesCliquables, routesFrom, routesEtat, visiblePlaces, type WorldMap } from '../noyau/worldMap';
+import { parseProject, routesCliquables, routesFrom, routesEtat, visiblePlaces, type WorldMap } from '../noyau/worldMap';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { emptyScene } from '../noyau/monde/scene';
 import { LIVRE_DE_SCENE } from '../noyau/monde/sceneCatalogue.testkit';
 import { conditionCtxDe } from '../noyau/bourseFlow';
 import { etatInitialDuJeu } from '../noyau/etat';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { Condition, ConditionCtx } from '../engine/flowCore';
+import { refusDAcces, type Condition, type ConditionCtx } from '../engine/flowCore';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const ctx = (flags: Record<string, boolean> = {}): ConditionCtx => ({ flags, gameTime: 0 });
 
@@ -243,7 +244,7 @@ describe('le statut du groupe est lu dans le catalogue de la partie', () => {
     places: carteGatee.places.map((p) => p.id === 'bogenhafen' ? { ...p, when: seuil } : p),
     routes: carteGatee.routes.map((r) => r.id === 'altdorf-auberge-retour' ? { ...r, when: seuil, refus: { texte: raison } } : r),
   }), CAT).worldMap!;
-  const heros = { id: 'batelier-du-banc', career: carriere, careerLevel: 1 } satisfies NonNullable<ConditionCtx['party']>[number];
+  const heros = combattantDeTest({ id: 'batelier-du-banc', label: 'Batelier du banc', kind: 'heros', career: carriere, careerLevel: 1 });
   const partie = { ...etatInitialDuJeu(0), worldMap: carteAuStatut };
   const contextes = [CAT, CAT_BRONZE, CAT].map((catalogue) => ({
     ...conditionCtxDe({ ...partie, catalogue }),

@@ -16,8 +16,9 @@ export const COMMANDE_ARBRE_INCHANGE = 'git status --porcelain && test -z "$(git
 export const COMMANDE_VERSION_PYTHON_3D =
   `node --input-type=module -e "import { PYTHON } from './scripts/personnage-3d/environnement.mjs'; console.log('version=' + PYTHON)" >> "$GITHUB_OUTPUT"`
 
-/** Commande EXACTE du step du job `migrations` de `ci.yml` (#5037) qui dépose les GLB épinglés dans le cache des modèles
- *  (`recupererModeles`, hotes/godot/asset/release.ts), celui que `personnage-3d:tests` lit. */
+/** Commande EXACTE du step des jobs `migrations` et `roguelite-recette` de `ci.yml` (#5037, #7142) qui dépose les GLB
+ *  épinglés (`recupererModeles`, hotes/godot/asset/release.ts) que `personnage-3d:tests` et
+ *  `atelier-des-villes:construire` lisent. */
 export const COMMANDE_RECUPERER_MODELES = 'node hotes/godot/asset/recuperer-modeles.mjs'
 
 /** Commande EXACTE du step de `ci.yml` qui installe le rendu logiciel de `godot:rendus` (#3951) : l'écran virtuel, le
@@ -47,8 +48,9 @@ export const CI_SEULEMENT = {
     'prépare `actions/setup-python` sur le runner — localement, `environnement.mjs` cherche lui-même cette version parmi ' +
     'ses `CANDIDATS`',
   [COMMANDE_RECUPERER_MODELES]:
-    'dépose sur le runner du job `migrations` les GLB épinglés que `personnage-3d:tests` lit dans le cache des modèles, et les textures épinglées du projet — ' +
-    'localement, `godot:sonde` les y dépose avant lui dans la lane `types`',
+    'dépose sur le runner du job `migrations` les GLB épinglés que `personnage-3d:tests` lit dans le cache des modèles, et les textures épinglées du projet, ' +
+    'et sur celui du job `roguelite-recette` les GLB que `atelier-des-villes:construire` et `ubersreik:construire` copient du projet — ' +
+    'localement, `godot:sonde` les y dépose avant eux dans la lane `types`',
   [COMMANDE_RENDU_LOGICIEL]:
     'installe sur le runner l’écran virtuel et le rendu logiciel que `godot:rendus` demande — localement, un poste à ' +
     'écran rend sur sa carte graphique, et un conteneur les installe une fois',
@@ -62,21 +64,20 @@ export const CI_SEULEMENT = {
 /** Le job de `ci.yml` qui joue la course de BRANCHE seule (#3412, en tête de `ci.yml`). */
 export const JOB_DE_BRANCHE = 'branche'
 
-/** Les jobs de `ci.yml` que jouent les DEUX courses (#5041, en tête de `ci.yml`). Les jobs absents d'ici et
- *  autres que `JOB_DE_BRANCHE` jouent la course de FILE seule. */
-export const JOBS_DES_DEUX_COURSES = Object.freeze(['suite'])
+/** Le job matrice de `ci.yml` que `suite.yml` joue aussi, sous les mêmes noms de check, sur la tête d'une PR
+ *  hors brouillon (#5041, en tête de `suite.yml`). */
+export const JOB_DE_LA_SUITE = 'suite'
 
 /** Condition d'événement EXACTE de niveau JOB (`if:`) d'un job de `ci.yml`, par course (#3412, #5041) : hors de
- *  sa course, le job est sauté sans prendre de runner et rend « Success » ; `null`, aucune condition. Garde :
+ *  sa course, le job est sauté sans prendre de runner et rend « Success ». Garde :
  *  `scripts/ops/ruleset-main.test.mjs`. */
 export const SI_DE_COURSE = Object.freeze({
   branche: "${{ github.event_name == 'push' }}",
   file: "${{ github.event_name == 'merge_group' }}",
-  deux: null,
 })
 
 /** La course (clé de `SI_DE_COURSE`) du job `job` de `ci.yml`. PURE. */
-export const courseDuJob = (job) => job === JOB_DE_BRANCHE ? 'branche' : JOBS_DES_DEUX_COURSES.includes(job) ? 'deux' : 'file'
+export const courseDuJob = (job) => job === JOB_DE_BRANCHE ? 'branche' : 'file'
 
 /**
  * Jobs de `ci.yml` dont les steps ne se rejouent PAS localement, avec leur raison. Nominatif : un
@@ -150,13 +151,13 @@ export const LANE_LOCALE_DE_JOB = {
     lane: 'types',
     raison:
       '`roguelite:construire` et `roguelite:recette` (#4929) ont leur job pour raccourcir le chemin critique de la CI ' +
-      '(#5037), et `chroniques:construire` (#5584), `malepierre:construire` (#5205) et sa recette, `atelier-pnj:construire` (#5705) et `ubersreik:construire` (#5994) y partagent la construction commune d’une page ; le rejeu local tient ' +
+      '(#5037), et `chroniques:construire` (#5584), `malepierre:construire` (#5205) et sa recette, `atelier-pnj:construire` (#5705), `ubersreik:construire` (#5994) et `atelier-des-villes:construire` (#7142) y partagent la construction commune d’une page ; le rejeu local tient ' +
       '`PLAFOND_LANES` lanes, et `types` les porte',
   },
   'lustrie-recette': {
     lane: 'types',
     raison:
-      '`lustrie:construire` et `lustrie:recette` (#7006), puis `lustrie:mesure` (#7007), ont leur job pour raccourcir le chemin critique de la CI ' +
+      '`lustrie:construire` et `lustrie:recette` (#7006) ont leur job pour raccourcir le chemin critique de la CI ' +
       '(#5037) ; le rejeu local tient `PLAFOND_LANES` lanes, et `types` les porte',
   },
   corpus: {
@@ -390,7 +391,7 @@ const SI_DES_COURSES = new Set(Object.values(SI_DE_COURSE))
  *  qu'une condition de course (`SI_DE_COURSE` ; les citations GitHub vivent en tête de `jobs:` dans `ci.yml`)
  *  — de l'arbre (`cwd`/`fichier`) ou d'un `texte` lu ailleurs (`ciALaRef`, scripts/ops/ruleset-main.mjs). */
 export const jobsRequis = (source = {}) =>
-  blocsDeJobs(source).filter((b) => !('needs' in b.cles) && SI_DES_COURSES.has(b.cles.if ?? null))
+  blocsDeJobs(source).filter((b) => !('needs' in b.cles) && (b.cles.if === undefined || SI_DES_COURSES.has(b.cles.if)))
 
 /** Contextes de check requis = les checks des `jobsRequis`, matrices dépliées (`contextesDuJob`). */
 export const contextesRequis = (source = {}) => jobsRequis(source).flatMap(contextesDuJob)

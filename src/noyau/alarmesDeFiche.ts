@@ -45,7 +45,7 @@ export function sheetAlarms(
     out.push({ key: `psych-${identiteDeCiblage(p.type, p.cible)}`, label: libelleDePsy(p.type, p.cible, nomDIndividu, cat) });
   }
 
-  if (totalEncumbrance(hero, cat) > maxEncumbrance(hero)) out.push({ key: 'surcharge', label: 'Surchargé' });
+  if (totalEncumbrance(hero, cat) > maxEncumbrance(hero, cat)) out.push({ key: 'surcharge', label: 'Surchargé' });
 
   return out;
 }

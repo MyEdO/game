@@ -1,3 +1,21 @@
 # Hirelings of the Old World - Index
 
-- [Hirelings of the Old World](<01 - Hirelings of the Old World.md>) — p. 3-24
+- [01 - Cover](<01 - Cover.md>) (p.1-2)
+- [02 - Hirelings of the Old World](<02 - Hirelings of the Old World.md>) (p.3-5)
+- [03 - Captain Frisal and The Gull Maraz](<03 - Captain Frisal and The Gull Maraz.md>) (p.6)
+- [04 - Lantern's Menu](<04 - Lantern's Menu.md>) (p.7)
+- [05 - For Hire- Muscle In](<05 - For Hire- Muscle In.md>) (p.7)
+- [06 - A Gut Feeling](<06 - A Gut Feeling.md>) (p.8-9)
+- [07 - Liriwen Amberbloom](<07 - Liriwen Amberbloom.md>) (p.9-10)
+- [08 - In the Baron's Employ](<08 - In the Baron's Employ.md>) (p.11)
+- [09 - For Hire- I Spy with My Elf Eye](<09 - For Hire- I Spy with My Elf Eye.md>) (p.12)
+- [10 - They'll Rune the Day](<10 - They'll Rune the Day.md>) (p.13-14)
+- [11 - Henrietta 'Corny' Cornflower](<11 - Henrietta 'Corny' Cornflower.md>) (p.14-15)
+- [12 - Ella von Leyen](<12 - Ella von Leyen.md>) (p.15)
+- [13 - Corny's Commands](<13 - Corny's Commands.md>) (p.16-17)
+- [14 - For Hire- Life Below Stairs](<14 - For Hire- Life Below Stairs.md>) (p.17)
+- [15 - Beyond Reproach](<15 - Beyond Reproach.md>) (p.18-20)
+- [16 - The Taalhoffers](<16 - The Taalhoffers.md>) (p.21)
+- [17 - Angela's Appeals](<17 - Angela's Appeals.md>) (p.22)
+- [18 - Walk in My Footsteps](<18 - Walk in My Footsteps.md>) (p.22)
+- [19 - Red in Tooth and Claw](<19 - Red in Tooth and Claw.md>) (p.23-24)

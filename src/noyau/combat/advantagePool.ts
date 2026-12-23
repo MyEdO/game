@@ -16,7 +16,7 @@ import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import {
-  elanApresGain, elanApresPerte, elanDe, faitDElan, libelleDElan, perdreLElan, peutGagnerLElan, plafondDElan, poserLElan, regleDElanJoue, testDeCorpsACorpsRate, type IssueDOppose, type RegleDElan,
+  elanApresGain, elanApresPerte, elanDe, faitDElan, perdreLElan, peutGagnerLElan, plafondDElan, poserLElan, regleDElanJoue, testDeCorpsACorpsRate, type IssueDOppose, type RegleDElan,
 } from '../../engine/elan';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -29,7 +29,7 @@ import {
 import { advantageTransferWeight, shieldAdvantageLevel, sourceDeLaCapacite } from '../../engine/combatFeatures/dispatch';
 import type { EncounterDef } from '../monde/scene';
 import { nomDe } from '../../engine/nom';
-import { ligneDeTexte, type EntreeDuCoup, type EntreeDuJournal } from '../../engine/journal';
+import { entreeDeCompte, type EntreeDuCoup, type EntreeDuJournal } from '../../engine/journal';
 
 /** Réserve courante de la bataille (créée à la volée si absente). */
 function poolsOf(battle: { advantagePools?: AdvantagePools }): AdvantagePools {
@@ -405,15 +405,16 @@ export function creditOpposingAdvantage(get: Get, c: Combatant, n: number): Entr
   const opposing: AdvantageCamp = own === 'allies' ? 'adversaires' : 'allies';
   addToPool(pools, opposing, n);
   mirrorPools(pools, battle.combatants);
-  return [ligneDeTexte(libelleDElan('reserveAdverseAlimentee', { name: nomDe(c), n }, catalogueDu(get())))];
+  return [entreeDeCompte({ flux: 'combat', quoi: 'reserveAlimentee', par: { id: c.id, nom: nomDe(c) }, camp: opposing, n, total: pools[opposing] })];
 }
 
 /** Le transfert de domination de fin de Round, en mode groupe (`dominationTransfer`), pondéré par
- *  `advantageTransferWeight` ; mute les réserves et re-projette. AA 11 l.44 ; AA 13 l.43 */
-export function roundEndAdvantageTransfer(battle: { advantagePools?: AdvantagePools; combatants: Combatant[] }): void {
+ *  `advantageTransferWeight` ; mute les réserves, re-projette et rend son entrée de journal. AA 11 l.44 ; AA 13 l.43 */
+export function roundEndAdvantageTransfer(battle: { advantagePools?: AdvantagePools; combatants: Combatant[] }): EntreeDuJournal[] {
   const pools = poolsOf(battle);
-  dominationTransfer(pools, battle.combatants, (c) => !isOutOfAction(c), (c) => advantageTransferWeight(c));
+  const issue = dominationTransfer(pools, battle.combatants, (c) => !isOutOfAction(c), (c) => advantageTransferWeight(c));
   mirrorPools(pools, battle.combatants);
+  return issue ? [entreeDeCompte({ flux: 'combat', quoi: 'domination', camp: issue.dominant, pris: issue.pris, reserves: { ...pools } })] : [];
 }
 
 /** Marqueurs de rencontre (AA 11 l.47-67) qui dérivent une circonstance d'Avantage initial — `EncounterDef`

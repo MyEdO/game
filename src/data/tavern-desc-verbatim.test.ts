@@ -8,7 +8,7 @@
  * d'une `desc`, jamais sa FIDÉLITÉ. Rien ne reliait la donnée à son texte.
  *
  * MÉTHODE : chaque `desc` doit être le bloc « **Jeu :** » d'une section du livre que cite sa
- * `source.book`, à l'étiquette près. Une seule tolérance, et elle est STRUCTURELLE, jamais une
+ * `source.book`, étiquette comprise. Une seule tolérance, et elle est STRUCTURELLE, jamais une
  * réécriture : Marker coupe un paragraphe qui franchit une frontière de page et insère l'ancre de
  * folio au début de la continuation — le paragraphe se RECOLLE donc par-dessus l'ancre. Aucun
  * caractère n'est réécrit.
@@ -21,7 +21,7 @@ import { TAVERN_GAMES } from './index';
 import { stripSpans } from './schemas/source/decoupe';
 import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
 
-/** Un bloc « Jeu : » du livre, étiquette retirée : le titre de sa section, la ligne telle quelle, et la ligne
+/** Un bloc « Jeu : » du livre : le titre de sa section, la ligne telle quelle, et la ligne
  *  RECOLLÉE par-dessus les ancres de folio qui la coupent (`<span … data-folio>` en tête de la continuation,
  *  séparée par des lignes vides). */
 type BlocDeJeu = { section: string; brut: string; recolle: string };
@@ -35,7 +35,7 @@ function blocsDeJeu(texte: string): BlocDeJeu[] {
     if (/^#/.test(l)) section = stripSpans(l).replace(/^#+\s*/, '').replace(/\*\*/g, '').trim();
     if (!l.startsWith('**Jeu :**')) return;
     // Une ancre de folio posée en fin de ligne (page suivante sans texte) n'est pas de la prose.
-    const brut = stripSpans(l).replace(/^\*\*Jeu :\*\* /, '');
+    const brut = stripSpans(l);
     let recolle = brut;
     for (let k = i + 1; k < L.length; k++) {
       if (!L[k].trim()) continue;

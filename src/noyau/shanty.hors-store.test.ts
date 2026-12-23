@@ -76,7 +76,7 @@ describe('Vocabulaire des chansons (ops génériques → ActiveEffect)', () => {
 
 // ── Flux d'activation (Talent, MDG 09 l.32-40) ──
 const CHANT = {
-  id: 'chant-de-la-fixture-6926', type: 'sea-shanties', label: 'Chant (fixture)', desc: 'Chant de la fixture.', source: { book: 'mer-des-griffes', page: 67 },
+  id: 'chant-de-la-fixture-6926', type: 'sea-shanties', label: 'Chant (fixture)', desc: 'Chant de la fixture.', source: { book: 'livre-de-test', page: 1 },
   crewOps: [{ op: 'skillDRBonus', skill: { id: 'corps-a-corps' }, bonus: 1 }],
 } satisfies NonNullable<LivreDeTest['sea-shanties.json']>[number];
 const singer = (): Combatant => mk('barde', {

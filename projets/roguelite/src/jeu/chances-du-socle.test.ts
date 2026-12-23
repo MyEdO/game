@@ -1,13 +1,15 @@
 import { rendre } from '../../../../hotes/pions/renduDAventure';
 import { describe, expect, it } from 'vitest';
 import { COND, poserLEtat } from '../../../../src/engine/conditions';
-import { probabiliteDeReussite, voiesTentables } from '../noyau';
+import { voiesTentables } from '../noyau';
+import { frequenceDuDe } from '../../../../src/noyau/frequenceDuDe.testkit';
 import { jouerLEpreuve } from '../../recette/noyau.testkit';
 import { ecranDeLExpedition } from '../ui/lieux';
 import { ACTIONS_A_JET, agirDansLaSalle, herosDuGroupe, refusDAction, refusDuPatient, SOIN_EN_ROUTE, viseeDAction, viseeDuSoigneur } from './index';
 import { devant, recit } from './salles.testkit';
 import { cibleDuTest } from '../../../../src/engine/tests';
 import { getTestPolicy } from '../../../../src/engine/testPolicy';
+import { testValue } from '../../../../src/engine/skills';
 import { duProfil } from './groupe.testkit';
 
 /** La carte du héros `id` au socle de l'écran `html` au geste `geste` (sa voie `cle`, s'il en a une) : la carte de
@@ -35,7 +37,8 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
       tentables++;
       const issue = jouerLEpreuve([h.c], epreuve, 1, cat);
       if ('refus' in issue) throw new Error(issue.refus);
-      const chances = Math.round(100 * probabiliteDeReussite(cibleDuTest(issue.cible, epreuve.flux.test.difficulty, 0, getTestPolicy(cat)), undefined, cat));
+      const intimidation = { skill: { id: 'intimidation' as const } };
+      const chances = frequenceDuDe(h.c, intimidation, cibleDuTest(testValue(h.c, intimidation, undefined, cat), epreuve.flux.test.difficulty, 0, getTestPolicy(cat)), cat);
       expect(c).toContain(`Intimidation ${issue.cible} · <b class="chiffres">${chances}\u00a0%</b>`);
     }
     expect(tentables).toBeGreaterThan(0);

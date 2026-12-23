@@ -1773,6 +1773,10 @@ Un participant dont la **Caractéristique de Mouvement (M)** est supérieure gag
 
 *(LDB 15 l.106 ; l'exemple de Perdita l.146 montre une monture M 8 contre des montures adverses M 7 → DR +1 pour elle, et M 9 → DR +2 pour le second Bandit, le Bandit M 7 servant de référence à M 0 d'écart.)*
 
+### Au sortir d'un combat
+
+Arbitrages maison (#511) : quand le dernier combattant d'un camp a fui par une issue du plateau, ou que sa bande est en déroute, ses adversaires debout, libres de courir et non Brisés, peuvent le poursuivre. L'adversaire poursuit toujours ; le camp des personnages choisit de poursuivre ou de laisser partir ; entre deux camps qu'aucun joueur ne tient, il n'y a pas de poursuite. La Distance de départ est l'écart du plateau en Marches du poursuivant le mieux placé, de 1 à 8 (`LDB 15 l.90`), sauf l'avance que donne une rupture du combat (`AA 10 l.422-434`) ; l'adversaire que tient un joueur, et devant qui fuit le dernier de l'autre camp vers une issue, choisit de frapper ou de renoncer à son coup pour courir de plus près (`AA 10 l.434`). Hors d'un combat, un coureur est en selle quand sa monture est avec lui (`LDB 15 l.92`). Une poursuite qui atteint la limite de manches du jeu est tenue pour réussie par la proie. Rejoints, les fuyards rentrent dans le même combat, près de leur sortie, et leur bande ne teste plus sa déroute ; semant leurs poursuivants, ils ont quitté le combat.
+
 ### Exemples canon
 
 - **À pied (l.137-141)** : Eichengard et Sigrid poursuivent trois cultistes (Distance de départ **2**), Test d'**Athlétisme**. Sigrid DR 3, Eichengard DR 2 ; cultistes DR 0, DR 2, DR 2. Comparaison : plus petit DR poursuivi (0) vs plus haut DR poursuivant (Sigrid, 3) → écart 3 en faveur des poursuivants → Distance 2 − 3 = **−1** → rattrapés. Les cultistes **sacrifient le plus lent** ; Sigrid s'arrête pour lui. Au Round suivant, Distance = **1** (différence entre le prochain cultiste le plus lent et Sigrid au Round précédent) ; Eichengard n'a plus qu'à les battre de 1 DR pour rattraper.
@@ -3257,6 +3261,14 @@ Seuls les six Types ci-dessus ajoutent une règle : « si le trait indique l'un 
 | Squig des cavernes (`LDB 79 l.207-209`) | « Souffle (acide ou gaz) » | deux Traits facultatifs au choix : **Corrosif** (« acidité corrosive », `LDB 85 l.447`) ou **Poison** (gaz toxique) |
 
 Les trois Types du *Zoo impérial* qui impriment leur propre règle (Bave gluante, Soporifique, Cauchemars) ont leur topic : [Règles propres des Types de Souffle du Zoo impérial](#règles-propres-des-types-de-souffle-du-zoo-impérial).
+
+La **Maleflamme** de l'Incendiaire de Tzeentch (`EERC 024 l.47`) imprime aussi sa règle propre. Elle s'active et se résout comme tout Souffle (`EERC 024 l.33`), puis :
+
+- **Cible qui n'esquive pas** : Test immédiat de **Résistance Intermédiaire (+0)** ; réussi ou raté, l'attaque vaut une exposition **Modérée** à la Corruption (`EERC 024 l.33`).
+- **Test raté** : Dégâts normaux et un État *En flammes* ; tant que la cible conserve cet État, Test d'exposition **Mineure** à chaque Round (`EERC 024 l.35`).
+- **Test réussi** : aucun Dégât, et le Trait Régénération pendant 1d10 Rounds ; les marques laissées par la guérison n'ont « aucun effet en termes de règles » (`EERC 024 l.37`).
+- **Fontaine de flammes** : au début de son Round, sans assez d'Avantages pour son Souffle, l'incendiaire l'utilise tout de même sur 8 ou plus à un d10 (`EERC 024 l.49`).
+- **Code** : `maleflamme` (`src/data/breath-types.json`), composée par `souffleDuType` (`src/engine/creatureAttacks.ts`). Dettes ouvertes, #7422 : l'exposition Mineure de chaque Round et la Fontaine de flammes.
 
 ### Étreinte Glaciale
 

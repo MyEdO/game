@@ -23,6 +23,7 @@ import { activeSymptoms, diseasePassiveOps } from './passifsDeMaladie';
 import { dailyDiseaseUpkeep } from './rest';
 import type { Combatant, EffectSource } from './types';
 import { porteEntretien } from './upkeepPorte.testkit';
+import { issueDeMarge } from './issueDeTest';
 
 type Symptome = NonNullable<LivreDeTest['symptoms.json']>[number];
 type Maladie = NonNullable<LivreDeTest['maladies.json']>[number];
@@ -102,13 +103,13 @@ describe('porte des symptômes actifs : l’octroi sans maladie', () => {
     applyOps(c, [octroi(OCTROYE.id)], ctx());
     expect(c.activeEffects).toHaveLength(1);
     const juck = combattantDeTest();
-    applyOps(juck, [octroi(OCTROYE.id, { durationMinutes: { sum: [40, { times: { of: { sl: true }, factor: -10 } }] } })], ctx({ sl: -3 }));
+    applyOps(juck, [octroi(OCTROYE.id, { durationMinutes: { sum: [40, { times: { of: { sl: true }, factor: -10 } }] } })], ctx({ issue: issueDeMarge(-3) }));
     expect(juck.activeEffects?.[0].duration).toEqual({ scale: 'clock', until: 70 });
   });
 
-  it('sans durée, ni propre ni du contexte, l’octroi est refusé au journal et rien n’est posé', () => {
+  it('sans durée, ni propre ni du contexte : erreur nommée, rien n’est posé (#6723)', () => {
     const c = combattantDeTest();
-    applyOps(c, [octroi(OCTROYE.id, {})], ctx());
+    expect(() => applyOps(c, [octroi(OCTROYE.id, {})], ctx())).toThrow(/durée de l’op.*grantSymptom/);
     expect(c.activeEffects).toEqual([]);
   });
 });
@@ -179,8 +180,8 @@ describe('seuil de DR lu sur une Caractéristique', () => {
   const cible = buildActorView(combattantDeTest({ characteristics: { endurance: 35 } }), cat);
 
   it('DR ≤ –BE : vrai à –BE, faux à –BE + 1', () => {
-    expect(evalCondition(seuil, { flags: {}, gameTime: 0, sl: -3, target: cible }, cat)).toBe(true);
-    expect(evalCondition(seuil, { flags: {}, gameTime: 0, sl: -2, target: cible }, cat)).toBe(false);
-    expect(evalCondition(seuil, { flags: {}, gameTime: 0, sl: -3 }, cat)).toBe(false);
+    expect(evalCondition(seuil, { flags: {}, gameTime: 0, issue: issueDeMarge(-3), target: cible }, cat)).toBe(true);
+    expect(evalCondition(seuil, { flags: {}, gameTime: 0, issue: issueDeMarge(-2), target: cible }, cat)).toBe(false);
+    expect(evalCondition(seuil, { flags: {}, gameTime: 0, issue: issueDeMarge(-3) }, cat)).toBe(false);
   });
 });

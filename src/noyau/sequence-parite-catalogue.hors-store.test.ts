@@ -191,12 +191,6 @@ const COMBAT: Site[] = [
     avant: `Dard de feu : pas de ligne de vue.`,
     apres: t('refus.sansLigneDeVue', { sort: 'Dard de feu' }),
   },
-  {
-    // `effet` = le `label` de la ligne d'`oups.json` (ponctuation comprise) — la donnée, telle quelle.
-    site: 'combatFlow.ts — en-tête du Tableau des Oups !',
-    avant: `Gustav — Maladresse ! Arme abîmée (1 Dégât) ; vous agirez en dernier au prochain Round.`,
-    apres: t('cf.oups', { name: 'Gustav', effet: 'Arme abîmée (1 Dégât) ; vous agirez en dernier au prochain Round.' }),
-  },
 ];
 
 /* ── V8c₁ : les trois plus gros flux hors combat rendus au catalogue (invariant ZÉRO) ────────────
@@ -240,19 +234,9 @@ const V8C1: Site[] = [
     apres: t('mf.fourchetteDEstimation', { min: '2 CO', max: '3 CO' }),
   },
   {
-    site: 'interludeFlow.ts — MALADRESSE d’Activité (jumeau de `cf.oups`, V8c₀)',
-    avant: `${HEROS3} — MALADRESSE (${99}) !`,
-    apres: t('if.fumble', { name: HEROS3, roll: String(99) }),
-  },
-  {
     site: 'interludeFlow.ts — libellé d’Activité composé (la fabrique remplace le gabarit inline)',
     avant: `${ACTIVITE} — ${OBJET}`,
     apres: stepDetail(dataLabel(ACTIVITE), dataLabel(OBJET)),
-  },
-  {
-    site: 'merchantFlow.ts — recherche active (sujet + détail par `stepDetail`)',
-    avant: `${HEROS3} — recherche active : une journée aux marchés porte ses fruits (Disponibilité +10 %).`,
-    apres: stepDetail(dataLabel(HEROS3), t('mf.rechercheReussie')),
   },
 ];
 
@@ -262,7 +246,7 @@ const V8C1: Site[] = [
  * porté par l'appelant, pluriels multiples dans UNE phrase, fragments optionnels concaténés, unités
  * accolées, ponctuation typographique (≤, −, ÷, —, …), et les compositions à DEUX clés. */
 
-const MALADIE = 'Peste noire', BETE = 'Cheval de trait', NAVIRE = 'La Sirène';
+const MALADIE = 'Peste noire', BETE = 'Cheval de trait';
 
 const V8C2: Site[] = [
   {
@@ -286,11 +270,6 @@ const V8C2: Site[] = [
     apres: t('step.sujetPrecision', { sujet: 'Fièvre', precision: MALADIE }),
   },
   {
-    site: 'combatEffects.ts — ajustement du navire (fragments joints par l’appelant)',
-    avant: `Ajustement du navire : ${['nom « La Sirène »', 'sabotage 2 DR'].join(', ')}.`,
-    apres: t('eff.navireModifie', { parts: [t('eff.navireNom', { label: NAVIRE }), t('eff.navireSabotage', { n: 2 })].join(', ') }),
-  },
-  {
     site: 'combatEffects.ts — protection magique contre l’exposition (fragment de 2ᵉ clé)',
     avant: `${HEROS3} ignore ${'le froid et les intempéries'} (protection magique).`,
     apres: t('eff.meteoConjuree', { name: HEROS3, what: t('eff.protectionDuFroid') }),
@@ -301,22 +280,11 @@ const V8C2: Site[] = [
     apres: stepDetail(t('eff.recolte'), dataLabel(BETE)),
   },
   {
-    site: 'testsDeScene.ts — la porte tient (DEUX pluriels dans la même phrase)',
-    avant: `${'Porte de chêne'} : ${3} dégât${'s'}, reste ${1} Blessure${''}.`,
-    apres: t('store.doorHolds', { label: 'Porte de chêne', n: 3, s: 's', left: 1, sB: '' }),
-  },
-  {
     site: 'travelFlow.ts — départ (allure optionnelle, minuscules du LABEL de donnée)',
     avant: `— En route vers ${'Altdorf'} (${42} km, ${'à pied'}${`, ${'petit galop'}`}) —`,
     apres: redigerLEntree(entreeDeJalon({
       flux: 'voyage', moment: 'depart', vers: { id: 'altdorf', nom: 'Altdorf' }, distance: { valeur: 42, unite: 'km' }, moyen: { mode: 'pied', allure: 'galop' },
     }))!,
-  },
-  {
-    // L'apostrophe de « à l'étape » est DROITE au site (U+0027) : le catalogue la reprend telle quelle.
-    site: 'travelFlow.ts — soin de monture à l’étape (cavalier + issue en 2ᵉ clé)',
-    avant: `${BETE}${` (${HEROS3})`} est ${'soignée'} à l'étape.`,
-    apres: t('tf.montureSoignee', { mount: BETE, owner: HEROS3, soin: t('tf.montureGuerie') }),
   },
   {
     site: 'riverVoyageFlow.ts — vent du jour (force lue à la DONNÉE + direction en 2ᵉ clé)',
@@ -328,32 +296,14 @@ const V8C2: Site[] = [
 /* ── V8c₃ : les cinq fichiers de la tranche 3 rendus au catalogue (invariant ZÉRO) ────────────────
  * `seaVoyageFlow` (`sv.*`), `engine/healing` (`heal.*`), `engine/rest` (`rest.*`), `noyau/restFlow`
  * (`rf.*`), `noyau/shipCrew` (`crew.*`), plus `engine/trauma` (`tra.*`, ramené à son seul id de type).
- * Trois oracles portent le TEXTE CORRIGÉ, pas le texte d'avant : la LOCALISATION d'impact, la MALADIE
- * citée et l'ASPECT du vent étaient rendus en ID brut (« la déchirure (jambeG) », « la durée de
- * « peste-noire » », « vent arriere ») — la parité avec un bug n'est pas un abri (précédent V8c₂). */
+ * Deux oracles portent le TEXTE CORRIGÉ, pas le texte d'avant : la MALADIE citée et l'ASPECT du vent
+ * étaient rendus en ID brut (« la durée de « peste-noire » », « vent arriere ») — la parité avec un bug n'est pas un abri (précédent V8c₂). */
 
 const V8C3: Site[] = [
-  {
-    // CORRIGÉ : `${t.location}` rendait l'id d'impact. La localisation vient de `locationLabel`.
-    site: 'trauma.ts — déchirure en rémission partielle (LOCALISATION lue au catalogue, U+2212)',
-    avant: 'la déchirure (Jambe gauche) entre en rémission partielle (−10).',
-    apres: t('tra.tornRemission', { loc: locationLabel('jambeG') }),
-  },
   {
     site: 'trauma.ts — LIBELLÉ de la séquelle de fracture (porté par le Combattant, vu en fiche)',
     avant: 'Fracture mal ressoudée (Tête)',
     apres: t('tra.fractureSequelaLabel', { loc: locationLabel('tete') }),
-  },
-  {
-    // La FORME DU CORPS traverse jusqu'ici : une jument opérée ne parle pas de « bras droit ».
-    site: 'trauma.ts — chirurgie réussie (localisation par FORME DE CORPS)',
-    avant: `${HEROS3} : ${'Fracture (Majeure)'} (Membre antérieur droit) réparée par chirurgie.`,
-    apres: t('tra.surgeryDone', { name: HEROS3, label: 'Fracture (Majeure)', loc: locationLabel('brasD', 'quadrupede') }),
-  },
-  {
-    site: 'trauma.ts — diagnostic de déchirure (localisation + jours restants)',
-    avant: `${HEROS3} : la Guérison diagnostique la déchirure (Jambe droite) — ${12} jour(s) avant de pouvoir réutiliser ce membre.`,
-    apres: t('tra.tornDiagnosed', { name: HEROS3, loc: locationLabel('jambeD'), days: 12 }),
   },
   {
     site: 'rest.ts — aucune maladie à soulager (DEUX fragments optionnels enchaînés)',
@@ -376,11 +326,6 @@ const V8C3: Site[] = [
     avant: `Changement de cap (dérive ${'bâbord'}) : ${RANGEE_DE_CAP}`,
     apres: redigerLEntree(entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'changementDeCap', cote: 'babord', rangee: dataLabel(RANGEE_DE_CAP) }))!,
   },
-  {
-    site: 'voyageCadence.ts — résumé DR d’un Test d’équipage (signe + issue en 2ᵉ clé)',
-    avant: `${'Rude épreuve'} : DR ${`+${2}`} → ${'succès'}.`,
-    apres: t('sv.crewTestSummary', { label: 'Rude épreuve', dr: `+${2}`, issue: t('sv.success') }),
-  },
 ];
 
 /* ── V8c₄ : les douze fichiers de la LONGUE TRAÎNE rendus au catalogue (invariant ZÉRO) ─────────
@@ -392,24 +337,12 @@ const V8C3: Site[] = [
  * étaient rendues en ID brut (« Critique navire (greement) », « carrière → chasseur-de-primes ») —
  * la parité avec un bug n'est pas un abri (précédent V8c₂/V8c₃). */
 
-const BETE4 = 'Jument de trait';
 
 const V8C4: Site[] = [
   {
     site: 'provisions.ts — dépérissement de Faim (U+2212)',
     avant: `${HEROS3} dépérit : −10 à toutes les autres Caractéristiques.`,
     apres: t('prov.wasting', { name: HEROS3 }),
-  },
-  {
-    // La Compétence lancée est lue dans `skills.json`.
-    site: 'provisions.ts — libellé du Test de Faim (Compétence lue à la donnée, malus OPTIONNEL, U+2212)',
-    avant: `Faim : Test de Résistance${` (−${20})`}`,
-    apres: t('prov.testLabel', { kind: t('prov.faim'), skill: refLabel('skills', { id: 'resistance' }), malus: t('prov.fragTestMalus', { n: 20 }) }),
-  },
-  {
-    site: 'provisions.ts — le MÊME gabarit sert la Soif (une phrase, deux Tests)',
-    avant: 'Soif : Test de Résistance',
-    apres: t('prov.testLabel', { kind: t('prov.soif'), skill: refLabel('skills', { id: 'resistance' }), malus: '' }),
   },
   {
     // DIVERGENCE PAR LIVRE PRÉSERVÉE : la barque fluviale a des « rames » (MSRC 7 l.56), le navire
@@ -429,19 +362,9 @@ const V8C4: Site[] = [
     apres: t('suff.holding', { name: HEROS3, s: 18 }),
   },
   {
-    site: 'mountTravel.ts — Test d’effondrement d’une monture (Compétence lue à `skills.json`)',
-    avant: `Résistance (${BETE4}, effondrement)`,
-    apres: t('mt.testCollapseOf', { skill: refLabel('skills', { id: 'resistance' }), mount: BETE4 }),
-  },
-  {
     site: 'spellRangeFormat.ts — cible en ZdE (l’ÉTENDUE est un fragment, rayon/diamètre)',
     avant: `ZdE ${'rayon'} ${6} mètres`,
     apres: t('spellFmt.area', { span: t('spellFmt.spanRadius'), n: 6 }),
-  },
-  {
-    site: 'seaActivities.ts — Planque de Cartographie (≤ typographique, monnaie formatée)',
-    avant: `${HEROS3} — Planque : ${'12 CO'} cachés sur la carte — retrait libre, découverte sur ≤ 50.`,
-    apres: t('sact.stash', { name: HEROS3, money: '12 CO' }),
   },
   {
     site: 'portFlow.ts — cale surchargée (pourcentage, palier et deux malus signés)',
@@ -488,11 +411,6 @@ const V8C5: Site[] = [
     apres: trappingRefLabel({ id: 'costume-de-cour', qualityChoice: 'haute' }),
   },
   {
-    site: 'social.ts — modificateur de Statut en mendicité (LDB 08 l.63)',
-    avant: `Statut (${'mendicité '}${'Bronze<Argent'}) ${'+'}${10}`,
-    apres: t('social.statusMod', { beg: t('social.fragBegging'), side: 'Bronze<Argent', mod: '+10' }),
-  },
-  {
     site: 'traits/dispatch.ts — squelette d’argument d’un Trait (fonction de PRODUCTION)',
     avant: '(Indice) (Type de dégâts) (Portée)',
     apres: traitArgSkeleton({ indice: { label: 'Indice' }, specsSource: 'damageTypes', range: true })!,
@@ -502,16 +420,6 @@ const V8C5: Site[] = [
     site: 'travel.ts — libellé du Test de marche forcée (Compétence lue à la donnée)',
     avant: 'marche forcée : Test de Résistance',
     apres: t('trv.forcedMarchLabel', { skill: refLabel('skills', { id: 'resistance' }) }),
-  },
-  {
-    site: 'rollFlowFactory.ts — relance OFFERTE (repli sur « Bénédiction de Chance »)',
-    avant: `${HEROS5} relance sans dépenser de Chance (${'Bénédiction de Chance'}).`,
-    apres: t('roll.freeReroll', { name: HEROS5, src: t('roll.blessingFallback') }),
-  },
-  {
-    site: 'shipManeuver.ts — manœuvre ratée sans barreur nommé (repli « L’équipage »)',
-    avant: `${"L'équipage"} rate la manœuvre de ${'La Mouette'} (DR ${-2}) — le cap tient.`,
-    apres: t('shipManv.failLine', { helmsman: t('shipManv.crewFallback'), ship: 'La Mouette', dr: -2 }),
   },
   {
     site: 'hote/document.ts — la coque coule corps et biens (MDG 13 l.674)',
@@ -527,11 +435,6 @@ const V8C5: Site[] = [
       test: t('step.sujetPrecision', { sujet: refLabel('skills', { id: 'natation' }), precision: libelleDeDifficulte('complexe', '4e') }),
       issue: t('wreck.issueDrowns'),
     }),
-  },
-  {
-    site: 'summonFlow.ts — invocation HOSTILE (le tag est un fragment)',
-    avant: `${HEROS5} invoque ${2} × ${'Démon'}${' — hostile, hors de son contrôle !'}.`,
-    apres: t('summon.summons', { name: HEROS5, n: 2, label: 'Démon', tag: t('summon.fragHostile') }),
   },
   {
     site: 'advancement.ts — refus d’Augmentation faute de PX (remonte par `refus.progressionRefusee`)',
@@ -570,13 +473,13 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
   it('le recensement couvre les TROIS lots — un site migré s’y ajoute', () => {
     expect(SEQUENCE.length, 'les 8 positions de séquence migrées (V8b)').toBe(8);
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
-    expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(5);
-    expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(9);
-    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(11);
-    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(9);
-    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(12);
-    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(15);
-    expect(TOUS.length).toBe(78);
+    expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(4);
+    expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse)').toBe(7);
+    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(8);
+    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(5);
+    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(8);
+    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(11);
+    expect(TOUS.length).toBe(60);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

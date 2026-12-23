@@ -1054,8 +1054,8 @@ de face, de trois-quarts et de dessus, dans une `planche.png`. `npm run personna
 chaque kit deux fois aux mêmes octets et mesure ses pièces (nœuds, repère, budget, coques closes, jour ; les gardes
 communes aux kits d'escalier et de toit vivent dans `banc_des_kits.py`, la double construction et les coques closes aussi aux véhicules sans ponts),
 reconstruit chaque kit dont une entrée a changé, compare chaque manifeste au publié, exige un kit pour chaque
-`arete--*` publié et un modèle pour chaque famille qu'une apparence porte. Les pièces qu'il exige sont celles de `PIECES_D_ARETE`, lues
-du noyau par `arete/pieces.mjs`.
+`arete--*` publié et un modèle pour chaque famille qu'une apparence porte. Les pièces qu'il exige sont celles de `PIECES_D_ARETE`, et le `LONGUEUR` de
+chaque kit la longueur d'un pan, `LONGUEUR_DE_PAN_M`, toutes deux lues du noyau par `arete/pieces.mjs`.
 Regarder le kit dans Godot comme tout modèle sans base (chapitre 7) : l'atelier en montre chaque pièce par
 l'échantillon « Mur et ouverture », et la capture `cadrages` le montre posé dans une scène, au regard d'un joueur.
 Une illustration de façade se compare à cette capture, jamais à une pièce seule. Recettes Godot des arêtes

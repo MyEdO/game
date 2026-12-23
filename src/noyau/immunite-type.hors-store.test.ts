@@ -15,14 +15,15 @@ import { applyCast } from './combatFlow';
 import { applyZoneCrossings } from './combatPlacement';
 import { crossZones, zonesRoundTick, type BattleZone } from './monde/zones';
 import type { Pt } from './monde/path';
-import { avanceEtapeCascade, draineEtLit } from './cascade.testkit';
+import { draineCascade, avanceEtapeCascade, draineEtLit } from './cascade.testkit';
 import { ev, prolonger } from './combatLog';
 import { createHero } from '../engine/character';
 import { hasCondition, COND, poserLEtat } from '../engine/conditions';
 import { catalogueDuBanc } from './banc.testkit';
 import { LIVRE_DU_SOUFFLE, SOUFFLE_DE_FIXTURE, TRAIT_DU_SOUFFLE, TYPES_DE_SOUFFLE } from './betesDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { immunityTypes } from '../engine/traits/dispatch';
+import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { evaluateMissile, type CastResult } from '../engine/magic';
@@ -31,6 +32,7 @@ import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { drFixe } from '../engine/tests.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 
 type Sort = EntreeDuDataset<'spells'>;
 const SOURCE = { book: 'livre-de-test', page: 1 };
@@ -108,7 +110,7 @@ const lance: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isC
 /** Le Projectile `spell` par le chemin du jeu (`applyCast` en Projectile), ses étapes de dé jouées. */
 function projeter(H: Combatant, E: Combatant, spell: Sort): string[] {
   applyCast(banc.getState, banc.setState, H, [E], spell, evaluateMissile(H, E, spell, lance), true);
-  return draineEtLit(banc.getState);
+  return draineEtLit(banc.getState, texteRedige);
 }
 
 describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
@@ -155,6 +157,37 @@ describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
   });
 });
 
+describe('Immunité (Froid) — le bestiaire et les Sorts livrés (EERC 077 l.17 ; LDB 85 l.174, l.324)', () => {
+  beforeEach(ouvrir);
+  const livre = <E>(e: E | undefined): E => { if (!e) throw new Error('entrée absente'); return e; };
+
+  it.each(['engelure', 'mistral-de-la-stratosphere'])('%s n’ôte rien au mourngul, et blesse qui n’a que l’Immunité (Feu)', (id) => {
+    const perdues = (traits: Combatant['traits']): number => {
+      banc.getState().ensemencerLeTirage(2);
+      const { H, E } = setup();
+      E.traits = traits;
+      const avant = E.wounds.current;
+      applyCast(banc.getState, banc.setState, H, [E], livre(entreeDe('spells', id, catalogueDuBanc())), lance, false);
+      draineCascade(banc.getState);
+      return avant - vivant(E.id).wounds.current;
+    };
+    expect(perdues([...livre(entreeDe('creatures', 'mourngul', catalogueDuBanc())).traits].filter((x) => x.id === 'immunite') as Combatant['traits'])).toBe(0);
+    ouvrir();
+    expect(perdues([{ id: 'immunite', arg: 'feu' }])).toBeGreaterThan(0);
+  });
+
+  it('Force du givre accorde l’Immunité (Froid) (PDTC 35 l.41)', () => {
+    const { H } = setup();
+    applyCast(banc.getState, banc.setState, H, [H], livre(entreeDe('spells', 'force-du-givre', catalogueDuBanc())), lance, false);
+    draineCascade(banc.getState);
+    expect(immunityTypes(vivant(H.id).traits, catalogueDuBanc())).toEqual(['froid']);
+  });
+
+  it('le Souffle (Froid) porte le Type que cette Immunité ignore', () => {
+    expect(entreeDe('breathTypes', 'froid', catalogueDuBanc())?.typeDeDegats).toEqual({ id: 'froid' });
+  });
+});
+
 describe('Immunité (Magie flamboyante) — Domaine du Feu (ZI 08 l.28)', () => {
   beforeEach(ouvrir);
 
@@ -179,11 +212,11 @@ describe('Immunité (Magie flamboyante) — Domaine du Feu (ZI 08 l.28)', () => 
 });
 
 /** La zone que pose le Sort `s` (son op `zone`, lanceur, copiée comme `placeZoneFromOp`), sur `tiles`,
- *  sourcée comme `placeSpellZone` la source. */
+ *  sourcée comme `placeSpellZone` la source, au Domaine du Sort. */
 function zoneDuSort(s: Sort, tiles: Pt[]): BattleZone {
   const op = structuredClone(spellOps(s.effects, 'caster').find((o) => o.op === 'zone')); // #2097
   if (op?.op !== 'zone') throw new Error(`${s.id} : pas d'op zone`);
-  return { label: s.label, tiles, rounds: 3, onCross: op.onCross, perRound: op.perRound, source: { kind: 'sort', id: s.id } };
+  return { label: s.label, tiles, rounds: 3, onCross: op.onCross, perRound: op.perRound, source: { kind: 'sort', id: s.id }, domainId: structuredClone(s.domainId) };
 }
 
 /** Le combattant `id` sur `pos`, porteur de `traits`. */
@@ -230,7 +263,7 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     banc.getState().battle!.zones = [{ ...zoneDuSort(MUR_DU_FEU, [case_]), crossTest: { characteristic: 'agilite', difficulty: 'difficile', label: MUR_DU_FEU.label } }];
     const avant = E.wounds.current;
     applyZoneCrossings(banc.getState, banc.setState, vivant(E.id), [case_]);
-    draineEtLit(banc.getState);
+    draineCascade(banc.getState);
     expect(vivant(E.id).wounds.current).toBe(avant);
     expect(hasCondition(vivant(E.id), COND.enFlammes)).toBe(false);
   });
@@ -242,7 +275,7 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     const case_ = { x: 12, y: 10 };
     banc.getState().battle!.zones = [{ ...zoneDuSort(MUR_DU_FEU, [case_]), crossTest: { characteristic: 'agilite', difficulty: 'difficile', label: MUR_DU_FEU.label } }];
     applyZoneCrossings(banc.getState, banc.setState, vivant(E.id), [case_]);
-    draineEtLit(banc.getState);
+    draineCascade(banc.getState);
     expect(hasCondition(vivant(E.id), COND.enFlammes)).toBe(true);
   });
 });

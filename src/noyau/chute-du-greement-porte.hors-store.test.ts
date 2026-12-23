@@ -7,11 +7,10 @@ import { draineCascade } from './cascade.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import { bandeTriggeredTest } from './combat/triggeredTest';
-import { rollShipCritical } from '../engine/shipCritical';
+import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { SHIP_CRIT_SET, findFallTable } from '../data/shipCriticals';
 import { t } from '../i18n';
 import { hullShipSize } from '../engine/shipBuild';
-import { makeRNG } from '../engine/dice';
 import { hasCondition } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
 import { garanti } from '../lib/garanti';
@@ -21,7 +20,7 @@ import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -56,12 +55,12 @@ function coqueMoyenne(): Combatant {
 
 /** CE QUE LE JOUEUR LIT : une chute jouée COMBAT OUVERT va au journal de COMBAT
  *  (`combatLog.journaliser`, seule surface ouverte alors) ; hors combat, au journal d'exploration. */
-const lu = (): string[] => [...(get().battle?.log ?? []).map((e) => texteDe(e.entree)), ...get().journal.map((e) => texteDe(e))];
+const lu = (): string[] => [...(get().battle?.log ?? []).map((e) => texteRedige(e.entree)), ...get().journal.map((e) => texteRedige(e))];
 /** Les faits de chute du journal du combat puis de celui de la partie. LDB 15 l.80 ; MDG 13 l.684 */
 const chutesLues = () => faitsDe([...(get().battle?.log ?? []).map((e) => e.entree), ...get().journal]).flatMap((f) => (f.genre === 'chute' ? [f] : []));
 
 /** Le nœud RÉEL de « Mât brisé » (MDG 13 l.718) — jamais un littéral. */
-const noeudMatBrise = () => rollShipCritical('greement', makeRNG(1), 10, SHIP_CRIT_SET).crewHit!.test!;
+const noeudMatBrise = () => lireCritiqueDeNavire('greement', 10, SHIP_CRIT_SET).crewHit!.test!;
 
 function aBord(party: Combatant[], coque: Combatant): void {
   banc.setState({

@@ -80,7 +80,7 @@ const LIVRE = {
     },
     {
       type: 'activities', id: CONSTRUCTION, label: 'Construction de fixture', contexts: ['interlude'], source, temps: { activites: 1 },
-      flow: { kind: 'effet', effet: { type: 'givePossession', nature: 'navire', navires: [BARQUE, ESQUIF], auLieu: true, fretEnRabais: { fret: { id: BOIS }, parUnite: { gold: 2 } } } },
+      flow: { kind: 'effet', effet: { type: 'givePossession', nature: 'navire', parmi: [{ id: BARQUE, type: 'vehicle' }, { id: ESQUIF, type: 'vehicle' }], auLieu: true, fretEnRabais: { fret: { id: BOIS }, parUnite: { gold: 2 } } } },
       when: ici(CHANTIER), refus: { texte: 'Fixture : sans chantier.' },
     },
     {

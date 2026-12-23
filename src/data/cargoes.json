@@ -3,6 +3,7 @@
     "id": "cereales",
     "type": "cargoes",
     "label": "Céréales",
+    "icon": "marchand/grain",
     "voie": "mer",
     "aliment": true,
     "price": {
@@ -21,6 +22,7 @@
     "id": "armes",
     "type": "cargoes",
     "label": "Armes",
+    "icon": "objet/arme",
     "voie": "mer",
     "price": {
       "printemps": 6,
@@ -38,6 +40,7 @@
     "id": "produits-de-luxe-mer",
     "type": "cargoes",
     "label": "Produits de luxe",
+    "icon": "scenario/tresor",
     "voie": "mer",
     "price": {
       "printemps": 25,
@@ -55,6 +58,7 @@
     "id": "metaux",
     "type": "cargoes",
     "label": "Métaux",
+    "icon": "navigation/atelier",
     "voie": "mer",
     "price": {
       "printemps": 4,
@@ -72,6 +76,7 @@
     "id": "bois-mer",
     "type": "cargoes",
     "label": "Bois",
+    "icon": "voyage/reparer",
     "voie": "mer",
     "price": {
       "printemps": 1.5,
@@ -89,7 +94,10 @@
     "id": "vin",
     "type": "cargoes",
     "label": "Vin",
+    "icon": "objet/tonneau",
     "voie": "mer",
+    "etanche": true,
+    "maison": "Les livres ne nomment aucune cargaison étanche (MDG 13 l.672 ; MSRC 7 l.105) : un liquide voyage en tonneau fermé, que l’eau ne gâte pas.",
     "price": {
       "dice": {
         "n": 3,
@@ -106,6 +114,7 @@
     "id": "laine-mer",
     "type": "cargoes",
     "label": "Laine",
+    "icon": "marchand/ballot",
     "voie": "mer",
     "price": {
       "printemps": 0.5,
@@ -123,6 +132,7 @@
     "id": "sel",
     "type": "cargoes",
     "label": "Sel",
+    "icon": "objet/sac",
     "voie": "mer",
     "price": {
       "printemps": 2,
@@ -140,7 +150,10 @@
     "id": "huile",
     "type": "cargoes",
     "label": "Huile",
+    "icon": "objet/pot",
     "voie": "mer",
+    "etanche": true,
+    "maison": "Les livres ne nomment aucune cargaison étanche (MDG 13 l.672 ; MSRC 7 l.105) : un liquide voyage en tonneau fermé, que l’eau ne gâte pas.",
     "price": {
       "printemps": 3,
       "ete": 2,
@@ -157,6 +170,7 @@
     "id": "poisson-sale",
     "type": "cargoes",
     "label": "Poisson salé",
+    "icon": "objet/consommable",
     "voie": "mer",
     "aliment": true,
     "price": {
@@ -175,6 +189,7 @@
     "id": "pieces-detachees-de-navire",
     "type": "cargoes",
     "label": "Pièces détachées de navire",
+    "icon": "voyage/ancre",
     "voie": "mer",
     "shipParts": true,
     "price": {
@@ -220,6 +235,7 @@
     "id": "vivres",
     "type": "cargoes",
     "label": "Vivres",
+    "icon": "marchand/grain",
     "voie": "terre",
     "aliment": true,
     "price": {
@@ -238,6 +254,7 @@
     "id": "armement",
     "type": "cargoes",
     "label": "Armement",
+    "icon": "objet/arme",
     "voie": "terre",
     "price": {
       "printemps": 12,
@@ -255,6 +272,7 @@
     "id": "produits-de-luxe-terre",
     "type": "cargoes",
     "label": "Produits de luxe",
+    "icon": "scenario/tresor",
     "voie": "terre",
     "price": {
       "printemps": 50,
@@ -272,6 +290,7 @@
     "id": "metal",
     "type": "cargoes",
     "label": "Métal",
+    "icon": "navigation/atelier",
     "voie": "terre",
     "price": {
       "printemps": 8,
@@ -289,6 +308,7 @@
     "id": "bois-terre",
     "type": "cargoes",
     "label": "Bois",
+    "icon": "voyage/reparer",
     "voie": "terre",
     "price": {
       "printemps": 3,
@@ -324,7 +344,10 @@
     "id": "vin-eau-de-vie",
     "type": "cargoes",
     "label": "Vin/Eau-de-vie",
+    "icon": "objet/tonneau",
     "voie": "terre",
+    "etanche": true,
+    "maison": "Les livres ne nomment aucune cargaison étanche (MDG 13 l.672 ; MSRC 7 l.105) : un liquide voyage en tonneau fermé, que l’eau ne gâte pas.",
     "wine": true,
     "price": {
       "printemps": 3,
@@ -342,6 +365,7 @@
     "id": "laine-terre",
     "type": "cargoes",
     "label": "Laine",
+    "icon": "marchand/ballot",
     "voie": "terre",
     "price": {
       "printemps": 1,

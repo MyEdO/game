@@ -1,0 +1,72 @@
+/**
+ * Les articles vendus : l'entrée de catalogue d'une clé d'article (`refKey`), objet ou unité, lue par l'étal
+ * (`noyau/merchantFlow.ts`) et par la commande d'interlude (`orderCatalog`, `engine/activities.ts`).
+ */
+import type { TrappingData } from '../data/schemas/trappings.types';
+import type { QualityRef } from '../data/schemas/grammaire/reference';
+import type { UniteAchetable } from '../data/schemas/merchants.types';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { t } from '../i18n';
+import { parseRefKey, refKey } from './careerSlots';
+import { isTradable } from './disponibilite';
+import { prixDeFicheDeLObjet } from './items';
+import type { Money } from './money';
+import type { Availability } from './types';
+
+/** Ligne de catalogue GÉNÉRALISÉE (#619 Lot A) — trapping OU UNITÉ vendue par archétype (`unitKinds`,
+ *  véhicule `vehicles.json` / créature-monture `creatures.json`, facette `purchase`).
+ *  SOURCE UNIQUE du triplet label/prix/Disponibilité, réutilisée par le STOCK (`computeFreshStockLines`),
+ *  le PAIEMENT (`payerLesAchats`) et la COMMANDE (`orderCatalog`) — jamais un lookup de prix dupliqué par site.
+ *  `unit` absent = trapping ordinaire (achat → objet de sac) ; présent = achat → POSSESSION (`kind`/id du catalogue). */
+export interface CatalogEntry {
+  label: string;
+  price: Partial<Money> | null;
+  availability: Availability | null;
+  qualities?: QualityRef[];
+  unit?: UniteVendue;
+}
+
+/** Unité vendue : sa catégorie ACHETABLE (`unitKinds`), son id de catalogue, et `jeune`, une bête qui n'est pas mature.
+ *  ADE3 69 l.13 */
+export interface UniteVendue { kind: UniteAchetable; id: string; jeune?: true }
+
+/** La spécialisation de la clé d'article d'une bête jeune (`refKey`), vendue au prix `purchase.jeune`. ADE3 69 l.13 */
+const JEUNE = 'jeune';
+
+/** La clé d'article de l'unité `u`. */
+export const cleDeLUnite = (u: UniteVendue): string => refKey(u.id, u.jeune ? JEUNE : undefined);
+
+/** L'entrée de catalogue de l'article `cle` (`refKey`) : un objet, à sa spécialisation et au prix qu'elle lui fixe
+ *  (`sujetDeLObjet`), ou une unité, une bête jeune à son prix propre. CRB 097 l.15-17 ; ADE3 69 l.13 */
+export function catalogEntryOf(cle: string, cat: Catalogue = catalogueDuProcessus()): CatalogEntry | undefined {
+  const { id, spec } = parseRefKey(cle);
+  // La donnée porte AUSSI les marques du livre hors des 4 classes (`'ND'`) : `isTradable` est la SEULE
+  // conversion vers la classe jouable — jamais un `as Availability` qui ferait passer une marque pour
+  // une classe. Non-classe → `null` : le stock l'exclut (sauf `curated`), le commerce la refuse.
+  const classOf = (av: unknown): Availability | null => (isTradable(av) ? av : null);
+  // Même couture pour le PRIX : la colonne Prix porte aussi une marque (`'ND'`, LDB 62 l.28/l.31,
+  // LDB 68 l.11) — elle n'est pas un montant, donc elle n'entre pas dans une ligne de commerce.
+  const moneyOf = (p: TrappingData['price']): CatalogEntry['price'] => (typeof p === 'object' ? p : null);
+  const fiche = entreeDe('trappings', id, cat);
+  if (fiche) {
+    return { label: spec ? refLabel('trappings', { id, spec }, undefined, cat) : fiche.label, price: moneyOf(prixDeFicheDeLObjet({ spec }, fiche, cat)), availability: classOf(fiche.availability), qualities: fiche.qualities };
+  }
+  const veh = entreeDe('vehicles', id, cat);
+  if (veh?.purchase && !veh.ship) return { label: veh.label, price: veh.purchase.price, availability: classOf(veh.purchase.availability), unit: { kind: 'vehicule-terrestre', id } };
+  const cre = entreeDe('creatures', id, cat);
+  const achat = cre?.purchase;
+  if (cre && achat?.jeune && spec === JEUNE) return { label: t('article.jeune', { nom: cre.label }), price: achat.jeune.price, availability: classOf(achat.availability), unit: { kind: 'bete', id, jeune: true } };
+  if (cre && achat && !spec) return { label: cre.label, price: achat.price, availability: classOf(achat.availability), unit: { kind: 'bete', id } };
+  return undefined;
+}
+
+/** Les clés d'article vendues pour UNE catégorie d'unité (#619 Lot A) — DÉRIVÉS du dataset (`purchase`
+ *  chiffré), jamais une liste en dur : une monture/un véhicule neuf à facette `purchase` apparaît
+ *  AUTOMATIQUEMENT chez tout archétype portant sa catégorie. SOURCE UNIQUE de cette dérivation. */
+export function unitIdsOfKind(kind: UniteAchetable, cat: Catalogue): string[] {
+  if (kind === 'bete') return collectionDuCatalogue('creatures', cat).filter((c) => c.purchase).flatMap((c) => [c.id, ...(c.purchase?.jeune ? [refKey(c.id, JEUNE)] : [])]);
+  // `vehicule-terrestre` = sans coque (`!v.ship`, #748).
+  return collectionDuCatalogue('vehicles', cat).filter((v) => v.purchase && !v.ship).map((v) => v.id);
+}

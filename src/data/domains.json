@@ -1123,7 +1123,20 @@
       "id": "sort-de-dhar"
     },
     "wind": "Dhar",
-    "desc": "*Dhar*, connu généralement sous le nom de Magie noire, est une méthode bien plus dangereuse pour lancer des Sorts en utilisant plusieurs Vents. Elle n'est généralement pratiquée que par les enchanteurs maléfiques, les nécromanciens, et par de puissantes sorcières, car elle offre une source séduisante de puissance brute, mais souillée de terribles effets secondaires.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-magie-noire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "59cf305a3bf915c9"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 44
@@ -1141,7 +1154,20 @@
       "id": "poison"
     },
     "dark": true,
-    "desc": "La Nécromancie est un antique art magique qui cherche à maîtriser la mort et à obtenir la vie éternelle, en utilisant le plus souvent des corps en décomposition. Considérée comme la forme la plus infecte de la Magie, une pure hérésie, l'étude de ses secrets n'est jamais prise à la légère, car l'horreur que représentent la mort et les morts-vivants ne doit jamais être sous-estimée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-necromancie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "81c1d85d1e38d108"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 256
@@ -1163,7 +1189,20 @@
     "grantGroups": [
       "demonologue"
     ],
-    "desc": "Le Domaine de Démonologie, dont l'usage est proscrit, s'intéresse à l'invocation, au lien et au contrôle des démons, et ce dans le but de rendre plus puissant le lanceur du Sort. Son utilisation est extrêmement dangereuse, entraînant le plus souvent la soumission de l'âme du démonologue aux Puissances de la Ruine, donnant ainsi naissance à un nouveau Sorcier du Chaos.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-demonologie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4fc7b9a2460046c1"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 256
@@ -1181,7 +1220,20 @@
     "arcane": {
       "id": "poison"
     },
-    "desc": "Les pratiquants de la Magie naturelle mènent généralement des vies discrètes, en marge des plus petites colonies humaines, au service des communautés locales. Tout comme ils vivent entre la civilisation et la nature sauvage, une grande partie de leur Magie concerne l'espace se trouvant entre le monde matériel et le royaume des esprits.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-la-magie-naturelle",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6d436ed3bb0d1e10"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 44
@@ -1393,7 +1445,7 @@
   {
     "id": "waaagh-mineure",
     "type": "domains",
-    "label": "Waaagh mineure",
+    "label": "Petite Waaagh !",
     "couleur": "#5aa02c",
     "rendu": {
       "id": "sort-de-la-bete"
@@ -1405,10 +1457,17 @@
       "peau-verte"
     ],
     "source": {
-      "book": "guide-frenchy",
-      "page": 449
+      "book": "empire-en-ruine",
+      "page": 140,
+      "note": "EER 079 l.69"
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; le vert des peaux-vertes et le rendu de la Bête, pour la force brute de la Waaagh."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; le vert des peaux-vertes et le rendu de la Bête, pour la force brute de la Waaagh.",
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 449
+      }
+    ]
   },
   {
     "id": "waaagh-majeure",

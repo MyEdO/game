@@ -8,7 +8,8 @@ import { emptyScene } from '../monde/scene';
 import { emptyWorldMap, type WorldMap } from '../worldMap';
 import { avertissementsDeLaSession, editer, ouvrirLEdition, projetEdite, type GesteDEdition, type SessionDEdition } from './session';
 import { MOTIFS_DES_OUTILS, outilDuDecor, type OutilDuDecor } from './pointeur';
-import type { ProjetDEdition } from '../sceneEditLecture';
+import { FORMULAIRES, porteurDeLaSel, type ProjetDEdition } from '../sceneEditLecture';
+import { FORET, bibliothequeAvecLesMilieux } from '../../engine/milieuxDeTest.testkit';
 import { NATURE_DES_MOTIFS, estDeNature, type IdDeMotif } from '../../data/schemas/motifs';
 import { hash32 } from '../../lib/hash';
 import { semerLaZone, type ZoneSemee } from '../decorDeCarte';
@@ -147,6 +148,22 @@ describe('la sélection, le glissé, l’inspecteur et le retrait du décor de l
     expect(places(apres)).toEqual(places(avant));
     const dense = jouer(changee, { geste: 'valeur', porteur, chemin: ['densite'], valeur: 20 });
     expect([decor(dense)!.zones[0], crans(dense)]).toEqual([{ ...apres, densite: 20 }, crans(changee) + 1]);
+  });
+
+  it('le milieu d’une zone et celui du terrain nu s’écrivent avec leur provenance ; sans décor, la carte n’offre pas de terrain nu (MyEdO/game#7466)', () => {
+    const milieu = { id: FORET };
+    const provenanceDuMilieu = { maison: 'fixture' };
+    const zone = { sorte: 'etendue' as const, id: 'zone-0' };
+    const carte = { sorte: 'carte' as const, id: porteurDeLaSel(null, 'carte', 'bourg')!.id };
+    const poser = (porteur: typeof zone | typeof carte, decor: string[] = []): GesteDEdition[] => [
+      { geste: 'valeur', porteur, chemin: [...decor, 'provenanceDuMilieu'], valeur: {} }, { geste: 'valeur', porteur, chemin: [...decor, 'provenanceDuMilieu', 'maison'], valeur: provenanceDuMilieu.maison },
+      { geste: 'valeur', porteur, chemin: [...decor, 'milieu'], valeur: milieu },
+    ];
+    const s = jouer(ouvrirLEdition(projetEdite(POSEE), { duDepot: false }, bibliothequeAvecLesMilieux()), { geste: 'document', document: 'carte' },
+      ...poser(carte, ['decor']), { geste: 'selectionner', porteur: zone }, ...poser(zone));
+    expect(decor(s)).toEqual({ ...decor(POSEE), milieu, provenanceDuMilieu, zones: [{ ...decor(POSEE)!.zones[0], milieu, provenanceDuMilieu }] });
+    const champs = (map: WorldMap) => FORMULAIRES.carte.champs(map, {} as never).map((c) => c.join('.'));
+    expect([champs(CARTE), champs(projetEdite(s).worldMap!)].map((c) => c.filter((x) => x.startsWith('decor')))).toEqual([[], ['decor.milieu', 'decor.provenanceDuMilieu']]);
   });
 
   it('supprimer retire l’élément sélectionné sur un cran ; le dernier retiré, la carte n’a plus de décor', () => {

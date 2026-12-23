@@ -11,7 +11,7 @@ import { stacks, syncDerivedConditions } from './conditions';
 import type { Combatant } from './types';
 import { deFixe, desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
+import { issueDeMarge } from './issueDeTest';
 
 const vide = catalogueDeTest({});
 const source = { book: 'livre-de-base', page: 188 };
@@ -62,7 +62,7 @@ describe('cureDisease — Amère catharsis (LDB 42)', () => {
     // Les deux Malaises PORTENT chacun leur État *Exténué* (LDB 20 l.188) : la réconciliation les pose.
     syncDerivedConditions(c, catalogue);
     expect(stacks(c, 'extenue', catalogue)).toBe(2);
-    applyOps(c, [{ op: 'cureDisease', count: 1, countPerSL: { every: 2, amount: 1 } }], { ...contexte, sl: 2 });
+    applyOps(c, [{ op: 'cureDisease', count: 1, countPerSL: { every: 2, amount: 1 } }], { ...contexte, issue: issueDeMarge(2) });
     expect(c.diseases).toHaveLength(0); // 1 + ⌊2/2⌋ = 2 purges
     expect(stacks(c, 'extenue', catalogue)).toBe(0); // malaise levé → Exténué rendu
   });
@@ -81,7 +81,7 @@ describe('reduceDiseaseDays — Bénédiction de Convalescence (LDB 41) + extens
     expect(c.diseases![0].minutesLeft).toBe(4 * MINUTES_PER_DAY);
     const log = applyOps(c, [{ op: 'reduceDiseaseDays', days: 1, oncePerDisease: true }], contexte); // 2e tentative : sans objet
     expect(c.diseases![0].minutesLeft).toBe(4 * MINUTES_PER_DAY);
-    expect(log.map((e) => texteDe(e)), 'une op sans objet ne produit rien').toEqual([]);
+    expect(log, 'une op sans objet ne produit rien').toEqual([]);
   });
   it('sans verrou (herbes « 1 dose/jour ») : reprise possible ; `disease` SCOPE la maladie ciblée', () => {
     const c = dummy({ diseases: [sick('infection-mineure', 5), sick('verole-du-tanneur', 9)] });
@@ -97,12 +97,12 @@ describe('reduceDiseaseDays — Bénédiction de Convalescence (LDB 41) + extens
     expect(reduced).toBeGreaterThanOrEqual(1);
     expect(reduced).toBeLessThanOrEqual(10);
   });
-  it("`daysPerSL` échelle sur `ctx.sl` (Gesundheit : « un jour par DR obtenu », MSRC 04 l.184-186)", () => {
+  it("`daysPerSL` échelle sur `ctx.issue` (Gesundheit : « un jour par DR obtenu », MSRC 04 l.184-186)", () => {
     const c = dummy({ diseases: [sick('blessure-purulente', 5)] });
-    applyOps(c, [{ op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } }], { ...contexte, sl: 3 });
+    applyOps(c, [{ op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } }], { ...contexte, issue: issueDeMarge(3) });
     expect(c.diseases![0].minutesLeft).toBe(2 * MINUTES_PER_DAY); // 5 − 3 DR
   });
-  it('`daysPerSL` sans `ctx.sl` (Test non joué) → aucune réduction', () => {
+  it('`daysPerSL` sans `ctx.issue` (Test non joué) → aucune réduction', () => {
     const c = dummy({ diseases: [sick('blessure-purulente', 5)] });
     applyOps(c, [{ op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } }], contexte);
     expect(c.diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY);
@@ -125,7 +125,7 @@ describe('preventInfection — Cautériser (LDB 47) & cureCriticalWound — Larm
         { label: 'Main/bras amputé (brasD)', location: 'brasD', ops: [{ op: 'maxWeaponHands', hands: 1 }] },
       ]),
     });
-    applyOps(c, [{ op: 'cureCriticalWound', count: 1, countPerSL: { every: 2, amount: 1 } }], { ...contexte, sl: 4 }); // 1 + 2 = 3 tentées
+    applyOps(c, [{ op: 'cureCriticalWound', count: 1, countPerSL: { every: 2, amount: 1 } }], { ...contexte, issue: issueDeMarge(4) }); // 1 + 2 = 3 tentées
     expect(c.traumas).toHaveLength(1); // l'amputation reste
     expect(c.traumas![0].label).toMatch(/amputé/);
     expect(c.criticalWounds).toBe(1); // 3 − 2 guéris
@@ -135,7 +135,7 @@ describe('preventInfection — Cautériser (LDB 47) & cureCriticalWound — Larm
     const c = dummy({ traumas: [{ uid: 't2', label: 'Main/bras amputé (brasD)', location: 'brasD' }] });
     expect(opSansObjet(c, { op: 'cureCriticalWound' }, contexte)).toEqual({ op: 'cureCriticalWound' });
     const log = applyOps(c, [{ op: 'cureCriticalWound' }], contexte);
-    expect(log.map((e) => texteDe(e))).toEqual([]);
+    expect(log).toEqual([]);
     expect(c.traumas).toHaveLength(1);
   });
 });

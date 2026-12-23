@@ -17,7 +17,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { CampaignDoc, CampaignVessel } from './etat';
 import type { Get, Set } from './flowTypes';
 import { conditionCtxDe, creditBourse } from './bourseFlow';
-import { dayIndex, semainesCompletes } from '../engine/clock';
+import { jaugesNeuves } from '../engine/jauges';
 import { exigerUnProjetJouable } from './validateScene';
 import { refusDeLancerLeCombat } from './combatEffects';
 import { humanizeRefus } from './codex/refus';
@@ -40,7 +40,7 @@ export interface ContenuDeScenario {
    *  de la scène (les Scènes de combat démarrent les rencontres de cette scène). */
   massBattle?: MassBattleSpec;
   /** Navire de campagne (MDG 13-15) posé au lancement, APRÈS le reset de scène (comme la bourse) ; son quai suit le lieu du groupe (`quaiDuGroupe`). */
-  vessel?: Omit<CampaignVessel, 'escale' | 'uid'>;
+  vessel?: Omit<CampaignVessel, 'escale' | 'uid' | 'jauges'>;
 }
 
 /** Le contenu construit, plus ce que le lancement règle : l'identité du document de projet lancé, la bourse du meneur, le combat direct et les semaines d'interlude ouvertes avant la
@@ -52,6 +52,8 @@ export interface LancementDeScenario extends ContenuDeScenario {
   bourse?: Money;
   combatDirect?: string;
   semainesDInterlude?: number;
+  /** Minute du jour où la partie s'ouvre (`lancerLaScene`). */
+  heure?: number;
 }
 
 /** Le lancement du projet `projet` joué par le groupe `party`, sa scène `entree` à l'entrée, sous l'identité
@@ -92,7 +94,7 @@ export function poserLeLancement(get: Get, l: LancementDeScenario): void {
   if (l.projet || l.extraScenes?.length || l.worldMap || l.narratif) {
     get().chargerLeProjet({ scenes, entryId: l.scene.id, worldMap: l.worldMap ?? null, narratif: l.narratif, projet: l.projet });
   }
-  else get().lancerLaScene(l.scene);
+  else get().lancerLaScene(l.scene, undefined, l.heure);
 }
 
 /** DÉMARRAGE du lancement posé : bourse, navire, combat direct, interlude, puis bataille de masse dont il est la
@@ -101,12 +103,12 @@ export function demarrerLeLancement(get: Get, set: Set, l: LancementDeScenario):
   // Bourse et navire APRÈS le reset que pose le chargement de la scène.
   const lead = get().party[0];
   if (l.bourse && lead) creditBourse(get, set, lead.id, l.bourse);
-  // Le Moral et les vivres de la cale partent du lancement. MDG 14 l.143, l.238
+  // Les jauges et les vivres de la cale partent du lancement. MDG 14 l.143, l.238
   const { gameTime: now, catalogue } = get();
   if (l.vessel) set({ vessel: {
     ...l.vessel,
     uid: get().forgerUnId('navire'),
-    morale: { ...l.vessel.morale, lastMoraleWeek: semainesCompletes(dayIndex(now), catalogue) },
+    jauges: jaugesNeuves('navire', now, catalogue),
     ...(l.vessel.provisions ? { provisions: l.vessel.provisions.map((lot) => ({ ...lot, entre: now })) } : {}),
     ...quaiDuGroupe(get(), l.vessel, conditionCtxDe(get()), catalogue),
   } });

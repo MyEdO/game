@@ -451,6 +451,22 @@ class Pieces:
 AXES = {"babord": Vector((1, 0, 0)), "tribord": Vector((-1, 0, 0)), "proue": Vector((0, -1, 0)), "poupe": Vector((0, 1, 0))}
 
 
+def loft(maille, sections, mat):
+    """Volume fermé par des sections [(y, [(x, z), …])] de même nombre de points, bouts fermés en éventail."""
+    sommets, rangs = [], []
+    for yy, pts in sections:
+        debut = len(sommets)
+        sommets.extend((x, yy, z) for x, z in pts)
+        rangs.append(list(range(debut, debut + len(pts))))
+    n = len(sections[0][1])
+    faces = [[a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]] for a, b in zip(rangs, rangs[1:]) for k in range(n)]
+    for rang, (yy, pts) in ((rangs[0], sections[0]), (rangs[-1], sections[-1])):
+        centre = len(sommets)
+        sommets.append((sum(x for x, _ in pts) / n, yy, sum(z for _, z in pts) / n))
+        faces.extend([[rang[k], rang[(k + 1) % n], centre] for k in range(n)])
+    maille.ajouter(sommets, faces, mat)
+
+
 def prisme(maille, sections, mat):
     """Volume fermé par des sections [(y, [(z bas, x de, x à), (z haut, x de, x à)])], bouts fermés."""
     sommets = []

@@ -1,10 +1,14 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
 import { fireTriggers, freeAttackSourcesOf, effectSourcesOf } from './triggeredEffects';
 import { flowHasFreeAttack } from '../engine/flowCore';
 import { hasCondition, stacks, COND, poserLEtat } from '../engine/conditions';
+import { effectiveChar } from '../engine/characteristics';
+import { creatureToCombatant } from './monde/spawn';
+import type { CreatureData } from '../data/schemas/creatures.types';
 import type { Combatant } from '../engine/types';
 import { type RNG } from '../engine/dice';
 import { deSelonLaPlage, desDuTest } from '../engine/dice.testkit';
@@ -69,7 +73,7 @@ describe('Dispatcher unique — Traits ET États réagissent au même Trigger, s
 
 describe('Horloge — un TRAIT et une MUTATION passent par le MÊME dispatcher, sans chemin par kind', () => {
   // Porteur unique de DEUX kinds : le Trait Désespoir (VDM 09 — Exténué `onWake`) et la Mutation
-  // Haine sporadique (EDOC 8 — re-ciblage `onDayStart`). Aucun des deux n'a de code dédié.
+  // Haine sporadique (EDOC 8 — re-ciblage `onHorloge`). Aucun des deux n'a de code dédié.
   const doubleporteur = (): Combatant => mk({ traits: [{ id: 'desespoir' }], mutations: [{ id: 'haine-sporadique' }] } as never);
 
   it('effectSourcesOf énumère `trait:desespoir` et `mutation:haine-sporadique` côte à côte', () => {
@@ -78,9 +82,9 @@ describe('Horloge — un TRAIT et une MUTATION passent par le MÊME dispatcher, 
     expect(keys).toContain('mutation:haine-sporadique');
   });
 
-  it('le MÊME appel `fireTriggers` sert les deux kinds — `onDayStart` la Mutation, `onWake` le Trait', () => {
+  it('le MÊME appel `fireTriggers` sert les deux kinds — `onHorloge` la Mutation, `onWake` le Trait', () => {
     const c = doubleporteur();
-    fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onDayStart', { rng: desDuTest });
+    fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onHorloge', { rng: desDuTest });
     expect((c.traits ?? []).filter((t) => t.id === 'haine')).toHaveLength(1); // effet de MUTATION (donnée)
     expect(hasCondition(c, COND.extenue)).toBe(false);                       // le Trait ne réagit pas à ce trigger
 
@@ -146,5 +150,57 @@ describe('Exposition aux Maladies — op générique exposeDisease (onHit, plus 
     const vic = mk();
     onHit(atk, vic, 0);
     expect(vic.diseaseExposure ?? []).toEqual([]);
+  });
+});
+
+describe.each(['4e', '5e'] as const)('Une infection à la touche, au cœur %s (LDB 85 l.187 ; CRB 115 l.146)', (coeur) => {
+  const INFECTION = 'infection-de-test';
+  const MORT = 'mort-de-test';
+  const catalogue = catalogueAvec({ 'traits.json': [
+    { id: MORT, type: 'traits', label: MORT, source: sourceDuCoeur('4e') },
+    { id: INFECTION, type: 'traits', label: INFECTION, source: sourceDuCoeur('4e'), variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e') }],
+      effects: [{ trigger: 'onHit', on: 'victime', flow: {
+        kind: 'si', condition: { kind: 'all', of: [{ kind: 'woundsDealt', op: '>', value: 0 }, { kind: 'not', of: { kind: 'has', who: 'target', what: 'trait', ref: { id: MORT } } }] },
+        alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'exposeDisease', disease: { id: 'blessure-purulente' } }] } },
+      } }] },
+  ] as never }, { regles: {}, coeur });
+  const contracte = (victime: Partial<Combatant>, woundsDealt: number) => {
+    const vic = mk(victime);
+    fireTriggers((() => ({ catalogue, battle: { combatants: [] } })) as never, mk({ traits: [{ id: INFECTION }] as never }), 'onHit', { victim: vic, woundsDealt } as never);
+    return (vic.diseaseExposure ?? []).map((e) => e.disease);
+  };
+
+  it('le vivant blessé contracte une Blessure purulente ; le Mort-vivant blessé et le vivant indemne, rien', () => {
+    expect({ vivant: contracte({}, 3), mortVivant: contracte({ traits: [{ id: MORT }] as never }, 3), indemne: contracte({}, 0) })
+      .toEqual({ vivant: ['blessure-purulente'], mortVivant: [], indemne: [] });
+  });
+});
+
+describe('Un Trait vidé au 5e par sa variante : sans effet au 5e, le sien en 4e (CRB 116 l.11)', () => {
+  const VIDE = 'vide-de-test';
+  const effet = [{ trigger: 'onStartled', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } } }];
+  const ajouts = {
+    'traits.json': [{ id: VIDE, type: 'traits', label: VIDE, source: sourceDuCoeur('4e'), effects: effet, passive: [{ op: 'charMod', characteristic: 'force', mod: 10 }],
+      variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), effects: [], passive: [] }] }],
+  } as never;
+  const FICHE: CreatureData = {
+    id: 'profil-vide-de-test', type: 'creatures', label: 'Profil de test', source: sourceDuCoeur('4e'), optionals: [], skills: [], talents: [], trappings: [], spells: [], traits: [],
+    char: { M: 4, B: 12, 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
+  } as never;
+  const joue = (coeur: '4e' | '5e', porte: 'profil' | 'auteur') => {
+    const cat = catalogueAvec(ajouts, { regles: {}, coeur });
+    const trait = [{ id: VIDE }];
+    const c = porte === 'profil'
+      ? creatureToCombatant({ ...FICHE, traits: trait } as never, 'e1', undefined, undefined, cat)
+      : creatureToCombatant(FICHE, 'e1', undefined, { optionals: trait } as never, cat);
+    fireTriggers((() => ({ catalogue: cat, battle: { combatants: [c] } })) as never, c, 'onStartled', { rng: desDuTest });
+    return { porte: (c.traits ?? []).some((t) => t.id === VIDE), sonne: stacks(c, 'sonne'), force: effectiveChar(c, 'force', cat) };
+  };
+
+  /** La Force jouée en 4e, selon qui pose le Trait. EDO 11 l.15 */
+  it.each([['profil', 30], ['auteur', 40]] as const)('posé par : %s', (porte, force) => {
+    expect({ '4e': joue('4e', porte), '5e': joue('5e', porte) }).toEqual({
+      '4e': { porte: true, sonne: 1, force }, '5e': { porte: true, sonne: 0, force: 30 },
+    });
   });
 });

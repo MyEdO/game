@@ -74,7 +74,7 @@ describe('le lieu du plan (`lieuDuPlan`) : la partie et l’éditeur le composen
   it('le décor de la carte, composé une fois (`decorDuPlan`), le même en partie et à l’éditeur (#5630)', () => {
     const { jeu, edition, catalogue } = plans();
     expect(jeu.decor.poses.length).toBeGreaterThan(1);
-    expect([jeu.decor, edition.decor]).toEqual([decorDuPlan(CARTE, catalogue), decorDuPlan(CARTE, catalogue)]);
+    expect([jeu.decor, edition.decor]).toEqual([decorDuPlan(CARTE, catalogue, () => undefined), decorDuPlan(CARTE, catalogue, () => undefined)]);
   });
 });
 

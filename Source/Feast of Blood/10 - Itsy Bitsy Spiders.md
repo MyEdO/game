@@ -1,0 +1,7 @@
+*Pages PDF 6*
+
+### <span id="page-5-0" data-folio="6"></span>**Itsy Bitsy Spiders**
+
+There are lots of small spiders crawling about, so make use of them. Minor events:
+
+spiders drop from branches and crawl over the Characters, creeping through gaps in their armour; **Challenging Cool (+0%)** Test to resist stripping armour and clothes sleeping Characters wake to find a fist-sized spider with a lot of eyes sitting on their chest looking at them; it's big but runs instead of biting random Character is bitten by some nasty-looking little green spiders; very itchy but not venomous (–1SL to Tests requiring concentration for 1d10 hours, but *not* during combat) a bird is trapped in a dense web. If the Characters help it, scores of harmless spiders boil out of a hole in the tree, and begin wrapping the bird. Further attempts to rescue the bird results in the spiders scuttling about in a scary fashion; a successful **Hard (–20%) Cool** Test is needed to save the bird. Characters acting aggressively towards smaller spiders have a 50% chance of being bitten, with a 50% chance of bites being venomous. Treat venom effects as random Conditions: *Bleeding*; *Blinded* 5; *Broken*; *Fatigued*; *Poisoned* (Easy or Average Venom); *Prone* (**Average (+20%) Toughness** Test every minute to recover and stand up); *Stunned*; *Unconscious* (**Average (+20%) Toughness** Test every minute to remove condition).

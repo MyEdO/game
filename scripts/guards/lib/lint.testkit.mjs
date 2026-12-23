@@ -61,8 +61,9 @@ export function lintFixtures(fixtures, configuration) {
     const resultat=lancerLint(RACINE,['.'],{cwd,configuration})
     if(resultat.defauts.some(d=>d.regle==='(outillage)')) throw new Error(resultat.brut||JSON.stringify(resultat.defauts))
     const rapport=JSON.parse(resultat.stdout)
+    const parFichier=Map.groupBy(rapport.diagnostics,(d)=>d.filename.replaceAll('\\','/'))
     return chemins.map((rel)=>{
-      const messages=rapport.diagnostics.filter(d=>d.filename.replaceAll('\\','/')===rel).map(d=>({ruleId:d.code?nomDeRegle(d.code):null,message:d.message,severity:d.severity==='error'?2:1,...positionDeRapport(d,cwd),fatal:!d.code&&d.severity==='error'}))
+      const messages=(parFichier.get(rel)??[]).map(d=>({ruleId:d.code?nomDeRegle(d.code):null,message:d.message,severity:d.severity==='error'?2:1,...positionDeRapport(d,cwd),fatal:!d.code&&d.severity==='error'}))
       return {filePath:resolve(RACINE,rel),messages,errorCount:messages.filter(m=>m.severity===2).length}
     })
   } finally { rmSync(cwd,{recursive:true,force:true}) }
@@ -72,12 +73,24 @@ export function selectionnerMessages(resultat, predicate) {
   if (fatals.length) throw new Error(fatals.map(message => `${resultat.filePath}:${message.line}:${message.column}: ${message.message}`).join('\n'))
   return resultat.messages.filter(predicate)
 }
+/** Le banc : les fixtures demandées dans un même tour de boucle partent en UNE passe d'oxlint, une seconde chacune (#5041) ;
+ *  des tests `concurrent` la partagent donc. Deux fixtures du même chemin vont en deux passes. */
 export function creerBancLint() {
+  let attente=[]
+  const jouer=()=>{
+    const chemins=new Set()
+    const {passe,reste=[]}=Object.groupBy(attente,({fixture})=>chemins.size===chemins.add(resolve(RACINE,fixture.filePath)).size?'reste':'passe')
+    attente=reste
+    if(reste.length) setImmediate(jouer)
+    try { const resultats=lintFixtures(passe.map(f=>f.fixture)); passe.forEach((f,i)=>f.resoudre(resultats[i])) }
+    catch(e) { for(const f of passe) f.rejeter(e) }
+  }
+  const juger=(fixture)=>new Promise((resoudre,rejeter)=>{ if(!attente.length) setImmediate(jouer); attente.push({fixture,resoudre,rejeter}) })
   return {
     /** @param {string} code @param {{filePath:string}} options */
-    lintText(code,{filePath}) { return lintFixtures([{filePath,code}]) },
+    lintText(code,{filePath}) { return Promise.all([juger({filePath,code})]) },
     /** @param {string[]} fichiers */
-    lintFiles(fichiers) { return lintFixtures(fichiers.map(filePath=>({filePath,code:readFileSync(resolve(RACINE,filePath),'utf8')}))) },
+    lintFiles(fichiers) { return Promise.all(fichiers.map(filePath=>juger({filePath,code:readFileSync(resolve(RACINE,filePath),'utf8')}))) },
     calculateConfigForFile:configPourFichier,
   }
 }

@@ -261,6 +261,8 @@ describe('Stupide : le journal du début de Round suit l’ordre des porteurs, a
 describe('Stupide par cœur : guidé par un allié non Stupide au contact, sinon Test d’Intelligence Facile (LDB 85 l.335 ; CRB 115 l.304)', () => {
   /** Facile : +40 à la cible au cœur 4e (LDB 12 l.146), +4 DR au cœur 5e (CRB 024 l.67-75 ; CRB 115 l.304). */
   const FACILE = { '4e': { cible: 40, dr: 0 }, '5e': { cible: 0, dr: 4 } } as const;
+  /** La cible annoncée : le plus haut dé qui réussit. CRB 024 l.24-27, l.58-63 */
+  const annoncee = { '4e': (cible: number) => cible, '5e': (cible: number) => (Math.floor(cible / 10) + FACILE['5e'].dr) * 10 - 1 } as const;
   for (const coeur of ['4e', '5e'] as const) for (const guide of [true, false]) {
     it(`${coeur}, l’IA Stupide ${guide ? 'guidée au contact ne teste pas' : 'seule teste l’Intelligence, Facile'}`, () => {
       const cat = composer(BIBLIOTHEQUE, { regles: SANS_DEROUTE, coeur });
@@ -272,7 +274,7 @@ describe('Stupide par cœur : guidé par un allié non Stupide au contact, sinon
       const jets = g().battle!.log.filter((l) => l.actorId === P.id && l.kind === 'etat').map((l) => l.entree);
       if (guide) return void expect(jets).toEqual([]);
       const cible = effectiveChar(relu(P.id), 'intelligence', cat) + FACILE[coeur].cible;
-      expect(jets).toMatchObject([{ sorte: 'jet', camp: { sujet: { teste: { characteristic: 'intelligence' }, difficulte: 'facile' }, roll: 50, cible, dr: Math.floor(cible / 10) - 5 + FACILE[coeur].dr } }]);
+      expect(jets).toMatchObject([{ sorte: 'jet', camp: { sujet: { teste: { characteristic: 'intelligence' }, difficulte: 'facile' }, roll: 50, cible: annoncee[coeur](cible), dr: Math.floor(cible / 10) - 5 + FACILE[coeur].dr } }]);
     });
   }
 });

@@ -16,15 +16,18 @@ import {
   declarationDeRefASpecialisation,
   estRefEmboitee,
   porteeDeLaFeuille,
+  ref,
   specDe,
   type TypeEntite,
 } from '../../data/schemas/grammaire/ref';
 import { declarationProseNommee } from '../../data/schemas/grammaire/prose';
 import { declarationDeTestFixe } from '../../data/schemas/grammaire/mecanique';
+import { facteurDeLaJaugeSchema } from '../../data/schemas/grammaire/jauge';
 import { choixDeLaFeuilleDId, choixDeLaSpec } from '../../data/schemas/catalogue/choix';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { enumNomme } from '../../data/schemas/grammaire/valeurs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { libelleDuLitteral } from '../libelles';
 import { estObjet } from '../../lib/objet.mjs';
@@ -179,6 +182,32 @@ export function bornesDuNoeud(noeud: unknown): BornesDuNombre | undefined {
   const nombre = n as { isInt: boolean; minValue: number | null; maxValue: number | null };
   const borne = (v: number | null): number | null => (v !== null && Number.isFinite(v) ? v : null);
   return { entier: nombre.isInt, min: borne(nombre.minValue), max: borne(nombre.maxValue) };
+}
+
+/** La valeur de départ que déclare la méta (`MetaChamp.neuve`) du champ `cle` du nœud objet `noeud` ; `undefined` sans elle. */
+export const neuveDuChamp = (noeud: unknown, cle: string): unknown => metaDesChamps(seuleForme(noeud))?.[cle]?.neuve;
+
+/** Le nombre NEUF du nœud dont la seule forme est un nombre : 0 si ses bornes l'admettent ; sinon sa borne la plus
+ *  proche de 0 ; d'une borne exclue, le nombre à un pas d'elle, ou le milieu de ses bornes si ce pas les dépasse ;
+ *  `undefined` hors d'un nombre. */
+export function nombreNeufDuNoeud(noeud: unknown): number | undefined {
+  const n = seuleForme(noeud);
+  const bornes = bornesDuNoeud(noeud);
+  if (!bornes) return undefined;
+  const exclue = (sens: string) => (defDe(n)?.checks ?? []).some((c) => defDe(c)?.check === sens && defDe(c)?.inclusive === false);
+  const { entier, min, max } = bornes;
+  const minExclu = exclue('greater_than'), maxExclu = exclue('less_than');
+  if (min !== null && (min > 0 || (min === 0 && minExclu))) {
+    if (!minExclu) return entier ? Math.ceil(min) : min;
+    const pas = entier ? Math.floor(min) + 1 : min + 1;
+    return max === null || pas < max || (pas === max && !maxExclu) ? pas : (min + max) / 2;
+  }
+  if (max !== null && (max < 0 || (max === 0 && maxExclu))) {
+    if (!maxExclu) return entier ? Math.floor(max) : max;
+    const pas = entier ? Math.ceil(max) - 1 : max - 1;
+    return min === null || pas > min || (pas === min && !minExclu) ? pas : (min + max) / 2;
+  }
+  return 0;
 }
 
 /** Les bornes du nombre que le nœud admet parmi les formes de sa fermeture, quand la valeur `valeur` est ce nombre ou
@@ -646,13 +675,21 @@ const FEUILLES_DE_SPEC_AU_POINT = new Map<string, unknown>();
 
 /** Le nœud du champ `cle`, déclaré `declare`, de l'objet `point` de nœud `noeud` : le `spec` d'une référence à
  *  spécialisation (`declarationDeRefASpecialisation`) est la feuille `specDe` de l'entrée que désigne son `id`, quand
- *  elle est spécialisable sous `cat` (`estSpecialisable`) ; sinon `declare`. */
+ *  elle est spécialisable sous `cat` (`estSpecialisable`) ; le facteur d'une op `jauge`, l'un de ceux de la jauge que
+ *  l'objet désigne (`facteurAuPoint`) ; sinon `declare`. */
 export function noeudDuChampAuPoint(noeud: unknown, point: unknown, cle: string | number, declare: unknown, cat: Catalogue = catalogueDuProcessus()): unknown {
+  if (declare === facteurDeLaJaugeSchema) {
+    const jauge = estObjet(point) && estObjet(point.jauge) && typeof point.jauge.id === 'string' ? entreeDe('jauges', point.jauge.id, cat) : undefined;
+    return jauge?.facteurs.length ? facteurAuPoint(jauge.facteurs) : declare;
+  }
   const id = estObjet(point) ? point.id : undefined;
   if (cle !== 'spec' || typeof id !== 'string') return declare;
   const type = ouverts([noeud]).map(declarationDeRefASpecialisation).find((d) => d !== undefined)?.type;
   return type && estSpecialisable(type, id, cat) ? feuilleDeSpecAuPoint(type, id) : declare;
 }
+
+/** La référence à l'un des facteurs `facteurs` d'une jauge, chacun à son libellé, retenue par leur identité. */
+const facteurAuPoint = memoParIdentite((facteurs: EntreeDuDataset<'jauges'>['facteurs']) => ref(enumNomme(Object.fromEntries(facteurs.map((f) => [f.id, f.label])))));
 
 /** La feuille `specDe(type, id)`, facultative comme le `spec` qu'elle lit, retenue (`FEUILLES_DE_SPEC_AU_POINT`). */
 function feuilleDeSpecAuPoint(type: TypeEntite, id: string): unknown {

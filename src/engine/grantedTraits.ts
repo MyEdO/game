@@ -55,6 +55,52 @@ export function dernierIndex<T>(list: readonly T[], pred: (x: T) => boolean): nu
 const contributionPsy = (t: TraitInstance, cat: Catalogue): PsychTrait[] =>
   (parsePsychTraits([t], cat).psychTraits ?? []).map((p) => (t.src ? { ...p, src: t.src } : p));
 
+/** Joue `geste` sur `c` dont chaque Trait porte son Indice propre, puis rejoue dans leur ordre de pose les effets
+ *  `indiceMod` que le geste laisse : la pose, l'octroi et le retrait y passent, l'Indice rendu ne dépend ni de leur ordre ni
+ *  de la borne qui les a coupés. Mute `c`. LDB 85 l.98 */
+export function surLesIndicesPropres<T>(c: Combatant, cat: Catalogue, geste: () => T): T {
+  const mods = () => (c.activeEffects ?? []).flatMap((e) => e.indiceMod ?? []);
+  const ecrire = (ecarts: ReadonlyMap<number, number>): void => {
+    if (!ecarts.size) return;
+    const avant = c.traits!;
+    const apres = avant.map((t, i) => (ecarts.has(i) ? { ...t, value: t.value! + ecarts.get(i)! } : t));
+    const vus = new Set<number>();
+    c.liveTraits = c.liveTraits?.map((l) => {
+      const i = avant.findIndex((t, k) => !vus.has(k) && (t === l || sameInstance(t, l)));
+      if (i < 0) return l;
+      vus.add(i);
+      return ecarts.has(i) ? apres[i] : l;
+    });
+    c.traits = apres;
+    if ([...ecarts.keys()].some((i) => armesDUnTrait(apres[i], c.size, undefined, cat).length)) synchroniserArmesDuProfil(c, undefined, cat);
+    resyncPsychScalars(c, cat);
+  };
+  const defaire = (): void => {
+    for (const m of mods().reverse()) {
+      const rendus = new Map<number, number>();
+      for (const { instance, ecart } of m.ecarts ?? []) {
+        const i = (c.traits ?? []).findIndex((t, k) => !rendus.has(k) && sameInstance(t, instance));
+        if (i >= 0) rendus.set(i, -ecart);
+      }
+      ecrire(rendus);
+      delete m.ecarts;
+    }
+  };
+  defaire();
+  const rendu = geste();
+  defaire();
+  for (const m of mods()) {
+    const ecarts = new Map((c.traits ?? []).flatMap(({ id, value: v }, i): [number, number][] => {
+      if (id !== m.trait || v === undefined) return [];
+      const vise = v + m.amount;
+      return [[i, (m.amount > 0 && m.max !== undefined ? Math.max(v, Math.min(vise, m.max)) : Math.max(0, vise)) - v]];
+    }));
+    ecrire(ecarts);
+    m.ecarts = Array.from(ecarts, ([i, ecart]) => ({ instance: structuredClone(c.traits![i]), ecart }));
+  }
+  return rendu;
+}
+
 /** Accorde le `TraitInstance` (structuré — `{ id:'vol', value:35 }`, `{ id:'haine', arg:'mort-vivant' }`) :
  *  posé en COPIE, psychologie re-synchronisée. Mute `c`. */
 export function grantTrait(
@@ -63,9 +109,11 @@ export function grantTrait(
   const t = structuredClone(accorde); // #2097, #379
   const arme = armesDUnTrait(t, c.size, undefined, cat).length > 0;
   if (idNeuf && (arme || armureDuTrait([t], cat))) t.uid = idNeuf('trait');
-  c.traits = [...(c.traits ?? []), t];
-  if (arme) synchroniserArmesDuProfil(c, undefined, cat);
-  c.liveTraits = [...(c.liveTraits ?? []), t];
+  surLesIndicesPropres(c, cat, () => {
+    c.traits = [...(c.traits ?? []), t];
+    if (arme) synchroniserArmesDuProfil(c, undefined, cat);
+    c.liveTraits = [...(c.liveTraits ?? []), t];
+  });
   resyncPsychScalars(c, cat);
   const contrib = contributionPsy(t, cat);
   if (contrib.length) c.psychTraits = [...(c.psychTraits ?? []), ...contrib];

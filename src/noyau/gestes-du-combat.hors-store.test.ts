@@ -18,10 +18,11 @@ import { deDeCombat, franchirLeRound } from './ouvertureDuTour.testkit';
 import { draineCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { setCadence } from '../engine/cadence';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, EffectSource } from '../engine/types';
+import { fixtureText } from '../i18n/fixtureText';
 
 /** Les fixtures du catalogue : une action de libération, un trait qui fait perdre son tour à l'échec d'un Test
  *  d'Intelligence au début du Round, un talent qui accorde une attaque gratuite quand son porteur touche, un trait qui
@@ -37,7 +38,7 @@ const ACTIONS_JOUEES = [
   { id: 'frenesie', type: 'actions', label: 'Frénésie', surface: 'situation', gate: ['frenesie-possible', 'action-libre'], run: 'entrerEnFrenesie', coutAction: 'action', rule: { id: 'frenesie', type: 'talent' }, rendu: null },
   { id: 'dissipation-sort', type: 'actions', label: 'Dissiper ce sort', surface: 'gestes', gate: 'action-libre-hors-frenesie', run: 'dissiperLeSort', candidates: 'sorts-a-dissiper', coutAction: 'action', rule: { id: 'dissipation', type: 'regle' }, rendu: null },
   { id: 'rechargement', type: 'actions', label: 'Recharger', surface: 'situation', gate: ['action-libre-hors-frenesie', 'arme-a-recharger'], run: 'rechargerLArme', candidates: 'armes-a-recharge', coutAction: 'action', rule: { id: 'recharge', type: 'quality' }, rendu: null },
-  { id: LIBERATION, type: 'actions', label: 'Libération de la fixture', surface: 'situation', gate: ['action-libre', 'etat-porte', 'etat-recuperable-par-test', 'remede-atteignable'], run: 'seRemettreDeLEtat', coutAction: 'action', rule: { id: 'empetre', type: 'etat' }, rendu: null },
+  { id: LIBERATION, type: 'actions', label: 'Libération de la fixture', surface: 'situation', gate: ['action-libre', 'etat-porte', 'etat-recuperable-par-test', 'remede-atteignable'], run: 'seRemettre', coutAction: 'action', rule: { id: 'empetre', type: 'etat' }, rendu: null },
   { id: 'distraire', type: 'actions', label: 'Distraire', surface: 'situation', gate: ['distraire-connu', 'mouvement-intact', 'hors-verrou-d-etat', 'distraire-cible-eligible'], run: 'tenterDeDistraire', coutAction: 'mouvement', rule: { id: DISTRAIRE, type: 'talent' }, rendu: null },
 ] as const;
 
@@ -45,7 +46,7 @@ function catalogueDesGestes() {
   const base = livreDe(catalogueDuBanc(SANS_DEROUTE));
   const jouees: readonly string[] = ACTIONS_JOUEES.map((a) => a.id);
   const actions = (base['actions.json'] ?? []).filter((action) =>
-    !jouees.includes(action.id) && !(action.run === 'seRemettreDeLEtat' && action.rule?.id === 'empetre'));
+    !jouees.includes(action.id) && !(action.run === 'seRemettre' && action.rule?.id === 'empetre'));
   return catalogueDeTest({
     ...base,
     'actions.json': [...actions, ...ACTIONS_JOUEES] as never,
@@ -101,7 +102,7 @@ function duel(): { H: Combatant; E: Combatant } {
 describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur', () => {
   it('la sortie d’une action du joueur (`finishPlayerAction`) nomme son action', () => {
     poser(banc, [combattant({ id: 'h' })], 'h');
-    finishPlayerAction(g, banc.setState, { auteur: 'h', action: 'aspersion' }, [ligneDeTexte('Geste.')], 'detail');
+    finishPlayerAction(g, banc.setState, { auteur: 'h', action: 'aspersion' }, [entreeDeNarration(fixtureText('Geste.'))], 'detail');
     expect(gestes()).toEqual([['h', action('aspersion')]]);
   });
 
@@ -288,7 +289,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
   it('la libération d’un État paie l’Action', () => {
     poser(banc, [combattant({ id: 'h', pos: { x: 5, y: 5 }, conditions: [{ id: 'empetre', value: 1 }] as never }), combattant({ id: 'e', kind: 'ennemi', pos: { x: 9, y: 9 } })], 'h');
     deDeCombat(5);
-    g().seRemettreDeLEtat('empetre');
+    g().seRemettre('h', 'empetre');
     draineCascade(g, 5);
     expect(cout()).toEqual([true, 0]);
   });

@@ -38,6 +38,7 @@ script au nom différent du doc est entre parenthèses.
 | Authoring de map | `docs/map-authoring.md` |
 | Créer/modifier une campagne | `docs/campagne-authoring.md`, skill `creer-une-campagne` |
 | Créer un projet, travailler dans un projet | `.claude/rules/projets.md`, `npm run ops:projet` |
+| Bâti, décor ou habitant d’une ville | `.claude/rules/references-des-villes.md` |
 | Flux de jet différé (1 situation = 1 modale) | `docs/ajouter-un-flux-de-jet.md` (`docs:flux-de-jet`) |
 | Intégrer un livre source (VF, ou VO autorisé) | `docs/ajouter-un-livre-source.md` |
 | Sort, Prière, Bénédiction, Miracle, Rituel | `docs/ajouter-un-sort.md` (`docs:sort`) |
@@ -90,8 +91,8 @@ SANS ce préfixe sont la VO, lue par exception seulement : le **CRB**
 (`user-doctrine-lecture-vo-campagne-pour-comprendre`) ; et ce qui manque à la VF, donnée MÉCANIQUE sans prose
 (`user-doctrine-vo-fournit-la-donnee-mecanique-absente-de-la-vf`) ou SYSTÈME, par livre
 (`user-doctrine-vo-autorisee-pour-tout-systeme-manquant`). Livres : **LDB** ·
-**ADE I/II** · **EDO/EDOC** · **PDTC/PDTP** · **LRC/LRCC** · **Middenheim** · **AA** · **ZI** · **MDG** · **ACE** · **MSRC** ·
-**NADJ** · **VDM** · **ISS** · **BDR** · **MDR** · **AU1/AU2** · **NDS** · **CQF** · **CSTF** · **EDSH** · **HCVM** · **BNO** · **PDB** (fan) · VO d’un système : **ADE3 · DSLF · Lustria · TT**, chacun pour son périmètre (tout livre FR peut fournir une règle, par PASSAGE) —
+**ADE I/II** · **EDO/EDOC** · **PDTC/PDTP** · **LRC/LRCC** · **EER/EERC** · **Middenheim** · **AA** · **ZI** · **MDG** · **ACE** · **MSRC** ·
+**NADJ** · **VDM** · **ISS** · **BDR** · **MDR** · **AU1/AU2** · **NDS** · **CQF** · **CSTF** · **EDSH** · **HCVM** · **BNO** · **PDB** (fan) · VO : chacun pour son périmètre (tout livre FR peut fournir une règle, par PASSAGE) —
 chemins et chapitres : `docs/sources-vf.md`. `src/data/*.json`, source APP-OWNED, s'édite au
 Compendium Godot, chaque entrée taguée à sa `source`.
 

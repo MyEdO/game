@@ -30,13 +30,15 @@ import { talentReverseFailed } from './combatFeatures/dispatch';
 import { isColdBlooded } from './traits/dispatch';
 import { estDistrait } from './effetsActifs';
 import { effectiveSkillCharKey } from './skills';
-import { avantagesPassifs, desavantageDesEtats, finDEffet, isMovementSkill, removeActiveEffects } from './conditions';
+import { desavantageDesEtats, finDEffet, isMovementSkill, removeActiveEffects } from './conditions';
 import type { Applique } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, regleDElanJoue } from './elan';
 import { weaponSkillId } from './combat';
+import { competenceDeGain } from './careerSlots';
 import { desavantagesDePrivation } from './passifsDePrivation';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { effetsAgissants } from './suspension';
 
 /** Issue d'un dé pour une rangée : dé, DR, réussite. */
 export type IssueDuDe = Pick<TestResult, 'roll' | 'sl' | 'success'>;
@@ -79,20 +81,21 @@ function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: 
   if (tok.sort != null && tok.sort !== q.sort) return false;
   if (tok.contexte != null && !contexteCouvre(tok.contexte, q.contexte)) return false;
   if (tok.characteristic != null && tok.characteristic !== caracDuTest(c, q, cat)) return false;
+  if (tok.competenceDeGain && !competenceDeGain(c, cat)?.options.some((o) => o.optionId !== undefined && refCouvre({ id: o.optionId, ...(o.spec ? { spec: o.spec } : {}) }, q.skill ?? {}))) return false;
   if (tok.skill == null) return true;
   return refCouvre(tok.skill, q.skill ?? {});
 }
 
 /** Rang d'un jeton : l'illimité d'abord (rien ne se brûle), puis contexte, Compétence, Spécialisation. */
 function specificite(tok: JetonDInversion): number {
-  return (tok.illimite ? 8 : 0) + (tok.contexte != null ? 4 : 0) + (tok.skill != null || tok.characteristic != null ? 2 : 0) + (tok.skill?.spec != null ? 1 : 0);
+  return (tok.illimite ? 8 : 0) + (tok.contexte != null ? 4 : 0) + (tok.skill != null || tok.characteristic != null || tok.competenceDeGain ? 2 : 0) + (tok.skill?.spec != null ? 1 : 0);
 }
 
 /** Le jeton de `c` qui couvre `q` — le PLUS SPÉCIFIQUE : un jeton générique (« Observer une cible ») ne
  *  se brûle pas là où un jeton taillé pour ce Test s'applique. */
 function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue): ActiveEffect | undefined {
   let best: ActiveEffect | undefined;
-  for (const e of c.activeEffects ?? []) {
+  for (const e of effetsAgissants(c)) {
     if (!e.reverseToken || e.reverseToken.sens || !tokenMatches(c, e.reverseToken, q, cat)) continue;
     if (!best || specificite(e.reverseToken) > specificite(best.reverseToken!)) best = e;
   }
@@ -171,14 +174,14 @@ export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, cible:
   return inv.tr;
 }
 
-/** Ce que l'Avantage et le Désavantage de `c` font du d100 `roll` de son Test `q` contre `cible` (`moduleParLeSolde`),
- *  le solde net qui l'a décidé (`solde`), et les jetons à usage unique de la polarité nette, consommés seulement s'ils ont
- *  changé l'issue. Avantage et Désavantage s'annulent source pour source ; `null` sans solde. Les sources sont les jetons
- *  à `sens` (`JetonDInversion`), le Momentum du porteur à un Test de Corps à corps (`momentumAuCorpsACorps`) et celles
- *  que porte la cible (`Cible.sources`), seules comptées sans porteur résolu (`c` à `null`) ; un porteur distrait
- *  (`estDistrait`) n'en compte aucune d'Avantage. CRB 024 l.50-54, l.144 ; CRB 037 l.13 ; CRB 021 l.199 */
-export function avantageDuTest(c: Combatant | null, q: ReverseQuery, roll: number, cible: Cible, cat: Catalogue = catalogueDuProcessus()): { roll: number; dr: number; solde: number; consommes: ActiveEffect[] } | null {
-  const sources = c ? (c.activeEffects ?? []).filter((e) => e.reverseToken?.sens && tokenMatches(c, e.reverseToken, q, cat)) : [];
+/** Le solde net des sources d'Avantage et de Désavantage de `c` à son Test `q` contre `cible`, et ses jetons de chaque
+ *  polarité ; Avantage et Désavantage s'annulent source pour source. Les sources sont les jetons à `sens`
+ *  (`JetonDInversion`), le Momentum du porteur à un Test de Corps à corps (`momentumAuCorpsACorps`), ses privations, ses
+ *  États et celles que porte la cible (`Cible.sources`, où `sourcesDAvantage` verse les siennes), seules comptées sans
+ *  porteur résolu (`c` à `null`) ; un porteur distrait (`estDistrait`) n'en compte aucune d'Avantage.
+ *  CRB 024 l.50-54, l.144 ; CRB 037 l.13 ; CRB 021 l.199 */
+export function soldeDuTest(c: Combatant | null, q: ReverseQuery, cible: Cible, cat: Catalogue = catalogueDuProcessus()): { net: number; pour: ActiveEffect[]; contre: ActiveEffect[] } {
+  const sources = c ? effetsAgissants(c).filter((e) => e.reverseToken?.sens && tokenMatches(c, e.reverseToken, q, cat)) : [];
   const pour = sources.filter((e) => e.reverseToken!.sens === 'avantage');
   const contre = sources.filter((e) => e.reverseToken!.sens === 'desavantage');
   const momentum = c && regleDElanJoue('momentumAuCorpsACorps', cat) && q.skill?.id === weaponSkillId('melee') && elanDe(c) > 0 ? 1 : 0;
@@ -188,8 +191,15 @@ export function avantageDuTest(c: Combatant | null, q: ReverseQuery, roll: numbe
   const privations = c ? desavantagesDePrivation(c, q.characteristic ?? caracDuTest(c, q, cat), cat) : 0;
   const ctx = c && !cible.combat ? { skill: q.skill?.id, characteristic: caracDuTest(c, q, cat) } : undefined;
   const etats = c && ctx ? desavantageDesEtats(c, ctx, cat).length : 0;
-  const passifs = c && ctx ? avantagesPassifs(c, ctx, cat).length : 0;
-  const net = (distrait ? 0 : pour.length + momentum + deLaCible('avantage') + passifs) - contre.length - deLaCible('desavantage') - privations - etats;
+  const net = (distrait ? 0 : pour.length + momentum + deLaCible('avantage')) - contre.length - deLaCible('desavantage') - privations - etats;
+  return { net, pour, contre };
+}
+
+/** Ce que l'Avantage et le Désavantage de `c` font du d100 `roll` de son Test `q` contre `cible` (`moduleParLeSolde`),
+ *  le solde net qui l'a décidé (`solde`, `soldeDuTest`), et les jetons à usage unique de la polarité nette, consommés
+ *  seulement s'ils ont changé l'issue ; `null` sans solde. CRB 024 l.50-54 */
+export function avantageDuTest(c: Combatant | null, q: ReverseQuery, roll: number, cible: Cible, cat: Catalogue = catalogueDuProcessus()): { roll: number; dr: number; solde: number; consommes: ActiveEffect[] } | null {
+  const { net, pour, contre } = soldeDuTest(c, q, cible, cat);
   if (!net) return null;
   const m = moduleParLeSolde(roll, cible, net, getTestPolicy(cat));
   const change = m.roll !== roll || m.dr !== 0;

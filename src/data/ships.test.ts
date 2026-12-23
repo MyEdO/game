@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { findNavalTrait, findVehicleById, vehicles, voiesDeDeplacement } from './index';
 import { schema as schemaDesVehicules } from './schemas/defs/vehicles';
 import { vehicleCombatant } from '../engine/vehicle';
-import { shipHitLocation } from '../engine/combat';
 import { installCost, rigDuNavire } from '../engine/shipBuild';
 import { shipCritSet, shipCritSetIds } from './shipCriticals';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -89,8 +88,6 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     expect(c.bodyShape).toBe('vehicule');
     expect(c.wounds.max).toBe(50);
     expect(c.characteristics.endurance).toBe(45);
-    // un coup à d100=15 sur un voilier touche le Gréement (MDG 13)
-    expect(shipHitLocation(rigDuNavire(cogue, catalogueDuProcessus())!, 15)).toBe('greement');
   });
 });
 
@@ -100,14 +97,10 @@ describe('Tables d’une COQUE — celles de sa voie, vocabulaire fermé, résol
     const tables = voiesDeDeplacement.map((v) => [v.id, v.locationTable, v.criticalTable]);
     expect(tables).toEqual([['terrestre', undefined, undefined], ['fluvial', 'navire-fluvial', 'river-criticals'], ['maritime', 'navire', 'ship-criticals'], ['aerien', undefined, undefined]]);
     for (const [id, localisation, critiques] of tables) {
-      expect(() => shipHitLocation('voile', 50, localisation ?? 'navire'), id).not.toThrow();
+      expect(Object.keys(catalogueDuProcessus()['localisation.json']), id).toContain(localisation ?? 'navire');
       expect(() => shipCritSet(critiques), id).not.toThrow();
     }
     expect(shipCritSet(undefined).id).toBe('ship-criticals');
-  });
-
-  it('un id de table INCONNU LÈVE au lieu de retomber en silence sur la table maritime', () => {
-    expect(() => shipHitLocation('voile', 50, 'navire-fluvail')).toThrow(/navire-fluvail/);
   });
 
   it('un id de jeu INCONNU LÈVE au lieu de retomber en silence sur les tables maritimes', () => {

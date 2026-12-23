@@ -63,7 +63,7 @@ function aQuai({ km = 100, pilotes = 2, charbon = 80, heure = AUBE, navire = MOY
   get().fixerLeGroupe(equipage(pilotes));
   get().chargerLeProjet({ scenes: [aire('aire-a', 'Altdorf'), aire('aire-b', 'Nuln')], entryId: 'aire-a', worldMap: carte(trajet(km, route)), projet: null });
   const vessel: CampaignVessel = {
-    uid: 'aeronef-1', vehicleId: navire, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: A,
+    uid: 'aeronef-1', vehicleId: navire, jauges: {}, escale: A,
     cargo: charbon ? [{ uid: 'soute', cargoId: 'charbon', enc: charbon, basePriceGold: 1 }] : [],
   };
   set({ travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [], gameTime: MINUTES_PER_DAY + heure, vessel });

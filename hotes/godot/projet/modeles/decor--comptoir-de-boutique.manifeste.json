@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "comptoir-de-boutique"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "osier",
+      "palette": "bois",
+      "matiere": "prop--osier"
+    },
+    {
+      "nom": "croute",
+      "palette": "accent",
+      "matiere": "prop--croute"
+    },
+    {
+      "nom": "terre-cuite",
+      "palette": "corps",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "fruits",
+      "palette": "accent",
+      "matiere": "prop--cire-a-cacheter"
+    }
+  ],
+  "glb": {
+    "sha256": "cf0f1b944f0ff2fc8cd45da32a67d7b7e4a2e58bf15873780afdc1251126c2d2",
+    "octets": 131368
+  }
+}

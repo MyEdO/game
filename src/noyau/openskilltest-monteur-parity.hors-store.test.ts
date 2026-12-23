@@ -49,7 +49,7 @@ function hero(id: string, over: Partial<Combatant> = {}): Combatant {
     id, name: id, label: id, kind: 'heros',
     characteristics: { ...CHARS },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
-    skills: [], talents: [], items: [], psychState: [], engagedWith: [],
+    skills: [], talents: [], items: [], weapons: [], psychState: [], engagedWith: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
   }) as unknown as Combatant;
@@ -262,7 +262,7 @@ describe('la LIGNE MONTÉE voyage jusqu’au pending (#1153 L2’ R4)', () => {
       { skill: { id: 'charme' }, difficulty: 'intermediaire', vsStatus: { tier: 'bronze', standing: 1 }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW,
     ));
     const pt = banc.getState().pendingTest!;
-    const statut = ligneDe(pt.mods, RULE_REF.statut)!;
+    const statut = ligneDe(pt.mods, refDeRegle('statut'))!;
     expect(statut.value).toBe(10);
     expect(pt.psychMod).toBeUndefined();
     expect(pt.base! + pt.mods!.reduce((s, m) => s + m.value, 0) + modificateurDeDifficulte(pt.difficulty, '4e')).toBe(pt.target);
@@ -280,7 +280,7 @@ describe('la LIGNE MONTÉE voyage jusqu’au pending (#1153 L2’ R4)', () => {
       ));
       const pt = banc.getState().pendingTest!;
       expect(int.mock.calls).toEqual([[1, 10]]);
-      expect(ligneDe(pt.mods, RULE_REF.statut)).toMatchObject({ label: 'Statut (Or>Bronze) −10', value: -10 });
+      expect(ligneDe(pt.mods, refDeRegle('statut'))).toMatchObject({ label: 'Opinions extrêmes (Or>Bronze)', value: -10 });
       expect(pt).toMatchObject({ base: 50, target: 40 });
       expect(pt.psychMod).toBeUndefined();
     } finally {
@@ -304,13 +304,13 @@ describe('la LIGNE MONTÉE voyage jusqu’au pending (#1153 L2’ R4)', () => {
     }, EMPTY_FLOW, EMPTY_FLOW));
     const avant = banc.getState().pendingTest!;
     expect(avant).toMatchObject({ base: 50, skillValue: 50, target: 50, psychMod: -10 });
-    expect(ligneDe(avant.mods, RULE_REF.statut)?.value).toBe(10);
+    expect(ligneDe(avant.mods, refDeRegle('statut'))?.value).toBe(10);
     expect(avant.mods?.filter((mod) => mod.ref?.category === 'psychologies')).toHaveLength(1);
 
     banc.getState().depenserLaDetermination(h.id, 'immuniserALaPsychologie');
     const apres = banc.getState().pendingTest!;
     expect(apres).toMatchObject({ base: 50, skillValue: 60, target: 60, psychMod: 0 });
-    expect(apres.mods).toEqual([ligneDe(avant.mods, RULE_REF.statut)]);
+    expect(apres.mods).toEqual([ligneDe(avant.mods, refDeRegle('statut'))]);
 
     banc.getState().jetRegler('test', 'participants', [autre.id]);
     expect(banc.getState().pendingTest).toMatchObject({ actorId: h.id, skillValue: 60, target: 60, psychMod: 0, mods: apres.mods });

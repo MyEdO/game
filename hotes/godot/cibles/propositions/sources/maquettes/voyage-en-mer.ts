@@ -6,87 +6,62 @@
  * `src/noyau/seaVoyageFlow.ts`, `PendingCouncil`, `resolveVesselWeek`, `tickCampaignVesselWeek` (`src/noyau/shipCrew.ts`) ;
  * cadence : `voyageEnVue` (`src/noyau/voyageEnVue.ts`).
  */
-import { avantLeDe, reserves } from './dome.ts';
-import { combattants, groupe, RESERVES } from './compagnie.ts';
-import type { Ecran, Journee, Voyage } from './maquette.ts';
+import type { Element, Entite } from '../../../../../../src/hote/elements.ts';
+import { RESERVES, type Id } from './compagnie.ts';
+import { reservesDuJet } from './dome.ts';
+import { bouton, choix, entite, jet, ligne, portrait, puce } from './elements.ts';
+import type { Ecran } from './maquette.ts';
+import { parts } from './negoce.ts';
+import { cadence, carte, commettre, compagnie, evenement, journee, navire, testDeLaRoute, voyage, type Dits, type Temps } from './route.ts';
 
 const GRIFFES = { titre: 'La mer des Griffes', de: 'Salzenmund', vers: 'Erengrad' };
-const TROISIEME: Journee = { jour: 'Wellentag', date: { jour: 21, mois: 'Sigmarzeit' }, jourDeVoyage: 3, meteo: { temps: 'vent', ciel: 'Brise fraîche, vent latéral' }, lumiere: 'gris' };
+const TROISIEME: Temps = { jour: 'Wellentag', date: '21 Sigmarzeit · 3ᵉ jour en mer', meteo: 'nautique/vent', moment: 'Brise fraîche, vent latéral', arche: 'arche-midi' };
 /** Le huitième jour, une semaine à régler. */
-const HUITIEME = (ciel: string): Journee => ({ jour: 'Aubentag', date: { jour: 26, mois: 'Sigmarzeit' }, jourDeVoyage: 8, meteo: { temps: 'vent', ciel }, lumiere: 'soir' });
-const en = (nom: string, titre: Journee, part: number, o: Partial<Voyage>): Voyage => ({ nom, gabarit: 'lieu-et-voyage', decor: 'traversee', titre, trajet: { ...GRIFFES, part }, combattants: combattants(), ...o });
-/** La part de la paie régulière que chaque héros règle, sur ce que sa bourse contient. */
-const PART = 2808;
+const HUITIEME = (moment: string): Temps => ({ jour: 'Aubentag', date: '26 Sigmarzeit · 8ᵉ jour en mer', meteo: 'nautique/vent', moment, arche: 'arche-crepuscule' });
+const en = (temps: Temps, part: number, corps: Element[], dits?: Dits): Element[] => [...journee('traversee', temps, { ...GRIFFES, part, nuits: [0.1, 0.2], reste: ['385', 'milles'] }), ...corps, ...(dits ? [compagnie(dits)] : [])];
+/** Ce qu'un poste apporte au Test d'équipage. */
+const role = (id: Id, nom: string, dr: string): Entite => ({ ...entite(`role/${id}`, nom, [portrait(id), puce('dr', 'DR', dr)]), reserves: reservesDuJet(RESERVES[id]) });
+const VAPEUR = testDeLaRoute('aldric', 'Aldric', 'Initiative', 38, { poste: { nom: 'Au moteur' } });
 
 export default {
   etats: [
-    en('voyage-en-mer', { ...TROISIEME, cadence: 'commande' }, 0.3, {
-      recit: { rubrique: 'En mer · Journée en mer', texte: 'Brise fraîche par le travers : la cogue vire de bord et garde son cap. L’équipage tient la cadence, la côte du Nordland s’efface.' },
-      navire: { nom: 'La Sterne', etat: { coque: { blessures: 50, max: 50 }, moral: 75, eau: 2900, vivres: 735 } },
-      ouvrir: [{ id: 'dossier', libelle: 'Dossier du navire' }, { id: 'postes', libelle: 'Postes de bord' }],
-      frise: { de: 'Salzenmund', vers: 'Erengrad', part: 0.3, nuits: [0.1, 0.2], reste: 385, unite: 'milles' },
-      apercu: { nom: 'Progression', test: 'Test d’équipage', lignes: [
-        { qui: 'greta', poste: 'Capitaine', dr: 2, double: true }, { qui: 'mira', poste: 'Timonier', dr: 1 }, { qui: 'aldric', poste: 'Navigateur', dr: 1 }],
-        chance: [{ qui: 'greta', valeur: RESERVES.greta.chance }, { qui: 'mira', valeur: RESERVES.mira.chance }, { qui: 'aldric', valeur: RESERVES.aldric.chance }] },
-      groupe: groupe({
-        bjorn: { id: 'vigie', texte: 'Vigie : rien que des mouettes à l’horizon' },
-        mira: { id: 'timonier', texte: 'Timonier : vire de bord sans perdre le vent' },
-        aldric: { id: 'navigateur', texte: 'Navigateur : fait le point à midi, le cap est bon' },
-        greta: { id: 'capitaine', texte: 'Capitaine : tient l’équipage à la manœuvre' },
-      }),
+    voyage('voyage-en-mer', 'traversee', en(TROISIEME, 0.3, [
+      cadence('commande'), ...evenement('En mer · Journée en mer', 'Brise fraîche par le travers : la cogue vire de bord et garde son cap. L’équipage tient la cadence, la côte du Nordland s’efface.'),
+      navire('La Sterne', [['coque', 'Coque', '50 / 50', 1], ['moral', 'Moral', '75', 0.75], ['eau', 'Eau douce', '2 900 L'], ['vivres', 'Vivres', '735 rations']]),
+    ], {
+      bjorn: ['Vigie : rien que des mouettes à l’horizon', 'interface/oeil'], mira: ['Timonier : vire de bord sans perdre le vent', 'action/tenir-la-barre'],
+      aldric: ['Navigateur : fait le point à midi, le cap est bon', 'interface/etoile'], greta: ['Capitaine : tient l’équipage à la manœuvre', 'objet/couronne'],
+    }), {
+      survol: 'heros/mira',
+      portes: { mira: [{ ...jet('jet', { libelle: 'Progression', poste: { nom: 'Test d’équipage' }, resultat: '6', dr: '+6 DR', ton: 'reussite' }),
+        page: entite('roles', 'Progression', [role('greta', 'Greta Hartmann, Capitaine', '+2 DR ×2'), role('mira', 'Mira, Timonier', '+1 DR'), role('aldric', 'Aldric, Navigateur', '+1 DR')]) }] },
+      zones: { 'exploration.gestes': [
+        { ...bouton('dossier', 'Dossier du navire', { type: 'ouvrir', args: ['dossier'] }), icone: 'nautique/coque', place: 'ecrans' }, { ...bouton('postes', 'Postes de bord', { type: 'ouvrir', args: ['postes'] }), icone: 'nautique/cordage', place: 'ecrans' }] },
     }),
-    en('mer-relache', HUITIEME('Brise légère, à quai'), 1, {
-      arret: {
-        ruban: 'Escale au port', titre: 'Relâche à terre', ou: 'Erengrad · à l’accostage', vignette: 'port',
-        texte: 'Si l’équipage reçoit la permission de faire relâche à terre, lancez 1d100 pour chaque membre d’équipage. Sur un résultat de 04 ou moins, ce membre ne revient pas sur le bateau.',
-        choix: {
-          cartes: [
-            { nom: 'Accorder la relâche', detail: ['Moral +1d10 au prochain conseil', 'désertion sur 04 ou moins'], choisie: true },
-            { nom: 'Refuser la relâche', detail: ['Moral –2d10 au prochain conseil', 'l’équipage reste à bord'] }],
-          geste: { libelle: 'Accorder la relâche', principal: true },
-        },
-      },
-      groupe: groupe({
-        bjorn: { texte: 'compte les marins au bastingage' },
-        mira: { texte: 'amarre la cogue au quai des Kislévites' },
-        aldric: { texte: 'range les cartes, le port est levé' },
-        greta: { texte: 'Capitaine : l’équipage attend sa parole' },
-      }),
-    }),
-    en('mer-conseil-de-bord', HUITIEME('Brise légère, vent arrière'), 0.8, {
-      arret: {
-        ruban: 'Conseil de bord', titre: 'La paie de la semaine', ou: 'La Sterne', marins: 15, jour: true, vignette: 'paie',
-        texte: 'Un équipage bien dirigé, bien nourri, payé régulièrement et protégé contre le danger et la maladie va sans doute rester fidèle à son capitaine.',
-        choix: {
-          cartes: [
-            { nom: 'La paie est régulière', detail: ['Moral +1d10', { prix: 11232 }], choisie: true },
-            { nom: 'La paie est généreuse', detail: ['Moral +2d10', { prix: 22464 }], refus: 'Bourse insuffisante.', survol: true },
-            { nom: 'La paie est chiche', detail: ['Moral –2d10', { prix: 5616 }] },
-            { nom: 'Pas de paie', detail: ['Moral –3d10', 'rien'] }],
-          geste: { libelle: 'Payer', principal: true },
-          parts: [{ heros: 'bjorn', part: PART, avoir: 7200 }, { heros: 'mira', part: PART, avoir: 4320 }, { heros: 'aldric', part: PART, avoir: 6000 }, { heros: 'greta', part: PART, avoir: 2880 }],
-        },
-      },
-      groupe: groupe({
-        bjorn: { texte: 'compte les pistoles sur le tonneau' },
-        mira: { texte: 'tient le rôle d’équipage' },
-        aldric: { texte: 'inscrit la solde au livre de bord' },
-        greta: { texte: 'Capitaine : préside le conseil' },
-      }),
-    }),
-    en('mer-fuite-de-vapeur', TROISIEME, 0.3, {
-      vapeur: true,
-      arret: {
-        ruban: 'Panne de vapeur', titre: 'Fuite de vapeur', ou: 'À la chaudière', jour: true, vignette: 'chaudiere',
-        texte: 'Fuite de vapeur : un jet de vapeur jaillit de la chaudière. La personne qui s’occupe du moteur doit réussir un Test d’Initiative sous peine d’être ébouillantée et de subir 1d10–5 Dégâts (1 minimum), qui ignorent l’Armure.',
-        de: 47,
-      },
-      fenetre: {
-        titre: 'Test d’Initiative',
-        heros: { role: 'testeur', qui: 'aldric', poste: 'Au moteur', test: 'Initiative', seuil: 38 },
-        centre: { role: 'simple', sur: 'Fuite de vapeur', phrase: 'Sinon ébouillanté : 1d10–5 Dégâts (1 minimum), qui ignorent l’Armure.' },
-        gestes: avantLeDe(RESERVES.aldric), reserves: reserves(RESERVES.aldric),
-      },
-    }),
+    voyage('mer-relache', 'traversee', en(HUITIEME('Brise légère, à quai'), 1, [
+      ligne('relache/port', 'Erengrad · à l’accostage'),
+      ligne('cascade/enjeu', 'Si l’équipage reçoit la permission de faire relâche à terre, lancez 1d100 pour chaque membre d’équipage. Sur un résultat de 04 ou moins, ce membre ne revient pas sur le bateau.'),
+    ], { bjorn: 'compte les marins au bastingage', mira: 'amarre la cogue au quai des Kislévites', aldric: 'range les cartes, le port est levé', greta: 'Capitaine : l’équipage attend sa parole' }), { zones: {
+      'fenetre.titre': [ligne('titre', 'Relâche à terre')],
+      'fenetre.gestes': [choix('fenetreChoisir@relacheATerre#accorder', 'Relâche', [
+        carte('relache', 'accorder', 'Accorder la relâche', ['Moral +1d10 au prochain conseil', 'désertion sur 04 ou moins'], { presse: true }),
+        carte('relache', 'refuser', 'Refuser la relâche', ['Moral –2d10 au prochain conseil', 'l’équipage reste à bord'])]), commettre('Accorder la relâche')],
+    } }),
+    voyage('mer-conseil-de-bord', 'traversee', en(HUITIEME('Brise légère, vent arrière'), 0.8, [
+      navire('La Sterne', [['marins', 'Marins', '15']]),
+      puce('conseil/solde', 'Solde due pour une semaine', '46 CO 16/–'),
+      ligne('cascade/enjeu', 'Un équipage bien dirigé, bien nourri, payé régulièrement et protégé contre le danger et la maladie va sans doute rester fidèle à son capitaine.'),
+      ...parts([['bjorn', 'Bjorn', '11 CO 14/–', '30 CO'], ['mira', 'Mira', '11 CO 14/–', '18 CO'], ['aldric', 'Aldric', '11 CO 14/–', '25 CO'], ['greta', 'Greta', '11 CO 14/–', '12 CO']], '46 CO 16/–'),
+    ], { bjorn: 'compte les pistoles sur le tonneau', mira: 'tient le rôle d’équipage', aldric: 'inscrit la solde au livre de bord', greta: 'Capitaine : préside le conseil' }), { zones: {
+      'fenetre.titre': [ligne('titre', 'La paie de la semaine')],
+      'fenetre.gestes': [choix('fenetreChoisir@conseil#paie', 'Payer', [
+        carte('paie', 'reguliere', 'La paie est régulière', ['Moral +1d10', '46 CO 16/–'], { presse: true }), carte('paie', 'genereuse', 'La paie est généreuse', ['Moral +2d10', '93 CO 12/–'], { refus: 'Bourse insuffisante.' }),
+        carte('paie', 'chiche', 'La paie est chiche', ['Moral –2d10', '23 CO 8/–']), carte('paie', 'aucune', 'Pas de paie', ['Moral –3d10', 'rien'])]), commettre('Payer')],
+    }, survol: 'genereuse' }),
+    voyage('mer-fuite-de-vapeur', 'traversee', en(TROISIEME, 0.3, [
+      { type: 'icone', id: 'voyage/fuite', icone: 'voyage/navire-a-voile' },
+      ligne('voyage/enjeu', 'Un jet de vapeur jaillit de la chaudière. La personne qui s’occupe du moteur doit réussir un Test d’Initiative sous peine d’être ébouillantée et de subir 1d10–5 Dégâts (1 minimum), qui ignorent l’Armure.', 'alerte'),
+      ...VAPEUR.corps,
+    ]), { vapeur: true, zones: { 'fenetre.titre': [ligne('titre', 'Voyage')], 'fenetre.etape': [ligne('etape', 'Fuite de vapeur')], 'fenetre.gestes': VAPEUR.gestes } }),
   ],
 } satisfies Ecran;

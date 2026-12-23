@@ -91,6 +91,7 @@ const DIFFS: Difficulty[] = ['intermediaire', 'difficile'];
 const PORTEUR = { kind: 'etat', id: 'empoisonne' } as const;
 const FT: FlowTest = withDerivedStake({ skill: { id: 'resistance' }, label: 'Résister' }, PORTEUR, cat);
 const FT_OPP: FlowTest = withDerivedStake({ skill: { id: 'resistance' }, label: 'Résister', opposed: { attacker: 'force' } }, PORTEUR, cat);
+const SANS_CONDITION = () => false;
 const BRANCHES = { onSuccess: EMPTY_FLOW, onFail: EMPTY_FLOW };
 
 beforeEach(() => { seedBattleRng(1); });
@@ -100,7 +101,7 @@ describe('G1 — non-dérive de cible : chaque producteur rend la cible des jume
     for (const p of POSTURES) {
       for (const d of DIFFS) {
         const c = actor({ id: `mono-${p.nom}-${d}`, conditions: p.conditions as never });
-        const st = simpleTriggeredTestStep(c, { ...FT, difficulty: d }, combatConditionCtx(c, { catalogue: cat }), BRANCHES, EMPTY_FLOW, {}, cat)!;
+        const st = simpleTriggeredTestStep(c, { ...FT, difficulty: d }, combatConditionCtx(c, { catalogue: cat }), BRANCHES, EMPTY_FLOW, SANS_CONDITION, {}, cat)!;
         const attendu = rawCombatTestBase(c, FT, undefined, cat) + modificateurDeDifficulte(d, '4e') + combatTestPenalty(c, {}, cat);
         expect(st.target, `${p.nom}/${d}`).toBe(clampTarget(cibleDuTest(attendu, 'intermediaire', 0, politique), politique, cat).target);
         expect(st.base, `${p.nom}/${d} : la base est la NUE`).toBe(skillBaseValue(c, FT, cat));
@@ -114,14 +115,14 @@ describe('G1 — non-dérive de cible : chaque producteur rend la cible des jume
     for (const p of POSTURES) {
       for (const d of DIFFS) {
         const c = actor({ id: `batch-${p.nom}-${d}`, conditions: p.conditions as never });
-        const st = simpleBatchTestStep([c], { ...FT, difficulty: d }, BRANCHES, EMPTY_FLOW, 'bande', { catalogue: cat })!;
+        const st = simpleBatchTestStep([c], { ...FT, difficulty: d }, BRANCHES, EMPTY_FLOW, 'bande', SANS_CONDITION, { catalogue: cat })!;
         const row = st.participants![0];
         const attendu = rawCombatTestBase(c, FT, undefined, cat) + modificateurDeDifficulte(d, '4e') + combatTestPenalty(c, {}, cat);
         expect(row.target, `${p.nom}/${d}`).toBe(clampTarget(cibleDuTest(attendu, 'intermediaire', 0, politique), politique, cat).target);
         expect(row.base, `${p.nom}/${d} : la base est la NUE`).toBe(skillBaseValue(c, FT, cat));
         expect(inexplique(row), `${p.nom}/${d} : écart base→cible non nommé`).toBe(0);
         expect(row.target, 'la bande et le mono tiennent la MÊME règle')
-          .toBe(simpleTriggeredTestStep(c, { ...FT, difficulty: d }, combatConditionCtx(c, { catalogue: cat }), BRANCHES, EMPTY_FLOW, {}, cat)!.target);
+          .toBe(simpleTriggeredTestStep(c, { ...FT, difficulty: d }, combatConditionCtx(c, { catalogue: cat }), BRANCHES, EMPTY_FLOW, SANS_CONDITION, {}, cat)!.target);
       }
     }
   });
@@ -131,8 +132,8 @@ describe('G1 — non-dérive de cible : chaque producteur rend la cible des jume
       for (const d of DIFFS) {
         const def = actor({ id: `opp-${p.nom}-${d}`, conditions: p.conditions as never });
         const att = actor({ id: `att-${p.nom}-${d}` });
-        const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, 0, cat);
-        const st = frozenOpposedBatchStep([def], { ...FT_OPP, difficulty: d }, BRANCHES, EMPTY_FLOW, att, aT, cat)!;
+        const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, SANS_CONDITION, 0, cat);
+        const st = frozenOpposedBatchStep([def], { ...FT_OPP, difficulty: d }, BRANCHES, EMPTY_FLOW, att, aT, SANS_CONDITION, cat)!;
         const row = st.participants![0];
         expect(row.target, `${p.nom}/${d}`).toBe(clampTarget(cibleDuTest(testValue(def, FT_OPP, undefined, cat) + modificateurDeDifficulte(d, '4e'), 'intermediaire', 0, politique), politique, cat).target);
         expect(row.base, `${p.nom}/${d} : la base est la NUE`).toBe(skillBaseValue(def, FT_OPP, cat));
@@ -146,7 +147,7 @@ describe('G1 — non-dérive de cible : chaque producteur rend la cible des jume
       for (const d of DIFFS) {
         const att = actor({ id: `frozen-${p.nom}-${d}`, conditions: p.conditions as never });
         seedBattleRng(4);
-        const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, 0, cat);
+        const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, SANS_CONDITION, 0, cat);
         expect(aT.target, `${p.nom}/${d}`).toBe(clampTarget(cibleDuTest(testValue(att, { characteristic: 'force' }, undefined, cat) + modificateurDeDifficulte(d, '4e'), 'intermediaire', 0, politique), politique, cat).target);
         expect(aT.base, `${p.nom}/${d} : le jet figé porte sa NUE`).toBe(skillBaseValue(att, { characteristic: 'force' }, cat));
       }
@@ -156,7 +157,7 @@ describe('G1 — non-dérive de cible : chaque producteur rend la cible des jume
 
 describe('G2 — anti-piège de canal : la voie OPPOSÉE n’emprunte pas `combat:{kind:test}`', () => {
   it('porteur sous AURA seule : la cible opposée reste celle de `testValue`, pas celle du canal combat', () => {
-    const c = actor({ id: 'aura-seule', auraMods: [{ op: { op: 'testMod', amount: -20 } }] } as never);
+    const c = actor({ id: 'aura-seule', passifsProjetes: [{ op: { op: 'testMod', amount: -20 } }] } as never);
     // L'aura de combat (LDB 85 l.262) PÈSE dans le canal combat et PAS dans `testValue` — c'est ce qui
     // rend les deux conventions distinguables sur ce porteur, et donc la garde capable de mordre.
     const combat = rawCombatTestBase(c, { skill: { id: 'resistance' } }, undefined, cat) + combatTestPenalty(c, {}, cat);
@@ -164,8 +165,8 @@ describe('G2 — anti-piège de canal : la voie OPPOSÉE n’emprunte pas `comba
     expect(horsCombat, 'sonde inerte : sans écart mesurable, la garde ne prouverait rien').toBeGreaterThan(combat);
 
     const att = actor({ id: 'att-aveugle' });
-    const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire', 0, cat);
-    const row = frozenOpposedBatchStep([c], FT_OPP, BRANCHES, EMPTY_FLOW, att, aT, cat)!.participants![0];
+    const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire', SANS_CONDITION, 0, cat);
+    const row = frozenOpposedBatchStep([c], FT_OPP, BRANCHES, EMPTY_FLOW, att, aT, SANS_CONDITION, cat)!.participants![0];
     expect(row.target, 'la rangée opposée jette sur `testValue` (l’aura n’y pèse pas)').toBe(horsCombat);
     expect(row.target).not.toBe(combat);
   });
@@ -174,7 +175,7 @@ describe('G2 — anti-piège de canal : la voie OPPOSÉE n’emprunte pas `comba
 describe('G3 — la ligne d’une étape MONO s’explique en entier', () => {
   it('Difficulté ≠ Intermédiaire + État : la Difficulté est posée, l’État est une chip NOMMÉE, zéro reste', () => {
     const c = actor({ id: 'explique', conditions: [{ id: 'sonne', value: 1 }] as never });
-    const st = simpleTriggeredTestStep(c, { ...FT, difficulty: 'difficile' }, combatConditionCtx(c, { catalogue: cat }), BRANCHES, EMPTY_FLOW, {}, cat)!;
+    const st = simpleTriggeredTestStep(c, { ...FT, difficulty: 'difficile' }, combatConditionCtx(c, { catalogue: cat }), BRANCHES, EMPTY_FLOW, SANS_CONDITION, {}, cat)!;
     expect(st.difficulty).toBe('difficile');
     // La chip d'État est NOMMÉE par son entité (`combatTestPenaltyParts`), jamais un −10 anonyme.
     const etat = ligneDe(st.mods, { category: 'etats', id: 'sonne' });
@@ -194,7 +195,7 @@ describe('G7 — écrêtage : la cible STOCKÉE devient la cible JOUÉE, et l’
       characteristics: { ...CHARS, endurance: 120 } as never,
       skills: [{ id: 'resistance', advances: 30, characteristic: 'endurance' }] as never,
     });
-    const st = simpleTriggeredTestStep(colosse, { ...FT, difficulty: 'facile' }, combatConditionCtx(colosse, { catalogue: cat }), BRANCHES, EMPTY_FLOW, {}, cat)!;
+    const st = simpleTriggeredTestStep(colosse, { ...FT, difficulty: 'facile' }, combatConditionCtx(colosse, { catalogue: cat }), BRANCHES, EMPTY_FLOW, SANS_CONDITION, {}, cat)!;
     const brut = rawCombatTestBase(colosse, { skill: { id: 'resistance' } }, undefined, cat) + modificateurDeDifficulte('facile', '4e') + combatTestPenalty(colosse, {}, cat);
     const { target, clamped } = clampTarget(cibleDuTest(brut, 'intermediaire', 0, politique), politique, cat);
     expect(brut, 'sonde inerte : sans dépassement, l’écrêtage ne se mesurerait pas').toBeGreaterThan(target);
@@ -225,8 +226,8 @@ describe('SONDE PROMUE — la matrice complète des postures × crans de Difficu
         const c = actor({ id: 'x', conditions: p.conditions as never });
         const ancienne = rawCombatTestBase(c, FT, undefined, cat) + modificateurDeDifficulte(d, '4e') + combatTestPenalty(c, {}, cat);
         const borne = clampTarget(cibleDuTest(ancienne, 'intermediaire', 0, politique), politique, cat);
-        const st = simpleTriggeredTestStep(c, { ...FT, difficulty: d }, combatConditionCtx(c, { catalogue: cat }), BRANCHES, EMPTY_FLOW, {}, cat)!;
-        const bande = simpleBatchTestStep([c], { ...FT, difficulty: d }, BRANCHES, EMPTY_FLOW, 'b', { catalogue: cat })!.participants![0];
+        const st = simpleTriggeredTestStep(c, { ...FT, difficulty: d }, combatConditionCtx(c, { catalogue: cat }), BRANCHES, EMPTY_FLOW, SANS_CONDITION, {}, cat)!;
+        const bande = simpleBatchTestStep([c], { ...FT, difficulty: d }, BRANCHES, EMPTY_FLOW, 'b', SANS_CONDITION, { catalogue: cat })!.participants![0];
         const cle = `${p.nom}/${d}`;
 
         expect(st.target, cle).toBe(borne.target);
@@ -248,8 +249,8 @@ describe('SONDE PROMUE — la matrice complète des postures × crans de Difficu
         const def = actor({ id: 'd', conditions: p.conditions as never });
         const att = actor({ id: 'a' });
         seedBattleRng(7);
-        const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, 0, cat);
-        const row = frozenOpposedBatchStep([def], { ...FT_OPP, difficulty: d }, BRANCHES, EMPTY_FLOW, att, aT, cat)!.participants![0];
+        const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, SANS_CONDITION, 0, cat);
+        const row = frozenOpposedBatchStep([def], { ...FT_OPP, difficulty: d }, BRANCHES, EMPTY_FLOW, att, aT, SANS_CONDITION, cat)!.participants![0];
         expect(row.target, `${cle} : opposé`).toBe(clampTarget(cibleDuTest(testValue(def, FT_OPP, undefined, cat) + modificateurDeDifficulte(d, '4e'), 'intermediaire', 0, politique), politique, cat).target);
         expect(inexplique(row), `${cle} : opposé inexpliqué`).toBe(0);
         expect(row.base, `${cle} : opposé base ≠ nue`).toBe(skillBaseValue(def, FT_OPP, cat));
@@ -263,7 +264,7 @@ describe('SONDE PROMUE — la matrice complète des postures × crans de Difficu
       for (const d of TOUS_CRANS) {
         const att = actor({ id: 'a', conditions: p.conditions as never });
         seedBattleRng(31);
-        const neuf = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, 0, cat);
+        const neuf = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, SANS_CONDITION, 0, cat);
         seedBattleRng(31);
         // Ancienne formule EXACTE du site (`rollTest(testValue, difficulty, rng)`) — c'est elle qui
         // écrêtait déjà, et c'est pourquoi le JET ne bouge dans aucun des deux régimes.
@@ -282,9 +283,9 @@ describe('SONDE PROMUE — la matrice complète des postures × crans de Difficu
   it('le bonus de DR de l’attaquant n’entre ni dans sa base ni dans sa cible', () => {
     const att = actor({ id: 'a' });
     seedBattleRng(11);
-    const sans = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire', 0, cat);
+    const sans = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire', SANS_CONDITION, 0, cat);
     seedBattleRng(11);
-    const avec = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire', 3, cat);
+    const avec = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire', SANS_CONDITION, 3, cat);
     expect(avec.sl).toBe(sans.sl + 3);
     expect(avec.base).toBe(sans.base);
     expect(avec.target).toBe(sans.target);
@@ -293,7 +294,7 @@ describe('SONDE PROMUE — la matrice complète des postures × crans de Difficu
 
 describe('SONDE — le monteur canonique rend bien ce que les producteurs en attendent', () => {
   it('`rollStep` canal combat/test et `rollStep` hors canal diffèrent sur un porteur sous aura de combat', () => {
-    const c = actor({ id: 'sonde', auraMods: [{ op: { op: 'testMod', amount: -20 } }] } as never);
+    const c = actor({ id: 'sonde', passifsProjetes: [{ op: { op: 'testMod', amount: -20 } }] } as never);
     const combat = rollStep({ actor: c, test: { skill: { id: 'resistance' } }, difficulty: 'intermediaire', combat: { kind: 'test' } }, cat);
     const hors = rollStep({ actor: c, test: { skill: { id: 'resistance' } }, difficulty: 'intermediaire' }, cat);
     expect(combat.base, 'les deux canaux partent de la MÊME nue').toBe(hors.base);

@@ -38,8 +38,15 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import type { RefusNonTentable } from '../engine/journal';
-import { drDesEffets, drDesEtats, drPassifs, testStatePenaltyParts } from '../engine/conditions';
-import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type JetDeTest } from '../engine/tests';
+import {
+  drDesEffets,
+  sourcesDAvantage,
+  testStatePenaltyParts,
+  drDesEtats,
+  drPassifs,
+} from '../engine/conditions';
+import type { Condition } from '../engine/flowCore';
+import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type JetDeTest, type MalusDuJet } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { RULE_REF } from '../engine/ruleRefs';
 
@@ -66,6 +73,28 @@ export function sujetDeLaVoie(teste: TestDesigne | undefined, sujet: SujetDuJet)
 export function drDeLaDifficulte(difficulty: Difficulty | undefined, cat: Catalogue): LigneDeDR[] {
   const dr = difficulty && getTestPolicy(cat).echelle === 'dr' ? modificateurDeDifficulte(difficulty, coeurDeLaPartie(cat)) : 0;
   return difficulty && dr ? [{ label: DIFFICULTY_NAMES[difficulty], dr, famille: 'circonstance', ref: RULE_REF['difficulte-et-modificateurs-du-personnage'] }] : [];
+}
+
+/** Les modificateurs négatifs que porte la cible d'une ligne, tels qu'elle les nomme : ceux de sa valeur, de son DR et de sa
+ *  Difficulté dans la colonne de son cœur ; `undefined` quand elle ne nomme ni Difficulté ni modificateur.
+ *  CRB 021 l.652 ; CRB 024 l.58-63 */
+export function malusDeLaLigne(
+  l: Partial<Pick<RollLineParts, 'mods' | 'modsDR' | 'difficulty' | 'difficultyParts' | 'difficultyCombined'>>, cat: Catalogue = catalogueDuProcessus(),
+): MalusDuJet | undefined {
+  if (!l.mods && !l.modsDR && !l.difficulty) return undefined;
+  const circonstances = (l.difficultyParts ?? []).filter((m) => m.ref?.id !== RULE_REF['combiner-les-difficultes'].id);
+  const enValeur = l.difficulty && !l.difficultyParts && getTestPolicy(cat).echelle === 'valeur' ? modificateurDeDifficulte(l.difficulty, coeurDeLaPartie(cat)) : 0;
+  return {
+    ...(l.mods ? { valeur: l.mods.reduce((n, m) => n + Math.min(0, m.value), 0) } : {}),
+    difficulte: circonstances.length ? combineMods(circonstances, cat) - combineMods(circonstances.filter((m) => m.value > 0), cat) : Math.min(0, enValeur),
+    dr: [...(l.modsDR ?? []), ...drDeLaDifficulte(l.difficulty, cat)].reduce((n, m) => n + Math.min(0, m.dr), 0),
+  };
+}
+
+/** Les malus d'une ligne de combat, dont les DR se comptent après le dé. CRB 021 l.652 ; CRB 024 l.58-75 */
+export function malusDeLaLigneDeCombat(l: Parameters<typeof malusDeLaLigne>[0], cat: Catalogue): MalusDuJet | undefined {
+  const m = malusDeLaLigne(l, cat);
+  return m && { ...m, dr: 0, apresLeDe: m.dr };
 }
 
 /** Les modificateurs de DR des États et des passifs du porteur `c` à son Test `jet`, hors attaque et parade
@@ -107,6 +136,9 @@ interface RollLineBase {
    *  l'aide d'un `soutien` : celles d'une attaque (`attackModifiers`), le Momentum d'un camp sans fiche. CRB 024 l.50-54 ;
    *  CRB 037 l.13 */
   sources?: readonly LigneDeSource[];
+  /** Les Conditions des lignes « Tests » de Talent, jugées sur la partie (`conditionsTenues`) : celui qui monte la ligne
+   *  et tient l'état la passe, sans quoi une source à Condition ne se voit qu'au dé. CRB 021 l.340 */
+  whenHolds?: (cond: Condition) => boolean;
   /** Le Test est celui d'un Personnage SUR LE PONT d'un navire, sous ces Précipitations (MDG 13 l.185) :
    *  le monteur en tire la ligne « Météo : … », keyée par la Compétence du Test (`test.skill`/`test.spec`),
    *  SEUL lecteur des Précipitations hors du moteur de combat. Absent ou `undefined` : rien sur le pont. */
@@ -343,11 +375,12 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   const surLeDR = [...(spec.surLeDR ?? []), ...(spec.actor ? drDesEffets(spec.actor, t, cat) : [])];
   const cible = cibleDuTest(value, spec.difficulty, combine, policy, sommeDesModificateursDR(surLeDR));
   const sens = spec.actor && t.sense ? atteinteDuSens(spec.actor, entreeDe('skills', t.skill?.id, cat), t.sense) : [];
+  const siennes = spec.actor && (t.skill || t.characteristic) ? sourcesDAvantage(spec.actor, t, spec.whenHolds ?? (() => false), cat) : [];
   return {
     base: split.base - fusedSum,
     ...(surLeDR.length ? { modsDR: surLeDR } : {}),
     mods: [...split.mods, ...dansLaValeur, ...(compo ? compo.mods : surLaCible)],
-    ...cibleMesuree(clampTarget([...(spec.sources ?? []), ...sens].reduce(avecSource, cibleSoutenue(cible, spec.soutien)), policy)),
+    ...cibleMesuree(clampTarget([...(spec.sources ?? []), ...sens, ...siennes].reduce(avecSource, cibleSoutenue(cible, spec.soutien)), policy)),
     difficulty: compo?.difficulty ?? spec.difficulty,
     ...(compo?.difficultyCombined != null ? { difficultyCombined: compo.difficultyCombined } : {}),
     ...(compo?.difficultyParts ? { difficultyParts: compo.difficultyParts } : {}),

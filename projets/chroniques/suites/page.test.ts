@@ -61,7 +61,7 @@ describe('la page du projet chroniques jouée au clic (MyEdO/game#5585)', () => 
   it('un tour : le tour avance, la chronique garde le tour joué', () => {
     document.body.replaceChildren(page);
     demarrer(page);
-    $('[data-id="jouer"]')!.click();
+    $('[data-id="observer"]')!.click();
     expect($('.hud .cartouche')?.textContent).toContain('Le Reikland');
     expect(tour()).toBe('Tour 1');
     expect(chronique(), 'aucun tour joué').toEqual([]);

@@ -5,6 +5,8 @@
  * CRB 086 l.224
  */
 import { choiceStep, dieStep, gardeDeDeuxJets, monoStep, openSequence, pousseSi, type DieStepSpec } from '../rollSeam';
+import { franchirLeTirageDOuverture } from '../cascade';
+import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { CascadeStepMeta, PendingCascade } from '../pendings';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
@@ -12,7 +14,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';
 import { touchActors } from '../combatOrParty';
 import { comparerEn5e } from '../combatSetup';
-import { baseWithTraits, bonus } from '../../engine/characteristics';
+import { bonus, caracDeProfil } from '../../engine/characteristics';
 import { lanceDeuxFois } from '../../engine/combatFeatures/dispatch';
 import { bonusDInitiativeDeLArme } from '../../engine/combat';
 import { estJete } from '../../engine/tests';
@@ -45,7 +47,7 @@ function etapeDuDe(get: Get, c: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const spec: DieStepSpec = {
     id: `${DE_D_INITIATIVE}-${c.id}`, kind: DE_D_INITIATIVE, label: t('step.initiativeDeCombat'), icon: 'navigation/des',
-    spec: { n: 1, sides: 10 }, actorId: c.id, mod: bonus(baseWithTraits(c, 'initiative')) + bonusDInitiativeDeLArme(c, cat),
+    spec: { n: 1, sides: 10 }, actorId: c.id, mod: bonus(caracDeProfil(c, 'initiative', cat)) + bonusDInitiativeDeLArme(c, cat),
   };
   return lanceDeuxFois(c, 'initiative', cat) ? gardeDeDeuxJets(get, spec, c.id) : dieStep(spec);
 }
@@ -65,7 +67,7 @@ function groupesAEgalite(get: Get, ids: readonly string[]): string[][] {
   const groupes: Combatant[][] = [];
   for (const id of ids) {
     const c = garanti(inBattleId(battle, id), id, 'combattant du départage d’Initiative');
-    const groupe = groupes.find((g) => comparerEn5e(g[0], c) === 0);
+    const groupe = groupes.find((g) => comparerEn5e(g[0], c, get().catalogue) === 0);
     if (groupe) groupe.push(c);
     else groupes.push([c]);
   }
@@ -78,13 +80,15 @@ function premierDepartage(groupes: readonly string[][], rang: number): Departage
   return groupe && { places: [groupe[0]], attente: groupe.slice(1), membre: 0, suivants: reste.flat(), rang };
 }
 
-/** OUVRE le départage des égalités exactes de l'ordre posé, la séquence bornée par `ouverture`. Rend `false` sans égalité.
+/** OUVRE le départage des égalités exactes de l'ordre posé, la séquence bornée par `ouverture`, le Test qu'aucun siège ne
+ *  tient joué sans fenêtre (`franchirLeTirageDOuverture`). Rend `false` sans égalité.
  *  CRB 033 l.29 */
 export function ouvrirLeDepartage(get: Get, set: SetFn, ouverture: NonNullable<PendingCascade['ouvertureDuCombat']>): boolean {
   const depart = premierDepartage(groupesAEgalite(get, get().battle?.order ?? []), 0);
   const step = depart && etapeOpposee(get, depart);
   if (!step) return false;
   openSequence(get, set, { title: t('step.initiativeOpposee'), icon: 'navigation/des', purpose: 'combat', steps: [step], borne: { ouvertureDuCombat: ouverture } });
+  franchirLeTirageDOuverture(get, set);
   return true;
 }
 
@@ -95,7 +99,7 @@ function etapeOpposee(get: Get, d: Departage): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const entrant = garanti(inBattleId(battle, d.attente[0]), d.attente[0], 'entrant du départage d’Initiative');
   const membre = garanti(inBattleId(battle, d.places[d.membre]), d.places[d.membre], 'membre du départage d’Initiative');
-  const aT = rollFrozenOpposedAttacker(membre, INITIATIVE, DIFFICULTE_PAR_DEFAUT, 0, cat);
+  const aT = rollFrozenOpposedAttacker(membre, INITIATIVE, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), 0, cat);
   return monoStep({
     id: `${TEST_D_INITIATIVE}-${entrant.id}-${d.rang}`, kind: TEST_D_INITIATIVE, icon: 'navigation/des', label: t('step.initiativeOpposee'),
     actor: entrant, ligne: { test: INITIATIVE }, difficulty: DIFFICULTE_PAR_DEFAUT,

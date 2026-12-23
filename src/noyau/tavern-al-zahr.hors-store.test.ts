@@ -182,8 +182,8 @@ describe('Al-zahr — les effets de pot (famille 5, socle)', () => {
     expect(jeu.pot!.rows.map((r) => r.potEffectId)).toEqual([
       'quitte-la-manche', 'remise-ou-abandon', 'cible-ou-passe', 'reprend-mise', 'rafle-le-pot',
     ]);
-    // La règle est recopiée SANS coupe : la dernière phrase du RAW (l.17) est là.
-    expect(jeu.desc?.startsWith('chaque joueur ajoute une mise égale au pot.')).toBe(true);
+    // La règle est rendue SANS coupe : la dernière phrase du RAW (l.17) est là.
+    expect(jeu.desc?.startsWith('**Jeu :** chaque joueur ajoute une mise égale au pot.')).toBe(true);
     expect(jeu.desc?.endsWith('la possibilité de lancer les dés en premier.')).toBe(true);
   });
 });
@@ -379,10 +379,10 @@ describe('Al-zahr — la partie au store', () => {
     const avant = toBrass(bourseOf(get().party[0]));
     // Le vis-à-vis est un COMPAGNON sans le sou : la table ne peut pas s'ouvrir à deux.
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'heros', id: b.id }, stakeBrass: 100, tablePlayers: 2 });
-    const { entrees, journal } = await drain();
+    const { entrees } = await drain();
     expect(toBrass(bourseOf(get().party[0])), 'la mise du solvable n’est pas partie en fumée').toBe(avant);
     expect(verseALaCloture(entrees, a.id)).toBe(0);
-    expect(journal.some((l) => l.includes(`${b.label} n’a pas de quoi miser`)), 'le journal nomme le fauché').toBe(true);
+    expect(entrees.map(compteDe).filter((c) => c?.quoi === 'sansMise'), 'le journal nomme le fauché').toEqual([{ flux: 'jeuDeTaverne', quoi: 'sansMise', joueur: { id: b.id, nom: nomDe(b) } }]);
     expect(entrees).toContainEqual(entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }));
   });
 

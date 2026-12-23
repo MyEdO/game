@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest } from './combattantDeTest.testkit';
-import { makeRNG } from './dice';
+import { d10, makeRNG } from './dice';
 import { applyExposureFailure, perilDExposition } from './exposure';
 import { LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
 import { faitsDe } from './faits';
 import type { Coeur } from './modeleDeProgression';
 import { desavantagesDePrivation } from './passifsDePrivation';
-import { applyFaimTest, applySoifTest, dailyFoodUpkeep, dailyWaterUpkeep, vivresDuGroupe } from './provisions';
+import { jourDeVivres, testDePrivation } from './privation.testkit';
+import { dailyFoodUpkeep, dailyWaterUpkeep, vivresDuGroupe } from './provisions';
 import { passiveMods } from './trauma';
 import type { UpkeepDeferTest } from './types';
 
@@ -46,13 +47,13 @@ const rng = () => makeRNG(1);
  *  du Test suivant de soif. */
 function privations(cat: Cat) {
   const gele = heros();
-  applyExposureFailure(gele, 1, rng(), 'froid', 0, cat);
+  applyExposureFailure(gele, 1, d10(rng()), 'froid', 0, cat);
   const affame = heros();
-  const faim = faitsDe(applyFaimTest(affame, false, 3, rng(), cat).log).find((f) => f.genre === 'privation');
+  const faim = faitsDe(testDePrivation(affame, 'faim', false, rng(), cat).log).find((f) => f.genre === 'privation');
   const transi = blesseDeTest(1, { kind: 'heros' });
-  applyExposureFailure(transi, 3, rng(), 'froid', 0, cat);
+  applyExposureFailure(transi, 3, d10(rng()), 'froid', 0, cat);
   const assoiffe = blesseDeTest(1, { kind: 'heros', thirst: { days: 1, tests: 1, failures: 1 } });
-  applySoifTest(assoiffe, false, 3, rng(), cat);
+  testDePrivation(assoiffe, 'soif', false, rng(), cat);
   return {
     froid: (gele.activeEffects ?? []).map((e) => e.characteristic ?? null),
     desavantagesDuFroid: desavantagesDePrivation(gele, 'agilite', cat),
@@ -76,7 +77,7 @@ function testSuivant(cat: Cat, tests: number) {
   const c = heros();
   c.thirst = { days: 1, tests, failures: 0 };
   const specs: Parameters<UpkeepDeferTest>[0][] = [];
-  dailyWaterUpkeep(c, false, 30, 3, rng(), (spec) => { specs.push(spec); }, cat);
+  dailyWaterUpkeep(c, false, 30, (spec) => { specs.push(spec); }, cat);
   return { mods: specs[0].mods, modsDR: specs[0].modsDR };
 }
 const ligne = { label: 'Tests déjà subis', famille: 'jet', ref: { category: 'regles', id: 'faim-et-soif' } } as const;
@@ -117,7 +118,7 @@ describe('subsisterAvecPeu, op passive du porteur (LDB 10 l.139)', () => {
   const joursDeTest = (talents: { talentId: string; times: number }[], jours: number) => {
     const c = combattantDeTest({ kind: 'heros', talents });
     const tests: number[] = [];
-    for (let j = 1; j <= jours; j++) dailyFoodUpkeep(c, () => null, 30, 3, rng(), () => { tests.push(j); }, catalogue('4e'));
+    for (let j = 1; j <= jours; j++) dailyFoodUpkeep(c, () => null, 30, () => { tests.push(j); }, catalogue('4e'));
     return tests;
   };
 
@@ -129,7 +130,7 @@ describe('subsisterAvecPeu, op passive du porteur (LDB 10 l.139)', () => {
   it('un repas couvre aussi le jour suivant du porteur', () => {
     const c = combattantDeTest({ kind: 'heros', talents: [{ talentId: FRUGAL, times: 1 }] });
     const cat = catalogue('4e');
-    expect(dailyFoodUpkeep(c, vivresDuGroupe, 30, 3, rng(), undefined, cat).rationConsumed).toBe(true);
-    expect(dailyFoodUpkeep(c, () => null, 30, 3, rng(), undefined, cat)).toMatchObject({ ate: true, rationConsumed: false });
+    expect(jourDeVivres(c, vivresDuGroupe, 30, rng(), cat).rationConsumed).toBe(true);
+    expect(jourDeVivres(c, () => null, 30, rng(), cat)).toMatchObject({ ate: true, rationConsumed: false });
   });
 });

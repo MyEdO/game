@@ -1,9 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
-import { resolveBattery } from './monde/shipBattery';
-import type { Combatant, ShipPoste, SkillInstance } from '../engine/types';
-import type { FireArc } from '../engine/types';
-import type { RNG } from '../engine/dice';
+import { nomDe } from '../engine/nom';
+import type { Combatant, ShipPoste } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { rollCrewRole } from './shipManeuver';
@@ -19,7 +17,7 @@ import { resolveVolley } from '../engine/volley';
 import { jouerLesTirsDeBordee } from './combatFlow';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { redigerLEntree } from '../hote/journal';
-import { deFixe, desEnSuite } from '../engine/dice.testkit';
+import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
@@ -27,56 +25,6 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
 const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
-
-/** Combattant d'équipage minimal (carac d'instance = Dex → valeur prévisible). Calqué sur crew-roles.test.ts. */
-const mk = (chars: Partial<Record<string, number>>, skills: { id: string; advances: number; spec?: string }[] = []): Combatant =>
-  combattantDeTest({
-    characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30, ...chars },
-    skills: skills.map((s) => ({ ...s, characteristic: 'dexterite' }) as SkillInstance),
-    kind: 'heros', wounds: blessuresDeBase(10), conditions: [], talents: [],
-  });
-const seq = (values: number[]): RNG => desEnSuite(values);
-
-const poste = (side: FireArc, uid: string): ShipPoste => ({ item: { uid, name: `Canon ${side}` } as never, side });
-const hull = (postes: ShipPoste[]): Combatant =>
-  combattantDeTest({ id: 'hull', label: 'Galère', pos: { x: 5, y: 5 }, postes, conditions: [], weapons: [] });
-const target = (x: number, y: number): Combatant =>
-  combattantDeTest({ id: 'cible', label: 'Cible', pos: { x, y }, conditions: [], weapons: [] });
-const artilleur = () => mk({ dexterite: 80 }, [{ id: 'projectiles', advances: 0, spec: 'poudre-noire' }]); // valeur 80
-
-/**
- * Tir de batterie (MDG 14 l.126-130) : « le total de DR s'applique à toutes les armes à feu tournées vers
- * l'ennemi ». Le résolveur PUR détermine la bordée qui porte + ses pièces + le DR PARTAGÉ (Test d'équipage
- * Artilleur essentiel). L'application par pièce (Dégâts + DR) est le suivi (flux/modale).
- */
-describe('resolveBattery — lâcher une bordée (DR partagé, MDG 14)', () => {
-  it('cap Nord, cible plein EST → bordée TRIBORD ; seules SES pièces tirent ; DR = total du Test d’équipage', () => {
-    const h = hull([poste('tribord', 't1'), poste('tribord', 't2'), poste('babord', 'b1')]);
-    const plan = resolveBattery(h, target(9, 5), 'N', [{ crew: artilleur(), roleId: 'artilleur' }], 80, NAVIGATION, seq([30]))!;
-    expect(plan.side).toBe('tribord');
-    expect(plan.postes.map((p) => p.item.uid)).toEqual(['t1', 't2']); // pas la pièce bâbord
-    expect(plan.dr).toBe(plan.crewTest.total); // le DR partagé = le total du Test d'équipage
-    expect(plan.crewTest.contributions[0].essential).toBe(true); // Artilleur = rôle ESSENTIEL (DR ×2)
-  });
-
-  it('cible plein OUEST → bordée BÂBORD (le bord opposé tire)', () => {
-    const h = hull([poste('tribord', 't1'), poste('babord', 'b1'), poste('babord', 'b2')]);
-    const plan = resolveBattery(h, target(1, 5), 'N', [{ crew: artilleur(), roleId: 'artilleur' }], 80, NAVIGATION, seq([30]))!;
-    expect(plan.side).toBe('babord');
-    expect(plan.postes.map((p) => p.item.uid)).toEqual(['b1', 'b2']);
-  });
-
-  it('aucune pièce sur la bordée qui porte → null (rien à lâcher, pas de Test gaspillé)', () => {
-    const h = hull([poste('babord', 'b1')]); // que bâbord ; cible à l'est → tribord
-    expect(resolveBattery(h, target(9, 5), 'N', [{ crew: artilleur(), roleId: 'artilleur' }], 80, NAVIGATION, seq([30]))).toBeNull();
-  });
-
-  it('positions non résolues → null (défensif)', () => {
-    const h = hull([poste('tribord', 't1')]);
-    h.pos = undefined as never;
-    expect(resolveBattery(h, target(9, 5), 'N', [], 80, NAVIGATION, seq([30]))).toBeNull();
-  });
-});
 
 // ── Flux JOUABLE (noyau) : Test d'équipage MULTI des Artilleurs → volée sur la coque (jumeau de la manœuvre). ──
 const gunnerPJ = (): Combatant =>
@@ -137,6 +85,9 @@ describe('flux tirDeBatterie (store) — bordée jouable bout-en-bout (MDG 14 l.
     banc.getState().jetValider('tirDeBatterie');
     expect(banc.getState().pendingShipBattery).toBeNull();
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'target')!.wounds.current).toBeLessThan(before); // la coque encaisse
+    const entrees = banc.getState().battle!.log.map((l) => l.entree);
+    expect(entrees[0]).toEqual({ sorte: 'geste', acteur: { id: 'ship', nom: nomDe(firingShip()) }, geste: { verbe: 'lacherLaBordee', bord: 'tribord', cible: { id: 'target', nom: nomDe(enemyHull()) }, pieces: 1, chef: { id: 'gunner', nom: nomDe(gunnerPJ()) } } });
+    expect(entrees.some((e) => e.sorte === 'testDEquipage'), 'la fenêtre a montré le DR d’équipage').toBe(false);
   });
 
   it('aucune pièce ne porte sur le bord visé (cible en proue, pièces à tribord) → n’ouvre rien', () => {
@@ -348,7 +299,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     expect(jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: coups })).toBe(true);
     expect(banc.getState().pendingCascade, 'la sauvegarde du 1er coup est ouverte').not.toBeNull();
     expect(cible().wounds.current, 'aucune Blessure avant la sauvegarde').toBe(30);
-    const un = toucheAuJetPose(gunnerPJ(), pirate([{ id: 'demoniaque', value: 9 }]), coups[0].weapon, coups[0].jet, coups[0].jet.sl, { rng: makeRNG(1) }).woundsLost!;
+    const un = toucheAuJetPose(gunnerPJ(), pirate([{ id: 'demoniaque', value: 9 }]), coups[0].weapon, coups[0].jet, coups[0].jet.sl, {}).woundsLost!;
     draineCascade(banc.getState, 4, poseSurDeNonTombe(1)); // la fenêtre se ferme : dé raté (1 < 9) s'il reste à jeter
     expect(cible().wounds.current, 'les DEUX coups appliqués, le 2e après la reprise').toBe(30 - 2 * un);
     expect(banc.getState().pendingCascade).toBeNull();
