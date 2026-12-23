@@ -19,7 +19,7 @@
 import { blessuresInfligeesPar, reductionDesDegats } from './mitigation';
 import { d100, type RNG } from './dice';
 import {
-  rollTest,
+  jeterLeTest,
   resolveOpposed,
   isDoubleRoll,
   evaluateTest,
@@ -34,8 +34,10 @@ import {
   reverseRoll,
   type Cible,
   type DR,
+  type JetDeTest,
   ECHEC_SANS_JET,
   drCompte,
+  sommeDesDRComptes,
 } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -54,6 +56,10 @@ import {
 import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
 import { advantageModLine, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
+import {
+  drDesEffets,
+  drDuPorteur,
+} from './conditions';
 import { t } from '../i18n';
 import { nomDe } from './nom';
 import { resolveFormula, skillDRBonusLines, offTerrainTestDRLines, type OpPassive } from './ops';
@@ -130,6 +136,7 @@ import {
   GRIMOIRE_NI_MODS,
   type RitualReduced,
   domaineAssocie,
+  domaineDuLancement,
 } from './grimoire';
 import { spellOps, type Flow } from './flowCore';
 import { passiveMods } from './trauma';
@@ -224,6 +231,16 @@ export function castInfo(spell: SpellLike): CastInfo {
     return { ...(langue === arcane.skill.spec ? arcane : { skill: { id: 'langue', spec: langue } }), requireNI: false, difficulte, ...sort };
   }
   return castInfoIsPrayer(spell) ? { skill: { id: 'priere' }, requireNI: false, ...sort } : { ...incantationArcane(), ...sort };
+}
+
+/** Le Test de lancement de `spell` par `caster` : ce qu'il teste et, pour un Sort, son contexte et son Domaine
+ *  (`domaineDuLancement`). SOURCE UNIQUE du jet, de ses relectures, de son estimation et de sa fenêtre. LDB 46 l.22-24 ;
+ *  LDB 40 l.13 ; HEPG 16 l.42 */
+export function testDuLancement(caster: Combatant, spell: SpellLike, cat: Catalogue): Pick<JetDeTest, 'contexte' | 'domaine'> & { teste: { skill: CastInfo['skill'] } } {
+  const teste = { skill: castInfo(spell).skill };
+  if (castInfoIsPrayer(spell)) return { teste };
+  const domaine = domaineDuLancement(caster, spell, cat);
+  return { teste, contexte: 'incantation', ...(domaine ? { domaine } : {}) };
 }
 
 /** Vrai pour les Sorts d'Arcane/Domaine pouvant être alimentés par Focalisation. */
@@ -464,12 +481,6 @@ function ventDuDomaine(spec: string | undefined, cat: Catalogue): string | undef
 export function focalisationTestee(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): { id: 'focalisation'; spec?: string } | null {
   const sk = focusSkillFor(c, spell, cat);
   return sk ? { id: 'focalisation', spec: sk.spec } : null;
-}
-
-/** Valeur du Test de Focalisation de `c` pour CE sort, Vents exclus ; `null` sans Compétence. LDB 46 l.130 */
-export function focusValueOf(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): number | null {
-  const skill = focalisationTestee(c, spell, cat);
-  return skill ? focalisationValue(c, skill, cat) : null;
 }
 
 /** La Focalisation de `c` a-t-elle atteint le NI de `spell`, réserve exclue. LDB 46 l.128, l.132 */
@@ -1009,15 +1020,12 @@ export function resolveCasting(
   /** Les sources d'Avantage du Test (`SupportDetail.avantage`). CRB 024 l.144 */
   sources: readonly LigneDeSource[] = [],
 ): CastResult {
-  const info = castInfo(spell);
-  if (info.sansTest) {
+  if (castInfo(spell).sansTest) {
     return { cast: true, sansTest: true, roll: toucheParLIncantation(spell) ? d100(rng) : 0, target: 0, base: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
   }
-  if (!knowsCastingSkill(caster, info.skill, cat)) {
-    return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
-  }
-  const value = castingValue(caster, info, cat) + extraMod;
-  const jet = rollTest({ porteur: caster.id, teste: { skill: info.skill } }, value, difficulty, rng, 0, getTestPolicy(cat), cat, sources);
+  const cible = castTestTarget(caster, spell, difficulty, extraMod, cat, sources);
+  if (!cible) return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
+  const jet = jeterLeTest({ porteur: caster.id, ...testDuLancement(caster, spell, cat) }, cible, rng, undefined, getTestPolicy(cat), cat);
   const adj = withCastTestDRMods(caster, 'incantation', jet, { spell, sea, wind, env }, cat);
   // Malepierre (`LDB 46 l.173`, règle INCONDITIONNELLE) : doublement du DR obtenu tant que
   // la réserve de NI de l'objet PORTÉ n'est pas épuisée. Lecture SEULE ici (`malepierreReserveOf`) ;
@@ -1029,11 +1037,9 @@ export function resolveCasting(
 }
 
 /**
- * CIBLE d'un Test d'Incantation / de Prière SANS jeter de dé — MIROIR de `resolveCasting` : même
- * `castingValue`, même modificateur ponctuel (`extraMod` : ward + Vents), même Difficulté, même
- * plafonnement de policy, et même issue quand la Compétence n'est pas maîtrisée (cible 0).
- * Sert la fenêtre PRÉ-JET du dé choisi (`LDB 17 l.68`), qui doit s'évaluer contre la cible que le
- * jet naturel aurait employée — jamais contre une cible re-dérivée à la main.
+ * CIBLE d'un Test d'Incantation / de Prière : `castingValue`, le modificateur ponctuel (`extraMod` : ward + Vents), la
+ * Difficulté et les DR des effets actifs (`drDesEffets`) ; `null` quand la Compétence n'est pas maîtrisée. Celle que
+ * `resolveCasting` jette, et contre laquelle s'évalue le dé choisi (`LDB 17 l.68`).
  */
 export function castTestTarget(
   caster: Combatant,
@@ -1045,13 +1051,27 @@ export function castTestTarget(
 ): Cible | null {
   const info = castInfo(spell);
   if (info.sansTest || !knowsCastingSkill(caster, info.skill, cat)) return null;
-  return sources.reduce(avecSource, cibleDuTest(castingValue(caster, info, cat), difficulty, extraMod, getTestPolicy(cat)));
+  const dr = sommeDesModificateursDR(drDesEffets(caster, testDuLancement(caster, spell, cat), cat));
+  return sources.reduce(avecSource, cibleDuTest(castingValue(caster, info, cat), difficulty, extraMod, getTestPolicy(cat), dr));
+}
+
+/** Les dés du Test `test` de `c` contre `cible`, énumérés sans être jetés : les DR des États et des passifs du porteur, que la
+ *  porte des jets y compterait (`drDuPorteur`), compris ; ils se lisent une fois. CRB 024 l.58-63 */
+export function estimateurDuDe(c: Combatant, test: Parameters<typeof drDuPorteur>[1], cible: Cible, cat: Catalogue): (r: number) => TestResult {
+  const policy = getTestPolicy(cat);
+  const mods = drDuPorteur(c, test, cat);
+  return (r) => {
+    const t = evaluateTest(r, cible, undefined, policy, cat);
+    const dr = sommeDesDRComptes(t, mods);
+    return dr ? bumpSL(t, dr, policy) : t;
+  };
 }
 
 /**
  * Énumère les 100 jets possibles sans RNG — AUCUN effet de bord. Miroir exact de `resolveCasting` sous le même
- * contexte `ctx` : même cible (`castTestTarget`), son Soutien (`soutien`) compris, mêmes modificateurs propres (`withCastTestDRMods`), même doublement de
- * malepierre portée (`malepierreDR`), même issue (`evaluateCasting`).
+ * contexte `ctx` : même cible (`castTestTarget`), son Soutien (`soutien`) compris, mêmes dés (`estimateurDuDe`), mêmes
+ * modificateurs propres (`withCastTestDRMods`), même doublement de malepierre portée (`malepierreDR`), même issue
+ * (`evaluateCasting`).
  */
 export function castLandProbability(caster: Combatant, spell: SpellLike, ctx: Omit<CastTestModsContext, 'spell'>, cat: Catalogue = catalogueDuProcessus()): number {
   const info = castInfo(spell);
@@ -1060,11 +1080,12 @@ export function castLandProbability(caster: Combatant, spell: SpellLike, ctx: Om
   if (!cible) return 0;
   const policy = getTestPolicy(cat);
   const reserve = malepierreReserveOf(caster, cat);
+  const estimer = estimateurDuDe(caster, testDuLancement(caster, spell, cat), cible, cat);
   const moduler = modulateurDuTestDeMagie(caster, 'incantation', { ...ctx, spell }, cat);
   const juger = jugeDeLIncantation(caster, spell, !!ctx.sea?.atSea, ctx.env, ctx.niMods, cat);
   let lands = 0;
   for (let r = 1; r <= 100; r++) {
-    const t = moduler(evaluateTest(r, cible, undefined, policy, cat));
+    const t = moduler(estimer(r));
     const double = t.success ? malepierreDR(Math.max(0, t.sl), reserve) : 0;
     if (juger(double ? bumpSL(t, double, policy) : t).cast) lands++;
   }

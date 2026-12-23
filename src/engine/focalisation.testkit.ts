@@ -8,7 +8,8 @@ import { critiqueEtMaladresseDeFocalisation, focalisationTestee, focalisationVal
 import type { MagicEnvironment } from './magicEnvironment';
 import { getTestPolicy } from './testPolicy';
 import { cibleMesuree, rollTest } from './tests';
-import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from './types';
+import { drDesEffets } from './conditions';
+import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type Combatant, type Difficulty } from './types';
 
 /** Un Round de Test étendu de Focalisation (FM + spécialisation PAR VENT — le
  *  Domaine du sort exige la Focalisation correspondante, LDB 46 l.128-132).
@@ -36,7 +37,7 @@ export function resolveFocus(
     return { dr: 0, success: false, isCritical: false, isFumble: false, roll: 0 };
   }
   const value = focalisationValue(caster, skill, cat) + extraMod;
-  const jet = rollTest({ porteur: caster.id, teste: { skill } }, value, difficulty, rng, 0, getTestPolicy(cat));
+  const jet = rollTest({ porteur: caster.id, teste: { skill } }, value, difficulty, rng, 0, getTestPolicy(cat), cat, [], sommeDesModificateursDR(drDesEffets(caster, {}, cat)));
   const { adj, dr, malepierreConsumed } = focusDROf(caster, spell, jet, atSea, windCtx, env, cat);
   return { dr, success: adj.success, ...critiqueEtMaladresseDeFocalisation(adj, auDomaineDuLancement(caster, spell, cat), atSea, cat), roll: jet.roll, ...cibleMesuree(jet), sl: adj.sl, ...(malepierreConsumed ? { malepierreConsumed } : {}) };
 }

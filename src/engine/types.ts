@@ -611,7 +611,7 @@ export interface CastPenalty {
 export type EffectSourceKind =
   | 'sort' | 'priere' | 'talent' | 'trait' | 'objet' | 'qualite' | 'maladie' | 'symptome'
   | 'mutation' | 'etat' | 'psychologie' | 'manoeuvre' | 'creature' | 'activite' | 'regle' | 'regleOptionnelle'
-  | 'jeuDeTaverne' | 'action' | 'domaine' | 'motivation' | 'ambition'
+  | 'jeuDeTaverne' | 'action' | 'domaine' | 'motivation' | 'ambition' | 'jauge'
   // Une RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux (`miscastRowSource`). LDB 46 ; LDB 40
   | 'imparfaite';
 
@@ -623,7 +623,7 @@ export const CATEGORY_BY_SOURCE_KIND = {
   sort: 'spells', priere: 'spells', talent: 'talents', trait: 'traits', objet: 'trappings',
   qualite: 'qualities', maladie: 'maladies', symptome: 'symptoms', mutation: 'mutations',
   etat: 'etats', psychologie: 'psychologies', manoeuvre: 'maneuvers', creature: 'creatures',
-  activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', motivation: 'motivations', ambition: 'sortesDAmbition',
+  activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', motivation: 'motivations', ambition: 'sortesDAmbition', jauge: 'jauges',
   imparfaite: 'imparfaiteRows',
 } as const satisfies Record<EffectSourceKind, string>;
 
@@ -1010,6 +1010,10 @@ export interface ActiveEffect {
   /** RESTREINT `testMod`/`testModDR` aux Tests envers un membre de l'un de ces Groupes (op `testMod.groupes`,
    *  `porteeDuTestMod`). DSLF 060 l.49 ; GMB 23 l.23 */
   testModGroupes?: readonly string[];
+  /** RESTREINT un `testModContexte:'incantation'` aux lancements dans l'un de ces Domaines (op `testMod.domains`). HEPG 16 l.42 */
+  testModDomains?: readonly string[];
+  /** EXCLUT de `testModDR` les Tests de ce contexte (op `testMod.saufContexte`). HEPG 16 l.42 */
+  testModSaufContexte?: ContexteDeTest;
   /** Modif. d'ATTRIBUT SECONDAIRE posé par l'op `attrMod` exécutée (Bonnet de fou « +4 Blessures »,
    *  LDB 71 l.20) — résolu numérique à l'application. `wounds` lu par `effectiveMaxWounds` ;
    *  `fortune`/`resolve` par `fortuneMax`/`resolveMax` (talentEffects). */
@@ -1165,7 +1169,7 @@ export interface Trauma {
   /** Ops posées à la cible quand `drCible` est atteint (charMod −10 / `moveScale` jambe) — appliquées avec
    *  une durée d'horloge partagée (1d10 jours) par l'acte « Guérison » (`medicFlow`). */
   recoveryPenalty?: import('./ops').GameOp[];
-  /** « Réouverture » (LDB 18 l.101/118/143/145/148/175 ; AA 07 l.119/147/149/152/175) : plaie non recousue.
+  /** « Réouverture » (LDB 18 l.114/118/143/145/148/175 ; AA 07 l.119/147/149/152/175) : plaie non recousue.
    *  Chaque nouveau Dégât à la MÊME `location` octroie `bleedOnReinjury` État Hémorragique (`reinjuryBleed`,
    *  au point d'application des Dégâts localisés). Séquelle chirurgicale (`needsSurgery`) : la Chirurgie la retire. */
   bleedOnReinjury?: number;
@@ -2226,10 +2230,10 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
 
 /** CONTEXTE de Test que vise une source d'inversion (LDB 12 l.42) : `psych` ADE II 09 l.33, LDB 21 l.9 ;
  *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; `course`, `saut` CRB 021 l.612 ; `premierJourEnMer`,
- *  `tempeteEnMer` CRB 021 l.562 ; amateurs ACE 12 l.60-62 ; `dissipation` ADE II 04 l.479 ;
- *  `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498 ;
+ *  `tempeteEnMer` CRB 021 l.562 ; `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; amateurs ACE 12 l.60-62 ;
+ *  `dissipation` ADE II 04 l.479 ; `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498 ;
  *  `contact` LDB 10 l.741, CRB 021 l.250. */
-export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | Amateur;
+export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

@@ -1046,7 +1046,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'detention': {
       const sujet = { nom: detail.nom, lieu: detail.lieu };
       if (detail.jours !== undefined) return t(`justice.detention.${detail.geole}.jours`, { ...sujet, jours: detail.jours });
-      return detail.amende !== undefined ? t('justice.detention.amende', { ...sujet, montant: formatMoney(fromBrass(detail.amende)) }) : t('justice.detention.aVie', sujet);
+      return detail.amende !== undefined ? t(`justice.detention.${detail.geole}.amende`, { ...sujet, montant: formatMoney(fromBrass(detail.amende)) }) : t(`justice.detention.${detail.geole}.aVie`, sujet);
     }
     case 'liberation': return t('justice.liberation', { nom: detail.nom, lieu: detail.lieu });
     case 'horsLaLoi': return t('justice.horsLaLoi', { nom: detail.nom, lieu: detail.lieu });

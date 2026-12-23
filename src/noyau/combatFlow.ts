@@ -397,6 +397,7 @@ import {
   resolveCasting,
   diviniteDeLaPriere,
   castOvercastSurplus,
+  testDuLancement,
 } from '../engine/magic';
 import {
   type OvercastAxis,
@@ -624,6 +625,8 @@ import {
   sourceDeLEtat,
   poserLEtat,
   armeTientUnPion,
+  drDesEffets,
+  drDuPorteur,
 } from '../engine/conditions';
 import {
   armeDesTentacules,
@@ -2193,7 +2196,8 @@ export function previewCast(
     ? lignesDuTestDeMagie(lanceur, 'incantation', part, { spell, sea: jet.sea, env: jet.env }, cat) : []);
   const surReussite = !jete ? lignes('reussite').map((l) => ({ ...l, label: tr('incantation.dr.surReussite', { ligne: l.label }) }))
     : jete.success ? lignes('reussite') : [];
-  const modsDR = [...lignes('toujours'), ...surReussite];
+  const test = testDuLancement(lanceur, spell, cat);
+  const modsDR = [...(knowsCastingSkill(lanceur, ci.skill, cat) ? [...drDesEffets(lanceur, test, cat), ...drDuPorteur(lanceur, test, cat)] : []), ...lignes('toujours'), ...surReussite];
   return { base, mods, difficulty, target, ...(clamped ? { clamped } : {}), ...(sources?.length ? { sources } : {}), ...(modsDR.length ? { modsDR } : {}) };
 }
 

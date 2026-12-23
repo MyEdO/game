@@ -401,8 +401,9 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
       st().jetImposerLeResultat('incantation', de);
       expect(issue(P<{ result: { sl: number; cast: boolean } }>('pendingCast').result), `dé saisi ${de} : issue autre que le jet naturel`).toEqual(issue(resolveCasting(hero, spell, deFixe(de), undefined, undefined, undefined, undefined, {})));
     }
-    poser(hero, { pendingCast: pending });
+    poser({ ...hero, fate: 1 }, { pendingCast: { ...pending, result: null } }); // CRB 025 l.32
     st().jetForcerLaReussite('incantation');
+    expect(banc.getState().pendingCast, 'prémisse : la dépense est faite').toMatchObject({ forcee: true });
     const resil = castOf();
     expect(resil.sl, `Résilience (dé ${resil.roll}) : DR autre que le jet naturel`).toBe(resolveCasting(hero, spell, deFixe(resil.roll), undefined, undefined, undefined, undefined, {}).sl);
   });

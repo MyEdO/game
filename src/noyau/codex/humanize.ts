@@ -830,7 +830,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     }
     case 'cureCriticalWound': return t('codex.op.guerisonDeCritique', { n: o.count ?? 1, s: plural(o.count ?? 1, '', 's') });
     case 'amputer': {
-      // LDB 18 l.77, l.180
+      // LDB 18 l.75, l.180
       return t('codex.op.amputer', {
         quantite: o.unites != null ? `${humanizeFormula(o.unites, cat)} ` : '',
         sequelles: o.sequels.map((id) => refLabel('traumas', { id }, undefined, cat)).join(t('codex.et')),
@@ -892,7 +892,10 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         ? t(o.amount >= 0 ? 'codex.op.modificateurDeTest.car.gagne' : 'codex.op.modificateurDeTest.car.subit', { mod, car: deElide(CHAR_LABELS[o.characteristic]), main })
         : t(o.amount >= 0 ? 'codex.op.modificateurDeTest.gagne' : 'codex.op.modificateurDeTest.subit', { mod, main });
       const contre = [...(o.psych ?? []).map((id) => refLabel('psychologies', { id }, undefined, cat)), ...(o.groupes ?? []).map((id) => refLabel('groups', { id }, undefined, cat)), ...(o.groupesAdverses ? [t('codex.op.modificateurDeTest.adversaires')] : [])];
-      return `${phrase}${contre.length ? t('codex.op.modificateurDeTest.contre', { traits: contre.join(t('codex.ou')) }) : ''}${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`;
+      const domaines = o.domains ? t('codex.op.modificateurDeTest.domaine', { noms: o.domains.map((id) => refLabel('domains', { id }, undefined, cat)).join(t('codex.ou')) }) : '';
+      const contexte = o.saufContexte ? t('codex.op.modificateurDeTest.exclusion', { contexte: libelleDeValeur(contexteDeTestSchema, o.saufContexte) })
+        : o.contexte && !o.psych ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}${domaines}` : '';
+      return `${phrase}${contexte}${contre.length ? t('codex.op.modificateurDeTest.contre', { traits: contre.join(t('codex.ou')) }) : ''}${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`;
     }
     case 'weatherWard': return t('codex.op.protectionContreLaMeteo');
     case 'deathWard': return t('codex.op.mortSuspendue');
@@ -1522,7 +1525,10 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'commission': return t('eff.commissionSansPort', { label: name });
     case 'provisions': return t(r.suivi === 'vivres' ? 'eff.provisionsSansSuivi' : 'eff.eauSansSuivi');
     case 'equipage': return r.role === undefined ? t('sansObjet.equipageAuComplet', { name }) : t('sansObjet.equipageComplet', { name, role: refLabel('crewRoles', { id: r.role }, undefined, cat) });
-    case 'jauge': return t(`sansObjet.jauge.${r.cause}`, { name, jauge: refLabel('jauges', { id: r.jauge }, undefined, cat), facteur: libelleDuFacteur(r.jauge, r.facteur, cat) });
+    case 'jauge': {
+      const jauge = refLabel('jauges', { id: r.jauge }, undefined, cat);
+      return r.cause === 'nonTenue' ? t('sansObjet.jauge.nonTenue', { name, jauge }) : t(`sansObjet.jauge.${r.cause}`, { name, jauge, facteur: libelleDuFacteur(r.jauge, r.facteur, cat) });
+    }
     case 'embuscadeDeRoute': return t('sansObjet.embuscadeSansRencontre', { name });
     case 'marcheDuPort': return t(r.cause === 'horsPort' ? 'sansObjet.marcheHorsPort' : 'sansObjet.marcheSansAutrePort', { name });
     case 'perilDeMer': return t('sansObjet.perilEvite', { name, peril: garanti(findSeaHazard(r.peril, cat), r.peril, 'péril en mer').label, par: r.evitePar });

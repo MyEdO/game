@@ -89,6 +89,7 @@ import {
   drainPendingLog,
   porterOpsCtx,
 } from './combatEffects';
+import { jaugesDuPorteur, tientLaJauge } from '../engine/jauges';
 import { autresDuLien, porteurParId, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
@@ -164,7 +165,7 @@ function sourceDeFiche(c: Combatant, it: ItemInstance, resolveTrapping: Trapping
 /**
  * SOURCE UNIQUE d'énumération des sources d'effet DÉCLENCHÉ d'un combattant — TOUS les KINDS en UN endroit :
  * Atouts d'arme (`weapon.onHitEffects`), objets portés ou tenus (`TrappingData.effects`) et leurs Qualités, Traits, Qualités de l'arme du coup, Talents, symptômes, MUTATIONS,
- * effets actifs (`ActiveEffect.effects`), règles optionnelles actives, Motivation, ÉTATS,
+ * effets actifs (`ActiveEffect.effects`), JAUGES tenues, règles optionnelles actives, Motivation, ÉTATS,
  * états PSY. Chaque source
  * est taguée `key`/`cap`/`label` (+ `stacks` pour les statuts, pions réduits d'une capacité de la cible).
  * TOUT le reste en DÉRIVE (zéro énumérateur parallèle) : `fireTriggers` (via `effectsOf` non-statut +
@@ -172,7 +173,7 @@ function sourceDeFiche(c: Combatant, it: ItemInstance, resolveTrapping: Trapping
  * COLLECTEUR jumeau de fin de Round (`collectRoundEndTestSteps`, combat/triggeredTest — les Tests d'un
  * héros MANUEL deviennent des étapes de cascade au lieu d'être joués inline). AJOUTER UN
  * KIND = ICI seulement. Ordre FIGÉ (enchant → objets portés et leurs Qualités → traits → atouts → talents → symptômes → mutations →
- * effets actifs → règles optionnelles → Motivation → États → psy) = déroulé RNG déterministe. */
+ * effets actifs → jauges → règles optionnelles → Motivation → États → psy) = déroulé RNG déterministe. */
 export function effectSourcesOf(
   actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
@@ -214,6 +215,7 @@ export function effectSourcesOf(
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
   // Effets actifs qu'une op `effetsDeclenches` a posés pour la durée d'un sort, leur provenance tamponnée à la pose. LRCC 23 l.245
   for (const [i, e] of (actor.activeEffects ?? []).entries()) if (e.effects?.length && effetsAgissants(actor).includes(e)) out.push({ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label, actif: e });
+  for (const j of jaugesDuPorteur('personnage', cat)) if (j.effects?.length && tientLaJauge(actor, j, cat)) out.push({ effects: withSource(j.effects, { kind: 'jauge', id: j.id }), cap: 1, key: `jauge:${j.id}`, label: j.label });
   out.push(...sourcesDesRegles(actor, cat), ...sourceDeLaMotivation(actor, cat), ...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;
 }
@@ -923,6 +925,9 @@ export function jouerLIssueDuTest(
     issueEnCours = false;
   }
 }
+
+/** ÉMETTEUR UNIQUE du gain de Corruption de `c`, en combat comme hors combat (`gainCorruption`). HEPG 16 l.23 */
+export const jouerLeGainDeCorruption = (get: Get, set: SetFn, c: Combatant, rng: RNG): EntreeDuJournal[] => fireTriggers(get, c, 'onGainDeCorruption', { rng, set });
 
 /** CŒUR GÉNÉRIQUE du folding des STATUTS portés (États OU psy) : applique les `effects` de
  *  chaque statut pour `trigger`, avec son nombre de pions (`stacks`). SOURCE UNIQUE — `fireConditionEffects`

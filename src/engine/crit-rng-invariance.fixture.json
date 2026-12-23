@@ -23,7 +23,7 @@
         "label": "Perte auditive partielle",
         "traumaId": "perte-auditive-partielle",
         "location": "tete",
-        "desc": "Le coup endommage votre oreille, causant une perte auditive permanente. Vous\nsubissez une pénalité de -20 à tout Test ayant un rapport avec l'audition. Si vous\ntombez une seconde fois sur cette blessure, vous perdez totalement l'audition, car votre\ndeuxième oreille devient elle aussi silencieuse. Ne peut être guéri que par la magie.",
+        "desc": "Le coup endommage votre oreille, causant une perte auditive permanente. Vous subissez une pénalité de -20 à tout Test ayant un rapport avec l'audition. Si vous tombez une seconde fois sur cette blessure, vous perdez totalement l'audition, car votre deuxième oreille devient elle aussi silencieuse. Ne peut être guéri que par la magie.",
         "ops": [
           {
             "op": "skillMod",

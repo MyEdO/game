@@ -53,6 +53,7 @@ import {
   collectionDuCatalogue,
   entreeDe,
   offertASonEdition as offertSousLeCatalogue,
+  ouvertParSaRegle,
   regle,
   regleActive,
   type Catalogue,
@@ -2033,7 +2034,7 @@ export function refusDeLActivite(s: EtatDInterlude, heroId: string, def: Activit
   if (refus) return refus;
   if (!h) return { motif: 'herosAbsentDuGroupe' };
   const ouverture = ouvertureDe(def);
-  if (!def.contexts.includes('interlude') || def.blocked || !offertSousLeCatalogue(def, cleDeProgression(h), catalogueDu(s))) {
+  if (!def.contexts.includes('interlude') || def.blocked || !ouvertParSaRegle(def, catalogueDu(s)) || !offertSousLeCatalogue(def, cleDeProgression(h), catalogueDu(s))) {
     return { motif: 'activiteFermee', activite: dataLabel(def.label) };
   }
   if (def.pasApresLaBanque && s.interlude?.perHero[heroId]?.aBanque) return { motif: 'apresLaBanque', activite: dataLabel(def.label) };

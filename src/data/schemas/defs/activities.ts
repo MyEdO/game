@@ -58,7 +58,7 @@ const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined)
 /** Les champs propres à l'entrée d'offre. */
 const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix', 'armeAuChoix'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
-const CHAMPS_PARTAGES = ['contexts', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'where'] as const;
+const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'where'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
 
 /** L'entrée à résolveur : ni Flow ni temps d'offre ; le refine refuse ses autres champs d'offre. */
@@ -169,6 +169,8 @@ const doc = document(
   famille,
   {
     contexts: z.array(activityContextSchema),
+    /** HEPG 16 l.21 */
+    gatedByRule: ref('regleOptionnelle').optional(),
     /** Le service de la ville où l'interlude la mène ; absent : aucun en particulier. */
     service: ref('serviceDeLieu').optional(),
     /** Tests AU CHOIX (LDB 23 l.209 ; AA 12 l.49), chacun avec sa Difficulté. */
@@ -275,6 +277,7 @@ const doc = document(
     prix: prixDActiviteSchema.optional(),
   },
   {
+    gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’Activité n’est proposée que si cette règle optionnelle est active' },
     contexts: {
       label: 'Contextes d’offre',
       hint: 'Situations (interlude, voyage, mer, bataille…) où l’Activité est proposée',

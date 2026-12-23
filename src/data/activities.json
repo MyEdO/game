@@ -16135,5 +16135,235 @@
       "payeur": "heros"
     },
     "maison": "Le livre laisse l’occasion au MJ et ne dit ni le prix ni la durée : l’arme passe la nuit dans la Flamme éternelle du Grand Temple d’Ulric (ADE II 04 l.291, l.295), soit une Activité, et les clercs demandent 4 CO, ce que coûte une incinération à cette Flamme (Middenheim 02 l.1889)."
+  },
+  {
+    "id": "s-abandonner-aux-plaisirs",
+    "type": "activities",
+    "label": "S’abandonner aux plaisirs",
+    "icon": "action/consommer",
+    "contexts": [
+      "interlude"
+    ],
+    "gatedByRule": {
+      "id": "yenlui"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "factors-influencing-yenlui",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fd2b491c09bbf8e3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 46,
+      "note": "HEPG 16 l.17-26"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "facteur": {
+              "id": "exces-de-plaisirs"
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "species",
+          "id": "hauts-elfes"
+        },
+        {
+          "kind": "species",
+          "id": "elfes-sylvains"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un elfe tient son yenlui.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 46
+      }
+    },
+    "maison": "Le joueur choisit la conduite de son elfe là où le livre laisse la juger (HEPG 16 l.15) : une Activité, sans Test ni prix, notée jusqu’à la prochaine revue de son yenlui. Valeur maison révisable."
+  },
+  {
+    "id": "s-abstenir-des-plaisirs",
+    "type": "activities",
+    "label": "S’abstenir des plaisirs",
+    "icon": "ressource/determination",
+    "contexts": [
+      "interlude"
+    ],
+    "gatedByRule": {
+      "id": "yenlui"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "factors-influencing-yenlui",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fd2b491c09bbf8e3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 46,
+      "note": "HEPG 16 l.17-26"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "facteur": {
+              "id": "abstinence"
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "species",
+          "id": "hauts-elfes"
+        },
+        {
+          "kind": "species",
+          "id": "elfes-sylvains"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un elfe tient son yenlui.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 46
+      }
+    },
+    "maison": "Le joueur choisit la conduite de son elfe là où le livre laisse la juger (HEPG 16 l.15) : une Activité, sans Test ni prix, notée jusqu’à la prochaine revue de son yenlui. Valeur maison révisable."
+  },
+  {
+    "id": "mediter-avec-un-eclat",
+    "type": "activities",
+    "label": "Méditer avec un éclat de pierre gardienne",
+    "icon": "foi/priere",
+    "contexts": [
+      "interlude"
+    ],
+    "gatedByRule": {
+      "id": "yenlui"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "factors-influencing-yenlui",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fd2b491c09bbf8e3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 46,
+      "note": "HEPG 16 l.26 ; HEPG 09 l.188"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "facteur": {
+              "id": "meditation"
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "species",
+              "id": "hauts-elfes"
+            },
+            {
+              "kind": "species",
+              "id": "elfes-sylvains"
+            }
+          ]
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "eclat-de-pierre-gardienne"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un elfe qui a un éclat de pierre gardienne peut méditer ainsi.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 46
+      }
+    },
+    "maison": "Le joueur choisit la conduite de son elfe là où le livre laisse la juger (HEPG 16 l.15) : une Activité, sans Test ni prix, notée jusqu’à la prochaine revue de son yenlui. Valeur maison révisable."
   }
 ]
