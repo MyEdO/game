@@ -723,11 +723,11 @@ function purseStep(): CascadeStep {
 
 /** Pourquoi l'interlude ne s'ouvre pas : option éteinte (LDB 21 l.108), en combat, déjà ouvert, ou aucun héros vivant ;
  *  `null` s'il s'ouvre. Le verdict de l'effet `interlude`. PUR. */
-export function refusDeLInterlude(s: Pick<Jeu, 'battle' | 'interlude' | 'party'> & Partial<CatalogueDeLaPartie>): RaisonDuRefus | null {
+export function refusDeLInterlude(s: Pick<Jeu, 'battle' | 'interlude'> & EtatDesParticipants & Partial<CatalogueDeLaPartie>): RaisonDuRefus | null {
   if (!regle('interlude-actif', catalogueDu(s))) return { motif: 'regleEteinte', regle: { id: 'interlude-actif' } };
   if (s.battle) return { motif: 'enCombat', effet: 'interlude' };
   if (s.interlude) return { motif: 'interludeDejaOuvert' };
-  return s.party.some((h) => !h.dead) ? null : { motif: 'sansHerosVivant' };
+  return herosDeLInterlude(s).some((h) => !h.dead) ? null : { motif: 'sansHerosVivant' };
 }
 
 /** Ouvre l'interlude : événements tirés et appliqués, commandes livrées, écran dédié ; refusé (`refusDeLInterlude`),

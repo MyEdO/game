@@ -761,6 +761,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'main'
   | 'mains'
   | 'maison'
+  | 'maitre'
   | 'maj'
   | 'majeure'
   | 'majore'
