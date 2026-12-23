@@ -4053,6 +4053,20 @@
     }
   },
   {
+    "id": "tirage-de-generateur",
+    "type": "stakes",
+    "label": "Tirage d’un générateur",
+    "cascade": "flux",
+    "template": "Un jet sur la table d’une étape : la rangée atteinte dit ce que le tirage retient.",
+    "form": "descripteur",
+    "entryCategory": "effectTableRows",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 144,
+      "note": "EDO 11 l.17-21"
+    }
+  },
+  {
     "id": "variante-de-carriere",
     "type": "stakes",
     "label": "Jet optionnel de la carrière",

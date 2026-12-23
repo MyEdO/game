@@ -25,6 +25,8 @@ import type {
 import { apparencesDeLOuverture } from '../monde/facades';
 import { type ReliefDefaults, type SceneRoofDefaults } from '../../data/schemas/defs-scenes/scene';
 import { inventaireApres, type IntentionDObjet, type TrappingResolver } from '../../engine/items';
+import { fluxDerive, hashSeed, makeRNG } from '../../engine/dice';
+import { avecLePnj, etablissementTire, relancer, relire, tirer } from '../generateur';
 import { objetDuNarratif, presetDuNarratif } from '../monde/resolveursDuNarratif';
 import { PARTS_RELIEF } from '../../data/schemas/materials.types';
 import type { Dir4, Dir8 } from '../../geometry/dir8';
@@ -80,6 +82,7 @@ import {
   ECRITURES_DES_PORTEURS,
   CENTRE_DE_CARTE,
   projetSansLePorteur,
+  sceneAvecLEntite,
   pasteEntity,
   sansVide,
   patchMember,
@@ -139,8 +142,10 @@ import { flottaisonDuNavire, poserLesNavires, poserUnNavire } from '../planDeNav
 import { sceneEnJeu } from '../lisiere';
 import { refusDePoseDesPonts } from '../../data/schemas/catalogue/poseDesPonts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { fautesDesDesImposes } from '../../data/schemas/catalogue/effectTables';
+import type { TirageDuGenerateur } from '../../data/schemas/grammaire/generateur';
+import { jsonCanonique, memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { nextEntityId } from '../../lib/entityId';
 import { idsDesAutresScenes } from '../monde/idsDEntites';
 import { groupeVitrine } from '../../data/pregens';
@@ -176,6 +181,7 @@ import {
 import {
   ciblerPoi,
   etablissementAjoute,
+  etablissementEcrit,
   etablissementNeuf,
   type CibleDuPoi,
   majLieu,
@@ -191,7 +197,7 @@ import {
 } from '../worldMapEdit';
 import { formeChangee } from '../narratifEdit';
 import type { FormeDEtatKind } from '../../data/schemas/defs-scenes/formes-d-etat';
-import { cadreDe, noeudsDuCadre, placeServices, type MapPlace, type CouchageDAuberge, type WorldMap } from '../worldMap';
+import { cadreDe, noeudsDuCadre, placeServices, type MapPlace, type PlaceService, type CouchageDAuberge, type WorldMap } from '../worldMap';
 import { villeDe, villesDe } from '../../data/schemas/grammaire/region';
 import { planDuCadre } from '../carteEnVue';
 import type { IdDeRegion } from '../../lib/idDeLieu';
@@ -633,7 +639,9 @@ export interface SessionDEdition {
  *  porteur singulier du document ouvert qui s'identifie (`gestesDuSingulier`, la scène) ; éditer une autre scène du projet, en ajouter une vide, dupliquer
  *  ou retirer l'éditée ; changer la couche de l'entrée sélectionnée ; copier l'entité sélectionnée, coller
  *  sur la case pointée la copie ou l'entité `entite` donnée (`pasteEntity`), la dupliquer ; poser une troupe de `nombre` copies du personnage sélectionné (`poserUneTroupe`,
- *  `nombre` entre `BORNES_DE_LA_TROUPE`) ; supprimer la sélection, par la table de sa sorte s'il y a lieu (`projetSansLePorteur`),
+ *  `nombre` entre `BORNES_DE_LA_TROUPE`) ; faire du personnage sélectionné, ou de l'établissement
+ *  `etablissement` du lieu sélectionné, ce que tire le générateur `generateur`, les dés `des` de ses étapes imposés, relancer
+ *  l'étape `etape` de son tirage (`sessionApresTirage`), ou le figer : la cible perd son tirage et garde le reste ; supprimer la sélection, par la table de sa sorte s'il y a lieu (`projetSansLePorteur`),
  *  ou l'élément `element` de la sous-collection à clé du porteur sélectionné (le stade d'un indice, la valeur d'un état,
  *  par la table, `retirerElement`),
  *  sans elle le porteur singulier du document ouvert qui se retire (la carte du monde), la scène redevenant ouverte ; annuler, rétablir ; enregistrer au dépôt, puis l'issue de cette écriture ;
@@ -685,6 +693,9 @@ export type GesteDEdition =
   | { geste: 'coller'; entite?: SceneEntity }
   | { geste: 'dupliquer' }
   | { geste: 'troupe'; nombre: number }
+  | { geste: 'tirer'; generateur: string; etablissement?: string; des?: TirageDuGenerateur['des'] }
+  | { geste: 'relancer'; etape: string; etablissement?: string }
+  | { geste: 'figer'; etablissement?: string }
   | { geste: 'supprimer'; element?: string }
   | { geste: 'effacerVolee' }
   | { geste: 'annuler' }
@@ -726,13 +737,17 @@ function contexteDesCopies(s: SessionDEdition) {
 /** La couche `z` est-elle l'une de la vue de `scene` (`sceneEnJeu`) ? */
 const coucheVue = (scene: Scene, z: number, cat: Catalogue): boolean => sceneEnJeu(scene, cat).layers.some((l) => l.z === z);
 
-/** La session `s` où le lieu sélectionné de la carte du monde reçoit le patch `patch(lieu)` (`majLieu`), telle quelle sans
- *  lieu sélectionné ou quand `patch` refuse (`undefined`). */
+/** Le lieu sélectionné de la carte du monde de la session `s` ; `undefined` sans lui. */
+const lieuDeLaSelection = (s: SessionDEdition): MapPlace | undefined =>
+  s.sel?.type === FORMULAIRES.lieu.sel ? projetEdite(s).worldMap?.places.find((p) => p.id === (s.sel as { id: string }).id) : undefined;
+
+/** La session `s` où le lieu sélectionné (`lieuDeLaSelection`) reçoit le patch `patch(lieu)` (`majLieu`), telle quelle sans
+ *  lieu sélectionné, quand `patch` refuse (`undefined`) ou ne change rien (`ecrireSurLesPorteurs`). */
 function avecLeLieuPatche(s: SessionDEdition, patch: (lieu: MapPlace) => PatchDeLieu | undefined): SessionDEdition {
   const carte = projetEdite(s).worldMap;
-  const lieu = s.sel?.type === FORMULAIRES.lieu.sel ? carte?.places.find((p) => p.id === (s.sel as { id: string }).id) : undefined;
+  const lieu = lieuDeLaSelection(s);
   const patche = lieu && patch(lieu);
-  return carte && lieu && patche ? ecrireLeProjet(s, DOCUMENTS.carte.ecrire(projetEdite(s), idDeLaSceneEditee(s), majLieu(carte, lieu.id, patche)), s.sel) : s;
+  return carte && lieu && patche ? ecrireSurLesPorteurs(s, 'lieu', DOCUMENTS.carte.ecrire(projetEdite(s), idDeLaSceneEditee(s), majLieu(carte, lieu.id, patche))) : s;
 }
 
 /** La session qui édite la première scène du projet `projet`, à l'outil de sélection, sur la couche 0 ; `duDepot` :
@@ -1258,6 +1273,120 @@ export function refusDeLaValeur(s: SessionDEdition, g: Extract<GesteDEdition, { 
   return ecrite.ok ? null : ecrite.refus;
 }
 
+/** Les gestes qui tirent ce que désigne leur cible (`cibleDuTirage`). */
+type GesteDeTirage = Extract<GesteDEdition, { geste: 'tirer' | 'relancer' }>;
+
+/** Le nombre de tirages où « Tirer » et « Relancer » cherchent le leur. */
+const TIRAGES_CHERCHES = 100;
+
+/** Ce que tirent, relancent et figent les gestes de tirage : l'établissement `etablissement` du lieu sélectionné, sans lui
+ *  le personnage sélectionné ; `undefined` sans elle. `cle` : ce dont se sèment ses dés ; `tirage` : celui qu'elle porte ;
+ *  `convient` : la sortie d'un générateur la rend ; `tiree` : la session où elle devient ce qu'un tirage rend
+ *  (`avecLePnj`, `sceneAvecLEntite` ; `etablissementTire`), ou son refus ; `figee` : celle où elle perd son tirage et garde
+ *  le reste. MyEdO/game#7489 */
+function cibleDuTirage(s: SessionDEdition, etablissement?: string) {
+  const cat = s.catalogue;
+  if (etablissement === undefined) {
+    const scene = sceneEditee(s);
+    const ent = entiteDeLaSelection(scene, s.sel);
+    if (ent?.kind !== 'personnage') return undefined;
+    const ecrite = (sc: Scene) => ecrireSurLaSelection(s, sc, (x) => entiteDeLaSelection(x, s.sel));
+    return {
+      cle: ent.id as string,
+      tirage: ent.tirage,
+      convient: ({ sortie }: EntreeDuDataset<'generateurs'>) => sortie.genre === 'pnj',
+      tiree: ({ sortie, ...gen }: EntreeDuDataset<'generateurs'>, tirage: TirageDuGenerateur): EcritureDeValeur<SessionDEdition> => {
+        if (sortie.genre !== 'pnj') return { ok: false, refus: 'nonOffert' };
+        const pnj = avecLePnj(ent, { ...gen, sortie }, tirage, cat);
+        if ('fautes' in pnj) return { ok: false, refus: { regle: pnj.fautes[0].message } };
+        const posee = sceneAvecLEntite(scene, ent, pnj.ent, cat);
+        return posee.ok ? { ok: true, valeur: ecrite(posee.valeur) } : posee;
+      },
+      figee: () => ecrite(editEntity(scene, ent.id, { tirage: undefined }, cat)),
+    };
+  }
+  const lieu = lieuDeLaSelection(s);
+  const service = lieu?.services?.find((sv) => sv.id === etablissement);
+  if (!lieu || !service) return undefined;
+  const ecrite = (sv: PlaceService) => avecLeLieuPatche(s, () => etablissementEcrit(lieu, sv));
+  return {
+    cle: `${lieu.id}/${service.id}`,
+    tirage: service.tirage,
+    convient: ({ sortie }: EntreeDuDataset<'generateurs'>) => sortie.genre === 'etablissement' && sortie.sorte.id === service.kind.id,
+    tiree: ({ sortie, ...gen }: EntreeDuDataset<'generateurs'>, tirage: TirageDuGenerateur): EcritureDeValeur<SessionDEdition> => {
+      if (sortie.genre !== 'etablissement') return { ok: false, refus: 'nonOffert' };
+      const tire = etablissementTire(service, { ...gen, sortie }, tirage, cat);
+      return 'fautes' in tire ? { ok: false, refus: { regle: tire.fautes[0].message } } : { ok: true, valeur: ecrite(tire.service) };
+    },
+    figee: () => {
+      const { tirage: _, ...fige } = service;
+      return ecrite(fige);
+    },
+  };
+}
+
+/** Le tirage que montre l'inspecteur de la session `s` pour sa cible (`cibleDuTirage`) : les générateurs du catalogue dont
+ *  la sortie lui convient, le tirage qu'elle porte et, si son générateur en est et qu'il se relit (`relire`), ce générateur
+ *  et ses rangées ; `undefined` sans cible. MyEdO/game#7489 */
+export function tirageOffert(s: SessionDEdition, etablissement?: string) {
+  const cible = cibleDuTirage(s, etablissement);
+  if (!cible) return undefined;
+  const { tirage } = cible;
+  const generateurs = collectionDuCatalogue('generateurs', s.catalogue).filter(cible.convient);
+  const gen = tirage && generateurs.find((g) => g.id === tirage.generateur.id);
+  const lu = gen && relire(gen, tirage, s.catalogue);
+  return { generateurs, tirage, lu: lu && 'rangees' in lu ? { gen, rangees: lu.rangees } : undefined };
+}
+
+/** Les tirages que le geste `g` propose à la cible de clé `cle`, dans l'ordre, semés d'elle, du générateur `gen` et des dés
+ *  en place `des` (`fluxDerive`) : « Tirer », tous les dés hors de ceux qu'il impose ; « Relancer », le dé de son étape
+ *  seul, ses faces dans un ordre que tirent les autres dés, à partir de celle qui suit la sienne. */
+function tiragesProposes(cle: string, des: TirageDuGenerateur['des'], gen: EntreeDuDataset<'generateurs'>, g: GesteDeTirage, cat: Catalogue): ReturnType<typeof tirer>[] {
+  const essais = Array.from({ length: TIRAGES_CHERCHES });
+  if (g.geste === 'tirer') {
+    const flux = fluxDerive(hashSeed(cle), gen.id, jsonCanonique(des));
+    return essais.map(() => tirer(gen, flux, cat, g.des));
+  }
+  const { [g.etape]: pose, ...autres } = des;
+  const flux = fluxDerive(hashSeed(cle), gen.id, g.etape, jsonCanonique(autres));
+  const parFace = [...new Map(essais.map(() => relancer(gen, des, g.etape, flux, cat)).map((t) => [t.des[g.etape], t])).values()];
+  const suivante = parFace.findIndex((t) => t.des[g.etape] === pose) + 1;
+  return [...parFace.slice(suivante), ...parFace.slice(0, suivante)];
+}
+
+/** La session `s` où la cible du geste `g` (`cibleDuTirage`) est ce qu'il tire : le premier tirage proposé
+ *  (`tiragesProposes`) qu'elle admet, qui joue chaque étape imposée et dont une rangée change, à défaut le premier qu'elle
+ *  admet ; sinon le refus du premier. Un dé imposé fautif se refuse (`fautesDesDesImposes`) ; hors d'une cible, d'un
+ *  générateur qui lui convient ou d'une étape tirée à relancer, le geste n'est pas offert. MyEdO/game#7489 */
+function sessionApresTirage(s: SessionDEdition, g: GesteDeTirage): EcritureDeValeur<SessionDEdition> {
+  const cat = s.catalogue;
+  const cible = cibleDuTirage(s, g.etablissement);
+  const id = g.geste === 'tirer' ? g.generateur : cible?.tirage?.generateur.id;
+  const gen = entreeDe('generateurs', id, cat);
+  if (!cible || !gen || !cible.convient(gen) || (g.geste === 'relancer' && cible.tirage?.des[g.etape] === undefined)) return { ok: false, refus: 'nonOffert' };
+  const imposes = (g.geste === 'tirer' && g.des) || {};
+  const [faute] = fautesDesDesImposes(gen, imposes, cat);
+  if (faute) return { ok: false, refus: { regle: faute.message } };
+  const { tirage } = cible;
+  const actuelles = tirage && tirer(gen, makeRNG(0), cat, tirage.des).rangees;
+  let repli: EcritureDeValeur<SessionDEdition> | undefined;
+  for (const { des, rangees } of tiragesProposes(cible.cle, tirage?.des ?? {}, gen, g, cat)) {
+    const ecartee = gen.etapes.find((e) => imposes[e.id] !== undefined && des[e.id] === undefined);
+    const ecrite: EcritureDeValeur<SessionDEdition> = ecartee
+      ? { ok: false, refus: { regle: `étape « ${ecartee.label} » imposée, que le tirage écarte` } }
+      : cible.tiree(gen, { generateur: { id: gen.id }, des });
+    if (ecrite.ok && !memeJsonCanonique(rangees, actuelles)) return ecrite;
+    if (!repli?.ok && (ecrite.ok || !repli)) repli = ecrite;
+  }
+  return repli!;
+}
+
+/** Pourquoi la session `s` ne joue pas le tirage du geste `g` (`sessionApresTirage`) ; `null` si elle le joue. */
+export function refusDuTirage(s: SessionDEdition, g: GesteDeTirage): RefusDeValeur | null {
+  const ecrite = sessionApresTirage(s, g);
+  return ecrite.ok ? null : ecrite.refus;
+}
+
 /** Pourquoi la session `s` ne supprime pas sa sélection, ou l'élément `element` de son porteur : le refus du retrait par
  *  la table de sa sorte (`projetSansLePorteur`), dit à l'auteur ; `null` si elle le supprime. #3606 */
 export function refusDeRetrait(s: SessionDEdition, element?: string): string | null {
@@ -1293,7 +1422,7 @@ export function refusDuRenommage(s: SessionDEdition, g: Extract<GesteDEdition, {
  *  `refusDeLaValeur`, sélectionner un porteur absent du projet, ajouter un porteur d'une sorte qui ne se crée pas
  *  par la table, renommer une entrée, un déclencheur, un dialogue ou une rencontre, ou réidentifier une zone d'effet ou un
  *  élément d'un porteur, d'un nom vide ou déjà pris, supprimer un porteur dont le retrait est refusé (`refusDeRetrait`), copier sans entité sélectionnée, coller sans copie ou sans case pointée sur la couche éditée, ou une entité donnée fautive (`fautesDeLEntite`),
- *  dupliquer sans entité sélectionnée, poser une troupe sans personnage sélectionné, ou manquer d’une case pour une copie, supprimer sans sélection, enregistrer hors du dépôt, l'issue d'un enregistrement ou
+ *  dupliquer sans entité sélectionnée, tirer ou relancer ce que refuse `refusDuTirage`, figer sans tirage, poser une troupe sans personnage sélectionné, ou manquer d’une case pour une copie, supprimer sans sélection, enregistrer hors du dépôt, l'issue d'un enregistrement ou
  *  d'un chargement qui n'est pas en cours, d'un chapitre qui n'est pas celui qu'elle attend, demander une planche pendant un chargement ou sans plan à calque (`emplacementOuvert`), régler ou retirer un calque
  *  absent, ouvrir le plan d'un lieu absent de la carte ouverte ou celui déjà ouvert, changer la forme d'un état
  *  vers la sienne ou quand elle est refusée (`refusDeForme`), retirer un point d'intérêt sans point
@@ -1523,6 +1652,13 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       const out = ent?.kind === 'personnage' ? poserUneTroupe(scene, ent, g.nombre, contexteDesCopies(s)) : null;
       return out?.ids.length ? ecrire(s, out.scene, s.sel) : s;
     }
+    case 'tirer':
+    case 'relancer': {
+      const ecrite = sessionApresTirage(s, g);
+      return ecrite.ok ? ecrite.valeur : s;
+    }
+    case 'figer':
+      return cibleDuTirage(s, g.etablissement)?.figee() ?? s;
     case 'supprimer': {
       const porteur = porteurDeLaSel(s.sel, s.document, idDeLaSceneEditee(s));
       const retrait = porteur && projetSansLePorteur(projetEdite(s), idDeLaSceneEditee(s), porteur, g.element, s.catalogue);

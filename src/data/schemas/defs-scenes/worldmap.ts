@@ -19,6 +19,7 @@ import { siteDuLieuSchema } from '../grammaire/sites';
 import { ligneeDeRegion, regionSchema, villeDe, villesParentesDe } from '../grammaire/region';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
+import { tirageDuGenerateurSchema } from '../grammaire/generateur';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../grammaire/faction';
 import {
   LIEUX_DE_LA_CARTE,
@@ -117,6 +118,7 @@ export const niveauAtteintSchema = z.number().int().min(1);
  *  `niveau` : le niveau atteint de sa sorte, absent au niveau 0, celui de sa sorte et de ce qu'il écrit
  *  (`docs/plans/2026-12-01-lieu-unique.md` § 3.3) ; `ravitaillementEnPlus` : le ravitaillement qu'il apporte en plus de
  *  son niveau, sur une sorte dont le niveau en apporte (Lustria 87 l.127) ;
+ *  `tirage` : le tirage du générateur dont il est né (`etablissementTire`, `src/noyau/generateur.ts`, MyEdO/game#7489) ;
  *  `echelon` : l'Échelon des gens qu'il sert, que lit l'écart d'un acteur avec le lieu (LDB 08 l.9) ;
  *  `when`/`refus` : son accès réservé (`champsDAcces`) ; `bienDeHeros` : réservé au bien d'un héros, sans tenant d'auteur,
  *  que la partie donne au héros dont une mention désigne sa sorte (`poserLesBiensDuHeros`). #4277 ; MyEdO/game#5474 ;
@@ -136,6 +138,7 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   bienDeHeros: z.literal(true).optional(),
   presences: refs('faction').optional(),
   offres: offresDEtablissementSchema.optional(),
+  tirage: tirageDuGenerateurSchema.optional(),
   /** Une prison notoire : la table des issues de l'évasion (`ActivityDef.evasion.table`) qui y remplace celle de l'Activité.
    *  DSLF 095 l.19-27 */
   evasion: ref('table', undefined, 'parValeur').optional(),
@@ -153,7 +156,7 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
     const benediction = fauteDeLaBenediction(service, cat());
     if (benediction) ctx.addIssue({ code: 'custom', path: [benediction.champ], message: benediction.message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, echelon: { label: "Échelon de ses gens" }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, evasion: { label: "issues de l’évasion" , texte: { regime: "technique"} }, ...META_DE_L_ACCES });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, echelon: { label: "Échelon de ses gens" }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, tirage: { label: "tirage du générateur" }, evasion: { label: "issues de l’évasion" , texte: { regime: "technique"} }, ...META_DE_L_ACCES });
 
 /** La faute du niveau d'un établissement : un niveau que sa sorte (`lieux-services.json`) ne déclare pas ; `null` sans faute.
  *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */

@@ -132,7 +132,7 @@ type SceneRestPlaces = z.output<typeof restPlacesSchema>;
 
 export type RestKind = keyof SceneRestPlaces;
 /** Un couchage en chambre d'auberge. */
-export type CouchageEnChambre = 'chambre' | 'grande';
+export type CouchageEnChambre = 'chambre' | 'grande' | 'belle';
 /** Une chambre d'auberge de la nuit, `<couchage>-<numéro>` (`lireLaChambre`). */
 export type IdDeChambre = string;
 /** Un couchage sans chambre. */
@@ -805,14 +805,15 @@ const QUALITE_DU_REPOS = {
   grande: { prix: 2, courante: 0 },
 } as const satisfies Record<QualiteDeRepos, { prix: number; courante: number }>;
 
-/** Les lits et le prix (en chambres privées) de chaque couchage en chambre. LDB 66 l.28 */
-const CHAMBRES = { chambre: { lits: 2, prix: 1 }, grande: { lits: 4, prix: 2 } } as const satisfies Record<CouchageEnChambre, { lits: number; prix: number }>;
+/** Les lits et le prix (en chambres privées) de chaque couchage en chambre. LDB 66 l.28 ; TAV 18 l.29-31 */
+const CHAMBRES = { chambre: { lits: 2, prix: 1 }, grande: { lits: 4, prix: 2 }, belle: { lits: 2, prix: 2 } } as const satisfies Record<CouchageEnChambre, { lits: number; prix: number }>;
 
 /** LDB 66 l.12-16, l.28 */
 const SERVICES_DU_REPOS: Record<CouchageDuRepos['id'], { id: string; multiplicateur: number; lits?: number; risqueDuRepas?: boolean }> = {
   commune: { id: 'chambre-commune-nuit', multiplicateur: 1 },
   chambre: { id: 'chambre-privee-nuit', multiplicateur: CHAMBRES.chambre.prix, lits: CHAMBRES.chambre.lits },
   grande: { id: 'chambre-privee-nuit', multiplicateur: CHAMBRES.grande.prix, lits: CHAMBRES.grande.lits },
+  belle: { id: 'chambre-privee-nuit', multiplicateur: CHAMBRES.belle.prix, lits: CHAMBRES.belle.lits },
   repas: { id: 'repas-auberge', multiplicateur: 1, risqueDuRepas: true },
 };
 
@@ -827,14 +828,15 @@ export function prixDuCouchage(couchage: CouchageDuRepos, qualite: QualiteDeRepo
 /** Le couchage `id` de la nuit `p`, `undefined` s'il n'y est pas offert. */
 const couchageDuRepos = (p: Pick<PendingRest, 'couchages'>, id: CouchageDuRepos['id']): CouchageDuRepos | undefined => p.couchages.find((o) => o.id === id);
 
-/** Le couchage en chambre de l'appariement de troupe (`appariementEnChambres`) : la chambre, sinon la grande chambre, si la
- *  nuit l'offre. */
+/** Le couchage en chambre de l'appariement de troupe (`appariementEnChambres`) : le premier de `CHAMBRES` que la nuit
+ *  offre. */
 const chambreDeTroupe = (p: Pick<PendingRest, 'couchages'>): CouchageEnChambre | undefined => COUCHAGES_EN_CHAMBRE.find((o) => couchageDuRepos(p, o));
 const COUCHAGES_EN_CHAMBRE = Object.keys(CHAMBRES) as CouchageEnChambre[];
 /** Le libellé d'une chambre prise et d'une chambre neuve, par couchage. */
-const LIBELLES_DE_CHAMBRE = {
+export const LIBELLES_DE_CHAMBRE = {
   chambre: { prise: 'rf.chambre', neuve: 'rf.chambreNeuve' },
   grande: { prise: 'rf.grandeChambre', neuve: 'rf.grandeChambreNeuve' },
+  belle: { prise: 'rf.belleChambre', neuve: 'rf.belleChambreNeuve' },
 } as const satisfies Record<CouchageEnChambre, { prise: MsgKey; neuve: MsgKey }>;
 const ID_DE_CHAMBRE = new RegExp(`^(${COUCHAGES_EN_CHAMBRE.join('|')})-([1-9]\\d*)$`);
 
@@ -1012,12 +1014,16 @@ export const refusDuReposClos = (s: Pick<Jeu, 'battle' | 'pendingRest'>): Raison
   (s.battle ? { motif: 'enCombat', effet: 'rest' } : s.pendingRest ? { motif: 'nuitARegler' } : null);
 
 /** Refus du verbe `ouvrirLeRepos` : le repos clos (`refusDuReposClos`), l'hébergement `hebergementId` fermé
- *  (`refusDuServiceFerme`) ou inconnu au lieu de la carte, ou, hors lieu, aucun repos là où se tient le groupe
- *  (`restPlacesHere`) ; `null` : il s'ouvre. Verdict UNIQUE du verbe et de son offre (`gesteDuRepos`). PUR. */
+ *  (`refusDuServiceFerme`) ou inconnu au lieu de la carte, ou aucun repos : un hébergement qui ne vend aucun lit,
+ *  ou, hors lieu, aucun là où se tient le groupe (`restPlacesHere`) ; `null` : il s'ouvre. Verdict UNIQUE du verbe et de son offre (`gesteDuRepos`). PUR. */
 export function refusDuRepos(s: Jeu, hebergementId?: string): RaisonDuRefus | null {
   const ferme = refusDuReposClos(s) ?? refusDuServiceFerme(s, hebergementId);
   if (ferme) return ferme;
-  if (lieuDuGroupe(s)) return hebergementsDuLieu(s).some((svc) => svc.id === hebergementId) ? null : { motif: 'etablissementInconnu', id: hebergementId ?? '' };
+  if (lieuDuGroupe(s)) {
+    const hebergement = hebergementsDuLieu(s).find((svc) => svc.id === hebergementId);
+    if (!hebergement) return { motif: 'etablissementInconnu', id: hebergementId ?? '' };
+    return hebergement.rest.couchages.some((c) => !SERVICES_DU_REPOS[c.id].risqueDuRepas) ? null : { motif: 'sansRepos' };
+  }
   return restPlacesHere(s) ? null : { motif: 'sansRepos' };
 }
 
@@ -1029,7 +1035,7 @@ export function gesteDuRepos(s: Jeu): GesteFermable {
 
 /** Le réglage que la nuit propose à chaque héros vivant de `party`, le premier dont les bourses couvrent la note : sous un
  *  toit d'abord, la chambre de troupe puis les couchages sans chambre, dehors en dernier ; sous chacun, la première
- *  pitance offerte, puis la suivante. LDB 66 l.12-16, l.28 */
+ *  pitance offerte, puis la suivante, aucune à qui a déjà pris le repas de la seule journée. LDB 66 l.12-16, l.28 */
 function nuitParDefaut(nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 'places'>, party: Combatant[], cat?: Catalogue): PendingRest['perHero'] {
   const vivants = party.filter((h) => !h.dead);
   const chambre = chambreDeTroupe(nuit);
@@ -1038,7 +1044,7 @@ function nuitParDefaut(nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 
   const toits: ((h: Combatant) => RestLodging)[] = [
     ...(chambres ? [(h: Combatant) => chambres[h.id]] : []), ...sansChambre.filter((c) => c !== 'dehors').map((c) => () => c),
   ];
-  const pitances = vivants.map((h) => foodOptions(nuit, h));
+  const pitances = vivants.map((h): RestFood[] => (nuit.days === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(nuit, h)));
   const rangs = [...Array(Math.max(1, ...pitances.map((p) => p.length))).keys()];
   const nuits = [toits, sansChambre.filter((c) => c === 'dehors').map((c) => () => c)].flatMap((couchages) => rangs.flatMap((k) => couchages.map((couchage) =>
     Object.fromEntries(vivants.map((h, i) => [h.id, { lodging: couchage(h), food: pitances[i][Math.min(k, pitances[i].length - 1)] }])))));
@@ -1220,7 +1226,7 @@ export function openRestNight(
     protegerAuCoucher(get, p);
     const { party, catalogue } = get();
     // Les repas de chaque nuit ont été payés à l'ouverture (partsDuRepos). Le premier est déjà servi.
-    if (nightsLeft < p.days && momentDeLaRecuperation(catalogue) === 'finDuJour') {
+    if (nightsLeft < p.days) {
       const repas = party.flatMap((h) => (!h.dead && p.perHero[h.id] ? servirLaPitance(h, p.perHero[h.id].food) : []));
       if (repas.length) get().ecrireAuJournal(repas);
     }

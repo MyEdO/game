@@ -193,6 +193,13 @@ describe('setTime — UNE entrée, XOR STRICT `phase` ⊕ `hour` (`minute` seule
   });
 });
 
+describe('ouvrirLEtablissement — `difficulty` est celle du Test de Ragot', () => {
+  it.each([['rumeurs', []], ['repos', ['difficulty']], ['boutique', ['difficulty']]] as const)('à l’écran « %s »', (ecran, fautes) => {
+    const lu = parserSousCatalogue(effectSchema, { type: 'ouvrirLEtablissement', ecran, difficulty: 'facile' }, catalogueDuProcessus());
+    expect(lu.error?.issues.map((i) => i.path.join('.')) ?? []).toEqual(fautes);
+  });
+});
+
 describe('sceneFlowSchema — le MÊME arbre que la grammaire, feuille `do` = `Effect` de scène', () => {
   it('accepte une feuille `do` de SCÈNE (ce que le `flowSchema` de la grammaire refuse)', () => {
     expect(sceneFlowSchema.safeParse({ kind: 'effet', effet: { type: 'startCombat', encounter: { id: 'enc-1' } } }).success).toBe(true);
