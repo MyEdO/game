@@ -204,8 +204,9 @@ import { actorStatus } from '../engine/social';
 import { campOf } from '../engine/relations';
 import { applyOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtx, type OpsCtxGele } from '../engine/ops';
 import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
-import { canCastFromGrimoire, ecrireLesGrimoires, GRIMOIRE_NI_MODS, refusDeLireAuGrimoire, ritualReduction } from '../engine/grimoire';
-import { effectiveCastingNumber } from '../engine/castingNumber';
+import { canCastFromGrimoire, ecrireLesGrimoires, refusDeLireAuGrimoire } from '../engine/grimoire';
+import { niSansFocalisation } from '../engine/magic';
+import { magieDuLieu } from './magieDuLieu';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { fireOwnTestFailed } from './triggeredEffects';
 import { appliquerLaFocalisation, applyMiscast } from './combatFlow';
@@ -1036,7 +1037,7 @@ export function openRitualFocus(
   if (h.ritual && h.ritual.spellId !== sp.id) { refuserGeste(get, set, { motif: 'rituelAlreadyStarted', qui: nomDe(h), sort: { id: h.ritual.spellId } }); return undefined; }
   if (refuseSi(get, set, () => refusDeLireAuGrimoire(h, sp, false, cat) ?? refusDeFocalisation(h, sp, cat))) return undefined;
   if (!h.ritual) {
-    const ni = effectiveCastingNumber(ritualReduction(h, sp, cat)?.cn ?? sp.cn, { kind: 'rituel' }, auLivre ? GRIMOIRE_NI_MODS : []); // VDM 12 l.646-647
+    const ni = garanti(niSansFocalisation(sp, h, magieDuLieu(get()), cat), sp.id, 'NI du Rituel engagé'); // VDM 12 l.48, l.646-647
     const drTarget = Math.ceil(ni / 2); // VDM 02 l.777
     h.ritual = { spellId: sp.id, drDone: 0, drTarget };
     set(touchActors(get()));

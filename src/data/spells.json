@@ -2790,10 +2790,7 @@
                 "skill": {
                   "id": "langue"
                 },
-                "blocked": true,
-                "minutes": {
-                  "charOf": "force-mentale"
-                }
+                "blocked": true
               },
               {
                 "op": "narrative",
@@ -6019,10 +6016,7 @@
               },
               {
                 "op": "castPenalty",
-                "mod": 10,
-                "rounds": {
-                  "bonusOf": "force-mentale"
-                }
+                "mod": 10
               },
               {
                 "op": "narrative",
@@ -32303,8 +32297,15 @@
                 }
               },
               {
+                "op": "castPenalty",
+                "skill": {
+                  "id": "langue"
+                },
+                "blocked": true
+              },
+              {
                 "op": "narrative",
-                "text": "Transformation de Kadon : Vous conservez vos scores d'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Vous ne pouvez pas lancer de Sorts sous cette forme et tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre. Lors de votre Test d'Incantation, pour chaque +4 DR ou plus, vous pouvez :"
+                "text": "Transformation de Kadon : Vous conservez vos scores d'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre. Lors de votre Test d'Incantation, pour chaque +4 DR ou plus, vous pouvez :"
               },
               {
                 "op": "narrative",
@@ -47686,10 +47687,7 @@
             "ops": [
               {
                 "op": "castPenalty",
-                "blocked": true,
-                "rounds": {
-                  "bonusOf": "sociabilite"
-                }
+                "blocked": true
               },
               {
                 "op": "narrative",
@@ -48479,10 +48477,7 @@
               {
                 "op": "castPenalty",
                 "blocked": true,
-                "dissipation": true,
-                "minutes": {
-                  "bonusOf": "force-mentale"
-                }
+                "dissipation": true
               },
               {
                 "op": "narrative",

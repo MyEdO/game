@@ -102,11 +102,13 @@ import {
   entreeDe,
   regle,
   type Catalogue,
+  type EntreeDuDataset,
   coeurDeLaPartie,
 } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
 import { domainesPratiques, matchApplies, type SujetDeLaLigneTests } from './talentsPossedes';
 import {
+  arcaneDomainsOf,
   auDomaineDuLancement,
   casterTalents,
   domaineDuLancement,
@@ -224,7 +226,7 @@ function penaltyMatches(p: { skill: string }, skill: 'priere' | 'langue' | 'foca
   return p.skill === ALL_MAGIC || p.skill === skill;
 }
 
-/** Les `castPenalty` passifs d'un Trait, d'une mutation ou d'une séquelle. MDG 07 l.250 */
+/** Les `castPenalty` passifs d'un Trait, d'une mutation, d'une séquelle ou d'un effet actif. MDG 07 l.250 ; VDM 11 l.467 */
 function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
   const sources: { label: string; ops: import('./ops').GameOp[] }[] = [
     ...(c.traits ?? []).map((t) => {
@@ -233,6 +235,7 @@ function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
     }),
     ...(c.mutations ?? []).map((m) => ({ label: m.label, ops: m.passive ?? [] })),
     ...(c.traumas ?? []).map((s) => ({ label: s.label, ops: s.ops ?? [] })),
+    ...effetsAgissants(c).map((e) => ({ label: e.label, ops: e.passive ?? [] })),
   ];
   const out: CastPenalty[] = [];
   for (const { label, ops } of sources) {
@@ -245,7 +248,7 @@ function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
 }
 
 /** TOUTES les pénalités d'incantation actives : temporisées (`c.castPenalties`, contrecoups `applyOps`)
- *  + PASSIVES permanentes (Traits/mutations/séquelles, `passiveCastPenalties`). SOURCE UNIQUE lue par
+ *  + PASSIVES (Traits/mutations/séquelles/effets actifs, `passiveCastPenalties`). SOURCE UNIQUE lue par
  *  `castPenaltyMod`/`castBlockedBy`/`prayerMaxZeroDR`. */
 function allCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
   return [...(c.castPenalties ?? []), ...passiveCastPenalties(c, cat)];
@@ -763,8 +766,8 @@ export interface CastResult extends CibleMesuree {
 
 /**
  * NIVEAU D'INCANTATION EFFECTIF d'un Sort au moment de sa résolution — SITE UNIQUE de lecture du NI.
- * Le NI imprimé traverse les modificateurs du LIEU (`environmentNIMods`), ceux que l'appelant apporte
- * (objet porté, breuvage, support de lecture, Activité), puis la réserve de Focalisation du lanceur
+ * Le NI imprimé traverse les modificateurs du LIEU (`environmentNIMods`), ceux des objets tenus (`niModsDesObjets`), ceux
+ * que l'appelant apporte (breuvage, support de lecture, Activité), puis la réserve de Focalisation du lanceur
  * (`reserveDeFocalisation`) — `effectiveCastingNumber` fait toute l'arithmétique. Le NI IMPRIMÉ de départ
  * est celui de la parenthèse quand le lanceur est fourni et que le Rituel lui ouvre sa valeur
  * réduite (`VDM 02 l.398`, `ritualReduction`) : c'est une autre valeur de BASE, pas un
@@ -804,15 +807,29 @@ function modDeReserve(reserve: number): CastingNumberMod {
   };
 }
 
+/** Les modificateurs de NI des objets liés à un Domaine que tient `c` (`TrappingData.niMods`), chacun étendu à ce Domaine ;
+ *  aucun au Sort qu'il lit au grimoire, des deux mains. VDM 12 l.48, l.650 ; CRB 099 l.9, l.20 ; LDB 47 l.21 */
+function niModsDesObjets(c: Combatant, sort: EntreeDuDataset<'spells'> | undefined, cat: Catalogue): CastingNumberMod[] {
+  const mods = (c.items ?? []).flatMap((it) => {
+    const domaine = domaineDeLObjet(it, cat);
+    if (domaine === undefined || !isHeld(c, it)) return [];
+    return (entreeDe('trappings', it.trappingId, cat)?.niMods ?? []).map((m) => ({ ...m, scope: { ...m.scope, domains: [...(m.scope?.domains ?? []), domaine] } }));
+  });
+  return mods.length && sort && canCastFromGrimoire(c, sort, cat) ? [] : mods;
+}
+
 function niDuSort(spell: SpellLike, env: MagicEnvironment, niMods: readonly CastingNumberMod[], caster: Combatant | undefined, cat: Catalogue): number | undefined {
+  const sort = spell.id === undefined ? undefined : entreeDe('spells', spell.id, cat);
   const subject: CastingNumberSubject = {
     id: spell.id,
     domainId: caster ? domaineDuLancement(caster, spell, cat) : spell.domainId?.id,
     kind: spell.isRitual ? 'rituel' : 'sort',
     chaosMagic: estMagieDuChaos(spell, caster, cat),
+    sansDomaine: sort?.family === 'arcane' && arcaneDomainsOf(sort, cat) === null,
   };
+  const porteurs = castInfoIsPrayer(spell) ? [] : [...environmentNIMods(env, cat), ...(caster ? niModsDesObjets(caster, sort, cat) : [])];
   const printed = (caster ? ritualReduction(caster, spell, cat)?.cn : undefined) ?? spell.cn;
-  return printed === null ? undefined : effectiveCastingNumber(printed, subject, [...(castInfoIsPrayer(spell) ? [] : environmentNIMods(env, cat)), ...niMods]);
+  return printed === null ? undefined : effectiveCastingNumber(printed, subject, [...porteurs, ...niMods]);
 }
 
 /**
@@ -1294,8 +1311,8 @@ export function overcastSL(res: CastResult, critChoice: CritChoice | undefined, 
   return fullPowerChosen(res, critChoice) ? applyFullPower(res, cat).sl : res.sl;
 }
 
-/** Surplus de Surincantation d'un lancement résolu, en DR — SITE UNIQUE (modale, réglage `cast.surincantation*`, plan de
- *  l'IA) : le DR au-delà du NI effectif figé au jet (`niRequired`), DR augmenté par « Puissance
+/** Surplus de Surincantation d'un lancement résolu, en DR — SITE UNIQUE (modale, réglages `incantation.surincantation…`, plan
+ *  de l'IA) : le DR au-delà du NI effectif figé au jet (`niRequired`), DR augmenté par « Puissance
  *  totale » (`overcastSL`). 0 si le jet n'a pas lancé le Sort ou s'il est dissipé.
  *  `LDB 47 l.17`, `l.21` ; `LDB 46 l.132`, `l.156` ; `LDB 41 l.21` ; `LDB 42 l.13` ; `VDM 02 l.55`, `l.196`. */
 export function castOvercastSurplus(res: CastResult, critChoice: CritChoice | undefined, cat: Catalogue = catalogueDuProcessus()): number {

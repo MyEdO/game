@@ -7488,7 +7488,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
 }
 
 /** Axes de Surincantation OUVERTS au lancement `pc` : ceux de CE sort (`overcastAxesFor`), tant que
- *  le gabarit de zone n'est pas posé (`LDB 47 l.15`, `l.28`). Lu par la modale et réglage `cast.surincantation*`. */
+ *  le gabarit de zone n'est pas posé (`LDB 47 l.15`, `l.28`). Lu par la modale et les réglages `incantation.surincantation…`. */
 export function castOvercastAxes(pc: Pick<PendingCast, 'zone'>, spell: OvercastSpell & SpellLike, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
   return pc.zone?.center ? [] : overcastAxesFor(spell, isMagicMissile(spell), cat);
 }

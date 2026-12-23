@@ -1231,6 +1231,7 @@ function phenomenonScopeLabel(scope: PhenomenonScope | CastingNumberScope | unde
     scope.domains?.length ? scope.domains.map((d) => refLabelAuCatalogue('domains', { id: d }, undefined, cat)).join(', ') : undefined,
     scope.domainsExcept?.length ? tr('codex.fiche.hors', { v: scope.domainsExcept.map((d) => refLabelAuCatalogue('domains', { id: d }, undefined, cat)).join(', ') }) : undefined,
     scope.chaosMagic ? tr('codex.fiche.magieDuChaos') : undefined,
+    'sansDomaine' in scope && scope.sansDomaine ? tr('codex.fiche.sortsSansDomaine') : undefined,
     'dominantWinds' in scope && scope.dominantWinds ? tr('codex.fiche.ventSPredominantS') : undefined,
     'nonDominantWinds' in scope && scope.nonDominantWinds ? tr('codex.fiche.ventSNonPredominantS') : undefined,
     'spellIds' in scope && scope.spellIds?.length ? scope.spellIds.map((id) => refLabelAuCatalogue('spells', { id }, undefined, cat)).join(', ') : undefined,
@@ -1266,6 +1267,10 @@ function niModRow(m: CastingNumberMod, cat: Catalogue): CodexRow {
   ].filter(Boolean).join(' ');
   return { t: 'kv', k: tr('codex.fiche.niveauDIncantation'), v: [bits, phenomenonScopeLabel(m.scope, cat)].filter(Boolean).join(' — ') };
 }
+
+/** La section des modificateurs de Niveau d'Incantation `mods`, `null` sans aucun. */
+const niModsSection = (mods: readonly CastingNumberMod[] | undefined, cat: Catalogue): CodexSection | null =>
+  (mods?.length ? { title: tr('codex.fiche.modificateursDeNiveauDIncantation'), layout: 'list', rows: mods.map((m) => niModRow(m, cat)) } : null);
 
 /** Fait « Saturation environnementale » portée par un phénomène (`ArcanePhenomenon.saturation`). */
 function phenomenonSaturationFact(s: ArcanePhenomenon['saturation']): CodexFact | null {
@@ -1364,7 +1369,7 @@ const CODEX_SPECS = {
           ),
           sections: sections(
             p.testMods?.length ? { title: tr('codex.fiche.modificateursDeTest'), layout: 'list', rows: p.testMods.map((m) => testModRow(m, cat)) } : null,
-            p.niMods?.length ? { title: tr('codex.fiche.modificateursDeNiveauDIncantation'), layout: 'list', rows: p.niMods.map((m) => niModRow(m, cat)) } : null,
+            niModsSection(p.niMods, cat),
             p.tableId || p.fluxTableId
               ? {
                 title: tr('codex.fiche.tableAssociee'), layout: 'list',
@@ -1766,6 +1771,7 @@ const CODEX_SPECS = {
           props.length ? { title: tr('codex.fiche.proprietes'), layout: 'list', rows: [{ t: 'text', text: props.join(' · ') }] } : null,
           prixParSujetSection(t, cat),
           passiveSection([...(t.passive ?? []), ...(t.passifDArme ?? [])], undefined, cat),
+          niModsSection(t.niMods, cat),
           effectsSection(t.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
           ...reverseSections('trappings', t.id, bibliotheque, cat),
         ),

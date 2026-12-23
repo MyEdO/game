@@ -3,7 +3,7 @@
  * la donnée (`spell.family`). Arcane : `LDB 47 l.13-17` ; Miracle : `LDB 42 l.7-13` ; Bénédiction :
  * `LDB 41 l.21-27` ; `magie-vdm-incantation` : `VDM 02 l.194-215`.
  *
- * Pur (consommé par les réglages `incantation.surincantation…`, jetValider('incantation'), overcastTargetCandidates et CastModal).
+ * Pur (consommé par les réglages `incantation.surincantation…`, jetValider('incantation'), overcastTargetCandidates et la fenêtre d'incantation).
  */
 
 import type { GameOp, PerSL } from './ops';
@@ -72,7 +72,7 @@ export function cransDOption(spell: OvercastSpell, surplus: number, cat: Catalog
 
 /**
  * Axes de Surincantation PERMIS pour CE sort — prédicat UNIQUE, lu par la modale, par
- * réglage `cast.surincantation*` et par le plan de l'IA. `LDB 47 l.15`, `l.27`, `l.28` ; `LDB 42 l.9-11` ;
+ * les réglages `incantation.surincantation…` et par le plan de l'IA. `LDB 47 l.15`, `l.27`, `l.28` ; `LDB 42 l.9-11` ;
  * `LDB 41 l.21-27` ; `VDM 02 l.198-199` ; `CRB 070 l.77-79`. Sous option, un axe que la valeur initiale ferme reste
  * fermé (LDB 47 l.15), sauf sous le Tableau de `VDM 02 l.203`.
  */

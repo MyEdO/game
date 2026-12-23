@@ -18,6 +18,7 @@ import {
   periodeDeDoseSchema,
   preparationSchema,
   type PreparationId,
+  castingNumberModSchema,
   contenantSchema,
   entrainementDeProtheseSchema,
   enumNomme,
@@ -69,7 +70,7 @@ import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } fr
 
 export const file = 'trappings.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'preparation', 'preparations', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'prosthesisTraining'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'preparation', 'preparations', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'effects', 'niMods', 'prosthesisTraining'] as const;
 
 export const apparenceDObjetSchema = nommerChamps(z.strictObject({
   shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
@@ -331,6 +332,8 @@ const doc = document(
     derivedWeapon: weaponSchema.optional(),
     capabilities: itemCapabilitiesSchema.optional(),
     passive: passifsDe(undefined, OBJETS_DU_PROJET).optional(),
+    /** VDM 12 l.48 ; CRB 099 l.20 */
+    niMods: z.array(castingNumberModSchema).min(1).optional(),
     /** LDB 66 l.12-14 */
     service: z.boolean().optional(),
     /** CRB 046 l.57, l.89 ; LDB 22 l.56, l.64 */
@@ -446,6 +449,7 @@ const doc = document(
     },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
     passive: { label: 'Effets passifs' },
+    niMods: { label: 'Modificateurs du NI', hint: 'Niveau d’Incantation des Sorts du porteur tant qu’il tient l’objet lié à un Domaine : ceux de ce Domaine, et ceux de la portée' },
     service: {
       label: 'Objet-service',
       hint: 'Marque un tarif de service (chambre, écurie…), pas un objet possédable',

@@ -1998,6 +1998,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'castPenalty': {
+        const { rounds: _rounds, minutes: _minutes, hours: _hours, days: _days, weeks: _weeks, ...charge } = o;
+        if (o.rounds == null && o.minutes == null && o.hours == null && o.days == null && o.weeks == null && !o.pourLaProchaineAventure) {
+          const duree = durationFromCtx(ctx);
+          (target.activeEffects ??= []).push({ label: nomDeSource(ctx, 'contrecoup'), bonus: 0, duration: duree, passive: [charge] }); // VDM 11 l.467
+          appliquer(charge, duree);
+          break;
+        }
         const cp: NonNullable<Combatant['castPenalties']>[number] = {
           label: nomDeSource(ctx, 'contrecoup'),
           skill: o.skill?.id ?? ALL_MAGIC,
@@ -2016,7 +2023,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           cp.untilTime = (ctx.now ?? 0) + (formuleDuCtx(o.days ?? 0, sujets, ctx) + formuleDuCtx(o.weeks ?? 0, sujets, ctx) * joursParSemaine(cat)) * MINUTES_PER_DAY;
         }
         target.castPenalties = [...(target.castPenalties ?? []), cp];
-        const { rounds: _rounds, minutes: _minutes, hours: _hours, days: _days, weeks: _weeks, ...charge } = o;
         appliquer(charge, cp.roundsLeft != null ? { scale: 'rounds', left: cp.roundsLeft } : cp.untilTime != null ? { scale: 'clock', until: cp.untilTime } : cp.aventure ? { scale: 'adventure' } : undefined);
         break;
       }

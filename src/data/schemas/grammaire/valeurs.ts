@@ -1467,7 +1467,7 @@ export const pointDuPlanSchema = nommerChamps(z.strictObject({ x: z.number(), y:
 /**
  * `CastingNumberMod` (`src/engine/castingNumber.ts`) — modificateur de NIVEAU D'INCANTATION porté
  * par un objet, un lieu, un support de lecture ou une Activité. Partagé par tous les datasets qui
- * en portent (`arcane-phenomena.json`, `rituals.json`).
+ * en portent (`arcane-phenomena.json`, `trappings.json`).
  */
 export const castingNumberModSchema = nommerChamps(z
   .strictObject({
@@ -1481,9 +1481,10 @@ export const castingNumberModSchema = nommerChamps(z
         domains: refs('domain', { min: 1 }).optional(),
         domainsExcept: refs('domain', { min: 1 }).optional(),
         chaosMagic: z.boolean().optional(),
+        sansDomaine: z.boolean().optional(),
         spellIds: refs('spell', { min: 1 }).optional(),
         kinds: z.array(z.enum(['sort', 'rituel'])).min(1).optional(),
-      }), { domains: { label: "domaines" }, domainsExcept: { label: "domaines exclus" }, chaosMagic: { label: "magie du Chaos" }, spellIds: { label: "sorts" }, kinds: { label: "types" } })
+      }), { domains: { label: "domaines" }, domainsExcept: { label: "domaines exclus" }, chaosMagic: { label: "magie du Chaos" }, sansDomaine: { label: "Sorts d’Arcane sans Domaine propre" }, spellIds: { label: "sorts" }, kinds: { label: "types" } })
       .optional(),
     /** Valeur maison ÉDITABLE portant sa justification, quand le RAW laisse un point ouvert
      *  (sens d'arrondi non imprimé…) — AGENTS.md règle 7. */

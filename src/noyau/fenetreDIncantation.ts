@@ -46,6 +46,9 @@ import { zoneNonPosee } from './targetingHolder';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
+import { canCastFromGrimoire } from '../engine/grimoire';
+import type { SpellData } from '../data';
+import type { Combatant } from '../engine/types';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { evaluateTest, cibleBrute } from '../engine/tests';
 import {
@@ -310,6 +313,13 @@ function libelleDeLOption(o: OptionDuLancement, prix: Parameters<typeof prixDeLO
   const option = t('codex.surincantation.option', { label: o.label, dr: o.dr });
   const effet = effetDeLOption(o, [], cat);
   return prix ? t('codex.surincantation.optionEffetEtPrix', { option, effet, prix: prixDeLOption(prix, [], cat) }) : t('codex.surincantation.optionEtEffet', { option, effet });
+}
+
+/** Le NI que `lanceur` opposera au lancement de `sort`, grimoire compris (`castingNumberOf`) ; `null` pour une Prière ou sans NI chiffré. LDB 46 l.24 */
+export function niDuSortPour(s: EtatDIncantation, lanceur: Combatant, sort: SpellData, cat: Catalogue = catalogueDu(s)): number | null {
+  if (castInfoIsPrayer(sort) || sort.cn == null) return null;
+  const effectif = effectiveSpellOf({ spellId: sort.id, grimoire: canCastFromGrimoire(lanceur, sort, cat) }, lanceur, cat) ?? sort;
+  return castingNumberOf(effectif, magieDuLieu(s), [], lanceur, cat) ?? null;
 }
 
 /** La fenêtre d'incantation ouverte (`pendingCast`), `null` sans incantation en attente. PUR. */

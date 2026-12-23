@@ -6882,6 +6882,7 @@ export const fr = {
   'codex.fiche.siLeTestReussit': 'si le Test réussit',
   'codex.fiche.effetSurLesCibles': 'Effet sur les cibles',
   'codex.fiche.magieDuChaos': 'Magie du Chaos',
+  'codex.fiche.sortsSansDomaine': 'Sorts d’Arcane sans Domaine propre',
   'codex.fiche.ventSPredominantS': 'Vent(s) prédominant(s)',
   'codex.fiche.ventSNonPredominantS': 'Vent(s) non prédominant(s)',
   'codex.fiche.parRound': ' par Round',
