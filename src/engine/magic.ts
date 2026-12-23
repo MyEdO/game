@@ -130,13 +130,13 @@ import { matchApplies, type SujetDeLaLigneTests } from './talentsPossedes';
 import {
   arcaneDomainsOf,
   auDomaineDuLancement,
-  domaineDuLancement,
   casterTalents,
   ritualReduction,
   canCastFromGrimoire,
   GRIMOIRE_NI_MODS,
   type RitualReduced,
   domaineAssocie,
+  domaineDuLancement,
 } from './grimoire';
 import { spellOps, type Flow } from './flowCore';
 import { passiveMods } from './trauma';
@@ -481,12 +481,6 @@ function ventDuDomaine(spec: string | undefined, cat: Catalogue): string | undef
 export function focalisationTestee(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): { id: 'focalisation'; spec?: string } | null {
   const sk = focusSkillFor(c, spell, cat);
   return sk ? { id: 'focalisation', spec: sk.spec } : null;
-}
-
-/** Valeur du Test de Focalisation de `c` pour CE sort, Vents exclus ; `null` sans Compétence. LDB 46 l.130 */
-export function focusValueOf(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): number | null {
-  const skill = focalisationTestee(c, spell, cat);
-  return skill ? focalisationValue(c, skill, cat) : null;
 }
 
 /** La Focalisation de `c` a-t-elle atteint le NI de `spell`, réserve exclue. LDB 46 l.128, l.132 */

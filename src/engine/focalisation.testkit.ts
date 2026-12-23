@@ -1,7 +1,6 @@
 /** Un Round de Focalisation JOUÉ pour les tests du moteur : le noyau le joue par son étape de séquence (`etapeDeFocalisation`). */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { drDesEffets } from './conditions';
 import type { RNG } from './dice';
 import type { WindContext } from './domainAttributes';
 import { auDomaineDuLancement } from './grimoire';
@@ -9,6 +8,7 @@ import { critiqueEtMaladresseDeFocalisation, focalisationTestee, focalisationVal
 import type { MagicEnvironment } from './magicEnvironment';
 import { getTestPolicy } from './testPolicy';
 import { cibleMesuree, rollTest } from './tests';
+import { drDesEffets } from './conditions';
 import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type Combatant, type Difficulty } from './types';
 
 /** Un Round de Test étendu de Focalisation (FM + spécialisation PAR VENT — le

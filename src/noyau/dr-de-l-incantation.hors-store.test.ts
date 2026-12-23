@@ -11,7 +11,6 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { deFixe } from '../engine/dice.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { setDesFixes } from '../engine/fixedDie';
-import { resolveFocus } from '../engine/focalisation.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import {
   castLandProbability,
@@ -19,6 +18,7 @@ import {
   lignesDuTestDeMagie,
   resolveCasting,
 } from '../engine/magic';
+import { resolveFocus } from '../engine/focalisation.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { applyOps, type GameOp } from '../engine/ops';
 import { getTestPolicy } from '../engine/testPolicy';
