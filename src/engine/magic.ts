@@ -564,14 +564,24 @@ export function castTestTalentDR(c: Combatant, skill: RefDesignee, cat: Catalogu
   return [...talents, ...skillDRBonusLines(c, skill, { domaine }, cat), ...offTerrainTestDRLines(c, cat)];
 }
 
+/** Les mètres que nomme la Cible de zone `target` après `pas` pas de Surincantation de Zone. LDB 47 l.15 ; VDM 02 l.203 */
+function metresDeLaZdE(target: Extract<SpellTarget, { kind: 'area' }>, initiales: AuxValeursInitiales['initiales'], caster: Combatant, pas: number, cat: Catalogue): number {
+  const imprimee = initiales?.target;
+  return valeurSurincantee(
+    'arcane', valeurSansTirage(target.meters, caster, cat), multiplicateurDeZone('arcane', pas, cat), cat,
+    imprimee?.kind === 'area' ? valeurSansTirage(imprimee.meters, caster, cat) : undefined,
+  );
+}
+
 /**
  * Zone d'Effet (LDB 47 l.28) : « les Sorts marqués ZdE affectent tous les individus à l'intérieur de
  * ce DIAMÈTRE ». Diamètre en mètres d'un disque depuis la cible STRUCTURÉE (`{kind:'area'}`), résolu contre le
- * lanceur. Null si la cible n'est pas un disque chiffrable (une ligne n'a pas de diamètre). Zéro parsing de chaîne.
+ * lanceur, après `pasDeZone` pas de Surincantation. Null si la cible n'est pas un disque chiffrable (une ligne n'a pas de diamètre). Zéro parsing de chaîne.
  */
-export function zdeDiameterMeters(target: SpellTarget | null | undefined, caster: Combatant, cat: Catalogue = catalogueDuProcessus()): number | null {
+export function zdeDiameterMeters(spell: { target?: SpellTarget | null } & AuxValeursInitiales, caster: Combatant, pasDeZone: number, cat: Catalogue = catalogueDuProcessus()): number | null {
+  const { target } = spell;
   if (target?.kind !== 'area' || (target.span !== 'radius' && target.span !== 'diameter')) return null;
-  const m = valeurSansTirage(target.meters, caster, cat);
+  const m = metresDeLaZdE(target, spell.initiales, caster, pasDeZone, cat);
   return target.span === 'radius' ? m * 2 : m;
 }
 
@@ -600,11 +610,7 @@ export function formeDeLaZdE(
 ): FormeDeZdE | null {
   const target = spell.target;
   if (target?.kind !== 'area') return null;
-  const initiale = spell.initiales?.target;
-  const m = valeurSurincantee(
-    'arcane', valeurSansTirage(target.meters, caster, cat), multiplicateurDeZone('arcane', paliers.zone, cat), cat,
-    initiale?.kind === 'area' ? valeurSansTirage(initiale.meters, caster, cat) : undefined,
-  );
+  const m = metresDeLaZdE(target, spell.initiales, caster, paliers.zone, cat);
   switch (target.span) {
     case 'radius':
     case 'diameter': return { kind: 'disque', rayon: rayonDuDisque(target.span, m, metresPerTile) };
