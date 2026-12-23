@@ -31,7 +31,7 @@ const seaMap: WorldMap = {
 };
 
 /** Graine dont la journée commandée lance une « Fuite de vapeur » (MDG 12 l.313-328) aux dés réels. */
-const GRAINE = 30;
+const GRAINE = 7;
 
 describe('#1595 — Fuite de vapeur sous ordres : un seul dénouement de la journée', () => {
   it('la journée s’arrête sur l’étape de la fuite, sans la jeter, puis se clôt une fois', () => {

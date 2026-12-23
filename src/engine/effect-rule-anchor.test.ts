@@ -138,7 +138,7 @@ function unanchoredCallsites(): Callsite[] {
 const BASELINE: string[] = [
   'engine/shipCritical.ts | ops | { rng, idNeuf, hull, auteurId: auteur, catalogue: cat }', // conséquence du coup à l'équipage d'un critique de navire (branche d'échec du nœud, ou ops certaines) ; la COQUE entre au contexte depuis #1657 B3-2b-c (la hauteur de chute se lit par sa Taille, MDG 13 l.684)
   'engine/shipCritical.ts | crit.ops | { rng, idNeuf, crew, auteurId: auteur, catalogue: cat, ...(des ? { des } : {}) }', // ops d'un critique de navire (équipage)
-  "engine/shipCritical.ts | garanti(shrapnelHit, crit.label, 'effet d’Éclats de la table de coque') | { rng, idNeuf, auteurId: auteur, catalogue: cat }", // éclats d'un critique de navire
+  "engine/shipCritical.ts | garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque') | { rng, idNeuf, auteurId: auteur, catalogue: cat }", // éclats d'un critique de navire
   'noyau/combatEffects.ts | e.ops | { idNeuf: etat.forgerUnId, rng: battleRng(), auteurId: null, catalogue: etat.catalogue, resolveTrapping, }', // ops d'un Souffle de zone (effet de scène)
   'noyau/travelPostes.ts | [op] | { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue }', // Exténué du Test de résistance de traversée (État : ancré par son condId)
 ];

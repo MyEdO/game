@@ -136,6 +136,7 @@ const CAT = catalogueDeTest({
     portEvents: { die: DE, entries: [ENTREE_EN_MER] },
     fastVoyage: { die: DE, entries: [ENTREE_EN_MER], source },
   },
+  'localisations-de-coque.json': [{ id: 'coque', type: 'localisations-de-coque', label: 'coque du banc', source }],
   'tables-de-coque.json': [{
     id: 'navire', type: 'tables-de-coque', label: 'Table de coque de l’atelier', source, critiqueAZero: 'toutCoup',
     tablesDeChute: [{ id: 'chutes-du-banc', label: 'Chutes du banc', bandes: [{ tailles: ['petite'], hauteurs: {} }] }],

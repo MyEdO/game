@@ -407,13 +407,14 @@ const PARTIELS: string[] = [
  *  rendu, tables nichées exposées autrement). Gelé au même titre que `PARTIELS` — le tableau,
  *  jamais son cardinal. */
 const ORPHELINS: string[] = [
+  // La navigation aérienne, exposée par sa fiche unique. EER 014
+  "air-navigation.json#0",
   // Les natures et les rumeurs de la contrebande (#7473), exposées par sa fiche unique.
   "contrebande.json#0",
   "contrebande.json#2",
   // Les DOCUMENTS-tables de `criticals.json` (#1657 B2a) — même angle mort que `miscast.json#0` :
   // ce que le Codex expose, ce sont leurs RANGÉES, jamais le document porteur. Un document sans item
   // Codex propre n'est donc pas un manque, c'est la charge qui compte.
-  "air-navigation.json#0",
   "criticals.json#0",
   // Les rangées du Tableau des rumeurs (#7082) : identifiées pour que la rumeur entendue désigne sa rangée, que le
   // carnet relit ; une table nichée, même angle mort que celles de `sea-navigation.json`.
