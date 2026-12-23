@@ -176,16 +176,20 @@ Les Points de Destin se renouvellent très rarement — uniquement sur décision
 
 ## Dépenser de la Détermination
 
-Dépenser 1 Point de Détermination offre l'une de ces trois options :
+Dépenser 1 Point de Détermination offre l'une de ces options, les trois du chapitre et celle que la Résistance à l'alcool ajoute :
 
 1. Demeurer **immunisé à Psychologie** jusqu'à la fin du **prochain Round**.
 2. **Ignorer tous les modificateurs** dus à une **Blessure critique** jusqu'au **début du prochain Round**.
 3. **Retirer un État**. Si l'État retiré est *À Terre*, regagner **1 Point de Blessure** au moment de se relever.
+4. **Ignorer les modificateurs négatifs de l'ivresse** jusqu'à la fin du **prochain Round** (`LDB 09 l.487`).
 
 > « Vous pouvez dépenser un Point de Détermination pour puiser dans vos réserves : affronter un Ogre terrifiant sans trembler ou ignorer les effets d'un coup extrêmement puissant. Voici les choix dont vous disposez : / Demeurer immunisé à Psychologie jusqu'à la fin du prochain Round. / Ignorer tous les modificateurs dus à une Blessure critique jusqu'au début du prochain Round. / Retirez un État : si vous retirez l'État À Terre, regagnez 1 Point de Blessure lorsque vous vous mettez debout. »
 > — LDB 17 l.57-61
 
-**Sources RAW** : `LDB 17 l.56-61`
+> « Vous pouvez dépenser 1 Point de Détermination pour ignorer les modificateurs négatifs de l'ivresse jusqu'à la fin du prochain Round (voir page 171). »
+> — LDB 09 l.487
+
+**Sources RAW** : `LDB 17 l.56-61`, `LDB 09 l.487`
 
 **Voir aussi** : [`etats.md`](etats.md) pour la liste des États retirables.
 

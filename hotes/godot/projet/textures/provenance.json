@@ -1804,5 +1804,23 @@
     "licence": "image générée pour l'utilisateur, reprise à sa demande (#7142) (LICENSE-images-generees.txt)",
     "traitement": "aucun : octets du prototype",
     "sha256": "e632b2e39da1fbbe8363c4713ed55319c0450b34ec9dfb3c704b30fda28ca7f2"
+  },
+  "prop--toile-de-jute.jpg": {
+    "sha256": "29c62d2bdfdd95e5193c6aa09dac5dfa96ffda1379f3b5ddce395b65baa151c4",
+    "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_Color.jpg) ; dérivée de prop--toile-de-jute.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#d6b280 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--toile-de-jute.neutre.jpg": {
+    "sha256": "6103696a75bdb230780c3f8907d6fa5d117706b5aff0cf7d47ce8bccac5fa4bd",
+    "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace Gray -auto-level +level 40%,100% -colorspace sRGB -resize 1024x1024! -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--toile-de-jute.normale.jpg": {
+    "sha256": "ec8140b69c6ae727353490441d0c876ce8c0327f13db77158aad237e41ead664",
+    "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 85 -sampling-factor 4:2:0"
   }
 }

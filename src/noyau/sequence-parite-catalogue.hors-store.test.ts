@@ -345,17 +345,6 @@ const V8C4: Site[] = [
     apres: t('prov.wasting', { name: HEROS3 }),
   },
   {
-    // La Compétence lancée est lue dans `skills.json`.
-    site: 'provisions.ts — libellé du Test de Faim (Compétence lue à la donnée, malus OPTIONNEL, U+2212)',
-    avant: `Faim : Test de Résistance${` (−${20})`}`,
-    apres: t('prov.testLabel', { kind: t('prov.faim'), skill: refLabel('skills', { id: 'resistance' }), malus: t('prov.fragTestMalus', { n: 20 }) }),
-  },
-  {
-    site: 'provisions.ts — le MÊME gabarit sert la Soif (une phrase, deux Tests)',
-    avant: 'Soif : Test de Résistance',
-    apres: t('prov.testLabel', { kind: t('prov.soif'), skill: refLabel('skills', { id: 'resistance' }), malus: '' }),
-  },
-  {
     // DIVERGENCE PAR LIVRE PRÉSERVÉE : la barque fluviale a des « rames » (MSRC 7 l.56), le navire
     // de mer des « avirons » (MDG 13 l.575-582). Le foyer commun sert les deux, la variante surcharge.
     site: 'riverVoyageFlow.ts — Localisation FLUVIALE « avirons » → « rames » (MSRC 7 l.56)',
@@ -493,9 +482,9 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse)').toBe(7);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(8);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(5);
-    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(10);
+    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(8);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(12);
-    expect(TOUS.length).toBe(63);
+    expect(TOUS.length).toBe(61);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

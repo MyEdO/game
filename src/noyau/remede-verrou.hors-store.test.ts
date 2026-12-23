@@ -44,7 +44,7 @@ describe('remède d’État — un État VERROUILLÉ refuse le Test, et le dit',
     const verdict = actionGate('roulade', ctxDe());
     expect(verdict.ok, 'un remède offert sur un État que le Test ne peut pas ôter').toBe(false);
     expect(verdict.reason).toEqual({ motif: 'verrouParActe', acte: 'medicalAid' });
-    banc.getState().seRemettreDeLEtat('en-flammes');
+    banc.getState().seRemettre(H.id, 'en-flammes');
     expect(banc.getState().pendingCascade, 'le Test s’est ouvert sur un État verrouillé').toBeNull();
     expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'en-flammes')).toBe(true);
   });
@@ -54,11 +54,11 @@ describe('remède d’État — un État VERROUILLÉ refuse le Test, et le dit',
     projeterLesEtats(H, [{ id: 'en-flammes', value: 1 }] as ConditionInstance[]);
     banc.setState({ battle: { ...banc.getState().battle! } });
     expect(actionGate('roulade', ctxDe()).ok).toBe(true);
-    banc.getState().seRemettreDeLEtat('en-flammes');
+    banc.getState().seRemettre(H.id, 'en-flammes');
     expect(banc.getState().pendingCascade?.participants.some((st) => st.kind === 'liberation'), 'le Test ne s’est pas ouvert').toBe(true);
   });
 
-  // Le Test de récupération est un prérequis du DISPATCHER (`seRemettreDeLEtat`), pas une propriété
+  // Le Test de récupération est un prérequis du DISPATCHER (`seRemettre`), pas une propriété
   // du remède : un remède-GESTE sur un État sans `recover` ni verrou reste OFFERT.
   it('un remède-GESTE sur un État sans Test ni verrou est OFFERT ; seul le gate de Test le refuse', () => {
     const { H } = setup();

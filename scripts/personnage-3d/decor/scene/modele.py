@@ -16,8 +16,8 @@ from geometrie import (COTES, CYLINDRE, FRONT, HAUT, MAT, POTEAU, X, Y, barre, b
 from gabarit import NOEUD_EMISSIF
 from maille import lineaire, tore
 
-DECORS = ("pupitre-chef", "tribune", "balustrade-loge", "rangee-sieges", "rideau-scene", "escalier-loge",
-          "lustre-opera", "portant-costumes", "decor-flat")
+DECORS = ("pupitre-chef", "tribune", "balustrade-loge", "rangee-sieges", "rideau-scene", "rideau-de-box",
+          "escalier-loge", "lustre-opera", "portant-costumes", "decor-flat")
 FLAMME = "flamme"
 """Le matériau de ce qui luit, que porte le nœud `gabarit.NOEUD_EMISSIF`."""
 
@@ -223,6 +223,28 @@ def rangee(D, G, pieces, a):
         profilee(toile, garni - HAUT * (dz / 2), garni + HAUT * (dz / 2), (demi, etoffe / 2), D["COUSSIN"], "toile")
 
 
+def tringle(fer, T, barre_, milieu, demi, nombre):
+    """La tringle `barre_` (centre, longueur, hauteur) d'après `T`, ses pommes, et `nombre` anneaux répartis sur l'étoffe
+    de demi-largeur `demi` autour de `milieu`."""
+    N, (ct, tx, tz) = T["anneaux"], barre_
+    tournee(fer, ct - X * (tx / 2), ct + X * (tx / 2), Y, HAUT, tz / 2, T["profil"], T["cotes"], "fer")
+    for k in range(nombre):
+        cercle(fer, "x", (milieu + demi * (2 * (k + 1 / 2) / nombre - 1), ct.y, ct.z),
+               tz / 2 * N["rayon"], tz / 2 * N["largeur"], tz / 2 * N["epaisseur"], N["segments"], "fer")
+
+
+def rideau_de_box(D, G, pieces, a):
+    """Un rideau de box d'après `RIDEAU_DE_BOX` : la tringle d'un rideau de scène, un pan plissé tiré sur le côté."""
+    B = D["RIDEAU_DE_BOX"]
+    ct, (tx, _, tz) = pave(G.primitives[B["tringle"]])
+    cp, (px, py, pz) = pave(G.primitives[B["pan"]])
+    tringle(pieces["fer"], D["RIDEAU"]["barre"], (ct, tx, tz), cp.x, px / 2 * B["rangs"][-1][1], B["anneaux"])
+    phase = a.uniform(0, 2 * math.pi)
+    coque(pieces["toile"], [onde(Vector((cp.x, cp.y, cp.z + pz * (t - 1 / 2))), X, Y, px / 2 * large, py * B["epais"],
+                                 py / 2 * creux, B["plis"], phase, B["pas"], 1, Vector())
+                            for t, large, creux in B["rangs"]], "toile")
+
+
 def rideau(D, G, pieces, a):
     """Un rideau de scène d'après `RIDEAU` : tringle à pommes et anneaux, frise plissée bordée de son galon, deux
     pans plissés serrés chacun dans une embrasse de deux cordons."""
@@ -231,12 +253,8 @@ def rideau(D, G, pieces, a):
     ct, (tx, _, tz) = pave(G.primitives[R["tringle"]])
     cf, (fx, fy, fz) = pave(G.primitives[R["frise"]])
     cg, (_, _, gz) = pave(G.primitives[R["galon"]])
-    tournee(fer, ct - X * (tx / 2), ct + X * (tx / 2), Y, HAUT, tz / 2, T["profil"], T["cotes"], "fer")
-    N = T["anneaux"]
     demi = fx / 2 * F["largeur"]
-    for k in range(N["nombre"]):
-        cercle(fer, "x", (cf.x + demi * (2 * (k + 1 / 2) / N["nombre"] - 1), ct.y, ct.z),
-               tz / 2 * N["rayon"], tz / 2 * N["largeur"], tz / 2 * N["epaisseur"], N["segments"], "fer")
+    tringle(fer, T, (ct, tx, tz), cf.x, demi, T["anneaux"]["nombre"])
 
     phase = a.uniform(0, 2 * math.pi)
     chute = -HAUT * (fz * F["feston"])
@@ -409,8 +427,8 @@ def chassis(D, G, pieces, a):
 
 
 BATIR = {"pupitre-chef": pupitre, "tribune": tribune, "balustrade-loge": balustrade, "rangee-sieges": rangee,
-         "rideau-scene": rideau, "escalier-loge": escalier, "lustre-opera": lustre, "portant-costumes": portant,
-         "decor-flat": chassis}
+         "rideau-scene": rideau, "rideau-de-box": rideau_de_box, "escalier-loge": escalier, "lustre-opera": lustre,
+         "portant-costumes": portant, "decor-flat": chassis}
 
 
 def construire(D, id_):
