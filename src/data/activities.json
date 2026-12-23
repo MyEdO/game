@@ -13418,5 +13418,547 @@
     ],
     "stakeForm": "descripteur",
     "maison": "Une Activité vaut un seul Test, quand le livre en demande un par nuit de méditation. Le joueur choisit l’espèce, que le livre laisse au meneur. L’animal venu suit le héros, sans être dompté."
+  },
+  {
+    "id": "prospecter",
+    "type": "activities",
+    "label": "Prospecter",
+    "icon": "objet/marteau",
+    "contexts": [
+      "interlude"
+    ],
+    "source": {
+      "book": "salzenmund",
+      "page": 125,
+      "note": "Salzenmund 65 l.37-66"
+    },
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "65",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "how-large-a-strike",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "6b29bde7f2059cf8"
+        }
+      ]
+    },
+    "flow": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "geologie"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "unSuffit"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "indice-geologie"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "region"
+            },
+            "difficulty": "complexe",
+            "chacun": "unSuffit"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "indice-savoir-local"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ragot"
+            },
+            "difficulty": "difficile",
+            "chacun": "unSuffit"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "indice-ragot"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "talent",
+            "id": "seconde-vue",
+            "portee": "compagnie"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "indice-seconde-vue"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "activitesDuGroupe",
+            "atLeast": 1
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Le groupe consacre-t-il une Activité de plus à deux semaines de recherches ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDuGroupe",
+                    "n": 1
+                  },
+                  {
+                    "op": "effetDurable",
+                    "effet": "indice-temps"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "tresDifficile",
+            "modificateurs": [
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-geologie"
+                },
+                "mod": 10,
+                "label": "Géologie"
+              },
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-seconde-vue"
+                },
+                "mod": 10,
+                "label": "Seconde vue"
+              },
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-savoir-local"
+                },
+                "mod": 10,
+                "label": "Savoir local"
+              },
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-ragot"
+                },
+                "mod": 10,
+                "label": "Ragots"
+              },
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "passage-de-gnistre"
+                  ],
+                  "min": 1
+                },
+                "mod": 20,
+                "label": "Passage de Gnistre"
+              },
+              {
+                "when": {
+                  "kind": "effetDurable",
+                  "id": "indice-temps"
+                },
+                "mod": 10,
+                "label": "Deux semaines de plus"
+              },
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gisement-convoite"
+                  ],
+                  "min": 1
+                },
+                "mod": -10,
+                "label": "Prospecteurs aux alentours"
+              },
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gisement-ecume"
+                  ],
+                  "min": 1
+                },
+                "mod": -20,
+                "label": "Terrain déjà prospecté"
+              },
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gisement-ecume-par-les-nains"
+                  ],
+                  "min": 1
+                },
+                "mod": -40,
+                "label": "Terrain déjà prospecté par des Nains"
+              }
+            ]
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 6
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "batir",
+                    "sorte": {
+                      "id": "mine"
+                    },
+                    "niveau": 4
+                  }
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": ">=",
+                    "value": 4
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "batir",
+                      "sorte": {
+                        "id": "mine"
+                      },
+                      "niveau": 3
+                    }
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 2
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "batir",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "niveau": 2
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "batir",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "niveau": 1
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-geologie"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-savoir-local"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-ragot"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-seconde-vue"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-temps"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": -6
+                },
+                "alors": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "athletisme"
+                    },
+                    "difficulty": "intermediaire"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          "ignoreTB": true,
+                          "ignoreAP": true
+                        }
+                      ]
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": "<=",
+                    "value": -2
+                  },
+                  "alors": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "hasItem",
+                          "objet": {
+                            "id": "pioche"
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "payerEnObjets",
+                                "objet": {
+                                  "id": "pioche"
+                                },
+                                "count": 1
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "slThreshold",
+                          "op": "<=",
+                          "value": -4
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "fall",
+                                "hauteur": {
+                                  "metres": {
+                                    "dice": {
+                                      "n": 1,
+                                      "sides": 10
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-geologie"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-savoir-local"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-ragot"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-seconde-vue"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-temps"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "gisement"
+          ],
+          "min": 1
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Rien à prospecter ici, ou vous y tenez déjà une mine."
+    },
+    "maison": "How Large a Strike? (Salzenmund 65 l.35-66) : chaque +1 DR de la table vaut +10 à la Perception ; les Tests d’indice sont ceux du groupe, un seul suffit. Le Ragot est « Challenging (–20) » : la valeur vaut, donc Difficile (l.46). La seconde vue d’un membre du groupe vaut l’indice sans autre Test (l.44). Les deux semaines de plus coûtent une Activité au groupe (l.48). Un DR de −6 ou moins fait croiser une bande hostile : Athlétisme pour la semer, sinon 1d10 Blessures ; la chute est de 1d10 mètres.",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "une mine s’ouvre, d’autant plus grande que le DR est haut."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien ; un outil brisé, une chute ou une mauvaise rencontre selon le DR."
+      }
+    ],
+    "stakeForm": "descripteur"
   }
 ]

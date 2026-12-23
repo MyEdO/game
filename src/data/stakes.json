@@ -3221,6 +3221,20 @@
     }
   },
   {
+    "id": "offre-test",
+    "type": "stakes",
+    "label": "Test de l’offre d’un établissement",
+    "cascade": "combat",
+    "template": "Le Test que l’offre exige : la fiche de l’établissement dit ce que valent la réussite et l’échec.",
+    "form": "descripteur",
+    "entryCategory": "lieuxServices",
+    "source": {
+      "book": "salzenmund",
+      "page": 127,
+      "note": "Salzenmund 65 l.131"
+    }
+  },
+  {
     "id": "escalade-test",
     "type": "stakes",
     "label": "Escalade d’une paroi",

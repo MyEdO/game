@@ -24132,5 +24132,1748 @@
         ]
       }
     ]
+  },
+  {
+    "id": "evenements-de-la-mine",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Événements de la mine",
+    "source": {
+      "book": "salzenmund",
+      "page": 127,
+      "note": "Salzenmund 65 l.93-151"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "interlude-evenement"
+      }
+    },
+    "entries": [
+      {
+        "id": "mine-calme",
+        "min": 1,
+        "max": 50,
+        "label": "Mois calme",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "01-50-quiet-month",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8d8985599ca6cc5a"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mine-epuisement",
+        "min": 51,
+        "max": 53,
+        "label": "Le filon s’épuise",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "51-53-petering-out",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "08f66d474ba17d0c"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "niveauPerdu",
+                "sorte": {
+                  "id": "mine"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "mine-trouvaille",
+        "min": 54,
+        "max": 55,
+        "label": "Une trouvaille",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "54-55-new-find",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "377b2ac49fb6bf67"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "gestion"
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "mine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "alchimiste"
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "parChance",
+                        "chance": 65,
+                        "ops": [
+                          {
+                            "op": "effetDurable",
+                            "effet": "indice-geologie"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "perception"
+                  },
+                  "difficulty": "intermediaire",
+                  "modificateurs": [
+                    {
+                      "when": {
+                        "kind": "effetDurable",
+                        "id": "indice-geologie"
+                      },
+                      "mod": 10,
+                      "label": "L’alchimiste et la géologie"
+                    }
+                  ]
+                },
+                "reussite": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": ">=",
+                    "value": 6
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "marquer",
+                          "sorte": {
+                            "id": "mine"
+                          },
+                          "marque": "veine",
+                          "compte": 20
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 4
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "marquer",
+                            "sorte": {
+                              "id": "mine"
+                            },
+                            "marque": "veine",
+                            "compte": 10
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 2
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "marquer",
+                              "sorte": {
+                                "id": "mine"
+                              },
+                              "marque": "veine",
+                              "compte": 5
+                            }
+                          ]
+                        }
+                      },
+                      "sinon": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "marquer",
+                              "sorte": {
+                                "id": "mine"
+                              },
+                              "marque": "veine",
+                              "compte": 2
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-geologie"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marques": [
+                    "mineurs",
+                    "contremaitre",
+                    "ingenieur",
+                    "alchimiste",
+                    "avocat"
+                  ],
+                  "auHasard": true
+                }
+              ]
+            }
+          }
+        },
+        "maison": "New Find (Salzenmund 65 l.105-107) : la trouvaille ouvre autant de places que son DR à la table « Size of Strike » (l.55-62) ; l’alchimiste qui réussit à 65 en Savoir (Géologie) vaut le +1 DR de l’indice (l.43), en +10. Sans propriétaire à la barre, l’employé qui se met à son compte quitte le personnel."
+      },
+      {
+        "id": "mine-inondation",
+        "min": 56,
+        "max": 65,
+        "label": "Inondation",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "56-65-flooding",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "346839ae22bed733"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "pompes"
+              }
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marques": [
+                    "mineurs"
+                  ],
+                  "n": {
+                    "tire": "menaces",
+                    "de": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    }
+                  },
+                  "chance": 50
+                },
+                {
+                  "op": "marquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marque": "chomage"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Flooding (Salzenmund 65 l.109-111) : Natation 50 du mineur (Salzenmund 63 l.73-85), au d100. La mine fermée ne paie pas ses mineurs, dont le salaire se prend sur le minerai (l.76)."
+      },
+      {
+        "id": "mine-entrain",
+        "min": 66,
+        "max": 68,
+        "label": "Des mineurs pleins d’entrain",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "66-68-inspired-workforce",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bbf0b59e2dd90ff9"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "entrain"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "mine-attaque",
+        "min": 69,
+        "max": 74,
+        "label": "Attaque !",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "69-74-attack",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "30d28ae2be847959"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "fortification"
+              }
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "mine"
+                      },
+                      "marques": [
+                        "mineurs",
+                        "contremaitre",
+                        "ingenieur",
+                        "alchimiste",
+                        "avocat"
+                      ],
+                      "n": {
+                        "tire": "perdus",
+                        "de": {
+                          "dice": {
+                            "n": 2,
+                            "sides": 10
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "mine"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "mineurs"
+                            }
+                          },
+                          {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "mine"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "contremaitre"
+                            }
+                          },
+                          {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "mine"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "ingenieur"
+                            }
+                          },
+                          {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "mine"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "alchimiste"
+                            }
+                          },
+                          {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "mine"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "avocat"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "guilde"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "niveauPerdu",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "tous": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "maison": "Attack! (Salzenmund 65 l.117-119) : les pertes frappent les mineurs d’abord, puis les spécialistes. Une mine déjà sans employé tombe de même. La guilde reprend la mine sans délai."
+      },
+      {
+        "id": "mine-proces",
+        "min": 75,
+        "max": 78,
+        "label": "Imbroglio juridique",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "75-78-legal-entanglements",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "dd323e7171cf8250"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "mine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "avocat"
+                  }
+                },
+                {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "mine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "guilde"
+                  }
+                }
+              ]
+            }
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gisement-sous-licence"
+                  ],
+                  "min": 1
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "licence"
+                    }
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "niveauPerdu",
+                    "sorte": {
+                      "id": "mine"
+                    },
+                    "tous": true
+                  },
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": -4800
+                    }
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "marquer",
+                    "sorte": {
+                      "id": "mine"
+                    },
+                    "marque": "proces",
+                    "reste": {
+                      "tire": "mois",
+                      "de": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "op": "marquer",
+                    "sorte": {
+                      "id": "mine"
+                    },
+                    "marque": "titre-conteste"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Legal Entanglements (Salzenmund 65 l.121-123) : pendant le procès, ni travail ni salaire des mineurs ; il se juge à son terme (rangée « Jugement »). Sans licence là où il en faut une (l.25-27), la mine est confisquée et l’amende est de 20 CO."
+      },
+      {
+        "id": "mine-greve",
+        "min": 79,
+        "max": 83,
+        "label": "Grève",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "79-83-labour-strike",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "008e29659eaf0636"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "mineurs"
+                }
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "mine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "guilde"
+                  }
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "mine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "contremaitre"
+                  }
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Laisser le contremaître parler aux mineurs ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "parChance",
+                          "chance": 30,
+                          "ops": [
+                            {
+                              "op": "marquer",
+                              "sorte": {
+                                "id": "mine"
+                              },
+                              "marque": "greve"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "non": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "commandement"
+                      },
+                      "difficulty": "intermediaire"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "marquer",
+                            "sorte": {
+                              "id": "mine"
+                            },
+                            "marque": "greve"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "commandement"
+                    },
+                    "difficulty": "intermediaire"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "marquer",
+                          "sorte": {
+                            "id": "mine"
+                          },
+                          "marque": "greve"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "mine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "greve"
+                  }
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Accorder 6 sous de plus par semaine à chaque mineur ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "demarquer",
+                          "sorte": {
+                            "id": "mine"
+                          },
+                          "marques": [
+                            "greve"
+                          ]
+                        },
+                        {
+                          "op": "marquer",
+                          "sorte": {
+                            "id": "mine"
+                          },
+                          "marque": "augmentation",
+                          "compte": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "maison": "Labour Strike (Salzenmund 65 l.125-127) : le contremaître réussit à 70 (l.77), le d100 lu en échec. Une grève refusée dure jusqu’à l’augmentation ou au renvoi des mineurs, sans travail ni salaire. Chaque augmentation s’ajoute aux précédentes."
+      },
+      {
+        "id": "mine-vol",
+        "min": 84,
+        "max": 87,
+        "label": "Corruption",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "84-87-corruption",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "544f139d16125eb8"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "mineurs"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "contremaitre"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "ingenieur"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "alchimiste"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "avocat"
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "mine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "voleur"
+                  }
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "marquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marque": "voleur"
+                },
+                {
+                  "op": "marquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marque": "vol-recent"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Corruption (Salzenmund 65 l.129-131) : le voleur se cherche à la mine, par l’offre « Chercher qui vole le minerai », une fois le mois suivant écoulé ; le sort dit alors qui il est. Son butin manque aux comptes du propriétaire."
+      },
+      {
+        "id": "mine-mauvais-air",
+        "min": 88,
+        "max": 90,
+        "label": "Mauvais air",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "88-90-bad-air",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "9fc81d221f350b4b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "canaris"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marques": [
+                    "mineurs"
+                  ],
+                  "chance": 65
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marques": [
+                    "mineurs"
+                  ],
+                  "chance": 35
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Bad Air (Salzenmund 65 l.133-135) : Résistance 45 du mineur (Salzenmund 63 l.73-85), au d100."
+      },
+      {
+        "id": "mine-suffocation",
+        "min": 91,
+        "max": 94,
+        "label": "Suffocation",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "91-94-suffocation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "77a2630493e39761"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "soufflets"
+              }
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marques": [
+                    "mineurs"
+                  ],
+                  "n": {
+                    "tire": "perdus",
+                    "de": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "mine-eboulement",
+        "min": 95,
+        "max": 97,
+        "label": "Éboulement",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "95-97-cave-in",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d3e253f5a400d09e"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "marquer",
+                    "sorte": {
+                      "id": "mine"
+                    },
+                    "marque": "deblaiement"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "ingenieur"
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Confier l’étayage à l’ingénieur ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "parChance",
+                        "chance": 45,
+                        "ops": [
+                          {
+                            "op": "demarquer",
+                            "sorte": {
+                              "id": "mine"
+                            },
+                            "marques": [
+                              "mineurs"
+                            ],
+                            "n": {
+                              "tire": "ensevelis",
+                              "de": {
+                                "dice": {
+                                  "n": 2,
+                                  "sides": 10
+                                }
+                              }
+                            },
+                            "chance": 30
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "non": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "metier",
+                      "spec": "ingenieur"
+                    },
+                    "difficulty": "complexe"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "demarquer",
+                          "sorte": {
+                            "id": "mine"
+                          },
+                          "marques": [
+                            "mineurs"
+                          ],
+                          "n": {
+                            "tire": "ensevelis"
+                          },
+                          "chance": 30
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "sinon": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "ingenieur"
+                  },
+                  "difficulty": "complexe"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "marques": [
+                          "mineurs"
+                        ],
+                        "n": {
+                          "tire": "ensevelis"
+                        },
+                        "chance": 30
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "maison": "Cave In (Salzenmund 65 l.141-143) : la semaine de déblaiement est perdue dans les deux cas, ses salaires dus. L’ingénieur réussit à 55 (Métier (Ingénieur) 65, −10), le d100 lu en échec ; Escalade 40 du mineur (Salzenmund 63 l.73-85), −10, au d100."
+      },
+      {
+        "id": "mine-panne",
+        "min": 98,
+        "max": 99,
+        "label": "Panne d’équipement",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "98-99-equipment-malfunction",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c2a46ceac26d7f0b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "soufflets"
+                }
+              },
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "canaris"
+                }
+              },
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "monte-charge"
+                }
+              },
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "fortification"
+                }
+              },
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "pompes"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "ingenieur"
+              }
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Confier la réparation à l’ingénieur ?",
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "parChance",
+                      "chance": 55,
+                      "ops": [
+                        {
+                          "op": "demarquer",
+                          "sorte": {
+                            "id": "mine"
+                          },
+                          "marques": [
+                            "soufflets",
+                            "canaris",
+                            "monte-charge",
+                            "fortification",
+                            "pompes"
+                          ],
+                          "auHasard": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "non": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "ingenieur"
+                  },
+                  "difficulty": "difficile"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "marques": [
+                          "soufflets",
+                          "canaris",
+                          "monte-charge",
+                          "fortification",
+                          "pompes"
+                        ],
+                        "auHasard": true
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "sinon": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "ingenieur"
+                },
+                "difficulty": "difficile"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "mine"
+                      },
+                      "marques": [
+                        "soufflets",
+                        "canaris",
+                        "monte-charge",
+                        "fortification",
+                        "pompes"
+                      ],
+                      "auHasard": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "maison": "Equipment Malfunction (Salzenmund 65 l.145-147) : l’ingénieur réussit à 45 (Métier (Ingénieur) 65, −20), le d100 lu en échec. L’adhésion à la guilde n’est pas une pièce d’équipement qui s’use."
+      },
+      {
+        "id": "mine-veine",
+        "min": 100,
+        "max": 100,
+        "label": "Nouvelle veine",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "00-new-seam",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3087d48cb606d53b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "veine",
+                "compte": 5
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "suites-de-la-mine",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Suites des événements de la mine",
+    "source": {
+      "book": "salzenmund",
+      "page": 127,
+      "note": "Salzenmund 65 l.121-123"
+    },
+    "entries": [
+      {
+        "id": "mine-jugement",
+        "min": 1,
+        "max": 1,
+        "label": "Jugement",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "75-78-legal-entanglements",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "dd323e7171cf8250"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "proces"
+              }
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "mine"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "avocat"
+                      }
+                    },
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "mine"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "guilde"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "sinon": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "charme"
+                    },
+                    "difficulty": "tresDifficile"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "niveauPerdu",
+                          "sorte": {
+                            "id": "mine"
+                          },
+                          "tous": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "mine"
+                      },
+                      "marques": [
+                        "titre-conteste"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   }
 ]
