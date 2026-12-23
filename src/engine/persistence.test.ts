@@ -46,8 +46,12 @@ describe('persistence — classement RAW des États', () => {
   });
   it('PARITÉ : les États déclarés persistants dans `etats.json` sont EXACTEMENT ceux du classement RAW', () => {
     // Le catalogue brut inclut Besmirched, conservé jusqu’au nettoyage (CRB 042 l.47-49), et Paniqué (EER 084 l.77-85).
+    // Les États d'une coque : MDG 13 l.651, l.670-676 ; MSRC 07 l.72-105.
     const declares = collectionDuCatalogue('etats', cat).filter((e) => e.persistsAfterCombat).map((e) => e.id).sort();
-    expect(declares).toEqual(['besmirched', 'brise', 'empoisonne', 'en-flammes', 'extenue', 'hemorragique', 'inconscient', 'munition-logee', 'panique']);
+    expect(declares).toEqual([
+      'besmirched', 'brise', 'empoisonne', 'en-flammes', 'extenue', 'hemorragique', 'inconscient', 'munition-logee', 'panique',
+      'en-flammes-navire', 'voie-d-eau', 'inondation', 'alourdi', 'naufrage', 'derive', 'gouvernail-brise', 'echoue', 'empetre-navire', 'hors-de-controle', 'chavire', 'reparation-temporaire',
+    ].sort());
   });
 });
 

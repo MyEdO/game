@@ -28,7 +28,7 @@ import {
 import { hasCondition, stacks } from '../engine/conditions';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
-import { devisDeChantier, voyageShip } from './seaVoyageFlow';
+import { devisDeChantier, reparationTemporaireTient, voyageShip } from './seaVoyageFlow';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { findRiverPeril } from '../engine/riverNavigation';
 import { applierDe } from './cascade';
@@ -1871,7 +1871,7 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
       embarquer();
       expect(coque().critEntriesSuffered).toEqual([]);
       expect(stacks(coque(), 'voie-d-eau', get().catalogue)).toBe(0);
-      expect(get().vessel!.reparationTemporaire).toBe(true);
+      expect(reparationTemporaireTient(get().vessel!)).toBe(true);
     });
 
     it('la commande réparée oublie le Critique qui l’avait ôtée, et lui seul', () => {

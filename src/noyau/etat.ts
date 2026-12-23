@@ -456,8 +456,6 @@ export interface CampaignVessel {
   upgrades?: import('../engine/types').NavalTraitRef[];
   /** Salissures (MDG 13 l.144-159) : niveau 0-5 + garde hebdomadaire du Test. */
   fouling?: { level: number; lastTestDay?: number };
-  /** Coque tenue par une réparation temporaire, jusqu'à la réparation au port (`reparerAuPort`). MDG 13 l.651 */
-  reparationTemporaire?: true;
   /** Les jauges que le navire tient (`jauges.json`), nées avec lui (`jaugesNeuves`) ; absente, une jauge vaut sa base.
    *  MDG 14 l.141-143 ; MDG 15 l.85 */
   jauges: import('../engine/jauges').JaugesPortees;
@@ -470,6 +468,9 @@ export interface CampaignVessel {
   cargo?: import('../engine/cargo').CargoLot[];
   /** MDG 13 l.692, l.710-718 */
   criticals?: string[];
+  /** Les États persistants de sa coque (`EtatData.persistsAfterCombat`), écrits avec ses Blessures (`persistHullWounds`),
+   *  recopiés sur la coque au départ (`voyageShip`). MDG 13 l.651, l.670-676 ; MSRC 07 l.72-105 */
+  conditions?: import('../engine/types').Combatant['conditions'];
   /** Modificateurs de M et de Manœuvre posés par un événement (op `navireMod`). MDG 15 l.184-185, l.187-188 */
   modificateurs?: import('../engine/seaVoyage').ModificateurDuNavire[];
   /** Météos imposées par un événement (op `meteoImposee`), valables en mer comme au départ d'un port. MDG 15 l.248 */

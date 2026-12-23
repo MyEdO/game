@@ -42,6 +42,7 @@ import {
   poserLaReparationTemporaire,
   VOIE_D_EAU,
   synchroniserAvariesDuNavire,
+  persistHullWounds,
 } from './seaVoyageFlow';
 import { avancerLeTrajet, baseHoursPerDay, finishRecap, segmentDuVoyage, stepRecapLines } from './travelFlow';
 import type { TravelPlan, TravelRecapDay } from './travelFlow';
@@ -100,6 +101,7 @@ import type { Get, Set } from './flowTypes';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import {
+  drDuCritiqueDeNavire,
   mApresAvarie,
   propulsionAvarieeDuNavire,
   type PropulsionEnVigueur,
@@ -364,7 +366,7 @@ const CHAVIRE = 'chavire';
  *  l.99-103 */
 function etatDuBateau(get: Get, set: Set, geste: (coque: Combatant, cat: Catalogue) => Applique): Applique {
   const a = geste(get().travelPlan!.vehicle!, get().catalogue);
-  set({ travelPlan: { ...get().travelPlan! } });
+  persistHullWounds(get, set);
   return a;
 }
 
@@ -380,7 +382,8 @@ function etapeDeBarre(
   const { surLaCible, ...etape } = spec;
   const { test, groupe } = barreDuJour(get);
   const { catalogue } = get();
-  return monoStep({ ...etape, groupe, test, ligne: { surLaCible, surLeDR: (barreur) => drDuSavoirFluvial(barreur, catalogue) } }, catalogue);
+  const modificateurDR = drDuCritiqueDeNavire(get().travelPlan?.vehicle, test.skill.id, catalogue);
+  return monoStep({ ...etape, ...(modificateurDR ? { meta: { ...etape.meta, modificateurDR } } : {}), groupe, test, ligne: { surLaCible, surLeDR: (barreur) => drDuSavoirFluvial(barreur, catalogue) } }, catalogue);
 }
 
 /** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 7 l.11-13 ; MDG 12 l.131). PUR. */
@@ -397,7 +400,7 @@ export function competencesDuPilote(vehicleId: string | undefined, upgrades: Nav
 
 /** Propulsion en vigueur de la coque `hull` sur sa voie, que le schéma de véhicule garantit. MSRC 12 l.255 ; MDG 13 l.715-718, l.751-756. PUR. */
 function riverPropulsion(hull: CombatantEnVoie | undefined, cat: Catalogue): PropulsionEnVigueur {
-  return garanti(propulsionAvarieeDuNavire(hull?.creatureId, hull?.upgrades, hull?.voie, hull?.critEntriesSuffered, undefined, cat), hull?.creatureId, 'propulsion de l’embarcation');
+  return garanti(propulsionAvarieeDuNavire(hull?.creatureId, hull?.upgrades, hull?.voie, hull, undefined, cat), hull?.creatureId, 'propulsion de l’embarcation');
 }
 
 /** MSRC 07 l.11-41/119-125 */
@@ -792,6 +795,7 @@ function applyEchouageSteps(get: Get, set: Set, idPrefix: string, j: EntreeDuJou
 }
 
 function cloreLeNaufrage(get: Get, set: Set): void {
+  etatDuBateau(get, set, (coque, cat) => retirerLEtat(coque, NAUFRAGE, 'tous', cat));
   set({ travelPlan: null });
   log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'naufrage' })]);
 }
@@ -852,7 +856,7 @@ const NAVIGATION_DU_BARREUR: ReadonlySet<string> = new Set([
 function suiviDeLaReparationTemporaire(appliers: PartDeTable<'appliers', typeof GENRES_D_ETAPE>): PartDeTable<'appliers', typeof GENRES_D_ETAPE> {
   const suivi = (kind: string, applier: CascadeApplier): CascadeApplier => (get, set, step, hero, ctx) => {
     const coque = get().travelPlan?.vehicle;
-    const tenait = !!coque && reparationTemporaireTient(coque, get().catalogue);
+    const tenait = !!coque && reparationTemporaireTient(coque);
     const avant = coque?.wounds.current;
     const issue = applier(get, set, step, hero, ctx);
     const { catalogue, travelPlan } = get();

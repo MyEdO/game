@@ -67,7 +67,6 @@ import {
   noteSeaLine,
   persistHullWounds,
   reparationTemporaireDuNavire,
-  setVesselHull,
   voyageShip,
 } from './seaVoyageFlow';
 import {
@@ -100,10 +99,7 @@ export function coqueVisee(get: Get, set: Set): { coque: Combatant; persister: (
   const visee = navireVise(get());
   if (!visee) return null;
   const { coque } = visee;
-  const ecrire = visee.enVoyage
-    ? () => { const p = get().travelPlan; if (p) set({ travelPlan: { ...p } }); persistHullWounds(get, set); }
-    : () => setVesselHull(get, set, coque.wounds.current, coque.wounds.max);
-  return { coque, persister: (lignes) => { ecrire(); noteSeaLine(get, set, lignes); } };
+  return { coque, persister: (lignes) => { persistHullWounds(get, set, coque); noteSeaLine(get, set, lignes); } };
 }
 
 /** Le RÉFÉRENT des formules du navire de campagne : sa coque, sa Taille (longueur, MDG 12 l.54) et la valeur de

@@ -73,6 +73,8 @@ import {
   type GardeManger,
 } from '../engine/provisions';
 import { faitsDesVivres, navireVise } from './navireOps';
+import { persistHullWounds } from './seaVoyageFlow';
+import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import {
@@ -204,7 +206,7 @@ export function vieillirAuNouvelAn(get: Get, set: Set, depuis: number): void {
 }
 
 /** Joue `geste` sur chaque porteur que l'horloge suit : le groupe, les réservistes suivis (MyEdO/game#5302), les détenus,
- *  les bêtes qui le suivent (`betesHorsRencontre`, #6159), les combattants d'une bataille en cours et les fiches de PNJ
+ *  les bêtes qui le suivent (`betesHorsRencontre`, #6159), la coque du trajet et celle du navire de campagne, les combattants d'une bataille en cours et les fiches de PNJ
  *  gardées. `geste` rend `true` s'il a touché son porteur ; l'état s'écrit alors. */
 function surLesPorteursDHorloge(get: Get, set: Set, geste: (h: Combatant) => boolean): void {
   const reserve = reserveSoumiseALEntretien(get()).map((m) => m.heros);
@@ -212,14 +214,24 @@ function surLesPorteursDHorloge(get: Get, set: Set, geste: (h: Combatant) => boo
   const gardees = fichesGardees(get());
   // Chaque porteur une fois, sur sa copie vivante : un héros ou un PNJ de scène en bataille l'est par sa copie, que la
   // sortie de rencontre reporte sur sa fiche (`REPORT_DE_COMBATTANT`).
-  const pool = avecLaBataille(get(), [...get().party, ...reserve, ...detenus, ...betesHorsRencontre(get()), ...gardees.map((g) => g.fiche)]);
+  const coques = coquesHorsBataille(get());
+  const pool = avecLaBataille(get(), [...get().party, ...reserve, ...detenus, ...betesHorsRencontre(get()), ...coques, ...gardees.map((g) => g.fiche)]);
   let touche = false;
   for (const h of pool) touche = geste(h) || touche;
   if (touche) {
     const { compagnies, detenus: gardes } = ecrireActeur(get(), [...reserve, ...detenus].map((h) => h.id), (h) => h);
     set({ party: [...get().party], compagnies, detenus: gardes, possessions: possessionsDesBetesTouchees(get()) });
     garderSousLeursScenes(get, set, gardees);
+    for (const coque of coques) persistHullWounds(get, set, coque);
   }
+}
+
+/** La coque du trajet et celle du navire de campagne qui porte des États, hors de la bataille où l'une se bat. */
+function coquesHorsBataille(s: Jeu): Combatant[] {
+  const enBataille = s.battle?.combatants.some((c) => estLeNavireDeCampagne(c, s.vessel));
+  const trajet = s.travelPlan?.vehicle;
+  const campagne = s.vessel?.conditions?.length && !enBataille ? navireVise(s)?.coque : undefined;
+  return [...new Set([trajet && !(enBataille && estLeNavireDeCampagne(trajet, s.vessel)) ? trajet : undefined, campagne])].flatMap((c) => c ?? []);
 }
 
 /** Au jour neuf, les objets de `h` ignorent de nouveau leur premier Dégât ; rend si l'un l'avait fait. ADE II 04 l.349 */

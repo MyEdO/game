@@ -38,7 +38,7 @@ import type { CascadeStep, CascadeStepMeta, DeviationCtx } from './pendings';
 import { dieStep, stepPrecision, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { holeBoat } from './riverVoyageFlow';
-import { noteSeaLine, VOIE_D_EAU } from './seaVoyageFlow';
+import { noteSeaLine, persistHullWounds, VOIE_D_EAU } from './seaVoyageFlow';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
@@ -168,7 +168,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const neufs = coque.critEntriesSuffered?.slice(dejaSubis) ?? [];
   if (vessel && deCampagne && neufs.length) set({ vessel: { ...vessel, criticals: [...(vessel.criticals ?? []), ...neufs] } });
   set(touchActors(get()));
-  if (!enScene(get(), f.coqueId)) set((s) => (s.travelPlan ? { travelPlan: { ...s.travelPlan } } : {}));
+  if (!enScene(get(), f.coqueId)) persistHullWounds(get, set, coque);
   const { crewHit } = issue;
   if (crewHit?.testFlow) {
     const { testFlow } = crewHit;

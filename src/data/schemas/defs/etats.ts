@@ -50,6 +50,8 @@ const doc = document(
   famille,
   {
     passive: passifsDe().optional(),
+    /** MDG 13 l.588 ; MDG 13 l.700-756 */
+    localisation: ref('localisationDeCoque').optional(),
     /** CRB 042 l.15-29 */
     condition: z.literal(true).optional(),
     effects: z.array(triggeredEffectSchema).optional(),
@@ -92,6 +94,7 @@ const doc = document(
   {
     condition: { label: 'Condition du livre', hint: 'Sa pose gagnée fait perdre le Momentum au cœur 5e' },
     passive: { label: 'Effets passifs', hint: 'Effets mécaniques appliqués en continu tant que l’État est actif' },
+    localisation: { label: 'Localisation de coque', hint: 'La partie du navire que l’État frappe : ses effets passifs ne pèsent que sur les propulsions de cette localisation ; vide : sur tout le navire' },
     effects: { label: 'Effets déclenchés' },
     gating: { label: 'Restrictions Action/Mouvement/défense', hint: 'Limite Action/Mouvement/défense pendant l’État' },
     severity: { label: 'Sévérité' },

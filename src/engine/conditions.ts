@@ -824,7 +824,7 @@ export function retirerLEtat(
 
 /** Les États de `c` reconstruits d'une image `etats` qui les a déjà dits : ni geste, ni fait, ni réaction. Réciproque
  *  des portes de pose et de retrait, comme `reposerLesEffetsActifs` l'est de `removeActiveEffects`. */
-export function projeterLesEtats(c: Combatant, etats: readonly ConditionInstance[]): void {
+export function projeterLesEtats(c: Pick<Combatant, 'conditions'>, etats: readonly ConditionInstance[]): void {
   inscriptible(c).conditions = [...etats];
 }
 

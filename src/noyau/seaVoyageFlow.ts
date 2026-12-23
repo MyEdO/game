@@ -36,7 +36,13 @@ import { battleRng } from './battleRng';
 import { avecLesTemps } from './maladiesALaPorte';
 import { activitiesFor } from '../engine/activities';
 import { chargeDuNavireDeCampagne, faitsDeCargaison, nomDuNavire } from './carriers';
-import { estLeNavireDeCampagne, estUneCoqueNavale, lierLaCoqueDeCampagne, uidDeCampagnePourLaCoque } from './monde/coqueDeCampagne';
+import {
+  estLeNavireDeCampagne,
+  estUneCoqueNavale,
+  lierLaCoqueDeCampagne,
+  uidDeCampagnePourLaCoque,
+  type CombattantDeRencontreOuTrajet,
+} from './monde/coqueDeCampagne';
 import { ouvrirLeRepos } from './restFlow';
 import { preparerLEntretienQuotidien } from './horloge';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
@@ -145,7 +151,7 @@ import {
 } from '../engine/seaNavigation';
 import { exposureFirstFailChars } from '../engine/exposure';
 import { pursuitOutcome } from '../engine/pursuit';
-import { hasCondition, poserLEtat, projeterLesEtats, retirerLEtat, sourceDeLEtat } from '../engine/conditions';
+import { hasCondition, poserLEtat, retirerLEtat, sourceDeLEtat } from '../engine/conditions';
 import { effectiveChar, blessuresPosees } from '../engine/characteristics';
 import {
   findSeaHazard,
@@ -197,6 +203,7 @@ import {
   drDuCritiqueDeNavire,
   opsDuCritiqueDeNavire,
   propulsionAvarieeDuNavire,
+  synchroniserLesEtatsNavals,
   type PropulsionEnVigueur,
   reparationDeVoile,
   voileImproviseeDuNavire,
@@ -511,20 +518,18 @@ export function syncHullWoundsFromVessel(hull: Combatant, vessel: Pick<CampaignV
 }
 
 /** MDG 13 l.651, l.692, l.710-718 ; MSRC 7 l.117 */
-export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds' | 'criticals' | 'reparationTemporaire'>, cat: Catalogue): void {
+export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds' | 'criticals' | 'conditions'>, cat: Catalogue): void {
   syncHullWoundsFromVessel(hull, vessel, cat);
   hull.critEntriesSuffered = vessel.criticals ? [...vessel.criticals] : undefined;
-  const portee = hasCondition(hull, REPARATION_TEMPORAIRE, cat);
-  if (!vessel.reparationTemporaire && portee) retirerLEtat(hull, REPARATION_TEMPORAIRE, 'tous', cat);
-  else if (vessel.reparationTemporaire && !portee) poserLEtat(hull, REPARATION_TEMPORAIRE, 1, cat);
+  synchroniserLesEtatsNavals(hull, { conditions: vessel.conditions ?? [] }, cat);
 }
 
 const REPARATION_TEMPORAIRE = 'reparation-temporaire';
 
 export const VOIE_D_EAU = 'voie-d-eau';
 
-/** MDG 13 l.670-676, l.740-744 */
-function indiceDesVoiesDEau(critiques: readonly string[] | undefined, cat: Catalogue): number {
+/** Les pions de chaque État que posent les `critiques`. MDG 13 l.670-676, l.740-744 */
+function etatsDesCritiques(critiques: readonly string[] | undefined, cat: Catalogue): ReadonlyMap<string, number> {
   const pionsParEtat = new Map<string, number>();
   for (const critique of critiques ?? []) {
     for (const op of opsDuCritiqueDeNavire(critique, cat)) {
@@ -533,23 +538,30 @@ function indiceDesVoiesDEau(critiques: readonly string[] | undefined, cat: Catal
       pionsParEtat.set(id, (pionsParEtat.get(id) ?? 0) + op.value);
     }
   }
-  return pionsParEtat.get(VOIE_D_EAU) ?? 0;
+  return pionsParEtat;
 }
 
-/** Les Blessures critiques `criticals` du navire `vessel`, et sur sa coque de trajet la Voie d'eau qu'une réparation
- *  colmate : rend ce retrait. MDG 13 l.670-676, l.740-744 ; MDG 15 l.306 */
+/** Les Blessures critiques `criticals` du navire `vessel`, et sur sa coque les États que posaient les Critiques réparés :
+ *  rend leur retrait. MDG 13 l.670-676, l.740-744 ; MDG 15 l.306 */
 export function fixerLesCritiquesDuNavire(get: Get, set: Set, vessel: CampaignVessel, criticals: string[]): Applique {
   const prochain = { ...vessel, criticals };
   const plan = get().travelPlan;
   const coque = coqueDuNavireDeCampagne(plan, vessel);
-  if (!coque || !plan) { set({ vessel: prochain }); return []; }
-  const vehicle = { ...coque, conditions: coque.conditions.map((etat) => ({ ...etat })) };
   const { catalogue } = get();
-  synchroniserAvariesDuNavire(vehicle, prochain, catalogue);
-  const voieColmatee = indiceDesVoiesDEau(vessel.criticals, catalogue) - indiceDesVoiesDEau(criticals, catalogue);
-  const colmatage = voieColmatee > 0 ? retirerLEtat(vehicle, VOIE_D_EAU, voieColmatee, catalogue) : [];
-  set({ vessel: prochain, travelPlan: { ...plan, vehicle } });
-  return colmatage;
+  set({ vessel: prochain });
+  const hull = coque ? { ...coque, conditions: structuredClone(coque.conditions) } : voyageShip(get)?.hull;
+  if (!hull) return [];
+  if (coque && plan) {
+    synchroniserAvariesDuNavire(hull, prochain, catalogue);
+    set({ travelPlan: { ...plan, vehicle: hull } });
+  }
+  const restants = etatsDesCritiques(criticals, catalogue);
+  const leves = [...etatsDesCritiques(vessel.criticals, catalogue)].flatMap(([id, pions]) => {
+    const n = pions - (restants.get(id) ?? 0);
+    return n > 0 && hasCondition(hull, id, catalogue) ? retirerLEtat(hull, id, n, catalogue) : [];
+  });
+  persistHullWounds(get, set, hull);
+  return leves;
 }
 
 /** Le navire de campagne, ses données de type et sa COQUE de trajet sur la voie `voie` (Blessures PERSISTÉES, #30). */
@@ -566,8 +578,6 @@ export function voyageShip(get: Get<EtatDeJeu & Partial<CatalogueDeLaPartie>>, v
   lierLaCoqueDeCampagne(hull, vessel);
   hull.label = nomDuNavire(vessel, cat); // #230 — le rendu reste keyé par creatureId
   synchroniserAvariesDuNavire(hull, vessel, cat);
-  const voiesDEau = indiceDesVoiesDEau(vessel.criticals, cat);
-  if (voiesDEau) projeterLesEtats(hull, [...hull.conditions, { id: VOIE_D_EAU, value: voiesDEau }]);
   hull.upgrades = vessel.upgrades ? [...vessel.upgrades] : undefined;
   hull.saboteurDR = vessel.saboteurDR;
   hull.cargoEnc = chargeDuNavireDeCampagne(s, cat); // #243 — surcharge (cargoOverload) sur la manœuvre de trajet
@@ -585,14 +595,16 @@ function avecBlessuresDeCoque(vessel: CampaignVessel, current: number, max: numb
   return { ...vessel, wounds: { current, max }, ...(vessel.usure === undefined ? {} : { usure: usure || undefined }) };
 }
 
-/** PERSISTE les Blessures de la coque de trajet sur le navire de campagne (#30) — l'UNIQUE écriture
- *  `vessel.wounds` (#296). No-op si la coque de trajet n'est pas le navire de campagne (bateau de route
- *  fluviale sans navire de campagne). */
-export function persistHullWounds(get: Get, set: Set): void {
-  const vessel = get().vessel;
-  const coque = coqueDuNavireDeCampagne(get().travelPlan, vessel);
-  if (!vessel || !coque) return;
-  set({ vessel: avecBlessuresDeCoque(vessel, coque.wounds.current, coque.wounds.max) });
+/** Montre au jeu la coque de trajet mutée en place, puis PERSISTE les Blessures et les États persistants de `coque`, celle du
+ *  trajet par défaut, sur le navire de campagne (#30) — l'UNIQUE écriture `vessel.wounds` (#296) et `vessel.conditions`.
+ *  Rien à persister si `coque` n'est pas le navire de campagne (bateau de route fluviale sans navire de campagne). */
+export function persistHullWounds(get: Get, set: Set, coque: CombattantDeRencontreOuTrajet | undefined = get().travelPlan?.vehicle): void {
+  const { travelPlan, vessel, catalogue } = get();
+  if (travelPlan) set({ travelPlan: { ...travelPlan } });
+  if (!vessel || !coque || !estLeNavireDeCampagne(coque, vessel)) return;
+  const etats = { conditions: vessel.conditions ?? [] };
+  synchroniserLesEtatsNavals(etats, coque, catalogue);
+  set({ vessel: { ...avecBlessuresDeCoque(vessel, coque.wounds.current, coque.wounds.max), conditions: etats.conditions.length ? etats.conditions : undefined } });
 }
 
 /** Fixe ABSOLUMENT les Blessures de coque du navire de campagne (effet d'auteur `adjustVessel`, #308) —
@@ -615,8 +627,6 @@ export function setVesselHull(get: Get, set: Set, current: number, max: number):
  *  fenêtre entre les deux pouvait écraser une valeur plus fraîche écrite ailleurs, ex. fin de combat naval). */
 export function damageVesselHull(get: Get, set: Set, hull: Combatant, amount: number, lot: Pick<OpsCtx, 'label' | 'source'>): EntreeDuJournal[] {
   const j = damageHull(hull, amount, { ...lot, idNeuf: get().forgerUnId });
-  const plan = get().travelPlan;
-  if (plan) set({ travelPlan: { ...plan } }); // bump de référence : la mutation en place de `hull` doit se voir
   persistHullWounds(get, set);
   return j;
 }
@@ -625,8 +635,6 @@ export function damageVesselHull(get: Get, set: Set, hull: Combatant, amount: nu
  *  de `damageVesselHull` pour les soins. */
 export function healVesselHull(get: Get, set: Set, hull: Combatant, amount: number, lot: Pick<OpsCtx, 'label' | 'source'>): EntreeDuJournal[] {
   const j = healHull(hull, amount, { ...lot, idNeuf: get().forgerUnId });
-  const plan = get().travelPlan;
-  if (plan) set({ travelPlan: { ...plan } });
   persistHullWounds(get, set);
   return j;
 }
@@ -634,18 +642,19 @@ export function healVesselHull(get: Get, set: Set, hull: Combatant, amount: numb
 interface NavireEnRoute {
   vehicleId: string | undefined;
   upgrades?: NavalTraitRef[];
-  criticals?: readonly string[];
+  criticals?: string[];
+  conditions?: Combatant['conditions'];
 }
 
 function navireDeLaCoque(hull: Combatant): NavireEnRoute {
-  return { vehicleId: hull.creatureId, upgrades: hull.upgrades, criticals: hull.critEntriesSuffered };
+  return { vehicleId: hull.creatureId, upgrades: hull.upgrades, criticals: hull.critEntriesSuffered, conditions: hull.conditions };
 }
 
 /** M de CROISIÈRE du navire sur la voie `voie` (sans elle, la première du navire) : M de sa propulsion + `navalMoveMod` de
  *  ses Traits et Améliorations, après avarie. Socle du M du jour (`effectiveSeaM`), de la traversée rapide, des jours
  *  restants et de l'estimation de la carte du monde (#3059). MDG 12 l.70-75, l.293 ; MDG 13 l.17-19, l.710-718, l.751-756. PUR. */
-export function mDeCroisiere({ vehicleId, upgrades, criticals }: NavireEnRoute, voie?: string, cat: Catalogue = catalogueDuProcessus()): number {
-  const { m, avarie } = garanti(propulsionAvarieeDuNavire(vehicleId, upgrades, voie ?? premiereVoie(vehicleId, cat), criticals, undefined, cat), vehicleId, 'propulsion du navire');
+export function mDeCroisiere({ vehicleId, upgrades, criticals, conditions = [] }: NavireEnRoute, voie?: string, cat: Catalogue = catalogueDuProcessus()): number {
+  const { m, avarie } = garanti(propulsionAvarieeDuNavire(vehicleId, upgrades, voie ?? premiereVoie(vehicleId, cat), { critEntriesSuffered: criticals, conditions }, undefined, cat), vehicleId, 'propulsion du navire');
   return mApresAvarie(m + navalMoveMod(navalTraitsDe(vehicleId, upgrades, cat), cat), avarie);
 }
 
@@ -741,7 +750,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   const participants: BatchParticipant[] = contributors.map((a) => {
     const role = entreeDe('crewRoles', a.roleId, catalogue);
     const rv = role ? crewRoleValue(a.crew, role, navigation, opts.sense, catalogue) : undefined;
-    const modificateurDR = rv?.used ? drDuCritiqueDeNavire(ship.critEntriesSuffered, rv.used.id, catalogue) : 0;
+    const modificateurDR = rv?.used ? drDuCritiqueDeNavire(ship, rv.used.id, catalogue) : 0;
     return {
       id: a.crew.id,
       label: role?.label ?? a.roleId, // PROVENANCE affichée (rôle tenu) — jamais le libellé de LIGNE
@@ -773,7 +782,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
     };
   });
   const drPlats = drPlatsDEquipage(get, ship, testTypeId)
-    + drDuCritiqueAuTestDEquipage(ship.critEntriesSuffered, testTypeId, catalogue); // MDG 13 l.754
+    + drDuCritiqueAuTestDEquipage(ship, testTypeId, catalogue); // MDG 13 l.754
   // Modificateurs d'événement posés sur le navire (op `navireMod`) : MDG 15 l.184-185
   const navDirDR = testType?.steering ? sommeDesModificateurs(get().vessel?.modificateurs, get().gameTime, 'manDR') : 0;
   // MDG 14 l.55
@@ -840,7 +849,7 @@ function buildForcePaceStep(get: Get, set: Set): BuiltCascadeStep | undefined {
   const refus = forcePaceRefus(get().party, propulsion.competence, get().catalogue);
   if (refus) { tell(get, set, [entreeDeRefus(refus)]); return undefined; }
   const skill = propulsion.competence;
-  const modificateurDR = drDuCritiqueDeNavire(plan.vehicle?.critEntriesSuffered, skill.id, get().catalogue);
+  const modificateurDR = drDuCritiqueDeNavire(plan.vehicle, skill.id, get().catalogue);
   return monoStep({
     id: 'mer-forcer-le-rythme', kind: 'mer-forcer-le-rythme', icon: 'voyage/navire-a-voile',
     label: composeRollLabel(undefined, t('sv.forcePace'), { skill }, get().catalogue),
@@ -861,7 +870,7 @@ function helmSkill(get: Get): RefDesignee {
  *  `applySeaProgress`. `undefined` = aucun PJ éligible. */
 function buildNavProgressionStep(get: Get): BuiltCascadeStep | undefined {
   const skill = helmSkill(get);
-  const modificateurDR = drDuCritiqueDeNavire(get().travelPlan?.vehicle?.critEntriesSuffered, skill.id, get().catalogue);
+  const modificateurDR = drDuCritiqueDeNavire(get().travelPlan?.vehicle, skill.id, get().catalogue);
   return monoStep({
     id: 'merProgressionNavigation', kind: 'merProgressionNavigation', icon: 'voyage/ancre',
     label: composeRollLabel(undefined, t('sv.progression'), { skill }, get().catalogue),
@@ -989,41 +998,34 @@ function buildFoulingStep(get: Get): BuiltCascadeStep | undefined {
   }, cat);
 }
 
-/** La coque `hull` est tenue par une réparation temporaire. MDG 13 l.651 ; MSRC 7 l.117 */
-export function reparationTemporaireTient(hull: Combatant, cat: Catalogue): boolean {
-  return hasCondition(hull, REPARATION_TEMPORAIRE, cat);
+/** La coque de `navire` est tenue par une réparation temporaire. MDG 13 l.651 ; MSRC 7 l.117 */
+export function reparationTemporaireTient(navire: Pick<CampaignVessel, 'conditions'>): boolean {
+  return !!navire.conditions?.some((etat) => etat.id === REPARATION_TEMPORAIRE);
 }
 
 /** Pose la réparation temporaire sur la coque de trajet sous la `source`, et sur le navire de campagne qu'elle porte.
  *  MDG 13 l.651 ; MSRC 7 l.117 */
 export function poserLaReparationTemporaire(get: Get, set: Set, source: SourceDuFait): Applique {
-  return ecrireLaReparationTemporaire(get, set, true, (coque, cat) => poserLEtat(coque, REPARATION_TEMPORAIRE, 1, cat, { source }));
+  return ecrireLaReparationTemporaire(get, set, (coque, cat) => poserLEtat(coque, REPARATION_TEMPORAIRE, 1, cat, { source }));
 }
 
 /** Lève la réparation temporaire de la coque de trajet, ou de la coque bâtie du navire de campagne hors voyage, sous la
  *  `source` ; rien si elle n'en porte pas. MDG 13 l.641-651 ; MSRC 7 l.109-117 */
 export function leverLaReparationTemporaire(get: Get, set: Set, source: SourceDuFait): Applique {
-  return ecrireLaReparationTemporaire(get, set, undefined, (coque, cat) =>
-    (reparationTemporaireTient(coque, cat) ? retirerLEtat(coque, REPARATION_TEMPORAIRE, 'tous', cat, source) : []));
+  return ecrireLaReparationTemporaire(get, set, (coque, cat) =>
+    (reparationTemporaireTient(coque) ? retirerLEtat(coque, REPARATION_TEMPORAIRE, 'tous', cat, source) : []));
 }
 
 /** Le `geste` sur la réparation temporaire de la coque tenue : celle du trajet, sinon la coque bâtie du navire de
- *  campagne ; le navire de campagne garde le `marqueur` hors voyage. MDG 13 l.651 ; MSRC 7 l.117 */
-function ecrireLaReparationTemporaire(get: Get, set: Set, marqueur: true | undefined, geste: (coque: Combatant, cat: Catalogue) => Applique): Applique {
+ *  campagne. MDG 13 l.651 ; MSRC 7 l.117 */
+function ecrireLaReparationTemporaire(get: Get, set: Set, geste: (coque: Combatant, cat: Catalogue) => Applique): Applique {
   const { travelPlan: plan, vessel, catalogue } = get();
-  const deCampagne = coqueDuNavireDeCampagne(plan, vessel);
-  const deRoute = plan?.river ? plan.vehicle : undefined;
-  const enVoyage = deCampagne ?? deRoute;
-  let faits: Applique;
-  if (plan && enVoyage) {
-    const vehicle = { ...enVoyage, conditions: enVoyage.conditions.map((etat) => ({ ...etat })) };
-    faits = geste(vehicle, catalogue);
-    set({ travelPlan: { ...plan, vehicle } });
-  } else {
-    const bati = voyageShip(get);
-    faits = bati ? geste(bati.hull, catalogue) : [];
-  }
-  if (vessel && (deCampagne || !enVoyage)) set({ vessel: { ...get().vessel!, reparationTemporaire: marqueur } });
+  const enVoyage = coqueDuNavireDeCampagne(plan, vessel) ?? (plan?.river ? plan.vehicle : undefined);
+  const coque = enVoyage ? { ...enVoyage, conditions: structuredClone(enVoyage.conditions) } : voyageShip(get)?.hull;
+  if (!coque) return [];
+  const faits = geste(coque, catalogue);
+  if (plan && enVoyage) set({ travelPlan: { ...plan, vehicle: coque } });
+  persistHullWounds(get, set, coque);
   return faits;
 }
 
@@ -1034,7 +1036,7 @@ export function etapeDeLaReparationTemporaire(
   get: Get, hull: Combatant, id: string, kind: 'mer-reparation-temporaire' | 'fleuve-reparation-temporaire', difficulty: Difficulty, failDamage: Tirage,
 ): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
-  if (!reparationTemporaireTient(hull, cat)) return undefined;
+  if (!reparationTemporaireTient(hull)) return undefined;
   return monoStep({
     id, kind, monde: true, icon: 'voyage/reparer',
     label: composeRollLabel(hull, t('sv.reparationTemporaire'), { characteristic: 'endurance' }, cat),
@@ -2715,7 +2717,7 @@ const EMPETRE_NAVIRE = 'empetre-navire';
 /** Pose sur la coque de trajet `coque` l'État `id` du péril `peril`, qui en garde la source. MDG 13 l.473, l.485-491 */
 function poserLePerilSurLaCoque(get: Get, set: Set, coque: Combatant, id: typeof ECHOUE | typeof EMPETRE_NAVIRE, peril: SeaHazardDef): Applique {
   const a = poserLEtat<string>(coque, id, 1, get().catalogue, { auteur: peril.id, source: { libelle: dataLabel(peril.label) } });
-  set({ travelPlan: { ...get().travelPlan! } });
+  persistHullWounds(get, set);
   return a;
 }
 
@@ -2735,7 +2737,7 @@ function empetrementDuNavire(coque: Combatant, cat: Catalogue): { peril: SeaHaza
 /** Lève l'État `id` du péril de la coque de trajet. MDG 13 l.473, l.491 */
 function leverLePerilDeLaCoque(get: Get, set: Set, id: typeof ECHOUE | typeof EMPETRE_NAVIRE, source: SourceDuFait): Applique {
   const a = retirerLEtat(get().travelPlan!.vehicle!, id, 'tous', get().catalogue, source);
-  set({ travelPlan: { ...get().travelPlan! } });
+  persistHullWounds(get, set);
   return a;
 }
 
@@ -2781,10 +2783,10 @@ export function devisDeChantier(
   const carenageGold = Math.ceil((v?.purchase?.price?.gold ?? 0) * (carenagePct / 100));
   return {
     max, current, missing, lissage, reparationGold, foulLevel, carenagePct, carenageGold,
-    refusReparation: refusDuQuai ?? (missing <= 0 && !vessel.criticals?.length && !vessel.reparationTemporaire ? { motif: 'hullIntact' }
+    refusReparation: refusDuQuai ?? (missing <= 0 && !vessel.criticals?.length && !reparationTemporaireTient(vessel) ? { motif: 'hullIntact' }
       : refusDesPorteurs(party, toMoney({ gold: reparationGold }))),
     // MDG 13 l.641 ; MDG 15 l.306
-    refusReparationParLeGroupe: refusDuQuai ?? (missing <= 0 && !vessel.reparationTemporaire ? { motif: 'aucuneBlessureARestaurer' }
+    refusReparationParLeGroupe: refusDuQuai ?? (missing <= 0 && !reparationTemporaireTient(vessel) ? { motif: 'aucuneBlessureARestaurer' }
       : !reparateurDuGroupe(party, false, cat) ? { motif: 'sansReparateurEnMer' }
       : missing > 0 && plafondDeLaReparationDuGroupe(vessel, party, cat) <= 0 ? { motif: 'sansPiecesDetachees', enc: piecesDeLaReparation(1, lissage, cat) }
       : null),
@@ -3038,7 +3040,7 @@ function devisDeReparationFluviale(
     : cale.materiauxPourLeGroupe ? reparateurDuGroupe(s.party, true, cat) : null;
   const refus: RaisonDuRefus | null = !porteur
     ? { motif: voie === 'constructeur' ? 'sansConstructeur' : cale.materiauxPourLeGroupe ? 'sansReparateur' : 'sansMateriaux' }
-    : !accord && missing <= 0 && !vessel.reparationTemporaire ? { motif: 'aucuneBlessureARestaurer' }
+    : !accord && missing <= 0 && !reparationTemporaireTient(vessel) ? { motif: 'aucuneBlessureARestaurer' }
     : !accord && limite > 0 && plafond <= 0 ? { motif: 'bourseInsuffisante', cout: toMoney({ gold: tarif }) }
     : null;
   return { max, current, missing, plafond, tarif, porteur, refus };

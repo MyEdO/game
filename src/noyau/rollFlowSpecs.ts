@@ -561,7 +561,7 @@ function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { 
   key: 'pendingShipManeuver' | 'pendingShipBattery',
 ): import('./rollFlowFactory').RollFlowSpec<P, ShipManeuverParticipant> {
   const die = roll3Die<ShipManeuverParticipant, P>((s: Jeu & Partial<CatalogueDeLaPartie>, r, actor) => testeDuRole(r, actor, catalogueDu(s)));
-  const critiquesDuNavire = (s: Jeu, p: P) => inBattleId(s.battle, p.shipId)?.critEntriesSuffered;
+  const navireDuTest = (s: Jeu, p: P) => inBattleId(s.battle, p.shipId);
   return {
     key,
     multi: { slots: (p) => p.participants, idOf: (r) => r.id, replace: (p, parts) => ({ ...p, participants: parts }) },
@@ -571,7 +571,7 @@ function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { 
       write: (s, r, actor, get, tr, p) => {
         const { catalogue: cat } = get();
         const sujet = testeDuRole(r, actor, cat);
-        const dr = sujet && 'skill' in sujet && sujet.skill ? drDuCritiqueDeNavire(critiquesDuNavire(s, p), sujet.skill.id, cat) : 0;
+        const dr = sujet && 'skill' in sujet && sujet.skill ? drDuCritiqueDeNavire(navireDuTest(s, p), sujet.skill.id, cat) : 0;
         return die.write(s, r, actor, get, bumpSL(tr, drCompte(tr, dr)), p);
       },
     },
@@ -580,9 +580,9 @@ function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { 
     caps: { forcer: true },
     resolve: (s, r, actor, get, forced, p) => {
       if (!actor || !p || refusSansJet(r) != null) return null; // LDB 09 l.30 ; #2588 Q1
-      const critiques = critiquesDuNavire(s, p);
-      if (!forced) return rollCrewRole(actor, r.roleId, r.navigation, battleRng(), r.cumul, r.sense, critiques, get().catalogue);
-      const rr = forceCrewRole(actor, r.roleId, r.navigation, r.cumul, r.sense, critiques, get().catalogue);
+      const navire = navireDuTest(s, p);
+      if (!forced) return rollCrewRole(actor, r.roleId, r.navigation, battleRng(), r.cumul, r.sense, navire, get().catalogue);
+      const rr = forceCrewRole(actor, r.roleId, r.navigation, r.cumul, r.sense, navire, get().catalogue);
       return rr ? { result: rr } : null;
     },
     outcome: (r) => cleanRollOutcome(r.result), // d100 propre réussi (LDB 12 l.25-28)

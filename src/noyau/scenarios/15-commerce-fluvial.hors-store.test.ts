@@ -10,7 +10,7 @@ import { battleRng, seedBattleRng } from '../../noyau/battleRng';
 import { fromBrass, toBrass } from '../../engine/money';
 import { distributeCredit, drainGroup, partyMoneyTotal, payFromGroup } from '../../noyau/bourseFlow';
 import { riverNavigation } from '../../data';
-import { setVesselHull } from '../seaVoyageFlow';
+import { reparationTemporaireTient, setVesselHull } from '../seaVoyageFlow';
 import { appliquerAuNavire } from '../navireOps';
 import { primaryCargoCarrier } from '../../noyau/carriers';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
@@ -305,7 +305,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     arriverAAltdorf();
     const max = get().vessel!.wounds!.max;
     setVesselHull(get, banc.setState, max, max);
-    banc.setState({ vessel: { ...get().vessel!, reparationTemporaire: true } });
+    banc.setState({ vessel: { ...get().vessel!, conditions: [{ id: 'reparation-temporaire', value: 1 }] } });
     drainGroup(get, banc.setState, partyMoneyTotal(get));
     const avant = etatDeLaReparation();
     expect(avant.cuivre).toBe(0);
@@ -318,7 +318,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     expect(get().vessel?.wounds?.current).toBe(max - 4);
     expect(draineCascade(get, 10, (etape) => etape.kind === DEGATS ? 9 : 4)).toContain(DUREE);
     expect(etatDeLaReparation()).toEqual({ ...avant, coque: { max, current: max - 4 }, minutes: avant.minutes + 4 * 60 });
-    expect(get().vessel?.reparationTemporaire).toBeUndefined();
+    expect(reparationTemporaireTient(get().vessel!)).toBe(false);
     expect(get().pendingCascade).toBeNull();
   });
 
@@ -343,7 +343,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
   it.each(['bourse vidée', 'coque déjà réparée'])('les travaux déjà acceptés prennent le temps tiré avec %s', (imprevu) => {
     arriverAAltdorf();
     const garderLeCalfatage = imprevu === 'bourse vidée';
-    if (garderLeCalfatage) banc.setState({ vessel: { ...get().vessel!, reparationTemporaire: true } });
+    if (garderLeCalfatage) banc.setState({ vessel: { ...get().vessel!, conditions: [{ id: 'reparation-temporaire', value: 1 }] } });
     jouerLOffre('reparerLeNavire');
     expect(draineCascade(get, 2, (etape) => etape.kind === TEST ? 25 : 9)).toEqual([TEST, DEGATS]);
 
@@ -356,7 +356,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     const avantLaDuree = etatDeLaReparation();
     expect(draineCascade(get, 10, () => 4)).toContain(DUREE);
     expect(etatDeLaReparation()).toEqual({ ...avantLaDuree, minutes: avantLaDuree.minutes + 4 * 60 });
-    expect(get().vessel?.reparationTemporaire).toBe(garderLeCalfatage ? true : undefined);
+    expect(reparationTemporaireTient(get().vessel!)).toBe(garderLeCalfatage);
     expect(gestesDeLaCale().find((offre) => offre.geste.verbe === 'reparerLeNavire')?.refus).toBeTruthy();
   });
 

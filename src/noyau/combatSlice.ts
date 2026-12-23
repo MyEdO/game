@@ -1528,7 +1528,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // Manque de bras (−2/tranche) + DR plats du navire ; plafonné à un Succès Minime dès qu'une tranche manque (l.55).
       const crewTest = resolveCrewTestByRoles(assignments, 'batterie', 'intermediaire', navigation, battleRng(), {
         extraDR: undercrew.dr + extraDR,
-        drParCompetence: (id) => drDuCritiqueDeNavire(ship.critEntriesSuffered, id, get().catalogue),
+        drParCompetence: (id) => drDuCritiqueDeNavire(ship, id, get().catalogue),
       }, get().catalogue);
       const dr = undercrew.capSuccesMinime ? capToSuccesMinime(crewTest.total) : crewTest.total;
       const gunners = assignments.map((a) => a.crew.id);
