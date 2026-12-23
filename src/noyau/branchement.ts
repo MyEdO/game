@@ -50,24 +50,25 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
   poserLObservateurDesJets((jet, r, origine) => bus.emit(EVT.TEST_JETE, chargeDuJet(jet, r, origine)));
-  poserLeModulateurDesJets((jet, roll, cible) => modulerLeJet(get, set, jet, roll, cible));
+  poserLeModulateurDesJets((jet, roll, cible, choisi) => modulerLeJet(get, set, jet, roll, cible, choisi));
   setClotureDeCascade((done) => dispatchCascadeDone(get, set, done));
 }
 
 /** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), et ce qu'il y apporte (`apportsDuPorteur`),
- *  lus sur l'état sous son catalogue ; les jetons à usage unique qui ont servi lui sont retirés (`removeActiveEffects`),
- *  leur fin dite au journal. Les sources du porteur restent sur le jet, même à solde nul. CRB 024 l.50-54 */
-function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): ReturnType<ModulateurDesJets> {
+ *  lus sur l'état sous son catalogue ; un dé `choisi` n'en reçoit que l'apport ; les jetons à usage unique qui ont servi
+ *  lui sont retirés (`removeActiveEffects`), leur fin dite au journal. Les sources du porteur restent sur le jet, même à solde nul. CRB 024 l.50-54 */
+function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible, choisi: true | undefined): ReturnType<ModulateurDesJets> {
   const { teste } = jet;
   if ('puissance' in teste) return undefined;
   const s = get();
   const c = porteurDuJet(s, jet);
   if (!c && !cible.sources.length) return undefined;
   const { cible: cibleM, q, dr, echec } = apportsDuPorteur(s, { ...jet, teste }, c, cible);
-  const sources = cibleM === cible ? {} : { sources: cibleM.sources };
-  if (echec) return { roll, dr: 0, solde: 0, echec: true, ...sources };
+  const apport = { sequelles: dr, cible: cibleM };
+  if (choisi) return { roll, dr: 0, solde: 0, ...apport };
+  if (echec) return { roll, dr: 0, solde: 0, echec: true, cible: cibleM };
   const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);
-  if (!m) return cibleM === cible && !dr ? undefined : { roll, dr: 0, sequelles: dr, solde: 0, ...sources };
+  if (!m) return cibleM === cible && !dr ? undefined : { roll, dr: 0, solde: 0, ...apport };
   const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));
   if (c && consommes.size) {
     let dit: Applique = [];
@@ -81,7 +82,7 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
     }));
     get().ecrireAuJournal(dit);
   }
-  return { roll: m.roll, dr: m.dr, sequelles: dr, solde: m.solde, ...sources };
+  return { roll: m.roll, dr: m.dr, solde: m.solde, ...apport };
 }
 
 /** Retire ce que `brancherLeJeu` a posé. */

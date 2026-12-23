@@ -94,7 +94,7 @@ function auCombat(reserve: number): { W: Combatant; E: Combatant } {
   return { W: vivant('w'), E: vivant('e') };
 }
 const vivant = (id: string): Combatant => g().battle!.combatants.find((c) => c.id === id)!;
-const etapes = (): CascadeStep[] => (g().pendingCascade?.participants ?? []) as CascadeStep[];
+const etapes = (): CascadeStep[] => g().pendingCascade?.participants ?? [];
 const imparfaites = (vues: readonly CascadeStep[]) => vues.filter((e) => e.kind === 'tableDIncantationImparfaite');
 
 /** Les Tests déclenchés du mage (garde ou interruption) que la suite `vues` a joués. */
@@ -206,7 +206,7 @@ describe('l’interruption par un État, un seul Test par touche (CRB 070 l.65)'
     const vues: CascadeStep[] = [];
     while (g().pendingCascade) {
       const p = g().pendingCascade!;
-      const courante = p.participants[p.cursor] as CascadeStep;
+      const courante = p.participants[p.cursor];
       vues.push(courante);
       if (courante.kind === 'incantation') g().jetValider('incantation');
       else avanceEtapeCascade(banc.getState, undefined, () => 'passer');

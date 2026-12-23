@@ -22,7 +22,8 @@ import { attackTestOf, combatValue, attackModifiers, combineMods, psychDRAdjust,
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { degatsDuProjectile, missileDamage } from '../../engine/magic';
 import { overcastSourceOf } from '../../engine/overcast';
-import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
+import { formulaExpectation, applyOps, drDesEffetsDuTest, opSansObjet, type GameOp } from '../../engine/ops';
+import { effectiveSkillCharKey } from '../../engine/skills';
 import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import { makeRNG } from '../../engine/dice';
 import { avecSource, probabiliteDeReussite, cibleDuJetDeCombat } from '../../engine/tests';
@@ -54,7 +55,8 @@ export const finite = (n: number, fallback = 0): number => (Number.isFinite(n) ?
 
 /**
  * Probabilité de TOUCHER (0..1) d'une attaque, dérivée de la valeur cible RAW (base + modificateurs
- * plafonnés par `combineMods`, comme la résolution) : la réussite du Test à cette cible (`probabiliteDeReussite`).
+ * plafonnés par `combineMods`, comme la résolution) : la réussite du Test à cette cible (`probabiliteDeReussite`), DR des
+ * effets de l'attaquant compris (`drDesEffetsDuTest`).
  * PUR, sans dé.
  */
 export function hitProbability(attacker: Combatant, target: Combatant, weapon: Weapon, opts: AttackModOpts, cat: Catalogue = catalogueDuProcessus()): number {
@@ -64,7 +66,9 @@ export function hitProbability(attacker: Combatant, target: Combatant, weapon: W
   if (!Number.isFinite(targetVal)) return NaN;
   const policy = getTestPolicy(cat);
   const cible = m.sources.reduce(avecSource, cibleDuJetDeCombat(targetVal, 'intermediaire', 0, policy, sommeDesModificateursDR(m.modsDR)));
-  return probabiliteDeReussite(cible, policy, cat, { solde: soldeDuTest(attacker, attackTestOf(attacker, weapon, opts.kind, { cat }), cible, cat).net, dr: 0 });
+  const test = attackTestOf(attacker, weapon, opts.kind, { cat });
+  const dr = drDesEffetsDuTest(attacker, test, effectiveSkillCharKey(attacker, test, undefined, cat), true, cat);
+  return probabiliteDeReussite(cible, policy, cat, { solde: soldeDuTest(attacker, test, cible, cat).net, dr });
 }
 
 /**

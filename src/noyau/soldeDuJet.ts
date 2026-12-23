@@ -1,11 +1,13 @@
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
+import { plafondDeDR } from '../engine/magic';
+import { drDesEffetsDuTest } from '../engine/ops';
 import { activeDRDuBras, drDesEtats, drDesTestsBruts, drPassifs, sourcesDAvantage } from '../engine/conditions';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { soldeDuTest } from '../engine/reverseToken';
 import { sequellesDuTest } from '../engine/sequellesDuTest';
 import { effectiveSkillCharKey, type TestDesigne } from '../engine/skills';
-import { avecSource, probabiliteDeReussite, type Cible, type JetDeTest } from '../engine/tests';
+import { avecPlafond, avecSource, probabiliteDeReussite, type Cible, type JetDeTest, type ModulationDuJet } from '../engine/tests';
 import { sommeDesModificateursDR, type Combatant, type ReverseQuery } from '../engine/types';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
@@ -33,9 +35,9 @@ const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined =>
 /** Ce que le porteur `c` ajoute à la cible `cible` de son jet neuf `jet` : ses sources d'Avantage et de Désavantage hors
  *  jetons, États et privations (sa monture, `sourcesDeMonture` ; ses séquelles ; ses Traits et ses Talents,
  *  `sourcesDAvantage`), le Test que lisent ses jetons (`q`, entre deux aventures tant qu'un intermède est ouvert), et les
- *  DR que sa composition ne range pas : séquelles, bras, et hors attaque et parade États et passifs. Lue par le dé
- *  (`modulerLeJet`) et par ses chances (`chancesDuJet`). CRB 024 l.50-54, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ;
- *  CRB 087 l.85 ; CRB 021 l.5 */
+ *  DR que sa composition ne range pas : effets (`drDesEffetsDuTest`), séquelles, bras, et hors attaque et parade États et
+ *  passifs ; la cible prend aussi son plafond de DR (`plafondDeDR`). Lue par le dé (`modulerLeJet`) et par ses chances
+ *  (`modulationDuJet`). CRB 024 l.50-63, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ; CRB 087 l.85 ; CRB 021 l.5 ; LDB 40 l.57 */
 export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant | null, cible: Cible): { cible: Cible; q: ReverseQuery; dr: number; echec: boolean } {
   const cat = catalogueDu(s);
   if (!c) return { cible, q: { ...jet.teste }, dr: 0, echec: false };
@@ -48,18 +50,25 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
   const q: ReverseQuery = { ...teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) };
   const bras = effets?.prise;
   const ctxEtat = { skill: teste.skill?.id, characteristic: carac, contexte, psych };
-  const dr = drDesTestsBruts(c, q) + (effets?.dr ?? 0)
+  const dr = drDesTestsBruts(c, q) + (effets?.dr ?? 0) + drDesEffetsDuTest(c, { ...teste, contexte, menace }, carac, cible.combat, cat)
     + (bras?.weaponHand || bras?.deuxMains ? activeDRDuBras(c, bras) : 0)
     + (cible.combat ? 0 : sommeDesModificateursDR([...drDesEtats(c, ctxEtat, cat), ...drPassifs(c, ctxEtat, cat)]));
-  return { cible: sources.reduce(avecSource, cible), q, dr, echec: !!effets?.echec };
+  const plafond = plafondDeDR(c, teste.skill, cat);
+  const sourcee = sources.reduce(avecSource, cible);
+  return { cible: plafond === undefined ? sourcee : avecPlafond(sourcee, plafond), q, dr, echec: !!effets?.echec };
+}
+
+/** Ce que le jet neuf `jet` reçoit de son porteur contre `cible` (`apportsDuPorteur`), tel que son dé le prend ; `null`
+ *  quand son porteur échoue d'office. CRB 024 l.50-63 */
+export function modulationDuJet(s: PartieLue, jet: JetDUneFiche, cible: Cible): ModulationDuJet | null {
+  const c = porteurDuJet(s, jet);
+  const a = apportsDuPorteur(s, jet, c, cible);
+  return a.echec ? null : { solde: soldeDuTest(c, a.q, a.cible, catalogueDu(s)).net, dr: a.dr };
 }
 
 /** La probabilité (0 à 1) de réussite du jet neuf `jet` contre `cible`, ce que son porteur y apporte compris
- *  (`apportsDuPorteur`) : la fréquence que rendrait le dé. CRB 024 l.50-54 */
+ *  (`modulationDuJet`) : la fréquence que rendrait le dé. CRB 024 l.50-54 */
 export function chancesDuJet(s: PartieLue, jet: JetDUneFiche, cible: Cible): number {
-  const cat = catalogueDu(s);
-  const c = porteurDuJet(s, jet);
-  const a = apportsDuPorteur(s, jet, c, cible);
-  if (a.echec) return 0;
-  return probabiliteDeReussite(a.cible, undefined, cat, { solde: soldeDuTest(c, a.q, a.cible, cat).net, dr: a.dr });
+  const modulation = modulationDuJet(s, jet, cible);
+  return modulation ? probabiliteDeReussite(cible, undefined, catalogueDu(s), modulation) : 0;
 }

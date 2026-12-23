@@ -282,19 +282,21 @@
         "label": "Langue maladroite",
         "ops": [
           {
-            "op": "castPenalty",
+            "op": "skillMod",
             "skill": {
               "id": "langue"
             },
-            "mod": -10,
-            "rounds": {
-              "dice": {
-                "n": 1,
-                "sides": 10
-              }
-            }
+            "mod": -10
           }
         ],
+        "duree": {
+          "durationRounds": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
         "source": {
           "book": "livre-de-base",
           "page": 234,
@@ -620,19 +622,21 @@
         "label": "Vue assombrie",
         "ops": [
           {
-            "op": "castPenalty",
+            "op": "skillMod",
             "skill": {
               "id": "focalisation"
             },
-            "mod": -20,
-            "hours": {
-              "dice": {
-                "n": 1,
-                "sides": 10
-              }
-            }
+            "mod": -20
           }
         ],
+        "duree": {
+          "durationHours": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
         "source": {
           "book": "livre-de-base",
           "page": 234,
@@ -927,19 +931,21 @@
         "label": "Langue maladroite",
         "ops": [
           {
-            "op": "castPenalty",
+            "op": "skillMod",
             "skill": {
               "id": "langue"
             },
-            "mod": -10,
-            "rounds": {
-              "dice": {
-                "n": 1,
-                "sides": 10
-              }
-            }
+            "mod": -10
           }
         ],
+        "duree": {
+          "durationRounds": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 24,
@@ -1377,19 +1383,21 @@
         "label": "Vue assombrie",
         "ops": [
           {
-            "op": "castPenalty",
+            "op": "skillMod",
             "skill": {
               "id": "focalisation"
             },
-            "mod": -20,
-            "hours": {
-              "dice": {
-                "n": 1,
-                "sides": 10
-              }
-            }
+            "mod": -20
           }
         ],
+        "duree": {
+          "durationHours": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 25,
@@ -3347,26 +3355,28 @@
         "label": "Tenez compte de mes enseignements",
         "ops": [
           {
-            "op": "castPenalty",
+            "op": "skillMod",
             "skill": {
               "id": "priere"
             },
-            "mod": -10,
-            "rounds": {
-              "sum": [
-                {
-                  "dice": {
-                    "n": 1,
-                    "sides": 10
-                  }
-                },
-                {
-                  "sinPoints": true
-                }
-              ]
-            }
+            "mod": -10
           }
         ],
+        "duree": {
+          "durationRounds": {
+            "sum": [
+              {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              {
+                "sinPoints": true
+              }
+            ]
+          }
+        },
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -3400,7 +3410,16 @@
                     "skill": {
                       "id": "priere"
                     },
-                    "difficulty": "accessible"
+                    "difficulty": "accessible",
+                    "gate": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "condition": "a-terre"
+                      },
+                      "op": ">",
+                      "value": 0
+                    }
                   },
                   "reussite": {
                     "kind": "sequence",
@@ -3459,6 +3478,35 @@
                   "echec": {
                     "kind": "sequence",
                     "etapes": []
+                  }
+                }
+              },
+              {
+                "trigger": "onRoundEnd",
+                "on": "soi",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "a-terre"
+                    },
+                    "op": "==",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "effet": "devotion-a-prouver"
+                        }
+                      ]
+                    }
                   }
                 }
               }
@@ -3823,7 +3871,16 @@
                     "skill": {
                       "id": "priere"
                     },
-                    "difficulty": "intermediaire"
+                    "difficulty": "intermediaire",
+                    "gate": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "condition": "aveugle"
+                      },
+                      "op": ">",
+                      "value": 0
+                    }
                   },
                   "reussite": {
                     "kind": "sequence",
@@ -3879,6 +3936,35 @@
                   "echec": {
                     "kind": "sequence",
                     "etapes": []
+                  }
+                }
+              },
+              {
+                "trigger": "onRoundEnd",
+                "on": "soi",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "aveugle"
+                    },
+                    "op": "==",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "effet": "cecite-divine"
+                        }
+                      ]
+                    }
                   }
                 }
               }
@@ -4432,7 +4518,16 @@
                         "skill": {
                           "id": "priere"
                         },
-                        "difficulty": "accessible"
+                        "difficulty": "accessible",
+                        "gate": {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "condition": "a-terre"
+                          },
+                          "op": ">",
+                          "value": 0
+                        }
                       },
                       "reussite": {
                         "kind": "effet",
@@ -4458,6 +4553,35 @@
                       "echec": {
                         "kind": "sequence",
                         "etapes": []
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onRoundEnd",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "condition": "a-terre"
+                        },
+                        "op": "==",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "effet": "devotion-a-prouver"
+                            }
+                          ]
+                        }
                       }
                     }
                   }
@@ -4859,7 +4983,16 @@
                         "skill": {
                           "id": "priere"
                         },
-                        "difficulty": "intermediaire"
+                        "difficulty": "intermediaire",
+                        "gate": {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "condition": "aveugle"
+                          },
+                          "op": ">",
+                          "value": 0
+                        }
                       },
                       "reussite": {
                         "kind": "sequence",
@@ -4915,6 +5048,35 @@
                       "echec": {
                         "kind": "sequence",
                         "etapes": []
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onRoundEnd",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "condition": "aveugle"
+                        },
+                        "op": "==",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "effet": "cecite-divine"
+                            }
+                          ]
+                        }
                       }
                     }
                   }

@@ -11,6 +11,7 @@ import { acquerirTalent, talentMaxReached } from './acquisitionTalents';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { sourcesDAvantage, type SujetDAvantage } from './conditions';
 import { talentTestSLBonus } from './magic';
+import { drDesEffetsDuTest } from './ops';
 import { baseWithTalents, effectiveTalents } from './talentsPossedes';
 import { avecSource, cibleDuTest, jeterLeDe, probabiliteDeReussite } from './tests';
 import type { Combatant, LigneDeSource } from './types';
@@ -67,11 +68,12 @@ describe('le match d’un Talent qui donne l’Avantage (CRB 021)', () => {
     expect(talentTestSLBonus(c, sujet, () => false, cat)).toBe(0);
   });
 
-  it('un match sans `donne` : un DR par Niveau, aucune source (LDB 10 l.19)', () => {
+  it('un match sans `donne` : un DR par Niveau, aucune source (LDB 10 l.19 ; CRB 024 l.58-63)', () => {
     const cat = catalogue(talent('au-dr', [{ skill: { id: 'charme' } }], { max: { bonusOf: 'sociabilite' } }));
     const c = porteur('au-dr', undefined, 2);
     expect(sourcesDAvantage(c, { skill: { id: 'charme' } }, () => false, cat)).toEqual([]);
-    expect(talentTestSLBonus(c, { skill: { id: 'charme' } }, () => false, cat)).toBe(2);
+    const sujet = { skill: { id: 'charme' as const } };
+    expect([talentTestSLBonus(c, sujet, () => false, cat), drDesEffetsDuTest(c, sujet, undefined, false, cat)]).toEqual([0, 2]);
   });
 });
 

@@ -21,7 +21,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { bestForcedRoll, evaluateTest, cibleDuTest } from '../engine/tests';
+import { bestForcedRoll, evaluateTest, cibleDuTest, jetPose } from '../engine/tests';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
@@ -85,14 +85,16 @@ function partie(challengerId: string, etat?: Partial<TavernCombinedState>, marks
 /** Tour CLOS : le jet du challenger (cible POSÉE, dé POSÉ) et le jet adverse FIGÉ. Le dé du
  *  challenger est le SEUL de son camp — la seconde lecture se fait dessus. */
 function tour(actorId: string, mien: { roll: number; target: number; sl: number }, sien: { roll: number; sl: number }): MancheClose {
+  const joueur = garanti(get().party.find((h) => h.id === actorId), actorId, 'joueur');
+  const alInitiative = (roll: number, valeur: number) => ({ secondeLecture: jetPose(evaluateTest(roll, cibleDuTest(valeur, 'accessible'))) });
   const step: CascadeStep = {
     id: `${TAVERN_ROUND_KIND}-2`, kind: TAVERN_ROUND_KIND, actorId, teste: TESTE_DE_TEST,
     label: fixtureText('Le Cerevis'), rollLabel: 'Pari', difficulty: 'accessible', base: mien.target, target: mien.target,
-    result: { roll: mien.roll, target: mien.target, sl: drFixe(mien.sl), success: evaluateTest(mien.roll, cibleDuTest(mien.target)).success },
+    result: { roll: mien.roll, target: mien.target, sl: drFixe(mien.sl), success: evaluateTest(mien.roll, cibleDuTest(mien.target)).success, ...alInitiative(mien.roll, testValue(joueur, { characteristic: 'initiative' })) },
     meta: {
       gameId: 'cerevis', opponentValue: OPPONENT, opponentName: NOM_HABITUE, stakeBrass: 0, round: 2,
       opposed: {
-        aT: { roll: sien.roll, target: OPPONENT + 20, sl: drFixe(sien.sl), success: verdictFixe(true), isDouble: false, base: OPPONENT },
+        aT: { roll: sien.roll, target: OPPONENT + 20, sl: drFixe(sien.sl), success: verdictFixe(true), isDouble: false, base: OPPONENT, ...alInitiative(sien.roll, OPPONENT) },
         attackerName: NOM_HABITUE,
       },
     },

@@ -37,7 +37,7 @@ import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { Combatant, CharKey, Difficulty, ContexteDeTest, LigneDeDR, LigneDeSource } from '../engine/types';
-import type { PairedSense } from '../engine/ops';
+import { drDesEffetsDuTest, type PairedSense } from '../engine/ops';
 import type {
   CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
   PendingDeviation, PendingBladeTrap, PendingCritSeverity, PendingMiscastStep, PendingMutationStep,
@@ -72,6 +72,7 @@ import type { IdDeVoie } from './designations';
 import {
   cleDuTeste,
   cranDuSoutien,
+  effectiveSkillCharKey,
   peutTenter,
   testValue,
   soutienDe,
@@ -673,8 +674,12 @@ export function candidatsDuTest(
     }
     const chanceDuPropose = (jeu: NonNullable<ReturnType<typeof candidatsDuTest>>): number =>
       garanti(jeu.candidats.find((c) => c.id === jeu.acteur.id), jeu.acteur.id, 'proposé du Test').chance;
+    const drDuPropose = ({ propose, acteur }: NonNullable<ReturnType<typeof candidatsDuTest>>): number => {
+      const teste = garanti(propose.teste, 'voie', 'sujet de la voie du Test');
+      return drDesEffetsDuTest(acteur, teste, effectiveSkillCharKey(acteur, teste, undefined, cat), cibleDe(propose).combat, cat);
+    };
     const parChance = [...parVoie].sort(([, a], [, b]) => chanceDuPropose(b) - chanceDuPropose(a));
-    const retenue = maxBy(parChance, ([, jeu]) => probabiliteDeReussite(cibleDe(jeu.propose), undefined, cat))?.item;
+    const retenue = maxBy(parChance, ([, jeu]) => probabiliteDeReussite(cibleDe(jeu.propose), undefined, cat, { dr: drDuPropose(jeu) }))?.item;
     if (!retenue) return null;
     const [voie, jeu] = retenue;
     const voiesDuJeu = Object.fromEntries([...parVoie].map(([cle, j]) => [cle, { candidats: j.candidats, equipe: [j.propose.id, ...(j.propose.support?.ids ?? [])] }]));
@@ -821,7 +826,7 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
  *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
 const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
   base: true, mods: true, modsDR: true, difficulty: true, support: true, aidants: true,
-  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, forcee: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true,
 } satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'modsDR' | 'difficulty' | 'support' | 'aidants', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */
@@ -1345,7 +1350,7 @@ interface MonoBase {
   stake: StakeRef | undefined;
   meta?: CascadeStepMeta;
   /** SECONDE LECTURE du MÊME dé (Test combiné, `LDB 12 l.202-208`) : la seconde valeur que ce jet
-   *  tranche, et son nom. Aucun second tirage — l'issue est ÉVALUÉE (`cascade.secondReadOf`). */
+   *  tranche, et son nom. Aucun second tirage — l'issue est celle que le dé a mesurée (`cascade.secondReadOf`). */
   second?: CascadeSecondRead;
   /** HYBRIDE jet + RÉVÉLATION (#1262 B5) : la charge riche qui met le jet en situation. */
   reveal?: RevealEntry;

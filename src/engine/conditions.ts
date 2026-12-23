@@ -52,7 +52,7 @@ import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { annulateurDeSequelles, causeDure, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
 import { memeSource } from './suspension';
-import type { GameOp, PairedSense, PerSL, ResolveWindow } from './ops';
+import type { GameOp, PairedSense, PassiveMod, PerSL, ResolveWindow } from './ops';
 import { slBonus } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -1171,7 +1171,7 @@ export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat:
     if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
   }
   out.push(...effectGlobalTestLines(c, ctx, cat));
-  for (const m of passiveGlobalTestParts(c, cat)) {
+  for (const m of passifsGlobauxDuTest(c, ctx, cat)) {
     const { amount } = m.op as Extract<GameOp, { op: 'testMod' }>;
     if (amount) out.push(passivePartLine(m, amount, cat)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »
   }
@@ -1220,6 +1220,11 @@ function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestC
   if (op.attaque && !(ctx.attaque && (op.attaque === 'all' || op.attaque === ctx.attaque))) return false;
   return !op.diseases || op.diseases.some((id) => id === ctx.disease);
 }
+
+/** Les `testMod` globaux du corps, de l'équipement et des maladies de `c` (`passiveGlobalTestParts`) dont la portée couvre
+ *  le Test `ctx`. LDB 67 l.7 */
+const passifsGlobauxDuTest = (c: Combatant, ctx: EtatTestCtx, cat: Catalogue): PassiveMod[] =>
+  passiveGlobalTestParts(c, cat).filter((m) => m.op.op === 'testMod' && etatScopeApplies(m.op, ctx, cat));
 
 /** Les `testMod` actifs qualifiés par la Caractéristique `ck` (#193), lus par `testValue`, `combatValue` et
  *  `defenseValue` ; `weaponHand` et `movement` sont le contexte du Test, que filtrent `testModHand` et
@@ -1278,7 +1283,7 @@ export function testStatePenaltyParts(c: Combatant, skill: string | undefined = 
   const best = gagnantsDesEtats(c, { ...ctx, skill }, cat).pourcent;
   if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
   out.push(...effectGlobalTestLines(c, ctx, cat));
-  for (const m of passiveGlobalTestParts(c, cat)) {
+  for (const m of passifsGlobauxDuTest(c, { ...ctx, skill }, cat)) {
     const { amount } = m.op as Extract<GameOp, { op: 'testMod' }>;
     if (amount) out.push(passivePartLine(m, amount, cat)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »
   }

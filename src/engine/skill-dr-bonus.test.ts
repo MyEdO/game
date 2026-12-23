@@ -4,11 +4,12 @@ import { skillDRBonus, incomingAttackLines, attackHasKeyword, incomingDamageNull
 import { bonus, effectiveChar } from './characteristics';
 import type { Combatant } from './types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 const source = { book: 'livre-de-base', page: 339 } as const;
 const cat = catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
   'traits.json': [
     { id: 'furtif', type: 'traits', label: 'Furtif', source, passive: [{ op: 'skillDRBonus', skill: { id: 'discretion' }, bonus: { bonusOf: 'agilite' } }] },
     { id: 'pisteur', type: 'traits', label: 'Pisteur', source, passive: [{ op: 'skillDRBonus', skill: { id: 'pistage' }, bonus: { bonusOf: 'initiative' } }] },

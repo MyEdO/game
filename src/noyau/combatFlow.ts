@@ -322,7 +322,7 @@ import {
   castingValue,
   castingBaseValue,
   castPenaltyLine,
-  castingCharKey,
+  sujetDIncantation,
   incantationArcane,
   knowsCastingSkill,
   DIFFICULTE_DU_CONTRE_SORT,
@@ -452,11 +452,12 @@ import {
   type CibleMesuree,
   rejeuSansLaLigne,
   cibleDuJetDeCombat,
+  cibleDuTest,
   ISSUE_AVANT_LE_JET,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { effectiveChar, bonus, bonusDe, bonusDeForce, forceDuPorteur } from '../engine/characteristics';
-import { membreAuTest, testValue, type TestDesigne } from '../engine/skills';
+import { membreAuTest, testValue, testValueParts, type TestDesigne } from '../engine/skills';
 import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -557,7 +558,6 @@ import {
   sortirDeLaRencontre,
   sourceDeLEtat,
   poserLEtat,
-  testStatePenaltyParts,
   armeTientUnPion,
   finDEffet, removeActiveEffects,
 } from '../engine/conditions';
@@ -1052,7 +1052,7 @@ import {
 } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
-import { chancesDuJet, conditionsTenues } from './soldeDuJet';
+import { chancesDuJet, conditionsTenues, modulationDuJet } from './soldeDuJet';
 
 /** L'Avantage que l'État du défenseur accorde à l'assaillant en mêlée, lu en DONNÉES (`incomingMeleeAdvantage` →
  *  `passive` `incomingAdvantage`, kind `etat`), jamais par le nom de l'État. Le gain profite au jet en cours puis
@@ -1711,10 +1711,7 @@ export function resolveAttack(
         const victim = crowd[battleRng().int(0, crowd.length - 1)]; // « appliqué au hasard parmi les cibles éligibles »
         const ad = res.attackerDetail!;
         const rescued = !!cm && !('sens' in cm) && !rejeuSansLaLigne(ad, cm, getTestPolicy(cat)).success; // aurait échoué sans le bonus → 0 DR (l.146)
-        const atk = {
-          ...evaluateTest(res.attackerRoll, cibleDuJetDeCombat(rescued ? res.attackerRoll : ad.target), undefined, getTestPolicy(cat)),
-          ...(ad.sources ? { sources: ad.sources } : {}), ...(ad.soldeDAvantage ? { soldeDAvantage: ad.soldeDAvantage } : {}), // CRB 024 l.50-54
-        };
+        const atk = rescued ? evaluateTest(res.attackerRoll, cibleDuJetDeCombat(res.attackerRoll), undefined, getTestPolicy(cat)) : hydrateAttackTR(ad, cat); // CRB 024 l.50-63
         const stray = resolveStrayRangedHit(attacker, victim, weapon, atk, { rng: battleRng(), catalogue: cat }, ad, withhold);
         stray.incidents = [{ id: 'tirDansLeTas', reussiteDueAuBonus: rescued }];
         return { res: stray, weapon, victim, defenseEnv: lignesDeDefense };
@@ -2005,8 +2002,7 @@ export function previewCast(
   const ni = castingNumberOf(spell, {}, [], caster, cat);
   const ctx = opts?.ctx ? castContextMods(opts.ctx.s, caster, opts.ctx.target, spell, { skipWard: opts.ctx.skipWard }, cat) : null;
   const mods: ModLine[] = [
-    // LDB 16 l.13
-    ...testStatePenaltyParts(caster, ci.skill.id, { characteristic: castingCharKey(caster, ci, cat) }, cat),
+    ...testValueParts(caster, sujetDIncantation(caster, ci, cat), undefined, cat),
     ...(advLine ? [advLine] : []),
     ...(penLine ? [penLine] : []),
     ...(ctx?.mods ?? []),
@@ -6836,10 +6832,7 @@ export function contreSortAttendu(s: JeuAvecCatalogue, pc: PendingCast): Combata
 
 /** Le Test de Contre-sort de chaque contre-lanceur : Langue (Magick) sur sa Caractéristique d'incantation. LDB 46 l.156 ;
  *  ADE II 2 l.771 */
-const voieDuContreSort = (cat: Catalogue) => (c: Combatant): SujetDuJet => {
-  const test = incantationArcane();
-  return { skill: test.skill, characteristic: castingCharKey(c, test, cat) };
-};
+const voieDuContreSort = (cat: Catalogue) => (c: Combatant): SujetDuJet => sujetDIncantation(c, incantationArcane(), cat);
 
 /** Qui peut jeter le Test de Contre-sort ou de dissipation : la définition de l'incantation. LDB 46 l.156, l.160 ;
  *  https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717 */
@@ -7276,6 +7269,13 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     { scene, battle, party: get().party, meneurChoisi: get().meneurChoisi, partyPos: get().partyPos, gameTime: get().gameTime, lightLevel: get().lightLevel },
     enemy,
   );
+  // Aucune source ne vient du sort : la cible du Test n'apporte rien à la modulation de son porteur.
+  const modulationMagique = (skill: RefDesignee) => modulationDuJet(get(), { porteur: enemy.id, teste: { skill } }, cibleDuTest(0));
+  const drParRoundDe = (data: SpellLike): number | null => {
+    const skill = focalisationTestee(enemy, data);
+    const recue = skill && modulationMagique(skill);
+    return recue ? focusDRExpectation(enemy, data, get().catalogue, recue) : null;
+  };
   // Sorts connus, résolus + enrichis (portée en cases, forme, fiabilité d'incantation, Focalisation, Unicité).
   const spells: CastableSpell[] = [];
   for (const id of sortsDisponibles(enemy, get().catalogue)) {
@@ -7283,7 +7283,9 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     if (!data || talentSuspenduDuSort(enemy, data, get().catalogue)) continue;
     const cn = data.cn ?? 0;
     const ready = focalisationAboutie(enemy, data, get().catalogue);
-    const landProb = castLandProbability(enemy, data, undefined, undefined, undefined, get().catalogue);
+    const recue = modulationMagique(castInfo(data).skill);
+    const chanceDeLancer = (lanceur: Combatant): number => (recue ? castLandProbability(lanceur, data, undefined, undefined, undefined, get().catalogue, recue) : 0);
+    const landProb = chanceDeLancer(enemy);
     // Un sort dont le payload est une INVOCATION alliée (`op:summon on:caster`) est routé 'self' (et JAMAIS
     // 'focusable' : on ne focalise pas une invocation, on la LANCE) AVANT toute logique de zone — la machinerie
     // `castArea` = zone de DÉGÂTS (centre sur un paquet d'ennemis) ne convient pas (un summon sans ennemi dans
@@ -7291,9 +7293,9 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     // et pose `spell.id` sur le lien → Unicité (plus de re-invocation en boucle). La `target.kind='area'` d'un
     // tel sort (Réanimation) est COSMÉTIQUE — `applySummon` place les invoqués près du lanceur.
     const hasAllySummon = spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && o.allyOfCaster !== false);
-    const drParRound = !ready && !hasAllySummon && !refusDeFocalisation(enemy, data, get().catalogue) ? focusDRExpectation(enemy, data, get().catalogue) : null;
+    const drParRound = !ready && !hasAllySummon && !refusDeFocalisation(enemy, data, get().catalogue) ? drParRoundDe(data) : null;
     const focusState: CastableSpell['focusState'] = ready ? 'ready'
-      : drParRound ? { rounds: Math.ceil(niRestantAFocaliser(enemy, data, get().catalogue) / drParRound), landProbNI0: castLandProbability({ ...enemy, focus: { spell: data.id, dr: niSansFocalisation(data, enemy, get().catalogue) } }, data, undefined, undefined, undefined, get().catalogue) }
+      : drParRound ? { rounds: Math.ceil(niRestantAFocaliser(enemy, data, get().catalogue) / drParRound), landProbNI0: chanceDeLancer({ ...enemy, focus: { spell: data.id, dr: niSansFocalisation(data, enemy, get().catalogue) } }) }
         : 'none';
     const forme = hasAllySummon || ancreDeLaZdE(data) === 'target' ? null : formeDeLaZdE(data, enemy, SANS_PALIER, sceneMetresPerTile(scene), get().catalogue);
     const shape: CastableSpell['shape'] = hasAllySummon ? 'self'

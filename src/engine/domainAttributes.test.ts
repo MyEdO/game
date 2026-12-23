@@ -21,7 +21,7 @@ import {
 } from './domainAttributes';
 import { resolveFocus, resolveCasting, castLandProbability } from './magic';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { evaluateMissile } from './magic';
 import { hasCondition, stacks } from './conditions';
@@ -475,6 +475,7 @@ describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifie
 
 describe('Ruine — +1 DR aux Tests d’Initiative et d’Agilité pendant 1d10 Rounds, un seul jet (LRCC 23 l.183) — MyEdO/game#5888', () => {
   const RUINE = catalogueDeTest({
+    'reglesOptionnelles.json': REGLES_DES_FLUX,
     'domains.json': [{
       id: 'ruine', type: 'domains', label: 'Domaine de la Ruine de test',
       casterOps: [

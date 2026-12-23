@@ -19,6 +19,8 @@ import type { FabriqueDId } from './fabriqueDId';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { RNG, type DiceSpec, rollDice, totalDuDe } from './dice';
+import { getTestPolicy } from './testPolicy';
+import { matchApplies, niveauxAuDR, type SujetDeLaLigneTests } from './talentsPossedes';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
 import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
 import {
@@ -458,15 +460,26 @@ function jetEspere(t: TermeDeJet): number {
   return 0;
 }
 
-/** Somme des bonus de DR à une Compétence (`skill`, Spécialisation comprise) conférés au porteur — op `skillDRBonus` PASSIVE
- *  (`TraitData.passive`, lue PAR ID — Furtif : +Bonus d'Agilité au DR de Discrétion, LDB 85), PROJETÉE
- *  par une aura (`auraMods`), portée par une SÉQUELLE (`traumaPassiveMods` — LDB 18 l.61/l.72), OU
- *  TEMPORISÉE par un effet actif (`ActiveEffect.drBonus` — chansons de marin, MDG 09). Distincte de
- *  `skillMod` (valeur du Test) — consommée au calcul du DR d'un Test
- *  RÉUSSI (Discrétion de la Surprise, incantation, attaque, Test générique). Un bonus borné à un Domaine (`domaine`) ne vaut
- *  que pour le Test d'un sort de ce Domaine (`domaine` du Test). CRB 046 l.17 */
-export function skillDRBonus(c: Combatant, skill: RefDesignee, domaine: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  const matches = (s?: RefDesignee, d?: string) => s != null && refCouvre(s, skill) && (d === undefined || d === domaine);
+/** Le DR des effets d'un porteur entre-t-il dans la cible de chaque dé, avant le verdict ? Oui au cœur dont le DR juge la
+ *  réussite : `drDesEffetsDuTest` le compte alors seul, et les lecteurs de site (`skillDRBonus`, `charDRBonusOf`,
+ *  `offTerrainTestDR`, `talentTestSLBonus`) n'en rendent que ce que leur site connaît seul. Unique aiguillage des deux.
+ *  LDB 10 l.19 ; CRB 024 l.58-63 */
+export const drDesEffetsDansLaCible = (cat: Catalogue): boolean => getTestPolicy(cat).verdict === 'dr';
+
+/** Les ops passives de `c` que lisent les DR par Compétence et par Caractéristique, hors Traits de `c.traits`, auras et
+ *  objets possédés : ses séquelles, et au cœur dont le DR juge la réussite ses autres passifs (`passiveMods` : maladies,
+ *  mutations, Talents, Traits reçus). LDB 18 l.61, l.72 ; CRB 039 l.153-197 */
+function passifsADR(c: Combatant, cat: Catalogue): PassiveMod[] {
+  if (!drDesEffetsDansLaCible(cat)) return traumaPassiveMods(c, cat);
+  return passiveMods(c, cat).filter((m) => m.src?.category !== 'trappings' && !(m.src?.category === 'traits' && c.traits?.some((t) => t.id === m.src?.id)));
+}
+
+/** Somme des DR à la Compétence `skill` (Spécialisation comprise) que porte `c`, bornés à un Domaine que retient `vise`
+ *  (`undefined` : sans Domaine) — op `skillDRBonus` PASSIVE d'un Trait (lue PAR ID — Furtif, LDB 85), d'une aura
+ *  (`auraMods`), d'un passif (`passifsADR`) ou d'un objet possédé, ou TEMPORISÉE par un effet actif
+ *  (`ActiveEffect.drBonus` — chansons de marin, MDG 09). Distincte de `skillMod` (valeur du Test). */
+function drParCompetence(c: Combatant, skill: RefDesignee, vise: (domaine: string | undefined) => boolean, cat: Catalogue): number {
+  const matches = (s?: RefDesignee, d?: string) => s != null && refCouvre(s, skill) && vise(d);
   const domaineDe = (op: GameOp): string | undefined => ('domaine' in op ? op.domaine?.id : undefined);
   let n = 0;
   for (const t of c.traits ?? []) {
@@ -479,7 +492,7 @@ export function skillDRBonus(c: Combatant, skill: RefDesignee, domaine: string |
   // donc annulable par Détermination/Insensible/prothèse. Les cicatrices sociales (LDB 18 l.61 et l.72)
   // portent `passiveKind: "intrinseque"` : liste d'annulateurs VIDE, leur DR survit à la Détermination.
   // Une séquelle à `skillDRBonus` SANS `passiveKind` tomberait, elle, en `douleur` (annulée par Insensible).
-  for (const m of traumaPassiveMods(c, cat)) if (m.op.op === 'skillDRBonus' && matches(m.op.skill, domaineDe(m.op))) n += valeurSansTirage(m.op.bonus, c, cat);
+  for (const m of passifsADR(c, cat)) if (m.op.op === 'skillDRBonus' && matches(m.op.skill, domaineDe(m.op))) n += valeurSansTirage(m.op.bonus, c, cat);
   // Auras — `aura.passive` projeté dans `auraMods` par `aurasDuCombat`. Sommé (le DR cumule),
   // comme les passifs de trait.
   for (const m of c.auraMods ?? []) if (m.op.op === 'skillDRBonus' && matches(m.op.skill, domaineDe(m.op))) n += valeurSansTirage(m.op.bonus, c, cat);
@@ -493,6 +506,26 @@ export function skillDRBonus(c: Combatant, skill: RefDesignee, domaine: string |
     for (const op of it.passive ?? []) if (op.op === 'skillDRBonus' && 'skill' in op && matches(op.skill, domaineDe(op))) n += valeurSansTirage(op.bonus, c, cat);
   }
   return n;
+}
+
+/** Le DR à la Compétence `skill` que le SITE d'un Test ajoute à son jet (`drParCompetence`) : tout ce que porte `c`, sur un
+ *  Test réussi (Discrétion de la Surprise, incantation, attaque, Test générique), un bonus borné à un Domaine ne valant
+ *  que pour le Test d'un sort de ce `domaine` ; ou le seul DR borné à ce `domaine`, que le site connaît seul, quand la
+ *  cible porte déjà le reste (`drDesEffetsDansLaCible`). LDB 10 l.19 ; CRB 046 l.17 */
+export function skillDRBonus(c: Combatant, skill: RefDesignee, domaine: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  const dansLaCible = drDesEffetsDansLaCible(cat);
+  return drParCompetence(c, skill, (d) => (d === undefined ? !dansLaCible : d === domaine), cat);
+}
+
+/** Le DR que les effets de `c` ajoutent à la cible de tout dé jeté au Test `q`, de Caractéristique `carac`, avant son
+ *  verdict : par Compétence hors Domaine, par Caractéristique, hors de son terrain, et, hors attaque et parade
+ *  (`combat`), par ses Talents ; 0 au cœur où ces DR ne valent que sur une réussite (`drDesEffetsDansLaCible`).
+ *  CRB 024 l.58-63 ; CRB 076 l.91 */
+export function drDesEffetsDuTest(c: Combatant, q: SujetDeLaLigneTests, carac: CharKey | undefined, combat: boolean, cat: Catalogue): number {
+  if (!drDesEffetsDansLaCible(cat)) return 0;
+  return (q.skill ? drParCompetence(c, q.skill, (d) => d === undefined, cat) : 0)
+    + drParCaracteristique(c, carac, cat) + drHorsDuTerrain(c, cat)
+    + (combat ? 0 : niveauxAuDR(c, (m, spec) => !m.when && matchApplies(m, spec, q, () => false), cat));
 }
 
 /** Ops `offTerrainMod` PASSIVES du combattant (traits INHÉRENTS `c.traits`, lus PAR ID comme
@@ -532,13 +565,16 @@ export function offTerrainMoveCap(c: Combatant, cat: Catalogue = catalogueDuProc
 }
 
 /** Malus de DR à TOUS les Tests hors de son terrain (op `offTerrainMod.testDR` — Créature marine :
- *  « tous les Tests qu'elle effectue subissent –2 DR », MDG 16 l.17), gaté par `c.offTerrain`. Σ. Consommé
- *  aux épines de Test : attaque (`applyHit` via les sites `skillDRBonus` de combat.ts), Test générique
- *  (`rollFlowSpecs`), incantation (`magicTestSLBonus`). PUR. */
-export function offTerrainTestDR(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+ *  « tous les Tests qu'elle effectue subissent –2 DR », MDG 16 l.17), gaté par `c.offTerrain`. Σ. PUR. */
+function drHorsDuTerrain(c: Combatant, cat: Catalogue): number {
   if (!c.offTerrain) return 0;
   return offTerrainOps(c, cat).reduce((s, o) => s + (o.testDR ?? 0), 0);
 }
+
+/** `drHorsDuTerrain` que le SITE d'un Test ajoute à son jet : attaque et défense (combat.ts), Test générique
+ *  (`rollFlowSpecs`), incantation (`castTestTalentDR`) ; 0 quand la cible le porte (`drDesEffetsDansLaCible`). PUR. */
+export const offTerrainTestDR = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): number =>
+  (drDesEffetsDansLaCible(cat) ? 0 : drHorsDuTerrain(c, cat));
 
 /** Suffocation hors de son terrain (op `offTerrainMod.suffocates` — Créature marine : « doivent être
  *  immergées pour respirer correctement (…) sinon elles se mettent à suffoquer », MDG 16 l.19), gaté par
@@ -549,10 +585,9 @@ export function offTerrainSuffocates(c: Combatant, cat: Catalogue = catalogueDuP
   return offTerrainOps(c, cat).some((o) => o.suffocates);
 }
 
-/** Somme des bonus de DR aux Tests d'une CARACTÉRISTIQUE (op `charDRBonus` — chanson « Camarades
- *  d'équipage » : +1 DR aux Tests de Sociabilité, MDG 09 l.236) : passifs de trait + auras + effets
- *  actifs. Consommée sur un Test RÉUSSI (même règle d'application que `skillDRBonus`/LDB 10 l.19). */
-export function charDRBonusOf(c: Combatant, char: CharKey | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+/** Somme des DR aux Tests de la CARACTÉRISTIQUE `char` que porte `c` (op `charDRBonus` — chanson « Camarades
+ *  d'équipage » : +1 DR aux Tests de Sociabilité, MDG 09 l.236) : Traits, passifs (`passifsADR`), auras, effets actifs. */
+function drParCaracteristique(c: Combatant, char: CharKey | undefined, cat: Catalogue): number {
   if (!char) return 0;
   let n = 0;
   for (const t of c.traits ?? []) {
@@ -560,10 +595,15 @@ export function charDRBonusOf(c: Combatant, char: CharKey | undefined, cat: Cata
       if (op.op === 'charDRBonus' && op.characteristic === char) n += valeurSansTirage(op.bonus, c, cat);
     }
   }
-  for (const m of c.auraMods ?? []) if (m.op.op === 'charDRBonus' && m.op.characteristic === char) n += valeurSansTirage(m.op.bonus, c, cat);
+  for (const m of [...passifsADR(c, cat), ...(c.auraMods ?? [])]) if (m.op.op === 'charDRBonus' && m.op.characteristic === char) n += valeurSansTirage(m.op.bonus, c, cat);
   for (const e of c.activeEffects ?? []) for (const b of e.drBonus ?? []) if ('characteristic' in b && !b.testBrut && b.characteristic === char) n += b.bonus;
   return n;
 }
+
+/** `drParCaracteristique` que le SITE d'un Test ajoute à son jet RÉUSSI ; 0 quand la cible le porte
+ *  (`drDesEffetsDansLaCible`). LDB 10 l.19 */
+export const charDRBonusOf = (c: Combatant, char: CharKey | undefined, cat: Catalogue = catalogueDuProcessus()): number =>
+  (drDesEffetsDansLaCible(cat) ? 0 : drParCaracteristique(c, char, cat));
 
 /** Les lignes de l'op `incomingAttackMod` des États, des traits et des effets actifs de `cible` que reçoit
  *  `opts.attaquant` pour une attaque de portée `mode`, rangées par unité, chacune au nom de son octroyeur. Une `rangee`
@@ -2820,7 +2860,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       // +DR temporisé à une Compétence / une Caractéristique (chansons de marin, MDG 09 l.228/236) :
-      // porté par `ActiveEffect.drBonus`, lu par `skillDRBonus`/`charDRBonusOf` sur un Test RÉUSSI.
+      // porté par `ActiveEffect.drBonus`, lu par `drDesEffetsDuTest`, ou par `skillDRBonus`/`charDRBonusOf`
+      // au site du Test (`drDesEffetsDansLaCible`).
       case 'skillDRBonus': {
         const duree: Duration = 'pourLaProchaineAventure' in o && o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         const bonus = formuleDuCtx(o.bonus, sujets, ctx);

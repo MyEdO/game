@@ -5,7 +5,7 @@ import { drDesTestsBruts, echuAHorloge, echoirLesEffets } from './conditions';
 import { deFixe } from './dice.testkit';
 import { LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
-import { applyOps, charDRBonusOf } from './ops';
+import { applyOps, charDRBonusOf, drDesEffetsDuTest } from './ops';
 
 /** CRB 038 l.159 */
 it('un malus d’Agilité brute ne réduit ni la Compétence liée ni deux fois le DR de réussite', () => {
@@ -18,7 +18,7 @@ it('un malus d’Agilité brute ne réduit ni la Compétence liée ni deux fois 
   ], { now, auteurId: null, label: 'Côtes', rng: deFixe(4), idNeuf: idsDeTest, catalogue });
   expect(drDesTestsBruts(h, { characteristic: 'agilite', skill: { id: 'esquive' } })).toBe(0);
   expect(drDesTestsBruts(h, { characteristic: 'endurance' })).toBe(0);
-  expect(charDRBonusOf(h, 'agilite', catalogue)).toBe(2);
+  expect([charDRBonusOf(h, 'agilite', catalogue), drDesEffetsDuTest(h, {}, 'agilite', false, catalogue)]).toEqual([0, 2]);
   const echu = now + 4 * 24 * 60;
   echoirLesEffets(h, echuAHorloge(echu - 1), [], catalogue);
   expect(drDesTestsBruts(h, { characteristic: 'agilite' })).toBe(-1);

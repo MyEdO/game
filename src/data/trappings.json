@@ -8037,11 +8037,14 @@
     "qualities": [],
     "passive": [
       {
-        "op": "skillMod",
-        "skill": {
-          "id": "langue"
-        },
-        "mod": 20
+        "op": "testMod",
+        "amount": 20,
+        "skills": [
+          {
+            "id": "langue"
+          }
+        ],
+        "contexte": "dechiffrage"
       },
       {
         "op": "skillMod",
@@ -8073,11 +8076,15 @@
         },
         "passive": [
           {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "langue"
-            },
-            "bonus": 2
+            "op": "testMod",
+            "amount": 2,
+            "unite": "dr",
+            "skills": [
+              {
+                "id": "langue"
+              }
+            ],
+            "contexte": "dechiffrage"
           },
           {
             "op": "skillDRBonus",

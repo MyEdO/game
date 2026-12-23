@@ -1,6 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { hasCondition, poserLEtat, setConditionGainedHook, stacks } from '../engine/conditions';
+import { hasCondition, poserLEtat, retirerLEtat, setConditionGainedHook, stacks } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
 import { resolveSoinDEtat } from '../engine/healing';
 import { applyOps } from '../engine/ops';
@@ -471,6 +471,17 @@ describe.each(['4e', '5e'] as const)('l’État que seule la Prière lève, au c
     expect(pions('a-terre')).toBe(0);
     expect(banc.getState().pendingCascade).toBeNull();
     expect((porteur(banc, c).activeEffects ?? []).filter((e) => e.effectId === 'devotion-a-prouver')).toEqual([]);
+  });
+
+  it.each([[16, 'a-terre', 'devotion-a-prouver'], [46, 'aveugle', 'cecite-divine']] as const)('au dé %i, l’État %s ôté sans Prière : l’effet cesse sans Test', (de, id, effet) => {
+    const { banc, c, pions } = frappe(de, de === 46 ? 2 : 0);
+    const portes = () => (porteur(banc, c).activeEffects ?? []).filter((e) => e.effectId === effet).length;
+    expect([pions(id) > 0, portes()]).toEqual([true, 1]);
+    retirerLEtat(porteur(banc, c), id, 'tous', banc.getState().catalogue, undefined, 'verrouCompris');
+    expect([pions(id), portes()]).toEqual([0, 1]);
+    avancer(banc);
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect(portes()).toBe(0);
   });
 
   it('Prière interdite : aucun Test n’est demandé, l’État demeure ; l’interdiction finie, il se demande', () => {

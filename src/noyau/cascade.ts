@@ -95,7 +95,8 @@ import {
   lireLeSeuil,
   issueAgregee,
   evaluateTest,
-  evaluateCombinedTest,
+  evaluerLeDeChoisi,
+  combinerLesTests,
   bestForcedRoll,
   resolveOpposed,
   opposedBranchSuccess,
@@ -105,9 +106,11 @@ import {
   refusSansJet,
   cibleMesuree,
   type CeQueTeste,
+  type Cible,
   type CibleMesuree,
   type EchecSansJet,
   type JetDeTest,
+  type JetPose,
   type TestResult,
   contexteDuJet,
 } from '../engine/tests';
@@ -599,22 +602,18 @@ export function clampStepAmount(q: NonNullable<CascadeStep['quantity']>, n: numb
   return Math.min(q.max, Math.max(q.min, cale));
 }
 
-/**
- * ISSUE de la SECONDE LECTURE d'un jet (Test combiné, `LDB 12 l.202-208`) — le socle EXPOSE, l'UI
- * affiche : `evaluateCombinedTest` est le SEUL juge (le MÊME dé confronté à la seconde valeur), et
- * aucune surface ne recompare un `roll ≤ target` de son côté. Sans déclaration ni jet : `undefined`
- * (la ligne n'a alors qu'une lecture, comme avant). PURE.
- */
+/** La SECONDE LECTURE du jet `result` d'un Test combiné, sous la déclaration `second` de son étape : celle que son dé a
+ *  mesurée (`TestResult.secondeLecture`). `undefined` sans déclaration ni jet. LDB 12 l.202-208 */
 export function secondReadOf(second: CascadeSecondRead | undefined, result: CascadeRoll | null | undefined):
 { label: string; target: number; base?: number; difficulty?: Difficulty; roll: number; sl: number; success: boolean } | undefined {
   if (!second || !result) return undefined;
-  const b = evaluateCombinedTest(result.roll, cibleBrute(result), cibleDe(second)).b;
+  const b = garanti(result.secondeLecture, second.teste.skill?.id ?? second.teste.characteristic, 'seconde lecture du jet');
   return {
     label: second.label,
     target: second.target,
     ...(second.base != null ? { base: second.base } : {}),
     ...(second.difficulty ? { difficulty: second.difficulty } : {}),
-    roll: result.roll,
+    roll: b.roll,
     sl: b.sl,
     success: b.success,
   };
@@ -687,16 +686,24 @@ export function jetDeLaRangee(p: BatchParticipant): JetDeTest {
 
 /** Le dé `roll` jeté pour `jet`, celui d'une étape ou d'une rangée `p` : un Test combiné (`second`) jette sa seconde
  *  lecture sur le même dé (`jeterLeCombine`), chacune observée. `sl` : la réussite forcée à ce DR (Résilience,
- *  Résistance ; `forcedTR`), que la seconde lecture suit à son propre DR. Rend la première lecture. LDB 12 l.206 ;
+ *  Résistance ; `forcedTR`), que la seconde lecture suit à son propre DR. LDB 12 l.206 ;
  *  LDB 17 l.68 */
 export function jeterLEtape(jet: JetDeTest, p: CibleMesuree & { second?: CascadeSecondRead }, roll: number, sl?: number): TestResult {
   const cible = cibleDe(p);
-  const second = p.second && { jet: { porteur: jet.porteur, teste: p.second.teste }, cible: cibleDe(p.second) };
-  if (sl == null) return second ? jeterLeCombine(jet, second.jet, roll, cible, second.cible).a : jeterLeDe(jet, roll, cible);
-  const a = forcedTR(jet, roll, cible, sl);
-  if (second) forcedTR(second.jet, roll, second.cible, evaluateTest(roll, second.cible).sl);
-  return a;
+  if (sl != null) return avecLaSeconde(jet, p, forcedTR(jet, roll, cible, sl), (j, r, c) => forcedTR(j, r, c, evaluerLeDeChoisi(j, r, c).sl));
+  return p.second ? jeterLeCombine(jet, { ...jet, teste: p.second.teste }, roll, cible, cibleDe(p.second)) : jeterLeDe(jet, roll, cible);
 }
+
+/** Le jet `t` d'une étape ou d'une rangée `p`, sa seconde lecture jugée par `lire` sur le même dé quand elle en déclare
+ *  une. LDB 12 l.206 */
+export function avecLaSeconde(jet: Omit<JetDeTest, 'teste'>, p: { second?: CascadeSecondRead }, t: TestResult, lire: (jet: JetDeTest, roll: number, cible: Cible) => TestResult): TestResult {
+  return p.second ? combinerLesTests(t, lire({ ...jet, teste: p.second.teste }, t.roll, cibleDe(p.second))) : t;
+}
+
+/** Le jet `t`, inversé depuis le jet posé `avant`, sa seconde lecture relue sur le dé inversé contre la cible qu'elle
+ *  avait mesurée. LDB 12 l.42, l.206 */
+export const avecLaSecondeInversee = (t: TestResult, avant: JetPose): TestResult =>
+  (avant.secondeLecture ? combinerLesTests(t, evaluateTest(t.roll, cibleBrute(avant.secondeLecture))) : t);
 
 /**
  * LE ROULAGE d'un dé d'étape — UN d100 dans les deux modes (parité de flux RNG garantie), puis
@@ -740,7 +747,8 @@ export function drDuJetDeCascade(
  *  sur sa cible, la plus basse des deux d'un Test combiné (LDB 12 l.206) (réussite forcée). PUR, générique. */
 export function forceBatchParticipant(p: BatchParticipant): CascadeRoll {
   const die = bestForcedRoll(Math.min(p.target, p.second?.target ?? p.target));
-  return drDuJetDeCascade(p, jeterLEtape(jetDeLaRangee(p), p, die, evaluateTest(die, cibleDe(p)).sl));
+  const jet = jetDeLaRangee(p);
+  return drDuJetDeCascade(p, jeterLEtape(jet, p, die, evaluerLeDeChoisi(jet, die, cibleDe(p)).sl));
 }
 
 /** Agrège les jets d'une étape À PARTICIPANTS PRÊTE en un `CascadeRoll` scalaire — GÉNÉRIQUE (aucun

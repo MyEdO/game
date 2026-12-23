@@ -18,6 +18,7 @@ import {
   forcedTR,
   resolveOpposed,
   evaluateTest,
+  evaluerLeDeChoisi,
   cibleDuTest,
   cibleDuJetDeCombat,
   bumpSL,
@@ -1286,16 +1287,16 @@ export type PorteeDuCoup = 'melee' | 'distance' | 'bout-portant';
 export function jeterLAttaque(jet: JetDeTest, roll: number, cibleNue: Cible, base: number, defender: Combatant, portee: PorteeDuCoup, sources: readonly LigneDeSource[], cat: Catalogue = catalogueDuProcessus()): TestResult {
   const cible = sources.reduce(avecSource, cibleNue);
   if (!isHelplessTarget(defender, cat)) return { ...jeterLeDe(jet, roll, cible), base };
-  if (auResultatChoisi(cat)) return { ...jeterLeDe(jet, deAuChoixContre(defender, portee, cat) ? resultatChoisi(cible, cat) : roll, cible), base };
+  if (auResultatChoisi(cat)) return { ...jeterLeDe(jet, deAuChoixContre(defender, portee, cat) ? resultatChoisi(jet, cible, cat) : roll, cible), base };
   const sl = Math.max(evaluateTest(roll, cible).sl, 0) + (portee === 'melee' ? 0 : 6);
   return { ...forcedTR(jet, roll, cible, sl, base), isDouble: true };
 }
 
 /** Le dé que l'attaquant choisit contre une cible sans défense : la réussite au meilleur DR, Critique compris. CRB 036 l.183 ;
  *  lecture A47 de #6165 */
-function resultatChoisi(cible: Cible, cat: Catalogue): number {
+function resultatChoisi(jet: JetDeTest, cible: Cible, cat: Catalogue): number {
   const rang = (r: number): [number, number, number] => {
-    const e = evaluateTest(r, cible, undefined, undefined, cat);
+    const e = evaluerLeDeChoisi(jet, r, cible, undefined, undefined, cat);
     return [e.success ? 1 : 0, e.isDouble ? 1 : 0, e.sl];
   };
   let choisi = 1;

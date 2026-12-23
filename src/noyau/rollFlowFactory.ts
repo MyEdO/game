@@ -47,6 +47,7 @@ import { sortirDeLHote } from './cascade';
 import {
   bumpSL,
   evaluateTest,
+  evaluerLeDeChoisi,
   maxForcedRoll,
   forcedTR,
   reussiteForcee,
@@ -897,8 +898,9 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
           // `bestForcedRoll` : le dé DR-max selon la policy. Le plancher de DR vient du flux (`floorSL`, défaut 1 ;
           // 0 pour un Test rendu aux dés, #1000). LDB 17 l.68 ; CRB 025 l.32
           const die = bestForcedRoll(tgt.valeur);
-          const sl = Math.max(evaluateTest(die, tgt).sl, floor);
-          return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p), loc.slot, p), die, tgt, sl, cur?.base), p);
+          const jet = jetDuSlot(actor, L.teste(s, loc.slot, actor!, p), loc.slot, p);
+          const sl = Math.max(evaluerLeDeChoisi(jet, die, tgt).sl, floor);
+          return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jet, die, tgt, sl, cur?.base), p);
         }
       : () => spec.resolve(s, loc.slot, actor, get, {}, p);
     const reserve = garanti(actorInfluenceView(actor, undefined, undefined, catalogueDu(s)).forcerLaReussite?.reserve, actor.id, 'réserve du forçage');
@@ -1043,8 +1045,9 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         }
         if (r > maxForcedRoll(cur.cible.valeur, policy)) return null;
         const floor = dieFloor(loc.slot, actor, p);
-        const nat = evaluateTest(r, cur.cible, cur.base, policy);
-        const tr = jet ? reussiteForcee(r, cur.cible, Math.max(nat.sl, floor), cur.base, policy) : nat;
+        const tr = jet
+          ? reussiteForcee(jet, r, cur.cible, Math.max(evaluerLeDeChoisi(jet, r, cur.cible, cur.base, policy).sl, floor), cur.base, policy)
+          : evaluateTest(r, cur.cible, cur.base, policy);
         return (spec.die?.resilience ?? dieWrite)(s, loc.slot, actor, get, tr, p);
       };
       if (!opSetForcedRoll(roll, resolveChosen, loc.commit, fixed) || !fixed) return;

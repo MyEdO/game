@@ -144,6 +144,15 @@ export function matchApplies(
   return m.when ? whenHolds(m.when) : true;
 }
 
+/** Σ des Niveaux des Talents possédés de `c` dont un match à DR (sans `donne`) de la ligne « Tests » est retenu par `juge`,
+ *  la spécialisation de l'instance en main. LDB 10 l.19 */
+export function niveauxAuDR(
+  c: Combatant, juge: (m: NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number], spec: string | undefined) => boolean, cat: Catalogue,
+): number {
+  return effectiveTalents(c, cat).reduce((n, t) =>
+    n + (entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => !m.donne && juge(m, t.spec)) ? t.times : 0), 0);
+}
+
 /** Traits de créature que confèrent les Talents possédés de `c` (`TalentData.confereTrait`), la
  *  spécialisation de l'instance en argument : dérivés à la lecture, jamais posés. LDB 10 l.506, l.548 */
 export function traitsConferes(c: Combatant, cat: Catalogue = catalogueDuProcessus()): TraitInstance[] {

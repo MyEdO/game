@@ -148,6 +148,7 @@ export const contexteDeTestSchema = enumNomme({
   bandages: 'avec des Bandages',
   course: 'pour courir',
   saut: 'pour sauter',
+  dechiffrage: 'pour déchiffrer une écriture',
   amateurDArt: 'face à un amateur d’art',
   amateurDeTheatre: 'face à un amateur de théâtre',
 } satisfies Record<ContexteDeTest, string>);

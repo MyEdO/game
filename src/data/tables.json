@@ -3541,6 +3541,7 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Projection au hasard",
+    "maison": "Le livre laisse la direction au hasard sans dé (CRB 070 l.192) : huit cases voisines au d10, 9 et 10 relancés.",
     "die": {
       "n": 1,
       "sides": 10
@@ -3707,8 +3708,7 @@
               "id": "crb-projection-au-hasard"
             }
           }
-        ],
-        "maison": "Le livre laisse la direction au hasard sans dé : huit cases voisines au d10, 9 et 10 relancés (CRB 070 l.192)."
+        ]
       }
     ]
   },

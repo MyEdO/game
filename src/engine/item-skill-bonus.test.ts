@@ -2,6 +2,7 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { itemFromTrappingById } from './items';
+import { castingValue, incantationArcane } from './magic';
 import { testValue } from './skills';
 import type { Combatant, ItemInstance } from './types';
 
@@ -14,12 +15,17 @@ describe('#51 — Bésicles : canal passive/skillMod gaté sur le port', () => {
   it('PORTÉE (equipped) : +20 à Perception via testValue', () => {
     expect(testValue(mk([besicles(true)]), { skill: { id: 'perception' } }) - testValue(mk(), { skill: { id: 'perception' } })).toBe(20);
   });
-  it('PORTÉE (equipped) : +20 au Test de lecture (Langue) via testValue', () => {
-    expect(testValue(mk([besicles(true)]), { skill: { id: 'langue' } }) - testValue(mk(), { skill: { id: 'langue' } })).toBe(20);
+  it('PORTÉE (equipped) : +20 au Test de Langue qui déchiffre une écriture, à nul autre, incantation comprise (LDB 67 l.7)', () => {
+    const [avec, sans] = [mk([besicles(true)]), mk()];
+    const lire = { skill: { id: 'langue' }, contexte: 'dechiffrage' } as const;
+    expect(testValue(avec, lire) - testValue(sans, lire)).toBe(20);
+    expect(testValue(avec, { skill: { id: 'perception' }, contexte: 'dechiffrage' }) - testValue(sans, { skill: { id: 'perception' }, contexte: 'dechiffrage' })).toBe(20);
+    expect(testValue(avec, { skill: { id: 'langue' } })).toBe(testValue(sans, { skill: { id: 'langue' } }));
+    expect(castingValue(avec, incantationArcane())).toBe(castingValue(sans, incantationArcane()));
   });
   it('NON portée (equipped:false, ni tenue) : AUCUN bonus (gating RAW « tant que porté »)', () => {
     expect(testValue(mk([besicles(false)]), { skill: { id: 'perception' } })).toBe(30);
-    expect(testValue(mk([besicles(false)]), { skill: { id: 'langue' } })).toBe(30);
+    expect(testValue(mk([besicles(false)]), { skill: { id: 'langue' }, contexte: 'dechiffrage' })).toBe(30);
   });
   it('sans bésicles : Perception = caractéristique nue', () => {
     expect(testValue(mk(), { skill: { id: 'perception' } })).toBe(30);

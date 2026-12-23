@@ -13,13 +13,14 @@ import { entreeDeRefus, ligneDeTexte, type RefusNonTentable } from '../engine/jo
 import { battleRng } from './battleRng';
 import {
   rollTest,
-  evaluateTest,
+  evaluerLeDeChoisi,
   forcedTR,
   easeDifficulty,
   bestForcedRoll,
   ECHEC_SANS_JET,
   ligneSansJet,
   type EchecSansJet,
+  type JetDeTest,
   cibleDe,
   cibleMesuree,
   bumpSL,
@@ -128,7 +129,8 @@ export function forceCrewRole(
   const { target } = ligne;
   const cible = cibleDe(ligne);
   const die = bestForcedRoll(target);
-  const t = forcedTR({ porteur: crew.id, teste: { skill: rv.used } }, die, cible, evaluateTest(die, cible).sl + crewTalentDR(crew, role, navigation, cat) + drDuCritiqueDeNavire(critiques, rv.used.id, cat));
+  const jet: JetDeTest = { porteur: crew.id, teste: { skill: rv.used } };
+  const t = forcedTR(jet, die, cible, evaluerLeDeChoisi(jet, die, cible).sl + crewTalentDR(crew, role, navigation, cat) + drDuCritiqueDeNavire(critiques, rv.used.id, cat));
   return { roll: die, target, sl: t.sl };
 }
 
