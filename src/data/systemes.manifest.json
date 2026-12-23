@@ -48,7 +48,8 @@
     "label": "Psychologie (P1-P4)",
     "modules": [
       "src/engine/psychology.ts",
-      "src/noyau/encounterPsychFlow.ts"
+      "src/noyau/encounterPsychFlow.ts",
+      "src/noyau/accueil.ts"
     ],
     "etat": "complet",
     "ticket": null,

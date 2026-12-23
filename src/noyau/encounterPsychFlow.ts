@@ -2,7 +2,8 @@
  * Psychologie À LA RENCONTRE, hors combat (couture C, LDB 21). À l'entrée d'une scène, chaque héros
  * porteur d'un Trait psy CIBLÉ dont la Cible est présente fait un Test de Calme — Test propre pour
  * Animosité/Haine/Préjugé/Amour/Camaraderie, bande du régime CAUSÉ pour la Phobie (Peur, LDB 21 l.87).
- * La Peur/Terreur d'une CRÉATURE croisée reste exclue hors combat (cf. `engine/encounterPsych`).
+ * La Peur/Terreur d'une CRÉATURE croisée reste exclue hors combat (cf. `engine/encounterPsych`). Les gens d'un établissement
+ * font le leur pour chaque Trait d'accueil (`estDeLAccueil`, GMB 33 l.23).
  *
  * « Une situation = une modale » (#1117 L1) : une BANDE par entrée de règle mise en jeu — une fenêtre
  * « Animosité (Elfes) », une « Terreur »… — dont la DÉCLARATION (type psy, source, cible, Indice) vit
@@ -40,7 +41,15 @@ import {
   refreshAllDefendedPsych,
   endEncounterPsych,
   sansPeurFace,
+  targetedTriggers,
 } from '../engine/psychology';
+import { isOutOfAction } from '../engine/conditions';
+import { nomDe } from '../engine/nom';
+import { entreeDeGeste } from '../engine/journal';
+import { garanti } from '../lib/garanti';
+import { accueilDuGroupe } from './accueil';
+import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
+import { estDeLAccueil, type AccueilDuGroupe } from './monde/accueil';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -49,8 +58,8 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { applyOps } from '../engine/ops';
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import type { EchecSansJet, JetPose } from '../engine/tests';
-import { startCascade, denouerLaRangee } from './cascade';
-import { makeBandFactory, rollStep, stepDetail, stepPsych, stepSansPeur } from './rollSeam';
+import { startCascade, denouerLaRangee, libererLesPnjsHeberges } from './cascade';
+import { makeBandFactory, openSequence, rollStep, surfaceRow, stepDetail, stepPsych, stepSansPeur } from './rollSeam';
 import { porteurParId } from './monde/combatants';
 import { subirLaTerreur } from './cibleAcquise';
 import { touchActors } from './combatOrParty';
@@ -58,31 +67,33 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { battleRng } from './battleRng';
 import { type Applique } from '../engine/faits';
 
-/** Les fiches des PNJ « personnage » présents dans la scène (`ficheDuPnjDeScene` : groups/causesPeur/Terreur/size).
- *  Un embusqueur caché n'inspire pas la Peur avant le combat. */
-export function sceneFearSources(s: EtatDesFichesDePnj): Combatant[] {
+/** Les fiches des PNJ « personnage » présents dans la scène (`ficheDuPnjDeScene` : groups/causesPeur/Terreur/size), sous
+ *  l'`accueil` du groupe. Un embusqueur caché n'inspire pas la Peur avant le combat. */
+export function sceneFearSources(s: EtatDesFichesDePnj, accueil: AccueilDuGroupe | null): Combatant[] {
   return (s.scene?.entities ?? [])
     .filter((e) => e.kind === 'personnage' && !enEmbuscade(e))
-    .map((e) => ficheExigeeDuPnjDeScene(s, e));
+    .map((e) => ficheExigeeDuPnjDeScene(s, e, accueil));
 }
 
 /** DÉCLARATION COMMUNE d'une bande — telle qu'elle vit sur l'ÉTAPE (`CascadeStep.psychologieDeRencontre`). */
 type PsychBandDecl = NonNullable<CascadeStep['psychologieDeRencontre']>;
 
-/** Un Test DÛ par un héros, avant regroupement : le héros, la déclaration de règle qui l'appelle, la
+/** Un Test DÛ, avant regroupement : son porteur, héros ou personnage de la scène, la déclaration de règle qui l'appelle, la
  *  présentation qui en découle (icône/libellé — communes à toute la bande), et Sans Peur (Ennemi), qui
- *  diverge par héros (`sansPeurFace`). */
-interface PsychDue { hero: Combatant; decl: PsychBandDecl; icon: IconId; label: PlayerText; sansPeur?: boolean }
+ *  diverge par porteur (`sansPeurFace`). */
+interface PsychDue { porteur: Combatant; decl: PsychBandDecl; icon: IconId; label: PlayerText; sansPeur?: boolean }
 
-/** RANGÉE d'une bande : le Test de CE héros, `psychTest` (mêmes données que le combat), monté par le
+const duGroupe = (get: Get, c: Combatant): boolean => get().party.some((h) => h.id === c.id);
+
+/** RANGÉE d'une bande : le Test de CE porteur, `psychTest` (mêmes données que le combat), monté par le
  *  monteur canonique (`rollStep`) : base nue, pénalité d'États nommée (LDB 16 l.90, l.125), cible bornée. */
-function psychRow(hero: Combatant, kind: string, sansPeur: boolean, cat: Catalogue): BatchParticipant {
+function psychRow(porteur: Combatant, kind: string, sansPeur: boolean, cat: Catalogue): BatchParticipant {
   const { skill, difficulty } = psychTest(kind, sansPeur, cat);
   const label = refLabel('skills', skill, undefined, cat);
   return {
-    id: hero.id, interactive: true, result: null,
+    id: porteur.id, interactive: true, result: null,
     label: sansPeur ? stepSansPeur(label, cat) : label, teste: { skill: structuredClone(skill) }, difficulty, // #2097
-    ...rollStep({ actor: hero, test: { skill, contexte: 'psych', psych: kind }, difficulty }, cat), // LDB 21 l.9 ; CRB 028 l.218
+    ...rollStep({ actor: porteur, test: { skill, contexte: 'psych', psych: kind }, difficulty }, cat), // LDB 21 l.9 ; CRB 028 l.218
     ...(sansPeur ? { meta: { sansPeur: true } } : {}),
   };
 }
@@ -90,7 +101,8 @@ function psychRow(hero: Combatant, kind: string, sansPeur: boolean, cat: Catalog
 /**
  * BANDES de Psychologie de rencontre (#1117 L1) — la CLÉ d'une bande EST l'entrée de règle mise en
  * jeu : type psy + source + cible + Indice font UNE fenêtre, dont la déclaration vit sur l'ÉTAPE et
- * dont les héros appelés sont les RANGÉES (jets INDÉPENDANTS, `aggregate:'none'`). L'ordre des bandes
+ * dont les porteurs appelés sont les RANGÉES (jets INDÉPENDANTS, `aggregate:'none'`), celle d'un personnage de la scène
+ * surfacée à qui le tient, sinon née roulée (`surfaceRow`). L'ordre des bandes
  * est celui de leur première rencontre en parcourant le groupe.
  *
  * DÉCLARATION au socle (`makeBandFactory`, #1262 V2) : la POSSESSION est posée par le mint
@@ -98,9 +110,12 @@ function psychRow(hero: Combatant, kind: string, sansPeur: boolean, cat: Catalog
  * (`modalArbiter`) rend la fenêtre au siège du monde et le siège qui tient le héros ne voit jamais la
  * rangée où se joue SON Test de Calme (classe #1268).
  */
-const psychBands = (cat: Catalogue) => makeBandFactory<PsychDue>({
+const psychBands = (get: Get, cat: Catalogue) => makeBandFactory<PsychDue>({
   cle: ({ decl: d }) => `${d.sourceId}|${identiteDeCiblage(d.kind, d.cible)}|${d.indice}`,
-  rangee: (due) => psychRow(due.hero, due.decl.kind, !!due.sansPeur, cat),
+  rangee: ({ porteur, decl, sansPeur }) => {
+    const row = psychRow(porteur, decl.kind, !!sansPeur, cat);
+    return duGroupe(get, porteur) ? row : surfaceRow(get, porteur.id, row);
+  },
   situation: ({ decl: d, icon, label }, { index }) => ({
     id: `psych-${d.kind}-${index}`, kind: 'psychologieDeRencontre', icon, label,
     psychologieDeRencontre: d,
@@ -124,9 +139,12 @@ export function openEncounterPsych(get: Get, set: Set): void {
   // tenue par `carryOverState` (qui ne reporte pas `psychState`).
   const party = get().party.map((h) => ({ ...h }));
   if (party.some(endEncounterPsych)) set({ party });
+  if (!get().scene) return;
+  const npcs = sceneFearSources(get(), accueilDuGroupe(get()));
+  const bornes = npcs.filter(endEncounterPsych);
+  if (bornes.length) garderLesFichesDesPnj(get, set, bornes);
   const s = get();
   if (s.pendingCascade || !s.scene) return;
-  const npcs = sceneFearSources(s);
   const cat = s.catalogue;
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   const sourcesDeRencontre: SourceEnVue[] = [
@@ -140,7 +158,6 @@ export function openEncounterPsych(get: Get, set: Set): void {
   // (pose authorée d'un Amour, Peur héritée) : le roster de la rencontre est le groupe + les PNJ présents.
   // Ordre imposé : après la borne, sinon le refresh ne verrait que ce qu'elle vient d'effacer.
   const refreshed = get().party.map((h) => ({ ...h }));
-  // Le `psychState` des PNJ, propre à la rencontre (`REPORT_DE_COMBATTANT`), se joue sur leurs copies, jamais gardé.
   if (refreshAllDefendedPsych([...refreshed, ...npcs], cat)) set({ party: refreshed });
   const dues: PsychDue[] = [];
   for (const hero of get().party) {
@@ -152,7 +169,7 @@ export function openEncounterPsych(get: Get, set: Set): void {
     if (!src) throw new Error(`[psychologie] la source « ${trig.sourceId} » du Test de ${hero.label} n'est pas une source présente`);
     const cl = estCibleType(trig.kind, cat) ? cibleLabel(trig.kind, cat) : null;
     dues.push({
-      hero, sansPeur: sansPeurFace(hero, trig.kind, src, cat),
+      porteur: hero, sansPeur: sansPeurFace(hero, trig.kind, src, cat),
       decl: { kind: trig.kind, sourceId: trig.sourceId, sourceName: libelleDeSource(src), indice: trig.indice, cible: trig.cible },
       icon: cl?.icon ?? (trig.kind === PSY.terreur ? 'creature/hurlement' : 'drapeau/peur'),
       label: cl
@@ -160,9 +177,35 @@ export function openEncounterPsych(get: Get, set: Set): void {
         : stepDetail(stepPsych(trig.kind, trig.indice), libelleDeSource(src) || dataLabel(undefined, '?')),
     });
   }
-  const steps = psychBands(cat)(dues);
+  dues.push(...calmesDesGensDuLieu(get, set, s.scene.id, npcs));
+  const steps = psychBands(get, cat)(dues);
   if (!steps.length) return;
-  startCascade(get, set, { title: 'Sang-froid', icon: 'drapeau/peur', purpose: 'test', steps });
+  openSequence(get, set, { title: 'Sang-froid', icon: 'drapeau/peur', purpose: 'test', steps });
+  libererLesPnjsHeberges(get, set);
+}
+
+/** Les Tests de Calme que doivent les personnages `npcs` de la scène `sceneId` pour leurs Traits d'accueil
+ *  (`estDeLAccueil`), un par héros visé, chacun hébergé jusqu'à leur dénouement (`hebergerLePnjGarde`). GMB 33 l.23 ;
+ *  LDB 21 l.9, l.19, l.45 */
+function calmesDesGensDuLieu(get: Get, set: Set, sceneId: string, npcs: readonly Combatant[]): PsychDue[] {
+  const { party, catalogue: cat } = get();
+  const visiteurs = party.filter((h) => !h.dead).map(sourceCombattant);
+  return npcs.flatMap((pnj) => {
+    if (isOutOfAction(pnj, cat) || isPsychImmune(pnj, undefined, cat)) return [];
+    const accueil = new Set((pnj.psychTraits ?? []).filter(estDeLAccueil).map((p) => identiteDeCiblage(p.type, p.cible)));
+    const dus = accueil.size ? targetedTriggers(pnj, visiteurs, cat).filter((d) => accueil.has(identiteDeCiblage(d.type, d.cible))) : [];
+    if (!dus.length) return [];
+    const porteur = hebergerLePnjGarde(get, set, sceneId, pnj);
+    return dus.map((d): PsychDue => {
+      const visiteur = garanti(party.find((h) => h.id === d.sourceId), d.sourceId, 'visiteur visé');
+      return {
+        porteur,
+        decl: { kind: d.type, sourceId: d.sourceId, sourceName: nomDe(visiteur), indice: d.indice ?? 0, cible: d.cible },
+        icon: cibleLabel(d.type, cat)?.icon ?? 'drapeau/peur',
+        label: libelleDePsy(d.type, d.cible, nomDIndividu(get()), cat),
+      };
+    });
+  });
 }
 
 /** Les héros que Peur ou Terreur peut atteindre : vivants, non immunisés (`isPsychImmune`). */
@@ -183,12 +226,12 @@ export function openScriptedPsych(get: Get, set: Set, kind: 'peur' | 'terreur', 
   const dues: PsychDue[] = [];
   for (const hero of exposesALaPsychologie(heroes, s.catalogue)) {
     dues.push({
-      hero, decl,
+      porteur: hero, decl,
       icon: kind === PSY.terreur ? 'creature/hurlement' : 'drapeau/peur',
       label: stepDetail(stepPsych(kind, indice), dataLabel(label)),
     });
   }
-  const steps = psychBands(s.catalogue)(dues);
+  const steps = psychBands(get, s.catalogue)(dues);
   if (!steps.length) return;
   startCascade(get, set, { title: 'Sang-froid', icon: 'drapeau/peur', purpose: 'test', steps });
 }
@@ -217,9 +260,17 @@ function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl,
   if (immune) return appliquerLaBrancheDePsychologie(get, hero, ep, { success: true, calmeDR: ep.indice, surmontee: true }, undefined, ep.sourceName);
   const cat = get().catalogue;
   const applique = appliquerLaBrancheDePsychologie(get, hero, ep, { success: r.success, calmeDR: r.success ? ep.indice : 0, surmontee: r.success, sansPeur }, issueDeTest(r, { requis: 0 }, cat), ep.sourceName);
-  const phobie = psychResolution(ep.kind, cat).mode === 'terreur' ? subirLaTerreur(get, set, hero, applique, sceneFearSources(get()).find((n) => n.id === ep.sourceId)) : null;
+  const phobie = psychResolution(ep.kind, cat).mode === 'terreur' ? subirLaTerreur(get, set, hero, applique, sceneFearSources(get(), null).find((n) => n.id === ep.sourceId)) : null;
   // Immunités croisées (LDB 21) : un effet psy dominant (Peur/Terreur) annule l'Animosité/Préjugé.
-  return [...applique, ...(phobie ? [phobie] : []), ...psychologiesEclipsees(hero, cat)];
+  return [...applique, ...(phobie ? [phobie] : []), ...psychologiesEclipsees(hero, cat), ...gesteDAccueil(get, hero, ep, r.success)];
+}
+
+/** Ce que fait au visiteur un personnage du lieu, son Calme `contenu` ou non : il le toise et se tait, ou l'insulte ; rien
+ *  d'un héros. LDB 21 l.9, l.21, l.50 */
+function gesteDAccueil(get: Get, porteur: Combatant, ep: PsychBandDecl, contenu: boolean): Applique {
+  if (duGroupe(get, porteur)) return [];
+  const visiteur = garanti(get().party.find((h) => h.id === ep.sourceId), ep.sourceId, 'visiteur visé');
+  return [entreeDeGeste({ id: porteur.id, nom: nomDe(porteur) }, { verbe: contenu ? 'toiser' : 'insulter', cible: { id: visiteur.id, nom: nomDe(visiteur) } })];
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

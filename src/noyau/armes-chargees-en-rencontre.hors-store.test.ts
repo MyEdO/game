@@ -51,7 +51,7 @@ describe('armes chargées en rencontre (#6095)', () => {
     banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros' })] });
     banc.getState().lancerLaScene(testScene());
     const ent = banc.getState().scene!.entities.find((e) => e.kind === 'personnage')!;
-    const fiche = structuredClone(ficheDuPnjDeScene(banc.getState(), ent.id)!);
+    const fiche = structuredClone(ficheDuPnjDeScene(banc.getState(), ent.id, null)!);
     // Ses deux armes ont tiré à la rencontre précédente : la fiche gardée les porte vides.
     fiche.items = [...(fiche.items ?? []), { ...arme('w-arb', 'Arbalète', 'Arbalète', 1), loaded: false }, { ...arme('w-pist', 'Pistolet', 'Poudre noire', 1), loaded: false }, CARREAUX, BALLES];
     fiche.loadouts = [{ id: 'arb', main: 'w-arb' }, { id: 'pist', main: 'w-pist' }] as never;

@@ -22,6 +22,7 @@ import type { NomDIndividu } from '../../engine/psych/ciblage';
 import type { SansMarqueNonAffichable } from '../../i18n/playerText';
 import type { FicheDePnjGardee, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import { poserLAccueil, type AccueilDuGroupe } from './accueil';
 import { actorIn, inBattleId, rencontreEngagee } from './combatants';
 import { ficheSousLaGardee } from '../../engine/persistence';
 import { typeNonNomme } from '../../data/schemas/defs-scenes/scene';
@@ -222,39 +223,41 @@ export function registreAvecLesFiches(registre: Jeu['fichesDesPnj'], sceneId: st
  * LA FICHE DU PNJ DE SCÈNE `id`, partout où la partie le lit : la fiche dérivée de son entité (`ficheDuPersonnage`) sous
  * sa fiche gardée (`ficheGardee`, `ficheSousLaGardee`), sa place sur la grille restant celle de l'entité. Une copie à
  * chaque lecture. `undefined` quand l'id ne désigne aucun `personnage` de la scène, ou un personnage sans fiche : chaque
- * lecteur le DIT. #2333
+ * lecteur le DIT. Ses Traits d'accueil sont ceux de l'`accueil` du moment (`poserLAccueil`) : `null`, aucun. #2333 ; #7489
  */
-export function ficheDuPnjDeScene(s: EtatDesFichesDePnj, id: string): Combatant | undefined {
+export function ficheDuPnjDeScene(s: EtatDesFichesDePnj, id: string, accueil: AccueilDuGroupe | null): Combatant | undefined {
   const cat = catalogueDu(s);
   const derivee = sceneNpc(s.scene, id, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif, cat), cat);
   const gardee = derivee && s.scene && ficheGardee(s, s.scene.id, id);
-  return gardee ? ficheSousLaGardee(derivee, gardee, cat) : derivee;
+  const fiche = gardee ? ficheSousLaGardee(derivee, gardee, cat) : derivee;
+  if (fiche) poserLAccueil(fiche, accueil, cat);
+  return fiche;
 }
 
 /** La fiche du PNJ de scène `ent` (`ficheDuPnjDeScene`) ; lève `FicheAbsente` s'il n'en porte aucune de résoluble
  *  (`ficheDEntite`). */
-export function ficheExigeeDuPnjDeScene(s: EtatDesFichesDePnj, ent: SceneEntity): Combatant {
-  const dejaResolue = ficheDuPnjDeScene(s, ent.id);
+export function ficheExigeeDuPnjDeScene(s: EtatDesFichesDePnj, ent: SceneEntity, accueil: AccueilDuGroupe | null): Combatant {
+  const dejaResolue = ficheDuPnjDeScene(s, ent.id, accueil);
   if (dejaResolue) return dejaResolue;
   const cat = catalogueDu(s);
   return ficheDEntite(ent, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif, cat), cat);
 }
 
 /** Le PNJ de scène `id` hors rencontre (`rencontreEngagee`), à sa fiche (`ficheDuPnjDeScene`). */
-export function pnjDeSceneHorsRencontre(s: EtatDesFichesDePnj & Pick<Jeu, 'battle' | 'serieSubie'>, id: string): Combatant | undefined {
-  return rencontreEngagee(s) ? undefined : ficheDuPnjDeScene(s, id);
+export function pnjDeSceneHorsRencontre(s: EtatDesFichesDePnj & Pick<Jeu, 'battle' | 'serieSubie'>, id: string, accueil: AccueilDuGroupe | null): Combatant | undefined {
+  return rencontreEngagee(s) ? undefined : ficheDuPnjDeScene(s, id, accueil);
 }
 
 /** L'acteur `id` de la partie (`actorIn`), sinon le PNJ de scène hors rencontre (`pnjDeSceneHorsRencontre`). */
-export function acteurOuPnjDeScene(s: Jeu, id: string): Combatant | undefined {
-  return actorIn(s, id) ?? pnjDeSceneHorsRencontre(s, id);
+export function acteurOuPnjDeScene(s: Jeu, id: string, accueil: AccueilDuGroupe | null): Combatant | undefined {
+  return actorIn(s, id) ?? pnjDeSceneHorsRencontre(s, id, accueil);
 }
 
 /** Les fiches des personnages de la scène qui veillent les malades (`SceneEntity.veilleLesMalades`,
  *  `ficheDuPnjDeScene`) ; un veilleur sans fiche n'en rend aucune (sa faute est dite par `validateScene`). LDB 09 l.265 */
 export function veilleursDeLaScene(s: EtatDesFichesDePnj): Combatant[] {
   return (s.scene?.entities ?? []).flatMap((e) => {
-    const veilleur = e.kind === 'personnage' && e.veilleLesMalades ? ficheDuPnjDeScene(s, e.id) : undefined;
+    const veilleur = e.kind === 'personnage' && e.veilleLesMalades ? ficheDuPnjDeScene(s, e.id, null) : undefined;
     return veilleur ? [veilleur] : [];
   });
 }

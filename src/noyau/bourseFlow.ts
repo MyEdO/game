@@ -10,6 +10,7 @@ import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, toMoney, fro
 import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf, withBourseMoney } from '../engine/bourse';
 import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, type MotifDeDepense, type TrainDeVie } from '../engine/trainDeVie';
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
+import { buildActorView } from '../engine/actorView';
 import type { Get, Set } from './flowTypes';
 import type { Detenu, Jeu } from './etat';
 import { ecrireActeur, meneurDuMonde } from './monde/combatants';
@@ -292,6 +293,11 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     }),
   };
   return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde, ...(etape ? { enRoute: { etape: { saison: etape.season } } } : {}) };
+}
+
+/** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.197 */
+export function ccDuTesteur(cc: ConditionCtx, h: Combatant, cat: Catalogue): ConditionCtx {
+  return { ...cc, party: [h], money: totalDesBourses([h]), target: buildActorView(h, cat) };
 }
 
 /** L'établissement bâti de la sorte `sorte` que tient le héros `heroId` dans la ville du lieu évalué

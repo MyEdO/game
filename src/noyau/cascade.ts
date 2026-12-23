@@ -870,7 +870,7 @@ export function traceDeLaRangee(get: Get, row: BatchParticipant, situation?: Pla
 /** Le nom du porteur `id` d'une trace : un porteur de la partie (`porteurParId`), sinon le PNJ de scène hors rencontre
  *  (`pnjDeSceneHorsRencontre`) ; `null` sans porteur (siège MONDE). */
 function nomDuPorteurDeTrace(s: Jeu, id: string): PlayerText | null {
-  const porteur = porteurParId(s, id) ?? pnjDeSceneHorsRencontre(s, id);
+  const porteur = porteurParId(s, id) ?? pnjDeSceneHorsRencontre(s, id, null);
   return porteur ? nomDe(porteur) : null;
 }
 

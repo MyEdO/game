@@ -7,6 +7,7 @@
  * l'instance ; l'entrée du Codex que nomme chacun de ces termes qui en désigne une (`Renvoyable`). Lecteur PUR, pour
  * tout hôte qui montre la partie.
  */
+import { accueilDuGroupe } from './accueil';
 import type { Jeu } from './etat';
 import { gestesDeLaDestinee, type GestesDeLaDestinee } from './partyFlow';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
@@ -217,7 +218,7 @@ export function porteurDeLaFiche(s: Jeu & Partial<CatalogueDeLaPartie>, id: stri
   const porteur = porteurParId(s, id);
   if (porteur) return porteur;
   const entite = s.scene?.entities.find((e) => e.id === id);
-  return entite && entiteConnue(s, entite) ? pnjDeSceneHorsRencontre(s, id) : undefined;
+  return entite && entiteConnue(s, entite) ? pnjDeSceneHorsRencontre(s, id, accueilDuGroupe(s)) : undefined;
 }
 
 function predictionDeLaFiche(destinee: Destinee, cat: Catalogue): NonNullable<DestineeDeLaFiche['prediction']> {

@@ -1,6 +1,6 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { decalerLeStatut, tirerLaReactionAuStatut } from './social';
+import { decalerLeStatut, ecartDAccueil, tirerLaReactionAuStatut } from './social';
 import { modificateursDeStatut } from './skills';
 import { auStatut } from './auStatut.testkit';
 import { montantAffiche, type Combatant } from './types';
@@ -212,5 +212,13 @@ describe('decalerLeStatut — le Standing qui atteint 0 fait descendre l’Éche
     [S('or', 5), 2, S('or', 7)],
   ])('%o décalé de %i → %o', (statut, delta, attendu) => {
     expect(decalerLeStatut(statut, delta)).toEqual(attendu);
+  });
+});
+
+describe('ecartDAccueil : les crans d’un visiteur au lieu (GMB 33 l.23-25, l.39-43 ; #7489)', () => {
+  it.each([
+    ['or', 'or', 0], ['argent', 'or', 1], ['bronze', 'or', 2], ['or', 'argent', 1], ['or', 'bronze', 2], ['argent', 'argent', 0],
+  ] as const)('%s chez des gens d’%s : %i, un de plus sans leur étiquette', (visiteur, lieu, crans) => {
+    for (const standing of [1, 5]) expect([ecartDAccueil(S(visiteur, standing), lieu, false), ecartDAccueil(S(visiteur, standing), lieu, true)]).toEqual([crans, crans + 1]);
   });
 });

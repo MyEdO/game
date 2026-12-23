@@ -7,7 +7,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
-  ciblesDePulsion, psychBranchOps, psychImmuneToFrom, sansCiblesPsyInconnues, targetedTrigger, vise, sourceCombattant,
+  ciblesDePulsion, psychBranchOps, psychImmuneToFrom, sansCiblesPsyInconnues, targetedTrigger, vise, sourceCombattant, sourceInterlocuteur,
 } from '../engine/psychology';
 import { psychDRAdjust } from '../engine/combat';
 import { applyOps } from '../engine/ops';
@@ -111,7 +111,7 @@ describe('le combat : déclencheur, +1 DR, immunité', () => {
 
   it('malus social contenu : l’interlocuteur d’un Test social n’a pas d’id, un individu ne s’y applique pas', () => {
     const tester = mk('t', 'heros', { psychTraits: [{ type: contenu!.id, cible: ciblePsy.individu('p') }] });
-    expect(socialPsychMod(tester, [groupe.id])).toBe(0);
+    expect(socialPsychMod(tester, sourceInterlocuteur([groupe.id]))).toBe(0);
   });
 });
 

@@ -29,7 +29,8 @@ import {
   provenancesDeRouteSchema,
   travelModeSchema,
 } from '../grammaire/route';
-import { affinerAvecCatalogues, idDe, recordDIds, ref, refs, type PorteeLocale } from '../grammaire/ref';
+import { affinerAvecCatalogues, idDe, recordDIds, ref, refs, specDe, type PorteeLocale } from '../grammaire/ref';
+import { TALENT_D_ETIQUETTE } from '../../../engine/ruleRefs';
 import { refuserLesIndividus } from '../grammaire/reference';
 import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../grammaire/collection-cle';
 import { traficSchema } from '../grammaire/contrebande';
@@ -120,6 +121,9 @@ export const niveauAtteintSchema = z.number().int().min(1);
  *  son niveau, sur une sorte dont le niveau en apporte (Lustria 87 l.127) ;
  *  `tirage` : le tirage du générateur dont il est né (`etablissementTire`, `src/noyau/generateur.ts`, MyEdO/game#7489) ;
  *  `echelon` : l'Échelon des gens qu'il sert, que lit l'écart d'un acteur avec le lieu (LDB 08 l.9) ;
+ *  `savoirVivre` : l'étiquette qu'on y parle, la spécialisation du Talent Savoir-vivre qui manque au visiteur (GMB 33 l.25) ;
+ *  `habitue` : la Condition, jugée sur le visiteur, sous laquelle l'écart n'y compte plus (GMB 33 l.33) ; `accueil` : la table
+ *  d'accueil qui y remplace celle de la règle (`TABLE_D_ACCUEIL`) ;
  *  `when`/`refus` : son accès réservé (`champsDAcces`) ; `bienDeHeros` : réservé au bien d'un héros, sans tenant d'auteur,
  *  que la partie donne au héros dont une mention désigne sa sorte (`poserLesBiensDuHeros`). #4277 ; MyEdO/game#5474 ;
  *  MyEdO/game#5484 */
@@ -130,6 +134,9 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   niveau: niveauAtteintSchema.optional(),
   ravitaillementEnPlus: z.literal(1).optional(),
   echelon: echelonDeStatutSchema.optional(),
+  savoirVivre: specDe('talent', TALENT_D_ETIQUETTE).optional(),
+  habitue: conditionCondCtxSchema.optional(),
+  accueil: ref('table', undefined, 'accueil').optional(),
   benediction: ref('spell').optional(),
   dieu: ref('god').optional(),
   rest: reposDAubergeSchema.optional(),
@@ -145,6 +152,9 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   ...champsDAcces,
 }).superRefine((service, ctx) => {
   refuserLAccesMuet(service, ctx, 'un établissement');
+  for (const champ of ['savoirVivre', 'habitue', 'accueil'] as const) {
+    if (service[champ] !== undefined && service.echelon === undefined) ctx.addIssue({ code: 'custom', path: [champ], message: 'l’accueil d’un établissement se mesure à l’Échelon de ses gens (« echelon »), qui manque.' });
+  }
   if (service.bienDeHeros && service.tenant) ctx.addIssue({ code: 'custom', path: ['tenant'], message: 'un établissement réservé au bien d’un héros n’a pas de tenant d’auteur : la partie le donne au héros.' });
 }), (lire) => {
   const cat = lire.catalogueLu('serviceDeLieu', 'spell', 'god');
@@ -156,7 +166,7 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
     const benediction = fauteDeLaBenediction(service, cat());
     if (benediction) ctx.addIssue({ code: 'custom', path: [benediction.champ], message: benediction.message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, echelon: { label: "Échelon de ses gens" }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, tirage: { label: "tirage du générateur" }, evasion: { label: "issues de l’évasion" , texte: { regime: "technique"} }, ...META_DE_L_ACCES });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, echelon: { label: "Échelon de ses gens" }, savoirVivre: { label: "étiquette du lieu" , texte: { regime: "technique"} }, habitue: { label: "on l’y connaît" }, accueil: { label: "table d’accueil" , texte: { regime: "technique"} }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, tirage: { label: "tirage du générateur" }, evasion: { label: "issues de l’évasion" , texte: { regime: "technique"} }, ...META_DE_L_ACCES });
 
 /** La faute du niveau d'un établissement : un niveau que sa sorte (`lieux-services.json`) ne déclare pas ; `null` sans faute.
  *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */

@@ -52,7 +52,6 @@ import { estOpDuMonde } from '../engine/faitsDOp';
 import {
   cloturer,
   drainPendingLog,
-  ccDuTesteur,
   jouerFlowEntier,
   jouerLesClotures,
   lierLaSuite,
@@ -93,6 +92,7 @@ import {
   type MetaDuPrix,
   type PrixResolu,
   conditionCtxDe,
+  ccDuTesteur,
 } from './bourseFlow';
 import { lieuDuGroupe, nomDuLieu, tailleDuLieu } from './worldMap';
 import {

@@ -110,6 +110,9 @@ export type SourceEnVue = Extract<SourcePsy, { genre: 'combattant' | 'etiquette'
 /** Le combattant `c` en source. */
 export const sourceCombattant = (c: Combatant): SourceEnVue => ({ genre: 'combattant', c });
 
+/** L'interlocuteur d'un Test social décrit par ses Groupes `groups` (`FlowTest.vsGroups`), en source. */
+export const sourceInterlocuteur = (groups: readonly string[]): SourcePsy => ({ genre: 'interlocuteur', groups });
+
 /** L'id de la source, que portent `PsychAffliction.sourceId` et les déclenchements. */
 export const idDeSource = (s: SourceEnVue): string => (s.genre === 'combattant' ? s.c.id : s.id);
 
@@ -589,7 +592,7 @@ function peurHeriteeSurmontee(r: { success: boolean; sansPeur?: boolean }): bool
 }
 
 /** Un effet de suppression des Traits psy (`suppressedPsych`, même vide) est-il actif sur `c` ? LDB 43 l.70 */
-const psySuspendue = (c: Combatant): boolean => (c.activeEffects ?? []).some((e) => e.suppressedPsych !== undefined);
+export const psySuspendue = (c: Combatant): boolean => (c.activeEffects ?? []).some((e) => e.suppressedPsych !== undefined);
 
 /** Les Traits psy que les Traits `psychReciproque` du catalogue, offerts à l'édition de la partie, font porter à `c`
  *  membre de leur `psychCible` : leur `psychType` envers chacun de leurs `grantGroups`. CRB 115 l.160-166 ;

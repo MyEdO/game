@@ -24688,6 +24688,67 @@
     ]
   },
   {
+    "id": "accueil-selon-le-statut",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "L’accueil selon le Statut",
+    "maison": "L’écart compte les Échelons entre le visiteur et les gens du lieu, et un cran de plus quand il lui manque l’étiquette du lieu, même à Échelon égal. Une édition sans le Préjugé ne joue pas le premier cran.",
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 15,
+      "note": "GMB 33 l.19-43"
+    },
+    "borneHauteOuverte": true,
+    "nature": "accueil",
+    "entries": [
+      {
+        "id": "un-cran",
+        "min": 1,
+        "max": 1,
+        "label": "Un cran",
+        "ops": [
+          {
+            "op": "grantPsychTrait",
+            "psychType": {
+              "id": "prejuge"
+            },
+            "envers": "porteur"
+          }
+        ]
+      },
+      {
+        "id": "deux-crans",
+        "min": 2,
+        "max": 2,
+        "label": "Deux crans",
+        "ops": [
+          {
+            "op": "grantPsychTrait",
+            "psychType": {
+              "id": "animosite"
+            },
+            "envers": "porteur"
+          }
+        ]
+      },
+      {
+        "id": "trois-crans-et-plus",
+        "min": 3,
+        "max": null,
+        "label": "Trois crans et plus",
+        "ops": [
+          {
+            "op": "grantPsychTrait",
+            "psychType": {
+              "id": "haine"
+            },
+            "envers": "porteur"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "evasion-du-donjon-mundsen",
     "type": "tables",
     "kind": "parValeur",
