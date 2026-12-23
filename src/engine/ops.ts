@@ -374,6 +374,8 @@ export type FormuleDe<J> =
   | { paPortes: true }
   /** PA du bouclier qui compte pour le référent (`paDuBouclier`, `engine/armourBypass`). CRB 021 l.592 ; CRB 087 l.34 */
   | { paDuBouclier: true }
+  /** MOUVEMENT du référent sous ses États et son Encombrement (`effectiveMovement`, `engine/encumbrance`). HEP 30 */
+  | { mouvement: true }
   /** CRANS DE TAILLE qui séparent le référent de la Taille nommée, quand il est plus petit (`sizeGap`), 0 sinon.
    *  Lustria 83 l.114 */
   | { cransSousLaTaille: SizeCategory }
@@ -417,7 +419,7 @@ export function avantageDeCampSansFiche(avant: Elan, ops: readonly GameOp[], pla
 /** Clés reconnues d'une `Formula` OBJET — SOURCE UNIQUE, alignée sur l'union `Formula` et sur les
  *  branches de `resolveFormula`. Réutilisée par le garde-fou d'intégrité des données
  *  (`src/data/data-wellformed.test.ts`) pour valider les champs Formula des `GameOp` sans re-coder la liste. */
-export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'paPortes', 'paDuBouclier', 'cransSousLaTaille', 'tailleDuLieu', 'standing', 'surLaCible'] as const;
+export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'paPortes', 'paDuBouclier', 'mouvement', 'cransSousLaTaille', 'tailleDuLieu', 'standing', 'surLaCible'] as const;
 
 /** Une valeur est-elle une `Formula` VALIDE — résoluble par `resolveFormula` sans planter ? `number` FINI,
  *  ou objet portant exactement une clé connue (`sum` récursif). PUR. Rejette une string (un `'$indice'`

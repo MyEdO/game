@@ -70,6 +70,7 @@ import { sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
 import { RNG } from '../engine/dice';
 import { effectiveTalents } from '../engine/talentEffects';
 import { conditionCtxDe } from './bourseFlow';
+import { comptePorteursDeSuite, confierLaSuite, enfilerAuJournal, porterOpsCtx } from './combatEffects';
 import { campAdvantageHooks } from './combat/advantagePool';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { buildActorView } from '../engine/actorView';
@@ -313,6 +314,10 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
    *  câblé via le hook du store). Absent → pas de routage (les flows non-`test` passent par
    *  `runPureFlowLines`, qui rend les entrées tissées inline par l'appelant). */
   set?: SetFn;
+  /** Les frappes qu'accordent les effets d'une manœuvre se jouent ici, en file (`mettreLesFrappesEnFile`) : leur clé
+   *  d'imputation, et les porteurs de suite (`comptePorteursDeSuite`) d'avant la manœuvre, au-delà desquels la main est
+   *  tenue et chaque effet se confie. #7491 */
+  frappes?: { key: string; porteurs: number };
   /** Compte des effets EXERCÉS (passés par l'enveloppe `ciblesDeLEffet`), tenu par l'émetteur qui le fournit
    *  (`emitCombatEvent`). */
   exercices?: { n: number };
@@ -353,6 +358,7 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
     case 'choix': return flowHasChoiceSeulement(flow.oui) && (flow.non ? flowHasChoiceSeulement(flow.non) : true);
     case 'sequence': return flow.etapes.every(flowHasChoiceSeulement);
     case 'si': return flowHasChoiceSeulement(flow.alors) && (flow.sinon ? flowHasChoiceSeulement(flow.sinon) : true);
+    case 'pourChaque': return flowHasChoiceSeulement(flow.faire);
   }
 }
 
@@ -526,8 +532,8 @@ function aBougeOuAgiCeTour(battle: BattleState | null, actor: Combatant): boolea
  *  `fireTriggers` (effets de traits/atouts) ET par les manœuvres (effets du profil de manœuvre).
  *  Un effet dont le Flow est un nœud `test` ET pour lequel `ctx.set` est fourni (hook
  *  `onGainCondition`) est ROUTÉ vers la voie cadence-aware (jamais la branche succès silencieuse).
- *  Un Flow qui accorde une attaque gratuite (`flowHasFreeAttack`) n'est PAS joué ici : son seul émetteur
- *  est `resolveFreeAttacks` (combatFlow), qui tient le tiers visé (LDB 10 l.500). */
+ *  Un Flow qui accorde une attaque gratuite (`flowHasFreeAttack`) n'est joué ici que pour une manœuvre (`ctx.frappes`) ;
+ *  sinon son seul émetteur est `resolveFreeAttacks` (combatFlow), qui tient le tiers visé (LDB 10 l.500). */
 export function applyTriggeredEffects(
   get: Get, actor: Combatant, effects: TriggeredEffect[], trigger: EffectTrigger, ctx: TriggerCtx,
 ): EntreeDuJournal[] {
@@ -551,7 +557,8 @@ export function applyTriggeredEffects(
   let verdict: { v: CibleEnVue | undefined } | undefined;
   const cibleEnVueDeLInstance = (): CibleEnVue | undefined => (verdict ??= { v: mesurerCibleEnVue(get, actor, ctx.affliction) }).v;
   for (const eff of effects) {
-    if (flowHasFreeAttack(eff.flow)) continue;
+    const frappes = flowHasFreeAttack(eff.flow) ? ctx.frappes : undefined;
+    if (flowHasFreeAttack(eff.flow) && !frappes) continue;
     for (const t of ciblesDeLEffet(get, actor, eff, trigger, ctx)) {
       if (ctx.exercices) ctx.exercices.n++;
       // Flow PORTANT un nœud `test` (à n'importe quelle profondeur — top-level Mâchoires, ou enfoui sous
@@ -571,6 +578,14 @@ export function applyTriggeredEffects(
         // Tampon de ré-entrance : un sous-Test (FM de palier 2 des Crampes) routé en cascade ne ré-émettra
         // pas `onOwnTestFailed` (son étape porte `meta.noOwnTestFailed`, cf. resolveFlowTest/commitStep).
         ...(trigger === 'onOwnTestFailed' ? { noReentryOwnTestFailed: true } : {}) };
+      if (frappes && ctx.set) {
+        const freeAttack = { key: frappes.key };
+        const label = nomDeSource(flowCtx);
+        enfilerAuJournal(get, ctx.set, lines.splice(0), t.id);
+        if (get().pendingDefense || comptePorteursDeSuite(get()) > frappes.porteurs) confierLaSuite(ctx.set, [{ verbe: 'reprendreFlowDeCombat', flow: flowOffert(eff), cibleId: t.id, ctx: porterOpsCtx(flowCtx), label, freeAttack }]);
+        else runCombatFlow({ get, set: ctx.set, target: t, caster: actor, label, opsCtx: flowCtx, freeAttack }, flowOffert(eff));
+        continue;
+      }
       if (flowHasTest(eff.flow)) {
         // Test de FIN DE ROUND (`deferInteractiveTest`, posé par le hook `end-of-round` : la cascade n'est
         // pas encore ouverte) : un porteur SURFACÉ (`surfaceOf` — un siège humain QUELCONQUE le tient,

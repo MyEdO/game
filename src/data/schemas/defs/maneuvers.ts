@@ -11,7 +11,7 @@ import {
   weaponDamageSpecSchema,
 } from '../grammaire/valeurs';
 import { ref } from '../grammaire/ref';
-import { flowJeteParLAuteur, isFlowNode } from '../../../engine/flowCore';
+import { flowHasFreeAttack, flowJeteParLAuteur, isFlowNode } from '../../../engine/flowCore';
 import { document } from '../grammaire/document';
 import { conditionSurLaVue, effetDeclencheDeManoeuvreSchema } from '../grammaire/mecanique';
 
@@ -36,7 +36,8 @@ const maneuverMeasure = nommerChamps(z.strictObject({
  *  composé (`entreeDe`, `collectionDuCatalogue`). CRB 115 ; #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante', 'ouverte', 'difficulty', 'ciblage', 'mouvement', 'delaiHeures'] as const;
 
-/** Les ciblages qui rendent plusieurs cibles, sous lesquels l'auteur ne jette pas le Test (`jeteur`). #7491 */
+/** Les ciblages qui rendent plusieurs cibles, sous lesquels l'auteur ne jette pas le Test (`jeteur`) et n'accorde de
+ *  frappe que contre chaque adversaire Engagé (`flowHasFreeAttack`). #7491 */
 const CIBLAGES_A_PLUSIEURS: readonly unknown[] = ['zone', 'adversairesAutour', 'toutAutour'];
 
 /** Les sujets que `ouverte` lit en plus de la vue de l'acteur : l'Engagement où son Tour l'a trouvé
@@ -116,7 +117,7 @@ const doc = document(
     variantes: VARIANT_RESOLVED_FIELDS,
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const e = v as { id: string; desc?: string; ciblage?: unknown; effects?: unknown; variants?: readonly { ciblage?: unknown; effects?: unknown }[] };
+        const e = v as { id: string; desc?: string; activation?: unknown; stat?: unknown; ciblage?: unknown; effects?: unknown; variants?: readonly { activation?: unknown; stat?: unknown; ciblage?: unknown; effects?: unknown }[] };
         if (e.desc !== undefined) {
           ctx.addIssue({
             code: 'custom',
@@ -125,10 +126,14 @@ const doc = document(
           });
         }
         for (const [path, x] of [[[], e], ...(e.variants ?? []).map((v, i) => [['variants', i], v] as const)] as const) {
-          const [ciblage, effects] = [x.ciblage ?? e.ciblage, x.effects ?? e.effects];
-          if (path.length && x.ciblage === undefined && x.effects === undefined) continue;
+          const [activation, stat, ciblage, effects] = [x.activation ?? e.activation, x.stat ?? e.stat, x.ciblage ?? e.ciblage, x.effects ?? e.effects];
+          if (path.length && x.activation === undefined && x.stat === undefined && x.ciblage === undefined && x.effects === undefined) continue;
           if (CIBLAGES_A_PLUSIEURS.includes(ciblage) && Array.isArray(effects) && effects.some((y: { flow?: unknown }) => isFlowNode(y.flow) && flowJeteParLAuteur(y.flow)))
             ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : \`jeteur\` — l’auteur jette un Test contre une seule cible, jamais sous le ciblage « ${String(ciblage)} ».` });
+          if ((CIBLAGES_A_PLUSIEURS.includes(ciblage) || ciblage === 'soi') && Array.isArray(effects) && effects.some((y: { flow?: unknown }) => isFlowNode(y.flow) && flowHasFreeAttack(y.flow, true)))
+            ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : « grantFreeAttack » oppose l’auteur à une seule cible : sous le ciblage « ${String(ciblage)} », la frappe s’écrit sous « pourChaque ».` });
+          if (activation !== 'action' && stat !== undefined && ciblage === 'melee' && Array.isArray(effects) && effects.some((y: { flow?: unknown }) => isFlowNode(y.flow) && flowHasFreeAttack(y.flow)))
+            ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : « grantFreeAttack » — une attaque gratuite de mêlée (« stat ») est elle-même une frappe et n’en accorde aucune : l’activation est l’Action.` });
         }
       }),
   },

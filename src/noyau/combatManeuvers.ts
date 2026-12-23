@@ -20,7 +20,7 @@ import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
-import { drainPendingLog } from './combatEffects';
+import { comptePorteursDeSuite, drainPendingLog, enfilerAuJournal } from './combatEffects';
 import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import type { RNG } from '../engine/dice';
@@ -114,7 +114,7 @@ import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } f
 import { getTestPolicy } from '../engine/testPolicy';
 import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
 import { opSansObjet, type GameOp } from '../engine/ops';
-import { evalCondition, issuesDuFlow, type BrancheOuverte, type NoeudABranches } from '../engine/flowCore';
+import { evalCondition, flowHasFreeAttack, issuesDuFlow, type BrancheOuverte, type NoeudABranches } from '../engine/flowCore';
 import { cibleDeRef } from '../engine/psych/ciblage';
 import { groupAdvantage } from '../engine/advantagePool';
 import { bus, EVT } from './bus';
@@ -165,7 +165,7 @@ export type ManeuverPostHitHook = (get: Get, set: SetFn, attacker: Combatant, de
  * conséquence de `hitOne`, extraite en fonction PARTAGÉE : les effets AUTHORÉS (`def.effects`, GameOp :
  * Dégâts `wounds` + États + pétrification) sont appliqués avec la marge (`margin` : DR net + Avantage
  * variable) et l'`indice`, puis le chiffre flottant de Dégâts + la mise à 0 PB + la conséquence post-touche
- * (entraînement de la Langue). SOURCE UNIQUE : appelée par le résolveur SILENCIEUX (`resolveManeuver`) ET
+ * (entraînement de la Langue), enfin les effets qui accordent des frappes (`FileDeFrappes`, #7491). SOURCE UNIQUE : appelée par le résolveur SILENCIEUX (`resolveManeuver`) ET
  * par l'applier de cascade `defenseDeManoeuvre` (héros influençable). Renvoie les lignes de journal.
  */
 export function applyManeuverEffects(
@@ -177,7 +177,9 @@ export function applyManeuverEffects(
   const before = tgt.wounds.current;
   // ZI 03 l.75, l.77
   const effets = [...maneuverEffects(def), ...effetsDesTraits(def.confere ?? [], cat).flatMap((s) => s.effects)];
-  lines.push(...applyTriggeredEffects(get, attacker, effets, 'onHit', { victim: tgt, margin, indice, rng, set, attackKind: def.kind }));
+  const frappes = { key: cleDesFrappes(def), porteurs: comptePorteursDeSuite(get()) };
+  const contexte = { victim: tgt, margin, indice, rng, set, attackKind: def.kind };
+  lines.push(...applyTriggeredEffects(get, attacker, effets, 'onHit', contexte));
   const wl = before - tgt.wounds.current;
   // Une manœuvre de mêlée touche du corps de la créature, sans arme. LRCC 23 l.245
   if (def.ciblage === 'melee') emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: tgt, audience: [tgt], sink: (entree) => lines.push(entree), triggerCtx: { victim: attacker, woundsDealt: wl, margin, contactDuCorps: true, attackKind: def.kind, attackType: 'melee', rng } });
@@ -187,8 +189,14 @@ export function applyManeuverEffects(
   lines.push(...consequences);
   const pull = tablesPosees().apresToucheDeManoeuvre(get, set, attacker, def, tgt, hadEmpetre);
   if (pull && pull.length) lines.push(...pull);
-  return lines;
+  const accordent = effets.filter((e) => flowHasFreeAttack(e.flow));
+  if (!accordent.length) return lines;
+  enfilerAuJournal(get, set, lines, tgt.id);
+  return applyTriggeredEffects(get, attacker, accordent, 'onHit', { ...contexte, frappes });
 }
+
+/** La clé d'imputation (`freeAttacksThisRound`) des frappes qu'accorde la manœuvre `def`. */
+const cleDesFrappes = (def: Pick<ManeuverDef, 'id'>): string => `frappe:${def.id}`;
 
 /** LA TOUCHE D'UNE MANŒUVRE SUR UNE CIBLE, RÉ-ENTRANTE (#6166) : une attaque qui la touche, son Destin s'offre avant les
  *  effets (`destinAvantLesDegats`) et la reprise de sa fenêtre la rappelle avec la décision ; niée, la manœuvre n'a aucun
@@ -258,7 +266,7 @@ export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: 
 
 /** Toutes les branches d'un nœud, d'où naissent tous les chemins d'un Flow (`issuesDuFlow`). */
 const toutesLesBranches = (n: NoeudABranches): BrancheOuverte[] =>
-  (n.kind === 'si' ? [n.alors, n.sinon] : n.kind === 'test' ? [n.reussite, n.echec] : [n.oui, n.non]).map((flow) => ({ flow, poids: 1 }));
+  (n.kind === 'pourChaque' ? [undefined] : n.kind === 'si' ? [n.alors, n.sinon] : n.kind === 'test' ? [n.reussite, n.echec] : [n.oui, n.non]).map((flow) => ({ flow, poids: 1 }));
 
 /** `c` peut-il jouer la manœuvre sur soi `def` dans `battle` ? Son Avantage en paie le prix (`avantageDebite`), une
  *  gratuite sans prix lui reste ce tour (`gratuitesRestantes`), et une de ses issues au moins (`issuesDuFlow`) n'a que des ops
@@ -639,9 +647,11 @@ export function resolveManeuver(
     get().orienterVers(attacker.id, from, to);
   };
   const flushLog = () => {
-    journaliser(get, set, lines, 'attaque', { actorId: attacker.id, extra: drainPendingLog(get, set) });
+    journaliser(get, set, lines.splice(0), 'attaque', { actorId: attacker.id, extra: drainPendingLog(get, set) });
     bus.emit(EVT.SCENE_DIRTY);
   };
+
+  const accordeDesFrappes = maneuverEffects(def).some((e) => flowHasFreeAttack(e.flow));
 
   /** Chemin SILENCIEUX (défenseur NON influençable — cible non-héros / Surpris / sans opposition) : jet du
    *  défenseur (selon `def.defense`), opposition dite au journal (le seul jet du défenseur sans jet d'attaquant), et — si
@@ -662,14 +672,20 @@ export function resolveManeuver(
       margin = opp.netSL + (def.modeDAvantage === 'variable' ? spent : 0);
     }
     emitCoupDeManoeuvre(attacker, def, tgt, true);
+    if (accordeDesFrappes) flushLog();
     lines.push(...appliquerLaManoeuvreSurCible(get, set, toucheDeManoeuvre(attacker, def, tgt, indiceContre(attacker, indice, projectile, tgt, cat), margin)));
   };
 
   // SUR SOI (transformation, mue, auto-buff) : aucune cible adverse ni opposition — jamais de cascade.
   if (def.ciblage === 'soi') {
-    lines.push(...applyTriggeredEffects(get, attacker, maneuverEffects(def), 'onHit', { victim: attacker, indice, rng, set }));
+    const frappes = { key: cleDesFrappes(def), porteurs: comptePorteursDeSuite(get()) };
+    const contexte = { victim: attacker, indice, rng, set };
+    lines.push(...applyTriggeredEffects(get, attacker, maneuverEffects(def), 'onHit', contexte));
     flushLog();
-    return false;
+    if (!accordeDesFrappes) return false;
+    lines.push(...applyTriggeredEffects(get, attacker, maneuverEffects(def).filter((e) => flowHasFreeAttack(e.flow)), 'onHit', { ...contexte, frappes }));
+    flushLog();
+    return !!get().pendingDefense || comptePorteursDeSuite(get()) > frappes.porteurs;
   }
 
   // Cibles AFFECTÉES (`ciblesDeManoeuvre`, la géométrie partagée avec l'affichage) + émissions propres

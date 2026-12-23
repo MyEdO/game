@@ -394,7 +394,7 @@ describe('ce que l’appelant allait faire APRÈS le coup est parqué sur SON é
     const { vu, unsub } = suitLAction(demon.id);
     try {
       accorderLAttaqueGratuite(banc.getState, banc.setState, frappeur,
-        { op: 'grantFreeAttack' } as never, { targetId: demon.id, cap: 1, key: 'frappe-reactive' });
+        { op: 'grantFreeAttack' } as never, { targetId: demon.id, cap: 1, key: 'frappe-reactive' }, {});
       const st = etapeCourante();
       expect(st?.kind, 'la frappe gratuite a bien ouvert la sauvegarde du démon').toBe('sauvegarde');
       expect({ pb: demon.wounds.current, marquages: vu.marquages, restitutions: vu.restitutions }, 'avant le dé : ni Blessure, ni Action marquée, ni Action rendue').toEqual({ pb: 30, marquages: 0, restitutions: 0 });
