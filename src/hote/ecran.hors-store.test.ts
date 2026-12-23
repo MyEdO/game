@@ -706,7 +706,9 @@ describe('l’interlude à l’écran (`Projection.interlude`, #4574)', () => {
     for (const [choix, resolver] of [['order', 'commande'], ['faveur', 'rachatDeFaveur']] as const) {
       const activite = ACTIVITIES.find((a) => a.resolver === resolver && offertASonEdition(a, edition))!;
       const offre = elements.find((e): e is Choix => e.id === choix)!;
-      expect(offre.apercu, choix).toMatchObject({ nom: offre.libelle, texte: expect.any(String), pied: expect.stringMatching(new RegExp(` p\\.${activite.source.page}$`)) });
+      const fiche = expect.objectContaining({ nom: offre.libelle, texte: expect.any(String), pied: expect.stringMatching(new RegExp(` p\\.${activite.source.page}$`)) });
+      expect(offre.valeurs.length, choix).toBeGreaterThan(0);
+      expect(offre.valeurs.map((v) => v.apercu), choix).toEqual(offre.valeurs.map(() => fiche));
     }
   });
 

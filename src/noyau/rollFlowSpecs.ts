@@ -231,7 +231,7 @@ import { nomOuAbsence } from '../engine/nom';
 import { entreeDeFait } from '../engine/faits';
 import { ev, prolonger } from './combatLog';
 import type { IssueDuDe } from '../engine/reverseToken';
-import { chancesDuJet, conditionsTenues } from './soldeDuJet';
+import { chancesDuJet, conditionsTenues, seuilDuJet } from './soldeDuJet';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
  *  choisi) : Test opposé si un défenseur a joué, attaque passive sinon — partagé attaque/force.
@@ -388,8 +388,12 @@ export const jetDuSoin = (s: Jeu, p: PendingHeal, actor: Combatant | undefined):
 /** La cible du dé du soin déclaré `p`. */
 const cibleDuSoin = (p: PendingHeal): Cible => cibleDuTest(p.skillValue, p.difficulty);
 
-/** La probabilité (0 à 1) de réussite du soin déclaré `p`, telle que son dé la rend (`jetDuSoin`, `chancesDuJet`). CRB 024 l.50-54 */
-export const chancesDuSoin = (s: Jeu, p: PendingHeal): number => chancesDuJet(s, { porteur: p.healerId, teste: testeDuSoin(p.test) }, cibleDuSoin(p));
+/** Le seuil que le soin déclaré `p` annoncera (`seuilDuJet`) et sa probabilité (0 à 1) de réussite, tels que son dé les
+ *  rend (`jetDuSoin`, `chancesDuJet`). CRB 024 l.50-54 */
+export function viseeDuSoinDeclare(s: Jeu, p: PendingHeal): { seuil: number; chances: number } {
+  const jet = { porteur: p.healerId, teste: testeDuSoin(p.test) };
+  return { seuil: seuilDuJet(s, jet, cibleDuSoin(p)), chances: chancesDuJet(s, jet, cibleDuSoin(p)) };
+}
 
 /** Issue d'un dé du soin (tiré, fixé, renversé) : le dé, +DR de réussite du soigneur combattant (`drDeReussiteDuTest`) —
  *  SOURCE UNIQUE du jet, du dé fixé et de l'inversion. */
