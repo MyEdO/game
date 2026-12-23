@@ -55,8 +55,8 @@ it.each([
   });
   set({
     party: [{
-      ...heros, shipRole: vapeur ? 'capitaine' : 'repos', maladiesSurvecues: ['mal-de-mer'],
-      ...(vapeur ? { skills: [...(heros.skills ?? []), { id: 'commandement', characteristic: 'sociabilite', advances: 10 }] } : {}),
+      ...heros, shipRole: vapeur ? 'timonier' : 'repos', maladiesSurvecues: ['mal-de-mer'],
+      ...(vapeur ? { skills: [...(heros.skills ?? []), { id: 'metier', characteristic: 'intelligence', advances: 10, spec: 'ingenieur' }] } : {}),
     }],
     vessel: {
       uid: 'navire-test', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
@@ -93,6 +93,7 @@ it.each([
     const fuite = jour.participants[jour.cursor];
     expect([fuite.kind, fuite.actorId]).toEqual(['mer-fuite-de-vapeur', heros.id]);
     expect(get().battle).toBeNull();
+    get().affecterAuRoleABord(heros.id, 'capitaine');
     get().jetLancer('cascade', fuite.id);
     get().jetImposerLeResultat('cascade', 1, fuite.id);
     get().jetValider('cascade');

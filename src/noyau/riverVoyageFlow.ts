@@ -45,7 +45,7 @@ import { avancerLeTrajet, baseHoursPerDay, finishRecap, segmentDuVoyage, stepRec
 import type { TravelPlan, TravelRecapDay } from './travelFlow';
 import type { TravelMode } from '../engine/travel';
 import { vehicleCombatant, type CombatantEnVoie } from '../engine/vehicle';
-import { propulsionsDuNavire, type PropulsionDuNavire } from '../engine/shipBuild';
+import { propulsionsDuNavire } from '../engine/shipBuild';
 import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { hullNavalTraits, navalMoveMod } from '../engine/navalTraits';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -83,7 +83,10 @@ import type { CascadeStep, CascadeStepMeta, PendingCascade } from './pendings';
 import type { Get, Set } from './flowTypes';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
-import { shipLocationLabel, rollShipCritical, appliquerCritiqueDeNavire, exposedCrew } from '../engine/shipCritical';
+import {
+  shipLocationLabel, rollShipCritical, appliquerCritiqueDeNavire, exposedCrew, mApresAvarie, propulsionAvarieeDuNavire,
+  type PropulsionEnVigueur,
+} from '../engine/shipCritical';
 import { jeuDesCritiquesFluviales } from '../data/schemas/catalogue/shipCriticals';
 import { bandeTriggeredTest } from './combat/triggeredTest';
 import { drainPendingLog } from './combatEffects';
@@ -220,9 +223,12 @@ export function coqueDeDescente(
   return coque && hasBatelier(s.party, riverNavSkill(coque, cat), cat) ? coque : null;
 }
 
-/** MSRC 07 l.172-178 ; LDB 51 l.178 ; MDG 12 l.293 ; MSRC 12 l.21. */
+/** Vitesse de la descente ; propulsion bloquée, la vitesse normale dont la dérive se compte (`riverDriftKm`).
+ *  MSRC 07 l.38, l.41, l.172-178 ; LDB 51 l.178 ; MDG 12 l.293 ; MDG 13 l.710-718, l.751-756 ; MSRC 12 l.21. */
 export function vitesseDeDescente(route: MapRoute, mode: TravelMode, coque: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return route.speed?.[mode] ?? Math.max(0, riverPropulsion(coque, cat).m + navalMoveMod(hullNavalTraits(coque, cat), cat));
+  const { m, avarie } = riverPropulsion(coque, cat);
+  const normale = m + navalMoveMod(hullNavalTraits(coque, cat), cat);
+  return route.speed?.[mode] ?? (avarie.bloque ? Math.max(0, normale) : mApresAvarie(normale, avarie));
 }
 
 export function buildRiverPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu, route: MapRoute, mode: TravelMode, opts: { cadence?: VoyageCadence } = {}): TravelPlan | null {
@@ -330,7 +336,7 @@ function etapeDeBarre(
 /** Le bonus de Savoir (Voies fluviales) du barreur de l'étape jouée, `hero`. MSRC 7 l.13 */
 const savoirDuBarreur = (get: Get, hero: Combatant | undefined): number => (hero ? savoirVoiesFluvialesBonus(hero, get().catalogue) : 0);
 
-/** Compétence de Navigation de la coque `hull`, celle de sa propulsion principale (MSRC 7 l.11-13 ; MDG 12 l.131). PUR. */
+/** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 7 l.11-13 ; MDG 12 l.131). PUR. */
 function riverNavSkill(hull: CombatantEnVoie | undefined, cat: Catalogue): RefDesignee {
   return riverPropulsion(hull, cat).competence;
 }
@@ -342,9 +348,9 @@ export function competencesDuPilote(vehicleId: string | undefined, upgrades: Nav
   return competences.filter((c, i) => competences.findIndex((d) => d.id === c.id && d.spec === c.spec) === i);
 }
 
-/** Propulsion principale de la coque `hull` sur sa voie, que le schéma de véhicule garantit (MSRC 12 l.255). PUR. */
-function riverPropulsion(hull: CombatantEnVoie | undefined, cat: Catalogue): PropulsionDuNavire {
-  return garanti(propulsionsDuNavire(hull?.creatureId, hull?.upgrades, hull?.voie, cat)[0], hull?.creatureId, 'propulsion de l’embarcation');
+/** Propulsion en vigueur de la coque `hull` sur sa voie, que le schéma de véhicule garantit. MSRC 12 l.255 ; MDG 13 l.715-718, l.751-756. PUR. */
+function riverPropulsion(hull: CombatantEnVoie | undefined, cat: Catalogue): PropulsionEnVigueur {
+  return garanti(propulsionAvarieeDuNavire(hull?.creatureId, hull?.upgrades, hull?.voie, hull?.critEntriesSuffered, undefined, cat), hull?.creatureId, 'propulsion de l’embarcation');
 }
 
 /** MSRC 07 l.11-41/119-125 */
@@ -358,17 +364,18 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
 
   const { catalogue } = get();
   // MSRC 07 l.21-33 ; MSRC 12 l.255
-  const eff: RiverWindEffect = riverPropulsion(coque, catalogue).propulsion.vent ? riverWindEffect(river.windForce, river.windDir, catalogue) : {};
+  const { propulsion, avarie } = riverPropulsion(coque, catalogue);
+  const eff: RiverWindEffect = propulsion.vent ? riverWindEffect(river.windForce, river.windDir, catalogue) : {};
   logs.push(entreeDeDonnee({ category: 'riverNavigation', id: 'riverNavigation' }, { nature: 'ventDuFleuve', force: river.windForce, direction: river.windDir }));
 
   const baseKm = vitesseDeDescente(route, plan.mode, coque, catalogue) * baseHoursPerDay(worldMap);
   const competence = barreDuJour(get).test.skill;
 
-  // MSRC 07 l.38, l.41, l.78-82
+  // MSRC 07 l.38, l.41, l.78-82 ; MDG 13 l.715-718, l.751-756
   const derivant = hasCondition(coque, DERIVE, catalogue);
   const horsDeControle = hasCondition(coque, HORS_DE_CONTROLE, catalogue);
   const dayCtx: RiverDayContext = {
-    baseKm, pourcentageDuVent: eff.pourcentage ?? 0, forceDrift: !!eff.derive || horsDeControle || derivant,
+    baseKm, pourcentageDuVent: eff.pourcentage ?? 0, forceDrift: !!eff.derive || horsDeControle || derivant || avarie.bloque,
     louvoyage: !!eff.louvoyage,
   };
   set({ travelPlan: { ...get().travelPlan!, river: { ...river, day: dayCtx } } });
@@ -395,7 +402,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   }
 
   // MSRC 07 l.13/15/38/41
-  const navDerive = !!eff.derive || derivant;
+  const navDerive = !!eff.derive || derivant || avarie.bloque;
   const navigation = etapeDeBarre(get, {
     id: 'fleuve-navigation', kind: 'fleuveNavigation', label: composeRollLabel(undefined, t('step.navigation'), { skill: competence }, catalogue),
     icon: 'voyage/navire-a-voile', difficulty: navBaseDifficulty(catalogue), surLaCible: navPenaltyMods({ derive: navDerive, horsDeControle }, catalogue),

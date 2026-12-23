@@ -4,7 +4,8 @@ import {
   buildShip, shipSizeOfLength, rollPortRepair,
   propulsionsDuNavire, rollSteamBreakdown, steamBreakdownFor, steamBreakdownTriggered,
 } from './shipBuild';
-import { catalogueDeTest, NAVIGATION_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, NAVIGATION_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { composer } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { navalMoveMod, navalTraitsDe } from './navalTraits';
 import type { RNG } from './dice';
@@ -184,6 +185,11 @@ describe('Panne de Vapeur (MDG 12 l.313-352)', () => {
     expect(steamBreakdownTriggered({ success: false, sl: -7 })).toBe(true);
     expect(steamBreakdownTriggered({ success: false, sl: -2 })).toBe(false);
     expect(steamBreakdownTriggered({ success: true, sl: 2, isDouble: true })).toBe(false);
+  });
+
+  it('l’Échec Stupéfiant se lit au cœur du catalogue reçu (LDB 12 l.102 ; CRB 024 l.97-108)', () => {
+    const auCoeur = (coeur: '4e' | '5e') => steamBreakdownTriggered({ success: false, sl: -5 }, composer(livreDe(catalogueDuProcessus()), { coeur, regles: {} }));
+    expect([auCoeur('4e'), auCoeur('5e')]).toEqual([false, true]);
   });
 
   it('table d100 : 01-40 moteur broute (M −3) ; 61-70 perte de pression (M 0) ; 96-00 explosion (Critique Coque)', () => {

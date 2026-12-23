@@ -3331,9 +3331,13 @@ export const TABLES = {
       const hull = plan?.vehicle;
       const rng = battleRng();
       const panne: BuiltCascadeStep[] = [];
-      if (hull && refCouvre(STEAM_SKILL, navigationDuNavire(get, hull))) { // MDG 12 l.313
-        const triggered = (step.participants ?? []).some((x) => estJete(x.result)
-          && steamBreakdownTriggered({ success: evaluateTest(x.result.roll, cibleBrute(x.result)).success, sl: x.result.sl, isDouble: isDoubleRoll(x.result.roll) }));
+      const navigation = hull && navigationDuNavire(get, hull);
+      if (navigation && refCouvre(STEAM_SKILL, navigation)) { // MDG 12 l.313
+        const { catalogue } = get();
+        const triggered = (step.participants ?? []).some((x) => estJete(x.result) && x.teste?.skill && refCouvre(navigation, x.teste.skill)
+          && steamBreakdownTriggered({
+            success: evaluateTest(x.result.roll, cibleBrute(x.result), undefined, undefined, catalogue).success, sl: x.result.sl, isDouble: isDoubleRoll(x.result.roll),
+          }, catalogue));
         if (triggered) {
           // Tirage POST-POSE de la table de panne : l'étape `equipage-progression` est déjà posée, ce dé en est la
           // conséquence — au dé de sa table, même position RNG qu'inline (MDG 12 l.313).

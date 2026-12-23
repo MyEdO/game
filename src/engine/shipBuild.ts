@@ -265,6 +265,6 @@ export function rollSteamBreakdown(rng: RNG, cat: Catalogue = catalogueDuProcess
 }
 
 /** Le Test de Métier (Ingénieur) déclenche-t-il une Panne de Vapeur (ch.12 l.313) ? Paliers du cœur, CRB 024 l.97-108. */
-export function steamBreakdownTriggered(t: { success: boolean; sl: number; isDouble?: boolean }): boolean {
-  return !t.success && (!!t.isDouble || t.sl <= -getTestPolicy().paliers.stupefiant);
+export function steamBreakdownTriggered(t: { success: boolean; sl: number; isDouble?: boolean }, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !t.success && (!!t.isDouble || t.sl <= -getTestPolicy(cat).paliers.stupefiant);
 }

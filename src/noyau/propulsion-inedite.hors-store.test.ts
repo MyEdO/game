@@ -12,23 +12,33 @@ import { makeRNG } from '../engine/dice';
 import { vehicleCombatant } from '../engine/vehicle';
 import { rigDuNavire } from '../engine/shipBuild';
 import { cleDuCritiqueDeNavire, optsDeCritiqueDeCoque, resolveShipCriticalHit, rollShipCritical } from '../engine/shipCritical';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { avecLaPosition } from './compagnies';
-import { refusDeDepart } from './travelFlow';
+import { baseHoursPerDay, refusDeDepart } from './travelFlow';
 import { mDeCroisiere, refusDAppareiller } from './seaVoyageFlow';
 import { propulsionEnJeu } from './shipCrew';
 import { shipManeuverParams } from './shipManeuver';
 import { voyageEnVue } from './voyageEnVue';
 import { seedBattleRng } from './battleRng';
-import type { WorldMap } from './worldMap';
+import type { MapRoute, WorldMap } from './worldMap';
+import { buildRiverDayCascade, buildRiverPlan, continueRiverDayAfterCascade } from './riverVoyageFlow';
+import { applierDe } from './cascade';
+import { avanceJusquAuGenre } from './cascade.testkit';
+import type { CascadeStep } from './pendings';
+import { cibleDuTest, evaluateTest } from '../engine/tests';
+import { garanti } from '../lib/garanti';
 
 const NACELLE = 'nacelle-de-fixture';
 const CANAL = 'canal-de-fixture';
 const PEDALES = 'pedales-de-fixture';
 const CERF_VOLANT = 'cerf-volant-de-fixture';
+const RIVIERE = 'riviere-de-fixture';
+const PIROGUE = 'pirogue-de-fixture';
+const VAPORETTO = 'vaporetto-de-fixture';
+const CHAUDIERE = 'chaudiere-de-fixture';
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 
 const CAT = (() => {
@@ -38,15 +48,27 @@ const CAT = (() => {
     'propulsions.json': [...base['propulsions.json']!,
       { id: CERF_VOLANT, type: 'propulsions', label: 'Cerf-volant', source: SOURCE, competence: { id: 'escalade' }, vent: 'voiles', colonne: 'voile', localisations: ['greement'] },
       { id: PEDALES, type: 'propulsions', label: 'Pédales', source: SOURCE, competence: { id: 'athletisme' }, colonne: 'avirons', localisations: ['avirons'] },
+      { id: CHAUDIERE, type: 'propulsions', label: 'Chaudière', source: SOURCE, competence: { id: 'metier', spec: 'ingenieur' }, colonne: 'avirons', localisations: ['coque'] },
     ],
     'voies-de-deplacement.json': [...base['voies-de-deplacement.json']!,
       { id: CANAL, type: 'voies-de-deplacement', label: 'Canal', source: SOURCE, procedure: 'mer', locationTable: 'navire', criticalTable: 'ship-criticals', decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },
+      { id: RIVIERE, type: 'voies-de-deplacement', label: 'Rivière', source: SOURCE, procedure: 'fleuve', locationTable: 'navire-fluvial', criticalTable: 'river-criticals', decor: { relief: ['relief-fleuve'], avant: [], equipage: 'barge' } },
     ],
     'vehicles.json': [...base['vehicles.json']!, {
       ...vehiculeDuLivreDeTest(NACELLE), voies: [{ voie: { id: CANAL }, m: 7 }],
       hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' },
       ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] },
       propulsions: [{ propulsion: { id: CERF_VOLANT }, m: 5, crew: 2 }, { propulsion: { id: PEDALES }, m: 4, crew: 1 }],
+    }, {
+      ...vehiculeDuLivreDeTest(PIROGUE), voies: [{ voie: { id: RIVIERE } }],
+      hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' },
+      ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] },
+      propulsions: [{ propulsion: { id: CERF_VOLANT }, m: 5, crew: 2 }, { propulsion: { id: PEDALES }, m: 4, crew: 1 }],
+    }, {
+      ...vehiculeDuLivreDeTest(VAPORETTO), voies: [{ voie: { id: CANAL } }],
+      hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' },
+      ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] },
+      propulsions: [{ propulsion: { id: CHAUDIERE }, m: 5, crew: 2 }],
     }],
   } as never);
 })();
@@ -116,6 +138,71 @@ describe('un véhicule à voie et propulsions inédites', () => {
     const enRoute = (criticals: string[]) => ({ vehicleId: NACELLE, criticals });
     expect([[], [MAT_BRISE], [MAT_BRISE, BANCS_FRACASSES]].map((c) => mDeCroisiere(enRoute(c), CANAL, CAT))).toEqual([7, 7, 0]);
     expect([[MAT_BRISE], [MAT_BRISE, BANCS_FRACASSES]].map((c) => refusDAppareiller(enRoute(c), 0, CANAL, CAT))).toEqual([null, { motif: 'immobile' }]);
+  });
+});
+
+// MSRC 07 l.38, l.41 ; MDG 13 l.715-718, l.751-756
+describe('au fleuve, la descente suit la propulsion en vigueur', () => {
+  /** La journée de descente de la pirogue sous `criticals`, sa cascade close sans jet. */
+  const journee = (criticals: string[]) => {
+    const route = { id: 'r2', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 5000, modes: [PIROGUE], voie: { id: RIVIERE }, inns: true, perilDie: 0 } as unknown as MapRoute;
+    banc.setState({
+      party: get().party.map((h, i) => (i ? h : { ...h, skills: [
+        ...h.skills.filter((s) => s.id !== 'escalade' && s.id !== 'athletisme'),
+        { id: 'escalade', characteristic: 'force', advances: 10 }, { id: 'athletisme', characteristic: 'agilite', advances: 10 },
+      ] })),
+      worldMap: { ...carte, routes: [route] }, vessel: { ...get().vessel!, vehicleId: PIROGUE, criticals },
+    } as never);
+    const plan = garanti(buildRiverPlan(get, route.id, lieuDeTest('A'), lieuDeTest('B'), route, PIROGUE as never), route.id, 'plan');
+    banc.setState({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'fort', windDir: 'arriere' } } });
+    const { steps } = buildRiverDayCascade(get, banc.setState, route);
+    const navigation = garanti(steps.find((s) => s.kind === 'fleuveNavigation'), route.id, 'navigation');
+    const { baseKm, pourcentageDuVent, forceDrift } = get().travelPlan!.river!.day!;
+    continueRiverDayAfterCascade(get, banc.setState);
+    return {
+      m: baseKm / baseHoursPerDay(get().worldMap!), auVent: pourcentageDuVent !== 0, forceDrift, competence: navigation.teste?.skill?.id,
+      partParcourue: get().travelPlan!.kmDone / baseKm, malus: navigation.mods?.map((mod) => mod.value) ?? [],
+    };
+  };
+
+  it('mât brisé, elle avance à la seconde propulsion, Compétence et vent compris', () => {
+    expect(journee([])).toMatchObject({ m: 5, auVent: true, forceDrift: false, competence: 'escalade' });
+    expect(journee([MAT_BRISE])).toEqual({ m: 4, auVent: false, forceDrift: false, competence: 'athletisme', partParcourue: 1, malus: [] });
+  });
+
+  it('voiles déchirées, elle garde la première, ralentie (MDG 13 l.710-718)', () => {
+    expect(journee([critique('greement', 4)])).toMatchObject({ m: 3, forceDrift: false, competence: 'escalade' });
+  });
+
+  it('aucune propulsion ne meut : elle dérive au quart de sa vitesse normale, la Navigation à −10', () => {
+    expect(journee([MAT_BRISE, BANCS_FRACASSES])).toMatchObject({ m: 5, forceDrift: true, partParcourue: 0.25, malus: [-10] });
+  });
+});
+
+// MDG 12 l.313
+describe('à la vapeur, la panne naît du Test de la propulsion', () => {
+  /** Les entrées de panne de la Progression où `rate` jette `de`, raté, et les autres un 01 réussi. */
+  const pannes = (rate: (skill: string | undefined) => boolean, de = 99, catalogue = CAT) => {
+    banc.setState({
+      party: get().party.map((h, i) => (i === 1 ? { ...h, skills: [...h.skills, { id: 'metier', characteristic: 'intelligence', advances: 25, spec: 'ingenieur' }] } : h)),
+      vessel: { ...get().vessel!, vehicleId: VAPORETTO },
+    } as never);
+    get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
+    const etape = avanceJusquAuGenre(get, 'equipage-progression');
+    const participants = etape.participants!.map((p) => {
+      const jet = evaluateTest(rate(p.teste?.skill?.id) ? de : 1, cibleDuTest(30), undefined, undefined, catalogue);
+      return { ...p, result: { roll: jet.roll, target: jet.target, sl: jet.sl, success: jet.success } };
+    });
+    expect(participants.filter((p) => p.result.roll === de)).toHaveLength(1);
+    const jouee = { ...etape, participants, result: participants[0].result } as CascadeStep;
+    const { applique } = applierDe('equipage-progression')!(() => ({ ...get(), catalogue }), banc.setState, jouee, undefined, { steps: [jouee], index: 0 })!;
+    return JSON.stringify(applique).split('steamBreakdowns').length - 1;
+  };
+
+  it('le double raté du Capitaine n’en tire aucune', () => expect(pannes((id) => id === 'commandement')).toBe(0));
+  it('celui de la personne au moteur en tire une', () => expect(pannes((id) => id === 'metier')).toBe(1));
+  it.each([['4e', 0], ['5e', 1]] as const)('un échec à −5 DR sans double, au cœur %s de la partie : %i panne', (coeur, attendu) => {
+    expect(pannes((id) => id === 'metier', 80, composer(livreDe(CAT), { coeur, regles: {} }))).toBe(attendu);
   });
 });
 

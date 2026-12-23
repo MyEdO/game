@@ -2133,10 +2133,10 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
           source: { book: 'mer-des-griffes', page: 99 },
         }] },
       }));
-      const [capitaine, ...compagnons] = get().party;
+      const [timonier, ...compagnons] = get().party;
       set({
         party: [
-          { ...capitaine, shipRole: 'capitaine', skills: [...(capitaine.skills ?? []), { id: 'commandement', characteristic: 'sociabilite', advances: 10 }] },
+          { ...timonier, shipRole: 'timonier', skills: [...(timonier.skills ?? []), { id: 'metier', characteristic: 'intelligence', advances: 10, spec: 'ingenieur' }] },
           ...compagnons.map((h) => ({ ...h, shipRole: 'repos' })),
         ],
         vessel: { ...get().vessel!, upgrades: [{ id: 'propulsion-a-vapeur' }] },
@@ -2152,9 +2152,9 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       const jour = get().pendingCascade;
       const progression = jour?.participants[jour.cursor];
       expect(progression?.kind).toBe('equipage-progression');
-      expect(progression?.participants?.map((r) => r.id)).toEqual([capitaine.id]);
-      get().jetLancer('cascadeEnBande', capitaine.id);
-      get().jetImposerLeResultat('cascadeEnBande', 99, capitaine.id);
+      expect(progression?.participants?.map((r) => r.id)).toEqual([timonier.id]);
+      get().jetLancer('cascadeEnBande', timonier.id);
+      get().jetImposerLeResultat('cascadeEnBande', 99, timonier.id);
       get().jetValider('cascade');
       banc.reprendreTout();
       const enCours = get().pendingCascade!;
@@ -2162,6 +2162,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       expect(fuite.kind, 'la fuite de vapeur passe son Test d’Initiative avant le reste du jour').toBe('mer-fuite-de-vapeur');
       expect([get().battle, get().pendingRest]).toEqual([null, null]);
 
+      get().affecterAuRoleABord(timonier.id, 'capitaine');
       get().jetLancer('cascade', fuite.id);
       get().jetImposerLeResultat('cascade', 1, fuite.id);
       get().jetValider('cascade');
