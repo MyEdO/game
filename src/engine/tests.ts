@@ -456,6 +456,13 @@ export function seuilDeReussite(m: { target: number; drComptes?: number }, polic
   return r;
 }
 
+/** Le plus haut dé qui réussit contre `cible` (avant bornage), modulé comme `probabiliteDeReussite` (`modulation`). CRB 024 l.50-54 */
+export function seuilModule(cible: Cible, modulation: ModulationDuJet, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  const p = policy ?? getTestPolicy(cat);
+  const { dr } = moduleParLeSolde(100, cible, modulation.solde, p);
+  return seuilDeReussite({ target: clampTarget(cible, p, cat).target, drComptes: cible.dr + dr + modulation.dr }, p, cat);
+}
+
 /** La `Cible` d'un jet POSÉ, telle que son constructeur l'a mesurée (`evaluateTest`, `forcedTR`), modificateurs de DR
  *  compris : son dé s'y réévalue à l'identique. Un jet EN ATTENTE se lit par `cibleDe`. CRB 024 l.58-63 */
 export function cibleBrute(t: Pick<JetPose, 'roll'> & CibleMesuree): Cible {
