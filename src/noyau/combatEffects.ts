@@ -344,7 +344,7 @@ import {
   type RaisonDuRefus,
   entreeDePiste,
 } from '../engine/journal';
-import { chancesDuJet, conditionsTenues } from './soldeDuJet';
+import { chancesDuJet, conditionsTenues, seuilDuJet } from './soldeDuJet';
 
 // Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
 // (setFlag/journal/dons/transitions/tests/soins…) + la brique de butin ATTRIBUABLE
@@ -1687,11 +1687,11 @@ function preparerLeTestDeScene(
   return { candidats: jeu.candidats.map(habiller), ...voie, propose: habiller(jeu.propose), easedBy };
 }
 
-/** La ligne du jet que composent les `participants` (`composerLeJet`) et la probabilité (0 à 1) de réussite de son d100
- *  naturel. `undefined` si aucune ligne certaine ne peut être préparée pour ces participants. LDB 12 l.187-200 */
+/** La ligne du jet que composent les `participants` (`composerLeJet`), le seuil qu'il annoncera (`seuilDuJet`) et la
+ *  probabilité (0 à 1) de réussite de son d100 naturel. `undefined` si aucune ligne certaine ne peut être préparée pour ces participants. LDB 12 l.187-200 */
 export function previsualiserLeTest(
   s: EtatDeJeu & Partial<CatalogueDeLaPartie>, participants: readonly string[], noeud: { test: FlowTest },
-): { ligne: Pick<LigneMontee, 'target' | 'clamped' | 'sources' | 'base' | 'mods'> & { difficulty: Difficulty }; chances: number; teste: TestDesigne } | undefined {
+): { ligne: Pick<LigneMontee, 'target' | 'clamped' | 'sources' | 'base' | 'mods'> & { difficulty: Difficulty }; seuil: number; chances: number; teste: TestDesigne } | undefined {
   const { test } = noeud;
   const cat = catalogueDu(s);
   if (test.crewTestType || reactionAuStatutActive(statutDuTest(test), cat)) return undefined;
@@ -1703,7 +1703,8 @@ export function previsualiserLeTest(
   const { base, mods, difficulty, teste } = candidat;
   if (!teste) return undefined;
   const ligne = { ...cibleMesuree(candidat), base, mods, difficulty };
-  return { ligne, chances: chancesDuJet(s, { porteur: candidat.id, teste, ...contexteDuJet(test) }, cibleDe(ligne)), teste };
+  const jet = { porteur: candidat.id, teste, ...contexteDuJet(test) };
+  return { ligne, seuil: seuilDuJet(s, jet, cibleDe(ligne)), chances: chancesDuJet(s, jet, cibleDe(ligne)), teste };
 }
 
 /** Ouvre la modale d'un Test de compétence — SOURCE UNIQUE (le nœud Flow `test` ET `Effect.test` y
