@@ -40,6 +40,7 @@ import type { RegleOptionnelleId } from './policy';
 import type { HealMode } from './healing';
 import type { CibleDAugmentation } from './advancement';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { PreparationId } from '../data/schemas/grammaire/valeurs';
 import type { Coeur } from './modeleDeProgression';
 import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { RelationDuContact, ServiceDuContact } from '../data/schemas/grammaire/contacts';
@@ -76,6 +77,8 @@ type DetailDeDonnee =
   | { nature: 'problemeDeVehicule'; vehicule: PlayerText }
   | { nature: 'diviniteTiree'; devots: readonly PlayerText[] }
   | { nature: 'fretApporte'; enc: number }
+  /** L'occupant d'un objet en prend la main, au `bruit` de sa lutte. ADE II 04 l.179 */
+  | { nature: 'occupantEnMain'; bruit: string }
   | { nature: 'etablissementBati'; lieu: PlayerText }
   | { nature: 'etablissementDetruit'; lieu: PlayerText }
   | { nature: 'ravitaillementEnPlus'; lieu: PlayerText }
@@ -438,8 +441,8 @@ export type RaisonDuRefus =
   | { motif: 'possessionIntrouvable' | 'dejaAbandonnee' | 'possessionHorsDuGroupe' | 'dejaAvecLeGroupe' | 'reprendreEmbarquee' | 'pasEmbarquee' | 'beteConvalescente'
       | 'batailleEnCours' | 'pasMontable' | 'refuseLeCavalier' | 'pasMontee' | 'aucunNavire' | 'calesPleines' }
   | { motif: 'pasAvecLeGroupe'; geste?: 'embarquer' }
-  | { motif: 'apparenceNonAdmise' | 'apparenceSansCatalogue' | 'poserConjure' | 'poserSansScene' | 'ramasserHorsDePortee'; objet: NomDeDonnee }
-  | { motif: 'stowTooBig'; qui: NomDeDonnee; objet: NomDeDonnee }
+  | { motif: 'apparenceNonAdmise' | 'apparenceSansCatalogue' | 'doublureManquante' | 'inajustable' | 'mecanismeBloque' | 'mecanismeLibre' | 'poserConjure' | 'poserSansScene' | 'ramasserHorsDePortee'; objet: NomDeDonnee }
+  | { motif: 'armureNeVaPas' | 'stowTooBig'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'giveSelf' | 'poserHorsDuGroupe'; porteur: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'giveNotColocated'; porteur: NomDeDonnee; destinataire: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'possessionAilleurs'; chose: NomDeDonnee }
@@ -482,12 +485,15 @@ export type RaisonDuRefus =
   | { motif: 'drawPending' | 'deEnAttente' | 'noActivityLeft' | 'activiteHorsAccueil' | 'revenusObliges' | 'revenusInterditsIci' | 'dissensionNotReady' | 'sansCompetenceDeGain'
       | 'sourceSansCompetenceDeGain' | 'sourceInconnue' | 'sansEntreprise' | 'sansDetteDEntreprise' | 'dejaInvestisseur'
       | 'craftNoSkill' | 'craftNone' | 'inventionNonPlanifiee' | 'entrainementUnknown' | 'rituelNoSelection' | 'noSavoirMagie'
-      | 'noPsychTrait' | 'psychTraitNotTarget' | 'noWeaponToMaster' | 'weaponNotTarget' | 'noArtefact' | 'artefactNotTarget'
+      | 'noPsychTrait' | 'psychTraitNotTarget' | 'sansArme' | 'noWeaponToMaster' | 'weaponNotTarget' | 'noArtefact' | 'artefactNotTarget'
+      | 'noArmourToRepair' | 'armourNotTarget'
       | 'noSpellToMemorize' | 'spellNotTarget' | 'aucunAnimalADresser' | 'aucunObjetAEcouler' | 'depotRestreint' | 'depositPurseKo' | 'bankTierKo'
       | 'mecenatDepotKo' | 'faveurNonDue' | 'fermeAuxDetenus' | 'repondDUnDelit' | 'tuteurAbsentDeLaGeole' | 'carriereHorsDeLaGeole' | 'sansAmende'; qui: NomDeDonnee }
   | { motif: 'sansOutils' | 'sansAtelier'; qui: NomDeDonnee; metier: RefDesignee }
+  | { motif: 'metierHorsDeLOuvrage'; qui: NomDeDonnee; objet: { id: string }; metiers: RefDesignee[] }
+  | { motif: 'composantManquant'; qui: NomDeDonnee; objet: { id: string }; creatures: string[]; unites: number }
   | { motif: 'choixAFaire'; choix: 'ouvrage' | 'capacite' | 'batiment' | 'contact' | 'dieu' | 'benediction' | 'etablissement' | 'possession' | 'creancier'
-      | 'competence' | 'sourceARelever' | 'depot' | 'sort' | 'groupe' | 'talent' | 'entrainement' | 'animal' | 'discipline' | 'ingredient' | 'objet' | 'vise' | 'sens' | 'identite' }
+      | 'competence' | 'sourceARelever' | 'depot' | 'sort' | 'groupe' | 'talent' | 'entrainement' | 'animal' | 'discipline' | 'ingredient' | 'objet' | 'vise' | 'sens' | 'identite' | 'arme' }
   | { motif: 'montantAChoisir'; min: number; max: number }
   | { motif: 'specialisationDOuvrageAChoisir'; source: NomDeDonnee }
   | { motif: 'activiteFermee' | 'activiteHorsCatalogue' | 'activiteSansCompetence' | 'activiteSansVoie' | 'activiteDUnAutreLieu' | 'reserveeAuxDetenus' | 'apresLaBanque'; activite: NomDeDonnee }
@@ -509,7 +515,7 @@ export type RaisonDuRefus =
   | { motif: 'ingredientsSansEmplacement' | 'ingredientsLoin'; objet: NomDeDonnee }
   | { motif: 'orderInShops'; objet: NomDeDonnee; disponibilite: Availability }
   | { motif: 'talentNonApprenable' | 'talentManquant'; qui: NomDeDonnee; talent: { id: string } }
-  | { motif: 'rituelNonAppris' | 'rituelNoFormula'; sort: { id: string } }
+  | { motif: 'rituelNonAppris' | 'rituelNoFormula' | 'sortHorsCommande'; sort: { id: string } }
   | { motif: 'rituelAlreadyStarted'; qui: NomDeDonnee; sort: { id: string } }
   | { motif: 'composantTropCher'; sort: { id: string }; cout: Money }
   | { motif: 'objetHorsDesHeros' | 'rienATransferer' | 'aucunPorteurColocalise' | 'quantiteNulle' | 'transfertNonRetenu' }
@@ -518,7 +524,7 @@ export type RaisonDuRefus =
   | { motif: 'horsDesAchatsDInterlude' | 'panierVide' | 'panierFige' | 'rienAVendre' | 'repartitionSansMembre' | 'trocSansPrix'
       | 'trocSansStock' | 'rechercheSansDisponibilite' | 'rechercheHorsDuGroupe' | 'aucunMarcheARefuser' | 'marchandageOte'
       | 'marchandMefiant' | 'marchandageVerrouille' | 'dejaMarchande' | 'sansNegociateur' }
-  | { motif: 'stockEpuise' | 'sansPrix' | 'irreparable' | 'bourseInsuffisantePourLaReparation' | 'detectionDejaTentee'; objet: NomDeDonnee }
+  | { motif: 'stockEpuise' | 'sansPrix' | 'irreparable' | 'bourseInsuffisantePourLaReparation' | 'bourseInsuffisantePourLAjustement' | 'detectionDejaTentee'; objet: NomDeDonnee }
   | { motif: 'evaluationARetenter'; objet: NomDeDonnee; jours: number }
   | { motif: 'trocExige'; n: number; objet: NomDeDonnee; dispo: number }
   | { motif: 'ecartDeTailleImpayable' | 'ecartDeTailleIrremboursable'; objet: NomDeDonnee; cout: Money }
@@ -541,7 +547,7 @@ export type RaisonDuRefus =
   | { motif: 'modeNonDesservi' | 'groupeNonMonte' | 'passageSansTarif' | 'groupeTropCharge' | 'sansMembreDebout' | 'prixDesAlimentsRegionInconnue' }
   | { motif: 'adversairesPlusGrands' | 'alreadyAiming' | 'aucuneArmeADesarmer' | 'frenzyOnly' | 'localGame' | 'noBattement'
       | 'noBattementTarget' | 'noCoupBas' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'noFreeWeaponAttack' | 'noLoadedPostes'
-      | 'pasAMainsNues' | 'noMeleeSet' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
+      | 'pasAMainsNues' | 'noMeleeSet' | 'noVisor' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
       | 'pushUndercrew' | 'shantyQuartSung' | 'singleLoadout' | 'sousLEtat' | 'spellNotFocusable' | 'stateNoRecoverTest'
       | 'unableToAct' | 'actionSpent' | 'noExtraAction' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noFrenzy'
       | 'noIntimiderTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
@@ -582,6 +588,7 @@ export type RaisonDuRefus =
   | { motif: 'objetPrevuHorsDesPoches'; qui: NomDeDonnee; objet: NomDeDonnee }
   /** MSRC 04 l.81, l.85, l.89 */
   | { motif: 'preparationSansCompetence'; objet: NomDeDonnee; competence: RefDesignee }
+  | { motif: 'preparationPerimee'; objet: NomDeDonnee; preparation: PreparationId }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
   | { motif: 'sansApprenti'; sort: { id: string } }
   | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'grimoireRefuse' | 'grimoireMainsPrises' | 'supportSansCeSort' | 'spellUnknown'; qui: NomDeDonnee; sort: { id: string } }
@@ -657,6 +664,8 @@ export type RaisonDuRefus =
   | { motif: 'objetNonPorte'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'objetHorsDeLaMainPrincipale'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'objetEnRecharge'; objet: NomDeDonnee; heures: number }
+  | { motif: 'objetSansEntretien' | 'objetSansOccupant'; objet: NomDeDonnee }
+  | { motif: 'magieEndormie'; objet: NomDeDonnee; raison: { id: string } | null }
   | { motif: 'consommableSansObjet'; qui: NomDeDonnee; objet: NomDeDonnee; sansObjet: RaisonSansObjet | FaitDeDureeDeMaladie }
   | { motif: 'prepDone' | 'allActed' | 'sceneHorsSituation' | 'roundJoue' | 'sceneResolue' | 'rallyHorsPhase' | 'rallyNobody' | 'aleaHorsRound' }
   | { motif: 'preparationRequise'; prerequis: PrerequisDeBataille }
@@ -1010,6 +1019,7 @@ export type GesteJoue =
   | { verbe: 'troquer'; objet: ObjetTenu; contre: readonly [ObjetTenu, ...ObjetTenu[]] }
   | { verbe: 'ranger'; objet: ObjetTenu; dans?: ObjetTenu }
   | { verbe: 'verser'; objet: ObjetTenu; dans: ObjetTenu }
+  | { verbe: 'liberer'; objet: ObjetTenu }
   | { verbe: 'inscrire'; sort: { id: string }; objet: ObjetTenu }
   | { verbe: 'sortir'; objet: ObjetTenu }
   | { verbe: 'transmettre'; objet: ObjetTenu; a: Designe }

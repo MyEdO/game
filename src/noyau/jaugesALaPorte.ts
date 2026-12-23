@@ -5,16 +5,16 @@
 import { dataLabel } from '../data/schemas/dataLabel';
 import { totalSigne } from '../engine/dice';
 import { detailDuFacteur, faitDuDeplacement } from '../engine/faitsDeJauge';
-import { etatDeLaJauge, facteurDeLaJauge, jaugeDuCatalogue, varier, type RecalculDeJauge } from '../engine/jauges';
+import { etatDeLaJauge, facteurDeLaJauge, jaugeDuCatalogue, tomberAuRecalcul, type Jauge, type RecalculDeJauge } from '../engine/jauges';
 import type { UpkeepDeferTest } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { ouvrirAuSlotLibre, pushStep } from './cascade';
 import { touchActors } from './combatOrParty';
 import type { Get, Set } from './flowTypes';
 import { navireVise } from './navireOps';
-import { WORLD_STEP_OWNER, type CascadeStepMeta } from './pendings';
+import { WORLD_STEP_OWNER, type CascadeStep, type CascadeStepMeta } from './pendings';
 import { dieStep, stepPrecision } from './rollSeam';
-import { noterAuConseil, varierLaJaugeDuNavire } from './shipCrew';
+import { noterAuConseil } from './shipCrew';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
@@ -24,9 +24,9 @@ export const GENRES_D_ETAPE = ['echeance-de-jauge'] as const;
 export type DeDuRecalcul = Extract<Parameters<UpkeepDeferTest>[0], { kind: 'echeance-de-jauge' }>;
 
 /** Les dés que `recalcul` attend encore, un par facteur dû. MDG 14 l.143 */
-export const desDuRecalcul = ({ jauge, dus }: Pick<RecalculDeJauge, 'jauge' | 'dus'>): DeDuRecalcul[] => dus.map((facteur) => ({
+export const desDuRecalcul = ({ jauge, dus, acquis, etat }: Pick<RecalculDeJauge, 'jauge' | 'dus' | 'acquis' | 'etat'>): DeDuRecalcul[] => dus.map((facteur) => ({
   kind: 'echeance-de-jauge', label: stepPrecision(dataLabel(jauge.label), dataLabel(facteur.label)), de: { spec: facteur.effect.dice },
-  meta: { jaugeRecalculee: jauge.id, facteurDeJauge: facteur.id },
+  meta: { jaugeRecalculee: jauge.id, facteurDeJauge: facteur.id, echeanceDuRecalcul: etat.depuis, acquisDuRecalcul: acquis },
 }));
 
 /** L'étape du dé `de` d'un recalcul, tenue par la fiche `porteurId` ou par le navire de campagne (`WORLD_STEP_OWNER`). */
@@ -44,30 +44,33 @@ export function ouvrirLeRecalculDuNavire(get: Get, set: Set, des: readonly DeDuR
   });
 }
 
+/** L'effet signé du dé tombé de l'étape `step` sur `jauge`. */
+const effetTombe = (step: CascadeStep, jauge: Jauge): number =>
+  totalSigne(facteurDeLaJauge(jauge, garanti(step.meta?.facteurDeJauge, step.id, 'facteur de jauge tiré')).effect, () => garanti(step.de?.result, step.id, 'dé de jauge tombé').total);
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
     // MDG 14 l.143
-    'echeance-de-jauge': (get, set, step, hero) => {
-      const total = step.de?.result?.total;
-      if (total === undefined) return;
+    'echeance-de-jauge': (get, set, step, hero, { steps }) => {
+      if (!step.de?.result) return;
       const { catalogue: cat, vessel } = get();
+      const porteur = step.worldOwner ? navireVise(get())?.coque : hero;
+      if (!porteur || porteur.dead) return;
       const jauge = jaugeDuCatalogue(garanti(step.meta?.jaugeRecalculee, step.id, 'jauge recalculée'), cat);
-      const facteur = facteurDeLaJauge(jauge, garanti(step.meta?.facteurDeJauge, step.id, 'facteur de jauge tiré'));
-      const delta = totalSigne(facteur.effect, () => total);
-      if (step.worldOwner) {
-        const coque = vessel && navireVise(get())?.coque;
-        if (!coque) return;
-        const applique = varierLaJaugeDuNavire(get, set, coque, jauge, delta, undefined, detailDuFacteur(facteur));
-        noterAuConseil(get, set, applique);
-        return { applique };
-      }
-      if (!hero || hero.dead) return;
-      const avant = etatDeLaJauge(hero.jauges, jauge);
-      const apres = varier(avant, jauge, delta);
-      hero.jauges = { ...hero.jauges, [jauge.id]: apres.etat };
-      set(touchActors(get()));
-      return { applique: faitDuDeplacement(hero, jauge, apres.delta, avant.score, apres.etat.score, detailDuFacteur(facteur)) };
+      const dus = steps.filter((s) => s.kind === step.kind && s.actorId === step.actorId && s.meta?.jaugeRecalculee === jauge.id && s.meta.echeanceDuRecalcul === step.meta?.echeanceDuRecalcul);
+      const rang = dus.findIndex((s) => s.id === step.id);
+      const dernier = rang === dus.length - 1;
+      const somme = dus.slice(0, rang + 1).reduce((n, s) => n + effetTombe(s, jauge), step.meta?.acquisDuRecalcul ?? 0);
+      const portees = step.worldOwner ? vessel?.jauges : porteur.jauges;
+      const avant = etatDeLaJauge(portees, jauge);
+      const { etat, score } = tomberAuRecalcul(avant, jauge, somme, dernier);
+      const jauges = { ...portees, [jauge.id]: etat };
+      if (!step.worldOwner) { porteur.jauges = jauges; set(touchActors(get())); }
+      else if (vessel) set({ vessel: { ...vessel, jauges } });
+      const applique = faitDuDeplacement(porteur, jauge, effetTombe(step, jauge), dernier ? avant.score : score, score, detailDuFacteur(facteurDeLaJauge(jauge, step.meta!.facteurDeJauge!)));
+      if (step.worldOwner) noterAuConseil(get, set, applique);
+      return { applique };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

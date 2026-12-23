@@ -266,7 +266,7 @@ describe('#1262 lot 5a — MALADRESSE : sa charge vit sur l’étape', () => {
     expect(st, 'la Maladresse du défenseur est une étape de la séquence').toBeTruthy();
     expect(st!.actorId).toBe(hero.id);
     expect(st!.table, 'les Oups ! restent à tirer').toEqual({ tableId: 'oups' });
-    expect(st!.casse, 'sa charge vit SUR l’étape').toMatchObject({ des: [], reprise: { mode: 'oups', actorId: hero.id, weapon: { uid: 'sw' }, maladresse: 'oups' } });
+    expect(st!.casse, 'sa charge vit SUR l’étape').toMatchObject({ des: [], reprise: { mode: 'oups', actorId: hero.id, weapon: { uid: 'sw' }, maladresse: { tableau: 'oups' } } });
   });
 });
 

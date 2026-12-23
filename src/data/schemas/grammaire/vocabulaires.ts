@@ -26,12 +26,11 @@ function tableDe(noeud: unknown, nom: string): Readonly<Record<string, string>> 
 }
 
 /** Chaque vocabulaire, par son nom d'espace. Difficultés : `LDB 12 l.143-151` ; Expositions :
- *  `LDB 19 l.33-56` ; Tailles : `LDB 85 l.348-354` ; Astres : `ADE II 04 l.167`. */
+ *  `LDB 19 l.33-56` ; Tailles : `LDB 85 l.348-354`. */
 export const VOCABULAIRES = {
   difficultes: DIFFICULTY_NAMES,
   expositions: tableDe(exposureLevelSchema, 'expositions'),
   tailles: SIZE_LABEL,
-  astres: { soleil: 'Soleil', mannslieb: 'Mannslieb', morrslieb: 'Morrslieb' },
   ...VOCABULAIRES_D_ART,
 } as const satisfies Record<string, Readonly<Record<string, string>>>;
 

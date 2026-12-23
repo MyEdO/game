@@ -386,7 +386,7 @@ export function lancerDuTableau(
 const rangeeDuMode = (jeu: JeuDeCritique, table: CritTableKey, mode: ModeDeTouche, cat: Catalogue) =>
   garanti(critTableRows(jeu, table, cat).find((r) => r.modeDeTouche === mode), `${jeu}/${table}`, `rangée du mode de touche ${mode}`);
 
-/** Les États que pose au Corps la rangée que désigne `mode`, d'office ou par son Test. CRB 038 l.157 ; LDB 18 l.133 */
+/** Les États que pose au Corps la rangée que désigne `mode`, d'office ou par son Test. CRB 038 l.157 ; LDB 18 l.136 */
 export function etatsDuModeDeTouche(mode: ModeDeTouche, cat: Catalogue): string[] {
   const { ops, test } = rangeeDuMode(jeuDeCritique(false, cat), critTableKeyFor('corps'), mode, cat);
   const poses: GameOp[] = [...(ops ?? [])];

@@ -32,9 +32,9 @@ export function faitDuDeplacement(porteur: Porteur, jauge: Jauge, delta: number,
 /** Le détail du fait d'une variation que porte `facteur`. */
 export const detailDuFacteur = ({ id, label }: FacteurDeJauge): Pick<FaitDeJauge, 'facteur'> => ({ facteur: { id, nom: label } });
 
-/** Un fait `jauge` par facteur compté à l'ouverture du recalcul. */
-export const faitsDuRecalcul = (porteur: Porteur, { jauge, avant, comptes }: RecalculDeJauge): EntreeDuJournal[] =>
-  comptes.flatMap(({ facteur, delta, score }, i) => faitDuDeplacement(porteur, jauge, delta, i ? comptes[i - 1].score : avant, score, detailDuFacteur(facteur)));
+/** Un fait `jauge` par facteur compté à l'ouverture du recalcul, le palier atteint sur le dernier quand aucun dé n'est dû. */
+export const faitsDuRecalcul = (porteur: Porteur, { jauge, avant, comptes, dus }: RecalculDeJauge): EntreeDuJournal[] =>
+  comptes.flatMap(({ facteur, delta, score }, i) => faitDuDeplacement(porteur, jauge, delta, dus.length || i < comptes.length - 1 ? score : avant, score, detailDuFacteur(facteur)));
 
 /** Joue l'op `o` sur les jauges `portees` du `porteur`, une jauge absente naissant à `now`, s'il est donné : les jauges d'après, ses lignes, ou
  *  pourquoi son facteur reste sans objet ; `lancer` rend le total de ses dés. MDG 14 l.143 ; MDG 15 l.85 */

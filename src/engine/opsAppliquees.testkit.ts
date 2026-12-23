@@ -36,7 +36,7 @@ export const porteurDeLaMatrice = (over: SurchargeDeCombattant = {}): Combatant 
 
 /** Joue le cas `cas` sur un porteur neuf : le porteur après la pose, et ce que l'application a rendu. */
 export function jouerLeCas(cas: CasDOpPosee): { porteur: Combatant; sortie: Applique } {
-  const porteur = porteurDeLaMatrice(cas.porteur);
+  const porteur = porteurDeLaMatrice(structuredClone(cas.porteur));
   const sortie = applyOps(porteur, cas.ops, {
     rng: desEnSuite([1], { boucle: true }), idNeuf: () => 'neuf', auteurId: null, label: 'Sort de test', source: SOURCE, now: 0, ...cas.ctx,
   });
@@ -134,6 +134,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     attendus: (c) => deitySkills(priestCult(c)).map((id) => ({ op: { op: 'skillMod', skill: { id }, mod: -10 }, duree: { minutes: 60 } })),
   },
   { nom: 'skillDRBonus (Compétence)', ops: [{ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 }], attendus: () => unique({ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 }) },
+  { nom: 'skillDRBonus à durée propre', ops: [{ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1, durationHours: 2 }], attendus: () => unique({ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 }, { minutes: 120 }) },
   { nom: 'skillDRBonus (type de Test)', ops: [{ op: 'skillDRBonus', testType: { id: 'progression' }, bonus: { bonusOf: 'force-mentale' } }], attendus: () => unique({ op: 'skillDRBonus', testType: { id: 'progression' }, bonus: 4 }) },
   { nom: 'crewTestMod', ops: [{ op: 'crewTestMod', mod: 10 }], attendus: () => unique({ op: 'crewTestMod', mod: 10 }) },
   { nom: 'light', ctx: { defaultUntilTime: 10 }, ops: [{ op: 'light', radiusM: 10 }], attendus: () => unique({ op: 'light', radiusM: 10 }, { minutes: 10 }) },

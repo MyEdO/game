@@ -1020,13 +1020,13 @@
   {
     "id": "creation-plancher-des-caracteristiques",
     "type": "reglesOptionnelles",
-    "label": "Caractéristique de départ au moins à 0",
+    "label": "Caractéristique tirée au moins à 0",
     "ref": "CRB 102 l.19",
-    "maison": "CRB 014 ne borne pas le total d’une Caractéristique de départ, et CRB 102 l.19 ne reprend pas la clause de LDB 77 l.108 pour une valeur de 5 : sous la création du livre de base 5e, une Caractéristique dont le total sort négatif est ramenée à 0. Errata maison révisable (#5216).",
+    "maison": "CRB 014 ne borne pas le total d’une Caractéristique de départ, et CRB 102 l.19 ne reprend pas la clause de LDB 77 l.108 pour une valeur de 5 : une Caractéristique dont le total sort négatif, celle d’un personnage créé comme celle d’un PNJ varié au hasard, est ramenée à 0. Errata maison révisable (#5216, #5883).",
     "group": "Création",
     "kind": "flag",
     "default": true,
-    "hint": "Une Caractéristique de départ dont le total (modificateur d’espèce plus jet ou Points) serait négatif vaut 0."
+    "hint": "Une Caractéristique dont le total serait négatif vaut 0 : celle d’un personnage créé (modificateur d’espèce plus jet ou Points), celle d’un PNJ ou d’une créature variés au hasard."
   },
   {
     "id": "creation-points-caracteristique-inexistante",
@@ -1786,6 +1786,20 @@
     "hint": "Activée, quand le personnage d’un joueur meurt au combat, son joueur dit si sa mort est héroïque. Les compagnons qui l’ont vue gagnent alors +20 à leurs Tests de Psychologie face aux mêmes Groupes d’ennemis, pour toujours. Plusieurs souvenirs face au même ennemi ne s’ajoutent pas. Désactivée, la mort d’un compagnon ne laisse rien."
   },
   {
+    "id": "yenlui",
+    "type": "reglesOptionnelles",
+    "label": "Yenlui",
+    "ref": "HEPG 16 l.15-74",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 46
+    },
+    "group": "Psychologie",
+    "kind": "flag",
+    "default": false,
+    "hint": "Chaque elfe tient son équilibre entre l’ombre et la lumière ; hors d’équilibre, des Tests et des Incantations perdent des DR. En 5e, l’elfe ne doit plus d’Activité à son équilibre pendant l’interlude."
+  },
+  {
     "id": "chirurgie-dr-cible",
     "type": "reglesOptionnelles",
     "coeur": "4e",
@@ -2539,6 +2553,49 @@
     "default": false,
     "reprojetteEquipement": true,
     "hint": "Les armures légère, moyenne et lourde, d’une pièce, remplacent en vente les armures par pièces. Les armures de monture restent en vente. Les pièces déjà possédées se fondent dans leur armure d’une pièce, et désactiver l’option ne rend pas les pièces. Désactivé par défaut."
+  },
+  {
+    "id": "armures-ade3",
+    "type": "reglesOptionnelles",
+    "label": "Armures d'Archives III",
+    "ref": "ADE3 25 l.16-66 ; ADE3 26 l.5-33 ; ADE3 27 l.5-34 ; ADE3 24 l.5-30",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36
+    },
+    "group": "Possessions",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "reprojetteEquipement": true,
+    "hint": "La table des armures d’Archives III remplace celle du livre de base et met en vente les doublures, les brigandines, le bassinet, l’armet et la salade. Cuirs et mailles ne se portent plus que sous une brigandine ou un plastron, une doublure sous toute armure. L’équipement possédé se recalcule à l’activation comme à la désactivation. Désactivé par défaut."
+  },
+  {
+    "id": "armure-recuperee",
+    "type": "reglesOptionnelles",
+    "label": "Armure prise à autrui",
+    "ref": "ADE3 22 l.11-33",
+    "maison": "ADE3 22 l.11 laisse au MJ de dire quand une armure va, ne va pas, ou se tire : le jeu tire une fois, par héros, pour toute pièce faite pour un autre. Une pièce faite pour un porteur d’une autre Taille ne va pas, sans tirer. ADE3 22 l.27 : ajuster une armure sans PA compte 1 PA par Localisation.",
+    "group": "Possessions",
+    "kind": "flag",
+    "default": true,
+    "coeur": "4e",
+    "hint": "Un héros essaie une armure prise à autrui avant de la porter. Elle lui va, le gêne, et pèse alors tout son Encombrement même portée, ou ne lui va pas. Une armure mal ajustée se fait ajuster comme une réparation. Chaque héros n’essaie une pièce qu’une fois. Une armure achetée, reçue à la création ou en récompense est faite pour lui. Activé par défaut."
+  },
+  {
+    "id": "reparation-dr-par-heure",
+    "type": "reglesOptionnelles",
+    "label": "Réparer soi-même : DR de travail par heure",
+    "ref": "LDB 63 l.66",
+    "maison": "LDB 63 l.66 laisse un héros réparer son armure sans dire en combien de temps : durée maison, calculée sur les DR qu’ADE3 24 l.19-24 demande par PA. Au défaut de 5 DR par heure, 1 PA de cuir ou de brigandine prend 1 heure, 1 PA de mailles 2 heures et 1 PA de plate 3 heures.",
+    "group": "Possessions",
+    "kind": "param",
+    "default": 5,
+    "min": 1,
+    "max": 5,
+    "step": 1,
+    "coeur": "4e",
+    "hint": "Plus la valeur est haute, plus un héros qui répare sans Test va vite. Les heures par PA s’arrondissent à l’inférieur."
   },
   {
     "id": "animaux-par-soigneur",

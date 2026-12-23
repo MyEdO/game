@@ -65,7 +65,7 @@ export const SOURCES_DE_SPECS = {
   weaponsRanged: { univers: 'trappings.json?categorie=distance', libelle: LIBELLE_AU_LABEL },
   exposureLevels: { univers: 'vocabulaire:expositions', libelle: { vocabulaire: 'expositions' } },
   difficulties: { univers: 'vocabulaire:difficultes', libelle: { vocabulaire: 'difficultes' } },
-  astres: { univers: 'vocabulaire:astres', libelle: { vocabulaire: 'astres' } },
+  astres: { univers: 'astres.json', libelle: LIBELLE_AU_LABEL },
   arcaneDomains: { univers: 'domains.json', pool: 'domains.json?arcane', libelle: LIBELLE_AU_LABEL },
   sorts: { univers: 'spells.json?cn', libelle: LIBELLE_AU_LABEL },
   potions: { univers: 'trappings.json?difficulteDesIngredients', libelle: LIBELLE_AU_LABEL },
@@ -74,7 +74,7 @@ export const SOURCES_DE_SPECS = {
   metiers: { univers: cleDesSpecs('skills.json', 'metier'), libelle: LIBELLE_AU_LABEL },
   lieuxDeLaCarte: { lieuxDeLaCarte: true },
   groupesDAppartenance: { univers: cleFiltree('groups.json', CIBLE_D_APPARTENANCE), libelle: LIBELLE_AU_LABEL },
-  creatures: { univers: 'creatures.json?harvest', libelle: LIBELLE_AU_LABEL },
+  creatures: { univers: 'creatures.json', pool: 'creatures.json?harvest', libelle: LIBELLE_AU_LABEL },
 } as const satisfies Record<SpecsSource, SourceDeSpecs>;
 
 /** Les sources dont l'univers est un espace du catalogue. */

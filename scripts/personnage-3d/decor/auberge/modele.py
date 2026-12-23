@@ -8,15 +8,16 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (ANGLES, COTES, FRONT, HAUT, MAT, POTEAU, X, Y, autour, bordage, bougie, cercle, chaine, coque,
-                       courbee, decoupee, fil, froncee, lisse, pave, piece, planche, profilee, rond, tore, tour, tourne, tournee)
+from geometrie import (ANGLES, COTES, FRONT, HAUT, MAT, POTEAU, X, Y, autour, bordage, bougie, cercle, chaine, clou, coque,
+                       courbee, decoupee, feuille, fil, froncee, lisse, pave, piece, planche, profilee, rond, tore, tour, tourne, tournee)
 from gabarit import NOEUD_EMISSIF
 from maille import poutre
 
 DECORS = ("lustre-a-bougies", "grande-tablee", "vaisselier", "table-de-cuisine", "diable-de-debardeur",
           "crochets-de-debardeur", "tableau-des-equipes", "casiers-a-lettres", "guichet-de-poste", "harnais-au-mur", "table-de-jeu",
           "alcove-a-banquettes", "table-de-des", "oratoire-de-ranald", "table-de-comptable", "butin-recele", "jambons-pendus",
-          "comptoir-de-soupe")
+          "comptoir-de-soupe", "table-a-the", "presentoir-a-gateaux", "table-dressee", "grande-table-dressee", "buffet-de-mets-exotiques",
+          "pupitre-de-maitre-d-hotel", "box-de-chenil", "autel-de-stromfels", "attirail-de-ratier")
 
 
 def poterie(m, primitive, profil, cotes, mat):
@@ -785,11 +786,349 @@ def comptoir(D, G, pieces, a):
         poterie(pieces["pain"], G.primitives[rang], S["miche"], 12, "pain")
 
 
+def nappe(m, primitive, N, a, mat="nappe"):
+    """Une nappe tombante d'après `NAPPE` dans la boîte `primitive` : son dessus tendu, ses quatre retombées à plis."""
+    c, (lx, ly, lz) = pave(primitive)
+    haut, creux, pas = c.z + lz / 2, N["creux"], N["pas"]
+    demis = Vector((lx / 2 - creux, ly / 2 - creux, 0))
+
+    def anneau(z, recul, part):
+        """Le bord de la nappe à la hauteur `z`, dans le sens direct, en retrait de `recul`, ses plis ouverts de `part`."""
+        points = []
+        for dehors, u in ((-Y, X), (X, Y), (Y, -X), (-X, -Y)):
+            long, bord = (abs(d.dot(demis)) - recul for d in (u, dehors))
+            nombre = max(1, round(2 * abs(u.dot(demis)) / N["pli"])) * pas
+            points += [Vector((c.x, c.y, z)) + u * (long * (2 * j / nombre - 1)) + dehors * (bord + creux * part * math.sin(2 * math.pi * j / pas))
+                       for j in range(nombre)]
+        return points
+    coque(m, [anneau(c.z - lz / 2, 0.0, 1.0), anneau(c.z, 0.002, 0.9), anneau(haut - 0.06, 0.006, 0.35), anneau(haut - 0.012, 0.009, 0.0), anneau(haut, 0.02, 0.0)], mat, (c.x, c.y, haut))
+
+
+def flambeau(pieces, G, rangs, D):
+    """Un flambeau de table, des trois cylindres de rangs `rangs` : pied tourné, cire, flamme."""
+    J = D["JEU"]
+    pied, cire, flamme = (G.primitives[rang] for rang in rangs)
+    poterie(pieces["laiton"], pied, D["DRESSEE"]["flambeau"], 14, "laiton")
+    poterie(pieces["cire"], cire, J["cire"], 9, "cire")
+    poterie(pieces[NOEUD_EMISSIF], flamme, J["feu"], 7, "flamme")
+
+
+def the(D, G, pieces, a):
+    """Une table à thé d'après `THE`."""
+    T, bois, gres = D["THE"], pieces[MAT], pieces["gres"]
+    c, rayon, haut = rond(G.primitives[T["nappe"]])
+    froncee(pieces["nappe"], [(c + HAUT * (haut * (h - 0.5)), (rayon * large, rayon * large), creux) for h, large, creux in T["drape"]], *T["plis"], a, "nappe")
+    tourne(bois, G.primitives[T["fut"]], D["JEU"]["tourne"], 14, MAT)
+    p, (px, py, pz) = pave(G.primitives[T["pied"]])
+    for long, demi in ((X, px / 2), (Y, py / 2)):
+        profilee(bois, p - long * demi, p + long * demi, (pz / 2, 0.05), D["JEU"]["patin"], MAT, HAUT, Y if long is X else X)
+    pied, r, h = poterie(gres, G.primitives[T["theiere"]], T["panse"], 18, "gres")
+    b, (bx, _, bz) = pave(G.primitives[T["bec"]])
+    courbee(gres, lisse([pied + X * (r * 0.7) + HAUT * (h * 0.3), Vector((b.x - bx * 0.05, b.y, b.z - bz * 0.1)), Vector((b.x + bx * 0.46, b.y, b.z + bz * 0.46))], 4), Y, (0.026, 0.012), 9, "gres")
+    anse(gres, pied, r * 0.8, h * 0.9, -Y, 0.008, "gres")
+    for rang in T["tasses"]:
+        q, r, h = rond(G.primitives[rang])
+        q = q - HAUT * (h / 2)
+        tour(gres, [(q.z + h * z, r * x) for z, x in T["soucoupe"]], "z", (q.x, q.y, 0), 14, "gres")
+        tour(gres, [(q.z + h * z, r * x) for z, x in T["tasse"]], "z", (q.x, q.y, 0), 12, "gres")
+        cote = autour(X, Y, a.uniform(0, 2 * math.pi))
+        courbee(gres, lisse([q + cote * (r * x) + HAUT * (h * z) for x, z in ((0.5, 0.82), (0.86, 0.76), (0.82, 0.44), (0.42, 0.34))], 2), cote.cross(HAUT), (0.005, 0.005), 5, "gres")
+    poterie(pieces["etain"], G.primitives[T["plat"]], D["PLAT"], 18, "etain")
+    gateau(pieces, G.primitives[T["gateau"]], D, True)
+
+
+def gateau(pieces, primitive, D, entame=False):
+    """Un gâteau rond glacé d'après `GATEAU` dans le cylindre `primitive`, une part ôtée s'il est `entame`."""
+    P, m = D["GATEAU"], pieces["pate"]
+    c, r, h = rond(primitive)
+    bas = c - HAUT * (h / 2)
+    tour_ = 2 * math.pi * (0.84 if entame else 1)
+    pas = 20
+    for z0, z1, part, mat in P["etages"]:
+        nom = "creme" if mat else "pate"
+        m = pieces[nom]
+        if not entame:
+            tour(m, [(bas.z + h * z0, 0.0), (bas.z + h * z0, r * part), (bas.z + h * z1, r * part), (bas.z + h * z1, 0.0)], "z", (c.x, c.y, 0), pas, nom)
+            continue
+        bord = [autour(X, Y, tour_ * j / pas) * (r * part) for j in range(pas + 1)]
+        coque(m, [[bas + HAUT * (h * z)] + [bas + HAUT * (h * z) + q for q in bord] for z in (z0, z1)], nom)
+    for k in range(P["cerises"]):
+        t = tour_ * (k + 0.5) / P["cerises"]
+        q = bas + autour(X, Y, t) * (r * 0.72) + HAUT * (h * P["etages"][-1][1])
+        tournee(pieces["fruit"], q - HAUT * 0.004, q + HAUT * (h * 0.99 - h * P["etages"][-1][1]), X, Y, r * 0.11, ((0.0, 0.6), (0.4, 1.0), (0.8, 0.7), (1.0, 0.2)), 7, "fruit")
+
+
+def presentoir(D, G, pieces, a):
+    """Un présentoir à gâteaux d'après `PRESENTOIR`."""
+    P, bois, etain = D["PRESENTOIR"], pieces[MAT], pieces["etain"]
+    face, (lx, _, lz), bas = bas_de_meuble(bois, G.primitives[P["corps"]], P["plinthe"], D)
+    tete = face.z + lz / 2
+    for k in range(P["panneaux"]):
+        porte(bois, Vector((face.x + lx * ((k + 0.5) / P["panneaux"] - 0.5), face.y, (bas + tete) / 2)), X, lx / P["panneaux"] / 2 - 0.012, (tete - bas) / 2 - 0.015, D["PORTE"])
+    piece(bois, G.primitives[P["dessus"]], D["ARETE"])
+    for pied, haut in P["gateaux"]:
+        poterie(etain, G.primitives[pied], P["pied"], 20, "etain")
+        gateau(pieces, G.primitives[haut], D, pied == P["entame"])
+    piece(etain, G.primitives[P["plaque"]], 0.006, "etain")
+    c, (lx, ly, lz) = pave(G.primitives[P["tartelettes"]])
+    nx, ny = P["rangs"]
+    for i in range(nx):
+        for j in range(ny):
+            q = c + X * (lx * ((i + 0.5) / nx - 0.5)) + Y * (ly * ((j + 0.5) / ny - 0.5)) - HAUT * (lz / 2)
+            r = min(lx / nx, ly / ny) * 0.46
+            tour(pieces["pate"], [(q.z + lz * h, r * x) for h, x in P["tartelette"]], "z", (q.x, q.y, 0), 10, "pate")
+            tournee(pieces["fruit"], q + HAUT * (lz * 0.3), q + HAUT * (lz * 0.86), X, Y, r * 0.78, ((0.0, 1.0), (0.7, 1.0), (1.0, 0.6)), 9, "fruit")
+    for rang in P["sirops"]:
+        poterie(pieces["verre"], G.primitives[rang], D["JEU"]["verre"], 12, "verre")
+    pied, r, h = poterie(pieces["gres"], G.primitives[P["pot"]], D["PICHET"], 14, "gres")
+    anse(pieces["gres"], pied, r * 0.7, h, X, 0.008, "gres")
+
+
+def table_dressee(D, G, pieces, a):
+    """Une table dressée d'après `DRESSEE` ou `GRANDE_DRESSEE` : nappe, flambeaux, assiettes, gobelets."""
+    T = D["GRANDE_DRESSEE"] if len(G.primitives) > 20 else D["DRESSEE"]
+    laiton, etain, P = pieces["laiton"], pieces["etain"], G.primitives
+    nappe(pieces["nappe"], P[T["nappe"]], D["NAPPE"], a)
+    for rangs in T["flambeaux"]:
+        flambeau(pieces, G, rangs, D)
+    for rang in T["assiettes"]:
+        poterie(etain, P[rang], D["PLAT"], 20, "etain")
+    for rang in T["gobelets"]:
+        poterie(laiton, P[rang], D["DRESSEE"]["gobelet"], 12, "laiton")
+    for rang in T.get("couverts", ()):
+        c, (lx, ly, lz) = pave(P[rang])
+        planche(etain, c - X * (lx / 2), c + X * (lx * 0.1), Y, HAUT, ly * 0.2, lz * 0.3, 0.001, "etain")
+        planche(etain, c + X * (lx * 0.08), c + X * (lx / 2), Y, HAUT, ly * 0.45, lz * 0.25, 0.001, "etain")
+    if "carafe" in T:
+        poterie(pieces["verre"], P[T["carafe"]], D["JEU"]["verre"], 14, "verre")
+    if "coupe" in T:
+        poterie(laiton, P[T["coupe"]], D["DRESSEE"]["coupe_"], 22, "laiton")
+        c, r, h = rond(P[T["fruits"]])
+        for nombre, part, z in T["pyramide"]:
+            for k in range(nombre):
+                q = c + autour(X, Y, 2 * math.pi * (k + z) / nombre) * (r * part) + HAUT * (h * (z - 0.5))
+                b = r * 0.32
+                tournee(pieces["fruit"], q - HAUT * b, q + HAUT * b, X, Y, b, D["DRESSEE"]["fruit"], 9, "fruit")
+
+
+def buffet(D, G, pieces, a):
+    """Un buffet de mets exotiques d'après `BUFFET` : un oiseau rôti remonté dans ses plumes, une cloche, un œuf géant."""
+    B, bois, laiton, P = D["BUFFET"], pieces[MAT], pieces["laiton"], G.primitives
+    face, (lx, _, lz), bas = bas_de_meuble(bois, P[B["corps"]], D["VAISSELIER"]["plinthe"], D)
+    tete = face.z + lz / 2
+    for k in range(4):
+        porte(bois, Vector((face.x + lx * ((k + 0.5) / 4 - 0.5), face.y, (bas + tete) / 2)), X, lx / 8 - 0.012, (tete - bas) / 2 - 0.015, D["PORTE"], 0.8 if k % 2 == 0 else -0.8, (laiton, "laiton"))
+    piece(bois, P[B["dessus"]], D["ARETE"])
+    piece(laiton, P[B["plat"]], 0.012, "laiton")
+    corps, r, long = rond({**P[B["oiseau"]], "axis": "h"})
+    chair, plume = pieces["chair"], pieces["plume"]
+    tournee(chair, corps - X * (long / 2), corps + X * (long / 2), Y, HAUT, r, B["poitrail"], 14, "chair")
+    for cote in COTES:
+        q = corps - X * (long * 0.18) + Y * (cote * r * 0.72) - HAUT * (r * 0.3)
+        tournee(chair, q, q - X * (long * 0.26) + HAUT * (r * 0.8), Y, HAUT, r * 0.4, ((0.0, 0.5), (0.3, 1.0), (0.6, 0.6), (1.0, 0.25)), 9, "chair")
+    c, (_, qy, qz) = pave(P[B["queue"]])
+    pied = Vector((c.x, c.y, c.z - qz / 2))
+    for rang, (nombre, part) in enumerate(B["eventail"]):
+        for k in range(nombre):
+            t = math.pi * (0.08 + 0.84 * k / (nombre - 1))
+            d = Vector((0, math.cos(t), math.sin(t)))
+            portee = min(qy / 2 / max(abs(d.y), 1e-3), qz / max(d.z, 1e-3), qz * 0.96) * part
+            feuille(plume, pied + X * (0.012 * rang - 0.02) + d * 0.02, d, X.cross(d), portee, B["plume"], 0.034, 0.005, "plume")
+    col, r, h = rond(P[B["col"]])
+    bec, (tx, ty, tz) = pave(P[B["tete"]])
+    courbee(plume, lisse([col - HAUT * (h / 2) - X * 0.03, col - HAUT * (h * 0.1) + X * 0.012, col + HAUT * (h * 0.34), Vector((bec.x - tx * 0.12, bec.y, bec.z))], 4), Y, (0.045, 0.026), 9, "plume")
+    tournee(plume, bec - X * (tx * 0.32), bec + X * (tx * 0.2), Y, HAUT, 0.04, ((0.0, 0.5), (0.4, 1.0), (1.0, 0.5)), 9, "plume")
+    tournee(laiton, bec + X * (tx * 0.18), bec + X * (tx * 0.48), Y, HAUT, 0.02, ((0.0, 1.0), (1.0, 0.1)), 6, "laiton")
+    for k in range(3):
+        q = bec - X * (tx * (0.02 + 0.09 * k))
+        fil(plume, q, q + HAUT * (tz * 0.46) - X * 0.012, 0.004, 4, "plume")
+    poterie(laiton, P[B["assiette"]], D["PLAT"], 20, "laiton")
+    poterie(pieces["etain"], P[B["cloche"]], B["dome"], 20, "etain")
+    poterie(laiton, P[B["coquetier"]], D["DRESSEE"]["coupe_"], 18, "laiton")
+    tourne(pieces["os"], P[B["oeuf"]], B["coquille"], 16, "os")
+
+
+def pupitre(D, G, pieces, a):
+    """Un pupitre de maître d'hôtel d'après `PUPITRE`."""
+    P, bois, papier, prim = D["PUPITRE"], pieces[MAT], pieces["papier"], G.primitives
+    c, (lx, ly, lz) = pave(prim[P["pied"]])
+    profilee(bois, c - HAUT * (lz / 2), c + HAUT * (lz / 2), (lx / 2, ly / 2), ((0.0, 1.0, 1.0, 0.1), (0.5, 1.0, 1.0, 0.1), (1.0, 0.6, 0.6, 0.1)))
+    c, (lx, ly, lz) = pave(prim[P["fut"]])
+    profilee(bois, c - HAUT * (lz / 2), c + HAUT * (lz / 2), (lx / 2, ly / 2), POTEAU)
+    c, (lx, ly, lz) = pave(prim[P["caisse"]])
+    piece(bois, prim[P["caisse"]], 0.012)
+    porte(bois, c + FRONT * (ly / 2 - D["PORTE"]["saillie"]), X, lx * 0.42, lz * 0.42, {**D["PORTE"], "cadre": 0.03})
+    c, (lx, ly, lz) = pave(prim[P["registre"]])
+    planche(pieces["cuir"], c - Y * (ly / 2) - HAUT * (lz * 0.36), c + Y * (ly / 2) - HAUT * (lz * 0.36), X, HAUT, lx / 2, lz * 0.14, 0.002, "cuir")
+    for cote in COTES:
+        q = c + X * (cote * lx * 0.24)
+        planche(papier, q - Y * (ly * 0.47) + HAUT * (lz * 0.05), q + Y * (ly * 0.47) + HAUT * (lz * 0.05), X, HAUT, lx * 0.225, lz * 0.28, 0.004, "papier")
+        for k in range(P["lignes"]):
+            y = ly * (0.36 - 0.72 * k / (P["lignes"] - 1))
+            planche(pieces["cuir"], q + Y * y - X * (lx * 0.16) + HAUT * (lz * 0.335), q + Y * y + X * (lx * a.uniform(0.04, 0.17)) + HAUT * (lz * 0.335), Y, HAUT, 0.003, 0.0012, 0.0004, "cuir")
+    pied, r, h = poterie(pieces["laiton"], prim[P["cloche"]], P["clochette"], 14, "laiton")
+    tournee(bois, pied + HAUT * (h * 0.58), pied + HAUT * h, X, Y, r * 0.34, ((0.0, 0.5), (0.5, 1.0), (0.9, 0.9), (1.0, 0.4)), 8)
+    chandelle(pieces, G, P["chandelle"], D)
+
+
+def chenil(D, G, pieces, a):
+    """Un box de chenil d'après `CHENIL` : plancher, paille, trois cloisons de planches, une grille et sa porte ; un chien couché, sa gamelle."""
+    C, bois, fer, P = D["CHENIL"], pieces[MAT], pieces["fer"], G.primitives
+    c, (lx, ly, lz) = pave(P[C["plancher"]])
+    bordage(bois, c, X, Y, lx, ly, lz, C["planches"], D, a)
+    c, (lx, ly, lz) = pave(P[C["paille"]])
+    profilee(pieces["paille"], c - HAUT * (lz / 2), c + HAUT * (lz * 0.2), (lx / 2, ly / 2), ((0.0, 1.0, 1.0, 0.1), (0.5, 0.98, 0.98, 0.1), (1.0, 0.86, 0.86, 0.2)), "paille")
+    geometrie.brins(pieces["paille"], c - HAUT * (lz / 2), lx / 2, ly / 2, lz, C["brins"], a)
+    for rang in C["cloisons"]:
+        c, (lx, ly, lz) = pave(P[rang])
+        long, travers, portee, epais = (X, Y, lx, ly) if lx > ly else (Y, X, ly, lx)
+        for k in range(C["ais"]):
+            q = c + HAUT * (lz * ((k + 0.5) / C["ais"] - 0.5))
+            planche(bois, q - long * (portee / 2 - a.uniform(0, 0.012)), q + long * (portee / 2 - a.uniform(0, 0.012)), travers, HAUT, epais * 0.24, lz / C["ais"] / 2 - 0.006, 0.004)
+        for part in (-1, 1):
+            q = c + long * (part * (portee / 2 - 0.045))
+            planche(bois, q - HAUT * (lz / 2), q + HAUT * (lz / 2), long, travers, 0.04, epais / 2, D["ARETE"])
+    for rang in C["grilles"]:
+        c, (lx, ly, lz) = pave(P[rang])
+        for z in (-0.46, -0.02, 0.46):
+            planche(fer, c - X * (lx / 2) + HAUT * (lz * z), c + X * (lx / 2) + HAUT * (lz * z), Y, HAUT, ly * 0.2, 0.018, 0.003, "fer")
+        for k in range(C["barreaux"]):
+            q = c + X * (lx * (k / (C["barreaux"] - 1) - 0.5) * 0.96)
+            fil(fer, q - HAUT * (lz * 0.47), q + HAUT * (lz * (0.5 if k in (0, C["barreaux"] - 1) else 0.47)), 0.012, 7, "fer")
+    c, (lx, _, lz) = pave(P[C["grilles"][1]])
+    planche(fer, c - X * (lx * 0.56), c - X * (lx * 0.3), Y, HAUT, 0.02, 0.026, 0.004, "fer")
+    poterie(pieces["etain"], P[C["gamelle"]], D["JATTE"], 16, "etain")
+    chien(pieces["poil"], G, C)
+
+
+def chien(m, G, C):
+    """Un chien couché en rond d'après `CHENIL`, dans les primitives de son corps, de sa tête, de ses pattes et de sa queue."""
+    P = G.primitives
+    corps, r, long = rond({**P[C["corps"]], "axis": "h"})
+    tournee(m, corps - X * (long / 2) - HAUT * (r * 0.05), corps + X * (long / 2) + HAUT * (r * 0.08), Y, HAUT, r, C["flancs"], 14, "poil")
+    tete, (tx, ty, tz) = pave(P[C["tete"]])
+    crane = tete - X * (tx * 0.2) + HAUT * (tz * 0.06)
+    tournee(m, corps + X * (long * 0.34) + HAUT * (r * 0.2), crane, Y, HAUT, r * 0.62, ((0.0, 1.0), (0.6, 0.86), (1.0, 0.74)), 11, "poil")
+    tournee(m, crane - X * (tx * 0.16), crane + X * (tx * 0.2), Y, HAUT, tz * 0.4, ((0.0, 0.5), (0.3, 1.0), (0.7, 0.92), (1.0, 0.56)), 11, "poil")
+    tournee(m, crane + X * (tx * 0.12) - HAUT * (tz * 0.1), crane + X * (tx * 0.62) - HAUT * (tz * 0.24), Y, HAUT, tz * 0.22, ((0.0, 1.0), (0.7, 0.82), (1.0, 0.5)), 9, "poil")
+    for cote in COTES:
+        q = crane + Y * (cote * tz * 0.34) + HAUT * (tz * 0.2) - X * (tx * 0.04)
+        tournee(m, q, q + Y * (cote * tz * 0.12) - HAUT * (tz * 0.44), X, Y, tz * 0.16, ((0.0, 0.6), (0.4, 1.0), (1.0, 0.3)), 7, "poil")
+    pattes, (px, py, pz) = pave(P[C["pattes"]])
+    for cote in COTES:
+        q = pattes + Y * (cote * py * 0.24)
+        tournee(m, q - X * (px * 0.44), q + X * (px * 0.47), Y, HAUT, pz * 0.44, ((0.0, 0.7), (0.2, 1.0), (0.8, 0.8), (0.92, 1.0), (1.0, 0.6)), 9, "poil")
+        cuisse = corps - X * (long * 0.24) + Y * (cote * r * 0.6) - HAUT * (r * 0.3)
+        tournee(m, cuisse - Y * (cote * 0.02), cuisse + Y * (cote * r * 0.3), X, HAUT, r * 0.66, ((0.0, 0.8), (0.5, 1.0), (1.0, 0.7)), 11, "poil")
+    queue, (qx, qy, qz) = pave(P[C["queue"]])
+    courbee(m, lisse([queue + X * (qx * x) + Y * (FRONT.y * qy * y) for x, y in ((0.2, -0.46), (-0.3, -0.36), (-0.44, 0.1), (-0.1, 0.42))], 4), HAUT, (0.034, 0.014), 8, "poil")
+
+
+def autel(D, G, pieces, a):
+    """L'autel de Stromfels d'après `STROMFELS` : un bloc de pierre, un rocher en aileron de requin, une mâchoire, un
+    trident, une écuelle de sang, deux chandelles."""
+    S, pierre, fer, os_, P = D["STROMFELS"], pieces["pierre"], pieces["fer"], pieces["os"], G.primitives
+    c, cotes = pave(P[S["bloc"]])
+    geometrie.appareil(pierre, c, cotes, c.z - cotes[2] / 2, c.z + cotes[2] / 2, S["parement"], S["taille"], a, {})
+    piece(pierre, P[S["dalle"]], 0.014, "pierre")
+    c, (lx, ly, lz) = pave(P[S["aileron"]])
+    contour = [c + X * (lx * q.x) + HAUT * (lz * (q.y - 0.5)) for q in lisse([Vector((x, z, 0)) for x, z in S["profil"]], 3)]
+    decoupee(pieces["roche"], contour, Y, (-ly / 2, ly / 2), 0.05, "roche")
+    c, (lx, ly, lz) = pave(P[S["machoire"]])
+    for sens, part in ((1, 1.0), (-1, 0.94)):
+        arc = [c + X * (lx * 0.44 * part * math.cos(t)) + HAUT * (sens * lz * 0.42 * math.sin(t)) for t in (math.pi * k / 12 for k in range(13))]
+        courbee(os_, arc, Y, (0.03, 0.03), 7, "os")
+        for rang, recul in ((0, 0.0), (1, 0.035)):
+            for k in range(S["dents"]):
+                t = math.pi * (k + 0.5 + rang * 0.5) / (S["dents"] + rang)
+                pied = c + X * (lx * 0.4 * part * math.cos(t)) + HAUT * (sens * lz * 0.38 * math.sin(t)) + FRONT * (0.03 - recul)
+                vers = (c - pied).normalized()
+                vers = Vector((vers.x, 0, vers.z)).normalized()
+                u = vers.cross(Y)
+                coque(os_, [[pied + u * (0.024 * x) + Y * (0.008 * y) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]], "os", pied + vers * 0.07)
+    hampe, r, long = rond(P[S["hampe"]])
+    fil(fer, hampe - HAUT * (long / 2), hampe + HAUT * (long / 2), r * 0.8, 9, "fer")
+    c, (lx, _, lz) = pave(P[S["fourche"]])
+    bas = c.z - lz / 2
+    planche(fer, Vector((c.x - lx * 0.46, c.y, bas + 0.03)), Vector((c.x + lx * 0.46, c.y, bas + 0.03)), Y, HAUT, 0.012, 0.016, 0.003, "fer")
+    for k in (-1, 0, 1):
+        q = Vector((c.x + k * lx * 0.42, c.y, bas + 0.03))
+        haut = lz * (0.94 if k == 0 else 0.86) - 0.03
+        tournee(fer, q, q + HAUT * haut, X, Y, 0.03, ((0.0, 0.4), (0.62, 0.34), (0.66, 1.0), (1.0, 0.06)), 6, "fer")
+    poterie(pieces["gres"], P[S["ecuelle"]], D["JATTE"], 16, "gres")
+    e, r, h = rond(P[S["sang"]])
+    fil(pieces["sang"], e - HAUT * (h / 2), e + HAUT * (h * 0.3), r * 0.86, 16, "sang")
+    for rangs in S["chandelles"]:
+        chandelle(pieces, G, rangs, D)
+
+
+def attirail(D, G, pieces, a):
+    """L'attirail d'un ratier d'après `RATIER` : un râtelier à deux tablettes ; deux pièges à mâchoires, des queues de rat
+    clouées, deux nasses de fer, deux pots de poison, un panier, une glène."""
+    R, bois, fer, P = D["RATIER"], pieces[MAT], pieces["fer"], G.primitives
+    fond_de_planches(bois, P[R["fond"]], 7, a)
+    for rang in R["montants"]:
+        c, (lx, ly, lz) = pave(P[rang])
+        for cote in COTES:
+            q = c + Y * (cote * (ly / 2 - 0.035))
+            planche(bois, q - HAUT * (lz / 2), q + HAUT * (lz / 2), X, Y, lx / 2, 0.035, D["ARETE"])
+    for rang in R["tablettes"]:
+        c, (lx, ly, lz) = pave(P[rang])
+        bordage(bois, c, X, Y, lx, ly, lz, {**D["TABLEE"]["madriers"], "planches": 2}, D, a)
+    for rang in R["pieges"]:
+        c, r, long = rond({**P[rang], "axis": "h"})
+        q = c + FRONT * (long * 0.1)
+        tore(fer, "y", q, r * 0.86, 0.01, 18, 5, "fer")
+        for k in range(R["crocs"]):
+            t = 2 * math.pi * (k + 0.5) / R["crocs"]
+            d = autour(X, HAUT, t)
+            coque(fer, [[q + d * (r * 0.86) + d.cross(Y) * (0.012 * x) + Y * (0.006 * y) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]], "fer", q + d * (r * 0.86 - 0.045))
+        fil(fer, q - Y * 0.008, q + Y * 0.008, r * 0.34, 10, "fer")
+        planche(fer, q - X * (r * 0.94), q + X * (r * 0.94), Y, HAUT, 0.006, 0.016, 0.002, "fer")
+        clou(fer, q + HAUT * (r * 0.93), FRONT, (0.6, 0.5), 0.024, "fer")
+    c, (lx, ly, lz) = pave(P[R["queues"]])
+    for rang in range(2):
+        for k in range(R["nombre"]):
+            tete = c + X * (lx * ((k + 0.5) / R["nombre"] - 0.5)) + HAUT * (lz * (0.48 - 0.46 * rang)) - FRONT * (ly * 0.2)
+            long, vrille = lz * a.uniform(0.3, 0.46), a.uniform(-0.02, 0.02)
+            courbee(pieces["queue"], lisse([tete, tete - HAUT * (long * 0.4) + X * vrille, tete - HAUT * (long * 0.75) - X * vrille, tete - HAUT * long + X * (vrille * 0.6)], 3), Y, (0.01, 0.003), 6, "queue")
+            clou(fer, tete + FRONT * 0.008, FRONT, (0.7, 0.6), 0.012, "fer")
+    for rang in R["nasses"]:
+        c, (lx, ly, lz) = pave(P[rang])
+        for z in (-0.46, 0.46):
+            for cote in COTES:
+                q = c + HAUT * (lz * z)
+                fil(fer, q + Y * (cote * ly * 0.46) - X * (lx * 0.48), q + Y * (cote * ly * 0.46) + X * (lx * 0.48), 0.007, 6, "fer")
+                fil(fer, q + X * (cote * lx * 0.48) - Y * (ly * 0.46), q + X * (cote * lx * 0.48) + Y * (ly * 0.46), 0.007, 6, "fer")
+        planche(fer, c - X * (lx * 0.48) - HAUT * (lz * 0.46), c + X * (lx * 0.48) - HAUT * (lz * 0.46), Y, HAUT, ly * 0.46, 0.003, 0.001, "fer")
+        for k in range(R["fils"]):
+            x = lx * 0.96 * (k / (R["fils"] - 1) - 0.5)
+            arc = [c + X * x + Y * (ly * 0.46 * y) + HAUT * (lz * z) for y, z in ((-1, -0.46), (-1, 0.3), (-0.8, 0.46), (0.8, 0.46), (1, 0.3), (1, -0.46))]
+            courbee(fer, arc, X, (0.004, 0.004), 4, "fer")
+    for rang in R["pots"]:
+        pied, r, h = poterie(pieces["gres"], P[rang], R["pot"], 14, "gres")
+    c, (lx, ly, lz) = pave(P[R["panier"]])
+    for k in range(R["tresses"]):
+        z = c.z + lz * ((k + 0.5) / R["tresses"] - 0.5)
+        ouvert = 0.88 + 0.12 * k / (R["tresses"] - 1)
+        for cote in COTES:
+            planche(pieces["osier"], Vector((c.x - lx / 2 * ouvert, c.y + cote * (ly / 2 * ouvert - 0.012), z)), Vector((c.x + lx / 2 * ouvert, c.y + cote * (ly / 2 * ouvert - 0.012), z)), Y, HAUT, 0.01, lz / R["tresses"] / 2, 0.006, "osier")
+            planche(pieces["osier"], Vector((c.x + cote * (lx / 2 * ouvert - 0.012), c.y - ly / 2 * ouvert, z)), Vector((c.x + cote * (lx / 2 * ouvert - 0.012), c.y + ly / 2 * ouvert, z)), X, HAUT, 0.01, lz / R["tresses"] / 2, 0.006, "osier")
+    planche(pieces["osier"], c - X * (lx * 0.42) - HAUT * (lz * 0.42), c + X * (lx * 0.42) - HAUT * (lz * 0.42), Y, HAUT, ly * 0.42, 0.01, 0.004, "osier")
+    c, r, long = rond({**P[R["glene"]], "axis": "h"})
+    for k in range(R["tours"]):
+        q = c + X * (long * (k + 0.5) / R["tours"] - long / 2)
+        tore(pieces["corde"], "x", q, r - 0.03, long / R["tours"] * 0.52, 14, 5, "corde")
+
+
 BATIR = {"lustre-a-bougies": lustre, "grande-tablee": tablee, "vaisselier": vaisselier, "table-de-cuisine": cuisine,
          "diable-de-debardeur": diable, "crochets-de-debardeur": crochets, "tableau-des-equipes": tableau,
          "casiers-a-lettres": casiers, "guichet-de-poste": guichet, "harnais-au-mur": harnais, "table-de-jeu": jeu,
          "alcove-a-banquettes": alcove, "table-de-des": table_de_des, "oratoire-de-ranald": oratoire, "table-de-comptable": comptable,
-         "butin-recele": butin, "jambons-pendus": jambons, "comptoir-de-soupe": comptoir}
+         "butin-recele": butin, "jambons-pendus": jambons, "comptoir-de-soupe": comptoir,
+         "table-a-the": the, "presentoir-a-gateaux": presentoir, "table-dressee": table_dressee, "grande-table-dressee": table_dressee,
+         "buffet-de-mets-exotiques": buffet, "pupitre-de-maitre-d-hotel": pupitre, "box-de-chenil": chenil, "autel-de-stromfels": autel,
+         "attirail-de-ratier": attirail}
 
 
 def construire(D, id_):

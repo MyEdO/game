@@ -49,7 +49,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { catalogueDu } from './catalogueDu';
 import type { RaisonDuRefus } from './journal';
-import { rangDuMois, toDate } from './clock';
+import { isNight, rangDuMois, toDate } from './clock';
 import type { Status } from './money';
 import type { CharKey, Combatant, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
@@ -262,6 +262,17 @@ export type PartySelector = Quantificateur | { etat: string };
 
 export type { Condition } from '../data/schemas/grammaire/mecanique';
 
+/** Ce que lisent d'un objet et de son porteur les Conditions de sa magie. ADE II 04 l.159-167 */
+export interface MagieEnLecture {
+  /** L'argument de la Qualité qui porte la Condition. */
+  arg?: string;
+  /** Le porteur est hors de tout intérieur. */
+  pleinAir: boolean;
+  /** L'objet est identifié et son porteur peut parler. */
+  motPrononce: boolean;
+  /** Les jours pleins de respect des exigences du dieu `dieu`. */
+  joursDeRespect: (dieu: string) => number;
+}
 /** L'Activité dont un Test est celui, le gibier qu'il vise, un id d'objet, petit gibier sans, et les milieux du site où elle
  *  se joue. DSLF 118 l.17 ; DSLF 121 l.13-15 */
 export interface ActiviteDuTest { id: string; gibier?: string; milieux: readonly string[] }
@@ -351,6 +362,9 @@ export interface ConditionCtx {
    *  (Commandant émérite : « à bord de votre bateau ou impliquant votre équipage », MDG 09 l.54). */
   crewTest?: boolean;
   actionDuTest?: string;
+  /** L'objet dont on juge la magie et son porteur (`synchroniserLaMagieDesObjets`) : lu par `astreVisible`,
+   *  `objetIdentifie` et `respectDesExigences`. */
+  magie?: MagieEnLecture;
   /** L'Activité dont le Test courant est celui — lue par la Condition `testDActivite`. */
   activiteDuTest?: ActiviteDuTest;
   /** Le Test courant se joue-t-il pendant un Round de combat — lu par la Condition `roundDeCombat`. */
@@ -446,6 +460,9 @@ function valeurComparee(v: number | (CompareSubject & { factor?: number }), ctx:
   const lue = lireLeSujet(v, ctx);
   return lue == null ? lue : lue * (v.factor ?? 1);
 }
+
+/** L'id que désigne `r` : l'argument de l'objet jugé, ou le sien. */
+const designation = (r: { readonly id: string }, magie: MagieEnLecture): string | undefined => (designeLArgument(r) ? magie.arg : r.id);
 
 export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (cond.kind) {
@@ -618,6 +635,15 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'engaged': return !!ctx.engaged;
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
+    case 'astreVisible': {
+      const astre = ctx.magie && entreeDe('astres', designation(cond.astre, ctx.magie), cat);
+      return !!astre && ctx.magie!.pleinAir && astre.deNuit === isNight(ctx.gameTime);
+    }
+    case 'objetIdentifie': return ctx.magie?.motPrononce === true;
+    case 'respectDesExigences': {
+      const dieu = ctx.magie && designation(cond.dieu, ctx.magie);
+      return dieu !== undefined && ctx.magie!.joursDeRespect(dieu) >= cond.jours;
+    }
     case 'environnement': return ctx.monde?.environnement === cond.est;
     case 'horsDeSonTerrain': return ctx.target?.horsDeSonTerrain === true;
     case 'etapeEnSaisonFroide': {
@@ -653,6 +679,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (cond.what === 'talent') return a.talents.some((t) => refCouvre(cond.ref, t));
       if (cond.what === 'psych') return (a.psych ?? []).includes(cond.ref.id);
       if (cond.what === 'immunity') return (a.immunities ?? []).includes(cond.ref.id);
+      if (cond.what === 'skill') return (a.competences?.[cond.ref.id] ?? 0) > 0;
       if (cond.what === 'objet') return (a.objetsAgissants ?? []).includes(cond.ref.id);
       return a.traits.includes(cond.ref.id);
     }
@@ -808,9 +835,9 @@ export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUIT
 /** Les déclencheurs de l'issue d'un Test du porteur (`jouerLIssueDuTest`), les seuls à porter le Test joué. */
 export const DECLENCHEURS_DE_L_ISSUE_D_UN_TEST = ['onOwnTestFailed', 'onOwnTestPassed'] as const satisfies readonly EffectTrigger[];
 
-/** Les déclencheurs qui se tirent hors du combat : l'horloge (`noyau/clockHooks.ts`), et l'issue d'un Test
- *  (`jouerLIssueDuTest`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
-export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST] as const satisfies readonly EffectTrigger[];
+/** Les déclencheurs qui se tirent hors du combat : l'horloge (`noyau/clockHooks.ts`), le gain de Corruption
+ *  (`jouerLeGainDeCorruption`), et l'issue d'un Test (`jouerLIssueDuTest`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
+export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onGainDeCorruption', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST] as const satisfies readonly EffectTrigger[];
 
 /** Ceux d'entre eux dont les ops n'ouvrent aucun dé : l'échéance d'horloge, elle, attend le sien (`clockHooks.jouerLEcheance`,
  *  clôture `echeancesDHorloge`). #7587 */
@@ -1215,7 +1242,7 @@ export interface ArgumentDInstance {
 }
 
 /** La référence `r` porte-t-elle le gabarit d'argument au lieu d'une entrée ? */
-const designeLArgument = (r: { readonly id: string }): boolean => r.id === ARG_TEMPLATE;
+export const designeLArgument = (r: { readonly id: string }): boolean => r.id === ARG_TEMPLATE;
 
 /** L'op `op` paramétrée par l'instance : chaque gabarit reçoit l'argument ou l'Indice, un État `argDifficulty` la
  *  Difficulté résolue ; `null` quand un gabarit requis reste sans valeur. Immuable. LDB 85 l.423-425 ; VDM 12 l.48 */

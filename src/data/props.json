@@ -28783,5 +28783,2169 @@
         }
       ]
     }
+  },
+  {
+    "id": "table-a-the",
+    "type": "props",
+    "label": "Table à thé",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.62
+          },
+          "axis": "h",
+          "radiusM": 0.55,
+          "longueurM": 0.28,
+          "sides": 16,
+          "material": "toile-ecrue"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.3
+          },
+          "axis": "h",
+          "radiusM": 0.12,
+          "longueurM": 0.6,
+          "sides": 8,
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.03
+          },
+          "size": {
+            "xM": 0.7,
+            "yM": 0.7,
+            "hM": 0.06
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.1,
+            "yM": -0.1,
+            "hM": 0.86
+          },
+          "axis": "h",
+          "radiusM": 0.11,
+          "longueurM": 0.2,
+          "sides": 16,
+          "material": "terre-cuite"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.07,
+            "yM": -0.1,
+            "hM": 0.87
+          },
+          "size": {
+            "xM": 0.16,
+            "yM": 0.05,
+            "hM": 0.13
+          },
+          "material": "terre-cuite"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.3,
+            "yM": 0.02,
+            "hM": 0.795
+          },
+          "axis": "h",
+          "radiusM": 0.075,
+          "longueurM": 0.07,
+          "sides": 8,
+          "material": "terre-cuite"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.3,
+            "yM": 0.16,
+            "hM": 0.795
+          },
+          "axis": "h",
+          "radiusM": 0.075,
+          "longueurM": 0.07,
+          "sides": 8,
+          "material": "terre-cuite"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.06,
+            "yM": -0.36,
+            "hM": 0.795
+          },
+          "axis": "h",
+          "radiusM": 0.075,
+          "longueurM": 0.07,
+          "sides": 8,
+          "material": "terre-cuite"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.04,
+            "yM": 0.26,
+            "hM": 0.775
+          },
+          "axis": "h",
+          "radiusM": 0.14,
+          "longueurM": 0.03,
+          "sides": 16,
+          "material": "acier-battu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.04,
+            "yM": 0.26,
+            "hM": 0.835
+          },
+          "axis": "h",
+          "radiusM": 0.1,
+          "longueurM": 0.09,
+          "sides": 16,
+          "material": "croute"
+        }
+      ]
+    }
+  },
+  {
+    "id": "presentoir-a-gateaux",
+    "type": "props",
+    "label": "Présentoir à gâteaux",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.44
+          },
+          "size": {
+            "xM": 1.5,
+            "yM": 0.5,
+            "hM": 0.88
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.9
+          },
+          "size": {
+            "xM": 1.6,
+            "yM": 0.6,
+            "hM": 0.04
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.52,
+            "yM": 0.02,
+            "hM": 1
+          },
+          "axis": "h",
+          "radiusM": 0.18,
+          "longueurM": 0.16,
+          "sides": 16,
+          "material": "acier-battu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.52,
+            "yM": 0.02,
+            "hM": 1.16
+          },
+          "axis": "h",
+          "radiusM": 0.15,
+          "longueurM": 0.16,
+          "sides": 16,
+          "material": "croute"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.1,
+            "yM": -0.04,
+            "hM": 1.08
+          },
+          "axis": "h",
+          "radiusM": 0.18,
+          "longueurM": 0.32,
+          "sides": 16,
+          "material": "acier-battu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.1,
+            "yM": -0.04,
+            "hM": 1.33
+          },
+          "axis": "h",
+          "radiusM": 0.14,
+          "longueurM": 0.18,
+          "sides": 16,
+          "material": "croute"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.32,
+            "yM": 0.04,
+            "hM": 0.935
+          },
+          "size": {
+            "xM": 0.38,
+            "yM": 0.42,
+            "hM": 0.03
+          },
+          "material": "acier-battu"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.32,
+            "yM": 0.04,
+            "hM": 0.98
+          },
+          "size": {
+            "xM": 0.34,
+            "yM": 0.38,
+            "hM": 0.06
+          },
+          "material": "croute"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.6,
+            "yM": -0.16,
+            "hM": 1.06
+          },
+          "axis": "h",
+          "radiusM": 0.055,
+          "longueurM": 0.28,
+          "sides": 8,
+          "material": "verre-bouteille-vert"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.72,
+            "yM": -0.16,
+            "hM": 1.06
+          },
+          "axis": "h",
+          "radiusM": 0.055,
+          "longueurM": 0.28,
+          "sides": 8,
+          "material": "verre-bouteille-vert"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.66,
+            "yM": 0.1,
+            "hM": 1.01
+          },
+          "axis": "h",
+          "radiusM": 0.08,
+          "longueurM": 0.18,
+          "sides": 16,
+          "material": "terre-cuite"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fourneau-de-cuisine",
+    "type": "props",
+    "label": "Fourneau de cuisine",
+    "light": {
+      "radiusM": 10,
+      "tone": "flamme"
+    },
+    "conduit": true,
+    "searchable": true,
+    "solid": true,
+    "maison": "rayon maison : aucun folio ne chiffre un fourneau — même étalon que la cheminée intérieure (bougie, LDB 74 l.43 : 10 m), c’est le même foyer",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.4
+          },
+          "size": {
+            "xM": 1.6,
+            "yM": 0.9,
+            "hM": 0.8
+          },
+          "material": "brique"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.83
+          },
+          "size": {
+            "xM": 1.66,
+            "yM": 0.96,
+            "hM": 0.06
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.42,
+            "yM": 0.1,
+            "hM": 0.88
+          },
+          "axis": "h",
+          "radiusM": 0.17,
+          "longueurM": 0.04,
+          "sides": 16,
+          "material": "braises",
+          "emet": true
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.14,
+            "yM": 0.1,
+            "hM": 0.88
+          },
+          "axis": "h",
+          "radiusM": 0.17,
+          "longueurM": 0.04,
+          "sides": 16,
+          "material": "braises"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.42,
+            "yM": 0.1,
+            "hM": 1.04
+          },
+          "axis": "h",
+          "radiusM": 0.2,
+          "longueurM": 0.26,
+          "sides": 16,
+          "material": "cuivre"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.14,
+            "yM": 0.1,
+            "hM": 1.01
+          },
+          "axis": "h",
+          "radiusM": 0.15,
+          "longueurM": 0.2,
+          "sides": 16,
+          "material": "cuivre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.34,
+            "yM": 0.1,
+            "hM": 1.03
+          },
+          "size": {
+            "xM": 0.18,
+            "yM": 0.05,
+            "hM": 0.14
+          },
+          "material": "cuivre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.12,
+            "hM": 1.62
+          },
+          "size": {
+            "xM": 1.6,
+            "yM": 0.66,
+            "hM": 0.24
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.2,
+            "hM": 2.1
+          },
+          "size": {
+            "xM": 0.9,
+            "yM": 0.5,
+            "hM": 0.72
+          },
+          "material": "brique"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.42,
+            "yM": 0.43,
+            "hM": 0.3
+          },
+          "size": {
+            "xM": 0.42,
+            "yM": 0.06,
+            "hM": 0.42
+          },
+          "material": "ombre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.42,
+            "yM": 0.43,
+            "hM": 0.3
+          },
+          "size": {
+            "xM": 0.42,
+            "yM": 0.06,
+            "hM": 0.42
+          },
+          "material": "ombre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.24,
+            "hM": 1.46
+          },
+          "size": {
+            "xM": 1.4,
+            "yM": 0.03,
+            "hM": 0.03
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.6,
+            "yM": 0.24,
+            "hM": 1.27
+          },
+          "axis": "y",
+          "radiusM": 0.11,
+          "longueurM": 0.06,
+          "sides": 16,
+          "material": "cuivre"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.42,
+            "yM": 0.24,
+            "hM": 1.27
+          },
+          "axis": "y",
+          "radiusM": 0.09,
+          "longueurM": 0.06,
+          "sides": 16,
+          "material": "cuivre"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.64,
+            "yM": 0.24,
+            "hM": 1.27
+          },
+          "axis": "y",
+          "radiusM": 0.11,
+          "longueurM": 0.06,
+          "sides": 16,
+          "material": "cuivre"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.6,
+            "yM": 0.08,
+            "hM": 0.94
+          },
+          "axis": "h",
+          "radiusM": 0.12,
+          "longueurM": 0.16,
+          "sides": 16,
+          "material": "terre-cuite"
+        }
+      ]
+    }
+  },
+  {
+    "id": "table-dressee",
+    "type": "props",
+    "label": "Table dressée",
+    "light": {
+      "radiusM": 10,
+      "tone": "chandelle"
+    },
+    "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.4
+          },
+          "size": {
+            "xM": 1.2,
+            "yM": 1,
+            "hM": 0.78
+          },
+          "material": "toile-ecrue"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": -0.06,
+            "hM": 0.9
+          },
+          "axis": "h",
+          "radiusM": 0.07,
+          "longueurM": 0.22,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": -0.06,
+            "hM": 1.1
+          },
+          "axis": "h",
+          "radiusM": 0.022,
+          "longueurM": 0.18,
+          "sides": 8,
+          "material": "cire"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": -0.06,
+            "hM": 1.215
+          },
+          "axis": "h",
+          "radiusM": 0.02,
+          "longueurM": 0.05,
+          "sides": 8,
+          "material": "braises",
+          "emet": true
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.38,
+            "yM": 0,
+            "hM": 0.8
+          },
+          "axis": "h",
+          "radiusM": 0.13,
+          "longueurM": 0.02,
+          "sides": 16,
+          "material": "acier-battu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.38,
+            "yM": 0,
+            "hM": 0.8
+          },
+          "axis": "h",
+          "radiusM": 0.13,
+          "longueurM": 0.02,
+          "sides": 16,
+          "material": "acier-battu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.3,
+            "yM": 0.26,
+            "hM": 0.86
+          },
+          "axis": "h",
+          "radiusM": 0.045,
+          "longueurM": 0.14,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.3,
+            "yM": -0.26,
+            "hM": 0.86
+          },
+          "axis": "h",
+          "radiusM": 0.045,
+          "longueurM": 0.14,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.38,
+            "yM": 0.18,
+            "hM": 0.797
+          },
+          "size": {
+            "xM": 0.2,
+            "yM": 0.03,
+            "hM": 0.014
+          },
+          "material": "acier-battu"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.38,
+            "yM": -0.18,
+            "hM": 0.797
+          },
+          "size": {
+            "xM": 0.2,
+            "yM": 0.03,
+            "hM": 0.014
+          },
+          "material": "acier-battu"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.38,
+            "yM": 0.18,
+            "hM": 0.797
+          },
+          "size": {
+            "xM": 0.2,
+            "yM": 0.03,
+            "hM": 0.014
+          },
+          "material": "acier-battu"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.38,
+            "yM": -0.18,
+            "hM": 0.797
+          },
+          "size": {
+            "xM": 0.2,
+            "yM": 0.03,
+            "hM": 0.014
+          },
+          "material": "acier-battu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.06,
+            "yM": 0.3,
+            "hM": 0.92
+          },
+          "axis": "h",
+          "radiusM": 0.07,
+          "longueurM": 0.26,
+          "sides": 16,
+          "material": "verre-bouteille-vert"
+        }
+      ]
+    }
+  },
+  {
+    "id": "grande-table-dressee",
+    "type": "props",
+    "label": "Grande table dressée",
+    "light": {
+      "radiusM": 10,
+      "tone": "chandelle"
+    },
+    "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.4
+          },
+          "size": {
+            "xM": 2.8,
+            "yM": 1.1,
+            "hM": 0.78
+          },
+          "material": "toile-ecrue"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.62,
+            "yM": 0,
+            "hM": 0.9
+          },
+          "axis": "h",
+          "radiusM": 0.07,
+          "longueurM": 0.22,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.62,
+            "yM": 0,
+            "hM": 1.1
+          },
+          "axis": "h",
+          "radiusM": 0.022,
+          "longueurM": 0.18,
+          "sides": 8,
+          "material": "cire"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.62,
+            "yM": 0,
+            "hM": 1.215
+          },
+          "axis": "h",
+          "radiusM": 0.02,
+          "longueurM": 0.05,
+          "sides": 8,
+          "material": "braises",
+          "emet": true
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.62,
+            "yM": 0,
+            "hM": 0.9
+          },
+          "axis": "h",
+          "radiusM": 0.07,
+          "longueurM": 0.22,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.62,
+            "yM": 0,
+            "hM": 1.1
+          },
+          "axis": "h",
+          "radiusM": 0.022,
+          "longueurM": 0.18,
+          "sides": 8,
+          "material": "cire"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.62,
+            "yM": 0,
+            "hM": 1.215
+          },
+          "axis": "h",
+          "radiusM": 0.02,
+          "longueurM": 0.05,
+          "sides": 8,
+          "material": "braises"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -1.02,
+            "yM": -0.36,
+            "hM": 0.8
+          },
+          "axis": "h",
+          "radiusM": 0.13,
+          "longueurM": 0.02,
+          "sides": 16,
+          "material": "acier-battu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -1.02,
+            "yM": 0.36,
+            "hM": 0.8
+          },
+          "axis": "h",
+          "radiusM": 0.13,
+          "longueurM": 0.02,
+          "sides": 16,
+          "material": "acier-battu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.34,
+            "yM": -0.36,
+            "hM": 0.8
+          },
+          "axis": "h",
+          "radiusM": 0.13,
+          "longueurM": 0.02,
+          "sides": 16,
+          "material": "acier-battu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.34,
+            "yM": 0.36,
+            "hM": 0.8
+          },
+          "axis": "h",
+          "radiusM": 0.13,
+          "longueurM": 0.02,
+          "sides": 16,
+          "material": "acier-battu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.34,
+            "yM": -0.36,
+            "hM": 0.8
+          },
+          "axis": "h",
+          "radiusM": 0.13,
+          "longueurM": 0.02,
+          "sides": 16,
+          "material": "acier-battu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.34,
+            "yM": 0.36,
+            "hM": 0.8
+          },
+          "axis": "h",
+          "radiusM": 0.13,
+          "longueurM": 0.02,
+          "sides": 16,
+          "material": "acier-battu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 1.02,
+            "yM": -0.36,
+            "hM": 0.8
+          },
+          "axis": "h",
+          "radiusM": 0.13,
+          "longueurM": 0.02,
+          "sides": 16,
+          "material": "acier-battu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 1.02,
+            "yM": 0.36,
+            "hM": 0.8
+          },
+          "axis": "h",
+          "radiusM": 0.13,
+          "longueurM": 0.02,
+          "sides": 16,
+          "material": "acier-battu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.8400000000000001,
+            "yM": -0.2,
+            "hM": 0.86
+          },
+          "axis": "h",
+          "radiusM": 0.045,
+          "longueurM": 0.14,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -1.2,
+            "yM": 0.2,
+            "hM": 0.86
+          },
+          "axis": "h",
+          "radiusM": 0.045,
+          "longueurM": 0.14,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.16000000000000003,
+            "yM": -0.2,
+            "hM": 0.86
+          },
+          "axis": "h",
+          "radiusM": 0.045,
+          "longueurM": 0.14,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.52,
+            "yM": 0.2,
+            "hM": 0.86
+          },
+          "axis": "h",
+          "radiusM": 0.045,
+          "longueurM": 0.14,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.52,
+            "yM": -0.2,
+            "hM": 0.86
+          },
+          "axis": "h",
+          "radiusM": 0.045,
+          "longueurM": 0.14,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.16000000000000003,
+            "yM": 0.2,
+            "hM": 0.86
+          },
+          "axis": "h",
+          "radiusM": 0.045,
+          "longueurM": 0.14,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 1.2,
+            "yM": -0.2,
+            "hM": 0.86
+          },
+          "axis": "h",
+          "radiusM": 0.045,
+          "longueurM": 0.14,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.8400000000000001,
+            "yM": 0.2,
+            "hM": 0.86
+          },
+          "axis": "h",
+          "radiusM": 0.045,
+          "longueurM": 0.14,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.88
+          },
+          "axis": "h",
+          "radiusM": 0.2,
+          "longueurM": 0.18,
+          "sides": 16,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.03
+          },
+          "axis": "h",
+          "radiusM": 0.17,
+          "longueurM": 0.16,
+          "sides": 16,
+          "material": "chapeau-rouge"
+        }
+      ]
+    }
+  },
+  {
+    "id": "buffet-de-mets-exotiques",
+    "type": "props",
+    "label": "Buffet de mets exotiques",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.43
+          },
+          "size": {
+            "xM": 1.8,
+            "yM": 0.6,
+            "hM": 0.86
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.89
+          },
+          "size": {
+            "xM": 1.9,
+            "yM": 0.7,
+            "hM": 0.06
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.42,
+            "yM": 0.04,
+            "hM": 0.94
+          },
+          "size": {
+            "xM": 0.86,
+            "yM": 0.42,
+            "hM": 0.04
+          },
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.42,
+            "yM": 0.04,
+            "hM": 1.09
+          },
+          "axis": "x",
+          "radiusM": 0.15,
+          "longueurM": 0.56,
+          "sides": 16,
+          "material": "peau-morte"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.8,
+            "yM": 0.04,
+            "hM": 1.36
+          },
+          "size": {
+            "xM": 0.08,
+            "yM": 0.66,
+            "hM": 0.76
+          },
+          "material": "plume"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.1,
+            "yM": 0.04,
+            "hM": 1.28
+          },
+          "axis": "h",
+          "radiusM": 0.05,
+          "longueurM": 0.46,
+          "sides": 8,
+          "material": "plume"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.05,
+            "yM": 0.04,
+            "hM": 1.52
+          },
+          "size": {
+            "xM": 0.2,
+            "yM": 0.1,
+            "hM": 0.14
+          },
+          "material": "plume"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.3,
+            "yM": 0.04,
+            "hM": 0.93
+          },
+          "axis": "h",
+          "radiusM": 0.2,
+          "longueurM": 0.02,
+          "sides": 16,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.3,
+            "yM": 0.04,
+            "hM": 1.06
+          },
+          "axis": "h",
+          "radiusM": 0.18,
+          "longueurM": 0.24,
+          "sides": 16,
+          "material": "acier-battu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.7,
+            "yM": 0.04,
+            "hM": 1
+          },
+          "axis": "h",
+          "radiusM": 0.14,
+          "longueurM": 0.16,
+          "sides": 16,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.7,
+            "yM": 0.04,
+            "hM": 1.2
+          },
+          "axis": "h",
+          "radiusM": 0.1,
+          "longueurM": 0.26,
+          "sides": 16,
+          "material": "os"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pupitre-de-maitre-d-hotel",
+    "type": "props",
+    "label": "Pupitre de maître d’hôtel",
+    "light": {
+      "radiusM": 10,
+      "tone": "chandelle"
+    },
+    "maison": "rayon maison : le pupitre PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.04
+          },
+          "size": {
+            "xM": 0.52,
+            "yM": 0.46,
+            "hM": 0.08
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.54
+          },
+          "size": {
+            "xM": 0.18,
+            "yM": 0.18,
+            "hM": 0.94
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.08
+          },
+          "size": {
+            "xM": 0.66,
+            "yM": 0.5,
+            "hM": 0.14
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.02,
+            "yM": 0.06,
+            "hM": 1.175
+          },
+          "size": {
+            "xM": 0.46,
+            "yM": 0.32,
+            "hM": 0.05
+          },
+          "material": "papier"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.24,
+            "yM": -0.17,
+            "hM": 1.2
+          },
+          "axis": "h",
+          "radiusM": 0.05,
+          "longueurM": 0.1,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.24,
+            "yM": -0.17,
+            "hM": 1.1649999999999998
+          },
+          "axis": "h",
+          "radiusM": 0.06,
+          "longueurM": 0.03,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.24,
+            "yM": -0.17,
+            "hM": 1.2449999999999999
+          },
+          "axis": "h",
+          "radiusM": 0.022,
+          "longueurM": 0.13,
+          "sides": 8,
+          "material": "cire"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.24,
+            "yM": -0.17,
+            "hM": 1.335
+          },
+          "axis": "h",
+          "radiusM": 0.02,
+          "longueurM": 0.05,
+          "sides": 8,
+          "material": "braises",
+          "emet": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "box-de-chenil",
+    "type": "props",
+    "label": "Box de chenil",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.04
+          },
+          "size": {
+            "xM": 1.9,
+            "yM": 1.7,
+            "hM": 0.08
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.05,
+            "hM": 0.13
+          },
+          "size": {
+            "xM": 1.74,
+            "yM": 1.5,
+            "hM": 0.1
+          },
+          "material": "paille"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.82,
+            "hM": 0.6
+          },
+          "size": {
+            "xM": 1.9,
+            "yM": 0.06,
+            "hM": 1.04
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.92,
+            "yM": 0,
+            "hM": 0.6
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 1.7,
+            "hM": 1.04
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.92,
+            "yM": 0,
+            "hM": 0.6
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 1.7,
+            "hM": 1.04
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.46,
+            "yM": 0.82,
+            "hM": 0.6
+          },
+          "size": {
+            "xM": 0.9,
+            "yM": 0.06,
+            "hM": 1.04
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.46,
+            "yM": 0.82,
+            "hM": 0.6
+          },
+          "size": {
+            "xM": 0.9,
+            "yM": 0.06,
+            "hM": 1.04
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.55,
+            "yM": 0.45,
+            "hM": 0.2
+          },
+          "axis": "h",
+          "radiusM": 0.14,
+          "longueurM": 0.08,
+          "sides": 16,
+          "material": "acier-battu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.25,
+            "yM": -0.3,
+            "hM": 0.34
+          },
+          "axis": "x",
+          "radiusM": 0.18,
+          "longueurM": 0.72,
+          "sides": 16,
+          "material": "cuir-tanne"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.2,
+            "yM": -0.12,
+            "hM": 0.32
+          },
+          "size": {
+            "xM": 0.42,
+            "yM": 0.24,
+            "hM": 0.26
+          },
+          "material": "cuir-tanne"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.06,
+            "yM": -0.04,
+            "hM": 0.21
+          },
+          "size": {
+            "xM": 0.56,
+            "yM": 0.34,
+            "hM": 0.1
+          },
+          "material": "cuir-tanne"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.6,
+            "yM": -0.12,
+            "hM": 0.2
+          },
+          "size": {
+            "xM": 0.36,
+            "yM": 0.3,
+            "hM": 0.08
+          },
+          "material": "cuir-tanne"
+        }
+      ]
+    }
+  },
+  {
+    "id": "autel-de-stromfels",
+    "type": "props",
+    "label": "Autel de Stromfels",
+    "light": {
+      "radiusM": 10,
+      "tone": "chandelle"
+    },
+    "maison": "rayon maison : l’autel PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.42
+          },
+          "size": {
+            "xM": 1.4,
+            "yM": 0.7,
+            "hM": 0.84
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.88
+          },
+          "size": {
+            "xM": 1.5,
+            "yM": 0.8,
+            "hM": 0.08
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.24,
+            "hM": 1.4
+          },
+          "size": {
+            "xM": 1,
+            "yM": 0.2,
+            "hM": 0.96
+          },
+          "material": "prop-ardoise"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.15
+          },
+          "size": {
+            "xM": 0.62,
+            "yM": 0.18,
+            "hM": 0.46
+          },
+          "material": "os"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.6,
+            "yM": -0.12,
+            "hM": 1.42
+          },
+          "axis": "h",
+          "radiusM": 0.025,
+          "longueurM": 1,
+          "sides": 8,
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.6,
+            "yM": -0.12,
+            "hM": 1.94
+          },
+          "size": {
+            "xM": 0.26,
+            "yM": 0.05,
+            "hM": 0.32
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.5,
+            "yM": 0.18,
+            "hM": 0.97
+          },
+          "axis": "h",
+          "radiusM": 0.14,
+          "longueurM": 0.1,
+          "sides": 16,
+          "material": "terre-cuite"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.5,
+            "yM": 0.18,
+            "hM": 1
+          },
+          "axis": "h",
+          "radiusM": 0.11,
+          "longueurM": 0.03,
+          "sides": 16,
+          "material": "sang-repandu"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.6,
+            "yM": -0.14,
+            "hM": 0.935
+          },
+          "axis": "h",
+          "radiusM": 0.06,
+          "longueurM": 0.03,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.6,
+            "yM": -0.14,
+            "hM": 1.0150000000000001
+          },
+          "axis": "h",
+          "radiusM": 0.022,
+          "longueurM": 0.13,
+          "sides": 8,
+          "material": "cire"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.6,
+            "yM": -0.14,
+            "hM": 1.105
+          },
+          "axis": "h",
+          "radiusM": 0.02,
+          "longueurM": 0.05,
+          "sides": 8,
+          "material": "braises",
+          "emet": true
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.4,
+            "yM": 0.24,
+            "hM": 0.935
+          },
+          "axis": "h",
+          "radiusM": 0.06,
+          "longueurM": 0.03,
+          "sides": 8,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.4,
+            "yM": 0.24,
+            "hM": 1.0150000000000001
+          },
+          "axis": "h",
+          "radiusM": 0.022,
+          "longueurM": 0.13,
+          "sides": 8,
+          "material": "cire"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.4,
+            "yM": 0.24,
+            "hM": 1.105
+          },
+          "axis": "h",
+          "radiusM": 0.02,
+          "longueurM": 0.05,
+          "sides": 8,
+          "material": "braises"
+        }
+      ]
+    }
+  },
+  {
+    "id": "porte-des-egouts",
+    "type": "props",
+    "label": "Porte des égouts",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.66,
+            "yM": 0,
+            "hM": 1.05
+          },
+          "size": {
+            "xM": 0.28,
+            "yM": 0.5,
+            "hM": 2.1
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.66,
+            "yM": 0,
+            "hM": 1.05
+          },
+          "size": {
+            "xM": 0.28,
+            "yM": 0.5,
+            "hM": 2.1
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 2.22
+          },
+          "size": {
+            "xM": 1.6,
+            "yM": 0.5,
+            "hM": 0.24
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.16,
+            "hM": 1.05
+          },
+          "size": {
+            "xM": 1.06,
+            "yM": 0.1,
+            "hM": 2.1
+          },
+          "material": "ombre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.04
+          },
+          "size": {
+            "xM": 1.04,
+            "yM": 0.1,
+            "hM": 2.06
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.065,
+            "hM": 0.36
+          },
+          "size": {
+            "xM": 1,
+            "yM": 0.04,
+            "hM": 0.09
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.065,
+            "hM": 1.05
+          },
+          "size": {
+            "xM": 1,
+            "yM": 0.04,
+            "hM": 0.09
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.065,
+            "hM": 1.86
+          },
+          "size": {
+            "xM": 1,
+            "yM": 0.04,
+            "hM": 0.09
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.065,
+            "hM": 1.5
+          },
+          "size": {
+            "xM": 0.32,
+            "yM": 0.04,
+            "hM": 0.28
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.17,
+            "hM": 0.72
+          },
+          "size": {
+            "xM": 1.44,
+            "yM": 0.08,
+            "hM": 0.12
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.6,
+            "yM": 0.24,
+            "hM": 0.7
+          },
+          "size": {
+            "xM": 0.08,
+            "yM": 0.16,
+            "hM": 0.2
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.6,
+            "yM": 0.24,
+            "hM": 0.7
+          },
+          "size": {
+            "xM": 0.08,
+            "yM": 0.16,
+            "hM": 0.2
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.34,
+            "yM": 0.1,
+            "hM": 1.24
+          },
+          "size": {
+            "xM": 0.16,
+            "yM": 0.08,
+            "hM": 0.2
+          },
+          "material": "fer-noirci"
+        }
+      ]
+    }
+  },
+  {
+    "id": "attirail-de-ratier",
+    "type": "props",
+    "label": "Attirail de ratier",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.15,
+            "hM": 1.52
+          },
+          "size": {
+            "xM": 1.7,
+            "yM": 0.05,
+            "hM": 0.9
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.78,
+            "yM": -0.02,
+            "hM": 0.52
+          },
+          "size": {
+            "xM": 0.08,
+            "yM": 0.3,
+            "hM": 1
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.78,
+            "yM": -0.02,
+            "hM": 0.52
+          },
+          "size": {
+            "xM": 0.08,
+            "yM": 0.3,
+            "hM": 1
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.04
+          },
+          "size": {
+            "xM": 1.7,
+            "yM": 0.36,
+            "hM": 0.05
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.3
+          },
+          "size": {
+            "xM": 1.6,
+            "yM": 0.32,
+            "hM": 0.05
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.6,
+            "yM": -0.09,
+            "hM": 1.62
+          },
+          "axis": "y",
+          "radiusM": 0.17,
+          "longueurM": 0.08,
+          "sides": 16,
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.2,
+            "yM": -0.09,
+            "hM": 1.62
+          },
+          "axis": "y",
+          "radiusM": 0.17,
+          "longueurM": 0.08,
+          "sides": 16,
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.42,
+            "yM": -0.1,
+            "hM": 1.62
+          },
+          "size": {
+            "xM": 0.66,
+            "yM": 0.06,
+            "hM": 0.5
+          },
+          "material": "peau-morte"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.5,
+            "yM": 0,
+            "hM": 1.19
+          },
+          "size": {
+            "xM": 0.46,
+            "yM": 0.28,
+            "hM": 0.25
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.04,
+            "yM": 0,
+            "hM": 1.19
+          },
+          "size": {
+            "xM": 0.46,
+            "yM": 0.28,
+            "hM": 0.25
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.46,
+            "yM": 0,
+            "hM": 1.16
+          },
+          "axis": "h",
+          "radiusM": 0.075,
+          "longueurM": 0.19,
+          "sides": 8,
+          "material": "terre-cuite"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.64,
+            "yM": 0.02,
+            "hM": 1.16
+          },
+          "axis": "h",
+          "radiusM": 0.075,
+          "longueurM": 0.19,
+          "sides": 8,
+          "material": "terre-cuite"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.38,
+            "yM": 0,
+            "hM": 0.48
+          },
+          "size": {
+            "xM": 0.6,
+            "yM": 0.3,
+            "hM": 0.31
+          },
+          "material": "osier"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.36,
+            "yM": 0,
+            "hM": 0.42
+          },
+          "axis": "x",
+          "radiusM": 0.09,
+          "longueurM": 0.5,
+          "sides": 8,
+          "material": "corde"
+        }
+      ]
+    }
   }
 ]

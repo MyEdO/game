@@ -9,6 +9,7 @@ import { capterLesEntrees, ouvrirLeBanc } from './banc.testkit';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { entreeDeFait } from '../engine/faits';
+import { MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
 import { nomDe } from '../engine/nom';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { CHAR_KEYS, type Combatant } from '../engine/types';
@@ -43,8 +44,9 @@ const CATALOGUE_VIDE = catalogueAvec({
   'tables.json': [table('table-vide-de-fixture-7083', { id: VIDE, label: 'Rangée vide de fixture', ops: [] }, TABLES_DU_HEROS)],
 } as never);
 
-/** L'entité que la donnée nomme pour le devoir elfique. */
-const DEVOIR = { entite: { kind: 'regleOptionnelle', id: 'interlude-devoir-elfique' } } as const;
+/** L'entité que le modèle de progression nomme pour le devoir elfique. */
+const DEVOIR = { entite: MODELES_DE_PROGRESSION['4e'].intermede.devoirElfique.source };
+const DEVOIR_5E = { entite: MODELES_DE_PROGRESSION['5e'].intermede.devoirElfique.source };
 const sur = (h: Combatant) => ({ cible: h.id, camp: 'groupe' } as const);
 const duBudget = (journal: readonly EntreeDuJournal[]) => journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'activites');
 
@@ -79,7 +81,7 @@ describe('le devoir elfique : le fait du budget, une fois, à l’ouverture (LDB
     ]);
   });
 
-  /** MUTATION : la retenue du devoir réservée à `devoir === 'regleOptionnelle'` dans `budgetDActivites`
+  /** MUTATION : la retenue du devoir réservée à un `sousRegle` posé dans `budgetDActivites`
    *  (`noyau/interludeFlow.ts`) — rouge. */
   it('un elfe au CRB, une semaine : −1 Activité sous le devoir elfique, à l’ouverture, sans la règle des trois semaines', () => {
     const h0 = combattantDeTest({ id: 'h1', label: 'Elrin', kind: 'heros', species: ELFES, progression: '5e' });
@@ -87,7 +89,8 @@ describe('le devoir elfique : le fait du budget, une fois, à l’ouverture (LDB
     const ouverture = capterLesEntrees(banc);
     banc.actions.ouvrirLInterlude(1);
     const h = banc.getState().party[0];
-    expect(duBudget(ouverture)).toEqual([entreeDeFait(h, { genre: 'activites', ...sur(h), valeur: -1 }, DEVOIR)]);
+    expect(duBudget(ouverture)).toEqual([entreeDeFait(h, { genre: 'activites', ...sur(h), valeur: -1 }, DEVOIR_5E)]);
+    expect(DEVOIR_5E).not.toEqual(DEVOIR);
   });
 
   /** MUTATION : la ligne du devoir rendue au dénouement d'événement du héros (`finishInterludeEvent`,

@@ -59,6 +59,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import {
   echeancesDeLaJauge,
   etatDeLaJauge,
+  jaugesDuPorteur,
   passifsDesJauges,
   passifsDesRoles,
   recalculer,
@@ -69,7 +70,6 @@ import {
 } from '../engine/jauges';
 import { desDuRecalcul, ouvrirLeRecalculDuNavire, type DeDuRecalcul } from './jaugesALaPorte';
 import { faitDuDeplacement, faitsDuRecalcul } from '../engine/faitsDeJauge';
-import type { FaitDeJauge } from '../engine/faits';
 import { drDuTypeDeTest, hullNavalTraits, navalTestTypeDR } from '../engine/navalTraits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { appliquerLesOps } from '../engine/ops';
@@ -585,14 +585,14 @@ export function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogu
 }
 
 /** La jauge `jauge` du navire de campagne `ship` varie de `delta` : son fait `jauge`, et le palier atteint quand il change,
- *  sous la `source` ou le facteur (`detail`) qui la fait varier ; rien pour une autre coque. MDG 14 l.110, l.187-202 */
-export function varierLaJaugeDuNavire(get: Get, set: SetFn, ship: Combatant, jauge: Jauge, delta: number, source?: SourceDuFait, detail?: Pick<FaitDeJauge, 'facteur'>): EntreeDuJournal[] {
+ *  sous la `source` qui la fait varier ; rien pour une autre coque. MDG 14 l.110, l.187-202 */
+export function varierLaJaugeDuNavire(get: Get, set: SetFn, ship: Combatant, jauge: Jauge, delta: number, source?: SourceDuFait): EntreeDuJournal[] {
   const { vessel } = get();
   if (!delta || !vessel || !estLeNavireDeCampagne(ship, vessel)) return [];
   const avant = etatDeLaJauge(vessel.jauges, jauge);
   const apres = varier(avant, jauge, delta);
   set({ vessel: { ...vessel, jauges: { ...vessel.jauges, [jauge.id]: apres.etat } } });
-  return faitDuDeplacement(ship, jauge, apres.delta, avant.score, apres.etat.score, detail, source);
+  return faitDuDeplacement(ship, jauge, apres.delta, avant.score, apres.etat.score, {}, source);
 }
 
 /** CONSEIL DE BORD hebdomadaire (#229) : phase `choix` de la paie (aucune mutation), puis `bilan` du recalcul de Moral, que
@@ -723,7 +723,9 @@ export function tickCampaignVesselWeek(get: Get, set: SetFn, today: number, defe
 function reglerLesAutresJauges(get: Get, set: SetFn, today: number, defer: (de: DeDuRecalcul) => void): EntreeDuJournal[] {
   const { vessel, catalogue } = get();
   if (!vessel) return [];
-  const { portees, recalculs } = reglerLesJauges('navire', vessel.jauges, today * MINUTES_PER_DAY, catalogue, jaugeDuMoral(catalogue).id);
+  const { portees, recalculs } = reglerLesJauges(
+    jaugesDuPorteur('navire', catalogue).filter((j) => j.id !== jaugeDuMoral(catalogue).id), vessel.jauges, today * MINUTES_PER_DAY, catalogue,
+  );
   if (!recalculs.length) return [];
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de campagne');
   set({ vessel: { ...vessel, jauges: portees } });

@@ -56,6 +56,7 @@ import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { RaisonDuRefus } from '../engine/journal';
 import { finishPlayerAction, instantaneAvantLeCoup, openContractionCascade, perdreDesBlessures } from './combatFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
+import { destinEnAttente } from './combat/hitModifiers';
 import { pushDie } from './rollSeam';
 import { cloturer, drainPendingLog, revealPurpose, comptePorteursDeSuite, lierLaSuite, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { TIME_COST } from '../engine/timeCost';
@@ -219,7 +220,7 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, de?: nu
     perdreDesBlessures(get, set, patient, { blessures: garanti(de, patient.id, 'dé de Blessures de la passe'), lieu: plaie?.location ?? 'corps', auteur: null, mitigation: 'sans' }, log, avantLaPasse); // #5173 c.7261759180 Q2
   }
   finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
-  if ([get().pendingFateSave, ...get().fateSaveQueue].some((p) => p?.heroId === patient.id)) return;
+  if (destinEnAttente(get(), patient.id)) return;
   suivreLaPasse(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined);
 }
 

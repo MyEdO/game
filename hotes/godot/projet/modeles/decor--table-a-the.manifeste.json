@@ -1,0 +1,51 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "table-a-the"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "gres",
+      "palette": "corps",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "etain",
+      "palette": "metal2",
+      "matiere": "prop--acier-battu"
+    },
+    {
+      "nom": "nappe",
+      "palette": "vet1",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "pate",
+      "palette": "accent",
+      "matiere": "prop--croute"
+    },
+    {
+      "nom": "creme",
+      "palette": "corne",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "fruit",
+      "palette": "vet2",
+      "matiere": "prop--chapeau-rouge"
+    }
+  ],
+  "glb": {
+    "sha256": "f551853e8477987a20bbe2427ae1e6d5ea3f9a637377a0c2840d3f88006d5916",
+    "octets": 93704
+  }
+}
