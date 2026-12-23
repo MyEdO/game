@@ -19,8 +19,8 @@ export interface Ebauche extends Point {
   marche?: true;
   liens?: Lien[];
 }
-/** `longueurM` : un passage d'un seul tenant, qu'on ne juge ni ne coupe. */
-export interface Lien { vers: Ebauche; longueurM?: number }
+/** `passageM` : un passage d'un seul tenant, qu'on ne juge ni ne coupe. */
+export interface Lien { vers: Ebauche; passageM?: number }
 /** Un autre corps, que le trajet contourne. */
 export interface CorpsPose extends Pied { rayonM: number }
 /** Ce qu'un espace dit d'un corps : où il tient, et ce qu'il franchit. */
@@ -82,6 +82,10 @@ export function ebauchesDesCoins(contour: readonly Point[], rayonM: number, h?: 
     return [{ ...onglet(p, milieu), h, cotes: [retour, biseau] }, { ...onglet(milieu, q), h, cotes: [{ x: -biseau.x, y: -biseau.y }, v] }];
   });
 }
+
+/** Le corps qui va de `a` à `b` passe-t-il à `porteeM` mètres au moins du corps `c`, au-dessus ou au-dessous de lui ? */
+export const auLargeDe = (c: Pied, porteeM: number, a: Pied, b: Pied): boolean =>
+  c.h >= Math.max(a.h, b.h) + EYE_H || c.h + EYE_H <= Math.min(a.h, b.h) || carreDeLaDistanceAuSegment(c, a, b) >= porteeM ** 2 - 1e-9;
 
 interface Noeud extends Pied {
   cotes?: Ebauche['cotes'];
@@ -155,6 +159,8 @@ export function semerLesEbauches(sources: Iterable<SourceDEbauches>): EbauchesPa
 
 /** Un chemin, bouts compris, et sa longueur (m) au sol. */
 export interface Chemin { pieds: Pied[]; cout: number }
+/** Un point qu'un budget atteint, à `cout` mètres, et celui d'où l'on y arrive. */
+export interface Atteint { pied: Pied; cout: number; de?: Pied }
 export interface OptionsDesChemins { corps?: readonly CorpsPose[]; budget?: number }
 
 export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule) {
@@ -180,8 +186,7 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
     const racine: Etape = { n: passager(depart), cout: 0 };
     const portees = corps.map((c) => ({ ...c, portee: c.rayonM + terrain.rayonM }));
     /** L'arête passe-t-elle à l'écart des autres corps ? Au départ, on ne s'en rapproche pas. */
-    const horsDesCorps = (a: Pied, b: Pied) => portees.every((c) => c.h >= Math.max(a.h, b.h) + EYE_H || c.h + EYE_H <= Math.min(a.h, b.h)
-      || carreDeLaDistanceAuSegment(c, a, b) >= (a === racine.n ? Math.min(c.portee, distance(a, c)) : c.portee) ** 2 - 1e-9);
+    const horsDesCorps = (a: Pied, b: Pied) => portees.every((c) => auLargeDe(c, a === racine.n ? Math.min(c.portee, distance(a, c)) : c.portee, a, b));
     const tours = portees.flatMap((c) => Array.from({ length: AUTOUR_D_UN_CORPS }, (_, k) => {
       const angle = 2 * Math.PI * k / AUTOUR_D_UN_CORPS, r = c.portee * RECUL_AUTOUR_D_UN_CORPS;
       return terrain.tenir({ x: c.x + r * Math.cos(angle), y: c.y + r * Math.sin(angle) }, c.h);
@@ -202,8 +207,8 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
       return tangente(a.cotes, u) && (!etape || tangente(b.cotes, u));
     }
     /** Le chemin saute le relais d'où il vient quand il le peut. */
-    function etape(n: Noeud, de: Etape, longueurM?: number): Etape {
-      if (longueurM !== undefined) return { n, de, cout: de.cout + longueurM };
+    function etape(n: Noeud, de: Etape, passageM?: number): Etape {
+      if (passageM !== undefined) return { n, de, cout: de.cout + passageM };
       let avant = de;
       while (avant.n.relais && avant.de && Math.abs(avant.de.n.h - n.h) <= DENIVELE_M && franchit(avant.de.n, n)) avant = avant.de;
       return { n, de: avant, cout: avant.cout + distance(avant.n, n) };
@@ -214,7 +219,7 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
       const file = fileDePriorite<{ n: Noeud; de: Etape; lien?: Lien }>(), reste = (p: Point) => but ? distance(p, but) : 0;
       let jugees = 0;
       const poser = (n: Noeud, de: Etape, lien?: Lien) => {
-        const estime = de.cout + (lien?.longueurM ?? distance(de.n, n)) + reste(n);
+        const estime = de.cout + (lien?.passageM ?? distance(de.n, n)) + reste(n);
         if (estime <= budget) file.poser(estime, { n, de, lien });
       };
       function* ouvrir(ici: Etape): Generator<void> {
@@ -240,9 +245,9 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
       for (let essai = file.tirer(); essai; essai = file.tirer()) {
         if (faites.has(essai.n)) continue;
         if (++jugees % ARETES_PAR_PAUSE === 0) yield;
-        const { n, de, lien } = essai, longueurM = lien?.longueurM;
-        if (longueurM === undefined ? !franchit(de.n, n, !!lien) : !horsDesCorps(n, n)) continue;
-        const ici = etape(n, de, longueurM);
+        const { n, de, lien } = essai, passageM = lien?.passageM;
+        if (passageM === undefined ? !franchit(de.n, n, !!lien) : !horsDesCorps(n, n)) continue;
+        const ici = etape(n, de, passageM);
         if (ici.n === but) return ici;
         yield* ouvrir(ici);
       }
@@ -284,7 +289,7 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
       const fin = yield* etendre(racine, new Map(), n);
       return fin ? remonter(fin) : null;
     }
-    return { vers, portee: () => [...portee().values()].map(({ n, cout }): { pied: Pied; cout: number } => ({ pied: n, cout })) };
+    return { vers, portee: () => [...portee().values()].map(({ n, cout, de }): Atteint => ({ pied: n, cout, de: de?.n })) };
   }
   return { cheminsDepuis };
 }

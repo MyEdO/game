@@ -22,12 +22,13 @@ import type { CustomStatblock } from '../../engine/statblock';
 import type { Pt } from './path';
 import { areteSepareLeCoupEntre, solSepare, wallOnSight, type Scene, type SceneEntity } from './scene';
 import { echelleDe, estContinue, sceneMetresPerTile } from '../../geometry/grid';
+import { reachTiles } from '../../engine/engagement';
 import { isStructure } from '../../engine/structures';
 import { estCoqueTerrestre, isVehicle } from '../../engine/coque';
 import { chebyshev, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { verticalTiles } from './relief';
 import { losClear, pointVise } from './lineOfSight';
-import { espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
+import { espaceDeLaScene, type CorpsEnPlace, type PiedPose } from './espaceDeLaScene';
 import { rectangleDesPontsPoses } from '../../data/schemas/catalogue/poseDesPonts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -185,10 +186,13 @@ export function debordDuCorps(scene: Scene | null, c: Pick<Combatant, 'size' | '
   return porteeEnCases(rayonDuCorps(c, mpt, cat) - rayonDuCorps({}, mpt, cat), echelleDe(scene));
 }
 
+/** Ce qu'un calcul flottant peut ajouter à une distance (unité de la scène). */
+const TOLERANCE_DU_CALCUL = 1e-6;
+
 /** Au déplacement libre : l'écart des centres, hauteur comprise, moins le débord de chaque corps. LDB 15 l.12 ; CRB 035 l.7 */
 function ecartDesCorps(scene: Scene, a: Corps, b: Corps, cat: Catalogue): number {
   const ecart = Math.hypot(distanceEntre(echelleDe(scene), a.pos, b.pos), verticalTiles(a.pos.h ?? 0, b.pos.h ?? 0, sceneMetresPerTile(scene)));
-  return Math.max(0, ecart - debordDuCorps(scene, a, cat) - debordDuCorps(scene, b, cat));
+  return Math.max(0, ecart - debordDuCorps(scene, a, cat) - debordDuCorps(scene, b, cat) - TOLERANCE_DU_CALCUL);
 }
 
 /** La distance au sol de deux corps posés, hauteur ignorée, dans l'unité du plan : Chebyshev d'empreinte sur une grille.
@@ -279,13 +283,24 @@ export function distanceDeContact(scene: Scene | null, a: Combatant, b: Combatan
   return Math.max(horizontalDeContact(scene, a, b, a.pos, b.pos, cat), verticalTiles(a.pos.h ?? 0, b.pos.h ?? 0, sceneMetresPerTile(scene)));
 }
 
-/** La portée du contact (m), au centimètre près, au déplacement libre. LDB 62 l.163-164 */
-const CONTACT_M = 2.01;
-
 /** La portée du contact dans l'unité du plan de `scene` : une case sur une grille. LDB 15 l.12 ; LDB 62 l.163-164 */
 export function porteeDuContact(scene: Scene | null): number {
   const echelle = echelleDe(scene);
-  return estContinue(echelle) ? porteeEnCases(CONTACT_M, echelle) : 1;
+  return estContinue(echelle) ? reachTiles(null, echelle) : 1;
+}
+
+/** Ce qu'un corps qui arrive garde (m) en deçà de la limite qu'il vise. */
+export const EN_DECA_M = 0.01;
+
+/** Au déplacement libre, le point où un corps de rayon `rayonM` prend le contact du corps `cible`, du côté de `vers` et juste
+ *  en deçà de sa limite (`porteeDuContact`) ; `null` sans sol à cette place. LDB 15 l.35-37 */
+export function pointDeContact(scene: Scene, cible: CorpsEnPlace, rayonM: number, vers: Pt, cat: Catalogue): Pt | null {
+  const mpt = sceneMetresPerTile(scene), espace = espaceDeLaScene(scene, cat), cote = espace.coteDe(cible.p);
+  const l = Math.hypot(vers.x - cible.p.x, vers.y - cible.p.y);
+  if (cote === null || !l) return null;
+  const d = porteeDuContact(scene) + porteeEnCases(rayonM + cible.rayonM - 2 * rayonDuCorps({}, mpt, cat), echelleDe(scene)) - porteeEnCases(EN_DECA_M, echelleDe(scene));
+  const p = { x: cible.p.x + d * (vers.x - cible.p.x) / l, y: cible.p.y + d * (vers.y - cible.p.y) / l }, sol = espace.pour(rayonM).sol(p, cote);
+  return sol === null ? null : { ...p, z: espace.pointA(p, sol).z };
 }
 
 /** Deux combattants sont-ils au contact (`distanceDeContact`) ? LDB 13 l.114 ; LDB 62 l.163-164 */

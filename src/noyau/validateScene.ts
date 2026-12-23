@@ -1,6 +1,5 @@
 import {
   dansLaZoneJouable,
-  groupePosable,
   heightAt,
   idDuCorps,
   isMerScene,
@@ -9,6 +8,7 @@ import {
   startOf,
   type Scene,
 } from './monde/scene';
+import { groupePosable } from './monde/exploreNav';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { aUnRoleEnJeu } from './monde/usable';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';

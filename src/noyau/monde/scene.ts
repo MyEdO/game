@@ -595,12 +595,6 @@ export function hauteurDe(scene: Scene, p: Pt): number {
   return heightAt(scene, Math.round(p.x), Math.round(p.y), p.z ?? 0);
 }
 
-/** Le GROUPE peut-il être posé en `pt`, case de SON étage ? Seule lecture de cette question : le pas du
- *  groupe (`deplacerLeGroupe`), l'atterrissage de l'Effet `fall` et la validation de ses réfs (`validateScene`). */
-export function groupePosable(scene: Scene, pt: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return isWalkable(scene, pt.x, pt.y, pt.z ?? 0, undefined, cat);
-}
-
 /** Le rectangle de cases où se joue la scène : sa `zoneJouable`, sinon toute la grille. Seule borne du monde jouable
  *  pour une règle de jeu ; le rendu et l'auteur lisent la grille (`dimensions`). #4392 */
 export function rectJouable(scene: Pick<Scene, 'dimensions' | 'zoneJouable'>): RectDeCases {

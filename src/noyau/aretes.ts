@@ -24,6 +24,7 @@ import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { aretesA, cleArete } from './monde/wallIndex';
 import { mouvementDeLEnjambee, mouvementDEscalade, planFranchissement } from './fallMove';
 import { echelleDe } from '../geometry/grid';
+import { DIR8_DELTA, DIR8_ORDER } from '../geometry/dir8';
 import { portalsForParty, type RoomPortal } from './monde/roomPortals';
 import type { Pt } from './monde/path';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -64,6 +65,8 @@ export interface AreteUtilisable {
    *  pour un dénivelé. TOUJOURS posée : une arête sans case à viser n'est pas une offre, et tous les
    *  dériveurs la construisent avant de rendre l'offre. */
   ancrage: Pt;
+  /** Le point d'en face au déplacement libre, où l'arête n'est pas de la grille. */
+  vers?: Pt;
   /** Texte JOUEUR déjà résolu. */
   libelle: PlayerText;
   /** Accès de pièce que le geste FRANCHIT (ouvrir la porte, marcher jusqu'à `to`), pour la capacité `porte` : la clé
@@ -103,7 +106,8 @@ const vue = (visible: ReadonlySet<string>, a: Pt, b: Pt, z: number): boolean =>
  * la borde pas est une invariante VIOLÉE, qui LÈVE en se nommant au lieu de rendre un `null` qu'un
  * appelant avalerait en silence.
  */
-export function caseOpposee(arete: Pick<AreteUtilisable, 'ancrage' | 'x' | 'y' | 'side' | 'z' | 'cle'>): Pt {
+export function caseOpposee(arete: Pick<AreteUtilisable, 'ancrage' | 'x' | 'y' | 'side' | 'z' | 'cle' | 'vers'>): Pt {
+  if (arete.vers) return arete.vers;
   const de = arete.ancrage;
   const [c1, c2] = cotes(arete.x, arete.y, arete.side);
   const memeCase = (c: Pt) => c.x === de.x && c.y === de.y;
@@ -155,13 +159,25 @@ interface Denivele {
   vars?: Record<string, number>;
 }
 
+/** Au déplacement libre, la chute que chacun des huit caps offre du bord le plus proche, à une unité au plus. LDB 15 l.82 */
+const chutesEnLibre = (scene: Scene, de: Pt & { z: number }): Denivele[] => DIR8_ORDER.flatMap((cap) => {
+  const { gx, gy } = DIR8_DELTA[cap], l = Math.hypot(gx, gy);
+  for (const d of [0.25, 0.5, 0.75, 1]) {
+    const vers = { x: de.x + gx * d / l, y: de.y + gy * d / l, z: de.z }, plan = planFranchissement(scene, de, vers);
+    if (plan.kind === 'fall') return [{ arete: { cle: `${de.x},${de.y},${de.z}|${cap}`, x: de.x, y: de.y, side: 'N', z: de.z, capacite: 'chute', ancrage: de, vers }, libelle: 'arete.sauterEnBas', vars: { m: Math.round(plan.metres) } }];
+    if (plan.kind === 'none' && plan.raison === 'muree') return [];
+  }
+  return [];
+});
+
 /**
  * Les DÉNIVELÉS du mobile posé en (x, y, z), hors brouillard. FRANCHISSEMENTS : ses quatre cardinaux, sondés par
  * `planFranchissement` — un plan `fall` (dénivelé descendant, arête franchissable comprise) donne une CHUTE, un plan
  * `enjamber` (arête franchissable de plain-pied) une ENJAMBÉE, et le pas qui s'escalade (`escaladeDuPas`) une ESCALADE,
- * le texte disant le sens du dénivelé jusqu'à son arrivée.
+ * le texte disant le sens du dénivelé jusqu'à son arrivée. Au déplacement libre, ses seules chutes (`chutesEnLibre`).
  */
 function denivelesDuMobile(scene: Scene, x: number, y: number, z: number): Denivele[] {
+  if (scene.deplacement === 'libre') return chutesEnLibre(scene, { x, y, z });
   const offre = (e: { x: number; y: number; side: WallSide }, capacite: CapaciteArete, libelle: MsgKey, vars?: Record<string, number>): Denivele => ({
     arete: { cle: cleArete(e.x, e.y, e.side, z), x: e.x, y: e.y, side: e.side, z, capacite, ancrage: { x, y, z } },
     libelle,
@@ -195,10 +211,11 @@ function denivelesDe(scene: Scene, x: number, y: number, z: number): readonly De
 const casesADeniveleParCouche = memoByRefDeps<Scene, Map<number, readonly { x: number; y: number }[]>>();
 
 /** Les cases de la couche `z` de `scene` où un mobile peut se tenir (`isWalkable`) et d'où il a un dénivelé
- *  (`denivelesDe`), rangée par rangée. Calculées une fois par scène et par couche. */
+ *  (`denivelesDe`), rangée par rangée ; aucune au déplacement libre. Calculées une fois par scène et par couche. */
 export function casesADenivele(scene: Scene, z: number, cat: Catalogue = catalogueDuProcessus()): readonly { x: number; y: number }[] {
   const parCouche = casesADeniveleParCouche(scene, [cat], () => new Map());
   let cases = parCouche.get(z);
+  if (scene.deplacement === 'libre') return [];
   if (!cases) {
     const { w, h } = scene.dimensions;
     const trouvees: { x: number; y: number }[] = [];
@@ -242,7 +259,7 @@ const deniveles = (capacite: CapaciteArete) => ({ scene, visible, controleur, ac
   !controleur || (controleur.z ?? 0) !== activeZ
     ? []
     : denivelesDe(scene, controleur.x, controleur.y, activeZ)
-      .filter(({ arete }) => arete.capacite === capacite && vue(visible, ...cotes(arete.x, arete.y, arete.side), activeZ))
+      .filter(({ arete }) => arete.capacite === capacite && (!!arete.vers || vue(visible, ...cotes(arete.x, arete.y, arete.side), activeZ)))
       .map(({ arete, libelle, vars }) => ({ ...arete, ancrage: { ...arete.ancrage }, libelle: t(libelle, vars) }));
 
 const DERIVEURS: Readonly<Record<CapaciteArete, (ctx: ContexteAretes) => AreteUtilisable[]>> = {
@@ -275,8 +292,9 @@ export function aretesUtilisables(ctx: ContexteAretes, capacites: readonly Capac
 
 /** Les gestes déplaçants de l'arête que franchit le pas `de` → `vers` (case cardinale d'en face), tels que le dériveur
  *  les rend au mobile posé en `de`, à sa couche, sans brouillard, dans l'ordre de priorité ; vide sans arête qui en
- *  offre. */
+ *  offre. Au déplacement libre, la chute d'un bord vers n'importe quel point (`planFranchissement`). */
 export function capacitesDuPas(scene: Scene, de: Pt, vers: Pt): GesteDeplacant[] {
+  if (scene.deplacement === 'libre') return planFranchissement(scene, de, vers).kind === 'fall' ? ['chute'] : [];
   const z = de.z ?? 0;
   const ctx: ContexteAretes = { scene, visible: new Set([`${de.x},${de.y},${z}`]), controleur: { ...de, z }, activeZ: z };
   const borde = (p: Pt, q: Pt) => p.x === de.x && p.y === de.y && q.x === vers.x && q.y === vers.y;

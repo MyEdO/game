@@ -1,6 +1,6 @@
 import { ligneDeTexte } from '../engine/journal';
 import type { Combatant } from '../engine/types';
-import { chebyshev } from '../engine/grid';
+import { distanceEntre } from '../engine/grid';
 import { mannedPosteWeapon } from '../engine/items';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';
@@ -51,7 +51,7 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
     return servant && !servant.loseNextMovement ? [servant] : [];
   });
   const faits = servants.map((servant) => evLines(applyOps(servant, [{ op: 'loseTurn', what: 'movement' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: POUSSEE }), 'detail', servant.id));
-  const dist = chebyshev(delta, { x: 0, y: 0 });
+  const dist = distanceEntre(echelleDe(scene), delta, { x: 0, y: 0 });
   const log = prolonger(get(), battle.log, [evDAction('deplacement', 'poussee', ligneDeTexte(t('cs.pushEngine', { name: nomDe(active), weapon: nomDe(plan.hull), n: dist, s: dist > 1 ? 's' : '' })), active.id), ...faits.flat()]);
   set({
     battle: {

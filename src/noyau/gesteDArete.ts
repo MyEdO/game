@@ -14,7 +14,9 @@ import type { Pt } from './monde/path';
 import { capacitesDuPas, caseOpposee, estDeplacant, type AreteUtilisable, type GesteDeplacant } from './aretes';
 import { mouvementDeLaChute, type RefusFranchissement, metresRetenus, planFranchissement, mouvementDeLEnjambee, mouvementDEscalade } from './fallMove';
 import { type Scene, escaladeDuPas, isWalkable } from './monde/scene';
-import { echelleDe } from '../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
+import { espaceDeLaScene } from './monde/espaceDeLaScene';
+import { rayonDuCorps } from './monde/footprint';
 import { inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { mobileDuTour, type RefusDuTour } from './combatFlow';
@@ -283,6 +285,7 @@ function tombantsDe(get: Get, battle: BattleState | null, initiateur: Combatant)
  *  créature, `combatGeometry.ts:cannotStopOn`). */
 function arriveeOccupee(scene: Scene, battle: BattleState, mover: Combatant, to: Pt, cat: Catalogue): boolean {
   const env = moveEnv(scene, battle, mover, cat);
+  if (scene.deplacement === 'libre') return !espaceDeLaScene(scene, cat).pour(rayonDuCorps(mover, sceneMetresPerTile(scene), cat)).tient(to, [...env.corps ?? [], ...env.corpsTraverses ?? []]);
   const k = tileKey(to.x, to.y, to.z ?? 0);
   return env.blocked.has(k) || !!env.noStop?.has(k);
 }

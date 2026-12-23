@@ -8,16 +8,17 @@ import type { BattleState } from '../etat';
 import type { Combatant, EffectSource } from '../../engine/types';
 import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
 import { Scene, isWalkable, rectJouable } from './scene';
-import { Pt, MoveEnv, tileKey, climbTraverseFor, walkComponentsFrom, walkComponentAt } from './path';
-import { auContact, debordDuCorps, footprintTiles, footprintN, occupiesTile, porteParLaScene, rayonDuCorps } from './footprint';
-import { memeNiveau, type CorpsEnPlace } from './espaceDeLaScene';
+import { Pt, MoveEnv, tileKey, tileFromKey, pointDeCase, climbTraverseFor, walkComponentsFrom, walkComponentAt } from './path';
+import { auContact, debordDuCorps, EN_DECA_M, footprintTiles, footprintN, occupiesTile, porteParLaScene, rayonDeLEntite, rayonDuCorps } from './footprint';
+import { espaceDeLaScene, memeNiveau, type CorpsEnPlace } from './espaceDeLaScene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { inBattleId } from './combatants';
 import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
 import { losBlockingTiles, barrierTilesFor } from './zones';
-import { chebyshev, distanceEntre, type GridPt } from '../../engine/grid';
+import { tilesBetween } from './lineOfSight';
+import { chebyshev, distanceEntre, porteeEnCases, type GridPt } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
@@ -118,7 +119,8 @@ export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combata
   return {
     blocked: occupied(scene, battle, mover, cat), foot: footprintN(mover), noStop: cannotStopOn(scene, battle, mover, cat),
     ...(scene?.deplacement === 'libre' ? {
-      corps: corpsDe(scene, barreA(mover, cat)), corpsTraverses: corpsDe(scene, traverseSansArret(mover, cat)), rayonM: rayonDuCorps(mover, sceneMetresPerTile(scene), cat),
+      corps: corpsDe(scene, barreA(mover, cat)), corpsTraverses: corpsDe(scene, traverseSansArret(mover, cat)),
+      corpsEcartes: corpsDe(scene, (c) => c.id !== mover.id && !barreA(mover, cat)(c) && !traverseSansArret(mover, cat)(c)), rayonM: rayonDuCorps(mover, sceneMetresPerTile(scene), cat),
     } : {}),
     ...(swim.length ? { swim: new Set(swim) } : {}),
     ...(traverse ? { traverse } : {}),
@@ -166,6 +168,57 @@ export function premiereCaseEnAnneaux(origin: { x: number; y: number }, rMin: nu
   return undefined;
 }
 
+/** Ce qu'une place se cherche (m) autour d'un point, et la marche (m) qui y mène. */
+const PORTEE_DES_PLACES_M = 32;
+
+/** Au déplacement libre, la place de chacun des corps de `rayonsM` autour de `centre`, dans l'ordre, la plus proche
+ *  d'abord : il y tient debout au même niveau, à l'écart des `corps` et des places déjà rendues, et l'on y va à pied. Cherchées
+ *  en cercles espacés de deux rayons ; la liste s'arrête au premier corps sans place. LDB 15 l.12 */
+export function placesEnCercles(scene: Scene, centre: Pt, rayonsM: readonly number[], corps: readonly CorpsEnPlace[], cat: Catalogue = catalogueDuProcessus()): Pt[] {
+  const espace = espaceDeLaScene(scene, cat), cote = espace.coteDe(centre), tenues = [...corps];
+  function* cercles(pasM: number): Generator<Pt> {
+    yield { x: centre.x, y: centre.y };
+    for (let r = pasM; r <= PORTEE_DES_PLACES_M; r += pasM) {
+      const n = Math.floor(Math.PI / Math.asin(pasM / 2 / r)), d = porteeEnCases(r, echelleDe(scene));
+      for (let i = 0; i < n; i++) yield { x: centre.x + d * Math.cos(2 * Math.PI * i / n), y: centre.y + d * Math.sin(2 * Math.PI * i / n) };
+    }
+  }
+  function place(rayonM: number): Pt | undefined {
+    const marche = espace.pour(rayonM), chemins = marche.cheminsDepuis(centre, { budget: PORTEE_DES_PLACES_M });
+    for (const p of cercles(2 * (rayonM + EN_DECA_M))) {
+      const sol = cote === null ? null : marche.sol(p, cote);
+      if (sol === null) continue;
+      const pose = pointDeCase(p.x, p.y, espace.pointA(p, sol).z);
+      if (marche.tient(pose, tenues) && chemins.cout(pose) !== null) return pose;
+    }
+  }
+  const places: Pt[] = [];
+  for (const rayonM of rayonsM) {
+    const p = place(rayonM);
+    if (!p) break;
+    places.push(p);
+    tenues.push({ p, rayonM });
+  }
+  return places;
+}
+
+/** `formationDeCombat` au déplacement libre : les places les plus proches du groupe (`placesEnCercles`), les plus avancées
+ *  sur le cap au rang de devant quand un rang est déclaré (#4990). Sans place, celle du groupe. */
+function formationLibre(scene: Scene, groupe: Pt, membres: readonly MembreDuRang[], prises: ReadonlySet<string>, cap: Dir8, cat: Catalogue): Pt[] {
+  const mpt = sceneMetresPerTile(scene), { gx, gy } = DIR8_DELTA[cap];
+  const corps = [...prises].map((k): CorpsEnPlace => {
+    const p = tileFromKey(k), tenant = scene.entities.find((e) => tileKey(e.pos.x, e.pos.y, e.z ?? 0) === k);
+    return { p, rayonM: tenant ? rayonDeLEntite(tenant, mpt, cat) : rayonDuCorps({}, mpt, cat) };
+  });
+  const places = placesEnCercles(scene, groupe, membres.map((m) => rayonDuCorps(m, mpt, cat)), corps, cat);
+  const poses = membres.map((_, i) => places[i] ?? groupe);
+  if (!membres.some((m) => m.rangDeCombat)) return poses;
+  const avance = (p: Pt) => p.x * gx + p.y * gy, parAvance = [...poses].sort((a, b) => avance(b) - avance(a));
+  const rang = (arriere: boolean) => membres.flatMap((m, i) => ((m.rangDeCombat === 'derriere') === arriere ? [i] : []));
+  for (const [i, membre] of [...rang(false), ...rang(true)].entries()) poses[membre] = parAvance[i];
+  return poses;
+}
+
 /** Une figure tient-elle DEBOUT en (x, y), à l'étage de `depart` : la case sur la carte, hors des cases `tenues`
  *  (clés `tileKey`, lues à chaque appel), marchable à cet étage (`isWalkable`) et joignable à pied depuis `depart`
  *  (`walkComponentsFrom`). Socle de `formationDeCombat` et de la troupe de l'éditeur (`poserUneTroupe`). PUR. */
@@ -189,7 +242,7 @@ export function capDeLaFormation(depart: Pt, cibles: readonly Pt[], defaut: Dir8
   return x || y ? secteurDe(x, y) : defaut;
 }
 
-type MembreDuRang = Pick<Combatant, 'rangDeCombat'>;
+type MembreDuRang = Pick<Combatant, 'rangDeCombat' | 'size' | 'footprint'>;
 
 /** #4990. Les deux rangs s'étendent de part et d'autre du départ, perpendiculairement
  * au cap. Un membre sans consigne rejoint le front. Les sorties restent indexées dans
@@ -256,9 +309,11 @@ function enRangs(scene: Scene, groupe: Pt, membres: readonly MembreDuRang[], cap
  * FORMATION des héros sans rang déclaré au début d'un combat : la colonne (`x − 1`, `y + i`) à côté de la position du groupe,
  * à son étage, bornée des deux côtés de chaque axe au rectangle jouable (`rectJouable`). Chaque héros tient debout
  * (`tientDebout`) sur une case distincte, hors des cases `prises` (adversaires posés). Une case de la colonne qui ne l'est pas cède la place à la case valable la plus proche du
- * groupe (`premiereCaseEnAnneaux`) ; aucune case valable à l'étage : la case de la colonne. PUR.
+ * groupe (`premiereCaseEnAnneaux`) ; aucune case valable à l'étage : la case de la colonne. Au déplacement libre,
+ * `formationLibre`. PUR.
  */
-export function formationDeCombat(scene: Scene, groupe: Pt, effectif: number | readonly MembreDuRang[], prises: ReadonlySet<string> = new Set(), cap: Dir8 = 'S'): Pt[] {
+export function formationDeCombat(scene: Scene, groupe: Pt, effectif: number | readonly MembreDuRang[], prises: ReadonlySet<string> = new Set(), cap: Dir8 = 'S', cat: Catalogue = catalogueDuProcessus()): Pt[] {
+  if (scene.deplacement === 'libre') return formationLibre(scene, groupe, typeof effectif === 'number' ? Array.from({ length: effectif }, () => ({})) : effectif, prises, cap, cat);
   if (typeof effectif !== 'number' && effectif.some((m) => m.rangDeCombat)) return enRangs(scene, groupe, effectif, cap, prises);
   const n = typeof effectif === 'number' ? effectif : effectif.length;
   const z = groupe.z ?? 0;
@@ -309,6 +364,11 @@ export function combatantsWithinRadius(
     .filter((c) => c.pos && dist(center, c) <= radiusTiles && (!filter || filter(c)))
     .sort((a, b) => dist(center, a) - dist(center, b));
 }
+
+/** Ce que traverse un trajet droit de `de` à `vers`, arrivée comprise : ses cases, départ exclu, sur une grille ; ses deux
+ *  bouts au déplacement libre. */
+export const trajetDroit = (scene: Scene | null, de: Pt, vers: Pt): Pt[] =>
+  scene?.deplacement === 'libre' ? [{ ...de }, { ...vers }] : [...tilesBetween(de, vers), { ...vers }];
 
 /** Cases bloquant la Ligne de Vue (zones opaques : Fumée du Souffle…) — L11 : lues de `battle.zones`. */
 export const smokeOf = (battle: Pick<BattleState, 'zones'>): Pt[] => losBlockingTiles(battle.zones);

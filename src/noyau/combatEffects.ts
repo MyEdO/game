@@ -183,7 +183,8 @@ import {
   payerUnHerosDeLaCompagnie,
 } from './bourseFlow';
 import { exigeUnReferent, jouerLesOpsDuMonde, refusDOpDuMonde, type ContexteDuMonde } from './opsDuMonde';
-import { groupePosable, setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
+import { setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
+import { groupePosable } from './monde/exploreNav';
 import { triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete';
 import { caseDuRegard, computeStateVisible, eclairagePourLePorteur } from './visionState';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
