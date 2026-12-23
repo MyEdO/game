@@ -76,6 +76,7 @@ const OUTILS = new Set([
   'ditDuHeros',
   'dossier',
   'eauDe',
+  'ecarterLesNoms',
   'echelleDeLaScene',
   'echoppe',
   'ecranDesOptions',

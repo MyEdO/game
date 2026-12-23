@@ -91,18 +91,23 @@ type ZonesDuChrome = Partial<Pick<ZonesDeLEcran & ZonesDeLaSuite, (typeof CHROME
 /** Le bouton de fin du tour parmi les offres : celui posé à sa place (`place` `fin`). */
 const finDesOffres = (z: ZonesDuChrome): Bouton | undefined => z['combat.offres']?.flatMap((c) => c.valeurs).find((b) => b.place === 'fin');
 
-/** Un rang de l'ordre du tour : `actif` (au pied de l'ordre, ses États en mentions), `lu` (sa fiche ouverte), `fantome`
+/** Un État porté, où la place manque à sa mention : son sceau et ses exemplaires, son nom au survol ; `attrs`, ceux du geste
+ *  qu'il joue. */
+const etatEnSceau = (p: Puce, d: DessinsDeLHote, pressee: string | undefined, attrs = '') =>
+  `<div class="etat-porte${p.id === pressee ? ' presse' : ''}" data-genre="etat" data-bulle="${esc(p.libelle)}"${attrs ? ` ${attrs}` : ''}>${p.icone ? sceau(d.icone(p.icone), 'menu') : ''}${Number(p.valeur) > 1 ? `<b>${esc(p.valeur ?? '')}</b>` : ''}</div>`;
+/** Un État de l'actif : sa mention où la place la tient (`nomme`), sinon son sceau. */
+const etatDeLActif = (p: Puce, nomme: boolean, d: DessinsDeLHote, pressee: string | undefined, attrs?: string) =>
+  (nomme ? mention({ genre: 'etat', nom: esc(p.libelle), rang: Number(p.valeur) > 1 ? Number(p.valeur) : null, choisie: p.id === pressee, attrs }) : etatEnSceau(p, d, pressee, attrs));
+
+/** Un rang de l'ordre du tour : `actif` (au pied de l'ordre, son seul État en mention), `lu` (sa fiche ouverte), `fantome`
  *  et `fantome loin` (le round suivant, sans Blessures ni États), ou aucune ; l'État pressé (`pressee`) choisi. Il porte
  *  les lettres du plus long mot de son nom (`--lettres`), à quoi sa feuille mesure le corps qui le tient entier. */
 function rangDuTour(e: Entite, classe: '' | 'actif' | 'lu' | 'fantome' | 'fantome loin', d: DessinsDeLHote, pressee: string | undefined): string {
   const visage = e.elements.find((x) => x.type === 'portrait');
   const pv = e.elements.find((x) => x.type === 'jauge');
   const actif = classe === 'actif', fantome = classe.startsWith('fantome');
-  const etats = fantome ? '' : (e.etats ?? []).map((p) => {
-    const n = Number(p.valeur);
-    return actif ? mention({ genre: 'etat', nom: esc(p.libelle), rang: n > 1 ? n : null, choisie: p.id === pressee })
-      : `<div class="etat-porte${p.id === pressee ? ' presse' : ''}">${p.icone ? sceau(d.icone(p.icone), 'menu') : ''}${n > 1 ? `<b>${n}</b>` : ''}</div>`;
-  }).join('');
+  const portes = fantome ? [] : e.etats ?? [];
+  const etats = portes.map((p) => (actif ? etatDeLActif(p, portes.length === 1, d, pressee) : etatEnSceau(p, d, pressee))).join('');
   const blessures = fantome || !pv ? '' : `<div class="ligne">${jauge(pv.courant / pv.max)}<span class="pv ombre">${pv.courant} / ${pv.max}</span></div>`;
   const lettres = Math.max(...e.nom.split(/\s+/).map((mot) => mot.length));
   return `<div ${designe('entite', e.id, e.ton)} data-entite style="--lettres:${lettres}">${rang({
@@ -211,7 +216,8 @@ function apercuDeLaCible(p: Entite): string {
 
 /** Les valeurs de l'actif à gauche de la barre : ses Blessures (sous son portrait dans l'ordre du tour quand ses
  *  emplacements rapides sont en vue), son Mouvement en pas ou la charge de ce qu'il recharge, son Action, son Avantage,
- *  sa Détermination, ses États, chacun joué par l'offre qui s'y ancre (`surLesEtats`, place `etat`) ; l'adversaire qui joue, ses seules Blessures. */
+ *  sa Détermination, ses États, chacun joué par l'offre qui s'y ancre (`surLesEtats`, place `etat`), au-delà d'un seul
+ *  en sceaux près des emplacements rapides, où les losanges de ses pas ne se posent qu'au large (`.au-large`) ; l'adversaire qui joue, ses seules Blessures. */
 function valeursDeLActif(actif: Entite, rapides: boolean, adverse: boolean, d: DessinsDeLHote, pressee: string | undefined, surLesEtats: ReadonlyMap<string, Bouton>): string {
   const pv = actif.elements.find((e) => e.type === 'jauge');
   const blessures = pv?.type === 'jauge' ? mesure(pv.libelle, pv.courant, pv.max) : '';
@@ -230,13 +236,13 @@ function valeursDeLActif(actif: Entite, rapides: boolean, adverse: boolean, d: D
   const jetonDeLAvantage = avantage ? `<div class="jeton"><div class="chiffre">${esc(avantage.valeur ?? '')}</div><div class="v"><span class="rubrique">${esc(avantage.libelle)}</span></div></div>` : '';
   const resolve = actif.reserves?.filter((p) => p.id === 'reserve/resolve') ?? [];
   const determination = resolve.length ? reserves(jetonsDesReserves(resolve, d)) : '';
-  const portes = actif.elements.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('etat/'))
-    .map((p) => {
-      const geste = surLesEtats.get(p.id);
-      return mention({ genre: 'etat', nom: esc(p.libelle), rang: Number(p.valeur) > 1 ? Number(p.valeur) : null, choisie: p.id === pressee, attrs: geste ? gesteDuBouton(geste) : '' });
-    }).join('');
+  const puces = actif.elements.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('etat/'));
+  const portes = puces.map((p) => {
+    const offre = surLesEtats.get(p.id);
+    return etatDeLActif(p, puces.length === 1 || !rapides, d, pressee, offre && gesteDuBouton(offre));
+  }).join('');
   const etats = `<div class="portes"><span class="rubrique">${MOTS.etats}</span>${portes || `<em>${MOTS.aucun}</em>`}</div>`;
-  if (rapides) return `<div class="tiers">${jetonDeLAction}${jetonDeLAvantage}${determination}</div><div class="tiers">${mouvement(false)}${charge ? '' : rang}${etats}</div>`;
+  if (rapides) return `<div class="tiers">${jetonDeLAction}${jetonDeLAvantage}${determination}</div><div class="tiers">${mouvement(false)}${charge ? '' : `<div class="au-large">${rang}</div>`}${etats}</div>`;
   return `${blessures}\n      ${mouvement(true)}\n      ${jetonDeLAction}\n      ${jetonDeLAvantage}\n      <div class="tiers">${determination}\n      ${etats}</div>`;
 }
 

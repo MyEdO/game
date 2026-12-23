@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#5236, #5742, #5209
 import { describe, expect, it } from 'vitest';
-import { bouton, choix, jauge, ligne, puce, type Bouton, type Element, type Entite, type Jet, type Ligne } from '../../src/hote/elements';
+import { bouton, choix, jauge, ligne, puce, type Bouton, type Element, type Entite, type Jet, type Ligne, type Puce } from '../../src/hote/elements';
 import { CADRES } from './ecran';
 import { brancherLesElements, jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
@@ -107,6 +107,21 @@ describe('la fenêtre de combat du kit', () => {
     const page = poser(tourDeCombat({ 'combat.actif': [actif], 'combat.offres': [{ ...choix('offre/determination-etat', 'État', [retirer]), place: 'etat' }] }, dessins));
     const etats = [...page.querySelectorAll<HTMLElement>('#etat .portes [data-genre="etat"]')];
     expect(etats.map((e) => [e.textContent, e.hasAttribute('data-jeu') ? jeuDuClic(e) : null])).toEqual([['À Terre', retirer.jeu], ['Sonné', null]]);
+  });
+
+  it('près des emplacements rapides, les États de l’actif se posent en sceaux nommés au survol dès qu’il en a deux, et se jouent de même (MyEdO/game#7160)', () => {
+    const etat = (id: string, nom: string, n: string) => ({ ...puce(`etat/${id}`, nom, n), icone: `etat/${id}` });
+    const retirer: Bouton = { ...geste, id: 'determination-etat/a-terre', focus: false, sur: 'a-terre' };
+    const page = (etats: Element[]) => poser(tourDeCombat({
+      'combat.rapides': [geste], 'combat.actif': [{ type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: etats }],
+      'combat.offres': [{ ...choix('offre/determination-etat', 'État', [retirer]), place: 'etat' }],
+    }, dessins));
+    const avec = page([etat('a-terre', 'À Terre', '1'), etat('brise', 'Brisé', '2')]);
+    const portes = [...avec.querySelectorAll<HTMLElement>('#etat .portes .etat-porte')];
+    expect(portes.map((e) => [e.dataset.bulle, e.textContent, e.querySelector('.sceau') !== null, e.hasAttribute('data-jeu') ? jeuDuClic(e) : null])).toEqual([['À Terre', '', true, retirer.jeu], ['Brisé', '2', true, null]]);
+    expect(page([etat('brise', 'Brisé', '2')]).querySelector('#etat .portes .mention')?.textContent, 'un seul État se nomme').toBe('Brisé2');
+    const rang = (...etats: Element[]) => poser(tourDeCombat({ 'combat.ordre': [{ type: 'entite', id: 'ordre/mira', nom: 'Mira', ton: 'alerte', elements: [], etats: etats as Puce[] }] }, dessins)).querySelector('#ordre .etats')!;
+    expect([rang(etat('brise', 'Brisé', '2')), rang(etat('a-terre', 'À Terre', '1'), etat('brise', 'Brisé', '2'))].map((e) => [e.querySelectorAll('.mention').length, e.querySelectorAll('.etat-porte').length]), 'à son rang, un seul État se nomme').toEqual([[1, 0], [0, 2]]);
   });
 
   it('la borne du round suivant ne se pose qu’au pied de ses rangs `suite/` : sans eux, l’ordre n’a pas de borne', () => {
