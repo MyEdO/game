@@ -60,12 +60,13 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     const quais = adresses.find((a) => a.id === 'quais')!;
     const { scenes, worldMap } = paquetDuJeu(ubersreik);
     const lieu = worldMap!.places.find((p) => p.id === quais.lieu)!;
-    const { partie } = ouvrir(9);
+    const { partie } = ouvrir(3);
     try {
       const jeu = partie.etat();
       jeu.fixerLeGroupe(tousLesHerosDeScenario(idsDeTest).slice(0, 4));
       jeu.chargerLeProjet({ scenes, entryId: lieu.scene!.id, worldMap, projet: null });
       jeu.ouvrirLeLieu();
+      jeu.ensemencerLeTirage(1);
       jeu.prendreLOffre(quais.service as Parameters<typeof jeu.prendreLOffre>[0], 'entrer' as Parameters<typeof jeu.prendreLOffre>[1]);
       const marche = partie.etat().landMarket;
       expect(marche).toMatchObject({ placeId: 'teubrucke', market: { taille: 3, richesse: 4, produits: ['armement', 'commerce-terre', 'metal'] } });
