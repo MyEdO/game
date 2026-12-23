@@ -132,8 +132,6 @@ const FAMILLE_DU_DECOR := "decor"
 const NOMS := preload("res://art/noms_de_carte.tres")
 ## Les voies (`TraitDuPlan.voie`) dont la route se trace en tirets.
 const VOIES_EN_TIRETS := ["air"]
-## La longueur de ces tirets, en épaisseurs du trait.
-const TIRET := 4.0
 ## La part de la largeur d'un nom où le noyau l'ancre (`Etiquette.ancre`).
 const PART_DE_L_ANCRE := {debut = 0.0, milieu = 0.5, fin = 1.0}
 ## Le rang de dessin du calque passé dessus, après celui de tout composant du plan.
@@ -214,8 +212,10 @@ func _dessiner_le_trait(t: Dictionary) -> void:
 	if t.get("voie") not in VOIES_EN_TIRETS:
 		draw_polyline(sommets, _couleur(t.ton), epaisseur, true)
 		return
-	for i in sommets.size() - 1:
-		draw_dashed_line(sommets[i], sommets[i + 1], _couleur(t.ton), epaisseur, epaisseur * TIRET, true, true)
+	var depart := sommets[0]
+	for sommet in sommets.slice(1):
+		draw_dashed_line(depart, sommet, _couleur(t.ton), epaisseur, MiseEnPage.tiret_du_trait(epaisseur), true, true)
+		depart = sommet
 
 
 ## La sortie du point `p` posé au bord du plan en `vers`, au ton du point (`_fleche_de_la_sortie`). MyEdO/game#7024

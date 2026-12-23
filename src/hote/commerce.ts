@@ -270,11 +270,10 @@ export function zonesDuCommerce(etat: Partie, p: Projection, fenetre: FenetreADe
   const ouvert = traite.length ? { ...auMarche, elements: traite } : auMarche;
   const bord = cle === 'port' && !duJet ? escaleEnVue(etat) : null;
   const auQuai = etat.vessel && !duJet && (cle === 'port' || avitaillementEnVue(etat, etat.vessel).carburants.length) ? etat.vessel : null;
-  const contenu = { negoce: ouvert, ...(bord ? { chantier: chantier(etat, bord, tenue), recrutement: recrutement(etat, tenue, bord), } : {}),
+  const contenu = { negoce: ouvert, ...(bord ? { chantier: chantier(etat, bord, tenue), recrutement: recrutement(etat, tenue, bord) } : {}),
     ...(auQuai ? { avitaillement: avitaillement(etat, tenue, auQuai, m.porteurs.find((c) => c.id === auQuai.uid)) } : {}) };
-  const services = cle === 'port'
-    ? Object.entries(SERVICES_DU_PORT).map(([id, icone]): Entite => ({ ...entite(id, t(`ecran.commerce.service.${id as keyof typeof SERVICES_DU_PORT}`), []), icone, ...(contenu as Partial<Record<string, Pick<Entite, 'elements' | 'page'>>>)[id] }))
-    : (['negoce', ...(auQuai ? ['avitaillement' as const] : [])] as const).map((id) => avecIcone({ ...entite(id, t(`ecran.commerce.service.${id}`), []), ...contenu[id] }, SERVICES_DU_PORT[id]));
+  const services = Object.entries(SERVICES_DU_PORT).filter(([id]) => cle === 'port' || id in contenu)
+    .map(([id, icone]): Entite => ({ ...entite(id, t(`ecran.commerce.service.${id as keyof typeof SERVICES_DU_PORT}`), []), icone, ...(contenu as Partial<Record<string, Pick<Entite, 'elements' | 'page'>>>)[id] }));
   const rumeurs = [[t('ecran.marche.production'), m.production], [t('ecran.marche.demande'), m.demande]] as const;
   return {
     'exploration.lieu': [avecIcone(entite('lieu', t(cle === 'port' ? 'ecran.commerce.lePort' : 'ecran.commerce.laHalle'), [

@@ -124,6 +124,8 @@ const POINTS_DE_L_ECU := 3 + 2 * PAS_DE_L_ECU
 const TIRET_DU_TRAJET := 0.2
 const AILE_DE_LA_FLECHE := 0.26
 const LONGUEUR_DE_LA_FLECHE := 1.6
+## Le tiret d'un trait du plan, en épaisseurs du trait (`tiret_du_trait`).
+const TIRET_DU_TRAIT := 4.0
 ## Ce que la coupe d'un navire ôte (m) sous le plus bas des sols qu'un regard lui retire (`hauteur_de_coupe`) : le
 ## plancher de ce pont, les baux qui le portent et l'imprécision de la hauteur que porte chaque sommet
 ## (`opacite_de_coupe`).
@@ -1310,6 +1312,11 @@ static func au_dessus_du_pied(pied: Vector2, largeur: float, haut: float) -> Vec
 ## La longueur des tirets du trajet d'un pion dont l'écu est large de `largeur`.
 static func tiret_du_trajet(largeur: float) -> float:
 	return largeur * TIRET_DU_TRAJET
+
+
+## La longueur des tirets d'un trait du plan épais de `epaisseur`.
+static func tiret_du_trait(epaisseur: float) -> float:
+	return epaisseur * TIRET_DU_TRAIT
 
 
 ## La pointe d'une aile (`cote` : 1 à gauche du sens, -1 à droite) de la flèche du trajet d'un pion dont l'écu est large

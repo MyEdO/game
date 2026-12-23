@@ -271,23 +271,34 @@ const tableDuVent = (label: string, die: TableStepDef['die'], entrees: readonly 
   lines: (de) => [findTableEntry<RangeeDuVent>([...entrees], de).label],
 });
 
+/** Les rangées d'une revue du vent, puis celles du sens où il change : `change` et `forcit` disent ce qu'en fait le vol. EER 014 l.13 */
+function rangeesDeRevue(cat: Catalogue) {
+  const { windForces, windTickThreshold: seuil } = navigationFluviale(cat);
+  const die = deDeLaTableTiree(windForces);
+  return {
+    die,
+    revue: [
+      { id: 'change', change: true, min: seuil, max: seuil, label: t('air.vent.change') }, { id: 'tient', change: false, min: seuil + 1, max: die.sides, label: t('air.vent.tient') },
+    ],
+    sens: [
+      { id: 'forcit', forcit: true, min: 1, max: die.sides / 2, label: t('air.vent.forcit') }, { id: 'faiblit', forcit: false, min: die.sides / 2 + 1, max: die.sides, label: t('air.vent.faiblit') },
+    ],
+  };
+}
+
 /** Les tables du vent, keyées par leur genre d'étape : sa force et sa direction au départ, puis ce qu'une revue y change et
- *  dans quel sens. EER 014 l.13 ; MSRC 07 l.21-33 */
+ *  dans quel sens ; aucune sur un catalogue sans vents. EER 014 l.13 ; MSRC 07 l.21-33 */
 const tablesDuVent = memoParIdentite((cat: Catalogue) => {
-  const fleuve = navigationFluviale(cat);
-  const seuil = fleuve.windTickThreshold;
-  const die = deDeLaTableTiree(fleuve.windForces);
+  const fleuve = cat['river-navigation.json'];
+  if (!fleuve) return new Map<string, TableStepDef>();
+  const { die, revue, sens } = rangeesDeRevue(cat);
   return new Map<string, TableStepDef>([
     ...(Object.keys(VENTS) as (keyof typeof VENTS)[]).map((genre): [string, TableStepDef] => {
       const table = fleuve[VENTS[genre]];
       return [genre, tableDuVent(t(libelleDuVent[genre]), deDeLaTableTiree(table), table.entries)];
     }),
-    ['volRevueDuVent', tableDuVent(t('air.revueDuVent'), die, [
-      { id: 'change', min: seuil, max: seuil, label: t('air.vent.change') }, { id: 'tient', min: seuil + 1, max: die.sides, label: t('air.vent.tient') },
-    ])],
-    ['volSensDuVent', tableDuVent(t('air.revueDuVent'), die, [
-      { id: 'forcit', min: 1, max: die.sides / 2, label: t('air.vent.forcit') }, { id: 'faiblit', min: die.sides / 2 + 1, max: die.sides, label: t('air.vent.faiblit') },
-    ])],
+    ['volRevueDuVent', tableDuVent(t('air.revueDuVent'), die, revue)],
+    ['volSensDuVent', tableDuVent(t('air.revueDuVent'), die, sens)],
   ]);
 });
 
@@ -695,13 +706,13 @@ export const TABLES = {
       return suspendre(etapeDeRevue(get, 'volRevueDuVent'));
     },
     volRevueDuVent: (get, set, step) => {
-      const issue = step.table?.result?.id;
-      if (!issue) return;
-      if (issue === 'tient') return apresLaRevue(get, set);
-      const { windForce } = leVol(get);
-      return deuxSensPossibles(windForce, get().catalogue) ? suspendre(etapeDeRevue(get, 'volSensDuVent')) : apresLaRevue(get, set, true);
+      const tiree = step.table?.result;
+      if (!tiree) return;
+      const { catalogue } = get();
+      if (!findTableEntry(rangeesDeRevue(catalogue).revue, tiree.die).change) return apresLaRevue(get, set);
+      return deuxSensPossibles(leVol(get).windForce, catalogue) ? suspendre(etapeDeRevue(get, 'volSensDuVent')) : apresLaRevue(get, set, true);
     },
-    volSensDuVent: (get, set, step) => (step.table?.result ? apresLaRevue(get, set, step.table.result.id === 'forcit') : undefined),
+    volSensDuVent: (get, set, step) => (step.table?.result ? apresLaRevue(get, set, findTableEntry(rangeesDeRevue(get().catalogue).sens, step.table.result.die).forcit) : undefined),
     volTempeteAvant: (get, set, step) => (step.chosen === 'sePoser' ? sePoser(get, set, 'enRoute') : tenirLaTranche(get, set)),
     volDecollage: (get, set, step) => (step.result ? apresLeDecollage(get, set, step) : undefined),
     volAtterrissage: (get, set, step) => (step.result ? apresLAtterrissage(get, set, garanti(motifDe(step), step.id, 'motif d’atterrissage'), step) : undefined),

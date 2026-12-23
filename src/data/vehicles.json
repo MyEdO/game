@@ -4937,7 +4937,8 @@
     "alsoIn": [
       {
         "book": "guide-des-nains",
-        "page": 109
+        "page": 109,
+        "quote": "the engine is primed with enough coal to last eight hours"
       }
     ],
     "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. #7421",
@@ -5067,7 +5068,8 @@
     "alsoIn": [
       {
         "book": "guide-des-nains",
-        "page": 110
+        "page": 110,
+        "quote": "carries coal for a week's travel"
       }
     ],
     "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Aux ailettes seules, il avance à 1. #7421",
