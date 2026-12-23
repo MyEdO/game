@@ -182,17 +182,19 @@ export type CeQueTeste = TestDesigne | { readonly puissance: true; readonly skil
  *  CRB 021 l.105 ; `malus`, les modificateurs négatifs que nomme sa ligne, quand elle est connue. CRB 021 l.652 */
 export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly contexte?: ContexteDeTest; readonly psych?: string; readonly menace?: MenaceId; readonly malus?: MalusDuJet;
   /** L'Avantage que le geste de ce Test dépense, déjà perdu à son dé (`ReverseQuery.elanEngage`). CRB 115 l.58 */
-  readonly elanEngage?: number }
+  readonly elanEngage?: number;
+  /** Le porteur s'oppose par ce Test à ce qui le vise : une attaque, une manœuvre, un Sort. CRB 036 l.175 */
+  readonly enDefense?: true }
 
 /** Les modificateurs négatifs d'un jet, chacun négatif ou nul : ceux de sa valeur et de son DR que sa cible porte, et les
  *  DR comptés après son dé (`drCompte`) ; `valeur` absente quand la ligne ne nomme pas ses modificateurs de valeur,
  *  `difficulte`, ce que sa Difficulté ôte à la valeur. CRB 021 l.652 ; CRB 024 l.58-63 */
 export interface MalusDuJet { readonly valeur?: number; readonly difficulte?: number; readonly dr: number; readonly apresLeDe?: number }
 
-/** Le contexte, le Trait Psychologique résisté et la menace que porte `p` (étape, rangée, Test de donnée, pending), pour
- *  son jet. */
-export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'menace'>): Pick<JetDeTest, 'contexte' | 'psych' | 'menace'> {
-  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.menace ? { menace: p.menace } : {}) };
+/** Le contexte, le Trait Psychologique résisté, la menace et la défense que porte `p` (étape, rangée, Test de donnée,
+ *  pending), pour son jet. */
+export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'menace' | 'enDefense'>): Pick<JetDeTest, 'contexte' | 'psych' | 'menace' | 'enDefense'> {
+  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.enDefense ? { enDefense: true } : {}) };
 }
 
 /** Comment l'issue d'un jet est née : relancée (Chance, Pacte), ou forcée (Résilience, Résistance). */

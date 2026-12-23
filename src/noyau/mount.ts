@@ -22,6 +22,7 @@ import { assertAttackWeapon } from '../engine/combat';
 import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
 import { disengageFrom, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
 import { Scene, isWalkable } from './monde/scene';
+import { gacherLaVisee } from './visee';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { occupiesTile, footprintN, distanceDeContact } from './monde/footprint';
 import { placeCombatant } from './monde/spawn';
@@ -372,13 +373,21 @@ export const casesParcourues = (battle: BattleState): number =>
   (battle.movementUsed ?? 0) + (battle.reserveDeMouvement ? battle.reserveDeMouvement.total - battle.reserveDeMouvement.reste : 0);
 
 /** L'état du tour une fois `cases` parcourues par `c` : la réserve d'abord, le Mouvement du Tour pour le reste. SOURCE
- *  UNIQUE de la dépense d'un segment de déplacement. */
-export function depenserLeMouvement(battle: BattleState, c: Combatant, cases: number): Pick<BattleState, 'movementUsed' | 'movedPreAction' | 'reserveDeMouvement'> {
+ *  UNIQUE de la dépense d'un segment de déplacement, qui gâche la visée de l'actif (`gacherLaVisee`). */
+export function depenserLeMouvement(battle: BattleState, c: Combatant, cases: number, cat: Catalogue): Pick<BattleState, 'movementUsed' | 'movedPreAction' | 'reserveDeMouvement'> {
+  gacherLaVisee(battle, inBattleId(battle, battle.order[battle.turn]), 'mouvement', cat);
   const surLaReserve = Math.min(resteDeLaReserve(battle, c), cases);
   return {
     movementUsed: (battle.movementUsed ?? 0) + cases - surLaReserve, movedPreAction: battle.movedPreAction || !battle.acted,
     ...(battle.reserveDeMouvement ? { reserveDeMouvement: { ...battle.reserveDeMouvement, reste: battle.reserveDeMouvement.reste - surLaReserve } } : {}),
   };
+}
+
+/** L'état du tour une fois que le geste de l'actif `c` prend tout son Mouvement (`mountMovement`) : SOURCE UNIQUE de cette
+ *  dépense, qui gâche sa visée (`gacherLaVisee`). Un Mouvement que `c` perd sans rien faire n'en est pas une. */
+export function prendreToutLeMouvement(battle: BattleState, c: Combatant, metresPerTile: number, cat: Catalogue): Pick<BattleState, 'movementUsed'> {
+  gacherLaVisee(battle, c, 'mouvement', cat);
+  return { movementUsed: mountMovement(battle, c, metresPerTile, cat) };
 }
 
 /** Cases de Mouvement encore disponibles ce Tour : budget du Tour moins le Mouvement déjà parcouru

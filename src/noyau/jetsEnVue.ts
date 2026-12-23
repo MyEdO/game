@@ -1029,7 +1029,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
         id: 'defenseur', reference: referenceDefense, mods: annonce.jet.mods, modsDR: annonce.jet.modsDR, sources: annonce.jet.sources, composition: compositionDuJet(annonce.jet),
       }, cat));
     }
-    return vue('defense', lignes, null, undefined, 'oppose');
+    return vue('defense', lignes, null, undefined, annonce?.renonce ? 'simple' : 'oppose');
   },
   incantation: (s, cat) => {
     const pc = s.pendingCast;

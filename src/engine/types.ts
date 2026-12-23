@@ -2017,9 +2017,9 @@ export interface Combatant {
   /** L'`uid` du bouclier dont il a frappé : celui-là ne sert plus de bouclier (`bouclierQuiAFrappe`) jusqu'au début de
    *  son prochain Tour. CRB 087 l.40 */
   bouclierAFrappe?: string;
-  /** Action Viser engagée : la rangée `viser` s'applique au PROCHAIN tir tant que la dernière action reste
-   *  « viser » (LDB 14 l.61). */
-  aiming?: boolean;
+  /** Action Viser engagée : la rangée `viser` s'applique au prochain tir, contre la seule `cible` quand la règle la
+   *  retient (`viseLaCible`), tant que rien ne la gâche (`gacherLaVisee`). LDB 14 l.61 ; CRB 036 l.175 */
+  aiming?: boolean | { cible: string };
   /** Temps du lieu sous lequel ce combattant agit (EDOC 8 l.82, #341) : posé à l'ouverture du combat
    *  (`meteoDuLieu`, `stampEnvWeatherAtCombatStart`). SEULE source du canal « Tests physiques » (`weatherTestMods`,
    *  lu par attack/defenseModifiers) — jamais recâblée par surface. Transitoire (non persistée hors combat). */

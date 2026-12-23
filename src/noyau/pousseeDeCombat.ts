@@ -9,6 +9,7 @@ import { battleRng } from './battleRng';
 import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
 import { mountMovement } from './mount';
+import { gacherLaVisee } from './visee';
 import { captureMoveSnapshot } from './monde/combatGeometry';
 import { inBattleId } from './monde/combatants';
 import { tileKey, type Pt } from './monde/path';
@@ -49,6 +50,7 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
     const servant = id === active.id ? undefined : inBattleId(battle, id);
     return servant && !servant.loseNextMovement ? [servant] : [];
   });
+  for (const id of plan.poste.crewIds ?? []) gacherLaVisee(get().battle, inBattleId(battle, id), 'mouvement', get().catalogue);
   const faits = servants.map((servant) => evLines(applyOps(servant, [{ op: 'loseTurn', what: 'movement' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: POUSSEE }), 'detail', servant.id));
   const engin = { id: plan.hull.id, nom: nomDe(plan.hull) };
   const log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: active.id, nom: nomDe(active) }, { verbe: 'pousser', engin, cases: chebyshev(delta, { x: 0, y: 0 }) }, entiteDAction('poussee')), ...faits.flat()]);
