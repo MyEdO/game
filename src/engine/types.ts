@@ -975,7 +975,8 @@ export interface ActiveEffect {
   /** RESTREINT un `testModContexte:'psych'` aux Tests contre ces Traits Psychologiques (op `testMod.psych`), lu par
    *  `effectGlobalTestLines` et `drDesEffets`. CRB 028 l.220 */
   testModPsych?: readonly string[];
-  /** RESTREINT `testModDR` aux Tests envers un interlocuteur de l'un de ces Groupes (op `testMod.groupes`). DSLF 060 l.49 */
+  /** RESTREINT `testMod`/`testModDR` aux Tests envers un membre de l'un de ces Groupes (op `testMod.groupes`,
+   *  `porteeDuTestMod`). DSLF 060 l.49 ; GMB 23 l.23 */
   testModGroupes?: readonly string[];
   /** Modif. d'ATTRIBUT SECONDAIRE posé par l'op `attrMod` exécutée (Bonnet de fou « +4 Blessures »,
    *  LDB 71 l.20) — résolu numérique à l'application. `wounds` lu par `effectiveMaxWounds` ;

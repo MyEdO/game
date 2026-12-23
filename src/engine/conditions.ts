@@ -980,14 +980,15 @@ export function isMagicallyAsleep(c: Combatant): boolean {
 }
 
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
-type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'vsGroups'>;
+type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'vsGroups' | 'psychGroups'>;
 
 /** Un `testMod` borné au contexte `contexte`, sous le contexte `psych` aux Traits Psychologiques `psych`, et aux
- *  interlocuteurs de l'un des Groupes `groupes`, porte-t-il sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit
- *  passif ou effet actif. LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 */
+ *  membres de l'un des Groupes `groupes` (l'interlocuteur du Test, la source du Trait sous le contexte `psych`), porte-t-il
+ *  sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit passif ou effet actif. LDB 09 l.126 ; CRB 028 l.220 ;
+ *  DSLF 060 l.49 ; GMB 23 l.23 */
 function porteeDuTestMod(portee: { contexte?: ContexteDeTest; psych?: readonly string[]; groupes?: readonly string[] }, ctx: PorteeDuTest, cat: Catalogue): boolean {
   return (portee.contexte == null || portee.contexte === ctx.contexte)
-    && (portee.groupes == null || portee.groupes.some((g) => groupMatch(g, ctx.vsGroups ?? [], cat)))
+    && (portee.groupes == null || portee.groupes.some((g) => groupMatch(g, (portee.contexte === 'psych' ? ctx.psychGroups : ctx.vsGroups) ?? [], cat)))
     && (portee.psych == null || (ctx.psych !== undefined && portee.psych.includes(ctx.psych)));
 }
 
@@ -1191,7 +1192,9 @@ export function isMovementSkill(skill: string | undefined = undefined, cat: Cata
  *  portée de l'attaque quand le Test en est une. */
 export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest; psych?: string;
   /** Les Groupes de l'interlocuteur du Test (`FlowTest.vsGroups`). */
-  vsGroups?: readonly string[] }
+  vsGroups?: readonly string[];
+  /** Les Groupes de la source du Trait Psychologique auquel le Test résiste. GMB 23 l.23 */
+  psychGroups?: readonly string[] }
 
 /** Le Test implique-t-il un déplacement (LDB 16 l.35, l.64) ? Compétence classée `movement`, ou Test que
  *  l'appelant déclare tel (`movement` — l'Empoignade, LDB 16 l.64). */

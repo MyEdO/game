@@ -1386,7 +1386,7 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  * `on` d'une feuille qui n'en porte pas.
  *  - `scene` : handler `ops` (`EFFECT_HANDLERS.ops`, `effectTargets`) ;
  *  - `sort` : `runCastFlow` sur `spellFlowFor(…, 'target' | 'caster')` (`combatFlow.ts`) ;
- *  - `declenche` : `runPureFlowLines(cible, porteur, …)` (`triggeredEffects.ts`) ; un Flow à `test` passe
+ *  - `declenche` : `runPureFlowLines(cible, porteur, …)` (`triggeredEffects.ts`), les témoins cuits par `figerLEvenement` ; un Flow à `test` passe
  *    par la porte `routeTriggeredTest` (voie routée) ou par `resolveInlineFlowTest` (entretien hors combat) ; et le Flow
  *    d'expiration d'un effet (`jouerLesFinsDEffet`, `runCombatFlow` sur son porteur), dont le réveil et la gueule de bois
  *    du Tableau d'Ivresse (`drunkenness.json`) ; et le Test qu'impose la chute (`regles.json`, `onTestImpose`) ;
@@ -1412,7 +1412,7 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
 export const CIBLES_PAR_RACINE = {
   scene: CIBLES_D_EFFET_DE_SCENE,
   sort: [{ on: 'target', label: 'La cible' }, { on: 'caster', label: 'Le lanceur' }],
-  declenche: [{ on: 'target', label: 'La cible du déclencheur' }, { on: 'caster', label: 'Le porteur' }],
+  declenche: [{ on: 'target', label: 'La cible du déclencheur' }, { on: 'caster', label: 'Le porteur' }, { on: 'temoins', label: libelleDeValeur(cibleDeFeuilleSchema, 'temoins') }],
   critique: [{ on: 'target', label: 'La victime' }],
   maladie: [{ on: 'target', label: 'Le malade' }],
   consommable: [{ on: 'target', label: 'Le buveur' }],

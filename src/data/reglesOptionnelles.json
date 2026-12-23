@@ -1664,6 +1664,45 @@
     "hint": "Règles facultatives ADE II (Annexe I) pour gagner de nouveaux Traits psychologiques en cours de partie : Phobie du noir (États Brisé de Terreur cumulés ≥ Bonus de FM → Phobie), Animosité & Haine (dépenser le Destin pour survivre → Test de Calme ; échec → Animosité, doublon → Haine), Trauma (Ambition rendue impossible → Test de Calme ; échec → Trauma). La Cible d’une Animosité se lit sur le tueur (sa Race ou ses sous-groupes, sinon l’individu), celle d’une Phobie sur les causes des Terreurs (la plus récente ou la plus fréquente) ; le joueur la choisit quand plusieurs s’offrent. Désactivé par défaut."
   },
   {
+    "id": "mort-heroique",
+    "type": "reglesOptionnelles",
+    "label": "Mort héroïque",
+    "ref": "GMB 23 l.23",
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 9
+    },
+    "group": "Psychologie",
+    "kind": "flag",
+    "default": false,
+    "effects": [
+      {
+        "trigger": "onDeath",
+        "on": "soi",
+        "flow": {
+          "kind": "choix",
+          "invite": "Cette mort est-elle héroïque ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "temoins",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": 20,
+                  "contexte": "psych",
+                  "groupesAdverses": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "hint": "Activée, quand le personnage d’un joueur meurt au combat, son joueur dit si sa mort est héroïque. Les compagnons qui l’ont vue gagnent alors +20 à leurs Tests de Psychologie face aux mêmes Groupes d’ennemis, pour toujours. Plusieurs souvenirs face au même ennemi ne s’ajoutent pas. Désactivée, la mort d’un compagnon ne laisse rien."
+  },
+  {
     "id": "chirurgie-dr-cible",
     "type": "reglesOptionnelles",
     "coeur": "4e",

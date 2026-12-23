@@ -2290,6 +2290,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'testMod': {
+        if (o.groupesAdverses) throw new Error('op `testMod` : `groupesAdverses` non figé, seul un effet déclenché le lit à l’événement (`figerLEvenement`).');
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
         if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, lines, cat);
         // `characteristic` présent = modificateur QUALIFIÉ (Mystracine « +10 aux Tests d'Endurance et de FM,

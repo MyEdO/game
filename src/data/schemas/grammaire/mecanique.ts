@@ -585,6 +585,16 @@ const uneSeuleEcheance = (o: { durationRounds?: unknown; jusquALaFinDuProchainTo
   !(o.jusquALaFinDuProchainTour && (o.durationRounds !== undefined || o.finDeRencontre));
 const ECHEANCE_UNIQUE = { path: ['jusquALaFinDuProchainTour'], message: 'Une op a une seule échéance ; celle au Turn finit avec la rencontre.' };
 
+/** Les bornes d'un `testMod` : les Groupes s'y nomment ou s'y lisent à l'événement, `psych` n'y borne que le contexte `psych`.
+ *  LDB 09 l.126 ; DSLF 060 l.49 ; GMB 23 l.23 */
+const verifierLeModDeTest = z.superRefine<Record<string, unknown>>((o, ctx) => {
+  const refuser = (champ: string, message: string) => ctx.addIssue({ code: 'custom', path: [champ], message });
+  if (o.groupes && o.groupesAdverses) refuser('groupesAdverses', '`groupes` nomme les Groupes visés, `groupesAdverses` les lit à l’événement : l’un ou l’autre');
+  for (const champ of ['groupes', 'groupesAdverses']) if (o[champ] && o.unite !== 'dr' && o.contexte !== 'psych') refuser(champ, `\`${champ}\` borne un \`testMod\` en DR ou de contexte \`psych\``);
+  if (!uneSeuleEcheance(o as Parameters<typeof uneSeuleEcheance>[0])) ctx.addIssue({ code: 'custom', ...ECHEANCE_UNIQUE });
+  if (o.psych && o.contexte !== 'psych') refuser('psych', '`psych` borne un `testMod` de contexte `psych`');
+});
+
 const ciblePsyDeGroupe = ref(idDe('groupe', undefined, { nue: true }));
 const ciblePsyIndividuelle = structureDuDomaine(nommerChamps(z.strictObject({ personnage: z.string() }), {
   personnage: { label: 'personnage', texte: { regime: 'technique', usage: 'identifiant du personnage ciblé à l’exécution' } },
@@ -1902,7 +1912,7 @@ const DECLARATIONS_D_OPS = {
     cancelFlag: z.string().optional(),
   }), { op: { label: "opération"  }, creature: { label: "créature" }, delayDays: { label: "délai en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, allyOfCaster: { label: "allié du lanceur" }, cancelFlag: { label: "drapeau d’annulation" , texte: { regime: "technique"} } }),
   polymorph: nommerChamps(z.strictObject({ op: z.literal('polymorph'), creature: ref('creature') }), { op: { label: "opération"  }, creature: { label: "créature" } }),
-  testMod: nommerChamps(z.strictObject({
+  testMod: declarerPayload({
     op: z.literal('testMod'),
     amount: z.number(),
     characteristic: charKeySchema.optional(),
@@ -1917,13 +1927,16 @@ const DECLARATIONS_D_OPS = {
     weaponHand: mainSchema.optional(),
     contexte: contexteDeTestSchema.optional(),
     psych: refs('psychology', { min: 1 }).optional(),
-    /** Les Tests envers un interlocuteur de l'un de ces groupes (`vsGroups`). DSLF 060 l.49 */
+    /** Les Tests envers un membre de l'un de ces groupes : l'interlocuteur du Test (`vsGroups`), ou sous le contexte
+     *  `psych` la source du Trait Psychologique (`psychGroups`). DSLF 060 l.49 ; GMB 23 l.23 */
     groupes: refs('groupe', { min: 1, sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
+    /** Ceux des adversaires en présence à l'événement, figés en `groupes` (`figerLEvenement`). GMB 23 l.23 */
+    groupesAdverses: reserve(z.literal(true).optional()),
     /** L'effet durable qui le porte : une seule pose à la fois. MSRC 04 l.211 */
     effet: effetDurableSchema.optional(),
     ...champsDuModExecute,
     ...CHAMPS_D_ECHEANCE,
-  }).refine((o) => !o.groupes || o.unite === 'dr', { message: '`groupes` borne un `testMod` en DR', path: ['groupes'] }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE).refine((o) => !o.psych || o.contexte === 'psych', { message: '`psych` borne un `testMod` de contexte `psych`', path: ['psych'] }), { ...META_D_ECHEANCE, contexte: { label: "contexte du Test", hint: "Absent : tout Test" }, psych: { label: "Traits Psychologiques résistés", hint: "Absent : tout Trait Psychologique", texte: { regime: "technique" } }, op: { label: "opération"  }, amount: { label: "quantité" }, characteristic: { label: "caractéristique" }, movementOnly: { label: "Mouvement uniquement" }, sense: { label: "sens"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, skills: { label: "Compétences visées" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, exceptSkills: { label: "Compétences exclues" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, attaque: { label: "Tests d’attaque seuls" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, groupes: { label: "envers les groupes", texte: { regime: "technique" } }, effet: { label: "effet durable" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, duBras: { label: "Tests du bras" }, weaponHand: { label: "main de l’arme"  } }),
+  }, { ...META_D_ECHEANCE, contexte: { label: "contexte du Test", hint: "Absent : tout Test" }, psych: { label: "Traits Psychologiques résistés", hint: "Absent : tout Trait Psychologique", texte: { regime: "technique" } }, op: { label: "opération"  }, amount: { label: "quantité" }, characteristic: { label: "caractéristique" }, movementOnly: { label: "Mouvement uniquement" }, sense: { label: "sens"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, skills: { label: "Compétences visées" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, exceptSkills: { label: "Compétences exclues" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, attaque: { label: "Tests d’attaque seuls" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, groupes: { label: "envers les groupes", texte: { regime: "technique" } }, groupesAdverses: { label: "envers les Groupes des adversaires en présence" }, effet: { label: "effet durable" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, duBras: { label: "Tests du bras" }, weaponHand: { label: "main de l’arme"  } }, verifierLeModDeTest),
   incomingAttackMod: nommerChamps(z.strictObject({
     op: z.literal('incomingAttackMod'),
     mode: porteeDAssautSchema,
@@ -2312,7 +2325,12 @@ type FeuilleDeSceneAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodTyp
 /** Le Test de flux d'une famille du monde ou de la scène, la sortie la plus large de l'arbre (`arbreDeFlow`). */
 type TestDeFluxLePlusLarge = Omit<z.output<typeof flowTestDeSceneSchema>, 'opposed'> & { opposed?: Opposition };
 type FlowDeSceneAuteur = ArbreDeFlow<FeuilleDeSceneAuteur, TestDeFluxLePlusLarge, number | typeof INDICE_TEMPLATE, z.output<typeof conditionSchema>>;
-type SchemaDEffetDeclencheAuteur = ReturnType<typeof effetDeclencheSur<z.ZodType<FlowAuteur>>>;
+/** Le Flow d'auteur d'un effet déclenché que `figerLEvenement` relève : son `testMod` y lit les Groupes adverses. GMB 23 l.23 */
+type OpDeclencheeAuteur = GameOpAuteur | FermerOp<SortiesDOps<Pick<typeof REGIMES_DES_EFFETS_DECLENCHES, 'testMod.groupesAdverses'>>['testMod'], true>;
+type FeuilleDeclencheeAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<OpDeclencheeAuteur>>>>;
+type FlowDeclencheAuteur = ArbreDeFlow<FeuilleDeclencheeAuteur, z.output<typeof flowTestSchema>, number | typeof INDICE_TEMPLATE, z.output<typeof conditionSchema>>;
+type SchemaDEffetDeclencheAuteur = ReturnType<typeof effetDeclencheSur<z.ZodType<FlowDeclencheAuteur>>>;
+type SchemaDEffetDeclencheHorsSourcesAuteur = ReturnType<typeof effetDeclencheSur<z.ZodType<FlowAuteur>>>;
 type EffetDeclencheAuteur = z.output<SchemaDEffetDeclencheAuteur>;
 export type EffetDeclencheMoteur = z.output<ReturnType<typeof effetDeclencheSur<z.ZodType<Flow<EffectOp>>>>>;
 
@@ -2444,6 +2462,11 @@ type RegimeDuPassif = typeof SUSPENSIONS_PASSIVES;
 const VOIES_DU_TEST = 'voiesDuTest';
 type RegimeDuTest = typeof VOIES_DU_TEST;
 
+/** Régime d'un Flow dont une feuille vise les témoins de l'événement (`on: 'temoins'`) : celui d'un effet déclenché, que
+ *  `figerLEvenement` (`noyau/triggeredEffects.ts`) relève à l'événement. GMB 23 l.23 */
+const TEMOINS_DE_L_EVENEMENT = 'temoins';
+type RegimeDesTemoins = typeof TEMOINS_DE_L_EVENEMENT;
+
 /** Régime d'un Flow dont la source donne sa durée à ce que ses ops portent : celui d'un Sort (`duration`) et d'un
  *  consommable (`consumableDuration`), que leur document juge (`portesSansDuree`) ; hors de lui, l'op dit la sienne. #6723 */
 const DUREE_DE_LA_SOURCE = 'dureeDeLaSource';
@@ -2477,9 +2500,9 @@ export function portesSansDuree(noeud: unknown): string[] {
 }
 
 /** Régime de chaque champ d'un porteur : un champ à choix absent est `specSeule`, un champ réservé, une Condition réservée,
- *  une classe d'ops à chemin restreint, un régime du passif, celui du Test ou celui de la durée absents sont REFUSÉS, une
- *  formule absente est générale. */
-export type Regimes = Readonly<Partial<Record<ChampAChoix, RegimeDePorteur> & Record<ChampReserve | RegimeDeCondition | ClasseRestreinte | RegimeDuPassif | RegimeDuTest | RegimeDeDuree, 'admis'> & RegimeDeFormule>>;
+ *  une classe d'ops à chemin restreint, un régime du passif, celui du Test, celui des témoins ou celui de la durée absents
+ *  sont REFUSÉS, une formule absente est générale. */
+export type Regimes = Readonly<Partial<Record<ChampAChoix, RegimeDePorteur> & Record<ChampReserve | RegimeDeCondition | ClasseRestreinte | RegimeDuPassif | RegimeDuTest | RegimeDesTemoins | RegimeDeDuree, 'admis'> & RegimeDeFormule>>;
 
 /** Les régimes d'une liste jouée une fois par héros visé (`noyau/opsDuMonde.ts`) : les seules ops du monde jouées sur
  *  les héros visés. #5676 */
@@ -2498,9 +2521,9 @@ export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', att
 /** Les régimes d'un effet déclenché dont la source est énumérée par `effectSourcesOf` (`noyau/triggeredEffects.ts`) : la
  *  zone, posée à sa durée par le walker de combat (`crochetDeZone`), et les ops de ses autres crochets, hors des
  *  déclencheurs tirés hors du combat (`DECLENCHEURS_HORS_COMBAT`), et l'attaque gratuite, que `resolveFreeAttacks` joue aux
- *  déclencheurs `DECLENCHEURS_D_ATTAQUE_GRATUITE`. Les effets des manœuvres et des Domaines, joués hors de cette
- *  énumération, restent à la famille fermée. #5676 #5698 */
-export const REGIMES_DES_EFFETS_DECLENCHES = { zones: 'admis', opsDuWalkerDeCombat: 'admis', poussees: 'admis', attaquesGratuites: 'admis' } as const satisfies Regimes;
+ *  déclencheurs `DECLENCHEURS_D_ATTAQUE_GRATUITE`, les témoins et les Groupes adverses que fige `figerLEvenement`. Les
+ *  effets des manœuvres et des Domaines, joués hors de cette énumération, restent à la famille fermée. #5676 #5698 */
+export const REGIMES_DES_EFFETS_DECLENCHES = { 'testMod.groupesAdverses': 'admis', temoins: 'admis', zones: 'admis', opsDuWalkerDeCombat: 'admis', poussees: 'admis', attaquesGratuites: 'admis' } as const satisfies Regimes;
 
 export const OPS_NON_TYPEES: readonly string[] = [];
 
@@ -2551,7 +2574,7 @@ export const actorRefSchema = enumNomme(LIBELLES_D_ACTEUR);
 
 /** Cible d'une feuille `ops` nommée par une chaîne (`EffectOp.on`, `engine/flowCore.ts`) : celles d'une scène
  *  (`CIBLES_D_EFFET_DE_SCENE`, `noyau/combatEffects.ts`), puis l'acteur du déclenché. */
-export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', participants: 'Les héros qui ont participé au Test', ...LIBELLES_D_ACTEUR });
+export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', participants: 'Les héros qui ont participé au Test', temoins: 'Les compagnons qui en sont témoins', ...LIBELLES_D_ACTEUR });
 
 /** `Relation | Camp` (`src/engine/relations.ts`) — union complète lue par la Condition `relation`.
  *  Resserré depuis `z.string()` (variantes `domains`/`talents`/`etats`/`spells`) : les 9 JSON ne
@@ -4218,6 +4241,8 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F) {
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à dé au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun dé ne s’ouvre à la porte.` });
     else if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && flowHasImpureOp(arbre))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.` });
+    if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && !walkFlow(arbre, (n) => (n.kind === 'effet' && isEffectOp(n.effet) && n.effet.on === 'temoins' ? 'stop' : undefined)))
+      ctx.addIssue({ code: 'custom', path: ['trigger'], message: `cible « temoins » au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun témoin ne se relève.` });
   }), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, attackType: { label: "type d’attaque"  }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
 }
 
@@ -4262,6 +4287,7 @@ function effetDOperations<S extends z.ZodType>(operations: S, regimes: Regimes) 
     pendantJours: formulaSchema.optional(),
   }).refine((v) => v.untilTime === undefined || v.pendantJours === undefined, { message: 'durée EXCLUSIVE : « untilTime » (échéance bakée) OU « pendantJours » (jours tirés à l’application), jamais les deux.' })
     .refine((v) => v.on !== 'participants' || v.heroId === undefined, { path: ['heroId'], message: 'cible EXCLUSIVE : « participants » vise les héros qui ont participé au Test, sans « heroId ».' })
+    .refine((v) => v.on !== 'temoins' || regimes[TEMOINS_DE_L_EVENEMENT] === 'admis', { path: ['on'], message: 'cible « temoins » hors d’un effet déclenché : elle vise les compagnons qui voient l’événement.' })
     .check(controlerLaCibleDeLaFeuille(regimes)), { type: { label: "type"  }, ops: { label: "opérations" }, on: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, portee: { label: "Membres hors scène" }, untilTime: { label: "échéance" }, label: { label: "libellé" , texte: { regime: "designation"} }, pendantJours: { label: "pendant (jours)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }), 'construire', 'effectOp');
 }
 
@@ -4370,7 +4396,7 @@ export function mecaniqueDe(regimes: Regimes): FamilleMecanique {
   const entrees = (Object.entries(regimes) as [string, RegimeDePorteur | 'admis' | undefined][])
     .filter(([, r]) => r !== undefined && r !== 'specSeule')
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', ...CLASSES_RESTREINTES, SUSPENSIONS_PASSIVES, VOIES_DU_TEST, DUREE_DE_LA_SOURCE];
+  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', ...CLASSES_RESTREINTES, SUSPENSIONS_PASSIVES, VOIES_DU_TEST, TEMOINS_DE_L_EVENEMENT, DUREE_DE_LA_SOURCE];
   for (const [champ] of entrees) {
     if (!declares.includes(champ)) {
       throw new Error(`mecaniqueDe : « ${champ} » n'est aucun régime déclaré (${declares.join(', ')}).`);
@@ -4497,7 +4523,7 @@ export const effectOpDeSceneSchema = DE_SCENE.effectOp;
 export const triggeredEffectSchema: SchemaDEffetDeclencheAuteur = mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).triggeredEffect;
 /** L'effet déclenché d'une manœuvre ou d'un Domaine, joué par `applyTriggeredEffects` hors de `effectSourcesOf` : ni zone
  *  ni attaque gratuite. #5676 */
-export const effetDeclencheHorsSourcesSchema: SchemaDEffetDeclencheAuteur = FERMEE.triggeredEffect;
+export const effetDeclencheHorsSourcesSchema: SchemaDEffetDeclencheHorsSourcesAuteur = FERMEE.triggeredEffect;
 export const shipCrewHitSchema = FERMEE.shipCrewHit;
 export const shipCritEntrySchema = FERMEE.shipCritEntry;
 

@@ -10,6 +10,7 @@ import { entreeDeFait } from '../engine/faits';
 import { entreeDePiste, type EntreeDuJournal } from '../engine/journal';
 import { pxDuBareme } from '../engine/modeleDeProgression';
 import { nomDe } from '../engine/nom';
+import { estPersonnageJoueur } from '../engine/relations';
 import type { GameOp } from '../engine/ops';
 import { varierLaReserve } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';
@@ -23,7 +24,7 @@ import { applyEffects, contexteDuPorteur, jouerFlowEntier } from './combatEffect
 import { membreParId, membresDeLaCompagnieDuGroupe } from './compagnies';
 import { memeCleDObjectif, type Jeu, type Objective, type PorteurDObjectif } from './etat';
 import type { Get, Set } from './flowTypes';
-import { defuntsDesJoueurs, estPersonnageJoueur } from './instructionDeDestinee';
+import { defuntsDesJoueurs } from './instructionDeDestinee';
 import { ecrireActeur } from './monde/combatants';
 import { ambitionDuNarratif } from './monde/resolveursDuNarratif';
 import { ambitionAccomplie, ambitionsDuPorteur, duPorteur, recoitEnPropre, sorteDe, sousLeCoeurDe } from './partyFlow';

@@ -24,7 +24,7 @@ import { garanti } from '../../lib/garanti';
 import { nomDe } from '../../engine/nom';
 import { rollTest, jeterLeTest, bumpSL, cibleDe, contexteDuJet, opposedBranchSuccess, auDRRequis, type JetDeTest, type TestResult } from '../../engine/tests';
 import { combatTestPenalty, type FaitsDeLaPose } from '../../engine/conditions';
-import { cleDuTeste, testValue, rawCombatTestBase, skillBaseValue, effectiveSkillCharKey, type TestDesigne } from '../../engine/skills';
+import { cleDuTeste, testValue, rawCombatTestBase, skillBaseValue, porteeDuSujet, effectiveSkillCharKey, type TestDesigne } from '../../engine/skills';
 import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
@@ -51,6 +51,7 @@ import {
   flowHasImpureOp,
   flowHasOpADe,
   flowHasTest,
+  walkFlow,
   poserEnjeu,
   EMPTY_FLOW,
   tiragesDuFlow,
@@ -84,7 +85,7 @@ import {
 import { designeGaranti, rollLine, type RollLineSpec } from '../ligneDeJet';
 import { conditionsTenues } from '../soldeDuJet';
 import { type BuiltCascadeStep } from '../stepBrand';
-import { geometrieDuBrise, effectSourcesOf, jouerLIssueDuTest } from '../triggeredEffects';
+import { figerLEvenement, geometrieDuBrise, effectSourcesOf, jouerLIssueDuTest } from '../triggeredEffects';
 import { emitCombatEvent } from '../combatEvents';
 import { inBattleId, actorIn, coqueParId, rencontreEngagee, porteurParId } from '../monde/combatants';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
@@ -164,9 +165,10 @@ const conditionsDuFlow = (ctx: ExecCtx, catalogue: Catalogue): ConditionCtx => {
 };
 
 /** La branche d'un Test déclenché passe par le walker de COMBAT (`runCombatFlow`) : elle porte une op à crochet, un Test
- *  imbriqué ou une op qui demande un dé à la porte (#1508), que le chemin pur ne joue pas. */
+ *  imbriqué, une op qui demande un dé à la porte (#1508) ou une feuille au héros qu'elle désigne (`heroId`), que le
+ *  chemin pur ne joue pas. */
 export const brancheDuWalkerDeCombat = (branch: Flow, cat: Catalogue): boolean =>
-  flowHasImpureOp(branch) || flowHasTest(branch) || flowHasOpADe(branch, cat);
+  flowHasImpureOp(branch) || flowHasTest(branch) || flowHasOpADe(branch, cat) || !walkFlow(branch, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.heroId !== undefined ? 'stop' : undefined));
 
 /** Conséquence PARTAGÉE des deux branches (héros cascade ⇄ ennemi/auto inline) : exécute la branche
  *  `onSuccess`/`onFail` sur `c` (référent = lui-même), `ctx.sl = t.sl` alimentant les échelles `valuePerSL`
@@ -456,6 +458,7 @@ export function simpleBatchTestStep(
   return bandStep({
     id, kind: 'testDeclencheEnBande', icon: 'navigation/des', label: dataLabel(ft.label, skillLabel),
     ...(ft.stake ? { stake: ft.stake } : {}),
+    ...(ft.contexte ? { contexte: ft.contexte } : {}),
     ...(ft.requireSL ? { requireSL: ft.requireSL } : {}),
     ...(ft.menace ? { menace: ft.menace } : {}),
     meta: { onSuccess: branches.onSuccess, onFail: branches.onFail, after, ...(opsCtx.hull ? { hullId: opsCtx.hull.id } : {}), ...(opsCtx.source ? { source: opsCtx.source } : {}) },
@@ -481,8 +484,10 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeSt
   // dispatcher dans la voie inline, pour évaluer GATE et difficulté DYNAMIQUE (algèbre fermée : ni `allieAuContact`).
   const cc = combatConditionCtx(c, { caster: c, catalogue: cat, round: etat.battle?.round, ...geometrieDuBrise(get, c) });
   for (const src of effectSourcesOf(c, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat)) {
-    for (const eff of src.effects) {
-      if (eff.trigger !== 'onRoundEnd' || eff.flow.kind !== 'test') continue;
+    for (const declare of src.effects) {
+      if (declare.trigger !== 'onRoundEnd' || declare.flow.kind !== 'test') continue;
+      const eff = figerLEvenement(etat, c, declare);
+      if (eff?.flow.kind !== 'test') continue;
       const ft = eff.flow.test;
       if (!resoudreFlowTest(ft, { cc, sujet: c, catalogue: cat }).joue) continue; // gate fermée (Brisé caché/Engagé ; pas en Frénésie) → pas d'étape
       if (eff.optional) {
@@ -551,7 +556,7 @@ function suiteDeCombat(ctx: ExecCtx, porteur: Combatant, oc: OpsCtx, flow: Flow)
 /**
  * Hôte de COMBAT d'`executerFlow` — comme `runFlow` (côté scène), il porte la CONTINUATION : un
  * nœud `test` enfoui suspend en empaquetant le reste de la pile dans `after` puis délègue à
- * `resolveFlowTest`. `effet` ops → `applyOps` sur la bonne cible (`on:'caster'`/`target`) ; `si` → branche
+ * `resolveFlowTest`. `effet` ops → `applyOps` sur la bonne cible (`on:'caster'`/`target`, le témoin `heroId`) ; `si` → branche
  * sur `combatConditionCtx`. Le journal part dans la file différée (`pendingLogQueue`). Pas de boucle → termine.
  */
 export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
@@ -570,7 +575,8 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
     conditions: () => conditionsDuFlow(vivant, catalogue),
     feuille: (node, reste) => {
       if (node.effet.type !== 'ops') return undefined;
-      const unit = node.effet.on === 'caster' ? ctx.caster : ctx.target;
+      const { on, heroId } = node.effet;
+      const unit = heroId !== undefined ? porteurParId(ctx.get(), heroId) : on === 'caster' ? ctx.caster : ctx.target;
       if (!unit) return undefined;
       // Trait psy envers une personne CHOISIE (VDM 10 l.327) : la personne est désignée AVANT `applyOps`.
       if (node.effet.ops.some(visePersonneChoisie)) return designerLaPersonne(ctx, unit, node.effet, oc, reste);
@@ -675,7 +681,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const label = dataLabel(ft.label, skillLabel);
   // Test SIMPLE : `combatTestPenalty` (sur le `base` BRUT → −10 d'État compté une fois). Test OPPOSÉ : 0
   // (l'op `opposedTest` jetait `testValue` brut des deux côtés ; `testValue` porte déjà la pénalité d'État).
-  const penalty = opp ? 0 : combatTestPenalty(c, { characteristic: effectiveSkillCharKey(c, ft, undefined, cat) }, cat);
+  const penalty = opp ? 0 : combatTestPenalty(c, { ...porteeDuSujet(ft), characteristic: effectiveSkillCharKey(c, ft, undefined, cat) }, cat);
   // Test OPPOSÉ : PRÉ-JET de l'attaquant (porteur), FIGÉ, AVANT le jet du défenseur — même ordre RNG que
   // `opposedTest()` (attaquant puis défenseur). Référent = `ctx.caster` (Force du porteur).
   const attacker = opp ? ctx.caster : undefined;

@@ -25,6 +25,8 @@ import { encounterPsych } from '../engine/encounterPsych';
 import { estCibleType, identiteDeCiblage, libelleDePsy } from '../engine/psych/ciblage';
 import {
   cibleLabel,
+  groupesDeSource,
+  groupesDesVises,
   idDeSource,
   libelleDeSource,
   sourceCombattant,
@@ -68,19 +70,19 @@ export function sceneFearSources(s: EtatDesFichesDePnj): Combatant[] {
 type PsychBandDecl = NonNullable<CascadeStep['psychologieDeRencontre']>;
 
 /** Un Test DÛ par un héros, avant regroupement : le héros, la déclaration de règle qui l'appelle, la
- *  présentation qui en découle (icône/libellé — communes à toute la bande), et Sans Peur (Ennemi), qui
- *  diverge par héros (`sansPeurFace`). */
-interface PsychDue { hero: Combatant; decl: PsychBandDecl; icon: IconId; label: PlayerText; sansPeur?: boolean }
+ *  présentation qui en découle (icône/libellé — communes à toute la bande), les Groupes de sa source, et Sans Peur
+ *  (Ennemi), qui diverge par héros (`sansPeurFace`). */
+interface PsychDue { hero: Combatant; decl: PsychBandDecl; groupes: readonly string[]; icon: IconId; label: PlayerText; sansPeur?: boolean }
 
 /** RANGÉE d'une bande : le Test de CE héros, `psychTest` (mêmes données que le combat), monté par le
  *  monteur canonique (`rollStep`) : base nue, pénalité d'États nommée (LDB 16 l.90, l.125), cible bornée. */
-function psychRow(hero: Combatant, kind: string, sansPeur: boolean, cat: Catalogue): BatchParticipant {
+function psychRow({ hero, decl: { kind }, groupes, sansPeur = false }: PsychDue, cat: Catalogue): BatchParticipant {
   const { skill, difficulty } = psychTest(kind, sansPeur, cat);
   const label = refLabel('skills', skill, undefined, cat);
   return {
     id: hero.id, interactive: true, result: null,
     label: sansPeur ? stepSansPeur(label, cat) : label, teste: { skill: structuredClone(skill) }, difficulty, // #2097
-    ...rollStep({ actor: hero, test: { skill, contexte: 'psych', psych: kind }, difficulty }, cat), // LDB 21 l.9 ; CRB 028 l.218
+    ...rollStep({ actor: hero, test: { skill, contexte: 'psych', psych: kind, psychGroups: groupes }, difficulty }, cat), // LDB 21 l.9 ; CRB 028 l.218
     ...(sansPeur ? { meta: { sansPeur: true } } : {}),
   };
 }
@@ -98,7 +100,7 @@ function psychRow(hero: Combatant, kind: string, sansPeur: boolean, cat: Catalog
  */
 const psychBands = (cat: Catalogue) => makeBandFactory<PsychDue>({
   cle: ({ decl: d }) => `${d.sourceId}|${identiteDeCiblage(d.kind, d.cible)}|${d.indice}`,
-  rangee: (due) => psychRow(due.hero, due.decl.kind, !!due.sansPeur, cat),
+  rangee: (due) => psychRow(due, cat),
   situation: ({ decl: d, icon, label }, { index }) => ({
     id: `psych-${d.kind}-${index}`, kind: 'psychologieDeRencontre', icon, label,
     psychologieDeRencontre: d,
@@ -150,7 +152,7 @@ export function openEncounterPsych(get: Get, set: Set): void {
     if (!src) throw new Error(`[psychologie] la source « ${trig.sourceId} » du Test de ${hero.label} n'est pas une source présente`);
     const cl = estCibleType(trig.kind, cat) ? cibleLabel(trig.kind, cat) : null;
     dues.push({
-      hero, sansPeur: sansPeurFace(hero, trig.kind, src, cat),
+      hero, sansPeur: sansPeurFace(hero, trig.kind, src, cat), groupes: trig.cible ? groupesDesVises(trig.cible, sources, hero, cat) : groupesDeSource(src, cat),
       decl: { kind: trig.kind, sourceId: trig.sourceId, sourceName: libelleDeSource(src), indice: trig.indice, cible: trig.cible },
       icon: cl?.icon ?? (trig.kind === PSY.terreur ? 'creature/hurlement' : 'drapeau/peur'),
       label: cl
@@ -181,7 +183,7 @@ export function openScriptedPsych(get: Get, set: Set, kind: 'peur' | 'terreur', 
   const dues: PsychDue[] = [];
   for (const hero of exposesALaPsychologie(heroes, s.catalogue)) {
     dues.push({
-      hero, decl,
+      hero, decl, groupes: [],
       icon: kind === PSY.terreur ? 'creature/hurlement' : 'drapeau/peur',
       label: stepDetail(stepPsych(kind, indice), dataLabel(label)),
     });

@@ -2,7 +2,7 @@ import { libelleOuAbsence, rangeesNommees } from '../data';
 import { talentAcquisitions } from '../engine/acquisitionTalents';
 import { entiteDeLaCause } from '../engine/fortune';
 import { entreeDeDonnee } from '../engine/journal';
-import { campOf, estUnHeros } from '../engine/relations';
+import { campOf, estPersonnageJoueur } from '../engine/relations';
 import { fortuneMax } from '../engine/talentEffects';
 import {
   CATEGORY_BY_SOURCE_KIND,
@@ -36,9 +36,6 @@ export interface DossierDeDestinee {
   participantId?: IdParticipantDeCampagne;
   issue: 'attente' | 'conforme' | 'ecartee';
 }
-
-export const estPersonnageJoueur = (h: Combatant): boolean =>
-  h.kind === 'heros' && estUnHeros(h) && !h.aiControlled && h.patron === undefined;
 
 function prophetieEnVigueur(p: Destinee | undefined): Prophetie | undefined {
   if (p?.nature === 'convenue') return { nature: p.nature, texte: p.texte };

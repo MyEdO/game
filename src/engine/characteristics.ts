@@ -45,9 +45,10 @@ export function caracInitiale(c: Combatant, key: CharKey, cat: Catalogue = catal
 }
 
 /** Pool de NON-CUMUL d'une contribution, déduit de l'id STABLE de son entité source lu au catalogue :
- *  Prière → `priere:<id>` (LDB 40 l.19), Sort → `sort` (LDB 46 l.119), autre catégorie → hors pool,
- *  sommée (LDB 14 l.95). */
+ *  Prière → `priere:<id>` (LDB 40 l.19), Sort → `sort` (LDB 46 l.119), règle optionnelle → `regle:<id>` (GMB 23 l.23),
+ *  autre catégorie → hors pool, sommée (LDB 14 l.95). */
 export function poolDeNonCumul(ref: CodexTarget | undefined, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  if (ref?.category === 'reglesOptionnelles') return `regle:${ref.id}`;
   if (ref?.category !== 'spells') return undefined;
   return isPrayerFamily(entreeDe('spells', ref.id, cat)?.family) ? `priere:${ref.id}` : 'sort';
 }

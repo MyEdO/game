@@ -129,6 +129,13 @@ type Lecture = 'appartenance' | 'percu';
 const groupesLus = (s: SourcePsy, lecture: Lecture, cat: Catalogue): readonly string[] =>
   s.genre !== 'combattant' ? s.groups : lecture === 'appartenance' ? groupesDe(s.c, cat) : groupesPercus(s.c, cat);
 
+/** Les Groupes que l'observateur perçoit de la source. GMB 23 l.23 */
+export const groupesDeSource = (s: SourcePsy, cat: Catalogue = catalogueDuProcessus()): readonly string[] => groupesLus(s, 'percu', cat);
+
+/** Les Groupes que `porteur` perçoit des sources `visible` que vise la Cible `cible`. GMB 23 l.23 */
+export const groupesDesVises = (cible: CiblePsy, visible: readonly SourceEnVue[], porteur: Combatant, cat: Catalogue = catalogueDuProcessus()): readonly string[] =>
+  [...new Set(visible.filter((v) => vise(cible, v, 'percu', porteur, cat)).flatMap((v) => groupesDeSource(v, cat)))];
+
 /** La source est-elle le porteur lui-même ? */
 const estLePorteur = (s: SourcePsy, porteur: Combatant): boolean => s.genre === 'combattant' && s.c.id === porteur.id;
 
