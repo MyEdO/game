@@ -59,6 +59,7 @@ import {
   couvreSchema,
   customStatblockSchema,
   DIALOGUES_DE_LA_SCENE,
+  offreDeTaverneSchema,
   PERSONNAGES_DE_LA_SCENE,
   PORTEES_DE_LA_SCENE,
   ptSchema,
@@ -71,6 +72,7 @@ import { offreSchema } from '../grammaire/offre';
 import { affinerAvecCatalogues, idDActeur, idDe, recordDIds, ref, refOuSpec, refs, type PorteeLocale } from '../grammaire/ref';
 import { empriseSchema, fleuveSchema, origineDuReleveSchema, PENTE_TOIT_DEG, pontonLibreSchema, quaiSchema, typeDeBatimentSchema } from '../grammaire/bati';
 import { porteLeMarqueur } from '../catalogue/marqueurs';
+import { tirageDuGenerateurSchema } from '../grammaire/generateur';
 import { champsDeChoix } from '../grammaire/choixDeCreation';
 import { parcoursDe, refusDuParcours, type ParcoursDeCarriere } from '../../../engine/pnjDeCarriere';
 import { texteDeLaFaute } from '../../../engine/fauteDeDonnee';
@@ -162,6 +164,9 @@ export const PORTEURS_DU_TYPE = {
  *  (`vehicule`), un engin de siège (`engin`, `siegeEngines`). Un personnage en porte un au plus (#2968). */
 type CorpsDuPersonnage = 'creature' | 'vehicule' | 'engin';
 export const CLES_DU_CORPS = ['creature', 'vehicule', 'engin'] satisfies CorpsDuPersonnage[];
+/** Les profils d'auteur qu'un PNJ de carrière ne porte pas (`refusDuPnjDeCarriere`) : son profil personnalisé, son preset
+ *  et sa fiche de héros. */
+export const PROFILS_D_AUTEUR: readonly (string | number)[] = ['statblock', 'presetId', 'heros'];
 type PorteurDuType = 'decor' | CorpsDuPersonnage | 'statblock' | 'presetId' | 'heros';
 
 const regleDuType = (kind: string) =>
@@ -192,10 +197,6 @@ export const actionAuthoreeSchema = nommerChamps(offreSchema.safeExtend({
   consume: z.boolean().optional(),
   unique: z.boolean().optional(),
 }), { ...metaDesChamps(offreSchema, { exigees: true }), consume: { label: "consommer" }, unique: { label: "unique" } });
-
-/** JOUEUR de taverne (`NADJ 04 l.72`, `SceneEntity.tavernGame`) : `id` du jeu de `tavernGames.json`, mise de DÉPART en sous,
- *  entière et jamais négative (invariant d'ingénierie). */
-export const offreDeTaverneSchema = ref('tavernGame', { stakeBrass: nommerNoeud(z.number().int().min(0).optional(), { nom: 'mise en cuivre' }) });
 
 /** Le système d'achat et de vente d'un marchand, qui surcharge la règle `marche-mode` (LDB 59 l.15). */
 const marketModeSchema = enumNomme({
@@ -282,6 +283,8 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
   talentsDeCarriere: recordDIds('career', listeSansCle(z.array(refOuSpec('talent')))).optional(),
   competencesDeCarriere: recordDIds('career', listeSansCle(z.array(refOuSpec('skill')))).optional(),
   dotationsDeCarriere: champsDeChoix.trappingChoices,
+  /** Le tirage du générateur dont un PNJ est né (`avecLePnj`, `src/noyau/generateur.ts`). MyEdO/game#7489 */
+  tirage: tirageDuGenerateurSchema.optional(),
   /** Source de lumière : `radiusM` = rayon en MÈTRES (même unité qu'au catalogue, #1507) ;
    *  `tone` = id d'un `lightTones` (apparence seule). */
   light: nommerChamps(z.strictObject({ radiusM: z.number(), tone: idDe('lightTone').optional() }), { radiusM: { label: "rayon en mètres" }, tone: { label: "ton" , texte: { regime: "technique"} } }).optional(),
@@ -321,7 +324,7 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
     }), { optionals: { label: "options" }, spells: { label: "sorts" , texte: { regime: "technique"} }, randomChars: { label: "caractéristiques aléatoires" }, graineDuTirage: { label: "graine du tirage" }, skills: { label: "Compétences" }, talents: { label: "Talents" }, charAdvances: { label: "Augmentations de Caractéristiques" }, gabarits: { label: "gabarits de créature" }, hiddenUntilCombat: { label: "caché jusqu’au combat" } })
     .optional(),
   couvre: couvreSchema.optional(),
-}), { ...META_DE_PLACE, label: { label: "libellé" , texte: { regime: "designation"} }, statblock: { label: "profil" }, presetId: { label: "profil précomposé" , texte: { regime: "technique"} }, crewIds: { label: "membres d’équipage" , texte: { regime: "technique"} }, postes: { label: "postes" }, upgrades: { label: "améliorations" }, dialogueId: { label: "dialogue" , texte: { regime: "technique"} }, amateur: { label: "amateur des arts", hint: "arbitrage maison (ACE 12 l.60-62) : contrepartie d’un Test de Sociabilité, lue par les jetons de Mécénat" }, appearance: { label: "apparence" }, anim: { label: "animation" , texte: { regime: "technique"} }, inventaire: { label: "inventaire" , texte: { regime: "technique"} }, objetsLibres: { label: "objets hors catalogue" }, carrieres: { label: "carrières", texte: { regime: "technique" } }, talentsDeCarriere: { label: "Talents de carrière", texte: { regime: "technique" } }, competencesDeCarriere: { label: "Compétences de carrière", texte: { regime: "technique" } }, dotationsDeCarriere: { label: "dotations de carrière", texte: { regime: "technique" } }, light: { label: "lumière" }, merchant: { label: "marchand" }, tavernGame: { label: "jeu de taverne" }, usable: { label: "utilisable" }, combat: { label: "rôle au combat" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
+}), { ...META_DE_PLACE, label: { label: "libellé" , texte: { regime: "designation"} }, statblock: { label: "profil" }, presetId: { label: "profil précomposé" , texte: { regime: "technique"} }, crewIds: { label: "membres d’équipage" , texte: { regime: "technique"} }, postes: { label: "postes" }, upgrades: { label: "améliorations" }, dialogueId: { label: "dialogue" , texte: { regime: "technique"} }, amateur: { label: "amateur des arts", hint: "arbitrage maison (ACE 12 l.60-62) : contrepartie d’un Test de Sociabilité, lue par les jetons de Mécénat" }, appearance: { label: "apparence" }, anim: { label: "animation" , texte: { regime: "technique"} }, inventaire: { label: "inventaire" , texte: { regime: "technique"} }, objetsLibres: { label: "objets hors catalogue" }, carrieres: { label: "carrières", texte: { regime: "technique" } }, talentsDeCarriere: { label: "Talents de carrière", texte: { regime: "technique" } }, competencesDeCarriere: { label: "Compétences de carrière", texte: { regime: "technique" } }, dotationsDeCarriere: { label: "dotations de carrière", texte: { regime: "technique" } }, tirage: { label: "tirage du générateur" }, light: { label: "lumière" }, merchant: { label: "marchand" }, tavernGame: { label: "jeu de taverne" }, usable: { label: "utilisable" }, combat: { label: "rôle au combat" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
 
 /** Branche d'une entité de scène : les champs partagés, son `kind` (`kindDEntite`) et son corps. */
 const brancheDEntite = <C extends z.ZodRawShape>(kind: EntityKindId, corps: C, metaDuCorps: MetaDesChamps<C>) =>

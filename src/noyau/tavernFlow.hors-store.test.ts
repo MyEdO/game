@@ -8,17 +8,20 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, plafondDElan, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { nomDe } from '../engine/nom';
+import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { toBrass } from '../engine/money';
+import { bourseOf } from '../engine/bourse';
+import { formatMoney, fromBrass, toBrass } from '../engine/money';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
 import { seedBattleRng } from './battleRng';
+import { imposerLesD100 } from './battleRng.testkit';
 import { evaluateTest, resolveOpposed, cibleDuTest } from '../engine/tests';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { activeSequence, sequenceAbandonOf } from './sequenceCore';
-import { HABITUE, tavernPartieEnCours, tavernParams } from './tavernFlow';
+import { HABITUE, tavernPartieEnCours, tavernParams, type ReglageDePartie } from './tavernFlow';
 import { TAVERN_FAST_RULE } from '../engine/tavernGame';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { setRule, resetRule } from '../engine/policy';
@@ -26,14 +29,16 @@ import { COND, hasCondition, poserLEtat } from '../engine/conditions';
 import { findTavernGameById } from '../engine/tavernGame';
 import { bonus } from '../engine/characteristics';
 import { skillBaseValue } from '../engine/skills';
-import { tavernGameValue } from './tavernFlow';
+import { taverneEnVue, tavernGameValue } from './tavernFlow';
+import { applyEffects } from './combatEffects';
 import type { Combatant } from '../engine/types';
+import type { CascadeStep } from './pendings';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { entreeDeJalon } from '../engine/journal';
 import { redigerLEntree } from '../hote/journal';
 import { jetsEnVue } from './jetsEnVue';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { catalogueDeTaverne, TORCHON_DE_FIXTURE } from './torchonDeFixture.testkit';
 
 let banc: Banc;
@@ -59,6 +64,24 @@ beforeEach(() => {
   seedBattleRng(3);
 });
 
+describe('la salle à un seul jeu (Effet `openTavernGames`, `jeu`)', () => {
+  it('le jeu nommé est seul offert, à sa mise, avant comme après la partie', async () => {
+    const [a, b] = twoHeroes();
+    banc.setState({ party: [a, b] });
+    for (const h of [a, b]) creditBourse(get, banc.setState, h.id, { gold: 5, silver: 0, brass: 0 });
+    applyEffects(get, banc.setState, [{ type: 'openTavernGames', jeu: { id: 'al-zahr', stakeBrass: 24 } }]);
+    const offerts = () => taverneEnVue(get(), get().catalogue)!.tables.map((table) => [table.id, table.joueurs[0].mise]);
+    expect(offerts()).toEqual([['al-zahr', 24]]);
+    const defier = (gameId: 'al-zahr' | 'dominos') => ({ gameId, opponent: { kind: 'heros', id: b.id }, stakeBrass: 24 } as const);
+    get().jouerALaTaverne(a.id, defier('dominos'));
+    expect([get().refus?.raison, get().sequence]).toEqual([expect.objectContaining({ motif: 'offreAbsente' }), null]);
+    get().jouerALaTaverne(a.id, defier('al-zahr'));
+    await drain();
+    expect(get().tavernGames?.result?.jeu.id).toBe('al-zahr');
+    expect(offerts().map(([id]) => id)).toEqual(['al-zahr']);
+  });
+});
+
 describe('jouerALaTaverne', () => {
   it('HÉROS contre HÉROS : la manche s’ouvre en BANDE (une rangée par camp), jamais mono + jet figé', () => {
     const [a, b] = twoHeroes();
@@ -78,7 +101,7 @@ describe('jouerALaTaverne', () => {
     expect(get().sequence?.definition).toBe('tavern');
   });
 
-  it('partie entre compagnons : issue stockée après la cascade, gagnant cohérent, bourse inchangée', async () => {
+  it('partie entre compagnons : issue stockée après la cascade, gagnant cohérent, argent du groupe inchangé', async () => {
     const [a, b] = twoHeroes();
     banc.setState({ party: [a, b] });
     creditBourse(get, banc.setState, a.id, { gold: 5, silver: 0, brass: 0 });
@@ -90,8 +113,6 @@ describe('jouerALaTaverne', () => {
     expect(res).toBeTruthy();
     expect(res!.jeu).toEqual({ category: 'tavernGames', id: 'dominos' });
     expect(['joueur', 'adversaire', 'egalite']).toContain(res!.resultat.winner);
-    // Mise ignorée entre compagnons : aucune bourse ne bouge, aucun fait d'argent ne s'écrit.
-    expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'argent')).toEqual([]);
     expect(toBrass(partyMoneyTotal(get))).toBe(purseBefore);
   });
 
@@ -650,5 +671,175 @@ describe('#1279 S4 — le formulaire est masqué pendant TOUTE partie, quel que 
 
   it('la boucle ci-dessus n’est PAS vide : plusieurs jeux laissent une partie en cours', () => {
     expect(survivantes.length).toBeGreaterThanOrEqual(6);
+  });
+});
+
+/**
+ * LA MISE DE TOUTE PARTIE (TAV 24 l.7) et L'ÉGALITÉ QUI SE REMISE (NADJ 16 l.137) : la mise va du perdant au gagnant, la
+ * salle n'ayant pas de bourse ; à l'Impératrice écarlate, l'égalité appelle une autre mise ou l'abandon.
+ */
+describe('la mise d’une partie', () => {
+  const MISE = 20;
+  const CONTRE_LA_SALLE = { kind: 'profil', id: 'humain' } as const;
+  const bourse = (id: string) => toBrass(bourseOf(get().party.find((h) => h.id === id)!));
+  const courante = () => { const pc = get().pendingCascade; return pc?.participants[pc.cursor]; };
+  const miseDite = (etape: CascadeStep | undefined) => (etape?.stake && 'values' in etape.stake ? etape.stake.values?.mise : undefined);
+  const enjeu = () => miseDite(courante());
+  const argent = (brass: number) => formatMoney(fromBrass(brass));
+
+  beforeEach(() => { imposerLesD100(...Array<number>(400).fill(35)); });
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  /** Le groupe de deux, la bourse de chacun à `bourses` sous. */
+  function attables(bourses: [number, number]): [Combatant, Combatant] {
+    const vides = twoHeroes().map((h) => ({ ...h, items: (h.items ?? []).map((it) => (it.money ? { ...it, money: { gold: 0, silver: 0, brass: 0 } } : it)) }));
+    banc.setState({ party: vides });
+    bourses.forEach((brass, i) => { if (brass) creditBourse(get, banc.setState, vides[i].id, { gold: 0, silver: 0, brass }); });
+    return [get().party[0], get().party[1]];
+  }
+
+  const defier = (a: Combatant, gameId: 'dominos' | 'imperatrice-ecarlate', opponent: ReglageDePartie['opponent'], stakeBrass = MISE) =>
+    get().jouerALaTaverne(a.id, { gameId, opponent, stakeBrass });
+
+  /** Joue la manche ouverte : le challenger y fait `ecart` DR de plus que son vis-à-vis. */
+  function manche(ecart: number): void {
+    expect(courante()?.kind).toBe('taverneRound');
+    const challenger = activeSequence<{ challengerId: string }>(get)!.chargeUtile.challengerId;
+    avanceEtapeCascade(get, (etape, rangee) => {
+      const autre = etape.meta?.opposed?.aT.sl ?? 2;
+      const dr = rangee && rangee.id !== challenger ? autre : autre + ecart;
+      return (Math.floor((rangee ?? etape).target! / 10) - dr) * 10 + 5;
+    });
+  }
+  /** Tranche le pli ouvert de `qui`. */
+  function pli(qui: Combatant, choix: 'remise' | 'abandon'): void {
+    expect([courante()?.kind, courante()?.actorId]).toEqual(['tavernePotCoucher', qui.id]);
+    avanceEtapeCascade(get, undefined, () => choix);
+  }
+  const vainqueur = () => { expect(get().sequence, 'la partie est dénouée').toBeNull(); return get().tavernGames?.result?.resultat.winner; };
+
+  /** MUTATION : rendre `{}` de `tavernNetBrass`, ou remettre la mise à 0 hors pot (`preparerLaPartie`). */
+  it.each([[1, 'joueur', 100 + MISE], [-1, 'adversaire', 100 - MISE]] as const)('contre la salle, écart de %i DR : %s, la seule bourse du challenger bouge', (ecart, issue, reste) => {
+    const [a, b] = attables([100, 100]);
+    defier(a, 'dominos', CONTRE_LA_SALLE);
+    expect(enjeu()).toBe(argent(MISE));
+    manche(ecart);
+    expect([vainqueur(), bourse(a.id), bourse(b.id)]).toEqual([issue, reste, 100]);
+  });
+
+  /** MUTATION : ne verser que le mouvement du challenger (`tavernNetBrass`). */
+  it.each([[1, 'joueur', 100 + MISE, 100 - MISE], [-1, 'adversaire', 100 - MISE, 100 + MISE]] as const)('contre un compagnon, écart de %i DR : %s, le perdant paie le gagnant', (ecart, issue, sienne, autre) => {
+    const [a, b] = attables([100, 100]);
+    defier(a, 'dominos', { kind: 'heros', id: b.id });
+    manche(ecart);
+    expect([vainqueur(), bourse(a.id), bourse(b.id)]).toEqual([issue, sienne, autre]);
+  });
+
+  it('l’abandon perd la mise engagée, au profit du compagnon', () => {
+    const [a, b] = attables([100, 100]);
+    defier(a, 'dominos', { kind: 'heros', id: b.id });
+    get().jetRegler('cascade', 'abandon', true);
+    expect([vainqueur(), bourse(a.id), bourse(b.id)]).toEqual(['adversaire', 100 - MISE, 100 + MISE]);
+  });
+
+  /** MUTATION : exiger une mise de tout jeu (`miseMinimale`). */
+  it('à mise nulle, la partie se joue pour le plaisir', () => {
+    const [a, b] = attables([100, 100]);
+    defier(a, 'dominos', { kind: 'heros', id: b.id }, 0);
+    expect(enjeu()).toBe('aucune');
+    manche(1);
+    expect([vainqueur(), bourse(a.id), bourse(b.id)]).toEqual(['joueur', 100, 100]);
+  });
+
+  /** MUTATION : plafonner à la seule bourse du challenger (`preparerLaPartie`). */
+  it('la mise est plafonnée à la bourse du challenger, et à celle du compagnon', () => {
+    const [a, b] = attables([100, 7]);
+    defier(a, 'dominos', { kind: 'heros', id: b.id }, 50);
+    expect(enjeu()).toBe(argent(7));
+    banc.setState({ sequence: null, pendingCascade: null });
+    defier(b, 'dominos', CONTRE_LA_SALLE, 50);
+    expect(enjeu()).toBe(argent(7));
+  });
+
+  /** MUTATION : `verse: {}` ou l'enjeu « aucune » d'une seule forme de jeu (`tavernSettle`, `enjeuDeLaPartie`). */
+  it.each(collectionDuCatalogue('tavernGames', catalogueDuBanc()).filter((g) => !g.pot).map((g) => [g.id, !!g.team] as const))('%s : la fenêtre dit la mise, et la bourse suit l’issue', (gameId, equipe) => {
+    const [a] = attables([100, 100]);
+    get().jouerALaTaverne(a.id, { gameId, opponent: CONTRE_LA_SALLE, stakeBrass: MISE, ...(equipe ? { allyProfil: 'humain' as const } : {}) });
+    const enjeux = new Set(draineEtapes(get, 2000).flatMap((e) => miseDite(e) ?? []));
+    const issue = vainqueur();
+    expect([...enjeux][0]).toBe(argent(MISE));
+    expect(enjeux).not.toContain('aucune');
+    if (gameId !== 'imperatrice-ecarlate') expect(bourse(a.id)).toBe(100 + (issue === 'joueur' ? MISE : issue === 'adversaire' ? -MISE : 0));
+  });
+
+  /** MUTATION : rendre `'egalite'` du départage `remise` (`sequenceCore.ts`), ou ne pas compter la mise remise (`egaliteRemisee`). */
+  it('Impératrice écarlate : l’égalité se remise, puis le gagnant empoche tout ce qui est engagé', () => {
+    const [a, b] = attables([100, 100]);
+    defier(a, 'imperatrice-ecarlate', { kind: 'heros', id: b.id });
+    manche(0);
+    expect(courante()!.options!.map((o) => o.label)).toEqual([`Remettre ${argent(MISE)}`, 'Abandonner la manche']);
+    pli(a, 'remise');
+    pli(b, 'remise');
+    expect(enjeu(), 'la manche se rejoue, sur deux mises').toBe(argent(2 * MISE));
+    expect([bourse(a.id), bourse(b.id)], 'les bourses ne bougent qu’au dénouement').toEqual([100, 100]);
+    manche(1);
+    expect([vainqueur(), bourse(a.id), bourse(b.id)]).toEqual(['joueur', 100 + 2 * MISE, 100 - 2 * MISE]);
+  });
+
+  /** MUTATION : lire le pli sans son joueur (`egaliteRemisee`, `actorId`). */
+  it.each([['abandon', 'remise', 'adversaire', -MISE], ['remise', 'abandon', 'joueur', MISE], ['abandon', 'abandon', 'egalite', 0]] as const)('Impératrice écarlate, à l’égalité : le challenger choisit %s, son compagnon %s — %s', (mien, sien, issue, gain) => {
+    const [a, b] = attables([100, 100]);
+    defier(a, 'imperatrice-ecarlate', { kind: 'heros', id: b.id });
+    manche(0);
+    pli(a, mien);
+    pli(b, sien);
+    expect([vainqueur(), bourse(a.id), bourse(b.id)]).toEqual([issue, 100 + gain, 100 - gain]);
+  });
+
+  /** MUTATION : oublier ce qui est déjà engagé dans la solvabilité (`egaliteRemisee`, `offrirLaRemise`). */
+  it('Impératrice écarlate : une bourse trop courte pour remiser abandonne, sans qu’on lui offre le choix', () => {
+    const [a] = attables([MISE + 5, 100]);
+    defier(a, 'imperatrice-ecarlate', CONTRE_LA_SALLE);
+    manche(0);
+    expect([vainqueur(), bourse(a.id)]).toEqual(['adversaire', 5]);
+  });
+
+  /** MUTATION : ne pas exiger de mise de l'égalité qui se remise (`miseMinimale`). */
+  it('Impératrice écarlate : sans mise, ou contre un compagnon sans le sou, la partie est refusée et le dit', () => {
+    const [a, b] = attables([100, 0]);
+    defier(a, 'imperatrice-ecarlate', CONTRE_LA_SALLE, 0);
+    expect([get().refus?.raison, get().sequence]).toEqual([{ motif: 'potSansMise', qui: nomDe(a) }, null]);
+    defier(a, 'imperatrice-ecarlate', { kind: 'heros', id: b.id });
+    expect([get().refus?.raison, get().sequence]).toEqual([{ motif: 'potSansMise', qui: nomDe(b) }, null]);
+  });
+
+  /** MUTATION : verser le perdant présumé à la borne du socle (`tavernSettle`). */
+  it('Impératrice écarlate : la borne du socle interrompt la partie, et chacun garde ses mises', () => {
+    const [a] = attables([100000, 0]);
+    defier(a, 'imperatrice-ecarlate', CONTRE_LA_SALLE);
+    for (let i = 0; i < 1000 && get().sequence; i++) {
+      if (courante()?.kind === 'taverneRound') manche(0);
+      else pli(a, 'remise');
+    }
+    expect([vainqueur(), bourse(a.id)]).toEqual(['egalite', 100000]);
+  });
+
+  /** MUTATION : ôter `specials` de l'entrée (`tavernGames.json`). */
+  it('Impératrice écarlate : le Talent Tour des souvenirs rend le Test Facile pour son seul porteur (NADJ 16 l.139)', () => {
+    const [a, b] = attables([100, 100]);
+    banc.setState({ party: [{ ...a, talents: [...(a.talents ?? []), { talentId: 'tour-des-souvenirs', times: 1 }] }, b] });
+    defier(a, 'imperatrice-ecarlate', { kind: 'heros', id: b.id });
+    expect(courante()!.participants!.map((r) => r.difficulty)).toEqual(['facile', 'accessible']);
+  });
+
+  /** MUTATION : la mise de départ à 0 hors pot (`taverneEnVue`). */
+  it('la mise de départ : celle de la salle, sinon rien, sinon le sou qu’exige le jeu', () => {
+    const [a, b] = attables([100, 10]);
+    const mises = () => taverneEnVue(get(), get().catalogue)!.tables.filter((x) => ['dominos', 'imperatrice-ecarlate'].includes(x.id))
+      .map((x) => [x.id, x.miseMin, ...[a, b].map((h) => x.joueurs.find((j) => j.id === h.id)!.mise)]);
+    get().ouvrirLesJeux();
+    expect(mises()).toEqual([['dominos', 0, 0, 0], ['imperatrice-ecarlate', 1, 1, 1]]);
+    applyEffects(get, banc.setState, [{ type: 'openTavernGames', jeu: { id: 'dominos', stakeBrass: 24 } }]);
+    expect(mises()).toEqual([['dominos', 0, 24, 10]]);
   });
 });

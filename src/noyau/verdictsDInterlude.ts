@@ -50,7 +50,7 @@ import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/e
 import { facesDuDe, findTableEntry } from '../engine/tables';
 import { evalCondition, lierLesTirages, poserEnjeu, reecrireFlow, tableQuiRemplace, walkFlow, type Condition, type Flow } from '../engine/flowCore';
 import { DIFFICULTY_LADDER, reverseRoll } from '../engine/tests';
-import type { Flow as FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import type { ConfierUneActivite, Flow as FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { activityStakeRef } from '../data';
 import { valeurAuxDes, valeurSansActeur, valeurSansTirage } from '../engine/formule';
 import { totalDuDe } from '../engine/dice';
@@ -525,8 +525,11 @@ const evenementDe = (m: ModificateurDIntermede): { evenement?: CodexTarget } => 
   return evenement ? { evenement } : {};
 };
 
-/** Le libellé de la rangée qui a posé le modificateur `m`. LDB 22 l.5 */
-export const libelleDuModificateur = (m: ModificateurDIntermede): PlayerText => libelleDeLEvenement(rangeeDuModificateur(m));
+/** Le libellé de la rangée qui a posé le modificateur `m`, sinon celui de son lot (`label`). LDB 22 l.5 ; MyEdO/game#7489 */
+export const libelleDuModificateur = (m: ModificateurDIntermede): PlayerText => {
+  const rangee = rangeeDuModificateur(m);
+  return !rangee && m.label !== undefined ? dataLabel(m.label) : libelleDeLEvenement(rangee);
+};
 
 /** L'entrée du modificateur `m` de la période, `sur` les revenus ou l'argent placé : son pourcentage, ou le gain tiré deux
  *  fois. LDB 22 l.5 ; LDB 23 l.164-170, l.191 ; Salzenmund 71 l.95 */
@@ -674,6 +677,14 @@ export function prixDuTuteurALaPeriode(s: EtatDInterlude, heroId: string, activi
   const cible = !('kind' in opt) ? { talent: opt.id } : opt.kind === 'competence' ? { skill: opt.id } : undefined;
   const pct = pctDuTuteur(s, heroId, activiteId, cible);
   return { ...opt.tuteur, montant: { brass: { parTranche: 100, of: { times: { of: opt.tuteur.montant.brass, factor: 100 + pct } } } } };
+}
+
+/** Le coût de la Réputation `activiteId` pour `h` : « le maximum de vos revenus standards », en sous de cuivre, ajusté du
+ *  pourcentage de la période (`pctDuCout`) et arrondi à l'inférieur. LDB 23 l.228-234 ; CRB 048 l.188 ; MyEdO/game#7489 */
+export function coutDeReputation(s: EtatDInterlude, h: Combatant, activiteId: string): number {
+  const { tier, standing } = actorStatus(h, catalogueDu(s));
+  const pct = modificateursDeLActivite(s, h.id, activiteId).reduce((n, m) => n + (m.pctDuCout ?? 0), 0);
+  return Math.max(0, Math.floor((toBrass(statusIncomeMax(tier, standing)) * (100 + pct)) / 100));
 }
 
 /** Refus du prix du tuteur `prix` que paie `h`, jugé avant son tirage à son plus bas, chaque dé à son minimum. */
@@ -1765,10 +1776,7 @@ function refusDeCibleDuResolveur(s: EtatDInterlude, h: Combatant, def: ActivityD
       const dep = (s.bank ?? []).find((d) => d.uid === opts.depotId);
       return dep?.kind === 'mecenat' && dep.heroId === h.id ? null : { motif: 'mecenatDepotKo', qui: nomDe(h) };
     }
-    case 'reputation': {
-      const { tier, standing } = actorStatus(h, catalogueDu(s));
-      return refusDeBourse(h, statusIncomeMax(tier, standing), (qui, cout) => ({ motif: 'reputationPurseKo', qui, cout }));
-    }
+    case 'reputation': return refusDeBourse(h, fromBrass(coutDeReputation(s, h, def.id)), (qui, cout) => ({ motif: 'reputationPurseKo', qui, cout }));
     default: return null;
   }
 }
@@ -1833,6 +1841,36 @@ export function refusDeLActivite(s: EtatDInterlude, heroId: string, def: Activit
   if (def.resolver === 'amende') return refusDeLAmende(s, h);
   if (def.resolver === 'dissensionEmeute' && !s.interlude?.perHero[heroId]?.dissensionReady) return { motif: 'dissensionNotReady', qui: nomDe(h) };
   return null;
+}
+
+const porteUnTest = (flow: FlowDeScene): boolean => !walkFlow(flow, (n) => (n.kind === 'test' ? 'stop' : undefined));
+
+/** La composition de l'Activité `def` demande-t-elle un choix à son preneur (`refusDeComposer`) ? */
+const demandeUnChoix = (def: ActivityDef & { flow: FlowDeScene }, cat: Catalogue): boolean =>
+  objetASpecialiser(def.flow, cat) !== undefined || objetAComposer(def) !== undefined || commandeDOuvrage(def) !== undefined || sortesABatir(def).length > 0
+  || viseUnEtablissement(def) || possessionAuChoix(def) !== undefined || bornesDeLaMise(def) !== undefined || rembourseLaDette(def)
+  || developpementDuPreneur(def) !== undefined || retireUnTraitAuChoix(def);
+
+/** Le Test que jette l'exécutant à qui se confie le Flow `flow` : le sien, ou celui dont un `si` dispense qui l'a déjà gagné
+ *  (un expert connu, un Contact du preneur) ; `undefined` sans Test de tête. MyEdO/game#7489 */
+export function testConfie(flow: FlowDeScene): Extract<FlowDeScene, { kind: 'test' }> | undefined {
+  const tete = flow.kind === 'si' && flow.sinon && !porteUnTest(flow.alors) ? flow.sinon : flow;
+  return tete.kind === 'test' ? tete : undefined;
+}
+
+/** Ce qui empêche l'Effet `e` de se jouer quel que soit l'employeur : son Activité sans Flow, d'un Flow qui n'est pas un
+ *  Test simple, à son propre prix, ou dont la composition demande un choix ; un `revers` qui porte un Test. MyEdO/game#7489 */
+export function fautesDeLActiviteConfiee({ activite, revers }: Pick<ConfierUneActivite, 'activite' | 'revers'>, cat: Catalogue): string[] {
+  const def = activityById(activite.id, cat);
+  const flow = def?.flow;
+  const confie = flow && testConfie(flow);
+  const simple = confie && !confie.test.opposed && !('chacun' in confie.test) && !confie.test.crewTestType && !confie.test.ou && !porteUnTest(confie.reussite) && !porteUnTest(confie.echec);
+  return [
+    ...(!def ? ['Activité inexistante'] : !flow ? ['cette Activité n’a pas de Flow à confier'] : !simple ? ['le Flow de cette Activité n’est pas un Test simple']
+      : def.prix ? ['cette Activité a son propre prix, que l’offre ne prend pas']
+      : demandeUnChoix({ ...def, flow }, cat) ? ['la composition de cette Activité demande un choix à son preneur'] : []),
+    ...(revers && porteUnTest(revers) ? ['le `revers` porte un Test, que l’employeur jetterait'] : []),
+  ];
 }
 
 /** La voie des Revenus `def` de `heroId` que juge le verdict avant le choix de leur Source : la carrière, sinon la première

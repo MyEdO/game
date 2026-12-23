@@ -1109,15 +1109,10 @@ export function aPassifVisible(c: Combatant, cat: Catalogue = catalogueDuProcess
   return passiveMods(c, cat).some((m) => m.visible === true);
 }
 
-/** Les ops passives de l'ARME, lues par `weaponPassiveOps`. */
-const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll', 'multiplieLesBlessures']);
-
 /** Les ops de PORTEUR des Qualités des objets portés ou tenus (`passifsDesQualitesPortees`). LDB 60 l.54 ;
  *  CRB 084 l.47 ; ADE II 04 l.216 */
 function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
-  return passifsDesQualitesPortees(c, cat).flatMap(({ src, ops }) => ops
-    .filter((op) => !OPS_DE_L_ARME.has(op.op))
-    .map((op): PassiveMod => ({ op, kind: 'intrinseque', src: { category: 'qualities', id: src.id } })));
+  return passifsDesQualitesPortees(c, cat).flatMap(({ src, ops }) => ops.map((op): PassiveMod => ({ op, kind: 'intrinseque', src: { category: 'qualities', id: src.id } })));
 }
 
 /**

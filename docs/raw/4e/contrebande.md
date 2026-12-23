@@ -230,10 +230,10 @@ Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population 
 - *An additional 10% off* se lit 10 % du prix demandé. En Trahison, aucun Marchandage.
 - Le prix des biens que le livre laisse au MJ est écrit au catalogue (`src/data/cargoes.json`) : écrits défendus et ingrédients impies, au-dessus des produits de luxe.
 - Un lieu peut dire ce qui est taxé ou interdit chez lui ; sa liste remplace celle du générateur pour ce statut (Salzenmund 71 l.47).
+- La cargaison de couverture (Salzenmund 71 l.49) donne +20 au Test de Discrétion du contrôle quand chaque porteur d'un lot illicite charge au moins autant d'Enc licites : le livre n'en chiffre pas l'effet. Seuls les lots illicites sont saisis.
 
 **Non joué.**
 
-- La cargaison de couverture (Salzenmund 71 l.49) ne change pas le Test de Discrétion : le livre n'en chiffre pas l'effet.
 - Provoquer soi-même une querelle commerciale pour en profiter (Salzenmund 71 l.47) : le livre n'en donne ni Test ni durée ; l'interdit d'un lieu est une donnée de sa carte.
 
 **Implémente :** [État calculé](../implemente.generated.md#4econtrebandemarchandise-illicite-et-prix-d-achat-illicit-cargo-smuggled-goods-generator)
