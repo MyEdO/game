@@ -149,7 +149,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'marionnette-de-chair', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'maudit', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'mauvais-oeil', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'membre-fletri', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'mer-d-huile', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'metal-changeant', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'miroir-mystique', occurrence: 1 },

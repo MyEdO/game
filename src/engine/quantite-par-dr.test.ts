@@ -1,4 +1,4 @@
-/** La quantité par DR (`quantiteParDR`) et le nombre d'un récit qui la compose. LDB 47 l.17 */
+/** La quantité par DR (`quantiteParDR`) et ce qui la compose : le nombre d'un récit, les niveaux d'un Talent. LDB 47 l.17 */
 import { describe, expect, it } from 'vitest';
 import { humanizeOp } from '../noyau/codex/humanize';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -6,6 +6,7 @@ import { makeRNG } from './dice';
 import { quantiteParDR } from './formule';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps, type GameOp } from './ops';
+import { effectiveTalents } from './talentsPossedes';
 
 const LANCEUR = combattantDeTest({ id: 'l', characteristics: { 'force-mentale': 40 } });
 
@@ -29,4 +30,18 @@ describe('narrative : base, par DR, au plus', () => {
     expect(nombre({ op: 'narrative', text: 'Des corbeaux', perSL: RECIT.perSL }, 2)).toBe(3);
   });
   it('se lit au Codex', () => expect(humanizeOp({ ...RECIT, max: 9 })).toBe('Des corbeaux : 2, +3 par 2 DR de Surincantation (au plus 9)'));
+});
+
+describe('grantTalent : des niveaux par DR', () => {
+  const talent = { id: 'bon-marcheur', spec: 'regions-boisees' };
+  const PAR_DR = { op: 'grantTalent', talent, enPlus: { every: 2, formule: 1, de: 'option' } } as const satisfies GameOp;
+  const pose = (drDOption: number) => {
+    const c = combattantDeTest({ id: 'c', talents: [{ talentId: talent.id, spec: talent.spec, times: 1 }] });
+    const entrees = applyOps(c, [{ op: 'grantTalent', talent, enPlus: 1 }, PAR_DR], { rng: makeRNG(1), idNeuf: idsDeTest, caster: c, auteurId: 'c', drDOption, sourceSpellId: 'traversee-rapide', lancement: 'x', defaultDurationRounds: 3 });
+    return [effectiveTalents(c).find((t) => t.talentId === talent.id)?.times, entrees.length];
+  };
+  it('chaque tranche s’ajoute au niveau de base du même lancer, sans plafond ; sans tranche, rien ne se pose', () => {
+    expect([pose(0), pose(1), pose(4), pose(14)]).toEqual([[2, 1], [2, 1], [4, 2], [9, 2]]);
+  });
+  it('se lit au Codex', () => expect(humanizeOp(PAR_DR)).toBe('ajoute +1 par 2 DR de Surincantation au niveau de son Talent Bon marcheur (Régions boisées)'));
 });

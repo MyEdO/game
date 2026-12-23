@@ -71,7 +71,7 @@ export function traitGrantedTalents(c: Pick<PorteurDeTalents, 'traits'>, cat: Ca
   for (const tr of c.traits ?? []) {
     for (const op of entreeDe('traits', tr.id, cat)?.passive ?? []) {
       if (op.op !== 'grantTalent') continue;
-      out.push({ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}), ...(op.enPlus ? { enPlus: op.enPlus } : {}) });
+      out.push({ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}), ...(typeof op.enPlus === 'number' ? { enPlus: op.enPlus } : {}) });
     }
   }
   return out;
