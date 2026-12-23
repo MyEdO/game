@@ -26,6 +26,8 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [Crafting](#crafting)
 - [Invent!](#invent)
 - [CUNNING CRAFTS — fabriquer pendant une aventure](#cunning-crafts--fabriquer-pendant-une-aventure)
+- [Making Medicine — préparer un remède](#making-medicine--préparer-un-remède)
+- [Concocting Poison — préparer un poison](#concocting-poison--préparer-un-poison)
 - [Encadrés : CUSTOM GEAR, HARDLY WORKING, DO ME A FAVOUR!](#encadrés--custom-gear-hardly-working-do-me-a-favour)
 
 ---
@@ -488,6 +490,129 @@ Le gain arrive après la perte de l'argent de l'aventure passée (`CRB 048 l.155
 > « Smiths, artisans, and others who make their living by creating things for others can use the *Income* Endeavour (page 199) to reflect their typical business operations. Creating particular items, such as a sword, armour, or wagon, can be handled via the *Crafting* Endeavour (page 198). If there is enough time during an adventure, the GM can allow a character to undertake a *Crafting* Endeavour during play if they wish. » — `CRB 031 l.7`
 
 > « During an adventure, characters may wish to quickly create something they desperately need that they either cannot afford or find. An appropriate Trade Test, with a difficulty set by the complexity of the item being created, is usually sufficient. As most items take time and resources to create, the GM should rule on what is reasonable in a given situation. A skilled character in a well equipped workshop could reasonably create a simple blade with an Average **(+2 SL) Trade (Smith)** Test, while a **Very Hard (-3 SL) Trade (Shipwright)** Test would be required to lash together a small raft just from materials gathered at the river's edge. » — `CRB 031 l.9`
+
+---
+
+## Making Medicine — préparer un remède
+
+### Règle
+
+#### Trouver des herbes › Cueillir
+
+**Test étendu de Savoir (Herbes) (+2 DR)**, un par heure, jusqu'au total de la saison. (CRB 031 l.33)
+
+| Saison | DR à réunir |
+|---|---|
+| Hiver (18 Kaldzeit au 16 Nachhexen) | 20 |
+| Printemps (17 Nachhexen au 17 Sigmarzeit) | 10 |
+| Été (18 Sigmarzeit au 16 Nachgeheim) | 5 |
+| Automne (17 Nachgeheim au 17 Kaldzeit) | 10 |
+
+(CRB 031 l.41-46)
+
+**Les acheter**, dans bien des villages et quelques villes : 5 sous par DR qu'il aurait fallu. (CRB 031 l.35)
+
+#### Préparer un remède › À l'herbe ou à l'alambic
+
+**Un remède soulage un Symptôme**, que tu choisis avant de le préparer. (CRB 031 l.50, CRB 031 l.54)
+
+- **À base d'herbes** : Test de Métier (Herboriste), environ 15 minutes, 1 dose. Se garde un mois. (CRB 031 l.50)
+- **D'apothicaire** : Test de Métier (Apothicaire), 1 dose par DR et au moins 1 si tu réussis. Se garde un an. Les ingrédients s'achètent, au prix du tableau. Ils ne se cueillent pas. (CRB 031 l.37, CRB 031 l.54)
+
+| Symptôme | Prix | Apothicaire | Herboriste |
+|---|---|---|---|
+| Malaise, Nausée, Démangeaisons, Infection | 5/– | +2 DR | +2 DR |
+| Toux et éternuements, Fièvre, Flux | 10/– | +0 DR | −1 DR |
+| Toxine, Bubons, Convulsions, Gangrène | 1 CO | −1 DR | −2 DR |
+
+(CRB 031 l.60-64)
+
+**En vendre sans licence de guilde** peut coûter une amende, ou des coups. (CRB 031 l.56)
+
+#### Préparer un remède › Ce qu'il vaut
+
+Le DR de ton Test de Métier dit ce que fait le remède. (CRB 031 l.72)
+
+| DR | Résultat |
+|---|---|
+| +6 ou plus, ou Critique | Le Symptôme disparaît pendant autant de jours que le Bonus d'Endurance |
+| +1 à +5 | Le Symptôme disparaît pendant 24 heures |
+| +0 | Pareil, avec un effet gênant : hoquet, langue verte |
+| −0 | Inutile. Si le malade rate un Test de Calme (+2 DR), il y croit et oublie le Symptôme 2d10 heures |
+| −1 à −5 | Aucun effet |
+| −6 ou moins, ou Maladresse | Aucun effet, et le malade fait un Test contre la Courante Galopante |
+
+(CRB 031 l.76-83)
+
+### Preuves
+
+> « You can find appropriate herbs out in the wild if you pass an **Extended Average (+2 SL) Lore (Herbs)** Test. Each Test represents an hour of searching and the required SL on the Test depends on the time of year. » — `CRB 031 l.33`
+
+> « In many villages and a few towns, you may buy herbal ingredients at a rate of 5 pennies for each SL that would have been required to find them yourself. » — `CRB 031 l.35`
+
+> « Unlike creating a herbal remedy, the ingredients for alchemical preparations are produced through painstaking processes and must be purchased rather than found. The typical costs for a given treatment are provided on the Remedy Creation Difficulty table. » — `CRB 031 l.37`
+
+> « Make a Trade (Herbalist) Test to create 1 dose of a herbal remedy. The difficulty depends on the symptoms of the disease to be treated. This takes around 15 minutes. Each dose remains effective for a month. » — `CRB 031 l.50`
+
+> « Make a Trade (Apothecary) Test, with the difficulty determined by the symptoms to be treated. A successful Test produces one dose per SL, to a minimum of one. Doses remain effective for a year. » — `CRB 031 l.54`
+
+> « Selling any such cures without the proper guild license can carry stiff penalties, varying from fines to beatings, depending on the disposition of local guilds and practitioners. » — `CRB 031 l.56`
+
+Tables : LOCATING HERBS FOR REMEDIES `CRB 031 l.39-46`, REMEDY CREATION DIFFICULTY `CRB 031 l.58-64`, REMEDY EFFECTIVENESS `CRB 031 l.74-83`.
+
+---
+
+## Concocting Poison — préparer un poison
+
+### Règle
+
+#### Préparer un poison › Le Test
+
+1. **Réunis les ingrédients**, comme pour un remède : Savoir (Herbes), Savoir (Chimie) ou Ragot, selon la source du poison. Le lotus noir ne peut que s'acheter. (CRB 031 l.70, CRB 031 l.90-91)
+2. **Fais un Test de Métier (Empoisonneur)**, à la Difficulté du Test qui résiste à ce poison. (CRB 031 l.70)
+3. **Réussi** : 1 dose d'un poison d'herbes, ou ton Bonus de Dextérité en doses d'un poison de chimiste. (CRB 031 l.70)
+4. **Raté** : les ingrédients sont perdus. (CRB 031 l.70)
+
+#### Les poisons › Sur une arme
+
+- **Lotus noir (sève)**, dès 1 Blessure subie : Test de Résistance (−1 DR), ou 2 États *Empoisonné*, et 1 de plus par DR d'échec. (CRB 031 l.91)
+- **Crachat d'araignée** (Chimie), dès 1 Blessure subie : Test de Résistance (+0 DR), ou 1 État *Empoisonné*. (CRB 031 l.97)
+
+#### Les poisons › Dans un verre ou un plat
+
+- **Racine-vipère** (Herbes) : Test de Résistance (+0 DR), ou, pendant autant d'heures que les DR d'échec, tu es ivre mort, avec 1 État *Sonné* par DR d'échec. (CRB 031 l.89)
+- **Dent-de-démon** (Herbes) : Test de Résistance (−2 DR), ou Convulsions et Fièvre pendant 2d10 heures. (CRB 031 l.92)
+- **Bile de nain** (Herbes) : Test de Résistance (+0 DR), ou Malaise et Nausée pendant 2d10 heures. (CRB 031 l.93)
+- **Poison à rats** (Chimie) : Test de Résistance (−1 DR), ou *Souillé* et 2 États *Empoisonné*. (CRB 031 l.95)
+- **Schlafenkraut** (Herbes) : Test de Résistance (−1 DR), ou 1 État *Exténué*, et 1 de plus par DR d'échec. Au-delà de ton Bonus d'Endurance, tu t'endors profondément. (CRB 031 l.96)
+- **Mystracine** (Herbes) : Test de Résistance (+6 DR). Pendant 2d10 heures, 1 État *Aveuglé* et +2 DR aux Tests de Psychologie. Sur une Maladresse, tu es plutôt ivre mort, avec 2 États *Aveuglé* et 2 États *Assourdi*. (CRB 031 l.98)
+
+#### Les poisons › Dans l'air ou sur la peau
+
+- **Lotus noir (feuilles)**, respiré : Test de Résistance (−1 DR), ou 2 États *Sonné*, et 1 de plus par DR d'échec. (CRB 031 l.90)
+- **Juck** (Herbes), sur la peau : Test de Résistance (+2 DR), ou Démangeaisons pendant 40 minutes, plus 10 par DR d'échec. (CRB 031 l.94)
+
+#### Les poisons › Ivre mort
+
+| 1d10 | Ce qui t'arrive |
+|---|---|
+| 1–2 | +2 DR pour résister à la Peur |
+| 3–4 | Tu oublies toutes tes Animosités |
+| 5–6 | À ton Tour, tu bouges ou tu agis, pas les deux |
+| 7–8 | Animosité envers tout le monde |
+| 9–10 | Tu te réveilles le lendemain sans souvenir. Test de Résistance à l'alcool, ou 1 État *Empoisonné* en plus |
+
+(CRB 028 l.218-224)
+
+### Preuves
+
+> « There is a massive variety of venoms, toxins, sedatives, irritants, and other poisons that can be concocted from chemicals, derived from plants, or extracted from animals. The **Selection of Poisons** presents some of the more common varieties. » — `CRB 031 l.68`
+
+> « Concocting a poison is similar to concocting a remedy, involving the same Lore Skills (or Gossip) to find ingredients (marked in the Source column), ingredient costs, and creation time based on the ingredients. A Simple Trade (Poisoner) Test makes 1 dose of herbal poison or Dexterity Bonus doses of alchemical poison; the Difficulty is the same as the Test to resist it. Failure wastes the ingredients. » — `CRB 031 l.70`
+
+> « When you make the Trade Test, refer to the following table for the results. » — `CRB 031 l.72`
+
+Table SELECTION OF POISONS : `CRB 031 l.85-98`.
 
 ---
 

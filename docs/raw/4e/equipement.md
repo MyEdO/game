@@ -21,6 +21,11 @@
 - [Qualités d'objet — Atouts et Défauts → voir economie.md](#qualités-dobjet--atouts-et-défauts-renvoi)
 - [Drogues et poisons](#drogues-et-poisons)
 - [Herbes et potions](#herbes-et-potions)
+- [Préparer une potion ou un onguent — ZI 13](#préparer-une-potion-ou-un-onguent--zi-13)
+- [Antidotes — ZI 13](#antidotes--zi-13)
+- [Concoctions de monstre — ZI 13](#concoctions-de-monstre--zi-13)
+- [Breuvage, skataplasme et maletabac — LRCC 10, 21](#breuvage-skataplasme-et-maletabac--lrcc-10-21)
+- [Dépecer un monstre et vendre les morceaux — ZI 13](#dépecer-un-monstre-et-vendre-les-morceaux--zi-13)
 - [Prothèses](#prothèses)
 - [Outils et nécessaires à effet mécanique](#outils-et-nécessaires-à-effet-mécanique)
 - [Possessions diverses à effet](#possessions-diverses-à-effet)
@@ -139,6 +144,71 @@ L'effet Encombrement des Atouts/Défauts est intégré ci-dessus (§ Objets port
 ## Drogues et poisons
 
 **Source : LDB 71 l.5-35**
+
+### Règle
+
+#### Les poisons › Prix d'une dose
+
+| Poison | Prix | Disponibilité |
+|---|---|---|
+| Brise-cœur | 40 CO | Exotique |
+| Lotus noir | 20 CO | Exotique |
+
+(LDB 71 l.11, LDB 71 l.14)
+
+| Poison | Prix | Disponibilité |
+|---|---|---|
+| Baiser de la vouivre | 12 CO | Exotique |
+| Boursoufleur | 3 CO | Rare |
+| Long sommeil | 3 CO | Rare |
+| Sibilance | 1 CO 10/– | Rare |
+
+(ZI 13 l.725-729)
+
+**En avoir n'est pas illégal**, mais on te demandera pourquoi. (LDB 71 l.5)
+
+#### Les poisons › Sur une arme
+
+- **Lotus noir** : dès 1 Blessure subie, 2 États *Empoisonné*. On les combat par un Test de Résistance Complexe (−10). (LDB 71 l.31)
+- **Baiser de la vouivre** : une blessure force un Test de Résistance, ou 5 Blessures de plus, sans compter l'Endurance ni l'armure. L'arme doit servir dans les 2 + 1d10 Rounds. Onguent, avec un dard de vouivre (2 Enc). (ZI 13 l.472, ZI 13 l.474, ZI 13 l.476)
+- **Boursoufleur** : dès 1 Blessure, 1d10 Blessures de plus, sans Test. L'arme doit servir dans l'heure, et garde des taches vertes, souvent pour toujours. Onguent, potion ou cru, avec une glande d'arachnarok (1 Enc). (ZI 13 l.480, ZI 13 l.482, ZI 13 l.486, ZI 13 l.488)
+
+#### Les poisons › Dans un verre ou un plat
+
+- **Brise-cœur** : 4 États *Empoisonné*. On les combat par un Test de Résistance Complexe (−10). Ni odeur ni couleur. (LDB 71 l.22)
+- **Boursoufleur** : Test de Résistance Difficile (−20), ou une Blessure Critique au corps. (ZI 13 l.488)
+- **Long sommeil** : Test de Résistance Difficile (−20). Raté, la victime se sent juste un peu fatiguée. Quand elle s'endort, second Test Difficile (−20), ou elle ne se réveille jamais. Avant qu'elle dorme, un antidote puissant ou un sort peut la sauver. Potion, avec une glande de mangeuse d'hommes de la Drakwald (1 Enc). (ZI 13 l.492, ZI 13 l.494, ZI 13 l.496, ZI 13 l.505)
+- **Le repérer** dans un plat : −40 aux Tests. (ZI 13 l.496)
+- **Sibilance** : pendant 6 heures, tout effort donne 1 État *Exténué*, ou 2 s'il en donnait déjà un. À la fin de chaque heure, un Test de Résistance Intermédiaire (+0) y met fin, mais les *Exténué* restent jusqu'au repos. Potion, avec un foie de rhinox (1 Enc). (ZI 13 l.509, ZI 13 l.511, ZI 13 l.513, ZI 13 l.515)
+
+#### Les drogues › Prix d'une drogue
+
+| Drogue | Prix | Disponibilité |
+|---|---|---|
+| Bave | 1 CO 5/– | Rare |
+| Bonnet de fou | 5 CO | Exotique |
+| Délice de Ranald | 18/– | Limitée |
+| Fleur de lune | 5 CO | Limitée |
+| Mystracine | 4/– | Rare |
+| Racine de mandragore | 1 CO | Rare |
+
+(LDB 71 l.9-16)
+
+**Légales presque partout** dans l'Empire, mais mal vues du culte de Sigmar. (LDB 71 l.5)
+
+#### Les drogues › Ce qu'elles font
+
+- **Bave** : Test de Résistance Très difficile (−30), ou tu te perds 1d10 minutes dans la vision de ton désir le plus profond. (LDB 71 l.18)
+- **Bonnet de fou** : +10 de Force, +4 Blessures et le Talent *Frénésie*, tant que tu mâches et 2d10 minutes de plus. À la fin, tu perds 1d10 Blessures. Qui n'est pas peau-verte fait aussi un Test de Résistance Intermédiaire (+0), ou attrape une Infection Mineure. (LDB 71 l.20)
+- **Délice de Ranald** : +1 de Mouvement, +10 de Force, d'Endurance, d'Agilité et de Capacité de Combat pendant 3 heures. Ensuite, −2 de Mouvement et −20 aux mêmes. Durée : un jour. (LDB 71 l.24)
+- **Fleur de lune**, vapeurs : Test de Force Mentale Très difficile (−30). Raté, *Inconscient*. Réussi, +20 aux Tests de Calme et 1 État *Exténué*. Durée : 1d10 + 5 heures. (LDB 71 l.26, LDB 71 l.29)
+- **Fleur de lune, pour un elfe** : +30 aux Tests contre la Peste Noire. (LDB 71 l.26)
+- **Mystracine** : +10 aux Tests d'Endurance et de Force Mentale, −10 aux Tests d'Agilité, d'Initiative et d'Intelligence, tant que tu mâches et 1d10 × 10 minutes de plus. (LDB 71 l.33)
+- **Racine de mandragore** : à chaque Round, Test de Force Mentale pour agir ou bouger, l'un ou l'autre. Mouvement réduit de moitié, +20 aux Tests de Calme, tant que tu mâches et 1d10 × 10 minutes de plus. (LDB 71 l.35)
+- **Mystracine, pour lire l'avenir** : un Test d'Intelligence Difficile (−20) remplace un Test d'Augure. (VDM 03 l.579)
+- **Amanite mauve** : au bout de 1d10 Rounds, le même Test que pour la mystracine. Qui succombe a des visions du passé et du futur. (EERC 033 l.15)
+
+### Preuves
 
 > LDB 71 l.5 : « Les drogues récréatives, bien qu'elles ne soient pas illégales dans la majeure
 > partie de l'Empire, sont fréquemment associées aux rituels douteux et au Culte de Sigmar. »
@@ -259,6 +329,59 @@ mais gagne 1 État *Exténué*.
 
 **Source : LDB 72 l.3-32**
 
+### Règle
+
+#### Trouver des herbes › Cueillir
+
+1. **Compte environ 2 heures.** (LDB 09 l.560)
+2. **Fais un Test de Savoir (Herbes)**, selon la Disponibilité de l'herbe : (LDB 09 l.565)
+
+| Disponibilité | Difficulté |
+|---|---|
+| Commune | +0 |
+| Limitée | −10 |
+| Rare | −20 |
+| Exotique | −30 |
+
+(LDB 09 l.565)
+
+3. **Réussi** : 1 dose de l'herbe cherchée, et 1 de plus par DR. (LDB 09 l.565)
+
+#### Préparer une herbe › Compétence et outils
+
+- **Un cataplasme**, ou tout principe médicinal tiré d'une plante : il faut en général des outils de profession (Herboriste). (LDB 72 l.5)
+- **Une potion** : Métier (Apothicaire). (LDB 72 l.5)
+
+#### Remèdes en vente › Prix d'une dose
+
+| Remède | Prix | Disponibilité |
+|---|---|---|
+| Belladone | 3 CO | Rare |
+| Cataplasme de guérison | 12/– | Commune |
+| Faxtoryll | 15/– | Exotique |
+| Potion de guérison | 10/– | Limitée |
+| Potion de vitalité | 18/– | Limitée |
+| Racine de terre | 5 CO | Limitée |
+| Soude commune | 12/– | Commune |
+| Tonique digestif | 3/– | Commune |
+
+(LDB 72 l.9-16)
+
+**Aucun ne pèse** : Encombrement 0. (LDB 72 l.9-16)
+
+#### Remèdes en vente › Ce qu'ils font
+
+- **Belladone** : Test de Résistance, ou profond sommeil au bout de 2 à 3 heures, pour 1d10 + 4 heures. 1 dose par personne. (LDB 72 l.18)
+- **Cataplasme de guérison** : une Blessure Critique soignée avec lui ne donne pas d'Infection Mineure. (LDB 72 l.20)
+- **Faxtoryll** : posé sur la plaie, retire tous les États *Hémorragique*, sans Test de Guérison. 1 dose par Blessure Critique. (LDB 72 l.22)
+- **Potion de guérison** : si tu as plus de 0 Blessure, récupère ton Bonus d'Endurance en Blessures. 1 dose par rencontre. (LDB 72 l.24)
+- **Potion de vitalité** : retire tous les États *Exténué*. (LDB 72 l.26)
+- **Racine de terre** : annule les effets des bubons de la Peste Noire, sauf l'odeur, et donne +10 aux Tests liés à la maladie. 1 dose par jour. (LDB 72 l.28)
+- **Soude commune** : écrasée sous le nez, retire 1 État *Sonné*. 1 dose par rencontre. (LDB 72 l.30)
+- **Tonique digestif** : +20 aux Tests pour se remettre d'un mal de ventre, comme la Courante Galopante ou le Flux Sanglant. (LDB 72 l.32)
+
+### Preuves
+
 > LDB 72 l.5 : « Les herbes médicinales peuvent être achetées ou cueillies dans la nature (voir
 > Trouver de la nourriture et des herbes page 131). Une préparation avec des Outils de profession
 > (Herboriste) est en général nécessaire pour extraire les principes médicinaux des plantes et
@@ -330,6 +453,416 @@ Branche écrasée maintenue sous le nez.
 
 #### Tonique digestif (3/–, Commune)
 - Effet : +20 aux Tests pour se remettre de maux d'estomac (Courante galopante, Flux sanglant — LDB 20).
+
+---
+
+## Préparer une potion ou un onguent — ZI 13
+
+### Règle
+
+#### Préparer une potion ou un onguent › Qui sait le faire
+
+- **Une potion** : Métier (Alchimiste), ou Métier (Apothicaire) à −20. (ZI 13 l.447)
+- **Un onguent** : Métier (Alchimiste), ou Métier (Herboriste) à −20. (ZI 13 l.457)
+- **Une préparation crue** : aucune Compétence, si tu sais quel morceau avaler. Métier (Cuisinier) ou Métier (Empoisonneur) en cache le goût. (ZI 13 l.461)
+- **Pour un poison** : Métier (Empoisonneur) sert à l'appliquer, le doser et en cacher le goût. Métier (Alchimiste ou Apothicaire) ne sert qu'à le créer. (ZI 13 l.468)
+
+#### Préparer une potion ou un onguent › Combien de temps ça se garde
+
+| Composants | Potion | Onguent | Crue |
+|---|---|---|---|
+| Frais | 1 an, en fiole fermée | 1 mois | 1 ou 2 jours |
+| Conservés | 6 mois | 1 mois | Impossible |
+| Faisandés | 1 mois | 1 semaine | Impossible |
+| Pourris | Souvent inutilisables | Inutilisables | Impossible |
+
+(ZI 13 l.447, ZI 13 l.453, ZI 13 l.461)
+
+#### Préparer une potion ou un onguent › Enduire une arme
+
+- **Une dose** couvre une arme, ou trois flèches ou carreaux. (ZI 13 l.455)
+- **Au calme** : pas de Test, en général. (ZI 13 l.455)
+- **En combat**, sur une arme qui tranche ou qui perce : une Action et un Test de Corps à corps Intermédiaire (+0). À −5 DR ou pire, tu te blesses et tu subis toi-même l'onguent. (ZI 13 l.455)
+
+### Preuves
+
+> « Les potions sont généralement préparées avec la Compétence Métier (Alchimiste), ou avec la Compétence Métier (Apothicaire) avec une pénalité de -20. Une potion préparée dans les règles de l'art et avec des composants Frais peut être conservée pendant un an dans une fiole ou une bouteille hermétiquement fermée. Les potions créées avec des composants Conservés tiennent six mois, tandis que celles réalisées avec des composants Faisandés ne seront bonnes qu'un mois. Les composants Pourris sont souvent inutilisables pour la préparation de potions. » — `ZI 13 l.447`
+
+> « Les onguents préparés avec des composants Frais ou Conservés peuvent être gardés pendant un mois avant de perdre leurs effets, ou de devenir toxiques. Ceux réalisés avec des composants Faisandés tiennent une semaine, alors que les composants Pourris sont inutilisables. » — `ZI 13 l.453`
+
+> « Les onguents peuvent être appliqués directement sur une plaie ou bien étalés sur une arme ou une armure, selon leur effet. L'application d'un onguent sur une arme ne nécessite généralement pas de Test. Cependant, pour étaler un onguent sur une arme tranchante ou perçante en une Action pendant un combat, un Personnage doit réussir un Test de **Corps à corps Intermédiaire (+0)**. En cas d'échec de -5 DR ou plus, l'aventurier s'est blessé pendant la procédure et a été exposé à l'onguent, comme s'il avait été touché par une arme recouverte de cette substance. Un onguent permet d'enduire une arme ou trois carreaux ou flèches. » — `ZI 13 l.455`
+
+> « La préparation d'onguents exige la Compétence Métier (Alchimiste), mais les Personnages qui possèdent la Compétence Métier (Herboriste) peuvent s'y essayer avec une pénalité de -20. » — `ZI 13 l.457`
+
+> « Leur nom ne laisse pas de place à l'imagination : les préparations crues doivent être mâchées, avalées, bues ou ingérées telles quelles pour qu'elles fassent effet. Il arrive que certaines personnes cuisinent de tels composants, mais cela ne sert qu'à en améliorer le goût ou en faciliter l'ingestion. Les préparations crues exigent des composants Frais. Elles se conservent rarement plus d'un jour ou deux avant de devenir inutilisables, même en cas de cuisson. Aucune Compétence particulière n'est requise pour créer ou consommer une préparation crue, si ce n'est la connaissance des parties de l'animal qu'il faut ingérer. Les Compétences Métier (Cuisinier) et Métier (Empoisonneur) permettent à un Personnage de dissimuler le goût parfois désagréable des composants, que ce soit pour de bonnes ou de mauvaises raisons. » — `ZI 13 l.461`
+
+> « La plupart des poisons sont créés à partir de composants végétaux, mais certains nécessitent le venin de différentes créatures. L'effort supplémentaire requis pour prélever de tels composants est parfois justifié, car les antidotes pour ces poisons sont tout aussi difficiles à préparer. La Compétence Métier (Empoisonneur) est utilisée pour appliquer ces poisons, déterminer la dose requise, en dissimuler le goût et ainsi de suite. La Compétence Métier (Alchimiste ou Apothicaire) peut également servir, mais uniquement pour la création de poisons. » — `ZI 13 l.468`
+
+---
+
+## Antidotes — ZI 13
+
+### Règle
+
+#### Soigner un empoisonné › Les antidotes
+
+| Antidote | Prix | Disponibilité | Composant |
+|---|---|---|---|
+| Potion à deux têtes | 4 CO 10/– | Exotique | Sang d'amphisbaena (1 Enc) |
+| Solvant à bézoard | 10/– | Limitée | Estomac de chèvre (1 Enc) |
+
+(ZI 13 l.523, ZI 13 l.543, ZI 13 l.731, ZI 13 l.733)
+
+- **Potion à deux têtes** (potion, onguent ou crue) : +40 pour résister à n'importe quel poison. (ZI 13 l.523, ZI 13 l.527)
+- **Solvant à bézoard** (potion) : verses-y une goutte d'un poison, et il devient l'antidote de ce poison. Il faut exactement la même préparation, pas une autre de la même recette. Une fois fait, il ne sert contre aucun autre. (ZI 13 l.541, ZI 13 l.548, ZI 13 l.550)
+- **Contre une morsure**, le venin de la bête qui a mordu suffit. (ZI 13 l.550)
+
+#### Soigner un empoisonné › Prévenir
+
+**Protection du cerf** (potion, 3 CO, Rare) : bue avant, elle immunise une heure contre tout poison. Bue après, elle ne fait rien. (ZI 13 l.682, ZI 13 l.686, ZI 13 l.747)
+
+### Preuves
+
+> « Une préparation de sang d'amphisbaena confère un bonus de +40 pour résister aux effets de n'importe quel poison. » — `ZI 13 l.527`
+
+> « Le solvant à bézoard est un mélange d'alcool et d'autres liquides conservés dans un estomac de chèvre pendant une nuit, avant d'être introduit dans une potion. Il n'est d'aucune utilité en l'état, mais il suffit d'y verser une goutte de n'importe quel poison pour en faire un antidote à cette substance. Cette capacité est bien entendu très pratique, mais elle est limitée par sa spécificité. En effet, l'antidote n'est efficace que si une goutte du poison particulier à traiter est utilisée. Les poisons similaires, même des mixtures fraîchement préparées avec les mêmes ingrédients, ne fonctionneront pas. Il faut prendre exactement le même poison issu de la même préparation. » — `ZI 13 l.548`
+
+> « Cela ne pose pas de problème lorsqu'il s'agit de traiter la morsure d'un animal venimeux, car il est souvent possible de capturer la créature concernée et d'en extraire le venin. Cependant, il est plus difficile de soigner les empoisonnements criminels, car le coupable ne conserve généralement pas de preuves aussi flagrantes qu'un échantillon du poison utilisé. Quand une goutte du poison ciblé est ajoutée à une potion de solvant à bézoard, celle-ci ne doit pas être utilisée pour en traiter un autre. L'incorporation d'autres substances toxiques ne fait que rendre le mélange légèrement néfaste. » — `ZI 13 l.550`
+
+> « Cette potion, préparée à partir des organes d'un grand cerf, est souvent considérée, à tort, comme un antidote universel. Pourtant, la protection du cerf n'est d'aucune utilité pour le traitement de poisons qui ont déjà été ingérés. Au contraire, elle prend effet lorsqu'elle est bue avant toute exposition à un poison d'origine naturelle ou surnaturelle. Pendant une heure après avoir consommé cette préparation, l'utilisateur est immunisé contre tous les États *Empoisonné*, ainsi que contre tout autre effet d'un poison. » — `ZI 13 l.686`
+
+Prix : `ZI 13 l.730-733`.
+
+---
+
+## Concoctions de monstre — ZI 13
+
+### Règle
+
+#### Les concoctions › Prix et composants
+
+| Concoction | Prix | Formes | Composant |
+|---|---|---|---|
+| Acide de troll | 3 CO | Potion, crue | Bile de troll (1 Enc) |
+| Bouclier de la forge | 18 CO | Onguent | Bave de gueule d'effroi (1 Enc) |
+| Camouflarbre | 3 CO | Onguent | Chair de sangsue caméléon (2 Enc) |
+| Dernier souffle | 15 CO | Potion | Os de revenant (1 Enc) |
+| Esprit clair | 3 CO | Potion | Sang de cornu (1 Enc) |
+| Feu de Carroburg | 1 CO 10/– | Potion | Gelée d'amibe (2 Enc) |
+| Feu liquide | 6 CO | Potion | Sang de grand taurus (1 Enc) |
+| Fléau de la sorcière | 36 CO | Potion | Dent de gueule d'effroi (2 Enc) |
+| Furie du preyton | 9 CO | Potion, onguent, crue | Bile de preyton (1 Enc) |
+| Liqueur de serpent du prophète | 4 CO 10/– | Potion, onguent, crue | Venin d'amphisbaena (1 Enc) |
+| Malveillance | 27 CO | Potion | Sang de chimère (1 Enc) |
+| Poudre de veine | 1 CO | Potion, onguent | Serre de noctecorbe (1 Enc) |
+| Protection du cerf | 3 CO | Potion | Rein ou foie de grand cerf (1 Enc) |
+| Razorflamme | 1 CO 10/– | Potion, onguent | Bile de razorgor (1 Enc) |
+| Remède de Lurek | 1 CO | Potion | Sang de rhinox ou de loup (1 Enc) |
+| Sang-douleur | 1 CO | Potion, crue | Bile de squig (1 Enc) |
+| Sang de la mer | 18 CO | Potion | Sang de wyrm des mers (1 Enc) |
+
+(ZI 13 l.558-719, ZI 13 l.732-750)
+
+**Disponibilité** : Rare. Le remède de Lurek est Limité, le dernier souffle Exotique. (ZI 13 l.732-750)
+
+#### Les concoctions › Attaquer
+
+- **Acide de troll** : perce 8 points d'Encombrement d'équipement, et inflige +9 Dégâts. Jeté comme arme de fortune : Atout *Perforante*, Défaut *Dangereuse*. (ZI 13 l.562)
+- **Feu de Carroburg** : tu gagnes une fois le Trait *Souffle (Feu)*, à 10 Dégâts, sans dépenser d'Avantage. Aussitôt après, Test de Résistance Difficile (−20), ou 1 État *En flammes*. (ZI 13 l.620)
+- **Feu liquide** : brûle sur n'importe quoi, même un marais. Jeté, il compte comme une bombe incendiaire, et ses États *En flammes* ne peuvent pas s'éteindre pendant 3 Rounds. (ZI 13 l.630)
+- **Razorflamme**, dans une bombe incendiaire : ses flammes comptent comme une attaque Magique. (ZI 13 l.698)
+- **Razorflamme**, sur une arme qu'on enflamme : pendant 1d10 Rounds, 1 État *En flammes* à chaque coup, et l'Atout *Magique*. En être pris avec peut valoir le bûcher. (ZI 13 l.700, ZI 13 l.702)
+- **Malveillance** : Test de Résistance Complexe (−10). Réussi, tu as le Trait *Sang corrosif* pendant 3 Rounds plus ton DR : une créature *Bestiale* qui s'y brûle en te mordant ne te mord plus du combat. Raté, 2 États *Empoisonné*. (ZI 13 l.663)
+
+#### Les concoctions › Tenir au combat
+
+- **Furie du preyton** : *Frénésie* pendant 1d10 Rounds, que rien ne calme avant. (ZI 13 l.649)
+- **Sang-douleur** : pendant une heure, le Trait *Insensible à la douleur*, et la plupart des effets des Blessures Critiques ne comptent plus, sauf une amputation. Tu peux quand même en mourir, et tout revient ensuite. (ZI 13 l.708, ZI 13 l.710)
+- **Bouclier de la forge**, sur le corps et l'équipement : pendant une heure, 4 PA contre tout feu, même magique, pas d'État *En flammes*, mais −20 d'Agilité et d'Initiative. S'enlève à l'alcool. (ZI 13 l.572, ZI 13 l.575)
+- **Fléau de la sorcière** : pendant une heure, le Trait *Résistance à la Magie 3* : 3 DR de moins à tout sort qui te touche. (ZI 13 l.641)
+- **Le fléau en plusieurs doses** : chacune ajoute 1 à l'Indice et une heure. Pour chaque dose après la première, Test de Résistance Intermédiaire (+0), ou, pendant 10 Rounds, 1 État *Empoisonné* par Round pour toi et pour qui te touche à main nue. (ZI 13 l.643)
+
+#### Les concoctions › Soigner
+
+- **Poudre de veine**, onguent : retire tous les États *Hémorragique*, sans Test de Guérison. (ZI 13 l.671)
+- **Poudre de veine**, potion : pendant une heure, retire 1 État *Hémorragique* à la fin de chacun de tes Rounds. Un vampire qui te mord n'en tire aucune Blessure. (ZI 13 l.673, ZI 13 l.677)
+- **Une seconde dose de poudre de veine** pendant la première : Test de Résistance Intermédiaire (+0), ou 1d10 Blessures perdues et 1 État *Exténué*. (ZI 13 l.675)
+- **Sang de la mer** : 3 États *Empoisonné* sans Test pour les éviter, ton Bonus d'Endurance en Blessures rendues, et le Trait *Régénération* tant qu'il te reste un *Empoisonné*. (ZI 13 l.719)
+- **Remède de Lurek** : dans la minute, efface les malus de l'alcool et l'État *Ivre*. Ensuite, 1 État *Exténué* pendant 10 heures moins ton Bonus d'Endurance, que seuls le temps et le repos retirent. (ZI 13 l.537)
+- **Protection du cerf**, bue avant : une heure sans craindre aucun poison. (ZI 13 l.686)
+
+#### Les concoctions › Savoir et se cacher
+
+- **Camouflarbre**, sur tout le corps : +40 aux Tests de Discrétion contre la vue. Sur le visage et les mains : +10, pour un quart de dose. L'odeur, elle, se sent. (ZI 13 l.583, ZI 13 l.587)
+- **Dernier souffle**, dans la gorge d'un mort de moins d'un jour : pose-lui trois questions. Il peut se taire, pas mentir. À la quatrième, il devient une chose du Bois mort et attaque tout le monde. (ZI 13 l.595)
+- **Esprit clair** : le Trait *À sang-froid*, et tu peux inverser un Test raté de Force Mentale. Mais un État *Surpris* ne part pas dès la première occasion. (ZI 13 l.606)
+- **Liqueur de serpent du prophète** : des visions, au choix du MJ, et un Test de Résistance à l'alcool. Réussi : dans l'heure, un point de Chance inverse les dés de n'importe quel Test raté. (ZI 13 l.655)
+
+### Preuves
+
+> « Dans la minute qui suit l'ingestion, les pénalités de Caractéristique dues à des Tests de **Résistance à l'alcool** échoués ou à l'État *Ivre,* ainsi que décrit dans **WFJDR** p. 129. Le buveur subit alors un État *Exténué* pendant un nombre d'heures égal à 10 moins son Bonus d'Endurance. Cette pénalité ne pourra disparaître qu'avec du temps et du repos. » — `ZI 13 l.537`
+
+> « Les sécrétions particulièrement caustiques du système digestif d'un troll sont souvent transportées et vendues dans des fioles prévues à cet effet. L'acide de troll est prisé des alchimistes, des sorciers, des forgerons pour la gravure et des ingénieurs pour la découpe de précision dans des endroits difficiles à atteindre. Extrêmement durable, il doit être manipulé avec précaution, sous peine d'y laisser quelques doigts. Une seule flasque suffit pour traverser 8 points d'Encombrement d'Équipement et inflige +9 Dégâts de base. Si l'acide de troll est utilisé comme une arme de fortune, il possède l'Atout Perforante et le Défaut Dangereuse. » — `ZI 13 l.562`
+
+> « Cette substance gélatineuse, dérivée de la bave de gueule d'effroi, est parfois utilisée par les nains quand ils doivent manipuler des matériaux particulièrement chauds ou bien s'occuper d'un dragon. En effet, il suffit de recouvrir son équipement et son propre corps avec cet onguent pour se préserver temporairement des effets néfastes du feu. Un flacon de bouclier de la forge confère 4 PA contre les Dégâts de feu de toutes sortes, y compris ceux d'origine magique, et immunise contre l'État *En flammes*. En revanche, l'utilisateur subit aussi une pénalité de -20 à l'Agilité et l'Initiative, car il doit veiller constamment à ne pas perdre l'équilibre à cause du produit » — `ZI 13 l.572`
+
+> « glissant dont il est recouvert. Le contenu d'un flacon agit pendant une heure, mais il peut être éliminé avant ce délai en frottant avec de l'alcool. » — `ZI 13 l.575`
+
+> « Le camouflarbre est parfois préparé et utilisé par les elfes sylvains, quand même leur fameuse habilité à arpenter leurs forêts discrètement ne suffit plus à les dissimuler aux proies aux aguets. Étalé sur n'importe quelle surface, il prend lentement l'aspect de son environnement, afin de permettre à son utilisateur de mieux se fondre dans le paysage. Cette substance se distingue toutefois par son odeur nauséabonde. Elle est donc réservée à la traque de créatures à l'odorat peu développé, comme des intrus humains rôdant dans les bois. » — `ZI 13 l.583`
+
+> « Quand un individu se recouvre entièrement de camouflarbre, il bénéficie d'un bonus de +40 pour tous les Tests de **Discrétion** basés sur la vue. Une utilisation plus modeste, par exemple en se limitant au visage et aux mains, confère un bonus de +10 et ne consomme qu'un quart de dose. » — `ZI 13 l.587`
+
+> « Si on déverse cette potion dans la gorge d'un cadavre frais de moins d'un jour, elle permet de le ramener brièvement à la vie. Il peut à peine bouger et s'exprime dans un chuchotement funeste presque inaudible. Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*. Malheureusement, cette concoction alchimique est instable. Si on ne pose que trois questions à la créature, elle retrouve le repos éternel après quelques minutes. Cependant, si on lui en pose une quatrième, le cadavre se transforme en une chose du Bois mort et s'attaque à toutes les personnes présentes. » — `ZI 13 l.595`
+
+> « Après avoir ingéré cette potion, le consommateur gagne le Trait de créature À sang-froid et peut inverser les Tests échoués basés sur la Force Mentale. S'il reçoit un État *Surpris*, ce dernier n'est pas perdu lors de la première occasion (en général, à la fin du Round ou si la victime est attaquée). » — `ZI 13 l.606`
+
+> « Après avoir bu cette potion, l'utilisateur gagne le Trait de créature Souffle +10 (Feu) (**WFJDR**, p. 341). Il peut activer ce Trait une fois sans dépenser d'Avantage, et les effets de la boisson se dissipent ensuite. Immédiatement après avoir craché du feu, l'utilisateur doit faire un Test de **Résistance Difficile (-20)**. S'il échoue, il subit un État *En flammes*. » — `ZI 13 l.620`
+
+> « Le sang de grand taurus traité par un procédé alchimique est mis en bouteille dans de petites fioles hermétiquement fermées. Lorsqu'il est déversé, il prend feu et brûle pendant un certain temps sur *n'importe quelle surface*, même un sol gelé ou un marais, mais il finira par s'éteindre en l'absence de combustible. Ce liquide est généralement trop rare et précieux pour être utilisé comme une arme, mais si c'est le cas, il est considéré comme une bombe incendiaire (**WFJDR**, p. 295). Cependant, les États *En flammes* dus à cette attaque *ne peuvent pas* être annulés pendant 3 Rounds, même si la cible est complètement plongée dans l'eau. » — `ZI 13 l.630`
+
+> « C'est cette particularité qui permet aux alchimistes de créer la potion du nom de fléau de la sorcière. Préparée à partir de dents broyées, elle confère une protection modérée contre la magie. Après ingestion, l'utilisateur gagne le Trait de créature Résistance à la Magie 3, qui réduit de 3 le DR de tout sort qui l'affecte. Cet effet dure une heure. » — `ZI 13 l.641`
+
+> « Il est possible de consommer plusieurs doses à la fois, chacune augmentant de 1 la valeur de Résistance à la Magie et prolongeant d'une heure la durée de l'effet. On raconte que cette protection pourrait devenir permanente en buvant suffisamment de potions de fléau de la sorcière. C'est cependant une pratique peu judicieuse. L'utilisateur doit faire un Test de **Résistance Intermédiaire (+0)** pour chaque dose ingérée après la première. En cas d'échec, il commence à sécréter la bave visqueuse et toxique qui recouvre chaque gueule d'effroi. Il subit un État *Empoisonné* par Round, tout comme quiconque le touche sans prendre les précautions qui s'imposent, par exemple en portant des gants épais. Cet effet dure pendant dix Rounds. Si l'utilisateur est encore vivant, la potion se dissipe et tous les États *Empoisonné* liés à sa consommation disparaissent. » — `ZI 13 l.643`
+
+> « Le preyton est une créature habitée par un état de rage permanent, que de nombreux mythes tentent d'expliquer. Cependant, une chose est sûre : il est extrêmement facile d'extraire cette fureur de son corps. Quand une personne boit cette potion, elle entre immédiatement dans un État de *Frénésie* (**WFJDR**, p. 190), qui dure 1d10 Rounds et ne peut pas être calmée avant ce délai. » — `ZI 13 l.649`
+
+> « Ce breuvage extrêmement puissant a été distillé avec de petites quantités de venin d'amphisbaena, et permettrait à celui qui l'ingère d'avoir des visions précises d'événements passés et futurs. L'utilisateur n'a plus aucun contrôle sur ce qu'il perçoit, si tant est qu'il perçoive quoi que ce soit. Les informations obtenues ainsi sont laissées à la discrétion du MJ. Il doit effectuer un Test de **Résistance à l'alcool**. En cas de succès, grâce aux avenirs potentiels qui défilent devant lui, il pourra dépenser un point de Chance dans l'heure qui suit pour inverser les dés de n'importe quel Test échoué. » — `ZI 13 l.655`
+
+> « Ce breuvage légendaire serait préparé en mélangeant du sang de chimère avec de nombreux ingrédients exotiques et de la bière naine extra forte. Cette substance transforme alors le sang de celui qui l'ingère en une arme mortelle. Son buveur doit effectuer un Test de **Résistance Complexe (-10)**. En cas de succès, il obtient le Trait de créature Sang corrosif pendant 3+DR Rounds. S'il échoue, il subit deux États *Empoisonné*. Toute créature possédant le Trait de créature Bestial mordant l'utilisateur et recevant des Dégâts en conséquence ne le mordra plus pendant le combat, mais elle pourra toujours attaquer avec d'autres méthodes. » — `ZI 13 l.663`
+
+> « Ce mélange n'est pas aussi populaire que le faxtoryll, mais il est parfois utilisé pour traiter les saignements abondants dans les régions où cette herbe se fait rare. Lorsqu'on la prépare comme un onguent, la poudre de veine peut être étalée sur une plaie pour dissiper tous les États *Hémorragique* sans nécessiter de Test de **Guérison**. » — `ZI 13 l.671`
+
+> « Sous forme de potion, l'effet est moins radical, mais il dure plus longtemps. Après avoir bu une potion de poudre de veine, un Personnage peut annuler un État *Hémorragique* à la fin de chacun de ses Rounds pendant une heure. Cette mixture est parfois utilisée par les gladiateurs et autres lutteurs professionnels en préparation d'un combat difficile. » — `ZI 13 l.673`
+
+> « Cependant, la poudre de veine peut être dangereuse, quelle que soit la façon dont on s'en sert. Si un Personnage utilise une deuxième dose de potion ou d'onguent alors qu'il est déjà sous l'effet de la poudre de veine, il doit réussir un Test de **Résistance Intermédiaire (+0)** ou perdre 1d10 Blessures et subir un État *Exténué*, car son sang commence à coaguler dans ses propres veines. » — `ZI 13 l.675`
+
+> « Les potions de poudre de veine ont une fonction alternative bien moins connue, dans les combats contre les vampires et autres morts-vivants. En effet, il est impossible pour un vampire ou un monstre avec le Trait de créature Vampirique de se nourrir du sang d'une personne sous l'effet de la poudre de veine. Ils ne récupèrent pas de Blessures lorsqu'ils mordent des victimes ayant récemment ingéré une potion de poudre de veine. » — `ZI 13 l.677`
+
+> « Cette potion, préparée à partir des organes d'un grand cerf, est souvent considérée, à tort, comme un antidote universel. Pourtant, la protection du cerf n'est d'aucune utilité pour le traitement de poisons qui ont déjà été ingérés. Au contraire, elle prend effet lorsqu'elle est bue avant toute exposition à un poison d'origine naturelle ou surnaturelle. Pendant une heure après avoir consommé cette préparation, l'utilisateur est immunisé contre tous les États *Empoisonné*, ainsi que contre tout autre effet d'un poison. » — `ZI 13 l.686`
+
+> « Cette préparation, produite à partir des fluides corporels impurs des razorgors, est une forme puissante et corrompue du naphte naturel. La razorflamme est utilisée pour fabriquer des dispositifs explosifs inflammables particulièrement dangereux. Les bombes incendiaires créées à l'aide de razorflamme produisent des flammes surnaturelles qui consument l'esprit comme la chair et comptent comme une attaque Magique. » — `ZI 13 l.698`
+
+> « Un onguent de razorflamme peut être étalé sur n'importe quelle arme puis enflammé. L'arme inflige alors un État *En flammes* à chaque coup. Ce feu brûle pendant 1d10 Rounds. Pendant cette période, l'arme est également considérée comme ayant l'Atout Magique. » — `ZI 13 l.700`
+
+> « L'utilisation de la razorflamme comme une arme est perçue comme une hérésie par de nombreuses religions du Vieux Monde, en particulier par le culte de Morr, qui a pu constater directement les pitoyables vestiges spirituels qui s'échappent des personnes tuées de cette manière. Dans certaines provinces, quiconque est surpris en possession d'une fiole de cette substance est condamnée au bûcher. La razorflamme confisquée est bien entendu utilisée pour en allumer le feu. » — `ZI 13 l.702`
+
+> « La plupart des gens qui boivent du Sang-douleur n'en reprennent jamais plus. En dépit de son utilité indéniable, le prix à payer est souvent trop élevé. Ingérer cette substance permet d'obtenir le Trait de créature Insensible à la douleur et d'ignorer les effets de la plupart des Blessures Critiques, à l'exception d'une amputation. Ainsi, on a déjà observé des utilisateurs continuer de se battre alors qu'ils étaient transpercés par une dizaine de flèches ou d'une pâleur cadavérique à force de perdre du sang. Cet effet dure une heure. Passé ce délai, il se dissipe et toutes les blessures subies se font soudain sentir. » — `ZI 13 l.708`
+
+> « Veuillez noter que cette préparation n'empêche pas son utilisateur de subir une Blessure Critique ou d'en mourir, mais simplement d'en ignorer la plupart des effets. » — `ZI 13 l.710`
+
+> « Le sang de la mer est un des « remèdes » les plus tristement célèbres du Vieux Monde. Son ingrédient principal, qui est à l'origine de son nom, est du sang extrait du foie d'un wyrm des mers adulte, ainsi que des fragments d'autres organes. Il possède d'incroyables capacités régénératives, mais il se distingue aussi par sa toxicité très élevée. L'utilisateur subit immédiatement 3 États *Empoisonné* auxquels il est impossible de résister initialement. Il récupère autant de Blessures que son Bonus d'Endurance et obtient le Trait de créature Régénération. C'est alors à Ranald de choisir si la régénération agira plus rapidement que l'effet du poison. Quand tous les États *Empoisonné* sont dissipés, le Trait de créature Régénération disparaît également. » — `ZI 13 l.719`
+
+Prix et formes : `ZI 13 l.734-750`.
+
+---
+
+## Breuvage, skataplasme et maletabac — LRCC 10, 21
+
+### Règle
+
+#### Les concoctions › Celles des skavens
+
+- **Breuvage skaven** : lance 1d100. L'effet dure 2d10 Rounds moins ton Bonus d'Endurance, au moins 1. (LRCC 21 l.310, LRCC 21 l.312)
+- **Qui n'est pas skaven** fait ensuite un Test de Résistance Intermédiaire (+0). Raté : 1 État *Empoisonné* et 1 *Hémorragique*. À −6 DR ou pire, 1 État *En flammes* en plus. (LRCC 21 l.312, LRCC 21 l.314)
+
+| 1d100 | Breuvage |
+|---|---|
+| 01–29 | **Frelaté** : 2 États *Empoisonné*, rien d'autre |
+| 30–59 | **Haineux** : le Trait *Haine* envers tous tes ennemis |
+| 60–89 | **Frénétique** : le Trait *Frénésie* |
+| 90–100 | **Enragé** : le Trait *Frénésie*, +2 au Bonus de Force pour les Dégâts, et 1 Blessure par Round d'effort |
+
+(LRCC 21 l.316-322)
+
+- **Skataplasme** : rend aussitôt 1d10 + 1 Blessures. Chaque fois, Exposition modérée à la Corruption. (LRCC 21 l.346)
+- **Maletabac à priser**, pour la magie skaven : +1 DR à un Test de Focalisation. Sur une Incantation Imparfaite, ajoute 1d10 au lancer sur la table. (LRCC 10 l.163)
+- **Dépendance** : un skaven qui mange une amulette de malepierre fait un Test de Force Mentale Complexe (−10). Raté, il lui en faut une par jour, ou −10 à tous ses Tests par jour de manque. Rien n'en guérit. (LRCC 21 l.350)
+
+### Preuves
+
+> « Cette décoction est élaborée à partir de malepierre et du sang de toutes sortes de créatures. Les skavens la boivent pour se rendre plus féroces au combat, mais ses effets secondaires sont imprévisibles. Après en avoir consommé une dose, consultez le tableau à la page suivante. » — `LRCC 21 l.310`
+
+> « Les effets du breuvage skaven persistent pendant 2d10 - Bonus d'Endurance Rounds, avec un minimum d'un Round. Les non-skavens qui ingurgitent cette boisson sont affectés par elle de la même manière que les skavens, mais une fois les effets dissipés, ils doivent immédiatement faire un Test de **Résistance** » — `LRCC 21 l.312`
+
+> « <span id="page-43-0" data-folio="40"></span>**Intermédiaire (+0)**. S'ils échouent, ils subissent un État *Empoisonné* et un État *Hémorragique*. En cas d'Échec Stupéfiant (–6 DR ou pire), s'y ajoute également un État *En flammes*. » — `LRCC 21 l.314`
+
+> « Cet onguent à l'odeur nauséabonde soigne instantanément 1d10+1 Blessures par application. La chair se tord et fusionne de manière perturbante pour refermer la plaie. Chaque utilisation compte comme une Exposition modérée à la Corruption. » — `LRCC 21 l.346`
+
+> « La malepierre est au centre de la vie des skavens et certains peuvent en devenir dépendants. Chaque fois qu'un skaven mange une amulette en malepierre, il doit réussir un Test de **Force Mentale Complexe (–10)** ou devenir dépendant. Un skaven dépendant doit avaler 1 amulette en malepierre par jour ou subir une pénalité cumulative de –10 à tous les Tests pour chaque jour passé sans ingérer de malepierre. Il n'existe aucun remède à la dépendance à la malepierre, et presque tous les skavens puissants consomment des quantités considérables de cette substance. Leur métabolisme y est particulièrement bien adapté, et même si de fortes doses de malepierre restent dangereuses pour la plupart des skavens (d'où le fait qu'ils emploient des vermines de bas rang et des prisonniers pour l'extraire), lorsqu'elle est absorbée en petites quantités, elle semble prolonger indéfiniment leur espérance de vie. » — `LRCC 21 l.350`
+
+> « Les utilisateurs de magie skavens portent souvent sur eux des préparations à base de poudre de malepierre leur permettant d'acquérir plus de pouvoir magique au moment où ils en ont besoin. Tout utilisateur de magie skaven peut absorber une dose de maletabac à priser lorsqu'il effectue un Test de Focalisation. Le tabac à priser fournit +1 DR au Test, mais en cas d'Incantation Imparfaite, il faudra ajouter +1d10 à tous les lancers du tableau d'Incantation Imparfaite. » — `LRCC 10 l.163`
+
+Table BREUVAGE SKAVEN : `LRCC 21 l.316-322`.
+
+---
+
+## Dépecer un monstre et vendre les morceaux — ZI 13
+
+### Règle
+
+#### Dépecer un monstre › Quels morceaux garder
+
+1. **Fais un Test de Savoir (Bêtes) ou de Savoir (Remèdes).** Pour une bête venimeuse, Métier (Empoisonneur) va aussi ; pour une bête mystique, Savoir (Magie). (ZI 13 l.316)
+2. **Réussi** : tu sais quoi garder, quel que soit ton DR. (ZI 13 l.316)
+3. **Raté** : la quantité baisse d'un cran par DR d'échec. (ZI 13 l.316)
+
+| Taille | Ce qu'on en tire |
+|---|---|
+| Plus petite que Moyenne | 1 Enc |
+| Moyenne | 2 Enc |
+| Grande | 4 Enc |
+| Énorme | 8 Enc |
+| Monstrueuse | 16 Enc |
+
+(ZI 13 l.306-310)
+
+#### Dépecer un monstre › Garder la viande
+
+**Le jour même**, un Test de Survie en extérieur et de quoi saler, fumer ou mettre en bocal conservent les morceaux. Raté, ils sont perdus. (ZI 13 l.394)
+
+**Un organe à venin** : Survie en extérieur Complexe (−10), ou Métier (Empoisonneur). (ZI 13 l.396)
+
+| État | Sans rien faire | Conservé | Prix |
+|---|---|---|---|
+| Frais | Le jour même | | × 2 |
+| Conservé | | Jusqu'à 6 jours | × 1 |
+| Faisandé | Après 2 jours | Après 6 jours | Moitié |
+| Pourri | Après 5 jours | Après 9 jours | 1/8, seulement si Exotique ou Unique |
+| Sans valeur | Après 7 jours | Après 12 jours | Rien |
+
+(ZI 13 l.392, ZI 13 l.394, ZI 13 l.398, ZI 13 l.400, ZI 13 l.402-405)
+
+**Le sort *Conservation*** garde sans limite 1 ou 2 points d'Encombrement. Au-delà, les morceaux perdent sans doute leur pouvoir. (ZI 13 l.407)
+
+#### Vendre les morceaux › Le prix
+
+1. **Prends le prix de base** d'un point d'Encombrement, selon la rareté : (ZI 13 l.282, ZI 13 l.284-287)
+
+| Commune | Limitée | Rare | Exotique | Unique |
+|---|---|---|---|---|
+| 80 sous | 10/– | 1 CO | 3 CO | 5 CO ou plus |
+
+(ZI 13 l.284-287)
+
+2. **Multiplie-le** selon le danger que court le chasseur : (ZI 13 l.292, ZI 13 l.294)
+
+| Inoffensive | Inquiétante | Menaçante | Mortelle |
+|---|---|---|---|
+| × 0,5 | × 1 | × 2 | × 3 |
+
+(ZI 13 l.296-299)
+
+3. **Multiplie-le** selon l'état des morceaux. (ZI 13 l.390)
+
+#### Vendre les morceaux › Trouver un acheteur
+
+| Où | Test de Ragot |
+|---|---|
+| Cité | Facile (+40) |
+| Ville | Intermédiaire (+0) |
+| Village | Très difficile (−30) |
+
+(ZI 13 l.426)
+
+- **Des morceaux connus pour leur poison** attirent des acheteurs louches. Un Test de Ragot raté alerte les autorités. (ZI 13 l.428)
+- **Une commande** : un acheteur qui veut du Frais paie en général la chasse. (ZI 13 l.424)
+- **Entre deux aventures**, la vente peut être une Activité. (ZI 13 l.430)
+
+#### Vendre les morceaux › Créature par créature
+
+| Créature | Rareté, Taille, danger | 1 Enc | Ce qu'on en dit |
+|---|---|---|---|
+| Amibe | Limitée, Moyenne, Inquiétante | 10/– | Sa gelée prend feu |
+| Amphisbaena | Exotique, Grande, Inoffensive | 1 CO 10/– | Le venin des deux têtes guérit tout poison |
+| Arachnarok | Limitée, Monstrueuse, Menaçante | 1 CO | Ses filières broyées font une colle |
+| Bête de l'Oblast | Unique, Énorme, Mortelle | 15 CO | La vaincre rend célèbre |
+| Brise-Krag | Unique, Énorme, Menaçante | 10 CO | Sa corne guérit tous les maux |
+| Brochet du Stir | Commune, Grande, Inoffensive | 40 sous | Ses écailles disent l'avenir |
+| Caledair, la Faux de Feu | Unique, Monstrueuse, Mortelle | 15 CO | Mille usages pour les sorciers |
+| Carnosaure | Exotique, Énorme, Menaçante | 6 CO | Son rugissement guérit la couardise |
+| Chat sauvage | Commune, Moyenne, Inquiétante | 80 sous | Fourrure très prisée |
+| Chimère | Exotique, Énorme, Mortelle | 9 CO | Sa fourrure effraie les animaux |
+| Chose du Bois mort | Exotique, Moyenne, Inquiétante | 3 CO | Boire dans son crâne fait voir les morts |
+| Cockatrice | Exotique, Grande, Menaçante | 6 CO | Ses yeux étourdissent |
+| Cornu | Rare, Grande, Inquiétante | 1 CO | Ses dents percent toute armure |
+| Déchiqueteur de cadavres de Carroburg | Unique, Énorme, Mortelle | 15 CO | Ses écailles font une cape d'invisibilité |
+| Dragon barbelé | Exotique, Énorme, Mortelle | 9 CO | Ses écailles font des plaies qui ne guérissent pas |
+| Dragon de la forêt | Exotique, Énorme, Mortelle | 9 CO | Ses écailles font une cape qu'on ne piste pas |
+| Fantasma | Unique, Énorme, Mortelle | 15 CO | Son cœur est un rubis |
+| Faucon des Montagnes Grises | Rare, Grande, Inquiétante | 1 CO | Ses plumes guident les flèches |
+| Géant | Rare, Énorme, Menaçante | 2 CO | Ses ongles font des boucliers |
+| Grand aigle | Exotique, Énorme, Menaçante | 6 CO | Ses yeux guérissent la cécité |
+| Grand cerf | Rare, Grande, Inquiétante | 1 CO | Longue vie et vigueur |
+| Grand taurus | Rare, Énorme, Menaçante | 2 CO | Sa corne protège du feu |
+| Griffon | Rare, Énorme, Inquiétante | 1 CO | Ses plumes portent bonheur |
+| Gueule d'effroi | Exotique, Grande, Menaçante | 6 CO | Belles dents et défenses, une fois polies |
+| Heomreth | Exotique, Énorme, Mortelle | 9 CO | On ne ment pas en tenant sa serre |
+| Il Potente Granchio | Unique, Monstrueuse, Mortelle | 15 CO | Carapace de pierres précieuses |
+| Léviathan | Exotique, Monstrueuse, Mortelle | 9 CO | Ses os sculptés donnent des pouvoirs |
+| Lion de guerre de Chrace | Unique, Grande, Menaçante | 10 CO | Ses griffes éloignent les animaux |
+| Loup géant | Limitée, Moyenne, Inquiétante | 10/– | Signe de la faveur d'Ulric |
+| Macareux à bec tranchant | Limitée, Petite, Inoffensive | 5/– | Son bec coupe tout |
+| Mangeuse d'hommes de la Drakwald | Limitée, Grande, Menaçante | 1 CO | Un poison indétectable |
+| Noctecorbe | Rare, Petite, Inquiétante | 1 CO | Son bec arrête les saignements |
+| Ombre du fleuve | Unique, Grande, Menaçante | 10 CO | Un goût unique |
+| Peau-de-loup | Exotique, Moyenne, Inquiétante | 3 CO | En écorcher un lève la malédiction d'un autre |
+| Pégase noir | Exotique, Grande, Menaçante | 6 CO | Un oreiller qui endort les fautifs |
+| Preyton | Exotique, Grande, Inquiétante | 3 CO | Son bois garde une lame tranchante |
+| Rat ogre briseur d'os | Exotique, Énorme, Menaçante | 6 CO | On en tire de la malepierre |
+| Raukos | Unique, Grande, Menaçante | 10 CO | Son foie double la vie |
+| Razorgor | Limitée, Grande, Inquiétante | 10/– | Son estomac contient tout liquide |
+| Revenant | Rare, Moyenne, Inquiétante | 1 CO | Ses os raniment un cadavre |
+| Rhinox | Limitée, Grande, Inquiétante | 10/– | Sa queue éloigne les mouches |
+| Sangsue caméléon | Limitée, Petite, Inoffensive | 5/– | Une potion pour changer d'apparence |
+| Sirène | Rare, Moyenne, Inquiétante | 1 CO | Ses cheveux font respirer sous l'eau |
+| Sorcière troll des rivières | Rare, Énorme, Menaçante | 2 CO | Son filet dissipe les malédictions |
+| Squig | Limitée, Moyenne, Inoffensive | 5/– | Bon engrais |
+| Stégadon | Exotique, Énorme, Menaçante | 6 CO | Plaques que rien ne perce |
+| Trégara | Rare, Grande, Inquiétante | 1 CO | Son urine chasse les rats |
+| Troll des rivières | Rare, Grande, Inquiétante | 1 CO | Sa chair fait repousser un membre |
+| Ver des marais | Rare, Énorme, Inquiétante | 1 CO | Sa peau fait de beaux habits |
+| Vieux Dos-de-pus | Unique, Énorme, Menaçante | 10 CO | Son sang rend frénétique |
+| Vouivre | Rare, Énorme, Menaçante | 2 CO | Son venin tue n'importe quoi |
+
+(ZI 13 l.319-385)
+
+**Une créature qui n'y est pas** suit la règle du prix. Ces usages sont des rumeurs, souvent sans fondement. (ZI 13 l.265, ZI 13 l.280)
+
+### Preuves
+
+> « Vous trouverez ci-après quelques règles concernant l'étrange marché, pouvant s'avérer lucratif, des « pièces de monstre » qui se développe dans l'Empire et d'autres pays du Vieux Monde. Elles couvrent spécifiquement les organes de créatures prélevés pour d'autres raisons que la préparation du prochain repas. Le plus souvent, on sera intéressé par leurs propriétés inhabituelles, même si parfois infondées. Comme le dit si bien Gromsdottir, la valeur est le produit de la demande, même si cette dernière repose sur des faits discutables. » — `ZI 13 l.265`
+
+> « Le coût de base des pièces de monstres brutes est déterminé par la rareté et la dangerosité de la bête en question. Toutes les créatures sont considérées comme étant « plutôt » dangereuses, mais celles qui possèdent des capacités inhabituelles valent deux fois plus que la moyenne. Bien entendu, certains monstres sont si répugnants que personne n'envisagerait de faire quoi que ce soit de leurs cadavres, sauf peut-être les brûler. Ainsi, le foie de skaven peut avoir une certaine utilité alchimique (en dehors de la fonction qu'il remplissait pour son propriétaire d'origine), mais aucun chercheur n'a encore eu le courage de s'y intéresser. » — `ZI 13 l.280`
+
+> « L'unité de mesure de base est 1 point d'Encombrement. On considère que les parties de créature plus légères comptent tout de même pour 1 Enc, car elles doivent sûrement être manipulées avec précaution. » — `ZI 13 l.282`
+
+> « Certains monstres sont si redoutables que les chasseurs sont en droit d'exiger une prime de risque. À l'inverse, d'autres bêtes sont relativement inoffensives, et le prix diminue en conséquence. Les valeurs attribuées à chaque créature reflètent la menace qu'elle représente pour l'habitant moyen du Vieux Monde. Elles ne doivent pas servir pour préparer des rencontres pour vos Joueurs. En effet, la dangerosité réelle des monstres varie d'un groupe à un autre, et les circonstances d'un tel affrontement doivent également être prises en compte. Un rhinox qui charge en direction de héros équipés d'armes à poudre noire en pleine prairie constitue, au mieux, une menace modérée. Cependant, si le même animal était rencontré dans une clairière au beau milieu de la nuit, la situation risquerait de tourner au désastre pour les aventuriers. » — `ZI 13 l.292`
+
+> « Multipliez le coût de base par point d'Encombrement par le nombre donné ci-dessous pour déterminer le prix final pour chaque morceau de créature. » — `ZI 13 l.294`
+
+> « Ce n'est pas tout de tuer un monstre, il faut encore savoir identifier les parties qui intéresseront les acheteurs potentiels. Il peut s'agir d'un ou plusieurs organes ou bien de son sang qui auraient, selon la rumeur, des propriétés médicinales. Les Personnages doivent faire un Test de **Savoir** approprié pour déterminer ce qui doit être conservé sur le cadavre qui gît à leurs pieds. » — `ZI 13 l.314`
+
+> « Ainsi, un Test de **Savoir (Bêtes ou Remèdes)** permet de reconnaître les parties prisées chez la plupart des créatures. Un Test de **Métier (Empoisonneur)** ou similaire peut être effectué s'il s'agit d'une espèce vénéneuse, venimeuse ou les deux ! **Savoir (Magie)** peut également être utilisé pour les créatures qui possèdent des propriétés « mystiques » susceptibles d'intéresser les sorciers. Si le Test est réussi, le Personnage aura une bonne idée des morceaux à conserver, qu'importe son DR. Pour chaque Degré d'échec, diminuez d'un cran la quantité exploitable qui peut être prélevée sur le paragraphe Quantité exploitable. Par exemple, si un groupe est perplexe quant aux organes prisés sur une bête Énorme et obtient -2 DR sur son Test de Savoir, il ne pourra collecter que 2 points d'Encombrement de parties du monstre. » — `ZI 13 l.316`
+
+> « **Conservé** : la plupart des pièces peuvent être conservées avec un Test de **Survie en extérieur** et un accès au matériel approprié. Il faut par exemple disposer de sel, de grandes quantités de saumure ou d'alcool et d'un contenant de taille appropriée, d'un fumoir, etc. En cas d'échec au Test, la chair est contaminée et inutilisable. La conservation doit avoir lieu quand les parties sont encore fraîches. Les pièces conservées paraîtront encore « acceptables » pour un observateur inexpérimenté, mais elles deviennent « Faisandées » après 6 jours, « Pourries » après 9 jours et perdent toute leur valeur après 12 jours pour les acheteurs avisés. » — `ZI 13 l.394`
+
+> « Il est bien plus difficile de conserver les organes réputés pour leur venin ou leur toxicité. Il faudra alors réussir un Test de **Survie en extérieur Complexe (-10)** ou un Test de **Métier (Empoisonneur)**. » — `ZI 13 l.396`
+
+> « **Faisandé** : les pièces ont commencé à se décomposer, mais elles sont encore utilisables. Celles non conservées deviennent Faisandées en 2 jours. » — `ZI 13 l.398`
+
+> « **Pourri** : les pièces sont rances et viciées. Seules les parties Exotiques et Uniques ont encore de la valeur lorsqu'elles sont pourries. Les parties non conservées deviennent Pourries en 5 jours. Après 7 jours, les parties Pourries n'ont plus aucune valeur et se transforment en un amas de viande impure et infestée de larves. » — `ZI 13 l.400`
+
+> « **Remarque** : les sorciers peuvent utiliser le sort *Conservation* pour maintenir indéfiniment 1 à 2 points d'Encombrement de parties à l'État *Conservé*. Si un sorcier mal avisé tentait de préserver ainsi davantage de pièces, cela provoquerait des perturbations dans les Vents de Magie et la probable disparition des propriétés ésotériques qui font l'intérêt de ces produits pour la plupart des acheteurs. » — `ZI 13 l.407`
+
+> « Il est bien entendu difficile de se procurer des parties de monstre Fraîches, mais il arrive parfois que ce soit exactement ce dont un acheteur a besoin et qu'aucune alternative ni aucun autre degré de conservation ne fasse l'affaire. Dans une telle situation, celui-ci financera généralement la traque de cet animal ou des composants en question. Les prix indiqués ici peuvent vous donner une idée des organes à cibler et de la somme qu'un commanditaire serait prêt à offrir à un groupe de Personnages déterminés à accomplir cette mission. Les sorciers peuvent disposer de contenants inhabituels capables de conserver des éléments selon leurs desiderata (*« Quand vous aurez tué le ver des marais, placez son foie dans cette boîte »*), mais d'autres acheteurs voudront accompagner les Personnages ou exigeront que la créature soit amenée vivante dans le lieu de leur choix. » — `ZI 13 l.424`
+
+> « Il faut réussir un Test de **Ragot Facile (+40)** pour trouver un acheteur potentiel dans une cité, un Test de **Ragot Intermédiaire (+0)** pour en identifier un dans une ville et un Test de **Ragot Très Difficile (-30)** pour en dénicher un dans un village. Les acheteurs peuvent être des apothicaires, des alchimistes, des sorciers ou même des nantis désireux d'essayer des remèdes supposés ou des propriétés inhabituelles attribuées à certaines créatures. » — `ZI 13 l.426`
+
+> « Sachez que si vous cherchez à vendre des pièces de monstres réputées pour être particulièrement toxiques, vos acheteurs seront certainement des individus sans scrupules, avec tout ce que cela implique. De tels clients pourraient être prêts à payer la somme requise sans poser de questions, mais un Test de **Ragot** échoué alors que les Personnages cherchent des acheteurs Criminels attirera l'attention des autorités locales. » — `ZI 13 l.428`
+
+> « Selon les circonstances, la vente de parties de monstres peut être traitée comme une Activité. Il est également possible de créer un acheteur spécifique ou d'utiliser un PNJ approprié et de jouer la transaction avec toutes ses discussions, contrepropositions et négociations. » — `ZI 13 l.430`
+
+Tables : coût de base `ZI 13 l.284-287`, dangerosité `ZI 13 l.296-299`, quantité `ZI 13 l.306-310`, créatures `ZI 13 l.319-385`, état `ZI 13 l.402-405`.
 
 ---
 
@@ -878,8 +1411,6 @@ Table : MSRC 12 l.260-265
 
 > « Et comme les catapultes moyennes, les mortiers requièrent 3 actions pour être déplacés ; il est donc assez compliqué de viser précisément quand on tire au mortier. » — `MSRC 12 l.195`
 
-> « **Coût :** 1 CO la pièce. » — `MSRC 12 l.199`
-
 > « Des baguettes terminées par une fourche, fixées au plat-bord d'un bateau afin de servir d'appui au canon d'un fusil long à Poudre noire, comme un tromblon, un fusil du Hochland, un pistolet à répétition ou une mitrailleuse. La visée est facilitée (+10 aux jets d'attaque), mais une action est nécessaire pour replacer l'arme sur la fourquine après avoir rechargé. » — `MSRC 12 l.203`
 
 > « Un bélier en métal peut être fixé à la proue du bateau ; ainsi si votre bateau en percute un autre, vous pouvez être certain que c'est l'autre bateau qui recevra tous les dégâts. Il accorde également 5 PA à la proue du bateau. La possession d'un bélier est considérée par la Patrouille fluviale et autres autorités comme la preuve accablante qu'un équipage a l'intention de foncer sur les autres bateaux pour les couler, et quiconque possède un bélier sur son bateau a donc tout intérêt à disposer également d'une lettre d'autorisation venant d'un noble local ou autre puissance, à moins de vouloir être pris pour un pirate. » — `MSRC 12 l.211`
@@ -894,7 +1425,7 @@ Table : MSRC 12 l.260-265
 
 > « Un bateau propulsé par un moteur à vapeur conserve sa vitesse de Mouvement standard tant qu'il est approvisionné en carburant, sans tenir compte de la direction du vent. Il nécessite d'être manœuvré par un ingénieur qualifié, qui réalisera des Tests de **Métier (Ingénieur)** plutôt que les habituels Tests de **Navigation**. Malgré tout, les moteurs à vapeur ne sont pas toujours fiables, et en dépit de leur taille et de leur grosse machinerie, leurs mécanismes sont assez fragiles. En cas d'échec au Test de **Métier (Ingénieur)**, si un double est obtenu au jet de dé ou si l'échec est Stupéfiant, ou en cas de Coup Critique à la coque du bateau, lancez 1d100 selon le tableau suivant : » — `MSRC 12 l.255`
 
-Prix et poids : `MSRC 12 l.11-13`, `l.23-25`, `l.42-44`, `l.54-56`, `l.62-64`, `l.70-72`, `l.80-82`, `l.91-93`, `l.99-101`, `l.107-109`, `l.115-117`, `l.125-127`, `l.133-135`, `l.146-148`, `l.154-156`, `l.207-209`, `l.249-251`. Armes montées : `MSRC 12 l.223-232`. Défaillance du moteur à vapeur : `MSRC 12 l.259-265`.
+Prix et poids : `MSRC 12 l.11-13`, `l.23-25`, `l.42-44`, `l.54-56`, `l.62-64`, `l.70-72`, `l.80-82`, `l.91-93`, `l.99-101`, `l.107-109`, `l.115-117`, `l.125-127`, `l.133-135`, `l.146-148`, `l.154-156`, `l.199`, `l.207-209`, `l.249-251`. Armes montées : `MSRC 12 l.223-232`. Défaillance du moteur à vapeur : `MSRC 12 l.259-265`.
 
 ---
 

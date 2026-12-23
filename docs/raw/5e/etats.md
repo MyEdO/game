@@ -588,6 +588,24 @@ Le résumé d'Appendix IV omet toute la phrase des durées (nuit de sommeil, que
 
 ## Poisoned — empoisonné : -1 SL, Wound perdue et Endurance
 
+### Règle
+
+#### Être empoisonné › Chaque Round
+
+**Tant que tu es *Empoisonné*** : −1 DR à tous tes Tests. (CRB 042 l.101)
+
+1. **À la fin du Round, perds 1 Blessure**, sans compter le Bonus d'Endurance ni les PA. (CRB 042 l.101)
+2. **Fais un Test de Résistance**, Intermédiaire (+0 DR) si le poison n'en dit rien. Un Test de Guérison, par toi ou un autre, donne le même résultat. (CRB 042 l.105)
+3. **Réussi** : retire 1 État *Empoisonné*, et 1 de plus par DR après le premier. (CRB 042 l.105)
+4. **Le dernier retiré**, prends 1 État *Exténué*. (CRB 042 l.105)
+
+#### Être empoisonné › À 0 Blessure
+
+- **Tu ne peux rien soigner** tant qu'il te reste un État *Empoisonné*. (CRB 042 l.103)
+- **Tu tombes *Inconscient*** : un Test de Résistance chaque fois que passent autant de Rounds que ton Bonus d'Endurance, ou la mort. (CRB 042 l.103)
+
+### Preuves
+
 *Poisoned* : on a été **empoisonné** ou on a reçu un **venin** (`CRB 042 l.101`).
 
 **Effet.** Tant qu'on est *Poisoned* : **−1 SL à tous les Tests**, et **1 Wound perdue à la fin de chaque Round**, en ignorant Toughness Bonus et Armour Points (`CRB 042 l.101`).

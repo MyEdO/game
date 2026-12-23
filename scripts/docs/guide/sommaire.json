@@ -293,6 +293,50 @@
     ]
   },
   {
+    "titre": "Plantes, poisons et potions",
+    "sujets": [
+      {
+        "titre": "Herbes et remèdes",
+        "sections": [
+          "4e/equipement#herbes-et-potions",
+          "4e/maladies#herbes-de-lempire--msrc-2",
+          "5e/equipement#herbs-and-remedies--remèdes-en-vente",
+          "5e/activites#making-medicine--préparer-un-remède"
+        ]
+      },
+      {
+        "titre": "Poisons et drogues",
+        "sections": [
+          "4e/equipement#drogues-et-poisons",
+          "5e/equipement#poisons--prix",
+          "4e/maladies#herbes-qui-empoisonnent--msrc-2",
+          "5e/activites#concocting-poison--préparer-un-poison",
+          "5e/maladies#identification-et-antidote",
+          "5e/maladies#le-test-dendurance",
+          "5e/maladies#dosage-selon-la-taille",
+          "5e/maladies#traits-immunisés-au-poison",
+          "4e/etats#empoisonné",
+          "5e/etats#poisoned--empoisonné---1-sl-wound-perdue-et-endurance",
+          "4e/equipement#antidotes--zi-13"
+        ]
+      },
+      {
+        "titre": "Potions et onguents de monstres",
+        "sections": [
+          "4e/equipement#préparer-une-potion-ou-un-onguent--zi-13",
+          "4e/equipement#concoctions-de-monstre--zi-13",
+          "4e/equipement#breuvage-skataplasme-et-maletabac--lrcc-10-21"
+        ]
+      },
+      {
+        "titre": "Dépecer un monstre",
+        "sections": [
+          "4e/equipement#dépecer-un-monstre-et-vendre-les-morceaux--zi-13"
+        ]
+      }
+    ]
+  },
+  {
     "titre": "La magie",
     "moment": "Pendant la partie",
     "sujets": [

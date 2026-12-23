@@ -203,6 +203,28 @@ Un État peut être annulé en dépensant un Point de Détermination.
 
 ## Empoisonné
 
+### Règle
+
+#### Être empoisonné › Chaque Round
+
+**Tant que tu es *Empoisonné*** : −10 à tous tes Tests. (LDB 16 l.72)
+
+1. **À la fin du Round, perds 1 Blessure** par État *Empoisonné*, sans rien retrancher. (LDB 16 l.11, LDB 16 l.72)
+2. **Fais un Test de Résistance.** Le poison en fixe la Difficulté. Un Test de Guérison donne le même résultat. (LDB 16 l.70, LDB 16 l.76)
+3. **Réussi** : retire 1 État *Empoisonné*, et 1 de plus par DR. (LDB 16 l.76)
+4. **Le dernier retiré**, prends 1 État *Exténué*. (LDB 16 l.78)
+
+#### Être empoisonné › À 0 Blessure
+
+- **Tu ne peux rien soigner** tant qu'il te reste un État *Empoisonné*. (LDB 16 l.74)
+- **Tu tombes *Inconscient*** : après autant de Rounds que ton Bonus d'Endurance, Test de Résistance, ou la mort. (LDB 16 l.74)
+
+#### Soigner un empoisonné › Le nécessaire antipoison
+
+**Un Test de Guérison réussi avec lui retire tous les États *Empoisonné*.** Il faut au moins 2 Rounds. Prix : 3 CO, Disponibilité Limitée. (LDB 67 l.13, LDB 67 l.42)
+
+### Preuves
+
 **Comment l'obtenir** : ingestion ou injection de poison ou venin.
 
 **Effets** :

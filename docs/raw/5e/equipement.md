@@ -28,6 +28,8 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [Armour and Size — Encumbrance et prix par cran de Taille](#armour-and-size--encumbrance-et-prix-par-cran-de-taille)
 - [TRAPPINGS — tables de prix des possessions](#trappings--tables-de-prix-des-possessions)
 - [Food, Drink, and Lodging — manger et dormir](#food-drink-and-lodging--manger-et-dormir)
+- [POISONS — prix](#poisons--prix)
+- [HERBS AND REMEDIES — remèdes en vente](#herbs-and-remedies--remèdes-en-vente)
 - [Reading Lens, prothèses et objets magiques — règles d'objet](#reading-lens-prothèses-et-objets-magiques--règles-dobjet)
 
 ---
@@ -449,6 +451,120 @@ Montures et véhicules : le prix des animaux de monte du CRB (`CRB 094 l.15-24`)
 > « **Room, Inn:** Accommodates 2 guests. Large rooms cost double the price and accommodate 4 guests. » — `CRB 090 l.30`
 
 Table FOOD, DRINK, AND LODGING : `CRB 090 l.7-22`.
+
+---
+
+## POISONS — prix
+
+### Règle
+
+#### Les poisons › Prix d'une dose
+
+| Poison | Prix | Disponibilité |
+|---|---|---|
+| Racine-vipère | 5 sous | Limitée |
+| Lotus noir (feuilles) | 6/– | Exotique |
+| Lotus noir (sève) | 20 CO | Exotique |
+| Dent-de-démon | 5 sous | Limitée |
+| Bile de nain | 4/– | Exotique |
+| Juck | 1/– | Rare |
+| Poison à rats | 4 sous | Commune |
+| Schlafenkraut | 1/– | Rare |
+| Crachat d'araignée | 3/– | Rare |
+| Mystracine | 4/– | Rare |
+
+(CRB 096 l.9-20)
+
+**En avoir n'est pas illégal**, mais on te demandera pourquoi. (CRB 096 l.5)
+
+### Preuves
+
+> « Recreational drugs, although not illegal in most parts of the Empire, are frequently associated with dubious rituals and cults by the Cult of Sigmar. Attitudes are more liberal in large cities where dens can be found offering spit, weirdroot, or Ranald's delight. Even so, getting involved in repeated use of these substances can be ruinous to health and reputation. Poison is not illegal either, but owning poison is bound to raise questions about its intended use. Prices are given for a single dose or application. » — `CRB 096 l.5`
+
+Table POISONS : `CRB 096 l.7-20`.
+
+---
+
+## HERBS AND REMEDIES — remèdes en vente
+
+### Règle
+
+#### Remèdes en vente › Prix d'une dose
+
+| Remède | Prix | Disponibilité |
+|---|---|---|
+| Tonique digestif | 3/– | Commune |
+| Faxtoryll | 15/– | Rare |
+| Cataplasme de guérison | 12/– | Commune |
+| Belladone | 3 CO | Rare |
+| Remède (Malaise, Nausée, Démangeaisons, Infection) | 2/– | Commune |
+| Remède (Toux et éternuements, Fièvre, Flux) | 3/– | Commune |
+| Remède (Toxine, Bubons, Convulsions, Gangrène) | 4/– | Commune |
+| Soude commune | 12/– | Commune |
+| Potion de vitalité | 18/– | Limitée |
+
+(CRB 097 l.9-19)
+
+**Aucun ne pèse** : Encombrement 0. (CRB 097 l.9-19)
+
+#### Remèdes en vente › Ce qu'ils font
+
+- **Tonique digestif** : +2 DR aux Tests pour se remettre d'un mal de ventre, comme le Flux Sanglant ou la Courante Galopante. (CRB 097 l.31)
+- **Faxtoryll** : posé sur la plaie, retire tous les États *Hémorragique*, sans Test de Guérison. 1 dose par Blessure Critique. (CRB 097 l.33)
+- **Cataplasme de guérison** : une Blessure Critique soignée avec lui ne donne pas d'Infection. (CRB 097 l.35)
+- **Remède** : le Symptôme visé disparaît pendant 24 heures. 1 dose par jour. (CRB 097 l.37)
+- **Belladone** : Test de Résistance (+0 DR), ou profond sommeil au bout de 2 à 3 heures, pour 1d10 + 4 heures. 1 dose par personne. (CRB 097 l.39)
+- **Soude commune** : écrasée sous le nez, retire 1 État *Sonné*. 1 dose par rencontre. (CRB 097 l.41)
+- **Potion de vitalité** : retire tous les États *Exténué*. (CRB 097 l.43)
+
+#### Remèdes en vente › Le remède acheté marche-t-il ?
+
+**Un remède tout prêt demande en général un Test de Résistance** : (CRB 039 l.207)
+
+| Symptôme | D'apothicaire | À l'herbe | De charlatan |
+|---|---|---|---|
+| Malaise, Nausée, Démangeaisons, Infection | +2 DR | +2 DR | −1 DR |
+| Toux et éternuements, Fièvre, Flux | +0 DR | −1 DR | −2 DR |
+| Toxine, Bubons, Convulsions, Gangrène | −1 DR | −2 DR | −3 DR |
+
+(CRB 039 l.211-215)
+
+- **Réussi** : le Symptôme disparaît pour 1 jour. (CRB 039 l.207)
+- **Échec Stupéfiant (−6 DR)** : tu attrapes la Courante Galopante. (CRB 039 l.207)
+
+#### Remèdes en vente › Un vendeur douteux
+
+**Si le vendeur n'est pas sûr**, le MJ peut décider que le remède est faux, ou lancer 1d100 selon sa qualité : (CRB 097 l.23)
+
+| Ce que c'est | Raffiné | Ordinaire | Médiocre |
+|---|---|---|---|
+| Un poison léger : Test contre la Courante Galopante | 01–05 | 01–15 | 01–25 |
+| Un faux : si le malade rate un Test de Calme (+2 DR), il y croit, et le remède marche 2d10 heures | 06–20 | 16–35 | 26–50 |
+| Un vrai remède | 21–00 | 36–00 | 51–00 |
+
+(CRB 097 l.25-29)
+
+### Preuves
+
+> « Many remedies on the market will not work as advertised. If a remedy is purchased from a supplier who is not entirely trustworthy, the GM may determine that it is a quack remedy, or even a mild poison. If they wish, they may roll 1d100 on the table below and consult the column according to the quality of product purchased. » — `CRB 097 l.23`
+
+> « **Digestive Tonic:** Provides +2 SL to recovery Tests from stomach ailments such as *Bloody Flux* or *Galloping Trots* (see **Disease and Infection** on page 179). » — `CRB 097 l.31`
+
+> « **Faxtoryll:** When smeared on a wound, poultices made from this herbal coagulant remove all *Bleeding* Conditions without a Heal Test. **Dose:** 1 per Critical Wound. » — `CRB 097 l.33`
+
+> « **Healing Poultice:** This foul-smelling medicinal wrap is made from animal dung and urine combined with any number of common herbs such as sigmafoil, tarrabeth, and valerian. You do not suffer any *Infections* from a Critical Wound treated with a Healing Poultice. » — `CRB 097 l.35`
+
+> « **Remedy (Symptom):** Consuming this remedy results in the symptom being alleviated for 24 hours. **Dose:** 1 per day. » — `CRB 097 l.37`
+
+> « **Nightshade:** Consuming this herb causes the victim to fall into a deep sleep after 2–3 hours, unless a **Challenging (+0 SL) Endurance** Test is passed. A nightshade slumber lasts 1d10 + 4 hours. **Dose:** 1 per person. » — `CRB 097 l.39`
+
+> « **Salwort:** When held under someone's nose, the aroma from a crushed sprig of this herb removes 1 *Stunned* Condition. **Dose:**  1 per encounter. » — `CRB 097 l.41`
+
+> « **Vitality Draught:** Drinking this draught instantly removes all *Fatigued* Conditions. » — `CRB 097 l.43`
+
+> « A plethora of cures for all manner of ailments are available for sale, though their efficacy varies wildly. See **Chapter 11: Consumer Guide** for how to purchase medicines. Off-the-shelf cures are often unreliable and an Endurance Test is usually required to see if the medicine has an effect; the Difficulty depends on the nature of the cure and the Symptom, as shown in the table below. A success staves off the Symptom for 1 day. On an Astounding Failure (-6 SL), contract *Galloping Trots*. » — `CRB 039 l.207`
+
+Tables : HERBS AND REMEDIES `CRB 097 l.7-19`, QUACK REMEDIES `CRB 097 l.25-29`, EFFECT OF PRE-PREPARED CURES `CRB 039 l.209-215`.
 
 ---
 

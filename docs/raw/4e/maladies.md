@@ -21,7 +21,8 @@
 - [Suppléments — EDO : Fièvre Cérébrale Pourpre + 2 symptômes + Contagieux](#suppléments--edo--fièvre-cérébrale-pourpre--2-symptômes--contagieux)
 - [Suppléments — EDOC : maladies de l'exposition en voyage (Rhume commun, Pneumonie)](#suppléments--edoc--maladies-de-lexposition-en-voyage-rhume-commun-pneumonie)
 - [Maladies et parasites aquatiques — MSRC 14](#maladies-et-parasites-aquatiques--msrc-14)
-- [Remèdes à base de plantes — MSRC 2 (volet maladies)](#remèdes-à-base-de-plantes--msrc-2-volet-maladies)
+- [Herbes de l'Empire — MSRC 2](#herbes-de-lempire--msrc-2)
+- [Herbes qui empoisonnent — MSRC 2](#herbes-qui-empoisonnent--msrc-2)
 - [Guérison et soins (renvoi)](#guérison-et-soins-renvoi)
 - [Règle optionnelle « maladie-mode »](#règle-optionnelle--maladie-mode-)
 - [Voir aussi](#voir-aussi)
@@ -647,9 +648,108 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 ---
 
-## Remèdes à base de plantes — MSRC 2 (volet maladies)
+## Herbes de l'Empire — MSRC 2
 
 **Sources RAW** : `MSRC 04 l.184-245` (fichier `Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/04 - CHAPITRE 2 - Les herbes et leurs usages.md`)
+
+### Règle
+
+#### Trouver des herbes › Où et quand
+
+| Herbe | Une dose | Disponibilité | Où et quand |
+|---|---|---|---|
+| Agurk | 1 CO | Rare | Prairies, automne |
+| Alfunas | 1 CO | Limitée | Conifères, été et automne |
+| Aromage | 3 CO | Exotique | Forêt, été |
+| Belladone | 3 CO | Rare | Conifères, automne |
+| Cervolent | 2 CO | Rare | Marais, automne |
+| Faxtoryll | 15/– | Exotique | Montagnes, printemps |
+| Feuille d'araignée | 15/– | Commune | Conifères, automne |
+| Feuille de mage | 1 CO | Exotique | Collines, printemps |
+| Gesundheit | 15/– | Limitée | Forêts mixtes, hiver et printemps |
+| Herbuste | 1 CO | Limitée | Prairies, été |
+| Juck | 1 CO | Limitée | Forêts, printemps |
+| Racine de terre | 5 CO | Limitée | Prairies, été |
+| Racine des tombes | 5 CO | Rare | Clairières et cimetières, automne et hiver |
+| Rouille mouchetée | 2 CO | Rare | Collines, printemps |
+| Schlafenkraut | 10/– | Rare | Prairies, printemps |
+| Sobriandre | 1 CO | Exotique | Forêt, automne |
+| Soude commune | 12/– | Commune | Forêts mixtes, automne et hiver |
+| Tarrabeth | 10/– | Commune | Forêts mixtes, été |
+| Valériane | 5/– | Commune | Forêts mixtes, printemps |
+| Varena | 2 CO | Limitée | Collines, printemps |
+
+(MSRC 04 l.32-51)
+
+**Hors saison**, une herbe devient plus rare d'un cran. Une Exotique est introuvable. (MSRC 04 l.21)
+
+#### Trouver des herbes › L'Activité Récolter
+
+Entre deux aventures, si tu as Savoir (Herbes). (MSRC 04 l.57, MSRC 04 l.61)
+
+1. **Choisis tes herbes** : de saison, et à une journée de voyage au plus. (MSRC 04 l.61)
+2. **Fais un Test de Savoir (Herbes) Accessible (+20).** (MSRC 04 l.63)
+3. **Dépense tes DR** en doses. Ce qui reste est perdu. (MSRC 04 l.63)
+
+| Disponibilité | DR par dose |
+|---|---|
+| Commune | 1 |
+| Limitée | 2 |
+| Rare | 3 |
+| Exotique | 4 |
+
+(MSRC 04 l.65-70)
+
+#### Préparer une herbe › Cru, infusion, cataplasme ou potion
+
+Chaque herbe a ses préparations, et l'effet change de l'une à l'autre. (MSRC 04 l.75)
+
+| Préparation | Compétence | Se garde |
+|---|---|---|
+| Cru | Aucune | Quelques jours |
+| Infusion | Métier (Herboriste) | Des années, si l'herbe est bien séchée |
+| Cataplasme | Métier (Herboriste) | Un mois |
+| Potion | Métier (Apothicaire) | Un an au moins, en fiole scellée |
+
+(MSRC 04 l.81, MSRC 04 l.85, MSRC 04 l.89, MSRC 04 l.93)
+
+- **Pour nuire**, Métier (Empoisonneur) remplace l'autre Métier. (MSRC 04 l.77)
+- **Pour cacher un mauvais goût** : Métier (Cuisinier) ou Métier (Empoisonneur). (MSRC 04 l.93)
+- **Donner une préparation déjà faite** : presque tout le monde peut le faire. (MSRC 04 l.23)
+
+#### Les herbes de l'Empire › Soigner une blessure
+
+- **Alfunas**, cataplasme : une dose par jour jusqu'à la guérison, et un os cassé ou déboîté guérit deux fois plus vite. (MSRC 04 l.114, MSRC 04 l.116)
+- **Cervolent**, cataplasme : retire 1 État *Hémorragique* sur une blessure récente. Dès la deuxième dose, Test de Résistance Intermédiaire (+0), ou les effets de son infusion. (MSRC 04 l.144, MSRC 04 l.148)
+- **Feuille d'araignée**, cataplasme sous un bandage serré : retire 1 État *Hémorragique* par DR au Test de Guérison de qui pose le bandage. Crue, elle en retire 1 si ce Test est réussi. (MSRC 04 l.157, MSRC 04 l.159, MSRC 04 l.161)
+- **Juck**, cataplasme : rend 1d10 des Blessures perdues à cause du froid. Une fois par jour. (MSRC 04 l.209, MSRC 04 l.213)
+- **Tarrabeth**, cataplasme : fait dormir 24 heures, et le Test de Résistance pour regagner des Blessures devient Très facile (+60) ce jour-là. (MSRC 04 l.277, MSRC 04 l.279)
+- **Valériane**, infusion : rend 1 Blessure. Une dose par jour, et rien contre une Blessure Critique. (MSRC 04 l.289, MSRC 04 l.291)
+
+#### Les herbes de l'Empire › Soigner une maladie
+
+- **Gesundheit**, cataplasme frais : Test de Résistance Accessible (+20), et une Blessure Purulente dure un jour de moins par DR. Une fois par jour, jusqu'à la guérison. (MSRC 04 l.184, MSRC 04 l.186)
+- **Racine des tombes**, cataplasme : +20 aux Tests de la journée contre une Blessure Purulente, seulement si elle vient d'un mort-vivant qui a le Trait *Infecté*. (MSRC 04 l.223, MSRC 04 l.227)
+- **Rouille mouchetée**, crue, contre la Vérole du Tanneur : une dose par jour jusqu'à la guérison donne +10 à tous les Tests liés à la maladie. (MSRC 04 l.237, MSRC 04 l.239)
+- **Rouille mouchetée**, potion, une fois la Vérole du Tanneur attrapée : 1d10 jours de maladie en moins par dose. Plus d'une dose par jour donne la Nausée pendant 1d10 heures. (MSRC 04 l.237, MSRC 04 l.241)
+
+#### Les herbes de l'Empire › Dormir, veiller, dessoûler
+
+- **Schlafenkraut**, infusion : sommeil au bout de 2d10 + 10 minutes. Pendant 4 heures, un bruit a deux fois moins de chances de te réveiller. Réveillé avant leur fin : Test de Résistance Intermédiaire (+0), ou 3 États *Exténué*. (MSRC 04 l.256, MSRC 04 l.258)
+- **Schlafenkraut**, potion : sommeil au bout de 1d10 minutes, et seulement 2 heures difficiles à réveiller. Un Test de Calme Intermédiaire (+0) y résiste, mais il faut encore un Test de Résistance contre l'État *Exténué*. (MSRC 04 l.256, MSRC 04 l.260, MSRC 04 l.262)
+- **Herbuste**, infusion : +10 d'Initiative pendant 1d10 + 4 minutes. Ensuite, Test de Résistance Accessible (+20), ou 1 État *Exténué* par DR d'échec. (MSRC 04 l.196, MSRC 04 l.198)
+- **Varena**, crue : pendant 1d10 heures, tu comptes comme au repos tout en restant actif. Si tu te reposes, tu en tires le double. Ensuite, 1 État *Exténué* pendant une heure. (MSRC 04 l.301, MSRC 04 l.303)
+- **Sobriandre**, crue : +20 aux Tests de Résistance à l'alcool pendant 24 heures. (MSRC 04 l.266, MSRC 04 l.268)
+
+**Le Trait *Immunité (Poison)*** annule la schlafenkraut, et évite l'*Exténué* de l'herbuste sans en ôter le bienfait. (MSRC 04 l.198, MSRC 04 l.262)
+
+#### Les herbes de l'Empire › La magie
+
+- **Feuille de mage**, mangée dans la semaine de sa récolte : +10 à ton prochain Test d'Incantation. Pour chaque dose de plus dans la journée, lance 1d10 : elle ne fait rien si tu obtiens le nombre de doses déjà prises, ou moins. (MSRC 04 l.169, MSRC 04 l.171)
+- **Aromage**, infusion : −10 à tes Tests d'Incantation, et +10 à tes Tests contre la magie qui te vise, pendant 10 heures moins ton Bonus d'Endurance. (MSRC 04 l.126, MSRC 04 l.128)
+- **Aromage**, potion : les mêmes effets pendant une heure. En plus, ni la Seconde vue ni rien d'autre ne voit de magie sur toi, tant que tu n'en fais pas. (MSRC 04 l.126, MSRC 04 l.130)
+
+### Preuves
 
 > Le chapitre 2 décrit les herbes de l'Empire telles que compilées par Hortensia Flaquepeton dans *La Concordance générale des herbes communes selon les régions*. Seul le volet « maladies » est extrait ici ; l'aspect Guérison des blessures renvoie à `competences.md § Guérison`.
 
@@ -793,6 +893,49 @@ Lectures maison révisables :
 Non modélisés : l'invisibilité à la Seconde vue de la potion d'aromage (`MSRC 04 l.130`) et la dose de tarrabeth partagée entre trois flèches (`MSRC 04 l.281`), qui enduit ici l'arme employée.
 
 **Implémente :** [État calculé](../implemente.generated.md#4emaladiesautres-herbes-de-l-empire-msrc-04-l-99-303)
+
+---
+
+## Herbes qui empoisonnent — MSRC 2
+
+### Règle
+
+#### Les herbes qui nuisent › Une herbe à faire avaler
+
+- **Agurk**, vapeurs d'infusion : Test de Résistance Intermédiaire (+0), ou −20 de Dextérité pendant 3 heures. (MSRC 04 l.101, MSRC 04 l.103)
+- **Agurk**, potion : 2 États *Empoisonné*, contre lesquels on fait un Test de Résistance Complexe (−10). (MSRC 04 l.101, MSRC 04 l.105)
+- **Cervolent**, infusion : Test de Résistance Intermédiaire (+0), ou −10 aux Tests d'Intelligence et de Force Mentale pendant 2d10 + 4 heures. Une dose de plus ne change rien. (MSRC 04 l.144, MSRC 04 l.146)
+- **Son goût amer** se remarque dans une boisson par un Test de Perception Complexe (−10). (MSRC 04 l.146)
+- **Racine des tombes**, potion : pâleur de cadavre et peau froide pendant 1d10 + 2 heures, rien d'autre. (MSRC 04 l.223, MSRC 04 l.229)
+
+**Le Trait *Immunité (Poison)*** annule l'agurk et le cervolent. (MSRC 04 l.103, MSRC 04 l.146)
+
+#### Les herbes qui nuisent › Une herbe sur la peau
+
+**Juck**, sève crue : au bout de 1d10 minutes, démangeaison et −20 à tous les Tests pendant 2d10 + 40 minutes. (MSRC 04 l.209, MSRC 04 l.211)
+
+**Pour l'oublier 10 minutes** : Test de Force Mentale Intermédiaire (+0). 1 DR réduit ce malus de moitié, 2 DR l'annulent. (MSRC 04 l.211)
+
+#### Les herbes qui nuisent › Une herbe sur une arme
+
+- **Racine des tombes**, sève crue, contre les morts-vivants : Test de Résistance Complexe (−10), ou 1 État *Empoisonné*. (MSRC 04 l.223, MSRC 04 l.225)
+- **Tarrabeth** : qui est blessé fait un Test de Résistance Intermédiaire (+0), ou prend 1 État *Exténué*. Une dose suffit à une arme, ou à trois flèches ou carreaux. (MSRC 04 l.281)
+
+### Preuves
+
+> « Inhaler les vapeurs d'une infusion d'agurk provoque de légers tremblements (Dextérité –20) pendant trois heures, sauf si le Personnage réussit un Test de **Résistance Intermédiaire (+0)** ou s'il est immunisé au poison. » — `MSRC 04 l.103`
+
+> « Sous forme de potion, l'agurk est un poison potentiellement mortel. Elle inflige 2 États *Empoisonné*, qui peuvent être combattus par un Test de **Résistance Complexe (–10)**. » — `MSRC 04 l.105`
+
+> « Le cervolent est une neurotoxine très légère. Son infusion a un goût amer, et, si elle est ajoutée à une boisson, son goût pourra être détecté par un Test de **Perception Complexe (–10)**. Un Personnage qui boit une infusion de cervolent doit réussir un Test de **Résistance Intermédiaire (+0)** ou subir un malus de –10 à ses jets d'Intelligence et de Force mentale pendant 2d10+4 heures. Une personne ne peut recevoir qu'une dose à la fois ; toute dose supplémentaire est sans effet. Le Trait Immunité (Poison) annule complètement les effets du cervolent. » — `MSRC 04 l.146`
+
+> « Cette herbe est surtout utilisée pour faire des farces, et elle est particulièrement appréciée des enfants des campagnes. Ils frottent un peu de la sève des feuilles sur la peau de leur pauvre victime, et 1d10 minutes plus tard, la zone touchée commence à la démanger de façon incontrôlable. Le Personnage subit alors un malus de –20 à tous ses Tests pendant 2d10 + 40 minutes, à cause de la distraction que provoquent la démangeaison et le besoin de se gratter. Un Test de **Force Mentale Intermédiaire (+0)** peut être réalisé pour ignorer la démangeaison pendant 10 minutes : un seul DR obtenu réduit le malus de 10, obtenir au moins deux DR annule le malus deux DR. » — `MSRC 04 l.211`
+
+> « Étalée sur une arme, la sève coagulée issue du tubercule de cette plante est nocive pour les créatures qui ont le Trait Mort-vivant, et leur inflige un État *Empoisonné* si elles ne réussissent pas un Test de **Résistance Complexe (–10)**. » — `MSRC 04 l.225`
+
+> « Assez étrangement, toute personne qui consomme une potion de racine de tombes préparée correctement devient soudain d'une pâleur cadavérique, et sa peau devient froide au toucher pendant 1d10+2 heures. Si la potion a d'autres effets plus utiles, la plupart des herboristes l'ignorent. » — `MSRC 04 l.229`
+
+> « Étalée sur une lame, ou, comme c'est plus souvent le cas, sur la pointe d'une flèche, la dose sera trop petite pour provoquer un lourd sommeil, utilisation pour laquelle la plante est connue. Cependant, les personnes blessées par une arme ainsi préparée se sentiront quand même terriblement fatiguées, et devront réussir un Test de **Résistance Intermédiaire (+0)** ou subir un État *Exténué*. Une dose de tarrabeth peut être appliquée sur une seule arme, ou trois flèches ou carreaux. » — `MSRC 04 l.281`
 
 ---
 

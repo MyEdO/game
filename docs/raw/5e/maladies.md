@@ -22,6 +22,15 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 
 ## Identification et antidote
 
+### Règle
+
+#### Soigner un empoisonné › Trouver l'antidote
+
+1. **Reconnais le poison et l'antidote qu'il faut** : Test de Guérison Complexe (−1 DR), ou de Métier (Empoisonneur) Accessible (+2 DR). (CRB 040 l.5)
+2. **Donne l'antidote.** C'est peut-être une herbe, un produit d'alchimiste, ou plus étrange encore. (CRB 040 l.5)
+
+### Preuves
+
 > « Poisons can inflict some of the same symptoms as a disease, but the effects usually don't last quite as long, and treating them requires identifying the poison and administering an appropriate antidote. A **Difficult (-1 SL) Heal** Test, or an **Average (+2 SL) Trade (Poisoner)** Test correctly identifies the poison and the antidote required, which could be anything from a herbal preparation to an alchemical concoction to something far more esoteric. » — `CRB 040 l.5`
 
 Soigner un poison, c'est l'identifier puis administrer son antidote. L'identification est un Test de Heal Difficult (-1 SL) ou de Trade (Poisoner) Average (+2 SL). La nature de l'antidote est laissée ouverte **[au MJ]**.
@@ -48,11 +57,38 @@ Celle de la Blessure Purulente est *Until cured* (`CRB 039 l.67`).
 
 ## Le Test d'Endurance
 
+### Règle
+
+#### Être empoisonné › Résister
+
+**Presque tout poison se résiste par un Test de Résistance.** Le plus souvent il donne des États *Empoisonné*. Il peut aussi endormir, faire délirer, ou donner les Symptômes d'une maladie. (CRB 040 l.7)
+
+### Preuves
+
 > « Poisoning is almost always handled by having the affected Character make an Endurance Test to avoid or mitigate the effects of the poison. The effects of poisons vary. Most commonly they impose *Poisoned* Conditions on the affected Character, but they may cause sleepiness, delirium, disease Symptoms, or a combination of such factors. » — `CRB 040 l.7`
 
 L'État *Poisoned* : fiche [`etats`](etats.md#poisoned--empoisonné---1-sl-wound-perdue-et-endurance).
 
 ## Dosage selon la Taille
+
+### Règle
+
+#### Doser un poison › Combien de doses
+
+- **Une dose force un Test** chez une cible Petite ou Moyenne. (CRB 040 l.11)
+- **Chaque dose de plus** rend ce Test plus difficile d'un cran. (CRB 040 l.11)
+
+| Taille de la cible | Ce qu'il faut |
+|---|---|
+| Petite | 1 dose compte comme 4 |
+| Moyenne | Comme prévu |
+| Grande | 2 doses comptent comme 1 |
+| Énorme | 5 doses comptent comme 1 |
+| Monstrueuse | 20 doses comptent comme 1 |
+
+(CRB 040 l.15-21)
+
+### Preuves
 
 > « Most poisons are prepared with the intention of harming a human-sized target. A dose of poison is defined as the amount needed to force a single Endurance Test on characters of *Small* or *Average* Size. For every additional dose applied, the Difficulty of the Endurance Test required to resist the poison worsens by 1 step. When used against creatures of different Sizes, more or less poison may be required. » — `CRB 040 l.11`
 
@@ -79,6 +115,14 @@ Chaque dose au-delà de la première durcit le Test d'un cran. Les crans de Tail
 **Implémente :** [État calculé](../implemente.generated.md#5emaladiesdosage-selon-la-taille)
 
 ## Traits immunisés au poison
+
+### Règle
+
+#### Être empoisonné › Qui ne craint rien
+
+**D'habitude, les créatures qui ont un de ces Traits** : *Fabriqué*, *Démoniaque*, *Éthéré* ou *Mort-vivant*. (CRB 040 l.23)
+
+### Preuves
 
 > « **Note:** Creatures with the following Creature Traits are usually immune to poison: *Construct*, *Daemonic*, *Ethereal*, and *Undead*. » — `CRB 040 l.23`
 
