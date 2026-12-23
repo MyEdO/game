@@ -70,6 +70,28 @@
 .visite-de-campagne .glose, .avis-du-sol .glose { color: var(--ivoire); }
 .avis-du-sol { z-index: 5; }
 .combat-ecran > .avis-du-sol[role="alert"] { top: 64px; bottom: auto; }
+/* Le sol d'un combat sans cases (`CALQUES_DU_SOL`, `plateau.ts`) : le voile de ce que le groupe ne voit pas, les nappes, les portées du tour, la visée du curseur. */
+.sol-libre, .visee-au-sol { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; will-change: transform; }
+.zone-marche, .chemin.marche { --zone: #8fc7fa; }
+.zone-course, .chemin.course { --zone: #9b6be0; }
+.zone-intention, .chemin.charge { --zone: #3fd0c9; }
+.chemin.hors-de-portee { --zone: #777777; }
+.portees .aires { opacity: .32; }
+.portees .aires path { fill: var(--zone); stroke: var(--zone); }
+.portees .bord { fill: none; stroke: var(--zone); stroke-width: calc(var(--joint) + 4px / var(--k, 1)); stroke-linejoin: round; }
+.nappe { fill: currentColor; fill-opacity: .34; stroke: currentColor; stroke-width: calc(2px / var(--k, 1)); }
+.nappe.menace { color: #d11a1a; }
+.zone-visee { fill: #3fd0c9; fill-opacity: .34; stroke: #3fd0c9; stroke-width: calc(2.5px / var(--k, 1)); }
+.zone-visee.invalide { fill: #777777; stroke: #777777; }
+.chemin path { fill: none; stroke-linecap: round; }
+.chemin .lisere { stroke: var(--chene-nuit); stroke-width: calc(7px / var(--k, 1)); }
+.chemin .couru { stroke: var(--zone); stroke-width: calc(4px / var(--k, 1)); }
+.chemin .reste { stroke: #777777; stroke-width: calc(3px / var(--k, 1)); stroke-dasharray: calc(1px / var(--k, 1)) calc(8px / var(--k, 1)); }
+.chemin .hors-plan { opacity: .4; }
+.chemin .arret { fill: color-mix(in srgb, var(--zone) 35%, transparent); stroke: var(--zone); stroke-width: calc(3px / var(--k, 1)); }
+.mots-de-la-visee { position: absolute; z-index: 2000000; translate: -50% -100%; margin-top: calc(-18px / var(--k, 1)); padding: 0 .4em; pointer-events: none; white-space: nowrap; font: 600 calc(15px / var(--k, 1)) "Spectral", serif; color: var(--ivoire); background: color-mix(in srgb, var(--chene-nuit) 82%, transparent); }
+.mots-de-la-visee:empty { display: none; }
+.champ-de-bataille[data-jeu] { cursor: pointer; }
 .porte-du-tour {
   position: absolute; z-index: 1000000; translate: -50% -50%; padding: 0; cursor: pointer;
   background: color-mix(in srgb, var(--or-eclat) 22%, transparent); border: 3px solid var(--or-eclat); border-radius: 6px;

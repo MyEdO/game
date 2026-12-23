@@ -28,6 +28,11 @@ describe('hauteurDeLOeil', () => {
     expect(hauteurDeLOeil(s, { x: 3, y: 0, z: 1 })).toBe(EYE_H);
   });
 
+  it('au déplacement libre, aucune case voisine ne l’abaisse', () => {
+    const s: Scene = { ...couloir(plancher), deplacement: 'libre' };
+    expect([0, 1, 2, 3].map((x) => hauteurDeLOeil(s, { x, y: 0, z: 0 }))).toEqual([EYE_H, EYE_H, EYE_H, EYE_H]);
+  });
+
   it('un mur entre la case d’avant et la case couverte ne l’abaisse pas', () => {
     const s = { ...couloir(plancher), walls: [{ x: 2, y: 0, side: 'E' as const }] };
     expect(hauteurDeLOeil(s, { x: 2, y: 0, z: 0 })).toBe(EYE_H);

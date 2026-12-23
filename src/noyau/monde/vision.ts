@@ -36,6 +36,7 @@ import { ancreDuDecor } from './footprint';
 import { piedDuDecor } from './poseDuDecor';
 import { Pt } from './path';
 import { chebyshev, distanceEntre } from '../../engine/grid';
+import { eventail, type Sommet } from '../../geometry/contour';
 import { isHeld } from '../../engine/weaponLoad';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -87,6 +88,9 @@ export interface LightSource {
    *  l'aplomb de `pos`, à la hauteur par défaut (`FLAME_LIFT_M`). */
   foyer?: { x: number; y: number; h: number };
 }
+
+/** Une part du sol qu'un spectateur voit : son contour, `eclaire` par l'un de ces contours s'il ne le voit qu'à leur lumière. */
+export interface PartVue { contour: Sommet[]; eclaire?: Sommet[][] }
 
 /** Champ de lumière : niveau d'éclairement 0..1 d'une case, et le plancher `ambient` du niveau de la scène. `sourceLit` =
  *  cases dans le rayon d'une SOURCE ponctuelle avec la Ligne de Vue depuis elle (hors plancher ambiant), visibles si on y
@@ -411,6 +415,47 @@ function vueAuPoint(scene: Scene, viewers: readonly Viewer[], light: LightField,
     const eclaire = () => (aPortee && ((d <= v.radiusTiles && light.at(p.x, p.y, p.z) >= seuilDeVue) || eclairageDeLaCase(p, light, v, cat, echelle) === 'plein')) || !!light.sourceLit?.has(cle);
     return losClear(scene, ici, p, smoke, cat) && eclaire();
   }));
+}
+
+/** L'écart (radians) de deux caps d'un regard, les caps d'une part du tour, et l'écart (unités du plan) auquel elle suit ce
+ *  qui l'arrête. */
+const PAS_DU_REGARD = Math.PI / 60, CAPS_D_UNE_PART = 5, FINESSE_DU_REGARD = 0.05;
+
+/** Le sol que voient les `viewers` d'une scène au déplacement libre (`vueAuPoint`), à l'étage `z` et sous lui là où il n'a
+ *  pas de sol, part après part. */
+export function* solEnVue(
+  scene: Scene, viewers: readonly Viewer[], { ambient, sources }: { ambient: number; sources: readonly LightSource[] }, smoke: readonly PartDeZone[], z: number, cat: Catalogue,
+): Generator<PartVue, void> {
+  const espace = espaceDeLaScene(scene, cat), pleine = ambient >= regle('eclairage-seuil-pleine-lumiere', cat), assez = ambient >= regle('eclairage-seuil-de-vue', cat);
+  const auSol = (p: Sommet): Required<Pt> => ({ ...p, z: espace.coteDe({ ...p, z }) === null ? 0 : z });
+  function* tour(centre: Sommet, portee: (cap: number) => number, voit: (p: Required<Pt>) => boolean) {
+    for (let c = -Math.PI; c < Math.PI - 1e-9; c += CAPS_D_UNE_PART * PAS_DU_REGARD) {
+      const caps = Array.from({ length: CAPS_D_UNE_PART + 1 }, (_, i) => c + i * PAS_DU_REGARD);
+      yield eventail(centre, caps, portee, (p) => voit(auSol(p)), FINESSE_DU_REGARD);
+    }
+  }
+  const eclaires = new Map<number, Sommet[][]>();
+  for (const v of viewers) {
+    const { x, y } = v.pos, extension = v.extensionTiles ?? 0;
+    const rayon = pleine || v.seesInDark ? Math.max(v.radiusTiles, v.darkTiles) : Math.max(assez ? v.radiusTiles : 0, ambient > 0 ? v.darkTiles : 0);
+    const voit = (p: Required<Pt>) => losClear(scene, { x, y, z: v.z }, p, smoke, cat);
+    for (const contour of tour({ x, y }, () => rayon, voit)) yield { contour };
+    const auLoin = sources.filter((s) => Math.hypot(s.pos.x - x, s.pos.y - y) + s.radiusTiles + extension > rayon);
+    if (!auLoin.length) continue;
+    if (!eclaires.has(extension)) {
+      const flaques: Sommet[][] = [];
+      for (const s of sources) {
+        const { sourceLit } = computeLightField(scene, 0, [s], smoke, undefined, cat, extension);
+        for (const flaque of tour({ x: s.pos.x, y: s.pos.y }, () => s.radiusTiles + extension, (p) => sourceLit!.has(`${p.x},${p.y},${p.z}`))) {
+          flaques.push(flaque);
+          yield { contour: [] };
+        }
+      }
+      eclaires.set(extension, flaques);
+    }
+    const jusquAuBout = Math.max(...auLoin.map((s) => Math.hypot(s.pos.x - x, s.pos.y - y) + s.radiusTiles + extension));
+    for (const contour of tour({ x, y }, () => jusquAuBout, voit)) yield { contour, eclaire: eclaires.get(extension)! };
+  }
 }
 
 /**

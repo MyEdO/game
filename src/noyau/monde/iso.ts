@@ -44,6 +44,7 @@ export function oeilDeLaCase(scene: Scene, p: Pt, cat: Catalogue = catalogueDuPr
  *  la case d'avant : il n'entre jamais dans un plafond, et le sol qu'il cherche sous lui devant ses pas est celui de la
  *  case basse, jamais le plancher qui la couvre. PUR. */
 export function hauteurDeLOeil(scene: Scene, p: Pt, cat: Catalogue = catalogueDuProcessus()): number {
+  if (scene.deplacement === 'libre') return oeilDeLaCase(scene, p, cat);
   const sol = heightAt(scene, p.x, p.y, p.z ?? 0);
   return Math.min(oeilDeLaCase(scene, p, cat), ...walkNeighbors(scene, p, cat).map((q) => sousLePlafond(scene, q, sol, cat)));
 }

@@ -36,7 +36,7 @@ import { meteoSurLesBandes, type FxDuLieu, type MeteoDuRegard } from './monde/me
 import { weatherCondition, type Weather } from '../engine/travelStages';
 import { visibilityDef } from '../engine/seaWeather';
 import { FLAME_LIFT_M } from './monde/vision';
-import { discTiles, type BattleZone } from './monde/zones';
+import { discTiles, semisDeLaPart, type BattleZone } from './monde/zones';
 import { campOf } from '../engine/relations';
 import { caseDeZoneEnVue, caseEnVue, corpsEnVue, porteurEnVue } from './visionDuGroupe';
 import type { Evenement } from './partie';
@@ -549,7 +549,7 @@ function aLaVueDuGroupe(etat: Jeu, e: EffetEmis): Effet[] {
       const cases = e.cases.filter(caseDeZoneEnVue(etat));
       if (!cases.length) return [];
       const auteur = enVue(e.de) ? {} : { de: null, depart: null, trajet: null };
-      return [{ ...e, ...auteur, cases }];
+      return [{ ...e, ...auteur, cases: cases.flatMap(semisDeLaPart) }];
     }
     case 'flottant':
       if (e.sur !== null) return enVue(e.sur) ? [e] : [];

@@ -7,7 +7,7 @@ import { terrainEnVue } from '../../src/hote/projection';
 import { dansLeContour, espaceDeLaScene } from '../../src/noyau/index';
 import type { ImmersionMontee } from '../immersion/immersion';
 import { TRAINEES } from '../kit/effets';
-import { fermerLeCombat, ouvrirLeCombat, pionsDu } from './ecranDeCombat';
+import { fermerLeCombat, mettreALEchelle, ouvrirLeCombat, pionsDu } from './ecranDeCombat';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { poserLaPageDeLImmersion, suivreLesMontees } from './immersion.testkit';
 import { partieDuScenario } from './partie.testkit';
@@ -102,19 +102,36 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
     expect(ville.camera.position.y).toBeGreaterThan(haut + 1.8);
   }, 120_000);
 
-  it('entre la rue et la salle, la coupe montre la tranche du mur', async () => {
-    const { camera, scene: ville } = await dresser([pasDe(dehors.id), pasDe(dehors.id)]);
-    const [[, depuis], [, jusque]] = [PLACES[dehors.id], PLACES[auRez.id]];
+  /** Ce que la coupe tranche, en triangles au plan du relevé. */
+  function tranches({ camera, scene: ville }: ImmersionMontee): { x: number; y: number }[][] {
     const pleins: { x: number; y: number }[][] = [];
     ville.traverse((o) => {
       if (!('geometry' in o) || Math.abs(o.position.y - camera.position.y) > 0.05) return;
-      const { array } = (o as unknown as { geometry: { attributes: { position: { array: ArrayLike<number> } } } }).geometry.attributes.position;
-      for (let i = 0; i < array.length; i += 12) pleins.push([0, 3, 6, 9].map((k) => ({ x: array[i + k], y: array[i + k + 2] })));
+      const { attributes: { position: { array } }, index } = (o as unknown as { geometry: { attributes: { position: { array: ArrayLike<number> } }; index: { array: ArrayLike<number> } } }).geometry;
+      for (let i = 0; i < index.array.length; i += 3) pleins.push([0, 1, 2].map((k) => 3 * index.array[i + k]).map((k) => ({ x: array[k], y: array[k + 2] })));
     });
-    const tranches = Array.from({ length: 100 }, (_, i) => depuis + (jusque - depuis) * i / 99)
+    return pleins;
+  }
+
+  it('entre la rue et la salle, la coupe montre la tranche du mur', async () => {
+    const pleins = tranches(await dresser([pasDe(dehors.id), pasDe(dehors.id)]));
+    const [[, depuis], [, jusque]] = [PLACES[dehors.id], PLACES[auRez.id]];
+    const coupes = Array.from({ length: 100 }, (_, i) => depuis + (jusque - depuis) * i / 99)
       .filter((y) => pleins.some((plein) => dansLeContour({ x: DEVANT_UN_MUR * scene.metresPerTile!, y: y * scene.metresPerTile! }, plein)));
-    expect(tranches.length).toBeGreaterThan(0);
-    expect(tranches.length).toBeLessThan(15);
+    expect(coupes.length).toBeGreaterThan(0);
+    expect(coupes.length).toBeLessThan(15);
+  }, 120_000);
+
+  it('à l’étage, la coupe montre le conduit de chaque cheminée qu’elle tranche', async () => {
+    const montee = await dresser([pasDe(auPremier.id), pasDe(auPremier.id)]), pleins = tranches(montee);
+    const origine = scene.origineDuReleve ?? { x: 0, z: 0 };
+    const coupes = espaceDeLaScene(scene, etat.catalogue).bati.conduits.filter((c) => c.bas < montee.camera.position.y - 0.02 && c.haut > montee.camera.position.y);
+    expect(coupes.length).toBeGreaterThan(0);
+    for (const { contour } of coupes) {
+      const milieu = { x: 0, y: 0 };
+      for (const p of contour) Object.assign(milieu, { x: milieu.x + (p.x - origine.x) / contour.length, y: milieu.y + (p.y - origine.z) / contour.length });
+      expect(pleins.some((plein) => dansLeContour({ x: milieu.x + 0.01, y: milieu.y + 0.013 }, plein))).toBe(true);
+    }
   }, 120_000);
 
   it('la traînée d’un déplacement passe par chaque point de son chemin, de la rue à l’étage', async () => {
@@ -152,6 +169,21 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
     });
     expect(passages[0].coupe).toBeGreaterThan(cote + 1.8);
     expect(passages[4].coupe).toBeGreaterThan(haut + 1.8);
+  }, 120_000);
+
+  it('le champ suit l’actif jusqu’au bout de sa marche, même recadré en chemin', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const cases = [[33.9, 20.2, AU_SOL], [35.14, 21.9, AU_SOL], [34.84, 24.41, AU_SOL]].map(([x, y, z], i) => ({ x, y, z, metres: i }));
+    const arrive = pasDe(dehors.id, { effets: [{ quoi: 'deplacement', qui: dehors.id, cases, allure: 'course', trainee: null, emportePar: null }] });
+    arrive.plateau = arrive.plateau.map((c) => (c.id === dehors.id ? { ...c, pos: [34.84, 24.41, AU_SOL] } : c));
+    ouvrir([pasDe(dehors.id), arrive]);
+    const unite = Number(pion(dehors.id).dataset.px) / PLACES[dehors.id][0];
+    const auPoint = (i: number) => vi.waitFor(() => expect(Number(pion(dehors.id).dataset.px) / unite).toBeCloseTo(cases[i].x, 6), { timeout: 60_000, interval: 5 });
+    await auPoint(1);
+    mettreALEchelle();
+    const place = auChamp(dehors.id);
+    await auPoint(2);
+    auChamp(dehors.id).forEach((v, axe) => expect(v).toBeCloseTo(place[axe], 3));
   }, 120_000);
 
   it('le socle d’un pion couvre le corps à l’écran, au rayon de sa Taille', async () => {

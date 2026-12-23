@@ -409,7 +409,8 @@ export {
   weaponSkillId,
 } from '../engine/combat';
 export { armeDefensiveAUneMain } from '../engine/weaponGroup';
-export { validTargets } from './targeting';
+export { zoneEnPose } from './targetingHolder';
+export { solDuTour, validTargets, type CheminVise, type PartDePortee, type SolDuTour, type ZoneVisee } from './targeting';
 export { freeActFirst } from './turnEconomy';
 export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';
@@ -663,7 +664,7 @@ export { echelleDe, estContinue, sceneMetresPerTile, type Echelle } from '../geo
 export { portesBatiesAuContact } from './monde/roomPortals';
 export { gesteDeLaPorte } from './marcheDuGroupe';
 export { isRoomZone } from './monde/rooms';
-export { sceneZoneTiles } from './monde/zones';
+export { contourDeLaPart, sceneZoneTiles, type PartDeZone } from './monde/zones';
 export {
   capsDeLaPose,
   effectZoneRect,
@@ -687,7 +688,8 @@ export {
 } from './sceneEditLecture';
 export { horsCarteVuDeHaut, lumiereDeLaScene, sourcesPoseesDeLaScene, terrainDuPourtour, type LumiereDeLaScene } from './lumiereDeLaScene';
 export { avecLaLisiere, sceneEnJeu, type Lisiere } from './lisiere';
-export { ambientScalar } from './monde/vision';
+export { ambientScalar, solEnVue, type PartVue } from './monde/vision';
+export { entreesDeLaLumiere, regardsDuGroupe } from './visionState';
 export { effetsDeLAppel, vitrineDesEffets, zonesQuiDurentEnVue, type Effet, type VitrineDesEffets, type ZoneQuiDure } from './effetsDeLAppel';
 export {
   cleDeLaVision,
