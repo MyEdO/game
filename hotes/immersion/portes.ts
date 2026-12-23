@@ -158,7 +158,7 @@ export async function poserLesPortes(
     if (!local.intersectBox(baie, impact)) return false;
     const naissance = p.seuil?.naissance;
     const y = impact.y * p.hauteur;
-    return naissance === undefined || y <= naissance || Math.hypot((impact.x - 0.5) * p.largeur, y - naissance) <= p.largeur / 2;
+    return naissance === undefined || y <= naissance || naissance === p.hauteur || Math.hypot((impact.x - 0.5) * p.largeur, y - naissance) <= p.largeur / 2;
   }
   const visee = (clic?: PointerEvent) => {
     if (clic) {
@@ -199,7 +199,7 @@ export async function poserLesPortes(
       const score = d2 + (clic ? 0 : 5 * (p.leveeM ? Math.max(0, ecart - p.largeur / 2) : ecart) ** 2);
       if (score >= meilleur) continue;
       // Le regard s'arrête à la face du mur que la porte traverse, dont les deux maisons mitoyennes ont chacune leur contour.
-      const aLaFace = Math.max(0, 1 - Math.max(0.001, ((p.epaisseurM ?? 0) + 0.01) / Math.abs(u * p.nx + v * p.nz)));
+      const aLaFace = Math.max(0, 1 - Math.max(0.001, ((p.epaisseurM ?? 0) / 2 + 0.01) / Math.abs(u * p.nx + v * p.nz)));
       const cible = { x: depart.x + u * aLaFace, y: depart.y + v * aLaFace };
       if (!p.baseM && murs.some((mur) => mur.some((a, j) => seCoupent(depart, cible, a, mur[(j + 1) % mur.length])))) continue;
       indice = i;

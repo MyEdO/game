@@ -11,6 +11,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { entreeDeSpecSource } from '../data/schemas/catalogue/libelles';
+import { genresDeLaCreature } from '../data/schemas/catalogue/porteurs';
 import type { TraitInstance } from './statEntry';
 import type { ActiveEffect, ConditionInstance } from './types';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -40,8 +41,7 @@ export function groupsFor(
     for (const g of gs ?? []) if (!out.includes(g)) out.push(g);
   };
   pushAll(entreeDe('species', src.speciesId, cat)?.grantGroups);
-  const genres = new Set<string>();
-  for (let e = src.creature; e; e = e.genre && !genres.has(e.genre.id) ? (genres.add(e.genre.id), entreeDe('creatures', e.genre.id, cat)) : undefined) pushAll(e.grantGroups);
+  if (src.creature) for (const e of [src.creature, ...genresDeLaCreature(src.creature, cat)]) pushAll(e.grantGroups);
   pushAll(src.extras);
   return out;
 }

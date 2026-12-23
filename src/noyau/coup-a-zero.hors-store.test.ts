@@ -73,7 +73,7 @@ describe('coup sur une coque à 0 Blessure', () => {
     const nav = coque('cogue', 'nav', 0);
     poser([h, nav]);
     expect(isOutOfAction(nav)).toBe(false);
-    const res = rederivePassiveAttack(h, nav, canon, sansDouble, 'distance', {});
+    const res = rederivePassiveAttack(h, nav, canon, sansDouble, 'distance', { deFace: false });
     expect(res.hit).toBe(true);
     expect(res.critical, 'le Coup Critique seul').toBe(false);
     const avant = nav.criticalWounds ?? 0;
@@ -88,7 +88,7 @@ describe('coup sur une coque à 0 Blessure', () => {
     const h = tireur();
     const nav = coque('cogue', 'nav', 20);
     poser([h, nav]);
-    expect(rederivePassiveAttack(h, nav, canon, sansDouble, 'distance', {}).critical).toBe(false);
+    expect(rederivePassiveAttack(h, nav, canon, sansDouble, 'distance', { deFace: false }).critical).toBe(false);
   });
 
   it('un chariot à 0 ne prend pas de Critique (EDOC 07 l.334), même sur un double', () => {
@@ -98,7 +98,7 @@ describe('coup sur une coque à 0 Blessure', () => {
     const aZero = (c: Combatant) => critiquesDuCoup(c, { coupCritique: null, prise: true, current: 0, touche: true, relance: relanceLaLocalisation(c, { coupCritique: null, prise: true, current: 0 }), blessures: 0 }).critiques.length;
     expect(aZero(dil)).toBe(0);
     expect(aZero(coque('cogue', 'nav', 0)), 'contrôle : le navire à 0').toBe(1);
-    expect(rederivePassiveAttack(h, dil, canon, sansDouble, 'distance', {}).critical).toBe(false);
+    expect(rederivePassiveAttack(h, dil, canon, sansDouble, 'distance', { deFace: false }).critical).toBe(false);
     const avant = dil.criticalWounds;
     applyAttackResult(banc.getState, banc.setState, h, dil, canon, touche(3, { critical: true, attackerRoll: 22 }));
     const apres = enJeu('dil')!;

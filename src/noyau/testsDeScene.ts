@@ -35,7 +35,7 @@ import { avecLesParticipants, EMPTY_FLOW } from '../engine/flowCore';
 import { contexteDuJet, type JetDeTest } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { designeGaranti } from './ligneDeJet';
-import type { Cloture } from './pendings';
+import type { Cloture, PendingExtendedTest } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CorpsDesReglages } from './reglagesDuJet';
@@ -96,6 +96,36 @@ export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglag
   };
 }
 
+/** Le cumul `total` du Test étendu `p`, au journal. */
+const entreeDuTestEtendu = (p: PendingExtendedTest, total: number) =>
+  ({ sorte: 'etendu', test: 'scene', objet: dataLabel(p.label), cumul: total, cible: p.drCible }) as const;
+
+/** Clôt le Test étendu `p` à son cumul `total` : son journal, le drapeau de sa réussite, son issue de domaine, puis le
+ *  temps de ses `rounds` Rounds joués (`minutesParRound`). LDB 12 l.170-185 */
+function fermerLeTestEtendu(get: Get, set: Set, p: PendingExtendedTest, { total, done, rounds, echoue }: { total: number; done: boolean; rounds: number; echoue: boolean }): void {
+  sortirDeLHote(get, set, { pendingExtendedTest: null }, () => {
+    const avant = comptePorteursDeSuite(get());
+    const etendu = entreeDuTestEtendu(p, total);
+    get().ecrireAuJournal(echoue ? { ...etendu, echoue } : etendu);
+    if (done && p.flag) set({ flags: { ...get().flags, [p.flag]: true } }); // gate la suite (porte/serrure d'éditeur)
+    if (p.outcome) {
+      const applier = tablesPosees().issuesDeTestEtendu[p.outcome.kind];
+      const out = applier?.(get, set, p, total, done);
+      for (const l of out?.applique ? recapDe(out.applique) : []) get().ecrireAuJournal(l.entree);
+    }
+    if (p.minutesParRound) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: rounds * p.minutesParRound }]);
+  });
+}
+
+/** L'arrêt du Test étendu `p` (verbe `annuler`) : d'un Test dont chaque Round prend du temps (`minutesParRound`), dès un
+ *  Round jeté, son issue et son temps, le Round jeté compris ; sinon il se ferme sans issue. ADE3 24 l.17-24 */
+export function arreterLeTestEtendu(get: Get, set: Set, p: PendingExtendedTest): void {
+  const issue = progresDuRound(p, get().catalogue);
+  const rounds = roundsOuverts(p) - (issue ? 0 : 1);
+  if (!p.minutesParRound || !rounds) return sortirDeLHote(get, set, { pendingExtendedTest: null }, () => {});
+  fermerLeTestEtendu(get, set, p, { total: issue?.total ?? p.total, done: issue?.done ?? false, rounds, echoue: false });
+}
+
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetEtendu', 'enfoncerLaPorte'] as const;
 
@@ -123,22 +153,12 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       const { total, done } = issue;
       // MDG 15 l.274-286 ; CRB 076 l.113
       const exhausted = !done && (issue.echoue || (p.tentativesMax != null && roundsOuverts(p) >= p.tentativesMax));
-      const etendu = { sorte: 'etendu', test: 'scene', objet: dataLabel(p.label), cumul: total, cible: p.drCible } as const;
       if (done || exhausted) {
-        sortirDeLHote(get, set, { pendingExtendedTest: null }, () => { // ferme la cascade-hôte aussi
-          get().ecrireAuJournal(done ? etendu : { ...etendu, echoue: true });
-          if (done && p.flag) set({ flags: { ...get().flags, [p.flag]: true } }); // gate la suite (porte/serrure d'éditeur)
-          // Issue de DOMAINE en donnée (kind-agnostique) : appliée qu'elle ait réussi ou buté sur `tentativesMax`.
-          if (p.outcome) {
-            const applier = tablesPosees().issuesDeTestEtendu[p.outcome.kind];
-            const out = applier?.(get, set, p, total, done);
-            for (const l of out?.applique ? recapDe(out.applique) : []) get().ecrireAuJournal(l.entree);
-          }
-        });
+        fermerLeTestEtendu(get, set, p, { total, done, rounds: roundsOuverts(p), echoue: !done });
         return;
       }
       // Round suivant : la cascade-hôte (1 étape) reste, seul `pendingExtendedTest` gagne un Round (re-rendu).
-      get().ecrireAuJournal(etendu);
+      get().ecrireAuJournal(entreeDuTestEtendu(p, total));
       set({ pendingExtendedTest: { ...p, total, impliques: [...new Set([...p.impliques ?? [], ...participantsDuJet(p)])], rounds: [...p.rounds, ...rangeesDuRound(p, roundsOuverts(p) + 1)] } });
     },
     enfoncerLaPorte: () => {

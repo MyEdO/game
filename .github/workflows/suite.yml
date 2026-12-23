@@ -6,7 +6,8 @@ name: Suite
 # Ses checks portent les noms que le ruleset exige du job `suite` de `ci.yml` (`JOB_DE_LA_SUITE`, `contextesRequis`,
 # scripts/gates/gatesDeCi.mjs) : la PR n'entre pas en file avant leur vert. En brouillon, le job sauté ne déplie pas sa
 # matrice : aucun de ces checks n'existe sur la tête. Ses steps sont ceux du job `suite` de `ci.yml`, le checkout mis à
-# part, qui prend la tête de la PR et non sa fusion d'essai ; garde : `scripts/ops/ruleset-main.test.mjs`.
+# part, qui prend la tête de la PR et non sa fusion d'essai, et son plafond, plus long : aucune entrée de file n'attend
+# cette course, et une machine 1,3 fois plus lente dépasse 30 min. Garde : `scripts/ops/ruleset-main.test.mjs`.
 #
 # GitHub ne lance rien sur `pull_request` tant que la PR est en conflit avec sa base (« Workflows will not run on
 # pull_request activity if the pull request has a merge conflict », events-that-trigger-workflows).
@@ -28,7 +29,7 @@ jobs:
     name: suite ${{ matrix.partie }}/${{ strategy.job-total }}
     runs-on: ubuntu-latest
     if: ${{ !github.event.pull_request.draft }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:

@@ -36,6 +36,7 @@
 - [Portée, Allonge et dégradation des armes](#portée-allonge-et-dégradation-des-armes)
 - [Atouts et Défauts d'arme](#atouts-et-défauts-darme)
 - [Armures : table, PA, dégâts et réparation](#armures--table-pa-dégâts-et-réparation)
+- [Armures d'Archives III (ADE3 22-27)](#armures-darchives-iii-ade3-22-27)
 - [Localisation des créatures non humaines](#localisation-des-créatures-non-humaines)
 - [Schéma de profil et Traits standard de créature](#schéma-de-profil-et-traits-standard-de-créature)
 - [Traits d'attaque naturelle des créatures](#traits-dattaque-naturelle-des-créatures)
@@ -547,7 +548,7 @@ Procédure exacte :
 
 **Les quatre Tableaux des Critiques du Livre de base** (en-tête commun `Lancer | Description | PB | Effets supplémentaires`, de `01-10` à `00`) — le moteur lit les tables de `criticals.json` par `src/data/schemas/catalogue/criticals.ts`. L'approche alternative d'*Aux Armes* a ses propres tables (§ 6 ci-dessous).
 
-#### Tableau des Critiques — À la Tête (`LDB 18 l.56-80`)
+#### Tableau des Critiques — À la Tête (`LDB 18 l.57-80`)
 
 | Lancer | Description | PB | Effets supplémentaires |
 |---|---|---|---|
@@ -572,7 +573,7 @@ Procédure exacte :
 | 97-99 | Mâchoire mutilée | 5 | 4 États *Hémorragique* + 3 États *Sonné* ; Test *Résistance Très Difficile (−30)* ou *Inconscient* ; Traumatisme **Fracture (Majeure)** ; perdez la langue + 1d10 dents — **Amputation (Difficile)**. |
 | 00 | Décapitation | Mort | Tête tranchée (atterrit à 1d3 m, voir *Dispersion*) ; mort sur le coup. |
 
-#### Tableau des Critiques — au Bras (`LDB 18 l.81-135`)
+#### Tableau des Critiques — au Bras (`LDB 18 l.103-126`)
 
 | Lancer | Description | PB | Effets supplémentaires |
 |---|---|---|---|
@@ -597,7 +598,7 @@ Procédure exacte :
 | 97-99 | Tendons coupés | 5 | Bras inutilisable — **Amputation (Très Difficile)** ; 3 *Hémorragique* + 1 *À Terre* + 1 *Sonné* ; Test *Résistance Difficile (−20)* ou *Inconscient*. |
 | 00 | Démembrement brutal | Mort | Bras coupé (le sang gicle à 1d3 m, voir *Dispersion*), le coup termine sa course dans la poitrine. |
 
-#### Tableau des Critiques — au Corps / Torse (`LDB 18 l.136-150`)
+#### Tableau des Critiques — au Corps / Torse (`LDB 18 l.128-153`)
 
 | Lancer | Description | PB | Effets supplémentaires |
 |---|---|---|---|
@@ -622,7 +623,7 @@ Procédure exacte :
 | 97-99 | Hémorragie interne | 5 | 1 État *Hémorragique* (retiré uniquement par *Chirurgie*) ; **Infection Sanguine** (voir *Maladie et Infection*). |
 | 00 | Éventré | Mort | Coupé en deux ; tout Personnage à moins de 2 m est couvert de sang. |
 
-#### Tableau des Critiques — à la Jambe (`LDB 18 l.151-187`)
+#### Tableau des Critiques — à la Jambe (`LDB 18 l.155-183`)
 
 | Lancer | Description | PB | Effets supplémentaires |
 |---|---|---|---|
@@ -2667,7 +2668,7 @@ Les Armures sont généralement endommagées de **deux** façons :
 1. **Une capacité spéciale se déclenche**, telle qu'un Sort ou un Talent, endommageant une pièce d'armure.
 2. **Une Blessure Critique est déviée** (cf. Déviation Critique ci-dessous).
 
-> Note de recoupement : l'Atout d'arme **Taille** (LDB 62/63 l.7-8) endommage aussi l'armure — *« Si vous touchez un adversaire, vous Endommagez de 1 Point une pièce d'armure ou un Bouclier frappé tout en blessant la cible. »*
+> Note de recoupement : l'Atout d'arme **Taille** (LDB 62 l.307) endommage aussi l'armure — *« Si vous touchez un adversaire, vous Endommagez de 1 Point une pièce d'armure ou un Bouclier frappé tout en blessant la cible. »*
 
 ### Déviation Critique (LDB 63 l.30-32)
 
@@ -2798,6 +2799,293 @@ Certaines sources naturelles de PA **ne peuvent pas servir à la Déviation Crit
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatpa-naturels-et-deviation-consolidation-edo-mutation-ecailles-epineuses)
 
 ---
+
+## Armures d'Archives III (ADE3 22-27)
+
+Section sœur de [Armures : table, PA, dégâts et réparation](#armures--table-pa-dégâts-et-réparation). *Archives of the Empire, Volume III* est un livre VO : ses citations restent en anglais, le texte français qui les entoure est une reformulation. Le chapitre se présente comme un complément du livre de base :
+
+> « The rules for armour presented in this chapter provide more options and detail to those given in **WFRP** pages 299 to 300. » — `ADE3 22 l.5`
+
+**Qui fait foi** (lectures de l'orchestrateur, révisables, #7468 c.7954894670) : le LDB par défaut, au cœur 4e seul. Ce qu'ADE3 24 à 27 dit autrement (Tests de réparation, qualités, table des pièces, superposition, casques) vit derrière une seule règle optionnelle, désactivée par défaut. Le chapitre 23 est écarté là où il diverge. Règle éteinte, qui a le Métier, les outils et l'atelier répare sans Test (`LDB 63 l.66` ; `LDB 09 l.354`), à une durée maison ; l'armure récupérée (chapitre 22) a sa propre règle optionnelle, active par défaut. Détail : [Partage avec le LDB, règle par règle](#partage-avec-le-ldb-règle-par-règle).
+
+### Armure récupérée sur autrui (ADE3 22 l.7-33)
+
+**Quand tirer.** Une pièce acquise par un Personnage pour qui elle n'a pas été faite lui va ou non, au choix du MJ ; dans le doute, on tire sur la table (`ADE3 22 l.11`) :
+
+> « Whenever a piece of armour is acquired by a Character for whom it was not made, the GM may decide that any given piece of armour will or will not fit (if it was made for a different Species, or a person with a much larger or smaller frame, for example). If it is uncertain whether or not a particular piece might suit a Character, roll on the following table: » — `ADE3 22 l.11`
+
+Table verbatim (`ADE3 22 l.13-19`) :
+
+| D10 Roll | Leather & Soft Kit | Brigandine and Chainmail | Plate |
+|---|---|---|---|
+| 1-2 | Suitable Fit | Suitable Fit | Suitable Fit |
+| 3-4 | Suitable Fit | Suitable Fit | Poor Fit |
+| 5-6 | Suitable Fit | Poor Fit | Poor Fit |
+| 7-8 | Poor Fit | Poor Fit | Won't Fit |
+| 9-10 | Won't Fit | Won't Fit | Won't Fit |
+
+**Trois issues :**
+
+- **Suitable Fit** : la pièce se porte normalement.
+
+> « The armour is a good fit for the looting Character and may be worn as if it were made for them. » — `ADE3 22 l.23`
+
+- **Poor Fit** : la pièce se porte, à son Encombrement entier.
+
+> « The armour is outsized and uncomfortable. It counts as imposing its full ENC even when worn. » — `ADE3 22 l.27`
+
+- **Won't Fit** : la pièce ne se porte pas.
+
+> « The armour is much too large or too small to be worn by the Character at all. » — `ADE3 22 l.31`
+
+**Mise aux mesures.** Elle n'est donnée que pour *Poor Fit*. La pièce se remet aux mesures par les règles de réparation, comme si elle était à 0 PA à toutes ses Localisations :
+
+> « The armour could be adjusted as per the rules for repairing armour. In order to do this it would need to be comprehensively refitted — this can be done using the rules for repairing armour, just as if their piece in question had been reduced to 0 AP in all locations. » — `ADE3 22 l.27`
+
+**Autres Personnages.** Chacun peut tirer à son tour pour la même pièce :
+
+> « If any particular Character does not find a set of armour suitable, the GM may decide that other Characters could roll on the chart to see how well the armour might fit them. » — `ADE3 22 l.33`
+
+**Silences du texte :** un second tirage du même Personnage pour la même pièce ; ce que devient, une fois ajustée, une pièce remise à son premier porteur.
+
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). Le jeu tire pour toute pièce faite pour un autre, à son premier port, une fois par héros et par pièce. Une pièce faite pour un porteur d'une autre Taille ne va pas, sans tirer ; celle dont la Taille de naissance diffère garde sa propre pénalité (`ADE II 02 l.753`), sans tirage. Une pièce ajustée devient celle de son nouveau porteur : le premier, s'il la reprend, l'essaie à son tour. L'ajustement compte les PA de la pièce par Localisation de la table, au moins 1 par Localisation ; elle garde ses dégâts.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatarmure-recuperee-sur-autrui-ade3-22-l-7-33)
+
+### Réparer soi-même (ADE3 24 l.5-30)
+
+**Conditions.** La Compétence Métier de la matière, les Outils de profession et, pour la plate, un atelier. Le Personnage répare son armure ou celle de ses compagnons :
+
+> « A Character may use the Trade Skill to repair their own armour, or that of their companions, if they have the appropriate Trade Skill, Trade Tools and, for plate armour, a Workshop. » — `ADE3 24 l.5`
+
+Les deux tables verbatim, réunies par type d'armure (`ADE3 24 l.11-15` et `ADE3 24 l.19-24`) :
+
+| Type of Armour | Trade Skill Used for Repairs | SL Needed to Repair 1 AP |
+|---|---|---|
+| Leather | Trade (Tailor) — Trade Tools needed | 5 |
+| Brigandine | Trade (Tailor) — Trade Tools needed | 7 |
+| Chainmail | Trade (Smith) — Trade Tools needed | 10 |
+| Reinforced Soft Kit | *(absent de la table des Compétences)* | 10 |
+| Plate | Trade (Smith) — Trade Tools and Forge or Workshop needed | 15 |
+
+**En aventure : Test étendu.** Un jet par heure ; le DR de la table rend 1 PA à une Localisation :
+
+> « They must then carry out an **Extended Challenging (+0) Trade**  Test in order to repair the armour. The Test can be carried out once every hour, and the number of SLs required in order to repair a piece of armour depends on the type of armour being repaired. This represents the amount of time it takes to restore 1 AP to one location. » — `ADE3 24 l.17`
+
+**Entre deux aventures : Activité.** Un seul Test, 1 PA par DR, quelle que soit la matière ; mêmes outils, et une forge ou un atelier pour la plate :
+
+> « In order to do so they must have access to suitable tools (and a forge or workshop if working with plate). » — `ADE3 24 l.28`
+
+> « The Character may then take a single **Average (+20) Trade** Test — repairing 1 AP of armour for every SL they score on the Test. » — `ADE3 24 l.30`
+
+**Silences du texte :** la Compétence qui répare une doublure renforcée (*Reinforced Soft Kit*) ou un camail (*Aventail*) ; l'effet d'un Test raté sur la pièce ; un coût en matériaux ; le DR d'une pièce de doublure sans PA à ajuster ; le cas d'une pièce entièrement brisée, que le texte ne chiffre que chez l'artisan (`ADE3 24 l.34`).
+
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). La doublure, le camail compris, se répare au Métier (Forgeron), comme les mailles. Aucune réparation par un héros ne coûte de matériaux. Règle optionnelle éteinte, l'ouvrage réussit sans Test, au rythme maison de 5 DR par heure, réglable de 1 à 5 : 1 PA prend 1 heure pour le cuir et la brigandine, 2 pour les mailles et la doublure, 3 pour la plate. Règle allumée, chaque Test étendu prend une heure et un échec n'abîme pas la pièce. Un héros répare aussi une pièce brisée, PA par PA, l'emplacement le plus abîmé d'abord.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatreparer-soi-meme-ade3-24-l-5-30)
+
+### Qualités et défauts neufs (ADE3 25 l.16-50)
+
+Quatre entrées absentes du LDB 63 : *Overcoat*, *Reinforced*, *Visor*, *Requires Kit*. *Impenetrable*, *Partial* et *Weakpoints* y ont leur équivalent (voir le partage).
+
+- **Overcoat** — la pièce se porte par-dessus du cuir ou des mailles :
+
+> « Certain types of armour can be worn on top of other types. Brigandine pieces and Plate Breastplates can be worn on top of either Leather or Mail armour. » — `ADE3 25 l.26`
+
+- **Reinforced** — sous la plate, la doublure renforcée lui ôte *Weakpoints* :
+
+> « Some Soft Kits are designed with sections of mail placed to compensate for chinks in a full suit of plate armour. If a kit like this is worn under plate armour, that plate armour loses the *Weakpoints* Flaw. » — `ADE3 25 l.30`
+
+- **Visor** — une Action pour ouvrir ou fermer la visière. Ouverte, le casque perd les capacités de son modèle, gagne *Partial*, et la pénalité de Perception est de −10 :
+
+> « Some helmets come with a visor that can be raised to provide a wider field of vision. If the visor is closed the helmet performs as described. If the visor is opened the helmet loses any special abilities associated with its design and gains the *Partial* Flaw. Perception Tests are made with a –10% penalty when visors are open. It takes an Action to open or close a visor. » — `ADE3 25 l.34`
+
+- **Requires Kit** (défaut) — la pièce exige une doublure :
+
+> « Armour with this flaw can only be worn if a Soft Kit is worn underneath it. » — `ADE3 25 l.46`
+
+**Silences du texte :** si *Impenetrable* et *Weakpoints*, portés par tout casque à visière de la table, comptent parmi les « special abilities associated with its design » perdues visière ouverte ; si *Reinforced* n'agit qu'à la Localisation de la doublure.
+
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). Visière ouverte, le casque garde *Impenetrable* et *Weakpoints*, perd la capacité de son modèle (`ADE3 27 l.5-34`) et gagne *Partial* ; la pénalité de Perception de la visière, −10, remplace celle de la pièce, −20. *Reinforced* n'ôte *Weakpoints* qu'aux Localisations que couvre la doublure.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatqualites-et-defauts-neufs-ade3-25-l-16-50)
+
+### Superposition d'ADE3 et exemple d'Alphonse (ADE3 25 l.52-66)
+
+Le texte ouvre sur un principe, que les règles par matière bornent ensuite :
+
+> « Different grades of armour may be worn on different parts of the body, but the notion that different grades of armour may be layered on top of one another is a misconception. » — `ADE3 25 l.54`
+
+| Matière | Se porte sous | Citation |
+|---|---|---|
+| Doublure (*Soft kit*) | toute armure ; obligatoire sous certaines plates | « They can be worn under any armour and must be worn under certain pieces of plate. » — `ADE3 25 l.56` |
+| Cuir bouilli (*Boiled leather*) | brigandine ou plastron de plate seuls | « It is rigid and tough and cannot be worn under mail or the more complicated pieces of plate. Only brigandine armour or a plate breastplate can be worn over boiled leather. » — `ADE3 25 l.58` |
+| Mailles (*Chainmail*) | brigandine ou plastron de plate seuls | « Only brigandine armour or a plate breastplate can be worn over chainmail. » — `ADE3 25 l.60` |
+| Brigandine | aucune armure | « Brigandine pieces are bulky and cannot be worn under other forms of armour. » — `ADE3 25 l.62` |
+| Plate | la plate ne couvre que la doublure, sauf le plastron | « It is tailor made and close-fitting, so may not be worn over any type of armour other than soft kits. Breastplates are an exception to this rule, and can be worn over boiled leather or chainmail. » — `ADE3 25 l.64` |
+
+**Exemple d'Alphonse** — il fixe que les PA des couches s'additionnent :
+
+> « *Example: Alphonse is looking for as much protection as possible, and has the coin to get it. He can wear a reinforced soft kit with aventail, granting 1 AP to every hit location. A chainmail shirt grants him 2 AP to his body. He chooses plate bracers and leggings, along with a plate breastplate and great helm, granting him 3 AP to each location. In total, this grants him 4 AP to head, legs, and arms, and 6 AP to his body. Unfortunately the complicated plate bracers, leggings, and helm do not allow for the chainmail that grants him the additional 2 AP to his body.* » — `ADE3 25 l.66`
+
+| Localisation | Doublure renforcée ou camail | Mailles | Plate | Total |
+|---|---|---|---|---|
+| Tête | 1 (camail) | – | 3 (*Great Helm*) | 4 |
+| Bras | 1 | – | 3 (*Bracers*) | 4 |
+| Corps | 1 | 2 (*Chainmail Shirt*) | 3 (*Breastplate*) | 6 |
+| Jambes | 1 | – | 3 (*Plate Leggings*) | 4 |
+
+Contradiction interne : le principe de `ADE3 25 l.54` nie la superposition que `ADE3 25 l.26`, `l.58`, `l.60`, `l.64` et l'exemple `l.66` autorisent. La règle spécifique l'emporte sur la générale : les paires nommées se superposent, les autres non.
+
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). La pansière ogre (`ADE II 02 l.699`), absente de la table d'ADE3, est une plate du Corps : sous la règle optionnelle, elle reçoit *Overcoat* comme le plastron (`ADE3 25 l.26`, `ADE3 25 l.64`).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatsuperposition-d-ade3-et-exemple-d-alphonse-ade3-25-l-52-66)
+
+### Table des armures d'ADE3 (ADE3 26 l.5-33)
+
+Table verbatim :
+
+| Armure | Price | Enc | Availability | Penalty | Locations | APs | Qualities & Flaws |
+|---|---|---|---|---|---|---|---|
+| **SOFT KITS** | | | | | | | |
+| Soft Kit | 18/- | 1 | Scarce | - | Arms, Body, Legs | - | - |
+| Reinforced Soft Kit | 2GC | 1 | Scarce | - | Arms, Body, Legs | 1 | Partial, Reinforced |
+| Padding | 2/- | 0 | Scarce | - | Head | - | |
+| Aventail | 12/- | 1 | Scarce | - | Head | 1 | Partial, Reinforced |
+| **BOILED LEATHER** | | | | | | | |
+| Leather Jack | 12/- | 1 | Common | - | Arms, Body | 1 | - |
+| Leather Jerkin | 10/- | 1 | Common | - | Body | 1 | - |
+| Leather Leggings | 14/- | 1 | Common | - | Legs | 1 | - |
+| Leather Skullcap | 8/- | 0 | Common | - | Head | 1 | - |
+| **CHAINMAIL** | | | | | | | |
+| Chainmail Chausses | 2GC | 3 | Scarce | -10 Stealth | Legs | 2 | - |
+| Chainmail Coat | 3GC | 4 | Common | -10 Stealth | Arms, Body | 2 | - |
+| Chainmail Coif | 1GC | 2 | Scarce | -10 Stealth, Perception | Head | 2 | - |
+| Chainmail Shirt | 2GC | 3 | Scarce | -10 Stealth | Body | 2 | - |
+| **BRIGANDINE** | | | | | | | |
+| Brigandine Jack | 3GC | 3 | Scarce | - | Arms, Body | 2 | Overcoat |
+| Brigandine Jerkin | 2GC | 2 | Scarce | - | Body | 2 | Overcoat |
+| **PLATE** | | | | | | | |
+| Bracers | 8GC | 3 | Rare | -10 Stealth | Arms | 3 | Impenetrable, Requires Kit, Weakpoints |
+| Breastplate | 10GC | 3 | Scarce | -10 Stealth | Body | 3 | Impenetrable, Overcoat, Weakpoints |
+| Open Helm | 2GC | 1 | Common | -10 Perception | Head | 3 | Partial |
+| Plate Leggings | 10GC | 3 | Rare | -10 Stealth | Legs | 3 | Impenetrable, Requires Kit, Weakpoints |
+| Great Helm | 2GC | 2 | Rare | -20 Perception | Head | 3 | Impenetrable, Weakpoints |
+| Bascinet | 3GC | 2 | Rare | –20 Perception | Head | 3 | Impenetrable, Visor, Weakpoints |
+| Armet | 3GC | 2 | Rare | –20 Perception | Head | 3 | Impenetrable, Visor, Weakpoints |
+| Sallet | 4GC | 2 | Rare | –20 Perception | Head | 3 | Impenetrable, Visor, Weakpoints |
+
+Seules *Bracers* et *Plate Leggings* portent *Requires Kit* : ni le plastron ni aucun casque n'exige de doublure (`ADE3 26 l.26-33`).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattable-des-armures-d-ade3-ade3-26-l-5-33)
+
+### Modèles de casques (ADE3 27 l.5-34)
+
+Le livre donne les modèles pour équivalents, à quelques capacités près :
+
+> « There is little practical difference between these designs, they are all strong, fully enclosed helms with visors which weigh much the same and provide the same sort of protection. However, in some circumstances particular designs may afford extra protection. » — `ADE3 27 l.5`
+
+- **Great Helm** : aucune capacité propre (`ADE3 27 l.9`). `ADE3 27 l.5` le range parmi les « helms with visors » ; sa ligne de table ne porte pas *Visor* (`ADE3 26 l.30`).
+- **Bascinet** : 4 PA au lieu de 3 contre un tir venu de face.
+
+> « If missile fire strikes the wearer of a Bascinet, and originates from in front of the wearer, then the helmet provides 4 APs rather than 3. » — `ADE3 27 l.15`
+
+- **Armet** : un d10 chaque fois que le casque pourrait perdre 1 PA.
+
+> « The exacting design of the Armet means that it can withstand blows that might damage other helmets. Every time the helmet might lose a point of AP, roll on the Armet Damage table. » — `ADE3 27 l.21`
+
+*Armet Damage*, verbatim (`ADE3 27 l.23-28`) :
+
+| D10 Roll | Effect |
+|---|---|
+| 1-5 | The helmet is damaged as normal. |
+| 6-9 | The helmet is not damaged. |
+| 10 | The helmet is not damaged, but the mechanism for opening the helmet is jammed. The wearer cannot remove the helmet and must eat and drink through a straw until it is either broken open, or fixed by a Hard (–20) Trade (Blacksmith) Test. |
+
+- **Sallet** : 1 Blessure de moins sur un Coup Critique à la tête.
+
+> « A wearer of a Sallet who takes a Critical Hit to the head will take 1 less Wound from the Critical Hit than they otherwise would. » — `ADE3 27 l.34`
+
+Ces capacités se perdent visière ouverte (`ADE3 25 l.34`).
+
+**Silences du texte :** si une Déviation Critique ignore encore la Blessure Critique quand le d10 de l'armet épargne le casque ; ce que coûte au casque de le « broken open » ; si le Forgeron est le porteur ou un tiers ; ce que couvre « in front of the wearer ».
+
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). La Déviation annule la Blessure Critique même quand le d10 épargne l'armet. Forcer le mécanisme brise la pièce, à la tête, et libère son porteur. Le Test de Métier (Forgeron) prend une heure, réussi ou non ; tout héros du groupe qui a la Compétence le tente, le porteur comme un compagnon, si la compagnie a les outils ; un artisan qui remet la pièce en état la débloque aussi. « De face » couvre la direction où regarde le porteur et ses deux voisines, soit 45° de part et d'autre (`LDB 14 l.62`).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatmodeles-de-casques-ade3-27-l-5-34)
+
+### Partage avec le LDB, règle par règle
+
+« Écarté » : la règle d'ADE3 ne se joue pas. « Optionnel » : elle ne se joue que sous la règle optionnelle désactivée par défaut. Statuts : #7468 c.7954894670.
+
+| Règle | LDB (VF) | ADE3 (VO) | Partage |
+|---|---|---|---|
+| Dégât d'armure | « Chaque fois qu'une pièce d'armure est endommagée, les PA de l'emplacement endommagé sont réduits de 1. » — `LDB 63 l.19` | « Whenever you are instructed to damage a piece of armour, the APs in the location are reduced by 1. » — `ADE3 23 l.5` | Identique |
+| Seuil d'inutilisable | « Si cela réduit les PA de l'emplacement en dessous de 0, l'Armure devient inutilisable. » — `LDB 63 l.21` | « If this lowers the APs to 0 in that location, the armour there is rendered useless. » — `ADE3 23 l.7` | Divergent, écarté |
+| Causes du dégât | « Une capacité spéciale se déclenche, telle qu'un Sort ou un Talent, endommageant une pièce d'armure. » — `LDB 63 l.25` ; « Une Blessure Critique est déviée. » — `LDB 63 l.26` | « A special ability triggers, such as a Spell or Talent, damaging a piece of armour. » — `ADE3 23 l.11` ; « A Critical Wound is deflected. » — `ADE3 23 l.12` | Identique |
+| Déviation Critique | « vous pouvez choisir de laisser votre armure être endommagée de 1 PA dans le but d'ignorer la Blessure Critique. » — `LDB 63 l.30` | « they can choose to let their armour be damaged by 1 AP to ignore the Critical Wound. » — `ADE3 23 l.20` | Identique |
+| Déviation d'une Blessure Critique née du passage sous 0 Blessure | Absent de LDB 63 (chapitre lu en entier) | « When it comes to Critical Wounds caused by reducing your Wounds to below zero, sacrificing armour in this way only has an effect if it prevents Wounds being reduced to below zero. » — `ADE3 23 l.24` | Divergent (restriction ajoutée), écarté |
+| Discrétion en maille ou plate | « Porter n'importe quelle maille ou plate confère chaque fois une pénalité de -10 en Discrétion. » — `LDB 63 l.92` | « Wearing any Chainmail or Plate imposes a penalty of –10 to any Stealth Tests. » — `ADE3 23 l.16` | Identique |
+| Réparation par un artisan | « Réparer une armure coûte 10 % de son prix de base par PA perdu. » et « Si une partie de votre armure est complètement brisée, la réparer vous coûtera 30 % du prix de base de l'armure » — `LDB 63 l.64` | « If a suitable NPC smith is asked to repair armour it costs 10% of the armour's base price per AP lost to repair it. » et « If a section of your armour is completely broken, it will cost you 30% of the armour's base cost to fix » — `ADE3 24 l.34` | Identique |
+| Réparer soi-même | « Vous pouvez aussi réparer votre propre armure si vous possédez la Compétence Métier appropriée, les Outils de profession et un atelier pour une Armure de Plate. » — `LDB 63 l.66` | « The Test can be carried out once every hour, and the number of SLs required in order to repair a piece of armour depends on the type of armour being repaired. » — `ADE3 24 l.17` | Complété. Jouent toujours : le Métier par matière, l'armure d'un compagnon, et le DR par PA, qui donne les heures. Optionnels : le Test étendu, sa durée d'une heure par jet et l'Activité |
+| Encombrement d'une pièce portée | « Les objets portés comme les armures, les vêtements et les bijoux voient tous leur Encombrement diminuer de 1 » — `LDB 61 l.21` | « It counts as imposing its full ENC even when worn. » — `ADE3 22 l.27` | Complété : une pièce *Poor Fit* perd cette réduction |
+| Impénétrable | « Toutes les Blessures Critiques causées par un nombre impair pour vous toucher, tel que 11 ou 33, sont ignorées. » — `LDB 63 l.78` | « All Critical Wounds caused by attacks scoring an odd number to hit you, such as an 11 or 33, are ignored. » — `ADE3 25 l.22` | Identique |
+| Points faibles | « Si votre adversaire possède une arme avec l'Atout Empaleuse et obtient un Critique, les PA de votre armure sont ignorés. » — `LDB 63 l.90` | « If your opponent has a weapon with the *Impale* Quality and scores a Critical, any APs of your armour are ignored. » — `ADE3 25 l.50` | Identique ; *Reinforced* peut l'ôter (optionnel) |
+| Partielle | « Un adversaire qui obtient un nombre pair pour vous toucher, ou obtient un Coup Critique, ignore les PA de l'armure Partielle. » — `LDB 63 l.86` | « An opponent who rolls an even number to determine hit location, or a Critical Hit, ignores the partial armour's APs. » — `ADE3 25 l.42` | Divergent, écarté par défaut, optionnel : le LDB lit le jet pour toucher, ADE3 le nombre de Localisation |
+| Superposition : cuir | « Le cuir souple peut être porté sans pénalité sous n'importe quelle autre Armure. » — `LDB 63 l.60` | « It is rigid and tough and cannot be worn under mail or the more complicated pieces of plate. » — `ADE3 25 l.58` | Divergent, écarté par défaut, optionnel |
+| Superposition : mailles | « Une armure Flexible peut être portée sous une couche d'armure non Flexible si vous le souhaitez. Si c'est le cas, vous gagnez les bénéfices des deux. » — `LDB 63 l.74` | « Only brigandine armour or a plate breastplate can be worn over chainmail. » — `ADE3 25 l.60` | Divergent, écarté par défaut, optionnel |
+| Valeurs de la table | `LDB 63 l.39-58` | `ADE3 26 l.5-33` | Divergent, écarté par défaut, optionnel (écarts ci-dessous) |
+
+**Partielle, ce que change la lecture d'ADE3.** La Localisation se lit au jet pour toucher inversé : « un résultat de 23 au toucher devient un 32 sur le tableau » (`LDB 13 l.133`). Sur ce 23, le LDB garde les PA de la pièce (23 est impair) ; ADE3 les ignore (32 est pair).
+
+**Partielle, sur une touche sans attaque propre à sa victime** (lectures de l'orchestrateur, révisables, #7547). Le jet « pour vous toucher » est celui du coup dont la touche vient, un allié touché comptant comme un adversaire :
+
+- l'allié d'un *Oups !* 91-00 : le Test d'attaque raté, qui donne aussi la Localisation et, par son dé des unités, le DR (`LDB 14 l.30`) ;
+- le tireur et l'équipage d'un Incident de tir, et les touches de sa Salve : le Test raté, pair par définition, donc la pièce ne protège pas (`LDB 14 l.34` ; `MDG 12 l.464` ; `AA 10 l.274-276`) ;
+- chaque cible d'une Explosion ou d'un Tir de zone : l'unique Test du tir, Coup Critique compris (`LDB 62 l.254` ; `AA 08 l.91-95` ; `MDG 12 l.471`) ;
+- le prêtre qui reçoit les Dégâts à la place de sa cible : le Test de l'attaque (`LDB 43 l.107`).
+
+Points faibles suit la même lecture : une Empaleuse, sur un Coup Critique, ignore les PA de chaque cible (`LDB 63 l.90`). Là où la parité est celle du numéro de Localisation (`ADE3 25 l.42`), ce numéro est le dé qui a tiré la Localisation, sinon le jet inversé ; une Localisation désignée par la règle, comme le Bras principal, n'en a pas.
+
+**Cuir : mêmes pièces, autre matière.** Les quatre pièces de 1 PA que le LDB range en *Cuir souple* (`LDB 63 l.41-45`) sont en *Boiled leather* chez ADE3 (`ADE3 26 l.12-16`), d'où l'interdit de `ADE3 25 l.58`.
+
+**Écarts de la table, pièce par pièce** (les colonnes non citées sont égales ; « – » : aucun) :
+
+| Pièce LDB | Pièce ADE3 | LDB | ADE3 |
+|---|---|---|---|
+| Calotte de cuir (`LDB 63 l.42`) | Leather Skullcap (`ADE3 26 l.16`) | Partielle | – |
+| Chausses de mailles (`LDB 63 l.49`) | Chainmail Chausses (`ADE3 26 l.18`) | Flexible | – |
+| Chemise de mailles (`LDB 63 l.50`) | Chainmail Shirt (`ADE3 26 l.21`) | Enc 2 ; Flexible | Enc 3 ; – |
+| Coiffe de mailles (`LDB 63 l.51`) | Chainmail Coif (`ADE3 26 l.20`) | Flexible, Partielle | – |
+| Cotte de mailles (`LDB 63 l.52`) | Chainmail Coat (`ADE3 26 l.19`) | Enc 3 ; Flexible | Enc 4 ; – |
+| Brassards (`LDB 63 l.54`) | Bracers (`ADE3 26 l.26`) | PA 2 | PA 3 ; *Requires Kit* en plus |
+| Heaume (`LDB 63 l.55`) | Great Helm (`ADE3 26 l.30`) | 3CO ; PA 2 | 2GC ; PA 3 |
+| Heaume ouvert (`LDB 63 l.56`) | Open Helm (`ADE3 26 l.28`) | PA 2 | PA 3 |
+| Jambières d'acier (`LDB 63 l.57`) | Plate Leggings (`ADE3 26 l.29`) | PA 2 | PA 3 ; *Requires Kit* en plus |
+| Plastron (`LDB 63 l.58`) | Breastplate (`ADE3 26 l.27`) | PA 2 | PA 3 ; *Overcoat* en plus |
+
+- **Sans écart** : Jambières, Justaucorps et Veste de cuir (`LDB 63 l.43-45`, `ADE3 26 l.13-15`).
+- **Discrétion** : ADE3 inscrit « -10 Stealth » à la ligne de chaque pièce de mailles et de plate, casques de plate exceptés ; le LDB ne l'inscrit qu'aux Jambières d'acier et donne le reste par sa note (`LDB 63 l.92`). Écart de présentation, la règle est la même (`ADE3 23 l.16`).
+- **Propre au LDB** : Plastron de cuir, cuir bouilli, 2 PA, Points faibles (`LDB 63 l.47`) ; l'Atout Flexible (`LDB 63 l.72-74`), absent d'ADE3 25 et 26.
+- **Propre à ADE3** : les doublures (`ADE3 26 l.8-11`), les brigandines (`ADE3 26 l.23-24`), *Bascinet*, *Armet* et *Sallet* (`ADE3 26 l.31-33`).
+
+**Correspondances VO → VF** : *Challenging (+0)*, *Average (+20)*, *Hard (–20)* → Intermédiaire, Accessible, Difficile (`LDB 12 l.147-150`) ; *SL* → DR ; *Endeavour* → Activité (`LDB 23 l.5`) ; *Trade (Smith)* et *Trade (Blacksmith)*, deux graphies d'ADE3 (`ADE3 24 l.14`, `ADE3 27 l.28`) → Métier (Forgeron) (`LDB 09 l.364`) ; *Trade (Tailor)* → Métier (Tailleur), spécialisation absente de la liste de `LDB 09 l.364`. Les noms français des pièces et des qualités neuves sont des libellés maison : ADE3 n'a pas de VF au dépôt.
+
+**Sources RAW** :
+- `ADE3 22 l.7-33` — Armure récupérée : table d10 par matière, trois issues, mise aux mesures, tirage des autres Personnages.
+- `ADE3 23 l.3-24` — Dégâts d'armure, Discrétion, Déviation Critique : recoupe le LDB, écarté là où il diverge.
+- `ADE3 24 l.5-30` — Réparer soi-même : Métier, outils, atelier, DR par PA, Test étendu horaire, Activité.
+- `ADE3 24 l.32-34` — Réparation par un artisan : identique au LDB.
+- `ADE3 25 l.5-14` — Format d'une ligne d'armure : celui du LDB (`LDB 63 l.7-15`), plus la Disponibilité.
+- `ADE3 25 l.16-50` — Qualités (*Impenetrable*, *Overcoat*, *Reinforced*, *Visor*) et défauts (*Partial*, *Requires Kit*, *Weakpoints*).
+- `ADE3 25 l.52-66` — Superposition par matière et exemple d'Alphonse.
+- `ADE3 26 l.5-33` — Table des armures.
+- `ADE3 27 l.5-34` — Modèles de casques et table de l'armet.
+- `LDB 63 l.17-92` — Règles du livre de base mises en regard.
+
+**Voir aussi** : [Armures : table, PA, dégâts et réparation](#armures--table-pa-dégâts-et-réparation) ; [§ 5 Déviation Critique par l'armure](#5-déviation-critique-par-larmure-ldb-63) ; [Encombrement et Surcharge](#encombrement-et-surcharge).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatpartage-avec-le-ldb-regle-par-regle)
 
 ## Localisation des créatures non humaines
 

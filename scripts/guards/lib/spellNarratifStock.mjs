@@ -52,7 +52,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'configuration-du-terrain', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'connais-ton-ennemi', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'consentement', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'conservation', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'contre-courants', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'corps-de-feu', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'corrompre-une-pierre-gardienne', occurrence: 1 },

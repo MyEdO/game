@@ -19,7 +19,7 @@ import {
   type SceneEntity,
   catalogue,
 } from '../atelier';
-import { choisir, cles, cocher, ecrite, ficheDuNoyau, gardes, page, presser, rencontreComposee } from './page.testkit';
+import { choisir, cles, cocher, ecrite, ficheDuNoyau, garder, gardes, page, presser, rencontreComposee, recharger } from './page.testkit';
 import { AUCUN_PROFIL } from '../listes';
 import { poserLeDataset } from '../../../src/data/datasetDeTest.testkit';
 import { catalogueDeTest, documentDeRaceDeTest, idDeFixtureSousCatalogue } from '../../../src/data/schemas/catalogue/catalogueDeTest.testkit';
@@ -72,7 +72,7 @@ poserLeDataset('creatures', (livre) => [...livre,
 ]);
 
 /** Le nom que montre l'encadré. */
-const nomMontre = (racine: HTMLElement) => racine.querySelector('.atelier-corps .fiche [data-primitive="nom"]')!.textContent;
+const nomMontre = (racine: HTMLElement) => racine.querySelector('.atelier-droite .fiche [data-primitive="nom"]')!.textContent;
 /** Le champ de la saisie de geste `a` et de clé `k`, sous l'onglet `onglet`. */
 function champ(racine: HTMLElement, onglet: string, a: string, k: string): HTMLInputElement {
   presser(racine, 'onglet', onglet);
@@ -94,11 +94,11 @@ describe('Identité', () => {
     const racine = page();
     choisir(racine, 'profil', profilDEspece);
     const nom = nomMontre(racine);
-    presser(racine, 'garder');
+    garder(racine);
     const [garde] = gardes();
     expect(garde.entite.label).toBe(nom);
-    presser(racine, 'voirMesPnj');
-    expect(racine.querySelector('.mes-pnj .garde')!.textContent).toContain(nom);
+    presser(racine, 'terminer');
+    expect(racine.querySelector('.mes-personnages [aria-current="true"]')!.textContent).toContain(nom);
     const r = rencontreComposee('Duel', [[garde.entite, 'allie'], [{ ...garde.entite, id: `${garde.entite.id}-adverse` }, 'ennemi']]);
     const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, false);
     try {
@@ -126,14 +126,14 @@ describe('Identité', () => {
     presser(racine, 'tirerApparence');
     const apparence = racine.querySelector<HTMLInputElement>('[data-a="apparence"]')!.value;
     expect(apparence).toMatch(/ans, \d+ cm, yeux .+, cheveux .+/);
-    expect(racine.querySelector('.atelier-corps .fiche [data-section="apparence"]')!.textContent).toBe(apparence);
+    expect(racine.querySelector('.atelier-droite .fiche [data-section="apparence"]')!.textContent).toBe(apparence);
     choisir(racine, 'apparence', 'Borgne, 40 ans');
     choisir(racine, 'description', 'Accroche de test');
-    expect(racine.querySelector('.atelier-corps .fiche [data-section="apparence"]')!.textContent).toBe('Borgne, 40 ans');
-    expect(racine.querySelector('.atelier-corps .fiche [data-section="description"]')!.textContent).toBe('Accroche de test');
+    expect(racine.querySelector('.atelier-droite .fiche [data-section="apparence"]')!.textContent).toBe('Borgne, 40 ans');
+    expect(racine.querySelector('.atelier-droite .fiche [data-section="description"]')!.textContent).toBe('Accroche de test');
     cocher(racine, 'apparenceDansLEncadre', false);
-    expect(racine.querySelector('.atelier-corps .fiche [data-section="apparence"]')).toBeNull();
-    presser(racine, 'garder');
+    expect(racine.querySelector('.atelier-droite .fiche [data-section="apparence"]')).toBeNull();
+    garder(racine);
     expect(gardes()[0]).toMatchObject({ apparence: 'Borgne, 40 ans', description: 'Accroche de test' });
   });
 });
@@ -305,33 +305,24 @@ describe('Spécialisations et sorts d’un Talent de magie', () => {
   });
 });
 
-describe('Façon PJ : Mes PNJ', () => {
-  /** Ce que montrent les Talents de la fiche. */
-  const talents = (racine: HTMLElement) => {
-    presser(racine, 'onglet', 'talents');
-    return [...racine.querySelectorAll('.talents-du-pnj [data-primitive="ligneDeListe"] > .n')].map((x) => x.textContent);
-  };
-  function pnjFaconPJ(): HTMLElement {
+describe('Comme un PJ', () => {
+  it('gardé, il porte son brouillon, et un rechargement montre les mêmes Talents', () => {
+    const talents = (racine: HTMLElement) => {
+      presser(racine, 'modifier');
+      presser(racine, 'onglet', 'talents');
+      return [...racine.querySelectorAll('.talents-du-pnj [data-primitive="ligneDeListe"] > .n')].map((x) => x.textContent);
+    };
     const racine = page();
     presser(racine, 'mode', 'heros');
-    return racine;
-  }
-
-  it('« Garder » un PNJ façon PJ déjà gardé en garde un autre, de même fiche et de même brouillon', () => {
-    const racine = pnjFaconPJ();
     const montre = talents(racine);
-    presser(racine, 'garder');
-    presser(racine, 'garder');
-    const [premier, second] = gardes();
-    expect(second.entite.id).not.toBe(premier.entite.id);
-    expect(premier.brouillon).toBeDefined();
-    expect([second.entite.heros, second.brouillon]).toEqual([premier.entite.heros, premier.brouillon]);
-    expect(talents(racine)).toEqual(montre);
+    garder(racine);
+    expect(gardes().map((p) => !!p.brouillon)).toEqual([true]);
+    expect(talents(recharger())).toEqual(montre);
   });
 });
 
 describe('Profil, identité et sources des Modif.', () => {
-  const sousTitreMontre = (racine: HTMLElement) => racine.querySelector('.atelier-corps .fiche [data-primitive="sousTitre"]')?.textContent;
+  const sousTitreMontre = (racine: HTMLElement) => racine.querySelector('.atelier-droite .fiche [data-primitive="sousTitre"]')?.textContent;
 
   it('« Aucun » ouvre un statbloc vide, hors du bestiaire, qui se rend en fiche', () => {
     const racine = page();
@@ -369,7 +360,7 @@ describe('Profil, identité et sources des Modif.', () => {
     expect(sousTitreMontre(racine)!.endsWith(`— ${libelleDuStatut(niveau.status)}`)).toBe(true);
     choisir(racine, 'sousTitre', 'Sous-titre de test');
     expect(sousTitreMontre(racine)).toBe('Sous-titre de test');
-    presser(racine, 'garder');
+    garder(racine);
     expect(gardes()[0].sousTitre).toBe('Sous-titre de test');
   });
 
@@ -390,8 +381,10 @@ describe('Profil, identité et sources des Modif.', () => {
     let graine = 0;
     const racine = page(undefined, () => (graine += 1));
     choisir(racine, 'profil', profilDEspece);
-    presser(racine, 'onglet', 'caracteristiques');
-    const profilMontre = () => cellulesDeLaGrille(racine, 'Profil').map((td) => td.textContent);
+    const profilMontre = () => {
+      presser(racine, 'onglet', 'caracteristiques');
+      return cellulesDeLaGrille(racine, 'Profil').map((td) => td.textContent);
+    };
     const duLivre = profilMontre();
     presser(racine, 'varier');
     const premier = profilMontre();

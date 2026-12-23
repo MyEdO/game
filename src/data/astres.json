@@ -1,0 +1,38 @@
+[
+  {
+    "id": "soleil",
+    "type": "astres",
+    "label": "Soleil",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.167"
+    },
+    "maison": "Le jour est celui du jeu : de 5 h à 22 h (`NIGHT_WINDOW`), quel que soit le ciel (ADE II 04 l.167).",
+    "deNuit": false
+  },
+  {
+    "id": "mannslieb",
+    "type": "astres",
+    "label": "Mannslieb",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.167"
+    },
+    "maison": "Le jour et la nuit sont ceux du jeu : la nuit va de 22 h à 5 h (`NIGHT_WINDOW`), et une lune se voit toute la nuit, quels que soient sa phase et le ciel (ADE II 04 l.167).",
+    "deNuit": true
+  },
+  {
+    "id": "morrslieb",
+    "type": "astres",
+    "label": "Morrslieb",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.167"
+    },
+    "maison": "Le jour et la nuit sont ceux du jeu : la nuit va de 22 h à 5 h (`NIGHT_WINDOW`), et une lune se voit toute la nuit, quels que soient sa phase et le ciel (ADE II 04 l.167).",
+    "deNuit": true
+  }
+]

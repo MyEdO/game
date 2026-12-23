@@ -149,11 +149,14 @@ describe('oppositionDiscount — Sorts de Contact / résistés (LDB 46 l.103-105
   const target = () => combatant({ id: 'h', characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 } });
   const spell = (opposed?: SpellData['opposed']): SpellData => ({ id: idDeFixtureSousCatalogue('spell', 'opposition-du-score', undefined, CAT), type: 'spells', label: 'Sort', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', opposed, source: SOURCE });
 
-  it('Sort de Contact (opposé) → escompte < 1', () => {
-    expect(oppositionDiscount(spell({ kind: 'contact' }), caster(), target(), CAT)).toBeLessThan(1);
+  const contact = (opposed?: SpellData['opposed']): SpellData => ({ ...spell(opposed), range: { kind: 'touch' } });
+  it('Sort de Contact sur un adversaire → une chance sur deux à valeurs égales, et moitié moins s’il résiste aussi', () => {
+    const adverse = { ...target(), kind: 'ennemi' as const };
+    expect(oppositionDiscount(contact(), { ...caster(), kind: 'heros' }, adverse, CAT)).toBe(0.5);
+    expect(oppositionDiscount(contact({ characteristic: 'force-mentale' }), { ...caster(), kind: 'heros' }, adverse, CAT)).toBe(0.25);
   });
   it('Sort résisté → 0.5', () => {
-    expect(oppositionDiscount(spell({ kind: 'resist', characteristic: 'force-mentale' }), caster(), target(), CAT)).toBe(0.5);
+    expect(oppositionDiscount(spell({ characteristic: 'force-mentale' }), caster(), target(), CAT)).toBe(0.5);
   });
   it('Sort NON opposé → ×1 (passe à coup sûr)', () => {
     expect(oppositionDiscount(spell(undefined), caster(), target(), CAT)).toBe(1);

@@ -33,7 +33,7 @@ const livre = {
       { type: 'melee', confere: [{ id: 'prompte-fx' }], passive: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 20 }] },
       { type: 'distance', passive: [{ op: 'weaponRollMod', phase: 'caracteristiqueDInitiative', flatMod: 10 }] },
     ] }),
-    qualite('hardie-fx', { auFourreau: true, passive: [{ op: 'immunitePsy', psych: ['peur'] }] }),
+    qualite('hardie-fx', { agit: 'fourreau', passive: [{ op: 'immunitePsy', psych: ['peur'] }] }),
     qualite('hardie-en-main-fx', { passive: [{ op: 'immunitePsy', psych: ['peur'] }] }),
     qualite('vigoureuse-fx', { passive: [{ op: 'ignoreStatePenalties', etats: ['extenue'], enCombat: true }] }),
     qualite('feroce-fx', { passive: [{ op: 'attackWardFM', difficulty: 'complexe', trait: { id: 'bestial' } }] }),
@@ -41,7 +41,7 @@ const livre = {
     qualite('terrible-fx', { passive: [{ op: 'grantTalent', talent: { id: PEUR } }] }),
     qualite('magique-fx', { capabilities: { objetMagique: true } }),
     qualite('rageuse-fx', { effects: ['onCombatStart', 'onDegaine'].map((trigger) => ({ trigger, on: 'soi', flow: ops({ op: 'beginPsych', type: { id: 'frenesie' } }) })) }),
-    qualite('salee-fx', { auFourreau: true, passive: [{ op: 'actionSupplementaire', round: 1 }] }),
+    qualite('salee-fx', { agit: 'fourreau', passive: [{ op: 'actionSupplementaire', round: 1 }] }),
     qualite('lourde-fx', {}),
     qualite('changeante-fx', { effects: [{ trigger: 'onRoundStart', on: 'soi', flow: ops({ op: 'augmentWeapon', auChoix: ['prompte-fx', 'lourde-fx'], durationRounds: 1 }) }] }),
     qualite('fleau-fx', { specsSource: 'groupesDAppartenance', passive: [{ op: 'multiplieLesBlessures', facteur: 2, envers: { id: '$arg' } }] }),
@@ -85,12 +85,12 @@ it('l’Initiative tirée au cœur 4e compte l’ajout de l’arme (LDB 13 l.29)
 
 describe.each(COEURS)('utilisateur et porteur (ADE II 04 l.212), cœur %s', (_nom, cat) => {
   const immunise = (c: Combatant) => psychImmuneToFrom(c, sourceCombattant(ennemi()), 'peur', cat);
-  it('une Qualité `auFourreau` immunise l’arme tenue ou rangée dans un set, jamais au fond du sac', () => {
+  it('une Qualité `agit: fourreau` immunise l’arme tenue ou rangée dans un set, jamais au fond du sac', () => {
     const hardie = () => arme('hardie', 'melee', 'hardie-fx');
     const epee = () => arme('epee', 'melee');
     expect([porteur(cat, hardie()), porteur(cat, epee(), { fourreau: hardie() }), porteur(cat, epee(), { sac: hardie() })].map(immunise)).toEqual([true, true, false]);
   });
-  it('sans `auFourreau`, seule l’arme tenue compte', () => {
+  it('sans `agit: fourreau`, seule l’arme tenue compte', () => {
     const hardie = () => arme('hardie', 'melee', 'hardie-en-main-fx');
     expect([porteur(cat, hardie()), porteur(cat, arme('epee', 'melee'), { fourreau: hardie() })].map(immunise)).toEqual([true, false]);
   });

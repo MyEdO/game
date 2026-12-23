@@ -17,7 +17,7 @@
   border-bottom: 1px solid rgba(60,40,20,.22);
 }
 .inspecteur-d-edition .libelle-valeur > .rub { font: 15px/18px "Spectral", serif; letter-spacing: normal; color: var(--encre); }
-.inspecteur-d-edition .libelle-valeur.grise > * { color: #7a6548; }
+.inspecteur-d-edition .libelle-valeur.grise > * { color: var(--encre-7); }
 .inspecteur-d-edition summary { list-style: none; }
 .inspecteur-d-edition summary::-webkit-details-marker { display: none; }
 .inspecteur-d-edition summary:hover { background: var(--voile); }
@@ -50,7 +50,7 @@
 }
 .inspecteur-d-edition .terrains button[aria-pressed="true"] {
   font-weight: 600;
-  background: linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 60%,var(--laiton));
+  background: linear-gradient(180deg,var(--dorure-eclat),var(--dorure) 60%,var(--dorure-laiton));
   box-shadow: 0 0 0 1px rgba(60,40,10,.85);
 }
 .inspecteur-d-edition :is(.terrains, .segments) button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
@@ -60,7 +60,7 @@
 .inspecteur-d-edition form .segments { display: flex; flex-wrap: wrap; }
 .inspecteur-d-edition form .segments > button { white-space: normal; }
 .inspecteur-d-edition form > .plaque { margin-top: 6px; }
-.inspecteur-d-edition .valide { display: flex; align-items: flex-start; gap: 6px; color: var(--vert-sombre); }
+.inspecteur-d-edition .valide { display: flex; align-items: flex-start; gap: 6px; color: var(--encre-verte-4); }
 .inspecteur-d-edition .valide > svg { flex: none; }
 .inspecteur-d-edition .valide .glose { color: inherit; margin: 0; font: 12.5px/16px "Spectral", serif; }
 .inspecteur-d-edition .identite-du-lieu form { display: flex; align-items: end; gap: 5px; }
