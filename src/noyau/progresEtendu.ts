@@ -11,7 +11,6 @@ import type { PendingActivity } from './interludeFlow';
 import {
   cibleDe,
   cibleDuTest,
-  evaluateTest,
   extendedTestStep,
   extendedTestSteps,
   isDoubleRoll,
@@ -21,13 +20,15 @@ import {
 import { garanti } from '../lib/garanti';
 import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import {
-  critiqueEtMaladresseDeFocalisation, dispelOwnSpellDR, focalisationPour, focusCriticalDR, focusDROf, focusValueOf, niSansFocalisation,
+  critiqueEtMaladresseDeFocalisation, deEstime, dispelOwnSpellDR, focalisationPour, focalisationTestee, focalisationValue, focusCriticalDR, focusDROf,
+  niSansFocalisation,
   type CastTestModsContext, type FocusResult, type SpellLike,
 } from '../engine/magic';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { getTestPolicy } from '../engine/testPolicy';
-import type { Combatant, Weapon } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant, type Weapon } from '../engine/types';
+import { drDesEffets } from '../engine/conditions';
 
 /** Les rangées du Round `n` d'un Test étendu : le meneur, puis chacun de ses aidants. CRB 076 l.115 */
 export function rangeesDuRound(p: Pick<PendingExtendedTest, 'aidants'>, n: number): ExtendedTestRound[] {
@@ -109,22 +110,21 @@ export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 's
 }
 
 /** Le nombre MOYEN de Rounds de Focalisation qui portent la réserve de `lanceur` au NI de `sort`, sous le contexte `ctx` du
- *  jet : les cent dés de chaque Round (`focusDROf`), depuis chaque réserve atteinte, au pas que le jeu joue
+ *  jet : les cent dés de chaque Round (`deEstime`, `focusDROf`), depuis chaque réserve atteinte, au pas que le jeu joue
  *  (`progresDeFocalisation`, puis `focusCriticalDR` sur un Critique). `null` sans Compétence Focalisation, ou quand une
  *  réserve atteinte ne mène jamais au NI. LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145 */
 export function roundsDeFocalisationAttendus(
   lanceur: Combatant, sort: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell' | 'niMods'>, cat: Catalogue = catalogueDuProcessus(),
 ): number | null {
-  const valeur = focusValueOf(lanceur, sort, cat);
-  if (valeur == null) return null;
-  const policy = getTestPolicy(cat);
-  const cible = cibleDuTest(valeur, ctx.difficulty, ctx.extraMod, policy);
+  const skill = focalisationTestee(lanceur, sort);
+  if (!skill) return null;
+  const cible = cibleDuTest(focalisationValue(lanceur, skill, cat), ctx.difficulty, ctx.extraMod, getTestPolicy(cat), sommeDesModificateursDR(drDesEffets(lanceur, {}, cat)));
   const ni = niSansFocalisation(sort, lanceur, ctx.env, cat);
   const atSea = !!ctx.sea?.atSea;
   // Les cent dés, groupés par ce que le pas en lit.
   const issues = new Map<string, { res: Parameters<typeof progresDeFocalisation>[1]; critique: boolean; poids: number }>();
   for (let roll = 1; roll <= 100; roll++) {
-    const { adj, dr } = focusDROf(lanceur, sort, evaluateTest(roll, cible, undefined, policy), atSea, ctx.wind ?? {}, ctx.env, cat);
+    const { adj, dr } = focusDROf(lanceur, sort, deEstime(lanceur, { teste: { skill } }, roll, cible, cat), atSea, ctx.wind ?? {}, ctx.env, cat);
     const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, sort, atSea, cat);
     const cle = [adj.success, dr, adj.sl, adj.isDouble, isCritical].join();
     const issue = issues.get(cle) ?? { res: { success: adj.success, dr, sl: adj.sl, roll }, critique: isCritical, poids: 0 };

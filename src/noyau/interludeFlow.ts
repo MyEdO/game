@@ -4,7 +4,7 @@
  * Séquence : Événements, dénouement, achats, Activités, clôture. LDB 22 l.5 ; LDB 23 l.5, l.15, l.191 ;
  * CRB 044 l.21-25
  */
-import { estDetenu, herosDeLInterlude, membreParId, membresDeLaCompagnieDuGroupe, positionDuGroupe, type EtatDesParticipants } from './compagnies';
+import { estDetenu, herosDeLInterlude, herosPlaces, membreParId, membresDeLaCompagnieDuGroupe, positionDuGroupe, type EtatDesParticipants } from './compagnies';
 import { touchActors } from './combatOrParty';
 import { ecrireActeur } from './monde/combatants';
 import type { Jeu } from './etat';
@@ -112,7 +112,7 @@ import type { IdDArticle, IdDeDepot } from './designations';
 import { sleepParty } from './restFlow';
 import { reglerLesGages } from './gages';
 import { dayIndex, joursParSemaine } from '../engine/clock';
-import { purgeAdventureEffects } from './upkeep';
+import { purgeAdventureEffects, reglerLesJaugesDe } from './upkeep';
 import { biensDesHeros, dechoir, noterLeCout, tomberLesRuines } from './developpement';
 import { contactsATirer, cleDuContact, ecrireLeContact, sorteDuContact } from './contacts';
 import { contactPresent, contactSuivi, memeContact, type Contact, type RefDeContact } from '../engine/contacts';
@@ -376,15 +376,14 @@ export interface BankDeposit {
 export const RYTHME_DES_ACTIVITES = { parSemaine: 1, plafond: 3 } as const;
 
 /** Le budget d'Activités du héros `h` pour une période de `semaines` semaines : une par semaine, au plus le plafond
- *  (`RYTHME_DES_ACTIVITES`), une de moins quand il doit le devoir elfique (`devoirElfique`), elfe sous le modèle de
- *  progression qui l'y oblige toujours, ou sous la règle `interlude-devoir-elfique` dès trois semaines. PUR.
- *  Sans aucune Activité qui lui soit permise (`permises`, `activitesHorsAccueil`), il n'en a pas. LDB 23 l.5, l.54-56 ;
- *  CRB 048 l.5, l.35 ; LSS 40 l.9 */
+ *  (`RYTHME_DES_ACTIVITES`), une de moins quand il doit le devoir elfique de son modèle de progression
+ *  (`devoirElfique`). PUR. Sans aucune Activité qui lui soit permise (`permises`, `activitesHorsAccueil`), il n'en a
+ *  pas. LDB 23 l.5, l.54-56 ; CRB 048 l.5, l.35-37 ; LSS 40 l.9 */
 function budgetDActivites(h: Combatant, semaines: number, permises: readonly string[] | undefined, cat: Catalogue): { budget: number; devoirElfique: boolean } {
   if (permises?.length === 0) return { budget: 0, devoirElfique: false };
-  const devoir = modeleDe(h).intermede.devoirElfique;
-  const devoirElfique = groupsFor({ speciesId: h.species }, cat).includes('elfe')
-    && (devoir === 'toujours' || (regle('interlude-devoir-elfique', cat) === true && semaines >= 3));
+  const { groupe, sousRegle, saufSousRegle, semainesMin = 0 } = modeleDe(h).intermede.devoirElfique;
+  const devoirElfique = groupsFor({ speciesId: h.species }, cat).includes(groupe)
+    && semaines >= semainesMin && (!sousRegle || !!regle(sousRegle, cat)) && !(saufSousRegle && regle(saufSousRegle, cat));
   return { budget: Math.min(RYTHME_DES_ACTIVITES.plafond, RYTHME_DES_ACTIVITES.parSemaine * semaines) - (devoirElfique ? 1 : 0), devoirElfique };
 }
 
@@ -627,6 +626,8 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   lines.push(...rendreLesBetesGueries(get, set)); // LSS 41 l.45
   // DSLF 060
   userLesMarques(get, set, 'aventure');
+  // HEPG 16 l.15
+  for (const h of herosPlaces(get())) if (!h.dead) lines.push(...reglerLesJaugesDe(h, etat.gameTime, cat, 'aventure'));
   // Lustria 87 l.15
   lines.push(...tomberLesRuines(get, set));
   const blesses = membresDeLaCompagnieDuGroupe(get()).filter((h) => !h.dead && modeleDe(h).intermede.soinComplet && h.wounds.current < h.wounds.max);
@@ -658,7 +659,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     const { budget: left, devoirElfique: elfDuty } = budgetDActivites(h, w, permises, cat);
     if (refus) lines.push(entreeDeDonnee({ category: 'factions', id: refus.faction }, { nature: 'accueilRefuse', nom: nomDe(h), ...(refus.activites.length && { exceptions: true }) }));
     perHero[h.id] = { left, granted: left, revenueBrass: 0, ...(permises && { activitesPermises: permises }), ...(elfDuty && { elfDuty }) };
-    if (elfDuty) lines.push(entreeDeFait(h, { genre: 'activites', cible: h.id, camp: campOf(h), valeur: -1 }, { entite: { kind: 'regleOptionnelle', id: 'interlude-devoir-elfique' } })); // LDB 23 l.54-56 ; CRB 048 l.35
+    if (elfDuty) lines.push(entreeDeFait(h, { genre: 'activites', cible: h.id, camp: campOf(h), valeur: -1 }, { entite: modeleDe(h).intermede.devoirElfique.source })); // LDB 23 l.54-56 ; CRB 048 l.35
   }
   const regional = regionalDe(party, get());
   set({ interlude: { weeks: w, phase: 'tirage', perHero, ...(regional ? { regional } : {}) }, bank: get().bank ?? [], pendingOrders: [], screen: 'interlude', compagnies: ecrireActeur(get(), blesses.map((h) => h.id), (h) => h).compagnies });

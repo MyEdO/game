@@ -1209,6 +1209,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     jauge: [
       [{ op: 'jauge', jauge: 'jauge-du-banc', facteur: 'facteur-du-banc', cause: 'dejaCompte' }, `Cobaye, ${refLabel('jauges', { id: 'jauge-du-banc' })} : « facteur-du-banc » ne joue qu’une fois, sans effet.`],
       [{ op: 'jauge', jauge: 'jauge-du-banc', facteur: 'facteur-du-banc', cause: 'depasse' }, `Cobaye, ${refLabel('jauges', { id: 'jauge-du-banc' })} : « facteur-du-banc » n’ajoute rien, un effet au moins aussi fort compte déjà.`],
+      [{ op: 'jauge', jauge: 'jauge-du-banc', cause: 'nonTenue' }, `Cobaye, ${refLabel('jauges', { id: 'jauge-du-banc' })} : sans objet pour ce personnage.`],
     ],
     marcheDuPort: [
       [{ op: 'marcheDuPort', cause: 'horsPort' }, 'Cobaye : aucun port d’escale, le marché ne change pas.'],

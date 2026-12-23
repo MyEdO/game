@@ -9,7 +9,7 @@ import type { z } from 'zod';
 import { garanti } from '../lib/garanti';
 import type { coeurSchema } from '../data/schemas/grammaire/valeurs';
 import type { FauteDeDonnee } from './fauteDeDonnee';
-import type { Combatant } from './types';
+import type { Combatant, EffectSource } from './types';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { RegleOptionnelleId } from './policy';
 import type { PorteurDeDe } from './tables';
@@ -133,9 +133,9 @@ export interface ModeleDeProgression {
    *  seule pièce de son Échelon remise à la clôture sous la règle `argent-a-gaspiller` ; `devoirsDuPouvoir`, ce que coûte de négliger les Revenus en haut de
    *  sa carrière ; `tableDuPersonnage`, l'id de la table d'événements (`tables.json`) tirée pour lui ; `tableRegionale`,
    *  l'id de la table tirée une fois pour le groupe à l'ouverture, avant les siennes, s'il en est une ; `faveurRompue`, ce que coûte de rompre une Faveur due : un Niveau
- *  de carrière (sous `faveur-rumeur-se-repand`) ou un Échelon de Statut ; `devoirElfique`, l'Activité qu'un elfe doit à
- *  l'ouverture : sous la règle optionnelle `interlude-devoir-elfique` pour trois semaines au moins, ou toujours. */
-  intermede: { soinComplet: boolean; pieceSansRevenus: boolean; devoirsDuPouvoir: DevoirsDuPouvoir; tableDuPersonnage: string; tableRegionale?: string; faveurRompue: 'niveau' | 'echelon'; devoirElfique: 'regleOptionnelle' | 'toujours' };
+ *  de carrière (sous `faveur-rumeur-se-repand`) ou un Échelon de Statut ; `devoirElfique`, l'Activité que le membre du
+ *  Groupe `groupe` doit à l'ouverture : sous la règle optionnelle `sousRegle`, sauf sous `saufSousRegle`, pour `semainesMin` semaines au moins ; `source`, la règle qui le porte. */
+  intermede: { soinComplet: boolean; pieceSansRevenus: boolean; devoirsDuPouvoir: DevoirsDuPouvoir; tableDuPersonnage: string; tableRegionale?: string; faveurRompue: 'niveau' | 'echelon'; devoirElfique: { source: EffectSource; groupe: string; sousRegle?: RegleOptionnelleId; saufSousRegle?: RegleOptionnelleId; semainesMin?: number } };
   /** Le voyage : `tablesDuJour`, par lieu du jour (la route ou la rivière), les ids des tables de rencontre (`tables.json`)
    *  qu'un jour de trajet y tire, aucune à un lieu absent ; `cadence`, le dé tiré chaque jour, dont la face de la route
    *  fait survenir la rencontre, sous la règle optionnelle `regle` quand elle est nommée. */
@@ -166,7 +166,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     entrainement: { tuteur: { des: 1, faces: 10 }, avancee: 2 }, // LDB 23 l.136
     apprentissage: { test: true, premierNiveauSeul: false, tuteur: { des: 2, faces: 10, parTranche: 100 } }, // LDB 23 l.66-72
     reserves: { resilience: 'resilience', determination: 'resolve', baseDeLaFortune: 'fate', perteDeResilience: 'resilience' }, // LDB 17 l.9-81
-    intermede: { soinComplet: false, pieceSansRevenus: false, devoirsDuPouvoir: { type: 'retrogradation' }, tableDuPersonnage: 'tableau-des-evenements', faveurRompue: 'niveau', devoirElfique: 'regleOptionnelle' }, // LDB 22 l.5 ; LDB 23 l.5, l.33, l.54-56, l.141
+    intermede: { soinComplet: false, pieceSansRevenus: false, devoirsDuPouvoir: { type: 'retrogradation' }, tableDuPersonnage: 'tableau-des-evenements', faveurRompue: 'niveau', devoirElfique: { source: { kind: 'regleOptionnelle', id: 'interlude-devoir-elfique' }, groupe: 'elfe', sousRegle: 'interlude-devoir-elfique', semainesMin: 3 } }, // LDB 22 l.5 ; LDB 23 l.5, l.33, l.54-56, l.141
     voyage: { tablesDuJour: { route: ['peripeties'] }, cadence: { die: { n: 1, sides: 10 } } }, // LDB 51 l.208
     recompenses: RECOMPENSES_4E,
     finDeSeance: {
@@ -188,7 +188,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     entrainement: { tuteur: { des: 0, faces: 10 }, avancee: 2 }, // CRB 048 l.216
     apprentissage: { test: false, premierNiveauSeul: true, tuteur: { des: 4, faces: 10, parTranche: null } }, // CRB 048 l.224-226
     reserves: { resilience: 'fate', determination: 'fortune', baseDeLaFortune: 'fortuneDeBase', perteDeResilience: 'fortuneDeBase' }, // CRB 116 l.35 ; CRB 025 l.15
-    intermede: { soinComplet: true, pieceSansRevenus: true, devoirsDuPouvoir: { type: 'testDeGain' }, tableDuPersonnage: 'evenements-de-personnage', tableRegionale: 'evenements-regionaux', faveurRompue: 'echelon', devoirElfique: 'toujours' }, // CRB 044 l.19, l.21-22 ; CRB 046 l.5 ; CRB 047 l.5 ; CRB 048 l.19, l.35, l.176, l.206
+    intermede: { soinComplet: true, pieceSansRevenus: true, devoirsDuPouvoir: { type: 'testDeGain' }, tableDuPersonnage: 'evenements-de-personnage', tableRegionale: 'evenements-regionaux', faveurRompue: 'echelon', devoirElfique: { source: { kind: 'regle', id: 'devoir-de-yenlui-5e' }, groupe: 'elfe', saufSousRegle: 'yenlui' } }, // CRB 044 l.19, l.21-22 ; CRB 046 l.5 ; CRB 047 l.5 ; CRB 048 l.19, l.35-37, l.176, l.206
     voyage: { tablesDuJour: { route: ['rencontres-de-route'], riviere: ['rencontres-de-riviere'] }, cadence: { die: { n: 1, sides: 10 }, regle: 'voyage-rencontres-du-jour' } }, // CRB 076 l.183
     recompenses: RECOMPENSES_5E,
     accomplissement: { personnelle: { bareme: 'ambition/accomplie' }, groupe: { destin: 1 } }, // CRB 017 l.25, l.70

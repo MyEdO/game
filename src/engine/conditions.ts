@@ -60,7 +60,7 @@ import { issueDeMarge } from './issueDeTest';
 import type { ETATS_A_AUTEUR } from './etatsAAuteur.generated';
 import { ETATS_HORS_DE_COMBAT } from './etatsHorsDeCombat';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
-import { rollTest, isDoubleRoll, DIFFICULTY_LADDER, type TestResult } from './tests';
+import { rollTest, isDoubleRoll, DIFFICULTY_LADDER, type JetDeTest, type TestResult } from './tests';
 import { effectiveSkillCharKey, type TestDesigne } from './skills';
 import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, grantTrait, sansLeTraitPsy, surLesIndicesPropres } from './grantedTraits';
 import { dropExpiredGrantedResources } from './grantedResources';
@@ -1009,20 +1009,26 @@ export function isMagicallyAsleep(c: Combatant): boolean {
 }
 
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
-type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'vsGroups'>;
+type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'vsGroups' | 'domaine'>;
 
-/** Un `testMod` borné au contexte `contexte`, sous le contexte `psych` aux Traits Psychologiques `psych`, et aux
- *  interlocuteurs de l'un des Groupes `groupes`, porte-t-il sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit
- *  passif ou effet actif. LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 */
-function porteeDuTestMod(portee: { contexte?: ContexteDeTest; psych?: readonly string[]; groupes?: readonly string[] }, ctx: PorteeDuTest, cat: Catalogue): boolean {
+/** La portée d'un `testMod`, passif ou effet actif. */
+type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' | 'saufContexte'> & { psych?: readonly string[]; groupes?: readonly string[]; domains?: readonly string[] };
+
+/** Un `testMod` borné au contexte `contexte` ou à tout autre que `saufContexte`, sous le contexte `psych` aux Traits
+ *  Psychologiques `psych`, sous le contexte `incantation` aux Domaines `domains`, et aux interlocuteurs de l'un des
+ *  Groupes `groupes`, porte-t-il sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit passif ou effet actif.
+ *  LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 ; HEPG 16 l.42 */
+function porteeDuTestMod(portee: PorteeDuModificateur, ctx: PorteeDuTest, cat: Catalogue): boolean {
   return (portee.contexte == null || portee.contexte === ctx.contexte)
+    && (portee.saufContexte == null || portee.saufContexte !== ctx.contexte)
+    && (portee.domains == null || (ctx.domaine !== undefined && portee.domains.includes(ctx.domaine)))
     && (portee.groupes == null || portee.groupes.some((g) => groupMatch(g, ctx.vsGroups ?? [], cat)))
     && (portee.psych == null || (ctx.psych !== undefined && portee.psych.includes(ctx.psych)));
 }
 
 /** L'effet `e` porte-t-il sur le Test `ctx` (`porteeDuTestMod`). */
 const effetDuTest = (e: ActiveEffect, ctx: PorteeDuTest, cat: Catalogue): boolean =>
-  porteeDuTestMod({ contexte: e.testModContexte, psych: e.testModPsych, groupes: e.testModGroupes }, ctx, cat);
+  porteeDuTestMod({ contexte: e.testModContexte, saufContexte: e.testModSaufContexte, psych: e.testModPsych, groupes: e.testModGroupes, domains: e.testModDomains }, ctx, cat);
 
 /** Les modificateurs de DR GLOBAUX d'effets actifs (`testModDR` sans Caractéristique ni main) au Test `ctx`, bornés comme
  *  les `testMod` globaux (`effetDuTest`). CRB 024 l.58-63 ; CRB 028 l.220 ; CRB 031 l.98 */
@@ -1148,6 +1154,14 @@ export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Ligne
   });
 }
 
+/** Les modificateurs de DR des États et des passifs du porteur `c` à son Test `jet`, hors attaque et parade
+ *  (`drDesEtats`, `drPassifs`) : ce que la porte des jets compte (`modulerLeJet`), ce que sa ligne en dit (`jetsEnVue`) et
+ *  ce que les estimations en énumèrent. CRB 042 l.13 ; CRB 024 l.58-63 */
+export function drDuPorteur(c: Combatant, { teste, contexte, psych, domaine }: Pick<JetDeTest, 'contexte' | 'psych' | 'domaine'> & { teste: TestDesigne }, cat: Catalogue): LigneDeDR[] {
+  const ctx = { skill: teste.skill?.id, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych, domaine };
+  return [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat)];
+}
+
 /** Nom d'AFFICHAGE d'un candidat du POOL. RÈGLE GÉNÉRALE (#1153) : une composante se nomme par son
  *  OCTROYEUR, jamais par sa famille — tous les émetteurs d'État/symptôme posent leur `src`, ce chemin
  *  passe donc toujours par `refLabel`. Le repli `nature` ne subsiste que pour la SEULE famille sans
@@ -1219,6 +1233,8 @@ export function isMovementSkill(skill: string | undefined = undefined, cat: Cata
  *  maladie à laquelle le Test résiste, déplacement déclaré, Caractéristique testée (absente : celle de la Compétence),
  *  portée de l'attaque quand le Test en est une. */
 export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest; psych?: string;
+  /** Le Domaine d'une incantation (`JetDeTest.domaine`). */
+  domaine?: string;
   /** Les Groupes de l'interlocuteur du Test (`FlowTest.vsGroups`). */
   vsGroups?: readonly string[] }
 

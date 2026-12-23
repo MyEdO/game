@@ -13,6 +13,12 @@ const passifsDuRoleSchema = structureDuDomaine(nommerChamps(z.strictObject({ rol
   passive: { label: 'Effets passifs' },
 }), { raison: 'les effets d’un palier sur le titulaire d’un rôle : seul le catalogue des jauges (`jauges.json`) déclare des paliers', ticket: 7488 });
 
+/** HEPG 16 l.56-74 */
+const passifsDeLAgeSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...plageOuverteSchema.shape, passive: passifsDe() }), {
+  ...metaDesChamps(plageOuverteSchema, { exigees: true }),
+  passive: { label: 'Effets passifs' },
+}), { raison: 'les effets d’un palier selon l’âge du porteur : seul le catalogue des jauges (`jauges.json`) déclare des paliers', ticket: 7492 });
+
 export const palierDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ...plageOuverteSchema.shape,
   id: z.string().min(1),
@@ -20,6 +26,7 @@ export const palierDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObjec
   desc: z.string().min(1),
   passive: passifsDe().optional(),
   parRole: listeSansCle(z.array(passifsDuRoleSchema).min(1)).optional(),
+  parAge: listeSansCle(z.array(passifsDeLAgeSchema).min(2)).optional(),
   source: sourceRefSchema,
 }), {
   ...metaDesChamps(plageOuverteSchema, { exigees: true }),
@@ -28,5 +35,6 @@ export const palierDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObjec
   desc: { label: 'Texte' },
   passive: { label: 'Effets passifs' },
   parRole: { label: 'Effets passifs du titulaire d’un rôle' },
+  parAge: { label: 'Effets passifs selon l’âge' },
   source: { label: 'Source' },
 }), { raison: 'l’effet passif d’une jauge selon son score : seul le catalogue des jauges (`jauges.json`) déclare des paliers', ticket: 7488 });
