@@ -219,6 +219,17 @@ describe.each(COEURS)('corps consacré (`consacrerLeCorps`), cœur %s', (coeur) 
     };
     expect([clic(REQUIEM), clic(COCON)]).toEqual(['combattant', 'case']);
   });
+  it('un adversaire Inconscient reste désignable au Sort, celui qui a quitté la rencontre non : LDB 48 l.546 ; CRB 071 l.139', () => {
+    const banc = trio();
+    relu(banc, 'a').conditions = [{ id: 'inconscient', value: 1 }];
+    const clic = () => {
+      banc.setState((e) => ({ battle: { ...e.battle!, action: 'incantation', selectedSpellId: TREPAS.id } }) as never);
+      return intentionDuClicDeCase(banc.getState, { x: 4, y: 5 })?.kind;
+    };
+    expect(clic()).toBe('combattant');
+    relu(banc, 'a').outOfRencontre = true;
+    expect(clic()).toBe('case');
+  });
   it('un adversaire mort-vivant est détruit ; un vivant, un allié mort-vivant non : LDB 42 l.110', () => {
     const banc = combat(coeur, [pion('mage', 'heros', 0), pion('spectre', 'ennemi', 4, { traits: [{ id: 'mort-vivant' }] }), pion('ami', 'heros', 5, { traits: [{ id: 'mort-vivant' }] }), pion('vif', 'ennemi', 6)]);
     for (const id of ['spectre', 'ami', 'vif']) lancer(banc, id, REQUIEM);

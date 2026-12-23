@@ -874,7 +874,20 @@ import {
 } from '../engine/travelStages';
 import { exposureShelterFromTent, exposureTestCount, type ExposureKind, type ExposureSeverity } from '../engine/exposure';
 import { groupeAPoudre, isThrownWeapon, maniementRetenu, sansAugmentationDuGroupe } from '../engine/weaponGroup';
-import { footFits, moveReachFor, flyReachable, fleeReachable, pushAway, pullToward, pathTo, sensDepuis, tileKey, tileFromKey, estUnEspaceClos, Pt } from './monde/path';
+import {
+  footFits,
+  moveReachFor,
+  flyReachable,
+  fleeReachable,
+  pushAway,
+  pullToward,
+  pathTo,
+  sensDepuis,
+  tileKey,
+  tileFromKey,
+  estUnEspaceClos,
+  Pt,
+} from './monde/path';
 import { terrainEntree } from './monde/terrain';
 import { casesDansLaPortee, chebyshev, porteeEnCases } from '../engine/grid';
 import {
@@ -890,7 +903,17 @@ import {
   type CastableSpell,
   type AiCandTrace,
 } from './monde/ai';
-import { DRS_MEDIANS, FRIENDLY_FIRE_AVERSION, HORIZON_DE_BENEFICE, bestAttackEV, cloneSousLesOps, degatsMoyensDuSort, harmOfOps, spellActionValue, valeurNetteDeZone } from './monde/aiSpellValue';
+import {
+  DRS_MEDIANS,
+  FRIENDLY_FIRE_AVERSION,
+  HORIZON_DE_BENEFICE,
+  bestAttackEV,
+  cloneSousLesOps,
+  degatsMoyensDuSort,
+  harmOfOps,
+  spellActionValue,
+  valeurNetteDeZone,
+} from './monde/aiSpellValue';
 import { sortDansSaZone, spellIsOffensive } from '../engine/polariteDesOps';
 import { chargeReach, mouvementDeSaut, testDuCavalier } from '../engine/movement';
 import { deMax, type DiceSpec, type RNG } from '../engine/dice';

@@ -307,12 +307,14 @@ function batteryAffordance(get: Get, active: Combatant, target: Combatant): Hove
 /** Le sort peut-il viser un cadavre. LDB 42 l.110 ; CRB 067 l.93 */
 const viseLesMorts = (spell: Pick<EntreeDuDataset<'spells'>, 'target'>): boolean => spell.target?.kind === 'count' && spell.target.morts === true;
 
-/** Le mort que couvre la case `pt` et que le sort armé peut viser. LDB 42 l.110 ; CRB 067 l.93 */
-export function mortSousLeSort(get: Get, pt: Pt): Combatant | undefined {
+/** Celui qui gît sur la case `pt` et que le sort armé peut viser : un Inconscient, ou un mort au sort qui vise les morts.
+ *  LDB 42 l.110 ; LDB 48 l.546 ; CRB 067 l.93 ; CRB 071 l.139 */
+export function gisantSousLeSort(get: Get, pt: Pt): Combatant | undefined {
   const { battle, catalogue: cat } = get();
   const spell = battle?.action === 'incantation' && entreeDe('spells', battle.selectedSpellId ?? undefined, cat);
-  if (!battle || !spell || !viseLesMorts(spell)) return undefined;
-  return battle.combatants.find((c) => c.dead && c.pos && (c.pos.z ?? 0) === (pt.z ?? 0) && occupiesTile(c.pos, footprintN(c, cat), pt.x, pt.y));
+  if (!battle || !spell) return undefined;
+  const gisant = (c: Combatant): boolean => (c.dead ? viseLesMorts(spell) : !c.outOfRencontre && isOutOfAction(c, cat));
+  return battle.combatants.find((c) => gisant(c) && c.pos && (c.pos.z ?? 0) === (pt.z ?? 0) && occupiesTile(c.pos, footprintN(c, cat), pt.x, pt.y));
 }
 
 /** Mode incantation : mêmes gates que castSpell (équipe → portée → LdV). */
@@ -327,8 +329,10 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   // Côté ciblable dérivé de l'EFFET du sort (spellAffinity), non du seul flag Projectile : un sort
   // offensif non-Projectile (Choc, Sommeil…) se cible sur l'ennemi, comme le tir.
   const aff = spellAffinity(spell, cat);
-  const enemyOk = campOf(target) !== campOf(active) && !isOutOfAction(target, cat);
-  const allyOk = campOf(target) === campOf(active) && !target.dead && !target.outOfRencontre;
+  // Inconscient, un combattant reste une cible, pour ses alliés comme pour ses ennemis. LDB 48 l.546 ; CRB 071 l.139
+  const vif = !target.dead && !target.outOfRencontre;
+  const enemyOk = vif && campOf(target) !== campOf(active);
+  const allyOk = vif && campOf(target) === campOf(active);
   const mortOk = !!target.dead && viseLesMorts(spell);
   if (!mortOk && !(aff === 'ennemi' ? enemyOk : aff === 'allie' ? allyOk : enemyOk || allyOk))
     return { kind: 'none' };
