@@ -7,7 +7,10 @@ import type { Pt } from './monde/path';
 import type { ChuteVolontaire } from './pendings';
 import { rule } from '../engine/policy';
 import { climbMovementCost } from '../engine/movement';
-import type { Echelle } from '../geometry/grid';
+import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
+import { distanceEntre } from '../engine/grid';
+import { espaceDeLaScene } from './monde/espaceDeLaScene';
+import { rayonDuCorps } from './monde/footprint';
 
 /**
  * FRANCHISSEMENT d'une arête par un GESTE — planificateur UNIQUE de la chute VOLONTAIRE « à dessein »
@@ -47,7 +50,17 @@ const refus = (raison: RefusFranchissement): Analyse => ({ plan: { kind: 'none',
  *  issuecomment-5984719806). */
 const estFranchissable = (w: WallSeg): w is WallSeg & { allege: number } => (!!w.window || !!w.structure) && !!w.crossable && w.allege !== undefined;
 
+/** Le plan d'un corps qui quitte sa place vers un point à une unité au plus, au déplacement libre : l'espace de la scène
+ *  n'offre que la chute (`MarcheDansLEspace.tomber`), au centimètre. */
+function analyserEnLibre(scene: Scene, from: Pt, to: Pt, cat: Catalogue): Analyse {
+  const mpt = sceneMetresPerTile(scene), d = distanceEntre(echelleDe(scene), from, to);
+  if (!d || d > 1 + 1e-6) return refus('non-adjacente');
+  const chute = espaceDeLaScene(scene, cat).pour(rayonDuCorps({}, mpt, cat)).tomber(from, to);
+  return typeof chute === 'string' ? refus(chute) : { plan: { kind: 'fall', metres: Math.round(chute.metres * 100) / 100, to: chute.p } };
+}
+
 function analyser(scene: Scene, from: Pt, to: Pt, cat: Catalogue): Analyse {
+  if (scene.deplacement === 'libre') return analyserEnLibre(scene, from, to, cat);
   const e = edgeOf(from.x, from.y, to.x, to.y);
   if (!e) return refus('non-adjacente');
   const hDepart = heightAt(scene, from.x, from.y, from.z ?? 0);
@@ -76,7 +89,7 @@ function analyser(scene: Scene, from: Pt, to: Pt, cat: Catalogue): Analyse {
 }
 
 /** `from` = case du mobile (couche comprise), `to` = case cardinale adjacente visée — sa couche
- *  d'arrivée est celle d'ATTERRISSAGE, recalculée ici. PUR. */
+ *  d'arrivée est celle d'ATTERRISSAGE, recalculée ici. Au déplacement libre, `to` est un point à une unité au plus. PUR. */
 export function planFranchissement(scene: Scene, from: Pt, to: Pt, cat: Catalogue = catalogueDuProcessus()): PlanFranchissement {
   return analyser(scene, from, to, cat).plan;
 }

@@ -817,7 +817,21 @@ import {
 } from '../engine/travelStages';
 import { exposureShelterFromTent, exposureTestCount, type ExposureKind, type ExposureSeverity } from '../engine/exposure';
 import { groupeAPoudre, isThrownWeapon, maniementRetenu, sansAugmentationDuGroupe } from '../engine/weaponGroup';
-import { moveReachFor, flyReachable, fleeReachable, pushAway, pullToward, pathTo, sensDepuis, tileKey, tileFromKey, estUnEspaceClos, Pt } from './monde/path';
+import {
+  moveReachFor,
+  flyReachable,
+  fleeReachable,
+  arretSurLeChemin,
+  porteeFiltree,
+  pushAway,
+  pullToward,
+  pathTo,
+  sensDepuis,
+  tileKey,
+  tileFromKey,
+  estUnEspaceClos,
+  Pt,
+} from './monde/path';
 import { terrainEntree } from './monde/terrain';
 import { casesDansLaPortee, chebyshev, distanceEntre, porteeEnCases } from '../engine/grid';
 import {
@@ -2503,15 +2517,13 @@ function briseFleeFilter(scene: Scene, battle: BattleState, active: Combatant, r
   const foes = battle.combatants.filter((c) => campOf(c) !== campOf(active) && !isOutOfAction(c, cat) && c.pos);
   if (!foes.length) return reach;
   const smoke = smokeOf(battle);
-  const hiddenTiles = new Map([...reach].filter(([k]) => {
-    return !tileSeenByFoe(scene, foes, tileFromKey(k), smoke, cat);
-  }));
+  const hiddenTiles = porteeFiltree(reach, (k) => !tileSeenByFoe(scene, foes, tileFromKey(k), smoke, cat));
   if (hiddenTiles.size) return hiddenTiles; // une cachette atteignable → s'y mettre à l'abri (RAW)
   const distNow = Math.min(...foes.map((e) => distanceEntre(echelleDe(scene), active.pos!, e.pos!)));
-  return new Map([...reach].filter(([k]) => {
+  return porteeFiltree(reach, (k) => {
     const t = tileFromKey(k);
     return Math.min(...foes.map((e) => distanceEntre(echelleDe(scene), t, e.pos!))) >= distNow;
-  }));
+  });
 }
 
 /** Zone NOMINALE de Course (LDB 15 l.41) : le budget `budgetDeCourse` depuis la case courante — affichée dans une autre couleur ; un clic dedans demande le Test de
@@ -4958,7 +4970,7 @@ function applyShieldReaction(get: Get, set: SetFn, defender: Combatant, attacker
     // Le couple de l'attaquant recule sur la géométrie de sa monture (`mountOf`). LDB 14 l.179
     const repousse = mountOf(battle, attacker) ?? attacker;
     if (defender.pos && repousse.pos && !isOutOfAction(attacker, get().catalogue)) {
-      const r = pushAway(get().scene!, sensDepuis(defender.pos, repousse.pos), repousse.pos, casesDeLaPoussee(get().scene), moveEnv(get().scene, battle, repousse, cat), cat);
+      const r = pushAway(get().scene!, sensDepuis(defender.pos, repousse.pos, echelleDe(get().scene)), repousse.pos, casesDeLaPoussee(get().scene), moveEnv(get().scene, battle, repousse, cat), cat);
       if (r.pushed > 0) {
         const from = { ...repousse.pos };
         placerLeCouple(battle, get().scene, attacker, r.dest, get().catalogue);
@@ -8505,7 +8517,7 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       const corps = battle && (mountOf(battle, cible) ?? cible);
       if (!battle || !scene || !corps?.pos || isOutOfAction(cible, get().catalogue)) return immobile;
       const sens = op.direction && op.direction !== 'auChoix' ? DIR8_DELTA[op.direction]
-        : ctx.caster?.pos ? sensDepuis(ctx.caster.pos, corps.pos) : null;
+        : ctx.caster?.pos ? sensDepuis(ctx.caster.pos, corps.pos, echelleDe(scene)) : null;
       if (!sens) return immobile;
       const r = pushAway(scene, sens, corps.pos, casesDansLaPortee(metres, echelleDe(scene)), moveEnv(scene, battle, corps, get().catalogue), get().catalogue);
       const depart = { ...corps.pos };
@@ -10637,17 +10649,14 @@ function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: C
   const geom = mountOf(battle, c) ?? c;
   const runBudget = budgetDuTourDeCourse(battle, c, step.result.sl, echelleDe(scene));
   const range = Math.max(0, runBudget - (battle.movementUsed ?? 0));
-  const reach = moveReachFor(geom, scene, from, range, moveEnv(scene, battle, geom, get().catalogue), get().catalogue);
-  let stopIdx = -1;
-  for (let i = chemin.length - 1; i >= 0; i--) {
-    if (reach.has(`${chemin[i].x},${chemin[i].y}`)) { stopIdx = i; break; }
-  }
-  const stop = stopIdx >= 0 ? chemin[stopIdx] : null;
+  const env = moveEnv(scene, battle, geom, get().catalogue);
+  const arret = arretSurLeChemin(scene, chemin, moveReachFor(geom, scene, from, range, env, get().catalogue), range, env, get().catalogue);
+  const stop = arret?.chemin[arret.chemin.length - 1];
   let cost = 0;
   let court = false;
-  if (stop && (stop.x !== from.x || stop.y !== from.y)) {
-    const sub = chemin.slice(0, stopIdx + 1);
-    cost = reach.get(`${stop.x},${stop.y}`) ?? sub.length;
+  if (arret && stop && (stop.x !== from.x || stop.y !== from.y)) {
+    const sub = arret.chemin;
+    cost = arret.cout;
     const corps = corpsDuCouple(battle, c);
     placerLeCouple(battle, scene, c, stop, get().catalogue);
     noteApproachMove(c, from); // LDB 21 l.27

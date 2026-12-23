@@ -473,6 +473,9 @@ export interface TerrainEnVue {
   /** Le rectangle de cases où se joue la scène (`rectJouable`) ; ses cases au-delà sont du décor, sa lisière
    *  (`Scene.lisiere`, semée par `sceneEnJeu`). MyEdO/game#6441 MyEdO/game#6459 */
   zoneJouable: RectDeCases;
+  /** L'état dont la scène est au déplacement libre (`Scene.deplacement`), que l'hôte bâtit en 3D : ce terrain n'a alors
+   *  aucune case. MyEdO/game#7456 */
+  libre?: Jeu & { readonly catalogue: Catalogue };
 }
 
 /** Une offre de la vue : l'action, ses candidats ouverts comptés, son coût en mots, la part de l'économie du tour
@@ -892,6 +895,17 @@ const formesDeLaScene = (scene: Scene, cat: Catalogue) => formesRetenues(scene, 
  *  vision, ses décors connus, le palier de sa lumière ou le catalogue changent. */
 const terrainRetenu = memoParIdentiteEtDeps<Scene, TerrainEnVue>(memoByRef);
 
+const terrainLibreRetenu = memoParIdentiteEtDeps<object, TerrainEnVue>(memoByRef);
+
+/** Le terrain sans case de la scène libre `scene` (`TerrainEnVue.libre`), le même objet tant que son bâti et ses décors ne
+ *  changent pas. */
+const terrainLibre = (etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): TerrainEnVue =>
+  terrainLibreRetenu(scene.emprises ?? scene.layers, [scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.layers, cat, ...scene.entities.filter((e) => e.kind === 'prop')], () => ({
+    w: 0, h: 0, metresParCase: sceneMetresPerTile(scene), cases: [], appareils: {}, cretes: [], hauteursParCouche: {}, coques: [], parLeMonde: [],
+    aretes: [], motifs: {}, decors: [], toits: [], palier: ambientScalar(scene, etat.gameTime, etat.lightLevel, cat), lueurs: [],
+    horsCarte: horsCarteEnVue(null, cat), zoneJouable: { x: 0, y: 0, w: 0, h: 0 }, libre: { ...etat, catalogue: cat },
+  }));
+
 /** Les cases des pions que l'écran pose sur le plateau : le groupe (`casesDuGroupe`), et les autres, chaque combattant
  *  posé en vue (`combattantEnVue`) et chaque entité connue qui n'est pas un décor (`entitesConnues`).
  *  MyEdO/game#6476 MyEdO/game#6953 */
@@ -908,10 +922,11 @@ const casesDesPions = (etat: EtatPourLaProjection): { groupe: Pt[]; autres: Pt[]
  *  `masqueDuRegard`, les toits que ne lève pas `buildRoofs` (`roofOccupied`), puisqu'un pion se pose par-dessus le
  *  plateau. Le même objet tant que ce que le groupe en connaît ne change pas : le masque du regard, les toits levés,
  *  celui de la vision (`VisionDuMonde.masque`, 0 inconnue, 128 explorée, 255 vue), les décors connus, le palier de la
- *  lumière et le catalogue de l'état (`catalogueDu`). */
+ *  lumière et le catalogue de l'état (`catalogueDu`). Une scène au déplacement libre n'en calcule rien (`terrainLibre`). */
 export function terrainEnVue(etat: EtatPourLaProjection): TerrainEnVue {
   const scene = garanti(etat.scene, 'scene', 'scène du terrain en vue');
   const cat = catalogueDu(etat);
+  if (scene.deplacement === 'libre') return terrainLibre(etat, scene, cat);
   const { groupe, autres } = casesDesPions(etat);
   const pions = [...groupe, ...autres];
   const regard = masqueDuRegard(scene, groupe, 'tactique', cat, autres).masque;

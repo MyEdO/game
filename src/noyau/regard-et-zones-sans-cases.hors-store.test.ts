@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { hasCondition } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
@@ -17,6 +18,7 @@ import { seedBattleRng } from './battleRng';
 import { bus, EVT } from './bus';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { applyAttackResult } from './combatFlow';
+import { applyZoneCrossings } from './combatPlacement';
 import type { BattleState } from './etat';
 import { moveEnv } from './monde/combatGeometry';
 import { bornesDeLaScene, espaceDeLaScene, pointDeChute } from './monde/espaceDeLaScene';
@@ -146,6 +148,19 @@ describe('les zones', () => {
     // De biais, le mur reste d'équerre sur l'axe du lanceur.
     const biais = wallTiles(en(0, 0), en(6, 3), 2, undefined, echelle);
     expect([en(6 - 0.8, 3 + 1.6), en(6 + 0.8, 3 + 1.6)].map((p) => casesCouvrent(biais, p, scene, cat))).toEqual([true, false]);
+  });
+
+  it('un trajet au pied des marches traverse deux murs sans s’y arrêter : il subit l’un et teste l’autre', () => {
+    const banc = ouvrirLeBanc(), mur = wallTiles(en(0, 5), en(5, 5), 2, undefined, echelle), e = pose(scene, en(7, 5), { id: 'e', kind: 'ennemi' });
+    banc.setState({ scene, mode: 'battle', battle: {
+      combatants: [e], order: ['e'], baseOrder: ['e'], turn: 0, round: 1, reachable: new Map(), log: [], over: null,
+      zones: [zone(mur, { onCross: [{ op: 'condition', id: { id: 'empoisonne' } }] }), zone(mur, { crossTest: { characteristic: 'agilite', difficulty: 'intermediaire' } })],
+    } as unknown as BattleState });
+    applyZoneCrossings(banc.getState, banc.setState, banc.getState().battle!.combatants[0], [en(3, 5), en(7, 5)].map((p) => ({ ...p, z: 1, h: 0.2 })));
+    draineEtapes(banc.getState, 20, poseSurDeNonTombe(4));
+    const { combatants, log } = banc.getState().battle!;
+    expect(hasCondition(combatants[0], 'empoisonne')).toBe(true);
+    expect(log.filter((l) => l.entree.sorte === 'jet')).toHaveLength(1);
   });
 
   it('une barrière arrête le centre du corps, en disque', () => {

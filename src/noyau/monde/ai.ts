@@ -31,7 +31,19 @@ import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { positionPosee } from './spawn';
 import { capEnCombat } from '../planDeNavire';
 import { franchissementsDeLaScene, type Franchissement } from '../aretes';
-import { reachable, flyReachable, distancesDeMarcheVers, manhattan, pointDeCase, Pt, tileKey, tileFromKey, type DistancesDeMarche, type MoveEnv } from './path';
+import {
+  porteeFiltree,
+  reachable,
+  flyReachable,
+  distancesDeMarcheVers,
+  manhattan,
+  pointDeCase,
+  Pt,
+  tileKey,
+  tileFromKey,
+  type DistancesDeMarche,
+  type MoveEnv,
+} from './path';
 import { chebyshev } from '../../engine/grid';
 import { corpsDe, footprintChebyshev, footprintN, distanceDeContact } from './footprint';
 import { attackGeomOfList, combatGeomOfList, meleeWeaponInRangeList } from '../mount';
@@ -750,9 +762,10 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
 
   // Cases atteignables ce tour (inclut la case de départ à distance 0). Vol (LDB 85 l.433) :
   // ligne directe, seules les cases d'atterrissage doivent être praticables et libres.
-  const reach = movement > 0 && input.zonePosee ? new Map(input.zonePosee) : (flying ? flyReachable : reachable)(scene, pos, movement, envDeMarche, input.catalogue);
+  const portee = movement > 0 && input.zonePosee ? input.zonePosee : (flying ? flyReachable : reachable)(scene, pos, movement, envDeMarche, input.catalogue);
   const hereKey = tileKey(pos.x, pos.y, pos.z ?? 0);
-  if (input.deplacementRetenu) for (const k of reach.keys()) if (k !== hereKey && input.deplacementRetenu(tileFromKey(k))) reach.delete(k);
+  const { deplacementRetenu } = input;
+  const reach = deplacementRetenu ? porteeFiltree(portee, (k) => k === hereKey || !deplacementRetenu(tileFromKey(k))) : portee;
 
   // Un combattant qui PORTE une arme à distance (ou un sort offensif) se positionne en TIREUR : il vise sa
   // PORTÉE de tir, pas le contact — même s'il garde une arme de mêlée de secours. La mêlée au contact (cible

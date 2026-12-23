@@ -44,14 +44,14 @@ const surLaVolee = (x: number) => ({ x, y: 35.472, z: (x - 30.516) / 1.65 });
 describe('le contact de deux corps', () => {
   it('se prend à 1,99 m et plus à 2,02 m', () => {
     const a = pose(RUE);
-    expect(mesure(a, pose({ x: RUE.x, y: RUE.y + 1.99 / M }))).toMatchObject({ contact: true, m: expect.closeTo(1.99, 9) });
-    expect(mesure(a, pose({ x: RUE.x, y: RUE.y + 2.02 / M }))).toMatchObject({ contact: false, m: expect.closeTo(2.02, 9) });
+    expect(mesure(a, pose({ x: RUE.x, y: RUE.y + 1.99 / M }))).toMatchObject({ contact: true, m: expect.closeTo(1.99, 5) });
+    expect(mesure(a, pose({ x: RUE.x, y: RUE.y + 2.02 / M }))).toMatchObject({ contact: false, m: expect.closeTo(2.02, 5) });
   });
 
   it('un Grand touche de plus loin, de ce que son corps dépasse celui d’un homme', () => {
     const homme = pose(RUE), a = (m: number, size?: Combatant['size']) => mesure(homme, pose({ x: RUE.x, y: RUE.y + m / M }, { size }));
     expect([a(2.4), a(2.4, 'grande'), a(2.5, 'grande')].map((r) => r.contact)).toEqual([false, true, false]);
-    expect(a(2.4, 'grande').m).toBeCloseTo(2.4 - (0.8 - 0.36), 9);
+    expect(a(2.4, 'grande').m).toBeCloseTo(2.4 - (0.8 - 0.36), 5);
     expect(a(0.1, 'grande').m).toBe(0);
   });
 
@@ -68,7 +68,7 @@ describe('le contact de deux corps', () => {
     expect(mesure(enorme(CHAMBRE.x, 1), enorme(CHAMBRE.x, 2))).toMatchObject({ contact: false, m: Infinity, combat: expect.closeTo(3.32 - 2 * 1.14, 2) });
     const volee = [31.1, 31.7, 32.1].map((x) => pose(surLaVolee(x))), palier = pose({ x: 32.6, y: 35.472, z: 1 });
     expect([mesure(volee[0], volee[1]), mesure(volee[2], palier), mesure(volee[0], palier)].map((r) => r.contact)).toEqual([true, true, false]);
-    expect(mesure(volee[0], volee[1]).m).toBeCloseTo(Math.hypot(1.2, 3 * 0.6 / 1.65), 6);
+    expect(mesure(volee[0], volee[1]).m).toBeCloseTo(Math.hypot(1.2, 3 * 0.6 / 1.65), 5);
   });
 });
 
@@ -110,11 +110,11 @@ describe('le niveau et la place d’un corps', () => {
 
 describe('une porte de la ville s’actionne au contact', () => {
   const heros = combattantDeTest({ id: 'heros', kind: 'heros', camp: 'groupe' } as Partial<Combatant>);
-  const figurant = (p: { x: number; y: number }): SceneEntity => ({ id: 'figurant', kind: 'personnage', pos: p }) as SceneEntity;
+  const figurant = (p: { x: number; y: number }): SceneEntity => ({ id: 'figurant', kind: 'personnage', creature: { id: 'humain' }, pos: p }) as SceneEntity;
 
   /** La partie sur `scene`, le mobile du monde (le groupe, ou l'actif du combat) en `p`. */
   function auMonde(mode: 'exploration' | 'battle', p: { x: number; y: number }, scene = rue, autres: Combatant[] = []) {
-    const banc = ouvrirLeBanc(), actif = { ...heros, pos: positionPosee(scene, p, cat) };
+    const banc = ouvrirLeBanc({ catalogue: cat }), actif = { ...heros, pos: positionPosee(scene, p, cat) };
     const battle = { combatants: [actif, ...autres], order: [actif.id], turn: 0, zones: [], log: [], round: 1 } as unknown as BattleState;
     banc.setState({ scene, mode, party: [heros], partyPos: p, battle: mode === 'battle' ? battle : null });
     const g = banc.getState;

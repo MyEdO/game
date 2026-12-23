@@ -21,8 +21,10 @@ import { assertAttackWeapon } from '../engine/combat';
 import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
 import { disengageFrom, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
 import { Scene, isWalkable } from './monde/scene';
-import { echelleDe, type Echelle } from '../geometry/grid';
-import { auContact, occupiesTile, footprintN, distanceDeContact } from './monde/footprint';
+import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
+import { auContact, occupiesTile, footprintN, distanceDeContact, rayonDuCorps } from './monde/footprint';
+import { corpsEnPlace, placesEnCercles } from './monde/combatGeometry';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { placeCombatant } from './monde/spawn';
 import { accepteUnCavalier, isSkittishMount } from '../engine/traits/dispatch';
 import { meleeWarMachineHullOf } from './siegePush';
@@ -233,10 +235,11 @@ export function harnacher(rider: Combatant, mount: Combatant): void {
 
 /** Case libre la plus proche pour reposer un cavalier À PIED (1×1) autour de la monture, sur l'ÉTAGE
  *  de la monture (z-aware, #802) : une monture démontée en pleine muraille (`pos.z>0`) rend son
- *  cavalier au chemin de ronde, jamais téléporté au sol en contrebas. */
+ *  cavalier au chemin de ronde, jamais téléporté au sol en contrebas. Au déplacement libre, `placesEnCercles`. */
 function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combatant, rider: Combatant): Pt | undefined {
   const p = mount.pos;
   if (!p) return undefined;
+  if (scene.deplacement === 'libre') return placesEnCercles(scene, p, [rayonDuCorps(rider, sceneMetresPerTile(scene))], corpsEnPlace(scene, battle.combatants, (c) => c.id !== rider.id, catalogueDuProcessus()))[0];
   const z = p.z ?? 0;
   const n = footprintN(mount);
   const occupied = (x: number, y: number): boolean =>

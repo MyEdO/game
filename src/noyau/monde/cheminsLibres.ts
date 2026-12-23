@@ -83,6 +83,10 @@ export function ebauchesDesCoins(contour: readonly Point[], rayonM: number, h?: 
   });
 }
 
+/** Le corps qui va de `a` à `b` passe-t-il à `porteeM` mètres au moins du corps `c`, au-dessus ou au-dessous de lui ? */
+export const auLargeDe = (c: Pied, porteeM: number, a: Pied, b: Pied): boolean =>
+  c.h >= Math.max(a.h, b.h) + EYE_H || c.h + EYE_H <= Math.min(a.h, b.h) || carreDeLaDistanceAuSegment(c, a, b) >= porteeM ** 2 - 1e-9;
+
 interface Noeud extends Pied {
   cotes?: Ebauche['cotes'];
   liens?: Lien[];
@@ -155,6 +159,8 @@ export function semerLesEbauches(sources: Iterable<SourceDEbauches>): EbauchesPa
 
 /** Un chemin, bouts compris, et sa longueur (m) au sol. */
 export interface Chemin { pieds: Pied[]; cout: number }
+/** Un point qu'un budget atteint, à `cout` mètres, et celui d'où l'on y arrive. */
+export interface Atteint { pied: Pied; cout: number; de?: Pied }
 export interface OptionsDesChemins { corps?: readonly CorpsPose[]; budget?: number }
 
 export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule) {
@@ -180,8 +186,7 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
     const racine: Etape = { n: passager(depart), cout: 0 };
     const portees = corps.map((c) => ({ ...c, portee: c.rayonM + terrain.rayonM }));
     /** L'arête passe-t-elle à l'écart des autres corps ? Au départ, on ne s'en rapproche pas. */
-    const horsDesCorps = (a: Pied, b: Pied) => portees.every((c) => c.h >= Math.max(a.h, b.h) + EYE_H || c.h + EYE_H <= Math.min(a.h, b.h)
-      || carreDeLaDistanceAuSegment(c, a, b) >= (a === racine.n ? Math.min(c.portee, distance(a, c)) : c.portee) ** 2 - 1e-9);
+    const horsDesCorps = (a: Pied, b: Pied) => portees.every((c) => auLargeDe(c, a === racine.n ? Math.min(c.portee, distance(a, c)) : c.portee, a, b));
     const tours = portees.flatMap((c) => Array.from({ length: AUTOUR_D_UN_CORPS }, (_, k) => {
       const angle = 2 * Math.PI * k / AUTOUR_D_UN_CORPS, r = c.portee * RECUL_AUTOUR_D_UN_CORPS;
       return terrain.tenir({ x: c.x + r * Math.cos(angle), y: c.y + r * Math.sin(angle) }, c.h);
@@ -284,7 +289,7 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
       const fin = yield* etendre(racine, new Map(), n);
       return fin ? remonter(fin) : null;
     }
-    return { vers, portee: () => [...portee().values()].map(({ n, cout }): { pied: Pied; cout: number } => ({ pied: n, cout })) };
+    return { vers, portee: () => [...portee().values()].map(({ n, cout, de }): Atteint => ({ pied: n, cout, de: de?.n })) };
   }
   return { cheminsDepuis };
 }
