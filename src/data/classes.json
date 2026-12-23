@@ -60,7 +60,20 @@
         "id": "vetements"
       }
     ],
-    "desc": "La Classe Côtier est une nouvelle Classe à utiliser dans **Warhammer Fantasy le Jeu de Rôle**, qui représente les Carrières suivies par les gens vivant près des littoraux du Vieux Monde. La Classe Côtier et celle des Riverains ont beaucoup en commun et certaines Carrières appartiennent aux deux Classes, par exemple Nautonier, Marin et Naufrageur.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-classe-cotier",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "73ac0a81b4f5e16a"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 63

@@ -1,17 +1,14 @@
-"""Données des forges d'Ubersreik (#7260) : un GLB par décor `tas-de-charbon`, `bac-de-trempe`, `meule-de-remouleur`,
-`outils-muraux`, `presentoir-de-lames` et `bas-fourneau` de `src/data/props.json`, bâti dans l'enveloppe convexe des
+"""Données des forges d'Ubersreik (#7260) : un GLB par décor `bac-de-trempe`, `meule-de-remouleur`, `outils-muraux`,
+`presentoir-de-lames` et `bas-fourneau` de `src/data/props.json`, bâti dans l'enveloppe convexe des
 primitives de sa recette (`gabarit.py`), dans son repère (x à l'est, le front de la recette vers -y, z vers le haut).
 Aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la primitive qui la porte (son rang
 dans la recette).
 
-- `tas-de-charbon` : un tas bosselé, semé de morceaux en pointe ; une pelle plantée dedans.
 - `bac-de-trempe` : un bac de planches sur deux patins, cerclé de fer ; l'eau ; une pince posée en travers.
 - `meule-de-remouleur` : une meule de grès sur son axe, un bâti à quatre pieds, une auge dessous, une manivelle.
 - `outils-muraux` : deux tasseaux au mur ; deux marteaux, deux pinces, une lime, un fer à cheval.
 - `presentoir-de-lames` : un meuble à trois panneaux, un pupitre de drap, sept lames et leurs manches.
-- `bas-fourneau` : une tour de pierres taillées à deux retraits, sa gueule sous un linteau, ses braises.
-
-Le catalogue n'a pas de matière de houille : le tas prend `fer-noirci`, noir et luisant comme elle."""
+- `bas-fourneau` : une tour de pierres taillées à deux retraits, sa gueule sous un linteau, ses braises."""
 
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS = {"bois": ("bois", "bois-chene")}
@@ -19,7 +16,6 @@ FER = {"fer": ("metal", "fer-noirci")}
 ACIER = {"acier": ("metal2", "acier-battu")}
 PIERRE = {"pierre": ("corps", "pierre-atre")}
 MATERIAUX = {
-    "tas-de-charbon": {**FER, **BOIS, **ACIER},
     "bac-de-trempe": {**BOIS, **FER, "eau": ("accent", "eau-dormante")},
     "meule-de-remouleur": {**PIERRE, **BOIS, **FER},
     "outils-muraux": {**BOIS, **FER, **ACIER},
@@ -27,7 +23,7 @@ MATERIAUX = {
     "bas-fourneau": {**PIERRE, "braises": ("accent", "braises")},
 }
 
-BUDGET_TRIANGLES = {"tas-de-charbon": 5600, "bac-de-trempe": 1800, "meule-de-remouleur": 1600, "outils-muraux": 1400,
+BUDGET_TRIANGLES = {"bac-de-trempe": 1800, "meule-de-remouleur": 1600, "outils-muraux": 1400,
                     "presentoir-de-lames": 1900, "bas-fourneau": 6000}
 
 ANGLE_LISSE = {"pierre": 30, "bois": 24, "fer": 35, "acier": 30, "laiton": 40, "drap": 30, "eau": 30, "emet": 40}
@@ -40,16 +36,6 @@ ARETE = 0.006
 """Le chanfrein (m) d'une arête de bois ou de fer."""
 TAILLE = {"joint": 0.03, "arete": 0.08, "parement": (0.0, 0.06)}
 """La taille des moellons du fourneau, en fractions de leur demi-hauteur (`geometrie.moellon`)."""
-
-# Tas : `profil` (part de la hauteur, part du rayon) ; `cotes` et `bosse` de sa section (`geometrie.bosselee`) ;
-# `morceaux`, leur demi-côté (m), leur profil (`geometrie.bossue`), leurs `pans` et l'`eclat` de leur section, ce dont
-# ils penchent au plus et la part d'eux-mêmes enfoncée ; `pelle` : fer (demi-largeur, demi-épaisseur, m).
-CHARBON = {
-    "etages": (0, 1, 2), "manche": 3, "fer": 4,
-    "profil": ((0.0, 1.0), (0.18, 0.95), (0.45, 0.72), (0.72, 0.44), (0.9, 0.2), (0.97, 0.06)), "cotes": 18, "bosse": (0.9, 1.0),
-    "morceaux": 170, "grosseur": (0.05, 0.12), "morceau": ((0.0, 0.7), (0.4, 1.0), (0.85, 0.6)), "pans": 5, "eclat": (0.65, 1.0),
-    "penche": 0.7, "enfonce": 0.45, "pelle": (0.11, 0.008),
-}
 
 # Bac : `parois`, épaisseur (m) ; `planches` par grande paroi ; `cercle`, épaisseur (m) ; `pince` : rayon d'une branche,
 # écart des poignées (m), place de son rivet (part de sa longueur).
@@ -69,7 +55,7 @@ OUTILS = {"tasseaux": (0, 1), "marteaux": ((2, 3), (4, 5)), "pinces": (6, 7), "l
 # (m), leur fil (contour en parts), leur garde.
 LAMES = {"meuble": 0, "pupitre": 1, "faite": 2, "panneaux": 3, "cadre": 0.09, "champ": 0.012, "bord": 0.03,
          "lames": ((0.2, 0.016), (0.24, 0.018), (0.29, 0.022), (0.33, 0.026), (0.28, 0.02), (0.23, 0.018), (0.18, 0.015)),
-         "contour": ((0.0, -0.8), (0.55, -1.0), (0.85, -0.6), (1.0, 0.0), (0.85, 0.6), (0.55, 1.0), (0.0, 0.8)), "epais": 0.004,
+         "contour": ((0.0, 0.8), (0.55, 1.0), (0.85, 0.6), (1.0, 0.0), (0.85, -0.6), (0.55, -1.0), (0.0, -0.8)), "epais": 0.004,
          "manche": 0.1, "poignee": 0.013, "garde": (1.7, 0.007)}
 
 # Fourneau : les trois corps de la recette, chacun son appareil (`geometrie.appareil`) ; la gueule : ses bornes (parts

@@ -10,6 +10,7 @@
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { t } from '../i18n';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -23,7 +24,6 @@ import {
   auCadre,
   cadreDe,
   cadreDuGroupe,
-  cadreEntier,
   lieuDuGroupe,
   noeudsDuCadre,
   otherEnd,
@@ -35,6 +35,7 @@ import {
   type MapPlace,
   type MapRoute,
   type Region,
+  type ResolvedPlaceService,
   type WorldMap,
 } from './worldMap';
 import { CADRE_DES_MOTIFS, type IdDeMotif, type IdDeMotifDe } from '../data/schemas/motifs';
@@ -43,7 +44,7 @@ import { villeDe, villesParentesDe } from '../data/schemas/grammaire/region';
 import { PAS_DE_LA_MER, decorDuPlan, merDuDecor, symboleDuMotif, traceDansLaMer, type DecorDuPlan, type MerDuDecor } from './decorDeCarte';
 import { hash32 } from '../lib/hash';
 import { devisDeTrajet, refusDeDepart } from './travelFlow';
-import { gesteDeMarcher } from './tourDeCampagne';
+import { gesteDeGuetter, gesteDeMarcher } from './tourDeCampagne';
 import { condCtx } from './bourseFlow';
 import type { Money } from '../engine/money';
 import { partyFullyMounted } from '../engine/mountTravel';
@@ -56,7 +57,7 @@ import { factionsPresentes, tenantDe } from '../engine/factions';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
-import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, videeParLaMort } from './compagnies';
 
 /** Un mode de voyage par son id et son nom. */
 export interface ModeEnVue { id: TravelMode; nom: string }
@@ -73,9 +74,13 @@ export function modeEnVue(mode: TravelMode): ModeEnVue {
  *  au tour de campagne, le prix du passage pour tous les voyageurs (`prix`, `null` : aucun) et l'ordre déjà reçu (`donne`). */
 export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: RaisonDuRefus | null; jours: number | null; vivres: number | null; prix: Money | null; donne: boolean }
 
+/** Le guet d'une route sous un tour de campagne : le verbe qui l'ordonne ou le retire (`geste`), pourquoi il ne se donne pas
+ *  maintenant (`refus`), l'ordre déjà reçu (`donne`). DSLF 099 l.7 ; MyEdO/game#7467 */
+export interface GuetDuTrajet { geste: GesteDuNoyau; refus: RaisonDuRefus | null; donne: boolean }
+
 /** Un trajet depuis le lieu du groupe : sa route, sa destination (`destination`, son id ; `vers`, son nom), sa
- *  longueur (`distanceDeRoute`), et chacun de ses modes. */
-export interface TrajetEnVue { route: string; destination: IdDeLieu; vers: string; distance: Distance; modes: ModeDuTrajet[] }
+ *  longueur (`distanceDeRoute`), chacun de ses modes, et le guet de sa route (`guet`, `null` : elle ne se guette pas). */
+export interface TrajetEnVue { route: string; destination: IdDeLieu; vers: string; distance: Distance; modes: ModeDuTrajet[]; guet: GuetDuTrajet | null }
 
 /** Le rang du cartouche d'un nom : celui d'une ville, ou celui, plus riche, d'une capitale. */
 type RangDuCartouche = 'ville' | 'capitale';
@@ -141,9 +146,9 @@ export const montreAuNiveau = (l: Pick<LieuMisEnPage, 'apparition'>, niveau: num
 export interface PlanMisEnPage extends PlanDeLaCarte {
   lieux: LieuMisEnPage[];
   /** La ville dont il montre le plan (`Region.plan`) : son id, son nom, et le geste qui en sort (`sortie`,
-   *  `changerDeCadre`), la carte montrée au cadre qui la contient, la ville de sa lignée ou le monde, `null` au cadre le
-   *  plus large (`cadreEntier`) ; `null` : il montre la carte du monde. MyEdO/game#4277 */
-  ville: { id: IdDeRegion; nom: string; sortie: GesteDuNoyau | null } | null;
+   *  `changerDeCadre`), la carte montrée au cadre qui la contient, la ville de sa lignée ou le monde ; `null` : il montre
+   *  la carte du monde. MyEdO/game#4277 */
+  ville: { id: IdDeRegion; nom: string; sortie: GesteDuNoyau } | null;
   compagnies: CompagnieDuPlan[];
   cadre: { w: number; h: number };
   niveaux: readonly number[];
@@ -164,7 +169,7 @@ export interface MarcheDuPlan { route: IdDeRoute; de: string; vers: string; depa
 export interface MembreDuPlan { id: string; nom: string; carriere: string | null }
 
 /** Une compagnie sur le plan : son id, son nom, sa faction (son nom au catalogue, `null` s'il n'y est pas, et l'id de
- *  son emblème au catalogue, absent sans lui ; `null` sans faction), ses membres (`effectifDeLaCompagnie`), et où elle se tient : à un lieu du plan (l'id d'un lieu ou du
+ *  son emblème au catalogue, absent sans lui ; `null` sans faction), ses membres vivants (`effectifDeLaCompagnie`), et où elle se tient : à un lieu du plan (l'id d'un lieu ou du
  *  symbole de sa ville), ou en marche entre deux. */
 export interface CompagnieDuPlan {
   id: IdDeCompagnie;
@@ -178,12 +183,13 @@ export interface CompagnieDuPlan {
  *  d'un lieu de la carte, par la route de son trajet, `undefined` hors du plan) : en marche quand le tour lui garde un trajet entre deux lieux du plan,
  *  sauf si l'un de ses bouts n'y est que posé au bord (hors de `carte.places`) par une autre route que la sienne (`routes`) ;
  *  à ce lieu quand les deux bouts de son trajet y tombent, sinon à sa position (celle du groupe pour la compagnie du
- *  groupe, `lieuDuGroupe`) ; celle d'un groupe sans héros n'y est pas. PUR. */
+ *  groupe, `lieuDuGroupe`) ; celle d'un groupe sans héros, une compagnie cachée (`Compagnie.cachee`) et une autre que la
+ *  mort a vidée (`videeParLaMort`) n'y sont pas. PUR. */
 export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan, routes, carte }: Pick<ReturnType<typeof planDuCadre>, 'auPlan' | 'routes' | 'carte'>): CompagnieDuPlan[] {
   const cat = catalogueDu(s);
   return s.compagnies.flatMap((c): CompagnieDuPlan[] => {
-    if (c.id === s.compagnieDuGroupe && !s.party.length) return [];
-    const membres = effectifDeLaCompagnie(s, c.id).map((h) => ({ id: h.id, nom: h.label, carriere: h.career ? careerLabelFor(h, cat) : null }));
+    if (c.cachee || (c.id === s.compagnieDuGroupe ? !s.party.length : videeParLaMort(s, c.id))) return [];
+    const membres = effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).map((h) => ({ id: h.id, nom: h.label, carriere: h.career ? careerLabelFor(h, cat) : null }));
     const entree = entreeDe('factions', c.faction, cat);
     const faction = c.faction ? { id: c.faction, nom: entree?.label ?? null, ...(entree?.embleme && { embleme: entree.embleme.id }) } : null;
     const t = s.tourDeCampagne?.trajets[c.id];
@@ -245,7 +251,7 @@ export function modesDuTrajet(modes: readonly TravelMode[], groupeMonte: boolean
 }
 
 /** Chaque trajet que la carte trace depuis le lieu `ici` (`routesCliquables`), dans l'ordre de ses routes, et ses modes, chacun refusé par la raison
- *  de son départ (`refusDeDepart`) ; sous un tour de campagne, l'ordre de la compagnie du groupe (`gesteDeMarcher`). PUR. */
+ *  de son départ (`refusDeDepart`) ; sous un tour de campagne, l'ordre de la compagnie du groupe (`gesteDeMarcher`), et le guet de sa route (`gesteDeGuetter`). PUR. */
 export function trajetsDepuis(s: Jeu, map: WorldMap, ici: MapPlace): TrajetEnVue[] {
   const groupeMonte = !!rule('voyage-allures') && partyFullyMounted(s.party, s.possessions);
   return routesCliquables(map, ici.id, condCtx(() => s)).map(({ route }): TrajetEnVue => ({
@@ -267,6 +273,7 @@ export function trajetsDepuis(s: Jeu, map: WorldMap, ici: MapPlace): TrajetEnVue
         donne: ordre?.donne ?? false,
       };
     }),
+    guet: s.tourDeCampagne ? gesteDeGuetter(s, s.compagnieDuGroupe, route) : null,
   }));
 }
 
@@ -622,7 +629,7 @@ const idDeSortie = (lieu: string, sea: boolean | undefined) => (sea ? `${lieu}/m
  *  bouts ; le nœud qui montre un lieu de la carte (`auPlan`), le sien ou lui-même posé au bord, par la route `route`
  *  quand elle est dite, sinon à la sortie de sa piste avant celle de sa route de mer, `undefined` hors du plan ; la carte du cadre (`carte`) : son
  *  décor (`WorldMap.decor`, `Region.plan.decor`), les régions dont le cadre est ce plan et ses nœuds, symboles de ville
- *  compris ; ce décor composé au catalogue `cat` (`decorDuPlan`), sans zone pour la ville montrée quand elle n'écrit pas son `contour` ; la ville montrée et sa sortie (`PlanMisEnPage.ville`).
+ *  compris ; ce décor composé au catalogue `cat` (`decorDuPlan`) ; la ville montrée et sa sortie (`PlanMisEnPage.ville`).
  *  MyEdO/game#4277 PUR. */
 export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pick<WorldMap, 'places' | 'routes'>, taille: (p: MapPlace) => number | undefined, cat: Catalogue) {
   const ville = cadre === null ? undefined : garanti(map.regions?.find((r) => r.id === cadre), cadre, 'ville du cadre');
@@ -701,7 +708,7 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
     regions: (map.regions ?? []).filter((r) => villeDe(map.regions ?? [], r)?.id === ville?.id),
     places: [...new Set(duCadre.values())],
   };
-  const montree: PlanMisEnPage['ville'] = ville ? { id: ville.id, nom: ville.label, sortie: cadreEntier(map) === ville.id ? null : { verbe: 'changerDeCadre', args: [cadreDe(map, { ville: ville.id })] } } : null;
+  const montree: PlanMisEnPage['ville'] = ville ? { id: ville.id, nom: ville.label, sortie: { verbe: 'changerDeCadre', args: [cadreDe(map, { ville: ville.id })] } } : null;
   const sorties = [...dehors.values()];
   const auxBords = ecarterAuBord(sorties.map(({ p }) => p.pos));
   const lesNoeuds = [...[...noeuds.values()].map((n) => ('pos' in n ? lieuEnNoeud(n) : villeEnNoeud(n))), ...sorties.map((x, i) => sortieEnNoeud({ ...x, id: idAuPlan(x.id), p: { ...x.p, pos: auxBords[i] } }))];
@@ -719,16 +726,24 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
     auPlan: (id: string, route?: IdDeRoute) =>
       auxNoeuds(id) ?? (route === undefined ? [id, idDeSortie(id, true)] : [idDeSortie(id, map.routes.find((x) => x.id === route)?.sea)]).filter((k) => dehors.has(k)).map(idAuPlan)[0],
     carte,
-    decor: decorDuPlan({ ...carte, regions: carte.regions.filter((r) => r !== ville || r.contour) }, cat),
+    decor: decorDuPlan(carte, cat),
     ville: montree,
   };
 }
+
+/** Le nom de l'établissement `sv` du lieu `lieu`, et ceux des détenus qu'il garde (`EtatDeJeu.detenus`). PUR.
+ *  MyEdO/game#7420 */
+const nomEtDetenus = (s: Pick<Jeu, 'detenus'>, lieu: IdDeLieu, sv: ResolvedPlaceService): string => {
+  const noms = s.detenus.filter((d) => d.lieu.lieu === lieu && d.lieu.etablissement === sv.id).map((d) => d.heros.label).join(', ');
+  return noms ? t('justice.detenus', { geole: sv.label, noms }) : sv.label;
+};
 
 /** Le plan de la carte `map` au cadre `cadre` (`planDuCadre`), sur ses lieux visibles (`visiblePlaces`) et ses routes
  *  tracées, vu du lieu `ici` (`null` : de nulle part, en route ou hors de la carte), mis en page sur ce qu'il montre.
  *  Chaque lieu visible aux proportions du cadre, ou les seuls lieux `montres` et les routes qui les relient, sans le
  *  décor, aucun autre lieu ni zoom (`SANS_ZOOM`), à leurs propres proportions ;
- *  le tenant de chaque lieu (`tenueDuLieu`), les établissements de chaque lieu (`placeServices`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. Le corps d'une
+ *  le tenant de chaque lieu (`tenueDuLieu`), les établissements de chaque lieu (`placeServices`) et leurs détenus
+ *  (`nomEtDetenus`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. Le corps d'une
  *  ligne est celui qui, l'emprise montrée dans la boîte `ecran`, y vaut `ecran.corps` pixels au moins : chaque essai
  *  reprend la mise en page au corps qui tient sur l'emprise du précédent, grossi de `SURPLUS_DU_CORPS`, jusqu'à ce
  *  qu'il tienne ou au dernier des `ESSAIS_DU_CORPS`. Une route hors-piste (`MapRoute.horsPiste`) n'y
@@ -748,7 +763,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
     ...n,
     l: { ...n.l, ici: n.id === iciAuPlan },
     ...('pos' in porteur
-      ? { tenant: tenueDuLieu(s, porteur.id).tenant, etablissements: placeServices(porteur, undefined, cat).map((sv) => sv.label) }
+      ? { tenant: tenueDuLieu(s, porteur.id).tenant, etablissements: placeServices(porteur, undefined, cat).map((sv) => nomEtDetenus(s, porteur.id, sv)) }
       : { tenant: null, etablissements: [] }),
   }));
   const boites = montres ? [] : boitesDuDecor(projete.carte, decor);

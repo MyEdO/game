@@ -8,11 +8,11 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (BRAISES, COTES, CYLINDRE, FRONT, HAUT, MAT, PIERRE, POTEAU, X, Y, anneau, appareil, autour, bossue,
-                       bosselee, cercle, charbons, cheville, clou, coque, decoupee, fil, normales, pave, planche, profilee, rond, tourne, tournee)
+from geometrie import (BRAISES, COTES, CYLINDRE, FRONT, HAUT, MAT, PIERRE, POTEAU, X, Y, appareil, cercle, charbons,
+                       cheville, clou, coque, decoupee, fil, pave, planche, profilee, rond, tourne, tournee)
 from gabarit import NOEUD_EMISSIF
 
-DECORS = ("tas-de-charbon", "bac-de-trempe", "meule-de-remouleur", "outils-muraux", "presentoir-de-lames", "bas-fourneau")
+DECORS = ("bac-de-trempe", "meule-de-remouleur", "outils-muraux", "presentoir-de-lames", "bas-fourneau")
 
 
 def piece(m, primitive, arete, mat):
@@ -34,32 +34,6 @@ def pince(m, a, b, travers, rayon, ecart, rivet):
         fil(m, a + travers * (cote * ecart), axe, rayon, 6, "fer")
         fil(m, axe, b - travers * (cote * ecart * 0.5), rayon, 6, "fer")
     clou(m, axe + travers.cross(b - a).normalized() * rayon * 0.6, travers.cross(b - a).normalized(), (1.0, 0.7), rayon * 1.6, "fer")
-
-
-def tas(D, G, pieces, a):
-    """Un tas de charbon et sa pelle d'après `CHARBON`."""
-    C, m = D["CHARBON"], pieces["fer"]
-    bas, rayon, haut = rond(G.primitives[C["etages"][0]])
-    cime, _, tete = rond(G.primitives[C["etages"][-1]])
-    sol, sommet = bas - HAUT * (haut / 2), cime + HAUT * (tete / 2)
-    bossue(m, sol, sommet, bosselee(a, X, Y, C["cotes"], C["bosse"]), rayon, C["profil"], "fer", sommet)
-    hauteur = sommet.z - sol.z
-    for _ in range(C["morceaux"]):
-        part = math.sqrt(a.uniform(0, 1))
-        (t0, r0), (t1, r1) = next(p for p in zip(C["profil"], C["profil"][1:] + ((1.0, 0.0),)) if p[1][1] <= part)
-        t = t0 + (t1 - t0) * (r0 - part) / (r0 - r1)
-        d = autour(X, Y, a.uniform(0, 2 * math.pi))
-        n = (d * ((t1 - t0) * hauteur) + HAUT * ((r0 - r1) * rayon)).normalized()
-        demi = a.uniform(*C["grosseur"])
-        p = sol + HAUT * (hauteur * t) + d * (rayon * part * 0.94)
-        axe = (n + autour(X, Y, a.uniform(0, 2 * math.pi)) * a.uniform(0, C["penche"])).normalized()
-        pied, bout = p - axe * (demi * C["enfonce"]), p + axe * (demi * (1 - C["enfonce"]))
-        bossue(m, pied, bout, bosselee(a, *normales(axe), C["pans"], C["eclat"]), demi, C["morceau"], "fer", bout)
-    pied, r, long = rond(G.primitives[C["manche"]])
-    tournee(pieces[MAT], pied - HAUT * (long / 2), pied + HAUT * (long / 2), X, Y, r, CYLINDRE, 8)
-    large, epais = C["pelle"]
-    f, (_, _, fh) = pave(G.primitives[C["fer"]])
-    planche(pieces["acier"], f - HAUT * (fh / 2), f + HAUT * (fh / 2), X, Y, large, epais, epais * 0.4, "acier")
 
 
 def bac(D, G, pieces, a):
@@ -214,7 +188,7 @@ def fourneau(D, G, pieces, a):
     piece(m, G.primitives[F["linteau"]], 0.02, PIERRE)
 
 
-BATIR = {"tas-de-charbon": tas, "bac-de-trempe": bac, "meule-de-remouleur": meule, "outils-muraux": outils,
+BATIR = {"bac-de-trempe": bac, "meule-de-remouleur": meule, "outils-muraux": outils,
          "presentoir-de-lames": presentoir, "bas-fourneau": fourneau}
 
 

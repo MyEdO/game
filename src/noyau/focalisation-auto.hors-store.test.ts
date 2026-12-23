@@ -25,7 +25,7 @@ function jouerJusquALIssue(banc: Banc, plafond: number): void {
 it('Auto-combat : Fléchette connue, le Sorcier focalise Grands feux d’U’Zhul puis le lance', () => {
   const [w] = groupeDeScenario(idsDeTest, 'sorcier');
   w.spells = ['flechette', 'grands-feux-d-u-zhul'];
-  w.skills = w.skills.map((s) => (s.id === 'focalisation' ? { ...s, advances: 30 } : s));
+  w.skills = w.skills.map((s) => (s.id === 'focalisation' ? { ...s, advances: 40 } : s));
   const banc = ouvrirLeBanc({ graine: 3, cadence: 'auto', etat: { party: [w] } });
   clearAiTurnLog();
   banc.getState().lancerLaScene(testScene());

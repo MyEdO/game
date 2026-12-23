@@ -18,6 +18,7 @@
 import { projeterLesEtats } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { tirerLesLocalisations } from './cascade.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
 import {
@@ -233,6 +234,8 @@ describe('#1262 lot 5c — la Déviation Critique appartient à la VICTIME (LDB 
     seedBattleRng(5);
 
     applyCoupCritiqueSec(g, banc.setState, cible, 33, 'double', { attackerId: E[0].id, weapon: 'Hache' }, [], E[0], instantaneAvantLeCoup(cible));
+    expect(modalOwnerOf(g()), 'le dé de la Localisation est à la victime').toBe(cible.id);
+    tirerLesLocalisations(g);
 
     const dev = parKind('deviation');
     expect(dev, 'le jumeau n’a jamais porté le filtre d’affordance locale').toBeTruthy();

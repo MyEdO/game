@@ -131,9 +131,8 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     state: { pendingActivity: { teste: TESTE_DE_TEST, heroId: 'H', activityId: 'a', skillValue: T, difficulty: 'intermediaire', ligne: { base: T, mods: [], target: T, difficulty: 'intermediaire' }, ...rate } },
     read: flatRead('pendingActivity'),
   },
-  mainEnsanglantee: { state: { pendingHandGate: { attackerId: 'H', ligne: { base: T, mods: [], target: T, difficulty: 'intermediaire' }, ...rate } }, read: flatRead('pendingHandGate') },
   soins: {
-    state: { pendingHeal: { healerId: 'H', targetId: 'H', mode: 'blessures', intBonus: 4, test: 'guerison', bandagesDe: null, skillValue: T, difficulty: 'intermediaire', ...rate } },
+    state: { pendingHeal: { healerId: 'H', targetId: 'H', mode: 'blessures', intBonus: 4, test: 'guerison', fourniture: null, skillValue: T, difficulty: 'intermediaire', ...rate } },
     read: flatRead('pendingHeal'),
   },
   chirurgie: {

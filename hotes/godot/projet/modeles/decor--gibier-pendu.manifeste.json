@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "gibier-pendu"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-mort"
+    },
+    {
+      "nom": "peau",
+      "palette": "corps",
+      "matiere": "prop--peau-morte"
+    },
+    {
+      "nom": "poil",
+      "palette": "corps",
+      "matiere": "prop--crin"
+    },
+    {
+      "nom": "plume",
+      "palette": "corps",
+      "matiere": "prop--plume"
+    },
+    {
+      "nom": "corde",
+      "palette": "accent",
+      "matiere": "prop--corde"
+    }
+  ],
+  "glb": {
+    "sha256": "2f14c6af70eb51dc6220d05bb81b308f123fa21295f32dc562d4778c6b7de339",
+    "octets": 35780
+  }
+}

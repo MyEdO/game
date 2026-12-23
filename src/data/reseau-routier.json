@@ -11,7 +11,20 @@
       "page": 19,
       "note": "EDOC 06 l.11 — normes du décret de Wilhelm le Sage (2453)."
     },
-    "desc": "Selon le décret de Wilhelm, une route impériale doit être large de six mètres (suffisamment pour permettre à deux chariots de passer sans encombre) et être faite de pierre dure, concassée et tassée pour fournir une surface ferme. Elle doit également être incurvée pour permettre à la pluie de s'écouler de chaque côté. Les routes qui longent les grands cours d'eau, comme la route de Talabheim à Altdorf, sont considérées comme des routes impériales, mais comme les cours d'eau supportent l'essentiel du trafic lourd, elles ont tendance à ne pas être entretenues correctement. La qualité attendue sur les plus grandes routes ne perdure souvent que sur quelques kilomètres au-delà des villes, puis elles sont ensuite considérées comme des routes principales."
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-routes",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "efda84b041b30845"
+        }
+      ]
+    }
   },
   {
     "id": "route-principale",
@@ -25,7 +38,20 @@
       "page": 19,
       "note": "EDOC 06 l.15 — section « Routes principales »."
     },
-    "desc": "Les routes principales sont entretenues par les communautés qu'elles desservent, souvent financées par des péages ou des taxes sur les marchandises à certains endroits. Les routes les plus proches d'une ville ou d'un village sont les mieux entretenues. Elles ont une largeur de 2,5 à 3,5 mètres, avec parfois des endroits plus larges où l'on peut circuler dans les deux sens simultanément. Plus loin de la ville, leur revêtement en pierre ou en gravier devient de la terre et elles deviennent plus étroites, la végétation poussant de chaque côté vers l'intérieur."
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "routes-principales",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "baba47b7796448c2"
+        }
+      ]
+    }
   },
   {
     "id": "route-secondaire",
@@ -37,7 +63,20 @@
       "page": 19,
       "note": "EDOC 06 l.19 — section « Routes secondaires »."
     },
-    "desc": "Les routes secondaires ne sont souvent guère plus que des pistes de terre, qui ne sont dénuées de végétation que grâce au passage de roues, de pieds et de sabots. Elles suivent la voie la plus simple, contournant les collines et autres obstacles. Souvent, elles n'étaient guère plus que des sentiers de chasse ou de simples chemins avant de recevoir le clinquant titre de « route »."
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "routes-secondaires",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "290eee722d6f3927"
+        }
+      ]
+    }
   },
   {
     "id": "auberge-relais",
@@ -53,7 +92,20 @@
       "page": 20,
       "note": "EDOC 06 l.65 — section « Auberges relais »."
     },
-    "desc": "Les auberges sont réparties le long de toutes les routes principales, , ainsi que dans les villes du parcours. Elles sont souvent espacées de cinquante kilomètres, ce qui représente environ une demi-journée de voyage en diligence ou à cheval, ou, pour les plus courageux, une journée complète de voyage à pied par temps raisonnable."
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "auberges-relais",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "80f027123f85939d"
+        }
+      ]
+    }
   },
   {
     "id": "lignes-rochet",
@@ -172,7 +224,20 @@
       "page": 40,
       "note": "EDOC 10 l.30 — section « Postes de péage » ; tarif l.32."
     },
-    "desc": "Des postes de péage ponctuent toutes les routes principales. Ils sont souvent entretenus par un seigneur local, ou parfois par une ville ou en fermage par un collecteur d'impôts. On les trouve généralement tous les 30 à 60 kilomètres, et leur emplacement est choisi pour que les voyageurs ne puissent pas les éviter facilement : sur les ponts ou les chaussées, à proximité des gués, au bout d'un défilé étroit et rocheux, etc. Lorsqu'il n'existe pas de barrières naturelles, un mur est généralement construit ou des blocs de pierre sont installés sur le bord de la route pour empêcher le passage des voitures et des chariots qui tentent d'éviter la barrière de péage. Les voies les plus fréquentées sont souvent équipées de tourelles, des structures solides, conçues pour la défense, en plus de la barrière. Un poste de péage comprend généralement un couple de gardiens et éventuellement quelques serviteurs. Dans les zones dangereuses ou sur les grandes routes, un poste de péage peut servir de caserne et de prison pour les patrouilleurs routiers locaux.\n\nLe coût d'un péage est généralement de 1 à 4 sous de cuivre par jambe qui traverse, mais peut être beaucoup plus élevé le long des merveilles d'ingénierie, ponts, écluses et autres, disséminées dans l'Empire. Sur les routes très fréquentées, les péages sont souvent moins élevés, afin d'encourager le trafic routier. Certains des seigneurs les plus sagaces ont même remarqué que des prix plus bas tendent en fait à augmenter le revenu global du péage, car les gens sont attirés par la perspective de voyager sur une route moins chère."
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "postes-de-peage",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "ebb50394ca20ba75"
+        }
+      ]
+    }
   },
   {
     "id": "patrouille-routiere",

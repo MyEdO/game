@@ -1,0 +1,5 @@
+*Pages PDF 7*
+
+### <span id="page-6-0" data-folio="7"></span>**Tangled**
+
+Run this before **Lorenz Makes His Move**. Characters find what appears to be several corpses tangled in webs. Closer inspection reveals they are scarecrows with pumpkin heads. Only if a deeper examination is made (clothes removed, stuffing pulled, inevitable small spiders) do the Characters discover a dried-out heart nailed to the crosspiece of the body, and that limbs and fingers are properly jointed and tied together with sinew. Both Players and Character likely recognise these are magical constructs, although if they imagine they're the work of a murderous folk artist let them think that. A successful **Average (+20) Lore (Magick)** Test or **Challenging (+0) Intelligence** Test suggests that dislodging the nailed heart would disrupt the magic animating them (see **Lorenz's Scarecrow Men** for more). If you wish, one entrapped Scarecrow is partially active and attempts to grapple any Character inspecting it. It seeks to *Entangle* only.

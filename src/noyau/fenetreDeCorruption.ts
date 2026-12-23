@@ -5,6 +5,7 @@
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
+import { seuilDeReussite } from '../engine/tests';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
 import { porteurParId } from './monde/combatants';
 import { libelleDuReglage } from './libelles';
@@ -44,7 +45,7 @@ export function fenetreDeCorruption(s: Jeu & Partial<CatalogueDeLaPartie>): { na
       choisie: pc.nature ?? null,
       options: NATURES_D_INFLUENCE.map((cle) => {
         const { test } = testDExposition(cle, pc.difficulteFixee, cat);
-        return { valeur: cle, libelle: test.label, competence: refLabel('skills', test.skill, undefined, cat), cible: ligneDuTestNomme(heros, test, cat).target, refus: refusDeLaNature(s) };
+        return { valeur: cle, libelle: test.label, competence: refLabel('skills', test.skill, undefined, cat), cible: seuilDeReussite(ligneDuTestNomme(heros, test, cat), undefined, cat), refus: refusDeLaNature(s) };
       }),
     },
   };

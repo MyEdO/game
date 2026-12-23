@@ -23,10 +23,10 @@ describe('Surincantation du moteur hors combat (LDB 41 l.21-27)', () => {
     (banc.actions as unknown as Record<string, (...a: unknown[]) => void>)[geste.verbe](...geste.args);
     banc.jusquA((e) => !!e.pendingCast?.result);
     expect(banc.getState().pendingCast?.result?.sl, 'témoin : le jet de la graine').toBe(4);
-    expect(banc.getState().pendingCast?.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 2, damage: 0 });
+    expect(banc.getState().pendingCast?.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 2, damage: 0, option: 0 });
     banc.getState().jetImposerLeResultat('incantation', 3); // cible 99 : DR 9 − 0 = 9
     expect(banc.getState().pendingCast?.result?.sl).toBe(9);
-    expect(banc.getState().pendingCast?.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 3, damage: 0 });
+    expect(banc.getState().pendingCast?.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 3, damage: 0, option: 0 });
     expect(banc.getState().pendingCast?.extraTargetIds).toEqual(blesses.slice(1).map((c) => c.id));
     banc.reprendreTout();
     const soignes = banc.getState().party.filter((c) => blesses.some((b) => b.id === c.id) && c.wounds.current > c.wounds.max - 3).map((c) => c.id);

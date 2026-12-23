@@ -127,8 +127,6 @@ describe('le plan d’une ville : ses lieux, ses rues, son décor', () => {
       routes: [['rue', 'palais', 'docks'], ['bourg-docks', 'bourg', 'docks'], ['quai-bourg', 'port', 'bourg'], ['quai-docks', 'port', 'docks']],
     });
     expect(plan.ville).toEqual({ id: 'altdorf', nom: 'Altdorf', sortie: { verbe: 'changerDeCadre', args: [null] } });
-    const { decor } = carte().regions!.find((r) => r.id === 'altdorf')!.plan!;
-    expect(plan.decor, 'aucune zone autour de ses propres lieux').toEqual(decorDuPlan({ decor, places: [] }, catalogueDu(g())));
   });
 
   it('le plan d’une ville dans une ville : chaque route qui en sort au bord, vers son autre bout au premier cadre qui les sépare ; on en sort vers la ville qui la contient', () => {
@@ -287,21 +285,8 @@ describe('le cadre de la carte : un état du noyau, changé par son verbe', () =
   const jouer = (geste: GesteDuNoyau) => (g()[geste.verbe] as (...args: unknown[]) => void)(...geste.args);
   const vue = () => mondeEnVue(g())!;
 
-  it('la carte tenue tout entière dans Altdorf s’ouvre sur son plan, que le groupe s’y tienne ou non, et n’offre pas d’en sortir (#7252)', () => {
-    const { regions, places, routes, ...reste } = carte();
-    const dAltdorf = { ...reste, regions: regions!.filter((r) => r.id !== 'ubersreik'), places: places.filter((p) => p.id !== 'bourg' && p.id !== 'marche'), routes: routes.filter((r) => r.id === 'rue' || r.id === 'quai-docks') };
-    charger(dAltdorf, 'palais');
-    expect(vue().ville).toEqual({ id: 'altdorf', nom: 'Altdorf', sortie: null });
-    banc.setState((s) => avecLaPosition(s, null));
-    expect(vue().ville?.id, 'groupe hors de tout lieu').toBe('altdorf');
-    expect(auCadre('port').ville?.sortie, 'une ville dans la ville garde sa sortie').toEqual({ verbe: 'changerDeCadre', args: ['altdorf'] });
-    charger({ ...dAltdorf, decor: { poses: [], zones: [], traces: [] } }, 'palais');
-    banc.setState((s) => avecLaPosition(s, null));
-    expect(vue().ville, 'un monde dessiné reste montré').toBeNull();
-  });
-
   it('la sortie qu’offre le plan d’Altdorf montre le monde, le symbole d’Altdorf qu’offre le monde y rentre', () => {
-    jouer(vue().ville!.sortie!);
+    jouer(vue().ville!.sortie);
     const monde = vue();
     expect(monde.ville).toBeNull();
     jouer(monde.lieux.find((l) => l.id === 'altdorf')!.ville!);

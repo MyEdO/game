@@ -2,7 +2,7 @@ import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
-import { applyCrewHit, rollShipCritical } from './shipCritical';
+import { applyCrewHit, lireCritiqueDeNavire } from './shipCritical';
 import { applyOps, type GameOp } from './ops';
 import { hullShipSize, shipSizeOfLength } from './shipBuild';
 import { makeRNG } from './dice';
@@ -55,7 +55,7 @@ const coque = (vehicleId: string, upgrades: { id: string }[] = []): Combatant =>
   ({ id: 'hull', bodyShape: 'vehicule', creatureId: vehicleId, upgrades } as unknown as Combatant);
 
 /** Une rangée RÉELLE du gréement, tirée par le producteur avec son dé FORCÉ — jamais un littéral. */
-const rangee = (min: number) => rollShipCritical('greement', makeRNG(1), min, SHIP_CRIT_SET);
+const rangee = (min: number) => lireCritiqueDeNavire('greement', min, SHIP_CRIT_SET);
 
 /** Les ops de la branche d'ÉCHEC, telles qu'elles sont AUTHORÉES (la porte joue cette branche). */
 const opsDEchec = (min: number): GameOp[] => {
@@ -107,7 +107,7 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
     const vigie = marin('vigie', { kind: 'heros', shipStation: 'nid-de-pie' } as Partial<Combatant>);
     const pontier = marin('pontier', { shipStation: 'pont' } as Partial<Combatant>);
 
-    const out = applyCrewHit(MOYENNE, [gabier, vigie, pontier], rangee(10).crewHit!, makeRNG(1), idsDeTest, null);
+    const out = applyCrewHit(MOYENNE, [gabier, vigie, pontier], rangee(10).crewHit!, undefined, makeRNG(1), idsDeTest, null);
     expect(out.victims, 'une épreuve, deux présences — le pont est épargné').toEqual(['gabier', 'vigie']);
     expect(out.stationsFermees, 'le nid-de-pie est OUVERT : la coque porte l’Amélioration (MDG 12 l.299)').toEqual([]);
     expect(out.testFlow, 'le nœud part par la porte, il n’est pas roulé ici').toBeTruthy();
@@ -116,7 +116,7 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
   it('sans l’Amélioration « nid-de-pie », la station est FERMÉE et nommée (MDG 12 l.299)', () => {
     const vigie = marin('vigie', { shipStation: 'nid-de-pie' } as Partial<Combatant>);
     const gabier = marin('gabier', { shipStation: 'greement' } as Partial<Combatant>);
-    const out = applyCrewHit(coque('bateau-de-patrouille'), [gabier, vigie], rangee(10).crewHit!, makeRNG(1), idsDeTest, null);
+    const out = applyCrewHit(coque('bateau-de-patrouille'), [gabier, vigie], rangee(10).crewHit!, undefined, makeRNG(1), idsDeTest, null);
     expect(out.victims).toEqual(['gabier']);
     expect(out.stationsFermees).toEqual(['nid-de-pie']);
   });

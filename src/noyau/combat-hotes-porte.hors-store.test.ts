@@ -234,8 +234,8 @@ describe('#1262 lot 5a — INCANTATION : `groupOwner` ne se pose QUE par le mint
   });
 });
 
-describe('#1262 lot 5a — MALADRESSE : le seul hôte dont la donnée vit sur l’étape', () => {
-  it('reprise après suspension : l’étape `maladresse` est mintée avec sa charge (aucun pending)', () => {
+describe('#1262 lot 5a — MALADRESSE : sa charge vit sur l’étape', () => {
+  it('reprise après suspension : l’étape `jetDeMaladresse` est mintée avec sa charge (aucun pending)', () => {
     // Graine DÉTERMINISTE d'une défense RATÉE sur un double (LDB 14 l.13), jouée sur le chemin réel.
     let seed = 0;
     for (let sd = 1; sd <= 800 && !seed; sd++) {
@@ -262,12 +262,11 @@ describe('#1262 lot 5a — MALADRESSE : le seul hôte dont la donnée vit sur l�
       mode: 'melee', attackerId: enemy.id, targetId: hero.id, weapon: sword, res,
       crit, decides: [], reveal: previewCritEntry(hero, crit, 'coup-critique', { attackerId: enemy.id, weapon: sword.label }), resumeAfter: false,
     }, true);
-    const st = etape('maladresse');
+    const st = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'jetDeMaladresse');
     expect(st, 'la Maladresse du défenseur est une étape de la séquence').toBeTruthy();
-    expect(st!.kind).toBe('jetDeMaladresse');
     expect(st!.actorId).toBe(hero.id);
-    expect(st!.maladresse!.weapon.uid, 'sa charge (arme + Oups ! à tirer) vit SUR l’étape').toBe('sw');
-    expect(st!.maladresse!.result).toBeNull();
+    expect(st!.table, 'les Oups ! restent à tirer').toEqual({ tableId: 'oups' });
+    expect(st!.casse, 'sa charge vit SUR l’étape').toMatchObject({ des: [], reprise: { mode: 'oups', actorId: hero.id, weapon: { uid: 'sw' }, maladresse: 'oups' } });
   });
 });
 

@@ -5,7 +5,7 @@ import { t } from '../../i18n';
 import { ouvrirLeBanc, type Banc } from '../../noyau/banc.testkit';
 import { draineCascade } from '../../noyau/cascade.testkit';
 import { etapeCourante } from '../../noyau/cargaison.testkit';
-import { applyEffects, nePeutPasDifferer } from '../../noyau/combatEffects';
+import { applyEffects } from '../../noyau/combatEffects';
 import { checkBattleOver } from '../../noyau/combatFlow';
 import { poserLeCombat } from '../../noyau/combatOrParty.testkit';
 import { appliquerLInstantane } from '../../noyau/coop';
@@ -264,9 +264,9 @@ it('en coop, la plaie qui remplace une plaie opérée ne reçoit pas le geste p�
   draineCascade(hote.getState);
   expect(traumasDuPatient(hote.getState(), a.id).map((p) => p.location)).toEqual(['jambeG']);
 
-  nePeutPasDifferer(applyEffects(hote.getState, hote.setState, [
-    { type: 'inflictTrauma', kind: 'fracture', severity: 'majeur', location: 'tete', heroId: a.id },
-  ]), 'fracture à la tête après la chirurgie');
+  applyEffects(hote.getState, hote.setState, [
+    { type: 'inflictTrauma', trauma: { id: 'fracture-tete-majeure' }, location: 'tete', heroId: a.id },
+  ]);
   draineCascade(hote.getState);
   hote.getState().jetRegler('soins', 'mode', 'chirurgie');
   const [jambe, tete] = traumasDuPatient(hote.getState(), a.id);

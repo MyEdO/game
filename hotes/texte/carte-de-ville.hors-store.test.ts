@@ -56,7 +56,7 @@ describe('le cadre de la carte à l’hôte texte', () => {
     const n = tb.nouvelle(SCENARIO.id, { graine: 7 });
     expect(n.erreur, n.texte).toBeNull();
     const enVille = mondeDuFichier(tb.fichier());
-    const r = tb.jouer({ verbe: enVille.ville!.sortie!.verbe, args: enVille.ville!.sortie!.args });
+    const r = tb.jouer({ verbe: enVille.ville!.sortie.verbe, args: enVille.ville!.sortie.args });
     expect(r.erreur, r.texte).toBeNull();
     const monde = mondeDuFichier(tb.fichier());
     expect([enVille.ville?.id, monde.ville, monde.lieux.map((l) => [l.id, !!l.ville, l.ici])])

@@ -7,12 +7,13 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { effectiveSpellOf } from './combatFlow';
+import { castingNumberOf, niSansFocalisation } from '../engine/magic';
 import { applyEffects } from './combatEffects';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { file as fichierDesSorts } from '../data/schemas/defs/spells';
 import { catalogueDu } from '../engine/catalogueDu';
 import { talentMaxById } from '../engine/careerSlots';
@@ -20,6 +21,8 @@ import { nomDe } from '../engine/nom';
 import { donneeDe } from '../engine/journal.testkit';
 import { entreeDeRefus } from '../engine/journal';
 import { faitDAcquis } from '../engine/faits';
+
+type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -180,6 +183,21 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
 });
 
 describe('lecture au grimoire — NI doublé dans le flux', () => {
+  const GRIMOIRE = { uid: 'g1', name: 'Grimoire', trappingId: 'grimoire', kind: 'misc', enc: 1, qualities: [] } as never;
+
+  const rituel = (id: string, champs: Pick<Sort, 'cn' | 'ritual'>): Sort => ({
+    id, type: 'spells', label: `Rituel ${id}`, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, isRitual: true,
+    range: null, target: { kind: 'self' }, duration: null, desc: 'Rituel de test.', source: { book: 'vents-de-la-magie', page: 1 }, ...champs,
+  });
+  const RUBRIQUES: NonNullable<Sort['ritual']> = { type: 'Domaine de la Nécromancie', domains: ['necromancie'], xp: 200, components: '', conditions: '', sacrifices: '', consequences: '' };
+  const RITUEL_REDUIT = rituel('rituel-reduit-de-test', { cn: 50, ritual: { ...RUBRIQUES, reduced: { cn: 25, xp: 100, domains: ['necromancie'] } } });
+  const RITUEL_SANS_NI = rituel('rituel-sans-ni-de-test', { cn: null, ritual: { ...RUBRIQUES, cnFrom: 'Force Mentale du cobaye' } });
+  /** Le catalogue du banc et les deux Rituels de fixture. */
+  const avecDesRituels = (): Catalogue => {
+    const livre = livreDe(banc.getState().catalogue);
+    return catalogueDeTest({ ...livre, 'spells.json': [...livre['spells.json']!, RITUEL_REDUIT, RITUEL_SANS_NI] });
+  };
+
   it('effectiveSpellOf double le NI quand pendingCast.grimoire', () => {
     const cat = banc.getState().catalogue;
     const base = effectiveSpellOf({ spellId: 'arme-aethyrique' }, cat);
@@ -187,21 +205,56 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     expect(doubled!.cn).toBe((base!.cn ?? 0) * 2);
   });
 
-  it('incanterLeSort(fromGrimoire) refuse sans grimoire porté', () => {
+  it('un Rituel au NI réduit quadruple le NI que ce lanceur lit (VDM 02 l.398 ; VDM 12 l.647)', () => {
+    const cat = avecDesRituels();
+    const rituel = entreeDe('spells', RITUEL_REDUIT.id, cat)!;
+    const w = herosDeScenario(idsDeTest, 'sorcier');
+    w.talents.push({ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 });
+    w.items = [...(w.items ?? []), GRIMOIRE];
+    const lu = effectiveSpellOf({ spellId: rituel.id, grimoire: true }, cat)!;
+    expect(castingNumberOf(lu, {}, [], w, cat)).toBe(100);
+    expect(niSansFocalisation(rituel, w, cat)).toBe(100);
+  });
+
+  it('incanterLeSort refuse un Sort d’Arcane non mémorisé sans grimoire porté (LDB 46 l.20)', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     banc.setState({ party: [w] as Combatant[] });
-    banc.getState().incanterLeSort(w.id, 'arme-aethyrique', w.id, true);
+    banc.getState().incanterLeSort(w.id, 'arme-aethyrique', w.id);
     expect(banc.getState().pendingCast).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'grimoireRefuse', qui: 'Sorcier', sort: { id: 'arme-aethyrique' } });
   });
 
-  it('avec grimoire porté + Domaine : pendingCast.grimoire posé', () => {
+  it('un Rituel sans NI imprimé se refuse au grimoire en le disant, à l’Incantation comme à la Focalisation', () => {
+    banc.recomposer(avecDesRituels());
+    const w = herosDeScenario(idsDeTest, 'sorcier');
+    w.talents.push({ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 });
+    w.skills.push({ id: 'focalisation', spec: 'dhar', characteristic: 'force-mentale', advances: 8 } as never);
+    w.items = [...(w.items ?? []), GRIMOIRE];
+    for (const verbe of ['incanterLeSort', 'focaliserLeSort'] as const) {
+      banc.setState({ party: [w] as Combatant[], refus: null });
+      banc.getState()[verbe](w.id, RITUEL_SANS_NI.id);
+      expect([banc.getState().pendingCast, banc.getState().pendingCascade]).toEqual([null, null]);
+      expect(banc.getState().refus?.raison, verbe).toEqual({ motif: 'rituelNoFormula', sort: { id: RITUEL_SANS_NI.id } });
+    }
+  });
+
+  it('un Sort de Domaine et un Sort d’Arcane commun indisponibles se refusent du même motif', () => {
+    const w = herosDeScenario(idsDeTest, 'sorcier');
+    w.spells = [];
+    for (const id of ['arme-aethyrique', 'cauteriser']) {
+      banc.setState({ party: [w] as Combatant[], refus: null });
+      banc.getState().incanterLeSort(w.id, id);
+      expect(banc.getState().refus?.raison).toEqual({ motif: 'grimoireRefuse', qui: nomDe(w), sort: { id } });
+    }
+  });
+
+  it('avec grimoire porté + Domaine : pendingCast.grimoire posé sans que le geste le dise', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }); // id de Domaine, jamais le libellé
     w.spells = (w.spells ?? []).filter((s) => s !== 'arme-aethyrique'); // id de sort (runtime)
-    w.items = [...(w.items ?? []), { uid: 'g1', name: 'Grimoire', trappingId: 'grimoire', kind: 'misc', enc: 1, qualities: [] } as never];
+    w.items = [...(w.items ?? []), GRIMOIRE];
     banc.setState({ party: [w] as Combatant[] });
-    banc.getState().incanterLeSort(w.id, 'arme-aethyrique', w.id, true);
+    banc.getState().incanterLeSort(w.id, 'arme-aethyrique', w.id);
     expect(banc.getState().pendingCast?.grimoire).toBe(true);
   });
 });

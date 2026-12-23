@@ -69,7 +69,7 @@ describe('Dispatcher unique — Traits ET États réagissent au même Trigger, s
 
 describe('Horloge — un TRAIT et une MUTATION passent par le MÊME dispatcher, sans chemin par kind', () => {
   // Porteur unique de DEUX kinds : le Trait Désespoir (VDM 09 — Exténué `onWake`) et la Mutation
-  // Haine sporadique (EDOC 8 — re-ciblage `onDayStart`). Aucun des deux n'a de code dédié.
+  // Haine sporadique (EDOC 8 — re-ciblage `onHorloge`). Aucun des deux n'a de code dédié.
   const doubleporteur = (): Combatant => mk({ traits: [{ id: 'desespoir' }], mutations: [{ id: 'haine-sporadique' }] } as never);
 
   it('effectSourcesOf énumère `trait:desespoir` et `mutation:haine-sporadique` côte à côte', () => {
@@ -78,9 +78,9 @@ describe('Horloge — un TRAIT et une MUTATION passent par le MÊME dispatcher, 
     expect(keys).toContain('mutation:haine-sporadique');
   });
 
-  it('le MÊME appel `fireTriggers` sert les deux kinds — `onDayStart` la Mutation, `onWake` le Trait', () => {
+  it('le MÊME appel `fireTriggers` sert les deux kinds — `onHorloge` la Mutation, `onWake` le Trait', () => {
     const c = doubleporteur();
-    fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onDayStart', { rng: desDuTest });
+    fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onHorloge', { rng: desDuTest });
     expect((c.traits ?? []).filter((t) => t.id === 'haine')).toHaveLength(1); // effet de MUTATION (donnée)
     expect(hasCondition(c, COND.extenue)).toBe(false);                       // le Trait ne réagit pas à ce trigger
 
