@@ -134,6 +134,16 @@ const sens = (a: Sommet, b: Sommet, c: Sommet): number => Math.sign((b.x - a.x) 
 const surLeSegment = (a: Sommet, b: Sommet, c: Sommet): boolean =>
   Math.min(a.x, b.x) <= c.x && c.x <= Math.max(a.x, b.x) && Math.min(a.y, b.y) <= c.y && c.y <= Math.max(a.y, b.y);
 
+/** `p` est-il dans le polygone `sommets` (parité des croisements d'une demi-droite horizontale) ? */
+export function dansLeContour(p: Sommet, sommets: readonly Sommet[]): boolean {
+  let dedans = false;
+  for (let i = 0, j = sommets.length - 1; i < sommets.length; j = i++) {
+    const [a, b] = [sommets[i], sommets[j]];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) dedans = !dedans;
+  }
+  return dedans;
+}
+
 /** L'abscisse, dans [0, 1], de la projection du point `p` sur le segment fermé [`a`, `b`] : le point du segment le plus
  *  proche de `p` est `a + t (b − a)` (0, donc `a`, si le segment est nul). PUR. */
 export function abscisseSurLeSegment(p: Sommet, a: Sommet, b: Sommet): number {
@@ -155,6 +165,10 @@ export function seCoupent(a: Sommet, b: Sommet, c: Sommet, d: Sommet): boolean {
   return (s1 === 0 && surLeSegment(a, b, c)) || (s2 === 0 && surLeSegment(a, b, d))
     || (s3 === 0 && surLeSegment(c, d, a)) || (s4 === 0 && surLeSegment(c, d, b));
 }
+
+/** Le carré de l'écart de deux segments, nul s'ils se coupent. */
+export const carreDeLEcart = (s: { a: Sommet; b: Sommet }, t: { a: Sommet; b: Sommet }): number => seCoupent(s.a, s.b, t.a, t.b) ? 0 : Math.min(
+  carreDeLaDistanceAuSegment(s.a, t.a, t.b), carreDeLaDistanceAuSegment(s.b, t.a, t.b), carreDeLaDistanceAuSegment(t.a, s.a, s.b), carreDeLaDistanceAuSegment(t.b, s.a, s.b));
 
 /** Le contour fermé `contour` se croise-t-il : deux de ses côtés NON ADJACENTS ont un point commun (le côté du
  *  dernier sommet au premier compris). Un triangle ne se croise jamais. PUR. */

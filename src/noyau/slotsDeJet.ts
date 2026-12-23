@@ -96,7 +96,7 @@ export function sansCorps(s: Partial<Jeu>, step: CascadeStep | undefined): boole
   switch (step.jet) {
     case 'attaque': return !present(s.pendingAttack?.attackerId) || !present(s.pendingAttack?.targetId);
     case 'defense': return !present(s.pendingDefense?.attackerId) || !present(s.pendingDefense?.defenderId);
-    case 'testEtendu': return !present(s.pendingExtendedTest?.actorId);
+    case 'testEtendu': return !present(s.pendingExtendedTest?.actorId) && !s.detenus?.some((d) => d.heros.id === s.pendingExtendedTest?.actorId);
     default: return false; // cast / test / disengage / forceDoor : leur corps ne tient qu'au slot
   }
 }

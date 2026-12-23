@@ -7,7 +7,6 @@ import {
   meteoDuLieu,
   MINUTES_PER_DAY,
   refusDeLancer,
-  refusDeSauvegarde,
   type Catalogue,
   type Coeur,
   type FxDuLieu,
@@ -24,6 +23,7 @@ import type { PanneauDeLHote } from './elements';
 import { jouerLeJeu, jouerLeResultat, lignesSuivantes, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, type RencontreClose } from './rencontre';
+import { sauvegardable } from './sauvegardes';
 import { affaireEnAttente, jouerLaRencontreDuMonde, ouvrirLaRencontre, rendreLeRapport } from './tour';
 
 /** Une affaire du tour ouverte dans sa partie dérivée, et les résultats de son ouverture : une rencontre, ou la visite du
@@ -65,7 +65,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
       return ciel.instant;
     },
     refusDuDepart: () => humanizeRefus(refusDeLancer(etat()), etat().catalogue),
-    sauvegardable: () => !refusDeSauvegarde(etat(), 0),
+    sauvegardable: () => sauvegardable(etat()),
     commencer(poser: (coup: CoupJoue) => void) {
       const scene = etat().campaignDoc!.scenes.find((x) => x.id === origine.scene.id)!;
       const entree = jouerLeResultat(o, o.partie.entrer({ scene }), null);

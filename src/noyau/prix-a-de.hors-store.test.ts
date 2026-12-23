@@ -12,11 +12,11 @@ import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { MAIN_RENDUE, jouerFlowEntier, runFlow } from './combatEffects';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { avecLeMontant, fromBrass, toBrass } from '../engine/money';
+import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { ouiOuNon } from './rollSeam';
 import { garanti } from '../lib/garanti';
 import type { Flow } from '../engine/flowCore';
 import type { Jeu } from './etat';
-import { t } from '../i18n';
 
 const drapeau = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } as never });
 const INVITE = 'Payer la rançon';
@@ -61,7 +61,7 @@ describe('le prix lié d’un `choix` (MyEdO/game#5489)', () => {
   it('(b) le dé posé à 7, le choix s’offre au montant tiré', () => {
     const { banc } = lance({ a: 5000, b: 0 });
     poserLeDe(banc, 7);
-    expect(etapes(banc).filter((e) => e.kind === 'choixDeFlux')).toEqual([{ kind: 'choixDeFlux', worldOwner: undefined, spec: undefined, label: INVITE, options: [['oui', avecLeMontant(INVITE, fromBrass(PRIX))], ['non', t('opt.renoncer')]], chosen: undefined }]);
+    expect(etapes(banc).filter((e) => e.kind === 'choixDeFlux')).toEqual([{ kind: 'choixDeFlux', worldOwner: undefined, spec: undefined, label: INVITE, options: ouiOuNon(formatMoney(fromBrass(PRIX))).map((o) => [o.key, o.label]), chosen: undefined }]);
   });
 
   it('(c) « oui » débite le montant tiré et joue sa branche', () => {

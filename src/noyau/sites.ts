@@ -114,7 +114,7 @@ function refusDeLaFouilleEnCours({ pendingCascade: c }: Pick<Jeu, 'pendingCascad
  *  (`refusDeLaFouilleEnCours`) ; `null` : il change. PUR. */
 const refusDeChangerDeSite = (s: Jeu): RaisonDuRefus | null => (poursuivants(s).length ? { motif: 'poursuivantsASemer' } : refusDeLaFouilleEnCours(s));
 
-type EtatDeFouille = Pick<Jeu, 'site' | 'party' | 'battle' | 'possessions' | 'sitesVisites'> & EtatDuLieuDuGroupe;
+type EtatDeFouille = Pick<Jeu, 'site' | 'party' | 'detenus' | 'battle' | 'possessions' | 'sitesVisites'> & EtatDuLieuDuGroupe;
 
 /** Le site du lieu `ici`, par défaut celui du groupe (`lieuDuGroupe`) : sa rangée, connue par l'auteur (`MapPlace.site`)
  *  ou découverte au cours d'une visite antérieure du groupe ou d'une compagnie (`sitesVisites`), sa piste et ses fouilles

@@ -11,16 +11,20 @@ import type { TableStepDef } from './cascade';
 /** La table d'une jambe tirée. LDB 14 l.29 ; CRB 037 l.45 */
 export const TABLE_DE_LA_JAMBE = 'localisation-jambe';
 
-/** Un côté tiré parmi les deux d'une paire, à dé de deux faces. */
-const tableDUnePaire = (paire: readonly [HitLocation, HitLocation]): TableStepDef => {
-  const rows = paire.map((loc, i) => ({ min: i + 1, max: i + 1, id: loc, label: locationLabel(loc) }));
-  return { label: t('step.localisation'), die: deDeLaTableTiree({ die: { n: 1, sides: 2 } }), rows, lines: (die) => [garanti(findTableEntry(rows, die).label, 'paire', 'Localisation')] };
+/** La table d'un membre tiré, par ce que nomme la règle qui l'impose. CRB 037 l.45 ; DSLF 090 l.11, l.31 */
+export const TABLES_DE_MEMBRE = { jambe: TABLE_DE_LA_JAMBE, membre: 'localisation-membre' } as const;
+
+/** Une Localisation tirée parmi `lieux`, à dé d'autant de faces. */
+const tableDesLieux = (lieux: readonly HitLocation[]): TableStepDef => {
+  const rows = lieux.map((loc, i) => ({ min: i + 1, max: i + 1, id: loc, label: locationLabel(loc) }));
+  return { label: t('step.localisation'), die: deDeLaTableTiree({ die: { n: 1, sides: lieux.length } }), rows, lines: (die) => [garanti(findTableEntry(rows, die).label, 'membre', 'Localisation')] };
 };
 
 /** Les tables de Localisation par forme du corps (`localisation.json`), tirées au d100. LDB 13 l.137 ; LDB 76 l.25 ;
  *  LDB 20 l.176 */
 export const tablesDeLocalisation = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>([
-  [TABLE_DE_LA_JAMBE, tableDUnePaire(['jambeG', 'jambeD'])],
+  [TABLES_DE_MEMBRE.jambe, tableDesLieux(['jambeG', 'jambeD'])],
+  [TABLES_DE_MEMBRE.membre, tableDesLieux(['brasG', 'brasD', 'jambeG', 'jambeD'])],
   ...Object.entries(cat['localisation.json']?.personnage.shapes ?? {}).map(([forme, rangees]): [string, TableStepDef] => {
     const rows = rangees.map((r) => ({ min: r.min, max: r.max, id: r.loc, label: locationLabel(r.loc, forme as BodyShape) }));
     return [`localisation-${forme}`, {

@@ -1,7 +1,8 @@
 /**
  * L'ADHÉSION D'UN HÉROS À UN ÉTABLISSEMENT QU'IL NE TIENT PAS (`EtatDeLEtablissement.membres`), d'une sorte qui fixe un quota
- * (`quotaParNiveau`) : il le rejoint et lui doit son quota chaque mois ; et le receleur qu'un de ses niveaux met au
- * service des siens (`recel`, `EtatDeLEtablissement.recels`). DSLF 061 l.11 ; DSLF 066 l.31-35
+ * (`quotaParNiveau`) : il le rejoint et lui doit son quota chaque mois ; et le receleur d'un héros, qu'un de ses
+ * niveaux met au service des siens (`recel`, `EtatDeLEtablissement.recels`) ou que ce héros compte parmi ses Contacts.
+ * DSLF 043 l.7-11 ; DSLF 061 l.11 ; DSLF 066 l.31-35
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -9,8 +10,12 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { rangDuMois } from '../engine/clock';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
-import { etablissementDe, etablissementsDeLAdhesion, memeVille, tenantDe, type MondeEnLecture } from '../engine/factions';
-import { niveauPour } from '../engine/croissances';
+import { etablissementDe, etablissementsDeLAdhesion, etablissementsDesSiens, memeVille, type MondeEnLecture } from '../engine/factions';
+import { niveauDeLEtablissement, niveauPour } from '../engine/croissances';
+import { contactPresent, type RefDeContact } from '../engine/contacts';
+import { serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
+import { membreParId } from './compagnies';
+import { ecrireLeContact } from './contacts';
 import { enPieces, fromBrass, gainDeStatut, toBrass } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import type { Combatant } from '../engine/types';
@@ -125,29 +130,38 @@ export function reglerLesQuotas(get: Get, set: Set, quotas: readonly QuotaDeClot
   });
 }
 
-/** Le receleur qui sert le héros `heroId` dans la ville du lieu `lieu` : celui d'un établissement qu'il tient ou dont il est
- *  membre sans dette, au niveau de cet établissement (`recel`), et la valeur qu'il écoule encore pour lui ce mois-ci, en
- *  sous de cuivre ; `undefined` : aucun. PUR. DSLF 061 l.5 ; DSLF 066 l.31-35 */
-export function receleurDuHeros(s: Pick<Jeu, 'worldMap' | 'gameTime'> & Partial<CatalogueDeLaPartie>, monde: MondeEnLecture, heroId: string, lieu: IdDeLieu): { ref: RefDeLieu; reste: number } | undefined {
+/** Le receleur d'un héros : celui d'un établissement des siens, ou un Contact. */
+export type Receleur = { ref: RefDeLieu } | { contact: RefDeContact };
+
+/** Le receleur qui sert le héros `heroId` dans la ville du lieu `lieu` : celui d'un établissement des siens
+ *  (`etablissementsDesSiens`) au niveau de cet établissement (`recel`), ou un de ses Contacts, présent, au plafond de son
+ *  service ; et la valeur qu'il écoule encore pour lui ce mois-ci, en sous de cuivre. De plusieurs, celui à qui il en reste
+ *  le plus ; `undefined` : aucun. PUR. DSLF 043 l.7-11 ; DSLF 061 l.5 ; DSLF 066 l.31-35 */
+export function receleurDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, monde: MondeEnLecture, heroId: string, lieu: IdDeLieu): { receleur: Receleur; reste: number } | undefined {
   const mois = moisDe(s);
-  const siens = poses(s).filter(({ ref, service }) => {
-    const tenant = tenantDe(monde, ref);
-    return memeVille(monde, ref.lieu, lieu) && ((tenant !== null && 'heros' in tenant && tenant.heros.id === heroId)
-      || service.membres?.some((m) => m.id === heroId && m.quota >= mois));
-  });
-  for (const { ref, service } of siens) {
-    const plafond = entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.niveaux?.[niveauPour(monde, ref.lieu, service) - 1]?.recel;
-    if (plafond === undefined) continue;
-    const ecoule = service.recels?.find((r) => r.id === heroId && r.mois === mois)?.brass ?? 0;
-    return { ref, reste: Math.max(0, plafond - ecoule) };
-  }
-  return undefined;
+  const cat = catalogueDu(s);
+  const offerts = [
+    ...etablissementsDesSiens(monde, heroId, mois, lieu).map(({ ref, service }) => ({
+      receleur: { ref }, plafond: niveauDeLEtablissement(monde, ref.lieu, service)?.recel, ecoule: etablissementDe(s.worldMap, ref)?.recels?.find((r) => r.id === heroId && r.mois === mois)?.brass,
+    })),
+    ...(membreParId(s, heroId)?.contacts ?? []).filter((c) => memeVille(monde, c.lieu, lieu) && contactPresent(c, s.gameTime)).map((contact) => ({
+      receleur: { contact: { sorte: contact.sorte, lieu: contact.lieu } },
+      plafond: entreeDe('contacts', contact.sorte, cat)?.recel?.[serviceDuContactSchema.options.indexOf(contact.service)],
+      ecoule: contact.recel?.mois === mois ? contact.recel.brass : undefined,
+    })),
+  ].flatMap(({ receleur, plafond, ecoule = 0 }) => (plafond === undefined ? [] : [{ receleur, reste: Math.max(0, plafond - ecoule) }]));
+  return offerts.sort((a, b) => b.reste - a.reste)[0];
 }
 
-/** Compte au héros `heroId` les biens d'une valeur `brass`, en sous de cuivre, que le receleur de l'établissement `ref`
- *  vient d'écouler ; les mois passés s'oublient. SEUL écrivain des recels. DSLF 066 l.31-35 */
-export function noterLeRecel(get: Get, set: Set, ref: RefDeLieu, heroId: string, brass: number): void {
+/** Compte au héros `heroId` les biens d'une valeur `brass`, en sous de cuivre, que son `receleur` vient d'écouler ; les mois
+ *  passés s'oublient. SEUL écrivain des recels. DSLF 066 l.31-35 */
+export function noterLeRecel(get: Get, set: Set, receleur: Receleur, heroId: string, brass: number): void {
   const mois = moisDe(get());
+  if ('contact' in receleur) {
+    ecrireLeContact(get, set, heroId, receleur.contact, (c) => ({ ...c, recel: { mois, brass: (c.recel?.mois === mois ? c.recel.brass : 0) + brass } }));
+    return;
+  }
+  const { ref } = receleur;
   ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => {
     const recels = ((noeud as PlaceService).recels ?? []).filter((r) => r.mois === mois);
     const ecoule = recels.find((r) => r.id === heroId)?.brass ?? 0;

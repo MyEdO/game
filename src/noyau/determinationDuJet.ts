@@ -16,6 +16,7 @@ import { fenetreDuJeu } from './combatAuto';
 import { bandeCourante } from './rollFlowSpecs';
 import { actorIn } from './monde/combatants';
 import { refusDeDetermination } from '../engine/conditions';
+import { subitLIvresse } from '../engine/passifsDIvresse';
 import { catalogueDu } from '../engine/catalogueDu';
 import { depenseOfferteDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { libelleDuLitteral, libelleDuParametre } from './libelles';
@@ -50,12 +51,13 @@ export function refusDImmunite(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: C
 
 /** Refus de dépenser la Détermination de `porteur` pour `option` (l'État `etat` à retirer) : verdict UNIQUE du verbe
  *  `depenserLaDetermination` et de son offre `gesteDeDetermination`, d'abord l'offre de la dépense par l'édition de la
- *  partie (`characteristics.options`). LDB 17 l.59-61 ; CRB 025 l.11 */
+ *  partie (`characteristics.options`). LDB 17 l.59-61 ; LDB 09 l.487 ; CRB 025 l.11 */
 export function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, option: OptionDeDetermination, etat?: string): RaisonDuRefus | null {
   if (!depenseOfferteDe('determination', option, catalogueDu(s))) return { motif: 'jetFerme', fermeture: 'nonOffert' };
   return (option === 'immuniserALaPsychologie' ? refusDImmunite(s, porteur)
     : refusDeDetermination(porteur, option === 'retirerUnEtat' ? etat : undefined, catalogueDu(s))
-      ?? (option === 'retirerUnEtat' ? (etat ? undefined : { motif: 'etatNonPorte' }) : s.battle ? undefined : { motif: 'determinationHorsCombat' })) ?? null;
+      ?? (option === 'retirerUnEtat' ? (etat ? undefined : { motif: 'etatNonPorte' }) : s.battle ? undefined : { motif: 'determinationHorsCombat' })
+      ?? (option === 'ignorerLIvresse' && !subitLIvresse(porteur) ? { motif: 'sansMalusDIvresse' } : undefined)) ?? null;
 }
 
 /** L'offre de la Détermination dans la fenêtre d'un jet : contre la Psychologie qui s'y joue, le porteur, chacun fermé par

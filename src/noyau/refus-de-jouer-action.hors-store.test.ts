@@ -73,7 +73,7 @@ function jouerLOffre(porteur = SOEUR, actionId = 'soigner') {
 }
 
 /** Le patient qui porte ce que l'acte traite (`besoinDuMode`). LDB 09 l.256 ; LDB 18 */
-type ActePayant = Exclude<ActeDuCorps, 'bandage'> | 'hemorragique' | 'munition-logee';
+type ActePayant = Exclude<ActeDuCorps, 'bandage' | 'remede'> | 'hemorragique' | 'munition-logee';
 const PATIENTS: Record<ActePayant, () => Combatant> = {
   infection: () => heros({ infectionsDePlaie: 1 }), // CRB 038 l.31
   maladie: () => heros({ diseases: [maladieDeclareeDeTest(PLAIE_DE_TEST, banc.getState().catalogue)] }), // CRB 039 l.67

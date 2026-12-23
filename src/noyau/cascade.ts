@@ -74,7 +74,7 @@ import {
   surfaceDesEtapes,
   surfaceOf,
 } from './rollSeam';
-import { rangeesDuRound, roundsOuverts } from './progresEtendu';
+import { rangeesDuRound, rangeesDuRoundCourant, roundsOuverts } from './progresEtendu';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
@@ -2081,7 +2081,7 @@ function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingC
     ...(etape.jet === 'testEtendu' && pet ? {
       pendingExtendedTest: {
         ...avecLaCibleDe(pet, jet), actorId: id,
-        rounds: rangeesDuRound(jet, roundsOuverts(pet)),
+        rounds: [...pet.rounds.slice(0, -rangeesDuRoundCourant(pet).length), ...rangeesDuRound(jet, roundsOuverts(pet))],
       },
     } : {}),
   });
@@ -2139,6 +2139,16 @@ export function fenetreDesParticipants(s: Jeu & Partial<CatalogueDeLaPartie>): {
  */
 export function advanceCascade(get: Get, set: Set): PendingCascade | null {
   return avancerDepuis(get, set, undefined);
+}
+
+/** La séquence au slot dont le curseur ouvre sur un tirage qu'aucun siège ne tient, posé d'office (`poserLeCurseur`), le
+ *  franchit comme celle qui y arrive (`avanceUnPas`) ; allée au bout, son dénouement passe par la clôture de cascade. */
+export function franchirLeTirageDOuverture(get: Get, set: Set): void {
+  const p = get().pendingCascade;
+  const cur = p?.participants[p.cursor];
+  if (!cur || !(cur.result || cur.de?.result) || surfaceOf(get, porteurDe(cur))) return;
+  const done = advanceCascade(get, set);
+  if (done) clotureDeCascade(done);
 }
 
 /** `advanceCascade`, la première étape validée portant la suite d'un hôte qui se clôt (`sortirDeLHote`). */

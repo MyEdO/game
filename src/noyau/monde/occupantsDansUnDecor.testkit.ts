@@ -23,7 +23,7 @@ export function occupantsDansUnDecor(source: string, scene: Scene): string[] {
   const couverture = new Map<string, string>();
   for (const e of scene.entities ?? []) {
     if (e.kind !== 'prop' || !propIsSolid(e.decor?.id)) continue;
-    for (const t of propFootTiles(e.decor?.id, e.pos, e.facing, sceneMetresPerTile(scene))) couverture.set(`${t.x},${t.y},${zDe(e)}`, `${e.decor?.id} (${e.id})`);
+    for (const t of propFootTiles(e.decor?.id, e.pos, e, sceneMetresPerTile(scene))) couverture.set(`${t.x},${t.y},${zDe(e)}`, `${e.decor?.id} (${e.id})`);
   }
   const fautifs: string[] = [];
   for (const e of scene.entities ?? []) {
