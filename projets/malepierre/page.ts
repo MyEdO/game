@@ -16,14 +16,14 @@ import {
 const CANDIDATS = 9;
 const sansMembre = (etat: Jeu) => (membresDeLaCompagnieDuGroupe(etat).some((h) => !h.dead) ? null : '');
 
-const gestion: GestionDeCompagnie = {
+/** La compagnie de Malepierre à la page de gestion. */
+export const gestion: GestionDeCompagnie = {
   ouvrir, reprendre, garder, jeu: JEU, refusDuJeu,
   accueil: { sur: 'Warhammer Fantasy', nom: 'Malepierre', campagne: 'La bande', decor: ['accueil-couchant'] },
-  titre: () => ({ nom: t('malepierre.fonder.titre'), aide: t('malepierre.fonder.aide', { n: MEMBRES_POUR_LIVRER - 1 }) }),
   candidats: (o) => leverLesCandidats(o, CANDIDATS),
   fondation: (etat) => !partieEnCours(etat) && (sansMembre(etat) !== null
     || (etat.party.length < MEMBRES_POUR_LIVRER && candidatsOfferts(etat).length > 0)),
-  composer: { id: 'composer', titre: 'malepierre.fonder.prete', jouer: (o) => leverLaBande(o, MEMBRES_POUR_LIVRER) },
+  composer: { id: 'composer', titre: 'malepierre.fonder.prete', desc: () => t('malepierre.fonder.desc', { n: MEMBRES_POUR_LIVRER - 1 }), jouer: (o) => leverLaBande(o, MEMBRES_POUR_LIVRER) },
   onglets: { partie: 'malepierre.onglet.partie', bande: 'malepierre.onglet.bande' },
   bande: (etat) => zoneDeLaBande(membresDeLaCompagnieDuGroupe(etat), (c) => formatMoney(totalDesBourses([c]))),
   bataille: {

@@ -51,7 +51,7 @@ import { carte, rang } from './figures';
 import { clouer, d10, disque, rangDePas, reserves, sceau } from './marques';
 import { etiquette, glose, ligne as regle, nom, rubrique, sousTitre, titre as titreDuPanneau } from './textes';
 import { filet, ligneDeListe, mention, separateur } from './listes';
-import { cartesPaginees, defile, tableDApercu } from './pages';
+import { cartesPaginees, defile, enLigne, tableDApercu } from './pages';
 
 
 /** Les mots du gabarit de combat (au précédent de `MOTS`, `compendium.ts`), composés des champs décomposés de l'hôte
@@ -576,7 +576,7 @@ const jetEnLigne = (e: Jet, d: DessinsDeLHote): string => ligneDeListe({
 });
 
 /** Une bande de Tests au large : son nom et ce qui la joue (`sous`), une case par lanceur (une entité : son jet, sa fiche au
- *  clic), celui qui joue (`alerte`) en lumière : son portrait, son seuil, ses DR ou ce qu'il attend ; qui, son poste, son
+ *  clic), celui qui joue (`alerte`) en lumière : son portrait ou, sans visage, son nom, son seuil, ses DR ou ce qu'il attend ; qui, son poste, son
  *  Test et son dé au survol. Sous elles, ce que ses lignes disent et ce que décide chaque issue (`enjeu/<k>`). */
 const bande = (e: Entite, d: DessinsDeLHote): string => {
   const sous = e.elements.find((x) => x.type === 'ligne' && x.id === 'sous');
@@ -586,8 +586,10 @@ const bande = (e: Entite, d: DessinsDeLHote): string => {
     const fiche = l.elements.find((x): x is Bouton => x.type === 'bouton' && 'fiche' in x.jeu);
     const courant = l.ton === 'alerte', balise = fiche ? 'button' : 'div';
     const attend = j.dr ?? (j.resultat === null ? (courant ? MOTS.aLancer : MOTS.aVenir) : j.verdict ?? j.resultat);
+    const visage = j.combattant ? d.portrait(j.combattant, 'menu') : l.nom ? portraitDuKit(BUSTES.drapier, 'pnj', { taille: 'menu' }) : '';
+    const seuil = `<b class="gothique">${esc(j.cible ?? '')}</b>`;
     const dits = [l.nom, j.poste?.nom, [j.libelle, j.cible].filter(Boolean).join(' '), j.resultat && `dé ${j.resultat}`, j.verdict].flatMap((x) => (x ? [esc(x)] : [])).join(' · ');
-    return [`<${balise}${fiche ? ` type="button" ${gesteDuBouton(fiche)}` : ''} class="lanceur${courant ? ' courant' : ''}" data-ton="${j.ton}" data-bulle="${dits}">${j.combattant ? d.portrait(j.combattant, 'menu') : ''}<span><b class="gothique">${esc(j.cible ?? '')}</b><i>${esc(attend)}</i></span></${balise}>`];
+    return [`<${balise}${fiche ? ` type="button" ${gesteDuBouton(fiche)}` : ''} class="lanceur${courant ? ' courant' : ''}" data-ton="${j.ton}" data-bulle="${dits}">${visage}<span>${j.combattant ? `${seuil}<i>${esc(attend)}</i>` : `<span>${seuil} <i>${esc(attend)}</i></span><i>${esc(l.nom || j.libelle)}</i>`}</span></${balise}>`];
   });
   const lignes = e.elements.map((x) => (x.type === 'ligne' && x !== sous ? regle({ libelle: esc(x.texte), valeur: '', variante: 'tabulaire' })
     : x.type === 'puce' ? regle({ libelle: esc(x.libelle), valeur: esc(x.valeur ?? ''), variante: 'tabulaire' }) : ''));
@@ -656,7 +658,7 @@ export function carteDeLaValeur(b: Bouton, d: DessinsDeLHote): string {
   const marque = els.find((x) => x.type === 'puce' && x.id === 'marque');
   const lignes = els.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : x.type === 'puce' && x !== marque ? [`${esc(x.libelle)}${separateur()}${esc(x.valeur ?? '')}`] : []));
   return carte({
-    nom: esc(b.libelle), sous: lignes.join(`${separateur()}<br>`) || esc(b.detail ?? ''), attrs: gesteDuBouton(b),
+    nom: esc(b.libelle), sous: lignes.join(`${separateur()}<br>`) || enLigne(b.detail ?? ''), attrs: gesteDuBouton(b),
     portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'moyen') : '', marque: marque?.type === 'puce' ? esc([marque.valeur, marque.libelle].filter(Boolean).join(' ')) : '',
     armee: b.presse, fermee: b.refus !== null, funeste: b.page?.ton === 'alerte',
   });
@@ -737,15 +739,26 @@ function issueDuJet(j: Element | undefined, { sous, tranche, consequences: suite
 
 /** Un choix sans dé, aux places de la fenêtre : ce qui l'ouvre, le héros ou la question posée à gauche (`gauche`), ce qu'il vise à la place
  *  de la troisième carte, chaque valeur de ses choix une carte (`cartes`, dans leur ordre), le libellé de chaque choix en
- *  rubrique au-dessus de sa première. */
-function choixEnCartes(gauche: string, droite: readonly Element[], choisis: readonly Element[], cartes: readonly string[], d: DessinsDeLHote): AuxPlaces {
+ *  rubrique au-dessus de sa première. Dès qu'une valeur dit plus qu'une carte ne tient (`LETTRES_DE_LA_CARTE`), toutes
+ *  passent l'une sous l'autre dans la place `large`, chacune de la hauteur de son texte. */
+function choixEnCartes(gauche: string, droite: readonly Element[], choisis: readonly Element[], cartes: readonly string[], large: 'large' | 'pleine-large', d: DessinsDeLHote): AuxPlaces {
   const vise = droite.find((e) => e.type === 'entite');
   const premieres = choisis.flatMap((c) => (c.type === 'choix' ? c.valeurs.map((_, k) => (k ? '' : c.libelle)) : ['']));
+  const longue = choisis.some((c) => c.type === 'choix' && c.valeurs.some((v) => !v.page && (v.detail ?? '').length > LETTRES_DE_LA_CARTE));
+  if (longue && vise?.type !== 'entite') {
+    return { gauche, [large]: defile(`<div class="cartes liste longues">${cartes.map((html, k) => (premieres[k] ? rubrique({ texte: esc(premieres[k]) }) : '') + html).join('')}</div>`) };
+  }
   return {
     gauche, ...(vise?.type === 'entite' ? { cible: autre(vise, d, 'cible') } : {}),
-    ...Object.fromEntries(cartes.flatMap((html, k) => [[`carte-${k + 1}`, html], ...(premieres[k] ? [[`rubrique-${k + 1}`, rubrique({ texte: esc(premieres[k]) })]] : [])])),
+    ...Object.fromEntries(cartes.flatMap((html, k) => [...(premieres[k] ? [[`rubrique-${k + 1}`, rubrique({ texte: esc(premieres[k]) })]] : []), [`carte-${k + 1}`, html]])),
   };
 }
+
+/** Le texte qu'une carte de la fenêtre tient sous son nom, en lettres : quatre lignes. */
+const LETTRES_DE_LA_CARTE = 90;
+
+/** Le texte que la place du centre tient, en lettres : cinq lignes. */
+const LETTRES_DU_CENTRE = 160;
 
 /** Le nombre de cartes de choix que la fenêtre place (`fenetre/carte-<k>`). */
 const CARTES_DE_LA_FENETRE = 3;
@@ -779,7 +792,7 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
   const places = pagine?.type === 'choix' ? {
     gauche: html('gauche') + restes,
     large: cartesPaginees(PIECES_DE_LA_FENETRE.choix([pagine], d), pagine.valeurs.findIndex((v) => v.presse), CARTES_DE_LA_FENETRE, { precedent: d.icone('interface/precedent'), suivant: d.icone('interface/suivant') }),
-  } : choisis.length ? choixEnCartes(html('gauche') + restes || html('centre'), de('droite'), choisis, PIECES_DE_LA_FENETRE.choix(choisis, d), d) : {
+  } : choisis.length ? choixEnCartes(html('gauche') + restes || html('centre'), de('droite'), choisis, PIECES_DE_LA_FENETRE.choix(choisis, d), z[gestes]?.length ? 'large' : 'pleine-large', d) : {
     gauche: html('gauche'), droite, large: html('large'), testeurs: html('testeurs'),
     ...(html('pas')
       ? { [droite ? 'centre' : 'large']: surincantation({ sous, sort: html('sort'), consigne: html('consigneDuSort'), pas: html('pas'), axes: html('axes') }) }
@@ -787,13 +800,13 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
       ? issueDuJet(testeurALaPlace, {
         sous: [sort, sous, html('relance')].filter(Boolean).join(separateur()), tranche: de('verdict')[0], consequences: html('consequences'), drNet: html('drNet'), cumul: de('cumul')[0], phrase: html('issue'),
       })
-      : sous || sort || html('figure') || html('sorte')
+      : sous || sort || html('figure') || html('sorte') || html('phrase')
       ? reglage({
         sous, mot: html('sorte') || sort, notes: html('reglages') && html('notes'), figure: html('figure'), cartes: [...pieces.termes, ...pieces.cartes, ...pieces.cartesAuSurvol],
         lignes: LIGNES_DU_REGLAGE.map((l, k) => l.map(html).join('') + (k || html('reglages') ? '' : html('notes'))),
         cumul: html('cumul'), phrase: html('phrase'),
       })
-      : { centre: html('centre') }),
+      : { [html('gauche') || droite || de('centre').reduce((n, e) => n + (e.type === 'ligne' ? e.texte.length : 0), 0) <= LETTRES_DU_CENTRE ? 'centre' : 'toute']: html('centre') }),
   };
   const plaques = (z[gestes] ?? []).filter((b) => b.type !== 'formulaire').map((b) => (b.type === 'bouton' ? bouton(b, d, 'geste') : dessinerLesElements([b], d)));
   // Une pause que rien n'occupe (le round qui débute sans choix) tient en son seul geste et laisse le plateau visible.

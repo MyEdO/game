@@ -17,6 +17,7 @@ import { windForces, type SeaWeather } from '../engine/seaWeather';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
+import { bordEnVue } from './bordEnVue';
 import {
   buildSeaPlan,
   reparerAuPort,
@@ -4204,6 +4205,7 @@ describe('Échouage/Empêtrement — dégagement par Test de Force (#444, applie
     runSeaDay(get, set);
     expect(get().travelPlan!.sea!.milesToday).toBe(0);
     expect(get().travelPlan!.sea!.causeDuJour).toEqual({ cause: 'echoue' });
+    expect(get().pendingCascade?.participants.map((st) => st.kind), 'aucun jour de voyage, aucun repère à prendre (MDG 13 l.311)').not.toContain('equipage-orientation');
   });
 
   it('ÉCHOUÉ, cargaison de 18 Enc et 3 héros Moyens en surnombre (18 Enc) : le Test de Force de dégagement reste Intermédiaire et porte −36 sur la cible (MDG 13 l.473 ; MDG 12 l.21-33)', () => {
@@ -6289,6 +6291,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
     }
     const trajet = get().travelPlan!;
     expect(trajet.sea!.daysAtSea).toBe(1);
+    if (m === 0) expect(trajet.km, 'un jour immobile n’allonge pas la route (MDG 13 l.311)').toBe(plan.km);
     expect(genresDuCritique).toEqual(des ? ['localisationDeNavire', 'critiqueDeNavire'] : []);
     if (reparer) expect(offresDeVoile.size).toBe(1);
     return { m, milles: trajet.kmDone, dr };
@@ -6320,6 +6323,8 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
     const critiques = get().vessel!.criticals!;
     expect(critiques).toHaveLength(1);
     expect(get().travelPlan!.vehicle!.critEntriesSuffered).toEqual(critiques);
+    expect(bordEnVue(get(), false)!.immobile).toBe(m ? null : { 7: 'Voiles détruites', 9: 'Vergue brisée', 10: 'Mât brisé' }[d10 as 7 | 9 | 10]);
+    expect(bordEnVue(get(), false)!.journee.some((j) => j.id === 'orientation')).toBe(m > 0);
     if (!m) {
       const sauvegarde = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-28T00:00:00Z')), null);
       if (typeof sauvegarde === 'string') throw new Error(sauvegarde);

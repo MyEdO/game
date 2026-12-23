@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
-import { bouton, ligne } from '../../src/hote/elements';
+import { bouton, choix, ligne, puce, type Choix, type Element } from '../../src/hote/elements';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 import { decisionDuGroupe, decisionEnScene } from './decision';
 
@@ -75,4 +75,39 @@ it('ouverte pendant l’interlude, la fenêtre prend le bas de sa scène, qui re
   expect(page.querySelector('.interlude #titre')?.textContent).toContain('Entre deux aventures');
   expect(page.querySelector('.interlude .scene-fixe > #jet')?.textContent).toContain('Ragot');
   expect([...page.querySelectorAll('[data-jeu]')].map((b) => jeuDuClic(b))).toEqual([lancer.jeu]);
+});
+
+it('une réponse trop longue pour une carte passe avec les autres en liste, son texte entier et son italique ; une seule consigne se lit au centre, au large dès qu’elle est longue (MyEdO/game#7160)', () => {
+  const page = document.createElement('div');
+  const longue = 'Le noble vous reçoit dans son salon et vous propose *la Lanterne* contre une enquête discrète sur les disparitions du port.';
+  const poser = (reglages: Choix[], corps: Element[]) => {
+    page.innerHTML = decisionEnScene({ 'fenetre.titre': [ligne('titre', 'Une offre')], 'fenetre.corps': corps, 'fenetre.reglages': reglages, 'fenetre.gestes': [bouton('clore', 'Continuer', { type: 'jetValider', args: ['cascade'] })] }, dessins, { disposition: 'cascade/choix' });
+  };
+  const oui = bouton('oui', 'Accepter', { type: 'fenetreChoisir', args: ['cascade', 'choix', 'oui'] });
+  poser([choix('choix', 'Réponse', [{ ...oui, detail: longue }, { ...oui, id: 'non', libelle: 'Refuser' }])], []);
+  expect([...page.querySelectorAll('#jet .cartes.liste .carte .n')].map((n) => n.textContent)).toEqual(['Accepter', 'Refuser']);
+  expect(page.querySelector('#jet .cartes.liste .carte i')?.textContent).toBe('la Lanterne');
+  expect(page.querySelector('#jet [data-place^="fenetre/carte-"]')).toBeNull();
+  const places = (texte: string) => { poser([], [ligne('consigne', texte)]); return [...page.querySelectorAll('#jet [data-place^="fenetre/"]')].map((e) => e.getAttribute('data-place')).filter((p) => p === 'fenetre/centre' || p === 'fenetre/toute'); };
+  expect([places('La nuit est tombée.'), places('La nuit est tombée. '.repeat(12))]).toEqual([['fenetre/centre'], ['fenetre/toute']]);
+});
+
+it('hors d’un lieu, la décision garde le décor où elle s’ouvre ; une puce d’un héros reste dans sa carte et ne fait pas de lui un décideur (MyEdO/game#7160)', () => {
+  const page = document.createElement('div');
+  const mira = { type: 'entite' as const, id: 'heros/mira', ton: 'neutre' as const, nom: 'Mira', elements: [puce('etat', 'À terre', '1')] };
+  page.innerHTML = decisionEnScene({ 'fenetre.titre': [ligne('titre', 'Ragot')], 'fenetre.corps': [ligne('texte', 'Détail')], 'groupe.heros': [mira] }, dessins, { decor: '<i id="salle"></i>' });
+  expect(page.querySelector('.decor-d-ecran #salle')).not.toBeNull();
+  expect(page.querySelector('.decideurs')).toBeNull();
+});
+
+it('le verdict d’un jet s’ouvre par une majuscule, sans couleur quand il ne réussit ni n’échoue ; sans visage, un lanceur porte son nom (MyEdO/game#7160)', () => {
+  const page = document.createElement('div');
+  const seuil = { ...jet, combattant: null, ton: 'neutre' as const, verdict: 'exposition modérée', dr: null };
+  page.innerHTML = decisionEnScene({ 'fenetre.titre': [ligne('titre', 'Exposition')], 'fenetre.corps': [seuil], 'fenetre.gestes': [] }, dessins, { disposition: 'cascade/epreuve' });
+  const issue = page.querySelector('#jet .issue');
+  expect([issue?.textContent.trim(), ['reussite', 'echec', 'critique'].filter((c) => issue?.classList.contains(c))]).toEqual(['Exposition modérée', []]);
+  const lanceurs = ['Mira', 'Le brigand'].map((nom, k) => ({ type: 'entite' as const, id: `heros/${k}`, ton: 'neutre' as const, nom, elements: [{ ...jet, id: `jet/${k}`, qui: nom, resultat: null, dr: null, verdict: null }, ...(k ? [] : [bouton('lancer', 'Lancer', { type: 'jetLancer', args: ['cascade'] })])] }));
+  page.innerHTML = decisionEnScene({ 'fenetre.titre': [ligne('titre', 'Campement')], 'groupe.heros': lanceurs }, dessins, { disposition: 'cascade/epreuve' });
+  expect([...page.querySelectorAll('#jet .lanceur')].map((l) => l.textContent.includes('≤ 45'))).toEqual([true, true]);
+  expect([...page.querySelectorAll('#jet .lanceur > span > i')].map((i) => i.textContent)).toEqual(['Mira', 'Le brigand']);
 });

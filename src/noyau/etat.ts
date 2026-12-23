@@ -800,11 +800,15 @@ export interface EtatDeJeu {
   explored: Record<string, string[]>;
   /** Derniers noms vus par le groupe, par scène puis par id de personne (#4017). */
   personnesVues: Record<string, Record<string, PlayerText>>;
-  /** Journal d'événements RÉCENTS (fenêtre glissante de 40, `ecrireAuJournal`) — CAMPAGNE-scopé : survit aux
+  /** Journal des événements : les 40 derniers, et avant eux les 160 dernières nouvelles du monde et les 160 derniers du groupe (sans la marque
+   *  `ailleurs`, `ecrireAuJournal`) — CAMPAGNE-scopé : survit aux
    *  transitions de scène (comme `clues`/`explored`), vidé en nouvelle partie (`lancerLaScene`). Verbatim
-   *  des dialogues (non borné à 40) : `dialogueHistory` ; faits du tour de campagne, au-delà de la fenêtre :
+   *  des dialogues (non borné) : `dialogueHistory` ; faits du tour de campagne, au-delà de la fenêtre :
    *  `faitsDuTour`. */
   journal: EntreeDuJournal[];
+  /** Le rang (`lignesAuJournal` à son écriture) et l'heure de jeu de chaque entrée du `journal`, dans le même ordre : clé
+   *  réservée, écrite avec lui. MyEdO/game#7160 */
+  reperesDuJournal: { rang: number; heure: number }[];
   /** Lignes écrites au `journal` depuis l'ouverture de la partie : clé réservée, augmentée par `ecrireAuJournal`
    *  (`journal.ts`) et par `lancerLaScene` (`entreeEnScene.ts`), jamais remise. Un invité compte par elle ce qu'un
    *  instantané lui apporte (`Partie.recevoir`). Le rang d'une entrée est la valeur de ce compte à son écriture. #3009 */
@@ -1229,6 +1233,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     explored: {},
     personnesVues: {},
     journal: [],
+    reperesDuJournal: [],
     lignesAuJournal: 0,
     faitsDuTour: [],
     combatsOuverts: 0,

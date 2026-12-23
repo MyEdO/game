@@ -20,7 +20,6 @@ import { inspecteurDEdition } from './inspecteurDEdition';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, fenetreDuBas, issueAuxPlaces, place, PLACES_SUR_LA_SURFACE, rondDeFin } from './ecran';
 import {
   bouton,
-  carteDeLEntite,
   dessinerLesElements,
   elementsDeLaPlace,
   gesteDuBouton,
@@ -28,9 +27,8 @@ import {
   type DessinsDeLHote,
   type GesteDePage,
 } from './elements';
-import { cartouche, choixDesRegles } from './figures';
 import { options } from './jet';
-import { actionDeCoin, cadre, esc, picto, plaque, type GesteEnRond } from './kit';
+import { cadre, esc, picto, plaque, type GesteEnRond } from './kit';
 import { LIEU, lieu, type ChoixDuLieu } from './lieu';
 import { ligneDeListe, separateur } from './listes';
 import { defile } from './pages';
@@ -59,7 +57,7 @@ import { CHAPITRE, chapitre } from './chapitre';
 import { EXPLORATION, exploration, type RegardSurLaScene } from './exploration';
 import { ACCUEIL, MENU, ecranTitre, menuDeLaPartie } from './ouverture';
 import { OPTIONS, ecranDesOptions } from './options';
-import { compagnieAComposer, type TenueDeLaCompagnie } from './compagnie';
+import { compagnieAComposer, type DepartDeLaCompagnie, type TenueDeLaCompagnie } from './compagnie';
 import { CREATION } from './creation';
 import { parcoursParEtapes } from './parcours';
 import { FICHE, ficheDuHeros } from './fiche';
@@ -228,13 +226,6 @@ const cartoucheDuTitre = (e: Entite, icone: string, d: DessinsDeLHote) => ({
   sous: [e.elements.filter((x) => x.type === 'ligne'), e.elements.filter((x) => x.type !== 'ligne')].map((xs) => xs.flatMap(texteAuTitre).join(separateur())),
 });
 
-/** Les cases du socle d'une zone `els` : chaque entité en carte (`carteDeLEntite`), puis ses autres éléments ensemble
- *  dans une case qui défile (`defile`), s'il en a. */
-const casesDuSocle = (els: readonly Element[], d: DessinsDeLHote): string[] => {
-  const autres = els.filter((e) => e.type !== 'entite');
-  return [...els.flatMap((e) => (e.type === 'entite' ? [carteDeLEntite(e, d)] : [])), ...(autres.length ? [defile(dessinerLesElements(autres, d), { liste: true })] : [])];
-};
-
 /** Les textes des lignes de l'entité `e`. */
 const lignesDe = (e: Entite): string[] => e.elements.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : []));
 
@@ -312,7 +303,7 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
 
 /** Ce que la page tient d'un écran, hors de ses zones ; `dessus`, ce qu'elle pose au-dessus de lui (le rond du menu, le
  *  refus du dernier geste). */
-type Options = { compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; duJet?: Partial<ZonesDeLEcran> | null; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & TenueDeLaCompagnie & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; repit?: RepitEnVue; sortie?: GesteEnRond; dessus?: string; etape?: TenueDeLEtape; campement?: TenueDuCampement } & TenueDeLEchoppe & PagesDuLieu;
+type Options = { depart?: DepartDeLaCompagnie; salle?: true; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; duJet?: Partial<ZonesDeLEcran> | null; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & TenueDeLaCompagnie & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; repit?: RepitEnVue; sortie?: GesteEnRond; dessus?: string; etape?: TenueDeLEtape; campement?: TenueDuCampement } & TenueDeLEchoppe & PagesDuLieu;
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
@@ -322,10 +313,7 @@ type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
  *  titre s'il en a un, au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre
  *  quelque chose, à son fond, son contenu dans la rangée du kit s'il est `rangee`, en liste qui défile (`defile`) sinon, ou, place par place, dans la fenêtre du bas (`fenetreDuBas`) ;
- *  le geste de sa zone (`gesteDeFin`), sous la bannière quand aucune place n'a de contenu ; la croix si l'appelant a de quoi fermer l'écran (`o.fermer`).
- *  La gestion est la compagnie à composer (`compagnieAComposer`), ou, avec `o.compagnie` et `o.geste`, la fondation d'une
- *  compagnie locale : ses candidats, ses membres (`casesDuSocle`), le geste local qui la fonde, dont le projet écoute le
- *  clic, en action de coin (`actionDeCoin`). */
+ *  le geste de sa zone (`gesteDeFin`), sous la bannière quand aucune place n'a de contenu ; la croix si l'appelant a de quoi fermer l'écran (`o.fermer`). */
 export function monterLeGabarit<N extends keyof Gabarits>(...montage: Montage<N>): string;
 export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (montage[0] === 'hameau') return hameauDuKit(montage[1], montage[2]);
@@ -369,29 +357,10 @@ function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d:
   if (nom === 'accueil') return ecranTitre(lues, d);
   if (nom === 'menu') return menuDeLaPartie(lues, d, o);
   if (nom === 'options') return ecranDesOptions(lues, d, o);
-  if (nom === 'gestion' && !(o.compagnie && o.geste)) return compagnieAComposer(lues, d, o);
+  if (nom === 'gestion') return compagnieAComposer(lues, d, o);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
   const t = g.titre;
   const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];
-  // En compagnie locale les membres restent à côté des candidats. La liste s'allonge sans couvrir l'action de coin.
-  if (nom === 'gestion' && o.compagnie && t && o.geste) {
-    const recrutement = GABARITS.gestion.cadres[0];
-    const cartes = g.socle.flatMap((z) => casesDuSocle(zone(z), d));
-    const regles = zone(GABARITS.gestion.titre.fin).filter((e): e is Choix => e.type === 'choix').map((c) => choixDesRegles({
-      libelle: esc(c.libelle),
-      valeurs: c.valeurs.map((b) => ({ libelle: esc(b.libelle), presse: b.presse, refus: b.refus === null ? null : esc(b.refus), attrs: `${gesteDuBouton(b)} aria-pressed="${b.presse}"` })),
-    })).join('');
-    const titreDeLaPhase = titre.map((e) => cartouche({ ...cartoucheDuTitre(e, t.icone, d), taille: 'titre', fin: regles })).join('');
-    const composer = (o.raccourcis ?? []).map((r, k) => bouton(r, d, k ? 'moyenne' : 'appel')).join('');
-    const candidats = recrutement.zones.filter((z) => z !== 'groupe.gestes' || cartes.length).map((z) => dessinerLaZone(zone(z), d)).join('');
-    const recruter = candidats && cadre(candidats, { ruban: recrutement.ruban, fond: 'parchemin', classe: 'recrutement' });
-    const rapide = composer + (composer && o.compagnie.raccourci ? glose({ texte: esc(o.compagnie.raccourci) }) : '');
-    // Avertie (`o.avis`), la compagnie attend une réponse : ses gestes sont les raccourcis seuls.
-    const debut = `<div class="choix-du-chef">${o.avis ? glose({ texte: esc(o.avis), variante: 'avertissement' }) + rapide : `${rapide}${dessinerLaZone(zone('groupe.gestes'), d)}${glose({ texte: esc(o.compagnie.aide) })}`}</div>`;
-    const groupe = cadre(cartes.length ? `<div class="cartes-du-groupe">${cartes.join('')}</div>` : debut,
-      { ruban: esc(o.compagnie.titre), fond: 'bois', classe: 'effectif' });
-    return `<div class="fondation">${titreDeLaPhase}${recruter}${groupe}${actionDeCoin(bouton(o.geste, d, 'appel'), '')}</div>`;
-  }
   const aPlaces = g.cadres.some((c) => 'places' in c && Object.values(c.places).some((p) => elementsDeLaPlace(p, lues).length));
   const gestes = g.geste ? zone(g.geste).filter((e): e is Bouton => e.type === 'bouton') : [];
   const sousLaBanniere = t?.au === 'issue' && !aPlaces;
@@ -422,6 +391,7 @@ function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d:
   return ecran({
     nom: titre.map((e) => e.nom).join(' '),
     cadres: [...titres, ...cadres, ...(sousLaBanniere ? [] : [fin])].join(''),
+    ...(o.decor ? { decor: o.decor } : {}),
     ...(g.classe ? { classe: g.classe } : {}),
     ...(o.fermer ? { fermer: d.icone('interface/fermer') } : {}),
   });

@@ -126,7 +126,7 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'fenetre/gauche': [16, 14, 272, 124], 'fenetre/centre': [300, 14, 342, 112], 'fenetre/droite': [654, 14, 272, 124],
   ...Object.fromEntries(Object.entries(PLACES_DU_CAMP).flatMap(([nom, [x, y, l, h]]) => [[`fenetre/gauche-${nom}`, [16 + x, 14 + y, l, h] as Rect], [`fenetre/droite-${nom}`, [654 + 272 - x - l, 14 + y, l, h] as Rect]])),
   'fenetre/large': [300, 14, 626, 124], 'fenetre/toute': [16, 14, 910, 124],
-  'fenetre/pleine-gauche': [16, 14, 272, 172], 'fenetre/pleine-centre': [300, 14, 342, 172], 'fenetre/pleine-droite': [654, 14, 272, 172],
+  'fenetre/pleine-gauche': [16, 14, 272, 172], 'fenetre/pleine-centre': [300, 14, 342, 172], 'fenetre/pleine-droite': [654, 14, 272, 172], 'fenetre/pleine-large': [300, 14, 626, 172],
   'fenetre/rubrique-1': [300, 14, 200, 16], 'fenetre/rubrique-2': [513, 14, 200, 16], 'fenetre/rubrique-3': [726, 14, 200, 16],
   'fenetre/carte-1': [300, 32, 200, 92], 'fenetre/carte-2': [513, 32, 200, 92], 'fenetre/carte-3': [726, 32, 200, 92],
   'fenetre/cible': [726, 14, 200, 112],

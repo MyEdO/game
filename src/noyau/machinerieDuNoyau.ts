@@ -175,7 +175,7 @@ export interface MachinerieDuNoyau {
   ensemencerLeTirage: (seed: number) => void;
   // ── Journal ──
   /** Action canonique UNIQUE composant `journal` (pousse `msg`, ou toutes les `msg[]` dans l'ordre, un texte en
-   *  entrée `ligne`, et plafonne à 40 lignes ; archive chaque fait du tour à `faitsDuTour`), portée par `porteur`, un héros ou une compagnie — ticket #319 : tout site de
+   *  entrée `ligne`, et n'en garde que les 40 dernières et, avant elles, les 160 que le groupe a pu lire ; archive chaque fait du tour à `faitsDuTour`), portée par `porteur`, un héros ou une compagnie — ticket #319 : tout site de
    *  `journal: [...journal.slice(-40), …]` route ICI. Rend le rang de la première entrée écrite (`lignesAuJournal`). */
   ecrireAuJournal: (msg: EntreeDuJournal | EntreeDuJournal[], porteur?: string) => number;
   // ── Réseau (`reseau.ts`) ──

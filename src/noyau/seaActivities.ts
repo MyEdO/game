@@ -638,7 +638,7 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
     icon: ICONE_ENTRETIEN, actorId: hero.id,
     options: [
       { key: 'poursuivre', label: t('sact.entretienVoileContinuer') },
-      { key: 'terminer', label: t('sact.entretienTerminer') },
+      { key: 'terminer', label: t('sact.entretienTerminer'), detail: t('sact.entretienVoilePerdue', { courant: resultat.total }) },
     ],
     meta: { ...step.meta, ouvrageDR: resultat.total },
   });

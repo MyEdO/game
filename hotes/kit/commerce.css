@@ -41,7 +41,8 @@
 .commerce #page .tete .sous-titre{white-space:nowrap}
 .commerce #page .r{font-family:"Fell SC";font-size:12.5px;letter-spacing:1.1px;color:var(--cire-encre)}
 .commerce #page .note{text-align:center}
-.commerce #page .note.refus{display:flex;align-items:center;gap:8px}
+.commerce #page .note.refus{display:flex;align-items:center;gap:8px;margin-top:-4px}
+.commerce #page .note.refus .glose{flex:0 1 auto;line-height:15px;text-wrap:balance}
 .commerce #page .deux{display:flex;gap:8px}
 .commerce #page .deux .plaque{flex:1}
 .commerce .porteurs{display:flex;gap:8px}

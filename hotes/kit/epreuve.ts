@@ -8,7 +8,7 @@ import type { DessinsDeLHote } from './elements';
 import { fenetreDeCombat } from './tour';
 
 /** Ce que le kit écrit lui-même à l'épreuve. */
-const MOTS = { enjeu: 'Ce que le Test décide', suite: 'Lancer la suite', chacun: 'Chacun son Test', posteApresPoste: 'poste après poste', decision: 'Décision',
+const MOTS = { enjeu: 'Ce que le Test décide', suite: 'Lancer la suite', chacun: 'Chacun son Test', posteApresPoste: 'poste après poste', decision: 'Décision', test: 'Test',
   suiteDetail: 'Lancer les tests restants automatiquement et avancer jusqu’à la prochaine décision.' };
 
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
@@ -49,16 +49,27 @@ const ligneDit = (id: string, texte: string): Ligne => ({ type: 'ligne', id, ton
 const enjeuxDuTest = (enjeux: NonNullable<NonNullable<Jet['poste']>['enjeux']>): Puce[] =>
   enjeux.map((e, k) => ({ type: 'puce', id: `enjeu/${k}`, ton: 'neutre', libelle: e.titre ?? '', valeur: e.effet, detail: null, jeu: null }));
 
+const LONGUEUR_DU_RUBAN = 40;
+/** Les lignes `ls` posent-elles une question, trop longue pour un ruban ? Elle se lit alors en consigne. */
+export const estUneQuestion = (ls: readonly Pick<Ligne, 'texte'>[]): boolean => ls.some((l) => l.texte.length > LONGUEUR_DU_RUBAN);
+/** Le Test au ruban, le premier de `noms` qui y tient ; `question` : celui d'avant lui, trop long, que la fenêtre dit sous le ruban. */
+function nommerLeTest(noms: readonly string[]): { titre: string; question: string } {
+  const [premier = '', ...autres] = noms.filter(Boolean);
+  if (!estUneQuestion([{ texte: premier }])) return { titre: premier, question: '' };
+  return { titre: autres.find((n) => !estUneQuestion([{ texte: n }])) ?? MOTS.test, question: premier };
+}
+
 /** La fenêtre du Test de `t`, place par place (`fenetreDeCombat`) : ce qu'il joue, sur l'`arret` ou au poste tenu, et
  *  ce qu'il décide ; à plusieurs (`ts`), la bande au large. */
 export function fenetreDuTest(t: Testeur, ts: readonly Testeur[], z: Zones, arret: ArretDuTest | null, d: DessinsDeLHote): string {
   const corps = z['fenetre.corps'] ?? [], { jet } = t, enBande = ts.length > 1;
   const enjeux = jet.poste?.enjeux ?? [];
-  const phrase = arret?.nomme ? '' : ['voyage/enjeu', 'cascade/enjeu', 'phrase'].map((id) => texteDe(corps, id)).find(Boolean) ?? '';
+  const { titre, question } = nommerLeTest([arret?.nomme ? '' : textesDe(z['fenetre.etape']), enBande ? textesDe(z['fenetre.titre']) : '', jet.libelle]);
+  const phrase = [question, arret?.nomme ? '' : ['voyage/enjeu', 'cascade/enjeu', 'phrase'].map((id) => texteDe(corps, id)).find(Boolean) ?? ''].filter(Boolean).join(' · ');
   const sur = arret ? [arret.titre, arret.jour].filter(Boolean).join(' · ') : enjeux.length || phrase ? jet.poste?.nom ?? '' : '';
   const suivants = (z['fenetre.gestes'] ?? []).map((g) => (enBande && g.type === 'bouton' && g.id === 'jetLancer@cascade*' ? { ...g, libelle: MOTS.suite, detail: MOTS.suiteDetail } : g));
   return fenetreDeCombat({
-    'fenetre.titre': [ligneDit('titre', (!arret?.nomme && textesDe(z['fenetre.etape'])) || (enBande && textesDe(z['fenetre.titre'])) || jet.libelle)],
+    'fenetre.titre': [ligneDit('titre', titre)],
     'fenetre.corps': enBande ? [{ ...jet, id: 'jet' }, bandeDesTests(t, ts, corps, phrase)] : [
       { ...jet, id: 'jet' },
       ...(sur ? [ligneDit('sujet', sur)] : []),
@@ -84,14 +95,12 @@ export function epreuveDuGroupe(z: Zones, d: DessinsDeLHote): string {
   return corps.some(auDe) ? fenetreHorsDuCombat(z, d) : '';
 }
 
-/** Les lignes `ls` posent-elles une question, trop longue pour un ruban ? Elle se lit alors en consigne. */
-export const estUneQuestion = (ls: readonly Ligne[]): boolean => ls.some((l) => l.texte.length > 40);
-
 /** La fenêtre qui tient la main hors d'un combat, sur les places de l'hôte (`fenetreDuCombat`) quand un jet la porte ; sinon
  *  ses choix en cartes, et en consigne la question qu'elle pose (`fenetre.etape`, ou son titre s'il en est une, `estUneQuestion`) et ce qu'elle dit. */
 export function fenetreHorsDuCombat(z: Zones, d: DessinsDeLHote): string {
   const [titre, etape, corps, reglages, gestes] = [z['fenetre.titre'] ?? [], z['fenetre.etape'] ?? [], z['fenetre.corps'] ?? [], z['fenetre.reglages'] ?? [], z['fenetre.gestes'] ?? []];
-  if (corps.some(auDe)) return fenetreDeCombat({ 'fenetre.titre': titre, 'fenetre.etape': etape, 'fenetre.corps': corps, 'fenetre.reglages': reglages, 'fenetre.gestes': gestes }, d);
+  const auJet = nommerLeTest([textesDe(titre), ...de(corps, 'jet').map((j) => j.libelle)]);
+  if (corps.some(auDe)) return fenetreDeCombat({ 'fenetre.titre': auJet.question ? [ligneDit('titre', auJet.titre)] : titre, 'fenetre.etape': etape, 'fenetre.corps': auJet.question ? [ligneDit('sujet', auJet.question), ...corps] : corps, 'fenetre.reglages': reglages, 'fenetre.gestes': gestes }, d);
   const choix = choixDe([...reglages, ...gestes]), question = estUneQuestion(titre);
   return fenetreDeCombat({
     'fenetre.titre': question ? [ligneDit('titre', MOTS.decision)] : titre,

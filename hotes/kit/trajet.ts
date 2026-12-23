@@ -5,7 +5,7 @@
  * la main. Chaînes HTML que dessine `trajet.css`.
  */
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
-import type { Bouton, Choix, Element, Entite, Jauge, Puce } from '../../src/hote/elements';
+import type { Bouton, Choix, Element, Entite, Jauge } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { decisionDuGroupe, PAYSAGE_DU_SOIR } from './decision';
 import { decorDeLArrivee, type Enceinte } from './decorDeLArrivee';
@@ -25,7 +25,7 @@ import { d10 } from './marques';
 import { defile } from './pages';
 import { calque } from './paysage';
 import { recitDeLaScene } from './scene';
-import { ligne, rubrique, sousTitre, titre } from './textes';
+import { glose, ligne, rubrique, sousTitre, titre } from './textes';
 import { carteDeLaValeur } from './tour';
 
 /** Le gabarit du trajet. */
@@ -47,7 +47,7 @@ export const TRAJET = {
 
 /** Ce que le kit écrit lui-même au trajet. */
 const MOTS = { journee: 'Dernière journée', avant: 'avant', postes: 'Postes de bord',
-  distance: 'Distance', manche: 'Test de la manche', };
+  distance: 'Distance', manche: 'Test de la manche', poursuite: 'Poursuite' };
 
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
 type Corps = readonly Element[];
@@ -58,7 +58,7 @@ type Corps = readonly Element[];
 export function tempsDuJour(z: Zones, d: DessinsDeLHote): string {
   const corps = z['fenetre.corps'] ?? [], jour = texteDe(corps, 'scene/jour'), course = courseDe(corps);
   if (!jour) {
-    return course ? cartouche({ icone: d.icone('voyage/a-pied'), nom: esc(textesDe(z['fenetre.titre'])), sous: esc(course.libelle), taille: 'titre', cle: 'titre', attrs: `id="titre" data-piece="cartouche" ${place(CADRES.cartouche)}` }) : '';
+    return course ? cartouche({ icone: d.icone('voyage/a-pied'), nom: MOTS.poursuite, sous: esc(course.libelle), taille: 'titre', cle: 'titre', attrs: `id="titre" data-piece="cartouche" ${place(CADRES.cartouche)}` }) : '';
   }
   const ciel = de(corps, 'paysage').find((e) => e.id === 'scene/ciel');
   const meteo = de(corps, 'icone').find((e) => e.id === 'scene/meteo');
@@ -82,9 +82,10 @@ export function recitDeLaJournee(corps: Corps, avis = ''): string {
 }
 
 /** Les points de la frise du trajet (`voyage/frise`), chacun sa part de la route. */
-const pointsDe = (corps: Corps) => de(corps, 'plan').find((e) => e.id === 'voyage/frise')?.points ?? [];
+const friseDe = (corps: Corps) => de(corps, 'plan').find((e) => e.id === 'voyage/frise');
+const pointsDe = (corps: Corps) => friseDe(corps)?.points ?? [];
 /** L'eau du trajet, par le relief de son paysage. */
-const eauDe = (corps: Corps): EauDuTrajet => {
+export const eauDe = (corps: Corps): EauDuTrajet => {
   const couches = de(corps, 'paysage').find((e) => e.id === 'scene/paysage')?.paysage ?? [];
   return couches.includes('relief-mer') ? 'mer' : couches.includes('relief-fleuve') ? 'fleuve-voie' : 'fleuve';
 };
@@ -130,8 +131,8 @@ const issuesDeLaCourse = ({ course: { issues: [aZero, auMax] }, max }: Course): 
 const friseDeLaCourse = (c: Course): string => frise({ part: c.courant / c.max, bornes: issuesDeLaCourse(c), trace: '#f3dc93', danger: true, reste: `${MOTS.distance} <b class="gothique">${c.courant}</b>` });
 
 /** L'état du navire (`bord/navire`) : chaque puce en ligne, celle qui se mesure (`part`) sur sa jauge, en deux colonnes ;
- *  le jour et les marins se lisent au cartouche. */
-export const etatDuNavire = (puces: readonly Puce[]): string => `<div class="etat-du-navire">${puces.filter((p) => p.id !== 'jour' && p.id !== 'marins').map((p) => ligne({
+ *  le jour et les marins se lisent au cartouche ; ce qui l'immobilise, en tête. */
+export const etatDuNavire = ({ elements }: Pick<Entite, 'elements'>): string => `<div class="etat-du-navire">${de(elements, 'ligne').map((l) => glose({ texte: esc(l.texte), variante: 'avertissement' })).join('')}${de(elements, 'puce').filter((p) => p.id !== 'jour' && p.id !== 'marins').map((p) => ligne({
   libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), format: 'nombre',
   ...(p.part === undefined ? {} : { variante: 'mesure', dessous: jauge(p.part, { teinte: 'or', taille: 'forte' }) }),
 })).join('')}</div>`;
@@ -173,13 +174,13 @@ function arretDe(z: Zones, enTest: boolean, d: DessinsDeLHote): Arret | null {
   const nomme = textesDe(z['fenetre.etape']) || textesDe(z['fenetre.titre']);
   const jourDeRoute = texteDe(corps, 'scene/date').split(' · ').slice(1).join(' · ');
   const navire = de(corps, 'entite').find((e) => e.id === 'bord/navire'), marins = navire && de(navire.elements, 'puce').find((p) => p.id === 'marins');
-  const joints = (...textes: (string | undefined)[]) => textes.filter(Boolean).join(' · ');
+  const joints = (...textes: (string | false | undefined)[]) => textes.filter(Boolean).join(' · ');
   const arret = ARRETS.find((a) => corps.some((e) => (a.id.endsWith('/') ? e.id.startsWith(a.id) : e.id === a.id)));
   const illustre = (icone: string) => `<rect width="250" height="250" fill="#d8c493"/><g transform="translate(45 45)">${picto(d.icone(icone), 160, '#2a1d12')}</g>`;
   const sousEnjeu = texteDe(corps, 'voyage/enjeu') || texteDe(corps, 'cascade/enjeu');
   if (arret?.id === 'recit/issue') return { ruban: arret.ruban, titre: texteDe(corps, 'recit/issue'), ou: joints(texteDe(corps, 'recit/route'), texteDe(corps, 'recit/duree')), jour: '', vignette: illustre(ROUTE), texte: '', nomme: true };
   if (arret) {
-    const ou = arret.id === 'relache/port' ? texteDe(corps, 'relache/port') : arret.id === 'conseil/' && navire ? joints(navire.nom, marins && `${marins.valeur} ${marins.libelle.toLowerCase()}`) : texteDe(corps, 'voyage/titre');
+    const ou = arret.id === 'relache/port' ? texteDe(corps, 'relache/port') : arret.id === 'conseil/' && navire ? joints(navire.nom, marins && marins.valeur !== '0' && `${marins.valeur} ${marins.libelle.toLowerCase()}`) : texteDe(corps, 'voyage/titre');
     return { ruban: arret.ruban, titre: nomme, ou: joints(ou, jourDeRoute), jour: jourDeRoute, vignette: arret.vignette ? VIGNETTES[arret.vignette] : illustre(ROUTE), texte: sousEnjeu, nomme: true };
   }
   const recits = de(corps, 'ligne').filter((l) => l.evenement);
@@ -256,7 +257,7 @@ export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', pos
   const aChoisir = !arret && !aJouer && choixDe([...reglages, ...commises]).length > 0;
   const duSort = sort && !arret && !aJouer ? decisionDuGroupe({ 'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.reglages': [], 'fenetre.gestes': [], ...z, 'fenetre.corps': resteDuCorps(corps) }, d, sort) : '';
   const enFenetre = aJouer || aChoisir || !!duSort;
-  const navire = course ? undefined : de(corps, 'entite').find((e) => e.id === 'bord/navire');
+  const navire = course ? undefined : de(corps, 'entite').find((e) => e.id === 'bord/navire') ?? friseDe(corps)?.navire;
   const cadence = choixDe(corps).find((c) => c.id === 'voyage/cadence');
   const deLieu = (z['exploration.gestes'] ?? []).filter((b) => b.place !== 'ecrans');
   const gestes = arret || enFenetre ? [...reglages, ...commises].filter((e) => e.id === ABANDON) : [...reglages, ...commises, ...(z['groupe.gestes'] ?? []), ...deLieu];
@@ -271,11 +272,11 @@ export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', pos
   ];
   const cadenceEnPied = cadence ? cadenceDuVoyage(cadence) : '';
   const carte = carteDuTrajet(corps);
-  const etat = (course ? etatDeLaCourse(course, aJouer ? texteDe(corps, 'sorte') || courant.jet.libelle : '', !enFenetre) : navire ? etatDuNavire(de(navire.elements, 'puce')) : '') + reste + aChacun;
+  const etat = (course ? etatDeLaCourse(course, aJouer && !course.course.horsManche ? texteDe(corps, 'sorte') || courant.jet.libelle : '', !enFenetre) : navire ? etatDuNavire(navire) : '') + reste + aChacun;
   const aFaire = dessinerLesElements(gestes, d);
   const panneau = !arret && (etat || cadence || aFaire);
   const role = carte ? 'colonne-droite-basse' : 'colonne-droite';
-  const mer = course ? course.id === 'poursuite/mer' : eauDe(corps) === 'mer' || corps.some((e) => e.id === 'bord/navire' || e.id === 'relache/port' || e.id.startsWith('conseil/'));
+  const mer = course ? course.id === 'poursuite/mer' : eauDe(corps) === 'mer' || eauDe(corps) !== 'fleuve-voie' && corps.some((e) => e.id === 'bord/navire' || e.id === 'relache/port' || e.id.startsWith('conseil/'));
   const couches = de(corps, 'paysage').find((e) => e.id === 'scene/paysage')?.paysage ?? FOND_SANS_SCENE[mer ? 'mer' : 'terre'];
   const fond = couches.filter((c) => !c.startsWith('equipage-pied') && !c.startsWith('lanterne-pied'));
   return `<div class="trajet" data-voie="${mer ? 'mer' : eauDe(corps) === 'fleuve-voie' ? 'fleuve' : 'terre'}"${arret ? ' data-arret' : ''}>${ecran({

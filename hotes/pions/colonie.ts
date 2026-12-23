@@ -126,7 +126,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const plan = carte && monde ? carteDeLaPartie(monde, lieu?.id) : undefined;
     tableau.innerHTML = monterLeGabarit('comptoir', {
       nom: config.titre, introduction: config.introduction, avis: accueil ? avisDeRemplacement(stockage, config.jeu) : null, aide, accueil, fondee, fin, jouer, page, depart,
-      plan, base, ici, lieu, carte: !!carte, batiment, commandes, lignes, heros: zones['groupe.heros'], refus,
+      plan, base, ici, lieu, lieux: carte ? domaines : [], carte: !!carte, batiment, commandes, lignes, heros: zones['groupe.heros'], refus,
     }, dessins);
   }
 

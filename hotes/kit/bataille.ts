@@ -165,9 +165,8 @@ export function bataille(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', o
     return sc ? { dit: { icone: dessinDe(sc, d), texte: `${MOTS.auPoste} : ${esc(sc.nom)}` } } : !enCarton && libres.has(id) ? { attend: MOTS.libre } : {};
   };
   return `<div class="bataille-de-masse">${ecran({
-    nom: esc(z['fenetre.titre']?.[0]?.texte ?? ''), classe: BATAILLE.classe, decor: '',
+    nom: esc(z['fenetre.titre']?.[0]?.texte ?? ''), classe: BATAILLE.classe, decor,
     cadres: [
-      decor,
       cartoucheAuTitre({ icone: d.icone('objet/arme'), nom: esc(z['fenetre.titre']?.[0]?.texte ?? ''), sous: esc(parId(corps, 'ligne', 'bataille/round')?.texte ?? MOTS.terminee), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }),
       ...(enCarton ? [avis, carton([allie, ennemi], corps, issue ? (terminer ? enPlaque(terminer, true) : '') : [...autres.map((b) => enPlaque(b, true)), enPlaque(armer, false)].join(''))] : [
         recitDeLaScene({ avis, ...(terrain && !enRangees ? { sur: BATAILLE.cadres[1].ruban, textes: [terrain] } : {}) }),

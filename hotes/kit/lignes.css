@@ -115,4 +115,6 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 @media (max-width:899px){
   .ligne-de-liste.a-deux-lignes{height:auto;min-height:44px;padding-block:3px}
   .ligne-de-liste.a-deux-lignes>.n{display:block}
+  .ligne-de-liste.a-precision{height:auto;min-height:44px;padding-block:3px}
+  .ligne-de-liste>.n>.precision{white-space:normal}
 }

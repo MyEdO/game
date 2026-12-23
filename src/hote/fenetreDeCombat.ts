@@ -246,21 +246,27 @@ function destin(etat: Partie, corps: readonly Element[], choix: Choix): { corps:
 const axeDuChoix = ({ id }: Pick<Element, 'id'>): string | undefined => id.split('#')[1];
 
 /** Un choix du début du round, `choix` : chaque combattant qu'il nomme en carte, son portrait, sa carrière ou l'arme qu'il
- *  arme, ce que son choix coûte ; la Chance des héros qui peuvent agir en premier en réserve. LDB 17 l.25, LDB 11 l.97-103 */
+ *  arme, ce que son choix coûte ; la Chance du héros qui peut agir en premier en réserve, ou, à plusieurs, sur la carte de
+ *  chacun. LDB 17 l.25, LDB 11 l.97-103 */
 function duDebutDuRound(etat: Partie, choix: Choix): Choix {
   const premier = axeDuChoix(choix) === 'promouvoir';
+  const nomme = (b: Bouton) => {
+    const id = 'args' in b.jeu ? b.jeu.args[2] : null;
+    return typeof id === 'string' ? porteurParId(etat, id) : undefined;
+  };
+  const payeurs = choix.valeurs.filter((b) => { const c = nomme(b); return premier && !!c && !freeActFirst(c); });
   const reserves: Puce[] = [];
   const valeurs = choix.valeurs.map((b): Bouton => {
-    const id = 'args' in b.jeu ? b.jeu.args[2] : null;
-    const c = typeof id === 'string' ? porteurParId(etat, id) : undefined;
+    const c = nomme(b);
     if (!c) return b;
-    const paie = premier && !freeActFirst(c);
+    const paie = payeurs.includes(b);
     const fortune = paie && places(reservesDuPorteur(c, 'test')).get('reserve/fortune');
-    if (fortune) reserves.push({ ...fortune, detail: t('ecran.debut.reserve', { reserve: fortune.libelle, nom: b.libelle }) });
+    const enReserve = fortune && payeurs.length === 1;
+    if (enReserve) reserves.push({ ...fortune, detail: t('ecran.debut.reserve', { reserve: fortune.libelle, nom: b.libelle }) });
     const sousLeNom = premier ? enTeteDuPorteur(etat, c.id)?.carriere?.libelle : armesDuCombattant(c, catalogueDu(etat)).tenues.map(({ arme }) => arme.label).join(', ');
     return { ...b, page: entite(c.id, b.libelle, [
       ...visage(etat, c.id), ...(sousLeNom ? [ligne('sous', sousLeNom)] : []),
-      ...(paie ? [puce('marque', t('ecran.fiche.chance'), '1')] : premier ? [] : [puce('marque', t('ecran.debut.viser.cout'), null)]),
+      ...(paie ? [puce('marque', fortune && !enReserve ? t('ecran.debut.chanceSur', { n: fortune.valeur ?? '' }) : t('ecran.fiche.chance'), '1')] : premier ? [] : [puce('marque', t('ecran.debut.viser.cout'), null)]),
     ]) };
   });
   return { ...choix, valeurs, ...(reserves.length ? { page: entite('reserves', choix.libelle, reserves) } : {}) };

@@ -53,21 +53,21 @@ export const fenetreDeLaScene = (z: Zones & Partial<ZonesDeLEcran>, d: DessinsDe
 
 /** La décision qui tient la main hors de tout lieu : sa fenêtre (`fenetreDeLaScene`) devant le paysage, l'`avis` au-dessus
  *  d'elle, et à gauche chaque héros qui a lui-même à choisir ; `surLaCarte`, la page montre déjà la carte dessous, le
- *  paysage ne se pose pas ; `repit`, l'interlude où elle s'ouvre reste derrière elle. Vide sans fenêtre ouverte.
+ *  paysage ne se pose pas ; `decor`, celui du lieu où elle s'ouvre, tient lieu de paysage ; `repit`, l'interlude où elle s'ouvre reste derrière elle. Vide sans fenêtre ouverte.
  *  MyEdO/game#7160, MyEdO/game#7392 */
-export function decisionEnScene(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, { disposition = '', avis = '', surLaCarte = false, repit }: { disposition?: string; avis?: string; surLaCarte?: boolean; repit?: RepitEnVue } = {}): string {
+export function decisionEnScene(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, { disposition = '', avis = '', surLaCarte = false, decor = '', repit }: { disposition?: string; avis?: string; surLaCarte?: boolean; decor?: string; repit?: RepitEnVue } = {}): string {
   const zones = { 'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [], 'fenetre.gestes': [], ...z };
   if (!zones['fenetre.titre'].length) return '';
   const heros = z['groupe.heros'] ?? [], auxHeros = heros.some((h) => h.elements.some((e) => e.type === 'jet'));
   const decideurs = auxHeros ? [] : heros.flatMap((h) => {
-    const siens = h.elements.filter((e) => !dansLaCarte(e));
-    return siens.length ? [`<div data-zone="groupe.heros">${carteDeLEntite({ ...h, elements: h.elements.filter(dansLaCarte) }, d)}${dessinerLesElements(siens, d)}</div>`] : [];
+    const siens = h.elements.filter((e) => e.type !== 'puce' && !dansLaCarte(e));
+    return siens.length ? [`<div data-zone="groupe.heros">${carteDeLEntite({ ...h, elements: h.elements.filter((e) => e.type === 'puce' || dansLaCarte(e)) }, d)}${dessinerLesElements(siens, d)}</div>`] : [];
   });
   const fenetre = (avis && avisDeLaScene(avis)) + fenetreDeLaScene(zones, d, disposition);
   if (repit && !decideurs.length) return lieu(repit.zones, d, repit.selection, { jet: fenetre });
   const nom = zones['fenetre.titre'].map((l) => l.texte).join(' · ');
   return ecran({
-    nom, classe: DECISION.classe, decor: surLaCarte ? '' : d.paysage(PAYSAGE_DU_SOIR),
+    nom, classe: DECISION.classe, decor: surLaCarte ? '' : decor || d.paysage(PAYSAGE_DU_SOIR),
     cadres: (decideurs.length ? cadreA(CADRES['colonne-gauche'], decideurs.join(''), { ruban: DECISION.cadres[0].ruban, fond: 'bois', classe: 'decideurs' }) : '')
       + fenetre,
   });

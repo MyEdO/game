@@ -134,7 +134,8 @@
 #verdict.tests .lanceur.courant{border:2px solid var(--laiton);background:rgba(255,240,190,.5);padding:0 5px}
 #verdict.tests .lanceur>span{display:flex;flex-direction:column;min-width:0}
 #verdict.tests .lanceur b{font-size:17px;line-height:20px}
-#verdict.tests .lanceur i{font:11.5px/14px "Fell SC";white-space:nowrap}
+#verdict.tests .lanceur i{font:11.5px/14px "Fell SC";white-space:nowrap;overflow-x:clip;text-overflow:ellipsis}
+#verdict.tests .lanceur>span>span{white-space:nowrap}
 #verdict.tests .lanceur.courant :is(b,i){color:var(--sang)}
 #jet .place>:is(#critique,#verdict.tests){height:100%;display:flex;flex-direction:column}
 #jet .place>#critique>.defile{flex:1}
@@ -157,7 +158,7 @@
 #jet div.libelle-valeur>.rub{white-space:normal;line-height:13px}
 #jet div.libelle-valeur .options{gap:4px;min-width:0}
 #jet div.libelle-valeur .options .plaque{flex:0 1 auto;min-width:0}
-#jet div.libelle-valeur .options .plaque>div{display:block;padding:0 6px;line-height:24px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#jet div.libelle-valeur .options .plaque>div{display:grid;place-content:center;min-height:24px;padding:0 6px;line-height:12px;text-align:center;white-space:normal;text-wrap:balance}
 #jet div.libelle-valeur>.valeur{min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:8px}
 #jet div.libelle-valeur.empilee>.valeur{justify-content:flex-start}
 #jet .place p[data-texte="note"]{margin:0;font-style:italic;font-size:12.5px;line-height:16px;color:var(--encre);text-align:left}
@@ -201,6 +202,8 @@
   .scene-fixe:has(>#jet){display:flex;flex-direction:column;align-self:stretch;padding-top:22px}
   .scene-fixe:has(>#jet)>*{flex:none}
   :is(.scene-fixe,.epreuve-du-groupe)>#jet{margin:0 8px 12px;order:-1}
+  .epreuve-du-groupe>#jet{width:auto !important;height:auto !important}
+  .epreuve-du-groupe{justify-self:stretch;margin-bottom:12px}
   .scene-fixe:has(>#jet)>.avis-de-la-scene{order:-2}
   .scene-fixe:has(>#jet)>:is(#titre,.banniere,:has(>:is(#titre,.banniere))){order:-3}
   :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;padding:20px 10px 0}
@@ -236,4 +239,9 @@
   :is(.scene-fixe,.epreuve-du-groupe)>#jet #suites [data-place^="fenetre/plaque-"]{flex:1 1 96px}
   :is(.scene-fixe,.epreuve-du-groupe)>#jet .place>.plaque{height:auto;min-width:0}
   :is(.scene-fixe,.epreuve-du-groupe)>#jet .place>.plaque>div{min-height:38px;white-space:normal}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .place>.plaque.carte>div{padding-block:8px}
+  #jet .camp>.place>.sous-titre{max-height:none}
+  #jet div.libelle-valeur .options{flex-wrap:wrap}
+  #jet div.libelle-valeur .options .plaque{flex:0 0 auto;max-width:100%;height:auto}
+  #jet div.libelle-valeur .options .plaque>div{padding-block:4px;line-height:14px}
 }

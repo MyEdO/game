@@ -586,6 +586,7 @@ describe('la fenêtre place par place', () => {
     expect(page.querySelector('[data-place="fenetre/cible"] [data-portrait="kurt"]')).not.toBeNull();
     expect(page.querySelector('[data-place="fenetre/rubrique-1"]')?.textContent).toBe('Viser');
     expect(page.querySelector('[data-place="fenetre/rubrique-2"]')).toBeNull();
+    expect(page.querySelector('[data-place="fenetre/rubrique-1"]')?.nextElementSibling?.getAttribute('data-place'), 'la rubrique se lit avant sa première carte').toBe('fenetre/carte-1');
     const [kurt, fuir] = [1, 2].map((k) => page.querySelector(`[data-place="fenetre/carte-${k}"] .carte`)!);
     expect(kurt.classList.contains('armee')).toBe(true);
     expect(kurt.querySelector('[data-portrait="kurt"]')?.getAttribute('data-taille')).toBe('moyen');

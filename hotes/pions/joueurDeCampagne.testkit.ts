@@ -60,7 +60,7 @@ export function verifierLeVoyage(demarrer: Demarrer, lieu: string, voisin: strin
           continue;
         }
         expect($('.carte-du-tour .appel-de-la-carte button')!.textContent, 'le calcul rendu').toBe('Tour suivant');
-        expect([$('.joueur-de-campagne .vue .decision-en-scene') !== null, $('.joueur-de-campagne .vue .decor-d-ecran')], 'la fenêtre du tour, sans paysage sur la carte').toEqual([true, null]);
+        expect([$('.joueur-de-campagne .vue :is(.decision-en-scene, [data-piece=fenetre])') !== null, $('.joueur-de-campagne .vue .decor-d-ecran')], 'la fenêtre du tour, sans paysage sur la carte').toEqual([true, null]);
         clic(['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.joueur-de-campagne .vue [data-jeu*="${v}"]:enabled`).find((sel) => $(sel))!);
       }
       expect($('.lieu-ouvert .de-titre')?.textContent, 'arrivé').toContain(voisin);
@@ -109,7 +109,13 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       const avant = stockage.getItem(cle);
       clic('[data-jouer-ici]');
       clic('[data-nouvelle]');
-      clic('[data-observer]');
+      clic('[data-jeu*="recruterLeHeros"]:enabled');
+      clic('[data-a="fermer-panneau"]');
+      expect($('.salle-des-recrues'), 'un groupe entamé : quitter attend une réponse').toBeNull();
+      clic('[data-geste=continuer]');
+      expect($('.salle-des-recrues'), 'la composition reprend').not.toBeNull();
+      clic('[data-a="fermer-panneau"]');
+      clic('[data-geste=abandonner]');
       expect(stockage.getItem(cle)).toBe(avant);
       clic('[data-jouer-ici]');
       clic('[data-reprendre]');
@@ -127,7 +133,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       demarrer(page, stockageEnMemoire());
       expect($('[data-id=continuer]'), 'rien à reprendre').toBeNull();
       clic('[data-id=jouer]');
-      expect($('[data-geste=commencer]')?.textContent).toContain(depart);
+      expect($('.affiche-de-campagne .titre')?.textContent).toBe(depart);
       clic('[data-jeu*="recruterLeHeros"]:enabled');
       clic('[data-geste=commencer]:enabled');
       const auLieu = () => $('.joueur-de-campagne .lieu-ouvert .de-titre')?.textContent ?? '';
@@ -151,11 +157,11 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       expect(tenues(), 'la partie joueur sous le cœur du jeu').toEqual([['4e', true], ['5e', false]]);
       clic('.joueur-de-campagne .cadre.de-titre [data-jeu*="5e"]');
       expect(tenues(), 'rouverte sous la 5e').toEqual([['4e', false], ['5e', true]]);
-      const pretires = Array.from(page.querySelectorAll<HTMLButtonElement>('.joueur-de-campagne [data-id^="pretire/"] [data-id^="recruter/"]'));
+      const pretires = Array.from(page.querySelectorAll<HTMLButtonElement>('.joueur-de-campagne .gestes-de-la-recrue [data-id^="recruter/"]'));
       expect(pretires.length, 'témoin : les pré-tirés de la 4e offerts').toBeGreaterThan(0);
-      expect(new Set(pretires.map((b) => [b.disabled, b.dataset.bulle].join())), 'sous la 5e, chaque pré-tiré de la 4e fermé, la raison dite')
+      expect(new Set(pretires.map((b) => [b.disabled, b.dataset.bulle].join())), 'sous la 5e, le pré-tiré visé de la 4e fermé, la raison dite')
         .toEqual(new Set([[true, t('refus.editionHorsCoeur', { edition: '4e', coeur: '5e' })].join()]));
-      clic('[data-observer]');
+      clic('[data-a="fermer-panneau"]');
       clic('[data-jouer-ici]');
       expect(tenues(), 'une partie joueur neuve, sous le cœur du jeu').toEqual([['4e', true], ['5e', false]]);
       clic('.joueur-de-campagne [data-jeu*="recruterLeHeros"]:enabled');

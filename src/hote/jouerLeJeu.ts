@@ -8,7 +8,6 @@
  * de l'hôte ; la création en cours qu'il montre est à la partie (`creationDuSiege`, #6048).
  */
 import {
-  dayIndex,
   cleDuGesteDeCreation,
   creationDuSiege,
   GESTES_DE_LA_CREATION,
@@ -168,12 +167,10 @@ export function lignesSuivantes(o: PartieDeLHote, journal: ResultatDeLAppel['jou
   return lignes;
 }
 
-/** Le journal que la partie `o`, relue d'une sauvegarde, a gardé, en ses premières lignes : sans date, la sauvegarde ne
- *  gardant pas l'heure de chacune. */
+/** Le journal que la partie `o`, relue d'une sauvegarde, a gardé, en ses premières lignes, chaque jour à sa date. */
 export function journalRelu(o: PartieDeLHote): Ligne[] {
-  const { journal, gameTime: heure } = o.partie.etat();
-  o.jour = dayIndex(heure);
-  return lignesSuivantes(o, journal.map((entree) => ({ de: 'journal', entree, heure })));
+  const { journal, reperesDuJournal } = o.partie.etat();
+  return lignesSuivantes(o, journal.map((entree, i) => ({ de: 'journal', entree, heure: reperesDuJournal[i].heure })));
 }
 
 /** Ce que l'hôte sans stockage dont l'horloge se vide après chaque appel (`horlogeVirtuelle`) laisse des appels que

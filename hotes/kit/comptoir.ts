@@ -68,6 +68,8 @@ export interface VueDuComptoir {
   base?: DomaineEnVue;
   ici?: DomaineEnVue;
   lieu?: DomaineEnVue;
+  /** Les lieux de la carte, que le doigt choisit dans leur liste au téléphone. */
+  lieux: readonly DomaineEnVue[];
   carte: boolean;
   batiment?: string;
   commandes: Action[];
@@ -87,7 +89,7 @@ export const COMPTOIR = {
 } as const;
 
 export function tableauDuComptoir({
-  nom, introduction, avis, aide, accueil, fondee, fin, jouer, page, depart, plan, base, ici, lieu, carte,
+  nom, introduction, avis, aide, accueil, fondee, fin, jouer, page, depart, plan, base, ici, lieu, lieux, carte,
   batiment, commandes, lignes, heros, refus,
 }: VueDuComptoir, dessins: DessinsDeLHote): string {
   const service = !carte && lieu?.etablissements.find((e) => e.id === batiment);
@@ -118,7 +120,7 @@ export function tableauDuComptoir({
   const surPlace = carte && page === 'jeu' && ici && ici !== base;
   const paysage = surPlace
     ? `<details class="itineraire"><summary>Consulter la carte</summary>${dessin}</details>`
-    : dessin + glose({ texte: legende });
+    : dessin + glose({ texte: legende }) + (lieux.length ? `<div class="lieux-au-doigt">${lieux.map((l) => plaque(esc(l.nom), `data-colonie="carte" data-lieu="${esc(l.id)}" aria-pressed="${l === lieu}"`, { armee: l === lieu })).join('')}</div>` : '');
   const contenu = page === 'journal' ? cadre('<div class="gestes">' + lien('jeu', 'Retour à la partie') + '</div>' + (dessinerLesElements(lignes, dessins) || glose({ texte: 'Aucun événement consigné.', variante: 'vide' })), { ruban: 'Journal', fond: 'parchemin' })
     : `<div class="paysage-colonie${surPlace ? ' sur-place' : ''}">${cadre(paysage + consulter, { ruban: carte ? 'Carte' : 'La colonie', fond: 'bois' })}
       ${cadre(texte + graineDuDepart + '<div class="gestes">' + boutons + '</div>' + detail, { ruban: esc(lieu?.nom ?? nom), fond: 'parchemin' })}</div>`;

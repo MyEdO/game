@@ -20,9 +20,12 @@
 .issue-du-combat .banniere span{font-size:60px;line-height:90px;letter-spacing:1px;color:var(--ivoire);text-shadow:0 3px 4px var(--ombre-forte);white-space:nowrap}
 .issue-du-combat p{margin:0;text-align:center;font-style:italic;font-size:17px;color:var(--creme)}
 .issue-du-combat .place>.plaque{width:100%}
+/* le décor d'une issue, assombri sous sa bannière */
+.ecran-plein:has(.issue-du-combat)>.decor-d-ecran{filter:brightness(.4)}
 @media (max-width:899px){
   .issue-du-combat :is(.banniere,.place){width:auto !important;align-self:stretch}
-  .issue-du-combat .banniere span{font-size:min(60px,10.5vw)}
+  .issue-du-combat .banniere span{font-size:min(60px,9.4vw)}
+  .scene-fixe:has(.issue-du-combat):not(:has(#jet)){padding-top:20vh}
   .issue-du-combat .places-empilees{width:100%;text-align:center}
   .issue-du-combat .places-empilees>div{padding-left:0 !important}
 }
