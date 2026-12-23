@@ -207,6 +207,18 @@ export function draineEtapes(get: () => Jeu, max = 200, poser?: PoseDe, choisir?
   return etapes;
 }
 
+/** Joue la cascade ouverte jusqu'au bout, le d100 de chaque risque de contagion posé à `de` ; rend les héros exposés à
+ *  `maladie`, dans l'ordre des Tests de Contraction ouverts. */
+export function exposesAuRisque(get: () => Jeu, maladie: string, de: number): string[] {
+  return draineEtapes(get, 200, (e) => (e.kind === 'risque-de-contagion' ? de : undefined))
+    .filter((e) => e.kind === 'contagion' && e.meta?.diseaseName === maladie)
+    .flatMap((e) => e.participants?.map((r) => r.id) ?? []);
+}
+
+/** Les expositions que la cascade ouverte tient encore à un d100 : qui, quelle maladie. */
+export const risquesDeContagion = (get: () => Jeu): [string, string][] => (get().pendingCascade?.participants ?? [])
+  .flatMap((e) => (e.kind === 'risque-de-contagion' ? [[e.meta!.expositionDue!.porteurId, e.meta!.expositionDue!.diseaseName] as [string, string]] : []));
+
 const LOCALISATIONS: ReadonlySet<string> = new Set(['localisationDuCoup', 'localisationDuCritiqueSansTouche']);
 
 /** Joue chaque tirage de nouvelle Localisation que la cascade présente, son dé posé à `de` ou lancé. LDB 18 l.53 */

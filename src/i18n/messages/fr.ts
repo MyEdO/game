@@ -3711,6 +3711,7 @@ export const fr = {
   'step.possessionLourde': 'Possession lourde',
   'step.marcheForcee': 'Marche forcée',
   'step.contagion': 'Contagion',
+  'step.risqueDeContagion': 'Risque d’exposition ({pourcent} %)',
   'step.abriDeFortune': 'Abri de fortune',
   'step.campement': 'Camp',
   'step.campementResistance': 'Nuit sans abri',
@@ -3824,6 +3825,9 @@ export const fr = {
   // voie que `engine/ops.ts` (`op.*`) et `engine/conditions.ts` (`cond.*`), aucun canal nouveau. ──
   'dz.persists': '{name} : {disease} persiste (+{days} jours).',
   'dz.endStep': 'Fin de « {disease} »',
+  'dz.deDIncubation': 'Incubation de « {disease} »',
+  'dz.deDeDuree': 'Durée de « {disease} »',
+  'dz.deDAllonge': 'Prolongation de « {disease} »',
   // Résidu de Résistance qui survit à l'infection et décroît de 1/jour (MSRC 16 l.138) — chip NOMMÉE
   // de la ligne de jet, qui porte la pénalité en clair (#1685).
   'dz.residualMod': 'Séquelle d’infection',

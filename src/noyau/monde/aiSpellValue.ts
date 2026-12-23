@@ -221,7 +221,7 @@ function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue): numb
  *  après une manœuvre sur soi gratuite ; `source` : l'entité qui joue `ops`, connue de la manœuvre. */
 export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const clone = structuredClone(c);
-  applyOps(clone, [...ops], { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, rng: makeRNG(GRAINE_DU_CLONE), source, catalogue: cat });
+  applyOps(clone, [...ops], { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, rng: makeRNG(GRAINE_DU_CLONE), source, catalogue: cat, onTempsDeMaladie: () => {} });
   return clone;
 }
 

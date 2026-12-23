@@ -1,3 +1,4 @@
+import { auxDes } from '../engine/maladie.testkit';
 /**
  * LA FICHE VIVANTE D'UN PNJ DE SCÈNE (#2333) : ce que la partie écrit sur lui se garde (`fichesDesPnj`) et se relit
  * partout où la partie le lit (`ficheDuPnjDeScene`) — prière, combat, taverne, temps, save.
@@ -359,7 +360,7 @@ describe('le registre et le temps', () => {
     monte();
     const hero = structuredClone(s().party[0]);
     applyOps(hero, [{ op: 'wounds', amount: 6, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: s().forgerUnId, rng: battleRng() });
-    resolveWoundsHeal(hero, 3, 1, true, battleRng(), 0, { test: { skill: { id: 'guerison' } }, bandages: false } as never);
+    resolveWoundsHeal(hero, 3, 1, true, auxDes(battleRng()), 0, { test: { skill: { id: 'guerison' } }, bandages: false } as never);
     banc.setState({ party: [hero] });
     expect(raisonDeModeDeSoin(s().party[0], 'blessures')).not.toBeNull();
     s().entrerDansLaScene(AILLEURS);

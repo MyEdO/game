@@ -44,6 +44,7 @@ import { MINUTES_PER_DAY, joursParSemaine, minutesParSemaine } from './clock';
 import {
   infectionsActives,
   contractDiseaseOnce,
+  type OuvreurDeTemps,
   exposerALaMaladie,
   aggravateDiseaseSymptom,
   attenuateDiseaseSymptom,
@@ -918,6 +919,9 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : OUVRE à la porte le Test que la règle
    *  `source` impose à `cible`. CRB 037 l.45 */
   onTestImpose?: (cible: Combatant, epreuve: FlowTestNode, source: EffectSource) => void;
+  /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : OUVRE à la porte le dé du temps d'une
+   *  maladie contractée ou prolongée ; sans lui, l'op `contractDisease` lève. LDB 20 l.10-14 */
+  onTempsDeMaladie?: OuvreurDeTemps;
   /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : la chute de `metres` compte-t-elle comme
    *  délibérée ? `true` : son Test est ouvert à la porte et la joue, l'op `fall` s'arrête là. CRB 021 l.109 */
   onChute?: (cible: Combatant, metres: number) => boolean;
@@ -1153,7 +1157,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onTestImpose', 'onChute', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onPoussee', 'onTeleportation', 'onChoixDeTrait', 'nomDIndividu', 'des'] as const;
+export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onTestImpose', 'onChute', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onPoussee', 'onTeleportation', 'onChoixDeTrait', 'nomDIndividu', 'des'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -2084,7 +2088,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'contractDisease': {
         // LDB 20 l.27 ; EDOC 08 l.92, l.122
-        absorber(contractDiseaseOnce(target, o.disease.id, rng, { ...(o.incubation ? { incubation: o.incubation } : {}), ...(o.contraction === false ? { contraction: false } : {}) }, cat));
+        absorber(contractDiseaseOnce(target, o.disease.id, garanti(ctx.onTempsDeMaladie, o.disease.id, 'ouvreur du temps de la maladie (`OpsCtx.onTempsDeMaladie`)'), { ...(o.incubation ? { incubation: o.incubation } : {}), ...(o.contraction === false ? { contraction: false } : {}) }, cat));
         break;
       }
       case 'kill': {

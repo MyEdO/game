@@ -591,6 +591,7 @@ import {
   diseaseDefs,
   epreuveDeContraction,
   sujetDeContraction,
+  tireSonEpreuve,
   type EpreuveDeMaladie,
   type PorteurDeMaladies,
 } from '../engine/disease';
@@ -973,8 +974,7 @@ import {
   bornerLaSequenceOuverte,
   oppositionDeLEtape,
   libererLesPnjsHeberges,
-  conduireLaSequenceSansSiege,
-  idDeLEtapeEnValidation,
+  ouvrirAuSlotLibre,
 } from './cascade';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { inversionDeTalent } from '../engine/reverseToken';
@@ -1040,6 +1040,15 @@ import {
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { appliquerAtoutOptionnel } from '../engine/atoutsOptionnels';
 import { ligneDeContraction } from './contraction';
+import {
+  avecLesTemps,
+  bandeDeContraction,
+  crochetDeMaladie,
+  etapesDesEpreuves,
+  ouvrirLesEpreuves,
+  porteurDeContraction,
+  type EpreuveATirer,
+} from './maladiesALaPorte';
 import { revealToStep } from './revealStep';
 import { ouvrirLeCritique, cloreLeCritique } from '../engine/suiviDesCritiques';
 import type { Cloture, PendingCascade } from './pendings';
@@ -2940,7 +2949,7 @@ function rechuteDuCritique(plaies: Map<HitLocation, number>, crit: CriticalResol
  *  `now` : horloge de jeu des effets d'horloge (#153). */
 function appliquerLesOpsDuCritique(
   cible: Combatant, ops: GameOp[], auteur: string | null,
-  contexte: Pick<OpsCtx, 'location' | 'now' | 'rng' | 'idNeuf' | 'catalogue' | 'onLacher' | 'critiqueId'>,
+  contexte: Pick<OpsCtx, 'location' | 'now' | 'rng' | 'idNeuf' | 'catalogue' | 'onLacher' | 'onTempsDeMaladie' | 'critiqueId'>,
   rechute = 0,
 ): Applique {
   const ctx: OpsCtx = {
@@ -2963,7 +2972,7 @@ function faitsSansDe(cible: Combatant, ops: GameOp[], ctx: Pick<OpsCtx, 'locatio
   for (let n = ops.length; n >= 0; n--) {
     const essai = structuredClone(cible);
     try {
-      const faits = faitsDe(sansReactionAuxEtats(() => appliquerLesOpsDuCritique(essai, ops.slice(0, n), null, { ...ctx, idNeuf: () => 'prevision', rng: SANS_DE }, rechute)));
+      const faits = faitsDe(sansReactionAuxEtats(() => appliquerLesOpsDuCritique(essai, ops.slice(0, n), null, { ...ctx, idNeuf: () => 'prevision', rng: SANS_DE, onTempsDeMaladie: () => {} }, rechute)));
       Object.assign(cible, essai);
       return { faits, borne: n < ops.length };
     } catch (e) {
@@ -3131,6 +3140,7 @@ export function applyCriticalToTarget(
     const avant = [...(target.activeEffects ?? [])];
     const immediats = differerLesPertes ? crit.ops.filter((op) => op.op !== 'wounds') : ordonnerLesOpsDuCritique(crit, jeu);
     const applique = appliquerLesOpsDuCritique(target, immediats, auteurId, {
+      ...crochetDeMaladie(get, set),
       idNeuf: get().forgerUnId, rng: battleRng(), now: get().gameTime, location: locationEffets, critiqueId, catalogue: cat, ...crochetDuSol(get, set),
     }, differerLesPertes ? 0 : rechute);
     lierLaRetenue(target, avant, { sequelles: (target.traumas ?? []).slice(portees).map((t) => t.uid) }, cat);
@@ -3887,7 +3897,7 @@ export function perdreDesBlessures(
 
 /** La Blessure critique qu'une règle impose à `porteur` hors d'un coup, sans Déviation, à une Localisation imposée ou
  *  tirée (une jambe, un membre, ou toute la table), son tableau modifié de sa `severite` ; la séquence qu'elle ouvre hors
- *  combat et qu'aucun siège ne tient se joue d'office (`conduireLaSequenceSansSiege`). CRB 037 l.45 ; DSLF 090 l.11,
+ *  combat et qu'aucun siège ne tient se joue d'office (`ouvrirAuSlotLibre`). CRB 037 l.45 ; DSLF 090 l.11,
  *  l.31 ; LDB 63 l.30 ; AA 12 l.57 */
 export function subirUneBlessureCritique(
   get: Get, set: SetFn, porteur: Combatant, { lieu, severite }: Extract<GameOp, { op: 'blessureCritique' }>, log: EntreeDuJournal[],
@@ -3898,9 +3908,7 @@ export function subirUneBlessureCritique(
     applyCritAndFinalize(get, set, porteur, lieu, 0, 'imposee', log, { severite }, undefined, instantaneAvantLeCoup(porteur));
     return;
   }
-  const ouvre = !get().battle && !get().pendingCascade && idDeLEtapeEnValidation() === null;
-  pousserLaNouvelleLocalisation(get, set, porteur, 'localisationDeCritique', severite === undefined ? undefined : { severite }, lieu === 'aleatoire' ? undefined : TABLES_DE_MEMBRE[lieu]);
-  if (ouvre) conduireLaSequenceSansSiege(get, set);
+  ouvrirAuSlotLibre(get, set, () => pousserLaNouvelleLocalisation(get, set, porteur, 'localisationDeCritique', severite === undefined ? undefined : { severite }, lieu === 'aleatoire' ? undefined : TABLES_DE_MEMBRE[lieu]));
 }
 
 /** Coup finalisé : Premier sang (#471), 0 PB → À Terre (LDB 18 l.15), puis levée des liens d'une cible hors
@@ -8831,7 +8839,7 @@ interface CombatEndDiseaseTest extends EpreuveDeMaladie { entry: ContractionEntr
  */
 function decideCombatEndHeroTests(
   c: Combatant, worstCorruption: import('../engine/corruption').ExposureLevel | null, jour: number, cat: Catalogue,
-): { diseases: CombatEndDiseaseTest[]; corruption: import('../engine/corruption').ExposureLevel | null } {
+): { diseases: CombatEndDiseaseTest[]; aTirer: EpreuveATirer[]; corruption: import('../engine/corruption').ExposureLevel | null } {
   const dm = regle('maladie-mode', cat) as string;
   const diseases: CombatEndDiseaseTest[] = [];
   // Infection Mineure post-critique (LDB 20 l.90) : Résistance Très Facile (+60) — sauf blessure PANSÉE
@@ -8848,29 +8856,37 @@ function decideCombatEndHeroTests(
   // maladie (`epreuveDeContraction`), décalée des crans de l'exposition (Contagieux, EDO App.2
   // l.228-230 : « 2 niveaux plus difficile » → shift −2 ; « incubation “Instantanée” » → `instant`).
   // 'off' : aucune contraction.
-  if (!c.dead) diseases.push(...contagionsDues(c, c.diseaseExposure ?? [], jour, battleRng(), cat));
+  const { tests, aTirer } = c.dead ? { tests: [], aTirer: [] } : contagionsDues(c, c.diseaseExposure ?? [], jour, cat);
+  diseases.push(...tests);
   c.diseaseExposure = undefined;
-  return { diseases, corruption: !c.dead && recoitLaCorruption(c, cat) ? worstCorruption : null };
+  return { diseases, aTirer, corruption: !c.dead && recoitLaCorruption(c, cat) ? worstCorruption : null };
 }
 
 /** Les Tests de Contraction que doivent les `expositions` du `porteur` (op `exposeDisease`) le jour `jour` :
- *  l'épreuve de la maladie (`epreuveDeContraction`), sa Difficulté décalée des crans de l'exposition. LDB 20 l.25/51 ;
- *  EDO App.2 l.228-230 ; CRB 039 l.29 ; Lustria 79 l.111-126 */
-export function contagionsDues(porteur: PorteurDeMaladies, expositions: readonly DiseaseExposure[], jour: number, rng: RNG, cat: Catalogue): CombatEndDiseaseTest[] {
-  if (regle('maladie-mode', cat) === 'off') return [];
-  return expositions.flatMap((exp) => {
-    const def = diseaseDefs(cat)[exp.disease];
-    if (!def || !expositionDue(porteur, def.id, jour, cat)) return [];
-    const { sujet, difficulty } = epreuveDeContraction(def.id, rng, cat);
-    return [{
-      entry: 'contagion' as const,
+ *  l'épreuve de la maladie (`epreuveDeContraction`), sa Difficulté décalée des crans de l'exposition ; ou l'épreuve
+ *  qu'elle tire d'abord (`aTirer`). LDB 20 l.25/51 ; EDO App.2 l.228-230 ; CRB 039 l.29 ; Lustria 79 l.111-126 */
+export function contagionsDues(porteur: PorteurDeMaladies, expositions: readonly DiseaseExposure[], jour: number, cat: Catalogue): { tests: CombatEndDiseaseTest[]; aTirer: EpreuveATirer[] } {
+  const tests: CombatEndDiseaseTest[] = [];
+  const aTirer: EpreuveATirer[] = [];
+  if (regle('maladie-mode', cat) === 'off') return { tests, aTirer };
+  for (const { disease, difficultyShift: crans = 0, instant } of expositions) {
+    const def = diseaseDefs(cat)[disease];
+    if (!def || !expositionDue(porteur, def.id, jour, cat)) continue;
+    if (tireSonEpreuve(def.id, cat)) {
+      aTirer.push({ maladieId: def.id, crans, ...(instant ? { instant: true } : {}) });
+      continue;
+    }
+    const { sujet, difficulty } = epreuveDeContraction(def.id, cat);
+    tests.push({
+      entry: 'contagion',
       disease: def.id,
       sujet,
-      difficulty: easeDifficulty(difficulty, exp.difficultyShift ?? 0),
+      difficulty: easeDifficulty(difficulty, crans),
       label: stepPrecision(tr('step.contagion'), refLabel('maladies', { id: def.id }, undefined, cat)),
-      ...(exp.instant ? { instant: true } : {}),
-    }];
-  });
+      ...(instant ? { instant: true } : {}),
+    });
+  }
+  return { tests, aTirer };
 }
 
 /** HORS COMBAT, les expositions des porteurs `ids` (`porteurParId` : héros, réserve, bête qui suit le groupe ; op
@@ -8883,8 +8899,12 @@ export function ouvrirLesContagions(get: Get, set: SetFn, ids: readonly string[]
   });
   if (!exposes.length) return;
   const bandes = new Map<string, { test: CombatEndDiseaseTest; porteurs: Combatant[] }>();
+  const epreuves: { id: string; aTirer: EpreuveATirer[] }[] = [];
   for (const h of exposes) {
-    for (const d of h.dead ? [] : contagionsDues(h, h.diseaseExposure ?? [], dayIndex(get().gameTime), battleRng(), get().catalogue)) {
+    if (h.dead) continue;
+    const { tests, aTirer } = contagionsDues(h, h.diseaseExposure ?? [], dayIndex(get().gameTime), get().catalogue);
+    epreuves.push({ id: h.id, aTirer });
+    for (const d of tests) {
       const cle = `${d.disease}|${JSON.stringify(d.sujet)}|${d.difficulty}|${d.instant ? 'instant' : ''}`;
       const bande = bandes.get(cle) ?? { test: d, porteurs: [] };
       bande.porteurs.push(h);
@@ -8896,6 +8916,7 @@ export function ouvrirLesContagions(get: Get, set: SetFn, ids: readonly string[]
   for (const { test, porteurs } of bandes.values()) {
     ouvrirLaBandeDeContraction(get, set, porteurs, test, test.label);
   }
+  for (const { id, aTirer } of epreuves) ouvrirLesEpreuves(get, set, id, aTirer);
 }
 
 /** Pire Degré d'EXPOSITION à la Corruption que portent les non-héros parmi les `combattants` de la rencontre, quel que
@@ -9011,6 +9032,7 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
       }, get().catalogue);
       pousseSi(monos, step);
     }
+    steps.push(...etapesDesEpreuves(c.id, decided.aTirer, steps.length, get().catalogue));
     if (decided.corruption && corr) {
       const { test } = testDExposition('physique', undefined, get().catalogue);
       const step = monoStep({
@@ -9109,14 +9131,10 @@ function ouvrirLaBandeDeContraction(
   get: Get, set: SetFn, porteurs: readonly Combatant[], test: Pick<CombatEndDiseaseTest, 'entry' | 'disease' | 'sujet' | 'difficulty' | 'instant'>, title: string,
 ): void {
   const { entry, disease, sujet, difficulty, instant } = test;
-  openBand(get, set, {
-    id: `infection-${porteurs.map((p) => p.id).join('-')}-${entry}-${disease}`, kind: 'maladieDeFinDeCombat', icon: 'medical/infection',
-    label: dataLabel(title), menace: 'maladie', meta: { entry, disease, ...(instant ? { instant: true } : {}) },
-    stake: combatStakeRef('combat-fin-maladie', { entryId: disease }, get().catalogue),
-    difficulty,
-    porteurs: porteurs.map((p) => ({ actor: p, ligne: ligneDeContraction(p, disease, get().catalogue, sujet), menace: 'maladie' })),
-    title, purpose: 'test',
-  });
+  const { catalogue: cat } = get();
+  const bande = bandeDeContraction(`infection-${porteurs.map((p) => p.id).join('-')}-${entry}-${disease}`, 'maladieDeFinDeCombat', dataLabel(title),
+    { entry, disease, difficulty, instant }, porteurs.map((p) => porteurDeContraction(p, disease, sujet, cat)), cat);
+  openBand(get, set, { ...bande, title, purpose: 'test' });
 }
 
 /**
@@ -12274,10 +12292,10 @@ export const TABLES = {
     /** Conséquence d'une RANGÉE de bande `maladieDeFinDeCombat` (LDB 18/20) : Test de Contraction RÉSOLU →
      *  échec = contracte la maladie (`applyContraction`). La maladie et l'incubation « Instantanée »
      *  (Contagieux) sont lues dans la charge de rangée, la bande portant l'entrée de règle commune. */
-    maladieDeFinDeCombat: bandeDeFinDeCombat((get, _set, _band, row, hero, meta) => {
+    maladieDeFinDeCombat: bandeDeFinDeCombat((get, set, _band, row, hero, meta) => {
       const disease = typeof meta.disease === 'string' ? meta.disease : undefined;
       if (!disease) return [];
-      return applyContraction(hero, disease, row.result!.success, battleRng(), dayIndex(get().gameTime), meta.instant === true ? { instant: true } : undefined, get().catalogue);
+      return avecLesTemps(get, set, (ouvrir) => applyContraction(hero, disease, row.result!.success, ouvrir, dayIndex(get().gameTime), meta.instant === true ? { instant: true } : undefined, get().catalogue));
     }),
     /** Conséquence d'une RANGÉE de bande `corruptionDeFinDeCombat` (LDB 19) : Test `influences-corruptrices` RÉSOLU →
      *  `corruptionGain` selon le Degré et le DR, puis `gainCorruption` (seuil/mutation via sa propre

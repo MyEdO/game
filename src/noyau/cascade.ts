@@ -1708,6 +1708,14 @@ export function conduireLaSequenceSansSiege(get: Get, set: Set): void {
   reprendreLePilote(get, set, { ...p, piloteImmediat: { arret: 'tenues' } });
 }
 
+/** Pousse des étapes par `pousser` ; la séquence qu'elles OUVRENT, hors combat et hors de toute application, et qu'aucun
+ *  siège ne tient se joue d'office (`conduireLaSequenceSansSiege`). MyEdO/game#6612 */
+export function ouvrirAuSlotLibre(get: Get, set: Set, pousser: () => void): void {
+  const ouvre = !get().battle && !get().pendingCascade && idDeLEtapeEnValidation() === null;
+  pousser();
+  if (ouvre) conduireLaSequenceSansSiege(get, set);
+}
+
 /** LA REPRISE PARTAGÉE de la pile (#942 L1, #4006) : hors combat et slot libre, la tête de `suspendedCascades`
  *  revient (`resumeSuspendedCascade`), puis les PNJ hébergés que plus rien ne porte sortent (`libererLesPnjsHeberges`). Une
  *  séquence parquée par `lancerLeCombat` reste au teardown du combat (`sortiesDIssueDeCombat`), celle que l'infirmerie

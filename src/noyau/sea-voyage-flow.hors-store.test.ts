@@ -1,3 +1,4 @@
+import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import {
@@ -371,8 +372,7 @@ describe('Contagion de proximité en mer (LDB 20 l.206 ; MDG 14 l.208)', () => {
   it('la journée détaillée expose les PJ à l’équipage jusqu’au crépuscule avant la halte', () => {
     const debut = get().gameTime + 30;
     const minutes = minutesUntilNext(debut, duskMinute());
-    const rng = makeRNG(3);
-    const verole = contractDisease('verole-urticante', rng, { incubation: 0, duration: 5 })!;
+    const verole = contractDisease('verole-urticante', { incubation: 0, duration: 5 })!;
     set({ gameTime: debut, vessel: { ...get().vessel!, porteurDeLEquipage: { diseases: [verole] } } });
     const pjs = get().party.map((h) => h.id).sort();
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
@@ -387,7 +387,7 @@ describe('Contagion de proximité en mer (LDB 20 l.206 ; MDG 14 l.208)', () => {
 
   it('l’équipage contracte au début des 24 h du dernier jour détaillé et sort d’incubation à quai', () => {
     const debut = get().gameTime;
-    const verole = contractDisease('verole-urticante', makeRNG(3), { incubation: 0, duration: 5 })!;
+    const verole = contractDisease('verole-urticante', { incubation: 0, duration: 5 })!;
     const [source, ...compagnons] = get().party;
     const party = [{ ...source, diseases: [verole] }, ...compagnons.map((pj) => ({ ...pj, maladiesSurvecues: [verole.id] }))];
     set({ party, worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], km: 1 }] } });
@@ -2767,7 +2767,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
 
     it('jour par jour, un départ de nuit ne joue pas l’entretien en route : la halte le joue, soins du soignant compris (LDB 09 ; #4453)', () => {
       const [malade, soignant, ...autres] = get().party;
-      const maladie = contractDisease('pneumonie', makeRNG(3), { incubation: 0, duration: 40 })!;
+      const maladie = contractDisease('pneumonie', { incubation: 0, duration: 40 })!;
       const reste = maladie.minutesLeft;
       set({
         gameTime: 22 * 60,
@@ -2877,11 +2877,11 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
 
   it.each([0, 23])('rapide interrompu : les 121 min contagieuses commencent à H+%i, après l’abordage', (heuresAvantSymptomes) => {
     const rng = makeRNG(3);
-    const verole = contractDisease('verole-urticante', rng, heuresAvantSymptomes === 0
+    const verole = maladieAuxDes('verole-urticante', rng, heuresAvantSymptomes === 0
       ? { incubation: 0, duration: 1 }
       : { incubation: 1, duration: 121 / MINUTES_PER_DAY })!;
     const equipage = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros' as const, diseases: [verole] };
-    avancerLesMaladies(equipage, MINUTES_PER_DAY - (heuresAvantSymptomes * 60 || 121), rng);
+    avancerLesMaladies(equipage, MINUTES_PER_DAY - (heuresAvantSymptomes * 60 || 121), auxDes(rng));
     set({
       // Personne ne soigne à bord : LDB 09 l.265.
       party: get().party.map((h) => ({ ...h, skills: (h.skills ?? []).filter((s) => s.id !== 'guerison') })),
@@ -3456,7 +3456,7 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     get().jetLancer('cascadeEnBande', WORLD_STEP_OWNER);
     get().jetValider('cascade');
     expect(scorbutDeLEquipage(), 'd100 41 contre 40 : échec').toEqual(['scorbut']);
-    expect(get().pendingCascade, 'la bande validée, la séquence des maladies se clôt').toBeNull();
+    expect(draineEtapes(get).map((e) => [e.kind, e.worldOwner]), 'la Durée se tire, puis la séquence des maladies se clôt').toEqual([['temps-de-maladie', true]]);
     expect(get().pendingRest, 'la journée avance jusqu’à la halte').toBeTruthy();
   });
 
@@ -3474,7 +3474,7 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
 
   it('Scorbut d’un Personnage : sa Durée ne décompte, soins compris, qu’au jour où il mange du frais, le repas écrit avant le pas de maladie (MDG 14 l.232)', () => {
     const [aLAuberge, enMer, soignant] = get().party;
-    for (const h of [aLAuberge, enMer]) h.diseases = [contractDisease('scorbut', makeRNG(2))!];
+    for (const h of [aLAuberge, enMer]) h.diseases = [maladieAuxDes('scorbut', makeRNG(2))!];
     soignant.skills = [...(soignant.skills ?? []).filter((s) => s.id !== 'guerison'), { id: 'guerison', advances: 10, characteristic: 'intelligence' }];
     const avant = aLAuberge.diseases![0].minutesLeft;
     feedFromMeal(aLAuberge);
@@ -3867,7 +3867,7 @@ describe('Tonneau d\'eau contaminé — #460 (MDG 14 l.209, `vessel.waterLitres`
     continueSeaDayAfterCascade(get, set);
   }
   const bandeDuTonneau = (kind: GenreDeCascade) => get().pendingCascade!.participants.find((s) => s.kind === kind)!;
-  const actif = (id: string) => contractDisease(id, makeRNG(1), { incubation: 0 })!;
+  const actif = (id: string) => maladieAuxDes(id, makeRNG(1), { incubation: 0 })!;
 
   /** Joue la rangée `pid` au verbe, d100 imposé, puis valide la bande. */
   function jouerLaRangee(pid: string, de: number): void {
@@ -5596,7 +5596,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     monterLeJour(1, 'jourParJour', { forcedEventId: id }, 99);
     const debut = get().gameTime + 30;
     const duree = minutesUntilNext(debut, duskMinute());
-    const maladie = contractDisease(contagieuse, makeRNG(3), { incubation: 0, duration: 5 }, get().catalogue)!;
+    const maladie = contractDisease(contagieuse, { incubation: 0, duration: 5 }, get().catalogue)!;
     const [pretre, ...compagnons] = get().party;
     set({
       gameTime: debut,
@@ -5796,31 +5796,27 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     const porteurs = () => get().party.filter((h) => (h.diseases ?? []).some((d) => d.id === MALADIE));
     const titreDeMaladie = t('eff.titreDeMaladie', { disease: 'Blessure Purulente' });
 
-    it('[inflictDisease, exposureNight] : la maladie et le Test passent avant le jour, qui se dénoue une fois', () => {
+    it('[inflictDisease, exposureNight] : la maladie, son dé, puis le Test passent avant le jour, qui se dénoue une fois', () => {
       set({ worldMap: perilMap([{ type: 'inflictDisease', disease: MALADIE }, { type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }]) } as never);
       traverser();
       expect(porteurs(), 'prémisse : la maladie est contractée').toHaveLength(1);
-      expect(get().pendingCascade?.purpose, 'prémisse : l’exposition ouvre son Test').toBe('test');
-      expect(pile(), 'le jour au fond, la révélation de la maladie dessus').toEqual(['travelDay', 'affichage']);
-      expect(get().suspendedCascades[1]!.title).toBe(titreDeMaladie);
+      expect(get().pendingCascade?.title, 'la révélation de la maladie tient le slot').toBe(titreDeMaladie);
+      expect(pile(), 'le jour attend sous elle').toEqual(['travelDay']);
       expect(get().suspendedCascades[0]!.cursor, 'le jour parqué juste après son péril').toBe(1);
-      expect(jusquAuSlotLibre().vues, 'le Test, puis la révélation ; le jour reprend sans fenêtre').toEqual(['test', 'affichage']);
+      expect(jusquAuSlotLibre().vues, 'la révélation, puis le Test ; le jour reprend sans fenêtre').toEqual(['affichage', 'test']);
       uneJourneeComptee('commande');
       expect(desDuPeril('Fièvre'), 'le péril joué une fois').toBe(1);
     });
 
-    it('[inflictDisease, transition] : la révélation se montre dans la scène d’arrivée, puis le jour tronqué se dénoue une fois, voyage interrompu', () => {
+    it('[inflictDisease, transition] : la révélation se montre avant la transition, puis le jour tronqué se dénoue une fois, voyage interrompu', () => {
       const scene = (id: string) => { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = id; return s; };
       const vessel = get().vessel;
       get().chargerLeProjet({ scenes: [scene('port-a'), scene('port-b'), scene('ilot')], entryId: 'port-a', worldMap: perilMap([{ type: 'inflictDisease', disease: MALADIE }, { type: 'transition', scene: { id: 'ilot' } }]), projet: null });
       set({ vessel } as never); // lancerLaScene remet le vessel de campagne — repose-le
       traverser();
-      expect(get().scene!.id, 'prémisse : la transition mène à la scène d’arrivée').toBe('ilot');
-      expect(get().travelPlan!.interrupted, 'prémisse : le voyage est interrompu').toBe(true);
-      expect(get().pendingCascade?.title, 'la révélation tient le slot dans la scène d’arrivée').toBe(titreDeMaladie);
+      expect(get().scene!.id, 'la transition attend le dé de la maladie').toBe('port-a');
+      expect(get().pendingCascade?.title, 'la révélation tient le slot').toBe(titreDeMaladie);
       expect(pile(), 'le jour attend sous elle').toEqual(['travelDay']);
-      const jour = get().suspendedCascades[0]!;
-      expect(jour.cursor, 'le jour tronqué après son péril').toBe(jour.participants.length);
       expect(get().travelPlan!.sea!.daysAtSea, 'aucune journée comptée avant la révélation').toBe(0);
       jusquAuSlotLibre();
       uneJourneeComptee('commande');
@@ -6028,21 +6024,20 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       laCarteSeMontreUneFois(geste);
     });
 
-    it('[inflictDisease, transition], par « Suivant » : la carte se montre dans la scène d’arrivée, une fois, puis le jour tronqué se dénoue une fois', () => {
+    it('[inflictDisease, transition], par « Suivant » : la carte se montre avant la transition, une fois, puis le jour tronqué se dénoue une fois', () => {
       jourAuSlot([{ type: 'inflictDisease', disease: MALADIE }, { type: 'transition', scene: { id: 'ilot' } }]);
       unPas();
-      expect(get().scene!.id, 'prémisse : la transition mène à la scène d’arrivée').toBe('ilot');
-      expect(get().travelPlan?.interrupted, 'prémisse : le plan est interrompu').toBe(true);
+      expect(get().scene!.id, 'la transition attend le dé de la maladie').toBe('port-a');
       const carte = get().pendingCascade;
-      expect([carte?.purpose, carte?.title, carte?.cursor], 'la carte de maladie est au curseur du slot, dans la scène d’arrivée').toEqual(['affichage', titreDeMaladie, 0]);
-      const jour = get().suspendedCascades.map((c) => [c.purpose, c.cursor === c.participants.length]);
-      expect(jour, 'le jour tronqué attend en pile, fini').toEqual([['travelDay', true]]);
+      expect([carte?.purpose, carte?.title, carte?.cursor], 'la carte de maladie est au curseur du slot').toEqual(['affichage', titreDeMaladie, 0]);
+      expect(get().suspendedCascades.map((c) => [c.purpose, c.participants[c.cursor]?.kind]), 'le jour attend en pile, sur le dé').toEqual([['travelDay', 'temps-de-maladie']]);
       expect(get().travelPlan!.sea!.daysAtSea, 'aucune journée comptée sous la carte').toBe(0);
       unPas();
       expect(cartesVivantes(), 'la carte fermée ne revient pas').toEqual([]);
       jusquAuSlotLibre();
       uneJourneeComptee('transition');
       expect(get().scene!.id).toBe('ilot');
+      expect(get().travelPlan!.interrupted, 'le voyage est interrompu').toBe(true);
     });
 
     it('la bande du coup à l’équipage émise sous le jour tenu au slot rejoint le jour, elle n’ouvre pas sa séquence', () => {

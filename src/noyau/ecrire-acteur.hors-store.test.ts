@@ -4,7 +4,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { applyEffects, nePeutPasDifferer } from './combatEffects';
+import { applyEffects, jouerFlowEntier } from './combatEffects';
 import { finalizeBattle } from './combatFlow';
 import { ecrireActeur, inBattleId } from './monde/combatants';
 import { seedBattleRng } from './battleRng';
@@ -38,7 +38,7 @@ function entrerEnCombat(): void {
   banc.getState().lancerLeCombat('enc-mutants', undefined, { noSurprise: true });
 }
 
-const jouer = (e: Effect) => nePeutPasDifferer(applyEffects(() => banc.getState(), banc.setState, [e]), 'ecrire-acteur.hors-store.test');
+const jouer = (e: Effect) => jouerFlowEntier(applyEffects(() => banc.getState(), banc.setState, [e]));
 const auGroupe = (id: string) => banc.getState().party.find((h) => h.id === id)!;
 const auCombat = (id: string) => inBattleId(banc.getState().battle, id)!;
 

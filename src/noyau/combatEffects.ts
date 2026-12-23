@@ -123,17 +123,18 @@ import {
 } from './shipCrew';
 import { harvestProfileFor, harvestSizeOf, harvestYield, testsDeRecolte } from '../engine/harvest';
 import { applySummon } from './summonFlow';
+import { avecLesTemps, bandeDeContraction, ouvrirLesEpreuves } from './maladiesALaPorte';
 import { contractDiseaseOnce, exposerALaMaladie, applyContraction, expositionSansObjet } from '../engine/disease';
 import { HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import { ouvrirLeMedecin, refusDeSoins } from './medicFlow';
 import { pratiqueLActe, refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
 import {
-  contagionsDues,
   crochetDePoussee,
   crochetDeTeleportation,
   crochetDeZone,
   crochetsDInvocation,
   ouvrirLeNombreDAttaquesSubies,
+  contagionsDues,
   ouvrirLesContagions,
   refusDuLancer,
 } from './combatFlow';
@@ -250,7 +251,7 @@ import {
   idDeLEtapeEnValidation,
   libererLesPnjsHeberges,
   accueilDuMonde,
-  conduireLaSequenceSansSiege,
+  ouvrirAuSlotLibre,
   oppositionDeLEtape,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
@@ -383,7 +384,7 @@ export const revealPurpose = (site: PendingCascade['purpose'], own: boolean) => 
  *  (`sequenceDuPiloteAContexteHorsCombat`, #4075), la révélation ouvre aussi la sienne : le pilote repris
  *  franchirait l'affichage sans fenêtre, alors qu'il la montre quand il joue l'étape lui-même (slot libre).
  *  Hors combat et hors de toute application, la séquence que la révélation OUVRE et qu'aucun siège ne tient se joue
- *  d'office (`conduireLaSequenceSansSiege`, MyEdO/game#6612). ÉMETTEUR UNIQUE de toute révélation. */
+ *  d'office (`ouvrirAuSlotLibre`, MyEdO/game#6612). ÉMETTEUR UNIQUE de toute révélation. */
 export function pushReveal(
   get: Get,
   set: SetFn,
@@ -391,10 +392,8 @@ export function pushReveal(
   opts?: { table?: CascadeTableDone; purpose?: PendingCascade['purpose']; own?: boolean; faits?: FaitApplique[] },
 ): void {
   const site = opts?.purpose ?? 'affichage';
-  const ouvre = !get().battle && !get().pendingCascade && idDeLEtapeEnValidation() === null;
-  pushStep(set, (index) => revealToStep(entry, index, { table: opts?.table, faits: opts?.faits }),
-    (s) => (sequenceDuPiloteAContexteHorsCombat(s) ? site : revealPurpose(site, !!opts?.own)(s)));
-  if (ouvre) conduireLaSequenceSansSiege(get, set);
+  ouvrirAuSlotLibre(get, set, () => pushStep(set, (index) => revealToStep(entry, index, { table: opts?.table, faits: opts?.faits }),
+    (s) => (sequenceDuPiloteAContexteHorsCombat(s) ? site : revealPurpose(site, !!opts?.own)(s))));
 }
 
 /** Vide la file d'entrées de journal différées (`pendingLogQueue`) → événements de combat. SOURCE
@@ -1506,8 +1505,10 @@ function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: EffectOp
     if (o.op !== 'exposeDisease' && o.op !== 'contractDisease') { ecartees++; continue; }
     if (env.get().battle) throw new Error(t('eff.maladieDeLEquipageEnCombat'));
     if (o.op === 'exposeDisease') { expositions = exposerALaMaladie(expositions, o); continue; }
-    contractDiseaseOnce(equipage.porteur, o.disease.id, ctx.rng, undefined, env.get().catalogue).forEach((l) => env.get().ecrireAuJournal(l));
-    equipage.ecrire();
+    avecLesTemps(env.get, env.set, (ouvrir) => {
+      contractDiseaseOnce(equipage.porteur, o.disease.id, ouvrir, undefined, env.get().catalogue).forEach((l) => env.get().ecrireAuJournal(l));
+      equipage.ecrire();
+    });
   }
   if (ecartees) env.get().ecrireAuJournal(entreeDeSansObjet(dataLabel(e.label ?? env.label, t('eff.titreDeFlux')), { motif: 'marinSansFiche' }));
   exposerLEquipage(env.get, env.set, equipage, expositions);
@@ -1516,16 +1517,12 @@ function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: EffectOp
 /** Les `expositions` de l'équipage collectif `equipage` ouvrent chacune sa bande de Contraction. LDB 20 l.25/51 ; MDG 15 l.161 */
 function exposerLEquipage(get: Get, set: SetFn, equipage: PorteurABord, expositions: readonly DiseaseExposure[]): void {
   const cat = get().catalogue;
-  for (const d of contagionsDues(equipage.porteur, expositions, dayIndex(get().gameTime), battleRng(), cat)) {
-    openBand(get, set, {
-      id: `${MALADIE_DE_L_EQUIPAGE}-${d.disease}`, kind: MALADIE_DE_L_EQUIPAGE, icon: 'medical/infection',
-      label: d.label, menace: 'maladie', meta: { disease: d.disease, ...(d.instant ? { instant: true } : {}) },
-      stake: combatStakeRef('combat-fin-maladie', { entryId: d.disease }, cat),
-      difficulty: d.difficulty,
-      porteurs: [equipage.contraction(d.disease, d.sujet)],
-      title: d.label, purpose: 'test',
-    });
+  const { tests, aTirer } = contagionsDues(equipage.porteur, expositions, dayIndex(get().gameTime), cat);
+  for (const d of tests) {
+    const bande = bandeDeContraction(`${MALADIE_DE_L_EQUIPAGE}-${d.disease}`, MALADIE_DE_L_EQUIPAGE, d.label, { ...d, entry: undefined }, [equipage.contraction(d.disease, d.sujet)], cat);
+    openBand(get, set, { ...bande, title: d.label, purpose: 'test' });
   }
+  ouvrirLesEpreuves(get, set, equipage.id, aTirer);
 }
 
 /** Le `membre` de l'équipage à son `poste` sort de la série d'attaques subies : mort, ou en condition de mort
@@ -3047,14 +3044,16 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (!cible) return;
       const { catalogue } = env.get();
       const contractee = { ...cible };
-      const applique = applyContraction(contractee, e.disease, false, battleRng(), dayIndex(env.get().gameTime), undefined, catalogue);
-      if (!applique.length) return;
-      const dz = garanti(contractee.diseases?.find((d) => d.id === e.disease), e.disease, 'maladie contractée');
-      env.mutateHero(cible.id, (h) => ({ ...h, diseases: [...(h.diseases ?? []), structuredClone(dz)] }));
-      for (const l of applique) env.get().ecrireAuJournal(l);
-      // VISIBLE (le journal seul ne suffit pas) : effet d'AUTEUR → révélation témoin.
-      const disease = refLabel('maladies', { id: e.disease }, undefined, catalogue);
-      env.pushReveal({ kind: 'effet', title: t('eff.titreDeMaladie', { disease }), lines: applique, subjectId: cible.id });
+      avecLesTemps(env.get, env.set, (ouvrir) => {
+        const applique = applyContraction(contractee, e.disease, false, ouvrir, dayIndex(env.get().gameTime), undefined, catalogue);
+        if (!applique.length) return;
+        const dz = garanti(contractee.diseases?.find((d) => d.id === e.disease), e.disease, 'maladie contractée');
+        env.mutateHero(cible.id, (h) => ({ ...h, diseases: [...(h.diseases ?? []), structuredClone(dz)] }));
+        for (const l of applique) env.get().ecrireAuJournal(l);
+        // VISIBLE (le journal seul ne suffit pas) : effet d'AUTEUR → révélation témoin.
+        const disease = refLabel('maladies', { id: e.disease }, undefined, catalogue);
+        env.pushReveal({ kind: 'effet', title: t('eff.titreDeMaladie', { disease }), lines: applique, subjectId: cible.id });
+      });
     },
   },
   inflictHunger: {
@@ -3621,14 +3620,14 @@ function openWaterExposure(get: Get, set: SetFn, heroes: readonly Combatant[], e
 }
 
 // MSRC 16 l.49/53-63
-const appliquerLExpositionHydrique: CascadeApplier = (get, _set, step, hero) => {
+const appliquerLExpositionHydrique: CascadeApplier = (get, set, step, hero) => {
   if (!hero || !step.result) return;
   if (step.result.success) return { applique: [] };
   const cat = get().catalogue;
   const draw = drawWaterDisease(Math.max(0, -step.result.sl), isWounded(hero), battleRng(), cat);
   const jour = dayIndex(get().gameTime);
   const sans = expositionSansObjet(hero, draw.disease, jour, cat);
-  return { applique: sans ? [entreeDeSansObjet(nomDe(hero), sans)] : applyContraction(hero, draw.disease, false, battleRng(), jour, undefined, cat) };
+  return { applique: sans ? [entreeDeSansObjet(nomDe(hero), sans)] : avecLesTemps(get, set, (ouvrir) => applyContraction(hero, draw.disease, false, ouvrir, jour, undefined, cat)) };
 };
 
 /**
@@ -3997,7 +3996,7 @@ export const TABLES = {
     },
     /** Contraction de l'équipage collectif (`appliquerALEquipage`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 15 l.161 */
     [MALADIE_DE_L_EQUIPAGE]: (get, set, step) => ({
-      applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, String(step.meta?.disease ?? ''), dayIndex(get().gameTime), battleRng(), { instant: !!step.meta?.instant })),
+      applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, String(step.meta?.disease ?? ''), dayIndex(get().gameTime), { instant: !!step.meta?.instant })),
     }),
     /** Le choix de la récolte : une dose de l'herbe choisie (`giveTrapping`), puis le choix du reste ; « Terminer » perd
      *  le DR qui reste. MSRC 04 l.63 */

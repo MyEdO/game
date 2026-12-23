@@ -1411,7 +1411,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
     imposerLesD100(100);
     feuilleAuHasard([{ op: 'contractDisease', disease: { id: 'fievre-du-rongeur' } }]);
     expect(maladiesDeLEquipage()).toEqual(['fievre-du-rongeur']);
-    expect(get().pendingCascade).toBeNull();
+    expect(get().pendingCascade!.participants.map((e) => [e.kind, e.worldOwner]), 'son incubation se tire, sans Test').toEqual([['temps-de-maladie', true]]);
   });
 
   it('`maladie-mode` désactivée : l’équipage tiré n’est pas exposé (LDB 20 l.35)', () => {

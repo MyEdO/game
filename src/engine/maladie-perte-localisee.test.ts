@@ -1,3 +1,4 @@
+import { auxDes } from './maladie.testkit';
 /** La Localisation d'une maladie et la perte qu'elle déclare. MSRC 16 l.140 ; LDB 20 l.176 ; CRB 039 l.179-181 ; Lustria 79 l.105 */
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
@@ -63,11 +64,11 @@ const cat = catalogueDeTest({
   ],
 });
 
-const malade = (mid: string) => combattantDeTest({ id: 'm', diseases: [contractDisease(mid, desEnSuite([]), { incubation: 0, duration: 10 }, cat)!] });
+const malade = (mid: string) => combattantDeTest({ id: 'm', diseases: [contractDisease(mid, { incubation: 0, duration: 10 }, cat)!] });
 /** Les specs remises à la porte par une journée d'entretien de `c`, BE 2. */
 function journee(c: ReturnType<typeof malade>) {
   const { specs, defer } = porteEntretien();
-  tickDisease(c, MINUTES_PER_DAY, desEnSuite([]), defer, 2, undefined, cat);
+  tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, 2, undefined, cat);
   return specs;
 }
 const symptomesDe = (c: ReturnType<typeof malade>) => c.diseases![0].symptoms.map((s) => [s.symptomId, !!s.deLaLocalisation]);
@@ -167,7 +168,7 @@ describe('la Toxine survit à la guérison jusqu’à la perte (LDB 20 l.176)', 
 
   it('recontractée après sa séquelle, la maladie compte ses échecs de perte à sa nouvelle instance', () => {
     const c = sequelleA('jambeD');
-    c.diseases!.push(contractDisease(gangrene, desEnSuite([]), { incubation: 0, duration: 10 }, cat)!);
+    c.diseases!.push(contractDisease(gangrene, { incubation: 0, duration: 10 }, cat)!);
     journee(c);
     localiserLaMaladie(c, gangrene, 'brasD', cat);
     const issues = [1, 2, 3].map(() => compterLaPerteLocalisee(c, gangrene, false, 2, cat));

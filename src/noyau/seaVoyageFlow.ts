@@ -33,6 +33,7 @@ import { journaliser } from './combatLog';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import { battleRng } from './battleRng';
+import { avecLesTemps } from './maladiesALaPorte';
 import { activitiesFor } from '../engine/activities';
 import { chargeDuNavireDeCampagne, faitsDeCargaison, nomDuNavire } from './carriers';
 import { estLeNavireDeCampagne, estUneCoqueNavale, lierLaCoqueDeCampagne, uidDeCampagnePourLaCoque } from './monde/coqueDeCampagne';
@@ -40,7 +41,7 @@ import { ouvrirLeRepos } from './restFlow';
 import { preparerLEntretienQuotidien } from './horloge';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { calculerLePasDExposition } from './expositionAMaladie';
-import { bandesDeContagion } from './contagion';
+import { etapesDeContagion } from './contagion';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import {
   caleSecheDuLieu,
@@ -1666,7 +1667,7 @@ export function continuerLeTempsEnMer(get: Get, set: Set, doneSteps?: CascadeSte
       const maximum = bornerParLeCycleDeLEquipage(porteurs, debut, Math.min(restantes, avantEntretien, avantEcheance, avantScorbut), catalogue);
       const pas = calculerLePasDExposition(get, set, maximum, [exposes]);
       fin = debut + pas.minutes;
-      const steps = bandesDeContagion(get, set, pas.tests);
+      const steps = etapesDeContagion(get, set, pas.tests);
       if (steps.length) {
         patchSea(get, set, { tempsEnMer: { ...temps, finDuPas: fin } });
         const resolues = jouerLesBandesDeSanteEnMer(get, set, steps, 'seaHealth', t('step.contagion'));
@@ -3343,8 +3344,11 @@ export const TABLES = {
         if (!aLui || !row.result) continue;
         const { porteur } = aLui;
         if (porteur.regimeDeBord) porteur.regimeDeBord = { ...porteur.regimeDeBord, joursDeSoupe: 0 };
-        lignes.push(...applyContraction(porteur, 'scorbut', row.result.success, battleRng(), dayIndex(get().gameTime), undefined, catalogue));
-        aLui.ecrire();
+        const { success } = row.result;
+        avecLesTemps(get, set, (ouvrir) => {
+          lignes.push(...applyContraction(porteur, 'scorbut', success, ouvrir, dayIndex(get().gameTime), undefined, catalogue));
+          aLui.ecrire();
+        });
       }
       return { applique: lignes };
     },
@@ -3358,7 +3362,8 @@ export const TABLES = {
       for (const row of step.participants ?? []) {
         const hero = porteurParId(get(), row.id);
         if (!hero || !row.result) continue;
-        lignes.push(...applyContraction(hero, diseaseId, row.result.success, battleRng(), dayIndex(get().gameTime), undefined, catalogue));
+        const { success } = row.result;
+        lignes.push(...avecLesTemps(get, set, (ouvrir) => applyContraction(hero, diseaseId, success, ouvrir, dayIndex(get().gameTime), undefined, catalogue)));
       }
       touchParty(get, set);
       return { applique: lignes };
@@ -3367,7 +3372,7 @@ export const TABLES = {
      *  (`contracterABord`) ; l'échec contracte la maladie qui a contaminé le tonneau. */
     'mer-tonneau-expose': (get, set, step) => {
       const diseaseId = String(step.meta?.diseaseId ?? '');
-      return { applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, diseaseId, dayIndex(get().gameTime), battleRng())) };
+      return { applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, diseaseId, dayIndex(get().gameTime))) };
     },
     /** Tonneau d'eau — CONTAMINATION (MDG 14 l.209) : BANDE ; la première rangée en échec contamine le tonneau de SA
      *  maladie (`meta.diseaseId` de la rangée), effet lu dès DEMAIN par `buildBarrelSteps`. */

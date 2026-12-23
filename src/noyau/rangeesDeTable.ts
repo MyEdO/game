@@ -11,7 +11,7 @@ import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { touchActors } from './combatOrParty';
-import { MAIN_RENDUE, applyEffects, applyLeafOps, jouerFlowEntier, nePeutPasDifferer, runFlow } from './combatEffects';
+import { MAIN_RENDUE, applyEffects, applyLeafOps, jouerFlowEntier, runFlow } from './combatEffects';
 import type { Get, Set } from './flowTypes';
 import { porteurParId } from './monde/combatants';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
@@ -39,8 +39,7 @@ export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Co
   if (bete !== undefined && reste.length) {
     const laBete = garanti(porteurParId(get(), bete), bete, 'bête liée de la rangée');
     const issue = applyLeafOps(get, set, laBete, { type: 'ops', ops: [...reste], ...(ev.label ? { label: ev.label } : {}) }, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null });
-    if (issue === MAIN_RENDUE) nePeutPasDifferer(issue, 'jouerLaRangee');
-    else sortie.push(...issue);
+    if (issue !== MAIN_RENDUE) sortie.push(...issue);
     set(touchActors(get()));
   }
   const consequence = consequenceDeLaRangee(ev, get().catalogue);

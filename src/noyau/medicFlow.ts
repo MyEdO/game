@@ -26,6 +26,7 @@ import { extendedTestStep, isDoubleRoll } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { COND, hasCondition, poserLEtat, releaseConditionLocks } from '../engine/conditions';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
+import { avecLesTemps } from './maladiesALaPorte';
 import { inciserLeSymptome, traiterLaMaladie } from '../engine/disease';
 import { dayIndex } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -413,7 +414,7 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
   const params = { test: ph.test, bandages: panse, roll: ph.roll };
   const dr = ph.sl;
   if (ph.mode === 'blessures') {
-    const r = resolveWoundsHeal(target, ph.intBonus, dr, ph.success, battleRng(), dayIndex(st.gameTime), params, st.catalogue, deMaladresse);
+    const r = avecLesTemps(get, set, (ouvrir) => resolveWoundsHeal(target, ph.intBonus, dr, ph.success, ouvrir, dayIndex(st.gameTime), params, st.catalogue, deMaladresse));
     log.push(...r.log);
     if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
   } else if (ph.mode === 'bandage') {
@@ -426,7 +427,7 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
       if (ph.success) log.push(...traiterUneInfectionDePlaie(target));
       else log.push({ sorte: 'plaie', issue: 'persiste', nom: nomDe(target) });
     } else if (ph.mode === 'maladie') log.push(...traiterLaMaladie(target, ph.success, st.catalogue));
-    else if (ph.mode === 'incision') log.push(...inciserLeSymptome(target, ph.success, battleRng(), st.catalogue));
+    else if (ph.mode === 'incision') log.push(...avecLesTemps(get, set, (ouvrir) => inciserLeSymptome(target, ph.success, ouvrir, st.catalogue)));
     else {
       log.push(...treatTrauma(target, dr, ph.success, st.catalogue));
       if (ph.success) log.push(...panserLaPlaie(target)); // CRB 038 l.31

@@ -1,3 +1,4 @@
+import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -27,7 +28,6 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { setCadence } from '../engine/cadence';
 import { fixtureText } from '../i18n/fixtureText';
 import { contractDisease, contagiousDiseases, applyContraction } from '../engine/disease';
-import { deFixe } from '../engine/dice.testkit';
 import { findMoraleFactor, moraleBand } from '../engine/crewMorale';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
@@ -133,7 +133,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 14 
   function uneSemaineMalade(maladie: string, incubation: number): void {
     const [pj] = banc.getState().party;
     banc.setState({
-      party: [{ ...pj, diseases: [contractDisease(maladie, deFixe(1), { incubation, duration: 30 })!] }],
+      party: [{ ...pj, diseases: [contractDisease(maladie, { incubation, duration: 30 })!] }],
       vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
     });
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
@@ -181,8 +181,8 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
   function equipageMalade(maladie: string, incubationJours?: number): void {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, recueillisSansSolde: [{ roleId: 'mousse', count: 15 }] } });
     const e = equipage()!;
-    if (incubationJours === undefined) applyContraction(e.porteur, maladie, false, makeRNG(1), 0);
-    else e.porteur.diseases = [contractDisease(maladie, makeRNG(1), { incubation: incubationJours })!];
+    if (incubationJours === undefined) applyContraction(e.porteur, maladie, false, auxDes(makeRNG(1)), 0);
+    else e.porteur.diseases = [maladieAuxDes(maladie, makeRNG(1), { incubation: incubationJours })!];
     e.ecrire();
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
   }
@@ -207,7 +207,7 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
   it('effectif PNJ à 0 → le collectif est vidé et n’est plus énuméré', () => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, recueillisSansSolde: [{ roleId: 'mousse', count: 15 }] } });
     const e = equipage()!;
-    applyContraction(e.porteur, 'scorbut', false, makeRNG(1), 0);
+    applyContraction(e.porteur, 'scorbut', false, auxDes(makeRNG(1)), 0);
     e.ecrire();
     expect(banc.getState().vessel!.porteurDeLEquipage?.diseases).toHaveLength(1);
     applyVesselCrewLoss(banc.getState, banc.setState, 1000, () => 0, 'perte');

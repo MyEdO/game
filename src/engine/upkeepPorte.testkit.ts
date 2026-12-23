@@ -1,3 +1,4 @@
+import { auxDes } from './maladie.testkit';
 /**
  * LA PORTE d'entretien, côté test (#1657 B3-3). Le moteur ne roule aucun Test du cycle de maladie
  * ni de convalescence : il DIFFÈRE (`UpkeepDeferTest`). Un test qui veut juger une CONSÉQUENCE doit donc
@@ -39,14 +40,14 @@ export function applique(
 ): EntreeDuJournal[] {
   const sl = res.sl ?? 0;
   const meta = spec.meta ?? {};
-  if (spec.kind === 'maladie-persistance' || spec.kind === 'maladie-fin-de-duree' || spec.kind === 'maladie-epreuve-tiree') return applyDiseaseEnd(c, String(meta.diseaseName ?? ''), res.success, sl, rng, catalogue);
+  if (spec.kind === 'maladie-persistance' || spec.kind === 'maladie-fin-de-duree' || spec.kind === 'maladie-epreuve-tiree') return applyDiseaseEnd(c, String(meta.diseaseName ?? ''), res.success, sl, auxDes(rng, catalogue), catalogue);
   const source = { kind: 'maladie' as const, id: String(meta.diseaseName ?? '') };
   if (spec.kind === 'maladie-perte-localisee') {
     const { applique: journal, perte } = compterLaPerteLocalisee(c, source.id, res.success, Number(meta.be ?? 0), catalogue);
-    return perte ? [...journal, ...applyOps(c, perte.ops, { auteurId: null, idNeuf: idsDeTest, rng, location: perte.localisation, source, catalogue })] : journal;
+    return perte ? [...journal, ...applyOps(c, perte.ops, { auteurId: null, idNeuf: idsDeTest, rng, onTempsDeMaladie: auxDes(rng, catalogue), location: perte.localisation, source, catalogue })] : journal;
   }
   if (res.success) return []; // `maladie-test-quotidien` : la réussite n'applique RIEN (branche `success` vide au schéma)
   // MÊME ancrage que l'applier de nuit : l'origine du symptôme est l'entité SOURCE de ce que son échec inflige.
   const origine = meta.source as EffectSource | undefined;
-  return applyOps(c, (meta.opsEchec ?? []) as GameOp[], { auteurId: null, idNeuf: idsDeTest, rng, sl, ...(origine ? { source: origine } : {}), catalogue });
+  return applyOps(c, (meta.opsEchec ?? []) as GameOp[], { auteurId: null, idNeuf: idsDeTest, rng, onTempsDeMaladie: auxDes(rng, catalogue), sl, ...(origine ? { source: origine } : {}), catalogue });
 }
