@@ -47,7 +47,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     diseases: 'Maladies', sizes: 'Tailles', mutations: 'Mutations',
     breathTypes: 'Types de Souffle', damageTypes: 'Types de Dégâts (immunité)',
     weaponsMelee: 'Armes de mêlée', weaponsRanged: 'Armes à distance',
-    exposureLevels: 'Degrés d’Exposition', difficulties: 'Difficultés', astres: 'Astres (soleil et lunes)', arcaneDomains: 'Domaines arcaniques', sorts: 'Sorts', potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', metiers: 'Métiers', lieuxDeLaCarte: 'Routes et régions de la carte du monde', groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)', creatures: 'Créatures à dépecer',
+    exposureLevels: 'Degrés d’Exposition', difficulties: 'Difficultés', astres: 'Astres (soleil et lunes)', runes: 'Runes naines', runesMajeures: 'Runes naines maîtresses', arcaneDomains: 'Domaines arcaniques', sorts: 'Sorts', potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', metiers: 'Métiers', lieuxDeLaCarte: 'Routes et régions de la carte du monde', groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)', creatures: 'Créatures à dépecer',
   }],
   ['trappings.specsSource', specsSourceDObjetSchema, { arcaneDomains: 'Domaines arcaniques', sorts: 'Sorts', potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', metiers: 'Métiers', lieuxDeLaCarte: 'Routes et régions de la carte du monde', groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)', creatures: 'Créatures à dépecer' }],
   ['maladies.symptoms[].severity + ops aggravateSymptom/grantSymptom', symptomSeveritySchema, {

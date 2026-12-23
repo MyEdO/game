@@ -5301,6 +5301,8 @@ export const fr = {
   'specSrc.astre': 'Astre',
   'specSrc.lieu': 'Lieu de la carte',
   'specSrc.creature': 'Créature',
+  'specSrc.rune': 'Rune',
+  'specSrc.runeMajeure': 'Rune maîtresse',
   'traitArg.range': 'Portée',
   'traitArg.paren': '({what})',
 

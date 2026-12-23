@@ -243,6 +243,8 @@ export const specsSourceSchema = enumNomme({
   exposureLevels: 'Degrés d’Exposition',
   difficulties: 'Difficultés',
   astres: 'Astres (soleil et lunes)',
+  runes: 'Runes naines',
+  runesMajeures: 'Runes naines maîtresses',
   ...LIBELLES_DES_SOURCES_D_OBJET,
 });
 /** Les sources de spécialisations d'un objet (`trappings.specsSource`) : un objet de `trappings.json`, que lisent l'axe

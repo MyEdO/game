@@ -52,7 +52,7 @@ describe('le produit fini (ADE II 04 l.102-115)', () => {
 
 describe('les genres d’artefact (ADE II 04 l.25-36)', () => {
   it('les coûts, délais en semaines et unités du livre', () => {
-    expect(artefacts.map((a) => [a.id, a.cout?.base, a.cout?.facteur, a.cout?.parCapacite, a.semaines, a.unites])).toEqual([
+    expect(artefacts.filter((a) => !a.runique).map((a) => [a.id, a.cout?.base, a.cout?.facteur, a.cout?.parCapacite, a.semaines, a.unites])).toEqual([
       ['arme', 'prix', 50, true, 8, undefined], ['fleche', 'prix', 30, undefined, 2, 6],
       ['armure', 'prix', 50, true, 16, undefined], ['bouclier', 'prix', 50, true, 16, undefined],
       ['parchemin', 'ni', 10, undefined, 1, undefined], ['baguette', 'ni', 50, undefined, 3, undefined],

@@ -7231,5 +7231,105 @@
         ]
       }
     ]
+  },
+  {
+    "id": "rune-de-decoupe",
+    "type": "qualities",
+    "label": "Rune de découpe",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-10",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9a46273e4122dcdd"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 127,
+      "note": "DPG 34 l.11-15"
+    },
+    "alsoIn": [
+      {
+        "book": "rat-cornu-compagnon",
+        "page": 82,
+        "note": "LRCC 71 l.31"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true,
+      "repetable": true
+    },
+    "passive": [
+      {
+        "op": "weaponDamageMod",
+        "flat": 1
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 10
+    }
+  },
+  {
+    "id": "rune-maitresse-d-alaric-le-fou",
+    "type": "qualities",
+    "label": "Rune maîtresse d'Alaric le Fou",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sls-required-30",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e45b0714e2694497"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 127,
+      "note": "DPG 34 l.75-79"
+    },
+    "alsoIn": [
+      {
+        "book": "altdorf-couronne-de-l-empire",
+        "page": 78,
+        "note": "ACE 05 l.708",
+        "quote": "Ne soustrayez pas le Bonus d'Endurance ou les Points d'Armure"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "armourPierce",
+        "amount": 0,
+        "bypass": "all"
+      }
+    ],
+    "artefacts": [
+      "rune-d-arme"
+    ],
+    "rune": {
+      "dr": 30,
+      "majeure": true
+    }
   }
 ]

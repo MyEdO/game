@@ -62,6 +62,32 @@ describe('qualities.json — genres d’artefact et Qualités conférées (ADE I
   });
 });
 
+describe('qualities.json — les runes naines (DPG 33 l.19, l.43 ; #7464)', () => {
+  const source = { book: SUPPLEMENT.id, page: 1 };
+  const genre = (id: string, champs: object = {}) => ({ id, type: 'artefacts', label: id, source, ...champs });
+  const avec = catalogueDeTest({
+    'books.json': [SUPPLEMENT],
+    'artefacts.json': [genre('genre-ordinaire'), genre('genre-runique', { runique: { supports: { groupes: ['base'] } } })] as never,
+  });
+  const refus = (champs: object): string[] => {
+    const r = parserSousCatalogue(schema, [{ ...qualite(SUPPLEMENT.id), id: 'rune-7464', ...champs }], avec);
+    return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
+  };
+  const runique = { artefacts: ['genre-runique'], capabilities: { objetMagique: true } };
+  it.each<[string, object, string[]]>([
+    ['une rune d’un genre runique', { ...runique, rune: { dr: 10 } }, []],
+    ['une rune sans DR, trouvée seulement', { ...runique, rune: {} }, []],
+    ['une rune ordinaire répétable', { ...runique, rune: { dr: 10 }, capabilities: { objetMagique: true, repetable: true } }, []],
+    ['une rune maîtresse', { ...runique, rune: { dr: 30, majeure: true } }, []],
+    ['une rune maîtresse répétable', { ...runique, rune: { dr: 30, majeure: true }, capabilities: { objetMagique: true, repetable: true } }, ['0.capabilities.repetable']],
+    ['une rune sans genre', { capabilities: { objetMagique: true }, rune: { dr: 10 } }, ['0.rune']],
+    ['une rune qui n’est pas magique', { artefacts: ['genre-runique'], rune: { dr: 10 } }, ['0.artefacts', '0.rune']],
+    ['une rune dont un genre n’est pas runique', { ...runique, artefacts: ['genre-runique', 'genre-ordinaire'], rune: { dr: 10 } }, ['0.artefacts.1']],
+    ['une capacité ordinaire sur un genre runique', runique, ['0.artefacts.0']],
+    ['une rune à DR nul', { ...runique, rune: { dr: 0 } }, ['0.rune.dr']],
+  ])('%s', (_, champs, attendu) => expect(refus(champs)).toEqual(attendu));
+});
+
 describe('l’argument d’une Qualité (ADE II 04 l.118-133, l.167, #738)', () => {
   const q = (id: string, champs: object = {}) => ({ ...qualite(SUPPLEMENT.id), id, ...champs });
   const tableau = (...groupes: string[]) => ({

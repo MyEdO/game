@@ -29,6 +29,7 @@ import {
   severiteDesCritiquesSchema,
   voleeSchema,
 } from '../grammaire/objetMagique';
+import { runeSchema } from '../grammaire/fabrication';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 
@@ -246,6 +247,8 @@ const doc = document(
     /** Lu par `griefsDeLObjet`. ADE II 04 l.160, l.361 */
     grief: griefDeQualiteSchema.optional(),
     matiere: matiereDOuvrageSchema.optional(),
+    /** DPG 33, 34 */
+    rune: runeSchema.optional(),
   },
   {
     polarite: { label: 'Polarité', hint: 'Atout ou Défaut' },
@@ -268,18 +271,20 @@ const doc = document(
     entretien: { label: 'Entretien', hint: 'Ce que l’objet prend chaque matin pour que sa magie persiste' },
     grief: { label: 'Grief', hint: 'Le peuple qui tient le porteur de l’objet pour un voleur, et sa visite' },
     matiere: { label: 'Matière d’ouvrage', hint: 'L’artisan peut l’employer à l’objet qu’il engage : elle ne compte pas parmi ses Atouts' },
+    rune: { label: 'Rune naine', hint: 'La capacité se grave sur un support de sa forme' },
   },
   {
     codex: { keys: ['qualities'] },
     edit: { dataset: 'qualities' },
   },
   {
-    exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['aspect'] },
+    exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['aspect', 'rune.dr', 'rune.majeure'] },
     // MyEdO/game#6968
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree, (lire) => {
         const cat = lire.catalogueLu('book');
         const qualites = lire.catalogueLu('quality');
+        const genres = lire.catalogueLu('artefact');
         return (v, ctx) => {
           const { variants, capabilities, confere, selonLObjet } = v as DonsLus & { variants?: readonly { when?: { coeur?: string } }[]; capabilities?: QualityCapabilities };
           if (!v.indice && litLIndiceDeLInstance([v.effects, variants]))
@@ -288,6 +293,17 @@ const doc = document(
             ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `Qualité « ${v.id} » : un effet lit l’argument de l’instance (${ARG_TEMPLATE}) ; la Qualité déclare sa « specsSource ».` });
           if (v.artefacts && !capabilities?.objetMagique)
             ctx.addIssue({ code: 'custom', path: ['artefacts'], message: `Qualité « ${v.id} » : seule une capacité magique (« objetMagique ») nomme des genres d’artefact.` });
+          const rune = v.rune as z.output<typeof runeSchema> | undefined;
+          const artefacts = v.artefacts as readonly string[] | undefined;
+          if (rune && !(capabilities?.objetMagique && artefacts))
+            ctx.addIssue({ code: 'custom', path: ['rune'], message: `Qualité « ${v.id} » : une rune est une capacité magique (« objetMagique ») et nomme ses genres d’artefact.` });
+          artefacts?.forEach((id, i) => {
+            const genre = entreeDe('artefacts', id, genres());
+            if (genre && !genre.runique === !!rune)
+              ctx.addIssue({ code: 'custom', path: ['artefacts', i], message: `Qualité « ${v.id} » : ${rune ? `« ${id} » n’est pas un genre runique` : `seule une rune se grave sur le genre runique « ${id} »`}.` });
+          });
+          if (rune?.majeure && capabilities?.repetable)
+            ctx.addIssue({ code: 'custom', path: ['capabilities', 'repetable'], message: `Qualité « ${v.id} » : une rune maîtresse ne se répète pas sur un objet.` });
           const conferees = [
             { path: ['confere'], refs: confere }, ...(selonLObjet ?? []).map((c, i) => ({ path: ['selonLObjet', i, 'confere'], refs: c.confere })),
           ];

@@ -766,10 +766,10 @@ export function document<T extends string, F extends FamilleDocument, C extends 
     label: { ...nomsDuPatch.label, texte: { regime: 'designation' } },
   }).pipe(z.transform((v) => v));
   const clesEntree: readonly string[] = Object.keys(corps.shape);
-  // Un MARQUEUR d'espace est un champ de l'entrée : un nom hors de ses clés ouvrirait une sous-liste
+  // Un MARQUEUR d'espace est un champ de l'entrée, ou un chemin qui en part : un nom hors de ses clés ouvrirait une sous-liste
   // qu'aucune donnée ne saurait jamais remplir (`gen-espaces` admet une sous-liste marquée VIDE).
   for (const marqueur of espaceDuDocument.marqueurs ?? [])
-    if (!clesEntree.includes(marqueur))
+    if (!clesEntree.includes(marqueur.split('.')[0]))
       throw new Error(`document('${type}') : le marqueur d’espace « ${marqueur} » n’est aucun champ de l’entrée.`);
   // Les documents qui exigent une provenance admettent `source` et `maison` ensemble par défaut.
   const avecProvenance = !provenanceExclusive && exigeSource(type)

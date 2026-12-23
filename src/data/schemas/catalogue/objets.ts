@@ -42,22 +42,44 @@ export const qualitesDArtisanat = memoParIdentite((cat: Catalogue) => ({
   defauts: collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'defaut' && q.subType === 'objet').map((q) => q.id),
 }));
 
-/** Les capacités magiques qu'un artefact peut recevoir (`artefacts`), toutes ou celles du genre `genre`. ADE II 04 l.25-36 */
+/** Les capacités magiques qu'un artefact peut recevoir (`artefacts`), toutes ou celles du genre `genre`, hors des runes naines
+ *  (`rune`). ADE II 04 l.25-36 ; DPG 33 l.8 */
 export const capacitesMagiques = (cat: Catalogue, genre?: Id<'artefact'>): QualityData['id'][] =>
   collectionDuCatalogue('qualities', cat)
-    .filter((q) => estQualiteMagique(q) && q.artefacts && (genre === undefined || q.artefacts.some((a) => a === genre)))
+    .filter((q) => estQualiteMagique(q) && !q.rune && q.artefacts && (genre === undefined || q.artefacts.some((a) => a === genre)))
     .map((q) => q.id);
 
 /** Les matières d'ouvrage du catalogue. ZI 13 l.763-773, l.808-818 */
 export const matieresDOuvrage = memoParIdentite((cat: Catalogue): QualityData['id'][] =>
   collectionDuCatalogue('qualities', cat).filter((q) => q.matiere).map((q) => q.id));
 
+/** L'objet `t` est-il d'un des Groupes et de la matière que nomme `filtre` ? ZI 13 l.763-773 ; DPG 33 l.31, 34 l.7 */
+const repondAuFiltreDObjet = (
+  t: Pick<TrappingData, 'subType' | 'weaponGroup' | 'matiere'>,
+  filtre: { readonly groupes?: readonly string[]; readonly matiere?: string }, cat: Catalogue,
+): boolean => {
+  const groupe = groupeDeLArme(t, cat);
+  return (!filtre.groupes || filtre.groupes.some((g) => g === groupe)) && (filtre.matiere === undefined || filtre.matiere === t.matiere);
+};
+
+type SupportsRuniques = NonNullable<EntreeDuDataset<'artefacts'>['runique']>['supports'];
+
+/** L'objet `id` du catalogue est-il un support de la forme de rune `genre`, un support voisin, ou aucun des deux ?
+ *  DPG 33 l.29-33, 34 l.7, l.119, l.177, l.265, l.365 */
+export function supportRunique(genre: Id<'artefact'>, objet: { readonly type: 'trapping' | 'engin'; readonly id: string }, cat: Catalogue): 'support' | 'voisin' | undefined {
+  const runique = entreeDe('artefacts', genre, cat)?.runique;
+  const t = objet.type === 'trapping' ? entreeDe('trappings', objet.id, cat) : undefined;
+  const admet = (s: SupportsRuniques | undefined): boolean => !!s && (objet.type === 'engin'
+    ? !!s.engins?.some((id) => id === objet.id)
+    : !!s.objets?.some((id) => id === objet.id) || (!!t && !!s.groupes && repondAuFiltreDObjet(t, s, cat)));
+  return admet(runique?.supports) ? 'support' : admet(runique?.voisins) ? 'voisin' : undefined;
+}
+
 /** Les matières que peut recevoir l'objet `t`. ZI 13 l.763-773, l.808-818 */
 export const matieresDeLObjet = (t: Pick<TrappingData, 'categorie' | 'subType' | 'weaponGroup' | 'matiere'> | undefined, cat: Catalogue): QualityData['id'][] =>
   (t ? matieresDOuvrage(cat).filter((id) => {
     const m = entreeDe('qualities', id, cat)?.matiere;
-    const groupe = groupeDeLArme(t, cat);
-    return !!m && (m.type === undefined || m.type === t.categorie) && (!m.groupes || m.groupes.some((g) => g === groupe)) && (m.matiere === undefined || m.matiere === t.matiere);
+    return !!m && (m.type === undefined || m.type === t.categorie) && repondAuFiltreDObjet(t, m, cat);
   }) : []);
 
 /** LDB 60 l.11, l.26 */
