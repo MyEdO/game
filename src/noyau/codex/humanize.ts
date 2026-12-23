@@ -707,6 +707,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'reduceDiseaseDays': return t('codex.op.maladieAbregee', { maladie: o.disease ? refLabel('maladies', { id: o.disease.id }, undefined, cat) : t('codex.op.uneMaladie'), n: o.dice ? `${o.dice.n}d${o.dice.sides}` : (o.days ?? 1) });
     case 'preventInfection': return t('codex.op.preventionDInfection');
     case 'aideMedicale': return t('codex.op.aideMedicale');
+    case 'nourrir': return t(o.enCas ? 'codex.op.enCas' : 'codex.op.repas');
     case 'exposeDisease': return t('codex.op.expositionAUneMaladie', { nom: refLabel('maladies', { id: o.disease.id }, undefined, cat) });
     case 'contractDisease': return t(o.contraction === false ? 'codex.op.maladieProlonge' : 'codex.op.maladieContractee', { nom: refLabel('maladies', { id: o.disease.id }, undefined, cat) });
     case 'kill': return t('codex.op.mort');
@@ -1285,6 +1286,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'cureCriticalWound': return t('op.sansCritiqueAGuerir', { name });
     case 'reduceDiseaseDays': return t('rest.noDiseaseToBless', { name, ciblee: r.ciblee ? t('rest.fragTargeted') : '', benie: r.benie ? t('rest.fragAlreadyBlessed') : '' });
     case 'aideMedicale': return t('op.sansAideMedicaleAttendue', { name });
+    case 'nourrir': return t(`sansObjet.nourrir.${r.cause}`, { name });
     case 'heal': return r.perdues ? t('op.sansSoinAApporter.exposition', { name, volet: t(`step.${r.perdues}`) }) : t('op.sansSoinAApporter', { name });
     case 'suppressSymptom': return t('op.sansInfectionATraiter', { name });
     case 'preventInfection': return t('op.sansCritiqueAPanser', { name });

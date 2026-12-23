@@ -16,6 +16,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { couchagesDeLAubergeDeScene } from './worldMap';
+import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
+import { reposEnVue } from './reposEnVue';
 import { restPlacesHere, lodgingOptions, prixDuCouchage } from './restFlow';
 import { makeRNG } from '../engine/dice';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
@@ -356,6 +358,32 @@ describe('repos MULTI-JOURS (#347) — chaîne de cascades nuit-par-nuit, jamais
     // jour 2→3 : days%2 != 0 → pas de Test de Faim cette nuit-ci (cadence RAW, l.422) → 0 étape → la
     // chaîne enchaîne DIRECTEMENT (silencieusement pour cette nuit SANS jet, jamais un jet tissé).
     if (cas2) expect(cas2.restNights?.nightsLeft).toBeLessThan(3);
+  });
+
+  it('trois nuits au logis, sa pitance comprise : chaque nuit nourrit, aucun jour de faim ni Test (LDB 18 l.337-343)', () => {
+    expect(momentDeLaRecuperation(banc.getState().catalogue), 'la récupération du LDB').toBe('apresLeSommeil');
+    banc.setState({ party: [hero({ id: 'h1', label: 'Hilda' })], scene: emptyScene('scene-test', 10, 10), pendingRest: null });
+    const depart = banc.getState().gameTime;
+    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { maison: true }, days: 3 });
+    expect(banc.getState().pendingRest?.perHero.h1.food).toBe('maison');
+    banc.getState().fenetreValider('repos');
+    const etapes = draineEtapes(banc.getState);
+    expect(dayIndex(banc.getState().gameTime) - dayIndex(depart)).toBe(3);
+    expect(etapes.filter((e) => e.kind === 'faim')).toEqual([]);
+    expect(banc.getState().party[0].hunger?.days ?? 0).toBe(0);
+  });
+
+  it.each([
+    ['le repas du jour pris, une nuit', { days: 0, tests: 0, failures: 0, coveredDay: true }, 1, 'rien', false],
+    ['le repas du jour pris, deux nuits', { days: 0, tests: 0, failures: 0, coveredDay: true }, 2, 'maison', true],
+    ['la journée tenue d’un en-cas', { days: 0, tests: 0, failures: 0, enCas: 1, coveredDay: { repas: undefined } }, 1, 'maison', false],
+    ['la journée à jeun', undefined, 1, 'maison', true],
+  ] as const)('%s : la pitance proposée, et le ventre vide si on la refuse', (_titre, hunger, days, food, vide) => {
+    banc.setState({ party: [hero({ id: 'h1', label: 'Hilda', hunger })], scene: emptyScene('scene-test', 10, 10), pendingRest: null });
+    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { maison: true }, days });
+    expect(banc.getState().pendingRest?.perHero.h1.food).toBe(food);
+    banc.getState().fenetreChoisir('repos', 'pitance', 'rien', 'h1');
+    expect(reposEnVue(banc.getState())?.dormeurs[0].alertes.some((a) => a.genre === 'ventreVide')).toBe(vide);
   });
 
   it('escalade CUMULATIVE de la Faim PORTÉE d’une nuit à l’autre (compteur persisté sur le héros)', () => {
