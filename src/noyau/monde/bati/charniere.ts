@@ -25,6 +25,12 @@ export function battantDePorte(porte: PorteDuBati, ouverture: number): [Point, P
   return [axe, { x: axe.x + nz * u - nx * v, z: axe.z - nx * u - nz * v }];
 }
 
+/** Les vantaux de `portes` grands ouverts, là où ils se rangent, de leur seuil à leur linteau : des pleins pour un corps qui marche. */
+export const battantsOuverts = (portes: readonly PorteDuBati[]) => portes.filter((p) => !p.leveeM).flatMap((p) => vantauxDePorte(p).map((v) => {
+  const bas = p.baseM ?? 0;
+  return { bas, haut: bas + p.hauteur, contour: battantDePorte(v, 1).map(({ x, z }) => ({ x, y: z })) };
+}));
+
 /** Distance en mètres au secteur balayé, sur le plan du relevé. */
 export function distanceAuDebattement(porte: PorteDuBati) {
   const plan = ({ x, z }: Point) => ({ x, y: z });

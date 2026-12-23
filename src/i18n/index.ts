@@ -83,6 +83,8 @@ export function t(key: MsgKey, params?: Params): PlayerText {
 /** `cle` est-elle une clé du catalogue ? La garde des libellés lus par id (`noyau/libelles.ts`). */
 export const estUneCle = (cle: string): cle is MsgKey => Object.prototype.hasOwnProperty.call(CATALOGS.fr, cle);
 
+const VOYELLE_EN_TETE = /^[aeiouyàâäéèêëîïôöùûü]/i;
+
 /**
  * FRAGMENT « de X » ÉLIDÉ — source UNIQUE de l'élision de la préposition devant un nom propre de
  * règle (Compétence, Caractéristique) : « Test **de** Résistance » mais « Test **d'**Initiative ».
@@ -95,16 +97,13 @@ export const estUneCle = (cle: string): cle is MsgKey => Object.prototype.hasOwn
  * traite en donnée, jamais par une heuristique ici. L'article « Le » ou « Les » en tête du nom se contracte (`contracter`).
  */
 export function deElide(nom: string): string {
-  return sElide(nom) ? `d’${nom}` : contracter('de', nom);
+  return VOYELLE_EN_TETE.test(nom) ? `d’${nom}` : contracter('de', nom);
 }
-
-/** `nom` commence par une voyelle, accentuée ou non : la particule s'élide devant lui. */
-const sElide = (nom: string): boolean => /^[aeiouyàâäéèêëîïôöùûü]/i.test(nom);
 
 /** La particule `de` ou l'article `le` devant `nom`, ÉLIDÉ ou non (« d’ » / « de », « l’ » / « le ») —
  *  même périmètre que `deElide`, dont elle est la règle : « arrive **l’**Aubentag », « arrive **le** Wellentag ». */
 export function elision(particule: 'de' | 'le', nom: string): string {
-  return sElide(nom) ? `${particule[0]}’` : `${particule} `;
+  return VOYELLE_EN_TETE.test(nom) ? `${particule[0]}’` : `${particule} `;
 }
 
 /** Énumération « a, b et c » : virgules, dernier élément lié par la clé `liste.et`. */

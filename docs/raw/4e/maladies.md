@@ -734,7 +734,11 @@ Non modélisés : la voie Métier (Empoisonneur) des préparations nocives (`MSR
 
 > **Cataplasme :** « Une dose soigne 1d10 Points de blessure perdus lors d'une Exposition à de basses températures (WFJDR, p. 181). Ce traitement peut être appliqué une fois par jour. »
 
-Seules les Blessures que l'Exposition au froid a coûtées se regagnent, dans la limite de celles qui manquent encore.
+Seules les Blessures que l'Exposition au froid a coûtées se regagnent, dans la limite de celles qui manquent encore ; un soin d'une autre cause ramène ce compte à ce qui manque.
+
+> **S'en remettre :** « Un Test de **Force Mentale Intermédiaire (+0)** peut être réalisé pour ignorer la démangeaison pendant 10 minutes : un seul DR obtenu réduit le malus de 10, obtenir au moins deux DR annule le malus deux DR. » — `MSRC 04 l.211`
+
+Le Test se tente tant que la démangeaison agit, son malus pesant sur lui aussi ; son effet ne survit pas à elle. Réussi ou raté, il vaut pour ses 10 minutes et ne se retente qu'ensuite (valeur maison : le livre ne dit rien d'un nouvel essai). En combat, il prend l'Action (valeur maison : le livre n'en dit rien ; un État se retire de même, `LDB 16 l.66`).
 
 **Disponibilité** : Limitée. **Saison** : Printemps. **Emplacement** : Forêts. **Coût** : 1 CO.
 
@@ -754,6 +758,30 @@ Seules les Blessures que l'Exposition au froid a coûtées se regagnent, dans la
 **[au MJ]** : ni le moment du Test de Calme, ni le nombre d'États *Exténué* de qui résiste. Valeur maison révisable : à la prise, et trois États comme l'infusion.
 
 **Implémente :** [État calculé](../implemente.generated.md#4emaladiesschlafenkraut-msrc-04-l-254-262)
+
+---
+
+### Autres herbes de l'Empire (`MSRC 04 l.99-200`)
+
+| Herbe | Préparation | Effet | Réf |
+|---|---|---|---|
+| Agurk | Infusion | Résistance Intermédiaire (+0) ou Dextérité –20 pendant trois heures | `MSRC 04 l.103` |
+| Agurk | Potion | 2 États *Empoisonné*, à la Difficulté Complexe (–10) | `MSRC 04 l.105` |
+| Alfunas | Cataplasme | Temps de guérison d'un os cassé ou disloqué divisé par deux, une dose par jour | `MSRC 04 l.116` |
+| Aromage | Infusion | –10 à l'Incantation et +10 pour résister à la magie, 10 – BE heures | `MSRC 04 l.128` |
+| Aromage | Potion | Les mêmes effets une heure ; invisible à la Seconde vue | `MSRC 04 l.130` |
+| Cervolent | Infusion | Résistance Intermédiaire (+0) ou –10 en Intelligence et Force Mentale, 2d10+4 heures, une dose à la fois | `MSRC 04 l.146` |
+| Cervolent | Cataplasme | Retire 1 État *Hémorragique* ; dès la deuxième dose, le Test de l'infusion | `MSRC 04 l.148` |
+| Feuille d'araignée | Cataplasme | Retire 1 État *Hémorragique* par DR du Test de Guérison de qui pose le bandage | `MSRC 04 l.159` |
+| Feuille d'araignée | Cru | Retire 1 État *Hémorragique* si ce Test réussit | `MSRC 04 l.161` |
+| Feuille de mage | Cru | +10 au prochain Test d'Incantation ; dose suivante : 1d10, sans effet s'il ne dépasse pas les doses du jour | `MSRC 04 l.171` |
+| Herbuste | Infusion | Initiative +10 pendant 1d10+4 minutes, puis Résistance Accessible (+20) ou 1 État *Exténué* par niveau d'échec | `MSRC 04 l.198` |
+
+Les États que retire la feuille d'araignée s'ajoutent à ceux du Test de Guérison lui-même, et son bandage serré est compris dans la pose (lecture maison révisable).
+
+Non offerts, faute d'une mécanique qui les porte : l'alfunas, l'aromage, la feuille de mage et le cataplasme de cervolent.
+
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesautres-herbes-de-l-empire-msrc-04-l-99-200)
 
 ---
 

@@ -46,23 +46,30 @@ const scenes = [
 /** Carte du monde (#T2) : le Bourg + 3 destinations de contrat, routes paramétrées
  *  (km, modes, prix, péripéties d'auteur, embuscade « Attaqués ! »). */
 const TERRES = { id: 'terres-de-l-arene' };
+const FUTAIE = { id: 'vieille-futaie' };
+const TOURBIERE = { id: 'tourbiere-noire' };
 const worldMap = {
   id: 'arene-carte',
   label: 'Les Terres de l’Arène',
   // LDB 22 l.64, CRB 046 l.5, l.89 ; le groupe se tient au Bourg dès la première zone (`depart`), MyEdO/game#5490.
-  regions: [{ id: TERRES.id, label: 'Les Terres de l’Arène' }],
+  regions: [
+    { id: TERRES.id, label: 'Les Terres de l’Arène', milieux: ['prairie-temperee'], provenanceDesMilieux: { maison: 'les champs du Bourg et de Felsbach, valeur d’adaptation' } },
+    { id: FUTAIE.id, parent: TERRES, label: 'La Vieille Futaie', milieux: ['foret-temperee'], provenanceDesMilieux: { maison: 'une vieille futaie de feuillus, valeur d’adaptation' } },
+    { id: TOURBIERE.id, parent: TERRES, label: 'La Tourbière Noire', milieux: ['marais-tempere'], provenanceDesMilieux: { maison: 'une tourbière, valeur d’adaptation' } },
+  ],
   depart: { id: 'bourg' },
   places: [
     { id: 'bourg', region: TERRES, label: 'Le Bourg de l’Arène', pos: { x: 22, y: 55 }, scene: { id: 'arene-hub' }, entry: 'route', taille: 3,
       // DSLF 067 l.13, l.17 ; cellule posée au Bourg, valeur d'adaptation (#5361)
       services: [{ id: 'poissons', kind: { id: 'gang' }, label: 'Les Poissons', niveau: 2, tenant: { faction: { id: 'poissons' } } }] },
-    { id: 'foret', region: TERRES, label: 'La Vieille Futaie', pos: { x: 55, y: 30 }, scene: { id: 'arene-exp-foret' }, motif: 'vegetation/feuillu' },
-    { id: 'marais', region: TERRES, label: 'La Tourbière Noire', pos: { x: 72, y: 62 }, scene: { id: 'arene-exp-marais' }, motif: 'eau/marais' },
+    { id: 'foret', region: FUTAIE, label: 'La Vieille Futaie', pos: { x: 55, y: 30 }, scene: { id: 'arene-exp-foret' }, motif: 'vegetation/feuillu' },
+    { id: 'marais', region: TOURBIERE, label: 'La Tourbière Noire', pos: { x: 72, y: 62 }, scene: { id: 'arene-exp-marais' }, motif: 'eau/marais' },
     { id: 'village', region: TERRES, label: 'Felsbach', pos: { x: 48, y: 80 }, scene: { id: 'arene-exp-village' }, motif: 'lieu/ruine' },
   ],
   routes: [
     {
       id: 'route-futaie',
+      region: FUTAIE,
       a: { id: 'bourg' },
       b: { id: 'foret' },
       km: 18,
@@ -95,6 +102,7 @@ const worldMap = {
     },
     {
       id: 'route-tourbiere',
+      region: TOURBIERE,
       a: { id: 'foret' },
       b: { id: 'marais' },
       km: 14,
@@ -112,6 +120,7 @@ const worldMap = {
     },
     {
       id: 'route-basse',
+      region: TERRES,
       a: { id: 'village' },
       b: { id: 'marais' },
       km: 12,

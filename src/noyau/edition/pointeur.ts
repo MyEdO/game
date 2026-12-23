@@ -11,7 +11,7 @@ import type { RectDeCases } from '../../data/schemas/grammaire/valeurs';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { canonEdge, type Scene, type CellSide } from '../monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
-import { carreDeLaDistanceAuSegment } from '../../geometry/contour';
+import { carreDeLaDistanceAuSegment, dansLeContour } from '../../geometry/contour';
 import { ancreDuDecor } from '../monde/footprint';
 import {
   appliquerOutil,
@@ -58,7 +58,7 @@ import {
   tracerLeContourDeRegion,
 } from '../worldMapEdit';
 import { decorNeuf, lieuNeuf, poiNeuf, regionNeuve, routeLiee } from '../sceneEdit';
-import { LARGEUR_DU_TRACE, dansLeContour } from '../decorDeCarte';
+import { LARGEUR_DU_TRACE } from '../decorDeCarte';
 import type { z } from 'zod';
 import { idDeMotifDeTraceSchema, idDeMotifDeZoneSchema, idDeMotifPoseSchema } from '../../data/schemas/grammaire/valeurs';
 

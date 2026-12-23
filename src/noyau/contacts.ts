@@ -1,0 +1,137 @@
+/**
+ * LES CONTACTS DU GROUPE (MyEdO/game#7420, plan `docs/plans/2026-12-22-guet-justice-prisons-contacts.md`) : les ops des
+ * Contacts (`OPS_DES_CONTACTS`, `engine/faitsDOp.ts`) sur ceux de chaque héros (`Combatant.contacts`, `engine/contacts.ts`),
+ * et ce que coûte d'en établir un. DSLF 050 ; DSLF 052 ; DSLF 053
+ */
+import type { Get, Set as SetFn } from './flowTypes';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import type { Jeu } from './etat';
+import type { ContexteDuMonde } from './opsDuMonde';
+import type { OpDesContacts } from '../engine/faitsDOp';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
+import { contactAuxCrans, contactPresent, memeContact, relationDuJet, serviceDuJet, trimestreEchu, type Contact, type RefDeContact } from '../engine/contacts';
+import { memeVille, type MondeEnLecture } from '../engine/factions';
+import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
+import { valeurAuxDes } from '../engine/formule';
+import { MINUTES_PER_DAY } from '../engine/clock';
+import { nomDe } from '../engine/nom';
+import type { Combatant } from '../engine/types';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDu } from '../engine/catalogueDu';
+import { garanti } from '../lib/garanti';
+import { t } from '../i18n';
+import { conditionCtxDe } from './bourseFlow';
+import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
+import { lieuDuHeros } from './justiceFlow';
+import { ecrireActeur } from './monde/combatants';
+import { lieuxParDistance, nomDuLieu } from './worldMap';
+
+/** Les Contacts des `sortes` que le héros `hero` a dans la ville du lieu `lieu`, présents ou non. */
+export const contactsEnVille = (monde: Pick<MondeEnLecture, 'villeDuLieu'>, hero: Pick<Combatant, 'contacts'>, sortes: readonly string[], lieu: IdDeLieu): Contact[] =>
+  (hero.contacts ?? []).filter((c) => sortes.includes(c.sorte) && memeVille(monde, c.lieu, lieu));
+
+/** Écrit les Contacts du héros `heroId` par `f`. SEUL écrivain des Contacts. */
+const ecrireLesContacts = (get: Get, set: SetFn, heroId: string, f: (contacts: readonly Contact[]) => Contact[]): void =>
+  set(ecrireActeur(get(), heroId, (h) => {
+    const { contacts, ...sans } = h;
+    const neufs = f(contacts ?? []);
+    return neufs.length ? { ...sans, contacts: neufs } : sans;
+  }));
+
+/** Écrit le seul Contact `ref` du héros `heroId` par `f`. */
+export const ecrireLeContact = (get: Get, set: SetFn, heroId: string, ref: RefDeContact, f: (c: Contact) => Contact): void =>
+  ecrireLesContacts(get, set, heroId, (contacts) => contacts.map((c) => (memeContact(c, ref) ? f(c) : c)));
+
+/** Le héros placé `heroId`, le lieu où il se tient et la vue du monde de sa compagnie. */
+function situation(s: Jeu & CatalogueDeLaPartie, heroId: string): { hero: Combatant; monde: MondeEnLecture; lieu?: IdDeLieu } | undefined {
+  const place = placeDuHeros(s, heroId);
+  if (!place || place.heros.dead) return undefined;
+  return { hero: place.heros, monde: garanti(conditionCtxDe(s, compagnieDeLaPlace(s, place)).monde, heroId, 'vue du monde'), lieu: lieuDuHeros(s, heroId)?.lieu };
+}
+
+/** L'entrée du journal qui dit ce qu'il advient du Contact `c` de `hero`. */
+const entreeDuContact = (s: Pick<Jeu, 'worldMap'>, hero: Combatant, c: Contact, fait: Extract<Parameters<typeof entreeDeDonnee>[1], { nature: 'contact' }>['fait']): EntreeDuJournal =>
+  entreeDeDonnee({ category: 'contacts', id: c.sorte }, { nature: 'contact', fait, nom: nomDe(hero), lieu: nomDuLieu(s.worldMap, c.lieu), service: c.service, relation: c.relation });
+
+/** Établit pour `heroId` un Contact de chaque sorte de `sortes` là où il se tient, ses deux qualités tirées (`serviceDuJet`,
+ *  `relationDuJet`) ; celui qu'il a déjà en ville est retrouvé s'il s'en était absenté, sinon leur relation se resserre d'un
+ *  cran. Rend les entrées du journal, ou le dé qui manque. DSLF 052 l.7-9 */
+function etablir(get: Get, set: SetFn, heroId: string, sortes: readonly string[], des: ContexteDuMonde['des']): EntreeDuJournal[] | DemandeDe {
+  const ou = situation(get(), heroId);
+  if (!ou?.lieu) return [];
+  const { hero, monde, lieu } = ou;
+  const neufs: Contact[] = [];
+  for (const [i, sorte] of sortes.entries()) {
+    const [connu] = contactsEnVille(monde, hero, [sorte], lieu);
+    if (connu) {
+      const { absentJusqua: _, ...present } = connu;
+      neufs.push(contactPresent(connu, get().gameTime) ? contactAuxCrans(connu, { relation: 1 }) : { ...present, suiviJusqua: get().gameTime });
+      continue;
+    }
+    const jets: number[] = [];
+    for (const axe of ['service', 'relation'] as const) {
+      const cle = cleDeDe(0, `${axe}.${i}`);
+      const jet = des?.get(cle);
+      if (jet === undefined) return { cle, spec: { n: 1, sides: 10 }, libelle: t(`op.etablirUnContact.${axe}`) };
+      jets.push(jet);
+    }
+    neufs.push({ sorte, lieu, service: serviceDuJet(jets[0]), relation: relationDuJet(jets[1]), suiviJusqua: get().gameTime });
+  }
+  ecrireLesContacts(get, set, heroId, (contacts) => [...contacts.filter((c) => !neufs.some((n) => memeContact(n, c))), ...neufs]);
+  return neufs.map((c) => entreeDuContact(get(), hero, c, 'etabli'));
+}
+
+/** Le lieu où s'établit le Contact `c` de `hero` qui quitte sa ville : le plus proche par les routes où le Guet veille
+ *  (`MapPlace.presenceDuGuet`), hors de sa ville et de celles où `hero` en a un de sa sorte ; `undefined` : aucun.
+ *  DSLF 053 l.27 */
+const autreVille = (s: Jeu, monde: MondeEnLecture, hero: Combatant, c: Contact): IdDeLieu | undefined =>
+  s.worldMap ? lieuxParDistance(s.worldMap, c.lieu).find((id) => s.worldMap?.places.some((p) => p.id === id && p.presenceDuGuet !== undefined) && !contactsEnVille(monde, hero, [c.sorte], id).length) : undefined;
+
+/** L'op `contactEvolue` `o` sur le Contact de `heroId` dont l'évolution se joue (`InterludeState.contactEnJeu`) ; rien sans
+ *  lui. Rend ses entrées du journal, ou le dé qui manque à son absence. DSLF 053 l.11-29 */
+function evoluer(get: Get, set: SetFn, heroId: string, o: Extract<OpDesContacts, { op: 'contactEvolue' }>, des: ContexteDuMonde['des']): EntreeDuJournal[] | DemandeDe {
+  const s = get();
+  const ou = situation(s, heroId);
+  const ref = s.interlude?.contactEnJeu;
+  const contact = ref && ou?.hero.contacts?.find((c) => memeContact(c, ref));
+  if (!ou || !contact) return [];
+  const { hero, monde } = ou;
+  const lieu = o.depart === 'ailleurs' ? autreVille(s, monde, hero, contact) : undefined;
+  if (o.depart && lieu === undefined) {
+    ecrireLesContacts(get, set, heroId, (contacts) => contacts.filter((c) => !memeContact(c, contact)));
+    return [entreeDuContact(s, hero, contact, 'perdu')];
+  }
+  let manque: DemandeDe | undefined;
+  const jours = o.absence === undefined ? undefined : valeurAuxDes(o.absence, hero, (spec, rang) => {
+    const cle = cleDeDe(rang, 'absence');
+    const jet = des?.get(cle);
+    if (jet === undefined) manque ??= { cle, spec, libelle: t('op.contactEvolue.absence') };
+    return jet ?? 0;
+  }, catalogueDu(s));
+  if (manque) return manque;
+  const retour = jours === undefined ? undefined : s.gameTime + jours * MINUTES_PER_DAY;
+  const change: Contact = {
+    ...contactAuxCrans(contact, o), ...(lieu === undefined ? {} : { lieu }), ...(retour === undefined ? {} : { absentJusqua: retour, suiviJusqua: retour }),
+  };
+  ecrireLeContact(get, set, heroId, contact, () => change);
+  if (lieu !== undefined && s.interlude) {
+    set({ interlude: { ...s.interlude, contactEnJeu: { sorte: change.sorte, lieu }, contactsTires: [...s.interlude.contactsTires ?? [], cleDuContact(heroId, change)] } });
+  }
+  return [entreeDuContact(s, hero, change, lieu !== undefined ? 'parti' : retour !== undefined ? 'absent' : 'change')];
+}
+
+/** Joue l'op des Contacts `o` sur le héros `heroId`, et rend ses entrées du journal, ou le dé qui lui manque. */
+export const jouerLOpDesContacts = (get: Get, set: SetFn, o: OpDesContacts, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] | DemandeDe =>
+  (o.op === 'etablirUnContact' ? etablir(get, set, heroId, o.sortes, ctx.des) : evoluer(get, set, heroId, o, ctx.des));
+
+/** Les Contacts du héros `hero` dont l'évolution reste à tirer cet interlude : présents, et pas encore tirés
+ *  (`InterludeState.contactsTires`), ou un trimestre échu depuis (`trimestreEchu`). DSLF 053 l.9 */
+export const contactsATirer = (s: Pick<Jeu, 'interlude' | 'gameTime'>, hero: Combatant): Contact[] =>
+  (hero.contacts ?? []).filter((c) => contactPresent(c, s.gameTime) && (!s.interlude?.contactsTires?.includes(cleDuContact(hero.id, c)) || trimestreEchu(c, s.gameTime)));
+
+/** La clé du Contact `c` du héros `heroId`. */
+export const cleDuContact = (heroId: string, c: RefDeContact): string => `${heroId}/${c.sorte}/${c.lieu}`;
+
+/** Ce que déclare la sorte du Contact `c`. */
+export const sorteDuContact = (s: Partial<CatalogueDeLaPartie>, c: Pick<RefDeContact, 'sorte'>) => garanti(entreeDe('contacts', c.sorte, catalogueDu(s)), c.sorte, 'sorte de Contact');

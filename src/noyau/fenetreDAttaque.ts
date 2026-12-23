@@ -45,6 +45,8 @@ import {
   isHelplessTarget,
   coupAuJet,
   coupAApplique,
+  ligneDeLocalisationVisee,
+  localisationDuCoup,
   penaliteDeMainSecondaire,
   substitutionJetee,
   localisationRelanceeDe,
@@ -61,7 +63,6 @@ import { qualityRefLabel, testSkillLabel } from '../data/schemas/catalogue/libel
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import { t } from '../i18n';
 import { difficultyText } from './difficultyText';
-import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { libelleDuJet, libelleDuReglage } from './libelles';
 import { gesteDuReglage, type BasculeNommee, type ChoixNomme } from './reglages';
 import type { ReglageDu } from './reglagesDuJet';
@@ -239,9 +240,11 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const defenseAttendue = !!res && surfacedDefensePending(s, attaquant, cible, arme, pa);
   const bascule = (reglage: ReglageDu<'attaque'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), active, note });
   const choix = <V extends string>(reglage: ReglageDu<'attaque'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), choisie, options });
-  const viser = ligneDeRegle('viser-une-localisation', 'localisation', undefined, cat);
-  const localisations = (l: HitLocation): { valeur: HitLocation; libelle: string } =>
-    ({ valeur: l, libelle: viser ? t('attaque.lieuVise', { lieu: locationLabel(l, cible.bodyShape), montant: montantAffiche(viser) }) : locationLabel(l, cible.bodyShape) });
+  const visee = localisationDuCoup(attaquant, arme, pa.location) ?? null;
+  const localisations = (l: HitLocation): { valeur: HitLocation; libelle: string } => {
+    const viser = ligneDeLocalisationVisee(attaquant, cible, arme, l, apercu?.soldeAttendu, cat);
+    return { valeur: l, libelle: viser ? t('attaque.lieuVise', { lieu: locationLabel(l, cible.bodyShape), montant: montantAffiche(viser) }) : locationLabel(l, cible.bodyShape) };
+  };
 
   return {
     attaquantId: attaquant.id,
@@ -263,7 +266,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       : null,
     localisation: res || isInanimate(cible)
       ? null
-      : choix('localisation', pa.location ?? null, [{ valeur: null, libelle: t('attaque.auHasard') }, ...LOCALISATIONS_A_L_ECRAN.map(localisations)]),
+      : choix('localisation', visee, [{ valeur: null, libelle: t('attaque.auHasard') }, ...LOCALISATIONS_A_L_ECRAN.map(localisations)]),
     tirDansLeTas: !res && tir && (!!pa.dansLeTas || !raisonTas || tasSansObjet)
       ? {
           armee: !!pa.dansLeTas,

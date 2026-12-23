@@ -384,7 +384,12 @@
         "immuneToFromTarget": null,
         "enversLaCibleToujours": null,
         "combat": {
-          "meleeDamageBonus": true
+          "degatsEnPlus": [
+            {
+              "canal": "melee",
+              "degats": 1
+            }
+          ]
         },
         "attackDR": null,
         "immuneWhileActive": null,

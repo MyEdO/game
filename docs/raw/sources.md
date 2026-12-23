@@ -48,7 +48,7 @@ donc une ref de l'Atlas pointe le **même** endroit que le code.
 | **VDM** | Les Vents de Magie (*Winds of Magic*) | `Warhammer v4 - Les Vents de Magie/` | Magie des 8 Collèges : règles d'incantation révisées + rituels, sorts par domaine, carrières de sorcier, artefacts magiques, créatures magiques (élémentaires/familiers), sites & lignes de force |
 | **CRB** | Warhammer Fantasy Roleplay *5th Edition* — **VO** | `Warhammer Fantasy Roleplay 5e Core Rulebook/` | Cœur des règles de la 5e édition : création de personnage, classes & carrières, compétences & talents, règles générales et de combat, entre-aventures, religion & miracles, magie, direction de jeu, Reikland, équipement, bestiaire |
 | **ADE3** | *Archives of the Empire, Volume III* — **VO** (système manquant, #5064) | `Archives of the Empire - Volume III/` | Entreprises : fondation, créanciers, Expansion, Événements, gangs criminels et guerres de territoire |
-| **DSLF** | *Deft Steps, Light Fingers* — **VO** (système manquant, #5064) | `Deft Steps Light Fingers/` | Crime organisé : diriger un gang, guerre des gangs |
+| **DSLF** | *Deft Steps, Light Fingers* — **VO** (système manquant, #5064) | `Deft Steps Light Fingers/` | Crime organisé : diriger un gang, guerre des gangs · Chasse, chiens et faucons |
 | **Lustria** | *Lustria* — **VO** (système manquant, #5064) | `Lustria/` | Campagne en Lustrie : exploration et pillage des cités-temples, colonies |
 | **TT** | *Tribes and Tribulations* — **VO** (système manquant, #6005) | `Tribes and Tribulations/` | Orcs, Gobelins, Ogres et Trolls : gabarits de créature (Soldat, Tirailleur, Élite, Chef, Seigneur de guerre, Chaman), montures, tribus, magie Waaagh!, Némésis |
 

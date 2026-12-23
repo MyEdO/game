@@ -355,6 +355,12 @@ export const recolterSchema = nommerChamps(z.strictObject({
   ),
 }), { type: { label: "type"  }, coutEnDR: { label: "coût en DR par Disponibilité" } });
 
+/** Le porteur du Flow enchaîne jusqu'à `tests` Tests de l'Activité `activite`, chacun sur le gibier qu'il choisit avant lui,
+ *  et leurs prises s'ajoutent. DSLF 121 l.13-17 ; MyEdO/game#7466 */
+export const chasserSchema = nommerChamps(z.strictObject({
+  type: z.literal('chasser'), activite: ref('activity'), tests: z.int().min(1),
+}), { type: { label: "type" }, activite: { label: "Activité de chasse" }, tests: { label: "Tests au plus" } });
+
 /** Ouvre le PORT d'un lieu de la carte du monde — SCRIPTÉ (arrivée mise en scène, cinématique
  *  de quête) sur le MÊME chemin que l'accostage en mer (`openPortAt`, noyau/seaVoyageFlow) : avec profil
  *  de port → relâche à terre en attente de décision (`pendingShoreLeave`) ; sans profil → transition
@@ -366,7 +372,7 @@ const acteDeSoinSchema = z.union([enumNomme({
   blessures: 'Soigner les Blessures',
   traumatisme: 'Soigner la déchirure', chirurgie: 'Opérer', reeducation: 'Rééduquer un membre',
   infection: 'Traiter une infection de plaie', maladie: 'Guérir une maladie', incision: 'Inciser',
-} satisfies Record<Exclude<ActeDuCorps, 'bandage'>, string>), idDe('etat')]);
+} satisfies Record<Exclude<ActeDuCorps, 'bandage' | 'remede'>, string>), idDe('etat')]);
 
 /** LDB 75 l.19 */
 export const medicalAidSchema = nommerChamps(z.strictObject({
@@ -744,6 +750,7 @@ export type Effect =
   | z.infer<typeof developperSchema>
   | z.infer<typeof batirSchema>
   | z.infer<typeof recolterSchema>
+  | z.infer<typeof chasserSchema>
   | z.infer<typeof openPortSchema>
   | z.infer<typeof medicalAidSchema>
   | z.infer<typeof restoreFortuneSchema>
@@ -819,6 +826,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     developperSchema,
     batirSchema,
     recolterSchema,
+    chasserSchema,
     openPortSchema,
     medicalAidSchema,
     restoreFortuneSchema,
@@ -964,6 +972,7 @@ nommerEffet(ouvrirLEtablissementSchema, "Ouvrir un établissement du lieu");
 nommerEffet(developperSchema, "Développer un établissement");
 nommerEffet(batirSchema, "Bâtir un établissement au lieu du groupe");
 nommerEffet(recolterSchema, "Récolter des herbes");
+nommerEffet(chasserSchema, "Chasser entre deux aventures");
 nommerEffet(openPortSchema, "Ouvrir un port");
 nommerEffet(openTavernGamesSchema, "Jeux de taverne");
 nommerEffet(medicalAidSchema, "Acte de soin payant");
