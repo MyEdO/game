@@ -242,6 +242,11 @@ Autrement dit, on soustrait le **chiffre des dizaines du résultat obtenu** au *
 
 **DR ajoutés par un Talent** : ils ne valent que sur une utilisation RÉUSSIE. LDB 10 l.19 : « pour chaque acquisition de ce Talent, vous gagnez +1 DR pour toute utilisation réussie de la Compétence liée au Talent » (aussi l.11 ; détail à [Talents](talents.md)).
 
+**DR ajoutés par un autre bonus** (objet, Compétence de Savoir, circonstance) : ils changent le degré, jamais le verdict, que donne le dé contre la valeur testée. Un échec ramené à 0 DR reste un échec. Le livre ne le dit pas en une phrase ; il se déduit de :
+> « Si le résultat de votre lancer est supérieur à la Compétence ou la Caractéristique, le Test est un échec, et votre Personnage n'a pas réussi la tâche entreprise. » — `LDB 12 l.13`
+
+> « un succès ou un échec avec un DR de 0 » — `LDB 12 l.94` ; la Table des Résultats porte 0 en Succès Minime et en Échec Minime (`LDB 12 l.110-111`).
+
 **Option — Calculer rapidement un DR** : sur une réussite, le DR est simplement le chiffre des dizaines du résultat du dé. Cette méthode rend le calcul plus fluide. En cas d'échec, on calcule le DR normalement. Avec cette règle optionnelle, plus le résultat est proche de la Compétence utilisée, mieux c'est.
 
 **Sources RAW** :

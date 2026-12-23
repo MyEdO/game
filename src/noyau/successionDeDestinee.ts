@@ -16,8 +16,10 @@ export interface EtatDeSuccessionDeDestinee {
 }
 
 type HerosRetire =
-  | { decede: true }
-  | { decede?: never; destinee?: Destinee; fate?: number };
+  | { decede: true; damne?: never }
+  /** LDB 19 l.89 */
+  | { damne: true; decede?: never }
+  | { decede?: never; damne?: never; destinee?: Destinee; fate?: number };
 
 export function etatDuHerosRetire(s: EtatDeSuccessionDeDestinee, id: string): HerosRetire | undefined {
   return s.retires && Object.prototype.hasOwnProperty.call(s.retires, id) ? s.retires[id] : undefined;
@@ -29,8 +31,8 @@ export function aRecuLeDestinDeLaSuccession(s: EtatDeSuccessionDeDestinee, id: s
 
 export function retirerPourLaDestinee(s: EtatDeSuccessionDeDestinee, heros: Combatant): EtatDeSuccessionDeDestinee {
   const gardeSonDestin = aRecuLeDestinDeLaSuccession(s, heros.id);
-  if (!heros.deces && !heros.destinee && !gardeSonDestin) return s;
-  const retire = heros.deces ? { decede: true as const } : {
+  if (!heros.deces && !heros.damned && !heros.destinee && !gardeSonDestin) return s;
+  const retire = heros.deces ? { decede: true as const } : heros.damned ? { damne: true as const } : {
     ...(heros.destinee ? { destinee: heros.destinee } : {}),
     ...(gardeSonDestin ? { fate: heros.fate ?? 0 } : {}),
   };
@@ -41,7 +43,7 @@ export function reprendrePourLaDestinee(
   s: EtatDeSuccessionDeDestinee, heros: Combatant,
 ): { heros: Combatant; successionDeDestinee: EtatDeSuccessionDeDestinee } {
   const retire = etatDuHerosRetire(s, heros.id);
-  if (!retire || retire.decede) return { heros, successionDeDestinee: s };
+  if (!retire || retire.decede || retire.damne) return { heros, successionDeDestinee: s };
   const retires = { ...s.retires };
   delete retires[heros.id];
   return { heros: { ...heros, ...retire }, successionDeDestinee: { ...s, retires } };

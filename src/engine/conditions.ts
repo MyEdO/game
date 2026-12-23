@@ -37,7 +37,6 @@ import {
 import { evalCondition, flowLitLaCondition, walkFlow, type Condition } from './flowCore';
 import { conditionLockCtx } from './actorView';
 import { tickRound, tickTurn, type Duration } from './duration';
-import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
 import { collectionDuCatalogue, depenseOfferteDe, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -127,8 +126,7 @@ export function etatNonCumulable(id: string, cat: Catalogue = catalogueDuProcess
 
 /** Marqueurs NARRATIFS hors LDB 16 (PAS des États `etats.json`, cf. `data-wellformed.test`) : Pétrifié
  *  (LDB 85), sans entrée catalogue — REGISTRE UNIQUE de l'exception (libellé, sévérité, icone) : le
- *  résolveur `etatConnu`, le nom scanné dans le journal (`conditionIdInText`) et la référence d'État d'une
- *  op (`refDEtatSchema`, `data/schemas/grammaire/mecanique.ts`) le COMPOSENT, aucun n'en garde de copie. */
+ *  résolveur `etatConnu` et la référence d'État d'une op (`refDEtatSchema`, `data/schemas/grammaire/mecanique.ts`) le COMPOSENT, aucun n'en garde de copie. */
 export const NARRATIVE_MARKERS: readonly { id: string; label: string; severity: number; icon: IconId }[] = [
   { id: 'petrifie', label: 'Pétrifié', severity: 95, icon: 'etat/petrifie' },
 ];
@@ -158,18 +156,6 @@ export function etatsPortesInconnus(porteurs: unknown, cat: Catalogue): string[]
 /** Ids que `etatConnu` résout, catalogue vivant puis marqueurs — la liste rendue par un refus. */
 export function etatIdsConnus(cat: Catalogue): string[] {
   return [...collectionDuCatalogue('etats', cat).map((etat) => etat.id), ...NARRATIVE_MARKERS.map((marqueur) => marqueur.id)];
-}
-
-/** id de l'État NOMMÉ dans un texte de journal (jeu de noms FERMÉ : catalogue VIVANT + marqueurs
- *  narratifs), `undefined` sinon — la logique reste keyée par ID, le libellé n'est que le motif
- *  cherché dans un texte FRANÇAIS. SOURCE UNIQUE du scan, partagée par l'importance d'un évènement
- *  (`noyau/combatLog`) et son icone (`gameIso/combatNarration`) ; meurt avec le journal STRUCTURÉ (#1330). */
-export function conditionIdInText(text: string, cat: Catalogue): string | undefined {
-  for (const etat of collectionDuCatalogue('etats', cat)) {
-    if (text.includes(dataLabel(etat.label, etat.id))) return etat.id;
-  }
-  for (const marqueur of NARRATIVE_MARKERS) if (text.includes(marqueur.label)) return marqueur.id;
-  return undefined;
 }
 
 /** Sévérité d'un État par son id (`etats.json` : `severity`, sinon marqueur narratif) ; défaut 10 pour un État
@@ -239,10 +225,18 @@ function empileSurPionExistant(existing: ConditionInstance, value: number, cat: 
   if (existing.derivedFrom) existing.derivedFrom = { ...existing.derivedFrom, stacks: 0 };
 }
 
+/** Tous les Points de Blessure de `c` perdus d'un coup, par `auteur`, et le fait de cette perte dans `log`. LDB 16 l.113 ;
+ *  LDB 18 l.44, l.46 */
+export function viderLesBlessures(c: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue): void {
+  const perdues = c.wounds.current;
+  basculerHorsDeCombat(c, auteur, () => { c.wounds.current = 0; }, cat);
+  if (perdues > 0) log.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues }));
+}
+
 /** Mort subite au dépassement (LDB 18 l.44 et l.46) ou dès zéro (CRB 038 l.96-98). */
 export function appliquerMortSubite(target: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue = catalogueDuProcessus()): void {
   if (target.dead || target.outOfRencontre) return;
-  basculerHorsDeCombat(target, auteur, () => { target.wounds.current = 0; }, cat);
+  viderLesBlessures(target, auteur, log, cat);
   if (regimeDesBlessures(cat).regime === 'crb' && regle('combat-mort-subite-deces', cat) && !hasActiveFlag(target, 'mortSuspendue')) {
     constaterDeces(target, auteur === null ? { genre: 'effet' } : { genre: 'coup', assaillantId: auteur }, auteur, log, cat);
     return;
@@ -329,6 +323,8 @@ function poserEtatSansBascule(
     elanEnJeu: elanAvant && (aLaPose || (gagne && entreeDe('etats', id, cat)?.condition === true && regleDElanJoue('conditionGagnee', cat))),
   };
   const perteAuGain = faits.elanEnJeu && !aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'conditionGagnee', cat) : null; // CRB 042 l.7
+  // EDOC 08 l.176
+  if (gagne && id === COND.extenue && c.etapeDeRepos && c.etapeDeRepos.au === undefined) delete c.etapeDeRepos;
   if (aLaPose || gagne) onConditionGained?.(c, id, faits);
   return perteALaPose ?? perteAuGain;
 }
@@ -655,7 +651,7 @@ function retirerPionsCibles(c: Combatant, inst: ConditionInstance, cible: (p: Pi
   retirerPionsLies(c, inst, n, cat, cible);
   inst.value -= n;
   if (!inst.value) purgerEtats(c, (x) => x === inst, journal, cat);
-  else solderLesCritiques(c, cat);
+  else journal.push(...solderLesCritiques(c, cat));
 }
 
 /** Retire de `c` les pions liés que `vise` désigne dans leur État, sans toucher leurs voisins, chaque retrait dit par son fait.
@@ -701,8 +697,7 @@ function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuR
   }
   // POINT UNIQUE de retrait d'État → une Blessure critique dont tous les États associés sont tombés
   // est GUÉRIE (LDB 18 l.304) : octroie la cicatrice post-guérison (Blessure spectaculaire / Nez cassé, l.61/72).
-  settleHealedCriticals(c, cat);
-  solderLesCritiques(c, cat);
+  a.push(...settleHealedCriticals(c, cat), ...solderLesCritiques(c, cat));
 }
 
 /** Les États que la sortie de `id` pose à un porteur qui portait `portes` juste avant : `EtatData.aLaSortie`, hors
@@ -738,8 +733,7 @@ function purgerEtats(c: Combatant, pred: (x: ConditionInstance) => boolean, a: A
   const avant = new Set(c.conditions.map((x) => x.id));
   inscriptible(c).conditions = c.conditions.filter((x) => !pred(x));
   sortirEtats(c, sortis, avant, (x) => !pred(x), a, cat);
-  settleHealedCriticals(c, cat);
-  solderLesCritiques(c, cat);
+  a.push(...settleHealedCriticals(c, cat), ...solderLesCritiques(c, cat));
 }
 
 /** La purge des États de `c` que `pred` désigne (`purgerEtats`) : le fait de chaque État sorti tout entier, puis les
@@ -1095,19 +1089,21 @@ export type SujetDAvantage = SujetDeLaLigneTests & Omit<EtatTestCtx, 'skill' | '
 
 /** Les sources d'Avantage que `c` porte au Test `sujet` : une par modificateur passif (`testMod { unite: 'avantage' }`),
  *  ceux de tous ses Traits compris, un Avantage ne se cuisant pas au profil, et une par Talent dont une ligne « Tests »
- *  donne l'Avantage (`matchApplies`, `whenHolds` pour ses Conditions). Seul lieu qui les rend. CRB 024 l.50-54 ;
- *  CRB 115 l.62 ; CRB 021 l.5 */
+ *  donne l'Avantage ou le dé des unités (`matchApplies`, `whenHolds` pour ses Conditions). Seul lieu qui les rend.
+ *  CRB 024 l.50-54 ; CRB 115 l.62 ; CRB 021 l.5, l.680 */
 export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: (cond: Condition) => boolean, cat: Catalogue): LigneDeSource[] {
   const ctx: EtatTestCtx = { ...sujet, skill: sujet.skill?.id, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
   const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
   const mods = [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
-  const refs = [
-    ...mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat) ? [m.src] : [])),
+  const sources: { ref: CodexTarget; sens: LigneDeSource['sens'] }[] = [
+    ...mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat) ? [{ ref: m.src, sens: 'avantage' as const }] : [])),
     ...effectiveTalents(c, cat)
-      .filter((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => m.donne && matchApplies(m, t.spec, sujet, whenHolds)))
-      .map((t): CodexTarget => ({ category: 'talents', id: t.talentId })),
+      .flatMap((t) => {
+        const donne = entreeDe('talents', t.talentId, cat)?.test?.matches.find((m) => m.donne && m.donne !== 'dispense' && matchApplies(m, t.spec, sujet, whenHolds))?.donne;
+        return donne && donne !== 'dispense' ? [{ ref: { category: 'talents' as const, id: t.talentId }, sens: donne }] : [];
+      }),
   ];
-  return refs.map((ref) => ({ label: srcLabel(ref, '', cat), famille: 'jet', ref, sens: 'avantage', cause: `${ref.category}/${ref.id}` }));
+  return sources.map(({ ref, sens }) => ({ label: srcLabel(ref, '', cat), famille: 'jet', ref, sens, cause: `${ref.category}/${ref.id}` }));
 }
 
 /** Les modificateurs de DR que les passifs de `c` hors du pool des États et des Sorts (`testMod { unite: 'dr' }` : objet
@@ -1450,7 +1446,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   recueil.push(...rendus, ...portes);
   for (const e of removed) if (e.etatMisDeCote) recueil.push(...reposerLEtatMisDeCote(c, e.etatMisDeCote, cat));
   reconcilierLesBlessures(c, recueil, cat);
-  solderLesCritiques(c, cat);
+  recueil.push(...solderLesCritiques(c, cat));
   return removed;
 }
 
@@ -1771,7 +1767,7 @@ export function poserInconscientSiAbsent(c: Combatant, auteur: string | null, ca
 /** La sortie vivante de la rencontre, pour `raison`, par `auteur`, émise dans `a` : LDB 17 l.31 ; #215 ; #237. */
 export function sortirDeLaRencontre(c: Combatant, raison: RaisonDuRetrait, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   basculerHorsDeCombat(c, auteur, () => { c.outOfRencontre = true; c.exitReason = raison; }, cat);
-  a.push(entreeDeFait(c, { genre: 'retrait', cible: c.id, camp: campOf(c), raison, valeur: -1 }));
+  a.push(entreeDeFait(c, { genre: 'presence', cible: c.id, camp: campOf(c), raison, valeur: -1 }));
 }
 
 /** Limite de Blessures Critiques actives (`inDeathCondition`). LDB 18 l.34. */

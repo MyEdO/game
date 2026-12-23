@@ -69,6 +69,7 @@ export {
   type FaitApplique,
   type ObjetPossede,
   type FaitDeBlessures,
+  type EtapeDeConvalescence,
   type FaitDeSequelle,
   type FaitDeDureeDeMaladie,
   type FaitDIvresse,
@@ -85,7 +86,7 @@ export { idDeLaStructure } from '../engine/structures';
 export { noeudsDuLieu } from '../engine/factions';
 export { penaliteDIvresse, rangeeDIvresse } from '../engine/drunkenness';
 export {
-  ligneDeTexte,
+  entreeDeNarration,
   type CampDuJet,
   type ContexteDuJet,
   type Designe,
@@ -701,11 +702,20 @@ export { musiqueDeLaPartie, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 export { fxDuLieu, meteoDuRegard, meteoSurLesBandes, voilesDuLieu, type FxDuLieu, type MeteoDuRegard } from './monde/meteo';
 export { meteoDuLieu, type MeteoDuLieu } from './meteoDuLieu';
 export { sceneSun } from './monde/soleil';
-export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, referenceDuSujet, type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './jetsEnVue';
+export {
+  consequencesDeLEtape,
+  faitsDeLEtape,
+  jetsEnVue,
+  lectureDuTotal,
+  referenceDuSujet,
+  type ConsequenceEnVue,
+  type JetEnVue,
+  type LigneDeJet,
+} from './jetsEnVue';
 export { tonDuFait } from './recapLine';
 export { fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';
-export { fenetreDuSoin, fenetreDuDRDuSoin } from './soin';
+export { fenetreDuSoin } from './soin';
 export { difficultyText } from './difficultyText';
 export { fenetreDeDefense } from './fenetreDeDefense';
 export {

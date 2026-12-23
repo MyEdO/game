@@ -37,7 +37,8 @@ export const pageDesPlateaux = (projets: readonly ProjetDesPlateaux[], designe =
 /** Dessine dans `vue` le plateau de `scene`, cadré à la largeur d'une carte. */
 function dessiner(vue: HTMLElement, { scene }: PlateauDuProjet): void {
   const plateau = dessinerLePlateau(terrainDeLaScene(scene));
-  vue.innerHTML = `<div class="plateau">${plateau.svg}</div>`;
+  // les découpes d'un plateau portent sa case pour id : la page, qui en montre plusieurs, y met aussi la scène
+  vue.innerHTML = `<div class="plateau">${plateau.svg.replace(/plateau-pente-/g, `plateau-pente-${scene.id}-`)}</div>`;
   poserALEchelle(vue, vue.querySelector<HTMLElement>('.plateau')!, plateau.cadrage, LARGEUR_DU_PLATEAU / plateau.cadrage.largeur);
 }
 

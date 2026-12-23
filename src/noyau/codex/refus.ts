@@ -118,6 +118,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'apportHorsBourse': case 'reputationPurseKo': case 'craftMaterialsKo': case 'bourseDuPayeurInsuffisante':
       return { qui: r.qui, cout: formatMoney(r.cout) };
     case 'orderTooExpensive': case 'apportHorsRichesse': case 'apportAuDela': return { cout: formatMoney(r.cout) };
+    case 'objetAuDelaDuPlafond': return { cout: formatMoney(r.cout), plafond: formatMoney(r.plafond) };
     case 'apportMinimal': return { minimum: formatMoney(r.minimum) };
     case 'mecenatMin': return { min: formatMoney(r.min) };
     case 'craftBusy': return { qui: r.qui, ouvrage: refLabel('trappings', r.ouvrage, undefined, cat) };
@@ -195,7 +196,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':
     case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement': case 'regleOptionnelleInconnue':
     case 'ficheInconnue': case 'pretireInconnu': case 'actionInconnue':
-    case 'rangeeInconnue': case 'indiceInconnu': case 'jeuInconnu': case 'archetypeInconnu':
+    case 'rangeeInconnue': case 'indiceInconnu': case 'jeuInconnu':
     case 'carriereInconnue': case 'especeInconnue':
       return { id: r.id };
     case 'leveeFactionInconnue': case 'leveeProfilInconnu': case 'leveeRythmeNonEntier': case 'leveePlafondNonEntier':

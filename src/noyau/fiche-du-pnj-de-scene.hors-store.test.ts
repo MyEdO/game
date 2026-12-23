@@ -223,6 +223,7 @@ describe('la prêtresse que sa Colère laisse Inconsciente', () => {
     expect(soeur().wounds.current).toBe(0);
     expect(etats(soeur())).toContain('inconscient');
     expect(s().fichesDesPnj.map((g) => g.fiche.id)).toEqual(['soeur']);
+    imposerLesD100(1);
     s().avancerLeTemps(MINUTES_PER_DAY);
     expect(soeur().wounds.current).toBeGreaterThan(0);
     expect(etats(soeur())).not.toContain('inconscient');
@@ -325,6 +326,7 @@ describe('le registre et le temps', () => {
     s().avancerLHorloge(120);
     expect(etats(soeur())).not.toContain('a-terre');
     const avant = soeur().wounds.current;
+    imposerLesD100(1);
     s().avancerLeTemps(MINUTES_PER_DAY);
     expect(soeur().wounds.current).toBeGreaterThan(avant);
   });

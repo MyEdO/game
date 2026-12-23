@@ -122,6 +122,21 @@ describe('Récolter (MSRC 04 l.57-70)', () => {
     expect(offertes(banc)).toEqual([DES_PINS, DES_PRES, DU_MARAIS, 'terminer']);
   });
 
+  it('sur une carte dessinée sans région, offre l’herbe de la forêt où se pose le lieu (MyEdO/game#7466)', () => {
+    const { banc, h } = recolte();
+    const contour = [{ x: 10, y: 0 }, { x: 30, y: 0 }, { x: 30, y: 20 }, { x: 10, y: 20 }];
+    const provenanceDuMilieu = { maison: 'fixture' };
+    banc.setState({
+      worldMap: carteEcrite({
+        id: 'carte', label: 'Carte', routes: [], places: [{ id: 'hameau', label: 'hameau', pos: { x: 20, y: 10 }, scene: { id: 'hameau' } }],
+        decor: { poses: [], traces: [], zones: [{ id: 'foret', motif: 'vegetation/sapin', graine: 1, contour, milieu: { id: CONIFERES }, provenanceDuMilieu }] },
+      }),
+    });
+    pratiquer(banc.getState, h.id, ACTIVITE);
+    confirmerLeTestDuFlow(banc, true, 10);
+    expect(offertes(banc)).toEqual([DES_PINS, 'terminer']);
+  });
+
   it('chaque option abordable donne une dose et retire son coût ; une herbe prise ne revient pas ; plus rien d’abordable clôt la récolte', () => {
     const { banc, h } = pratiquerLaRecolte(true, 3);
     expect(offertes(banc)).toEqual([DES_PINS, DES_PRES, DU_MARAIS, 'terminer']);

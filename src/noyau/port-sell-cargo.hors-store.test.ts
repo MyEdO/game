@@ -12,7 +12,6 @@ import { setRule } from '../engine/policy';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
 import { sellChance, type PortProfile } from '../engine/seaVoyage';
 import type { Combatant, SkillInstance } from '../engine/types';
-import { texteDe } from '../engine/journal.testkit';
 import { entreeDeRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { MARCHANDAGE } from '../engine/bargain';
@@ -115,7 +114,7 @@ describe('la vente de cargaison au port — cascade Ragot → acheteur → March
     get().fenetreChoisir('port', 'vendre', 'lot-1');
     await drain();
     expect(get().pendingCascade).toBeNull();
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /la moitié \(20 Enc\) trouve preneur/.test(l))).toBe(true);
+    expect(faitsDe(get().journal).flatMap((f) => (f.genre === 'chargement' ? [f.valeur] : []))).toEqual([-20]);
     expect(get().vessel!.cargo).toEqual([{ uid: 'lot-1', cargoId: 'bois-mer', enc: 20, basePriceGold: 10 }]); // moitié vendue
   });
 
