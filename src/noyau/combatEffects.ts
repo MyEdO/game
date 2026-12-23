@@ -2003,7 +2003,7 @@ function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 
     if (!decision.joue) return [];
     const { difficulty = decision.difficulty, ...voie } = voieDuHeros(s, actor, voies, decision.difficulty, node.test, cat) ?? {};
     const sujet = { ...decision.sujet, ...voie };
-    return [{ actor, difficulty, bonusSlOnSuccess: drDeReussiteDuTest(s, actor, sujet, porteur?.activiteDuTest), ligne: { test: { ...sujet, sense: node.test.sense, modificateurs: node.test.modificateurs, vsGroups: node.test.vsGroups, vsStatus: node.test.vsStatus, monde: cc.monde }, whenHolds, pont, ...surLeDRDuJeteur(node.test) } }];
+    return [{ actor, difficulty, bonusSlOnSuccess: drDeReussiteDuTest(s, actor, sujet, porteur?.activiteDuTest), ligne: { test: testEnSituation(node.test, sujet, cc), whenHolds, pont, ...surLeDRDuJeteur(node.test) } }];
   });
   if (!porteurs.length) return false;
   openBand(get, set, {
@@ -2027,6 +2027,12 @@ function voieDuHeros(s: Jeu, heros: Combatant, voies: readonly VoieDeFlux[], dif
   );
   return voies.length > 1 ? maxBy(voies.filter((v) => peutTenter(heros, v, cat)), chance)?.item : undefined;
 }
+
+/** Le Test que lit la ligne de son jeteur : son sujet `sujet`, et ce que le nœud `test` dit de sa situation (sens, modificateurs,
+ *  groupes, Statut, monde). LDB 12 l.137 */
+const testEnSituation = (test: FlowTest, sujet: ReturnType<typeof resoudreFlowTest>['sujet'], { monde }: ConditionCtx) => ({
+  ...sujet, sense: test.sense, modificateurs: test.modificateurs, vsGroups: test.vsGroups, vsStatus: test.vsStatus, monde,
+});
 
 /**
  * Ouvre le Test OPPOSÉ d'un nœud `test` hors combat (`FlowTest.opposed.adversaire`) : le porteur du Flow, sinon le meneur du
@@ -2054,7 +2060,7 @@ function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 't
   const skillLabel = testSkillLabel(node.test, cat) ?? label;
   const etape = monoStep({
     id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: skillLabel,
-    actor: hero, ligne: { test: decision.sujet, whenHolds }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: node.test.stake,
+    actor: hero, ligne: { test: testEnSituation(node.test, decision.sujet, siennes), whenHolds }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: node.test.stake,
     bonusSlOnSuccess: drDeReussiteDuTest(get(), hero, decision.sujet, porteur?.activiteDuTest),
     meta: {
       ...metaDeBranche(node, label, porteur),

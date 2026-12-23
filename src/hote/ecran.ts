@@ -111,6 +111,7 @@ import {
   type Equipe,
   type Money,
   type IconId,
+  type MarcheEnVue,
   type IdDeCouche,
   type LieuDuPlan,
   type LieuMisEnPage,
@@ -1488,6 +1489,14 @@ function voyage(p: Projection): Element[] {
   ];
 }
 
+/** Ce qu'un lot en vue a d'illicite ici : sa nature, les marchandises licites qui le cachent chez son porteur, ses papiers ; rien
+ *  d'un lot licite. Salzenmund 69 l.46 ; Salzenmund 71 l.49 */
+export const pucesDeContrebande = (l: Pick<MarcheEnVue['cargaison'][number]['lots'][number], 'nature' | 'couverture' | 'enRegle'>): Puce[] => [
+  ...(l.nature === null ? [] : [puce('nature', t('ecran.marche.nature'), l.nature)]),
+  ...(l.couverture ? [puce('couverture', t('ecran.marche.couverture'), t('ecran.marche.encDeCouverture', { licite: l.couverture.licite, illicite: l.couverture.illicite }), t(l.couverture.cachee ? 'ecran.marche.cachee' : 'ecran.marche.aDecouvert'))] : []),
+  ...(l.enRegle ? [puce('papiers', t('ecran.marche.papiers'), t('ecran.marche.enRegle'))] : []),
+];
+
 /** Le marché de cargaison ouvert (`Projection.marche`) : la bourse, la recherche de contrebande, chaque offre en entité, son
  *  Enc disponible, sa nature illicite, son prix
  *  par Enc, la qualité de son vin ou son évaluation, puis le bouton qui en compose l'achat, pressé quand il se compose,
@@ -1533,8 +1542,7 @@ function marche(p: Projection, cat: Catalogue): Element[] {
       elements: [
         puce('porteur', c.nom, enc(l.enc)),
         puce('quantite', t('ecran.marche.quantite'), enc(l.enc)),
-        ...(l.nature === null ? [] : [puce('nature', t('ecran.marche.nature'), l.nature)]),
-        ...(l.enRegle ? [puce('papiers', t('ecran.marche.papiers'), t('ecran.marche.enRegle'))] : []),
+        ...pucesDeContrebande(l),
         parEnc(l.prixParEnc),
         ...(l.devis && !l.vendre.refus ? [
           puce('estimation', t('ecran.marche.vente'), formatMoney(l.devis.estimation)),

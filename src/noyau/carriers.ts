@@ -272,6 +272,19 @@ export function lotsIllicites(s: EtatDesLotsIllicites, cat: Catalogue): { carrie
   });
 }
 
+/** L'Enc des lots illicites (`natureDe`) et celui des licites d'un porteur chargé de `cargo`. Salzenmund 71 l.49 */
+export function couvertureDe(cargo: readonly CargoLot[], natureDe: (lot: CargoLot) => string | undefined): { illicite: number; licite: number } {
+  const illicite = cargoTotalEnc(cargo.filter(natureDe));
+  return { illicite, licite: cargoTotalEnc(cargo) - illicite };
+}
+
+/** Une cargaison illicite cachée : sous autant d'Enc licites, le même porteur portant les deux. Valeur maison. Salzenmund 71 l.49 */
+export const estCouverte = ({ illicite, licite }: ReturnType<typeof couvertureDe>): boolean => licite >= illicite;
+
+/** Les lots illicites du groupe sont-ils cachés (`estCouverte`) sur chacun de leurs porteurs. PUR. Salzenmund 71 l.49 */
+export const cargaisonCouverte = (s: EtatDesLotsIllicites, cat: Catalogue): boolean =>
+  bulkCarriers(s, cat).every((c) => estCouverte(couvertureDe(c.cargo, natureAuLieuDuGroupe(s, cat))));
+
 /** Le lot de vrac `uid` et le porteur qui le tient, `undefined` hors des porteurs du groupe. */
 export function lotDeCargaison(s: CarrierStateSlice, uid: string, cat: Catalogue = catalogueDuProcessus()): { porteur: CargoCarrier; lot: CargoLot } | undefined {
   for (const porteur of bulkCarriers(s, cat)) {

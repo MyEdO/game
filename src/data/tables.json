@@ -20721,7 +20721,7 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Le contrôle des cargaisons",
-    "maison": "Le livre dit qui contrôle, sans dire quand ni comment. Le contrôle suit la présence du Guet, au D10 plus celle du lieu : à 5 ou moins, la cargaison passe ; à 6 ou plus, on la fouille. Un Test opposé de Discrétion (urbaine) contre la Perception du Guet la cache, aux modificateurs de la patrouille selon sa distance. Le garde connaît les tours du métier et reconnaît la contrebande qu’il trouve, sans Test de Savoir (Loi).",
+    "maison": "Le livre dit qui contrôle, sans dire quand ni comment. Le contrôle suit la présence du Guet, au D10 plus celle du lieu : à 5 ou moins, la cargaison passe ; à 6 ou plus, on la fouille. Un Test opposé de Discrétion (urbaine) contre la Perception du Guet la cache, aux modificateurs de la patrouille selon sa distance. Sous autant de marchandises licites, elle se cache à +20. Le garde connaît les tours du métier et reconnaît la contrebande qu’il trouve, sans Test de Savoir (Loi).",
     "source": {
       "book": "salzenmund",
       "page": 136,
@@ -20754,6 +20754,16 @@
               "spec": "urbaine"
             },
             "difficulty": "intermediaire",
+            "modificateurs": [
+              {
+                "when": {
+                  "kind": "lotsIllicites",
+                  "couverts": true
+                },
+                "mod": 20,
+                "label": "Cargaison de couverture"
+              }
+            ],
             "opposed": {
               "attacker": "initiative",
               "attackerSkill": "perception",
@@ -20808,6 +20818,16 @@
               "spec": "urbaine"
             },
             "difficulty": "intermediaire",
+            "modificateurs": [
+              {
+                "when": {
+                  "kind": "lotsIllicites",
+                  "couverts": true
+                },
+                "mod": 20,
+                "label": "Cargaison de couverture"
+              }
+            ],
             "opposed": {
               "attacker": "initiative",
               "attackerSkill": "perception",
@@ -20862,6 +20882,16 @@
               "spec": "urbaine"
             },
             "difficulty": "intermediaire",
+            "modificateurs": [
+              {
+                "when": {
+                  "kind": "lotsIllicites",
+                  "couverts": true
+                },
+                "mod": 20,
+                "label": "Cargaison de couverture"
+              }
+            ],
             "opposed": {
               "attacker": "initiative",
               "attackerSkill": "perception",
