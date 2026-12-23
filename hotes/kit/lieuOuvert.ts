@@ -108,7 +108,7 @@ export function lieuOuvert(z: Zones, d: DessinsDeLHote, o: PagesDuLieu = {}): st
     .concat((z['carnet.titre'] ?? []).map((c) => rond(d.icone(c.elements.find((x) => x.type === 'icone')?.icone ?? 'navigation/carnet'), esc(c.nom), 'data-a="carnet"', 'grand')));
   const cadres = [
     `<div class="place-cadre" ${place(PLACES_SUR_LA_SURFACE.titre)}>${cartouche({ icone: d.icone('scenario/ville'), nom: esc(titre), sous: esc(date?.texte ?? ''), taille: 'titre' })}${o.sortie ? `<div class="gestes">${o.sortie}</div>` : ''}</div>`,
-    o.avis ? `<div class="place-cadre nouvelles" ${place(PLACES_SUR_LA_SURFACE.gauche)}>${cadre(o.avis, { fond: 'bois' })}</div>` : '',
+    o.avis ? `<div class="place-cadre nouvelles" ${place(PLACES_SUR_LA_SURFACE.gauche)}>${cadre(o.avis, { fond: 'bois', classe: 'pan' })}</div>` : '',
     `<div class="ronds-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.ronds)}>${ronds.join('')}</div>`,
     contenu && cadreA(PLACES_SUR_LA_SURFACE.panneau, contenu, { fond: 'bois', ruban: montre?.nom ?? MOTS.surPlace, classe: 'sur-place', attrs: `data-zone="${montre?.zone ?? 'fenetre.corps'}"` }),
     o.appel ? `<div class="appel-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.appelLong)}>${o.appel}</div>` : '',

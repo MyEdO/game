@@ -19,7 +19,7 @@ export function partieJoueurA(demarrer: Demarrer, lieu: string, stockage = stock
     expect($('.joueur-de-campagne .refus')?.textContent ?? null, `refus après ${sel}`).toBeNull();
   };
   demarrer(page, stockage);
-  clic('[data-id=jouer]');
+  clic('[data-id=observer]');
   clic('[data-panneau=lieux]');
   Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste')).find((e) => e.textContent?.includes(lieu))!.querySelector('button')!.click();
   clic('[data-jouer-ici]');
@@ -73,7 +73,8 @@ export function verifierLeVoyage(demarrer: Demarrer, lieu: string, voisin: strin
   });
 }
 
-export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu: string) {
+/** La partie du groupe, ouverte au lieu `lieu` de la carte observée, et de l'écran titre à son lieu de départ `depart`. */
+export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu: string, depart: string) {
   describe('La partie joueur de la campagne', () => {
     poserLEcranDeJsdom();
     it('recrute, ouvre les activités du lieu, revient au même tour et reprend sa partie', () => {
@@ -114,6 +115,31 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       clic('[data-reprendre]');
       expect($('[data-service=administration]')).toBeTruthy();
       clic('[data-observer]');
+      page.remove();
+    }, 120000);
+
+    it('de l’écran titre, « Jouer » compose le groupe au lieu de départ ; sa sortie rend le titre, où « Continuer » reprend et « Jouer » avertit (#7541)', () => {
+      const page = document.createElement('main');
+      document.body.append(page);
+      const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
+      const clic = (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); };
+      demarrer(page, stockageEnMemoire());
+      expect($('[data-id=continuer]'), 'rien à reprendre').toBeNull();
+      clic('[data-id=jouer]');
+      expect($('[data-geste=commencer]')?.textContent).toContain(depart);
+      clic('[data-jeu*="recruterLeHeros"]:enabled');
+      clic('[data-geste=commencer]:enabled');
+      const auLieu = () => $('.joueur-de-campagne .lieu-ouvert .de-titre')?.textContent ?? '';
+      expect(auLieu(), 'au lieu de départ').toContain(depart);
+      clic('.joueur-de-campagne [data-observer]');
+      expect($('.joueur-de-campagne')).toBeNull();
+      clic('[data-id=continuer]');
+      expect(auLieu(), 'reprise').toContain(depart);
+      clic('.joueur-de-campagne [data-observer]');
+      clic('[data-id=jouer]');
+      expect($('.joueur-de-campagne'), 'l’avis avant la partie neuve').toBeNull();
+      clic('[data-remplacer]');
+      expect($('[data-geste=commencer]:disabled'), 'un groupe neuf à composer').not.toBeNull();
       page.remove();
     }, 120000);
 

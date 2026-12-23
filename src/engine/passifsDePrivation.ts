@@ -3,6 +3,7 @@ import type { DiceSpec } from './dice';
 import type { ExposureKind } from './exposure';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
+import { effetsAgissants } from './suspension';
 
 /** LDB 18 l.330, l.334, l.340, l.342 ; CRB 037 l.57-67 */
 export const PREMIER_ECHEC: Record<ExposureKind | 'faim' | 'soif', CharKey[]> = {
@@ -40,7 +41,7 @@ export function thirstCharPenalties(c: Combatant, key: CharKey): number[] {
 
 /** Un Désavantage par cause dont la règle le dit, le second échec étendant sa portée. CRB 037 l.57-67 */
 export function desavantagesDePrivation(c: Combatant, key: CharKey | undefined, cat: Catalogue): number {
-  const echecs = (kind: ExposureKind) => c.activeEffects?.filter((e) => e.effectId === EFFET_D_EXPOSITION[kind]).length ?? 0;
+  const echecs = (kind: ExposureKind) => effetsAgissants(c).filter((e) => e.effectId === EFFET_D_EXPOSITION[kind]).length;
   const parRegle = (regle: 'exposition' | 'faim-et-soif', touchees: boolean[]) => {
     const n = touchees.filter(Boolean).length;
     return n && penaliteDEchec(regle, cat) === 'desavantage' ? n : 0;
@@ -59,10 +60,19 @@ export function releverBlessuresDExposition(c: Combatant, kind: ExposureKind, n:
   c.blessuresDExposition = { ...c.blessuresDExposition, [kind]: n };
 }
 
+/** Ramène le relevé d'Exposition de `c`, soigné, aux Blessures qui lui manquent encore : une perte ultérieure d'une autre
+ *  cause ne s'y ajoute pas. Mute `c`. MSRC 04 l.213 */
+export function bornerLeReleveDExposition(c: Combatant): void {
+  for (const kind of Object.keys(c.blessuresDExposition ?? {}) as ExposureKind[]) releverBlessuresDExposition(c, kind, blessuresDExposition(c, kind));
+}
+
 /** LDB 18 l.330-342 ; CRB 037 l.57-67 */
 export function degatsDePrivation(be: number, jet: number): number {
   return Math.max(1, jet - be);
 }
+
+/** Le dé que demande le `failures`-ième échec de Faim ou de Soif, `null` sans dé. LDB 18 l.340, l.342 ; CRB 037 l.65-67 */
+export const deDePrivation = (failures: number): DiceSpec | null => (failures > 1 ? { n: 1, sides: 10 } : null);
 
 /** Le dé que demande la `failures`-ième défaillance d'Exposition, `null` sans dé. LDB 18 l.330, l.334 ; CRB 037 l.57-59 */
 export const deDExposition = (failures: number): DiceSpec | null => (failures > 2 ? { n: 1, sides: 10 } : null);

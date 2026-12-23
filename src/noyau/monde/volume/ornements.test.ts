@@ -16,6 +16,8 @@ import { WALL_H_M } from '../iso';
 import { scenePlanDefects } from '../../planDefects';
 import { capDuFaite, SOUCHE } from './ornements';
 import { edgeKey } from '../facades';
+import { ancreDuDecor } from '../footprint';
+import { sceneMetresPerTile } from '../../../geometry/grid';
 import {
   EPI, FACADE, FEATURES, FOYER_DE_LA_CHAPELLE, FOYER_DEHORS, laRue, NAPPE_DE_LA_CHAPELLE,
 } from './ornements.testkit';
@@ -116,6 +118,18 @@ describe('les souches des foyers', () => {
     expect(pose.cap).toBe('N');
     expect(pose.nappe).toBe(NAPPE_DE_LA_CHAPELLE);
     expect(pose.piedM).toBeCloseTo(fieldHeightAt(field, { x: x + 0.5, y }) + SOUCHE.liftM, 9);
+  });
+
+  it('un foyer de biais tourne sa souche avec lui, au dos de son corps', () => {
+    const { x, y } = FOYER_DE_LA_CHAPELLE.pos;
+    const biaisee = laRue();
+    biaisee.entities[0] = { ...FOYER_DE_LA_CHAPELLE, biaisDeg: 30 };
+    const pose = poseDe(biaisee, `souche/${FOYER_DE_LA_CHAPELLE.id}`);
+    const centre = ancreDuDecor(biaisee.entities[0], sceneMetresPerTile(biaisee));
+    expect([pose.cap, pose.biaisDeg]).toEqual(['N', 30]);
+    expect(pose.ancre.x - centre.x, 'vers l’est d’un demi-pas tourné de 30°').toBeCloseTo(0.25);
+    expect(pose.ancre.y - centre.y).toBeCloseTo(-Math.sqrt(3) / 4);
+    expect(poseDe(scene, `souche/${FOYER_DE_LA_CHAPELLE.id}`).ancre).toEqual({ x, y: y - 0.5 });
   });
 
   it('un foyer qu’aucune nappe ne couvre ne pose pas de souche', () => {

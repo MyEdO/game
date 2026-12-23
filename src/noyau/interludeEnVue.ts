@@ -19,12 +19,22 @@ import { formatMoney, fromBrass, PA_PER_SC, toBrass, type Money } from '../engin
 import { echoppesDInterlude, interludeCatalog, type BankDeposit } from './interludeFlow';
 import { armyMight, refusDePrepaDeBataille } from './massBattleFlow';
 import {
-  devisDeCloture, devisDeDepot, evenementDuJet, articlesACommander, refusDAcquitterUneFaveur, refusDActivite, refusDeCommande, refusDeRetrait,
+  activiteDeLEdition, activiteDuVerbe,
+  devisDeCloture,
+  devisDeDepot,
+  evenementDuJet,
+  refusDAcquitterUneFaveur,
+  refusDActivite,
+  refusDeCommande,
+  refusDeRetrait,
+  articlesACommander,
 } from './verdictsDInterlude';
 import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } from './choixDeFenetre';
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
 import { fenetreDuJeu } from './combatAuto';
 import { refusDeDecisionDeGroupe } from './netOwnership';
+import { estDetenu, herosDeLInterlude } from './compagnies';
+import { autresCarrieres, buildAdvancementView, changementVers } from './monde/advancement';
 import { libelleDuChoix } from './libelles';
 import { garanti } from '../lib/garanti';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -40,9 +50,9 @@ import type { PlayerText } from '../i18n/playerText';
  *  maintenant (`null` s'il se joue). */
 export interface GesteDInterlude { libelle: string; cout: CoutDeLaValeur | null; geste: GesteDuNoyau; refus: RaisonDuRefus | null }
 
-/** Une Activité jouée par son verbe : son nom, ce qui la ferme toute (`refus`), et ses gestes, un seul sans cible, un par
- *  cible sinon (`cible` : elle en vise une). */
-export type ActiviteEnVue = { libelle: string; refus: RaisonDuRefus | null; gestes: GesteDInterlude[] } & ({ cible: true; id: 'order' | 'faveur' } | { cible: false; id: string });
+/** Une Activité jouée par son verbe : son entrée au catalogue (`activite`, absente quand son édition n'en porte pas), son nom, ce qui la ferme toute (`refus`), et
+ *  ses gestes, un seul sans cible, un par cible sinon (`cible` : elle en vise une). */
+export interface ActiviteEnVue { id: string; activite?: string; libelle: string; refus: RaisonDuRefus | null; cible: boolean; gestes: GesteDInterlude[] }
 
 /** Un choix de l'Activité que compose un héros : son axe, son nom, puis chaque valeur qu'il ouvre, ce qu'elle coûte
  *  (`null` : rien), le geste qui la prend, ce qui la ferme, et si c'est la sienne. */
@@ -84,7 +94,7 @@ export interface InterludeEnVue {
   entretiensManques: { sorte: string; lieu: PlayerText }[]; quotas: { nom: PlayerText; sorte: string; montant: Money; paye: boolean }[];
 }
 
-type Etat = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'compagnies' | 'compagnieDuGroupe' | 'massBattle' | 'favors' | 'worldMap' | 'entreprises'> & Partial<CatalogueDeLaPartie>;
+type Etat = Pick<Jeu, 'interlude' | 'party' | 'detenus' | 'bank' | 'compagnies' | 'compagnieDuGroupe' | 'massBattle' | 'favors' | 'worldMap' | 'entreprises'> & Partial<CatalogueDeLaPartie>;
 
 /** Le choix `axe` de l'Activité que compose `h`, parmi ce que l'interlude lui ouvre (`OUVERTS_DU_CHOIX`). */
 function choix(s: Jeu, h: Combatant, axe: AxeDe<'interlude'>): ChoixDInterlude {
@@ -113,23 +123,33 @@ function compositionDuHeros(s: Jeu, h: Combatant): Pick<HerosDInterlude, 'compos
   };
 }
 
-/** Les Activités de `h` que joue leur verbe : Commande (l'invention planifiée d'abord, CRB 048 l.170), Faveurs dues, puis la préparation de bataille de ce lieu. */
-function activitesDuHeros(s: Etat, h: Combatant): ActiviteEnVue[] {
+/** Le changement de carrière du détenu `h`, vers celles qui se pratiquent en geôle (`CareerData.enGeole`). DSLF 094 l.7 */
+function carrieresDeLaGeole(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActiviteEnVue {
+  const vue = buildAdvancementView(s, h);
+  const offres = autresCarrieres(s, h, vue).flatMap((c) => c.offres.map((o) => ({ label: o.label, ...changementVers(s, h, vue, o.id, 1) }))).filter((o) => o.refus?.motif !== 'carriereHorsDeLaGeole');
+  return { id: 'carriere', activite: activiteDuVerbe(h, 'changementDeCarriere', catalogueDu(s))?.id, libelle: t('interlude.carriere'), refus: null, cible: true, gestes: offres.map((o) => ({ libelle: o.label, cout: { px: o.cout }, geste: o.geste, refus: o.refus })) };
+}
+
+/** Les Activités de `h` que joue leur verbe : Commande (l'invention planifiée d'abord, CRB 048 l.170), Faveurs dues, puis la préparation de bataille de ce lieu ; d'un détenu, le
+ *  seul changement de carrière. DSLF 094 l.5-7 */
+function activitesDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActiviteEnVue[] {
+  if (estDetenu(s, h.id)) return [carrieresDeLaGeole(s, h)];
   const cat = catalogueDu(s);
   const ferme = refusDActivite(s, h.id);
-  const parCible = (id: 'order' | 'faveur', libelle: string, gestes: GesteDInterlude[]): ActiviteEnVue => ({ id, libelle, refus: gestes.length ? ferme : ferme ?? { motif: 'activiteSansCible' }, cible: true, gestes });
+  const parCible = (id: string, activite: string, libelle: string, gestes: GesteDInterlude[]): ActiviteEnVue => ({ id, activite, libelle, refus: gestes.length ? ferme : ferme ?? { motif: 'activiteSansCible' }, cible: true, gestes });
   const favors = (s.favors ?? []).filter((f) => f.heroId === h.id && f.sens === 'due');
   const aCommander = articlesACommander(h, cat);
+  const commande = activiteDeLEdition(h, 'commande', cat);
   return [
-    parCible('order', t('interlude.commande'), aCommander.map((o) => ({
+    parCible('order', commande.id, commande.label, aCommander.map((o) => ({
       libelle: o.label, cout: { prix: fromBrass(o.priceBrass) }, geste: { verbe: 'commanderLObjet', args: [h.id, o.id] }, refus: refusDeCommande(s, h.id, o.id),
     }))),
-    ...(favors.length ? [parCible('faveur', t('interlude.faveur'), favors.map((f) => ({
+    ...(favors.length ? [parCible('faveur', activiteDeLEdition(h, 'rachatDeFaveur', cat).id, t('interlude.faveur'), favors.map((f) => ({
       libelle: f.owedTo, cout: null, geste: { verbe: 'solderLaFaveur', args: [h.id, f.id] }, refus: refusDAcquitterUneFaveur(s, h.id, f.id),
     })))] : []),
     ...interludeCatalog(s, h).filter((d) => d.contexts.includes('bataille')).map((def): ActiviteEnVue => {
       const refus = ferme ?? refusDePrepaDeBataille(garanti(s.massBattle, def.id, 'bataille à préparer'), h, def, catalogueDu(s));
-      return { id: def.id, libelle: def.label, refus, cible: false, gestes: [{ libelle: def.label, cout: null, geste: { verbe: 'menerLActionDeBataille', args: [h.id, def.id] }, refus }] };
+      return { id: def.id, activite: def.id, libelle: def.label, refus, cible: false, gestes: [{ libelle: def.label, cout: null, geste: { verbe: 'menerLActionDeBataille', args: [h.id, def.id] }, refus }] };
     }),
   ];
 }
@@ -181,9 +201,6 @@ export function libelleDuDepot(d: PresentationDuDepot): string {
  *  hôte. */
 export interface LieuDInterlude { id: string; nom: string; icone: string; rang: number; accueil?: string }
 
-/** Le service qui tient chaque geste de l'interlude joué par son verbe. LDB 23 l.164-184 */
-const SERVICE_DU_GESTE = { order: 'forgeron', faveur: 'demeure', depot: 'banque' } as const;
-
 function lieuDuService(id: string, cat: Catalogue): LieuDInterlude {
   const services = collectionDuCatalogue('lieuxServices', cat);
   const rang = services.findIndex((s) => s.id === id);
@@ -191,14 +208,18 @@ function lieuDuService(id: string, cat: Catalogue): LieuDInterlude {
   return { id, nom: label, icone: garanti(icon, id, 'dessin du service'), rang, ...(hostLine ? { accueil: hostLine } : {}) };
 }
 
-/** Le lieu où se mène l'Activité `id` ; `undefined` si sa donnée n'en nomme aucun. */
-export function lieuDeLActivite(id: string, cat: Catalogue): LieuDInterlude | undefined {
-  const service = entreeDe('activities', id, cat)?.service?.id;
+/** Le lieu où le héros `heroId` mène l'Activité `id` : sa geôle s'il est détenu, sinon le service que nomme la donnée ;
+ *  `undefined` si elle n'en nomme aucun. DSLF 094 l.5-7 */
+export function lieuDeLActivite(s: Pick<Jeu, 'detenus'> & Partial<CatalogueDeLaPartie>, heroId: string, id: string): LieuDInterlude | undefined {
+  const cat = catalogueDu(s);
+  const geole = s.detenus.find((d) => d.heros.id === heroId)?.geole;
+  const service = geole ? garanti(collectionDuCatalogue('lieuxServices', cat).find((l) => l.geole === geole), geole, 'geôle du détenu').id
+    : entreeDe('activities', id, cat)?.service?.id;
   return service ? lieuDuService(service, cat) : undefined;
 }
 
-/** Le lieu où se joue le geste `geste` de l'interlude. */
-export const lieuDuGesteDInterlude = (geste: keyof typeof SERVICE_DU_GESTE, cat: Catalogue): LieuDInterlude => lieuDuService(SERVICE_DU_GESTE[geste], cat);
+/** La banque, où se font et se retirent les dépôts. LDB 23 l.164-176 */
+export const banqueDInterlude = (cat: Catalogue): LieuDInterlude => lieuDuService('banque', cat);
 
 /** Les armées de la bataille que l'interlude prépare, chacune à sa Puissance ; `null` sans bataille. ADE II 08 l.65 */
 export const forcesAPreparer = (s: Pick<Jeu, 'massBattle'>): { allie: ForceEnVue; ennemi: ForceEnVue } | null => (s.massBattle
@@ -234,7 +255,7 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
     achats: itl.phase === 'achats' ? echoppesDInterlude(s).map((echoppe) => ({
       ...echoppe, cout: null, refus: refusDeDecisionDeGroupe(s) ?? echoppe.refus,
     })) : null,
-    heros: s.party.filter((h) => !h.dead && itl.perHero[h.id]).map((h) => {
+    heros: herosDeLInterlude(s).filter((h) => !h.dead && itl.perHero[h.id]).map((h) => {
       const st = itl.perHero[h.id];
       const composee = st.composition?.activite ? entreeDe('activities', st.composition.activite, cat) : undefined;
       return {

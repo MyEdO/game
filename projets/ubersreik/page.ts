@@ -6,7 +6,7 @@ import panoramas from './panoramas.json';
 import { accueil, visites } from './visites';
 
 export const demarrer = pageDeCampagne({
-  partie, joueur: contenu, titre: 'Ubersreik', adresse: import.meta.url,
+  partie, joueur: contenu, titre: 'Ubersreik', depart: 'marktplatz', adresse: import.meta.url,
   visites,
   survol: { accueil, vues: panoramas.map((vue) => vue.id) },
 });

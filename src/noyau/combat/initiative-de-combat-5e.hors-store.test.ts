@@ -162,6 +162,12 @@ describe('Égalité exacte : Test d’Initiative opposé, le vainqueur choisit q
     expect({ demande: genres(jouees).includes('initiativeAvantApres'), ordre: g().battle!.order }).toEqual({ demande: false, ordre: ['h', 'b', 'a'] });
   });
 
+  it('une égalité entre deux adversaires se départage sans ouvrir de fenêtre au joueur (MyEdO/game#7540)', () => {
+    ouvrirLaPhase([pnj('h', 90, { kind: 'heros' }), pnj('a', 40), pnj('b', 40)], [1, 5, 5, 90, 10]);
+    const jouees = draineEtapes(g);
+    expect({ jouees: genres(jouees), ordre: g().battle!.order }).toEqual({ jouees: ['initiativeDeCombat'], ordre: ['h', 'b', 'a'] });
+  });
+
   it('M2 — trois à égalité : chaque entrant affronte les membres placés, du premier au dernier', () => {
     // d10 : 5 ×3. b contre a : a 10, b 90 → a gagne, agit avant → b affronte… personne d'autre : b après a.
     // c contre a : a 10, c 90 → a gagne, avant ; c contre b : b 90, c 10 → c gagne, avant → c devant b.

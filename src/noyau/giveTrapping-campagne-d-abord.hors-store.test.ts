@@ -324,7 +324,7 @@ describe('#2967 — flux des objets portés de campagne', () => {
     const autre = remettre(LAME_CAMPAGNE);
     expect(gestesDeLObjet(banc.getState(), 'a', autre.uid)?.utiliser).toBeNull();
     expect(gestesDeLObjet(banc.getState(), 'a', usage.uid)?.utiliser).toEqual({
-      refus: null, geste: { verbe: 'utiliserLObjet', args: [usage.uid] },
+      refus: null, geste: { verbe: 'utiliserLObjet', args: [usage.uid] }, depece: false,
     });
     banc.getState().utiliserLObjet(usage.uid);
     expect(trouver(dose.id)).toBeUndefined();

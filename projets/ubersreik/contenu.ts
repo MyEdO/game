@@ -29,16 +29,17 @@ const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'],
 
 /** Les profils, un par puissance de la ville, chacun des membres que le livre d'Ubersreik de la Boîte d'initiation lui
  *  donne : la patrouille du Guet d'un sergent et de trois hommes, les gangs du Baron de voyous et d'un voleur, les
- *  rançonneurs Havrebas halflings, les Doigts Crochus, voleurs et prêtre de Ranald. Le Guet défend et chasse, les gangs
- *  conquièrent et chassent, les Doigts Crochus tiennent leur tripot. Chaque recrue porte la carrière de son rôle : le
- *  sergent Sergent de la Milice, l'homme du Guet Milicien, le voyou et le halfling Coupe-jarret, le racketteur
- *  Rançonneur, le voleur Voleur, le voleur aguerri Maître voleur, le prêtre de Ranald Prêtre-voleur. Valeur d'adaptation
- *  MyEdO/game#5993 (passages cités), MyEdO/game#5994, MyEdO/game#6083 */
+ *  rançonneurs Havrebas halflings, les Doigts Crochus, voleurs et prêtre de Ranald. Le Guet chasse et défend, les gangs
+ *  vivent de leurs délits, conquièrent et chassent, les Doigts Crochus tiennent leur tripot. Chaque recrue porte la
+ *  carrière de son rôle : le sergent Sergent de la Milice, l'homme du Guet Milicien, le voyou et le halfling
+ *  Coupe-jarret, le racketteur Rançonneur, le voleur Voleur, le voleur aguerri Maître voleur, le prêtre de Ranald
+ *  Prêtre-voleur. Valeur d'adaptation MyEdO/game#5993 (passages cités), MyEdO/game#5994, MyEdO/game#6083,
+ *  MyEdO/game#7420 */
 const PROFILS: ProfilsDeCompagnie = {
-  'patrouille-du-guet': profil({ defendre: 1, chasser: 0.8 }, [...creatures(1, 'sergent-du-guet', { milicien: 3 }), ...creatures(3, 'homme-du-guet', { milicien: 2 })]),
-  'bande-du-baron': profil({ conquerir: 1, chasser: 0.6 }, [...creatures(3, 'voyou', { ranconneur: 1 }), ...creatures(1, 'voleur', { voleur: 2 })]),
-  'bande-havrebas': profil({ conquerir: 1, chasser: 0.6 }, [...creatures(2, 'halfling', { ranconneur: 1 }), ...creatures(2, 'racketteur', { ranconneur: 2 })]),
-  'doigts-crochus': profil({ defendre: 1 }, [...creatures(2, 'voleur', { voleur: 2 }), ...creatures(1, 'voleur-aguerri', { voleur: 3 }), ...creatures(1, 'pretre-voleur-de-ranald-niveau-2', { 'pretre-voleur': 2 })]),
+  'patrouille-du-guet': profil({ chasser: 1, defendre: 0.6 }, [...creatures(1, 'sergent-du-guet', { milicien: 3 }), ...creatures(3, 'homme-du-guet', { milicien: 2 })]),
+  'bande-du-baron': profil({ sevir: 1.5, conquerir: 1, chasser: 0.6 }, [...creatures(3, 'voyou', { ranconneur: 1 }), ...creatures(1, 'voleur', { voleur: 2 })]),
+  'bande-havrebas': profil({ sevir: 1.5, conquerir: 1, chasser: 0.6 }, [...creatures(2, 'halfling', { ranconneur: 1 }), ...creatures(2, 'racketteur', { ranconneur: 2 })]),
+  'doigts-crochus': profil({ sevir: 1, defendre: 0.8 }, [...creatures(2, 'voleur', { voleur: 2 }), ...creatures(1, 'voleur-aguerri', { voleur: 3 }), ...creatures(1, 'pretre-voleur-de-ranald-niveau-2', { 'pretre-voleur': 2 })]),
 };
 
 /** La levée de chaque puissance de la ville, sous le profil de ses compagnies de départ, au plafond de celles-ci plus

@@ -490,6 +490,20 @@
     "icon": "objet/bouclier"
   },
   {
+    "id": "poste-du-guet",
+    "type": "lieux-services",
+    "label": "Poste du Guet",
+    "icon": "objet/bouclier",
+    "geole": "poste"
+  },
+  {
+    "id": "prison",
+    "type": "lieux-services",
+    "label": "Prison",
+    "icon": "interface/verrou",
+    "geole": "prison"
+  },
+  {
     "id": "hospice",
     "type": "lieux-services",
     "label": "Hospice",
@@ -3507,7 +3521,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 58,
-      "note": "DSLF 058 l.5-7 ; DSLF 059 l.5, l.15-21 ; DSLF 060 l.5-55 ; DSLF 061 l.11 ; DSLF 066 l.19-21, l.32-35"
+      "note": "DSLF 058 l.5-7 ; DSLF 059 l.5, l.15-21, l.47-50 ; DSLF 060 l.5-55 ; DSLF 061 l.11 ; DSLF 066 l.19-21, l.32-35"
     },
     "niveaux": [
       {
@@ -3518,6 +3532,11 @@
           "payeur": "heros"
         },
         "recel": 2400,
+        "contacts": [
+          "entremetteur",
+          "racketteur"
+        ],
+        "avocat": "modere",
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 59,
@@ -3532,6 +3551,13 @@
           "payeur": "heros"
         },
         "recel": 4800,
+        "contacts": [
+          "entremetteur",
+          "charlatan",
+          "receleur",
+          "racketteur"
+        ],
+        "avocat": "modere",
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 59,
@@ -3546,6 +3572,14 @@
           "payeur": "heros"
         },
         "recel": 9600,
+        "contacts": [
+          "entremetteur",
+          "charlatan",
+          "receleur",
+          "faussaire",
+          "racketteur"
+        ],
+        "avocat": "grave",
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 59,
@@ -3560,6 +3594,15 @@
           "payeur": "heros"
         },
         "recel": 19200,
+        "contacts": [
+          "entremetteur",
+          "charlatan",
+          "receleur",
+          "faussaire",
+          "racketteur",
+          "planque"
+        ],
+        "avocat": "odieux",
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 59,
@@ -3759,6 +3802,22 @@
         "interdit": [
           "agrandir-son-gang"
         ]
+      },
+      {
+        "id": "protection",
+        "label": "Protection contre le Guet",
+        "duree": {
+          "borne": "aventure",
+          "n": 1
+        }
+      },
+      {
+        "id": "guet-dans-l-embarras",
+        "label": "Le Guet dans l’embarras",
+        "duree": {
+          "borne": "aventure",
+          "n": 1
+        }
       }
     ],
     "quotaParNiveau": 1

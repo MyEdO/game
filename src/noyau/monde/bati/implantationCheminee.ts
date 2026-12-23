@@ -1,6 +1,5 @@
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
-import { carreDeLaDistanceAuSegment, seCoupent } from '../../../geometry/contour';
-import { dansLeContour } from '../../decorDeCarte';
+import { carreDeLaDistanceAuSegment, dansLeContour, seCoupent } from '../../../geometry/contour';
 import { EYE_H } from '../iso';
 import { passageEntreConduits, RAYON_DE_L_OEIL_M } from '../volume/partsDesCases';
 import { normaleDehors, type Emprise3 } from './angles';
