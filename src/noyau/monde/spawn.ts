@@ -375,7 +375,7 @@ function posesGagnees(poses: readonly TraitPose[], extras: SpawnExtras | undefin
 }
 
 /** Le porteur d'un profil IMPRIMÉ (« – » → 0, #2304) : ses Indices formulés se lisent sur ce profil. Rendu
- *  d'exploration d'une entité, invocation. Middenheim 04 l.29 */
+ *  d'exploration d'une entité, invocation. Middenheim 04 l.40 */
 export const porteurDuProfil = (id: string, char: Partial<Record<string, number | null>>, cat: Catalogue = catalogueDuProcessus()): PorteurDeTraits => {
   const profil = charsFrom(char, 0);
   return { id, indice: indiceSurLeProfil((k) => profil[k], cat) };
@@ -506,7 +506,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
   const poses = posesALaForceAugmentee([...sousLesGabarits.poses, ...optPoses], chars.force, auteur.augmentations.force, cat);
   const gagnes = posesGagnees(poses, avecGabarits, auteur.retires, cat);
   const charsEff = withTraitChars(chars, [...optPoses, ...gagnes], cat);
-  // Traits de l'individu, leurs Indices formulés lus sur ce profil (Middenheim 04 l.29). Variante « swap »
+  // Traits de l'individu, leurs Indices formulés lus sur ce profil (Middenheim 04 l.40). Variante « swap »
   // (ZI) : RETIRE les Traits qu'elle nomme (Bestial/Dressé/Territorial) — en échange d'un bonus (appliqué
   // plus haut). Traits FACULTATIFS (LDB 76 l.45) fusionnés AVANT toutes les dérivations (armes, armure,
   // psy, nuée…), puis les Traits retirés par les variantes sont ôtés.
@@ -612,7 +612,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
   // (`blessuresPosees`) ; sinon, ou si le profil a changé, la formule par Taille (LDB 85).
   const livre = auteur.blessuresImposees ?? (!auteur.profilChange && typeof sb.char.B === 'number' ? sb.char.B : undefined);
   const charsEff = withTraitChars(ajoute(chars, apportsImprimes), designes, cat);
-  const individu = traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) }, { gagnes }); // Middenheim 04 l.29
+  const individu = traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) }, { gagnes }); // Middenheim 04 l.40
   const traits = individu.filter((t) => !auteur.retires.has(t.id));
   const ajoutes = new Set(individu.slice(sousLesGabarits.gardes.length));
   const swarm = isSwarm(traits, cat);

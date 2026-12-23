@@ -35,7 +35,7 @@ const EXCLUDED = (rel: string) => estFichierVitest(rel) || estKitDeTest(rel);
 
 const BASELINES: Record<string, number> = {
   'src/engine/traits/dispatch.ts': 2, // isUnstable, isBestial
-  'src/noyau/monde/ai.ts': 6,
+  'src/noyau/monde/ai.ts': 5,
   'src/noyau/combatManeuvers.ts': 1, // isBestial
   'src/engine/rest.ts': 2,
   'src/engine/combat.ts': 1,

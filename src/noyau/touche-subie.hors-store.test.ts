@@ -7,7 +7,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combatFlow';
-import { applyManeuverEffects } from './combatManeuvers';
+import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
 import { resolveWeaponArea, areaTargets } from './combatArea';
 import { makeRNG } from '../engine/dice';
 import { createHero } from '../engine/character';
@@ -139,7 +139,7 @@ describe('#6026 — une manœuvre de mêlée qui touche est un contact du corps'
 
   it.each<['melee' | 'distance', boolean]>([['melee', true], ['distance', false]])('ciblage %s : effet du touché exercé = %s', (ciblage, attendu) => {
     const { H, E } = combatAvecPorteur({ kind: 'armeAdverse', is: 'corps' });
-    applyManeuverEffects(banc.getState, banc.setState, E, manoeuvre(ciblage), H, 0, 1, makeRNG(1));
+    appliquerLaManoeuvreSurCible(banc.getState, banc.setState, { attackerId: E.id, targetId: H.id, def: manoeuvre(ciblage), indice: 0, margin: 1 });
     expect(hasCondition(enCombat(E), COND.empetre)).toBe(attendu);
   });
 });

@@ -408,7 +408,7 @@ Les capitaines pirates de Sartosa qui se joignent parfois à Long Drong pour un 
 
 Avec ses prothèses, Long Drong ne subit pas de pénalité parce qu'il lui manque des membres (voir page 308 de **WFJDR** pour plus de détails).
 
-**Rhum tord-boyaux :** un mélange de rhum, de Poudre noire et de copeaux de fer. Considéré comme deux verres et celui qui le boit doit effectuer un Test de Résistance à l'alcool. En cas d'échec, il est pris de maux de ventre et de flatulences. Le Personnage subit alors une pénalité de –20 sur ses Tests de Charme et reçoit le Trait *Perturbant* jusqu'à ce qu'il redevienne sobre.
+**Rhum tord-boyaux :** un mélange de rhum, de Poudre noire et de copeaux de fer. Considéré comme deux verres et celui qui le boit doit effectuer un Test de Résistan,ce à l'alcool. En cas d'échec, il est pris de maux de ventre et de flatulences. Le Personnage subit alors une pénalité de –20 sur ses Tests de Charme et reçoit le Trait *Perturbant* jusqu'à ce qu'il redevienne sobre.
 
 <span id="page-156-0" data-folio="153"></span>
 | LA BELLE FREGAR                   |    |                |     |        |   |        |                    |                                                           |  |  |

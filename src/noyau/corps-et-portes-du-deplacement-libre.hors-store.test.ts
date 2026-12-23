@@ -11,11 +11,13 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { portesDuMobile } from './marcheDuGroupe';
+import { chooseEnemyAction } from './monde/ai';
 import { combatantAtTile, combatantsWithinRadius, moveEnv } from './monde/combatGeometry';
 import { espaceDeLaScene, memeNiveau } from './monde/espaceDeLaScene';
 import { auContact, distanceDeCombat, distanceDeContact } from './monde/footprint';
 import { basculerLaPorteBatie, type Scene, type SceneEntity } from './monde/scene';
 import { applyMutation, captureMutation } from './monde/sceneInstance';
+import type { Pt } from './monde/path';
 import { positionPosee, terrainSousLeCorps } from './monde/spawn';
 
 const cat = catalogueDuProcessus();
@@ -148,6 +150,21 @@ describe('une porte de la ville s’actionne au contact', () => {
     const garde = pose(dansLaCourse, { id: 'garde' });
     expect(auMonde('battle', dehors, ouverte, [garde]).actionner()).toBe(false);
     expect(auMonde('battle', dehors, ouverte, [{ ...garde, dead: true }]).actionner()).toBe(true);
+  });
+
+  it('l’IA qu’elle enferme s’écarte de sa course, puis l’ouvre, d’un côté comme de l’autre (#7605)', () => {
+    const arme = { weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }], movement: 4 } as unknown as Partial<Combatant>;
+    const decision = (ici: Pt, la: Pt) => {
+      const moi = pose(ici, { ...arme, id: 'moi', kind: 'ennemi' }), lui = pose(la, { ...arme, id: 'lui', kind: 'heros' });
+      const p = auMonde('battle', ici, rue, [lui]), battle = { ...p.g().battle!, combatants: [moi, lui], order: ['moi', 'lui'], movementUsed: 0, reachable: new Map() };
+      return chooseEnemyAction({ enemy: moi, heroes: [lui], scene: rue, env: moveEnv(rue, battle, moi, cat), movement: 4, spells: [], manoeuvresSurSoiOffertes: [], perceived: new Set(), catalogue: cat });
+    };
+    for (const [ici, la] of [[auMur(0, -0.7), RUE], [auMur(-0.7, -0.8), RUE], [auMur(0.7, -0.8), RUE], [RUE, CHAMBRE]] as const) {
+      const pas = decision(ici, la);
+      if (pas.kind !== 'deplacement') throw new Error(`il devait s’écarter : ${JSON.stringify(pas)}`);
+      expect(decision(pas.to, la)).toEqual({ kind: 'ouvrirLaPorte', porte: porte.id, thenTargetId: 'lui' });
+      expect(auMonde('battle', pas.to).actionner()).toBe(true);
+    }
   });
 
   it('la sauvegarde garde son état', () => {

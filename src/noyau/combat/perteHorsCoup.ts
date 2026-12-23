@@ -12,11 +12,12 @@ import type { Get, Set } from '../flowTypes';
 import { instantaneAvantLeCoup, perdreDesBlessures, subirUneBlessureCritique } from '../combatFlow';
 import { ouvrirLUsure } from '../usureDArmure';
 import { rattraperLaChute } from '../combatEffects';
+import { crochetDeMaladie } from '../maladiesALaPorte';
 import { routeTriggeredTest } from './triggeredTest';
 
 /** Sous un régime de Critiques qui compte la perte hors coup, `perdreDesBlessures` sur le porteur tel qu'avant elle ;
  *  sinon la perte seule. CRB 038 l.9 */
-export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'onPerteHorsCoup' | 'onBlessureCritique' | 'onTestImpose' | 'onPieceMenacee' | 'onChute'>> {
+export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'onPerteHorsCoup' | 'onBlessureCritique' | 'onTestImpose' | 'onPieceMenacee' | 'onChute' | 'onTempsDeMaladie'>> {
   return {
     onPerteHorsCoup: (cible, perte, sortie) => {
       const cat = get().catalogue;
@@ -27,6 +28,7 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
     onBlessureCritique: (cible, blessure, sortie) => subirUneBlessureCritique(get, set, cible, blessure, sortie),
     onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source }),
     onPieceMenacee: (cible, fait) => ouvrirLUsure(get, set, cible, fait),
+    ...crochetDeMaladie(get, set),
     onChute: (cible, metres) => rattraperLaChute(get, set, cible, metres),
   };
 }

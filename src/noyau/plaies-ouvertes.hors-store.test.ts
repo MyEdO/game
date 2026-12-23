@@ -1,3 +1,4 @@
+import { auxDes } from '../engine/maladie.testkit';
 /** CRB 038 l.31, CRB 039 l.63-69+173-175 */
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
@@ -50,12 +51,12 @@ describe('Plaies ouvertes', () => {
     resolveSoinDEtat(h, 'hemorragique', -1, false, { test: 'guerison', bandages: true, roll: 65 }, cat, 2);
     expect(clore(h)).toEqual([]);
     perdre(h);
-    resolveWoundsHeal(h, 3, 0, true, aucunDe, 0, { test: 'soin-aux-animaux', bandages: false }, cat);
+    resolveWoundsHeal(h, 3, 0, true, auxDes(aucunDe, cat), 0, { test: 'soin-aux-animaux', bandages: false }, cat);
     expect(clore(h)).toEqual([]);
     perdre(h);
     applyHealWounds(h, 1, [], { magique: true }, cat);
     expect(clore(h)).toEqual([]);
-    resolveWoundsHeal(h, 3, -2, false, aucunDe, 0, { test: 'guerison', bandages: true, roll: 99 }, cat, 1);
+    resolveWoundsHeal(h, 3, -2, false, auxDes(aucunDe, cat), 0, { test: 'guerison', bandages: true, roll: 99 }, cat, 1);
     expect(clore(h)).toHaveLength(1);
   });
 
@@ -93,7 +94,7 @@ describe('Plaies ouvertes', () => {
     const h = heros();
     const critique = resolveCritique('crb', h, 'corps', aucunDe, { forcedRoll: 86 }, cat);
     applyOps(h, critique.ops.filter((op) => op.op === 'contractDisease'), {
-      catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: deFixe(3), now: 0,
+      catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: aucunDe, now: 0, onTempsDeMaladie: auxDes(deFixe(3), cat),
     });
     expect(h.diseases).toMatchObject([{ id: 'blessure-purulente', phase: 'incubation', minutesLeft: 3 * MINUTES_PER_DAY }]);
     h.infectionsDePlaie = 1;
@@ -104,12 +105,12 @@ describe('Plaies ouvertes', () => {
     const h = heros();
     h.infectionsDePlaie = 2;
     expect(clore(h)).toMatchObject([{ kind: 'infection-plaie', difficulty: 'tresFacile' }]);
-    issueDeLInfection(h, cat);
+    issueDeLInfection(h, auxDes(aucunDe, cat), cat);
     expect(h.infectionsDePlaie).toBe(1);
-    tickDisease(h, 12 * MINUTES_PER_DAY, aucunDe, () => {}, 0, undefined, cat);
+    tickDisease(h, 12 * MINUTES_PER_DAY, auxDes(aucunDe, cat), () => {}, 0, undefined, cat);
     expect(h.diseases).toMatchObject([{ id: 'blessure-purulente', phase: 'active' }]);
     expect(clore(h)).toMatchObject([{ kind: 'infection-plaie', difficulty: 'facile' }]);
-    issueDeLInfection(h, cat, { id: 'infection-du-sang', total: 3 });
+    issueDeLInfection(h, auxDes(deFixe(3), cat), cat);
     expect(h.diseases?.[1]).toMatchObject({ id: 'infection-du-sang', phase: 'active', minutesLeft: 3 * MINUTES_PER_DAY });
     expect(h.infectionsDePlaie).toBe(1);
   });
@@ -119,15 +120,15 @@ describe('Plaies ouvertes', () => {
     // Le lendemain, ni inconscience de la Fièvre grave ni Test de Toxine ne masquent le jet suivi.
     for (const symptome of ['fievre', 'toxine']) suspendSymptom(h, symptome, { scale: 'clock', until: 3 * MINUTES_PER_DAY }, 'Remède');
     h.infectionsDePlaie = 2;
-    issueDeLInfection(h, cat);
+    issueDeLInfection(h, auxDes(aucunDe, cat), cat);
     const { getState: get, setState: set } = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true });
     set({ party: [h], battle: null, gameTime: 480, lastUpkeepDay: 0 });
     get().avancerLeTemps(2 * MINUTES_PER_DAY);
     expect(avanceEtapeCascade(get, () => 100)).toBe('infection-plaie');
-    expect(get().party[0].diseases).toHaveLength(1);
+    expect(get().party[0].diseases).toMatchObject([{ id: 'blessure-purulente' }, { id: 'infection-du-sang', tempsDus: [{ sur: 'duree' }] }]);
     set({ pendingCascade: structuredClone(get().pendingCascade) });
-    const suite = draineEtapes(get, 40, (e) => e.kind === 'duree-infection' ? 7 : e.kind === 'infection-plaie' ? 100 : 1);
-    expect(suite.filter((e) => e.kind === 'duree-infection').map((e) => e.actorId)).toEqual([h.id]);
+    const suite = draineEtapes(get, 40, (e) => e.kind === 'temps-de-maladie' ? 7 : e.kind === 'infection-plaie' ? 100 : 1);
+    expect(suite.filter((e) => e.kind === 'temps-de-maladie').map((e) => e.actorId)).toEqual([h.id]);
     expect(suite.filter((e) => e.kind === 'infection-plaie')).toHaveLength(1);
     expect(get().party[0].diseases?.[1]).toMatchObject({ id: 'infection-du-sang', durationMinutes: 7 * MINUTES_PER_DAY });
     expect(get().lastUpkeepDay).toBe(2);

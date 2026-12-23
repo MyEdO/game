@@ -38,6 +38,7 @@ import { elanFixe } from '../../engine/elan.testkit';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import type { Combatant, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { draineCascade } from '../cascade.testkit';
 import { TIME_COST } from '../../engine/timeCost';
 import { emptyScene } from '../monde/scene';
 import { jetsEnVue } from '../jetsEnVue';
@@ -304,6 +305,7 @@ describe('wounds sans min : aucun plancher d’une Blessure au 5e (CRB 042 l.41 
     const c = porteur(cat, [['en-flammes', 1]], { characteristics: { endurance: 100 } });
     banc.setState({ party: [c], battle: null });
     banc.getState().avancerLeTemps(1);
+    expect(draineCascade(banc.getState)).toEqual(['operationsDe']);
     return 30 - banc.getState().party.find((h) => h.id === 'porteur')!.wounds.current;
   };
   it('un Bonus d’Endurance de 10 absorbe 1d10 au 5e ; la base garde 1 Blessure', () => {

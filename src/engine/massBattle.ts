@@ -16,10 +16,8 @@ import type { Equipe } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { rollTest, difficultyFromModifier, type JetDeTest, type TestResult } from './tests';
-import { getTestPolicy } from './testPolicy';
+import { difficultyFromModifier } from './tests';
 import { type Difficulty } from './types';
-import { RNG } from './dice';
 import { deDeLaTableTiree, findTableEntry, findTierEntry, type DeDeTable } from './tables';
 import { evalCondition, type ActorView } from './flowCore';
 
@@ -95,48 +93,6 @@ export function puissancesDeDepart(
  *  (Test raté) réduit la casse jusqu'au plancher de 5. */
 export function mightReduction(sl: number): number {
   return Math.max(5, 10 + sl);
-}
-
-/** Un Test spectaculaire de Puissance NON opposé (l.120) : d100 ≤ Puissance courante, modifié par les
- *  bonus/malus de bataille (Planification/Discours/aléas). `modifier` = somme des modificateurs. */
-export function rollMightTest(armee: string, might: number, modifier: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TestResult {
-  return rollTest(jetDePuissance(armee), might, 'intermediaire', rng, modifier, getTestPolicy(cat), cat);
-}
-
-/** Le jet de l'armée d'id `armee` : il teste sa Puissance (l.120). */
-export const jetDePuissance = (armee: string): JetDeTest => ({ porteur: armee, teste: { puissance: true } });
-
-/** Issue de l'affrontement d'un Round : les deux Tests + les pertes de Puissance infligées de part et
- *  d'autre. Les pertes sont ensuite APPLIQUÉES aux Combattants-armées par l'op `wounds` (côté flux), pas
- *  ici : ce résolveur reste PUR et ne connaît pas les Blessures. */
-export interface ClashResult {
-  allyTest: TestResult;
-  enemyTest: TestResult;
-  /** Puissance perdue par l'ennemi (= `mightReduction` du DR allié). */
-  enemyLoss: number;
-  /** Puissance perdue par l'allié (= `mightReduction` du DR ennemi). */
-  allyLoss: number;
-}
-
-/** Résout l'affrontement d'un Round de bataille (l.120) : chaque armée teste sa Puissance courante et
- *  réduit celle de l'adverse de 10 + DR (min 5), simultanément (les deux DR sont figés AVANT réduction).
- *  Ne retourne QUE les pertes ; le flux les applique en Blessures sur chaque Combattant-armée. */
-export function resolveClash(
-  armees: { allie: string; ennemi: string },
-  puissanceAlliee: number,
-  puissanceEnnemie: number,
-  opts: { modificateurAllie?: number; modificateurEnnemi?: number; rng: RNG },
-  cat: Catalogue = catalogueDuProcessus(),
-): ClashResult {
-  const rng = opts.rng;
-  const allyTest = rollMightTest(armees.allie, puissanceAlliee, opts.modificateurAllie ?? 0, rng, cat);
-  const enemyTest = rollMightTest(armees.ennemi, puissanceEnnemie, opts.modificateurEnnemi ?? 0, rng, cat);
-  return {
-    allyTest,
-    enemyTest,
-    enemyLoss: mightReduction(allyTest.sl),
-    allyLoss: mightReduction(enemyTest.sl),
-  };
 }
 
 // ── Difficulté DÉRIVÉE d'un écart d'armées (Discours inspirant, l.69-71) ─────────────────────────

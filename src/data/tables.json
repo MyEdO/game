@@ -20721,7 +20721,7 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Le contrôle des cargaisons",
-    "maison": "Le livre dit qui contrôle, sans dire quand ni comment. Le contrôle suit la présence du Guet, au D10 plus celle du lieu : à 5 ou moins, la cargaison passe ; à 6 ou plus, on la fouille. Un Test opposé de Discrétion (urbaine) contre la Perception du Guet la cache, aux modificateurs de la patrouille selon sa distance. Le garde connaît les tours du métier et reconnaît la contrebande qu’il trouve, sans Test de Savoir (Loi).",
+    "maison": "Le livre dit qui contrôle, sans dire quand ni comment. Le contrôle suit la présence du Guet, au D10 plus celle du lieu : à 5 ou moins, la cargaison passe ; à 6 ou plus, on la fouille. Un Test opposé de Discrétion (urbaine) contre la Perception du Guet la cache, aux modificateurs de la patrouille selon sa distance. Sous autant de marchandises licites, elle se cache à +20. Le garde connaît les tours du métier et reconnaît la contrebande qu’il trouve, sans Test de Savoir (Loi).",
     "source": {
       "book": "salzenmund",
       "page": 136,
@@ -20754,6 +20754,16 @@
               "spec": "urbaine"
             },
             "difficulty": "intermediaire",
+            "modificateurs": [
+              {
+                "when": {
+                  "kind": "lotsIllicites",
+                  "couverts": true
+                },
+                "mod": 20,
+                "label": "Cargaison de couverture"
+              }
+            ],
             "opposed": {
               "attacker": "initiative",
               "attackerSkill": "perception",
@@ -20808,6 +20818,16 @@
               "spec": "urbaine"
             },
             "difficulty": "intermediaire",
+            "modificateurs": [
+              {
+                "when": {
+                  "kind": "lotsIllicites",
+                  "couverts": true
+                },
+                "mod": 20,
+                "label": "Cargaison de couverture"
+              }
+            ],
             "opposed": {
               "attacker": "initiative",
               "attackerSkill": "perception",
@@ -20862,6 +20882,16 @@
               "spec": "urbaine"
             },
             "difficulty": "intermediaire",
+            "modificateurs": [
+              {
+                "when": {
+                  "kind": "lotsIllicites",
+                  "couverts": true
+                },
+                "mod": 20,
+                "label": "Cargaison de couverture"
+              }
+            ],
             "opposed": {
               "attacker": "initiative",
               "attackerSkill": "perception",
@@ -28117,6 +28147,10 @@
                   },
                   "marques": [
                     "mineurs",
+                    "mineurs-aux-jours-chomes",
+                    "mineurs-exigeants",
+                    "mineurs-tire-au-flanc",
+                    "mineurs-a-surveiller",
                     "contremaitre",
                     "ingenieur",
                     "alchimiste",
@@ -28178,7 +28212,11 @@
                     "id": "mine"
                   },
                   "marques": [
-                    "mineurs"
+                    "mineurs",
+                    "mineurs-aux-jours-chomes",
+                    "mineurs-exigeants",
+                    "mineurs-tire-au-flanc",
+                    "mineurs-a-surveiller"
                   ],
                   "n": {
                     "tire": "menaces",
@@ -28293,6 +28331,10 @@
                       },
                       "marques": [
                         "mineurs",
+                        "mineurs-aux-jours-chomes",
+                        "mineurs-exigeants",
+                        "mineurs-tire-au-flanc",
+                        "mineurs-a-surveiller",
                         "contremaitre",
                         "ingenieur",
                         "alchimiste",
@@ -28330,6 +28372,50 @@
                             "duHeros": true,
                             "marque": {
                               "id": "mineurs"
+                            }
+                          },
+                          {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "mine"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "mineurs-aux-jours-chomes"
+                            }
+                          },
+                          {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "mine"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "mineurs-exigeants"
+                            }
+                          },
+                          {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "mine"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "mineurs-tire-au-flanc"
+                            }
+                          },
+                          {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "mine"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "mineurs-a-surveiller"
                             }
                           },
                           {
@@ -28578,15 +28664,64 @@
             "kind": "all",
             "of": [
               {
-                "kind": "etablissements",
-                "sortes": [
-                  "mine"
-                ],
-                "min": 1,
-                "duHeros": true,
-                "marque": {
-                  "id": "mineurs"
-                }
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "mineurs"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "mineurs-aux-jours-chomes"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "mineurs-exigeants"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "mineurs-tire-au-flanc"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "mineurs-a-surveiller"
+                    }
+                  }
+                ]
               },
               {
                 "kind": "not",
@@ -28801,6 +28936,50 @@
                     "min": 1,
                     "duHeros": true,
                     "marque": {
+                      "id": "mineurs-aux-jours-chomes"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "mineurs-exigeants"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "mineurs-tire-au-flanc"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "mineurs-a-surveiller"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
                       "id": "contremaitre"
                     }
                   },
@@ -28926,7 +29105,11 @@
                     "id": "mine"
                   },
                   "marques": [
-                    "mineurs"
+                    "mineurs",
+                    "mineurs-aux-jours-chomes",
+                    "mineurs-exigeants",
+                    "mineurs-tire-au-flanc",
+                    "mineurs-a-surveiller"
                   ],
                   "chance": 65
                 }
@@ -28945,7 +29128,11 @@
                     "id": "mine"
                   },
                   "marques": [
-                    "mineurs"
+                    "mineurs",
+                    "mineurs-aux-jours-chomes",
+                    "mineurs-exigeants",
+                    "mineurs-tire-au-flanc",
+                    "mineurs-a-surveiller"
                   ],
                   "chance": 35
                 }
@@ -29003,7 +29190,11 @@
                     "id": "mine"
                   },
                   "marques": [
-                    "mineurs"
+                    "mineurs",
+                    "mineurs-aux-jours-chomes",
+                    "mineurs-exigeants",
+                    "mineurs-tire-au-flanc",
+                    "mineurs-a-surveiller"
                   ],
                   "n": {
                     "tire": "perdus",
@@ -29091,7 +29282,11 @@
                               "id": "mine"
                             },
                             "marques": [
-                              "mineurs"
+                              "mineurs",
+                              "mineurs-aux-jours-chomes",
+                              "mineurs-exigeants",
+                              "mineurs-tire-au-flanc",
+                              "mineurs-a-surveiller"
                             ],
                             "n": {
                               "tire": "ensevelis",
@@ -29134,7 +29329,11 @@
                             "id": "mine"
                           },
                           "marques": [
-                            "mineurs"
+                            "mineurs",
+                            "mineurs-aux-jours-chomes",
+                            "mineurs-exigeants",
+                            "mineurs-tire-au-flanc",
+                            "mineurs-a-surveiller"
                           ],
                           "n": {
                             "tire": "ensevelis"
@@ -29171,7 +29370,11 @@
                           "id": "mine"
                         },
                         "marques": [
-                          "mineurs"
+                          "mineurs",
+                          "mineurs-aux-jours-chomes",
+                          "mineurs-exigeants",
+                          "mineurs-tire-au-flanc",
+                          "mineurs-a-surveiller"
                         ],
                         "n": {
                           "tire": "ensevelis"
@@ -29567,6 +29770,429 @@
             ]
           }
         }
+      }
+    ]
+  },
+  {
+    "id": "conscience-des-mineurs",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Conscience professionnelle des mineurs",
+    "source": {
+      "book": "aux-armes",
+      "page": 116,
+      "note": "AA 09 l.454-471"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "conscience-honnete",
+        "min": 1,
+        "max": 25,
+        "label": "Travailleur honnête",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "conscience-professionnelle",
+              "secOcc": 1,
+              "row": "01-25",
+              "col": "Particularité",
+              "sum": "c30a414bb2242676"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "conscience-casanier",
+        "min": 26,
+        "max": 30,
+        "label": "Attaché à sa région",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "conscience-professionnelle",
+              "secOcc": 1,
+              "row": "26-30",
+              "col": "Particularité",
+              "sum": "0690e368ffb13181"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "conscience-rancunier",
+        "min": 31,
+        "max": 36,
+        "label": "Rancunier",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "conscience-professionnelle",
+              "secOcc": 1,
+              "row": "31-36",
+              "col": "Particularité",
+              "sum": "427ae7ab31311c66"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "conscience-diligent",
+        "min": 37,
+        "max": 40,
+        "label": "Ambitieux et diligent",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "conscience-professionnelle",
+              "secOcc": 1,
+              "row": "37-40",
+              "col": "Particularité",
+              "sum": "9641270f37c2ba44"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "conscience-jours-chomes",
+        "min": 41,
+        "max": 55,
+        "label": "Payé double les Marktags et les Festags",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "conscience-professionnelle",
+              "secOcc": 1,
+              "row": "41-55",
+              "col": "Particularité",
+              "sum": "d8688f1c5efffd99"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "demarquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marques": [
+                  "mineurs"
+                ],
+                "n": 1
+              },
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "mineurs-aux-jours-chomes",
+                "compte": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "conscience-escroc",
+        "min": 56,
+        "max": 60,
+        "label": "Escroc",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "conscience-professionnelle",
+              "secOcc": 1,
+              "row": "56-60",
+              "col": "Particularité",
+              "sum": "6031666840f99305"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "contremaitre"
+              }
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marques": [
+                    "mineurs"
+                  ],
+                  "n": 1
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Conscience professionnelle (AA 09 l.454-471) : l’escroc disparaît avec le prix de son embauche, sauf quand un contremaître tient l’équipe (Salzenmund 65 l.77)."
+      },
+      {
+        "id": "conscience-exigeant",
+        "min": 61,
+        "max": 72,
+        "label": "Imbu de sa personne",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "conscience-professionnelle",
+              "secOcc": 1,
+              "row": "61-72",
+              "col": "Particularité",
+              "sum": "9d140bd30b25aa80"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "demarquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marques": [
+                  "mineurs"
+                ],
+                "n": 1
+              },
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "mineurs-exigeants",
+                "compte": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "conscience-tire-au-flanc",
+        "min": 73,
+        "max": 85,
+        "label": "Tire-au-flanc",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "conscience-professionnelle",
+              "secOcc": 1,
+              "row": "73-85",
+              "col": "Particularité",
+              "sum": "46f7a143225edf5c"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "demarquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marques": [
+                  "mineurs"
+                ],
+                "n": 1
+              },
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "mineurs-tire-au-flanc",
+                "compte": 1
+              }
+            ]
+          }
+        },
+        "maison": "Conscience professionnelle (AA 09 l.454-471) : bâcler vaut ne rien extraire, son salaire toujours dû."
+      },
+      {
+        "id": "conscience-tatillon",
+        "min": 86,
+        "max": 89,
+        "label": "Tatillon",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "conscience-professionnelle",
+              "secOcc": 1,
+              "row": "86-89",
+              "col": "Particularité",
+              "sum": "2ccf95fc8d6346e1"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "conscience-distrait",
+        "min": 90,
+        "max": 95,
+        "label": "Distrait",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "conscience-professionnelle",
+              "secOcc": 1,
+              "row": "90-95",
+              "col": "Particularité",
+              "sum": "7de414cb6fc10a00"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "demarquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marques": [
+                  "mineurs"
+                ],
+                "n": 1
+              },
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "mineurs-a-surveiller",
+                "compte": 1
+              }
+            ]
+          }
+        },
+        "maison": "Conscience professionnelle (AA 09 l.454-471) : sans personne pour le tenir à son poste, le mineur n’extrait rien, son salaire toujours dû."
+      },
+      {
+        "id": "conscience-dos-tourne",
+        "min": 96,
+        "max": 100,
+        "label": "Oisif dès qu’on tourne le dos",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "conscience-professionnelle",
+              "secOcc": 1,
+              "row": "96-00",
+              "col": "Particularité",
+              "sum": "f4836efcc655b913"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "demarquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marques": [
+                  "mineurs"
+                ],
+                "n": 1
+              },
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "mineurs-a-surveiller",
+                "compte": 1
+              }
+            ]
+          }
+        },
+        "maison": "Conscience professionnelle (AA 09 l.454-471) : l’employeur a le dos tourné quand il ne dirige pas la mine ; le mineur n’extrait alors rien, son salaire toujours dû."
       }
     ]
   },

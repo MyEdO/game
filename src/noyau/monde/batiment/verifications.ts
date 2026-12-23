@@ -96,6 +96,16 @@ function recoins(plan: PlanDuBatiment, pleins: Pleins): { piece: string; passage
   return dits;
 }
 
+/** Les baies que nul ne franchit droit tant qu'une volée, sa rampe ou son échelle, tient devant : on y passe si elle s'ôte. */
+function baiesBarrees(plan: PlanDuBatiment): { volee: string; passage: string }[] {
+  const franchies = (volees: PlanDuBatiment['volees']) => {
+    const { libre, passages } = parcoursDe({ ...plan, volees });
+    return passages.slice(volees.length).filter(({ chaine: [de, vers], cotes }) => libre.aller(de, vers, cotes[0]) !== null).map((p) => p.id);
+  };
+  const toutes = new Set(franchies(plan.volees));
+  return plan.volees.flatMap((v) => franchies(plan.volees.filter((w) => w !== v)).filter((id) => !toutes.has(id)).map((passage) => ({ volee: v.passage, passage })));
+}
+
 /** Les maisons de `scene` hors du bâtiment `b`, pleines jusqu'à leur corniche. */
 export const maisonsVoisines = (scene: Pick<Scene, 'emprises' | 'metresPerTile' | 'origineDuReleve'>, b: Pick<Batiment, 'emprises'>): NonNullable<Pleins> =>
   [...emprisesDuBati(scene).values()].filter((e) => !b.emprises.includes(e.id)).map(({ anneau, h }) => ({ bas: 0, haut: h, contour: anneau.map(([x, y]) => ({ x, y })) }));
@@ -114,6 +124,7 @@ export function signalementsDuBatiment(b: Batiment, plan: PlanDuBatiment, pleins
     if (i < plan.volees.length && !foules.slice(1, -1).some(Boolean)) dits.push(t('bati.signalement.escalier-bouche', { passage: id }));
     else if (foules.some((foule, n) => foule && !degages[i].foules[n])) dits.push(t('bati.signalement.passage-encombre', { passage: id }));
   });
+  for (const barree of baiesBarrees(plan)) dits.push(t('bati.signalement.volee-devant-porte', barree));
   if (pleins) for (const { piece, passage } of recoins(plan, pleins)) dits.push(t('bati.signalement.recoin', { passage, ...lieu(piece) }));
   for (const local of b.locaux ?? []) {
     const siennes = pieces.filter((p) => p.local?.id === local.id);

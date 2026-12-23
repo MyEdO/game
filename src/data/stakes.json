@@ -1834,11 +1834,45 @@
     }
   },
   {
+    "id": "mer-meteo",
+    "type": "stakes",
+    "label": "Météo de la journée en mer",
+    "cascade": "voyage",
+    "template": "Le temps de la journée : les Précipitations pèsent sur les Tests du pont, la Température sur l'eau bue et l'Exposition, la Visibilité sur les Tests de vue, le vent sur la vitesse du navire.",
+    "form": "descripteur",
+    "rule": {
+      "id": "meteo-en-mer",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 106,
+      "note": "MDG 13 l.164-182 (tableau), l.246-272 (vents)"
+    }
+  },
+  {
+    "id": "fleuve-vent",
+    "type": "stakes",
+    "label": "Vent sur le fleuve",
+    "cascade": "voyage",
+    "template": "Le vent de la descente : sa force et sa direction pressent ou retardent le bateau, l'obligent à louvoyer ou le font dériver.",
+    "form": "descripteur",
+    "rule": {
+      "id": "vent-fluvial",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 7 l.21-41"
+    }
+  },
+  {
     "id": "mer-evenement-de-bord",
     "type": "stakes",
     "label": "Événement de bord",
     "cascade": "voyage",
-    "template": "Ce que le d100 décide pour la journée : l'événement de bord appliqué au navire — l'Humeur de Manann en est le modificateur — puis le délai de 1d10 jours avant le prochain.",
+    "template": "Ce que le d100 décide pour la journée : l'événement de bord appliqué au navire. L'Humeur de Manann en est le modificateur.",
     "form": "descripteur",
     "rule": {
       "id": "evenements-de-bord",
@@ -1848,6 +1882,23 @@
       "book": "mer-des-griffes",
       "page": 130,
       "note": "MDG 15 l.89 (règle) ; tableau l.132-189"
+    }
+  },
+  {
+    "id": "mer-evenement-de-port",
+    "type": "stakes",
+    "label": "Événement de port",
+    "cascade": "voyage",
+    "template": "Ce que l'escale réserve au navire, dans les 2d10 heures après l'accostage. L'Humeur de Manann décale le tirage de 1.",
+    "form": "descripteur",
+    "rule": {
+      "id": "evenements-de-port",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 130,
+      "note": "MDG 15 l.129 (règle) ; tableau l.239-263"
     }
   },
   {
@@ -3677,6 +3728,57 @@
       "book": "livre-de-base",
       "page": 291,
       "note": "LDB 59 l.43"
+    }
+  },
+  {
+    "id": "bataille-ouverture",
+    "type": "stakes",
+    "label": "Scènes du Round",
+    "cascade": "combat",
+    "template": "Le dé désigne la première Scène présentée ce Round ; les suivantes viennent dans l’ordre de la liste.",
+    "form": "descripteur",
+    "rule": {
+      "id": "configuration-du-terrain-de-bataille",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 08 l.128"
+    }
+  },
+  {
+    "id": "bataille-puissance",
+    "type": "stakes",
+    "label": "Test spectaculaire de Puissance",
+    "cascade": "combat",
+    "template": "Chaque armée retire à l’autre 10 + son DR de Puissance, 5 au moins.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-spectaculaire-de-puissance",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 08 l.120"
+    }
+  },
+  {
+    "id": "bataille-alea",
+    "type": "stakes",
+    "label": "Facteur environnemental",
+    "cascade": "combat",
+    "template": "Le facteur qui pèse sur ce Round de bataille.",
+    "form": "descripteur",
+    "rule": {
+      "id": "facteurs-environnementaux",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.309-322"
     }
   },
   {

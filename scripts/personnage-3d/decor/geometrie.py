@@ -207,6 +207,17 @@ def planche(m, a, b, u, v, du, dv, chanfrein, mat=MAT):
               (b - d, du, dv, chanfrein), (b, du - chanfrein, dv - chanfrein, chanfrein / 2)], u, v, mat)
 
 
+def piece(m, primitive, arete, mat=MAT):
+    """La pièce équarrie dans la boîte `primitive`, le long de son plus grand côté, ses arêtes abattues d'`arete` (m)."""
+    c, cotes = pave(primitive)
+    demi = [cote / 2 for cote in cotes]
+    long = max(range(3), key=lambda i: demi[i])
+    axes = (X, Y, HAUT)
+    u, v = (axes[i] for i in range(3) if i != long)
+    du, dv = (demi[i] for i in range(3) if i != long)
+    planche(m, c - axes[long] * demi[long], c + axes[long] * demi[long], u, v, du, dv, min(arete, du * 0.4, dv * 0.4), mat)
+
+
 def rampante(m, a, b, du, dv, chanfrein, mat=MAT):
     """Une planche de `a` à `b` (`planche`), de demi-côtés `du` en travers, horizontal, et `dv` dans son plan
     vertical."""
