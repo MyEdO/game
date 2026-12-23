@@ -14,6 +14,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
 import { compagnieParId, effectifDeLaCompagnie, membresDebout } from './compagnies';
+import { factionDuTenant } from './garde';
 import { patrouilleAuLieu, solderLesPeines } from './justiceFlow';
 import { jouerLesOpsDuTour } from './opsDuTour';
 import { placeById } from './worldMap';
@@ -61,15 +62,18 @@ const auteurDuDelit = (s: Jeu, c: Compagnie): Combatant | undefined => {
 };
 
 /** Les vaincus du tour qu'une faction de justice (`factions.justice`) arrête : les membres vivants de chaque compagnie de
- *  l'IA à délits (`delitsDe`), ou du joueur, d'un camp battu par une de ses compagnies, lus des faits du tour. DSLF 085 l.5, l.11 */
+ *  l'IA à délits (`delitsDe`), ou du joueur, d'un camp battu par une de ses compagnies, ou par la garde d'un lieu qu'elle tient
+ *  (`factionDuTenant`), lus des faits du tour. DSLF 085 l.5, l.11 */
 function gestesDArrestation(s: Jeu & CatalogueDeLaPartie): GesteDeJustice[] {
   const { numero } = s.tourDeCampagne!;
+  const factionDuLieu = (id: string) => s.worldMap!.places.flatMap((p) => (p.id === id ? [factionDuTenant(s, p.id)] : []))[0];
   return s.faitsDuTour.flatMap(({ fait }) => {
     if (fait.genre !== 'issue' || fait.numero !== numero || !fait.vainqueurs) return [];
     const { vainqueurs } = fait;
     const rencontre = s.faitsDuTour.find((f) => f.rang === fait.origine)?.fait;
     if (rencontre?.genre !== 'rencontre') return [];
-    const table = vainqueurs.flatMap(({ id }) => entreeDe('factions', compagnieParId(s, id)?.faction, catalogueDu(s))?.justice ?? [])[0];
+    const factionDe = (id: string) => compagnieParId(s, id)?.faction ?? ('lieu' in rencontre ? factionDuLieu(rencontre.lieu.id) : undefined);
+    const table = vainqueurs.flatMap(({ id }) => entreeDe('factions', factionDe(id), catalogueDu(s))?.justice ?? [])[0];
     if (!table) return [];
     return rencontre.camps.flat().filter(({ id }) => !vainqueurs.some((v) => v.id === id)).flatMap(({ id }) => {
       const c = compagnieParId(s, id);

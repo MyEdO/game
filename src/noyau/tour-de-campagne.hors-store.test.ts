@@ -90,6 +90,7 @@ import {
   D,
   E,
   ENTREES,
+  REGLES,
   JEU,
   JEU_D_UN_JOUR,
   LIEUX,
@@ -418,6 +419,23 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
   });
 
+  it('Conscience professionnelle allumée, chaque recrue de départ tire la sienne, le chef et la créature exceptés, et l’effectif est complet (AA 09 l.450-471)', () => {
+    const recrue = CONQUERANTS.recrues[0];
+    const bande = { ...CONQUERANTS, effectif: 12, recrues: [...Array.from({ length: 11 }, () => recrue), { fiche: { ref: 'gor' as never } }] };
+    const o = lancerSur(carteDeDepart('bande'), jeuAuxProfils({ bande }), { 'conscience-professionnelle': true });
+    try {
+      const s = o.partie.etat();
+      const bandes = s.compagnies.filter((c) => c.pilotage).map(({ id }) => effectifDeLaCompagnie(s, id));
+      expect(bandes.map((b) => b.length)).toEqual([12, 12, 12]);
+      for (const [chef, ...suite] of bandes) {
+        expect(chef.conscience).toBeUndefined();
+        expect(suite.map((h) => [h.career !== undefined, h.conscience !== undefined])).toEqual(suite.map((h) => [h.career !== undefined, h.career !== undefined]));
+      }
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('une partie neuve pose les compagnies de départ de sa carte, posées, ralliées, pilotées et nées à leur effectif, aux mêmes ids et aux mêmes recrues à même graine ; une save rouverte ne les recrée pas', () => {
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
     const lancer = () => ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: carteDeDepart('recruteurs'), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
@@ -518,7 +536,7 @@ const carteDuChemin = (km: number): WorldMap => ({
 /** La partie lancée sur la carte `carte`, le groupe vide, sous les règles maison `regles`. */
 const lancerSur = (carte: WorldMap, jeuOuvert: JeuOuvert = JEU, regles: Record<string, unknown> = {}) => {
   const scenes = [...carte.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
-  return ouvrirLeLancement({ ...ENTREES, regles } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+  return ouvrirLeLancement({ ...ENTREES, regles: { ...REGLES, ...regles } } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
 };
 
 /** La partie `o` du jeu `jeuOuvert` rouverte par sa sauvegarde, le Mouvement de chaque membre nommé par `mouvements`

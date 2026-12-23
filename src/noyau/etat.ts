@@ -89,6 +89,8 @@ import type { ChapitreDepuis, ChapterRecap } from './chapitreRecap';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { EtatDeContagion } from './expositionAMaladie';
 import type { EtatDuSite } from './sites';
+import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
+import type { HommeDuLieu } from '../engine/effectifs';
 
 /** Source unique des écrans valides — `Ecran` en dérive (`typeof SCREENS[number]`) : un id absent
  *  ici échoue à la garde DEV `__wfrp.screen` (state/devtools.ts) au lieu de router silencieusement
@@ -590,6 +592,9 @@ export interface MembreDeLaReserve {
   readonly heros: Combatant;
   readonly lieu: Logement | null;
   readonly sejoursPasses?: readonly SejourDeLaReserve[];
+  /** Absent : il ne vient pas de l'effectif d'un lieu. Son poste et son profil dans l'effectif du lieu où sa compagnie l'a pris
+   *  (`noyau/garde.ts`), qu'il y retrouve quand elle se dissout. MyEdO/game#7672 */
+  readonly homme?: HommeDuLieu;
 }
 
 /** Une compagnie : son nom, sa réserve, ses membres hors du groupe engagé, le lieu de la carte où elle se tient
@@ -631,6 +636,13 @@ export interface Compagnie {
    *  l'y voit ; posé par sa levée (`LeveeDeFaction.cachee`), retiré par qui la débusque (`noyau/chasse.ts`) ou par
    *  `avecLaPosition`. DSLF 104 l.7 ; MyEdO/game#7467 */
   readonly cachee?: true;
+  /** Absent : aucun homme en nombre. Les hommes de la compagnie qui n'ont pas de fiche, comptés comme ceux d'un lieu
+   *  (`MapPlace.effectif`) : ils la mettent en lice (`enLice`) et se battent en Puissance (`resumerLaRencontre`).
+   *  MyEdO/game#7672 */
+  readonly effectif?: EffectifDuLieu;
+  /** Absent : une bande. Les hommes d'un lieu, mis sur pied le temps d'une rencontre (`mettreSurPied`), que son issue lui rend
+   *  (`rendreLaGarde`). MyEdO/game#7672 */
+  readonly garde?: true;
   /** Absent : aucun drapeau, et toujours sur la compagnie du groupe, dont les drapeaux sont ceux de la partie
    *  (`EtatDeJeu.flags`). Posés par l'Effet `setFlag` d'un porteur de la compagnie, lus par `conditionCtxDe`.
    *  MyEdO/game#7012 */

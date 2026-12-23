@@ -40,6 +40,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/favor.ts', 'Faveurs dues'],
   ['src/engine/faits.ts', 'Faits appliqués par les ops : conséquences en données et leur texte de journal'],
   ['src/engine/factions.ts', "Factions : tenant et présences d'un lieu, attitude d'une faction envers une autre"],
+  ['src/engine/effectifs.ts', "Effectifs d'un lieu : hommes en armes par poste, milice en saison, levée et pertes"],
   ['src/engine/croissances.ts', "Croissance d'un lieu : valeur écrite, établissements bâtis, croissance qui vaut pour lui"],
   ['src/engine/jauges.ts', "Jauges nommées : état sur le porteur, compte d'un facteur, recalcul périodique, paliers et leurs passifs"],
   ['src/engine/faitsDeJauge.ts', "Jouer l'op `jauge` : variation ou facteur, palier atteint et lignes de journal"],

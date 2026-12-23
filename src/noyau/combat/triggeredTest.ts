@@ -120,7 +120,6 @@ import {
   apresLesOpsDuMonde,
   desDeLaGrappe,
   groupeDe,
-  apresLesOpsDuMonde,
 } from '../combatEffects';
 import { ev, journaliser, type CombatEvent } from '../combatLog';
 import type { PriseDeZone } from '../monde/zones';

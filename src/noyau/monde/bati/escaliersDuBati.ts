@@ -88,6 +88,7 @@ export const sortieDe = (c: Implantation): Point => ({
 });
 
 function plateforme(e: Emprise, scene: Scene, tour: TourelleDeToit, indice: number) {
+  if (tour.coiffe === 'cheminee') return;
   const story = Math.max(2.05, tour.futM - 2.15);
   const rayonM = rayonSousCoiffe(tour, story + 1.9);
   const apotheme = rayonM * Math.cos(Math.PI / 8);

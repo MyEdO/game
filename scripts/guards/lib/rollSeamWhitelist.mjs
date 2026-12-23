@@ -182,7 +182,7 @@ export const DES_HORS_PORTE_STOCK = new Map([
   ['src/noyau/seaVoyageFlow.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['rollTest'], '#7587': ['resolveFormula'] } }],
   ['src/noyau/shipCrew.ts', { n: 4, kind: 'dette', porteurs: { '#7587': ['applyOps', 'recalculer', 'reglerLesJauges'] } }],
   ['src/noyau/shipManeuver.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],
-  ['src/noyau/lienDeLaBete.ts', { n: 2, kind: 'dette', porteurs: { '#7587': ['applyOps'], '#7589': ['naitreEnPersonnage'] } }],
+  ['src/noyau/lienDeLaBete.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['naitreEnPersonnage'] } }],
   ['src/noyau/monde/spawn.ts', { n: 11, kind: 'dette', porteurs: { '#6080': ['attacherLaMutation'], '#7589': ['argentDuPnj', 'porterAuParcours', 'randomizeChars', 'rng.int', 'rollDice', 'sortsDuPnj', 'tirerLaFourchette'] } }],
   ['src/noyau/monde/planDuNiveau.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['sortsDuPnj', 'tirerUn'] } }],
   ['src/noyau/monde/sceneNpc.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['generateName', 'tirerLesDetails'] } }],

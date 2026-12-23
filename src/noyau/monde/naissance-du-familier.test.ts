@@ -16,7 +16,7 @@ import { choixParDefaut, naitreEnPersonnage, type ChoixDeNaissance } from '../..
 import { grantPsychTrait } from '../../engine/grantedTraits';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { attacherLaMutation } from '../../engine/items';
-import { applyOps } from '../../engine/ops';
+import { appliquerLesOps } from '../../engine/ops';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { PSY } from '../../engine/psychology';
 import { cleDeProgression } from '../../engine/modeleDeProgression';
@@ -207,8 +207,8 @@ describe.each(FICHES)('$id : naissance en Personnage', (f) => {
     const { groupe } = ciblePsy;
     const muta = mutationById(collectionDuCatalogue('mutations', cat).find((m) => m.passive?.some((op) => op.op === 'grantPsychTrait'))!.id, cat)!;
     attacherLaMutation(c, muta, ciblesAuxDes(muta, desDuTest, cat), [], cat);
-    const ctx = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, defaultDurationRounds: 5 };
-    applyOps(c, [{ op: 'grantTrait', trait: { id: 'haine', arg: 'elfe' } }], ctx);
+    const ctx = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 5 };
+    appliquerLesOps(c, [{ op: 'grantTrait', trait: { id: 'haine', arg: 'elfe' } }], ctx);
     c.activeEffects!.push({ label: 'Effet', bonus: 0, duration: { scale: 'rounds', left: 5 }, grantedPsychTrait: grantPsychTrait(c, PSY.animosite, groupe('nain')) });
     grantPsychTrait(c, PSY.phobie, groupe('elfe'));
     grantPsychTrait(c, PSY.haine, groupe('elfe'));
