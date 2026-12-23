@@ -16,8 +16,8 @@ from geometrie import (AXES, COTES, CYLINDRE, HAUT, MAT, X, Y, apotheme, autour,
                        tournee)
 from maille import lineaire, tore
 
-DECORS = ("ancre-de-navire", "barre-de-navire", "cabestan", "mat-de-navire", "rouleau-de-cordage", "ecoutille",
-          "passerelle-d-embarquement", "canon-de-pont")
+DECORS = ("ancre-de-navire", "grappin", "barre-de-navire", "cabestan", "mat-de-navire", "rouleau-de-cordage",
+          "ecoutille", "passerelle-d-embarquement", "canon-de-pont")
 
 
 def anneau_de_fer(m, axe, centre, rayon, petit, N):
@@ -84,6 +84,47 @@ def ancre(D, G, pieces, a):
         station = bout + long * (l_jas * t)
         barre(fer, [(station + long * (l_jas * demi * s), cote, cote, cote * J["chanfrein"]) for s in COTES], u, v,
               "fer")
+
+
+def grappin(D, G, pieces, a):
+    """Un grappin planté d'après `GRAPPIN` : diamant, bras cintrés et leurs pattes, verge penchée, organeau, surliure et
+    boucle de corde."""
+    R, fer, corde = D["GRAPPIN"], pieces["fer"], pieces["corde"]
+    axe, r_verge, _ = rond(G.primitives[R["verge"]])
+    organeau = G.primitives[R["organeau"]]
+    tete, r_anneau, epais = rond(organeau)
+    grand = anneau_de_fer(fer, AXES[organeau["axis"]][0], tete, r_anneau, epais / 2 * R["anneau"]["petit"], R["anneau"])
+    diamant = Vector((axe.x, axe.y + R["pied"]["recul"], r_verge * R["pied"]["hauteur"]))
+    monte = (tete - diamant).normalized()
+    u, v = normales(monte)
+
+    B, P = R["bras"], R["patte"]
+    for rang in R["becs"]:
+        bec, r_bec, l_bec = rond(G.primitives[rang])
+        pointe = bec + HAUT * (l_bec / 2) - diamant
+        montee = pointe.dot(monte)
+        ecart = pointe - monte * montee
+        chemin = lisse([diamant + ecart * fx + monte * (montee * fz) for fx, fz in B["points"]], B["pas"])
+        normale = ecart.normalized().cross(monte)
+        courbee(fer, chemin, normale, tuple(r_bec * part for part in B["rayons"]), B["cotes"], "fer")
+        pied, bout = chemin[round(P["pied"] * (len(chemin) - 1))], chemin[-1]
+        e = r_bec * P["epaisseur"]
+        barre(fer, [(pied.lerp(bout, t), r_bec * part, e, min(r_bec * part, e) * P["chanfrein"])
+                    for t, part in P["profil"]], normale, (bout - pied).normalized().cross(normale), "fer")
+
+    haut = tete - monte * grand
+    tournee(fer, diamant - monte * r_verge, haut, u, v, r_verge, R["fut"]["profil"], R["fut"]["cotes"], "fer")
+
+    L = R["lien"]
+    c, r_lien, l_lien = rond(G.primitives[R["surliure"]])
+    milieu = diamant + monte * (c - diamant).dot(monte)
+    tours = [(k / (2 * L["tours"]), 1.0 if k % 2 else L["creux"]) for k in range(2 * L["tours"] + 1)]
+    tournee(corde, milieu - monte * (l_lien / 2), milieu + monte * (l_lien / 2), u, v, r_lien, tours, L["cotes"],
+            "corde")
+    boucle = G.primitives[R["oeil"]]
+    c, _, h = rond(boucle)
+    petit = h / 2 * R["boucle"]["petit"]
+    tore(corde, "z", tuple(c), geometrie.apotheme(boucle) - petit, petit, *R["boucle"]["segments"], "corde")
 
 
 def barre_a_roue(D, G, pieces, a):
@@ -506,9 +547,9 @@ def canon(D, G, pieces, a):
                       * (s * (entre + e / 2 + petit * (1 - N["pose"]))), bouts(truck)[4], petit, N)
 
 
-BATIR = {"ancre-de-navire": ancre, "barre-de-navire": barre_a_roue, "cabestan": cabestan, "mat-de-navire": mat,
-         "rouleau-de-cordage": rouleau, "ecoutille": ecoutille, "passerelle-d-embarquement": passerelle,
-         "canon-de-pont": canon}
+BATIR = {"ancre-de-navire": ancre, "grappin": grappin, "barre-de-navire": barre_a_roue, "cabestan": cabestan,
+         "mat-de-navire": mat, "rouleau-de-cordage": rouleau, "ecoutille": ecoutille,
+         "passerelle-d-embarquement": passerelle, "canon-de-pont": canon}
 
 
 def construire(D, id_):

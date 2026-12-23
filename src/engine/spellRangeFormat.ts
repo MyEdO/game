@@ -50,7 +50,7 @@ export function formatSpellTarget(t2: SpellTarget): string {
       ? (t2.n === 1 ? t('spellFmt.oneTarget') : t('spellFmt.targets', { n: t2.n }))
       : t('spellFmt.targets', { n: fmtMeasure(t2.n) });
     case 'area': return formatZdE(t2);
-    case 'special': return t2.text;
+    case 'bete': case 'special': return t2.text;
   }
 }
 

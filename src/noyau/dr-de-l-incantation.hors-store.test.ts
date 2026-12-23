@@ -17,8 +17,8 @@ import {
   castTestDRModsSurReussite,
   lignesDuTestDeMagie,
   resolveCasting,
-  resolveFocus,
 } from '../engine/magic';
+import { resolveFocus } from '../engine/focalisation.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { applyOps, type GameOp } from '../engine/ops';
 import { getTestPolicy } from '../engine/testPolicy';

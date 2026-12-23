@@ -7,12 +7,13 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, ItemInstance } from './types';
-import { makeRNG } from './dice';
 import {
-  resolveFocus, castingValue, armourCastDRPenalty, resolveCasting, focusSkillFor,
+  castingValue, armourCastDRPenalty, resolveCasting, focusSkillFor,
   incantationArcane, incantationCritique,
   focalisationValue, castingBaseValue, effectiveSpellRangeTiles,
 } from './magic';
+import { resolveFocus } from './focalisation.testkit';
+import { makeRNG } from './dice';
 import { deSelonLaPlage } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

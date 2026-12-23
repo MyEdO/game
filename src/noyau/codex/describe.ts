@@ -12,7 +12,12 @@ import type { GameOp } from '../../engine/ops';
 import type { OptionDuLancement } from '../../engine/optionsDuLancement';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
-import { flowFromEffects, walkFlow, type TriggeredEffect } from '../../engine/flowCore';
+import {
+  branchesDuChoix,
+  walkFlow,
+  type TriggeredEffect,
+  flowFromEffects,
+} from '../../engine/flowCore';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../../engine/spellRangeFormat';
@@ -129,6 +134,7 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
       return rows;
     }
     case 'choix': {
+      if (f.alternative) return branchesDuChoix(f).flatMap((b, i) => [{ t: 'sub', label: t('codex.describe.option', { n: i + 1 }) }, ...flowOpRows(b.flow, etats, cat)] as CodexRow[]);
       const rows: CodexRow[] = [];
       const yes = flowOpRows(f.oui, etats, cat);
       if (yes.length) rows.push({ t: 'sub', label: t('codex.describe.oui') }, ...yes);
