@@ -108,7 +108,7 @@ describe('un tour complet par le pont', () => {
     expect(suite.vue.projection.combat!.barre).toEqual({ forme: 'ouverte', raison: null });
     expect(suite.vue.champ, 'la barre ouverte, le champ se clique en combat').toBe(CLIC_DU_CHAMP);
     expect(erreurDe(appel('jouer', { type: suite.vue.champ, args: [{ x: 18, y: 8 }] }))).toEqual({
-      categorie: 'regle', message: 'Case hors d’atteinte pour ce Tour.',
+      categorie: 'regle', message: 'Hors d’atteinte pour ce Tour.',
     });
     const economie = (id: string) => suite.vue.zones['combat.offres'].find((o): o is Choix => o.type === 'choix' && o.valeurs.some((v) => v.id === id));
     expect(economie('charge'), 'la Charge se range sous le Mouvement qu’elle prend, nommé une fois').toMatchObject({ libelle: 'Mouvement' });

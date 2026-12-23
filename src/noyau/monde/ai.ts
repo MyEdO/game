@@ -780,6 +780,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // adjacente) et le tir en portée restent gérés par `canShoot`/le candidat mêlée direct ; seule l'APPROCHE/REPOSITION
   // d'un hybride hors de portée vise sa distance de tir.
   const isShooterOrCaster = gardeSaDistance(enemy, spells, input.banRanged, input.catalogue);
+  const bestial = isBestial(enemy.traits);
 
   // L'approche de `target`, celle de l'attaque qu'elle prépare : la route de marche jusqu'au contact pour qui frappera en
   // mêlée (l'instance sur plusieurs tours de `bestAdjacentReachable`, la Charge ; vol : ligne directe, LDB 85 l.433), la
@@ -806,7 +807,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
       return departConnu === undefined ? null : { vers: (k) => (k === hereKey ? departConnu : route.vers(k)) };
     };
     // Une bête n'ouvre aucune porte : politique maison de l'IA. LDB 85 l.59 ; CRB 115 l.23
-    const auxPortes = isBestial(enemy.traits) ? scene : sceneAuxPortesOuvertes(scene, cat);
+    const auxPortes = bestial ? scene : sceneAuxPortesOuvertes(scene, cat);
     const parLesPortes = (): Approche | null => {
       const approche = auxPortes === scene ? null : aPied(auxPortes);
       return approche && { ...approche, parLesPortes: true };
@@ -919,7 +920,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // Bestial (LDB 85 l.59) : « Si elle perd plus de la moitié de ses Blessures, elle tente de fuir »
   // — sauf Territorial (combat jusqu'à la mort) ou acculée/Engagée (elle reste — Frénésie gérée par
   // le drapeau frenzied de l'appelant).
-  if (isBestial(enemy.traits) && !isTerritorial(enemy.traits) && !isFrenzied(enemy)
+  if (bestial && !isTerritorial(enemy.traits) && !isFrenzied(enemy)
       && enemy.wounds.current < enemy.wounds.max / 2 && !isEngaged(enemy, input.combatants ?? input.heroes)) return forced(fleeMove());
 
   // === DOCTRINE TACTIQUE (Lot 5) ===========================================================
@@ -933,7 +934,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // case d'évasion et renverrait `end` (tour gâché). On NE déclenche donc PAS le repli « doctrine » pour
   // un Empêtré : le cœur discrétionnaire ne produira aucun candidat (Mouvement 0) et le fallback final
   // l'enverra sur `recover empetre` (se libérer) — le bon comportement, plutôt que passer son tour.
-  if (retreatBelow != null && !isBestial(enemy.traits) && !isFrenzied(enemy) && !isEngaged(enemy, input.combatants ?? input.heroes)
+  if (retreatBelow != null && !bestial && !isFrenzied(enemy) && !isEngaged(enemy, input.combatants ?? input.heroes)
       && !hasCondition(enemy, 'empetre', cat) && !bouclierDuBinome(input.scene, [enemy, ...squad], enemy) // ZI 13 l.193
       && enemy.wounds.current < enemy.wounds.max * retreatBelow) {
     return forced(fleeMove());
