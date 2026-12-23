@@ -31,7 +31,7 @@ import { garderLesFichesDesPnj } from './combatPlacement';
 import { testeDeLaCle } from '../engine/skills';
 import type { IdDeVoie } from './designations';
 import { sommeDesModificateursDR, type Combatant, type Difficulty } from '../engine/types';
-import { roll, d100, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
+import { roll, d100, plageNaturelle, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
 import { deDivise, findTableEntry, type DeDeTable } from '../engine/tables';
 import type {
   CascadeStep,
@@ -378,13 +378,6 @@ function tableDuTirage(decl: CascadeTableDecl, cat: Catalogue): TableStepDef {
  *  de saisie. */
 export function tableSpec(decl: CascadeTableDecl, cat: Catalogue = catalogueDuProcessus()): DeDeTable {
   return tableDuTirage(decl, cat).die;
-}
-
-/** PLAGE des dés NATURELS que ce `DiceSpec` peut sortir : `n` dés de `sides` faces, totalisés — de `n`
- *  à `n × sides`. C'est elle qui borne toute SAISIE de dé posé : les faces seules mentiraient dès
- *  qu'un tirage en compte plusieurs (un 2d10 sort 17, aucun d10 ne le fait). PURE. */
-export function plageNaturelle(spec: DiceSpec): { min: number; max: number } {
-  return { min: spec.n, max: spec.n * spec.sides };
 }
 
 /**
@@ -2540,6 +2533,7 @@ function piloteImmediat(
   const slotALEntree = get().pendingCascade; // un slot DÉJÀ vivant n'est pas une interruption de CE pilote
   const combatALEntree = get().battle; // un combat DÉJÀ ouvert n'est pas une interruption de CE pilote
   const gesteALEntree = gesteOuvert(get()); // un geste hors cascade DÉJÀ ouvert non plus
+  const aneantiALEntree = get().partyWiped; // un groupe DÉJÀ anéanti non plus : la levée d'une recrue de secours va au bout
 
   for (let i = depuis; i < cur.length; i++) {
     const st = cur[i];
@@ -2603,7 +2597,7 @@ function piloteImmediat(
       if (ctx) parquerAuRang(r.rangDeParcage, parquee(i + 1, ctx.title));
       return undefined;
     }
-    if (get().partyWiped) return undefined; // l'applier a constaté l'anéantissement : plus personne à qui appliquer la suite
+    if (!aneantiALEntree && get().partyWiped) return undefined; // l'applier a constaté l'anéantissement : plus personne à qui appliquer la suite
     // Un geste hors cascade (document, désignation) que l'étape a ouvert tient la main : la séquence, curseur derrière
     // cette étape, se confie à sa fermeture, qui la rend à CE pilote (`reprendreLePilote`). Sans contexte, la reprise ne
     // lit pas le titre (`piloterDepuisLeCurseur`). #6173

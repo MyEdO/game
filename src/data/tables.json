@@ -29082,6 +29082,52 @@
     ]
   },
   {
+    "id": "farfadet-libere",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Le farfadet libéré",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 57,
+      "note": "ADE II 04 l.179"
+    },
+    "maison": "« S’il est libéré, il peut décider de tourmenter ses sauveurs » (ADE II 04 l.179), sans chances ni effet : une fois sur deux, −10 à tous les Tests du groupe pendant 24 heures, la durée de l’emprise du farfadet sur l’objet.",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "farfadet-envole",
+        "min": 1,
+        "max": 5,
+        "label": "Il s’envole sans se retourner",
+        "ops": []
+      },
+      {
+        "id": "farfadet-tourmenteur",
+        "min": 6,
+        "max": 10,
+        "label": "Il tourmente ses sauveurs",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "pendantJours": 1,
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": -10
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "creature-aleatoire",
     "type": "tables",
     "kind": "tiree",

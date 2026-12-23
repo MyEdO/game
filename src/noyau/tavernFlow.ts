@@ -469,6 +469,7 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Ca
   if (!game) return { refus: { motif: 'jeuInconnu', id: opts.gameId } };
   const challenger = s.party.find((h) => h.id === heroId);
   if (!challenger) return { refus: { motif: 'challengerAbsent', jeu: { id: game.id } } };
+  if (!peutTenter(challenger, undefined, cat)) return { refus: refusNePeutTenter(challenger, { action: dataLabel(game.label) }) };
   const opp = opts.opponent;
   const refusDuVisAVis = refusDAdversaire(s, game.id, challenger.id, opp.kind, opp.id, cat);
   if (refusDuVisAVis) return { refus: refusDuVisAVis };

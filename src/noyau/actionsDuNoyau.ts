@@ -72,7 +72,7 @@ import type {
   IdDeRangeeDeSite,
   IdDeFouille,
   IdDArticle,
-  IdDePreparation,
+  IdDUsage,
   IdDAffliction,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
@@ -214,7 +214,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   dissiperLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, porteurId: IdDeCombattant) => void;
   /** Le porteur du consommable `uid` (`porteurDeLObjet`) l'utilise, sous sa préparation `preparation` ou celle par défaut,
    *  Action gratuite (LDB 13 l.106). MSRC 04 l.77-93 */
-  utiliserLObjet: (uid: IdDObjet, preparation?: IdDePreparation) => void;
+  utiliserLObjet: (uid: IdDObjet, usage?: IdDUsage) => void;
   /** Ramasse UN objet d'un décor à portée, sans l'équiper (`entityPickables`). En combat : le combattant actif, au prix de
    *  son Action (`ramassage` de `actions.json`), un objet posé au sol ou une feuille donneuse d'une action authorée (`key` =
    *  `<actionId>:eff:<index>`). Hors combat : un objet posé au sol seulement (un décor authoré se fouille,
@@ -264,11 +264,11 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  gages (`options.aGages`), sa première semaine se paie d'avance par la compagnie qu'il rejoint, refusé sinon.
    *  LDB 75 l.5 */
   recruterLeHeros: (heros: HerosEngage, compagnie?: IdDeCompagnie, options?: OptionsDeRecrutement) => void;
-  /** Ouvre la création en cours (`Jeu.creation`, #6048) sur le prochain brouillon de la partie, ou sur `brouillon`, au
-   *  siège qui décide, à engager par `entree` (`intentionDEngagement`), ou hors du groupe ; refusée et dite quand une
-   *  autre est en cours, que l'entrée se refuse (`refusDOuvrirLaCreation`) ou l'édition de `brouillon`. Ses gestes sont ceux de sa fenêtre (`fenetreChoisir`, `fenetreValider`,
+  /** Ouvre la création en cours (`Jeu.creation`, #6048) sur le brouillon `depart`, sinon sur le prochain de la partie, au
+   *  siège qui décide, à engager par `entree` (`intentionDEngagement`), ou hors du groupe ; refusée et dite quand une autre
+   *  est en cours, que l'entrée ou l'édition de `depart` se refuse (`refusDOuvrirLaCreation`). Ses gestes sont ceux de sa fenêtre (`fenetreChoisir`, `fenetreValider`,
    *  `fenetreFermer`). */
-  ouvrirLaCreation: (entree: EntreeDeLEngagement, brouillon?: HorsDesignation<CreatorDraft>) => void;
+  ouvrirLaCreation: (entree: EntreeDeLEngagement, depart?: HorsDesignation<CreatorDraft>) => void;
   /** Renvoie un héros du groupe ou de la réserve d'une compagnie (propriétaire seul). */
   renvoyerLeHeros: (herosPlaceId: IdDeHerosPlace) => void;
   /** Compagnies (#5251) : crée une compagnie, la première tenant le groupe, pilotée par un profil du jeu (#5214) ; engage au groupe un héros de la réserve
@@ -287,8 +287,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  joue entretien, repas, veille et nuit ; sans logement, il est à la position de sa compagnie (#5302, #5474). */
   installerLeMembre: (membreId: IdDeMembre, logement?: RefDeLieu) => void;
   /** Remplace EN PLACE le héros `heroId` par celui que le noyau bâtit de `heros` (substitution atomique, possession
-   *  transférée au siège qui possédait `heroId` ; ne touche pas la bourse) — créateur (édition) et bouton « Remplacer »
-   *  du slot. */
+   *  transférée au siège qui possédait `heroId`) : un autre héros porte la bourse du remplacé ; le même, édité avant la
+   *  partie seulement, porte celle de son brouillon. */
   remplacerLeHeros: (heroId: IdDeHeros, heros: HerosEngage) => void;
   /** Coop : attribue le héros `heroId` au siège `siege` (`attribuerLeHeros`) ; refusé, et dit, par
    *  `refusDAttribuerLeHeros` (`noyau/sieges.ts`). */
@@ -314,6 +314,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   verserLaDose: (uid: IdDObjet, doseUid: IdDObjet) => void;
   /** Nourrit chaque matin (`nourrir`), ou non, l'objet `uid` d'un héros ; rejoué, il ne change rien. ADE II 04 l.172 */
   nourrirLObjet: (uid: IdDObjet, nourrir: boolean) => void;
+  /** Libère ce que retient l'objet `uid` d'un héros : la Qualité quitte l'objet et sa table se tire. ADE II 04 l.179 */
+  libererLOccupant: (uid: IdDObjet) => void;
   /** Écrit le Sort `spellId` sur le support vierge `uid` d'un héros : ouvre son Test étendu, dont la réussite en fait un
    *  écrit à achever par le lancement du Sort (`incanterLeSort`). VDM 12 l.71-79 */
   ecrireLeParchemin: (uid: IdDObjet, spellId: IdDeSort) => void;
@@ -366,7 +368,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  (`marcherLeChemin`), et s'arrête au premier pas qui ne se joue plus. */
   cliquerLaCase: (pt: Pt, entite?: IdDuClic, opts?: OptionsDuClic) => void;
   /** Ouvre ou ferme la porte d'un accès que le mobile du monde emprunte (`portesDuMobile`) : en combat toute porte,
-   *  en exploration une porte fermée. Rend `true` si la porte a bougé. */
+   *  en exploration une porte fermée, ou toute porte du bâti d'une scène au déplacement libre. Rend `true` si la porte a bougé. */
   actionnerLaPorte: (porte: IdDePorte) => boolean;
   /** FRANCHIT l'arête de la case du mobile vers `vers` (case cardinale d'en face) par le `geste` que le joueur choisit
    *  parmi ceux qu'elle offre (`capacitesDuPas`, `aretes.ts`) : du haut d'une escalade, l'escalade ou la chute.

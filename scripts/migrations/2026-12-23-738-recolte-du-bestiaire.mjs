@@ -12,8 +12,8 @@
  * Les cotes imprimées (ZI 13 l.319-385) restent telles quelles.
  *
  * Entrées : src/data/creatures.json, src/data/groups.json, src/data/recolte.json (lus et écrits). `MIGRATION_738_RACINE`
- * substitue la racine du dépôt (preuve sur copie). Une variante dont les Groupes résolus changeraient, ou un fichier hors
- * de son formatage : ARRÊT nominatif (exit 1), AUCUNE écriture. Rejouée sur l'arbre migré : no-op byte-identique.
+ * substitue la racine du dépôt (preuve sur copie). Une variante garde ses Groupes et reçoit ceux de son genre. Un fichier
+ * hors de son formatage : ARRÊT nominatif (exit 1), AUCUNE écriture. Rejouée sur l'arbre migré : no-op byte-identique.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -32,13 +32,12 @@ const COTES = [
   ['commune', 'Poisson des rivières, comme le Brochet du Stir (ZI 13 l.329).', 'anguille-du-reik'],
   ['limitee', 'Grande bête sauvage que le chasseur rencontre peu, comme le Rhinox (ZI 13 l.373).', 'ours bison'],
   ['limitee', 'Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 13 l.345).', 'aigle faucon vautours'],
-  ['limitee', 'Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 13 l.360).', 'araignee-geante nuee-d-araignees-infantiles chasseresse-des-ombres araignee-geante-tt'],
-  ['limitee', 'Squig, à la cote du livre (ZI 13 l.378).', 'squig-des-cavernes squig-bondissant squig-geant'],
+  ['limitee', 'Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 13 l.360).', 'araignee-geante'],
+  ['limitee', 'Squig, à la cote du livre (ZI 13 l.378).', 'squig-des-cavernes'],
   ['limitee', 'Sangsue géante, comme la Sangsue caméléon (ZI 13 l.374).', 'sangsue-geante'],
-  ['limitee', 'Loup géant, à la cote du livre (ZI 13 l.356).', 'loup-geant'],
   ['limitee', 'Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 13 l.326).', 'chauve-souris-geantes grenouilles-geantes castors-geants escargots-geants crabes-geants grignoteurs'],
   ['limitee', 'Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 13 l.329).', 'stylet requins vivaneau-carnivore'],
-  ['limitee', 'Mort relevé en nombre, moins rare que le Revenant (ZI 13 l.372).', 'zombie squelette chevalier-des-tombes goule-de-crypte'],
+  ['limitee', 'Mort relevé en nombre, moins rare que le Revenant (ZI 13 l.372).', 'zombie squelette goule-de-crypte'],
   ['limitee', 'Horreur rampante des sous-bois, comme l’Amibe (ZI 13 l.323).', 'ronce-de-sang vers-vegetaux'],
   ['rare', 'Troll, comme le Troll des rivières (ZI 13 l.381).', 'troll'],
   ['rare', 'Géant à deux têtes, comme le Géant (ZI 13 l.346).', 'ettin-maudit'],
@@ -75,12 +74,13 @@ const VARIANTES = [
   ['ours', 'jeune-ours ours-adulte vieil-ours-mal-leche terreur-des-cavernes'],
   ['sanglier', 'nuee-de-marcassins jeune-sanglier sanglier-adulte sanglier-feroce grand-sanglier-ombrageux sanglier-de-guerre'],
   ['rat-geant', 'nuee-de-rats jeune-rat-geant rat-geant-hcvm maitre-des-egouts horreur-des-profondeurs'],
-  ['araignee-geante', 'jeune-araignee-geante araignee-geante-adulte araignee-geante-impitoyable'],
+  ['araignee-geante', 'jeune-araignee-geante araignee-geante-adulte araignee-geante-impitoyable nuee-d-araignees-infantiles chasseresse-des-ombres araignee-geante-tt'],
   ['troll', 'jeune-troll troll-hcvm troll-veteran grand-troll-sanguinaire sorciere-troll-des-marais vieille-sorciere-troll-des-marais affreuse-vieille-sorciere-troll-des-marais'],
-  ['squig-des-cavernes', 'jeune-squig nuee-de-jeunes-squigs squig grand-squig squig-monstrueux squig-colossal'],
+  ['squig-des-cavernes', 'jeune-squig nuee-de-jeunes-squigs squig grand-squig squig-monstrueux squig-colossal squig-bondissant squig-geant'],
   ['goule-de-crypte', 'jeune-goule goule necrophage reine-des-cryptes'],
   ['zombie', 'zombie-faible zombie-hcvm horde-de-zombies zombie-gardien zombie-fongique'],
-  ['squelette', 'squelette-hcvm squelette-vigoureux destrier-squelettique'],
+  ['squelette', 'squelette-hcvm squelette-vigoureux destrier-squelettique chevalier-des-tombes'],
+  ['grand-loup', 'loup-geant'],
   ['chauve-souris-vampire-varghulf', 'vhargulf'],
   ['vampire', 'vampire-hcvm comte-vampire seigneur-vampire'],
   ['colosse-necrofex', 'colosse-necrofex-hcvm'],
@@ -140,11 +140,13 @@ function lire(nom) {
   return doc;
 }
 
+/** Les Groupes que la créature `id` accorde à ses variantes, ceux de son genre compris. */
+const groupesDuGenre = (id) => { const c = parCreature.get(id); return [...(c.grantGroups ?? []), ...(c.genre ? groupesDuGenre(c.genre.id) : [])]; };
+
 /** `entree` avec `genre` après `folder`, sans les Groupes que `accordes` lui donne. */
 function varianteDe(entree, genre, accordes) {
   const { grantGroups = [], ...reste } = entree;
   const propres = grantGroups.filter((g) => !accordes.includes(g));
-  if ([...propres, ...accordes].join() !== grantGroups.join()) arrets.push(`${entree.id} : Groupes « ${grantGroups} », « ${[...propres, ...accordes]} » sous le genre ${genre}`);
   const champs = Object.entries(reste);
   champs.splice(champs.findIndex(([k]) => k === 'folder') + 1, 0, ['genre', { id: genre }]);
   return Object.fromEntries(propres.length ? [...champs, ['grantGroups', propres]] : champs);
@@ -160,7 +162,7 @@ const bestiaire = creatures.map((c) => {
   const [cote, genre, sansRecolte] = [cotes.get(c.id), genres.get(c.id), raisons.get(c.id)];
   if (!cote && !genre && !sansRecolte) return c;
   gestes += 1;
-  if (genre) return varianteDe(c, genre, parCreature.get(genre)?.grantGroups ?? []);
+  if (genre) return varianteDe(c, genre, groupesDuGenre(genre));
   return cote ? { ...c, harvest: cote } : { ...c, sansRecolte };
 });
 const registre = groupes.map((g) => {

@@ -7,7 +7,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refKey } from './careerSlots';
 import type { OpPassive } from './ops';
-import { qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
+import { lecteurDeQualites, qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
 import {
   passifsDeLaFiche,
   passifsDeLInstance,
@@ -37,13 +37,20 @@ export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
       ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.spec === undefined ? ops : passifsDeLInstance(ops, { arg: objet.spec }) }] : [];
   });
 
-/** Les passifs des Qualités qui servent `c` par ses objets (`qualitesQuiServent`), chaque op d'une Qualité une fois par
+/** Les ops passives que l'arme garde pour elle (`weaponPassiveOps`) : leur porteur n'en reçoit rien. */
+const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll', 'multiplieLesBlessures']);
+const duPorteur = (op: OpPassive): boolean => !OPS_DE_L_ARME.has(op.op);
+
+/** L'objet a-t-il une Qualité qui donne une op passive à son porteur ? */
+const sertSonPorteur = lecteurDeQualites((q) => [...(q.passive ?? []), ...(q.selonLObjet ?? []).flatMap((c) => c.passive ?? [])].some(duPorteur));
+
+/** Les ops de PORTEUR des Qualités qui servent `c` par ses objets (`qualitesQuiServent`), chaque op d'une Qualité une fois par
  *  argument. LDB 60 l.54 ; CRB 084 l.47 ; ADE II 04 l.212, l.216 */
 export function passifsDesQualitesPortees(c: PorteurDObjets, cat: Catalogue = catalogueDuProcessus()): PassifsDObjet[] {
   const vues = new Set<OpPassive | string>();
   const cle = (op: OpPassive, { id, instance: { arg } }: ResolvedQuality) => (arg === undefined ? op : `${refKey(id, arg)}|${JSON.stringify(op)}`);
-  return (c.items ?? []).flatMap((objet) => qualitesQuiServent(c, objet, cat).flatMap((q) => {
-    const ops = q.passive.filter((op) => !vues.has(cle(op, q)));
+  return (c.items ?? []).filter((objet) => sertSonPorteur(objet, cat)).flatMap((objet) => qualitesQuiServent(c, objet, cat).flatMap((q) => {
+    const ops = q.passive.filter((op) => duPorteur(op) && !vues.has(cle(op, q)));
     ops.forEach((op) => vues.add(cle(op, q)));
     return ops.length ? [{ objet, src: { kind: 'qualite' as const, id: q.id }, ops }] : [];
   }));

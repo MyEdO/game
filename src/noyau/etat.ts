@@ -26,7 +26,7 @@ import type { IdParticipantDeCampagne, ParticipantDeCampagne } from './participa
 import type { EtatDeSequence } from './sequenceContract';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { MoveSnapshot } from './monde/combatGeometry';
-import type { BattleZone } from './monde/zones';
+import type { BattleZone, PartDeZone } from './monde/zones';
 import type { InterludeState, BankDeposit, PendingActivity } from './interludeFlow';
 import type { Favor } from '../engine/favor';
 import type { MassBattleState } from './massBattleFlow';
@@ -110,8 +110,8 @@ export type GesteDeSuite =
   | { kind: 'frappePilotee'; pa: PendingAttack; reprise?: GesteDeSuite }
   | { kind: 'frappe'; cibleId: string; weaponUid?: string; deuxArmes?: true; charge?: true }
   | { kind: 'poursuivre' }
-  | { kind: 'sort'; spellId: string; cibleId: string }
-  | { kind: 'zone'; spellId: string; centre: Pt }
+  | { kind: 'sort'; spellId: string; cibleId: string; supportUid?: string }
+  | { kind: 'zone'; spellId: string; centre: Pt; supportUid?: string }
   | { kind: 'deplacer'; vers: Pt; thenTargetId: string; allure: Exclude<AllureDeLIA, 'charge'>; mouvementAvant: number };
 
 /** L'allure que la décision de l'IA porte à son approche (`aiApproachPlan`) : la Marche ou la Course, jouées par le
@@ -223,7 +223,7 @@ export interface BattleState {
   /** Cases de Mouvement déjà parcourues ce Tour. Le Mouvement est DÉCOMPOSABLE (règle maison : on peut
    *  fractionner son déplacement tant que le total ≤ Marche) MAIS non entrelacé avec l'Action : séquences
    *  permises = `Mouvement* puis Action` OU `Action puis Mouvement*` ; INTERDIT = Mouvement → Action →
-   *  Mouvement. 0 en début de tour. « Mouvement restant » = `movementRemaining(battle, c, metresPerTile)`. */
+   *  Mouvement. 0 en début de tour. « Mouvement restant » = `movementRemaining(battle, c, echelle)`. */
   movementUsed: number;
   /** Du Mouvement a-t-il été parcouru AVANT l'Action ce Tour ? Si oui, une fois l'Action prise, plus aucun
    *  Mouvement (pas de « Mouvement → Action → Mouvement », règle maison). Cf. `refusDuMouvement`. */
@@ -951,7 +951,7 @@ export interface EtatDeJeu {
   /** Télégraphe de ZONE (ZdE) ENNEMI : les cases de la ZdE (`casesDeLaZdE`) peintes ~0,7 s AVANT que le
    *  sort de zone d'un lanceur IA ne se résolve, pour lire « où l'aire va tomber » (parité avec
    *  `actorAim` du missile, qui ne sait montrer qu'une ligne from→to inadaptée à une case). */
-  actorAoe: { casterId: string; cases: { x: number; y: number; z?: number }[] } | null;
+  actorAoe: { casterId: string; cases: PartDeZone[] } | null;
   /** Soin de Guérison en cours (modale interactive, combat ou hors-combat). */
   pendingHeal: PendingHeal | null;
   /** Passe de Chirurgie en cours (jet INFLUENÇABLE du chirurgien, modale embarquée dans l'infirmerie). */

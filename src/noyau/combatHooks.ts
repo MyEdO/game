@@ -43,6 +43,8 @@ export interface CombatHookCtx {
   weapon?: Weapon;
   /** L'exemplaire dont se projette l'arme du coup (`onAttackResolved`), lu avant qu'un lancer ne l'ôte à son porteur. */
   objet?: ItemInstance;
+  /** La munition que le coup a tirée (`onAttackResolved`), lue avant qu'il ne la consomme. */
+  munition?: ItemInstance;
   /** Où porte la touche (`onHitTaken`). */
   location?: HitLocation;
   res?: AttackResult;

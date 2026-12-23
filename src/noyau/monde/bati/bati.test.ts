@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { scenarioDeVille } from '../../../scenes/villes/ville';
-import { EYE_H } from '../iso';
+import { EYE_H } from '../relief';
 import type { Emprise } from '../scene';
 import { jugerSousCatalogue } from '../../../data/schemas/catalogue/references';
 import { empriseSchema } from '../../../data/schemas/grammaire/bati';

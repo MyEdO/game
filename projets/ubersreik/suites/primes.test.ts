@@ -65,9 +65,9 @@ function marcher(o: PartieAuGroupe, id: string, vers: string): void {
   }
 }
 
-/** La partie `save` où les chasseurs de primes sont au joueur. */
+/** La partie réduite à la ville (`enVille`) où les chasseurs de primes sont au joueur. */
 function auJoueur(): { o: PartieAuGroupe; chasseurs: string } {
-  const neuve = ouvrir(1);
+  const neuve = enVille();
   const chasseurs = compagnieDe(neuve, 'chasseurs-de-primes').id;
   const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, DATE))) as SaveGame;
   neuve.partie.fermer();

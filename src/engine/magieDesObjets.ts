@@ -81,6 +81,10 @@ export function synchroniserLaMagieDesObjets(c: Combatant, ou: CirconstancesDeLa
 export const entretienDeLObjet = (it: Pick<ItemInstance, 'qualities'>, cat: Catalogue): { qualite: string; du: NonNullable<Qualite['data']['entretien']> } | undefined =>
   it.qualities.flatMap(({ id }) => { const du = entreeDe('qualities', id, cat)?.entretien; return du ? [{ qualite: id, du }] : []; })[0];
 
+/** La Qualité de `it` qui retient un occupant et la table que tire sa libération, ou `undefined`. ADE II 04 l.179 */
+export const occupantDeLObjet = (it: Pick<ItemInstance, 'qualities'>, cat: Catalogue): { qualite: string; table: NonNullable<Qualite['data']['liberation']> } | undefined =>
+  it.qualities.flatMap(({ id }) => { const table = entreeDe('qualities', id, cat)?.liberation; return table ? [{ qualite: id, table }] : []; })[0];
+
 /** Chaque matin passé de la minute `depuis` à la minute `a`, `c` nourrit ses objets à nourrir (`aNourrir`) : la veille
  *  servie, l'entretien ; sinon la reprise ; rien s'il ne lui restait aucune Blessure. Rend si un objet l'a été. ADE II 04 l.172 */
 export function nourrirLesObjets(c: Combatant, depuis: number, a: number, sortie: Applique, cat: Catalogue): boolean {

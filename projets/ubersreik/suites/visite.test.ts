@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ouvrirLaScene } from '../../../hotes/pions/immersion';
+import { poserLaPageDeLImmersion } from '../../../hotes/pions/immersion.testkit';
 import { carreDeLaDistanceAuSegment, dansLeContour } from '../../../src/noyau';
 import adresses from '../adresses.json';
 import { visites } from '../visites';
@@ -13,61 +14,25 @@ const DEPOT = resolve(import.meta.dirname, '../../..');
 const lire = (chemin: string) => readFileSync(resolve(DEPOT, chemin), 'utf8');
 let vie: AbortController;
 let instant = 0;
-let image: FrameRequestCallback;
 
-/** Un contexte WebGL 2 qui accepte tout et ne dessine rien : chaque constante y vaut son nom. */
-const gl: object = new Proxy({
-  getParameter: (nom: string) => nom === 'VERSION' ? 'WebGL 2.0' : /BOX|VIEWPORT/.test(nom) ? [0, 0, 1, 1] : 4096,
-  getContextAttributes: () => ({}),
-  getShaderPrecisionFormat: () => ({ precision: 23, rangeMin: 127, rangeMax: 127 }),
-  getProgramParameter: (_: object, nom: string) => nom === 'LINK_STATUS' || 0,
-  getProgramInfoLog: () => '',
-  getShaderInfoLog: () => '',
-  checkFramebufferStatus: () => 'FRAMEBUFFER_COMPLETE',
-} as Record<string | symbol, unknown>, {
-  get: (connus, nom) => connus[nom] ?? (/^[A-Z0-9_]+$/.test(String(nom)) ? nom : /^create|^getUniformLocation/.test(String(nom)) ? () => ({}) : () => null),
-});
-const toile: object = new Proxy({}, {
-  get: (_, geste) => (...a: number[]) => geste === 'getImageData' ? { data: new Uint8ClampedArray(a[2] * a[3] * 4) } : toile,
-  set: () => true,
-});
 const HABITANT = JSON.stringify({
   asset: { version: '2.0' }, scene: 0, scenes: [{ name: 'habitant' }],
   animations: ['marche', 'repos'].map((name) => ({ name, channels: [], samplers: [] })),
 });
 
-beforeEach(() => {
-  vie = new AbortController();
-  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
-  vi.stubGlobal('Request', class { constructor(readonly url: string) {} });
-  vi.stubGlobal('requestAnimationFrame', (suite: FrameRequestCallback) => { image = suite; return 1; });
-  vi.stubGlobal('cancelAnimationFrame', () => {});
-  Object.assign(document, { fonts: { load: async () => [] } });
-  vi.spyOn(HTMLImageElement.prototype, 'src', 'set').mockImplementation(function (this: HTMLImageElement) {
-    queueMicrotask(() => this.dispatchEvent(new Event('load')));
-  });
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((genre: string) => genre === '2d' ? toile : gl) as never);
-  vi.spyOn(console, 'warn').mockImplementation(() => {});
-});
-afterEach(() => {
-  vie.abort();
-  vi.unstubAllGlobals();
-  document.body.replaceChildren();
-});
+const page = poserLaPageDeLImmersion();
+beforeEach(() => { vie = new AbortController(); });
+afterEach(() => vie.abort());
 
 /** Ouvre la visite de la ville dont `fichiers` sont servis, tout autre fichier absent. */
 async function visiter(fichiers: Record<string, string>, scenario: string, vue: string, adresse?: string) {
-  const servis: Record<string, string> = { 'textures/provenance.json': '{}', 'modeles/listage.json': '{"manifestes":{}}', ...fichiers };
-  vi.stubGlobal('fetch', async (demande: string | { url: string }) => {
-    const chemin = typeof demande === 'string' ? demande : demande.url;
-    return new Response(servis[chemin], { status: chemin in servis ? 200 : 404 });
-  });
+  page.servir(fichiers);
   const racine = document.createElement('main');
   document.body.append(racine);
   for (const cote of ['clientWidth', 'clientHeight']) vi.spyOn(Element.prototype, cote as 'clientWidth', 'get').mockReturnValue(600);
   const { immersion } = await ouvrirLaScene(racine, { scenario, ville: 'ville', vue, adresse }, 'aucune', false, vie.signal, false);
   const choix = racine.querySelector('select')!;
-  const passer = (images: number) => { for (let i = 0; i < images; i++) image(instant += 100); };
+  const passer = (images: number) => { for (let i = 0; i < images; i++) page.image(instant += 100); };
   const { position } = immersion.camera;
   return {
     immersion, position, passer,
@@ -116,7 +81,7 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
 
   it.each([
     ['sans eau au relevé', undefined],
-    ['à la rivière vide', { river: [], plan: { centre: [0, -2.5, 0], dimensions: [100, 100] } }],
+    ['à l’eau servie sans fleuve', { plan: { centre: [0, -2.5, 0], dimensions: [100, 100] } }],
   ])('%s, elle s’ouvre, sans miroir d’eau, et le visiteur y marche', async (_, eau) => {
     const v = await val(eau && { 'ville/releve/eau.json': JSON.stringify(eau) });
     expect(v.immersion.scene.getObjectByName('Eau')).toBeUndefined();
@@ -129,6 +94,26 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
     expect(v.position.z + 120, 'au sud du mur de l’auberge').toBeGreaterThan(140);
     expect(v.immersion.camera.fov).toBe(50);
     expect(v.marcher()).toBe(true);
+  });
+
+  // La porte de l’auberge est en z = 140, au milieu de sa façade sud.
+  it.each([
+    ['depuis la cour, une porte s’ouvre et laisse entrer', 142, 'E · Fermer la porte', true],
+    ['sur la course de son battant, elle se refuse et le dit', 138, 'Porte refusée : quelqu’un se tient sur la course du battant.', false],
+  ])('%s', async (_, z, dit, entre) => {
+    const v = await val();
+    v.immersion.poser({ nom: 'porte', regard: 'immersion', case: { x: 14, y: (z - 120) / 2 }, lacet: z > 140 ? 0 : 180, tangage: 0 } as never);
+    const presser = (code: string, images: number) => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
+      v.passer(images);
+      document.body.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
+    };
+    const aide = () => [...document.querySelectorAll('button')].find((b) => !b.hidden && /porte/i.test(b.textContent!))?.textContent;
+    v.passer(1);
+    presser('KeyE', 10);
+    expect(aide()).toBe(dit);
+    presser('KeyW', 20);
+    expect((v.position.z + 120 < 140) !== (z < 140)).toBe(entre);
   });
 
   const ecart = (v: Awaited<ReturnType<typeof val>>) => {

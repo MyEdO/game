@@ -23052,7 +23052,28 @@
       }
     ],
     "spells": [],
-    "desc": "*« J'te tirerai dessus d'puis les halles de Grimnir, salopard ! »*\n\n– Long Drong Silver\n\nLong Drong Silver, chef des Pirates Tueurs, est l'un des capitaines les plus respectés de Sartosa, même si ce respect se rapproche sans doute davantage de celui accordé à un baril de poudre noire. Aucun autre marin ne se rendrait volontairement là où Long Drong s'aventure, poursuivant les monstres les plus terrifiants de l'océan dans son voyage en mer vers une mort glorieuse.\n\nLong Drong (appelé ainsi, car pour un nain, il est très grand) était autrefois un marin de Barak Varr. Il n'a jamais recherché une vie d'aventure. Il était capitaine du *Tonneau de bière* et transportait les meilleures cuvées jusqu'aux nains assoiffés partout où il accostait. « *Lentement, mais sûrement* » était sa devise et il avait acquis une réputation de fiabilité. Jusqu'à ce qu'une tempête écrase le *Tonneau* contre les falaises de Sartosa. L'équipage n'a dû sa survie qu'à l'esprit vif de Long Drong et a tout de même été forcé d'abandonner son navire bien-aimé empalé sur les rochers, sa précieuse cargaison de bière teintant les vagues d'or. Pour Long Drong, c'était une honte insupportable. Ses camarades et lui ont prêté le Serment du Tueur et sont partis rencontrer leur destin sinistre à Sartosa.\n\nSa première action a été de prendre d'assaut la forteresse du seigneur pirate, le capitaine Sissico. En entendant les histoires qui parlaient de ce tyran cruel, Drong a cru voir en lui sa chance de recevoir une mort glorieuse. Malheureusement, les choses ne se sont pas passées ainsi. Ce qu'il a en réalité reçu, c'est une forteresse où s'installer, le perroquet de Sissico (qu'il a appelé Gelty, car l'animal répète souvent « Pièces d'or »), le navire de Sissico et assez de butin pillé pour acheter quelque chose qu'un nain pourrait être fier de faire voguer sur les flots. La *Belle Fregar* est à présent une merveille d'ingénierie naine, instantanément reconnaissable à sa figure de proue, forgée à l'image d'une jeune fille naine d'une grande beauté. Cette figure sert aussi de bélier.\n\nLes Pirates Tueurs ont acquis une réputation de guerriers talentueux et ont rejoint les rangs de compagnies de mercenaires allant de la Tilée à l'Empire. Ils sont passés maîtres dans l'art de s'emparer des coffres de paie utilisés pour rémunérer les armées de mercenaires rivales en brisant la ligne de soldats d'élite qui les garde par un barrage frénétique de tirs de pistolet et d'insultes. Et ils sont bien payés pour ce qu'ils font, car Long Drong n'a pas perdu son sens des affaires. Mais en vérité, leur travail de mercenaires leur permet juste de s'approvisionner en rhum et en poudre noire. Leur objectif réel, celui qui envoie la *Belle Fregar* charger aux quatre coins du monde, est de combattre les monstres marins.\n\nLong Drong n'a pas encore rencontré de créature qu'il n'est pas parvenu à vaincre. Les flancs de la *Belle Fregar* portent des entailles venant des batailles contre un léviathan, tandis que des lambeaux de cuir écailleux de wyrm des mers battent au vent sous la bannière personnelle de Drong, une cruche et deux pistolets croisés. Ces victoires ont coûté cher : Drong a perdu une main à cause d'une baudroye, une jambe à cause d'un dragon des mers et un œil à cause d'un pari (c'est une longue histoire). Sa destinée fatale ne cesse de lui échapper, même s'il est satisfait de savoir que beaucoup des membres de son équipage ont regagné leur honneur à son service, puis ont été remplacés par d'autres recherchant la mort en mer.\n\nLes capitaines pirates de Sartosa qui se joignent parfois à Long Drong pour un verre décrivent quelque chose de sombre qui le dévore petit à petit. Drong continue de boire de la bière, de chanter des chansons de marins et de raconter ses dernières victoires en parlant très fort pour récolter des rugissements d'approbation. Mais au fur et à mesure que la nuit avance, la mélancolie s'empare de lui. Il reste assis à sa table à frotter la courbe de son crochet et à regarder fixement la mer. Drong sait qu'il ne pourra pas poursuivre sa chasse éternellement, à cause du grand âge. Combien de temps lui reste-t-il avant d'être privé d'une mort glorieuse ?\n\nAvec ses prothèses, Long Drong ne subit pas de pénalité parce qu'il lui manque des membres (voir page 308 de **WFJDR** pour plus de détails).\n\n**Rhum tord-boyaux :** un mélange de rhum, de Poudre noire et de copeaux de fer. Considéré comme deux verres et celui qui le boit doit effectuer un Test de Résistance à l'alcool. En cas d'échec, il est pris de maux de ventre et de flatulences. Le Personnage subit alors une pénalité de –20 sur ses Tests de Charme et reçoit le Trait *Perturbant* jusqu'à ce qu'il redevienne sobre.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "long-drong-silver-capitaine-des-pirates-tueurs",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 7,
+          "sum": "b97d7c6370065ad4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "long-drong-silver-capitaine-des-pirates-tueurs-m-cc-ct-f-e-i-ag-dex-int-fm-soc-b-3-72-62-56-69-40-29-32-40-71-52-30",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "92e6ccf07977fbcf"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 152
@@ -51911,6 +51932,9 @@
     "label": "Nuée d’Araignées Infantiles",
     "title": null,
     "folder": "Araignées Géantes",
+    "genre": {
+      "id": "araignee-geante"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 30,
@@ -51968,21 +51992,12 @@
     "appearance": {
       "species": "araignee-geante"
     },
-    "grantGroups": [
-      "bete",
-      "predateur",
-      "araignees"
-    ],
     "milieux": [
       "foret",
       "souterrain"
     ],
     "provenanceDesMilieux": {
       "maison": "Il suit l’araignée géante du LDB (LDB 78 l.9)."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 13 l.360)."
     }
   },
   {
@@ -52485,6 +52500,9 @@
     "label": "Chasseresse des Ombres",
     "title": "Niveau 4",
     "folder": "Araignées Géantes",
+    "genre": {
+      "id": "araignee-geante"
+    },
     "char": {
       "M": 5,
       "capacite-de-combat": 65,
@@ -52671,20 +52689,12 @@
     "appearance": {
       "species": "araignee-geante"
     },
-    "grantGroups": [
-      "bete",
-      "predateur"
-    ],
     "milieux": [
       "foret",
       "souterrain"
     ],
     "provenanceDesMilieux": {
       "maison": "Il suit l’araignée géante du LDB (LDB 78 l.9)."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 13 l.360)."
     }
   },
   {
@@ -77659,6 +77669,9 @@
     "label": "Chevalier des Tombes",
     "title": "Niveau 4",
     "folder": "Squelettes",
+    "genre": {
+      "id": "squelette"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 80,
@@ -77849,19 +77862,12 @@
     "appearance": {
       "species": "squelette"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "cimetiere",
       "ruines"
     ],
     "provenanceDesMilieux": {
       "maison": "Il suit le squelette du LDB."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 13 l.372)."
     }
   },
   {
@@ -103172,6 +103178,9 @@
     "label": "Loup géant",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "grand-loup"
+    },
     "char": {
       "M": 9,
       "capacite-de-combat": 45,
@@ -103237,15 +103246,8 @@
     "appearance": {
       "species": "loup"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Loup géant, à la cote du livre (ZI 13 l.356)."
     }
   },
   {
@@ -103254,6 +103256,9 @@
     "label": "Araignée géante",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "araignee-geante"
+    },
     "char": {
       "M": 7,
       "capacite-de-combat": 35,
@@ -103326,17 +103331,8 @@
     "appearance": {
       "species": "araignee-geante"
     },
-    "grantGroups": [
-      "bete",
-      "araignees",
-      "araignees-geantes"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 13 l.360)."
     }
   },
   {
@@ -103345,6 +103341,9 @@
     "label": "Squig bondissant",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "squig-des-cavernes"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 45,
@@ -103399,15 +103398,8 @@
     "appearance": {
       "species": "squig-des-cavernes"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Squig, à la cote du livre (ZI 13 l.378)."
     }
   },
   {
@@ -103416,6 +103408,9 @@
     "label": "Squig géant",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "squig-des-cavernes"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 55,
@@ -103474,15 +103469,8 @@
     "appearance": {
       "species": "squig-des-cavernes"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Squig, à la cote du livre (ZI 13 l.378)."
     }
   },
   {

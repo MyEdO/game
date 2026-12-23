@@ -459,7 +459,7 @@ export interface ZonesDeLEditeur {
    * en liste chaque Scène de Round à ancrer.
    *
    * Chaque bouton joue `{ geste: 'scene', patch }` (`PatchDeScene`), `patch` portant `scalaires` (`desc`, `ambiance`,
-   * `weather`, `couvre`, `groups`, `metresPerTile`, `ambientLight`, `environment`, `null` retirant le champ),
+   * `weather`, `couvre`, `groups`, `metresPerTile`, `deplacement`, `ambientLight`, `environment`, `null` retirant le champ),
    * `dimensions` (`{ w, h, decalage? }`), `nord` (`null` : vers le haut du plan), `relief`, `toiture`,
    * `repos` (`lieux`, `qualite`, `couchage` : `{ ajouter }` ou `{ retirer }`, `couchages: null`), `drapeaux`
    * (`null` retirant le drapeau), `musique` (`{ piste, id }`, `id` `null` : silence, absent : automatique) ou `stations` (`{ ajouter }`, `{ rang, sceneId?, pos? }`
@@ -2081,7 +2081,7 @@ function ancresDeBataille(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
 
 /** L'inspecteur de la scène éditée de la session `s`, sans sélection : le formulaire qui la nomme, celui qui la décrit ;
  *  sa grille, largeur et hauteur à la réglette ; les entrées de fiche qu'elle couvre ; les groupes du lieu
- *  (`groupesDuLieu`) ; son ambiance, son échelle, sa lumière ambiante, son nord, son environnement, son temps et sa visibilité ; sa
+ *  (`groupesDuLieu`) ; son ambiance, son échelle, son déplacement (par cases ou libre), sa lumière ambiante, son nord, son environnement, son temps et sa visibilité ; sa
  *  musique ; le formulaire tiré du schéma de son porteur singulier (`formulaireDe`), son message de départ et ses emprises ; de
  *  chacune de ses emprises, le formulaire qui change son identifiant (`identifiantsDesElements`) et le bouton qui la retire ; de
  *  chacun de ses bâtiments, de ses quais et de ses pontons, celui qui change son identifiant ; la matière de chaque partie de son relief ; sa toiture par
@@ -2110,6 +2110,10 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
     ...listeDIds('scene/groupes', 'scene.groupes', scene.groups, new Map(groupesDuLieu(s.catalogue).map((g) => [String(g.valeur), g.libelle])), (groups) => scalaire({ groups })),
     choix('scene/ambiance', t('ecran.editeur.scene.ambiance'), AMBIANCES.map((a) => boutonDEdition(`scene/ambiance/${a}`, t(`ecran.editeur.scene.ambiance.${a}`), scalaire({ ambiance: a }), (scene.ambiance ?? 'exterieur') === a))),
     ...reglette('scene/echelle', t('ecran.editeur.scene.echelle', { v: echelle }), echelle, PAS_D_ECHELLE, (v) => scalaire({ metresPerTile: v })),
+    choix('scene/deplacement', t('ecran.editeur.scene.deplacement'), [
+      boutonDEdition('scene/deplacement/cases', t('ecran.editeur.scene.deplacement.cases'), scalaire({ deplacement: null }), scene.deplacement === undefined),
+      boutonDEdition('scene/deplacement/libre', t('ecran.editeur.scene.deplacement.libre'), scalaire({ deplacement: 'libre' }), scene.deplacement === 'libre'),
+    ]),
     choix('scene/lumiere', t('ecran.editeur.scene.lumiere'), [
       boutonDEdition('scene/lumiere/auto', t('ecran.editeur.scene.lumiere.auto'), scalaire({ ambientLight: null }), scene.ambientLight === undefined),
       ...lightLevels.map((l) => boutonDEdition(`scene/lumiere/${l.id}`, l.label, scalaire({ ambientLight: l.id }), scene.ambientLight === l.id)),

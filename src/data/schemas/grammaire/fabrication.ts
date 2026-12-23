@@ -40,10 +40,13 @@ export const fabricationSchema = nommerChamps(z.strictObject({
   /** ZI 13 l.884 */
   dr: z.number().int().positive().optional(),
   modele: ref('trapping').optional(),
+  /** ADE II 04 l.497 */
+  unites: z.number().int().min(2).optional(),
 }), {
   composant: { label: 'Composant essentiel', hint: 'Les pièces de créature que l’ouvrage exige en plus de ses matériaux' },
   dr: { label: 'DR nécessaires', hint: 'Les DR du Test étendu de l’artefact, à la place de ceux de la règle' },
   modele: { label: 'Objet ordinaire', hint: 'L’objet dont le prix et la disponibilité cotent l’ouvrage quand sa fiche n’en imprime pas' },
+  unites: { label: 'Unités', hint: 'Les unités que produit une création ; absent, celles de son genre' },
 });
 
 /** Un Métier qui prépare une forme, et le modificateur de son Test. ZI 13 l.447, l.457, l.468 */

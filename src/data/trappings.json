@@ -8207,7 +8207,7 @@
           "secOcc": 1,
           "b0": 5,
           "b1": 5,
-          "sum": "32de8022519c46b7"
+          "sum": "d22baaea17c929b5"
         }
       ]
     },
@@ -36864,7 +36864,7 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.497) : Encombrement posé sur le repère Fléchette, Enc 0 (LDB 62 l.86). Une unité est une utilisation : la pochette trouvée en compte quatre.",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.497) : Encombrement posé sur le repère Fléchette, Enc 0 (LDB 62 l.86). Une unité est une utilisation : la pochette trouvée, ou créée, en compte quatre.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
@@ -36883,6 +36883,9 @@
           "sum": "dbde378864edd229"
         }
       ]
+    },
+    "fabrication": {
+      "unites": 4
     }
   },
   {

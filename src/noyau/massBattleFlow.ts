@@ -37,6 +37,7 @@ import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type ModLine } 
 import { battleRng } from './battleRng';
 import { ecrireActeur } from './monde/combatants';
 import { d100, rollDice, type RNG } from '../engine/dice';
+import { isOutOfAction } from '../engine/conditions';
 import { meilleurTestDe, peutTenter, type TestDesigne } from '../engine/skills';
 import { isStructure } from '../engine/structures';
 import { idDansLaSequence, libelleDuTeste, monoStep, ouvrirLEtape, participantsDuJet, rollStep } from './rollSeam';
@@ -381,10 +382,10 @@ function etapeDeBataille(
   return garanti(step, def.id, 'étape de la bataille');
 }
 
-/** Héros éligibles au SOUTIEN d'une Activité de préparation : vivants ET que `refusDActivite` laisse agir (budget
+/** Héros éligibles au SOUTIEN d'une Activité de préparation : ceux que `refusDActivite` laisse agir (budget
  *  UNIQUE d'interlude, LDB 23 l.5 / ADE II 8 l.65). Sans interlude ouvert, personne. */
 function budgetedParty(s: EtatDInterlude): Combatant[] {
-  return s.party.filter((h) => !h.dead && refusDActivite(s, h.id) === null);
+  return s.party.filter((h) => refusDActivite(s, h.id) === null);
 }
 
 // ── Activités pré-combat (l.79-110) ──────────────────────────────────────────────────────────────
@@ -472,9 +473,9 @@ export function postesDeBataille(mb: MassBattleState, cat: Catalogue = catalogue
   return mb.situation.map((id) => battleSceneById(id, cat)).filter((d): d is ActivityDef => !!d && !estUneSceneDeCombat(d) && !mb.resolvedScenes.includes(d.id));
 }
 
-/** Les PJ qui se postent : en préparation, les vivants ; au Round, ceux qui n'ont pas agi ce Round (`herosLibres`). */
+/** Les PJ qui se postent, aucun hors de combat (`isOutOfAction`) : en préparation, tous ; au Round, ceux qui n'ont pas agi ce Round (`herosLibres`). */
 export const herosQuiSePostent = (mb: MassBattleState, party: readonly Combatant[]): Combatant[] =>
-  (mb.phase === 'prep' ? party.filter((h) => !h.dead) : herosLibres(mb, party));
+  (mb.phase === 'prep' ? party : herosLibres(mb, party)).filter((h) => !isOutOfAction(h));
 
 /** Écrit l'AFFECTATION `heroIds` du poste `posteId` ; une liste vide l'efface. */
 function ecrireLePoste(get: Get, set: Set, posteId: string, heroIds: string[]): void {

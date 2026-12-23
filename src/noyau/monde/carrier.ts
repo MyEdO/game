@@ -75,15 +75,18 @@ function sansLeLot(items: readonly ItemInstance[], lot: readonly ItemInstance[])
   return items.filter((i) => !uids.has(i.uid));
 }
 
-/** `items` avec le lot `lot` (son objet en tête) : l'objet arrive non équipé et libre, son contenu garde son contenant.
+/** L'objet arrivé à son porteur : non équipé, sa tenue (`tenuDepuis`) à compter de nouveau. ADE II 04 l.159 */
+const arrive = ({ tenuDepuis: _, ...objet }: ItemInstance): ItemInstance => ({ ...objet, equipped: false });
+
+/** `items` avec le lot `lot` (son objet en tête) : l'objet arrive (`arrive`) libre, son contenu garde son contenant.
  *  Chez un combattant (`combattant`), une Bourse rejoint la sienne s'il en a une : son argent s'y ajoute, son contenu y
  *  passe, car seule la première Bourse d'un porteur se lit (`bourseOf`, LDB 61 l.29). */
 function avecLeLot(items: readonly ItemInstance[], lot: readonly ItemInstance[], combattant: boolean): ItemInstance[] {
   const [objet, ...contenu] = lot;
   const bourse = combattant && objet.trappingId === BOURSE_TRAPPING_ID ? items.find((i) => i.trappingId === BOURSE_TRAPPING_ID) : undefined;
-  if (!bourse) return [...items, { ...objet, equipped: false, inside: undefined }, ...contenu.map((i) => ({ ...i, equipped: false }))];
+  if (!bourse) return [...items, { ...arrive(objet), inside: undefined }, ...contenu.map(arrive)];
   const brass = toBrass(bourse.money ?? fromBrass(0)) + toBrass(objet.money ?? fromBrass(0));
-  return [...items.map((i) => (i === bourse ? { ...i, money: fromBrass(brass) } : i)), ...contenu.map((i) => ({ ...i, equipped: false, inside: bourse.uid }))];
+  return [...items.map((i) => (i === bourse ? { ...i, money: fromBrass(brass) } : i)), ...contenu.map((i) => ({ ...arrive(i), inside: bourse.uid }))];
 }
 
 /** Le patch d'état qui réécrit les objets de chaque porteur de `ecritures` (son id, puis ce qu'il porte ensuite), ses

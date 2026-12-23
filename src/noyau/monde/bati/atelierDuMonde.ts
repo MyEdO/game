@@ -1,5 +1,5 @@
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
-import { EYE_H } from '../iso';
+import { EYE_H } from '../relief';
 import type { Scene } from '../scene';
 import { contoursDesDecors, departsDeFumee, type DecorsDuBati } from '../volume/partsDesCases';
 import { atelierDeBati, flush, type UsureDuBati } from './atelier';
@@ -20,7 +20,7 @@ import { poserLesTourelles, toitureDuLogis } from './tourelles';
 import { poserLesCheminees, releverLesVitres } from './cheminees';
 import { portailsDesClotures, poserClotures } from './clotures';
 import { batirLeDedans, portesDuDedans } from '../batiment/batir';
-import { dedansDesMaisons } from '../batiment/corps';
+import { dedansDesMaisons, dedansDesTours } from '../batiment/corps';
 
 /** Les décors du sol que lit `atelierDuMonde`. */
 export const decorsDuBati = (scene: Scene, cat: Catalogue): DecorsDuBati => ({ auSol: contoursDesDecors(scene, cat, 0, EYE_H), foyers: departsDeFumee(scene, cat) });
@@ -87,14 +87,15 @@ export function atelierDuMonde(scene: Scene, decors: DecorsDuBati, avancer?: (pa
   const dehors = atelierDeBati();
   poserClotures(dehors, scene, clotures);
   const vis = etape(escaliersDuBati(scene, portes, dehors));
-  const { batiments, plans, tourelles, sansAcces } = etape(dedansDesMaisons(scene, portes, { vitres: releverLesVitres(croisees.pieces, emprisesDuBati(scene)), souches: toiture.souches }));
+  const vitres = releverLesVitres(croisees.pieces, emprisesDuBati(scene));
+  const { batiments, plans, tourelles, sansAcces } = etape(dedansDesMaisons(scene, portes, { vitres, souches: toiture.souches }));
   const escaliers = [...vis, ...tourelles];
   plans.forEach((plan, i) => batirLeDedans(dehors, plan, batiments[i].emprises[0]));
   const paliers = tourelles.map((tour) => ({ tour, sol: coteDuPalier(tour, 1), hauteurRampe: HAUTEUR_RAMPE }));
   const exterieur = etape(poserLesTourelles(scene, croisees.pieces, atelier, devanture.menuiserie, paliers));
   const usures = new Map(marchandes.map((e) => [e.id, usureDe(e)]));
   for (const p of exterieur) p.usure = usures.get(p.emprise);
-  const ronde = tracerRondes(scene, vis);
+  const ronde = tracerRondes(scene, vis), tours = dedansDesTours(scene, vis, portes, ronde);
   const pieces = etape(ouvrirLeBati(scene, exterieur, portes, vis, tourelles, ronde.baies, plans));
   const { solsFluviaux, courtines } = poserOuvragesFluviaux(dehors, scene, ronde);
   const portails = portailsDesClotures(scene, dehors);
@@ -103,5 +104,5 @@ export function atelierDuMonde(scene: Scene, decors: DecorsDuBati, avancer?: (pa
   portes.push(...portails, ...hersesDesPassages(ronde), ...plans.flatMap((plan, i) => portesDuDedans(plan, batiments[i].emprises[0])));
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 };
   const lots = etape(flush(pieces, origine));
-  return { lots, cheminees, portes, escaliers, conduits, solsFluviaux, courtines, batiments, plans, sansAcces };
+  return { lots, cheminees, portes, escaliers, conduits, solsFluviaux, courtines, batiments, plans: [...plans, ...tours], sansAcces, vitres };
 }

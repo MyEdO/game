@@ -13,7 +13,7 @@ import { entreeDeDonnee, type EntreeDuJournal } from '../../engine/journal';
 import { jetDe } from '../../engine/journal.testkit';
 import type { Combatant, ItemInstance } from '../../engine/types';
 import { testScene } from '../../scenes/test-fixture';
-import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
+import { ditParLeGeste, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { poserBattleRng } from '../battleRng';
 import { draineCascade } from '../cascade.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
@@ -173,6 +173,41 @@ describe('la main prise, il essaie un Sort par Round', () => {
     expect(finDeRound(b, 21)).toEqual([{ lanceur: expect.any(String), sort: 'ecorce', issue: { id: 'lance', dr: 4 } }]);
     expect(sous(b, 'ecorce')).toContainEqual(['blesse', { scale: 'rounds', left: 5 }]);
     expect(porte(b)!.emprise).toBeUndefined();
+  });
+});
+
+describe('libérer l’occupant (ADE II 04 l.179)', () => {
+  const liberer = (qualite: string, de: number) => {
+    const compagnon = combattantDeTest({ id: 'c', label: 'Compagnon', kind: 'heros' });
+    const b = enScene(heros([objet(qualite, 'o', { emprise: { ...VIVANTE } })]));
+    b.setState({ party: [...b.getState().party, compagnon] });
+    des(de);
+    b.actions.libererLOccupant('o');
+    draineCascade(b.getState);
+    return b;
+  };
+  const malus = (b: Banc) => b.getState().party.map((h) => (h.activeEffects ?? []).length);
+  it('l’objet perd l’occupant et son emprise ; au dé 5, il s’envole', () => {
+    const b = liberer(FARFADET, 5);
+    expect(porte(b)).toMatchObject({ qualities: [] });
+    expect(porte(b)!.emprise).toBeUndefined();
+    expect(malus(b)).toEqual([0, 0]);
+  });
+  it('au dé 6, il tourmente tout le groupe pendant vingt-quatre heures', () => {
+    const b = liberer(FARFADET, 6);
+    expect(malus(b)).toEqual([1, 1]);
+    des();
+    b.getState().avancerLeTemps(MINUTES_PER_DAY - 1);
+    draineCascade(b.getState);
+    expect(malus(b)).toEqual([1, 1]);
+    b.getState().avancerLeTemps(1);
+    draineCascade(b.getState);
+    expect(malus(b)).toEqual([0, 0]);
+  });
+  it('un objet sans occupant à libérer se refuse', () => {
+    const b = enScene(heros([objet(LUTIN)]));
+    expect(ditParLeGeste(b, () => b.actions.libererLOccupant('o'))).toEqual({ journal: [], refus: { motif: 'objetSansOccupant', objet: expect.any(String) } });
+    expect(porte(b)!.qualities).toEqual([{ id: LUTIN }]);
   });
 });
 
