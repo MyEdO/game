@@ -83,12 +83,13 @@ export type PosteDeRecompense = keyof typeof RECOMPENSES_4E | keyof typeof RECOM
 export interface TermeDeBareme { bareme: PosteDeRecompense; valeur?: number }
 
 /** D'où viennent les espèces : `species.json`, ou les entrées de `especesCrb.json`, chacune surchargeant l'espèce de
- *  même id (`especeDuModele`), ses langues à `pointsDesLangues` ; `variation`, la variation d'une Caractéristique de
- *  base d'espèce (`variationDEspece`) : celle du profil que la base retranche de 10, ou la base plus 2d10. */
-export type EspecesDuModele = ({ type: 'ldb' } | { type: 'crb'; pointsDesLangues: number }) & { variation: 'profil' | 'base' };
+ *  même id (`especeDuModele`), ses langues à `pointsDesLangues`. */
+export type EspecesDuModele = { type: 'ldb' } | { type: 'crb'; pointsDesLangues: number };
 
 export interface ModeleDeProgression {
   especes: EspecesDuModele;
+  /** Un profil à 5 ou moins a-t-il sa propre variation (`variationAleatoire`). LDB 77 l.108 ; CRB 102 l.19 */
+  clauseDuCinq: boolean;
   /** Points ajoutés à la valeur par Augmentation. */
   pas: number;
   /** Coût de la prochaine prise d'un Talent : `base + parPrise × prises déjà faites`. */
@@ -131,7 +132,8 @@ export interface ModeleDeProgression {
 
 export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeProgression>> = {
   '4e': {
-    especes: { type: 'ldb', variation: 'profil' }, // LDB 04 l.91 ; LDB 05 l.337 ; LDB 77 l.108, l.110
+    especes: { type: 'ldb' }, // LDB 04 l.91 ; LDB 05 l.337
+    clauseDuCinq: true, // LDB 77 l.108
     pas: 1, // LDB 07 l.47
     coutDuTalent: { base: 100, parPrise: 100 }, // LDB 07 l.105
     porteeDesTalents: 'niveau', // LDB 07 l.103
@@ -149,7 +151,8 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     motivation: true, // LDB 05 l.431-443 ; LDB 17 l.81
   },
   '5e': {
-    especes: { type: 'crb', pointsDesLangues: 30, variation: 'base' }, // CRB 006 l.5 ; CRB 008 l.55 ; CRB 014 l.5
+    especes: { type: 'crb', pointsDesLangues: 30 }, // CRB 006 l.5 ; CRB 008 l.55
+    clauseDuCinq: false, // CRB 014 l.5 ; CRB 102 l.19
     pas: 5, // CRB 045 l.15
     coutDuTalent: { base: 100, parPrise: 0 }, // CRB 045 l.60
     porteeDesTalents: 'cumul', // CRB 045 l.58

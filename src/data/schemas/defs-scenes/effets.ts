@@ -245,13 +245,13 @@ export const givePossessionSchema = nommerChamps(z.strictObject({
   if (v.fretEnRabais !== undefined && (v.parmi === undefined || v.auHasard || v.nature !== 'navire')) ctx.addIssue({ code: 'custom', message: 'givePossession : `fretEnRabais` réduit le prix du navire que choisit la composition (`parmi`)', path: ['fretEnRabais'] });
 }), { type: { label: "type"  }, nature: { label: "nature"  }, ref: { label: "référence" }, parmi: { label: "au choix parmi" }, auHasard: { label: "tirée au hasard" }, chance: { label: "chance, en pour cent" }, jeune: { label: "jeune" }, heroId: { label: "héros" , texte: { regime: "technique"} }, auLieu: { label: "au lieu du groupe" }, fretEnRabais: { label: "fret en rabais" } });
 
-/** La rencontre d'un `startCombat` : jamais une rencontre à `adversaire`, que seule l'entrée en scène lance, en nommant sa
- *  compagnie. #5252 */
+/** La rencontre d'un `startCombat` : jamais une rencontre à `adversaire`, que seule l'entrée en scène lance, en nommant son
+ *  camp adverse. #5252 */
 const rencontreDeStartCombat = controlerSousPortee(ref(RENCONTRES_DE_LA_SCENE), RENCONTRES_DE_LA_SCENE, (valeur, entree) => {
   const id = typeof valeur.id === 'string' ? valeur.id : undefined;
   const rencontre = id === undefined ? undefined : entree(id);
   return estObjet(rencontre) && rencontre.adversaire !== undefined
-    ? [{ path: ['id'], message: `la rencontre « ${id} » oppose une compagnie de héros (adversaire) : elle s’ouvre à l’entrée en scène, qui nomme la compagnie, jamais par un effet « startCombat ».` }]
+    ? [{ path: ['id'], message: `la rencontre « ${id} » attend un camp adverse (adversaire) : elle s’ouvre à l’entrée en scène, qui le nomme, jamais par un effet « startCombat ».` }]
     : [];
 });
 

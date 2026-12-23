@@ -34,7 +34,7 @@
 /* la page, sur parchemin */
 .commerce #page{position:absolute}
 .commerce #page>.fond{display:flex;flex-direction:column;padding:24px 20px 13px}
-.commerce #page p{margin:0;font-style:italic;font-size:13.5px;line-height:18px;color:#3a2a18}
+.commerce #page p{margin:0;font-style:italic;font-size:13.5px;line-height:18px;color:var(--encre-5)}
 .commerce #page .tete{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 .commerce #page .tete .sous-titre{white-space:nowrap}
 .commerce #page .r{font-family:"Fell SC";font-size:12.5px;letter-spacing:1.1px;color:var(--cire-encre)}

@@ -76,7 +76,7 @@ import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
 import { CAREER_SKILLS_ADVANCED, seuilsDAchevement, slotRef, tientUnTalentDuNiveau } from './advancement';
 import type { FabriqueDId } from './fabriqueDId';
 import { blessuresPosees, caracDeProfil } from './characteristics';
-import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION, type CleDeProgression, type EspeceDuModele } from './modeleDeProgression';
+import { cleDeProgression, modeleDe, type CleDeProgression, type EspeceDuModele } from './modeleDeProgression';
 import { variationAleatoire, variationTiree, type VariationDeCaracteristique } from './statblock';
 import { cocherLaDotationDeRang } from './casesDeCarriere';
 
@@ -455,11 +455,10 @@ export function baseDEspece(sp: Pick<SpeciesData, 'baseChar'>, k: CharKey): numb
 /** Les Caractéristiques que l'espèce `sp` a (`baseDEspece` non nulle), dans l'ordre de `CHAR_KEYS`. LDB 77 l.108 */
 export const caracteristiquesDeLEspece = (sp: Pick<SpeciesData, 'baseChar'>): CharKey[] => CHAR_KEYS.filter((k) => baseDEspece(sp, k) !== null);
 
-/** La variation de la Caractéristique d'espèce de base `base` sous l'édition `edition`, que son modèle déclare
- *  (`especes.variation`) : celle du profil que la base retranche de 10 (`variationAleatoire`), ou la base plus 2d10.
- *  LDB 05 l.337 ; LDB 77 l.108, l.110 ; CRB 014 l.5 */
+/** La variation de la Caractéristique d'espèce de base `base` sous l'édition `edition` : celle du profil que la base
+ *  retranche de 10 (`variationAleatoire`). LDB 05 l.337 ; LDB 77 l.108, l.110 ; CRB 014 l.5 ; CRB 102 l.19 */
 export function variationDEspece(base: number, edition: CleDeProgression): VariationDeCaracteristique {
-  return MODELES_DE_PROGRESSION[edition].especes.variation === 'base' ? { des: 2, fixe: base } : variationAleatoire(base + 10);
+  return variationAleatoire(base + 10, edition);
 }
 
 /** Les Caractéristiques de l'espèce `sp` tirées sous l'édition `edition` (`variationDEspece`) ; une

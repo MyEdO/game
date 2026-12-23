@@ -1020,13 +1020,13 @@
   {
     "id": "creation-plancher-des-caracteristiques",
     "type": "reglesOptionnelles",
-    "label": "Caractéristique de départ au moins à 0",
+    "label": "Caractéristique tirée au moins à 0",
     "ref": "CRB 102 l.19",
-    "maison": "CRB 014 ne borne pas le total d’une Caractéristique de départ, et CRB 102 l.19 ne reprend pas la clause de LDB 77 l.108 pour une valeur de 5 : sous la création du livre de base 5e, une Caractéristique dont le total sort négatif est ramenée à 0. Errata maison révisable (#5216).",
+    "maison": "CRB 014 ne borne pas le total d’une Caractéristique de départ, et CRB 102 l.19 ne reprend pas la clause de LDB 77 l.108 pour une valeur de 5 : une Caractéristique dont le total sort négatif, celle d’un personnage créé comme celle d’un PNJ varié au hasard, est ramenée à 0. Errata maison révisable (#5216, #5883).",
     "group": "Création",
     "kind": "flag",
     "default": true,
-    "hint": "Une Caractéristique de départ dont le total (modificateur d’espèce plus jet ou Points) serait négatif vaut 0."
+    "hint": "Une Caractéristique dont le total serait négatif vaut 0 : celle d’un personnage créé (modificateur d’espèce plus jet ou Points), celle d’un PNJ ou d’une créature variés au hasard."
   },
   {
     "id": "creation-points-caracteristique-inexistante",
