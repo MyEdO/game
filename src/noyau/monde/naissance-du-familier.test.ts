@@ -3,7 +3,9 @@
  * `ecrireLeCorpsDeLaBete`), sauvegarde comprise. Joué sur toute créature à espèce de naissance. ADE3 68 l.5-41, l.89-94 ; #7465
  */
 import { describe, expect, it } from 'vitest';
-import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { careersForSpecies, carriereOuverteA } from '../../data/schemas/catalogue/carrieresAleatoires';
+import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { mutationById } from '../../data/schemas/catalogue/mutations';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import { randomSpeciesTable } from '../../engine/creation';
@@ -51,7 +53,50 @@ it('le catalogue porte des animaux à espèce de naissance, chacune hors de la c
   expect(FICHES.filter((f) => !f.espece.horsDeLaCreation)).toEqual([]);
 });
 
+/** ADE3 72 */
+describe.each(['4e', '5e'] as const)('la carrière du familier, cœur %s', (coeur) => {
+  const sous = composer(bibliothequeDe(cat), { regles: {}, coeur });
+  const especes = collectionDuCatalogue('species', sous);
+  const reservees = especes.filter((e) => e.horsDeLaCreation).flatMap((e) => careersForSpecies(e, false, sous).map((c) => c.id));
+
+  it('chaque animal en a une et une seule, restrictions ignorées comprises', () => {
+    for (const { espece } of FICHES) for (const ignorer of [false, true])
+      expect(careersForSpecies(entreeDe('species', espece.id, sous), ignorer, sous), espece.id).toHaveLength(1);
+  });
+
+  it('ne s’offre à aucune espèce de la création, ni sans espèce, restrictions ignorées comprises', () => {
+    expect(reservees.length).toBeGreaterThan(0);
+    for (const e of [undefined, ...especes.filter((x) => !x.horsDeLaCreation)]) for (const ignorer of [false, true]) {
+      const offertes = careersForSpecies(e, ignorer, sous).map((c) => c.id);
+      if (ignorer) expect(offertes.length).toBeGreaterThan(0);
+      expect(offertes.filter((id) => reservees.includes(id)), e?.id).toEqual([]);
+    }
+  });
+
+  it('ferme toute autre carrière à l’animal, et la sienne à une autre espèce', () => {
+    const humain = especes.find((e) => e.refChar === 'humain')!;
+    for (const { espece } of FICHES)
+      expect(collectionDuCatalogue('careers', sous).filter((c) => carriereOuverteA(c, espece, sous))).toHaveLength(1);
+    for (const id of reservees) expect(carriereOuverteA(entreeDe('careers', id, sous)!, humain, sous)).toBe(false);
+  });
+});
+
 describe.each(FICHES)('$id : naissance en Personnage', (f) => {
+  it('entre au Niveau 1 de sa seule carrière, et l’y retrouve sauvée puis relue (ADE3 72)', () => {
+    const nee = naitre(f);
+    const sienne = { career: careersForSpecies(f.espece, false, cat)[0].id, careerLevel: 1 };
+    expect(nee.corps).toMatchObject(sienne);
+    const banc = ouvrirLeBanc();
+    banc.setState({ possessions: [nee] });
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    const relue = banc.getState().possessions[0] as Bete;
+    expect(relue).toEqual(nee);
+    const c = projeterLaBete(relue, undefined, cat);
+    expect(c).toMatchObject(sienne);
+    expect(levelsForCareer(c.career!, cat).map((n) => n.level)).toEqual([1, 2, 3, 4]);
+    expect(ecrireLeCorpsDeLaBete(relue, c)).toBe(relue);
+  });
+
   it('tire ses Caractéristiques sur la variation de son espèce, bornes comprises (l.14-31)', () => {
     const attendu = (face: number) => Object.fromEntries(CHAR_KEYS.map((k) => {
       const v = f.espece.baseChar[k];

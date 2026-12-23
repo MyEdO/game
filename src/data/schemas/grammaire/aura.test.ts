@@ -1,0 +1,27 @@
+/** La portée d'une aura : le Bonus d'une Caractéristique, ou des mètres fixes. LDB 85 l.262 ; ADE3 71 l.15 */
+import { describe, it, expect } from 'vitest';
+import traitsJson from '../../traits.json';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { validateDataset } from '../validate';
+import { gameOpSchema } from './mecanique';
+
+const passive = [{ op: 'testMod', amount: -20 }];
+/** Perturbant tel que la donnée le porte, son aura remplacée par `aura`. */
+const avecAura = (aura: object) => traitsJson.filter((t) => t.id === 'perturbant').map((t) => ({ ...t, aura }));
+
+describe.each([
+  ['l’aura d’un Trait', (aura: object) => validateDataset('traits.json', avecAura(aura), catalogueDuProcessus())],
+  ['l’op `aura`', (aura: object) => gameOpSchema.safeParse({ op: 'aura', ...aura }).error?.message ?? null],
+])('%s porte exactement une portée', (_, faute) => {
+  it.each([
+    ['le Bonus seul', { rangeChar: 'endurance' }, null],
+    ['les mètres seuls', { rangeMeters: 4, affects: 'maitre' }, null],
+    ['les deux', { rangeChar: 'endurance', rangeMeters: 4 }, 'exactement l’une'],
+    ['aucune', {}, 'exactement l’une'],
+    ['des mètres nuls', { rangeMeters: 0 }, '>0'],
+  ])('%s', (_cas, portee, attendu) => {
+    const rendue = faute({ ...portee, passive });
+    if (attendu === null) expect(rendue).toBeNull();
+    else expect(rendue).toContain(attendu);
+  });
+});

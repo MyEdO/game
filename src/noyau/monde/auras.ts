@@ -31,7 +31,8 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
   for (const src of combatants) {
     if (isOutOfAction(src) || !src.pos) continue;
     for (const { aura, src: emetteur } of aurasEmises(src)) {
-      const rangeM = bonusDe(src, aura.rangeChar);
+      if (aura.affects === 'maitre') continue;
+      const rangeM = aura.rangeMeters ?? bonusDe(src, aura.rangeChar!);
       for (const c of combatants) {
         if (c.id === src.id || isOutOfAction(c) || !c.pos) continue;
         const sameCamp = campOf(c) === campOf(src);

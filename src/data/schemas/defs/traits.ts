@@ -23,7 +23,6 @@ import {
   champsDAura,
   exigerLeRenduDuGeste,
   mecaniqueDe,
-  metaDAura,
   motCleDAttaqueSchema,
   passifsDe,
   porteLaCondition,
@@ -259,7 +258,9 @@ const doc = document(
     /** ADE3 70 l.7 */
     harmonie: harmonieSchema.optional(),
     suppressesCapabilities: z.array(capaciteDeTraitSchema).optional(),
-    aura: nommerChamps(z.strictObject(champsDAura(passifsDe())), metaDAura).optional(),
+    aura: champsDAura(passifsDe()).optional(),
+    /** ADE3 71 l.15 */
+    especes: refs('species').optional(),
     standard: z.boolean().optional(),
     /** Exigé, nullable, d'un trait à `effects` (`affinerEntree`). */
     rendu: ref('rendu').nullable().optional(),
@@ -318,7 +319,8 @@ const doc = document(
       hint: 'Sac de flags fermé (vol, immunités, résistances structurelles…)',
     },
     suppressesCapabilities: { label: 'Capacités supprimées' },
-    aura: { label: 'Aura', hint: 'Effet passif diffusé à portée aux alliés/ennemis/tous' },
+    aura: { label: 'Aura', hint: 'Effet passif diffusé à portée aux alliés, aux ennemis, à tous ou au maître lié' },
+    especes: { label: 'Espèces', hint: 'Seules espèces de familier à qui ce Trait est offert' },
     standard: { label: 'Trait standard' },
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
     valeur: { label: 'Valeur du Trait', hint: 'PX ajoutés à la valeur du porteur, jamais sous 0 ; vide : le Trait ne pèse pas' },

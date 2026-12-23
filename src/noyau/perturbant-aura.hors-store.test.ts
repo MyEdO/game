@@ -3,6 +3,9 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { actorIn } from './monde/combatants';
 import { combatTestPenalty } from '../engine/conditions';
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { desDuTest } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
@@ -66,6 +69,20 @@ describe('Perturbant — aura de DONNÉE projetée par la transition du jeu', ()
     recompute([p1, p2, hero]);
     expect(lu(hero).auraMods?.length).toBe(2); // deux sources accumulées
     expect(combatTestPenalty(lu(hero))).toBe(-20); // mais non-cumul (pool min), pas −40
+  });
+  it('une aura à portée fixe se mesure en mètres, sans Bonus (ADE3 71 l.15)', () => {
+    const p = mk({ id: 'p', kind: 'ennemi', pos: { x: 5, y: 5 } as never }); // BE 3, FM 3
+    applyOps(p, [{ op: 'aura', rangeMeters: 4, affects: 'tous', passive: [{ op: 'testMod', amount: -20 }] }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Aura' });
+    const pres = mk({ id: 'a', kind: 'heros', pos: { x: 7, y: 5 } as never }); // 2 cases = 4 m
+    const loin = mk({ id: 'b', kind: 'heros', pos: { x: 8, y: 5 } as never }); // 6 m
+    recompute([p, pres, loin]);
+    expect([pres, loin].map((c) => combatTestPenalty(lu(c)))).toEqual([-20, 0]);
+  });
+  it('l’aura du maître ne touche aucun voisin (ADE3 71 l.15)', () => {
+    const bete = mk({ id: 'p', kind: 'heros', traits: [{ id: 'compagnon-duperie' }] as never, pos: { x: 5, y: 5 } as never });
+    const voisins = [mk({ id: 'a', kind: 'heros', pos: { x: 6, y: 5 } as never }), mk({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 6 } as never })];
+    recompute([bete, ...voisins]);
+    expect(voisins.map((c) => lu(c).auraMods ?? [])).toEqual([[], []]);
   });
   it('HEIGHT/Z-AWARE (#805) : un étage au-dessus (même x,y, `pos.h` élevé) échappe à l’aura', () => {
     const p = mk({ id: 'p', kind: 'ennemi', traits: [{ id: 'perturbant' }] as never, pos: { x: 5, y: 5, h: 0 } as never }); // BE 3 → 3 m

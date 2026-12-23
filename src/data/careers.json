@@ -5463,5 +5463,41 @@
       "note": "MSRC 17 l.320"
     },
     "maison": "Classe non imprimée (MSRC 17 l.309-320) : Guerriers, d’après le nom de la Carrière et LRCC 70 l.9 ; valeur d’adaptation du ticket MyEdO/game#6002"
+  },
+  {
+    "id": "familier-de-pouvoir",
+    "type": "careers",
+    "label": "Familier de pouvoir",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "blaireau",
+      "chat-sauvage",
+      "corbeau",
+      "renard",
+      "heomreth-hibou-geant",
+      "hermine"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "72",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "power-familiar",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "9f0fb8f5f22736fe"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 82,
+      "note": "ADE3 72 l.3"
+    },
+    "maison": "Classe et Statut non imprimés (ADE3 72) : Lettrés et Bronze 1 aux quatre Niveaux, d’après VDM 13 l.448-450, l.458 ; valeur d’adaptation du ticket MyEdO/game#7465"
   }
 ]

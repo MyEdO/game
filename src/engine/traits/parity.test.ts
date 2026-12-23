@@ -98,6 +98,12 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['dresse-chasse-au-vol', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (chasse (Effort de chasse))'],
   ['dresse-tournoyer', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (tournoyer)'],
   ['dresse-retour-au-poing', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (retour au poing)'],
+  ['compagnon-duperie', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), en donnée ; `aurasDuCombat` ne projette pas `maitre` (MyEdO/game#7465)'],
+  ['compagnon-divination', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), en donnée ; `aurasDuCombat` ne projette pas `maitre` (MyEdO/game#7465)'],
+  ['compagnon-perception', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), en donnée ; `aurasDuCombat` ne projette pas `maitre` (MyEdO/game#7465)'],
+  ['compagnon-resilience', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), en donnée ; `aurasDuCombat` ne projette pas `maitre` (MyEdO/game#7465)'],
+  ['compagnon-discretion', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), en donnée ; `aurasDuCombat` ne projette pas `maitre` (MyEdO/game#7465)'],
+  ['compagnon-transformation', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), en donnée ; `aurasDuCombat` ne projette pas `maitre` (MyEdO/game#7465)'],
 ]);
 
 // Journal/MJ EN CONSCIENCE : pas d'effet moteur câblable sans système support — la desc (verbatim)
@@ -124,12 +130,6 @@ const JOURNAL_MJ = new Map<string, string>([
   // Traits VO (#5966) au seul texte : aucun champ de mécanique en donnée.
   ['telepathie', 'Lustria 151 — pas de canal de communication mentale'],
   ['cameleon', 'Lustria 151 — aucun op de DR imposé au Test d’AUTRUI qui le vise : `incomingAttackMod` porte un modificateur en %, pas en DR, et aucun op ne vise le Test de Perception d’un observateur (#5966)'],
-  ['compagnon-duperie', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
-  ['compagnon-divination', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
-  ['compagnon-perception', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
-  ['compagnon-resilience', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
-  ['compagnon-discretion', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
-  ['compagnon-transformation', 'ADE3 82 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
   ['telepathie-animale', 'ADE3 82 — familier, pas de canal de communication mentale'],
   ['messager-ade3', 'ADE3 82 — familier, pas de système de familier'],
   ['partage-sensoriel', 'ADE3 82 — familier, pas de partage de perception entre entités'],

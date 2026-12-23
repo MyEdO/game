@@ -9,7 +9,7 @@
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { ref, refs, specRef } from '../grammaire/ref';
+import { idDe, ref, refs, specRef } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { mutationALEntreeDeNiveauSchema } from '../grammaire/avancement';
 import { coeurSchema } from '../grammaire/valeurs';
@@ -28,8 +28,10 @@ const doc = document(
     /** Ids de `groups.json` accordés au titulaire de cette carrière (`groupesDe`), en plus de ceux de
      *  sa Classe. Absent = la carrière n'ouvre aucun Groupe d'appartenance. */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-    /** AA 02 l.137 ; ADE I 07 l.11-23 */
-    races: refs('race').optional(),
+    /** Races, et espèces du plan de bestiaire (`species.refChar`). AA 02 l.137 ; ADE I 07 l.11-23 ; ADE3 72 */
+    races: z.array(z.union([idDe('race'), idDe('planDeBestiaire')], {
+      error: (iss) => `race « ${String(iss.input)} » inconnue : ni race (races.json), ni espèce du plan de bestiaire (planDeBestiaire.json).`,
+    })).optional(),
     /** ADE I 07 l.11-23 ; Middenheim 09 l.57 ; AA 05 l.135-140 ; VDM 03 l.11 */
     aLaPlaceDe: ref('career').optional(),
     /** Middenheim 09 l.57 ; AA 05 l.135 ; ADE I 07 l.11 */
@@ -48,7 +50,7 @@ const doc = document(
   {
     class: { label: 'Classe', inverseCodex: true },
     grantGroups: { label: 'Groupes accordés' },
-    races: { label: 'Races', hint: 'Présentes : seules ces races la tirent au second lancer ou la prennent à la place d’une carrière tirée au Tableau des Classes et Carrières aléatoires ; la carrière s’ouvre au choix de ces races et de celles dont le Tableau la porte. Absentes : au choix des seules races dont le Tableau la porte' },
+    races: { label: 'Races', hint: 'Présentes : seules ces races la tirent au second lancer ou la prennent à la place d’une carrière tirée au Tableau des Classes et Carrières aléatoires ; la carrière s’ouvre au choix de ces races et de celles dont le Tableau la porte. Absentes : au choix des seules races dont le Tableau la porte. Une espèce du plan de bestiaire la réserve aux animaux de cette espèce nés en Personnage' },
     aLaPlaceDe: { label: 'À la place de', hint: 'Présente : qui tire cette carrière au Tableau peut choisir celle-ci à la place' },
     especesALaPlaceDe: {
       label: 'Espèces de la substitution',

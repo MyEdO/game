@@ -14,6 +14,7 @@ import { isOptionalNote } from './statEntry';
 import { fortuneMax, resolveMax } from './talentEffects';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 
 type Bete = Possession & { nature: 'bete' };
@@ -121,8 +122,9 @@ export function choixDesEmplacements(pris: readonly string[]): ChoixDeNaissance 
 /** La bête `bete` née en Personnage sous l'espèce de sa fiche (`especeDeNaissance`), aux `choix` du joueur, tirée sur
  *  `rng` : Caractéristiques figées (`charsRolled`), sans le tirage de ses Traits appris (`valeursDesTraitsAppris`) que le
  *  tableau de l'espèce remplace, Compétences, Talents, Destin, Résilience et leurs réserves pleines. Sa progression est
- *  celle de la 4e (`cleDeProgression`, `progression` absente), l'édition de sa carrière, quel que soit son maître (maison). Elle n'a pas encore de carrière. Refuse une
- *  bête sans espèce de naissance ou déjà née, et tout choix que l'espèce n'offre pas. PURE. ADE3 68 l.5-41 */
+ *  celle de la 4e (`cleDeProgression`, `progression` absente), l'édition de sa carrière, quel que soit son maître (maison). Elle entre au
+ *  Niveau 1 de la seule carrière ouverte à son espèce (`careersForSpecies`). Refuse une bête sans espèce de naissance ou
+ *  déjà née, une espèce sans carrière unique, et tout choix que l'espèce n'offre pas. PURE. ADE3 68 l.5-41 ; ADE3 72 */
 export function naitreEnPersonnage(bete: Bete, choix: ChoixDeNaissance, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Bete {
   if (estNeeEnPersonnage(bete)) throw new Error(`Naissance du familier : « ${bete.uid} » est déjà un Personnage (ADE3 68 l.5).`);
   const { fiche, espece } = naissanceDe(bete, cat);
@@ -133,6 +135,9 @@ export function naitreEnPersonnage(bete: Bete, choix: ChoixDeNaissance, rng: RNG
   const size = choix.taille ?? profil.size;
   if (!taillesOffertes(fiche, profil.size).includes(size))
     throw new Error(`Naissance du familier : la Taille « ${size} » n'est pas offerte à « ${fiche.id} » (ADE3 68 l.33-37).`);
+
+  const carrieres = careersForSpecies(espece, false, cat);
+  if (carrieres.length !== 1) throw new Error(`Naissance du familier : ${carrieres.length} carrières ouvertes à « ${espece.id} », une attendue (ADE3 72).`);
 
   const charsRolled = rollCharacteristics(espece, rng, '4e');
   const skills: SkillInstance[] = [];
@@ -146,6 +151,8 @@ export function naitreEnPersonnage(bete: Bete, choix: ChoixDeNaissance, rng: RNG
     charAdvances: {},
     skills,
     talents: choix.talents.map(({ id, spec }) => ({ talentId: id, ...(spec ? { spec } : {}), times: 1 })),
+    career: carrieres[0].id,
+    careerLevel: 1,
     xp: 0,
     fate: espece.fate.fate,
     resilience: espece.fate.resilience,

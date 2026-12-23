@@ -5515,7 +5515,28 @@
           "sum": "9bcf98a1301e08fa"
         }
       ]
-    }
+    },
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "baratiner"
+          }
+        },
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "intrigant"
+          }
+        }
+      ]
+    },
+    "especes": [
+      "renards"
+    ]
   },
   {
     "id": "compagnon-divination",
@@ -5547,7 +5568,28 @@
           "sum": "f4d544bdaca5d2d2"
         }
       ]
-    }
+    },
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "visions-sacrees"
+          }
+        },
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "sixieme-sens"
+          }
+        }
+      ]
+    },
+    "especes": [
+      "hiboux"
+    ]
   },
   {
     "id": "compagnon-perception",
@@ -5579,7 +5621,28 @@
           "sum": "d9ddf978908a1aa3"
         }
       ]
-    }
+    },
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "oeil-du-chasseur"
+          }
+        },
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "discret"
+          }
+        }
+      ]
+    },
+    "especes": [
+      "hermines"
+    ]
   },
   {
     "id": "compagnon-resilience",
@@ -5611,7 +5674,28 @@
           "sum": "d2f3ae1e7affbb51"
         }
       ]
-    }
+    },
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "robuste"
+          }
+        },
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "perseverant"
+          }
+        }
+      ]
+    },
+    "especes": [
+      "blaireaux"
+    ]
   },
   {
     "id": "compagnon-discretion",
@@ -5643,7 +5727,28 @@
           "sum": "b55338963d596239"
         }
       ]
-    }
+    },
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "chat-de-gouttiere"
+          }
+        },
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "nomade"
+          }
+        }
+      ]
+    },
+    "especes": [
+      "chats"
+    ]
   },
   {
     "id": "compagnon-transformation",
@@ -5675,7 +5780,28 @@
           "sum": "7919056956315cd6"
         }
       ]
-    }
+    },
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "flairer-les-ennuis"
+          }
+        },
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "maitre-en-deguisement"
+          }
+        }
+      ]
+    },
+    "especes": [
+      "corbeaux"
+    ]
   },
   {
     "id": "familier-lie",
