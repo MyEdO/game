@@ -48,7 +48,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease':
     case 'reduceDiseaseDays': case 'suppressSymptom': case 'suspendreLObjet': case 'rachat': case 'fermerLeRachat': case 'preventInfection': case 'aideMedicale': case 'removeCondition': case 'endPsych':
     case 'grantTalent': case 'grantTrait': case 'augmentWeapon': case 'grantWeapon':
-    case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage':
+    case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage': case 'gainFocus':
     case 'freeReroll': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
     case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'nourriParLeFourrage': case 'weatherWard': case 'deathWard': case 'castWard': case 'arrowWard':
     case 'domeWard': case 'attackWardFM': case 'martyr': case 'giveTrapping':
@@ -75,7 +75,8 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'corruption': return montantSigne(op, cat) > 0;
     case 'suffocate': case 'exposeDisease': case 'contractDisease':
     case 'blessureCritique': case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
-    case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'armourPierce': case 'suppressTalents':
+    case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'armourPierce': case 'suppressTalents': case 'frappeEnDernier':
+    case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort':
       return true;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
     case 'charMod': return op.mod < 0;
@@ -88,10 +89,10 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
   }
 }
 
-/** Polarité d'un sort, DATA-DRIVEN (jamais un nom) : OFFENSIF s'il est un Projectile magique OU si ses ops
+/** Polarité d'un sort, DATA-DRIVEN (jamais un nom) : OFFENSIF s'il est un Projectile magique ou un Souffle, OU si ses ops
  *  VISÉES (`spellOpsVisees`) portent une op de DÉGÂT ou de CONTRÔLE hostile sur la cible. Sinon BÉNÉFIQUE
  *  (soin/buff/invocation). Sert l'énumération (cibles ennemies vs alliées) de l'IA. #6035 */
 export function spellIsOffensive(spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (spell.missile === true) return true;
+  if (spell.missile === true || spell.breathAttack) return true;
   return spellOpsVisees(spell.effects, 'target').some((o) => opIsDamage(o) || opIsHostileControl(o, cat));
 }

@@ -37,20 +37,13 @@ import {
 } from './conditions';
 import { sansEsquive } from './jambes';
 import { peutLancerLeTest } from './structures';
-import {
-  traumaSkillPenalty,
-  traumaSkillPenaltyParts,
-  passifsAvecLesTraits,
-  passiveSkillSum,
-  passiveSkillParts,
-  passiveTestMod,
-  passiveTestModParts,
-} from './trauma';
+import { passifsAvecLesTraits, skillModParts, skillModSum, passiveTestMod, passiveTestModParts } from './trauma';
 import type { FormuleSansTirage, GameOp, PairedSense } from './ops';
 import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
 import type { MenaceId } from './menace';
-import { evalCondition, type Condition, type ConditionCtx, type FlowTest } from './flowCore';
+import type { JugeDesConditions } from './talentsPossedes';
+import { evalCondition, type ConditionCtx, type FlowTest } from './flowCore';
 import { valeurSansTirage } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
@@ -107,7 +100,7 @@ export function effectiveSkillCharKey(
  *  port d'armure (LDB 63) et objet Laid sur la Sociabilité (LDB 60).
  *  `sense` (optionnel) : sens NARRATIVEMENT sollicité par CE Test de Perception (vue/ouïe — déterminé par
  *  l'appelant/la scène, cf. Talent Sens aiguisé `manual:true`) ; restreint les `skillMod` sense-scopés
- *  (Surdité, LDB 18 — `traumaSkillPenalty`). Absent, tout `skillMod` sense-scopé s'applique (`senseMatches`). */
+ *  (Surdité, LDB 18 — `skillModParts`). Absent, tout `skillMod` sense-scopé s'applique (`senseMatches`). */
 export function testValue(
   c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
@@ -122,18 +115,16 @@ export function testValue(
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const base = effectiveChar(c, ck, cat);
   const states = testStatePenalty(c, skill, { sense, disease, contexte, characteristic: ck }, cat);
-  const traumaSkill = traumaSkillPenalty(c, skill, sense, cat); // LDB 18 l.200-202, l.259, l.277
-  // Passifs INTRINSÈQUES d'élément (Σ), tous via le collecteur unifié : compétence nommée + port d'armure
-  // (`passiveSkillSum` : Groin poilu +10 Pistage, −N% en X du port d'armure) + mods de Test char-qualifiés
+  // La Compétence nommée (`skillModSum` : séquelle, mutation, port d'armure, objet, effet posé) et la Caractéristique
   // (`passiveTestMod` : mutation Visage inversé −20 Soc, objet Laid −Soc).
-  const passive = passiveSkillSum(c, skill, cat) + passiveTestMod(c, ck, cat);
+  const passive = skillModSum(c, skill, sense, cat) + passiveTestMod(c, ck, cat);
   // Mods de Test char-QUALIFIÉS d'effets ACTIFS (op `testMod{characteristic}` exécutée — Mystracine « +10 aux
   // Tests d'E et de FM, −10 Ag/I/Int », LDB 71 l.33) : sommés pour la seule carac testée ; les mods
   // GLOBAUX (sans char) sont déjà comptés via `testStatePenalty`. `movementOnly`
   // (#193, Genou démis « Tests impliquant cette jambe ») restreint aux Tests classés « déplacement ».
   const fxChar = activeCharTestMod(c, ck, { movement: isMovementSkill(skill, cat) });
   const situation = modificateursDeSituation(c, sujet, cat).reduce((n, l) => n + l.value, 0);
-  return base + (ref ? augmentationsDe(c, ref, cat) : 0) + states + traumaSkill + passive + fxChar + skillToolMod(c, skill, cat) + situation;
+  return base + (ref ? augmentationsDe(c, ref, cat) : 0) + states + passive + fxChar + skillToolMod(c, skill, cat) + situation;
 }
 
 /** Les modificateurs de situation que le Test déclare (`modificateurs`, `flowTestSchema`) retenus pour le jeteur `c` : chaque
@@ -195,8 +186,7 @@ export function testValueParts(
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const out: ModLine[] = [];
   out.push(...testStatePenaltyParts(c, skill, { sense, disease, contexte, characteristic: ck }, cat)); // LDB 16 l.13, l.105
-  for (const m of traumaSkillPenaltyParts(c, skill, sense, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
-  for (const m of passiveSkillParts(c, skill, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
+  out.push(...skillModParts(c, skill, sense, cat));
   for (const m of passiveTestModParts(c, ck, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat));
   out.push(...activeCharTestModParts(c, ck, { movement: isMovementSkill(skill, cat) }));
   // Outil manquant (LDB 09 l.168) : c'est la DONNÉE de la Compétence qui déclare l'outil requis
@@ -548,7 +538,7 @@ export interface OptionsDuGroupe {
    *  (`sourcesDAvantage`), et les sources que sa ligne lui déclare. CRB 024 l.50-54 ; CRB 021 l.5 */
   contexte?: ContexteDeTest;
   menace?: MenaceId;
-  whenHolds?: (cond: Condition) => boolean;
+  whenHolds?: JugeDesConditions;
   sources?: (c: Combatant) => readonly LigneDeSource[];
 }
 

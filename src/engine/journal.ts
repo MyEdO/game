@@ -571,10 +571,11 @@ export type RaisonDuRefus =
   | { motif: 'accesReserve'; texte: NomDeDonnee }
   | { motif: 'marqueQuiInterdit'; marque: NomDeDonnee }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }
-  | { motif: 'projectileSansCible' | 'sansLigneDeVue'; sort: { id: string } }
+  | { motif: 'projectileSansCible' | 'sansLigneDeVue' | 'sansObjetVise'; sort: { id: string } }
   | { motif: 'sortHorsDePortee' | 'zoneHorsDePortee'; sort: { id: string }; portee: number }
   | { motif: 'incantationBloquee' | 'priereBloquee'; qui: NomDeDonnee; par: NomDeDonnee }
   | { motif: 'talentDePriereManquant'; qui: NomDeDonnee; talent: 'beni' | 'invocation' }
+  | { motif: 'talentSuspendu'; qui: NomDeDonnee; talent: { id: string } }
   | { motif: 'talentRetireParLePeche'; qui: NomDeDonnee; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }
   | { motif: 'priereImposee'; qui: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'soinsParLaBarre' | 'personneASoigner' | 'patientIntrouvable' | 'infirmerieFermee' | 'jetDeSoinEnCours'

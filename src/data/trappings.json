@@ -8044,15 +8044,24 @@
     "qualities": [],
     "passive": [
       {
-        "op": "skillMod",
-        "skill": {
-          "id": "perception"
-        },
-        "mod": 20
+        "op": "testMod",
+        "amount": 20,
+        "skills": [
+          {
+            "id": "langue"
+          }
+        ],
+        "contexte": "dechiffrage"
       },
       {
-        "op": "narrative",
-        "text": "Les bésicles de verre dotées de poignées confèrent un bonus de +20 aux Tests de Lire/Écrire pour déchiffrer une écriture minuscule ou inintelligible."
+        "op": "testMod",
+        "amount": 20,
+        "skills": [
+          {
+            "id": "perception"
+          }
+        ],
+        "contexte": "detailsPrecis"
       }
     ],
     "desc": "Les bésicles de verre dotées de poignées confèrent un bonus de +20 aux Tests de Lire/Écrire pour déchiffrer une écriture minuscule ou inintelligible. Les Tests de Perception pour chercher des détails précis, tels qu'une porte ou un compartiment secret reçoivent aussi un bonus de +20.",
@@ -8091,11 +8100,21 @@
         },
         "passive": [
           {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "perception"
-            },
-            "bonus": 2
+            "op": "testMod",
+            "amount": 2,
+            "unite": "dr",
+            "contexte": "dechiffrage"
+          },
+          {
+            "op": "testMod",
+            "amount": 2,
+            "unite": "dr",
+            "skills": [
+              {
+                "id": "perception"
+              }
+            ],
+            "contexte": "detailsPrecis"
           }
         ]
       }
@@ -23616,6 +23635,24 @@
     "rangement": {
       "id": "dos"
     },
+    "capabilities": {
+      "prolongeLeContact": true
+    },
+    "niMods": [
+      {
+        "delta": -1,
+        "min": 0,
+        "scope": {
+          "domaineAssocie": true
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 152,
+          "note": "VDM 12 l.48"
+        }
+      }
+    ],
+    "specsSource": "arcaneDomains",
     "variants": [
       {
         "when": {
@@ -23641,6 +23678,20 @@
           },
           {
             "id": "inoffensive"
+          }
+        ],
+        "niMods": [
+          {
+            "delta": -1,
+            "min": 0,
+            "scope": {
+              "domaineAssocie": true
+            },
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 315,
+              "note": "CRB 099 l.20"
+            }
           }
         ]
       }

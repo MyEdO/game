@@ -74,7 +74,7 @@ const INVOCATION = { op: 'summon', creature: { id: CREATURE }, count: 1 };
 const RECONSTITUTION = { op: 'scheduleRespawn', creature: { id: 'self' }, delayDays: 1 };
 const POUSSEE = { op: 'push', meters: 2 };
 const TELEPORTATION = { op: 'teleport', meters: 2 };
-const REBOND = { op: 'chain', maxBounces: 1, hopMeters: 2 };
+const REBOND = { op: 'chain', si: { kind: 'always' }, maxBounces: 1, hopMeters: 2 };
 
 const feuille = (ops: readonly unknown[], on = 'caster') => ({ type: 'ops', on, ops });
 const effet = (ops: readonly unknown[], on?: string) => ({ kind: 'effet', effet: feuille(ops, on) });

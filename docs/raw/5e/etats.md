@@ -95,7 +95,7 @@ Le chapitre des Conditions ne pose **aucune règle générale** liant 0 Wounds �
 
 > « Wound loss represents minor cuts, bruises, and depleted reserves of energy. Wounds are lost by sustaining Damage (page 164). The lowest number of Wounds you can ever have is 0. If you would be taken to negative Wounds, you instead suffer a Critical Wound. » — `CRB 038 l.9`
 
-Hors du chapitre, plusieurs règles donnent l'*Unconscious* **à 0 Wounds** : suffocation et noyade (`CRB 037 l.51`), froid et chaleur (`CRB 037 l.57`, `l.59`) — aires [`combat`](combat.md) / `deplacement` (fiche à extraire). La mort à l'*Unconscious* quand on porte plus de Critical Wounds que son Toughness Bonus, et le **Sudden Death** du GM à 0 Wounds, sont à l'aire `traumatisme` (`CRB 038 l.92`, `l.94-98`).
+Hors du chapitre, plusieurs règles donnent l'*Unconscious* **à 0 Wounds** : suffocation et noyade (`CRB 037 l.51`), froid et chaleur (`CRB 037 l.57`, `l.59`) — aires [`combat`](combat.md) / [`deplacement`](deplacement.md). La mort à l'*Unconscious* quand on porte plus de Critical Wounds que son Toughness Bonus, et le **Sudden Death** du GM à 0 Wounds, sont à l'aire `traumatisme` (`CRB 038 l.92`, `l.94-98`).
 
 ### Appendix IV — Conditions Reference, résumé de rappel
 
@@ -282,7 +282,7 @@ Texte verbatim complet :
 
 Hors du chapitre :
 - l'encadré **THE HEAL SKILL AND BLEEDING CONDITIONS** : le Heal ne soigne des Wounds qu'une fois par incident, mais on peut encore l'employer pour retirer des *Bleeding*, un par Wound qui aurait été récupérée (`CRB 038 l.21-23`, aire `traumatisme`) ;
-- le trapping **Bandage** : « Removes 1 *Bleeding* Condition. This uses up the bandage. » (`CRB 100 l.44`, aire `equipement`, fiche à extraire) ;
+- le trapping **Bandage** : « Removes 1 *Bleeding* Condition. This uses up the bandage. » (`CRB 100 l.44`, fiche [`equipement`](equipement.md)) ;
 - *Bleeding* est l'une des sources d'*Unconscious* qui, au-delà de Toughness Bonus Critical Wounds, enclenchent la mort du chapitre **Death** (`CRB 038 l.92`, aire `traumatisme`) ;
 - les tables de Critical Wounds sont la source principale de *Bleeding* (`CRB 038 l.100-197`, aire `traumatisme`).
 
@@ -315,7 +315,7 @@ Le chapitre des Conditions fixe le Heal Test qui retire des *Bleeding* à **Chal
 - [CONDITIONS — règles générales : durée, Momentum, cumul et liste fermée](#conditions--règles-générales--durée-momentum-cumul-et-liste-fermée) — Les Conditions et les 0 Wounds
 - [Cheating Death — How Did That Miss? et Not Today!](tests.md#cheating-death--how-did-that-miss-et-not-today) — fiche `tests`
 - aire [`traumatisme`](traumatisme.md) — Critical Wounds, Heal, mort, `CRB 038`
-- aire `equipement` (fiche à extraire) — Bandage, `CRB 100`
+- fiche [`equipement`](equipement.md) — Bandage, `CRB 100`
 
 **Implémente :** [État calculé](../implemente.generated.md#5eetatsecart-raw-appendix-iv-sur-bleeding-arret-a-0-wounds-et-retrait-omis)
 
@@ -650,7 +650,7 @@ Le résumé d'Appendix IV omet la clause « The Difficulty of these Tests is det
 - [Fatigued — fatigué : -1 SL et repos](#fatigued--fatigué---1-sl-et-repos)
 - [Bleeding — hémorragie : Wound perdue par Round et mort à 0 Wounds](#bleeding--hémorragie--wound-perdue-par-round-et-mort-à-0-wounds)
 - [Maladies, Infections & Effets des poisons](maladies.md) — poisons, `CRB 040`
-- aire `equipement` (fiche à extraire) — catalogue des poisons, `CRB 096`
+- fiche [`equipement`](equipement.md) — catalogue des poisons, `CRB 096`
 
 **Implémente :** [État calculé](../implemente.generated.md#5eetatsecart-raw-appendix-iv-sur-poisoned-clause-du-poison-et-fatigued-final-omis)
 

@@ -41,7 +41,6 @@ import {
   resolveOpposed,
   isDoubleRoll,
   evaluateTest,
-  evaluateCombinedTest,
   estJete,
   type TestResult,
   cibleBrute,
@@ -88,7 +87,8 @@ import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeSecondRead, CascadeStep, CascadeStepMeta, CascadeTableDecl } from './pendings';
 import { advantageModLine, weaponSkillId, type ModLine } from '../engine/combat';
 import type { BatchParticipant } from './pendings';
-import { rollBatchParticipant, pushStep, rollTableStep, traceDeLaRangee, type TableStepDef } from './cascade';
+import { lecturesDuTestCombine } from './soldeDuJet';
+import { avecLesDRDeReussite, rollBatchParticipant, pushStep, rollTableStep, traceDeLaRangee, type TableStepDef } from './cascade';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import {
@@ -542,18 +542,19 @@ export function jouerALaTaverne(get: Get, set: Set, heroId: string, opts: Reglag
  * d'**Initiative** et de **Pari Accessible (+20)** ») — ce que la RANGÉE dit d'elle-même : la
  * Compétence/Caractéristique que le MÊME dé tranche aussi, sa valeur et sa cible. C'est la SEULE
  * source de la seconde ligne affichée ; le compte des échecs, lui, reste au réducteur de clôture
- * (`combinedClose`), qui juge sur la même primitive (`evaluateCombinedTest`). Absente quand le jeu ne
+ * (`combinedClose`), qui lit la même lecture (`TestResult.secondeLecture`). Absente quand le jeu ne
  * déclare aucun Test combiné.
  */
 function combinedSecondRead(game: TavernGame, acteur: Combatant | undefined, difficulty: Difficulty, nue: number, cat: Catalogue): CascadeSecondRead | undefined {
   const regles = game.combined;
   if (!regles) return undefined;
   const test = testDeSequence(regles.second);
+  const base = acteur ? testValue(acteur, test, undefined, cat) : nue;
   return {
     label: testSkillLabel(test, cat) ?? game.label,
     teste: test,
-    base: acteur ? testValue(acteur, test, undefined, cat) : nue,
-    ...combinedSecondTarget(regles, acteur, difficulty, nue, cat),
+    base,
+    ...effectiveTarget(acteur, test, difficulty, base, cat),
     difficulty,
   };
 }
@@ -580,7 +581,7 @@ function tavernRow(get: Get, p: TavernPayload, h: Combatant, game: TavernGame, c
     result: null,
     interactive: true,
     ...rollStep({ actor: h, test, difficulty, ...(surLaCible.length ? { surLaCible } : {}), ...sourcesDuCamp(opt, porteur, cat) }, cat),
-    ...(second ? { second } : {}),
+    ...(second ? lecturesDuTestCombine(get(), h, test, second) : {}),
   };
   if (!cadenceAuto() && jetSurfaced(get(), h)) return row;
   return { ...row, interactive: false, result: rollBatchParticipant(row, battleRng()) };
@@ -1083,10 +1084,12 @@ function tavernRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
   const momentum = momentumDuCamp(optMien, elanAdverse, cat);
   const cibleDuJetAdverse = momentum ? avecSource(cibleAdverse, momentum) : cibleAdverse;
   // Le Test combiné de l'adversaire jette ses deux lectures sur le même dé. NADJ 16 l.90 ; LDB 12 l.206
-  const rolled = rollTavernTest(jetAdverse, valeurAdverse, rng, cibleDuJetAdverse, game.combined && {
-    jet: { ...jetAdverse, teste: testDeSequence(game.combined.second) },
-    cible: cibleDe(combinedSecondTarget(game.combined, p.ficheAdverseDeLaPartie, difficulteAdverse, p.opponentValue, cat)),
+  const secondAdverse = combinedSecondRead(game, p.ficheAdverseDeLaPartie, difficulteAdverse, p.opponentValue, cat);
+  const lecturesAdverses = secondAdverse && lecturesDuTestCombine(get(), p.ficheAdverseDeLaPartie, test, secondAdverse);
+  const jete = rollTavernTest(jetAdverse, valeurAdverse, rng, cibleDuJetAdverse, secondAdverse && {
+    jet: { ...jetAdverse, teste: secondAdverse.teste }, cible: cibleDe(secondAdverse),
   });
+  const rolled = lecturesAdverses ? avecLesDRDeReussite(lecturesAdverses, jete) : jete;
   const surLaCible = avantageSurLaCible(optMien, challenger, cat);
   // TEST COMBINÉ (Cerevis l.90) : la fenêtre annonce SES DEUX cibles — sans quoi le second Test ne se
   // découvrait qu'en le ratant (friction mesurée en recette, #1279 S3).
@@ -1099,7 +1102,7 @@ function tavernRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
     actor: challenger,
     difficulty,
     ligne: { test, ...(surLaCible.length ? { surLaCible } : {}) },
-    ...(second ? { second } : {}),
+    ...(second ? lecturesDuTestCombine(get(), challenger, test, second) : {}),
     ...etendu,
     stake,
     meta: {
@@ -2422,12 +2425,12 @@ function sidesClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): Seq
  * l'alcool Intermédiaire (+0)**. »
  *
  * UN SEUL DÉ, DEUX LECTURES (`LDB 12 l.202-208`) : le jet du tour est celui de la première lecture
- * (le Test que la manche joue déjà) ; la seconde est ÉVALUÉE sur LE MÊME dé par la primitive du
- * moteur (`evaluateCombinedTest`) — aucun second tirage n'existe.
+ * (le Test que la manche joue déjà) ; la seconde se juge sur LE MÊME dé quand il tombe
+ * (`jeterLeCombine`) — aucun second tirage n'existe.
  *
  * CE QUE LA FENÊTRE MONTRE : SES DEUX cibles. La rangée porte sa seconde lecture (`second`,
- * `noyau/pendings.ts`) — annoncée AVANT le dé, tranchée après par le socle (`cascade.secondReadOf`,
- * même `evaluateCombinedTest` que la clôture) et rendue sous la ligne du jet. C'est une zone du
+ * `noyau/pendings.ts`) — annoncée AVANT le dé, tranchée avec lui (`cascade.secondReadOf`, la lecture même
+ * de la clôture) et rendue sous la ligne du jet. C'est une zone du
  * contrat d'affichage, pas un montage de taverne : tout jet à deux lectures en hérite.
  *
  * EFFACER UNE CHOUETTE est un GESTE DU JOUEUR : « chaque chouette est effacé lorsque le joueur boit
@@ -2532,14 +2535,6 @@ function combinedEraseRound(get: Get, seq: SequenceState<TavernPayload>, game: T
   return steps.length ? { title: t('tavern.cerevisTour', { jeu: game.label, n: etat.tour }), icon: 'navigation/des', steps } : undefined;
 }
 
-/** La SECONDE cible d'un camp : la valeur DÉCLARÉE (`combined.second`) montée par l'accesseur canon
- *  pour un porteur, ou la valeur de table pour un adversaire abstrait. */
-function combinedSecondTarget(regles: SequenceCombinedRules, acteur: Combatant | undefined, difficulty: Difficulty, nue: number, cat: Catalogue): Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
-  const test = testDeSequence(regles.second);
-  const base = acteur ? testValue(acteur, test, undefined, cat) : nue;
-  return effectiveTarget(acteur, test, difficulty, base, cat);
-}
-
 function nombreDeToursCombines(regles: SequenceCombinedRules): number {
   return Math.max(1, Math.ceil(regles.tours ?? 1));
 }
@@ -2616,11 +2611,7 @@ function combinedClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): 
   for (const camp of CAMPS_DE_TAVERNE) {
     const jet = sides[camp];
     const acteur = camp === CAMP_PLAYER ? sides.acteurDuJoueur : sides.acteurDeLAdversaire;
-    const id = camp === CAMP_PLAYER ? p.challengerId : idAdverse(p);
-    const choix = p.choices?.[id] ?? p.choices?.[p.challengerId];
-    const difficulty = difficulteDuSiege(p, difficulteDeBase(game, choix), id);
-    const cible2 = combinedSecondTarget(regles, acteur, difficulty, p.opponentValue, get().catalogue);
-    if (evaluateCombinedTest(jet.roll, cibleBrute(jet), cibleDe(cible2)).b.success) continue;
+    if (garanti(jet.secondeLecture, game.id, 'seconde lecture du jet').success) continue;
     echecs[camp] += 1;
     log.push(entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'gorgee', joueur: acteur ? { id: acteur.id, nom: nomDe(acteur) } : { id: idAdverse(p), nom: p.opponentName } }));
     if (acteur) noterEcheance(camp, echecs[camp], regles.echecsParEcheance);

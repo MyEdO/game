@@ -1194,6 +1194,8 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'leverLEffetDurable', effet: 'accuse-de-sorcellerie' }, t('op.sansEffetDurableALever', { name: 'Cobaye', effet: libelleDeValeur(effetDurableSchema, 'accuse-de-sorcellerie') })],
       [{ op: 'leverLEffetDurable', origine: 'epee' }, t('op.sansEffetDOrigine', { name: 'Cobaye', objet: refLabel('trappings', { id: 'epee' }) })],
     ],
+    oublierLeSort: [[{ op: 'oublierLeSort' }, t('op.sortNonOublie', { name: 'Cobaye' })]],
+    suppressTalents: [[{ op: 'suppressTalents' }, t('op.talentDuSortAbsent', { name: 'Cobaye' })]],
     deityBan: [[{ op: 'deityBan' }, 'Cobaye : le lanceur n’a aucune divinité, sans effet.']],
     martyr: [[{ op: 'martyr' }, t('op.martyrSansPretre', { name: 'Cobaye' })]],
     contractDisease: [

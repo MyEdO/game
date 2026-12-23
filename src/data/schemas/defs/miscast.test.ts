@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { schema } from './miscast';
 import miscastJson from '../../miscast.json';
+import { versDisque } from '../grammaire/prose';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
@@ -32,7 +33,7 @@ const refus = (data: unknown): string => {
 
 describe('miscast.json — `days` formulaire et État RÉCURRENT à durée intrinsèque', () => {
   it('TÉMOIN : le dataset RÉEL est accepté', () => {
-    expect(parserSousCatalogue(schema, miscastJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, versDisque(miscastJson), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('`days` : la formule « 1d10 + (Points de Péché) » est ACCEPTÉE', () => {
@@ -62,6 +63,16 @@ describe('miscast.json — `days` formulaire et État RÉCURRENT à durée intri
   it('la forme de « Purifier la chair » est ACCEPTÉE : État PORTÉ pour 1d10 Rounds (LDB 40 l.75)', () => {
     const ops = [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: { dice: { n: 1, sides: 10 } } }];
     expect(parserSousCatalogue(schema, table(ops), catalogueDuProcessus()).success).toBe(true);
+  });
+
+  it('un État PORTÉ tient sa durée de l’op ou de la rangée (`duree`) ; sans aucune, il est REFUSÉ (CRB 070 l.196)', () => {
+    const portee = [{ op: 'condition', id: { id: 'aveugle' }, value: 1, carried: true }];
+    const [colere] = table(portee);
+    const [eprouvee, ...autres] = colere.entries;
+    const avecDuree = [{ ...colere, entries: [{ ...eprouvee, duree: { durationHours: { dice: { n: 1, sides: 10 } } } }, ...autres] }];
+    expect(parserSousCatalogue(schema, avecDuree, catalogueDuProcessus()).success).toBe(true);
+    expect(refus([colere])).toContain('exige une durée');
+    expect(refus([{ ...colere, entries: [{ ...eprouvee, ops: undefined, targetOps: portee }, ...autres] }])).toContain('exige une durée');
   });
 
   it('une op inconnue du vocabulaire canonique est REFUSÉE en la nommant', () => {

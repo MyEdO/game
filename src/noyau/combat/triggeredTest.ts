@@ -113,7 +113,7 @@ import { libelleDElan } from '../../engine/elan';
 import { conditionCtxDe, metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix } from '../bourseFlow';
 import { formatMoney } from '../../engine/money';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
-import { accorderLAttaqueGratuite, applyFocusInterruption, applyBladeTrap } from '../combatFlow';
+import { accorderLAttaqueGratuite, applyFocusInterruption, applyBladeTrap, interrompreParUnEtat } from '../combatFlow';
 import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type SujetDuCamp } from '../../engine/journal';
 
 /** La séquence qu'une étape déclenchée rejoint : celle en cours, sinon celle de la rencontre engagée, sinon une séquence. */
@@ -213,12 +213,12 @@ export function applyTriggeredTestBranch(
     // enjeu de la même entité que le premier (#1262 V2 L6d).
     // Piège-lame sans opposition : la brisure est l'issue de CE Test, que le freeze recueille. CRB 086 l.272
     const bt = exec.piegeALame?.mode.regime === 'arrachement' ? { ...exec.piegeALame, mode: { ...exec.piegeALame.mode, brisure: !!t.success } } : exec.piegeALame;
-    runCombatFlow({ get: exec.get, set: exec.set, target: c, caster, label: nomDeSource(oc), opsCtx: oc, ...(exec.freeAttack ? { freeAttack: exec.freeAttack } : {}), ...(bt ? { piegeALame: bt } : {}) }, branch);
+    dansUnEvenement(() => { runCombatFlow({ get: exec.get, set: exec.set, target: c, caster, label: nomDeSource(oc), opsCtx: oc, ...(exec.freeAttack ? { freeAttack: exec.freeAttack } : {}), ...(bt ? { piegeALame: bt } : {}) }, branch); }, true);
     return [];
   }
   // La branche pure relaie le MÊME contexte : un effet actif y est posé ancré à sa source, comme partout
   // ailleurs (`condition` récurrente d'une rangée de Colère, `LDB 40 l.75`).
-  return runPureFlowLines(c, caster, branch, { ...oc, auteurId: auteurDuFlow(oc, caster), rng: battleRng(), idNeuf: exec.get().forgerUnId }, () => conditionCtxDe(exec.get()).monde);
+  return dansUnEvenement(() => runPureFlowLines(c, caster, branch, { ...oc, auteurId: auteurDuFlow(oc, caster), rng: battleRng(), idNeuf: exec.get().forgerUnId }, () => conditionCtxDe(exec.get()).monde), true);
 }
 
 /** IDENTITÉ d'une étape `testDeclenche` — SOURCE UNIQUE des deux fabriques. La SITUATION entre dans
@@ -568,7 +568,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
   // Les Conditions et les Tests lisent le contexte que les feuilles précédentes ont écrit (`woundsDealt`, `blessuresRecues`).
   const vivant: ExecCtx = { ...ctx, opsCtx: oc };
   const seuils: Flow[] = [];
-  executerFlow<Effect, void>(lie.flow, {
+  dansUnEvenement(() => executerFlow<Effect, void>(lie.flow, {
     conditions: () => conditionsDuFlow(vivant, catalogue),
     feuille: (node, reste) => {
       if (node.effet.type !== 'ops') return undefined;
@@ -586,7 +586,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       }
       // Op IMPURE `interruptFocus` (LDB 46 l.144) : `applyFocusInterruption` (combatFlow) résout l'interruption
       // sur `unit` (le focaliseur) — perte des DR + Imparfaite Mineure (qui peut appender sa propre étape).
-      for (const op of node.effet.ops) if (op.op === 'interruptFocus') applyFocusInterruption(ctx.get, ctx.set, unit);
+      for (const op of node.effet.ops) if (op.op === 'interruptFocus') applyFocusInterruption(ctx.get, ctx.set, unit, op.sansContrecoup);
       // Op IMPURE `breakBlade` (LDB 62 l.280) : `applyBladeTrap` (combatFlow) désarme/brise la lame de
       // l'attaquant ciblé (`ctx.piegeALame`). `unit` = le défenseur piégeur ; son DR final (`ctx.opsCtx.sl`)
       // alimente la marge nette (= victoire Stupéfiante → bris). Le hook EMPILE sa conséquence comme étape
@@ -626,7 +626,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       return FIN_DU_FLOW;
     },
     fin: () => undefined,
-  }, catalogue);
+  }, catalogue));
 }
 
 /** Arrêt d'un Flow de combat : ce qui reste de la pile a été confié à une étape, une modale ou une reprise. */
@@ -998,6 +998,30 @@ export function testerLaTraverseeDeZone(get: Get, set: SetFn, mover: Combatant, 
   journaliser(get, set, [], 'information', { extra: drained });
 }
 
+/** Les focaliseurs que l'événement en cours a déjà éprouvés, `null` hors de tout événement. */
+let eprouves: Set<string> | null = null;
+
+/** Joue `fn` comme UN événement : les Blessures et les États qu'il inflige n'éprouvent la Focalisation de chacun qu'une
+ *  fois. Il se joint à l'événement qui le cause ; `neuf` en ouvre un autre (une touche, l'issue d'un Test, une Imparfaite).
+ *  CRB 070 l.65 */
+export function dansUnEvenement<T>(fn: () => T, neuf = false): T {
+  if (eprouves && !neuf) return fn();
+  const precedent = eprouves;
+  eprouves = new Set();
+  try {
+    return fn();
+  } finally {
+    eprouves = precedent;
+  }
+}
+
+/** Note que l'événement en cours éprouve la Focalisation de `id` ; `false` s'il l'a déjà fait. CRB 070 l.65 */
+export function eprouverUneFois(id: string): boolean {
+  if (eprouves?.has(id)) return false;
+  eprouves?.add(id);
+  return true;
+}
+
 const etatsEnNotification = new WeakMap<Combatant, Set<string>>();
 
 export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: string, faits: FaitsDeLaPose): void {
@@ -1012,6 +1036,7 @@ export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: 
     const battle = inBattleId(s.battle, c.id) ? s.battle : null;
     emitCombatEvent('onGainCondition', { get, set, battle, self: c, sink: (entree) => lines.push(entree), triggerCtx: { conditionName: name, elanEnJeu: faits.elanEnJeu, rng: battleRng() } });
     enfilerAuJournal(get, set, lines, c.id);
+    if (battle) interrompreParUnEtat(get, set, c, name);
   } finally {
     enCours.delete(name);
     if (!enCours.size) etatsEnNotification.delete(c);

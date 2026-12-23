@@ -4,7 +4,7 @@
  */
 import type { EntreeVivante } from '../datasets';
 import { idDe, type Id, type PorteeLocale, type TypeEntite } from '../grammaire/ref';
-import type { DescRef } from '../grammaire/valeurs';
+import type { DescRef, SourceRef } from '../grammaire/valeurs';
 import { jugerSousCatalogue } from './references';
 import { bibliothequeDe, composer, type Catalogue, type Composition } from './catalogue';
 
@@ -99,6 +99,53 @@ export const REGLES_DE_FAIM_ET_SOIF: NonNullable<LivreDeTest['regles.json']> = [
     penaliteDEchec: 'caracteristiques', chuteSansCritique: false, rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', valeur: -10, famille: 'jet' }],
     variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 170 }, penaliteDEchec: 'desavantage', chuteSansCritique: true,
       rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', dr: -1, famille: 'jet' }] }] },
+];
+
+const PALIERS_DE_SURINCANTATION = [[1, 1, 1, 2, 1, 1], [2, 1, 2, 2, 1, 2], [3, 1, 3, 2, 2, 2], [5, 2, 4, 3, 2, 2], [8, 2, 5, 3, 2, 3], [13, 2, 6, 3, 2, 3]] as const;
+const tableDeSurincantation = (id: string, source: SourceRef, dernierPalier: number): NonNullable<LivreDeTest['surincantation.json']>[number] => ({
+  id, type: 'surincantation', label: `Table ${id}`, source,
+  entries: [...PALIERS_DE_SURINCANTATION, [dernierPalier, 3, 7, 4, 3, 3]].map(([seuil, targets, damage, range, zone, duration]) =>
+    ({ id: `dr-${seuil}`, label: `${seuil} DR`, seuil, targets, damage, range, zone, duration })),
+});
+
+/** Les tables de Surincantation que nomme `REGLES_DE_MAGIE`. VDM 02 l.205-215 ; CRB 070 l.81-91 */
+export const TABLES_DE_SURINCANTATION: NonNullable<LivreDeTest['surincantation.json']> = [
+  tableDeSurincantation('surincantation', { book: 'vents-de-la-magie', page: 23 }, 21),
+  tableDeSurincantation('surincantation-crb', { book: 'core-rulebook-5e', page: 236 }, 18),
+];
+
+const AU_GRIMOIRE = { source: { book: 'vents-de-la-magie', page: 164 }, desc: 'NI de fixture.' } as const;
+const SOUS_VDM = { rule: 'magie-vdm-incantation' } as const;
+const DE_VDM = { book: 'vents-de-la-magie', page: 20 } as const;
+const DU_CRB = { book: 'core-rulebook-5e', page: 235 } as const;
+
+/** L'incantation, la Surincantation, la Focalisation, la dissipation et les tables d'Imparfaite que lit tout lancer
+ *  (`politiqueDIncantation`, `overcast.ts`) : un livre dont la suite incante les déclare, avec `TABLES_DE_SURINCANTATION`.
+ *  LDB 46-47 ; VDM 02 ; CRB 070 */
+export const REGLES_DE_MAGIE: NonNullable<LivreDeTest['regles.json']> = [
+  { id: 'incantation', type: 'regles', label: "Test d'Incantation", desc: 'Incantation de fixture.', source: { book: 'livre-de-base', page: 234 },
+    puissanceTotale: 'lance', forceIneluctableExigeLeNi: true, magieMineureSimple: false, composant: { partDuNi: 1 }, malepierreEpuisable: false,
+    armureDuChaosExempte: false, drApresContreSort: 'net', grimoireSurincante: true, influenceCorruptrice: 'unitesA8',
+    testDeContact: { familles: ['mineure', 'arcane', 'chaos'], voies: [{ skill: { id: 'corps-a-corps', spec: 'bagarre' } }] },
+    niDuGrimoire: [{ ...AU_GRIMOIRE, multiply: 2, scope: { kinds: ['sort'] } }, { ...AU_GRIMOIRE, multiply: 4, scope: { kinds: ['rituel'] } }],
+    variants: [
+      { when: SOUS_VDM, source: DE_VDM, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, malepierreEpuisable: true, armureDuChaosExempte: true, influenceCorruptrice: 'testRate' },
+      { when: { coeur: '5e' }, source: DU_CRB, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, magieMineureSimple: true, composant: { prixSansNi: 10, partDuNi: 0.5 },
+        malepierreEpuisable: true, armureDuChaosExempte: true, drApresContreSort: 'incantation', niDuGrimoire: [], grimoireSurincante: false, influenceCorruptrice: 'tableRelevee',
+        testDeContact: { familles: ['mineure', 'arcane', 'chaos', 'invocation'], voies: [{ skill: { id: 'corps-a-corps', spec: 'bagarre' } }, { skill: { id: 'escamotage' } }] } },
+    ] },
+  { id: 'surincantation', type: 'regles', label: 'Surincantation', desc: 'Surincantation de fixture.', source: { book: 'livre-de-base', page: 238 },
+    variants: [
+      { when: SOUS_VDM, source: DE_VDM, table: { id: 'surincantation' } },
+      { when: { coeur: '5e' }, source: DU_CRB, table: { id: 'surincantation-crb' }, plafond: { sum: [{ bonusOf: 'intelligence' }, { bonusOf: 'force-mentale' }] } },
+    ] },
+  { id: 'focalisation-etendue', type: 'regles', label: 'Focalisation', desc: 'Focalisation de fixture.', source: { book: 'livre-de-base', page: 237 }, reserve: 'parSort',
+    variants: [{ when: SOUS_VDM, source: DE_VDM, reserve: 'parVentAuNi' }, { when: { coeur: '5e' }, source: DU_CRB, reserve: 'parVentAuDr', perteDeFocalisation: { de: { n: 1, sides: 10 }, modParDR: 10 } }] },
+  { id: 'incantation-imparfaite', type: 'regles', label: 'Incantation Imparfaite', desc: 'Imparfaite de fixture.', source: { book: 'livre-de-base', page: 236 },
+    tables: { mineure: { id: 'miscast-mineure' }, majeure: { id: 'miscast-majeure' } },
+    variants: [{ when: SOUS_VDM, source: DE_VDM, tables: { mineure: { id: 'miscast-mineure-vdm' }, majeure: { id: 'miscast-majeure-vdm' } } }, { when: { coeur: '5e' }, source: DU_CRB, tables: { mineure: { id: 'miscast-mineure-crb' }, majeure: { id: 'miscast-majeure-crb' } } }] },
+  { id: 'dissipation', type: 'regles', label: 'Dissipation', desc: 'Dissipation de fixture.', source: { book: 'livre-de-base', page: 237 }, drDeSonPropreSort: 0,
+    variants: [{ when: SOUS_VDM, source: DE_VDM, drDeSonPropreSort: 1 }, { when: { coeur: '5e' }, source: DU_CRB, drDeSonPropreSort: 1 }] },
 ];
 
 /** Portée qu'aucun objet n'ouvre (`ouvrirPortees`) : sa feuille admet un id absent du registre sans le juger. */

@@ -1,5 +1,6 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Disease } from './disease';
 import { usagesDeSeancePris, type PorteurDUsages } from './usagesDeSeance';
@@ -11,7 +12,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Condition } from './flowCore';
 import type { MenaceId } from './menace';
 import { DIFFICULTY_LADDER } from './tests';
-import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, Difficulty, TalentInstance } from './types';
+import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, Difficulty, LigneDeDR, TalentInstance } from './types';
 
 /** Le Test que juge la ligne « Tests » d'un Talent. LDB 10 l.19 ; CRB 021 l.105, l.612 */
 export type SujetDeLaLigneTests = SujetDuJet & { contexte?: ContexteDeTest; menace?: MenaceId };
@@ -121,6 +122,9 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
     });
 }
 
+/** Le juge des Conditions `when` d'une ligne « Tests », pour le porteur du Talent. */
+export type JugeDesConditions = (cond: Condition, porteur: Combatant) => boolean;
+
 /** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :
  *  `talentTestSLBonus`, `sourcesDAvantage` et `talentQuiDispense` le lisent. `whenHolds` évalue la Condition `when`, que le moteur ne résout
  *  pas (règle 3 d'AGENTS.md). `c` porte le Talent `t`, dont il compte l'usage de séance (`apresLUsage`).
@@ -144,13 +148,22 @@ export function matchApplies(
   return m.when ? whenHolds(m.when) : true;
 }
 
+/** Les Niveaux des Talents possédés de `c` dont un match à DR (sans `donne`) de la ligne « Tests » vise `q`, chacun au nom
+ *  de son Talent. LDB 10 l.19 */
+export function niveauxAuDR(c: Combatant, q: SujetDeLaLigneTests, whenHolds: JugeDesConditions, cat: Catalogue): LigneDeDR[] {
+  return effectiveTalents(c, cat)
+    .filter((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => !m.donne && matchApplies(m, c, t, q, (cond) => whenHolds(cond, c))))
+    .map((t) => ({ label: refLabel('talents', { id: t.talentId, spec: t.spec }, undefined, cat), dr: t.times, famille: 'jet', ref: { category: 'talents', id: t.talentId } }));
+}
+
 /** Le Talent de `c` qui le dispense du Test `q` de Difficulté `difficulty` (`donne: 'dispense'`, jusqu'à `jusqua`
  *  comprise), par son id. CRB 021 l.530, l.562 */
 export function talentQuiDispense(
-  c: PorteurDeTalents & PorteurDUsages, q: SujetDeLaLigneTests, difficulty: Difficulty, whenHolds: (cond: Condition) => boolean, cat: Catalogue,
+  c: Combatant, q: SujetDeLaLigneTests, difficulty: Difficulty, whenHolds: JugeDesConditions, cat: Catalogue,
 ): string | undefined {
   return effectiveTalents(c, cat).find((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => m.donne === 'dispense'
-    && (!m.jusqua || DIFFICULTY_LADDER.indexOf(difficulty) <= DIFFICULTY_LADDER.indexOf(m.jusqua)) && matchApplies(m, c, t, q, whenHolds)))?.talentId;
+    && (!m.jusqua || DIFFICULTY_LADDER.indexOf(difficulty) <= DIFFICULTY_LADDER.indexOf(m.jusqua))
+    && matchApplies(m, c, t, q, (cond) => whenHolds(cond, c))))?.talentId;
 }
 
 /** Traits de créature que confèrent les Talents possédés de `c` (`TalentData.confereTrait`), la

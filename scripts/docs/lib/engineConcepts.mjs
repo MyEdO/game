@@ -115,6 +115,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/localisationDuCoup.ts', "Localisation d'un coup : la case lue selon la Forme de la créature"],
   ['src/engine/localisations.ts', "Localisations d'impact : la table des six Localisations"],
   ['src/engine/magic.ts', 'Magie : incantation, sorts'],
+  ['src/engine/politiqueDIncantation.ts', "Magie : règles d'incantation de l'édition (Focalisation, Imparfaite, interruption)"],
   ['src/engine/magicEnvironment.ts', "Environnement magique (Aethyr)"],
   ['src/engine/massBattle.ts', 'Bataille de masse'],
   ['src/engine/menace.ts', 'Menace (psychologie)'],

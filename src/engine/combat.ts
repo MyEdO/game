@@ -18,7 +18,7 @@ import {
   forcedTR,
   resolveOpposed,
   evaluateTest,
-  cibleBrute,
+  cibleDe,
   cibleDuTest,
   cibleDuJetDeCombat,
   bumpSL,
@@ -38,6 +38,7 @@ import {
   type VainqueurOppose,
   reverseRoll,
   avecSource,
+  evaluerLeDeChoisi,
 } from './tests';
 import { EFFET_BATTU } from './effetsActifs';
 import { bonus, bonusDeForce, bonusPassifDeForce, caracDeProfil, effectiveChar, forceDuPorteur } from './characteristics';
@@ -108,7 +109,7 @@ import { profilDuPorteur } from './statblock';
 import { cibleSansVue, drDePrise } from './sequellesDuTest';
 import { perteDeLaMainPrincipale } from './bras';
 import { sansEsquive } from './jambes';
-import { traumaDodgePenaltyParts, amputationCombatPenalty, passiveTestModParts, passivePartLine } from './trauma';
+import { skillModParts, amputationCombatPenalty, passiveTestModParts, passivePartLine } from './trauma';
 import type { GameOp } from './ops';
 import type { CreatureAttack } from './creatureAttacks';
 import { porteHorsDeSaTaille } from './wearPenalty';
@@ -151,6 +152,7 @@ import {
   canFireWhileEngaged as qCanFireWhileEngaged,
   attackDRAdjust,
   vsDefenseDRAdjust,
+  drContreLeRalenti,
   rapideParryMod,
   pareLesTirs,
   protectriceAP,
@@ -378,8 +380,8 @@ export function combatBaseValue(c: Combatant, kind: 'melee' | 'distance', weapon
 }
 
 /**
- * Modificateurs FONDUS dans la valeur de combat, en SOMME : mods de Test char-QUALIFIÉS d'effets
- * ACTIFS (`activeCharTestModParts`). Ils vivent DANS la valeur et ne transitent JAMAIS par `combineMods`
+ * Modificateurs FONDUS dans la valeur de combat, en SOMME : ceux de la Compétence (`skillModParts`) et mods de Test
+ * char-QUALIFIÉS d'effets ACTIFS (`activeCharTestModParts`). Ils vivent DANS la valeur et ne transitent JAMAIS par `combineMods`
  * (plafond « Combiner les Difficultés », LDB 14 l.91-96) — les y verser les amputerait à −30.
  * #193 : pénalité de récupération « Tests effectués avec ce bras » (Épaule luxée, LDB/AA) — scopée à
  * l'arme tenue dans CETTE main (`weaponHand`), jamais l'autre. Inerte si `weapon` absent (créature sans
@@ -395,7 +397,10 @@ export function combatValueMods(c: Combatant, kind: 'melee' | 'distance', weapon
 export function combatValueModParts(c: Combatant, kind: 'melee' | 'distance', weapon: Weapon | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   if (weapon?.resolveChar) return []; // carac BRUTE (ADE II 8 l.233) : aucun mod de Test char-qualifié
   const charKey = kind === 'melee' ? 'capacite-de-combat' : 'capacite-de-tir';
+  // Le bonus d'une arme ne vaut qu'aux coups portés avec elle. VDM 12 l.829
+  const autreArme = (l: ModLine) => l.ref?.category === 'trappings' && l.ref.id !== weapon?.trappingId && c.weapons.some((w) => w.trappingId === l.ref!.id);
   return [
+    ...skillModParts(c, weaponSkillId(kind), undefined, cat).filter((l) => !autreArme(l)),
     ...passiveTestModParts(c, charKey, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
     ...activeCharTestModParts(c, charKey, { weaponHand: weapon?.hand }),
   ];
@@ -517,13 +522,13 @@ export function defenseValueMods(c: Combatant, mode: DefenseMode, weapon: Weapon
 
 /** Les MÊMES modificateurs, en composantes NOMMÉES — SOURCE UNIQUE dont `defenseValueMods` est la Σ,
  *  sur le patron de `combatValueModParts`. Parade : ceux de la valeur de Corps à corps. Esquive :
- *  séquelles de jambe (LDB 18 l.220/229/285), `testMod` passifs
+ *  `skillMod` d'Esquive (`skillModParts`, séquelles de jambe LDB 18 l.220/229/285), `testMod` passifs
  *  d'Agilité, effets actifs d'Agilité (Esquive = Test de déplacement, #193) — sommés (LDB 14 l.95). */
 export function defenseValueModParts(c: Combatant, mode: DefenseMode, weapon: Weapon | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   if (mode === 'social') return []; // valeur fournie clé en main par la couche état
   if (mode === 'parade') return combatValueModParts(c, 'melee', weapon ?? defaultParryWeapon(c, cat), cat);
   return [
-    ...traumaDodgePenaltyParts(c, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat)),
+    ...skillModParts(c, 'esquive', undefined, cat),
     ...passiveTestModParts(c, 'agilite', cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
     ...activeCharTestModParts(c, 'agilite', { movement: true }),
   ].filter((l) => l.value !== 0);
@@ -1334,16 +1339,16 @@ export type PorteeDuCoup = 'melee' | 'distance' | 'bout-portant';
 export function jeterLAttaque(jet: JetDeTest, roll: number, cibleNue: Cible, base: number, defender: Combatant, portee: PorteeDuCoup, sources: readonly LigneDeSource[], cat: Catalogue = catalogueDuProcessus()): TestResult {
   const cible = sources.reduce(avecSource, cibleNue);
   if (!isHelplessTarget(defender, cat)) return { ...jeterLeDe(jet, roll, cible), base };
-  if (auResultatChoisi(cat)) return { ...jeterLeDe(jet, deAuChoixContre(defender, portee, cat) ? resultatChoisi(cible, cat) : roll, cible), base };
+  if (auResultatChoisi(cat)) return { ...jeterLeDe(jet, deAuChoixContre(defender, portee, cat) ? resultatChoisi(jet, cible, cat) : roll, cible), base };
   const sl = Math.max(evaluateTest(roll, cible).sl, 0) + (portee === 'melee' ? 0 : 6);
   return { ...forcedTR(jet, roll, cible, sl, base), isDouble: true };
 }
 
 /** Le dé que l'attaquant choisit contre une cible sans défense : la réussite au meilleur DR, Critique compris. CRB 036 l.183 ;
  *  lecture A47 de #6165 */
-function resultatChoisi(cible: Cible, cat: Catalogue): number {
+function resultatChoisi(jet: JetDeTest, cible: Cible, cat: Catalogue): number {
   const rang = (r: number): [number, number, number] => {
-    const e = evaluateTest(r, cible, undefined, undefined, cat);
+    const e = evaluerLeDeChoisi(jet, r, cible, undefined, undefined, cat);
     return [e.success ? 1 : 0, e.isDouble ? 1 : 0, e.sl];
   };
   let choisi = 1;
@@ -1517,7 +1522,7 @@ function combineOpposed(
   // (`modsDR`) est celui qu'oppose la défense. CRB 024 l.58-75
   const defBd = { ...bd(defLabel, defenseValue(defender, defenseMode, parryWeapon, opts.sub?.base, cat), def, composeAttack(defenseTargetMods(defender, defenseMode, opts.defenseEnv, parryWeapon, weapon, cat), cat), cat, defenseMode), ...(opts.sub ? { substituteSkillId: opts.sub.skillId } : {}) };
   const atkSL = attackTestDR(attacker, defender, weapon, atkBd, weapon.type === 'distance' ? 'distance' : 'melee', cat);
-  const defSL = defBd.sl + vsDefenseDRAdjust(weapon, cat) + bonusDOpposition(defender, defenseMode, opts.bouclierDuBinome, cat)
+  const defSL = defBd.sl + vsDefenseDRAdjust(weapon, cat) + drContreLeRalenti(attacker) + bonusDOpposition(defender, defenseMode, opts.bouclierDuBinome, cat)
     + (defenseMode === 'parade' ? parryDRAdjust(parryWeapon, weapon, cat) + craftTestDRAdjust(parryWeapon, defBd.success, cat) : 0)
     + offTerrainTestDR(defender, cat);
   const policy = getTestPolicy(cat);
@@ -2346,8 +2351,11 @@ export function attaqueSansOpposition(
   location?: HitLocation, withhold = false, compo?: AttackComposition, dmgProxy?: AttackOptions['dmgProxy'],
 ): AttackResult {
   const cat = catalogueDu(tirage);
-  const cible = cibleBrute(atk);
-  const jet = portee !== 'distance' && auResultatChoisi(cat) ? { ...evaluateTest(resultatChoisi(cible, cat), cible, atk.base, undefined, cat), ...(atk.soldeDAvantage ? { soldeDAvantage: atk.soldeDAvantage } : {}) } : atk;
-  const res = rederivePassiveAttack(attacker, defender, weapon, jet, weapon.type === 'distance' ? 'distance' : 'melee', tirage, location, withhold, compo, dmgProxy);
+  const kind = weapon.type === 'distance' ? 'distance' : 'melee';
+  const cible = cibleDe(atk);
+  const test: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, kind, { cat }) };
+  const jet = portee !== 'distance' && auResultatChoisi(cat)
+    ? { ...evaluerLeDeChoisi(test, resultatChoisi(test, cible, cat), cible, atk.base, undefined, cat), ...(atk.soldeDAvantage ? { soldeDAvantage: atk.soldeDAvantage } : {}) } : atk;
+  const res = rederivePassiveAttack(attacker, defender, weapon, jet, kind, tirage, location, withhold, compo, dmgProxy);
   return res.hit && tueDOffice(defender, portee, cat, true) ? { ...res, autoKill: true } : res;
 }

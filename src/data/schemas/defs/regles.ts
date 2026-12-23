@@ -13,9 +13,12 @@ import { z } from 'zod';
 import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { degatsDeChuteSchema } from '../grammaire/chute';
+import { composantSchema, perteDeFocalisationSchema, tablesDImparfaiteSchema, testDeContactSchema } from '../grammaire/incantation';
 import {
+  castingNumberModSchema,
   difficultySchema,
   enumNomme,
+  formuleSansTirageSchema,
   maisonSchema,
   methodeDeFourrageSchema,
   palierSchema,
@@ -108,13 +111,14 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   test: { label: 'Test' },
 });
 
-
 /** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`) ; le vocabulaire des rangées se contrôle sur la fiche de base
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'fourrage', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable'] as const;
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'fourrage', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
+  'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'armureDuChaosExempte', 'drApresContreSort',
+  'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'testDeContact', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'tables', 'drDeSonPropreSort'] as const;
 
 const doc = document(
   'regles',
@@ -158,6 +162,46 @@ const doc = document(
     protegesDuSoin: quantiteDuTestSchema.optional(),
     /** CRB 039 l.201 */
     soinAuRepos: z.literal(true).optional(),
+    /** LDB 46 l.31 ; VDM 02 l.55 ; CRB 070 l.16 */
+    puissanceTotale: enumNomme({ lance: 'Lance le Sort', lanceEtDizaines: 'Lance le Sort, dizaines du dé en Surincantation' }).optional(),
+    /** LDB 46 l.32 ; VDM 02 l.56 ; CRB 070 l.17 */
+    forceIneluctableExigeLeNi: z.boolean().optional(),
+    /** CRB 070 l.19, l.79 */
+    magieMineureSimple: z.boolean().optional(),
+    /** LDB 46 l.113 ; CRB 070 l.45 */
+    composant: composantSchema.optional(),
+    /** LDB 46 l.173 ; VDM 02 l.165 ; CRB 070 l.135 */
+    malepierreEpuisable: z.boolean().optional(),
+    /** VDM 02 l.169 ; CRB 070 l.145 */
+    armureDuChaosExempte: z.boolean().optional(),
+    /** LDB 46 l.156 ; VDM 02 l.178 ; CRB 070 l.149 */
+    drApresContreSort: enumNomme({ net: 'Le DR net du Test opposé', incantation: 'Le DR du Test d’Incantation' }).optional(),
+    /** LDB 47 l.21 ; VDM 12 l.646-647 ; CRB 070 l.121-123 */
+    niDuGrimoire: z.array(castingNumberModSchema).optional(),
+    /** CRB 070 l.123 */
+    grimoireSurincante: z.boolean().optional(),
+    /** LDB 46 l.103-105 ; CRB 067 l.11-13 ; CRB 070 l.35 */
+    testDeContact: testDeContactSchema.optional(),
+    /** LDB 46 l.89 ; VDM 02 l.157 ; CRB 070 l.127-129 */
+    influenceCorruptrice: enumNomme({ unitesA8: 'Le dé des unités à 8', testRate: 'Tout Test raté', tableRelevee: 'La table mineure relevée à la majeure' }).optional(),
+    /** VDM 02 l.205-215 ; CRB 070 l.81-91 */
+    table: ref('tableDeSurincantation').optional(),
+    /** CRB 070 l.75 */
+    plafond: formuleSansTirageSchema.optional(),
+    /** LDB 46 l.130-136 ; VDM 02 l.131-145 ; CRB 070 l.57-63 */
+    reserve: enumNomme({
+      parSort: 'D’un Sort, lancé au NI 0 une fois aboutie',
+      parVentAuNi: 'D’un Vent, retranchée du NI',
+      parVentAuDr: 'D’un Vent, ajoutée au DR du lancer',
+    }).optional(),
+    /** CRB 070 l.63, l.65 */
+    perteDeFocalisation: perteDeFocalisationSchema.optional(),
+    /** LDB 46 l.144 ; CRB 070 l.65 */
+    etatInterrompt: z.boolean().optional(),
+    /** LDB 46 l.34-80 ; VDM 02 l.218-263 ; CRB 070 l.161-209 */
+    tables: tablesDImparfaiteSchema.optional(),
+    /** VDM 02 l.186 ; CRB 070 l.155 */
+    drDeSonPropreSort: z.number().int().nonnegative().optional(),
     /** LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
     fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
     /** LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40 */
@@ -196,6 +240,24 @@ const doc = document(
     plancherDuSoin: { label: 'Plancher de la Durée soignée (jours)', hint: 'Jours de Durée en deçà desquels le jour veillé par un soignant ne réduit plus la maladie' },
     protegesDuSoin: { label: 'Protégés du soin', hint: 'Le soignant à la réussite du Test de Guérison, et les autres personnages que ses DR protègent ce jour' },
     soinAuRepos: { label: 'Soin au repos', hint: 'Vrai : le jour veillé ne réduit la Durée que si le patient s’est reposé ce jour' },
+    puissanceTotale: { label: 'Puissance totale', hint: 'Ce que donne cet effet d’une Incantation Critique' },
+    forceIneluctableExigeLeNi: { label: 'Force inéluctable au NI', hint: 'Vrai : la Force inéluctable ne protège qu’un Sort dont le DR atteint le NI ; faux : le choix suffit' },
+    magieMineureSimple: { label: 'Magie Mineure simple', hint: 'Vrai : un Sort de Magie Mineure n’a ni Incantation Critique ni Surincantation' },
+    composant: { label: 'Composant', hint: 'Ce que coûte le composant d’un Sort' },
+    malepierreEpuisable: { label: 'Malepierre épuisable', hint: 'Vrai : la malepierre se consume au DR qu’elle fournit ; faux : elle est inépuisable' },
+    armureDuChaosExempte: { label: 'Armure du Chaos exemptée', hint: 'Vrai : un Sorcier du Chaos porte une armure du Chaos sans pénalité' },
+    drApresContreSort: { label: 'DR après un Contre-sort perdu', hint: 'Le DR que garde le Sort que le Contre-sort n’a pas dissipé' },
+    niDuGrimoire: { label: 'NI au grimoire', hint: 'Les modificateurs du NI d’un Sort lu au grimoire' },
+    grimoireSurincante: { label: 'Surincantation au grimoire', hint: 'Vrai : un Sort lu au grimoire se surincante' },
+    testDeContact: { label: 'Test de contact', hint: 'Au combat, le Test opposé par lequel un sort de Contact touche un adversaire ; son dé inversé donne la Localisation d’un Projectile magique' },
+    influenceCorruptrice: { label: 'Influence corruptrice', hint: 'Ce que fait la proximité d’une Influence corruptrice : ce qui déclenche une Incantation Imparfaite, ou la table où elle se lit' },
+    table: { label: 'Table de Surincantation', hint: 'La table où se dépense le surplus d’un Sort, colonne Dégâts comprise ; absente : un pas par +2 DR, et le DR s’ajoute aux Dégâts d’un Projectile magique' },
+    plafond: { label: 'Plafond de Surincantation', hint: 'Le plus grand nombre de DR dépensés en Surincantation ; absent : sans plafond' },
+    reserve: { label: 'Réserve de Focalisation', hint: 'Ce que sert la réserve de Focalisation, et comment' },
+    perteDeFocalisation: { label: 'Perte de Focalisation', hint: 'Ce que la Maladresse ou l’interruption retire de la réserve ; absente : l’interruption la vide, la Maladresse la laisse' },
+    etatInterrompt: { label: 'Interruption par un État', hint: 'Vrai : subir un État interrompt la Focalisation comme subir des Dégâts' },
+    tables: { label: 'Tables d’Incantation Imparfaite', hint: 'Les tables mineure et majeure en vigueur' },
+    drDeSonPropreSort: { label: 'DR contre son propre Sort', hint: 'Le DR ajouté au Test de qui dissipe son propre Sort' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
     gains: { label: 'Points de Corruption gagnés', hint: 'Par influence, à l’échec du Test d’Exposition et selon le DR de sa réussite' },
     allure: { label: 'Allure du Mouvement', hint: 'Course : le Mouvement du tour couvre sans Test la distance de Course de la table ; vide : celle de la Marche' },

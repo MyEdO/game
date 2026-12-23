@@ -3,7 +3,7 @@ import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { faitsDe } from './faits';
-import { stampCriticalEscalation, settleHealedCriticals, removeSurgicalTrauma, passiveSkillSum, surgeryTraumas, avecSequelles } from './trauma';
+import { stampCriticalEscalation, settleHealedCriticals, removeSurgicalTrauma, skillModSum, surgeryTraumas, avecSequelles } from './trauma';
 import { resolveCritique } from './critical';
 import { poserLEtat, retirerLEtat, projeterLesEtats } from './conditions';
 import { applyOps, skillDRBonus } from './ops';
@@ -54,10 +54,10 @@ describe('#192 — séquelles POST-guérison (cicatrices) : marqueur onHealGrant
     expect(scar).toBeTruthy();
     expect(scar!.cosmetic).toBe(true);
     // LDB 18 l.61 : canal DR (`skillDRBonus`) sur le périmètre arbitré (Intimidation), et rien sur la
-    // valeur du Test (`passiveSkillSum`).
+    // valeur du Test (`skillModSum`).
     expect(skillDRBonus(c, { id: 'intimidation' })).toBe(1);
     expect(skillDRBonus(c, { id: 'charme' })).toBe(0);
-    expect(passiveSkillSum(c, 'intimidation')).toBe(0);
+    expect(skillModSum(c, 'intimidation')).toBe(0);
   });
 
   it('déclenchement au POINT UNIQUE de retrait d\'État (retirerLEtat)', () => {

@@ -34,7 +34,7 @@ import {
   type CauseDuDeces,
   type EffectSource,
 } from './types';
-import { evalCondition, flowLitLaCondition, walkFlow, type Condition } from './flowCore';
+import { evalCondition, flowLitLaCondition, walkFlow } from './flowCore';
 import { conditionLockCtx } from './actorView';
 import { tickRound, tickTurn, type Duration } from './duration';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -52,7 +52,7 @@ import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { annulateurDeSequelles, causeDure, passifsAvecLesTraits, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
 import { effetsAgissants, memeSource } from './suspension';
-import type { GameOp, PairedSense, PerSL, ResolveWindow } from './ops';
+import type { GameOp, PairedSense, PassiveMod, PerSL, ResolveWindow } from './ops';
 import { slBonus } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -195,13 +195,24 @@ export function setConditionGainedHook(fn: ReactionALEtat | undefined): Reaction
   return precedent;
 }
 
-/** Joue `fn` sans le hook `onConditionGained` : une prévision sur une copie ne déclenche aucune réaction. */
+/** Le pendant de `onConditionGained` pour les Blessures que `c` perd par `loseWounds`. LDB 46 l.144 ; CRB 070 l.65 */
+let onWoundsLost: ((c: Combatant) => void) | undefined;
+/** Pose le hook `onWoundsLost` et REND le précédent (patron `setConditionGainedHook`). */
+export function setWoundsLostHook(fn: typeof onWoundsLost): typeof onWoundsLost {
+  const precedent = onWoundsLost;
+  onWoundsLost = fn;
+  return precedent;
+}
+
+/** Joue `fn` sans les hooks `onConditionGained` et `onWoundsLost` : une prévision sur une copie ne déclenche aucune réaction. */
 export function sansReactionAuxEtats<T>(fn: () => T): T {
   const precedent = setConditionGainedHook(undefined);
+  const precedentDesPertes = setWoundsLostHook(undefined);
   try {
     return fn();
   } finally {
     setConditionGainedHook(precedent);
+    setWoundsLostHook(precedentDesPertes);
   }
 }
 
@@ -706,6 +717,7 @@ function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuR
   if (existing.value <= 0) {
     const avant = new Set(c.conditions.map((x) => x.id));
     inscriptible(c).conditions = c.conditions.filter((x) => x.id !== name);
+    if (c.activeEffects?.some((e) => e.frappeEnDernier?.tantQue === name)) c.activeEffects = c.activeEffects.filter((e) => e.frappeEnDernier?.tantQue !== name); // CRB 070 l.448
     sortirEtats(c, [name], avant, () => true, a, cat);
   }
   // POINT UNIQUE de retrait d'État → une Blessure critique dont tous les États associés sont tombés
@@ -1104,14 +1116,15 @@ export type SujetDAvantage = SujetDeLaLigneTests & Omit<EtatTestCtx, 'skill' | '
  *  ceux de tous ses Traits compris, un Avantage ne se cuisant pas au profil, et une par Talent dont une ligne « Tests »
  *  donne l'Avantage ou le dé des unités (`matchApplies`, `whenHolds` pour ses Conditions). Seul lieu qui les rend.
  *  CRB 024 l.50-54 ; CRB 115 l.62 ; CRB 021 l.5, l.680 */
-export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: (cond: Condition) => boolean, cat: Catalogue): LigneDeSource[] {
+export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: JugeDesConditions, cat: Catalogue): LigneDeSource[] {
   const ctx: EtatTestCtx = { ...sujet, skill: sujet.skill?.id, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
   const mods = passifsAvecLesTraits(c, cat);
   const sources: { ref: CodexTarget; sens: LigneDeSource['sens'] }[] = [
     ...mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat) ? [{ ref: m.src, sens: 'avantage' as const }] : [])),
     ...effectiveTalents(c, cat)
       .flatMap((t) => {
-        const donne = entreeDe('talents', t.talentId, cat)?.test?.matches.find((m) => m.donne && m.donne !== 'dispense' && matchApplies(m, c, t, sujet, whenHolds))?.donne;
+        const donne = entreeDe('talents', t.talentId, cat)?.test?.matches
+          .find((m) => m.donne && m.donne !== 'dispense' && matchApplies(m, c, t, sujet, (cond) => whenHolds(cond, c)))?.donne;
         return donne && donne !== 'dispense' ? [{ ref: { category: 'talents' as const, id: t.talentId }, sens: donne }] : [];
       }),
   ];
@@ -1144,7 +1157,7 @@ function candidatsDAura(c: Combatant, unite: 'dr' | undefined, ctx: EtatTestCtx,
  *  entité identifiable : l'aura PROJETÉE par un tiers (`Combatant.auraMods`, dont le hook d'arène ne
  *  propage pas toujours le trait émetteur) — « Aura » y est un nom de famille assumé, verrouillé par
  *  `etat-test-penalty.test.ts`. Ajouter une famille ici = un ARBITRAGE, pas un défaut technique. */
-function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue): string {
+export function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue): string {
   return src ? libelleDeRef(src.category, { id: src.id }, undefined, cat) : nature;
 }
 
@@ -1154,7 +1167,7 @@ function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue):
 import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
 import { determinationDe, effectiveTalents } from './talentEffects';
-import { matchApplies, type SujetDeLaLigneTests } from './talentsPossedes';
+import { matchApplies, type JugeDesConditions, type SujetDeLaLigneTests } from './talentsPossedes';
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from './journal';
 export { passivePartLine };
 
@@ -1181,7 +1194,7 @@ export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat:
     if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
   }
   out.push(...effectGlobalTestLines(c, ctx, cat));
-  for (const m of passiveGlobalTestParts(c, cat)) {
+  for (const m of passifsGlobauxDuTest(c, ctx, cat)) {
     const { amount } = m.op as Extract<GameOp, { op: 'testMod' }>;
     if (amount) out.push(passivePartLine(m, amount, cat)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »
   }
@@ -1231,6 +1244,11 @@ function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestC
   return !op.diseases || op.diseases.some((id) => id === ctx.disease);
 }
 
+/** Les `testMod` globaux du corps, de l'équipement et des maladies de `c` (`passiveGlobalTestParts`) dont la portée couvre
+ *  le Test `ctx`. LDB 67 l.7 */
+const passifsGlobauxDuTest = (c: Combatant, ctx: EtatTestCtx, cat: Catalogue): PassiveMod[] =>
+  passiveGlobalTestParts(c, cat).filter((m) => m.op.op === 'testMod' && etatScopeApplies(m.op, ctx, cat));
+
 /** Les `testMod` actifs qualifiés par la Caractéristique `ck` (#193), lus par `testValue`, `combatValue` et
  *  `defenseValue` ; `weaponHand` et `movement` sont le contexte du Test, que filtrent `testModHand` et
  *  `testModMovementOnly` de l'effet. */
@@ -1249,19 +1267,16 @@ function effetsDuTestDeCarac(c: Combatant, ck: import('./types').CharKey, ctx: {
  * Hors attaque et parade, seuls les modificateurs du bras sans Caractéristique
  * s'appliquent aux Tests qui le mobilisent. CRB 038 l.142
  */
-export function activeDRDuBras(c: Combatant, ctx: { weaponHand?: Main; deuxMains?: boolean }): number {
-  return effetsAgissants(c).reduce((s, e) => s + (e.testModChar == null && e.testModHand != null
-    && (ctx.deuxMains || ctx.weaponHand === e.testModHand) ? e.testModDR ?? 0 : 0), 0);
+export function activeDRDuBras(c: Combatant, ctx: { weaponHand?: Main; deuxMains?: boolean }): LigneDeDR[] {
+  return effetsAgissants(c).flatMap((e) => (e.testModDR && e.testModChar == null && e.testModHand != null && (ctx.deuxMains || ctx.weaponHand === e.testModHand)
+    ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
 }
 
 /** DR au Test de la seule Caractéristique, quelle que soit l'issue. CRB 038 l.159 */
-export function drDesTestsBruts(c: Combatant, q: ReverseQuery): number {
-  if (q.skill || !q.characteristic) return 0;
-  let dr = 0;
-  for (const e of effetsAgissants(c)) for (const b of e.drBonus ?? []) {
-    if ('characteristic' in b && b.testBrut && b.characteristic === q.characteristic) dr += b.bonus;
-  }
-  return dr;
+export function drDesTestsBruts(c: Combatant, q: ReverseQuery): LigneDeDR[] {
+  if (q.skill || !q.characteristic) return [];
+  return effetsAgissants(c).flatMap((e) => (e.drBonus ?? []).filter((b) => 'characteristic' in b && b.testBrut && b.characteristic === q.characteristic)
+    .map((b) => ({ label: e.label, dr: b.bonus, famille: 'jet' as const, ref: effectRef(e) })));
 }
 
 /** Le pendant de DR de `activeCharTestModParts` : les `testModDR` des mêmes effets. CRB 024 l.58-75 */
@@ -1288,7 +1303,7 @@ export function testStatePenaltyParts(c: Combatant, skill: string | undefined = 
   const best = gagnantsDesEtats(c, { ...ctx, skill }, cat).pourcent;
   if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
   out.push(...effectGlobalTestLines(c, ctx, cat));
-  for (const m of passiveGlobalTestParts(c, cat)) {
+  for (const m of passifsGlobauxDuTest(c, { ...ctx, skill }, cat)) {
     const { amount } = m.op as Extract<GameOp, { op: 'testMod' }>;
     if (amount) out.push(passivePartLine(m, amount, cat)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »
   }
@@ -1457,6 +1472,8 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   dropExpiredGrantedWeapons(c, removed, cat); // armes invoquées/naturelles accordées : loadout recomposé
   if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed), recueil, cat); // mutation TEMPORISÉE (op rollMutation) détachée
   restoreSuppressedPsych(c, removed); // Traits psy suspendus (Baume, LDB 43 l.70) restitués
+  const sequelles = new Set(removed.flatMap((e) => e.sequelles ?? []));
+  if (sequelles.size) c.traumas = c.traumas?.filter((x) => !sequelles.has(x.uid)); // CRB 070 l.198
   dropExpiredGrantedPsych(c, removed); // Traits psy accordés (op grantPsychTrait à durée) retirés APRÈS la restitution : un Trait échu pendant une suspension n'est pas rendu
   // LDB 20 l.163 ; CRB 039 l.197
   const fins = removed.flatMap(({ grantedSymptom: g, source }) => (g && entreeDe('symptoms', g.symptomId, cat)?.aLaFin ? [{ source: source ?? { kind: 'symptome' as const, id: g.symptomId }, symptome: g.symptomId }] : []));
@@ -1870,6 +1887,7 @@ export function loseWounds(
   const perte = elanDe(c) !== 0 && !groupAdvantage(cat) ? perdreLElan(c, 'tout', 'degats', cat) : null; // LDB 14 l.219 ; CRB 037 l.17
   if (perte) a.push(entreeDeFait(c, perte));
   if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a, cat);
+  onWoundsLost?.(c);
   return perdues;
 }
 

@@ -259,7 +259,7 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     ['water-exposure.json', WATER_EXPOSURE, ['diseases']],
     ['mutationTables.json', mutationTables],
     ['obsessions.json', obsessions],
-    ['miscast.json', miscast],
+    ['miscast.json', versDisque(miscast)],
     ['arcane-phenomena.json', arcanePhenomena],
     ['vents-tourbillonnants.json', ventsTourbillonnants],
     ['tables.json', versDisque(tables)],

@@ -31,7 +31,15 @@ import {
   type CritChoice, type SpellLike,
 } from '../engine/magic';
 import type { TestDesigne } from '../engine/skills';
-import { cransDOption, extraTargetCapacity, missileOvercastDamageBonus, overcastSourceOf, overcastStepCost, type OvercastAxis } from '../engine/overcast';
+import {
+  cransDOption,
+  extraTargetCapacity,
+  missileOvercastDamageBonus,
+  overcastSourceOf,
+  overcastStepCost,
+  SANS_SURINCANTATION,
+  type OvercastAxis,
+} from '../engine/overcast';
 import { t } from '../i18n';
 import type { EntreeDuCoup, RaisonDuRefus } from '../engine/journal';
 import { coupDuProjectile } from '../engine/combat';
@@ -149,10 +157,10 @@ function etatDeLaSurincantation(s: Jeu, cat: Catalogue) {
   const sort = pc && entreeDe('spells', pc.spellId, cat);
   const lanceur = pc && actorIn(s, pc.casterId);
   if (!pc?.result || !sort || !lanceur) return null;
-  const budget = castOvercastBudget(sort, pc.result, pc.critChoice, cat);
-  const surplus = castOvercastSurplus(pc.result, pc.critChoice, cat);
+  const budget = castOvercastBudget(sort, pc.result, pc.critChoice, lanceur, cat);
+  const surplus = castOvercastSurplus(sort, pc.result, pc.critChoice, lanceur, cat);
   const coutDuPas = overcastStepCost(overcastSourceOf(sort), cat);
-  const oc = pc.overcast ?? { range: 0, zone: 0, duration: 0, targets: 0, damage: 0, option: 0 };
+  const oc = pc.overcast ?? SANS_SURINCANTATION;
   const drRestants = surplus - (oc.range + oc.zone + oc.duration + oc.targets + oc.damage) * coutDuPas - oc.option;
   return { pc, sort, lanceur, budget, surplus, coutDuPas, oc, drRestants, axes: castOvercastAxes(pc, sort, cat) };
 }
@@ -225,7 +233,7 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
           candidats: overcastTargetCandidates(s.scene, pool, lanceur, pc.targetId, sort, source, oc.range, undefined, cat).map((c) => c.id),
         }
       : null,
-    bonusDeDegats: missileOvercastDamageBonus(source, oc.damage, cat),
+    bonusDeDegats: missileOvercastDamageBonus(source, oc.damage, cat) ?? 0,
     jetsSurLeTableau: !seMontre(s, 'jetsDeTable')
       ? null
       : {
@@ -350,7 +358,7 @@ function issueDeLIncantation(s: EtatDIncantation, sort: SpellLike): IssueDuLance
   if (annule) return null;
   const jet = issueDuJetDIncantation(sort, res);
   switch (jet.id) {
-    case 'lance': return pc.missile && res.issue ? { id: 'touche', coup: coupDuProjectile({ ...res, issue: res.issue }) } : { id: incantationCritique(res, sort) ? 'lanceCritique' : 'lance' };
+    case 'lance': return pc.missile && res.issue ? { id: 'touche', coup: coupDuProjectile({ ...res, issue: res.issue }) } : { id: incantationCritique(res, sort, s.catalogue) ? 'lanceCritique' : 'lance' };
     case 'nonMaitrisee': return jet;
     case 'sousLeNi': return res.isFumble ? { id: 'maladresse' } : { id: 'tropFaible', dr: jet.dr, ni: jet.ni };
     case 'echec': return res.isFumble ? { id: 'maladresse' } : { id: 'echec' };

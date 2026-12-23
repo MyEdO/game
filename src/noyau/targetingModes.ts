@@ -23,8 +23,17 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import type { DifficultyShown } from '../engine/combat';
 import { ciblesBasculees } from './reglagesDuJet';
 import { attackTestLabel, isHelplessTarget, rangeBandId } from '../engine/combat';
-import { castInfo, incantationArcane, isMagicMissile, missileDamage, toucheParLIncantation } from '../engine/magic';
-import { bonus, bonusDeForce, effectiveChar } from '../engine/characteristics';
+import {
+  castInfo,
+  degatsDuProjectile,
+  incantationArcane,
+  isMagicMissile,
+  missileDamage,
+  toucheParLIncantation,
+  attaqueSaCible,
+} from '../engine/magic';
+import { overcastSourceOf } from '../engine/overcast';
+import { bonusDeForce } from '../engine/characteristics';
 import { effectiveRange } from '../engine/weaponDamage';
 import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
 import { refusActionDepensee, refusHorsDEtatDAgir, refusPriereImposee } from './refusDuTour';
@@ -38,7 +47,6 @@ import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
-import { overcastSourceOf } from '../engine/overcast';
 import { tileKey, type Pt } from './monde/path';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { distanceDeCombat, distanceDeContact } from './monde/footprint';
@@ -234,7 +242,7 @@ export type SpellAffinity = 'ennemi' | 'allie' | 'tout';
  *  `opIsBeneficial`), source unique. #6035 */
 export function spellAffinity(spell: EntreeDuDataset<'spells'>, cat: Catalogue): SpellAffinity {
   if (spell.opposed?.garde || effetParRelation(spell.effects)) return 'tout';
-  if (isMagicMissile(spell) || spell.opposed || spell.breathAttack) return 'ennemi';
+  if (attaqueSaCible(spell) || spell.opposed) return 'ennemi';
   // Attaques en chaîne porte son rebond en op `on:'caster'`, invisible au scan 'target' mais OFFENSIF → ciblage ennemi.
   if (spellOps(spell.effects, 'caster').some((o) => o.op === 'chain')) return 'ennemi';
   const ops = spellOpsVisees(spell.effects, 'target');
@@ -326,8 +334,8 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
     skill: testSkillLabel(castInfo(spell), cat),
     base: pv.base,
     mod: pv.target - pv.base,
-    // Dégâts d'un Projectile AVANT DR (evaluateMissile : sort + DR + BFM) — parité arme (Force incluse).
-    dmg: dmg ? dmg.damage + bonus(effectiveChar(active, 'force-mentale', cat)) : null,
+    // Dégâts d'un Projectile AVANT DR et Surincantation — parité arme (Force incluse).
+    dmg: dmg ? degatsDuProjectile(active, dmg.damage, 0, 0, overcastSourceOf(spell), cat) : null,
   };
 }
 

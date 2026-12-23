@@ -119,7 +119,10 @@ import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
 import { actorIn, porteurParId } from './monde/combatants';
 import { RULE_REF, type CodexTarget } from '../engine/ruleRefs';
 import { nomEnVue, porteurEnVue } from './visionDuGroupe';
-import { designeDuSujet, drDeLaDifficulte, drDuPorteur } from './ligneDeJet';
+import { drDuPorteur } from '../engine/apportsDeLaFiche';
+import { designeDuSujet, drDeLaDifficulte } from './ligneDeJet';
+import { conditionsTenues, porteurDuJet } from './soldeDuJet';
+import type { MenaceId } from '../engine/menace';
 import { mancheOpposeeDeTaverneEnVue } from './tavernFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
@@ -878,16 +881,16 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
 }
 
 /** Ce qui pèse sur le DR du Test `x` de `qui`, chaque part nommée : sa Difficulté dans la colonne de DR, ses modificateurs
- *  déclarés (`modsDR`), puis les États et passifs du porteur hors combat (`drDuPorteur`) ; le jet posé `r` en garde la
+ *  déclarés (`modsDR`), puis ceux de la fiche du porteur (`drDuPorteur`) ; le jet posé `r` en garde la
  *  somme (`drDeSequelle`), seule dite quand le porteur a changé depuis. CRB 024 l.58-63 ; CRB 042 l.13 ; MyEdO/game#7024 */
 function surLeDR(
   s: Jeu & Partial<CatalogueDeLaPartie>, qui: string | null | undefined,
-  x: { difficulty?: Difficulty; modsDR?: LigneDeDR[]; teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; combat?: true },
+  x: { difficulty?: Difficulty; modsDR?: LigneDeDR[]; teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; menace?: MenaceId; combat?: true },
   r: Pick<TestResult, 'drDeSequelle'> | null, cat: Catalogue,
 ): LigneDeDR[] {
   if (getTestPolicy(cat).echelle !== 'dr') return x.modsDR ?? [];
-  const c = x.combat || !qui ? undefined : porteurParId(s, qui);
-  const duPorteur = c && x.teste && !('puissance' in x.teste) ? drDuPorteur(c, { ...x, teste: x.teste }, cat) : [];
+  const c = porteurDuJet(s, { porteur: qui ?? null });
+  const duPorteur = c && x.teste && !('puissance' in x.teste) ? drDuPorteur(c, { ...x, teste: x.teste }, !!x.combat, conditionsTenues(s), cat) : [];
   const compte = r ? r.drDeSequelle ?? 0 : null;
   return [
     ...drDeLaDifficulte(x.difficulty, cat),
@@ -1040,7 +1043,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const sort = entreeDe('spells', pc.spellId, cat);
     return vue('incantation', [ligne(pc.casterId, libelleDIncantation(pc, actorIn(s, pc.casterId), cat), r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce, {
       masque: revele ? undefined : 'roll',
-      critique: !!r && !!sort && incantationCritique(r, sort),
+      critique: !!r && !!sort && incantationCritique(r, sort, cat),
       ...referencesDIncantation(pc.spellId, cat),
       mods: annonce?.mods,
       composition: annonce && compositionDuJet(annonce),

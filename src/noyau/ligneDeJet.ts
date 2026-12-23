@@ -27,7 +27,6 @@ import {
   skillBaseValue,
   supportSplit,
   cibleSoutenue,
-  effectiveSkillCharKey,
   type SujetContextualise,
   type SupportDetail,
   type TestDesigne,
@@ -42,11 +41,9 @@ import {
   drDesEffets,
   sourcesDAvantage,
   testStatePenaltyParts,
-  drDesEtats,
-  drPassifs,
 } from '../engine/conditions';
-import type { Condition } from '../engine/flowCore';
-import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type JetDeTest, type MalusDuJet } from '../engine/tests';
+import type { JugeDesConditions } from '../engine/talentsPossedes';
+import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type MalusDuJet } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { RULE_REF } from '../engine/ruleRefs';
 
@@ -97,14 +94,6 @@ export function malusDeLaLigneDeCombat(l: Parameters<typeof malusDeLaLigne>[0], 
   return m && { ...m, dr: 0, apresLeDe: m.dr };
 }
 
-/** Les modificateurs de DR des États et des passifs du porteur `c` à son Test `jet`, hors attaque et parade
- *  (`drDesEtats`, `drPassifs`) : ce que la porte des jets compte (`modulerLeJet`) et ce que sa ligne en dit
- *  (`jetsEnVue`). CRB 042 l.13 ; CRB 024 l.58-63 */
-export function drDuPorteur(c: Combatant, { teste, contexte, psych }: Pick<JetDeTest, 'contexte' | 'psych'> & { teste: TestDesigne }, cat: Catalogue): LigneDeDR[] {
-  const ctx = { skill: teste.skill?.id, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych };
-  return [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat)];
-}
-
 /** Ce que désigne un Test dont le producteur garantit le sujet : Test de DONNÉE (`nommerCeQueTesteLeJet`,
  *  `grammaire/mecanique.ts`), défense armée (`defenseTestOf` hors mode social). */
 export function designeGaranti(test: SujetDuJet, ou: string): TestDesigne {
@@ -138,7 +127,7 @@ interface RollLineBase {
   sources?: readonly LigneDeSource[];
   /** Les Conditions des lignes « Tests » de Talent, jugées sur la partie (`conditionsTenues`) : celui qui monte la ligne
    *  et tient l'état la passe, sans quoi une source à Condition ne se voit qu'au dé. CRB 021 l.340 */
-  whenHolds?: (cond: Condition) => boolean;
+  whenHolds?: JugeDesConditions;
   /** Le Test est celui d'un Personnage SUR LE PONT d'un navire, sous ces Précipitations (MDG 13 l.185) :
    *  le monteur en tire la ligne « Météo : … », keyée par la Compétence du Test (`test.skill`/`test.spec`),
    *  SEUL lecteur des Précipitations hors du moteur de combat. Absent ou `undefined` : rien sur le pont. */

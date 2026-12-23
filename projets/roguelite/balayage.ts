@@ -2,9 +2,9 @@
 // roster complet (`PROFILS`), sur plusieurs graines. Signale les impasses, les combats de moins de 5 pas et le taux de victoire.
 // Mode `sorts` : pour chaque voie du roster (Collège, dieu) et chaque niveau de carrière, un lanceur qui connaît les
 // sorts que la Salle d'armes lui propose (`sortsProposes`), et les sorts `essais` en plus, combat aux côtés d'un
-// Soldat, d'un Chasseur et d'un Ratier de son niveau contre les rencontres des destinations, avec et sans
-// `magie-vdm-incantation` : ses tentatives de lancer, ses lancers réussis, et ceux qui portent un effet vu au combat
-// (Blessures infligées, État gagné par la cible, soutien d'un membre du groupe), par voie et niveau puis par sort.
+// Soldat, d'un Chasseur et d'un Ratier de son niveau contre les rencontres des destinations : ses tentatives
+// de lancer, ses lancers réussis, et ceux qui portent un effet vu au combat (Blessures infligées, État gagné par la
+// cible, soutien d'un membre du groupe), par voie et niveau puis par sort.
 // Mode `paliers` : chaque rencontre de chaque destination contre le groupe complet attendu à son palier (`attendu`) :
 // un front, un tireur, un soigneur et un lanceur des carrières que le relais du palier ouvre, portés par le plan
 // conseillé au niveau attendu, son équipement acheté aux échoppes du palier, leur voie apprise (`apprendreLaVoie`).
@@ -124,41 +124,36 @@ function compter(id: string, groupe: readonly Combatant[], ennemis: readonly str
 
 const cellule = (l: Lancers, combats: number): string => `${l.tentes} (${(l.tentes / combats).toFixed(1)}/combat) · ${l.reussis} · ${l.effet}`;
 
-/** Mesure les lancers de chaque voie du roster, niveau par niveau, sur `N` combats, avec et sans
- *  `magie-vdm-incantation`, puis par sort, tous niveaux confondus ; imprime deux tableaux Markdown. */
+/** Mesure les lancers de chaque voie du roster, niveau par niveau, sur `N` combats, puis par sort,
+ *  tous niveaux confondus ; imprime deux tableaux Markdown. */
 function mesurerLesSorts(N: number, essais: readonly string[]): void {
   const rencontres = DESTINATIONS.flatMap((d) => [...d.meutes, ...d.elites, d.boss].map((ennemis) => ({ ennemis, lieu: d })));
   const voies = [...PROFILS.filter((p) => p.voie).map((p) => ({ p, dieu: undefined as string | undefined, spec: p.voie!.spec })),
     ...profil('pretre-guerrier').dieux!.map((dieu) => ({ p: profil('pretre-guerrier'), dieu, spec: dieu }))];
   const parSort = new Map<string, Map<string, Lancers>>();
+  const cat = composerLeJeu(JEU_DU_ROGUELITE.composition);
   console.log(`${N} combats par case, rencontres tournantes parmi ${rencontres.length} ; case : tentatives (par combat) · réussis · avec effet\n`);
-  console.log('| Voie | Niveau | Avec magie-vdm-incantation | Sans |\n|---|---|---|---|');
+  console.log('| Voie | Niveau | Lancers |\n|---|---|---|');
   for (const { p, dieu, spec } of voies) {
     for (let niveau = p.niveau; niveau <= 4; niveau++) {
-      const cases = [true, false].map((vdm) => {
-        const cat = composerLeJeu({ ...JEU_DU_ROGUELITE.composition, regles: { ...JEU_DU_ROGUELITE.composition.regles, 'magie-vdm-incantation': vdm } });
-        const par = new Map<string, Lancers>();
-        for (let i = 0; i < N; i++) {
-          const e = nouvellePartie(7000 + i * 10);
-          poserLaBourse(e, 1e6); poserLesTrophees(e, 99); while (!ameliorer(e, 'salle'));
-          const h = lanceur(e, p, niveau, dieu, essais);
-          const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, niveau, e.etat.forgerUnId))];
-          const { ennemis, lieu } = rencontres[i % rencontres.length];
-          compter(h.c.id, groupe, ennemis, 9000 + i, lieu, cat, par);
-        }
-        const cle = `${spec} ${vdm ? 'avec' : 'sans'}`;
-        const cumul = parSort.get(cle) ?? new Map<string, Lancers>();
-        for (const [s, l] of par) cumul.set(s, ajouter(cumul.get(s) ?? AUCUN, l));
-        parSort.set(cle, cumul);
-        return cellule([...par.values()].reduce(ajouter, AUCUN), N);
-      });
-      console.log(`| ${spec} | ${niveau} | ${cases[0]} | ${cases[1]} |`);
+      const par = new Map<string, Lancers>();
+      for (let i = 0; i < N; i++) {
+        const e = nouvellePartie(7000 + i * 10);
+        poserLaBourse(e, 1e6); poserLesTrophees(e, 99); while (!ameliorer(e, 'salle'));
+        const h = lanceur(e, p, niveau, dieu, essais);
+        const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, niveau, e.etat.forgerUnId))];
+        const { ennemis, lieu } = rencontres[i % rencontres.length];
+        compter(h.c.id, groupe, ennemis, 9000 + i, lieu, cat, par);
+      }
+      const cumul = parSort.get(spec) ?? new Map<string, Lancers>();
+      for (const [s, l] of par) cumul.set(s, ajouter(cumul.get(s) ?? AUCUN, l));
+      parSort.set(spec, cumul);
+      console.log(`| ${spec} | ${niveau} | ${cellule([...par.values()].reduce(ajouter, AUCUN), N)} |`);
     }
   }
-  console.log('\n| Voie | Règle | Sort | Tentatives | Réussis | Avec effet |\n|---|---|---|---|---|---|');
-  for (const [cle, par] of parSort) {
-    const [spec, regle] = cle.split(' ');
-    for (const [s, l] of [...par].sort((a, b) => b[1].tentes - a[1].tentes)) console.log(`| ${spec} | ${regle} | ${refLabel('spells', { id: s })} | ${l.tentes} | ${l.reussis} | ${l.effet} |`);
+  console.log('\n| Voie | Sort | Tentatives | Réussis | Avec effet |\n|---|---|---|---|---|');
+  for (const [spec, par] of parSort) {
+    for (const [s, l] of [...par].sort((a, b) => b[1].tentes - a[1].tentes)) console.log(`| ${spec} | ${refLabel('spells', { id: s })} | ${l.tentes} | ${l.reussis} | ${l.effet} |`);
   }
 }
 

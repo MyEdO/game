@@ -1059,7 +1059,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     });
     openCastCascade(banc.getState, banc.setState, lanceur);
     applyCounterspellOutcome(banc.getState, banc.setState, cible,
-      { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, casterNetSL: -2, log: entreeDeNarration(fixtureText('Dissipé')) });
+      { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, drDuSort: -2, log: entreeDeNarration(fixtureText('Dissipé')) });
     expect(banc.getState().pendingCast?.result).toMatchObject({ dispelled: true, cast: false, isCritical: true });
     banc.getState().jetValider('incantation');
 

@@ -49,7 +49,6 @@ export const SOURCES_DE_SPECS = {
   weaponGroupsMelee: { univers: 'weaponGroups.json?combat=melee', libelle: LIBELLE_AU_LABEL },
   weaponGroupsRanged: { univers: 'weaponGroups.json?combat=distance', libelle: LIBELLE_AU_LABEL },
   winds: { univers: 'domains.json', pool: 'domains.json?wind', libelle: { champs: ['wind', 'label'] } },
-  arcaneDomains: { univers: 'domains.json', pool: 'domains.json?arcane', libelle: LIBELLE_AU_LABEL },
   cultBlessings: { univers: 'gods.json', pool: 'gods.json?blessings', libelle: LIBELLE_AU_LABEL },
   cultMiracles: { univers: 'gods.json', pool: 'gods.json?miracles', libelle: LIBELLE_AU_LABEL },
   cultChaos: { univers: 'gods.json', pool: 'gods.json?chaosSpells', libelle: LIBELLE_AU_LABEL },
@@ -69,6 +68,7 @@ export const SOURCES_DE_SPECS = {
   remedes: { univers: 'symptoms.json?groupeDeRemede', libelle: LIBELLE_AU_LABEL },
   poisons: { univers: 'trappings.json', libelle: LIBELLE_AU_LABEL },
   lieuxDeLaCarte: { lieuxDeLaCarte: true },
+  arcaneDomains: { univers: 'domains.json', pool: 'domains.json?arcane', libelle: LIBELLE_AU_LABEL },
 } as const satisfies Record<SpecsSource, SourceDeSpecs>;
 
 /** Les sources dont l'univers est un espace du catalogue. */

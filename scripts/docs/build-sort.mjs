@@ -320,14 +320,14 @@ traits/mutations/talents/consommables. **Ne jamais réinventer un widget de list
 
 Cas particuliers, mesurés sur la donnée :
 
-- **Projectile magique** — pas un \`GameOp\` : champs dédiés \`missile\`, \`damage\`, \`damagePerSL\`, \`ignorePA\`,
+- **Projectile magique** — pas un \`GameOp\` : champs dédiés \`missile\`, \`damage\`, \`damagePerSL\`, \`bypass\`,
   \`ignoreBE\`, lus par \`missileDamage\`/\`isMagicMissile\` (\`src/engine/magic.ts\`) et résolus comme
   une attaque. ${MISSILES} entrées aujourd'hui.
 - **Souffle** — \`breathAttack\`, délégué à l'attaque de zone du Trait Souffle, pas un \`GameOp\`.
   ${SOUFFLES} entrées.
 - **Opposition** — \`opposed\` : ${OPPOSES.length ? OPPOSES.map(([k, n]) => `\`${k}\` ${n}`).join(' · ') : 'aucune entrée'}.
 - ⚠ **Deux vocabulaires de mitigation à ne pas confondre** : l'op \`wounds\` porte \`ignoreTB\`/
-  \`ignoreAP\`, tandis que les champs de Projectile de l'entrée portent \`ignorePA\`/\`ignoreBE\`.
+  \`ignoreAP\`, tandis que les champs de Projectile de l'entrée portent \`bypass\`/\`ignoreBE\`.
 - Toute référence vers un autre dataset (invocation, sort de créature, liste d'un culte) se fait par
   **id stable**, jamais par libellé.
 

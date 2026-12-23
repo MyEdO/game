@@ -102,6 +102,8 @@ import {
   resoudreLeSortDeZone,
   contreSortAttendu,
   hoteDIncantation,
+  resteAvantLeSort,
+  pousserAvantLeSort,
   pousserLeContreSort,
   openCastOppositionStep,
   castExtraTargets,
@@ -171,6 +173,7 @@ import {
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
+import { corrompreParLaChance } from './corruptionFlow';
 import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evLines, journaliser, prolonger } from './combatLog';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSource } from '../engine/fortune';
 import { appliquerLeSoin, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDestin } from './medicFlow';
@@ -212,13 +215,13 @@ import { adversairesEngages } from './combat/surnombre';
 import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
 import {
   reserveAEvacuer,
-  isMagicMissile,
+  attaqueSaCible,
   spellTargetCount,
   castAfterCrit,
   incantationArcane,
   knowsCastingSkill,
 } from '../engine/magic';
-import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
+import { type OvercastAxis, SANS_SURINCANTATION, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
 import { ligneSansJet, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { dispellableSpellsOn } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
@@ -363,7 +366,7 @@ import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, decidingSeat } from './netOwnership';
 import { batteryBlock, currentTargetingMode, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
 import { resolveRecoverTest } from './combat/recover';
-import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
+import { dansUnEvenement, rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import { conditionsTenues } from './soldeDuJet';
 import { fireRoundStartTriggers } from './combat/roundHooks';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
@@ -464,7 +467,7 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
     return refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) }) ?? refusActionDepensee(s.battle)
       ?? refusDuSortIndisponible(lanceur, spell, cat) ?? refusDeLireAuGrimoire(lanceur, spell, true, cat);
   }
-  if (isMagicMissile(spell)) return { motif: 'projectileSansCible', sort: { id: spell.id } };
+  if (attaqueSaCible(spell)) return { motif: 'projectileSansCible', sort: { id: spell.id } };
   const indisponible = refusDuSortIndisponible(lanceur, spell, cat);
   if (indisponible) return indisponible;
   const cible = cibleId === undefined ? lanceur : s.party.find((c) => c.id === cibleId);
@@ -612,6 +615,7 @@ function openCrewTestPending(get: Get, ship: Combatant, testTypeId: string): {
       roleId: a.roleId,
       essential: a.roleId === essentialRoleId,
       navigation,
+      contexte: 'equipage',
       cumul: (battle.crewActed?.[ship.id] ?? []).includes(a.crew.id), // déjà engagé dans un Test ce Round → cumul +2 crans (l.53)
       ...(refus != null ? ligneSansJet(refus) : { result: null }),
     });
@@ -1970,6 +1974,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const jet = option === 'immuniserALaPsychologie' ? jetImmunise(get(), porteur) : null;
       set({ ...jet?.patch, ...touchActors(get()) });
       journaliser(get, set, lignes, 'information', { actorId: porteur.id, entite: entiteDAction(actionDuVerbe(s.catalogue, option)) });
+      for (const l of lignes) if (l.sorte === 'fait' && l.fait.genre === 'reserve') corrompreParLaChance(get, set, porteur, l.fait);
       passerLeTestSansObjet(get, set);
       bus.emit(EVT.SCENE_DIRTY);
     },
@@ -2628,6 +2633,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         const order = [heroId, ...battle.order.filter((id) => id !== heroId)];
         const ordre = evDuGeste('information', { id: hero.id, nom: nomDe(hero) }, { verbe: 'agirEnPremier', ...(free ? { rapide: true as const } : {}) });
         set({ battle: { ...battle, order, log: prolonger(get(), battle.log, [ordre, ...(depense ? [ev('information', entreeDeFait(hero, depense), hero.id)] : [])]) } });
+        corrompreParLaChance(get, set, hero, depense);
         bus.emit(EVT.SCENE_DIRTY);
       },
       // LDB 11 l.97-103 : le tir part au clic du combattant visé (`declencherLeTirPreventif`).
@@ -2650,7 +2656,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     const pc = garanti(get().pendingCast, 'pendingCast', 'Surincantation');
     const spell = garanti(entreeDe('spells', pc.spellId, get().catalogue), pc.spellId, 'Surincantation');
     const source = overcastSourceOf(spell);
-    const oc = pc.overcast ?? { range: 0, zone: 0, duration: 0, targets: 0, damage: 0, option: 0 };
+    const oc = pc.overcast ?? SANS_SURINCANTATION;
     const next = { ...oc, [axis]: pas };
     // Cible RÉDUITE : on élague les désignations au-delà de la nouvelle capacité (alloc ⊥ désignation).
     const caster = actorIn(get(), pc.casterId);
@@ -3303,6 +3309,15 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // Surincantation : cibles supplémentaires + multiplicateur de durée (LDB 47 l.28-31).
       // ZdE : TOUTES les cibles de la zone sont visées (pas de budget de Surincantation).
       const extras = castExtraTargets(get, pc);
+      // CRB 070 l.35 ; CRB 071 l.65, l.444 ; contrat-hote.md
+      const reste = resteAvantLeSort(get, pc);
+      if (reste) {
+        sortirDeLHote(get, set, { pendingCast: { ...pc, counterspellRouted: true } }, () => {
+          pousserAvantLeSort(get, set, reste);
+          pushHost(get, set, (index) => hoteDIncantation(get, caster, `incantation-${caster.id}-${index}`));
+        });
+        return;
+      }
       // OPPOSITION (`spec.opposed`) : un Sort réussi dont la/les cible(s) opposent leur Test (FM/Int) voit
       // son application DIFFÉRÉE — on ouvre d'abord le multijet d'opposition DANS la modale (GARDE pendingCast).
       // `jetValider('opposition')` repose `opposedOutcome` puis revalide l'incantation (ce bloc est alors sauté).
@@ -3311,7 +3326,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // (Critique, Imparfaite, Colère) suit l'hôte dans sa séquence.
       const ocDur = overcastDurationParts(overcastSourceOf(spell), pc.overcast?.duration ?? 0, get().catalogue);
       sortirDeLHote(get, set, { pendingCast: null }, () => {
-        applyCast(get, set, caster, [target, ...extras], spell, lance, pc.missile, pc.critChoice, {
+        dansUnEvenement(() => applyCast(get, set, caster, [target, ...extras], spell, lance, pc.missile, pc.critChoice, {
           durationMult: ocDur.mult,
           durationBonusRounds: ocDur.bonusRounds,
           overcastDurationSteps: pc.overcast?.duration ?? 0,
@@ -3321,7 +3336,10 @@ export function cloturesDuCombat(get: Get, set: Set) {
           chosenTableRolls: pc.chosenTableRolls,
           conjureForm: pc.conjureForm,
           opposedOutcome: pc.opposedOutcome,
-        });
+          contacts: pc.contacts,
+          localisations: pc.localisations,
+          objetsVises: pc.objetsVises,
+        }), true);
       });
     },
     opposition: () => {

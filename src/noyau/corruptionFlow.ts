@@ -17,6 +17,7 @@
  *  - Effets d'éditeur : `corruptionExposure` joue l'op `corruptionExposure` (`crochetsDeCorruption`) ; gain direct
  *    via l'Effet générique `ops` (op `corruption` + champ `align` optionnel).
  */
+import { effetsAgissants } from '../engine/suspension';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { Combatant, Difficulty } from '../engine/types';
@@ -58,7 +59,7 @@ import { placeDuHeros } from './compagnies';
 import type { ColonnesDeMutation, PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
 import { testValue } from '../engine/skills';
 import type { OpsCtx } from '../engine/ops';
-import { type Applique, type FaitDeCorruption, entreeDeFait } from '../engine/faits';
+import { type Applique, type FaitDeCorruption, type FaitDeReserve, entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { pushReveal } from './combatEffects';
@@ -164,6 +165,13 @@ export function faitDuGainDeCorruption(s: Pick<Jeu, 'battle'>, hero: Combatant, 
     return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: 0, contre: 'protection' };
   }
   return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: n, total: (hero.corruption ?? 0) + n };
+}
+
+/** La Chance que `depense` retire à `hero` sous l'effet `fortuneCorruptrice` lui donne autant de Points de Corruption, au
+ *  journal. Appelée après chaque dépense. CRB 070 l.203 */
+export function corrompreParLaChance(get: Get, set: Set, hero: Combatant, depense: FaitDeReserve | null): void {
+  if (!depense || depense.champ !== 'fortune' || depense.valeur >= 0 || !effetsAgissants(hero).some((e) => e.fortuneCorruptrice)) return;
+  journaliser(get, set, gainCorruption(get, set, hero, -depense.valeur), 'information', { actorId: hero.id });
 }
 
 /**

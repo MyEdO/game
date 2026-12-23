@@ -7,14 +7,27 @@
       "book": "livre-de-base",
       "page": 341
     },
-    "ignoreAP": true,
+    "bypass": "all",
     "etat": "en-flammes",
     "typeDeDegats": {
       "id": "feu"
     },
     "rendu": {
       "id": "souffle-de-feu"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.46"
+        },
+        "bypass": null
+      }
+    ]
   },
   {
     "id": "froid",
@@ -28,7 +41,37 @@
     "trancheDeBlessures": 5,
     "rendu": {
       "id": "souffle-de-froid"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.44"
+        },
+        "etat": "extenue",
+        "trancheDeBlessures": null,
+        "effets": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "frappeEnDernier",
+                "tantQue": {
+                  "id": "extenue"
+                },
+                "drAdverse": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "corrosif",
@@ -51,14 +94,27 @@
       "book": "livre-de-base",
       "page": 341
     },
-    "ignoreAP": true,
+    "bypass": "all",
     "etat": "sonne",
     "typeDeDegats": {
       "id": "electrique"
     },
     "rendu": {
       "id": "souffle-electrique"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.45"
+        },
+        "bypass": "metal"
+      }
+    ]
   },
   {
     "id": "poison",
@@ -68,14 +124,27 @@
       "book": "livre-de-base",
       "page": 341
     },
-    "ignoreAP": true,
+    "bypass": "all",
     "etat": "empoisonne",
     "typeDeDegats": {
       "id": "poison"
     },
     "rendu": {
       "id": "souffle-empoisonne"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.47"
+        },
+        "bypass": null
+      }
+    ]
   },
   {
     "id": "fumee",
@@ -88,7 +157,20 @@
     "fumee": true,
     "rendu": {
       "id": "souffle-de-fumee"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.48"
+        },
+        "suffocation": true
+      }
+    ]
   },
   {
     "id": "corrosion-et-poison",
@@ -148,7 +230,8 @@
           "skill": {
             "id": "resistance"
           },
-          "difficulty": "intermediaire"
+          "difficulty": "intermediaire",
+          "menace": "magie"
         },
         "reussite": {
           "kind": "sequence",
@@ -173,7 +256,20 @@
     },
     "rendu": {
       "id": "vomissement"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 259,
+          "note": "CRB 074 l.33"
+        },
+        "bypass": "all"
+      }
+    ]
   },
   {
     "id": "vomi-d-ivrogne",
@@ -196,7 +292,7 @@
       "page": 23,
       "note": "ZI 02 l.56"
     },
-    "ignoreAP": true,
+    "bypass": "all",
     "rendu": {
       "id": "souffle-gluant"
     }
@@ -210,7 +306,7 @@
       "page": 30,
       "note": "ZI 03 l.27"
     },
-    "ignoreAP": true,
+    "bypass": "all",
     "effets": {
       "kind": "si",
       "condition": {
@@ -265,7 +361,7 @@
       "page": 91,
       "note": "ZI 13 l.128"
     },
-    "ignoreAP": true,
+    "bypass": "all",
     "rendu": {
       "id": "souffle-de-cauchemars"
     }
@@ -278,7 +374,7 @@
       "book": "bestiaire-non-officiel",
       "page": 6
     },
-    "ignoreAP": true,
+    "bypass": "all",
     "etat": "aveugle",
     "rendu": {
       "id": "souffle-de-fumee"
@@ -292,7 +388,7 @@
       "book": "bestiaire-non-officiel",
       "page": 6
     },
-    "ignoreAP": true,
+    "bypass": "all",
     "rendu": {
       "id": "souffle-empoisonne"
     }

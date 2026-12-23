@@ -10,7 +10,7 @@ import {
 import type { RNG } from './dice';
 import type { Combatant, Difficulty } from './types';
 import { deMax, desEnSuite } from './dice.testkit';
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';
 import { blessuresPayeesParLesPieces, piecesDeLaReparation, prixDeLaReparation } from './shipBuild';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -54,6 +54,7 @@ const fiche: NonNullable<LivreDeTest['sea-navigation.json']> = {
     lowMPenalty: [3, 2, 1].map((m) => ({ m, dr: m - 4, source })) },
 };
 const catalogueDeNavigation = (die = fiche.orientation.changementDeCap.die) => catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
   'sea-navigation.json': { ...fiche, orientation: { ...fiche.orientation, changementDeCap: { ...fiche.orientation.changementDeCap, die } } },
   'trappings.json': [{
     type: 'trappings', id: 'boussole', label: 'Boussole', accord: 'feminin', categorie: 'trapping', subType: { id: 'outils-et-necessaires' },

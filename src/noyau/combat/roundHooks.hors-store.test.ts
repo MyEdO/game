@@ -1,7 +1,14 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { AUX_ARMES_DE_TEST, catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import {
+  AUX_ARMES_DE_TEST,
+  catalogueDeTest,
+  REGLES_DES_FLUX,
+  type LivreDeTest,
+  REGLES_DE_MAGIE,
+  TABLES_DE_SURINCANTATION,
+} from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { battleRng, poserBattleRng, seedBattleRng } from '../battleRng';
@@ -18,6 +25,7 @@ import { nomDe } from '../../engine/nom';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from '../../engine/combattantDeTest.testkit';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { TABLES } from './roundHooks';
+import { REGLES_D_INCANTATION } from '../../engine/catalogueIncantation.testkit';
 import * as tests from '../../engine/tests';
 
 const source = { book: 'livre-de-base', page: 168 } as const;
@@ -34,7 +42,7 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
   }, {
     type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-190',
     group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'],
-  }],
+  }, ...REGLES_D_INCANTATION],
   'etats.json': [{ id: 'extenue', type: 'etats', label: 'Exténué', marqueCouleur: '#779966', source }],
   'skills.json': [
     { id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source },
@@ -45,7 +53,8 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
     commun: true, subType: null, cn: null, range: null, target: null, source, desc: 'Sort du témoin.',
     duration: { kind: 'rounds', value: 1, plus: true },
   }],
-  'regles.json': [{
+  'surincantation.json': TABLES_DE_SURINCANTATION,
+  'regles.json': [...REGLES_DE_MAGIE, {
     id: 'superiorite-numerique', type: 'regles', label: 'Supériorité numérique', desc: '', source,
     rangees: [
       { id: 'deux-contre-un', label: 'Deux contre un', palier: 'accessible', famille: 'circonstance', seuil: 2 },

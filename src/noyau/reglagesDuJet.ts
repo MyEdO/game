@@ -97,7 +97,7 @@ export interface ReglagesDuJet {
     surincantationDuree: number;
     surincantationCibles: number;
     surincantationDegats: number;
-    /** En DR : un cran de l'option du Sort (`cransDOption`). LDB 47 l.17 */
+    /** En DR : un cran de l'option du Sort (`cransDOption`). LDB 47 l.17 ; CRB 070 l.77 */
     surincantationOption: number;
     /** LDB 47 */
     ciblesSupplementaires: readonly IdDeCombattant[];

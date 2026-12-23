@@ -80,10 +80,10 @@ export function tilesBetween(a: Pt, b: Pt): Pt[] {
 
 /**
  * Cases d'un nuage de fumée (Souffle (Fumée)) : disque de Chebyshev `radius` autour de `center`
- * (la zone soufflée) ∪ le trajet `from`→`center` (le souffle traverse). PUR. La case source (`from`)
+ * (la zone soufflée), et le trajet `from`→`center` avec `trajet`. LDB 85 l.318, l.329 ; CRB 115 l.48. PUR. La case source (`from`)
  * n'est PAS enfumée (la créature souffle DEPUIS sa case vers la cible).
  */
-export function smokeZone(from: Pt, center: Pt, radius: number): Pt[] {
+export function smokeZone(from: Pt, center: Pt, radius: number, trajet: boolean): Pt[] {
   // #805 : les cases de zone portent l'étage (`z` du souffleur/centre), que `lineOfSightCover` filtre
   // (`smoky`/`shotZ` ci-dessous). `pointDeCase` omet `z` au sol.
   const z = center.z ?? from.z ?? 0;
@@ -93,7 +93,7 @@ export function smokeZone(from: Pt, center: Pt, radius: number): Pt[] {
       const t = pointDeCase(center.x + dx, center.y + dy, z);
       seen.set(`${t.x},${t.y}`, t);
     }
-  for (const t of tilesBetween(from, center)) seen.set(`${t.x},${t.y}`, pointDeCase(t.x, t.y, z));
+  if (trajet) for (const t of tilesBetween(from, center)) seen.set(`${t.x},${t.y}`, pointDeCase(t.x, t.y, z));
   seen.delete(`${from.x},${from.y}`); // immunisée à son propre Souffle : la créature ne s'aveugle pas (même si elle est dans le disque)
   return [...seen.values()];
 }

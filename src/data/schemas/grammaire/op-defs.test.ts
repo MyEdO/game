@@ -26,6 +26,7 @@ import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs'
 import type { Combatant } from '../../../engine/types';
 import { desDuTest } from '../../../engine/dice.testkit';
 import { conditionIds } from '../../index';
+import { versDisque } from './prose';
 import { validateDataset } from '../validate';
 import type { Catalogue } from '../catalogue/catalogue';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../../engine/combattantDeTest.testkit';
@@ -162,9 +163,9 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
 
   it('ops de miscast : un État hors du registre est refusé au chargement, par la référence d’État de l’op `condition` (#1473)', () => {
     const cat = catalogueDuProcessus();
-    expect(validateDataset('miscast.json', cat['miscast.json'], cat)).toBeNull();
+    expect(validateDataset('miscast.json', versDisque(cat['miscast.json']), cat)).toBeNull();
     for (const op of ['condition', 'removeCondition']) {
-      const doc = structuredClone(cat['miscast.json']);
+      const doc = structuredClone(versDisque(cat['miscast.json']));
       Object.assign(premiereCondition(doc), { op, id: { id: 'etat-fantome' } });
       expect(validateDataset('miscast.json', doc, cat), op).toContain('« etat-fantome » est absent du catalogue des états (etats.json).');
     }
@@ -172,7 +173,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
 
   it('ops de miscast : une op `condition` sans État est refusée au chargement, par son payload canonique', () => {
     const cat = catalogueDuProcessus();
-    const doc = structuredClone(cat['miscast.json']);
+    const doc = structuredClone(versDisque(cat['miscast.json']));
     Reflect.deleteProperty(premiereCondition(doc), 'id');
     expect(validateDataset('miscast.json', doc, cat)).toMatch(/GameOp « condition » .*id/s);
   });

@@ -48,6 +48,10 @@ export const domainCircumstanceSchema = enumNomme({
   'assistance-chantee': 'Assistance chantée d’un tiers',
 });
 
+/** Champs qu'une variante de `domains.json` republie (`variantOf`), lus sur l'entrée effective du catalogue composé
+ *  (`entreeDe`). CRB 070 l.71 ; CRB 071 l.143 */
+export const VARIANT_RESOLVED_FIELDS = ['castBonus', 'environmentBonus', 'windModifiers'] as const;
+
 const doc = document(
   'domains',
   famille,
@@ -179,10 +183,12 @@ const doc = document(
     edit: { dataset: 'domains' },
   },
   // `wind`, `arcane` : pools des sources `winds`/`arcaneDomains` (`grammaire/sourcesDeSpecs.ts`).
-  { espace: { marqueurs: ['wind', 'arcane'] } },
+  { espace: { marqueurs: ['wind', 'arcane'] }, variantes: VARIANT_RESOLVED_FIELDS, nullables: ['castBonus', 'environmentBonus'] },
 );
 
 export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
+
+export const cles = doc.cles;

@@ -59,7 +59,7 @@ function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, ctx
   if (perSL == null || ctx?.[perSL.de ? CHAMP_DU_DR[perSL.de] : 'sl'] == null) return undefined;
   const base = value ?? 1;
   if (typeof base !== 'number') return undefined;
-  return Math.max(1, base + slBonus(ctx!, perSL));
+  return Math.max(1, base + slBonus(ctx, perSL));
 }
 
 /** Une op → SA ligne Codex. Ancre nominative quand un id résout dans une catégorie EXISTANTE, sinon

@@ -57,7 +57,7 @@ describe('le dé des unités, après le jet, au mieux (CRB 021 l.680)', () => {
   });
 
   it('une réussite forcée garde le DR imposé, et une ré-évaluation avec lui', () => {
-    const force = jetPose(reussiteForcee(47, cible(63), 9, undefined, p5, CAT));
+    const force = jetPose(reussiteForcee(null, 47, cible(63), 9, undefined, p5, CAT));
     expect([force.sl, bumpSL(force, 1, p5).sl]).toEqual([9, 10]);
   });
 
