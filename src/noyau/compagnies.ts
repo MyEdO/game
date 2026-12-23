@@ -296,13 +296,16 @@ export const compagnieDeLaPlace = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: Pla
 export const compagnieDeTenue = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: PlaceDuHeros): IdDeCompagnie =>
   place.heros.gages?.detacheDe ?? compagnieDeLaPlace(s, place);
 
-/** Le porteur d'une donnée qu'écrit un Flow porté par le héros `porteurId` : la compagnie de sa place, absent (la partie)
- *  pour la compagnie du groupe, sans porteur ou pour un héros sans place. Lu par les Effets `setFlag`, `setObjective` et
+/** Le porteur des données de la compagnie `id` : elle, absent (la partie) pour la compagnie du groupe. PUR. MyEdO/game#7012 */
+export const porteurDeLaCompagnie = (s: Pick<Jeu, 'compagnieDuGroupe'>, id: IdDeCompagnie): Extract<PorteurDObjectif, { compagnie: IdDeCompagnie }> | undefined =>
+  (id === s.compagnieDuGroupe ? undefined : { compagnie: id });
+
+/** Le porteur d'une donnée qu'écrit un Flow porté par le héros `porteurId` : celui de la compagnie de sa place
+ *  (`porteurDeLaCompagnie`), absent sans porteur ou pour un héros sans place. Lu par les Effets `setFlag`, `setObjective` et
  *  `sessionEnd` et par la prise d'une offre. MyEdO/game#7012 ; MyEdO/game#7017 ; MyEdO/game#7093 */
 export function porteurDuFlow(s: EtatDesCompagniesEtPlaces, porteurId: string | undefined): Extract<PorteurDObjectif, { compagnie: IdDeCompagnie }> | undefined {
   const place = porteurId === undefined ? undefined : placeDuHeros(s, porteurId);
-  const compagnie = place && compagnieDeLaPlace(s, place);
-  return compagnie === undefined || compagnie === s.compagnieDuGroupe ? undefined : { compagnie };
+  return place && porteurDeLaCompagnie(s, compagnieDeLaPlace(s, place));
 }
 
 /** La compagnie avec laquelle voyage la possession `p` qui suit son propriétaire (`avec-son-proprietaire`) : celle de la

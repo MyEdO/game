@@ -71,17 +71,21 @@ import { VERBES } from './verbes.generated';
 /** Le nom du paramètre qui reçoit l'id que la fenêtre désigne (`argumentsPosesDuGeste`). */
 const PARAMETRE_DESIGNE = 'pid';
 
+/** Les paramètres `parametres` d'un réglage ou d'un choix : la rangée (`pid`) requise quand il en vise une (`deRangee`),
+ *  ôtée sinon. */
+const selonLaRangee = (parametres: readonly ParametreDeVerbe[] | null, deRangee: boolean): readonly ParametreDeVerbe[] =>
+  (parametres ?? []).flatMap((p) => (p.nom !== PARAMETRE_DESIGNE ? [p] : deRangee ? [{ ...p, optionnel: false }] : []));
+
 /** Les paramètres d'un geste (`VERBES`, ceux de son axe pour un réglage de jet ou un choix de fenêtre :
  *  `parametresDeLAxe`), hors la rangée (`pid`) d'un geste de jet qui n'en vise aucune (`viseUneRangee`) ou joue sa
- *  rangée omise (`toutes`), ou d'un réglage ou d'un choix de la fenêtre entière ou joué sur sa rangée omise. */
+ *  rangée omise (`toutes`), ou d'un réglage ou d'un choix de la fenêtre entière ; la rangée qu'un réglage ou un choix de
+ *  rangée vise est requise. */
 export function parametresDuGeste(g: GesteDuJeu): readonly ParametreDeVerbe[] {
   if (g.axe) {
-    const deLaFenetre = !g.fenetre || declarationDuChoixNomme(g.fenetre, g.axe)?.portee !== 'rangee';
-    return (parametresDeLAxe(VERBE_DE_CHOIX, g.fenetre, g.axe) ?? []).filter((p) => !(deLaFenetre && p.nom === PARAMETRE_DESIGNE));
+    return selonLaRangee(parametresDeLAxe(VERBE_DE_CHOIX, g.fenetre, g.axe), !!g.fenetre && declarationDuChoixNomme(g.fenetre, g.axe)?.portee === 'rangee');
   }
   if (g.reglage) {
-    const deLaFenetre = !g.flux || declarationDuReglageNomme(g.flux, g.reglage)?.portee !== 'rangee';
-    return (parametresDeLAxe(VERBE_DE_REGLAGE, g.flux, g.reglage) ?? []).filter((p) => !(deLaFenetre && p.nom === PARAMETRE_DESIGNE));
+    return selonLaRangee(parametresDeLAxe(VERBE_DE_REGLAGE, g.flux, g.reglage), !!g.flux && declarationDuReglageNomme(g.flux, g.reglage)?.portee === 'rangee');
   }
   const deJet = verbeDeJetDe(g.verbe);
   const sansRangee = !!deJet && !!g.flux && (!!g.toutes || !viseUneRangee(g.flux, deJet));

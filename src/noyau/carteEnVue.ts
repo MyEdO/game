@@ -285,7 +285,7 @@ export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldM
       const prix = (ordre && passage?.cost ? toBrass(passage.cost) : 0) + peages;
       return {
         mode: modeEnVue(mode),
-        geste: !ordre?.donne && sePrepare(route, mode, jours) ? { verbe: 'ouvrirLesPreparatifs', args: [route.id, mode] }
+        geste: !ordre?.donne && sePrepare({ ...s, catalogue: catalogueDu(s) }, route, mode, jours) ? { verbe: 'ouvrirLesPreparatifs', args: [route.id, mode] }
           : ordre ? ordre.geste : { verbe: 'partirEnVoyage', args: [route.id, mode] },
         refus: ordre ? ordre.refus : refusDeDepart(s, route.id, mode),
         jours,

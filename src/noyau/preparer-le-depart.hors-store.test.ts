@@ -14,6 +14,7 @@ import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { departEnVue, epargneDuGroupe, idsAAcheter, TOUT } from './preparerLeDepart';
+import { sePrepare } from './previsionsDeTrajet';
 import type { WorldMap } from './worldMap';
 
 const [BOURG, FORT] = [lieuDeTest('bourg'), lieuDeTest('fort')];
@@ -96,13 +97,24 @@ describe('Préparer le départ (MyEdO/game#5602)', () => {
     const quand = { kind: 'all', of: [{ kind: 'hasItem', objet: { id: 'marchandises' } }, { kind: 'position', lieu: { lieu: { id: FORT } } }] };
     const ballot = { ...itemFromTrappingById('marchandises', idsDeTest)!, valeurDeMarche: fromBrass(12_000) };
     banc.setState({
-      objectives: [{ id: 'livraison', titre: 'Livrer.', text: 'Livrer.', quand, porteur: { compagnie: s().compagnieDuGroupe } } as never],
+      objectives: [{ id: 'livraison', titre: 'Livrer.', text: 'Livrer.', quand } as never],
       party: s().party.map((h) => ({ ...h, items: [...(h.items ?? []), ballot] })),
     });
     const { cargaison, postes } = depart();
     expect([cargaison?.vers, toBrass(cargaison!.valeur)]).toEqual([['Fort'], 12_000]);
     const garde = garanti(postes.find((p) => p.requis !== undefined), 'garde', 'poste de convoi');
     expect(garde.requis).toBeGreaterThan(garde.qui.length);
+  });
+
+  it('une route à auberges ne se prépare qu’avec une cargaison, par mer jamais', () => {
+    const route = { ...s().worldMap!.routes[0], inns: true };
+    const ouvre = (mode: 'pied' | 'mer', jours: number | null) => sePrepare(s(), route, mode, jours);
+    expect(ouvre('pied', 3)).toBe(false);
+    banc.setState({
+      objectives: [{ id: 'livraison', titre: 'Livrer.', text: 'Livrer.', quand: { kind: 'all', of: [{ kind: 'hasItem', objet: { id: 'marchandises' } }, { kind: 'position', lieu: { lieu: { id: FORT } } }] } } as never],
+      party: s().party.map((h) => ({ ...h, items: [...(h.items ?? []), itemFromTrappingById('marchandises', idsDeTest)!] })),
+    });
+    expect([ouvre('pied', 3), ouvre('pied', 1), ouvre('pied', null), ouvre('mer', 3)]).toEqual([true, true, false, false]);
   });
 
   it('sans auberge ni tableau, aucun poste ne se recrute', () => {

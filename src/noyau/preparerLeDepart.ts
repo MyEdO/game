@@ -10,7 +10,7 @@ import { refKey } from '../engine/careerSlots';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { RaisonDuRefus } from '../engine/journal';
 import { fromBrass, toBrass, type Money } from '../engine/money';
-import { distanceDeRoute, vehicleTravel, type Distance, type TravelMode } from '../engine/travel';
+import { distanceDeRoute, type Distance, type TravelMode } from '../engine/travel';
 import { saisonDuProfil } from '../engine/travelStages';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -39,7 +39,7 @@ import {
   type Preparatif,
   type SorteDePreparatif,
 } from './preparatifs';
-import { previsionsDeTrajet, sePrepare, type PrevisionsDeTrajet, type TronconPaye } from './previsionsDeTrajet';
+import { previsionsDeTrajet, sePrepare, vaSurLEau, type PrevisionsDeTrajet, type TronconPaye } from './previsionsDeTrajet';
 import {
   afficheDe,
   afficheEnVue,
@@ -123,7 +123,7 @@ export function expeditionsDepuis(s: EtatDuDepart, ici: IdDeLieu): ExpeditionEnV
     if (premierPas.get(lieu) === route) return [];
     const chemin = cheminVers(s, id, ici, lieu, undefined);
     const { mode, jours } = garanti(chemin[chemin.length - 1], lieu, 'chemin du lieu atteint');
-    if (!sePrepare(route, mode, jours)) return [];
+    if (!sePrepare(s, route, mode, jours)) return [];
     const [premier] = chemin;
     return [{
       lieu, vers: garanti(placeById(s.worldMap!, lieu), lieu, 'destination de l’expédition').label,
@@ -311,7 +311,7 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
   if (!lu) return null;
   const { route, vers, mode, voyageurs, previsions } = lu;
   const cat = catalogueDu(s);
-  const aFlot = (vehicleTravel(mode, cat)?.medium ?? 'terrestre') !== 'terrestre';
+  const aFlot = vaSurLEau(mode, cat);
   const etals = etalsDuLieu(s, s.compagnieDuGroupe);
   const manquants = previsions.preparatifs.filter((p) => p.present < p.requis);
   const profil = profilDeVoyageDeLaRoute(s.worldMap, route.id, cat);

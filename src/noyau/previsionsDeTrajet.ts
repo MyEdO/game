@@ -3,10 +3,12 @@
  * préparatifs (`preparatifsDuTrajet`), ses passages et les notes de ses haltes. L'IA les lit avant d'acheter
  * (`previsionsDeLIA`), le joueur dans la fenêtre du départ (`preparerLeDepart.ts`).
  */
-import type { TravelMode } from '../engine/travel';
+import { vehicleTravel, type TravelMode } from '../engine/travel';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { avecLaPosition, effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
+import { cargaisonDe } from './convoi';
 import type { IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
 import { logementDuLieu, noteDuJour } from './lieuDeLaReserve';
@@ -58,6 +60,10 @@ export function previsionsDeTrajet(s: Jeu & CatalogueDeLaPartie, voyageurs: Voya
   };
 }
 
-/** Le trajet `route` en `mode`, de `jours` jours de route, se prépare-t-il : sans auberges, hors de la mer, il passe une
- *  nuit dehors. PUR. */
-export const sePrepare = (route: MapRoute, mode: TravelMode, jours: number | null): boolean => !route.inns && mode !== 'mer' && (jours ?? 0) > 1;
+/** Le mode `mode` va-t-il sur l'eau ? */
+export const vaSurLEau = (mode: TravelMode, cat: Catalogue): boolean => (vehicleTravel(mode, cat)?.medium ?? 'terrestre') !== 'terrestre';
+
+/** Le trajet `route` en `mode`, de `jours` jours de route, se prépare-t-il pour la compagnie du groupe, hors de la mer : sans
+ *  auberges, il passe une nuit dehors ; ou elle y emmène une cargaison (`cargaisonDe`). PUR. MyEdO/game#5602 ; MyEdO/game#7625 */
+export const sePrepare = (s: Jeu & CatalogueDeLaPartie, route: MapRoute, mode: TravelMode, jours: number | null): boolean =>
+  mode !== 'mer' && jours !== null && ((!route.inns && jours > 1) || cargaisonDe(s, s.compagnieDuGroupe, vaSurLEau(mode, s.catalogue)) !== null);

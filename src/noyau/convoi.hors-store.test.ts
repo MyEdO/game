@@ -15,7 +15,7 @@ import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { totalDesBourses } from './bourseFlow';
-import { avecLaPosition, effectifDeLaCompagnie } from './compagnies';
+import { avecLaPosition, effectifDeLaCompagnie, porteurDeLaCompagnie } from './compagnies';
 import { besoinsDeLaCargaison, besoinsDuConvoi, cargaisonDe, donsDeLaCargaison, livraisonDe, lotsDe, placeDansLesSacs } from './convoi';
 import { engage } from './creation/engagement.testkit';
 import type { IdDeCompagnie } from './designations';
@@ -71,7 +71,7 @@ const ballots = (n: number): ItemInstance[] =>
 const charger = (heroId: string, ...items: ItemInstance[]) => banc.setState((s) => ecrireActeur(s, heroId, (h) => ({ ...h, items: [...(h.items ?? []), ...items] })));
 const quand = { kind: 'all', of: [{ kind: 'hasItem', objet: { id: BALLOT }, count: 20 }, { kind: 'position', lieu: { lieu: { id: FLORISSANT } } }] } as never;
 /** Pose à la compagnie `id` la livraison des ballots au Florissant. */
-const livrer = (id: IdDeCompagnie) => banc.setState((s) => ({ objectives: [...s.objectives, { id: 'livraison', titre: 'Livrer.', text: 'Livrer.', quand, porteur: { compagnie: id } } as never] }));
+const livrer = (id: IdDeCompagnie) => banc.setState((s) => ({ objectives: [...s.objectives, { id: 'livraison', titre: 'Livrer.', text: 'Livrer.', quand, porteur: porteurDeLaCompagnie(s, id) } as never] }));
 
 describe('la cargaison d’une compagnie', () => {
   it('une livraison détient des objets à un lieu ; toute autre Condition n’en est pas une', () => {
@@ -114,6 +114,14 @@ describe('la cargaison d’une compagnie', () => {
     expect(requis(0, 0, 2)).toEqual([['vehicules', 2]]);
     expect(requis(0, 0, 0, 2)).toEqual([['excedent', 2]]);
     expect([1, 4, 9].map((k) => requis(0, k * part('valeur')))).toEqual([[['valeur', 1]], [['valeur', 2]], [['valeur', 3]]]);
+  });
+
+  it('la livraison prise par le joueur, sans porteur, charge la compagnie du groupe', () => {
+    ouvrir();
+    const { compagnieDuGroupe } = g();
+    livrer(compagnieDuGroupe);
+    charger('a1', ...ballots(2));
+    expect(cargaisonDe(g(), compagnieDuGroupe)).toMatchObject({ enc: 2, vers: [FLORISSANT] });
   });
 
   it('les ballots d’un membre trop chargé passent à qui garde de la place', () => {

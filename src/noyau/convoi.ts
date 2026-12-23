@@ -14,7 +14,7 @@ import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import { refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { bulkCarriers, landBulkCarriers, partyLandPossessions } from './carriers';
-import { membresDebout, vueDeLaCompagnie } from './compagnies';
+import { membresDebout, porteurDeLaCompagnie, vueDeLaCompagnie } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -35,7 +35,7 @@ export function livraisonDe(quand: ConditionCondCtx | undefined): Livraison | un
 
 /** Les livraisons en cours de la compagnie `id`. PUR. */
 export const livraisonsDe = (s: Jeu, id: IdDeCompagnie): Livraison[] =>
-  objectifsEnCours(s, { compagnie: id }).flatMap(({ objectif }) => livraisonDe(objectif.quand) ?? []);
+  objectifsEnCours(s, porteurDeLaCompagnie(s, id)).flatMap(({ objectif }) => livraisonDe(objectif.quand) ?? []);
 
 /** Les objets de `h` que demandent les `livraisons`. */
 export const ballotsDe = (h: Combatant, livraisons: readonly Livraison[]): ItemInstance[] =>
