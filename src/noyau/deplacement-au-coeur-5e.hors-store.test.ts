@@ -207,13 +207,15 @@ describe('La Course montée (CRB 036 l.239 ; LDB 15 l.41)', () => {
     expect(movementRemaining(c.b(), c.ici('h'), 2, c.cat)).toBe(total - 4);
   });
 
-  it('au 4e en selle et au 5e à pied, la Course prend l’Action et ne verse rien', () => {
-    for (const c of [enSelle('4e'), champ('5e', [C('heros', 'h', 5), C('ennemi', 'e', 58)])]) {
-      expect(courir(c, 15)).not.toBeNull();
-      expect(c.b().acted).toBe(true);
-      expect(c.b().reserveDeMouvement).toBeFalsy();
-      expect(refusDeCourse(c.banc.getState().scene, c.b(), c.ici('h'), c.cat)).toEqual({ motif: 'actionSpent' });
-    }
+  it.each([
+    ['au 4e en selle', () => enSelle('4e')],
+    ['au 5e à pied', () => champ('5e', [C('heros', 'h', 5), C('ennemi', 'e', 58)])],
+  ] as const)('%s, la Course prend l’Action et ne verse rien', (_, ouvrir) => {
+    const c = ouvrir();
+    expect(courir(c, 15)).not.toBeNull();
+    expect(c.b().acted).toBe(true);
+    expect(c.b().reserveDeMouvement).toBeFalsy();
+    expect(refusDeCourse(c.banc.getState().scene, c.b(), c.ici('h'), c.cat)).toEqual({ motif: 'actionSpent' });
   });
 
   it('la réserve est au corps qui a couru, et s’éteint au tour suivant', () => {

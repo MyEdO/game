@@ -25,7 +25,7 @@ const carriereAChoix = { op: 'grantCareerSkill', skill: { id: 'art', choix: true
 
 describe('familles mécaniques — régime des champs à choix, portée à la racine du porteur', () => {
   it('les champs à choix sont DÉRIVÉS des déclarations d’op', () => {
-    expect([...CHAMPS_A_CHOIX].sort()).toEqual(['grantCareerSkill.skill', 'grantCareerTalent.talent', 'grantTalent.talent']);
+    expect([...CHAMPS_A_CHOIX].sort()).toEqual(['competenceDeBase.skill', 'grantCareerSkill.skill', 'grantCareerTalent.talent', 'grantTalent.talent']);
   });
 
   it('`grantCareerSkill` à `choix` : REFUSÉ par la famille fermée, ADMIS à la racine de `talents.passive`', () => {
