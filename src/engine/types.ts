@@ -24,6 +24,7 @@ import type { StagePosting } from './activities';
 import type { RegimeDeBord } from './disease';
 import type { ActionId, NightStakeId } from '../data/index';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
+import type { MenaceId } from './menace';
 import type { Coeur } from './modeleDeProgression';
 import { POLITIQUES_DU_COEUR, type PolitiqueDuCoeur } from './politiqueDuCoeur';
 import type { Elan } from './elan';
@@ -2189,8 +2190,9 @@ export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux
  *  aventures, où aucun jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). `sort` : le sort dont c'est
- *  le Test de lancement. */
-export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string; sort?: string }
+ *  le Test de lancement. `menace`, `vsGroups` : la menace résistée, les Groupes de l'interlocuteur. `parLArme` : l'arme du
+ *  jet l'inverse (`inversionsDeLArme`). */
+export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string; sort?: string; menace?: MenaceId; vsGroups?: readonly string[]; parLArme?: boolean }
 
 /** Polarité d'une source d'Avantage de Test : Avantage ou Désavantage. CRB 024 l.50-54 */
 export type SensDuJeton = 'avantage' | 'desavantage';

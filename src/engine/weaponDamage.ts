@@ -158,6 +158,8 @@ export interface WeaponContext {
   defautsIgnores?: readonly string[];
   /** Les Qualités que l'arme gagne sur ce coup (`confereDesQualites`). EER 010 l.539 ; DPG 21 l.91 */
   qualitesConferees?: readonly QualityRef[];
+  /** Les passifs que l'arme reçoit (`armureIgnoreeEnPlus`). DPG 21 l.91 */
+  passifsConferes?: readonly OpPassive[];
 }
 
 /** AA 10 l.148 ; ZI 13 l.193 */
@@ -209,10 +211,11 @@ export function effectiveWeapon(arme: Weapon, ctx: WeaponContext | undefined, ca
   const employee = armeEmployee(arme, ctx, cat);
   const improvisee = !!ctx?.atoutsDesImprovisees?.length && (employee.improvisee || !!entreeDe('trappings', arme.trappingId, cat)?.improvised);
   const gagnees = [...(ctx?.qualitesConferees ?? []), ...(improvisee ? ctx.atoutsDesImprovisees!.map((id) => ({ id })) : [])];
-  return armeSousLaConsequence(employee.arme, {
+  const w = armeSousLaConsequence(employee.arme, {
     ...(gagnees.length ? { qualites: gagnees } : {}),
     ...(ctx?.defautsIgnores?.length ? { removeQualities: [...ctx.defautsIgnores] } : {}),
   });
+  return ctx?.passifsConferes?.length ? { ...w, passive: [...(w.passive ?? []), ...ctx.passifsConferes] } : w;
 }
 
 function armeEmployee(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue): { arme: Weapon; improvisee: boolean } {

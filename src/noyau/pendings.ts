@@ -271,6 +271,8 @@ export interface PendingTest extends CibleMesuree {
   contexte?: ContexteDeTest;
   /** Menace à laquelle le Test résiste (`FlowTest.menace`). CRB 021 l.105 */
   menace?: MenaceId;
+  /** Groupes de l'interlocuteur (`FlowTest.vsGroups`). DPG 34 l.249 */
+  vsGroups?: readonly string[];
   /** Jet de la table Capricieux tiré par l'interlocuteur (MSRC 15 l.149-159), UNE fois par Test, seedé —
    *  porté pour l'affichage (la table est celle de la créature, pas un mod de l'acteur). */
   capriciousRoll?: number;

@@ -1,6 +1,7 @@
 /** Les auras des runes naines de protection et du Talent Feu de la forge, sur la donnée du catalogue, projetées par le noyau.
  *  DPG 33 l.19 ; DPG 34 l.263-361 ; DPG 21 l.91 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
@@ -10,6 +11,7 @@ import { hasQuality } from '../engine/qualities/dispatch';
 import { combatTestPenalty } from '../engine/conditions';
 import { testValue, type SujetContextualise } from '../engine/skills';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { woundsFromHit } from '../engine/woundsCalc';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
 import { emitCombatEvent } from './combatEvents';
@@ -136,5 +138,20 @@ describe('Feu de la forge (DPG 21 l.91)', () => {
       return c.map((x, i) => hasQuality(firedWeapon(() => undefined, banc.getState().scene, x, c[i === 4 ? 0 : 4], x.weapons[0].uid, c, undefined, undefined, cat), 'perforante', cat));
     };
     expect([perforantes(true), perforantes(false), perforantes(true, [])]).toEqual([[true, true, false, false, false], [false, false, false, false, false], [false, false, false, false, false]]);
+  });
+  it.each([['4e', ['justaucorps-de-cuir', 'plastron'], [3, 3]], ['5e', ['plastron-de-cuir'], [2, 1]], ['5e', ['plastron'], [2, 2]]] as const)('cœur %s, %o : l’arme déjà Perforante ignore 1 PA non métallique de plus', (coeur, pieces, comptes) => {
+    const sousCoeur = catalogueAvec({}, { regles: {}, coeur });
+    const armureComptee = (talents: Combatant['talents']) => {
+      const epee: ItemInstance = { ...itemFromTrappingById('epee', idsDeTest)!, uid: 'epee', qualities: [{ id: 'perforante' }] };
+      const porteur = corps('porteur', 0, 'nain', { talents, items: [epee], loadouts: [{ id: 'main', main: 'epee' }] as Combatant['loadouts'], activeLoadoutId: 'main', skills: [{ id: 'corps-a-corps', spec: 'base', advances: 5 }] as Combatant['skills'] });
+      const e = adverse('e', 1, 'humain', { items: pieces.map((piece) => ({ ...itemFromTrappingById(piece, idsDeTest)!, uid: piece, qualities: [], pa: 4, equipped: true })) });
+      const banc = auCombat([porteur, e]);
+      const [a, b] = lus(banc);
+      a.engagedWith = ['e']; b.engagedWith = ['porteur'];
+      banc.setState({ battle: { ...banc.getState().battle! } });
+      const arme = firedWeapon(() => undefined, banc.getState().scene, a, b, 'epee', [a, b], undefined, undefined, sousCoeur);
+      return 27 - woundsFromHit(arme, b, 'corps', 30, 0, 1, a, sousCoeur); // 30 de Dégâts, Bonus d’Endurance 3
+    };
+    expect([armureComptee([]), armureComptee([{ talentId: 'feu-de-la-forge', times: 1 }])]).toEqual(comptes);
   });
 });

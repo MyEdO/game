@@ -10,7 +10,7 @@
  */
 import { partieDuBrasInutilisable } from '../bras';
 import { brasDeLaMain, type HitLocation } from '../localisations';
-import type { Combatant, ItemInstance, Weapon, QualityInstance, ArmourBypass, LigneDeDR } from '../types';
+import type { Combatant, ItemInstance, Weapon, QualityInstance, ArmourBypass, LigneDeDR, LigneDeSource } from '../types';
 import type { DefenseMode } from '../combat';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
@@ -92,6 +92,12 @@ export function weaponPassiveOps(w: QualityCarrier | undefined, cat: Catalogue =
 export const qualitesGagnees = (w: QualityCarrier & Pick<Weapon, 'type'>, recus: readonly { op: OpPassive }[], coup: CoupPorte, cat: Catalogue): QualityRef[] =>
   [...weaponPassiveOps(w, cat, coup), ...recus.map(({ op }) => op).filter((op) => joueSurLeCoup(op, coup, cat))]
     .flatMap((op) => (op.op === 'confereDesQualites' && (op.genre ?? w.type) === w.type ? op.qualites : []));
+
+/** Les PA que l'arme `w` ignore en plus quand elle a déjà les Qualités que les passifs `recus` lui donnent sur ce coup.
+ *  DPG 21 l.91 */
+export const armureIgnoreeEnPlus = (w: QualityCarrier & Pick<Weapon, 'type'>, recus: readonly { op: OpPassive }[], coup: CoupPorte, cat: Catalogue): OpPassive[] =>
+  recus.flatMap(({ op }) => (op.op === 'confereDesQualites' && op.armureSiDeja !== undefined && (op.genre ?? w.type) === w.type && joueSurLeCoup(op, coup, cat)
+    && op.qualites.every((q) => hasQuality(w, q.id, cat)) ? [{ op: 'armourPierce', amount: 0, bypass: op.armureSiDeja }] : []));
 
 /** Aucun coup n'est porté : aucun passif qui vise une cible ne joue. */
 const HORS_DU_COUP: CoupPorte = { attaquant: undefined, cible: null };
@@ -274,6 +280,13 @@ function rollModSum(w: QualityCarrier | undefined, phase: RollPhase, cat: Catalo
   let n = 0;
   for (const op of weaponPassiveOps(w, cat)) if (op.op === 'weaponRollMod' && op.phase === phase) n += (kind === 'drMod' ? op.drMod : op.flatMod) ?? 0;
   return n;
+}
+
+/** Les sources d'Avantage des passifs qui inversent le jet de `phase` de l'arme `w` sur le coup `coup`, une par Qualité.
+ *  ADE II 04 l.248 ; DPG 34 l.103 ; LSS 05 l.61 ; LSS 10 l.55 ; LSS 25 l.37 */
+export function inversionsDeLArme(w: QualityCarrier | undefined, phase: RollPhase, coup: CoupPorte, cat: Catalogue): LigneDeSource[] {
+  return resolveQualities(w, cat).filter((r) => r.passive.some((op) => op.op === 'weaponRollMod' && !!op.inversion && op.phase === phase && joueSurLeCoup(op, coup, cat)))
+    .map((r) => ({ label: r.def.key, famille: 'jet', ref: { category: 'qualities', id: r.id }, sens: 'avantage', cause: `qualities/${r.id}` }));
 }
 
 /** Ajustement de DR de la PARADE (Test opposé) : passifs de parade de l'arme du défenseur (Déséquilibrée −1) et de

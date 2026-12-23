@@ -174,14 +174,17 @@ export function refusSansJet<R>(ligne: { result?: object | null; refus?: R }): R
 export type CeQueTeste = TestDesigne | { readonly puissance: true; readonly skill?: undefined; readonly characteristic?: undefined };
 
 /** Un jet de Test (#4848) : qui le jette (`null` : un porteur sans fiche), ce qu'il teste, son contexte et, sous le
- *  contexte `psych`, le Trait Psychologique résisté, et la menace à laquelle il résiste. LDB 09 l.126 ; CRB 028 l.220 ;
- *  CRB 021 l.105 */
-export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly contexte?: ContexteDeTest; readonly psych?: string; readonly menace?: MenaceId }
+ *  contexte `psych`, le Trait Psychologique résisté, la menace à laquelle il résiste, et les Groupes de l'interlocuteur qu'il
+ *  vise. LDB 09 l.126 ; CRB 028 l.220 ; CRB 021 l.105 ; DPG 34 l.249 */
+export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly contexte?: ContexteDeTest; readonly psych?: string; readonly menace?: MenaceId; readonly vsGroups?: readonly string[] }
 
-/** Le contexte, le Trait Psychologique résisté et la menace que porte `p` (étape, rangée, Test de donnée, pending), pour
+/** Ce qu'un jet de Test est de plus que son porteur et ce qu'il teste. */
+export type ContexteDuJet = Omit<JetDeTest, 'porteur' | 'teste'>;
+
+/** Le contexte, le Trait Psychologique résisté, la menace et les Groupes visés que porte `p` (étape, rangée, Test de donnée, pending), pour
  *  son jet. */
-export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'menace'>): Pick<JetDeTest, 'contexte' | 'psych' | 'menace'> {
-  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.menace ? { menace: p.menace } : {}) };
+export function contexteDuJet(p: ContexteDuJet): ContexteDuJet {
+  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.vsGroups?.length ? { vsGroups: p.vsGroups } : {}) };
 }
 
 /** Comment l'issue d'un jet est née : relancée (Chance, Pacte), ou forcée (Résilience, Résistance). */

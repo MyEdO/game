@@ -63,8 +63,6 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansModificateurDePorteeAuContact: z.boolean().optional(),
   /** Portée par une arme, ce qu'elle inflige ; par une armure, ce qui frappe où elle est portée. CRB 086 l.304 ; ADE II 04 l.364 */
   critiqueAuPlusBas: z.boolean().optional(),
-  /** ADE II 04 l.248 */
-  critiqueInversible: z.boolean().optional(),
   /** ADE II 04 l.287 */
   volee: voleeSchema.optional(),
   /** ADE II 04 l.269 */
@@ -160,7 +158,6 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   canFireWhileEngaged: { label: 'Tir au contact' },
   sansModificateurDePorteeAuContact: { label: 'Sans modificateur de portée au contact', hint: 'Au contact de la cible, le tir n’emploie pas le modificateur de sa bande de portée' },
   critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme, ou subie où l’armure est portée, se tire deux fois, le résultat le plus bas gardé' },
-  critiqueInversible: { label: 'Critique inversible', hint: 'Le porteur peut inverser les chiffres du jet de Blessure critique et garder l’un des deux résultats' },
   volee: { label: 'Volée', hint: 'Le projectile tiré se divise en vol ; chacun a son jet d’attaque et de dégâts' },
   echelonAuDessus: { label: 'Un Échelon de Statut au-dessus', hint: 'Aux Tests de ces Compétences, l’interlocuteur traite le porteur comme s’il était d’un Échelon au-dessus du sien' },
   magazine: { label: 'Chargeur' },

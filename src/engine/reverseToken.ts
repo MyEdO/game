@@ -22,7 +22,7 @@
  * succès ») et annoncée est celle de la RANGÉE du flux (`EvaluationDeRangee` : ré-opposition, +DR), la
  * même que celle qu'elle écrit.
  */
-import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, JetonDInversion, ReverseQuery, SensDuJeton } from './types';
+import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, JetonDInversion, LigneDeSource, ReverseQuery, SensDuJeton } from './types';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import { bumpSL, evaluateTest, moduleParLeSolde, reverseRoll, type Cible, type TestResult } from './tests';
 import { getTestPolicy, type TestPolicy } from './testPolicy';
@@ -35,6 +35,9 @@ import type { Applique } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, regleDElanJoue } from './elan';
 import { weaponSkillId } from './combat';
+import { groupMatch } from './groups';
+import { passiveMods, passivePartLine } from './trauma';
+import type { PassiveMod } from './ops';
 import { desavantagesDePrivation } from './passifsDePrivation';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetsAgissants } from './suspension';
@@ -78,10 +81,31 @@ function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: 
   if (tok.movementOnly && !isMovementSkill(q.skill?.id, cat)) return false;
   if (tok.activite != null && tok.activite !== q.activite) return false;
   if (tok.sort != null && tok.sort !== q.sort) return false;
-  if (tok.contexte != null && !contexteCouvre(tok.contexte, q.contexte)) return false;
-  if (tok.characteristic != null && tok.characteristic !== caracDuTest(c, q, cat)) return false;
-  if (tok.skill == null) return true;
-  return refCouvre(tok.skill, q.skill ?? {});
+  return sujetCouvert(c, tok, q, cat);
+}
+
+/** Le contexte, la Caractéristique et la Compétence d'une source d'inversion couvrent-ils le Test `q` de `c` ? */
+function sujetCouvert(c: Combatant, vise: Pick<JetonDInversion, 'contexte' | 'characteristic' | 'skill'>, q: ReverseQuery, cat: Catalogue): boolean {
+  if (vise.contexte != null && !contexteCouvre(vise.contexte, q.contexte)) return false;
+  if (vise.characteristic != null && vise.characteristic !== caracDuTest(c, q, cat)) return false;
+  return vise.skill == null || refCouvre(vise.skill, q.skill ?? {});
+}
+
+/** Les passifs de `c` qui inversent son Test `q` (`InversionPassive`), sources d'Avantage au nom de ce qui les octroie.
+ *  LDB 12 l.42 ; CRB 024 l.50-54 ; DPG 34 l.249, l.337, l.361 ; DPG 21 l.145 */
+export function inversionsPassives(c: Combatant, q: ReverseQuery, cat: Catalogue): LigneDeSource[] {
+  return passiveMods(c, cat).flatMap((m) => {
+    const { op } = m;
+    if (op.op !== 'grantReverseToken' || op.incantationAdverse || (op.menace && op.menace !== q.menace)) return [];
+    if (op.groupes && !op.groupes.some((g) => groupMatch(g, q.vsGroups ?? [], cat))) return [];
+    return sujetCouvert(c, op, q, cat) ? [sourceDuPassif(m, 'avantage', cat)] : [];
+  });
+}
+
+/** La source d'Avantage ou de Désavantage que fait le passif `m`, au nom de ce qui l'octroie. */
+export function sourceDuPassif(m: PassiveMod, sens: SensDuJeton, cat: Catalogue): LigneDeSource {
+  const { label, ref } = passivePartLine(m, 0, cat);
+  return { label, famille: 'jet', ref, sens, cause: ref ? `${ref.category}/${ref.id}` : label };
 }
 
 /** Rang d'un jeton : l'illimité d'abord (rien ne se brûle), puis contexte, Compétence, Spécialisation. */
@@ -133,12 +157,14 @@ function voieTalent(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, e
 }
 
 /** Le Test naturel que l'inversion pose et sa voie, `null` si aucune n'est offerte. Le jeton est LIBRE
- *  (LDB 23 l.209/218 « vous pouvez inverser un Test », sans condition). */
-function inversion(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee, policy: TestPolicy | undefined, cat: Catalogue): { tr: TestResult; viaTalent: boolean } | null {
+ *  (LDB 23 l.209/218 « vous pouvez inverser un Test », sans condition) ; un passif du porteur ou de l'arme l'est aussi,
+ *  et ne se dépense pas (`gratuite`, comme le Talent). DPG 34 l.103, l.249 */
+function inversion(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee, policy: TestPolicy | undefined, cat: Catalogue): { tr: TestResult; gratuite: boolean } | null {
   const pol = policy ?? getTestPolicy(cat);
   const talent = voieTalent(c, q, roll, cible, evaluer, pol, cat);
-  if (talent) return { tr: talent, viaTalent: true };
-  return jetonApplicable(c, q, cat) ? { tr: naturel(reverseRoll(roll), cible, pol), viaTalent: false } : null;
+  if (talent) return { tr: talent, gratuite: true };
+  const gratuite = !!q.parLArme || inversionsPassives(c, q, cat).length > 0;
+  return gratuite || jetonApplicable(c, q, cat) ? { tr: naturel(reverseRoll(roll), cible, pol), gratuite } : null;
 }
 
 /** Issue de la RANGÉE inversée par la seule voie TALENT, `null` si elle n'est pas offerte : la rangée
@@ -161,14 +187,14 @@ export function reversePreview(c: Combatant, q: ReverseQuery, roll: number, cibl
   return inv ? issueDuDe(evaluer(inv.tr)) : null;
 }
 
-/** Applique RÉELLEMENT l'inversion (Talent d'abord — gratuit, illimité — puis jeton, consommé) : rend le
+/** Applique RÉELLEMENT l'inversion (Talent ou passif d'abord — gratuits, illimités — puis jeton, consommé) : rend le
  *  Test naturel que la rangée évalue, `null` si aucune voie n'est offerte (0 gaspillage). Le jeton permute
  *  TOUJOURS une fois offert (choix du joueur, #558) : l'issue peut rester ratée ou dégrader un succès. Ce que le retrait
  *  du jeton dit va dans `recueil`. */
 export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, recueil: Applique, evaluer: EvaluationDeRangee = TEST_NATUREL, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): TestResult | null {
   const inv = inversion(c, q, roll, cible, evaluer, policy, cat);
   if (!inv) return null;
-  if (!inv.viaTalent) consumeReverseToken(c, q, recueil, cat);
+  if (!inv.gratuite) consumeReverseToken(c, q, recueil, cat);
   return inv.tr;
 }
 

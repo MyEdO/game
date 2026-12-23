@@ -261,6 +261,8 @@ import {
   bouclierQuiCompte,
   estUnObjetMagique,
   qualitesGagnees,
+  armureIgnoreeEnPlus,
+  inversionsDeLArme,
   qualiteACapacite,
   resolveQualities,
   severiteDesCritiquesDe,
@@ -600,15 +602,15 @@ import { consumeActiveFlag, hasActiveFlag } from '../engine/activeFlags';
 import { capacitesDeLArmureA } from '../engine/pieceDArmure';
 
 /** La garde de la sévérité d'une Blessure critique que `c` inflige avec `arme` : au choix du porteur (`lanceDeuxFois`
- *  `critique`), au choix entre le jet et ses chiffres inversés (capacité `critiqueInversible`), imposée au plus bas
+ *  `critique`), au choix entre le jet et ses chiffres inversés (`inversionsDeLArme`), imposée au plus bas
  *  (capacité `critiqueAuPlusBas` de l'arme, ou d'une pièce que `cible` porte à `lieu`), un seul jet sans aucune ou quand
  *  un choix et le plus bas s'annulent (valeur maison, #6968). Point de fusion unique. LDB 41 l.170 ; AA 13 l.57 ;
- *  CRB 086 l.304 ; CRB 024 l.54 ; ADE II 04 l.248, l.364 */
+ *  CRB 086 l.304 ; CRB 024 l.54 ; ADE II 04 l.248, l.364 ; DPG 34 l.103 ; LSS 05 l.61 */
 function gardeDuCritique(
   c: Combatant | undefined | null, arme: Weapon | undefined, cible: Combatant, lieu: HitLocation, cat: Catalogue,
 ): DeviationCtx['critTwice'] {
   if (!c) return undefined;
-  const auChoix = lanceDeuxFois(c, 'critique', cat) ? 'auChoix' : qualiteACapacite(arme, 'critiqueInversible', cat) ? 'inversible' : undefined;
+  const auChoix = lanceDeuxFois(c, 'critique', cat) ? 'auChoix' : inversionsDeLArme(arme, 'critique', { attaquant: c, cible }, cat).length ? 'inversible' : undefined;
   const auPlusBas = qualiteACapacite(arme, 'critiqueAuPlusBas', cat) !== undefined
     || capacitesDeLArmureA(cible, lieu, cat).some((caps) => caps.critiqueAuPlusBas);
   if (auPlusBas) return auChoix ? undefined : 'auPlusBas';
@@ -1212,8 +1214,11 @@ export function tireSansEquipe(scene: Scene | null, attacker: Combatant, w: Weap
 }
 
 /** Ce que le porteur `c` change à l'arme `w` qu'il emploie contre `cible`. CRB 021 l.302, l.640 ; EER 010 l.539 ; DPG 21 l.91 */
-const ceQueLePorteurChange = (c: Combatant, w: Weapon, cible: Combatant | undefined, cat: Catalogue): Pick<WeaponContext, 'atoutsDesImprovisees' | 'defautsIgnores' | 'qualitesConferees'> =>
-  ({ atoutsDesImprovisees: qualitesDesImprovisees(c, cat), defautsIgnores: defautsIgnoresDe(c, w, cat), qualitesConferees: qualitesGagnees(w, passiveMods(c, cat), { attaquant: c, cible: cible ?? null }, cat) });
+const ceQueLePorteurChange = (c: Combatant, w: Weapon, cible: Combatant | undefined, cat: Catalogue): Pick<WeaponContext, 'atoutsDesImprovisees' | 'defautsIgnores' | 'qualitesConferees' | 'passifsConferes'> => {
+  const recus = passiveMods(c, cat);
+  const coup = { attaquant: c, cible: cible ?? null };
+  return { atoutsDesImprovisees: qualitesDesImprovisees(c, cat), defautsIgnores: defautsIgnoresDe(c, w, cat), qualitesConferees: qualitesGagnees(w, recus, coup, cat), passifsConferes: armureIgnoreeEnPlus(w, recus, coup, cat) };
+};
 
 /** LDB 62 l.176 */
 export function weaponContextOf(attacker: Combatant, w: Weapon, target: Combatant | undefined = undefined, opts: { harpoonRopeCut?: boolean; sansEquipe?: boolean } | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): WeaponContext {

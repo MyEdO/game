@@ -121,6 +121,7 @@ export function bypassedAP(
   if (!bypass || totalAP <= 0) return 0;
   if (bypass === 'all') return totalAP;
   if (typeof bypass === 'number') return Math.min(totalAP, Math.max(0, bypass));
+  if (typeof bypass === 'object') return Math.min(totalAP, bypass.nonMetal, nonMetalTypedAPAt(target, loc, cat)); // DPG 21 l.91
   if (bypass === 'metal') return Math.min(totalAP, metalAPAt(target, loc, cat));
   if (bypass === 'nonMagic') return Math.max(0, totalAP - magicAPOf(target, attaque) - paDesPieces(target, loc, (i) => estUnObjetMagique(i, cat), cat) - paMagiquesDuCoup);
   // ADE II 04 l.139

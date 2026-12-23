@@ -1835,7 +1835,7 @@ export function openSkillTest(
       itemUid: def.itemUid, isDouble: false, roll: null, ...ISSUE_AVANT_LE_JET,
       support: def.support, easedBy,
       capriciousRoll, capriciousDR: capDR || undefined,
-      ...contexteDuJet({ contexte: contrepartie ?? spec.contexte, menace: spec.menace }),
+      ...contexteDuJet({ contexte: contrepartie ?? spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups }),
       ...structuredClone({ onSuccess, onFailure }), // #2097
       ...(opts?.noOwnTestFailed ? { noOwnTestFailed: true } : {}),
       ...(opts?.combatAdvantage ? { combatAdvantage: opts.combatAdvantage } : {}),

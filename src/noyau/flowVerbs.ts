@@ -64,7 +64,7 @@ export const FLOW_VERBS = {
   // aucun jet.
   soins:        { kind: 'mono', verbs: ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'annuler', 'valider'], jetOwner: { pending: 'pendingHeal', field: 'healerId' } },
   chirurgie:    { kind: 'mono', verbs: ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'], jetOwner: { pending: 'pendingSurgery', field: 'healerId' } },
-  corruption:   { kind: 'mono',  verbs: ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'valider'], jetOwner: { pending: 'pendingCorruption', field: 'heroId' } },
+  corruption:   { kind: 'mono',  verbs: ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'inverser', 'valider'], jetOwner: { pending: 'pendingCorruption', field: 'heroId' } },
   // Test générique : `actorId` est MUTABLE (réglage `test.participants` — le Test change de jeteur en place) ; la
   // possession se résout À LA LECTURE de l'état, donc sur le jeteur COURANT.
   test:         { kind: 'mono', verbs: ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'inverser', 'valider'], jetOwner: { pending: 'pendingTest', field: 'actorId' } },
@@ -77,7 +77,7 @@ export const FLOW_VERBS = {
   // jamais sur la fenêtre — une étape de GROUPE ('*') laissait sinon n'importe quel siège brûler la
   // ressource d'autrui. `valider` valide l'étape courante, quelle que soit son interaction.
   cascade:      { kind: 'multi', pidIsActor: false, verbs: ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'inverser', 'annuler', 'valider'] },
-  opposition:   { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'valider'] },
+  opposition:   { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'inverser', 'valider'] },
   // `pid` = id de ROUND (`ExtendedTestRound.id`), pas un combattant : même politique que `cascade`.
   testEtendu:   { kind: 'multi', pidIsActor: false, verbs: ['lancer', 'gagnerUnAvantage', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'annuler', 'valider'] },
   // LOT DE DÉS d'un étal (#1426) : des dés du MONDE, déjà tombés — le seul verbe est la POSE

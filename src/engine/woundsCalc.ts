@@ -62,7 +62,9 @@ export function woundsFromHit(
   // qualité, ex. Perforante) sur le reliquat AVANT le retrait plat (`armourReduction`) — jamais l'inverse.
   let ap = rawAP;
   if (location && weapon) {
-    for (const b of [weapon.bypass, ...qualityArmourBypasses(weapon, cat)]) ap = Math.max(0, ap - bypassedAP(target, location, b, ap, cat, weapon.type, paMagiquesDuCoup));
+    const ignorees = [weapon.bypass, ...qualityArmourBypasses(weapon, cat)];
+    const sansNonMetal = ignorees.includes('nonMetal');
+    for (const b of ignorees) if (!sansNonMetal || typeof b !== 'object') ap = Math.max(0, ap - bypassedAP(target, location, b, ap, cat, weapon.type, paMagiquesDuCoup));
   }
   if (weapon) ap = Math.max(0, ap - reductionDArmure(weapon, cat));
   const effAP = dommages.some((op) => op.armureDoublee) ? ap * 2 : ap; // LDB 62 l.327 ; CRB 086 l.304

@@ -44,7 +44,7 @@ import { skillBaseValue, testValue, type TestDesigne } from './skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDu } from './catalogueDu';
-import { entreeDe, entreeOfferteDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, entreeOfferteDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { ConsequenceDeManiement } from '../data/schemas/trappings.types';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -90,6 +90,7 @@ import {
   effetActif,
   type EtatTestCtx,
 } from './conditions';
+import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
 import { armeSousLaConsequence, effectiveWeaponDamage, effectiveWeapon } from './weaponDamage';
 import { appliquerAtoutOptionnel } from './atoutsOptionnels';
 import { maniementRetenu, opposeSansMainSecondaire, sansAugmentationDuGroupe, speDuGroupe, type ManiementRetenu } from './weaponGroup';
@@ -154,6 +155,7 @@ import {
   qualiteACapacite,
   estUnObjetMagique,
   type ObjetQuiProtege,
+  inversionsDeLArme,
 } from './qualities/dispatch';
 import { RULE_REF, RANGEES_DE_REGLE } from './ruleRefs';
 import { ligneDeRegle, ligneDeValeur, ligneParSeuil, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
@@ -867,7 +869,7 @@ export function frozenDifficulty(d: RollBreakdown | undefined): AttackCompositio
 
 /** Liste commune des modificateurs de cible en défense pour le pré-jet (`previewDefense`),
  *  le jet (`rollMeleeDefender`) et le détail résolu (`combineOpposed`).
- *  LDB 62 l.298-302 ; CRB 086 l.47 ; CRB 036 l.142, l.144 ; CRB 021 l.336 */
+ *  LDB 62 l.298-302 ; CRB 086 l.47 ; CRB 036 l.142, l.144 ; CRB 021 l.336 ; LSS 10 l.55 */
 export function defenseTargetMods(
   defender: Combatant,
   mode: DefenseMode,
@@ -877,11 +879,19 @@ export function defenseTargetMods(
   cat: Catalogue = catalogueDuProcessus(),
 ): ModificateursDuTest {
   const mods = defenseModifiers(defender, mode, defenseEnv, parryWeapon, cat);
+  if (mode === 'parade' && avantageParInversion(cat)) verser(mods, ...inversionsALaParade(parryWeapon, vsWeapon, cat));
   const rapide = mode === 'parade' ? rapideParryMod(vsWeapon, parryWeapon, cat) : 0;
   if (rapide) mods.mods.push({ label: 'Rapide', value: rapide, famille: 'jet', ref: RULE_REF.rapide });
   if (mode === 'parade' && vsWeapon && !defenseEnv?.sansAllonge && armePlusLongue(parryWeapon, vsWeapon)) verser(mods, ligneDeRegle('allonge-longueur-d-arme', 'parade-arme-plus-longue', undefined, cat));
   return mods;
 }
+
+/** Les inversions que l'arme `parryWeapon` donne à sa parade, contre une attaque de mêlée. LSS 10 l.55 */
+export const inversionsALaParade = (parryWeapon: Weapon | undefined, vsWeapon: Weapon | undefined, cat: Catalogue): LigneDeSource[] =>
+  (vsWeapon?.type === 'melee' ? inversionsDeLArme(parryWeapon, 'paradeDuDefenseur', { attaquant: undefined, cible: null }, cat) : []);
+
+/** Le cœur du catalogue inverse-t-il par l'Avantage, sans geste du joueur ? LDB 12 l.42 ; CRB 024 l.50-54 */
+export const avantageParInversion = (cat: Catalogue): boolean => POLITIQUES_DU_COEUR[coeurDeLaPartie(cat)].inversion === 'avantage';
 
 /** LDB 62 l.172 ; LDB 62 l.28, l.158 */
 export function weaponReachPenalty(attackerWeapon: Weapon, targetMelee: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
@@ -1012,6 +1022,7 @@ export function attackModifiers(
   // Le plus petit, mêlée ET tir (LDB 85 l.366). Une Nuée ignore TOUTES les règles de Taille (l.253).
   if (target && !attacker.swarm && !target.swarm && sizeGap(attacker.size, target.size, cat) < 0) verser(out, ligneDeRegle('taille-modificateurs-en-combat', 'plus-petit', undefined, cat));
   out.mods.push(...lignesDAttaqueDeLObjet(weapon, { attaquant: attacker, cible: target }, cat).map((l) => ({ ...l, famille: 'jet' as const })));
+  if (avantageParInversion(cat)) verser(out, ...inversionsDeLArme(weapon, 'attaque', { attaquant: attacker, cible: target }, cat));
   // Arme d'équipe en sous-effectif re-recevant un Défaut déjà porté (MDG 12 l.460), baké sur l'arme tirée
   // par `crewedFireWeapon` (≠ le −1 DR d'Imprécise, qui reste sur la qualité).
   if (weapon.crewedTohitPenalty) out.mods.push({ label: 'Sous-effectif (Défaut redoublé)', value: weapon.crewedTohitPenalty, famille: 'jet', ref: { category: 'qualities', id: 'arme-d-equipe' } });

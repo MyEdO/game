@@ -3970,9 +3970,15 @@
       "note": "ADE II 04 l.248"
     },
     "capabilities": {
-      "objetMagique": true,
-      "critiqueInversible": true
+      "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "critique",
+        "inversion": true
+      }
+    ],
     "artefacts": [
       "arme"
     ]
@@ -7937,6 +7943,25 @@
     "capabilities": {
       "objetMagique": true
     },
+    "specsSource": "ciblesPsy",
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "inversion": true,
+        "envers": {
+          "id": "$arg"
+        }
+      },
+      {
+        "op": "weaponRollMod",
+        "phase": "critique",
+        "inversion": true,
+        "envers": {
+          "id": "$arg"
+        }
+      }
+    ],
     "artefacts": [
       "rune-d-arme"
     ],
@@ -8792,6 +8817,12 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "grantReverseToken",
+        "incantationAdverse": "enVue"
+      }
+    ],
     "artefacts": [
       "talisman-runique"
     ],
@@ -8864,6 +8895,35 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "grantReverseToken",
+        "skill": {
+          "id": "charme"
+        },
+        "groupes": [
+          "nain"
+        ]
+      },
+      {
+        "op": "grantReverseToken",
+        "skill": {
+          "id": "intimidation"
+        },
+        "groupes": [
+          "nain"
+        ]
+      },
+      {
+        "op": "grantReverseToken",
+        "skill": {
+          "id": "commandement"
+        },
+        "groupes": [
+          "nain"
+        ]
+      }
+    ],
     "artefacts": [
       "talisman-runique"
     ],
@@ -9572,6 +9632,14 @@
             "envers": {
               "id": "demon"
             }
+          },
+          {
+            "op": "grantReverseToken",
+            "menace": "corruption"
+          },
+          {
+            "op": "grantReverseToken",
+            "menace": "mutation"
           }
         ]
       }
@@ -9612,6 +9680,25 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "onlyGroups": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "distance",
+            "amount": 1,
+            "unite": "desavantage"
+          }
+        ]
+      }
+    ],
     "artefacts": [
       "rune-de-protection"
     ],
@@ -9648,6 +9735,23 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "onlyGroups": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "grantReverseToken",
+            "incantationAdverse": "contreLePorteur"
+          }
+        ]
+      }
+    ],
     "artefacts": [
       "rune-de-protection"
     ],
@@ -9755,6 +9859,24 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "onlyGroups": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "grantReverseToken",
+            "characteristic": "force-mentale",
+            "contexte": "dissipation"
+          }
+        ]
+      }
+    ],
     "artefacts": [
       "rune-de-protection"
     ],
@@ -10346,6 +10468,24 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "inversion": true,
+        "envers": {
+          "id": "geants"
+        }
+      },
+      {
+        "op": "weaponRollMod",
+        "phase": "critique",
+        "inversion": true,
+        "envers": {
+          "id": "geants"
+        }
+      }
+    ],
     "artefacts": [
       "rune-d-arme"
     ],
@@ -10459,6 +10599,13 @@
       "objetMagique": true,
       "repetable": true
     },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "paradeDuDefenseur",
+        "inversion": true
+      }
+    ],
     "artefacts": [
       "rune-d-arme"
     ],
@@ -10492,6 +10639,24 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "inversion": true,
+        "envers": {
+          "id": "gobelins-et-snotlings"
+        }
+      },
+      {
+        "op": "weaponRollMod",
+        "phase": "critique",
+        "inversion": true,
+        "envers": {
+          "id": "gobelins-et-snotlings"
+        }
+      }
+    ],
     "artefacts": [
       "rune-d-arme"
     ],

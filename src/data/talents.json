@@ -12261,7 +12261,10 @@
                 "id": "perforante"
               }
             ],
-            "genre": "melee"
+            "genre": "melee",
+            "armureSiDeja": {
+              "nonMetal": 1
+            }
           }
         ]
       }
@@ -12306,6 +12309,17 @@
       "page": 82,
       "note": "DPG 21 l.139"
     },
+    "passive": [
+      {
+        "op": "grantReverseToken",
+        "menace": "magie"
+      },
+      {
+        "op": "grantReverseToken",
+        "characteristic": "force-mentale",
+        "contexte": "dissipation"
+      }
+    ],
     "races": [
       "nain"
     ]
