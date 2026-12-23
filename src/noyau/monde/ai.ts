@@ -697,6 +697,8 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const frenzied = isFrenzied(enemy);
   // Au contact et frappable de là : la porte du geste du joueur (`refusDAttaque`), la Frénésie imposant sa cible.
   const frappableAuContact = (h: Combatant) => inMelee(h) && (frenzied || cibleDeMeleeOuverte(enemy, h, input.combatants ?? input.heroes, input.catalogue));
+  // LDB 62 l.258 ; CRB 086 l.238
+  const meleeLibreContre = (t: Combatant): boolean => enemy.weapons.some((w) => w.type === 'melee' && !input.attaqueRefusee?.(w, t));
   // LdV vers un point (centre de ZdE) — réutilisé par le gate `canCast` et l'énumération de zone.
   const losAt = (pt: Pt): boolean => los.clear(pos, pt);
   // Peut-il LANCER un sort offensif ce tour ? (mono-cible en portée+LdV, OU ZdE couvrant ≥2 héros.) Gate
@@ -820,13 +822,15 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // ANTI-IMMOBILISME (combat ENGAGÉ, fidélité LDB 13 l.114) : si la perception ne montre AUCUNE cible
   // (lumière/Ligne de Vue) mais que des adversaires EXISTENT, l'ennemi avance d'un cran vers le plus
   // proche NON perçu — il ne tire/lance PAS dessus (pas de vue), il se RAPPROCHE seulement (mouvement
-  // seul), au lieu de passer son tour planté. Pur : aucune cible non perçue n'est jamais visée.
+  // seul), au lieu de passer son tour planté. Au contact, il le frappe à l'aveugle (LDB 14 l.79 ; CRB 024 l.31).
   // EXCEPTION (AA 10 l.138) : une pièce de siège peut n'avoir QUE la STRUCTURE en vue (défenseurs cachés
   // derrière le parapet) — elle a alors un vrai coup jouable (brécher la porte, ou recharger pour la brécher),
   // on ne la fait pas errer.
   // Un assaillant sans route vers aucun adversaire marche sur la structure la plus proche qu'il abîme en mêlée.
   if (heroes.length === 0 && shootableStructures.length === 0
       && !attaquesDeStructure.some(({ attaque, poussee }) => attaque || poussee)) {
+    const auContact = !priereImposee && !input.sansAction && adversaires.find((h) => h.pos && frappableAuContact(h) && meleeLibreContre(h));
+    if (auContact) return forced({ kind: 'melee', targetId: auContact.id });
     // Le plus proche par la distance à fermer ; sans route vers aucun, rien à approcher.
     const lePlusProche = (cibles: readonly Combatant[]) => {
       let closest: { c: Combatant; mesure: (k: string) => number | undefined; reste: number } | null = null;
@@ -840,7 +844,9 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     const closest = lePlusProche(adversaires) ?? lePlusProche(attaquesDeStructure.flatMap(({ cible, approche }) => (approche ? [cible] : [])));
     if (!closest) return forced({ kind: 'fin' });
     const { c, mesure, reste } = closest;
-    const meilleur = pasVers(c, mesure).reduce<{ action: EnemyAction; reste: number } | null>((m, p) => (p.reste < (m?.reste ?? reste) ? p : m), null);
+    // Un tireur sans vue quitte sa case même sans en trouver une plus proche : la vue s'ouvre ailleurs.
+    const seuil = isShooterOrCaster ? Infinity : reste;
+    const meilleur = pasVers(c, mesure).reduce<{ action: EnemyAction; reste: number } | null>((m, p) => (p.reste < (m?.reste ?? seuil) ? p : m), null);
     return forced(meilleur?.action ?? { kind: 'fin' });
   }
 
@@ -1203,8 +1209,6 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // Une cible est ATTAQUABLE ce tour (mêlée au contact, tir, ou sort offensif en portée) → on ne s'en
   // APPROCHE pas (on la frappe sur place) — c'est ce qui fait kiter un tireur/lanceur (il n'avance que vers
   // l'inatteignable).
-  // LDB 62 l.258 ; CRB 086 l.238
-  const meleeLibreContre = (t: Combatant): boolean => enemy.weapons.some((w) => w.type === 'melee' && !input.attaqueRefusee?.(w, t));
   const attackableNow = (t: Combatant): boolean =>
     (hasMeleeWeapon && !!meleeWeapon && frappableAuContact(t) && meleeLibreContre(t))
     || (canShoot && shootPool.includes(t))

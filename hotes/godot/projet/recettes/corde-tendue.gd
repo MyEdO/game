@@ -87,11 +87,11 @@ func _tendue(ligne: Combattant, lanceur: Combattant, cas: String) -> void:
 	var boucle := vehicule.scene.find_child(CordeTendue.NOEUD_DE_LA_BOUCLE, true, false) as MeshInstance3D
 	if corde.material_override != boucle.get_active_material(0):
 		_fautes.append("%s : la corde n'a pas la matière de la boucle" % cas)
-	var tube := corde.global_transform * corde.mesh.get_aabb()
-	var mains := lanceur.mains_vers(corde.global_position, METRES_PAR_CASE)
-	for bout: Vector3 in [corde.global_position, mains]:
-		if not tube.grow(TOLERANCE).has_point(bout):
-			_fautes.append("%s : le tube %s ne passe pas par %s" % [cas, tube, bout])
+	var depart := corde.to_global(CordeTendue.A_LA_BOUCLE)
+	var bout := corde.to_global(CordeTendue.AUX_MAINS)
+	var mains := lanceur.mains_vers(depart, METRES_PAR_CASE)
+	if bout.distance_to(mains) > TOLERANCE:
+		_fautes.append("%s : la corde finit en %s, attendu aux mains %s" % [cas, bout, mains])
 	var boite := vehicule.global_transform * (MontageDeVehicule.boite(boucle, vehicule) as AABB)
-	if not boite.grow(TOLERANCE).has_point(corde.global_position):
-		_fautes.append("%s : la corde part de %s, hors de la boucle %s" % [cas, corde.global_position, boite])
+	if not boite.grow(TOLERANCE).has_point(depart):
+		_fautes.append("%s : la corde part de %s, hors de la boucle %s" % [cas, depart, boite])

@@ -2121,6 +2121,9 @@ export function createCombatSlice(get: Get, set: Set) {
         mountUp(enemies[i], mount, []); // partage la position/empreinte de la monture (LDB 14 l.179)
         harnacher(enemies[i], mount);
       });
+      // Formation runtime des servants d'un poste TERRESTRE crewé (#210 résidu) : un servant sans position
+      // PROPRE authorée (pos == celle de la coque) est réparti en anneau autour de l'empreinte.
+      autoFormCrews([...heroes, ...adverses, ...enemies], scene, (hull) => byEntity.get(hull.id)?.facing);
       const zones = sceneZonesToBattle(scene.effectZones, scene.dimensions);
       separerLesCorps(scene, zones, [...heroes, ...adverses], enemies, cat);
       const sortieDePoursuite = opts?.poursuite && entrerParLaPoursuite(heroes, enemies, opts.poursuite, sortieALEntree, cat);
@@ -2184,10 +2187,6 @@ export function createCombatSlice(get: Get, set: Set) {
       // Postes d'artillerie (MDG 12-13) : sert chaque poste de coque à son chef de pièce (mannedPoste +
       // octroi du canon dérivé). Après le spawn, sur TOUS les combattants (héros/allié/ennemi indifférent).
       applyShipPostes(all, get().catalogue);
-      // Formation runtime des servants d'un poste TERRESTRE crewé (#210 résidu) : un servant sans position
-      // PROPRE authorée (pos == celle de la coque) est réparti en anneau autour de l'empreinte — AVANT le
-      // stampage de hauteur ci-dessous, pour que sa `pos.h` finale soit celle de sa case de formation.
-      autoFormCrews(all, scene, (hull) => byEntity.get(hull.id)?.facing);
       // Hauteur métrique au SPAWN : stampe `pos.h` (relief de la scène) sur TOUS les combattants posés —
       // héros, ennemis, structures et montures — pour que la distance verticale et le −10 « en contrebas »
       // partent justes (RAFRAÎCHIE ensuite à chaque déplacement via `placeCombatant`).

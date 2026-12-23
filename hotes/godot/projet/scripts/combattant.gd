@@ -208,11 +208,9 @@ func tenir_la_ligne(lanceur: Combattant, metres_par_case: float) -> void:
 		tourner_vers(lanceur._montage, global_position)
 
 
-## Où ses mains tiennent une ligne qui vient de `cible` : à la hauteur d'un coup (`MiseEnPage.point_du_coup`), devant lui
-## vers elle.
+## Où ses mains tiennent une ligne qui vient de `cible` (`MiseEnPage.mains_tendues`).
 func mains_vers(cible: Vector3, metres_par_case: float) -> Vector3:
-	var devant := (cible - global_position) * Vector3(1, 0, 1)
-	return MiseEnPage.point_du_coup(global_position, metres_par_case) + devant.normalized() * MiseEnPage.hauteur_au_plateau(CordeTendue.DEVANT_LES_MAINS_M, metres_par_case)
+	return to_global(MiseEnPage.mains_tendues(to_local(cible), metres_par_case))
 
 
 ## Au bout du glissement `glissement`, s'il le suit encore : à la dernière place où sa coque le porte, prise au porteur
