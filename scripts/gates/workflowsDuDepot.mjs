@@ -17,6 +17,10 @@ import { listerDossier } from '../guards/lib/lister.mjs'
  *  par `contextesRequis`), et `coursesCi` le consulte par défaut. */
 export const PORTE = 'ci.yml'
 
+/** Le workflow qui joue la suite sur la tête d'une PR hors brouillon (#5041), sous les noms de check que le
+ *  ruleset exige du job `suite` de PORTE : `coursesCi` le consulte avec elle pour juger un commit. */
+export const SUITE = 'suite.yml'
+
 /** Le seul signaleur : un workflow se nomme lui-même en appelant CE script, jamais par un
  *  `gh issue create` écrit en ligne dans un YAML. */
 export const SIGNALEUR = 'scripts/ops/signaler-rouge.mjs'
@@ -24,7 +28,7 @@ export const SIGNALEUR = 'scripts/ops/signaler-rouge.mjs'
 /** Ce que chaque état MESURE sur le YAML. Un état sans mesure n'existe pas. */
 export const ETATS = Object.freeze({
   porte:
-    'le workflow EST la porte : le ruleset `main` exige ses jobs sur chaque commit de la file de fusion, ' +
+    'le workflow EST la porte (PORTE, ou SUITE sur la tête d’une PR) : le ruleset `main` exige ses jobs, ' +
     'et l’étape `file` du train (scripts/ops/etapesDuTrain.mjs) nomme sa course rouge (`coursesCi`, dont le défaut est PORTE)',
   autosignale:
     `le workflow se nomme lui-même en rougissant : un step qui joue MÊME sur rouge (\`if\` portant ` +
@@ -46,6 +50,12 @@ export const WORKFLOWS = Object.freeze({
       'le ruleset `main` (scripts/ops/ruleset-main.mjs) fait de ses jobs les checks requis de la file de fusion, ' +
       'joués sur `merge_group` ; l’étape `file` du train lit ses courses par `coursesCi` ' +
       '(scripts/guards/lib/coursesCi.mjs), dont le workflow par défaut EST PORTE',
+  },
+  'suite.yml': {
+    etat: 'porte',
+    raison:
+      'ses checks portent les noms que le ruleset `main` exige du job `suite` de `ci.yml` : rouges ou absents sur la tête ' +
+      'd’une PR, ils l’empêchent d’entrer en file ; `coursesCi` lit ses courses avec celles de PORTE',
   },
   'reprise-file.yml': {
     etat: 'autosignale',
@@ -365,8 +375,8 @@ function joueSurRouge(si) {
 export function mesurerEtat(fichier, texte) {
   const motifs = []
 
-  const porte = fichier === PORTE
-  if (porte) motifs.push(`porte : ce fichier EST PORTE (${PORTE})`)
+  const porte = fichier === PORTE || fichier === SUITE
+  if (porte) motifs.push(`porte : ce fichier EST PORTE (${PORTE}) ou SUITE (${SUITE})`)
 
   const declencheurs = declencheursDe(texte, fichier)
   const manuel = declencheurs.length === 1 && declencheurs[0] === 'workflow_dispatch'
