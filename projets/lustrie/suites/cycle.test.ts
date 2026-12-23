@@ -263,7 +263,7 @@ it('établit la colonie quand les constructions franchissent les deux paliers', 
 
 it.each([
   ['terres-des-cendres', 'victoire'],
-  ['bassins-de-jade', 'defaite'],
+  ['bassins-de-jade', 'fuite'],
 ])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue) => {
   const o = ouvrir(2);
   const etat = o.partie.etat;

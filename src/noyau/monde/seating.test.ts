@@ -117,6 +117,15 @@ describe('seatSlotsOf — transformation des places au cap de l’instance', () 
     expect(new Set(slots.map((s) => `${s.anchor.x.toFixed(3)},${s.anchor.y.toFixed(3)}`)).size).toBe(4);
   });
 
+  it('le cap du corps assis suit le biais du meuble, au huitième de tour le plus proche', () => {
+    const faceDe = (biaisDeg: number) => {
+      const scene = seatingScene({ propFacing: 'N' });
+      scene.entities[0] = { ...scene.entities[0], biaisDeg };
+      return seatSlotsOf(scene, PROP, CAT)[0].facing;
+    };
+    expect([-40, -10, 10, 40].map(faceDe)).toEqual(['SE', 'S', 'S', 'SO']);
+  });
+
   it('une instance SANS cap vaut `S` (défaut canonique) — demi-tour par rapport à la recette', () => {
     const nu = seatSlotsOf(seatingScene(), PROP, CAT)[0];
     const sud = seatSlotsOf(seatingScene({ propFacing: 'S' }), PROP, CAT)[0];

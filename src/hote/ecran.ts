@@ -134,7 +134,7 @@ import {
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { avecSigne } from '../lib/avecSigne';
-import { deElide, elision, estUneCle, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { deElide, estUneCle, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { garanti } from '../lib/garanti';
 import {
   combattantDeLEcran,
@@ -922,9 +922,9 @@ function gestesDActiviteDeLInterlude(h: NonNullable<Projection['interlude']>['he
       valeurs: c.valeurs.map((v, i) => ({ ...boutonDeGeste(`${c.axe}/${i}`, avecCout(v.libelle, v.cout), v.geste, humanizeRefus(v.refus, cat), v.choisie), apercu: apercu(CATEGORIE_DE_L_AXE[c.axe], v.geste.args[2], v.libelle) })),
     })),
     ...(h.pratiquer ? [boutonDuNoyau('pratiquer', h.pratiquer, cat)] : []),
-    ...h.activites.map((a): Bouton | Choix => (a.cible
+    ...h.activites.map((a): Bouton | Choix => ({ ...(a.cible
       ? { type: typeDuChoix(a.gestes.length), id: a.id, ton: 'neutre', libelle: a.libelle, focus: false, refus: humanizeRefus(a.refus, cat), valeurs: a.gestes.map((g, i) => boutonDeGeste(`${a.id}/${i}`, avecCout(g.libelle, g.cout), g.geste, humanizeRefus(g.refus, cat))) }
-      : { ...boutonDuNoyau(a.id, a.gestes[0], cat), apercu: apercu('activities', a.id, a.libelle) })),
+      : boutonDuNoyau(a.id, a.gestes[0], cat)), apercu: apercu('activities', a.activite, a.libelle) })),
     formulaireDuNoyau(`depot/${h.id}`, t('ecran.repit.depot'), h.depot, h.depot.refus ? [] : [
       saisieDeValeurs('genre', t('ecran.repit.genre'), h.depot.genres.map((g) => ({ ...g, libelle: t(`interlude.genre.${g.valeur}`), refus: humanizeRefus(g.refus, cat) }))),
       { type: 'saisieNombre', id: 'montant', ton: 'neutre', nom: 'montant', optionnel: false, libelle: t('ecran.repit.montant'), valeur: h.depot.pas, min: h.depot.pas, max: h.depot.max, pas: h.depot.pas },
@@ -1073,7 +1073,7 @@ const SUITE_DU_RECIT = { arrivee: null, interruption: 'trm.piedInterrompu', arre
 /** La route d'un récit : d'où, vers où, sa longueur et son mode, puis hors d'une arrivée ce qui reste, ou les portes
  *  de l'arrivée quand il en reste moins d'une unité. */
 function routeDuRecit(r: Recit): string {
-  const route = t('trm.route', { de: elision('de', r.de), depart: r.de, vers: r.vers, distance: libelleDeDistance(r.distance), mode: r.mode.nom.toLowerCase() });
+  const route = t('trm.route', { de: deElide(r.de), vers: r.vers, distance: libelleDeDistance(r.distance), mode: r.mode.nom.toLowerCase() });
   const reste = r.reste && (Math.round(r.reste.valeur) > 0 ? t('trm.restants', { distance: libelleDeDistance(r.reste) }) : t('trm.auxPortes', { lieu: r.vers }));
   return [route, ...(reste ? [reste] : [])].join(t('ecran.separateur'));
 }
@@ -1497,10 +1497,13 @@ function auSiege(etat: Jeu, e: Element): Element {
   }
 }
 
-/** Le patient du soin en attente (`fenetreDuSoin`) ; le soigneur est celui qui tient la fenêtre et jette. */
+/** Le patient du soin en attente (`fenetreDuSoin`), et le Round de son traitement s'il en dure plusieurs ; le soigneur est celui qui tient la fenêtre et jette. */
 function patientDuSoin(etat: Jeu): Element[] {
   const f = fenetreDuSoin(etat);
-  return f ? [ligne('soin', t('ecran.soin.patient', { patient: garanti(nomEnVue(etat, f.patientId), f.patientId, 'patient du soin') }))] : [];
+  return f ? [
+    ligne('soin', t('ecran.soin.patient', { patient: garanti(nomEnVue(etat, f.patientId), f.patientId, 'patient du soin') })),
+    ...(f.traitement ? [ligne('traitement', t('ecran.soin.traitement', f.traitement))] : []),
+  ] : [];
 }
 
 /** Le texte du document remis (`documentEnVue`) ; son titre est celui de la fenêtre. */
@@ -1951,7 +1954,7 @@ export function zonesDuTour(
 }
 
 /** Le ton de chaque issue du combat. */
-const TON_DE_LA_FIN: Record<NonNullable<Combat['fin']>, Ton> = { victoire: 'reussite', defaite: 'echec' };
+const TON_DE_LA_FIN: Record<NonNullable<Combat['fin']>, Ton> = { victoire: 'reussite', defaite: 'echec', fuite: 'echec' };
 
 /** Ce que le panneau du combat dit hors de ses jauges, quand aucune fenêtre ne tient la main : pourquoi la barre est
  *  fermée, la fin du tour armée par un premier geste qui laisserait l'Action intacte (`finDeTourArmee`) ; la fin du

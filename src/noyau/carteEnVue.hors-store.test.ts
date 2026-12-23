@@ -3,7 +3,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { boiteDeLaMarque, boitesAuNiveau, carteEnVue, coupe, lieuDuPlan, mondeEnVue, montreAuNiveau, motifDuLieu, trajetsDepuis } from './carteEnVue';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
-import { initialNet } from './etat';
+import { initialNet, type Detenu } from './etat';
 import { placeById, type MapPlace, type WorldMap } from './worldMap';
 import { scenario as maritime } from '../scenes/test-scenarios/14-voyage-maritime';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
@@ -17,6 +17,9 @@ import { lancerLeScenario } from './lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { fautesDuPlan, nomsSurLesRoutes } from './carteEnVue.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import type { Combatant } from '../engine/types';
+import { especeDApparence } from '../engine/authoringAppearance';
+import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 
@@ -122,11 +125,11 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, le t
 
   /** Le monde d'une partie dont le groupe n'a aucune position ni trajet, aucune fenêtre ouverte, la bande au col, le col
    *  tenu par elle. */
-  function monde() {
+  function monde(detenus: Detenu[] = []) {
     const banc = ouvrirLeBanc({ catalogue: bibliothequeAvecLesFactions() });
     const s = banc.getState();
     banc.setState({
-      worldMap: carte(), mode: 'exploration', battle: null, worldMapOpen: false, travelPlan: null,
+      detenus, worldMap: carte(), mode: 'exploration', battle: null, worldMapOpen: false, travelPlan: null,
       compagnies: [...avecLaPosition(s, null).compagnies, { id: 'bande', label: 'La bande', reserve: [], position: { lieu: COL } }],
       tenants: { [cleDuNoeud({ lieu: COL })]: { compagnie: { id: 'bande' } } },
     });
@@ -151,12 +154,20 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, le t
     const nom = (id: 'auberge' | 'taverne') => bibliothequeAvecLesFactions()['lieux-services.json']!.find((d) => d.id === id)!.label;
     expect(monde()?.lieux.map((l) => [l.id, l.etablissements])).toEqual([[BOURG, [nom('auberge'), nom('taverne')]], [COL, []], [FERME, []]]);
   });
+  it('un établissement nomme les détenus qu’il garde (MyEdO/game#7420)', () => {
+    const { id } = carte().places.find((p) => p.id === BOURG)!.services![0];
+    const nu = monde()!.lieux.find((l) => l.id === BOURG)!.etablissements[0];
+    const detenu = (nom: string): Detenu => ({ heros: combattantDeTest({ id: nom, label: nom, kind: 'heros' }), compagnie: 'bande', lieu: { lieu: BOURG, etablissement: id }, geole: 'poste', gravite: 'mineur', depuis: 0 });
+    expect(monde([detenu('Ulla'), detenu('Rolf')])?.lieux.find((l) => l.id === BOURG)?.etablissements[0]).toBe(`${nu} (en cellule : Ulla, Rolf)`);
+  });
 });
 
 describe('les compagnies sur le plan du monde (#5858) : chacune à son lieu, ou en marche au point de son trajet', () => {
   const BOURG = lieuDeTest('bourg');
   const COL = lieuDeTest('col');
-  const membre = (id: string, label: string) => ({ heros: combattantDeTest({ id, label, kind: 'heros' }), lieu: null });
+  /** Une femme de la carrière du Soldat : son nom s'accorde (#7525). */
+  const SOLDATE = { career: 'soldat', appearance: { species: especeDApparence('humains'), sex: 'F' } } satisfies Partial<Combatant>;
+  const membre = (id: string, label: string, o: Partial<Combatant> = {}) => ({ heros: combattantDeTest({ id, label, kind: 'heros', ...o }), lieu: null });
 
   /** Le plan d'une partie où la bande de la guilde se tient au col, la colonne marche du bourg au col depuis la minute 0
    *  pour arriver à la minute 240, la partie à la minute 60, et la compagnie sans membre se tient au bourg. */
@@ -172,7 +183,7 @@ describe('les compagnies sur le plan du monde (#5858) : chacune à son lieu, ou 
       compagnies: [
         ...avecLaPosition(s, null).compagnies,
         { id: 'bande', label: 'La bande', reserve: [membre('b1', 'Ulla')], position: { lieu: COL }, faction: GUILDE },
-        { id: 'colonne', label: 'La colonne', reserve: [membre('c1', 'Rolf'), membre('c2', 'Hanna')], position: null },
+        { id: 'colonne', label: 'La colonne', reserve: [membre('c1', 'Rolf'), membre('c2', 'Hanna', SOLDATE), membre('c3', 'Otto', { dead: true })], position: null },
         { id: 'vide', label: 'La vide', reserve: [], position: { lieu: BOURG } },
       ],
       tourDeCampagne: {
@@ -183,11 +194,11 @@ describe('les compagnies sur le plan du monde (#5858) : chacune à son lieu, ou 
     return mondeEnVue(banc.getState())!;
   }
 
-  it('la bande à son lieu, sa faction nommée ; la colonne au quart de sa route ; la compagnie sans membre à son lieu ; pas le groupe, sans position', () => {
+  it('la bande à son lieu, sa faction nommée ; la colonne au quart de sa route ; la compagnie sans membre à son lieu ; pas le groupe, sans position ; la carrière d’un membre à son genre (#7525) ; un mort n’y compte pas', () => {
     expect(plan().compagnies).toEqual([
       { id: 'bande', nom: 'La bande', faction: { id: GUILDE, nom: 'La guilde' }, membres: [{ id: 'b1', nom: 'Ulla', carriere: null }], ou: { lieu: COL } },
       {
-        id: 'colonne', nom: 'La colonne', faction: null, membres: [{ id: 'c1', nom: 'Rolf', carriere: null }, { id: 'c2', nom: 'Hanna', carriere: null }],
+        id: 'colonne', nom: 'La colonne', faction: null, membres: [{ id: 'c1', nom: 'Rolf', carriere: null }, { id: 'c2', nom: 'Hanna', carriere: careerLabelFor(SOLDATE, catalogueDuBanc()) }],
         ou: { marche: { route: 'r-col', de: BOURG, vers: COL, depart: 0, arrivee: 240, part: 0.25 } },
       },
       { id: 'vide', nom: 'La vide', faction: null, membres: [], ou: { lieu: BOURG } },

@@ -24,6 +24,10 @@ const CAT = catalogueDeTest({
     id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
     tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }], source,
   }],
+  'contacts.json': [{
+    id: 'contact-de-l-atelier', type: 'contacts', label: 'Contact de l’atelier', statut: { tier: 'bronze', standing: 1 },
+    profil: { id: 'profil-de-l-atelier' }, evenementDInterlude: { table: { id: 'table-de-l-atelier' } }, source,
+  }] as never,
   'factions.json': [{
     id: idDeFixtureSousCatalogue('faction', 'faction-du-banc-de-l-atelier', undefined, VIDE),
     type: 'factions', label: 'Faction du banc', source,

@@ -45,7 +45,7 @@ describe('propRefPatch — l’action de FOUILLE pré-armée à la pose d’un d
 describe('propRefPatch — l’empreinte n’est PAS une propriété d’instance', () => {
   it('gros décor (tribune 3×1) → aucune empreinte posée sur l’entité : elle vient du catalogue', () => {
     expect(propRefPatch(TRIBUNE.id, undefined, CAT)).toEqual({ decor: { id: TRIBUNE.id } });
-    expect(empreinteDuProp(entreeDe('props', TRIBUNE.id, CAT), 'S', 2)).toEqual({ w: 3, h: 1 });
+    expect(empreinteDuProp(entreeDe('props', TRIBUNE.id, CAT), { facing: 'S' }, 2)).toEqual({ w: 3, h: 1 });
   });
   it('décor 1×1 (tonneau) → seulement la ref', () => {
     expect(propRefPatch(TONNEAU.id, undefined, CAT)).toEqual({ decor: { id: TONNEAU.id } });

@@ -19,12 +19,12 @@ const OUTILS = new Set([
   'halle', 'marchandage', 'halteDeNuit', 'pagesDuPort', 'routeDeVoyage',
   'exploration', 'fenetreDuRecit', 'heros', 'autre', 'paginer', 'tournerLaPage',
   'decisionDuGroupe', 'vignette', 'frise', 'arrivee', 'bordDuNavire', 'dossier', 'carnet', 'offresDe', 'annoncesDuService', 'sauvegardes', 'salon', 'ecrireLeCode', 'menuDeLaPartie', 'ecranTitre', 'instantRepris', 'rondDuMenu', 'ecranDesOptions', 'feuilletDuClic', 'suivreLaPrise', 'pageDuClic', 'repartirLesRegles', 'auxSeparateurs', 'pionDuDecor',
-  'filtrerLesDomaines', 'filtrerLeVolet', 'pourLeFiltre',
+  'filtrerLesDomaines', 'nomDeLaFiche', 'filtrerLeVolet', 'pourLeFiltre',
   'barreDEdition', 'voletsDEdition', 'logiqueDuVoletDeCarte', 'inspecteurDEdition',
   'echelleDeLaScene', 'ancrerLeCadre', 'estUnePlanche', 'choisirUnePlanche', 'choisirUnFichier',
   'esc', 'de', 'pluriel', 'calque', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'plierLesLignes', 'defilerAuBesoin', 'montrerLesCochees', 'defilerAuPied', 'gloserAvec', 'place', 'aLaPlace', 'auxPlaces', 'cartoucheAuTitre', 'ajusterLaScene', 'installerLesListesAChoisir', 'mouvementReduit', 'reconnaitreLesGestes', 'zoomDuChamp', 'reposerLesRondsDuZoom', 'tracerLaFrise',
   'refDesMotifs', 'lieuDesigne', 'pointsAuCadre', 'densiteDeLEcran', 'jeuDuClic', 'jeuDuCurseur', 'appelDuFormulaire', 'brancherLesElements',
-  'dessinerLesElements', 'elementsDeLaPlace', 'bouton', 'gesteDuBouton', 'carteDeLEntite', 'cartesDesHeros', 'dansLaCarte', 'dansLesPages', 'rangDeLEntite', 'poseDuSymbole', 'symbolesDesMotifs', 'annoterLePlan', 'groupeDuDecor', 'monterLeGabarit', 'hameauDuKit', 'voyageDuKit', 'lieu', 'lieuOuvert', 'finDeSeance', 'seanceDuChapitre', 'gestesAuCoin', 'chapitre', 'tourDeCombat', 'chromeDuCombat', 'campDuJet', 'seuilDuJet', 'sensDuJet', 'facesDuD100', 'bandeauDeJet', 'fenetreDeCombat', 'decisionEnScene', 'journalAuPied', 'fenetreEnBandeau',
+  'dessinerLesElements', 'elementsDeLaPlace', 'bouton', 'gesteDuBouton', 'gesteOuRefus', 'carteDeLEntite', 'cartesDesHeros', 'dansLaCarte', 'dansLesPages', 'rangDeLEntite', 'poseDuSymbole', 'symbolesDesMotifs', 'annoterLePlan', 'groupeDuDecor', 'monterLeGabarit', 'hameauDuKit', 'voyageDuKit', 'lieu', 'lieuOuvert', 'finDeSeance', 'seanceDuChapitre', 'gestesAuCoin', 'chapitre', 'tourDeCombat', 'chromeDuCombat', 'campDuJet', 'seuilDuJet', 'sensDuJet', 'facesDuD100', 'bandeauDeJet', 'fenetreDeCombat', 'decisionEnScene', 'journalAuPied', 'fenetreEnBandeau',
   'bandeauDesHeros', 'pucesEnLigne', 'mesureDe', 'jetonsDesReserves', 'gesteDeLaPuce', 'genreDe', 'mentionDe', 'designe', 'joue', 'presse', 'saisie', 'saisieALaPlace', 'ficheDuHeros', 'compendium', 'compendiumDuKit', 'proseARenvois', 'parcoursParEtapes', 'friseDesEtapes', 'registreDesEtapes', 'gestesDePas', 'bandeDuGroupe',
 ]);
 const primitives = Object.values(modules).flatMap((m) => Object.entries(m).filter(([n, v]) => typeof v === 'function' && !OUTILS.has(n)).map(([n]) => n));

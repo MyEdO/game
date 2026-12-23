@@ -16,6 +16,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import { refKey } from './careerSlots';
+import { testDeSoinDe } from './healing';
 import type { PreparationId } from '../data/schemas/grammaire/valeurs';
 
 /** Durée d'HORLOGE des effets durables d'un consommable (LDB 71/72 « Durée : … ») — UNE durée par objet
@@ -102,10 +103,10 @@ export function prendreLaDose(c: PorteurDeDoses, cle: string, periode: PeriodeDe
   else c.marquesDeDose = { ...c.marquesDeDose, [cle]: marqueDeDose(periode, c, jour) };
 }
 
-/** Flow de consommation jouable de l'usage `preparation` (`usageDe`), issu de la fiche courante de l'objet et paramétré par sa spécialisation
+/** Flow jouable de l'usage `preparation` (`usageDe`), issu de la fiche courante de l'objet et paramétré par sa spécialisation
  *  (`avecLArgument`) : son sujet en argument, la Difficulté que ce sujet lui fixe (`sujetDeLObjet`). #2967 ; CRB 097 l.37 ;
  *  CRB 039 l.207-215 */
-export function consommableDe(
+export function flowDUsage(
   item: Pick<ItemInstance, 'trappingId' | 'spec'>, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), preparation?: PreparationId,
 ): Flow | undefined {
   const fiche = ficheDObjetPorte(item, resolveTrapping);
@@ -114,6 +115,25 @@ export function consommableDe(
   const difficulte = sujetDeLObjet(fiche, item.spec, cat)?.difficulte;
   return avecLArgument(flow, { arg: item.spec, ...(difficulte ? { difficulte } : {}) });
 }
+
+/** Le Flow de l'usage `preparation` que le porteur PREND lui-même (`flowDUsage`) ; `undefined` pour un objet qui s'ouvre sur
+ *  un Test de soin (`testDeSoinDe`) : l'acte de soin `remede` seul le joue. LDB 13 l.106 ; CRB 034 l.37-39 */
+export function consommableDe(
+  item: Pick<ItemInstance, 'trappingId' | 'spec'>, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), preparation?: PreparationId,
+): Flow | undefined {
+  const flow = flowDUsage(item, resolveTrapping, cat, preparation);
+  return flow && !testDeSoinDe(flow) ? flow : undefined;
+}
+
+/** Les ops qui soignent aussitôt qui les reçoit. */
+const OPS_CURATIVES: ReadonlySet<GameOp['op']> = new Set<GameOp['op']>([
+  'heal', 'removeCondition', 'aideMedicale', 'preventInfection', 'cureDisease', 'reduceDiseaseDays', 'suppressSymptom', 'leverLEffetDurable',
+]);
+
+/** Les usages de la fiche `t` qu'un soigneur administre à un patient, dans l'ordre de la fiche : ceux qui portent une op
+ *  curative (`OPS_CURATIVES`). MSRC 04 l.23 */
+export const usagesCuratifs = (t: FicheDeConsommable | undefined): UsageDeConsommable[] =>
+  usagesDe(t).filter((u) => consumableOps(u.consumable).some((o) => OPS_CURATIVES.has(o.op)));
 
 /** La menace (`FlowTest.menace`) d'un Test de poison. CRB 040 l.11 ; LDB 10 l.1016 */
 const MENACE_POISON = 'poison';

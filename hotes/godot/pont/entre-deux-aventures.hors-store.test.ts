@@ -30,7 +30,7 @@ describe('l’ouvrage et le dépôt par le pont', () => {
       }
       expect(suite.vue.zones['fenetre.titre']).toContainEqual(expect.objectContaining({ texte: 'Allié inculpé' }));
       const choix = suite.vue.zones['fenetre.reglages'].find((e): e is Choix => e.type === 'choix' && e.id === 'jetRegler@cascade#choix');
-      const renoncer = choix?.valeurs.find((b) => b.libelle === 'Renoncer');
+      const renoncer = choix?.valeurs.find((b) => b.libelle === t('valeur.non'));
       expect(renoncer?.refus, 'le groupe peut conserver ses trois Activités').toBeNull();
       suite = jouer(renoncer!.jeu);
     }

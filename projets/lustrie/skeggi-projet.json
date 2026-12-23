@@ -40299,21 +40299,13 @@
     "b": {
      "id": "cast-away"
     },
-    "km": 25,
-    "etapes": 1,
+    "km": 24,
     "modes": [
      "pied"
     ],
     "provenances": {
      "km": {
-      "maison": "Une journée de marche à l’ouest de Skeggi (Lustria 22 l.13) ; valeur d’adaptation MyEdO/game#7011 ; au monde de la page, l’arrière-pays de Skeggi se lit à 3 km par unité du cadre de la carte, MyEdO/game#7024."
-     },
-     "etapes": {
-      "source": {
-       "book": "lustria",
-       "page": 202,
-       "note": "Lustria 83 l.11 ; 22 l.13"
-      }
+      "maison": "Une journée de marche à l’ouest de Skeggi, sans Étape (Lustria 22 l.13), au pas de 4 km/h pendant 6 h ; valeur d’adaptation MyEdO/game#7011, MyEdO/game#7525 ; au monde de la page, l’arrière-pays de Skeggi se lit à 3 km par unité du cadre de la carte, MyEdO/game#7024."
      }
     },
     "ambush": {
