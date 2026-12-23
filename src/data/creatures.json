@@ -2430,7 +2430,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les Fimirs sont des créatures reptiliennes discrètes, pourvues d’un seul oeil. Ils chassent dans les recoins sombres des marais et des tourbières de l’ouest du Reikland, mais fuient la lumière du soleil. Les Fimirs n’apparaissent habituellement qu’à l’aube ou au crépuscule, ou sous le couvert de la brume et du brouillard pour traquer des victimes à des fins mystérieuses. Des sorcières humaines inconscientes ou suffisamment désespérées pour se mêler des affaires des démons ont été appelées pour rechercher un Fimir dans le but de mettre au jour ses pernicieux mystères, car on prétend qu’elles invoquent et contrôlent ces entités. Et quant à savoir s’il est plus risqué de traiter avec les Puissances de la Ruine ou avec le Fimir, à chacun de le décider. Les Fimirs forment une société matriarcale. Le chef de chaque clan est une puissante sorcière appelée meargh, aidée par un groupe de lanceurs de Sorts inférieurs appelés dirach. La majorité des membres du clan sont d’humbles sheals, qui sont protégés par une caste de guerriers, les fimms, aux queues garnies de pointes et de boules osseuses, utilisées pour briser les membres des adversaires imprudents.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fimir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fa1a23c8b355ba87"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 319
@@ -2643,7 +2656,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Avec les pattes avant et les ailes d’un aigle et l’arrière-train d’un grand chat, les griffons sont des bêtes élégantes au port naturellement altier et majestueux. Ils nichent haut dans les montagnes qui entourent l’Empire et sont des tueurs rapides et efficaces, peu enclins à la destruction aveugle de créatures, contrairement aux manticores ou aux hippogriffes. Peut-être à cause de cette apparente noblesse, l’image du Griffon est extrêmement populaire au sein de l’Empire, utilisée sur les blasons, dans l’iconographie religieuse et comme symbole de l’Empire lui-même.\n\nLes griffons sont aussi l’une des bêtes les plus intelligentes. S’ils sont capturés relativement jeunes et soumis à un entraînement approprié, ils peuvent être extrêmement loyaux, capables d’anticiper et d’obéir à une grande variété d’ordres. Ils sont tellement prisés que des chasseurs meurent régulièrement en essayant de se procurer un oeuf de griffon pour le revendre.\n\nLe griffon le plus célèbre du Reikland est sans doute Griffe-de-Mort. Installé dans le Zoo impérial d’Altdorf, il appartenait au Prince héritier du Reikland et aurait paraît-il éclos dans les mains de l’Empereur Karl Franz en personne – ce qui a provoqué l’impression de toutes sortes de dessins humoristiques dans des pamphlets séditieux.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "griffon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "61b35d3d59625928"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 320
@@ -3808,7 +3834,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les orcs sont mauvais, brutaux, belliqueux et presque immunisés contre la douleur. Ils possèdent un corps massif et de larges épaules puissantes et ils ne laisseront pas une chose aussi insignifiante que la perte d’un bras faire obstacle à une bonne bagarre. Ils sont taillés pour le combat et n’aiment rien de plus au monde. Quand ils n’ont pas d’ennemis à combattre, ils s’en prennent à des groupes rivaux de peaux-vertes. S’il n’y a pas de groupe rival, ils se battront entre eux. Bien que moins nombreux que les gobelins, ils sont plus grands et plus robustes, et toutes les occasions sont bonnes pour le faire savoir. Les orcs peuvent atteindre des tailles prodigieuses, et les plus grands, les plus forts, les plus robustes et les plus agressifs d’entre eux se voient par conséquent accorder plus de prestige : la force entraîne le pouvoir dans leur société guerrière. Certains orcs chevauchent d’énormes sangliers pendant les batailles, un spectacle assez terrifiant.Nous être les meilleurs.\n\n*« Nous être les meilleurs. Nous pas être foutus gobbos ou stoupides trollz, nous être plus forts ! Et si quoiqu’un dit que nous pas forts, nous taper dur sur foutue tête. »*\n\n– Gurkk Chop’crâne, Chef orc",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "80",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "orc",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "96b8c9f15d7e0086"
+        },
+        {
+          "kind": "blocs",
+          "sec": "orc",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "39a0d4878fd5873e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 325
@@ -3901,7 +3948,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "L’instinct de conservation d’un gobelin, rachitique, malveillant, mais également agile et intelligent, ne doit jamais être sous-estimé. Ces créatures sont néanmoins lâches, et se regroupent donc facilement si le nombre leur procure un avantage écrasant. Les gobelins rejoignent souvent les armées d’orcs – pas toujours par choix – s’appropriant opportunément une partie du butin de guerre pendant que les autres prennent part au plus gros du combat.\n\n*« Des gobelins, sire ! Par milliers ! »*\n\n– Lieutenant Bromkopf, 24e Régiment de Fantassins reiklander",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "80",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gobelin",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f5a2879c9c69d5f1"
+        },
+        {
+          "kind": "blocs",
+          "sec": "gobelin",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "937a3123cee61b58"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 326
@@ -4296,7 +4364,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les Banshees sont les vestiges spectraux de sorcières autrefois puissantes dont les esprits sont imprégnés de l’énergie fétide de Dhar. Leur après-vie sans repos est tourmentée par le chagrin et l’amertume, un vide béant dans leurs âmes qui les pousse à émettre des hurlements déchirants, assez terrifiants et puissants pour plonger dans la folie ceux qui l’entendent, ou même arrêter leur coeur.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "82",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "banshee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6a8d339c30127461"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 327
@@ -4914,7 +4995,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les squelettes sont les restes décharnés de ceux qui sont morts depuis longtemps, réanimés, parodies de vivants, par une magie sombre pour arpenter la terre. Ceux qui sont morts sans recevoir le repos accordé par les rituels de Morr, le dieu de la Mort, peuvent être ressuscités sous cette forme par un nécromancien suffisamment puissant. Totalement dépourvus d’intelligence, les squelettes combattent jusqu’à ce que leurs os soient réduits en miettes. Leur ténacité n’a rien à voir avec du courage, ils n’ont tout simplement peur de rien, et ne peuvent pas être tués puisqu’ils ne sont vivants.\n\n*« J’ai soulevé le lourd couvercle, m’attendant à découvrir le sublime masque mortuaire en or de Khetanken. Mais on nous avait mal renseignés. Une main osseuse a jailli et m’a saisi par le cou. Surpris, j’ai lâché le couvercle, et la main et l’avant-bras ont été sectionnés, piégeant la créature dans le sarcophage. Mais la main persistait à m’étrangler, serrant si fort mon pauvre cou que je pouvais à peine respirer ! J’ai pensé que ma dernière heure était arrivée. C’est alors que soeur Célestine a jeté de l’eau bénite sur la chose qui est redevenue inerte. Je m’en sers pour me gratter le dos à présent. »*\n\n– Hubert Karter, Pilleur de tombes",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "82",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "squelette",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1d10ddc6f51ea233"
+        },
+        {
+          "kind": "blocs",
+          "sec": "il-est-vivant-vivant",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "9c96e9fb4e99d472"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 329
@@ -5040,7 +5142,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les vampires se considèrent comme les rois de la nuit. Beaucoup peuvent passer pour des humains, certains opérant même durant de longues périodes parmi les vivants. Malgré leur apparence extérieure humaine, aucun coeur ne bat sous leur peau pâle, et au lieu des faims de mortels, ils souffrent d’une soif incessante de sang. Les vampires du Vieux Monde sont en fin de compte tous issus de lignées anciennes, apparues il y a des millénaires dans le Sud. Beaucoup sont extrêmement fiers de leur héritage, des traits et traditions qui les différencient des autres. Les vampires de lignées différentes sont souvent de grands rivaux, mais ils sont assez intelligents pour se rassembler quand cela devient nécessaire pour faire face aux ennemis les plus importants.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "82",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vampire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fddb07da39f9ec01"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 330
@@ -5757,7 +5872,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "L’un des destins les plus tragiques pour un humain est de succomber à l’influence mutagène du Chaos. Cela peut se produire sans raison aucune, et même des bébés peuvent naître mutants. Lorsque cela se produit, beaucoup de parents ne trouvent pas la force d’assassiner leurs enfants, mais les abandonnent plutôt dans les bois, pour qu’ils meurent ou soient recueillis par d’autres mutants ou hommes bêtes. Peu importe qu’ils soient innocents, tous les mutants sont source de terreur pour le commun des mortels, et la plupart se tournent vers les Dieux Sombres, abandonnés et aigris, ou en finissent avant qu’il ne soit trop tard.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mutant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "77e84461f9b4191e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 333

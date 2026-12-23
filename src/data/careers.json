@@ -373,7 +373,20 @@
       "noble",
       "figures-symboles-d-autorite"
     ],
-    "desc": "*En tant que descendant d'un noble lignage, vous vous pavanez avec fierté au-dessus de la populace.*\n\nLe sang des ancêtres de haute lignée coule dans les veines de la noblesse, lui octroyant le droit de gouverner, d'édicter les lois et de rendre la justice. Les Nobles héritent généralement d'immenses propriétés et d'une fortune considérable, bien que seuls les descendants directs puissent prétendre exercer un quelconque pouvoir. Nombreux sont ceux qui passent leur vie à entretenir cette richesse et le pouvoir qu'ils exercent grâce à la politique, les conquêtes et les affaires. Ceux qui ne disposent d'aucun héritage important doivent tracer leur propre route dans le monde, rejoignant l'Armée, ou la Marine, en tant qu'officier commandant, ou bien se mettre au service d'un dieu. Il arrive fréquemment que des Nobles s'allient à d'autres maisons, plus importantes, en envoyant par exemple leurs filles y travailler en tant que demoiselles d'honneur pour les membres de la famille royale.\n\n« Tout le monde pense que les Nobles se la coulent douce, mais c'est une vie semée d'embûches où quelqu'un tentera toujours de vous barrer la route. Je préf ère tenter ma chance ici sur vos terres plutôt que de risquer de tomber sur un assassin chez moi. Donnez-moi une horde d'hommes-bêtes quand vous voulez. »\n\n– « Lugner » Rodziner, Dixième de sa lignée\n\nDe nombreux Nobles servent leur famille tout en étant loin de chez eux dans l'espoir d'améliorer leur situation et de recevoir des louanges de leurs pairs. D'autres, las de cette existence oisive, vont chercher le frisson dans une vie d'aventurier et de pseudo héros. Les héritiers dont les perspectives sont bouchées partent quelquefois chercher fortune loin des intrigues et des trahisons de la cour et exercent diverses activités leur permettant d'élargir leur champ de possibilités.\n\nLe MJ doit bien réfléchir avant de permettre à l'un de ses Joueurs de choisir la Carrière de Noble. Cette dernière permet en effet de posséder de nombreux biens et d'exercer un certain pouvoir, surtout dans les derniers niveaux de Carrière.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "noble-elfe-sylvain-haut-elfe-humain-nain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "9e52bfd173b5c67a"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 67
@@ -1696,7 +1709,20 @@
     "class": {
       "id": "roublards"
     },
-    "desc": "*Vous bravez la menace de la nécromancie, volant les morts pour remplir vos propres poches.*\n\nLe trafic de corps et de membres est lucratif, avec une forte demande des universités et médecins pour des cadavres frais. Outre le marché scientifique, des corps sont parfois enterrés avec toutes sortes d'objets de valeur sous les stèles funéraires des tombeaux des Jardins de Morr. Parce que leur travail est évidemment illégal et sacrilège, les Pilleurs de tombes opèrent généralement sous le couvert des ténèbres. Les Trafiquants de cadavres sont réputés supprimer l'intermédiaire et choisir les mendiants et autres infortunés directement dans les rues. Les Pilleurs de tombes évitent les risques juridiques du pillage des morts récents, et se rendent à la place dans les ruines et antiques tumulus, risquant d'y croiser les morts sans repos et les brigands. Étrangement, certains Chasseurs de trésors victorieux se voient acclamés en héros, leurs trésors vendus à l'aristocratie qui les exhibe ensuite. On raconte même que la grande fortune de l'un des ordres de chevalerie provenait de plusieurs de ses membres qui avaient pillé une tombe étrangère.\n\n« Vous ne pouvez pas l'emporter avec vous... mais je peux l'emporter avec moi. »\n\n– Symon Schreiber, Pilleur de tombes\n\n« Il n'y a pas que les bijoux, Herbert. Regarde tous ces ossements ! Il y a des professeurs à Altdorf qui donneraient beaucoup d'argent pour ça ! »\n\n–Tyle « la Goule » Grubsch, Trafiquant de cadavres\n\n« Les cauchemars de Khemri me hantent toujours. Les malédictions lancées par ces tyrans morts depuis longtemps ont scellé mon destin. Je ne peux qu'espérer que Morr puisse mettre un terme à la nécromancie qui pourrit mes os et noircit mon cœur. »\n\n\\- Lady Estelle Hauptleiter, Chasseuse de trésors (décédée)\n\nLes Pilleurs de tombes embrassent facilement une vie d'aventure, en particulier si leurs séjours nocturnes sont découverts par des autorités peu compatissantes. Ils peuvent aussi être sollicités par des antiquaires qui souhaitent engager leurs services spécialisés dans l'excavation d'un tombeau, ou peut-être se sentiront-ils obligés de traquer un nécromancien suspecté d'utiliser des corps à des fins abominables.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "roi-des-bandits-argent-2",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 12,
+          "sum": "09bcf2b6ec0458df"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 104
@@ -1740,7 +1766,20 @@
     "class": {
       "id": "roublards"
     },
-    "desc": "*Expert avisé en objets de valeur, vous achèterez tout, légal ou non, et inverserez la situation pour ramasser un joli profit.*\n\nUn Receleur achète les butins des Voleurs et les revend pour faire du profit, souvent à ceux qui ignorent que les biens sont volés. Les Receleurs brillants travaillent parfois comme prêteurs sur gages, importateurs et autres marchands. D'autres préfèrent rester itinérants, trafiquant uniquement des objets transportables. Bien que le Receleur moyen revende des marchandises et des objets de valeur, on trouve aussi des spécialistes bien informés qui se concentrent sur les informations et savoirs interdits. Certains Receleurs déplacent les objets volés à travers l'Empire. Une peinture volée à Altdorf est plus facile à vendre à Talabheim à une clientèle ignorant le cambriolage. Quand des objets prestigieux disparaissent, les Receleurs sont aussi les premiers à être consultés par ceux qui cherchent à les acquérir. Certains Receleurs prennent même des commissions à leurs clients, pour les mettre en contact avec ceux qui peuvent voler sur demande.\n\n« Je sais que c'est volé. Vous le savez aussi. Même le vieux Sigmar sait que c'est volé. Donc quand je vous demande si c'est volé, ne m'insultez pas en me disant que ça ne l'est pas. Heureusement pour vous, je vends des objets dérobés, alors arrêtez de paniquer. »\n\n\\- Elene Weslach, Receleuse itinérante\n\n« Pourquoi m'appelle-t-on Receleur ? Eh bien parce que je recèle des combines pour vous éviter d'être pris, pas vrai. Donc, vous volez, et je m'assure que vous n'ayez pas à vous inquiéter de la façon d'écouler la marchandise. Considérez-moi comme votre complice. »\n\n– « Furoncle » Vakram, Receleur\n\nLa recherche d'acheteurs et de vendeurs, ou le besoin d'échapper à une terrible situation, peut mener loin un Receleur. Ils peuvent se trouver partout à travers l'Empire et dans beaucoup de régions au-delà des frontières. Les Brocanteurs prometteurs transportent des marchandises illicites entre les cités du Vieux Monde à la recherche d'acheteurs. D'autres, cherchant à se faire un nom ailleurs, tentent de se faire une place dans les cités souterraines existantes. Étant donné que leurs intérêts sont souvent communs, les Receleurs et Marchands s'associent parfois. Mais avec cette activité criminelle et tous ces déplacements, les ennuis sont inévitables.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "baron-du-crime-argent-5",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 8,
+          "sum": "49439835adce85d6"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 106

@@ -97,22 +97,30 @@ export function migrerParAdressesFigees(brut, adresses, fichier, lecteur = LECTE
   };
 }
 
-/** Ce qu'un texte donne à lire : ses unités de contenu, sans puce ni marque de citation, blancs retirés autour de la ponctuation. */
-const lecture = (md) => unitesDuTexte(md.replace(/^\s*>/gmu, '').replace(/^\s*[-*]\s|•/gmu, '')).filter(estDeContenu)
-  .map((u) => u.norm).join(' ').replace(/\s*([^\p{L}\p{N}\s])\s*/gu, '$1');
+/** Ce qu'un texte donne à lire : ses unités de contenu, sans puce, tiret d'attribution ni marque de citation, ligature
+ *  œ défaite, blancs retirés autour de la ponctuation. */
+const lecture = (md) => unitesDuTexte(md.replace(/^\s*>/gmu, '').replace(/^\s*(?:\\?[-–—]|\*)\s|•/gmu, '')).filter(estDeContenu)
+  .map((u) => u.norm).join(' ').replace(/œ/gu, 'oe').replace(/Œ/gu, 'Oe').replace(/\s*([^\p{L}\p{N}\s])\s*/gu, '$1');
 
 /** PROUVE que le rendu ENTIER d'une cible (un passage, une case de table, ou les `parts` d'un montage) se lit comme
- *  la desc (`lecture`), sans perte ni ajout : `{ ref }`, ou `{ erreur }` nominative. */
+ *  la desc (`lecture`), sans perte ni ajout : `{ ref }`, ou `{ erreur }` nominative. `mots` nomme les coquilles de la
+ *  desc que le livre n'a pas, en couples `[ancien, nouveau]`, chaque ancien présent une seule fois. */
 function prouverLaLecture(entree, cible, lecteur) {
   const book = entree.source.book;
-  const { ch, parts = [cible] } = cible;
+  const { ch, mots = [], parts = [cible] } = cible;
   const chapitre = lecteur.lire(book, ch);
   if (!chapitre) return { erreur: `${entree.id} → ${book} ch.${ch} : chapitre introuvable` };
   const ref = { book, ch, parts: parts.map((choix) => (choix.row === undefined ? fragmentBlocs(chapitre, choix) : fragmentCellule(chapitre, choix))) };
   const ou = `${entree.id} → ${ouDeLAdresse(ref)}`;
   const rendu = resoudreAdresse(chapitre, ref);
   if (estErreur(rendu)) return { erreur: `${ou} : ne résout pas — ${rendu.error} : ${rendu.detail}` };
-  if (lecture(rendu.md) !== lecture(entree.desc)) return { erreur: `${ou} : le rendu ne se lit pas comme la desc` };
+  let desc = entree.desc;
+  for (const [ancien, nouveau] of mots) {
+    const morceaux = desc.split(ancien);
+    if (morceaux.length !== 2) return { erreur: `${ou} : « ${ancien} » présent ${morceaux.length - 1} fois dans la desc, 1 attendue` };
+    desc = morceaux.join(nouveau);
+  }
+  if (lecture(rendu.md) !== lecture(desc)) return { erreur: `${ou} : le rendu ne se lit pas comme la desc` };
   return { ref };
 }
 

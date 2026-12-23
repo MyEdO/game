@@ -3254,7 +3254,20 @@
     "id": "regeneration",
     "type": "traits",
     "label": "Régénération",
-    "desc": "La créature est capable de guérir à une vitesse extraordinaire, et même de faire repousser ses membres amputés.\n\nAu début de chaque Round, s'il reste plus de 0 Point de Blessure à la créature, elle régénère 1d10 Points de Blessure. Si elle est à 0 Point de Blessure, lancez 1d10. Sur un résultat de 8+, elle régénère 1 seul Point de Blessure. Sur un résultat de 10 à l'un ou l'autre de ces jets, elle régénère également une Blessure Critique, et ne souffre plus des pénalités et les États associés.\n\nLes Blessures et Blessures Critiques infligées par le Feu ne peuvent pas être régénérées, et doivent être notées séparément.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "regeneration",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "755efe5eb5c29fe1"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 341
