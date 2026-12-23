@@ -255,7 +255,7 @@ describe('commerce maritime (MDG 15 l.309-436)', () => {
     expect(cargoBasePrice(vin, 'ete', seq(4, 5, 6), cat)).toBe(15);
   });
 
-  it('disponibilité (l.323-331) : (Taille + Richesse + Surplus) × 1d10 × 10 ; d10 = 1 → rien — exemple Salzenmund l.329-331', () => {
+  it('disponibilité (l.323-331) : (Taille + Richesse + Surplus) × 1d10 × 10 ; d10 = 1 → rien — exemple de Salzenmund (l.329-331)', () => {
     expect(rollCargoAvailability(salzenmund, 'bois-temoin', seq(4), cat).enc).toBe(320); // (4+4) × 40
     expect(rollCargoAvailability(salzenmund, 'luxe-temoin', seq(4), cat).enc).toBe(360); // (4+4+1) × 40
     expect(rollCargoAvailability(salzenmund, 'bois-temoin', seq(1), cat).enc).toBe(0);

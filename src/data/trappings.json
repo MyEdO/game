@@ -28714,7 +28714,7 @@
     "source": {
       "book": "empire-en-ruine",
       "page": 160,
-      "note": "régénération : EER p.176"
+      "note": "régénération : EER 093 l.129-137"
     },
     "shape": {
       "id": "marteau_guerre"
@@ -28982,7 +28982,7 @@
     "source": {
       "book": "empire-en-ruine",
       "page": 30,
-      "note": "Dégâts : EER p.30, Arme +12 (BF 5, Coup puissant 1)"
+      "note": "Dégâts : EER 010 l.645, Arme +12 (BF 5, Coup puissant 1)"
     },
     "shape": {
       "id": "grande_hache"
@@ -29082,7 +29082,7 @@
     "source": {
       "book": "empire-en-ruine",
       "page": 31,
-      "note": "Dégâts : EER p.31, Arme +12 (BF 5, Coup puissant 1) ; épée : LDB 62 l.32"
+      "note": "Dégâts : EER 010 l.699, Arme +12 (BF 5, Coup puissant 1) ; épée : LDB 62 l.32"
     },
     "shape": {
       "id": "epee"
@@ -29151,7 +29151,7 @@
     "source": {
       "book": "empire-en-ruine",
       "page": 26,
-      "note": "dague magique : EER p.26"
+      "note": "dague magique : EER 010 l.483"
     },
     "shape": {
       "id": "dague"

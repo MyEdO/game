@@ -936,6 +936,24 @@
     },
     {
       "famille": "br-litteral",
+      "fichier": "Source/High Elf Player's Guide/18 - Dreams.md",
+      "ref": "example-dreams#1 :: 1d10|dream",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.50 : chaque ligne de la table Example Dreams imprime le rêve en italique, puis son interprétation à la ligne dans la même cellule."
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/High Elf Player's Guide/20 - Elders of the Asur.md",
+      "ref": "experience-of-the-elders#1 :: character age|random age|time of birth|life experience|burden",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.53 : la cellule Burden imprime plusieurs effets, chacun ouvrant sa ligne."
+    },
+    {
+      "famille": "br-litteral",
       "fichier": "Source/Lustria/55 - Roleplaying Lizardmen.md",
       "ref": "lizardmen-and-injury#1 :: old one influence|skink temperament|saurus temperament",
       "occurrence": 1,
@@ -960,6 +978,42 @@
       "lot": "#5224",
       "date": "2026-11-30",
       "preuve": "PDF p.151 : la table MARKS OF THE OLD ONES imprime dans ses cellules des listes d'items en colonne, un item par ligne."
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Sea Wardens of Cothique/03 - The Port City of Tor Koruali.md",
+      "ref": "typical-punishments#1 :: crime|punishment",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.20 : la table Typical Punishments imprime une peine par ligne dans la cellule Punishment."
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Temple of Spite/10 - Getting aboard.md",
+      "ref": "encounters-on-temple-of-spite#1 :: location (1d100) a|b|c|d|who you meet|reaction (1d10) (+2 if asur in party)",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.31 : la colonne Reaction imprime une réaction par ligne (1-4 Indifferent, 5-6 Curious, 7+ Diligent), et la dernière rangée une liste 1d10 dans la cellule Who You Meet."
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Temple of Spite/27 - Dark Magic.md",
+      "ref": "dark-magic-complications#2 :: 1d100|result",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.63 : la rangée 37–48 imprime une liste 1d10 en colonne (1–3 Ugly, 4–7 Shoddy, 8–0 Unreliable)."
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Ubersreik Adventures III/25 - Part Three- The Cavalcade Comes To Town.md",
+      "ref": "timetable-of-events#1 :: time|events",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.98 : la colonne Events imprime une liste à puces, un item par ligne."
     },
     {
       "famille": "br-litteral",
@@ -4633,6 +4687,33 @@
     },
     {
       "famille": "cle-de-ligne-ambigue",
+      "fichier": "Source/The Emperor's Wrath/19 - Steam Tank Weapons.md",
+      "ref": "steam-tank-weapons#1 :: helblaster tri-gun",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.24-25 : deux tables sous le même titre, sans légende imprimée : les armes, puis leurs munitions sous des bandeaux au nom de chaque arme."
+    },
+    {
+      "famille": "cle-de-ligne-ambigue",
+      "fichier": "Source/The Emperor's Wrath/19 - Steam Tank Weapons.md",
+      "ref": "steam-tank-weapons#1 :: mortar",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.24-25 : deux tables sous le même titre, sans légende imprimée : les armes, puis leurs munitions sous des bandeaux au nom de chaque arme."
+    },
+    {
+      "famille": "cle-de-ligne-ambigue",
+      "fichier": "Source/The Emperor's Wrath/19 - Steam Tank Weapons.md",
+      "ref": "steam-tank-weapons#1 :: swivel gun",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.24-25 : deux tables sous le même titre, sans légende imprimée : les armes, puis leurs munitions sous des bandeaux au nom de chaque arme."
+    },
+    {
+      "famille": "cle-de-ligne-ambigue",
       "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
       "ref": "generer-les-cargaisons-disponibles#1 :: armes",
       "occurrence": 1,
@@ -5609,6 +5690,24 @@
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
+    },
+    {
+      "famille": "colonne-vide",
+      "fichier": "Source/Feast of Blood/36 - Kistiane Brockdorf.md",
+      "ref": "armour-points#1 :: ||",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.23 : silhouette de la feuille de personnage, cases de points d’armure imprimées vides, sans en-tête."
+    },
+    {
+      "famille": "colonne-vide",
+      "fichier": "Source/Feast of Blood/38 - Benni Bottomdown.md",
+      "ref": "armour-points#1 :: ||",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.27 : silhouette de la feuille de personnage, cases de points d’armure imprimées vides, sans en-tête."
     },
     {
       "famille": "colonne-vide",
@@ -15060,6 +15159,60 @@
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Feast of Blood/35 - Vasya Ghorshkov.md",
+      "ref": "experience#1 :: curent|spent|total",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.20 : cadre Experience de la feuille de personnage, cases à remplir imprimées vides."
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Feast of Blood/36 - Kistiane Brockdorf.md",
+      "ref": "armour#1 :: name|locations|enc|ap|qualities",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.22 : table Armour de la feuille de personnage imprimée vide."
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Feast of Blood/36 - Kistiane Brockdorf.md",
+      "ref": "experience#1 :: curent|spent|total",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.22 : cadre Experience de la feuille de personnage, cases à remplir imprimées vides."
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Feast of Blood/37 - Ursula Fangen.md",
+      "ref": "experience#1 :: curent|spent|total",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.24 : cadre Experience de la feuille de personnage, cases à remplir imprimées vides."
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Feast of Blood/38 - Benni Bottomdown.md",
+      "ref": "armour#1 :: name|locations|enc|ap|qualities",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.26 : table Armour de la feuille de personnage imprimée vide."
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Feast of Blood/38 - Benni Bottomdown.md",
+      "ref": "experience#1 :: curent|spent|total",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22",
+      "preuve": "PDF p.26 : cadre Experience de la feuille de personnage, cases à remplir imprimées vides."
     },
     {
       "famille": "rangee-vide",

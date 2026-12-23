@@ -1,0 +1,13 @@
+*Pages PDF 41*
+
+## <span id="page-40-0" data-folio="41"></span>**NACHTHAFEN**
+
+Located just above the Haunted Hills near the heart of Sylvania, Nachthafen is smaller than many of the settlements to its north and east, though no less steeped in history. At first glance, it appears to be a quiet and insular town, wary of outsiders arriving from western Sylvania or outer Stirland. Beneath that reserved exterior, however, runs a deep vein of bitterness and defiance. Those who oppose the von Carsteins know Nachthafen as one of the few places in Sylvania where allies can be found, thanks largely to the town's charismatic ruler, Gabriella von Bundebad (page 86).
+
+Working right under the nose of the von Carsteins, Gabriella von Bundebad's loyalties rest not with Sylvania and its ancestral rulers, but instead with Grand Count Alberich Haupt-Anderssen and the powers of Stirland. Von Bundebad keeps Nachthafen completely at peace to ensure that her machinations are free from scrutiny, taking pains to appear as a quiet and unobtrusive leader when visited by the tax collectors. She has deals in place to supply the inns of Nachthafen with cheap, low-quality ale — though customers pay the same price as anywhere else in Sylvania. Von Bundebad uses the excess profit to fund her opposition to those *blood relatives* she so despises, patiently waiting for the day her plans come to fruition.
+
+### **THE MIDNIGHT DAWN**
+
+Gabriella von Bundebad will not sit idly by and wait for the day that Sylvania rises to join the Empire proper. She's been furnishing local agents with information to help them oppose the rule of the von Carsteins and even occasionally leaking the locations of rivals to vampire hunters. Through a complex network of agents, Gabriella has even managed to keep a secure correspondence with Grand Count Alberich Haupt-Anderssen and offered him information on the movements of the von Carsteins' agents.
+
+To keep this up, she must keep on finding ways to fund her endeavours and to keep it quiet from the wider world at large. She's looking for new agents to undertake a large-scale heist — she intends for a group to rob the infamous von Carstein tax agent Matthias Primvik (page 87). She knows he will be passing through Sumpdorf (page 42) in the coming weeks, his wagon guarded by mercenaries. She suggests the Characters attempt to get jobs under him as those wagon guards if they're feeling cunning, or simply attack when he leaves the town. Whatever the case, no one must know what went down, nor that Gabriella was the one who planned the heist. Von Carstein retribution would be swift and vicious, so it must be carried out in the utmost secrecy.

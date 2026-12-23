@@ -171,8 +171,11 @@
     "id": "salzenmund",
     "type": "books",
     "label": "Salzenmund, City of Salt and Silver",
-    "abbr": "Salzemund",
+    "abbr": "Salzenmund",
+    "dir": "Source/Salzenmund - City Of Salt & Silver",
+    "pdf": "Salzenmund - City Of Salt & Silver.pdf",
     "language": "VO",
+    "teneur": "mixte",
     "folder": "Cadre de campagne"
   },
   {
@@ -180,7 +183,10 @@
     "type": "books",
     "label": "Reikland Miscellanea",
     "abbr": "RM",
+    "dir": "Source/Reikland Miscellanea",
+    "pdf": "Reikland Miscellanea.pdf",
     "language": "VO",
+    "teneur": "mixte",
     "folder": "Cadre de campagne"
   },
   {
@@ -201,6 +207,135 @@
     "dir": "Source/Deft Steps Light Fingers",
     "pdf": "Deft Steps Light Fingers.pdf",
     "language": "VO",
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "guide-des-hauts-elfes",
+    "type": "books",
+    "label": "High Elf Player's Guide",
+    "abbr": "HEPG",
+    "dir": "Source/High Elf Player's Guide",
+    "pdf": "High Elf Player's Guide.pdf",
+    "language": "VO",
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "guide-des-nains",
+    "type": "books",
+    "label": "Dwarf Player's Guide",
+    "abbr": "DPG",
+    "dir": "Source/Dwarf Player's Guide",
+    "pdf": "Dwarf Player's Guide.pdf",
+    "language": "VO",
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "sylvania",
+    "type": "books",
+    "label": "Sylvania: The Cursed County",
+    "abbr": "SYL",
+    "dir": "Source/Sylvania - The Cursed County",
+    "pdf": "Sylvania - The Cursed County.pdf",
+    "language": "VO",
+    "teneur": "mixte",
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "temple-of-spite",
+    "type": "books",
+    "label": "Temple of Spite",
+    "abbr": "TOS",
+    "dir": "Source/Temple of Spite",
+    "pdf": "Temple of Spite.pdf",
+    "language": "VO",
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "lords-of-stone-and-steel",
+    "type": "books",
+    "label": "Lords of Stone and Steel",
+    "abbr": "LSS",
+    "dir": "Source/Lords of Stone and Steel",
+    "pdf": "Lords of Stone and Steel.pdf",
+    "language": "VO",
+    "niveauDeSection": 3,
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "taverns-of-the-old-world",
+    "type": "books",
+    "label": "Taverns of the Old World",
+    "abbr": "TAV",
+    "dir": "Source/Taverns of the Old World",
+    "pdf": "Taverns of the Old World.pdf",
+    "language": "VO",
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "sea-wardens-of-cothique",
+    "type": "books",
+    "label": "Sea Wardens of Cothique",
+    "abbr": "SWC",
+    "dir": "Source/Sea Wardens of Cothique",
+    "pdf": "Sea Wardens of Cothique.pdf",
+    "language": "VO",
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "gm-screen-booklet",
+    "type": "books",
+    "label": "GM Screen Booklet",
+    "abbr": "GMB",
+    "dir": "Source/GM Screen Booklet",
+    "pdf": "GM Screen Booklet.pdf",
+    "language": "VO",
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "hirelings-of-the-old-world",
+    "type": "books",
+    "label": "Hirelings of the Old World",
+    "abbr": "HOW",
+    "dir": "Source/Hirelings of the Old World",
+    "pdf": "Hirelings of the Old World.pdf",
+    "language": "VO",
+    "niveauDeSection": 3,
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "corsairs-of-captain-flariel",
+    "type": "books",
+    "label": "The Corsairs of Captain Flariel",
+    "abbr": "CCF",
+    "dir": "Source/The Corsairs of Captain Flariel",
+    "pdf": "The Corsairs of Captain Flariel.pdf",
+    "language": "VO",
+    "teneur": "mixte",
+    "niveauDeSection": 3,
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "night-parade",
+    "type": "books",
+    "label": "The Night Parade",
+    "abbr": "TNP",
+    "dir": "Source/The Night Parade",
+    "pdf": "The Night Parade.pdf",
+    "language": "VO",
+    "teneur": "mixte",
+    "niveauDeSection": 3,
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "warband-of-bayl",
+    "type": "books",
+    "label": "The Warband of Bayl of Many Eyes",
+    "abbr": "WBM",
+    "dir": "Source/The Warband of Bayl of Many Eyes",
+    "pdf": "The Warband of Bayl of Many Eyes.pdf",
+    "language": "VO",
+    "teneur": "mixte",
+    "niveauDeSection": 3,
     "folder": "Cadre de campagne"
   },
   {
@@ -266,7 +401,10 @@
     "type": "books",
     "label": "Empire en Ruine – Compagnon",
     "abbr": "EERC",
+    "dir": "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon",
+    "pdf": "Warhammer v4 - 5.0 L'Empire en Ruine Compagnon.pdf",
     "language": "VF",
+    "teneur": "mixte",
     "niveauDeSection": 3,
     "folder": "Cadre de campagne"
   },
@@ -312,7 +450,81 @@
     "type": "books",
     "label": "Aventures à Ubersreik III",
     "abbr": "AU3",
+    "dir": "Source/Ubersreik Adventures III",
+    "pdf": "Ubersreik Adventures III.pdf",
     "language": "VO",
+    "teneur": "scenario",
+    "folder": "Scénario"
+  },
+  {
+    "id": "emperors-wrath",
+    "type": "books",
+    "label": "The Emperor's Wrath",
+    "abbr": "EW",
+    "dir": "Source/The Emperor's Wrath",
+    "pdf": "The Emperor's Wrath.pdf",
+    "language": "VO",
+    "teneur": "mixte",
+    "niveauDeSection": 3,
+    "folder": "Scénario"
+  },
+  {
+    "id": "forest-of-hate",
+    "type": "books",
+    "label": "Forest of Hate",
+    "abbr": "FOH",
+    "dir": "Source/Forest of Hate",
+    "pdf": "Forest of Hate.pdf",
+    "language": "VO",
+    "teneur": "mixte",
+    "niveauDeSection": 3,
+    "folder": "Scénario"
+  },
+  {
+    "id": "feast-of-blood",
+    "type": "books",
+    "label": "Feast of Blood",
+    "abbr": "FOB",
+    "dir": "Source/Feast of Blood",
+    "pdf": "Feast of Blood.pdf",
+    "language": "VO",
+    "teneur": "scenario",
+    "niveauDeSection": 3,
+    "folder": "Scénario"
+  },
+  {
+    "id": "skarok-and-a-hard-place",
+    "type": "books",
+    "label": "Skarok and a Hard Place",
+    "abbr": "SHP",
+    "dir": "Source/Skarok and a Hard Place",
+    "pdf": "Skarok and a Hard Place.pdf",
+    "language": "VO",
+    "teneur": "scenario",
+    "niveauDeSection": 3,
+    "folder": "Scénario"
+  },
+  {
+    "id": "skeleton-crew",
+    "type": "books",
+    "label": "Skeleton Crew",
+    "abbr": "SKC",
+    "dir": "Source/Skeleton Crew",
+    "pdf": "Skeleton Crew.pdf",
+    "language": "VO",
+    "teneur": "scenario",
+    "folder": "Scénario"
+  },
+  {
+    "id": "spirit-of-mondstille",
+    "type": "books",
+    "label": "Spirit of Mondstille",
+    "abbr": "SOM",
+    "dir": "Source/Spirit of Mondstille",
+    "pdf": "Spirit of Mondstille.pdf",
+    "language": "VO",
+    "teneur": "scenario",
+    "niveauDeSection": 3,
     "folder": "Scénario"
   },
   {
@@ -430,6 +642,8 @@
     "type": "books",
     "label": "Empire en Ruine",
     "abbr": "EER",
+    "dir": "Source/Warhammer v4 - 5.0 L'Empire en Ruine",
+    "pdf": "Warhammer v4 - 5.0 L'Empire en Ruine.pdf",
     "language": "VF",
     "teneur": "scenario",
     "folder": "Scénario"

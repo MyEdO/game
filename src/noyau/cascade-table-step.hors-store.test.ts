@@ -170,9 +170,9 @@ describe('Étape à TABLE — le tirage sur tableau, résolu en un site', () => 
     for (const l of ['Table — Nains (ADE I)', 'Table — Ogres (ADE II)']) {
       expect(hasBookMarker(l), `provenance NON détectée : « ${l} »`).toBe(true);
     }
-    // Faux positifs d'un critère par tokens : « Lustria »/« Salzemund » SONT des `abbr` de `books.json`,
+    // Faux positifs d'un critère par tokens : « Lustria »/« Salzenmund » SONT des `abbr` de `books.json`,
     // et aussi des noms du décor — en clair dans un libellé, ce n'est pas une référence de livre.
-    for (const l of ['Rencontres de Lustria', 'Ruelles de Salzemund']) {
+    for (const l of ['Rencontres de Lustria', 'Ruelles de Salzenmund']) {
       expect(hasBookMarker(l), `faux positif : « ${l} »`).toBe(false);
     }
   });
