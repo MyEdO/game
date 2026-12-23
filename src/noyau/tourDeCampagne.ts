@@ -160,6 +160,8 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { fluxDerive, makeRNG, tirerUn } from '../engine/dice';
 import { cleDuNoeud, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
+import { forceLEnceinte, machinesDe } from './monde/machinesDeSiege';
+import { ajouterLaPossession } from './possessionsFlow';
 import { battleOutcome, clampMight, mightReduction, puissancesDeDepart, type IssueDeLaBataille } from '../engine/massBattle';
 import { buildActorView } from '../engine/actorView';
 import { corruptionGain } from '../engine/corruption';
@@ -346,7 +348,8 @@ const jouerAuMonde = (get: Get, set: Set, ops: readonly GameOp[]): void =>
 /** Pose au lieu `lieu` la compagnie `label` du profil `profil`, ralliée à la faction `faction`, et rend son id : numérotée
  *  quand une autre porte son nom (`numerote`, MyEdO/game#7576), créée sous son profil et selon `o` (`creerLaCompagnie`,
  *  `OptionsDeCreationDeCompagnie`), posée à son lieu et ralliée à sa faction
- *  par les ops du monde `deplacerCompagnie` et `changerDeFaction`, engagée à son effectif (`engagerLEffectifDeDepart`),
+ *  par les ops du monde `deplacerCompagnie` et `changerDeFaction`, engagée à son effectif (`engagerLEffectifDeDepart`), les
+ *  engins de son profil à son premier membre (`ProfilDeCompagnie.engins`, MyEdO/game#7632),
  *  puis logée à son lieu (`logerLaCompagnieASonLieu`). Geste UNIQUE de la pose de départ et de la levée. MyEdO/game#5959 */
 function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil, faction: Id<'faction'>, lieu: IdDeLieu, o: OptionsDeCreationDeCompagnie = {}): IdDeCompagnie {
   const noms = new Set(get().compagnies.map((c) => c.label));
@@ -355,6 +358,8 @@ function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil
   const { id } = compagnies[compagnies.length - 1];
   jouerAuMonde(get, set, [{ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu } } }, { op: 'changerDeFaction', compagnie: { id }, faction: { id: faction } }]);
   engagerLEffectifDeDepart(get, id, get().profilsDeCompagnie[profil]);
+  const [chef] = effectifDeLaCompagnie(get(), id);
+  if (chef) for (const trappingId of get().profilsDeCompagnie[profil].engins ?? []) ajouterLaPossession(get, set, { nature: 'engin', trappingId, ownerId: chef.id, location: { kind: 'avec-son-proprietaire' }, items: [] });
   logerLaCompagnieASonLieu(get, set, id);
   return id;
 }
@@ -733,18 +738,21 @@ function conduiteDuQuand(s: Jeu, quand: ConditionCondCtx | undefined): { but: Bu
   return undefined;
 }
 
-/** Ce que vaut un défenseur derrière son enceinte (`MapPlace.assaut`), en assaillants. Valeur maison du tour. MyEdO/game#7566 */
+/** Ce que vaut un défenseur derrière son enceinte (`MapPlace.assaut`), en assaillants sans machine de siège. Valeur maison du
+ *  tour. MyEdO/game#7566 ; MyEdO/game#7632 */
 const ASSAILLANTS_PAR_DEFENSEUR = 2;
 
 /** Le rapport de forces de la compagnie `c` au lieu `lieu`, dans [0, 1] : ses membres debout (`membresDebout`) sur la
  *  force hostile du lieu (`forcesHostiles`), comptée `ASSAILLANTS_PAR_DEFENSEUR` fois à un lieu clos (`MapPlace.assaut`) où
- *  `c` n'a pas sa place (`aSaPlaceAuLieu`), borné à 1 ; 1 sans force hostile. Valeur maison du tour. PUR.
- *  MyEdO/game#5956 ; MyEdO/game#7566 */
-const rapportDeForces = (s: Jeu, c: Compagnie, forces: ReadonlyMap<IdDeLieu, number>, lieu: IdDeLieu): number => {
+ *  `c` n'a pas sa place (`aSaPlaceAuLieu`) et qu'elle n'a pas de quoi forcer (`forceLEnceinte`), borné à 1 ; 1 sans force
+ *  hostile. Valeur maison du tour. PUR. MyEdO/game#5956 ; MyEdO/game#7566 ; MyEdO/game#7632 */
+const rapportDeForces = (s: Jeu & CatalogueDeLaPartie, c: Compagnie, forces: ReadonlyMap<IdDeLieu, number>, lieu: IdDeLieu): number => {
   const adverse = forces.get(lieu) ?? 0;
   if (adverse === 0) return 1;
-  const clos = placeById(s.worldMap!, lieu)?.assaut !== undefined && !aSaPlaceAuLieu(s, c, lieu);
-  return Math.min(1, membresDebout(s, c.id).length / (clos ? adverse * ASSAILLANTS_PAR_DEFENSEUR : adverse));
+  const debout = membresDebout(s, c.id).length;
+  const clos = placeById(s.worldMap!, lieu)?.assaut !== undefined && !aSaPlaceAuLieu(s, c, lieu)
+    && !forceLEnceinte(machinesDe(s.possessions, effectifDeLaCompagnie(s, c.id)), debout, s.catalogue);
+  return Math.min(1, debout / (clos ? adverse * ASSAILLANTS_PAR_DEFENSEUR : adverse));
 };
 
 /** La valeur d'un lieu candidat pour chaque but : `conquerir` et `chasser`, le rapport de forces (`rapportDeForces`) ;

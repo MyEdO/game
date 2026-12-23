@@ -13,7 +13,8 @@ import { canTakeAction, isOutOfAction } from '../../engine/conditions';
 import { aRecharger } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
 import { indiceDeRecharge } from '../../engine/crewedWeapon';
-import { coupsRestants, indiceDeRepetition } from '../../engine/qualities/dispatch';
+import { coupsRestants, crewedTeamIndice, indiceDeRepetition, type QualityCarrier } from '../../engine/qualities/dispatch';
+import { warMachineCrewRequired } from '../../engine/warMachineCrew';
 import { distanceDeContact, footprintN, footprintTiles, porteParLaScene } from './footprint';
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, DELTA_DIR8, type Dir8 } from '../../geometry/dir8';
 import { dansLaZoneJouable, isWalkable, tileAt, type Scene } from './scene';
@@ -155,6 +156,13 @@ export function servingCrewPresent(chef: Combatant, combatants: Combatant[], cat
   if (!engine) return apt.length;
   return apt.filter((c) => hasWeaponGroupSkill(c, engine, 'distance')).length;
 }
+
+/** L'équipe que demande une pièce, au moins un homme. ADE II 08 l.233 ; AA 10 l.230 */
+export const equipeDeLaPiece = (piece: QualityCarrier, cat: Catalogue): number => Math.max(1, warMachineCrewRequired(piece, cat), crewedTeamIndice(piece, cat));
+
+/** Les servants aptes (`exposedCrew`) de `poste` parmi `combatants` font-ils toute son équipe (`equipeDeLaPiece`) ? PUR. */
+export const equipeComplete = (poste: ShipPoste, combatants: readonly Combatant[], cat: Catalogue): boolean =>
+  exposedCrew(combatants.filter((c) => poste.crewIds?.includes(c.id))).length >= equipeDeLaPiece(poste.item, cat);
 
 /** Un combattant qui SERVIRAIT `poste` (en deviendrait chef) possède-t-il la Compétence Projectiles APPROPRIÉE
  *  au Groupe de l'engin (AA 10 l.230) — donc COMPTERAIT-il dans l'effectif (vs simple « aide » qui déplace/

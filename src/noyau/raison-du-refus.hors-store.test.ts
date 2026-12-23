@@ -232,6 +232,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   baremePosteFixe: [{ poste: 'survie', px: 50 }],
   baremeHorsFourchette: [{ poste: 'bonus', min: 25, max: 50 }],
   carriereInconnue: [{ id: 'absente' }],
+  enginInconnu: [{ id: 'absent' }],
   especeInconnue: [{ id: 'absente' }],
   especeSansCarriere: [{ espece: { id: 'humains-reiklander' }, carriere: { id: 'alchimiste' } }],
   ordresPoids: [{ but: 'chasser', poids: -0.5 }],

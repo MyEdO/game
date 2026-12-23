@@ -7,9 +7,9 @@ import type { BattleState } from './etat';
 import { mannedPosteWeapon } from '../engine/items';
 import { warMachineCrewRequired, warMachineCrewPenalty } from '../engine/warMachineCrew';
 import { exposedCrew } from '../engine/shipCritical';
-import { footprintN, footprintTiles } from './monde/footprint';
+import { distanceDeContact, footprintN, footprintTiles } from './monde/footprint';
 import { moveEnv } from './monde/combatGeometry';
-import { reachable, tileKey, tileFromKey } from './monde/path';
+import { reachable, tileKey, tileFromKey, walkComponentAt, walkComponentsFrom } from './monde/path';
 import { isWalkable, type Scene } from './monde/scene';
 import { planifierTranslationFormation, posteDeLaBataille } from './monde/shipPostes';
 import { decalage } from './translationDeLaScene';
@@ -110,4 +110,30 @@ export function pushReachable(battle: BattleState, scene: Scene, active: Combata
       && planifier(decalage(x - origin.x, y - origin.y))) out.set(k, d);
   }
   return out;
+}
+
+/** La machine de mêlée posée en `ici` sur `scene` a-t-elle fini : nulle structure à abattre pour vaincre
+ *  (`VictoryCondition`), et chacun des `adversaires` joignable à pied de là (`walkComponentsFrom`) ? L'IA la laisse alors
+ *  pour le combat. PUR. Valeur maison. MyEdO/game#7632 */
+export function machineSansEmploi(battle: BattleState, scene: Scene, ici: NonNullable<Combatant['pos']>, adversaires: readonly Combatant[], cat: Catalogue): boolean {
+  if (battle.victoryCondition?.type === 'destroyStructure') return false;
+  const atteintes = walkComponentsFrom(scene, ici, cat);
+  return adversaires.every(({ pos }) => !pos || atteintes.has(walkComponentAt(scene, pos.x, pos.y, pos.z ?? 0, cat) ?? -1));
+}
+
+/** Une machine de mêlée du camp de `actor`, qu'il ne sert pas, gagne-t-elle encore l'une des `structures` : son chef et son
+ *  équipe la servent (`pushEligible`, `pushCrewOk`), elle n'en touche aucune, et une poussée (`pushReachable`) l'en
+ *  rapproche ? Tant qu'elle marche, l'IA lui laisse la place devant la porte. PUR. Valeur maison. MyEdO/game#7632 */
+export function machineEnMarche(battle: BattleState, scene: Scene, actor: Combatant, structures: readonly Combatant[], cat: Catalogue): boolean {
+  return battle.combatants.some((chef) => {
+    const poste = chef.mannedPoste;
+    if (chef.kind !== actor.kind || !poste || !pushEligible(chef, cat) || poste.crewIds?.includes(actor.id)) return false;
+    const hull = meleeWarMachineHullOf(chef, battle.combatants, cat);
+    const arme = mannedPosteWeapon(chef, poste, cat);
+    if (!hull?.pos || !chef.pos || !arme || !pushCrewOk(poste, arme, battle.combatants, cat)) return false;
+    const reste = (pos: NonNullable<Combatant['pos']>) => Math.min(...structures.map((st) => distanceDeContact(scene, { ...hull, pos }, st, cat)));
+    const ici = reste(hull.pos);
+    const [dx, dy] = [hull.pos.x - chef.pos.x, hull.pos.y - chef.pos.y];
+    return ici > 1 && [...pushReachable(battle, scene, chef, hull, cat).keys()].map(tileFromKey).some(({ x, y }) => reste({ ...hull.pos!, x: x + dx, y: y + dy }) < ici);
+  });
 }

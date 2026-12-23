@@ -774,6 +774,7 @@ import {
   mountedWeaponBears,
   servingCrewPresent,
   servablePostes,
+  equipeComplete,
   serveAtPoste,
   crewPosteOf,
   rechargeDuTour,
@@ -791,7 +792,7 @@ import { bearingPostes, mostArmedSide } from './monde/shipBattery';
 import { manoeuvrerParLeBarreur, viragesAdmis } from './shipManeuver';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { warMachineFireWeapon, warMachineCrewRequired } from '../engine/warMachineCrew';
-import { pushCrewOk } from './siegePush';
+import { machineEnMarche, machineSansEmploi, pushCrewOk } from './siegePush';
 import { executerPoussee, preparerPoussee } from './pousseeDeCombat';
 import {
   fearSourceFor,
@@ -7445,9 +7446,10 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     // la décision sont fixées, et repassé tel quel aux ré-énumérations d'`aiApproachPlan`.
     losMemo: makeLosMemo(scene, smoke, get().catalogue),
     memoDeLaDecision: nouveauMemoDeLaDecision(),
-    // « Servir cette pièce » (MDG 12) : postes de siège NON servis adjacents — KIND-AGNOSTIQUE (l'appelant
+    // « Servir cette pièce » (MDG 12) : postes de siège adjacents à l'équipe incomplète (`equipeComplete`) — KIND-AGNOSTIQUE (l'appelant
     // impur a la liste complète des combattants). Vide en scène sans emplacement → aucun candidat (parité golden).
-    servablePostes: servablePostes(get().scene, enemy, battle.combatants).map(({ hull, poste }) => ({ hullId: hull.id, posteUid: poste.item.uid })),
+    servablePostes: servablePostes(get().scene, enemy, battle.combatants).filter(({ hull, poste }) => !equipeComplete(poste, battle.combatants, get().catalogue)
+      && !(poste.item.kind === 'melee' && assiege(battle, enemy) && machineSansEmploi(battle, scene, hull.pos!, heroes, get().catalogue))).map(({ hull, poste }) => ({ hullId: hull.id, posteUid: poste.item.uid })),
     // Les manœuvres sur soi que la barre du joueur lui offre ouvertes, désignées par leur argument `maneuverId` (#5042) ;
     // sans manœuvre sur soi (`selfManeuversOf`), aucune à offrir.
     manoeuvresSurSoiOffertes: selfManeuversOf(enemy, get().catalogue).length
@@ -7462,6 +7464,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
           ? firedWeapon(resolveTrapping, scene, enemy, cible, arme.uid, battle.combatants, undefined, undefined, get().catalogue)
           : effectiveWeapon(arme, weaponContextOf(enemy, arme, cible, undefined, get().catalogue), get().catalogue)),
         ...(poussee ? { poussee: { coque: poussee.hull, arrivees: poussee.reachable } } : {}),
+        ...(machineEnMarche(battle, scene, enemy, cibles, get().catalogue) ? { laisseLaPlace: true as const } : {}),
       },
     } : {}),
     // Tenue de FORMATION (#196) : crew d'un poste d'engin ACTIF (bélier, batterie de siège) → il ne charge
@@ -11582,6 +11585,8 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
     const freeMount = mountableNear(get(), battle, scene, enemy);
     if (freeMount) jouerSousLePiloteIA(get, enemy, (a) => a.monterEnSelle(freeMount.id));
   }
+  const servie = enemy.mannedPoste && assiege(battle, enemy) ? posteDeLaBataille(enemy.mannedPoste.item.uid, battle.combatants) : undefined;
+  if (servie?.poste.item.kind === 'melee' && servie.porteur.pos && machineSansEmploi(battle, scene, servie.porteur.pos, heroes, get().catalogue)) jouerSousLePiloteIA(get, enemy, (a) => a.quitterLePoste());
   const moi = inBattleId(get().battle!, enemy.id) ?? enemy;
   // Sélection de loadout (avant de bâtir l'entrée IA) : dégaine l'arme à distance hors de portée de mêlée,
   // l'arme de mêlée au contact — pour que `buildAiInput` voie le bon `weapons` (le tireur tire sa fronde).

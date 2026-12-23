@@ -4862,6 +4862,7 @@ export const fr = {
   // Le canal d'achat du plan (`noyau/delegationDuPlan.ts`, MyEdO/game#5214).
   'compagnie.duGroupe': 'Le groupe',
   'refus.carriereInconnue': 'carrière inconnue : {id}',
+  'refus.enginInconnu': 'engin de siège inconnu : {id}',
   'refus.especeInconnue': 'espèce inconnue : {id}',
   'refus.especeSansCarriere': 'l’espèce « {espece} » n’offre pas la carrière « {carriere} »',
   'refus.profilEffectif': 'effectif hors de 1 à {recrues} recrues ou non entier : {effectif}',

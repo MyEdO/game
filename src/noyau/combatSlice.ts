@@ -229,7 +229,7 @@ import {
   unitesDeLObjet,
   ficheDObjetPorte,
 } from '../engine/items';
-import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { talentFearIndice, hasCommandTeam, frenesieMaitrisee } from '../engine/combatFeatures/dispatch';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
 import { consommableDe, usageConsommeLObjet, usageDe } from '../engine/consumables';
@@ -276,7 +276,9 @@ import { suspendSource, effetsAgissants } from '../engine/suspension';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
 import { AVANCE_DE_RUPTURE } from '../engine/pursuit';
 import { placeCombatant, placerLeCouple, projeterLaBete } from './monde/spawn';
-import { ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
+import { ficheDEntite, ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
+import { machinesDe, mettreEnBatterie, type MiseEnBatterie } from './monde/machinesDeSiege';
+import { siegeEmplacementEntity } from './monde/siegeEmplacement';
 import {
   applyShipPostes,
   autoFormCrews,
@@ -332,7 +334,7 @@ import {
 import { idDeLaStructure, isInanimate, structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
-import { facingToward } from '../geometry/dir8';
+import { facingToward, type Dir8 } from '../geometry/dir8';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
 import { resolveVolley } from '../engine/volley';
 import type { ShipManeuverParticipant } from './pendings';
@@ -2051,19 +2053,34 @@ export function createCombatSlice(get: Get, set: Set) {
       const ancre = camps ? garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], encounterId, 'ancre de l’adversaire') : null;
       const depart = (enc.depart && scene.entryPoints?.[enc.depart.id]) ?? partyPos;
       // Un camp : ses héros vivants (couture d'ENTRÉE `entreeEnRencontre`, #2312 ; ni morts ni éjectés), sous `kind`, formés
-      // depuis `ici` hors des cases prises (`formationDeCombat`), qu'ils prennent à leur tour.
-      const former = (heros: readonly Combatant[], kind: Combatant['kind'], ici: Pt): Combatant[] => {
+      // depuis `ici` hors des cases prises (`formationDeCombat`), qu'ils prennent à leur tour. Celui qui donne l'assaut
+      // (`enc.siege`) y met d'abord en batterie les machines de siège de son effectif (`mettreEnBatterie`, MyEdO/game#7632).
+      const batteries: { kind: Combatant['kind']; facing: Dir8; mise: MiseEnBatterie }[] = [];
+      const former = (heros: readonly Combatant[], effectif: readonly Combatant[], kind: Combatant['kind'], ici: Pt): Combatant[] => {
         const vivants = heros.filter((h) => !h.dead && !h.outOfRencontre);
         const cibles = kind === 'ennemi' ? [depart] : ancre ? [ancre] : adversaires;
         const cap = capDeLaFormation(ici, cibles, capDuGroupe(get()) ?? 'S');
-        const cases = formationDeCombat(scene, ici, vivants, prises, cap);
-        for (const p of cases) prises.add(tileKey(p.x, p.y, p.z ?? 0));
-        return vivants.map((h, i) => entree(h, { kind, pos: cases[i] }));
+        const assaut = enc.siege === (kind === 'ennemi' ? 'ennemis' : 'groupe');
+        const { mises, arriere } = mettreEnBatterie(scene, ici, vivants, assaut ? machinesDe(get().possessions, effectif) : [], cap, prises, cat);
+        batteries.push(...mises.map((mise) => ({ kind, facing: cap, mise })));
+        const places = new Map(mises.flatMap((m) => [...m.places]));
+        const reste = vivants.filter((h) => !places.has(h.id));
+        formationDeCombat(scene, arriere, reste, prises, cap).forEach((p, i) => {
+          prises.add(tileKey(p.x, p.y, p.z ?? 0));
+          places.set(reste[i].id, p);
+        });
+        return vivants.map((h) => entree(h, { kind, pos: places.get(h.id)! }));
       };
       // Le camp du groupe, au départ de la rencontre (`EncounterDef.depart`), sinon où il se tient : le groupe engagé, ou les compagnies de son camp ; le camp adverse, à
       // l'ancre de la rencontre.
-      const heroes = former(camps?.groupe ? engages(camps.groupe) : party, 'heros', depart);
-      const adverses = camps && ancre ? former(engages(camps.adverses), 'ennemi', ancre) : [];
+      const effectifs = (liste: CampsDeLaRencontre['adverses']): Combatant[] => liste.flatMap(({ compagnie }) => effectifDeLaCompagnie(get(), compagnie));
+      const heroes = camps?.groupe ? former(engages(camps.groupe), effectifs(camps.groupe), 'heros', depart) : former(party, party, 'heros', depart);
+      const adverses = camps && ancre ? former(engages(camps.adverses), effectifs(camps.adverses), 'ennemi', ancre) : [];
+      // Chaque machine en batterie entre sous l'uid de sa possession, que `finalizeBattle` rend au registre. MyEdO/game#7632
+      const machines = batteries.map(({ kind, facing, mise: { machine, pos, servants } }): Combatant => {
+        const emplacement = garanti(siegeEmplacementEntity(machine.uid, machine.trappingId, pos, { crewIds: servants, facing }, cat), machine.trappingId, 'emplacement de la machine');
+        return { ...ficheDEntite(emplacement, presetDuNarratif(campaignNarratif), resolveTrapping, cat), kind, pos };
+      });
       // Chaque membre RÉFÉRENCE une entité de la scène. L'entité PORTE le profil/apparence/arme/traits
       // — on résout (membre + entité appariés), puis on spawne en CONSERVANT l'id de l'entité :
       // identité UNIFIÉE explo↔combat (Combatant.id === SceneEntity.id),
@@ -2127,7 +2144,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const mountCombatants: Combatant[] = [];
       for (const hero of presents) {
         const mp = heroCombatMount(hero, get().possessions, cat);
-        if (!mp) continue;
+        if (!mp || batteries.some(({ mise }) => mise.servants.includes(hero.id))) continue; // une machine se sert à pied
         const mount = entreeEnRencontre(projeterLaBete(mp, hero.pos ? { ...hero.pos } : { x: 0, y: 0 }, cat), sortieALEntree, cat);
         mount.mountable = true;
         mountUp(hero, mount, []); // câble mountId/riderId + partage la case (LDB 14 l.179)
@@ -2141,7 +2158,7 @@ export function createCombatSlice(get: Get, set: Set) {
         if (!hero.pos) continue;
         for (const { bete, montable } of compagnonsDuHeros(hero, get().possessions, cat)) {
           const compagnon = entreeEnRencontre(projeterLaBete(bete, undefined, cat), sortieALEntree, cat);
-          const pos = freeTilesNear(scene, { combatants: [...heroes, ...adverses, ...enemies, ...structures, ...mountCombatants, ...compagnons], zones }, hero.pos, 1, compagnon, cat)[0];
+          const pos = freeTilesNear(scene, { combatants: [...heroes, ...adverses, ...machines, ...enemies, ...structures, ...mountCombatants, ...compagnons], zones }, hero.pos, 1, compagnon, cat)[0];
           if (!pos) continue;
           compagnon.pos = pos;
           if (montable) compagnon.mountable = true;
@@ -2149,8 +2166,8 @@ export function createCombatSlice(get: Get, set: Set) {
         }
       }
       // MSRC 14 l.159-161 : les cordes des lignes de grappin, objets à Blessures, et les amarrages qu'elles tiennent.
-      const { cordes, amarrages } = poserLesGrappins(enc.grappins, scene, [...heroes, ...adverses, ...enemies, ...structures, ...mountCombatants, ...compagnons], cat);
-      const all = [...heroes, ...adverses, ...enemies, ...structures, ...mountCombatants, ...compagnons, ...cordes];
+      const { cordes, amarrages } = poserLesGrappins(enc.grappins, scene, [...heroes, ...adverses, ...machines, ...enemies, ...structures, ...mountCombatants, ...compagnons], cat);
+      const all = [...heroes, ...adverses, ...machines, ...enemies, ...structures, ...mountCombatants, ...compagnons, ...cordes];
       // COUCHE MER (navire-unité, MDG 14) : le groupe EMBARQUE — les PJ tiennent les rôles de leur navire
       // (l.39 « la performance des Personnages représente celle de tout l'équipage »). On les rattache à la coque
       // ALLIÉE (celle de campagne si connue, sinon la 1re coque alliée) → PASSAGERS (hors ordre ET hors rendu),
@@ -2164,6 +2181,10 @@ export function createCombatSlice(get: Get, set: Set) {
       // Postes d'artillerie (MDG 12-13) : sert chaque poste de coque à son chef de pièce (mannedPoste +
       // octroi du canon dérivé). Après le spawn, sur TOUS les combattants (héros/allié/ennemi indifférent).
       applyShipPostes(all, get().catalogue);
+      for (const { mise } of batteries) {
+        const [poste] = garanti(all.find((c) => c.id === mise.machine.uid)?.postes, mise.machine.uid, 'poste de la machine');
+        for (const id of mise.servants.slice(1)) serveAtPoste(garanti(all.find((c) => c.id === id), id, 'servant de la machine'), poste, all, cat);
+      }
       // Formation runtime des servants d'un poste TERRESTRE crewé (#210 résidu) : un servant sans position
       // PROPRE authorée (pos == celle de la coque) est réparti en anneau autour de l'empreinte — AVANT le
       // stampage de hauteur ci-dessous, pour que sa `pos.h` finale soit celle de sa case de formation.

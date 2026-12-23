@@ -227,6 +227,15 @@ rencontre s'y joue, l'autre camp devant les murs ; une visite garde `MapPlace.sc
 compagnies (`adversaire`), l'une `siege: "groupe"`, l'autre `siege: "ennemis"`, chacune avec son `depart` ; l'ouverture
 de la partie refuse une enceinte où l'une manque. Un défenseur y compte pour deux au rapport de forces de l'IA, et un
 profil renonce à chasser ou conquérir sous son `ordres.rapportMin` ; un profil sans ce seuil (la Waaagh) se jette sur tout.
+
+Le camp qui donne l'assaut (`EncounterDef.siege`), groupe ou compagnie, amène les engins de siège que possède son effectif
+(`Possession` de nature `engin`, `mettreEnBatterie` de `src/noyau/monde/machinesDeSiege.ts`) : chacun au plus près du départ du
+camp, servi par son propriétaire puis par les hommes sans machine, jusqu'à son équipe ; sous la moitié, il n'entre pas. Laisse
+donc devant la porte, dans l'axe du départ, la place d'une machine de 2 cases sur 2 et de ses servants. Une compagnie naît ou
+se lève avec les engins de son profil (`ProfilDeCompagnie.engins`) ; un groupe achète le sien (`unitKinds: ["engin"]` d'un
+marchand, ou l'Activité « Passer commande »). Pour l'IA, une machine à l'Atout Siège que ses hommes servent annule le compte
+double des défenseurs. Exemple : le `regiment` de `projets/ubersreik/contenu.ts`.
+
 L'ouvrage qui sort du cadre se prolonge sur la bande hors de `Scene.zoneJouable`, où il se perd dans la pénombre : arrêté au
 bord de la zone jouable, il se lirait comme un pan de mur isolé. Exemples : `plateau-enceinte-de-ville` et
 `plateau-enceinte-de-chateau` de `projets/ubersreik/ubersreik-projet.json`.

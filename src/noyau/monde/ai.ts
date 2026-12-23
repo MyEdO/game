@@ -202,7 +202,7 @@ export interface EnemyTurnInput {
   squad?: Combatant[];
   /** Les combattants de la bataille, y compris ceux hors de la perception de l'IA. LDB 14 l.110 */
   combatants?: readonly Combatant[];
-  /** Postes de siège NON servis à portée de SERVICE (emplacement/coque adjacent), surfacés par l'appelant
+  /** Postes de siège à portée de SERVICE (emplacement/coque adjacent) dont l'équipe est incomplète, surfacés par l'appelant
    *  impur (`servablePostes`, qui a la liste COMPLÈTE des combattants). Donnent un candidat `manPoste`
    *  KIND-AGNOSTIQUE. ABSENT/vide (toute fixture sans emplacement) → aucun candidat (parité golden). */
   servablePostes?: { hullId: string; posteUid: string }[];
@@ -220,6 +220,8 @@ export interface EnemyTurnInput {
     combattants: Combatant[];
     profils: (cible: Combatant) => Weapon[];
     poussee?: { coque: Combatant; arrivees: ReadonlyMap<string, number> };
+    /** Une machine de son camp gagne la structure (`machineEnMarche`) : il n'en approche pas à pied. MyEdO/game#7632 */
+    laisseLaPlace?: true;
   };
   /** Cet ennemi sert un poste d'engin ACTIF (`crewPosteOf`, #196 : bélier, batterie de siège — le naval lie
    *  déjà son équipage autrement, `shipOfCrew`) — il TIENT SA FORMATION plutôt que de charger : c'est le
@@ -734,15 +736,17 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     const armes = (meleeDeStructure?.profils(cible) ?? enemy.weapons)
       .filter((arme) => arme.type === 'melee' && !structureImmune(arme, cible));
     const combattants = meleeDeStructure?.combattants ?? [];
-    const attaque = !priereImposee && !input.sansAction
-      ? meleeWeaponInRangeList(scene, combattants, enemy, cible, armes) : undefined;
     const armeServie = posteUid ? armes.find((arme) => arme.uid === posteUid) : undefined;
+    const enPortee = (liste: Weapon[]) => (!priereImposee && !input.sansAction ? meleeWeaponInRangeList(scene, combattants, enemy, cible, liste) : undefined);
+    const parLaPiece = armeServie && enPortee([armeServie]);
     const poussee = meleeDeStructure?.poussee;
-    const vers = !attaque && armeServie && poussee && input.movement > 0
+    const vers = !parLaPiece && armeServie && poussee && input.movement > 0
       ? pousseeVersStructure(scene, enemy, combatGeomOfList(combattants, cible), armeServie, poussee) : null;
+    // Sa pièce avant son arme : au contact, le chef frappe avec elle ; hors de portée, il la pousse d'abord. MyEdO/game#7632
+    const attaque = parLaPiece ?? (vers ? undefined : enPortee(armes));
     return {
       cible, attaque,
-      approche: armes.find((arme) => !posteUid || arme.uid !== posteUid),
+      approche: meleeDeStructure?.laisseLaPlace ? undefined : armes.find((arme) => !posteUid || arme.uid !== posteUid),
       poussee: vers && armeServie ? { to: vers.to, arme: armeServie } : null,
     };
   });
