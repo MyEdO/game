@@ -123,6 +123,10 @@
                 {
                   "op": "narrative",
                   "text": "Conservation : Vous préservez jusqu'à une journée de vivres."
+                },
+                {
+                  "op": "piecesMaintenues",
+                  "enc": 2
                 }
               ]
             }
