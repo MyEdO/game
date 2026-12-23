@@ -31,6 +31,7 @@ import { TABLES as tavernFlow } from './tavernFlow';
 import { TABLES as pursuitFlow } from './pursuitFlow';
 import { TABLES as poursuiteDuCombat } from './poursuiteDuCombat';
 import { TABLES as poursuiteComplexe } from './poursuiteComplexe';
+import { TABLES as poursuiteDuDesengage } from './poursuiteDuDesengage';
 import { TABLES as poursuiteParObstacles } from './poursuiteParObstacles';
 import { TABLES as combatEffects } from './combatEffects';
 import { TABLES as corruptionFlow } from './corruptionFlow';
@@ -138,6 +139,7 @@ function assembler() {
     portFlow.appliers,
     poursuiteComplexe.appliers,
     poursuiteDuCombat.appliers,
+    poursuiteDuDesengage.appliers,
     poursuiteParObstacles.appliers,
     pursuitFlow.appliers,
     rencontresDeVoyage.appliers,

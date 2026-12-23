@@ -17,7 +17,7 @@ import { footprintN, footprintTiles } from './monde/footprint';
 import { planJump, type JumpPlan } from './monde/jumpMove';
 import { atterrissagesDeSaut, type Pt } from './monde/path';
 import type { Scene } from './monde/scene';
-import { casesParcourues, mountOf, movementRemaining, refusDuMouvement } from './mount';
+import { casesParcourues, fuitSonAdversaire, mountOf, movementRemaining, refusDuMouvement } from './mount';
 import { coutDeLAction, refusActionIndisponible, refusCoque, refusDeLaMontureEmportee, refusEngage, refusPriereImposee, refusRampe } from './refusDuTour';
 
 /** Un saut de l'actif : sa case d'arrivée, les cases qu'il dépense, son plan (`planJump`), ce que son Test prend au Tour,
@@ -52,14 +52,13 @@ export function sautsDuTour(scene: Scene | null, battle: BattleState, c: Combata
   const appuiAdmissible = (appui: Pt) => !arriveeOccupee(scene, battle, corps, appui, cat);
   const sauteur = { foot, tombants: corpsDuCouple(battle, c).map((k) => k.id), appuiAdmissible };
   const def = entreeDe('actions', 'saut', cat);
-  const reste = movementRemaining(battle, c, echelle, cat);
   return atterrissagesDeSaut(scene, c.pos, { ...moveEnv(scene, battle, corps, cat), blocked: new Set(), jump }, cat).flatMap((arrivee): SautDuTour[] => {
     const plan = planJump(scene, c.pos!, arrivee, mouvement, elanDuSaut(battle, c, arrivee), cat, sauteur);
     if (plan.kind === 'none') return [];
     const cases = chebyshev(arrivee, c.pos!);
     const prendLAction = plan.kind === 'test' && !!def && coutDeLAction(def, c) === 'action';
     const refus: RaisonDuRefus | null = !footprintTiles(arrivee, foot).every((p) => appuiAdmissible({ ...p, z: arrivee.z })) ? { motif: 'arriveeOccupee', qui: nomDe(c) }
-      : cases > reste ? { motif: 'mouvementInsuffisant', qui: nomDe(c), cout: cases, geste: 'franchirLeGouffre' }
+      : cases > movementRemaining(battle, c, echelle, cat, fuitSonAdversaire(battle, c, arrivee, echelle)) ? { motif: 'mouvementInsuffisant', qui: nomDe(c), cout: cases, geste: 'franchirLeGouffre' }
         : prendLAction ? refusDuTestDeSaut(battle, c, cat) : null;
     return [{ arrivee, cases, plan, prendLAction, refus }];
   });

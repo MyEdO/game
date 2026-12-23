@@ -57,7 +57,7 @@ import { executerPoussee } from './pousseeDeCombat';
 import { spellOps, spellOpsVisees, walkFlow } from '../engine/flowCore';
 import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { campOf, type Relation } from '../engine/relations';
-import { depenserLeMouvement, prendreToutLeMouvement, mountOf, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
+import { depenserLeMouvement, segmentJoue, prendreToutLeMouvement, mountOf, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
 import { pilotedByHuman } from './netOwnership';
 import { acteursEnJeu, actorIn, corpsDuCouple, inBattleId } from './monde/combatants';
 import { detenteurDuCiblage } from './targetingHolder';
@@ -709,7 +709,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       // Rejoindre la cible dans la Marche restante (pas une Charge → pas de bonus), puis attaquer.
       // MÊMES mutations qu'un segment de cliquerLaCaseDuCombat (snapshot d'annulation compris).
       const b = get().battle!;
-      const snapshot = (b.movementUsed ?? 0) === 0 ? captureMoveSnapshot(b, get().facing) : b.moveSnapshot ?? null;
+      const snapshot = segmentJoue(b) ? b.moveSnapshot ?? null : captureMoveSnapshot(b, get().facing);
       const geom = mountOf(b, active) ?? active;
       const approachPath = plan.path;
       const moveFrom = { ...active.pos! };

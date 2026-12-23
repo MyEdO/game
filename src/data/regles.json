@@ -4733,6 +4733,23 @@
             "sens": "desavantage",
             "famille": "circonstance"
           }
+        ],
+        "tests": [
+          {
+            "id": "poursuivre",
+            "label": "Poursuite du désengagé",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 124,
+              "note": "CRB 021 l.510"
+            },
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            }
+          }
         ]
       }
     ]

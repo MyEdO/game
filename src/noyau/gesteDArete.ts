@@ -20,7 +20,14 @@ import { inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './mond
 import { garanti } from '../lib/garanti';
 import { activeCombatant, mobileDuTour, refusDuTour } from './combatFlow';
 import { gacherLaVisee } from './visee';
-import { depenserLeMouvement, isMount, isRider, echelleDeMarche, movementRemaining } from './mount';
+import {
+  depenserLeMouvement,
+  isMount,
+  isRider,
+  echelleDeMarche,
+  movementRemaining,
+  fuitSonAdversaire,
+} from './mount';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import type { BatchParticipant, CascadeStep, ChuteVolontaire } from './pendings';
 import { buildBand, choiceStep, openSequence } from './rollSeam';
@@ -128,7 +135,7 @@ function refusDeLaSuspension(s: Jeu & Partial<CatalogueDeLaPartie>, chute: Chute
   const c = garanti(inBattleId(b, tombantId), tombantId, 'sauteur');
   const echelle = echelleDe(s.scene);
   const cout = mouvementDeLaChute(chute, true, echelleDeMarche(b, c, echelle, catalogueDu(s)));
-  return movementRemaining(b, c, echelle, catalogueDu(s)) < cout ? { motif: 'mouvementInsuffisant', qui: nomDe(c), cout, ...echelleDuFait(s.scene), geste: 'seSuspendre' } : null;
+  return movementRemaining(b, c, echelle, catalogueDu(s), fuitSonAdversaire(b, c, chute.to, echelle)) < cout ? { motif: 'mouvementInsuffisant', qui: nomDe(c), cout, ...echelleDuFait(s.scene), geste: 'seSuspendre' } : null;
 }
 
 /** Le mobile peut-il accomplir un geste déplaçant MAINTENANT ? (sélecteur de store, valeur primitive). */
@@ -161,7 +168,7 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
   if (mode === 'battle' && battle) {
     const mobile = garanti(inBattleId(battle, chute.initiateurId), chute.initiateurId, 'sauteur');
     const cout = mouvementDeLaChute(chute, initiateur?.suspendre === true, echelleDeMarche(battle, mobile, echelleDe(scene), catalogue));
-    soldeDeLAction(set, battle, mobile, chute.tombants.some((x) => x.tenter === true), cout, get().catalogue);
+    soldeDeLAction(set, battle, mobile, chute.tombants.some((x) => x.tenter === true), cout, fuitSonAdversaire(battle, mobile, chute.to, echelleDe(scene)), get().catalogue);
   }
   bus.emit(EVT.SCENE_DIRTY);
   if (mode === 'battle') {
@@ -266,10 +273,10 @@ function tombantsDe(get: Get, battle: BattleState | null, initiateur: Combatant)
 
 /** SOLDE de l'Action/du Mouvement d'un tour à la tentative de saut (`reglerLaChute`) — nommé pour être
  *  joué AVANT l'atterrissage, là où il ne dépend d'aucun dé (LDB 13 l.86-88). `mouvement` = cases
- *  dépensées (`mouvementDeLaChute`). */
-function soldeDeLAction(set: Set, battle: BattleState, mobile: Combatant, actionSpent: boolean, mouvement: number, cat: Catalogue): void {
+ *  dépensées (`mouvementDeLaChute`), dont le Move de fuite quand le pas `fuit`. */
+function soldeDeLAction(set: Set, battle: BattleState, mobile: Combatant, actionSpent: boolean, mouvement: number, fuit: boolean, cat: Catalogue): void {
   if (actionSpent) gacherLaVisee(battle, activeCombatant(battle), 'action', cat);
-  set({ battle: { ...battle, ...depenserLeMouvement(battle, mobile, mouvement, cat), acted: actionSpent || battle.acted, action: null, reachable: new Map(), preview: null } });
+  set({ battle: { ...battle, ...depenserLeMouvement(battle, mobile, mouvement, cat, fuit), acted: actionSpent || battle.acted, action: null, reachable: new Map(), preview: null } });
 }
 
 /** Le corps de chaque geste déplaçant, le geste accordé (`gesteDArete`), depuis la case du mobile. */
@@ -297,7 +304,8 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
       // LDB 85 l.162 · LDB 15 l.55 · CRB 032 l.13
       const echelle = echelleDe(scene);
       const cost = hasClimbFullSpeed(mover.traits, cat) ? 1 : mouvementDEscalade(scene, from, to, echelleDeMarche(battle, mover, echelle, cat));
-      if (movementRemaining(battle, mover, echelle, cat) < cost) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout: cost, ...echelleDuFait(scene), geste: 'grimper' });
+      const fuit = fuitSonAdversaire(battle, mover, to, echelle);
+      if (movementRemaining(battle, mover, echelle, cat, fuit) < cost) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout: cost, ...echelleDuFait(scene), geste: 'grimper' });
       if (plan.kind === 'test' && battle.acted) return void refuserGeste(get, set, { motif: 'testSansAction', qui: nomDe(mover), test: 'escalade' });
       if (arriveeOccupee(scene, battle, mover, to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
       if (plan.kind === 'free') placeCombatant(mover, scene, to);
@@ -305,7 +313,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
       const log = plan.kind === 'free' && plan.auto
         ? prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'escalade' })])
         : battle.log;
-      set({ battle: { ...battle, ...depenserLeMouvement(battle, mover, cost, cat), log, acted: plan.kind === 'test' || battle.acted, action: null, reachable: new Map(), preview: null } });
+      set({ battle: { ...battle, ...depenserLeMouvement(battle, mover, cost, cat, fuit), log, acted: plan.kind === 'test' || battle.acted, action: null, reachable: new Map(), preview: null } });
       bus.emit(EVT.SCENE_DIRTY);
     } else if (plan.kind === 'free') {
       poserLeGroupe(get, set, to);
@@ -331,7 +339,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     // Le pas, et l'allège d'une arête franchissable (`mouvementDeLaChute`, patron de l'`enjamber`).
     const echelle = echelleDe(scene);
     const cout = battle ? mouvementDeLaChute(plan, false, echelleDeMarche(battle, mover, echelle, cat)) : 0;
-    if (battle && movementRemaining(battle, mover, echelle, cat) < cout) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout, ...echelleDuFait(scene), geste: 'sauter' });
+    if (battle && movementRemaining(battle, mover, echelle, cat, fuitSonAdversaire(battle, mover, plan.to, echelle)) < cout) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout, ...echelleDuFait(scene), geste: 'sauter' });
     const tombants = tombantsDe(get, battle, mover);
     // Membre VIVANT non debout : maison `chute-tombant-non-debout` (EDO 01 l.231, LDB 15 l.82).
     const nonDebout = tombants.find((c) => !estDebout(c));
@@ -370,11 +378,12 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     const { catalogue: cat } = get();
     const echelle = echelleDe(scene);
     const cout = mouvementDeLEnjambee(plan.allege, echelleDeMarche(battle, mover, echelle, cat));
-    if (movementRemaining(battle, mover, echelle, cat) < cout) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout, ...echelleDuFait(scene), geste: 'enjamber' });
+    const fuit = fuitSonAdversaire(battle, mover, plan.to, echelle);
+    if (movementRemaining(battle, mover, echelle, cat, fuit) < cout) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout, ...echelleDuFait(scene), geste: 'enjamber' });
     if (arriveeOccupee(scene, battle, mover, plan.to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
     placeCombatant(mover, scene, plan.to);
     const log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'rebord' })]);
-    set({ battle: { ...battle, ...depenserLeMouvement(battle, mover, cout, cat), log, action: null, reachable: new Map(), preview: null } });
+    set({ battle: { ...battle, ...depenserLeMouvement(battle, mover, cout, cat, fuit), log, action: null, reachable: new Map(), preview: null } });
     bus.emit(EVT.SCENE_DIRTY);
   },
 };

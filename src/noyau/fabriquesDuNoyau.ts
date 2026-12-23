@@ -432,7 +432,6 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'course'
   | 'courte'
   | 'cout'
-  | 'crb'
   | 'crans'
   | 'crb'
   | 'creancier'
@@ -483,6 +482,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'des'
   | 'desarmement'
   | 'desavantage'
+  | 'desengage'
   | 'desengagement'
   | 'desertion'
   | 'designation'
@@ -628,6 +628,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'faveur'
   | 'feinte'
   | 'fer'
+  | 'fermer'
   | 'feu'
   | 'file'
   | 'fin'
@@ -1306,7 +1307,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'voyage'
   | 'vue'
   | 'zero'
-  | 'zone';
+  | 'zone'
 /** Une clé de libellé, ses segments joints par des tirets. */
 export type Segments<S extends string> = S extends `${infer A}.${infer B}` ? `${A}-${Segments<B>}` : S;
 /** Les clés de chaque membre de l'union `U`. */

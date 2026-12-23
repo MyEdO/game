@@ -708,12 +708,14 @@ export function pullToward(
   return { dest: pointDeCase(cur.x, cur.y, tz), pulled };
 }
 
+/** Le pas de `from` à `to` n'approche-t-il pas `foe`, en ligne droite (`distanceEntre`) ? LDB 15 l.68 ; CRB 021 l.278 */
+export const nApprochePas = (echelle: Echelle, from: Pt, to: Pt, foe: Pt): boolean => distanceEntre(echelle, to, foe) >= distanceEntre(echelle, from, foe);
+
 /** Cases atteignables pour une FUITE (LDB 15 l.68 : « dans la direction OPPOSÉE à celle de
  *  votre adversaire ») : la portée de Course (`range`) restreinte aux cases qui n'APPROCHENT PAS `foe` —
  *  leur distance à l'adversaire (`distanceEntre`) doit être ≥ à celle de la case de départ. Pur. */
 export function fleeReachable(scene: Scene, from: Pt, foe: Pt, range: number, env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): Map<string, number> {
-  const echelle = echelleDe(scene), here = distanceEntre(echelle, from, foe);
-  const course = reachable(scene, from, range, env, cat), sEloigne = (k: string) => distanceEntre(echelle, tileFromKey(k), foe) >= here;
+  const echelle = echelleDe(scene), course = reachable(scene, from, range, env, cat), sEloigne = (k: string) => nApprochePas(echelle, from, tileFromKey(k), foe);
   return course instanceof PorteeLibre ? course.filtree(sEloigne, foe) : porteeFiltree(course, sEloigne);
 }
 

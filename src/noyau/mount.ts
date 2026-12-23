@@ -11,7 +11,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { armeTientUnPion, conditionGating, isOutOfAction } from '../engine/conditions';
 import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
 import { sizeGap, type SizeCategory } from '../engine/size';
-import { fearSizeAsMount, fleeMovementBonus, reglesIgnorees, runMovementBonus } from '../engine/combatFeatures/dispatch';
+import { fearSizeAsMount, fleeMovementBonus, reglesIgnorees, runMovementBonus, verseUnMoveDeFuite } from '../engine/combatFeatures/dispatch';
 import type { AttackOptions } from '../engine/combat';
 import type { LigneDeModificateur, LigneDeSource } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -30,7 +30,11 @@ import { placeCombatant } from './monde/spawn';
 import { accepteUnCavalier, hasNoRun, isSkittishMount, multiplicateurDeFoulee, runMultiplier } from '../engine/traits/dispatch';
 import { meleeWarMachineHullOf } from './siegePush';
 import { structureImmune } from '../engine/structures';
-import { approcheUtile, type Pt } from './monde/path';
+import {
+  approcheUtile,
+  type Pt,
+  nApprochePas,
+} from './monde/path';
 import type { BattleState, Jeu } from './etat';
 import { corpsDuCouple, inBattleId, possessionEnJeu } from './monde/combatants';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
@@ -368,28 +372,55 @@ export function reserveDeCourse(battle: BattleState, c: Combatant, dr: number, e
   return { corps: (mountOf(battle, c) ?? c).id, total, reste: total };
 }
 
-/** Les cases de la réserve de déplacement (`BattleState.reserveDeMouvement`) que `c` peut encore dépenser : celles du
- *  corps qui le porte. */
-const resteDeLaReserve = (battle: BattleState, c: Combatant): number =>
-  battle.reserveDeMouvement?.corps === (c.mountId ?? c.id) ? battle.reserveDeMouvement.reste : 0;
+/** Le Move de plus que le Désengagement réussi verse à `c`, un Mouvement entier du corps qui se déplace, loin de `devant` ;
+ *  aucun sans le Talent (`verseUnMoveDeFuite`) ni adversaire. CRB 021 l.278 ; CRB 036 l.239 */
+export function moveDeFuiteDe(battle: BattleState, c: Combatant, devant: Combatant | undefined, echelle: Echelle, cat: Catalogue): BattleState['moveDeFuite'] {
+  if (!devant || !verseUnMoveDeFuite(c, cat)) return null;
+  const total = mountMovement(battle, c, echelle, cat);
+  return { corps: (mountOf(battle, c) ?? c).id, total, reste: total, devant: devant.id };
+}
+
+/** Le pas de `c` vers `vers` n'approche-t-il pas l'adversaire de son Move de fuite (`BattleState.moveDeFuite`), seul pas qui
+ *  le dépense ? CRB 021 l.278 */
+export function fuitSonAdversaire(battle: BattleState, c: Combatant, vers: Pt, echelle: Echelle): boolean {
+  const devant = inBattleId(battle, battle.moveDeFuite?.devant)?.pos;
+  return !!devant && !!c.pos && nApprochePas(echelle, c.pos, vers, devant);
+}
+
+type ReserveDeCases = 'reserveDeMouvement' | 'moveDeFuite';
+
+/** Les cases de la réserve `laquelle` que `c` peut encore dépenser : celles du corps qui le porte. */
+const resteDeLaReserve = (battle: BattleState, c: Combatant, laquelle: ReserveDeCases): number =>
+  battle[laquelle]?.corps === (c.mountId ?? c.id) ? battle[laquelle]!.reste : 0;
+
+const parcouruSurLaReserve = (battle: BattleState, laquelle: ReserveDeCases): number =>
+  battle[laquelle] ? battle[laquelle]!.total - battle[laquelle]!.reste : 0;
 
 /** Le Mouvement du Tour, entamé avant l'Action prise, est clos (règle maison, `refusDuMouvement`) ; ce qu'a porté la seule
  *  réserve ne l'entame pas. */
 const mouvementClos = (battle: BattleState): boolean =>
-  battle.acted && battle.movedPreAction && !(battle.reserveDeMouvement && (battle.movementUsed ?? 0) === 0);
+  battle.acted && battle.movedPreAction && !((battle.reserveDeMouvement || battle.moveDeFuite) && (battle.movementUsed ?? 0) === 0);
 
-/** Les cases parcourues ce Tour, celles de la réserve comprises. */
+/** Les cases parcourues ce Tour, celles des réserves comprises. */
 export const casesParcourues = (battle: BattleState): number =>
-  (battle.movementUsed ?? 0) + (battle.reserveDeMouvement ? battle.reserveDeMouvement.total - battle.reserveDeMouvement.reste : 0);
+  (battle.movementUsed ?? 0) + parcouruSurLaReserve(battle, 'reserveDeMouvement') + parcouruSurLaReserve(battle, 'moveDeFuite');
 
-/** L'état du tour une fois `cases` parcourues par `c` : la réserve d'abord, le Mouvement du Tour pour le reste. SOURCE
- *  UNIQUE de la dépense d'un segment de déplacement, qui gâche la visée de l'actif (`gacherLaVisee`). */
-export function depenserLeMouvement(battle: BattleState, c: Combatant, cases: number, cat: Catalogue): Pick<BattleState, 'movementUsed' | 'movedPreAction' | 'reserveDeMouvement'> {
+/** Un segment du Tour a-t-il dépensé du Mouvement ou du Move de fuite ? Le premier capture l'instantané
+ *  d'`annulerLeDeplacement` ; lu par lui, sa porte et les gestes qui posent un segment. */
+export const segmentJoue = (battle: BattleState): boolean =>
+  (battle.movementUsed ?? 0) > 0 || parcouruSurLaReserve(battle, 'moveDeFuite') > 0;
+
+/** L'état du tour une fois `cases` parcourues par `c` : le Move de fuite d'abord, si le pas `fuit` (`fuitSonAdversaire`, lu
+ *  avant le déplacement), puis la réserve, le Mouvement du Tour pour le reste. SOURCE UNIQUE de la dépense d'un segment de
+ *  déplacement, qui gâche la visée de l'actif (`gacherLaVisee`). */
+export function depenserLeMouvement(battle: BattleState, c: Combatant, cases: number, cat: Catalogue, fuit = false): Pick<BattleState, 'movementUsed' | 'movedPreAction' | 'reserveDeMouvement' | 'moveDeFuite'> {
   gacherLaVisee(battle, inBattleId(battle, battle.order[battle.turn]), 'mouvement', cat);
-  const surLaReserve = Math.min(resteDeLaReserve(battle, c), cases);
+  const enFuite = fuit ? Math.min(resteDeLaReserve(battle, c, 'moveDeFuite'), cases) : 0;
+  const surLaReserve = Math.min(resteDeLaReserve(battle, c, 'reserveDeMouvement'), cases - enFuite);
   return {
-    movementUsed: (battle.movementUsed ?? 0) + cases - surLaReserve, movedPreAction: battle.movedPreAction || !battle.acted,
+    movementUsed: (battle.movementUsed ?? 0) + cases - enFuite - surLaReserve, movedPreAction: battle.movedPreAction || !battle.acted,
     ...(battle.reserveDeMouvement ? { reserveDeMouvement: { ...battle.reserveDeMouvement, reste: battle.reserveDeMouvement.reste - surLaReserve } } : {}),
+    ...(battle.moveDeFuite ? { moveDeFuite: { ...battle.moveDeFuite, reste: battle.moveDeFuite.reste - enFuite } } : {}),
   };
 }
 
@@ -403,11 +434,12 @@ export function prendreToutLeMouvement(battle: BattleState, c: Combatant, echell
 /** Cases de Mouvement encore disponibles ce Tour : budget du Tour moins le Mouvement déjà parcouru
  *  (déplacement DÉCOMPOSABLE — règle maison, cf. `BattleState.movementUsed`). Le budget est la Marche
  *  (de la monture si cavalier), ÉTENDU par la Course (`battle.runBudget` = Marche + Course + DR, LDB 15 l.41), plus la
- *  réserve (`resteDeLaReserve`), seule quand le Mouvement est clos. Le reliquat ne se dépense que si `refusDuMouvement`
- *  l'admet (aucune Marche avant l'Action). */
-export function movementRemaining(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number {
-  const reserve = resteUtile(resteDeLaReserve(battle, c), echelle);
-  if (reserve && mouvementClos(battle)) return reserve;
+ *  réserve (`resteDeLaReserve`), le Move de fuite compris pour un pas qui `fuit` (`fuitSonAdversaire`) ; elles seules quand
+ *  le Mouvement est clos. Le reliquat ne se dépense que si `refusDuMouvement` l'admet (aucune Marche avant l'Action). */
+export function movementRemaining(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus(), fuit = false): number {
+  const enFuite = resteDeLaReserve(battle, c, 'moveDeFuite');
+  const reserve = resteUtile(resteDeLaReserve(battle, c, 'reserveDeMouvement') + (fuit ? enFuite : 0), echelle);
+  if ((reserve || enFuite) && mouvementClos(battle)) return reserve;
   return resteDuBudget(battle, Math.max(battle.runBudget ?? 0, mountMovement(battle, c, echelle, cat)), echelle) + reserve;
 }
 
@@ -424,17 +456,17 @@ function resteUtile(reste: number, echelle: Echelle): number {
 /** Le Mouvement du Tour EN COURS, tel que la jauge le montre (#2898) : ce qui reste (`movementRemaining`) et le
  *  budget du Tour, le parcouru compris. Lu par la console et par l'hôte texte. */
 export function mouvementDuTour(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): { restant: number; total: number } {
-  const restant = movementRemaining(battle, c, echelle, cat);
+  const restant = movementRemaining(battle, c, echelle, cat, true);
   return { restant, total: restant + casesParcourues(battle) };
 }
 
 /** Ce qui interdit à ce combattant de (encore) se déplacer librement ce Tour, sinon `null`. Mouvement décomposable,
  *  mais NON entrelacé avec l'Action (règle maison) : `mouvementEntrelace` une fois l'Action prise SI du Mouvement a
- *  déjà été parcouru avant elle (pas de « Mouvement → Action → Mouvement »), sauf la réserve, qui n'est pas le
+ *  déjà été parcouru avant elle (pas de « Mouvement → Action → Mouvement »), sauf les réserves, qui ne sont pas le
  *  Mouvement du Tour ; `mouvementEpuise` sans Mouvement restant. Faire « Action puis Mouvement » reste permis. */
 export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): 'mouvementEpuise' | 'mouvementEntrelace' | null {
-  if (mouvementClos(battle) && !resteDeLaReserve(battle, c)) return 'mouvementEntrelace';
-  return movementRemaining(battle, c, echelle, cat) > 0 ? null : 'mouvementEpuise';
+  if (mouvementClos(battle) && !resteDeLaReserve(battle, c, 'reserveDeMouvement') && !resteDeLaReserve(battle, c, 'moveDeFuite')) return 'mouvementEntrelace';
+  return movementRemaining(battle, c, echelle, cat, true) > 0 ? null : 'mouvementEpuise';
 }
 
 /** Les lignes de Combat monté de l'attaque de `attacker` sur `target` avec `weapon`, sur le canal de l'arme : la cible plus

@@ -16,6 +16,7 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   course: { courir: ['esquive', 'tresDifficile'] },
   chute: { tenter: ['escalade', 'difficile'] },
   saut: { 'avec-elan': ['natation', 'complexe'], 'sans-elan': ['perception', 'tresDifficile'] },
+  desengagement: { poursuivre: ['escalade', 'tresDifficile'] },
   fuite: { 'touche-en-fuyant': ['intuition', 'tresDifficile'] },
   'calme-d-approche': { 'se-rapprocher': ['commandement', 'difficile'], 'source-se-rapproche': ['intimidation', 'complexe'] },
   'interruption-de-focalisation': { maintenir: ['charme', 'complexe'] },
@@ -58,14 +59,14 @@ export function testDeFiche<R extends Regle>(regle: R, cle: Cle<R>): { skill: { 
 /** Le libellé d'un Test dans la fiche de test. */
 export const libelleDeTest = (duJeu: string): string => `${duJeu} (fiche de test)`;
 
-/** Pose la fiche de test au seam. */
+/** Pose la fiche de test au seam ; une règle dont seule une variante porte ses Tests garde sa fiche. */
 export function poserFicheDeTest(): void {
   if (origine) throw new Error('poserFicheDeTest : fiche de test déjà posée, `restaurerFiche` d’abord.');
   const livre = structuredClone([...regles]);
   origine = livre;
-  const posees = (Object.keys(FICHE_DE_TEST) as Regle[]).map((regle) => {
+  const posees = (Object.keys(FICHE_DE_TEST) as Regle[]).flatMap((regle) => {
     const r = livre.find((x) => x.id === regle)!;
-    return { ...r, tests: r.tests!.map((t) => ({ ...t, label: libelleDeTest(t.label), test: { ...t.test, ...testDeFiche(regle as Regle, t.id as never) } })) };
+    return !r.tests ? [] : { ...r, tests: r.tests.map((t) => ({ ...t, label: libelleDeTest(t.label), test: { ...t.test, ...testDeFiche(regle as Regle, t.id as never) } })) };
   });
   setDataset('regles', livre.map((r) => posees.find((p) => p.id === r.id) ?? r));
 }

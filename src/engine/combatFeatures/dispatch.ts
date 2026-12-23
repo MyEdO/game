@@ -228,6 +228,12 @@ export function fuitSansBrise(c: Combatant, cat: Catalogue = catalogueDuProcessu
   return featuresOf(c, cat).some(({ def }) => def.fuiteSansBrise);
 }
 
+/** Le Désengagement réussi de `c` lui verse-t-il un Move de plus. CRB 021 l.278 */
+export const verseUnMoveDeFuite = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.moveDeFuite);
+
+/** `c` peut-il poursuivre l'adversaire qui se Désengage de lui. CRB 021 l.510 */
+export const poursuitQuiSeDesengage = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.poursuitQuiSeDesengage);
+
 /** Ce que les Talents de `c`, qui court par `mouvementPar` au rôle `role`, apportent à sa poursuite (`poursuite`) : les DR
  *  de ses Tests et son Mouvement de plus ; `surTerrain` dit si l'un des milieux de la spécialisation est celui de la
  *  course. AA 13 l.68 ; CRB 021 l.161, l.278, l.510, l.538, l.628, l.656 */

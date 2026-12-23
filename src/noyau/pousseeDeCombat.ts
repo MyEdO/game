@@ -7,7 +7,7 @@ import { entiteDAction, evDuGeste, evLines, prolonger } from './combatLog';
 import { appliquerLesOps } from '../engine/ops';
 import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
-import { mountMovement } from './mount';
+import { mountMovement, segmentJoue } from './mount';
 import { gacherLaVisee } from './visee';
 import { captureMoveSnapshot } from './monde/combatGeometry';
 import { inBattleId } from './monde/combatants';
@@ -40,7 +40,7 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
   if (!battle || !scene) return false;
   const plan = preparerPoussee(battle, scene, active, get().catalogue);
   if (!plan || !plan.reachable.has(tileKey(to.x, to.y, to.z))) return false;
-  const snapshot = (battle.movementUsed ?? 0) === 0 ? captureMoveSnapshot(battle, get().facing) : battle.moveSnapshot ?? null;
+  const snapshot = segmentJoue(battle) ? battle.moveSnapshot ?? null : captureMoveSnapshot(battle, get().facing);
   const delta = { x: to.x - plan.origin.x, y: to.y - plan.origin.y };
   const deplaces = translaterFormation(battle.combatants, scene, [plan.hull.id, ...plan.poste.crewIds ?? []], decalage(delta.x, delta.y));
   if (!deplaces) return false;

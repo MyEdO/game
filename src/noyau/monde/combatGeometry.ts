@@ -412,12 +412,13 @@ export function isFlankOrRear(targetFacing: Dir8, dirToAttacker: Dir8 | GridPt):
 /** Instantané de `annulerLeDeplacement` (R6/LOT 6, #199) : ce que capture le PREMIER segment de Mouvement (ou de
  *  poussée d'engin, `pushCommitTile`) du Tour, pour tout défaire tant qu'aucune Action n'a été prise —
  *  positions de TOUS les combattants (un grand/une poussée a pu en déplacer d'autres), orientation,
- *  `movedPreAction`, la réserve de déplacement, la visée de chacun et le `loseNextMovement` que la poussée pose sur les servants (siegePush.ts). */
+ *  `movedPreAction`, les deux réserves de déplacement, la visée de chacun et le `loseNextMovement` que la poussée pose sur les servants (siegePush.ts). */
 export interface MoveSnapshot {
   pos: Record<string, Pt>;
   facing: Record<string, Dir8>;
   movedPreAction: boolean;
   reserveDeMouvement: BattleState['reserveDeMouvement'];
+  moveDeFuite: BattleState['moveDeFuite'];
   loseNextMovement: Record<string, EffectSource | undefined>;
   /** La visée que le Mouvement gâche, retirée d'ici quand un autre geste la gâche aussi (`gacherLaVisee`). CRB 036 l.175 */
   visee: Record<string, Combatant['aiming']>;
@@ -433,6 +434,7 @@ export function captureMoveSnapshot(battle: BattleState, facing: Record<string, 
     facing: { ...facing },
     movedPreAction: battle.movedPreAction,
     reserveDeMouvement: battle.reserveDeMouvement,
+    moveDeFuite: battle.moveDeFuite,
     loseNextMovement: Object.fromEntries(battle.combatants.map((c) => [c.id, c.loseNextMovement])),
     visee: Object.fromEntries(battle.combatants.map((c) => [c.id, c.aiming])),
   };
