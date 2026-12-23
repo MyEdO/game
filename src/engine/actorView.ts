@@ -29,6 +29,7 @@ import { possesses, skillBaseValue } from './skills';
 import { sourcesDArmureA } from './armourBypass';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { armeAPoudre } from './oups';
+import { effetsAgissants } from './suspension';
 
 /** Pose le champ `cle` de la vue en PARESSEUX : `calcul` ne tourne qu'au premier accès, puis se mémoïse.
  *  La vue se rebâtit à CHAQUE évaluation de Condition, et ces champs ne sont lus que par une famille.
@@ -59,6 +60,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     personnageJoueur: estUnHeros(c),
     horsDeSonTerrain: c.offTerrain === true,
   };
+  paresseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));
   // `aPassifVisible` rebalaie tout le collecteur `passiveMods` (séquelles, maladies, faim/soif, ivresse…).
   paresseux(vue, 'visiblePassive', () => aPassifVisible(c, cat));
   paresseux(vue, 'immunitePsychologique', () => isPsychImmune(c, undefined, cat)); // CRB 115 l.136

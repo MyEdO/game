@@ -215,7 +215,7 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
     banc.setState({ scene: null, battle: { combatants: [sorcier, allie, mk('E', 'ennemi')], log: [], order: ['M', 'B', 'E'], turn: 0, round: 1 } } as never);
     const lu = (id: string) => garanti(actorIn(banc.getState(), id), id, 'combattant');
     const sort = garanti(findSpellById(SPELL_ID), SPELL_ID, 'sort');
-    expect(previewCast(lu('M'), sort, { ctx: { s: banc.getState(), target: lu('E') } }).modsDR?.map((l) => [l.label, l.dr, l.ref])).toEqual([
+    expect(previewCast(banc.getState(), { missile: false }, lu('M'), lu('E'), sort, null, banc.getState().catalogue).modsDR?.map((l) => [l.label, l.dr, l.ref])).toEqual([
       ['Armure', -PA, { category: 'regles', id: 'repousser-les-vents' }],
       [`${garanti(findSpellById('waaagh'), 'waaagh', 'sort').label}, si le Test réussit`, 1, { category: 'spells', id: 'waaagh' }],
       [`${medaille.label}, si le Test réussit`, 1, { category: 'trappings', id: 'medaille-magique' }],
@@ -374,7 +374,7 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
 
     let partis = 0;
     for (let r = 1; r <= 100; r++) if (resolveCasting(hero, spell, deFixe(r), undefined, undefined, undefined, undefined, {}).cast) partis++;
-    expect(castLandProbability(hero, spell, undefined, {}), 'estimation : autre compte que les cent jets naturels').toBe(partis / 100);
+    expect(castLandProbability(hero, spell, { env: {} }), 'estimation : autre compte que les cent jets naturels').toBe(partis / 100);
   });
 
   it('incantation, jet POSÉ : dé saisi === naturel, Résilience === naturel', () => {

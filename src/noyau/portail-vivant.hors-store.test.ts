@@ -1,5 +1,5 @@
 /**
- * Portail vivant (EER p.191) : l’offre au porteur, le Test de Force Mentale, les démons invoqués, l’IA. Trait, manœuvre et
+ * Portail vivant (EER 103 l.143) : l’offre au porteur, le Test de Force Mentale, les démons invoqués, l’IA. Trait, manœuvre et
  * démon sont des fixtures de même forme que la donnée, posées au seam des datasets.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -43,7 +43,7 @@ const offertes = (active: Combatant) =>
   offresDeLActif({ active, battle: g().battle!, scene: g().scene, netMode: g().net.mode, gameTime: g().gameTime, state: g() }).flatMap((o) => (o.gate.ok ? [o.args] : []));
 const demons = (de: Combatant) => g().battle!.combatants.filter((c) => c.summon?.byId === de.id);
 
-describe('Portail vivant (EER p.191)', () => {
+describe('Portail vivant (EER 103 l.143)', () => {
   function duel(porteur: 'H' | 'E') {
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     (porteur === 'H' ? H : E).traits = [{ id: PORTAIL }];

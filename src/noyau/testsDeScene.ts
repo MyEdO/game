@@ -137,7 +137,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       }
       // Round suivant : la cascade-hôte (1 étape) reste, seul `pendingExtendedTest` gagne un Round (re-rendu).
       get().ecrireAuJournal(etendu);
-      set({ pendingExtendedTest: { ...p, total, rounds: [...p.rounds, ...rangeesDuRound(p, roundsOuverts(p) + 1)] } });
+      set({ pendingExtendedTest: { ...p, total, impliques: [...new Set([...p.impliques ?? [], ...participantsDuJet(p)])], rounds: [...p.rounds, ...rangeesDuRound(p, roundsOuverts(p) + 1)] } });
     },
     enfoncerLaPorte: () => {
       const p = get().pendingForceDoor;

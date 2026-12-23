@@ -4,6 +4,7 @@
  * Le store les ré-exporte (les imports existants `from './store'` restent valides).
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
+import type { IdDeCompagnie } from './designations';
 import type { IconId } from '../data/schemas/icons';
 import type {
   CharKey,
@@ -45,6 +46,7 @@ import type { OupsResolved, TableauDeMaladresse } from '../engine/oups';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type { StakeRef, SpellData } from '../data';
+import type { OvercastAxis } from '../engine/overcast';
 import type { CastResult, CritChoice, MissileResult, IncantationDuProjectile } from '../engine/magic';
 import type { HealMode, TestDeSoin } from '../engine/healing';
 import type { TypeAcquis } from '../engine/psychology';
@@ -122,6 +124,8 @@ export interface ScheduledEffect {
   flow?: Flow;
   cancelFlag?: string;
   respawn?: ScheduledRespawn;
+  /** Le détenu dont l'effet est le terme : retiré avec sa détention (`noyau/justiceFlow.ts`). MyEdO/game#7420 */
+  detenu?: string;
 }
 /** Récompenses capturées à la victoire (pour l'écran de fin de combat) : PX gagnés par héros, or récupéré,
  *  butin (noms d'objets, dans l'inventaire de groupe, assignables à un héros), ennemis vaincus (groupés). */
@@ -304,7 +308,7 @@ export interface PendingTest extends CibleMesuree {
    *  franchissent pas la modale : leur porte est `bandeTriggeredTest`, qui les tient au site. Une
    *  branche qui les exige (op `fall` d'un Critique de coque) lève à la reprise plutôt que de tirer
    *  une hauteur sur une coque absente. */
-  subi?: Pick<OpsCtxGele, 'critiqueId' | 'origineDuCoup' | 'location'> & { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number };
+  subi?: Pick<OpsCtxGele, 'critiqueId' | 'origineDuCoup' | 'location'> & { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number; drDOption?: number };
   /** Branches du Test : des FLOWS (le nœud `test` du Flow ; `Effect.test` y est normalisé). */
   onSuccess?: Flow;
   onFailure?: Flow;
@@ -806,6 +810,8 @@ export interface ToucheDeProjectile {
   critLocation?: HitLocation;
   overcastDamageSteps: number;
   overcastDurationSteps: number;
+  /** DR alloués à l'option du Sort (`OpsCtx.drDOption`). LDB 47 l.17 */
+  drDOption: number;
   chosenTableRolls?: number;
   conjureForm?: ConjureForm;
   /** Les Blessures critiques de la touche déjà tranchées à leur fenêtre, dans l'ordre (#1426 ; LDB 63 l.30) —
@@ -959,6 +965,8 @@ export interface SortSurLaCible {
   issue?: IssueDeTest;
   duree: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'>;
   overcastDurationSteps: number;
+  /** DR alloués à l'option du Sort (`OpsCtx.drDOption`). LDB 47 l.17 */
+  drDOption: number;
   chosenTableRolls?: number;
   conjureForm?: ConjureForm;
   sourceSpell?: OpsCtx['sourceSpell'];
@@ -1069,7 +1077,7 @@ export interface PendingMiscastStep {
   suppressReveal?: boolean;
   /** Le dé effectif à partir duquel l'étape, née d'une relance bornée, se relance sur la même table (`relance.relancerDes`). LDB 46 l.54 */
   relancerDes?: number;
-  /** Les tables dont une relance de la lignée a levé le remplacement (`relance.sansRemplacement`), par id. EERC p.19 */
+  /** Les tables dont une relance de la lignée a levé le remplacement (`relance.sansRemplacement`), par id. EERC 022 l.48-60 */
   sansRemplacement?: readonly string[];
   /** CIBLES de l'incantation qui a déclenché le tirage : elles reçoivent les `targetOps` de la ligne
    *  (« vos cibles », LDB 40 l.64). Absent : tirage sans incantation ciblée. */
@@ -1266,8 +1274,9 @@ export interface PendingCast {
    *  LDB 41 l.21-27, pas de ZdE). `range`/`zone`/`duration` étendent Portée/gabarit/durée ; `targets` débloque
    *  des cibles SUPPLÉMENTAIRES (`extraTargetIds`, capacité = `extraTargetCapacity`). `damage` regagne
    *  des Dégâts au Projectile magique sous le Tableau de Surincantation VDM (`VDM 02 l.198`) —
-   *  absent des sources non-missile / hors option (`overcastAxes` ne l'expose alors pas). */
-  overcast?: { range: number; zone: number; duration: number; targets: number; damage: number };
+   *  absent des sources non-missile / hors option (`overcastAxes` ne l'expose alors pas). `option` compte des DR, non des pas :
+   *  ceux du surplus alloués à l'option du Sort (`cransDOption`). LDB 47 l.17 */
+  overcast?: Record<OvercastAxis, number>;
   /** Jets sur le Tableau CHOISIS par le lanceur, borné aux pas alloués à `overcast.duration`
    *  (EDOC 13 l.276 : « vous POUVEZ » — le jet sur le Tableau est déclinable, jamais forcé). Absent = tous les pas
    *  (le paquet complet reste le geste zéro-clic) — clampé par réglage `cast.surincantation*` si la Durée redescend. */
@@ -1436,6 +1445,8 @@ export interface PendingExtendedTest extends PendingBase, Omit<CibleMesuree, 'fo
   support?: SupportDetail;
   /** Au `5e`, les aidants : chacun jette à chaque Round et son DR s'ajoute au total partagé. CRB 076 l.115 */
   aidants?: AidantDuTestEtendu[];
+  /** Ceux qui ont jeté ou aidé aux Rounds clos (`participantsDuJet`). DSLF 095 l.5 */
+  impliques?: readonly string[];
   /** Issue de DOMAINE en donnée (kind-agnostique — Commerce d'opportunité, artisanat futur…) : résolue
    *  par la table `issuesDeTestEtendu` (calque de la table `appliers`) à la clôture du Test,
    *  qu'il ait ATTEINT sa cible ou buté sur `tentativesMax`. `meta` = paramètres sérialisables (jamais de
@@ -1555,6 +1566,9 @@ export type Cloture =
   | { verbe: 'testRateDeLActeur'; actorId: string; issue: IssueDeTest }
   /** Effets PROGRAMMÉS dus au même pas d'horloge et pas encore joués (`fireScheduledEffects`). */
   | { verbe: 'effetsProgrammes'; restants: ScheduledEffect[] }
+  /** Échéances d'effets `onHorloge` du même pas d'horloge pas encore jouées, puis la purge de ses `minutes`
+   *  (`horloge.ts`, `jouerLesEcheances`). */
+  | { verbe: 'echeancesDHorloge'; restantes: import('./clockHooks').EcheanceDHorloge[]; minutes: number }
   | { verbe: 'reprendreEntretienDesRounds'; reprise: import('./outOfCombatUpkeep').RepriseEntretienDesRounds }
   | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLesRounds?: true; restantes?: number }
   /** CRB 037 l.55. Le Test à cette échéance suit l'entretien, puis le reste de l'attente suit le Test. */
@@ -1567,6 +1581,16 @@ export type Cloture =
   | { verbe: 'finirLeTrajet'; compagnie: string }
   /** La clôture du tour de campagne après ses bras de fer (`tourDeCampagne.ts`). MyEdO/game#7191 */
   | { verbe: 'cloreLeTour' }
+  /** `nombre` compagnies de la faction `faction` à lever, l'une après l'autre (`tourDeCampagne.ts`) ; `entour` : une levée
+   *  cachée s'y tient à l'entour de ce lieu, sans lui partout. MyEdO/game#7467 */
+  | { verbe: 'leverDesCompagnies'; faction: Id<'faction'>; nombre: number; entour?: IdDeLieu }
+  /** Le tour de campagne suivant, après ses levées (`tourDeCampagne.ts`). MyEdO/game#7467 */
+  | { verbe: 'passerAuTourSuivant' }
+  /** Les chasses du tour (`noyau/chasse.ts`), des compagnies `chasseurs`, toutes par défaut. MyEdO/game#7467 */
+  | { verbe: 'chasserLeTour'; chasseurs?: readonly IdDeCompagnie[] }
+  /** Les gestes de la justice du tour (`noyau/justiceDuTour.ts`), `gestes` absent : à relever, puis la clôture du tour.
+   *  MyEdO/game#7420 */
+  | { verbe: 'jugerLeTour'; gestes?: readonly import('./justiceDuTour').GesteDeJustice[] }
   /** Ce que rapporte le lieu tenu `lieu` à la clôture du tour (`tourDeCampagne.ts`). MyEdO/game#7431 */
   | { verbe: 'rapporterLeLieu'; lieu: IdDeLieu }
   /** La paie de la compagnie au travail `compagnie` après les Tests de Revenus d'une semaine
@@ -1683,9 +1707,9 @@ export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | LigneDeDR[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
     | PendingHeal | PendingSurgery
-    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('../engine/rest').JourneeVecue | import('./recolte').EtatDeRecolte | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
+    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('../engine/rest').JourneeVecue | import('./recolte').EtatDeRecolte | import('./recolte').Chasse | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | IssueDeTest | [import('../engine/flowCore').TriggeredEffect] | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | Readonly<Record<string, number>> | undefined;
+    | IssueDeTest | [import('../engine/flowCore').TriggeredEffect] | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('./chasse').ActeDeTraque | import('./embuscade').ActeDEmbuscade | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
   /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 12 l.57 */
   severite?: number;
   /** La mise de chaque payeur du Commerce d'opportunité, sous de cuivre. MDG 15 l.276 */
@@ -1706,6 +1730,12 @@ export interface CascadeStepMeta {
    *  minutes déjà écoulées depuis cet échec. LDB 18 l.330, l.334 */
   volet?: import('../engine/exposure').ExposureKind;
   minutesEcoulees?: number;
+  /** La privation que joue le dé de l'étape `privationDe` (`appliquerLeDeDePrivation`) : le besoin, les jours imposés
+   *  restants, celui-ci compris (0 pour un Test raté), et l'Endurance que l'affamé tombé à zéro perd. LDB 18 l.340, l.342 ;
+   *  CRB 037 l.65-67 */
+  besoin?: import('../engine/provisions').Besoin;
+  joursImposes?: number;
+  enduranceEnJeu?: true;
   /** CRB 021 l.203 */
   defuntId?: string;
   /** LDB 14 l.142-151 ; CRB 021 l.195 */
@@ -1732,14 +1762,22 @@ export interface CascadeStepMeta {
    *  jouée à la suite de la tirée. DSLF 060 l.5, l.51 */
   bien?: import('../data/schemas/grammaire/lieu').RefDeLieu;
   rangeeDeSuite?: string;
+  /** Le Contact d'un héros dont l'étape tire l'évolution (`evolutionDuContact`). DSLF 053 l.9 */
+  contact?: import('../engine/contacts').RefDeContact;
   /** Les compagnies du camp dont l'étape jette le Test : un camp d'un bras de fer du tour (`tourDeCampagne.ts`).
    *  MyEdO/game#7191 */
   compagnies?: string[];
+  /** L'acte de la chasse à l'homme que juge la paire de l'étape (`noyau/chasse.ts`). MyEdO/game#7467 */
+  traque?: import('./chasse').ActeDeTraque;
+  /** L'acte de l'embuscade que juge la paire de l'étape (`noyau/embuscade.ts`). MyEdO/game#7467 */
+  embuscade?: import('./embuscade').ActeDEmbuscade;
   /** La journée dont l'étape joue la récupération (`journeeDeRepos`). CRB 038 l.13 */
   journee?: import('../engine/rest').JourneeVecue;
   repriseDuRepos?: import('./restFlow').RepriseDuRepos;
   /** La dépense en cours d'une récolte. MSRC 04 l.63 */
   recolte?: import('./recolte').EtatDeRecolte;
+  /** La chasse dont l'étape choisit le gibier du prochain Test. DSLF 121 l.17 */
+  chasse?: import('./recolte').Chasse;
   /** La visite d'une compagnie de l'IA que l'étape de sa fouille porte d'un jour au suivant ; `sitesVisites` ne la
    *  reçoit qu'à sa fin (`sites.finirLaVisite`). Lustria 84 l.50 ; MyEdO/game#7129 */
   visite?: Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>;
@@ -2142,6 +2180,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  d'un navire ; posée par `worldStep`, `monoStep` porteur `monde`, `displayStep`, `tableStep`) : aucun `actorId`, l'arbitre route l'owner au siège du monde
    *  (`sieges.seatOwns` via le sentinel `WORLD_STEP_OWNER`). */
   worldOwner?: boolean;
+  /** Étape de COUTURE (`rollSeam.coutureStep`) : aucun appel de la partie ne rend la main dessus
+   *  (`cascade.franchirLesCoutures`). MyEdO/game#7557 */
+  couture?: true;
   /** Les membres qui peuvent jeter le Test de groupe de l'étape, quand plus d'un peut y participer, le porteur `actorId`
    *  étant l'un d'eux : les joueurs retiennent les participants par le réglage `participants`. Absent d'un Test à
    *  `voies`, dont les candidats sont ceux de sa voie retenue (`candidatsDeLEtape`). #6561 */
@@ -2485,8 +2526,8 @@ export interface PendingHeal extends Pick<CibleMesuree, 'sources'> {
   intBonus: number; // Bonus d'Intelligence du soigneur
   /** Test déclaré (`refusDuTestDeSoin`, réglage `soins.test`). */
   test: TestDeSoin;
-  /** Héros dont les Bandages sont engagés (réglage `soins.bandages`, `refusDesBandages`) ; `null` : aucun. */
-  bandagesDe: string | null;
+  /** L'uid de l'objet engagé, Bandages ou remède (réglage `soins.fourniture`, `refusDeLaFourniture`) ; `null` : aucun. */
+  fourniture: string | null;
   skillValue: number; // valeur du Test déclaré — Soutien FONDU (Guérison)
   /** SOUTIEN (LDB 12) des assistants de soin, déjà fondu dans `skillValue` — porté pour l'affichage. */
   support?: SupportDetail;

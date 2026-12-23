@@ -54,7 +54,7 @@ function catalogueDesMarques() {
     }] as never,
     'actions.json': [...(base['actions.json'] ?? []).filter((a) => a.id !== 'focalisation'), {
       id: 'focalisation', type: 'actions', label: 'Focaliser (fixture)', icon: 'drapeau/focalisation', surface: 'geste-secondaire',
-      gate: ['action-libre-hors-frenesie', 'sort-focalisable'], run: 'focaliserLeSort', candidates: 'sorts-du-heros', coutAction: 'action', rendu: null,
+      gate: ['action-libre-hors-frenesie', 'sort-focalisable', 'mains-pour-le-grimoire'], run: 'focaliserLeSort', candidates: 'sorts-du-heros', coutAction: 'action', rendu: null,
     }] as never,
     'domains.json': [...(base['domains.json'] ?? []), { id: DOMAINE, type: 'domains', label: 'Domaine de la fixture', couleur: TEINTE_DU_DOMAINE, rendu: null }] as never,
     'spells.json': [...(base['spells.json'] ?? []).filter((sort) => sort.id !== SORT), {

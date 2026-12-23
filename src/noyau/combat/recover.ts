@@ -1,6 +1,6 @@
 /**
  * Test de RÉCUPÉRATION par ACTION d'un État et son application (LDB 16 l.66, l.84) — SOURCE UNIQUE lue de la
- * DONNÉE (`EtatData.recover`), lue par l'étape `liberation` (`seRemettreDeLEtat`, combatSlice) et son applier
+ * DONNÉE (`EtatData.recover`), lue par l'étape `liberation` (`seRemettre`, combatSlice) et son applier
  * (combatFlow).
  */
 import { nomDe } from '../../engine/nom';

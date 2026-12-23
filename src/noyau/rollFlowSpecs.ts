@@ -55,7 +55,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import { bandageSeul, HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
+import { soinSansTest, HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
 import type { MenaceId } from '../engine/menace';
 import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
@@ -85,7 +85,7 @@ import type { RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
 import { d100 } from '../engine/dice';
 import { rollOups } from '../engine/oups';
-import { touchActors, seaMagicContext } from './combatOrParty';
+import { touchActors } from './combatOrParty';
 import { magieDuLieu } from './magieDuLieu';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -223,7 +223,7 @@ import {
   type CastResult,
 } from '../engine/magic';
 import { refusDeDecisionDeGroupe } from './netOwnership';
-import { estOperation, soinSansAcces } from './acteDeSoin';
+import { estOperation, roundSansTest, soinAEngager, soinSansAcces } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { crewRoleValue } from '../engine/crewMorale';
 import { cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
@@ -231,7 +231,7 @@ import { nomOuAbsence } from '../engine/nom';
 import { entreeDeFait } from '../engine/faits';
 import { ev, prolonger } from './combatLog';
 import type { IssueDuDe } from '../engine/reverseToken';
-import { chancesDuJet, conditionsTenues } from './soldeDuJet';
+import { chancesDuJet, conditionsTenues, seuilDuJet } from './soldeDuJet';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
  *  choisi) : Test opposé si un défenseur a joué, attaque passive sinon — partagé attaque/force.
@@ -389,8 +389,12 @@ export const jetDuSoin = (s: Jeu, p: PendingHeal, actor: Combatant | undefined):
 /** La cible du dé du soin déclaré `p`. */
 const cibleDuSoin = (p: PendingHeal): Cible => cibleDuTest(p.skillValue, p.difficulty);
 
-/** La probabilité (0 à 1) de réussite du soin déclaré `p`, telle que son dé la rend (`jetDuSoin`, `chancesDuJet`). CRB 024 l.50-54 */
-export const chancesDuSoin = (s: Jeu, p: PendingHeal): number => chancesDuJet(s, { porteur: p.healerId, teste: testeDuSoin(p.test) }, cibleDuSoin(p));
+/** Le seuil que le soin déclaré `p` annoncera (`seuilDuJet`) et sa probabilité (0 à 1) de réussite, tels que son dé les
+ *  rend (`jetDuSoin`, `chancesDuJet`). CRB 024 l.50-54 */
+export function viseeDuSoinDeclare(s: Jeu, p: PendingHeal): { seuil: number; chances: number } {
+  const jet = { porteur: p.healerId, teste: testeDuSoin(p.test) };
+  return { seuil: seuilDuJet(s, jet, cibleDuSoin(p)), chances: chancesDuJet(s, jet, cibleDuSoin(p)) };
+}
 
 /** Issue d'un dé du soin (tiré, fixé, renversé) : le dé, +DR de réussite du soigneur combattant (`drDeReussiteDuTest`) —
  *  SOURCE UNIQUE du jet, du dé fixé et de l'inversion. */
@@ -827,11 +831,12 @@ function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: Pendin
   const cat = catalogueDu(s);
   const t = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, cat);
   if (!t || !spell || !p.result) return null;
-  const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea: seaMagicContext(s), env: magieDuLieu(s) }, cat);
+  const { sea, env, missile } = jetNaturelDIncantation(s, p, actor, t, spell, cat);
+  const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea, env }, cat);
   const malepierreConsumed = adj.success ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(actor, cat)) : 0;
   const jet = malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj;
-  const plancher = resilience ? Math.max(0, castingNumberOf(spell, magieDuLieu(s), [], actor, cat) - jet.sl) : 0;
-  return castRelance(s, p, rederiveCastSL(actor, t, spell, { ...p.result, ...cibleMesuree(jet), roll: jet.roll, sl: jet.sl, malepierreConsumed }, jetNaturelDIncantation(s, p, actor, t, spell, cat).missile, plancher, magieDuLieu(s), cat));
+  const plancher = resilience ? Math.max(0, castingNumberOf(spell, env, [], actor, cat) - jet.sl) : 0;
+  return castRelance(s, p, rederiveCastSL(actor, t, spell, { ...p.result, ...cibleMesuree(jet), roll: jet.roll, sl: jet.sl, malepierreConsumed }, missile, plancher, env, cat));
 }
 
 /** Table dont chaque entrée se CONSTRUIT au premier accès, puis se fige à sa valeur. `FLOWS`
@@ -1138,8 +1143,8 @@ export const FLOWS = paresseux({
         if (!s || !actor || !p.result || p.result.target <= 0) return null;
         const target = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, catalogueDu(s));
         if (!target || !spell) return null;
-        const { difficulty, ward } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
-        const cible = castTestTarget(actor, spell, difficulty, ward, catalogueDu(s));
+        const { difficulty, extraMod } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
+        const cible = castTestTarget(actor, spell, difficulty, extraMod, catalogueDu(s));
         return cible && { roll: p.result.roll, cible, critable: !castInfoIsPrayer(spell) };
       },
       write: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr) : null),
@@ -1152,17 +1157,17 @@ export const FLOWS = paresseux({
       const spell = effectiveSpellOf(p, catalogueDu(s)); // NI ×2 si lecture au grimoire (LDB 47 l.21)
       if (!actor || !target || !spell) return null;
       // La relance se rejette au contexte du jet naturel ; le dé choisi s'évalue contre sa cible, jet posé ou non.
-      const { difficulty, ward, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
+      const { difficulty, extraMod, sea, env, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
       if (forced) {
         // — Résilience « Je ne faillirai pas ! » (LDB 17 l.68) —
-        const ni = castingNumberOf(spell, magieDuLieu(s), [], actor, catalogueDu(s));
-        const cible = p.result && p.result.target <= 0 ? null : castTestTarget(actor, spell, difficulty, ward, catalogueDu(s));
+        const ni = castingNumberOf(spell, env, [], actor, catalogueDu(s));
+        const cible = p.result && p.result.target <= 0 ? null : castTestTarget(actor, spell, difficulty, extraMod, catalogueDu(s));
         if (!cible) return null; // Compétence d'incantation non maîtrisée : rien à forcer
         const tgt = clampTarget(cible).target;
         // Dé PAR DÉFAUT = LE MEILLEUR (LDB 17 l.68 « vous choisissez le résultat »), jamais le dé raté
         // courant — plancher conservé : le sort PART (DR ≥ NI).
         const cDie = bestForcedRoll(tgt);
-        const dr = withCastTestDRMods(actor, 'incantation', evaluateTest(cDie, cible), { spell, sea: seaMagicContext(s), env: magieDuLieu(s) }, catalogueDu(s)).sl;
+        const dr = withCastTestDRMods(actor, 'incantation', evaluateTest(cDie, cible), { spell, sea, env }, catalogueDu(s)).sl;
         // Le jet posé (s'il existe) reste la base du re-dérivé — malepierre déjà consommée comprise. Sans jet posé, la
         // Malepierre se compte sur le DR du dé choisi, comme au jet. LDB 46 l.173
         const malepierreConsumed = p.result ? undefined : malepierreDR(Math.max(0, dr), malepierreReserveOf(actor, catalogueDu(s)));
@@ -1174,8 +1179,8 @@ export const FLOWS = paresseux({
       }
       // — Jet NORMAL (relance Chance/Pacte) : re-jet complet. LDB 17 l.23 —
       const res = missile
-        ? resolveMagicMissile(actor, target, spell, battleRng(), ward, seaMagicContext(s), undefined, magieDuLieu(s), catalogueDu(s))
-        : resolveCasting(actor, spell, battleRng(), difficulty, ward, seaMagicContext(s), undefined, magieDuLieu(s), undefined, catalogueDu(s));
+        ? resolveMagicMissile(actor, target, spell, battleRng(), extraMod, sea, undefined, env, catalogueDu(s))
+        : resolveCasting(actor, spell, battleRng(), difficulty, extraMod, sea, undefined, env, undefined, catalogueDu(s));
       return castRelance(s, p, res);
     },
     // Issue CANONIQUE = d100 propre réussi (LDB 12 l.25-28) — relance/Pacte alignés sur le jet propre.
@@ -1962,8 +1967,9 @@ export const FLOWS = paresseux({
    *  multi-passes) a son propre flux `chirurgie` ci-dessous (une passe = une modale influençable). */
   soins: () => makeRollFlow<PendingHeal>({
     key: 'pendingHeal',
-    sansJet: (p, s) => bandageSeul(p.test, catalogueDu(s), p.roll, p.mode) || soinSansAcces(s, p), // CRB 042 l.57
-    cloture: (p, s) => soinSansAcces(s, p) || (bandageSeul(p.test, catalogueDu(s), p.roll, p.mode) && !p.bandagesDe) ? 'nonOffert' : null,
+    // CRB 042 l.57 ; LDB 67 l.13
+    sansJet: (p, s) => soinSansTest(p.test, catalogueDu(s), p.roll, p.mode) || soinAEngager(p) || soinSansAcces(s, p) || roundSansTest(s, p),
+    cloture: (p, s) => (soinAEngager(p) || soinSansAcces(s, p) ? 'nonOffert' : null),
     // Hors combat, le premier jet, quel que soit le geste qui le pose, part de l'infirmerie (`lancerLActeDeSoin` : refus
     // de l'acte, tarif du PNJ, opération armée) ; son brouillon se change d'acte (`soins.mode`) et ne s'annule pas.
     premierJet: (get, set, p) => !!get().battle || lancerLActeDeSoin(get, set, p),
@@ -1980,7 +1986,7 @@ export const FLOWS = paresseux({
     // Inversion (LDB 23 l.209/218 ; LDB 10 l.899) : le Test déclaré, sous le contexte `bandages` quand une Guérison
     // engage des Bandages ; le dé renversé s'évalue comme `resolve`.
     reverse: {
-      skillOf: (_s, p) => (p.test === 'guerison' ? { skill: { id: HEAL_SKILL }, ...(p.bandagesDe ? { contexte: 'bandages' as const } : {}) } : IDS_DU_TEST_DE_SOIN[p.test]),
+      skillOf: (_s, p) => (p.test === 'guerison' ? { skill: { id: HEAL_SKILL }, ...(p.fourniture && p.mode !== 'remede' ? { contexte: 'bandages' as const } : {}) } : IDS_DU_TEST_DE_SOIN[p.test]),
       current: (p) => (p.roll != null ? { roll: p.roll, cible: cibleDe(p) } : null),
       evaluate: (s, p, actor, _get, tr) => {
         const issue = issueDuSoin(s, actor, p.test, tr);

@@ -1,6 +1,6 @@
 /**
  * L'ÉTAT MAGIQUE D'UN LIEU : son palier de Saturation, ses Vents prépondérants et ses phénomènes arcaniques, que
- * la scène déclare (`Scene.magie`) et que lit `engine/magicEnvironment.ts`. VDM 14 l.7-24 ; EER p.149
+ * la scène déclare (`Scene.magie`) et que lit `engine/magicEnvironment.ts`. VDM 14 l.7-24 ; EER 084 l.7
  *
  * Structures du domaine (`structureDuDomaine`) : la scène seule les compose.
  */

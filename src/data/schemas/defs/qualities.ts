@@ -149,7 +149,7 @@ const doc = document(
     effects: z.array(triggeredEffectSchema).optional(),
     passive: passifsDe().optional(),
     capabilities: qualityCapabilitiesSchema.optional(),
-    /** EER p.27 */
+    /** EER 010 l.539 */
     contre: contreSchema.optional(),
     /** LDB 60 l.28 ; AA 08 l.87 ; LDB 62 l.66 */
     indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' } }).optional(),

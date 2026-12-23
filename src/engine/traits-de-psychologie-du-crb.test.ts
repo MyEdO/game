@@ -68,7 +68,7 @@ const TALENTS = [
     specsSource: 'groupesDAppartenance', combat: { fearImmune: true },
     variants: [{ ...V5E, combat: { immunitePsyEnvers: ['peur'] } }],
   },
-  talent('coeur-vaillant', { combat: { braveheart: true } }, { combat: { premierGainReduit: ['brise'] } }),
+  talent('coeur-vaillant', { combat: { braveheart: true } }, { combat: { gainReduit: { etats: ['brise'], premier: true } } }),
   talent('effrayant', { max: 3, combat: { causesFear: true } }, { combat: { peurChiffree: { indice: 1, parTaille: { grande: 2 } } } }),
   talent('controle-de-la-frenesie', {}, { combat: { frenesieMaitrisee: true } }),
   talent('flagellant', { passive: [] }, { confereTrait: { id: 'insensible' } }),

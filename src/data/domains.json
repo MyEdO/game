@@ -1141,7 +1141,20 @@
       "id": "poison"
     },
     "dark": true,
-    "desc": "La Nécromancie est un antique art magique qui cherche à maîtriser la mort et à obtenir la vie éternelle, en utilisant le plus souvent des corps en décomposition. Considérée comme la forme la plus infecte de la Magie, une pure hérésie, l'étude de ses secrets n'est jamais prise à la légère, car l'horreur que représentent la mort et les morts-vivants ne doit jamais être sous-estimée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-necromancie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "81c1d85d1e38d108"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 256
@@ -1163,7 +1176,20 @@
     "grantGroups": [
       "demonologue"
     ],
-    "desc": "Le Domaine de Démonologie, dont l'usage est proscrit, s'intéresse à l'invocation, au lien et au contrôle des démons, et ce dans le but de rendre plus puissant le lanceur du Sort. Son utilisation est extrêmement dangereuse, entraînant le plus souvent la soumission de l'âme du démonologue aux Puissances de la Ruine, donnant ainsi naissance à un nouveau Sorcier du Chaos.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-demonologie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4fc7b9a2460046c1"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 256
@@ -1406,7 +1432,8 @@
     ],
     "source": {
       "book": "empire-en-ruine",
-      "page": 140
+      "page": 140,
+      "note": "EER 079 l.69"
     },
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; le vert des peaux-vertes et le rendu de la Bête, pour la force brute de la Waaagh.",
     "alsoIn": [

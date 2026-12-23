@@ -2,13 +2,14 @@
  * Le `prix` d'un `choix` de flow (MyEdO/game#5468) : non couvert, le choix n'est pas offert et sa branche `non` se
  * joue ; au « oui », le prix est débité avant la branche, sur la bourse de son payeur, au motif des prix, hors du train
  * de vie. Le payeur `heros` est le décideur, seul ; sans héros qui le paie, personne ne paie. Le « Oui » dit son prix
- * (`avecLeMontant`). Les deux exécuteurs du nœud (`runFlow`, `runCombatFlow`) disent la même règle.
+ * (`ouiOuNon`). Les deux exécuteurs du nœud (`runFlow`, `runCombatFlow`) disent la même règle.
  */
 import { describe, expect, it } from 'vitest';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { avecLeMontant, fromBrass, toBrass } from '../engine/money';
+import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { ouiOuNon } from './rollSeam';
 import { carriereAuStatut } from './carriereAuStatut.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -97,7 +98,7 @@ describe('le `prix` d’un choix de flow (MyEdO/game#5468)', () => {
   });
 
   it('le « Oui » dit son prix, aux deux exécuteurs', () => {
-    const oui = avecLeMontant('Payer', fromBrass(PRIX));
+    const oui = ouiOuNon(formatMoney(fromBrass(PRIX)))[0].label;
     const flux = auBanc(PRIX, 100);
     runFlow(flux.banc.getState, flux.banc.setState, CHOIX('heros'), 'Colporteur', { heroId: 'a' });
     expect(flux.etape()?.options?.find((o) => o.key === 'oui')?.label).toBe(oui);

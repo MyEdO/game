@@ -11,6 +11,7 @@ import { classer, glypheFuite, grasDeTete, plusLongueCroissante, regenerations, 
 import { infidelite, reparerLivre } from './reparer-titres.mjs'
 import { decoupeDe, gabaritTitreDe, livreExtraitDe, livresATitres, nomsDeLaListe } from './_lib.mjs'
 import { avecLivresForges } from './lib/livreForge.testkit.mjs'
+import { nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
 import { ecartDeRegeneration, texteEnPlace } from '../guards/lib/stockDeSites.mjs'
 import { lignes } from './lib/colonnes.mjs'
 import { echapperRegex } from '../../src/lib/regex.ts'
@@ -765,7 +766,7 @@ test('#7482 : `sondeDuLivre` ne rend que les formes demandées, et un livre sans
   const dir = mkdtempSync(join(tmpdir(), 'sonde-titres-'))
   try {
     const cle = join(dir, 'livre.json')
-    writeFileSync(cle, JSON.stringify({ id: 'livre-forge', titre: 'Livre', pdf: 'livre.pdf', marker: 'm', decoupe: 'liste.json', dir: 'livre' }))
+    writeFileSync(cle, JSON.stringify({ id: 'livre-forge', titre: 'Livre', pdf: nomPdf('livre'), marker: 'm', decoupe: 'liste.json', dir: 'livre' }))
     writeFileSync(join(dir, 'liste.json'), JSON.stringify({ fichiers: [{ titre: 'Garde', page: 1, pageFin: 1 }] }))
     mkdirSync(join(dir, 'livre'))
     writeFileSync(join(dir, 'livre', '01 - Garde.md'), 'The guard waited alone sleepless and cold in the long night.\n\n*Fierce* dogs bark loudly outside.\n')

@@ -1,13 +1,17 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
-/** VDM 14 ; EER p.69, p.149-159. */
+/** VDM 14 ; EER 040 l.15 ; EER 084 l.7-423. */
 import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
 import { ref, refs, type PorteeLocale } from '../grammaire/ref';
+import { META_PROSE, proseAdressable, type ContexteProse } from '../grammaire/prose';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
 import { diceSpecSchema, difficultySchema, enumNomme, maisonSchema, plageSchema, sourceRefSchema, castingNumberModSchema } from '../grammaire/valeurs';
 
 export const file = 'arcane-phenomena.json';
 export const famille = 'config';
+
+/** Le texte d'un phénomène et de ses modificateurs de Test : adressé au livre, ou écrit ici. */
+const PROSE: ContexteProse = { type: 'arcane-phenomena', exigeProse: true };
 
 /** VDM 14. */
 export const phenomenonTestSchema = enumNomme({
@@ -35,7 +39,7 @@ const scope = nommerChamps(z.strictObject({
   nonDominantWinds: { label: 'Vents non dominants' },
 });
 
-const testMod = nommerChamps(z.strictObject({
+const testMod = nommerChamps(proseAdressable(z.strictObject({
   tests: z.array(phenomenonTestSchema).min(1),
   /** Delta de DR appliqué au Test (borne BASSE quand `drMax` est présent). */
   dr: z.number(),
@@ -50,15 +54,13 @@ const testMod = nommerChamps(z.strictObject({
   scope: scope.optional(),
   /** VDM 14. */
   windRestricted: z.boolean().optional(),
-  /** Ne compte que sur un Test réussi. EER p.149 */
+  /** Ne compte que sur un Test réussi. EER 084 l.7 */
   surReussite: z.literal(true).optional(),
   /** Valeur maison ÉDITABLE portant sa justification, quand le RAW ne chiffre qu'une fourchette sans
    *  cas général (AGENTS.md règle 7 ; #831). Comptée comme citation par `citationCoverage.mjs`. */
   maison: maisonSchema.optional(),
   source: sourceRefSchema,
-  /** Passage RAW VERBATIM qui porte le modificateur (règle stricte 5). */
-  desc: z.string(),
-}), {
+}), PROSE), {
   tests: { label: 'Tests' },
   dr: { label: 'DR' },
   drMax: { label: 'DR maximal' },
@@ -68,7 +70,7 @@ const testMod = nommerChamps(z.strictObject({
   surReussite: { label: 'si le Test réussit' },
   maison: { label: 'arbitrage maison' },
   source: { label: 'source' },
-  desc: { label: 'texte' },
+  ...META_PROSE,
 });
 
 
@@ -184,7 +186,7 @@ const doc = document(
     }),
   ),
   phenomena: listeCle(
-    nommerChamps(z.strictObject({
+    nommerChamps(proseAdressable(z.strictObject({
       id: z.string(),
       label: z.string(),
 
@@ -230,8 +232,7 @@ const doc = document(
       tableId: ref(TABLES).optional(),
       draws: z.number().optional(),
       source: sourceRefSchema,
-      desc: z.string(),
-    }), {
+    }), PROSE), {
       id: { label: 'identifiant' },
       label: { label: 'libellé' },
       kind: { label: 'type' },
@@ -252,7 +253,7 @@ const doc = document(
       tableId: { label: 'table' },
       draws: { label: 'tirages' },
       source: { label: 'source' },
-      desc: { label: 'texte' },
+      ...META_PROSE,
     }),
     'id',
     { espace: {} },

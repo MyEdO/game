@@ -16,6 +16,7 @@ const codex = { category: 'seaShanties', id: 'chanson-de-la-fixture-6998' } as c
 const GESTES: readonly GesteJoue[] = [
   { verbe: 'joue', entite }, { verbe: 'joue', entite, cible: F },
   { verbe: 'utiliser', objet: O },
+  { verbe: 'administrer', objet: O, a: F }, { verbe: 'administrer', objet: O, a: F, traitement: { n: 1, sur: 2 } },
   { verbe: 'degainer', armes: [O, P] }, { verbe: 'degainer', armes: [] },
   { verbe: 'servirLaPiece', piece: O }, { verbe: 'quitterLaPiece', piece: O },
   { verbe: 'courir', cases: 5 }, { verbe: 'courir', cases: 3, court: true }, { verbe: 'courir', cases: 0 },

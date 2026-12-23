@@ -841,7 +841,7 @@ function formesBaties(scene: Scene, cat: Catalogue) {
   const poses = posesDesDecors(scene, cat);
   const idDeLaPose = (pose: (typeof poses)[number]) => pose.entId ?? pose.cle;
   const faces = new Map(poses.flatMap((pose) => {
-    const volume = facesDuDecor(pose.prop, { ancre: pose.ancre, facing: pose.cap, baseHeightM: pose.piedM }, metresParCase, cat);
+    const volume = facesDuDecor(pose.prop, { ancre: pose.ancre, facing: pose.cap, biaisDeg: pose.biaisDeg, baseHeightM: pose.piedM }, metresParCase, cat);
     return volume ? [[idDeLaPose(pose), volume.map((f) => faceEnVue(f, cat))] as const] : [];
   }));
   const toits = buildRoofs(scene, undefined, cat).map((r) => ({

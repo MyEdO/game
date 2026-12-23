@@ -211,9 +211,10 @@ describe('schéma', () => {
     expect(fautes('onMiscast', { near: 'soi', radiusMeters: { sum: [D10, { times: { of: terme, factor: 2 } }] } })).toEqual(['on.radiusMeters']);
   });
 
-  it('refuse un ciblage à dé là où rien ne peut l’attendre : déclencheur sans store, attaque gratuite', () => {
+  it('refuse un ciblage à dé là où rien ne peut l’attendre : déclencheur hors combat, attaque gratuite', () => {
     const aDe = { near: 'soi', radiusMeters: D10, auHasard: true };
-    for (const trigger of ['onDayStart', 'onWake', 'onOwnTestFailed']) expect(fautes(trigger, aDe)).toEqual(['on.radiusMeters', 'on.auHasard']);
+    for (const trigger of ['onWake', 'onOwnTestFailed']) expect(fautes(trigger, aDe)).toEqual(['on.radiusMeters', 'on.auHasard']);
+    expect(fautes('onHorloge', aDe)).toEqual(['tousLes', 'on.radiusMeters', 'on.auHasard']);
     expect(fautes('onOwnTestFailed', { near: 'soi', radiusMeters: { sl: true } })).toEqual([]);
     const gratuite = (on: unknown) => (triggeredEffectSchema.safeParse({ trigger: 'onHit', on, flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] } } }).error?.issues ?? []).map((i) => i.path.join('.'));
     expect(gratuite(aDe)).toEqual(['on.radiusMeters', 'on.auHasard']);

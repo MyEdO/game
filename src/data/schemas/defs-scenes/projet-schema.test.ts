@@ -555,10 +555,10 @@ describe('références de campagne dans la scène, les dotations et les objets e
     [{ service: true }, 'onHit', 'arme de campagne maniable'],
     [{ qualities: [{ id: 'equipe' }] }, 'onHit', 'arme de campagne maniable'],
     [{}, 'onRoundEnd', 'ne reçoit pas l’arme du coup'],
-    [{}, 'onDayStart', 'ne reçoit pas l’arme du coup'],
+    [{}, 'onHorloge', 'ne reçoit pas l’arme du coup'],
   ] as const)('une référence locale à la touche exige un porteur et un déclencheur jouables (%j, %s)', (champs, trigger, refus) => {
     const projetAvecDon = (id: string) => projet({
-      narratif: { ...emptyNarratif(), objets: [objet, { ...arme, ...champs, onHitEffects: [{ ...touche(don(id)), trigger }] }] },
+      narratif: { ...emptyNarratif(), objets: [objet, { ...arme, ...champs, onHitEffects: [{ ...touche(don(id)), trigger, ...(trigger === 'onHorloge' ? { tousLes: { jours: 1 } } : {}) }] }] },
     });
     expect(parserSousCatalogue(projetSchema, projetAvecDon('arme-simple'), catalogueDuProcessus()).success).toBe(true);
     const r = parserSousCatalogue(projetSchema, projetAvecDon(objet.id), catalogueDuProcessus());
@@ -570,10 +570,10 @@ describe('références de campagne dans la scène, les dotations et les objets e
   it.each([
     ['un filtre de tir sur une arme de mêlée', (id: string) => ({ ...touche(don(id)), attackType: 'distance' }), 'type d’attaque'],
     ['un effet d’augmentation sans arme', (id: string) => touche({
-      op: 'augmentWeapon', onHitEffects: [{ ...touche(don(id)), trigger: 'onDayStart' }],
+      op: 'augmentWeapon', onHitEffects: [{ ...touche(don(id)), trigger: 'onHorloge', tousLes: { jours: 1 } }],
     }), 'ne reçoit pas l’arme du coup'],
     ['un effet d’invocation sans arme', (id: string) => touche({
-      op: 'grantWeapon', label: 'Invocation', damage: 2, onHitEffects: [{ ...touche(don(id)), trigger: 'onDayStart' }],
+      op: 'grantWeapon', label: 'Invocation', damage: 2, onHitEffects: [{ ...touche(don(id)), trigger: 'onHorloge', tousLes: { jours: 1 } }],
     }), 'ne reçoit pas l’arme du coup'],
     ['un filtre de tir sur une arme invoquée', (id: string) => touche({
       op: 'grantWeapon', label: 'Invocation', damage: 2, onHitEffects: [{ ...touche(don(id)), attackType: 'distance' }],

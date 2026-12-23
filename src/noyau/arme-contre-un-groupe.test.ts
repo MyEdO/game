@@ -1,4 +1,4 @@
-/** EER p.27 ; EER p.29 ; EER p.174 ; #7422 */
+/** EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 ; #7422 */
 import { describe, it, expect } from 'vitest';
 import { findCreatureById, findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

@@ -4,9 +4,9 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import {
   casterTalents, spellCost, learnableSpells, canCastFromGrimoire, knownCount, talentOuvre,
-  domainSpellsKnown, domaineDuLancement, magieMineureOuverte,
+  domainSpellsKnown, domaineDuLancement, magieMineureOuverte, sortsDuGrimoire,
 } from './grimoire';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { applyOps } from './ops';
@@ -176,6 +176,20 @@ describe('lecture au grimoire (LDB 47 l.21)', () => {
     expect(canCastFromGrimoire({ ...c, spells: ['arme-aethyrique'] } as Combatant, sp('arme-aethyrique'), CAT)).toBe(false);
     expect(canCastFromGrimoire({ ...c, items: [] } as Combatant, sp('arme-aethyrique'), CAT)).toBe(false);
     expect(canCastFromGrimoire(c, sp('benediction-de-guerison'), CAT)).toBe(false);
+  });
+
+  it('un Sort sans NI imprimé ne s’y lit pas ; `sortsDuGrimoire` rend les seuls Sorts lisibles, dans l’ordre du catalogue', () => {
+    const livre = livreDe(CAT);
+    const cat = catalogueDeTest({ ...livre, 'spells.json': livre['spells.json']!.map((s) => (s.id === 'coeurs-ardents' ? { ...s, cn: null } : s)) });
+    const c = hero({
+      talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }], spells: ['cauteriser'],
+      items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false }],
+    });
+    const lisibles = ['arme-aethyrique', SORT_LISTE_PAR_LE_FEU, 'coeurs-ardents', 'couronne-de-flammes', 'arcane-du-feu-de-test-i', 'arcane-du-feu-de-test-ii'];
+    expect(sortsDuGrimoire(c, CAT)).toEqual(lisibles);
+    expect(sortsDuGrimoire(c, cat)).toEqual(lisibles.filter((id) => id !== 'coeurs-ardents'));
+    expect(canCastFromGrimoire(c, entreeDe('spells', 'coeurs-ardents', cat)!, cat)).toBe(false);
+    expect(sortsDuGrimoire({ ...c, items: [] } as Combatant, CAT)).toEqual([]);
   });
 
   it('un sort qu’un Trait octroyé rend lançable sans livre ne se lit pas au grimoire', () => {

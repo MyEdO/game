@@ -46,7 +46,7 @@ export function collectionDuCatalogue<K extends CleDeListe>(cle: K, cat: Catalog
   return (suivreLeChemin(Reflect.get(cat, fichier), chemin) ?? AUCUNE) as CollectionDuDataset[K];
 }
 
-/** L'action que joue le verbe `run`, celle dont la règle nomme `regle` quand le verbe en sert plusieurs (`seRemettreDeLEtat`,
+/** L'action que joue le verbe `run`, celle dont la règle nomme `regle` quand le verbe en sert plusieurs (`seRemettre`,
  *  une par État). */
 export const actionDuVerbe = (cat: Catalogue, run: string, regle?: string) =>
   collectionDuCatalogue('actions', cat).find((a) => a.run === run && (regle === undefined || a.rule?.id === regle))?.id;

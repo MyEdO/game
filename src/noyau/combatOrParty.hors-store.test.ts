@@ -7,13 +7,13 @@ import type { Combatant } from '../engine/types';
 import { poserLeCombat } from './combatOrParty.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
-const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
+const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const c = (id: string): Combatant => combattantDeTest({ id, label: id });
-const state = (over: Partial<Jeu>): Jeu => ({ party: [], compagnies, compagnieDuGroupe, battle: null, possessions: [], pnjsHeberges: [], ...over } as unknown as Jeu);
+const state = (over: Partial<Jeu>): Jeu => ({ party: [], compagnies, compagnieDuGroupe, detenus, battle: null, possessions: [], pnjsHeberges: [], ...over } as unknown as Jeu);
 
 describe('combatOrParty — base des actions joueur combat ⇄ hors combat', () => {
   describe('actorIn : résout l’acteur dans le bon ensemble', () => {

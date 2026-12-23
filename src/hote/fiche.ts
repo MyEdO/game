@@ -6,6 +6,11 @@
 import {
   autresCarrieres,
   buildAdvancementView,
+  cleDuContact,
+  contactPresent,
+  MINUTES_PER_DAY,
+  nomDuLieu,
+  type Contact,
   catalogueDu,
   COUCHES_D_ARMURE,
   codexLookupById,
@@ -19,6 +24,7 @@ import {
   ficheDuPorteur,
   formatMoney,
   gestesDeLObjet,
+  gestesDeRachat,
   itemLabel,
   loadoutLabel,
   LOCALISATIONS_DE_COUP,
@@ -58,6 +64,8 @@ import {
   type OffreDeTalent,
 } from '../noyau/index';
 import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { apercuDuRenvoyable, termeDuCodex } from './ficheDePnj';
 import { parLibelle } from '../lib/ordre.mjs';
@@ -134,7 +142,8 @@ export interface ZonesDeLaFiche {
    * (`panoplie/<id>`, la tenue au ton `reussite`), chaque main en puce, prise par l'arme de l'autre main au ton
    * `ferme`, ses gestes `prendre` et `oter`, puis `creer` ; ce qu'il porte (`porte`) et ce qui est en vrac ou rangé
    * (`vrac`), chaque possession en bouton, sa `page` son dessin, son nom nu, son contenant (`ou`) et son nombre ; ses
-   * Faveurs dues (`faveurs`), chacune en bouton qui l'ouvre, sa `page` son dessin, son niveau et son solde.
+   * Faveurs dues (`faveurs`), chacune en bouton qui l'ouvre, sa `page` son dessin, son niveau et son solde ; ses
+   * Contacts (`contacts`), chacun en bouton qui l'ouvre, sa `page` son dessin, son service, sa relation et son absence.
    */
   'fiche.sections': Entite[];
   /** le livre et la page du profil dont le combattant est l'instance, en puce qui ouvre le Compendium sur ce livre
@@ -158,7 +167,8 @@ export interface ZonesDeLaFiche {
    * contenant où elle tient, ou l'en sortir ; la donner à chaque porteur à ses côtés ; la poser au sol, à la case du
    * groupe, avec le contenu de son contenant (`poserLObjet`) ; l'évaluer, la détecter. Sa `page` : son dessin, son
    * nom nu, son contenant (`sous`). Ou la Faveur choisie (`faveur/<id>`) : le geste qui la rompt, sa `page` son
-   * dessin, à qui elle est due (`sous`), sa nature et son solde.
+   * dessin, à qui elle est due (`sous`), sa nature et son solde. Ou le Contact choisi (`contact/<clé>`) : le bouton
+   * « Compendium » de sa sorte (`renvoi`), sa `page` son dessin, son service, sa relation et son absence.
    */
   'fiche.objet': Entite[];
 }
@@ -316,7 +326,7 @@ function voletDeLaCarriere(r: Renvoyable, achats: AchatsDuHeros | null, cat: Cat
 /** Le porteur de la fiche, la tête de son statbloc : son nom ; son espèce et sa carrière (`voletDeLaCarriere`), chacune
  *  en puce qui s'ouvre au volet (`ouvrir`) ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ;
  *  sa bourse s'il est un héros du groupe, ses PX s'il est de la compagnie (`achats`) ; chacun de ses États en puce qui
- *  s'ouvre au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne. */
+ *  s'ouvre au volet, puis chacun des effets dont il peut se remettre (`gestesDeRachat`), son geste au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne. */
 function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, achats: AchatsDuHeros | null, ouvrir: Ouvrir): Entite {
   const cat = catalogueDu(etat);
   const { espece, carriere } = f;
@@ -330,6 +340,12 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...(etat.party.some((h) => h.id === f.id) ? [puce('bourse', t('ecran.bourse'), formatMoney(f.bourse))] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
       ...etatsEnPuces(f.etats, cat).map((p, i) => ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat))),
+      ...gestesDeRachat(etat, f.id).map((r) => {
+        const objet = renvoyable(r.ref.category, r.ref.id, r.libelle, cat);
+        return ouvrir(terme(puce(`effet/${r.id}`, r.libelle, null, null, 'alerte'), objet, cat), () => voletDuTerme(`effet/${r.id}`, objet, ICONE_DE_REGLE, cat, {
+          gestes: [boutonDeGeste('se-remettre', t('ecran.offre.remise-d-un-effet'), r.geste, humanizeRefus(r.refus, cat))],
+        }));
+      }),
       ...(f.profil === null ? [] : boutonDuRenvoi(f.profil)),
     ],
   };
@@ -570,6 +586,17 @@ const pageDesAttaques = (f: FicheDuPorteur, cat: Catalogue, ouvrir: Ouvrir): Ent
   ]);
 }));
 
+/** Les puces du Contact `c` de l'état `etat` : son service, sa relation, et les jours de son absence. DSLF 052 l.7-18 */
+const pucesDuContact = (etat: Pick<Jeu, 'gameTime'>, c: Contact): Puce[] => [
+  puce('service', t('ecran.contact.service'), libelleDeValeur(serviceDuContactSchema, c.service)),
+  puce('relation', t('ecran.contact.relation'), libelleDeValeur(relationDuContactSchema, c.relation)),
+  ...(contactPresent(c, etat.gameTime) ? [] : [puce('absent', t('ecran.contact.absent'), t('ecran.contact.jours', { jours: Math.ceil(((c.absentJusqua ?? 0) - etat.gameTime) / MINUTES_PER_DAY) }))]),
+];
+/** Le nom du Contact `c`, sa sorte et son lieu. */
+const nomDuContact = (etat: Jeu & Partial<CatalogueDeLaPartie>, c: Contact): string =>
+  t('ecran.contact.nom', { sorte: entreeDe('contacts', c.sorte, catalogueDu(etat))?.label ?? c.sorte, lieu: nomDuLieu(etat.worldMap, c.lieu) });
+/** Le dessin d'un Contact. */
+const ICONE_DE_CONTACT = iconeDe('social/accord');
 /** Le dessin d'une Faveur. */
 const ICONE_DE_FAVEUR = iconeDe('fichier/document');
 
@@ -656,12 +683,19 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
       ]),
     };
   });
+  const contacts = (membreParId(etat, f.id)?.contacts ?? []).map((c) => {
+    const id = `contact/${cleDuContact(f.id, c)}`;
+    const choisi = ouverte.objet === id;
+    const nom = nomDuContact(etat, c);
+    return { ...boutonDeFiche(id, nom, { porteur: f.id, ...(choisi ? {} : { objet: id }) }, choisi), page: entite(id, nom, [ICONE_DE_CONTACT, ...pucesDuContact(etat, c)]) };
+  });
   return entite('possessions', t('ecran.statbloc.possessions'), [
     armure,
     ...panoplies,
     entite('porte', t('ecran.fiche.porte'), parSorte(true)),
     entite('vrac', t('ecran.fiche.vrac'), parSorte(false)),
     ...(faveurs.length ? [entite('faveurs', t('ecran.fiche.faveurs'), faveurs)] : []),
+    ...(contacts.length ? [entite('contacts', t('ecran.fiche.contacts'), contacts)] : []),
   ]);
 }
 
@@ -680,6 +714,18 @@ function faveurDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[] 
       ligne('nature', x.desc),
       ...(requises === null ? [] : [jauge('solde', t('ecran.faveur.solde'), [x.progress, requises])]),
     ]),
+  }];
+}
+
+/** Le Contact `objet` (`contact/<cleDuContact>`) de `f`, ouvert : sa page, son service, sa relation et son absence, le texte de
+ *  sa sorte, et le bouton « Compendium » de celle-ci. DSLF 052 l.7-18 */
+function contactDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, objet: string): Entite[] {
+  const c = membreParId(etat, f.id)?.contacts?.find((x) => `contact/${cleDuContact(f.id, x)}` === objet);
+  if (!c) return [];
+  const nom = nomDuContact(etat, c);
+  return [{
+    ...entite(objet, nom, boutonDuRenvoi(renvoyable('contacts', c.sorte, nom, catalogueDu(etat)))),
+    page: entite(objet, nom, [ICONE_DE_CONTACT, ...pucesDuContact(etat, c)]),
   }];
 }
 
@@ -855,6 +901,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
   if (ouverte.objet === undefined) return [];
   if (ouverte.objet.startsWith('bien/')) return dossierDeLaFiche(etat, f, ouverte.objet);
   if (ouverte.objet.startsWith('faveur/')) return faveurDeLaFiche(etat, f, ouverte.objet);
+  if (ouverte.objet.startsWith('contact/')) return contactDeLaFiche(etat, f, ouverte.objet);
   const volet = volets.get(ouverte.objet);
   if (volet) return [volet()];
   const p = f.possessions.find((x) => x.uid === ouverte.objet);
@@ -874,7 +921,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
     ...(g.mains ? (['main', 'secondaire'] as const).map((m) => boutonDeGeste(m, t(`ecran.objet.${m}`), g.mains![m].geste, humanizeRefus(g.mains![m].refus, cat), g.mains![m].tenue)) : []),
     g.utiliser && ('choix' in g.utiliser
       ? listeDObjet('utiliser', t('ecran.objet.utiliser'), g.utiliser, cat)
-      : boutonDeGeste('utiliser', t('ecran.objet.utiliser'), g.utiliser.geste, humanizeRefus(g.utiliser.refus, cat))),
+      : boutonDeGeste('utiliser', t(g.utiliser.depece ? 'ecran.objet.depecer' : 'ecran.objet.utiliser'), g.utiliser.geste, humanizeRefus(g.utiliser.refus, cat))),
     g.ranger && listeDObjet('ranger', t('ecran.objet.ranger'), g.ranger, cat),
     g.verser && listeDObjet('verser', t('ecran.objet.verser'), g.verser, cat),
     simple('sortir'),

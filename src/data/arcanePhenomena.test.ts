@@ -134,7 +134,7 @@ describe('champs du chapitre VDM 14 livrés avec les lecteurs', () => {
   });
 });
 
-describe('lieux magiques sous les règles de base (EER p.69, p.149-159) — #7422', () => {
+describe('lieux magiques sous les règles de base (EER 040 l.15 ; EER 084 l.7-423) — #7422', () => {
   const CAT = catalogueDuProcessus();
   const VDM = catalogueDeTest({ ...livreDe(CAT), regles: { ...CAT.composition.regles, [RULE]: true } });
   const lanceur = (talentId?: string, spec?: string): Combatant =>

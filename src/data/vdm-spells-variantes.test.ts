@@ -119,9 +119,9 @@ describe('NI — Caresse de Laniph passe de 7 (LDB 251) à 4 (VDM folio 122), ju
 
   it('CÂBLAGE moteur — `castLandProbability` (engine/magic) aboutit plus souvent sous VDM', () => {
     const w = sorcier();
-    const ldb = castLandProbability(w, spell(), undefined, {});
+    const ldb = castLandProbability(w, spell(), { env: {} });
     setRule(RULE, true);
-    const vdm = castLandProbability(w, spell(), undefined, {});
+    const vdm = castLandProbability(w, spell(), { env: {} });
     expect(ldb).toBeGreaterThan(0);
     expect(vdm).toBeGreaterThan(ldb);
   });

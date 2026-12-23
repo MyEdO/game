@@ -34,13 +34,13 @@ export const SORT_B = sort('sort-b-de-test', DOMAINE_B.id);
 /** Un Sort d'Arcane commun, qu'alimente tout Vent. */
 export const SORT_COMMUN = sort('sort-commun-de-test');
 
-/** Le catalogue `fond` sous les règles `regles`, ses Domaines et Sorts étendus des fixtures des deux Vents. */
-export function catalogueDesVents(fond: Catalogue, regles: Composition['regles']): Catalogue {
+/** Le catalogue `fond` sous les règles `regles`, ses Domaines et Sorts étendus des fixtures des deux Vents et de `sorts`. */
+export function catalogueDesVents(fond: Catalogue, regles: Composition['regles'], ...sorts: readonly Sort[]): Catalogue {
   const livre = livreDe(fond);
   return catalogueDeTest({
     ...livre,
     regles: { ...livre.regles, ...regles },
     'domains.json': [...(livre['domains.json'] ?? []), DOMAINE_A, DOMAINE_B],
-    'spells.json': [...(livre['spells.json'] ?? []), SORT_A, SORT_A_BIS, SORT_B, SORT_COMMUN],
+    'spells.json': [...(livre['spells.json'] ?? []), SORT_A, SORT_A_BIS, SORT_B, SORT_COMMUN, ...sorts],
   });
 }

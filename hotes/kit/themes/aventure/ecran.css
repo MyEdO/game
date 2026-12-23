@@ -35,7 +35,7 @@
   .place-carton[data-place="tete"] { flex-wrap: wrap; white-space: normal; }
   .place-carton[data-place="texte"] { overflow: visible; }
   .pieces-epreuve { flex-direction: column; }
-  .ecran-plein.lieu .scene-fixe:has(.carton) { max-height: 82dvh; }
+  .ecran-plein.lieu .scene-fixe:has(.carton, #fin) { max-height: 82dvh; }
 }
 /* la salle à choix : une pièce par action à Test, qui est son geste — le Test, l'enjeu */
 .recit.epreuve.choix { gap: 7px; }

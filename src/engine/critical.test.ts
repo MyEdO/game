@@ -731,7 +731,7 @@ describe('CriticalResolved.naturel : le dé du tableau, avant le modificateur de
   it('le naturel se tire au dé que porte le tableau de la localisation (LDB 18 l.53 ; AA 07 l.32 ; #1667)', () => {
     setEnTete('aaCriticalsCorps', [{ ancetre: '[criticals-aa-corps]', champ: 'die', valeur: { n: 1, sides: 10 } }]);
     try {
-      const naturels = Array.from({ length: 50 }, (_, s) => resolveCritique('aa', cible(), 'corps', makeRNG(s + 1)).naturel);
+      const naturels = Array.from({ length: 50 }, (_, s) => resolveCritique('aa', cible(), 'corps', makeRNG(s + 1)).naturel!);
       expect(Math.max(...naturels)).toBeLessThanOrEqual(10);
       expect(Math.min(...naturels)).toBeGreaterThanOrEqual(1);
     } finally {
