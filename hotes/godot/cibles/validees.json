@@ -100,9 +100,9 @@
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
   "chapitre-fin": {
-    "date": "2026-12-22",
-    "empreinte": "42927018053e62ac4ac2b9d040d0299f6e5810c6652c54ca8bcdf05cb18f25d5",
-    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7948283122"
+    "date": "2026-12-23",
+    "empreinte": "4d9b365fe0ca9bf704cb4d5b5f143603d783c11cd43df9bb7f10055daf55bd08",
+    "accord": "https://github.com/MyEdO/game/issues/7318#issuecomment-7987857867"
   },
   "chapitre-ouverture": {
     "date": "2026-12-03",
@@ -296,8 +296,8 @@
   },
   "creation-creation-identite": {
     "date": "2026-12-23",
-    "empreinte": "3bdf66b5198eebb58c747d68f997a3c7e12ce8f3c27329dacecf690f34fee5da",
-    "accord": "https://github.com/MyEdO/game/issues/7318#issuecomment-7983564237"
+    "empreinte": "505ba91c75d00a3eb6a32517e9ed4da5cb3c25b2d4ffed20451439dac12a4b69",
+    "accord": "https://github.com/MyEdO/game/issues/7318#issuecomment-7987857867"
   },
   "creation-creation-presentation": {
     "date": "2026-12-23",
@@ -508,11 +508,6 @@
     "date": "2026-12-18",
     "empreinte": "e97c19d09eb9e8a8bf6babd844c060666d91fa542734de2898f5c18d56839dd7",
     "accord": "https://github.com/MyEdO/game/issues/7204#issuecomment-7848420846"
-  },
-  "fin-de-seance-fin-de-seance": {
-    "date": "2026-12-23",
-    "empreinte": "8e1a8124454c74dc68cdabb8da37eabeb46c32188f145522510133fb9e1d74e9",
-    "accord": "https://github.com/MyEdO/game/issues/7318#issuecomment-7983564237"
   },
   "fin-du-combat-fin-aneantissement": {
     "date": "2026-12-03",
@@ -965,8 +960,8 @@
     "accord": "https://github.com/MyEdO/game/issues/5544#issuecomment-7940514335"
   },
   "creation-creation-presentation-noms-longs": {
-    "date": "2026-12-22",
-    "empreinte": "c49af545e9be8c98019c503319a34cff261ec5d6698f44f316ed4e2f61a4a711",
-    "accord": "https://github.com/MyEdO/game/issues/5544#issuecomment-7940514335"
+    "date": "2026-12-23",
+    "empreinte": "d471912298d3da78c33df847721f91c8dba42e89db9b059839c156dfa44b8815",
+    "accord": "https://github.com/MyEdO/game/issues/7318#issuecomment-7987870275"
   }
 }
