@@ -7,6 +7,7 @@
  */
 import type { Jeu } from './etat';
 import type { ActionId } from '../data';
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { actesDeSoin, actesDeSoinOfferts, libelleDeLActe, type HealMode } from '../engine/healing';
@@ -185,6 +186,8 @@ export type IdDAtoutOptionnel = string;
 export type IdDApparence = string;
 /** Un Talent du catalogue (`talents.json`). */
 export type IdDeTalent = string;
+/** Un Trait du catalogue (`traits.json`). */
+export type IdDeTrait = Id<'trait'>;
 /** Une Carrière du catalogue (`careers.json`). */
 export type IdDeCarriere = string;
 /** Un plan de carrière du catalogue (`plans-de-carriere.json`). MyEdO/game#5849 */
@@ -287,7 +290,7 @@ const indexe = <T>(xs: readonly T[], cle: (x: T) => string, nommer: (x: T) => st
 const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.compagnies.flatMap((c) => echoppesDuLieu(s, c.id));
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
-const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'careers' | 'plansDeCarriere' | 'skills' |
+const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'traits' | 'careers' | 'plansDeCarriere' | 'skills' |
   'tavernGames' | 'shipStations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'vehicles' | 'gods'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
@@ -520,6 +523,7 @@ export const DESIGNATIONS = {
     nom: (s) => parLabel(collectionDuCatalogue('apparences', catalogueDu(s))),
   },
   IdDeTalent: { mot: 'id de Talent', ...designationDeCollection('talents') },
+  IdDeTrait: { mot: 'id de Trait', ...designationDeCollection('traits') },
   IdDeCarriere: { mot: 'id de Carrière', ...designationDeCollection('careers') },
   IdDePlanDeCarriere: { mot: 'id de plan de carrière', ...designationDeCollection('plansDeCarriere') },
   IdDeCreneau: { mot: 'id d’emplacement de carrière', lire: (s) => sansDoublon(porteursDAvancement(s).flatMap((h) => creneauxDuHeros(h, catalogueDu(s)))), nom: (_s) => sansNom },

@@ -22,13 +22,13 @@ import type {
   IdDeCombattant, IdDeHeros, IdDeMembre, IdDePorteurDAvancement, IdDePatient, IdDeHerosPlace, IdDeCompagnie, IdDeProfil, IdDePorteur, IdDePossession, IdDObjet,
   IdDEntiteDeScene, IdDuClic, IdDePorte, IdDIndice, IdDAmbition, IdDIntention, IdDIntimidation, IdDeLigneDeButin,
   IdDArticle, IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison, IdDeDepot, IdDeSort, IdDePanoplie, IdDeCondition, IdDeFaveur,
-  IdDActivite, IdDApparence, IdDeTalent, IdDeCarriere, IdDeCreneau,
+  IdDActivite, IdDApparence, IdDeTalent, IdDeTrait, IdDeCarriere, IdDeCreneau,
   IdDeCompetenceOuDeTalent, IdDActionDEntite, IdDEchoppeDuLieu, IdDHebergementDuLieu, IdDeServiceDuLieu, IdDOffreDuService, IdDeRoute,
   IdDeModeDeVoyage, IdDeRoleABord, IdDeStation, IdDePoste, IdDeTraitNaval, IdDeCompetence, IdDAttaque, IdDeManoeuvre,
   IdDObjetRamassable, IdDeRangeeDeSite, IdDeFouille,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
-import type { Id, RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
+import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
 import type { IdDeRegion } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 
@@ -274,7 +274,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Achète/augmente un Talent (identité talentId+spec ; refusé hors carrière l.97 / Maxi atteint). */
   acheterLeTalent: (acheteurId: IdDePorteurDAvancement, talent: RefDesignee<IdDeTalent>) => void;
   /** Achète un Trait qu'ouvre un Niveau atteint de la carrière. ADE3 71 l.5 */
-  acheterLeTrait: (acheteurId: IdDePorteurDAvancement, trait: Id<'trait'>) => void;
+  acheterLeTrait: (acheteurId: IdDePorteurDAvancement, trait: IdDeTrait) => void;
   /** Le propriétaire de la bête née en Personnage `possessionUid` lui donne `montant` de ses PX. ADE3 68 l.12 ; VDM 13 l.288 */
   donnerDesPx: (possessionUid: IdDePossession, montant: number) => void;
   /** Désigne GRATUITEMENT un emplacement « (Au choix) » de la carrière courante (LDB 09 l.38). */

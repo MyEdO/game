@@ -21,6 +21,7 @@ const parametres = {
   'parametre.tenterLeTest.id': 'Compétence',
   'parametre.difficulty': 'Difficulté',
   'parametre.minutes': 'Minutes',
+  'parametre.montant': 'Montant',
   'parametre.affecterAuRoleDeMarche.id': 'Compétence',
   'parametre.designerLeCreneau.id': 'Compétence ou Talent',
   'parametre.jouerALaTaverne.id': 'Adversaire',
@@ -29,6 +30,7 @@ const parametres = {
   'parametre.patch': 'Réglages',
   'parametre.pt': 'Case',
   'parametre.roll': 'Résultat du dé',
+  'parametre.trait': 'Trait',
   'parametre.evaluerLObjet.aEvaluer': 'Objet',
   'parametre.evaluerLObjet.mode': 'Examen',
   'parametre.armerLeMode.mode': 'Action à cibler',
@@ -852,7 +854,8 @@ export const fr = {
   'ecran.statbloc.sorts': 'Sorts',
   'ecran.statbloc.prieres': 'Prières',
   'ecran.statbloc.possessions': 'Possessions',
-  // Les Augmentations et les achats de la fiche d'un membre du groupe (`achatsDuHeros`, `src/hote/fiche.ts`).
+  // Les Augmentations et les achats de la fiche d'un membre du groupe ou de sa bête, et les PX qu'elle reçoit
+  // (`achatsDuHeros`, `donDePx`, `src/hote/fiche.ts`).
   'ecran.progression.mainSecondaire': 'Rééduquer la main secondaire, rang {rang} — malus de mêlée réduit de 1 DR',
   'ecran.progression.niveau': 'Niveau',
   'ecran.progression.statut': 'Statut',
@@ -861,6 +864,12 @@ export const fr = {
   'ecran.progression.apprendre': 'Apprendre',
   'ecran.progression.apprendreLeNiveau': 'Apprendre le niveau {niveau}',
   'ecran.progression.offertes': 'À apprendre',
+  'ecran.progression.sansEffet': 'Sans effet en jeu',
+  'ecran.progression.effet': 'Effet en jeu',
+  'ecran.progression.effet.aucun': 'Aucun : vous n’achetez que son texte',
+  'ecran.progression.donner': 'Donner des PX',
+  'ecran.progression.montant': 'PX à donner',
+  'ecran.progression.pxDuProprietaire': 'PX du propriétaire',
   'ecran.progression.augmentations': 'Augmentations',
   'ecran.progression.augmenter': 'Augmenter',
   'ecran.progression.pas': '+{pas}',
