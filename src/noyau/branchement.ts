@@ -31,6 +31,7 @@ import { dispatchCascadeDone } from './combatSlice';
 import { handleConditionGained } from './combat/triggeredTest';
 import { apportsDuPorteur, porteurDuJet } from './soldeDuJet';
 import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';
+import { estUneDefense, gacherLaVisee } from './visee';
 import { poserLesTables, retirerLesTables, type TablesDuJeu } from './tablesPosees';
 
 /** Un propriétaire branché : son état, et ce qui garde et retire les singletons qu'il a posés hors du branchement. */
@@ -52,7 +53,10 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   poserLeNommeur((id) => nomEnVue(get(), id));
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
-  poserLObservateurDesJets((jet, r, origine) => bus.emit(EVT.TEST_JETE, chargeDuJet(jet, r, origine)));
+  poserLObservateurDesJets((jet, r, origine) => {
+    if (estUneDefense(jet)) gacherLaVisee(get().battle, porteurDuJet(get(), jet), 'autre', get().catalogue); // CRB 036 l.175
+    bus.emit(EVT.TEST_JETE, chargeDuJet(jet, r, origine));
+  });
   poserLeModulateurDesJets((jet, roll, cible) => modulerLeJet(get, set, jet, roll, cible));
   setClotureDeCascade((done) => dispatchCascadeDone(get, set, done));
 }

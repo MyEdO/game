@@ -75,12 +75,14 @@ import { spendableAdvantage } from './combat/advantagePool';
 import { alliesSansBouclier, pousseeAuBouclierPayable, prixDeLaReaction, reactionDeBouclierPortee } from './combat/porteBouclier';
 import { controlsCombatant, decidingSeat, unSiegeAgit } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
+import { ciblesDeLaVisee, gacherLaVisee } from './visee';
 import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills } from '../engine/skillCombatApps';
 import { activeCombatant, placingZoneOf, STANCE_BLOCK } from './combatFlow';
 import { refusDuMouvement, mountablesNear } from './mount';
+import { inBattleId } from './monde/combatants';
 import {
   coutDeLAction,
   hasFreeWeaponAttack,
@@ -406,8 +408,10 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'pieces-au-navire': ({ active }) => (postesPretsAFaireFeu(active).length > 0 ? ok : no({ motif: 'noLoadedPostes' })),
   // ── PERTINENCE (#2911) : l'entrée a-t-elle lieu d'être offerte à CE porteur (`GATES_DE_PERTINENCE`) ?
   fantassin,
-  /** Déjà en joue : Viser n'a pas lieu d'être offert (`LDB 14 l.61`). */
-  'pas-deja-en-joue': ({ active }) => (active.aiming ? no({ motif: 'alreadyAiming' }) : ok),
+  /** Déjà en joue : Viser n'a pas lieu d'être offert, sauf vers une autre cible (`ciblesDeLaVisee`). LDB 14 l.61 ; CRB 036 l.175 */
+  'pas-deja-en-joue': (ctx) => (ctx.active.aiming && !ciblesDeLaVisee(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx))?.length ? no({ motif: 'alreadyAiming' }) : ok),
+  /** Un adversaire en vue, quand la visée retient sa cible (`ciblesDeLaVisee`). CRB 036 l.175 */
+  'cible-a-viser': (ctx) => (ciblesDeLaVisee(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx))?.length === 0 ? no({ motif: 'noAimTarget' }) : ok),
   'set-de-melee': (ctx) => et(fantassin, ({ active }) => (setDeMelee(active) ? ok : no({ motif: 'noMeleeSet' })))(ctx),
   tireur: ({ active }) => (armesADistance(active).length > 0 ? ok : no({ motif: 'noRangedWeapon' })),
   /** Une arme Perturbante, ou la réaction de Porte-Bouclier payable après un Test opposé de Corps à corps gagné contre
@@ -1211,9 +1215,13 @@ export function creerVerbesDeLaBarre(get: Get<JeuDuNoyau>, set: Set, corps: Corp
   const verbes = tableTotale(Object.keys(ARGUMENTS_DE_LA_BARRE) as (keyof VerbesDeLaBarre)[], (verbe) => (...args: unknown[]) => {
     const verdict = refusDuGeste(get(), { verbe, args });
     if ('refus' in verdict) return void refuserGesteDuSiege(get, set, verdict.refus);
+    const actif = activeCombatant(get().battle!)!;
+    const gratuit = coutDeLAction(verdict.def, actif) === 'gratuit';
     armerLOffre(get, verdict.def);
     // Le corps reçoit le candidat que le verdict a désigné, défauts du corps compris.
     corpsDe(verbe)?.(...argumentsDuContexte(ARGUMENTS_DE_LA_BARRE[verbe], verdict.def, verdict.args));
+    // Un geste qui n'a fait qu'ouvrir sa fenêtre s'annule encore : sa clôture gâche la visée. CRB 036 l.175
+    if (gratuit && !surfaceTientLaMain(get())) gacherLaVisee(get().battle, inBattleId(get().battle, actif.id), 'autre', get().catalogue);
   }) as unknown as VerbesDeLaBarre;
   return {
     ...verbes,

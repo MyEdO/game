@@ -18,7 +18,8 @@ import { type Scene, escaladeDuPas, isWalkable } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
-import { activeCombatant, gacherLaVisee, mobileDuTour, type RefusDuTour } from './combatFlow';
+import { activeCombatant, mobileDuTour, type RefusDuTour } from './combatFlow';
+import { gacherLaVisee } from './visee';
 import { depenserLeMouvement, isMount, isRider, metresDeMarcheParCase, movementRemaining } from './mount';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import type { BatchParticipant, CascadeStep, ChuteVolontaire } from './pendings';
@@ -179,7 +180,7 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
   if (mode === 'battle' && battle) {
     const mobile = garanti(inBattleId(battle, chute.initiateurId), chute.initiateurId, 'sauteur');
     const cout = mouvementDeLaChute(chute, initiateur?.suspendre === true, metresDeMarcheParCase(battle, mobile, sceneMetresPerTile(scene), catalogue));
-    soldeDeLAction(set, battle, mobile, chute.tombants.some((x) => x.tenter === true), cout);
+    soldeDeLAction(set, battle, mobile, chute.tombants.some((x) => x.tenter === true), cout, get().catalogue);
   }
   bus.emit(EVT.SCENE_DIRTY);
   if (mode === 'battle') {
@@ -294,9 +295,9 @@ function arriveeOccupee(battle: BattleState, mover: Combatant, to: Pt, cat: Cata
 /** SOLDE de l'Action/du Mouvement d'un tour à la tentative de saut (`reglerLaChute`) — nommé pour être
  *  joué AVANT l'atterrissage, là où il ne dépend d'aucun dé (LDB 13 l.86-88). `mouvement` = cases
  *  dépensées (`mouvementDeLaChute`). */
-function soldeDeLAction(set: Set, battle: BattleState, mobile: Combatant, actionSpent: boolean, mouvement: number): void {
-  if (actionSpent) gacherLaVisee(activeCombatant(battle));
-  set({ battle: { ...battle, ...depenserLeMouvement(battle, mobile, mouvement), acted: actionSpent || battle.acted, action: null, reachable: new Map(), preview: null } });
+function soldeDeLAction(set: Set, battle: BattleState, mobile: Combatant, actionSpent: boolean, mouvement: number, cat: Catalogue): void {
+  if (actionSpent) gacherLaVisee(battle, activeCombatant(battle), 'action', cat);
+  set({ battle: { ...battle, ...depenserLeMouvement(battle, mobile, mouvement, cat), acted: actionSpent || battle.acted, action: null, reachable: new Map(), preview: null } });
 }
 
 /** Le corps de chaque geste déplaçant, le geste accordé (`gesteDArete`), depuis la case du mobile. */
@@ -328,11 +329,11 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
       if (plan.kind === 'test' && battle.acted) return void refuserGeste(get, set, { motif: 'testSansAction', qui: nomDe(mover), test: 'escalade' });
       if (arriveeOccupee(battle, mover, to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
       if (plan.kind === 'free') placeCombatant(mover, scene, to);
-      else gacherLaVisee(activeCombatant(battle));
+      else gacherLaVisee(battle, activeCombatant(battle), 'action', cat);
       const log = plan.kind === 'free' && plan.auto
         ? prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'escalade' })])
         : battle.log;
-      set({ battle: { ...battle, ...depenserLeMouvement(battle, mover, cost), log, acted: plan.kind === 'test' || battle.acted, action: null, reachable: new Map(), preview: null } });
+      set({ battle: { ...battle, ...depenserLeMouvement(battle, mover, cost, cat), log, acted: plan.kind === 'test' || battle.acted, action: null, reachable: new Map(), preview: null } });
       bus.emit(EVT.SCENE_DIRTY);
     } else if (plan.kind === 'free') {
       poserLeGroupe(get, set, to);
@@ -401,7 +402,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     if (arriveeOccupee(battle, mover, plan.to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
     placeCombatant(mover, scene, plan.to);
     const log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'rebord' })]);
-    set({ battle: { ...battle, ...depenserLeMouvement(battle, mover, cout), log, action: null, reachable: new Map(), preview: null } });
+    set({ battle: { ...battle, ...depenserLeMouvement(battle, mover, cout, cat), log, action: null, reachable: new Map(), preview: null } });
     bus.emit(EVT.SCENE_DIRTY);
   },
 };

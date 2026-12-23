@@ -19,6 +19,7 @@ import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
+import { gacherLaVisee } from './visee';
 import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import type { RNG } from '../engine/dice';
@@ -554,7 +555,7 @@ export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: Pick<Battle
  *  'auto' = meilleure réaction ; 'esquive'/'parade' = explicite. */
 function defenderRoll(tgt: Combatant, defense: ManeuverDef['defense'], cat: Catalogue): { teste: TestDesigne; res: TestResult } | null {
   if (!defense || defense === 'resist') return null;
-  const jet = { porteur: tgt.id, teste: maneuverDefenseTest(tgt, defense, cat) };
+  const jet = { porteur: tgt.id, teste: maneuverDefenseTest(tgt, defense, cat), enDefense: true as const };
   if (!peutLancerLeTest(tgt, jet.teste)) return null; // MDG 13 l.612 ; LDB 12 l.160
   if (defense === 'init') { // Regard, opposé à l'Initiative (LDB 85)
     const init = effectiveChar(tgt, 'initiative', cat);
@@ -648,6 +649,7 @@ export function resolveManeuver(
 ): boolean {
   const { battle, catalogue: cat } = get();
   if (!battle || battle.over || !attacker.pos) return false;
+  gacherLaVisee(battle, attacker, 'autre', cat);
   // L'Avantage dépensé : réserve du camp en mode groupe, le combattant sinon ; une Attaque gratuite l'achète. AA 11 l.30-38 ;
   // CRB 037 l.21
   if (def.activation === 'free' && def.ciblage !== 'soi') { if (!acheterUneAttaque(get, attacker, spent)) return false; }
@@ -797,6 +799,7 @@ function openManeuverDefenseCascade(
       id: `maneuverDef-${h.id}`,
       kind: 'defenseDeManoeuvre',
       actorId: h.id,
+      enDefense: true,
       rollLabel: maneuverDefenseLabel(h, def.defense!, cat),
       teste: maneuverDefenseTest(h, def.defense!, cat),
       base,

@@ -67,8 +67,8 @@ export interface ReglagesDuJet {
     empoigner: boolean;
   };
   defense: {
-    /** LDB 13 l.123 ; LDB 09 l.207, l.287 */
-    reaction: DefenseMode;
+    /** `renoncement` : aucune défense, où la règle l'offre (`defenseRenoncable`). LDB 13 l.123 ; LDB 09 l.207, l.287 ; CRB 036 l.187 */
+    reaction: DefenseMode | 'renoncement';
     /** `null` : la main principale. */
     armeDeParade: IdDObjet | null;
     /** AA 13 l.84 ; `null` : aucune. */

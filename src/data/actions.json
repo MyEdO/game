@@ -105,7 +105,8 @@
     "gate": [
       "tireur",
       "action-libre-hors-frenesie",
-      "pas-deja-en-joue"
+      "pas-deja-en-joue",
+      "cible-a-viser"
     ],
     "run": "prendreLaVisee",
     "coutAction": "action",

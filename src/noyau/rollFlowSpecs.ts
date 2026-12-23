@@ -121,6 +121,7 @@ import {
   REDERIVATIONS,
   attackTestOf,
   rederivePassiveAttack,
+  attaqueSansOpposition,
   resolveBackstabAttack,
   backstabWeapon,
   finishMelee,
@@ -302,6 +303,18 @@ function finishDefenseResult(s: Pick<Jeu, 'scene' | 'battle' | 'campaignNarratif
     ? finishRanged(objetDuNarratif(s.campaignNarratif, cat), attacker, defender, p.weapon, atk, def, p.mode, tirage, p.distanceTiles, p.location ?? undefined, p.env ?? [], parry, p.defenseEnv, metresPerTile, p.atkCompo, !!p.withhold, binome, cat)
     : finishMelee(attacker, defender, p.weapon, atk, def, p.mode, tirage, p.location ?? undefined, p.env ?? [], p.defenseEnv, p.dmgProxy, parry, !!p.withhold, sub, p.atkCompo, binome, cat);
 }
+
+/** Le coup de l'attaque figée de `p` contre `defender` qui renonce à s'opposer (`attaqueSansOpposition`), de bout portant
+ *  ou non selon la portée du tir (`porteeDuTir`). CRB 036 l.187 */
+export function coupSansOpposition(s: Pick<Jeu, 'scene' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>, attacker: Combatant, defender: Combatant, p: PendingDefense): AttackResult {
+  const cat = catalogueDu(s);
+  const portee = p.weapon.type === 'distance' ? porteeDuCoup(s, attacker, p, p.weapon, cat) : 'melee';
+  return attaqueSansOpposition(attacker, defender, p.weapon, p.atk, portee, { rng: battleRng(), fige: p.critLocation, catalogue: cat }, p.location ?? undefined, !!p.withhold, p.atkCompo, p.dmgProxy);
+}
+
+/** La portée du tir de `attaquant` à l'arme `arme`, à la distance figée par `p`. CRB 036 l.183 */
+const porteeDuCoup = (s: Pick<Jeu, 'scene' | 'campaignNarratif'>, attaquant: Combatant, p: Pick<PendingAttack, 'distanceTiles'>, arme: Weapon, cat: Catalogue): ReturnType<typeof porteeDuTir> =>
+  porteeDuTir(p.distanceTiles, porteeDeTir(objetDuNarratif(s.campaignNarratif, cat), attaquant, arme, cat), sceneMetresPerTile(s.scene), cat, reglesIgnorees(attaquant, arme, cat));
 
 /**
  * ANNULATION MUTUELLE : quand les DEUX camps dépensent « Je ne faillirai pas ! » — la garantie de
@@ -936,9 +949,7 @@ export const FLOWS = paresseux({
       auChoix: (s, p) => {
         const [attaquant, cible, cat] = [porteurParId(s, p.attackerId), actorIn(s, p.targetId), catalogueDu(s)];
         if (!attaquant || !cible || !p.weapon) return false;
-        const portee = p.weapon.type === 'distance'
-          ? porteeDuTir(p.distanceTiles, porteeDeTir(objetDuNarratif(s.campaignNarratif, cat), attaquant, p.weapon, cat), sceneMetresPerTile(s.scene), cat, reglesIgnorees(attaquant, p.weapon, cat))
-          : 'melee';
+        const portee = p.weapon.type === 'distance' ? porteeDuCoup(s, attaquant, p, p.weapon, cat) : 'melee';
         return deAuChoixContre(cible, portee, cat);
       },
     },
@@ -1015,6 +1026,7 @@ export const FLOWS = paresseux({
         if (attacker) rendreLAttaqueAchetee(get, attacker, pa.coutPaye.advantage);
         const b = get().battle;
         if (b) set({ battle: { ...b, movementUsed: Math.max(0, (b.movementUsed ?? 0) - pa.coutPaye.movement) } });
+        if (attacker) attacker.aiming = pa.coutPaye.visee; // CRB 036 l.175
       }
       // L'hôte `attaque` au curseur se clôt par la sortie d'hôte (#4255) ; sans lui, seul le pending se ferme.
       const seq = get().pendingCascade;
@@ -1030,7 +1042,7 @@ export const FLOWS = paresseux({
         const u = pa.chargeUndo;
         for (const c of battle.combatants) { const p = u.pos[c.id]; if (p) c.pos = { ...p }; } // restaure TOUS (un grand a pu en déplacer d'autres)
         const attacker = inBattleId(battle, pa.attackerId);
-        if (attacker) { attacker.gainedAdvThisRound = u.gainedAdvBefore; attacker.chargedThisTurn = u.chargedBefore; attacker.chargeAvecAvantage = u.avecAvantageBefore; }
+        if (attacker) { attacker.gainedAdvThisRound = u.gainedAdvBefore; attacker.chargedThisTurn = u.chargedBefore; attacker.chargeAvecAvantage = u.avecAvantageBefore; attacker.aiming = u.visee; }
         const rendu = attacker && u.advGained ? campSpend(get, attacker, u.advGained) : null; // rend le +1 Avantage de la charge
         clearApproachMoves(attacker); // la charge est DÉFAITE (position d'avant restaurée) : aucune approche due (LDB 21 l.27)
         const log = attacker && rendu ? prolonger(get(), battle.log, [ev('detail', entreeDeFait(attacker, rendu), attacker.id)]) : battle.log;
@@ -1046,9 +1058,8 @@ export const FLOWS = paresseux({
 
   /**
    * Défense réactive (héros attaqué par l'IA) : le jet d'attaque (`p.atk`) reste FIGÉ ; seul le jet
-   * du défenseur se (re)joue. `jetValider('defense')` (reprise du tour IA) reste au store. PAS de « Subir » :
-   * le RAW n'offre aucune non-défense volontaire (mêlée = Test opposé, LDB 13 l.123) — la résolution
-   * non opposée est réservée aux cas IMPOSÉS (Surpris/Inconscient/Fuir/inanimé), traités hors de ce flux.
+   * du défenseur se (re)joue. `jetValider('defense')` (reprise du tour IA) reste au store. Qui
+   * renonce à s'opposer (`renonce`) ne jette rien, et le flux ne garde que sa clôture. LDB 13 l.123 ; CRB 036 l.187
    */
   defense: () => makeRollFlow<PendingDefense>({
     key: 'pendingDefense',
@@ -1059,6 +1070,7 @@ export const FLOWS = paresseux({
       }, cat), cat);
     },
     rolled: (p) => !!p.result,
+    sansJet: (p) => !!p.renonce,
     actor: (s, p) => porteurParId(s, p.defenderId),
     // Résolveur UNIQUE (`caps.forced`) : seul le jet du défenseur se (re)joue (`p.atk` figé).
     caps: {
@@ -1261,7 +1273,7 @@ export const FLOWS = paresseux({
       const pco = s.pendingCastOpposition;
       if (!actor || !pcCast || !pco) return null;
       const castT = castTestOf(pcCast, catalogueDu(s)); // l'incantation figée = l'« attaquant » de l'opposition
-      const jet: JetDeTest = { porteur: actor.id, teste: pco.test, ...contexteDuJet(pco) };
+      const jet: JetDeTest = { porteur: actor.id, teste: pco.test, enDefense: true, ...contexteDuJet(pco) };
       const oppVal = testValue(actor, pco.test, undefined, catalogueDu(s));
       // LDB 09 l.17 ; LDB 12 l.160.
       const oppBase = skillBaseValue(actor, pco.test, catalogueDu(s));

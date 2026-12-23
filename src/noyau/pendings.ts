@@ -366,10 +366,10 @@ export type PendingAttack = {
    *  état d'AVANT la charge pour restaurer positions/orientation/Mouvement/Avantage/chargedThisTurn si on
    *  Annule AVANT tout jet (`result === null`). Une fois le dé lancé, la charge est engagée (RAW). Capturé à
    *  la déclaration de charge (targetingModes), rejoué par `jetAnnuler('attaque')`. */
-  chargeUndo?: { pos: Record<string, Pt>; facing: Record<string, Dir8>; movedPreAction: boolean; movementUsed: number; advGained: number; gainedAdvBefore: boolean; chargedBefore: boolean; avecAvantageBefore: boolean };
-  /** PRIX payé à la DÉCLARATION (`AttackOption.cost` : Avantage, Mouvement consommé), rendu par
+  chargeUndo?: { pos: Record<string, Pt>; facing: Record<string, Dir8>; movedPreAction: boolean; movementUsed: number; advGained: number; gainedAdvBefore: boolean; chargedBefore: boolean; avecAvantageBefore: boolean; visee: Combatant['aiming'] };
+  /** PRIX payé à la DÉCLARATION (`AttackOption.cost` : Avantage, Mouvement consommé, et la visée d'avant), rendu par
    *  `jetAnnuler('attaque')` tant qu'aucun dé n'est lancé. LDB 85 l.387 ; LDB 85 l.314 */
-  coutPaye?: { advantage: number; movement: number };
+  coutPaye?: { advantage: number; movement: number; visee: Combatant['aiming'] };
   /** Victime réelle si le tir a dévié dans la mêlée vers un allié (LDB 14 l.116) — sinon = targetId. */
   victimId?: string;
   /** Attaque d'enchaînement d'un balayage (Frappe Mortelle) : son acquittement fait avancer le `pendingCleave`. */
@@ -1149,6 +1149,8 @@ export interface PendingDefense {
   /** Localisation relancée du jet d'attaque piloté (`openSurfacedDefense`). LDB 18 l.53 ; AA 07 l.32 */
   critLocation?: HitLocation;
   def: TestResult | null; // null = pas encore défendu ; écrasé par Chance
+  /** Le défenseur renonce à s'opposer : aucun jet, il compte sans défense (`coupSansOpposition`). CRB 036 l.187 */
+  renonce?: true;
   result: AttackResult | null; // calculé par finishMelee après « Défendre »
   /** Relance par Chance déjà effectuée (1 max/Test, LDB 12 l.40). */
   rerolled?: boolean;
@@ -2201,6 +2203,8 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   contexte?: ContexteDeTest;
   /** Sous le contexte `psych`, le Trait Psychologique que le Test de l'étape résiste (`rollStep`). CRB 028 l.220 */
   psych?: string;
+  /** Le Test de l'étape défend son porteur (`JetDeTest.enDefense`). CRB 036 l.175 */
+  enDefense?: true;
   /** Le DR exigé du Test de l'étape (`FlowTest.requireSL`), lu par la suite (`auDRRequis`) ; le verdict du d100 reste
    *  l'issue du jet. LDB 12 l.92-94 ; ZI 02 l.176 */
   requireSL?: number;

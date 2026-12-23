@@ -390,7 +390,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 166,
-          "note": "CRB 036 l.160"
+          "note": "CRB 036 l.160, l.175"
         },
         "rangees": [
           {
@@ -399,7 +399,9 @@
             "dr": 1,
             "famille": "circonstance"
           }
-        ]
+        ],
+        "perdueATout": true,
+        "cibleRetenue": true
       }
     ]
   },
@@ -2649,7 +2651,8 @@
           "page": 167,
           "note": "CRB 036 l.181-187"
         },
-        "resultatChoisi": true
+        "resultatChoisi": true,
+        "defenseRenoncable": true
       }
     ]
   },

@@ -844,6 +844,8 @@ Les bandes de portée (Point Blank = 4 yards, Short = Range ÷ 2, Long = Range �
 
 En dépensant une **Action à viser** sa cible, on gagne **+1 SL au prochain tir contre elle** ; il faut avoir l'arme en main, et le bonus est **perdu si l'on fait autre chose** avant de tirer, comme se déplacer ou se défendre (`CRB 036 l.175`). C'est la ligne « You spent an Action last Turn aiming at the target (+1 SL) » de la table (`CRB 036 l.160`).
 
+**Lecture maison révisable** (#6790) : « if you do anything else before taking your shot » (`CRB 036 l.175`) couvre tout geste du tireur, soit une autre Action, un Move, une Free Action ou une défense **jetée** (contre une attaque, une manœuvre ou un Sort). Un déplacement subi, une attaque reçue sans défense jetée et un Test passif (Endurance, Cool) la laissent ; annuler le Move la rend. Viser une autre cible reste ouvert et remplace la première. Donnée : `src/data/regles.json › viser`, champs `perdueATout` et `cibleRetenue`.
+
 ### Called Shots
 
 Viser une **localisation précise** coûte **–2 SL** à l'Attack Test ; en cas de réussite, l'attaque touche la localisation choisie (`CRB 036 l.179`).
@@ -899,6 +901,8 @@ Le livre ne dit pas si les lignes de table qui nomment une Condition (*Surprised
 Contre une cible **endormie, inconsciente ou autrement Helpless**, une **Melee Attack** (ou une **Ranged Attack à Point Blank Range**) ne se lance pas : on **choisit le résultat** du jet d'attaque. On **touche automatiquement**, et l'on peut **choisir la localisation** si l'on obtient un **Critical Hit** (`CRB 036 l.183`). Si le GM préfère un jeu plus létal, une telle attaque **tue simplement** la cible (`CRB 036 l.185`) — option de table explicite. Enfin, qui **peut** s'opposer à une attaque mais **choisit de ne pas le faire** compte comme Helpless (`CRB 036 l.187`).
 
 La Condition *Unconscious* rend Helpless en renvoyant à cette règle (aire `etats`, `CRB 042 l.131`).
+
+**Lecture maison révisable** (#6790) : renoncer à s'opposer (`CRB 036 l.187`) se choisit dans la fenêtre de défense, une fois l'attaque lancée ; le coup de corps à corps ou à bout portant prend alors le résultat choisi (`CRB 036 l.183`) à la place du dé jeté, un tir de plus loin garde le sien, sans opposition. Donnée : `src/data/regles.json › cible-sans-defense`, champ `defenseRenoncable`.
 
 ### Silence RAW — le choix d'un double contre une cible Helpless
 

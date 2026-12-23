@@ -74,6 +74,7 @@ import {
   advanceTurn,
   franchirLeTour,
   reprendreLaMortaliteDuRound,
+  startVisee,
   resolveRoundBoundary,
   enterRoundStartPause,
   lancerLeRound,
@@ -159,6 +160,7 @@ import {
   mountUp,
   harnacher,
   depenserLeMouvement,
+  prendreToutLeMouvement,
   dismount,
   mountOf,
   mountablesNear,
@@ -196,7 +198,7 @@ import {
 import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
 import { t } from '../i18n';
-import { backstabWeapon, coupAuJet, coupAApplique, type AttackResult } from '../engine/combat';
+import { backstabWeapon, defenseRenoncable, coupAuJet, coupAApplique, type AttackResult } from '../engine/combat';
 import {
   setContact,
   setEngaged,
@@ -204,6 +206,7 @@ import {
 import { setGrapple } from '../engine/grapple';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, cederLeMomentum, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
+import { gacherLaVisee } from './visee';
 import { alliesSansBouclier, payerLaReaction, prixDeLaReaction, reactionsDuBouclier } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
 import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
@@ -408,6 +411,7 @@ import {
   jetImmunise,
   type CloturesDuJet,
   parryWeaponOf,
+  coupSansOpposition,
 } from './rollFlowSpecs';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
@@ -1067,7 +1071,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
       const b2 = get().battle;
       if (b2) {
         const { tirImmobile: _depensee, ...restantes } = b2.stances?.[attacker.id] ?? {};
-        set({ battle: { ...b2, movementUsed: mountMovement(b2, attacker, sceneMetresPerTile(get().scene), get().catalogue), stances: { ...b2.stances, [attacker.id]: restantes } } });
+        set({ battle: { ...b2, ...prendreToutLeMouvement(b2, attacker, sceneMetresPerTile(get().scene), get().catalogue), stances: { ...b2.stances, [attacker.id]: restantes } } });
       }
     }
     // CE QUE CE SITE FERA APRÈS LE COUP (#1508) — donnée d'ENTRÉE : tout ce qui DÉPEND de l'issue du
@@ -1157,7 +1161,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // LDB 14 l.182 ; CRB 115 l.274
       if (isControlledMount(mount, get().catalogue)) sortirDeLOrdre(get, set, battle, new Set([mount.id]));
       const apres = get().battle!;
-      set({ battle: { ...apres, movementUsed: mountMovement(apres, active, sceneMetresPerTile(get().scene), get().catalogue), action: null, reachable: new Map(), log: prolonger(get(), apres.log, lien.map((e) => evDAction('deplacement', 'mise-en-selle', e, active.id))) } });
+      set({ battle: { ...apres, ...prendreToutLeMouvement(apres, active, sceneMetresPerTile(get().scene), get().catalogue), action: null, reachable: new Map(), log: prolonger(get(), apres.log, lien.map((e) => evDAction('deplacement', 'mise-en-selle', e, active.id))) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
     mettrePiedATerre: () => {
@@ -1176,7 +1180,7 @@ export function createCombatSlice(get: Get, set: Set) {
         orderPatch.baseOrder = insertByInitiative(battle.baseOrder ?? battle.order, battle.combatants, mount.id);
         Object.assign(orderPatch, pointeurDeplace(battle, active.id, orderPatch.order.indexOf(active.id))); // garder le pointeur sur le cavalier qui descend
       }
-      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene), get().catalogue), action: null, reachable: new Map(), log: prolonger(get(), battle.log, lien.map((e) => evDAction('deplacement', 'pied-a-terre', e, active.id))) } });
+      set({ battle: { ...battle, ...orderPatch, ...prendreToutLeMouvement(battle, active, sceneMetresPerTile(get().scene), get().catalogue), action: null, reachable: new Map(), log: prolonger(get(), battle.log, lien.map((e) => evDAction('deplacement', 'pied-a-terre', e, active.id))) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -1293,7 +1297,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // Mouvement décomposable : cumule le coût du segment ; reste en mode neutre → le joueur peut
       // re-cliquer une case (s'il reste du Mouvement) OU enchaîner une Action. Si ce segment précède
       // l'Action, on marque `movedPreAction` (verrouille tout Mouvement post-Action).
-      set({ battle: { ...battle, ...depenserLeMouvement(battle, active, movement.cost), moveSnapshot: snapshot, action: null, reachable: new Map(), preview: null } });
+      set({ battle: { ...battle, ...depenserLeMouvement(battle, active, movement.cost, get().catalogue), moveSnapshot: snapshot, action: null, reachable: new Map(), preview: null } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -1315,6 +1319,7 @@ export function createCombatSlice(get: Get, set: Set) {
         // Défait le `loseNextMovement` posé par une poussée d'engin annulée (#199), et lève son fait.
         const pose = c.loseNextMovement;
         c.loseNextMovement = snap.loseNextMovement?.[c.id] ?? undefined;
+        if (c.id in snap.visee) c.aiming = snap.visee[c.id]; // CRB 036 l.175
         if (pose && !c.loseNextMovement) {
           rendus.push(ev('detail', entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'loseTurn', what: 'movement' }, valeur: -1 }, { entite: pose }), c.id));
         }
@@ -1585,7 +1590,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const inst = active.conditions.find((c) => c.id === COND.aTerre);
       if (!inst || isConditionLocked(inst, active, get().catalogue)) return;
       const [releve, ...suites] = retirerLEtat(active, COND.aTerre, 1, get().catalogue, { entite: { kind: 'action', id: 'relevement' } });
-      set({ battle: { ...battle, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene), get().catalogue), action: null, log: prolonger(get(), battle.log, [evDAction('deplacement', 'relevement', releve, active.id), ...evLines(suites, 'etat', active.id)]) } });
+      set({ battle: { ...battle, ...prendreToutLeMouvement(battle, active, sceneMetresPerTile(get().scene), get().catalogue), action: null, log: prolonger(get(), battle.log, [evDAction('deplacement', 'relevement', releve, active.id), ...evLines(suites, 'etat', active.id)]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -1862,6 +1867,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       if (hero.activeLoadoutId === loadoutId) return;
       const lo = hero.loadouts!.find((l) => l.id === loadoutId)!;
+      gacherLaVisee(s.battle, hero, 'autre', s.catalogue);
       loadoutSetActive(hero, loadoutId);
       recomputeLoadout(hero, get().catalogue); // re-dérive les armes actives
       set(touchActors(get()));
@@ -1870,16 +1876,13 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
-    // ── Action Viser (LDB 14 l.61) ──
+    // ── Action Viser : sur la cible au choix quand la visée la retient. LDB 14 l.61 ; CRB 036 l.175 ──
     prendreLaVisee: () => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
       if (!active || !canTakeAction(active, get().catalogue)) return;
-      const b = markActed(get, set);
-      garanti(activeCombatant(b), active.id, 'tireur qui vise').aiming = true;
-      set({ battle: { ...b, action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('visee', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'visee' } })]) } });
-      bus.emit(EVT.SCENE_DIRTY);
+      startVisee(get, set, active);
     },
     // Arme le mode de touche `mode`, ou le désarme : bascule, pas une Action. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592
     basculerLeModeDeTouche: (mode: ModeDeTouche) => {
@@ -1963,6 +1966,7 @@ export function createCombatSlice(get: Get, set: Set) {
       }
       const lignes = depenseDeDetermination(porteur, option, etat, s.gameTime, s.catalogue);
       if (!lignes) return; // rien à lever : le point n'est pas débité
+      gacherLaVisee(s.battle, porteur, 'autre', s.catalogue);
       const jet = option === 'immuniserALaPsychologie' ? jetImmunise(get(), porteur) : null;
       set({ ...jet?.patch, ...touchActors(get()) });
       journaliser(get, set, lignes, 'information', { actorId: porteur.id, entite: entiteDAction(actionDuVerbe(s.catalogue, option)) });
@@ -2391,7 +2395,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const consomme: Applique = [];
       if (usageConsommeLObjet(it, resolveTrapping)) retirerLesUnites(porteur, { [uid]: unitesDeLObjet(it) }, consomme, { entite }, get().catalogue);
       consignerLaDose(get(), porteur, it, usage.preparation);
-      porteur.aiming = false; // une autre action que le tir gâche la visée
+      gacherLaVisee(battle, porteur, 'action', s.catalogue); // LDB 14 l.61
       set(touchActors(get()));
       journaliser(get, set, consomme.length ? consomme : [entreeDeGeste({ id: porteur.id, nom: nomDe(porteur) }, { verbe: 'utiliser', objet: objetTenu(it) })], 'objet', { actorId: porteur.id, entite });
       runConsumable(get, set, porteur, it, usage.preparation);
@@ -2709,12 +2713,16 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     defense: {
       reaction: (mode) => {
         const { pendingDefense: pd, battle, catalogue: cat } = get();
+        if (mode === 'renoncement') {
+          if (pd && defenseRenoncable(cat)) set({ pendingDefense: { ...pd, renonce: true } });
+          return;
+        }
         if (!pd || !battle || pd.feinte || (mode !== 'social' && pd.modes && !pd.modes.includes(mode))) return;
         const defenseur = inBattleId(battle, pd.defenderId);
         const attaquant = inBattleId(battle, pd.attackerId);
         // LDB 09 l.207, l.287
         const substitut = mode === 'social' && defenseur && attaquant ? combatSubstitute(defenseur, attaquant, 'defense', cat)?.skillId : undefined;
-        set({ pendingDefense: { ...pd, mode, substituteSkillId: substitut } });
+        set({ pendingDefense: { ...pd, mode, substituteSkillId: substitut, renonce: undefined } });
       },
       // L'arme déclarée est une entrée des lignes de contexte de la Parade (`defenseEnv`) : elles se recalculent pour elle.
       armeDeParade: (uid) => {
@@ -3173,6 +3181,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const singer = inBattleId(battle, p.singerId);
       set({ pendingShanty: null });
       if (!ship || !singer) return;
+      gacherLaVisee(battle, singer, 'autre', get().catalogue); // CRB 036 l.175
       if (!lance.success) ship.lastShantyQuart = quartIndex(get().gameTime); // la chanson a été chantée (30 s) — le quart est consommé, sans effet
       const lignes = lance.success ? applyShantyToCrew(get, ship, singer, p.shantyId, lance.sl) : [];
       set({ battle: { ...get().battle! } });
@@ -3217,17 +3226,17 @@ export function cloturesDuCombat(get: Get, set: Set) {
     defense: () => {
       const pd = get().pendingDefense;
       if (!pd) return;
-      const lance = garanti(pd.result, pd.defenderId, 'jet de la défense');
       // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.163-164
       const attacker = porteurParId(get(), pd.attackerId);
       const defender = porteurParId(get(), pd.defenderId);
+      const lance = garanti(pd.renonce && attacker && defender ? coupSansOpposition(get(), attacker, defender, pd) : pd.result, pd.defenderId, 'issue de la défense');
       // CE QUE CETTE FENÊTRE FERA APRÈS LE COUP (#1858) : la DÉCLARATION de celui qui l'a ouverte, lue
       // ICI et nulle part ailleurs. Une sauvegarde « 1d10 ≥ Indice » (LDB 85 l.98) ou une Déviation
       // ouverte par l'application l'emporte dans SA charge (#1508) : c'est la reprise qui la joue.
       const suite = pd.suite;
       // Réaction de Porte-Bouclier (AA 13 l.84 ; CRB 021 l.592) DÉCLARÉE à cette fenêtre : elle entre avec le
       // coup, et son temps d'après-coup la joue APRÈS l'application.
-      const reaction = pd.shieldReaction;
+      const reaction = pd.renonce ? undefined : pd.shieldReaction;
       const riposte = pd.riposte != null ? { riposte: pd.riposte } : {};
       // L'hôte `defense` se clôt par la sortie d'hôte : le coup, issue opposée comprise, est sa suite. Défense
       // SURFACÉE d'une attaque PILOTÉE (#989, `openSurfacedDefense`) : le chemin d'application UNIQUE de l'attaque

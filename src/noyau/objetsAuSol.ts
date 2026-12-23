@@ -5,6 +5,7 @@
  * et retire le décor par le funnel des retraits (`removeEntity`), qui retire l'entrée. Le décor survit au départ de la
  * scène comme toute entité changée en jeu (`SceneMutation.entitesChangees`) ; il s'offre à ramasser par `actionsDe`.
  */
+import { gacherLaVisee } from './visee';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { OpsCtx } from '../engine/ops';
@@ -97,6 +98,7 @@ export function poserLObjet(get: Get, set: Set, uid: string): void {
   const porteurId = porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.uid;
   const [objet, ...contenu] = lotDeLObjet(objetsDe(porteur), uid);
   const lot: ItemInstance[] = [libre(objet), ...contenu.map((i) => ({ ...i, equipped: false }))];
+  gacherLaVisee(s.battle, actif, 'autre', s.catalogue);
   const { patch, faits } = patchDuTransfert(s, [{ de: porteurId, lot }], s.catalogue, { entite: entiteDAction('depot')! });
   set(patch);
   deposerAuSol(get, set, lot, actif?.pos ?? s.partyPos);

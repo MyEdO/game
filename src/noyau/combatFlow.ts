@@ -734,6 +734,7 @@ import {
   mountableNear,
   casesParcourues,
   depenserLeMouvement,
+  prendreToutLeMouvement,
   metresDeFuite,
   metresDeMarcheParCase,
   reserveDeCourse,
@@ -758,6 +759,7 @@ import {
   tileSeenByFoe,
   makeLosMemo,
 } from './monde/lineOfSight';
+import { ciblesDeLaVisee, gacherLaVisee } from './visee';
 import { etiquettesDesObjetsPortes, sourcePsyAuCombat, sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur } from '../engine/cover';
 import { couvertDuPoste } from '../engine/navalTraits';
@@ -4116,7 +4118,7 @@ function appliquerLaTouche(
   res = coupAApplique(res, suite?.grapple, target);
   // LDB 16 l.113 ; LDB 17 l.29
   if (res.hit && res.autoKill) {
-    attacker.aiming = false;
+    gacherLaVisee(get().battle, attacker, 'action', get().catalogue);
     if (weapon.type === 'melee' && !isInanimate(target)) engage(attacker, target); // Engagé symétrique (LDB 13 l.174-175) — jamais avec un objet INANIMÉ
     if (!isInanimate(target)) markAttacked(attacker, target); // trace orientée du Round (LDB 85 l.383, `agressifEnvers`)
     const surpris = retirerLEtat(target, COND.surpris, 1, get().catalogue); // LDB 16 l.139 ; LDB 85 l.43
@@ -4150,7 +4152,7 @@ function appliquerLaTouche(
   const battle = get().battle;
   // LDB 10 l.1037 ; LDB 85 l.71 : la frappe passive se joue sur le Test de défense, pas sur un Test d'Action.
   if (suite?.enchainement?.mode !== 'apresCoup') {
-    attacker.aiming = false; // l'attaque consomme la visée (tir : +20 déjà appliqué ; mêlée : visée gâchée)
+    gacherLaVisee(get().battle, attacker, 'action', get().catalogue); // LDB 14 l.61 ; CRB 036 l.175
     if (attacker.nextActionPenalty) attacker.nextActionPenalty = undefined; // pénalité de Maladresse consommée par ce Test
   }
 
@@ -10472,11 +10474,6 @@ function applyAuContact(get: Get, set: SetFn, mover: Combatant, foe: Combatant, 
   return entreeDeGeste({ id: mover.id, nom: nomDe(mover) }, { verbe: 'auContact', cible: { id: foe.id, nom: nomDe(foe) }, choix });
 }
 
-/** `c` prend une Action : la visée de sa dernière Action est perdue. Mute `c`. LDB 14 l.61 ; CRB 036 l.175 */
-export function gacherLaVisee(c: Combatant | undefined): void {
-  if (c?.aiming) c.aiming = false;
-}
-
 /** Pose `acted` (Action du Tour consommée, ou tour d'une coque IA joué : MDG 14 l.37 ; #1852 ; #1595)
  *  et scelle du même geste les
  *  déplacements en attente de l'acteur — une Action prise interdit `annulerLeDeplacement`, donc le
@@ -10487,8 +10484,34 @@ export function markActed(get: Get, set: SetFn): BattleState {
   const vivant = garanti(get().battle, 'battle', 'markActed');
   sealApproachMoves(get, set, inBattleId(vivant, vivant.order[vivant.turn]));
   const scelle = garanti(get().battle, 'battle', 'markActed');
-  gacherLaVisee(activeCombatant(scelle));
+  gacherLaVisee(scelle, activeCombatant(scelle), 'action', get().catalogue);
   return { ...scelle, acted: true }; // RE-LU après le scellement : ce qu'il a écrit ne se réverte pas
+}
+
+/** Le genre d'étape du choix de la cible de la visée. CRB 036 l.175 */
+const VISEE_KIND = 'cibleDeVisee';
+
+/** Ouvre l'Action de Viser de `tireur` : contre le seul adversaire en vue, sinon par l'étape de son choix, quand la visée
+ *  retient sa cible (`ciblesDeLaVisee`) ; sans cible quand elle n'en retient pas. LDB 14 l.61 ; CRB 036 l.175 */
+export function startVisee(get: Get, set: SetFn, tireur: Combatant): void {
+  const cibles = ciblesDeLaVisee(garanti(get().battle, tireur.id, 'combat de la visée'), get().scene, tireur, get().catalogue);
+  if (!cibles) return viser(get, set, tireur, undefined);
+  const [premier] = cibles;
+  if (!premier) return;
+  if (cibles.length === 1) return viser(get, set, tireur, premier);
+  const etape = choiceStep({
+    id: idDansLaSequence(get, VISEE_KIND), kind: VISEE_KIND, label: tr('fenetre.viser'), actorId: tireur.id,
+    options: cibles.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id, meta: { source: entiteDAction('visee') }, annulable: {},
+  });
+  if (etape) ouvrirLEtape(get, set, etape, tr('fenetre.viser'));
+}
+
+/** `tireur` prend l'Action de Viser, sur `cible` quand la visée la retient. LDB 14 l.61 ; CRB 036 l.175 */
+function viser(get: Get, set: SetFn, tireur: Combatant, cible: Combatant | undefined): void {
+  const b = markActed(get, set);
+  garanti(inBattleId(b, tireur.id), tireur.id, 'tireur qui vise').aiming = cible ? { cible: cible.id } : true;
+  set({ battle: { ...b, action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('visee', { id: tireur.id, nom: nomDe(tireur) }, { verbe: 'joue', entite: { kind: 'action', id: 'visee' }, ...(cible ? { cible: { id: cible.id, nom: nomDe(cible) } } : {}) })]) } });
+  bus.emit(EVT.SCENE_DIRTY);
 }
 
 // ── La recharge et la dissipation : des Tests de groupe de la cascade (LDB 12 l.187-200) ───────────────────
@@ -10528,7 +10551,7 @@ function payerLesActions(get: Get, set: SetFn, aPayer: readonly string[], source
   for (const id of payeurs) {
     const c = inBattleId(battle, id);
     if (!c || id === activeCombatant(battle)?.id) continue;
-    gacherLaVisee(c);
+    gacherLaVisee(battle, c, 'action', get().catalogue);
     const coque = battle.order.includes(id) ? undefined : crewPosteOf(id, battle.combatants)?.hull;
     if (coque) crewActed = withCrewActed(crewActed, coque.id, [id]);
     else faits.push(...applyOps(c, [{ op: 'loseTurn', what: 'action', cause: 'prise' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source }));
@@ -10538,7 +10561,7 @@ function payerLesActions(get: Get, set: SetFn, aPayer: readonly string[], source
   const def = paye && source?.kind === 'action' ? entreeDe('actions', source.id, get().catalogue) : undefined;
   if (paye && def && coutDeLAction(def, actif) === 'mouvement') {
     const b = get().battle!;
-    set({ battle: { ...b, action: null, crewActed, movementUsed: mountMovement(b, actif, sceneMetresPerTile(get().scene), get().catalogue), reachable: new Map() } });
+    set({ battle: { ...b, action: null, crewActed, ...prendreToutLeMouvement(b, actif, sceneMetresPerTile(get().scene), get().catalogue), reachable: new Map() } });
     return faits;
   }
   const b = paye ? markActed(get, set) : get().battle!;
@@ -10863,7 +10886,7 @@ function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: C
   const lignes = [entreeDeGeste({ id: c.id, nom: nomDe(c) }, { verbe: 'courir', cases: cost, ...(court ? { court: true as const } : {}) })];
   if (gratuite) sealApproachMoves(get, set, c);
   const b = { ...(gratuite ? garanti(get().battle, step.id, 'combat de la Course') : markActed(get, set)), ...budget };
-  set({ battle: { ...b, ...depenserLeMouvement(b, c, cost), action: null, reachable: new Map(), preview: null } });
+  set({ battle: { ...b, ...depenserLeMouvement(b, c, cost, cat), action: null, reachable: new Map(), preview: null } });
   journaliser(get, set, lignes, 'deplacement', { actorId: c.id, entite: entiteDAction('course') });
   return lignes;
 }
@@ -11790,7 +11813,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'localisationDeCritique', 'saisieEnLAir', 'ecartDeLEsquive', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'localisationDeCritique', 'saisieEnLAir', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -11803,6 +11826,11 @@ export const GENRES_HOTES = ['jetDAttaque', 'jetDeDefense', 'jetDeMaladresse', '
 export const TABLES = {
   appliers: {
     [RECHARGE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaRecharge(get, set, { ...step, result: step.result }) } : {}),
+    // CRB 036 l.175
+    [VISEE_KIND]: (get, set, step, tireur) => {
+      const cible = tireur && step.chosen !== undefined ? inBattleId(get().battle, String(step.chosen)) : undefined;
+      if (tireur && cible) viser(get, set, tireur, cible);
+    },
     [DISSIPATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaDissipation(get, set, { ...step, result: step.result }) } : {}),
     [FRENESIE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFrenesie(get, set, { ...step, result: step.result }) } : {}),
     [FOCALISATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFocalisation(get, set, { ...step, result: step.result }) } : {}),
@@ -11904,7 +11932,7 @@ export const TABLES = {
       const prevActed = battle.acted;
       resolveManeuver(get, set, attaquant, a.def, a.indice, hydrateTR(step.result, cat), Number(step.meta?.avantage), inBattleId(battle, String(step.meta?.cible)));
       const apres = inBattleId(get().battle, attaquant.id);
-      if (apres && a.def.coutDeplacement) set({ battle: { ...get().battle!, movementUsed: mountMovement(get().battle!, apres, sceneMetresPerTile(get().scene)) } });
+      if (apres && a.def.coutDeplacement) set({ battle: { ...get().battle!, ...prendreToutLeMouvement(get().battle!, apres, sceneMetresPerTile(get().scene), get().catalogue) } });
       if (apres) ouvrirLeDelai(apres, a.def, get().gameTime);
       if (apres && a.trigger === 'free') apres.freeAttacksThisTurn = { ...apres.freeAttacksThisTurn, [a.kind]: (apres.freeAttacksThisTurn?.[a.kind] ?? 0) + 1 };
       set({ battle: a.trigger === 'action' ? markActed(get, set) : { ...get().battle!, acted: prevActed } });

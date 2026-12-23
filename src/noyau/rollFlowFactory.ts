@@ -833,8 +833,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
    *  dé choisi ou fixé, Résistance) : son porteur, l'acteur du slot (`spec.actor`, `null` sans acteur), ce qu'il teste, son contexte et
    *  sa menace, celle du pending à défaut de celle du slot. */
   const jetDuSlot = (a: Combatant | undefined, teste: CeQueTeste, slot: Slot, p2: P): JetDeTest => {
-    const { contexte, psych, menace } = slot as Slot & Pick<JetDeTest, 'contexte' | 'psych'>;
-    return { porteur: a?.id ?? null, teste, ...contexteDuJet({ contexte, psych, menace: menace ?? p2.menace }) };
+    const { contexte, psych, menace, enDefense } = slot as Slot & Pick<JetDeTest, 'contexte' | 'psych' | 'enDefense'>;
+    return { porteur: a?.id ?? null, teste, ...contexteDuJet({ contexte, psych, menace: menace ?? p2.menace, enDefense }) };
   };
   /** Le jet du dé choisi ou fixé : ce qu'il teste vient de la source de l'écrivain (`die.teste`, sinon `lens.teste`).
    *  `null` : le dé n'est pas un Test. */

@@ -114,7 +114,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'fourrage', 'gains', 'allure', 'avantLeTir'] as const;
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'fourrage', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable'] as const;
 
 const doc = document(
   'regles',
@@ -166,6 +166,12 @@ const doc = document(
     allure: enumNomme({ course: 'Course' }).optional(),
     /** CRB 036 l.161 */
     avantLeTir: z.literal(true).optional(),
+    /** CRB 036 l.175 */
+    perdueATout: z.literal(true).optional(),
+    /** CRB 036 l.175 */
+    cibleRetenue: z.literal(true).optional(),
+    /** CRB 036 l.187 */
+    defenseRenoncable: z.literal(true).optional(),
   },
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
@@ -194,6 +200,9 @@ const doc = document(
     gains: { label: 'Points de Corruption gagnés', hint: 'Par influence, à l’échec du Test d’Exposition et selon le DR de sa réussite' },
     allure: { label: 'Allure du Mouvement', hint: 'Course : le Mouvement du tour couvre sans Test la distance de Course de la table ; vide : celle de la Marche' },
     avantLeTir: { label: 'Seulement avant le tir', hint: 'Vrai : seul un déplacement parcouru avant le tir le gêne ; vide : tout déplacement du même Round' },
+    perdueATout: { label: 'Visée perdue à tout geste', hint: 'Vrai : se déplacer, se défendre ou tout autre geste, même gratuit, gâche la visée ; vide : seule une autre Action la gâche' },
+    cibleRetenue: { label: 'Visée sur une cible', hint: 'Vrai : la visée se prend contre un adversaire en vue et ne vaut que contre lui ; vide : elle vaut pour le prochain tir' },
+    defenseRenoncable: { label: 'Défense renonçable', hint: 'Vrai : qui peut s’opposer à une attaque peut y renoncer, et compte alors sans défense ; vide : il se défend toujours' },
   },
   {
     codex: { keys: ['regles'] },

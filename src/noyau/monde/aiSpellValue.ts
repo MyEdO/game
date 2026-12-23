@@ -98,7 +98,7 @@ export function expectedDamage(attacker: Combatant, target: Combatant, weapon: W
   if (!attaque) return NaN;
   const { bf, passif } = forceDuPorteur(attacker, cat);
   const totalDamage = finite(effectiveWeaponDamage(weapon, { bf: Number.isFinite(bf) ? bf : 0, passif }, cat) + AVG_DR + psychDRAdjust(attacker, target, cat)
-    + talentDamageBonus(attacker, weapon, circonstancesDe(attacker, attaque.solde), cat), NaN);
+    + talentDamageBonus(attacker, weapon, circonstancesDe(attacker, target, attaque.solde), cat), NaN);
   if (!Number.isFinite(totalDamage)) return NaN;
   return chancesDeToucher(attaque, cat) * safeWounds(weapon, target, totalDamage, attacker.size, cat);
 }
