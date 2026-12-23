@@ -246,11 +246,13 @@ const DISPATCH = new Set<string>([
   // (Test d’Intelligence Facile → retire 1 Sonné). Dispatché comme tout `effects`.
   'facilement-confus',
   // Familier lié (ADE3 70 l.47, l.49 ; ADE3 68 l.9, l.35) : `effects` onDeath et onMortDuMaitre, capabilities
-  // `corruptionPartagee` et `lienDeVie` (`partageLaCorruption`, `partageLaVie`, `engine/possession.ts`), `bonusWoundsBFM` (`blessuresDesBonus`, `engine/characteristics.ts`).
+  // `corruptionPartagee`, `lienAuMaitre` et `lienDeVie` (`partageLaCorruption`, `estLieeAuMaitre`, `partageLaVie`,
+  // `engine/possession.ts`), `bonusWoundsBFM` (`blessuresDesBonus`, `engine/characteristics.ts`).
   'familier-lie',
-  // Familier créé (VDM 13 l.514-518, l.548-554) : capabilities `etatsDeSourceMagique` (`etatReserveALaMagie`,
+  // Familier créé (VDM 13 l.374, l.514-518, l.548-554) : capabilities `etatsDeSourceMagique` (`etatReserveALaMagie`,
   // `engine/conditions.ts` ; `contractionSansObjet`, `engine/disease.ts`), `soinMagiqueSeul` (`opSansObjet`, `engine/ops.ts` ;
-  // `besoinDuMode`, `engine/healing.ts`), `sansSubsistance` (`soinsDesBetes`, `noyau/upkeep.ts`).
+  // `besoinDuMode`, `engine/healing.ts`), `sansSubsistance` (`soinsDesBetes`, `noyau/upkeep.ts`),
+  // `lienAuMaitre` (`estLieeAuMaitre`, `engine/possession.ts`).
   'familier-cree',
 ]);
 

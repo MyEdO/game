@@ -10,7 +10,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
 import { findTraitById } from '../data';
 import type { Combatant } from '../engine/types';
-import { idDuCatalogue, partageLaVie, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
+import { estLieeAuMaitre, idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
 import { betesQuiPeuventLePorter, heroCombatMount } from '../engine/mountTravel';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
@@ -124,8 +124,8 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       p.location.kind === 'embarquee' ? null : p.location.kind === 'avec-son-proprietaire' ? { motif: 'dejaAvecLeGroupe' } : { motif: 'pasEmbarquee' },
     autreBout: hoteDe,
   },
-  // ADE3 70 l.49 ; MyEdO/game#7465
-  abandonner: { condition: (p, s) => (partageLaVie(p, catalogueDu(s)) && !proprietaire(p, s).dead ? { motif: 'lieeASonMaitre' } : null) },
+  // ADE3 70 l.49 ; VDM 13 l.374 ; MyEdO/game#7465
+  abandonner: { condition: (p, s) => (estLieeAuMaitre(p, catalogueDu(s)) && !proprietaire(p, s).dead ? { motif: 'lieeASonMaitre' } : null) },
   embarquer: {
     condition: (p, s, { hostUid }) => {
       if (p.location.kind !== 'avec-son-proprietaire') return { motif: 'pasAvecLeGroupe', geste: 'embarquer' };

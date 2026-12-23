@@ -406,6 +406,7 @@ import {
   SELF_REF,
   skillDRBonus,
   sourceDuCtx,
+  vientDeMagie,
   type GameOp,
   type OpsCtx,
   type PerteHorsCoup,
@@ -480,7 +481,7 @@ import {
   betesSuivies,
   corpsDuCouple,
 } from './monde/combatants';
-import { ecrireLeCorpsDeLaBete, partageLaVie } from '../engine/possession';
+import { ecrireLeCorpsDeLaBete, estLieeAuMaitre, partageLaVie } from '../engine/possession';
 import { detruireLaPossession } from './possessionsFlow';
 import { checkPartyWiped } from './partyWipe';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from './reglagesDIncantation';
@@ -2757,8 +2758,10 @@ function crediterLAuteur(get: Get, set: SetFn, c: Combatant, auteurId: string | 
 }
 
 /** Ce que la mort de `c` fait à l'autre bout d'un lien de vie, son Test déclenché par `onDeath` joué : ses bêtes reçoivent
- *  `onMortDuMaitre` ; puis chaque survivant lié (`partageLaVie`) reçoit son Trauma, et une bête qui garde un Point de Destin
- *  choisit de vivre en esprit de la nature. Rend les entrées par acteur. ADE3 70 l.49 */
+ *  `onMortDuMaitre` ; celles qui ne sont que de lui (`estLieeAuMaitre`) sans survivre à sa mort (`partageLaVie`) quittent la
+ *  rencontre et disparaissent, où qu'elles soient ; puis chaque survivant lié (`partageLaVie`) reçoit son Trauma, et une bête
+ *  qui garde un Point de Destin choisit de vivre en esprit de la nature. Rend les entrées par acteur. ADE3 70 l.49 ;
+ *  VDM 13 l.374 */
 function eprouverLeLien(get: Get, set: SetFn, c: Combatant): { actorId: string; lines: EntreeDuJournal[] }[] {
   const cat = get().catalogue;
   const estUneBete = !!possessionEnJeu(get(), c.id);
@@ -2768,6 +2771,14 @@ function eprouverLeLien(get: Get, set: SetFn, c: Combatant): { actorId: string; 
       get, set, battle: get().battle, audience: autresDuLien(get(), c), triggerCtx: { rng: battleRng() },
       sink: (entree, bete) => parActeur.push({ actorId: bete?.id ?? c.id, lines: [entree] }),
     });
+    for (const { uid } of get().possessions.filter((p) => p.ownerId === c.id && !p.destroyed && p.nature === 'bete' && !p.corps?.dead && estLieeAuMaitre(p, cat) && !partageLaVie(p, cat))) {
+      const engagee = inBattleId(get().battle, uid);
+      if (engagee?.dead) continue;
+      const lines: Applique = [];
+      if (engagee) sortirDeLaRencontre(engagee, 'finDInvocation', null, lines, cat);
+      lines.push(...detruireLaPossession(get, set, uid, { libelle: tr('cf.mortDuProprietaire', { name: nomDe(c) }) }));
+      parActeur.push({ actorId: uid, lines });
+    }
   }
   for (const survivant of autresDuLien(get(), c, (p) => partageLaVie(p, cat))) {
     ouvrirLeTrauma(set, survivant, cat, estUneBete ? undefined : PSY.phobie);
@@ -2948,10 +2959,10 @@ function rechuteDuCritique(plaies: Map<HitLocation, number>, crit: CriticalResol
 
 /** LES OPS d'une Blessure critique appliquées à `cible` : le SEUL `applyOps` de ses ops, partagé par l'application
  *  (`applyCriticalToTarget`) et la prévision (`faitsSansDe`). `location` : main affectée par l'op `disarm` (#153) ;
- *  `now` : horloge de jeu des effets d'horloge (#153). */
+ *  `now` : horloge de jeu des effets d'horloge (#153) ; `magique` : le coup l'est (`critiqueDeMagie`). */
 function appliquerLesOpsDuCritique(
   cible: Combatant, ops: GameOp[], auteur: string | null,
-  contexte: Pick<OpsCtx, 'location' | 'now' | 'rng' | 'idNeuf' | 'catalogue' | 'onLacher' | 'critiqueId'>,
+  contexte: Pick<OpsCtx, 'location' | 'now' | 'rng' | 'idNeuf' | 'catalogue' | 'onLacher' | 'critiqueId' | 'magique'>,
   rechute = 0,
 ): Applique {
   const ctx: OpsCtx = {
@@ -2960,8 +2971,18 @@ function appliquerLesOpsDuCritique(
   const applique = applyOps(cible, ops, ctx);
   // Même à zéro PB, des Blessures sont reçues. Le pion d'une plaie antérieure n'appartient
   // pas au nouveau critique. Une prévision arrêtée avant les Blessures n'en pose aucun.
-  if (rechute && (ctx.blessuresRecues ?? 0) > 0) applique.push(...poserLEtat(cible, COND.hemorragique, rechute, catalogueDu(contexte), { auteur }));
+  if (rechute && (ctx.blessuresRecues ?? 0) > 0) applique.push(...poserLEtat(cible, COND.hemorragique, rechute, catalogueDu(contexte), { auteur, pose: { magique: contexte.magique } }));
   return applique;
+}
+
+/** Le coup de `ctx` est-il magique pour sa `cible` (`vientDeMagie`) : par son arme, son Sort ou son auteur ? Rend le champ
+ *  `magique` du contexte de ses ops. VDM 13 l.514 */
+function critiqueDeMagie(s: Jeu & Partial<CatalogueDeLaPartie>, ctx: Pick<DeviationCtx, 'attackerId' | 'weaponObj' | 'sourceSpellId' | 'coup'> | undefined, cible: Combatant): Pick<OpsCtx, 'magique'> {
+  const source = {
+    caster: ctx?.attackerId !== undefined ? porteurParId(s, ctx.attackerId) : undefined,
+    weapon: ctx?.coup?.weapon ?? ctx?.weaponObj, sourceSpellId: ctx?.coup?.touche?.spell.id ?? ctx?.sourceSpellId,
+  };
+  return vientDeMagie(cible, source, catalogueDu(s)) ? { magique: true } : {};
 }
 
 /** Un dé que la prévision ne tire pas : l'op qui le demande arrête la prévision à son rang. */
@@ -2970,7 +2991,7 @@ const SANS_DE: RNG = { int: () => { throw DE_NON_TIRE; } };
 
 /** Les faits que `ops` font à `cible` (mutée), sans dé ni réaction : jouées jusqu'au rang de la première op qui tire
  *  un dé. `borne` : une op a demandé un dé, la copie n'est plus fidèle au-delà, la prévision s'arrête. */
-function faitsSansDe(cible: Combatant, ops: GameOp[], ctx: Pick<OpsCtx, 'location' | 'now' | 'catalogue'>, rechute: number): { faits: FaitApplique[]; borne: boolean } {
+function faitsSansDe(cible: Combatant, ops: GameOp[], ctx: Pick<OpsCtx, 'location' | 'now' | 'catalogue' | 'magique'>, rechute: number): { faits: FaitApplique[]; borne: boolean } {
   for (let n = ops.length; n >= 0; n--) {
     const essai = structuredClone(cible);
     try {
@@ -3000,12 +3021,12 @@ function plaieSurDegats(cible: Combatant, lieu: HitLocation, coup: AttackResult)
 
 /** LES BLESSURES DU COUP sur `cible`, avant ses Blessures critiques : LDB 13 l.161 ; puis la réouverture d'une plaie
  *  critique (LDB 18 ; AA 07). Rend la pose d'Hémorragique de la rechute. Partagé par l'encaissement et la prévision
- *  d'une fenêtre de Blessure critique (`faitsPrevusDuCritique`), qui le joue sur une copie. */
-function preEncaisser(cible: Combatant, lieu: HitLocation, blessures: number, coup: CoupSuspendu, auteur: string | null, cat: Catalogue): Applique {
+ *  d'une fenêtre de Blessure critique (`faitsPrevusDuCritique`), qui le joue sur une copie. `pose` : `critiqueDeMagie`. */
+function preEncaisser(cible: Combatant, lieu: HitLocation, blessures: number, coup: CoupSuspendu, auteur: string | null, pose: Pick<OpsCtx, 'magique'>, cat: Catalogue): Applique {
   basculerHorsDeCombat(cible, auteur, () => { cible.wounds.current = Math.max(0, cible.wounds.current - blessures); }, cat);
   if (isInanimate(cible)) return [];
   const rechute = reinjuryBleed(cible, lieu, { degats: degatsRecus(coup), blessures });
-  return rechute > 0 ? poserLEtat(cible, COND.hemorragique, rechute, cat, { auteur }) : [];
+  return rechute > 0 ? poserLEtat(cible, COND.hemorragique, rechute, cat, { auteur, pose }) : [];
 }
 
 /**
@@ -3025,6 +3046,7 @@ export function faitsPrevusDuCritique(s: Jeu & Partial<CatalogueDeLaPartie>, dev
   const lieu = dev.crit.critique.localisation;
   let dejaBlesse: HitLocation | undefined;
   let twice = dev.mode === 'self' ? dev.ctx.critTwice : undefined;
+  const magie = critiqueDeMagie(s, dev.mode === 'self' ? dev.ctx : { attackerId: dev.attackerId, coup: dev.mode === 'marin' ? dev.coupDuMarin : dev }, cible);
   const avant = dev.mode === 'self' ? [] : dev.decides.flatMap((d) => (d.deviation !== 'devier' && d.crit ? [d.crit] : []));
   if (dev.mode !== 'self') {
     const attaquant = porteurParId(s, dev.attackerId);
@@ -3033,11 +3055,11 @@ export function faitsPrevusDuCritique(s: Jeu & Partial<CatalogueDeLaPartie>, dev
     twice = gardeDuCritique(attaquant, coup.mode === 'melee' ? coup.weapon : undefined, cat);
     const { compte, lieu: duCoup } = recompteurDuCoup(attaquant, porteur, dev, cat)(dev.decides.filter((d) => d.deviation === 'devier').length);
     if (compte.blessures > 0) dejaBlesse = duCoup;
-    sansReactionAuxEtats(() => preEncaisser(cible, duCoup, compte.blessures, dev, null, cat));
+    sansReactionAuxEtats(() => preEncaisser(cible, duCoup, compte.blessures, dev, null, magie, cat));
   }
   const jeu = jeuDeCritique(!!twice, cat);
   const plaies = jeu === 'crb' ? plaiesDuCoup(porteur, dejaBlesse) : new Map<HitLocation, number>();
-  const ctx = { now: s.gameTime, catalogue: cat };
+  const ctx = { now: s.gameTime, catalogue: cat, ...magie };
   const localisation: FaitApplique = { genre: 'localisation', cible: cible.id, camp: campOf(cible), valeur: lieu };
   for (const crit of avant) {
     poserLesSequelles(cible, crit.traumas);
@@ -3055,7 +3077,7 @@ function finirLeCritique(get: Get, set: SetFn, cible: Combatant, fin: FinDeCriti
   const { catalogue, forgerUnId, gameTime } = get();
   if (fin.pertes.length && !cible.dead) {
     const applique = appliquerLesOpsDuCritique(cible, fin.pertes, fin.auteurId, {
-      idNeuf: forgerUnId, rng: battleRng(), now: gameTime, location: fin.location, critiqueId: fin.critiqueId, catalogue, ...crochetDuSol(get, set),
+      idNeuf: forgerUnId, rng: battleRng(), now: gameTime, location: fin.location, critiqueId: fin.critiqueId, catalogue, magique: fin.magique, ...crochetDuSol(get, set),
     }, fin.rechute);
     for (const l of applique) log.push({ ...l, rattache: true });
   }
@@ -3132,6 +3154,7 @@ export function applyCriticalToTarget(
   const sequelles = poserLesSequelles(target, crit.traumas, critiqueId);
   const locationEffets = crit.localisationEffets ?? loc;
   const auteurId = ctx?.attackerId ?? null;
+  const magie = critiqueDeMagie(get(), ctx, target);
   const differerLesPertes = critiqueId && (opts.finsDuCoup || crit.testFlow) && !crit.critique.mortelle;
   for (const l of sequelles) log.push({ ...l, rattache: true });
   const faits: FaitApplique[] = [{ genre: 'localisation', cible: target.id, camp: campOf(target), valeur: loc }, ...faitsDe(sequelles)];
@@ -3144,7 +3167,7 @@ export function applyCriticalToTarget(
     const avant = [...(target.activeEffects ?? [])];
     const immediats = differerLesPertes ? crit.ops.filter((op) => op.op !== 'wounds') : ordonnerLesOpsDuCritique(crit, jeu);
     const applique = appliquerLesOpsDuCritique(target, immediats, auteurId, {
-      idNeuf: get().forgerUnId, rng: battleRng(), now: get().gameTime, location: locationEffets, critiqueId, catalogue: cat, ...crochetDuSol(get, set),
+      idNeuf: get().forgerUnId, rng: battleRng(), now: get().gameTime, location: locationEffets, critiqueId, catalogue: cat, ...magie, ...crochetDuSol(get, set),
     }, differerLesPertes ? 0 : rechute);
     lierLaRetenue(target, avant, { sequelles: (target.traumas ?? []).slice(portees).map((t) => t.uid) }, cat);
     for (const l of applique) log.push({ ...l, rattache: true });
@@ -3173,14 +3196,14 @@ export function applyCriticalToTarget(
   // ci-dessus est gaté pareillement) — le Test n'a plus d'objet.
   const avantTest = comptePorteursDeSuite(get());
   if (crit.testFlow && !crit.critique.mortelle) routeTriggeredTest(get, set, target, target, crit.testFlow, {
-    idNeuf: get().forgerUnId, rng: battleRng(), label: crit.label, auteurId,
+    idNeuf: get().forgerUnId, rng: battleRng(), label: crit.label, auteurId, ...magie,
     ...(critiqueId ? { critiqueId, origineDuCoup: 'critique', location: locationEffets } : {}),
   });
   if (critiqueId) {
     const lot: FinsDuCoup = opts.finsDuCoup ?? { fins: [], enAttente: false };
     lot.enAttente ||= comptePorteursDeSuite(get()) > avantTest;
     lot.fins.push({
-      verbe: 'cloreLeCritique', cibleId: target.id, critiqueId, auteurId, location: locationEffets, label: crit.label,
+      verbe: 'cloreLeCritique', cibleId: target.id, critiqueId, auteurId, location: locationEffets, label: crit.label, ...magie,
       ...(differerLesPertes && rechute ? { rechute } : {}),
       pertes: differerLesPertes ? crit.ops.filter((op) => op.op === 'wounds') : [],
     });
@@ -3498,7 +3521,7 @@ export function applyCoupCritiqueSec(
   victim: Combatant,
   roll: number,
   cause: CauseCoupCritique,
-  ctx: { attackerId?: string; weapon?: string; weaponObj?: Weapon },
+  ctx: Pick<DeviationCtx, 'attackerId' | 'weapon' | 'weaponObj' | 'sourceSpellId'>,
   log: EntreeDuJournal[],
   auteur: Combatant | undefined,
   avantLeCoup: Combatant,
@@ -3866,7 +3889,7 @@ function encaisserLeCoup(e: EncaissementDuCoup): { lancerDuTableau?: number; inf
   const { get, set, cible, log, avantLeCoup } = e;
   const { lieu, compte: { blessures } } = e.compte;
   const currentBefore = cible.wounds.current;
-  log.push(...preEncaisser(cible, lieu, blessures, e.coup, e.auteur.id, get().catalogue));
+  log.push(...preEncaisser(cible, lieu, blessures, e.coup, e.auteur.id, critiqueDeMagie(get(), e.ctx, cible), get().catalogue));
   const applique = appliquerLesCritiques({
     get, set, target: cible, compte: e.compte, plan: e.plan, log, ctx: e.ctx, auteur: e.auteur, avantLeCoup, roll: e.roll,
     apres: apresLeCritiqueDe({ get, set, auteur: e.auteur, cible, lieu, log, arme: e.arme, woundsDealt: blessures }),
@@ -3980,7 +4003,7 @@ function encaisserLeCoupDuMarin(get: Get, set: SetFn, coup: CoupDuMarin, decides
   if (perdues > 0) lignes.push(entreeDeFait(marin, { genre: 'blessures', cible: marin.id, camp: campOf(marin), valeur: -perdues }));
   encaisserLeCoup({
     get, set, auteur: attaquant, cible: marin, coup, compte: planifie.compte, plan: planifie.plan, log: lignes, roll: touche.roll, arme: touche.arme, avantLeCoup: instantaneAvantLeCoup(marin),
-    ctx: { attackerId: attaquant.id, attackerKind: attaquant.kind, weapon: touche.libelle, ...(touche.arme ? { weaponObj: touche.arme } : {}), critTwice: twice },
+    ctx: { attackerId: attaquant.id, attackerKind: attaquant.kind, weapon: touche.libelle, ...(touche.arme ? { weaponObj: touche.arme } : {}), critTwice: twice, coup },
   });
   return lignes;
 }
@@ -7861,7 +7884,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     const { plan, compte } = planifie;
     loc = compte.lieu;
     blessures = compte.compte.blessures;
-    lignes.push(...preEncaisser(cible, loc, blessures, suspendu, caster.id, get().catalogue));
+    lignes.push(...preEncaisser(cible, loc, blessures, suspendu, caster.id, critiqueDeMagie(get(), { attackerId: caster.id, coup: suspendu }, cible), get().catalogue));
     infligees = appliquerLesCritiques({
       get, set, target: cible, compte, plan, log: lignes, auteur: caster, avantLeCoup, roll: mres.roll ?? 0,
       ctx: { attackerId: caster.id, attackerKind: caster.kind, weapon: spell.label, critTwice: twice, coup: suspendu },
@@ -7982,7 +8005,7 @@ function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant, cible:
     chosenTableRolls: s.chosenTableRolls, sourceSpell: s.sourceSpell, conjureForm: s.conjureForm,
   }));
   // LDB 46 l.30 ; LDB 18 l.21
-  if (avantLeCoup && cible.wounds.current < avantLeCoup.wounds.current) applyCoupCritiqueSec(get, set, cible, s.roll, 'incantation-critique', { attackerId: caster.id, weapon: spell.label }, lignes, caster, avantLeCoup);
+  if (avantLeCoup && cible.wounds.current < avantLeCoup.wounds.current) applyCoupCritiqueSec(get, set, cible, s.roll, 'incantation-critique', { attackerId: caster.id, weapon: spell.label, sourceSpellId: spell.id }, lignes, caster, avantLeCoup);
   return [...lignes, ...riderDuDomaine(get, set, caster, spell, cible)];
 }
 

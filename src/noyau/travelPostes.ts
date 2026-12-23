@@ -28,7 +28,7 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { stageEncounterCategory } from '../engine/travelEncounter';
 import { applyOps, type GameOp } from '../engine/ops';
 import { panserLaPlaie, plaiesOuvertesActives } from '../engine/plaiesOuvertes';
-import { applyHealWounds, cappedHealAmount } from '../engine/healing';
+import { applyHealWounds, besoinDuMode, cappedHealAmount } from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
 import { COND, pionsRetirables, retirerLEtat, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
@@ -607,6 +607,7 @@ function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, depuis:
 }
 
 function soinDuCamp(campeur: Combatant, patient: Combatant, soignes: readonly string[], cat: Catalogue): number {
+  if (!besoinDuMode(patient, 'blessures', cat)) return 0; // VDM 13 l.548
   return cappedHealAmount(patient, 1 + (soignes.includes(patient.id) ? 0 : bonusDe(campeur, 'intelligence', undefined, cat)), cat);
 }
 

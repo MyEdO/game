@@ -1119,6 +1119,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     removeCondition: [[{ op: 'removeCondition' }, t('op.sansEtatARetirer', { name: 'Cobaye' })], [{ op: 'removeCondition', etat: 'sonne' }, t('op.sansPionDEtatARetirer', { name: 'Cobaye', cond: refLabel('etats', { id: 'sonne' }) })]],
     removeTrait: [[{ op: 'removeTrait', trait: { id: 'amphibie' } }, t('op.sansTraitARetirer', { name: 'Cobaye', trait: refLabel('traits', { id: 'amphibie' }) })]],
     endPsych: [[{ op: 'endPsych', psych: 'peur' }, t('op.sansPsychologieAFinir', { name: 'Cobaye', psych: psych('peur') })], [{ op: 'endPsych' }, t('op.sansInstanceDePsychologie', { name: 'Cobaye' })]],
+    condition: [[{ op: 'condition', etat: 'empoisonne' }, `Cobaye ne subit pas ${refLabel('etats', { id: 'empoisonne' })} : seule la magie peut le lui infliger.`]],
     beginPsych: [
       [{ op: 'beginPsych', psych: 'peur', immunisePar: 'frenesie' }, t('op.psychologieImmunisee', { name: 'Cobaye', psych: psych('peur'), etat: psych('frenesie') })],
       [{ op: 'beginPsych', psych: 'haine' }, t('op.sansPsychologieAPoser', { name: 'Cobaye', psych: psych('haine') })],
@@ -1207,6 +1208,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     bourseIntacte: [[{ motif: 'bourseIntacte' }, t('if.noPurseEvent')]],
     marinSansFiche: [[{ motif: 'marinSansFiche' }, 'Cobaye tombe sur un marin de l’équipage, qui n’a pas de fiche : sans effet.']],
     chuteSansDegat: [[{ motif: 'chuteSansDegat' }, t('fall.jumpSafe', { name: 'Cobaye' })]],
+    soinMagiqueSeul: [[{ motif: 'soinMagiqueSeul' }, 'Seule la magie peut soigner Cobaye.']],
     evenementDePortEcarte: [
       [{ motif: 'evenementDePortEcarte', cause: 'relacheRefusee' }, t('sv.relacheRefusee', { label: 'Cobaye' })],
       [{ motif: 'evenementDePortEcarte', cause: 'portTropGrand', tailleMax: 2 }, t('sv.portTropGrand', { label: 'Cobaye', taille: 2 })],

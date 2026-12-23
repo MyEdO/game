@@ -75,6 +75,17 @@ function optionDeCamp(etat: Jeu) {
 }
 
 describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {
+  it('ne propose pas de soigner celui que la seule magie soigne ; l’Exténué se retire toujours (VDM 13 l.548, EDOC 08 l.176)', () => {
+    const get = preparerVoyage({ fatigue: true, blessures: true, competence: 'guerison' });
+    get().fixerLeGroupe(get().party.map((h) => ({ ...h, traits: [{ id: 'familier-cree' }] })));
+    setDesFixes(true);
+    onTestFinished(resetDesFixes);
+    get().partirEnVoyage('route-du-camp', 'pied', { cadence: 'jourParJour' });
+    expect(avanceEtapeCascade(get, () => 42)).toBe('etape-meteo');
+    expect(avanceEtapeCascade(get, (_step, row) => row?.id === 'campeur' ? 3 : undefined)).toBe('etapePosteEnBande');
+    expect(optionDeCamp(get())).toMatchObject({ valeurs: [{ libelle: 'Retirer un Exténué à Marcheur' }, { libelle: 'Renoncer aux DR restants' }] });
+  });
+
   // EDOC 08 l.180, CRB 038 l.31
   it('le soin de camp panse la plaie du blessé tandis que le retrait d’Exténué laisse celle du marcheur ouverte', () => {
     const get = preparerVoyage({ fatigue: true, blessures: true, competence: 'guerison', plaies: true });

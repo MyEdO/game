@@ -21476,7 +21476,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "desc": "**Temps de réaction :** 1d10 minutes\n\n**Instabilité :** Modérée **Coût des ingrédients :** 5 CO\n\n**Emplacement des ingrédients :** Prairies tempérées\n\n**Difficulté des ingrédients :** +0 **Difficulté de création :** +0 DR **Temps de création :** 1 semaine\n\nLe buveur réussit automatiquement n'importe quel Test de Résistance à l'alcool. L'effet disparaît après 1d10 heures.",
     "price": null,
     "source": {
@@ -21519,7 +21523,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "desc": "**Temps de réaction :** 1 Round\n\n**Instabilité :** Extrême\n\n**Coût des ingrédients :** 20 CO **Emplacement des ingrédients :** Forêts tempérées\n\n**Difficulté des ingrédients :** +0 **Difficulté de création :** −3 DR **Temps de création :** 2 mois\n\nLe buveur réduit de moitié, arrondi au supérieur, le NI des Sorts et des Rituels. L'effet se dissipe après 2d10 Rounds.",
     "price": null,
     "source": {
@@ -21554,7 +21562,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "desc": "**Temps de réaction :** 15 minutes\n\n**Instabilité :** Modérée\n\n**Coût des ingrédients :** 10 CO\n\n**Emplacement des ingrédients :** Régions côtières\n\n**Difficulté des ingrédients :** −10 **Difficulté de création :** +0 DR **Temps de création :** 1 semaine\n\nQuand elle est appliquée sur une zone, la lotion capillaire entraîne la repousse des cheveux en abondance. Une dose suffit à couvrir un crâne humain. Si la potion est accidentellement ingérée (ou glissée dans le verre d'un buveur qui ne se doute de rien), les cheveux poussent dans la bouche, infligeant une pénalité de −2 DR aux Tests basés sur la Sociabilité. Ces nouveaux cheveux poussent jusqu'à ce qu'ils tombent naturellement ou soient rasés – une entreprise risquée pour celui qui a bu la lotion.",
     "price": null,
     "source": {
@@ -21590,7 +21602,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "desc": "**Temps de réaction :** 2 heures\n\n**Instabilité :** Mineure\n\n**Coût des ingrédients :** 10 CO\n\n**Emplacement des ingrédients :** Marais tempérés\n\n**Difficulté des ingrédients :** +10 **Difficulté de création :** +0 DR **Temps de création :** 2 jours\n\nQuand cette potion est consommée, elle provoque l'apparition de perles d'huile nauséabonde sur la peau du buveur. Ceci impose une pénalité de −2 DR à tous les Tests basés sur la Sociabilité et la Dextérité. Le buveur gagne également le Trait de créature *Perturbant* (**WFJDR**, page 341), qui cible à la fois ses alliés et ses ennemis à portée. L'effet disparaît après 1d10 heures.",
     "price": null,
     "source": {
@@ -21645,7 +21661,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "desc": "**Temps de réaction :** 1 heure **Instabilité :** Modérée\n\n**Coût des ingrédients :** 10 CO\n\n**Emplacement des ingrédients :** Forêts tempérées\n\n**Difficulté des ingrédients :** −20 **Difficulté de création :** −1 DR **Temps de création :** 2 semaines\n\nLa structure du corps et du visage du buveur devient plus symétrique. Ses verrues, poireaux et cicatrices disparaissent. Le buveur gagne un bonus de +1 DR à n'importe quel Test basé sur la Sociabilité envers des Personnages qui seraient d'ordinaire attirés par sa race et son genre. L'effet se maintient pendant 3d10 heures.",
     "price": null,
     "source": {
@@ -21689,7 +21709,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "desc": "**Temps de réaction :** 1 heure **Instabilité :** Modérée\n\n**Coût des ingrédients :** 10 CO\n\n**Emplacement des ingrédients :** Prairies tempérées\n\n**Difficulté des ingrédients :** −20 **Difficulté de création :** −1 DR **Temps de création :** 2 semaines\n\nLe buveur ressent un besoin irrépressible de dire la vérité. S'il veut mentir, il doit d'abord réussir un Test de **Calme Difficile (−20)**. L'effet persiste pendant 3d10 heures.",
     "price": null,
     "source": {
@@ -21732,7 +21756,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "desc": "**Temps de réaction :** 1 Round\n\n**Instabilité :** Extrême\n\n**Coût des ingrédients :** 10 CO\n\n**Emplacement des ingrédients :** Marais tempérés\n\n**Difficulté des ingrédients :** −20 **Difficulté de création :** −1 DR **Temps de création :** 2 mois\n\nLe buveur bénéficie du Trait de créature *Régénération* (**WFJDR**, page 341). Cet effet dure 1d10 minutes.",
     "price": null,
     "source": {
@@ -21777,7 +21805,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "desc": "**Temps de réaction :** 1d10 Rounds\n\n**Instabilité :** Modérée **Coût des ingrédients :** 6 CO\n\n**Emplacement des ingrédients :** Forêts tempérées\n\n**Difficulté des ingrédients :** −10 **Difficulté de création :** −2 DR **Temps de création :** 1 mois\n\nLa Panacea Universalis est un remède de soin d'une remarquable efficacité. Une fois que la potion fait effet, le buveur récupère immédiatement trois fois son Bonus d'Endurance en Points de Blessure. Il se remet également de tout État *Hémorragique* ou *Exténué*. Les Blessures critiques peuvent également être soignées ; reportez-vous au tableau ci-dessous :",
     "price": null,
     "source": {
@@ -21868,7 +21900,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "desc": "**Temps de réaction :** 1d10 Rounds\n\n**Instabilité :** Extrême\n\n**Coût des ingrédients :** 20 CO\n\n**Emplacement des ingrédients :** Zones de Saturation environnementale Élevée ou Extrême **Difficulté des ingrédients :** −20 **Difficulté de création :** −2 DR **Temps de création :** 2 mois\n\nLa potion rend le buveur invisible et il ne peut pas être perçu avec les sens ordinaires. Ceux dotés du Talent *Seconde vue* peuvent tenter de le voir, mais ils subissent une pénalité de −2 DR à leur Test de Perception. Le buveur peut quand même être repéré si des gens l'entendent.\n\nSi le buveur attaque quelqu'un, la cible reçoit l'État *Surpris*. Au début de chaque Round suivant, elle peut faire un Test d'**Intelligence Complexe (−10)**. Si elle réussit, elle comprend qu'elle est attaquée par un adversaire invisible. Elle peut alors attaquer et se défendre normalement, mais subit un malus de −3 DR aux Tests de Capacité de Combat et de Capacité de Tir. Si elle échoue, elle reçoit un autre État *Surpris*.\n\nCet effet dure 1d10 minutes.",
     "price": null,
     "source": {
@@ -21911,7 +21947,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "desc": "**Temps de réaction :** 1 Round\n\n**Instabilité :** Extrême\n\n**Coût des ingrédients :** 20 CO\n\n**Emplacement des ingrédients :** Versants des montagnes\n\n**Difficulté des ingrédients :** −10 **Difficulté de création :** −2 DR **Temps de création :** 2 mois\n\nLe buveur peut faire un Test d'**Augure Facile (+40)** (voir page 44), en utilisant son Intelligence s'il ne possède pas cette Compétence.",
     "price": null,
     "source": {
@@ -21949,7 +21989,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "desc": "**Temps de réaction :** Aucun **Instabilité :** Majeure\n\n**Coût des ingrédients :** 20 CO\n\n**Emplacement des ingrédients :** Zones de Saturation environnementale Élevée ou Extrême **Difficulté des ingrédients :** −10 **Difficulté de création :** −2 DR **Temps de création :** 2 mois\n\nLe buveur gagne un bonus de +2 DR à tous ses Tests de Focalisation. L'effet s'estompe après 1d10 minutes.",
     "price": null,
     "source": {
@@ -21995,7 +22039,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "desc": "**Temps de réaction :** 1d10 Rounds\n\n**Instabilité :** Mineure\n\n**Coût des ingrédients :** 7 CO **Emplacement des ingrédients :** Forêts tempérées\n\n**Difficulté des ingrédients :** +0 **Difficulté de création :** −1 DR **Temps de création :** 1 mois\n\nLe buveur est imprégné de force et de vigueur. Ses Bonus de Force et d'Endurance augmentent de 2 et il gagne +2 DR à n'importe quel Test basé sur la Force ou l'Endurance qu'il effectue. L'effet dure 1d10 heures.",
     "price": null,
     "source": {
@@ -22051,7 +22099,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "desc": "**Temps de réaction :** 1d10 Rounds\n\n**Instabilité :** Extrême\n\n**Coût des ingrédients :** 20 CO\n\n**Emplacement des ingrédients :** Versants des montagnes\n\n**Difficulté des ingrédients :** −20 **Difficulté de création :** −1 DR **Temps de création :** 2 mois\n\nLe buveur bénéficie du Trait de créature *Vol (20)* (**WFJDR**, page 343). L'effet agit pendant 1d10 minutes. La plupart des buveurs retournent vers la terre ferme dès qu'ils le peuvent.",
     "price": null,
     "source": {
@@ -22100,7 +22152,11 @@
     },
     "enc": 0,
     "availability": null,
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
     "desc": "**Temps de réaction :** 1 heure\n\n**Instabilité :** Majeure\n\n**Coût des ingrédients :** 10 CO\n\n**Emplacement des ingrédients :** Prairies tempérées\n\n**Difficulté des ingrédients :** −10 **Difficulté de création :** −1 DR **Temps de création :** 1 mois\n\nLe buveur reçoit +1 DR à tous les Tests basés sur l'Intelligence et la Force Mentale, et ne peut subir d'État *Exténué*. L'effet perdure pendant 3d10 heures, après quoi il reçoit 3 États *Exténué*.",
     "price": null,
     "source": {

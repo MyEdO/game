@@ -2079,6 +2079,7 @@ export const fr = {
   'op.sansMaladieAGuerir': "{name} n'a aucune maladie à purger.",
   'op.sansAideMedicaleAttendue': '{name} n’attend aucune Aide Médicale.',
   'op.sansSoinAApporter': '{name} n’a aucune Blessure à regagner ni aucune Aide Médicale à recevoir.',
+  'op.etatReserveALaMagie': '{name} ne subit pas {cond} : seule la magie peut le lui infliger.',
   'op.sansInfectionATraiter': '{name} n’a aucune Infection à traiter.',
   'op.sansCritiqueAPanser': '{name} n’a aucune Blessure critique de la rencontre à panser.',
   'op.sansCritiqueAGuerir': "{name} n'a aucune Blessure critique guérissable (les amputations sont hors d'atteinte).",
@@ -2123,6 +2124,7 @@ export const fr = {
   'sansObjet.roleSansTitulaire': '{name} : aucun marin ne tient le rôle « {role} », sans effet.',
   'sansObjet.pillageSansCargaison': '{name} : les pillards ne trouvent aucune cargaison à prendre.',
   'sansObjet.marinSansFiche': '{name} tombe sur un marin de l’équipage, qui n’a pas de fiche : sans effet.',
+  'sansObjet.soinMagiqueSeul': 'Seule la magie peut soigner {name}.',
   'sansObjet.salissuresAuPire': '{name} : les Salissures sont déjà au pire (niveau {niveau}).',
   'sansObjet.imparfaiteEvitee': '{name} : {source}, aucune Incantation Imparfaite sur le double réussi.',
   'op.volDeVie': '{name} draine {n} Blessure(s).',
@@ -2689,6 +2691,7 @@ export const fr = {
   'refus.etatVerrouille': 'l’État est verrouillé',
   'refus.sansDetermination': 'aucun point de Détermination',
   'refus.etatNonPorte': 'l’État n’est pas porté',
+  'refus.soinMagiqueSeul': 'Seule la magie peut le soigner',
   'refus.rienATraiter': 'Aucun État {acte}',
   'refus.rienATraiter.blessures': 'Blessures au maximum',
   'refus.rienATraiter.traumatisme': 'Aucune déchirure à traiter',
@@ -3259,6 +3262,7 @@ export const fr = {
   // #1318 V8c₂ — les DEUX lignes de `combatFlow.ts` que la 7ᵉ forme du garde (`return [ … ]`) a
   // révélées : le fichier était déclaré MIGRÉ, son invariant ZÉRO ne les voyait pas.
   'cf.composanteAbsorbe': "{name} : le composant absorbe l'Incantation Imparfaite Mineure (aucun effet).",
+  'cf.mortDuProprietaire': 'mort de {name}',
   'cf.sourceReconstruite': '{name} est terrassé… mais sa Source le reconstituera dans {days} jour{s}.',
   'cf.souffleSansGenre': '{name} : Souffle sans Type.',
   'cf.maladresseDechirure': 'Déchirure musculaire (Mineure) à la {leg}.',

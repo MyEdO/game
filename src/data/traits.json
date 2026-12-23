@@ -5810,8 +5810,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 187,
-      "note": "VDM 13 l.514, l.518, l.548-550, l.554"
+      "note": "VDM 13 l.374, l.514, l.518, l.548-550, l.554"
     },
+    "maison": "VDM 13 l.374 dit que le familier suit son maître ou « disparaîtra peu à peu de la réalité » sans donner de délai : son maître mort, il disparaît tout de suite, où qu’il soit et en plein combat aussi, sans être hérité ; il part avec un maître renvoyé. MyEdO/game#7465",
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "13",
@@ -5846,7 +5847,8 @@
         "hemorragique"
       ],
       "soinMagiqueSeul": true,
-      "sansSubsistance": true
+      "sansSubsistance": true,
+      "lienAuMaitre": true
     }
   },
   {
@@ -5966,6 +5968,7 @@
     "capabilities": {
       "bonusWoundsBFM": true,
       "corruptionPartagee": true,
+      "lienAuMaitre": true,
       "lienDeVie": true
     },
     "rendu": null

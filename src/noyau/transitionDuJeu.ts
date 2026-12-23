@@ -13,7 +13,7 @@ import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros
 import { maxBy } from '../engine/pick';
 import { testValue } from '../engine/skills';
 import { catalogueDu } from '../engine/catalogueDu';
-import { partageLaVie } from '../engine/possession';
+import { estLieeAuMaitre } from '../engine/possession';
 import { apresLeReport, ecrireActeur } from './monde/combatants';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { tablesPosees } from './tablesPosees';
@@ -69,7 +69,7 @@ function aurasSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
   const enFile = new Set(apresLeReport(s) ? [] : battle?.combatants.map((c) => c.id));
   const libres = new Map(herosPlaces(s).filter((h) => !enFile.has(h.id)).map((h) => [h.id, h]));
   const betes = possessions.flatMap((p) =>
-    (libres.has(p.ownerId) && !enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && partageLaVie(p, cat)
+    (libres.has(p.ownerId) && !enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && estLieeAuMaitre(p, cat)
       ? [tablesPosees().projeterLaBeteHorsRencontre(p, cat)] : []));
   const horsRencontre = aurasDuCombat(null, [...libres.values(), ...betes].map((c) => ({ ...c, pos: undefined })), possessions);
   const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c) => {

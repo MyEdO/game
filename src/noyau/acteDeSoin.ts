@@ -289,7 +289,8 @@ export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' 
 export function refusDuPatient(s: EtatDesPatients, patientId: string, tenue: Pick<MedicState, 'npc' | 'soigneurId'> = {}): RaisonDuRefus | null {
   const patient = patientDe(s, patientId);
   if (!patient) return { motif: 'patientIntrouvable' };
-  if (!isHealable(patient, catalogueDu(s))) return { motif: 'rienASoigner', qui: nomDe(patient) };
+  if (!isHealable(patient, catalogueDu(s))) return actesDeSoin(catalogueDu(s)).map((act) => raisonDeModeDeSoin(patient, act, catalogueDu(s))).find((r) => r?.motif === 'soinMagiqueSeul')
+    ?? { motif: 'rienASoigner', qui: nomDe(patient) }; // VDM 13 l.548
   const infirmerie = { ...s, medic: { ...tenue, patientId }, pendingSurgery: null };
   const refus = actesDeSoin(catalogueDu(s)).filter((act) => besoinDuMode(patient, act, catalogueDu(s))).map((act) => refusDeLActeALInfirmerie(infirmerie, act));
   return refus.includes(null) ? null : refus[0];

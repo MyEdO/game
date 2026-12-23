@@ -154,7 +154,13 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
 export const partageLaCorruption = (p: Possession & { nature: 'bete' }, cat: Catalogue): boolean =>
   !p.destroyed && traitCapability(profilDeLaBete(p, cat).traits, 'corruptionPartagee', cat);
 
-/** La vie de la possession `p` est-elle liée à celle de son propriétaire (Trait `lienDeVie`) ? ADE3 70 l.49 */
+/** La possession `p` n'est-elle que de son propriétaire (Trait `lienAuMaitre`) : elle ne se cède pas, part avec lui et reçoit
+ *  comme elle sert les auras au `maitre` ? ADE3 70 l.27, l.49 ; VDM 13 l.374 */
+export const estLieeAuMaitre = (p: Possession, cat: Catalogue): p is Possession & { nature: 'bete' } =>
+  p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat).traits, 'lienAuMaitre', cat);
+
+/** La vie de la possession `p` est-elle liée à celle de son propriétaire (Trait `lienDeVie`) : la mort de l'un éprouve l'autre,
+ *  et la bête survit à son maître ? ADE3 70 l.49 */
 export const partageLaVie = (p: Possession, cat: Catalogue): p is Possession & { nature: 'bete' } =>
   p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat).traits, 'lienDeVie', cat);
 

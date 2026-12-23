@@ -8,7 +8,7 @@ import { campOf } from '../../engine/relations';
 import { bonusDe } from '../../engine/characteristics';
 import { isOutOfAction } from '../../engine/conditions';
 import type { PassiveMod } from '../../engine/ops';
-import { partageLaVie, type Possession } from '../../engine/possession';
+import { estLieeAuMaitre, type Possession } from '../../engine/possession';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { effectiveTalents } from '../../engine/talentsPossedes';
@@ -34,7 +34,7 @@ function aurasEmises(c: Combatant): { aura: AuraPortee; src: CodexTarget | undef
 }
 
 /** Les `auraMods` de chaque combattant (par id), recalculés intégralement ; absent = aucune aura. Une aura au `maitre` ne
- *  touche que le propriétaire de la bête émettrice dont la vie est liée à la sienne (`partageLaVie`) ; sans case ni l'un ni
+ *  touche que le propriétaire de la bête émettrice qui lui est liée (`estLieeAuMaitre`) ; sans case ni l'un ni
  *  l'autre, hors rencontre, ils sont ensemble. ADE3 70 l.27 ; ADE3 71 l.15 */
 export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[]): Map<string, PassiveMod[]> {
   const mpt = sceneMetresPerTile(scene);
@@ -43,7 +43,7 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
     if (isOutOfAction(src)) continue;
     for (const { aura, src: emetteur } of aurasEmises(src)) {
       const auMaitre = aura.affects === 'maitre';
-      const lien = auMaitre ? possessions.find((p) => p.uid === src.id && partageLaVie(p, catalogueDuProcessus())) : undefined;
+      const lien = auMaitre ? possessions.find((p) => p.uid === src.id && estLieeAuMaitre(p, catalogueDuProcessus())) : undefined;
       if (auMaitre && !lien) continue;
       const rangeM = aura.rangeMeters ?? bonusDe(src, aura.rangeChar!);
       for (const c of combatants) {

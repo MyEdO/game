@@ -42,6 +42,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   bonusWoundsBFM: z.boolean().optional(),
   /** ADE3 70 l.47 */
   corruptionPartagee: z.boolean().optional(),
+  /** ADE3 70 l.27, l.49 ; VDM 13 l.374 ; MyEdO/game#7465 */
+  lienAuMaitre: z.boolean().optional(),
   /** ADE3 70 l.49 ; MyEdO/game#7465 */
   lienDeVie: z.boolean().optional(),
   /** VDM 13 l.514, l.518 */
@@ -153,7 +155,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
 }), {
   bonusWoundsBE: { label: 'Bonus de Blessures par Bonus d’Endurance' },
   bonusWoundsBFM: { label: 'Bonus de Force Mentale aux Blessures', hint: 'Ajouté quand les Blessures de la Taille se calculent sur des Bonus sans celui de Force Mentale' },
-  lienDeVie: { label: 'Vie liée à son propriétaire', hint: 'La bête ne se cède pas et part avec son propriétaire ; la mort de l’un vaut un Trauma à l’autre' },
+  lienAuMaitre: { label: 'Liée à son propriétaire', hint: 'La bête ne se cède pas, part avec son propriétaire et sert ses auras de compagnon ; à sa mort elle disparaît, sauf si sa vie est aussi liée à la sienne' },
+  lienDeVie: { label: 'Vie liée à son propriétaire', hint: 'La mort de l’un vaut un Trauma à l’autre ; la bête survit à son propriétaire' },
   etatsDeSourceMagique: { label: 'États de source magique seule', hint: 'États que seuls un Sort, un objet magique ou une créature magique posent au porteur ; ses maladies et ses plaies infectées suivent la même règle' },
   soinMagiqueSeul: { label: 'Soigné par la seule magie', hint: 'Ni la Guérison, ni un remède ordinaire, ni une Prière ne soignent le porteur ; le repos le guérit' },
   sansSubsistance: { label: 'Sans nourriture ni eau' },

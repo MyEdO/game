@@ -17,6 +17,10 @@ import { applyOps, opSansObjet, type GameOp, type OpsCtx } from '../engine/ops';
 import { applyRecoveryDay } from '../engine/rest';
 import type { Combatant, Weapon } from '../engine/types';
 import { composerLeJeu } from '../hote/catalogue';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { refusDuPatient } from './acteDeSoin';
+import { humanizeSansObjet } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { contagionsDues } from './combatFlow';
 import { projeterLaBete } from './monde/spawn';
 
@@ -96,6 +100,13 @@ describe.each(FICHES)('%s : États et maladies de source magique seule (VDM 13 l
   });
 });
 
+it('l’État refusé se dit, une fois, sans autre changement (VDM 13 l.514)', () => {
+  const c = bete(FICHES[0]);
+  const dit = jouer(c, [poser('empoisonne')], REMEDE);
+  expect(dit).toMatchObject([{ sorte: 'sansObjet', raison: { op: 'condition', etat: 'empoisonne' } }]);
+  expect(humanizeSansObjet({ op: 'condition', etat: 'empoisonne' }, dataLabel('Plume'), CAT)).toBe('Plume ne subit pas Empoisonné : seule la magie peut le lui infliger.');
+});
+
 describe('les suites d’un mal magique en viennent aussi (VDM 13 l.514, l.518)', () => {
   it('l’Hémorragique magique qui sort laisse Exténué ; Sonné, non', () => {
     const c = bete(FICHES[1]);
@@ -137,7 +148,7 @@ describe('seule la magie d’un Sort ou d’un objet le soigne (VDM 13 l.548-550
     const c = blesse(bete(FICHES[1]));
     jouer(c, [SOIN], source);
     expect(c.wounds.current).toBe(1);
-    expect(opSansObjet(c, SOIN, { catalogue: CAT, ...source[1](c) })).toEqual({ op: 'heal' });
+    expect(opSansObjet(c, SOIN, { catalogue: CAT, ...source[1](c) })).toEqual({ motif: 'soinMagiqueSeul' });
   });
 
   it('un Miracle ne purge pas sa maladie, un Sort si', () => {
@@ -151,7 +162,18 @@ describe('seule la magie d’un Sort ou d’un objet le soigne (VDM 13 l.548-550
 
   it('la Guérison ne le prend pas pour patient', () => {
     const c = blesse(bete(FICHES[1]));
-    expect([isHealable(c, CAT), raisonDeModeDeSoin(c, 'blessures', CAT)?.motif]).toEqual([false, 'rienATraiter']);
+    expect([isHealable(c, CAT), raisonDeModeDeSoin(c, 'blessures', CAT)?.motif]).toEqual([false, 'soinMagiqueSeul']);
+    expect(humanizeRefus(raisonDeModeDeSoin(c, 'blessures', CAT)!, CAT)).toBe('Seule la magie peut le soigner');
+    expect(raisonDeModeDeSoin(bete(FICHES[1]), 'blessures', CAT)?.motif, 'indemne : il n’y a rien à traiter').toBe('rienATraiter');
+    expect(refusDuPatient({ party: [c], battle: null, catalogue: CAT } as unknown as Parameters<typeof refusDuPatient>[0], c.id)?.motif).toBe('soinMagiqueSeul');
+  });
+
+  it('une potion magique le soigne, un remède de plantes non (VDM 12 l.110-112, LDB 72 l.24)', () => {
+    for (const [id, pb] of [['panacea-universalis', 3], ['potion-de-guerison', 1]] as const) {
+      const c = blesse(bete(FICHES[1]));
+      jouer(c, [SOIN], [id, () => ({ source: { kind: 'objet', id } })]);
+      expect([id, c.wounds.current]).toEqual([id, pb]);
+    }
   });
 
   it('le repos le guérit au rythme de tous', () => {
