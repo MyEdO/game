@@ -28,7 +28,7 @@ import { cliquerAuClavier, joue, lieuDesigne, pointsAuCadre } from '../kit/eleme
 import { carte, cartouche } from '../kit/figures';
 import { reconnaitreLesGestes } from '../kit/gestes';
 import { cadre, croix, esc, jauge, plaque, reposerLesRondsDuZoom, rond, rondsDuZoom, type Apercu, type DessinDIcone } from '../kit/kit';
-import { ligneDeListe, puce } from '../kit/listes';
+import { defilerAuPied, ligneDeListe, puce } from '../kit/listes';
 import { glose, ligne, rubrique } from '../kit/textes';
 import { piedsDesPions, pointDeLaCompagnie, quandDuMonde, teintesDesFactions } from '../../src/hote/projection';
 import { dessinDeLIcone } from '../../src/hote/icones';
@@ -321,6 +321,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const relue = liste();
     if (relue) relue.scrollTop = haut;
     ajusterLaScene(720);
+    defilerAuPied(hud);
   };
 
   /** L'échelle (pixels par unité du cadre) et le décalage, en pixels, de la `viewBox` `b` dans le fond, qu'elle couvre
