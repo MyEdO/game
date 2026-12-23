@@ -148,7 +148,7 @@ export type IdDeLigneDeRepartition = string;
 export type IdDePorteurDeCargaison = string;
 /** Un lot de vrac d'un porteur du groupe, par son `uid` (`CargoLot`). */
 export type IdDeCargaison = string;
-/** Une offre du marché ouvert, par l'id de sa cargaison (`offresDeCargaison`, `cargaison.ts`). */
+/** Une offre du marché ouvert, par son id (`offresDeCargaison`, `cargaison.ts`). */
 export type IdDOffreDeCargaison = string;
 /** Un dépôt en banque, par son `uid` (`BankDeposit`). */
 export type IdDeDepot = string;
@@ -478,8 +478,8 @@ export const DESIGNATIONS = {
   },
   IdDOffreDeCargaison: {
     mot: 'id d’offre de cargaison',
-    lire: (s) => offresDeCargaison(s).map((o) => o.cargoId),
-    nom: (s) => indexe(offresDeCargaison(s), (o) => o.cargoId, (o) => o.label),
+    lire: (s) => offresDeCargaison(s).map((o) => o.id),
+    nom: (s) => indexe(offresDeCargaison(s), (o) => o.id, (o) => o.label),
   },
   IdDeDepot: {
     mot: 'id de dépôt',

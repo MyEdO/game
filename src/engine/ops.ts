@@ -309,6 +309,7 @@ export {
   estOpABord,
   estOpDuPaiementEnObjets,
   estOpDuFretDuLieu,
+  estOpDesLotsIllicites,
   estOpDuRavitaillementDuLieu,
   estOpDesLieux,
   estOpDeTirageCommun,
@@ -391,8 +392,9 @@ export type FormuleDe<J> =
    *  navire en pistoles » (MDG 15 l.246). 0 hors du référent du navire de campagne (`referentDuNavire`). */
   | { tailleDuNavire: true }
   /** VALEUR de la cargaison en cale du navire référent, en sous de cuivre (Enc × prix de base de chaque lot) :
-   *  « 10 % de la valeur de toute la cargaison » (MDG 15 l.247). 0 hors du référent du navire de campagne. */
-  | { valeurCargaison: true }
+   *  « 10 % de la valeur de toute la cargaison » (MDG 15 l.247). 0 hors du référent du navire de campagne. `illicite` : celle
+   *  des lots illicites du groupe (`lotsIllicites`, `noyau/carriers.ts`), avec ou sans navire (`referentDuHeros`). Salzenmund 69 l.46 */
+  | { valeurCargaison: true | 'illicite' }
   /** NOMBRE de combattants distincts que le référent a mis hors de combat dans sa dernière rencontre (`misHorsDeCombat`),
    *  celui d'id `victime` seul quand il est posé ; pour un crédit de PX, le référent est le groupe engagé
    *  (`referentAuGroupe`). 0 hors d'un combattant. #5347 ; CRB 076 l.127 ; MyEdO/game#5204 */
@@ -2936,6 +2938,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'annoncerLaRuine':
       case 'bloquerLePort':
       case 'renforcerLeGuet':
+      case 'lotsIllicites':
       case 'jungleQuiAvance':
       case 'defricher':
       case 'tirageCommun':

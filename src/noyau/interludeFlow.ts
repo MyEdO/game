@@ -42,6 +42,7 @@ import { aggregateBatchRolls, pushStep, startCascade } from './cascade';
 import { appliquerLeChoixDeLEntreprise, jouerLesOpsDuMonde } from './opsDuMonde';
 import { estOpDuMonde } from '../engine/faitsDOp';
 import {
+  cloturer,
   drainPendingLog,
   jouerFlowEntier,
   jouerLesClotures,
@@ -173,6 +174,9 @@ import {
   pertesDArgentDuTirage,
   depotsDeLaPeriode,
   revenusDeLaPeriode,
+  refusDeRevenus,
+  interditsIci,
+  sansLeTirageDesRevenus,
   activitesDeLaPeriode,
   activitesNettes,
   verificationDeFaillite,
@@ -1387,7 +1391,10 @@ interface ResolverResult { lines: EntreeDuJournal[]; patch?: Partial<InterludeHe
  *  LDB 23 l.191 ; CRB 048 l.143-155 ; Lustria 88 l.52 ; ADE3 09 l.31 */
 function gagnerLesRevenus(get: Get, h: Combatant, st: InterludeHeroState, pct: number, statut?: StatutDesGains, sourceId?: IdDeSource): ResolverResult {
   const { brass, effets } = gainDesRevenus(get(), h, pct, battleRng(), statut, sourceId);
-  const lines: EntreeDuJournal[] = effets.filter((m): m is typeof m & { pct: number } => m.pct !== undefined).map((m) => entreeDuModificateur(m, 'revenus', get().catalogue));
+  const lines: EntreeDuJournal[] = effets.flatMap(({ pct: part, meilleurDeDeux, ...m }) => [
+    ...(part === undefined ? [] : [entreeDuModificateur({ ...m, pct: part }, 'revenus', get().catalogue)]),
+    ...(meilleurDeDeux ? [entreeDuModificateur({ ...m, meilleurDeDeux }, 'revenus', get().catalogue)] : []),
+  ]);
   lines.push({ sorte: 'differe', echeance: 'cloture', fait: faitDArgent(h, brass), nom: nomDe(h) });
   return { lines, patch: { revenueBrass: st.revenueBrass + brass } };
 }
@@ -1401,15 +1408,17 @@ function regagnerUnStandingAuxRevenus(h: Combatant, cat: Catalogue): EntreeDuJou
 }
 
 /** Les Revenus de `h` (`gagnerLesRevenus`), au Statut `statut` quand il passe le sien : ils maintiennent le rang
- *  (`didRevenus`), rendent un Standing perdu aux devoirs du rang, et acquièrent les Activités que la période leur fait
+ *  (`didRevenus`), rendent un Standing perdu aux devoirs du rang, lèvent l'interdit d'une autre ville
+ *  (`Combatant.revenusInterditsAux`), et acquièrent les Activités que la période leur fait
  *  valoir ; ceux pris par la Source `sourceId` de son Entreprise, à ses modificateurs. LDB 23 l.191-193 ; CRB 048 l.19 ;
- *  CRB 046 l.49 ; ADE3 06 l.40 ; ADE3 09 l.31 */
+ *  CRB 046 l.49 ; ADE3 06 l.40 ; ADE3 09 l.31 ; Salzenmund 71 l.96 */
 function prendreLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroState, pct: number, statut?: StatutDesGains, sourceId?: IdDeSource): ResolverResult {
   const cat = get().catalogue;
   const gain = gagnerLesRevenus(get, h, st, pct, statut, sourceId);
   const lines = gain.lines;
   const parEvenement = revenusDeLaPeriode(get(), h, sourceId);
   lines.push(...regagnerUnStandingAuxRevenus(h, cat));
+  if (h.revenusInterditsAux && lieuDuGroupe(get())) h.revenusInterditsAux = interditsIci(get(), h);
   // Les Activités que la période fait valoir aux Revenus : leur réussite est acquise. CRB 046 l.49
   for (const id of parEvenement.effets.flatMap((m) => m.activitesComptees ?? [])) {
     const comptee = garanti(activityById(id, get().catalogue), id, 'Activité comptée aux Revenus');
@@ -1827,6 +1836,30 @@ function reprendreAvecLeTuteur(get: Get, set: Set, c: Extract<Cloture, { verbe: 
   else apprentissageSansTest(get, set, c.heroId, def, c.cible.talent, tuteur);
 }
 
+/** Les Revenus `def` du héros `heroId`, que le choix `pratiquer` a jugés, après ce que sa carrière place avant eux
+ *  (`careers.avantLesRevenus`), joué une fois par Activité : ils reprennent (`reprendreLesRevenus`) une fois ses dés, ses
+ *  Tests et ses choix clos. Salzenmund 71 l.69 */
+function prendreApresLeTirage(get: Get, set: Set, heroId: string, def: ActivityDef, avant: Flow): void {
+  cloturer(get, set, runFlow(get, set, avant, def.label, { heroId, activite: def.id }), [{ verbe: 'reprendreLesRevenus', heroId, activite: def.id }]);
+}
+
+/** Reprend les Revenus de `c` : rejugés (`refusDeRevenus`) sans l'interdit de ville que leur tirage vient de poser, qui ne
+ *  vaut que pour les suivants, puis ouverts. Salzenmund 71 l.69, l.96 */
+function reprendreLesRevenus(get: Get, set: Set, c: Extract<Cloture, { verbe: 'reprendreLesRevenus' }>): void {
+  const def = garanti(activityById(c.activite, get().catalogue), c.activite, 'Activité de Revenus');
+  if (refuseSi(get, set, (s) => refusDeRevenus({ ...s, ...ecrireActeur(s, c.heroId, (h) => ({ ...h, revenusInterditsAux: undefined })) }, c.heroId, def))) return;
+  openCatalogActivity(get, set, c.heroId, def, {});
+}
+
+/** Le patch qui retire à `h` les modificateurs du tirage de ses Revenus une fois ceux-ci pris (`sansLeTirageDesRevenus`).
+ *  Salzenmund 71 l.69 */
+function leverLeTirage(s: Jeu, h: Combatant, cat: Catalogue): Pick<Jeu, 'interlude'> {
+  const st = s.interlude?.perHero[h.id];
+  return { interlude: s.interlude && st?.modificateurs
+    ? { ...s.interlude, perHero: { ...s.interlude.perHero, [h.id]: { ...st, modificateurs: sansLeTirageDesRevenus(st.modificateurs, h, cat) } } }
+    : s.interlude };
+}
+
 /** Joue sur `h` les ops d'issue `ops` de l'Activité `def` sous l'issue `issue` : une issue sans objet se DIT (`applyOps` la tait),
  *  celles « pendant la prochaine aventure » partent à la clôture (`reporterALaProchaineAventure`), le reste s'applique
  *  tout de suite. Rend les lignes du journal. ACE 12 l.15 */
@@ -1901,6 +1934,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   // Écriture UNIQUE : diffère les issues de clôture, consomme l'Activité, fusionne le patch des résolveurs.
   differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source, issue }) });
   depenserDesActivites(get, set, pa.heroId, def, patch, pa.sourceId);
+  if (patch.didRevenus) set(leverLeTirage(get(), h, get().catalogue));
   set(touchActors(get()));
   for (const l of lines) get().ecrireAuJournal(l);
   // Après l'écriture du héros : une op du monde réécrit l'état qu'elle lit. LSS 41 l.33
@@ -2270,7 +2304,10 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
   } else if (def.resolver === 'dressageAnimal' && ciblesDeDressage(get(), heros, def).some((x) => x.dOffice && x.bete.uid === c.cibles.animalUid && x.voie?.discipline.id === c.cibles.disciplineId)) {
     dressageSansTest(get, set, heros, def, c.cibles);
   } else {
-    openCatalogActivity(get, set, heroId, def, c.cibles);
+    const avant = def.resolver === 'income' && !def.tests?.length && c.cibles.sourceId === undefined && heros.career
+      ? entreeDe('careers', heros.career, get().catalogue)?.avantLesRevenus : undefined;
+    if (avant) prendreApresLeTirage(get, set, heroId, def, avant);
+    else openCatalogActivity(get, set, heroId, def, c.cibles);
   }
 }
 
@@ -2379,6 +2416,7 @@ export const TABLES = {
   clotures: {
     terminerLInterlude: (get, set, { suite }) => terminerLInterludeApresLeRepos(get, set, suite),
     reprendreAvecLeTuteur,
+    reprendreLesRevenus,
   },
   appliers: {
     /** La LIGNE tirée résout l'événement régional. */

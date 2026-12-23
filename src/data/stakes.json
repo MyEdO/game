@@ -3787,6 +3787,91 @@
     }
   },
   {
+    "id": "contrebande-recherche",
+    "type": "stakes",
+    "label": "Recherche de contrebande à la halle",
+    "cascade": "combat",
+    "template": "Réussite : le groupe approche le milieu, qui peut avoir une cargaison à vendre sous le manteau. Échec : personne ne parle. Le groupe ne cherche qu’une fois par jour en un lieu.",
+    "form": "descripteur",
+    "rule": {
+      "id": "ragot",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 138,
+      "note": "Salzenmund 71 l.13, l.43"
+    }
+  },
+  {
+    "id": "contrebande-rumeur",
+    "type": "stakes",
+    "label": "Rumeur du milieu",
+    "cascade": "combat",
+    "template": "Réussite : une rumeur du milieu, qui désigne un acheteur ou une cargaison en un autre lieu. Échec : aucune rumeur.",
+    "form": "descripteur",
+    "rule": {
+      "id": "ragot",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 140,
+      "note": "Salzenmund 71 l.98"
+    }
+  },
+  {
+    "id": "contrebande-achat-marchandage",
+    "type": "stakes",
+    "label": "Marchandage d’achat de contrebande",
+    "cascade": "combat",
+    "template": "Test opposé de Marchandage contre le vendeur. Vous l’emportez : {gagne} % sur le prix demandé. Il l’emporte : {perdu} %.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marchandage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 139,
+      "note": "Salzenmund 71 l.81"
+    }
+  },
+  {
+    "id": "contrebande-vente-marchandage",
+    "type": "stakes",
+    "label": "Marchandage de vente de contrebande",
+    "cascade": "combat",
+    "template": "Test opposé de Marchandage contre l’acheteur. Vous l’emportez : {gagne} % sur l’offre, {gagneNegociateur} % avec le Talent Négociateur. Il l’emporte : {perdu} %, {perduNegociateur} % avec ce Talent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marchandage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 139,
+      "note": "Salzenmund 71 l.59"
+    }
+  },
+  {
+    "id": "contrebande-charme",
+    "type": "stakes",
+    "label": "Charmer l’acheteur de contrebande",
+    "cascade": "combat",
+    "template": "Réussite : +{dr} DR au Marchandage qui suit. Échec : −{dr} DR.",
+    "form": "descripteur",
+    "rule": {
+      "id": "charme",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 139,
+      "note": "Salzenmund 71 l.59"
+    }
+  },
+  {
     "id": "port-vente-ragot",
     "type": "stakes",
     "label": "Recherche d’un acheteur au port",

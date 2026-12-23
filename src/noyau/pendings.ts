@@ -1433,8 +1433,8 @@ export interface EtalLotRow extends RollParticipant {
 export interface PendingEtalLot extends MultiPending<EtalLotRow> {
   /** Titre de la fenêtre (« Halle de Grünburg », « Port de Marienburg »). */
   label: string;
-  /** Quel générateur rejouer : la halle terrestre ou l'étal portuaire. */
-  cible: 'land' | 'port';
+  /** Quel générateur rejouer. */
+  cible: import('./etalLotFlow').CibleDEtal;
 }
 
 /** Test Étendu (LDB 12 l.172-174 : « atteindre un certain DR … les DR obtenus à chaque Round sont
@@ -1632,6 +1632,10 @@ export type Cloture =
   | { verbe: 'jugerLeTour'; gestes?: readonly import('./justiceDuTour').GesteDeJustice[] }
   /** Ce que rapporte le lieu tenu `lieu` à la clôture du tour (`tourDeCampagne.ts`). MyEdO/game#7431 */
   | { verbe: 'rapporterLeLieu'; lieu: IdDeLieu }
+  /** Le contrôle dû par les lots `lots` (`CargoLot.uid`) à l'entrée du lieu `lieu` (`controleDeCargaison.ts`). MyEdO/game#7473 */
+  | { verbe: 'controlerLaCargaison'; lieu: IdDeLieu; lots: readonly string[] }
+  /** L'ouverture de la halle du lieu après le contrôle de la cargaison (`landMarketFlow.ts`). MyEdO/game#7473 */
+  | { verbe: 'ouvrirLeMarche' }
   /** La paie de la compagnie au travail `compagnie` après les Tests de Revenus d'une semaine
    *  (`travailDesCompagnies.ts`). MyEdO/game#7147 */
   | { verbe: 'poursuivreLaPaie'; compagnie: string }
@@ -1677,6 +1681,9 @@ export type Cloture =
   /** L'Activité `activite` du héros `heroId` reprise sur sa cible une fois le prix de son tuteur lié
    *  (`interludeFlow.prendreLeTuteur`). LDB 23 l.66-72, l.132-136 ; CRB 048 l.214-226 */
   | { verbe: 'reprendreAvecLeTuteur'; heroId: IdDeHeros; activite: IdDActivite; cible: { talent: IdDeTalent } | { entrainement: IdDEntrainement }; prix: Prix; label: string }
+  /** Les Revenus `activite` du héros `heroId` repris une fois joué ce que sa carrière place avant eux
+   *  (`interludeFlow.prendreApresLeTirage`). Salzenmund 71 l.69 */
+  | { verbe: 'reprendreLesRevenus'; heroId: IdDeHeros; activite: IdDActivite }
   /** Suite d'un événement à liaison d'équipage (`seaVoyageFlow.resolvePortArrival`), jouée après le retrait des
    *  marins : ses retours `{tire: cle}` deviennent les postes perdus depuis les registres `avant` le retrait.
    *  MDG 15 l.245 */

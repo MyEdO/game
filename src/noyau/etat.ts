@@ -1080,6 +1080,9 @@ export interface EtatDeJeu {
   /** Les lieux dont le Guet est renforcé, posés par l'op `renforcerLeGuet`, lus au tirage de sa présence dans toute la ville
    *  (`auTraitDuLieu`) ; purgés à l'ouverture de l'interlude suivant (`purgeAdventureEffects`). DSLF 084 l.18 */
   guetRenforce: Record<import('../lib/idDeLieu').IdDeLieu, true>;
+  /** Le dernier jour de campagne (`dayIndex`) où le groupe a cherché la contrebande, par id de lieu
+   *  (`chercherLaContrebande`). MyEdO/game#7473 */
+  recherchesDuMilieu: Record<import('../lib/idDeLieu').IdDeLieu, number>;
   /** La jungle qui avance sur les colonies, par id de lieu : les Déforestations encore dues avant toute Construction,
    *  posées par l'op `jungleQuiAvance`, décomptées par l'op `defricher`, lues par la Condition `jungle`. Lustria 87 l.91 ;
    *  MyEdO/game#5480 */
@@ -1183,6 +1186,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     ruinesAnnoncees: {},
     blocus: {},
     guetRenforce: {},
+    recherchesDuMilieu: {},
     jungle: {},
     worldMapOpen: false,
     cadreDeLaCarte: null,
