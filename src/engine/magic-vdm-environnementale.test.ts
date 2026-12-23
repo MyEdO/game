@@ -328,7 +328,7 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
 
   it('castLandProbability reste le MIROIR de resolveCasting : elle lit le même lieu', () => {
     const spellNI = { ...feu, cn: 2 };
-    expect(castLandProbability(mk(), spellNI, {}, lieu, undefined, ON)).toBeGreaterThan(castLandProbability(mk(), spellNI, {}, undefined, undefined, ON));
+    expect(castLandProbability(mk(), spellNI, { env: lieu }, ON)).toBeGreaterThan(castLandProbability(mk(), spellNI, {}, ON));
   });
 
   it('resolveFocus : le lieu entre dans le DR de Focalisation', () => {

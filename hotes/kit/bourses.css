@@ -21,3 +21,4 @@
 .monnaie.or{background:radial-gradient(circle at 36% 30%,var(--or-eclat),var(--or-moyen) 75%)}
 .monnaie.argent{background:radial-gradient(circle at 36% 30%,var(--creme),var(--clou-clair) 75%)}
 .monnaie.cuivre{color:var(--ivoire);background:var(--rouille)}
+@media (max-width:899px){.case-bourse b{white-space:normal;text-align:center}}

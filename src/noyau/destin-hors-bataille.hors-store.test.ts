@@ -3,6 +3,7 @@
  * (`porteurParId`). LDB 17 l.29-32 ; `.claude/rules/moteur-et-flux.md:13`.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { draineCascade } from './cascade.testkit';
 import type { Banc } from './banc.testkit';
 import { frapper, horsBataille } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -21,6 +22,7 @@ function coupLetalHorsBataille(): { banc: Banc; H: Combatant; assaillantId: stri
   const avant = { wounds: H.wounds.current, crits: H.criticalWounds ?? 0, fate: H.fate ?? 0 };
   expect(avant.fate).toBeGreaterThan(0);
   frapper(banc, E, H, [22, 12, 1, 100]);
+  draineCascade(banc.getState);
   expect(H.criticalWounds ?? 0).toBe(avant.crits + 1);
   expect(banc.getState().pendingFateSave).toMatchObject({ heroId: H.id, source: 'hit', cause: { genre: 'coup', assaillantId: E.id } });
   expect(H).not.toHaveProperty('deces');

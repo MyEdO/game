@@ -23,9 +23,13 @@ export type ZoneEnPose =
   | { source: 'incantation'; cast: PendingCastEnCours; zone: NonNullable<PendingCastEnCours['zone']> }
   | { source: 'siege'; aim: NonNullable<Jeu['pendingSiegeAim']> };
 
+/** La ZdE de l'incantation `pc` reste à poser : aucune cible désignée. LDB 47 l.28 */
+export const zoneNonPosee = <P extends Pick<PendingCastEnCours, 'zone'>>(pc: P | null | undefined): pc is P & { zone: NonNullable<PendingCastEnCours['zone']> } =>
+  !!pc?.zone && !pc.zone.center;
+
 export function zoneEnPose(s: Pick<Jeu, 'pendingCast' | 'pendingSiegeAim'>): ZoneEnPose | null {
   const pc = s.pendingCast;
-  if (pc?.zone?.placing && !pc.zone.center) return { source: 'incantation', cast: pc, zone: pc.zone };
+  if (zoneNonPosee(pc) && pc.zone.placing) return { source: 'incantation', cast: pc, zone: pc.zone };
   if (s.pendingSiegeAim) return { source: 'siege', aim: s.pendingSiegeAim };
   return null;
 }

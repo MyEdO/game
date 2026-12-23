@@ -66,12 +66,12 @@ export const monnaie = (metal: 'or' | 'argent' | 'cuivre', texte: string | numbe
 /** La part d'un héros dans un paiement commun : son nom, sa part, son avoir ; `reglage`, son −/+ si qui regarde la règle. */
 export interface Part { nom: string; part: string; avoir: string; reglage?: Reglage }
 const chiffres = (texte: string) => `<b class="chiffres">${texte}</b>`;
-/** Qui paie (`icone`, le dessin de la bourse) : la bourse de celui qui agit (`heros`, `avoir`), ou, pour une entreprise
+/** Qui paie (`icone`, le dessin de la bourse) : la bourse de celui qui agit (`heros`, ou le `libelle` qui la nomme, et son `avoir`), ou, pour une entreprise
  *  commune, la part de chacun (`parts`), réglable avant validation, et le `total`. */
-export const bourse = (o: { icone: DessinDIcone } & ({ heros: string; avoir: string } | { parts: Part[]; total: string })) =>
+export const bourse = (o: { icone: DessinDIcone } & (({ heros: string } | { libelle: string }) & { avoir: string } | { parts: Part[]; total: string })) =>
   `<div class="qui-paie${'parts' in o ? ' parts' : ''}" data-primitive="bourse">${medaillon(o.icone)}<div class="q">${'parts' in o
     ? `<span class="rubrique">Bourses du groupe</span>${o.parts.map(({ nom: n, part, avoir, reglage }) => `<div class="part"><span>${n}</span>${reglage ? moinsPlus(chiffres(part), reglage) : chiffres(part)}<i>sur ${avoir}</i></div>`).join('')}<div class="total"><span class="rubrique">Total</span>${chiffres(o.total)}</div>`
-    : `<span class="rubrique">Bourse ${de(o.heros)}</span>${chiffres(o.avoir)}`}</div></div>`;
+    : `<span class="rubrique">${'heros' in o ? `Bourse ${de(o.heros)}` : o.libelle}</span>${chiffres(o.avoir)}`}</div></div>`;
 
 /** Les bourses du groupe au pied d'une page : une case fixe par héros, son portrait (rendu, taille `menu`) et sa part,
  *  le −/+ de la part réglée autour du portrait, ce que la bourse contient dans la bulle du survol ; puis le total. */

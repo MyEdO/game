@@ -511,7 +511,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     banc.getState().lancerLeCombat('enc-mutants', undefined, { noSurprise: true });
     expect(banc.getState().battle).not.toBeNull();
     const compteur = banc.getState().prochainId;
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictTrauma', kind: 'fracture', severity: 'majeur', location: 'tete', heroId: patient.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictTrauma', trauma: { id: 'fracture-tete-majeure' }, location: 'tete', heroId: patient.id }]);
     draineCascade(banc.getState);
     expect(choix()).toEqual([]);
     expect(banc.getState().prochainId).toBe(compteur);

@@ -202,16 +202,15 @@ describe('la pose d’un écran', () => {
   });
 
   it('un gabarit sans zones se remplace entier, son défilement gardé ; une racine vidée se repose', () => {
-    const compagnie = (nom: string) => monterLeGabarit('gestion', {
-      'groupe.titre': [], 'groupe.gestes': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.campagnes': [], 'groupe.heros': [], 'salon.sieges': [], 'groupe.coeur': [],
-      'groupe.candidats': [{ type: 'entite', id: nom, ton: 'neutre', nom, elements: [] }],
-    }, { ...DESSINS, fond: () => '', paysage: () => '', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 } });
-    poserLEcran(racine, compagnie('Kurt'));
-    racine.querySelector('.defile')!.scrollTop = 40;
-    poserLEcran(racine, compagnie('Wanda'));
-    expect([racine.querySelector('.defile')!.scrollTop, racine.textContent!.includes('Wanda')]).toEqual([40, true]);
+    const annonce = (texte: string) => monterLeGabarit('annonce', { titre: 'Annonce', texte, reponses: [] }, {
+      ...DESSINS, fond: () => '', paysage: () => '', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 },
+    });
+    poserLEcran(racine, annonce('Kurt'));
+    racine.querySelector('.fond')!.scrollTop = 40;
+    poserLEcran(racine, annonce('Wanda'));
+    expect([racine.querySelector('.fond')!.scrollTop, racine.textContent!.includes('Wanda')]).toEqual([40, true]);
     racine.replaceChildren();
-    poserLEcran(racine, compagnie('Wanda'));
+    poserLEcran(racine, annonce('Wanda'));
     expect(racine.textContent).toContain('Wanda');
   });
 

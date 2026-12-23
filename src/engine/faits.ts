@@ -200,12 +200,13 @@ export interface FaitDePeche extends FaitSurUneCible {
  *  saboteurs retirent à ses Tests d'équipage. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148 ; MDG 14 l.45-47 */
 export interface FaitDeJauge extends FaitSurUneCible {
   genre: 'jauge';
-  jauge: 'moral' | 'manann' | 'salissures' | 'sabotage';
+  /** Une jauge du catalogue (`jauges`), ou le Moral, les Salissures et le sabotage par leur clé. */
+  jauge: Designe | 'moral' | 'salissures' | 'sabotage';
   /** Variation signée réelle ; jamais 0 (la borne se dit par `entreeSansObjet`). */
   valeur: number;
   /** La jauge après le fait. */
   total: number;
-  /** Le facteur qui a joué (`crewMoraleFactors`, `seaManannFactors`). */
+  /** Le facteur qui a joué (`crewMoraleFactors`, ou les `facteurs` de la jauge). */
   facteur?: Designe;
   /** La bande de Moral atteinte, quand le fait en change. */
   bande?: Designe;
@@ -328,8 +329,9 @@ export type FaitDEffet = FaitSurUneCible & {
   | { op: OpAppliquee; valeur: 1 }
   | { op: OpLevable; valeur: -1 }
   /** Un effet actif ou un contrecoup d'incantation qui prend fin (échu, dissipé, interrompu, mis à l'abri, purgé), nommé
-   *  comme sa pastille : son libellé et l'entité qui l'a posé (`sourceDuLot`). */
-  | { effetActif: SourceDuFait; valeur: -1; duree?: never }
+   *  comme sa pastille : son libellé et l'entité qui l'a posé (`sourceDuLot`) ; `demeure` quand un autre effet de la
+   *  même entité tient encore. */
+  | { effetActif: SourceDuFait; valeur: -1; demeure?: true; duree?: never }
   /** Le même, prolongé de `duree`. LDB 47 l.311 ; LRCC 23 l.107 */
   | { effetActif: SourceDuFait; valeur: 0; duree: { rounds: number } }
 );

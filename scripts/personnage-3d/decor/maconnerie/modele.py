@@ -13,12 +13,12 @@ from mathutils import Vector
 import geometrie
 from geometrie import (ANGLES, COTES, CYLINDRE, FRONT, HAUT, MAT, POTEAU, X, Y, apotheme, appareil, autour, barre, cap, cercle,
                        cheville, coque, decoupee, lisse, octogone, partage, pave, planche, profile, profilee, rampant,
-                       rond, tournee)
+                       rampante, rond, roue, tournee)
 from gabarit import VERSANTS
 from maille import poutre, tube
 
 DECORS = ("puits", "fontaine", "abreuvoir", "autel", "sarcophage", "tombe", "colonne-brisee", "colonne", "arcade",
-          "portail-de-tombeau", "calvaire", "borne-milliaire", "auge")
+          "portail-de-tombeau", "calvaire", "borne-milliaire", "auge", "chevalement-de-mine")
 
 
 def dalle(m, pied, demi, hauteur, profil, mat):
@@ -79,10 +79,8 @@ def ovale(centre, du, dv, O, a):
     return points
 
 
-def puits(D, G, pieces, a):
-    """Un puits d'après `PUITS` : mur rond et margelle, bouche d'ombre, poteaux, charpente et ardoises de son toit,
-    treuil à manivelle, seau pendu à sa corde."""
-    P, bois, fer = D["PUITS"], pieces[MAT], pieces["fer"]
+def bouche(D, G, pieces, P, a):
+    """Le mur rond de `P` (`mur`, `maconnerie`) et sa bouche d'ombre en contrebas (`bouche`)."""
     mur = G.primitives[P["mur"]]
     centre, rayon, hauteur = rond(mur)
     sol = centre - HAUT * (hauteur / 2)
@@ -90,6 +88,36 @@ def puits(D, G, pieces, a):
     dessous, dessus, part = P["bouche"]
     tournee(pieces["ombre"], sol + HAUT * (hauteur * dessous), sol + HAUT * (hauteur * dessus), X, Y, rayon * part,
             CYLINDRE, mur["sides"], "ombre")
+
+
+def douves(bois, fer, pied, rayon, haut, S):
+    """Un seau de douves dressé sur `pied`, de `rayon` et de `haut`, d'après `S` : ses douves et ses cercles de fer.
+    Rend le milieu de son bord et le rayon de sa tête."""
+    (_, r_pied), (_, r_tete) = S["profil"][:2]
+    bord = pied + HAUT * haut
+    tournee(bois, pied, bord, X, Y, rayon, S["profil"], S["cotes"])
+    hauteurs, demi_h, dedans, dehors = S["cercles"]
+    for part in hauteurs:
+        r = rayon * (r_pied + (r_tete - r_pied) * part)
+        cercle(fer, "z", tuple(pied + HAUT * (haut * part)), r * (dedans + dehors) / 2, haut * 2 * demi_h,
+               r * (dehors - dedans), S["cotes"], "fer")
+    return bord, r_tete
+
+
+def anse(fer, bord, rayon, r_tete, r_fer, S, cotes):
+    """L'anse de fer de `r_fer`, à `cotes` côtés, d'un seau de `bord` et de `rayon` (`douves`), d'après `S`. Rend sa
+    clef."""
+    fleche, _, troncons = S["anse"]
+    tube(fer, [bord - Y * (rayon * r_tete * math.cos(math.pi * k / troncons))
+               + HAUT * (rayon * fleche * math.sin(math.pi * k / troncons)) for k in range(troncons + 1)], r_fer, cotes, "fer")
+    return bord + HAUT * (rayon * fleche)
+
+
+def puits(D, G, pieces, a):
+    """Un puits d'après `PUITS` : mur rond et margelle, bouche d'ombre, poteaux, charpente et ardoises de son toit,
+    treuil à manivelle, seau pendu à sa corde."""
+    P, bois, fer = D["PUITS"], pieces[MAT], pieces["fer"]
+    bouche(D, G, pieces, P, a)
 
     poteaux = [pave(G.primitives[rang]) for rang in P["poteaux"]]
     _, (cote, _, haut_p) = poteaux[0]
@@ -152,20 +180,9 @@ def puits(D, G, pieces, a):
     tournee(fer, bout, bout + X * (cote * longueur), Y, HAUT, cote * r_poignee, CYLINDRE, Mn["cotes"], "fer")
 
     S = P["douves"]
-    (_, r_pied), (_, r_tete) = S["profil"][:2]
-    pied = seau - HAUT * (h_seau / 2)
-    bord = pied + HAUT * h_seau
-    tournee(bois, pied, bord, X, Y, r_seau, S["profil"], S["cotes"])
-    hauteurs, demi_h, dedans, dehors = S["cercles"]
-    for part in hauteurs:
-        r = r_seau * (r_pied + (r_tete - r_pied) * part)
-        cercle(fer, "z", tuple(pied + HAUT * (h_seau * part)), r * (dedans + dehors) / 2, h_seau * 2 * demi_h,
-               r * (dehors - dedans), S["cotes"], "fer")
-    fleche, part_fer, troncons = S["anse"]
-    anse = [bord - Y * (r_seau * r_tete * math.cos(math.pi * k / troncons))
-            + HAUT * (r_seau * fleche * math.sin(math.pi * k / troncons)) for k in range(troncons + 1)]
-    tube(fer, anse, corde / 2 * part_fer, P["cotes_corde"], "fer")
-    tube(pieces["corde"], [bord + HAUT * (r_seau * fleche), enroule], corde / 2, P["cotes_corde"], "corde")
+    bord, r_tete = douves(bois, fer, seau - HAUT * (h_seau / 2), r_seau, h_seau, S)
+    clef = anse(fer, bord, r_seau, r_tete, corde / 2 * S["anse"][1], S, P["cotes_corde"])
+    tube(pieces["corde"], [clef, enroule], corde / 2, P["cotes_corde"], "corde")
 
 
 def fontaine(D, G, pieces, a):
@@ -591,9 +608,61 @@ def auge(D, G, pieces, a):
              min(ex, ey) * A["arete"], "pierre")
 
 
+def chevalement(D, G, pieces, a):
+    """Un chevalement de mine d'après `CHEVALEMENT` : mur rond et sa bouche d'ombre, quatre poteaux, leurs entraits,
+    leurs liens, molette ferrée entre deux paliers, corde à deux brins, cuffat au bout de l'un."""
+    C, bois, fer, corde = D["CHEVALEMENT"], pieces[MAT], pieces["fer"], pieces["corde"]
+    bouche(D, G, pieces, C, a)
+    for rang in C["poteaux"]:
+        profile(bois, G.primitives[rang], "h", POTEAU, MAT)
+    for rang in (*C["entraits"], C["entretoise"]):
+        profile(bois, G.primitives[rang], "x", POTEAU, MAT)
+    _, (cote, _, haut) = pave(G.primitives[C["poteaux"][0]])
+    arete = cote * D["ARETE"]
+    pied, portee, (dl, de) = C["liens"]
+    for rang in C["poteaux"]:
+        p, _ = pave(G.primitives[rang])
+        rampante(bois, Vector((p.x, p.y, haut * pied)), Vector((p.x * portee, p.y, haut - cote / 2)), cote * dl, cote * de,
+                 arete)
+
+    molette = G.primitives[C["molette"]]
+    axe, _, large = rond(molette)
+    epais, r_moyeu, demi_moyeu, pans = C["roue"]
+    dehors = apotheme(molette)
+    epais *= dehors
+    roue(bois, "y", axe, dehors - epais / 2, large, pans, (bois, MAT, dehors * r_moyeu, large * demi_moyeu),
+         bandage=(fer, "fer", epais))
+    place, demi_l, ecart, demi_p, long_p = C["paliers"]
+    (_, devant, _), (_, derriere, _) = (pave(G.primitives[rang])[0] for rang in C["entraits"])
+    dessus = haut - cote / 2
+    for sx in COTES:
+        x = axe.x + sx * dehors * place
+        planche(bois, Vector((x, devant, dessus)), Vector((x, derriere, dessus)), X, HAUT, cote * demi_l, cote / 2, arete)
+        y = axe.y + sx * large * ecart
+        milieu = Vector((axe.x, y, (dessus + cote / 2 + axe.z) / 2))
+        planche(bois, milieu - X * (dehors * long_p), milieu + X * (dehors * long_p), Y, HAUT, cote * demi_p,
+                axe.z - milieu.z, arete)
+    r_essieu, saillie = C["essieu"]
+    essieu = Y * (large * (ecart + saillie))
+    tournee(fer, axe - essieu, axe + essieu, HAUT, X, dehors * r_essieu, CYLINDRE, C["cotes"], "fer")
+
+    _, (brin, _, _) = pave(G.primitives[C["corde"]])
+    mur, _, h_mur = rond(G.primitives[C["mur"]])
+    r_brin = dehors * C["brins"]
+    tube(corde, [axe + X * r_brin, Vector((axe.x + r_brin, axe.y, mur.z + h_mur / 2 * C["fond"]))], brin / 2, C["cotes"],
+         "corde")
+    S, (r_cuffat, h_cuffat, garde) = D["PUITS"]["douves"], C["cuffat"]
+    fond = Vector((axe.x - r_brin, axe.y, mur.z + h_mur / 2 + haut * garde))
+    r_cuffat *= dehors
+    bord, r_tete = douves(bois, fer, fond, r_cuffat, haut * h_cuffat, S)
+    clef = anse(fer, bord, r_cuffat, r_tete, brin / 2 * S["anse"][1], S, C["cotes"])
+    tube(corde, [clef, axe - X * r_brin], brin / 2, C["cotes"], "corde")
+
+
 BATIR = {"puits": puits, "fontaine": fontaine, "abreuvoir": abreuvoir, "autel": autel, "sarcophage": sarcophage,
          "tombe": tombe, "colonne-brisee": colonne, "colonne": colonne_entiere, "arcade": arcade,
-         "portail-de-tombeau": portail, "calvaire": calvaire, "borne-milliaire": borne, "auge": auge}
+         "portail-de-tombeau": portail, "calvaire": calvaire, "borne-milliaire": borne, "auge": auge,
+         "chevalement-de-mine": chevalement}
 
 
 def construire(D, id_):

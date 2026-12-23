@@ -16,7 +16,7 @@ import {
   type Scene,
 } from '../atelier';
 import { ecrireLeDocument, lireLeDocument, rencontreNeuve, type RencontreGardee } from '../mesPnj';
-import { ajouter, changerDeCamp, changerDeTerrain, DANGERS, lireLaMesure, lireLaRencontre, numerote, reglerLeNombre, renommer, tirer } from '../rencontres';
+import { ajouter, changerDeCamp, changerDeTerrain, DANGERS, lireLaMesure, lireLaRencontre, reglerLeNombre, renommer, tirer } from '../rencontres';
 import { candidatsDuMilieu, valeurDUnGroupeNeuf } from '../tirage';
 
 const GOBELIN = personnageDuProfil('gobelin');
@@ -81,7 +81,6 @@ describe('ajouter', () => {
   it('un nom déjà numéroté compte à sa suite', () => {
     const r = ajouter(vide(), 'ennemi', nomme(GOBELIN, 'Garde 1'), 3).rencontre;
     expect(ids(r, 'ennemi').map((id) => pion(r, id).label)).toEqual(['Garde 1', 'Garde 2', 'Garde 3']);
-    expect(numerote('Garde', new Set(['Garde 1', 'Garde 3']))).toBe('Garde 2');
   });
 
   it('sans place pour tous, dit combien ont tenu', () => {
@@ -173,9 +172,8 @@ describe('tirer une bande', () => {
   });
 
   it('à nouveau : les intacts partent, le pion déplacé, passé en face ou ajouté par le MJ reste', () => {
-    const large = tirer(allies, { ...ordre, danger: 'mortelle', graine: 4 });
+    const large = Array.from({ length: 20 }, (_, graine) => tirer(allies, { ...ordre, danger: 'mortelle', graine })).find((t) => t.memoire.length > 2)!;
     const [deplace, passe, ...intacts] = large.memoire.map((m) => m.entite.id);
-    expect(intacts.length).toBeGreaterThan(0);
     let r = glisse(large.rencontre, deplace, caseLibre(large.rencontre));
     r = aLEditeur(r, viser(passe), { geste: 'membre', patch: { rencontre: r.combat, camp: 'allie' } });
     r = ajouter(r, 'ennemi', OTTO, 1).rencontre;

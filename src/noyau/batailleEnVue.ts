@@ -14,7 +14,8 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import {
-  armyMight, armyStartMight, battleSceneById, battleSceneEffectLabel, herosLibres, massBattleThreatPenalty, type MassBattleState,
+  armyMight, armyStartMight, battleSceneById, battleSceneEffectLabel, heroDuRassemblement, herosLibres, massBattleThreatPenalty, testDuPoste,
+  type ChocDUneArmee, type MassBattleState,
 } from './massBattleFlow';
 import { deDAleaDeBataille, MIGHT_MAX } from '../engine/massBattle';
 import { formatDice } from '../engine/dice';
@@ -27,8 +28,9 @@ import type { AxeDe } from './choixDesFenetres';
 import { refusDeLaValidationNommee } from './validationDeFenetre';
 import type { PlayerText } from '../i18n/playerText';
 
-/** Un geste de la bataille : son nom, le verbe qui le joue, pourquoi il ne se joue pas (`null` s'il se joue). */
-export interface GesteDeBataille { libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null }
+/** Un geste de la bataille : son nom, le verbe qui le joue, pourquoi il ne se joue pas (`null` s'il se joue) ; l'id du
+ *  `heros` qui le joue ; le `texte` de ce qu'il pose. */
+export interface GesteDeBataille { libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; heros?: string; texte?: string }
 
 type GesteDeLaFenetre =
   | { verbe: 'fenetreChoisir'; args: ['batailleDeMasse', AxeDe<'batailleDeMasse'>, unknown] }
@@ -42,21 +44,22 @@ function gesteDeBataille(s: Jeu & Partial<CatalogueDeLaPartie>, libelle: string,
   return { libelle, geste, refus };
 }
 
-/** Une armée : son camp, son nom, sa Puissance sur `max`, sa Puissance de départ, et le bonus de ses Tests de
- *  Puissance ce Round (`0` : aucun). */
-export interface ArmeeEnVue { camp: Equipe; nom: string; puissance: number; depart: number; max: number; bonus: number }
+/** Une armée : son camp, son nom, sa Puissance sur `max`, sa Puissance de départ, le bonus de ses Tests de
+ *  Puissance ce Round (`0` : aucun), et son Test spectaculaire du Round (`null` : à jouer). */
+export interface ArmeeEnVue { camp: Equipe; nom: string; puissance: number; depart: number; max: number; bonus: number; choc: ChocDUneArmee | null }
 
-/** Un PJ libre qu'une Scène peut poster : son nom, s'il y est posté, et le verbe qui l'y poste ou l'en retire. */
-export interface PosteEnVue { nom: PlayerText; poste: boolean; geste: GesteDuNoyau }
+/** Un PJ libre qu'une Scène peut poster : son id et son nom, s'il y est posté, le Test qu'il y ferait (`null` : aucun
+ *  qu'il puisse tenter), et le verbe qui l'y poste ou l'en retire. */
+export interface PosteEnVue { id: string; nom: PlayerText; poste: boolean; test: { test: string; cible: number } | null; geste: GesteDuNoyau }
 
-/** Une Scène de la situation : son nom, son effet chiffré et sa description, sa position quand elle se tient
+/** Une Scène de la situation : son nom, l'id de son dessin, son effet chiffré et sa description, sa position quand elle se tient
  *  (`null` sinon), les PJ libres qui s'y postent (`null` : un combat engage tout le groupe, ou la Scène ne se joue plus
  *  ce Round), et son engagement. */
-export interface SceneEnVue { id: string; libelle: string; effet: string; desc: string | null; resolue: boolean; position: string | null; postes: PosteEnVue[] | null; engager: GesteDeBataille }
+export interface SceneEnVue { id: string; libelle: string; icone: string; effet: string; desc: string | null; resolue: boolean; position: string | null; postes: PosteEnVue[] | null; engager: GesteDeBataille }
 
 /** La bataille ouverte : son Round (`null` une fois terminée), ses armées, son terrain, la pénalité de Menace
  *  (`0` : aucune), ses Scènes, son aléa (`null` : pas encore tiré) et les gestes qui le tirent, les gestes du Round,
- *  son issue (`null` tant qu'elle dure) et le camp qui l'emporte (`null` : aucun). */
+ *  son issue (`null` tant qu'elle dure), le camp qui l'emporte (`null` : aucun) et les Rounds qu'elle a duré. */
 export interface BatailleEnVue {
   round: string | null;
   armees: ArmeeEnVue[];
@@ -67,7 +70,7 @@ export interface BatailleEnVue {
   tirerAlea: GesteDeBataille | null;
   choisirAlea: GesteDeBataille[];
   gestes: GesteDeBataille[];
-  issue: { gagnant: Equipe | null; texte: string } | null;
+  issue: { gagnant: Equipe | null; texte: string; rounds: string } | null;
 }
 
 /** La position d'une Scène qui se tient : son Point de rupture, ou sa déroute. ADE II 8 l.161 */
@@ -85,11 +88,11 @@ function scenesDuRound(s: Jeu & Partial<CatalogueDeLaPartie>, mb: MassBattleStat
     const postes = mb.assignment[id] ?? [];
     const resolue = mb.resolvedScenes.includes(id);
     return {
-      id, libelle: sc.label, effet: battleSceneEffectLabel(sc), desc: sc.desc ?? null, resolue,
+      id, libelle: sc.label, icone: sc.icon, effet: battleSceneEffectLabel(sc), desc: sc.desc ?? null, resolue,
       position: sc.sceneKind === 'hold' && sc.hold ? positionDe(mb, id, sc.hold.breakpoint) : null,
       postes: combat || resolue || mb.awaitingNext ? null : libres.map((h) => {
         const poste = postes.includes(h.id);
-        return { nom: garanti(nomEnVue(s, h.id), h.id, 'héros posté'), poste, geste: { verbe: 'fenetreChoisir', args: ['batailleDeMasse', poste ? 'retirerDuPoste' : 'ajouterAuPoste', id, h.id] } };
+        return { id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros posté'), poste, test: testDuPoste(mb, h, sc, cat), geste: { verbe: 'fenetreChoisir', args: ['batailleDeMasse', poste ? 'retirerDuPoste' : 'ajouterAuPoste', id, h.id] } };
       }),
       engager: gesteDeBataille(s, t(combat ? 'mbf.engagerLeCombat' : 'mbf.resoudre'), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'scene', id] }),
     };
@@ -104,7 +107,7 @@ export function batailleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): BatailleEn
   const enRound = mb.phase === 'round';
   const armee = (camp: Equipe, bonus: number): ArmeeEnVue => {
     const a = camp === 'allie' ? mb.allie : mb.ennemi;
-    return { camp, nom: a.label, puissance: armyMight(a), depart: armyStartMight(a), max: MIGHT_MAX, bonus };
+    return { camp, nom: a.label, puissance: armyMight(a), depart: armyStartMight(a), max: MIGHT_MAX, bonus, choc: mb.choc?.[camp] ?? null };
   };
   const deAlea = enRound && !mb.hazard && !mb.awaitingNext ? deDAleaDeBataille(cat) : undefined;
   const alea = mb.hazard === undefined ? undefined : garanti(entreeDe('massBattleHazards', mb.hazard, cat), mb.hazard, 'aléa de bataille');
@@ -116,10 +119,10 @@ export function batailleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): BatailleEn
     scenes: enRound ? scenesDuRound(s, mb, cat) : [],
     alea: alea ? { libelle: alea.label, texte: alea.desc } : null,
     tirerAlea: deAlea ? gesteDeBataille(s, t('mbf.tirerAlea', { die: formatDice(deAlea) }), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', null] }) : null,
-    choisirAlea: deAlea ? collectionDuCatalogue('massBattleHazards', cat).map((h) => gesteDeBataille(s, h.label, { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', h.id] })) : [],
+    choisirAlea: deAlea ? collectionDuCatalogue('massBattleHazards', cat).map((h) => ({ ...gesteDeBataille(s, h.label, { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', h.id] }), texte: h.desc })) : [],
     gestes: !enRound ? [] : mb.awaitingNext
       ? [
-          gesteDeBataille(s, t('mbf.rallyLabel'), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'rallier', true] }),
+          { ...gesteDeBataille(s, t('mbf.rallyLabel'), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'rallier', true] }), heros: heroDuRassemblement(mb, s.party)?.id },
           gesteDeBataille(s, t('mbf.roundSuivant'), { verbe: 'fenetreValider', args: ['batailleDeMasse'] }),
         ]
       : [gesteDeBataille(s, t('mbf.testSpectaculaire'), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'engager', true] })],
@@ -129,6 +132,7 @@ export function batailleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): BatailleEn
 
 /** L'issue de la bataille terminée : le camp qui l'emporte, ou aucun vainqueur. ADE II 8 l.124 */
 function issueDe(mb: MassBattleState): NonNullable<BatailleEnVue['issue']> {
-  if (mb.outcome === 'allie' || mb.outcome === 'ennemi') return { gagnant: mb.outcome, texte: t('mbf.issue', { armee: mb[mb.outcome].label }) };
-  return { gagnant: null, texte: t('mbf.issueNulle') };
+  const rounds = t('mbf.rounds', { n: mb.round });
+  if (mb.outcome === 'allie' || mb.outcome === 'ennemi') return { gagnant: mb.outcome, texte: t('mbf.issue', { armee: mb[mb.outcome].label }), rounds };
+  return { gagnant: null, texte: t('mbf.issueNulle'), rounds };
 }

@@ -138,8 +138,8 @@ export function judge(entry, lecteur = LECTEUR_DU_DISQUE) {
   for (const { ch, chapitre } of chapitres) {
     for (const hit of findCells(chapitre, texte)) cellules.push({ ch, chapitre, hit })
   }
-  // Un folio absent ne permet pas d’exclure la table concurrente. Seule la citation du nœud
-  // départage les candidats, jamais le chapitre ou la clé de l’adresse à démontrer.
+  // Un folio absent ne permet pas d’exclure la table concurrente. Seule la citation du nœud, ou
+  // de celui qui le porte, départage les candidats, jamais le chapitre ou la clé de l’adresse à démontrer.
   const page = entry.source.page
   const candidates = cellules.length > 1 && Number.isInteger(page) && cellules.every(({ hit }) => hit.folios.length)
     ? cellules.filter(({ hit }) => hit.folios.includes(page))

@@ -64,7 +64,7 @@ function page(stockage: Stockage) {
   const mener = (jusqua?: string) => {
     for (let n = 0; n < 40; n++) {
       if (jusqua && $(jusqua)) return;
-      const armee = $('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee, .vue .ecran-plein.lieu [data-zone="fenetre.gestes"] [data-jeu]');
+      const armee = $('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee, .vue .ecran-plein.lieu [data-zone="fenetre.gestes"] [data-jeu], .vue .ecran-plein.lieu [data-place$="/geste"] .plaque.armee[data-jeu]');
       if (!armee) return;
       cliquer(armee);
     }
@@ -333,7 +333,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
 
     p.geste('dormir');
-    expect(p.$('[data-zone="fenetre.gestes"]'), 'la fenêtre du repos').toBeTruthy();
+    expect(p.$('.vue .ecran-plein.lieu #dortoir'), 'la nuit s’ouvre').toBeTruthy();
     const refus = gesteDuRepos(p.gardee()).refus;
     expect(refus, 'le repos ouvert se refuse').not.toBeNull();
     expect(p.$('[data-geste="dormir"]'), 'la fenêtre remplace les commandes du camp').toBeNull();
@@ -349,7 +349,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
     const bourse = () => toBrass(totalDesBourses(p.gardee().party));
     const avant = bourse();
-    p.cliquer(p.$('[data-negoce^="vente/"]'));
+    p.cliquer(p.$('[data-commerce-choisi^="vente/"]'));
     p.cliquer(p.jouant((j) => 'type' in j && j.type === 'fenetreChoisir' && j.args[1] === 'ajouterALaVente')[0] ?? null);
     p.cliquer(p.$('.vue [data-element="bouton"][data-id="vendre"]'));
     expect(bourse(), 'la vente paie la bande').toBeGreaterThan(avant);
@@ -364,6 +364,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(adverses.filter((n) => groupe.has(n)), 'aucun adverse ne porte le nom d’un membre du groupe (#5717)').toEqual([]);
     const etat = p.gardee();
     const lignes = () => [...p.racine.querySelectorAll('[data-zone="journal.lignes"] [data-element="ligne"]')].map((l) => l.textContent ?? '');
+    expect(lignes().filter((l) => /^Combat (gagné|perdu|rompu) contre /.test(l)).length, 'le bilan de la bataille au journal de la page (MyEdO/game#7558)').toBe(1);
     const deja = lignes().length;
     p.geste('interlude');
     expect(p.gardee().interlude, 'l’interlude ouvert').not.toBeNull();
@@ -400,7 +401,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(revenus(p)).toBeUndefined();
     p.cliquer(p.$('.vue .ecran-plein.lieu [data-id^="repit/achats/"]'));
     expect(p.gardee().merchant).not.toBeNull();
-    expect(p.$('.vue [data-a="onglet"], .vue .ecran-plein.lieu, .vue [data-id="creation"]'), 'l’échoppe seule tient la main').toBeNull();
+    expect(p.$('.vue [data-a="onglet"], .vue [data-id^="repit/achats/"], .vue [data-id="creation"]'), 'l’échoppe seule tient la main').toBeNull();
     p.cliquer(p.jouant((j) => 'type' in j && j.type === 'fenetreFermer' && j.args[0] === 'marchand')[0] ?? null);
     p.cliquer(fin(p, 'Passer aux Activités'));
     expect(p.gardee().interlude?.phase).toBe('activities');
@@ -408,20 +409,21 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(toBrass(totalDesBourses(p.gardee().party)), 'des pièces hors de la banque').toBeGreaterThan(0);
     expect([interludeEnVue(p.gardee())?.gaspille, p.$('.vue .perte')], 'sans la règle `argent-a-gaspiller`, la clôture ne perd aucune bourse et le lieu ne l’annonce pas (MyEdO/game#7129)').toEqual([null, null]);
     const second = p.gardee().party[1]!.id;
-    p.cliquer(p.$(`.vue .carte[data-membre-du-lieu="repit/${second}"]`));
+    p.cliquer(p.$(`.vue .case-du-heros[data-membre-du-lieu="repit/${second}"]`));
     expect(revenus(p)).toBeUndefined();
     p.cliquer(p.$('.vue [data-service="banque"]'));
     expect(p.$(`.vue [data-id="depot/${second}"]`)).not.toBeNull();
-    p.cliquer(p.$(`.vue [data-id="fiche/${second}"]`));
+    p.cliquer(p.$(`.vue .case-du-heros[data-id="heros/${second}"]`));
     expect(p.$('.vue .ecran-plein.lieu')).toBeNull();
     p.cliquer(p.$('.vue [data-piece="fermer"]'));
     expect(p.$(`.vue [data-id="depot/${second}"]`)).not.toBeNull();
     p.cliquer(p.$(`.vue .habitant[data-membre-du-lieu="repit/${chef}"]`));
-    p.cliquer(p.$('.vue [data-service="activites"]'));
+    p.cliquer(p.$('.vue [data-service="port"]'));
+    const nomDesRevenus = revenus(p)!.querySelector('.nom-propre')!.textContent!;
     p.cliquer(revenus(p) ?? null);
     const reprise = page(stockage);
     expect(reprise.gardee().interlude?.perHero[chef]?.composition?.activite).toBe('revenus-5e');
-    expect(revenus(reprise)?.getAttribute('aria-pressed')).toBe('true');
+    expect(reprise.$('.vue .activite.prise .nom-propre')?.textContent, 'l’Activité prise, au lieu où elle se mène').toBe(nomDesRevenus);
     reprise.cliquer(fin(reprise, 'Clore l’interlude'));
     expect(reprise.gardee().interlude).toBeNull();
     expect(reprise.$('.vue .ecran-plein.lieu')).toBeNull();

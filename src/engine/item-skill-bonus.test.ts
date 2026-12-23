@@ -3,6 +3,11 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { itemFromTrappingById } from './items';
 import { testValue } from './skills';
+import { castingValue, incantationArcane } from './magic';
+import { skillDRBonus } from './ops';
+import { combattantDeTest } from './combattantDeTest.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, ItemInstance } from './types';
 
 const CHARS = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
@@ -14,8 +19,17 @@ describe('#51 — Bésicles : canal passive/skillMod gaté sur le port', () => {
   it('PORTÉE (equipped) : +20 à Perception via testValue', () => {
     expect(testValue(mk([besicles(true)]), { skill: { id: 'perception' } }) - testValue(mk(), { skill: { id: 'perception' } })).toBe(20);
   });
-  it('PORTÉE (equipped) : +20 au Test de lecture (Langue) via testValue', () => {
-    expect(testValue(mk([besicles(true)]), { skill: { id: 'langue' } }) - testValue(mk(), { skill: { id: 'langue' } })).toBe(20);
+  it('PORTÉE, 4e et 5e : aucun bonus à un Test de Langue, ni à l’Incantation (LDB 67 ; CRB 091 l.21)', () => {
+    const quatrieme = catalogueDuProcessus();
+    for (const cat of [quatrieme, catalogueDeTest({ ...livreDe(quatrieme), coeur: '5e' })]) {
+      const portees = { ...itemFromTrappingById('besicles', idsDeTest, undefined, undefined, cat)!, uid: 'b1', enc: 0, equipped: true };
+      const mage = (items: ItemInstance[]) => combattantDeTest({ items, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 } as never] });
+      const langue = { id: 'langue' as const, spec: 'magick' };
+      expect(testValue(mage([portees]), { skill: { id: 'langue' } }, undefined, cat)).toBe(testValue(mage([]), { skill: { id: 'langue' } }, undefined, cat));
+      expect(castingValue(mage([portees]), incantationArcane(), cat)).toBe(castingValue(mage([]), incantationArcane(), cat));
+      expect(skillDRBonus(mage([portees]), langue, undefined, cat)).toBe(0);
+      expect(skillDRBonus(mage([portees]), { id: 'perception' }, undefined, cat), 'la Perception 5e garde ses +2 DR').toBe(cat === quatrieme ? 0 : 2);
+    }
   });
   it('NON portée (equipped:false, ni tenue) : AUCUN bonus (gating RAW « tant que porté »)', () => {
     expect(testValue(mk([besicles(false)]), { skill: { id: 'perception' } })).toBe(30);

@@ -46,7 +46,6 @@ import {
   modeDesservi,
   placeById,
   otherEnd,
-  refusDAcces,
   routesConnues,
   type MapPlace,
   type MapRoute,
@@ -60,6 +59,7 @@ import { billetApresDepart, offreDePassage, type OffreDePassage } from './billet
 import {
   TravelMode, TRAVEL_DEFAULTS, distanceDeRoute, travelSpeed, transportCost, classeRetenue, forcedMarchTest, applyTravelFatigue,
   vehicleTravel, travelPlanCalc, type TravelPlanCalc,
+  partyWalkSpeed,
 } from '../engine/travel';
 import {
   type Allure, ALLURE_KMH_PER_M, mountProfileById, partyFullyMounted,
@@ -96,7 +96,7 @@ import {
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef, type TableStepRow } from './cascade';
-import { monoStep, displayStep, tableStep, pousseSi, testeurDOffice } from './rollSeam';
+import { monoStep, coutureStep, displayStep, tableStep, pousseSi, testeurDOffice } from './rollSeam';
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
 import { effectifDeLaCompagnie, effectifDesVoyageurs, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
@@ -130,6 +130,7 @@ import type { Get, Set } from './flowTypes';
 import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee } from './voyageCadence';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
+import { refusDAcces } from '../engine/flowCore';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -298,6 +299,9 @@ export function baseHoursPerDay(map: WorldMap | null): number {
   return map?.params?.hoursPerDay ?? TRAVEL_DEFAULTS.hoursPerDay;
 }
 
+/** La vitesse à pied (km/h) des `voyageurs` (`marcheursDe`, `partyWalkSpeed`). PUR. */
+export const vitesseAPied = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): number => partyWalkSpeed(marcheursDe(s, voyageurs));
+
 /** Vitesse terrestre (km/h) du groupe sur `route` : `travelSpeed` (LDB 51 l.193), multipliée hors-piste par le facteur de la
  *  carte (`offRoadSpeedFactor`, défaut maison `TRAVEL_DEFAULTS`). Sous la règle `voyage-etapes-duree`, sur une route qui
  *  fixe ses Étapes (`MapRoute.etapes`), un trajet aux Étapes `etapes` à `heures` de marche par jour va à la vitesse qui
@@ -305,9 +309,9 @@ export function baseHoursPerDay(map: WorldMap | null): number {
  *  Lustria 83 l.11 ; MyEdO/game#5702, MyEdO/game#7014 */
 function vitesseSurLaRoute(
   map: WorldMap | null, route: MapRoute, party: Combatant[], possessions: Possession[], mode: TravelMode, allure: Allure | undefined, cat: Catalogue,
-  etapes?: { nombre: number; heures: number },
+  etapes?: { nombre: number; heures: number }, aPied?: number,
 ): number {
-  const kmh = travelSpeed(party, possessions, mode, route.speed?.[mode], allure, cat);
+  const kmh = travelSpeed(party, possessions, mode, route.speed?.[mode] ?? (mode === 'pied' ? aPied : undefined), allure, cat);
   if (kmh > 0 && etapes && etapes.nombre > 0 && route.etapes !== undefined && regle('voyage-etapes-duree', cat)) {
     return route.km / (etapes.nombre * dureeEnJours({ semaines: regle('voyage-etapes-duree-semaines', cat) }, cat) * etapes.heures);
   }
@@ -455,9 +459,10 @@ function partsDuPassage(passagers: readonly Combatant[], mode: TravelMode, cat: 
  *  son jour, sans coque, sans billet ni marchandage, les vivants de son effectif pour passagers et pour payeurs sa
  *  cotisation (plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.18). Le passage se paie par passager, à sa part
  *  (`partsDuPassage`). Son plan : la route à sa vitesse (`travelPlanCalc`, `vitesseSurLaRoute`), aux Étapes de ses
- *  marcheurs (`etapesDuTrajet`) sous le voyage par Étapes. MyEdO/game#7014. SOURCE UNIQUE de `refusDuTrajet`, de `partirEnVoyage`, de l'estimation de la carte du monde (#3059)
+ *  marcheurs (`etapesDuTrajet`) sous le voyage par Étapes. MyEdO/game#7014. `aPied` : la vitesse à pied de ces
+ *  voyageurs (`vitesseAPied`), que l'appelant de plusieurs routes ne calcule qu'une fois (MyEdO/game#6761). SOURCE UNIQUE de `refusDuTrajet`, de `partirEnVoyage`, de l'estimation de la carte du monde (#3059)
  *  et du départ d'une compagnie au tour de campagne (`tourDeCampagne.ts`, MyEdO/game#5753, #5585, #5894). PUR. */
-export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): DevisDeTrajet {
+export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}, aPied?: number): DevisDeTrajet {
   const groupe = voyageurs === 'groupe';
   const marcheurs = marcheursDe(s, voyageurs);
   const prior = groupe ? hoursTravelledToday(s) : AUCUNE_MARCHE;
@@ -475,7 +480,7 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
   const coqueFluviale = groupe ? coqueDeDescente(s, route, mode, cat) : null;
   const etapes = regle('voyage-etapes', cat) ? etapesDuTrajet({ worldMap: map, possessions: s.possessions, catalogue: cat }, { routeId: route.id, km: route.km, mode }, marcheurs) : undefined;
   const kmh = coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
-    : vitesseSurLaRoute(map, route, marcheurs, s.possessions, mode, allure, cat, etapes === undefined ? undefined : { nombre: etapes, heures: hours });
+    : vitesseSurLaRoute(map, route, marcheurs, s.possessions, mode, allure, cat, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied);
   const premierJour = travelDayBudget(mode, hours, prior);
   const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
   const passagers = (groupe ? s.party : effectifDeLaCompagnie(s, voyageurs.compagnie)).filter((h) => !h.dead && !h.outOfRencontre);
@@ -498,13 +503,13 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
  *  (`modeDesservi`), la mer hors d'une route de mer ou l'inverse ; hors mer, un devis (`devisDeTrajet`) sans vitesse, un
  *  passage sans tarif, ou que la cotisation des voyageurs ne paie pas, montant nommé ; `null` : le trajet est admis. Lu par
  *  le départ du groupe (`refusDeDepart`) et par l'offre, l'ordre et la résolution du tour de campagne. PUR. */
-export function refusDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): RaisonDuRefus | null {
+export function refusDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}, aPied?: number): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   if (mode === 'monture' && !regle('voyage-allures', cat)) return { motif: 'modeNonDesservi' };
   if (mode === 'monture' && !partyFullyMounted(marcheursDe(s, voyageurs), s.possessions, cat)) return { motif: 'groupeNonMonte' };
   if (!modeDesservi(route, mode) || (mode === 'mer') !== !!route.sea) return { motif: 'modeNonDesservi' };
   if (mode === 'mer') return null;
-  const devis = devisDeTrajet(s, voyageurs, route, fromId, mode, opts);
+  const devis = devisDeTrajet(s, voyageurs, route, fromId, mode, opts, aPied);
   if (!devis.coqueFluviale && devis.kmh <= 0) return { motif: marcheursDe(s, voyageurs).length ? 'groupeTropCharge' : 'sansMembreDebout' };
   if (devis.passage && !devis.passage.offre) return { motif: 'passageSansTarif' };
   if (devis.passage?.cost && !devis.passage.abordable) return { motif: 'bourseInsuffisante', cout: devis.passage.cost };
@@ -947,14 +952,14 @@ function etapeDOrientation(get: Get, voyageurs: VoyageursDuTrajet): BuiltCascade
   const { catalogue, worldMap } = get();
   const { routeId } = garanti(trajetDEtape(get(), voyageurs), 'etapeOrientation', 'trajet en cours');
   return profilDeVoyageDeLaRoute(worldMap, routeId, catalogue).orientation
-    ? [displayStep({ id: 'etape-orientation', kind: 'etapeOrientation', icon: 'voyage/boussole', label: t('step.stageOrientation'), worldOwner: true, meta: metaDesVoyageurs(voyageurs) })]
+    ? [coutureStep({ id: 'etape-orientation', kind: 'etapeOrientation', icon: 'voyage/boussole', label: t('step.stageOrientation'), meta: metaDesVoyageurs(voyageurs) })]
     : [];
 }
 
 /** La fin de l'Étape de rang `index` du trajet des `voyageurs` (`etapeFinDEtape`), un jour qui finit à `kmFin` km : son
  *  applier insère les jets d'Exposition, puis l'ouverture de l'Étape suivante si le jour l'atteint. EDOC 08 l.90 */
 const etapeDeFinDEtape = (voyageurs: VoyageursDuTrajet, index: number, kmFin: number): BuiltCascadeStep =>
-  displayStep({ id: `stage-fin${suffixeDEtape(index)}`, kind: ETAPE_FIN_KIND, icon: 'repos/froid', label: t('step.stageFin'), worldOwner: true, meta: { etape: index, kmFin, ...metaDesVoyageurs(voyageurs) } });
+  coutureStep({ id: `stage-fin${suffixeDEtape(index)}`, kind: ETAPE_FIN_KIND, icon: 'repos/froid', label: t('step.stageFin'), meta: { etape: index, kmFin, ...metaDesVoyageurs(voyageurs) } });
 
 /**
  * La première Étape EDOC que le trajet des `voyageurs`, `kmFin` km parcourus, ouvre ou clôt (EDOC 08 l.9) : au départ, le

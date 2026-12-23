@@ -18,6 +18,7 @@ const SPELL = 'armure-aethyrique';
 
 function sorcier(): Combatant {
   const w = herosDeScenario(idsDeTest, 'sorcier');
+  w.spells = [SPELL];
   w.characteristics = { ...w.characteristics, intelligence: 55 };
   const sk = w.skills.find((s) => s.id === 'langue');
   if (sk) sk.advances = Math.max(sk.advances, 10);

@@ -45,7 +45,7 @@ const PSYS = [
     { resolution: 'etendu', pasDeGainDElan: true, passive: [{ op: 'incomingAttackMod', mode: 'melee', amount: 1, unite: 'avantage', vs: 'source' }] }),
   psy('terreur', { resolution: 'terreur', failCondition: { id: 'brise' }, failAmount: { base: 'indice', perDegreeOfFailure: 1 }, becomes: { id: 'peur' } },
     { resolution: 'terreur', failCondition: { id: 'brise' }, failAmount: { base: 'indice', perDegreeOfFailure: 1, apresLePremier: true }, becomes: { id: 'peur' } }),
-  psy('frenesie', { psychImmune: true, passive: [{ op: 'sbBonus', amount: 1 }] }, { psychImmune: true, combat: { meleeDamageBonus: true } }),
+  psy('frenesie', { psychImmune: true, passive: [{ op: 'sbBonus', amount: 1 }] }, { psychImmune: true, combat: { degatsEnPlus: [{ canal: 'melee', degats: 1 }] } }),
   psy('haine', { ...CIBLEE, immuneToFromTarget: ['peur'], attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, aucunTestSocialEnvers: true },
     { ...CIBLEE, immuneToFromTarget: ['peur'], enversLaCibleToujours: true, attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, aucunTestSocialEnvers: true }),
   psy('animosite', { ...CIBLEE, endedByOtherPsych: true, attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, containedSocialMod: -20 },
@@ -156,10 +156,11 @@ describe('Taille (CRB 115 l.234 ; lecture A45 de #6165)', () => {
 
 describe('Frenzy (CRB 041 l.31)', () => {
   const arme = { type: 'melee' } as Weapon;
+  const du = { charge: false, visee: false, avantage: false };
   it('+1 Dégât aux attaques de corps à corps, sans toucher au Bonus de Force ; au 4e, +1 Bonus de Force (LDB 21 l.33)', () => {
     const c = porteur({ psychState: [{ type: 'frenesie' }] });
-    expect([talentDamageBonus(c, arme, false, CRB), bonusPassifDeForce(c, CRB)]).toEqual([1, 0]);
-    expect([talentDamageBonus(c, arme, false, LDB), bonusPassifDeForce(c, LDB)]).toEqual([0, 1]);
+    expect([talentDamageBonus(c, arme, du, CRB), bonusPassifDeForce(c, CRB)]).toEqual([1, 0]);
+    expect([talentDamageBonus(c, arme, du, LDB), bonusPassifDeForce(c, LDB)]).toEqual([0, 1]);
   });
 });
 

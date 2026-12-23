@@ -12,6 +12,7 @@ import { enListe } from '../../src/lib/enListe';
 import { pluriel, t } from '../../src/i18n';
 import { makeRNG, newDraft, parseRefKey, recrueDeLaCarriere, refKey, humanizeRefus, type CreatorDraft } from '../../src/noyau';
 import { memeJsonCanonique } from '../../src/lib/jsonCanonique.mjs';
+import { numerote } from '../../src/lib/numerote';
 import { replier } from '../../src/lib/ordre.mjs';
 import type { Aide } from './aides';
 import {
@@ -175,7 +176,6 @@ import {
   type RencontreGardee,
 } from './mesPnj';
 import { gestesDesRencontres } from './gestesDesRencontres';
-import { numerote } from './rencontres';
 
 /** Les modes de création d'un PNJ, ses bases : chacune son libellé et sa glose. MyEdO/game#6541 */
 type Mode = 'profil' | 'carriere' | 'heros' | 'statbloc';

@@ -9,7 +9,7 @@ import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
 import type { Combatant, Weapon } from '../engine/types';
-import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
+import { draineCascade, poseSurDeNonTombe, jouerLaMaladresse } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { toursPerdusPosesSur } from './combatLog.testkit';
 
@@ -149,8 +149,7 @@ describe('#1765 — Tir rapide : la Maladresse du défenseur suspend la boucle, 
     expect(g().pendingDefense, 'E2 n’a pas encore sa fenêtre').toBeNull();
     expect(de('e2').loseNextAction, 'E2 n’a pas tiré').toBeFalsy();
     expect(g().battle!.turn, 'le Round attend la boucle').toBe(-1);
-    g().jetLancer('maladresse');
-    g().jetValider('maladresse');
+    jouerLaMaladresse(g);
     expect(g().pendingDefense?.attackerId, 'la boucle reprend sur E2').toBe('e2');
     expect(tirsDe('e2'), 'E2 tire UNE fois').toBe(1);
     g().jetLancer('defense');
@@ -184,8 +183,7 @@ describe('#1765 — Tir rapide : Maladresse d’arme Bâclé+Solide, la boucle r
     g().jetImposerLeResultat('defense', 99); // LDB 14 l.13
     g().jetValider('defense');
     expect(etape()?.kind, 'la Maladresse de E1 tient la main').toBe('jetDeMaladresse');
-    g().jetLancer('maladresse');
-    g().jetValider('maladresse');
+    jouerLaMaladresse(g);
     const solide = etape();
     expect(solide?.kind, 'le dé de Sauvegarde Solide tient la main').toBe('casseDArme');
     expect(g().pendingDefense, 'H2 n’a pas encore sa fenêtre').toBeNull();

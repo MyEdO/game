@@ -144,14 +144,14 @@ export function reposerLesRondsDuZoom(pile: Element, ronds: string): void {
 export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** Ce qu'un aperçu montre (`Apercu` des éléments de la vue) ; ou, à la place du texte, une `planche` que l'interface
- *  compose elle-même (HTML déjà échappé), sur bois sombre. */
-export interface Apercu extends ApercuDeLaVue { planche?: string }
+ *  compose elle-même (HTML déjà échappé), sur bois sombre ; ou un `corps` déjà composé (HTML déjà échappé), sur parchemin. */
+export interface Apercu extends ApercuDeLaVue { planche?: string; corps?: string }
 /** Les attributs qui font porter l'aperçu `a` (aucun sans lui), que `./survols` pose au survol. */
 export const apercuDe = (a: Apercu | undefined) => (a ? ` data-apercu="${esc(JSON.stringify(a))}"` : '');
 /** L'aperçu d'une chose, en HTML : son nom, ce qu'elle est, son `corps` (un emplacement, que l'interface remplit), sa
  *  `planche` sur bois sombre, son pied ; `vers` : le bord dont la pointe montre ce qu'il qualifie ; `attrs`,
  *  ceux de sa racine. Ses textes sont du HTML (`esc` d'un texte brut). `./survols` le pose au survol. */
-export const apercu = ({ nom: nomme, nature = '', corps = '', planche = '', pied = '' }: Omit<Apercu, 'texte' | 'faits'> & { corps?: string }, { vers = 'gauche' as 'gauche' | 'droite' | 'haut' | 'bas', attrs = '' } = {}): string =>
+export const apercu = ({ nom: nomme, nature = '', corps = '', planche = '', pied = '' }: Omit<Apercu, 'texte' | 'faits'>, { vers = 'gauche' as 'gauche' | 'droite' | 'haut' | 'bas', attrs = '' } = {}): string =>
   `<div class="apercu ${planche ? 'bois' : 'parchemin'} vers-${vers}"${attrs ? ` ${attrs}` : ''} data-primitive="apercu"><div class="tete">${nom({ texte: nomme, taille: 'grand' })}${nature ? sousTitre({ texte: nature }) : ''}</div>${corps}${planche ? `<div class="planche-apercu">${planche}</div>` : ''}${pied ? `<div class="pied glose avertissement">${pied}</div>` : ''}</div>`;
 
 /** La bulle sur parchemin : la raison d'un refus, ou le détail de ce qu'elle qualifie (HTML) ; `attrs`, ceux de sa racine.

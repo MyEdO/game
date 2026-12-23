@@ -1,0 +1,25 @@
+*Pages PDF 133-134*
+
+### <span id="page-132-0" data-folio="133"></span>**The Ancestor Gods**
+
+The most revered and important of the Ancestor Gods are Grungni, Valaya, and Grimnir, founders of Dwarf civilisation and most of its traditions.
+
+Grungni is the first of the Ancestor Gods to rise and the principal deity of the Dwarf pantheon. He taught the Dwarfs many of the skills for which they are famous: brewing, mining, metalwork, stonework, and weaponcraft. According to Dwarf lore, Grungni crafted some of the most powerful Dwarf artefacts. He also established Dwarf Law. Grungni was the one who foresaw the coming of Chaos and led the Dwarfs into the safety of the earth. When the time was right, Grungni brought forth the Dwarf armies from their underground sanctuaries to battle the forces of Chaos.
+
+Valaya was the second Ancestor God to arise. She is the Ancestor God of the hearth and hold, whose domains include healing, sustenance, protection and strong dwellings. Valaya established much of Dwarf culture, and developed the runic script. As protector of the Dwarfs, Valaya devised a special rune to protect the Dwarfs in their underground refuge from the fell power of Chaos. While Dwarfs making war beyond the hold might raise their hammers to Grungni, those defending hearth and hold roar warcries to Valaya as they seek to protect their home.
+
+Brother to Grungni, Grimnir is the Ancestor God of warfare and warriors. Grimnir protected the Dwarfs from threats like Giants, Dragons, and Trolls during the time when the Dwarfs began to spread northwards along the World's Edge Mountains. He also slaughtered great numbers of Chaos invaders with two mighty axes forged by Grungni. When Grimnir decided to find the ruptured Warpgate and close it, he created the ritual that Slayers follow today.
+
+<span id="page-133-0" data-folio="134"></span>The Ancestor God shaved his hair except for a crest he dyed orange and spiked with animal fat. Grimnir then tattooed his entire body with elaborate patterns and included his personal rune before departing without ceremony. Today, dishonoured Dwarfs entering the Slayer cult follow the Ancestor God's final ritual.
+
+The last Ancestor God to rise was Gazul, brother to the Grungni, Valaya, and Grimnir. Protector of the Dead, Gazul established the Dwarf tradition of venerating their ancestors, whether living or dead. Embracing his role, Gazul left no descendants and established the ritual of burial which assisted the departed's spirit transition to the spirit world. Whilst Gazul may be considered alongside Grungni, Valaya, and Grimnir in terms of his age, he is not held in the hearts and minds of Dwarfs to the same degree of fondness. For all the importance of his role in managing the realm of the Dwarf dead he is considered somehow lesser to the main three Ancestor Gods.
+
+The Shaper of Ore, Smednir was the first of the second generation of Ancestor Gods and son of Grungni and Valaya. Learning from his father, Smednir took the art of metalcraft, jewelcraft, and refining ore to new heights. Smednir elevated Dwarf craftsmanship.
+
+Thungni is the younger son of Grungni and Valaya. He is the Ancestor God of Runic Magic and Runesmithing. According to Dwarf legend, Thungni ventured deep into the earth before the Dwarf 's spread from the south of the World's Edge Mountains and spent considerable time in a place he called *Ankor Bryn* ('Glittering Realm'). When he returned, Thungni brought the secrets of Runic Magic to the Dwarfs. Legends further tell of Thungni learning craftsmanship and metalworking from his brother, Smednir. Together, the two brothers crafted most of the great runic weapons of the Dwarf Ancestor Gods and the future legendary Dwarf kings. In time, Thungni learned that only he and his future descendants had the gift to inscribe Runic Magic.
+
+The first Dwarf engineer, Morgrim was the last of the second generation of Ancestor Gods, the son of Grimnir. He developed the techniques of crafting engines of war and other non-military devices. During the Coming of Chaos, Morgrim's creations gave the Dwarfs an edge in fighting the vast Chaos armies. He later joined Grimnir's journey to the north, but was turned back by his father before Grimnir entered the Chaos Wastes.
+
+With the closing of the Warpgate and the creation of the Vortex, the three-millennia-long Time of the Ancestor Gods was over. Grungni and Valaya were the first to descend into the deep earth where they found their way to the Hall of Ancestors with Gazul's help and joined the spirits of the Dwarfs who departed before them. Smednir, Thungni, and Morgrim soon made their own journey to the deep in the company of Gazul.
+
+Before his final departure, Gazul travelled to each Dwarf hold to train a priesthood dedicated to each of the Ancestor Gods, including himself. Their task was to ensure that Dwarfs remained true to the traditions laid down by the Ancestor Gods and to one another. Once his task, Gazul himself journeyed to the deep so he too could join his brethren in the Hall of Ancestors.

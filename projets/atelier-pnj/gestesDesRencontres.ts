@@ -4,6 +4,7 @@
  *  tirages et le dialogue. MyEdO/game#7507, MyEdO/game#6553 */
 import type { BilanDeLaRencontre, EncadreDAtelier, ListeDAtelier, SaisieDAtelier } from '../../hotes/pions/pageDAtelier';
 import { enListe } from '../../src/lib/enListe';
+import { numerote } from '../../src/lib/numerote';
 import { parseRefKey, refKey } from '../../src/noyau';
 import {
   libelleDe, mesurerLaRencontre, ouvrirLaRencontre, personnageDuProfil, survivantsDeLaRencontre, texteDeLEtat, valeurDuPersonnage,
@@ -12,7 +13,7 @@ import {
 import { arbre } from './listes';
 import { ecrireLeDocument, rencontreNeuve, type PnjGarde, type RencontreGardee } from './mesPnj';
 import {
-  ajouter, campDe, changerDeCamp, changerDeTerrain, DANGERS, intactsDuTirage, lireLaMesure, lireLaRencontre, membresDe, numerote,
+  ajouter, campDe, changerDeCamp, changerDeTerrain, DANGERS, intactsDuTirage, lireLaMesure, lireLaRencontre, membresDe,
   refusDuNom, reglerLeNombre, renommer, tirer, viseeDuTirage, type Danger, type MemoireDuTirage, type Resultat,
 } from './rencontres';
 import { milieuxATirer } from './tirage';

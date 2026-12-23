@@ -140,11 +140,11 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     expect(porteuses[0].difficultyFrom).toEqual({ gap: 'armyMight', roundTo: 10 });
   });
 
-  it('SERVICES DE LIEU — chaque offre de sorte ouvre l’écran de son établissement, ou ne se prend qu’à l’interlude ; le chantier naval ouvre celui du port (#369, #5476, Lustria 86 l.34-40)', () => {
+  it('SERVICES DE LIEU — chaque offre de sorte ouvre l’écran de son établissement, ne se prend qu’à l’interlude, ou sert le héros dont il est le bien ; le chantier naval ouvre celui du port (#369, #5476, Lustria 86 l.34-40)', () => {
     const ecrans = (s: (typeof lieuxServices)[number]) => (s.offres ?? []).flatMap((o) => (o.flow.kind === 'effet' && o.flow.effet.type === 'ouvrirLEtablissement' ? [`${o.id}:${o.flow.effet.ecran}`] : []));
     const dInterlude = (s: (typeof lieuxServices)[number]) => (s.offres ?? []).filter((o) => o.when !== undefined && exigeLInterlude(o.when)).length;
     expect(ecrans(lieuxServices.find((s) => s.id === 'chantier')!)).toEqual(['entrer:port']);
-    expect(lieuxServices.filter((s) => (s.offres ?? []).length > ecrans(s).length + dInterlude(s)).map((s) => s.id), 'une offre de sorte ouvre son écran ou attend l’interlude').toEqual([]);
+    expect(lieuxServices.filter((s) => !s.bienDeHeros && (s.offres ?? []).length > ecrans(s).length + dInterlude(s)).map((s) => s.id), 'une offre de sorte ouvre son écran, attend l’interlude ou sert le tenant').toEqual([]);
   });
 
   it('toute entrée du catalogue lieux-services.json porte une icône (source unique des icônes de service)', () => {

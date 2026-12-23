@@ -3,6 +3,7 @@
  *  sa scène : chaque geste rend une rencontre neuve, écrite par la session d'édition de sa scène
  *  (`editionDeLaRencontre`). MyEdO/game#7507, MyEdO/game#6553 */
 import { jsonCanonique } from '../../src/lib/jsonCanonique.mjs';
+import { numerote } from '../../src/lib/numerote';
 import { editer, findTierEntry, makeRNG } from '../../src/noyau';
 import {
   auNomFixe,
@@ -40,12 +41,6 @@ export function membresDe({ scene, combat }: RencontreGardee): Enrole[] {
   });
 }
 
-/** Le premier `<base> <n>` que `noms` ne porte pas, `n` compté depuis 1. MyEdO/game#5817 */
-export function numerote(base: string, noms: ReadonlySet<string>): string {
-  let n = 1;
-  while (noms.has(`${base} ${n}`)) n += 1;
-  return `${base} ${n}`;
-}
 /** Le nom `nom` sans le numéro que `numerote` lui donne. */
 const sansNumero = (nom: string): string => nom.replace(/ \d+$/, '');
 
@@ -100,7 +95,7 @@ function exemplaires(scene: Scene, ent: SceneEntity, fois: number): APoser[] {
   const base = sansNumero(label);
   const noms = new Set(scene.entities.flatMap((e) => (e.label ? [e.label] : [])));
   return Array.from({ length: fois }, () => {
-    const nom = noms.has(label) ? numerote(base, new Set([...noms, `${base} 1`])) : label;
+    const nom = noms.has(label) ? numerote(base, noms, 2) : label;
     noms.add(nom);
     return { entite: nomme(ent, nom), fois: 1 };
   });

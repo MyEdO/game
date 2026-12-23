@@ -11,7 +11,12 @@
 import { existsSync } from 'node:fs'
 import { arbrePrincipal, depotDe } from '../guards/lib/gitPorte.mjs'
 import { listerArbre, listerDossier } from '../guards/lib/lister.mjs'
-import { dirname, join, resolve } from 'node:path'
+import {
+  dirname,
+  join,
+  posix,
+  resolve,
+} from 'node:path'
 import { fileURLToPath } from 'node:url'
 import chapitresData from './chapitres.json' with { type: 'json' }
 import domainesData from './domaines.json' with { type: 'json' }
@@ -469,7 +474,7 @@ export function chapterFile(abbr, nn, range, lecteur = LECTEUR_DU_DISQUE) {
   if (!livre) return null
   const lu = texteDuChapitre(abbr, nn, lecteur)
   if (!lu) return null
-  const path = join(livre.dir, lu.fichier)
+  const path = posix.join(livre.dir, lu.fichier)
   const res = { path, file: lu.fichier, dir: livre.dir }
   if (!range) return res
   const lines = lu.texte.split('\n')

@@ -1,10 +1,43 @@
 # Dwarf Player's Guide - Index
 
-- [1. The Dwarf Kingdoms](<01 - 1. The Dwarf Kingdoms.md>) — p. 6-25
-- [2. Children of Grungni](<02 - 2. Children of Grungni.md>) — p. 26-37
-- [3. Careers](<03 - 3. Careers.md>) — p. 38-86
-- [4. Steel and Fire](<04 - 4. Steel and Fire.md>) — p. 87-120
-- [5. Runesmithing](<05 - 5. Runesmithing.md>) — p. 121-132
-- [6. Honoured Ancestors](<06 - 6. Honoured Ancestors.md>) — p. 133-142
-- [Index](<07 - Index.md>) — p. 143
-- [Front Matter](<08 - Front Matter.md>) — p. 144
+- [01 - Cover](<01 - Cover.md>) (p.1-5)
+- [02 - 1. The Dwarf Kingdoms](<02 - 1. The Dwarf Kingdoms.md>) (p.6-7)
+- [03 - Tarnished Glory- a History of the Dwarfs](<03 - Tarnished Glory- a History of the Dwarfs.md>) (p.8-17)
+- [04 - Adventuring in the Dwarf Realms](<04 - Adventuring in the Dwarf Realms.md>) (p.18-21)
+- [05 - Karaz Ankor Today](<05 - Karaz Ankor Today.md>) (p.22-25)
+- [06 - 2. Children of Grungni](<06 - 2. Children of Grungni.md>) (p.26)
+- [07 - Cultural Values](<07 - Cultural Values.md>) (p.26-28)
+- [08 - Beards and Hair](<08 - Beards and Hair.md>) (p.29)
+- [09 - Social Structure](<09 - Social Structure.md>) (p.29-30)
+- [10 - Stages of Life](<10 - Stages of Life.md>) (p.31-32)
+- [11 - Death and Burial](<11 - Death and Burial.md>) (p.32)
+- [12 - Importance of Grudges and Reckonings](<12 - Importance of Grudges and Reckonings.md>) (p.32)
+- [13 - Book of Grudges](<13 - Book of Grudges.md>) (p.33-34)
+- [14 - Book of Remembrance](<14 - Book of Remembrance.md>) (p.34-35)
+- [15 - Staples of the Dwarf Diet](<15 - Staples of the Dwarf Diet.md>) (p.35-37)
+- [16 - 3. Careers](<16 - 3. Careers.md>) (p.38)
+- [17 - Character Creation](<17 - Character Creation.md>) (p.38-42)
+- [18 - Dwarf Language](<18 - Dwarf Language.md>) (p.43-47)
+- [19 - Dwarf origins](<19 - Dwarf origins.md>) (p.48-53)
+- [20 - Careers](<20 - Careers.md>) (p.54-79)
+- [21 - New Skills and Talents](<21 - New Skills and Talents.md>) (p.80-83)
+- [22 - Grudges](<22 - Grudges.md>) (p.84-86)
+- [23 - 4. Steel and Fire](<23 - 4. Steel and Fire.md>) (p.87-91)
+- [24 - New Weapon Qualities and Flaws](<24 - New Weapon Qualities and Flaws.md>) (p.92)
+- [25 - Personal Wargear](<25 - Personal Wargear.md>) (p.92-96)
+- [26 - Ancestral Heirlooms](<26 - Ancestral Heirlooms.md>) (p.96-97)
+- [27 - Dwarf Artillery](<27 - Dwarf Artillery.md>) (p.98-104)
+- [28 - Steamcraft](<28 - Steamcraft.md>) (p.104-107)
+- [29 - Skycraft](<29 - Skycraft.md>) (p.107-110)
+- [30 - Watercraft](<30 - Watercraft.md>) (p.111-116)
+- [31 - Runic Weapons of Renown](<31 - Runic Weapons of Renown.md>) (p.117-120)
+- [32 - 5. Runesmithing](<32 - 5. Runesmithing.md>) (p.121-124)
+- [33 - Crafting Runes](<33 - Crafting Runes.md>) (p.125-126)
+- [34 - List of Runes](<34 - List of Runes.md>) (p.127-132)
+- [35 - 6. Honoured Ancestors](<35 - 6. Honoured Ancestors.md>) (p.133)
+- [36 - The Ancestor Gods](<36 - The Ancestor Gods.md>) (p.133-134)
+- [37 - The Priesthood](<37 - The Priesthood.md>) (p.134-135)
+- [38 - Travelling Priests](<38 - Travelling Priests.md>) (p.135)
+- [39 - Temples and Shrines](<39 - Temples and Shrines.md>) (p.136-141)
+- [40 - Ancestor Veneration](<40 - Ancestor Veneration.md>) (p.142)
+- [41 - Index](<41 - Index.md>) (p.143-144)

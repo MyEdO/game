@@ -127,7 +127,7 @@ describe('l’écran de la carte du monde des pions (#5858)', () => {
 /** Le monde de fixture et le port hors du plan, en deux sorties : `port` au bout de la piste depuis le gué, `port/mer` au
  *  bout de la route de mer depuis le fort, tracée en trois sommets ; une compagnie marche vers chacune. MyEdO/game#7300 */
 const MONDE_A_SORTIES = (() => {
-  const sortie = (id: string, x: number) => ({ id, nom: 'Le Port', x, y: 0.5, ici: false, etiquette: null, apparition: null, tenant: null, etablissements: [], sortie: { dx: 1, dy: 0, lieu: lieuDeTest('port') } });
+  const sortie = (id: string, x: number) => ({ id, nom: 'Le Port', x, y: 0.5, ici: false, etiquette: null, apparition: null, tenant: null, etablissements: [], icone: null, sortie: { dx: 1, dy: 0, lieu: lieuDeTest('port') } });
   return {
     ...MONDE, lieux: [...MONDE.lieux, sortie('port', 1), sortie('port/mer', 0.95)],
     routes: [...MONDE.routes,

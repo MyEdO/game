@@ -23,6 +23,7 @@ import { seedBattleRng } from './battleRng';
 import { bonus } from '../engine/characteristics';
 import type { Combatant, Weapon } from '../engine/types';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
+import { applyOups } from './combatFlow';
 import { fixtureText } from '../i18n/fixtureText';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -241,15 +242,17 @@ describe('#1050 — Résistance (Menace) d’une étape de cascade : routée sur
 });
 
 describe('#3327 — Maladresse et dé d’étape : leurs verbes de jet se jouent au siège de la fenêtre de l’étape', () => {
-  it('jetLancer@maladresse sans rangée puis jetValider@maladresse : la Maladresse d’un ennemi se tire et s’applique au siège de sa fenêtre, jamais chez un invité', () => {
-    const { e1 } = setup();
-    banc.setState({ pendingCascade: cascadeDeTest([{ id: 'f0', kind: 'testDeclenche', actorId: 'e1', jet: 'maladresse', maladresse: { weapon: e1.weapons[0], tableau: 'oups', result: null } }]) });
-    expect(applyIntent(1, 'jetLancer', ['maladresse']), 'un invité tirait la Maladresse de l’ennemi').toBe('refusee');
-    expect(banc.getState().pendingCascade!.participants[0].maladresse!.result).toBeNull();
-    expect(applyIntent(0, 'jetLancer', ['maladresse'])).toBe('appliquee');
-    expect(banc.getState().pendingCascade!.participants[0].maladresse!.result, 'la rangée d’une étape sans acteur propre se lance sans possession de siège').toBeTruthy();
-    expect(applyIntent(1, 'jetValider', ['maladresse'])).toBe('refusee');
-    expect(applyIntent(0, 'jetValider', ['maladresse'])).toBe('appliquee');
+  it('la Maladresse d’un ennemi que le siège du MJ tient se tire et s’applique à ce siège, jamais chez un invité', () => {
+    const { e1 } = setup({ gmSeat: 0 });
+    applyOups(banc.getState, banc.setState, e1, e1.weapons[0], 'oups');
+    const st = () => banc.getState().pendingCascade!.participants[0];
+    expect(st().table, 'le siège du MJ tient ce dé').toEqual({ tableId: 'oups' });
+    expect(applyIntent(1, 'jetLancer', ['cascadeTirage']), 'un invité tirait la Maladresse de l’ennemi').toBe('refusee');
+    expect(st().table!.result).toBeUndefined();
+    expect(applyIntent(0, 'jetLancer', ['cascadeTirage'])).toBe('appliquee');
+    expect(st().table!.result).toBeTruthy();
+    expect(applyIntent(1, 'jetValider', ['cascade'])).toBe('refusee');
+    expect(applyIntent(0, 'jetValider', ['cascade'])).toBe('appliquee');
     expect(banc.getState().pendingCascade, 'la Maladresse appliquée clôt l’étape').toBeNull();
     expect(banc.getState().battle!.log[0].entree, 'les Oups ! tirés sont écrits au journal de combat').toMatchObject({ sorte: 'donnee', cible: { category: 'oups' }, detail: { nature: 'maladresse' } });
   });

@@ -1,10 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { artilleryMisfireDie } from '../data/schemas/catalogue/artilleryMisfire';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { deDeTirageDe } from '../data/schemas/rangees';
-import { RIVER_CRIT_SET } from '../data/shipCriticals';
 import { sousLeDe } from '../data/deDeLaTable.testkit';
-import { rollShipCritical } from '../engine/shipCritical';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { TABLES } from './critiqueDeNavire';
 import { catalogueDuBanc } from './banc.testkit';
 
 const base = catalogueDuBanc();
@@ -18,16 +18,13 @@ describe('dés authorés des tables — câblage aux lecteurs', () => {
   it('la Salve expose le dé authoré à sa porte', () => {
     expect(artilleryMisfireDie(base)).toEqual(deDeTirageDe(salve));
   });
+  /** Le dé de la table des Critiques des avirons du jeu `jeu` ; `undefined` : aucune table à tirer. */
+  const deDesAvirons = (jeu: string) =>
+    TABLES.famillesTirables.map((famille) => famille(catalogueDuProcessus()).get(`critique-de-navire-${jeu}-avirons`)?.die).find((die) => die);
   it('le critique de navire tire le dé authoré', () => {
-    sousLeDe('shipCriticalsAvirons', { n: 1, sides: 6 }, () => {
-      const int = vi.fn(() => 3);
-      rollShipCritical('avirons', { int });
-      expect(int).toHaveBeenCalledExactlyOnceWith(1, 6);
-    });
+    sousLeDe('shipCriticalsAvirons', { n: 1, sides: 6 }, () => expect(deDesAvirons('ship-criticals')).toEqual({ n: 1, sides: 6 }));
   });
-  it('le critique fluvial certain ne consomme aucun tirage', () => {
-    const int = vi.fn(() => 3);
-    expect(rollShipCritical('avirons', { int }, undefined, RIVER_CRIT_SET).critique.rangee.id).toBe('rames-fluvial');
-    expect(int).not.toHaveBeenCalled();
+  it('le critique fluvial certain n’a aucune table à tirer (MSRC 07 l.72-94)', () => {
+    expect(deDesAvirons('river-criticals')).toBeUndefined();
   });
 });

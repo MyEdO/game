@@ -4,7 +4,8 @@
 .onglets .ruban{position:static;transform:none}
 .onglets .plaque{flex:none}
 .onglets em{font-style:normal;font-size:.8em}
-/* l'onglet à sa place (`onglets`, `place`) : la largeur de la place, actif ou non */
+/* l'onglet à sa place (`onglets`, `place`) : depuis le coin du fond du cadre, la largeur de la place, actif ou non */
+.onglets:has(>[data-place]){left:9px;top:9px}
 .onglets .place{display:flex;align-items:center}
 .onglets .place>:is(.ruban,.plaque){width:100%;text-align:center}
 .onglets .place>.ruban{padding-left:12px;padding-right:12px}
