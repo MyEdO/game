@@ -152,7 +152,7 @@ const PURSUIT_CHOICE_KIND = 'choixDePoursuite';
 const DE_DU_TERRAIN = 'terrainDePoursuite';
 
 /** La DISTANCE en cours, telle que les TITRES DE MANCHE la précisent (`SequenceRound.title`). */
-const distanceDite = (p: PursuitPayload): PlayerText => t('pursuit.titreDistance', { distance: p.distance, evasion: p.escapeAt });
+const distanceDite = (p: PursuitPayload): PlayerText => t('pursuit.titreDistance', { distance: Math.max(0, p.distance), evasion: p.escapeAt });
 
 /** La poursuite EN COURS (charge utile de la séquence), ou `null` — lecture partagée avec l'UI. */
 export function pursuitOf(s: Jeu): PursuitPayload | null {

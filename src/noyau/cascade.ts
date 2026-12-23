@@ -62,6 +62,7 @@ import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
 import type { StakeRef } from '../data';
 import type { BuiltCascadeStep } from './stepBrand';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { malusDeLaLigne, sujetDeLaVoie } from './ligneDeJet';
 import {
   avecLaCibleDe,
@@ -83,7 +84,9 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { hoteOrphelin, hoteEnAttente, PENDING_BY_JET, slotHote } from './slotsDeJet';
 import { modaleActive } from './modalArbiter';
 import { recapDe, type RecapLine } from './recapLine';
-import { porteurParId } from './monde/combatants';
+import { inBattleId, porteurParId } from './monde/combatants';
+import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
+import { touchActors } from './combatOrParty';
 import { pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import {
   jeterLeDe,
@@ -94,7 +97,6 @@ import {
   lireLeSeuil,
   issueAgregee,
   evaluateTest,
-  evaluerLeDeChoisi,
   combinerLesTests,
   bestForcedRoll,
   resolveOpposed,
@@ -669,50 +671,49 @@ const malusNomme = (l: Parameters<typeof malusDeLaLigne>[0]): Pick<JetDeTest, 'm
   return malus ? { malus } : {};
 };
 
-/** Le jet de Test d'une étape (#4848) : son porteur (`null` pour une étape du MONDE), ce qu'elle teste, ses malus nommés et
- *  l'Avantage que son geste dépense (`meta.avantage`). */
+/** Le cadre que range une étape ou une rangée, pour son jet. LDB 10 l.19 */
+const cadreRange = (p: Pick<RollParticipant, 'cadreDuTest'>): Pick<JetDeTest, 'cadre'> => (p.cadreDuTest ? { cadre: p.cadreDuTest } : {});
+
+/** Le jet de Test d'une étape (#4848) : son porteur (`null` pour une étape du MONDE), ce qu'elle teste, son cadre, ses malus
+ *  nommés et l'Avantage que son geste dépense (`meta.avantage`). */
 export function jetDeLEtape(st: CascadeTestStep): JetDeTest {
   const elanEngage = st.meta?.avantage;
-  return { porteur: st.actorId ?? null, teste: st.teste, ...contexteDuJet(st), ...malusNomme(st), ...(typeof elanEngage === 'number' && elanEngage ? { elanEngage } : {}) };
+  return {
+    porteur: st.actorId ?? null, teste: st.teste, ...cadreRange(st), ...contexteDuJet(st), ...malusNomme(st),
+    ...(typeof elanEngage === 'number' && elanEngage ? { elanEngage } : {}),
+  };
 }
 
-/** Le jet de Test d'une rangée de bande (#4848) : son porteur (`null` pour le MONDE) et ce qu'elle teste. */
+/** Le jet de Test d'une rangée de bande (#4848) : son porteur (`null` pour le MONDE), ce qu'elle teste et son cadre. */
 export function jetDeLaRangee(p: BatchParticipant): JetDeTest {
-  return { porteur: p.id === WORLD_STEP_OWNER ? null : p.id, teste: p.teste, ...contexteDuJet(p), ...malusNomme(p) };
+  return { porteur: p.id === WORLD_STEP_OWNER ? null : p.id, teste: p.teste, ...cadreRange(p), ...contexteDuJet(p), ...malusNomme(p) };
 }
 
-/** Le jet de la seconde lecture `second` d'un Test combiné dont `jet` est la première. LDB 12 l.206 */
-const jetDuSecond = (jet: Omit<JetDeTest, 'teste'>, second: CascadeSecondRead): JetDeTest =>
-  ({ porteur: jet.porteur, ...contexteDuJet(jet), teste: second.teste, ...malusNomme(second) });
+/** Le jet de la seconde lecture `second` du Test combiné de `jet`, au même cadre. LDB 12 l.206 */
+const jetDuSecond = ({ malus: _malus, ...jet }: JetDeTest, second: CascadeSecondRead): JetDeTest => ({ ...jet, teste: second.teste, ...malusNomme(second) });
 
 /** Le dé `roll` jeté pour `jet`, celui d'une étape ou d'une rangée `p` : un Test combiné (`second`) jette sa seconde
- *  lecture sur le même dé (`jeterLeCombine`), chacune observée. `sl` : la réussite forcée à ce DR (Résilience,
- *  Résistance ; `forcedTR`), que la seconde lecture suit à son propre DR. LDB 12 l.206 ;
- *  LDB 17 l.68 */
-export function jeterLEtape(jet: JetDeTest, p: CibleMesuree & { second?: CascadeSecondRead }, roll: number, sl?: number, cat: Catalogue = catalogueDuProcessus()): TestResult {
+ *  lecture sur le même dé (`jeterLeCombine`), chacune observée. `force` : la réussite forcée (Résilience, Résistance ;
+ *  `forcedTR`), que la seconde lecture suit à son propre DR. LDB 12 l.206 ; LDB 17 l.68 */
+export function jeterLEtape(
+  jet: JetDeTest, p: CibleMesuree & { second?: CascadeSecondRead }, roll: number, force?: { plancher: number } | { impose: number },
+  cat: Catalogue = catalogueDuProcessus(),
+): TestResult {
   const cible = cibleDe(p);
-  if (sl != null) return avecLaSeconde(jet, p, forcedTR(jet, roll, cible, sl, undefined, undefined, cat), (j, r, c) => forcedTR(j, r, c, evaluerLeDeChoisi(j, r, c, undefined, undefined, cat).sl, undefined, undefined, cat));
+  if (force) return avecLaSeconde(jet, p, forcedTR(jet, roll, cible, force, undefined, undefined, cat), (j, r, c) => forcedTR(j, r, c, { plancher: 0 }, undefined, undefined, cat));
   return p.second ? jeterLeCombine(jet, jetDuSecond(jet, p.second), roll, cible, cibleDe(p.second), undefined, cat) : jeterLeDe(jet, roll, cible, undefined, undefined, cat);
 }
 
 /** Le jet `t` d'une étape ou d'une rangée `p`, sa seconde lecture jugée par `lire` sur le même dé quand elle en déclare
  *  une. LDB 12 l.206 */
-export function avecLaSeconde(jet: Omit<JetDeTest, 'teste'>, p: { second?: CascadeSecondRead }, t: TestResult, lire: (jet: JetDeTest, roll: number, cible: Cible) => TestResult): TestResult {
+export function avecLaSeconde(jet: JetDeTest, p: { second?: CascadeSecondRead }, t: TestResult, lire: (jet: JetDeTest, roll: number, cible: Cible) => TestResult): TestResult {
   return p.second ? combinerLesTests(t, lire(jetDuSecond(jet, p.second), t.roll, cibleDe(p.second))) : t;
 }
 
-/** Le jet `t` de l'étape ou de la rangée `p`, inversé depuis le jet posé `avant`, sa seconde lecture relue sur le dé
- *  inversé contre la cible qu'elle avait mesurée, sans son DR de réussite (`avecLesDRDeReussite`). LDB 12 l.42, l.206 */
-export function avecLaSecondeInversee(t: TestResult, p: { second?: CascadeSecondRead }, avant: JetPose): TestResult {
-  const b = avant.secondeLecture;
-  return b ? combinerLesTests(t, evaluateTest(t.roll, cibleBrute(b.success ? bumpSL(b, -drCompte(b, p.second?.bonusSlOnSuccess ?? 0)) : b))) : t;
-}
-
-/** Le jet `t`, chaque lecture réussie augmentée du DR de réussite que `p` lui déclare. LDB 10 l.19 ; LDB 12 l.206 */
-export function avecLesDRDeReussite(p: Pick<RollParticipant, 'bonusSlOnSuccess'> & { second?: Pick<CascadeSecondRead, 'bonusSlOnSuccess'> }, t: TestResult): TestResult {
-  const lue = <T extends JetPose>(j: T, dr?: number): T => (j.success && dr ? bumpSL(j, drCompte(j, dr)) : j);
-  const a = lue(t, p.bonusSlOnSuccess);
-  return a.secondeLecture ? { ...a, secondeLecture: lue(a.secondeLecture, p.second?.bonusSlOnSuccess) } : a;
+/** Le jet `t`, inversé depuis le jet posé `avant`, sa seconde lecture relue sur le dé inversé contre la cible qu'elle avait
+ *  mesurée. LDB 12 l.42, l.206 */
+export function avecLaSecondeInversee(t: TestResult, avant: JetPose): TestResult {
+  return avant.secondeLecture ? combinerLesTests(t, evaluateTest(t.roll, cibleBrute(avant.secondeLecture))) : t;
 }
 
 /**
@@ -726,8 +727,8 @@ export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
 }
 
 /** Jet d'UN participant batch — GÉNÉRIQUE : d100 contre sa cible EFFECTIVE (`target`, difficulté déjà
- *  appliquée à la construction), + `bonusSlOnSuccess` sur une réussite (Talent baké par le flux
- *  propriétaire). PUR (RNG injecté), aucun concept de domaine.
+ *  appliquée à la construction), au DR que rend `drDuJetDeCascade`. PUR (RNG injecté), aucun
+ *  concept de domaine.
  *
  *  `opposed` — jet d'adversaire FIGÉ de l'étape (`meta.opposed`) : la rangée est alors un Test OPPOSÉ
  *  et son issue vient d'`opposedCascadeRoll`, pas de `roll ≤ cible`. UNE opposition figée vaut pour
@@ -737,27 +738,26 @@ export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: Op
 }
 
 /** LE DR d'un jet de cascade `t` (dé naturel, saisi, fixé, forcé ou inversé), étape mono comme rangée de bande `p` :
- *  `meta.modificateurDR` sur tout jet, les DR de réussite sur le jet ainsi modifié (`avecLesDRDeReussite`), puis la ré-opposition
- *  au jet figé `opposed` de l'étape. Un dé lu en seuil n'est pas un Test (`lireDeEtape`). PUR. LDB 10 l.19 ; LDB 12 l.160 ;
- *  CRB 024 l.58-63 */
+ *  `meta.modificateurDR` sur tout jet, puis la ré-opposition au jet figé `opposed` de l'étape. Un dé lu en seuil n'est pas
+ *  un Test (`lireDeEtape`). PUR. LDB 12 l.160, l.206 ; CRB 024 l.58-63 */
 export function drDuJetDeCascade(
-  p: Pick<RollParticipant, 'bonusSlOnSuccess'> & { second?: CascadeSecondRead; target: number; base?: number; meta?: CascadeStepMeta; evaluation?: StepEvaluation },
+  p: { target: number; base?: number; meta?: CascadeStepMeta; evaluation?: StepEvaluation },
   t: TestResult,
   opposed?: OpposedRowFreeze,
 ): CascadeRoll {
   if (p.evaluation === 'seuil') return lireDeEtape(t.roll, p.target, p.evaluation);
   const mod = p.meta?.modificateurDR;
-  const b = avecLesDRDeReussite(p, typeof mod === 'number' ? bumpSL(t, drCompte(t, mod)) : t);
+  const b = typeof mod === 'number' ? bumpSL(t, drCompte(t, mod)) : t;
   if (opposed) return opposedCascadeRoll(b, opposed, p.target, p.base);
   return { ...cibleMesuree(b), roll: b.roll, target: p.target, sl: b.sl, success: b.success };
 }
 
 /** Résilience « Je ne faillirai pas ! » (LDB 17 l.68) pour UN participant batch : DR MAXIMAL policy-aware
- *  sur sa cible, la plus basse des deux d'un Test combiné (LDB 12 l.206) (réussite forcée). PUR, générique. */
-export function forceBatchParticipant(p: BatchParticipant): CascadeRoll {
+ *  sur sa cible, la plus basse des deux d'un Test combiné (LDB 12 l.206) (réussite forcée), au moins `plancher`. PUR,
+ *  générique. */
+export function forceBatchParticipant(p: BatchParticipant, plancher: number): CascadeRoll {
   const die = bestForcedRoll(Math.min(p.target, p.second?.target ?? p.target));
-  const jet = jetDeLaRangee(p);
-  return drDuJetDeCascade(p, jeterLEtape(jet, p, die, evaluerLeDeChoisi(jet, die, cibleDe(p)).sl));
+  return drDuJetDeCascade(p, jeterLEtape(jetDeLaRangee(p), p, die, { plancher }));
 }
 
 /** Agrège les jets d'une étape À PARTICIPANTS PRÊTE en un `CascadeRoll` scalaire — GÉNÉRIQUE (aucun
@@ -1525,6 +1525,16 @@ interface PiloteDuCommit {
   suiteDeLHote?: () => void;
 }
 
+/** Marque le Round où `jeteurId`, au combat, a réussi le Test `test` au DR d'un Chef de guerre en vue
+ *  (`drDuChefDeGuerreEnVue`). LDB 10 l.1085 */
+export function marquerLeChefDeGuerre(get: Get, set: Set, jeteurId: string, test: SujetDuJet): void {
+  const { battle, scene, catalogue } = get();
+  const jeteur = battle ? inBattleId(battle, jeteurId) : undefined;
+  if (!battle || !jeteur || !drDuChefDeGuerreEnVue(battle, scene, jeteur, test, catalogue)) return;
+  jeteur.chefDeGuerreRound = battle.round;
+  set(touchActors(get()));
+}
+
 /** Applique la conséquence d'une étape + ses insertions ; renvoie le tableau d'étapes mis à jour, les
  *  lignes de journal, et `suspended` (l'applier a fait basculer le slot ACTIF vers un AUTRE contexte —
  *  `lancerLeCombat`, cf. `suspendActiveCascade` — PENDANT sa propre exécution), dont `parked` (la séquence du
@@ -2108,9 +2118,11 @@ export function curseurPose(get: Get, casc: PendingCascade, i: number): PendingC
   return poserLeCurseur(get, { ...casc, cursor: i });
 }
 
-/** Le porteur du jet de groupe de l'étape `etape` : le Test ou le Test étendu qu'elle héberge, sinon elle. */
-const porteurDuJetDeGroupe = (s: Pick<Jeu, 'pendingTest' | 'pendingExtendedTest'>, etape: CascadeStep) =>
-  (etape.jet === 'test' ? s.pendingTest : etape.jet === 'testEtendu' ? s.pendingExtendedTest : null) ?? etape;
+/** Le porteur du jet de groupe de l'étape `etape` : le Test, le Test étendu ou l'incantation qu'elle héberge, sinon elle. */
+const porteurDuJetDeGroupe = (s: Pick<Jeu, 'pendingTest' | 'pendingExtendedTest' | 'pendingCast'>, etape: CascadeStep): Parameters<typeof participantsDuJet>[0] => {
+  if (etape.jet === 'incantation' && s.pendingCast) return { actorId: s.pendingCast.casterId, support: s.pendingCast.soutien };
+  return (etape.jet === 'test' ? s.pendingTest : etape.jet === 'testEtendu' ? s.pendingExtendedTest : null) ?? etape;
+};
 
 /** L'étape `stepId` de la cascade ouverte, l'étape courante sans `stepId`, et son rang. */
 function etapeDuReglage(get: Get, stepId: string | undefined): { pc: PendingCascade; i: number; etape: CascadeStep } | null {
@@ -2146,7 +2158,7 @@ export function poserLaVoie(get: Get, set: Set, voie: IdDeVoie, stepId?: string)
 
 /** Les `participants` jettent le Test de groupe de l'étape `etape`, au rang `i` de la cascade `pc` : le jet qu'ils
  *  composent (`composerLeJet`) parmi ses candidats remplace l'étape et la ligne du Test qu'elle héberge (`pendingTest`,
- *  `pendingExtendedTest`), son sujet et son libellé compris, et le curseur se re-pose sur le nouveau porteur par la porte
+ *  `pendingExtendedTest`) ou le Soutien de l'incantation (`pendingCast`), son sujet et son libellé compris, et le curseur se re-pose sur le nouveau porteur par la porte
  *  du pilote (`curseurPose`) — dans le même `set`, sans quoi un abonné rendrait un état où la fenêtre suit un porteur et
  *  l'étape l'autre. Refus nommé d'une équipe qui ne compose pas le jet. LDB 12 l.187-200 */
 function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingCascade; i: number; etape: CascadeStep }, participants: readonly string[]): void {
@@ -2156,7 +2168,7 @@ function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingC
     return;
   }
   const { id } = jet;
-  const { pendingTest: pt, pendingExtendedTest: pet } = get();
+  const { pendingTest: pt, pendingExtendedTest: pet, pendingCast } = get();
   const teste = jet.teste ? { teste: jet.teste, rollLabel: libelleDuTeste(jet.teste, get().catalogue) } : {};
   const recible = etape.jet === undefined ? avecLaLigneDe({ ...etape, actorId: id, ...teste } as typeof etape, jet) : { ...etape, actorId: id };
   set({
@@ -2175,6 +2187,7 @@ function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingC
         rounds: [...pet.rounds.slice(0, -rangeesDuRoundCourant(pet).length), ...rangeesDuRound(jet, roundsOuverts(pet))],
       },
     } : {}),
+    ...(etape.jet === 'incantation' && pendingCast ? { pendingCast: { ...pendingCast, soutien: jet.support } } : {}),
   });
 }
 

@@ -18,9 +18,10 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { castPenaltyMod } from '../engine/magic';
 import { applyOps, opSansObjet, type GameOp, type OpsCtx } from '../engine/ops';
+import { SANS_ISSUE } from '../engine/journal.testkit';
 import { restRecovery, testDeRecuperation } from '../engine/rest';
 import { testValue } from '../engine/skills';
-import { avecSequelles, dechirureFractureFicheId, MARQUE_DE_CONVALESCENCE, traumaAvecConvalescence } from '../engine/trauma';
+import { avecSequelles, dechirureFractureFicheId, echeanceTombee, MARQUE_DE_CONVALESCENCE, traumaAvecConvalescence } from '../engine/trauma';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
@@ -159,11 +160,15 @@ describe('leverLEffetDurable lève aussi les modificateurs d’incantation de l�
 });
 
 describe('convalescenceAbregee (MSRC 04 l.116)', () => {
-  const trauma = (sorte: 'fracture' | 'dechirure', d10: number) => traumaAvecConvalescence(dechirureFractureFicheId(sorte, 'mineur', 'brasD'), { be: 3, d10 }, 'brasD', CAT);
+  const trauma = (sorte: 'fracture' | 'dechirure', jours: number) => {
+    const t = traumaAvecConvalescence(dechirureFractureFicheId(sorte, 'mineur', 'brasD'), 3, 'brasD', CAT);
+    if (t.joursDus) echeanceTombee(t, jours);
+    return t;
+  };
   const op: GameOp = { op: 'convalescenceAbregee', lesions: ['fracture', 'luxation'], jours: 1 };
 
   it('retire un jour à la plus longue fracture seule, la déchirure n’est pas de ses lésions', () => {
-    const c = heros({ traumas: avecSequelles(undefined, [trauma('fracture', 2), trauma('fracture', 7), trauma('dechirure', 1)]) });
+    const c = heros({ traumas: avecSequelles(undefined, [trauma('fracture', 32), trauma('fracture', 37), trauma('dechirure', 1)]) });
     const avant = c.traumas!.map((x) => x.recoveryDays!);
     jouer(c, [op]);
     expect(c.traumas!.map((x) => x.recoveryDays!)).toEqual([avant[0], avant[1] - 1, avant[2]]);
@@ -178,7 +183,7 @@ describe('convalescenceAbregee (MSRC 04 l.116)', () => {
   });
 
   it('est sans objet sur une déchirure seule, et sur la dernière journée d’une fracture', () => {
-    const [dechire, presqueGueri] = [heros({ traumas: avecSequelles(undefined, [trauma('dechirure', 1)]) }), heros({ traumas: avecSequelles(undefined, [{ ...trauma('fracture', 1), recoveryDays: 1 }]) })];
+    const [dechire, presqueGueri] = [heros({ traumas: avecSequelles(undefined, [trauma('dechirure', 1)]) }), heros({ traumas: avecSequelles(undefined, [trauma('fracture', 1)]) })];
     expect([dechire, presqueGueri].map((c) => opSansObjet(c, op, { catalogue: CAT }))).toEqual([{ op: 'convalescenceAbregee' }, { op: 'convalescenceAbregee' }]);
   });
 });
@@ -197,7 +202,7 @@ describe('guerisonDuJour (MSRC 04 l.279, l.303)', () => {
 
   it('vaut une journée de repos, deux si le porteur se repose, aucune un autre jour', () => {
     const rendues = (c: Combatant, jour: number, reposDepuis?: number) => {
-      restRecovery(c, deFixe(100), [{ jour, ...(reposDepuis === undefined ? {} : { reposDepuis }) }], undefined, CAT);
+      restRecovery(c, deFixe(100), SANS_ISSUE, [{ jour, ...(reposDepuis === undefined ? {} : { reposDepuis }) }], undefined, CAT);
       return c.wounds.current - 1;
     };
     const op: GameOp = { op: 'guerisonDuJour', repos: true };

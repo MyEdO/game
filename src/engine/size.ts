@@ -279,7 +279,7 @@ export const BLESSURES_PAR_TAILLE: Readonly<Record<SizeCategory, { readonly term
 };
 
 /** Points de Blessure de base à la Taille `size` (`BLESSURES_PAR_TAILLE`). bf/be/bfm = Bonus de F/E/FM ; `avantTaille`
- *  s'ajoute avant le facteur de Taille (Endurant, LDB 85 l.130). */
+ *  s'ajoute avant le facteur de Taille (Endurant, LDB 85 l.130 ; `bonusWoundsBFM`, ADE3 68 l.9). */
 export function woundsForSize(bf: number, be: number, bfm: number, size: SizeCategory = 'moyenne', avantTaille = 0): number {
   const bonus = { force: bf, endurance: be, 'force-mentale': bfm };
   const { termes, facteur } = BLESSURES_PAR_TAILLE[size];

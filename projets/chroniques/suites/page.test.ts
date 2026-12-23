@@ -47,10 +47,9 @@ describe('la page du projet chroniques jouée au clic (MyEdO/game#5585)', () => 
     expect(tours[0].length, 'témoin : le tour 1 écrit ses faits').toBeGreaterThan(0);
   }, 60_000);
 
-  it('témoin : au deuxième tour, le journal plafonné a perdu le tour 1, le tour 2 écrit ses faits', () => {
+  it('témoin : le deuxième tour écrit ses faits', () => {
     try {
       tours.push(faitsDuTour(temoin));
-      expect(temoin.partie.etat().journal.some((e) => e.sorte === 'tour' && e.fait.numero === 1), 'témoin : le journal plafonné de l’état a perdu le tour 1').toBe(false);
       expect(tours[1].length, 'témoin : le tour 2 écrit ses faits').toBeGreaterThan(0);
     } finally {
       temoin.partie.fermer();

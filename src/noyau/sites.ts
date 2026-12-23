@@ -27,7 +27,6 @@ import { garanti } from '../lib/garanti';
 import { appliquerIssueActivite } from './activityIssue';
 import type { TableStepDef } from './cascade';
 import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
-import { drDeReussiteDuTest } from './soldeDuJet';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { CascadeStepMeta } from './pendings';
@@ -280,7 +279,7 @@ function resoudreLaFouille(
 ): { applique: Applique; dejaDites?: true } {
   const avant = new Set((hero.items ?? []).map((i) => i.uid));
   const depuis = get().gameTime;
-  const { applique } = appliquerIssueActivite(get, hero, def, spec, roll);
+  const { applique } = appliquerIssueActivite(get, set, hero, def, spec, roll);
   set(touchActors(get()));
   const voyageurs: VoyageursDuTrajet = porteurDuFlow(get(), hero.id) ?? 'groupe';
   if (def.poursuite) {
@@ -326,7 +325,7 @@ function tenterLaFouille(get: Get, set: Set, hero: Combatant, def: ActivityDef, 
     id: `${ETAPE_DE_FOUILLE}-${hero.id}-${def.id}`, kind: ETAPE_DE_FOUILLE, actor: hero,
     label: composeRollLabel(hero, def.label, spec.test), difficulty: spec.difficulty, rollLabel: libelleDuTeste(spec.test, get().catalogue),
     stake: activityStakeRef(def.id),
-    ligne: { test: spec.test, surLaCible: spec.mods }, bonusSlOnSuccess: drDeReussiteDuTest(get(), hero, spec.test),
+    ligne: { test: spec.test, surLaCible: spec.mods },
     meta: { activityId: def.id, differeLaSuite: true, ...(visite ? { visite: { closes: visite.closes, vague: visite.vague, voieLibre: visite.voieLibre, jour: visite.jour } } : {}) },
   });
   if (etape) openSequence(get, set, { title: def.label, icon: 'interface/rechercher', purpose: 'test', steps: [etape] });

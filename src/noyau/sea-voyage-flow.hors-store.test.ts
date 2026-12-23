@@ -1,4 +1,6 @@
 import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
+import { etatDeLaJauge } from '../engine/jauges';
+import { jaugeDuMoral } from '../engine/crewMorale';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import {
@@ -17,6 +19,7 @@ import { windForces, type SeaWeather } from '../engine/seaWeather';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
+import { bordEnVue } from './bordEnVue';
 import {
     reparerAuPort,
   installerLAmelioration,
@@ -53,6 +56,7 @@ import { bourseOf } from '../engine/bourse';
 import { itemFromTrappingById } from '../engine/items';
 import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
 import { bankWithdraw } from './interludeFlow';
+import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { traumaById } from '../engine/trauma';
 import { composer, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -76,7 +80,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { applyVesselCrewLoss, navigationDuNavire, nombreDInscrits, resolveVesselWeek, shipboardSouls } from './shipCrew';
 import { navireVise } from './navireOps';
 import { estCompetenceDePropulsion } from '../engine/propulsion';
-import { applierDe, runCascadeImmediate, startCascade, stepInteraction, tableSpec, toutResoudre } from './cascade';
+import { applierDe, jetDeLaRangee, rollBatchParticipant, runCascadeImmediate, startCascade, stepInteraction, tableSpec, toutResoudre } from './cascade';
 import { feedFromMeal, noterLeRepas, rationCount } from '../engine/provisions';
 import {
   dayIndex,
@@ -139,6 +143,7 @@ import type { RegleOptionnelleId } from '../engine/policy';
 import { COND, hasCondition, isOutOfAction, sourceDeLEtat, stacks } from '../engine/conditions';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { WORLD_STEP_OWNER } from './pendings';
+import { lireLePorteur } from './soldeDuJet';
 import { poserLeSiegeMJ, seatOwns } from './sieges';
 import type { CampaignVessel, NetState } from './etat';
 import { modalOwnerOf } from './modalArbiter';
@@ -151,7 +156,7 @@ import { applierQuiOuvre, avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import type { GenreDeCascade } from './tablesPosees';
-import { aucunDe, desDuTest, desEnSuite } from '../engine/dice.testkit';
+import { aucunDe, deFixe, desDuTest, desEnSuite } from '../engine/dice.testkit';
 import { ligneDe } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -970,16 +975,17 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   beforeEach(freshState);
 
   /** La journée de mer RÉELLE sous l'Infestation `ligne` de la donnée (son op appliquée par son Flow) : le d100 de
-   *  chaque rangée de l'Extermination POSÉ à `d100(cible)`, la graine `graine` posée au moment de ce jet (elle tire
-   *  les 1d10 heures puis le soir : `membreAuHasard`, dés de `chaqueNuit`). Rend l'état à la tombée de la nuit. */
-  function journeeInfestee(ligne: 'infestation-de-rats-geants' | 'infestation-de-rats', d100: (cible: number) => number, graine: number) {
+   *  chaque rangée de l'Extermination POSÉ à `d100(cible)`, la graine 1 posée au moment de ce jet, la
+   *  face `face` au dé qui tire le membre du bord assailli. Rend l'état à la tombée de la nuit. */
+  function journeeInfestee(ligne: 'infestation-de-rats-geants' | 'infestation-de-rats', d100: (cible: number) => number, face = 1) {
     const ev = seaBoardEventById(ligne, get().catalogue)!;
     jouerFlowEntier(runFlow(get, set, ev.consequence!, ev.label));
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     for (let i = 0; i < 30 && !get().pendingRest; i++) {
       if (!get().pendingCascade) break;
-      avanceEtapeCascade(get, (e, rangee) => (e.kind === 'equipage-extermination' && rangee ? (seedBattleRng(graine), d100(rangee.target!)) : undefined));
+      avanceEtapeCascade(get, (e, rangee) => (e.kind === 'equipage-extermination' && rangee ? (seedBattleRng(1), d100(rangee.target!)) : undefined));
     }
+    if (get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind === 'effetDe') avanceEtapeCascade(get, () => face);
     return get();
   }
 
@@ -1023,7 +1029,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
 
   it('Extermination à DR négatif : au soir, le dé `nombre` sur le héros tiré, la journée close, `chaqueNuit` jouée ; puis la série', () => {
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 100, basePriceGold: 1 }] } });
-    const s = journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10, 1);
+    const s = journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10);
     expect(s.travelPlan!.kmDone).toBeGreaterThan(0);
     expect(s.pendingRest).toBeTruthy();
     expect(s.vessel!.infestation!.assaillie).toBeUndefined();
@@ -1039,7 +1045,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   });
 
   it('échec à DR 0, `test-etendu-dr-minimum` désactivée : aucune attaque', () => {
-    const s = journeeInfestee('infestation-de-rats', (cible) => cible + 1, 3);
+    const s = journeeInfestee('infestation-de-rats', (cible) => cible + 1);
     expect(s.pendingRest).toBeTruthy();
     expect(etapesDAttaques(s)).toEqual([]);
     expect(s.serieSubie).toBeNull();
@@ -1047,7 +1053,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
 
   it('échec à DR 0, `test-etendu-dr-minimum` activée : l’étape compte −1 DR, les rats attaquent (LDB 12 l.185)', () => {
     poserLaRegle('test-etendu-dr-minimum', true);
-    const s = journeeInfestee('infestation-de-rats', (cible) => cible + 1, 3);
+    const s = journeeInfestee('infestation-de-rats', (cible) => cible + 1);
     expect(s.pendingRest).toBeTruthy();
     expect(etapesDAttaques(s).map((e) => e.actorId)).toEqual(['soldat-de-test']);
   });
@@ -1055,13 +1061,13 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   it('réussite à DR 0, `test-etendu-dr-minimum` activée : l’étape compte +1 DR, aucune attaque (LDB 12 l.185 ; MDG 14 l.13)', () => {
     poserLaRegle('test-etendu-dr-minimum', true);
     permettreLeSuccesDEquipageAZero();
-    const s = journeeInfestee('infestation-de-rats', (cible) => cible, 3);
+    const s = journeeInfestee('infestation-de-rats', (cible) => cible);
     expect(s.vessel!.infestation!.progres).toBe(1);
     expect(etapesDAttaques(s)).toEqual([]);
   });
 
   it('rats géants : une touche qui blesse expose à la fièvre du rongeur (MDG 15 l.164)', () => {
-    journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10, 1);
+    journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10);
     const coup = uneAttaquePerdue([20, 23]);
     expect(coup.hit && (coup.woundsLost ?? 0) > 0).toBe(true);
     const s = get();
@@ -1071,7 +1077,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   });
 
   it('rats : une touche qui blesse n’expose à aucune maladie (MDG 15 l.178)', () => {
-    journeeInfestee('infestation-de-rats', (cible) => cible + 10, 1);
+    journeeInfestee('infestation-de-rats', (cible) => cible + 10);
     const coup = uneAttaquePerdue([20, 23]);
     expect(coup.hit && (coup.woundsLost ?? 0) > 0).toBe(true);
     const s = get();
@@ -1082,7 +1088,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   it('rats (Très petite) contre un héros halfling (Petite) : la ligne « plus petit » +10 est dans leur jet (LDB 85 l.366)', () => {
     set({ party: tousLesHerosDeScenario(idsDeTest).filter((h) => h.id === 'voleur-de-test') });
     expect(get().party[0].size).toBe('petite');
-    journeeInfestee('infestation-de-rats', (cible) => cible + 10, 1);
+    journeeInfestee('infestation-de-rats', (cible) => cible + 10);
     avanceEtapeCascade(get, () => 1);
     const pd = get().pendingDefense!;
     expect(pd.defenderId).toBe('voleur-de-test');
@@ -1090,7 +1096,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
   });
 
   it('un membre de l’équipage tiré au sort sous l’attaque des rats : le dé `nombre` est porté par le monde, la série vise un Mousse (MDG 15 l.161 ; MDG 14 l.15)', () => {
-    const s = journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10, 13);
+    const s = journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10, 9);
     expect(s.pendingRest).toBeTruthy();
     const [etape, ...autres] = etapesDAttaques(s);
     expect(autres).toEqual([]);
@@ -1602,6 +1608,21 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     };
     expect(traverser(-2)).toBe(73);
     expect(traverser(3)).toBe(75);
+  });
+
+  it('le capitaine Commandant émérite ajoute son niveau en DR au Test d’équipage qu’il réussit (MDG 09 l.54)', () => {
+    const dr = (times: number): number => {
+      const [capitaine, ...compagnons] = get().party;
+      set({ party: [{
+        ...capitaine, shipRole: 'capitaine', skills: [...capitaine.skills, { id: 'commandement', characteristic: 'sociabilite', advances: 10 }],
+        talents: times ? [{ talentId: 'commandant-emerite', times }] : [],
+      }, ...compagnons.map((h) => ({ ...h, shipRole: 'repos' as const }))] });
+      set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])! });
+      const etape = etapeDEquipage(get, 'progression', 'equipage-progression', stakeRef('voyage', 'equipage-voyage-rapide', undefined, get().catalogue))!;
+      const rangee = etape.participants!.find((r) => r.id === capitaine.id)!;
+      return rollBatchParticipant(rangee, deFixe(1)).sl - evaluateTest(1, cibleDe(rangee)).sl;
+    };
+    expect([dr(0), dr(2)]).toEqual([0, 2]);
   });
 
   it('poursuite : gain de Distance mute la crise EN PLACE (ni échappé, ni rattrapé)', () => {
@@ -3383,6 +3404,15 @@ describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MD
     expect(get().journal.some((l) => estLEvenementDePort(l))).toBe(true); // tiré APRÈS le choix
   });
 
+  it.each([[true, 'relache-a-terre-accordee', 'Moral +1d10 au prochain calcul'], [false, 'relache-a-terre-refusee', 'Moral −2d10 au prochain calcul']] as const)(
+    'la relâche accordée (%s) dit ce qu’elle vaut au Moral, et le navire le retient (MDG 14 l.159, l.167)', (accordee, facteur, detail) => {
+      set({ pendingShoreLeave: { to: get().worldMap!.places.find((l) => l.id === lieuDeTest('B'))! } });
+      const valeur = reglageDuChoixDeFenetre(get(), 'relacheATerre', 'accorder').valeurs?.find((v) => v.valeur === accordee);
+      expect(valeur?.detail?.split(' · ')[0]).toBe(detail);
+      get().fenetreChoisir('relacheATerre', 'accorder', accordee);
+      expect(etatDeLaJauge(get().vessel!.jauges, jaugeDuMoral(get().catalogue)).notes).toEqual([facteur]);
+    });
+
   /**
    * #1426 — le dé de Désertion est un dé de MONDE : le siège qui POSSÈDE le monde (ici l'hôte solo,
    * `sieges.worldSeat`) le VOIT et le lance, comme le jet d'un héros. L'option de confort
@@ -4197,6 +4227,7 @@ describe('Échouage/Empêtrement — dégagement par Test de Force (#444, applie
     runSeaDay(get, set);
     expect(get().travelPlan!.sea!.milesToday).toBe(0);
     expect(get().travelPlan!.sea!.causeDuJour).toEqual({ cause: 'echoue' });
+    expect(get().pendingCascade?.participants.map((st) => st.kind), 'aucun jour de voyage, aucun repère à prendre (MDG 13 l.311)').not.toContain('equipage-orientation');
   });
 
   it('ÉCHOUÉ, cargaison de 18 Enc et 3 héros Moyens en surnombre (18 Enc) : le Test de Force de dégagement reste Intermédiaire et porte −36 sur la cible (MDG 13 l.473 ; MDG 12 l.21-33)', () => {
@@ -6273,8 +6304,9 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
         expect(rangéesDeVoile?.length).toBeGreaterThan(0);
         for (const rangée of progression.participants ?? []) {
           if (!estJete(rangée.result)) continue;
-          const naturel = evaluateTest(rangée.result.roll, cibleDuTest(rangée.target));
-          const talent = naturel.success ? rangée.bonusSlOnSuccess ?? 0 : 0;
+          const cible = cibleDuTest(rangée.target);
+          const naturel = evaluateTest(rangée.result.roll, cible);
+          const talent = naturel.success ? lireLePorteur(get(), jetDeLaRangee(rangée), cible).reussite : 0;
           expect(rangée.result.sl).toBe(naturel.sl + talent - (rangée.teste.skill?.id === 'voile' ? 1 : 0));
           expect(rangée.result.success).toBe(naturel.success);
         }
@@ -6300,6 +6332,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
     }
     const trajet = get().travelPlan!;
     expect(trajet.sea!.daysAtSea).toBe(1);
+    if (m === 0) expect(trajet.km, 'un jour immobile n’allonge pas la route (MDG 13 l.311)').toBe(plan.km);
     expect(genresDuCritique).toEqual(des ? ['localisationDeNavire', 'critiqueDeNavire'] : []);
     if (reparer) expect(offresDeVoile.size).toBe(1);
     return { m, milles: trajet.kmDone, dr };
@@ -6331,6 +6364,8 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
     const critiques = get().vessel!.criticals!;
     expect(critiques).toHaveLength(1);
     expect(get().travelPlan!.vehicle!.critEntriesSuffered).toEqual(critiques);
+    expect(bordEnVue(get(), false)!.immobile).toBe(m ? null : { 7: 'Voiles détruites', 9: 'Vergue brisée', 10: 'Mât brisé' }[d10 as 7 | 9 | 10]);
+    expect(bordEnVue(get(), false)!.journee.some((j) => j.id === 'orientation')).toBe(m > 0);
     if (!m) {
       const sauvegarde = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-28T00:00:00Z')), null);
       if (typeof sauvegarde === 'string') throw new Error(sauvegarde);

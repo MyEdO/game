@@ -1,9 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import {
-  traumaAvecConvalescence,
   dechirureFractureFicheId,
-  traumaRecoveryDays,
   tickTraumaRecovery,
   applyFractureEnd,
   treatTrauma,
@@ -14,8 +12,9 @@ import {
   amputationWoundDesc,
   avecSequelles,
   plaieDAmputation,
-  type Convalescence,
 } from './trauma';
+import { traumaAvecConvalescence } from './trauma';
+import { traumaAuxDes, type Convalescence } from './trauma.testkit';
 import { applyOps } from './ops';
 import { faitsDe, type Applique, type EtapeDeConvalescence } from './faits';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -27,7 +26,7 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
-const tk = (k: 'dechirure' | 'fracture', sv: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAvecConvalescence(dechirureFractureFicheId(k, sv, loc), convalescence, loc, cat);
+const tk = (k: 'dechirure' | 'fracture', sv: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAuxDes(dechirureFractureFicheId(k, sv, loc), convalescence, loc, cat);
 import { testValue } from './skills';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -57,16 +56,18 @@ const guerie = (fiche: string, localisation: HitLocation) => ({ genre: 'sequelle
 const etape = (fiche: string, localisation: HitLocation, convalescence: EtapeDeConvalescence) => ({ ...guerie(fiche, localisation), valeur: 0, convalescence });
 
 describe('Convalescence des Blessures critiques (LDB 18)', () => {
-  it('traumaRecoveryDays : déchirure mineure 30−BE, majeure ×2, fracture 30+1d10 (+10 majeure)', () => {
-    expect(traumaRecoveryDays('dechirure', 'mineur', { be: 4, d10: undefined })).toBe(26);
-    expect(traumaRecoveryDays('dechirure', 'majeur', { be: 4, d10: undefined })).toBe(52);
-    expect(traumaRecoveryDays('fracture', 'mineur', { be: 4, d10: 7 })).toBe(37);
-    expect(traumaRecoveryDays('fracture', 'majeur', { be: 4, d10: 7 })).toBe(47);
-    expect(traumaRecoveryDays('dechirure', 'mineur', { be: 50, d10: undefined })).toBe(1); // plancher
-    expect(() => traumaRecoveryDays('fracture', 'mineur', { be: 4, d10: undefined })).toThrow(/sans son 1d10/);
+  it('la convalescence : déchirure mineure 30−BE, majeure ×2, fracture 30+1d10 (+10 majeure) dus à la porte', () => {
+    expect(tk('dechirure', 'mineur', 'jambeD', { be: 4 }).recoveryDays).toBe(26);
+    expect(tk('dechirure', 'majeur', 'jambeD', { be: 4 }).recoveryDays).toBe(52);
+    expect(tk('dechirure', 'mineur', 'jambeD', { be: 50 }).recoveryDays, 'plancher').toBe(1);
+    expect(tk('fracture', 'mineur', 'jambeD', { be: 4, d10: 7 }).recoveryDays).toBe(37);
+    expect(tk('fracture', 'majeur', 'jambeD', { be: 4, d10: 7 }).recoveryDays).toBe(47);
+    const due = traumaAvecConvalescence(dechirureFractureFicheId('fracture', 'majeur', 'jambeD'), 4, 'jambeD', cat);
+    expect(due).toMatchObject({ joursDus: { echeance: 'convalescence', de: { n: 1, sides: 10, plus: 40 } } });
+    expect(due.recoveryDays).toBeUndefined();
   });
 
-  it('traumaAvecConvalescence pose recoveryDays/recoveryTotal/kind/severity depuis le BE', () => {
+  it('traumaAuxDes pose recoveryDays/recoveryTotal/kind/severity depuis le BE', () => {
     const t = tk('dechirure', 'mineur', 'jambeD', { be: 4, d10: 5 });
     expect(t.recoveryDays).toBe(26);
     expect(t.recoveryTotal).toBe(26);

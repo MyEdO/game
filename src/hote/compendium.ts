@@ -88,8 +88,8 @@ export interface ZonesDuCompendium {
   'compendium.categories': Choix[];
   /**
    * le formulaire de recherche dans tout le Compendium, `{ type: 'recherche', args: [terme] }`, puis chaque facette
-   * utile de la catégorie en liste de valeurs, la plus fournie d'abord, son compte en `detail`, une cochée pressée,
-   * jouant `{ geste: 'facette', cle, valeur }` ; sous une recherche, ses cochées filtrent aussi les résultats
+   * utile de la liste, la catégorie ou les résultats d'une recherche, en liste de valeurs, la plus fournie d'abord,
+   * son compte en `detail`, une cochée pressée, jouant `{ geste: 'facette', cle, valeur }`
    */
   'compendium.recherche': (Formulaire | Choix)[];
   /**
@@ -321,7 +321,7 @@ export function zonesDuCompendium(s: SessionDuCompendium, { branches }: { branch
     'compendium.categories': categoriesDuCompendium(s),
     'compendium.recherche': [
       formulaireDeTexte('recherche', t('ecran.compendium.rechercher'), 'recherche', 'terme', s.recherche),
-      ...facettesOffertes(s).map(({ facet, values }) => choix(`facette/${facet.key}`, facet.label, [...values].sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, 'fr'))
+      ...facettesOffertes(s).map(({ facet, values }) => choix(`facette/${facet.key}`, t(facet.nom), [...values].sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, 'fr'))
         .map((v) => ({ ...bouton(v.value, v.value, jeu({ geste: 'facette', cle: facet.key, valeur: v.value }), (s.facettes[facet.key] ?? []).includes(v.value)), detail: String(v.count) })), 'liste')),
     ],
     'compendium.liste': listeDuCompendium(s),

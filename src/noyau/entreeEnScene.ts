@@ -92,6 +92,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         flags: { ...scene.flags },
         campaignSceneId: scene.id,
         journal,
+        reperesDuJournal: journal.map((_, i) => ({ rang: lignesAuJournal + i, heure: neuf.gameTime })),
         campaignNarratif: narratif ?? null,
       });
       for (const entree of journal) bus.emit(EVT.LIGNE_AU_JOURNAL, { entree });

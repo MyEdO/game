@@ -3,7 +3,6 @@
  * Perturbante, dégagement des plus petits, retrait d'entités, traversée de zones. La géométrie
  * qu'ils lisent vit dans `combatGeometry.ts`.
  */
-import { entreeDeSansObjet } from '../engine/journal';
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant } from '../engine/types';
@@ -23,32 +22,21 @@ import {
   rayonDuCorps,
 } from './monde/footprint';
 import { actorIn, corpsDuCouple } from './monde/combatants';
-import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { crossZones, zoneSansEffetSur, zoneTraversee } from './monde/zones';
-import { battleRng } from './battleRng';
-import { ev, journaliser, prolonger } from './combatLog';
+import {
+  priseDeLaTraversee,
+} from './monde/zones';
+import { journaliser } from './combatLog';
 import { bus, EVT } from './bus';
 import { pruneSeatAssignments } from './monde/seating';
-import {
-  combatantsWithinRadius,
-  occupied,
-  premiereCaseEnAnneaux,
-  corpsEnPlace,
-  moveEnv,
-  placesEnCercles,
-  seChevauchent,
-} from './monde/combatGeometry';
-import type { Flow as CoreFlow, EffectOp } from '../engine/flowCore';
-import { EMPTY_FLOW } from '../engine/flowCore';
-import { testerLaTraverseeDeZone } from './combat/triggeredTest';
+import { combatantsWithinRadius, moveEnv, occupied, premiereCaseEnAnneaux, corpsEnPlace, placesEnCercles, seChevauchent } from './monde/combatGeometry';
+import { jouerLaPriseDeZone } from './combat/triggeredTest';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placerLeCouple } from './monde/spawn';
 import { mountOf } from './mount';
-import { nomDe } from '../engine/nom';
 import { registreAvecLesFiches } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
 import { estEntiteDeNavire } from './planDeNavire';
@@ -218,44 +206,15 @@ function quitterLesAires(get: Get, set: SetFn, mover: Combatant): void {
   if (leves.length) journaliser(get, set, [...leves.map((e) => finDEffet(mover, e)), ...portes], 'etat', { actorId: mover.id });
 }
 
-/** Traversée de zones persistantes (Mur de feu, LDB 47 — L11) au terme d'un déplacement :
- *  applique l'`onCross` des zones SANS `crossTest` et journalise (comportement inchangé) ; pour les
- *  zones GATÉES (Forêt d'épines, LDB 48 l.749 : « doit réussir un Test… sans posséder le Talent… »),
- *  route un `test` cadence-aware par le hook — succès → `onCross` sauté, échec → identique à `onCross`.
- *  (La Téléportation ne « traverse » pas — apparition — et n'appelle pas ce helper.)
- *  `resolveCaster` résout via la primitive PARTAGÉE `actorIn` (docs/primitives.md, table des primitives — combat
- *  OU groupe) plutôt qu'une fermeture `inBattleId` ad hoc : un lanceur mort/inconscient (`dead`/États)
- *  RESTE dans `battle.combatants` (aucune purge « morts persistants », #211 — non implémentée) donc
- *  reste résolvable, gardant SA Force Mentale comme référent des formules (`escapeStrength` de l'op
- *  `condition` posé par `onCross`, `ref = ctx.caster ?? target` — LDB 48 l.749 : « qui utilise VOTRE
- *  Force Mentale », pas celle du traverseur) ; le référent EST le mover uniquement quand `casterId` est
- *  absent/introuvable dans la bataille (cf. `applyTriggeredTestBranch`/`CascadeStepMeta.casterId` pour
- *  le threading identique côté cascade héros — même fallback, même réf). */
+/** Traversée de zones persistantes au terme d'un déplacement : chacune prend `mover` une fois (`priseDeLaTraversee`), la
+ *  Téléportation, qui est une apparition, n'en traverse aucune. Le lanceur se résout par `actorIn` (combat ou groupe) : mort
+ *  ou inconscient, il reste le référent des formules. LDB 47 ; LDB 48 l.749 ; #211 */
 export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path: Pt[]): void {
   if (get().battle) quitterLesAires(get, set, mover);
-  const battle = get().battle;
-  if (!battle?.zones?.length || !path.length) return;
-  const resolveCaster = (id?: string) => (id ? actorIn(get(), id) : undefined);
-  const { forgerUnId, campaignNarratif, catalogue, scene } = get();
-  const lines = crossZones(battle.zones, mover, path, resolveCaster, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif), catalogue, scene, get().gameTime);
-  battle.log = prolonger(get(), battle.log, lines.map((l) => ev('etat', l, mover.id)));
-  if (lines.length) bus.emit(EVT.SCENE_DIRTY);
-  if (mover.dead || isOutOfAction(mover, catalogue)) return;
-  for (const z of battle.zones) {
-    if (!z.crossTest || !zoneTraversee(z, path, scene, catalogue)) continue;
-    const sansEffet = zoneSansEffetSur(z, mover, catalogue);
-    if (sansEffet) {
-      const b = get().battle;
-      if (b) b.log = prolonger(get(), b.log, [ev('information', entreeDeSansObjet(nomDe(mover), sansEffet), mover.id)]);
-      continue;
-    }
+  for (const z of get().battle?.zones ?? []) {
+    const prise = priseDeLaTraversee(z, mover, path, (id) => actorIn(get(), id), get().scene, get().catalogue);
+    if (!prise) continue;
+    journaliser(get, set, [], 'information', { extra: jouerLaPriseDeZone(get, set, prise) });
     bus.emit(EVT.SCENE_DIRTY);
-    const caster = resolveCaster(z.casterId) ?? mover;
-    const flow: CoreFlow<EffectOp> = {
-      kind: 'test', test: z.crossTest, reussite: EMPTY_FLOW,
-      echec: z.onCross?.length ? { kind: 'effet', effet: { type: 'ops', ops: z.onCross, on: 'target' } } : EMPTY_FLOW,
-    };
-    // L'ENTITÉ qui a posé la zone voyage avec le Test : la fenêtre dit ce qui barre le passage (#1262 V2 L6d).
-    testerLaTraverseeDeZone(get, set, mover, caster, z.casterId ?? null, flow, z.label, z.source);
   }
 }

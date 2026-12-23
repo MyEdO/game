@@ -28,7 +28,7 @@ import { resolveFormula, type GameOp } from '../engine/ops';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus, type DrsDuCtx } from '../engine/formule';
 import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
-import { RNG } from '../engine/dice';
+import { RNG_FERME } from '../engine/dice';
 import { chebyshev } from '../engine/grid';
 import { echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
@@ -94,7 +94,6 @@ export interface SummonOpts extends DrsDuCtx {
   rounds?: number | null;
   /** Libellé du Sort (journal de dissipation). */
   label?: string;
-  rng: RNG;
   /** Id du sort source (absent pour un death-spawn de trait). */
   spellId?: string;
 }
@@ -105,10 +104,9 @@ export interface SummonOpts extends DrsDuCtx {
  */
 export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts): EntreeDuJournal[] {
   const porteur: PorteurDeFiche = 'porteur' in summon ? summon.porteur : { ref: summon.creature.id };
-  const rng = opts.rng;
   const { battle, scene, catalogue: cat } = get();
   const invoque = 'porteur' in summon ? nomDe(caster) : refLabel('creatures', summon.creature, undefined, cat);
-  const count = Math.max(0, resolveFormula(summon.count, caster, rng, undefined, undefined, undefined, undefined, undefined, opts, cat) + slBonus(opts, summon.countPerSL));
+  const count = Math.max(0, resolveFormula(summon.count, caster, RNG_FERME, undefined, undefined, undefined, undefined, undefined, opts, cat) + slBonus(opts, summon.countPerSL));
   if (count === 0) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque })];
   const hostile = summon.allyOfCaster === false;
   if (!battle || !scene || !caster.pos) {

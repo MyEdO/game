@@ -16,8 +16,8 @@ import {
   castLandProbability,
   lignesDuTestDeMagie,
   resolveCasting,
-  resolveFocus,
 } from '../engine/magic';
+import { resolveFocus } from '../engine/focalisation.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { applyOps, type GameOp } from '../engine/ops';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -127,7 +127,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
       expect(sous(horsIncantation)((c) => incanter(c, FEU, 12).sl), 'hors Incantation : Sort').toBe(0);
       expect(sous(horsIncantation)((c) => garanti(focaliser(c, FEU, 12).sl, FEU, 'DR')), 'hors Incantation : Focalisation').toBe(-AILLEURS);
     });
-    it('un bonus de Domaine pour la prochaine aventure suit le Domaine du lancement d’un Sort commun', () => {
+    it('un bonus de Domaine pour la prochaine aventure suit le Domaine du lancement d’un Sort commun, à toute issue (CRB 046 l.17)', () => {
       const c = poser(mage([]));
       const duTest = () => (['toujours', 'reussite'] as const).reduce((n, part) => n + sommeDesModificateursDR(lignesDuTestDeMagie(c, 'incantation', part, { spell: sort(COMMUN), env: {} }, cat)), 0);
       const nu = duTest();

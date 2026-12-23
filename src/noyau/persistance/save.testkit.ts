@@ -1,9 +1,11 @@
 /**
  * LA SAUVEGARDE SUR LE BANC DU NOYAU (#3058) : l'écriture d'un emplacement (`snapshotSave`, règles maison du catalogue
- * comprises), sa relecture (`lireSave`) et son chargement (`chargerLaSave` ; le catalogue recomposé sous ses règles
- * maison, comme l'hôte le compose, et la graine de reprise des dés posée), sans stockage d'hôte.
+ * comprises), sa relecture (`lireSave`) et son chargement (`chargerLaSave` ; le catalogue recomposé sous le cœur du banc
+ * et ses règles maison, comme l'hôte le compose, et la graine de reprise des dés posée), sans stockage d'hôte.
  */
 import { catalogueDu } from '../../engine/catalogueDu';
+import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
+import { composer } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc, type Banc } from '../banc.testkit';
 import { reposerPaquetDeCampagne } from '../monde/registreDesScenes';
 import { seedBattleRng } from '../battleRng';
@@ -29,7 +31,7 @@ export function chargerSurLeBanc(banc: Banc, texte: string): void {
   const { etat, regles, graine } = chargerLaSave(lue, cat);
   banc.setState(etat);
   reposerPaquetDeCampagne(etat.campaignDoc);
-  banc.recomposer(catalogueDuBanc(regles));
+  banc.recomposer(composer(BIBLIOTHEQUE, { ...cat.composition, regles }));
   seedBattleRng(graine);
 }
 

@@ -15,7 +15,7 @@ import {
   type Weapon,
 } from '../engine/types';
 import { atteinteDuSens } from '../engine/sequellesDuTest';
-import type { PairedSense } from '../engine/ops';
+import { type PairedSense } from '../engine/ops';
 import type { ModLine } from '../engine/combat';
 import { combatBaseValue, combatValueModParts, conditionModLines, combatCharKey, combineMods, composeDifficulty } from '../engine/combat';
 import { volatileCharLines } from '../engine/characteristics';

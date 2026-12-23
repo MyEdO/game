@@ -24,6 +24,7 @@ import { TABLES as travelFlow } from './travelFlow';
 import { TABLES as journeeEnSelle } from './journeeEnSelle';
 import { TABLES as rencontresDeVoyage } from './rencontresDeVoyage';
 import { TABLES as restFlow } from './restFlow';
+import { TABLES as rituelFlow } from './rituelFlow';
 import { TABLES as seaVoyageFlow } from './seaVoyageFlow';
 import { TABLES as combatManeuvers } from './combatManeuvers';
 import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
@@ -68,12 +69,14 @@ import { TABLES as conversation } from './conversation';
 import { TABLES as horloge } from './horloge';
 import { TABLES as tourDeCampagne } from './tourDeCampagne';
 import { TABLES as interactionsDExploration } from './interactionsDExploration';
+import { TABLES as lienDeLaBete } from './lienDeLaBete';
 import { TABLES as lieuFlow } from './lieuFlow';
 import { TABLES as controleDeCargaison } from './controleDeCargaison';
 import { TABLES as issueDeCombat } from './issueDeCombat';
 import { TABLES as combatSlice } from './combatSlice';
 import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
+import { TABLES as consumableFlow } from './consumableFlow';
 import { TABLES as sites } from './sites';
 import { TABLES as contactDuSort } from './contactDuSort';
 import { TABLES as engendrer } from './engendrer';
@@ -129,6 +132,7 @@ function assembler() {
     interludeFlow.appliers,
     journeeEnSelle.appliers,
     landMarketFlow.appliers,
+    lienDeLaBete.appliers,
     lieuFlow.appliers,
     maladiesALaPorte.appliers,
     massBattleFlow.appliers,
@@ -144,6 +148,7 @@ function assembler() {
     pursuitFlow.appliers,
     rencontresDeVoyage.appliers,
     restFlow.appliers,
+    rituelFlow.appliers,
     riverVoyageFlow.appliers,
     rollSeam.appliers,
     roundHooks.appliers,
@@ -168,6 +173,7 @@ function assembler() {
     combatFlow.clotures,
     combatManeuvers.clotures,
     combatSlice.clotures,
+    consumableFlow.clotures,
     controleDeCargaison.clotures,
     conversation.clotures,
     horloge.clotures,
@@ -176,13 +182,16 @@ function assembler() {
     issueDeCombat.clotures,
     landMarketFlow.clotures,
     medicFlow.clotures,
+    poursuiteComplexe.clotures,
     poursuiteDuCombat.clotures,
     pursuitFlow.clotures,
     restFlow.clotures,
+    rituelFlow.clotures,
     seaVoyageFlow.clotures,
     testsDeScene.clotures,
     tourDeCampagne.clotures,
     travailDesCompagnies.clotures,
+    travelFlow.clotures,
   ) satisfies { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
   const generateursDEtal = disjointes('generateursDEtal', portFlow.generateursDEtal, landMarketFlow.generateursDEtal) satisfies TablesDuJeu['generateursDEtal'];
   return {

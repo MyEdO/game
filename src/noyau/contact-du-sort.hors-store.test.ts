@@ -207,6 +207,19 @@ describe('le Test de contact', () => {
     expect(atteint.dr).toBeLessThan(sain.dr);
   });
 
+  it.each([['par l’IA', false], ['par un joueur', true]])('le lanceur tenu %s ajoute une fois son DR de réussite au contact réussi, jamais au contact raté (LDB 10 l.19)', (_qui, joueur) => {
+    const dr = (de: number, bonus: number) => {
+      const drBonus = [{ skill: { id: 'corps-a-corps' }, bonus, surReussite: true as const }];
+      mise({ h: { activeEffects: [{ label: 'Main sûre', bonus: 0, duration: { scale: 'adventure' }, drBonus }] as never, ...(joueur ? {} : { kind: 'ennemi' }) }, ...(joueur ? {} : { e: { kind: 'heros' }, a: { kind: 'ennemi' } }) });
+      lancer(TOUCHER, 'e', { defense: joueur ? 50 : de });
+      if (!joueur) return contacts()[0].meta!.opposed!.aT.sl;
+      deDeCombat(de);
+      banc.getState().jetLancer('cascade', contacts()[0].id);
+      return contacts()[0].result!.sl!;
+    };
+    expect([dr(12, 1) - dr(12, 0), dr(90, 1) - dr(90, 0)]).toEqual([1, 0]);
+  });
+
   it('l’adversaire tenu par un joueur défend lui-même contre le contact figé d’un lanceur que l’IA conduit', () => {
     mise({ h: { kind: 'ennemi' }, e: { kind: 'heros' }, a: { kind: 'ennemi' } });
     lancer(TOUCHER, 'e', { defense: 12 });

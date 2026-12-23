@@ -1,3 +1,4 @@
+import { SANS_ISSUE } from './journal.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from './faits';
@@ -343,7 +344,7 @@ describe('Faim & repos (LDB 18 l.338) : pas de récupération naturelle sans pro
     c.wounds.current = 5;
     poserLEtat(c, 'extenue', 2, catalogueDuProcessus());
     c.etapeDeRepos = { du: 0 };
-    const log = restRecovery(c, makeRNG(1), [{ jour: 0 }], undefined, catalogue);
+    const log = restRecovery(c, makeRNG(1), SANS_ISSUE, [{ jour: 0 }], undefined, catalogue);
     expect(c.wounds.current).toBe(5);
     expect(stacks(c, 'extenue')).toBe(2);
     expect(log).toContainEqual({ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'prive' } });
@@ -354,7 +355,7 @@ describe('Faim & repos (LDB 18 l.338) : pas de récupération naturelle sans pro
     c.wounds.current = 5;
     poserLEtat(c, 'extenue', 2, catalogueDuProcessus());
     c.etapeDeRepos = { du: 0 };
-    restRecovery(c, makeRNG(1), [{ jour: 0 }], undefined, catalogue);
+    restRecovery(c, makeRNG(1), SANS_ISSUE, [{ jour: 0 }], undefined, catalogue);
     expect(c.wounds.current).toBeGreaterThan(5);
     expect(stacks(c, 'extenue')).toBe(0);
   });

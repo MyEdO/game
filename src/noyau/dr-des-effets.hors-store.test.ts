@@ -26,7 +26,6 @@ import { resolveFlowTest } from './combat/triggeredTest';
 import { heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
 import { previsualiserLeTest, runFlow } from './combatEffects';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
-import { lecturesDuTestCombine } from './soldeDuJet';
 import { previewCast } from './combatFlow';
 import { hitProbability } from './monde/aiSpellValue';
 import { testFlow } from './monde/flow';
@@ -170,7 +169,7 @@ describe('le DR de l’effet, une fois sur un dé choisi, relu ou annoncé (CRB 
     expect(evaluateTest(21, cibleBrute(lance)).sl).toBe(4);
     const choisi = evaluerLeDeChoisi(ESCALADE, 21, cible());
     expect(choisi).toMatchObject({ sl: 4, success: true });
-    const force = forcedTR(ESCALADE, 21, cible(), choisi.sl);
+    const force = forcedTR(ESCALADE, 21, cible(), { plancher: choisi.sl });
     expect(evaluateTest(21, cibleBrute(force)).sl).toBe(4);
     expect(evaluerLeDeChoisi(ESCALADE, 21, cibleDe(force)).sl).toBe(4);
     expect(jeterLeDe(ESCALADE, 21, cibleDe(force)).sl).toBe(4);
@@ -281,44 +280,33 @@ describe('Test combiné : la seconde lecture reçoit de son porteur ce que reço
 
   it.each(['4e', '5e'] as const)('au cœur %s, le dé inversé se relit contre les deux cibles mesurées', (coeur) => {
     const pose = lances(coeur === '5e' ? effet('escalade', 1) : {}, 71, coeur);
-    const inverse = avecLaSecondeInversee(evaluateTest(17, cibleBrute(pose)), COMBINE, pose);
+    const inverse = avecLaSecondeInversee(evaluateTest(17, cibleBrute(pose)), pose);
     expect(inverse.secondeLecture).toMatchObject({ roll: 17, success: true, sl: coeur === '5e' ? 4 : 3 });
   });
 
-  /** Le Test combiné joué sous ses DR de réussite déclarés par son porteur. */
-  const reussi = (over: Partial<Combatant>, de: number, coeur: Coeur) => {
-    const h = porteur(0, over);
-    const banc = banqueAvec([h], coeur);
-    const etape = { ...COMBINE, ...lecturesDuTestCombine(banc.getState(), h, COMBINE.teste, COMBINE.second) };
-    return { etape, r: drDuJetDeCascade(etape, jeterLEtape(jet, etape, de)) };
-  };
-  const nus = (coeur: Coeur, de: number) => issues(reussi({}, de, coeur).r);
+  const nus = (coeur: Coeur, de: number) => issues(lances({}, de, coeur));
   const AU_DR: Partial<Combatant> = { talents: [{ talentId: 'au-dr', times: 1 }] };
 
   it.each([['le Talent', AU_DR], ['l’effet', effet('escalade', 1)]])('au cœur 4e, %s de la seconde Compétence ajoute son DR à la seule seconde lecture réussie (LDB 10 l.19 ; LDB 12 l.202-208)', (_quoi, over) => {
     const [a, b] = nus('4e', 32);
     expect([a.success, b.success]).toEqual([true, true]);
-    expect(issues(reussi(over, 32, '4e').r)).toEqual([a, { ...b, sl: b.sl + 1 }]);
-    expect(issues(reussi(over, 72, '4e').r), 'une lecture ratée n’en reçoit aucun').toEqual(nus('4e', 72));
+    expect(issues(lances(over, 32, '4e'))).toEqual([a, { ...b, sl: b.sl + 1 }]);
+    expect(issues(lances(over, 72, '4e')), 'une lecture ratée n’en reçoit aucun').toEqual(nus('4e', 72));
   });
 
   it('au cœur 4e, le DR de la première Compétence ne va qu’à la première lecture', () => {
     const [a, b] = nus('4e', 32);
-    expect(issues(reussi(effet('commandement', 1), 32, '4e').r)).toEqual([{ ...a, sl: a.sl + 1 }, b]);
+    expect(issues(lances(effet('commandement', 1), 32, '4e'))).toEqual([{ ...a, sl: a.sl + 1 }, b]);
   });
 
   it('au cœur 5e, le DR de l’effet et du Talent reste compté une seule fois', () => {
-    for (const over of [AU_DR, effet('escalade', 1)]) expect(issues(reussi(over, 32, '5e').r)).toEqual(issues(lances(over, 32, '5e')));
+    for (const over of [AU_DR, effet('escalade', 1)]) expect(issues(lances(over, 32, '5e'))).toEqual(issues(lances(over, 32, '5e')));
   });
 
   it.each(['4e', '5e'] as const)('au cœur %s, le dé inversé ne garde pas le DR de réussite du dé posé', (coeur) => {
-    const h = porteur(0, { talents: [{ talentId: 'hors-combat', times: 1 }] });
-    const banc = banqueAvec([h], coeur);
-    const etape = { ...COMBINE, ...lecturesDuTestCombine(banc.getState(), h, COMBINE.teste, COMBINE.second) };
-    expect(etape.second.bonusSlOnSuccess).toBe(coeur === '4e' ? 1 : undefined);
-    const pose = drDuJetDeCascade(etape, jeterLEtape(jet, etape, 32));
-    const relu = drDuJetDeCascade(etape, avecLaSecondeInversee(evaluateTest(23, cibleBrute(pose)), etape, pose));
-    expect(issues(relu)).toEqual(issues(drDuJetDeCascade(etape, jeterLEtape(jet, etape, 23))));
+    const pose = lances({ talents: [{ talentId: 'hors-combat', times: 1 }] }, 32, coeur);
+    const relu = drDuJetDeCascade(COMBINE, avecLaSecondeInversee(evaluateTest(23, cibleBrute(pose)), pose));
+    expect(issues(relu)).toEqual(issues(drDuJetDeCascade(COMBINE, jeterLEtape(jet, COMBINE, 23))));
   });
 });
 

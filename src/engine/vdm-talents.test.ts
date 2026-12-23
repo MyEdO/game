@@ -5,19 +5,18 @@
  *
  * Périmètre PROUVÉ ici : la variante `magie-vdm-incantation` de *Concocter* (`VDM 12 l.411-421`).
  * Des 8 `Empreint de (Vent)` (`VDM 13 l.461-486`, ancre `NADJ 15 l.47-53` pour Ulgu), seule la ligne
- * « Tests » est câblée — par la règle universelle de +DR de Talent (`LDB 10 l.19`), dont
- * `talentTestSLBonus` est la source unique. L'aura de +DR à 8 mètres portée par un TALENT et la
- * substitution de Compétence (Focalisation du Vent) n'ont aucun canal (#874) ; `Assistant magique`
- * (`VDM 13 l.487-493`) n'a ni ligne « Tests » ni Soutien à +20 câblable.
+ * « Tests » se joue ici, par la règle universelle de +DR de Talent (`LDB 10 l.19`), dont
+ * `talentTestSLBonus` est la source unique. Leur aura et `Assistant magique` (`VDM 13 l.487-493`) se prouvent
+ * dans `src/noyau/magie-du-familier.hors-store.test.ts`.
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { resetRule, setRule } from './policy';
 import { talentEffectif } from './combatFeatures/variantesDeTalent.testkit';
-import { talentTestSLBonus } from './magic';
 import { findTalentById } from '../data';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { talentTestSLBonus } from './drDuPorteur.testkit';
 
 const RULE = 'magie-vdm-incantation';
 afterEach(() => resetRule(RULE));

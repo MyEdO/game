@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { faitsDe } from './faits';
 import {
   traumaById,
-  traumaAvecConvalescence,
   dechirureFractureFicheId,
   traumaMovementHalved,
   skillModSum,
@@ -14,8 +13,8 @@ import {
   avecSequelles,
   applyFractureEnd,
   type SequelleNeuve,
-  type Convalescence,
 } from './trauma';
+import { traumaAuxDes, type Convalescence } from './trauma.testkit';
 import { effectiveChar } from './characteristics';
 import { effectiveMovement } from './encumbrance';
 import { defenseValue } from './combat';
@@ -88,7 +87,7 @@ const cat = catalogueDeTest({
 
 /** Trauma de déchirure/fracture posé à `location` (raccourci data-driven : id de fiche → instance). */
 function tk(kind: 'dechirure' | 'fracture', severity: 'mineur' | 'majeur', location: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }): SequelleNeuve {
-  return traumaAvecConvalescence(dechirureFractureFicheId(kind, severity, location), convalescence, location, cat);
+  return traumaAuxDes(dechirureFractureFicheId(kind, severity, location), convalescence, location, cat);
 }
 
 function c(traumas: SequelleNeuve[] | undefined): Combatant {

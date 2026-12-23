@@ -36,9 +36,13 @@ import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { degatsDuProjectile, missileDamage, sortDesVoisins, toucheParLIncantation } from '../../engine/magic';
 import { overcastSourceOf } from '../../engine/overcast';
 import { modulationDeLaFiche } from '../../engine/apportsDeLaFiche';
-import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
+import { formulaExpectation, appliquerLesOps, demandesDeDes, opSansObjet, type GameOp } from '../../engine/ops';
 import { slBonus, valeurAuxDes, type DrsDuCtx } from '../../engine/formule';
-import { makeRNG, totalDuDe, type DiceSpec, type RNG } from '../../engine/dice';
+import {
+  totalDuDe,
+  type DiceSpec,
+  RNG_FERME,
+} from '../../engine/dice';
 import { avecSource, probabiliteDeReussite, cibleDuJetDeCombat, type Cible, type ModulationDuJet } from '../../engine/tests';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { getTestPolicy } from '../../engine/testPolicy';
@@ -63,9 +67,6 @@ export const DRS_MEDIANS: DrsDuCtx = { issue: issueDeMarge(MED_DR), drDIncantati
 /** Aversion au TIR AMI d'une ZdE : blesser/incapaciter un allié pèse FOIS-CECI un gain ennemi équivalent
  *  (>1 → l'IA ne nuke jamais son camp pour un gain marginal). Ressenti, latitude IA. */
 export const FRIENDLY_FIRE_AVERSION = 2;
-/** Graine du RNG de `cloneSousLesOps`, semé à neuf à chaque clone : le score d'un buff ne dépend ni de
- *  l'ordre des évaluations, ni des dés de la partie. */
-const GRAINE_DU_CLONE = 1;
 
 /** Garde NaN : une grandeur dérivée du moteur peut être NaN si les Caractéristiques d'un combattant de
  *  test sont absentes (`{} as never`). On retombe alors sur `fallback` (neutre) → scoring déterministe. */
@@ -144,8 +145,8 @@ export function isNeutralized(h: Combatant, cat: Catalogue = catalogueDuProcessu
 export const HORIZON_DE_BENEFICE = 3;
 /** Contexte de scoring d'UNE op : ennemi de référence (cible des buffs offensifs) + horizon de buff ; `drDOption` : les DR
  *  alloués à l'échelle du Sort, `MED_DR` sans lui ; `formeChoisie` : la forme retenue (`formesAuChoix`) ; `arrivee` : ce que
- *  vaut la meilleure case où une téléportation porte le lanceur. */
-export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number; formeChoisie?: string; arrivee?: number }
+ *  vaut la meilleure case où une téléportation porte le lanceur ; `sourceSpellId` : le Sort dont l'op est l'effet, que juge `opSansObjet`. */
+export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number; formeChoisie?: string; arrivee?: number; sourceSpellId?: string }
 /** Les DR que lisent les échelles sous `ctx`. */
 const drsAttendus = ({ drDOption = MED_DR }: Pick<OpEvalCtx, 'drDOption'>): DrsDuCtx => ({ ...DRS_MEDIANS, drDOption });
 /** Contexte de scoring d'UN sort lancé : ajoute la fiabilité d'incantation `landProb` (fournie). */
@@ -301,13 +302,21 @@ export function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue
   return best;
 }
 
-/** Clone PROFOND de `c` avec `ops` appliquées (charMod/augment/octroi/pose…) — déterministe (RNG semé à neuf,
- *  `GRAINE_DU_CLONE`). Sert au BÉNÉFICE MARGINAL d'un buff (delta réel de l'EV d'attaque) et à la frappe espérée
+/** Clone PROFOND de `c` avec `ops` appliquées (charMod/augment/octroi/pose…) — déterministe, chaque dé demandé lu à sa
+ *  face `naturel`, la moyenne par défaut. Sert au BÉNÉFICE MARGINAL d'un buff (delta réel de l'EV d'attaque) et à la frappe espérée
  *  après une manœuvre sur soi gratuite ; `source` : l'entité qui joue `ops`, connue de la manœuvre ; `drs` : les DR que
- *  lisent ses échelles ; `rng` : ses dés. */
-export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), drs: DrsDuCtx & { formeChoisie?: string } = {}, rng: RNG = makeRNG(GRAINE_DU_CLONE)): Combatant {
+ *  lisent ses échelles. */
+export function cloneSousLesOps(
+  c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), drs: DrsDuCtx & { formeChoisie?: string } = {},
+  naturel: (de: DiceSpec) => number = (de) => Math.round(de.n * (de.sides + 1) / 2),
+): Combatant {
   const clone = structuredClone(c);
-  applyOps(clone, [...ops], { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, rng, source, catalogue: cat, onTempsDeMaladie: () => {}, ...drs });
+  const des = new Map<string, number>();
+  const ctx = { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, source, catalogue: cat, onTempsDeMaladie: () => {}, ...drs, des };
+  for (let demandes = demandesDeDes(ops, clone, { ...ctx, rng: RNG_FERME }); demandes.length; demandes = demandesDeDes(ops, clone, { ...ctx, rng: RNG_FERME }).filter((d) => !des.has(d.cle))) {
+    for (const { cle, spec } of demandes) des.set(cle, totalDuDe(spec, naturel(spec)));
+  }
+  appliquerLesOps(clone, [...ops], ctx);
   return clone;
 }
 
@@ -354,7 +363,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
   const cat = catalogueDu(ctx);
   const drs = drsAttendus(ctx);
   // Une op sans objet sur le sujet (rien à soigner, à retirer, à guérir) ne change pas sa fiche : elle ne vaut rien.
-  if (opSansObjet(subject, op, { ...drs, catalogue: cat })) return 0;
+  if (opSansObjet(subject, op, { ...drs, catalogue: cat, sourceSpellId: ctx.sourceSpellId })) return 0;
   switch (op.op) {
     // DÉGÂTS — sur un ennemi.
     case 'wounds': case 'reduceToZero': case 'banish':
@@ -476,7 +485,7 @@ function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant
  */
 export function spellActionValue(caster: Combatant, spell: SpellData, placement: SpellPlacement, ctx: SpellEvalCtx): number {
   const cat = catalogueDu(ctx);
-  const opCtx: OpEvalCtx = { ...ctx, catalogue: cat };
+  const opCtx: OpEvalCtx = { ...ctx, catalogue: cat, sourceSpellId: spell.id };
   const targetSubjects = placement.kind === 'self' ? [caster]
     : placement.kind === 'unit' ? [placement.subject]
       : placement.covered;

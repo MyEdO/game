@@ -27,6 +27,7 @@ import {
   niSansFocalisation,
   type CastTestModsContext, type FocusResult, type SpellLike,
 } from '../engine/magic';
+import { cibleSoutenue } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -98,8 +99,8 @@ export function progresDeLEtape(jet: NonNullable<CascadeStep['result']>, avant: 
   return extendedTestStep(avant, { ...jet, isDouble: estJete(jet) && isDoubleRoll(jet.roll) }, cible, getTestPolicy(cat));
 }
 
-/** Progrès d'une Activité à Test étendu (Artisanat, Rituel) après son jet, `null` sans cible. Lu par le
- *  résolveur (`interludeFlow`), la narration et la fenêtre. LDB 23 l.78, l.102 ; VDM 02 l.777 ; LDB 12 l.170-185 */
+/** Progrès d'une Activité à Test étendu (Artisanat) après son jet, `null` sans cible. Lu par le
+ *  résolveur (`interludeFlow`), la narration et la fenêtre. LDB 23 l.78, l.102 ; LDB 12 l.170-185 */
 export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogueDuProcessus()): (ReturnType<typeof extendedTestStep> & { cible: number }) | null {
   if (pa.drTarget == null) return null;
   return { ...extendedTestStep(pa.drBefore ?? 0, { success: !!pa.success, sl: pa.sl, isDouble: pa.roll != null && isDoubleRoll(pa.roll) }, pa.drTarget, getTestPolicy(cat)), cible: pa.drTarget };
@@ -119,20 +120,20 @@ export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 's
 }
 
 /** Le nombre MOYEN de Rounds de Focalisation qui portent la réserve de `lanceur` au NI de `sort`, sous le contexte `ctx` du
- *  jet : les cent dés de chaque Round (`issueModulee`, `focusDROf`), depuis chaque réserve atteinte, au pas que le jeu joue
+ *  jet, son Soutien (`soutien`) compris : les cent dés de chaque Round (`issueModulee`, `focusDROf`), depuis chaque réserve atteinte, au pas que le jeu joue
  *  (`progresDeFocalisation`, puis `focusCriticalDR` sur un Critique). `null` sans Compétence Focalisation, ou quand une
  *  réserve atteinte ne mène jamais au NI. `modulation` : comme `castLandProbability`. LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145 */
 export function roundsDeFocalisationAttendus(
-  lanceur: Combatant, sort: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell' | 'niMods'>, cat: Catalogue = catalogueDuProcessus(),
+  lanceur: Combatant, sort: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell'>, cat: Catalogue = catalogueDuProcessus(),
   modulation?: ModulationDuJet | null,
 ): number | null {
   const skill = focalisationTestee(lanceur, sort, cat);
   if (!skill) return null;
   const policy = getTestPolicy(cat);
-  const cible = cibleDuTest(focalisationValue(lanceur, skill, cat), ctx.difficulty, ctx.extraMod, policy, sommeDesModificateursDR(drDesEffets(lanceur, {}, cat)));
-  const recue = modulation === undefined ? modulationDeLaFiche(lanceur, { teste: { skill } }, cible, cat) : modulation;
+  const cible = cibleSoutenue(cibleDuTest(focalisationValue(lanceur, skill, cat), ctx.difficulty, (ctx.extraMod ?? 0) + (ctx.soutien?.bonus ?? 0), policy, sommeDesModificateursDR(drDesEffets(lanceur, {}, cat))), ctx.soutien);
+  const recue = modulation === undefined ? modulationDeLaFiche(lanceur, { teste: { skill }, composeSonDR: true }, cible, cat) : modulation;
   if (!recue) return null;
-  const ni = niSansFocalisation(sort, lanceur, ctx.env, cat);
+  const ni = niSansFocalisation(sort, lanceur, ctx.env, cat, ctx.niMods);
   const atSea = !!ctx.sea?.atSea;
   // Les cent dés, groupés par ce que le pas en lit.
   const issues = new Map<string, { res: Parameters<typeof progresDeFocalisation>[1]; critique: boolean; poids: number }>();

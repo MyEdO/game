@@ -8,10 +8,12 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import { makeRNG } from './dice';
-import { cadrerLeContrecoup, type MiscastResult, type MiscastSeverity } from './miscast';
+import { cadrerLeContrecoup, contrecoupALier, type MiscastResult, type MiscastSeverity } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { setRule, resetRule } from './policy';
-import { applyOps } from './ops';
+import { lierLesTirages } from './flowCore';
+import { valeurAuxDes } from './formule';
+import { appliquerLesOps, applyOps } from './ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   castingValue, castBlockedBy, plafondDeDR, castPenaltyMod,
@@ -194,7 +196,8 @@ describe('tables migrées — sweep d\'application', () => {
     const r = Array.from({ length: 100 }, (_, i) => tirerAuDe(sev, i + 1, cat, { peche })).find((x) => x.tirage.rangee.id === id)!;
     const c = hero();
     const avant = deuxVoies(c, skill);
-    applyOps(c, r.ops, cadrerLeContrecoup(r, c, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), now: 0 }).ctx);
+    const lie = lierLesTirages(contrecoupALier(r), (de) => valeurAuxDes(de, c, (spec) => spec.n, cat));
+    appliquerLesOps(c, lie.ops, cadrerLeContrecoup(lie, c, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, now: 0 }).ctx);
     expect(deuxVoies(c, skill)).toEqual(avant.map((v) => v + mod));
     const autres = (['priere', 'langue', 'focalisation'] as const).filter((s) => s !== skill);
     expect(autres.map((s) => deuxVoies(c, s))).toEqual(autres.map((s) => deuxVoies(hero(), s)));

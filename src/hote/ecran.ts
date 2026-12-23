@@ -77,7 +77,9 @@ import {
   type Catalogue,
   pursuitOf, enCourse, roleDansLaPoursuite, courseEnPointsOf, ecartAuPlusProche, type CourseEnPoints,
   taverneEnVue,
+  enCo,
   fromBrass,
+  offresDuLot,
   totalDesBourses,
   libelleDuStatut,
   faitsDeLEtape,
@@ -91,6 +93,7 @@ import {
   infirmerieEnVue,
   type HealMode,
   enTeteDuPorteur,
+  fenetreDesParticipants,
   libelleDuDepot,
   forcesAPreparer,
   entreeDe,
@@ -224,6 +227,7 @@ import {
   type Ligne,
   type PanneauDeLHote,
   type Paysage,
+  type Portrait,
   type Plan,
   type PionDuPlan,
   type PointDuPlan,
@@ -575,7 +579,7 @@ function jetDeLaLigne(etat: Jeu & { readonly catalogue?: Catalogue }, id: string
           ...verdictDuTest(l.jet.verdict === 'reussite'),
           ...(l.jet.stupefiant ? { verdict: libelleDuStupefiant(l.jet.verdict) } : {}),
           ...(l.jet.critique ? { critique: true as const } : {}),
-          ...(l.seuil ? { verdict: l.jet.verdict === 'reussite' ? l.seuil.reussite : l.seuil.echec } : {}),
+          ...(l.seuil ? { verdict: l.jet.verdict === 'reussite' ? l.seuil.reussite : l.seuil.echec, ton: 'neutre' as const } : {}),
         } : {}),
       });
     case 'table': return jet(id, { ...qui, libelle: l.table, ...(l.jet ? { resultat: String(l.jet.effectif), verdict: l.jet.ligne } : {}) });
@@ -684,6 +688,8 @@ function surLesCartes(etat: Jeu & { readonly catalogue?: Catalogue }, p: Project
   return { restants, parHeros };
 }
 
+const etapeEnCours = ({ pendingCascade: pc }: Jeu) => pc?.participants[pc.cursor];
+
 /** Les noms d'un camp, chaque homonyme compté une fois. */
 const nomsRegroupes = (noms: readonly string[]): string => noms.flatMap((n, k) => {
   const memes = noms.filter((m) => m === n).length;
@@ -708,7 +714,8 @@ function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
   if (cle !== 'cascade' && cle !== 'voyage') return [];
   const mer = etat.travelPlan?.sea?.crisis;
   if (mer?.kind === 'poursuite') {
-    return [{ ...jauge('poursuite/mer', mer.label, [mer.distance, mer.escapeAt]), course: { role: t('pursuit.poursuivant'), nom: mer.label, issues: [t('pursuit.abordage'), t('pursuit.semes')] } }];
+    return [{ ...jauge('poursuite/mer', mer.label, [Math.max(0, mer.distance), mer.escapeAt]), course: { role: t('pursuit.poursuivant'), nom: mer.label, issues: [t('pursuit.abordage'), t('pursuit.semes')],
+      ...(etapeEnCours(etat)?.kind === 'equipage-poursuite' ? {} : { horsManche: true as const }) } }];
   }
   const enPoints = courseEnPointsOf(etat);
   if (enPoints) return ecartsDesPoursuivis(etat, enPoints);
@@ -718,17 +725,24 @@ function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
   const fuit = role === 'fleeing';
   const nom = nomsRegroupes(enCourse(etat, course, fuit ? 'pursuing' : 'fleeing').map((c) => c.label));
   return [{
-    ...jauge('poursuite/terre', t('step.manche', { n: String(course.manche), quoi: t(fuit ? 'pursuit.openFleeing' : 'pursuit.openPursuing') }), [course.distance, course.escapeAt]),
+    ...jauge('poursuite/terre', t('step.manche', { n: String(course.manche), quoi: t(fuit ? 'pursuit.openFleeing' : 'pursuit.openPursuing') }), [Math.max(0, course.distance), course.escapeAt]),
     course: { role: t(fuit ? 'pursuit.poursuivant' : 'pursuit.proie'), nom, issues: fuit ? [t('pursuit.rattrapes'), t('pursuit.semes')] : [t('pursuit.rejointe'), t('pursuit.echappee')] },
   }];
 }
+
+/** Ce que les dés de l'arrivage mettent à l'étal (`offresDuLot`), une ligne par cargaison. */
+const arrivage = (etat: Jeu & { readonly catalogue?: Catalogue }): Element[] => {
+  const offres = offresDuLot({ ...etat, catalogue: catalogueDu(etat) });
+  if (!offres) return [];
+  return offres.length ? offres.map((o, k) => ligne(`issue/${k}`, `${o.label} · ${t('ecran.commerce.encA', { enc: o.enc, prix: formatMoney(enCo(o.basePrice)) })}`)) : [ligne('issue', t('ecran.marche.vide'))];
+};
 
 /** Le corps de la fenêtre qui tient la main : sur l'étape d'attaque de la cascade, la fenêtre d'attaque
  *  (`fenetreDAttaque`) ; sur son étape de Défense, qui attaque qui (`fenetreDeDefense`) et le jet de sa réaction avant
  *  le dé ; puis les jets de la fenêtre (`jetsEnVue`), l'issue de la Défense, ce que l'étape de la cascade révèle ou
  *  annonce, le Sauvetage par le Destin et la victoire en attente ; les éléments propres à la fenêtre ont pour id la clé
  *  qu'en donne le noyau (`fenetreDuJeu`). */
-function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection, jetsRestants: Element[]): Element[] {
+function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection, jetsRestants: Element[], navire: Plan['navire']): Element[] {
   const cat = catalogueDu(etat);
   const { cle } = garanti(fenetreDuJeu(etat), 'fenetre', 'fenêtre qui tient la main');
   const { jets } = p;
@@ -750,7 +764,7 @@ function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     ...echoppe(etat, p),
     ...marche(p, cat),
     ...(cle === 'port' ? escale(etat) : []),
-    ...voyage(p),
+    ...voyage(p, navire),
     ...incidentDeNavigation(etat, cle),
     ...annoncesDeLEtape(etat, cle, jets),
     ...ecartDePoursuite(etat, cle),
@@ -760,6 +774,7 @@ function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     ...nuitDuRepos(p, cle),
     ...(cle === 'jeuxDeTaverne' ? tablesDeJeu(etat) : []),
     ...jetsRestants,
+    ...(cle === 'etalLot' ? arrivage(etat) : []),
     ...(defenseVisible && defense?.issue ? [ligne('defense/issue', texteDuCoup(defense.issue.coup))] : []),
     ...revelationDeLEtape(etat),
     ...issueDeLEtape(etat),
@@ -1044,10 +1059,10 @@ function gestesDActiviteDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogu
         ? { type: typeDuChoix(a.gestes.length), id: a.id, ton: 'neutre', libelle: a.libelle, focus: false, refus: humanizeRefus(a.refus, cat), valeurs: a.gestes.map((g, i) => ({ ...boutonDeGeste(`${a.id}/${i}`, avecCout(g.libelle, g.cout), g.geste, humanizeRefus(g.refus, cat)), ...fiche })), ...(a.activite ? lieuDUneActivite(etat, h.id, a.activite) : {}) }
         : { ...boutonDuNoyau(a.id, a.gestes[0], cat), ...fiche, ...aSonLieu(a.id, forcesAPreparer(etat)) };
     }),
-    { ...formulaireDuNoyau(`depot/${h.id}`, t('ecran.repit.depot'), h.depot, h.depot.refus ? [] : [
+    ...(h.depot ? [{ ...formulaireDuNoyau(`depot/${h.id}`, t('ecran.repit.depot'), h.depot, h.depot.refus ? [] : [
       saisieDeValeurs('genre', t('ecran.repit.genre'), h.depot.genres.map((g) => ({ ...g, libelle: t(`interlude.genre.${g.valeur}`), refus: humanizeRefus(g.refus, cat) }))),
       { type: 'saisieNombre', id: 'montant', ton: 'neutre', nom: 'montant', optionnel: false, libelle: t('ecran.repit.montant'), valeur: h.depot.pas, min: h.depot.pas, max: h.depot.max, pas: h.depot.pas },
-    ], cat), lieu: laBanque(cat) },
+    ], cat), lieu: laBanque(cat) }] : []),
   ];
 }
 
@@ -1416,13 +1431,13 @@ function paysageDeLaHalte(toit: Repos['toit'], v: Voyage | null): IdDeCouche[] {
 
 /** La frise du trajet, en plan d'une seule ligne : le départ nommé, chaque nuit passée en route à sa distance, sans nom,
  *  qui porte le croissant de la nuit passée, là où est le groupe (`ici`, en `reussite`, sans nom), l'arrivée nommée ; la
- *  route faite en `alerte`, celle qui reste en `neutre` ; sans décor (`DECOR_DU_PLAN_VIDE`). */
-function friseDuVoyage(v: Voyage): Plan {
+ *  route faite en `alerte`, celle qui reste en `neutre` ; sans décor (`DECOR_DU_PLAN_VIDE`), et la coque `navire` qui le porte. */
+function friseDuVoyage(v: Voyage, navire: Plan['navire']): Plan {
   const point = (id: string, nom: string, km: number, ton: Ton, elements: Element[] = []): Plan['points'][number] => ({ type: 'point', id, nom, x: v.km > 0 ? km / v.km : 1, y: 0, ton, elements });
   const nuit: Icone = { type: 'icone', id: 'nuit', icone: 'voyage/nuit-passee' };
   const faits = [point('depart', v.de, 0, 'neutre'), ...v.journees.map((j, i) => point(`nuit/${i}`, '', j.jusqua, 'neutre', [nuit])), point('ici', '', v.fait, 'reussite')];
   const points = [...faits, point('arrivee', v.vers, v.km, 'neutre')];
-  return { type: 'plan', id: 'voyage/frise', cadre: null, emprise: EMPRISE_ENTIERE, noms: null, ecran: null, niveaux: [1], pions: [], symbole: LARGEUR_DU_SYMBOLE, decor: DECOR_DU_PLAN_VIDE, esquisse: null, surligne: null, points, traits: points.slice(1).map((p, i) => ({ id: p.id, de: points[i].id, vers: p.id, trace: [points[i], p].map(({ x, y }) => ({ x, y })), ton: i < faits.length - 1 ? 'alerte' : 'neutre' })) };
+  return { type: 'plan', id: 'voyage/frise', ...(navire && { navire }), cadre: null, emprise: EMPRISE_ENTIERE, noms: null, ecran: null, niveaux: [1], pions: [], symbole: LARGEUR_DU_SYMBOLE, decor: DECOR_DU_PLAN_VIDE, esquisse: null, surligne: null, points, traits: points.slice(1).map((p, i) => ({ id: p.id, de: points[i].id, vers: p.id, trace: [points[i], p].map(({ x, y }) => ({ x, y })), ton: i < faits.length - 1 ? 'alerte' : 'neutre' })) };
 }
 
 /** La carte du trajet, en plan mis en page sur ses deux bouts : chaque lieu que la carte montre, nommé s'il est le
@@ -1492,7 +1507,6 @@ function annoncesDeLEtape(etat: Jeu & { readonly catalogue?: Catalogue }, cle: s
     return [
       { type: 'icone', id: vapeur ? 'voyage/fuite' : 'voyage/peril', icone: vapeur ? 'voyage/navire-a-voile' : 'nautique/bois-flottant' },
       ...(enjeu ? [ligne('voyage/enjeu', enjeu, 'alerte')] : []),
-      ...(e.options ?? []).flatMap((o) => o.detail ? [ligne(`peril/${o.key}`, [o.label, o.detail].join(t('ecran.separateur')))] : []),
     ];
   }
   const tiree = e.kind === 'critiqueDeNavire' && e.table?.result && (!e.actorId || porteurEnVue(etat, e.actorId)) ? ref?.key : undefined;
@@ -1506,7 +1520,7 @@ function annoncesDeLEtape(etat: Jeu & { readonly catalogue?: Catalogue }, cle: s
  *  (`scene` : son paysage, le ciel du moment, le jour de route, la météo et le moment du jour, un jour de route par
  *  nuit passée en route) ; puis le titre de sa carte et sa carte (`carteDuVoyage`), la distance qui reste avant l'arrivée dans son unité,
  *  le choix de sa cadence, celle qu'il joue pressée, et sa frise (`friseDuVoyage`). */
-function voyage(p: Projection): Element[] {
+function voyage(p: Projection, navire: Plan['navire']): Element[] {
   const v = p.voyage;
   if (!v) return [];
   const dernier = v.journees[v.journees.length - 1];
@@ -1524,7 +1538,7 @@ function voyage(p: Projection): Element[] {
       type: 'choix', id: 'voyage/cadence', ton: 'neutre', libelle: t('ecran.voyage.cadence'), focus: false, refus: null,
       valeurs: v.cadences.map((c) => boutonDeGeste(c.cadence, t(`ecran.cadence.${c.cadence}`), c.geste, null, c.cadence === v.cadence)),
     } satisfies Choix] : []),
-    friseDuVoyage(v),
+    friseDuVoyage(v, navire),
   ];
 }
 
@@ -1601,14 +1615,15 @@ function marche(p: Projection, cat: Catalogue): Element[] {
 }
 
 /** L'élément `e` refait par `f`, ses enfants d'abord (les éléments d'une entité, les valeurs d'un choix, les éléments
- *  des points d'un plan), à toute profondeur. */
+ *  des points d'un plan, ceux de sa `page`), à toute profondeur. */
 export function refaire(e: Element, f: (x: Element) => Element): Element {
   const parEnfant = (x: Element) => refaire(x, f);
-  if (e.type === 'entite') return f({ ...e, elements: e.elements.map(parEnfant) });
-  if (e.type === 'bouton' && e.classes) return f({ ...e, classes: e.classes.map(parEnfant).filter((x): x is Bouton => x.type === 'bouton') });
-  if (e.type === 'choix' || e.type === 'liste') return f({ ...e, valeurs: e.valeurs.map(parEnfant).filter((x): x is Bouton => x.type === 'bouton') });
+  const page = 'page' in e && e.page ? { page: { ...e.page, elements: e.page.elements.map(parEnfant) } } : {};
+  if (e.type === 'entite') return f({ ...e, elements: e.elements.map(parEnfant), ...page });
+  if (e.type === 'bouton' && e.classes) return f({ ...e, classes: e.classes.map(parEnfant).filter((x): x is Bouton => x.type === 'bouton'), ...page });
+  if (e.type === 'choix' || e.type === 'liste') return f({ ...e, valeurs: e.valeurs.map(parEnfant).filter((x): x is Bouton => x.type === 'bouton'), ...page });
   if (e.type === 'plan') return f({ ...e, points: e.points.map((p) => ({ ...p, elements: p.elements.map(parEnfant) })) });
-  return f(e);
+  return f({ ...e, ...page });
 }
 
 /** Les clés des choix de fenêtre (`fenetreChoisir`) que jouent les boutons de `elements`, à toute profondeur
@@ -1756,7 +1771,7 @@ const texteDeLEtape = (e: EtapeDeConvalescence): string =>
 
 /** La puce d'un fait que révèle l'étape courante, sous l'espace `cle`, au ton de son fait (`tonDuFait`). */
 export type FaitVisible<F = FaitApplique> = F extends FaitApplique ? Omit<F, 'camp'> : never;
-function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton): Puce {
+export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton): Puce {
   switch (f.genre) {
     case 'localisation': return puce(`${cle}/localisation`, t('ecran.critique.localisation'), locationLabel(f.valeur, porteurParId(etat, f.cible)?.bodyShape), null, ton);
     case 'blessures': return puce(`${cle}/blessures/${i}`, t('ecran.jauge.blessures'), avecSigne(f.valeur), null, ton);
@@ -2332,6 +2347,21 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
   };
 }
 
+/** Le portrait de `id`, aucun hors de la vue du groupe ou sans corps à l'écran. */
+export const visage = (etat: Jeu, id: string): Portrait[] =>
+  porteurEnVue(etat, id) && combattantDeLEcran(etat, id) ? [{ type: 'portrait', id: 'portrait', combattant: id }] : [];
+
+/** Le choix `e` des héros qui participent au Test, chacun à son visage ; tout autre élément tel quel. */
+function testeursEnVue<E extends Element>(etat: Jeu, e: E): E {
+  if (e.type !== 'choix' || !e.id.endsWith('#participants')) return e;
+  const retenus = fenetreDesParticipants(etat)?.participants?.choisies ?? [];
+  return { ...e, valeurs: e.valeurs.map((b) => {
+    const liste = 'args' in b.jeu ? (b.jeu.args[2] as readonly string[]) : [];
+    const qui = liste.find((x) => !retenus.includes(x)) ?? retenus.find((x) => !liste.includes(x));
+    return qui ? { ...b, page: entite(qui, b.libelle, visage(etat, qui)) } : b;
+  }) };
+}
+
 /** Les zones de l'écran (`zonesDeLEcran`) avant le refus du siège local. */
 function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre | null, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
   const cat = catalogueDu(etat);
@@ -2342,11 +2372,11 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const gestesDeLaFenetre = fenetre?.gestes.filter((g) => clesDesGestes.has(g.cle)) ?? [];
   const { restants: gestes, parHeros: gestesSurLesCartes } = gestesDesCartes(etat, p, elementsDesGestes(gestesDeLaFenetre));
   const { restants: jetsRestants, parHeros: jetsSurLesCartes } = surLesCartes(etat, p);
-  const corps = fenetre ? corpsDeLaFenetre(etat, p, jetsRestants) : [];
   const semaine = fenetre?.disposition === 'activitesEnMer';
-  if (semaine || (fenetre?.disposition === 'voyage' && (p.voyage?.voie === 'maritime' || p.voyage?.voie === 'fluvial'))) {
-    corps.push(...bord(etat, semaine, p.voyage ? p.voyage.journees.length + 1 : null));
-  }
+  const surLEau = p.voyage?.voie === 'maritime' || p.voyage?.voie === 'fluvial';
+  const aBord = semaine || surLEau ? bord(etat, semaine, p.voyage ? p.voyage.journees.length + 1 : null) : [];
+  const enPanneau = semaine || fenetre?.disposition === 'voyage';
+  const corps = fenetre ? [...corpsDeLaFenetre(etat, p, jetsRestants, enPanneau ? undefined : aBord[0]), ...(enPanneau ? aBord : [])] : [];
   const portes = choixPortes(corps);
   const reglages = new Set(gestesDeLaFenetre.filter((g) => g.reglage).map((g) => g.cle));
   const proprietaire = fenetreDuJeu(etat)?.proprietaire;
@@ -2361,7 +2391,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
       const porteur = e.type === 'jet' && e.combattant !== null && testeurs.has(e.combattant) ? porteurParId(etat, e.combattant) : undefined;
       return porteur ? { ...e, reserves: reservesDuPorteur(porteur, 'test') } : e;
     }),
-    'fenetre.reglages': enReglage,
+    'fenetre.reglages': enReglage.map((g) => testeursEnVue(etat, g)),
     ...infirmerie(etat, enReglage),
     'fenetre.gestes': gestes.filter((g) => !reglages.has(g.id) && !portes.has(g.id)),
     ...zonesDuTour(etat, c, fiche),

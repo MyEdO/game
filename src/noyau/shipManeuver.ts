@@ -11,14 +11,12 @@
 import { entreeDeRefus, type RefusNonTentable } from '../engine/journal';
 import {
   rollTest,
-  evaluerLeDeChoisi,
   forcedTR,
   easeDifficulty,
   bestForcedRoll,
   ECHEC_SANS_JET,
   ligneSansJet,
   type EchecSansJet,
-  type TestResult,
   cibleDe,
   cibleMesuree,
   bumpSL,
@@ -31,14 +29,7 @@ import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNa
 import { cargoOverload } from '../engine/seaVoyage';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import { avarieDeVoile, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
-import {
-  crewRoleValue,
-  crewRoleTestMods,
-  jetDuRole,
-  crewTalentDR,
-  capToSuccesMinime,
-  crewTestSuccess,
-} from '../engine/crewMorale';
+import { crewRoleValue, crewRoleTestMods, jetDuRole, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
 import { emettreLaFormation, placementPenalty, translaterFormation } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
@@ -87,16 +78,10 @@ import { openRoll, testeurDOffice } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
 
-/** Issue du dé `t` de `crew` à son rôle `role` : le DR des avaries du navire sur la Compétence tenue, et sur un jet réussi son
- *  DR de Talent (`crewTalentDR`) ; la source du jet et du dé fixé. MDG 14 l.13 ; LDB 10 l.19 */
-export function issueDuRole<T extends TestResult>(t: T, crew: Combatant, role: CrewRoleData, navigation: RefDesignee, critiques: readonly string[] | undefined, used: RefDesignee, cat: Catalogue): T {
-  return bumpSL(t, drCompte(t, drDuCritiqueDeNavire(critiques, used.id, cat)) + (t.success ? crewTalentDR(crew, role, navigation, cat) : 0));
-}
-
 /** Jet d'UN contributeur à son rôle : Test de la compétence du rôle (MDG 14). PUR (RNG injecté). Rend la LIGNE
  *  de la rangée — le jet, ou `ligneSansJet` avec le refus nommé (LDB 09 l.30 ; #2588 Q1). `null` si le
- *  rôle est inconnu. La valeur suit `crewRoleValue` (meilleure compétence du rôle pour ce marin) ; sur un jet
- *  RÉUSSI s'ajoute le +DR de Talent en contexte Test d'équipage (`crewTalentDR` — Commandant émérite, MDG 09 l.54).
+ *  rôle est inconnu. La valeur suit `crewRoleValue` (meilleure compétence du rôle pour ce marin) ;
+ *  la porte lit les DR du marin au contexte du Test d'équipage (`jetDuRole`). MDG 09 l.54
  *  `sense` (optionnel) : sens narratif du Test précis (Vigie du phare, MDG 13 l.337) — transmis à `crewRoleValue`. */
 export function rollCrewRole(
   crew: Combatant, roleId: string, navigation: RefDesignee, rng: RNG, cumul = false, sense: PairedSense | undefined = undefined,
@@ -108,7 +93,7 @@ export function rollCrewRole(
   if (rv.refus != null) return ligneSansJet(rv.refus);
   const surCible = crewRoleTestMods(crew, role, navigation, sense, cat).reduce((s, m) => s + m.value, 0);
   const t = rollTest(jetDuRole(crew, rv.used), rv.value, difficulteDuRole(cumul), rng, surCible);
-  const b = issueDuRole(t, crew, role, navigation, critiques, rv.used, cat);
+  const b = bumpSL(t, drCompte(t, drDuCritiqueDeNavire(critiques, rv.used.id, cat)));
   return { result: { roll: b.roll, sl: b.sl, ...cibleMesuree(b) } };
 }
 
@@ -132,8 +117,7 @@ export function forceCrewRole(
   if (rv.refus != null) return null; // aucun jet à forcer — LDB 17 l.68, LDB 09 l.30
   // Résilience à DR max ; cible abaissée de +2 crans si cumul (Manque de bras, l.53). Le dé forcé est
   // POLICY-AWARE (`bestForcedRoll` : standard → 01 = DR max ; Fast DR → dé le plus haut, LDB 12 l.102) —
-  // un 01 en dur DONNERAIT DR 0 en Fast DR (dizaines du jet). `crewTalentDR` (Commandant émérite, MDG 09 l.54)
-  // PRÉSERVÉ, ajouté au DR (jamais double-compté).
+  // un 01 en dur DONNERAIT DR 0 en Fast DR (dizaines du jet).
   // La cible passe par le MONTEUR, donc par `clampTarget` — le MÊME écrêtage que `rollTest` applique
   // au jumeau qui roule (`rollCrewRole`, ci-dessus). Effet MESURÉ aux bornes seulement : une valeur
   // de rôle à 110 rend DR 9 (cible 99), pas DR 11. Alignement VOULU : les deux
@@ -142,9 +126,9 @@ export function forceCrewRole(
   const { target } = ligne;
   const cible = cibleDe(ligne);
   const die = bestForcedRoll(target);
-  const jet = jetDuRole(crew, rv.used);
-  const t = forcedTR(jet, die, cible, evaluerLeDeChoisi(jet, die, cible).sl + crewTalentDR(crew, role, navigation, cat) + drDuCritiqueDeNavire(critiques, rv.used.id, cat));
-  return { roll: die, target, sl: t.sl };
+  const critique = drDuCritiqueDeNavire(critiques, rv.used.id, cat);
+  const t = bumpSL(forcedTR(jetDuRole(crew, rv.used), die, cible, { plancher: 1 - critique }, undefined, undefined, cat), critique);
+  return { roll: die, sl: t.sl, ...cibleMesuree(t) };
 }
 
 /** Total du Test d'équipage de MANŒUVRE (MDG 14 l.13) : Σ des DR des contributeurs, le rôle ESSENTIEL compté

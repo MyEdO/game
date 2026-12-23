@@ -26,6 +26,7 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dureeDuCtx, resolveFormula, type Formula, type GameOp, type OpsCtx } from './ops';
+import { RNG_FERME } from './dice';
 import { opDeContrecoupSchema } from '../data/schemas/grammaire/mecanique';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import {
@@ -236,11 +237,21 @@ export function rollMiscast(
   return { tirage, ops, targetOps, ...(testFlow ? { testFlow } : {}), ...(row.duree ? { duree: lie(row.duree) as MiscastResult['duree'] } : {}), ...(row.autour ? { autour: lie(row.autour) as MiscastResult['autour'] } : {}) };
 }
 
-/** Le contexte `ctx` sous la durée commune du contrecoup `m`, et le rayon de son aire en mètres (0 sans aire) : leurs dés
+/** Le contrecoup `m`, la durée commune et le rayon de sa rangée posés en valeurs liées (`lierLesTirages`) : leurs dés
  *  tombent une fois pour toute la rangée. CRB 070 l.177, l.196 */
-export function cadrerLeContrecoup(m: Pick<MiscastResult, 'duree' | 'autour'>, caster: Combatant, ctx: OpsCtx): { ctx: OpsCtx; metres: number } {
+export function contrecoupALier(m: MiscastResult): MiscastResult {
   return {
-    ctx: m.duree ? { ...ctx, ...dureeDuCtx(m.duree, caster, ctx) } : ctx,
-    metres: m.autour ? resolveFormula(m.autour.radiusMeters, caster, ctx.rng, undefined, undefined, undefined, undefined, undefined, undefined, ctx.catalogue) : 0,
+    ...m,
+    ...(m.duree ? { duree: Object.fromEntries(Object.entries(m.duree).map(([unite, de]) => [unite, { tire: 'duree', de }])) as MiscastResult['duree'] } : {}),
+    ...(m.autour ? { autour: { ...m.autour, radiusMeters: { tire: 'rayon', de: m.autour.radiusMeters } } } : {}),
+  };
+}
+
+/** Le contexte `ctx` sous la durée commune du contrecoup `m`, et le rayon de son aire en mètres (0 sans aire), leurs dés
+ *  déjà tombés (`contrecoupALier`). CRB 070 l.177, l.196 */
+export function cadrerLeContrecoup(m: Pick<MiscastResult, 'duree' | 'autour'>, caster: Combatant, ctx: Omit<OpsCtx, 'rng'>): { ctx: Omit<OpsCtx, 'rng'>; metres: number } {
+  return {
+    ctx: m.duree ? { ...ctx, ...dureeDuCtx(m.duree, caster, { ...ctx, rng: RNG_FERME }) } : ctx,
+    metres: m.autour ? resolveFormula(m.autour.radiusMeters, caster, RNG_FERME, undefined, undefined, undefined, undefined, undefined, undefined, ctx.catalogue) : 0,
   };
 }

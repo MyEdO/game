@@ -6,12 +6,13 @@ import { faitsDe } from './faits';
 import { stampCriticalEscalation, settleHealedCriticals, removeSurgicalTrauma, skillModSum, surgeryTraumas, avecSequelles } from './trauma';
 import { resolveCritique } from './critical';
 import { poserLEtat, retirerLEtat, projeterLesEtats } from './conditions';
-import { applyOps, skillDRBonus } from './ops';
+import { applyOps } from './ops';
 import type { Combatant, HitLocation } from './types';
 import type { RNG } from './dice';
 import type { CritEscalation } from '../data/criticals';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { skillDRBonus } from './drDuPorteur.testkit';
 
 const C = (over: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
@@ -27,7 +28,7 @@ const seq = (vals: number[]): RNG => desEnSuite(vals, { boucle: true });
 
 const stamp = (loc: HitLocation, esc: CritEscalation) => {
   const traumas: Combatant['traumas'] = [];
-  stampCriticalEscalation(traumas!, esc, loc, C({}), seq([5]), []);
+  stampCriticalEscalation(traumas!, esc, loc, C({}), []);
   return traumas!;
 };
 

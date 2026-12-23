@@ -15,9 +15,9 @@ import { desDuTest } from '../engine/dice.testkit';
 import { faitsDe } from '../engine/faits';
 import { evalCondition } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyOps, charDRBonusOf, skillDRBonus } from '../engine/ops';
+import { applyOps, charDRBonusOf } from '../engine/ops';
 import { testValue } from '../engine/skills';
-import type { Combatant } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { zonesDeLEcran } from '../hote/ecran';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
@@ -26,6 +26,7 @@ import { applyEffects } from './combatEffects';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { runDailyUpkeep } from './upkeep';
+import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 
 const source = { book: 'mer-des-griffes', page: 130 };
 const [HUMEUR, LUNE] = [idDeFixture('jauge', 'humeur-du-banc'), idDeFixture('jauge', 'lune-du-banc')];
@@ -78,7 +79,7 @@ beforeEach(() => {
 
 it('un palier franchi pèse sur les Tests du héros visé, au nom du palier ; quitté, il ne pèse plus', () => {
   const charme = { skill: { id: 'charme' } };
-  const lire = () => [testValue(heros(), charme), testValue(heros(), { skill: { id: 'athletisme' } }), skillDRBonus(heros(), { id: 'charme' }), charDRBonusOf(heros(), 'force')];
+  const lire = () => [testValue(heros(), charme), testValue(heros(), { skill: { id: 'athletisme' } }), skillDRBonus(heros(), { id: 'charme' }), sommeDesModificateursDR(charDRBonusOf(heros(), 'force', catalogueDuProcessus()))];
   const avant = lire();
   jouer(glisser(HUMEUR, 'ombre'));
   expect(heros().jauges).toEqual({ [HUMEUR]: { score: -1 } });
