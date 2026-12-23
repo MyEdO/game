@@ -932,6 +932,7 @@ function herosDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pr
     ...(itl.regional ? [ligne('repit/regional', t('ecran.repit.regional', { evenement: itl.regional.nom }))] : []),
     ...(itl.gaspille ? [ligne('repit/cloture', t('ecran.repit.cloture', { montant: formatMoney(itl.gaspille) }), 'alerte')] : []),
     ...itl.entretiensManques.map((e, i) => ligne(`repit/entretien/${i}`, t('ecran.repit.entretien', e), 'alerte')),
+    ...itl.dettes.map((d, i) => ligne(`repit/dette/${i}`, t(!d.payee ? 'ecran.repit.detteEntiere' : d.reste ? 'ecran.repit.detteDue' : 'ecran.repit.dettePayee', { nom: d.nom, payee: formatMoney(d.payee ?? fromBrass(0)), reste: formatMoney(d.reste ?? fromBrass(0)) }), d.reste ? 'alerte' : 'neutre')),
     ...itl.quotas.map((q, i) => ligne(`repit/quota/${i}`, t(q.paye ? 'ecran.repit.quotaPaye' : 'ecran.repit.quotaDu', { nom: q.nom, sorte: q.sorte, montant: formatMoney(q.montant) }), q.paye ? 'neutre' : 'alerte')),
     ...(itl.achats ?? []).map((g) => boutonDuNoyau(`repit/achats/${g.id}`, g, cat)),
     ...itl.heros.map((h): Entite => ({

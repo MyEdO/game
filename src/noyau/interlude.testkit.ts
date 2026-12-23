@@ -20,6 +20,7 @@ import type {
 } from './designations';
 import { refusDuChoix } from './choixDeFenetre';
 import type { CiblesChoisies } from './verdictsDInterlude';
+import type { SensDuStatut } from '../engine/social';
 import type { InterludeState } from './interludeFlow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -37,7 +38,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
  *  chaque associé à l'Entreprise financée (héros, sous de cuivre), son créancier et sa Source de revenu ; `tuteur`, la valeur posée sur chaque
  *  dé du prix de son tuteur qui s'ouvre à la porte. */
 export type Composee = Omit<CiblesChoisies, 'depotId'> & {
-  entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; contact?: IdDeSorteDeContact; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: CleDEtablissement; possession?: IdDePossessionDuCatalogue; montant?: number;
+  entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; contact?: IdDeSorteDeContact; vise?: IdDeHeros; sens?: SensDuStatut; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: CleDEtablissement; possession?: IdDePossessionDuCatalogue; montant?: number;
   apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; qualites?: readonly string[]; tuteur?: number;
 };
 
@@ -54,6 +55,9 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.ouvrage === undefined ? [] : [['interlude', 'ouvrage', c.ouvrage, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.batiment === undefined ? [] : [['interlude', 'batiment', c.batiment, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.contact === undefined ? [] : [['interlude', 'contact', c.contact, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.vise === undefined ? [] : [['interlude', 'vise', c.vise, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.sens === undefined ? [] : [['interlude', 'sens', c.sens, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.identite === undefined ? [] : [['interlude', 'identite', c.identite, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.dieu === undefined ? [] : [['interlude', 'dieu', c.dieu, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.benediction === undefined ? [] : [['interlude', 'benediction', c.benediction, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.etablissement === undefined ? [] : [['interlude', 'etablissement', c.etablissement, heroId]] satisfies ArgumentsDuChoix[]),

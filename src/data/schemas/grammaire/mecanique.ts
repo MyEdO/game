@@ -25,7 +25,7 @@ import { proseNommee } from './prose';
 import { geoleSchema, graviteSchema, issueDuDelitSchema } from './justice';
 import { departDuContactSchema, relationDuContactSchema, serviceDuContactSchema } from './contacts';
 import { relationSchema, tenantDeFactionSchema } from './faction';
-import { refDeLieuSchema } from './lieu';
+import { idDeRegionSchema, refDeLieuSchema } from './lieu';
 import { ptSchema } from '../defs-scenes/communs';
 import { declarerEnfants, defDe } from './descente';
 import { controlerSousPortee, ouvrirPortees, restreindreSousPortee, type ControleSousPortee } from './collection-cle';
@@ -844,7 +844,12 @@ const DECLARATIONS_D_OPS = {
     op: z.literal('statusMod'),
     amount: formulaSchema,
     durationDays: formulaSchema.optional(),
-  }), { op: { label: "opération" }, amount: { label: "modificateur", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationDays: { label: 'durée en jours', hint: 'Absente : la prochaine aventure', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }),
+    /** Posé à la clôture de l'intermède, d'où se compte sa durée (`reporterALaProchaineAventure`). DSLF 040 l.37 */
+    pourLaProchaineAventure: enumNomme({ pendant: 'au début de la prochaine aventure' }).optional(),
+    /** Le héros visé et le sens, relever ou rabaisser, se choisissent à la composition de l'Activité, qui les écrit
+     *  (`flowDeLActivite`). DSLF 040 l.37 */
+    aComposer: z.literal(true).optional(),
+  }), { op: { label: "opération" }, amount: { label: "modificateur", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationDays: { label: 'durée en jours', hint: 'Absente : la prochaine aventure', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, aComposer: { label: 'héros et sens au choix' } }),
 
   attrMod: modDAttributExecuteSchema,
   critOnRoll: nommerChamps(z.strictObject({
@@ -1147,6 +1152,16 @@ const DECLARATIONS_D_OPS = {
   /** `confisquer` — la bourse de la cible et son objet le plus précieux, ou tout ce qu'elle possède (`tout`). DSLF 085 l.9 ;
    *  DSLF 090 l.33 */
   confisquer: nommerChamps(z.strictObject({ op: z.literal('confisquer'), tout: z.literal(true).optional() }), { op: { label: "opération" }, tout: { label: "tous ses biens" } }),
+  /** `ecouler` — l'objet `objet` de la cible (`ItemInstance.uid`), que la composition de l'Activité écrit
+   *  (`flowDeLActivite`), part contre `pourcent` pour cent de sa valeur (`valeurDeLObjet`). DSLF 040 l.11 */
+  ecouler: declarerPayload({ op: z.literal('ecouler'), pourcent: formulaSchema, objet: reserve(z.string().optional()) }, { op: { label: "opération" }, pourcent: { label: "part de la valeur (%)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, objet: { label: "objet", texte: { regime: "technique" } } }),
+  /** `dette` — la cible doit `montant` sous de cuivre : sa bourse en paie ce qu'elle peut, le reste lui est réclamé à la
+   *  clôture de chaque intermède (`ActiveEffect.dette`, `devisDeCloture`). DSLF 040 l.19 */
+  dette: nommerChamps(z.strictObject({ op: z.literal('dette'), montant: formulaSchema }), { op: { label: "opération" }, montant: { label: "montant (sous de cuivre)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
+  /** `identiteDEmprunt` — le Statut `statut` de l'identité que choisit la composition de l'Activité, qui l'écrit avec la
+   *  région où elle s'établit (`flowDeLActivite`) : le porteur peut le compter aux Tests sociaux (`identitesDEmprunt`,
+   *  `engine/social.ts`). DSLF 040 l.29 ; LDB 10 l.568-570 */
+  identiteDEmprunt: declarerPayload({ op: z.literal('identiteDEmprunt'), statut: reserve(statutSchema.optional()), region: reserve(idDeRegionSchema.optional()), pourLaProchaineAventure: champsDuModExecute.pourLaProchaineAventure }, { op: { label: "opération" }, statut: { label: "Statut de l’identité" }, region: { label: "région", texte: { regime: "technique" } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Ops du MONDE de la JUSTICE (`OPS_DE_LA_JUSTICE`, `engine/faitsDOp.ts`), jouées sur chaque héros visé
    *  (`noyau/justiceFlow.ts`). `delit` — il répond d'un délit de cette gravité (`Combatant.casier`), le pire gardé ;
    *  `flagrant`, commis au grand jour. DSLF 084 l.37-41 ; DSLF 090 */
@@ -1955,7 +1970,11 @@ const DECLARATIONS_D_OPS = {
     parTranche: z.number().int().positive().optional(),
     price: nommerChamps(z.strictObject({ gold: formulaSchema, silver: formulaSchema, brass: formulaSchema }), { gold: { label: "couronnes d’or" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, silver: { label: "pistoles d’argent" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, brass: { label: "sous de cuivre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }).optional(),
     qualities: refs('quality').optional(),
-    aComposer: nommerChamps(z.strictObject({ plafond: formuleSansActeurSchema }), { plafond: { label: "prix maximal en couronnes d’or" } }).optional(),
+    aComposer: z.union([
+      variante('Objet du commerce sous un plafond, avec ses Atouts', nommerChamps(z.strictObject({ plafond: formuleSansActeurSchema }), { plafond: { label: "prix maximal en couronnes d’or" } })),
+      // DSLF 040 l.11
+      variante('Objet introuvable au marché, payé à la remise', nommerChamps(z.strictObject({ foisSonPrix: z.number().int().min(1) }), { foisSonPrix: { label: "multiple de son prix" } })),
+    ]).optional(),
   }).refine((o) => !o.aComposer || (!o.objet && o.custom === undefined && !o.qualities), { path: ['aComposer'], message: 'giveTrapping : l’objet à composer se choisit avec l’Activité, la donnée n’en nomme aucun.' })), { op: { label: "opération"  }, apparence: { label: "apparence" }, objet: { label: "objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, aLUnite: { label: 'compté à l’unité' }, parTranche: { label: "un objet par tranche de" }, price: { label: "prix" }, qualities: { label: "Atouts ajoutés" , texte: { regime: "technique"} }, aComposer: { label: "à composer avec l’Activité" } }),
   summon: nommerChamps(z.strictObject({
     op: z.literal('summon'),
@@ -3716,6 +3735,9 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   px: 'Points d’Expérience gagnés',
   objetPerdu: 'Objet perdu',
   confisquer: 'Biens confisqués',
+  ecouler: 'Objet écoulé',
+  dette: 'Dette de jeu',
+  identiteDEmprunt: 'Identité d’emprunt',
   delit: 'Délit dont le héros répond',
   delitSolde: 'Délit jugé ou abandonné',
   etablirUnContact: 'Contact établi',

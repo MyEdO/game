@@ -2529,6 +2529,7 @@
       },
       {
         "id": "identite-secrete",
+        "spec": "noble",
         "times": 1
       },
       {

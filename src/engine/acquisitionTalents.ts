@@ -34,13 +34,15 @@ export function talentAcquisitions(
     .reduce((n, t) => n + t.times, 0);
 }
 
-/** Le héros a-t-il atteint le Maxi de ce Talent (`talentAcquisitions`). */
+/** Le héros a-t-il atteint le Maxi de ce Talent (`talentAcquisitions`), ou déjà pris l'identité d'emprunt `spec` que chaque
+ *  Niveau désigne autre (`TalentData.identite`). LDB 10 l.570 */
 export function talentMaxReached(
   hero: PorteurDeTalents,
   talentId: string,
   spec: string | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
+  if (entreeDe('talents', talentId, cat)?.identite && hero.talents?.some(estLInstanceDe({ id: talentId, spec }))) return true;
   const max = talentMaxById(hero, talentId, spec, cat);
   return max != null && talentAcquisitions(hero, talentId, spec, cat) >= max;
 }

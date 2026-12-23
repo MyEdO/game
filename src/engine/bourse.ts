@@ -67,7 +67,7 @@ export function doterLePorteur(
 ): { items: ItemInstance[]; mentions?: MentionDuPorteur[] } {
   const porteur = { items: buildInventory(refs, rng, idNeuf, contexte, resolveTrapping, cat) };
   const argent = refs.filter(estDotationDArgent).map((s) => sommeTiree(s, rng));
-  const mentions: MentionDuPorteur[] = refs.filter(estMention).map((m) => ({ nature: m.nature, label: m.label, ...(m.sorte ? { sorte: { id: m.sorte.id } } : {}), nombre: compteDeLaDotation(m, (de) => rollDice(de, rng)) }));
+  const mentions: MentionDuPorteur[] = refs.filter(estMention).map((m) => ({ nature: m.nature, label: m.label, ...(m.sorte ? { sorte: { id: m.sorte.id } } : {}), ...(m.contact ? { contact: { id: m.contact.id } } : {}), nombre: compteDeLaDotation(m, (de) => rollDice(de, rng)) }));
   if (argent.length) {
     const bourse = garanti(garantirLaBourse(porteur, idNeuf, contexte, cat), BOURSE_TRAPPING_ID, 'Bourse du catalogue');
     bourse.money = argent.reduce(add, bourse.money ?? ZERO_MONEY);

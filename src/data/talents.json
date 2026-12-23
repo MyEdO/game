@@ -5564,11 +5564,41 @@
         }
       ]
     },
-    "specs": [],
+    "specsSource": "careers",
+    "identite": "testsSociaux",
     "source": {
       "book": "livre-de-base",
       "page": 138
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "secret-identity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "25eef2d6621405b3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.572-576"
+        },
+        "max": 1,
+        "test": null,
+        "identite": "interlude"
+      }
+    ]
   },
   {
     "id": "imitation",

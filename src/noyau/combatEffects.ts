@@ -88,7 +88,15 @@ import {
   refusNePeutTenter,
   type TestDesigne,
 } from '../engine/skills';
-import { statutAuTest, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
+import {
+  identitesDEmprunt,
+  statutAuTest,
+  estUneCompetenceDeStatut,
+  ligneDeStatut,
+  tirerLeCapricieux,
+  tirerLaReactionAuStatut,
+  type IssueDeReaction,
+} from '../engine/social';
 import {
   cibleDe,
   cibleMesuree,
@@ -144,6 +152,8 @@ import {
   placeById,
   quaiDuGroupe,
   ouSeTient,
+  regionDe,
+  lignee,
 } from './worldMap';
 import { contratsOuverts, lieuxDesContrats } from './lieuFlow';
 import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
@@ -1640,9 +1650,11 @@ function preparerLeTestDeScene(
   if (imposed?.dead) return undefined;
   const groupes = isSocialTest(spec, cat) && spec.vsGroups?.length ? spec.vsGroups : undefined;
   const statut = statutDuTest(spec);
-  // ADE3 17 l.33
+  // ADE3 17 l.33 ; LDB 10 l.570
   const ligneStatut = (acteur: Combatant) => {
-    const ligne = statut && ligneDeStatut(statut.competence, statutAuTest(acteur, statut.competence, cat), statut.target, { ...statut, reaction: options?.reaction }, cat);
+    const [ligne] = statut ? [statutAuTest(acteur, statut.competence, cat), ...identitesDEmprunt(acteur, lignee(s.worldMap, regionDe(s.worldMap, ouSeTient(s))).map((r) => r.id), cat)]
+      .map((sien) => ligneDeStatut(statut.competence, sien, statut.target, { ...statut, reaction: options?.reaction }, cat))
+      .sort((a, b) => (b ? b.value : 0) - (a ? a.value : 0)) : [];
     return ligne && ligne.value < 0 && hasActiveFlag(acteur, 'penalitesDeStatutIgnorees') ? { ...ligne, value: 0 } : ligne || undefined;
   };
   // LDB 21 ; LDB 08 ; CRB 041 l.17 ; CRB 115 l.15
