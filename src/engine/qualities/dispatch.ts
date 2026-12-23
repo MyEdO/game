@@ -23,7 +23,7 @@ import { loadRegister, weaponLoaded } from '../weaponLoad';
 import { versionDeLInstance, type SizeCategory } from '../size';
 import { garanti } from '../../lib/garanti';
 import { refKey } from '../careerSlots';
-import { avecLArgument, flowFromEffects, spellEffectOps, type ArgumentDInstance } from '../flowCore';
+import { avecLArgument, evalCondition, flowFromEffects, spellEffectOps, type ArgumentDInstance, type ConditionCtx } from '../flowCore';
 
 type QualityData = EntreeDuDataset<'qualities'>;
 type ClauseDObjet = NonNullable<QualityData['selonLObjet']>[number];
@@ -281,17 +281,30 @@ export function isUnbreakable(w: QualityCarrier | undefined, cat: Catalogue = ca
   return resolveQualities(w, cat).some((r) => r.caps?.unbreakable);
 }
 
-/** Les lignes de DR d'un Test raté utilisant l'objet `w` (LDB 60 l.22, l.58) : chaque passif `weaponRollMod` de phase
- *  `testRate` des sources de `weaponPassiveOps`, nommé par sa qualité, sinon par l'objet ; aucune si le Test est réussi. */
-export function lignesDuTestRateALObjet(w: ObjetALignes | undefined, success: boolean, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
-  if (success || !w) return [];
+/** Les lignes de DR des passifs `weaponRollMod` que `retient` garde parmi les sources de `weaponPassiveOps` de l'objet `w`,
+ *  chacune nommée par sa qualité, sinon par l'objet. */
+function lignesDeDRDeLObjet(w: ObjetALignes, retient: (op: Extract<GameOp, { op: 'weaponRollMod' }>) => boolean, cat: Catalogue): LigneDeDR[] {
   const ligne = (op: GameOp, label: string, ref: LigneDeDR['ref']): LigneDeDR[] =>
-    (op.op === 'weaponRollMod' && op.phase === 'testRate' && op.drMod ? [{ label, famille: 'jet', dr: op.drMod, ref }] : []);
+    (op.op === 'weaponRollMod' && op.drMod && retient(op) ? [{ label, famille: 'jet', dr: op.drMod, ref }] : []);
   const objet = w.trappingId ? { category: 'trappings', id: w.trappingId } : undefined;
   return [
     ...resolveQualities(w, cat).flatMap((r) => r.passive.flatMap((op) => ligne(op, r.def.key, { category: 'qualities', id: r.id }))),
     ...[...(w.passive ?? []), ...(w.passifDArme ?? [])].flatMap((op) => ligne(op, w.label, objet)),
   ];
+}
+
+/** Les lignes de DR d'un Test raté utilisant l'objet `w` (LDB 60 l.22, l.58) : ses passifs de phase `testRate` ; aucune si
+ *  le Test est réussi. */
+export function lignesDuTestRateALObjet(w: ObjetALignes | undefined, success: boolean, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
+  return success || !w ? [] : lignesDeDRDeLObjet(w, (op) => op.phase === 'testRate', cat);
+}
+
+/** Les lignes de DR de tout Test fait avec l'objet `w` : ses passifs de phase `toutTest` dont la Condition tient devant les
+ *  `presents`, les Groupes de chaque autre personne présente. ADE II 04 l.168 */
+export function lignesDuTestALObjet(w: ObjetALignes | undefined, presents: () => readonly (readonly string[])[], cat: Catalogue): LigneDeDR[] {
+  if (!w) return [];
+  const ctx: ConditionCtx = { flags: {}, gameTime: 0, party: [], get presents() { return presents(); } };
+  return lignesDeDRDeLObjet(w, (op) => op.phase === 'toutTest' && (!op.si || evalCondition(op.si, ctx, cat)), cat);
 }
 
 /** Ajustement de DR d'un Test utilisant l'objet : la somme de `lignesDuTestRateALObjet`. */

@@ -88,7 +88,7 @@ const NOMMES = [
   // Portée des cotisations et de la répartition d’un marchand. MyEdO/game#5251
   'compagnie',
   // `testMod.unite` et `incomingAttackMod.unite`, `incomingAttackMod.rangee` (#6165) : l'unité d'une pénalité d'État ou d'un apport à l'attaquant, la rangée de table qu'il partage. CRB 036 l.159 ; CRB 042 l.13 ; CRB 115 l.62
-  'dr|desavantage|avantage',
+  'dr|desavantage|avantage|cran',
   // `preparationDeBatailleSchema` : ce qu'une Activité de bataille exige de déjà réussi. ADE II 8
   'planned|scouted',
   'dr|avantage',
@@ -346,7 +346,7 @@ const NOMMES = [
   'distance',
   'jetImpair|avantZeroBlessure',
   ...hasWhatSchema.options,
-  'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative|caracteristiqueDInitiative',
+  'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative|caracteristiqueDInitiative|toutTest',
   'attaque|defense',
   'available|immediate',
   // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).

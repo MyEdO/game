@@ -272,8 +272,8 @@ export interface PendingTest extends CibleMesuree {
   /** Outil utilisé (uid résolu sur l'acteur) : ses qualités d'artisanat entrent au DR du Test (`modsDR`) et sa casse
    *  Bâclé (LDB 60 l.22, l.50, l.58). */
   itemUid?: string;
-  /** Lignes de DR de l'outil `itemUid` entrées dans `sl` (`lignesDuTestRateALObjet`), absentes si elles ne valent rien :
-   *  la Chance repart du DR d'avant elles. LDB 60 l.22, l.58 */
+  /** Lignes de DR de l'outil `itemUid` entrées dans `sl` (`lignesDuTestALObjet`, `lignesDuTestRateALObjet`), absentes si
+   *  elles ne valent rien : la Chance repart du DR d'avant elles. LDB 60 l.22, l.58 ; ADE II 04 l.168 */
   modsDR?: LigneDeDR[];
   /** Jet double du dé écrit (Maladresse si en plus c'est un échec) — pour casser un outil Bâclé hors combat. */
   isDouble?: boolean;

@@ -19,7 +19,9 @@ import { itemCapability } from './capabilities';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { loseWounds, reconcilierLesBlessures } from './conditions';
+import { effetActif, loseWounds, reconcilierLesBlessures, removeActiveEffects, syncDerivedConditions } from './conditions';
+import { suspendSource } from './suspension';
+import { qualitesQuiServent } from './pieceDArmure';
 import { perdreLaBase } from './perteDeBase';
 import { fateSaveOrDie } from './fortune';
 import { chuteSansCritique, degatsDePrivation, penaliteDEchec } from './passifsDePrivation';
@@ -74,9 +76,35 @@ export interface ThirstState {
   joursAvantMort?: number;
 }
 
-/** ADE II 02 l.751 */
+/** Les facteurs de consommation des Traits de `c` se multiplient. ADE II 02 l.751 */
 export function traitConsumptionFactor(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return (c.traits ?? []).reduce((f, t) => Math.max(f, entreeDe('traits', t.id, cat)?.capabilities?.consumptionFactor ?? 1), 1);
+  return [...new Set((c.traits ?? []).map((t) => t.id))].reduce((f, id) => f * (entreeDe('traits', id, cat)?.capabilities?.consumptionFactor ?? 1), 1);
+}
+
+/** Le facteur de consommation de chaque Qualité des objets de `c` qui en porte un, chacune comptée une fois.
+ *  ADE II 04 l.164 */
+const facteursDesQualites = (c: Combatant, cat: Catalogue): Map<string, number> =>
+  new Map((c.items ?? []).flatMap((it) => qualitesQuiServent(c, it, cat).flatMap(({ id, caps }) => (caps?.consumptionFactor ? [[id, caps.consumptionFactor] as const] : []))));
+
+/** Les parts d'un jour de `c`, en rations : `due`, tous les facteurs de consommation multipliés ; `normale`, ceux de ses
+ *  Traits seuls, qui le nourrit. ADE II 04 l.164 ; ADE II 02 l.751 */
+function partsDuJour(c: Combatant, facteurs: ReadonlyMap<string, number>, cat: Catalogue): { due: number; normale: number } {
+  const normale = traitConsumptionFactor(c, cat);
+  return { due: [...facteurs.values()].reduce((n, f) => n * f, normale), normale };
+}
+
+/** L'effet qui suspend jusqu'au repas du lendemain ce qu'inflige la Qualité `id`. ADE II 04 l.164 */
+const effetDePartEntiere = (id: string): string => `part-entiere:${id}`;
+
+/** Les Qualités `facteurs` de `c` après son repas du jour `jour` : mangée entière, la part due suspend ce qu'elles
+ *  infligent ; sinon la suspension tombe. ADE II 04 l.164 */
+function solderLaPartDue(c: Combatant, facteurs: ReadonlyMap<string, number>, entiere: boolean, jour: number, log: Applique, cat: Catalogue): void {
+  const dues = new Set(entiere ? [...facteurs.keys()].map(effetDePartEntiere) : []);
+  const levees = removeActiveEffects(c, (e) => !!e.effectId?.startsWith(effetDePartEntiere('')) && !dues.has(e.effectId), log, cat);
+  if (entiere) for (const id of facteurs.keys()) {
+    suspendSource(c, { category: 'qualities', id }, { scale: 'clock', until: (jour + 2) * MINUTES_PER_DAY }, t('prov.partEntiere'), effetDePartEntiere(id));
+  }
+  if (facteurs.size || levees.length) log.push(...syncDerivedConditions(c, cat));
 }
 
 /** Nombre de rations portées par un héros. */
@@ -281,14 +309,17 @@ export const vivresAssuresParmi = (membres: readonly Combatant[]): boolean => me
  *  pas la faim. LDB 10 l.139 ; LDB 48 l.762 ; ADE II 02 l.751 */
 export function joursDeVivres(c: Combatant, cat: Catalogue): number {
   if (hasActiveFlag(c, 'noHunger')) return Infinity;
-  return Math.floor(rationCount(c) / traitConsumptionFactor(c, cat)) * (subsisteAvecPeu(c, cat) ? 2 : 1) + (c.hunger?.coveredDay ? 1 : 0);
+  const { due, normale } = partsDuJour(c, facteursDesQualites(c, cat), cat);
+  const rations = rationCount(c);
+  return (Math.floor(rations / due) + Math.floor((rations % due) / normale)) * (subsisteAvecPeu(c, cat) ? 2 : 1) + (c.hunger?.coveredDay ? 1 : 0);
 }
 
 /** LDB 10 l.139 */
 const subsisteAvecPeu = (c: Combatant, cat: Catalogue): boolean => passiveMods(c, cat).some((m) => m.op.op === 'subsisterAvecPeu');
 
-/** `joursEntreLesTests` : les jours sans manger entre deux Tests de Faim. LDB 10 l.139 ; LDB 18 l.338, l.342 ;
- *  LDB 48 l.762 ; ADE II 02 l.751 ; Lustria 83 l.119 */
+/** `joursEntreLesTests` : les jours sans manger entre deux Tests de Faim ; `jour` : celui du repas. La part due qui manque
+ *  retombe à la part normale. LDB 10 l.139 ; LDB 18 l.338, l.342 ; LDB 48 l.762 ; ADE II 02 l.751 ; ADE II 04 l.164 ;
+ *  Lustria 83 l.119 */
 export function dailyFoodUpkeep(
   c: Combatant,
   gardeManger: GardeManger,
@@ -298,14 +329,17 @@ export function dailyFoodUpkeep(
   deferTest: UpkeepDeferTest | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
   joursEntreLesTests: number = subsisteAvecPeu(c, cat) ? 3 : 2,
+  jour: number = 0,
 ): FoodUpkeepResult {
   const res: FoodUpkeepResult = { ate: false, rationConsumed: false, damage: 0, log: [], vivres: [] };
   if (c.dead) return res;
+  const facteurs = facteursDesQualites(c, cat);
   // LDB 48 l.762
   if (hasActiveFlag(c, 'noHunger')) {
     res.ate = true;
     c.hunger = undefined;
     noterLeRepas(c, undefined, cat);
+    solderLaPartDue(c, facteurs, true, jour, res.log, cat);
     return res;
   }
   const avecPeu = subsisteAvecPeu(c, cat);
@@ -313,11 +347,16 @@ export function dailyFoodUpkeep(
 
   // LDB 10 l.139 ; ADE II 02 l.751
   let repas: RepasDuJour;
+  let entiere: boolean;
   if (h.coveredDay) {
     res.ate = true;
     repas = h.coveredDay === true ? 'repas' : h.coveredDay.repas;
+    entiere = h.coveredDay === true || [...facteurs.keys()].some((id) => effetActif(c, effetDePartEntiere(id)));
   } else {
-    const pris = gardeManger(traitConsumptionFactor(c, cat), res.vivres);
+    const { due, normale } = partsDuJour(c, facteurs, cat);
+    let pris = gardeManger(due, res.vivres);
+    entiere = pris !== null;
+    if (pris === null && due > normale) pris = gardeManger(normale, res.vivres);
     if (pris !== null) {
       repas = pris;
       res.ate = true;
@@ -325,6 +364,7 @@ export function dailyFoodUpkeep(
     }
   }
   noterLeRepas(c, repas, cat);
+  solderLaPartDue(c, facteurs, entiere, jour, res.log, cat);
 
   if (res.ate) {
     if (h.days > 0 || h.failures > 0) res.log.push(entreeDeFait(c, faitDePrivation(c, 'faim', { valeur: -1 })));

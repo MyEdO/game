@@ -257,6 +257,7 @@ import {
   qualiteACapacite,
   resolveQualities,
   type ResolvedQuality,
+  lignesDuTestALObjet,
 } from '../engine/qualities/dispatch';
 import {
   applyTriggeredEffects,
@@ -268,6 +269,7 @@ import {
   flowOffert,
   faitsDeLArmeAdverse,
   effectSourcesOf,
+  exposeChaqueJour,
   type TriggerCtx,
 } from './triggeredEffects';
 import {
@@ -492,6 +494,7 @@ import { ecrireLeCorpsDeLaBete } from '../engine/possession';
 import { checkPartyWiped } from './partyWipe';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort, sortInscrit } from './reglagesDIncantation';
 import { ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
+import { groupesDesPresents } from './personneChoisie';
 import { garanti } from '../lib/garanti';
 import type { QualityCapabilities } from '../data/schemas/defs/qualities';
 import { progresDeDissipation, progresDeFocalisation, progresDeRecharge } from './progresEtendu';
@@ -925,7 +928,7 @@ import {
   simpleBatchTestStep,
   jouerLesFinsDEffet,
 } from './combat/triggeredTest';
-import { sentinelleQuiAlerte } from './combat/sentinelle';
+import { gardesQuiVoient, sentinelleQuiAlerte } from './combat/sentinelle';
 import { eviterLePremier } from '../engine/premierEvite';
 // Sauvegardes post-touche en registre `HitModifier` ordonné (noyau/combat/hitModifiers, module FEUILLE) : SITE UNIQUE
 // des sauvegardes de touche (applyAttackResult, applyCast), et leur prévision (`faitsAuJet`).
@@ -1368,6 +1371,13 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   const surprised = battle.combatants.filter((c) => (campOf(c) === 'groupe') === groupeSurpris && !isOutOfAction(c, cat));
   const ambushers = battle.combatants.filter((c) => (campOf(c) === 'groupe') !== groupeSurpris && !isOutOfAction(c, cat));
   if (!surprised.length || !ambushers.length) return;
+  // ADE II 04 l.171
+  const voyants = gardesQuiVoient(surprised, ambushers, cat);
+  for (const { garde, entree } of voyants) enfilerAuJournal(get, set, [entree], garde.id);
+  if (voyants.length === surprised.length) {
+    journaliser(get, set, [], 'information', { extra: drainPendingLog(get, set) });
+    return;
+  }
   // LDB 13 l.77 ; LDB 85 l.152-154 (Furtif → `attackerBonusSL`)
   const sneak = garanti(membreAuTest(ambushers, { skill: { id: 'discretion' } }, 'plusFaible', cat), 'embuscade', 'embusqueur');
   const sneakDR = skillDRBonus(sneak, { id: 'discretion' }, undefined, cat); // Furtif : +Bonus d'Agilité au DR (donnée : passive skillDRBonus)
@@ -1395,7 +1405,7 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   const aT = rollFrozenOpposedAttacker(sneak, sujetDeLOpposition(opposition), difficulty, opposition.attackerBonusSL, cat);
   const veille = sentinelleQuiAlerte(get, surprised, sneak, { aT, test: { skill: { id: 'discretion' } } }, difficulty, cat);
   enfilerAuJournal(get, set, veille.entrees, sneak.id);
-  const aSurprendre = veille.alerte ? [] : surprised;
+  const aSurprendre = veille.alerte ? [] : surprised.filter((c) => !voyants.some((v) => v.garde === c));
   // SURFACE (#1262), pas affordance locale : le guetteur d'un AUTRE siège entre dans la bande — c'est SON
   // joueur qui roulera sa rangée. Les deux boucles lisent le MÊME prédicat : décaler l'une perdrait le
   // Test (ni rangée ni inline) ou le doublerait.
@@ -1530,6 +1540,7 @@ export function attackEnv(
   const canal = weapon.type === 'distance' ? 'distance' : 'melee';
   const env: LigneDeModificateur[] = [];
   const poser = (l: LigneDeModificateur | null) => { if (l) env.push(l); };
+  env.push(...lignesDuTestALObjet(weapon, () => groupesDesPresents(s, attacker), cat)); // ADE II 04 l.168
   // L'éclairage de la case de la cible pour l'attaquant, chaque rangée de son état sur son canal : LDB 14 l.75, l.79,
   // l.85 ; CRB 024 l.31 ; CRB 036 l.160. Hors bataille, la cible se tient à la case du groupe et l'assaillant à son contact.
   const caseCible = target.pos ?? s.partyPos;
@@ -1667,7 +1678,8 @@ export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant:
     ? [ligneDeRegle('espace-clos', 'parade-allonge-superieure', { canal: 'melee' }, cat)]
     : [];
   const plusGrand = attaquant.swarm || defenseur.swarm ? null : ligneParSeuil('defense-contre-les-grosses-creatures', sizeGap(attaquant.size, defenseur.size, cat), cat);
-  return { parade: [...noir, ...clos, plusGrand].filter((l) => l !== null), esquive };
+  const deLArme = lignesDuTestALObjet(armeDeParade, () => groupesDesPresents(s, defenseur), cat); // ADE II 04 l.168
+  return { parade: [...noir, ...clos, plusGrand, ...deLArme].filter((l) => l !== null), esquive };
 }
 
 /** Distance en cases entre les corps qui portent l'attaque et sa cible (LDB 14 l.175-187). */
@@ -8843,13 +8855,14 @@ export function domainCastBonus(
  *  l'éditeur — décision D1), soit un combattant présent rayonne la Corruption (Trait `corruption`, réutilise
  *  `worstCorruptionExposure`), soit un combattant présent PORTE une malepierre (« Se trouver à proximité
  *  d'une malepierre », `data/trappings.json`, reconnue par sa DONNÉE via `malepierreItemOf` — jamais par
- *  id). Consommé par la Règle du 8 (`applyCast`). */
+ *  id), soit un combattant présent est exposé chaque jour par ce qu'il porte (`exposeChaqueJour`). Consommé par la Règle
+ *  du 8 (`applyCast`). ADE II 04 l.166, l.183 */
 export function castNearCorruption(get: Get): boolean {
   if (get().flags['corruption']) return true;
   const battle = get().battle;
   if (battle && worstCorruptionExposure(battle.combatants, get().catalogue)) return true;
   const combatants = battle ? battle.combatants : get().party;
-  return combatants.some((c) => !!malepierreItemOf(c));
+  return combatants.some((c) => !!malepierreItemOf(c) || exposeChaqueJour(get, c));
 }
 
 /** Aura anti-Sort qui frappe la CIBLE d'un Sort (`ActiveEffect.castWard`, posé par l'op du même nom —

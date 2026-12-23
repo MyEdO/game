@@ -135,7 +135,8 @@ import {
   porteeDuTir,
 } from '../engine/combat';
 import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
-import { lignesDuTestRateALObjet } from '../engine/qualities/dispatch';
+import { lignesDuTestALObjet, lignesDuTestRateALObjet } from '../engine/qualities/dispatch';
+import { groupesDesPresents } from './personneChoisie';
 import {
   clampTarget,
   rollTest,
@@ -767,12 +768,15 @@ const roll3Die = <Slot extends PendingBase & { result?: ({ roll: number; sl: num
   teste,
 } as NonNullable<RollFlowSpec<P, Slot>['die']>);
 
-/** Issue du Test de scène `p` depuis son issue d'avant l'outil `avant` : les lignes de l'outil du porteur (`p.itemUid`,
- *  `lignesDuTestRateALObjet`, LDB 60 l.22, l.58) au Test raté au seuil, puis le seuil `requireSL` (`auDRRequis`).
- *  SOURCE UNIQUE de l'issue d'un dé (`issueDuDeDuTest`) et de la Chance. */
-function issueApresLOutil(p: PendingTest, actor: Combatant | undefined, avant: TestResult, cat: Catalogue): Pick<PendingTest, 'sl' | 'success' | 'modsDR'> {
+/** Issue du Test de scène `p` depuis son issue d'avant l'outil `avant` : les lignes de l'outil du porteur (`p.itemUid`) à
+ *  tout Test (`lignesDuTestALObjet`, ADE II 04 l.168) et au Test raté au seuil (`lignesDuTestRateALObjet`, LDB 60 l.22,
+ *  l.58), puis le seuil `requireSL` (`auDRRequis`). SOURCE UNIQUE de l'issue d'un dé (`issueDuDeDuTest`) et de la Chance. */
+function issueApresLOutil(s: Jeu, p: PendingTest, actor: Combatant | undefined, avant: TestResult, cat: Catalogue): Pick<PendingTest, 'sl' | 'success' | 'modsDR'> {
   const outil = p.itemUid ? actor?.items?.find((i) => i.uid === p.itemUid) : undefined;
-  const lignes = lignesDuTestRateALObjet(outil, auDRRequis(avant, p.requireSL), cat);
+  const lignes = [
+    ...(actor ? lignesDuTestALObjet(outil, () => groupesDesPresents(s, actor), cat) : []),
+    ...lignesDuTestRateALObjet(outil, auDRRequis(avant, p.requireSL), cat),
+  ];
   const apres = bumpSL(avant, sommeDesModificateursDR(lignes));
   return { sl: apres.sl, success: auDRRequis(apres, p.requireSL), modsDR: lignes.length ? lignes : undefined };
 }
@@ -785,7 +789,7 @@ const avantLOutil = (s: Jeu, p: PendingTest, actor: Combatant | undefined, d: Te
 /** Issue EFFECTIVE d'un dé `d` du Test de scène `p` (évalué contre `p.target`) — SOURCE UNIQUE du jet naturel, du dé
  *  imposé et de l'inversion : issue d'avant l'outil (`avantLOutil`), puis l'outil et le seuil (`issueApresLOutil`). */
 function issueDuDeDuTest(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingTest, actor: Combatant | undefined, d: TestResult) {
-  return { roll: d.roll, ...issueApresLOutil(p, actor, avantLOutil(s, p, actor, d), catalogueDu(s)), isDouble: d.isDouble };
+  return { roll: d.roll, ...issueApresLOutil(s, p, actor, avantLOutil(s, p, actor, d), catalogueDu(s)), isDouble: d.isDouble };
 }
 
 /** Issue d'une réussite FORCÉE (LDB 17 l.68) du Test de scène `p` sur le dé `d` (son évaluation naturelle contre
@@ -1945,7 +1949,7 @@ export const FLOWS = paresseux({
       derive: (s, p, actor) => {
         if (p.roll == null) return null;
         const naturel = evaluateTest(p.roll, cibleDe(p));
-        return issueApresLOutil(p, actor, bumpSL(naturel, p.sl - sommeDesModificateursDR(p.modsDR) + 1 - naturel.sl), catalogueDu(s));
+        return issueApresLOutil(s, p, actor, bumpSL(naturel, p.sl - sommeDesModificateursDR(p.modsDR) + 1 - naturel.sl), catalogueDu(s));
       },
     },
     // Inversion de Test (LDB 23 l.209/218 « vous POUVEZ inverser » ; LDB 10 — Talents Sociable/

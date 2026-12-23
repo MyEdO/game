@@ -114,6 +114,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/localisations.ts', "Localisations d'impact : la table des six Localisations"],
   ['src/engine/magic.ts', 'Magie : incantation, sorts'],
   ['src/engine/magicEnvironment.ts', "Environnement magique (Aethyr)"],
+  ['src/engine/magieDesObjets.ts', 'Magie des objets : éveil, sommeil, entretien et échéance'],
   ['src/engine/massBattle.ts', 'Bataille de masse'],
   ['src/engine/menace.ts', 'Menace (psychologie)'],
   ['src/engine/miscast.ts', 'Incantation ratée (Fiasco)'],

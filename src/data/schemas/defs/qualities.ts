@@ -26,7 +26,7 @@ import {
   LIBELLES_DES_DONS,
   voleeSchema,
 } from '../grammaire/objetMagique';
-import { affinerAvecCatalogues, refs } from '../grammaire/ref';
+import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 
 
@@ -106,6 +106,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sauvegarde: sauvegardeDObjetSchema.optional(),
   /** ADE II 04 l.395 */
   drContreLesProjectilesMagiques: z.number().optional(),
+  /** ADE II 04 l.164 */
+  consumptionFactor: z.number().int().min(2).optional(),
+  /** ADE II 04 l.171 */
+  vuParLeTalent: ref('talent').optional(),
   /** LDB 60 l.62 ; CRB 084 l.39 */
   encPorteeUn: z.boolean().optional(),
   /** LDB 60 l.62 ; LDB 61 l.38-39 */
@@ -172,6 +176,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   attenue: { label: 'Dégâts atténués', hint: 'Où la pièce est portée, les Dégâts de ces Types sont divisés par 2 et leurs États ignorés' },
   sauvegarde: { label: 'Coup ignoré au dé' },
   drContreLesProjectilesMagiques: { label: 'DR pour dissiper un Projectile magique', hint: 'L’objet en main' },
+  consumptionFactor: { label: 'Facteur de consommation', hint: 'Se multiplie à celui des Traits du porteur ; la part manquante retombe à celle de ses Traits' },
+  vuParLeTalent: { label: 'Vu par le Talent', hint: 'Qui a ce Talent voit le porteur : ni sa Discrétion contre lui, ni surprise de sa part' },
   encPorteeUn: { label: 'Encombrement 1 même portée' },
   fatigueDuVoyageDoublee: { label: 'Fatigue du voyage doublée', hint: 'Portée, la pièce double les États Exténué de la Fatigue du voyage due à l’Encombrement' },
   layerable: { label: 'Superposable' },

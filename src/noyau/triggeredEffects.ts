@@ -41,6 +41,8 @@ import {
   type TriggeredEffect,
   type ActorView,
   flowLitLaCondition,
+  evalCondition,
+  walkFlow,
 } from '../engine/flowCore';
 import { argumentDeLObjet } from '../engine/argumentDeLObjet';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -90,6 +92,7 @@ import {
   routeTriggeredTest,
   runCombatFlow,
   surLeDRDuJeteur,
+  cransDuJetBrut,
 } from './combat/triggeredTest';
 
 /** TAGUE des effets authorés de l'ENTITÉ dont ils sont tirés — « les GameOps sont rattachés à quelque
@@ -171,6 +174,18 @@ export function effectSourcesOf(
   for (const [i, e] of (actor.activeEffects ?? []).entries()) if (e.effects?.length) out.push({ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label });
   out.push(...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;
+}
+
+/** `c` porte-t-il ce qui l'expose chaque jour à une Influence corruptrice : une source dont l'effet `onDayStart` sur `soi`
+ *  mène, ses Conditions tenues, à une op `corruptionExposure` ? ADE II 04 l.166, l.183 ; LDB 46 l.89 */
+export function exposeChaqueJour(get: Get, c: Combatant): boolean {
+  const { campaignNarratif, gameTime, catalogue: cat } = get();
+  const cc = combatConditionCtx(c, { catalogue: cat, caster: c, now: gameTime }, () => conditionCtxDe(get()).monde);
+  return effectSourcesOf(c, objetDuNarratif(campaignNarratif, cat), undefined, cat).some(({ effects }) => effects.some((e) =>
+    e.trigger === 'onDayStart' && e.on === 'soi' && !walkFlow(e.flow, (n) => {
+      if (n.kind === 'si') return evalCondition(n.condition, cc, cat) ? 'alors' : 'sinon';
+      return n.kind === 'effet' && n.effet.type === 'ops' && n.effet.ops.some((o) => o.op === 'corruptionExposure' && o.level) ? 'stop' : undefined;
+    })));
 }
 
 /** Les sources d'effet déclenché des Traits `traits`, portés ou conférés par une attaque : les effets de chaque
@@ -313,6 +328,8 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
   elanEnJeu?: boolean;
   /** L'arme tenue que vise l'événement (`onDesarmement`, `onSaisieEnLAir`) — alimente `OpsCtx.armeVisee`. CRB 021 l.195 */
   armeVisee?: Weapon;
+  /** Qui recueille les Expositions à la Corruption, à la place des crochets de `set` (`fireClockTriggers`). */
+  onCorruptionExposure?: OpsCtx['onCorruptionExposure'];
   /** Où tombe l'objet que lâche la victime (`onDesarmement`) — alimente `OpsCtx.onLacher`. CRB 021 l.195 */
   onLacher?: OpsCtx['onLacher'];
   /** TYPE de l'attaque courante (`weapon.type` : 'melee'/'distance') — filtre les effets `onHit`/`onWoundLoss`
@@ -397,7 +414,8 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const rng = ctx.rng;
   const teste = designeGaranti(ft, skillLabel);
-  const res = rollTest({ porteur: c.id, teste }, base, difficulty, rng, combatTestPenalty(c, { skill: ft.skill?.id, characteristic: ft.characteristic, contexte: ft.contexte }, cat), getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR));
+  const crans = cransDuJetBrut(c, ft, difficulty, cat);
+  const res = rollTest({ porteur: c.id, teste }, base, difficulty, rng, combatTestPenalty(c, { skill: ft.skill?.id, characteristic: ft.characteristic, contexte: ft.contexte }, cat) + crans.value, getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR) + crans.dr);
   // La branche suit le verdict au DR exigé (`auDRRequis`). LDB 12 l.92-94
   const issue = { sl: res.sl, success: auDRRequis(res, ft.requireSL ?? 0) };
   const branch = issue.success ? flow.reussite : flow.echec;
@@ -589,6 +607,7 @@ export function applyTriggeredEffects(
         origineDuCoup: trigger === 'onCrit' ? 'critique'
           : ctx.attackType || trigger === 'onHit' || trigger === 'onHitTaken' || trigger === 'onToucheMalgreLaDefense' ? 'attaque' : undefined,
         ...(ctx.set ? { ...crochetsDeCorruption(get, ctx.set), ...crochetsDeBlessure(get, ctx.set) } : {}),
+        ...(ctx.onCorruptionExposure ? { onCorruptionExposure: ctx.onCorruptionExposure } : {}),
         // Tampon de ré-entrance : un sous-Test (FM de palier 2 des Crampes) routé en cascade ne ré-émettra
         // pas `onOwnTestFailed` (son étape porte `meta.noOwnTestFailed`, cf. resolveFlowTest/commitStep).
         ...(trigger === 'onOwnTestFailed' ? { noReentryOwnTestFailed: true } : {}) };

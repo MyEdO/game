@@ -91,6 +91,14 @@ describe('l’argument d’une Qualité (ADE II 04 l.118-133, l.167, #738)', () 
     expect(juge(schema, [q('avec-source-738', { magieSi, specsSource: 'astres' })])).toEqual([]);
     expect(juge(schema, [q('ailleurs-738', { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'objetIdentifie' }, alors: { kind: 'sequence', etapes: [] } } }] })])).not.toEqual([]);
   });
+  it('le Test fait avec l’objet lit `seul`, que nulle autre phase ni Condition ne lit (ADE II 04 l.168)', () => {
+    const passif = (champs: object) => juge(schema, [q('solitaire-738', { passive: [{ op: 'weaponRollMod', phase: 'toutTest', drMod: 1, ...champs }] })]);
+    const seul = { kind: 'seul', hors: ['nain'] };
+    expect([passif({ si: seul }), passif({ si: { kind: 'not', of: seul } })]).toEqual([[], []]);
+    expect(passif({ si: seul, phase: 'testRate' })).toEqual(['0.passive.0.si']);
+    expect(passif({ flatMod: 10 })).toEqual(['0.passive.0.flatMod']);
+    expect(juge(schema, [q('ailleurs-738', { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: seul, alors: { kind: 'sequence', etapes: [] } } }] })])).not.toEqual([]);
+  });
   it('un effet qui lit l’argument exige sa source', () => {
     const lit = { passive: [{ op: 'suppressSymptom', symptom: { id: '$arg' } }] };
     expect(juge(schema, [q('sans-source-738', lit)])).toEqual(['0.specsSource']);

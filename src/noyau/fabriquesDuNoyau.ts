@@ -204,7 +204,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'commandes' | 'commun' | 'commission' | 'compagnie' | 'competence' | 'complet' | 'complete' | 'concernes' | 'conclusion' | 'condition' | 'confirmer' | 'conjuree'
   | 'connecte' | 'connexion' | 'connu' | 'conseil' | 'constructeur' | 'contact' | 'contagion' | 'contamine' | 'continent' | 'contour'
   | 'contractee' | 'coques' | 'contre' | 'controle' | 'convalescence' | 'copier' | 'corde' | 'cornes' | 'corps' | 'correct'
-  | 'corruption' | 'couchage' | 'coucher' | 'coup' | 'coups' | 'course' | 'courte' | 'cout' | 'creation' | 'creature' | 'crenelage' | 'critique'
+  | 'corruption' | 'couchage' | 'coucher' | 'coup' | 'coups' | 'course' | 'courte' | 'cout' | 'crans' | 'creation' | 'creature' | 'crenelage' | 'critique'
   | 'creancier' | 'critiques' | 'cumuls' | 'curseur' | 'd' | 'dans' | 'de' | 'debout' | 'debris' | 'artefact' | 'debut' | 'defaut' | 'produit' | 'recommencer' | 'retarder' | 'decaler' | 'declaration'
   | 'declenche' | 'declenches' | 'decor' | 'defaite' | 'defense' | 'defricher' | 'defenseur' | 'defensive' | 'definition' | 'degagement' | 'degats' | 'dehors'
   | 'deja' | 'delestage' | 'demande' | 'depart' | 'depecer' | 'depense' | 'deplacement' | 'depot' | 'depots' | 'derive' | 'deroute' | 'derriere' | 'des'

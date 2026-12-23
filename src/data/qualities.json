@@ -4366,7 +4366,19 @@
       "note": "ADE II 04 l.160"
     },
     "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212).",
-    "agit": "sac"
+    "agit": "sac",
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "cran",
+        "skills": [
+          {
+            "id": "discretion"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "mot-de-commande",
@@ -4475,8 +4487,19 @@
       "page": 56,
       "note": "ADE II 04 l.164"
     },
-    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212).",
-    "agit": "sac"
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212). Le jour où la part double manque, la part ordinaire nourrit sans lever l’État Exténué, qui tient dès le premier jour porté ; un repas d’auberge ou offert vaut la part double (ADE II 04 l.164).",
+    "agit": "sac",
+    "capabilities": {
+      "consumptionFactor": 2
+    },
+    "passive": [
+      {
+        "op": "condition",
+        "id": {
+          "id": "extenue"
+        }
+      }
+    ]
   },
   {
     "id": "poussiere-de-malepierre",
@@ -4503,8 +4526,27 @@
       "page": 56,
       "note": "ADE II 04 l.166"
     },
-    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212).",
-    "agit": "sac"
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212). Le livre ne dit pas à quelle fréquence le porteur est exposé (ADE II 04 l.166) : une fois par jour, un seul Test au pire degré pour tout ce qu’il porte.",
+    "agit": "sac",
+    "effects": [
+      {
+        "trigger": "onDayStart",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "mineure"
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "puissance-d-un-astre",
@@ -4563,7 +4605,35 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.168"
-    }
+    },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "toutTest",
+        "drMod": -1,
+        "si": {
+          "kind": "not",
+          "of": {
+            "kind": "seul",
+            "hors": [
+              "animaux"
+            ]
+          }
+        }
+      },
+      {
+        "op": "weaponRollMod",
+        "phase": "toutTest",
+        "drMod": 1,
+        "si": {
+          "kind": "seul",
+          "hors": [
+            "animaux"
+          ]
+        }
+      }
+    ],
+    "maison": "Le livre ne dit pas qui est « présent » (ADE II 04 l.168) : au combat, tout autre combattant en état, ennemi compris ; en exploration, le groupe et les personnages de la scène ; en interlude et en voyage, le groupe seul. Une bête ou un objet animé ne compte pas."
   },
   {
     "id": "vitalite-puisee",
@@ -4616,7 +4686,13 @@
       "page": 56,
       "note": "ADE II 04 l.171"
     },
-    "agit": "sac"
+    "agit": "sac",
+    "capabilities": {
+      "vuParLeTalent": {
+        "id": "seconde-vue"
+      }
+    },
+    "maison": "Voir le porteur (ADE II 04 l.171), c’est n’être ni trompé par sa Discrétion ni surpris par le camp où il se tient."
   },
   {
     "id": "objet-vampirique",
@@ -4780,8 +4856,27 @@
       "page": 57,
       "note": "ADE II 04 l.183"
     },
-    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212).",
-    "agit": "sac"
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212). Le livre ne dit pas à quelle fréquence le porteur est exposé (ADE II 04 l.183) : une fois par jour, un seul Test au pire degré pour tout ce qu’il porte.",
+    "agit": "sac",
+    "effects": [
+      {
+        "trigger": "onDayStart",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "moderee"
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "armure-magique",

@@ -28,6 +28,7 @@ import {
   type Main,
   type ConditionId,
   type RaisonDuRetrait,
+  modificateurDeDifficulte,
   type ReverseQuery,
   type ContexteDeTest,
   type CauseDuDeces,
@@ -39,7 +40,15 @@ import { tickRound, tickTurn, type Duration } from './duration';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
-import { collectionDuCatalogue, depenseOfferteDe, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import {
+  coeurDeLaPartie,
+  collectionDuCatalogue,
+  depenseOfferteDe,
+  entreeDe,
+  entreeOfferteDe,
+  regle,
+  type Catalogue,
+} from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import type { GatingDeStatut, PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
 import { t } from '../i18n';
@@ -51,6 +60,8 @@ import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { annulateurDeSequelles, causeDure, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
 import { memeSource } from './suspension';
+import { easeDifficulty } from './tests';
+import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
 import { eviterLePremier } from './premierEvite';
 import type { GameOp, PairedSense, PerSL, ResolveWindow } from './ops';
 import { slBonus } from './formule';
@@ -1050,9 +1061,9 @@ function poolWinner(cand: PoolCandidate[]): PoolCandidate | undefined {
   return cand.reduce<PoolCandidate | undefined>((best, x) => (best == null || x.amount < best.amount ? x : best), undefined);
 }
 
-/** L'unité d'un modificateur d'État au Test : `pourcent` quand son op ne porte pas d'`unite` ; l'Avantage, qui ne se pose
- *  pas en pool, se lit à `avantagesPassifs`. */
-type UniteDuPool = 'pourcent' | Exclude<NonNullable<Extract<GameOp, { op: 'testMod' }>['unite']>, 'avantage'>;
+/** L'unité d'un modificateur d'État au Test : `pourcent` quand son op ne porte pas d'`unite` ; l'Avantage et le cran de
+ *  Difficulté, qui ne se posent pas en pool, se lisent à `avantagesPassifs` et à `cransPassifs`. */
+type UniteDuPool = 'pourcent' | Exclude<NonNullable<Extract<GameOp, { op: 'testMod' }>['unite']>, 'avantage' | 'cran'>;
 
 /** Les gagnants du pool des États au Test `ctx`, un par unité, les N États ignorés retirés de chaque unité
  *  (`dropWorst`, MDG 09 l.244) ; rien sous `ignoreStatePenalties` (LDB 42). LDB 16 l.11, l.13 ; CRB 042 l.11, l.13 */
@@ -1061,7 +1072,7 @@ function gagnantsDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Parti
   const cand: Record<UniteDuPool, PoolCandidate[]> = { pourcent: [], dr: [], desavantage: [] };
   for (const m of etatTestMods(c, cat)) {
     if (m.op.movementOnly && !impliqueDeplacement(ctx, cat)) continue; // LDB 16 l.35, l.64
-    if (m.op.unite === 'avantage' || !etatScopeApplies(m.op, ctx, cat)) continue;
+    if (m.op.unite === 'avantage' || m.op.unite === 'cran' || !etatScopeApplies(m.op, ctx, cat)) continue;
     cand[m.op.unite ?? 'pourcent'].push({ amount: m.op.amount, nature: t('cond.natureEtat'), src: m.src });
   }
   const n = ignoredStatesCount(c);
@@ -1101,6 +1112,23 @@ export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Ligne
     if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || m.kind === 'magique' || !etatScopeApplies(m.op, ctx, cat)) return [];
     const { label, ref } = passivePartLine(m, m.op.amount, cat);
     return [{ label, dr: m.op.amount, famille: 'jet' as const, ref }];
+  });
+}
+
+/** Les crans de Difficulté que les passifs de `c` (`testMod { unite: 'cran' }`, négatif = plus dur) ajoutent au Test `ctx`
+ *  de Difficulté `difficulty`, un par passif, au nom de ce qui l'octroie : ce que l'échelon atteint (`easeDifficulty`) pèse
+ *  de plus que le précédent dans la colonne du cœur. ADE II 04 l.160 ; LDB 12 l.92-94 ; CRB 024 l.67-75 */
+export function cransPassifs(c: Combatant, ctx: EtatTestCtx, difficulty: Difficulty, cat: Catalogue): (ModLine | LigneDeDR)[] {
+  const coeur = coeurDeLaPartie(cat);
+  let atteinte = difficulty;
+  return passiveMods(c, cat).flatMap((m) => {
+    if (m.op.op !== 'testMod' || m.op.unite !== 'cran' || !etatScopeApplies(m.op, ctx, cat)) return [];
+    const suivante = easeDifficulty(atteinte, m.op.amount);
+    const ecart = modificateurDeDifficulte(suivante, coeur) - modificateurDeDifficulte(atteinte, coeur);
+    atteinte = suivante;
+    if (!ecart) return [];
+    const { label, ref } = passivePartLine(m, ecart, cat);
+    return [{ label, famille: 'circonstance' as const, ref, ...(POLITIQUES_DU_COEUR[coeur].echelle === 'dr' ? { dr: ecart } : { value: ecart }) }];
   });
 }
 

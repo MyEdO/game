@@ -327,6 +327,8 @@ export interface ConditionCtx {
   /** L'objet dont on juge la magie et son porteur (`synchroniserLaMagieDesObjets`) : lu par `astreVisible`,
    *  `objetIdentifie` et `respectDesExigences`. */
   magie?: MagieEnLecture;
+  /** Les Groupes de chaque autre personne présente autour du porteur (`groupesDesPresents`) — lus par `seul`. */
+  presents?: readonly (readonly string[])[];
   /** Le Test courant se joue-t-il pendant un Round de combat — lu par la Condition `roundDeCombat`. */
   roundDeCombat?: boolean;
 }
@@ -565,6 +567,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'respectDesExigences': {
       const dieu = ctx.magie && designation(cond.dieu, ctx.magie);
       return dieu !== undefined && ctx.magie!.joursDeRespect(dieu) >= cond.jours;
+    }
+    case 'seul': {
+      if (!ctx.presents) throw new Error('Condition « seul » : aucun relevé des personnes présentes dans le contexte — seul le Test fait avec un objet (`lignesDuTestALObjet`) la résout.');
+      return ctx.presents.every((groupes) => cond.hors.some((g) => groupMatch(g, groupes, cat)));
     }
     case 'horsDeSonTerrain': return ctx.target?.horsDeSonTerrain === true;
     case 'etapeEnSaisonFroide': {

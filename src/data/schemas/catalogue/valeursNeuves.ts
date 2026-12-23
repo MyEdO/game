@@ -4,7 +4,7 @@ import type { customStatblockSchema } from '../defs-scenes/communs';
 import { attitudeSchema } from '../grammaire/faction';
 import { ficheDeHerosSchema, type FicheDeHerosEcrite } from '../grammaire/ficheDeHeros';
 import { LIEU_NEUF } from '../grammaire/lieu';
-import { actorRefSchema, partyWhoSchema, startleCauseSchema, type Condition } from '../grammaire/mecanique';
+import { actorRefSchema, partyWhoSchema, startleCauseSchema, type Condition, type ConditionSeul } from '../grammaire/mecanique';
 import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema } from '../grammaire/valeurs';
 import type { Catalogue, EntreeDuDataset } from './catalogue';
 import { actionSemee, astreSeme, classeSemee, croissanceSemee, dieuSeme, factionSemee, objetSeme, regleSemee, sorteSemee } from './semences';
@@ -48,6 +48,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'immunitePsychologique': return cond.kind === 'immunitePsychologique' ? cond : { kind: 'immunitePsychologique', who: ACTEUR };
     case 'hiddenFromFoes': return { kind: 'hiddenFromFoes' };
     case 'enPleineLumiere': return { kind: 'enPleineLumiere' };
+    case 'seul': return { kind: 'seul', hors: [''] as string[] as ConditionSeul['hors'] };
     case 'engaged': return { kind: 'engaged' };
     case 'aBougeOuAgi': return { kind: 'aBougeOuAgi' };
     case 'elanEnJeu': return { kind: 'elanEnJeu' };

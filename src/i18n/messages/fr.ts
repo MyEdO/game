@@ -4358,6 +4358,7 @@ export const fr = {
   // s'affichent sur la ligne de jet de la cascade de nuit, pas seulement au journal.
   'prov.faim': 'Faim',
   'prov.soif': 'Soif',
+  'prov.partEntiere': 'Mangé à sa faim',
   // Gabarit NEUTRE : la Compétence lancée vient de `skills.json` (`refLabel`), jamais bakée ici —
   // même règle que `mt.testOf`. `kind` = `prov.faim`/`prov.soif`, les deux seuls appelants.
   'prov.testLabel': '{kind} : Test de {skill}{malus}',
@@ -5613,6 +5614,8 @@ export const fr = {
   'codex.c.hiddenFromFoes': "la cible est cachée de l'ennemi",
   'codex.c.enPleineLumiere': 'le porteur est en pleine lumière',
   'codex.c.enPleineLumiere.non': "le porteur n'est pas en pleine lumière",
+  'codex.c.seul': 'il est seul (hors {hors})',
+  'codex.c.seul.non': "d'autres personnes sont présentes (hors {hors})",
   'codex.c.hiddenFromFoes.non': "la cible n'est pas cachée de l'ennemi",
   'codex.c.engaged': 'la cible est engagée avec un ennemi',
   'codex.c.engaged.non': "la cible n'est pas engagée avec un ennemi",
@@ -5821,6 +5824,9 @@ export const fr = {
   'codex.op.modificateurDeTest.bras': '{mod} DR aux Tests qui utilisent le bras touché',
   'codex.op.modificateurDeTest.gagne': 'gagne {mod} aux Tests{main}',
   'codex.op.modificateurDeTest.subit': 'subit {mod} aux Tests{main}',
+  'codex.op.modificateurDeTest.crans.subit': 'subit {n} cran{s} de Difficulté de plus aux Tests{tests}',
+  'codex.op.modificateurDeTest.crans.gagne': 'gagne {n} cran{s} de Difficulté de moins aux Tests{tests}',
+  'codex.op.modificateurDeTest.crans.tests': ' de {noms}',
   'codex.op.modificateurDeTest.car.gagne': 'gagne {mod} aux Tests {car}{main}',
   'codex.op.modificateurDeTest.car.subit': 'subit {mod} aux Tests {car}{main}',
   'codex.op.modificateurDeTest.main.main': ' avec l’arme de sa main principale',
@@ -6148,6 +6154,8 @@ export const fr = {
   'codex.op.provisions.eau': 'ajoute à l’eau douce de bord {n} tonneau(x) d’eau',
   'codex.op.commandePar': "est commandé par un allié",
   'codex.op.modificateurDeJetDArme': 'modifie une phase de son jet de combat',
+  'codex.op.modificateurDeJetDArme.toutTest': '{mod} à ses Tests faits avec l’objet{si}',
+  'codex.op.modificateurDeJetDArme.si': ' quand {condition}',
   'codex.op.modificateurDeDegatsDArme': "modifie ses Dégâts d'arme",
   'codex.op.perceArmure': 'perce {n} PA',
   'codex.op.perceArmure.categorie': 'perce {n} PA (ignore {cat})',

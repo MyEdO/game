@@ -516,7 +516,7 @@ function journeeDuHeros(
   // LDB 18 l.337-343
   const r = dailyFoodUpkeep(
     h, service.gardeManger, testValue(h, RESISTANCE, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer, cat,
-    service.joursEntreLesTestsDeFaim,
+    service.joursEntreLesTestsDeFaim, d,
   );
   const lignes: EntreeDuJournal[] = [...r.log];
   // LDB 18 l.340
