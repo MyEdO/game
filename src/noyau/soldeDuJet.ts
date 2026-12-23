@@ -6,7 +6,7 @@ import { soldeDuTest } from '../engine/reverseToken';
 import { sequellesDuTest } from '../engine/sequellesDuTest';
 import { effetsAgissants } from '../engine/suspension';
 import { effectiveSkillCharKey, type TestDesigne } from '../engine/skills';
-import { avecSource, probabiliteDeReussite, type Cible, type JetDeTest } from '../engine/tests';
+import { avecSource, probabiliteDeReussite, seuilModule, type Cible, type JetDeTest, type ModulationDuJet } from '../engine/tests';
 import { sommeDesModificateursDR, type Combatant, type ReverseQuery } from '../engine/types';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
@@ -55,19 +55,26 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
   return { cible: sources.reduce(avecSource, cible), q, dr, echec: !!effets?.echec };
 }
 
-/** Le solde net d'Avantage du jet neuf `jet` contre `cible`, avant son dé. CRB 024 l.50-54 */
-export function soldeAttendu(s: PartieLue, jet: JetDUneFiche, cible: Cible): number {
+/** Le jet neuf `jet` contre `cible`, ce que son porteur y apporte compris (`apportsDuPorteur`) : sa cible et sa
+ *  modulation. CRB 024 l.50-54 */
+function jetModule(s: PartieLue, jet: JetDUneFiche, cible: Cible): { cible: Cible; modulation: ModulationDuJet; echec: boolean } {
   const c = porteurDuJet(s, jet);
   const a = apportsDuPorteur(s, jet, c, cible);
-  return soldeDuTest(c, a.q, a.cible, catalogueDu(s)).net;
+  return { cible: a.cible, modulation: { solde: soldeDuTest(c, a.q, a.cible, catalogueDu(s)).net, dr: a.dr }, echec: a.echec };
 }
 
-/** La probabilité (0 à 1) de réussite du jet neuf `jet` contre `cible`, ce que son porteur y apporte compris
- *  (`apportsDuPorteur`) : la fréquence que rendrait le dé. CRB 024 l.50-54 */
+/** Le solde net d'Avantage du jet neuf `jet` contre `cible` (`jetModule`), avant son dé. CRB 024 l.50-54 */
+export const soldeAttendu = (s: PartieLue, jet: JetDUneFiche, cible: Cible): number => jetModule(s, jet, cible).modulation.solde;
+
+/** La probabilité (0 à 1) de réussite du jet neuf `jet` contre `cible` (`jetModule`) : la fréquence que rendrait le dé.
+ *  CRB 024 l.50-54 */
 export function chancesDuJet(s: PartieLue, jet: JetDUneFiche, cible: Cible): number {
-  const cat = catalogueDu(s);
-  const c = porteurDuJet(s, jet);
-  const a = apportsDuPorteur(s, jet, c, cible);
-  if (a.echec) return 0;
-  return probabiliteDeReussite(a.cible, undefined, cat, { solde: soldeDuTest(c, a.q, a.cible, cat).net, dr: a.dr });
+  const j = jetModule(s, jet, cible);
+  return j.echec ? 0 : probabiliteDeReussite(j.cible, undefined, catalogueDu(s), j.modulation);
+}
+
+/** Le seuil que le jet neuf `jet` contre `cible` (`jetModule`) annoncera : son plus haut dé qui réussit. CRB 024 l.24-27, l.50-54 */
+export function seuilDuJet(s: PartieLue, jet: JetDUneFiche, cible: Cible): number {
+  const j = jetModule(s, jet, cible);
+  return seuilModule(j.cible, j.modulation, undefined, catalogueDu(s));
 }
