@@ -106,7 +106,7 @@ describe('l’anneau de sort', () => {
     banc.setState({ party: [h] });
     vise(h, a, SORT);
     const pc = etat().pendingCast!;
-    expect(isDispellableCast(pc, effectiveSpellOf(pc, CAT)!, CAT)).toBe(true);
+    expect(isDispellableCast(pc, effectiveSpellOf(pc, h, CAT)!, CAT)).toBe(true);
     expect(castTestOf(pc.result!, CAT)).toMatchObject({ success: true, sl: 0, base: 0 });
   });
 

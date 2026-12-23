@@ -110,7 +110,7 @@ describe('la carte du monde : chaque ville en un seul symbole, d’où partent s
     const c = carte();
     const symbole = (id: string) => ({ pos: c.regions!.find((r) => r.id === id)!.plan!.pos, region: { id: regionDeTest('reikland') } });
     const reikland = { regions: c.regions!.filter((r) => r.id === 'reikland'), places: [c.places[0], symbole('altdorf'), symbole('ubersreik')] };
-    expect(auCadre(null).decor).toEqual(decorDuPlan(reikland, catalogueDu(g())));
+    expect(auCadre(null).decor).toEqual(decorDuPlan(reikland, catalogueDu(g()), () => undefined));
   });
 });
 

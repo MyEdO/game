@@ -91,7 +91,7 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
     const imparfaites = (banc.getState().pendingCascade?.participants ?? []).flatMap((s) => (s.incantationImparfaite ? [s.incantationImparfaite.severity] : []));
     expect(imparfaites).toEqual(critique ? ['mineure'] : []);
     const lanceur = banc.getState().party.find((c) => c.id === mage.id)!;
-    expect(focalisationAboutie(lanceur, entreeDe('spells', SORT, CAT)!, CAT)).toBe(critique);
+    expect(focalisationAboutie(lanceur, entreeDe('spells', SORT, CAT)!, {}, CAT)).toBe(critique);
   });
 
   it('en combat, l’étape jetée cumule le DR et consomme l’Action', () => {

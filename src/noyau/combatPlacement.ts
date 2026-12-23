@@ -204,7 +204,7 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path:
   if (!battle?.zones?.length || !path.length) return;
   const resolveCaster = (id?: string) => (id ? actorIn(get(), id) : undefined);
   const { forgerUnId, campaignNarratif, catalogue } = get();
-  const lines = crossZones(battle.zones, mover, path, resolveCaster, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif), catalogue);
+  const lines = crossZones(battle.zones, mover, path, resolveCaster, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif), catalogue, get().gameTime);
   battle.log = prolonger(get(), battle.log, lines.map((l) => ev('etat', l, mover.id)));
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
   if (mover.dead || isOutOfAction(mover, catalogue)) return;

@@ -115,11 +115,11 @@ Les prêtres de Manann portent souvent sur eux une bourse de sel béni. Ce sel e
 
 Manann n'est jamais prévisible. Le sel sacré a 50 % de chances de fonctionner quand il est utilisé pour produire les effets suivants :
 
-- 0 S'il est jeté dans des eaux agitées, il les calme (ce qui peut rendre les Tests de Navigation plus faciles dans certaines circonstances).
-- 0 S'il est jeté dans un brouillard planant sur la mer ou sur une rivière, il en réduit l'intensité (de Purée de pois à Brouillard, de Brouillard à Brume et de Brume à Dégagé, voir page 106).
-- 0 S'il est frotté sur les mains d'un suivant de Manann, il lui donne un bonus de +1 DR sur ses Tests de Navigation pendant 1d10 heures.
-- 0 S'il est jeté sur une créature aquatique avec 15 en Int maximum, la bête doit réussir un Test de **Calme Complexe (–10)** sous peine de subir un État *Brisé*.
-- 0 Il rend la nourriture gâtée comestible lors d'un voyage en bateau en haute mer.
+- S'il est jeté dans des eaux agitées, il les calme (ce qui peut rendre les Tests de Navigation plus faciles dans certaines circonstances).
+- S'il est jeté dans un brouillard planant sur la mer ou sur une rivière, il en réduit l'intensité (de Purée de pois à Brouillard, de Brouillard à Brume et de Brume à Dégagé, voir page 106).
+- S'il est frotté sur les mains d'un suivant de Manann, il lui donne un bonus de +1 DR sur ses Tests de Navigation pendant 1d10 heures.
+- S'il est jeté sur une créature aquatique avec 15 en Int maximum, la bête doit réussir un Test de **Calme Complexe (–10)** sous peine de subir un État *Brisé*.
+- Il rend la nourriture gâtée comestible lors d'un voyage en bateau en haute mer.
 
 # **Livres sacrés**
 

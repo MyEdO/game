@@ -322,9 +322,9 @@ La porte de cette pièce est dotée d'une serrure magique. Elle peut être déve
 
 À l'intérieur se trouvent un grand bureau avec du matériel servant à enluminer les manuscrits et des étagères remplies de parchemins et de livres qui ne semblent pas être classés dans un ordre particulier. On y trouve tous les documents concernant Wittgendorf : récoltes, naissances, décès, mariages, etc. Les Personnages possédant le Talent Lire/Écrire trouveront un des indices suivants pour chaque heure passée à fouiller dans ces registres.
 
-- 0 Jusqu'à il y a environ 100 ans, la région produisait des cultures en abondance et était célèbre pour ses bons vins.
-- 0 Le frère du baron local, Dagmar von Wittgenstein, un astronome réputé, était soupçonné de conduire des recherches sur la sorcellerie. Il a disparu pendant un temps, lors d'une expédition dans les Collines Stériles. Il est revenu seul, portant une grande caisse plombée. La récolte suivante a été désastreuse. Les récoltes n'ont rien produit et le vin, même celui provenant des meilleurs vignobles, a tourné au vinaigre. Les choses ont empiré d'année en année. Les paysans ont commencé à déserter la région, tandis que ceux qui restaient mouraient lentement de faim.
-- 0 L'histoire plus récente évoque la tempête survenue deux ans plus tôt. Ses effets font écho au déclin qui s'est
+- Jusqu'à il y a environ 100 ans, la région produisait des cultures en abondance et était célèbre pour ses bons vins.
+- Le frère du baron local, Dagmar von Wittgenstein, un astronome réputé, était soupçonné de conduire des recherches sur la sorcellerie. Il a disparu pendant un temps, lors d'une expédition dans les Collines Stériles. Il est revenu seul, portant une grande caisse plombée. La récolte suivante a été désastreuse. Les récoltes n'ont rien produit et le vin, même celui provenant des meilleurs vignobles, a tourné au vinaigre. Les choses ont empiré d'année en année. Les paysans ont commencé à déserter la région, tandis que ceux qui restaient mouraient lentement de faim.
+- L'histoire plus récente évoque la tempête survenue deux ans plus tôt. Ses effets font écho au déclin qui s'est
 
 produit après le retour de Dagmar au château (voir *Les vents du changement* p. 69). Après la tempête, le mal qui affligeait la terre s'est clairement intensifié : des animaux et des personnes ont muté et la végétation s'est déformée. Il n'y a aucune entrée datant de moins de six mois.
 
@@ -497,11 +497,11 @@ Utilisez le profil de l'homme-bête de *Nuit dans la forêt* (p. 80) avec l'ajou
 
 En plus des points que vous pouvez donner pour une bonne interprétation et des idées intelligentes à la fin de la session, des PX sont attribués pour les éléments suivants :
 
-- 0 30 points pour avoir sauvé le vieux villageois.
-- 0 10 points pour la lecture des registres dans le temple de Sigmar.
-- 0 30 points pour avoir obtenu la Bénédiction de Sigmar.
-- 0 30 points pour avoir détruit le tord-boyaux de Rousseaux.
-- 0 30 points pour la destruction ou la libération de la poudre de malepierre.
+- 30 points pour avoir sauvé le vieux villageois.
+- 10 points pour la lecture des registres dans le temple de Sigmar.
+- 30 points pour avoir obtenu la Bénédiction de Sigmar.
+- 30 points pour avoir détruit le tord-boyaux de Rousseaux.
+- 30 points pour la destruction ou la libération de la poudre de malepierre.
 
 Comme toujours, n'hésitez pas à attribuer des PX pour toutes les actions que vous estimez le mériter, en vous inspirant des attributions ci-dessus.
 

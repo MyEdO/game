@@ -113,18 +113,18 @@ export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 's
  *  (`progresDeFocalisation`, puis `focusCriticalDR` sur un Critique). `null` sans Compétence Focalisation, ou quand une
  *  réserve atteinte ne mène jamais au NI. LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145 */
 export function roundsDeFocalisationAttendus(
-  lanceur: Combatant, sort: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell' | 'niMods'> = {}, cat: Catalogue = catalogueDuProcessus(),
+  lanceur: Combatant, sort: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell' | 'niMods'>, cat: Catalogue = catalogueDuProcessus(),
 ): number | null {
   const valeur = focusValueOf(lanceur, sort, cat);
   if (valeur == null) return null;
   const policy = getTestPolicy(cat);
   const cible = cibleDuTest(valeur, ctx.difficulty, ctx.extraMod, policy);
-  const ni = niSansFocalisation(sort, lanceur, cat);
+  const ni = niSansFocalisation(sort, lanceur, ctx.env, cat);
   const atSea = !!ctx.sea?.atSea;
   // Les cent dés, groupés par ce que le pas en lit.
   const issues = new Map<string, { res: Parameters<typeof progresDeFocalisation>[1]; critique: boolean; poids: number }>();
   for (let roll = 1; roll <= 100; roll++) {
-    const { adj, dr } = focusDROf(lanceur, sort, evaluateTest(roll, cible, undefined, policy), atSea, ctx.wind ?? {}, ctx.env ?? {}, cat);
+    const { adj, dr } = focusDROf(lanceur, sort, evaluateTest(roll, cible, undefined, policy), atSea, ctx.wind ?? {}, ctx.env, cat);
     const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, sort, atSea, cat);
     const cle = [adj.success, dr, adj.sl, adj.isDouble, isCritical].join();
     const issue = issues.get(cle) ?? { res: { success: adj.success, dr, sl: adj.sl, roll }, critique: isCritical, poids: 0 };

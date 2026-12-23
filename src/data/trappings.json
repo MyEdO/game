@@ -449,7 +449,20 @@
       "flat": 4
     },
     "qualities": [],
-    "desc": "Le terme « Arme simple » est utilisé pour décrire un certain nombre d'armes de base qui, bien que différentes, sont considérées comme étant effectivement les mêmes pour le jeu, y compris les épées, les haches, les marteaux, les masses, les lances courtes etc. ",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arme-simple",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3f9168fdfd5b05ac"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -903,7 +916,20 @@
         "value": 1
       }
     ],
-    "desc": "Populaire dans l'est de l'Empire, à Kislev et en Arabie, le cimeterre est doté d'une lame courbe capable d'infliger de terribles blessures tranchantes. Certes, sa forme réduit la capacité de fente et d'estoc de celui qui le manie, ce qui signifie que même si les cimeterres font à peu près la même longueur que les épées droites, ils ont une Allonge plus courte.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-de-base",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "a79ab76cecd3d5b3"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -958,7 +984,20 @@
         "id": "precise"
       }
     ],
-    "desc": "La lame courte et fine d'une dague ballock en fait une arme bien modeste, à moins que votre adversaire en armure lourde soit à votre merci.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-de-base",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "90e3baff8706d44e"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 16,
@@ -1010,7 +1049,20 @@
         "id": "inoffensive"
       }
     ],
-    "desc": "Les massues sont aussi souvent improvisées que fabriquées. Le prix indiqué concerne le cas de figure où l'acheteur a besoin de cette arme très rapidement, mais si un Personnage se trouve dans un environnement boisé, il peut se procurer lui-même une massue en réussissant un Test étendu de Survie en extérieur Intermédiaire (+0) nécessitant un total de 7 DR.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-de-base",
+          "secOcc": 1,
+          "b0": 11,
+          "b1": 11,
+          "sum": "2caddd0795a529d4"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 4,
@@ -1053,7 +1105,20 @@
         "id": "perforante"
       }
     ],
-    "desc": "Les pioches grossières sont à peine plus qu'un pic de métal au bout d'un bâton, mais les armes mieux fabriquées sont forgées dans de l'acier. Les pioches sont peu maniables, mais sont bien conçues pour fendre les armures.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-de-base",
+          "secOcc": 1,
+          "b0": 13,
+          "b1": 13,
+          "sum": "eeb1971548948d60"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 15,
@@ -2754,7 +2819,20 @@
         "id": "filet"
       }
     ],
-    "desc": "Les filets font partie du groupe d'armes à Entraves. Si un gobelin réussit une attaque avec son filet, sa cible gagne un État Empêtré. Pour s'en débarrasser, elle doit effectuer un Test de Force Intermédiaire (+0) et obtenir un nombre de DR égal à l'Indice du filet. Les DR ne sont pas cumulatifs ; si la cible ne parvient pas à se dépêtrer, elle gagne un État Empêtré supplémentaire.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "filets",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fb7271ac26c9b0fb"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "zoo-imperial",
@@ -5670,7 +5748,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Capacité: 145 litres de liquide.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "64",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacs-et-contenants",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "a33744fd3bae40fc"
+        }
+      ]
+    },
     "container": {
       "capacity": 12
     },
@@ -5814,7 +5905,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "4/5 litres de liquide.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "64",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacs-et-contenants",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "d8430bbfcc4cd610"
+        }
+      ]
+    },
     "container": {
       "capacity": 1
     },
@@ -5893,7 +5997,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "1 demi-litre de liquide.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "64",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacs-et-contenants",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "d8430bbfcc4cd610"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 5,
@@ -5949,7 +6066,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Nécessite une main pour être transporté (ou deux mains s'il est plein).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "64",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacs-et-contenants",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 7,
+          "sum": "17e4479035af7f41"
+        }
+      ]
+    },
     "container": {
       "capacity": 6
     },
@@ -5982,7 +6112,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Capacité: 4/5 litres de liquide.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "64",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacs-et-contenants",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "de0c612194d4871a"
+        }
+      ]
+    },
     "container": {
       "capacity": 1
     },
@@ -6029,7 +6172,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Nécessite 1 main pour être transporté.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "64",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacs-et-contenants",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "de0c612194d4871a"
+        }
+      ]
+    },
     "container": {
       "capacity": 4
     },
@@ -6106,7 +6262,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Capacité: 45 litres de liquide.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "64",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacs-et-contenants",
+          "secOcc": 1,
+          "b0": 11,
+          "b1": 11,
+          "sum": "1b033cd688e98a59"
+        }
+      ]
+    },
     "container": {
       "capacity": 4
     },
@@ -6264,7 +6433,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Le prix varie en fonction de la fabrication, du type de métal et de la valeur des gemmes. En règle générale, des bagues communes sans gemme coûtent 10 pièces du métal correspondant (par exemple, cuivre, argent ou or) alors que les colliers coûtent 20 pièces du métal correspondant.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "65",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vetements-et-accessoires",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "9c66e73cb1e65397"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "livre-de-base",
@@ -6330,7 +6512,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les cannes en bois poli avec des pommeaux de métal sont des symboles de statut pour les citoyens les plus fortunés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "65",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vetements-et-accessoires",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "838986dd03b45a3c"
+        }
+      ]
+    },
     "price": {
       "gold": 3,
       "silver": 0,
@@ -6492,7 +6687,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les chapeaux de qualité sont des symboles de statut dans les villes et cités de l'Empire. Plus le chapeau est voyant, mieux c'est.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "65",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vetements-et-accessoires",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "d26903cb8865f778"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 4,
@@ -6579,7 +6787,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Des bagues en or avec un sceau gravé sont portées par des nobles et des représentants de guildes, qui les utilisent pour imprimer un héraldique ou un emblème sur un cachet de cire.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "65",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vetements-et-accessoires",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "a2eeeb17f4bbcba2"
+        }
+      ]
+    },
     "price": {
       "gold": 5,
       "silver": 0,
@@ -6715,7 +6936,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les tenues des Nobles comprennent des poignets et des cols en dentelle, des tissus de grande qualité et des chaussures à bouts pointus. Leurs serviteurs portent également des tenues luxueuses lors des banquets et des cérémonies. Mais leurs livrées et corsages sont moins ostentatoires que ceux des nobles et peuvent donc être achetés à moitié prix.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "65",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vetements-et-accessoires",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "ddad2f83a16f88cc"
+        }
+      ]
+    },
     "price": {
       "gold": 12,
       "silver": 0,
@@ -6762,7 +6996,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Protège le porteur contre les éléments et le froid extrême ; sans un bon manteau ou similaire, vous recevrez des pénalités pour résister à l'exposition au froid (voir page 181).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "65",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vetements-et-accessoires",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "c377e923f9820496"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 18,
@@ -6901,7 +7148,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les plus hauts responsables juridiques portent des sceptres pour indiquer leur statut.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "65",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vetements-et-accessoires",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "8200e56804ed598f"
+        }
+      ]
+    },
     "price": {
       "gold": 8,
       "silver": 0,
@@ -7432,7 +7692,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Capacité de 13 litres. Les tonnelets vides peuvent être remplis pour 18sc.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "66",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nourriture-boisson-et-hebergement",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "1d4978fdbc445b0e"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 3,
@@ -7459,7 +7732,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Des marchands voyagent à travers le Vieux Monde pour acheter cette forte bière naine issue de la célèbre brasserie fondée par Josef Bugman. La bière de Bugman XXXXXX est vendue dans la plupart des principales cités. Une chope de bière de Bugman XXXXXX compte pour 4 chopes de bière normale pour le calcul de l'intoxication (voir Résistance à l'alcool à la page 129), et confère une immunité aux Tests de Peur pour 1d10 heures.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "66",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nourriture-boisson-et-hebergement",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "1d6f4b1b4767f4ee"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 0,
@@ -7486,7 +7772,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les invités qui dorment dans des chambres communes doivent se méfier des voleurs.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "66",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nourriture-boisson-et-hebergement",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "4072bdd7f013b078"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 0,
@@ -7514,7 +7813,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Convient à 2 invités. Les grandes chambres coûtent le double du prix et conviennent à 4 invités.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "66",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nourriture-boisson-et-hebergement",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "23a808c76ef1711c"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 10,
@@ -8113,7 +8425,20 @@
         "text": "Les bésicles de verre dotées de poignées confèrent un bonus de +20 aux Tests de Lire/Écrire pour déchiffrer une écriture minuscule ou inintelligible."
       }
     ],
-    "desc": "Les bésicles de verre dotées de poignées confèrent un bonus de +20 aux Tests de Lire/Écrire pour déchiffrer une écriture minuscule ou inintelligible. Les Tests de Perception pour chercher des détails précis, tels qu'une porte ou un compartiment secret reçoivent aussi un bonus de +20.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-et-necessaires",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7e7633f9b12d3f4c"
+        }
+      ]
+    },
     "price": {
       "gold": 3,
       "silver": 0,
@@ -8480,7 +8805,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Peut être utilisé pour attraper du poisson (voir Trouver de la nourriture et des herbes à la page 131).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-et-necessaires",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "0ff54d94d0c35779"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 1,
@@ -8559,7 +8897,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les prisonniers qui essaient de se libérer de menottes subissent 1 Blessure et doivent réussir un Test de Force Très difficile (-30).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-et-necessaires",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "daeab34915711342"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 18,
@@ -8713,7 +9064,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Renferme une plume d'oie, un encrier et du papier buvard.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-et-necessaires",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "45d8ac2be3b0878e"
+        }
+      ]
+    },
     "price": {
       "gold": 2,
       "silver": 0,
@@ -8757,7 +9121,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Comprend suffisamment d'accessoires pour quatre déguisements (par exemple des perruques et du maquillage) ainsi que des éléments pour changer votre apparence, utilisés par ceux qui possèdent la Compétence Divertissement (Interprétation) (par exemple de la cire, du faux sang et des prothèses).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-et-necessaires",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "00a24450e36b1ba1"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 6,
@@ -8801,7 +9178,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Un assortiment de petits outils aux formes variées nécessaire pour utiliser la Compétence Crochetage sans pénalité.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-et-necessaires",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "a79641c8f498229b"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 15,
@@ -8985,7 +9375,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Utilisé pour attraper du gibier (voir Trouver de la nourriture et des herbes à la page 131).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-et-necessaires",
+          "secOcc": 1,
+          "b0": 11,
+          "b1": 11,
+          "sum": "37ab3f4efa726b27"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 2,
@@ -9889,7 +10292,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Un simple document juridique, un testament, une reconnaissance de dettes ou une lettre d'intention.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "68",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "livres-et-documents",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "3ef58bc35b789ffc"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 3,
@@ -9916,7 +10332,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les licences de Guilde sont généralement imprimées sur de simples feuilles de parchemin, cachetées avec un sceau officiel et signées par le maître de Guilde local. Les licences de Guilde ne s'achètent pas ; elles sont accordées aux membres des Guildes selon les traditions et les lois de chacune.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "68",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "livres-et-documents",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "049d4637c87d6d18"
+        }
+      ]
+    },
     "price": "ND",
     "source": {
       "book": "livre-de-base",
@@ -9990,7 +10419,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les livres d'Apothicaire sont en général manuscrits. Un livre d'apothicaire de base contient des descriptions d'ingrédients et des instructions avec des diagrammes pour les processus de brassage. Des préparations pour des toniques digestifs, des décoctions de guérison et de vitalité sont",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "68",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "livres-et-documents",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "bd70813970c018c6"
+        }
+      ]
+    },
     "price": {
       "gold": 8,
       "silver": 0,
@@ -10020,7 +10462,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Pièces, poèmes, ballades ou peut-être des arrangements musicaux griffonnés sur des parchemins volants, les livres d'Art prennent différentes formes. Ils comprennent également les traités de perspective, de forme et de style souvent rédigés par des peintres ou sculpteurs célèbres – tels que Leonardo",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "68",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "livres-et-documents",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "dd41818217cb69bd"
+        }
+      ]
+    },
     "price": {
       "gold": 5,
       "silver": 0,
@@ -10050,7 +10505,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Là où les algorithmes et les clefs de cryptage peuvent être rédigés sur une seule page ou deux, les livres de cryptographie sont souvent des codex manuscrits traitant de mathématiques, de numérologie et de cryptage poly-alphabétique.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "68",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "livres-et-documents",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "f955305d5b651c0e"
+        }
+      ]
+    },
     "price": {
       "gold": 8,
       "silver": 0,
@@ -10080,7 +10548,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "La majorité des livres d'ingénierie sont imprimés. L'ingénierie est une science avancée de l'Empire, en grande partie grâce à l'École des Ingénieurs impériaux d'Altdorf et la Guilde des Ingénieurs nains. De ce fait, les textes d'Ingénierie sont souvent écrits, co-écrits et publiés par ces derniers.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "68",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "livres-et-documents",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "9557af9a94a96517"
+        }
+      ]
+    },
     "price": {
       "gold": 3,
       "silver": 0,
@@ -10110,7 +10591,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les lois varient considérablement d'une région à une autre. Les cités possédant des presses à imprimer en rassemblent les décrets en volumes reliés, alors que les juges des plus petites villes se réfèrent souvent à des documents manuscrits, rédigés il y a des siècles. Les livres de Loi utilisés par les juristes itinérants ou les juges combinent souvent des pages imprimées et manuscrites issues de différentes villes à travers l'Empire, collectées et rassemblées à l'intérieur d'une même couverture.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "68",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "livres-et-documents",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "3faacb1f99c865f0"
+        }
+      ]
+    },
     "price": {
       "gold": 15,
       "silver": 0,
@@ -10140,7 +10634,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les grimoires de Sorts sont en général rédigés par des Sorciers, et leurs couvertures sont souvent fermées par des serrures. Parfois, les grimoires sont même protégés par des alarmes ou des protections magiques. Transporter un grimoire de Sorts peut être taxé d'hérésie à moins que le propriétaire Sorcier ne soit diplômé de l'un des Collèges de Magie.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "68",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "livres-et-documents",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "1261a0be8bae8ffb"
+        }
+      ]
+    },
     "price": {
       "gold": 20,
       "silver": 0,
@@ -10170,7 +10677,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les textes médicaux peuvent aussi bien être manuscrits qu'imprimés, en fonction du prestige de l'auteur médecin. Les illustrations sont courantes, et incluent généralement des dessins d'autopsies détaillés et des procédures expliquées.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "68",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "livres-et-documents",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 10,
+          "sum": "8794cb19a1a75f18"
+        }
+      ]
+    },
     "price": {
       "gold": 15,
       "silver": 0,
@@ -10200,7 +10720,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les livres religieux sont de toutes formes dans l'Empire, réputé pour ses observances religieuses. Il existe un marché important pour les textes les plus populaires, dont la plupart sont fabriqués à moindre coût sur des presses à imprimer.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "68",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "livres-et-documents",
+          "secOcc": 1,
+          "b0": 11,
+          "b1": 11,
+          "sum": "e31e728218cd4b4b"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -10233,7 +10766,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les grimoires de Sorts sont en général rédigés par des Sorciers, et leurs couvertures sont souvent fermées par des serrures. Parfois, les grimoires sont même protégés par des alarmes ou des protections magiques. Transporter un grimoire de Sorts peut être taxé d'hérésie à moins que le propriétaire Sorcier ne soit diplômé de l'un des Collèges de Magie.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "68",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "livres-et-documents",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "1261a0be8bae8ffb"
+        }
+      ]
+    },
     "price": {
       "gold": 20,
       "silver": 0,
@@ -10682,7 +11228,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "L'éventail d'outils est large",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d76f59c159fb0c82"
+        }
+      ]
+    },
     "price": {
       "gold": 80,
       "silver": 0,
@@ -11099,7 +11658,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "L'éventail d'outils est large",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d76f59c159fb0c82"
+        }
+      ]
+    },
     "price": {
       "gold": 3,
       "silver": 0,
@@ -11143,7 +11715,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les Outils comprennent un pilon et un mortier, des cuillères, des bocaux, des poids et une balance",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "57aa203d3ee29fa0"
+        }
+      ]
+    },
     "price": {
       "gold": 3,
       "silver": 0,
@@ -11189,7 +11774,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Marteau et clous, scie, règle de mesure, craie et fil à plomb",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "52e00ea44fe2ba4f"
+        }
+      ]
+    },
     "price": {
       "gold": 3,
       "silver": 0,
@@ -11239,7 +11837,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Marteau, tenailles, poinçons, étampes, mèches et foreuses",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "52e00ea44fe2ba4f"
+        }
+      ]
+    },
     "price": {
       "gold": 3,
       "silver": 0,
@@ -11290,7 +11901,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Gravoirs, poinçons, cire, acide, marteau et ciseaux",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "52e00ea44fe2ba4f"
+        }
+      ]
+    },
     "price": {
       "gold": 3,
       "silver": 0,
@@ -11336,7 +11960,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Brosses et pinceaux, marteau et ciseaux, râpes, limes et grattoirs",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "3f0182f38b13e6c0"
+        }
+      ]
+    },
     "price": {
       "gold": 3,
       "silver": 0,
@@ -11430,7 +12067,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Sablier, règle de mesure, cordeau, compas de dessin et équerre en T",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "06e4795e0e3e70a1"
+        }
+      ]
+    },
     "price": {
       "gold": 3,
       "silver": 0,
@@ -11476,7 +12126,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Aiguilles et sutures, bandages, scalpel, vinaigre, forceps et speculum",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "25b902ddcf075396"
+        }
+      ]
+    },
     "price": {
       "gold": 3,
       "silver": 0,
@@ -11516,7 +12179,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Quadrant, astrolabe, cartes et compas, sablier et ligne de sonde.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 10,
+          "sum": "d5ecc21b5e010e20"
+        }
+      ]
+    },
     "price": {
       "gold": 3,
       "silver": 0,
@@ -11732,7 +12408,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Extrait des oursins caméléons des marais de l'Empire, cet hallucinogène extraordinairement puissant donne des visions d'un désir profond, comme un amour perdu, un ami décédé ou un enfant disparu. Appelé Bave dans les rues, il est populaire auprès des personnes désespérées. Après l'exposition, vous devez réussir un Test d'Endurance Très difficile (-30) ou être perdu dans un fantasme très réaliste, que le MJ doit gérer. Durée : 1d10 minutes.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "drogues-et-poisons",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "8d416bf0cfea5057"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 5,
@@ -11784,7 +12473,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Ces champignons hallucinogènes sont consommés par les gobelins fanatiques avant la bataille. Ils induisent une rage berserk, ajoutant +10 en Force, +4 Blessures et le Talent Frénésie. Quand l'effet se dissipe, l'utilisateur perd 1d10 Points de Blessure. Tous ceux qui ne sont pas des peaux-vertes doivent aussi réussir un Test de Résistance Intermédiaire (+0) ou contracter une Infection mineure. Durée : actif tant qu'il est mâché plus 2d10 minutes supplémentaires.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "drogues-et-poisons",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "47224589c45beede"
+        }
+      ]
+    },
     "price": {
       "gold": 5,
       "silver": 0,
@@ -11973,7 +12675,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Ce stimulant très addictif est un composé synthétique à base de soufre, de mercure et d'autres éléments. Inhaler la poudre octroie un bonus de +1 en Mouvement, et de +10 en F, E, Ag et CC. Cela dure trois heures, après lesquelles l'utilisateur subit une pénalité de -2 en Mouvement et -20 en Capacité de Combat, Endurance, Force et Agilité. Durée : 1 jour.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "drogues-et-poisons",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "b92d5566d50975eb"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 18,
@@ -12067,7 +12782,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Ce tranquillisant est une mousse séchée qui pousse seulement sur les feuilles de la forêt Laurelorn. Les elfes utilisent la Fleur de lune pour traiter la Peste noire, octroyant un bonus de +30 à tous les Tests associés pour résister à la maladie, mais elle n'a aucun effet sur les autres races. Les autres peuvent inhaler les vapeurs en faisant bouillir la mousse et s'ils ratent un Test de Force Mentale Très difficile (-30) gagnent un État Inconscient. Sur un succès, ils reçoivent un bonus de +20 aux Tests de Calme et gagnent 1 État Exténué. La Fleur de lune est utilisée comme anesthésique par les médecins réputés et onéreux. Durée : 1d10 + 5 heures.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "drogues-et-poisons",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "31d84e75f7e03866"
+        }
+      ]
+    },
     "price": {
       "gold": 5,
       "silver": 0,
@@ -12358,7 +13086,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Se trouver à proximité d'une malepierre.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "exposition-mineure",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ce70fa0a0b95882f"
+        }
+      ]
+    },
     "price": null,
     "niPerGram": 20,
     "niConsumedPerDR": 1,
@@ -12396,7 +13137,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Utiliser une malepierre raffinée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "exposition-majeure",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "e02a3c75861762f6"
+        }
+      ]
+    },
     "price": null,
     "niPerGram": 20,
     "niConsumedPerDR": 1,
@@ -12435,7 +13189,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "L'une des drogues de rue les plus courantes de l'Empire, la mystracine doit être mâchée, pour apporter une sensation d'euphorie et des hallucinations agréables qui, selon les dires de certains, pourraient être reliées aux Vents de la Magie. La drogue donne un bonus de +10 aux Tests d'Endurance et de Force Mentale, mais une pénalité de -10 aux Tests d'Agilité, d'Initiative et d'Intelligence. Durée : active tant qu'elle est mâchée plus 1d10 x 10 minutes supplémentaires.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "drogues-et-poisons",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "fed964e4af1a4d51"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 4,
@@ -12636,7 +13403,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Cette substance hallucinogène extrêmement addictive pousse sous les potences et elle est mâchée pour calmer un esprit agité. Les utilisateurs doivent réussir un Test de Force Mentale à chaque Round pour effectuer une Action ou un Mouvement (un au choix) ; de plus, le Mouvement est réduit de moitié. Cependant, les Tests de Calme reçoivent un bonus de +20. Durée : active tant qu'elle est mâchée plus 1d10 x 10 minutes supplémentaires.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "drogues-et-poisons",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "6d4ec7946dbdd3bb"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -12704,7 +13484,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "La consommation de cette herbe plonge la victime dans un profond sommeil au bout de 2-3 heures, à moins qu'elle réussisse un Test de Résistance. Un sommeil induit par la belladone dure 1d10 + 4 heures. Dose: 1 par personne.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "72",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "herbes-et-potions",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "5234d92fa51962ec"
+        }
+      ]
+    },
     "price": {
       "gold": 3,
       "silver": 0,
@@ -12777,7 +13570,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Cette bande médicinale malodorante est fabriquée à partir d'excréments et d'urine d'animaux, associés à un certain nombre d'herbes communes telles que la sigmafoil, la tarrabeth ou la valériane. Vous ne subissez aucune Infection mineure issue d'une Blessure Critique traitée avec un cataplasme de guérison.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "72",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "herbes-et-potions",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "42ef28178c290b9e"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 12,
@@ -12883,7 +13689,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Si vous avez plus de 0 Blessure, récupérez immédiatement un nombre de Points de Blessure égal à votre Bonus d'Endurance. Dose: 1 par rencontre.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "72",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "herbes-et-potions",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "9863a6d0b94fe9e1"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 10,
@@ -12996,7 +13815,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Cette herbe est ingérée pour annuler les effets de bubons causés par la Peste noire (bien que l'odeur soit toujours conséquente). De plus, gagnez un bonus de +10 à tous les Tests concernant la maladie. Dose: 1 par jour.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "72",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "herbes-et-potions",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "0b570bbda402144e"
+        }
+      ]
+    },
     "price": {
       "gold": 5,
       "silver": 0,
@@ -13065,7 +13897,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Maintenu sous le nez d'une personne, l'arôme d'une branche écrasée de cette herbe retire 1 État Sonné. Dose: 1 par rencontre.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "72",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "herbes-et-potions",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "30554b106c16833b"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 12,
@@ -13115,7 +13960,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Octroie +20 aux Tests pour se remettre des maux d'estomacs tels que la Courante galopante ou le Flux sanglant (voir Maladies et Infections page 186).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "72",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "herbes-et-potions",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "6cc7ad7cca39bf17"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 3,
@@ -14953,7 +15811,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Souvent décoratif, un cache-œil est utilisé pour recouvrir un globe oculaire meurtri.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "73",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protheses",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "2621389eb78debaf"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 0,
@@ -15017,7 +15888,20 @@
       },
       "hands": 1
     },
-    "desc": "Vous possédez un crochet là où vous aviez une main. Outil étonnamment maniable une fois que vous vous y êtes habitué, vous pouvez racheter la pénalité de -20 à tous les Tests impliquant deux mains pour 100 PX pour chaque tranche de 5, soustraite de la pénalité, retirant la pénalité entière pour 400 PX. Ajout: en Combat rapproché, les Crochets sont considérés comme des Dagues.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "73",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protheses",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "4d2c47f9a152b744"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 3,
@@ -15060,7 +15944,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les fausses dents sont souvent magnifiquement sculptées et peintes, et représentent parfois une amélioration par rapport aux originales. Vous ignorez toutes les pénalités dues à la perte de dents.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "73",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protheses",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "13fb506e23761a89"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 10,
@@ -15099,7 +15996,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Une fausse jambe (ou juste un faux pied, pour la moitié du prix) vous permet d'ignorer 1 Point de Mouvement perdu par la perte de votre membre. De plus, pour 100 PX, vous pouvez récupérer le dernier Point de Mouvement perdu, car vous vous entraînez à utiliser votre prothèse, et pour 200 PX, vous réapprenez comment utiliser de nouveau Esquive. Tout cela nécessite, cependant, que vous ne perdiez pas votre fausse jambe.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "73",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protheses",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "fdfc5bae23febe13"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 16,
@@ -15150,7 +16060,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Si, et seulement si, vous êtes extrêmement riche, vous commandez une œuvre d'art auprès de l'une des Guildes d'Ingénieurs, ce qui vous permet d'ignorer complètement la perte d'une oreille, d'une main, d'un bras ou d'une jambe, lorsque la vapeur siffle et que la machinerie fonctionne à la place du sang et des muscles. Si vous subissez une Blessure Critique à la Merveille, elle tombe automatiquement en panne et doit être rapportée pour une réparation coûteuse (au moins 10 % du prix de base, en fonction de la nature de la Blessure Critique reçue).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "73",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protheses",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "be4eca545d5e98d5"
+        }
+      ]
+    },
     "price": {
       "gold": 20,
       "silver": 0,
@@ -15178,7 +16101,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Bien que la plupart soient faits de bois ou de céramique, le terme de nez doré demeure très utilisé. Vous pouvez ignorer la perte de Sociabilité due au fait de ne pas avoir de nez.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "73",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protheses",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "596bcbc96909caa4"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 18,
@@ -15205,7 +16141,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Très populaire chez les riches qui préfèrent ne pas arborer un trop grossier cache-œil, l'œil de verre se présente sous différentes formes, du bois au verre poli.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "73",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protheses",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "806deb54a9b56045"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -15362,7 +16311,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Un Test de Guérison ou de Dextérité réussi retire +1 État Hémorragique supplémentaire.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "74",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "possessions-diverses",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "c62b33efa90026d2"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 0,
@@ -15488,7 +16450,20 @@
         }
       }
     ],
-    "desc": "Fournit un éclairage sur 10 mètres lorsqu'elle est allumée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "74",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "possessions-diverses",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "afb44816f3e84c69"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 1,
@@ -15719,7 +16694,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Couplé à une corde, il permet de gravir des surfaces inaccessibles.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "74",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "possessions-diverses",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "d2f931747183caf9"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -15770,7 +16758,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Divers instruments sont inclus dans cette catégorie. Le prix et l'encombrement standard correspondent aux instruments de taille moyenne (exemple, mandoline, corne de cocher, petit tambour). Les petits instruments coûtent la moitié du prix et compte pour 0 Point d'Encombrement (par exemple, pipeau, flûte à bec, tambourin). Les plus grands instruments coûtent le double du prix et comptent pour 2 Points d'Encombrement (par exemple harpe, luth, grand tambour).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "74",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "possessions-diverses",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "d488b7263eff7abb"
+        }
+      ]
+    },
     "price": {
       "gold": 2,
       "silver": 0,
@@ -15821,7 +16822,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Une lampe de sûreté développée la première fois pour les mines du Reikland par le Maître Ingénieur Davrich Stephansson. Elle abrite une bougie qui émet une lumière vive en présence de « grisou » (gaz explosif) ; après 1d10 Rounds d'exposition à la lampe, le grisou explosera. Il est donc sage de se replier avant que cela n'arrive.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "74",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "possessions-diverses",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "18e436724c54af61"
+        }
+      ]
+    },
     "price": {
       "gold": 2,
       "silver": 0,
@@ -15829,7 +16843,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 309
     }
   },
   {
@@ -15848,7 +16862,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Contient assez de combustible pour 4 heures d'utilisation standard, ou 8 heures avec une petite flamme équivalente à une bougie.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "74",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "possessions-diverses",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "44d04349891b7ff6"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 2,
@@ -15906,7 +16933,20 @@
         }
       }
     ],
-    "desc": "Des obturateurs protègent la flamme du vent, et permet également de diriger la lumière dans un arc de 90° ou de l'obscurcir complètement. Fournit un éclairage sur 20 mètres, ou 30 quand il est ciblé.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "74",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "possessions-diverses",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "4a0878a7d89a8986"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -16375,7 +17415,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Une tente de taille moyenne pour 4 personnes dormant côte à côte. Les petites tentes conviennent à 2 personnes pour la moitié du prix et 1 Point d'Encombrement. Les grandes tentes sont prévues pour 8 personnes, pour le double du prix et 4 Points d'Encombrement.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "74",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "possessions-diverses",
+          "secOcc": 1,
+          "b0": 11,
+          "b1": 11,
+          "sum": "7790c0004908ddd5"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 12,
@@ -16815,7 +17868,20 @@
         "value": 5
       }
     ],
-    "desc": "Le pavois est un grand bouclier porté par les arbalétriers afin de les abriter sur le champ de bataille pendant qu'ils rechargent. Faisant environ 1,20 mètre de hauteur et souvent orné du blason de l'unité, le pavois est planté sur le sol par l'arbalétrier comme l'équivalent d'un abri personnel. Ce bouclier est plus efficace quand il est déployé sur une ligne formée d'autres arbalétriers et de leurs pavois. Il fournit un bon couvert pour tirer sur les troupes ennemies et se défendre contre les sorties du camp adverse. Dans ce cas, le soldat manie une lance ou une épée de derrière le pavois planté.\n\nLe pavois peut être utilisé de deux manières différentes.\n\nIl peut être employé comme un grand bouclier. Mais ce n'est pas une bonne manière de s'en servir car c'est une lourde structure de bois et de cuir. Dans ce cas, il confère tous les Atouts et les Défauts d'un grand bouclier (Protectrice 3, Défensive, Inoffensive) et acquiert les Défauts Épuisante et Lente. Un pavois employé de cette manière a toujours un Encombrement de 4 et n'inflige que +BF +2 Dégâts.\n\nMais le pavois est conçu pour être installé comme couvert portatif. L'installer coûte 2 Actions à celui qui le manie. Ce dernier doit indiquer la direction du couvert, comme par exemple : une orientation (nord, sud, est, ouest) ; la position du corps de l'utilisateur (à gauche, à droite, devant ou derrière) ; un repère géographique en particulier (« Je l'ai installé entre le château et moi »).\n\nSi celui qui manie le pavois reste à 1 mètre maximum derrière le pavois, ce dernier le protège contre toute attaque de projectiles venant de la direction indiquée, en accordant les Atouts Protectrice 5 et Défensive. Si un opposant engage le combat au corps à corps avec celui que le pavois protège, le pavois ne fournit une protection que si l'attaque est portée depuis la direction indiquée, et seulement lors du premier Round de combat.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-boucliers",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 5,
+          "sum": "e2c30b5e86b00edf"
+        }
+      ]
+    },
     "price": {
       "gold": 3,
       "silver": 15,
@@ -16873,7 +17939,20 @@
         "id": "defensive"
       }
     ],
-    "desc": "Un filet lesté est encombrant et peu maniable, mais peut beaucoup gêner un opposant pour se battre s'il est utilisé au bon moment. Quand vous effectuez un Test pour savoir si un adversaire s'empêtre dans un filet lesté, le filet a une Force de 55.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-de-parade",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "ec4d9e481877d4c1"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 10,
@@ -16968,7 +18047,20 @@
         "value": 1
       }
     ],
-    "desc": "Le sabre est similaire au cimeterre, mais un peu plus long et un peu plus droit. Il peut être utilisé à pied avec Corps à Corps (Base), mais dans ce cas, son Atout Taillade (1A) devient Taillade (2A). Les escrimeurs talentueux savent tirer le meilleur parti d'un sabre. S'il est utilisé avec Corps à Corps (Escrime), le sabre conserve son Atout Taillade (1A).",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-de-cavalerie",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "6dc169df371ace06"
+        }
+      ]
+    },
     "price": {
       "gold": 2,
       "silver": 0,
@@ -17030,7 +18122,20 @@
         "id": "empaleuse"
       }
     ],
-    "desc": "Une version plus légère du fleuret. L'épée de cour n'est pas considérée comme une arme sérieuse et est plutôt employée lors des tournois sportifs ou des duels au premier sang. Les épées de cour à la pointe boutonnée et à la lame émoussée sont souvent utilisées comme armes de sport et ont le Défaut Inoffensive.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-d-escrime",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d71c57e3ae9ef434"
+        }
+      ]
+    },
     "price": {
       "gold": 4,
       "silver": 0,
@@ -17075,7 +18180,20 @@
         "id": "inoffensive"
       }
     ],
-    "desc": "Les gaffes sont utilisées par les dockers pour mieux décharger et maintenir en place les cargaisons, mais elles peuvent devenir des armes très efficaces si elles sont maniées dans l'intention de blesser.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-de-bagarre",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "3184e61bf61de1b6"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 6,
@@ -17116,7 +18234,20 @@
         "id": "empaleuse"
       }
     ],
-    "desc": "Un gantelet à pointes peut être acheté en tant que partie d'une armure de plates pour un bras. Ajoutez le prix du gantelet à pointes à celui de l'armure, mais utilisez seulement l'Encombrement de l'armure elle-même ; le gantelet à pointes ne rajoute pas de poids ou de volume significatif.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-de-bagarre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "00b7d92ed1b7c3ad"
+        }
+      ]
+    },
     "price": {
       "gold": 2,
       "silver": 0,
@@ -17150,7 +18281,20 @@
       "flat": 2
     },
     "qualities": [],
-    "desc": "Ressemblent à des gants renforcés munis de quatre lames saillantes. Elles possèdent les mêmes caractéristiques qu'une Dague mais leur utilisation se base sur la Compétence Corps à corps (Bagarre) avec les règles additionnelles suivantes : sur un Test réussi de Corps à corps (Bagarre), la blessure occasionnée peut sembler avoir été provoquée par un gros chat ou un autre animal similaire.",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "agents-marques",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1af9799ab167db8d"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 16,
@@ -17192,7 +18336,20 @@
     "capabilities": {
       "preventForcedDrop": true
     },
-    "desc": "Un gantelet verrouillé est formé de plaques d'acier recouvrant le poing et peut être maintenu en position fermée par une vis ou un loquet. Il peut certes servir d'arme de bagarre, mais il est surtout employé comme méthode pour s'assurer que celui qui le porte ne lâche pas une arme tenue dans la main gantée. Un gantelet verrouillé peut être acheté en tant que partie d'une armure de plates pour un bras. Ajoutez le prix du gantelet verrouillé à celui de l'armure, mais utilisez seulement l'Encombrement de l'armure elle-même ; le gantelet verrouillé ne rajoute pas de poids significatif.\n\nUn Personnage équipé d'un gantelet verrouillé ne lâche pas l'objet tenu dans cette main, même lorsque les circonstances l'y obligeraient normalement. Au lieu de cela, il subit une pénalité de -20 sur tous les Tests qu'il effectue avec cet objet, y compris les Tests de Corps à Corps, tant que les circonstances qui auraient dû lui faire lâcher l'objet persistent (et pendant un Round minimum). Si pendant cette période un nouvel évènement se produit qui aurait encore une fois dû le contraindre à lâcher l'objet, il le lâche même s'il porte un gantelet verrouillé.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-de-bagarre",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "38c4e3d4f58cb6b5"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -17346,7 +18503,20 @@
         "id": "defensive"
       }
     ],
-    "desc": "Certains experts en escrime et en parade recommandent de garder une cape en tissu épais sous la main. Si vous l'enroulez autour de votre bras, vous pouvez l'utiliser pour distraire vos adversaires ou pour détourner leurs attaques. Vous pouvez même la jeter sur un opposant dans l'espoir qu'il s'empêtre dans ses plis. Cependant, les capes sont peu adaptées aux attaques d'entrave. Quand vous effectuez un Test pour savoir si un ennemi s'empêtre dans une cape, la cape est considérée comme ayant une Force de 25.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-de-parade",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "4d706d928b418651"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 10,
@@ -17397,7 +18567,20 @@
         "id": "perforante"
       }
     ],
-    "desc": "L'ahlspiess est un long pic fin monté sur un manche de lance, ce qui réduit sa capacité à infliger des blessures tranchantes, mais permet de mieux perforer les armures.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-d-hast",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ec683c2c686ccba7"
+        }
+      ]
+    },
     "price": {
       "gold": 2,
       "silver": 0,
@@ -17442,7 +18625,20 @@
         "id": "immobilisante"
       }
     ],
-    "desc": "L'attrape-coquin est une étrange arme d'hast à tête semi-circulaire hérissée de petits pics. L'arme permet d'attraper une personne par le cou et de la forcer à cesser de se débattre sous peine de se blesser. Elle est assez rare dans l'Empire, mais les skavens et les hobgobelins l'emploient souvent. Certains attrape-coquins sont dotés de mécanismes à ressort. Ils coûtent 4 CO, mais celui qui en manie un bénéficie d'un bonus de +20 sur tous les Tests de Force effectués pour empêtrer quelqu'un avec l'arme.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-d-hast",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "b5c099a6a7506403"
+        }
+      ]
+    },
     "price": {
       "gold": 2,
       "silver": 0,
@@ -17493,7 +18689,20 @@
         "id": "defensive"
       }
     ],
-    "desc": "La hache d'armes peut prendre de nombreuses formes, mais la plus répandue inclut une tête coiffée d'un pic court pour les coups d'estoc, une tête de hache d'un côté pour trancher et une tête de marteau de l'autre côté pour infliger des coups contondants.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-d-hast",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "7f1c01b94b99ca66"
+        }
+      ]
+    },
     "price": {
       "gold": 2,
       "silver": 0,
@@ -17555,7 +18764,20 @@
         "value": 2
       }
     ],
-    "desc": "Les pertuisanes sont des lances à lame épaisse en forme de feuille d'arbre, tandis que les fauchards sont des armes d'hast pourvues d'une lame de coupe ou d'une lame d'épée comme tête. Les deux armes fonctionnent de la même manière, sacrifiant une partie de l'allonge de la lance pour infliger des coups tranchants plus puissants.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-d-hast",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "261715fa4fe623ab"
+        }
+      ]
+    },
     "price": {
       "gold": 2,
       "silver": 0,
@@ -17619,7 +18841,20 @@
         "id": "destabilisante"
       }
     ],
-    "desc": "Dérivée d'un outil agricole, la serpe de guerre est dotée d'une lame en crochet qui peut servir soit à attraper les adversaires, soit à les hacher menu.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-d-hast",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "3fdda4560bbd208d"
+        }
+      ]
+    },
     "price": {
       "gold": 2,
       "silver": 0,
@@ -17680,7 +18915,20 @@
         "value": 2
       }
     ],
-    "desc": "Les célèbres régiments de joueurs d'épée de l'Empire sont armés d'énormes lames d'acier, aussi longues que beaucoup d'armes d'hast. Certains maîtres armuriers rendent même leurs épées encore plus mortelles en leur ajoutant des ondulations et des bords dentelés. Ces armes sont appelées des flamberges et les blessures qu'elles infligent peuvent être plus profondes à cause de leur puissance pour les coups tranchants.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-a-deux-mains",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "b71e43ba9c7ea88d"
+        }
+      ]
+    },
     "price": {
       "gold": 30,
       "silver": 0,
@@ -17963,7 +19211,20 @@
         "value": 4
       }
     ],
-    "desc": "Si un canon est déjà une bonne chose, alors deux canons doivent être assurément mieux. L'arquebuse à double canon est quasiment l'arme à feu la plus complexe possible qui puisse encore être utilisée par le soldat moyen. Elle comporte deux canons et deux gâchettes. Même si elle est lourde, la plupart sont accompagnées d'un appareil pour recharger les deux canons en même temps, ce qui permet à celui qui la manie de tirer plus fréquemment.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-a-poudre-noire",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "eb6532c40c478831"
+        }
+      ]
+    },
     "price": {
       "gold": 7,
       "silver": 0,
@@ -18009,7 +19270,20 @@
         "value": 4
       }
     ],
-    "desc": "L'un des premiers modèles d'arquebuse. Quelques-unes de ces reliques persistent encore dans l'Empire et peuvent souvent être achetées pour une bouchée de pain. Avant d'utiliser cette arquebuse, celui qui la manie doit dépenser une Action pour allumer la mèche sur son arme. Une mèche allumée brûle pendant un très long moment, sauf si elle est éteinte par la pluie ou le vent.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-a-poudre-noire",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "ebad5be8439ffb13"
+        }
+      ]
+    },
     "price": {
       "gold": 2,
       "silver": 0,
@@ -18058,7 +19332,20 @@
         "value": 4
       }
     ],
-    "desc": "Comme son nom l'indique, cette arme combine une arquebuse et une hache. Elle peut être utilisée soit comme l'une, soit comme l'autre. Cependant, si elle est maniée comme hache alors qu'elle est chargée, une Maladresse décharge l'arme dans le corps de l'utilisateur.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-a-poudre-noire",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "95147229a427fc98"
+        }
+      ]
+    },
     "price": {
       "gold": 8,
       "silver": 0,
@@ -18107,7 +19394,20 @@
         "value": 4
       }
     ],
-    "desc": "Sur le même principe que la hache-arquebuse, cette arme sert à la fois de hallebarde et d'arquebuse. Le canon de l'arme à feu est intégré dans la hampe de la hallebarde. Si elle est maniée comme hallebarde alors qu'elle est chargée, une Maladresse décharge l'arme sur quiconque a le malheur de se tenir juste derrière l'utilisateur.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-a-poudre-noire",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "643f6dd235836933"
+        }
+      ]
+    },
     "price": {
       "gold": 10,
       "silver": 0,
@@ -18163,7 +19463,20 @@
         "value": 5
       }
     ],
-    "desc": "L'haquebute est à peine plus qu'un canon à échelle réduite, un modèle très ancien souvent dépourvu d'innovations telles que la mire, la gâchette ou même la poignée ou la crosse. Les premières haquebutes tiraient des munitions de taille similaire ou inférieure à celles utilisées pour les armes à poudre noire modernes, mais celles qui sont encore employées actuellement dans l'Empire sont généralement des armes à canon large gardées par des nobles qui veulent impressionner les visiteurs. Cependant, la taille conséquente de ces reliques les rend utiles là où le calibre des nouveaux modèles peut laisser à désirer.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-a-poudre-noire",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "a82576cac665af41"
+        }
+      ]
+    },
     "price": {
       "gold": 5,
       "silver": 0,
@@ -18222,7 +19535,20 @@
         "value": 5
       }
     ],
-    "desc": "Cette arme est conçue pour tirer sur un groupe d'ennemis en formation serrée. Une seule gâchette décharge les six canons et pour recharger, il faut six munitions et la même quantité de poudre.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-a-poudre-noire",
+          "secOcc": 1,
+          "b0": 11,
+          "b1": 11,
+          "sum": "6a8b6382335e9d51"
+        }
+      ]
+    },
     "price": {
       "gold": 20,
       "silver": 0,
@@ -18279,7 +19605,20 @@
         "value": 3
       }
     ],
-    "desc": "L'un des premiers modèles de tromblon. Cette arme comporte les mêmes inconvénients que l'arquebuse à mèche ci-dessus.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-a-poudre-noire",
+          "secOcc": 1,
+          "b0": 13,
+          "b1": 13,
+          "sum": "bb7e2bef0bea69bc"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -18339,7 +19678,20 @@
         "value": 6
       }
     ],
-    "desc": "Un pistolet à canon court dissimulé dans un bâton de marche ou dans une canne. Cette arme n'est pas des plus pratiques, mais est très difficile à repérer. Ceux qui cherchent des armes dissimulées doivent réussir un Test de **Perception Difficile (–20)** pour identifier la canne ou le bâton comme une arme, ou un Test de **Perception Très Difficile (–30)** s'ils connaissent mal les armes à poudre noire.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-d-ingenierie",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d5d276ed2f986934"
+        }
+      ]
+    },
     "price": {
       "gold": 15,
       "silver": 0,
@@ -18395,7 +19747,20 @@
         "value": 2
       }
     ],
-    "desc": "Ressemblant à un tromblon court et trapu, le mortier à main est un mortier à échelle réduite conçu pour lancer des bombes et d'autres gros objets dans la direction désirée. Son utilisation est très dangereuse car si celui qui la manie charge un peu trop de poudre ou calcule mal le temps de combustion d'une mèche sur une bombe chargée, l'arme explose de manière spectaculaire. Si l'utilisateur obtient une Maladresse en rechargeant l'arme, elle explose. Cependant, l'appareil élargit considérablement le champ des possibles à celui qui prend le risque de s'en servir.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-d-ingenierie",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "1200842658433fd3"
+        }
+      ]
+    },
     "price": {
       "gold": 50,
       "silver": 0,
@@ -18460,7 +19825,20 @@
         "value": 4
       }
     ],
-    "desc": "Cette arme est une forme plus simple du pistolet à répétition, une série de quatre canons préchargés placés devant un unique mécanisme de tir. Chaque fois que l'arme est déchargée, elle doit être tournée, réamorcée à la manivelle ou préparée manuellement d'une autre façon pour tirer de nouveau. Cela prend très peu de temps par rapport au fait de recharger une arme, mais l'utilisateur doit avoir sa deuxième main libre pour manier la poivrière sinon elle perd l'Atout *À répétition*.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-d-ingenierie",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "1f1080e502869d44"
+        }
+      ]
+    },
     "price": {
       "gold": 12,
       "silver": 0,
@@ -18514,7 +19892,20 @@
         "id": "perforante"
       }
     ],
-    "desc": "Ces munitions sont techniquement de petits boulets de canon et sont chargées dans les armes à grand canon comme l'haquebute ou le mortier à main. Ceux qui tirent avec ces munitions ou se tiennent à 2 mètres ou moins de l'utilisateur doivent réussir un Test de **Résistance Intermédiaire (+0)** sous peine de recevoir un État *Assourdi*.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-munitions-a-poudre-noire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7fc20869635d68f2"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -18675,7 +20066,20 @@
         "id": "perforante"
       }
     ],
-    "desc": "Ce sont des paquets préremplis de munitions, de poudre et de bourre, qui facilitent grandement la recharge des armes à poudre noire. Les Tests effectués pour recharger une arme du type approprié avec ces munitions bénéficient d'un bonus de +10.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-munitions-a-poudre-noire",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "fbfb3363f8d27c88"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 5,
@@ -18722,7 +20126,20 @@
         "id": "precise"
       }
     ],
-    "desc": "Une poudre préparée de manière experte et des balles soigneusement polies et arrondies peuvent être combinées pour donner des tirs plus fiables et plus précis avec n'importe quelle arme à poudre noire appropriée.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-munitions-a-poudre-noire",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "a8e18fe2bc93c077"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 3,
@@ -18770,7 +20187,20 @@
         "majoration": 3
       }
     ],
-    "desc": "« Ferraille » est un terme général pour désigner les vieux clous de toiture, les morceaux de fer à cheval rouillés, les têtes de flèche et les autres bouts de matériau tranchants et pointus récupérés dans les tas de rouille ou de rebuts accessibles. Les attaques portées en utilisant ces munitions bénéficient du Trait de créature Infecté (voir page 340 de **WFJDR**).",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-munitions-a-poudre-noire",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "119366e96bc886fa"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 2,
@@ -18818,7 +20248,20 @@
         "majoration": 2
       }
     ],
-    "desc": "Recommandé à la Marine impériale pour son utilisation lors des actions d'abordage ou pour déchirer le gréement de l'ennemi, un grappin est composé d'un crochet entouré de beaucoup de rembourrage conçu pour être tiré par un mortier à main uniquement, avec environ 20 mètres de corde. Il peut être employé pour fixer une corde à un point éloigné ou pour piéger un ennemi en train de s'échapper, auquel cas il inflige un État *Empêtré* si le coup touche.\n\nSi vous envisagez d'avoir recours à un grappin pour vous faufiler discrètement quelque part, n'oubliez pas que le tir fait énormément de bruit.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-munitions-a-poudre-noire",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 9,
+          "sum": "23b2509d3837f578"
+        }
+      ]
+    },
     "price": {
       "gold": 2,
       "silver": 0,
@@ -18869,7 +20312,20 @@
         "id": "poudre-impregnee-d-aqshy"
       }
     ],
-    "desc": "Destinée aux aventuriers très braves ou très stupides, cette poudre est fabriquée à partir de sable du désert de Néhékhara, imprégné d'une quantité supplémentaire d'*Aqshy* par des moyens connus uniquement du Collège Flamboyant d'Altdorf. Elle a davantage de puissance explosive que la poudre normale, mais use les canons bien plus rapidement que la poudre ordinaire. Tout Test raté incluant un 8 ou un 9 sur le dé des dizaines ou celui des unités est considéré comme une Maladresse quand vous utilisez cette poudre.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-munitions-a-poudre-noire",
+          "secOcc": 1,
+          "b0": 12,
+          "b1": 12,
+          "sum": "cb91418006cb4d51"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -20322,7 +21778,20 @@
       "book": "zoo-imperial",
       "page": 104
     },
-    "desc": "Ce puissant poison, qui agit au contact, utilise du venin directement extrait du dard situé au bout de la queue d'une vouivre. Les personnes qui subissent une Blessure à cause d'une lame, d'une flèche ou d'un carreau recouvert de baiser de la vouivre doivent réussir un Test de **Résistance**, sous peine de recevoir immédiatement 5 Blessures supplémentaires qui ignorent l'Endurance et l'Armure. Le baiser de la vouivre se dissipe rapidement à l'air libre. Une arme traitée avec ce produit doit être utilisée dans un délai de 2+1d10 Rounds, avant que le poison ne s'évapore sans danger.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "baiser-de-la-vouivre",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "5b7dc89a8e3ceebb"
+        }
+      ]
+    },
     "qualities": [],
     "consumable": {
       "kind": "effet",
@@ -20420,7 +21889,20 @@
       "book": "zoo-imperial",
       "page": 104
     },
-    "desc": "Contrairement à la plupart des poisons d'origine animale, qui sont concentrés par l'alchimiste pour en augmenter la puissance, les poisons dérivés du venin d'arachnarok doivent être affaiblis pour pouvoir être conservés et utilisés sans tuer l'empoisonneur. Un simple contact provoque des boursouflures et fait fondre la chair, et une seule dose suffit généralement pour donner la mort.\n\nUne arme traitée avec ce produit doit être utilisée dans l'heure, avant que le poison ne s'évapore. Les lames recouvertes de ce venin sont tachetées de vert, souvent de manière permanente. La fourberie de ceux qui emploient de telles méthodes est ainsi exposée à la vue de tous.\n\nQuand une arme recouverte de boursoufleur inflige au moins 1 Blessure, elle applique automatiquement 1d10 Blessures supplémentaires. Toute personne ayant la malchance d'ingérer du boursoufleur doit faire un Test de **Résistance Difficile (-20)** ou subir immédiatement une Blessure Critique au niveau du torse.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "boursoufleur",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "64cf1a82ece15159"
+        }
+      ]
+    },
     "qualities": [],
     "consumable": {
       "kind": "test",
@@ -20553,7 +22035,28 @@
       "book": "zoo-imperial",
       "page": 105
     },
-    "desc": "Le venin d'une mangeuse d'hommes de la Drakwald est déjà redoutable lorsqu'il est infligé par une morsure. Toutefois, quand il est distillé correctement par un spécialiste, il devient encore plus redoutable. Ce poison est presque impossible à détecter : toute tentative dans ce sens subit une pénalité de -40. Si une dose complète est ingérée, la victime doit réussir un Test de **Résistance Difficile (-20)**. En cas de succès, il ne se passe rien. Cependant, si le Test se solde par un échec, la victime ne remarque rien d'anormal, sauf une fatigue qui arrive un peu plus rapidement que d'habitude. À ce stade, on peut encore lui sauver la vie avec un antidote puissant ou un sort. En revanche, il est presque impossible de remédier à la situation une fois qu'elle s'est endormie.\n\nLa victime doit alors faire un Test de **Résistance Difficile (-20)**. En cas d'échec, elle ne se réveillera jamais. La plupart des témoins mettront ce décès sur le compte d'un arrêt cardiaque. Nul ne sait combien de grands nobles, de généraux et d'autres dignitaires sont morts du long sommeil au fil des années, mais ce nombre est certainement plus élevé qu'on ne le pense.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "long-sommeil",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "2fad9232abe4d6e5"
+        },
+        {
+          "kind": "blocs",
+          "sec": "apothicaire-ou-sorcier-dissident",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "173ffe2cf2d35a41"
+        }
+      ]
+    },
     "qualities": [],
     "consumable": {
       "kind": "test",
@@ -20646,7 +22149,20 @@
       "book": "zoo-imperial",
       "page": 105
     },
-    "desc": "La sibilance est elle aussi difficile à détecter, même si elle n'est pas populaire pour autant auprès des empoisonneurs. Pendant six heures après l'ingestion d'une dose de sibilance, la victime se fatigue très facilement. Même les activités les plus ordinaires, comme grimper à une échelle ou marcher sur une courte distance, deviennent épuisantes, quel que soit l'état physique de la personne touchée. Toute tâche impliquant la moindre stimulation physique inflige l'État *Exténué*. Les activités qui causent normalement l'État *Exténué* en appliquent deux à la place.\n\nÀ la fin de chaque heure, la victime peut tenter de faire un Test de **Résistance Intermédiaire (+0)** pour annuler cet effet. En cas de succès, elle ne subit plus d'État *Exténué* supplémentaire lié au poison. Cependant, les États *Exténué* qu'elle possède déjà persistent jusqu'à son prochain repos.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sibilance",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "498dcbf7f18cd142"
+        }
+      ]
+    },
     "qualities": [],
     "consumable": {
       "kind": "si",
@@ -21214,7 +22730,38 @@
       "page": 106
     },
     "desc": "Onguent dérivé de la bave de gueule d'effroi, utilisé par les nains pour manipuler des matériaux brûlants. Un flacon confère 4 PA contre les Dégâts de feu de toutes sortes (y compris magiques) et immunise contre l'État En flammes, mais inflige -20 à l'Agilité et l'Initiative. Agit une heure (ou éliminé avant en frottant avec de l'alcool).",
-    "qualities": []
+    "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "conditionWard",
+            "etats": [
+              "en-flammes"
+            ]
+          },
+          {
+            "op": "charMod",
+            "characteristic": "agilite",
+            "mod": -20
+          },
+          {
+            "op": "charMod",
+            "characteristic": "initiative",
+            "mod": -20
+          },
+          {
+            "op": "narrative",
+            "text": "Un flacon confère 4 PA contre les Dégâts de feu de toutes sortes (y compris magiques)"
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    }
   },
   {
     "id": "camouflarbre",
@@ -21653,7 +23200,31 @@
       "page": 110
     },
     "desc": "Potion préparée à partir des organes (rein ou foie) d'un grand cerf. Bue AVANT toute exposition à un poison, elle immunise pendant une heure contre tous les États Empoisonné et tout autre effet d'un poison naturel ou surnaturel. Inutile contre un poison déjà ingéré. Sa préparation est punie de mort par les elfes sylvains.",
-    "qualities": []
+    "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "conditionWard",
+            "etats": [
+              "empoisonne"
+            ]
+          },
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "immunite",
+              "arg": "poison"
+            }
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    }
   },
   {
     "id": "razorflamme",
@@ -23168,7 +24739,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les prêtres de Manann portent souvent sur eux une bourse de sel béni. Ce sel est pris dans la mer à marée haute à Mitterfruhl (équinoxe de printemps) et sanctifié en priant pendant deux heures. Le clergé l'utilise pendant les rituels importants et le frotte sur les mains des suivants qui ont la faveur de Manann. Il peut aussi repousser les créatures marines, calmer les vagues et dissiper le brouillard.\n\nManann n'est jamais prévisible. Le sel sacré a 50 % de chances de fonctionner quand il est utilisé pour produire les effets suivants :\n\n- S'il est jeté dans des eaux agitées, il les calme (ce qui peut rendre les Tests de Navigation plus faciles dans certaines circonstances).\n- S'il est jeté dans un brouillard planant sur la mer ou sur une rivière, il en réduit l'intensité (de Purée de pois à Brouillard, de Brouillard à Brume et de Brume à Dégagé, voir page 106).\n- S'il est frotté sur les mains d'un suivant de Manann, il lui donne un bonus de +1 DR sur ses Tests de Navigation pendant 1d10 heures.\n- S'il est jeté sur une créature aquatique avec 15 en Int maximum, la bête doit réussir un Test de **Calme Complexe (–10)** sous peine de subir un État *Brisé*.\n- Il rend la nourriture gâtée comestible lors d'un voyage en bateau en haute mer.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sel-sacre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "72010269c0e25aaa"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "mer-des-griffes",
@@ -23465,11 +25049,24 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Vous dessinez une carte qui peut être reproduite et vendue pour faire un bénéfice, mais aussi servir d'outil pour s'orienter. En cas de succès, vous produisez une carte ayant une valeur en CO égale au nombre de DR obtenus sur le Test. Quand vous voyagez entre les deux ports désignés, la carte fournit +2 DR sur les Tests d'Orientation.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cartographie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a80f102911793740"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "mer-des-griffes",
-      "page": 130
+      "page": 134
     },
     "specsSource": "lieuxDeLaCarte"
   },
@@ -24275,7 +25872,7 @@
           "finSec": "ecrire-des-parchemins",
           "finSecOcc": 1,
           "b1": 1,
-          "sum": "7aac0abc833d95ed"
+          "sum": "07d9dc1c17dc2d45"
         }
       ]
     },
@@ -24881,7 +26478,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "**Temps de réaction :** 1d10 Rounds\n\n**Instabilité :** Extrême\n\n**Coût des ingrédients :** 20 CO\n\n**Emplacement des ingrédients :** Zones de Saturation environnementale Élevée ou Extrême **Difficulté des ingrédients :** −20 **Difficulté de création :** −2 DR **Temps de création :** 2 mois\n\nLa potion rend le buveur invisible et il ne peut pas être perçu avec les sens ordinaires. Ceux dotés du Talent *Seconde vue* peuvent tenter de le voir, mais ils subissent une pénalité de −2 DR à leur Test de Perception. Le buveur peut quand même être repéré si des gens l'entendent.\n\nSi le buveur attaque quelqu'un, la cible reçoit l'État *Surpris*. Au début de chaque Round suivant, elle peut faire un Test d'**Intelligence Complexe (−10)**. Si elle réussit, elle comprend qu'elle est attaquée par un adversaire invisible. Elle peut alors attaquer et se défendre normalement, mais subit un malus de −3 DR aux Tests de Capacité de Combat et de Capacité de Tir. Si elle échoue, elle reçoit un autre État *Surpris*.\n\nCet effet dure 1d10 minutes.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "potion-d-invisibilite",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 7,
+          "sum": "2924208c22c58d9b"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24975,7 +26585,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "**Temps de réaction :** Aucun **Instabilité :** Majeure\n\n**Coût des ingrédients :** 20 CO\n\n**Emplacement des ingrédients :** Zones de Saturation environnementale Élevée ou Extrême **Difficulté des ingrédients :** −10 **Difficulté de création :** −2 DR **Temps de création :** 2 mois\n\nLe buveur gagne un bonus de +2 DR à tous ses Tests de Focalisation. L'effet s'estompe après 1d10 minutes.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "potion-de-focalisation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "88c4e71673233825"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -25187,8 +26810,10 @@
             "bonus": 1
           },
           {
-            "op": "narrative",
-            "text": "et ne peut subir d’État *Exténué*"
+            "op": "conditionWard",
+            "etats": [
+              "extenue"
+            ]
           },
           {
             "op": "atExpiry",
@@ -25412,7 +27037,22 @@
         "id": "magique"
       }
     ],
-    "desc": "| Pierre de pouvoir | Vent   | Collège    |\n|-------------------|--------|------------|\n| Saphir véritable  | Azyr   | Céleste    |\n| Mortegemme        | Shyish | Améthyste  |\n| Ambrespectre      | Ghur   | Ambre      |\n| Luminante         | Hysh   | Lumière    |\n| Rubis igné        | Aqshy  | Flamboyant |\n| Pierre d'or       | Chamon | Doré       |\n| Cristal de brume  | Ulgu   | Gris       |\n| Vitaellum         | Ghyran | Jade       |\n\n# **Propriétés des pierres de pouvoir**\n\nLes pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.\n\n- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.\n- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.\n- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.\n- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -25435,7 +27075,22 @@
         "id": "magique"
       }
     ],
-    "desc": "| Pierre de pouvoir | Vent   | Collège    |\n|-------------------|--------|------------|\n| Saphir véritable  | Azyr   | Céleste    |\n| Mortegemme        | Shyish | Améthyste  |\n| Ambrespectre      | Ghur   | Ambre      |\n| Luminante         | Hysh   | Lumière    |\n| Rubis igné        | Aqshy  | Flamboyant |\n| Pierre d'or       | Chamon | Doré       |\n| Cristal de brume  | Ulgu   | Gris       |\n| Vitaellum         | Ghyran | Jade       |\n\n# **Propriétés des pierres de pouvoir**\n\nLes pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.\n\n- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.\n- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.\n- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.\n- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -25458,7 +27113,22 @@
         "id": "magique"
       }
     ],
-    "desc": "| Pierre de pouvoir | Vent   | Collège    |\n|-------------------|--------|------------|\n| Saphir véritable  | Azyr   | Céleste    |\n| Mortegemme        | Shyish | Améthyste  |\n| Ambrespectre      | Ghur   | Ambre      |\n| Luminante         | Hysh   | Lumière    |\n| Rubis igné        | Aqshy  | Flamboyant |\n| Pierre d'or       | Chamon | Doré       |\n| Cristal de brume  | Ulgu   | Gris       |\n| Vitaellum         | Ghyran | Jade       |\n\n# **Propriétés des pierres de pouvoir**\n\nLes pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.\n\n- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.\n- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.\n- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.\n- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -25481,7 +27151,22 @@
         "id": "magique"
       }
     ],
-    "desc": "| Pierre de pouvoir | Vent   | Collège    |\n|-------------------|--------|------------|\n| Saphir véritable  | Azyr   | Céleste    |\n| Mortegemme        | Shyish | Améthyste  |\n| Ambrespectre      | Ghur   | Ambre      |\n| Luminante         | Hysh   | Lumière    |\n| Rubis igné        | Aqshy  | Flamboyant |\n| Pierre d'or       | Chamon | Doré       |\n| Cristal de brume  | Ulgu   | Gris       |\n| Vitaellum         | Ghyran | Jade       |\n\n# **Propriétés des pierres de pouvoir**\n\nLes pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.\n\n- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.\n- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.\n- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.\n- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -25504,7 +27189,22 @@
         "id": "magique"
       }
     ],
-    "desc": "| Pierre de pouvoir | Vent   | Collège    |\n|-------------------|--------|------------|\n| Saphir véritable  | Azyr   | Céleste    |\n| Mortegemme        | Shyish | Améthyste  |\n| Ambrespectre      | Ghur   | Ambre      |\n| Luminante         | Hysh   | Lumière    |\n| Rubis igné        | Aqshy  | Flamboyant |\n| Pierre d'or       | Chamon | Doré       |\n| Cristal de brume  | Ulgu   | Gris       |\n| Vitaellum         | Ghyran | Jade       |\n\n# **Propriétés des pierres de pouvoir**\n\nLes pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.\n\n- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.\n- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.\n- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.\n- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -25527,7 +27227,22 @@
         "id": "magique"
       }
     ],
-    "desc": "| Pierre de pouvoir | Vent   | Collège    |\n|-------------------|--------|------------|\n| Saphir véritable  | Azyr   | Céleste    |\n| Mortegemme        | Shyish | Améthyste  |\n| Ambrespectre      | Ghur   | Ambre      |\n| Luminante         | Hysh   | Lumière    |\n| Rubis igné        | Aqshy  | Flamboyant |\n| Pierre d'or       | Chamon | Doré       |\n| Cristal de brume  | Ulgu   | Gris       |\n| Vitaellum         | Ghyran | Jade       |\n\n# **Propriétés des pierres de pouvoir**\n\nLes pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.\n\n- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.\n- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.\n- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.\n- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -25550,7 +27265,22 @@
         "id": "magique"
       }
     ],
-    "desc": "| Pierre de pouvoir | Vent   | Collège    |\n|-------------------|--------|------------|\n| Saphir véritable  | Azyr   | Céleste    |\n| Mortegemme        | Shyish | Améthyste  |\n| Ambrespectre      | Ghur   | Ambre      |\n| Luminante         | Hysh   | Lumière    |\n| Rubis igné        | Aqshy  | Flamboyant |\n| Pierre d'or       | Chamon | Doré       |\n| Cristal de brume  | Ulgu   | Gris       |\n| Vitaellum         | Ghyran | Jade       |\n\n# **Propriétés des pierres de pouvoir**\n\nLes pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.\n\n- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.\n- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.\n- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.\n- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -25573,7 +27303,22 @@
         "id": "magique"
       }
     ],
-    "desc": "| Pierre de pouvoir | Vent   | Collège    |\n|-------------------|--------|------------|\n| Saphir véritable  | Azyr   | Céleste    |\n| Mortegemme        | Shyish | Améthyste  |\n| Ambrespectre      | Ghur   | Ambre      |\n| Luminante         | Hysh   | Lumière    |\n| Rubis igné        | Aqshy  | Flamboyant |\n| Pierre d'or       | Chamon | Doré       |\n| Cristal de brume  | Ulgu   | Gris       |\n| Vitaellum         | Ghyran | Jade       |\n\n# **Propriétés des pierres de pouvoir**\n\nLes pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.\n\n- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.\n- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.\n- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.\n- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -25735,7 +27480,20 @@
         "id": "maudit"
       }
     ],
-    "desc": "**Bienfait :** 3 Points d'Armure\n\n**Méfait :** fuite forcée **Déclencheur :** un Test de Calme échoué\n\n**Description :** Cette cotte de mailles semble lustrée jusqu'à un éclat brillant presque irréel. Elle donne 3 PA de protection au corps et aux bras.\n\nChaque fois que cette cotte de mailles maudite encaisse les dégâts d'un coup, le porteur doit effectuer un Test de Calme. Au premier coup, il s'agit d'un Test de **Calme Très Facile (+60)**. La difficulté augmente d'un cran à chaque coup suivant : un Test de **Calme Facile (+40)** pour le deuxième, un Test de **Calme Accessible (+20)** pour le troisième et ainsi de suite…\n\nSi le porteur échoue à un Test de Calme, il doit mettre fin au combat et fuir jusqu'à ce qu'il réussisse un Test de **Force Mentale Intermédiaire (+0)**. Tant que ce lâche est en fuite, la cotte de mailles ne donne pas de Points d'Armure contre les dégâts, ce qui peut le conduire à sa perte.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cotte-de-mailles-de-bravoure-usurpee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "a2ed35dc261d2c5f"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -25991,7 +27749,20 @@
         "id": "maudit"
       }
     ],
-    "desc": "**Bienfait :** +20 à la Compétence Corps à corps (Base), l'Atout *Taille*\n\n**Méfait :** l'épée se loge dans une armure\n\n**Déclencheur :** une attaque réussie avec +2 DR ou moins **Description :** Cette épée dentelée à une main est un objet manifestement antique, à la beauté gâchée par des filets noircis d'ichor au niveau de la base de la lame et de la garde. Ses possesseurs se sont servis de l'arme jusqu'à ce que l'un d'eux frappe et tue un sanguinaire, en la coinçant dans ce corps en lambeaux. Incapable de retirer la lame, le porteur mourut d'une façon horrible aux mains des cohortes du démon. La lame est condamnée à se remémorer encore et encore ces évènements tragiques. Elle possède l'Atout *Taille*, ce qui lui accorde la capacité unique de détruire des armures, du jamais vu pour une épée de cette taille. Elle semble également avoir été forgée avec un grand savoir-faire et accorde au porteur un bonus de +20 en Corps à corps (Base).\n\nÀ chaque frappe réussie avec cette épée maudite, 1 PA est retiré de l'armure de la victime à la Localisation obtenue, à l'instar de l'Atout *Taille*. Néanmoins, si l'attaque a +2 DR ou moins, alors l'épée se coince également au même endroit. Il faut une Action pour la retirer et un Test de **Force Difficile (−20)** au cours duquel la victime de la malédiction est extrêmement vulnérable aux attaques.\n\nSi l'adversaire ne porte pas d'armure, la lame maudite continue d'accorder +20 en Corps à corps (Base), mais, au premier Coup Critique qu'elle inflige, elle s'enfonce alors dans la chair et les os de l'opposant avec les mêmes effets que ceux listés plus haut.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "epee-de-retenue",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "2c12c348ab247a61"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -26071,7 +27842,20 @@
         "id": "a-enroulement"
       }
     ],
-    "desc": "**Bienfait :** +10 à la Compétence Corps à corps (Fléau)\n\n**Méfait :** attire plusieurs ennemis\n\n**Déclencheur :** n'importe quelle attaque avec ce fléau maudit\n\n**Description :** Ce fléau sans ornement augmente la Compétence de Corps à corps (Fléau) de 10, mais pour une curieuse raison, les ennemis du porteur se liguent tous contre lui. Deux opposants ou plus l'attaquent en priorité, même si cela suppose que d'autres Personnages se retrouvent sans adversaire. La supériorité numérique accorde aux attaquants un bonus pour toucher.\n\nLe porteur perd tous ses niveaux du Talent *Maîtrise du combat* quand il manie ce fléau.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fleau-d-attention-non-sollicitee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "aace40f70cdd36a6"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -26108,7 +27892,20 @@
         "id": "maudit"
       }
     ],
-    "desc": "**Bienfait :** le Talent *Frénésie* (**WFJDR**, page 138)\n\n**Méfait :** la *Frénésie* continue jusqu'à ce que le porteur soit désarmé, sonné ou inconscient\n\n**Déclencheur :** un Test de Force Mentale échoué après avoir provoqué des Blessures\n\n**Description :** Cette hache scintillante semble être de facture naine, en apparence du moins, et est constamment froide au toucher. On peut lire sur une inscription en Khazalid le long de son manche : *« Fureur incessante de Grimnir »*. Mais tout nain qui l'inspecte reconnaît immédiatement qu'elle n'a pas été créée par son peuple. Elle a été conçue à la place par des humains en Bretonnie et maudite par une Damoiselle.\n\nÀ chaque fois que cette hache provoque des Blessures, le Personnage doit effectuer un Test de **Force Mentale Intermédiaire (+0)** modifié de −10 par essai réalisé lors d'un seul Combat. Si le Personnage échoue au Test, il entre en Frénésie spéciale avec tous les effets habituels du Trait, listés à la page 190 de **WFJDR**. Cependant, cet état détestable ne s'arrête pas lorsque tous les ennemis ont été tués. Si ceux-ci viennent à manquer et que le Personnage soumis à cette *Frénésie* est toujours conscient, il doit attaquer l'être conscient le plus proche, quel qu'il soit. Il n'y a que trois moyens de libérer le Personnage de cette abominable *Frénésie* : le désarmer, le sonner ou le rendre inconscient.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hache-de-fureur-incessante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "a54789a952ecb4ec"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -26270,7 +28067,20 @@
         }
       }
     ],
-    "desc": "**Bienfait :** Atout *Empaleuse*\n\n**Méfait :** contracte une maladie aléatoire\n\n**Déclencheur :** quand les Poings provoquent un Coup critique\n\n**Description :** Ces coups-de-poing appartenaient à l'origine à un gladiateur volubile de Tilée qui avait un penchant pour les insultes en public. Un courtisan tiléen (et démoniste à ses heures perdues) l'a maudit lorsque l'une d'elles s'avéra abusive. L'arme semble avoir été conçue à partir d'une vieille matière cuivrée décolorée avec une patine que l'on ne peut pas retirer, quels que soient les efforts entrepris. Après examen détaillé, les endroits où les doigts serrent l'arme sont déchiquetés et irréguliers.\n\nToute attaque effectuée avec ces coups-de-poing bénéficie de l'Atout *Empaleuse*. En revanche, lorsqu'ils infligent un Coup critique, leur porteur contracte automatiquement une maladie qu'aucun Test ne peut éviter (voir tableau ci-dessous) – telle est la nature de cette malédiction.\n\nL'apparition est soudaine, en 1 ou 2 jours, et le plus souvent dans un cadre public ou social où sa fulgurance est source d'embarras ou d'humiliation. Contrairement aux maladies d'origine naturelle, celles engendrées par cette malédiction se résorbent dans les 24 heures, après que le Personnage ait eu au moins une interaction sociale gênante. À chaque utilisation de l'Atout *Empaleuse* des coups-de-poing au cours d'un combat, faites un lancer dans le tableau suivant :",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poings-d-ignominie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "4bcfcbcd10e9234c"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -26297,7 +28107,28 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Gideon porte une bague en or sertie d'une pierre d'obsidienne noire à facettes.\n\nL'anneau aurait été forgé il y a près de trois cents ans, plusieurs décennies avant la fondation des Collèges de Magie. Son créateur, Kurtis Krammovic, souhaitait dissimuler sa nature magique aux personnes qui ne portaient pas les sorciers dans leur cœur en ces temps sombres. La Haute Astromancienne Filonia Perls de l'Ordre bleu l'a acquis en 2498 CI, lors d'une vente aux enchères privée d'artefacts magiques à Marienburg.\n\nTout démon portant l'anneau peut ignorer le Trait de créature Instable et ne peut pas être détecté par le Talent Seconde vue. De plus, comme la magie du démon ne peut pas être détectée par Seconde vue avant d'être lancée, ses sorts ne peuvent pas être dissipés par d'autres Personnages.\n\nLes mortels portant l'anneau gagnent à la place tous les effets du sort Aura ordinaire.\n\nMalheureusement, comme l'anneau est maintenant, et depuis de nombreuses années, imprégné des énergies démoniaques de Gideon, il est dangereux. Pour chaque mois pendant lequel il est porté par un mortel, un Test de **Résistance** à une exposition mineure à la Corruption doit être effectué. Cette souillure ne peut être supprimée que par de rares rituels et sorts de du Domaine de la Lumière.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "anneau-d-opsianon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c0e4c3934f41c3e6"
+        },
+        {
+          "kind": "blocs",
+          "sec": "regles",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0840cae4bf2c5a83"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "ennemi-dans-l-ombre",
@@ -30211,7 +32042,25 @@
           "sum": "856570732d89414e"
         }
       ]
-    }
+    },
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "discretion"
+        },
+        "milieux": [
+          "prairie",
+          "foret",
+          "colline",
+          "marais",
+          "clairiere",
+          "jungle"
+        ],
+        "bonus": 2
+      }
+    ],
+    "maison": "Le terrain approprié à une tenue de feuillage est la prairie, la forêt, la colline, le marais, la clairière et la jungle. Valeur maison révisable."
   },
   {
     "id": "gibier-poisson",
@@ -30254,7 +32103,8 @@
       "difficulty": "intermediaire",
       "depouille": {
         "id": "depouille-poisson"
-      }
+      },
+      "peche": true
     },
     "maison": "Encombrement posé sur le repère Poulet, Enc 1 (LDB 70 l.24). Absent de la table des terrains (DSLF 124 l.30-39) : il se pêche dans tous ces milieux, à la Difficulté Intermédiaire. Valeur maison révisable.",
     "source": {
@@ -30624,7 +32474,8 @@
       "difficulty": "complexe",
       "depouille": {
         "id": "depouille-sanglier"
-      }
+      },
+      "noble": true
     },
     "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
     "source": {
@@ -30772,7 +32623,8 @@
       "difficulty": "difficile",
       "depouille": {
         "id": "depouille-petit-cerf"
-      }
+      },
+      "noble": true
     },
     "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
     "source": {
@@ -30820,7 +32672,8 @@
       "difficulty": "tresDifficile",
       "depouille": {
         "id": "depouille-grand-cerf"
-      }
+      },
+      "noble": true
     },
     "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
     "source": {
@@ -31645,6 +33498,17 @@
         "id": "magique"
       }
     ],
+    "contre": {
+      "onlyGroups": [
+        "chaos",
+        "homme-bete",
+        "khorne",
+        "nurgle",
+        "slaanesh",
+        "tzeentch"
+      ],
+      "damageBonus": 1
+    },
     "descRef": {
       "book": "empire-en-ruine",
       "ch": "093",
@@ -31672,7 +33536,8 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "maison": "Les « suivants du Chaos » : démons, cultistes, mutants, hommes-bêtes et fidèles d’un dieu du Chaos. Lecture révisable."
   },
   {
     "id": "taille-rats",
@@ -31704,6 +33569,16 @@
         "id": "magique"
       }
     ],
+    "contre": {
+      "onlyGroups": [
+        "skaven"
+      ],
+      "qualites": [
+        {
+          "id": "percutante"
+        }
+      ]
+    },
     "descRef": {
       "book": "empire-en-ruine",
       "ch": "010",
@@ -32774,6 +34649,14 @@
         }
       ]
     },
+    "passive": [
+      {
+        "op": "conditionWard",
+        "etats": [
+          "en-flammes"
+        ]
+      }
+    ],
     "price": null,
     "source": {
       "book": "empire-en-ruine-compagnon",
@@ -33251,6 +35134,55 @@
       "page": 31,
       "note": "EERC 033 l.15"
     }
+  },
+  {
+    "id": "feu-dragon",
+    "type": "trappings",
+    "label": "Feu-dragon",
+    "accord": "masculin",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+      "id": "feu-dragon"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "concoct-drakefire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ec6e351fc675e3ce"
+        }
+      ]
+    },
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 66,
+      "note": "LSS 42 l.77"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 93,
+        "quote": "12 shots of Drakefire can either be purchased for 1GC"
+      }
+    ]
   },
   {
     "id": "pierre-d-obsidienne",

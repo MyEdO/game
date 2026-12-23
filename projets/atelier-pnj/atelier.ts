@@ -54,6 +54,9 @@ import {
   ficheEditee,
   ficheNommee,
   levelsForCareer,
+  niveauxDeCompetence,
+  refusDuParcours,
+  texteDeLaFaute,
   libelleDuStatut,
   libelleDeCouleur,
   makeRNG,
@@ -183,10 +186,25 @@ export const especeDuPersonnage = (ent: SceneEntity): string | undefined =>
 /** `ent` d'espèce `espece` (`appearance.species`). */
 export const dEspece = (ent: SceneEntity, espece: string): SceneEntity => ({ ...ent, appearance: { ...ent.appearance, species: espece } });
 
-/** Les carrières ouvertes à l'espèce `espece` (`careersForSpecies`), aucune sans espèce ; toutes celles qu'ouvre leur
- *  règle si `ignorer`, espèce ou non. MyEdO/game#6619 */
-export const carrieresOuvertes = (espece: string | undefined, ignorer: boolean): Choix[] =>
-  options(careersForSpecies(entreeDe('species', espece, catalogue()), ignorer, catalogue()));
+/** Les carrières ouvertes à l'espèce `espece` (`careersForSpecies`) après le parcours `avant`, aucune sans espèce ; toutes
+ *  celles qu'ouvre leur règle si `ignorer`, espèce ou non ; celle qui en prolonge une autre, seulement si `avant` porte son
+ *  rang (`refusDuParcours`). MyEdO/game#6619 ; #7492 */
+export const carrieresOuvertes = (espece: string | undefined, ignorer: boolean, avant: Parcours = {}): Choix[] =>
+  options(careersForSpecies(entreeDe('species', espece, catalogue()), ignorer, catalogue())
+    .filter((c) => !c.prolonge || refusDuParcours({ carrieres: { ...avant, [c.id]: niveauxDeLaCarriere(c.id)[0].niveau } }, {}, catalogue())?.motif !== 'parcoursCarriereAProlonger'));
+
+/** La première carrière du parcours `parcours`, après celle qui l'ouvre, que l'espèce `espece` n'a pas ou que ses précédentes
+ *  n'ouvrent pas (`refusDuParcours`), et sa raison en incise, sans majuscule ni point ; `undefined` si toutes suivent. #7492 */
+export function etapeFermee(espece: string, parcours: Parcours): { id: string; raison: string } | undefined {
+  const ouvertes = new Set<string>(careersForSpecies(entreeDe('species', espece, catalogue()), false, catalogue()).map((c) => c.id));
+  const refus = refusDuParcours({ carrieres: parcours }, {}, catalogue());
+  const faute = refus?.motif === 'parcoursCarriereAProlonger' ? refus : undefined;
+  const id = Object.keys(parcours).slice(1).find((x) => !ouvertes.has(x) || x === faute?.carriere);
+  if (id === undefined) return undefined;
+  if (!faute || !ouvertes.has(id)) return { id, raison: humanizeRefus({ motif: 'especeFermee' }, catalogue()) };
+  const texte = texteDeLaFaute({ ...faute, carriere: libelleDe('careers', id), prolongee: libelleDe('careers', faute.prolongee) });
+  return { id, raison: `${texte[0].toLowerCase()}${texte.slice(1).replace(/\.$/, '')}` };
+}
 
 /** Les Niveaux de la carrière `id`, et leur libellé. */
 export const niveauxDeLaCarriere = (id: string): { niveau: number; label: string }[] => levelsForCareer(id, catalogue()).map((l) => ({ niveau: l.level, label: l.label }));
@@ -332,16 +350,16 @@ function decalees<T>(tenus: readonly T[], de: readonly T[], vers: readonly T[], 
  *  valeur que le brouillon décide changée de l'écart des deux fiches (`ficheALaDivinite`), ce que l'auteur y a écrit
  *  gardé, chaque Talent au plus à son Maxi (`auRangDuTalent`, LDB 10 l.18) ; d'une autre espèce ou d'une autre première
  *  carrière, sa fiche refaite (`faconPJ`) : la carrière neuve au Niveau que son parcours lui tenait, sinon au Niveau 1,
- *  puis les suivantes ouvertes à l'espèce (`carrieresOuvertes`). Son importance suit `apres` (`selonSonImportance`). Lève
+ *  puis les suivantes que rien ne ferme (`etapeFermee`). Son importance suit `apres` (`selonSonImportance`). Lève
  *  si une fiche se refuse. MyEdO/game#5815 ; MyEdO/game#7427 */
 export function selonLeBrouillon(ent: SceneEntity, avant: BrouillonSuivi, apres: BrouillonSuivi): SceneEntity {
   const heros = ent.heros!;
   const { speciesId, careerId } = apres.brouillon;
   if (avant.brouillon.speciesId !== speciesId || avant.brouillon.careerId !== careerId) {
     const [premiere, ...suivantes] = Object.entries(heros.carrieres);
-    const ouvertes = carrieresOuvertes(speciesId, false);
-    const gardees = suivantes.filter(([id]) => id === careerId || ouvertes.some((c) => c.id === id));
-    return faconPJ(ent, apres, Object.fromEntries([premiere[0] === careerId ? premiere : [careerId, 1], ...gardees]));
+    const parcours = Object.fromEntries([premiere[0] === careerId ? premiere : [careerId, 1], ...suivantes]);
+    for (let fermee = etapeFermee(speciesId, parcours); fermee; fermee = etapeFermee(speciesId, parcours)) delete parcours[fermee.id];
+    return faconPJ(ent, apres, parcours);
   }
   const [a, b] = [avant, apres].map((s) => ficheALaDivinite(s.brouillon, heros.carrieres, s.divinite));
   const designation = (x: { id: string; spec?: string }) => refKey(x.id, x.spec);
@@ -745,13 +763,14 @@ export function valeurDuPersonnage(ent: SceneEntity): number | undefined {
 /** Le parcours de `ent` : celui de sa fiche de héros, ou le sien. */
 export const parcoursDuPersonnage = (ent: SceneEntity): Parcours => ent.heros?.carrieres ?? ent.carrieres ?? {};
 
-/** Les Niveaux de la carrière actuelle de `ent` : ses Niveaux du catalogue et le Niveau atteint, `undefined` sans carrière. */
+/** Les Niveaux de la carrière actuelle de `ent` : ses Niveaux du catalogue, ceux dont les Compétences sont de carrière
+ *  (`niveauxDeCompetence`) et le Niveau atteint, `undefined` sans carrière. */
 function niveauActuel(ent: SceneEntity) {
   const actuelle = carriereActuelle({ carrieres: parcoursDuPersonnage(ent) });
-  return actuelle && { levels: levelsForCareer(actuelle.id, catalogue()), niveau: actuelle.niveau };
+  return actuelle && { levels: levelsForCareer(actuelle.id, catalogue()), deCompetence: niveauxDeCompetence({}, actuelle.id, catalogue()), niveau: actuelle.niveau };
 }
 
-/** Une Caractéristique de la grille de `ent` : son profil (avant ses carrières, ou ses initiales de héros), ses
+/** Une Caractéristique de la grille de `ent` : son profil (avant ses carrières ; d'un héros, sa valeur stockée sans ses Augmentations), ses
  *  augmentations, ses modificateurs (Talents, Traits, mutations : la valeur effective moins le profil augmenté), son
  *  total (`effectiveChar`), et si sa carrière actuelle la fait progresser. MyEdO/game#5815 */
 export interface CaracteristiqueDeLaGrille { cle: CharKey; abrege: string; libelle: string; profil: number; augm: number; modif: number; total: number; deCarriere: boolean }
@@ -763,7 +782,7 @@ export function grilleDuPersonnage(ent: SceneEntity): { caracteristiques: Caract
   if (!c) return undefined;
   const f = ficheDuCombattant(c, () => undefined)!;
   const { carrieres: _c, talentsDeCarriere: _t, competencesDeCarriere: _k, dotationsDeCarriere: _d, ...sansParcours } = ent;
-  const base = ent.heros ? ent.heros.initiales : ficheEditee(auCombat(sansParcours, 'charAdvances', undefined), NARRATIF, catalogue())?.characteristics ?? c.characteristics;
+  const base = ent.heros ? tableTotale(CHAR_KEYS, (k) => c.characteristics[k] - (c.charAdvances?.[k] ?? 0)) : ficheEditee(auCombat(sansParcours, 'charAdvances', undefined), NARRATIF, catalogue())?.characteristics ?? c.characteristics;
   const actuel = niveauActuel(ent);
   const deCarriere = new Set(actuel ? availableChars(actuel.levels, actuel.niveau) : []);
   return {
@@ -825,7 +844,7 @@ export function competencesDuPersonnage(ent: SceneEntity): CompetenceDuPersonnag
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return [];
   const actuel = niveauActuel(ent);
-  const deCarriere = new Set(actuel ? skillSlots(actuel.levels, actuel.niveau, catalogue()).flatMap((s) => candidatsDuSlot(s, catalogue())) : []);
+  const deCarriere = new Set(actuel ? skillSlots(actuel.deCompetence, actuel.niveau, catalogue()).flatMap((s) => candidatsDuSlot(s, catalogue())) : []);
   const ecrites = competencesEcrites(ent);
   return ficheDuCombattant(c, () => undefined)!.competences.map((x) => ({
     id: x.id, ...(x.spec ? { spec: x.spec } : {}), libelle: x.libelle, caracteristique: x.caracteristique, augm: x.avances, valeur: x.valeur,
@@ -937,8 +956,8 @@ export function talentsDeCarriereNonPris(ent: SceneEntity): { carriere: string; 
   const { niveaux } = talentsDuParcours({ carrieres: parcoursDuPersonnage(ent), talentsDeCarriere: ent.talentsDeCarriere }, catalogue());
   return Object.entries(niveaux).flatMap(([carriere, parNiveau]) => {
     const levels = levelsForCareer(carriere, catalogue());
-    return parNiveau.map(({ offerts }, i) => ({
-      carriere, niveau: i + 1, libelle: levels[i]?.label ?? String(i + 1),
+    return parNiveau.map(({ niveau, offerts }) => ({
+      carriere, niveau, libelle: levels.find((l) => l.level === niveau)!.label,
       talents: offerts.filter((k) => !tenus.has(k)).map((k) => {
         const r = parseRefKey(k);
         return { cle: k, libelle: `${libelleDe('talents', r.id)}${r.spec ? ` (${r.spec})` : ''}`, max: talentMaxById(c, r.id, r.spec, catalogue()) ?? null };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { toBrass } from '../engine/money';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -12,11 +12,12 @@ import type { WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const navire = (daysToEvent?: number) => ({
   uid: 'cogue-des-pj',
   vehicleId: 'cogue',
-  morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+  jauges: moralDeTest(),
   ...(daysToEvent === undefined ? {} : { daysToEvent }),
 });
 
@@ -92,6 +93,7 @@ describe('le délai de l’événement de bord hors des jours de mer détaillés
     expect(palier.result).toBe(palier.roll! - 1 + palier.crewDR! + palier.manannTens!);
     expect(arrive.gameTime - debut).toBe(9 * MINUTES_PER_DAY);
     expect(arrive.pendingShoreLeave).toBeTruthy();
+    expect(arrive.compagnies[0].routesFinies, 'la route finie').toEqual([{ route: arrive.worldMap!.routes[0].id, jour: dayIndex(arrive.gameTime - 1) }]);
     expect(arrive.travelPlan).toBeNull();
     expect(arrive.vessel?.daysToEvent).toBe(daysToEvent);
   });

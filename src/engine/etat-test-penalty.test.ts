@@ -212,9 +212,9 @@ describe('composantes NOMMÉES de la pénalité de Test (combatTestPenaltyParts)
     expect(combatTestPenaltyParts(c2, {}, cat).map((p) => p.ref)).toEqual([{ category: 'etats', id: 'empoisonne' }]);
   });
 
-  it('AURA de trait (Perturbant −20 projeté dans auraMods) : nommée par SON trait, à côté de l’État (pools distincts, LDB 85 l.262)', () => {
+  it('AURA de trait (Perturbant −20 projeté dans passifsProjetes) : nommée par SON trait, à côté de l’État (pools distincts, LDB 85 l.262)', () => {
     const c = mk(); ajouter(c, COND.sonne);
-    c.auraMods = [{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' } }];
+    c.passifsProjetes = [{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' } }];
     expect(combatTestPenaltyParts(c, {}, cat)).toEqual([nommee('etats', 'sonne', -10), nommee('traits', 'perturbant', -20)]);
   });
 
@@ -239,13 +239,13 @@ describe('composantes NOMMÉES de la pénalité de Test (combatTestPenaltyParts)
 
   it('identité DÉBRANCHÉE : la chip retombe MUETTE, sur la nature de SA famille — jamais celle d’une autre', () => {
     const aura = mk();
-    aura.auraMods = [{ op: { op: 'testMod', amount: -20 } }]; // op projetée sans son trait émetteur
+    aura.passifsProjetes = [{ op: { op: 'testMod', amount: -20 } }]; // op projetée sans son trait émetteur
     // Une aura est un TRAIT : dégradée, elle ne s'annonce pas « État » (le gate `ignoreStatePenalties`
     // ne l'annule d'ailleurs pas, LDB 42) — le joueur lirait une règle qui ne la gouverne pas.
     expect(combatTestPenaltyParts(aura, {}, cat)).toEqual([{ label: t('cond.natureAura'), value: -20, famille: 'jet', ref: undefined }]);
     // Et une aura IDENTIFIÉE à côté d'un État : chacun garde son nom.
     const mixte = mk(); ajouter(mixte, COND.sonne);
-    mixte.auraMods = [{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' } }];
+    mixte.passifsProjetes = [{ op: { op: 'testMod', amount: -20 }, src: { category: 'traits', id: 'perturbant' } }];
     expect(combatTestPenaltyParts(mixte, {}, cat).map((p) => p.ref)).toEqual([{ category: 'etats', id: 'sonne' }, { category: 'traits', id: 'perturbant' }]);
   });
 });
@@ -263,12 +263,12 @@ describe('pools distincts, sommés entre eux (LDB 14 l.95)', () => {
   });
   it('testMod borné à des Groupes : seulement face à l’un d’eux (DSLF 060 l.49)', () => {
     const c = mk(); c.activeEffects = [{ ...effet('g', 'objet', 10), testModGroupes: ['groupe-de-fixture'] }] as never;
-    const face = (groupes?: string[]) => testStatePenalty(c, 'charme', { groupes }, cat);
+    const face = (vsGroups?: string[]) => testStatePenalty(c, 'charme', { vsGroups }, cat);
     expect([face(['groupe-de-fixture', 'autre']), face(['autre']), face()]).toEqual([10, 0, 0]);
   });
   it('aura : son propre pool (« une seule fois », LDB 85 l.262), sommé avec le pool des États (LDB 16 l.13)', () => {
     const c = mk(); ajouter(c, COND.sonne);
-    c.auraMods = [{ op: { op: 'testMod', amount: -20 } }, { op: { op: 'testMod', amount: -20 } }] as never;
+    c.passifsProjetes = [{ op: { op: 'testMod', amount: -20 } }, { op: { op: 'testMod', amount: -20 } }] as never;
     expect(combatTestPenalty(c, {}, cat)).toBe(-30);
   });
 });

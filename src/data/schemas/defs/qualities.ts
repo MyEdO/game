@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { mecaniqueDe, REGIMES_DES_EFFETS_DECLENCHES } from '../grammaire/mecanique';
 import { ARG_TEMPLATE, litLArgumentDeLInstance } from '../../../engine/flowCore';
+import { contreSchema } from '../grammaire/reference';
 import {
   enumNomme,
   polariteSchema,
@@ -45,6 +46,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   canFireWhileEngaged: z.boolean().optional(),
   /** CRB 086 l.254 */
   sansModificateurDePorteeAuContact: z.boolean().optional(),
+  /** LSS 32 l.43 */
+  sansPenaliteDePortee: z.boolean().optional(),
+  /** DPG 27 l.58 */
+  incidentSurDoublePair: z.boolean().optional(),
   /** Portée par une arme, ce qu'elle inflige ; par une armure, ce qui frappe où elle est portée. CRB 086 l.304 ; ADE II 04 l.364 */
   critiqueAuPlusBas: z.boolean().optional(),
   /** ADE II 04 l.248 */
@@ -135,6 +140,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   firearm: { label: 'Arme à feu' },
   canFireWhileEngaged: { label: 'Tir au contact' },
   sansModificateurDePorteeAuContact: { label: 'Sans modificateur de portée au contact', hint: 'Au contact de la cible, le tir n’emploie pas le modificateur de sa bande de portée' },
+  sansPenaliteDePortee: { label: 'Sans pénalité de portée', hint: 'Le tir ne subit pas la pénalité de sa bande de portée' },
+  incidentSurDoublePair: { label: 'Incident de Tir sur double pair', hint: 'Seul un jet raté sur un double pair cause un Incident de Tir' },
   critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme, ou subie où l’armure est portée, se tire deux fois, le résultat le plus bas gardé' },
   critiqueInversible: { label: 'Critique inversible', hint: 'Le porteur peut inverser les chiffres du jet de Blessure critique et garder l’un des deux résultats' },
   volee: { label: 'Volée', hint: 'Le projectile tiré se divise en vol ; chacun a son jet d’attaque et de dégâts' },
@@ -197,6 +204,8 @@ const doc = document(
      *  l.228, l.233, l.343, l.365 */
     selonLObjet: listeSansCle(z.array(clauseDObjetDe(qualityCapabilitiesSchema)).min(1)).optional(),
     capabilities: qualityCapabilitiesSchema.optional(),
+    /** EER 010 l.539 */
+    contre: contreSchema.optional(),
     /** LDB 60 l.28 ; AA 08 l.87 ; LDB 62 l.66 */
     indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' } }).optional(),
     /** Ses dons vont aussi au porteur d'une arme rangée (`armesRangees`). ADE II 04 l.212 */
@@ -219,6 +228,7 @@ const doc = document(
     ...LIBELLES_DES_DONS,
     selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet' }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type ou de ces Groupes' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
+    contre: { label: 'Contre un Groupe', hint: 'Atouts et Dégâts de l’arme quand sa cible appartient à l’un des Groupes visés' },
     indice: {
       label: 'Qualité indicée',
       hint: 'Descripteur : la Qualité est notée (valeur sur l’instance), avec son libellé affiché',

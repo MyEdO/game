@@ -44,6 +44,9 @@ export function makeRNG(seed: number): RNGAGraine {
   };
 }
 
+/** Chaque tirage rend la borne haute de sa plage. */
+export const deMax: RNG = { int: (_min, max) => max };
+
 export const d10 = (rng: RNG) => rng.int(1, 10);
 export const d100 = (rng: RNG) => rng.int(1, 100);
 export const roll = (n: number, sides: number, rng: RNG) => {

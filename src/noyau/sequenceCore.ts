@@ -301,7 +301,7 @@ export function sequenceRoundOps<P>(
     if (!ops?.length) return;
     for (const id of ids ?? []) {
       const c = porteur(id);
-      if (c) lines.push(...applyOps(c, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), caster: c, auteurId: c.id, source: seq.parametres.source, ...campAdvantageHooks(get), ...crochetsDeBlessure(get, set) }));
+      if (c) lines.push(...applyOps(c, [...ops], { idNeuf: get().forgerUnId, now: get().gameTime, rng: battleRng(), caster: c, auteurId: c.id, source: seq.parametres.source, ...campAdvantageHooks(get), ...crochetsDeBlessure(get, set) }));
     }
   };
   appliquer(decl.winner, targets.vainqueurs);
@@ -320,7 +320,7 @@ export function sequenceRoundOps<P>(
       const c = acteurOuPnjDeScene(get(), id);
       const every = c ? sequenceAttritionEvery(seq.parametres, c) : 0;
       if (!c || every <= 0 || round % every !== 0) continue;
-      lines.push(...applyOps(c, [...decl.attrition], { idNeuf: get().forgerUnId, rng: battleRng(), caster: c, auteurId: c.id, source: seq.parametres.source, ...crochetsDeBlessure(get, set) }));
+      lines.push(...applyOps(c, [...decl.attrition], { idNeuf: get().forgerUnId, now: get().gameTime, rng: battleRng(), caster: c, auteurId: c.id, source: seq.parametres.source, ...crochetsDeBlessure(get, set) }));
       if (!actorIn(get(), id)) garderLesFichesDesPnj(get, set, [c]);
     }
   }
@@ -382,6 +382,11 @@ export function startSequence<P>(
 ): void {
   if (!sequenceDefOf(init)) {
     console.error(`[sequence] définition « ${init.definition} » inconnue — aucune séquence ouverte.`);
+    return;
+  }
+  const ouverte = get().sequence;
+  if (ouverte) {
+    console.error(`[sequence] « ${init.definition} » refusée : « ${ouverte.definition} » est en cours.`);
     return;
   }
   const state: SequenceState<P> = {
@@ -523,7 +528,7 @@ export function sequenceAbandonEtatOf(get: Get<Jeu>): SequenceAbandon | null {
   const pc = get().pendingCascade;
   if (!seq || pc?.purpose !== SEQUENCE_PURPOSE) return null;
   const entamee = mancheEntamee(pc);
-  const abandon = sequenceDefOf(seq)?.abandon?.(seq, { participants: pc.participants, entamee });
+  const abandon = sequenceDefOf(seq)?.abandon?.(seq, { etat: get(), participants: pc.participants, entamee });
   if (!abandon) return null;
   if (seq.abandon !== undefined) return { ...abandon, refus: { motif: 'abandonDemande' } };
   if (abandon.refus !== undefined) return abandon;

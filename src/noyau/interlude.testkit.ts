@@ -200,4 +200,4 @@ export const bourse = (banc: Banc, id: string): number => toBrass(bourseOf(garan
 export const participant = (banc: Banc, id: string) => garanti(banc.getState().interlude, id, 'interlude ouvert').perHero[id];
 export const journal = (banc: Banc): string => banc.getState().journal.map((e) => texteOuNomDe(e)).join('\n');
 /** Joue `flow` sous le héros `heroId`, au libellé du mercenaire. */
-export const jouer = (banc: Banc, flow: FlowDeScene, heroId: string) => runFlow(banc.getState, banc.setState, flow, MERCENAIRE, undefined, { heroId });
+export const jouer = (banc: Banc, flow: FlowDeScene, heroId: string) => runFlow(banc.getState, banc.setState, flow, MERCENAIRE, { heroId });

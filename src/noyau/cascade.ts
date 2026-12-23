@@ -62,7 +62,7 @@ import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
 import type { StakeRef } from '../data';
 import type { BuiltCascadeStep } from './stepBrand';
-import { sujetDeLaVoie } from './ligneDeJet';
+import { malusDeLaLigne, sujetDeLaVoie } from './ligneDeJet';
 import {
   avecLaCibleDe,
   avecLaLigneDe,
@@ -109,6 +109,7 @@ import {
   type JetDeTest,
   type TestResult,
   contexteDuJet,
+  drCompte,
 } from '../engine/tests';
 import { battleRng } from './battleRng';
 import { laisserPartirLesDamnes, piloteInterrompu } from './partyWipe';
@@ -529,7 +530,7 @@ export function stepInteraction(step: CascadeStep): 'jet' | 'table' | 'de' | 'ba
  *  (`slotsDeJet.hoteEnAttente`, #1765).
  *
  *  CONTRAT d'une rangée TÉMOIN (`interactive:false`) : elle NAÎT avec son `result` — c'est son
- *  PRODUCTEUR qui le roule à la construction (`pursuitFlow.pursuitRow`). Rien ne
+ *  PRODUCTEUR qui le roule à la construction (`coureurs.rangeeDeCourse`). Rien ne
  *  roule les rangées d'une étape ouverte : `rollBatchParticipants` n'est appelé QUE par les pilotes
  *  « tout résoudre »/immédiat (`resolveRemainingCascade`/`runCascadeImmediate`). Une témoin sans
  *  `result` n'en obtiendrait donc jamais — et comme elle ne freine pas ce prédicat, son jet serait
@@ -656,15 +657,24 @@ export function lireDeEtape(roll: number, target: number, evaluation?: StepEvalu
   return { roll, target, sl: ev.sl, success: ev.success };
 }
 
-/** Le jet de Test d'une étape (#4848) : son porteur (`null` pour une étape du MONDE) et ce qu'elle teste. */
+/** Les modificateurs négatifs que nomme une étape, une rangée ou une seconde lecture, pour son jet (`malusDeLaLigne`). */
+const malusNomme = (l: Parameters<typeof malusDeLaLigne>[0]): Pick<JetDeTest, 'malus'> => {
+  const malus = malusDeLaLigne(l);
+  return malus ? { malus } : {};
+};
+
+/** Le jet de Test d'une étape (#4848) : son porteur (`null` pour une étape du MONDE), ce qu'elle teste et ses malus nommés. */
 export function jetDeLEtape(st: CascadeTestStep): JetDeTest {
-  return { porteur: st.actorId ?? null, teste: st.teste, ...contexteDuJet(st) };
+  return { porteur: st.actorId ?? null, teste: st.teste, ...contexteDuJet(st), ...malusNomme(st) };
 }
 
 /** Le jet de Test d'une rangée de bande (#4848) : son porteur (`null` pour le MONDE) et ce qu'elle teste. */
 export function jetDeLaRangee(p: BatchParticipant): JetDeTest {
-  return { porteur: p.id === WORLD_STEP_OWNER ? null : p.id, teste: p.teste, ...contexteDuJet(p) };
+  return { porteur: p.id === WORLD_STEP_OWNER ? null : p.id, teste: p.teste, ...contexteDuJet(p), ...malusNomme(p) };
 }
+
+/** Le jet de la seconde lecture `second` d'un Test combiné de `porteur`. LDB 12 l.206 */
+export const jetDuSecond = (porteur: string | null, second: CascadeSecondRead): JetDeTest => ({ porteur, teste: second.teste, ...malusNomme(second) });
 
 /** Le dé `roll` jeté pour `jet`, celui d'une étape ou d'une rangée `p` : un Test combiné (`second`) jette sa seconde
  *  lecture sur le même dé (`jeterLeCombine`), chacune observée. `sl` : la réussite forcée à ce DR (Résilience,
@@ -672,7 +682,7 @@ export function jetDeLaRangee(p: BatchParticipant): JetDeTest {
  *  LDB 17 l.68 */
 export function jeterLEtape(jet: JetDeTest, p: CibleMesuree & { second?: CascadeSecondRead }, roll: number, sl?: number): TestResult {
   const cible = cibleDe(p);
-  const second = p.second && { jet: { porteur: jet.porteur, teste: p.second.teste }, cible: cibleDe(p.second) };
+  const second = p.second && { jet: jetDuSecond(jet.porteur, p.second), cible: cibleDe(p.second) };
   if (sl == null) return second ? jeterLeCombine(jet, second.jet, roll, cible, second.cible).a : jeterLeDe(jet, roll, cible);
   const a = forcedTR(jet, roll, cible, sl);
   if (second) forcedTR(second.jet, roll, second.cible, evaluateTest(roll, second.cible).sl);
@@ -711,7 +721,7 @@ export function drDuJetDeCascade(
 ): CascadeRoll {
   if (p.evaluation === 'seuil') return lireDeEtape(t.roll, p.target, p.evaluation);
   const mod = p.meta?.modificateurDR;
-  const m = typeof mod === 'number' ? bumpSL(t, mod) : t;
+  const m = typeof mod === 'number' ? bumpSL(t, drCompte(t, mod)) : t;
   const b = m.success && p.bonusSlOnSuccess ? bumpSL(m, p.bonusSlOnSuccess) : m;
   if (opposed) return opposedCascadeRoll(b, opposed, p.target, p.base);
   return { ...cibleMesuree(b), roll: b.roll, target: p.target, sl: b.sl, success: b.success };

@@ -14,10 +14,10 @@
 
 Des règles de Navigation fluviale ont été intégrées à **Warhammer Fantasy le Jeu de Rôle** dans le **Compagnon de Mort sur le Reik**, et les petits navires fluviaux sont aussi utilisés sur l'océan. Les baies et les estuaires du nord de l'Empire accueillent de nombreux bateaux de pêche et petites barges commerciales. Ces navires ont une apparence et un fonctionnement semblables à ceux des embarcations décrites pour le voyage fluvial. Pour une explication plus détaillée de ces règles, reportez-vous au **Compagnon de Mort sur le Reik**, mais n'oubliez pas que les règles du présent supplément sont moins clémentes, car les Personnages qui ne possèdent pas la Compétence Voile sont incapables de piloter un bateau à voile sur l'océan et vous êtes obligé d'effectuer des Tests de Compétences pour progresser.
 
-- 0 « Tests de Navigation » est un terme générique pour désigner les Tests de Compétence nécessaires afin de s'assurer qu'un navire progresse sur son trajet et effectue ses manœuvres de manière appropriée.
-- 0 Si le vaisseau est propulsé par ses voiles, le Test de Navigation est effectué à l'aide de la Compétence Voile du Personnage à la barre, voir ci-dessous.
-- 0 Si le bateau est propulsé par ses avirons, le Test de Navigation est effectué en utilisant la Compétence Ramer du rameur possédant le score le plus élevé dans cette Compétence (mais les autres rameurs peuvent apporter leur Soutien).
-- 0 Les personnages dotés de la Compétence Savoir (Océans) peuvent bénéficier d'un bonus sur les Tests de Navigation égal au premier chiffre de leur score de Compétence. Par exemple, un personnage possédant une Compétence Savoir (Océans) de 36 recevrait un bonus de +3 sur les Tests de Navigation. Ce bonus ne s'applique que sur l'océan.
+- « Tests de Navigation » est un terme générique pour désigner les Tests de Compétence nécessaires afin de s'assurer qu'un navire progresse sur son trajet et effectue ses manœuvres de manière appropriée.
+- Si le vaisseau est propulsé par ses voiles, le Test de Navigation est effectué à l'aide de la Compétence Voile du Personnage à la barre, voir ci-dessous.
+- Si le bateau est propulsé par ses avirons, le Test de Navigation est effectué en utilisant la Compétence Ramer du rameur possédant le score le plus élevé dans cette Compétence (mais les autres rameurs peuvent apporter leur Soutien).
+- Les personnages dotés de la Compétence Savoir (Océans) peuvent bénéficier d'un bonus sur les Tests de Navigation égal au premier chiffre de leur score de Compétence. Par exemple, un personnage possédant une Compétence Savoir (Océans) de 36 recevrait un bonus de +3 sur les Tests de Navigation. Ce bonus ne s'applique que sur l'océan.
 
 # **Le Personnage à la barre**
 
@@ -484,9 +484,9 @@ Des débris venant d'épaves, de cargaisons perdues ou d'arbres engloutis flotte
 
 Les Débris marins se déplacent à une vitesse de M1 et ont un Indice de Collision de 3. S'ils entrent en collision avec un navire, ce dernier a 20 % de chances de s'y empêtrer, ce qui lui impose une pénalité en fonction de sa Taille :
 
-- 0 Bateaux de Taille Minuscule à Petite : –2 DR à Man et –1 M.
-- 0 Bateaux de Taille Moyenne à Grande : –1 DR à Man.
-- 0 Bateaux de Taille supérieure à Grande : aucun effet.
+- Bateaux de Taille Minuscule à Petite : –2 DR à Man et –1 M.
+- Bateaux de Taille Moyenne à Grande : –1 DR à Man.
+- Bateaux de Taille supérieure à Grande : aucun effet.
 
 L'équipage peut dégager le bateau des Débris marins en réussissant un Test étendu de **Force Accessible (+20)** pour un total de 10 DR.
 

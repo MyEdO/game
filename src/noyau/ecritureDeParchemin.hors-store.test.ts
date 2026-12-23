@@ -132,7 +132,7 @@ describe('lancer le Sort sur l’écrit à achever (VDM 12 l.79)', () => {
     expect(banc.getState().party[0].wounds.current).toBe(banc.getState().party[0].wounds.max);
   });
   it('lu au grimoire, au double de son NI, sans effet ni cible', () => {
-    expect(effectiveSpellOf({ spellId: CONNU, support: { uid: 'ecrit', grimoire: true, inscription: true } }, CAT)).toMatchObject({ cn: 4, inscription: 'ecrit', effects: undefined, missile: undefined, target: { kind: 'self' } });
+    expect(effectiveSpellOf({ spellId: CONNU, support: { uid: 'ecrit', grimoire: true, inscription: true } }, undefined, CAT)).toMatchObject({ cn: 4, inscription: 'ecrit', effects: undefined, missile: undefined, target: { kind: 'self' } });
   });
   it.each([['raté', 98], ['sous une Incantation Imparfaite, même réussi', 44]])('%s, le détruit', (_cas, de) => {
     inscrire(de);

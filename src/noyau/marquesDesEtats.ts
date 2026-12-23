@@ -58,20 +58,20 @@ function champsDeLEntite(id: EffectSource, cat: Catalogue) {
   return dataset && entreeDe(dataset, id.id, cat);
 }
 
-/** La teinte de l'entité `id` sans teinte de marque : celle de son sort, sinon `TEINTE_DE_LA_MARQUE`. */
-const teinteDeRepli = (id: EffectSource, cat: Catalogue): string =>
-  id.kind === 'sort' || id.kind === 'priere' ? renduDuSort(id.id, cat).couleur : TEINTE_DE_LA_MARQUE;
+/** La teinte de l'entité `id` sans teinte de marque : celle de son sort lancé par `lanceur`, sinon `TEINTE_DE_LA_MARQUE`. */
+const teinteDeRepli = (id: EffectSource, lanceur: Combatant | undefined, cat: Catalogue): string =>
+  id.kind === 'sort' || id.kind === 'priere' ? renduDuSort(id.id, lanceur, cat).couleur : TEINTE_DE_LA_MARQUE;
 
 /** La marque de l'entité `id` à la valeur `valeur` ; `perte` : la perte qu'elle cause ; `sort` : le sort qui la teint
- *  (Focalisation, Dissipation). */
-export function marqueDeLEntite(id: EffectSource, cat: Catalogue = catalogueDuProcessus(), { valeur = 1, perte = null, sort }: { valeur?: number; perte?: PerteDuTour | null; sort?: string } = {}): MarqueDEtat {
+ *  (Focalisation, Dissipation) ; `lanceur` : celui du sort qui la teint. */
+export function marqueDeLEntite(id: EffectSource, cat: Catalogue = catalogueDuProcessus(), { valeur = 1, perte = null, sort, lanceur }: { valeur?: number; perte?: PerteDuTour | null; sort?: string; lanceur?: Combatant } = {}): MarqueDEtat {
   const champs = champsDeLEntite(id, cat);
   const visuel = perte ? undefined : champs?.marqueVisuel;
   return {
     id,
     valeur,
     perte,
-    couleur: sort ? renduDuSort(sort, cat).couleur : champs?.marqueCouleur ?? teinteDeRepli(id, cat),
+    couleur: sort ? renduDuSort(sort, lanceur, cat).couleur : champs?.marqueCouleur ?? teinteDeRepli(id, lanceur, cat),
     visuel: visuel ?? null,
     famille: visuel ? familleDuVisuel(visuel) : null,
     son: !perte && champs?.marqueSon ? sonDEffet(champs.marqueSon.id) : null,
@@ -104,22 +104,23 @@ export const cleDeLaMarque = (m: MarqueDEtat): string => `${m.id.kind}:${m.id.id
 
 /** Les marques durables que porte `c`, une par entité, ses postures de tir lues au combat `battle`, dans l'ordre : ses
  *  États, ses Psychologies actives, ses effets actifs nommés par le symptôme qu'ils octroient ou par leur source, ses postures et concentrations, puis les
- *  pertes de son prochain tour ; mort, aucune. */
-export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'stances'> | null | undefined, cat: Catalogue = catalogueDuProcessus()): MarqueDEtat[] {
+ *  pertes de son prochain tour ; mort, aucune. `porteur` rend un combattant par son id : le lanceur du sort qui teint
+ *  la marque. */
+export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'stances'> | null | undefined, porteur: (id: string) => Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): MarqueDEtat[] {
   if (c.dead) return [];
   const marques = [
     ...c.conditions.map((e) => marqueDeLEntite({ kind: 'etat', id: e.id }, cat, { valeur: e.value })),
     ...(c.psychState ?? []).filter((p) => isPsychAfflictionActive(p, cat)).map((p) => marqueDeLEntite({ kind: 'psychologie', id: p.type }, cat)),
     ...(c.activeEffects ?? []).flatMap((e) => {
       const entite: EffectSource | undefined = e.grantedSymptom ? { kind: 'symptome', id: e.grantedSymptom.symptomId } : e.source;
-      return entite ? [marqueDeLEntite(entite, cat)] : [];
+      return entite ? [marqueDeLEntite(entite, cat, { lanceur: e.spell && porteur(e.spell.casterId) })] : [];
     }),
     ...(c.aiming ? [marqueDeLEntite(actionJouee(cat, 'prendreLaVisee'), cat)] : []),
     ...(c.defensiveStance ? [marqueDeLEntite(actionJouee(cat, 'prendreLaDefensive'), cat)] : []),
     ...modeDeTouche(c.modeDeTouche, cat).map((id) => marqueDeLEntite(id, cat)),
     ...posturesDeTir(battle?.stances?.[c.id], cat).map((id) => marqueDeLEntite(id, cat)),
-    ...(c.focus ? [marqueDeLEntite(actionJouee(cat, 'focaliserLeSort'), cat, { sort: c.focus.spell })] : []),
-    ...(c.dispel ? [marqueDeLEntite(actionJouee(cat, 'dissiperLeSort'), cat, { sort: c.dispel.spellId })] : []),
+    ...(c.focus ? [marqueDeLEntite(actionJouee(cat, 'focaliserLeSort'), cat, { sort: c.focus.spell, lanceur: c })] : []),
+    ...(c.dispel ? [marqueDeLEntite(actionJouee(cat, 'dissiperLeSort'), cat, { sort: c.dispel.spellId, lanceur: porteur(c.dispel.spellCasterId) })] : []),
     ...pertesDuTour(c).map(({ cause, perte }) => marqueDeLEntite(cause, cat, { perte })),
   ];
   const vues = new Set<string>();

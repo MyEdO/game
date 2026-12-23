@@ -19,6 +19,7 @@ import { gagesHebdo } from '../../../src/engine/gages';
 import { ouvrirLaRencontre } from '../../../src/hote/tour';
 import { RATION } from '../colons';
 import { contenu, partie } from '../skeggi';
+import { actorStatus } from '../../../src/engine/social';
 
 /** La graine de la partie, où chaque héros aux gages arrive vivant au site de son employeur, et celle des brouillons de
  *  ses héros. */
@@ -131,7 +132,7 @@ function bourses(x: Partie, h: string, cie: string): [number, number] {
  *  bourse ne bouge en outre que des notes de logement que le journal du tour dit (`faitDeLogement`), chacune payée par
  *  son logé. LDB 75 l.5 ; LDB 66 l.12-16 */
 function unTourAuxGages(x: Partie, h: string, cie: string): void {
-  const gages = toBrass(gagesHebdo(placeDuHeros(x.partie.etat(), h)!.heros, x.partie.etat().catalogue));
+  const gages = toBrass(gagesHebdo(actorStatus(placeDuHeros(x.partie.etat(), h)!.heros, x.partie.etat().catalogue), x.partie.etat().catalogue));
   const [heros, employeur] = bourses(x, h, cie);
   const entrees: EntreeDuJournal[] = [];
   const desabonner = bus.on(EVT.LIGNE_AU_JOURNAL, ({ entree }) => entrees.push(entree));

@@ -47,6 +47,7 @@ import { refusDeDecisionDeGroupe } from './netOwnership';
 import { t } from '../i18n';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const catalogueDuChantier = catalogueDuBanc();
 const COGUE = entreeDe('vehicles', 'cogue', catalogueDuChantier)!;
@@ -54,7 +55,7 @@ const ports = catalogueDuChantier['naval-ports.json'];
 const PORT_A_CHANTIER = ports.find((port) => port.chantierNavalSpecialise)!.id;
 const PORT_SANS_CHANTIER = ports.find((port) => !port.chantierNavalSpecialise)!.id;
 const navire = (patch: Partial<CampaignVessel> = {}): CampaignVessel =>
-  ({ uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, ...patch }) as CampaignVessel;
+  ({ uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), ...patch }) as CampaignVessel;
 
 /** Partie à quai : un héros à la bourse `bourse` au lieu `A`, le navire `vessel` à quai à ce lieu (`escale`). */
 function aQuai(vessel: CampaignVessel, bourse: Money, mode: 'local' | 'invite' = 'local', etat: Partial<EtatDeJeu> = {}): Partie {

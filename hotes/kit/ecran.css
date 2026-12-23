@@ -7,7 +7,7 @@
 .ecran-plein.lieu { background: none; pointer-events: none; }
 /* le dialogue posé sur le jeu, qu'il voile : flouté, assombri, plus sombre à gauche sous la colonne des entrées */
 .ecran-plein.sur-le-jeu { background: radial-gradient(74% 74% at 50% 44%, transparent 50%, rgba(0,0,0,.28) 82%, rgba(0,0,0,.56)), linear-gradient(90deg, rgba(4,3,10,.94), rgba(4,3,10,.78) 30%, rgba(4,3,10,.3) 62%, rgba(4,3,10,.12)); -webkit-backdrop-filter: blur(2.5px) brightness(.58) saturate(.75); backdrop-filter: blur(2.5px) brightness(.58) saturate(.75); }
-.ecran-plein.lieu :is([data-rect], .scene-fixe > .croix) { pointer-events: auto; }
+.ecran-plein.lieu :is([data-rect], [data-mobile]:is([data-jeu], [data-bulle], [data-apercu]), .scene-fixe > .croix) { pointer-events: auto; }
 .ecran-a-surface { position: fixed; inset: 0; overflow: hidden; background: var(--chene-nuit); }
 .surface-de-l-ecran { position: absolute; inset: 0; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
 .ecran-a-surface .ecran-plein { position: absolute; }
@@ -59,17 +59,18 @@
   .place-cadre > .cadre > .fond { overflow: visible; }
   .socle-compagnie .rang-heros { grid-auto-columns: 78%; }
   /* les places d'un cadre (`auxPlaces`, `fenetreDuBas`) dans son flux, l'une sous l'autre, chacune de la hauteur de son contenu */
-  :is(.place-cadre > .cadre, .scene-fixe > .cadre[data-piece]) > .fond > .place[data-emplacement="place"] { position: static !important; width: auto !important; height: auto !important; }
+  :is(.place-cadre > .cadre, .scene-fixe > .cadre[data-piece]) > .fond > .place[data-emplacement="place"],
+  :is(.place-cadre > .cadre, .scene-fixe > .cadre[data-piece]) > .fond > .colonne-de-panneau > .place { position: static !important; width: auto !important; height: auto !important; }
   /* la croix au coin haut-droit de la scène, sur un rang qu'elle seule tient */
   .scene-fixe:has(> .croix) { padding-top: 66px; }
   .scene-fixe > .croix { position: absolute; right: 16px; top: 12px; z-index: 3; }
   .scene-fixe:has(> .coins-de-l-ecran) { display: flex; flex-direction: column; }
   .scene-fixe > .coins-de-l-ecran, .scene-fixe > .parcours-par-etapes > .coins-de-l-ecran { position: static; order: -99; width: auto !important; height: auto !important; flex-direction: row; justify-content: flex-end; margin: 0 16px 12px; }
   /* les onglets d'un cadre posé, au-dessus de sa page, à la ligne quand le rang ne les tient pas */
-  .place-cadre > .cadre:has(> .onglets) { flex-direction: column; }
-  .place-cadre > .cadre > .onglets { position: relative; left: auto; right: auto; top: auto; order: -1; flex-wrap: wrap; justify-content: center; gap: 6px; margin: -18px 0 6px; }
-  .place-cadre > .cadre > .onglets > * { position: static !important; flex: none !important; width: auto !important; min-width: 0; }
-  .place-cadre > .cadre > .onglets :is(.plaque, .ruban) { overflow: visible !important; padding-left: 12px !important; padding-right: 12px !important; }
+  :is(.place-cadre, .lieu > .scene-fixe) > .cadre:has(> .onglets) { display: flex; flex-direction: column; }
+  :is(.place-cadre, .lieu > .scene-fixe) > .cadre > .onglets { position: relative; left: auto; right: auto; top: auto; order: -1; flex-wrap: wrap; justify-content: center; gap: 6px; margin: -18px 0 6px; }
+  :is(.place-cadre, .lieu > .scene-fixe) > .cadre > .onglets > * { position: static !important; flex: none !important; width: auto !important; min-width: 0; }
+  :is(.place-cadre, .lieu > .scene-fixe) > .cadre > .onglets :is(.plaque, .ruban) { overflow: visible !important; padding-left: 12px !important; padding-right: 12px !important; }
 }
 .socle-compagnie.a-choisir { box-shadow: 0 0 0 2px var(--laiton), 0 0 22px var(--halo-vif); }
 .socle-compagnie.a-choisir > .ruban { font-size: 17px; }

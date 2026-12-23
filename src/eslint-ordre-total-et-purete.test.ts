@@ -73,40 +73,49 @@ const ZONES = Object.keys(COUCHES).filter((z) => z !== 'racine');
  *  (`src/vi-mock-isolate-guard.test.ts` lit le texte des suites). */
 const MOQUEUR = 'vi';
 
-/** Les formes d'import vers `p` ; `type` : la forme s'efface à la compilation ; `reexporte` : elle réexporte. */
-const FORMES: { nom: string; code: (p: string) => string; type: boolean; reexporte?: boolean }[] = [
-  { nom: 'statique nommé', code: (p) => `import { X } from '${p}';\nexport const a = X;\n`, type: false },
+/** Les formes d'import vers `p`, leurs noms suffixés de `n` pour en réunir plusieurs dans un fichier ; `type` : la forme s'efface à la compilation ; `reexporte` : elle réexporte. */
+const FORMES: { nom: string; code: (p: string, n?: number | '') => string; type: boolean; reexporte?: boolean }[] = [
+  { nom: 'statique nommé', code: (p, n = '') => `import { X${n} } from '${p}';\nexport const a${n} = X${n};\n`, type: false },
   { nom: 'side-effect', code: (p) => `import '${p}';\n`, type: false },
-  { nom: 'dynamique', code: (p) => `export const f = async () => (await import('${p}')).X;\n`, type: false },
-  { nom: 'dynamique gabarit', code: (p) => `export const f = async () => (await import(\`${p}\`)).X;\n`, type: false },
-  { nom: 'require', code: (p) => `export const r = require('${p}');\n`, type: false },
-  { nom: 'require gabarit', code: (p) => `export const r = require(\`${p}\`);\n`, type: false },
-  { nom: '`createRequire(…)(…)`', code: (p) => `export const r = createRequire(import.meta.url)('${p}');\n`, type: false },
-  { nom: '`module.require`', code: (p) => `export const r = module.require('${p}');\n`, type: false },
-  { nom: '`module.require` gabarit', code: (p) => `export const r = module.require(\`${p}\`);\n`, type: false },
-  { nom: 'inline type `import(…).T`', code: (p) => `export type A = import('${p}').X;\n`, type: true },
-  { nom: '`typeof import(…)`', code: (p) => `export type A = typeof import('${p}');\n`, type: true },
-  { nom: 'import type … from', code: (p) => `import type { X } from '${p}';\nexport type A = X;\n`, type: true },
-  { nom: 'mixte { type X, y }', code: (p) => `import { type X, y } from '${p}';\nexport const a = y;\nexport type B = X;\n`, type: false },
-  { nom: 'export … from', code: (p) => `export { X } from '${p}';\n`, type: false, reexporte: true },
+  { nom: 'dynamique', code: (p, n = '') => `export const f${n} = async () => (await import('${p}')).X;\n`, type: false },
+  { nom: 'dynamique gabarit', code: (p, n = '') => `export const f${n} = async () => (await import(\`${p}\`)).X;\n`, type: false },
+  { nom: 'require', code: (p, n = '') => `export const r${n} = require('${p}');\n`, type: false },
+  { nom: 'require gabarit', code: (p, n = '') => `export const r${n} = require(\`${p}\`);\n`, type: false },
+  { nom: '`createRequire(…)(…)`', code: (p, n = '') => `export const r${n} = createRequire(import.meta.url)('${p}');\n`, type: false },
+  { nom: '`module.require`', code: (p, n = '') => `export const r${n} = module.require('${p}');\n`, type: false },
+  { nom: '`module.require` gabarit', code: (p, n = '') => `export const r${n} = module.require(\`${p}\`);\n`, type: false },
+  { nom: 'inline type `import(…).T`', code: (p, n = '') => `export type A${n} = import('${p}').X;\n`, type: true },
+  { nom: '`typeof import(…)`', code: (p, n = '') => `export type A${n} = typeof import('${p}');\n`, type: true },
+  { nom: 'import type … from', code: (p, n = '') => `import type { X${n} } from '${p}';\nexport type A${n} = X${n};\n`, type: true },
+  { nom: 'mixte { type X, y }', code: (p, n = '') => `import { type X${n}, y${n} } from '${p}';\nexport const a${n} = y${n};\nexport type B${n} = X${n};\n`, type: false },
+  { nom: 'export … from', code: (p, n = '') => `export { X${n} } from '${p}';\n`, type: false, reexporte: true },
   { nom: '`export *`', code: (p) => `export * from '${p}';\n`, type: false, reexporte: true },
-  { nom: '`import x = require()`', code: (p) => `import x = require('${p}');\nexport const a = x;\n`, type: false },
+  { nom: '`import x = require()`', code: (p, n = '') => `import x${n} = require('${p}');\nexport const a${n} = x${n};\n`, type: false },
   { nom: '`vi.mock`', code: (p) => `${MOQUEUR}.mock('${p}');\n`, type: false },
   { nom: '`vi.doMock`', code: (p) => `${MOQUEUR}.doMock('${p}');\n`, type: false },
-  { nom: '`vi.importActual`', code: (p) => `export const f = () => vi.importActual('${p}');\n`, type: false },
-  { nom: '`vi.importMock`', code: (p) => `export const f = () => vi.importMock('${p}');\n`, type: false },
-  { nom: 'import.meta.glob', code: (p) => `export const g = import.meta.glob('${p}.ts');\n`, type: false },
+  { nom: '`vi.importActual`', code: (p, n = '') => `export const f${n} = () => vi.importActual('${p}');\n`, type: false },
+  { nom: '`vi.importMock`', code: (p, n = '') => `export const f${n} = () => vi.importMock('${p}');\n`, type: false },
+  { nom: 'import.meta.glob', code: (p, n = '') => `export const g${n} = import.meta.glob('${p}.ts');\n`, type: false },
 ];
 
-/** Les murs de couche qui ont pris chaque fixture (messages porteurs de `#2882`), joints, ou `passe` ;
- *  chaque message pris doit venir d'une règle de `regles`. */
-function verdicts(fixtures: { filePath: string; code: string }[], regles: readonly string[]): string[] {
-  return lintFixtures(fixtures).map((res) => {
+/** Les murs de couche qui ont pris chaque morceau de chaque fixture (messages porteurs de `#2882`, rendus au morceau
+ *  de leur ligne), joints, ou `passe` ; chaque message pris doit venir d'une règle de `regles`. */
+function verdictsParMorceau(fixtures: { filePath: string; morceaux: string[] }[], regles: readonly string[]): string[][] {
+  return lintFixtures(fixtures.map(({ filePath, morceaux }) => ({ filePath, code: morceaux.join('') }))).map((res, i) => {
     const pris = selectionnerMessages(res, (m) => m.message.includes('#2882'));
     for (const m of pris) expect(regles, `${res.filePath} : ${m.message}`).toContain(m.ruleId);
-    return [...new Set(pris.map((m) => m.ruleId!))].sort().join('+') || 'passe';
+    let fin = 1;
+    return fixtures[i].morceaux.map((code, rang, { length }) => {
+      const debut = fin;
+      fin = rang === length - 1 ? Infinity : debut + code.split('\n').length - 1;
+      return [...new Set(pris.filter((m) => m.line >= debut && m.line < fin).map((m) => m.ruleId!))].sort().join('+') || 'passe';
+    });
   });
 }
+
+/** `verdictsParMorceau` de fixtures d'un morceau. */
+const verdicts = (fixtures: { filePath: string; code: string }[], regles: readonly string[]): string[] =>
+  verdictsParMorceau(fixtures.map(({ filePath, code }) => ({ filePath, morceaux: [code] })), regles).map(([verdict]) => verdict);
 
 /** Des fichiers TypeScript RÉELS de la zone, comme les fixtures, tests exclus (ordre total de `readCorpus`, jamais un
  *  nom en dur) : le PREMIER, et un fichier de SOUS-DOSSIER quand la zone en a — un spécificateur de remontée `../../` ne
@@ -339,21 +348,24 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
     expect(horsReexportation.filter((rel) => regles(rel).includes(REEX))).toEqual([]);
   });
 
-  it('FORMES : chaque paire de zones rend le verdict de la table, sous chaque forme, en relatif, en alias et en chemin `/src/…`', { timeout: 460_000 }, () => {
-    const cas: { cle: string; attendu: string; fixture: { filePath: string; code: string } }[] = [];
+  it('FORMES : chaque paire de zones rend le verdict de la table, sous chaque forme, en relatif, en alias et en chemin `/src/…`', { timeout: 60_000 }, () => {
+    // Un fichier par fichier de zone et par zone visée, ses arcs et ses formes en morceaux : un verdict par morceau.
+    const cas: { cles: string[]; attendus: string[]; fixture: { filePath: string; morceaux: string[] } }[] = [];
     for (const de of ZONES) {
       for (const rel of sondes(de)) {
         for (const vers of ZONES) {
           if (vers === de) continue;
-          for (const { p, cible, avecMotif } of arcsVers(rel, vers)) {
-            for (const f of FORMES.filter((x) => avecMotif || x.nom !== 'import.meta.glob')) {
+          const filePath = voisin(rel, cas.length);
+          const surveille = REEX in configPourFichier(filePath).rules;
+          const formes = arcsVers(rel, vers).flatMap((arc) => FORMES.filter((x) => arc.avecMotif || x.nom !== 'import.meta.glob').map((f) => ({ ...arc, f })));
+          cas.push({
+            cles: formes.map(({ p, f }) => `${rel} → ${p} (${f.nom})`),
+            attendus: formes.map(({ cible, f }) => {
               const ferme = fermeture(de, vers, f.type) !== null || porteManquee(de, vers, cible) !== null;
-              const filePath = voisin(rel, cas.length);
-              const reexporte = f.reexporte === true && REEX in configPourFichier(filePath).rules;
-              const attendu = [...(ferme ? [REGLE] : []), ...(reexporte ? [REEX] : [])].join('+') || 'passe';
-              cas.push({ cle: `${rel} → ${p} (${f.nom})`, attendu, fixture: { filePath, code: f.code(p) } });
-            }
-          }
+              return [...(ferme ? [REGLE] : []), ...(f.reexporte && surveille ? [REEX] : [])].join('+') || 'passe';
+            }),
+            fixture: { filePath, morceaux: formes.map(({ p, f }, n) => f.code(p, n)) },
+          });
         }
       }
     }
@@ -366,16 +378,17 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
         const { p } = arcsVers(rel, vers)[0];
         const filePath = suite(voisin(rel, cas.length));
         const attendu = [...(estDeLaSuiteVitest(filePath) ? [] : [SUITE_JOUEE]), ...(fermeParLeProjet(de, vers) ? [INSTR] : [])].join('+') || 'passe';
-        cas.push({ cle: `${filePath} → ${p}`, attendu, fixture: { filePath, code: FORMES[0].code(p) } });
+        cas.push({ cles: [`${filePath} → ${p}`], attendus: [attendu], fixture: { filePath, morceaux: [FORMES[0].code(p)] } });
       }
     }
     const [noyau] = sondes('noyau');
     for (const f of FORMES.filter(({ nom }) => nom !== 'import.meta.glob')) {
       const filePath = suite(voisin(noyau, cas.length));
-      cas.push({ cle: `${filePath} → three (${f.nom})`, attendu: INSTR, fixture: { filePath, code: f.code('three') } });
+      cas.push({ cles: [`${filePath} → three (${f.nom})`], attendus: [INSTR], fixture: { filePath, morceaux: [f.code('three')] } });
     }
-    const obtenus = verdicts(cas.map((c) => c.fixture), [REGLE, REEX, INSTR, SUITE_JOUEE]);
-    expect(Object.fromEntries(cas.map((c, i) => [c.cle, obtenus[i]]))).toEqual(Object.fromEntries(cas.map((c) => [c.cle, c.attendu])));
+    const obtenus = verdictsParMorceau(cas.map((c) => c.fixture), [REGLE, REEX, INSTR, SUITE_JOUEE]);
+    const parCle = (verdictsDe: (i: number) => string[]) => Object.fromEntries(cas.flatMap((c, i) => c.cles.map((cle, k) => [cle, verdictsDe(i)[k]])));
+    expect(parCle((i) => obtenus[i])).toEqual(parCle((i) => cas[i].attendus));
   });
 
   it('PORTES : une zone à porte ne lit la zone importée que par ses portes, sous chaque forme, en relatif, en alias et en chemin `/src/…`', { timeout: 120_000 }, () => {

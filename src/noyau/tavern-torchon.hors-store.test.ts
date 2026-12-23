@@ -19,6 +19,7 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { lireSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { versDisque } from '../data/schemas/grammaire/prose';
 import { texteRedige } from '../hote/journal.testkit';
 import { entreeDeCompte, type EntreeDuJournal } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -153,17 +154,17 @@ beforeEach(() => {
 describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
   it('construit le barème depuis 0 jusqu’à une borne haute ouverte, dans tout ordre', () => {
     const table = [...TORCHON_DE_FIXTURE.table].reverse();
-    expect(parserSousCatalogue(schema, [{ ...TORCHON_DE_FIXTURE, table }], catalogue).success).toBe(true);
-    expect(parserSousCatalogue(schema, [{ ...TORCHON_DE_FIXTURE, table: undefined }], catalogue).success).toBe(false);
-    expect(parserSousCatalogue(schema, [{ ...TORCHON_DE_FIXTURE, table, roundShape: undefined }], catalogue).success).toBe(true);
+    expect(parserSousCatalogue(schema, versDisque([{ ...TORCHON_DE_FIXTURE, table }]), catalogue).success).toBe(true);
+    expect(parserSousCatalogue(schema, versDisque([{ ...TORCHON_DE_FIXTURE, table: undefined }]), catalogue).success).toBe(false);
+    expect(parserSousCatalogue(schema, versDisque([{ ...TORCHON_DE_FIXTURE, table, roundShape: undefined }]), catalogue).success).toBe(true);
   });
 
   it('refuse une borne haute finie sur la dernière rangée du barème de lancer', () => {
     const table = TORCHON_DE_FIXTURE.table.map((ligne) => ligne.max === null ? { ...ligne, max: 8 } : ligne);
     const entree = { ...TORCHON_DE_FIXTURE, table };
-    const parse = parserSousCatalogue(schema, [entree], catalogue);
+    const parse = parserSousCatalogue(schema, versDisque([entree]), catalogue);
     expect(parse.error?.issues).toContainEqual(expect.objectContaining({ path: [0, 'table'], message: `« ${TORCHON_DE_FIXTURE.id} » : la rangée 3 est la DERNIÈRE et porte un plafond (8) : sa borne haute reste OUVERTE (\`max: null\`).` }));
-    expect(parserSousCatalogue(schema, [{ ...entree, roundShape: undefined }], catalogue).success).toBe(true);
+    expect(parserSousCatalogue(schema, versDisque([{ ...entree, roundShape: undefined }]), catalogue).success).toBe(true);
   });
 
   it('le barème est lu par le SOCLE sur le DR net, rangée par rangée', () => {
@@ -336,7 +337,7 @@ describe('famille (10) — un 2ᵉ jeu à lanceurs est une ENTRÉE JSON', () => 
     id: 'sonde-lanceurs',
     type: 'tavernGames',
     label: 'Sonde à lanceurs',
-    desc: 'Entrée de SONDE (jamais livrée au catalogue) : elle mesure qu’un 2ᵉ jeu à lanceurs se déclare.',
+    descRef: TORCHON_DE_FIXTURE.descRef,
     skill: { id: 'projectiles', spec: 'lancer' },
     mode: 'oppose' as const,
     team: { size: 2 },
@@ -353,7 +354,7 @@ describe('famille (10) — un 2ᵉ jeu à lanceurs est une ENTRÉE JSON', () => 
   };
 
   it('(a) la sonde est une entrée JSON VALIDE au schéma du fichier', () => {
-    const parse = parserSousCatalogue(schema, [SONDE], catalogue);
+    const parse = parserSousCatalogue(schema, versDisque([SONDE]), catalogue);
     expect(parse.success, parse.success ? '' : JSON.stringify(parse.error.issues.slice(0, 3))).toBe(true);
   });
 

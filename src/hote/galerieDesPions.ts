@@ -5,7 +5,7 @@
  * que l'hôte projette (`apparenceDuCombattant`). Montée par `hotes/pions/galerie.ts`, et avec chaque décor du catalogue
  * sur sa case par la planche avant/après (`hotes/pions/avantApres.ts`, #6428).
  */
-import { arena, catalogueDu, ficheDEntite, type Catalogue, type SceneEntity } from '../noyau';
+import { arena, catalogueDu, ficheDEntite, niveauxProlonges, premierNiveau, type Catalogue, type SceneEntity } from '../noyau';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { apparenceDuCombattant, terrainDeLaScene, type TerrainEnVue } from './projection';
 
@@ -59,13 +59,14 @@ function races(cat: Catalogue): SectionDeLaGalerie {
   return { id: 'races', titre: 'Races de rendu', camp: 'heros', groupes: [{ titre: 'Sans carrière', pions: sansCarriere }, { titre: 'En soldat', pions: enSoldat }] };
 }
 
-/** Même modèle de carrière pour la galerie et les figurants anonymes des décors. */
+/** Même modèle de carrière pour la galerie et les figurants anonymes des décors : son premier Niveau, après chaque carrière
+ *  qu'elle prolonge (`niveauxProlonges`). */
 export function pionDeCarriere(id: string, cat: Catalogue = catalogueDu({})) {
-  const libelle = entreeDe('careers', id, cat)?.label ?? id;
-  return pion(id, libelle, { creature: { id: 'humain' }, carrieres: { [id]: 1 } }, cat);
+  const carrieres = { ...Object.fromEntries(niveauxProlonges({}, id, cat).map((l) => [l.career.id, l.level])), [id]: premierNiveau(id, cat)?.level ?? 1 };
+  return pion(id, entreeDe('careers', id, cat)?.label ?? id, { creature: { id: 'humain' }, carrieres }, cat);
 }
 
-/** Chaque carrière, au Niveau 1, sur la créature `humain`, groupée par classe. */
+/** Chaque carrière, à son premier Niveau, sur la créature `humain`, groupée par classe. */
 function carrieres(cat: Catalogue): SectionDeLaGalerie {
   const groupes = grouper(collectionDuCatalogue('careers', cat), (c) => c.class.id).map(([classe, liste]) => ({
     titre: entreeDe('classes', classe, cat)?.label ?? classe,

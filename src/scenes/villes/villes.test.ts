@@ -34,6 +34,13 @@ const seTouchent = (p: Plein, q: Plein) => auMemeNiveau(p, q)
   && (cotesDe(p).some((s) => cotesDe(q).some((t) => seCoupent(s.a, s.b, t.a, t.b))) || dansLeContour(p.contour[0], q.contour) || dansLeContour(q.contour[0], p.contour));
 
 describe.each(fichiers)('%s', (fichier) => {
+  it('ne pose aucun décor d’un secteur dans une maison d’un autre', () => {
+    const { secteurs } = lireVille(JSON.parse(readFileSync(`${import.meta.dirname}/${fichier}`, 'utf8')), cat);
+    const maisons = secteurs.flatMap(({ id: secteur, emprises }) => emprises.map(({ id, contour }) => ({ secteur, id, contour })));
+    expect(secteurs.flatMap(({ id, decors }) => decors.flatMap((d) => maisons
+      .filter((m) => m.secteur !== id && dansLeContour(d.pos, m.contour)).map((m) => `${d.id} dans ${m.id}`)))).toEqual([]);
+  });
+
   it('dessert chaque étage de chaque maison, et toutes les pièces de ses bâtiments entre leurs portes ouvertes, leurs meubles et les maisons voisines, relie chaque foyer au toit, et ne pose aucun meuble dans un conduit ni devant une porte qui s’ouvre', () => {
     const ville = lireVille(JSON.parse(readFileSync(`${import.meta.dirname}/${fichier}`, 'utf8')), cat);
     const defauts = ville.secteurs.flatMap(({ id }) => {

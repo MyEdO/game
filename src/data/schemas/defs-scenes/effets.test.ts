@@ -206,7 +206,7 @@ describe('sceneFlowSchema — le MÊME arbre que la grammaire, feuille `do` = `E
   });
 
   it('accepte la feuille MÉCANIQUE `type:"ops"` — l’union `Effect` la contient', () => {
-    expect(sceneFlowSchema.safeParse({ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'heal', amount: 1 }] } }).success).toBe(true);
+    expect(parserSousCatalogue(sceneFlowSchema, { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'heal', amount: 1 }] } }, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('une feuille `do` INCONNUE est refusée, et le refus SITUE la faute', () => {

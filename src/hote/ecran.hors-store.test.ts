@@ -29,6 +29,11 @@ import { estUneCle, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import type { Bouton, Entite } from './elements';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from '../noyau/betesDeFixture.testkit';
+import { runFlow } from '../noyau/combatEffects';
+import { testFlow } from '../noyau/monde/flow';
+import { EMPTY_FLOW } from '../engine/flowCore';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { avanceEtapeCascade } from '../noyau/cascade.testkit';
 import { auContact, combatReduit, heroDuDuel, reluDans } from '../noyau/combatDeTest.testkit';
@@ -38,7 +43,6 @@ import { desDuTest } from '../engine/dice.testkit';
 import { buildSeaPlan } from '../noyau/seaVoyageFlow';
 import type { CampaignVessel } from '../noyau/etat';
 import { resetSceneRegistry } from '../noyau/monde/registreDesScenes';
-import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { AUBERGE, LIVRE_DU_GENERATEUR, TAVERNE } from '../data/schemas/defs/generateurDeTest.testkit';
 import { emptyScene } from '../noyau/monde/scene';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -73,6 +77,7 @@ import { redigerLEntree } from './journal';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../noyau/compagnies';
 import { humanizeRefus } from '../noyau/codex/refus';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -134,7 +139,7 @@ describe('la pastille d’une offre par candidat (`combat.offres`)', () => {
 describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-243)', () => {
   const brouillard = { type: 'puce', libelle: 'Brouillard', valeur: '−2 DR' };
   const vessel = (): CampaignVessel => ({
-    uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+    uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(),
     meteosImposees: [{ label: 'Brouillard', jusqua: 30 * MINUTES_PER_DAY, meteo: { visibilite: { id: 'brouillard' } } }],
   });
   const zones = (etat: Jeu) => zonesDeLEcran(
@@ -221,6 +226,23 @@ describe('la fenêtre de jet nomme les choses du catalogue par leur aperçu (MyE
     expect(jet?.type === 'jet' && jet.apercu).toMatchObject({ nom: jet?.type === 'jet' ? jet.libelle : '', nature: expect.any(String), texte: expect.any(String), pied: expect.stringMatching(/ p\.\d+$/) });
     const precise = jet?.type === 'jet' ? jet.modificateurs.find((m) => m.libelle === 'Précise') : undefined;
     expect(precise?.apercu).toMatchObject({ nom: 'Précise', texte: expect.any(String), pied: expect.stringMatching(/ p\.\d+$/) });
+  });
+});
+
+describe('la puce du Soutien nomme ceux qui aident (LDB 12 l.187-200 ; DSLF 126 l.61)', () => {
+  it('une bête de chasse, par son nom', () => {
+    const CHASSE = 'chasse-de-fixture';
+    const banc = ouvrirLeBanc({ catalogue: catalogueAvec({
+      ...LIVRE_DE_LA_BETE, 'traits.json': TRAITS_DE_DRESSAGE,
+      'activities.json': [{ id: CHASSE, type: 'activities', label: 'Chasse de fixture', icon: 'action/tirer', contexts: ['voyage'], resolver: 'forage', fourrage: 'chasse', tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }], source: { book: 'livre-de-base', page: 1 } }],
+    } as never), etat: { party: [combattantDeTest({ id: 'h1', label: 'Hilda', kind: 'heros' })] } });
+    banc.actions.ajouterLaPossession(beteDressee('h1', 'Rex'));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'survie-en-exterieur' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW), undefined,
+      { heroId: 'h1', activiteDuTest: { id: CHASSE, milieux: [] } });
+    const etat = banc.getState();
+    const ecran = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
+    const jets = [...ecran['fenetre.corps'], ...ecran['groupe.heros'].flatMap((h) => h.elements)].filter((e) => e.type === 'jet');
+    expect(jets.flatMap((j) => j.modificateurs.map((m) => [m.libelle, m.valeur]))).toEqual([[expect.stringMatching(/ \(Rex\)$/), '+10']]);
   });
 });
 

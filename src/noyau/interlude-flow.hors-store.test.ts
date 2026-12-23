@@ -25,6 +25,7 @@ import { setDataset, resetData } from '../data/overrides';
 import { entreeDeDonnee } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
+import { actorStatus, statutTenu } from '../engine/social';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -137,6 +138,17 @@ describe('Interlude — flux start/end', () => {
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'niveauDeCarriere')).toEqual([
       { genre: 'niveauDeCarriere', cible: hero.id, camp: 'groupe', valeur: -1, niveau: 2, raison: 'sansRevenus' },
     ]);
+  });
+
+  it.each([[true, 3], [false, 2]])('Tueur de Niveau 3 sans Revenus, dispense %s → Niveau %i (LSS 50 l.29)', (dispense, niveau) => {
+    banc.recomposer(catalogueDuBanc({ 'interlude-tueur-sans-devoirs': dispense }));
+    const tueur = createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: 'tueur', label: 'T', seed: 3 });
+    tueur.careerLevel = 3;
+    banc.setState({ party: [tueur], interlude: null });
+    banc.getState().ouvrirLInterlude(1);
+    draineCascade(banc.getState);
+    banc.getState().fenetreValider('interlude');
+    expect(banc.getState().party[0].careerLevel).toBe(niveau);
   });
 
   it('Effet d’éditeur interlude : applyEffects ouvre l’interlude', () => {
@@ -252,7 +264,7 @@ describe('Intermède — les gages des semaines de l’interlude réglés à son
     banc.getState().lancerLaScene(testScene());
     banc.getState().recruterLeHeros(engage('chef'));
     drainGroup(banc.getState, banc.setState, fromBrass(toBrass(bourseOf(placeDuHeros(banc.getState(), 'chef')!.heros))));
-    creditBourse(banc.getState, banc.setState, 'chef', fromBrass(toBrass(gagesHebdo(carriereDeLEngagement(engage('m')))) + reste));
+    creditBourse(banc.getState, banc.setState, 'chef', fromBrass(toBrass(gagesHebdo(statutTenu(carriereDeLEngagement(engage('m'))))) + reste));
     banc.getState().recruterLeHeros(engage('m'), undefined, { aGages: true });
     banc.getState().ensemencerLeTirage(11);
     const semaine = semaineCourante(banc.getState());
@@ -265,7 +277,7 @@ describe('Intermède — les gages des semaines de l’interlude réglés à son
   it('le chef a l’argent : la semaine payée à l’ouverture, une fois ; sous la règle `argent-a-gaspiller`, le gaspillage du devis lu avant la validation est celui appliqué', () => {
     reglerLaPartie('argent-a-gaspiller', true);
     const { semaine, gages } = interludeAvecUnHommeDeMain(10_000);
-    const hebdo = toBrass(gagesHebdo(placeDuHeros(banc.getState(), 'm')!.heros));
+    const hebdo = toBrass(gagesHebdo(actorStatus(placeDuHeros(banc.getState(), 'm')!.heros)));
     expect(placeDuHeros(banc.getState(), 'm')?.heros.gages, 'réglé dès l’ouverture jusqu’à la semaine de la reprise').toEqual({ payeeJusqua: semaine + 1 });
     expect(gages(), 'la paie à l’ouverture').toEqual([expect.objectContaining({ cible: 'm', valeur: hebdo })]);
     const devis = devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! });

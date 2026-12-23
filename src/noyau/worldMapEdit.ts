@@ -353,11 +353,12 @@ export function supprimerRoute(map: WorldMap, id: string): WorldMap {
   return sansRoutes(map, new Set([id]));
 }
 
-/** Retire le lieu `id` et, en cascade, ses routes, et le départ de la carte s'il l'est. */
+/** Retire le lieu `id` et, en cascade, ses routes, et le départ de la carte et le chef-lieu d'une région s'il l'est. */
 export function supprimerLieu(map: WorldMap, id: string): WorldMap {
   const routes = new Set(map.routes.filter((r) => r.a.id === id || r.b.id === id).map((r) => r.id));
   const { depart, ...sansDepart } = sansRoutes(map, routes);
-  return { ...sansDepart, ...(depart && depart.id !== id ? { depart } : {}), places: map.places.filter((p) => p.id !== id) };
+  const regions = map.regions?.map(({ chefLieu, ...r }) => (chefLieu && chefLieu.id !== id ? { ...r, chefLieu } : r));
+  return { ...sansDepart, ...(depart && depart.id !== id ? { depart } : {}), ...(regions && { regions }), places: map.places.filter((p) => p.id !== id) };
 }
 
 /** Un élément de la collection `C` du décor. */

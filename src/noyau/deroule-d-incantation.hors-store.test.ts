@@ -78,6 +78,10 @@ const CAT = catalogueDeTest({
   'localisation.json': LOCALISATION_DU_COMBAT,
   'etats.json': [...ETATS_DU_COMBAT, { id: 'a-terre', type: 'etats', label: 'À terre', marqueCouleur: '#6a6a90', source: SOURCE }],
   'stakes.json': [enjeu('colere-des-dieux', 'combat'), enjeu('incantation-imparfaite-table', 'combat'), enjeu('focalisation-test', 'flux')],
+  'miscast.json': (['mineure', 'majeure', 'colere'] as const).map((gravite) => ({
+    id: `miscast-${gravite}`, type: 'miscast', label: gravite, gravite, die: { n: 1, sides: 100 }, source: SOURCE,
+    entries: [{ id: `${gravite}-de-test`, label: gravite, min: 1, max: null }],
+  })),
   'talents.json': [
     talent(LANCEUR, { castingKind: 'arcane' }),
     talent(DICTION, { castNoMiscastOnDouble: true }),

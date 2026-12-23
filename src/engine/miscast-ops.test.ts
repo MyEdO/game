@@ -79,12 +79,12 @@ describe('castPenalty — pénalités/blocages temporisés', () => {
     applyOps(c, [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, days: 7 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Pensez à vos actes', now: 0 });
     expect(prayerMaxZeroDR(c, cat)).toBe(true);
     const prayer = { label: 'Bénédiction de Guérison', ecole: 'Béni', family: 'beni' as const, cn: null, desc: 'soin' };
-    const res = evaluateCasting(c, prayer, { roll: 5, target: 55, success: verdictFixe(true), sl: drFixe(5), isDouble: false }, undefined, undefined, undefined, cat);
+    const res = evaluateCasting(c, prayer, { roll: 5, target: 55, success: verdictFixe(true), sl: drFixe(5), isDouble: false }, undefined, {}, undefined, cat);
     expect(res.cast).toBe(true);
     expect(res.sl).toBe(0); // plafonné
     // Un SORT (Langue) n'est pas plafonné.
     const sort = { label: 'X', ecole: 'Magie mineure', cn: 0, desc: 'x' };
-    expect(evaluateCasting(c, sort, { roll: 5, target: 50, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, undefined, undefined, undefined, cat).sl).toBe(4);
+    expect(evaluateCasting(c, sort, { roll: 5, target: 50, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, undefined, {}, undefined, cat).sl).toBe(4);
   });
 });
 
@@ -316,7 +316,7 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
   function palier(seed: number) {
     const c = hero();
     const log = applyOps(c, opsDuPalier(), { catalogue: cat, auteurId: null,
-      idNeuf: idsDeTest, rng: makeRNG(seed), label: 'Purifier la chair', source: { kind: 'colereDesDieux', id: 'colere-purifier-la-chair' },
+      idNeuf: idsDeTest, rng: makeRNG(seed), label: 'Purifier la chair', source: { kind: 'imparfaite', id: 'colere-purifier-la-chair' },
     });
     const porteur = (c.activeEffects ?? []).find((e) => e.passive?.some((o) => o.op === 'condition' && o.id.id === 'inconscient'))!;
     const n = porteur.duration.scale === 'rounds' ? porteur.duration.left : 0;
@@ -328,9 +328,9 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
     expect(n).toBeGreaterThanOrEqual(1);
     expect(n).toBeLessThanOrEqual(10);
     expect(porteur.label, 'ce que le joueur lit dans ses effets actifs').toBe('Purifier la chair');
-    expect(faitsDe(log)).toEqual([expect.objectContaining({ genre: 'etat', id: 'inconscient', valeur: 1, porte: { src: { category: 'colereDesDieux', id: 'colere-purifier-la-chair' } }, duree: { rounds: n } })]);
+    expect(faitsDe(log)).toEqual([expect.objectContaining({ genre: 'etat', id: 'inconscient', valeur: 1, porte: { src: { category: 'imparfaiteRows', id: 'colere-purifier-la-chair' } }, duree: { rounds: n } })]);
     expect(c.conditions.find((x) => x.id === 'inconscient')?.value).toBe(1);
-    expect(c.conditions.find((x) => x.id === 'inconscient')?.derivedFrom?.src).toEqual({ category: 'colereDesDieux', id: 'colere-purifier-la-chair' });
+    expect(c.conditions.find((x) => x.id === 'inconscient')?.derivedFrom?.src).toEqual({ category: 'imparfaiteRows', id: 'colere-purifier-la-chair' });
   });
 
   it('au bout des Rounds tirés, l’État part avec son porteur', () => {
@@ -384,13 +384,13 @@ describe('castPenalty.days — durée en jours FORMULAIRE (`GameOp[\'castPenalty
 });
 
 describe('enjeu du Test imbriqué d’une rangée tirée (#1667)', () => {
-  it('sous le jeu VDM, l’enjeu vise la catégorie que déclare la table tirée', () => {
+  it('sous le jeu VDM, l’enjeu vise la rangée tirée', () => {
     setRule('magie-vdm-incantation', true);
     try {
       const r = tirerAuDe('mineure', 53, catalogueDuProcessus());
       expect(r.tirage.rangee.id).toBe('mineure-vdm-visions-impies');
       const test = r.testFlow as Extract<Flow, { kind: 'test' }>;
-      expect(test.test.stake).toMatchObject({ key: { entryId: 'mineure-vdm-visions-impies', entryCategory: 'imparfaiteMineureVdm' } });
+      expect(test.test.stake).toMatchObject({ key: { entryId: 'mineure-vdm-visions-impies', entryCategory: 'imparfaiteRows' } });
     } finally {
       resetRule('magie-vdm-incantation');
     }

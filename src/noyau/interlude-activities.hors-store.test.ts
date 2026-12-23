@@ -170,7 +170,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const generic = evaluateTest(pa.roll!, cibleDuTest(effTarget));
     expect(generic.sl).toBeLessThan(0);
     // Le DR du Round est celui du Test, ses modificateurs propres compris (`withCastTestDRMods`). LDB 46 l.150
-    expect(pa.sl).toBe(withCastTestDRMods(hero(), 'focalisation', generic, { spell: findSpellById('graver-une-pierre-d-ogham')! }).sl);
+    expect(pa.sl).toBe(withCastTestDRMods(hero(), 'focalisation', generic, { spell: findSpellById('graver-une-pierre-d-ogham')!, env: {} }).sl);
     // Round partiel : force 10 DR (déterminisme du cumul testé côté moteur, comme l'Artisanat ci-dessus).
     // ⚠ 10 puis 20 DR forcés ci-dessous EXERCENT le cumul (`extendedTestStep`) — ce ne sont PAS des DR
     // représentatifs d'un Round réel (`resolveFocus` mesure ~1,39 DR de moyenne) : cette trajectoire de

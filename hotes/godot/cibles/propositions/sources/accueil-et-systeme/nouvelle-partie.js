@@ -13,8 +13,12 @@
   };
   /* l'échelle de la toile dans la vue et son décalage, pour poser un voyageur sous l'abscisse de la vue qui le nomme */
   const ECHELLE = Math.max(W / 1707, H / 780), DECALAGE = (W - 1707 * ECHELLE) / 2;
-  /* `debout` : les voyageurs, chacun [abscisse dans la vue, id, visé] */
-  const peindreLaSalleCommune = (debout) => {
+  /* les recrues que montre le kit, chacune debout sous son étiquette : [abscisse dans la vue, son buste, visée] */
+  const recruesDebout = (zones) => [...document.querySelectorAll('.salle-des-recrues .recrue')].map((r) => {
+    const { left } = r.getBoundingClientRect(), tete = r.querySelector('[data-recrue]');
+    return [left * W / document.documentElement.clientWidth, zones[tete.dataset.recrue.startsWith('roster/') ? 'groupe.roster' : 'groupe.pretires'].find((e) => e.id === tete.dataset.recrue).page.elements[0].combattant, tete.ariaPressed === 'true'];
+  });
+  const peindreLaSalleCommune = ({ zones }) => {
     const S = toile(), W = 1707;
     radial('mur', [[0, '#c98a4a'], [.3, '#8f5a2e'], [.65, '#4f301a'], [1, '#22140b']], { cx: .5, cy: .52, r: .62 });
     grad('sol', [[0, '#3a2414'], [1, '#0e0805']]);
@@ -81,7 +85,7 @@
     // les voyageurs, debout dans la salle ; le visé dans un halo
     {
       const g = el(S, 'g');
-      for (const [x, id, vise] of debout) {
+      for (const [x, id, vise] of recruesDebout(zones)) {
         const cx = (x - DECALAGE) / ECHELLE, v = SILHOUETTES[id];
         if (vise) { el(g, 'ellipse', { cx, cy: 470, rx: 58, ry: 12, fill: 'url(#halo)' }); el(g, 'ellipse', { cx, cy: 420, rx: 64, ry: 74, fill: 'url(#halo)', opacity: .7 }); }
         el(g, 'ellipse', { cx, cy: 472, rx: 34, ry: 6, fill: '#000', opacity: .45 });

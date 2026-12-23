@@ -139,9 +139,9 @@
       "src/engine/structureCritical.ts",
       "src/noyau/monde/siegeEmplacement.ts"
     ],
-    "etat": "partiel",
-    "ticket": "#7566 (aucun lieu de campagne ne joue encore d'assaut)",
-    "notes": "ADE II 08 l.249-300 ; `structures.json` posées sur les arêtes d'une scène (`docs/map-authoring.md`, `siege-enceinte.ts`), `EncounterDef.siege` pour l'IA (`docs/campagne-authoring.md` § 8)."
+    "etat": "complet",
+    "ticket": null,
+    "notes": "ADE II 08 l.249-300 ; `structures.json` posées sur les arêtes d'une scène (`docs/map-authoring.md`, `siege-enceinte.ts`), `EncounterDef.siege` pour l'IA, `MapPlace.assaut` pour un lieu de campagne (`docs/campagne-authoring.md` § 8)."
   },
   {
     "id": "interlude",

@@ -11,8 +11,10 @@ de campagne et le Compendium, des écrans sans image d'intention ni cible écrit
 Les deux éditeurs s'écrivent en zones de l'éditeur (`ZonesDeLEditeur`, `src/hote/editeur.ts`), que le kit monte
 (`GABARITS.edition`, `hotes/kit/gabarits.ts`) comme l'éditeur web : Clément a adopté ce rendu le 2026-12-14
 (https://github.com/MyEdO/game/issues/6789#issuecomment-7692374121) ; `maquettes/editeur.ts` porte le cadre commun aux
-deux documents. L'esquisse de la scène vit dans `sources/outils/editeur.js`, les pièces de l'atelier du
-Compendium dans `sources/outils/outils.css`. La coop s'écrit en zones du salon (`ZonesDuSalon`, `src/hote/salon.ts`), que
+deux documents. L'esquisse de la scène vit dans `sources/outils/editeur.js`. Le Compendium s'écrit en zones de l'hôte
+(`ZonesDuCompendium`, `src/hote/compendium.ts`), que le kit monte, son atelier compris (`GABARITS.compendium`,
+`hotes/kit/compendium.ts`) ; `sources/outils/outils.css` ne place que l'aperçu montré ouvert, et la liste n'écrit qu'un
+extrait de ses 187 Talents (`extrait`). La coop s'écrit en zones du salon (`ZonesDuSalon`, `src/hote/salon.ts`), que
 le kit monte (`GABARITS.salon`, `hotes/kit/salon.ts`).
 Premières maquettes de la coop et du Compendium : chaque « choix à valider » attend l'utilisateur.
 
@@ -109,10 +111,9 @@ L'éditeur prend celles du kit (`barreDEdition`, `voletsDEdition`, `inspecteurDE
   en onglets comptés, une colonne qui défile, la note de rang (N1 à N4) et de livre hors du LDB ; l'aperçu du renvoi
   survolé ; « Modifier » et « Nouvelle entrée » absents de la consultation, au pied de la fiche en mode Atelier
   seulement ; la recherche au centre de la barre, curseur dedans à l'ouverture.
-- Besoins du noyau que la disposition suppose (`src/noyau/codex/`) : la recherche sur tout le Compendium (elle porte sur
-  la catégorie ouverte, `filterItems(cat.items…)`, `search.ts`) ; un geste de retour après `suivre` (et suivant), absent
-  de `GesteDuCompendium` (`session.ts:101-119`) ; l'épingle pour comparer (la fiche épinglée sur la moitié gauche du
-  rect de la fiche).
+- Besoin du noyau que la disposition suppose (`src/noyau/codex/`) : l'épingle pour comparer (la fiche épinglée sur la
+  moitié gauche du rect de la fiche), dont le kit dessine le bouton dès que l'hôte l'offre (`epingler`,
+  `compendium.gestes`).
 
 ## compendium-index
 - État `index` : l'Index posé par-dessus la liste et la fiche, sur leur rect commun (`index-du-compendium`, surcouche) :
@@ -138,8 +139,8 @@ L'éditeur prend celles du kit (`barreDEdition`, `voletsDEdition`, `inspecteurDE
   « Nom », « Identifiant », « Description » (le Markdown de la donnée, verbatim) sur la hauteur qui reste, livre et
   page ; « Champs que l'entrée ne porte pas » : une puce par champ facultatif absent (`ecran.formulaire.valeur.ajouter`).
 - À droite, les renvois sous « Désignent cette entrée : « Supprimer » est fermé », en liens.
-- Gestes de l'atelier (`GesteDuCompendium`, `src/noyau/codex/session.ts:94-111` ; `atelierDe`,
-  `src/hote/compendium.ts:162-181`) : `valeur { chemin, valeur }` par champ, `identifier { id }`, `enregistrer`
+- Gestes de l'atelier (`GesteDuCompendium`, `src/noyau/codex/session.ts` ; `atelierDuCompendium`,
+  `src/hote/compendium.ts`) : `valeur { chemin, valeur }` par champ, `identifier { id }`, `enregistrer`
   (plaque pleine, à gauche), `abandonner`, `supprimer`. « Supprimer » est fermée, sa raison au survol
   (`ecran.compendium.refus.designee`, `fr.ts:945`).
 - À valider : les désignations en liens dans la colonne des renvois, la raison au survol de « Supprimer » qui les

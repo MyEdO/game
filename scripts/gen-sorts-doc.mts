@@ -10,8 +10,7 @@
  *   npx tsx scripts/gen-sorts-doc.mts
  */
 import { spells } from '../src/data';
-import { spellSupportOf } from '../src/engine/spellspec';
-import { spellEffectOps } from '../src/engine/flowCore';
+import { opsDuSort, spellSupportOf } from '../src/engine/spellspec';
 import { lancerDepuisCLI } from './docs/lib/ecriture-derives.mjs';
 import { parLibelle } from './guards/lib/lister.mjs';
 
@@ -27,7 +26,7 @@ function rendu() {
     '> 🟡 = partiel (volet non modélisé journalisé verbatim) · 📜 = rien de mécanique',
     '> (effet journalisé verbatim).',
     '',
-    '**Périmètre mesuré / angles morts** — la classification (État/Reste) lit `s.effects` (le `Flow` authoré) via ' +
+    '**Périmètre mesuré / angles morts** — la classification (État/Reste) lit `s.effects` (le `Flow` authoré) et les effets de ses options de Surincantation via ' +
     '`spellOps(s.effects, on)`, appelé seulement pour `on: \'target\'` et `on: \'caster\'`. `EffectOp.on` admet aussi ' +
     '`\'party\'` et `\'hero\'` (`src/engine/flowCore.ts`) : un effet authoré sur ces deux cibles est invisible ici — ni ' +
     'compté dans État, ni listé dans « Reste à mécaniser ». Mesuré sur `src/data/spells.json` : 0 occurrence ' +
@@ -57,7 +56,7 @@ function rendu() {
     lines.push('| Sort | État | Reste à mécaniser (journalisé en jeu) |');
     lines.push('|---|---|---|');
     for (const s of [...list].sort((a, b) => parLibelle(a.label, b.label))) {
-      const ops = spellEffectOps(s.effects);
+      const ops = opsDuSort(s);
       const support = spellSupportOf(s);
       totals[support]++;
       const reste = ops

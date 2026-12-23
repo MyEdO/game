@@ -92,6 +92,7 @@ import {
   difficultyOf,
   activeCombatant,
   castTargetBlock,
+  effectiveSpellOf,
   armerLaSuite,
   declarerLaCharge,
   emettreLApproche,
@@ -316,7 +317,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   // 2ᵉ écriture ferait diverger ce que le survol montre de ce que le geste fait.
   const horsAtteinte = castTargetBlock(get, active, spell, target);
   if (horsAtteinte) return horsAtteinte.reason === 'cible-invalide' ? { kind: 'none' } : { kind: 'invalid', reason: horsAtteinte.reason };
-  const pv = previewCast(s, { missile: toucheParLIncantation(spell) }, active, target, spell, false, cat);
+  const pv = previewCast(s, { missile: toucheParLIncantation(spell) }, active, target, spell, null, cat);
   const dmg = missile ? missileDamage(spell) : null;
   return {
     kind: 'ok',
@@ -554,7 +555,7 @@ function overcastAffordance(get: Get, _active: Combatant, target: Combatant): Ho
   const pool = acteursEnJeu(s);
   const caster = actorIn(s, pc.casterId);
   const cat = catalogueDu(s);
-  const spell = entreeDe('spells', pc.spellId, cat);
+  const spell = effectiveSpellOf(pc, caster, cat);
   if (!caster || !spell || !overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), cat).some((c) => c.id === target.id)) return { kind: 'none' };
   return { kind: 'ok', line: 'dashed', title: spell.label, skill: testSkillLabel(incantationArcane(), cat), base: 0, mod: 0, dmg: null };
 }
@@ -884,7 +885,7 @@ const OVERCAST_MODE = {
     const pool = acteursEnJeu(s);
     const caster = pc && actorIn(s, pc.casterId);
     const cat = catalogueDu(s);
-    const spell = pc && entreeDe('spells', pc.spellId, cat);
+    const spell = pc && effectiveSpellOf(pc, caster ?? undefined, cat);
     if (!pc || !caster || !spell) return [];
     return overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), cat);
   },

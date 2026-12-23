@@ -492,6 +492,18 @@
     }
   },
   {
+    "id": "feu-dragon",
+    "type": "weaponGroups",
+    "label": "Feu-dragon",
+    "icon": "objet/munition",
+    "kind": "ammo",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 93,
+      "note": "DPG 25 l.41"
+    }
+  },
+  {
     "id": "cuir-souple",
     "type": "weaponGroups",
     "label": "Cuir souple",

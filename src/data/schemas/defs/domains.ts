@@ -7,7 +7,7 @@ import {
   couleurHexSchema,
   enumNomme,
   sourceRefSchema,
-  environnementSchema,
+  environnementDeSceneSchema,
 } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { effetDeclencheHorsSourcesSchema, executeesDe, flowTestSchema } from '../grammaire/mecanique';
@@ -93,7 +93,7 @@ const doc = document(
       bonus: { label: 'bonus' },
     }).optional(),
 
-    environmentBonus: nommerChamps(z.strictObject({ environments: z.array(environnementSchema).min(1), mod: z.number() }), { environments: { label: 'environnements' }, mod: { label: 'modificateur' } }).optional(),
+    environmentBonus: nommerChamps(z.strictObject({ environments: z.array(environnementDeSceneSchema).min(1), mod: z.number() }), { environments: { label: 'environnements' }, mod: { label: 'modificateur' } }).optional(),
     /** LDB 49. */
     sorcery: z.boolean().optional(),
     /** MDG 02 l.178-186. */

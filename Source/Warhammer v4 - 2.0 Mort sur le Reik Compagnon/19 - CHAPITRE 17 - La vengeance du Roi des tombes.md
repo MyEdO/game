@@ -227,10 +227,10 @@ Les Personnages seront certainement frustrés par la situation, mais encore une 
 
 À la fin de cette aventure, le MJ peut attribuer des Points d'Expérience aux joueurs, ainsi que des Points bonus en fonction de la qualité de leur interprétation et de la pertinence de leurs idées.
 
-- 0 25 points pour chaque Personnage ayant réussi à couper court au spectacle de magie sur les quais.
-- 0 15 points pour chaque Personnage ayant aidé à détruire chacune des trois charognards.
-- 0 10 points chacun pour avoir discuté avec le père Marcus et pour avoir parlé de l'Hérésie sigmarite.
-- 0 10 points chacun pour avoir aidé à porter le corps jusqu'au temple.
+- 25 points pour chaque Personnage ayant réussi à couper court au spectacle de magie sur les quais.
+- 15 points pour chaque Personnage ayant aidé à détruire chacune des trois charognards.
+- 10 points chacun pour avoir discuté avec le père Marcus et pour avoir parlé de l'Hérésie sigmarite.
+- 10 points chacun pour avoir aidé à porter le corps jusqu'au temple.
 
 <span id="page-120-0" data-folio="121"></span>
 | A                                                              | Commissaire de bord Eberhardt Kleingeld 108      |  |
@@ -646,10 +646,10 @@ Sigrid s'est installée à Wittgendorf, et aurait été heureuse d'y finir sa vi
 
 Commencez avec 1d10 pistoles d'argent en plus par secret choisi.
 
-- 0 Sigrid n'était pas une initiée de Rhya, mais de Slaanesh ! Bien qu'elle ait renoncé à ce chemin avant d'y perdre son âme, il lui arrive encore d'entendre le Prince du plaisir lui murmurer à l'oreille pour troubler ses rêves. Sigrid gagne le Talent Savoir-vivre (Cultistes de Slaanesh).
-- 0 Les suspicions de Sigrid envers les nobles de l'Empire se sont transformées en une terrible paranoïa : elle est persuadée qu'ils sont tous aussi corrompus que les Wittgenstein, et qu'ils le cachent simplement mieux. Sigrid gagne le Trait Psychologique Animosité (Noblesse).
-- 0 Ce que Sigrid a vécu au Château revient la hanter presque toutes les nuits, et elle est maintenant terrifiée à l'idée de retourner dans un tel endroit. Elle gagne le Trait Psychologique Effrayé (Châteaux). Les châteaux et autres bâtiments fortifiés présentent le Trait Peur (0) à Sigrid.
-- 0 La mère de Sigrid était une fermière de la région. Mais son père, lui, n'était autre que Ludwig von Wittgenstein. Leur liaison date d'avant sa transformation, plus de 10 ans auparavant. Au village, les circonstances de sa naissance ont été tenues secrètes, et Sigrid elle-même n'a appris la vérité qu'à l'âge adulte. Ludwig, toujours attentionné, savait que cela n'apporterait que des ennuis à l'enfant.
+- Sigrid n'était pas une initiée de Rhya, mais de Slaanesh ! Bien qu'elle ait renoncé à ce chemin avant d'y perdre son âme, il lui arrive encore d'entendre le Prince du plaisir lui murmurer à l'oreille pour troubler ses rêves. Sigrid gagne le Talent Savoir-vivre (Cultistes de Slaanesh).
+- Les suspicions de Sigrid envers les nobles de l'Empire se sont transformées en une terrible paranoïa : elle est persuadée qu'ils sont tous aussi corrompus que les Wittgenstein, et qu'ils le cachent simplement mieux. Sigrid gagne le Trait Psychologique Animosité (Noblesse).
+- Ce que Sigrid a vécu au Château revient la hanter presque toutes les nuits, et elle est maintenant terrifiée à l'idée de retourner dans un tel endroit. Elle gagne le Trait Psychologique Effrayé (Châteaux). Les châteaux et autres bâtiments fortifiés présentent le Trait Peur (0) à Sigrid.
+- La mère de Sigrid était une fermière de la région. Mais son père, lui, n'était autre que Ludwig von Wittgenstein. Leur liaison date d'avant sa transformation, plus de 10 ans auparavant. Au village, les circonstances de sa naissance ont été tenues secrètes, et Sigrid elle-même n'a appris la vérité qu'à l'âge adulte. Ludwig, toujours attentionné, savait que cela n'apporterait que des ennuis à l'enfant.
 
 #### CORRUPTION ET MUTATION
 

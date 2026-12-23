@@ -339,7 +339,7 @@ describe('le combat de « La salle et le réduit » joué par `jouerLeCombat`, �
       { issue: 'victoire', pas: 17, vidages: [1, 71, 1] },
       { issue: 'victoire', pas: 20, vidages: [1, 83, 1] },
       { issue: 'victoire', pas: 14, vidages: [1, 56, 1] },
-      { issue: 'victoire', pas: 7, vidages: [1, 25, 1] },
+      { issue: 'victoire', pas: 8, vidages: [1, 27, 1] },
       { issue: 'victoire', pas: 26, vidages: [1, 105, 1] },
     ]);
   });

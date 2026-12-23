@@ -213,6 +213,8 @@ Le Statut est indiqué **à côté du nom de chaque Niveau de Carrière** (ex. �
 2. Talent qui modifie le Statut.
 3. Décision du MJ liée aux événements de jeu.
 
+**Statut devant un seul public** : un Statut peut ne valoir que devant certains interlocuteurs. Le Nain Longue-barbe compte Or 1 devant les autres Nains s'il est de l'Échelon Bronze ou Argent, un Standing de plus s'il est de l'Échelon Or ; ce Statut modifie ses Tests sociaux, jamais ses revenus (DPG 19 l.101).
+
 ### Conserver son Statut
 
 - Agir en adéquation avec son rôle social est requis pour bénéficier du Statut (LDB 08 l.87-89).
@@ -231,6 +233,7 @@ Le Statut est indiqué **à côté du nom de chaque Niveau de Carrière** (ex. �
 |---|---|
 | **Charme** | Échelon supérieur → +10 ; Échelon inférieur → -10 (LDB 08 l.53-58). |
 | **Intimidation** | Statut supérieur → +10 (LDB 08 l.73). |
+| **Mendicité** (option) | Auprès de l'Échelon juste au-dessus → +10 au lieu de -10 (LDB 08 l.63). |
 | **Ragot** | Échelons différents → -10 (LDB 08 l.76-77). |
 | **Commandement** | 1 Échelon au-dessus → +10 ; 2 Échelons au-dessus → +20 (LDB 08 l.81-83). |
 | **Divertissement** | Le Statut n'influe pas directement (LDB 08 l.65-69). |
@@ -243,7 +246,13 @@ Le Statut est indiqué **à côté du nom de chaque Niveau de Carrière** (ex. �
 | 3-8 | Réactions classiques : suit les règles normales. |
 | 9-10 | Opinions extrêmes : modifier les Tests liés au Statut de ±10. |
 
-**Sources RAW** : `LDB 08 l.5-103`
+Implémenté en donnée : chaque effet est une rangée de la règle `statut` de `regles.json`, avec ses Compétences et sa Condition ; pour une Compétence, la première rangée vraie compte. L'interlocuteur est celui que le Test déclare (`vsStatus`). Face à des opinions extrêmes, le Charme s'inverse (LDB 08 l.59) et les autres Compétences gagnent ou perdent 10 selon l'avis de l'interlocuteur (LDB 08 l.46).
+
+**Preuve d’implémentation :** LDB 08 l.57
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecarriereseffets-du-statut)
+
+**Sources RAW** : `LDB 08 l.5-103`, `DPG 19 l.101`
 
 ---
 

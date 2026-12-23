@@ -3,7 +3,8 @@
  * `scripts/gen-espaces.mts`), keyé par CLÉ D'ESPACE (`grammaire/cle-d-espace.ts`).
  *
  * La construction d'un schéma ne lit aucun catalogue (`grammaire/ref.ts`, doc d'`idDe`) : ce qui
- * s'y attrapait s'attrape ici — chaque espace DÉSIGNÉ (`idDe`, `lire.catalogue(…).porteLeMarqueur`) a sa cible, chaque
+ * s'y attrapait s'attrape ici — chaque espace DÉSIGNÉ (`idDe`, `lire.catalogue(…).porteLeMarqueur`) a sa cible, ou reste
+ * vide sous une valeur que son discriminant admet, chaque
  * document `entite`/`record` a son espace de racine, chaque source de spécialisations ses espaces, chaque
  * référence LOCALE l'objet qui ouvre sa portée.
  */
@@ -26,7 +27,7 @@ import { SCHEMA_DEFS_SCENES } from './_registry-scenes.generated';
 import '../index';
 import { dansLaSousListe, espacesDesignes, idDe, mesureDuParse, porteeDeLaFeuille, refOuSpec, TYPES } from './grammaire/ref';
 import { collectionsDuDocument, listeCle, porteesOuvertes } from './grammaire/collection-cle';
-import { descendre } from './grammaire/descente';
+import { descendre, noeudsAuChemin } from './grammaire/descente';
 import {
   HORS_DE_LA_GRAPHIE,
   baseDe,
@@ -81,12 +82,18 @@ describe('INDEX DES IDS — chaque cible a son espace', () => {
     expect([...new Set(fautes)]).toEqual([]);
   });
 
-  it('chaque espace DÉSIGNÉ par une feuille `idDe` ou un `lire.catalogue(…).porteLeMarqueur` construit est une clé de l’index', () => {
+  it('chaque espace DÉSIGNÉ par une feuille `idDe` ou un `lire.catalogue(…).porteLeMarqueur` construit est une clé de l’index, ou l’espace vide d’une valeur que son discriminant admet', () => {
     const designes = espacesDesignes(lecteurDe(catalogueDuProcessus()));
     expect(designes.length, 'aucune désignation construite : la preuve serait vacante').toBeGreaterThan(20);
     expect(designes).toContain('materials.json?domain=roof');
     expect(designes).toContain('trappings.json?service');
-    expect(designes.filter((c) => !(c in IDS_PAR_ESPACE))).toEqual([]);
+    const vide = (cle: string): boolean => {
+      const { fichier, niche, filtre } = lireCleDEspace(cle);
+      const document = SCHEMA_DEFS.find((d) => d.file === fichier)?.schema;
+      if (niche !== undefined || filtre?.vaut === undefined || !document) return false;
+      return noeudsAuChemin(document, undefined, [0, filtre.champ]).some((n) => n instanceof z.ZodEnum && n.options.includes(filtre.vaut!));
+    };
+    expect(designes.filter((c) => !(c in IDS_PAR_ESPACE) && !vide(c))).toEqual([]);
   });
 
   it('chaque référence LOCALE (`ref(portee)`) des documents est sous un objet qui OUVRE sa portée (`ouvrirPortees`)', () => {

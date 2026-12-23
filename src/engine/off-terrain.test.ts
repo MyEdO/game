@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { offTerrainMoveCap, offTerrainTestDR, requiredTerrains } from './ops';
+import { offTerrainMoveCap, offTerrainTestDR, offTerrainTestDRLines, requiredTerrains } from './ops';
+import { castTestTalentDR } from './magic';
+import { refLabel } from '../data/index';
 import { effectiveMovement } from './encumbrance';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -25,6 +27,9 @@ describe('offTerrainMod — Créature marine (MDG 16 l.17) / Aquatique (MSRC 15 
     const c = seaCreature('creature-marine', true);
     expect(offTerrainMoveCap(c)).toBe(1);
     expect(offTerrainTestDR(c)).toBe(-2);
+    const trait = { category: 'traits', id: 'creature-marine' };
+    expect(offTerrainTestDRLines(c)).toEqual([{ label: refLabel('traits', trait), dr: -2, famille: 'circonstance', ref: trait }]);
+    expect(castTestTalentDR(c, { id: 'langue', spec: 'magick' })).toEqual(offTerrainTestDRLines(c));
     expect(effectiveMovement(c)).toBe(1);
   });
 

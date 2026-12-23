@@ -34,6 +34,7 @@ import { ficheDObjetPorte, retirerLesUnites, unitesDeLObjet } from '../engine/it
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { executerFlow, type ArretDeFlow, type Flow as FlowDuMoteur } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
+import type { IssueDeTest } from '../engine/issueDeTest';
 import { doseDe, drinkerCtx, sourceDeLUsage, type EtatDeConsommation } from './verdictDeConsommation';
 import type { PreparationId } from '../data/schemas/grammaire/valeurs';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -60,9 +61,9 @@ import { actorIn } from './monde/combatants';
  *  `test` gaté (`exceptGroups` du Bonnet de fou…) puis ouvert RESTREINT à lui (`actorId`), `choix` ouvert à lui.
  *  Les branches d'une décision ouverte sont reprises par `runFlow` : leurs
  *  feuilles BAKÉES (`on:'hero'` + untilTime) y retombent sur le handler `ops` (applyLeafOps). */
-function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: Flow, label: string, source?: EffectSource, sl?: number): void {
+function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: Flow, label: string, source?: EffectSource, issue?: IssueDeTest): void {
   const fini: ArretDeFlow<void> = { arret: undefined };
-  const duTest = sl === undefined ? {} : { sl };
+  const duTest = issue === undefined ? {} : { issue };
   let hero = buveur;
   executerFlow<Effect, void>(flow, {
     conditions: () => ({ ...drinkerCtx(get(), hero), ...duTest }),
@@ -99,8 +100,8 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
       const ft = { ...withDerivedStake(node.test, source), noSupport: true };
       // Modale RESTREINTE au buveur. Elle tient la main : le reste de la pile est sa suite ; impossible (mort) ou
       // résolue aussitôt → continuation directe.
-      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id }), after, label, sl)) {
-        jouerFlowEntier(runFlow(get, set, after, label, sl));
+      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id }), after, label, undefined, issue)) {
+        jouerFlowEntier(runFlow(get, set, after, label, undefined, issue));
       }
       return fini;
     },
@@ -108,8 +109,8 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
       const after = reste();
       const porteur = { heroId: hero.id };
       let ouverte = false;
-      if (!ouvrirEtConfier(get, set, () => { ouverte = ouvrirLeChoixDuFlow(get, set, node, label, undefined, porteur); }, after, label, undefined, porteur)) {
-        jouerFlowEntier(runFlow(get, set, ouverte || !node.non ? after : { kind: 'sequence', etapes: [node.non, after] }, label, undefined, porteur));
+      if (!ouvrirEtConfier(get, set, () => { ouverte = ouvrirLeChoixDuFlow(get, set, node, label, porteur, issue); }, after, label, porteur, issue)) {
+        jouerFlowEntier(runFlow(get, set, ouverte || !node.non ? after : { kind: 'sequence', etapes: [node.non, after] }, label, porteur, issue));
       }
       return fini;
     },
@@ -143,22 +144,22 @@ export function payerLUsage(s: EtatDeConsommation, hero: Combatant, item: ItemIn
  *  contexte) ; sous l'issue `soin` du Test de soin qui l'ouvre (`testDeSoinDe`), sa seule branche, au DR de ce Test. */
 export function runConsumable(
   get: Get, set: SetFn, hero: Combatant, item: ItemInstance,
-  { preparation, soin, flow: impose }: { preparation?: PreparationId; soin?: { success: boolean; sl: number }; flow?: FlowDuMoteur } = {},
+  { preparation, soin, flow: impose }: { preparation?: PreparationId; soin?: IssueDeTest; flow?: FlowDuMoteur } = {},
 ): void {
   const usage = impose ?? flowDUsage(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, preparation);
   const test = soin && usage && testDeSoinDe(usage);
-  const flow = test ? (soin.success ? test.reussite : test.echec) : usage;
+  const flow = test ? (soin.reussi ? test.reussite : test.echec) : usage;
   if (!flow) return;
   const now = get().gameTime;
   const fiche = ficheDObjetPorte(item, objetDuNarratif(get().campaignNarratif, get().catalogue));
   const untilTime = consumableUntilTime(usageDe(fiche, preparation) ?? item, now, hero, battleRng(), get().catalogue);
-  jouerSurSonPorteur(get, set, hero, flow, { untilTime, label: item.label, source: sourceDeLUsage(item, preparation), ...(soin ? { sl: soin.sl } : {}) });
+  jouerSurSonPorteur(get, set, hero, flow, { untilTime, label: item.label, source: sourceDeLUsage(item, preparation), ...(soin ? { issue: soin } : {}) });
 }
 
 /** Joue sur `hero`, en combat comme hors combat, le Flow `flow` du produit `source` qu'il porte ou a bu, nommé `label` : ce
  *  qu'il pose tient jusqu'à `untilTime`. */
 function jouerSurSonPorteur(
-  get: Get, set: SetFn, hero: Combatant, flow: FlowDuMoteur, { untilTime, label, source, sl }: { untilTime: number | undefined; label: string; source: EffectSource | undefined; sl?: number },
+  get: Get, set: SetFn, hero: Combatant, flow: FlowDuMoteur, { untilTime, label, source, issue }: { untilTime: number | undefined; label: string; source: EffectSource | undefined; issue?: IssueDeTest },
 ): void {
   // PROVENANCE du produit, bakée sur chaque feuille : ce qu'il pose, et le poison dont il enduit la lame
   // (`augmentWeapon`), gardent SON identité (`stampSource`, engine/ops). #1262 V2 L6d ; #2967
@@ -166,10 +167,10 @@ function jouerSurSonPorteur(
   if (get().battle?.combatants.some((c) => c.id === hero.id)) {
     runCombatFlow({
       get, set, target: hero, caster: hero, label, groupe: drinkerCtx(get(), hero).party,
-      opsCtx: { now: get().gameTime, round: get().battle!.round, ...(untilTime != null ? { defaultUntilTime: untilTime } : {}), label, ...(source ? { source } : {}), ...(sl !== undefined ? { sl } : {}) },
+      opsCtx: { now: get().gameTime, round: get().battle!.round, ...(untilTime != null ? { defaultUntilTime: untilTime } : {}), label, ...(source ? { source } : {}), ...(issue ? { issue } : {}) },
     }, baked);
   } else {
-    runSceneConsumableFlow(get, set, hero, baked, label, source, sl);
+    runSceneConsumableFlow(get, set, hero, baked, label, source, issue);
   }
 }
 

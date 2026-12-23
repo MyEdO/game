@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { Environnement } from '../data/schemas/grammaire/valeurs';
+import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs';
 import { setCadence } from '../engine/cadence';
 import { applyCriticalToTarget, applySurprise, attackEnv, constaterLesMisesHorsDeCombat, resolveCritSeverity } from './combatFlow';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -64,7 +64,7 @@ const heros = (over: Partial<Combatant> = {}): Combatant =>
 const ennemi = (over: Partial<Combatant> = {}): Combatant =>
   combattantDeTest({ id: 'e', label: 'Rôdeur', kind: 'ennemi', fate: 0, pos: { x: 6, y: 0 }, groups: ['humain'], characteristics: CARACTERISTIQUES, ...over });
 
-function combat(h: Combatant, e: Combatant, environment?: Environnement, autres: Combatant[] = []): Banc {
+function combat(h: Combatant, e: Combatant, environment?: EnvironnementDeScene, autres: Combatant[] = []): Banc {
   const order = ['h', 'e', ...autres.map((c) => c.id)];
   const banc = ouvrirLeBanc({ catalogue });
   banc.setState({
@@ -98,7 +98,7 @@ describe('la sentinelle (ADE II 04 l.500)', () => {
 
 describe('le manteau, selon le milieu de la Scène (ADE II 04 l.504)', () => {
   it('le guetteur que le porteur embusque perd 20 à sa Perception en milieu rural seulement', () => {
-    const cible = (milieu: Environnement) => {
+    const cible = (milieu: EnvironnementDeScene) => {
       const banc = combat(heros(), equiper(ennemi(), 'manteau'), milieu);
       applySurprise(banc.getState, banc.setState, 'groupe');
       return banc.getState().pendingCascade!.participants[0].participants![0].target!;
@@ -107,7 +107,7 @@ describe('le manteau, selon le milieu de la Scène (ADE II 04 l.504)', () => {
   });
   it('le tireur perd 20 en milieu rural seulement', () => {
     const arc = { label: 'Arc', type: 'distance', range: 50, damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
-    const total = (milieu: Environnement) => {
+    const total = (milieu: EnvironnementDeScene) => {
       const banc = combat(equiper(heros(), 'manteau'), ennemi(), milieu);
       return attackEnv(banc.getState, lu(banc, 'e'), lu(banc), arc).env.reduce((n, l) => n + montantDe(l), 0);
     };

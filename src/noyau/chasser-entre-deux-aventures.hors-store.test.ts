@@ -25,9 +25,15 @@ import { carteEcrite } from './worldMap';
 import { refusDuChoix } from './choixDeFenetre';
 import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { lesDesA } from './battleRng.testkit';
+import { LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from './betesDeFixture.testkit';
+import { fenetreDesParticipants } from './cascade';
+import { jetsEnVue, libelleDeLaLigne } from './jetsEnVue';
 
 const source = { book: 'deft-steps-light-fingers', page: 130 };
 const MONTAGNE = idDeFixtureSousCatalogue('milieu', 'montagne-de-fixture', undefined, catalogueDeTest({}));
+
+const RIVIERE = idDeFixtureSousCatalogue('milieu', 'riviere-de-fixture', undefined, catalogueDeTest({}));
 
 const CHASSE_DE_VOYAGE = 'chasse-de-voyage-de-fixture';
 const CHASSER = 'chasser-de-fixture';
@@ -36,6 +42,8 @@ const ARC = 'arc-de-fixture';
 const CERF = 'cerf-de-fixture';
 const LAPIN = 'lapin-de-fixture';
 const CHAMOIS = 'chamois-de-fixture';
+const TRUITE = 'truite-de-fixture';
+const PECHEUR = 'pecheur-de-fixture';
 const ENJEU = [{ genre: 'reussite', titre: 'Réussite', effet: 'Une prise de fixture.' }];
 const objet = (id: string, extra: object = {}) => ({
   type: 'trappings', id, label: `Objet ${id}`, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], availability: null, price: null, source, ...extra,
@@ -50,14 +58,20 @@ function catalogue(coeur: Coeur) {
   const { variants: _, ...fiche } = regle;
   const methode = coeur === '5e' ? rendement(1, 1, true) : rendement(2, 2);
   return catalogueAvec({
-    'milieux.json': [...LIVRE_DES_MILIEUX['milieux.json'], { type: 'milieux', id: MONTAGNE, label: 'Montagne', source }],
+    'milieux.json': [...LIVRE_DES_MILIEUX['milieux.json'], { type: 'milieux', id: MONTAGNE, label: 'Montagne', source }, { type: 'milieux', id: RIVIERE, label: 'Rivière', source }],
     'regles.json': [{ ...fiche, fourrage: { recherche: methode, chasse: methode, piegeage: methode } }],
     'trappings.json': [
       objet(ARC),
       objet(CERF, { gibier: { jours: 3, difficulty: 'difficile' }, milieux: [CONIFERES] }),
       objet(LAPIN, { gibier: { jours: 1, difficulty: 'intermediaire' }, milieux: [PRAIRIE] }),
       objet(CHAMOIS, { gibier: { jours: 5, difficulty: 'complexe' }, milieux: [MONTAGNE] }),
+      objet(TRUITE, { gibier: { jours: 1, difficulty: 'intermediaire', peche: true }, milieux: [RIVIERE] }),
     ],
+    ...LIVRE_DE_LA_BETE, 'traits.json': TRAITS_DE_DRESSAGE,
+    'talents.json': [{
+      type: 'talents', id: PECHEUR, label: 'Pêcheur', source, max: 5, specs: [],
+      test: { raw: 'Le petit gibier', matches: [{ skill: { id: 'survie-en-exterieur' }, when: { kind: 'testDActivite', activite: { id: CHASSE_DE_VOYAGE }, gibier: null, milieux: [CONIFERES, MONTAGNE] } }] },
+    }],
     'activities.json': [
       {
         type: 'activities', id: CHASSE_DE_VOYAGE, label: 'Chasse de voyage', contexts: ['voyage'], source, failExtenue: true, resolver: 'forage', fourrage: 'chasse',
@@ -75,8 +89,8 @@ const region = (id: string, milieux: readonly (typeof CONIFERES)[]) => ({ id, la
 const lieu = (id: string, x: number, r: string) => ({ id, label: id, pos: { x, y: 0 }, scene: { id }, region: { id: r } });
 const carte = (kmh: number) => carteEcrite({
   id: 'carte', label: 'Carte', params: { hoursPerDay: 6 },
-  regions: [region('sylve', [CONIFERES]), region('pres', [PRAIRIE]), region('monts', [MONTAGNE])],
-  places: [lieu('hameau', 0, 'sylve'), lieu('pre', 10, 'pres'), lieu('mont', 20, 'monts')],
+  regions: [region('sylve', [CONIFERES]), region('pres', [PRAIRIE]), region('monts', [MONTAGNE]), region('rives', [RIVIERE])],
+  places: [lieu('hameau', 0, 'sylve'), lieu('pre', 10, 'pres'), lieu('mont', 20, 'monts'), lieu('rive', 30, 'rives')],
   routes: [
     { id: 'chemin', a: { id: 'hameau' }, b: { id: 'pre' }, km: 5 * kmh, modes: ['pied'] },
     { id: 'sente', a: { id: 'pre' }, b: { id: 'mont' }, km: 4 * kmh, modes: ['pied'], region: { id: 'pres' } },
@@ -85,10 +99,11 @@ const carte = (kmh: number) => carteEcrite({
 
 const H = 'chasseur';
 /** Le banc d'un interlude ouvert au `depart`, ou sans carte, et son chasseur, avec ou sans arc. */
-function interlude({ arc = true, coeur = '4e' as Coeur, depart = 'hameau' as string | null } = {}): Banc {
+function interlude({ arc = true, coeur = '4e' as Coeur, depart = 'hameau' as string | null, niveau = 0 } = {}): Banc {
   const cat = catalogue(coeur);
   const h = combattantDeTest({
     id: H, label: 'Chasseur', kind: 'heros', skills: [{ id: 'survie-en-exterieur', characteristic: 'intelligence', advances: 20 }],
+    talents: niveau ? [{ talentId: PECHEUR, times: niveau }] : [],
     items: arc ? [garanti(itemFromTrappingById(ARC, idsDeTest, undefined, undefined, cat), ARC, 'arc de fixture')] : [],
   });
   const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], screen: 'interlude' } });
@@ -103,6 +118,7 @@ function chasse(options?: Parameters<typeof interlude>[0]): Banc {
   return banc;
 }
 const etape = (banc: Banc) => { const p = banc.getState().pendingCascade; return p?.participants[p.cursor]; };
+const drDe = (banc: Banc) => garanti(banc.getState().pendingTest?.sl, 'pendingTest', 'DR du Test lancé');
 /** Les options du choix de gibier ouvert, `[]` sans lui. */
 const options = (banc: Banc) => (etape(banc)?.kind === 'chasse' ? etape(banc)?.options ?? [] : []);
 const offertes = (banc: Banc) => options(banc).map((o) => o.key);
@@ -135,6 +151,17 @@ describe('Chasser entre deux aventures (DSLF 121 l.17)', () => {
     const banc = chasse();
     tenter(banc, CERF, true, 0);
     expect(sac(banc)).toEqual({ [CERF]: 1 });
+  });
+
+  it('le Talent dont la ligne « Tests » nomme le petit gibier y ajoute son niveau en DR, pas à la bête visée (LDB 10 l.19, l.915)', () => {
+    const drs = (cle: string, niveau: number, depart: string | null = 'hameau') => {
+      const banc = chasse({ niveau, depart });
+      choisir(banc, cle);
+      lesDesA(1, 10, () => banc.actions.jetLancer('test'));
+      return drDe(banc);
+    };
+    expect([drs('petitGibier', 2) - drs('petitGibier', 0), drs(LAPIN, 2) - drs(LAPIN, 0)]).toEqual([2, 0]);
+    expect(drs('petitGibier', 2, null) - drs('petitGibier', 0, null), 'sans site connu').toBe(0);
   });
 
   it('chaque choix dit les Tests qui restent ; « Rentrer » après un Test clôt la chasse et garde la prise', () => {
@@ -206,5 +233,51 @@ describe('Chasser entre deux aventures (DSLF 121 l.17)', () => {
     expect(banc.getState().pendingTest?.roll).toBe(roll);
     confirmerLeTestDuFlow(banc, true, 0);
     expect([sac(banc), etape(banc)?.meta?.chasse?.tests]).toEqual([{ [CERF]: 1 }, 2]);
+  });
+});
+
+describe('les bêtes de chasse aident à chaque Test de l’interlude (DSLF 126 l.61)', () => {
+  const enJeu = (banc: Banc) => { const { pendingTest: p } = banc.getState(); return [p?.target, p?.support?.ids ?? []]; };
+  const avecRex = (options?: Parameters<typeof chasse>[0]) => {
+    const banc = chasse(options);
+    return { banc, rex: banc.actions.ajouterLaPossession(beteDressee(H, 'Rex')) };
+  };
+
+  it('aux deux Tests, la bête est proposée et nommée ; le joueur la retire comme un autre aidant', () => {
+    const { banc, rex } = avecRex();
+    choisir(banc, 'petitGibier');
+    const [aidee, ids] = enJeu(banc);
+    expect(ids).toEqual([rex]);
+    expect(jetsEnVue(banc.getState()).flatMap((v) => v.lignes).flatMap((l) => (l.genre === 'test' ? (l.mods ?? []).map(libelleDeLaLigne) : []))).toEqual([expect.stringMatching(/ \(Rex\)$/)]);
+    expect(fenetreDesParticipants(banc.getState())?.participants?.options.map((o) => o.libelle)).toEqual(['Chasseur', 'Rex']);
+    banc.actions.jetRegler('test', 'participants', [H]);
+    expect(enJeu(banc)).toEqual([Number(aidee) - 10, []]);
+    confirmerLeTestDuFlow(banc, true, 0);
+    choisir(banc, LAPIN);
+    expect(enJeu(banc)).toEqual([aidee, [rex]]);
+  });
+
+  it('morte entre deux Tests, elle n’aide plus au second', () => {
+    const { banc, rex } = avecRex();
+    tenter(banc, 'petitGibier', true, 0);
+    banc.setState((s) => ({ possessions: s.possessions.map((p) => (p.uid === rex ? { ...p, destroyed: true } : p)) }));
+    choisir(banc, 'petitGibier');
+    expect(enJeu(banc)[1]).toEqual([]);
+  });
+
+  it('elle n’aide pas à la pêche', () => {
+    const { banc, rex } = avecRex({ depart: 'rive' });
+    choisir(banc, TRUITE);
+    expect(enJeu(banc)[1]).toEqual([]);
+    confirmerLeTestDuFlow(banc, true, 0);
+    choisir(banc, 'petitGibier');
+    expect(enJeu(banc)[1]).toEqual([rex]);
+  });
+
+  it('au cœur 5e, son aide est l’Avantage de la rangée « aide », qui la nomme (CRB 024 l.144)', () => {
+    const { banc, rex } = avecRex({ coeur: '5e' });
+    choisir(banc, 'petitGibier');
+    expect(enJeu(banc)[1]).toEqual([rex]);
+    expect(jetsEnVue(banc.getState()).flatMap((v) => v.lignes).flatMap((l) => (l.genre === 'test' ? (l.sources ?? []).map((x) => [libelleDeLaLigne(x), x.sens]) : []))).toEqual([[expect.stringMatching(/ \(Rex\)$/), 'avantage']]);
   });
 });

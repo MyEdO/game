@@ -1,70 +1,96 @@
-/* La halle, le port et l’échoppe. Disposition de la scène de lieu #4411, #6506. */
-.commerce .decor-du-marche { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-.commerce .decor-du-marche > svg { display:block; width:100%; height:100%; }
-.commerce .place-cadre > .cadre.pan > .fond { gap:8px; overflow-wrap:anywhere; }
-.commerce .place-cadre > .cadre.pan > .fond > * { flex:none; }
-.commerce .services .plaque, .commerce [data-negoce] { width:100%; }
-.commerce .plaque { height:auto; max-width:100%; }
-.commerce .plaque > div { min-height:30px; white-space:normal; padding-block:4px; }
-.commerce .negociant { display:grid; gap:4px; padding:2px 2px 12px; border-bottom:1px solid var(--filet-or-vif); }
-.commerce .compte .plaque.armee { margin-top:auto; }
-.commerce .compte :is(select,input), .commerce .negociants :is(select,input) { max-width:100%; }
-.commerce .etiquette:not(.puces-en-ligne *) { max-width:100%; white-space:normal; height:auto; min-height:22px; flex-wrap:wrap; }
-.commerce .rumeur { font-style:italic; }
-.commerce .place-cadre > .cadre.pan.rumeur > .fond { gap:4px; }
-.commerce .services [aria-pressed=true] { color:var(--trait-encre); }
-@media (max-width:899px) {
-  .commerce .scene-fixe { display:flex; flex-direction:column; gap:12px; }
-  .commerce .decor-du-marche { position:fixed; }
-  .commerce .place-cadre { min-width:0; }
-  .commerce .place-cadre > .cadre.pan > .fond { max-height:58vh; }
-  .commerce .retour { position:static; flex-direction:row; align-items:center; margin-inline:16px; }
-  .commerce .scene-fixe > [data-zone="fenetre.gestes"] { order:-1; }
-  .commerce .place-cadre .ruban { max-width:90%; }
-}
-.commerce .decision-commerciale .fond { text-align:center; justify-content:safe center; }
-.commerce .decision-commerciale [data-element="choix"] { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
-.commerce .decision-commerciale [data-element="choix"] > :first-child { width:100%; }
-@media (max-width:899px) {
-  .commerce .scene-fixe:has(> .marchandage) > [inert]:not(.decor-du-marche) { display:none; }
-}
-.commerce .libelle-valeur.courante { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:baseline; }
-.commerce .libelle-valeur.courante > :first-child { white-space:normal; overflow-wrap:anywhere; }
-.commerce .libelle-valeur.courante > .valeur { position:static; text-align:right; max-width:208px; white-space:normal; }
-.commerce .negociant .libelle-valeur.courante > .valeur { white-space:nowrap; }
-@media (max-width:480px) {
-  .commerce .negociant, .commerce .place-cadre .fond > * { min-width:0; max-width:100%; }
-  .commerce .libelle-valeur.courante { grid-template-columns:minmax(0,1fr); gap:0; }
-  .commerce .libelle-valeur.courante > .valeur { text-align:left; max-width:100%; }
-  .commerce :is(.services,.negociants,.compte) .rub { white-space:normal; }
-  .commerce :is(.services,.negociants,.compte) :is(.champ,form) { display:grid; grid-template-columns:minmax(0,1fr); width:auto; }
-}
+/* Le commerce d'un lieu au kit (`commerce`, `commerce.ts`) : ce qui se pose dans la scène, la page de ce que l'on compose
+   ou traite, le billet de rumeur, qui tient la main. MyEdO/game#7160, #4411 */
+.rail-des-services>.fond{padding:20px 12px 12px;display:flex;flex-direction:column;gap:7px}
+.rail-des-services .plaque{flex:none}
+.rail-des-services .plaque>div{justify-content:flex-start}
+.rail-des-services .glose{text-align:center;margin-top:3px}
 
-/* les étals défilent sous leurs ferrures, qui débordent chaque cadre de 3 px (`cadres.css`) */
-.commerce .etals { display:flex; flex-direction:column; gap:7px; overflow-y:auto; padding:3px; }
-.commerce .etals > * { flex:none; }
-.commerce .etal .fond { padding:8px 14px; }
-.commerce .ouvrir-offre { appearance:none; padding:4px; background:none; border:none; width:100%; text-align:left; font:inherit; color:inherit; }
-.commerce .ouvrir-offre:is([aria-pressed=true],:hover,:focus-visible) { color:var(--or-eclat); background:var(--ombre); }
-.commerce .cale .fond { display:grid; gap:10px; padding:16px; }
-.commerce .objet-du-devis { display:flex; align-items:baseline; justify-content:space-between; gap:8px; border-bottom:1px solid var(--trait-encre); padding-bottom:12px; margin-bottom:8px; }
-.commerce .compte [data-id="vendre"] { margin-top:8px; }
-.commerce .autres-gestes { border-top:1px solid var(--trait-encre); }
-.commerce .autres-gestes summary { padding:12px 0; }
-.commerce .autres-gestes[open] { display:grid; gap:8px; }
-.commerce .autres-gestes .plaque { width:100%; }
-@media (max-width:899px) {
-  .commerce .scene-fixe { gap:4px; }
-  .commerce .place-cadre:has(> .compte) > .cadre.pan > .fond { max-height:none; }
-  .commerce[data-commerce="marcheDeTerre"] .services.pan > .fond { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .commerce .services :is([data-negoce="achat"], [data-negoce="vente"]) > div {
-    flex-direction:column; gap:1px; padding:6px; overflow-wrap:normal;
-  }
-  .commerce .services :is([data-negoce="achat"], [data-negoce="vente"]) svg { display:none; }
-  .commerce .services :is([data-negoce="achat"], [data-negoce="vente"]) .prix { margin:0; }
-  .commerce .compte .libelle-valeur.courante { grid-template-columns:minmax(0,1fr) auto; gap:6px; }
-  .commerce .compte .libelle-valeur.courante > .valeur { max-width:32vw; text-align:right; }
-  .commerce .services .fond > :not([data-negoce]) { grid-column:1/-1; }
-  .commerce .plaque > div { min-height:40px; }
+/* les hôtes en colonne, chacun à la hauteur de son genre : l'enseigne (son nom seul), le porteur ou le navire et leurs
+   mesures, l'offre dépliée, l'accueil ou le constructeur ; ils gardent leur largeur, la barre fine (10 px) défile à droite de
+   la place, hors d'elle */
+#scene-du-commerce{position:absolute}
+#scene-du-commerce>.defile{width:calc(100% + 10px);height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+#scene-du-commerce.en-deux>.defile{flex-direction:row;flex-wrap:wrap;align-content:flex-start;column-gap:16px}
+#scene-du-commerce.en-deux .hote{width:226px}
+#scene-du-commerce .hote{position:relative;flex:none;width:340px;height:204px}
+#scene-du-commerce .hote.enseigne{height:76px}
+#scene-du-commerce .hote.charge{height:170px}
+#scene-du-commerce .hote>.fond{padding:10px 14px 12px 12px}
+#scene-du-commerce .hote:is(.enseigne,.charge)>.fond{padding:8px 14px 9px 10px}
+#scene-du-commerce .hote.choisie{box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 0 1px #0c0705,0 0 0 2px rgba(226,192,106,.75),0 0 22px rgba(255,214,140,.38)}
+#scene-du-commerce [role=button]{cursor:pointer}
+#scene-du-commerce .enseigne[role=button]:is(:hover,:focus-visible){box-shadow:0 0 0 1px #0c0705,0 0 0 2px rgba(226,192,106,.75)}
+#scene-du-commerce .offre table{margin-top:8px}
+#scene-du-commerce .gestes{display:flex;gap:8px;margin-top:9px}
+#scene-du-commerce .offre div.libelle-valeur{margin-top:7px}
+#scene-du-commerce .offre .jauge{margin-top:5px}
+#scene-du-commerce .offre .defile>.ligne-de-liste:first-child{margin-top:8px}
+#scene-du-commerce .offre .defile>div.libelle-valeur+.ligne-de-liste{margin-top:7px}
+#scene-du-commerce .service p{margin:7px 0 0;font-size:13px;line-height:17px}
+#scene-du-commerce .service .gestes{gap:7px;flex-wrap:wrap}
+#scene-du-commerce .service .gestes .plaque{flex:1 1 auto}
+
+/* la page, sur parchemin */
+.commerce #page{position:absolute}
+.commerce #page>.fond{display:flex;flex-direction:column;padding:24px 20px 13px}
+.commerce #page p{margin:0;font-style:italic;font-size:13.5px;line-height:18px;color:#3a2a18}
+.commerce #page .tete{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.commerce #page .tete .sous-titre{white-space:nowrap}
+.commerce #page .r{font-family:"Fell SC";font-size:12.5px;letter-spacing:1.1px;color:var(--cire-encre)}
+.commerce #page .note{text-align:center}
+.commerce #page .note.refus{display:flex;align-items:center;gap:8px}
+.commerce #page .deux{display:flex;gap:8px}
+.commerce #page .deux .plaque{flex:1}
+.commerce .porteurs{display:flex;gap:8px}
+.commerce .porteur{flex:1;min-width:0;padding:5px 10px 6px;border-radius:3px;border:1px solid rgba(60,40,20,.4);background:rgba(255,245,215,.2)}
+.commerce .porteur[role=button]{cursor:pointer}
+.commerce .porteur[role=button]:is(:hover,:focus-visible){background:rgba(255,245,215,.4)}
+.commerce .porteur.pris{padding-inline:9px;border:2px solid var(--laiton);background:rgba(255,240,190,.5);box-shadow:0 0 0 1px rgba(60,40,10,.6),0 2px 6px rgba(60,35,5,.35)}
+.commerce .porteur.ferme{opacity:.55}
+.commerce .porteur .l{display:flex;align-items:center;gap:7px}
+.commerce .porteur .nom-propre{white-space:nowrap}
+.commerce .porteur>span{display:block;font-size:12px;color:var(--encre-3);white-space:nowrap;margin:1px 0 4px}
+.commerce .quantite{display:flex;align-items:center;gap:12px}
+.commerce .quantite>div{flex:1}
+.commerce .quantite .val{flex:none;width:86px;text-align:right;font-family:"Grenze Gotisch";font-weight:600;font-size:24px;line-height:26px;color:var(--sepia);white-space:nowrap}
+.commerce .quantite .bornes{display:flex;justify-content:space-between;font-size:11px;color:var(--encre-2);margin-top:1px}
+.commerce .voies{display:flex;flex-direction:column;gap:5px}
+.commerce :is(.compte,.faits) td:first-child>span{font-size:11.5px;color:var(--encre-2);margin-left:6px}
+/* les lignes à choisir, deux par rang, ou à régler, le prix et la quantité en colonnes à droite du nom */
+.commerce .lignes{display:flex;flex-direction:column}
+.commerce #page .lignes.deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.commerce .lignes:not(.deux) .ligne-de-liste{height:auto;min-height:28px}
+.commerce .lignes:not(.deux) .ligne-de-liste.a-precision{min-height:44px}
+.commerce .lignes:not(.deux) .ligne-de-liste .nom-propre{white-space:normal}
+.commerce #page .ligne-de-liste>.px{flex:none;width:84px;text-align:right}
+.commerce #page .ligne-de-liste>:is(.moins-plus,.nombre){flex:none;width:96px;justify-content:flex-end;text-align:right}
+.commerce #page .ligne-de-liste .moins-plus b{min-width:34px;text-align:center;font-family:"Chiffres";font-size:13.5px;letter-spacing:.2px}
+.commerce #page .lignes.deux .ligne-de-liste>:is(.px,.nombre){width:auto}
+.commerce .combien{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.commerce .combien .moins-plus b{min-width:34px;text-align:center;font-size:15px;font-weight:600}
+
+/* le billet de rumeur, et qui tient la main, sous le rail */
+#rumeur{position:absolute;padding:12px 16px 13px;box-shadow:0 8px 18px rgba(0,0,0,.65),0 0 0 1px rgba(40,25,10,.9),inset 0 0 18px rgba(90,60,20,.45);border-radius:2px}
+#rumeur .r{font-family:"Fell SC";font-size:12px;letter-spacing:1.1px;color:var(--cire-encre)}
+#rumeur p{margin:3px 0 0;font-style:italic;font-size:14px;line-height:18.5px;color:var(--encre)}
+#rumeur .clou{left:50%;top:5px;margin-left:-3px}
+#main>.fond{display:flex;align-items:center;gap:12px;padding:8px 14px}
+#main .nom-propre{white-space:nowrap}
+#main .rubrique{display:block;font-size:12px;line-height:15px;color:var(--creme-2)}
+
+/* sur une colonne, la scène puis la page s'empilent, chacune à sa hauteur */
+@media (max-width:899px){
+  .commerce .scene-fixe{display:flex;flex-direction:column;gap:12px}
+  .commerce .scene-fixe>*{flex:none;min-width:0;max-width:100%}
+  .commerce :is(#page,#rumeur,#main,#recit,#carte-du-lieu),#scene-du-commerce{position:relative}
+  #scene-du-commerce>.defile{width:100%;height:auto;max-height:none;overflow:visible}
+  #scene-du-commerce .hote,#scene-du-commerce.en-deux .hote{width:100%;height:auto;min-height:0}
+  #scene-du-commerce .hote .defile{max-height:240px}
+  .commerce #page>.fond{padding-inline:14px}
+  .commerce #page .tete{flex-wrap:wrap}
+  .commerce #page .lignes.deux{grid-template-columns:minmax(0,1fr)}
+  .commerce .porteurs{flex-wrap:wrap}
+  .commerce .porteur{flex-basis:140px}
+  .commerce .quantite .val{width:auto}
+  .commerce>.ecran-plein .retour{order:9}
 }
-.commerce .rumeur strong { font-variant:small-caps; }
