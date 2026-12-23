@@ -609,11 +609,13 @@ export interface ZonesDeLEditeur {
    * `lieu/poi/cible/service/<id>`, la courante pressée (`{ geste: 'ciblerPoi', cible }`) ;
    * `lieu/etablissements`, le compte de ses établissements ; de chacun, `lieu/etablissement/<id>`, son nom et son
    * type, et `lieu/etablissement/<id>/retirer`, refusé tant qu'un point d'intérêt le vise (`{ geste: 'supprimer',
-   * element }`), et, d'un établissement d'hébergement, `lieu/etablissement/<id>/couchage/<couchage>/retirer` par couchage qu'il vend
-   * (`{ geste: 'retirerCouchage', etablissement, couchage }`) puis `lieu/etablissement/<id>/couchage/ajouter`, en liste,
-   * `lieu/etablissement/<id>/couchage/ajouter/<couchage>` par couchage qu'il ne vend pas (`{ geste: 'ajouterCouchage', etablissement,
-   * couchage }`, `couchagesDeLEtablissement`) ; de chacun encore, sous `lieu/etablissement/<id>/tirage`, les éléments du tirage d'un
-   * personnage, pour chaque générateur à sortie « Établissement » de sa sorte ; `lieu/etablissement/ajouter`, en liste, `lieu/etablissement/ajouter/<type>` par type du catalogue
+   * element }`), et, d'un établissement d'hébergement, `lieu/etablissement/<id>/couchage/<couchage>/retirer` par
+   * couchage qu'il vend (`{ geste: 'retirerCouchage', etablissement, couchage }`) puis
+   * `lieu/etablissement/<id>/couchage/ajouter`, en liste, `lieu/etablissement/<id>/couchage/ajouter/<couchage>` par
+   * couchage qu'il ne vend pas (`{ geste: 'ajouterCouchage', etablissement, couchage }`,
+   * `couchagesDeLEtablissement`) ; de chacun encore, sous `lieu/etablissement/<id>/tirage`, les éléments du tirage
+   * d'un personnage, pour chaque générateur à sortie « Établissement » de sa sorte ; `lieu/etablissement/ajouter`, en
+   * liste, `lieu/etablissement/ajouter/<type>` par type du catalogue
    * (`{ geste: 'ajouterEtablissement', kind }`) ;
    * son formulaire tiré du schéma, sa position et la position de ses points d'intérêt exceptées, qui se glissent au
    * plan, ses établissements par leur nom et leur repos ; le supprimer, ses routes avec lui.
