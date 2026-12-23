@@ -19,7 +19,7 @@ import { mouvementDeVol } from '../engine/encumbrance';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cordeDuDisque, eventail } from '../geometry/contour';
-import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import { attackPlan, computeRunReach, zoneSousLeCurseur, type JeuAvecCatalogue } from './combatFlow';
 import { porteesDuTour } from './localIntent';
 import { combatGeomOf, mountOf } from './mount';
@@ -142,15 +142,15 @@ const tourComplet = (n: number): number[] => Array.from({ length: n + 1 }, (_, i
 /** Les secteurs que découvre chacun des points `atteints` au bout de ce qui lui reste d'un budget de `metres`, au plan de
  *  `coupe`, à l'écart des `corps` et là où `retient` le permet. */
 function* secteursAtteints(
-  marche: MarcheDansLEspace, atteints: ReturnType<CheminsLibres['portee']>, { corps, rayonM, metres, mpt }: { corps: readonly CorpsEnPlace[]; rayonM: number; metres: number; mpt: number }, coupe: Pt,
+  marche: MarcheDansLEspace, atteints: ReturnType<CheminsLibres['portee']>, { corps, rayonM, metres, echelle }: { corps: readonly CorpsEnPlace[]; rayonM: number; metres: number; echelle: Echelle }, coupe: Pt,
   retient: (p: Pt) => boolean,
 ): Generator<PartDePortee['contour'], void> {
   const suites = new Map<string, Pt[]>();
   for (const { p, de } of atteints) if (de) suites.set(cleDe(de), [...suites.get(cleDe(de)) ?? [], p]);
   for (const { p, cout, de } of atteints) {
-    const reste = (metres - cout) / mpt;
+    const reste = porteeEnCases(metres - cout, echelle);
     if (reste <= FINESSE_DU_CONTOUR || Math.abs(etageDe(p) - etageDe(coupe)) >= 1) continue;
-    const rayons = corps.filter((c) => Math.abs(etageDe(c.p) - etageDe(p)) < 1).map((c) => ({ c: c.p, r: (c.rayonM + rayonM) / mpt }));
+    const rayons = corps.filter((c) => Math.abs(etageDe(c.p) - etageDe(p)) < 1).map((c) => ({ c: c.p, r: porteeEnCases(c.rayonM + rayonM, echelle) }));
     /** La part du trajet de `a` à `b` qu'aucun corps n'arrête ; celui que `a` touche déjà le laisse s'écarter. */
     const partLibre = (a: Pt, b: { x: number; y: number }) => Math.min(1, ...rayons.map(({ c, r }) => {
       const [corde] = cordeDuDisque(c, r, a, b);
@@ -243,9 +243,9 @@ export function solDuTour(get: Get<JeuAvecCatalogue>, monTour: boolean): SolDuTo
           if (auPlan(depart)) yield { zone, contour: disque(depart, budget) };
           continue;
         }
-        const voisins = { corps: env.corps ?? [], rayonM, metres: budget * mpt, mpt };
+        const voisins = { corps: env.corps ?? [], rayonM, metres: budget * mpt, echelle };
         for (const contour of secteursAtteints(marche, atteints.filter((a) => a.cout <= budget * mpt), voisins, coupe, filtree ? (p) => portee.has(cleDe(p)) : () => true)) yield { zone, contour };
-        if (filtree) for (const p of [...portee.keys()].map(tileFromKey).filter(auPlan)) yield { zone, contour: disque(p, rayonM / mpt) };
+        if (filtree) for (const p of [...portee.keys()].map(tileFromKey).filter(auPlan)) yield { zone, contour: disque(p, porteeEnCases(rayonM, echelle)) };
       }
     },
     viser(p, coupe) {

@@ -29,7 +29,7 @@ describe('eventail', () => {
   const O = { x: 0, y: 0 }, TOUR = Array.from({ length: 21 }, (_, i) => -Math.PI + i * Math.PI / 10);
 
   it('devant un mur, son bord le suit, ses coins compris', () => {
-    const aire = aireOrientee(eventail(O, TOUR, () => 10, (p) => Math.max(Math.abs(p.x), Math.abs(p.y)) < 3, 0.01));
+    const aire = aireOrientee(eventail(O, TOUR, () => 10, (p) => Math.abs(p.x) < 3 && Math.abs(p.y) < 3, 0.01));
     expect(Math.abs(aire)).toBeCloseTo(36, 0);
   });
 

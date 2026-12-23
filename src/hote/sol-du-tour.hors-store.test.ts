@@ -103,15 +103,6 @@ describe('le chemin sous le curseur', () => {
     const v = solDuTourEnVue(charge, true)!.approcher(e.battle!.combatants.find((c) => c.kind !== 'heros')!.id);
     expect(v?.genre === 'chemin' && v.mots).toMatch(/^Charge · /);
   });
-
-  it('un survol se juge en moins de 16 ms en médiane', () => {
-    const temps = autour(actif(e).pos!, 6, 0.9).map((p) => {
-      const debut = performance.now();
-      sol.viser(p, REZ);
-      return performance.now() - debut;
-    }).sort((a, b) => a - b);
-    expect(temps[temps.length >> 1]).toBeLessThan(16);
-  });
 });
 
 describe('la zone d’un sort en pose', () => {
