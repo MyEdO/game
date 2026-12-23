@@ -615,7 +615,20 @@
     "variant": "Middenheim",
     "refChar": "humain",
     "refCareer": "middenheim",
-    "desc": "Les Personnages originaires de Middenheim ont grandi dans une cité gigantesque et cosmopolite où foisonnent commerce, divertissement et vie criminelle. Il y a de grandes chances qu'ils aient appris soit à gagner leur vie en travaillant honnêtement, soit à tisser facilement des liens avec l'une des strates de la société complexe de la cité. Leur évolution est représentée par leurs Talents et Compétences.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "humains-de-middenheim",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9c637eab3acf1da8"
+        }
+      ]
+    },
     "movement": 4,
     "fate": {
       "fate": 2,
@@ -719,7 +732,20 @@
     "variant": "Middenland",
     "refChar": "humain",
     "refCareer": "middenland",
-    "desc": "Les habitants du Middenland ont bien plus en commun avec leurs ancêtres Teutogens que les citoyens de Middenheim. Nombre d'entre eux mènent une existence éprouvante au sein de l'un des villages ou de l'une des communautés agricoles qui bordent la Drakwald. Ils ont dû apprendre à vivre dans la nature, et leurs Compétences et leurs Talents reflètent cette nécessité.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "humains-du-middenland",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2a0e18dcb4a3d2fb"
+        }
+      ]
+    },
     "movement": 4,
     "fate": {
       "fate": 2,
@@ -832,7 +858,20 @@
     "variant": "Nordland",
     "refChar": "humain",
     "refCareer": "nordland",
-    "desc": "Aux yeux de la plupart des étrangers, l'archétype du nordlander est un vieux loup de mer imbibé de grog. En réalité, cependant, seule une petite minorité de la population vit sur la côte. Même si une grande portion des baronnies du Nordland sont des étendues reculées et peu habitées, la ville de Salzenmund a toutes les caractéristiques d'une petite cité raffinée. Les Compétences et Talents des personnages du Nordland reflètent soit leur familiarité avec la mer, soit leur éducation ancrée dans la vie à la campagne.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "humains-du-nordland",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d2ceda07343bb286"
+        }
+      ]
+    },
     "movement": 4,
     "fate": {
       "fate": 2,
@@ -1064,7 +1103,20 @@
     "variant": "Bjornling Norse",
     "refChar": "humain",
     "refCareer": "norse",
-    "desc": "Si vous désirez créer un Personnage venant de Norsca, vous pouvez utiliser les règles ci-dessous à la place des règles pour les Personnages du Reikland en page 36 du **Livre de Règles Warhammer Fantasy le Jeu de Rôle.** Les Joueurs et le MJ doivent réfléchir à l'impact qu'un Personnage norse pourrait avoir sur un groupe d'aventuriers typique. Même les Personnages norses les plus civilisés ont été élevés dans une société qui légitime une forme de respect envers les dieux du Chaos, apprend à ses jeunes à développer leur robustesse personnelle et à considérer ceux qui ne le font pas comme des idiots et des faibles.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "personnages-norses",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c000ffe96c017180"
+        }
+      ]
+    },
     "movement": 4,
     "fate": {
       "fate": 2,
@@ -1184,7 +1236,20 @@
     "variant": "Sarl Norse",
     "refChar": "humain",
     "refCareer": "norse",
-    "desc": "Si vous désirez créer un Personnage venant de Norsca, vous pouvez utiliser les règles ci-dessous à la place des règles pour les Personnages du Reikland en page 36 du **Livre de Règles Warhammer Fantasy le Jeu de Rôle.** Les Joueurs et le MJ doivent réfléchir à l'impact qu'un Personnage norse pourrait avoir sur un groupe d'aventuriers typique. Même les Personnages norses les plus civilisés ont été élevés dans une société qui légitime une forme de respect envers les dieux du Chaos, apprend à ses jeunes à développer leur robustesse personnelle et à considérer ceux qui ne le font pas comme des idiots et des faibles.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "personnages-norses",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c000ffe96c017180"
+        }
+      ]
+    },
     "movement": 4,
     "fate": {
       "fate": 2,
@@ -1305,7 +1370,20 @@
     "variant": "Skaeling Norse",
     "refChar": "humain",
     "refCareer": "norse",
-    "desc": "Si vous désirez créer un Personnage venant de Norsca, vous pouvez utiliser les règles ci-dessous à la place des règles pour les Personnages du Reikland en page 36 du **Livre de Règles Warhammer Fantasy le Jeu de Rôle.** Les Joueurs et le MJ doivent réfléchir à l'impact qu'un Personnage norse pourrait avoir sur un groupe d'aventuriers typique. Même les Personnages norses les plus civilisés ont été élevés dans une société qui légitime une forme de respect envers les dieux du Chaos, apprend à ses jeunes à développer leur robustesse personnelle et à considérer ceux qui ne le font pas comme des idiots et des faibles.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "personnages-norses",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c000ffe96c017180"
+        }
+      ]
+    },
     "movement": 4,
     "fate": {
       "fate": 2,
@@ -1969,7 +2047,20 @@
     "variant": "Piedpaille",
     "refChar": "halfling",
     "refCareer": "halfling",
-    "desc": "Le clan Piedpaille adore fabriquer de beaux objets. Les origines de leur famille remontent au commerce du tissage, même si elles se sont diversifiées au fil des ans. De nos jours, les halflings Piedpaille vivent dans la plupart des villes et cités du Reikland et travaillent dans plusieurs domaines artisanaux. La créativité est inculquée aux Piedpaille dès leur plus jeune âge. Avec un tel engagement pour la qualité, certains ateliers Piedpaille ont même gagné le respect des artisans nains (même si ces derniers ne l'admettent pas ouvertement). De nouvelles inventions dans le traitement industriel, comme les grands métiers à tisser à vapeur d'Altdorf et de Nuln, inquiètent beaucoup les experts tisserands Piedpaille. Ils aimeraient beaucoup empêcher la propagation de ces machines.\n\nLes Piedpaille sont également particulièrement impliqués dans le domaine de la construction d'Altdorf. La Guilde des Contremaîtres, dirigée par les Piedpaille, est chargée de la gestion d'une grande partie des projets architecturaux de la ville. Et comme les contremaîtres Piedpaille ont accaparé la main-d'œuvre ouvrière des ogres dans la ville, ils possèdent un avantage conséquent sur leurs collègues humains.\n\nPresque tous les Piedpaille sont des artisans. Le tissage est toujours au centre des intérêts du clan, mais d'autres métiers comme la charpenterie, la forge et la fabrication de ceintures sont également répandus. D'autres membres du clan sont des marchands et vendent les produits de leur famille, ou des serviteurs qui aident les membres du clan les plus doués. Vu les taxes imposées par les guildes humaines, et la réticence de certaines d'entre elles à accueillir des membres non humains, certains Piedpaille sont obligés de poursuivre une Carrière de contrebande afin de transporter leurs marchandises là où elles peuvent être vendues librement. Récemment, beaucoup d'entre eux sont descendus dans les rues comme agitateurs pour protester contre la possible multiplication de métiers à tisser industriels qui représentent une concurrence directe aux compétences éprouvées de leur clan.",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "piedpaille",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "38805f91f823ac92"
+        }
+      ]
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -3081,7 +3172,20 @@
     "variant": "Norse",
     "refChar": "nain",
     "refCareer": "nain",
-    "desc": "Un Joueur pourrait vouloir créer un Personnage nain norse venant de l'une des krakas. Dans ce cas, vous pouvez utiliser les règles ci-dessous à la place de celles concernant les nains en page 36 du **Livre de Règles Warhammer Fantasy le Jeu de Rôle**.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "personnages-nains-norses",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "309c73db6982fc4a"
+        }
+      ]
+    },
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -3749,7 +3853,8 @@
     },
     "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil standard (LDB 77 l.108 : Caractéristiques moins 10 ; LDB 77 l.110 : traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "profilStandard": {
       "id": "gobelin"
@@ -3826,7 +3931,8 @@
     },
     "maison": "Espèce du livre Peuples du bestiaire (MyEdO/game#5998) dérivée du profil standard (LDB 77 l.108 : Caractéristiques moins 10 ; LDB 77 l.110 : traits hors Arme et Armure, LDB 85 l.33, l.39) ; Destin et Résilience des elfes (plancher non humain de species.json) ; destin, fortune, compétences complétées, talents et langues : valeurs d'adaptation MyEdO/game#5216 (talents : Vision nocturne du profil, puis le Tableau des Talents aléatoires comme les halflings ; compétences : la liste Skills du profil CRB, le quota plafonné à sa longueur ; langues : le patron d'especesCrb.json, langue de la race puis Reikspiel, `skills.json › langue.specs` n'ayant aucune langue peau-verte ni goule, d'où le seul Reikspiel des gobelins, orcs et goules).",
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "profilStandard": {
       "id": "orc"

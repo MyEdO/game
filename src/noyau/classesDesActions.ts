@@ -50,7 +50,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // l'actif (repli universel). L'armement d'une intention (`armerLIntention`) reste à l'émetteur, plus bas.
   armerLeMode: 'invité', armerLAttaque: 'invité', lancerLAttaqueDeZone: 'invité', prendreLaVisee: 'invité',
   rechargerLArme: 'invité', mettreFinALEntrave: 'invité', approvisionnerLArme: 'invité', basculerLeModeDeTouche: 'invité', basculerLaPosture: 'invité',
-  aspergerDEau: 'invité', prendreLaDefensive: 'invité', rompreLEngagement: 'invité', gagnerLAvantage: 'invité',
+  aspergerDEau: 'invité', prendreLaDefensive: 'invité', prendreLActionDePlus: 'invité', rompreLEngagement: 'invité', quitterLeCombat: 'invité', gagnerLAvantage: 'invité',
   seRemettreDeLEtat: 'invité', seRelever: 'invité', faireUnBattement: 'invité', tenterDeDistraire: 'invité', tenterDeDesarmer: 'invité',
   entrerEnFrenesie: 'invité', manoeuvrerSurSoi: 'invité', monterEnSelle: 'invité', mettrePiedATerre: 'invité',
   servirLePoste: 'invité', quitterLePoste: 'invité', pousserLEngin: 'invité', aiderLEquipe: 'invité', transmettreLeMomentum: 'invité', encourager: 'invité', tenterDIntimider: 'invité', transmettreLeMomentumAuRang: 'invité', transmettreLaProtection: 'invité',
@@ -106,7 +106,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   changerDeCarriere: 'invité', designerLeCreneau: 'invité', acheterLaComposante: 'invité', ecrireLHistorique: 'invité',
   suivreLePlanDuHeros: 'invité',
   rompreLaFaveur: 'invité', creerLaPanoplie: 'invité', supprimerLaPanoplie: 'invité', garnirLaPanoplie: 'invité',
-  equiperLObjet: 'invité', rangerLObjet: 'invité', verserLaDose: 'invité', transmettreLObjet: 'invité', poserLApparence: 'invité',
+  equiperLObjet: 'invité', rangerLObjet: 'invité', verserLaDose: 'invité', ecrireLeParchemin: 'invité', transmettreLObjet: 'invité', poserLApparence: 'invité',
   designerLeComposant: 'invité', entrainerLaProthese: 'invité', evaluerLObjet: 'invité',
   cederLaPossession: 'invité', renommerLaPossession: 'invité', recupererLaPossession: 'invité',
   remiserLaPossession: 'invité', embarquer: 'invité', debarquer: 'invité', monterLaBete: 'invité', quitterLaSelle: 'invité',

@@ -12,7 +12,7 @@
  */
 import type { ActiveEffect, Combatant } from './types';
 
-export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'suffocates' | 'noBreath' | 'attackWardFM' | 'noHunger' | 'drunkIgnore' | 'maladresseIgnoree' | 'mortSuspendue' | 'vivresAssures' | 'penalitesDeStatutIgnorees';
+export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'suffocates' | 'noBreath' | 'noHunger' | 'drunkIgnore' | 'maladresseIgnoree' | 'mortSuspendue' | 'vivresAssures' | 'penalitesDeStatutIgnorees';
 
 /** Le combattant porte-t-il un effet actif avec ce drapeau ? */
 export function hasActiveFlag(c: Combatant, flag: ActiveFlag): boolean {
@@ -45,10 +45,10 @@ export function freeRerollOf(c: Combatant | null | undefined, competence: string
 }
 
 /** Consomme la relance gratuite de `c` pour un Test de la Compétence `competence`, raté si `echec` (`relanceGratuite`) ;
- *  rend son libellé, ou `null`. */
-export function consommerLaRelance(c: Combatant, competence: string | undefined, echec: boolean): string | null {
+ *  rend l'effet consommé, ou `null`. */
+export function consommerLaRelance(c: Combatant, competence: string | undefined, echec: boolean): ActiveEffect | null {
   const e = relanceGratuite(c, competence, echec);
   if (!e) return null;
   c.activeEffects = (c.activeEffects ?? []).filter((x) => x !== e);
-  return e.label;
+  return e;
 }

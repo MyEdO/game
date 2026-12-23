@@ -29,7 +29,20 @@
       "blizzard": -30
     },
     "stageOutcome": "suppressExposure",
-    "desc": "Grâce à une bonne affinité avec la nature et à un bon flair pour la météo, vous pouvez atténuer les pires intempéries rencontrées. Tentez un Test de **Survie en extérieur Intermédiaire (+0)**, modifié de -10 par degré de temps éloigné de Beau temps (voir page 32). En cas de réussite, vous et vos compagnons n'avez pas besoin de faire de Test d'Exposition à cause du mauvais temps.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "plein-air",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ca672173e8501c3a"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -69,7 +82,20 @@
       "sec": -10
     },
     "resolver": "forage",
-    "desc": "Il est souvent impossible de transporter toute la nourriture et l'eau nécessaires à un long voyage, et se réapprovisionner au fur et à mesure du voyage peut aboutir à un coût prohibitif. La plupart des voyageurs complètent leurs rations avec des aliments et de l'eau trouvés sur le terrain, que ce soit par la chasse, des pièges ou la recherche de nourriture. Effectuez un Test de **Survie en extérieur** comme indiqué à la page 131 du **Livre de Règles**, en prenant en compte la règle optionnelle « Trouver de la nourriture et des herbes ».",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "approvisionnement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1d5622ebff4dd842"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -107,12 +133,25 @@
     ],
     "failExtenue": true,
     "stageOutcome": "gatherInfo",
-    "desc": "Bien que l'Empire dispose d'un corps de messagers, la plupart des informations circulent de bouche à oreille. Un Personnage peut choisir de passer son temps à papoter et à poser des questions dans les auberges, si la route est assez fréquentée pour le permettre. Effectuez un Test de **Ragot Intermédiaire (+0)**, et posez au MJ autant de questions que de DR obtenus, le MJ doit répondre avec autant de sincérité que les habitants de cette région le feraient. Alternativement, le Personnage peut souhaiter entendre les ragots qui circulent actuellement, voir **L'Ennemi dans l'Ombre** pour une sélection de rumeurs circulant dans l'Empire.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recueillir-des-informations",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2152f8d7dbd43b12"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "autant de questions posées aux gens du coin que de DR obtenus (à l'auberge, une rumeur commerciale)."
+        "effet": "une rumeur commerciale qui circule."
       },
       {
         "genre": "echec",
@@ -144,7 +183,20 @@
     ],
     "failExtenue": true,
     "stageOutcome": "noSurprise",
-    "desc": "Alors que tout voyageur de l'Empire digne de ce nom est conscient de ce qui l'entoure, certains renoncent à d'autres occupations, dorment moins, ne bavardent pas inutilement, font du repérage, etc, pour rester vigilant à tout moment. En réussissant un Test de **Perception Intermédiaire (+0)**, les Personnages ne peuvent pas être surpris pendant cette étape de leur voyage.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rester-aux-aguets",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "09adbcf2b9695e09"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -200,7 +252,20 @@
     },
     "failExtenue": true,
     "stageOutcome": "mapMade",
-    "desc": "Les longues heures passées sur la route sont souvent ennuyeuses pour les érudits, parfois peu habitués aux tâches physiques du voyage. Cependant, les voyages futurs peuvent être considérablement facilités par la création d'une carte, et avec des fournitures suffisantes, papier, plumes et encre, cette activité est possible. Pour créer une carte de l'itinéraire, un Personnage doit commencer un Test étendu de **Métier (Cartographe)** ou d'**Art (Dessin)**, avec un nombre requis de DR égal au double du nombre d'Étapes du voyage. Ce Test peut être répété chaque fois que cette Activité est entreprise.\n\nUne carte appropriée d'une région rend les Tests de **Savoir** ou d'**Orientation** lors d'un voyage **Accessible (+20)**, plutôt qu'**Intermédiaire (+0)** (page 31). Les cartes peuvent se négocier à partir d'une pistole pour des lignes mal esquissées, jusqu'à des dizaines ou des centaines de couronnes pour des œuvres d'art particulièrement léchées (bien qu'il soit peu probable qu'elles soient achevées durant le voyage).",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "etablir-des-cartes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "47e46274518c5c6d"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "etendu",
@@ -377,7 +442,20 @@
     "failExtenue": true,
     "stageOutcome": "reverseToken",
     "maison": "La liste des Compétences « qu'il est possible de pratiquer en voyageant » est ouverte (« etc. », EDOC 8 l.172) : par défaut, toutes les Compétences du catalogue, chacune offerte si le Personnage peut la tenter (LDB 09 l.30), une Spécialisation à la fois (LDB 09 l.44).",
-    "desc": "La monotonie du voyage représente pour de nombreux Personnages le moment idéal pour pratiquer leurs Compétences en vue des épreuves à venir. Un Personnage peut effectuer un Test **Intermédiaire (+0)** d'une seule Compétence qu'il est possible de pratiquer en voyageant : Orientation, Métier (Herboristerie), Langue (Wastelander), etc. Une Réussite signifie que le Personnage peut inverser le résultat d'un Test en utilisant cette Compétence au cours de l'aventure suivante, ou de toute étape ultérieure du voyage.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pratiquer-une-competence",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "66435a050c64c574"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -435,7 +513,20 @@
     ],
     "failExtenue": true,
     "stageOutcome": "campCare",
-    "desc": "Souvent, les voyageurs se concentrent trop sur la destination et pas assez sur le voyage lui-même ; à l'arrivée, ils sont hagards, épuisés et mal préparés à ce qu'ils vont affronter. N'importe qui peut planter une tente ou déployer une couverture. Les voyageurs chevronnés, eux, prennent le temps de s'installer confortablement pour la nuit en choisissant un bon emplacement, en ramassant du bois de chauffage, en préparant de l'eau, etc. Effectuez un Test de **Survie en extérieur** ou de **Guérison Intermédiaire (+0)**. Chaque DR de l'un ou l'autre de ces Tests peut être dépensé pour retirer les État *Exténué* d'un Personnage ou pour le guérir (voir page 123 du **Livre de Règles**).",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "monter-un-camp",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "34cd51005b7c1337"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -729,7 +820,20 @@
       "page": 197
     },
     "resolver": "entrainement",
-    "desc": "L'Activité *Entraînement* vous permet de vous entraîner dans une Compétence ou une Caractéristique en dehors de votre Carrière, en considérant que vous êtes en formation. En plus du coût en PX normal, vous devez aussi rémunérer votre tuteur.\n\nL'entraînement pour des Compétences de Base et toutes les Caractéristiques coûte PX + 1D10 sous de cuivre, où PX est le coût d'achat en PX de l'Augmentation. Le tutorat pour les Compétences Avancées coûte le double de ce montant. Pour plus d'informations, voir Progrès dans le **Chapitre 3 : Classes et Carrières.**"
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "entrainement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a21de7d8ebdcbec1"
+        }
+      ]
+    }
   },
   {
     "id": "entrainement-5e",
@@ -881,7 +985,20 @@
       "book": "archives-de-l-empire-2",
       "page": 92
     },
-    "desc": "Vous faites des efforts concertés pour vous reposer et réfléchir, et tenter de trouver la paix sans vous soucier des peines d'autrui. Effectuez un Test de **Calme Très Difficile (–30)**. La difficulté peut être réduite en fonction de la qualité des soins reçus. En cas de réussite, vous pouvez éliminer un Trait Psychologique de votre choix. Même en cas d'échec, vous vous sentez mieux après avoir fait face à vos problèmes et pouvez inverser un Test de **Calme** pour résister aux effets du Trait Psychologique au cours de votre prochaine aventure.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouvelle-activite-convalescence",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6d9b8447998cab72"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -916,7 +1033,20 @@
         "difficulty": "accessible"
       }
     ],
-    "desc": "Située au cœur de l'Empire, Altdorf est le centre du culte de Sigmar, son divin patron. Les adorateurs de Sigmar ont donc tendance à trouver une grande paix spirituelle dans la ville, malgré ses nombreuses distractions séculières.\n\nIl est commun pour les fidèles tombés en disgrâce d'entreprendre un pèlerinage à Altdorf en pénitence, afin de raviver la foi dans leur cœur. Si vous le désirez, vous pouvez entreprendre un tel voyage spirituel pour vous débarrasser des points de Péché que vous auriez accumulés. Si vous êtes déjà à Altdorf, la ville contient des chemins saints, dont on dit qu'ils retracent les pas de Sigmar lui-même, ou bien de l'un de ses fidèles suivants : emprunter ces chemins peut vous faire regagner ses faveurs.\n\nAprès un pèlerinage adéquat, faites un Test de **Prière Accessible (+20)**. Si vous réussissez, enlevez 1 point de Péché, ou 2 sur un Succès Impressionnant (+4 DR) ou mieux. Si vous échouez ce Test, vous subissez 1 État *Exténué* le premier jour de votre prochaine aventure : vous souffrez d'une fatigue physique et spirituelle. Si vous faites une Maladresse sur le jet, réalisez un Test sur le Tableau de la Colère des Dieux (**WFJDR**, p. 218) à la place.",
+    "descRef": {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "penitence",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "005b94385fc57a7f"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -1030,7 +1160,20 @@
       }
     ],
     "resolver": "masterWeapon",
-    "desc": "Certaines armes sont si inhabituelles que pour les maîtriser, leur nouveau propriétaire doit passer un temps considérable à s'entraîner. Par exemple, peu de Personnages sont capables d'utiliser efficacement le couteau de lancer de Harald L'Infâme, forgé par Magnin. Les tuteurs ne peuvent pas faire de miracles : pour véritablement maîtriser une telle arme, il faut avoir la patience d'échouer et de recommencer indéfiniment.\n\nAprès ce difficile entraînement, faites un Test de **Corps à corps** ou de **Projectiles Complexe (−10)** selon la spécialisation de l'arme que vous tentez de maîtriser. Si le Test réussit, vous avez maîtrisé l'arme. Si vous échouez, le Personnage devra attendre le prochain moment de pause après une aventure pour recommencer.",
+    "descRef": {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "entrainement-avec-une-arme-inhabituelle",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "48ada560ab098f6d"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -1080,7 +1223,20 @@
       }
     ],
     "resolver": "identifyByResearch",
-    "desc": "Au cours de leurs aventures, les Personnages peuvent tomber sur des objets magiques. Ils peuvent avoir des effets évidents et simples à comprendre, ou des effets passifs qui s'activent qu'on les ait compris ou pas.\n\nCependant, certains artéfacts magiques ne peuvent être activés que par un code secret, un geste spécifique, ou en résolvant une énigme. Bien qu'il existe des personnes spécialisées dans la compréhension de ces artéfacts, leurs services peuvent être chers et leurs résultats peu fiables. Les Personnages qui ont la Compétence Recherche peuvent passer du temps à essayer de comprendre leurs qualités et particularités, mais cela peut s'avérer risqué.\n\nCe qu'ils apprennent dépend du résultat d'un Test de **Recherche Complexe (−10)**.",
+    "descRef": {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tester-des-objets-magiques",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "f53d5423f4618414"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -1184,7 +1340,20 @@
       }
     ],
     "resolver": "mecenat",
-    "desc": "Altdorf accueille de nombreux comédiens, saltimbanques, et charlatans, qui se battent tous pour attirer l'attention d'un mécène fortuné.\n\nSi vous le souhaitez, lorsque vous pratiquez une Opération Bancaire (**WFJDR**, p. 196) à Altdorf, vous pouvez choisir d'investir votre argent durement gagné en sponsorisant un dramaturge prometteur. C'est une bonne façon de gagner une réputation de mécène des arts, et parfois, d'avoir un retour sur son investissement. Comme pour n'importe quel investissement, vous devez réaliser deux Opérations : une première quand vous donnez votre argent (au moins 5 CO) et une seconde quand vous essayez de le récupérer. Quand vous tentez de récupérer votre investissement, faites un Test d'**Évaluation Intermédiaire (+0)** pour voir si vous avez été capable de trouver un auteur de talent, et consultez le tableau ci-contre pour déterminer le résultat.",
+    "descRef": {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mecenat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bbb38392a38dd3d1"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -1340,7 +1509,20 @@
       }
     ],
     "resolver": "opportunityTrade",
-    "desc": "Si votre voyage vous fait passer par des ports appropriés, vous pouvez tenter de faire du commerce d'opportunité. Un achat ou une vente rapide peut faire une grosse différence. Vous pouvez investir jusqu'à l'équivalent de la valeur totale d'Encombrement disponible et non surchargé de votre bateau en couronnes d'or. Effectuez un Test étendu de **Marchandage Complexe (–10)** nécessitant 10 DR et autorisant jusqu'à trois tentatives. Reportez-vous au tableau ci-dessous pour connaitre le résultat de votre investissement.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "commerce-d-opportunite",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "530ab1feda4348ff"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "etendu",
@@ -1408,7 +1590,20 @@
       }
     ],
     "resolver": "crewTraining",
-    "desc": "Votre équipage pourrait devenir plus compétent. Choisissez l'une de vos Compétences utiles à la gestion d'un bateau. Vous passez votre temps à former l'équipage à cette Compétence. Effectuez un Test de **Commandement Difficile (–20)** suivi d'un Test **Difficile (–20)** dans la Compétence à entraîner. En cas de succès, augmentez le score de l'équipage dans la Compétence que vous lui avez apprise d'un nombre égal au nombre de DR obtenus sur le Test de Commandement et dépensez 2 pistoles d'argent en frais et en grog de félicitations par membre de l'équipage entraîné. Vous ne pouvez pas augmenter un score de Compétence au-delà de vos propres Augmentations dans cette Compétence. Seuls les PNJ peuvent gagner des Augmentations grâce à cette Activité.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "entrainement-d-equipage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9dfb7501383d9aa6"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -1695,7 +1890,20 @@
         "difficulty": "intermediaire"
       }
     ],
-    "desc": "Un Personnage peut tenter de renforcer son armée avec des troupes supplémentaires avant la bataille. Il existe de nombreuses façons de rassembler des troupes. Des mercenaires, tels que les terrifiantes troupes de choc des ogres, peuvent être engagés ; les paysans du coin peuvent être mobilisés ; et les nobles peuvent être charmés, soudoyés ou intimidés. Certaines de ces actions nécessitent des Tests de Compétences avec une Difficulté déterminée au cas par cas. En cas de Succès, le rassemblement augmente la Puissance de l'armée de +5. En cas de Succès Stupéfiant (+6), la Puissance augmente de +10. En cas d'Échec Stupéfiant (–6), elle est réduite de –10, peut-être à cause d'une mutinerie, ou d'une perte de moral entraînant une désertion.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rassembler-des-forces",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "557b5d9b6428d1d6"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -1958,7 +2166,20 @@
         "difficulty": "intermediaire"
       }
     ],
-    "desc": "Parfois, la source du problème n'est pas l'ennemi, mais sa propre armée : troupes blessées, moral au plus bas, désertion, etc. Un Personnage peut résoudre ces soucis en utilisant un Test de Compétence au cours d'une Scène de Motivation. En cas de Succès, la Puissance de l'armée augmente de +DR. Il peut s'agir d'une Scène courte et ne durer qu'une tentative, ou d'un Test étendu sur plusieurs Rounds de bataille. Une Scène de Motivation peut également être composée de différents Tests de Compétence accordant un bonus important.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "motivation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "975d3caa6323ba09"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -1995,7 +2216,20 @@
     },
     "sceneKind": "combat",
     "rounds": 2,
-    "desc": "Si un ou plusieurs Personnages sont équipés d'Armes à distance, ils disposent de 2 Rounds pour attaquer l'ennemi en approche. Les Personnages peuvent ouvrir le feu dès qu'ils sont à portée. Ils peuvent tirer jusqu'à ce que l'ennemi les attaque ou jusqu'à atteindre un lieu sûr. Les ennemis courent et se déplacent à leur vitesse maximum. Chaque attaque réussie réduit la Puissance adverse de 1 pour chaque ennemi touché. Si une cible est neutralisée ou tuée, la Puissance adverse est encore réduite de 2. Les attaques à distance visant une foule ne touchent jamais la même cible deux fois. Au cours de ces Scènes, les Personnages qui en sont capables peuvent également utiliser des armes de siège.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pluie-de-fleches",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b90207c0416cca81"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2030,7 +2264,20 @@
     },
     "sceneKind": "combat",
     "rounds": 3,
-    "desc": "Une arme ou un allié important doit être protégé de l'ennemi pendant quelques Rounds pendant qu'il récupère ou prépare une attaque puissante. Cette situation est résolue en 3 Rounds de Combat, pendant lesquels l'ennemi tente d'attaquer une cible précise. Les Personnages doivent protéger la cible pendant la durée de la Scène. En cas de succès, réduisez la Puissance adverse de –5 ou augmentez celle de votre armée de +5. Un Personnage qui réussit un Test de Compétence en soutien à la cible réduit le nombre de Rounds de 1.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protection",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3aa3199217b0168d"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2078,7 +2325,20 @@
       "maxRounds": 5,
       "enemyBonusPerHold": 10
     },
-    "desc": "Les Personnages ont pris le contrôle d'une position avantageuse, mais l'ennemi est en train de les submerger. Chaque Round, l'ennemi effectue un Test opposé contre les Personnages en utilisant des Compétences adaptées à la situation. On nomme le nombre cumulé des DR : Point de rupture. Si le Point de rupture atteint 10 ou plus, ou si 5 Rounds se sont écoulés, les Personnages sont écrasés et la Scène se conclut par une déroute. Les Personnages vont devoir lutter pour s'enfuir s'ils ont essuyé une défaite cuisante au cours des Rounds précédents. Pour chaque Round où les Personnages ont tenu leur position avant que le Point de rupture n'atteigne 10, l'armée adverse perd –2 de Puissance, mais obtient un bonus cumulatif de +10 pour les Rounds successifs.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tenez-votre-position",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3bf842346cb2210d"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2134,7 +2394,20 @@
         "difficulty": "intermediaire"
       }
     ],
-    "desc": "Les Personnages ont 3 Rounds pour empêcher l'ennemi de porter un coup dévastateur à leur armée et réduire sa Puissance de –10. Échouer à une Scène de Compte à rebours entraîne une Scène de Motivation, permettant aux Personnages d'aider à guérir ou motiver les troupes blessées.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "compte-a-rebours",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1a558970dd86bc49"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2182,7 +2455,20 @@
     },
     "sceneKind": "combat",
     "rounds": 3,
-    "desc": "Qu'il s'agisse d'aborder un navire ennemi, ou charger les remparts d'un château à l'aide d'une tour de siège, une Scène de Percée nécessite qu'un Personnage prenne le contrôle d'une position ennemie en éliminant tous les soldats adverses ou en remplissant un objectif précis. Les Personnages disposent de 3 Rounds pour accomplir leur objectif, ce qui augmentera la Puissance de leur armée de +10. En cas d'échec, les Personnages peuvent décider de battre en retraite ou participer à une Scène de Charge si l'ennemi appelle des renforts.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "percee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4395da4c7aaadfeb"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2381,7 +2667,20 @@
     },
     "sceneKind": "combat",
     "rounds": 2,
-    "desc": "Si un ou plusieurs Personnages chargent à corps perdu dans la mêlée, ils peuvent se battre pendant un maximum de 2 Rounds. Le camp qui mène une charge commence avec 1 Avantage, puis chacun agit tour à tour par ordre d'Initiative. Pour chaque ennemi touché par les Personnages, la Puissance ennemie diminue de 1. Pour chaque ennemi neutralisé ou tué, la Puissance diminue encore de 2.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "charge",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8ad69e4e990745d7"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2415,7 +2714,20 @@
       "page": 223
     },
     "sceneKind": "combat",
-    "desc": "Le champ de bataille se retrouve soudainement figé lorsque les généraux (dont idéalement l'un des Personnages) de chaque armée se font face. D'un accord tacite, chacun dégaine son arme, tandis que les troupes les encerclent pour les laisser se battre. Le camp vaincu au cours du duel voit sa Puissance réduite de –20 tandis que les troupes assistent à la mort de leur commandant. Si un autre Personnage intervient et tue le général adverse, leur Puissance n'est réduite que de –10 et ils sont impliqués dans une Scène de Charge contre l'ennemi.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duel",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e58dab7d2045f2ca"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2474,7 +2786,20 @@
     "threat": {
       "penalty": -20
     },
-    "desc": "Attirés par le sang et la mort sur le champ de bataille, un groupe de sanguinaires de Khorne s'est infiltré dans le camp des Personnages. Les troupes sont incontrôlables sous l'effet de la peur et de la panique. Tant que les sanguinaires ne sont pas vaincus, tous les Tests qu'impliquent les autres Scènes subissent une pénalité de -20, à cause du désordre occasionné.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intrus",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e56f308290c7256d"
+        }
+      ]
+    },
     "outcomes": []
   },
   {
@@ -2498,7 +2823,20 @@
         "difficulty": "intermediaire"
       }
     ],
-    "desc": "**Le rassemblement :** alors qu'ils s'arrêtent pour récupérer, tous les Personnages peuvent effectuer un Test de **Résistance Intermédiaire (+0)** pour guérir un nombre de Blessures égal au DR + le Bonus d'Endurance. Un Personnage avec la Compétence Guérison peut effectuer un Test de **Guérison Intermédiaire (+0)** pour aider les autres Personnages à soigner des Blessures supplémentaires. Il est également possible d'utiliser des potions de guérison et d'autres possessions.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-bataille",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "21615433fa4a074a"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -2528,8 +2866,38 @@
         "difficulty": "accessible"
       }
     ],
-    "desc": "Vous passez du temps à entraîner l'un de vos animaux. Effectuez un Test de **Dressage Accessible (+20)**. En cas de réussite, ajoutez une Compétence à votre animal, choisie parmi les Traits de créature Dressé (voir page 339).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dressage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "52e6c34e9b3d2fc3"
+        }
+      ]
+    },
     "resolver": "dressageAnimal",
+    "voiesParGroupe": [
+      {
+        "groupe": {
+          "id": "animal-doue"
+        },
+        "discipline": {
+          "id": "dresse-dompte"
+        },
+        "competence": {
+          "id": "emprise-sur-les-animaux"
+        },
+        "talent": {
+          "id": "affinite-avec-les-animaux"
+        },
+        "mature": "complexe"
+      }
+    ],
     "outcomes": [
       {
         "on": "reussite",
@@ -2615,7 +2983,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "Cette Activité vous permet d'apprendre les dernières nouvelles venant de loin. Tentez un Test de **Ragot Intermédiaire (+0)**. Sur un succès, vous apprenez une rumeur intéressante : chaque DR ajoute une autre rumeur, et elles peuvent même être en lien avec votre aventure à venir. Si vous échouez sérieusement (un Échec Impressionnant), vous apprenez quelque chose de faux, mais êtes convaincu que c'est réel ; pour faciliter les choses, le MJ peut effectuer le lancer en secret à votre place.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dernieres-nouvelles",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "54770a84b5878c9d"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -2747,7 +3128,20 @@
       "outsidePenalty": 1
     },
     "resolver": "combatTraining",
-    "desc": "Des Guerriers trop longtemps éloignés du champ de bataille peuvent voir leurs Compétences de combat perdre en efficacité. Un entraînement rigoureux et régulier atténue non seulement ce souci, mais peut apporter un avantage supplémentaire au moment opportun. Si vous entreprenez cette Activité, vous passez vos journées à vous entraîner avec les armes que vous connaissez, perfectionnant vos Compétences pour le jour où cela sera crucial. Après avoir entrepris cette Activité, tentez un Test de **Compétence Intermédiaire (+0)** en utilisant une Compétence de Corps à corps ou Projectiles. Sur un succès, vous pouvez inverser un Test de la Compétence associée une fois pendant votre prochaine aventure. Notez-le sur votre Feuille de Personnage. Vous pouvez entreprendre cette Activité plusieurs fois si vous le souhaitez.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "entrainement-au-combat",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "c8e2034997857996"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -3211,7 +3605,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 198,
-      "note": "CRB 048 l.121-123"
+      "note": "CRB 048 l.121-123 ; ADE II 04 l.79-85"
     },
     "icon": "navigation/compendium",
     "contexts": [
@@ -3219,15 +3613,170 @@
     ],
     "flow": {
       "kind": "sequence",
-      "etapes": []
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "commanderUnOuvrage",
+                "facteurDeDelai": 2,
+                "artisans": {
+                  "savant": {
+                    "profil": {
+                      "id": "humain"
+                    },
+                    "carriere": {
+                      "id": "sorcier-5e"
+                    },
+                    "niveau": 3
+                  },
+                  "artisan": {
+                    "profil": {
+                      "id": "humain"
+                    },
+                    "carriere": {
+                      "id": "artisan-5e"
+                    },
+                    "niveau": 3
+                  }
+                },
+                "qualites": [
+                  {
+                    "id": "raffine"
+                  },
+                  {
+                    "id": "solide",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "faveurAcquise",
+                "level": "mineure",
+                "sens": "due",
+                "envers": {
+                  "id": "artisan-5e"
+                }
+              }
+            ]
+          }
+        }
+      ]
     },
     "temps": {
-      "activites": 1
+      "activites": 2
     },
-    "blocked": {
-      "ticket": "#5277",
-      "raison": "Omission documentée (maison) : les objets sur mesure de CRB 048 l.123 (commandes de la Guilde des Ingénieurs, poisons rares, objets ensorcelés, prix « very high » à « staggering », Faveurs) n'existent dans aucune donnée d'objet : aucune liste ni aucun prix ne les porte, la Commission enchaînée n'aurait rien à commander."
-    }
+    "expert": "requis",
+    "maison": "CRB 048 l.123 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création imprimés (ADE II 04 l.25-36), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil)."
+  },
+  {
+    "id": "equipement-sur-mesure",
+    "type": "activities",
+    "label": "Équipement sur mesure",
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "equipement-sur-mesure",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "425646464e5f13a5"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 197,
+      "note": "LDB 23 l.100 ; ADE II 04 l.79-85"
+    },
+    "maison": "LDB 23 l.100 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création imprimés (ADE II 04 l.25-36), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil).",
+    "flow": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "commanderUnOuvrage",
+                "facteurDeDelai": 2,
+                "artisans": {
+                  "savant": {
+                    "profil": {
+                      "id": "humain"
+                    },
+                    "carriere": {
+                      "id": "sorcier"
+                    },
+                    "niveau": 3
+                  },
+                  "artisan": {
+                    "profil": {
+                      "id": "humain"
+                    },
+                    "carriere": {
+                      "id": "artisan"
+                    },
+                    "niveau": 3
+                  }
+                },
+                "qualites": [
+                  {
+                    "id": "raffine"
+                  },
+                  {
+                    "id": "solide",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "faveurAcquise",
+                "level": "mineure",
+                "sens": "due",
+                "envers": {
+                  "id": "artisan"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "temps": {
+      "activites": 2
+    },
+    "expert": "requis"
   },
   {
     "id": "invention",
@@ -3387,6 +3936,23 @@
       }
     ],
     "resolver": "dressageAnimal",
+    "voiesParGroupe": [
+      {
+        "groupe": {
+          "id": "animal-doue"
+        },
+        "discipline": {
+          "id": "dresse-dompte"
+        },
+        "competence": {
+          "id": "emprise-sur-les-animaux"
+        },
+        "talent": {
+          "id": "affinite-avec-les-animaux"
+        },
+        "mature": "complexe"
+      }
+    ],
     "stake": [
       {
         "genre": "reussite",
@@ -3577,7 +4143,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "Vous utilisez cette Activité pour observer une cible potentielle et obtenir des avantages lors de futures entreprises criminelles. Un Charlatan peut étudier un marchand afin d'usurper au mieux son identité lors d'une escroquerie future, ou un Pilleur de Tombes peut rôder autour d'un Temple de Morr, surveillant les allées et venues des prêtres pour avoir une idée de leurs pratiques et de l'agencement des Jardins de Morr.\n\nTentez un Test de **Perception Intermédiaire (+0)**, bien que la Difficulté puisse être modifiée pour une cible particulièrement facile ou difficile. Sur un succès, vous pouvez inverser un Test concernant votre cible une fois pendant votre prochaine aventure. Notez-le sur votre Feuille de Personnage. Vous pouvez entreprendre cette Activité plusieurs fois si vous le souhaitez. En outre, le MJ devrait vous fournir des informations (ou désinformations !) concernant votre cible en fonction des DR que vous obtenez.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "observer-une-cible",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "609fc08861a3b195"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -3815,7 +4394,20 @@
       "outsidePenalty": 1
     },
     "resolver": "reputation",
-    "desc": "C'est bien connu, l'argent est roi. Si vous cherchez à exercer votre influence et à élever votre statut social, vous devez être prêt à lâcher un peu de votre fortune. Tout élan donné à votre réputation retombera quand l'argent cessera de couler, alors vous devriez exploiter cet avantage tant que ça dure.\n\nLes Personnages peuvent dépenser de l'argent pour augmenter leur Standing de +1 pour la prochaine aventure, après quoi le bonus disparaît. Cela coûte le maximum de vos revenus standards (p 52). Donc si vos revenus sont de 4D10 sous de cuivre, il vous en coûtera 40sc et nécessite un Test de **Compétence de Carrière Intermédiaire (+0)** (voir Gagner de l'argent grâce au Statut p.51). Sur un succès, votre Standing augmente de +1. Si vous obtenez un Succès Stupéfiant (+6), il augmente de +2. Si vous échouez, vous avez juste gaspillé votre argent. Si vous obtenez un Échec Stupéfiant (-6), votre basse flatterie a tellement exaspéré vos pairs que votre Standing diminue de -1 pour la durée entière de votre prochaine aventure.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reputation",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "326b169a9b62c7d3"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "regle",
@@ -4196,7 +4788,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "Comme tous les guerriers ne le savent que trop bien, chaque style possède sa méthode pour le contrer. Un épéiste est vaincu par la longue allonge d'une lance et une zweihänder ne parvient pas à toucher un noble agile armé d'une rapière.\n\nCe sont ces expériences frustrantes qui poussent souvent un combattant à explorer de nouvelles approches, par exemple frapper son adversaire avec la garde de son épée, lui donner des coups de tête ou attraper sa lame à mains nues. Ces tactiques sont risquées par nature, mais elles déstabilisent un opposant qui s'attendait à une attaque plus organisée.\n\nLes plus braves consultent le fascicule décrivant la Défense de Leitdorf, censé avoir été rédigé par le comte Marius Leitdorf d'Averland. Paradoxalement, il décrit une série de manœuvres offensives inhabituelles pour contrer les défenses orthodoxes. Après avoir utilisé cette technique, d'abord vous panserez vos blessures et ensuite, vous pourriez décider de ne plus jamais tenter de bravade aussi excessive.\n\nAprès avoir entrepris cette Activité, effectuez un Test de **Corps à Corps Complexe (–10)**. En cas de Succès, une fois au cours de la prochaine aventure, vous pouvez faire appel au bénéfice suivant : après un ou plusieurs Rounds lors desquels vous êtes Engagé contre un adversaire, vous pouvez déclarer que vous employez la Défense de Leitdorf. Portez une attaque en effectuant un Test opposé de **Corps à Corps** avec une pénalité de -10.\n\nVotre adversaire ne peut ni utiliser ses Talents ni ajouter ses Augmentations de Compétence quand il se défend contre cette attaque. Après avoir résolu l'attaque, si vous remportez le Test, vous subissez 1d10 Dégâts qui ignorent l'Armure. Si votre adversaire remporte le Test, il vous inflige un Coup Critique car la manœuvre risquée vous expose et vous rend vulnérable.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "defense-de-leitdorf-guerriers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "dfc488d80cb8c123"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -4305,7 +4910,20 @@
       "scope": "ever"
     },
     "resolver": "punchausen",
-    "desc": "L'avènement de l'imprimerie a répandu les pamphlets parmi les masses. Certains de ceux qui font imprimer des prospectus se concentrent sur les prêches religieux ou la dénonciation de leurs opposants politiques, mais il en existe toujours qui recherchent des textes susceptibles d'attirer un public plus large, et les histoires sanglantes des aventuriers itinérants sont toujours très demandées. Imprimés sur le papier le moins cher possible et illustrés d'estampes montrant des scènes sensationnelles pour susciter la curiosité des illettrés, ces contes d'épouvante sont populaires dans de nombreuses parties de l'Empire. Les guerriers qui veulent un peu d'argent et de célébrité peuvent tenter de raconter leurs aventures à un imprimeur.\n\nAprès avoir entrepris cette Activité, effectuez un Test de **Charme Complexe (–10)** ou un Test de **Divertissement (Narration) Intermédiaire (+0)**. En cas de Succès, vous recevez 2d10 pistoles et une fois au cours de la prochaine aventure, vous pouvez inverser les dés sur un Test de **Charme** ou de **Divertissement (Narration)** car l'une des personnes qui vous écoutent a récemment lu ou entendu lire à haute voix votre récit.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fabuleuse-vente-des-aventures-du-comte-de-punchausen-guerriers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "044c2b8608be74d7"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -4332,33 +4950,165 @@
       "book": "aux-armes",
       "page": 138
     },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "ragot"
         },
-        "difficulty": "intermediaire"
+        "difficulty": "intermediaire",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "not",
+              "of": {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "guerriers"
+                ],
+                "depuis": "toujours"
+              }
+            },
+            "crans": -1
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "contremaitre-lieu"
+                  }
+                },
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "contremaitre-objectif"
+                  }
+                },
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "contremaitre-personnalite"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "corps-a-corps"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "projectiles"
+                  }
+                }
+              ],
+              "difficulty": "complexe",
+              "difficultyBy": [
+                {
+                  "cond": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "classeDeCarriere",
+                      "classes": [
+                        "guerriers"
+                      ],
+                      "depuis": "toujours"
+                    }
+                  },
+                  "crans": -1
+                }
+              ]
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "aComposer": {
+                      "plafond": {
+                        "rule": "remaniement-plafond"
+                      }
+                    }
+                  },
+                  {
+                    "op": "blessureCritique",
+                    "lieu": "aleatoire",
+                    "severite": -20
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "aComposer": {
+                      "plafond": {
+                        "rule": "remaniement-plafond"
+                      }
+                    }
+                  },
+                  {
+                    "op": "blessureCritique",
+                    "lieu": "aleatoire",
+                    "severite": "prixDeLObjet"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
-    "classGate": {
-      "classes": [
-        "guerriers"
-      ],
-      "outsidePenalty": 1,
-      "scope": "ever"
     },
-    "resolver": "contremaitre",
+    "temps": {
+      "activites": 1
+    },
     "desc": "Le bon équipement fait souvent la différence entre le succès et l'échec, la victoire et la défaite, la vie et la mort. Le matériel de première qualité est souvent bien trop cher pour un humble aventurier, mais dans les parties plus ou moins louches du Vieux Monde, quelques pièces et un mot glissés discrètement à un vieux compagnon peuvent révéler une occasion d'acquérir ce que vous désirez. Les missions à accomplir pour cela sont toujours dangereuses et souvent fatales, mais le jeu peut en valoir les cicatrices.\n\nPour entreprendre cette Activité, choisissez une Possession, appliquez-lui les Atouts souhaités et calculez son coût final, en arrondissant à la couronne d'or la plus proche. Le coût devrait normalement être limité à 20 CO, mais le MJ peut lever cette limite s'il le veut.\n\nEnsuite, effectuez un Test de **Ragot Intermédiaire (+0)** pour localiser un ancien associé qui peut vous envoyer sur une mission adéquate. En cas de Succès, ce contact vous détaille un travail lors duquel vous pouvez mettre la main sur l'objet demandé, soit en paiement, soit en vous en emparant pendant la mission elle-même.\n\nLa mission est dangereuse. Effectuez un Test de **Corps à Corps** ou de **Projectiles Complexe (–10)**. En cas de Succès, vous recevez à la fois l'objet désiré et une Blessure Critique sur une Localisation tirée au hasard mais en enlevant 20 sur le jet du Tableau des Critiques (minimum 01). En cas d'Échec, vous recevez l'objet et une Blessure Critique sur une Localisation tirée au hasard, mais en ajoutant au lancer sur le Tableau des Critiques autant que le coût de l'objet en Couronnes d'or. Vous ne pouvez pas dévier ce Critique avec votre armure, mais un point de Destin pourrait vous permettre d'éviter certaines conséquences.\n\nConsultez le tableau en page 139 pour générer les détails d'une mission aléatoire.",
     "stake": [
       {
         "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "les détails d'une mission tirés aux trois tables (lieu, objectif, commanditaire) — la mission elle-même n'est pas modélisée."
+        "titre": "Ragot réussi",
+        "effet": "un ancien associé vous confie une mission, qui met l’objet choisi à votre portée."
       },
       {
         "genre": "echec",
-        "titre": "Échec",
+        "titre": "Ragot raté",
         "effet": "aucun contact."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Mission réussie",
+        "effet": "vous recevez l’objet, et une Blessure critique à une Localisation tirée au hasard, à −20 au Tableau des Critiques et sans Déviation."
+      },
+      {
+        "genre": "echec",
+        "titre": "Mission ratée",
+        "effet": "de même, mais le prix de l’objet en CO s’ajoute au Tableau des Critiques."
       }
     ],
     "stakeForm": "descripteur"
@@ -4376,7 +5126,20 @@
       "page": 34
     },
     "resolver": "ritualFocus",
-    "desc": "Les Rituels peuvent être accomplis entre les aventures en tant qu'Activité. Il est avisé de consacrer autant de temps que possible pour en préparer un et de l'effectuer sans se presser. Il y a des avantages à l'entreprendre en tant qu'Activité plutôt que de le réaliser pendant le temps de jeu normal. Mais l'inconvénient est que ses effets pourraient s'estomper au moment où l'aventure recommence, ou bien que les ennemis du lanceur de sorts aient eu vent des travaux magiques engagés et prennent des contre-mesures.\n\nUn Rituel entrepris en tant qu'Activité peut avoir lieu dans un environnement propice à l'activité magique et il existe de tels endroits partout dans le monde. Si le MJ et le Joueur sont d'accord, le lanceur de sorts devrait trouver assez facilement un site de Saturation magique Élevée ou Extrême.\n\nComme le lanceur de sorts peut aborder le Rituel à un rythme régulier, il a ainsi plus de chances de l'accomplir sans incident. Afin de représenter ce second avantage, le NI du Rituel est réduit de moitié (arrondi à l'entier supérieur). Il ne s'agit pas tant de canaliser moins d'énergie magique, mais de consacrer de longues périodes à préparer correctement le rite et à le suivre lentement et prudemment.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "accomplir-un-rituel",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0f9b940f14e19632"
+        }
+      ]
+    },
     "maison": "Le passage ne fixe ni Compétence ni Difficulté PROPRES à l'Activité : chaque Activité est un Round de Focalisation (`VDM 02 l.129-141`, `resolveFocus`, `engine/magic.ts`) cumulant du DR jusqu'au NI réduit de moitié (`VDM 02 l.777`, `openRitualFocus`, `noyau/interludeFlow.ts`) ; Difficulté Intermédiaire non fixée par le RAW, alignée sur `resolveFocus` en combat. Composants/Conditions/Sacrifices/Conséquences (`SpellData['ritual']`) sont en PROSE non structurée — non consommés/appliqués (#879 volet 1). Les 3 Rituels au NI FORMULE (`cn: null`) ne sont pas engageables ici (#879 volet 2).",
     "blocked": {
       "ticket": "#879",
@@ -4422,7 +5185,20 @@
       "book": "vents-de-la-magie",
       "page": 34
     },
-    "desc": "Les familiers sont assez limités dans leurs capacités à s'améliorer, étant en partie mus par le pouvoir de leur sorcier créateur. Ils ne peuvent pas utiliser les règles d'Activités, sauf si leur créateur passe du temps à les éduquer.\n\nPour améliorer son familier, le sorcier qui l'a créé doit choisir cette Activité et effectuer un Test de **Recherche Difficile (−20)**. Le familier peut lui apporter son soutien. S'il réussit ce Test, le sorcier peut imprégner son familier du pouvoir nécessaire pour qu'il entreprenne une Activité de son propre chef. Toutefois, même si le sorcier est parvenu à donner une Activité à son familier, celui-ci doit encore la réaliser pour en avoir les bénéfices.\n\nLe familier peut immédiatement entreprendre l'une des Activités suivantes chaque fois que son créateur accomplit l'Activité *Améliorer un familier* :\n\n- 0 Entraînement (voir **WFJDR**, page 197)\n- 0 Apprentissage particulier (voir **WFJDR**, page 196 ; un familier ne peut pas apprendre les Talents Béni, Invocation ou Âme pure)\n- 0 Entraînement avec une arme inhabituelle (voir **Altdorf**, page 219 ; uniquement pour les familiers de combat)\n- 0 Tester des objets magiques (voir **Altdorf**, page 219 ; uniquement pour les familiers de sorts et de pouvoir)",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ameliorer-un-familier",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "54344813e0bcbb86"
+        }
+      ]
+    },
     "blocked": {
       "ticket": "#731",
       "raison": "Aucun familier n'existe en donnée ni en entité de jeu : l'Activité octroyée au familier n'a aucun porteur, et le budget d'Activités ne connaît que les héros du groupe."
@@ -4557,7 +5333,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "La création de potions peut être un procédé laborieux et les Personnages souhaiteront peut-être s'y atteler entre deux aventures. Un Personnage peut s'y essayer sur une potion précise en suivant le procédé décrit à la page 160. Ceci suppose qu'il a tous les ingrédients sous la main ou qu'il réussit à les trouver en choisissant l'Activité *Passer commande* ou *Réunir des ingrédients*.\n\nIl doit également avoir accès à un laboratoire, sauf s'il a le Talent *Concocter* (page 161).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brasser-une-potion",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "b70976bc527a232f"
+        }
+      ]
+    },
     "maison": "Le Test de brassage a quatre approches (Métier (Alchimiste)/(Apothicaire)/(Herboriste) ou Focalisation) et sa Difficulté croise l'Instabilité de la potion (VDM 12 folio 160) ; l'Instabilité et la Difficulté de création ne sont pas des champs de la potion — Métier (au choix) + Focalisation, Intermédiaire (+0) par défaut.",
     "blocked": {
       "ticket": "#2999",
@@ -4616,7 +5405,20 @@
       "book": "vents-de-la-magie",
       "page": 34
     },
-    "desc": "Réunir des ingrédients pour des potions suppose qu'un Personnage passe une semaine dans un lieu adéquat comme expliqué à la page 155. Si le MJ pense qu'un tel endroit est suffisamment proche, le Personnage peut dépenser une Activité à réunir des ingrédients. S'il échoue au premier essai, il peut réessayer en réalisant une deuxième Activité.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reunir-des-ingredients",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4fa8d7f6f81fc951"
+        }
+      ]
+    },
     "maison": "Le lieu « suffisamment proche » (VDM 02 l.800) est l’arbitrage maison de la règle optionnelle `ingredients-a-proximite`.",
     "stake": [
       {
@@ -4769,7 +5571,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "Quiconque possède la Compétence Métier (Alchimiste) peut s'essayer à l'alchimie ordinaire ou « Basse Alchimie ». Pour l'essentiel, elle consiste à isoler des éléments chimiques, les combiner pour créer des composés, ou encore se servir de la connaissance scientifique lors de la création de petits artefacts simples.\n\nPour pouvoir utiliser la Compétence Métier (Alchimiste), un Personnage a besoin d'un laboratoire ou de posséder le Talent Concocter (**WFJDR**, page 135).\n\nLes procédés alchimiques ne sont pas sans risque. Si un Personnage obtient une Maladresse à un Test de Métier (Alchimiste) pour créer un artefact alchimique, quelque chose s'est terriblement mal passé. Lancez 1d10, ajoutez les degrés d'échec et consultez le **Tableau des Catastrophes de brassage** à la page 161.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-alchimie-ordinaire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "936f8a87ed4cb420"
+        }
+      ]
+    },
     "maison": "Aucune Difficulté n'est fixée pour la Basse Alchimie en général (elle l'est par artefact) : Intermédiaire (+0) par défaut.",
     "blocked": {
       "ticket": "#730",
@@ -4852,7 +5667,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "La Haute Alchimie prend une pincée des principes appris dans l'alchimie ordinaire et ajoute au mélange une touche de *Chamon*. Un alchimiste peut créer des artefacts d'une grande puissance en choisissant des composants riches en énergie magique. Seuls les Personnages dotés du Talent *Seconde vue* peuvent s'y essayer.\n\nLes sorciers Dorés et les alchimistes ordinaires chevronnés fabriquent des matériaux avec la Haute Alchimie. Pour ce faire, l'alchimiste doit d'abord créer une substance ordinaire associée au matériau. Il n'y a que lui qui puisse le faire, afin de s'assurer de la bonne utilisation des énergies magiques latentes contenues dans les matériaux bruts. Il effectue ensuite un Test étendu de **Métier (Alchimiste)** pour imprégner la substance de la qualité magique.\n\nLorsqu'ils tournent mal, les travaux de Haute Alchimie peuvent être désastreux. Si un Personnage effectue un Test de Métier (Alchimiste) et obtient une Maladresse, lancez 1d10 + 3. Ajoutez les degrés d'échec et consultez le **Tableau des Catastrophes de brassage** à la page 161.\n\nCréer un objet à l'aide de la Haute Alchimie est source de fierté pour un sorcier Doré ou un alchimiste. Les créateurs de ces concoctions grandioses gagnent le respect profond de leurs pairs et, s'ils vendaient ces objets précieux, ils pourraient en majorer le prix de 100 fois celui du matériau brut.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-haute-alchimie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "0c0476fc31772f2f"
+        }
+      ]
+    },
     "maison": "Le RAW impose le Talent Seconde vue, qui n'a pas de champ de gate sur ActivityDef. La Difficulté et la cible de DR du Test étendu sont fixées PAR matériau (Al-kahest Difficile (−20)/20 DR, Poudre de Leonardo Complexe (−10)/20 DR…) : Intermédiaire (+0) par défaut, cible de DR non exprimable sans résolveur.",
     "blocked": {
       "ticket": "#730",
@@ -5234,59 +6062,6 @@
     }
   },
   {
-    "id": "ecrire-des-parchemins",
-    "type": "activities",
-    "label": "Écrire des parchemins",
-    "icon": "navigation/memoriser",
-    "contexts": [
-      "interlude"
-    ],
-    "flow": {
-      "kind": "test",
-      "test": {
-        "skill": {
-          "id": "savoir",
-          "spec": "magie"
-        },
-        "difficulty": "intermediaire"
-      },
-      "reussite": {
-        "kind": "sequence",
-        "etapes": []
-      },
-      "echec": {
-        "kind": "sequence",
-        "etapes": []
-      }
-    },
-    "temps": {
-      "activites": 1
-    },
-    "source": {
-      "book": "vents-de-la-magie",
-      "page": 153
-    },
-    "desc": "Il est possible de créer des parchemins en entreprenant l'Activité *Artisanat* comme cela est expliqué dans **Archives de l'Empire Vol. II**. Un lanceur de sorts peut également créer un parchemin en cours de partie selon le procédé suivant :\n\n- 0 Il doit avoir accès au Sort qu'il souhaite lier, grâce à sa mémoire ou à l'aide d'un grimoire.\n- 0 Il doit posséder un nécessaire d'écriture et un parchemin ou du papier vélin.\n- 0 Il doit avoir le Talent *Lire/Écrire*.\n- 0 Il doit effectuer un Test étendu de **Savoir (Magie) Intermédiaire (+0)**, totalisant 20 DR (chaque Test dure 1 minute).\n- 0 Il doit lancer le Sort sans Incantation Imparfaite et peut se servir de la Focalisation. S'il réussit, le Sort n'est pas lancé, mais est correctement inscrit sur le parchemin. S'il échoue, le parchemin est détruit.",
-    "maison": "Le Test est ÉTENDU et totalise 20 DR (chaque Test dure 1 minute) : ActivityDef.extended n'exprime qu'un DR PAR Étape de voyage, pas une cible cumulée — la cible de 20 DR reste non exprimable sans résolveur (patron craftExtended).",
-    "blocked": {
-      "ticket": "#890",
-      "raison": "Un objet générique `parchemin-de-sort` existe (trappings.json) mais sans liaison à un Sort précis : `ItemCapabilities` (src/data/schemas/defs/trappings.ts) n'a pas de canal reliant un parchemin au Sort mémorisé qu'il inscrirait. Cible de DR cumulée du Test étendu : #864."
-    },
-    "stake": [
-      {
-        "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "le Sort est inscrit sur le parchemin."
-      },
-      {
-        "genre": "echec",
-        "titre": "Échec",
-        "effet": "le parchemin est détruit."
-      }
-    ],
-    "stakeForm": "descripteur"
-  },
-  {
     "id": "mendier",
     "type": "activities",
     "label": "Mendier",
@@ -5459,7 +6234,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "La Compétence de Charme peut être utilisée pour mendier dans les rues. Un Test réussi vous vaudra un nombre de sous de cuivre égal à votre Bonus de Sociabilité x DR par heure de la part des passants, dont la Difficulté est modifiée par le discours choisi pour mendier et à quel point votre apparence peut susciter la sympathie. Si vous n'obtenez pas de DR, mais que vous réussissez quand même le Test, vous ne réussissez à glaner qu'un sou. Un Échec Stupéfiant (-6) signifie que vous vous êtes peut-être attiré des ennuis avec les gardes locaux, ou avec d'autres mendiants du coin, ou que vous avez essuyé d'importants échecs.\n\n**Remarque :** les Personnages surpris à mendier par leurs pairs ou associés perdront probablement leur Statut, à moins qu'ils n'aient déjà une Carrière de Mendiant, ou une autre Carrière sans ressources.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mendier",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "73e2922f011c13ea"
+        }
+      ]
+    },
     "maison": "Le livre donne un gain PAR HEURE sans dire combien d'heures dure une journée de mendicité, ne chiffre ni le modificateur de discours ni celui d'apparence, ne détaille pas les trois « ennuis » d'un Échec Stupéfiant, ne chiffre ni la chance d'être surpris par ses pairs ni l'amende des gardes : cinq règles optionnelles éditables (groupe Social) et la table `mendier-ennuis` portent ces valeurs, aucune n'est figée au moteur. La DIFFICULTÉ de base est elle aussi maison — `intermediaire` : LDB 09 l.97 ne chiffre que la MODIFICATION de la Difficulté (discours, apparence), jamais son socle. Enfin, AUCUN gate de lieu : le livre situe l'Activité « dans les rues », ce qu'aucun champ de `MapPlace` (`data/schemas/defs-scenes/worldmap.ts`) n'exprime aujourd'hui — l'indice de Taille de communauté (1 Hameau … 4 Grande ville) n'existe que NICHÉ dans `port` et `market`, jamais sur le lieu ; gater l'Activité sur une offre de marché reviendrait à lire « au marché » là où le livre dit « dans les rues », et la fermerait sur les 10 lieux des 4 campagnes livrées (mesuré 2026-09-06 : 0 lieu porte `market`).",
     "stake": [
       {
@@ -7259,14 +8047,35 @@
       "effet": {
         "type": "givePossession",
         "nature": "navire",
-        "navires": [
-          "barque-fluviale",
-          "esquif",
-          "knarr",
-          "barge-fluviale",
-          "langskip",
-          "grande-barge",
-          "bateau-de-patrouille"
+        "parmi": [
+          {
+            "id": "barque-fluviale",
+            "type": "vehicle"
+          },
+          {
+            "id": "esquif",
+            "type": "vehicle"
+          },
+          {
+            "id": "knarr",
+            "type": "vehicle"
+          },
+          {
+            "id": "barge-fluviale",
+            "type": "vehicle"
+          },
+          {
+            "id": "langskip",
+            "type": "vehicle"
+          },
+          {
+            "id": "grande-barge",
+            "type": "vehicle"
+          },
+          {
+            "id": "bateau-de-patrouille",
+            "type": "vehicle"
+          }
         ],
         "auLieu": true,
         "fretEnRabais": {
@@ -10210,5 +11019,593 @@
       "type": "regle"
     },
     "defense": 1
+  },
+  {
+    "id": "chercher-un-animal-doue-la-nuit",
+    "type": "activities",
+    "label": "Chercher un animal doué la nuit",
+    "icon": "scenario/bestiaire",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "finding-a-gifted-animal",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4afb9c22e2ff80f9"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 79,
+      "note": "ADE3 69 l.5"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "difficile"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "givePossession",
+          "nature": "bete",
+          "parmi": [
+            {
+              "id": "blaireau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "chat-doue",
+              "type": "creature"
+            },
+            {
+              "id": "corbeau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "renard-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hibou-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hermine-douee",
+              "type": "creature"
+            }
+          ],
+          "auHasard": true,
+          "jeune": {
+            "chance": 25
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "talent",
+          "id": "seconde-vue"
+        },
+        {
+          "kind": "talent",
+          "id": "perception-de-la-magie"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut le Talent Seconde vue ou Perception de la magie pour reconnaître un animal doué.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 79
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le héros trouve et garde un animal doué dont l’espèce est tirée au hasard, jeune 1 fois sur 4 ; l’animal n’est pas dompté."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "aucun animal doué ne se montre."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Une Activité vaut un seul Test, quand le livre en demande un par nuit de recherche. L’animal repéré est capturé et suit le héros, sans être dompté."
+  },
+  {
+    "id": "chercher-un-gite-d-animal-doue",
+    "type": "activities",
+    "label": "Chercher un gîte d’animal doué",
+    "icon": "scenario/bestiaire",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "finding-a-gifted-animal",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "86282c3ea42ec48f"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 79,
+      "note": "ADE3 69 l.7"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "ou": [
+          {
+            "skill": {
+              "id": "pistage"
+            },
+            "difficulty": "accessible"
+          }
+        ],
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "givePossession",
+          "nature": "bete",
+          "parmi": [
+            {
+              "id": "blaireau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "chat-doue",
+              "type": "creature"
+            },
+            {
+              "id": "corbeau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "renard-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hibou-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hermine-douee",
+              "type": "creature"
+            }
+          ],
+          "jeune": true,
+          "chance": 50
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "talent",
+          "id": "seconde-vue"
+        },
+        {
+          "kind": "talent",
+          "id": "perception-de-la-magie"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut le Talent Seconde vue ou Perception de la magie pour reconnaître un animal doué.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 79
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le héros trouve un gîte de l’espèce choisie ; 1 fois sur 2, il y prend un jeune animal doué, qui n’est pas dompté."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "aucun gîte n’est trouvé."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Une Activité vaut un seul Test et un seul gîte, quand le livre ne dit pas la durée de la recherche. Le Talent demandé est celui de la recherche de nuit, qui reconnaît un animal doué. L’animal pris au gîte suit le héros, sans être dompté. Ses parents ne défendent pas le gîte : ni le Trait Territorial, ni l’Emprise sur les animaux à −30 ne s’y jouent."
+  },
+  {
+    "id": "mediter-pour-un-animal-doue",
+    "type": "activities",
+    "label": "Méditer pour attirer un animal doué",
+    "icon": "scenario/magie",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "finding-a-gifted-animal",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "cc773acbb29396c4"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 79,
+      "note": "ADE3 69 l.9-11"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "focalisation"
+        },
+        "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "givePossession",
+          "nature": "bete",
+          "parmi": [
+            {
+              "id": "blaireau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "chat-doue",
+              "type": "creature"
+            },
+            {
+              "id": "corbeau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "renard-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hibou-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hermine-douee",
+              "type": "creature"
+            }
+          ],
+          "jeune": {
+            "chance": 50
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "talent",
+      "id": "harmonisation-aethyrique"
+    },
+    "refus": {
+      "texte": "Il faut le Talent Harmonisation aethyrique pour appeler un animal doué par la méditation.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 79
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un animal doué de l’espèce choisie rejoint le héros, jeune 1 fois sur 2 ; il n’est pas dompté."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "aucun animal doué ne répond à l’appel."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Une Activité vaut un seul Test, quand le livre en demande un par nuit de méditation. Le joueur choisit l’espèce, que le livre laisse au meneur. L’animal venu suit le héros, sans être dompté."
+  },
+  {
+    "id": "produit-fini",
+    "type": "activities",
+    "label": "Produit fini",
+    "icon": "objet/divers",
+    "contexts": [],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.102-115"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-produit-fini",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "38e2b906af01fe0d"
+        }
+      ]
+    },
+    "maison": "Le tableau range un DR total de 0 sous « 0 à +1 » et sous « 0 à -1 » (ADE II 04 l.111-112) : à 0, la bande suit la réussite des deux Tests. L’explosion de l’échec Stupéfiant (ADE II 04 l.115) inflige à chaque auteur les Dégâts de la Bombe (LDB 62 l.78) à une Localisation tirée au hasard, réduits par le Bonus d’Endurance et les Points d’Armure. Une commande dont l’ouvrage est à recommencer l’est aux frais de l’artisan, dans le même délai, sur un échec Impressionnant (ADE II 04 l.114) ; sur un échec Stupéfiant, commande et prix sont perdus.",
+    "outcomes": [
+      {
+        "minSL": 6,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "poserDesQualites",
+                "qualites": [
+                  {
+                    "id": "incassable"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": 4,
+        "maxSL": 5,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "poserDesQualites",
+                "auChoix": "atout"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": 2,
+        "maxSL": 3
+      },
+      {
+        "minSL": 1,
+        "maxSL": 1,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "retarderLOuvrage",
+                "pct": 50
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "reussite",
+        "minSL": 0,
+        "maxSL": 0,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "retarderLOuvrage",
+                "pct": 50
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "echec",
+        "minSL": 0,
+        "maxSL": 0,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "particularites-et-maledictions"
+                },
+                "relance": {
+                  "rangees": [
+                    "particularite-aucune",
+                    "particularite-runes-naines"
+                  ],
+                  "mod": 40
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": -1,
+        "maxSL": -1,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "particularites-et-maledictions"
+                },
+                "relance": {
+                  "rangees": [
+                    "particularite-aucune",
+                    "particularite-runes-naines"
+                  ],
+                  "mod": 40
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": -3,
+        "maxSL": -2,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "particularites-et-maledictions"
+                },
+                "mod": 40
+              },
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "particularites-et-maledictions"
+                },
+                "mod": 40
+              },
+              {
+                "op": "poserDesQualites",
+                "auChoix": "defaut"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": -5,
+        "maxSL": -4,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "recommencerLOuvrage",
+                "auxFraisDeLArtisan": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "maxSL": -6,
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 12,
+            "ignoreTB": false,
+            "ignoreAP": false,
+            "localisationAuHasard": true
+          }
+        ],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "recommencerLOuvrage"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "DR total de 0 ou plus",
+        "effet": "l’objet est créé, en retard à 0 ou +1, avec un Atout de plus dès +4."
+      },
+      {
+        "genre": "echec",
+        "titre": "DR total de 0 ou moins",
+        "effet": "une Particularité ou une Malédiction, deux et un Défaut dès -2, l’ouvrage perdu dès -4."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "creation-d-artefact",
+      "type": "regle"
+    }
   }
 ]

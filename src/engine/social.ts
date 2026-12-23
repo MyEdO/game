@@ -10,6 +10,7 @@ import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { t } from '../i18n';
 import type { FlowTest } from './flowCore';
+import { qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
 import { RULE_REF } from './ruleRefs';
 import type { ActiveEffect, Combatant, EffectSource, ModLine } from './types';
 import { avecSigne } from '../lib/avecSigne';
@@ -98,6 +99,16 @@ function ecartDeStatut(actor: Status, target: Status): number {
 /** LDB 08 l.9-11. */
 export function statusMeets(actual: Status, need: Status): boolean {
   return ecartDeStatut(actual, need) >= 0;
+}
+
+/** Le Statut que l'interlocuteur de Statut `sien` prête à `c` à un Test de `competence` : celui de `c`, ou un Échelon
+ *  au-dessus de `sien` quand un objet qui sert `c` le lui vaut et qu'il y gagne. ADE II 04 l.269 */
+export function statutPourLInterlocuteur(c: PorteurDeStatut & PorteurDObjets, competence: string, sien: Status, cat: Catalogue = catalogueDuProcessus()): Status {
+  const propre = actorStatus(c, cat);
+  if (!c.items?.some((it) => qualitesQuiServent(c, it, cat).some(({ caps }) => caps?.echelonAuDessus?.some((s) => s === competence)))) return propre;
+  const rang = Math.min(ECHELONS_DE_STATUT.length - 1, ECHELONS_DE_STATUT.indexOf(sien.tier) + 1);
+  const prete = { tier: ECHELONS_DE_STATUT[rang], standing: propre.standing };
+  return statusMeets(propre, prete) ? propre : prete;
 }
 
 /** Le Statut auquel se comptent les gains d'un héros de Statut `sien` : `statut` quand il passe le sien, sinon le sien. PUR.

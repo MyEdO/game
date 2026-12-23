@@ -27,7 +27,7 @@ const WHITELIST = new Set<string>([
   'src/noyau/combatHooks.ts', // définit runCombatHooks
   'src/noyau/combat/roundHooks.ts', // bus-owned : boucles de cycle onRoundEnd/onRoundStart
   'src/noyau/combat/turnHooks.ts', // bus-owned : boucles de cycle onTurnStart/onTurnEnd
-  'src/noyau/clockHooks.ts', // bus-owned : boucle de cycle d'HORLOGE onDayStart/onWake (jumeau hors-combat de roundHooks)
+  'src/noyau/clockHooks.ts', // bus-owned : boucle de cycle d'HORLOGE onHorloge/onWake (jumeau hors-combat de roundHooks)
 ]);
 
 

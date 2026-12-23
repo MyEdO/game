@@ -128,7 +128,8 @@ function feuilleTypee(feuille: NoeudDOpsDeManoeuvre, tranches: Tranche[]): FluxD
     else acc.push({ ...tr, ops: [...tr.ops] });
     return acc;
   }, []);
-  return enSequence(fusion.map(({ ops, effets, typeDeDegats }): FluxDeManoeuvre => {
+  return enSequence(fusion.map(({ ops: nues, effets, typeDeDegats }): FluxDeManoeuvre => {
+    const ops = typeDeDegats ? nues.map((o) => (o.op === 'wounds' ? { ...o, typeDeDegats } : o)) : nues;
     const f = enSequence([...(ops.length ? [{ ...feuille, effet: { ...feuille.effet, ops } }] : []), ...(effets ? [effets] : [])]);
     return typeDeDegats ? { kind: 'si', condition: sansImmunite(typeDeDegats), alors: f } : f;
   }));
@@ -137,7 +138,7 @@ function feuilleTypee(feuille: NoeudDOpsDeManoeuvre, tranches: Tranche[]): FluxD
 /** La manœuvre `base` composée avec les règles, les effets et le rendu de son Type de Souffle ; sans Type, la manœuvre
  *  seule. Les règles suivent les Dégâts dans leur liste d'ops : elles lisent les Blessures subies (`woundsDealt`).
  *  Sous un Type à `testDesDegats`, Dégâts et règles ouvrent la branche d'échec de ce Test, que suivent les effets du Type.
- *  LDB 85 l.320-329 ; EDOC 13 l.237 ; LDB 51 l.17 ; TT 10 l.169 ; EERC p.21 */
+ *  LDB 85 l.320-329 ; EDOC 13 l.237 ; LDB 51 l.17 ; TT 10 l.169 ; EERC 024 l.33 */
 export function souffleDuType(
   base: ManeuverDef,
   typeId: string | undefined,

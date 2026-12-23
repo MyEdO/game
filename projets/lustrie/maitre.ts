@@ -3,11 +3,11 @@
 import { entreeDe, type Catalogue, type Scene, type WorldMap } from '../../src/noyau';
 
 /** Le combat du maître du site de rangée `rangee` : la scène de son lieu dans le paquet `projet` et la rencontre cachée
- *  qu'elle porte ; `null` si cette scène n'en porte aucune. */
+ *  dont elle nomme les membres ; `null` si cette scène n'en nomme aucun. */
 export function rencontreDuSite(rangee: string, projet: { worldMap?: WorldMap | null; scenes: readonly Scene[] }, cat: Catalogue) {
   const lieu = projet.worldMap?.places.find((p) => p.site?.rangee === rangee);
   const scene = lieu && projet.scenes.find((s) => s.id === lieu.scene.id);
-  const rencontre = scene?.encounters[0];
+  const rencontre = scene?.encounters.find((r) => r.members?.length);
   if (!scene || !rencontre) return null;
   const membre = scene.entities.find((e) => rencontre.members?.some((m) => m.entityId.id === e.id));
   const maitre = membre?.creature && entreeDe('creatures', membre.creature.id, cat);

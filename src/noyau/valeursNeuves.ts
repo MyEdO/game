@@ -31,6 +31,7 @@ import {
   elementDuNoeud,
   kindDuNoeud,
   neuveDuChamp,
+  noeudDuChampAuPoint,
   nombreNeufDuNoeud,
   recordDuNoeud,
   unionDuNoeud,
@@ -149,6 +150,10 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'endPsych': return opPsy.fin('');
     case 'beginPsych': return opPsy.pose('');
     case 'sbBonus': return { op: 'sbBonus', amount: 1 };
+    case 'castingNumberMod': return { op: 'castingNumberMod', modificateur: { delta: -1, min: 0, source: { book: '', page: 1 } } };
+    case 'multiplieLesSorts': return { op: 'multiplieLesSorts', axe: 'portee', facteur: 2 };
+    case 'imparfaiteMineureIgnoree': return { op: 'imparfaiteMineureIgnoree' };
+    case 'blessuresContreDR': return { op: 'blessuresContreDR', plafond: 1 };
     case 'incomingSpellDRMod': return { op: 'incomingSpellDRMod', amount: -1 };
     case 'charMod': return { op: 'charMod', characteristic: 'force', mod: -10 };
     case 'ap': return { op: 'ap', amount: 1 };
@@ -175,7 +180,15 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'jungleQuiAvance': return { op: 'jungleQuiAvance', deforestations: 1 };
     case 'defricher': return { op: 'defricher' };
     case 'financerUneExpedition': return { op: 'financerUneExpedition', table: { id: '' }, bornes: { min: 1, max: 20 } };
+    case 'retarderLOuvrage': return { op: 'retarderLOuvrage', pct: 50 };
+    case 'recommencerLOuvrage': return { op: 'recommencerLOuvrage' };
+    case 'commanderUnOuvrage': return {
+      op: 'commanderUnOuvrage', facteurDeDelai: 1, qualites: [{ id: '' }],
+      artisans: { savant: { profil: { id: '' }, carriere: { id: '' }, niveau: 1 }, artisan: { profil: { id: '' }, carriere: { id: '' }, niveau: 1 } },
+    };
     case 'tirageCommun': return { op: 'tirageCommun', table: { id: collectionDuCatalogue('effectTables', cat)[0]?.id ?? '' } };
+    case 'poserDesQualites': return { op: 'poserDesQualites', qualites: [{ id: '' }] };
+    case 'taillerLObjet': return { op: 'taillerLObjet', pour: 'moyenne' };
     case 'statusMod': return { op: 'statusMod', amount: 1 };
     case 'grantReverseToken': return { op: 'grantReverseToken' };
     case 'castWard': return { op: 'castWard', radius: 5, mod: 0 };
@@ -185,7 +198,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     // l'op — et le Trait `protection` déclare son Indice sans valeur (`traits.json`, `indice.label`).
     // Aucune zone : elle vient de la ligne « Cible » du sort (ZdE), pas de l'op.
     case 'domeWard': return { op: 'domeWard', trait: { id: '', value: 1 } };
-    case 'attackWardFM': return { op: 'attackWardFM' };
+    case 'attackWardFM': return { op: 'attackWardFM', difficulty: 'accessible' };
+    case 'avantageCompte': return { op: 'avantageCompte', amount: 1 };
+    case 'actionSupplementaire': return { op: 'actionSupplementaire', round: 1 };
     case 'grantWeapon': return { op: 'grantWeapon', label: '', damage: { bonusOf: 'force-mentale' } };
     case 'grantNaturalWeapon': return { op: 'grantNaturalWeapon', label: '', damage: 3 };
     case 'grantFreeAttack': return { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true };
@@ -196,6 +211,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'grantTalent': return { op: 'grantTalent', talent: { id: '' } };
     case 'effetsDeclenches': return { op: 'effetsDeclenches', effects: [sansReferenceElue(triggeredEffectSchema, valeurNeuveDe(triggeredEffectSchema, cat))] };
     case 'suppressTalents': return { op: 'suppressTalents', talents: [{ id: '' }], durationDays: 1 };
+    case 'incomingTestMod': return { op: 'incomingTestMod', skills: [{ id: '' }], amount: -10 };
+    case 'sentinelle': return { op: 'sentinelle', skill: { id: '' }, valeur: 50, tailleMin: 'petite' };
+    case 'immunitePsy': return { op: 'immunitePsy', psych: [''] };
     case 'deitySkillMod': return { op: 'deitySkillMod', pick: 'all', mod: -10, durationHours: 1 };
     case 'deityBan': return { op: 'deityBan', durationDays: 1 };
     case 'prayerForAction': return { op: 'prayerForAction', durationRounds: 1 };
@@ -264,14 +282,15 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'weaponRollMod': return { op: 'weaponRollMod', phase: 'attaque', drMod: -1 };
     case 'weaponDamageMod': return { op: 'weaponDamageMod', mode: 'maxUnits' };
     case 'armourPierce': return { op: 'armourPierce', amount: 1 };
+    case 'multiplieLesBlessures': return { op: 'multiplieLesBlessures', facteur: 2, envers: { id: '' } };
     case 'critOnRoll': return { op: 'critOnRoll', mod: 10, equals: 0 };
     case 'spendAdvantage': return { op: 'spendAdvantage', amount: 1 };
     case 'rollThreshold': return { op: 'rollThreshold', sides: 10, thresholds: [] };
-    case 'rollTable': return { op: 'rollTable', die: { n: 1, sides: 10 }, entries: [] };
+    case 'rollTable': return { op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [] }] };
     case 'rollMutation': return { op: 'rollMutation', table: { id: '' } };
     case 'narrative': return { op: 'narrative', text: '' };
     case 'shipMorale': return { op: 'shipMorale', delta: { sign: 1, dice: { n: 1, sides: 10 } } };
-    case 'manann': return { op: 'manann', delta: { sign: 1, dice: { n: 1, sides: 10 } } };
+    case 'jauge': return { op: 'jauge', jauge: { id: '' }, delta: { sign: 1, dice: { n: 1, sides: 10 } } };
     case 'shipCritical': return { op: 'shipCritical', location: 'aleatoire', count: 1 };
     case 'navireMod': return { op: 'navireMod', m: -1, jusqua: 'carenage' };
     case 'meteoImposee': return { op: 'meteoImposee', jours: { dice: { n: 1, sides: 10 } }, meteo: { vent: { id: 'calme-plat' } } };
@@ -294,7 +313,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'demarquer': return { op: 'demarquer', sorte: { id: marqueSemee(cat)?.sorte ?? '' }, marques: [marqueSemee(cat)?.marque ?? ''] };
     case 'adherer': return { op: 'adherer', sorte: { id: sorteAQuotaSemee(cat) ?? '' } };
     case 'quotaAcquitte': return { op: 'quotaAcquitte', sorte: { id: sorteAQuotaSemee(cat) ?? '' } };
-    // L'op exige l'un de ses trois effets (`mod`, `dr` ou `pctDuTuteur`) : la neuve naît par le premier.
+    // L'op exige l'un de ses effets : la neuve naît par le premier, `mod`.
     case 'modificateurDActivite': return { op: 'modificateurDActivite', activites: [''], mod: 10 };
     case 'coutDActivite': return { op: 'coutDActivite', activites: [''], delta: 1 };
     case 'activiteOfferte': return { op: 'activiteOfferte', activites: [''] };
@@ -331,17 +350,17 @@ export function newEffect(type: Effect['type'], cat: Catalogue = catalogueDuProc
 
 /** La valeur NEUVE du nœud de schéma `noeud` : d'un champ à choix, sa première valeur (`choixDuNoeud`) ; d'un objet,
  *  ses seuls champs dont le nœud n'admet pas le retrait (`videDuNoeud`), chacun à la valeur de départ que sa méta déclare
- *  (`neuveDuChamp`), sinon à sa valeur neuve ; d'une union, celle
+ *  (`neuveDuChamp`), sinon à sa valeur neuve, au point de ceux qui le précèdent (`noeudDuChampAuPoint`) ; d'une union, celle
  *  de sa première variante (`neuveDeLaVariante`) ; d'un record, {} ; d'un tuple, la valeur neuve de chacune de ses positions
  *  (`ariteDuNoeud`) ; d'un nombre, `nombreNeufDuNoeud` ; d'un texte, '' ; d'une liste, [] ; `undefined` pour tout autre nœud, qu'un objet neuf ne porte pas. */
 export function valeurNeuveDe(noeud: unknown, cat: Catalogue = catalogueDuProcessus()): unknown {
   const choix = choixDuNoeud(noeud, cat);
   if (choix) return choix[0]?.valeur;
   const champs = champsDeclares(noeud);
-  if (champs) return Object.fromEntries(champs.flatMap(([cle, n]) => {
-    const neuve = videDuNoeud(n) === undefined ? undefined : neuveDuChamp(noeud, cle) ?? valeurNeuveDe(n, cat);
-    return neuve === undefined ? [] : [[cle, neuve]];
-  }));
+  if (champs) return champs.reduce<Record<string, unknown>>((objet, [cle, n]) => {
+    const neuve = videDuNoeud(n) === undefined ? undefined : neuveDuChamp(noeud, cle) ?? valeurNeuveDe(noeudDuChampAuPoint(noeud, objet, cle, n, cat), cat);
+    return neuve === undefined ? objet : { ...objet, [cle]: neuve };
+  }, {});
   const u = unionDuNoeud(noeud, cat);
   if (u) return u.variantes.length ? neuveDeLaVariante(u, u.variantes[0], undefined, cat) : undefined;
   if (recordDuNoeud(noeud)) return {};

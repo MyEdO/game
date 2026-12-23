@@ -30,7 +30,6 @@ import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
 import { refusActionDepensee, refusHorsDEtatDAgir, refusPriereImposee } from './refusDuTour';
 import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
 import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './combat/advantagePool';
-import { hasActiveFlag } from '../engine/activeFlags';
 import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
 import { healableTargets, modesDOuverture, soinDOuverture } from '../engine/healing';
 import { libelleDuSoin } from './jetsEnVue';
@@ -39,7 +38,6 @@ import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
-import { overcastSourceOf } from '../engine/overcast';
 import { tileKey, type Pt } from './monde/path';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { distanceDeCombat, distanceDeContact } from './monde/footprint';
@@ -61,7 +59,7 @@ import { derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade
 import { dataLabel } from '../data/schemas/dataLabel';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import type { BuiltCascadeStep } from './stepBrand';
-import { DIFFICULTE_DE_LA_GARDE_PAR_FM } from '../engine/ops';
+import { difficulteDeLaGardeParFM } from '../engine/ops';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { chargeArmee, intentionLocale } from './localIntent';
 import { t, type MsgKey } from '../i18n';
@@ -88,6 +86,7 @@ import {
   ciblesDeLaDoubleFrappe,
   castZoneSpell,
   castSpell,
+  sortElu,
   spellSightOf,
   firedWeapon,
   armeDeLaGratuite,
@@ -304,9 +303,7 @@ function batteryAffordance(get: Get, active: Combatant, target: Combatant): Hove
 function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
   const s = get();
   const cat = catalogueDu(s);
-  const sid = s.battle!.selectedSpellId;
-  if (!sid) return { kind: 'none' };
-  const spell = entreeDe('spells', sid, cat);
+  const spell = sortElu(s, active);
   if (!spell) return { kind: 'none' };
   const missile = isMagicMissile(spell);
   // Côté ciblable dérivé de l'EFFET du sort (spellAffinity), non du seul flag Projectile : un sort
@@ -565,7 +562,7 @@ function overcastAffordance(get: Get, _active: Combatant, target: Combatant): Ho
   const caster = actorIn(s, pc.casterId);
   const cat = catalogueDu(s);
   const spell = entreeDe('spells', pc.spellId, cat);
-  if (!caster || !spell || !overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get), cat).some((c) => c.id === target.id)) return { kind: 'none' };
+  if (!caster || !spell || !overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), cat).some((c) => c.id === target.id)) return { kind: 'none' };
   return { kind: 'ok', line: 'dashed', title: spell.label, skill: testSkillLabel(incantationArcane(), cat), base: 0, mod: 0, dmg: null };
 }
 
@@ -680,10 +677,11 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   if (battle.preview) set({ battle: { ...get().battle!, preview: null } });
   // LDB 41 l.142 : le Test de la cible bénie précède tout engagement, charge comprise ; son applier `protection` rejoue
   // ce clic, la garde franchie (`wardCleared`).
-  if (!opts?.wardCleared && hasActiveFlag(target, 'attackWardFM')) {
+  const garde = opts?.wardCleared ? undefined : difficulteDeLaGardeParFM(active, target, cat);
+  if (garde) {
     const etape = monoStep({
       id: idDansLaSequence(get, 'protection'), kind: 'protection', label: t('fenetre.protection'), actor: active,
-      ligne: { test: { characteristic: 'force-mentale' } }, difficulty: DIFFICULTE_DE_LA_GARDE_PAR_FM,
+      ligne: { test: { characteristic: 'force-mentale' } }, difficulty: garde,
       stake: stakeRef('flux', 'protection-test', undefined, cat),
       meta: { source: entiteDAction('attaque'), adversaire: target.id, ...(opts?.intentionId ? { intentionId: opts.intentionId } : {}) },
       annulable: {},
@@ -790,9 +788,9 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
   const horsAtteinte = spell ? castTargetBlock(get, active, spell, target) : null;
   if (horsAtteinte) return void refuserGeste(get, set, horsAtteinte.refus);
   // Sort de ZONE : un token n'est pas une cible (la zone se pose après le jet) → modale.
-  if (castZoneSpell(get, set, active, battle.selectedSpellId)) return;
+  if (castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid)) return;
   // L'incantation peut viser un allié, un ennemi ou soi-même.
-  castSpell(get, set, active, target, battle.selectedSpellId);
+  castSpell(get, set, active, target, battle.selectedSpellId, battle.selectedSupportUid);
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -830,7 +828,7 @@ function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
 function castCommitTile(get: Get, set: Set, active: Combatant, _pt: Pt): void {
   const battle = get().battle;
   if (battle && battle.action === 'incantation' && battle.selectedSpellId && !battle.acted && !get().pendingCast) {
-    castZoneSpell(get, set, active, battle.selectedSpellId);
+    castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid);
   }
 }
 
@@ -903,7 +901,7 @@ const OVERCAST_MODE = {
     const cat = catalogueDu(s);
     const spell = pc && entreeDe('spells', pc.spellId, cat);
     if (!pc || !caster || !spell) return [];
-    return overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get), cat);
+    return overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), cat);
   },
   commitCombatant: (get, _set, _active, id) => { get().jetRegler('incantation', 'ciblesSupplementaires', ciblesBasculees(get().pendingCast?.extraTargetIds, id)); },
 } satisfies TargetingMode;

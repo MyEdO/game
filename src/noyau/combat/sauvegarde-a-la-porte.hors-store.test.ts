@@ -18,6 +18,7 @@
  *  - ce que l'appelant allait faire APRÈS le coup (maillon de balayage, Action d'une frappe gratuite)
  *    est parqué sur SON étape, par IDENTITÉ, et rendu à la reprise.
  */
+import { D10_AU_MOINS } from '../../engine/traits/dispatch';
 import { elanFixe } from '../../engine/elan.testkit';
 import { tableTotale } from '../../lib/tableTotale';
 import { t as tr } from '../../i18n';
@@ -30,6 +31,7 @@ import { seedBattleRng } from '../battleRng';
 import { reglerLaPartie } from '../reglesDeLaPartie.testkit';
 import { emptyScene } from '../monde/scene';
 import { stepInteraction } from '../cascade';
+import { lectureDuTotal } from '../jetsEnVue';
 import type { CascadeStep } from '../pendings';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
@@ -91,6 +93,7 @@ const sauvegardesOuvertes = (): CascadeStep[] =>
 let lues: string[] = [];
 function capter(): void {
   for (const s of banc.getState().pendingCascade?.participants ?? []) {
+    if (s.de?.seuil && s.de.result && !lues.includes(lectureDuTotal(s.de, s.de.result.total))) lues.push(lectureDuTotal(s.de, s.de.result.total));
     for (const l of s.outcome ?? []) if (!lues.includes(texteRedige(l.entree))) lues.push(texteRedige(l.entree));
   }
 }
@@ -100,6 +103,7 @@ function poser(valeur: number): void {
   const st = etapeCourante()!;
   expect(st, 'aucune étape à jouer').toBeDefined();
   banc.getState().jetImposerLeResultat('cascadeTirage', valeur, st.id);
+  capter();
   banc.getState().jetValider('cascade');
   capter();
 }
@@ -144,26 +148,26 @@ describe('coup physique — le dé naît à la porte, AVANT toute mutation', () 
     expect(st.kind).toBe('sauvegarde');
     expect(stepInteraction(st), 'le dé reste à jeter').toBe('de');
     expect(st.de?.spec, 'un 1d10, celui du RAW').toEqual({ n: 1, sides: 10 });
-    expect(st.de?.seuil, 'l’étape PORTE son seuil — la fenêtre peut le montrer').toEqual({ indice: 6, source: { kind: 'trait', id: 'protection' }, dome: true });
+    expect(st.de?.seuil, 'l’étape PORTE son seuil — la fenêtre peut le montrer').toEqual({ ...D10_AU_MOINS, indice: 6, source: { kind: 'trait', id: 'protection' }, dome: true });
     expect(st.actorId, 'le porteur du dé est la cible').toBe(cible.id);
     expect(cible.wounds.current, 'aucune Blessure avant le dé').toBe(30);
     expect((banc.getState().pendingCascade?.participants ?? []).some((s) => s.kind === 'deviation'), 'aucune fenêtre de Critique avant la sauvegarde').toBe(false);
   });
 
-  it('dé POSÉ à 6 (= Indice) : « le coup est ignoré » — aucune Blessure, et la ligne le dit', () => {
+  it('dé POSÉ à 6 (= Indice) : « le coup est ignoré » — aucune Blessure, le dé et le coup le disent', () => {
     const { cible, archer } = monteDome();
     applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche());
     poser(6);
     expect(cible.wounds.current, 'LDB 85 l.278 : « supérieur ou égal » sauve').toBe(30);
-    expect(lignesLues().some((l) => /ignore le coup — sauvegarde 1d10 : 6 ≥ Protection \(6\+\) du Dôme\./.test(l)), lignesLues().join(' | ')).toBe(true);
+    expect(lignesLues()).toEqual(expect.arrayContaining(['6 ≥ Protection (6+) du Dôme', expect.stringMatching(/, mais la sauvegarde ignore le coup\. \(dé fixé\)$/)]));
   });
 
-  it('dé POSÉ à 5 (< Indice) : le coup s’applique, et la RATÉE s’écrit aussi', () => {
+  it('dé POSÉ à 5 (< Indice) : le coup s’applique, et la RATÉE se lit aussi', () => {
     const { cible, archer } = monteDome();
     applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche());
     poser(5);
     expect(cible.wounds.current, 'la sauvegarde a manqué : les Blessures tombent').toBeLessThan(30);
-    expect(lignesLues().some((l) => /n’ignore pas le coup — sauvegarde 1d10 : 5 < Protection \(6\+\) du Dôme\./.test(l)), lignesLues().join(' | ')).toBe(true);
+    expect(lignesLues()).toContain('5 < Protection (6+) du Dôme');
   });
 
   it('GRAPPE : le 2ᵉ dé n’existe QUE si le 1ᵉʳ a raté, et les deux lignes s’écrivent', () => {
@@ -179,8 +183,8 @@ describe('coup physique — le dé naît à la porte, AVANT toute mutation', () 
     poser(9); // Protection (6+) du Dôme → sauvé
     expect(cible.wounds.current, 'le second Trait a sauvé : le coup est ignoré').toBe(30);
     const lues = lignesLues();
-    const rate = lues.findIndex((l) => /n’ignore pas le coup — sauvegarde 1d10 : 3 < Démoniaque \(8\+\)\./.test(l));
-    const sauve = lues.findIndex((l) => /ignore le coup — sauvegarde 1d10 : 9 ≥ Protection \(6\+\) du Dôme\./.test(l));
+    const rate = lues.indexOf('3 < Démoniaque (8+)');
+    const sauve = lues.indexOf('9 ≥ Protection (6+) du Dôme');
     expect(rate, `la ratée du Trait propre manque : ${lues.join(' | ')}`).toBeGreaterThanOrEqual(0);
     expect(sauve, `la réussie du Dôme manque : ${lues.join(' | ')}`).toBeGreaterThanOrEqual(0);
     expect(rate, 'les dés se lisent dans l’ordre où ils sont tombés').toBeLessThan(sauve);
@@ -207,7 +211,7 @@ describe('aucune scission par KIND de porteur (canon : la porte pousse pour tous
     const st = etapeCourante()!;
     expect(st.kind).toBe('sauvegarde');
     expect(st.actorId, 'le dé appartient au démon').toBe(demon.id);
-    expect(st.de?.seuil).toEqual({ indice: 8, source: { kind: 'trait', id: 'demoniaque' }, dome: false });
+    expect(st.de?.seuil).toEqual({ ...D10_AU_MOINS, indice: 8, source: { kind: 'trait', id: 'demoniaque' }, dome: false });
     expect(demon.wounds.current, 'rien n’est appliqué avant son dé').toBe(30);
     poser(8);
     expect(demon.wounds.current, '1d10 ≥ 8 : le coup est ignoré (LDB 85 l.98)').toBe(30);
@@ -282,7 +286,7 @@ describe('Projectile magique — une étape PAR CIBLE, rien roulé en silence', 
     applyCast(banc.getState, banc.setState, mage, [cible], spell, evaluateMissile(mage, cible, spell, cast), true, undefined, undefined);
     const st = etapeCourante()!;
     expect(st.kind, 'la touche magique EST un coup reçu (LDB 85 l.98)').toBe('sauvegarde');
-    expect(st.de?.seuil).toEqual({ indice: 6, source: { kind: 'trait', id: 'protection' }, dome: true });
+    expect(st.de?.seuil).toEqual({ ...D10_AU_MOINS, indice: 6, source: { kind: 'trait', id: 'protection' }, dome: true });
     expect(cible.wounds.current, 'aucune Blessure avant le dé').toBe(30);
     poser(6);
     expect(cible.wounds.current, 'le Dôme a sauvé : le Projectile est ignoré').toBe(30);
@@ -369,7 +373,7 @@ describe('ce que l’appelant allait faire APRÈS le coup est parqué sur SON é
     }
     const lignes = lignesLues();
     const vu = `sauvegardes : ${vus.join(', ')} — PB h2=${h2.wounds.current} h3=${h3.wounds.current} h4=${h4.wounds.current} — ${lignes.join(' | ')}`;
-    const rang = (id: string): number => lignes.findIndex((l) => new RegExp(`${id}.*sauvegarde 1d10`).test(l));
+    const rang = (id: string): number => lignes.findIndex((l) => l.startsWith(`${id} — Sauvegarde : dé `));
     expect(rang('h2'), `h2 a joué SA sauvegarde — ${vu}`).toBeGreaterThanOrEqual(0);
     expect(rang('h3'), `h3 aussi — ${vu}`).toBeGreaterThanOrEqual(0);
     // h4 est le maillon PARQUÉ DEPUIS UN APPLIER : sa poussée vit dans la fenêtre d'insertion, pas dans

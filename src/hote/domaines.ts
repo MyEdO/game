@@ -41,12 +41,13 @@ export function domainesDeLaPartie(etat: Jeu & { readonly catalogue?: Catalogue 
         if (colonie || vacant) lignes.push(fait('Structure', vacant ? 'Vacante' : 'En fonction'));
         for (const offre of offres) lignes.push(fait(offre.sens === 'achat' ? 'Importation' : offre.sens === 'vente' ? 'Exportation' : 'Prestation', offre.nom));
         if (entreprise) {
-          const { dette, associes, revenus } = entreprise;
+          const { dette, associes, atelier, revenus } = entreprise;
           for (const a of associes) lignes.push(fait(a.nom ?? 'Associé', somme(a.apport)));
           if (dette) {
             lignes.push(fait('Créancier', dette.creancier), fait('Dette', somme(dette.montant)),
               fait('Intérêts', somme(dette.interet)), fait('Impayés', dette.impayes));
           } else lignes.push(fait('Dette', 'Aucune'));
+          if (atelier) lignes.push(fait('Atelier', atelier));
           for (const r of revenus) lignes.push(fait(r.nom, libelleDuStatut(r.statut)));
         }
         if (!lignes.length) lignes.push(fait('Prestations', 'Aucune offre disponible'));

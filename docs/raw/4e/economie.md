@@ -24,6 +24,7 @@
 - [Commerce de cargaison (MSRC Compagnon ch.11)](#commerce-de-cargaison-msrc-compagnon-ch11)
 - [Mercenaires — paie au Statut et paie double du danger](#mercenaires--paie-au-statut-et-paie-double-du-danger)
 - [Mercenaires — Test de Commandement pour fuir](#mercenaires--test-de-commandement-pour-fuir)
+- [Mercenaires — Activité confiée ou aidée](#mercenaires--activité-confiée-ou-aidée)
 - [Voir aussi](#voir-aussi)
 - [Implémente (refs code)](#implémente-refs-code)
 
@@ -452,6 +453,31 @@ Les Tests de Commandement peuvent aussi être requis quand les Mercenaires sont 
 **Sources RAW** : `LDB 75 l.7`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eeconomiemercenaires-test-de-commandement-pour-fuir)
+
+---
+
+## Mercenaires — Activité confiée ou aidée
+
+Un mercenaire peut aider à une Activité, ou la mener à la place du Personnage, contre paiement. Il s'engage à l'interlude ou pendant l'aventure ; gagner sa confiance peut baisser son prix (`HOW 02 l.17`).
+
+> « Each NPC can help with, or even carry out, specific Endeavours on the Characters' behalf, for a price. » — HOW 02 l.17
+
+| Mercenaire | Activité | Aide | Mène seul | Revers | Prix |
+|---|---|---|---|---|---|
+| Liriwen (`HOW 09 l.7-11`) | *Observer une cible*, *Dernières nouvelles* | Test Accessible (+20) au lieu d'Intermédiaire (+0), son employeur l'accompagne | oui | Maladresse : on l'a vu avec le groupe | 3/–, 9/– par jour, 3 CO par semaine, ou une information, ou un Délice de Ranald |
+| Henrietta (`HOW 14 l.5-11`) | *Réputation* | Coût ramené à la moitié du revenu maximal, Test « Easy (+10) » | non | Échec Stupéfiant : elle prend ses distances | 3/–, 9/– par jour, 3 CO 4/– par semaine ; jamais pour un Statut de Bronze |
+| Lantern (`HOW 05 l.5-7`) | aucune : intimider, livrer | porte 15 points d'Encombrement | oui, hors Activité | Test Intermédiaire (+0) de Force Mentale raté : il recourt à la violence | 6/–, 1 CO par jour, 6 CO par semaine, en pièces ou en viande |
+| Angela (`HOW 18 l.5-7`) | *Entraînement* : Pistage, Chevaucher (Cheval) | maître | non | aucun | le prix de l'Entraînement, sinon un service contre un service |
+
+**Lecture du jeu.** L'offre se paie quand on la prend, et vaut pour l'interlude suivant (`delayedEffect`, `auProchainInterlude`). L'aide est l'op `modificateurDActivite` : modificateur au Test, part du coût. L'Activité menée est l'Effet `confierUneActivite` : l'exécutant jette le Test, ses conséquences vont à l'employeur, qui n'y dépense aucune Activité ; le `revers` lit la Maladresse et le DR du même jet.
+
+**« Easy (+10) ».** La Difficulté Facile vaut +40 (`LDB 12 l.145-148`) : le nom et le nombre du livre se contredisent. L'aide vaut +10, valeur maison : c'est le bonus d'un Personnage qui apporte son soutien (`LDB 12 l.189`).
+
+**Sources RAW** : `HOW 02 l.17-21`, `HOW 05 l.5-7`, `HOW 09 l.5-11`, `HOW 14 l.5-13`, `HOW 18 l.5-7`.
+
+**Voir aussi** : *Réputation*, *Observer une cible*, *Dernières nouvelles* → LDB 23 ; paie au Statut → [Mercenaires — paie au Statut et paie double du danger](#mercenaires--paie-au-statut-et-paie-double-du-danger).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eeconomiemercenaires-activite-confiee-ou-aidee)
 
 ---
 

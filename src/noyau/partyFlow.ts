@@ -4,6 +4,7 @@
  * (caractéristiques/compétences/talents/carrière, prothèses), consommables de fiche, butin.
  */
 import { entreeDeGeste, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { impossibleHorsDeSaTaille } from '../engine/size';
 import { Combatant, CharKey, ItemInstance, MAINS, type EffectSource, type Main } from '../engine/types';
 import type { PorteurDeStatut } from '../engine/social';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -170,6 +171,7 @@ import {
   compagnieDeLaPlace,
   compagnieParId,
   effectifDeLaCompagnie,
+  herosPlaces,
   hommesDeMainDe,
   membreParId,
   membresDeLaCompagnieDuGroupe,
@@ -264,10 +266,12 @@ function herosPorteur(get: Get, set: Set, uid: string): string | undefined {
 }
 
 /** Pourquoi le héros `c` ne peut pas porter son objet `uid` : un gantelet verrouillé quand l'un de ses sets tient déjà
- *  un gantelet dans chaque main (`ganteletsAuxMains`). AA 08 l.234 */
+ *  un gantelet dans chaque main (`ganteletsAuxMains`), une pièce impossible hors de sa Taille (`impossibleHorsDeSaTaille`).
+ *  AA 08 l.234 ; ADE II 04 l.306 */
 export function refusDePorter(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const it = c.items?.find((i) => i.uid === uid);
   if (it && peutSeSangler(it, cat) && !maniementAvecSangle(c, it, cat)) return { motif: 'sangleIncompatible' };
+  if (it && impossibleHorsDeSaTaille(it, c.size, cat)) return { motif: 'armureHorsDeSaTaille', qui: nomDe(c) };
   return it && estUnGanteletVerrouille(it) && ganteletsAuxMains(c, it, cat).tenus >= MAINS.length
     ? { motif: 'mainsGantelees', qui: nomDe(c) } : null;
 }
@@ -779,7 +783,7 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
   payWithAllocation(get, set, { debits: soloPayer(heroId, cost), motif: 'composant' });
   set((s) => ecrireActeur(s, heroId, (h) => avecObjet(h, { ...objet, sortLie: spellId }, cat)));
   const source = { entite: { kind: 'sort', id: spellId } } as const;
-  get().ecrireAuJournal([entreeDeFait(hero, faitDArgent(hero, -toBrass(cost)), source), entreeDeFait(hero, faitDePossession(hero, objetPossede(objet), unitesDeLObjet(objet)), source)]);
+  get().ecrireAuJournal([entreeDeFait(hero, faitDArgent(hero, -toBrass(cost)), source), entreeDeFait(hero, faitDePossession(hero, objetPossede(objet, cat), unitesDeLObjet(objet)), source)]);
 }
 
 /** L'entrée de catalogue que crée l'achat d'un composant. LDB 46 l.113 */
@@ -1245,7 +1249,9 @@ export function refusDAjoutAuGroupe(s: Pick<Jeu, 'battle' | 'party' | 'net' | 't
  *  (`remplacerLeHeros`). MyEdO/game#5251 */
 function refusDejaPlace(s: Pick<Jeu, 'party' | 'compagnies' | 'successionDeDestinee'>, heroId: string | undefined): RaisonDuRefus | null {
   if (heroId === undefined) return null;
-  if (etatDuHerosRetire(s.successionDeDestinee, heroId)?.decede) return { motif: 'herosDecede' };
+  const retire = etatDuHerosRetire(s.successionDeDestinee, heroId);
+  if (retire?.decede) return { motif: 'herosDecede' };
+  if (retire?.damne) return { motif: 'herosDamne' };
   const present = placeDuHeros(s, heroId)?.heros;
   return present ? { motif: 'partyDuplicate', qui: nomDe(present) } : null;
 }
@@ -1549,6 +1555,16 @@ export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
   const s = get();
   const place = placeDuHeros(s, heroId);
   if (place) set({ ...patchDuRetrait(s, [place], s), possessions: s.possessions.filter((p) => p.ownerId !== heroId) });
+}
+
+/** Les damnés quittent leur place, groupe ou réserve, devenus PNJ : leur bourse et leurs possessions passent à l'héritier
+ *  du renvoi (`patchDuRenvoi`). LDB 19 l.89 */
+export function emporterLesDamnes(get: Get, set: Set): void {
+  for (const { id } of herosPlaces(get()).filter((h) => h.damned)) {
+    const s = get();
+    const place = garanti(placeDuHeros(s, id), id, 'place du damné');
+    set(patchDuRenvoi(s, s.forgerUnId, [place], compagnieDeLaPlace(s, place)));
+  }
 }
 
 /** Ce que la création d'une compagnie engage : levée sans richesse de départ (`Compagnie.richesseVersee`).

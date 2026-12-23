@@ -40,10 +40,10 @@ Câblé par des **Effects** (`src/data/schemas/defs-scenes/effets.ts`), jamais e
   Manann, dégâts de coque et Moral accumulés — pour un patch, utiliser `adjustVessel`.
 - `adjustVessel` — patch INCRÉMENTAL (`name`/`morale`/`hullCurrent`/`saboteurDR`…) sans réinitialiser le
   reste (ex. `saboteurDR` remis à 0 quand un sabotage est levé, sans toucher la coque).
-- `ops` sur `on: 'navire'` — les ops de NAVIRE (`manann`, `shipMorale`, `shipCritical`, `OPS_DU_NAVIRE`,
+- `ops` sur `on: 'navire'` — les ops de NAVIRE (`jauge`, `shipMorale`, `shipCritical`, `OPS_DU_NAVIRE`,
   `src/engine/faitsDOp.ts`) et les ops de coque (`wounds`) sur le navire de campagne (`src/noyau/navireOps.ts`).
-  L'Humeur de Manann d'une campagne se décale par `{ op: 'manann', factorId }`, `factorId` RÉEL de
-  `src/data/sea-events.json` (réf. de registre `seaManannFactors`), jamais un delta brut anonyme.
+  L'Humeur de Manann d'une campagne se décale par `{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, facteur: { id } }`,
+  un facteur RÉEL de cette jauge (`src/data/jauges.json`), jamais un delta brut anonyme.
 - `saboteurDR` (dans `[-5,0]`) — malus discret aux Tests d'équipage de COMBAT ; s'authore SUR le
   `setVessel`. Effet de combat SEULEMENT : le pipeline de voyage ne lit aucun `GameOp`.
 - `crew` — roster SALARIÉ (`{ roleId, count }`, barème `wage`). `roleId` ∈ ids RÉELS de
@@ -382,6 +382,16 @@ en minute absolue par `scheduleAt(now, spec, cat)` sous le catalogue de la parti
 Une échéance déjà passée à la pose (date antérieure, ou `afterDays:0` avec l'heure du jour déjà écoulée)
 donne `executeAt <= now` : ce n'est PAS une erreur — l'effet/l'objectif tire au tout prochain
 `avancerLeTemps` (repos, voyage, avance de temps), comme tout `delayedEffect` en retard.
+
+À la place d'une échéance d'horloge, `delayedEffect` porte `auProchainInterlude: true` : son `flow` se joue à l'ouverture de
+l'interlude suivant, porté par le héros qui a pris l'offre, sinon par le meneur qui l'a payée. L'aide d'un mercenaire à une
+Activité s'écrit ainsi : une offre à prix, ce `delayedEffect`, puis l'op `modificateurDActivite` (`uneFois`).
+
+L'Activité que le mercenaire mène à la place du héros s'écrit de même : une offre à prix, ce `delayedEffect`, puis
+`confierUneActivite { activite, executant: { profil, carriere, niveau }, revers? }`. L'exécutant jette le Test de l'Activité,
+sa Difficulté jugée sur lui ; les conséquences vont au héros qui a payé, sans qu'il dépense d'Activité. `revers` se joue après
+elles au même jet, ses Conditions `maladresse` et `slThreshold` le lisent, et il ne porte aucun Test. L'Activité doit porter un
+`flow` d'un seul Test, sans choix à la composition, et être de l'édition du héros : l'offre se refuse sinon avant le paiement.
 
 ## 10ter. Bloc narratif (`narratif`, paquet auto-suffisant #765)
 

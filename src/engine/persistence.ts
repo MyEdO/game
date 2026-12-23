@@ -98,8 +98,10 @@ export const REPORT_DE_COMBATTANT = {
   woundDressed: rencontre(REGLE, false), // LDB 09 l.260
   traumas: PERSISTE, handGates: PERSISTE, corruption: PERSISTE, mutations: PERSISTE, damned: PERSISTE, nightmares: PERSISTE,
   attenteExposee: rencontre('Une rencontre interrompt la série d’attentes sous le même péril'), // CRB 037 l.55
+  cadences: PERSISTE,
   blessuresDExposition: PERSISTE, // MSRC 04 l.213
   recuperationsEnAttente: PERSISTE, // CRB 038 l.13, Tests reportés (#253)
+  etapeDeRepos: PERSISTE, // EDOC 08 l.176
   plaieOuverte: PERSISTE, infectionsDePlaie: PERSISTE, // CRB 038 l.31, CRB 039 l.175
   diseases: PERSISTE, hunger: PERSISTE, thirst: PERSISTE, trainDeVie: PERSISTE, maladiesSurvecues: PERSISTE, protectionsDeMaladie: PERSISTE, finsDeSymptome: PERSISTE, residualDiseaseTestMod: PERSISTE, regimeDeBord: PERSISTE,
   diseaseExposure: rencontre(REGLE), // LDB 20 l.25
@@ -116,7 +118,8 @@ export const REPORT_DE_COMBATTANT = {
   soinRencontreUtilise: { sort: true, entree: false }, // LDB 09 l.260
   perteDePBDansLaRencontre: rencontre(REGLE), // CRB 038 l.17
   dosesDeRencontre: { sort: true, entree: [] }, // LDB 72 l.24, l.30
-  premiersGainsDeRencontre: { sort: true, entree: [] }, // CRB 021 l.624
+  premiersDeRencontre: { sort: true, entree: [] }, // CRB 021 l.624
+  premiersDuJour: PERSISTE, // ADE II 04 l.485, l.503
   prieresDeRencontre: { sort: true, entree: {} }, // LDB 41 l.17
   marquesDeDose: PERSISTE, // LDB 72 l.22, l.28
   dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE,

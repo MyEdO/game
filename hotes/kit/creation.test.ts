@@ -406,6 +406,15 @@ describe('la création d’un héros au gabarit du kit', () => {
     ]);
   });
 
+  it('une étape refusée de la frise ne porte aucun jeu et dit son refus au survol (#7525)', () => {
+    const z = zones('species', []);
+    const titre = z['creation.titre']![0];
+    const etapes = titre.etapes!.map((b) => (b.id === 'chars' ? { ...b, refus: 'Choisissez une Carrière.' } : b));
+    const frise = poser({ ...z, 'creation.titre': [{ ...titre, etapes }] }).querySelector('.suite-d-etapes')!;
+    expect(['chars', 'career'].map((id) => { const e = frise.querySelector(`[data-id="${id}"]`)!; return [e.hasAttribute('data-jeu'), e.getAttribute('aria-disabled'), e.getAttribute('data-bulle')]; }))
+      .toEqual([[false, 'true', 'Choisissez une Carrière.'], [true, null, null]]);
+  });
+
   it('les gestes de la page au coin : la précédente, puis la suivante fermée de son refus ; la première page n’a que la suivante', () => {
     const gestes = (page: HTMLElement) => [...page.querySelectorAll<HTMLButtonElement>('#pas .gestes-de-pas .plaque')].map((b) => [b.dataset.id, b.disabled]);
     expect(gestes(poser(zones('chars', [METHODE], 'Total 96/100.')))).toEqual([['precedente', false], ['suivante', true]]);

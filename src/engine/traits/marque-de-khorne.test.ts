@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { isFrenzyCapable, targetedTrigger, sourceCombattant } from '../psychology';
 import { parsePsychTraits } from '../psych/registry';
 import { castBlockedBy, hasTalent } from '../magic';
-import { careerTalentAdditions, traitGrantedTalents, effectiveTalents } from '../talentEffects';
+import { careerTalentAdditions, talentsOctroyes, effectiveTalents } from '../talentEffects';
 import { groupesDe, hiddenGroupsOf } from '../groups';
 import type { Combatant } from '../types';
 import { ciblePsy } from '../psych/ciblage';
@@ -26,7 +26,7 @@ describe('Marque de Khorne — câblage (#516)', () => {
   });
 
   it('Savoir-vivre (Suivants de Khorne) : octroyé structurellement par le passif du Trait', () => {
-    expect(traitGrantedTalents(bearer())).toEqual([{ id: 'savoir-vivre', spec: 'suivants-de-khorne' }]);
+    expect(talentsOctroyes(bearer())).toEqual([{ id: 'savoir-vivre', spec: 'suivants-de-khorne' }]);
   });
 
   it('Savoir-vivre : POSSESSION effective et REQUÊTABLE (#516, réfutation 1) — sur la fiche (`effectiveTalents`) et par `hasTalent`', () => {

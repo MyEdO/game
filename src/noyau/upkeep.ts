@@ -14,12 +14,12 @@
  *     depuis le début de la journée soldée, `enSceneDepuis`, `veilleursDeLaScene`, LDB 09 l.265) ;
  *  3. CONVALESCENCE des Blessures critiques (LDB 18 l.222 : « un nombre de jours égal à 30 – votre Bonus d'Endurance »,
  *     calendaire) — `tickTraumaRecovery`.
- *  4. effets déclenchés d'HORLOGE authorés en DONNÉE (`onDayStart`, et `onWake` le jour d'une nuit
- *     jouée) — `fireClockTriggers` (noyau/clockHooks), sans code par KIND de porteur.
+ *  4. effets du RÉVEIL authorés en DONNÉE (`onWake`, le jour d'une nuit jouée) — `fireWakeTriggers`
+ *     (noyau/clockHooks), sans code par KIND de porteur.
  *  5. TRAIN DE VIE : jours comptés et semaines jugées — `jugerLesTrainsDeVie` (noyau/trainDeVie), LDB 08 l.93-101.
  *  6. GAGES : chaque semaine franchie, la solde des membres à gages — `reglerLesGages` (noyau/gages), LDB 75 l.5.
  * (Corruption : AUCUN déclencheur temporel dans LDB 19 — rien à câbler, vérifié à la source ; les
- * mutations à cadence quotidienne des suppléments passent par leurs `effects: onDayStart`.)
+ * mutations à cadence quotidienne des suppléments passent par leurs effets `onHorloge`, que joue l'avance de l'horloge.)
  *
  * `purgeClockEffects` (appelé à CHAQUE passage, même sans franchissement de jour) dissipe les effets
  * à durée d'HORLOGE arrivés à échéance : contrecoups d'incantation `castPenalties.untilTime`
@@ -88,6 +88,8 @@ import { compteurDeSequence } from './cascade';
 import type { LigneDeDR, ModLine } from '../engine/types';
 import {
   applyRecoveryDay,
+  cloreLEtapeDeRepos,
+  reposeDepuisLAube,
   dailyDiseaseUpkeep,
   needsRecoveryRoll,
   testDeRecuperation,
@@ -98,10 +100,11 @@ import { incubationPendantLeVoyage } from './expositionAMaladie';
 import { t } from '../i18n';
 import { tickTraumaRecovery } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
-import { fireClockTriggers } from './clockHooks';
+import { fireWakeTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { bus, EVT } from './bus';
+import { harmoniserLesBetes } from './dressageDInterlude';
 import { compagnieAuMonde, compagnieParId, herosPlaces, reserveDuGroupe, reserveSoumiseALEntretien } from './compagnies';
 import { lieuALaBorne, noteDuService, sceneDuLogement, sejourClos, sejourEnAttente, serviceDuLieu, type ServiceDuLieu } from './lieuDeLaReserve';
 import { cotisationDeLaCompagnie, faitsDuMouvement, payFromGroup, refusDuMontant, type Cotisation } from './bourseFlow';
@@ -153,9 +156,11 @@ function lignesDEntretien(entrees: readonly EntreeDuJournal[], actorId?: string)
  *  Appelée par la COUTURE du temps (`purgeSurAvanceDHorloge`, tirée par `avancerLHorloge`) ET par
  *  l'entretien quotidien ; couvre le groupe, les réservistes suivis (MyEdO/game#5302), les bêtes qui le suivent
  *  (`betesHorsRencontre`, #6159) ET les combattants d'une bataille en cours (copies de spawn).
+ *  `ecoulees`, les minutes de l'avance, disent le jour franchi (`rendreLePremierDegat`).
  *  RENVOIE les dissipations (reprises dans le rapport du jour au franchissement). */
-export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
+export function purgeClockEffects(get: Get, set: Set, ecoulees = 0): LigneDEntretien[] {
   const { gameTime: now } = get();
+  const nouveauJour = dayIndex(now) > dayIndex(now - ecoulees);
   const expiredLog: LigneDEntretien[] = [];
   const reserve = reserveSoumiseALEntretien(get()).map((m) => m.heros);
   const gardees = fichesGardees(get());
@@ -166,7 +171,8 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
   for (const h of pool) {
     const purge = purgerLHorlogeDuPorteur(get, set, h, now);
     expiredLog.push(...lignesDEntretien(purge.lignes, h.id));
-    mute ||= purge.mute;
+    const rendu = nouveauJour && rendreLePremierDegat(h);
+    mute ||= purge.mute || rendu;
   }
   if (expiredLog.length || mute) {
     set({ party: [...get().party], compagnies: ecrireActeur(get(), reserve.map((h) => h.id), (h) => h).compagnies, possessions: possessionsDesBetesTouchees(get()) });
@@ -174,6 +180,13 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
     if (expiredLog.length) get().ecrireAuJournal(expiredLog.map(({ entree }) => entree));
   }
   return expiredLog;
+}
+
+/** Au jour neuf, les objets de `h` ignorent de nouveau leur premier Dégât ; rend si l'un l'avait fait. ADE II 04 l.349 */
+function rendreLePremierDegat(h: Combatant): boolean {
+  const uses = (h.items ?? []).filter((it) => it.premierDegatDuJour);
+  for (const it of uses) delete it.premierDegatDuJour;
+  return uses.length > 0;
 }
 
 /** Un contrecoup d'incantation échu à la minute `a`. */
@@ -228,7 +241,8 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   return { lignes, mute: reveilDiffere || geles.length > 0 };
 }
 
-/** La purge d'horloge de `h` à l'instant `a` d'un Round écoulé hors combat (`reprendreEntretienDesRounds`) : ses
+/** La purge d'horloge de `h` à l'instant `a` d'un Round écoulé hors combat (`reprendreEntretienDesRounds`) ou d'une
+ *  échéance (`jouerLesEcheances`) : ses
  *  dissipations attendent le prochain bilan comme celles de la couture du temps (`purgeSurAvanceDHorloge`). */
 export function purgerLHorlogeAuRound(get: Get, set: Set, h: Combatant, a: number): EntreeDuJournal[] {
   const { lignes } = purgerLHorlogeDuPorteur(get, set, h, a);
@@ -241,12 +255,12 @@ function garderSousLeursScenes(get: Get, set: Set, gardees: readonly FicheDePnjG
   for (const sceneId of new Set(gardees.map((g) => g.sceneId))) garderLesFichesDesPnj(get, set, gardees.flatMap((g) => (g.sceneId === sceneId ? [g.fiche] : [])), sceneId);
 }
 
-/** Dissipations d'horloge PRODUITES par la couture du temps (`avancerLHorloge`) et pas encore
- *  reprises dans un bilan d'entretien, par état (`Get`, #4862) — drainées par `runDailyUpkeep`. */
+/** Dissipations et effets d'horloge PRODUITS par la couture du temps (`avancerLHorloge`) et pas encore
+ *  repris dans un bilan d'entretien, par état (`Get`, #4862) — drainées par `runDailyUpkeep`. */
 const dissipationsDHorloge = new WeakMap<Get, LigneDEntretien[]>();
 
 /** Les dissipations d'horloge de l'état `get` qui attendent leur bilan (`dissipationsDHorloge`). */
-function dissipationsEnAttente(get: Get): LigneDEntretien[] {
+export function dissipationsEnAttente(get: Get): LigneDEntretien[] {
   const enAttente = dissipationsDHorloge.get(get) ?? [];
   dissipationsDHorloge.set(get, enAttente);
   return enAttente;
@@ -257,12 +271,23 @@ function dissipationsEnAttente(get: Get): LigneDEntretien[] {
  *  mer, chantier naval) dissipe ce qui est échu, y compris ceux qui n'appellent PAS `runDailyUpkeep` (le voyage terrestre et la journée de
  *  mer diffèrent l'entretien à la cascade de nuit). Les lignes attendent le prochain bilan. */
 export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): void {
+  rouvrirLesPremiersDuJour(get, set, minutes);
   dissipationsEnAttente(get).push(
-    ...purgeClockEffects(get, set),
+    ...purgeClockEffects(get, set, minutes),
     ...lignesDEntretien(jeterLesVivresPourris(get, set)),
     ...lignesDEntretien(engagerLesRecueillisEchus(get, set)),
     ...lignesDEntretien(avancerLEquipage(get, set, minutes)),
   );
+}
+
+/** Au changement de jour, le premier État ou la première Blessure Critique du jour s'évite de nouveau (`eviterLePremier`).
+ *  ADE II 04 l.485, l.503 */
+function rouvrirLesPremiersDuJour(get: Get, set: Set, minutes: number): void {
+  const { gameTime: now } = get();
+  const porteurs = herosPlaces(get()).filter((h) => h.premiersDuJour);
+  if (dayIndex(now) === dayIndex(now - minutes) || !porteurs.length) return;
+  for (const h of porteurs) delete h.premiersDuJour;
+  set(touchActors(get()));
 }
 
 /** MDG 15 l.204 */
@@ -558,15 +583,17 @@ export function runDailyUpkeep(
   // CRB 038 l.13, #6164 c.7655114408. La clôture est commune aux deux régimes de blessures.
   const quotidien = momentDeLaRecuperation(cat) === 'finDuJour';
   const recuperations = new Set<string>();
-  /** Le dormeur `dormeur` s'est-il reposé toute la journée `d` ? CRB 038 l.13 ; CRB 039 l.201 */
-  const journeeDeRepos = (d: number, dormeur: boolean): boolean =>
-    dormeur && opts.reposDepuis !== undefined && opts.reposDepuis <= (d - 1) * MINUTES_PER_DAY + dawnMinute(cat);
-  const recuperer = (c: Combatant, d: number, defer: UpkeepDeferTest, dormeur: boolean): void => {
+  /** L'Étape en cours est-elle celle de `id` ? */
+  const enEtape = (id: string): boolean => !!trajetDEtape(get(), voyageursDuHeros(get(), id))?.stage?.livingIds.includes(id);
+  const finirSonEtapeDeRepos = (h: Combatant, jour: number): void => {
+    if (!enEtape(h.id)) cloreLEtapeDeRepos(inBattleId(etat.battle, h.id) ?? h, jour);
+  };
+  const recuperer = (c: Combatant, d: number, defer: UpkeepDeferTest, reposDepuis: number | undefined): void => {
     const cle = `${d}:${c.id}`;
     if (!quotidien || recuperations.has(cle) || !needsRecoveryRoll(c, cat)) return;
     recuperations.add(cle);
     (c.recuperationsEnAttente ??= []).push({ jour: d, manque: c.wounds.max - c.wounds.current });
-    defer({ ...testDeRecuperation(), meta: { journeeDeRepos: journeeDeRepos(d, dormeur) } });
+    defer({ ...testDeRecuperation(), meta: { journee: { jour: d - 1, reposDepuis } } });
   };
   // LDB 09 l.265 ; CRB 039 l.201
   const traitement = entreeDe('regles', 'traitement-des-maladies', cat);
@@ -727,12 +754,13 @@ export function runDailyUpkeep(
         const lignesDuJour = journeeDuHeros(h, {
           gardeManger: assures && !vivresGatesPour(get, h.id) ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h, cat),
           hasWater,
-          soigne: soigne(h, 'groupe', journeeDeRepos(d, true)),
+          soigne: soigne(h, 'groupe', reposeDepuisLAube(d - 1, opts.reposDepuis, cat)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
           ...(incubation ? { peutDeclarer: (maladieId: string) => incubation(h.id, maladieId) } : {}),
         }, d, defer, cat);
         entretienDesPlaies(h, d, defer);
-        recuperer(h, d, defer, true);
+        finirSonEtapeDeRepos(h, d - 1);
+        recuperer(h, d, defer, opts.reposDepuis);
         lines.push(...lignesDuJour);
       }
       // LDB 09 l.523 ; AA 09 l.13, l.15
@@ -757,13 +785,14 @@ export function runDailyUpkeep(
         if (b.dead) continue;
         const defer = differe(get, set, b, d, opts.onDeferTest, cat);
         entretienDesPlaies(b, d, defer);
-        recuperer(b, d, defer, true);
+        recuperer(b, d, defer, opts.reposDepuis);
         if (etat.battle) continue;
         const peutDeclarer = incubation ? (maladieId: string) => incubation(b.id, maladieId) : undefined;
-        const lignes = maladiesEtConvalescence(b, d, differe(get, set, b, d, opts.onDeferTest, cat), soigne(b, 'groupe', journeeDeRepos(d, true)) || soignees.has(b.id), peutDeclarer, cat);
+        const lignes = maladiesEtConvalescence(b, d, differe(get, set, b, d, opts.onDeferTest, cat), soigne(b, 'groupe', reposeDepuisLAube(d - 1, opts.reposDepuis, cat)) || soignees.has(b.id), peutDeclarer, cat);
         lines.push(...lignesDEntretien(lignes, b.id));
       }
       set({ possessions: possessionsDesBetesTouchees(get()) });
+      lines.push(...harmoniserLesBetes(get, set));
       for (const { entree, heros, lieu: borne, services } of reserveDuJour) {
         const h = quotidien ? inBattleId(etat.battle, heros.id) ?? heros : heros;
         if (h.dead) continue;
@@ -780,11 +809,11 @@ export function runDailyUpkeep(
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
         }, d, defer, cat);
         entretienDesPlaies(h, d, defer);
-        recuperer(h, d, defer, false);
+        finirSonEtapeDeRepos(h, d - 1);
+        recuperer(h, d, defer, undefined);
         lines.push(...lignesDuJour);
       }
-      lines.push(...fireClockTriggers(get, 'onDayStart', { rng }, [...party, ...reserveDuJour.map(({ heros }) => heros)]));
-      if (!quotidien && d === etat.lastNightDay) lines.push(...fireClockTriggers(get, 'onWake', { rng }, party));
+      if (!quotidien && d === etat.lastNightDay) lines.push(...fireWakeTriggers(get, { rng }, party));
     }
     if (minuteDAube === null || d <= derniereAube || d > jourDeLaDerniereAube) continue;
     const aube = d * MINUTES_PER_DAY + minuteDAube;
@@ -800,7 +829,7 @@ export function runDailyUpkeep(
       const lieu = borne && prise && !paieLaNote(entree, borne, prise, aube) ? null : borne;
       if (!lieu && !idsAuMonde.has(heros.id)) continue;
       if (lieu && prise) for (const c of contagionsDesCouchages(service!.nuit, prise, heros, rng, d - 1, cat)) contagion(c);
-      lines.push(...lignesDEntretien(nuitDuDormeur(heros, differe(get, set, heros, d, opts.onDeferTest, cat), cat), heros.id));
+      lines.push(...lignesDEntretien(nuitDuDormeur(heros, differe(get, set, heros, d, opts.onDeferTest, cat), { jour: d - 1 }, cat), heros.id));
       dormeurs.push(heros);
     }
     if (groupeDortAuMonde && d > nuitDuGroupe) {
@@ -808,13 +837,13 @@ export function runDailyUpkeep(
       else {
         for (const h of party) {
           if (h.dead) continue;
-          lines.push(...lignesDEntretien(nuitDuDormeur(h, differe(get, set, h, d, opts.onDeferTest, cat), cat), h.id));
+          lines.push(...lignesDEntretien(nuitDuDormeur(h, differe(get, set, h, d, opts.onDeferTest, cat), { jour: d - 1 }, cat), h.id));
           dormeurs.push(h);
         }
         derniereNuitDuGroupe = d;
       }
     }
-    lines.push(...fireClockTriggers(get, 'onWake', { rng }, dormeurs));
+    lines.push(...fireWakeTriggers(get, { rng }, dormeurs));
     // LDB 09 l.554 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17
     for (const compagnie of compagniesQuiCampent) {
       const campeurs = servicesDeLaReserve.flatMap(({ membre }) =>
@@ -861,8 +890,8 @@ export function runDailyUpkeep(
       };
       if (horsBataille || quotidien) entretienDesPlaies(fiche, d, defer);
       reposDesPnj.push(...maladiesEtConvalescence(fiche, d, defer, false, undefined, cat));
-      if (quotidien) recuperer(fiche, d, defer, false);
-      else if (horsBataille && needsRecoveryRoll(fiche, cat)) defer(testDeRecuperation());
+      if (quotidien) recuperer(fiche, d, defer, undefined);
+      else if (horsBataille && needsRecoveryRoll(fiche, cat)) defer({ ...testDeRecuperation(), meta: { journee: { jour: d - 1 } } });
       else applyRecoveryDay(fiche, null, reposDesPnj, cat);
     }
   }

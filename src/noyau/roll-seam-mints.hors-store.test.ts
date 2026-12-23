@@ -37,7 +37,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaTableTiree } from '../engine/tables';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { TESTE_DE_TEST } from './cascade.testkit';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
@@ -99,7 +99,7 @@ describe('#1262 — monoStep : un porteur, un jet, une cible', () => {
     const step = monoStep({
       id: 'h', kind: cleDeFixture('k'), label: fixtureText('L'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU,
       ligne: { test: { characteristic: 'force-mentale' } },
-      reveal: { kind: 'effet', title: 'Ce qui vient d’arriver', lines: [ligneDeTexte('a')] },
+      reveal: { kind: 'effet', title: 'Ce qui vient d’arriver', lines: [entreeDeNarration(fixtureText('a'))] },
     }, CATALOGUE)!;
     expect(step.reveal!.title).toBe('Ce qui vient d’arriver');
   });
@@ -398,7 +398,7 @@ describe('#1262 — les portes d’APPEND', () => {
       table: { tableId: TABLE },
       result: { roll: 60, die: 60, id: 'haute', lines: ['ligne 60'] },
       stake: { key: { dataset: 'combat', kind: 'mutation' } },
-      outcome: [{ entree: ligneDeTexte('ligne 60') }],
+      outcome: [{ entree: entreeDeNarration(fixtureText('ligne 60')) }],
     }, CATALOGUE);
     const [st] = etapes();
     expect(st.table!.result!.id).toBe('haute');

@@ -251,6 +251,11 @@ const LIVRE_TESTS: Required<TestsDuCoeur> = {
     'tenir-tete': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },
   },
   'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 09 l.265, l.269 (maison)' } },
+  'creation-d-artefact': {
+    enchanter: { skill: 'savoir', difficulty: 'tresDifficile', ref: 'ADE II 04 l.94' },
+    'achever-la-magie': { skill: 'savoir', difficulty: 'intermediaire', ref: 'ADE II 04 l.104' },
+    'achever-l-ouvrage': { skill: 'metier', difficulty: 'intermediaire', ref: 'ADE II 04 l.104' },
+  },
 };
 
 const CRB_TESTS: TestsDuCoeur = {

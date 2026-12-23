@@ -43,6 +43,7 @@ const CAT = catalogueDeTest({
   }],
   'classes.json': [CLASSE_DE_L_ATELIER],
   'generateurs.json': [AFFAIRE],
+  'careers.json': [{ id: 'carriere-de-l-atelier', type: 'careers', label: 'Carrière de l’atelier', desc: 'Carrière du banc.', class: { id: idDeFixtureSousCatalogue('classe', CLASSE_DE_L_ATELIER.id, undefined, VIDE) }, source }],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
   'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], TERRAIN],
   'trappings.json': [OBJET_DE_L_ATELIER, {
@@ -69,6 +70,7 @@ const CAT = catalogueDeTest({
   'skills.json': [
     { id: 'athletisme', type: 'skills', label: 'Athlétisme du banc', acces: 'base', characteristic: 'agilite', source },
     { id: 'crochetage', type: 'skills', label: 'Crochetage du banc', acces: 'avancee', characteristic: 'dexterite', source },
+    { id: 'langue', type: 'skills', label: 'Langue du banc', acces: 'avancee', characteristic: 'intelligence', specs: [{ id: 'langue-du-banc', label: 'Langue du banc' }], source },
   ],
   'vehicles.json': [{
     id: 'canot-de-l-atelier', type: 'vehicles', label: 'Canot de l’atelier', source,
@@ -113,9 +115,13 @@ const CAT = catalogueDeTest({
     }],
     tourbillonSwim: { test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, source },
   },
+  'jauges.json': [{
+    id: 'humeur-de-manann', type: 'jauges', label: 'Jauge de l’atelier', porteur: 'navire', base: 0,
+    facteurs: [{ id: 'facteur-de-l-atelier', label: 'Facteur du banc', effect: { sign: 1, dice: DE }, source }], source,
+  }],
   'sea-events.json': {
     id: 'evenements-de-l-atelier', type: 'sea-events', label: 'Événements de l’atelier',
-    manann: { base: 0, portEventMod: 0, factors: [{ id: 'facteur-de-l-atelier', label: 'Facteur du banc', effect: { sign: 1, dice: DE }, source }], source },
+    humeur: { jauge: { id: 'humeur-de-manann' }, modDePort: 0, source },
     boardEvents: { die: DE, entries: [ENTREE_EN_MER] },
     portEvents: { die: DE, entries: [ENTREE_EN_MER] },
     fastVoyage: { die: DE, entries: [ENTREE_EN_MER], source },

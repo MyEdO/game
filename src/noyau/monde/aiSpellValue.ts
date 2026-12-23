@@ -28,7 +28,6 @@ import { makeRNG } from '../../engine/dice';
 import { avecSource, probabiliteDeReussite, cibleDuJetDeCombat } from '../../engine/tests';
 import { soldeDuTest } from '../../engine/reverseToken';
 import { getTestPolicy } from '../../engine/testPolicy';
-import type { SizeCategory } from '../../engine/size';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { evalCondition, spellOps } from '../../engine/flowCore';
 import { GENERIC_DUMMY, opIsBeneficial, opIsDamage, opIsHostileControl } from '../../engine/polariteDesOps';
@@ -79,11 +78,11 @@ export function expectedDamage(attacker: Combatant, target: Combatant, weapon: W
   const { bf, passif } = forceDuPorteur(attacker, cat);
   const totalDamage = finite(effectiveWeaponDamage(weapon, { bf: Number.isFinite(bf) ? bf : 0, passif }, cat) + AVG_DR + psychDRAdjust(attacker, target, cat), NaN);
   if (!Number.isFinite(totalDamage)) return NaN;
-  return p * safeWounds(weapon, target, totalDamage, attacker.size, cat);
+  return p * safeWounds(weapon, target, totalDamage, attacker, cat);
 }
 
-export function safeWounds(weapon: Weapon, target: Combatant, totalDamage: number, attackerSize: SizeCategory | undefined, cat: Catalogue): number {
-  return finite(woundsFromHit(weapon, target, 'corps', totalDamage, 0, 1, attackerSize, cat), 0);
+export function safeWounds(weapon: Weapon, target: Combatant, totalDamage: number, attaquant: Combatant | undefined, cat: Catalogue): number {
+  return finite(woundsFromHit(weapon, target, 'corps', totalDamage, 0, 1, attaquant, cat), 0);
 }
 
 // Dangerosité d'un ÉTAT infligé (« Blessures espérées ») : lue en DONNÉE sur `etats.json` (`aiThreat`,

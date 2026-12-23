@@ -138,7 +138,7 @@ import {
   apparencesDeLOuverture,
   ciblesDAncreDeBataille,
   groupesDuLieu,
-  isWearable,
+  seMetEnUsage,
   objetsDeLInventaire,
   objetDuNarratif,
   objetsInstanciablesDuProjet,
@@ -489,7 +489,7 @@ export interface ZonesDeLEditeur {
    *
    * d'un personnage, son inventaire d'auteur (`inventaire`, chaque objet du projet par son id, vrai s'il est
    * porté) : chaque objet sur sa ligne `inventaire/<id>`, nommé du catalogue, « Porté » pour un objet qui se porte
-   * (`isWearable`), pressé s'il l'est, que sa pression bascule en ôtant les pièces qu'il chevauche (`inventaireApres`,
+   * (`seMetEnUsage`), pressé s'il l'est, que sa pression bascule en ôtant les pièces qu'il chevauche (`inventaireApres`,
    * `equipConflicts`), et « Retirer », ou une ligne qui dit qu'il n'en a aucun, puis, en liste, chaque objet du
    * catalogue et du narratif (`objetsInstanciablesDuProjet`) qu'il n'a pas, à ajouter, non porté ;
    *
@@ -1204,7 +1204,7 @@ function poste(s: SessionDEdition, ent: Scene['entities'][number], p: NonNullabl
   ];
 }
 
-/** L'inventaire du personnage `ent` : chaque objet, par son id, à retirer et, s'il se porte (`isWearable`), porté ou
+/** L'inventaire du personnage `ent` : chaque objet, par son id, à retirer et, s'il se porte (`seMetEnUsage`), porté ou
  *  non ; ou la ligne qui dit qu'il n'en a aucun ; puis, en liste, chaque objet du projet (`objetsInstanciablesDuProjet`)
  *  qu'il n'a pas, à y ajouter. Chaque bouton écrit son intention sur l'objet (`inventaireApres`). */
 function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Ligne)[] {
@@ -1220,7 +1220,7 @@ function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix 
         const objet = instances.get(trappingId);
         const id = `inventaire/${trappingId}`;
         return choix(id, objet?.label ?? resolveTrapping(trappingId)?.label ?? trappingId, [
-          ...(objet && isWearable(objet, s.catalogue) ? [boutonDEdition(`${id}/porte`, t('ecran.editeur.inventaire.porte'), ecrire({ porter: trappingId }), objet.equipped)] : []),
+          ...(objet && seMetEnUsage(objet, resolveTrapping, s.catalogue) ? [boutonDEdition(`${id}/porte`, t('ecran.editeur.inventaire.porte'), ecrire({ porter: trappingId }), objet.equipped)] : []),
           boutonDEdition(`${id}/retirer`, t('ecran.editeur.inventaire.retirer'), ecrire({ retirer: trappingId })),
         ]);
       })

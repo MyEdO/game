@@ -544,10 +544,10 @@ describe('références de campagne dans la scène, les dotations et les objets e
     [{ service: true }, 'onHit', 'arme de campagne maniable'],
     [{ qualities: [{ id: 'equipe' }] }, 'onHit', 'arme de campagne maniable'],
     [{}, 'onRoundEnd', 'ne reçoit pas l’arme du coup'],
-    [{}, 'onDayStart', 'ne reçoit pas l’arme du coup'],
+    [{}, 'onHorloge', 'ne reçoit pas l’arme du coup'],
   ] as const)('une référence locale à la touche exige un porteur et un déclencheur jouables (%j, %s)', (champs, trigger, refus) => {
     const projetAvecDon = (id: string) => projet({
-      narratif: { ...emptyNarratif(), objets: [objet, { ...arme, ...champs, onHitEffects: [{ ...touche(don(id)), trigger }] }] },
+      narratif: { ...emptyNarratif(), objets: [objet, { ...arme, ...champs, onHitEffects: [{ ...touche(don(id)), trigger, ...(trigger === 'onHorloge' ? { tousLes: { jours: 1 } } : {}) }] }] },
     });
     expect(parserSousCatalogue(projetSchema, projetAvecDon('arme-simple'), catalogueDuProcessus()).success).toBe(true);
     const r = parserSousCatalogue(projetSchema, projetAvecDon(objet.id), catalogueDuProcessus());
@@ -559,10 +559,10 @@ describe('références de campagne dans la scène, les dotations et les objets e
   it.each([
     ['un filtre de tir sur une arme de mêlée', (id: string) => ({ ...touche(don(id)), attackType: 'distance' }), 'type d’attaque'],
     ['un effet d’augmentation sans arme', (id: string) => touche({
-      op: 'augmentWeapon', onHitEffects: [{ ...touche(don(id)), trigger: 'onDayStart' }],
+      op: 'augmentWeapon', onHitEffects: [{ ...touche(don(id)), trigger: 'onHorloge', tousLes: { jours: 1 } }],
     }), 'ne reçoit pas l’arme du coup'],
     ['un effet d’invocation sans arme', (id: string) => touche({
-      op: 'grantWeapon', label: 'Invocation', damage: 2, onHitEffects: [{ ...touche(don(id)), trigger: 'onDayStart' }],
+      op: 'grantWeapon', label: 'Invocation', damage: 2, onHitEffects: [{ ...touche(don(id)), trigger: 'onHorloge', tousLes: { jours: 1 } }],
     }), 'ne reçoit pas l’arme du coup'],
     ['un filtre de tir sur une arme invoquée', (id: string) => touche({
       op: 'grantWeapon', label: 'Invocation', damage: 2, onHitEffects: [{ ...touche(don(id)), attackType: 'distance' }],
@@ -656,12 +656,13 @@ describe('références des bâtiments et des ancres de bataille', () => {
 
   it('une bataille résout chaque scène du pool, de la situation et des clés de rencontre', () => {
     const avecBataille = (bataille: Jouet) => projet({ scenes: [sceneMinimale({
+      encounters: [{ id: 'milice' }],
       triggers: [{
         id: 'bataille', rect: { x: 0, y: 0, w: 1, h: 1 },
         flow: { kind: 'effet', effet: { type: 'startMassBattle', battle: { puissanceAlliee: 30, puissanceEnnemie: 40, ...bataille } } },
       }],
     })] });
-    const doc = avecBataille({ scenes: ['charge'], situations: [['motivation']] });
+    const doc = avecBataille({ scenes: ['charge'], situations: [['motivation']], sceneEncounters: { charge: { id: 'milice' } } });
     expect(parserSousCatalogue(projetSchema, doc, catalogueDuProcessus()).success).toBe(true);
     const r = parserSousCatalogue(projetSchema, avecBataille({
       scenes: ['planification'], situations: [['inconnue-1615']], sceneEncounters: { planification: { id: 'milice' } },

@@ -388,7 +388,20 @@
     "type": "traits",
     "label": "Belliqueux",
     "icon": "drapeau/hostilite",
-    "desc": "La créature adore combattre. Tant qu'elle a plus d'Avantages que son adversaire, elle gagne Immunité Psychologique.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "belliqueux",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bccc99438e7f02b2"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -440,7 +453,20 @@
     "label": "Béni",
     "specsSource": "cultBlessings",
     "grantSpecGroups": true,
-    "desc": "La créature est Béni et peut accorder des Bénédictions. La divinité concernée est indiquée entre parenthèses.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "beni-divers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "965dd4972eaea1e6"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -521,7 +547,20 @@
     "id": "bond",
     "type": "traits",
     "label": "Bond",
-    "desc": "La créature a la capacité de bondir haut, grâce à des jambes puissantes, à la magie ou à des ailes courtes. Quand elle Charge ou Court, elle double sa Caractéristique de Mouvement, et elle peut ignorer tous les terrains et les personnages qui s'interposent quand elle les dépasse.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bond",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2f83ff77231a72a8"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -567,7 +606,20 @@
     "id": "champion",
     "type": "traits",
     "label": "Champion",
-    "desc": "La créature est un guerrier exceptionnel. Si elle gagne un Test opposé en se défendant dans un Combat au Corps à corps, elle cause autant de Dégâts que si elle était l'attaquant.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "champion",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8110059e94972185"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -871,6 +923,17 @@
     "label": "Dressé (Magie)",
     "desc": "L'animal est entraîné à ignorer son trait Nerveux en présence de magie, ce qui est nécessaire à la plupart des chevaux utilisés par les Sorciers.",
     "disciplineDeDressage": true,
+    "harmonie": {
+      "groupe": {
+        "id": "animal-doue"
+      },
+      "prerequis": {
+        "id": "dresse-dompte"
+      },
+      "duree": {
+        "semaines": 1
+      }
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -979,7 +1042,20 @@
     "type": "traits",
     "label": "Dressé (Cavalerie de choc)",
     "icon": "voyage/dresse",
-    "desc": "Ce Trait ne peut être pris que par un animal possédant déjà le Trait Dressé (Guerre). La plupart des bêtes de cavalerie, même celles dressées à supporter les rigueurs de la guerre, ne chargeront pas en bon ordre en plein milieu d'une unité ennemie bien armée. Les montures dotées de ce Trait ont été spécialement dressées pour ignorer ce péril et pour foncer directement sur une masse d'ennemis.\n\nQuand ils effectuent une Charge, les Personnages chevauchant une monture qui possède ce Trait peuvent passer outre les créatures plus petites pendant leur Mouvement pour atteindre leur cible. Chaque créature que la monture renverse de cette manière doit réussir un Test d'**Esquive Intermédiaire (+0)** sous peine de subir 4 + Bonus de Force de la monture Dégâts.\n\nToute créature qui subit des Dégâts de cette manière réduit le Mouvement restant de la monture de 2 mètres. Les créatures de Taille supérieure ou égale à celle de la monture arrêtent sa progression. Dans les deux cas, une fois que la Charge de la monture a pris fin, toute créature ennemie à portée d'Allonge d'une attaque au corps à corps est à présent considérée comme Engagée normalement et la Charge est résolue comme si l'une de ces créatures en avait été la cible.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-dresse-cavalerie-de-choc",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "3b54110d2608e2b6"
+        }
+      ]
+    },
     "source": {
       "book": "aux-armes",
       "page": 107
@@ -1068,7 +1144,20 @@
     "type": "traits",
     "label": "Endurant",
     "icon": "ressource/blessures",
-    "desc": "La créature peut encaisser plus de Dégâts que la plupart des autres. Augmentez ses Points de Blessure d'un nombre égal à son Bonus d'Endurance (appliqué avant tout modificateur de Taille).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "endurant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e0ff0afa9c4ed79d"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -1082,7 +1171,20 @@
     "id": "entete",
     "type": "traits",
     "label": "Entêté",
-    "desc": "Les ânes et les mules possèdent souvent le Trait Entêté, qui augmente leur score de FM de +20 et nécessite un Test opposé de **Chevaucher** ou de **Conduite d'attelage/Force Mentale** chaque fois que le cavalier ou le conducteur doit maîtriser l'animal. Si le Test est un échec, l'animal s'arrête net et refuse d'aller plus loin. Il peut être incité à avancer par un Test de **Chevaucher** réussi auquel s'oppose la **Force Mentale** de la créature, ou un Test opposé d'**Emprise sur les animaux** si quelqu'un le dirige par la bride. Dans les deux cas, il ne peut pas aller plus vite que la moitié de la vitesse de marche.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "animaux-de-trait-et-montures",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "7519b611250246e8"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 22
@@ -1099,7 +1201,20 @@
     "id": "ethere",
     "type": "traits",
     "label": "Éthéré",
-    "desc": "La créature est immatérielle, ce qui lui permet de passer à travers les objets solides. Elle ne peut être blessée que par les Attaques magiques.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ethere",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f91c84b9f2b96f0a"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -1270,7 +1385,20 @@
     "type": "traits",
     "label": "Foulée",
     "icon": "ressource/mouvement",
-    "desc": "La créature effectue de grandes foulées, soit parce que c'est un quadrupède, soit parce qu'elle bénéficie de jambes particulièrement longues. Multipliez son Mouvement de charge de 1,5 quand elle Court.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "foulee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ba11f81293fe57b3"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -1289,7 +1417,20 @@
     "id": "forme-de-guerriere-naiade",
     "type": "traits",
     "label": "Forme de guerrière naïade",
-    "desc": "Les naïades peuvent se transformer en de redoutables créatures d'eau vive, personnification de la malice des rivières. Il s'agit d'une action libre qui confère les Traits Peur 2 et Armure 2. Ce dernier Trait représente davantage le fait que les armes traversent le corps aquatique de la naïade, plutôt qu'une armure physique.\n\nLorsqu'elles sont sous forme de guerrière, les naïades fluctuent énormément : d'immobiles, elles se transforment en une masse d'écume agressive et enragée. À chaque Round, une naïade peut choisir l'un des aspects suivants, qui change toujours à chaque nouveau Round.\n\n**Déluge :** le corps aqueux de la naïade gonfle et ondule, comme s'il allait éclater. La naïade gagne +1 DR pour tout test impliquant la Force ou l'Endurance, et les dégâts de son Trait Arme passent à +10.\n\n**Eau calme :** la chair aqueuse de la naïade s'apaise et adopte un aspect presque lisse, tandis qu'elle devient froide et perd sa passion. La naïade gagne le Trait Immunité Psychologique.\n\n**Rapides :** de l'écume blanche fouette la surface de la naïade qui se transforme en un tourbillon d'écume. Le Mouvement de la naïade passe à 10 et elle gagne +1 DR lorsqu'elle utilise son score d'Agilité pour esquiver les attaques.\n\n**Sinueuse :** la naïade se déplace de manière imprévisible de gauche à droite, ce qui rend ses mouvements très difficiles à prévoir. La naïade gagne +2 DR pour tout lancer impliquant sa CC.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "forme-de-guerriere-naiade",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "e9f0bac7340a8562"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 87
@@ -1348,7 +1489,20 @@
     "id": "furtif",
     "type": "traits",
     "label": "Furtif",
-    "desc": "La créature est particulièrement discrète. Ajoutez son bonus d'Agilité au DR de tous ses Tests de Discrétion.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "furtif",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "eb000baca32c7cdd"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -1487,7 +1641,20 @@
     "id": "immunite-psychologique",
     "type": "traits",
     "label": "Immunité Psychologique",
-    "desc": "Peu importe que la créature soit téméraire, extrêmement stupide ou juste dans le feu de l'action, elle n'a peur de rien. Elle ignore les règles de la Psychologie. Voir page 190.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "immunite-psychologique",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "aaf3cff48262f759"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -1556,7 +1723,20 @@
     "id": "infravision",
     "type": "traits",
     "label": "Infravision",
-    "desc": "La créature peut voir dans l'obscurité comme en plein jour.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "infravision",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "16ec4b2565509e94"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -1575,7 +1755,20 @@
     "id": "insensible-a-la-douleur",
     "type": "traits",
     "label": "Insensible à la douleur",
-    "desc": "La créature ne ressent pas la douleur ou est capable de l'ignorer. Les pénalités de Blessures Critiques qui ne découlent pas d'amputations sont ignorées, bien que les États soient subis normalement.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "insensible-a-la-douleur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bdfb1bfc0b811cb3"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -1780,7 +1973,20 @@
     "specsSource": "arcaneDomains",
     "grantSpecGroups": true,
     "specsOpen": true,
-    "desc": "La créature peut lancer des Sorts : le type de magie spécifique est indiqué entre parenthèses.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lanceur-de-sorts-divers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1d7cc23f0e86b7e4"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -1788,7 +1994,8 @@
     "capabilities": {
       "spellcaster": true,
       "grantGroups": [
-        "magie"
+        "magie",
+        "lanceurs-de-sorts"
       ]
     },
     "valeur": {
@@ -1822,7 +2029,20 @@
     "id": "limicole",
     "type": "traits",
     "label": "Limicole",
-    "desc": "La créature est à l'aise dans un marais. Elle ne subit pas de pénalité de Mouvement pour se mouvoir sur un terrain marécageux.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "limicole",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e87f1afed9203e39"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -1832,7 +2052,20 @@
     "id": "magique",
     "type": "traits",
     "label": "Magique",
-    "desc": "La créature est imprégnée de Magie. Toutes ses Attaques sont des Attaques magiques et peuvent blesser les créatures qui sont uniquement vulnérables aux Attaques magiques.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "magique",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bef4eeaca570368f"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -1918,7 +2151,20 @@
     "type": "traits",
     "label": "Miracles",
     "specsSource": "cultMiracles",
-    "desc": "La créature peut accomplir des Miracles. La divinité concernée est indiquée entre parenthèses.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "miracles-divers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2d26f0d2a2d141a5"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -2023,7 +2269,20 @@
       "label": "Indice"
     },
     "specsSource": "mutations",
-    "desc": "La créature a la « chance » de posséder une Mutation. Faites un lancer sur le Tableau des Corruptions physiques (page 184).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mutation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b1472f1c1096d29d"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -2079,6 +2338,27 @@
                     {
                       "kind": "startleCause",
                       "is": "magic"
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "dresse-magie"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "animal-doue"
+                      }
                     },
                     {
                       "kind": "has",
@@ -2170,7 +2450,20 @@
     "id": "parasite",
     "type": "traits",
     "label": "Parasité",
-    "desc": "La peau de la créature est couverte de puces ou autre vermine similaire. Tous les adversaires subissent une pénalité de -10 pour la toucher en combat au Corps à corps puisque les parasites les perturbent et les submergent.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "parasite",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "95072a7c25e698cf"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -2188,7 +2481,20 @@
     "type": "traits",
     "label": "Perturbant",
     "specsOpen": true,
-    "desc": "La créature perturbe ou désoriente ses ennemis : peut-être qu'elle dégage un musc soporifique ou une odeur nauséabonde, ou peut-être que son apparence est horrifiante ou étrange. Toute personne se trouvant à un nombre de mètres égal à son Bonus d'Endurance obtient une pénalité de -20 à tous ses Tests. Les créatures touchées ne peuvent subir cette pénalité qu'une seule fois, peu importe le nombre d'ennemis Perturbants.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "perturbant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "291c7a7b20598aca"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 341
@@ -2268,7 +2574,20 @@
     "type": "traits",
     "label": "Pisteur",
     "icon": "interface/rechercher",
-    "desc": "Les pisteurs sont experts dans l'art de poursuivre leur proie, généralement grâce à l'odorat ou à l'ouïe. Ajoutez un DR égal au bonus d'Initiative de la créature, à tous les Tests de Pistage.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pisteur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b3ec0d4e62e910cb"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 341
@@ -2327,7 +2646,20 @@
     "id": "rage",
     "type": "traits",
     "label": "Rage",
-    "desc": "La créature peut entrer dans une rage dévorante. Elle peut dépenser tous ses Avantages (minimum 1) pour que celui devienne *Haine* envers ses adversaires en combat rapproché. Elle peut aussi dépenser tous ses Avantages (minimum 3) pour entrer en *Frénésie*. Voir page 190.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ef46b20f660ea468"
+        }
+      ]
+    },
     "grantsManeuvers": [
       {
         "id": "rage-haine"
@@ -2529,7 +2861,20 @@
     "indice": {
       "label": "Indice"
     },
-    "desc": "La Magie n'affecte pas la créature autant que les autres. Le DR de tous les Sorts l'affectant est réduit du nombre indiqué. Ainsi, Résistance à la Magie 2 réduit le DR de 2.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "resistance-a-la-magie-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1b6b71b865abaea1"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 341
@@ -2623,7 +2968,20 @@
     "id": "se-cabrer",
     "type": "traits",
     "label": "Se cabrer",
-    "desc": "Pour une Action de Mouvement, la créature peut effectuer une Attaque de Piétinement si elle est plus grande que son adversaire. Voir Taille pour plus d'informations.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "se-cabrer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5b4926b3678bf32a"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 341
@@ -2904,7 +3262,20 @@
     "id": "territorial",
     "type": "traits",
     "label": "Territorial",
-    "desc": "Cette créature protège une zone ou région particulière. Elle combat jusqu'à la mort pour la protéger et, normalement, ne poursuit pas les ennemis s'ils fuient la zone.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "territorial",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "448852e2073dc82b"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 343
@@ -2970,7 +3341,20 @@
     "id": "vampirique",
     "type": "traits",
     "label": "Vampirique",
-    "desc": "La créature se nourrit de sang et y puise une grande force physique. Chaque fois qu'elle réussit une Attaque de Morsure contre un adversaire approprié, elle récupère autant de Points de Blessure que son adversaire en perd. Boire du sang de cette façon est la seule manière pour elle de se soigner.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vampirique",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c2228e5fa173a39a"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 343
@@ -3084,7 +3468,20 @@
     "type": "traits",
     "label": "Vision nocturne",
     "icon": "interface/oeil",
-    "desc": "La créature possède le Talent Vision nocturne. Voir page 147.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vision-nocturne",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8b74cc069938e79f"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 343
@@ -3520,7 +3917,20 @@
       "label": "Indice",
       "defaut": 1
     },
-    "desc": "**Redoutable (Indice) :** cette créature est particulièrement dangereuse, si bien qu'il est presque impossible de réellement prendre le dessus sur elle. Si, au début de son tour, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (par défaut, 1), elle gagne immédiatement tous les Avantages qui lui manquent. Si la créature est sous l'effet d'un État *Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage.\n\nSi vous utilisez les règles d'Avantage de groupe du supplément **Aux Armes !**, la créature génère un nombre d'Avantages égal à son Indice dans le Trait *Redoutable* pour la réserve d'Avantages des adversaires.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "petits-et-grands-monstres-marins-et-plusieurs-grands-capitaines",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "a1ea856d69eabe84"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 140
@@ -3726,7 +4136,20 @@
     "id": "resistant",
     "type": "traits",
     "label": "Résistant",
-    "desc": "Les structures avec l'Atout Résistant ne peuvent pas être abîmées par une Arme à distance sans l'Atout Siège.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "atout-resistant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "22f4a224fa78ce6d"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 8
@@ -3739,7 +4162,20 @@
     "id": "impenetrable-structure",
     "type": "traits",
     "label": "Impénétrable (structure)",
-    "desc": "Les structures avec l'Atout Impénétrable ne peuvent pas être abîmées par une Arme sans l'Atout Siège.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "atout-impenetrable",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "dd2ee40e0727680f"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 8
@@ -3752,7 +4188,20 @@
     "id": "creature-marine",
     "type": "traits",
     "label": "Créature marine",
-    "desc": "La créature est chez elle dans l'océan et est inadaptée à la vie sur terre. Le profil de ce type de créature part du principe qu'elle se trouve dans un environnement aquatique et qu'elle se déplace de tout son M dans l'eau. Si elle est sortie de l'eau, son M tombe à 1 et tous les Tests qu'elle effectue subissent –2 DR.\n\nLes créatures possédant le Trait *Créature marine* doivent être immergées pour respirer correctement. Si elles sont sorties de l'eau, elles doivent être régulièrement aspergées d'eau, sinon elles se mettent à suffoquer comme décrit en page 181 de **WFJDR**.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trait-de-creature-creature-marine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "27ff1ac4111de393"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 140
@@ -3773,7 +4222,20 @@
     "id": "marque-de-khorne",
     "type": "traits",
     "label": "Marque de Khorne",
-    "desc": "Khorne a apposé une marque physique sur cette créature pour la proclamer fidèle à sa cause. La créature bénéficie du Talent Frénésie. Elle gagne le Talent Savoir-vivre (Suivants de Khorne) et éprouve de l'Animosité envers ceux qui sont ouvertement des suivants de Slaanesh. Les suivants de Slaanesh éprouvent également de l'Animosité envers la créature si la Marque de Khorne est visible. Le Personnage ne peut jamais utiliser les Compétences Langue (Magick) et Focalisation, sauf pour dissiper un sort.\n\nDe plus, le Personnage peut acheter les Talents suivant comme s'ils étaient des Augmentations de Carrière au coût en PX normal : Assaut féroce, Charge berserk, Combat instinctif, Coup puissant, Déterminé, Endurci, Guerrier né, Résistance (Magie), Résistance à la magie, Vigilance.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-de-creature-marque-de-khorne",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d46713a812588a0b"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 56
@@ -4092,7 +4554,20 @@
     "id": "aquatique",
     "type": "traits",
     "label": "Aquatique",
-    "desc": "La créature peut respirer sous l'eau et s'y déplace à sa pleine vitesse de Mouvement. Elle ne peut pas se déplacer sur la terre ferme.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "aquatique",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b73b44fe6d95eca5"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 90
@@ -4111,7 +4586,20 @@
     "id": "s-accrocher-pour-se-nourrir",
     "type": "traits",
     "label": "S'accrocher pour se nourrir",
-    "desc": "Si la créature réussit une attaque de Morsure, elle s'accroche à sa victime et y reste attachée avec une force surprenante. Ensuite, elle extrait du sang, provoquant la perte automatique d'1 Point de Blessure pour chaque Round où elle reste accrochée. Les victimes dont les Blessures sont réduites à zéro gagnent l'État *Inconscient* lorsqu'elles perdent connaissance à cause de la perte de sang.\n\nLa créature ne se détache qu'une fois rassasiée, ce qui se produit après qu'elle ait extrait son BE en Blessures ; elle se retire alors pour digérer son repas.\n\nLa créature peut être retirée avec un Test opposé de **Force** mais cela inflige 1 Blessure à la victime. Si la créature possède le Trait Effrayé approprié, tout ce qu'elle craint lui fait relâcher son emprise immédiatement.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "s-accrocher-pour-se-nourrir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "1cce57df51eefdaa"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 89
@@ -4187,7 +4675,20 @@
     "id": "engloutir",
     "type": "traits",
     "label": "Engloutir",
-    "desc": "Si la créature est de taille suffisante, toute attaque réussie engloutit une victime, même si elle ne cause aucun Dégât, infligeant l'État *Empêtré* d'une Force égale à celle de la créature. Au début de chaque Round, les victimes englouties gagnent un État *Empêtré* supplémentaire et perdent automatiquement 1 Blessure alors que de puissantes enzymes commencent la digestion. Si la créature n'est pas de taille suffisante pour engloutir entièrement une victime, elle peut néanmoins être assez grande pour immobiliser un endroit du corps touché. La créature ne peut plus effectuer d'attaques contre les victimes entièrement englouties, mais elle peut encore en attaquer d'autres si elles sont suffisamment proches.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "engloutir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c31a1b227cfbdcbd"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 89
@@ -4255,7 +4756,20 @@
     "id": "hallucinogene",
     "type": "traits",
     "label": "Hallucinogène",
-    "desc": "La créature dégage un musc hallucinogène. Les victimes situées à moins de 2 mètres (plus, à la discrétion du MJ, si la victime est dans le sens du vent) doivent réussir un Test de **Force Mentale Accessible (+20)** ou succomber, gagnant un État *Sonné* pour chaque niveau d'échec.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hallucinogene",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0ff75097eaccd9f8"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 89
@@ -4313,7 +4827,20 @@
     "id": "rampant",
     "type": "traits",
     "label": "Rampant",
-    "desc": "Cette créature est impitoyable, mais lente. Elle ne peut pas réaliser d'Action de Course.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rampant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3d9d269e79e07a8f"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 89
@@ -4326,7 +4853,20 @@
     "id": "salive-analgesique",
     "type": "traits",
     "label": "Salive analgésique",
-    "desc": "Les morsures de la créature ne provoquent aucune douleur, ce qui lui permet de s'accrocher à ses victimes endormies sans être détectée. Cet effet s'estompe au bout de 10 - Bonus d'Endurance Rounds après que la créature se soit détachée.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "salive-analgesique",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "367fdb96fd578d95"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 89
@@ -4339,7 +4879,20 @@
     "id": "salive-anticoagulante",
     "type": "traits",
     "label": "Salive anticoagulante",
-    "desc": "La victime de la morsure de la créature gagne l'État *Hémorragique*.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "salive-anticoagulante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8ba2a88cf31095af"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 89
@@ -4445,7 +4998,20 @@
     "id": "ogre",
     "type": "traits",
     "label": "Ogre",
-    "desc": "Les ogres sont immenses et par extension, leur matériel est bien plus grand que celui des humains. La version ogre de la plupart des possessions vaut deux fois l'Encombrement classique et coûte deux fois plus cher. De plus, les ogres doivent manger et boire au moins deux fois plus qu'un humain en une journée. Cependant, ils ne ressentent aucun effet des drogues et des poisons, à moins qu'on leur administre deux fois la dose standard. En contrepartie, un ogre peut porter deux fois l'Encombrement normal d'un humain : (Bonus de Force + Bonus d'Endurance) × 2.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "un-lourd-fardeau",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0a5b300cb27fb5d7"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 31
@@ -4461,7 +5027,20 @@
     "id": "incantateur-hasardeux",
     "type": "traits",
     "label": "Incantateur hasardeux",
-    "desc": "Xirat'p peut lancer des sorts au hasard. Lorsqu'il est attaqué, lancez un dé une fois par Round sur le tableau qui suit pour connaître le type de sort qu'il lance. Puisque le domaine est déterminé aléatoirement, faites de même pour le sort ou choisissez-le. Il existe davantage de Sorts du Domaine de Tzeentch dans le **Compagnon de L'Ennemi dans l'Ombre** et dans celui de **Mort sur le Rei**k ; ceux du Domaine de Slaanesh se trouvent dans le **Compagnon du Pouvoir derrière le Trône**.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-incantateur-hasardeux",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "681f5ba78c6ad040"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 214
@@ -4493,7 +5072,20 @@
     "id": "siphonnage-de-sort",
     "type": "traits",
     "label": "Siphonnage de sort",
-    "desc": "Lorsqu'un ennemi réussit à lancer un sort ou utilise pour cela un objet magique, les Scribes Bleus peuvent lui imposer un Test opposé de Force Mentale. S'ils le réussissent, lancez 1d10 et consultez le tableau suivant :",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-siphonnage-de-sort",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5fca4605de3e66c4"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 214
@@ -4503,7 +5095,20 @@
     "id": "mauvais-oeil",
     "type": "traits",
     "label": "Mauvais œil",
-    "desc": "L'œil cyclopéen des magiciens fimirs peut discerner les flux et reflux des Vents de Magie aussi facilement que l'œil humain perçoit la lumière et des ombres. Cette sensibilité accrue aux Vents de Magie leur permet de faire le meilleur usage de tout pouvoir magique disponible.\n\nLe Mauvais œil octroie le Talent *Seconde vue*, et tous les Tests qui l'utilisent à des fins de Pistage, Orientation, Perception et autres bénéficient de +2 DR pour ces Compétences.\n\nDe plus, il accorde aux Tests de Langue (Magick) ou de Focalisation un bonus de +1 DR. Un Personnage doté de ce Talent et qui subit une Incantation Imparfaite peut effectuer un Test de **Perception Complexe (−10)**. S'il le réussit, il constate que les énergies magiques se dérèglent. Il peut alors choisir d'arrêter d'incanter, ce qui implique que le Sort échoue, mais que l'Incantation Imparfaite n'a pas lieu.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mauvais-il",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0d3242841b1fcb21"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 217
@@ -6224,20 +6829,48 @@
     "id": "main-massue",
     "type": "traits",
     "label": "Main massue",
-    "desc": "les ettins maudits possèdent souvent un seul bras énorme dont ils se servent pour asséner des coups dévastateurs. Toutes les Blessures Critiques infligées par un ettin maudit gagnent +30 sur le jet de sévérité.",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "078",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ettins-maudits",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "8a9a193cdb824263"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 62
+      "page": 62,
+      "note": "EERC 078 l.29"
     }
   },
   {
     "id": "trepas-dangereux",
     "type": "traits",
     "label": "Trépas dangereux",
-    "desc": "à sa mort, les tendons et la tension musculaire générale qui permettent à un squig colossal de tenir debout lâchent et la créature s'effondre. Quiconque se trouve à 3 mètres ou moins d'un squig colossal quand il meurt doit réussir un Test d'**Esquive Intermédiaire (+0)** sous peine de subir 2d10 Dégâts, réduits par le Bonus d'Endurance et les Points d'Armure, mais restant toujours de 1 minimum.",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "squigs-colossaux",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "305e08444ff983cb"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 63
+      "page": 63,
+      "note": "EERC 079 l.21"
     },
     "effects": [
       {
@@ -6289,20 +6922,48 @@
     "id": "impregne-de-mort",
     "type": "traits",
     "label": "Imprégné de mort",
-    "desc": "la magie nécromantique qui alimente le colosse trouble les Vents de Magie dans un rayon de 80 mètres autour de la créature. Toute tentative réussie de lancement de Sort du Domaine de la Mort ou de la Nécromancie gagne +1 DR. Ce vortex de Mort est si puissant que les tentatives de lancement de Sort des Domaines de *Ghyran*, *Hysh* et *Azyr* subissent une pénalité de –10 dans un rayon de 80 mètres autour de la créature.",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "080",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "colosse-necrofex",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d916c8c261930a31"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 64
+      "page": 64,
+      "note": "EERC 080 l.25"
     }
   },
   {
     "id": "jardin-de-cadavres",
     "type": "traits",
     "label": "Jardin de cadavres",
-    "desc": "si le colosse est vaincu, 3d10 zombies jaillissent de ses restes et attaquent toute créature vivante à proximité.",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "080",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "colosse-necrofex",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "7091674cfde7fa33"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 64
+      "page": 64,
+      "note": "EERC 080 l.27"
     },
     "effects": [
       {
@@ -6337,20 +6998,48 @@
     "id": "fontaine-de-flammes",
     "type": "traits",
     "label": "Fontaine de flammes",
-    "desc": "si au début de son Round, un incendiaire de Tzeentch n'a pas assez d'Avantages pour utiliser son Trait Souffle, lancez un d10. Sur un résultat de 8 ou plus, il peut tout de même l'utiliser.",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "024",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "incendiaires-de-tzeentch",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bb05abbbde309462"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 21
+      "page": 21,
+      "note": "EERC 024 l.49"
     }
   },
   {
     "id": "portail-vivant",
     "type": "traits",
     "label": "Portail vivant",
-    "desc": "Sheerargetru peut consacrer son action à invoquer d'autres serviteurs de Tzeentch qui vont entrer dans le monde matériel. Dans ce cas, le démon doit effectuer un Test de **Force Mentale Intermédiaire (+0)**. En cas de succès, 1d10 démons mineurs appropriés à son dieu jaillissent du bout de ses immenses griffes.\n\nSi le démon exalté subit des Blessures pendant le Round, il doit réussir un Test de **Calme Accessible (+20)** sous peine de ne pas pouvoir invoquer de démons et de devoir refaire un Test au prochain Round. En cas d'Échec Impressionnant ou pire, le démon exalté a perdu la faveur de son dieu, qui a fermé le portail pour le reste de la rencontre.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "103",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-portail-vivant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "8c33891239d885cf"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 191
+      "page": 191,
+      "note": "EER 103 l.143"
     }
   }
 ]

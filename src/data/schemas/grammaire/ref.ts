@@ -128,7 +128,6 @@ export const TYPES = {
   steamBreakdown: { espace: 'steam-breakdown.json#entries', catalogue: 'pannes de navire à vapeur' },
   // MDG 13 l.475-499, l.514-537 : le péril d'une op `perilDeMer` et l'évitement d'une op `navireMod` résolvent AU PARSE.
   seaHazard: { espace: 'sea-perils.json#hazards', catalogue: 'périls en mer' },
-  manannFactor: { espace: 'sea-events.json#manann.factors', catalogue: 'facteurs de l’humeur de Manann' },
   fallHeightTable: { espace: 'ship-criticals.json#tablesDeChute', catalogue: 'tables de hauteur de chute' },
   // EDOC 07 l.157-174 : la séquelle d'une monte (`Possession.mountInjury`) et l'op `sequelleDeMonte` résolvent AU PARSE.
   incidentDeMonte: { espace: 'incidents-monture.json#entries', catalogue: 'incidents de monte' },
@@ -192,11 +191,14 @@ export const TYPES = {
   especesAleatoires: { espace: 'especes-aleatoires.json', catalogue: 'Tableaux des Races aléatoires' },
   // MyEdO/game#6459
   lisiere: { espace: 'lisieres.json', catalogue: 'lisières' },
+  // ADE II 04 l.25-36 ; MyEdO/game#738
+  artefact: { espace: 'artefacts.json', catalogue: 'genres d’artefact' },
   // #5599
   doctrine: { espace: 'doctrines.json', catalogue: 'doctrines de combat' },
   serviceDeLieu: { espace: 'lieux-services.json', catalogue: 'services de lieu' },
   // Lustria 86 l.64 ; MyEdO/game#5480
   croissance: { espace: 'croissances.json', catalogue: 'croissances' },
+  jauge: { espace: 'jauges.json', catalogue: 'jauges' },
   // #2968 P-art : registre `src/data/schemas/fonds/defs`.
   fond: { espace: 'vocabulaire:fonds', catalogue: 'bandes d’ambiance' },
 } as const satisfies Record<string, DeclarationDeType>;

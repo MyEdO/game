@@ -22,6 +22,8 @@ import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { pushCombatStep } from './combatEffects';
 import { releveDeRound } from './triggeredEffects';
 import { draineCascade } from './cascade.testkit';
+import { bakeConsumableFlow, consumableUntilTime } from '../engine/consumables';
+import { runConsumable } from './consumableFlow';
 import { itemFromTrappingById } from '../engine/items';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
 import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
@@ -29,9 +31,10 @@ import { CRITIQUE_DOCS, critTableKeyFor } from '../data/criticals';
 import { resolveCritique } from '../engine/critical';
 import { makeRNG } from '../engine/dice';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import type { GameOp, OpsCtx } from '../engine/ops';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { estOpDIntermede, type GameOp, type OpsCtx } from '../engine/ops';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { EMPTY_FLOW, walkFlow } from '../engine/flowCore';
+import { EMPTY_FLOW, reecrireFlow, walkFlow } from '../engine/flowCore';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Le banc du balayage, ouvert à la collecte du `describe` (`surUnBancHorsTest`) : les tests ne lisent que ses relevés. */
@@ -121,7 +124,8 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
  *    (`jouerLesFinsDEffet`), qui prime sur celle du consommable qui pose l'effet ;
  *  - il EST le Flow bu d'une possession (chemin `.consumable…`, hors greffe d'arme `onHitEffects` et hors effet
  *    déclenché qu'il pose, `effects[…]`) →
- *    la porte du consommable (`utiliserLObjet`) ;
+ *    la porte du consommable (`utiliserLObjet`, ou, sous un choix du buveur (`sousUnChoix`), son Flow joué de la
+ *    branche prise, `runConsumable`) ;
  *  - sinon la porte générale des effets déclenchés (`routeTriggeredTest`).
  */
 type Porte = 'maladie' | 'bande' | 'expiration' | 'consommable' | 'generale';
@@ -144,6 +148,22 @@ function sousUneFinDeDuree(n: Noeud): boolean {
   return false;
 }
 
+/** Le nœud d'un consommable, variante comprise, tel que sa prise le produit : ses effets datés de la durée lue à côté du
+ *  `consumable` qui le porte (`bakeConsumableFlow`) ; tout autre nœud, tel quel. */
+function noeudDeLaPrise(n: Noeud): Noeud {
+  let o: unknown = n.entree;
+  for (const [, cle, rang] of n.chemin.matchAll(/\.([^.[\]]+)|\[(\d+)]/g)) {
+    if (cle === 'consumable') {
+      const echeance = consumableUntilTime(o as Parameters<typeof consumableUntilTime>[0], get().gameTime, combattantDeTest({ id: 'h3' }), makeRNG(1), get().catalogue);
+      return { ...n, node: bakeConsumableFlow(n.node as Parameters<typeof bakeConsumableFlow>[0], 'h3', echeance, n.entryId) as Noeud['node'] };
+    }
+    o = (o as Record<string, unknown>)[cle ?? rang];
+  }
+  return n;
+}
+/** Le nœud vit-il dans la branche d'un `choix` ? */
+const sousUnChoix = (n: Noeud): boolean => /\.(oui|non)\b/.test(n.chemin);
+
 /** Ce que la porte a joué : `jouee` = la gate de la donnée était ouverte (sinon no-op légitime) ;
  *  `poses` = les porteurs que la porte a dû ajouter au décor (coque), à exclure du diff. */
 type Jouee = { jouee: boolean; poses: readonly string[] };
@@ -157,7 +177,8 @@ type Jouee = { jouee: boolean; poses: readonly string[] };
  *  `maladie` : le sujet contracte la maladie qui porte le nœud (`rendreMalade`).
  *
  *  Le SUJET reçoit ce que le nœud PRÉSUPPOSE, lu dans sa donnée : les Groupes que ses `onlyGroups`
- *  exigent (Test ou op) et les États que ses ops `removeCondition` retirent. */
+ *  exigent (Test ou op) et les États que ses ops `removeCondition` retirent ; une op d'intermède ouvre
+ *  l'interlude où elle se joue. */
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat ; le nœud d'un sort reçoit le DR
   // du Test d'Incantation que son producteur pose (`ctxDuLancer`, #5363).
@@ -165,6 +186,7 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
   const aRetirer = ops.flatMap((o) => (o.op === 'removeCondition' ? [o.id] : []));
+  if (ops.some(estOpDIntermede)) set({ interlude: { weeks: 1, phase: 'activities', perHero: {} } });
   set({ party: get().party.map((c) => (c.id === 'h3' ? {
     ...c,
     ...(groupes.length ? { groups: [...new Set([...(c.groups ?? []), ...groupes])] } : {}),
@@ -230,7 +252,8 @@ function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVid
       if (!it) return { jouee: false, poses };
       it.uid = 'sonde-1';
       set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, items: [...(c.items ?? []), it] } : c)) as never });
-      get().utiliserLObjet('sonde-1');
+      if (sousUnChoix(n)) runConsumable(get, set, get().party[2], it, { flow: n.node as Parameters<typeof bakeConsumableFlow>[0] });
+      else get().utiliserLObjet('sonde-1');
       return { jouee: true, poses };
     }
     default: {
@@ -268,6 +291,10 @@ function preparerNoeudDAmputation(n: Noeud, sujet: Combatant): Noeud {
   if (!node) throw new Error(`Test d’amputation non produit par ${crit.critique.rangee.id} pour ${n.chemin}`);
   return { ...n, node, ft: node.test };
 }
+
+/** L'adhésion reçoit son établissement de la composition de l'Activité (`flowDeLActivite`) avant de passer à la porte. */
+const composerLAdhesion = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.node, (f) => (f.kind !== 'effet' || f.effet.type !== 'ops' ? f
+  : { ...f, effet: { ...f.effet, ops: f.effet.ops.map((o): GameOp => (o.op === 'adherer' ? { ...o, etablissement: { lieu: { id: lieuDeTest('decor') }, etablissement: { id: etablissementDeTest('decor') } } } : o)) } })) as Noeud['node'] });
 
 /** Ce qu'un site produit quand on le joue d'un bout à l'autre. `branchesVides` rejoue le MÊME site
  *  avec des branches neutralisées : c'est le TÉMOIN auquel la course réelle se compare. */
@@ -320,7 +347,7 @@ describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur
       for (const issue of [true, false]) {
         const site = `${brut.fichier} ${brut.entryId}${brut.chemin} [${issue ? 'reussite' : 'echec'}]`;
         try {
-          const n = preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' }));
+          const n = noeudDeLaPrise(composerLAdhesion(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' }))));
           const reel = jouerUnSite(n, issue);
           if (!reel.jouee) { gatesFermees.push(site); continue; }
           ouvertsParFichier.set(n.fichier, (ouvertsParFichier.get(n.fichier) ?? 0) + 1);

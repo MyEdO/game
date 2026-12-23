@@ -7,13 +7,14 @@ import { schema } from './vehicles';
 import vehiclesJson from '../../vehicles.json';
 import { vehicles } from '../../index';
 import { parserSousCatalogue } from '../catalogue/references';
+import { versDisque } from '../grammaire/prose';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
-const clone = () => structuredClone(vehicles);
+const clone = () => structuredClone(versDisque(vehicles));
 
 describe('vehicles.json — un navire porte Voiles ou Avirons', () => {
   it('m0 TÉMOIN : le document RÉEL parse', () => {
-    expect(parserSousCatalogue(schema, vehiclesJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, versDisque(vehiclesJson), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('un navire sans Voiles ni Avirons est refusé, en nommant le véhicule', () => {

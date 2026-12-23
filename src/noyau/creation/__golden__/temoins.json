@@ -605,7 +605,8 @@
   "size": "moyenne",
   "groups": [
    "humain",
-   "magie"
+   "magie",
+   "lanceurs-de-sorts"
   ],
   "designations": {
    "sorcier": [
@@ -768,6 +769,7 @@
    "humain",
    "figures-symboles-religieux",
    "religion",
+   "veritables-fideles",
    "ulricain"
   ],
   "designations": {

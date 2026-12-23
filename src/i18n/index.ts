@@ -46,9 +46,24 @@ export const getLocale = (): Locale => locale;
  */
 export const setLocale = (l: Locale): void => { locale = l; };
 
-/** Interpole `{param}` dans un patron ; laisse `{x}` intact si `x` est absent. Pur (testable seul). */
+/** Interpole `{param}` dans un patron, la préposition qui le précède contractée avec lui (`contracter`) ; laisse `{x}`
+ *  intact si `x` est absent. Pur (testable seul). */
 export function interpolate(pattern: string, params?: Record<string, string | number>): string {
-  return params ? pattern.replace(/\{(\w+)\}/g, (_, k: string) => (params[k] != null ? String(params[k]) : `{${k}}`)) : pattern;
+  return params ? pattern.replace(/(?:(^|[^\p{L}])(à|À|de|De) )?\{(\w+)\}/gu, (_, avant: string | undefined, preposition: string | undefined, k: string) => {
+    const valeur = params[k] != null ? String(params[k]) : `{${k}}`;
+    return preposition ? `${avant}${contracter(preposition as Preposition, valeur)}` : valeur;
+  }) : pattern;
+}
+
+type Preposition = 'à' | 'À' | 'de' | 'De';
+const CONTRACTEES: Record<Preposition, Record<'Le' | 'Les', string>> = {
+  'à': { Le: 'au', Les: 'aux' }, 'À': { Le: 'Au', Les: 'Aux' }, de: { Le: 'du', Les: 'des' }, De: { Le: 'Du', Les: 'Des' },
+};
+/** `preposition` devant le nom propre `nom`, contractée avec l'article « Le » ou « Les » en tête de `nom`
+ *  (« au Stockade », « du Cast Away ») ; « à La Playa » garde les siens. MyEdO/game#7525 */
+export function contracter(preposition: Preposition, nom: string): string {
+  const article = /^(Les?) /.exec(nom)?.[1] as 'Le' | 'Les' | undefined;
+  return article ? `${CONTRACTEES[preposition][article]} ${nom.slice(article.length + 1)}` : `${preposition} ${nom}`;
 }
 
 /**
@@ -68,6 +83,8 @@ export function t(key: MsgKey, params?: Params): PlayerText {
 /** `cle` est-elle une clé du catalogue ? La garde des libellés lus par id (`noyau/libelles.ts`). */
 export const estUneCle = (cle: string): cle is MsgKey => Object.prototype.hasOwnProperty.call(CATALOGS.fr, cle);
 
+const VOYELLE_EN_TETE = /^[aeiouyàâäéèêëîïôöùûü]/i;
+
 /**
  * FRAGMENT « de X » ÉLIDÉ — source UNIQUE de l'élision de la préposition devant un nom propre de
  * règle (Compétence, Caractéristique) : « Test **de** Résistance » mais « Test **d'**Initiative ».
@@ -77,16 +94,16 @@ export const estUneCle = (cle: string): cle is MsgKey => Object.prototype.hasOwn
  * PÉRIMÈTRE DÉCLARÉ : voyelles seulement (accentuées comprises). Le `h` reste NON élidé — muet ou
  * aspiré n'est pas décidable sur le seul mot (« d'Hypnotisme » mais « de Halfling »), et aucune
  * donnée ne le porte : l'inventer produirait un faux à l'écran. Un nom en `h` qui l'exigerait se
- * traite en donnée, jamais par une heuristique ici.
+ * traite en donnée, jamais par une heuristique ici. L'article « Le » ou « Les » en tête du nom se contracte (`contracter`).
  */
 export function deElide(nom: string): string {
-  return `${elision('de', nom)}${nom}`;
+  return VOYELLE_EN_TETE.test(nom) ? `d’${nom}` : contracter('de', nom);
 }
 
 /** La particule `de` ou l'article `le` devant `nom`, ÉLIDÉ ou non (« d’ » / « de », « l’ » / « le ») —
  *  même périmètre que `deElide`, dont elle est la règle : « arrive **l’**Aubentag », « arrive **le** Wellentag ». */
 export function elision(particule: 'de' | 'le', nom: string): string {
-  return /^[aeiouyàâäéèêëîïôöùûü]/i.test(nom) ? `${particule[0]}’` : `${particule} `;
+  return VOYELLE_EN_TETE.test(nom) ? `${particule[0]}’` : `${particule} `;
 }
 
 /** Énumération « a, b et c » : virgules, dernier élément lié par la clé `liste.et`. */

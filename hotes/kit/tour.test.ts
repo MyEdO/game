@@ -130,9 +130,10 @@ describe('la fenêtre de combat du kit', () => {
     expect(page.querySelector('[data-primitive="d10"], [data-portrait]')).toBeNull();
     expect(page.querySelector('[data-place="fenetre/gauche"]')?.textContent).toContain('Jet caché');
     const rangee = page.querySelector('#suites[data-zone="fenetre.gestes"]')!;
-    expect(rangee.querySelectorAll(':scope > .defile > .place > [data-jeu]')).toHaveLength(7);
+    expect(rangee.querySelectorAll(':scope > .defile > .place > [data-element="bouton"]')).toHaveLength(7);
     expect(poser(monterLeGabarit('fenetreDeCombat', { ...zones, 'fenetre.gestes': gestes.slice(0, 6) }, dessins)).querySelectorAll('#suites > .place > [data-jeu]'), 'six décisions tiennent sans défiler').toHaveLength(6);
-    expect(page.querySelector('[data-id="6"]:disabled')?.getAttribute('data-bulle')).toBe('Indisponible');
+    const refuse = page.querySelector('[data-id="6"]:disabled')!;
+    expect([refuse.getAttribute('data-bulle'), refuse.hasAttribute('data-jeu')], 'le geste refusé dit son refus et ne porte aucun jeu (#7525)').toEqual(['Indisponible', false]);
   });
 
   it('avant le premier jet, les décisions de round tiennent dans la fenêtre du bas, la fin du tour à sa seule place', () => {

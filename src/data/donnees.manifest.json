@@ -190,7 +190,13 @@
             "qualityTypes.json",
             "qualitySubtypes.json"
           ],
-          "desc": "atout/defaut · arme/armure/objet"
+          "desc": "atout/defaut · arme/armure/objet/particularite"
+        },
+        {
+          "files": [
+            "artefacts.json"
+          ],
+          "desc": "Genres d'artefact magique (`cout`, `semaines`, `unites` : ce que demande leur création) ; désignés par `ref('artefact')` depuis les capacités magiques de `qualities.json`"
         },
         {
           "files": [
@@ -380,6 +386,12 @@
             "disponibilite.json"
           ],
           "desc": "Tables numériques de « Faire son marché » (LDB 59) : `dispoPct` (% de Disponibilité par taille de colonie) + `barterRatios` (RATIOS DE TROC) — consommées par `src/engine/disponibilite.ts` (`dispoPct`/`barterRatios`)"
+        },
+        {
+          "files": [
+            "recolte.json"
+          ],
+          "desc": "Barèmes de la RÉCOLTE d'une créature vaincue (ZI 13) : coût par rareté, dangerosité, quantité par Taille, conservation, Tests admis, Possession reçue — lus par `src/engine/harvest.ts`"
         }
       ]
     },
@@ -411,6 +423,12 @@
         },
         {
           "files": [
+            "jauges.json"
+          ],
+          "desc": "Jauges nommées (`base`, `facteurs` en dés signés, `groupe` de facteurs non cumulatifs) tenues par leur `porteur` et déplacées par l'op `jauge` ; désignées par `ref('jauge')`"
+        },
+        {
+          "files": [
             "croissances.json"
           ],
           "desc": "Croissances d'un lieu (`paliers` : la Taille ou la Richesse que prend le lieu dont le prérequis est vrai ; `partoutSous` : la règle optionnelle sous laquelle elle vaut pour toute agglomération) ; désignées par `ref('croissance')` depuis les lieux de la carte et la Condition `croissance`"
@@ -419,7 +437,7 @@
           "files": [
             "milieux.json"
           ],
-          "desc": "Milieux où poussent herbes et ingrédients (`parent` : le milieu plus large qui le contient) ; désignés par `ref('milieu')` depuis les herbes, les potions et les régions de la carte"
+          "desc": "Milieux où poussent herbes et ingrédients (`parent` : le milieu plus large qui le contient ; `motif` : le motif de zone qui le dessine) ; désignés par `ref('milieu')` depuis les herbes, les potions, les régions de la carte et son décor"
         },
         {
           "files": [

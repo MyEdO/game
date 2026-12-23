@@ -15,7 +15,7 @@
  *
  * GARDE D'ENTRÉE : un fichier hors de son formatage (`serializeDataset`), ou un Sort qui n'est ni à sa forme d'avant
  * (empreinte) ni à celle d'après : ARRÊT nominatif (exit 1), AUCUNE écriture. Un Sort retiré du corpus depuis : rien à
- * migrer (#3080).
+ * migrer (#3080). Un Sort qui adresse sa prose (`descRef`, #7554) n'a pas de `desc` à comparer.
  * IDEMPOTENT : un Sort déjà à sa forme d'après est laissé intact ; rejouée sur l'arbre migré, 0 geste, rien ne s'écrit.
  *
  * MÊME CLASSE hors des Sorts : les Chansons de marin (`src/data/sea-shanties.json`) perdent leur champ `note`, une glose
@@ -48,7 +48,7 @@ let gestes = 0;
 for (const { id, avant, apres } of decisions) {
   const s = doc.find((e) => e.id === id);
   if (!s) continue;
-  const cles = Object.keys(apres);
+  const cles = Object.keys(apres).filter((k) => k !== 'desc' || s.descRef === undefined);
   if (cles.every((k) => isDeepStrictEqual(s[k] ?? null, apres[k]))) continue;
   if (empreinte(s, cles) !== avant) { arrets.push(`${id} : ni la forme d'avant ni celle d'après`); continue; }
   for (const k of cles) if (apres[k] === null) delete s[k]; else s[k] = apres[k];

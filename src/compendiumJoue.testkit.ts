@@ -65,6 +65,7 @@ import {
 } from './formulaireJoue.testkit';
 import { CATEGORY_DATASET_DERIVE, OBJECT_CATEGORY_DERIVE } from './data/schemas/exposition-derivee';
 import { noeudDeLEntree, noeudsDesEntrees } from './data/schemas/validate';
+import { porteesOuvertes } from './data/schemas/grammaire/collection-cle';
 import { coDescendre, defDe, noeudsAuChemin, ouverts } from './data/schemas/grammaire/descente';
 import { adressesDe } from './noyau/edition/adresseDeProse';
 import { datasetArray, resetData } from './data/overrides';
@@ -413,6 +414,25 @@ function identite(s: SessionDuCompendium): EcritureJouee | null {
   return { avant, apres: suite.atelier!.entree, chemin: [CLE_D_IDENTITE], valeur: vers, saisie: 'saisieTexte' };
 }
 
+/** Le jeu qui ajoute un élément à la liste au chemin `liste` de l'atelier `s` : son bouton « Ajouter », ou la première
+ *  valeur de son choix ; `undefined` sans eux. */
+function ajoutDe(s: SessionDuCompendium, liste: readonly Segment[]): Jeu | undefined {
+  const ajout = atelierDe(s).find((e) => e.id === `valeur/${liste.join('/')}/ajouter`);
+  return ajout?.type === 'bouton' ? ajout.jeu : ajout?.type === 'choix' || ajout?.type === 'liste' ? ajout.valeurs[0]?.jeu : undefined;
+}
+
+/** L'atelier neuf `s`, d'entrée de nœud `noeud`, où chaque collection vide d'une portée que l'entrée ouvre
+ *  (`porteesOuvertes`) a reçu un élément nommé, comme l'auteur l'ajoute puis le nomme : ses références ont un choix. */
+function nommerLesPortees(s: SessionDuCompendium, noeud: unknown): SessionDuCompendium {
+  let x = s;
+  for (const { collection } of ouverts([noeud]).flatMap((n) => porteesOuvertes(n))) {
+    const liste = collection.split('.');
+    const jeu = ajoutDe(x, liste);
+    if (jeu) x = jouerLeJeu(jouerLeJeu(x, jeu), { type: 'identifier', args: [[...liste, 0], 'element-joue'] });
+  }
+  return x;
+}
+
 /** Les écritures de l'identité d'un élément neuf de chaque liste à clé de l'atelier `s`, d'entrée de nœud `noeud`, dont
  *  le champ d'identité (`champDuChemin`) n'est pas parmi les `identifiees` de la catégorie : « Ajouter » de la liste
  *  joué, puis le formulaire `identifier/<chemin>` de l'élément ajouté, que rien ne désigne, joué vers `<clé>-joue`. */
@@ -424,8 +444,7 @@ function identifierLesElements(s: SessionDuCompendium, noeud: unknown, identifie
     const [cle] = noeudsAuChemin(noeud, s.atelier!.entree, liste).flatMap((n) => identiteTenue(n, element));
     const champ = champDuChemin(noeud, s.atelier!.entree, [...(f.champs[0].valeur as Segment[]), cle]);
     if (champ === undefined || identifiees.has(champ)) continue;
-    const ajout = atelierDe(s).find((e) => e.id === `valeur/${liste.join('/')}/ajouter`);
-    const jeu = ajout?.type === 'bouton' ? ajout.jeu : ajout?.type === 'choix' || ajout?.type === 'liste' ? ajout.valeurs[0]?.jeu : undefined;
+    const jeu = ajoutDe(s, liste);
     if (!jeu) continue;
     const ajoute = jouerLeJeu(s, jeu);
     const chemin = [...liste, (auChemin(ajoute.atelier!.entree, liste) as unknown[]).length - 1];
@@ -517,7 +536,7 @@ const creditesPar = (noeud: unknown, ecritures: EcritureJouee[]): string[] =>
 
 /** La mesure de la catégorie éditable `categorie` (`MesureDeLaCategorie`) : son périmètre, la réunion de ceux des cas de
  *  ses entrées (`noeudsDesEntrees`, ouverts), et le dé d'en-tête de sa table s'il en porte un ; une partie par
- *  catégorie. D'un dataset-liste, l'atelier d'une entrée neuve d'abord, joué sur le plus petit document ; puis l'atelier de chaque entrée dont le cas porte une offre à plusieurs choix (`PLUSIEURS`)
+ *  catégorie. D'un dataset-liste, l'atelier d'une entrée neuve d'abord (`nommerLesPortees`), joué sur le plus petit document ; puis l'atelier de chaque entrée dont le cas porte une offre à plusieurs choix (`PLUSIEURS`)
  *  qu'aucune entrée ouverte ne porte ; puis de chaque entrée dont le cas porte une forme qu'aucune entrée ouverte ne porte, la
  *  plus rentable d'abord (`laPlusRentable`), ensuite de chaque entrée qui porte un champ qu'aucune écriture n'a crédité
  *  ni saisi en JSON, une de plus par champ ; d'un dataset-objet, l'atelier de sa racine.
@@ -562,7 +581,8 @@ function mesurerLaCategorie(categorie: string): MesureDeLaCategorie {
   };
   if (ds === undefined) jouerLAtelier(atelier(categorie), cas[0]);
   else {
-    const neuve = atelier(categorie);
+    const vide = atelier(categorie);
+    const neuve = nommerLesPortees(vide, noeudDeLEntree(ds, vide.atelier!.entree, catalogueDuProcessus()));
     jouerLAtelier(neuve, noeudDeLEntree(ds, neuve.atelier!.entree, catalogueDuProcessus()));
     let entrees = entreesDe(categorie, ds);
     /** Les formes que portent les entrées ouvertes, et les champs que portent celles ouvertes pour un champ. */
