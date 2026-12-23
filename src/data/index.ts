@@ -90,7 +90,6 @@ import {
   sourceRefLabel as sourceRefLabelSousCatalogue,
   choixLabel as choixLabelSousCatalogue,
   entryKey as entryKeySousCatalogue,
-  libelleDeSource,
   libelleDeSpecSource,
   libelleOuAbsence,
   qualityRefLabel as qualityRefLabelSousCatalogue,
@@ -133,6 +132,7 @@ import type * as careerLevelsDef from './schemas/defs/careerLevels';
 import type * as speciesDef from './schemas/defs/species';
 import type { TirageDeTalents } from './schemas/grammaire/avancement';
 import type * as disponibiliteDef from './schemas/defs/disponibilite';
+import type * as recolteDef from './schemas/defs/recolte';
 import type * as navalPortsDef from './schemas/defs/naval-ports';
 import type * as navalTraitsDef from './schemas/defs/naval-traits';
 import type * as lieuxServicesDef from './schemas/defs/lieux-services';
@@ -154,6 +154,7 @@ import type * as lisieresDef from './schemas/defs/lisieres';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as generateursDef from './schemas/defs/generateurs';
 import type * as croissancesDef from './schemas/defs/croissances';
+import type * as artefactsDef from './schemas/defs/artefacts';
 import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
 import type * as creatureTemplatesDef from './schemas/defs/creatureTemplates';
 import type * as doctrinesDef from './schemas/defs/doctrines';
@@ -273,6 +274,7 @@ import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
 import generateursJson from './generateurs.json';
 import croissancesJson from './croissances.json';
+import artefactsJson from './artefacts.json';
 import plansDeCarriereJson from './plans-de-carriere.json';
 import creatureTemplatesJson from './creatureTemplates.json';
 import doctrinesJson from './doctrines.json';
@@ -303,6 +305,7 @@ import grappleJson from './grapple.json';
 import type * as grappleDef from './schemas/defs/grapple';
 import reglesJson from './regles.json';
 import disponibiliteJson from './disponibilite.json';
+import recolteJson from './recolte.json';
 import waterExposureJson from './water-exposure.json';
 import stakesJson from './stakes.json';
 import activitiesStakeJson from './activities.json';
@@ -727,6 +730,8 @@ export const regles = datasetDe<typeof reglesDef>(reglesJson);
 /** Tables numériques de Disponibilité & de Troc (LDB 59 « Faire son marché » p.290-291) — app-owned
  *  éditable ; consommé par `engine/disponibilite` (mêmes références). */
 export const disponibilite = datasetDe<typeof disponibiliteDef>(disponibiliteJson);
+/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 13 l.276-316, l.388-405 */
+export const recolte = datasetDe<typeof recolteDef>(recolteJson);
 /** Maladie (LDB 20), son id fermé sur l'union générée (`Id<'maladie'>`) ; le cycle vit dans `engine/disease`. */
 export type DiseaseDef = EntreeDe<typeof maladiesDef>;
 export const maladies = datasetDe<typeof maladiesDef>(maladiesJson);
@@ -1120,6 +1125,8 @@ export const profilsDeVoyage = datasetDe<typeof profilsDeVoyageDef>(profilsDeVoy
 export const generateurs = datasetDe<typeof generateursDef>(generateursJson);
 /** Les croissances d'un lieu (`croissances.json`, MyEdO/game#5480). */
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
+/** Les genres d'artefact magique (`artefacts.json`, MyEdO/game#738). */
+export const artefacts = datasetDe<typeof artefactsDef>(artefactsJson);
 /** Un plan de carrière d'archétype (`plans-de-carriere.json`, #5600). */
 export type PlanDeCarriere = EntreeDe<typeof plansDeCarriereDef>;
 /** Les plans de carrière d'archétype (`plans-de-carriere.json`, #5600). */
@@ -1227,8 +1234,7 @@ export function psychologyLabel(id: string): PlayerText {
   return refLabel('psychologies', { id });
 }
 /** ids d'États du catalogue, dans l'ordre du dataset — vue VIVANTE (`memoParVersion`), reconstruite
- *  après une édition au Codex. Consommée par le scan du journal (`engine/conditions.conditionIdInText`)
- *  qui itère des ids et n'obtient le libellé que pour le chercher dans un texte FRANÇAIS. */
+ *  après une édition au Codex. */
 export const conditionIds = memoParVersion('etats', () => etats.map((e) => e.id));
 const especeParId = indexParId('species', species);
 /** Résout une Espèce par son `id` STABLE (slug du libellé) — réf runtime/données (Combatant.species,
@@ -1526,7 +1532,7 @@ export const SPEC_SOURCES = tableTotale(
     const entree = resoutEnEntree(src) ? (id: string) => entreeDeRacine(fichier, id) : () => undefined;
     return {
       pool: () => poolDeSpecs({ specsSource: src }, catalogueDuProcessus()),
-      label: libelleDeSource(decl, entree),
+      label: (id) => libelleDeSpecSource(src, id, catalogueDuProcessus()),
       entree,
       admetEntree: (entree) => filtre ? retenuParFiltre(filtre, entree as Readonly<Record<string, unknown>>) : (lecturesDuProcessus().idsDeLEspace(decl.univers)?.has(entree.id) ?? false),
     };

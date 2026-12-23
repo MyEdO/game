@@ -55,11 +55,8 @@ import type {
   Cloture,
   Suite,
   StepEvaluation,
-  SeuilDeSauvegarde,
 } from './pendings';
 import type { RollParticipant } from './rollFlowFactory';
-import { formatWardSave } from '../engine/traits/dispatch';
-import { t } from '../i18n';
 import { refuserGeste } from './refusVisible';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
@@ -113,7 +110,7 @@ import {
   contexteDuJet,
 } from '../engine/tests';
 import { battleRng } from './battleRng';
-import { piloteInterrompu } from './partyWipe';
+import { laisserPartirLesDamnes, piloteInterrompu } from './partyWipe';
 import { type AuteurDuGeste, journaliser } from './combatLog';
 import { tablesPosees } from './tablesPosees';
 import { cloturer, comptePorteursDeSuite, confierAuGeste, gesteOuvert, MAIN_RENDUE } from './combatEffects';
@@ -451,29 +448,6 @@ export function lireLaTable(def: TableStepDef, decl: CascadeTableDecl, de: Casca
   }
   const row = findTableEntry(def.rows, die);
   return { roll: de.roll, die, id: row.id, lines: def.lines(die, ctx) };
-}
-
-/**
- * LA LECTURE EN SEUIL d'un dé déjà tombé (#1508) — JUMELLE de `lireEnTable` : même tirage (`roulerDe`),
- * troisième lecture. Ici le total est confronté à un INDICE déclaré SUR l'étape (`CascadeDeDecl.seuil`) :
- * `total ≥ indice` → sauvé (`LDB 85 l.98`, `LDB 85 l.278`, `LDB 47 l.410`). Le TOTAL est le dé EFFECTIF,
- * comme il l'est pour le lookup d'une table — la même convention pour les trois lectures.
- *
- * La LIGNE de journal est rendue ICI, à l'unique graphie du seuil (`formatWardSave`) : un dé JETÉ s'ÉCRIT,
- * qu'il sauve ou non — sans la ligne du raté, le porteur voit ses Blessures tomber sous sa propre
- * protection sans que rien ne le lui explique. PURE (aucun état lu).
- */
-export function lireEnSeuil(seuil: SeuilDeSauvegarde, de: CascadeDeResult, nom: PlayerText): { sauve: boolean; ligne: string } {
-  const sauve = de.total >= seuil.indice;
-  return {
-    sauve,
-    ligne: t(sauve ? 'cf.sauvegardeReussie' : 'cf.sauvegardeRatee', {
-      name: nom,
-      roll: de.total,
-      trait: formatWardSave(seuil.source, seuil.indice),
-      src: seuil.dome ? t('cf.sauvegardeDuDome') : '',
-    }),
-  };
 }
 
 /**
@@ -889,7 +863,9 @@ function nomDuPorteurDeTrace(s: Jeu, id: string): PlayerText | null {
 /**
  * TRACES des jets d'une étape qu'AUCUNE SURFACE n'a montrés — une entrée par jet, que l'hôte rédige :
  * porteur — libellé : dé/cible → issue (DR). Deux formes :
- *  - BANDE : les rangées étampées `meta.autoResolved` (posée par `rollBatchParticipants(step, true)`) ;
+ *  - BANDE : les rangées étampées `meta.autoResolved` (posée par `rollBatchParticipants(step, true)`), et sous un pilote
+ *    SANS fenêtre (`unwitnessed`) celles nées roulées (`surfaceRow`) d'un porteur de la partie ou de la scène : un
+ *    figurant sans fiche se compte dans son flux ;
  *  - MONO : l'étape à jet résolue par un pilote SANS fenêtre — le pilote le DÉCLARE (`unwitnessed`,
  *    `runCascadeImmediate` ; `advanceCascade` le RE-DÉRIVE de `surfaceOf(porteurDe)` pour le dé que le
  *    curseur a posé lui-même), il n'est pas déduit d'un champ d'étape (rien n'entre dans la sauvegarde).
@@ -907,7 +883,7 @@ function nomDuPorteurDeTrace(s: Jeu, id: string): PlayerText | null {
 function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean, rowSurface?: RowSurface): EntreeDuJournal[] {
   const out: EntreeDuJournal[] = [];
   for (const row of rowSurface ? [] : step.participants ?? []) {
-    if (!row.meta?.autoResolved || !row.result) continue;
+    if (!(row.meta?.autoResolved || (unwitnessed && row.interactive === false && nomDuPorteurDeTrace(get(), row.id) != null)) || !row.result) continue;
     const trace = traceDeLaRangee(get, row, step.label);
     if (trace) out.push(trace);
   }
@@ -921,7 +897,8 @@ function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean
   // journal pour SEULE surface. Le total (et son unité) y figure : c'est lui qui fait la conséquence.
   if (unwitnessed && !step.participants && step.de?.result) {
     const { roll, total } = step.de.result;
-    out.push({ sorte: 'de', nom: nomDuPas, ...(step.label ? { libelle: step.label } : {}), roll, total, ...(step.de.unite ? { unite: step.de.unite } : {}) });
+    const { unite, seuil } = step.de;
+    out.push({ sorte: 'de', nom: nomDuPas, ...(step.label ? { libelle: step.label } : {}), roll, total, ...(unite ? { unite } : {}), ...(seuil ? { seuil } : {}) });
   }
   return out;
 }
@@ -1036,10 +1013,13 @@ export function tirerLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep): CascadeStep
   return tableStepResolved(cur, table, rollTableStep(table, battleRng(), { get }), get);
 }
 
-/** Les faces du dé de l'étape `cur` et son dé NATUREL tombé (`null` avant le tirage) ; `null` sans dé. */
-export function deDEtape(cur: CascadeStep, cat: Catalogue = catalogueDuProcessus()): { roll: number | null; max: number } | null {
-  if (cur.de) return { roll: cur.de.result?.roll ?? null, max: plageNaturelle(cur.de.spec).max };
-  return cur.table ? { roll: cur.table.result?.roll ?? null, max: tableStepNaturalRange(cur.table, cat).max } : null;
+/** Les dés de l'étape `cur`, son total NATUREL tombé (`null` avant le tirage) et le plus haut qu'ils sortent ; `null` sans
+ *  dé. */
+export function deDEtape(cur: CascadeStep, cat: Catalogue = catalogueDuProcessus()): { roll: number | null; max: number; des: Pick<DiceSpec, 'n' | 'sides'> } | null {
+  const tirage = cur.de ? { spec: cur.de.spec, result: cur.de.result } : cur.table ? { spec: tableSpec(cur.table, cat), result: cur.table.result } : null;
+  if (!tirage) return null;
+  const { n, sides } = tirage.spec;
+  return { roll: tirage.result?.roll ?? null, max: plageNaturelle(tirage.spec).max, des: { n, sides } };
 }
 
 /** Étape à dé NU RÉSOLUE : la déclaration qui a tiré + son résultat. Jumeau PUR de `tableStepPosee`
@@ -1536,7 +1516,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // L'auteur des lignes de l'étape, et l'entité de son geste (`meta.source`) : son jet comme sa conséquence la nomment. #5876
   const auteur: AuteurDuGeste = step.actorId ? { actorId: step.actorId, entite: step.meta?.source } : {};
   journaliser(get, set, traces, 'information', auteur);
-  if (rowSurface) noterAuProcesVerbal(get, set, step);
+  if (rowSurface) noterAuProcesVerbal(get, set, step, traces);
   // FENÊTRE D'INSERTION (#1508) ouverte le temps que l'applier — et la continuation qui le suit —
   // tournent : une étape poussée pendant ce temps est la SUITE IMMÉDIATE de celle-ci, pas la fin de la
   // séquence. Rendue à sa valeur précédente ensuite (un applier peut en déclencher un autre).
@@ -1692,9 +1672,10 @@ export function suspendActiveCascade(get: Get, set: Set): void {
  *  (les sorties de la victoire et de la défaite, `sortiesDIssueDeCombat`) et, hors combat, par la reprise
  *  partagée (`reprendreLaPile`). Une séquence du pilote immédiat (`piloteImmediat`)
  *  ne revient pas au slot : son pilote la reprend (`piloterDepuisLeCurseur`). Renvoie `true` si une
- *  cascade a été résumée. */
+ *  cascade a été résumée. Les damnés de la rencontre quittent d'abord le groupe (`laisserPartirLesDamnes`). */
 export function resumeSuspendedCascade(get: Get, set: Set): boolean {
   if (get().pendingCascade) return false;
+  laisserPartirLesDamnes(get, set);
   const stack = get().suspendedCascades;
   if (!stack.length) return false;
   const parquee = stack[stack.length - 1];
@@ -2416,7 +2397,7 @@ export function finalizeCascade(get: Get, set: Set): PendingCascade | null {
  * `ctx.rowSurface` : l'appelant DÉCLARE que les rangées de ses BANDES se montrent ailleurs qu'au
  * journal (procès-verbal structuré de traversée) — le socle n'en trace alors pas les dés (#1291) et écrit
  * chaque bande au compte rendu du trajet à son commit (`noterAuProcesVerbal`). Les étapes MONO du même
- * tableau gardent leur ligne : elles n'ont pas de rangée au PV.
+ * tableau gardent leur ligne au journal, et aux lignes du jour de mer : elles n'ont pas de rangée au PV.
  *
  * `ctx.arret` : l'étape où le pilote rend la main, parquée au curseur (`curseurPose`) avant tout jet ou défaut —
  * `'vraisChoix'` (`attendUnVraiChoix`, #3534), `'tenues'` : la surface de CETTE étape n'est pas `'I'`
@@ -2521,8 +2502,9 @@ function piloteImmediat(
       return undefined;
     }
     // Jet POSÉ PAR CE PILOTE : aucune fenêtre ne s'ouvrira dessus — le goulot (`commitStep`) en dérive
-    // sa ligne de dé. Une étape qui ARRIVE déjà résolue (jet montré ailleurs) n'en reçoit pas.
-    let unwitnessed = false;
+    // sa ligne de dé. Une étape qui ARRIVE déjà résolue (jet montré ailleurs) n'en reçoit pas, sauf une bande : ses rangées
+    // nées roulées (`surfaceRow`) n'ont que la fenêtre de leur bande.
+    let unwitnessed = !!st.participants;
     if (st.target != null && !st.result) {
       const result = roulerDeEtape(st, battleRng());
       cur = cur.map((x, k) => (k === i ? { ...x, result } : x));

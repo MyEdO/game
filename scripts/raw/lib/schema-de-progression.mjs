@@ -3,14 +3,14 @@
 // définition de sa FORME au `Source/` (#5362) ; ses consommateurs partagent celle-ci — la réparation
 // `scripts/raw/reparer-schemas-de-progression.mjs` l'écrit, la famille `schema-de-progression` de
 // `scripts/raw/check-source-tables.mjs` la juge, le cycle des titres de niveau
-// (`scripts/raw/lib/titres-de-niveau.mjs#rupturesDeCycle`) s'y remet au niveau 1 ; `tablesDeSchema` est
+// (`scripts/raw/lib/titres-de-niveau.mjs#rupturesDeCycle`) s'y remet au premier niveau du schéma ; `tablesDeSchema` est
 // le SEUL parcours des schémas d'un texte. Module PUR, chargé tel quel par Node nu. Code du
 // détecteur : `DU_DETECTEUR` (`scripts/guards/lib/corpusDesComptes.mts`).
 //
 // FORME CANONIQUE : la rangée des dix en-têtes, son séparateur, puis la rangée des marqueurs ; une
 // bannière imprimée dans la table (titre en bandeau, VDM `03` l.158, AA `04` l.181) la précède avec son
 // propre séparateur, et `parseTable` l'absorbe en `titre`. Marqueurs : `h` ou `H` tels qu'imprimés au
-// Niveau 1, `②`, `③`, `④` aux Niveaux 2, 3 et 4, cellule vide ailleurs.
+// Niveau 1, `②`, `③`, `④`, `⑤` aux Niveaux 2 à 5, cellule vide ailleurs.
 
 import { GLYPHES_DE_NIVEAU, MARQUES_DE_NIVEAU_1 } from '../../../src/data/schemas/source/glyphes-de-niveau.ts'
 import { estLigneDeTable, parseTable, stripSpans } from '../../../src/data/schemas/source/decoupe.ts'
@@ -25,8 +25,17 @@ export const EN_TETES_DE_SCHEMA = /** @type {const} */ ([
   ['WS', 'BS', 'S', 'T', 'I', 'Agi', 'Dex', 'Int', 'WP', 'Fel'],
 ])
 
-/** Un marqueur tel que le relevé PDF le rend : glyphe du Niveau 1, niveau 2 à 4, ou rien.
- * @typedef {(typeof MARQUES_DE_NIVEAU_1)[number] | 2 | 3 | 4 | null} Marque
+/** Les marqueurs que porte un schéma, par niveau croissant : quatre niveaux (LDB 07 l.41), cinq, ou une
+ *  Carrière ouverte au niveau 3 (guide des Hauts Elfes, folios 90 et 100). La même règle au relevé PDF :
+ *  `scripts/raw/releve-schemas-de-progression.py#COMPOSITIONS`. */
+const COMPOSITIONS = [
+  [1, 1, 1, 2, 3, 4],
+  [1, 1, 1, 2, 3, 4, 5],
+  [3, 3, 3, 3, 3, 4, 5],
+]
+
+/** Un marqueur tel que le relevé PDF le rend : glyphe du Niveau 1, niveau 2 à 5, ou rien.
+ * @typedef {(typeof MARQUES_DE_NIVEAU_1)[number] | 2 | 3 | 4 | 5 | null} Marque
  */
 
 /** Le texte d'un marqueur au `Source/`. PURE.
@@ -35,17 +44,17 @@ export const EN_TETES_DE_SCHEMA = /** @type {const} */ ([
  */
 export const glypheDe = (m) => (m == null ? '' : typeof m === 'string' ? m : GLYPHES_DE_NIVEAU[m])
 
-/** Le niveau (1 à 4) qu'un texte de cellule marque, `null` pour une cellule vide, `undefined` pour tout
+/** Le niveau (1 à 5) qu'un texte de cellule marque, `null` pour une cellule vide, `undefined` pour tout
  *  autre texte. PURE.
  * @param {string} cellule
- * @returns {1 | 2 | 3 | 4 | null | undefined}
+ * @returns {1 | 2 | 3 | 4 | 5 | null | undefined}
  */
 export function niveauDeCellule(cellule) {
   const c = cellule.trim()
   if (c === '') return null
   if (/** @type {readonly string[]} */ (MARQUES_DE_NIVEAU_1).includes(c)) return 1
   const n = Object.entries(GLYPHES_DE_NIVEAU).find(([, g]) => g === c)?.[0]
-  return n == null ? undefined : /** @type {2 | 3 | 4} */ (Number(n))
+  return n == null ? undefined : /** @type {2 | 3 | 4 | 5} */ (Number(n))
 }
 
 /** Les dix en-têtes qu'OUVRE une rangée de cellules — cellules vides écartées, `<br>` ouvert —, et le
@@ -101,7 +110,7 @@ export function tablesDeSchema(texte) {
 
 /**
  * Ce qui écarte un schéma de progression de sa forme canonique, ou `null` : dix en-têtes en en-tête, une
- * seule rangée de dix cellules, trois marqueurs du Niveau 1, un `②`, un `③`, un `④`, le reste vide. PURE.
+ * seule rangée de dix cellules, les marqueurs d'une des `COMPOSITIONS`, le reste vide. PURE.
  * @param {TableParse} table
  * @returns {string | null}
  */
@@ -116,8 +125,9 @@ export function defautDeSchema(table) {
   if (etrangere != null) return `cellule « ${etrangere} » hors des marqueurs`
   /** @param {number} n */
   const compte = (n) => niveaux.filter((x) => x === n).length
-  if (compte(1) !== 3 || compte(2) !== 1 || compte(3) !== 1 || compte(4) !== 1) {
-    return `marqueurs N1×${compte(1)} ②×${compte(2)} ③×${compte(3)} ④×${compte(4)} au lieu de 3+1+1+1`
+  const portes = niveaux.filter((n) => n != null).sort().join()
+  if (!COMPOSITIONS.some((c) => c.join() === portes)) {
+    return `marqueurs N1×${compte(1)} ②×${compte(2)} ③×${compte(3)} ④×${compte(4)} ⑤×${compte(5)} hors des compositions ${COMPOSITIONS.map((c) => c.join('')).join(', ')}`
   }
   return null
 }

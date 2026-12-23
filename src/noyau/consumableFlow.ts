@@ -22,12 +22,18 @@ import {
   consumableUntilTime,
   bakeConsumableFlow,
   doseDejaPrise,
-  usageDe,
+  pouvoirDeLObjet,
   prendreLaDose,
+  usageConsommeLObjet,
   type PeriodeDeDose,
+  usageDe,
+  refusDUsage,
 } from '../engine/consumables';
+import { decharger } from '../engine/recharge';
+import type { Applique } from '../engine/faits';
+import { entiteDAction } from './combatLog';
 import { catalogueDu } from '../engine/catalogueDu';
-import { ficheDObjetPorte } from '../engine/items';
+import { ficheDObjetPorte, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { evalCondition, executerFlow, type ArretDeFlow, type Condition, type ConditionCtx, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -36,7 +42,17 @@ import type { PreparationId } from '../data/schemas/grammaire/valeurs';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { buildActorView } from '../engine/actorView';
 import { runCombatFlow, withDerivedStake } from './combat/triggeredTest';
-import { openSkillTest, runFlow, applyLeafOps, confierLaSuite, ouvrirEtConfier, jouerFlowEntier, MAIN_RENDUE } from './combatEffects';
+import {
+  openSkillTest,
+  runFlow,
+  applyLeafOps,
+  apresLesOpsDuMonde,
+  confierLaSuite,
+  ouvrirEtConfier,
+  ouvrirLeChoixDuFlow,
+  jouerFlowEntier,
+  MAIN_RENDUE,
+} from './combatEffects';
 import { touchActors } from './combatOrParty';
 import { battleRng } from './battleRng';
 import type { Get, Set as SetFn } from './flowTypes';
@@ -52,17 +68,17 @@ import { acteursEnJeu } from './monde/combatants';
  *  s'évaluent sur LUI, les Conditions de scène (flags/horloge/bourse) restent celles du monde. */
 function drinkerCtx(s: EtatDesConditions, hero: Combatant): ConditionCtx {
   const view = buildActorView(hero, catalogueDu(s));
-  return { ...conditionCtxDe(s), target: view, caster: view };
+  return { ...conditionCtxDe(s), roundDeCombat: !!s.battle, target: view, caster: view };
 }
 
 /** Hôte de SCÈNE (`executerFlow`) du Flow baké d'un consommable — comme `runFlow`, mais : feuilles appliquées au
  *  BUVEUR via `applyLeafOps` (durée bakée + `delayed` programmées), `si` évalués avec sa vue d'acteur,
- *  `test` gaté (`exceptGroups` du Bonnet de fou…) puis ouvert RESTREINT à lui (`actorId`). Un nœud
- *  `choix` (aucun consommable n'en porte) prend sa branche `non` — défaut conservateur, pas de décision
- *  silencieuse. Les branches d'un `test` ouvert sont reprises par `jetValider('test')`→`runFlow` : leurs
+ *  `test` gaté (`exceptGroups` du Bonnet de fou…) puis ouvert RESTREINT à lui (`actorId`), `choix` ouvert à lui.
+ *  Les branches d'une décision ouverte sont reprises par `runFlow` : leurs
  *  feuilles BAKÉES (`on:'hero'` + untilTime) y retombent sur le handler `ops` (applyLeafOps). */
-function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flow, label: string, source?: EffectSource): void {
+function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: Flow, label: string, source?: EffectSource): void {
   const fini: ArretDeFlow<void> = { arret: undefined };
+  let hero = buveur;
   executerFlow<Effect, void>(flow, {
     conditions: () => drinkerCtx(get(), hero),
     feuille: (node, reste) => {
@@ -71,6 +87,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
         rng: battleRng(),
         auteurId: null,
       });
+      hero = apresLesOpsDuMonde(get, hero, node.effet.ops);
       // Feuille partie à la PORTE (#1508) : le reste de la pile est SA suite, exactement comme
       // pour un nœud `test` ci-dessous — sans quoi la fin du produit s'appliquerait par-dessus un
       // dé en vol. Reprise par `runFlow` : les feuilles bakées y retombent sur `ops`.
@@ -102,7 +119,15 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
       }
       return fini;
     },
-    choix: (node) => node.non,
+    choix: (node, reste) => {
+      const after = reste();
+      const porteur = { heroId: hero.id };
+      let ouverte = false;
+      if (!ouvrirEtConfier(get, set, () => { ouverte = ouvrirLeChoixDuFlow(get, set, node, label, undefined, porteur); }, after, label, undefined, porteur)) {
+        jouerFlowEntier(runFlow(get, set, ouverte || !node.non ? after : { kind: 'sequence', etapes: [node.non, after] }, label, undefined, porteur));
+      }
+      return fini;
+    },
     fin: () => undefined,
   });
 }
@@ -155,15 +180,18 @@ function competenceManquante(f: Flow, cc: ConditionCtx): Extract<Condition, { ki
   return f.sinon ? competenceManquante(f.sinon, cc) : f.condition.kind === 'skill' ? f.condition : undefined;
 }
 
-/** Refus de consommer `item` sous sa préparation `preparation` quand `hero` n'est pas en jeu (`refusHorsDuJeu`), quand il en a déjà pris sa dose dans
- *  la période en cours (LDB 72 l.22-30), quand la Compétence de sa préparation manque
- *  (`competenceManquante`), quand son Flow ne lui poserait rien (ses conditions jugées sur lui), ou quand
+/** Refus de consommer `item` sous sa préparation `preparation` quand `hero` n'est pas en jeu (`refusHorsDuJeu`), quand
+ *  l'objet n'est ni porté, ni tenu, ni chargé (`refusDUsage`), quand il en a déjà pris sa dose dans la période en cours
+ *  (LDB 72 l.22-30), quand la Compétence de sa préparation manque (`competenceManquante`), quand son Flow ne lui poserait
+ *  rien (ses conditions jugées sur lui), ou quand
  *  son effet réussi n'aurait rien à lui changer (`reussiteSansObjet`, jugée avant le Test au boire) : l'objet n'est pas
  *  perdu pour rien. Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation.
  *  LDB 72 l.24 */
 export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow, preparation?: PreparationId): RaisonDuRefus | null {
   const horsDuJeu = refusHorsDuJeu(s, hero);
   if (horsDuJeu) return horsDuJeu;
+  const usage = refusDUsage(hero, item, s.gameTime, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), catalogueDu(s));
+  if (usage) return usage;
   const dose = doseDe(s, item, preparation);
   if (dose && doseDejaPrise(hero, dose.cle, dose.periode, dose.jour)) return { motif: 'doseDejaPrise', qui: nomDe(hero), objet: dataLabel(item.label), periode: dose.periode };
   const cc = drinkerCtx(s, hero);
@@ -177,17 +205,28 @@ export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: I
   return sansObjet && { motif: 'consommableSansObjet', qui: nomDe(hero), objet: dataLabel(item.label), sansObjet };
 }
 
-/** Consigne sur `hero` la dose de `item` qu'il prend sous sa préparation `preparation`, quand cet usage en porte une. LDB 72 l.22-30 */
-export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, preparation?: PreparationId): void {
+/** PAIE l'usage de `item` par `hero` sous sa préparation `preparation`, PORTE UNIQUE de l'usage d'un objet à `consumable` :
+ *  l'objet quitte son porteur sauf s'il lui reste (`usageConsommeLObjet`), son pouvoir entre en recharge et la dose de cet
+ *  usage se consigne. Rend ce que le porteur perd.
+ *  LDB 72 l.22-30 ; ADE II 04 l.465-468 */
+export function payerLUsage(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, preparation?: PreparationId): Applique {
+  const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
+  const perdu: Applique = [];
+  if (usageConsommeLObjet(item, resoudre)) {
+    retirerLesUnites(hero, { [item.uid]: unitesDeLObjet(item) }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
+  }
+  const pouvoir = pouvoirDeLObjet(item, resoudre);
+  if (pouvoir) decharger(item, pouvoir, s.gameTime);
   const dose = doseDe(s, item, preparation);
   if (dose) prendreLaDose(hero, dose.cle, dose.periode, dose.jour);
+  return perdu;
 }
 
 /** Exécute le Flow d'un consommable, sous sa préparation `preparation`, sur son buveur (durée résolue + bake, puis la voie du contexte). */
 export function runConsumable(
-  get: Get, set: SetFn, hero: Combatant, item: ItemInstance, preparation?: PreparationId,
+  get: Get, set: SetFn, hero: Combatant, item: ItemInstance,
+  { preparation, flow = consommableDe(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, preparation) }: { preparation?: PreparationId; flow?: ReturnType<typeof consommableDe> } = {},
 ): void {
-  const flow = consommableDe(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, preparation);
   if (!flow) return;
   const now = get().gameTime;
   const fiche = ficheDObjetPorte(item, objetDuNarratif(get().campaignNarratif, get().catalogue));
@@ -200,7 +239,7 @@ export function runConsumable(
   if (inBattle) {
     runCombatFlow({
       get, set, target: hero, caster: hero, label: item.label, groupe: drinkerCtx(get(), hero).party,
-      opsCtx: { now, ...(untilTime != null ? { defaultUntilTime: untilTime } : {}), label: item.label, ...(source ? { source } : {}) },
+      opsCtx: { now, round: get().battle!.round, ...(untilTime != null ? { defaultUntilTime: untilTime } : {}), label: item.label, ...(source ? { source } : {}) },
     }, baked);
   } else {
     runSceneConsumableFlow(get, set, hero, baked, item.label, source);

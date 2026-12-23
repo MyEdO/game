@@ -65,6 +65,7 @@
 .liste-a-choisir .fiche-de-liste { flex: none; width: 380px; max-height: 400px; overflow-y: auto; padding: 12px 14px; border-left: 1px solid var(--filet-encre); }
 @media (max-width: 700px) {
   .liste-a-choisir > .deroulant { width: calc(100vw - 16px); }
+  .liste-a-choisir .colonnes { flex: 1; }
   .liste-a-choisir .colonne, .liste-a-choisir .colonne.a-plat { width: 100%; }
 }
 /* la rangée de valeurs d'une saisie à choix de formulaire (`saisie` de `elements.ts`) : à la ligne plutôt que hors de sa

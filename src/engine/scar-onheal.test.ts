@@ -2,6 +2,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
+import { faitsDe } from './faits';
 import { stampCriticalEscalation, settleHealedCriticals, removeSurgicalTrauma, passiveSkillSum, surgeryTraumas, avecSequelles } from './trauma';
 import { resolveCritique } from './critical';
 import { poserLEtat, retirerLEtat, projeterLesEtats } from './conditions';
@@ -46,7 +47,7 @@ describe('#192 — séquelles POST-guérison (cicatrices) : marqueur onHealGrant
     expect(c.traumas!.some((t) => t.onHealGrant)).toBe(true);
     projeterLesEtats(c, []); // tous les États associés retirés
     const log = settleHealedCriticals(c);
-    expect(log.join(' ')).toMatch(/cicatrice/i);
+    expect(faitsDe(log)).toEqual([{ genre: 'sequelle', cible: c.id, camp: 'groupe', fiches: [{ fiche: 'cicatrice-spectaculaire', unites: 1 }], localisation: 'tete', valeur: 1 }]);
     expect(c.criticalWounds).toBe(0); // Blessure critique guérie ⇒ décomptée (LDB 18 l.304)
     expect(c.traumas!.some((t) => t.onHealGrant)).toBe(false); // marqueur retiré
     const scar = c.traumas!.find((t) => t.traumaId === 'cicatrice-spectaculaire');
@@ -56,7 +57,7 @@ describe('#192 — séquelles POST-guérison (cicatrices) : marqueur onHealGrant
     // valeur du Test (`passiveSkillSum`).
     expect(skillDRBonus(c, { id: 'intimidation' })).toBe(1);
     expect(skillDRBonus(c, { id: 'charme' })).toBe(0);
-    expect(passiveSkillSum(c, 'intimidation')).toBe(0);
+    expect(passiveSkillSum(c, { id: 'intimidation' })).toBe(0);
   });
 
   it('déclenchement au POINT UNIQUE de retrait d\'État (retirerLEtat)', () => {

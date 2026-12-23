@@ -125,7 +125,7 @@ const JOURNAL_MJ = new Map<string, string>([
   ['siphonnage-de-sort', 'se déclenche quand un ENNEMI résout une incantation : `onCastResolved` est émis sur le LANCEUR (`self: caster`, combatFlow.ts:4271) et `emitCombatEvent` diffuse à `audience ?? [self]` (combatEvents.ts:32), aucun Trigger n\'observe le cast d\'autrui ; la table `vdm-siphonnage-de-sort` (tables.json) existe et reste à câbler — #862'],
   // Traits VO (#5966) au seul texte : aucun champ de mécanique en donnée.
   ['telepathie', 'Lustria 151 — pas de canal de communication mentale'],
-  ['cameleon', 'Lustria 151 — aucun op de DR imposé au Test d’AUTRUI qui le vise : `incomingAttackMod` porte un modificateur en %, pas en DR, et aucun op ne vise le Test de Perception d’un observateur (#5966)'],
+  ['cameleon', 'Lustria 151 — aucun op de DR imposé au Test d’AUTRUI qui le vise : `incomingAttackMod` et `incomingTestMod` portent un modificateur en %, pas en DR (#5966)'],
   ['compagnon-duperie', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
   ['compagnon-divination', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
   ['compagnon-perception', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
@@ -205,14 +205,14 @@ const DISPATCH = new Set<string>([
   // trait « Frénésie ») + `capabilities.psychType:'animosite'`+`psychCible:'slaanesh'` (Animosité fixe,
   // parsePsychTraits — la réciproque Slaanesh→porteur est le MÊME canal `targetedTrigger`, posée côté
   // statblocs Slaanesh) + `passive` : `grantTalent` (Savoir-vivre (Suivants de Khorne), structurel —
-  // `talentEffects.traitGrantedTalents`), `castPenalty{blocked}` ×2 (Langue (Magick)/Focalisation,
+  // `talentEffects.talentsOctroyes`), `castPenalty{blocked}` ×2 (Langue (Magick)/Focalisation,
   // exemption dissipation STRUCTURELLE), `grantCareerTalent` ×10 (achats hors-Carrière au tarif normal
   // — `talentEffects.careerTalentAdditions`, étendu aux Traits).
   'marque-de-khorne',
   // Marque de Tzeentch (EDOC 13 l.522-524) : `capabilities.psychType:'animosite'`+`psychCible:'nurgle'`
   // (Animosité fixe, parsePsychTraits — la réciproque Nurgle→porteur est le MÊME canal `targetedTrigger`,
   // posée côté statblocs Nurgle) + `grantGroups:['tzeentch']` + `passive` : `grantTalent` (Savoir-vivre
-  // (Disciples de Tzeentch), structurel — `talentEffects.traitGrantedTalents`), `grantCareerTalent` ×10
+  // (Disciples de Tzeentch), structurel — `talentEffects.talentsOctroyes`), `grantCareerTalent` ×10
   // (achats hors-Carrière au tarif normal — `talentEffects.careerTalentAdditions`) + `capabilities.markMutations`
   // (tirage 1d10/3 Mutations alternées mental/phys, `noyau/monde/spawn.spawnMutations`).
   'marque-de-tzeentch',

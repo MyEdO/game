@@ -929,6 +929,7 @@
             },
             "difficulty": "intermediaire",
             "label": "Résistance à l’Empoisonné",
+            "contexte": "poison",
             "argDifficulty": true
           },
           "reussite": {
@@ -1029,6 +1030,7 @@
                 },
                 "difficulty": "intermediaire",
                 "label": "Résistance à l’Empoisonné",
+                "contexte": "poison",
                 "argDifficulty": true,
                 "menace": "poison"
               },

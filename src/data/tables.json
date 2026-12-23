@@ -814,120 +814,140 @@
     },
     "entries": [
       {
+        "id": "une-cabane-sinistre-a-l-oree",
         "min": 1,
         "max": 5,
         "label": "Une cabane sinistre à l'orée des bois.",
         "ops": []
       },
       {
+        "id": "un-abattoir-dans-les-quartiers",
         "min": 6,
         "max": 10,
         "label": "Un abattoir dans les quartiers pauvres.",
         "ops": []
       },
       {
+        "id": "un-rucher-rempli-d-abeilles",
         "min": 11,
         "max": 15,
         "label": "Un rucher rempli d'abeilles très territoriales.",
         "ops": []
       },
       {
+        "id": "un-entrepot-qui-sent",
         "min": 16,
         "max": 20,
         "label": "Un entrepôt qui sent la poudre noire.",
         "ops": []
       },
       {
+        "id": "une-tour-de-signalisation",
         "min": 21,
         "max": 25,
         "label": "Une tour de signalisation impériale.",
         "ops": []
       },
       {
+        "id": "une-auberge-relais-ayant",
         "min": 26,
         "max": 30,
         "label": "Une auberge-relais ayant un excédent de produits porcins.",
         "ops": []
       },
       {
+        "id": "une-grande-maison-de-ville",
         "min": 31,
         "max": 35,
         "label": "Une grande maison de ville dans le style du Stirland, aux rideaux inhabituellement épais.",
         "ops": []
       },
       {
+        "id": "un-camp-militaire",
         "min": 36,
         "max": 40,
         "label": "Un camp militaire.",
         "ops": []
       },
       {
+        "id": "une-etable-luxueuse-abritant",
         "min": 41,
         "max": 45,
         "label": "Une étable luxueuse abritant deux étalons agressifs.",
         "ops": []
       },
       {
+        "id": "un-parc-a-bestiaux",
         "min": 46,
         "max": 50,
         "label": "Un parc à bestiaux abritant une meute de chiens affamés.",
         "ops": []
       },
       {
+        "id": "un-egout-a-l-odeur",
         "min": 51,
         "max": 55,
         "label": "Un égout à l'odeur épouvantable.",
         "ops": []
       },
       {
+        "id": "un-bureau-rempli-de-papiers",
         "min": 56,
         "max": 60,
         "label": "Un bureau rempli de papiers et de lampes à huile.",
         "ops": []
       },
       {
+        "id": "une-clairiere-sur-une-colline",
         "min": 61,
         "max": 65,
         "label": "Une clairière sur une colline avec une grande pierre levée.",
         "ops": []
       },
       {
+        "id": "une-fosse-de-combat",
         "min": 66,
         "max": 70,
         "label": "Une fosse de combat où des combats ont actuellement lieu.",
         "ops": []
       },
       {
+        "id": "une-caverne-jonchee-d-os",
         "min": 71,
         "max": 75,
         "label": "Une caverne jonchée d'os brisés.",
         "ops": []
       },
       {
+        "id": "un-cimetiere-dont-certaines",
         "min": 76,
         "max": 80,
         "label": "Un cimetière dont certaines tombes ont été récemment remuées.",
         "ops": []
       },
       {
+        "id": "une-tour-de-sorcier",
         "min": 81,
         "max": 85,
         "label": "Une tour de sorcier dont le rez-de-chaussée est couvert d'une substance inhabituelle.",
         "ops": []
       },
       {
+        "id": "un-temple-de-verena",
         "min": 86,
         "max": 90,
         "label": "Un temple de Verena abandonné.",
         "ops": []
       },
       {
+        "id": "une-cave-utilisee-comme",
         "min": 91,
         "max": 95,
         "label": "Une cave utilisée comme lieu de rendez-vous secret.",
         "ops": []
       },
       {
+        "id": "un-quai-pourri-a-plusieurs",
         "min": 96,
         "max": 100,
         "label": "Un quai pourri à plusieurs endroits.",
@@ -950,120 +970,140 @@
     },
     "entries": [
       {
+        "id": "un-coffre-verrouille-et-incroyablement",
         "min": 1,
         "max": 5,
         "label": "Un coffre verrouillé et incroyablement lourd.",
         "ops": []
       },
       {
+        "id": "plusieurs-sacs-d-epices",
         "min": 6,
         "max": 10,
         "label": "Plusieurs sacs d'épices rares d'Ind.",
         "ops": []
       },
       {
+        "id": "un-bocal-scelle-d-arabie",
         "min": 11,
         "max": 15,
         "label": "Un bocal scellé d'Arabie.",
         "ops": []
       },
       {
+        "id": "une-plaque-en-or",
         "min": 16,
         "max": 20,
         "label": "Une plaque en or prise dans les Terres du Sud.",
         "ops": []
       },
       {
+        "id": "une-epee-brisee-en-trois",
         "min": 21,
         "max": 25,
         "label": "Une épée brisée en trois morceaux.",
         "ops": []
       },
       {
+        "id": "un-magnifique-collier-d-obsidienne",
         "min": 26,
         "max": 30,
         "label": "Un magnifique collier d'obsidienne.",
         "ops": []
       },
       {
+        "id": "un-noble-enleve",
         "min": 31,
         "max": 35,
         "label": "Un noble enlevé.",
         "ops": []
       },
       {
+        "id": "une-sacoche-de-poudre",
         "min": 36,
         "max": 40,
         "label": "Une sacoche de poudre de malepierre.",
         "ops": []
       },
       {
+        "id": "un-titre-de-propriete",
         "min": 41,
         "max": 45,
         "label": "Un titre de propriété.",
         "ops": []
       },
       {
+        "id": "un-colis-de-decoctions",
         "min": 46,
         "max": 50,
         "label": "Un colis de décoctions d'apothicaire.",
         "ops": []
       },
       {
+        "id": "un-hors-la-loi",
         "min": 51,
         "max": 55,
         "label": "Un hors-la-loi emprisonné.",
         "ops": []
       },
       {
+        "id": "le-marteau-de-guerre",
         "min": 56,
         "max": 60,
         "label": "Le marteau de guerre ornementé d'un prêtre de Sigmar.",
         "ops": []
       },
       {
+        "id": "un-tome-interdit",
         "min": 61,
         "max": 65,
         "label": "Un tome interdit.",
         "ops": []
       },
       {
+        "id": "une-arme-a-feu",
         "min": 66,
         "max": 70,
         "label": "Une arme à feu naine.",
         "ops": []
       },
       {
+        "id": "un-enfant-disparu-en-pleurs",
         "min": 71,
         "max": 75,
         "label": "Un enfant disparu en pleurs.",
         "ops": []
       },
       {
+        "id": "un-crane-apparemment-constitue",
         "min": 76,
         "max": 80,
         "label": "Un crâne apparemment constitué de cristal.",
         "ops": []
       },
       {
+        "id": "un-talisman-de-jade",
         "min": 81,
         "max": 85,
         "label": "Un talisman de jade long comme le doigt sur lequel sont inscrites des runes étranges.",
         "ops": []
       },
       {
+        "id": "une-piece-d-armure",
         "min": 86,
         "max": 90,
         "label": "Une pièce d'armure, autrefois portée par un général célèbre.",
         "ops": []
       },
       {
+        "id": "une-carte-detaillant-certains",
         "min": 91,
         "max": 95,
         "label": "Une carte détaillant certains secrets.",
         "ops": []
       },
       {
+        "id": "un-appareil-d-ingenierie",
         "min": 96,
         "max": 100,
         "label": "Un appareil d'ingénierie naine.",
@@ -1086,120 +1126,140 @@
     },
     "entries": [
       {
+        "id": "un-incorrigible-romantique",
         "min": 1,
         "max": 5,
         "label": "Un incorrigible romantique.",
         "ops": []
       },
       {
+        "id": "un-ingenieur-nain-courrouce",
         "min": 6,
         "max": 10,
         "label": "Un ingénieur nain courroucé.",
         "ops": []
       },
       {
+        "id": "un-noble-a-la-vie",
         "min": 11,
         "max": 15,
         "label": "Un noble à la vie dissolue.",
         "ops": []
       },
       {
+        "id": "un-chef-cuisinier-halfling",
         "min": 16,
         "max": 20,
         "label": "Un chef cuisinier halfling désespéré.",
         "ops": []
       },
       {
+        "id": "un-chef-de-culte",
         "min": 21,
         "max": 25,
         "label": "Un chef de culte.",
         "ops": []
       },
       {
+        "id": "une-sentinelle-experimentee",
         "min": 26,
         "max": 30,
         "label": "Une sentinelle expérimentée.",
         "ops": []
       },
       {
+        "id": "un-diplomate-elfe",
         "min": 31,
         "max": 35,
         "label": "Un diplomate elfe.",
         "ops": []
       },
       {
+        "id": "un-ratier-paranoiaque",
         "min": 36,
         "max": 40,
         "label": "Un ratier paranoïaque.",
         "ops": []
       },
       {
+        "id": "un-orphelin-plaintif",
         "min": 41,
         "max": 45,
         "label": "Un orphelin plaintif.",
         "ops": []
       },
       {
+        "id": "un-noble-en-exil",
         "min": 46,
         "max": 50,
         "label": "Un noble en exil.",
         "ops": []
       },
       {
+        "id": "un-tueur-de-trolls",
         "min": 51,
         "max": 55,
         "label": "Un Tueur de Trolls furieux.",
         "ops": []
       },
       {
+        "id": "un-pretre-important",
         "min": 56,
         "max": 60,
         "label": "Un prêtre important.",
         "ops": []
       },
       {
+        "id": "un-enqueteur-halfling",
         "min": 61,
         "max": 65,
         "label": "Un enquêteur halfling.",
         "ops": []
       },
       {
+        "id": "un-elfe-encapuchonne-et-masque",
         "min": 66,
         "max": 70,
         "label": "Un elfe encapuchonné et masqué.",
         "ops": []
       },
       {
+        "id": "un-marchand-nerveux",
         "min": 71,
         "max": 75,
         "label": "Un marchand nerveux.",
         "ops": []
       },
       {
+        "id": "un-repurgateur-agressif",
         "min": 76,
         "max": 80,
         "label": "Un répurgateur agressif.",
         "ops": []
       },
       {
+        "id": "un-criminel-intimidant",
         "min": 81,
         "max": 85,
         "label": "Un criminel intimidant.",
         "ops": []
       },
       {
+        "id": "un-humble-enqueteur",
         "min": 86,
         "max": 90,
         "label": "Un humble enquêteur.",
         "ops": []
       },
       {
+        "id": "un-general-commandant-une-armee",
         "min": 91,
         "max": 95,
         "label": "Un général commandant une armée.",
         "ops": []
       },
       {
+        "id": "un-emissaire-imperial",
         "min": 96,
         "max": 100,
         "label": "Un émissaire impérial.",
@@ -16389,6 +16449,5573 @@
           {
             "op": "narrative",
             "text": "Altdorf en flammes. Le Personnage sent qu’il s’envole dans les airs et lévite au-dessus d’Altdorf. Des tentacules violets et roses se répandent dans la ville depuis la Grande Cathédrale de Sigmar."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "particularites-et-maledictions",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Particularités et Malédictions",
+    "borneHauteOuverte": true,
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.152-183 (pp.56-57)"
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "particularites-et-maledictions"
+      }
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 20,
+        "id": "particularite-aucune",
+        "label": "Aucune Particularité",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "01–20",
+              "col": "Effet",
+              "sum": "f5d871e1574ea4e6"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 21,
+        "max": 35,
+        "id": "particularite-rites-miraculeux",
+        "label": "Rites miraculeux",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "21–35",
+              "col": "Effet",
+              "sum": "5366656d3ac9bb4e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 9
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "manann"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "morr"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 3,
+                "max": 3,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "myrmidia"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 4,
+                "max": 4,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "ranald"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 5,
+                "max": 5,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "rhya"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 6,
+                "max": 6,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "sigmar"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 7,
+                "max": 7,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "taal"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 8,
+                "max": 8,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "ulric"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 9,
+                "max": 9,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "rites-miraculeux",
+                        "arg": "verena"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "maison": "Le livre laisse le choix du dieu : il se tire à parts égales parmi les dieux des cultes de l’Empire, ceux que tire Grand Procession (CRB 046 l.9), sans Shallya (ADE II 04 l.159). Lecture révisable."
+      },
+      {
+        "min": 36,
+        "max": 40,
+        "id": "particularite-runes-naines",
+        "label": "Runes naines",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "36–40",
+              "col": "Effet",
+              "sum": "d355cb67bd3118e8"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "solide",
+                "value": 1
+              },
+              {
+                "id": "raffine"
+              },
+              {
+                "id": "runes-naines"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 41,
+        "max": 45,
+        "id": "particularite-mot-de-commande",
+        "label": "Mot de commande",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "41–45",
+              "col": "Effet",
+              "sum": "92807d915ee858fe"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "mot-de-commande"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 46,
+        "max": 50,
+        "id": "particularite-vents-etroitement-lies",
+        "label": "Vents étroitement liés",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "46–50",
+              "col": "Effet",
+              "sum": "39911f725eb2c605"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "vents-etroitement-lies"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 51,
+        "max": 63,
+        "id": "particularite-magie-ephemere",
+        "label": "Magie éphémère",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "51–63",
+              "col": "Effet",
+              "sum": "c419c3aa3cd5911d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "magie-ephemere"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 64,
+        "max": 69,
+        "id": "particularite-faim-anormale",
+        "label": "Faim anormale",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "64–69",
+              "col": "Effet",
+              "sum": "35000c2ccb394bff"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "faim-anormale"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 70,
+        "max": 75,
+        "id": "particularite-laid",
+        "label": "Laid",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "70–75",
+              "col": "Effet",
+              "sum": "e0ca911c52e37309"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "laid"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 76,
+        "max": 78,
+        "id": "particularite-poussiere-de-malepierre",
+        "label": "Poussière de malepierre",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "76–78",
+              "col": "Effet",
+              "sum": "11ceed2fba2d377a"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "poussiere-de-malepierre"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 79,
+        "max": 80,
+        "id": "particularite-puissance-d-un-astre",
+        "label": "Puissance d’un astre",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "79–80",
+              "col": "Effet",
+              "sum": "1ac63f7304b2f1b0"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 10
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 6,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "puissance-d-un-astre",
+                        "arg": "soleil"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 7,
+                "max": 9,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "puissance-d-un-astre",
+                        "arg": "mannslieb"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 10,
+                "max": 10,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "puissance-d-un-astre",
+                        "arg": "morrslieb"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 81,
+        "max": 84,
+        "id": "particularite-nature-solitaire",
+        "label": "Nature solitaire",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "81–84",
+              "col": "Effet",
+              "sum": "f0db8ba6f4444697"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "nature-solitaire"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 85,
+        "max": 89,
+        "id": "particularite-vitalite-puisee",
+        "label": "Vitalité puisée",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "85–89",
+              "col": "Effet",
+              "sum": "c781daae8a764185"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "vitalite-puisee"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 93,
+        "id": "particularite-peu-fiable",
+        "label": "Peu Fiable",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "90–93",
+              "col": "Effet",
+              "sum": "7bcdaea366e12636"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "peu-fiable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 94,
+        "max": 97,
+        "id": "particularite-phare-des-vents",
+        "label": "Phare des Vents",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "94–97",
+              "col": "Effet",
+              "sum": "329bd0c51b85589e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "phare-des-vents"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 98,
+        "max": 99,
+        "id": "particularite-objet-vampirique",
+        "label": "Objet vampirique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "98–99",
+              "col": "Effet",
+              "sum": "a016ea8dfeb32094"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "objet-vampirique"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 100,
+        "max": 100,
+        "id": "particularite-farfadet-captif",
+        "label": "Farfadet captif",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "100",
+              "col": "Effet",
+              "sum": "19ca50764498df13"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "farfadet-captif"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 101,
+        "max": 111,
+        "id": "particularite-magie-faiblement-liee",
+        "label": "Magie faiblement liée",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "101–111",
+              "col": "Effet",
+              "sum": "0ceed16c87e8a741"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "magie-faiblement-liee"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 112,
+        "max": 129,
+        "id": "particularite-vents-tourbillonnants",
+        "label": "Vents tourbillonnants",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "112–129",
+              "col": "Effet",
+              "sum": "4b1cf538f0378ddf"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "vents-tourbillonnants"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 130,
+        "max": 137,
+        "id": "particularite-magie-a-peine-liee",
+        "label": "Magie à peine liée",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "130–137",
+              "col": "Effet",
+              "sum": "c374825253fdf9c1"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "magie-a-peine-liee"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 138,
+        "max": null,
+        "id": "particularite-morceau-de-malepierre",
+        "label": "Morceau de malepierre",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-et-maledictions",
+              "secOcc": 1,
+              "row": "138–140",
+              "col": "Effet",
+              "sum": "f531bcad81ba2ce6"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "morceau-de-malepierre"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "creature-aleatoire",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Créature aléatoire",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tableau-de-creature-aleatoire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c17a3dd134a96906"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 19,
+        "id": "gobelins-et-snotlings",
+        "label": "Gobelins et snotlings",
+        "ops": []
+      },
+      {
+        "min": 20,
+        "max": 29,
+        "id": "orcs",
+        "label": "Orcs",
+        "ops": []
+      },
+      {
+        "min": 30,
+        "max": 32,
+        "id": "demons-de-tzeentch",
+        "label": "Démons de Tzeentch",
+        "ops": []
+      },
+      {
+        "min": 33,
+        "max": 35,
+        "id": "demons-de-nurgle",
+        "label": "Démons de Nurgle",
+        "ops": []
+      },
+      {
+        "min": 36,
+        "max": 38,
+        "id": "demons-de-khorne",
+        "label": "Démons de Khorne",
+        "ops": []
+      },
+      {
+        "min": 39,
+        "max": 40,
+        "id": "demons-de-slaanesh",
+        "label": "Démons de Slaanesh",
+        "ops": []
+      },
+      {
+        "min": 41,
+        "max": 55,
+        "id": "demon",
+        "label": "Démons (Tous)",
+        "ops": []
+      },
+      {
+        "min": 56,
+        "max": 58,
+        "id": "homme-bete",
+        "label": "Hommes-bêtes",
+        "ops": []
+      },
+      {
+        "min": 59,
+        "max": 62,
+        "id": "squelettes-et-zombies",
+        "label": "Squelettes et zombies",
+        "ops": []
+      },
+      {
+        "min": 63,
+        "max": 65,
+        "id": "morts-vivants-etheres",
+        "label": "Morts-vivants éthérés",
+        "ops": []
+      },
+      {
+        "min": 66,
+        "max": 69,
+        "id": "skaven",
+        "label": "Skavens et leurs infâmes semblables",
+        "ops": []
+      },
+      {
+        "min": 70,
+        "max": 73,
+        "id": "vampires",
+        "label": "Vampires",
+        "ops": []
+      },
+      {
+        "min": 74,
+        "max": 75,
+        "id": "hommes-lezards",
+        "label": "Hommes-lézards",
+        "ops": []
+      },
+      {
+        "min": 76,
+        "max": 78,
+        "id": "trolls",
+        "label": "Trolls",
+        "ops": []
+      },
+      {
+        "min": 79,
+        "max": 81,
+        "id": "humain",
+        "label": "Humains",
+        "ops": []
+      },
+      {
+        "min": 82,
+        "max": 82,
+        "id": "halfling",
+        "label": "Halflings",
+        "ops": []
+      },
+      {
+        "min": 83,
+        "max": 83,
+        "id": "ogre",
+        "label": "Ogres",
+        "ops": []
+      },
+      {
+        "min": 84,
+        "max": 84,
+        "id": "nain",
+        "label": "Nains",
+        "ops": []
+      },
+      {
+        "min": 85,
+        "max": 85,
+        "id": "elfe",
+        "label": "Elfes",
+        "ops": []
+      },
+      {
+        "min": 86,
+        "max": 86,
+        "id": "geants",
+        "label": "Géants",
+        "ops": []
+      },
+      {
+        "min": 87,
+        "max": 88,
+        "id": "farfadets-dryades-lemures-et-hommes-arbres",
+        "label": "Farfadets, dryades, lémures, hommes arbres",
+        "ops": []
+      },
+      {
+        "min": 89,
+        "max": 90,
+        "id": "sans-raison",
+        "label": "Bêtes",
+        "ops": []
+      },
+      {
+        "min": 91,
+        "max": 91,
+        "id": "araignees",
+        "label": "Araignées",
+        "ops": []
+      },
+      {
+        "min": 92,
+        "max": 92,
+        "id": "mutants",
+        "label": "Mutants",
+        "ops": []
+      },
+      {
+        "min": 93,
+        "max": 93,
+        "id": "veritables-fideles",
+        "label": "Véritables fidèles",
+        "ops": []
+      },
+      {
+        "min": 94,
+        "max": 94,
+        "id": "lanceurs-de-sorts",
+        "label": "Lanceurs de sorts",
+        "ops": []
+      },
+      {
+        "min": 95,
+        "max": 95,
+        "id": "araignees-geantes",
+        "label": "Araignées géantes",
+        "ops": []
+      },
+      {
+        "min": 96,
+        "max": 96,
+        "id": "manticores-et-chimeres",
+        "label": "Manticores, chimères",
+        "ops": []
+      },
+      {
+        "min": 97,
+        "max": 97,
+        "id": "pegases",
+        "label": "Pégases",
+        "ops": []
+      },
+      {
+        "min": 98,
+        "max": 98,
+        "id": "griffons-hippogriffes-et-demigriffons",
+        "label": "Griffons, hippogriffes, demigriffons",
+        "ops": []
+      },
+      {
+        "min": 99,
+        "max": 99,
+        "id": "dragons",
+        "label": "Dragons",
+        "ops": []
+      },
+      {
+        "min": 100,
+        "max": 100,
+        "id": "jabberslythes",
+        "label": "Jabberslythes",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "parchemins-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Parchemins magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 64,
+      "note": "ADE II 04 l.404-416 (p.64)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 3,
+        "id": "parchemin-mineure",
+        "label": "Magie Mineure",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "mineure",
+              "ni": 0,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 25,
+        "id": "parchemin-arcane",
+        "label": "Arcane",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "ni": 1,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 26,
+        "max": 33,
+        "id": "parchemin-bete",
+        "label": "Bête",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "bete"
+              },
+              "ni": 2,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 34,
+        "max": 41,
+        "id": "parchemin-mort",
+        "label": "Mort",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "mort"
+              },
+              "ni": 3,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 42,
+        "max": 49,
+        "id": "parchemin-feu",
+        "label": "Feu",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "feu"
+              },
+              "ni": 4,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 50,
+        "max": 57,
+        "id": "parchemin-cieux",
+        "label": "Cieux",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "cieux"
+              },
+              "ni": 5,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 58,
+        "max": 65,
+        "id": "parchemin-metal",
+        "label": "Métal",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "metal"
+              },
+              "ni": 5,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 66,
+        "max": 73,
+        "id": "parchemin-vie",
+        "label": "Vie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "vie"
+              },
+              "ni": 6,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 74,
+        "max": 81,
+        "id": "parchemin-lumiere",
+        "label": "Lumière",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "lumiere"
+              },
+              "ni": 7,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 82,
+        "max": 89,
+        "id": "parchemin-ombres",
+        "label": "Ombres",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "ombres"
+              },
+              "ni": 8,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 90,
+        "id": "parchemin-magie-naturelle",
+        "label": "Magie naturelle",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "magie-naturelle"
+              },
+              "ni": 9,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 91,
+        "max": 93,
+        "id": "parchemin-sorcellerie",
+        "label": "Sorcellerie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "sorcellerie"
+              },
+              "ni": 9,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 94,
+        "max": 96,
+        "id": "parchemin-demonologie",
+        "label": "Démonologie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "demonologie"
+              },
+              "ni": 10,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 97,
+        "max": 99,
+        "id": "parchemin-necromancie",
+        "label": "Nécromancie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "necromancie"
+              },
+              "ni": 11,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 100,
+        "max": 100,
+        "id": "parchemin-chaos",
+        "label": "Chaos",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "chaos",
+              "ni": 12,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batons-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Bâtons magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.434-438 (p.65)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 25,
+        "id": "tirage-baton-relance",
+        "label": "Magie Mineure ou Arcane",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "batons-magiques"
+            }
+          }
+        ]
+      },
+      {
+        "min": 26,
+        "max": 33,
+        "id": "tirage-baton-bete",
+        "label": "Bête",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "bete"
+            }
+          }
+        ]
+      },
+      {
+        "min": 34,
+        "max": 41,
+        "id": "tirage-baton-mort",
+        "label": "Mort",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "mort"
+            }
+          }
+        ]
+      },
+      {
+        "min": 42,
+        "max": 49,
+        "id": "tirage-baton-feu",
+        "label": "Feu",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "feu"
+            }
+          }
+        ]
+      },
+      {
+        "min": 50,
+        "max": 57,
+        "id": "tirage-baton-cieux",
+        "label": "Cieux",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "cieux"
+            }
+          }
+        ]
+      },
+      {
+        "min": 58,
+        "max": 65,
+        "id": "tirage-baton-metal",
+        "label": "Métal",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "metal"
+            }
+          }
+        ]
+      },
+      {
+        "min": 66,
+        "max": 73,
+        "id": "tirage-baton-vie",
+        "label": "Vie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "vie"
+            }
+          }
+        ]
+      },
+      {
+        "min": 74,
+        "max": 81,
+        "id": "tirage-baton-lumiere",
+        "label": "Lumière",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "lumiere"
+            }
+          }
+        ]
+      },
+      {
+        "min": 82,
+        "max": 89,
+        "id": "tirage-baton-ombres",
+        "label": "Ombres",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "ombres"
+            }
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 90,
+        "id": "tirage-baton-magie-naturelle",
+        "label": "Magie naturelle",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "magie-naturelle"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            },
+            "mod": 40
+          }
+        ]
+      },
+      {
+        "min": 91,
+        "max": 93,
+        "id": "tirage-baton-sorcellerie",
+        "label": "Sorcellerie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "sorcellerie"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            },
+            "mod": 40
+          }
+        ]
+      },
+      {
+        "min": 94,
+        "max": 96,
+        "id": "tirage-baton-demonologie",
+        "label": "Démonologie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "demonologie"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            },
+            "mod": 40
+          }
+        ]
+      },
+      {
+        "min": 97,
+        "max": 99,
+        "id": "tirage-baton-necromancie",
+        "label": "Nécromancie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "necromancie"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            },
+            "mod": 40
+          }
+        ]
+      },
+      {
+        "min": 100,
+        "max": 100,
+        "id": "tirage-baton-dhar",
+        "label": "Chaos",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "dhar"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            },
+            "mod": 40
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "baguettes-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Baguettes magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.444-452 (p.65)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 32,
+        "id": "tirage-baguette-de-jade",
+        "label": "Baguette de jade",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-baguettes",
+              "secOcc": 1,
+              "row": "01–32",
+              "col": "Capacité",
+              "sum": "36e953bb4f12d182"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baguette-de-jade"
+            }
+          }
+        ]
+      },
+      {
+        "min": 33,
+        "max": 52,
+        "id": "tirage-baguette-de-jais",
+        "label": "Baguette de jais",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-baguettes",
+              "secOcc": 1,
+              "row": "33–52",
+              "col": "Capacité",
+              "sum": "8e84e24dedffd2c6"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baguette-de-jais"
+            }
+          }
+        ]
+      },
+      {
+        "min": 53,
+        "max": 74,
+        "id": "tirage-baguette-tellurique",
+        "label": "Baguette tellurique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-baguettes",
+              "secOcc": 1,
+              "row": "53–74",
+              "col": "Capacité",
+              "sum": "ddaee6670406afd4"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baguette-tellurique"
+            }
+          }
+        ]
+      },
+      {
+        "min": 75,
+        "max": 95,
+        "id": "tirage-baguette-des-vents",
+        "label": "Baguette des vents",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-baguettes",
+              "secOcc": 1,
+              "row": "75–95",
+              "col": "Capacité",
+              "sum": "f137535865a5f187"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baguette-des-vents"
+            }
+          }
+        ]
+      },
+      {
+        "min": 96,
+        "max": 100,
+        "id": "tirage-baton-interdit",
+        "label": "Bâton interdit",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-baguettes",
+              "secOcc": 1,
+              "row": "96–00",
+              "col": "Capacité",
+              "sum": "e9a40afe01a6c963"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-interdit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "talismans-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Talismans magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.471-485 (p.66)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 30,
+        "id": "talisman-pierre-d-obsidienne",
+        "label": "Pierre d’obsidienne",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "01–30",
+              "col": "Capacité",
+              "sum": "697f213388f2e91e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "pierre-d-obsidienne"
+            }
+          }
+        ]
+      },
+      {
+        "min": 31,
+        "max": 45,
+        "id": "talisman-pierre-de-l-aube",
+        "label": "Pierre de l’aube",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "31–45",
+              "col": "Capacité",
+              "sum": "c4168d06fe7a847f"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "pierre-de-l-aube"
+            }
+          }
+        ]
+      },
+      {
+        "min": 46,
+        "max": 58,
+        "id": "talisman-amulette-d-opale",
+        "label": "Amulette d’opale",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "46–58",
+              "col": "Capacité",
+              "sum": "3fa05584d8966707"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "amulette-d-opale"
+            }
+          }
+        ]
+      },
+      {
+        "min": 59,
+        "max": 65,
+        "id": "talisman-graine-de-renaissance",
+        "label": "Graine de renaissance",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "59–65",
+              "col": "Capacité",
+              "sum": "b3924e97d9956dfc"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "graine-de-renaissance"
+            }
+          }
+        ]
+      },
+      {
+        "min": 66,
+        "max": 73,
+        "id": "talisman-amulette-de-cuivre-trois-fois-beni",
+        "label": "Amulette de cuivre trois-fois-béni",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "66–73",
+              "col": "Capacité",
+              "sum": "917f74309ebe1ce5"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "amulette-de-cuivre-trois-fois-beni"
+            }
+          }
+        ]
+      },
+      {
+        "min": 74,
+        "max": 82,
+        "id": "talisman-amulette-d-argent-vertueux",
+        "label": "Amulette d’argent vertueux",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "74–82",
+              "col": "Capacité",
+              "sum": "a16721a20f4884c3"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "amulette-d-argent-vertueux"
+            }
+          }
+        ]
+      },
+      {
+        "min": 83,
+        "max": 100,
+        "id": "talisman-charme-du-voyageur",
+        "label": "Charme du voyageur",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "83–00",
+              "col": "Capacité",
+              "sum": "45a0548e63f12cc5"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "charme-du-voyageur"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "armures-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Armure magique : la pièce",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 62,
+      "note": "ADE II 04 l.308-320"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 3,
+        "id": "armure-magique-chausses",
+        "label": "Chausses de mailles",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "chausses-de-mailles"
+            }
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 10,
+        "id": "armure-magique-cotte",
+        "label": "Cotte de mailles",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "cotte-de-mailles"
+            }
+          }
+        ]
+      },
+      {
+        "min": 11,
+        "max": 15,
+        "id": "armure-magique-coiffe",
+        "label": "Coiffe de mailles",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "coiffe-de-mailles"
+            }
+          }
+        ]
+      },
+      {
+        "min": 16,
+        "max": 20,
+        "id": "armure-magique-chemise",
+        "label": "Chemise de mailles",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "chemise-de-mailles"
+            }
+          }
+        ]
+      },
+      {
+        "min": 21,
+        "max": 25,
+        "id": "armure-magique-cotte-et-chausses",
+        "label": "Cotte et chausses de mailles",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "cotte-de-mailles"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "chausses-de-mailles"
+            }
+          }
+        ]
+      },
+      {
+        "min": 26,
+        "max": 35,
+        "id": "armure-magique-mailles-completes",
+        "label": "Cotte, chausses et coiffe de mailles",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "cotte-de-mailles"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "chausses-de-mailles"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "coiffe-de-mailles"
+            }
+          }
+        ]
+      },
+      {
+        "min": 36,
+        "max": 38,
+        "id": "armure-magique-veste-de-cuir",
+        "label": "Veste de cuir",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "veste-de-cuir"
+            }
+          }
+        ]
+      },
+      {
+        "min": 39,
+        "max": 41,
+        "id": "armure-magique-justaucorps-de-cuir",
+        "label": "Justaucorps de cuir",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "justaucorps-de-cuir"
+            }
+          }
+        ]
+      },
+      {
+        "min": 42,
+        "max": 45,
+        "id": "armure-magique-jambieres-de-cuir",
+        "label": "Jambières de cuir",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "jambieres-en-cuir"
+            }
+          }
+        ]
+      },
+      {
+        "min": 46,
+        "max": 48,
+        "id": "armure-magique-calotte-de-cuir",
+        "label": "Calotte de cuir",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "calotte-de-cuir"
+            }
+          }
+        ]
+      },
+      {
+        "min": 49,
+        "max": 51,
+        "id": "armure-magique-plastron-de-cuir",
+        "label": "Plastron de cuir",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "plastron-de-cuir"
+            }
+          }
+        ]
+      },
+      {
+        "min": 52,
+        "max": 54,
+        "id": "armure-magique-cuir-complet",
+        "label": "Veste, jambières, calotte et plastron de cuir",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "veste-de-cuir"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "jambieres-en-cuir"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "calotte-de-cuir"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "plastron-de-cuir"
+            }
+          }
+        ]
+      },
+      {
+        "min": 55,
+        "max": 70,
+        "id": "armure-magique-plastron",
+        "label": "Plastron",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "plastron"
+            }
+          }
+        ]
+      },
+      {
+        "min": 71,
+        "max": 75,
+        "id": "armure-magique-heaume-ouvert",
+        "label": "Heaume ouvert",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "heaume-ouvert"
+            }
+          }
+        ]
+      },
+      {
+        "min": 76,
+        "max": 80,
+        "id": "armure-magique-brassards",
+        "label": "Brassards",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "brassards"
+            }
+          }
+        ]
+      },
+      {
+        "min": 81,
+        "max": 85,
+        "id": "armure-magique-jambieres-d-acier",
+        "label": "Jambières d’acier",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "jambieres-d-acier"
+            }
+          }
+        ]
+      },
+      {
+        "min": 86,
+        "max": 90,
+        "id": "armure-magique-heaume",
+        "label": "Heaume",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "heaume"
+            }
+          }
+        ]
+      },
+      {
+        "min": 91,
+        "max": 100,
+        "id": "armure-magique-plates-completes",
+        "label": "Armure de plates complète",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "plastron"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "brassards"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "jambieres-d-acier"
+            }
+          },
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "heaume"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "especes-d-armure-magique",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Armure magique : l’espèce",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 62,
+      "note": "ADE II 04 l.324-337"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 5,
+        "id": "armure-magique-pour-humain",
+        "label": "Humain",
+        "maison": "ADE II 04 l.341, l.345 laisse au MJ de tirer la capacité d’une pièce naine ou elfique ou de choisir son matériau : elle se tire, comme pour une pièce humaine.",
+        "ops": []
+      },
+      {
+        "min": 6,
+        "max": 7,
+        "id": "armure-magique-pour-elfe",
+        "label": "Elfe",
+        "maison": "ADE II 04 l.341, l.345 laisse au MJ de tirer la capacité d’une pièce naine ou elfique ou de choisir son matériau : elle se tire, comme pour une pièce humaine.",
+        "ops": []
+      },
+      {
+        "min": 8,
+        "max": 9,
+        "id": "armure-magique-pour-nain",
+        "label": "Nain",
+        "maison": "ADE II 04 l.341, l.345 laisse au MJ de tirer la capacité d’une pièce naine ou elfique ou de choisir son matériau : elle se tire, comme pour une pièce humaine.",
+        "ops": []
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "armure-magique-pour-halfling",
+        "label": "Halfling",
+        "maison": "ADE II 04 l.306 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 02 l.753).",
+        "ops": [
+          {
+            "op": "taillerLObjet",
+            "pour": "petite"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tailles-d-armure-magique",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Armure magique : la taille",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 62,
+      "note": "ADE II 04 l.306, l.324-337"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "armure-magique-tres-petite",
+        "label": "Très petite",
+        "maison": "ADE II 04 l.306 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 02 l.753).",
+        "ops": [
+          {
+            "op": "taillerLObjet",
+            "pour": "petite"
+          }
+        ]
+      },
+      {
+        "min": 2,
+        "max": 3,
+        "id": "armure-magique-petite",
+        "label": "Petite",
+        "maison": "ADE II 04 l.306 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 02 l.753).",
+        "ops": [
+          {
+            "op": "taillerLObjet",
+            "pour": "petite"
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 7,
+        "id": "armure-magique-moyenne",
+        "label": "Moyenne",
+        "maison": "ADE II 04 l.306 laisse la taille au MJ : le jeu ne note pas la stature d’un héros, chacun est de stature moyenne pour son espèce, et une pièce moyenne lui va.",
+        "ops": []
+      },
+      {
+        "min": 8,
+        "max": 9,
+        "id": "armure-magique-grande",
+        "label": "Grande",
+        "maison": "ADE II 04 l.306 laisse la taille au MJ et propose +1 Encombrement par pièce trop grande : le jeu ne note pas la stature d’un héros, chacun est de stature moyenne pour son espèce.",
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-trop-grande"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "armure-magique-tres-grande",
+        "label": "Très grande",
+        "maison": "ADE II 04 l.306 laisse la taille au MJ et propose +1 Encombrement par pièce trop grande : le jeu ne note pas la stature d’un héros, chacun est de stature moyenne pour son espèce.",
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-trop-grande"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "atouts-d-armure-magique",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Atouts d’Armure magique",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 63,
+      "note": "ADE II 04 l.358-371"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 32,
+        "id": "atout-armure-magique",
+        "label": "Armure magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "01–32",
+              "col": "Capacité",
+              "sum": "bae92dd71373a6ac"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-magique"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 33,
+        "max": 38,
+        "id": "atout-armure-en-gromril",
+        "label": "Armure en gromril",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "33–38",
+              "col": "Capacité",
+              "sum": "30cd58186444f2c5"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-en-gromril"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 39,
+        "max": 42,
+        "id": "atout-armure-en-ithilmar",
+        "label": "Armure en ithilmar",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "39–42",
+              "col": "Capacité",
+              "sum": "3925b25d41ea369e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-en-ithilmar"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 43,
+        "max": 44,
+        "id": "atout-armure-offerte",
+        "label": "Armure offerte",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "43–44",
+              "col": "Capacité",
+              "sum": "4a36d3b293f1d0bb"
+            }
+          ]
+        },
+        "maison": "ADE II 04 l.363 dit « gromril ou ithilmar » sans donner la part de chacun : du gromril, le présent que disent les runes de la rangée.",
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-en-gromril"
+              },
+              {
+                "id": "armure-offerte"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 45,
+        "max": 51,
+        "id": "atout-armure-de-soulagement",
+        "label": "Armure de soulagement",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "45–51",
+              "col": "Capacité",
+              "sum": "7b23a9a0cee5a52f"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-de-soulagement"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 52,
+        "max": 58,
+        "id": "atout-armure-sans-faille",
+        "label": "Armure sans faille",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "52–58",
+              "col": "Capacité",
+              "sum": "ff0fd8e6a486b31f"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-sans-faille"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 59,
+        "max": 65,
+        "id": "atout-armure-en-ecailles-de-dragon",
+        "label": "Armure en écailles de dragon",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "59–65",
+              "col": "Capacité",
+              "sum": "fb49000b934772c2"
+            }
+          ]
+        },
+        "maison": "ADE II 04 l.366 ne dit rien de l’arrondi des Dégâts divisés par 2 : au supérieur.",
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-en-ecailles-de-dragon"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 66,
+        "max": 76,
+        "id": "atout-armure-argentee-scintillante",
+        "label": "Armure argentée scintillante",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "66–76",
+              "col": "Capacité",
+              "sum": "9fb44c7a72112645"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-argentee-scintillante"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 77,
+        "max": 88,
+        "id": "atout-armure-du-farceur",
+        "label": "Armure du farceur",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "77–88",
+              "col": "Capacité",
+              "sum": "3de2e79351747984"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-du-farceur"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 89,
+        "max": 96,
+        "id": "atout-armure-de-resilience",
+        "label": "Armure de résilience",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "89–96",
+              "col": "Capacité",
+              "sum": "1c5a93e53b0009e4"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-de-resilience"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 97,
+        "max": 99,
+        "id": "atout-armure-de-chance",
+        "label": "Armure de chance",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "97–99",
+              "col": "Capacité",
+              "sum": "5b173738de267f3f"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "armure-de-chance"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 100,
+        "max": 100,
+        "id": "atout-armure-legendaire",
+        "label": "Armure légendaire",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armure-magique",
+              "secOcc": 1,
+              "row": "00",
+              "col": "Capacité",
+              "sum": "998fa42671fd78af"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-d-armure-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-d-armure-magique"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "boucliers-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Bouclier magique : le type",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 64,
+      "note": "ADE II 04 l.378-383"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 64,
+        "id": "bouclier-magique-moyen",
+        "label": "Bouclier",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "bouclier"
+            }
+          }
+        ]
+      },
+      {
+        "min": 65,
+        "max": 89,
+        "id": "bouclier-magique-grand",
+        "label": "Bouclier (Grand)",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "bouclier-grand"
+            }
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 100,
+        "id": "bouclier-magique-targe",
+        "label": "Bouclier (Targe)",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "bouclier-targe"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "atouts-de-bouclier-magique",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Atouts de bouclier magique",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 64,
+      "note": "ADE II 04 l.387-396"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 45,
+        "id": "atout-bouclier-magique",
+        "label": "Bouclier magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-atouts-de-bouclier",
+              "secOcc": 1,
+              "row": "01–45",
+              "col": "Capacité",
+              "sum": "d0cc3978a683dde9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "bouclier-magique"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 46,
+        "max": 56,
+        "id": "atout-bouclier-en-ithilmar",
+        "label": "Bouclier en ithilmar",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-atouts-de-bouclier",
+              "secOcc": 1,
+              "row": "46–56",
+              "col": "Capacité",
+              "sum": "2e22b4bec1f6a987"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "bouclier-en-ithilmar"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 57,
+        "max": 68,
+        "id": "atout-bouclier-en-gromril",
+        "label": "Bouclier en gromril",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-atouts-de-bouclier",
+              "secOcc": 1,
+              "row": "57–68",
+              "col": "Capacité",
+              "sum": "ac370cdf2c96be40"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "bouclier-en-gromril"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 69,
+        "max": 75,
+        "id": "atout-bouclier-de-ptolos",
+        "label": "Bouclier de Ptolos",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-atouts-de-bouclier",
+              "secOcc": 1,
+              "row": "69–75",
+              "col": "Capacité",
+              "sum": "70339a04f177e447"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "bouclier-de-ptolos"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 76,
+        "max": 88,
+        "id": "atout-bouclier-de-sort",
+        "label": "Bouclier de sort",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-atouts-de-bouclier",
+              "secOcc": 1,
+              "row": "76–88",
+              "col": "Capacité",
+              "sum": "a47a6938f996271d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "bouclier-de-sort"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 89,
+        "max": 100,
+        "id": "atout-bouclier-enchante",
+        "label": "Bouclier enchanté",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-atouts-de-bouclier",
+              "secOcc": 1,
+              "row": "89–00",
+              "col": "Capacité",
+              "sum": "9a687f2488b777a9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "bouclier-enchante"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "objets-insolites-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Objets insolites",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 67,
+      "note": "ADE II 04 l.490-505 (p.67)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 15,
+        "id": "insolite-chaise-percee-auto-nettoyante",
+        "label": "Chaise percée auto-nettoyante",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "01–15",
+              "col": "Capacité",
+              "sum": "fcc47db9df29a20c"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "chaise-percee-auto-nettoyante"
+            }
+          }
+        ]
+      },
+      {
+        "min": 16,
+        "max": 22,
+        "id": "insolite-dague-illusoire",
+        "label": "Dague illusoire",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "16–22",
+              "col": "Capacité",
+              "sum": "47fa6dd3b10da0c4"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "dague-illusoire"
+            }
+          }
+        ]
+      },
+      {
+        "min": 23,
+        "max": 27,
+        "id": "insolite-luth-a-accordage-automatique",
+        "label": "Luth à accordage automatique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "23–27",
+              "col": "Capacité",
+              "sum": "7a7545f848158695"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "luth-a-accordage-automatique"
+            }
+          }
+        ]
+      },
+      {
+        "min": 28,
+        "max": 33,
+        "id": "insolite-sable-de-projection",
+        "label": "Sable de projection",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "28–33",
+              "col": "Capacité",
+              "sum": "dbde378864edd229"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "sable-de-projection"
+            },
+            "count": 4
+          }
+        ]
+      },
+      {
+        "min": 34,
+        "max": 42,
+        "id": "insolite-decret-du-cinquieme-domaine",
+        "label": "Décret du cinquième domaine",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "34–42",
+              "col": "Capacité",
+              "sum": "21d0ef928c0f19b7"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "decret-du-cinquieme-domaine"
+            }
+          }
+        ]
+      },
+      {
+        "min": 43,
+        "max": 48,
+        "id": "insolite-briquet-de-dazh",
+        "label": "Briquet de Dazh",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "43–48",
+              "col": "Capacité",
+              "sum": "de19155ec1453483"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "briquet-de-dazh"
+            }
+          }
+        ]
+      },
+      {
+        "min": 49,
+        "max": 50,
+        "id": "insolite-pierre-hurlante",
+        "label": "Pierre hurlante",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "49–50",
+              "col": "Capacité",
+              "sum": "fd04d4db0c82f620"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "pierre-hurlante"
+            }
+          }
+        ]
+      },
+      {
+        "min": 51,
+        "max": 64,
+        "id": "insolite-bottes-d-anti-pistage",
+        "label": "Bottes d’anti-pistage",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "51–64",
+              "col": "Capacité",
+              "sum": "e0b716c5a4c1824e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "bottes-d-anti-pistage"
+            }
+          }
+        ]
+      },
+      {
+        "min": 65,
+        "max": 69,
+        "id": "insolite-miroir-d-omnivision",
+        "label": "Miroir d’omnivision",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "65–69",
+              "col": "Capacité",
+              "sum": "3abcecaf2bae49f8"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "miroir-d-omnivision"
+            }
+          },
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 100
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 70,
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Quelqu’un d’autre possède le double du miroir d’omnivision."
+                  }
+                ]
+              },
+              {
+                "min": 71,
+                "max": 100,
+                "ops": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 70,
+        "max": 75,
+        "id": "insolite-tasse-belliqueuse",
+        "label": "Tasse belliqueuse",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "70–75",
+              "col": "Capacité",
+              "sum": "2b8b6ebe15822309"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "tasse-belliqueuse"
+            }
+          }
+        ]
+      },
+      {
+        "min": 76,
+        "max": 89,
+        "id": "insolite-cape-elfique",
+        "label": "Cape elfique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "76–89",
+              "col": "Capacité",
+              "sum": "8d347e11b9fb7146"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "cape-elfique"
+            }
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 100,
+        "id": "insolite-couronne-de-commandement",
+        "label": "Couronne de commandement",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "objets-insolites",
+              "secOcc": 1,
+              "row": "90–00",
+              "col": "Capacité",
+              "sum": "dbb28f9e0fa7589d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "couronne-de-commandement"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "anneaux-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Anneaux magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.463-468 (p.66)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 37,
+        "id": "anneau-magique-de-sort",
+        "label": "Anneau de sort",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-anneaux",
+              "secOcc": 1,
+              "row": "01–37",
+              "col": "Capacité",
+              "sum": "9ce3ef272ec578fa"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "anneau-de-sort"
+            },
+            "sortTire": {
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 38,
+        "max": 64,
+        "id": "anneau-magique-de-coups",
+        "label": "Anneau de coups",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-anneaux",
+              "secOcc": 1,
+              "row": "38–64",
+              "col": "Capacité",
+              "sum": "e3cde414ed7578eb"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "anneau-de-coups"
+            }
+          }
+        ]
+      },
+      {
+        "min": 65,
+        "max": 81,
+        "id": "anneau-magique-rubis-de-ruine",
+        "label": "Anneau rubis de ruine",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-anneaux",
+              "secOcc": 1,
+              "row": "65–81",
+              "col": "Capacité",
+              "sum": "eb0285685b7333bb"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "anneau-rubis-de-ruine"
+            }
+          }
+        ]
+      },
+      {
+        "min": 82,
+        "max": 100,
+        "id": "anneau-magique-de-protection",
+        "label": "Anneau de protection",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-anneaux",
+              "secOcc": 1,
+              "row": "82–00",
+              "col": "Capacité",
+              "sum": "c136fca72b7120c2"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "anneau-de-protection"
+            },
+            "cible": {
+              "id": "creature-aleatoire"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "armes-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Armes magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 57,
+      "note": "ADE II 04 l.189-203"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 50,
+        "id": "arme-magique-arme-simple",
+        "label": "Arme simple",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "arme-simple"
+            }
+          }
+        ]
+      },
+      {
+        "min": 51,
+        "max": 60,
+        "id": "arme-magique-dague",
+        "label": "Dague",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "dague"
+            }
+          }
+        ]
+      },
+      {
+        "min": 61,
+        "max": 65,
+        "id": "arme-magique-rapiere",
+        "label": "Rapière",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "rapiere"
+            }
+          }
+        ]
+      },
+      {
+        "min": 66,
+        "max": 68,
+        "id": "arme-magique-hallebarde",
+        "label": "Hallebarde",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "hallebarde"
+            }
+          }
+        ]
+      },
+      {
+        "min": 69,
+        "max": 72,
+        "id": "arme-magique-lance",
+        "label": "Lance",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "lance"
+            }
+          }
+        ]
+      },
+      {
+        "min": 73,
+        "max": 75,
+        "id": "arme-magique-epee-batarde",
+        "label": "Épée bâtarde",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "epee-batarde"
+            }
+          }
+        ]
+      },
+      {
+        "min": 76,
+        "max": 78,
+        "id": "arme-magique-grande-hache",
+        "label": "Grande hache",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "grande-hache"
+            }
+          }
+        ]
+      },
+      {
+        "min": 79,
+        "max": 83,
+        "id": "arme-magique-marteau-de-guerre",
+        "label": "Marteau de guerre",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "marteau-de-guerre"
+            }
+          }
+        ]
+      },
+      {
+        "min": 84,
+        "max": 85,
+        "id": "arme-magique-zweihander",
+        "label": "Zweihänder",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "zweihander"
+            }
+          }
+        ]
+      },
+      {
+        "min": 86,
+        "max": 90,
+        "id": "arme-magique-hache-de-lancer",
+        "label": "Hache de lancer",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "hache-de-lancer"
+            }
+          }
+        ]
+      },
+      {
+        "min": 91,
+        "max": 98,
+        "id": "arme-magique-arc",
+        "label": "Arc",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "arc"
+            }
+          }
+        ]
+      },
+      {
+        "min": 99,
+        "max": 100,
+        "id": "arme-magique-arbalete",
+        "label": "Arbalète",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "arbalete"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "atouts-d-arme-magique",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Atouts d’arme magique",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 58,
+      "note": "ADE II 04 l.216-251"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 19,
+        "id": "atout-arme-magique",
+        "label": "Touchée",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "01–19",
+              "col": "Capacité",
+              "sum": "f3fff1da1aa273b3"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "magique"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 20,
+        "max": 23,
+        "id": "atout-arme-dissimulee-dans-l-ombre",
+        "label": "Dissimulée dans l'ombre",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "20–23",
+              "col": "Capacité",
+              "sum": "f106fc757a0d05de"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "dissimulee-dans-l-ombre"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 24,
+        "max": 27,
+        "id": "atout-arme-embrasee",
+        "label": "Embrasée",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "24–27",
+              "col": "Capacité",
+              "sum": "3b3472cfe1b9f6a2"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "embrasee"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 28,
+        "max": 31,
+        "id": "atout-arme-funeste",
+        "label": "Funeste",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "28–31",
+              "col": "Capacité",
+              "sum": "ea3def2c1eb1b8f3"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "funeste"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 32,
+        "max": 35,
+        "id": "atout-arme-d-argent-vif",
+        "label": "D'argent vif",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "32–35",
+              "col": "Capacité",
+              "sum": "3645a7c4e4264ed1"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "d-argent-vif"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 36,
+        "max": 39,
+        "id": "atout-arme-taillee-dans-la-rage",
+        "label": "Taillée dans la rage",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "36–39",
+              "col": "Capacité",
+              "sum": "3cc0c3680a89fe5f"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "taillee-dans-la-rage"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 40,
+        "max": 43,
+        "id": "atout-arme-robuste-de-ghyran",
+        "label": "Robuste",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "40–43",
+              "col": "Capacité",
+              "sum": "43b94b293a121a36"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "robuste-de-ghyran"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 44,
+        "max": 47,
+        "id": "atout-arme-liee-au-destin",
+        "label": "Liée au destin",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "44–47",
+              "col": "Capacité",
+              "sum": "593be1c45591a43d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "liee-au-destin"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 48,
+        "max": 51,
+        "id": "atout-arme-de-colere-implacable",
+        "label": "De colère implacable",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "48–51",
+              "col": "Capacité",
+              "sum": "7d05a14216dc4215"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "de-colere-implacable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 52,
+        "max": 54,
+        "id": "atout-arme-de-sorcellerie-inflexible",
+        "label": "De sorcellerie inflexible",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "52–54",
+              "col": "Capacité",
+              "sum": "e99c4222e21c9de3"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "de-sorcellerie-inflexible"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 55,
+        "max": 57,
+        "id": "atout-arme-deroutante",
+        "label": "Déroutante",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "55–57",
+              "col": "Capacité",
+              "sum": "f532a0fd5dfa274a"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "deroutante"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 58,
+        "max": 60,
+        "id": "atout-arme-d-aplomb",
+        "label": "D'aplomb",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "58–60",
+              "col": "Capacité",
+              "sum": "6d6e914fb6c0a4c0"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "d-aplomb"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 61,
+        "max": 63,
+        "id": "atout-arme-de-l-immense-gueule-du-loup",
+        "label": "De l'immense gueule du loup",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "61–63",
+              "col": "Capacité",
+              "sum": "3e5285b640b05919"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "de-l-immense-gueule-du-loup"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 64,
+        "max": 66,
+        "id": "atout-arme-d-habilite-et-de-ruse",
+        "label": "D'habilité et de ruse",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "64–66",
+              "col": "Capacité",
+              "sum": "901d6259d72b31bc"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "d-habilite-et-de-ruse"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 67,
+        "max": 69,
+        "id": "atout-arme-de-sel-et-de-saumure",
+        "label": "De sel et de saumure",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "67–69",
+              "col": "Capacité",
+              "sum": "dc99ae5928ef032c"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "de-sel-et-de-saumure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 70,
+        "max": 72,
+        "id": "atout-arme-de-plaies-atroces",
+        "label": "De plaies atroces",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "70–72",
+              "col": "Capacité",
+              "sum": "64e27ea8b155ebf5"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "de-plaies-atroces"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 73,
+        "max": 75,
+        "id": "atout-arme-de-crocs-et-de-griffes",
+        "label": "De crocs et de griffes",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "73–75",
+              "col": "Capacité",
+              "sum": "f44309973e4c5d58"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "de-crocs-et-de-griffes"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 76,
+        "max": 78,
+        "id": "atout-arme-du-bannissement-le-plus-profond",
+        "label": "Du bannissement le plus profond",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "76–78",
+              "col": "Capacité",
+              "sum": "2ce74ec4f9c6abfd"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "du-bannissement-le-plus-profond"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 79,
+        "max": 81,
+        "id": "atout-arme-de-matiere-excessive",
+        "label": "De matière excessive",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "79–81",
+              "col": "Capacité",
+              "sum": "7f9f0daaa0d8612d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "de-matiere-excessive"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 82,
+        "max": 84,
+        "id": "atout-arme-de-mort-languissante",
+        "label": "De mort languissante",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "82–84",
+              "col": "Capacité",
+              "sum": "9a15004192c163a6"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "de-mort-languissante"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 85,
+        "max": 87,
+        "id": "atout-arme-du-bord-le-plus-tranchant",
+        "label": "Du bord le plus tranchant",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "85–87",
+              "col": "Capacité",
+              "sum": "4a51b67386638412"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "du-bord-le-plus-tranchant"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 88,
+        "max": 90,
+        "id": "atout-arme-de-fleau",
+        "label": "De fléau",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "88–90",
+              "col": "Capacité",
+              "sum": "5ec9b572bc5b0f69"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "de-fleau"
+              }
+            ],
+            "cible": {
+              "table": {
+                "id": "creature-aleatoire"
+              },
+              "pick": 1
+            }
+          }
+        ]
+      },
+      {
+        "min": 91,
+        "max": 92,
+        "id": "atout-arme-de-coupure-infinie",
+        "label": "De coupure infinie",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "91–92",
+              "col": "Capacité",
+              "sum": "aa9d2f4621445e63"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "de-coupure-infinie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 93,
+        "max": 94,
+        "id": "atout-arme-d-or-vif",
+        "label": "D'or vif",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "93–94",
+              "col": "Capacité",
+              "sum": "336be0dd33d58c30"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "d-or-vif"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 95,
+        "max": 96,
+        "id": "atout-arme-de-blessure-grave",
+        "label": "De blessure grave",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "95–96",
+              "col": "Capacité",
+              "sum": "db23b032b0fc9fa1"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "de-blessure-grave"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 97,
+        "max": 98,
+        "id": "atout-arme-d-apparence-evolutive",
+        "label": "D'apparence évolutive",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "97–98",
+              "col": "Capacité",
+              "sum": "ce224278e0f47e4d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "d-apparence-evolutive"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 99,
+        "max": 99,
+        "id": "atout-arme-lame-du-givre",
+        "label": "Lame du givre",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "99",
+              "col": "Capacité",
+              "sum": "075a08f0cfc7af2d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "lame-du-givre"
+              }
+            ],
+            "enMunitions": {
+              "nombre": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              "objets": [
+                "fleche",
+                "carreau"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "min": 100,
+        "max": 100,
+        "id": "atout-arme-legendaire",
+        "label": "Arme légendaire",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-d-armes-magiques",
+              "secOcc": 1,
+              "row": "00",
+              "col": "Capacité",
+              "sum": "bc390603a68b58da"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-d-arme-magique"
+            },
+            "sansMunitions": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-d-arme-magique"
+            },
+            "sansMunitions": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "atouts-de-munition-magique",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Atouts des munitions magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 61,
+      "note": "ADE II 04 l.284-287"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 54,
+        "id": "atout-munition-fleche-magique",
+        "label": "Flèche magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-des-munitions-magiques",
+              "secOcc": 1,
+              "row": "01–54",
+              "col": "Capacité",
+              "sum": "6d9daf161cfedbdd"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "fleche-magique"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 55,
+        "max": 74,
+        "id": "atout-munition-fleche-de-puissance",
+        "label": "Flèche de puissance",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-des-munitions-magiques",
+              "secOcc": 1,
+              "row": "55–74",
+              "col": "Capacité",
+              "sum": "61f8c9ddc7888c46"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "fleche-de-puissance"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 75,
+        "max": 91,
+        "id": "atout-munition-fleche-de-vol-infaillible",
+        "label": "Flèche de vol infaillible",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-des-munitions-magiques",
+              "secOcc": 1,
+              "row": "75–91",
+              "col": "Capacité",
+              "sum": "84bf83c4610ed029"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "fleche-de-vol-infaillible"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 92,
+        "max": 100,
+        "id": "atout-munition-fleches-de-grele-funeste",
+        "label": "Flèches de grêle funeste",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "atouts-des-munitions-magiques",
+              "secOcc": 1,
+              "row": "92–00",
+              "col": "Capacité",
+              "sum": "6fbe68bfd2ed6d3a"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "fleches-de-grele-funeste"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "histoires-d-arme-magique",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Histoire d’une arme magique",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.254-273"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 17,
+        "id": "histoire-aucune",
+        "label": "Aucune importance",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "01–17",
+              "col": "Historique de l'arme",
+              "sum": "4424da32032abb53"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 18,
+        "max": 29,
+        "id": "histoire-usee",
+        "label": "Usée",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "18–29",
+              "col": "Historique de l'arme",
+              "sum": "f724af681baee241"
+            }
+          ]
+        },
+        "maison": "Le livre laisse le choix du Défaut (ADE II 04 l.264) : il se tire à parts égales. Lecture révisable.",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 3
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "bacle"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "laid"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 3,
+                "max": 3,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "peu-fiable"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 30,
+        "max": 37,
+        "id": "histoire-forgee-de-main-de-maitre",
+        "label": "Forgée de main de maître",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "30–37",
+              "col": "Historique de l'arme",
+              "sum": "5ad19aeb341ca0e4"
+            }
+          ]
+        },
+        "maison": "Le livre laisse le choix de l’Atout et ne dit pas l’Indice de Solide (ADE II 04 l.265) : l’Atout se tire à parts égales, Solide à l’Indice 1. Lecture révisable.",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 4
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "leger"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "pratique"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 3,
+                "max": 3,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "raffine"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 4,
+                "max": 4,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "solide",
+                        "value": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 38,
+        "max": 44,
+        "id": "histoire-brandie-par-un-tyran",
+        "label": "Brandie par un tyran",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "38–44",
+              "col": "Historique de l'arme",
+              "sum": "3142ce9067f5c617"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "brandie-par-un-tyran"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 45,
+        "max": 51,
+        "id": "histoire-heretique",
+        "label": "Hérétique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "45–51",
+              "col": "Historique de l'arme",
+              "sum": "6b333f39a552eabe"
+            }
+          ]
+        },
+        "maison": "Le livre laisse le choix de la foi offensée (ADE II 04 l.267) : il se tire à parts égales. Lecture révisable.",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 2
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "heretique",
+                        "arg": "sigmarite"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "heretique",
+                        "arg": "ulricain"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 52,
+        "max": 56,
+        "id": "histoire-ensorcelee",
+        "label": "Ensorcelée",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "52–56",
+              "col": "Historique de l'arme",
+              "sum": "55cb2a87804da488"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 10
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "source-de-corruption-mineure"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 5,
+                "ops": [
+                  {
+                    "op": "rollTable",
+                    "table": {
+                      "id": "particularites-et-maledictions"
+                    },
+                    "mod": 40
+                  }
+                ]
+              },
+              {
+                "min": 6,
+                "max": 10,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "ensorcelee"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 57,
+        "max": 73,
+        "id": "histoire-prete-au-combat",
+        "label": "Prête au combat",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "57–73",
+              "col": "Historique de l'arme",
+              "sum": "ca30c1e67d1fff25"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "prete-au-combat"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 74,
+        "max": 80,
+        "id": "histoire-tristement-celebre",
+        "label": "Tristement célèbre",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "74–80",
+              "col": "Historique de l'arme",
+              "sum": "5f8620869f34b7a7"
+            }
+          ]
+        },
+        "maison": "Le livre laisse le choix du dieu du Chaos (ADE II 04 l.270) : il se tire à parts égales. Lecture révisable.",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 10
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "tristement-celebre",
+                        "arg": "fimir"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "tristement-celebre",
+                        "arg": "elfe-noir"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 3,
+                "max": 3,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "tristement-celebre",
+                        "arg": "dragons"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 4,
+                "max": 4,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "tristement-celebre",
+                        "arg": "demon"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 5,
+                "max": 6,
+                "ops": [
+                  {
+                    "op": "rollTable",
+                    "die": {
+                      "n": 1,
+                      "sides": 4
+                    },
+                    "entries": [
+                      {
+                        "min": 1,
+                        "max": 1,
+                        "ops": [
+                          {
+                            "op": "poserDesQualites",
+                            "qualites": [
+                              {
+                                "id": "tristement-celebre",
+                                "arg": "fideles-mortels-de-khorne"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "min": 2,
+                        "max": 2,
+                        "ops": [
+                          {
+                            "op": "poserDesQualites",
+                            "qualites": [
+                              {
+                                "id": "tristement-celebre",
+                                "arg": "fideles-mortels-de-nurgle"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "min": 3,
+                        "max": 3,
+                        "ops": [
+                          {
+                            "op": "poserDesQualites",
+                            "qualites": [
+                              {
+                                "id": "tristement-celebre",
+                                "arg": "fideles-mortels-de-slaanesh"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "min": 4,
+                        "max": 4,
+                        "ops": [
+                          {
+                            "op": "poserDesQualites",
+                            "qualites": [
+                              {
+                                "id": "tristement-celebre",
+                                "arg": "fideles-mortels-de-tzeentch"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 7,
+                "max": 8,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "tristement-celebre",
+                        "arg": "vampires-et-necromanciens"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "min": 9,
+                "max": 10,
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "tristement-celebre",
+                        "arg": "nain"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 81,
+        "max": 89,
+        "id": "histoire-heritage",
+        "label": "Héritage",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "81–89",
+              "col": "Historique de l'arme",
+              "sum": "24850a87345f78ce"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "heritage"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 96,
+        "id": "histoire-recherchee",
+        "label": "Recherchée",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "90–96",
+              "col": "Historique de l'arme",
+              "sum": "6cab1c6c33c6008f"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualites": [
+              {
+                "id": "recherchee"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 97,
+        "max": 100,
+        "id": "histoire-chargee-d-histoire",
+        "label": "Chargée d’histoire",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "l-histoire-des-armes-magiques",
+              "secOcc": 1,
+              "row": "97–00",
+              "col": "Historique de l'arme",
+              "sum": "cb90666b7ac9c5c2"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "histoires-d-arme-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "histoires-d-arme-magique"
+            }
           }
         ]
       }

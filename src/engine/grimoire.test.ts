@@ -10,7 +10,7 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { applyOps } from './ops';
-import { resoudreLeChoixDuTrait } from './traitOctroye';
+import { resoudreLeChoixDOp } from './opAChoix';
 import { makeRNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
 import {
@@ -184,7 +184,7 @@ describe('lecture au grimoire (LDB 47 l.21)', () => {
       items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false }],
     });
     expect(canCastFromGrimoire(c, sp('couronne-de-flammes'), CAT)).toBe(true);
-    applyOps(c, [resoudreLeChoixDuTrait({ op: 'grantTrait', trait: { id: 'lanceur-de-sorts' }, choix: true }, 'feu')], { rng: makeRNG(73), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT });
+    applyOps(c, [resoudreLeChoixDOp({ op: 'grantTrait', trait: { id: 'lanceur-de-sorts' }, choix: true }, 'feu')], { rng: makeRNG(73), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT });
     expect(canCastFromGrimoire(c, sp('couronne-de-flammes'), CAT)).toBe(false);
   });
 });

@@ -42,7 +42,7 @@ export {
   baseWithTalents,
   effectiveTalents,
   talentPassiveMods,
-  traitGrantedTalents,
+  talentsOctroyes,
   traitsConferes,
 } from './talentsPossedes';
 

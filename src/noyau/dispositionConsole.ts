@@ -23,6 +23,7 @@
  * ÉCRITURE = porte UNIQUE et FAIL-FAST : rang hors borne, zone inconnue, arsenal sans set → `throw`.
  */
 import { isConsumable } from '../engine/consumables';
+import { parcheminsDe } from '../engine/lecture';
 import type { TrappingResolver } from '../engine/items';
 import type { Combatant, DispositionConsole, EntreeBarre, ZoneBarre } from '../engine/types';
 
@@ -103,16 +104,30 @@ export function retirerDeBarre(c: Combatant, adresse: AdresseBarre): Combatant {
 /** Les EMPLACEMENTS RAPIDES : les premiers rangs de la zone `capacites` (variante B de #3935, 2026-11-15). */
 export const RANGS_RAPIDES = 6;
 
-/** Les préfixes de clé d'un sort et d'un modèle d'objet (`EntreeBarre.cle`). */
+/** Les préfixes de clé d'un sort, d'un modèle d'objet et d'un modèle de parchemin (`EntreeBarre.cle`). */
 export const CLE_DE_SORT = 'sort-';
 export const CLE_D_OBJET = 'q-objet-';
+export const CLE_DE_PARCHEMIN = 'q-parchemin-';
+
+/** Le modèle d'un parchemin : son objet du catalogue et le Sort qu'il porte, en une clé (`modeleDeParchemin`) et de la
+ *  clé (`parcheminDuModele`). */
+export const modeleDeParchemin = (trappingId: string, sort: string): string => `${trappingId}/${sort}`;
+export function parcheminDuModele(modele: string): { trappingId: string; sort: string } {
+  const [trappingId, sort] = modele.split('/');
+  return { trappingId, sort };
+}
 
 /** Ce que le porteur POSSÈDE de quoi garnir ses emplacements rapides, dans l'ordre : ses sorts (`Combatant.spells`),
- *  puis un modèle de consommable par `trappingId`, dans l'ordre de ses `items`. */
+ *  puis un modèle de consommable par `trappingId`, puis un modèle de parchemin, dans l'ordre de ses `items`. */
 function entreesPossedees(c: Combatant, resolveTrapping: TrappingResolver): EntreeBarre[] {
   const sorts = (c.spells ?? []).map((id): EntreeBarre => ({ actionId: 'incantation', cle: `${CLE_DE_SORT}${id}` }));
   const modeles = [...new Set((c.items ?? []).filter((item) => isConsumable(item, resolveTrapping)).flatMap((i) => (i.trappingId ? [i.trappingId] : [])))];
-  return [...sorts, ...modeles.map((id): EntreeBarre => ({ actionId: 'usage-objet', cle: `${CLE_D_OBJET}${id}` }))];
+  const parchemins = [...new Set(parcheminsDe(c, resolveTrapping).flatMap(({ item, sort }) => (item.trappingId ? [modeleDeParchemin(item.trappingId, sort)] : [])))];
+  return [
+    ...sorts,
+    ...modeles.map((id): EntreeBarre => ({ actionId: 'usage-objet', cle: `${CLE_D_OBJET}${id}` })),
+    ...parchemins.map((modele): EntreeBarre => ({ actionId: 'lecture-de-parchemin', cle: `${CLE_DE_PARCHEMIN}${modele}` })),
+  ];
 }
 
 /** MATÉRIALISE la barre (fiche `user-arbitrage-barre-materialisee-et-sans-pages`) : chaque entrée possédée absente

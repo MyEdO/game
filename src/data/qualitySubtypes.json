@@ -42,5 +42,15 @@
         "note": "LDB 60 l.40"
       }
     ]
+  },
+  {
+    "id": "particularite",
+    "type": "qualitySubtypes",
+    "label": "Particularité",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.152"
+    }
   }
 ]

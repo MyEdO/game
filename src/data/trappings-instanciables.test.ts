@@ -20,7 +20,7 @@ import {
 } from './index';
 import { setDataset } from './overrides';
 import { itemFromTrappingById } from '../engine/items';
-import { isMagicWeapon } from '../engine/qualities/dispatch';
+import { estMagique } from '../engine/qualities/dispatch';
 import { isConsumable } from '../engine/consumables';
 import { resolveMelee, resolveRanged } from '../engine/combat';
 import { weaponFromItem } from '../engine/items';
@@ -31,6 +31,7 @@ import { poserLeDataset } from './datasetDeTest.testkit';
 import { idDeFixture } from './idDeFixture.testkit';
 import { dotationsDuHeros, dotationsDuPnj, emplacementsDeDotation, porteurDeLEspece, porteurDuProfil, valeursDeLEmplacement } from '../engine/trappingChoices';
 import { craftCatalog, orderCatalog } from '../engine/activities';
+import { catalogEntryOf } from '../engine/articles';
 import { tailleALaNaissance, versionnable } from '../engine/size';
 import { INSTANCIABLE_PAR_ID } from './schemas/grammaire/sousListes';
 import { idsDeLaSousListe } from './schemas/catalogue/ids';
@@ -67,7 +68,7 @@ describe('vue `trappingsInstanciables`', () => {
 describe('producteurs d’ids d’objet — aucun id hors de la vue', () => {
   const PRODUCTEURS: readonly (readonly [string, () => readonly { id: string }[]])[] = [
     ['craftCatalog', craftCatalog],
-    ['orderCatalog', orderCatalog],
+    ['orderCatalog', () => orderCatalog().filter((o) => !catalogEntryOf(o.id)?.unit)],
     ['armesChoisissables', armesChoisissables],
   ];
   it.each(PRODUCTEURS)('%s', (_nom, produire) => {
@@ -148,7 +149,7 @@ describe('arme au choix — aucune arme magique (ZI 13 l.862 ; VDM 12 l.3)', () 
   });
 
   it.each(['broyeur-d-os', 'silence', 'vision-de-vie', 'baton-enchante'])('%s, instanciée, est une arme magique', (id) => {
-    expect(isMagicWeapon(itemFromTrappingById(id, idsDeTest)!)).toBe(true);
+    expect(estMagique(itemFromTrappingById(id, idsDeTest)!)).toBe(true);
   });
 });
 

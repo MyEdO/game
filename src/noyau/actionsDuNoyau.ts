@@ -22,8 +22,8 @@ import type { GesteDeplacant } from './aretes';
 import type {
   IdDeCombattant, IdDeHeros, IdDeMembre, IdDePatient, IdDeHerosPlace, IdDeCompagnie, IdDeProfil, IdDePorteur, IdDePossession, IdDObjet,
   IdDEntiteDeScene, IdDuClic, IdDePorte, IdDIndice, IdDAmbition, IdDIntention, IdDIntimidation, IdDeLigneDeButin,
-  IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison, IdDeDepot, IdDeSort, IdDePanoplie, IdDeCondition, IdDeFaveur,
-  IdDActivite, IdDObjetDuCatalogue, IdDApparence, IdDeTalent, IdDeCarriere, IdDeCreneau,
+  IdDArticle, IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison, IdDeDepot, IdDeSort, IdDePanoplie, IdDeCondition, IdDeFaveur,
+  IdDActivite, IdDApparence, IdDeTalent, IdDeCarriere, IdDeCreneau,
   IdDeCompetenceOuDeTalent, IdDActionDEntite, IdDEchoppeDuLieu, IdDHebergementDuLieu, IdDeServiceDuLieu, IdDOffreDuService, IdDeRoute,
   IdDeModeDeVoyage, IdDeRoleABord, IdDeStation, IdDePoste, IdDeTraitNaval, IdDeCompetence, IdDAttaque, IdDeManoeuvre,
   IdDObjetRamassable, IdDePreparation, IdDeRangeeDeSite, IdDeFouille,
@@ -76,6 +76,8 @@ export interface VerbesDeLaBarre {
   aspergerDEau: (cibleId?: IdDeCombattant) => void;
   /** « Sur la défensive » : utilise l'Action pour +20 en défense jusqu'au prochain tour. */
   prendreLaDefensive: () => void;
+  /** L'Action de plus que l'actif tient d'un passif (`actionDePlusOfferte`), son Action prise. ADE II 04 l.238 */
+  prendreLActionDePlus: () => void;
   /** Désengagement (LDB 15 l.43-68) : menu Sacrifier l'Avantage / Esquiver / Fuir / Renoncer. */
   rompreLEngagement: () => void;
   /** Action « cumuler l'Avantage » (LDB 09 l.305-308) : Test de la Compétence `skillId` (Intuition/
@@ -83,6 +85,9 @@ export interface VerbesDeLaBarre {
   gagnerLAvantage: (skillId: IdDeCompetence) => void;
   /** Se libérer (Empêtré, Test opposé de Force) / se rouler au sol (En flammes, Athlétisme) : OUVRE la modale (LDB 16 l.66/84). */
   seRemettreDeLEtat: (etat: IdDeCondition) => void;
+  /** L'actif, libre de tout Engagement, sort de la rencontre par une issue du plateau (`refusDeQuitterLeCombat`), sa
+   *  monture ou son cavalier avec lui. MyEdO/game#7448 */
+  quitterLeCombat: () => void;
   /** Se relever d'À Terre (LDB 16 l.37) : consomme le Mouvement (pas l'Action) ; impossible à 0 PB (LDB 18 l.15). */
   seRelever: () => void;
   /** Battement `foeId` (`startBattement`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
@@ -150,8 +155,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  la sortie de la bordée. L'annulation est gratuite, rien n'étant engagé avant le clic-cible. */
   desarmerLeMode: () => void;
   /** Incante le sort `spellId` de `lanceurId` (LDB 46) : en combat, il arme le mode d'incantation, la cible se
-   *  désignant au clic ; hors combat, sur `cibleId` (le lanceur par défaut), un sort non offensif. */
-  incanterLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, cibleId?: IdDeCombattant, fromGrimoire?: boolean) => void;
+   *  désignant au clic ; hors combat, sur `cibleId` (le lanceur par défaut), un sort non offensif. `supportUid` : l'objet
+   *  du lanceur où il le lit, son grimoire (LDB 47 l.21) ou un parchemin (ADE II 04 l.420). */
+  incanterLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, cibleId?: IdDeCombattant, supportUid?: IdDObjet) => void;
   /** Focalise le sort d'Arcane ou de Domaine `spellId` de `lanceurId` : ouvre la modale du Test étendu (LDB 46). */
   focaliserLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort) => void;
   /** Évacue la réserve de Focalisation de `lanceurId`, pour son Action, sans Test ni Incantation Imparfaite (VDM 02 l.141). */
@@ -204,7 +210,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  (LDB 23 l.168) ; refusé et dit sur un autre dépôt. */
   deposerALaBanque: (heroId: IdDeHeros, kind: GenreDeDepot, amountBrass: number, indice?: IndiceDePlacement) => void;
   retirerDeLaBanque: (depotId: IdDeDepot) => void;
-  commanderLObjet: (heroId: IdDeHeros, trappingId: IdDObjetDuCatalogue) => void;
+  commanderLObjet: (heroId: IdDeHeros, articleId: IdDArticle) => void;
   /** Composition d'équipe : ajoute le héros que le noyau bâtit de `heros` (`herosDeLEngagement`), avec sa Richesse de
    *  départ, dans un emplacement du siège qui décide (`decidingSeat`) / retire un héros (propriétaire seul). Engagé à
    *  gages (`options.aGages`), sa première semaine se paie d'avance par la compagnie qu'il rejoint, refusé sinon.
@@ -258,6 +264,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   rangerLObjet: (uid: IdDObjet, containerUid: IdDObjet | null) => void;
   /** Verse dans le solvant `uid` d'un héros une dose de son poison `doseUid`, dont il devient l'antidote. ZI 13 l.548 */
   verserLaDose: (uid: IdDObjet, doseUid: IdDObjet) => void;
+  /** Écrit le Sort `spellId` sur le support vierge `uid` d'un héros : ouvre son Test étendu, dont la réussite en fait un
+   *  écrit à achever par le lancement du Sort (`incanterLeSort`). VDM 12 l.71-79 */
+  ecrireLeParchemin: (uid: IdDObjet, spellId: IdDeSort) => void;
   creerLaPanoplie: (membreId: IdDeMembre) => void;
   supprimerLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie) => void;
   garnirLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie, slot: Main, uid: IdDObjet | null) => void;

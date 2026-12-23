@@ -8,7 +8,7 @@ import {
   entreeDeGeste,
   entreeDeRefus,
   entreeDeSansObjet,
-  ligneDeTexte,
+  entreeDeCompte,
   type EntreeDuJournal,
   type RaisonDuRefus,
   type SourceDuFait,
@@ -73,7 +73,7 @@ import { estCompetenceDePropulsion } from '../engine/propulsion';
 import { choisirLaMunition } from '../engine/items';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
-import { spawnEnemy } from './monde/spawn';
+import { pnjSansCase, spawnEnemy } from './monde/spawn';
 import { dechargerApresUsage, posteDeLaBataille } from './monde/shipPostes';
 import { freeTilesNear, inscrireEnBataille } from './summonFlow';
 import { provenanceDesNavires } from './planDeNavire';
@@ -84,7 +84,7 @@ import { ligneDeContraction } from './contraction';
 import { WORLD_STEP_OWNER, type BatchParticipant, type CascadeStepMeta } from './pendings';
 import type { BandPorteur } from './rollSeam';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import { entreeDeFait, faitDEquipage, faitDeGages, faitDeJauge, type Applique, type RaisonDEquipage } from '../engine/faits';
+import { entreeDeFait, entreeEnPresence, faitDEquipage, faitDeGages, faitDeJauge, type Applique, type RaisonDEquipage } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 
 /** Marqueur « au repos » : valeur de `shipRole` qui dit « ce marin ne tient AUCUN rôle ». Épinglée comme un
@@ -514,7 +514,11 @@ export function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogu
     for (const c of montes) inscrireEnBataille(battle, c, hull.id);
     hull.crewIds = [...hull.crewIds, ...montes.map((c) => c.id)];
     hull.reserveDAbordage = { ...r, restant: r.restant - montes.length };
-    lines.push(ligneDeTexte(t('crew.vagueDAbordage', { ship: nomDe(hull), n: montes.length, restant: r.restant - montes.length })));
+    const navire = nomDe(hull);
+    lines.push(
+      ...montes.map((c) => entreeEnPresence(c, 'renfort', { libelle: navire })),
+      entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire: { id: hull.id, nom: navire }, restant: r.restant - montes.length }),
+    );
   }
   return lines;
 }
@@ -876,7 +880,7 @@ export function engagerLesRecueillis(get: Get, set: SetFn, echu: (jusqua: number
  *  rôle, en camp `pnj`, sans case. MDG 14 l.305-380 */
 export function membreDuBord(poste: PosteDuBord, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const role = garanti(entreeDe('crewRoles', poste.roleId, cat), poste.roleId, 'rôle d’équipage');
-  return { ...spawnEnemy({ ref: role.profil.id }, id, undefined, undefined, cat), kind: 'pnj', label: dataLabel(role.label) };
+  return pnjSansCase({ ref: role.profil.id }, id, role.label, cat);
 }
 
 /** Un membre de l'équipage au `poste` meurt : l'effectif perd une personne (`applyVesselCrewLoss`), et son registre une

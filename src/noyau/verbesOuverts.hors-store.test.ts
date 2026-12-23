@@ -195,7 +195,7 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
   });
 
   it('Résilience : une incantation au d100 réussi mais au NI non atteint la laisse ouverte (LDB 17 l.68, l.75)', () => {
-    const rate = verbes(enEtape('incantation', { pendingCast: { ...incantation(true), result: { ...incantation(true).result!, cast: false } } }));
+    const rate = verbes(enEtape('incantation', { pendingCast: { ...incantation(true), result: { ...incantation(true).result!, cast: false, niRequired: 3 } } }));
     expect(rate.ouverts).toContain('jetForcerLaReussite@incantation');
     expect(rate.fermes['jetAnnuler@incantation']).toBe('jetLance');
   });

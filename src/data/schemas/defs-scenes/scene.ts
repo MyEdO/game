@@ -38,6 +38,7 @@ import {
   dir8Schema,
   entityAppearanceSchema,
   enumNomme,
+  environnementSchema,
   equipeSchema,
   idDIconeSchema,
   settlementSchema,
@@ -895,8 +896,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   zoneJouable: rectDeCasesSchema.optional(),
   /** Le décor du dehors semé hors de `zoneJouable` (`sceneEnJeu`). MyEdO/game#6459 */
   lisiere: ref('lisiere').optional(),
-  /** Classification écologique lue par les attributs de Domaine (`LDB 48 l.690`). */
-  environment: z.enum(['rural', 'urbain', 'sauvage']).optional(),
+  environment: environnementSchema.optional(),
   /** Le temps qu'il y fait (EDOC 08 l.52-59), absent = non spécifié ; lu par `meteoDuLieu`. */
   weather: ref('weatherCondition').optional(),
   /** Sa visibilité (MDG 13 l.227-243), absente = non spécifiée ; lue par `meteoDuLieu`. */

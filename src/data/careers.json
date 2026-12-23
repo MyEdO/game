@@ -7,6 +7,9 @@
     "class": {
       "id": "citadins"
     },
+    "grantGroups": [
+      "agitateur"
+    ],
     "desc": "*Charismatique et beau parleur, vous défendez votre cause face à l'ordre établi.*\n\nLes Agitateurs font pression pour diverses causes politiques, en utilisant des affiches, en manifestant et en prenant la parole en public. Ils gagnent la sympathie et le soutien des populations les plus pauvres, mais doivent faire attention à ne pas attirer l'attention des Sigmarites ou des nains, très conservateurs. Les Agitateurs les plus dangereux parviennent à mettre à mal l'autorité de nobles, de villes, et même quelquefois de provinces entières. Les Pamphlétaires placardent des tracts sur les panneaux d'affichage ou les distribuent sur les places de marché.\n\nLes Agitateurs religieux parviennent à gagner leur vie en étant prêcheurs de rue, recevant l'aumône de la part des fidèles les plus pieux et attirent des disciples en la personne des flagellants et des fanatiques. Les Agitateurs qui survivent assez longtemps pour devenir Démagogues sont la plupart du temps soutenus par des alliés qui restent dans l'ombre et qui cherchent à imposer un changement aux motivations, souvent connues d'eux seuls.\n\n« ALTDORF À SES HABITANTS ! DEHORS LES MIDDENLANDERS ! »\n\n– Tract, Rue des Cent Tavernes, Altdorf\n\n« Croyez-moi, si vous voulez éradiquer les agents des Fileuses du Destin, suivez la clameur des rues. Elles ne peuvent lui résister. Elles referont surface, tôt ou tard. »\n\n– Adrian Hoven, Clerc-Capitaine, Chevalier des Cœurs de feu.\n\nLes Agitateurs se déplacent en permanence, à la recherche de foules importantes ou fuyant les autorités. Ils deviennent parfois chefs de groupes hétéroclites, composés de sans-abri et de révoltés, les exhortant – tout en les persuadant– d'aller se battre pour une grande cause.\n\nLe brouillard et les émeutes sont légendaires à Altdorf. Peut- être est-ce dû au fait qu'il s'agit de la Capitale impériale, ou peut-être à cause du Collège Gris qui y attire les rafales du traître Ulgu, le Vent gris de la Magie. Quelle que soit la raison, lorsque les brumes provenant des plaines d'Altdorf envahissent les rues, le peuple se soulève. Malheur aux gardes qui essaieraient de l'empêcher de se faire entendre.",
     "source": {
       "book": "livre-de-base",
@@ -1927,6 +1930,9 @@
     "class": {
       "id": "citadins"
     },
+    "grantGroups": [
+      "agitateur"
+    ],
     "races": [
       "nain",
       "halfling",

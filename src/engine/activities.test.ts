@@ -39,11 +39,12 @@ import {
   learnOptionOf,
   orderBlockOf,
   orderCatalog,
-  metierOf,
+  metiersAppris,
 } from './activities';
 import { schema as activitesSchema } from '../data/schemas/defs/activities';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { skillInstanceLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
@@ -133,6 +134,17 @@ describe('craftTarget — Artisanat (LDB 23 l.68-85)', () => {
     expect(craftTarget('bronze', 'limitee', 0, 0).difficulty).toBe('intermediaire');
     expect(craftTarget('bronze', 'rare', 0, 0).difficulty).toBe('complexe');
     expect(craftTarget('bronze', 'exotique', 0, 0).difficulty).toBe('tresDifficile');
+  });
+});
+
+describe('qualitesDArtisanat — Atouts de Fabrication et Défauts d’Objet (LDB 60 l.9-62)', () => {
+  it('écarte l’Atout d’objet magique', () => {
+    const qualite = (id: string, over: Partial<NonNullable<LivreDeTest['qualities.json']>[number]> = {}): NonNullable<LivreDeTest['qualities.json']>[number] =>
+      ({ id, type: 'qualities', label: id, polarite: 'atout', subType: 'objet', source, ...over });
+    const qualites = catalogueDeTest({ 'qualities.json': [
+      qualite('atout-d-objet'), qualite('atout-magique', { capabilities: { objetMagique: true } }), qualite('defaut-d-objet', { polarite: 'defaut' }),
+    ] });
+    expect(qualitesDArtisanat(qualites)).toEqual({ atouts: ['atout-d-objet'], defauts: ['defaut-d-objet'] });
   });
 });
 
@@ -248,25 +260,23 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.
     expect(ids).toContain(offerte);
     expect(ids).not.toContain(refusee);
   });
-  it('metierOf : la Compétence avancée que nomme un Test de l’Activité, toute Spécialisation couverte (LDB 23 l.76)', () => {
+  it('metiersAppris : les Compétences avancées que nomme un Test de l’Activité, toute Spécialisation couverte (LDB 23 l.76)', () => {
     const h = heros();
     const artisanat = entreeDe('activities', 'artisanat', cat)!;
-    expect(metierOf(h, artisanat)).toBeUndefined();
+    expect(metiersAppris(h, artisanat)).toEqual([]);
     h.skills.push({ id: 'survie', characteristic: 'intelligence', advances: 3 }, { id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 5 });
-    expect(skillInstanceLabel(metierOf(h, artisanat)!, cat)).toBe('Métier (Forgeron)');
-    expect(metierOf(h, entreeDe('activities', 'artisanat-de-survie', cat)!)?.id, 'la Compétence vient de la donnée de l’Activité').toBe('survie');
+    expect(metiersAppris(h, artisanat).map((m) => skillInstanceLabel(m, cat))).toEqual(['Métier (Forgeron)']);
+    expect(metiersAppris(h, entreeDe('activities', 'artisanat-de-survie', cat)!).map((m) => m.id), 'la Compétence vient de la donnée de l’Activité').toEqual(['survie']);
   });
 });
 
 describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
-  it('agrégation : porte (1 succès suffit) / répartition (DR par test) / Test étendu (jets ordonnés) / individuel (par héros)', () => {
+  it('agrégation : porte (1 succès suffit) / répartition (DR par test) / Test étendu (jets ordonnés)', () => {
     const mkRes = (o: Partial<TravelActivityResult>): TravelActivityResult =>
       ({ activityId: 'x', actorId: 'h', sl: 0, success: true, ops: [], extenue: false, ...o });
     const agg = aggregateActivityOutcomes([
       mkRes({ actorId: 'a', success: true, stageOutcome: 'suppressExposure' }),
       mkRes({ actorId: 'b', success: false, stageOutcome: 'suppressExposure' }), // échec : pas de porte
-      mkRes({ actorId: 'c', success: true, stageOutcome: 'countsAsRest' }),
-      mkRes({ actorId: 'd', success: true, stageOutcome: 'countsAsRest' }),
       mkRes({ actorId: 'e', success: true, sl: 3, stageOutcome: 'campCare' }),
       mkRes({ actorId: 'f', success: true, sl: 2, stageOutcome: 'campCare' }),
       mkRes({ actorId: 'j', success: true, sl: 0, stageOutcome: 'campCare' }),
@@ -277,7 +287,6 @@ describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
     expect(agg.gates).toEqual(['suppressExposure']); // une seule porte, malgré l'échec de b
     expect(agg.aRepartir).toEqual({ campCare: [{ actorId: 'e', sl: 3 }, { actorId: 'f', sl: 2 }] });
     expect(agg.etendus).toEqual({ mapMade: [{ actorId: 'g', activityId: 'x', success: false, sl: -1, roll: 90 }, { actorId: 'i', activityId: 'x', success: true, sl: 2, roll: 10 }] }); // Test étendu : chaque jet, dans l'ordre, avec son auteur (LDB 12 l.174)
-    expect(agg.selfByHero).toEqual({ c: ['countsAsRest'], d: ['countsAsRest'] }); // individuel par héros
   });
 });
 

@@ -12,7 +12,7 @@ import { chebyshev } from '../engine/grid';
 import type { Combatant } from '../engine/types';
 import { runEnemyAI } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { campDuJet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { applyOps } from '../engine/ops';
@@ -45,7 +45,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 };
 const ARME = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], uid: 'epee' }] as never;
-const BENI = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, attackWardFM: true }] as Combatant['activeEffects'];
+const BENI = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, passive: [{ op: 'attackWardFM', difficulty: 'accessible' }] }] as Combatant['activeEffects'];
 
 function combattant(p: Partial<Combatant> & { id: string }): Combatant {
   return blessuresSurLeProfil({
@@ -70,7 +70,7 @@ const heros = (p: Partial<Combatant> = {}) => combattant({ id: 'h', pos: { x: 2,
 
 const etape = (kind: string) => banc.getState().pendingCascade?.participants.find((s) => s.kind === kind);
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-const journal = () => banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n');
+const journal = () => banc.getState().battle!.log.map((e) => texteRedige(e.entree)).join('\n');
 const entrees = () => banc.getState().battle!.log.map((e) => e.entree);
 /** L'étape courante de la cascade jouée par le kit, son d100 posé à `de`. */
 const jeter = (de: number) => avanceEtapeCascade(banc.getState, () => de);

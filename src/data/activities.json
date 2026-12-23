@@ -112,7 +112,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "autant de questions posées aux gens du coin que de DR obtenus (à l'auberge, une rumeur commerciale)."
+        "effet": "une rumeur commerciale qui circule."
       },
       {
         "genre": "echec",
@@ -2530,6 +2530,23 @@
     ],
     "desc": "Vous passez du temps à entraîner l'un de vos animaux. Effectuez un Test de **Dressage Accessible (+20)**. En cas de réussite, ajoutez une Compétence à votre animal, choisie parmi les Traits de créature Dressé (voir page 339).",
     "resolver": "dressageAnimal",
+    "voiesParGroupe": [
+      {
+        "groupe": {
+          "id": "animal-doue"
+        },
+        "discipline": {
+          "id": "dresse-dompte"
+        },
+        "competence": {
+          "id": "emprise-sur-les-animaux"
+        },
+        "talent": {
+          "id": "affinite-avec-les-animaux"
+        },
+        "mature": "complexe"
+      }
+    ],
     "outcomes": [
       {
         "on": "reussite",
@@ -3211,7 +3228,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 198,
-      "note": "CRB 048 l.121-123"
+      "note": "CRB 048 l.121-123 ; ADE II 04 l.79-85"
     },
     "icon": "navigation/compendium",
     "contexts": [
@@ -3219,15 +3236,170 @@
     ],
     "flow": {
       "kind": "sequence",
-      "etapes": []
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "commanderUnOuvrage",
+                "facteurDeDelai": 2,
+                "artisans": {
+                  "savant": {
+                    "profil": {
+                      "id": "humain"
+                    },
+                    "carriere": {
+                      "id": "sorcier-5e"
+                    },
+                    "niveau": 3
+                  },
+                  "artisan": {
+                    "profil": {
+                      "id": "humain"
+                    },
+                    "carriere": {
+                      "id": "artisan-5e"
+                    },
+                    "niveau": 3
+                  }
+                },
+                "qualites": [
+                  {
+                    "id": "raffine"
+                  },
+                  {
+                    "id": "solide",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "faveurAcquise",
+                "level": "mineure",
+                "sens": "due",
+                "envers": {
+                  "id": "artisan-5e"
+                }
+              }
+            ]
+          }
+        }
+      ]
     },
     "temps": {
-      "activites": 1
+      "activites": 2
     },
-    "blocked": {
-      "ticket": "#5277",
-      "raison": "Omission documentée (maison) : les objets sur mesure de CRB 048 l.123 (commandes de la Guilde des Ingénieurs, poisons rares, objets ensorcelés, prix « very high » à « staggering », Faveurs) n'existent dans aucune donnée d'objet : aucune liste ni aucun prix ne les porte, la Commission enchaînée n'aurait rien à commander."
-    }
+    "expert": "requis",
+    "maison": "CRB 048 l.123 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création imprimés (ADE II 04 l.25-36), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil)."
+  },
+  {
+    "id": "equipement-sur-mesure",
+    "type": "activities",
+    "label": "Équipement sur mesure",
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "equipement-sur-mesure",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "425646464e5f13a5"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 197,
+      "note": "LDB 23 l.100 ; ADE II 04 l.79-85"
+    },
+    "maison": "LDB 23 l.100 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création imprimés (ADE II 04 l.25-36), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil).",
+    "flow": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "commanderUnOuvrage",
+                "facteurDeDelai": 2,
+                "artisans": {
+                  "savant": {
+                    "profil": {
+                      "id": "humain"
+                    },
+                    "carriere": {
+                      "id": "sorcier"
+                    },
+                    "niveau": 3
+                  },
+                  "artisan": {
+                    "profil": {
+                      "id": "humain"
+                    },
+                    "carriere": {
+                      "id": "artisan"
+                    },
+                    "niveau": 3
+                  }
+                },
+                "qualites": [
+                  {
+                    "id": "raffine"
+                  },
+                  {
+                    "id": "solide",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "faveurAcquise",
+                "level": "mineure",
+                "sens": "due",
+                "envers": {
+                  "id": "artisan"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "temps": {
+      "activites": 2
+    },
+    "expert": "requis"
   },
   {
     "id": "invention",
@@ -3387,6 +3559,23 @@
       }
     ],
     "resolver": "dressageAnimal",
+    "voiesParGroupe": [
+      {
+        "groupe": {
+          "id": "animal-doue"
+        },
+        "discipline": {
+          "id": "dresse-dompte"
+        },
+        "competence": {
+          "id": "emprise-sur-les-animaux"
+        },
+        "talent": {
+          "id": "affinite-avec-les-animaux"
+        },
+        "mature": "complexe"
+      }
+    ],
     "stake": [
       {
         "genre": "reussite",
@@ -4332,33 +4521,165 @@
       "book": "aux-armes",
       "page": 138
     },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "ragot"
         },
-        "difficulty": "intermediaire"
+        "difficulty": "intermediaire",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "not",
+              "of": {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "guerriers"
+                ],
+                "depuis": "toujours"
+              }
+            },
+            "crans": -1
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "contremaitre-lieu"
+                  }
+                },
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "contremaitre-objectif"
+                  }
+                },
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "contremaitre-personnalite"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "corps-a-corps"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "projectiles"
+                  }
+                }
+              ],
+              "difficulty": "complexe",
+              "difficultyBy": [
+                {
+                  "cond": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "classeDeCarriere",
+                      "classes": [
+                        "guerriers"
+                      ],
+                      "depuis": "toujours"
+                    }
+                  },
+                  "crans": -1
+                }
+              ]
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "aComposer": {
+                      "plafond": {
+                        "rule": "remaniement-plafond"
+                      }
+                    }
+                  },
+                  {
+                    "op": "blessureCritique",
+                    "lieu": "aleatoire",
+                    "severite": -20
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "aComposer": {
+                      "plafond": {
+                        "rule": "remaniement-plafond"
+                      }
+                    }
+                  },
+                  {
+                    "op": "blessureCritique",
+                    "lieu": "aleatoire",
+                    "severite": "prixDeLObjet"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
-    "classGate": {
-      "classes": [
-        "guerriers"
-      ],
-      "outsidePenalty": 1,
-      "scope": "ever"
     },
-    "resolver": "contremaitre",
+    "temps": {
+      "activites": 1
+    },
     "desc": "Le bon équipement fait souvent la différence entre le succès et l'échec, la victoire et la défaite, la vie et la mort. Le matériel de première qualité est souvent bien trop cher pour un humble aventurier, mais dans les parties plus ou moins louches du Vieux Monde, quelques pièces et un mot glissés discrètement à un vieux compagnon peuvent révéler une occasion d'acquérir ce que vous désirez. Les missions à accomplir pour cela sont toujours dangereuses et souvent fatales, mais le jeu peut en valoir les cicatrices.\n\nPour entreprendre cette Activité, choisissez une Possession, appliquez-lui les Atouts souhaités et calculez son coût final, en arrondissant à la couronne d'or la plus proche. Le coût devrait normalement être limité à 20 CO, mais le MJ peut lever cette limite s'il le veut.\n\nEnsuite, effectuez un Test de **Ragot Intermédiaire (+0)** pour localiser un ancien associé qui peut vous envoyer sur une mission adéquate. En cas de Succès, ce contact vous détaille un travail lors duquel vous pouvez mettre la main sur l'objet demandé, soit en paiement, soit en vous en emparant pendant la mission elle-même.\n\nLa mission est dangereuse. Effectuez un Test de **Corps à Corps** ou de **Projectiles Complexe (–10)**. En cas de Succès, vous recevez à la fois l'objet désiré et une Blessure Critique sur une Localisation tirée au hasard mais en enlevant 20 sur le jet du Tableau des Critiques (minimum 01). En cas d'Échec, vous recevez l'objet et une Blessure Critique sur une Localisation tirée au hasard, mais en ajoutant au lancer sur le Tableau des Critiques autant que le coût de l'objet en Couronnes d'or. Vous ne pouvez pas dévier ce Critique avec votre armure, mais un point de Destin pourrait vous permettre d'éviter certaines conséquences.\n\nConsultez le tableau en page 139 pour générer les détails d'une mission aléatoire.",
     "stake": [
       {
         "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "les détails d'une mission tirés aux trois tables (lieu, objectif, commanditaire) — la mission elle-même n'est pas modélisée."
+        "titre": "Ragot réussi",
+        "effet": "un ancien associé vous confie une mission, qui met l’objet choisi à votre portée."
       },
       {
         "genre": "echec",
-        "titre": "Échec",
+        "titre": "Ragot raté",
         "effet": "aucun contact."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Mission réussie",
+        "effet": "vous recevez l’objet, et une Blessure critique à une Localisation tirée au hasard, à −20 au Tableau des Critiques et sans Déviation."
+      },
+      {
+        "genre": "echec",
+        "titre": "Mission ratée",
+        "effet": "de même, mais le prix de l’objet en CO s’ajoute au Tableau des Critiques."
       }
     ],
     "stakeForm": "descripteur"
@@ -5232,59 +5553,6 @@
       "id": "tableau-augure",
       "type": "regle"
     }
-  },
-  {
-    "id": "ecrire-des-parchemins",
-    "type": "activities",
-    "label": "Écrire des parchemins",
-    "icon": "navigation/memoriser",
-    "contexts": [
-      "interlude"
-    ],
-    "flow": {
-      "kind": "test",
-      "test": {
-        "skill": {
-          "id": "savoir",
-          "spec": "magie"
-        },
-        "difficulty": "intermediaire"
-      },
-      "reussite": {
-        "kind": "sequence",
-        "etapes": []
-      },
-      "echec": {
-        "kind": "sequence",
-        "etapes": []
-      }
-    },
-    "temps": {
-      "activites": 1
-    },
-    "source": {
-      "book": "vents-de-la-magie",
-      "page": 153
-    },
-    "desc": "Il est possible de créer des parchemins en entreprenant l'Activité *Artisanat* comme cela est expliqué dans **Archives de l'Empire Vol. II**. Un lanceur de sorts peut également créer un parchemin en cours de partie selon le procédé suivant :\n\n- 0 Il doit avoir accès au Sort qu'il souhaite lier, grâce à sa mémoire ou à l'aide d'un grimoire.\n- 0 Il doit posséder un nécessaire d'écriture et un parchemin ou du papier vélin.\n- 0 Il doit avoir le Talent *Lire/Écrire*.\n- 0 Il doit effectuer un Test étendu de **Savoir (Magie) Intermédiaire (+0)**, totalisant 20 DR (chaque Test dure 1 minute).\n- 0 Il doit lancer le Sort sans Incantation Imparfaite et peut se servir de la Focalisation. S'il réussit, le Sort n'est pas lancé, mais est correctement inscrit sur le parchemin. S'il échoue, le parchemin est détruit.",
-    "maison": "Le Test est ÉTENDU et totalise 20 DR (chaque Test dure 1 minute) : ActivityDef.extended n'exprime qu'un DR PAR Étape de voyage, pas une cible cumulée — la cible de 20 DR reste non exprimable sans résolveur (patron craftExtended).",
-    "blocked": {
-      "ticket": "#890",
-      "raison": "Un objet générique `parchemin-de-sort` existe (trappings.json) mais sans liaison à un Sort précis : `ItemCapabilities` (src/data/schemas/defs/trappings.ts) n'a pas de canal reliant un parchemin au Sort mémorisé qu'il inscrirait. Cible de DR cumulée du Test étendu : #864."
-    },
-    "stake": [
-      {
-        "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "le Sort est inscrit sur le parchemin."
-      },
-      {
-        "genre": "echec",
-        "titre": "Échec",
-        "effet": "le parchemin est détruit."
-      }
-    ],
-    "stakeForm": "descripteur"
   },
   {
     "id": "mendier",
@@ -7259,14 +7527,35 @@
       "effet": {
         "type": "givePossession",
         "nature": "navire",
-        "navires": [
-          "barque-fluviale",
-          "esquif",
-          "knarr",
-          "barge-fluviale",
-          "langskip",
-          "grande-barge",
-          "bateau-de-patrouille"
+        "parmi": [
+          {
+            "id": "barque-fluviale",
+            "type": "vehicle"
+          },
+          {
+            "id": "esquif",
+            "type": "vehicle"
+          },
+          {
+            "id": "knarr",
+            "type": "vehicle"
+          },
+          {
+            "id": "barge-fluviale",
+            "type": "vehicle"
+          },
+          {
+            "id": "langskip",
+            "type": "vehicle"
+          },
+          {
+            "id": "grande-barge",
+            "type": "vehicle"
+          },
+          {
+            "id": "bateau-de-patrouille",
+            "type": "vehicle"
+          }
         ],
         "auLieu": true,
         "fretEnRabais": {
@@ -10210,5 +10499,593 @@
       "type": "regle"
     },
     "defense": 1
+  },
+  {
+    "id": "chercher-un-animal-doue-la-nuit",
+    "type": "activities",
+    "label": "Chercher un animal doué la nuit",
+    "icon": "scenario/bestiaire",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "finding-a-gifted-animal",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4afb9c22e2ff80f9"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 79,
+      "note": "ADE3 69 l.5"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "difficile"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "givePossession",
+          "nature": "bete",
+          "parmi": [
+            {
+              "id": "blaireau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "chat-doue",
+              "type": "creature"
+            },
+            {
+              "id": "corbeau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "renard-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hibou-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hermine-douee",
+              "type": "creature"
+            }
+          ],
+          "auHasard": true,
+          "jeune": {
+            "chance": 25
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "talent",
+          "id": "seconde-vue"
+        },
+        {
+          "kind": "talent",
+          "id": "perception-de-la-magie"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut le Talent Seconde vue ou Perception de la magie pour reconnaître un animal doué.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 79
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le héros trouve et garde un animal doué dont l’espèce est tirée au hasard, jeune 1 fois sur 4 ; l’animal n’est pas dompté."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "aucun animal doué ne se montre."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Une Activité vaut un seul Test, quand le livre en demande un par nuit de recherche. L’animal repéré est capturé et suit le héros, sans être dompté."
+  },
+  {
+    "id": "chercher-un-gite-d-animal-doue",
+    "type": "activities",
+    "label": "Chercher un gîte d’animal doué",
+    "icon": "scenario/bestiaire",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "finding-a-gifted-animal",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "86282c3ea42ec48f"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 79,
+      "note": "ADE3 69 l.7"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "ou": [
+          {
+            "skill": {
+              "id": "pistage"
+            },
+            "difficulty": "accessible"
+          }
+        ],
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "givePossession",
+          "nature": "bete",
+          "parmi": [
+            {
+              "id": "blaireau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "chat-doue",
+              "type": "creature"
+            },
+            {
+              "id": "corbeau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "renard-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hibou-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hermine-douee",
+              "type": "creature"
+            }
+          ],
+          "jeune": true,
+          "chance": 50
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "talent",
+          "id": "seconde-vue"
+        },
+        {
+          "kind": "talent",
+          "id": "perception-de-la-magie"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut le Talent Seconde vue ou Perception de la magie pour reconnaître un animal doué.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 79
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le héros trouve un gîte de l’espèce choisie ; 1 fois sur 2, il y prend un jeune animal doué, qui n’est pas dompté."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "aucun gîte n’est trouvé."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Une Activité vaut un seul Test et un seul gîte, quand le livre ne dit pas la durée de la recherche. Le Talent demandé est celui de la recherche de nuit, qui reconnaît un animal doué. L’animal pris au gîte suit le héros, sans être dompté. Ses parents ne défendent pas le gîte : ni le Trait Territorial, ni l’Emprise sur les animaux à −30 ne s’y jouent."
+  },
+  {
+    "id": "mediter-pour-un-animal-doue",
+    "type": "activities",
+    "label": "Méditer pour attirer un animal doué",
+    "icon": "scenario/magie",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "finding-a-gifted-animal",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "cc773acbb29396c4"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 79,
+      "note": "ADE3 69 l.9-11"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "focalisation"
+        },
+        "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "givePossession",
+          "nature": "bete",
+          "parmi": [
+            {
+              "id": "blaireau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "chat-doue",
+              "type": "creature"
+            },
+            {
+              "id": "corbeau-doue",
+              "type": "creature"
+            },
+            {
+              "id": "renard-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hibou-doue",
+              "type": "creature"
+            },
+            {
+              "id": "hermine-douee",
+              "type": "creature"
+            }
+          ],
+          "jeune": {
+            "chance": 50
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "talent",
+      "id": "harmonisation-aethyrique"
+    },
+    "refus": {
+      "texte": "Il faut le Talent Harmonisation aethyrique pour appeler un animal doué par la méditation.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 79
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un animal doué de l’espèce choisie rejoint le héros, jeune 1 fois sur 2 ; il n’est pas dompté."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "aucun animal doué ne répond à l’appel."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Une Activité vaut un seul Test, quand le livre en demande un par nuit de méditation. Le joueur choisit l’espèce, que le livre laisse au meneur. L’animal venu suit le héros, sans être dompté."
+  },
+  {
+    "id": "produit-fini",
+    "type": "activities",
+    "label": "Produit fini",
+    "icon": "objet/divers",
+    "contexts": [],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.102-115"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-produit-fini",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "38e2b906af01fe0d"
+        }
+      ]
+    },
+    "maison": "Le tableau range un DR total de 0 sous « 0 à +1 » et sous « 0 à -1 » (ADE II 04 l.111-112) : à 0, la bande suit la réussite des deux Tests. L’explosion de l’échec Stupéfiant (ADE II 04 l.115) inflige à chaque auteur les Dégâts de la Bombe (LDB 62 l.78) à une Localisation tirée au hasard, réduits par le Bonus d’Endurance et les Points d’Armure. Une commande dont l’ouvrage est à recommencer l’est aux frais de l’artisan, dans le même délai, sur un échec Impressionnant (ADE II 04 l.114) ; sur un échec Stupéfiant, commande et prix sont perdus.",
+    "outcomes": [
+      {
+        "minSL": 6,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "poserDesQualites",
+                "qualites": [
+                  {
+                    "id": "incassable"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": 4,
+        "maxSL": 5,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "poserDesQualites",
+                "auChoix": "atout"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": 2,
+        "maxSL": 3
+      },
+      {
+        "minSL": 1,
+        "maxSL": 1,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "retarderLOuvrage",
+                "pct": 50
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "reussite",
+        "minSL": 0,
+        "maxSL": 0,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "retarderLOuvrage",
+                "pct": 50
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "echec",
+        "minSL": 0,
+        "maxSL": 0,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "particularites-et-maledictions"
+                },
+                "relance": {
+                  "rangees": [
+                    "particularite-aucune",
+                    "particularite-runes-naines"
+                  ],
+                  "mod": 40
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": -1,
+        "maxSL": -1,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "particularites-et-maledictions"
+                },
+                "relance": {
+                  "rangees": [
+                    "particularite-aucune",
+                    "particularite-runes-naines"
+                  ],
+                  "mod": 40
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": -3,
+        "maxSL": -2,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "particularites-et-maledictions"
+                },
+                "mod": 40
+              },
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "particularites-et-maledictions"
+                },
+                "mod": 40
+              },
+              {
+                "op": "poserDesQualites",
+                "auChoix": "defaut"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": -5,
+        "maxSL": -4,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "recommencerLOuvrage",
+                "auxFraisDeLArtisan": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "maxSL": -6,
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 12,
+            "ignoreTB": false,
+            "ignoreAP": false,
+            "localisationAuHasard": true
+          }
+        ],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "recommencerLOuvrage"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "DR total de 0 ou plus",
+        "effet": "l’objet est créé, en retard à 0 ou +1, avec un Atout de plus dès +4."
+      },
+      {
+        "genre": "echec",
+        "titre": "DR total de 0 ou moins",
+        "effet": "une Particularité ou une Malédiction, deux et un Défaut dès -2, l’ouvrage perdu dès -4."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "creation-d-artefact",
+      "type": "regle"
+    }
   }
 ]

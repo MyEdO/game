@@ -1,20 +1,18 @@
 /**
  * Montures en voyage (EDOC 7) — moteur PUR : vitesse par allure (EDOC 07 l.140), endurance des
- * allures (l.142-144), cascade de sur-endurance + Incidents de monte (l.146-174), données verbatim
+ * allures (l.142-146), séquelles des Incidents de monte (l.157-174), données verbatim
  * (`montures.json`). Monture = Possession `nature: 'bete'` (SOCLE POSSESSIONS #617/#618).
  */
 import { elanFixe } from './elan.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import type { Possession } from './possession';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   ALLURE_KMH_PER_M, mountProfileById, mountProfileForCreature, mountBE,
   heroMount, heroCombatMount, partyMounts, partyFullyMounted, availableAllures, mountedSpeedKmh,
-  allureEnduranceHours, lameLedCapKmh, resolveMountIncident, resolveMountedDay,
+  allureEnduranceHours, lameLedCapKmh, heuresDeSurEndurance, ligneDeLaSequelle,
   type PartyMount, type MountInjury,
 } from './mountTravel';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -149,110 +147,40 @@ describe('montures du groupe (bêtes possédées)', () => {
   });
 });
 
-describe('resolveMountIncident (EDOC 07 l.157-174)', () => {
-  const entry = (id: string) => entreeDe('incidentsMonture', id, catalogueDuProcessus())!;
+describe('ligneDeLaSequelle (EDOC 07 l.174 ; CRB 116 l.17-19)', () => {
+  const SANGLE = { famille: 'circonstance', ref: { category: 'incidentsMonture', id: 'sangle-cassee' } };
 
-  it('Sangle cassée : Test de Chevaucher du cavalier + état persistant', () => {
-    const r = resolveMountIncident(entry('sangle-cassee'), mountOf('cheval-de-monte'), makeRNG(3));
-    expect(r.injury).toBe('sangle-cassee');
-    expect(r.riderTest).toBeDefined();
-    if (!r.riderTest!.success) expect(r.riderFallM).toBe(2);
+  it('seule la Sangle cassée pèse sur Chevaucher, −20 en 4e, le même malus en DR au cœur 5e', () => {
+    expect(ligneDeLaSequelle('sangle-cassee')).toMatchObject({ ...SANGLE, value: -20 });
+    expect(ligneDeLaSequelle('sangle-cassee', catalogueDeTest({ ...livreDe(catalogueDuProcessus()), coeur: '5e' }))).toMatchObject({ ...SANGLE, dr: -2 });
   });
 
-  it('Perte d’un fer : Test de Chevaucher + la bête au pas (injury)', () => {
-    const r = resolveMountIncident(entry('perte-d-un-fer'), mountOf('poney'), makeRNG(5));
-    expect(r.injury).toBe('perte-d-un-fer');
-    expect(r.riderTest).toBeDefined();
-  });
-
-  it('une Sangle cassée antérieure inflige -20 aux Tests de Chevaucher suivants (l.174)', () => {
-    const sain = resolveMountIncident(entry('perte-d-un-fer'), mountOf('cheval-de-monte'), makeRNG(1));
-    const abime = resolveMountIncident(entry('perte-d-un-fer'), mountOf('cheval-de-monte', 'sangle-cassee'), makeRNG(1));
-    expect(abime.riderTest!.base).toBe(sain.riderTest!.base - 20);
-  });
-
-  it('Boiteux / Patte brisée : pas de Test cavalier, état posé', () => {
-    const b = resolveMountIncident(entry('boiteux'), mountOf('poney'), makeRNG(1));
-    expect(b.injury).toBe('boiteux');
-    expect(b.riderTest).toBeUndefined();
-    const p = resolveMountIncident(entry('patte-brisee'), mountOf('poney'), makeRNG(1));
-    expect(p.injury).toBe('patte-brisee');
-  });
-
-  it('le JOURNAL dit la séquelle ET sa portée : pénalité + condition de fin, allure imposée + fin, issue de la bête', () => {
-    // Ce que le joueur DOIT continuer de lire (EDOC 07 l.157-174, verbatim des entrées) : le −20 « jusqu'à
-    // ce que la partie abîmée soit réparée », le pas « jusqu'à ce que le fer ait été remplacé par un
-    // maréchal-ferrant », et la gravité d'une patte brisée. Ces fragments sont AUTHORÉS sur l'entrée.
-    const sangle = resolveMountIncident(entry('sangle-cassee'), mountOf('cheval-de-monte'), makeRNG(3)).lines.join('\n');
-    expect(sangle).toContain('-20 aux Tests de Chevaucher');
-    expect(sangle).toContain('jusqu’à réparation de la sellerie'.replace('’', "'"));
-
-    const fer = resolveMountIncident(entry('perte-d-un-fer'), mountOf('poney'), makeRNG(5)).lines.join('\n');
-    expect(fer).toContain('ne peut plus aller qu’au pas');
-    expect(fer).toContain('maréchal-ferrant');
-
-    const boiteux = resolveMountIncident(entry('boiteux'), mountOf('poney'), makeRNG(1)).lines.join('\n');
-    expect(boiteux).toContain('ne peut plus être montée ni attelée');
-
-    const patte = resolveMountIncident(entry('patte-brisee'), mountOf('poney'), makeRNG(1)).lines.join('\n');
-    expect(patte).toContain('Fracture (Majeure)');
-    expect(patte).toContain('peu d’espoir'.replace('’', "'"));
-    expect(patte).toContain('soins d’une halte');
+  it('sans séquelle, ou sans malus : aucune ligne', () => {
+    for (const sequelle of [undefined, 'perte-d-un-fer', 'boiteux', 'patte-brisee'] as (MountInjury | undefined)[]) expect(ligneDeLaSequelle(sequelle), sequelle).toBeNull();
   });
 });
 
-describe('resolveMountedDay — sur-endurance (EDOC 07 l.146)', () => {
-  it('dans l’endurance de l’allure : aucune fatigue, aucun incident', () => {
-    const outs = resolveMountedDay([mountOf('cheval-de-monte')], 2, 'galop', makeRNG(1)); // galop = ½ BE = 2 h
-    expect(outs[0].overHours).toBe(0);
-    expect(outs[0].extenue).toBe(0);
-    expect(outs[0].tests.length).toBe(0);
-    expect(outs[0].incidents.length).toBe(0);
+describe('heuresDeSurEndurance (EDOC 07 l.142-146)', () => {
+  const palefroi = () => mountOf('cheval-de-monte'); // BE 4 : 4 h au trot, 2 h au galop
+
+  it('dans l’endurance de l’allure : aucune heure de trop', () => {
+    expect(heuresDeSurEndurance(palefroi(), 2, 'galop', 0)).toBe(0);
+    expect(heuresDeSurEndurance(palefroi(), 12, 'pas', 0)).toBe(0);
   });
 
-  it('au-delà : +1 Exténué et un Test de Résistance PAR heure supplémentaire', () => {
-    // Palefroi (BE 4) au trot 6 h → 2 heures au-delà de l'endurance.
-    const outs = resolveMountedDay([mountOf('cheval-de-monte')], 6, 'trot', makeRNG(2));
-    const o = outs[0];
-    expect(o.overHours).toBeCloseTo(2);
-    expect(o.extenue).toBeGreaterThanOrEqual(2);
-    expect(o.tests.length).toBeGreaterThanOrEqual(1);
-    // Chaque échec de Résistance a produit un Incident de monte (l.146).
-    const failures = o.tests.filter((t) => t.label.startsWith('Résistance (') && !t.label.includes('effondrement') && !t.success).length;
-    expect(o.incidents.length).toBe(failures);
+  it('au-delà, chaque heure entamée compte', () => {
+    expect(heuresDeSurEndurance(palefroi(), 6, 'trot', 0)).toBe(2);
+    expect(heuresDeSurEndurance(palefroi(), 4.2, 'trot', 0)).toBe(1);
   });
 
-  it('endurance comptée sur le JOUR calendaire (#340) : deux trajets 3 h+3 h au trot (BE 4) → sur-endurance au 2ᵉ', () => {
-    // Palefroi (BE 4) : endurance trot = 4 h. 3 h seules restent dans l'endurance ; un 2ᵉ trajet de 3 h le
-    // MÊME jour (priorHours = 3) porte le cumul à 6 h → 2 h de sur-endurance testées, comme un seul jour de 6 h.
-    const seg1 = resolveMountedDay([mountOf('cheval-de-monte')], 3, 'trot', makeRNG(2), 0)[0];
-    expect(seg1.overHours).toBe(0);
-    expect(seg1.tests.length).toBe(0);
-    const seg2 = resolveMountedDay([mountOf('cheval-de-monte')], 3, 'trot', makeRNG(2), 3)[0];
-    expect(seg2.overHours).toBeCloseTo(2);
-    expect(seg2.tests.length).toBeGreaterThanOrEqual(1);
+  it('l’endurance se compte sur le jour, et une heure entamée ne se paie qu’une fois (#340)', () => {
+    expect(heuresDeSurEndurance(palefroi(), 3, 'trot', 0)).toBe(0);
+    expect(heuresDeSurEndurance(palefroi(), 3, 'trot', 3)).toBe(2);
+    expect(heuresDeSurEndurance(palefroi(), 0.3, 'trot', 4.2)).toBe(0);
   });
 
-  it('Exténué > BE : la bête s’effondre (Sonné + À Terre) puis Test de Résistance sans modificateur', () => {
-    // Chien de trait (E 20, BE 2 — EDOC 07 folio 22) au galop (endurance 1 h) poussé 6 h : effondrement garanti (Exténué 3 > 2 au
-    // plus tard à la 2e heure supplémentaire), sauf Boiteux/Patte brisée qui stoppe la journée avant.
-    let collapsedSeen = false;
-    for (let seed = 1; seed <= 12 && !collapsedSeen; seed++) {
-      const h = hero();
-      const chien = heroMount(h, [{ ...beast(h.id, 'chien-de-trait'), learnedTraits: ['dresse-monture'] } as Possession])!;
-      const o = resolveMountedDay([chien], 6, 'galop', makeRNG(seed))[0];
-      if (o.collapsed) {
-        collapsedSeen = true;
-        const last = o.tests[o.tests.length - 1];
-        expect(last.label).toContain('effondrement');
-        expect(last.base).toBe(20); // « sans aucun modificateur » : E pleine, pas de malus d'Exténué
-        if (!last.success) expect(o.dead).toBe(true);
-      } else {
-        // journée stoppée par une bête qui ne peut plus être montée
-        expect(o.incidents.some((i) => i.injury === 'boiteux' || i.injury === 'patte-brisee')).toBe(true);
-      }
-    }
-    expect(collapsedSeen).toBe(true);
+  it('une bête au pas forcé (fer perdu) a l’endurance du pas', () => {
+    expect(heuresDeSurEndurance(mountOf('cheval-de-monte', 'perte-d-un-fer'), 6, 'galop', 0)).toBe(0);
   });
 });
 

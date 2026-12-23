@@ -487,6 +487,61 @@
           "page": 67,
           "note": "CRB 018 l.1445"
         }
+      },
+      {
+        "id": "chat",
+        "label": "Chat",
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 80,
+          "note": "ADE3 70 l.5"
+        },
+        "maison": "Animal doué (ADE3 69) : le livre le dresse par le Dressage (ADE3 70 l.5) sans nommer la Spécialisation de son espèce.",
+        "pool": false
+      },
+      {
+        "id": "corbeau",
+        "label": "Corbeau",
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 80,
+          "note": "ADE3 70 l.5"
+        },
+        "maison": "Animal doué (ADE3 69) : le livre le dresse par le Dressage (ADE3 70 l.5) sans nommer la Spécialisation de son espèce.",
+        "pool": false
+      },
+      {
+        "id": "renard",
+        "label": "Renard",
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 80,
+          "note": "ADE3 70 l.5"
+        },
+        "maison": "Animal doué (ADE3 69) : le livre le dresse par le Dressage (ADE3 70 l.5) sans nommer la Spécialisation de son espèce.",
+        "pool": false
+      },
+      {
+        "id": "hibou",
+        "label": "Hibou",
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 80,
+          "note": "ADE3 70 l.5"
+        },
+        "maison": "Animal doué (ADE3 69) : le livre le dresse par le Dressage (ADE3 70 l.5) sans nommer la Spécialisation de son espèce.",
+        "pool": false
+      },
+      {
+        "id": "hermine",
+        "label": "Hermine",
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 80,
+          "note": "ADE3 70 l.5"
+        },
+        "maison": "Animal doué (ADE3 69) : le livre le dresse par le Dressage (ADE3 70 l.5) sans nommer la Spécialisation de son espèce.",
+        "pool": false
       }
     ],
     "desc": "Dressage représente votre compréhension d'un type particulier d'animal, et votre capacité à l'entraîner. Une utilisation réussie de cette Compétence vous permet d'identifier les capacités Dressé possédées par un animal appartenant à votre Spécialisation (voir page 118). La Compétence Dressage permet aussi d'entreprendre l'Activité Dressage entre deux aventures (voir page 197).\n\nEn combat, un Test opposé de Dressage/Force Mentale réussi vous permet d'intimider un seul animal appartenant à votre Spécialisation ; vous instillez la peur chez l'animal ciblé jusqu'à la fin de votre prochain tour (voir page 190). Quand vous insufflez de la peur de cette façon, vous pouvez par la suite utiliser votre Compétence Dressage au lieu de Corps à corps quand vous vous défendez contre votre cible ; avec l'accord du MJ, vous pouvez aussi utiliser Dressage pour attaquer votre cible, en donnant des instructions spécifiques.",
@@ -895,7 +950,10 @@
     "source": {
       "book": "livre-de-base",
       "page": 124
-    }
+    },
+    "specsDeBase": [
+      "reikspiel"
+    ]
   },
   {
     "id": "marchandage",

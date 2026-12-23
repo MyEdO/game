@@ -3,7 +3,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { QualityInstance } from '../types';
 import { craftEncDelta } from './dispatch';
-import { atoutsMinimaux, craftPriceFactor, shiftAvailability, craftAtoutCount, craftDefautCount } from './craftEconomy';
+import { atoutsMinimaux, craftPriceFactor, shiftAvailability, craftAtoutCount, craftDefautCount, genreDArtefactDe } from './craftEconomy';
 
 const qualiteDObjet = {
   type: 'qualities',
@@ -26,6 +26,18 @@ const cat = catalogueDeTest({
     { ...qualiteDObjet, id: 'laid', label: 'Laid', polarite: 'defaut' },
     { ...qualiteDObjet, id: 'leger', label: 'Léger', polarite: 'atout', capabilities: { encDelta: -1 } },
   ],
+});
+
+describe('genreDArtefactDe — le genre d’artefact d’un objet du catalogue (ADE II 04 l.25-36)', () => {
+  it.each([
+    ['melee', undefined, 'arme'], ['distance', undefined, 'arme'], ['ammunition', undefined, 'fleche'],
+    ['armor', undefined, 'armure'], ['melee', true, 'bouclier'], ['trapping', undefined, undefined],
+  ] as const)('%s, bouclier %s : %s', (categorie, shield, genre) => {
+    expect(genreDArtefactDe({ categorie, shield })?.id).toBe(genre);
+  });
+  it('l’objet déjà artefact garde son genre, quelle que soit sa catégorie', () => {
+    expect(genreDArtefactDe({ categorie: 'melee', artefact: { id: 'objet-insolite' } })?.id).toBe('objet-insolite');
+  });
 });
 
 const objet = (...qualities: QualityInstance[]) => ({ qualities });

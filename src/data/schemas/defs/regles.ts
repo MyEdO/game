@@ -16,6 +16,8 @@ import { degatsDeChuteSchema } from '../grammaire/chute';
 import { difficultySchema, enumNomme, maisonSchema, palierSchema, porteeDAssautSchema, reachSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
+import { creationDArtefactSchema } from '../grammaire/creationDArtefact';
+import { recuperationDeMunitionSchema } from '../grammaire/objetMagique';
 import {
   sensDuJetonSchema,
   testFixeSchema,
@@ -98,7 +100,6 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   test: { label: 'Test' },
 });
 
-
 /** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`) ; le vocabulaire des rangées se contrôle sur la fiche de base
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
@@ -148,6 +149,10 @@ const doc = document(
     protegesDuSoin: quantiteDuTestSchema.optional(),
     /** CRB 039 l.201 */
     soinAuRepos: z.literal(true).optional(),
+    /** ADE II 04 l.94, l.98, l.371 ; ZI 13 l.878 */
+    creationDArtefact: creationDArtefactSchema.optional(),
+    /** ADE II 04 l.278 */
+    recuperationDeMunition: recuperationDeMunitionSchema.optional(),
   },
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
@@ -172,6 +177,8 @@ const doc = document(
     plancherDuSoin: { label: 'Plancher de la Durée soignée (jours)', hint: 'Jours de Durée en deçà desquels le jour veillé par un soignant ne réduit plus la maladie' },
     protegesDuSoin: { label: 'Protégés du soin', hint: 'Le soignant à la réussite du Test de Guérison, et les autres personnages que ses DR protègent ce jour' },
     soinAuRepos: { label: 'Soin au repos', hint: 'Vrai : le jour veillé ne réduit la Durée que si le patient s’est reposé ce jour' },
+    creationDArtefact: { label: 'Création d’un artefact', hint: 'Les DR du Test étendu, le Talent exigé, les capacités magiques au plus d’un objet et les issues du produit fini' },
+    recuperationDeMunition: { label: 'Récupération d’une munition magique', hint: 'La chance de retrouver intacte celle qui a manqué sa cible, selon le sol' },
   },
   {
     codex: { keys: ['regles'] },
