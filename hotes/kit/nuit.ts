@@ -225,7 +225,7 @@ export function nuit(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', jeux 
     nom: nomme, classe: NUIT.classe, decor: decor || d.paysage(couches),
     cadres: [
       cartoucheAuTitre({ icone: d.icone(couches.includes('halte-feu') ? 'temps/nuit' : 'repos/lit'), nom: esc(nomme), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"',
-        sous: [auxSeparateurs(date), ...(ciel ? [`${ciel.icone ? picto(d.icone(ciel.icone), 13, '#c9b995') : ''} ${esc(ciel.libelle)}`] : [])] }),
+        sous: [auxSeparateurs(date), ...(ciel ? [`${ciel.icone ? picto(d.icone(ciel.icone), 13, 'var(--creme-2)') : ''} ${esc(ciel.libelle)}`] : [])] }),
       moment && !gauche ? recitDeLaScene({ sur: moment.detail ?? '', textes: [moment.texte] }) : '',
       gauche, soiree(corps, aTable ? 'table' : 'salle', d), friseDuTrajet(corps),
       aTable ? partie(z, tenue, avis, d) : dortoir(z, avis, d),

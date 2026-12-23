@@ -156,7 +156,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     E.wounds.current = 1;
     poserLEtat(E, COND.hemorragique, 1, cat(), { auteur: null });
     const arme = { label: 'Tromblon', type: 'distance', range: 20, damage: { flat: 8, plusBF: false }, qualities: [{ id: 'tir-de-zone', value: 3 }] } as never;
-    resolveWeaponArea(g, banc.setState, { attacker: H, primaryTarget: E, weapon: arme, damage: 8, location: 'corps', distanceTiles: 0 }, () => () => [], battleRng());
+    resolveWeaponArea(g, banc.setState, { attacker: H, primaryTarget: E, weapon: arme, damage: 8, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 0 }, () => () => [], battleRng());
     expectHorsDeCombatPar(E, H);
   });
 

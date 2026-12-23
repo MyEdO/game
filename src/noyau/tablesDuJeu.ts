@@ -42,6 +42,7 @@ import { TABLES as initiativeDeCombat } from './combat/initiativeDeCombat';
 import { TABLES as turnHooks } from './combat/turnHooks';
 import { TABLES as hitModifiers } from './combat/hitModifiers';
 import { TABLES as combatFlow } from './combatFlow';
+import { TABLES as reparationFlow } from './reparationFlow';
 import { TABLES as ecritureDeParchemin } from './ecritureDeParchemin';
 import { TABLES as critiqueDeNavire } from './critiqueDeNavire';
 import { TABLES as ventVariable } from './ventVariable';
@@ -57,6 +58,8 @@ import { TABLES as innFlow } from './innFlow';
 import { TABLES as trainDeVie } from './trainDeVie';
 import { TABLES as gages } from './gages';
 import { TABLES as travailDesCompagnies } from './travailDesCompagnies';
+import { TABLES as objetsEnCombat } from './combat/objetsEnCombat';
+import { jouerLOccupant } from './combat/occupant';
 import { TABLES as deroute } from './deroute';
 import { TABLES as grappins } from './grappins';
 import { TABLES as sequenceCore } from './sequenceCore';
@@ -72,11 +75,14 @@ import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
 import { TABLES as sites } from './sites';
+import { TABLES as contactDuSort } from './contactDuSort';
 import { TABLES as engendrer } from './engendrer';
 import { TABLES as creationEnCours } from './creation/creationEnCours';
 import { TABLES as gesteDArete } from './gesteDArete';
+import { TABLES as partyFlow } from './partyFlow';
+import { TABLES as usureDArmure } from './usureDArmure';
 
-type Fusion<T extends readonly object[]> = T extends readonly [infer A, ...infer R extends readonly object[]] ? A & Fusion<R> : unknown;
+type Fusion<T extends readonly object[], Lu = unknown> = T extends readonly [infer A, ...infer R extends readonly object[]] ? Fusion<R, Lu & A> : Lu;
 
 /** Fusionne des tables à clés DISJOINTES : une entrée déclarée deux fois lève (H3, jamais deux
  *  implémentations d'une même règle). */
@@ -108,6 +114,7 @@ function assembler() {
     combatEffects.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,
+    contactDuSort.appliers,
     corruptionFlow.appliers,
     creationEnCours.appliers,
     critiqueDeNavire.appliers,
@@ -128,6 +135,7 @@ function assembler() {
     medicFlow.appliers,
     merchantFlow.appliers,
     paieDesAmbitions.appliers,
+    partyFlow.appliers,
     portFlow.appliers,
     poursuiteComplexe.appliers,
     poursuiteDuCombat.appliers,
@@ -151,6 +159,7 @@ function assembler() {
     travelPostes.appliers,
     triggeredTest.appliers,
     turnHooks.appliers,
+    usureDArmure.appliers,
     ventVariable.appliers,
   );
   const clotures = disjointes('clotures',
@@ -185,7 +194,7 @@ function assembler() {
     critiques: disjointes('critiques', combatFlow.critiques),
     politiquesDeGarde: disjointes('politiquesDeGarde', corruptionFlow.politiquesDeGarde),
     reglesDeSucces: disjointes('reglesDeSucces', seaVoyageFlow.reglesDeSucces),
-    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu),
+    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),
     famillesTirables: [
       ...combatEffects.famillesTirables,
@@ -197,6 +206,7 @@ function assembler() {
       ...journeeEnSelle.famillesTirables,
       ...maladiesALaPorte.famillesTirables,
       ...massBattleFlow.famillesTirables,
+      ...partyFlow.famillesTirables,
       ...rencontresDeVoyage.famillesTirables,
       ...restFlow.famillesTirables,
       ...riverVoyageFlow.famillesTirables,
@@ -204,12 +214,14 @@ function assembler() {
       ...sites.famillesTirables,
       ...tavernFlow.famillesTirables,
       ...travelFlow.famillesTirables,
+      ...usureDArmure.famillesTirables,
     ],
-    crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...grappins.crochetsDeCombat]),
+    crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...grappins.crochetsDeCombat, ...objetsEnCombat.crochetsDeCombat]),
     modificateursDeTouche: uniques('modificateursDeTouche', hitModifiers.modificateursDeTouche),
     clotures,
     lancerLeSort: combatFlow.lancerLeSort,
     lancerLeSortGaranti: combatFlow.lancerLeSortGaranti,
+    jouerLOccupant,
     projeterLaBeteHorsRencontre: laBeteHorsRencontre,
     apresToucheDeManoeuvre: combatFlow.apresToucheDeManoeuvre,
     sequences: disjointes('sequences', tavernFlow.sequences, poursuiteComplexe.sequences, poursuiteParObstacles.sequences, pursuitFlow.sequences) satisfies TablesDuJeu['sequences'],

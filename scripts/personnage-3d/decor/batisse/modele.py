@@ -19,7 +19,7 @@ from gabarit import NOEUD_EMISSIF
 from maille import poutre
 
 DECORS = ("cheminee", "cheminee-interieure", "clocheton", "arche-ruine", "escalier-bois", "stalle-ecurie", "grille",
-          "paravent", "atre-a-chaudron", "atre-a-broche")
+          "paravent", "atre-a-chaudron", "atre-a-broche", "fourneau-de-cuisine", "porte-des-egouts")
 
 
 def pan(m, milieu, dehors, u, du, dv, queue, assises, pierres, ecart, K, a):
@@ -630,9 +630,107 @@ def paravent(D, G, pieces, a):
                     P["broche"], cotes)
 
 
+def cuivrerie(m, primitive, profil):
+    """Une pièce de cuivre tournée debout dans le cylindre `primitive`. Rend son dessous, son rayon et sa hauteur."""
+    c, r, h = rond(primitive)
+    pied = c - HAUT * (h / 2)
+    tour(m, [(pied.z + h * z, r * x) for z, x in profil], "z", (c.x, c.y, 0), 18, "cuivre")
+    return pied, r, h
+
+
+def coiffe(m, primitive, P, D, a, mat="pierre"):
+    """Un massif d'`appareil` dans la boîte `primitive`, fermé d'une dalle."""
+    c, (lx, ly, lz) = pave(primitive)
+    tete, demi = c.z + lz / 2, D["DALLE"] / 2
+    appareil(m, c, (lx, ly, lz), c.z - lz / 2, tete - 2 * demi, P, D["TAILLE"], a, {}, mat)
+    dalle = Vector((c.x, c.y, tete - demi))
+    planche(m, dalle - X * (lx / 2), dalle + X * (lx / 2), Y, HAUT, ly / 2, demi, 0.006, mat)
+
+
+def fourneau(D, G, pieces, a):
+    """Un fourneau de cuisine d'après `FOURNEAU` : un massif de brique à deux cendriers, son plan de pierre à deux foyers ;
+    une marmite, une bouilloire, un pot ; une hotte, sa gaine ; une tringle et ses trois poêlons."""
+    F, brique, pierre, fer, cuivre, P = D["FOURNEAU"], pieces["brique"], pieces["pierre"], pieces["fer"], pieces["cuivre"], G.primitives
+    c, cotes = pave(P[F["massif"]])
+    ombres = [pave(P[rang]) for rang in F["cendriers"]]
+    appareil(brique, c, cotes, c.z - cotes[2] / 2, c.z + cotes[2] / 2, F["parement"], D["TAILLE"], a, {}, "brique")
+    for q, (lx, ly, lz) in ombres:
+        planche(pieces["ombre"], q - HAUT * (lz / 2), q + HAUT * (lz / 2), X, Y, lx / 2 - 0.03, ly / 2, 0.004, "ombre")
+        for cote in COTES:
+            planche(pierre, q + X * (cote * (lx / 2 - 0.02)) - HAUT * (lz / 2), q + X * (cote * (lx / 2 - 0.02)) + HAUT * (lz / 2), X, Y, 0.02, ly / 2 + 0.006, 0.003, "pierre")
+        planche(pierre, q + HAUT * (lz / 2 - 0.02) - X * (lx / 2), q + HAUT * (lz / 2 - 0.02) + X * (lx / 2), Y, HAUT, ly / 2 + 0.006, 0.02, 0.003, "pierre")
+        buche = q + HAUT * (-lz / 2 + 0.05)
+        for y, r in ((-0.09, 0.034), (0.0, 0.03), (0.08, 0.036)):
+            tournee(pieces[MAT], buche + X * y - Y * (ly * 0.45), buche + X * y + Y * (ly * 0.45), X, HAUT, r, CYLINDRE, 8)
+    c, (lx, ly, lz) = pave(P[F["plan"]])
+    planche(pierre, c - X * (lx / 2), c + X * (lx / 2), Y, HAUT, ly / 2, lz / 2, 0.008, "pierre")
+    for rang in F["foyers"]:
+        q, r, h = rond(P[rang])
+        cercle(fer, "z", (q.x, q.y, q.z - h / 2 + 0.008), r * 0.98, 0.016, 0.02, 20, "fer")
+        fil(pieces[NOEUD_EMISSIF], q - HAUT * (h / 2), q - HAUT * (h * 0.2), r * 0.82, 18, BRAISES)
+    pied, r, h = cuivrerie(cuivre, P[F["marmite"]], F["panse"])
+    for cote in COTES:
+        tore(cuivre, "x", pied + X * (cote * r * 0.86) + HAUT * (h * 0.78), 0.03, 0.007, 10, 5, "cuivre")
+    pied, r, h = cuivrerie(cuivre, P[F["bouilloire"]], F["bouille"])
+    b, (bx, _, bz) = pave(P[F["bec"]])
+    courbee(cuivre, lisse([pied + X * (r * 0.75) + HAUT * (h * 0.4), Vector((b.x, b.y, b.z)), Vector((b.x + bx * 0.4, b.y, b.z + bz * 0.42))], 4), Y, (0.024, 0.012), 8, "cuivre")
+    coiffe(pierre, P[F["hotte"]], F["linteau"], D, a)
+    coiffe(brique, P[F["gaine"]], F["conduit"], D, a, "brique")
+    t, (long, _, _) = pave(P[F["tringle"]])
+    fil(fer, t - X * (long / 2), t + X * (long / 2), 0.011, 8, "fer")
+    for rang in F["poelons"]:
+        q, r, e = rond({**P[rang], "axis": "h"})
+        tournee(cuivre, q + Y * (e * 0.4), q - Y * (e * 0.4), X, HAUT, r, F["poelon"], 18, "cuivre")
+        planche(fer, q + HAUT * (r * 0.8), Vector((q.x, q.y, t.z + 0.008)), X, Y, 0.011, 0.005, 0.001, "fer")
+    c, r, h = rond(P[F["pot"]])
+    tour(pieces["gres"], [(c.z + h * (z - 0.5), r * x) for z, x in F["jarre"]], "z", (c.x, c.y, 0), 16, "gres")
+
+
+def porte_des_egouts(D, G, pieces, a):
+    """La porte d'un égout d'après `EGOUTS` : deux piédroits et un linteau de pierre ; un vantail de planches à trois
+    pentures cloutées et un judas grillé ; une barre dans ses deux crochets, une serrure."""
+    E, bois, fer, pierre, P = D["EGOUTS"], pieces[MAT], pieces["fer"], pieces["pierre"], G.primitives
+    for rang, parement in ((E["piedroits"][0], "piedroit"), (E["piedroits"][1], "piedroit"), (E["linteau"], "linteau_")):
+        coiffe(pierre, P[rang], E[parement], D, a)
+    c, (lx, ly, lz) = pave(P[E["ombre"]])
+    planche(pieces["ombre"], c - HAUT * (lz / 2), c + HAUT * (lz / 2), X, Y, lx / 2, ly / 2, 0.004, "ombre")
+    c, (lx, ly, lz) = pave(P[E["vantail"]])
+    j, (jx, jy, jz) = pave(P[E["judas"]])
+    for k in range(E["planches"]):
+        x0, x1 = (c.x + lx * (part - 0.5) for part in (k / E["planches"], (k + 1) / E["planches"]))
+        x, demi = (x0 + x1) / 2, (x1 - x0) / 2 - 0.003
+        coupe = abs(x - j.x) < jx / 2 - 0.02
+        for bas, haut in (((c.z - lz / 2, j.z - jz * 0.4), (j.z + jz * 0.4, c.z + lz / 2)) if coupe else ((c.z - lz / 2, c.z + lz / 2),)):
+            planche(bois, Vector((x, c.y, bas)), Vector((x, c.y, haut)), X, Y, demi, ly / 2, 0.006)
+    for cote in COTES:
+        planche(fer, j + HAUT * (cote * jz * 0.43) - X * (jx / 2), j + HAUT * (cote * jz * 0.43) + X * (jx / 2), Y, HAUT, jy / 2, jz * 0.07, 0.003, "fer")
+        planche(fer, j + X * (cote * jx * 0.45) - HAUT * (jz * 0.4), j + X * (cote * jx * 0.45) + HAUT * (jz * 0.4), X, Y, jx * 0.05, jy / 2, 0.003, "fer")
+    for k in range(E["barreaux"]):
+        q = j + X * (jx * 0.8 * ((k + 0.5) / E["barreaux"] - 0.5)) - (j - c).dot(Y) * Y * 0.5
+        fil(fer, q - HAUT * (jz * 0.42), q + HAUT * (jz * 0.42), 0.008, 7, "fer")
+    for rang in E["pentures"]:
+        q, (px, py, pz) = pave(P[rang])
+        profilee(fer, q - X * (px / 2), q + X * (px / 2), (py / 2, pz / 2), E["penture"], "fer", Y, HAUT)
+        for t in E["clous"]:
+            clou(fer, q + X * (px * t) - Y * (py * 0.3), -Y, (0.8, 0.5), pz * 0.26, "fer")
+    q, (px, py, pz) = pave(P[E["barre"]])
+    planche(bois, q - X * (px / 2), q + X * (px / 2), Y, HAUT, py / 2 - 0.006, pz / 2, 0.008)
+    for rang in E["crochets"]:
+        q, (px, py, pz) = pave(P[rang])
+        sol = q.z - pz / 2
+        planche(fer, Vector((q.x, q.y + py / 2, sol + 0.016)), Vector((q.x, q.y - py / 2, sol + 0.016)), X, HAUT, px * 0.4, 0.012, 0.003, "fer")
+        planche(fer, Vector((q.x, q.y - py / 2 + 0.012, sol + 0.006)), Vector((q.x, q.y - py / 2 + 0.012, sol + pz)), X, Y, px * 0.4, 0.01, 0.003, "fer")
+    q, (px, py, pz) = pave(P[E["serrure"]])
+    planche(fer, q - HAUT * (pz / 2), q + HAUT * (pz / 2), X, Y, px / 2, py / 2 - 0.012, 0.006, "fer")
+    trou = q - Y * (py / 2 - 0.012)
+    tournee(pieces["ombre"], trou + Y * 0.004, trou - Y * 0.004, X, HAUT, 0.014, CYLINDRE, 9, "ombre")
+    planche(pieces["ombre"], trou - HAUT * 0.04, trou, X, Y, 0.006, 0.004, 0.001, "ombre")
+
+
 BATIR = {"cheminee": cheminee, "cheminee-interieure": atre, "clocheton": clocheton, "arche-ruine": arche,
          "escalier-bois": escalier, "stalle-ecurie": stalle, "grille": grille, "paravent": paravent,
-         "atre-a-chaudron": atre_a_chaudron, "atre-a-broche": atre_a_broche}
+         "atre-a-chaudron": atre_a_chaudron, "atre-a-broche": atre_a_broche,
+         "fourneau-de-cuisine": fourneau, "porte-des-egouts": porte_des_egouts}
 
 
 def construire(D, id_):

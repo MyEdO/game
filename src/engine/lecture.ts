@@ -19,7 +19,7 @@ import { argumentDeLObjet } from './argumentDeLObjet';
 import { refusDUsage } from './consumables';
 import { ficheDObjetPorte, type TrappingResolver } from './items';
 import { hasTalent } from './magic';
-import { possesses, refusNePeutTenter } from './skills';
+import { peutTenter, possesses, refusNePeutTenter } from './skills';
 import { canCastFromGrimoire } from './grimoire';
 import { sortsConnus } from './sortsDuPnj';
 import { nomDe } from './nom';
@@ -101,7 +101,7 @@ export function ecritureSur(item: Pick<ItemInstance, 'trappingId' | 'destroyed'>
 export function refusDEcrire(c: Combatant, { talent, outil, test: { skill } }: NonNullable<TrappingData['ecriture']>, sort: string | undefined, cat: Catalogue): RaisonDuRefus | null {
   if (!hasTalent(c, talent.id, cat)) return { motif: 'talentManquant', qui: nomDe(c), talent };
   if (!c.items?.some((i) => i.trappingId === outil.id && !i.destroyed)) return { motif: 'outilManquant', qui: nomDe(c), objet: outil };
-  if (!possesses(c, skill, cat)) return refusNePeutTenter(c, { skill });
+  if (!peutTenter(c, { skill }, cat)) return refusNePeutTenter(c, { skill });
   return sort === undefined ? null : refusDeLier(c, sort, cat);
 }
 

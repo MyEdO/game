@@ -4,10 +4,10 @@ import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
 import { marquerProduit } from './interne/produits';
 import { listeSansCle } from './liste-sans-cle';
-import { passifsDe } from './mecanique';
-import { refs } from './ref';
+import { passifQuiSuspend } from './mecanique';
+import { ref, refs } from './ref';
 import { qualityRefSchema } from './reference';
-import { diceSpecSchema, enumNomme, genreDArmeSchema } from './valeurs';
+import { critTableSchema, diceSpecSchema, enumNomme, genreDArmeSchema } from './valeurs';
 
 const admission = (raison: string, ticket = 740) => ({ raison, ticket });
 
@@ -33,6 +33,15 @@ export const sauvegardeDObjetSchema = structureDuDomaine(nommerChamps(z.strictOb
   contre: { label: 'Contre', hint: 'Vide, contre toute attaque qui touche où la pièce est portée' },
 }), admission('le dé qui fait ignorer un coup : seule la capacité d’une Qualité le déclare'));
 
+/** ADE II 04 l.147 */
+export const severiteDesCritiquesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  valeur: z.number(),
+  localisations: z.array(critTableSchema).min(1),
+}), {
+  valeur: { label: 'Modificateur' },
+  localisations: { label: 'Localisations' },
+}), admission('ce qu’une arme ajoute au jet du Tableau des Critiques : seule la capacité d’une Qualité le déclare', 738));
+
 /** ADE II 04 l.287 */
 export const voleeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   nombre: diceSpecSchema,
@@ -55,7 +64,7 @@ export const recuperationDeMunitionSchema = structureDuDomaine(nommerChamps(z.st
 
 /** Ce qu'une Qualité donne à son objet, sans condition ou selon l'objet. ADE II 04 l.216, l.224, l.239 */
 export const donsDeLaQualite = () => ({
-  passive: passifsDe().optional(),
+  passive: passifQuiSuspend().optional(),
   confere: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
 });
 
@@ -79,3 +88,27 @@ export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => structureDuDomain
   ...LIBELLES_DES_DONS,
   retire: { label: 'Qualités retirées' },
 }), 'clauseDObjetDe', 'clause', { capabilities: capacites }), admission('ce qu’une Qualité donne selon son objet : seule `qualities.json` le déclare'));
+
+/** D'où une Qualité agit encore sur son porteur, l'objet ni porté ni tenu : au fourreau, ou où qu'il soit sur lui. ADE II 04 l.171, l.212 */
+export const porteeDeLaQualiteSchema = enumNomme({ fourreau: 'Même au fourreau', sac: 'Même au sac' });
+
+/** Ce que l'objet prend chaque matin à son porteur pour que sa magie persiste. ADE II 04 l.172 */
+export const entretienDObjetSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  blessures: z.number().int().positive(),
+  reprise: z.number().int().positive(),
+}), {
+  blessures: { label: 'Blessures par matin' },
+  reprise: { label: 'Blessures pour réactiver', hint: 'Ce qu’il en coûte le matin où l’objet dormait, la veille non servie' },
+}), { raison: 'l’entretien quotidien d’un objet : seule une Qualité le déclare', ticket: 738 });
+
+/** Le grief qu'un peuple garde contre qui porte l'objet : `visite`, la table (`tables.json`) dont la première rangée se joue
+ *  à chaque interlude de ce porteur ; `sauf`, les Qualités de l'objet qui l'en délient. ADE II 04 l.160, l.361, l.363 */
+export const griefDeQualiteSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  peuple: ref('groupe'),
+  visite: ref('table', undefined, 'parValeur'),
+  sauf: refs('quality', { min: 1 }).optional(),
+}), {
+  peuple: { label: 'Peuple lésé' },
+  visite: { label: 'Visite', hint: 'La table dont la première rangée se joue à l’ouverture de chaque interlude' },
+  sauf: { label: 'Sauf avec', hint: 'Un objet qui a l’une de ces Qualités n’est pas réclamé' },
+}), admission('le grief d’un peuple contre le porteur d’un objet : seule une Qualité le déclare', 738));

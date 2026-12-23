@@ -56,7 +56,7 @@ import { avancerLesMaladies, tempsALEntretien, infectionsActives, aggravationDeL
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY, semainesCompletes, toDate } from '../engine/clock';
 import { faitsDuRecalcul } from '../engine/faitsDeJauge';
-import { reglerLesJauges } from '../engine/jauges';
+import { jaugesTenues, reglerLesJauges, type Jauge } from '../engine/jauges';
 import {
   dailyFoodUpkeep,
   dailyWaterUpkeep,
@@ -144,6 +144,7 @@ import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { aDessouler } from '../engine/drunkenness';
+import { nourrirLesObjets } from '../engine/magieDesObjets';
 
 /** Un membre de la réserve soumis à l'entretien et ce que lui sert chacun de ses logements ; `membre` se relit après une
  *  note impayée (`sejourClos`). */
@@ -169,7 +170,8 @@ function ecrireLesLignes(get: Get, lignes: readonly LigneDEntretien[]): void {
  *  d'incantation (LDB 46/40) ET buffs de sort à durée en minutes/heures/jours (LDB 47 — cascade #T3).
  *  Appelée par la COUTURE du temps (`purgeSurAvanceDHorloge`, tirée par `avancerLHorloge`) ET par
  *  l'entretien quotidien, sur les porteurs que l'horloge suit (`surLesPorteursDHorloge`).
- *  `ecoulees`, les minutes de l'avance, disent le jour franchi (`rendreLePremierDegat`).
+ *  `ecoulees`, les minutes de l'avance, disent le jour franchi (`rendreLePremierDegat`) et les matins passés
+ *  (`nourrirLesObjets`).
  *  RENVOIE les dissipations (reprises dans le rapport du jour au franchissement). */
 export function purgeClockEffects(get: Get, set: Set, ecoulees = 0): LigneDEntretien[] {
   const { gameTime: now } = get();
@@ -179,7 +181,10 @@ export function purgeClockEffects(get: Get, set: Set, ecoulees = 0): LigneDEntre
     const purge = purgerLHorlogeDuPorteur(get, set, h, now);
     expiredLog.push(...lignesDEntretien(purge.lignes, h.id));
     const rendu = nouveauJour && rendreLePremierDegat(h);
-    return purge.mute || rendu || purge.lignes.length > 0;
+    const matin: EntreeDuJournal[] = [];
+    const nourri = nourrirLesObjets(h, now - ecoulees, now, matin, get().catalogue);
+    expiredLog.push(...lignesDEntretien(matin, h.id));
+    return purge.mute || rendu || nourri || purge.lignes.length > 0;
   });
   ecrireLesLignes(get, expiredLog);
   return expiredLog;
@@ -569,7 +574,7 @@ function journeeDuHeros(
 ): LigneDEntretien[] {
   // LDB 18 l.337-343
   const r = dailyFoodUpkeep(
-    h, service.gardeManger, testValue(h, RESISTANCE, undefined, cat), defer, cat, service.joursEntreLesTestsDeFaim,
+    h, service.gardeManger, testValue(h, RESISTANCE, undefined, cat), defer, cat, service.joursEntreLesTestsDeFaim, d,
   );
   const lignes: EntreeDuJournal[] = [...r.log];
   // LDB 18 l.340
@@ -597,12 +602,17 @@ function journeeDuCorps(
     ...(regle('maladie-mode', cat) !== 'off' ? dailyDiseaseUpkeep(c, tempsALEntretien(defer, cat), defer, soin, peutDeclarer, cat) : []),
     ...tickTraumaRecovery(c, 1, defer, cat),
   ];
-  if (c.jauges) {
-    const { portees, recalculs } = reglerLesJauges('personnage', c.jauges, d * MINUTES_PER_DAY, battleRng(), cat);
-    c.jauges = portees;
-    lignes.push(...recalculs.flatMap((r) => faitsDuRecalcul(c, r.jauge, r.avant, r)));
-  }
-  return lignes;
+  return [...lignes, ...reglerLesJaugesDe(c, d * MINUTES_PER_DAY, cat)];
+}
+
+/** Recalcule les jauges posées que tient `c` à leurs échéances franchies jusqu'à `now`, ou, à la borne `borne`, une fois à
+ *  `now` celles qui s'y revoient (`revueA`) ; rend leurs faits. HEPG 16 l.15 */
+export function reglerLesJaugesDe(c: Combatant, now: number, cat: Catalogue, borne?: Jauge['revueA']): EntreeDuJournal[] {
+  if (!c.jauges) return [];
+  const tenues = jaugesTenues(c, cat).filter((j) => !borne || j.revueA === borne);
+  const { portees, recalculs } = reglerLesJauges(tenues, c.jauges, now, battleRng(), cat, borne && (() => [now]));
+  c.jauges = portees;
+  return recalculs.flatMap((r) => faitsDuRecalcul(c, r.jauge, r.avant, r));
 }
 
 /** Traite les journées écoulées depuis le dernier entretien (rations/faim, maladies, convalescence)

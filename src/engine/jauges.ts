@@ -1,12 +1,14 @@
 /**
  * JAUGES nommées (`jauges.json`) : l'état d'une jauge sur son porteur, ce qui le déplace, et le palier qu'il atteint. PUR.
  */
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { echeancesFranchies } from './clock';
 import { rollDice, totalSigne, type DiceSpec, type RNG } from './dice';
+import { groupesDe, groupMatch, type PorteurDeGroupes } from './groups';
 import type { OpPassive, PassiveMod } from './ops';
 import { findTableEntry, tableOuverte } from './tables';
+import type { Combatant } from './types';
 
 export type Jauge = EntreeDuDataset<'jauges'>;
 export type FacteurDeJauge = Jauge['facteurs'][number];
@@ -48,6 +50,17 @@ export const etatDeLaJauge = (portees: JaugesPortees | undefined, jauge: Jauge, 
 /** Les jauges du catalogue que tient un `porteur`. */
 export const jaugesDuPorteur = (porteur: Jauge['porteur'], cat: Catalogue): readonly Jauge[] => collectionDuCatalogue('jauges', cat).filter((j) => j.porteur === porteur);
 
+/** Le personnage `c` tient-il `jauge` : ouverte par sa règle, et réservée à aucun Groupe ou à l'un des siens. */
+export const tientLaJauge = (c: PorteurDeGroupes, jauge: Jauge, cat: Catalogue): boolean => {
+  if (!ouvertParSaRegle(jauge, cat)) return false;
+  if (!jauge.onlyGroups) return true;
+  const siens = groupesDe(c, cat);
+  return jauge.onlyGroups.some((g) => groupMatch(g, siens, cat));
+};
+
+/** Les jauges que tient le personnage `c` (`tientLaJauge`). */
+export const jaugesTenues = (c: PorteurDeGroupes, cat: Catalogue): Jauge[] => jaugesDuPorteur('personnage', cat).filter((j) => tientLaJauge(c, j, cat));
+
 /** Les jauges d'un `porteur` qui naît à `now` : ses jauges à `cadence`, à leur base, leur première période ouverte. */
 export function jaugesNeuves(porteur: Jauge['porteur'], now: number, cat: Catalogue): JaugesPortees {
   return Object.fromEntries(jaugesDuPorteur(porteur, cat).filter((j) => j.cadence).map((j) => [j.id, etatNeuf(j, now)]));
@@ -55,6 +68,10 @@ export function jaugesNeuves(porteur: Jauge['porteur'], now: number, cat: Catalo
 
 /** Le palier de `jauge` au `score`, s'il en a. MDG 14 l.187-202 */
 export const palierDeLaJauge = (jauge: Jauge, score: number): PalierDeJauge | undefined => (jauge.paliers ? findTableEntry(tableOuverte(jauge.paliers), score) : undefined);
+
+/** Les effets passifs que `palier` donne à un porteur d'âge `age`, ceux de la première tranche sans âge. HEPG 16 l.56-74 */
+export const passifsDuPalier = ({ passive, parAge }: PalierDeJauge, age?: number): readonly OpPassive[] =>
+  (parAge ? findTableEntry(tableOuverte(parAge), age ?? Number.NEGATIVE_INFINITY).passive : passive ?? []);
 
 /** Le palier de `jauge` qu'atteint un score passé d'`avant` à `apres`, quand il change. */
 export function palierAtteint(jauge: Jauge, avant: number, apres: number): PalierDeJauge | undefined {
@@ -68,7 +85,7 @@ const paliersTenus = (porteur: Jauge['porteur'], portees: JaugesPortees | undefi
 
 /** Les effets passifs des paliers que tient un `porteur`. MDG 14 l.187-202 */
 export const passifsDesJauges = (porteur: Jauge['porteur'], portees: JaugesPortees | undefined, cat: Catalogue): OpPassive[] =>
-  paliersTenus(porteur, portees, cat).flatMap((p) => p.passive ?? []);
+  paliersTenus(porteur, portees, cat).flatMap((p) => passifsDuPalier(p));
 
 /** Les effets passifs que les paliers tenus par un `porteur` donnent aux titulaires de rôles, par id de rôle, au nom du
  *  palier et de sa jauge. MDG 14 l.187-202 */
@@ -83,11 +100,12 @@ export function passifsDesRoles(porteur: Jauge['porteur'], portees: JaugesPortee
 }
 
 /** Les effets passifs des paliers que tiennent les jauges posées sur un personnage, chacun au nom de son palier. */
-export function passifsDesJaugesDuPersonnage({ jauges }: { jauges?: JaugesPortees }, cat: Catalogue): PassiveMod[] {
+export function passifsDesJaugesDuPersonnage(c: PorteurDeGroupes & Pick<Combatant, 'jauges' | 'details'>, cat: Catalogue): PassiveMod[] {
+  const { jauges } = c;
   if (!jauges) return [];
   return jaugesDuPorteur('personnage', cat).flatMap((jauge) => {
-    const palier = jauges[jauge.id] && palierDeLaJauge(jauge, jauges[jauge.id].score);
-    return (palier?.passive ?? []).map((op) => ({ op, kind: 'intrinseque', src: { category: 'jauges', id: jauge.id } as const, label: palier!.label }));
+    const palier = jauges[jauge.id] && tientLaJauge(c, jauge, cat) ? palierDeLaJauge(jauge, jauges[jauge.id].score) : undefined;
+    return palier ? passifsDuPalier(palier, c.details?.age).map((op) => ({ op, kind: 'intrinseque', src: { category: 'jauges', id: jauge.id } as const, label: palier.label })) : [];
   });
 }
 
@@ -108,7 +126,7 @@ export function varier(etat: EtatDeJauge, jauge: Jauge, delta: number): { etat: 
 
 /** Les dés que le compte de `facteur` demande sur `etat`, s'il en lance un (`compterLeFacteur`). MDG 14 l.143 ; MDG 15 l.85 */
 export const deDuFacteur = (etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge): DiceSpec | undefined =>
-  (jauge.cadence || !facteur.effect.dice.n || (jauge.uneFois && etat.appliques?.[facteur.id] !== undefined) ? undefined : facteur.effect.dice);
+  (jauge.cadence || !facteur.effect.dice.n || dejaCompte(etat, jauge, facteur.id) ? undefined : facteur.effect.dice);
 
 /** Ce que rend le compte d'un facteur : l'état d'après, et sa variation, ou sa note au prochain recalcul, ou pourquoi il reste
  *  sans objet. */
@@ -127,13 +145,17 @@ export function noterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: Facteur
   return { ...etat, notes: [...autres, facteur.id] };
 }
 
+/** Le facteur `id` a-t-il déjà sa note au prochain recalcul de `jauge`, ou déjà compté sur une jauge `uneFois` ? */
+export const dejaCompte = (etat: EtatDeJauge, jauge: Jauge, id: string): boolean =>
+  (jauge.cadence ? !!etat.notes?.includes(id) : !!jauge.uneFois && etat.appliques?.[id] !== undefined);
+
 /** Compte le facteur `facteur` de `jauge` sur `etat` : noté au prochain recalcul d'une jauge à `cadence`, sinon son effet
  *  aux dés que rend `lancer`. MDG 14 l.143 ; MDG 15 l.85 */
 export function compterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge, lancer: (de: DiceSpec) => number): CompteDuFacteur {
-  if (jauge.cadence) return etat.notes?.includes(facteur.id) ? { etat, sansObjet: 'dejaCompte' } : { etat: noterLeFacteur(etat, jauge, facteur), note: true };
+  if (dejaCompte(etat, jauge, facteur.id)) return { etat, sansObjet: 'dejaCompte' };
+  if (jauge.cadence) return { etat: noterLeFacteur(etat, jauge, facteur), note: true };
   if (!jauge.uneFois) return varier(etat, jauge, totalSigne(facteur.effect, lancer));
   const deja = etat.appliques ?? {};
-  if (deja[facteur.id] !== undefined) return { etat, sansObjet: 'dejaCompte' };
   const obtenu = totalSigne(facteur.effect, lancer);
   const duGroupe = facteur.groupe === undefined ? []
     : jauge.facteurs.flatMap((f) => (f.groupe === facteur.groupe && deja[f.id] !== undefined ? [deja[f.id]] : []));
@@ -141,39 +163,43 @@ export function compterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: Facte
   return duGroupe.length && !apres.delta ? { etat: apres.etat, sansObjet: 'depasse' } : apres;
 }
 
-/** Le recalcul d'une jauge à `cadence` : chaque facteur tiré, dans l'ordre, sa variation et le score qu'elle laisse. */
+/** Le recalcul d'une jauge à `cadence` : chaque facteur tiré, dans l'ordre, son effet et le score arrêté qu'atteint leur somme. */
 export interface Recalcul {
   etat: EtatDeJauge;
   jets: { facteur: FacteurDeJauge; delta: number; score: number }[];
 }
 
 /** Recalcule `jauge` à l'échéance `quand` : les facteurs `suscites` (ids), puis ceux qui sont notés, chacun une fois, un id
- *  hors de la jauge ignoré ; les notes jouées se vident. MDG 14 l.143 */
+ *  hors de la jauge ignoré ; leur somme déplace le score une fois, et les notes jouées se vident. MDG 14 l.143 */
 export function recalculer(etat: EtatDeJauge, jauge: Jauge, suscites: readonly string[], quand: number, rng: RNG): Recalcul {
   const { notes = [], ...reste } = etat;
-  let courant: EtatDeJauge = { ...reste, depuis: quand };
+  let somme = 0;
   const jets = [...new Set([...suscites, ...notes])].flatMap((id) => jauge.facteurs.find((f) => f.id === id) ?? []).map((facteur) => {
-    const apres = varier(courant, jauge, totalSigne(facteur.effect, (de) => rollDice(de, rng)));
-    courant = apres.etat;
-    return { facteur, delta: apres.delta, score: courant.score };
+    const delta = totalSigne(facteur.effect, (de) => rollDice(de, rng));
+    somme += delta;
+    return { facteur, delta, score: deplacer(jauge, etat.score, somme) };
   });
-  return { etat: courant, jets };
+  return { etat: { ...reste, score: deplacer(jauge, etat.score, somme), depuis: quand }, jets };
 }
 
 /** Les échéances de `jauge` franchies jusqu'à `now`, depuis le dernier recalcul d'`etat`. */
 export const echeancesDeLaJauge = (etat: EtatDeJauge, jauge: Jauge, now: number, cat: Catalogue): number[] =>
   (jauge.cadence ? echeancesFranchies(etat.depuis ?? now, now, jauge.cadence, undefined, cat) : []);
 
-/** Recalcule à chacune de leurs échéances jusqu'à `now` les jauges à `cadence` d'un `porteur`, sauf `sauf` : les jauges
- *  d'après, et chaque recalcul. */
-export function reglerLesJauges(porteur: Jauge['porteur'], portees: JaugesPortees, now: number, rng: RNG, cat: Catalogue, sauf?: string): { portees: JaugesPortees; recalculs: (Recalcul & { jauge: Jauge; avant: number })[] } {
-  let courantes: JaugesPortees = Object.fromEntries(Object.entries(portees).map(([id, etat]) => [id, ouvrirSaPeriode(etat, jaugeDuCatalogue(id, cat), now)]));
-  const recalculs = jaugesDuPorteur(porteur, cat).filter((j) => j.id !== sauf).flatMap((jauge) =>
-    echeancesDeLaJauge(etatDeLaJauge(courantes, jauge), jauge, now, cat).map((quand) => {
-      const { score: avant } = etatDeLaJauge(courantes, jauge);
-      const recalcul = recalculer(etatDeLaJauge(courantes, jauge), jauge, [], quand, rng);
-      courantes = { ...courantes, [jauge.id]: recalcul.etat };
+/** Recalcule les jauges `jauges` posées parmi `portees` à chacune de leurs `echeances` jusqu'à `now`, celles de leur
+ *  `cadence` par défaut : les jauges d'après, et chaque recalcul. */
+export function reglerLesJauges(
+  jauges: readonly Jauge[], portees: JaugesPortees, now: number, rng: RNG, cat: Catalogue, echeances: typeof echeancesDeLaJauge = echeancesDeLaJauge,
+): { portees: JaugesPortees; recalculs: (Recalcul & { jauge: Jauge; avant: number })[] } {
+  const courantes = { ...portees };
+  const recalculs = jauges.filter((j) => portees[j.id]).flatMap((jauge) => {
+    courantes[jauge.id] = ouvrirSaPeriode(portees[jauge.id], jauge, now);
+    return echeances(courantes[jauge.id], jauge, now, cat).map((quand) => {
+      const { score: avant } = courantes[jauge.id];
+      const recalcul = recalculer(courantes[jauge.id], jauge, [], quand, rng);
+      courantes[jauge.id] = recalcul.etat;
       return { ...recalcul, jauge, avant };
-    }));
+    });
+  });
   return { portees: courantes, recalculs };
 }

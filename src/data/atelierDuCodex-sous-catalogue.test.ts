@@ -22,7 +22,7 @@ const avecLaCreature = (): Catalogue => {
   const bib = bibliothequeDe(cat);
   return composer({ ...bib, 'creatures.json': [...(bib['creatures.json'] as readonly unknown[]), {
     id: CREATURE, type: 'creatures', label: 'Créature de la fixture', source: { book: 'livre-de-base', page: 1 }, title: null, folder: null,
-    char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
+    char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' }, sansRecolte: 'Créature de banc.',
   }] }, cat.composition);
 };
 

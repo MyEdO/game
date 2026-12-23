@@ -66,14 +66,14 @@ describe('rederivePassiveAttack — +1 DR (re-dérive un tir figé sans relancer
     const a = ranger();
     const d = cible(30); // BE(30) = 3, PA = 0
     const atk = evaluateTest(20, cibleDuTest(50), undefined, getTestPolicy(CAT)); // réussi, DR = 5 - 2 = 3
-    const r0 = rederivePassiveAttack(a, d, bow, atk, 'distance', { catalogue: CAT });
-    const r1 = rederivePassiveAttack(a, d, bow, { ...atk, sl: drFixe(atk.sl + 1) }, 'distance', { catalogue: CAT });
+    const r0 = rederivePassiveAttack(a, d, bow, atk, 'distance', { catalogue: CAT, deFace: false });
+    const r1 = rederivePassiveAttack(a, d, bow, { ...atk, sl: drFixe(atk.sl + 1) }, 'distance', { catalogue: CAT, deFace: false });
     expect(r0.hit).toBe(true);
     expect(r1.woundsLost!).toBe(r0.woundsLost! + 1); // +1 DR = +1 dégât = +1 Blessure
   });
   it('+1 DR ne fabrique pas une touche sur un tir raté (succès = d100, inchangé)', () => {
     const atk = evaluateTest(80, cibleDuTest(50), undefined, getTestPolicy(CAT)); // d100 raté
-    const r = rederivePassiveAttack(ranger(), cible(), bow, { ...atk, sl: drFixe(atk.sl + 1) }, 'distance', { catalogue: CAT });
+    const r = rederivePassiveAttack(ranger(), cible(), bow, { ...atk, sl: drFixe(atk.sl + 1) }, 'distance', { catalogue: CAT, deFace: false });
     expect(r.hit).toBe(false);
   });
 });

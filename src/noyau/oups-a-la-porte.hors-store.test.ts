@@ -220,7 +220,7 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
     const maladresseDe = (allies: Combatant[]) => {
       const tireur = mk('heros', 'bretteur', { weapons: [arme] });
       setBattle([tireur, ...allies], [tireur, ...allies]);
-      applyOups(banc.getState, banc.setState, tireur, arme, 'oups');
+      applyOups(banc.getState, banc.setState, tireur, arme, { tableau: 'oups', jetDuTest: 33 });
       poser(95);
     };
     const blessesDe = (allies: Combatant[]) => allies.filter((c) => c.wounds.current < c.wounds.max).map((c) => c.id);
@@ -393,7 +393,7 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape à t
   const monteHote = (arme: Weapon): Combatant => {
     const hero = mk('heros', 'bretteur', { weapons: [arme] });
     setBattle([hero], [hero]);
-    applyOups(banc.getState, banc.setState, hero, arme, 'oups');
+    applyOups(banc.getState, banc.setState, hero, arme, { tableau: 'oups', jetDuTest: 33 });
     return hero;
   };
   const etapesDeCasse = (): CascadeStep[] =>
@@ -988,7 +988,7 @@ describe('Maladresse poussée sous le pilote immédiat : jamais validée sans so
       ...tablesDuJeu().appliers,
       coup: (get, set, st) => {
         applied.push(st.id);
-        applyOups(get, set, hero, arme, 'oups');
+        applyOups(get, set, hero, arme, { tableau: 'oups', jetDuTest: 33 });
         return undefined;
       },
       suite: spyApplier(applied, (st) => st.id),

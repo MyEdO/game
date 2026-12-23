@@ -4801,6 +4801,87 @@
     "motifExclusionDeCorruption": "Arbitrage #4096 du 2026-11-19 : exclure ces quatre profils du gain de Corruption personnelle et du jet de seuil."
   },
   {
+    "id": "sort-de-contact",
+    "type": "regles",
+    "label": "Sorts de Contact en combat",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sort-de-contact-en-combat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bb3b0cef51136726"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 236,
+      "note": "LDB 46 l.105"
+    },
+    "alsoIn": [
+      {
+        "book": "vents-de-la-magie",
+        "page": 21,
+        "note": "VDM 02 l.99-103"
+      }
+    ],
+    "maison": "Le livre demande un Test opposé pour toucher en combat, sans dire ce que devient l’allié consentant : le lanceur le touche au même Test, sans opposition, pour un Sort seulement ; une Bénédiction ou un Miracle le touche sans Test. Une cible Inconsciente ou inanimée est touchée d’office. Un contact manqué laisse le Sort lancé, son coût payé, sans effet sur la cible. Un double au Test de contact n’est pas un Coup critique (VDM 02 l.103 : ce n’est pas une attaque), mais un double raté reste une Maladresse (LDB 14 l.19).",
+    "tests": [
+      {
+        "id": "toucher",
+        "label": "Toucher la cible",
+        "source": {
+          "book": "livre-de-base",
+          "page": 236,
+          "note": "LDB 46 l.105"
+        },
+        "test": {
+          "skill": {
+            "id": "corps-a-corps",
+            "spec": "bagarre"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "contactDeLAllie": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "touch-spells-in-combat",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "08d66ef3f523b384"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 235,
+          "note": "CRB 070 l.35-37"
+        },
+        "contactDeLAllie": false,
+        "contactPar": [
+          "escamotage"
+        ]
+      }
+    ]
+  },
+  {
     "id": "dissipation",
     "type": "regles",
     "label": "Dissipation",
@@ -8021,6 +8102,30 @@
     }
   },
   {
+    "id": "degats-de-l-armet",
+    "type": "regles",
+    "label": "Dégâts de l’armet",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armet",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "316db2f22075187b"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.19-28"
+    }
+  },
+  {
     "id": "armure-recuperee-bien-ajustee",
     "type": "regles",
     "label": "Armure récupérée : bien ajustée",
@@ -10899,10 +11004,130 @@
         "id": "produit-fini"
       },
       "ingredient": {
-        "rarete": "limitee",
-        "crans": 1,
+        "crans": {
+          "limitee": 1,
+          "rare": 2,
+          "exotique": 3,
+          "unique": 3
+        },
         "parSeance": 1,
-        "maison": "ADE II 04 l.98 allège la Difficulté d’un ingrédient exotique sans chiffrer ni la rareté, ni la réduction, ni le nombre ; la peau de razorgor qu’il cite est Limitée"
+        "maison": "ADE II 04 l.98 allège la Difficulté d’un ingrédient exotique sans chiffrer ni la rareté, ni la réduction, ni le nombre : un cran pour une pièce Limitée, comme la peau de razorgor qu’il cite, deux pour une Rare, trois pour une Exotique ou une Unique (Clément, 2026-12-23, #738)."
+      }
+    }
+  },
+  {
+    "id": "preparation-alchimique",
+    "type": "regles",
+    "label": "Préparer une potion, un onguent ou un poison",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "potions",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "0043ea5868dc5983"
+        },
+        {
+          "kind": "blocs",
+          "sec": "onguents",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "06d3ed87997e963e"
+        },
+        {
+          "kind": "blocs",
+          "sec": "poisons",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "a5e6f28bbdabc84c"
+        }
+      ]
+    },
+    "source": {
+      "book": "zoo-imperial",
+      "page": 103,
+      "note": "ZI 13 l.447-468"
+    },
+    "maison": "Le Métier (Poisons) du Maître Herboriste (LDB 08 l.3610) est celui que le Zoo impérial nomme Métier (Empoisonneur). Une préparation à plusieurs formes se fait par la meilleure voie de son préparateur. Les durées se comptent au calendrier impérial : une année de 400 jours, un mois de 33, une semaine de 8. Une préparation crue se garde deux jours, le plus long que donne le livre. Un objet acheté tout fait ne porte pas de date.",
+    "preparations": {
+      "potion": {
+        "voies": [
+          {
+            "metier": "alchimiste"
+          },
+          {
+            "metier": "apothicaire",
+            "mod": -20
+          },
+          {
+            "metier": "empoisonneur",
+            "subType": {
+              "id": "drogues-et-poisons"
+            }
+          },
+          {
+            "metier": "poisons",
+            "subType": {
+              "id": "drogues-et-poisons"
+            }
+          },
+          {
+            "metier": "apothicaire",
+            "subType": {
+              "id": "drogues-et-poisons"
+            }
+          }
+        ],
+        "jours": {
+          "frais": 400,
+          "conserve": 200,
+          "faisande": 33
+        }
+      },
+      "onguent": {
+        "voies": [
+          {
+            "metier": "alchimiste"
+          },
+          {
+            "metier": "herboriste",
+            "mod": -20
+          },
+          {
+            "metier": "empoisonneur",
+            "subType": {
+              "id": "drogues-et-poisons"
+            }
+          },
+          {
+            "metier": "poisons",
+            "subType": {
+              "id": "drogues-et-poisons"
+            }
+          },
+          {
+            "metier": "apothicaire",
+            "subType": {
+              "id": "drogues-et-poisons"
+            }
+          }
+        ],
+        "jours": {
+          "frais": 33,
+          "conserve": 33,
+          "faisande": 8
+        }
+      },
+      "cru": {
+        "jours": {
+          "frais": 2
+        }
       }
     }
   },
@@ -11019,7 +11244,7 @@
       "page": 107,
       "note": "DSLF 104 « Capture »"
     },
-    "maison": "Au tour de campagne, la compagnie qui porte un mandat et se tient au lieu du recherché le somme de se rendre : Test opposé d’Intimidation contre Calme, chaque chasseur debout aidant au Test de groupe. Les termes sont favorables quand la charge est Modérée au plus, ou absente ; à ce même seuil, qui ne se rend pas fuit, à l’avance confortable du livre (Distance 4, LDB 15 l.90) : la poursuite se joue quand un joueur y court, sinon elle tient en un Test opposé d’Athlétisme ; rejoint, un joueur choisit de se rendre ou de se battre, un autre se bat ; au-delà, il se bat au tour suivant. À terre sans compagnon debout, il est pris sans jet. Un captif est remis à la geôle la plus proche, ou à la compagnie qui paie ; la prime se touche au lieu du mandat. Tuer qui était dû vivant perd la prime et vaut une accusation de meurtre. Un visage détruit n’ôte pas la prime. Le dernier héros vivant du groupe n’est jamais pris (MyEdO/game#7467).",
+    "maison": "Au tour de campagne, la compagnie qui porte un mandat et se tient au lieu du recherché le somme de se rendre : Test opposé d’Intimidation contre Calme, chaque chasseur debout aidant au Test de groupe. Les termes sont favorables quand la charge est Modérée au plus, ou absente ; à ce même seuil, qui ne se rend pas fuit, à l’avance confortable du livre (Distance 4, LDB 15 l.90) : la poursuite se joue quand un joueur y court, sinon elle tient en un Test opposé d’Athlétisme ; rejoint, un joueur choisit de se rendre ou de se battre, un autre se bat ; au-delà, il se bat au tour suivant. À terre sans compagnon debout, il est pris sans jet. Un captif est remis à la geôle la plus proche, ou à la compagnie qui paie ; la prime se touche au lieu du mandat. Tuer qui était dû vivant perd la prime et vaut une accusation de meurtre. Un visage détruit n’ôte pas la prime. Le dernier héros vivant du groupe n’est jamais pris pour une compagnie qui paie ; la justice, elle, le prend, et la partie continue (MyEdO/game#7467, MyEdO/game#7658).",
     "tests": [
       {
         "id": "sommer",
@@ -11100,5 +11325,29 @@
         }
       }
     ]
+  },
+  {
+    "id": "devoir-de-yenlui-5e",
+    "type": "regles",
+    "label": "Les elfes et le yenlui",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elves-and-yenlui",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "23abc8eb381b786e"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 196,
+      "note": "CRB 048 l.33-37"
+    }
   }
 ]
