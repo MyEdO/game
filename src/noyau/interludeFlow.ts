@@ -251,13 +251,14 @@ import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTe
 import { ritualReduction } from '../engine/grimoire';
 import { focusSkillFor, consumeMalepierre } from '../engine/magic';
 import { crochetsDeCorruption } from './corruptionFlow';
-import { fireOwnTestFailed } from './triggeredEffects';
+import { jouerLIssueDuTest } from './triggeredEffects';
 import { applyMiscast } from './combatFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
-import { depenserPx, jouerAchatDeProgression, passerLaSeance, seanceEnFenetre } from './partyFlow';
+import { depenserPx, jouerAchatDeProgression } from './partyFlow';
 import { peutTenter, refusNePeutTenter, type TestDesigne } from '../engine/skills';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { surLeDRDuJeteur } from './combat/triggeredTest';
+import { terminerLaSeance } from './paieDesAmbitions';
 import { groupsFor } from '../engine/groups';
 import type { StatutDesGains } from '../engine/social';
 import { buyTalent as engineBuyTalent, buySkillAdvance as engineBuySkillAdvance, buyCharAdvance as engineBuyCharAdvance } from '../engine/advancement';
@@ -737,7 +738,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const cat = etat.catalogue;
   const refus = refusDeLInterlude(etat);
   if (refus) return void (refus.motif === 'enCombat' && get().ecrireAuJournal(entreeDeRefus(refus)));
-  if (!seanceEnFenetre(etat)) passerLaSeance(get, set); // CRB 076 l.73 (maison, `moment-de-seance`)
+  terminerLaSeance(get, set); // CRB 076 l.73 (maison, `moment-de-seance`)
   const w = Math.max(1, Math.floor(weeks));
   const lines: EntreeDuJournal[] = [entreeDeJalon({ flux: 'interlude', moment: 'ouverture', semaines: w })];
   lines.push(...reglerLesGages(get, set, dayIndex(periodeDeLInterlude(etat.gameTime, w, cat).reprise))); // CRB 044 l.25 ; CRB 101 l.13
@@ -1280,18 +1281,11 @@ function paireDeLArtefact(step: CascadeStep, { steps, index }: { steps: readonly
   return premier && [premier, step];
 }
 
-/** Les suites d'un Test raté de l'étape `step` hors combat (`fireOwnTestFailed`). MSRC 16 l.152 */
-function suitesDuTestRate(get: Get, set: Set, step: CascadeStep): EntreeDuJournal[] {
-  if (!step.result || step.result.success || step.actorId === undefined) return [];
-  return [...fireOwnTestFailed(get, step.actorId, { sl: step.result.sl, rng: battleRng(), set }), ...drainPendingLog(get, set).map((e) => e.entree)];
-}
-
 /** Verse à l'artefact le DR le plus faible des deux Tests de sa séance ; à sa cible, les deux Tests du produit fini la
  *  suivent, au Savoir et au Métier des mêmes créateurs. ADE II 04 l.94-104 */
 const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) => {
-  const suites = suitesDuTestRate(get, set, step);
   const paire = paireDeLArtefact(step, sctx);
-  if (!paire) return { applique: suites };
+  if (!paire) return {};
   const cat = get().catalogue;
   const ouvrageDe = garanti(step.meta?.ouvrageDe, step.id, 'héros de l’artefact');
   const h = garanti(herosDeLInterlude(get()).find((x) => x.id === ouvrageDe), ouvrageDe, 'héros de l’artefact');
@@ -1299,7 +1293,7 @@ const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) => {
   const jet = aggregateBatchRolls(paire.map(bandRowOfStep), 'tous');
   const isDouble = paire.some(({ result }) => result?.sl === jet.sl && result.roll !== undefined && isDoubleRoll(result.roll));
   const { total, done, echoue } = extendedTestStep(drDone, { ...jet, isDouble }, drTarget, getTestPolicy(cat));
-  const applique = [...suites, avancerLOuvrage(h, total, echoue, cat)];
+  const applique = [avancerLOuvrage(h, total, echoue, cat)];
   set(touchActors(get()));
   if (!done) return { applique };
   const insert = etapesDuProduitFini({ ouvrageDe: h.id }, step.icon, (role, { label }) => {
@@ -1314,9 +1308,8 @@ const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) => {
 /** Le total des deux Tests du produit fini dit ce que devient l'artefact, né chez le héros du projet ou livré à qui l'a
  *  commandé : la conséquence de sa bande sur l'objet, puis ses ops sur chacun des créateurs. ADE II 04 l.102-115 */
 const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sctx) => {
-  const suites = suitesDuTestRate(get, set, step);
   const paire = paireDeLArtefact(step, sctx);
-  if (!paire) return { applique: suites };
+  if (!paire) return {};
   const cat = get().catalogue;
   const ouvrageDe = garanti(step.meta?.ouvrageDe, step.id, 'héros de l’artefact');
   const h = garanti(herosDeLInterlude(get()).find((x) => x.id === ouvrageDe), ouvrageDe, 'héros de l’artefact');
@@ -1326,7 +1319,7 @@ const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sctx) => 
   const commandeDe = step.meta?.objetCommande;
   const ne = commandeDe === undefined ? { commande: undefined, ...garanti(naitreLOuvrage(get, h, activite), h.id, 'artefact achevé') } : livrerLOuvrage(get, set, h, commandeDe, activite);
   set(touchActors(get()));
-  const applique = [...suites, ne.ligne];
+  const applique = [ne.ligne];
   get().ecrireAuJournal(applique);
   const rangs = paire.map(bandRowOfStep);
   const { sl } = aggregateBatchRolls(rangs, 'summed-dr');
@@ -2016,16 +2009,12 @@ function appliquerLActivite(get: Get, set: Set): void {
       }
     }
   }
-  // SEAM `onOwnTestFailed` (chemin JOUEUR hors combat — Activité d'interlude) : un Test d'Activité RATÉ émet
-  // le trigger (Crampes abdominales : rate l'Artisanat → Sonné, MSRC 16 l.152). AVANT l'écriture UNIQUE : les
-  // mutations Sonné (palier 1/3) sont captées par l'écriture party ci-dessous, aucun set brut de plus.
-  // CADENCE-AWARE : `set` threadé → le sous-Test de FM (palier 2) d'un héros s'ouvre en MODALE de jet scène
-  // (`routeTriggeredTest` hors combat), jamais inline (« un jet = une modale » vaut hors combat) ; la modale
-  // ouverte ici SURVIT à l'écriture interlude/party finale (clés disjointes). PNJ/auto → inline (early-out sinon).
-  if (!pa.success) {
-    lines.push(...fireOwnTestFailed(get, pa.heroId, { sl: pa.sl, rng: battleRng(), set }));
-    lines.push(...drainPendingLog(get, set).map((e) => e.entree));
-  }
+  // L'issue d'un Test d'Activité (chemin JOUEUR hors combat ; Crampes abdominales : rate l'Artisanat → Sonné,
+  // MSRC 16 l.152 ; LDB 17 l.81) se joue AVANT l'écriture UNIQUE, qui capte ses mutations. CADENCE-AWARE : `set` threadé → le
+  // sous-Test de FM (palier 2) d'un héros s'ouvre en MODALE de jet scène (`routeTriggeredTest` hors combat), qui SURVIT à
+  // l'écriture interlude/party finale (clés disjointes).
+  lines.push(...jouerLIssueDuTest(get, pa.heroId, { reussi: pa.success, sl: pa.sl, jet: { porteur: pa.heroId, teste: pa.teste }, rng: battleRng(), set }));
+  lines.push(...drainPendingLog(get, set).map((e) => e.entree));
   // Écriture UNIQUE : diffère les issues de clôture, consomme l'Activité, fusionne le patch des résolveurs.
   differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source, issue }) });
   depenserDesActivites(get, set, pa.heroId, def, def.resolver === 'mecenat' ? { ...patch, aBanque: true } : patch, pa.sourceId);

@@ -104,7 +104,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette|membre',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|bande-du-recherche|battue|camp-menace|chasseur-aux-trousses|demangeaison-attenuee|distrait|endolori|sang-frais|gros-bras|vents-defavorables-ignores|menace-sur-la-route|poudre-de-veine|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps',
+  'accuse-de-sorcellerie|bande-du-recherche|battue|camp-menace|chasseur-aux-trousses|demangeaison-attenuee|distrait|endolori|sang-frais|gros-bras|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poudre-de-veine|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
@@ -227,9 +227,9 @@ const NOMMES = [
   'corps|least|membreAttaquant',
   // `armeAdverseSchema` (#6026) : ce qui touche le porteur, lu par la Condition `armeAdverse`.
   'corps|metal|leather|chaos|peau',
-  'fortune|fate',
+  'fortune|fate|determination|resilience',
   // `reserveVarieeSchema` (#6166) : la réserve que débite une dépense de `characteristics.options`.
-  'fortune|fate|determination|perteDeResilience',
+  'fortune|fate|determination|resilience|perteDeResilience',
   // `momentDuDestinSchema` (#6166) : le moment où une dépense de Destin s'offre (`characteristics.options[].moments`).
   'hit|immediate|slow|avantLesDegats',
   // `maladies.apresGuerison` (#7310) : ce que la guérison laisse au survivant. LDB 20 l.127-129 ; CRB 039 l.29 ;
@@ -318,7 +318,7 @@ const NOMMES = [
   'selfWound|weaponDamageActLast|actionPenalty|loseMovement|loseAction|trauma|hitAlly|misfire',
   'weapon|ammo|armour|inventory',
   'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement',
-  'ailleurs|perdu',
+  'ailleurs|perdu|mort',
   'allie|ennemi',
   // `attitudeSchema` (`grammaire/faction.ts`) : le cran d'une faction envers une autre, MyEdO/game#7191.
   'allie|neutre|rival|hostile|guerre',
@@ -370,7 +370,7 @@ const NOMMES = [
   'visee|avantage',
   'testsSociaux|interlude',
   'test|combat|threat|hold|rally',
-  'any|all',
+  'any|majorite|all',
   // `capabilities` d'un objet magique (#740) : `sauvegarde`, `protectriceMajoree`, `critiquesIgnores`. ADE II 04 l.343, l.368, l.394-395
   'auMoins|auPlus',
   'projectileMagique',
@@ -424,7 +424,7 @@ const NOMMES = [
   'target|caster',
   'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|astres|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger|age',
-  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed',
+  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed',
   'soi|victime|engages|empoigne|temoins|invocation',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
@@ -500,7 +500,7 @@ const NOMMES = [
   // `navireMod.jusqua` (#3606 M2e) : l'échéance de bord d'un modificateur de navire.
   'carenage|evenementDeBord',
   // `cibleDeFeuilleSchema` (#3606 M2e) : la cible d'une feuille `ops` nommée par une chaîne ; `porteurs`, Lustria 87 l.51.
-  'groupe|porteurs|heros|navire|membreAuHasard|participants|target|caster',
+  'groupe|porteurs|heros|navire|membreAuHasard|participants|compagnonsTemoins|target|caster',
   // `payeurSchema` (`grammaire/mecanique.ts`, #5468) : qui paie un prix.
   'groupe|heros|compagnie',
   // `capaciteDeTraitSchema` (#4056) : une capacité de Trait, nommée par le libellé de son champ (`traits.suppressesCapabilities`).
@@ -527,9 +527,10 @@ const NOMMES = [
   'ouvert',
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
   'pendant|jusquALaFin',
-  // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie, et l'axe de groupe d'une Ambition.
+  // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie.
   'conquerir|defendre|chasser|explorer|commercer|servir|sevir|detrousser',
-  'ambitionCourte|ambitionLongue',
+  // `sortesDAmbition.json` (#7318) : qui porte une sorte d'Ambition.
+  'heros|groupe',
   // La gravité d'une table d'Incantations Imparfaites et d'une relance : LDB 46 l.34, l.58 ; LDB 40 l.54.
   'mineure|majeure|colere',
   // `modeles-de-batiment.json` : le palier de moyens et l'architecture régionale d'un modèle de bâtiment.

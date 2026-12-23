@@ -13,6 +13,7 @@ import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
 import { contactSeme, marchandiseSemee, marqueSemee, objetSeme, rangeeSemee, sorteAQuotaSemee, sorteSemee } from '../data/schemas/catalogue/semences';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import { tableTotale } from '../lib/tableTotale';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { OP_DEFS, testFixeDEquipageSchema, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
 import { classeDeProduit } from '../data/schemas/grammaire/produits';
@@ -380,7 +381,8 @@ export function newEffect(type: Effect['type'], cat: Catalogue = catalogueDuProc
 /** La valeur NEUVE du nœud de schéma `noeud` : d'un champ à choix, sa première valeur (`choixDuNoeud`) ; d'un objet,
  *  ses seuls champs dont le nœud n'admet pas le retrait (`videDuNoeud`), chacun à la valeur de départ que sa méta déclare
  *  (`neuveDuChamp`), sinon à sa valeur neuve, au point de ceux qui le précèdent (`noeudDuChampAuPoint`) ; d'une union, celle
- *  de sa première variante (`neuveDeLaVariante`) ; d'un record, {} ; d'un tuple, la valeur neuve de chacune de ses positions
+ *  de sa première variante (`neuveDeLaVariante`) ; d'un record, chaque clé que son schéma exige
+ *  (`recordDuNoeud`), à sa valeur neuve ; d'un tuple, la valeur neuve de chacune de ses positions
  *  (`ariteDuNoeud`) ; d'un nombre, `nombreNeufDuNoeud` ; d'un texte, '' ; d'une liste, [] ; `undefined` pour tout autre nœud, qu'un objet neuf ne porte pas. */
 export function valeurNeuveDe(noeud: unknown, cat: Catalogue = catalogueDuProcessus()): unknown {
   const choix = choixDuNoeud(noeud, cat);
@@ -392,7 +394,8 @@ export function valeurNeuveDe(noeud: unknown, cat: Catalogue = catalogueDuProces
   }, {});
   const u = unionDuNoeud(noeud, cat);
   if (u) return u.variantes.length ? neuveDeLaVariante(u, u.variantes[0], undefined, cat) : undefined;
-  if (recordDuNoeud(noeud)) return {};
+  const record = recordDuNoeud(noeud);
+  if (record) return tableTotale(record.exigees, () => valeurNeuveDe(record.valeur, cat));
   const arite = ariteDuNoeud(noeud);
   if (arite !== undefined) return Array.from({ length: arite }, (_, rang) => valeurNeuveDe(elementDuNoeud(noeud, rang), cat));
   const nombre = nombreNeufDuNoeud(noeud);

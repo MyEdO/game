@@ -9842,7 +9842,7 @@
       "page": 41,
       "note": "CRB 017 l.23, l.25"
     },
-    "maison": "Le livre confie au MJ le jugement du progrès réel (CRB 017 l.23) ; sans MJ, le jeu le constate sur une Ambition découpée en étapes : une étape soldée dans la séance vaut progrès réel, la dernière étape soldée vaut accomplissement, payé aussitôt, et le progrès se paie à la fin de la séance, récompenses « additional » qui se cumulent, 250 + 50 PX (décision D7 de MyEdO/game#7019, 2026-12-16 ; MyEdO/game#7315, 2026-12-20)."
+    "maison": "Les livres laissent la table juger d’une Ambition accomplie (LDB 05 l.795-799, l.837-841) et le MJ d’un progrès réel (CRB 017 l.23) ; sans MJ, le jeu constate l’une et l’autre sur une Ambition découpée en étapes, proposée par la campagne. La dernière étape soldée vaut accomplissement, payé aussitôt dans les deux éditions ; en 5e, une étape soldée dans la séance vaut progrès réel, payé à la fin de la séance, et les deux récompenses « additional » se cumulent (décision D7 de MyEdO/game#7019, 2026-12-16 ; MyEdO/game#7315, 2026-12-20 ; MyEdO/game#7318, 2026-12-23)."
   },
   {
     "id": "moment-de-seance",
@@ -10032,6 +10032,37 @@
       "note": "DSLF 085 « Caught by the Watch »"
     },
     "maison": "Un délit se paie : le Guet le voit ou non, interpelle, se laisse soudoyer ou non, punit dans la rue ou arrête, et le procès rend sa peine. Un détenu quitte sa compagnie jusqu’à sa libération ; il est gardé à la geôle la plus proche par les routes. Les tables de la justice (présence du Guet, interpellation, intégrité, sanction, procès, peines) portent chacune leurs valeurs maison (MyEdO/game#7420)."
+  },
+  {
+    "id": "motivation",
+    "type": "regles",
+    "label": "Récupérer de la Détermination",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recuperer-de-la-resilience-et-de-la-determination",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "04fafd1d961e233e"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 172,
+      "note": "LDB 17 l.79-83"
+    },
+    "acteReconnu": {
+      "determination": 1,
+      "uneFoisPar": {
+        "semaines": 1
+      }
+    },
+    "maison": "Le livre laisse au MJ le nombre de Points rendus et l’acte reconnu (LDB 17 l.81) : un acte rend 1 Point, une fois par semaine, comme dans l’exemple du livre (LDB 17 l.83)."
   },
   {
     "id": "chasse-a-l-homme",

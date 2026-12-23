@@ -642,8 +642,8 @@ sa scène d'entrée ; à `clotures` vide, elle ne se ferme jamais.
 - **Le récap est une DIFFÉRENCE.** « Prendre la route » pose la borne `chapitreDepuis` (PX par héros,
   vivants, date) ; l'Effet `clearObjective` DÉPLACE désormais l'objectif soldé dans `objectifsSoldes`
   au lieu de le perdre. Le récap en dérive PX du chapitre, chronique, tombés en chemin et
-  lieux révélés, puis sa validation (`fenetreValider('finDeChapitre')`) termine la séance (`terminerLaSeance`) :
-  au cœur 4e, la fenêtre `finDeSeance` ouverte avec lui ; au cœur 5e, sans fenêtre. Aucun journal parallèle n'est écrit.
+  lieux révélés, puis sa validation (`fenetreValider('finDeChapitre')`) termine la séance (`terminerLaSeance`),
+  sans fenêtre. Aucun journal parallèle n'est écrit.
 - **Édition.** À l'éditeur Godot, narratif ouvert : l'`ouverture` à l'inspecteur, les `clotures` à la zone Logique
   (« Fins de la campagne ») — le cadre est de la DONNÉE de campagne, jamais du texte au catalogue i18n.
 

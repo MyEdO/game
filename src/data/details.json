@@ -75,14 +75,6 @@
         "gnome": "Les gnomes mesurent en moyenne 1,15 m, ce qui les rend à peine plus grands que les halflings, mais un peu plus petits que la plupart des nains.",
         "ogre": "En moyenne, les ogres mâles mesurent plus de 2,75 m et les femelles sont à peine plus petites. Il convient de préciser que culturellement, la taille ne signifie pas grand-chose pour un ogre. C'est le poids qui compte : plus il est lourd, mieux c'est."
       }
-    },
-    "ambitionShort": {
-      "all": "Les Ambitions à court terme représentent vos objectifs immédiats. Ceux que vous voulez atteindre en quelques jours ou quelques semaines, voire plus tôt. Dans des circonstances normales, une Ambition à court terme devrait prendre au moins deux ou trois sessions pour être accomplie.\n\nVoici des exemples d'Ambitions à court terme :\n\n-   Ruiner la réputation d'un rival amoureux.\n-   Venger un camarade tombé au combat.\n-   Se lier d'amitié avec un érudit solitaire",
-      "bySpecies": {}
-    },
-    "ambitionLong": {
-      "all": "Les Ambitions à long terme sont des objectifs pour lesquels vous devrez œuvrer pendant des mois ou des années, et que vous ne pourrez même peut-être jamais atteindre. Ils représentent peut-être plus la description d'une motivation principale dans votre vie plutôt qu'un objectif réalisable.\n\nVoici des exemples d'Ambitions à long terme:\n\n-   Posséder votre propre relais de diligences.\n-   Faire de votre village une ville prospère.\n-   Débarrasser les Collèges de Magie de l'influence des elfes.",
-      "bySpecies": {}
     }
   }
 }

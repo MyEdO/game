@@ -176,7 +176,7 @@ export interface FaitDeMortSuspendue extends FaitSurUneCible {
 
 /** Le champ qu'écrit une réserve de Points : Chance et Destin tels quels, la Détermination et la perte de Résilience par
  *  le modèle de l'édition (`ChampsDesReserves`). CRB 116 l.35 */
-export type ChampDeReserve = 'fate' | 'fortune' | ChampsDesReserves['determination' | 'perteDeResilience'];
+export type ChampDeReserve = 'fate' | 'fortune' | ChampsDesReserves['determination' | 'resilience' | 'perteDeResilience'];
 
 /** Une réserve de Points qui varie, par le champ qu'elle écrit. LDB 17 ; CRB 116 l.35 */
 export interface FaitDeReserve extends FaitSurUneCible {

@@ -42,7 +42,7 @@ import {
 import { creerActionsDesFaveurs } from './favorFlow';
 import { creerActionsDeLEcriture } from './ecritureDeParchemin';
 import { creerActionsDeLObjetPrevu } from './objetPrevu';
-import { choixDeLaFinDeSeance, creerActionsDuGroupe, sortiesDuGroupe, validationsDuGroupe } from './partyFlow';
+import { creerActionsDuGroupe } from './partyFlow';
 import {
   choixDeLaCreation, creerActionsDeLaCreation, creerLaLevee, creerSuiteDesBrouillons, sortiesDeLaCreation, validationsDeLaCreation,
 } from './creation/creationEnCours';
@@ -1066,6 +1066,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'retire'
   | 'retour'
   | 'retrait'
+  | 'retraite'
   | 'retrouvee'
   | 'reussi'
   | 'reussie'
@@ -1390,7 +1391,6 @@ function choixDesFenetres(get: Get, set: SetDesClesReservees): CorpsDesChoix {
     ...choixDeLEquipage(get, set),
     ...choixDuVoyageEnMer(get, set),
     ...choixDeLaSemaineEnMer(get, set),
-    ...choixDeLaFinDeSeance(get, set),
     ...choixDeLaCreation(get, set),
     ...choixDuMarchand(get, set),
     ...choixDuButin(get, set),
@@ -1410,7 +1410,6 @@ function sortiesDeFenetre(get: Get, set: SetDesClesReservees): SortiesDeFenetre 
     ...sortiesDuChapitre(get, set),
     ...sortiesDeCampagne(get, set),
     ...sortiesDeBatailleDeMasse(get, set),
-    ...sortiesDuGroupe(get, set),
     ...sortiesDeLaCreation(get, set),
     ...sortiesDuMarchand(get, set),
     ...sortiesDeLaTaverne(get, set),
@@ -1436,7 +1435,6 @@ function validationsDeFenetre(get: Get, set: SetDesClesReservees): ValidationsDe
     ...validationsDuRepos(get, set),
     ...validationsDuVoyage(get, set),
     ...validationsDeLaSemaineEnMer(get, set),
-    ...validationsDuGroupe(get, set),
     ...validationsDeLaCreation(get, set),
     ...validationsDeBatailleDeMasse(get, set),
   } satisfies ValidationsDeFenetre;

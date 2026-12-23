@@ -82,6 +82,9 @@
     "id": "faire-fortune",
     "titre": "Faire fortune en Lustrie",
     "desc": "Repartir plus riche que l’on n’est venu.",
+    "sorte": {
+     "id": "ambition-longue"
+    },
     "etapes": [
      {
       "id": "bourse-ronde",
@@ -109,6 +112,9 @@
     "id": "tresor-de-pahuax",
     "titre": "Rapporter un trésor de Pahuax",
     "desc": "La cité-temple dort de l’autre côté du lac.",
+    "sorte": {
+     "id": "ambition-longue"
+    },
     "etapes": [
      {
       "id": "site-atteint",
@@ -139,6 +145,9 @@
     "id": "se-faire-un-nom",
     "titre": "Se faire un nom à Skeggi",
     "desc": "Que l’on vous salue le premier dans la rue.",
+    "sorte": {
+     "id": "ambition-longue"
+    },
     "etapes": [
      {
       "id": "rang-argent",
@@ -172,7 +181,9 @@
      "book": "lustria",
      "page": 189
     },
-    "groupe": "ambitionCourte",
+    "sorte": {
+     "id": "ambition-de-groupe-courte"
+    },
     "etapes": [
      {
       "id": "une-carte-en-main",

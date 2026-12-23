@@ -8,7 +8,7 @@ import { effacerLesSurcharges } from './engine/policy';
 import { resetCadence } from './engine/cadence';
 import { resetDesFixes } from './engine/fixedDie';
 import { seedBattleRng } from './noyau/battleRng';
-import { resetOwnTestFailedGuard } from './noyau/triggeredEffects';
+import { resetIssueDuTest } from './noyau/triggeredEffects';
 import { remettreLaBibliotheque } from './hote/catalogue.testkit';
 
 export function remettreLesSingletons(): void {
@@ -16,6 +16,6 @@ export function remettreLesSingletons(): void {
   resetCadence();
   resetDesFixes();
   seedBattleRng(1); // #1788
-  resetOwnTestFailedGuard();
+  resetIssueDuTest();
   remettreLaBibliotheque();
 }

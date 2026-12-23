@@ -15,7 +15,7 @@ import { FORMES, VERBES } from './verbes.generated';
 /** Le brouillon écrit `brut` lu sous le catalogue `cat`, ou son écart, sans jamais lever : à la forme du paramètre
  *  `brouillon` d'`ouvrirLaCreation` (`lireALaForme`) ; ses choix à celle de la donnée (`champsDeChoix`), ses Compétences
  *  d'espèce à celle de `speciesSkillAdvances` ; les clés de ses Augmentations (`parseRefKey`), sa Classe ouverte, ses jets
- *  de carrière et ses astres au catalogue ; puis le héros qu'il bâtit (`apercuDuHeros`) et chacune de ses pages (`rubriquesDeLaPage`).
+ *  de carrière, ses astres et sa Motivation au catalogue ; puis le héros qu'il bâtit (`apercuDuHeros`) et chacune de ses pages (`rubriquesDeLaPage`).
  *  `ecart` : le fait technique ; `refus` : la phrase de jeu du brouillon à la forme (`refusDeLEdition`,
  *  `refusDuBrouillon`), `null` sans elle. Un brouillon refusé dont chaque page se rend est rendu : l'appelant juge. */
 export function brouillonALaForme(brut: unknown, cat: Catalogue): { brouillon: CreatorDraft } | { ecart: string; refus: string | null } {
@@ -33,7 +33,7 @@ export function brouillonALaForme(brut: unknown, cat: Catalogue): { brouillon: C
     const signe = z.string().refine((id) => entreeDe('stars', id, cat), 'id absent du catalogue des signes astraux').optional();
     const demeure = z.object({ house: z.string().refine((id) => entreeDe('celestialHouses', id, cat), 'id absent du catalogue des demeures célestes'), sign: signe });
     const choix = parserSousCatalogue(z.object({
-      ...champsDeChoix, star: signe, starRoll: signe, ascendant: signe, dwellings: z.array(demeure).optional(),
+      ...champsDeChoix, motivation: z.string().refine((id) => !id || entreeDe('motivations', id, cat), 'id absent du catalogue des Motivations'), star: signe, starRoll: signe, ascendant: signe, dwellings: z.array(demeure).optional(),
       classeOuverte: idDe('classe').optional(), careerRolls: z.array(z.object({ id: idDe('career'), second: z.object({ id: idDe('career') }).optional() })), clesDesAugmentations: z.array(refOuSpec('skill')),
     }), { ...brouillon, speciesSkillAdvances: { plus5, plus3 }, clesDesAugmentations: Object.keys(brouillon.skillAdvances).map(parseRefKey) }, cat);
     if (!choix.success) {

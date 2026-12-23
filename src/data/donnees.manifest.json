@@ -53,6 +53,18 @@
         },
         {
           "files": [
+            "sortesDAmbition.json"
+          ],
+          "desc": "Sortes d'Ambition : qui la porte, et sous chaque édition la place qu'elle prend et ce qu'elle rapporte ; une Ambition de campagne en désigne une par `ref('sorteDAmbition')`"
+        },
+        {
+          "files": [
+            "motivations.json"
+          ],
+          "desc": "Motivations d'un héros : ses actes reconnus (un événement, ou l'issue d'un Test visé) lui rendent la Détermination que chiffre la règle `motivation` ; désignées par `ref('motivation')` depuis le prétiré et la Condition `motivation`"
+        },
+        {
+          "files": [
             "creatureTemplates.json"
           ],
           "desc": "Gabarits de créature (CRB 113, Tribes and Tribulations) : Caractéristiques, Compétences, Talents, Traits retirés, dotations et quotas de sorts qu'un gabarit ajoute à une créature au spawn"
