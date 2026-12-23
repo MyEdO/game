@@ -4,6 +4,7 @@ import { creatureToCombatant, projeterLaBete, statblockToCombatant, skillsFromBo
 import { profilDeLaBete, type Possession } from '../../engine/possession';
 import { isTerritorial } from '../../engine/traits/dispatch';
 import { entiteFootTiles, entitySize, footprintN, footprintTiles } from './footprint';
+import { interditALEspece } from '../../engine/careerSlots';
 import { weaponFromTrait, weaponsFromTraits } from '../../engine/creatureEquip';
 import type { CustomStatblock } from '../../engine/statblock';
 import { attacherLaMutation, buildWeapon, laisserTomber, recomputeLoadout, weaponFromItem } from '../../engine/items';
@@ -823,6 +824,24 @@ describe('PNJ de carrière : la fiche d’une entité portée à son parcours (E
   it('un objet d’inventaire porté par l’auteur ôte la dotation qu’il chevauche', () => {
     const c = ficheDEntite({ id: 'garde', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' }, carrieres: { soldat: 1 }, inventaire: { plastron: true } }, sansPreset, undefined, cat);
     expect(c.items?.filter((i) => i.trappingId === 'plastron-de-cuir' || i.trappingId === 'plastron').map((i) => [i.uid, i.equipped])).toEqual([['garde-dotation-1', false], ['garde-objet-plastron', true]]);
+  });
+
+  it('aucun parcours ne donne à un familier ce que son espèce s’interdit, Niveau tiré, offert ou choisi (VDM 13 l.440, l.532 ; VDM 02 l.788)', () => {
+    const carrieres = { sorcier: 4, pretre: 4, 'familier-de-sorts': 4 };
+    const choisis = { talentsDeCarriere: { sorcier: [{ id: 'magie-mineure' }], pretre: [{ id: 'ame-pure' }] }, competencesDeCarriere: { 'familier-de-sorts': [{ id: 'focalisation', spec: 'feu' }] } };
+    const interdits = (fiche: string, espece: string, plus: Partial<SceneEntity> = {}) => new Set(Array.from({ length: 20 }, (_, i) => {
+      const c = ficheDEntite({ id: `${fiche}-${i}`, kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: fiche }, carrieres, ...plus }, sansPreset, undefined, cat);
+      expect([c.career, c.skills.length > 5, c.talents.length > 5]).toEqual(['familier-de-sorts', true, true]);
+      return [
+        ...c.skills.filter((s) => interditALEspece({ species: espece }, 'skill', s, cat)).map((s) => s.id),
+        ...c.talents.filter((x) => interditALEspece({ species: espece }, 'talent', { id: x.talentId, spec: x.spec }, cat)).map((x) => x.talentId),
+      ];
+    }).flat());
+    for (const [fiche, espece] of [['familier-de-combat', 'familiers-de-combat'], ['familier-de-pouvoir', 'familiers-de-pouvoir'], ['familier-de-sorts', 'familiers-de-sorts']]) {
+      expect([...interdits('humain', espece)].length, `témoin : un humain en tire, ${espece}`).toBeGreaterThan(0);
+      expect([fiche, ...interdits(fiche, espece)]).toEqual([fiche]);
+      expect([fiche, ...interdits(fiche, espece, choisis as Partial<SceneEntity>)]).toEqual([fiche]);
+    }
   });
 
   it('le schéma refuse un parcours sans profil du Bestiaire, avec une tenue d’auteur, ou à un Niveau absent', () => {

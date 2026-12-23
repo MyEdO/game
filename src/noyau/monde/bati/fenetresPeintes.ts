@@ -11,7 +11,8 @@ import {
   appliquer, appui, boite, disjointe, emprisesDuBati, EPS, formesDePiece, massesDe, normale, normaleDehors, norme, penetration,
   PENETRATION, planAuNiveau, scal, sous, unitaire, versantsParEmprise, type Boite, type Convexe, type Emprise3, type Masse, type OpDAngle, type PlanDeCoupe,
 } from './angles';
-import { BAS_APPUI, DEBORD_APPUI, DEBORD_LINTEAU, LARGEUR_MIN_BAIE, type Menuiserie } from './menuiserie';
+import { LARGEUR_MIN_BAIE, type Menuiserie } from './menuiserie';
+import { BAS_APPUI, DEBORD_APPUI, DEBORD_LINTEAU } from './modelesDeFenetre';
 import type { PorteDuBati } from './portesDuBati';
 
 type V3 = PointDeBati;
@@ -334,7 +335,7 @@ export function poserLesCroisees(
       const avant = atelier.pieces.length;
       atelier.rattacher(p.emprise, p.cote, 'remplacement');
       atelier.base(...base);
-      menuiserie.windowAt(0, c[1], 0, w, h, PEINTURE, Math.floor(base[0] + base[1] + c[1]), false);
+      menuiserie.windowAt(0, c[1], 0, w, h, PEINTURE, Math.floor(base[0] + base[1] + c[1]), false, maisons.get(p.emprise)?.fenetres);
       const croisee = atelier.pieces.slice(avant);
 
       // § 3.4 règle 5 : ce qui compte, hors la face peinte et le mur qui la porte (de l'emprise, ce qui passe devant son

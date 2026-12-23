@@ -286,7 +286,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
 
   it('Activité offerte : sans dépense d’Activité, l’offre consommée au premier usage (CRB 047 l.45)', () => {
     const r = rangee(PERSONNAGE, (x) => opsDuFlux(x).some((o) => o.op === 'activiteOfferte'));
-    const offerte = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'activiteOfferte' }> => o.op === 'activiteOfferte')!.activites[0];
+    const offerte = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'activiteOfferte' }> => o.op === 'activiteOfferte')!.activites![0];
     const def = activityById(offerte)!;
     const { banc, s } = intermede([heros('A', '5e')], { [REG]: calme(REGIONAUX), [ev('A')]: jetDe(r) }, () => 'oui');
     expect(coutDeLActivite(s(), 'A', def)).toBe(0);

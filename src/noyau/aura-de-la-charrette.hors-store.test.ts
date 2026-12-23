@@ -16,7 +16,7 @@ import type { Combatant } from '../engine/types';
 
 const documents = livreDe(catalogueDuBanc());
 const source = { book: 'night-parade', page: 19 } as const;
-const aura = (id: string, passive: object[], groupes?: string[]) => ({ id, type: 'traits', label: id, source, aura: { portee: 8, ...(groupes ? { groupes } : {}), passive } });
+const aura = (id: string, passive: object[], groupes?: string[]) => ({ id, type: 'traits', label: id, source, aura: { rangeMeters: 8, ...(groupes ? { groupes } : {}), passive } });
 const CAT = catalogueDeTest({
   ...documents,
   'traits.json': [...(documents['traits.json'] ?? []),
