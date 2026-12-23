@@ -21708,9 +21708,9 @@
           "kind": "blocs",
           "sec": "edifice-illumine",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 5,
-          "sum": "4c87de434879c658"
+          "b0": 4,
+          "b1": 6,
+          "sum": "bc54c60e83b5db29"
         }
       ]
     },
@@ -29122,9 +29122,9 @@
           "kind": "blocs",
           "sec": "membre-fletri",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 4,
-          "sum": "bd7e66be9b71f3ed"
+          "b0": 4,
+          "b1": 5,
+          "sum": "926e53edb6ba57de"
         }
       ]
     },

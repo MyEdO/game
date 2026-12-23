@@ -903,7 +903,7 @@ const traitNavalParId = indexParId('navalTraits', NAVAL_TRAITS);
 export function findNavalTrait(id: string): NavalTraitData | undefined {
   return traitNavalParId(id);
 }
-/** Index des ports de la Mer des Griffes (#217, MDG 15 l.439-506) — catalogue app-owned éditable au
+/** Index des ports de la Mer des Griffes (#217, MDG 15 l.441-506) — catalogue app-owned éditable au
  *  Codex, consommé PAR RÉFÉRENCE depuis un lieu de la carte du monde (`MapPlace.port.ref`,
  *  `noyau/worldMap.ts`). `production`/`surplus`/`demande` sont keyés par id de la voie `mer` de `cargoes.json`
  *  (+ marqueurs `commerce-mer`/`minimum-vital`), même vocabulaire que `PortProfile` (`engine/seaVoyage.ts`). */

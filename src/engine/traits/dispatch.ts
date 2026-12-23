@@ -39,7 +39,7 @@ function resolveTraitArg(def: TraitData | undefined, arg: string, cat: Catalogue
   return dieu?.chaosSpells?.length ? dieu.label : libelleDeSpecSource(source, cle, cat);
 }
 
-/** LDB 85 l.7, l.94, l.235 ; Middenheim 04 l.29 ; ZI 03 l.77 ; MDG 16 l.226 */
+/** LDB 85 l.7, l.94, l.235 ; Middenheim 04 l.40 ; ZI 03 l.77 ; MDG 16 l.226 */
 export function formatTrait(t: TraitPose, cat: Catalogue = catalogueDuProcessus()): string {
   return formaterTrait(t, (_id, def, arg) => resolveTraitArg(def, arg, cat), cat);
 }

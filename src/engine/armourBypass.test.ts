@@ -1,7 +1,7 @@
 /**
  * Matière de l'Armure du Trait (#1463) : les règles qui contournent une matière la lisent sur le Trait comme sur
  * une pièce portée. LDB 62 l.270 (Perforante) ; LDB 48 l.106 (Cieux) ; LDB 46 l.150-152 (Repousser les Vents) ;
- * LDB 85 l.39. Profils de fixture : MCLB 04 l.29 (Armure (Peau) 2), EDO 02 l.284 (Armure (Chemise de mailles) 2).
+ * LDB 85 l.39. Profils de fixture : MCLB 04 l.40 (Armure (Peau) 2), EDO 02 l.284 (Armure (Chemise de mailles) 2).
  */
 import { describe, it, expect } from 'vitest';
 import type { Combatant, Weapon } from './types';

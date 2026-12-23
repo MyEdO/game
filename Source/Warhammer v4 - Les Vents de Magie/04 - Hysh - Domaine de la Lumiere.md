@@ -370,7 +370,9 @@ Si vous utilisez les règles d'artillerie et de structure de **Aux armes !**, le
 
 **Cible :** 1 (au maximum)
 
-**Durée :** (Bonus de Force Mentale) heures Vous éclairez comme en plein jour l'intérieur d'une maison. Si vous obtenez +2 DR vous pourrez faire de même pour une tour ou un grand manoir, et avec +4 DR un château. Tous les endroits clos sont baignés d'une lumière qui s'échappe des fissures. Pour entrer dans le bâtiment, les démons et les morts-vivants doivent réussir un Test de
+**Durée :** (Bonus de Force Mentale) heures
+
+Vous éclairez comme en plein jour l'intérieur d'une maison. Si vous obtenez +2 DR vous pourrez faire de même pour une tour ou un grand manoir, et avec +4 DR un château. Tous les endroits clos sont baignés d'une lumière qui s'échappe des fissures. Pour entrer dans le bâtiment, les démons et les morts-vivants doivent réussir un Test de
 
 **Force Mentale Intermédiaire (+0)**.
 

@@ -112,7 +112,7 @@ describe('création de personnage — golden (6 témoins du créateur)', () => {
 describe('40 Augmentations de carrière — plafond PAR Compétence (LDB 05 l.535)', () => {
   // Intendant : « Savoir (Région) » au Niveau 1 ; Voyageur aguerri (Talent d'espèce halfling de
   // Basseronce) l'ajoute aussi (`grantCareerSkill`). C'est UNE Compétence (LDB 10 l.70, l.745, l.891 ;
-  // LDB 11 l.204).
+  // LDB 11 l.206).
   const choixVoyageur = { [adresseDeCreation.especeTalent(4)]: { id: 'voyageur-aguerri' } };
   it('10 Augmentations allouées à une Compétence donnent 10, même si un Talent l\'ajoute aussi', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'halflings-basseronce', careerId: 'intendant', label: 'x', seed: 1,
