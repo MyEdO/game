@@ -1,9 +1,8 @@
 /**
  * LES TABLES DU JEU (#2889) — chaque table du jeu rassemblée depuis les modules qui en déclarent les
  * entrées (`TABLES` de chaque module), dans l'ordre d'évaluation des modules : c'est l'ordre de lecture
- * des tables où l'ordre compte (hooks de combat et modificateurs de touche à `order` égal, familles de
- * tables tirables). Le propriétaire de l'état la pose par `brancherLeJeu` ; le socle ne lit jamais ce
- * module.
+ * des tables où l'ordre compte (hooks de combat et modificateurs de touche à `order` égal).
+ * Le propriétaire de l'état la pose par `brancherLeJeu` ; le socle ne lit jamais ce module.
  *
  * Rassemblées au PREMIER APPEL de `tablesDuJeu()`, jamais au chargement : aucun code de premier niveau
  * ne lit une table, ce qui évite la zone morte des `const` en cycle. Ce qui est mémorisé est le
@@ -180,24 +179,23 @@ function assembler() {
     reglesDeSucces: disjointes('reglesDeSucces', seaVoyageFlow.reglesDeSucces),
     issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),
-    // Au premier qui déclare la table (`tableStepDef`) : l'ordre fait foi, une famille neuve va à la fin.
     famillesTirables: [
-      ...rencontresDeVoyage.famillesTirables,
-      ...travelFlow.famillesTirables,
-      ...journeeEnSelle.famillesTirables,
-      ...seaVoyageFlow.famillesTirables,
-      ...tavernFlow.famillesTirables,
-      ...corruptionFlow.famillesTirables,
-      ...combatFlow.famillesTirables,
-      ...critiqueDeNavire.famillesTirables,
-      ...riverVoyageFlow.famillesTirables,
-      ...maladiesALaPorte.famillesTirables,
-      ...sites.famillesTirables,
-      ...interludeFlow.famillesTirables,
       ...combatEffects.famillesTirables,
+      ...combatFlow.famillesTirables,
+      ...corruptionFlow.famillesTirables,
       ...creationEnCours.famillesTirables,
-      ...restFlow.famillesTirables,
+      ...critiqueDeNavire.famillesTirables,
+      ...interludeFlow.famillesTirables,
+      ...journeeEnSelle.famillesTirables,
+      ...maladiesALaPorte.famillesTirables,
       ...massBattleFlow.famillesTirables,
+      ...rencontresDeVoyage.famillesTirables,
+      ...restFlow.famillesTirables,
+      ...riverVoyageFlow.famillesTirables,
+      ...seaVoyageFlow.famillesTirables,
+      ...sites.famillesTirables,
+      ...tavernFlow.famillesTirables,
+      ...travelFlow.famillesTirables,
     ],
     crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...grappins.crochetsDeCombat]),
     modificateursDeTouche: uniques('modificateursDeTouche', hitModifiers.modificateursDeTouche),
