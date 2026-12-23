@@ -172,7 +172,7 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
   if (regle('combat-se-fatiguer', catalogue) && (c.effortRounds ?? 0) >= fatigueThreshold(c, catalogue)) {
     const step = monoStep({
       id: `fatigue-${c.id}`, kind: 'fatigue', icon: 'etat/extenue', label: t('step.effortSoutenu'),
-      actor: c, ligne: { test: { skill: { id: 'resistance' } } }, difficulty: 'intermediaire',
+      actor: c, ligne: { test: { skill: { id: 'resistance' }, contexte: 'etat' } }, difficulty: 'intermediaire',
       stake: combatStakeRef('combat-fatigue', undefined, catalogue),
     }, catalogue);
     pousseSi(steps, step);
@@ -473,7 +473,7 @@ export const TABLES = {
           if (c.effortRounds < fatigueThreshold(c, catalogue)) continue;
           // Porteur SURFACÉ au seuil : différé à la cascade influençable (MIROIR du collecteur).
           if (surfaceOf(get, c.id)) continue;
-          const cible = testValue(c, RESISTANCE, undefined, catalogue);
+          const cible = testValue(c, { ...RESISTANCE, contexte: 'etat' }, undefined, catalogue);
           const jet = rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
           sink({ sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, jet), reussi: jet.success }, c);
           for (const e of fatigueApply(c, jet.success, jet.sl, catalogue)) sink(e, c);

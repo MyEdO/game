@@ -207,6 +207,7 @@ import type * as couleurDesYeux from './schemas/defs/eyes';
 import type * as couleurDesCheveux from './schemas/defs/hairs';
 import type * as tableauDesOups from './schemas/defs/oups';
 import type * as tableDesTalentsAleatoires from './schemas/defs/talents-aleatoires';
+import type * as optionsDeCreationDef from './schemas/defs/options-de-creation';
 import * as carrieresSousCatalogue from './schemas/catalogue/carrieresAleatoires';
 import * as creationSousCatalogue from './schemas/catalogue/creation';
 import type * as tableDesCarrieresAleatoires from './schemas/defs/carrieres-aleatoires';
@@ -296,6 +297,7 @@ import godsJson from './gods.json';
 import pregensJson from './pregens.json';
 import oupsJson from './oups.json';
 import talentsAleatoiresJson from './talents-aleatoires.json';
+import optionsDeCreationJson from './options-de-creation.json';
 import carrieresAleatoiresJson from './carrieres-aleatoires.json';
 import especesAleatoiresJson from './especes-aleatoires.json';
 import mutationNatureJson from './mutation-nature.json';
@@ -1184,6 +1186,8 @@ export const pregens = datasetDe<typeof pregensDef>(pregensJson);
 export type PregenDef = EntreeDe<typeof pregensDef>;
 /** Tableau des Oups ! (LDB Maladresses) — app-owned éditable ; consommé par `oups.ts` (même référence). */
 export const oups = rangeesDe<typeof tableauDesOups>(oupsJson);
+/** Ce que la création offre en plus de ses étapes. DPG 19 l.95 ; HEPG 19 l.13 ; HEPG 20 l.5 */
+export const optionsDeCreation = datasetDe<typeof optionsDeCreationDef>(optionsDeCreationJson);
 /** Les documents du Tableau des Talents aléatoires (LDB 05 l.514-531), patron `mutationTables` : le dé est
  *  un champ de l'entrée-document — app-owned éditable au Codex (`setDataset`), même référence. */
 export const talentsAleatoires = datasetDe<typeof tableDesTalentsAleatoires>(talentsAleatoiresJson);

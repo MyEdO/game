@@ -75,7 +75,7 @@ type BandeOuverte = { doc: string; chemin: string; adresse: readonly (string | n
 const POSITIONS_OUVERTES = [
   'advancementCosts.json::[]', 'criticals.json::[].entries[]', 'jauges.json::[].paliers[]', 'jauges.json::[].paliers[].parAge[]', 'lieux-services.json::[].evenements[]',
   'miscast.json::[].entries[]',
-  'naval-progression.json::.entries[]', 'sea-cargo.json::.vente.prixDOffre[]', 'sea-events.json::.boardEvents.entries[]',
+  'naval-progression.json::.entries[]', 'options-de-creation.json::[].rangees[].age', 'sea-cargo.json::.vente.prixDOffre[]', 'sea-events.json::.boardEvents.entries[]',
   'sea-events.json::.fastVoyage.entries[]', 'sea-navigation.json::.orientation.changementDeCap.entries[]',
   'sea-navigation.json::.orientation.reperes[]', 'sea-navigation.json::.phares.voirLaLumiere[]',
   'sea-navigation.json::.poursuite.drDeltas[]', 'sea-navigation.json::.vitesseMax.table[]',

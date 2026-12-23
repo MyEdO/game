@@ -50,7 +50,7 @@ import {
   domaineDuChaosSchema,
   type EcartDeStatut,
   loseTurnWhatSchema,
-  ressourceDeDestinSchema,
+  reserveVarieeSchema,
   tablesDeCiblesSchema,
   type TirageDeCible,
   zoneShapeSchema,
@@ -98,7 +98,7 @@ import { findFallTable } from '../../data/schemas/catalogue/shipCriticals';
 import { effectTableDie, findEffectTableById, rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { deDeTirageDe } from '../../data/schemas/rangees';
 import { facesDuDe, fourchette } from '../../engine/tables';
-import { deElide, enTete, pluriel, t, type MsgKey } from '../../i18n';
+import { deElide, enTete, listeEt, pluriel, t, type MsgKey } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
@@ -336,7 +336,7 @@ function subjectNoun(s: CompareSubject, cat: Catalogue): string {
   if ('ecart' in s) return t('codex.sujet.ecart', { ecart: libelleDeLEcart(s.ecart), qui: who, autre: whoLabel(s.who === 'caster' ? 'target' : 'caster') });
   const FIELD: Record<typeof s.field, string> = {
     woundsCurrent: 'les PB', woundsMax: 'les PB maximum', size: 'la Taille', cranDeTaille: 'le cran de Taille', advantage: "l'Avantage", blessuresRecues: 'les Blessures reçues de la touche',
-    armureDuCorps: "l'Armure portée au corps", meilleureArme: 'les Dégâts de la meilleure arme', armesAPoudre: 'les armes à poudre portées', joursSansManger: 'les jours sans manger', age: "l'âge",
+    armureDuCorps: "l'Armure portée au corps", meilleureArme: 'les Dégâts de la meilleure arme', armesAPoudre: 'les armes à poudre portées', joursSansManger: 'les jours sans manger', age: "l'âge", destin: 'les Points de Destin',
   };
   return t('codex.sujet.champ', { champ: FIELD[s.field], qui: who });
 }
@@ -724,7 +724,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'corruption': return t('codex.op.corruption', { n: formuleSignee(o.amount, cat) });
     case 'sinMod': return t(o.amount >= 0 ? 'codex.op.peche.gagne' : 'codex.op.peche.perd', { n: Math.abs(o.amount) });
     case 'corruptionExposure': return o.easeSteps != null ? t('codex.op.abriDeLaCorruption', { n: o.easeSteps, s: pluriel(o.easeSteps) }) : t('codex.op.expositionALaCorruption');
-    case 'gainResource': return `${t(o.amount >= 0 ? 'codex.op.gainDeRessource.gagne' : 'codex.op.gainDeRessource.perd', { n: Math.abs(o.amount), res: libelleDeValeur(ressourceDeDestinSchema, o.resource) })}${o.temporary ? t('codex.op.gainDeRessource.temporaire') : ''}`;
+    case 'gainResource': return `${t(o.amount >= 0 ? 'codex.op.gainDeRessource.gagne' : 'codex.op.gainDeRessource.perd', { n: Math.abs(o.amount), res: libelleDeValeur(reserveVarieeSchema, o.resource) })}${o.temporary ? t('codex.op.gainDeRessource.temporaire') : ''}`;
     case 'gainAdvantage': return libelleDElan('gain', { n: humanizeFormula(o.amount, cat) }, cat);
     case 'topUpAdvantage': return libelleDElan('aLaHauteur', { n: o.amount === INDICE_TEMPLATE ? t('codex.f.indice') : humanizeFormula(o.amount, cat) }, cat);
     case 'castPenalty': return effetDeContrecoup(o, cat) + (o.sort ? t('codex.op.malusDIncantation.ouvert') : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
@@ -831,6 +831,10 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'multiplieLesBlessures': return o.envers.id === ARG_TEMPLATE
       ? t('codex.op.multiplieLesBlessures.cible', { n: o.facteur })
       : t('codex.op.multiplieLesBlessures', { n: o.facteur, groupe: refLabel('groups', o.envers, undefined, cat) });
+    case 'plafondDActivites': return t('codex.op.plafondDActivites', { n: o.n, s: pluriel(o.n) });
+    case 'remiseEnPx': return t('codex.op.remiseEnPx', {
+      pct: o.pct, achats: listeEt([...(o.sorts ? [t('codex.op.remiseEnPx.sorts')] : []), ...(o.talents ?? []).map((id) => refLabel('talents', { id }, undefined, cat))]),
+    });
     case 'avantageCompte': return t('codex.op.avantageCompte', { n: o.amount });
     case 'martyr': return t('codex.op.martyr');
     case 'noBreath': return t('codex.op.sansSouffle');

@@ -1723,6 +1723,41 @@ const CODEX_SPECS = {
       }, cat);
     }),
   },
+  optionsDeCreation: {
+    label: 'codex.fiche.optionsDeCreation', genre: 'codex.genre.optionsDeCreation', group: 'personnage',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('optionsDeCreation', cat).map((o) => {
+      const condition = (when: Parameters<typeof humanizeCondition>[0] | undefined) => (when ? humanizeCondition(when, ETATS_DU_CODEX, false, cat) : tr('codex.fiche.sinon'));
+      const { augmentations, acces } = o;
+      return depuisEnveloppe(o, {
+        sub: condition(o.when),
+        meta: facts(
+          fact(tr('codex.fiche.regleRequise'), o.gatedByRule ? refLabelAuCatalogue('reglesOptionnelles', o.gatedByRule, undefined, cat) : null),
+          fact(tr('codex.fiche.augmentationsParRangee'), augmentations ? tr('codex.fiche.augmentationsParRangee.v', augmentations) : null),
+          fact(tr('codex.fiche.priseEnJeu'), o.enJeu ? tr('codex.fiche.priseEnJeu.v') : null),
+        ),
+        sections: sections(
+          acces && {
+            title: tr('codex.fiche.jetDAcces'), layout: 'list',
+            rows: [
+              ...acces.chances.map((c): CodexRow => ({ t: 'kv', k: condition(c.when), v: tr('codex.fiche.pourcentage', { pct: c.pct }) })),
+              ...(acces.libreSous ? [{ t: 'kv', k: tr('codex.fiche.libreSous'), v: refLabelAuCatalogue('reglesOptionnelles', acces.libreSous, undefined, cat) } as CodexRow] : []),
+            ],
+          },
+          ...o.rangees.map((r): CodexSection => ({
+            title: r.label, layout: 'list',
+            rows: [
+              ...(r.age ? [{ t: 'kv', k: tr('codex.fiche.age'), v: join(fourchette(r.age.min, r.age.max), r.age.de ? formatDice(r.age.de) : null) } as CodexRow] : []),
+              ...opRows([...(r.ops ?? [])], undefined, cat),
+              ...(r.aLaCreation ?? []).flatMap((b, i): CodexRow[] => [{ t: 'sub', label: b.when || i ? condition(b.when) : tr('codex.fiche.aLaCreation') }, ...opRows([...b.ops], undefined, cat)]),
+              ...(r.reserves?.supplementairesAuPlus === undefined ? [] : [{ t: 'kv', k: tr('codex.fiche.pointsSupplementairesAuPlus'), v: String(r.reserves.supplementairesAuPlus) } as CodexRow]),
+              ...(r.reserves?.sansSupplementaire ? [{ t: 'sub', label: tr('codex.fiche.sansPointsSupplementaires') } as CodexRow, ...opRows([...r.reserves.sansSupplementaire], undefined, cat)] : []),
+              ...(r.reserves?.plafond === undefined ? [] : [{ t: 'kv', k: tr('codex.fiche.plafondDesReserves'), v: String(r.reserves.plafond) } as CodexRow]),
+            ],
+          })),
+        ),
+      }, cat);
+    }),
+  },
   skills: {
     label: 'codex.fiche.competences', genre: 'codex.genre.competences', group: 'competences',
     build: (bibliotheque, cat) => collectionDuCatalogue('skills', cat).map((s) => depuisEnveloppe(s, {
@@ -1739,6 +1774,7 @@ const CODEX_SPECS = {
         careerGrantSection(e.passive, undefined, cat),
         // `talentPassiveMods` répète les ops par niveau ; celle qui n'a aucun paramètre n'a rien à cumuler.
         passiveSection(e.passive, e.max !== 1 && e.passive?.some((o) => Object.keys(o).length > 1) ? tr('codex.describe.modificateursPassifsParNiveau') : undefined, cat),
+        ...(e.passiveParSpec ?? []).map((p) => passiveSection(p.passive, p.specs.map((s) => specLabel('talents', e.id, s, cat)).join(', '), cat)),
         effectsSection(e.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
         surincantationSection(e.surincantation?.groupes, ETATS_DU_CODEX, cat),
         ...reverseSections('talents', e.id, bibliotheque, cat),

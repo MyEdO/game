@@ -46,6 +46,7 @@ import { tileKey } from './monde/path';
 import { moveEnv } from './monde/combatGeometry';
 import { bus, EVT } from './bus';
 import { refuserGeste } from './refusVisible';
+import { avecLeContexteDEtat } from '../engine/flowCore';
 import { hasAutoClimb, hasClimbFullSpeed } from '../engine/traits/dispatch';
 import { planClimb } from './monde/climbMove';
 import { gesteDuPortail, poserLeGroupe, type GesteDuPortail } from './marcheDuGroupe';
@@ -326,7 +327,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     if (plan.kind === 'test') {
       const contexte = battle ? combatConditionCtx(mover, {}) : condCtx(get);
       const { flow, escalade } = plan;
-      openSkillTest(get, set, flow.test, contexte, flow.reussite, flow.echec, { ...(battle ? { actorId: mover.id } : {}), escalade });
+      openSkillTest(get, set, avecLeContexteDEtat(flow).test, contexte, flow.reussite, flow.echec, { ...(battle ? { actorId: mover.id } : {}), escalade });
     }
   },
   /** Chute VOLONTAIRE (LDB 15 l.82) : depuis `from` (case du sauteur) vers `to` (case cardinale plus

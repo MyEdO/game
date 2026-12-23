@@ -11,7 +11,7 @@ import { sourceSuspended, effetsAgissants } from './suspension';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Condition } from './flowCore';
 import type { MenaceId } from './menace';
-import { DIFFICULTY_LADDER } from './tests';
+import { contexteTenu, DIFFICULTY_LADDER } from './tests';
 import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, Difficulty, ItemInstance, TalentInstance, Weapon, WeaponLoadout } from './types';
 
 /** Le Test que juge la ligne « Tests » d'un Talent. LDB 10 l.19 ; CRB 021 l.105, l.612 */
@@ -135,7 +135,7 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
  *  LDB 10 l.19 ; CRB 021 l.105, l.366, l.514, l.612 */
 export function matchApplies(
   m: NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number], c: PorteurDUsages, t: Pick<TalentInstance, 'talentId' | 'spec'>,
-  q: SujetDeLaLigneTests, whenHolds: (cond: Condition) => boolean,
+  q: SujetDeLaLigneTests, whenHolds: (cond: Condition) => boolean, cat: Catalogue,
 ): boolean {
   if (m.manual) return false;
   if (m.apresLUsage && usagesDeSeancePris(c, { id: t.talentId, spec: t.spec }) === 0) return false;
@@ -148,7 +148,7 @@ export function matchApplies(
   if (m.characteristic && m.characteristic !== q.characteristic) return false;
   if (m.menace && m.menace !== q.menace) return false;
   if (m.menaceDeLInstance && (q.menace === undefined || t.spec !== q.menace)) return false;
-  if (m.contexte && m.contexte !== q.contexte) return false;
+  if (m.contexte && !contexteTenu(m.contexte, q, cat)) return false;
   return m.when ? whenHolds(m.when) : true;
 }
 
@@ -158,7 +158,7 @@ export function talentQuiDispense(
   c: PorteurDeTalents & PorteurDUsages, q: SujetDeLaLigneTests, difficulty: Difficulty, whenHolds: (cond: Condition) => boolean, cat: Catalogue,
 ): string | undefined {
   return effectiveTalents(c, cat).find((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => m.donne === 'dispense'
-    && (!m.jusqua || DIFFICULTY_LADDER.indexOf(difficulty) <= DIFFICULTY_LADDER.indexOf(m.jusqua)) && matchApplies(m, c, t, q, whenHolds)))?.talentId;
+    && (!m.jusqua || DIFFICULTY_LADDER.indexOf(difficulty) <= DIFFICULTY_LADDER.indexOf(m.jusqua)) && matchApplies(m, c, t, q, whenHolds, cat)))?.talentId;
 }
 
 /** Traits de créature que confèrent les Talents possédés de `c` (`TalentData.confereTrait`), la
@@ -171,17 +171,18 @@ export function traitsConferes(c: Combatant, cat: Catalogue = catalogueDuProcess
   });
 }
 
-/** Modificateurs PASSIFS continus des talents POSSÉDÉS (`TalentData.passive` : Coup puissant, Dur à cuire…)
+/** Modificateurs PASSIFS continus des talents POSSÉDÉS (`TalentData.passive` : Coup puissant, Dur à cuire… ; `passiveParSpec` de sa spécialisation)
  *  en `OpPassive[]`, émis kind `intrinseque` et RÉPÉTÉS par niveau (`t.times`).
  *  Lus par le collecteur `passiveMods` (trauma) EXACTEMENT comme `traitPassiveMods` pour les traits — le
  *  talent (instance = id seul) est résolu dans le catalogue. Disjoint des traits → zéro double-comptage. */
 export function talentPassiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = [];
   for (const t of effectiveTalents(c, cat)) {
-    const ops = entreeDe('talents', t.talentId, cat)?.passive;
+    const def = entreeDe('talents', t.talentId, cat);
+    const ops = [...(def?.passive ?? []), ...(def?.passiveParSpec ?? []).flatMap((p) => (t.spec !== undefined && p.specs.includes(t.spec) ? p.passive : []))];
     // `src` = LE talent émetteur : il NOMME la composante d'un détail de jet et ouvre sa fiche
     // (patron des traits/mutations) — jamais le repli de famille (`passivePartLine`).
-    if (ops) for (let i = 0; i < t.times; i++) for (const op of ops) out.push({ op, kind: 'intrinseque', src: { category: 'talents', id: t.talentId }, ...(t.spec ? { spec: t.spec } : {}) });
+    for (let i = 0; i < t.times; i++) for (const op of ops) out.push({ op, kind: 'intrinseque', src: { category: 'talents', id: t.talentId }, ...(t.spec ? { spec: t.spec } : {}) });
   }
   return out;
 }

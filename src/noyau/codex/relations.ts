@@ -257,7 +257,7 @@ const GENERIC_PLURAL: Record<string, string> = {
   especes: 'Races', especesCrb: 'Espèces', careers: 'Carrières', classes: 'Classes', skills: 'Compétences', talents: 'Talents',
   trappings: 'Équipements', siegeEngines: 'Engins de siège', qualities: 'Qualités', creatures: 'Créatures', traits: 'Traits',
   mutations: 'Mutations', spells: 'Sorts', domains: 'Domaines', gods: 'Cultes', maneuvers: 'Manœuvres',
-  weaponGroups: 'Groupes d’objet', artefacts: 'Genres d’artefact', characteristics: 'Caractéristiques', etats: 'États',
+  optionsDeCreation: 'Options de création', weaponGroups: 'Groupes d’objet', artefacts: 'Genres d’artefact', characteristics: 'Caractéristiques', etats: 'États',
 };
 const reverseTitle = (targetCat: string, refCat: string): { titre: string; note?: string } => {
   const titre = TITRES_INVERSES[targetCat]?.[refCat] ?? GENERIC_PLURAL[refCat] ?? refCat;

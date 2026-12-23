@@ -40,7 +40,7 @@ import {
 import type { Duration } from './duration';
 import { formatDice, type DiceSpec } from './dice';
 import { MINUTES_PER_DAY, dureeEnJours, minutesParSemaine } from './clock';
-import { evalCondition, flattenFlow, isEffectOp, spellOps, type Condition, type FlowTestNode } from './flowCore';
+import { avecLeContexteDEtat, evalCondition, flattenFlow, isEffectOp, spellOps, type Condition, type FlowTestNode } from './flowCore';
 import type { IssueDeTest } from './issueDeTest';
 import { localisationDeLaZone } from './localisations';
 import { buildActorView } from './actorView';
@@ -388,7 +388,10 @@ const TEST_RESISTANCE: TestIds = Object.freeze({ skill: { id: 'resistance' } });
 /** Ce que le nœud NOMME comme testé — la forme que le producteur DIT à la porte (`UpkeepDeferTest.test`),
  *  qui en tire la valeur (`testValue`). MSRC 16 l.90 : le ver de carie teste l'Endurance NUE,
  *  LDB 20 l.145/l.212 : Blessé et Toxine testent la Compétence Résistance. */
-export const idsDuNoeud = (node: FlowTestNode): TestIds => idsDuSujet(node.test);
+export function idsDuNoeud(node: FlowTestNode): TestIds {
+  const { contexte } = avecLeContexteDEtat(node).test;
+  return { ...idsDuSujet(node.test), ...(contexte ? { contexte } : {}) };
+}
 
 function idsDuSujet({ skill, characteristic }: SujetDuJet): TestIds {
   if (skill) return { skill, ...(characteristic ? { characteristic } : {}) };

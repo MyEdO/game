@@ -70,6 +70,7 @@ import {
   flowHasOpADe,
   flowHasTest,
   poserEnjeu,
+  avecLeContexteDEtat,
   EMPTY_FLOW,
   tiragesDuFlow,
 } from '../../engine/flowCore';
@@ -530,7 +531,7 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeSt
   for (const src of effectSourcesOf(c, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat)) {
     for (const eff of src.effects) {
       if (eff.trigger !== 'onRoundEnd' || eff.flow.kind !== 'test') continue;
-      const ft = eff.flow.test;
+      const ft = avecLeContexteDEtat(eff.flow).test;
       if (!resoudreFlowTest(ft, { cc, sujet: c, catalogue: cat }).joue) continue; // gate fermée (Brisé caché/Engagé ; pas en Frénésie) → pas d'étape
       if (eff.optional) {
         // « Vous pouvez… » : étape de CHOIX (applier générique `choixDeclenche`) — le Oui pousse le
@@ -699,7 +700,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // celui DÉCLARÉ par la donnée prime, sinon celui DÉRIVÉ de l'entité porteuse (#1262 V2 L6d).
   const { catalogue: cat } = ctx.get();
   const whenHolds = conditionsTenues(ctx.get());
-  const declare = withDerivedStake(node.test, ctx.opsCtx?.source, cat);
+  const declare = withDerivedStake(avecLeContexteDEtat(node).test, ctx.opsCtx?.source, cat);
   const c = ctx.target!;
   // Gates de l'op `test` reportées sur le nœud (sémantique IDENTIQUE) — évaluées AVANT de poser l'étape /
   // jeter : la cible est connue (combat). Gate non passée ⇒ no-op (ni étape ni branche, comme l'op
@@ -1021,7 +1022,7 @@ export function bandeTriggeredTest(
   }
   if (!surfaces.length) return undefined;
   const { catalogue: cat } = get();
-  const ft = withDerivedStake(node.test, opsCtx?.source, cat);
+  const ft = withDerivedStake(avecLeContexteDEtat(node).test, opsCtx?.source, cat);
   return simpleBatchTestStep(surfaces, ft, { onSuccess: node.reussite, onFail: node.echec }, EMPTY_FLOW, id, conditionsTenues(get()), { ...opsCtx, catalogue: cat });
 }
 

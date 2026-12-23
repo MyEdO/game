@@ -9351,5 +9351,47 @@
     ],
     "maison": "« Should a Gorger wish to employ their jaws in this way » (LSS 53 l.35) : la créature, toujours affamée, le veut à chaque Morsure.",
     "rendu": null
+  },
+  {
+    "id": "longue-barbe",
+    "type": "traits",
+    "label": "Longue Barbe",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 50,
+      "note": "DPG 19 l.101-103"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "longbeards",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "c3a51eb7ea726fe0"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "statusMod",
+        "amount": 1,
+        "groupes": [
+          "nain"
+        ],
+        "plancher": {
+          "tier": "or",
+          "standing": 1
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 10,
+        "contexte": "etat"
+      }
+    ]
   }
 ]

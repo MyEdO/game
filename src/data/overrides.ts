@@ -70,6 +70,7 @@ import {
   pregens,
   oups,
   talentsAleatoires,
+  optionsDeCreation,
   carrieresAleatoires,
   especesAleatoires,
   cargaisonsAleatoires,
@@ -249,7 +250,7 @@ const ARRAYS = {
   lieuxServices,
   // Actions de combat : le geste joué nomme son action (`EffectSource` `action`), fiche Codex de sa catégorie.
   actions: ACTIONS,
-  pregens, oups, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, races,
+  pregens, oups, talentsAleatoires, optionsDeCreation, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, races,
   // Axes de forces/faiblesses (#409) — mécanique MAISON, éditable au Codex comme tout catalogue.
   axes: allAxes,
   // Apparences d'objet (#2948) : catalogue d'art, édité au fichier.

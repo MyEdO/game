@@ -94,6 +94,7 @@ import {
   varierLaReserve,
   reporterLaHausseDesMaxima,
 } from '../engine/talentEffects';
+import { optionsContreUnDestin } from '../engine/optionsDeCreation';
 import { champDHistoriqueOuvert, recompenseDeLaSeance, regainDetermination } from '../engine/session';
 import {
   CASE_DU_CHAMP_D_HISTORIQUE,
@@ -167,7 +168,9 @@ import { depenserDesActivites } from './opsDIntermede';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { gainCorruption, ouvrirLaMutationDEntreeDeNiveau, type MutationDEntreeDeNiveau } from './corruptionFlow';
 import { touchActors } from './combatOrParty';
-import { nePeutPasDifferer, applyEffects } from './combatEffects';
+import { jouerFlowEntier, nePeutPasDifferer, applyEffects, runFlow } from './combatEffects';
+import { EMPTY_FLOW } from '../engine/flowCore';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
@@ -1059,10 +1062,26 @@ function reserveDeLaRecompense(h: Combatant, r: RecompenseDeSeance | null): { ch
   return recoitEnPropre(h) ? { champ: 'fate', n: r.destin } : null;
 }
 
+/** Demande à chaque héros de `ids`, qui vient de recevoir un Point de Destin en récompense, s'il le garde ou y renonce pour
+ *  une option de création (`optionsContreUnDestin`), une question par rangée offerte. DPG 19 l.105 */
+function proposerLesOptions(get: Get, set: Set, ids: readonly string[]): void {
+  for (const heroId of ids) {
+    const hero = garanti(membreParId(get(), heroId), heroId, 'héros récompensé');
+    const offres = optionsContreUnDestin(hero, get().catalogue).reduceRight<Flow>((sinon, { rangee }) => ({
+      kind: 'choix',
+      invite: t('eff.garderLeDestin', { option: dataLabel(rangee.label) }),
+      oui: sinon,
+      non: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, ops: [{ op: 'gainResource', resource: 'fate', amount: -1 }, ...(rangee.ops ?? [])] } },
+    }), EMPTY_FLOW);
+    jouerFlowEntier(runFlow(get, set, offres, t('eff.recompenseDeDestin'), { heroId }));
+  }
+}
+
 /** Donne à chaque héros `ids` la récompense `recompense` lue sur lui : des PX par `crediterLesPx`, un Point de Destin à qui
  *  reçoit en propre (`recoitEnPropre`), ou des Points de Détermination regagnés ; une ligne au journal par héros, sous
- *  `source`. LDB 05 l.793-841 ; LDB 17 l.41, l.81 ; CRB 017 l.23-25, l.70 ; LDB 75 l.11 ; CRB 101 l.17 */
+ *  `source` ; qui reçoit un Point de Destin peut y renoncer pour une option (`proposerLesOptions`). LDB 05 l.793-841 ; LDB 17 l.41, l.81 ; CRB 017 l.23-25, l.70 ; LDB 75 l.11 ; CRB 101 l.17 */
 function recompenser(get: Get, set: Set, ids: readonly string[], recompense: (h: Combatant) => RecompenseDeSeance | null, source: SourceDuFait): void {
+  const destines: string[] = [];
   const lignes = crediterLesPx(get, set, ids, (h) => pxDeLaRecompense(h, recompense(h)), source);
   set((s) => ecrireActeur(s, [...ids], (h) => {
     const gain = reserveDeLaRecompense(h, recompense(h));
@@ -1070,9 +1089,11 @@ function recompenser(get: Get, set: Set, ids: readonly string[], recompense: (h:
     const clone: Combatant = structuredClone(h);
     const fait = varierLaReserve(clone, gain.champ, gain.n);
     if (fait) lignes.push(entreeDeFait(clone, fait, source));
+    if (fait && gain.champ === 'fate') destines.push(h.id);
     return clone;
   }));
   for (const l of lignes) get().ecrireAuJournal(l);
+  proposerLesOptions(get, set, destines);
 }
 
 /** Consigne l'objectif atteint `o`, s'il est l'étape d'une Ambition que son porteur n'a pas franchie

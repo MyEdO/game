@@ -47,6 +47,7 @@ import {
   type ActorView,
   flowLitLaCondition,
   evalCondition,
+  avecLeContexteDEtat,
 } from '../engine/flowCore';
 import { argumentDeLObjet } from '../engine/argumentDeLObjet';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -434,7 +435,7 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
  *  (`routeTriggeredTest(get, set, t, actor, …)`). */
 function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx: OpsCtx, get?: Get, set?: SetFn): EntreeDuJournal[] {
   if (flow.kind !== 'test') throw new Error('resolveInlineFlowTest: nœud non-`test` (un test enfoui exige un routeur cadence-aware).');
-  const ft = flow.test;
+  const ft = avecLeContexteDEtat(flow).test;
   // GATE (op-level groupes + Condition générique `gate`) + difficulté DYNAMIQUE (`difficultyBy`) :
   // SOURCE UNIQUE partagée avec la voie cascade (`resolveFlowTest`). Le `ConditionCtx` est construit de la
   // géométrie d'arène déjà injectée dans `ctx` par le dispatcher (Brisé : caché/Engagé/proximité). Gate

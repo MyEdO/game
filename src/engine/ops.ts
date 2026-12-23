@@ -23,7 +23,7 @@ import { RNG, RNG_FERME, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { bonus, caracDeProfil, effectiveChar, effectiveArmourAt } from './characteristics';
 import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
-import { DIFFICULTY_LADDER } from './tests';
+import { contexteTenu, DIFFICULTY_LADDER } from './tests';
 import { hasTrait } from './traits/dispatch';
 import {
   type PoseDEtat,
@@ -734,12 +734,12 @@ export function incomingAttackLines(
 /** Les lignes de l'op passive `incomingTestMod` de `cible` que reçoit un Test au `sujet` opposé à elle, sous
  *  l'environnement `milieu` de la Scène. ADE II 04 l.498, l.501, l.504 */
 export function incomingTestLines(
-  cible: Combatant, sujet: SujetDuJet & Pick<EtatTestCtx, 'contexte'>, milieu: EnvironnementDeScene | undefined, cat: Catalogue = catalogueDuProcessus(),
+  cible: Combatant, sujet: SujetDuJet & Pick<EtatTestCtx, 'contexte' | 'psych'>, milieu: EnvironnementDeScene | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): ModLine[] {
   return passiveMods(cible, cat).flatMap((m) => {
     const { op } = m;
     if (op.op !== 'incomingTestMod' || !op.skills.some((s) => sujet.skill && refCouvre(s, sujet.skill))) return [];
-    if (op.contexte && op.contexte !== sujet.contexte) return [];
+    if (op.contexte && !contexteTenu(op.contexte, sujet, cat)) return [];
     if (op.environments && !(milieu && op.environments.includes(milieu))) return [];
     return [{ ...passivePartLine(m, op.amount, cat), famille: 'circonstance' as const }];
   });
@@ -2742,7 +2742,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // EDOC 13 l.276 ; durée du ctx par défaut : l'ActiveEffect porteur la détache à l'expiration ;
         // permanente (`duration:'permanent'` ou ctx sans durée) : aucun porteur.
         const dur = o.duration === 'permanent' ? { scale: 'permanent' as const } : durationFromCtx(ctx);
-        const m = attacherLaMutation(target, rollMutation(o.table.id, rng, undefined, cat), rng, sortie, cat, undefined,
+        const m = attacherLaMutation(target, { ...rollMutation(o.table.id, rng, undefined, cat), ...(o.horsCompte && { horsCompte: o.horsCompte }) }, rng, sortie, cat, undefined,
           dur.scale === 'permanent' ? undefined : dureeDuFait(dur).duree);
         if (dur.scale !== 'permanent') {
           target.activeEffects = target.activeEffects ?? [];

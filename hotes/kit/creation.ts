@@ -15,7 +15,8 @@ const GAINS = ['px', 'fortune', 'dotations', 'bonusDeCarriere'];
 
 /** La création : la race (le d100 et ce qu'il vaut gardé, la table des races à leur plage et les lignées de la choisie
  *  côte à côte ; la race au détail), sa variante, la carrière (le d100 et ses tirées, la classe et ses carrières côte à
- *  côte, ce qui ouvre le choix ; la carrière au détail), les Caractéristiques (la méthode, le tirage ou ce qu'il reste
+ *  côte, ce qui ouvre le choix ; la carrière au détail), les options de création (leur accès au dé, leur rangée, les
+ *  Carrières des rangées vécues et leurs Augmentations ; l'option au détail), les Caractéristiques (la méthode, le tirage ou ce qu'il reste
  *  des Points, les Augmentations de carrière, l'importance d'un PNJ, Destin et Résilience ; le profil au détail), le signe astral, les
  *  Compétences, les Talents, les possessions, l'identité, la présentation. LDB 04 l.87-101 ; LDB 05 l.204-212, l.337-341 */
 export const CREATION: Parcours<PageDeCreation> = {
@@ -47,6 +48,15 @@ export const CREATION: Parcours<PageDeCreation> = {
         'rangee-4': { zone: CORPS, ids: ['restrictions', 'cotiers'], piece: 'bascules', filet: true },
       },
       detail: { ruban: 'Carrière', ids: ['carriereChoisie'], piece: 'entite' },
+    },
+    options: {
+      choix: {
+        'rangee-1': { zone: CORPS, ids: ['acces/', 'tirageVecu/'], piece: 'bascules', rubrique: 'Au dé' },
+        'rangee-2': { zone: CORPS, ids: ['option/', 'utilisation/'], piece: 'options', rubrique: 'Au choix', classe: 'deux' },
+        'rangee-3': { zone: CORPS, ids: ['carriereVecue/'], piece: 'liste', rubrique: 'Carrières vécues' },
+        'rangee-4': { zone: CORPS, ids: ['vecue/', 'specialiteVecue/'], piece: 'repartition', rubrique: 'Augmentations vécues', filet: true },
+      },
+      detail: { ruban: 'Options', ids: ['optionEnVue/'], piece: 'entite' },
     },
     chars: {
       choix: {
@@ -103,7 +113,7 @@ export const CREATION: Parcours<PageDeCreation> = {
       choix: {
         'rangee-1': { zone: CORPS, ids: ['sexe', 'nom', 'nom-d-emprunt', 'nomDuHeros'], piece: 'nom', rubrique: 'Nom', note: 'tiré ou écrit' },
         'rangee-3': { zone: CORPS, ids: ['physique', 'age', 'taille', 'yeux', 'cheveux'], piece: 'physique', rubrique: 'Physique', note: 'un seul tirage', filet: true },
-        'rangee-4': { zone: CORPS, ids: ['choixYeux', 'choixSecondeCouleur'], piece: 'liste' },
+        'rangee-4': { zone: CORPS, ids: ['reglerLAge', 'choixYeux', 'choixSecondeCouleur'], piece: 'liste' },
       },
       detail: { ruban: 'Identité', ids: ['age', 'taille', 'yeux', 'cheveux', 'motivation', 'ambition/'], piece: 'identite' },
     },

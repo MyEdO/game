@@ -27,6 +27,7 @@ import {
 } from '../data/schemas/catalogue/porteurs';
 import { findTableEntryIndex, tableOuverte } from './tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import { prixRemise } from './talentEffects';
 import type { RaisonDuRefus } from './journal';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
@@ -98,7 +99,7 @@ export function prixDeLAugmentation(hero: Pick<Combatant, 'progression'>, kind: 
 /** Coût en PX de la prochaine prise du Talent (`talentId`, `spec`) par `hero` (`talentAcquisitions`). LDB 07 l.105,
  *  l.156 ; CRB 045 l.60 */
 export function coutDuTalent(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return prixDuTalent(hero, talentAcquisitions(hero, talentId, spec, cat));
+  return prixRemise(hero, prixDuTalent(hero, talentAcquisitions(hero, talentId, spec, cat)), (o) => !!o.talents?.some((id) => id === talentId), cat);
 }
 
 /** Le prix en PX d'une prise de Talent quand `prises` sont déjà faites, au modèle de `hero`. LDB 07 l.105 ; CRB 045 l.60 */

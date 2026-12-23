@@ -155,6 +155,8 @@ function libelleDuGeste(r: Rubrique<'geste'>): string {
       return gain ? t('crea.vue.etSonGain', { nom, gain }) : nom;
     }
     case 'variante': return t('crea.vue.secondLancer', { carriere: d.carriere.nom });
+    case 'acces': return t('crea.vue.tirerLOption', { option: d.option, die: formatDice(d.de), seuil: d.seuil });
+    case 'carriereVecue': return t('crea.vue.tirerLaCarriereVecue', { rangee: d.rangee, die: formatDice(d.de), n: d.n, s: pluriel(d.n) });
     case 'talents': return t('crea.vue.tirerTalents', { n: d.n, die: listeEt([...new Set(d.des.map(formatDice))]) });
     case 'relanceDeTalent': return t('crea.vue.relancerTalent', { nom: d.talent.nom });
     case 'nom': return d.race ? t('crea.vue.tirerNomDeRace', { race: d.race.toLocaleLowerCase('fr') }) : t('crea.vue.tirerNom');
@@ -222,6 +224,7 @@ const LIBELLE_DU_CHOIX: Readonly<Record<string, MsgKey>> = {
   talentDeCarriere: 'crea.vue.talentDeCarriere',
   sexe: 'crea.vue.sexe',
   choixYeux: 'crea.vue.choisirYeux',
+  reglerLAge: 'crea.vue.reglerLAge',
   choixSecondeCouleur: 'crea.vue.secondeCouleurDesYeux',
 };
 
@@ -242,6 +245,8 @@ function libelleDuChoixDeCreation(r: Rubrique<'choix'>, cat: Catalogue): string 
     case 'sorts': return t('crea.vue.sortsMineurs', { n: s.quota });
     case 'dotationsDuNiveauSuivant': return t('crea.vue.dotationsDuNiveauSuivant', { n: s.quota });
     case 'branche': return t('crea.vue.auChoix');
+    case 'option': return s.nom;
+    case 'carriereVecue': return t('crea.vue.carriereVecue', { rangee: s.rangee, n: s.n, s: pluriel(s.n) });
   }
 }
 
@@ -490,6 +495,16 @@ function pageDeLaCarriere(id: string, v: ValeurDe<'carriere'>, desc: string | nu
 const pageDeLaVariante = (id: string, v: ValeurDe<'variante'>, desc: string | null): Entite =>
   entite(id, v.nom, [ligne('sous', t('crea.vue.traitFacultatif', { espece: v.espece })), ...paragraphes(desc)]);
 
+/** La page de l'option de création `v` : ses rangées et leur âge, la choisie à sa note, sa mutation, sa description `desc`.
+ *  HEPG 19 l.13-27 ; HEPG 20 l.19-26 */
+const pageDeLOption = (id: string, v: ValeurDe<'option'>, desc: string | null): Entite =>
+  entite(id, v.nom, [
+    ...(v.rangees.some((x) => x.choisie) ? [ligne('sous', v.rangees.filter((x) => x.choisie).map((x) => x.nom).join(t('crea.vue.separateur')))] : []),
+    ...v.rangees.flatMap((x, k) => (x.age ? [puce(`rangee/${k}`, x.nom, t('codex.fiche.ans', { v: fourchette(x.age.min, x.age.max) }))] : [])),
+    ...(v.mutation ? [puce('mutation', t('crea.vue.mutation'), v.mutation)] : []),
+    ...paragraphes(desc),
+  ]);
+
 /** La page du bagage `objets` sous le catalogue `cat`, nommée `libelle` : chaque objet en puce, son nombre à sa valeur,
  *  son aperçu ; sa page, son nom et son icône. */
 const pageDuBagage = (libelle: string, objets: ValeurDe<'bagage'>['objets'], cat: Catalogue): Entite => entite('bagage', libelle, objets.map((o, k) => ({
@@ -517,6 +532,7 @@ function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[], cat: Catalogue
       case 'mouvement': return [t('ecran.statbloc.m'), String(v.n), t('ecran.jauge.mouvement')];
       case 'blessures': return [t('ecran.statbloc.b'), v.n === null ? null : String(v.n), t('ecran.jauge.blessures')];
       case 'entite': case 'signe': case 'espece': case 'carriere': case 'variante': return [v.nom, null, null];
+      case 'option': return [v.nom, v.jet && t('crea.vue.jetEtSeuil', { jet: v.jet.n, seuil: v.jet.seuil }), null];
       case 'astre': return [v.astre, v.signe, null];
       case 'talent': return [v.nom, v.etat && t(`crea.vue.${v.etat}`), null];
       case 'nom': return [v.nom, null, null];
@@ -533,6 +549,7 @@ function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[], cat: Catalogue
     : v.genre === 'espece' ? pageDeLEspece(r.id, v, r.desc, cat)
     : v.genre === 'carriere' ? pageDeLaCarriere(r.id, v, r.desc, cat)
     : v.genre === 'variante' ? pageDeLaVariante(r.id, v, r.desc)
+    : v.genre === 'option' ? pageDeLOption(r.id, v, r.desc)
     : jet ? entite(r.id, libelle, [puce('de', formatDice(jet.de), jet.n.join(t('crea.vue.separateur')))])
     : v.genre === 'talent' ? pageDuTalent(r.id, v.talent, v.jet)
     : v.genre === 'dotations' ? entite(r.id, libelle, v.objets.map((o, k) => ({ ...puce(`objet/${k}`, o.libelle, null), apercu: apercuDuRenvoyable(o, cat), page: entite(`objet/${k}`, o.libelle, [{ type: 'icone', id: 'icone', icone: o.icone }]) })))

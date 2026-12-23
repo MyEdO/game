@@ -320,7 +320,7 @@ export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, journee: Journ
     applyRecoveryDay(c, null, lignes, cat, { journeeDeRepos: journeeDeRepos(c, journee, cat) });
     if (sans) lignes.push(sans);
   }
-  if (c.nightmares) jet({ kind: 'cauchemar', label: t('step.cauchemars'), test: TEST_DES_CAUCHEMARS, difficulty: 'facile' });
+  if (c.nightmares) jet({ kind: 'cauchemar', label: t('step.cauchemars'), test: { ...TEST_DES_CAUCHEMARS, contexte: 'etat' }, difficulty: 'facile' });
   return lignes;
 }
 
@@ -360,7 +360,7 @@ export function restRecovery(
     applyRecoveryDay(c, roll, sortie, cat, { journeeDeRepos: repos });
     if (c.nightmares) {
       const out: { base: number; result: import('./tests').TestResult }[] = [];
-      sortie.push(...nightmareCheck(c, testValue(c, TEST_DES_CAUCHEMARS, undefined, cat), rng, out, cat)); // LDB 21 l.95
+      sortie.push(...nightmareCheck(c, testValue(c, { ...TEST_DES_CAUCHEMARS, contexte: 'etat' }, undefined, cat), rng, out, cat)); // LDB 21 l.95
       for (const o of out) bilan?.jets.push({ kind: 'cauchemar', base: o.base, target: o.result.target, roll: o.result.roll, sl: o.result.sl, success: o.result.success });
     }
     sejour.push(...sortie.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat'
