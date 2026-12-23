@@ -1,0 +1,21 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "tas-de-charbon"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "charbon",
+      "palette": "corps",
+      "matiere": "prop--ombre"
+    }
+  ],
+  "glb": {
+    "sha256": "7e751b36287d9f00d0c6aa31ece3ba87757f67ce2985baf662ceeb04819bb144",
+    "octets": 61252
+  }
+}
