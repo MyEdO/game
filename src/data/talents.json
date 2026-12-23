@@ -377,7 +377,22 @@
           "page": 120,
           "note": "CRB 021 l.302"
         },
-        "combat": {}
+        "combat": {
+          "defautsIgnores": [
+            {
+              "defaut": {
+                "id": "dangereuse"
+              },
+              "groupes": [
+                "poudre-noire",
+                "ingenierie",
+                "poudre-noire-et-ingenierie",
+                "explosifs"
+              ]
+            }
+          ]
+        },
+        "max": 1
       }
     ]
   },
@@ -1387,8 +1402,51 @@
       "page": 134
     },
     "combat": {
-      "chargeDamageBonus": true
-    }
+      "degatsEnPlus": [
+        {
+          "canal": "melee",
+          "quand": "charge",
+          "degats": 1
+        }
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "berserk-charge",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "886385f829770097"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 115,
+          "note": "CRB 021 l.71"
+        },
+        "test": null,
+        "combat": {
+          "degatsEnPlus": [
+            {
+              "canal": "melee",
+              "quand": "charge",
+              "degats": 2
+            }
+          ]
+        },
+        "max": 1
+      }
+    ]
   },
   {
     "id": "chat-de-gouttiere",
@@ -1640,9 +1698,12 @@
         },
         "test": null,
         "combat": {
-          "premierGainReduit": [
-            "brise"
-          ]
+          "gainReduit": {
+            "etats": [
+              "brise"
+            ],
+            "premier": true
+          }
         },
         "max": 1
       }
@@ -1673,8 +1734,47 @@
       "page": 134
     },
     "combat": {
-      "brawlDamageBonus": true
-    }
+      "degatsEnPlus": [
+        {
+          "canal": "melee",
+          "groupe": {
+            "id": "bagarre"
+          },
+          "degats": 1
+        }
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "dirty-fighting",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "fb7d2cb76866f3d8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 118,
+          "note": "CRB 021 l.191"
+        },
+        "test": null,
+        "combat": {
+          "armeLeModeDeTouche": "coupBas"
+        },
+        "max": 1
+      }
+    ]
   },
   {
     "id": "combat-instinctif",
@@ -1786,7 +1886,14 @@
           "book": "core-rulebook-5e",
           "page": 121,
           "note": "CRB 021 l.336"
-        }
+        },
+        "test": null,
+        "combat": {
+          "reglesIgnorees": [
+            "allonge-longueur-d-arme"
+          ]
+        },
+        "max": 1
       }
     ]
   },
@@ -2286,8 +2393,53 @@
       "page": 135
     },
     "combat": {
-      "meleeDamageBonus": true
-    }
+      "degatsEnPlus": [
+        {
+          "canal": "melee",
+          "degats": 1
+        }
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "strike-mighty-blow",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "46e4305910a346d8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.632"
+        },
+        "combat": {
+          "degatsEnPlus": [
+            {
+              "canal": "melee",
+              "degats": 1
+            },
+            {
+              "canal": "melee",
+              "quand": "avantage",
+              "degats": 1
+            }
+          ]
+        },
+        "max": 1
+      }
+    ]
   },
   {
     "id": "criminel",
@@ -2591,7 +2743,13 @@
       "page": 136
     },
     "combat": {
-      "chargeDamageBonus": true
+      "degatsEnPlus": [
+        {
+          "canal": "melee",
+          "quand": "charge",
+          "degats": 1
+        }
+      ]
     },
     "variants": [
       {
@@ -3311,7 +3469,41 @@
     },
     "combat": {
       "bleedIgnore": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "implacable",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8490ffee68d5d47b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 121,
+          "note": "CRB 021 l.332"
+        },
+        "combat": {
+          "gainReduit": {
+            "etats": [
+              "hemorragique"
+            ]
+          }
+        },
+        "max": 1
+      }
+    ]
   },
   {
     "id": "empreint-d-aqshy",
@@ -4060,7 +4252,40 @@
       "ignoreCalledShotHead": [
         "assommante"
       ]
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "strike-to-stun",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "eac04f14ef5747bd"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.640"
+        },
+        "test": null,
+        "combat": {
+          "qualitesDesImprovisees": [
+            "assommante"
+          ]
+        },
+        "max": 1
+      }
+    ]
   },
   {
     "id": "frappe-blessante",
@@ -4168,7 +4393,41 @@
     "source": {
       "book": "livre-de-base",
       "page": 138
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "careful-strike",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0501ad10146df255"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 116,
+          "note": "CRB 021 l.101"
+        },
+        "combat": {
+          "localisationVisee": {
+            "canal": "melee",
+            "dr": -1,
+            "sansPenaliteSi": "avantage"
+          }
+        },
+        "max": 1
+      }
+    ]
   },
   {
     "id": "frappe-reactive",
@@ -5621,9 +5880,12 @@
         "max": 1,
         "test": null,
         "combat": {
-          "premierGainReduit": [
-            "sonne"
-          ]
+          "gainReduit": {
+            "etats": [
+              "sonne"
+            ],
+            "premier": true
+          }
         },
         "effects": []
       }
@@ -7284,7 +7546,38 @@
     "source": {
       "book": "livre-de-base",
       "page": 143
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "step-aside",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c78855b699d94db7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 126,
+          "note": "CRB 021 l.616"
+        },
+        "test": null,
+        "combat": {
+          "esquiveDegage": true
+        },
+        "max": 1
+      }
+    ]
   },
   {
     "id": "pecheur",
@@ -7444,9 +7737,12 @@
         "max": 1,
         "test": null,
         "combat": {
-          "premierGainReduit": [
-            "extenue"
-          ]
+          "gainReduit": {
+            "etats": [
+              "extenue"
+            ],
+            "premier": true
+          }
         }
       }
     ]
@@ -9697,7 +9993,48 @@
     "source": {
       "book": "livre-de-base",
       "page": 146
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "catfall",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "1c3ec2b5d8da3326"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 116,
+          "note": "CRB 021 l.109"
+        },
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "athletisme"
+              },
+              "contexte": "chute",
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {
+          "chuteToujoursDeliberee": true
+        },
+        "max": 1
+      }
+    ]
   },
   {
     "id": "sprinter",
@@ -9954,7 +10291,39 @@
       "reglesIgnorees": [
         "taille-cible-au-tir"
       ]
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sharpshooter",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2fc1a0b4aaad9007"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.588"
+        },
+        "combat": {
+          "reglesIgnorees": [
+            "cible-sous-couverture"
+          ]
+        },
+        "max": 1
+      }
+    ]
   },
   {
     "id": "tireur-de-precision",
@@ -10088,8 +10457,44 @@
       "page": 146
     },
     "combat": {
-      "ignoreCalledShotRanged": true
-    }
+      "localisationVisee": {
+        "canal": "distance"
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "deadeye-shot",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "50e4c999fc35c8a4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 117,
+          "note": "CRB 021 l.175"
+        },
+        "combat": {
+          "localisationVisee": {
+            "canal": "distance",
+            "dr": -1,
+            "sansPenaliteSi": "visee"
+          }
+        },
+        "max": 1
+      }
+    ]
   },
   {
     "id": "tir-precis",
@@ -10119,8 +10524,53 @@
       "page": 146
     },
     "combat": {
-      "rangedDamageBonus": true
-    }
+      "degatsEnPlus": [
+        {
+          "canal": "distance",
+          "degats": 1
+        }
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "accurate-shot",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f9ee18db494a5b0e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 114,
+          "note": "CRB 021 l.9"
+        },
+        "combat": {
+          "degatsEnPlus": [
+            {
+              "canal": "distance",
+              "degats": 1
+            },
+            {
+              "canal": "distance",
+              "quand": "visee",
+              "degats": 1
+            }
+          ]
+        },
+        "max": 1
+      }
+    ]
   },
   {
     "id": "tir-rapide",
@@ -10192,7 +10642,59 @@
     },
     "combat": {
       "rangedAPIgnore": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sure-shot",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0b239e9f589f1c88"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.676"
+        },
+        "combat": {
+          "degatsEnPlus": [
+            {
+              "canal": "distance",
+              "degats": 1
+            }
+          ],
+          "defautsIgnores": [
+            {
+              "defaut": {
+                "id": "partielle"
+              },
+              "canal": "distance"
+            },
+            {
+              "defaut": {
+                "id": "points-faibles"
+              },
+              "canal": "distance",
+              "avecAtout": {
+                "id": "empaleuse"
+              }
+            }
+          ]
+        },
+        "max": 1
+      }
+    ]
   },
   {
     "id": "tour-des-souvenirs",

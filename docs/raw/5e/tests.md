@@ -643,6 +643,7 @@ Chaque Talent du chapitre 021 dont le texte donne l'Advantage à un Test, avec s
 | *Break and Enter* | « Additionally, you have Advantage on Pick Lock Tests, or Strength Tests made to force open doors or windows. » | `CRB 021 l.89` |
 | *Briber* | « You have Advantage on any Bribery Test you make. » | `CRB 021 l.93` |
 | *Carouser* | « You gain Advantage on any Consume Alcohol Test you make, as well as any Endurance Test you make to resist the effects of poison. » | `CRB 021 l.105` |
+| *Catfall* | « You also gain Advantage on Athletics Tests made while falling. » | `CRB 021 l.109` |
 | *Cat-tongued* | « You gain Advantage on any Charm Test you make to lie convincingly. » | `CRB 021 l.113` |
 | *Commanding Presence* | « In addition, you gain Advantage on Leadership Tests. » | `CRB 021 l.145` |
 | *Contortionist* | « You gain Advantage on any Athletics Test made to escape from bonds. » | `CRB 021 l.153` |
