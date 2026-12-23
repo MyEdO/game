@@ -100,7 +100,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|battue|demangeaison-attenuee|distrait|gros-bras|poudre-de-veine',
+  'accuse-de-sorcellerie|battue|demangeaison-attenuee|distrait|endolori|gros-bras|poudre-de-veine',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
@@ -361,6 +361,8 @@ const NOMMES = [
   'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative',
   'attaque|defense',
   'available|immediate',
+  // `releve.garnison.qualite` d'un lieu (#7493). LSS 15 l.140-144
+  'a|b|c',
   // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).
   'avantage|desavantage',
   // `objetPerdu.tirage` (#5277) : l'objet perdu d'une rangée d'événement.
@@ -403,7 +405,7 @@ const NOMMES = [
   'weaponGroupsMelee|weaponGroupsRanged|winds|arcaneDomains|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|groupesDAppartenance|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|potions|remedes|poisons|lieuxDeLaCarte',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger|age',
   'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed',
-  'soi|victime|engages|empoigne',
+  'soi|victime|engages|empoigne|invocation',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
   // Payloads d'`OP_DEFS` : `armourBypassCategorieSchema`, `loseTurnWhatSchema`, `zoneShapeSchema`

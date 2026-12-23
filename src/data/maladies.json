@@ -1391,7 +1391,20 @@
     "id": "fievre-cerebrale-pourpre",
     "type": "maladies",
     "label": "Fièvre Cérébrale Pourpre",
-    "desc": "La fièvre cérébrale pourpre est une maladie redoutée. La tête gonfle jusqu'à atteindre une taille impressionnante et s'accompagne de fièvres et de délires. Le visage prend une couleur prune effrayante, les yeux sortent de leurs orbites et la langue gonfle jusqu'à ce que la bouche ne puisse plus la contenir. La mort survient généralement au bout d'une semaine.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-fievre-cerebrale-pourpre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2096d6218026e3f0"
+        }
+      ]
+    },
     "contractDifficulty": "accessible",
     "incubation": {
       "dice": {
@@ -1439,7 +1452,20 @@
     "id": "verole-cerebrale-a-taches-vertes",
     "type": "maladies",
     "label": "Vérole cérébrale à taches vertes",
-    "desc": "Cette terrible maladie transforme ceux qui en souffrent en fous délirants, cherchant à mordre, griffer et démembrer quiconque croise leur chemin. La maladie elle-même se diffuse en infligeant une blessure, ce qui fait qu'à mesure que la violence se déchaîne en conséquence de la maladie, un nombre croissant de personnes y succombent.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "verole-cerebrale-a-taches-vertes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "76149374f8407b07"
+        }
+      ]
+    },
     "contractDifficulty": "facile",
     "incubation": {
       "dice": {
@@ -1484,7 +1510,20 @@
     "id": "pneumonie",
     "type": "maladies",
     "label": "Pneumonie",
-    "desc": "Cette accumulation de liquide dans les poumons causée par d'autres maladies, provoque une inflammation, de la fièvre et parfois même la mort. La pneumonie est connue sous le nom familier de « hochet de Morr », à cause du bruit émis lorsque la personne infectée tente de respirer profondément.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pneumonie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5212c2115feb30a4"
+        }
+      ]
+    },
     "contractDifficulty": "intermediaire",
     "incubation": {
       "dice": {
@@ -1567,7 +1606,20 @@
     "id": "rhume-commun",
     "type": "maladies",
     "label": "Rhume commun",
-    "desc": "Saisonnier, comme l'embrasement coloré des feuilles en automne, le rhume est néanmoins un fléau constant du Vieux Monde. Ce qui commence par une faible toux et quelques éternuements peut se transformer en quelque chose de plus grave en quelques jours, si l'on n'y prend garde. Toutes les personnes âgées de l'Empire possèdent leurs propres remèdes maison et protections contre la maladie, ainsi que des souvenirs d'une aggravation de cette affection ayant poussé des amis et des proches dans l'étreinte de Morr.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rhume-commun",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6aa73d4d64b6e614"
+        }
+      ]
+    },
     "contractDifficulty": "intermediaire",
     "incubation": {
       "dice": {
@@ -2257,5 +2309,129 @@
         "id": "a-sang-froid"
       }
     }
+  },
+  {
+    "id": "fievre-du-ventre-noir",
+    "type": "maladies",
+    "label": "Fièvre du ventre noir",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "61",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "blackbelly-fever",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "9b42cccede445e3d"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 91,
+      "note": "LSS 61 l.95-103"
+    },
+    "contractDifficulty": "intermediaire",
+    "incubation": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "days"
+    },
+    "duration": {
+      "dice": {
+        "n": 2,
+        "sides": 10
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "toxine",
+        "severity": "grave"
+      },
+      {
+        "symptomId": "persistant",
+        "difficulty": "intermediaire"
+      },
+      {
+        "symptomId": "fievre"
+      },
+      {
+        "symptomId": "malaise"
+      },
+      {
+        "symptomId": "nausee"
+      }
+    ],
+    "contaminatesWaterBarrel": true,
+    "maison": "Les −3 DR pour l’identifier ou la soigner (LSS 61 l.101) : aucun Test de Guérison ne la soigne, elle ne déclare pas de Traitement ; les miracles et les sorts la guérissent sans malus, comme le dit le livre."
+  },
+  {
+    "id": "poumon-ecumant",
+    "type": "maladies",
+    "label": "Poumon écumant",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "61",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "foaming-lungrot",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "298e2cca6b600517"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 92,
+      "note": "LSS 61 l.105-113"
+    },
+    "contractDifficulty": "accessible",
+    "incubation": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "days"
+    },
+    "duration": {
+      "dice": {
+        "n": 1,
+        "sides": 10,
+        "plus": 7
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "touxEternuements"
+      },
+      {
+        "symptomId": "persistant",
+        "difficulty": "intermediaire"
+      },
+      {
+        "symptomId": "malaise"
+      },
+      {
+        "symptomId": "blesse",
+        "epargne": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "skaven"
+          }
+        }
+      }
+    ],
+    "apresGuerison": "immunite"
   }
 ]

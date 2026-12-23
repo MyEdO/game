@@ -3911,9 +3911,9 @@ describe('Tonneau d\'eau contaminé — #460 (MDG 14 l.209, `vessel.waterLitres`
     expect(get().travelPlan!.sea!.waterContaminated).toBeUndefined();
   });
 
-  it('PARITÉ : les 4 maladies contaminant le tonneau le DÉCLARENT en donnée, et elles seules (MDG 14 l.209)', () => {
+  it('PARITÉ : les 5 maladies contaminant le tonneau le DÉCLARENT en donnée, et elles seules (MDG 14 l.209 ; LSS 61 l.95-103)', () => {
     const declares = get().catalogue['maladies.json'].filter((m) => m.contaminatesWaterBarrel).map((m) => m.id).sort();
-    expect(declares).toEqual(['courante-galopante', 'flux-sanglant', 'peste-noire', 'verole-urticante']);
+    expect(declares).toEqual(['courante-galopante', 'fievre-du-ventre-noir', 'flux-sanglant', 'peste-noire', 'verole-urticante']);
   });
 
   it('SANS tonneau d\'eau suivi (`vessel.waterLitres` absent) → aucune étape de tonneau, même avec un porteur actif', () => {

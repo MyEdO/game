@@ -59,6 +59,12 @@ type DetailDeDonnee =
   | { nature: 'causeDeDestinee'; genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }
   | { nature: 'disciplineApprise'; animal: PlayerText }
   | { nature: 'beteEnFuite'; animal: PlayerText; proprietaire: PlayerText }
+  /** La bête que la rangée (`cible`) garde au lieu, ou son retour (`guerie`). LSS 41 l.45 */
+  | { nature: 'beteConvalescente'; animal: PlayerText; guerie?: true }
+  /** La qualité (`cible`) que gagne `objet`, porté par `nom`. LSS 41 l.113 */
+  | { nature: 'objetAmeliore'; nom: PlayerText; objet: PlayerText }
+  /** La faction (`cible`) qui n'accueille pas `nom` au lieu qu'elle tient, ses `exceptions` ouvertes ou non. LSS 40 l.7-9 */
+  | { nature: 'accueilRefuse'; nom: PlayerText; exceptions?: true }
   /** L'Incident de monte que subit `animal`, ou sa remise en état (`levee`). EDOC 07 l.148-174 */
   | { nature: 'sequelleDeMonte'; animal: PlayerText; levee?: true }
   /** Le Problème que subit le véhicule `vehicule`. EDOC 07 l.259-264 */
@@ -398,7 +404,7 @@ export type RaisonDuRefus =
   | { motif: 'objetSansPorteur' | 'giveNotFound' | 'loadoutNotFound' | 'loadoutConjured' | 'loadoutLast' | 'loadoutItemNotFound'
       | 'loadoutWorn' | 'mainInutilisable' | 'offHandIneligible' | 'offHandTwoHanded' | 'sangleIncompatible' | 'ramasserInconnu'
       | 'ramasserSansHeros' }
-  | { motif: 'possessionIntrouvable' | 'dejaAbandonnee' | 'possessionHorsDuGroupe' | 'dejaAvecLeGroupe' | 'reprendreEmbarquee' | 'pasEmbarquee'
+  | { motif: 'possessionIntrouvable' | 'dejaAbandonnee' | 'possessionHorsDuGroupe' | 'dejaAvecLeGroupe' | 'reprendreEmbarquee' | 'pasEmbarquee' | 'beteConvalescente'
       | 'batailleEnCours' | 'pasMontable' | 'refuseLeCavalier' | 'pasMontee' | 'aucunNavire' | 'calesPleines' }
   | { motif: 'pasAvecLeGroupe'; geste?: 'embarquer' }
   | { motif: 'apparenceNonAdmise' | 'apparenceSansCatalogue' | 'poserConjure' | 'poserSansScene' | 'ramasserHorsDePortee'; objet: NomDeDonnee }
@@ -442,7 +448,7 @@ export type RaisonDuRefus =
   | { motif: 'offrandeExigee' | 'achatsOuverts' | 'activiteSansCible' | 'detteEnCours' | 'financementInterdit' | 'apportInvalide'
       | 'talentInconnu' | 'sansMaisonDeBanque' | 'mecenatHorsLieu' | 'bankIndiceHorsPlacement' | 'faveurDueAuHeros'
       | 'faveurImportanteHorsActivite' }
-  | { motif: 'drawPending' | 'deEnAttente' | 'noActivityLeft' | 'revenusObliges' | 'dissensionNotReady' | 'sansCompetenceDeGain'
+  | { motif: 'drawPending' | 'deEnAttente' | 'noActivityLeft' | 'activiteHorsAccueil' | 'revenusObliges' | 'dissensionNotReady' | 'sansCompetenceDeGain'
       | 'sourceSansCompetenceDeGain' | 'sourceInconnue' | 'sansEntreprise' | 'sansDetteDEntreprise' | 'dejaInvestisseur'
       | 'craftNoSkill' | 'craftNone' | 'inventionNonPlanifiee' | 'entrainementUnknown' | 'rituelNoSelection' | 'noSavoirMagie'
       | 'noPsychTrait' | 'psychTraitNotTarget' | 'noWeaponToMaster' | 'weaponNotTarget' | 'noArtefact' | 'artefactNotTarget'

@@ -991,7 +991,8 @@ export function attackModifiers(
     const band = opts.distanceTiles != null && rangeM != null ? rangeBandId(opts.distanceTiles, rangeM, opts.metresPerTile, cat, reglesIgnorees(attacker, weapon, cat)) : null;
     const sansPorteeAuContact = !!target && isEngagedWith(attacker, target, cat) && qualiteACapacite(weapon, 'sansModificateurDePorteeAuContact', cat) !== undefined; // CRB 086 l.254
     if (band && !sansPorteeAuContact) {
-      const l = ligneDeRegle('portee-d-une-arme', band, { ajuste: (mod) => sniperRangeAdjust(attacker, band, mod, cat) }, cat); // LDB 10 ; CRB 021 l.604
+      const sansPenalite = qualiteACapacite(weapon, 'sansPenaliteDePortee', cat) !== undefined; // LSS 32 l.43
+      const l = ligneDeRegle('portee-d-une-arme', band, { ajuste: (mod) => (sansPenalite ? Math.max(0, mod) : sniperRangeAdjust(attacker, band, mod, cat)) }, cat); // LDB 10 ; CRB 021 l.604
       if (l && montantDe(l)) verser(out, l);
     }
     if (attacker.aiming) verser(out, ligneDeRegle('viser', 'viser', undefined, cat));

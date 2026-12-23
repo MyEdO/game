@@ -1207,6 +1207,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'equipage', role: 'role-du-banc' }, `Cobaye : plus aucune place à bord, ni dans la cale avant son plafond de surcharge : aucun « ${refLabel('crewRoles', { id: 'role-du-banc' })} » de plus.`],
       [{ op: 'equipage' }, 'Cobaye : plus aucune place à bord, ni dans la cale avant son plafond de surcharge.'],
     ],
+    entrerEnCarriere: [[{ op: 'entrerEnCarriere' }, t('op.carriereDejaSuivie', { name: 'Cobaye' })]],
     jauge: [
       [{ op: 'jauge', jauge: 'jauge-du-banc', facteur: 'facteur-du-banc', cause: 'dejaCompte' }, `Cobaye, ${refLabel('jauges', { id: 'jauge-du-banc' })} : « facteur-du-banc » ne joue qu’une fois, sans effet.`],
       [{ op: 'jauge', jauge: 'jauge-du-banc', facteur: 'facteur-du-banc', cause: 'depasse' }, `Cobaye, ${refLabel('jauges', { id: 'jauge-du-banc' })} : « facteur-du-banc » n’ajoute rien, un effet au moins aussi fort compte déjà.`],

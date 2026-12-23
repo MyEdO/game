@@ -1732,6 +1732,8 @@ export interface CascadeStepMeta {
   demeure?: string;
   /** Le jet du Tableau des Signes astrologiques dont l'étape tire le sous-tirage. ADE II 03 l.63 */
   jetDuSigne?: number;
+  /** L'op dont l'étape choisit l'objet. LSS 41 l.113 */
+  reparerUnObjet?: [Extract<GameOp, { op: 'reparerUnObjet' }>];
   /** La table et le jet d'intermède tombés dont l'étape offre l'inversion. Lustria 86 l.100 */
   tableDInterlude?: string;
   jetDInterlude?: number;

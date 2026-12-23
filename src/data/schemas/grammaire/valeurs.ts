@@ -365,7 +365,7 @@ export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
  *  CRB 047 l.89 ; DSLF 059 l.29 ; MSRC 04 l.211 ; ZI 13 l.673 */
-export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', 'gros-bras': 'Gros bras à appeler', 'poudre-de-veine': 'Poudre de veine' });
+export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', endolori: 'Endolori', 'gros-bras': 'Gros bras à appeler', 'poudre-de-veine': 'Poudre de veine' });
 /** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
 export const favorLevelSchema = enumNomme({
   mineure: 'Faveur Mineure',
@@ -379,6 +379,13 @@ export const statutSchema = nommerChamps(
   z.strictObject({ tier: echelonDeStatutSchema, standing: z.number().int().min(0) }),
   { tier: { label: 'échelon' }, standing: { label: 'standing' } },
 ) satisfies z.ZodType<Status>;
+
+/** Le Statut que compte un gain (`StatutDesGains`, `engine/social`), quand il passe celui du héros ou toujours (`impose`).
+ *  Lustria 88 l.52 ; LSS 41 l.9 */
+export const statutDesGainsSchema = structureDuDomaine(nommerChamps(
+  z.strictObject({ ...statutSchema.shape, impose: z.literal(true).optional() }),
+  { tier: { label: 'échelon' }, standing: { label: 'standing' }, impose: { label: 's’impose' } },
+), { raison: 'le Statut que compte une Activité à Revenus : seule l’Activité le déclare', ticket: 7493 });
 
 /** ZI 13 l.286 */
 export const harvestRaritySchema = enumNomme({ ...LIBELLES_DE_DISPONIBILITE, unique: 'Unique' });
@@ -1672,6 +1679,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ paDuBouclier: z.literal(true) }), { paDuBouclier: { label: "PA du bouclier tenu" } }), 'optionsDeFormule', 'paDuBouclier'),
       // Lustria 83 l.114.
       marquerProduit(nommerChamps(z.strictObject({ cransSousLaTaille: sizeCategorySchema }), { cransSousLaTaille: { label: "crans sous la Taille" } }), 'optionsDeFormule', 'cransSousLaTaille'),
+      // LSS 41 l.41.
+      marquerProduit(nommerChamps(z.strictObject({ standing: z.literal(true) }), { standing: { label: "Standing" } }), 'optionsDeFormule', 'standing'),
       // LDB 23 l.118.
       marquerProduit(nommerChamps(z.strictObject({ tailleDuLieu: z.literal(true) }), { tailleDuLieu: { label: "Taille du lieu" } }), 'optionsDeFormule', 'tailleDuLieu'),
     ),

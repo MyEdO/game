@@ -45754,9 +45754,43 @@
      "x": 16.64,
      "y": 45.35
     },
+    "taille": 4,
     "motif": "lieu/forteresse-naine",
     "scene": {
      "id": "plateau-forteresse-naine"
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
+     }
+    ],
+    "presenceDuGuet": 0,
+    "tenant": {
+     "faction": {
+      "id": "royaumes-nains"
+     }
     }
    },
    {
@@ -45766,9 +45800,44 @@
      "x": 47.08,
      "y": 69
     },
+    "taille": 4,
+    "richesse": 4,
     "motif": "lieu/forteresse-naine",
     "scene": {
      "id": "plateau-forteresse-naine"
+    },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     },
+     {
+      "id": "poste-du-guet",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Poste du Guet"
+     }
+    ],
+    "presenceDuGuet": 0,
+    "tenant": {
+     "faction": {
+      "id": "royaumes-nains"
+     }
     }
    },
    {

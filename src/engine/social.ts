@@ -110,6 +110,13 @@ export function statusMeets(actual: Status, need: Status): boolean {
  *  LDB 08 l.110 ; ADE3 06 l.40 ; Lustria 88 l.52 ; DPG 19 l.101 */
 export const statutAuMoins = (statut: Status, plancher: Status | undefined): Status => (plancher && !statusMeets(statut, plancher) ? plancher : statut);
 
+/** Le Statut qu'une source de gains fait compter ; `impose`, il se compte même sous celui du héros. LSS 41 l.9 */
+export type StatutDesGains = Status & { impose?: true };
+
+/** Le Statut auquel se comptent les gains d'un héros de Statut `sien` : `statut` quand il passe le sien ou s'impose, sinon
+ *  le sien. PUR. LDB 08 l.110 ; ADE3 06 l.40 ; Lustria 88 l.52 ; LSS 41 l.9 */
+export const statutDesGains = (sien: Status, statut: StatutDesGains | undefined): Status => (statut?.impose ? statut : statutAuMoins(sien, statut));
+
 /** Un tirage sur la table Capricieux (MSRC 15 l.151-159) : le jet et le modificateur de DR de sa rangée. PUR. */
 export function tirerLeCapricieux(rng: RNG, cat: Catalogue = catalogueDuProcessus()): { roll: number; dr: number } {
   const roll = rollDice(deDuCapricieux(cat), rng);

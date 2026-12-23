@@ -3831,5 +3831,19 @@
       "page": 161,
       "note": "VDM 12 l.389, l.423"
     }
+  },
+  {
+    "id": "reaction-de-l-idole",
+    "type": "stakes",
+    "label": "Réaction de l’idole sauvage",
+    "cascade": "combat",
+    "template": "Un d10 sur la table de réaction : ce que devient l’idole privée de son chaman.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 87,
+      "note": "LSS 55 l.49"
+    }
   }
 ]

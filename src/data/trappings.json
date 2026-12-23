@@ -12970,7 +12970,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Un cataplasme de feuilles de *gesundheit* appliqué sur une *Blessure Purulente* (**WFJDR**, p. 186) permet au patient de faire un Test de **Résistance Accessible (+20)** en réduire la durée d'un jour par DR obtenu. Cette opération peut être réalisée seulement une fois par jour, avec un cataplasme frais à chaque fois, et ce jusqu'à ce que la blessure cesse d'être *Purulente*.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gesundheit-preparation-cataplasme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d846755d0179d2e4"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 15,
@@ -13105,7 +13118,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Étalée sur une arme, la sève coagulée issue du tubercule de cette plante est nocive pour les créatures qui ont le Trait Mort-vivant, et leur inflige un État *Empoisonné* si elles ne réussissent pas un Test de **Résistance Complexe (–10)**.\n\nUn cataplasme de racine des tombes, appliqué à une *Blessure Purulente* causée par une créature *Mort-vivante* qui a le Trait Infecté, donne au patient un bonus de +20 à tous les Tests qu'il pourra faire pour résister à sa blessure pendant la journée. Il n'a aucun effet sur les *Blessure Purulentes* provoquées par des créatures qui ne sont pas mort-vivantes.\n\nAssez étrangement, toute personne qui consomme une potion de racine de tombes préparée correctement devient soudain d'une pâleur cadavérique, et sa peau devient froide au toucher pendant 1d10+2 heures. Si la potion a d'autres effets plus utiles, la plupart des herboristes l'ignorent.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "racine-des-tombes",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "9c1554e0f63e4191"
+        }
+      ]
+    },
     "price": {
       "gold": 5,
       "silver": 0,
@@ -13318,7 +13344,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Cette plante peut être utilisée pour traiter la *Vérole du Tanneur* (**WFJDR**, p. 187). Si le patient reçoit une dose par jour jusqu'à ce qu'il soit guéri, il bénéficie d'un bonus de +10 à tous les Tests en lien avec la maladie.\n\nUne potion de rouille mouchetée ne permet pas de prévenir l'arrivée de la *Vérole du Tanneur*, mais elle peut être utilisée pour la traiter une fois qu'elle est là. Chaque dose réduit la durée de la maladie de 1d10 jours. Prendre plus d'une dose par jour provoque des *Nausées* (**WFJDR**, p. 189) pendant les 1d10 heures suivantes.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rouille-mouchetee",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "f5dee4d84fda4da3"
+        }
+      ]
+    },
     "price": {
       "gold": 2,
       "silver": 0,
@@ -17498,7 +17537,20 @@
         "id": "inoffensive"
       }
     ],
-    "desc": "Les bâtons pointus et les cailloux peuvent être utilisés comme munitions par un archer ou un tireur à la fronde à court de munitions spéciales. Un Personnage qui se trouve dans un lieu approprié peut se procurer un caillou adapté à une fronde en réussissant un Test étendu de **Survie en extérieur Facile (+40)** ou un Test étendu de **Perception Intermédiaire (+0)** qui nécessite un total de 5 DR.\n\nUn Personnage qui se trouve dans un lieu boisé peut se procurer un bâton pointu droit en réussissant un Test étendu de **Survie en extérieur Intermédiaire (+0)** qui nécessite un total de 10 DR. Cependant, méfiance, car comme elles n'ont pas été taillées par un fabricant de flèches professionnel, les flèches improvisées ont tendance à provoquer des Maladresses.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-munitions",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "1f7183539f773826"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "aux-armes",
@@ -17664,7 +17716,20 @@
         "id": "inoffensive"
       }
     ],
-    "desc": "Les bâtons pointus et les cailloux peuvent être utilisés comme munitions par un archer ou un tireur à la fronde à court de munitions spéciales. Un Personnage qui se trouve dans un lieu approprié peut se procurer un caillou adapté à une fronde en réussissant un Test étendu de **Survie en extérieur Facile (+40)** ou un Test étendu de **Perception Intermédiaire (+0)** qui nécessite un total de 5 DR.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-munitions",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d8c013ab99eca50e"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "aux-armes",
@@ -21761,7 +21826,20 @@
       "book": "zoo-imperial",
       "page": 115
     },
-    "desc": "La tête de ce marteau a été forgée avec les os réduits en poudre d'une grande créature, dont le cri se fait entendre à chaque coup porté. Si le marteau est utilisé pour tuer un ennemi, ce son devient assourdissant. Les créatures vivantes dans un rayon de 10 mètres, à l'exception de l'utilisateur du marteau, doivent effectuer un Test de **Résistance Intermédiaire (+0)** ou subir un État *Assourdi* et 1d10 Blessures qui ignorent l'armure, mais pas le Bonus d'Endurance.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "broyeur-d-os",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "2012df206afaeb31"
+        }
+      ]
+    },
     "reach": "Moyenne",
     "loc": null,
     "pa": null,
@@ -21806,7 +21884,20 @@
       "book": "zoo-imperial",
       "page": 116
     },
-    "desc": "Des armes de ce type ont été forgées à de nombreuses occasions, mais ceux qui connaissent l'histoire de ces artefacts savent que leur fabrication est infortunée. La lame en elle-même doit être bien conçue et incorporer des minerais rares et des poudres spéciales pour retenir les Vents de Magie. De plus, la poignée doit être creuse et contenir une mèche de cheveux de sirène. On pensait autrefois que cette mèche devait être donnée de plein gré par la créature, mais il a ensuite été prouvé que ce n'était pas nécessaire.\n\nUne fois forgée, la lame se distingue par son tranchant redoutable et obtient l'Atout Dévastatrice. Cependant, l'utilisateur est dans l'incapacité de parler ou de produire le moindre son tant qu'il manie cette arme. Les bruits de pas et autres sons indirects peuvent être entendus, mais aucune tentative de parler ou crier ne sera audible. Cela s'applique également aux personnes blessées par cette arme, quelle que soit la gravité de la plaie.\n\nSi la mèche de cheveux utilisée pour fabriquer cette arme a été donnée de plein gré, il n'y a aucun autre effet. Toutefois, si elle a été prise par la force, l'utilisateur ne pourra pas utiliser le Talent Chanceux tant qu'il tient ou porte Silence.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "silence",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "6742465222f280c5"
+        }
+      ]
+    },
     "reach": "Moyenne",
     "loc": null,
     "pa": null,
@@ -21848,7 +21939,20 @@
       "book": "zoo-imperial",
       "page": 116
     },
-    "desc": "Ce bouclier est créé à partir de la poudre de cadavres de revenant. Il confère à son porteur la capacité de voir les créatures mort-vivantes telles qu'elles étaient avant leur trépas. Cela neutralise le Trait Peur du mort-vivant, sauf si cette créature le possédait également de son vivant. Le bouclier ne permet pas de communiquer ou de contrôler les morts-vivants, seulement d'observer leur apparence juste avant de mourir.\n\nCependant, cette capacité a aussi l'inconvénient de compliquer l'identification des ennemis dans le feu de l'action. De nombreux contes parlent de guerriers équipés de ce bouclier qui se sont ensuite retournés contre leurs compagnons et criaient des encouragements à leurs propres victimes.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vision-de-vie",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "e4bcb764d4b04f43"
+        }
+      ]
+    },
     "reach": "Très courte",
     "loc": null,
     "pa": null,
@@ -22260,7 +22364,20 @@
       "flat": 4
     },
     "qualities": [],
-    "desc": "Les ogres adorent les massues. Ce sont les armes les plus simples, ce qui convient parfaitement à leur mentalité. D'ailleurs, ils n'hésitent pas à parcourir les champs de bataille, les forêts et les cimetières pour trouver une bonne massue bien solide ainsi que les matériaux nécessaires pour l'adapter à leur goût. Si vous le souhaitez, vous pouvez personnaliser une massue ogre ou une grande massue en lui attribuant l'une des caractéristiques suivantes. Voir **WFJDR** p. 297 pour plus d'informations sur ces Atouts.\n\n**Plaques de métal :** l'arme gagne l'Atout Assommante. **Pointes rouillées :** l'arme gagne l'Atout Perforante. **Lames récupérées :** l'arme gagne l'Atout Taille.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "massues-ogres",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e848397225a392f5"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -22308,7 +22425,20 @@
     "capabilities": {
       "disarmImmune": true
     },
-    "desc": "Hommage à l'art sacré du combat de fosse, le poing de fer est un énorme gantelet que les ogres utilisent pour écarter les coups et briser des nuques. Le poing de fer est solidement fixé à celui de l'ogre, de sorte qu'il ne pourra pas en être désarmé. La main équipée du poing de fer peut servir à tenir une arme ou à effectuer des actions simples.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poing-de-fer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9d1b68d7fb3e1806"
+        }
+      ]
+    },
     "price": {
       "gold": 4,
       "silver": 0,
@@ -22351,7 +22481,20 @@
         "id": "devastatrice"
       }
     ],
-    "desc": "Les ogres adorent les massues. Ce sont les armes les plus simples, ce qui convient parfaitement à leur mentalité. D'ailleurs, ils n'hésitent pas à parcourir les champs de bataille, les forêts et les cimetières pour trouver une bonne massue bien solide ainsi que les matériaux nécessaires pour l'adapter à leur goût. Si vous le souhaitez, vous pouvez personnaliser une massue ogre ou une grande massue en lui attribuant l'une des caractéristiques suivantes. Voir **WFJDR** p. 297 pour plus d'informations sur ces Atouts.\n\n**Plaques de métal :** l'arme gagne l'Atout Assommante. **Pointes rouillées :** l'arme gagne l'Atout Perforante. **Lames récupérées :** l'arme gagne l'Atout Taille.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "massues-ogres",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e848397225a392f5"
+        }
+      ]
+    },
     "price": {
       "gold": 5,
       "silver": 0,
@@ -22401,7 +22544,20 @@
     "capabilities": {
       "ropeMode": true
     },
-    "desc": "Utilisé pour chasser des proies, le lance-harpon tire une énorme flèche de la taille d'une lance, attachée à une longue corde. Il n'est pas doté d'un mécanisme permettant de ramener la corde automatiquement, l'ogre doit donc saisir la corde et tirer sa proie à la main. Le lance-harpon peut être utilisé avec les Compétences Projectiles (Arbalète) ou Projectiles (Entraves) sans pénalité. Si la corde est séparée de la flèche, la portée passe à 60 et l'arme ne possède plus l'Atout Immobilisante.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lance-harpon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "42a235cbd389ca64"
+        }
+      ]
+    },
     "price": {
       "gold": 8,
       "silver": 0,
@@ -22449,7 +22605,20 @@
         "id": "immobilisante"
       }
     ],
-    "desc": "Cet ensemble de mâchoires métalliques à ressort reposant sur une longue chaîne robuste est un outil utilisé par les chasseurs ogres. À l'origine, cette arme était conçue pour être enchaînée à un rocher ou à un arbre, puis laissée en place dans l'espoir d'attraper une proie. Aujourd'hui, la plupart des ogres manquent de patience pour ce genre d'approche et trouvent plus pratique de lancer le piège sur une cible avant de le ramener pour se délecter de la chair fraîche.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "piege-a-chaines",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4e57cc9104885afc"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -22493,7 +22662,20 @@
         "id": "empaleuse"
       }
     ],
-    "desc": "Utilisés par les chasseurs ogres pourchassant les grandes bêtes des Montagnes des Larmes, ces javelots sont massifs, rudimentaires et terriblement efficaces.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grande-lance",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e43676fb7159143e"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 6,
@@ -22541,7 +22723,20 @@
         "value": 5
       }
     ],
-    "desc": "Ce canon est le summum de l'ingénierie ogre. Chargé par la culasse, extrêmement résistant et déclenché par l'allumage d'une simple mèche, le canon crache-plomb bombarde généralement tout ce que son porteur a sous la main : chaînes, briques, grenailles de plomb, pierres, clous rouillés, etc. Il arrive que ces armes soient chargées de véritables boulets de canon, que les ogres récupèrent généralement sur le champ de bataille après utilisation. Les boulets porte-bonheur sont souvent affublés d'un surnom et sont trimballés partout, à l'image d'un camarade de confiance.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "canon-crache-plomb",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "be7beed05388dd25"
+        }
+      ]
+    },
     "price": {
       "gold": 14,
       "silver": 0,
@@ -22591,7 +22786,20 @@
         "value": 1
       }
     ],
-    "desc": "Un pistolet ogre est une version améliorée de son équivalent Impérial qui utilise les mêmes munitions et la même poudre qu'une arme typique à poudre noire (**WFJDR** p. 297). Toutefois, il est suffisamment solide pour servir d'arme simple et ne se brise qu'en cas de Maladresse.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pistolet-ogre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "11ade24cc52b74a7"
+        }
+      ]
+    },
     "price": {
       "gold": 9,
       "silver": 0,
@@ -22801,7 +23009,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "L'eau douce est généralement stockée dans de grands tonneaux et distribuée avec précaution. Un bon capitaine sait qu'il doit s'assurer que le navire transporte davantage d'eau que nécessaire, surtout pour les voyages sur des mers inconnues. Lors d'une telle expédition, le capitaine doit saisir la moindre occasion de renflouer ses réserves. Un tonneau contient 145 litres d'eau. Un membre d'équipage boit 2 à 3 litres d'eau par jour.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tonneau-d-eau-douce",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6b45fb6a72f1fa71"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 8,
@@ -22828,7 +23049,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Parfois, la petite bière est utilisée à la place de l'eau ; cela aide à empêcher la contamination de la boisson et même si la bière est techniquement de l'alcool, elle est si diluée que le liquide hydrate tout de même. Un tonneau d'eau mélangé à un tonnelet de bière peut produire un tonneau de petite bière. La Marine bretonnienne utilise du vin dilué à la place.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tonneau-de-petite-biere",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "82b43cb1ff63355a"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 11,
@@ -22858,7 +23092,20 @@
     "capabilities": {
       "isRations": true
     },
-    "desc": "Le célèbre biscuit de mer, ou galette de mer, est important car il fournit des calories indispensables, ne coûte pas cher à cuisiner, est compact et léger pour le stockage et ne se gâte pas avant très longtemps. Cependant, il est dur comme de la pierre et doit être trempé dans un liquide avant de pouvoir être mangé facilement. Les charançons qui infestent les biscuits sont juste une source de protéines supplémentaires. Les biscuits de mer suffisent à éviter la famine à bord, mais c'est un régime très médiocre.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ration-de-biscuits-de-mer-pour-un-jour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c774bb663efed253"
+        }
+      ]
+    },
     "aliment": true,
     "price": {
       "gold": 0,
@@ -22889,7 +23136,20 @@
     "capabilities": {
       "isRations": true
     },
-    "desc": "Préserver et stocker les grandes quantités de nourriture nécessaires pour un voyage en mer est toujours problématique. Saler la viande est une méthode de préservation efficace. Les légumes sont souvent confits dans du vinaigre, de l'alcool ou du sucre.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ration-de-nourriture-preservee-pour-un-jour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "86062838f56a4657"
+        }
+      ]
+    },
     "aliment": true,
     "price": {
       "gold": 0,
@@ -22921,7 +23181,20 @@
       "isRations": true,
       "scurvyGuard": true
     },
-    "desc": "La soupe de chou fermenté a un goût affreux et l'équipage la déteste de tout son cœur. La Marine impériale a récemment décrété que ceux qui ne buvaient pas leur ration quotidienne seraient fouettés. Mais cela n'empêche pas les marins de jeter la leur par-dessus bord quand les officiers ont le dos tourné. Un cuisinier de marine qui sait rendre cette soupe appétissante est très recherché.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ration-de-soupe-de-chou-fermente-pour-un-jour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "84729790ff904f19"
+        }
+      ]
+    },
     "aliment": true,
     "price": {
       "gold": 0,
@@ -22958,7 +23231,20 @@
         "bonus": 1
       }
     ],
-    "desc": "Une boussole rudimentaire fabriquée avec une aiguille en équilibre sur un axe. Les Tests d'Orientation bénéficient de +1 DR avec l'aide d'une boussole.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "boussole",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a8759e5b483d7116"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 10,
@@ -23012,7 +23298,20 @@
     "capabilities": {
       "drContreLeFroid": 1
     },
-    "desc": "Un pardessus en peau de phoque garde celui qui le porte au chaud et au sec. Ils sont généralement accompagnés de mitaines, qui sont parfaites pour réchauffer les mains, mais rendent toute action impliquant une certaine dextérité impossible. Une bonne peau de phoque peut donner un bonus de +1 DR sur les Tests de Résistance effectués pour supporter l'exposition au froid.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "peau-de-phoque",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7718d328fb7f1ac5"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 10,
@@ -23042,7 +23341,20 @@
     "capabilities": {
       "shipParts": true
     },
-    "desc": "« Pièces détachées de navire » est un terme global pour désigner les planches façonnées de manière à rentrer dans la coque, la poix pour imperméabiliser le navire, les cordes pour réparer le gréement et le tissu pour raccommoder les voiles. Les pièces détachées de navire sont consommées quand vous entreprenez l'Activité *Entretien du navire*.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pieces-detachees-de-navire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "82722dbc9c3b24d7"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 10,
@@ -23074,7 +23386,20 @@
         "bonus": 1
       }
     ],
-    "desc": "**Robe Fonctionnelle :** cette robe est relativement quelconque, bon marché, mais confortable. Un sorcier qui en porte une peut même passer inaperçu dans de nombreux cas.\n\n**Exemple :** *La robe fonctionnelle d'un sorcier Flamboyant peut se composer d'un chapeau, un justaucorps et un pantalon dans diverses teintes de rouge, orange et jaune. Autour des ourlets, des revers et du col, on peut repérer des flammes brodées au fil d'or ainsi qu'une petite clef en bronze, portée en accessoire.*",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "robes-de-sorcier",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 8,
+          "sum": "2354bb9d65db8a5e"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -23124,7 +23449,20 @@
         "bonus": 2
       }
     ],
-    "desc": "**Robe Ordinaire :** cette tenue est plus complexe et comprend habituellement un manteau lourd ou une cape, mais également un couvre-chef caractéristique.\n\n**Exemple :** *La robe ordinaire d'un sorcier d'Ambre peut comprendre un justaucorps et un pantalon en daim, un lourd manteau de fourrure et une coiffe faite à partir des os ou de la peau d'un gros animal. Des plumes, des griffes et des dents sont visiblement gravées du symbole de la flèche de Ghur et portées ostensiblement en tant que fétiches ritualistes.*",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "robes-de-sorcier",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 10,
+          "sum": "0bbdbbe5fc2f683c"
+        }
+      ]
+    },
     "price": {
       "gold": 8,
       "silver": 0,
@@ -23173,7 +23511,20 @@
         "bonus": 3
       }
     ],
-    "desc": "**Robe Élaborée :** cette parure est lourde et incommode. Elle incorpore souvent des accessoires encombrants et des couches d'étoffes tissées avec des fils imprégnés magiquement. Quiconque en porte une sera instantanément reconnu comme étant un sorcier.\n\n**Exemple :** *La robe élaborée d'un sorcier Lumineux peut être constituée de plusieurs couches de lin blanc éclatant, de lourds bijoux en or et sertis de petites tuiles de lapis-lazuli aux poignets et au cou, et d'une calotte moulante en cuir de veau blanc sur la tête. L'ensemble est complété par un harnais de fils métalliques dorés qui soutient huit bougies au niveau des épaules.*",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "robes-de-sorcier",
+          "secOcc": 1,
+          "b0": 11,
+          "b1": 12,
+          "sum": "90f4469bfa18f2c2"
+        }
+      ]
+    },
     "price": {
       "gold": 30,
       "silver": 0,
@@ -23232,7 +23583,20 @@
         "id": "magique"
       }
     ],
-    "desc": "Un bâton enchanté est conçu de manière à attirer les Vents de Magie que le lanceur de sorts utilise.\n\nPar exemple, un sorcier Flamboyant peut arborer un petit brasero et plusieurs clefs en bronze sur son bâton, représentant physiquement et symboliquement *Aqshy*. Celui d'un sorcier dissident peut avoir des os cliquetants et des symboles cabalistiques destinés à attirer *Dhar*. S'il peut toujours être utilisé comme un bâton de combat, il procure également d'autres avantages.\n\nTant qu'un lanceur de sorts porte un bâton enchanté, il réduit de 1 le NI des Sorts du Domaine associé, jusqu'à un minimum de 0. Ceci s'applique également à n'importe quel Sort d'Arcane qu'il lance.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "baton-enchante",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "62c9f05446a9e47b"
+        }
+      ]
+    },
     "price": {
       "gold": 15,
       "silver": 0,
@@ -23290,7 +23654,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "Parmi les nombreux artefacts qui servent aux sorciers à lier un sort à un objet, les parchemins sont les plus courants et les plus éphémères. Ils sont généralement produits pour qu'un lecteur, même s'il n'est pas sorcier, puisse lancer un sort sans avoir à passer par l'étape dangereuse de la focalisation des Vents de Magie. Des sceaux et des diagrammes contiennent l'énergie magique sur le parchemin, et pour lancer le sort il faut simplement lire les mots de commande écrits dessus.\n\nSi un Personnage trouve un parchemin, effectuez deux lancers de dés. Dans le tableau qui suit, le premier lancer détermine le Domaine auquel appartient le Sort et le second détermine son Niveau d'Incantation maximum. Le MJ doit choisir un Sort du Domaine approprié dont le NI reste inférieur ou égal, mais proche, à celui obtenu avec le lancer. Si pour n'importe quel Sort du Domaine, le NI obtenu est trop bas, choisissez celui qui a le plus petit NI.\n\nL'utilisation d'un parchemin qui produit un Sort du Domaine de la Sorcellerie est considérée comme une source d'Exposition Mineure à la Corruption. Ceux qui provoquent un Sort du Domaine de la Démonologie, de la Nécromancie ou de la Magie du Chaos équivalent à une source d'Exposition Modérée à la Corruption. Voir **WFJDR**, page 182 pour plus d'information sur la Corruption.\n\nAfin de se servir d'un parchemin, le Personnage doit lire les mots de commande. Ceux-ci sont généralement écrits en Magick, mais, si l'utilisateur ne le parle pas, il arrive qu'ils soient traduits phonétiquement dans une autre langue. Pour lancer le Sort, il doit brandir le parchemin, lire les mots de commande et réussir un Test de **Langue (Magick) Intermédiaire (+0)**.\n\nSi le parchemin n'est pas destiné aux sorciers, l'utilisateur doit réussir un Test de **Langue Difficile (−20)**, de la langue dans laquelle il est écrit, quelle qu'elle soit.\n\nCe Test est une Action. S'il est réussi, le Sort est lancé et le parchemin détruit. Si c'est un échec, rien ne se passe et un nouvel essai pourra être tenté lors des Rounds suivants.\n\nLors de ces lancements de sorts, des Incantations Imparfaites peuvent survenir, mais comme les parchemins sont créés dans des conditions optimales, les Sorts qu'ils contiennent sont toujours considérés comme étant lancés avec des Composants (**WFJDR**, page 236).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "parchemins",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "e3369200809d3c5d"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -23312,7 +23689,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "**Temps de réaction :** 1d10 minutes\n\n**Instabilité :** Modérée **Coût des ingrédients :** 5 CO\n\n**Emplacement des ingrédients :** Prairies tempérées\n\n**Difficulté des ingrédients :** +0 **Difficulté de création :** +0 DR **Temps de création :** 1 semaine\n\nLe buveur réussit automatiquement n'importe quel Test de Résistance à l'alcool. L'effet disparaît après 1d10 heures.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-ami-debauche",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "4f9bf58f4ae4f70e"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -23355,7 +23745,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "**Temps de réaction :** 1 Round\n\n**Instabilité :** Extrême\n\n**Coût des ingrédients :** 20 CO **Emplacement des ingrédients :** Forêts tempérées\n\n**Difficulté des ingrédients :** +0 **Difficulté de création :** −3 DR **Temps de création :** 2 mois\n\nLe buveur réduit de moitié, arrondi au supérieur, le NI des Sorts et des Rituels. L'effet se dissipe après 2d10 Rounds.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "concentre-de-pouvoir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "04e57e5fca11909e"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -23390,7 +23793,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "**Temps de réaction :** 15 minutes\n\n**Instabilité :** Modérée\n\n**Coût des ingrédients :** 10 CO\n\n**Emplacement des ingrédients :** Régions côtières\n\n**Difficulté des ingrédients :** −10 **Difficulté de création :** +0 DR **Temps de création :** 1 semaine\n\nQuand elle est appliquée sur une zone, la lotion capillaire entraîne la repousse des cheveux en abondance. Une dose suffit à couvrir un crâne humain. Si la potion est accidentellement ingérée (ou glissée dans le verre d'un buveur qui ne se doute de rien), les cheveux poussent dans la bouche, infligeant une pénalité de −2 DR aux Tests basés sur la Sociabilité. Ces nouveaux cheveux poussent jusqu'à ce qu'ils tombent naturellement ou soient rasés – une entreprise risquée pour celui qui a bu la lotion.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lotion-capillaire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "0d6451e32378b460"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -23426,7 +23842,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "**Temps de réaction :** 2 heures\n\n**Instabilité :** Mineure\n\n**Coût des ingrédients :** 10 CO\n\n**Emplacement des ingrédients :** Marais tempérés\n\n**Difficulté des ingrédients :** +10 **Difficulté de création :** +0 DR **Temps de création :** 2 jours\n\nQuand cette potion est consommée, elle provoque l'apparition de perles d'huile nauséabonde sur la peau du buveur. Ceci impose une pénalité de −2 DR à tous les Tests basés sur la Sociabilité et la Dextérité. Le buveur gagne également le Trait de créature *Perturbant* (**WFJDR**, page 341), qui cible à la fois ses alliés et ses ennemis à portée. L'effet disparaît après 1d10 heures.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "musc-de-sanglier",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "eddf05aeea0a6079"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -23481,7 +23910,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "**Temps de réaction :** 1 heure **Instabilité :** Modérée\n\n**Coût des ingrédients :** 10 CO\n\n**Emplacement des ingrédients :** Forêts tempérées\n\n**Difficulté des ingrédients :** −20 **Difficulté de création :** −1 DR **Temps de création :** 2 semaines\n\nLa structure du corps et du visage du buveur devient plus symétrique. Ses verrues, poireaux et cicatrices disparaissent. Le buveur gagne un bonus de +1 DR à n'importe quel Test basé sur la Sociabilité envers des Personnages qui seraient d'ordinaire attirés par sa race et son genre. L'effet se maintient pendant 3d10 heures.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nectar-de-beaute",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "029a23d4eee221e9"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -23525,7 +23967,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "**Temps de réaction :** 1 heure **Instabilité :** Modérée\n\n**Coût des ingrédients :** 10 CO\n\n**Emplacement des ingrédients :** Prairies tempérées\n\n**Difficulté des ingrédients :** −20 **Difficulté de création :** −1 DR **Temps de création :** 2 semaines\n\nLe buveur ressent un besoin irrépressible de dire la vérité. S'il veut mentir, il doit d'abord réussir un Test de **Calme Difficile (−20)**. L'effet persiste pendant 3d10 heures.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nectar-de-veracite",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "aae5be5edbc5f75f"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -23568,7 +24023,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "**Temps de réaction :** 1 Round\n\n**Instabilité :** Extrême\n\n**Coût des ingrédients :** 10 CO\n\n**Emplacement des ingrédients :** Marais tempérés\n\n**Difficulté des ingrédients :** −20 **Difficulté de création :** −1 DR **Temps de création :** 2 mois\n\nLe buveur bénéficie du Trait de créature *Régénération* (**WFJDR**, page 341). Cet effet dure 1d10 minutes.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nectar-de-vitalite",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "204bbf9c394e8cc5"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -23613,7 +24081,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "**Temps de réaction :** 1d10 Rounds\n\n**Instabilité :** Modérée **Coût des ingrédients :** 6 CO\n\n**Emplacement des ingrédients :** Forêts tempérées\n\n**Difficulté des ingrédients :** −10 **Difficulté de création :** −2 DR **Temps de création :** 1 mois\n\nLa Panacea Universalis est un remède de soin d'une remarquable efficacité. Une fois que la potion fait effet, le buveur récupère immédiatement trois fois son Bonus d'Endurance en Points de Blessure. Il se remet également de tout État *Hémorragique* ou *Exténué*. Les Blessures critiques peuvent également être soignées ; reportez-vous au tableau ci-dessous :",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "panacea-universalis",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "568931a72b5f15c8"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -23747,7 +24228,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "**Temps de réaction :** 1 Round\n\n**Instabilité :** Extrême\n\n**Coût des ingrédients :** 20 CO\n\n**Emplacement des ingrédients :** Versants des montagnes\n\n**Difficulté des ingrédients :** −10 **Difficulté de création :** −2 DR **Temps de création :** 2 mois\n\nLe buveur peut faire un Test d'**Augure Facile (+40)** (voir page 44), en utilisant son Intelligence s'il ne possède pas cette Compétence.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "potion-de-divination",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "f334458aeabb09bb"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -23831,7 +24325,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "**Temps de réaction :** 1d10 Rounds\n\n**Instabilité :** Mineure\n\n**Coût des ingrédients :** 7 CO **Emplacement des ingrédients :** Forêts tempérées\n\n**Difficulté des ingrédients :** +0 **Difficulté de création :** −1 DR **Temps de création :** 1 mois\n\nLe buveur est imprégné de force et de vigueur. Ses Bonus de Force et d'Endurance augmentent de 2 et il gagne +2 DR à n'importe quel Test basé sur la Force ou l'Endurance qu'il effectue. L'effet dure 1d10 heures.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "potion-de-puissance",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "72f5195f5bdf0090"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -23887,7 +24394,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "**Temps de réaction :** 1d10 Rounds\n\n**Instabilité :** Extrême\n\n**Coût des ingrédients :** 20 CO\n\n**Emplacement des ingrédients :** Versants des montagnes\n\n**Difficulté des ingrédients :** −20 **Difficulté de création :** −1 DR **Temps de création :** 2 mois\n\nLe buveur bénéficie du Trait de créature *Vol (20)* (**WFJDR**, page 343). L'effet agit pendant 1d10 minutes. La plupart des buveurs retournent vers la terre ferme dès qu'ils le peuvent.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "potion-de-vol",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "fc7fce112f35eae0"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -23936,7 +24456,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "**Temps de réaction :** 1 heure\n\n**Instabilité :** Majeure\n\n**Coût des ingrédients :** 10 CO\n\n**Emplacement des ingrédients :** Prairies tempérées\n\n**Difficulté des ingrédients :** −10 **Difficulté de création :** −1 DR **Temps de création :** 1 mois\n\nLe buveur reçoit +1 DR à tous les Tests basés sur l'Intelligence et la Force Mentale, et ne peut subir d'État *Exténué*. L'effet perdure pendant 3d10 heures, après quoi il reçoit 3 États *Exténué*.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tonifiant-de-lucidite",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "e22b372cabbbc103"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24033,7 +24566,20 @@
     "enc": 1,
     "availability": null,
     "qualities": [],
-    "desc": "Les pages de ce maigre tome sont en vélin de haute qualité et sa couverture est faite d'un bois sombre et noueux. Seules de petites parties d'un symbole gravé sur celle-ci sont encore visibles. Le grimoire a été écrit par G. Sedelmann, un membre renégat de l'Ordre de Jade, finalement exécuté pour ses crimes. Après sa mort, son apprenti a disparu du Collège et a vendu le grimoire pour s'offrir une nouvelle vie.\n\nDans l'ouvrage, Sedelmann a transcrit une douzaine de Sorts du Domaine de la Vie, mais ils s'accompagnent de descriptions enfiévrées du Royaume du Chaos. Ainsi, chaque fois qu'un lanceur de Sorts utilise le grimoire, il subit une Exposition Mineure à la Corruption.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-ecrits-de-sedelmann",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "b9d7784cfd499fc9"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24058,7 +24604,20 @@
     "enc": 1,
     "availability": null,
     "qualities": [],
-    "desc": "Le *Livre de WA* tire son nom de la page de garde déchirée du grimoire (dont il ne reste plus que « WA »). Bien des spéculations ont été faites sur le propriétaire initial du livre, même si les érudits s'accordent majoritairement sur le fait qu'il est l'œuvre de plusieurs mains. L'intérieur de la page de garde indique « Volume 30 », ce qui en a conduit plus d'un à la recherche des 29 autres.\n\nLe *Livre de WA* se compose de quarante pages liées ensemble avec une corde. Il contient un ensemble d'essais, de sorts et de notes. Les volumes ont été compilés autour de 2300 CI par des étudiants qui réunissaient des connaissances défiant souvent les dogmes des Collèges. Ils ont été interdits, même si personne n'a été condamné. À l'époque, on ne prit pas le risque d'inculper quiconque puisque la rumeur courait que des sorciers plus expérimentés y avaient contribué.\n\nLe volume 30 est actuellement enfermé dans la bibliothèque personnelle du Patriarche Suprême. Des copies ont été distribuées et certaines parties ont été utilisées depuis par des apprentis.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-livres-de-wa",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "8aa4f25f2d5e4ebc"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24083,7 +24642,20 @@
     "enc": 1,
     "availability": null,
     "qualities": [],
-    "desc": "Les *Livres cachés de Chamon*, également connus, à tort, sous le nom de *Livres de la Saturation*, ont une reliure en chêne doré finement coupé et le symbole de l'Ordre Doré est gravé sur la couverture. Fait exceptionnel pour des grimoires, ce sont des objets magiques de plein droit : le texte ne peut être lu que lorsque *Chamon* souffle fortement dans les alentours.\n\nLa magister Ellinde Kupfer de l'Ordre Doré a mis au point l'encre avec laquelle ces livres ont été écrits. Elle ne réagit qu'au vent qui lui est associé. Quel qu'il soit, des vrilles de *Chamon* circulent faiblement dans le livre. On dit que le secret de la fabrication de l'encre est perdu, mais de nombreux sorciers en doutent. Certains murmurent que l'Ordre Gris a obtenu ce secret et l'utilise pour ses travaux. L'encre comme les grimoires sont très recherchés et les Collèges envoient des enquêteurs traquer les rumeurs de leur réapparition.\n\nOn sait qu'il existe pour chaque Collège un certain nombre de ces grimoires. Quelques-uns ont des sorts écrits en marge de textes ordinaires, les livres de recettes étant le moyen privilégié pour dissimuler leur véritable nature.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-livres-caches-de-chamon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "31e9ef8c7d65645b"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24108,7 +24680,20 @@
     "enc": 1,
     "availability": null,
     "qualities": [],
-    "desc": "Nombreux sont ceux qui pensent que ce livre est une légende, une histoire créée pour avertir les jeunes apprentis des dangers de la Magie. Néanmoins, des érudits pensent que ce grimoire a été écrit par Alexy Krampi et terminé par Felix Ottermann. Il est mentionné pour la dernière fois dans la chanson traditionnelle du Middenland *« Plus jamais sorcier »* où le livre avertirait que *« Ne devraient tenter de contrôler la Magie, que seuls ceux dont son maniement est accompli »*.\n\nTreize des Sorts les plus puissants sont écrits à l'intérieur du grimoire. Cependant, un ou plusieurs d'entre eux sont des pièges. Un sorcier qui essaye de lancer un Sort à partir du grimoire peut effectuer un Test de **Savoir (Magie) Intermédiaire (+0)** pour comprendre cette difficulté. Sur un échec, il subit des Dégâts égaux à 1d10 + le NI du Sort à la tête, en ignorant les PA.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-tome-de-pouvoir-de-krampi",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f1a07bcd3ac688e8"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24362,7 +24947,20 @@
         }
       }
     ],
-    "desc": "**Bienfait :** +20 à la Compétence Projectiles (Arc)\n\n**Méfait :** 1 État *Hémorragique*\n\n**Déclencheur :** une attaque réussie avec +2 DR ou moins **Description :** Cet arc est fabriqué à partir d'un beau bois souple et semble avoir un équilibre et un poids parfaits. Pour les humains, les nains et les halflings, il semble être de facture elfique, mais tout elfe expérimenté dans la fabrication ou le maniement des Arcs elfiques s'apercevra immédiatement du contraire. En combat, l'arc confère +20 à la Compétence Projectiles (Arc). Cependant, lorsqu'une attaque est réussie avec un DR de +2 ou moins – c'est-à-dire, si la cible n'est atteinte que grâce au Bienfait – l'arc se dérègle : il tressaille de manière irrégulière et l'une de ses extrémités frappe l'archer de manière invraisemblable, ou bien la corde se casse net dans sa main, au niveau de son oreille ou de son visage, lui tranche un doigt, etc. L'archer reçoit alors 1 État *Hémorragique*.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arc-d-empathie-sanglante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "9cf45e35d1b2c284"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24401,7 +24999,20 @@
         "mod": -100
       }
     ],
-    "desc": "**Bienfait :** pas silencieux qui ne laissent pas de trace\n\n**Méfait :** *« crissements »* bruyants **Déclencheur :** Tests de Discrétion\n\n**Description :** En marchant normalement, ces somptueuses bottes en cuir finement travaillées ne laissent pas de traces de pas et ont un son presque imperceptible. Elles ne peuvent donc pas être pistées. Cependant, dès que l'on essaye d'être silencieux (à chaque fois que le Personnage qui porte les bottes effectue un Test de Discrétion), elles émettent un grincement sonore qui équivaut à un Échec Stupéfiant, indépendamment du résultat du Test. Curieusement, même si le Personnage enlève les bottes ou les range dans un sac, le bruit se reproduit pour n'importe quel Test de Discrétion : elles émettent un couinement tant que le porteur qui essaye d'être discret les transporte.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bottes-du-remords-soudain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "7e1d7d7ce0781385"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24470,7 +25081,20 @@
         "mod": 20
       }
     ],
-    "desc": "**Bienfait :** +20 à la Compétence Corps à corps (Base)\n\n**Méfait :** −1 Point de Chance\n\n**Déclencheur :** une frappe réussie avec +2 DR ou moins **Description :** Cette dague possède une lame brillante et lustrée en métal poli, et une poignée faite d'un ivoire blanc éclatant. Elle donne +20 en Corps à corps (Base), mais enlève 1 Point de Chance à chaque fois que le bonus fait la différence entre une réussite et un échec, c'est-à-dire lorsqu'une frappe est réussie avec +2 DR ou moins.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dague-voleuse-de-chance",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "3d0f1f45ae032772"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24621,7 +25245,20 @@
         }
       }
     ],
-    "desc": "**Bienfait :** +30 à la Compétence Corps à corps (Base) **Méfait :** 1 Point de Blessure +/− l'État *Assourdi*\n\n**Déclencheur :** une attaque réussie avec +3 DR ou moins **Description :** Ce marteau comporte une étrange rune inscrite et donne +30 en Corps à corps (Base). La rune n'apparaît dans aucune langue connue ou reconnaissable et les nains nient en avoir une quelconque connaissance. Avec une attaque réussie de +3 DR ou moins, le marteau maudit émet à chaque fois un bruit retentissant qui sonne comme des métaux s'entrechoquant, et ce quelle que soit la matière que le marteau frappe. Ce bruit sonore perce les tympans de tous ceux qui se trouvent dans un rayon 6 mètres du porteur, lui y compris, et entraîne 1 Blessure indépendamment de l'Endurance ou de l'Armure portée.\n\nLa première fois que cela arrive, tous ceux qui prennent 1 Dégât doivent effectuer un Test de **Résistance Complexe (−10)** ou recevoir l'État *Assourdi*. Porter un casque ou mettre une étoffe quelconque sur les oreilles protège de l'État *Assourdi*, mais pas des Blessures infligées par le bruit. Si ceci se produit deux fois au cours du même combat, tous les personnages qui subissent des Blessures reçoivent également l'État *Hémorragique*.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dechireur-de-sociabilite",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "8e209751703c0e22"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24689,7 +25326,20 @@
         "id": "maudit"
       }
     ],
-    "desc": "**Bienfait :** aucun\n\n**Méfait :** l'inverse du Trait de créature *Protection* **Déclencheur :** lorsqu'un adversaire rate un coup\n\n**Description :** Cette malédiction, l'une des rares sans avantage significatif, est apposée sur une fibule antique simple, mais assez élégante. Cette broche est suffisamment petite pour être glissée dans le bagage, sac à dos ou poche de quelqu'un. La malédiction qui y est rattachée est l'inverse du Trait de créature *Protection* (**WFJDR**, page 341). Si un coup rate le possesseur de cet objet maudit, lancez 1d10. Sur un résultat de 7, le coup s'abat avec +1 DR ; ajoutez +1 DR à chaque nombre supérieur à 7. Beaucoup de gens meurent avant de s'apercevoir que cet objet est maudit.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fibule-d-attraction-non-souhaitee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "11da913583ad219a"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24851,7 +25501,20 @@
         }
       }
     ],
-    "desc": "**Bienfait :** +20 à la Compétence Projectiles (Poudre noire)\n\n**Méfait :** une odeur infâme pendant 24 heures\n\n**Déclencheur :** une attaque réussie avec +2 DR ou moins **Description :** Le pistolet accorde +20 à la Compétence Projectiles (Poudre noire). À chaque fois qu'une attaque est réussie de +2 DR ou moins avec cette arme, elle émet un nuage nauséabond de poudre noire qui colle au porteur pendant 24 heures. Pendant ce laps de temps, le Personnage a −30 en Sociabilité. Les PNJ chercheront à tout prix à l'éviter et quiconque a un sens de l'odorat développé et se trouve à 6 mètres ou moins de lui doit réussir un Test de **Résistance Difficile (−20)** ou bien vomir.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pistolet-de-solitude-involontaire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "f65bcdca85601937"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -31885,5 +32548,54 @@
       "page": 31,
       "note": "EERC 033 l.15"
     }
+  },
+  {
+    "id": "feu-dragon",
+    "type": "trappings",
+    "label": "Feu-dragon",
+    "accord": "masculin",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+      "id": "feu-dragon"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "concoct-drakefire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ec6e351fc675e3ce"
+        }
+      ]
+    },
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 66,
+      "note": "LSS 42 l.77"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 93,
+        "quote": "12 shots of Drakefire can either be purchased for 1GC"
+      }
+    ]
   }
 ]

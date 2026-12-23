@@ -383,7 +383,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Grands, bruyants, brutaux et extrêmement violents, les ogres sont animés par le besoin de remplir leur énorme ventre musclé. Ils manquent d'astuce ou d'intelligence pour le faire avec subtilité, optant d'emblée pour la force dans la plupart des situations.\n\nOriginaires des terres situées très à l'est, les ogres sont répandus dans le Vieux Monde car ils adorent errer, toujours à la recherche de nouvelles proies. Au cours de leurs voyages à but alimentaire, longs de plusieurs décennies, ils mettent tout en œuvre pour s'intégrer, portant des vêtements de la région et suivant les coutumes locales qu'ils comprennent, car cela leur permet d'attirer plus facilement leur prochaine proie.\n\nDans l'Empire, ils servent souvent dans l'Armée et sont souvent aperçus dans les grandes villes, où ils sont recrutés pour leurs muscles. La Guilde des Vieux halflings (des entrepreneurs en construction) a effectivement monopolisé le travail bon marché des ogres dans nombre de villes et cités de l'Empire, source d'un grand mécontentement pour ses rivaux.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "77",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ogre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "d8105e5808dbcbd7"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 312
@@ -481,7 +494,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Le mari de Béthilda a été massacré par des hommes-bêtes attaquant le village de Reikherz. Quatre mois plus tard, elle fut expulsée pour ne pas avoir payé son loyer. Désespérée, Béthilda se rapprocha de son cousin, un hors-la-loi recherché. Après s'être laissée persuader, Béthilda rejoignit sa bande de bandits qui sévissait sur la route de Karstadt-Siedlung et fut surprise de trouver aussi intéressant le vol de grand chemin. Aujourd'hui, elle voyage en tant que Bella la Noire et s'est bâti une réputation de brutalité impitoyable, ce qui inquiète grandement son cousin.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "77",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bella-la-noire-bandit-humain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "83888f387fd822e1"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 313
@@ -551,7 +577,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Pol pensait qu'il suivrait les traces de ses parents, dirigeant la boulangerie Bertram à Tahme, mais les dieux avaient d'autres projets pour lui. C'est le jour de son vingt-troisième anniversaire, le jour où sa femme l'a découvert au lit avec sa sœur et a voulu partir avec leurs trois enfants, que quelque chose a basculé. Les badauds ont affirmé que ses yeux luisants étaient violets et que de la fumée lavande sortait de ses mains. Pour Pol, le monde devint rouge alors que la boulangerie flambait. C'était il y a sept ans. Pol est depuis sur la route avec ses trois enfants, fuyant désespérément les Répurgateurs et les mandataires de sa femme. Il ne se laissera pas attraper. Ses enfants ont besoin de lui.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "77",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pol-dankels-sorcier-humain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "375eeb38808e7185"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 313
@@ -725,7 +764,20 @@
       "maitre-de-la-bete",
       "vol-du-destin"
     ],
-    "desc": "La grâce et la sophistication de l'aristocratie estalienne associées à la présence et la stature de la noblesse de l'Empire font de Balacañon un membre respecté de la haute société. Et le fait qu'elle soit un sorcier la fait craindre à juste titre. Véritable machine de guerre, Balacañon combine son éducation avec les énergies primitives de Ghur pour se démarquer.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "eusapia-balacanon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "04a86a57bc5ace12"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 48
@@ -846,7 +898,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les araignées géantes se tapissent au plus profond des forêts et des grottes de l'Empire, mais elles peuvent vivre n'importe où, y compris dans les greniers poussiéreux et les caves sombres. La plupart capturent leurs proies à l'aide de toiles solides avant de leur injecter du venin. Bien que la plupart aient la taille d'un grand rat, certaines espèces d'araignées géantes sont effroyablement grandes. Les gobelins des forêts capturent souvent de grands spécimens pour en faire des montures.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "araignee-geante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "26a41b347c70b499"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 314
@@ -937,7 +1002,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les chevaux sont élevés pour différents usages, servant de montures rapides aux Messagers, de destriers robustes pour les Chevaliers et de chevaux de traits pour les fermiers. Ils sont tellement utilisés que le commerce de chevaux est presque une compétition sportive au Reikland. Les maquignons (les vendeurs de chevaux) sans scrupule cherchent à se faire de l'argent sur le dos d'acheteurs ignorants, en lissant la robe et limant les dents des vieux chevaux, ou en leur bourrant les naseaux de petits chiffons pour éponger le mucus. Un acheteur non averti devrait donc se montrer prudent.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cheval",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "381395f25f59045d"
+        }
+      ]
+    },
     "specialisationDeDressage": "cheval",
     "source": {
       "book": "livre-de-base",
@@ -1045,7 +1123,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les chiens sont élevés pour une myriade de raisons à travers le Vieux Monde. Alors que les toutous choyés des courtisans d'Altdorf ne sont une menace que pour la dignité d'un Joueur, les espèces plus grandes, y compris celles élevées pour la guerre ou les combats de chiens, peuvent représenter une menace considérable.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chien",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d06c8f6e31813347"
+        }
+      ]
+    },
     "specialisationDeDressage": "chien",
     "source": {
       "book": "livre-de-base",
@@ -1160,7 +1251,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les loups chassent généralement en meute et ont la réputation d'être des chasseurs tenaces, poursuivant sans relâche leurs proies sur des dizaines de kilomètres. Plusieurs espèces rôdent dans le Reikland, dont les redoutables loups géants, capturés et élevés par des gobelins qui les utilisent comme gardes ou montures.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "loup",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4d31c83ce9825cbd"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 315
@@ -1263,7 +1367,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Arpentant les étendues sauvages du Reikland, les Ours sont solitaires et généralement farouches, agressifs que lorsque des intrus menacent leurs petits ou s'ils sont blessés. Quand la nourriture se raréfie, ils se rapprochent des villages non protégés et des voyageurs, en particulier ceux qui se montrent négligents avec leurs provisions.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ours",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "03850d92d9b8215b"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 315
@@ -1346,7 +1463,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les pigeons sont élevés dans tout le Reikland pour transporter des messages de toutes sortes. Récemment, ils ont gagné en renommée pour le transport de chargements plus mortels, car l'oiseau facilement accessible est devenu populaire parmi les Ingénieurs, qui les utilisent pour déployer leurs « bombes-pigeons » à des degrés divers de réussite.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pigeon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "58aa3fd76ed43482"
+        }
+      ]
+    },
     "specialisationDeDressage": "pigeon",
     "source": {
       "book": "livre-de-base",
@@ -1472,7 +1602,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les rats s'infiltrent partout et sont particulièrement répandus dans les cités et les villes. Plus la population est dense, plus les rats s'entassent avec eux, ce qui est particulièrement néfaste quand les créatures sont porteuses de maladies. Généralement de petite taille, ils peuvent atteindre des proportions monstrueuses, et l'on rapporte la présence de rats sous Altdorf, de la taille d'un humain voire plus grands. On utilise des pièges à rats pour les garder sous contrôle.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rat-geant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b6597060d654cb15"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 316
@@ -1582,7 +1725,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "À la recherche de nourriture dans la forêt, les sangliers sont des créatures solitaires, qui, lorsqu'ils sont acculés, se battent en utilisant leurs défenses aiguisées avec une ténacité qui stupéfait ceux qui n'y sont pas préparés. Bien que la plupart mesurent entre 1m50 et 1m80 de long, certains atteignent des proportions remarquables. Les plus grands d'entre eux sont très prisés des orcs, qui les utilisent comme de féroces montures de guerre.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sanglier",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a0b10bf2eec4eb49"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 316
@@ -1691,7 +1847,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "On trouve des serpents dans tout l'Empire, en particulier dans les forêts profondes. La plupart sont inoffensifs, mais certains utilisent un venin mortel ou enserrent leurs victimes jusqu'à ce qu'elles meurent par suffocation. Comme beaucoup de créatures du Vieux Monde, ils peuvent atteindre des proportions gigantesques, représentant un réel danger même pour le plus fort des mercenaires.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "serpent",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f6732c06031e438d"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 317
@@ -3110,7 +3279,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les squigs sont de grandes créatures fongoïdes, en général de forme ronde, qui vivent sous terre dans les grottes les plus profondes et les plus sombres. Ils arborent une gueule béante et de grandes dents pointues. Ils sont prisés des gobelins pour leur chair et leur peau, mais aussi comme gardes ou animaux de compagnie.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "squig-des-cavernes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c9ff25d06c3a72a3"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 323
@@ -6396,7 +6578,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "En progressant dans votre Carrière de chevalier, vous allez d'abord acquérir un cheval de selle, puis un destrier, un puissant cheval de guerre qui constitue une menace à part entière pour vos ennemis.\n\nS'occuper de cette bête magnifique n'est pas une mince affaire. En campagne ou sur la route, vous devez lui trouver une écurie et le panser, soit en utilisant votre Compétence Soin aux animaux, soit en employant quelqu'un d'autre pour s'en charger. Un destrier bien dressé peut coûter plus de 230 CO, donc remplacer votre monture ne sera pas facile.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-chevaux",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "60f3d089a67253c0"
+        }
+      ]
+    },
     "specialisationDeDressage": "cheval",
     "source": {
       "book": "aux-armes",
@@ -8596,7 +8791,20 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Bien que le « brochet du Stir », tacheté de gris et de vert, ait presque disparu du Stirland, on le trouve encore dans certains lacs et rivières ailleurs dans l'Empire. C'est l'un des plus grands prédateurs d'eau douce du Vieux Monde, capable d'atteindre une longueur de 6 mètres et un poids de plus de 1,8 tonne. Il dévore tous les êtres assez inconscients pour croiser son chemin, mais se nourrit principalement d'un mélange de poissons, d'anguilles et de sangsues. Les jeunes brochets du Stir, appelés brochetons, sont réputés pour leurs qualités médicinales et sont donc très recherchés.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brochets-du-stir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "11e3a3dadf9e8a51"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 88
@@ -13607,7 +13815,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "« Enfant d'Ulric » est un terme utilisé dans tout l'Empire pour désigner les humains capables de se transformer entièrement ou partiellement en loup. La plupart peuvent prendre la forme d'un hybride terrifiant : une puissante créature à tête de loup et couverte de fourrure, pourtant toujours capable de se tenir debout.\n\nLa nature de telles créatures est obscure, mais la plupart des habitants de l'Empire les considèrent comme des abominations du Chaos. C'est notamment le cas du culte de Sigmar, et leurs répurgateurs font tout leur possible pour les éradiquer. Pourtant, la transmission de leurs capacités par hérédité les rend différentes des mutants ordinaires. On ne croise que peu de ces créatures dans les Terres du Sud, mais elles sont moins rares au nord, où les traditions folkloriques les associent à la bénédiction d'Ulric. Certaines vivent même au sein de communautés humaines isolées dans les bois, où elles s'occupent de protéger la nature.\n\nMais il est indéniable que la corruption du Chaos peut causer ou exacerber la lycanthropie, et même les Enfants d'Ulric qui vivent au sein de communautés humaines peuvent avoir du mal à contrôler les accès de rage sanguinaire qui les assaillent lorsqu'ils se transforment. Même les plus fervents défenseurs des droits des lycanthropes font de leur mieux pour garder leurs distances.\n\nLes Enfants d'Ulric n'ont pas de profil défini. Le MJ doit créer un personnage humain, puis décider du degré de manifestation de ses capacités. Certains Enfants d'Ulric se transforment complètement en loups (voir **WFJDR**, p. 315). Ceux qui peuvent prendre la forme d'un hybride altèrent leur profil selon les règles suivantes lorsqu'ils se transforment. Le MJ peut aussi choisir si le personnage garde ses Compétences et ses Traits lorsqu'il adopte sa forme hybride.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enfant-d-ulric",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "a4f6a2f66ea230a1"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 116
@@ -13662,7 +13883,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "« Enfant d'Ulric » est un terme utilisé dans tout l'Empire pour désigner les humains capables de se transformer entièrement ou partiellement en loup. La plupart peuvent prendre la forme d'un hybride terrifiant : une puissante créature à tête de loup et couverte de fourrure, pourtant toujours capable de se tenir debout.\n\nLa nature de telles créatures est obscure, mais la plupart des habitants de l'Empire les considèrent comme des abominations du Chaos. C'est notamment le cas du culte de Sigmar, et leurs répurgateurs font tout leur possible pour les éradiquer. Pourtant, la transmission de leurs capacités par hérédité les rend différentes des mutants ordinaires. On ne croise que peu de ces créatures dans les Terres du Sud, mais elles sont moins rares au nord, où les traditions folkloriques les associent à la bénédiction d'Ulric. Certaines vivent même au sein de communautés humaines isolées dans les bois, où elles s'occupent de protéger la nature.\n\nMais il est indéniable que la corruption du Chaos peut causer ou exacerber la lycanthropie, et même les Enfants d'Ulric qui vivent au sein de communautés humaines peuvent avoir du mal à contrôler les accès de rage sanguinaire qui les assaillent lorsqu'ils se transforment. Même les plus fervents défenseurs des droits des lycanthropes font de leur mieux pour garder leurs distances.\n\nLes Enfants d'Ulric n'ont pas de profil défini. Le MJ doit créer un personnage humain, puis décider du degré de manifestation de ses capacités. Certains Enfants d'Ulric se transforment complètement en loups (voir **WFJDR**, p. 315). Ceux qui peuvent prendre la forme d'un hybride altèrent leur profil selon les règles suivantes lorsqu'ils se transforment. Le MJ peut aussi choisir si le personnage garde ses Compétences et ses Traits lorsqu'il adopte sa forme hybride.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enfant-d-ulric",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "a4f6a2f66ea230a1"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 116
@@ -13829,7 +14063,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les loups blancs mythiques sont très présents dans le folklore populaire. Ils ont tantôt représenté un danger incommensurable, tantôt endossé le rôle de protecteurs bienveillants. Nul ne sait rien des origines de ces créatures. Dans le folklore, Ulric a engendré de nombreux enfants avec des femmes Teutogens ; certains plaisantins éméchés suggèrent que les loups blancs sont peut-être les descendants des louves qui ont tapé dans son œil lubrique. Quoi qu'il en soit, les loups blancs sont des monstres rares, énormes et couverts d'une fourrure épaisse d'un blanc argenté. Ils sont plus féroces et plus intelligents que les loups des autres espèces.\n\nAux yeux du clergé d'Ulric, les loups blancs sont des créatures sacrées qui incarnent les défis associés à leur dieu. Partir en quête d'un loup blanc, le pourfendre et s'emparer de sa fourrure est un véritable rite de passage pour les dirigeants du culte. Seule une poignée d'élus a pu accomplir ce haut fait.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "loup-blanc",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "cfc9e0df0cc1e654"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 117
@@ -14013,7 +14260,20 @@
       }
     ],
     "spells": [],
-    "desc": "L'ogre gladiateur devenu mercenaire est bien connu dans toute la Tilée, ainsi que dans les parties les plus à l'est de l'Empire, à la fois pour la rapidité avec laquelle il commet ses meurtres et pour son empressement à manger ses victimes. À plusieurs reprises, il a commencé à dévorer des morceaux de ses adversaires dans la fosse alors que leur combat n'était pas encore terminé. Isrogdal est actuellement très demandé dans le milieu criminel de l'Empire, car en tant que gros bras intimidant, il n'a pas son pareil. Son « enthousiasme » l'a déjà contraint à déménager plusieurs fois, car plus d'un « client » avec qui il devait simplement discuter s'est retrouvé dans son assiette.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "capitaine-hrothyogg",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "6d956fca6485b677"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 14
@@ -14346,7 +14606,20 @@
       }
     ],
     "spells": [],
-    "desc": "L'histoire de Nazzaalta est assez connue sur les quais d'Ubersreik, non pas en raison de sa banalité, mais parce qu'elle a tendance à la raconter en hurlant à toute heure de la journée. Née à bord d'un navire remontant le Reik depuis Marienburg et jetée sous un pont, Nazzaalta aurait dû connaître une mort certaine. Mais c'était sans compter sur une bande de débardeurs qui ont perçu sa valeur dès son plus jeune âge. Ils l'ont donc prise sous leur aile et l'ont élevée comme l'une des leurs.\n\nGrâce à sa musculature, cette ogresse infatigable est plus que la bienvenue sur les quais, mais c'est surtout sa voix retentissante qui attire l'attention. Avec le temps, même les hauts responsables de la Guilde des débardeurs ont fini par comprendre la véritable utilité d'un ogre à la voix porteuse : il est difficile de dire « non » à quelqu'un qui ne demande qu'à vous dévorer tout entier.\n\nNazzaalta aime ce qu'elle est devenue. Sur les quais, où elle est bien nourrie, elle se sent chez elle. De plus, les passants ont l'air d'apprécier les histoires à dormir debout qu'elle recueille auprès des marins qui vont et viennent en permanence. Et de temps en temps, les personnes bienveillantes qui lui disent quoi ramasser et où le poser lui ordonnent d'écraser le bras ou de casser les jambes de quelqu'un. Qu'est-ce qu'une ogresse pourrait demander de plus ?",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nazzaalta-affabule",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "93786b1ce663f82d"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 26
@@ -14634,7 +14907,20 @@
       "le-voile-violet-de-shyish",
       "vol-de-vie"
     ],
-    "desc": "La Première Menace de Middenheim est une puissante monstruosité morte-vivante, qui ressemble à la fois à un fantôme immatériel et à une entité vampirique. L'origine de Babrakkos est une zone d'ombre, mais les érudits pensent que le manque de sites consacrés à la Foi antique dans la région, ainsi que les étranges propriétés nécromantiques du Fort de Bronze indiquent qu'un puissant nécromancien y a régné avant que les Teutogens ne s'y installent. Babrakkos était peut-être un serviteur, un ami ou un rival de Morath, le nécromancien qui vivait auparavant au Fort d'Airain.\n\nIl a passé plus de deux mille ans à rassembler ses forces afin de pouvoir se manifester dans le monde de nouveau. Au départ, la liche peut uniquement s'incarner sous une faible forme spectrale, mais au fur et à mesure que ses serviteurs commettent davantage d'actes en son nom, elle devient bel et bien une entité morte-vivante mortelle. Les Mangeurs du Monde ont un sanctuaire dédié à Babrakkos dans les caves d'un bâtiment de l'Altmarkt (voir p. 33). C'est ici qu'ils rangent les artefacts qu'ils réussissent à dérober. Babrakkos se manifeste dans cette région et y reste jusqu'à ce que la maladie et le désordre atteignent un tel paroxysme qu'il se sent prêt à errer de nouveau dans le monde des mortels.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "babrakkos-liche",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "76292b777d2f9974"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 157
@@ -14791,7 +15077,20 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Créature minuscule d'à peine une trentaine de centimètres de haut, recouverte de toiles d'araignée luminescentes qui sourdent de tout son corps. Grain d'achillée garde son existence secrète, mais il a causé plus de maux de tête à Middenheim que Grom la Panse ou Vlad von Carstein. Grain d'achillée est un lutin : bien que chétif, physiquement parlant, sa puissance magique et sa méfiance malveillante envers les mortels sont considérables.\n\nIl y a des siècles de cela, Grain d'achillée a trouvé un moyen de sortir de la clairière, et se retrouver propulsé au cœur de la vie trépidante et industrieuse de l'humanité éphémère l'a profondément dégoûté. Il est resté caché, inconnu, dans la Clairière aux Songes, et ne sortait de sa cachette pour voleter dans la cité que lors des nuits sans lune, afin d'en apprendre plus sur l'endroit misérable et révoltant qu'il avait découvert.\n\nSon ennui et ses caprices l'ont poussé à la malveillance, et Grain d'achillée s'est assigné la tâche de tourmenter les citoyens. Il a secrètement drainé la fertilité de plusieurs Middenheimers d'importance, ce qui les a condamnés, eux et leur poignée de descendants en déclin, à voir s'étioler leur lignée. De Boris Todbringer à « l'Homme », plusieurs des personnalités les plus puissantes de Middenheim ont été privées de leur appétit pour l'amour ou l'intimité à cause de la malédiction de Grain d'achillée.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grain-d-achillee-le-lutin",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "67b9b111196cb9ca"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 67
@@ -14913,7 +15212,20 @@
       }
     ],
     "spells": [],
-    "desc": "Le Châtelain-Chef de guerre de Sous-Middenheim est un skaven vieux et pernicieux nommé personnellement par un Seigneur de la Ruine du nom de Chef de guerre-Général Paskrit l'Immense. Gnawretch Skrray a le devoir d'attirer la résolution et l'efficacité des habitants de Sous-Middenheim. Il arpente les terriers, revêtu de l'acier rouillé des guerriers d'élite skavens, et quiconque s'attarde sur son chemin reçoit un coup de crochet ou l'atroce douleur de son dard.\n\nGnawretch était autrefois l'incarnation du guerrier skaven : grand, musclé et doté d'une fourrure épaisse et sombre. Réputé pour son impitoyable résilience, notamment lors d'une campagne dans les Montagnes du Bord du Monde où il a souffert de la famine et a dévoré sa propre queue et sa main gauche. Une sombre obstination lui a permis de survivre à ses blessures et d'obtenir le respect des skavens inférieurs. Le Chef de guerre-Général Paskrit a pris Gnawretch à son service, rompant ses liens avec son clan et allongeant son espérance de vie à l'aide d'élixirs de malepierre. Gnawretch s'est fait pousser une nouvelle queue, avec au bout un dard jaune vif. Il n'a pas eu autant de chance pour sa main, et porte une prothèse en forme de crochet.\n\nComme tous les bons tyrans, Gnawretch est un bureaucrate accompli qui adore faire respecter les quotas et les programmes. Si un groupe de recherche de nourriture Scruten revient en retard, ou si des chercheurs Moulder réquisitionnent plus de malepierre que prévu, il consigne ces écarts et distribue des sanctions sans attendre. Curieusement, il aime particulièrement rendre les autres aveugles. Un subalterne qui lui déplait une fois perd son œil gauche, et ceux qui récidivent se retrouvent à tâtonner aveuglément dans les terriers, condamnés à être tués et dévorés par leurs anciens camarades.\n\nGnawretch cherche à gagner de la gloire par le biais d'une gestion efficace de Sous-Middenheim. Il espère qu'un rationnement strict permettra d'augmenter la population. Il envoie des groupes d'éclaireurs du clan Scruten dans la zone environnante pour trouver des éclats de malepierre. Il en consomme la majorité, mais il stocke le reste pour les offrir au clan Skryre dans l'espoir qu'ils soutiennent le projet. En outre, il demande régulièrement au conseil l'autorisation de creuser des fosses de reproduction et un temple dédié au Rat Cornu, dans l'espoir d'améliorer les perspectives et la réputation du repaire.\n\nMais le conseil veut des résultats avant tout. Il souhaite que Gnawretch découvre les sources de la distribution d'eau de Middenheim et ce qui alimente la Flamme éternelle. Gnawretch envoie donc des groupes d'éclaireurs dans les tunnels supérieurs, mais sans succès. Ceux qui explorent les zones les plus intéressantes pour Gnawretch sont attaqués par un adversaire gigantesque que les skavens sont incapables d'identifier. Les rares survivants de ces attaques décrivent une « chose très grande à tête de chèvre ».",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chatelain-chef-de-guerre-gnawretch-skrray",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "3dd13c1a0f58dac3"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 109
@@ -15039,7 +15351,20 @@
       "menace-rampante",
       "infecte-benediction"
     ],
-    "desc": "Kanker Flett du clan Pestilens est le prélat des sous-sols de Middenheim, un rang accordé aux individus chargés d'implanter les Pestilens dans une région où le clan était jusqu'alors inactif (Kanker a ajouté l'« Archi » lui-même et cela ne semble déranger personne).\n\nKanker et une clique de serviteurs Moines de la Peste viennent se s'installer dans Sous-Middenheim. Les valets chamailleurs de l'Archiprélat le portent d'un endroit à un autre sur un brancard de bois, car ses jambes ont dépéri et sa silhouette émaciée, cachée par ses vêtements verts en lambeaux, n'est plus qu'une enveloppe paralysée et véreuse. Kanker et son entourage font profil bas, et marmonnent des litanies dévouées au Rat Cornu à ceux qui peuvent les entendre. Même s'ils offrent leurs services au Châtelain-Chef de guerre, ce dernier ne sait pas vraiment comment les employer. Gnawretch et Kanker animent des conférences au cours desquelles Kanker jure de déchaîner une épidémie dans Middenheim une fois que Gnawretch aura découvert une source d'eau.\n\nKanker adorerait répandre une épidémie dans la ville au-dessus, mais il aimerait tout autant la déchaîner chez les skavens. Le Dieu Cornu qu'il vénère est Nurgle, et s'il terrasse Middenheim ou Sous-Middenheim avec une épidémie, son protecteur divin en sera ravi.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "archiprelat-kanker-flett",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "11820a2532e3d5be"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 110
@@ -15179,7 +15504,20 @@
       }
     ],
     "spells": [],
-    "desc": "Skree lui-même ne sait plus lesquelles de ses malformations sont dues à une mutation ou à la chirurgie. Il ressemble davantage à un phacochère à écailles qu'à un rat. Chacune de ses mains possède six doigts et deux pouces. Sa silhouette colossale est habillée de tabliers de cuir avec toutes sortes de boucles et de lanières percées par des rangées de cornes tranchantes qui sortent de son dos voûté.\n\nSkree est le chef du clan skaven Moulder, qui a été envoyé dans Sous-Middenheim depuis Malefosse, une forteresse skaven située au nord dans les Montagnes du Bord du Monde au nord. Les Moulder sont soi-disant venus aider le Châtelain-Chef de guerre Gnawretch pour ses expéditions en lui fournissant des rats pisteurs entraînés en échange de malepierre.\n\nLes maîtres de Malefosse ont des intentions secrètes. Pour eux, Middenheim est associée à des légendes telles que les terribles loups blancs ou des humains qui se transforment en animaux avant de reprendre leur forme originale. La capture et l'étude de ces spécimens est essentielle à Malefosse. Le niveau de tolérance du corps humain à la malepierre les intéresse également. Skree a été chargé d'obtenir des sujets pour mener des expériences. Les négociations avec Gnawretch n'ont rien donné, car le Châtelain-Chef de guerre est trop prudent pour dévoiler son jeu en enlevant directement des Middenheimers.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maitre-moulder-skree",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c4714e595dcafdbe"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 110
@@ -15312,7 +15650,20 @@
       }
     ],
     "spells": [],
-    "desc": "Wolfgard semble l'exemple type du garde honnête et courageux, arborant les tresses dorées d'un héros Teutogen et les splendides moustaches en forme de guidon chères aux officiers à cheval du Reikland. Soldat comptant de nombreuses années de service, son armure est couverte de médailles qui lui ont été décernées pour son service par les Middenmarshalls. Il polit toujours son armure jusqu'à ce qu'elle soit étincelante et s'adresse à ceux qui passent par la porte ouest avec politesse et en respectant autant que possible la procédure.\n\nIl est à la tête de l'équipe de gardes de la porte ouest cinq jours par semaine. Ses soldats maudissent ses ordres, car il se montre consciencieux et exigeant, leur ordonnant souvent de fouiller chaque pièce de chargement entrant dans la cité. Wolfgard insiste également sur la nécessité d'examiner méticuleusement ceux qui y entrent, considérant qu'il s'agit d'un devoir à l'égard du public.\n\nMais Wolfgard n'est pas le professionnel dévoué qu'il paraît être. Lorsqu'il ne travaille pas, il se rend dans l'auberge bretonnienne de l'Altquartier. Il y transmet des informations intéressantes au sujet des nouveaux arrivants à Middenheim au nain Alfric Demi-nez, un courtier en informations pour les Petits Rois. Wolfgard informe Alfric sur les objets précieux qu'il remarque lors de ses fouilles, ou de tout visiteur qui semble pratiquer des activités criminelles. En retour, on lui fournit des données sur les contrebandiers qui devraient arriver à Middenheim, afin qu'il puisse les arrêter, les ignorer ou leur extorquer de l'argent, selon leur affiliation.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sergent-wolfgard-hohmann",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "1063a285b76d331e"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 32
@@ -15457,7 +15808,20 @@
       }
     ],
     "spells": [],
-    "desc": "Wereburga est un sergent vétéran qui dirige les gardes de la porte nord de la cité quatre jours par semaine. Femme imposante proche de la soixantaine, elle est sculpturale et large d'épaules avec un nez anguleux semblable au bec d'un aigle géant. Son regard est si sévère et si perçant que ses soldats racontent des anecdotes selon lesquelles des contrebandiers auraient fait demi-tour avec leur chariot à sa seule vue.\n\nAprès des années à garder les portes, Wereburga est devenue cynique et réactionnaire. Elle soutient le journal Presse Sentinelle et croit en sa vision favorable à une autonomie absolue pour Middenheim. Elle adopte une approche extrêmement étroite d'esprit en ce qui concerne la protection des intérêts de Middenheim. Cela se traduit par l'habitude qu'elle a de faire signe aux visiteurs de passer lorsque ceux-ci proviennent du Nordland ou du Middenland et sont clairement des fidèles d'Ulric. Elle soumet en revanche tous les autres visiteurs à un contrôle sévère et déplaisant, en particulier s'ils viennent des provinces méridionales ou sont manifestement des fidèles de Sigmar.\n\nWereburga fait l'objet de plaintes fréquentes, ceux qui subissent ses contrôles intenses remarquant bien vite qu'ils font l'objet d'un traitement discriminatoire et que les ulricains ont droit à plus d'égards. Jusqu'à présent, personne n'a fait quoi que ce soit pour la réprimander, alimentant les rumeurs selon lesquelles cette attitude est courante au sein de la Garde de la cité dans son ensemble.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sergent-wereburga-krotpreffer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "f46a0a25f5db3a4a"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 32
@@ -15677,7 +16041,20 @@
       }
     ],
     "spells": [],
-    "desc": "Moritz est le deuxième fils d'Emil Valgeir et un militaire de Middenheim de longue date. Il a récemment été intronisé dans les rangs des Chevaliers du Loup Blanc, après avoir servi le régiment des Épées d'Ulric. Moritz est un soldat du Nord typique : pilosité faciale exubérante, crâne rasé et regard perçant d'un chevalier né. Son allure noble et sa diction nettement aristocratique en ont fait un meneur naturel sur le champ de bataille, et il a rapidement atteint le rang de capitaine.\n\nDepuis qu'il a rejoint les Loups Blancs, Moritz a du temps libre, puisque les chevaliers attachent plus de valeur aux prouesses individuelles qu'à l'entraînement en groupe. De ce fait, Moritz est devenu un peu dissipé, et passe la majorité de son temps à faire le tour des tavernes de Middenheim. Au cours des dernières semaines, il s'est lié d'amitié avec Wulfric, le fils bon à rien de Wilhelm Tore. Moritz ne réalise pas l'emprise qu'il a sur le jeune homme, et n'imagine pas les dégâts potentiels qu'il pourrait causer en persuadant Wulfric de poursuivre une carrière de soldat.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "capitaine-moritz-valgeir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "7efb17d8a23ff249"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 52
@@ -15810,7 +16187,20 @@
       }
     ],
     "spells": [],
-    "desc": "Stefan est arrivé à Middenheim il y a 20 ans alors qu'il n'était qu'un adolescent. Son père, un médecin, l'a pris comme apprenti, et Stefan a hérité de son adhésion à la Guilde des Médecins de Middenheim à sa mort. Stefan s'est entiché d'une artiste qui chantait des airs mélancoliques à la Lune Rouge, avant d'apprendre qu'elle souffrait d'une mutation causée par un éclat de malepierre logée dans sa peau.\n\nD'abord rebuté, Stefan a surmonté son préjugé et a éliminé la source de la corruption. Suite à cette expérience, il est devenu compatissant envers les individus affectés par une mutation. Il possède un petit cabinet de chirurgie dans le secteur Neumarkt, et on raconte qu'il peut supprimer les mutations à bas prix et en toute discrétion. Stefan est un membre estimé de la Guilde des Médecins, mais s'ils découvraient son attitude clémente envers les mutants, il serait rayé de leurs répertoires et persécuté.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stefan-hochen",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "10cf0aae836c4e3b"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 72
@@ -15954,7 +16344,20 @@
       }
     ],
     "spells": [],
-    "desc": "Marta arbore la blondeur, les grands yeux bleus et les fossettes d'une chevrière de l'Averland. C'est un bailli inhabituel : elle récupère de l'argent pour la Petite Reine Herla Heiwardt. Herla préfère envoyer un visage amical pour collecter sa redevance, du moins jusqu'à ce que les victimes de ses extorsions de fonds refusent de payer (et là, c'est un gang de coupe-jarrets qui est envoyé). Marta convient bien pour ce rôle : elle est charismatique, attirante et complètement amorale.\n\nMarta est tellement désarmante qu'elle trompe même Herla, et détourne régulièrement son butin pour se remplir les poches. Elle se montre également très futée pour évaluer la véritable valeur de n'importe quel bibelot et artefact que ses cibles entreposent chez elles, et accepte souvent de repartir avec un objet à priori sans valeur à la place d'un vrai paiement. Ces antiquités sont rapidement vendues dans les boutiques de prêteur sur gages. Marta s'assure que les comptes d'Herla sont bien équilibrés, puis met tout le reste de côté pour elle-même. Duper ainsi un baron du crime est très dangereux, mais Marta est rusée et prudente (et, jusqu'à présent, chanceuse). Elle espère un jour hériter de la couronne d'Herla.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marta-gerbenshreiber",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "9a79f5e6c7129957"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 72
@@ -16034,7 +16437,20 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Wulfric est un jeune marchand avec une incapacité remarquable à progresser, que ce soit physiquement ou intellectuellement. Wilhelm Tore, le magnat du verre, est son père. Même si Wulfric a fait preuve d'un talent de base pour la comptabilité, il peine à s'épanouir parmi les négociateurs et les entrepreneurs sans pitié qui côtoient son père. À vrai dire, Wulfric a honte d'être riche, et estime être indigne de l'immense héritage qui doit lui revenir.\n\nPlutôt que de fréquenter les acheteurs et les clients, Wulfric a pris l'habitude de s'installer au bar des différentes tavernes de Middenheim, où il a fait la connaissance du fringant capitaine Valgeir. Wulfric s'est en quelque sorte épris du capitaine, une affection platonique, mais intense à sa façon. Il ennuie tous ses autres amis en leur répétant les récits des nombreux exploits du capitaine.\n\nDésireux de suivre les traces de son idole, Wulric a récemment secrètement approché des recruteurs pour les régiments. Il est particulièrement mal adapté à la vie dans l'armée, et son père le renierait s'il découvrait qu'il avait manqué plusieurs réunions d'affaires en faveur d'un verre avec le capitaine de bataillon.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wulfric-tore",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "e06e4a054433d914"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 52
@@ -16146,7 +16562,20 @@
       }
     ],
     "spells": [],
-    "desc": "Waldtraud travaillait jadis dans les tanneries du Neumarkt. Apothicaire talentueuse, sa capacité à reconnaître et à mélanger les composés chimiques s'est avérée inestimable. Femme robuste aux épaules larges et au dos solide, elle s'enorgueillissait de transporter des peaux depuis et vers les fosses alcalines aux côtés des employés de la tannerie.\n\nLes tanneurs paient un lourd tribut pour leur travail, et après des décennies à exercer ce métier dans des conditions répugnantes, Waldtraud s'est retrouvée très abîmée, éprouvant des difficultés à respirer à cause de ses poumons enflammés. Désormais incapable de soulever des charges, Waldtraud a rassemblé ses économies et a déménagé dans le Nordtor, avec pour ultime ambition de mourir en paix.\n\nElle a pu trouver une seconde vie en travaillant à la fabrication du Délice de Ranald pour « l'Homme ». Des doses régulières de poudre apaisent la douleur dans sa poitrine mieux que des préparations médicinales, et, pour payer sa propre consommation, elle passe ses journées dans la Geist Haus à en produire plus. Sa supervision professionnelle a permis à « l'Homme » d'accaparer le marché avec un produit de qualité exceptionnelle.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "waldtraud-blass",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "03a5d51b61c94c6c"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 78
@@ -16266,7 +16695,20 @@
       }
     ],
     "spells": [],
-    "desc": "Pour tous, Ritta semble être une jeune femme naïve, récemment arrivée à Middenheim en provenance de la campagne. Elle porte les habits démodés typiques des jeunes filles issues de la ruralité, et imite l'accent d'une fille de fermier. En réalité, cette arnaqueuse futée est née et a grandi à Ostwald.\n\nElle escroque régulièrement les nouveaux arrivants dans la cité avec la même méthode. Ritta se tient à l'extérieur de la boutique de Pfandleiher, le prêteur sur gages, feignant de pleurer. Lorsqu'on lui demande ce qui lui cause ces tracas, elle raconte qu'elle est arrivée à Middenheim dans l'espoir de vendre une grosse pierre précieuse, un héritage familial, et a rencontré un homme qui lui a dit qu'il en obtiendrait un bon prix. Mais l'homme s'est enfui avec le bijou, qui est désormais proposé à la vente chez Pfandleiher au prix d'une Couronne. Ritta explique que sa seule consolation est que le bijou vaut dix fois ce montant. En réalité, il s'agit d'un bijou en toc sans aucune valeur, mais les pigeons crédules se jettent sur l'occasion dès que Ritta a le dos tourné. Pfandleiher et Ritta se partagent équitablement les profits.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ritta",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "036b7a70337f58ef"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 85
@@ -16400,7 +16842,20 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Du haut de ses 67 ans, Wulfrum est l'un des plus vieux serviteurs du graf Boris. Cela fait plus de quarante ans qu'il est l'intendant du Krallepalaz. Wulfrum est un meneur efficace capable de gérer le personnel permanent du petit palais, et il se débrouille remarquablement bien pour coordonner les cohortes de suivants qui accompagnent les invités importants qu'il doit héberger. Au cours de ses années de service, Wulfrum s'est occupé, et a reçu la gratitude personnelle, de 20 Comtes Électeurs, 2 Grands Théogonistes, et du Roi de Bretonnie.\n\nMais son âge avancé a rendu Wulfrum cynique et aigri. Lui qui était jadis un modèle de professionnalisme éprouve aujourd'hui une certaine rancune à l'encontre du graf Boris, qui n'a jamais cru bon de le promouvoir au poste de Chambellan. Dans un désir secret de prendre sa revanche sur le Graf, Wulfrum attise en secret les flammes du séparatisme nordlander. Toutes les deux ou trois semaines, il se rend à la taverne de la Cloche et du seau pour y laisser échapper tout ragot qu'il pense susceptible d'aider le Nordland à retrouver son indépendance.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wulfrum-viert",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "cef81ad47d79e335"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 89
@@ -16485,7 +16940,20 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Emmille travaille dans l'enceinte morne de l'Hôtel des Monnaies depuis presque trente ans. Elle n'était qu'une petite fille lorsqu'elle est devenue apprentie. Les années passées, penchée sur des matrices de pièces et prosternée devant les grandes figures qu'elle rencontrait sur le chemin de l'Hôtel des Monnaies, ont courbé son dos et rendu sa respiration sifflante.\n\nLa vie d'Emmille est sur le point de basculer. Il y a quelques jours, elle a découvert un vide sanitaire étriqué caché derrière un placard non loin de son poste de travail. Comme elle s'ennuyait et qu'elle n'était surveillée par personne, elle s'y est glissée et a découvert un petit réseau de galeries. Mais Emmille est tombée sur un spectacle qu'elle n'aurait jamais dû voir : une rencontre clandestine entre un grand homme d'allure royale et un autre vêtu comme un Chevalier Panthère de haut rang. Ils se tenaient dans une petite pièce uniquement éclairée par quelques bougies, et examinaient une bouteille bombée où se tortillait une créature éphémère.\n\nDepuis ce jour, Emmille est incapable de se concentrer sur son travail, et rumine sans cesse ce qu'elle a vu. Elle est devenue un peu paranoïaque, et elle est persuadée que ses péchés ne sont pas passés inaperçus. Elle est retournée dans les galeries pour s'assurer qu'elle n'y avait laissé aucun signe de sa présence, mais elle sait que si elle a oublié quoi que ce soit, un objet ou une empreinte, elle sera bientôt découverte. Emmille a prévu de s'enfuir loin de Middenheim tant qu'il en est encore temps. Mais l'Hôtel des Monnaies va rapidement s'inquiéter de son absence ; son départ devra donc être soudain, preste, et définitif.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "emmille-munzstatter",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "cb2eb0dbddf592cc"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 89
@@ -16622,7 +17090,20 @@
       }
     ],
     "spells": [],
-    "desc": "La plupart des chamanes de l'Ordre d'Ambre se sentent mal à l'aise dans les cités de l'Empire. D'habitude, ils revêtent des fourrures d'animaux ornées des crocs et des griffes de bêtes féroces pour attirer le Vent d'Ambre jusqu'à eux. Mais à Middenheim, *Ghur* est tellement omniprésent que les sorciers d'Ambre en reçoivent bien plus que nécessaire sans même se servir de leur attirail traditionnel. Certains des chamanes les plus sobres mènent même leurs recherches magiques dans la cité. Ces excentriques ont beaucoup de valeur aux yeux de l'Ordre d'Ambre, pour leur étude des singularités magiques qui imprègnent Middenheim.\n\nYanni fait partie des chamanes urbains de l'Ordre d'Ambre. Bien qu'elle vive, étudie et travaille à Middenheim, elle ressent aussi le besoin de passer une bonne partie de son temps dans les environs du Hohain : certains de ses rituels demandent d'être accomplis à l'un des rares endroits de la cité que l'on pourrait toujours qualifier de sauvage.\n\nYanni peut paraître étrange à ceux qui ont l'habitude des chamanes typiques de l'Ordre d'Ambre. Ses cheveux noirs sont toujours bien coiffés, et sa tenue est celle d'une citoyenne ordinaire. Mais elle porte aussi quelques-uns des insignes de son ordre : un crâne de rat orne le revers de son manteau, et plusieurs plumes sont accrochées au ruban de son chapeau. Elle s'interroge depuis peu sur les étranges tourbillons magiques qui enveloppent les menhirs. Cependant, malgré sa rigueur scientifique, elle n'a encore rien découvert d'inhabituel.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "yanni-weber",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c14acaf44431c4d1"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 69
@@ -16729,7 +17210,20 @@
       "horreur-obsedante",
       "mauvais-oeil"
     ],
-    "desc": "L'une des raisons expliquant le succès éclatant de l'organisation dirigée par « l'Homme » est sa propension à employer des utilisateurs de magie non agréés. Johen est un jeune homme au talent prononcé pour la sorcellerie. Avec sa carrure athlétique superbement proportionnée, son visage rond marqué par un large sourire étincelant et des cheveux blonds bouclés, il paraît plutôt désarmant. Il est toutefois un démoniste déterminé dont les habitudes personnelles choqueraient les fidèles du Sceptre de Jade.\n\nC'est à la magie noire de Johen que la Geist Haus doit de conserver sa réputation de lieu hanté. Il utilise des sorts tels que *Menace rampante*, *Malédiction de douleur paralysante*, *Horreur obsédante* et le *Mauvais œil* pour s'assurer que quiconque s'égare sur ce terrain se retrouve convaincu qu'une présence surnaturelle est tapie à l'intérieur de la maison.\n\nJohen a quelques talents d'apothicaire, mais il apprend beaucoup de Waldtraud, plus professionnelle. Il sait qu'elle est mourante et cherche à acquérir le plus de connaissances possible sur la préparation des produits chimiques avant qu'elle ne soit vaincue par sa maladie.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "johen",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "29973107c3f98682"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 80
@@ -16834,7 +17328,20 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Frère Bengt a maintenant la quarantaine, et il n'a plus la vigueur de la jeunesse. S'il ressemble en tout point au parfait zélote ulricain, avec de longues mèches de cheveux sombres en désordre et des yeux gris perçants, c'est en réalité un homme paisible et affable. Bengt est loquace, et il est capable de parler avec une telle vitesse et une telle intensité que la plupart de ses interlocuteurs ont du mal à le suivre. Passionné de savoir, il connait intimement tous les manuscrits de la Lore Haus dédiés à l'histoire ulricaine et à la loi religieuse.\n\nBengt est toujours intéressé par les histoires des aventuriers (à condition que ces derniers tolèrent ses incessantes interruptions). Si les Personnages acceptent de lui raconter le récit de leurs péripéties, ils gagneront facilement son amitié. Il pourra faire en sorte qu'un aventurier l'ayant convaincu de sa bonne nature et de ses nobles intentions puisse faire bénir ses armes dans la Flamme éternelle.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "frere-bengt",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "32a9dcc09457db23"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 102
@@ -17058,7 +17565,20 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Le Vizir est un nécromancien talentueux qui a dû fuir l'Arabie lorsque ses méfaits magiques ont été découverts. Étant donné que les philosophies qui régissent la maîtrise de la non-mort entrent en conflit avec celles de la mutabilité violente, la plupart des sorciers du Chaos condamnent la nécromancie. Le Vizir n'a pas ce genre de scrupules, et pense qu'une synthèse des disciplines sert davantage les dieux du Chaos. Très peu de personnes possèdent le talent de pratiquer à la fois la nécromancie et la démonologie sans devenir complètement fou, mais pour l'instant, Bhar a encore toute sa tête.\n\nSon approche innovante lui a rapporté des alliés chez les cultistes du Chaos, qui considèrent toute adhésion à une idéologie contreproductive. Lorsqu'il a quitté l'Arabie, la Main Pourpre de Middenheim l'a invité à les rejoindre pour aider leur service de recherches, l'*Ordo Terribilis*.\n\nLe vizir Bhar est un atout important du culte, malgré son refus de raser son bouc et sa tendance à s'afficher dans des soieries arabiennes qui attirent l'attention. Son âge est difficile à deviner, mais ses acolytes pensent qu'il est plus vieux qu'il en a l'air. Il a atteint le grade de suppléant du *Magister Terribilis*, ce qui laisse à Karl Heinz Wasmeier le temps de se consacrer à d'autres projets.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grand-vizir-bhar",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "2edf99e5a748a2de"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 106,
@@ -17185,7 +17705,20 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Hugo est un halfling collet monté et zélé du clan Vallonvert. Le clan est réputé au Kleinmoot pour son savoir-faire artisanal et commercial, et Hugo semble bien décidé à perpétuer la tradition. Autrefois apprenti charpentier prometteur, Hugo a perdu trois doigts de sa main principale à cause d'un accident dans l'atelier.\n\nAprès son accident, il a fréquenté la société du Serment de la Dévotion de Volans, car il était fasciné par l'histoire de la magie, et espérait même trouver une solution magique pour remédier à sa blessure. Le cercle intérieur de la société a rapidement remarqué le don d'Hugo pour palabrer. Comme un halfling n'a pas de capacités magiques, qui d'autre que lui pourrait représenter la société et convaincre qu'ils sont simplement des amateurs de magie plutôt que des pratiquants ?\n\nHugo se consacre à la protection des intérêts de l'organisation, et malgré le manque de talent de son espèce pour la magie, il persiste à apprendre tout ce qu'il peut sur la magie et la sorcellerie.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "magister-hugo-vallonvert",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "635a95726ba8f829"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 141,
@@ -17326,7 +17859,20 @@
       }
     ],
     "spells": [],
-    "desc": "Comme son nom l'indique, Alfric a perdu une grande partie de son nez. Personne ne sait comment c'est arrivé, et Alfric se garde bien d'en parler. Alfric est un maître chanteur et un informateur de renom, l'un des plus importants de la cité. Il s'attire sagement les faveurs des Petits Rois de Middenheim, notamment en rapportant gratuitement des informations à la fois aux agents de Bleyden et à ceux d'Edam Gouda.\n\nS'il sent que des Personnages de passage ont des histoires intéressantes à raconter, il échange avec eux sur la base d'un *quid pro quo*. Sinon, il vend ses informations entre une et dix pistoles ; plus elles sont juteuses, plus il en demande cher. Il est capable de relayer tout ce qui se sait au sein de la communauté criminelle.\n\nAlfric a passé des accords avec un autre informateur connu uniquement sous le nom de Josef, pour s'assurer soigneusement que ni l'un, ni l'autre ne monopolise le marché. Pour cette raison, Alfric vend des rumeurs sur la pègre de Middenheim, alors que Josef se spécialise dans les ragots sur la haute société. Alfric peut corroborer une information vendue par Josef, mais uniquement si celui-ci a déjà été payé pour la relayer. Josef n'a pas de domicile fixe, mais pour le bon prix, Alfric sait toujours où le trouver.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "alfric-demi-nez-brisenclume",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "f727c5eb4f33e824"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 39
@@ -17467,7 +18013,20 @@
       }
     ],
     "spells": [],
-    "desc": "Agna est un émissaire personnel du Haut Roi des nains, mais son comportement brusque l'a empêchée de se faire une place à la cour de Middenheim au cours des trente dernières années. C'est aujourd'hui une naine malheureuse et sans le sou, que la honte et la peur empêchent de retourner à Karak Kadrin pour faire part de son échec. On la trouve généralement à la taverne des Sous Rutilants, où elle effectue de petits boulots en échange d'une pinte de Bugman XXXXXX.\n\nSi on l'interroge sur son passé, Agna affirme qu'elle est venue à Middenheim pour rassembler des soutiens pour une campagne de reconquête de Karak Khazarak, dans les Monts du Milieu. Cette forteresse a été prise aux nains il y a plusieurs milliers d'années, et depuis elle est dirigée par différents chefs de guerre orcs. Agna reproche aux nains de Middenheim de beaucoup parler de la conquête de la forteresse, sans jamais être prêts à s'y mettre sérieusement.\n\nLorsqu'elle est particulièrement ivre, Agna explique que le Haut Roi prévoit aussi de s'emparer du Fauschlag. Si elle tient de tels propos, les nains qui l'entendent expliquent aux autres personnes présentes que l'alcool lui a fait perdre la tête, et ils l'emmènent rapidement se coucher. Cependant, Agna maintient que le Haut Roi considère la Tour de Grungni comme faisant légitimement partie de son Royaume éternel et qu'il est prêt à affronter quiconque la lui refuserait. Quand elle n'est plus sous l'emprise de la boisson, Agna nie toute connaissance de tels projets.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "agna-lottrisdottir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "96eec3cf80bc1926"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 95
@@ -17605,7 +18164,20 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "« L'Homme » emploie Wolfgang Bandpater, un membre respecté de la Guilde des Marchands, pour diriger ses activités de rançonneur, mais c'est son lieutenant, Helmut Beckenbauer, qui gère les affaires courantes. Les deux hommes sont rarement vus ensemble, et ils communiquent généralement par le biais de messages codés laissés à l'hospice des manouvriers.\n\nOutre ses activités criminelles, Beckenbauer est aussi un grand joueur de Middenball. L'époque où il était le centreavant le plus craint de la cité est révolue depuis longtemps, mais il continue de coacher et de gérer les fameux Frappeurs de la Porte Sud. Cette équipe de manouvriers s'entraîne dans le Grunpark, et elle est aujourd'hui considérée comme l'équipe de Middenball la plus aguerrie de la cité. Leurs rencontres avec les AltquEst de l'Altquartier valent le détour (à condition de savoir se défendre pendant la bagarre qui éclatera inévitablement après le match).",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "helmut-beckenbauer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "725568ff463ad1b2"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 95
@@ -17709,7 +18281,20 @@
       }
     ],
     "spells": [],
-    "desc": "La petite silhouette de Walpurga n'est plus la bienvenue dans la plupart des salles de spectacle de Middenheim. Malgré sa petite taille (elle fait à peine 1,5 m) et sa fine constitution, elle a une voix digne d'une chalemie : fine et intolérablement puissante. Lorsqu'elle hurle directement dans l'oreille de quelqu'un, ce qui arrive assez régulièrement, elle est capable de provoquer des acouphènes.\n\nWalpurga est une adepte pieuse et consciencieuse de Verena, mais depuis quelques années, elle a quelque peu perdu le sens des perspectives. Elle s'est mise en tête de réformer les représentations théâtrales de la cité. Elle n'est pourtant pas scandalisée par la satire ni motivée par la volonté de censurer des pièces scabreuses. Elle admet même que le théâtre peut être utile pour représenter la partie sombre de l'existence et pousser les puissants de ce monde à se remettre en question. Son problème vient du fait qu'elle considère la comédie comme une forme de tromperie, et que toute cette profession serait donc un affront à Verena.\n\nLe culte officiel ne soutient pas la cause de Walpurga, mais il ne la dénonce pas pour autant. Selon le clergé de Verena, une protestation pacifique peut être considérée comme un outil des justes. Cependant, ils expliquent aussi que s'ils devaient se montrer aussi honnêtes que Walpurga l'exige, ils seraient dans l'obligation d'affirmer qu'elle leur fait franchement honte.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "walpurga-wurklich",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "e9911915fd2185fe"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 100
@@ -17862,7 +18447,20 @@
       }
     ],
     "spells": [],
-    "desc": "Silhouette au regard perçant, Andrea déambule dans Middenheim avec son manteau de cuir noir et un grand chapeau à larges bords. Malgré son physique de répurgateur, Andrea travaille pour la Komission pour les Travaux Publics en tant qu'Officier des Festivités. Il est de sa responsabilité de s'assurer que les événements se déroulent sans incident et de gérer les juges de spectacles, qui arbitrent les spectacles de rue du Carnaval.\n\nAndrea est une personne zélée qui ne prend aucun plaisir à faire son travail. Son indifférence peut être un atout lui permettant de se concentrer sur les détails techniques de la gestion du canalisation, mais les artistes se plaignent souvent de son attitude trop froide.\n\nAndrea ne s'implique pas beaucoup dans les festivals religieux, étant donné que les cultes aiment les organiser sans l'intervention de la Komission, mais elle est responsable du Carnaval, de l'anniversaire du Graf et d'autres célébrations laïques.\n\nEn l'absence de festival, Andrea passe son temps à chercher des talents. Si un artiste venait à approcher la Komission afin d'obtenir un boulot lors d'un festival, elle pourrait accepter de lui accorder une brève audience. Toutefois, si l'artiste ne parvenait pas à l'impressionner, faute de décrocher un travail, il recevrait des critiques sévères, mais néanmoins constructives. Elle visite parfois Talabheim ou Altdorf à la recherche de nouveaux talents.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "andrea-bruhn",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "c768dea406abe091"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 106
@@ -17984,7 +18582,20 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "On ne voit pas autant de mutants à Middenheim que dans la plupart des autres cités de l'Empire. Cependant, certaines rumeurs indiquent que les enfants difformes peuvent être acceptés au sein des masses grouillantes qui s'entassent à Warrenburg. C'est pourquoi, plutôt que de jeter leur progéniture altérée du haut de la Falaise des Soupirs, certains parents choisissent de rejoindre furtivement Warrenburg. Une fois arrivés, ils y sont accueillis par un homme étrange qui se présente sous le nom de Jacopo Schmidt (très certainement un nom d'emprunt). Jacopo permet aux enfants difformes de survivre en travaillant dans des tavernes délabrées et en délivrant des messages pour lui.\n\nPar contraste avec les pilleurs de poubelles qui habitent le quartier, Jacopo est charmant et courtois. Toujours affublé de l'un de ses nombreux couvre-chefs, il a à la fois des airs de pilleur de tombes, d'entremetteur et de chasseur de primes. Il possède des contacts parmi les agents de pas moins de trois sectes du Chaos différentes dans la cité, et pour l'instant, aucune des trois ne soupçonne qu'il fricote avec ses rivales.\n\nEn général, Jacopo travaille pour la Couronne Rouge. Sa tâche principale est de parcourir Warrenburg à la recherche de parents pleins de bonne volonté afin de les pousser à inculquer les valeurs de Tzeentch à leurs enfants.\n\nSes liens avec la Couronne Rouge l'ont aussi mis en relation avec le Sceptre de Jade. Ainsi, si des importuns ont la très bonne idée d'enquêter sur lui, il n'a qu'à les enlever et les revendre au Sceptre de Jade : après tout, la secte a toujours besoin de plus de sacrifices humains.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jacopo-schmidt",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "bb4bb0b8813b0d3d"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 114
@@ -18093,7 +18704,20 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Beaucoup sont devenus Frères Loups après une confrontation désastreuse avec les forces du Chaos et de la Destruction. Jadis, Traudl travaillait dans une ferme de la baronnie d'Immelsheid, où elle s'occupait d'un troupeau de vaches dont elle envoyait le lait et la viande aux marchés de Middenheim. Elle vivait sa vie simplement, et faisait entièrement confiance au Baron, son seigneur, pour protéger son peuple.\n\nQuand les gobelins de la nuit menés par Spinny Frapp' dans l'Dos ont pillé la ferme de Traudl et massacré ses collègues, la fermière n'en a pas voulu au Baron. Élevée comme une fière ulricaine, elle a tout de suite compris que sa confiance avait été naïve. Elle est donc partie dans la nature, déterminée à ne laisser sa survie dépendre de personne d'autre qu'elle-même.\n\nDeux ans plus tard, Traudl est miraculeusement toujours en vie. Elle a vécu de nombreuses aventures, tantôt seule, tantôt accompagnée d'autres Frères Loups. Les cheveux en bataille, et uniquement vêtue de sa tenue rapiécée de vachère, elle hante les sentiers et les champs visibles du Fauschlag pour y récupérer de quoi manger avant de retourner prier à l'Autel des Frères Loups toutes les deux ou trois nuits.\n\nMalgré son traumatisme, Traudl n'est pas totalement incapable de communiquer. Elle voit beaucoup de ce qui se passe dans les terres qui entourent le Fauschlag. La faire parler n'est pas impossible, mais obtenir la moindre information demandera néanmoins beaucoup d'efforts.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "traudl-bauer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "c5c1ec273a146cca"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 114
@@ -18252,7 +18876,20 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Les signes de la faveur d'Ulric sont évidents dans l'apparence de Beate. Beate est une très jeune femme avec de longs cheveux d'un blanc immaculé, des yeux bleu pâle et une carrure robuste. Faiseuse de miracles, elle est actuellement considérée comme la dirigeante des Porteurs du Sang de Middenheim.\n\nAuparavant, les Porteurs du Sang étaient un petit groupe exclusif. Leur croyance selon laquelle leur relation avec Ulric les rend supérieurs aux gens normaux les empêche d'obtenir le soutien de la population. Beate est plus maligne que la plupart de ses camarades, et même si elle est convaincue de son propre droit d'imposer la volonté d'Ulric, elle sait que proférer cette croyance ne lui permettra pas de se faire des alliés.\n\nSi elle parvient à faire en sorte que ses lieutenants écoutent ses idées, les Porteurs du Sang reconcentreront leurs efforts et arrêteront de chercher à plaire aux partisans ulricains extrêmes pour prendre une approche plus mesurée. Beate a beaucoup de travail devant elle, car les Porteurs du Sang sont particulièrement conservateurs. Toutefois, si elle venait à faire une découverte capitale, comme apprendre qu'Ar-Ulric n'a pas respecté son serment de célibat, elle pourrait lancer sa campagne pour de bon.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "beate-moser",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "7f1702e4ca1631cd"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 143
@@ -18392,7 +19029,20 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Le vieil Otto, un artisan âgé, mais plein de vie, lève les yeux au-dessus de ses lunettes aux verres épais entourées d'une touffe rebelle de cheveux blancs ondulés et d'un bouc hirsute. Otto est un fervent adorateur de Verena et secrètement un chef de file au sein du mouvement radical des Nouveaux Millénaristes.\n\nLe vieil Otto n'est pas quelqu'un qu'on pourrait qualifier d'agitateur, même s'il encourage l'activisme politique de base au sein de Middenheim. Son rôle principal dans le mouvement est de permettre aux Nouveaux Millénaristes d'utiliser une presse privée qu'il cache dans l'arrière-boutique de son imprimerie. Otto a fait partie de plusieurs groupes d'opposition au cours de sa vie, et même s'il est content de laisser l'action en première ligne aux plus jeunes, cela ne remet pas en question son courage et son engagement. Il a conscience qu'il faut être calme et expérimenté pour protéger les atouts, offrir des conseils de stratégie et servir d'exemple aux membres les plus imprudents.\n\nOtto a tout de même tendance à savourer quelques verres de vin rouge et discuter politique, mais il fait attention à ne pas perdre le contrôle et à ne parler qu'à ceux en qui il peut avoir confiance. L'opération qu'il a organisée est trop précieuse pour être gâchée par des coups de gueule intempestifs.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-vieil-otto",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "2562bf9e9e7bbe85"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 142,
@@ -18577,7 +19227,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Il y a trois types généraux de joueurs de Middenball. Les premiers sont des brutes musclées douées d'un certain talent pour blesser les gens, les deuxièmes sont des athlètes agiles capables d'éviter d'être blessés, et les troisièmes sont des Nains.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "joueurs-de-middenball",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "16fa9c41cd1a601e"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 145
@@ -18646,7 +19309,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Il y a trois types généraux de joueurs de Middenball. Les premiers sont des brutes musclées douées d'un certain talent pour blesser les gens, les deuxièmes sont des athlètes agiles capables d'éviter d'être blessés, et les troisièmes sont des Nains.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "joueurs-de-middenball",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "16fa9c41cd1a601e"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 145
@@ -18800,7 +19476,20 @@
       }
     ],
     "spells": [],
-    "desc": "Enfant, Gerdon vivait quelque part entre les immeubles chancelants qui s'empilent les uns sur les autres non loin de la porte sud de Middenheim. C'était un garçon démuni et maladif, en partie à cause d'une fièvre qui l'avait privé d'une grande part de sa dextérité et de ses capacités cognitives.\n\nLes Petits Rois sont toujours à la recherche d'enfants solitaires et persécutés. Ceux-ci ont souvent besoin d'une figure fraternelle pour les protéger, et ce rôle convient bien aux hommes de main des Petits Rois. Gerdon était un jeune homme peu imaginatif, mais il faisait toujours de son mieux pour accomplir ses tâches : il passait des messages à d'autres criminels et rejoignait les rançonneurs lorsque ceux-ci avaient besoin de bras supplémentaires pour intimider un marchand. Impressionné par son dévouement, l'un de ses supérieurs lui a ordonné de comptabiliser et d'écouler leurs objets volés. Malheureusement, cette tâche était particulièrement mal adaptée à ses compétences. Gerdon est très doué pour soutirer plus d'argent aux résidents, mais il est mal organisé et ne sait pas compter jusqu'à trois. Il cherche maintenant à s'échapper avant que ses supérieurs se rendent compte de l'état de leurs finances après son passage.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gerdon-salzwed",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "102e60087f4b93df"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 151
@@ -18937,7 +19626,20 @@
       }
     ],
     "spells": [],
-    "desc": "Hasso est né dans une famille d'artisans, pauvre mais respectable du quartier de la Venelle. Chanteur de talent depuis sa plus tendre enfance, il a vite commencé à s'accompagner d'un vieux luth qui traînait dans la maison de sa famille. Une très bonne décision, puisqu'il était mauvais dans tout le reste à l'école.\n\nMiddenheim est une bonne cité pour un musicien de rues à peu près talentueux. Même si Hasso ne joue pas du luth à la perfection, l'accompagnement de sa voix suave lui a permis de se constituer un petit auditoire admiratif. Tous les jours, Hasso fait le trajet de sa maison dans la Venelle pour rejoindre le Freiburg, dans l'espoir de gagner quelques piécettes grâce aux amateurs d'art qui y vivent.\n\nSi la journée est bonne, Hasso peut empocher une poignée de sous, mais il aspire à quelque chose de plus grand. Dans ses rêves, il reproduit les hauts faits des héros et des nobles dont il chante les louanges.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hasso-schroeter",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "47d3f268eee5b1ab"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 152
@@ -19080,7 +19782,20 @@
       }
     ],
     "spells": [],
-    "desc": "Kat a passé de nombreuses années à arpenter les routes du Middenland pour vendre ses pinces à linge. Aucun autre colporteur n'est plus démuni qu'elle : elle n'a ni mule ni charrette. Elle voyage en compagnie d'inconnus, dans l'espoir qu'ils aient plus à gagner en l'accompagnant qu'en la dévalisant. Les salles communes des relais de poste de toute la province, aussi misérables et nauséabondes soient-elles, n'ont plus aucun secret pour elle. Il lui est même déjà arrivé d'être tellement sans le sou qu'elle a dû dormir à la belle étoile, au risque de devenir folle ou d'être découverte par des hommes-bêtes carnassiers.\n\nComme nombre de colporteurs itinérants avant elle, Kat a décidé de tenter sa chance à Middenheim : elle espérait que vendre ses marchandises dans les rues de l'Altmarkt serait plus rentable que dans les villages de sa province d'origine. Son pari, hélas, n'a pas payé le moins du monde. Heureusement pour elle, passer la nuit dans le Grunpark est bien moins dangereux que dormir dans la Drakwald.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "kat-sperber",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "900a9dc267b2c711"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 153
@@ -19217,7 +19932,20 @@
       }
     ],
     "spells": [],
-    "desc": "La famille de Theresia s'est mise à naviguer les eaux froides de la Mer des Griffes il y a de nombreuses générations. Ils ont fait du troc et du commerce avec les hommes sauvages de la Norsca, mais toujours en gardant une main libre pour se battre : ils savaient que le peuple des étendues glaciales et escarpées du Nord pouvait sombrer dans une rage traîtresse et sanguinaire à la moindre occasion. Ainsi, depuis son plus jeune âge, Theresia a appris les arts de la nage, de la voile, du commerce et du combat.\n\nMais un jour, une tragédie a frappé la famille de Theresia. Un monstre marin gigantesque a surgi des profondeurs de la mer et a avalé tout cru leur petit vaisseau. Seule Theresia en a réchappé : elle était descendue à terre pour réparer des paniers à crabes ce jour-là. Comme plus personne n'attendait son retour, elle a décidé de se rendre à Middenheim dans l'espoir d'y redresser sa fortune.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "theresia-kleist",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "987facadb6153ddc"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 154
@@ -19308,7 +20036,20 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Ces poissons hideux ne sont pas des créatures marines, mais les marins de la Mer des Griffes savent qu'ils doivent se méfier d'eux, car ils rôdent dans les fjords de Norsca et les eaux de rivières comme la Salz, la Lynsk et la Sannez. La Baudroye se cache dans la boue et les herbes près des rives d'un cours d'eau en maintenant son corps trapu juste en dessous de la surface.\n\nLa baudroye utilise l'étrange lueur phosphorescente sur sa tête pour attirer les animaux qui vivent sur les rives. Cet appendice qui oscille doucement a des propriétés hypnotiques ; même les créatures intelligentes peuvent être envoûtées par cet appât lumineux. Grâce à ses puissants ailerons caudaux, elle se propulse ensuite sur sa proie pour l'agripper par morsure, déchirant la chair et avalant le sang. Elle peut survivre hors de l'eau pendant un certain temps et donc lâcher un animal qui s'enfuit, puis retourner dans la rivière par petits bonds. Si quelqu'un a le courage de manger une baudroye, la chair a un goût délicieux.\n\n**Appât de la baudroye :** les lumières bleues-vertes, ondulant doucement et visibles sur les bords d'une rivière à l'aube et au crépuscule sont parfois confondues avec des lucioles. Si un Personnage réussit un Test de **Savoir (Voies fluviales) Difficile (–20)**, il sait que ces lueurs sont probablement des appâts de baudroye. Ceux qui ratent le Test de Savoir doivent réussir un Test de **Calme Facile (+40)** sous peine d'être envoûtés par le spectacle et incapables d'entreprendre la moindre action à part se déplacer vers la lumière, ce qui en pratique revient à subir l'État *Inconscient*.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "baudroye",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "50dcfdc047dda12f"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 140
@@ -19399,7 +20140,20 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Un crabe boxeur adulte fait la taille d'un chien. Il est doté d'une carapace portant un marquage qui évoque un crâne et de grands yeux écarlates polypeux. Cette créature fait partie de la faune de Norsca. Les jeunes crabes boxeurs plus petits forment des essaims dangereux, capables d'escalader les cordages qui pendent d'un bateau ou de grimper les uns sur les autres pour former des escaliers vivants leur permettant de surmonter les obstacles. Leur cycle de vie peut aussi se révéler nuisible pour les navires, car leurs petits forment des grappes semblables à celles des coquillages pouvant endommager la coque d'un bateau, tandis que les crabes adultes rôdent sur les plages pour trouver de la chair à manger. Ils ont l'habitude de s'entraîner en se combattant entre eux et tentent souvent de désarmer ou d'empoigner leur adversaire. Ils font un excellent repas.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "crabe-boxeur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6ab5a59ea125f617"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 141
@@ -20035,7 +20789,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "En de rares occasions, les cadavres de créatures marines dérivent dans des zones où la magie malveillante de malepierres sous-marines peut les corrompre et les réanimer.\n\nL'hydre d'os est une bête créée de cette façon. Ce n'est pas le squelette d'une véritable hydre (dans la mesure, d'ailleurs, où les créatures du Chaos peuvent être considérées comme de « véritables » bêtes), car elle n'est dotée que de trois têtes. Chacune de ces têtes est énorme. Certains érudits émettent l'hypothèse que l'hydre d'os était autrefois un dragon des mers à plusieurs têtes. Maître Stefan Ellendan de l'université de Salzenmund suggère qu'il s'agit d'une forme de crocodile géant de la Lustrie et que le monstre n'a muté qu'après sa mort.\n\nL'hydre d'os n'est pas une créature originaire de la Mer des Griffes ; elle hante la zone connue sous le nom de cimetière du Galion loin en haute mer. Mais comme les désolations du Chaos et la terre sinistre de Norsca sont très proches de la Mer des Griffes, des bêtes tout aussi étranges rôdent sous ses vagues.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hydre-d-os",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c22fd3b15a8154c4"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 146
@@ -20136,7 +20903,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les sangsues des abysses sont un autre habitant des fonds marins corrompus par de grandes concentrations de *Dhar*. Ces énormes vers ne sont pas des animaux féroces par nature. Leur bouche est certes tapissée de dents rugueuses, mais les sangsues sont léthargiques et leur corps est mou. Pour qu'elles ingèrent la chair qui compose leur régime alimentaire, la viande doit déjà être dans un état de décomposition relativement avancé.\n\nCependant, quand les sangsues des abysses localisent un cadavre, elles s'enfouissent dans le corps et s'y multiplient. Un cadavre infesté de sangsues des abysses peut se mettre à bouger de nouveau, car les créatures remplacent les tendons et les muscles de leur hôte putréfié par leur propre corps. Et une fois qu'elles ont un hôte, les sangsues deviennent dangereuses, car pour entretenir leur cycle de vie elles doivent envoyer davantage de cadavres dans les profondeurs.\n\nLes sangsues des abysses sont les dépouilles animées de dragons des mers qui ont sombré dans les profondeurs, puis ont été infestées par des sangsues des abysses. Le dragon des mers est l'hôte préféré de ces monstres, car il possède assez de chair pour les nourrir pendant des années tout en leur fournissant un corps immense et puissant capable de tuer d'autres créatures que la prochaine génération de sangsues va habiter.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sangsue-des-abysses",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "f9d270ecaaf60fa9"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 146
@@ -22126,7 +22906,20 @@
       }
     ],
     "spells": [],
-    "desc": "La férocité d'Olg vient de son amertume et de sa détestation pour cette supposée bénédiction. Il n'a pas choisi ce don ; cela lui a été imposé. Être vu comme puissant n'a aucune importance si vous êtes également vu comme vieux et laid, surtout pour quelqu'un qui est en réalité à la fleur de l'âge. Il envie les gens aimés et beaux, mais malgré sa colère, il sait qu'ils ne sont pas plus responsables de leur situation que lui de la sienne.\n\nPendant ses raids et ses batailles, il capture toujours les adversaires intéressants si cela est possible. Il les emmène en privé et les interroge discrètement dans l'espoir qu'ils connaissent une manière de le guérir de sa terrible bénédiction. Quelques-uns ont proposé des solutions mensongères pour retarder leur mort ou leur vente comme esclave, mais quand cela a échoué, leur sort a été plus horrible encore.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "olg-blo-salt",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "87bc6b936b17e080"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 55
@@ -23369,7 +24162,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "L'anguille du Reik se trouve dans le Reik et ses nombreux affluents. Elle atteint généralement une longueur de 3 à 5 mètres et possède une crête sur toute la longueur de son dos vert-gris. Certaines peuvent atteindre des tailles vraiment terrifiantes, et il existe des récits, à peine exagérés, d'anguilles du Reik avalant des barques entières.\n\nLes Anguilles du Reik de Taille Énorme étoufferont généralement leurs victimes (**WFJDR**, p. 342) avant de tenter de les entraîner sous l'eau pour les noyer.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "anguilles-du-reik",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "b3bd57e1c2ddcfb0"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 85
@@ -23481,7 +24287,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les sangsues géantes chassent dans les marais et près des rivières. Elles atteignent généralement une longueur de 30 à 90 cm. Elles peuvent détecter les vibrations, la chaleur et la lumière grâce à des organes sensoriels situés sur leur tête. Ce sont des prédateurs agressifs lorsqu'elles ne sont pas rassasiées.\n\nLa salive analgésique d'une sangsue géante peut être récoltée (avec précaution) sur un spécimen vivant. Transformée en Cataplasme (voir page 10), elle accorde +1 DR à tout Test de Guérison effectué pour traiter une blessure critique.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sangsues-geantes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "997a4e3e18d37181"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 86
@@ -23598,7 +24417,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Ces créatures possèdent les Traits Amphibie et Arboricole plutôt qu'Aquatique. Elles se dissimulent parmi les vignes et les feuillages suspendus des zones humides, attendant de tomber sur une source de chaleur corporelle qui passe par là.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sangsues-des-arbres",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "94de76718a0cadf6"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 86
@@ -23674,7 +24506,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les naïades sont des esprits de la nature, belles et insaisissables, qui habitent certaines rivières du Vieux Monde. Elles se présentent généralement sous la forme de femmes élancées, à l'allure elfique, au teint pâle et bleuté, aux cheveux et aux yeux blancs ou bleus, mais elles sont naturellement métamorphes et peuvent prendre la forme de guerrières terrifiantes. Les naïades préfèrent l'isolement et défendent férocement leur territoire contre les menaces perçues. Ce sont des créatures impénétrables aux passions profondes qui se déchaînent sans prévenir.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "naiades",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7babba4acb8a1c67"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 87
@@ -23737,7 +24582,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les halflings, et beaucoup d'humains vivant dans des communautés reculées, élèvent de grands chiens pour tirer les charrettes et les chariots à deux roues. Quelques halflings ont essayé de monter des chiens, mais ce n'est pas très bon pour l'animal. Les halflings ont beau être petits, ils sont rarement légers.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "animaux-de-trait-et-montures",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "001a7f8baf17455e"
+        }
+      ]
+    },
     "specialisationDeDressage": "chien",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -25274,7 +26132,20 @@
       }
     ],
     "spells": [],
-    "desc": "La différence fondamentale entre les fabriqués et les familiers réside dans la capacité de ces derniers à être émus, avoir conscience d'eux-mêmes et faire preuve d'intelligence. Ceci s'avère exact, même pour les familiers qui débutent comme bibelots en métal, comme l'oiseau en bronze d'un magister-alchimiste, ou qui ne semblent pas vivants, comme l'assistant d'un Gardien Gris qui ressemble à une volute de fumée.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "familiers-contre-fabriques",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0890537410bd8841"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 181
@@ -25394,7 +26265,20 @@
       }
     ],
     "spells": [],
-    "desc": "Les familiers PNJ ne progressent pas nécessairement avec le temps, mais ils sont dotés de pensées distinctes et d'un vécu. Si un sorcier en crée un – contrairement à ceux interprétés par d'autres Joueurs (voir **Jouer un familier** plus loin) –, il peut dépenser son PX pour l'améliorer. Le sorcier peut utiliser ce PX pour augmenter soit ses propres Caractéristiques, Compétences ou Talents, ou bien ceux de son familier, il ne peut pas le dépenser deux fois.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ameliorer-des-familiers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a92f6872377fcc3d"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 182
@@ -25614,7 +26498,20 @@
       }
     ],
     "spells": [],
-    "desc": "Les deux démons ont pour tâche de recueillir tous les sorts qui existent, ce qui demande de leur part plus de sensibilité que la plupart des serviteurs inférieurs commandés par le Modeleur de Voies. Il reste donc attentif à ce qu'ils ne bénéficient pas d'une indépendance trop importante, accordant ainsi à P'tarix le pouvoir de coucher sur papier tous les sorts sans pouvoir les lire et à son compagnon, Xirat'p, la capacité de les lancer et les lire, sans pour autant comprendre ce qui est écrit.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-destruction-de-tzeentch",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "60c34b675a5f2d6c"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 212
@@ -105634,5 +106531,473 @@
       "criminel",
       "humain"
     ]
+  },
+  {
+    "id": "engloutisseur",
+    "type": "creatures",
+    "label": "Engloutisseur",
+    "title": null,
+    "folder": "Bestiaire des karaks",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": null,
+      "force": 55,
+      "endurance": 55,
+      "initiative": 20,
+      "agilite": 35,
+      "dexterite": 15,
+      "intelligence": 15,
+      "force-mentale": 30,
+      "sociabilite": 5,
+      "B": 46
+    },
+    "traits": [
+      {
+        "id": "morsure",
+        "value": 8,
+        "confere": [
+          {
+            "id": "machoires-distensibles"
+          }
+        ]
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "endurant"
+      },
+      {
+        "id": "affame"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "parasite"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "pisteur"
+      },
+      {
+        "id": "arme",
+        "value": 9,
+        "arg": "Griffes",
+        "natural": true,
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "empaleuse"
+            }
+          ]
+        }
+      }
+    ],
+    "optionals": [
+      {
+        "id": "rage"
+      },
+      {
+        "id": "mutation"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "territorial"
+      },
+      {
+        "id": "grimpant"
+      }
+    ],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 50
+      },
+      {
+        "id": "escalade",
+        "value": 75
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 85
+      },
+      {
+        "id": "intimidation",
+        "value": 75
+      },
+      {
+        "id": "intuition",
+        "value": 40
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 50,
+        "spec": "bagarre"
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 40
+      },
+      {
+        "id": "perception",
+        "value": 45
+      },
+      {
+        "id": "discretion",
+        "value": 55,
+        "spec": "souterrains"
+      },
+      {
+        "id": "pistage",
+        "value": 50
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "ouie"
+      },
+      {
+        "id": "sens-aiguise",
+        "spec": "odorat"
+      },
+      {
+        "id": "sens-aiguise",
+        "spec": "gout"
+      },
+      {
+        "id": "souplesse-feline"
+      },
+      {
+        "id": "contorsionniste"
+      },
+      {
+        "id": "combattant-en-espace-clos"
+      },
+      {
+        "id": "endurci",
+        "times": 2
+      },
+      {
+        "id": "discret"
+      },
+      {
+        "id": "bon-marcheur",
+        "spec": "rocailleux"
+      },
+      {
+        "id": "perseverant"
+      },
+      {
+        "id": "rat-d-egout"
+      }
+    ],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 83,
+      "note": "LSS 53 l.23-37"
+    },
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gorger",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 8,
+          "sum": "3311c3482f3be867"
+        },
+        {
+          "kind": "blocs",
+          "sec": "ogre-gorger",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "6823daa670379b33"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "ogre"
+    },
+    "grantGroups": [
+      "ogre",
+      "monstres"
+    ],
+    "milieux": [
+      "souterrain",
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 82,
+        "note": "LSS 53 l.5"
+      }
+    },
+    "maison": "Dents remplaçables (LSS 53 l.37) : une dent perdue repousse en 1d10 jours ; aucune fiche de créature ne garde ses blessures d’une rencontre à l’autre, le trait reste au récit."
+  },
+  {
+    "id": "dragon-de-magma",
+    "type": "creatures",
+    "label": "Dragon de magma",
+    "title": null,
+    "folder": "Bestiaire des karaks",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 65,
+      "capacite-de-tir": 60,
+      "force": 65,
+      "endurance": 75,
+      "initiative": 60,
+      "agilite": 25,
+      "dexterite": 15,
+      "intelligence": 45,
+      "force-mentale": 85,
+      "sociabilite": 15,
+      "B": 112
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 6
+      },
+      {
+        "id": "morsure",
+        "value": 10
+      },
+      {
+        "id": "souffle",
+        "value": 17,
+        "arg": "soufre"
+      },
+      {
+        "id": "vol",
+        "value": 80
+      },
+      {
+        "id": "redoutable",
+        "value": 3
+      },
+      {
+        "id": "immunite",
+        "arg": "feu"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "attaque-caudale",
+        "value": 9
+      },
+      {
+        "id": "arme",
+        "value": 10,
+        "arg": "Griffes d’obsidienne",
+        "natural": true,
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "taille"
+            },
+            {
+              "id": "perforante"
+            }
+          ]
+        }
+      }
+    ],
+    "optionals": [
+      {
+        "id": "magique"
+      },
+      {
+        "id": "corruption-mentale"
+      },
+      {
+        "id": "taille",
+        "arg": "monstrueuse"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "feu"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 84,
+      "note": "LSS 54 l.13-19"
+    },
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "54",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "magma-dragon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c5335b02b58ff409"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "dragon"
+    },
+    "grantGroups": [
+      "bete",
+      "monstres"
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 84,
+        "note": "LSS 54 l.5"
+      }
+    },
+    "maison": "Immunité (Fumée) (LSS 54 l.19) : la fumée n’est pas un Type de Dégâts, elle ne blesse pas ; seule l’Immunité (Feu) se joue."
+  },
+  {
+    "id": "idole-sauvage",
+    "type": "creatures",
+    "label": "Idole sauvage de Gork (ou Mork)",
+    "title": null,
+    "folder": "Bestiaire des karaks",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": null,
+      "force": 70,
+      "endurance": 65,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": null,
+      "intelligence": 50,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 52
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 4
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "increvable"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "stupide"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "arme",
+        "value": 11,
+        "arg": "Poings",
+        "natural": true,
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "assommante"
+            }
+          ]
+        }
+      }
+    ],
+    "optionals": [
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "taille",
+        "arg": "monstrueuse"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 86,
+      "note": "LSS 55 l.13-21"
+    },
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rogue-idol-of-gork-or-mork",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "6c6ec53ea2204bc3"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "elementaire"
+    },
+    "grantGroups": [
+      "monstres"
+    ],
+    "milieux": [
+      "montagne",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 86,
+        "note": "LSS 55 l.5"
+      }
+    },
+    "maison": "Intelligence 50 : le livre n’en imprime pas et dit de la supposer telle pour le Test de Stupide (LSS 55 l.19)."
   }
 ]

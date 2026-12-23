@@ -464,7 +464,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'tenant': {
       if (!ctx.monde) return false;
       const designe = tenantDesigne(cond.tenant, { etats: ctx.etats, compagnieDuGroupe: ctx.monde.compagnieDuGroupe });
-      return designe !== undefined && memeTenant(tenantDe(ctx.monde, refDeLieuDe(cond.lieu)), designe);
+      const lieu = cond.lieu ? refDeLieuDe(cond.lieu) : ctx.monde.lieuEvalue && { lieu: ctx.monde.lieuEvalue };
+      return designe !== undefined && lieu !== undefined && memeTenant(tenantDe(ctx.monde, lieu), designe);
     }
     case 'dirigeant': {
       const monde = ctx.monde;
@@ -514,7 +515,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return !!lieu && ravitaillementDuLieu(lieu, ctx.monde!) >= cond.min;
     }
     case 'contenanceAFlot': return (ctx.monde?.contenanceAFlot ?? 0) >= cond.min;
-    case 'interlude': return ctx.monde?.enInterlude === true;
+    case 'interlude': return ctx.monde?.enInterlude === true && (cond.rangee === undefined || ctx.monde.rangeesTirees.includes(cond.rangee));
     case 'mecene': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && ctx.monde!.mecenes[lieu.id] !== undefined;

@@ -140,6 +140,17 @@ describe('Interlude — flux start/end', () => {
     ]);
   });
 
+  it.each([[true, 3], [false, 2]])('Tueur de Niveau 3 sans Revenus, dispense %s → Niveau %i (LSS 50 l.29)', (dispense, niveau) => {
+    banc.recomposer(catalogueDuBanc({ 'interlude-tueur-sans-devoirs': dispense }));
+    const tueur = createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: 'tueur', label: 'T', seed: 3 });
+    tueur.careerLevel = 3;
+    banc.setState({ party: [tueur], interlude: null });
+    banc.getState().ouvrirLInterlude(1);
+    draineCascade(banc.getState);
+    banc.getState().fenetreValider('interlude');
+    expect(banc.getState().party[0].careerLevel).toBe(niveau);
+  });
+
   it('Effet d’éditeur interlude : applyEffects ouvre l’interlude', () => {
     applyEffects(banc.getState, banc.setState, [{ type: 'interlude', weeks: 2 }]);
     expect(banc.getState().interlude?.weeks).toBe(2);

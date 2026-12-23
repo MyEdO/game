@@ -43,7 +43,7 @@ describe('donnée — les Rituels de VDM portent leur anatomie', () => {
     for (const r of RITUELS) {
       expect(r.ritual, r.id).toBeTruthy();
       expect(r.ritual!.type.length, r.id).toBeGreaterThan(0);
-      expect(r.ritual!.xp, r.id).toBeGreaterThan(0);
+      expect(r.ritual!.xp, r.id).toBeGreaterThanOrEqual(0); // 0 : LSS 55 l.33
       for (const k of ['components', 'conditions', 'sacrifices', 'consequences'] as const) {
         expect(r.ritual![k].length, `${r.id}.${k}`).toBeGreaterThan(0);
       }
@@ -53,7 +53,7 @@ describe('donnée — les Rituels de VDM portent leur anatomie', () => {
   });
 
   it('`ritual` est STRICT : une rubrique inventée est refusée', () => {
-    const base = JSON.parse(JSON.stringify(spells.find((s) => s.id === 'art-de-la-malediction')));
+    const base = versDisque(rituel('art-de-la-malediction'));
     expect(parserSousCatalogue(spellsSchema, [base], catalogueDuProcessus()).success).toBe(true);
     const inconnue = { ...base, ritual: { ...base.ritual, sacrificeOps: [] } };
     expect(parserSousCatalogue(spellsSchema, [inconnue], catalogueDuProcessus()).success).toBe(false);
