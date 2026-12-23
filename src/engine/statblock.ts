@@ -6,7 +6,8 @@
 import { CHAR_KEYS, CHAR_LABELS, type Characteristics } from './types';
 import type { DiceSpec, SourceDeDes } from './dice';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { MODELES_DE_PROGRESSION, type Coeur } from './modeleDeProgression';
 
 /** Le PORTEUR DE FICHE d'un combattant spawné (#1882, `LDB 77 l.7`) : exactement UN, jamais aucun —
  *  l'absence est irreprésentable. `ref` est une créature du Bestiaire, `vehicule` une coque, `engin` un engin de
@@ -32,15 +33,19 @@ export type CustomStatblock = import('zod').z.output<typeof import('../data/sche
 export const profilDuPorteur = (p: PorteurDeFiche | undefined, cat: Catalogue): import('../data').CreatureData | CustomStatblock | undefined =>
   p && (p.statblock ?? p.presetCreature ?? entreeDe('creatures', p.ref, cat));
 
-/** Caractéristiques aléatoires (LDB 77 l.108 : « soustrayez -10 et ajoutez 2d10. Une Caractéristique de 30
- *  se traduit donc par 2d10+20. Si une Caractéristique vaut 5, lancez juste 1d10 »), tirées sur
- *  le flux `rand:<id>` de `des`, un jet par Caractéristique. Utilisée au spawn (`randomChars`). Une Caractéristique
- *  de 1 à 4 sort inchangée (LDB 77 l.108, MyEdO/game#5748). */
-export function randomizeChars(chars: Characteristics, id: string, des: SourceDeDes): Characteristics {
+/** Les Caractéristiques `chars` tirées sous le cœur de la partie de `cat` (`variationAleatoire`) sur le flux `rand:<id>` de
+ *  `des`, un jet par Caractéristique : le même individu garde les siennes. Une Caractéristique inexistante, à 0, ne se tire
+ *  pas ; un total négatif vaut 0 sous la règle `creation-plancher-des-caracteristiques`. LDB 77 l.108 ; CRB 102 l.19 ;
+ *  MyEdO/game#5883 */
+export function randomizeChars(chars: Characteristics, id: string, des: SourceDeDes, cat: Catalogue): Characteristics {
   const flux = des(`rand:${id}`);
   const out = { ...chars };
+  const coeur = coeurDeLaPartie(cat);
+  const plancher = regle('creation-plancher-des-caracteristiques', cat);
   for (const k of CHAR_KEYS) {
-    out[k] = variationTiree(variationAleatoire(out[k]), (de) => flux(de, dataLabel(CHAR_LABELS[k])));
+    if (out[k] === 0) continue;
+    const total = variationTiree(variationAleatoire(out[k], coeur), (de) => flux(de, dataLabel(CHAR_LABELS[k])));
+    out[k] = plancher ? Math.max(0, total) : total;
   }
   return out;
 }
@@ -57,11 +62,12 @@ export interface VariationDeCaracteristique {
   fixe: number;
 }
 
-/** La variation de la Caractéristique de profil `valeur`. Seule source de la variation, créatures (`randomizeChars`) et
- *  espèces de création (`variationDEspece`). LDB 77 l.108 ; MyEdO/game#5748 */
-export function variationAleatoire(valeur: number): VariationDeCaracteristique {
-  if (valeur === 5) return { des: 1, fixe: 0 };
-  return valeur > 5 ? { des: 2, fixe: valeur - 10 } : { des: 0, fixe: valeur };
+/** La variation de la Caractéristique de profil `valeur` sous le cœur `coeur`, dont le modèle porte ou non la clause du 5
+ *  (`clauseDuCinq`). Seule source de la variation, créatures (`randomizeChars`) et espèces de création
+ *  (`variationDEspece`). LDB 77 l.108 ; CRB 102 l.19 ; MyEdO/game#5748, MyEdO/game#5883 */
+export function variationAleatoire(valeur: number, coeur: Coeur): VariationDeCaracteristique {
+  if (valeur > 5 || !MODELES_DE_PROGRESSION[coeur].clauseDuCinq) return { des: 2, fixe: valeur - 10 };
+  return valeur === 5 ? { des: 1, fixe: 0 } : { des: 0, fixe: valeur };
 }
 
 /** La Caractéristique de variation `v`, ses `des` d10 rendus par `jet` en un seul total. */

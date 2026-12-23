@@ -67,7 +67,7 @@ const frapper = (cible: Combatant, roll: number, localisation: number, autres: C
   poser([t, cible, temoin(), ...autres]);
   seedBattleRng(SEED);
   const w = trident(t);
-  applyAttackResult(banc.getState, banc.setState, t, cible, w, toucheAuJetPose(t, cible, w, jet(roll), 2, {}));
+  applyAttackResult(banc.getState, banc.setState, t, cible, w, toucheAuJetPose(t, cible, w, jet(roll), 2, { deFace: false }));
   jouerLaFile(banc.getState, { localisation, critique: 1 });
   return banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
 };

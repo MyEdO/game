@@ -6,11 +6,10 @@
  * le ciel, l'horloge et la passe de dessin par `lens`, sauf sous la lumière de contrôle.
  */
 import {
-  ACESFilmicToneMapping, AgXToneMapping, AlwaysDepth, Box3, BufferAttribute, BufferGeometry, CineonToneMapping, DoubleSide, Euler, Group, HemisphereLight, InstancedMesh, type Material, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping, Path,
-  type Object3D, PerspectiveCamera, Quaternion, Scene, Shape, ShapeGeometry, SRGBColorSpace, TextureLoader, type ToneMapping, Vector2, Vector3, WebGLRenderer,
+  ACESFilmicToneMapping, AgXToneMapping, AlwaysDepth, Box3, BufferAttribute, BufferGeometry, CineonToneMapping, Color, DoubleSide, Euler, Group, HemisphereLight, InstancedMesh, type Material, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping,
+  type Object3D, PerspectiveCamera, Quaternion, Scene, SRGBColorSpace, TextureLoader, type ToneMapping, Vector3, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { TessellateModifier } from 'three/examples/jsm/modifiers/TessellateModifier.js';
 import { noeudsCachesSelon, paletteSelon } from '../../src/lib/variantesDeModele';
 import {
   aretesDeLaScene,
@@ -57,6 +56,7 @@ import type { EauDuReleve } from './eau';
 import { piloterLePanorama, type Panorama } from './panorama';
 import { prechauffer } from './prechauffe';
 import { precipitations } from './precipitations';
+import { solDeLaVille } from './sol';
 import { respiration } from './respiration';
 import { installerLesHabitants, type ServiceDeVisite } from './habitants';
 import { posesDesVehicules } from './vehicules';
@@ -139,8 +139,6 @@ const SOUS_LA_COUPE_M = 0.01;
 
 /** Le champ de vision vertical de l'œil, en degrés (`Monde.tscn`, nœud `Oeil`), sous une vue qui n'en porte pas. */
 const CHAMP_DE_L_OEIL = 75;
-/** Côté au plus d'un triangle du sol plat : à l'échelle de la ville, sa profondeur interpolée passe devant un plancher. */
-const COTE_DU_SOL_M = 200;
 
 interface Ville {
   base: string;
@@ -228,7 +226,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     flotte.position.set(-origine.x, 0, -origine.z);
     ensemble.add(flotte);
   }
-  // Le sol plat hors du bâti couvre les tracés, la marche et le plan d'eau, percé du lit du fleuve.
+  // Le sol plat hors du volume couvre les tracés, la marche et le plan d'eau, moins le lit du fleuve.
   if (ville || milieu.contours.length) {
     const etendue = new Box3();
     for (const anneau of milieu.contours) for (const p of anneau) etendue.expandByPoint(new Vector3(p.x, 0, p.z));
@@ -240,12 +238,11 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       etendue.union(new Box3().setFromCenterAndSize(new Vector3(x - origine.x, 0, z - origine.z), new Vector3(largeur, 0, profondeur)));
     }
     const { min, max } = etendue;
-    const plan = (x: number, z: number) => new Vector2(x, -z);
-    const contour = new Shape([plan(min.x, min.z), plan(max.x, min.z), plan(max.x, max.z), plan(min.x, max.z)]);
-    if (eau) contour.holes.push(new Path([...eau.fleuve.map(({ x, nord }) => plan(x - origine.x, nord - origine.z)),
-      ...eau.fleuve.map(({ x, sud }) => plan(x - origine.x, sud - origine.z)).reverse()]));
-    const plat = ouvrirLeSol(new ShapeGeometry(contour).rotateX(-Math.PI / 2).translate(0, -0.02, 0), surLesCaves);
-    const sol = new Mesh(new TessellateModifier(COTE_DU_SOL_M, 24).modify(plat), new MeshStandardMaterial({ color: 0x867a68 }));
+    const lit = eau?.fleuve.map(({ x, nord, sud }) => ({ x: x - origine.x, nord: nord - origine.z, sud: sud - origine.z }));
+    const terrains = [cat['semences-de-scene.json'].terrain.id, sceneDuVolume.layers[0].tiles[0]], noms = terrains.map((id) => `terrain--${id}`);
+    const teintes = terrains.map((id, i) => new Color(imagesDuVolume(noms[i], servis.fichiers).teinte ? cat['terrains.json'].find((t) => t.id === id)!.swatch : 0xffffff));
+    const plat = solDeLaVille({ x0: min.x, z0: min.z, x1: max.x, z1: max.z }, milieu.contours, lit, teintes).translate(0, -0.02, 0);
+    const sol = new Mesh(ouvrirLeSol(plat, surLesCaves), await Promise.all(noms.map(matiere)));
     sol.receiveShadow = true;
     ensemble.add(sol);
   }

@@ -281,9 +281,9 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       set(avecLaPosition(get(), lieu === undefined ? null : { lieu }));
       if (!departPose(get())) get().poserLesCompagniesDeDepart();
     },
-    entrerDansLaScene: (scene, combat) => {
+    entrerDansLaScene: (scene, combat, entree) => {
       registerScene(scene, get().catalogue);
-      changerDeScene(scene.id, undefined, undefined, !get().campaignDoc?.scenes.some((x) => x.id === scene.id));
+      changerDeScene(scene.id, entree, undefined, !get().campaignDoc?.scenes.some((x) => x.id === scene.id));
       set({ screen: 'campaign' });
       if (combat) get().lancerLeCombat(...combat);
     },

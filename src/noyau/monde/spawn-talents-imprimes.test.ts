@@ -109,7 +109,7 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
 
     it('un profil tiré joue son tirage, sans que ses Talents s’y ajoutent (LDB 77 l.108)', () => {
       for (const id of ['tire-0', 'tire-1', 'tire-2']) {
-        expect(joue(naitre(profil(), { randomChars: true }, id), cat).profil).toEqual(randomizeChars(LU as Characteristics, id, sourceDeLaGraine));
+        expect(joue(naitre(profil(), { randomChars: true }, id), cat).profil).toEqual(randomizeChars(LU as Characteristics, id, sourceDeLaGraine, cat));
       }
     });
 
@@ -119,7 +119,7 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
 
     it('le tirage se lit sur l’imprimé, sous le seuil de 5 au stocké', () => {
       const char = { M: 5, B: 16, ...IMPRIME, force: 12 };
-      expect(joue(naitre(profil({ char }), { randomChars: true }, 'tire-0'), cat).profil).toEqual(randomizeChars({ ...LU, force: 12 } as Characteristics, 'tire-0', sourceDeLaGraine));
+      expect(joue(naitre(profil({ char }), { randomChars: true }, 'tire-0'), cat).profil).toEqual(randomizeChars({ ...LU, force: 12 } as Characteristics, 'tire-0', sourceDeLaGraine, cat));
     });
   });
 

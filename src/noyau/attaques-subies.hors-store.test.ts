@@ -338,7 +338,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(s.party[0].traumas?.find((t) => t.traumaId === 'orteil-ampute')).toMatchObject({ location: 'jambeG', count: 1 });
   });
 
-  it('« Orteil contusionné » encaissé pendant la série : son Test est la seule fenêtre, sa clôture ouvre la Défense suivante, la série se ferme au compte juste : criticals.json `orteil-contusionne`, LDB 18 l.161 ; #4011', () => {
+  it('« Orteil contusionné » encaissé pendant la série : son Test est la seule fenêtre, sa clôture ouvre la Défense suivante, la série se ferme au compte juste : criticals.json `orteil-contusionne`, LDB 18 l.164 ; #4011', () => {
     const { banc, H } = serieOuverte([22, 23, 85, 20], 2);
     defendre(banc, 97);
     const etape = trancherLeCritique(banc, 1, 'subir');

@@ -55,7 +55,7 @@ import { profilDuPorteur, randomizeChars, type PorteurDeFiche, CustomStatblock }
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import {
   apparencesObjetsDe,
-  armuresRapides,
+  armuresSousLesRegles,
   contexteDeNaissanceDObjet,
   deciderApparencesDesArmes,
   equipConflicts,
@@ -398,9 +398,9 @@ export const porteurDuProfil = (id: string, char: Partial<Record<string, number 
 };
 
 /** Profil de l'individu au spawn : ses Caractéristiques aléatoires demandées, tirées sur le profil imprimé, `chars` et ses
- *  `imprimes`. LDB 77 l.108. */
-const profilDeLIndividu = (chars: Characteristics, imprimes: Partial<Record<CharKey, number>>, id: string, aleatoire: boolean | undefined, des: SourceDeDes): Characteristics =>
-  aleatoire ? ote(randomizeChars(ajoute(chars, imprimes), id, des), imprimes) : chars;
+ *  `imprimes`. LDB 77 l.108 ; CRB 102 l.19 */
+const profilDeLIndividu = (chars: Characteristics, imprimes: Partial<Record<CharKey, number>>, id: string, aleatoire: boolean | undefined, des: SourceDeDes, cat: Catalogue): Characteristics =>
+  aleatoire ? ote(randomizeChars(ajoute(chars, imprimes), id, des, cat), imprimes) : chars;
 
 /** Profil + modificateurs de PROFIL des traits `live` (Élite/Coriace/Brutal…) — pour les Indices formulés
  *  lus au spawn, qui doivent refléter les traits, alors que `characteristics` ne stocke que la base. */
@@ -485,7 +485,7 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
   const swapGrants = swaps.flatMap((s) => s.grant);
   const surLImprime = (profil: Characteristics) => ajoute(profil, imprimes);
   const competencesDAuteur = skillsFromBook(extras?.skills, surLImprime(avantTirage), `spec:auteur:${id}`, des, cat);
-  let chars = profilDeLIndividu(avantTirage, imprimes, extras?.graineDuTirage === undefined ? id : `${id}#${extras.graineDuTirage}`, extras?.randomChars, des);
+  let chars = profilDeLIndividu(avantTirage, imprimes, extras?.graineDuTirage === undefined ? id : `${id}#${extras.graineDuTirage}`, extras?.randomChars, des, cat);
   const optSize = sizeFromTraits(optPoses) ?? swaps.map((s) => s.size).find((x): x is SizeCategory => !!x) ?? null;
   const resize = optSize != null && optSize !== tailleDeBase;
   if (resize) chars = resizeBySteps(chars, SIZE_ORDER[optSize] - SIZE_ORDER[tailleDeBase]);
@@ -749,7 +749,7 @@ function equiperDeLInventaire(
   for (const o of [...auteurSeul, ...redefinis]) {
     if (o.equipped) for (const x of equipConflicts({ items: dotations }, o, cat)) x.equipped = false;
   }
-  c.items = armuresRapides([...dotations, ...auteurSeul], cat);
+  c.items = armuresSousLesRegles([...dotations, ...auteurSeul], cat);
   const deLaFiche = new Set(fiche.items.map((o) => o.uid));
   ajusterTraitsDuProfil(c, c.items.filter((o) => deLaFiche.has(o.uid)), c.items.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0, traitsImprimes }, cat);
   const armeDEquipe = fiche.items.find((o) => o.bouclierDEquipe && objetDeSlot(c, o.uid, cat));

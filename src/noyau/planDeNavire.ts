@@ -21,7 +21,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { idDEntiteNeuf, type IdsDesAutresScenes } from './monde/idsDEntites';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { CAP_IDENTITE_PROP } from '../data/schemas/props.types';
-import { DIR4_ORDER, rotateDir8, type Dir4, type Dir8 } from '../geometry/dir8';
+import { DIR4_ORDER, facingToward, rotateDir8, type Dir4, type Dir8 } from '../geometry/dir8';
 import { garanti } from '../lib/garanti';
 import type { Scene, SceneEffectZone, SceneEntity, WallSeg } from './monde/scene';
 import {
@@ -42,7 +42,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { edgeKey } from './monde/facades';
 import type { Pt } from './monde/path';
 import { coteDeLEmpreinte, entiteFootTiles, estCoqueTerrestrePosee, footprintN, footprintTiles, porteParLaScene } from './monde/footprint';
-import { casesTenues } from './monde/combatGeometry';
+import { casesTenues, isFlankOrRear } from './monde/combatGeometry';
 import { tileKey } from './monde/path';
 import { estNavire } from '../engine/coque';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
@@ -170,6 +170,12 @@ export const seMontreParLeMonde = (scene: SceneDesNavires | null | undefined, id
  *  corps mobiles. */
 export const capEnCombat = (etat: { scene?: SceneDesNavires | null; facing?: Readonly<Record<string, Dir8>>; catalogue?: Catalogue }, id: string): Dir8 | undefined =>
   capDeLaScene(etat.scene, id, catalogueDu(etat)) ?? etat.facing?.[id];
+
+/** L'attaquant se tient-il devant sa cible, d'après le cap et la case de celle-ci ? Faux sans l'un des deux. LDB 14 l.62 */
+export function vientDeFace(etat: Parameters<typeof capEnCombat>[0], attaquant: Pick<Combatant, 'pos'>, cible: Pick<Combatant, 'id' | 'pos'>): boolean {
+  const cap = capEnCombat(etat, cible.id);
+  return !!(cap && attaquant.pos && cible.pos) && !isFlankOrRear(cap, facingToward(cible.pos, attaquant.pos));
+}
 
 /** La case hôte, en cases continues, de chaque point (x, y) des ponts `navire` posés selon `pose`. */
 function versLaScene(navire: Pick<Scene, 'dimensions'>, pose: PoseDeNavire): (x: number, y: number) => Pt {

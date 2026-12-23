@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { suiteDe, table } from './pont.testkit';
 import type { Bouton, Element } from '../../../src/hote/elements';
 import { findCreatureById } from '../../../src/data';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { randomizeChars } from '../../../src/engine/statblock';
 import { CHAR_KEYS, type Characteristics } from '../../../src/engine/types';
 import { emptyNarratif } from '../../../src/noyau/monde/campaignNarratif';
@@ -125,13 +126,13 @@ it.each(entites)('le réglage de $id s’écrit au même contrôle, se duplique 
     for (const cle of CHAR_KEYS) resultat[cle] += fixe.characteristics[cle] - base[cle];
     return resultat;
   }
-  const tirage = randomizeChars(base, ent.id, sourceDeLaGraine);
+  const tirage = randomizeChars(base, ent.id, sourceDeLaGraine, catalogueDuProcessus());
   expect(fiche(oui.pose).characteristics, 'un seul tirage puis les Augmentations de carrière').toEqual(avecLeParcours(tirage));
-  expect(fiche(oui.pose).characteristics).not.toEqual(avecLeParcours(randomizeChars(tirage, ent.id, sourceDeLaGraine)));
+  expect(fiche(oui.pose).characteristics).not.toEqual(avecLeParcours(randomizeChars(tirage, ent.id, sourceDeLaGraine, catalogueDuProcessus())));
   expect(fiche(oui.pose).characteristics, 'Non retrouve les valeurs fixes').not.toEqual(fixe.characteristics);
   expect(fiche(oui.pose).skills, 'les Augmentations de Compétences restent les mêmes').toEqual(fixe.skills);
   const copieTiree = fiche(copie).characteristics;
-  expect(copieTiree).toEqual(avecLeParcours(randomizeChars(base, copie.id, sourceDeLaGraine)));
+  expect(copieTiree).toEqual(avecLeParcours(randomizeChars(base, copie.id, sourceDeLaGraine, catalogueDuProcessus())));
   expect(copieTiree).not.toEqual(fiche(oui.pose).characteristics);
 });
 

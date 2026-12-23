@@ -70,14 +70,14 @@ describe('mode statbloc', () => {
     presser(racine, 'retirerDuStatbloc');
     sb = { ...sb, skills: sb.skills!.slice(1) };
     montreLaFiche(racine, auStatbloc(arme.id, sb));
-    expect(ecrite(racine)).toEqual(auStatbloc(arme.id, sb, 'pnj-1'));
+    expect(ecrite(racine)).toEqual(auStatbloc(arme.id, sb));
   });
 
   it.each(profils.filter((_, i) => i % 60 === 0).map((p) => [p.id]))('montre, sans retouche, la fiche du profil %s, hors son nom et sa source', (id) => {
     const source = ficheDuNoyau(personnageDuProfil(id, 'pnj-0')).source!.libelle;
     /** La fiche montrée par `racine`, sans son nom ni la ligne qui cite la source du profil. */
     const montree = (racine: HTMLElement): string => {
-      const fiche = racine.querySelector('.atelier-corps .fiche')!.cloneNode(true) as Element;
+      const fiche = racine.querySelector('.atelier-droite .fiche-de-pnj')!.cloneNode(true) as Element;
       fiche.querySelector('[data-primitive="nom"]')!.remove();
       for (const x of [...fiche.children]) if (x.textContent!.includes(source)) x.remove();
       return fiche.textContent!;

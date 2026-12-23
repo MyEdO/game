@@ -5,7 +5,7 @@
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { estOpDePeriodeDeLEntreprise, gelerOpsCtx, type GameOp, type OpDIntermede, type OpsCtx } from '../engine/ops';
-import type { ActivityDef } from '../engine/activities';
+import { objetDeLOuvrage, type ActivityDef } from '../engine/activities';
 import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
 import { activitesNettes, coutDeLActivite, modificateursDeLActivite, offreDe, rangeeDuModificateur } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
@@ -19,8 +19,6 @@ import {
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
 import {
-  contexteDeNaissanceDObjet,
-  itemFromTrappingRef,
   objetLePlusPrecieux,
   objetTenu,
   prisesEntieres,
@@ -214,11 +212,12 @@ export const idDeLArtisan = (objet: ItemInstance, role: keyof CommandeDOuvrage['
  *  commande (`ouvrirLesNaissancesPuis`), qui en garde les faces. ADE II 04 l.79, l.83 ; #7589 */
 function commanderUnOuvrage(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'commanderUnOuvrage' }>, heroIds: readonly string[]): EntreeDuJournal[] {
   const { catalogue, forgerUnId } = get();
-  const { id, qualites } = garanti(o.ouvrage, o.op, 'ouvrage posé par la composition (`flowDeLActivite`)');
+  const { id: vise, spec, qualites } = garanti(o.ouvrage, o.op, 'ouvrage posé par la composition (`flowDeLActivite`)');
+  const { id } = garanti(entreeDe('trappings', vise, catalogue), vise, 'Possession commandée');
   const semaines = semainesDeCreation(id, catalogue) * o.facteurDeDelai;
   return heroIds.map((heroId) => {
     const h = garanti(membreParId(get(), heroId), heroId, 'héros qui commande');
-    const objet = garanti(itemFromTrappingRef({ id, qualities: qualites }, forgerUnId, undefined, contexteDeNaissanceDObjet(h, catalogue), catalogue), id, 'ouvrage commandé');
+    const objet = garanti(objetDeLOuvrage({ id, ...(spec === undefined ? {} : { spec }), qualities: qualites }, h, forgerUnId, catalogue), id, 'ouvrage commandé');
     mettreAuTravail(get, set, heroId, objet, semaines, { semaines, artisans: o.artisans, faces: {} });
     const individus = (['savant', 'artisan'] as const).map((role) => ({ id: idDeLArtisan(objet, role), porteur: porteurDeLExecutant(o.artisans[role]), sansBourse: true as const }));
     ouvrirLesNaissancesPuis(get, set, { individus }, { verbe: 'garderLesArtisans', objet: objet.uid });
@@ -247,7 +246,7 @@ function reprendreLOuvrage(get: Get, set: Set, heroId: string, { uid, commande }
   const { catalogue } = get();
   const h = structuredClone(garanti(membreParId(get(), heroId), heroId, 'héros de l’ouvrage'));
   const porte = garanti(h.items?.find((i) => i.uid === uid), uid, 'objet en jeu');
-  const { inside: _, ...objet } = porte;
+  const { inside: _, tenuDepuis: _tenue, ...objet } = porte;
   const ouvrage = { category: 'trappings', id: garanti(objet.trappingId, uid, 'Possession de l’ouvrage') } as const;
   const faits: EntreeDuJournal[] = [];
   retirerLesUnites(h, prisesEntieres(h, [porte]), faits, source, catalogue);
@@ -376,7 +375,7 @@ export function appliquerLeChoixDUnObjet(get: Get, set: Set, step: CascadeStep, 
   set((s) => ecrireActeur(s, heros.id, (h) => {
     const clone: Combatant = structuredClone(h);
     const it = garanti(clone.items?.find((i) => i.uid === objet.uid), objet.uid, 'objet choisi');
-    if (abime) remettreEnEtat(it);
+    if (abime) remettreEnEtat(it, cat);
     else {
       const portee = it.qualities.find((q) => q.id === qualite.id);
       if (!portee) it.qualities.push(structuredClone(qualite));

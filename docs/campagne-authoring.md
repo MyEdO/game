@@ -69,7 +69,9 @@ persistance — chaque combat spawn une coque fraîche.
   `sceneId` de son point d'intérêt et celle d'un effet `transition`, désigne une scène du projet par
   `{ id }` (`ref(portee)`, portée ouverte par la racine du projet). En MER, `at` (fraction 0-1, défaut 0.5)
   ANCRE l'embuscade de façon DÉTERMINISTE : elle se déclenche quand la distance franchit `at × km`, une
-  fois par traversée, hors RNG (#212).
+  fois par traversée, hors RNG (#212). Sur une route de TERRE, une rencontre à
+  `adversaire` (un point d'entrée de la scène, sans participant) attend une bande tirée au hasard : les agresseurs du profil de voyage qui se trouvent dans les milieux
+  de la route ou dans ceux que ce profil donne à toute route (`milieuxDesRoutes`), d'un même peuple, sous la `valeurDesRencontres` de la région (`src/noyau/bandeDeRencontre.ts`, #7502).
 - `sea: true` → voyage joué sur le navire de campagne (`src/noyau/seaVoyageFlow.ts`, cap `seaHeading`) ;
   `river: true` → descente jouée jour par jour (`src/noyau/riverVoyageFlow.ts`, `riverPerils`/
   `riverExposure`). Terrestre = table de péripéties + `inns` (relais d'auberge).
@@ -111,7 +113,8 @@ persistance — chaque combat spawn une coque fraîche.
 ### 3bis. Régions (`worldMap.regions`, `Region`, #5490)
 
 - Une région est un nœud de la carte au-dessus des lieux : `{ id, label, parent?, tenant?, chefLieu?, presences?, decalageMeteo?,
-  provenanceDuDecalage?, merChaude?, nouveauMonde?, milieux?, provenanceDesMilieux?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
+  provenanceDuDecalage?, merChaude?, nouveauMonde?, milieux?, provenanceDesMilieux?, valeurDesRencontres?,
+  provenanceDeLaValeurDesRencontres?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
   une route s'y rattachent par `region: { id }`, la plus interne ; le schéma refuse une région qui se contient.
 - Une région prend sur la carte la couleur (`Faction.couleur`) de la faction qui la tient : `tenant` la fixe ; `chefLieu: { id }`,
   à sa place (le schéma refuse les deux), la donne à qui tient ce lieu en jeu (`factionQuiTient`, `src/noyau/carteEnVue.ts`),
@@ -127,6 +130,10 @@ persistance — chaque combat spawn une coque fraîche.
   routes de la région ; la plus interne qui en déclare un l'emporte. C'est une valeur d'adaptation : `provenanceDuDecalage`
   la trace. `merChaude` (MDG 13 l.166) adoucit la météo des routes maritimes de la région. `nouveauMonde` (Lustria 88 l.9) ferme
   l'Investissement bancaire et son retrait aux lieux de la région, et lui applique la règle optionnelle `nouveau-monde-prix`.
+- `valeurDesRencontres` (en PX, valeur d'adaptation que trace `provenanceDeLaValeurDesRencontres`) dit ce que valent ensemble
+  les agresseurs qu'une embuscade y oppose au groupe ; la région la plus interne qui en déclare une l'emporte. Elle se règle
+  sur le lieu, jamais sur la force du groupe (#7502). Dans une telle région, toute route de terre que ses tables de rencontre
+  peuvent mener à une embuscade déclare son `ambush` (§ 3) : la validation le refuse sinon.
 - Le terrain d'un lieu ou d'une route (`milieuxAuSite`, `src/noyau/milieuxDeLaCarte.ts`) se lit au dessin de la carte :
   les zones du décor qui le contiennent ou que la route touche, chacune par le milieu de son motif (`milieux.json`) ou
   son `milieu`, et le `milieu` du décor là où aucune zone ne couvre. `milieux` d'une région, avec `provenanceDesMilieux`,

@@ -15,7 +15,6 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyMiscast, libelleDuLancement } from './combatFlow';
 import { ventsAnnonces, windsMagicModOf } from './combatOrParty';
-import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';
 
@@ -92,7 +91,7 @@ describe('ignorer une Incantation Imparfaite Mineure', () => {
 
 describe('ignorer les Vents défavorables', () => {
   const effet = { label: 'Vents', bonus: 0, duration: { scale: 'rounds', left: 3 }, effectId: EFFET, source: { kind: 'objet', id: 'des-vents' } } as unknown as ActiveEffect;
-  const vents = (mod: number) => ({ windsOfMagic: { mod, revealed: true } }) as unknown as BattleState;
+  const vents = (mod: number) => ({ roll: 1, mod, connusDe: ['groupe' as const, 'hostile' as const] });
   const SORTILEGE = { ...SORT_COMMUN, family: 'arcane' } as SpellLike;
   const mods = (c: Combatant, sort = SORTILEGE) => [-30, 10].map((m) => windsMagicModOf(vents(m), c, sort));
 

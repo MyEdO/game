@@ -94,6 +94,7 @@ import { bibliothequeDe, entreeDe, livreAugmente, type Catalogue } from '../data
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { dangersDeLaRoute } from './bandeDeRencontre';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 
 let banc: Banc;
@@ -2336,6 +2337,88 @@ describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)',
 
   it('hors d’une journée de voyage terrestre, l’embuscade de la route est refusée', () => {
     expect(refusDOpDuMonde(get(), { op: 'embuscadeDeRoute', surpris: true })).toEqual({ motif: 'horsDeLaJournee' });
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// #7502 — une embuscade dont la rencontre attend un adversaire oppose une bande tirée au hasard, selon la route et sa région
+// ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+describe('Embuscade à adversaire : une bande tirée des dangers de la route (#7502)', () => {
+  const VALEUR = 3000;
+  const plateau: Scene = { ...emptyScene('scene-test', 24, 16), id: 'plateau', label: 'Le plateau', entryPoints: { adverse: { x: 16, y: 8 } }, encounters: [{ id: 'rencontre', members: [], adversaire: { id: 'adverse' } }] };
+  const carteDuFief = (region: Partial<NonNullable<WorldMap['regions']>[number]>, route: Partial<MapRouteTrace>): WorldMap => ({
+    ...map({ km: 30, perilDie: 0, region: { id: regionDeTest('fief') }, ambush: { scene: { id: 'plateau' }, encounter: 'rencontre' }, ...route }),
+    regions: [{ id: regionDeTest('fief'), label: 'Fief', milieux: ['foret-temperee'], ...region }],
+  });
+  const deLaRegion = { valeurDesRencontres: VALEUR, provenanceDeLaValeurDesRencontres: { maison: 'fixture' } };
+  const HOSTILE: RangeeDEtape = {
+    ...rangeeDeFixture('territoire-hostile'),
+    consequence: {
+      kind: 'choix', invite: 'Traverser',
+      oui: { kind: 'test', test: { skill: { id: 'discretion' }, difficulty: 'intermediaire', chacun: 'tous' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'embuscadeDeRoute', surpris: true }] } } },
+      non: { kind: 'sequence', etapes: [] },
+    },
+  };
+  const RANGEES = {
+    'Territoire hostile': { route: {}, graine: 5, poser: () => { allumerLesEtapes(); poserLesTablesDuVoyage(undefined, () => HOSTILE); } },
+    'Attaqués !': { route: { perilDie: 8 }, graine: 326, poser: () => { retablirLaPartie('voyage-etapes'); poserLesTablesDuVoyage(PERIPETIE_ATTAQUE); } },
+  } as const;
+  afterEach(() => { retablirLaPartie('voyage-etapes'); });
+  const maladroits = (n: number, p: Partial<Combatant> = {}) => Array.from({ length: n }, (_, i) => hero({ id: `h${i}`, label: `H${i}`, ...p, characteristics: { ...hero().characteristics, agilite: 1, initiative: 1, ...p.characteristics } }));
+  /** Part sur la route du fief à la graine de la rangée, jusqu'à la fin du jour : traverser, et manquer le Test. */
+  const voyager = (rangee: keyof typeof RANGEES, party: Combatant[], region: Parameters<typeof carteDuFief>[0] = deLaRegion): void => {
+    const { route, graine, poser } = RANGEES[rangee];
+    setup(carteDuFief(region, route), party, [sceneA(), sceneB(), plateau]);
+    poser();
+    seedBattleRng(graine);
+    get().partirEnVoyage('r1', 'pied', { cadence: 'commande' });
+    for (let i = 0; i < 60 && get().pendingCascade; i++) avanceEtapeCascade(get, undefined, () => 'oui');
+  };
+  /** Les profils que le combat de l'embuscade oppose au groupe, un par ennemi. */
+  const ennemis = () => garanti(get().battle, 'r1', 'combat de l’embuscade').combatants.filter((c) => c.kind !== 'heros').map((c) => garanti(c.creatureId, c.id, 'profil de l’ennemi')).sort();
+  const candidats = () => garanti(dangersDeLaRoute(get().worldMap!, { id: 'r1' }, get().catalogue), 'r1', 'dangers').candidats;
+  const candidat = (profil: string) => garanti(candidats().find((c) => c.profil === profil), profil, 'agresseur de la route');
+
+  for (const rangee of ['Territoire hostile', 'Attaqués !'] as const) {
+    it(`« ${rangee} » : la bande tient sous la valeur de la région, et le combat l’oppose au groupe`, () => {
+      voyager(rangee, maladroits(4));
+      get().fenetreFermer('recitDeVoyage');
+      expect(ennemis().length).toBeGreaterThan(0);
+      expect(ennemis().reduce((s, profil) => s + candidat(profil).valeur, 0)).toBeLessThanOrEqual(VALEUR);
+      expect(get().scene?.id, 'une copie : la scène d’auteur reste vierge').not.toBe('plateau');
+      expect(get().cargoRaid, 'la cargaison du convoi est en jeu').toBe(true);
+    });
+  }
+
+  it('la force du groupe ne change pas la bande', () => {
+    const tirage = (party: Combatant[]) => { voyager('Attaqués !', party); get().fenetreFermer('recitDeVoyage'); return ennemis(); };
+    const faible = tirage(maladroits(1));
+    expect(tirage(maladroits(1, { characteristics: { ...hero().characteristics, 'capacite-de-combat': 90, force: 90, endurance: 90 }, xp: 20000 }))).toEqual(faible);
+  });
+
+  it('dés fixés : chaque membre de la bande attend son dé, et la face posée choisit son profil (#7589)', () => {
+    voyager('Attaqués !', maladroits(1));
+    setDesFixes(true);
+    try {
+      get().fenetreFermer('recitDeVoyage');
+      const enAttente = () => { const c = get().pendingCascade; return c?.participants[c.cursor]; };
+      expect(get().battle, 'le combat attend les dés').toBeNull();
+      const premier = garanti(enAttente(), 'r1', 'dé de la bande');
+      expect(premier.de?.spec).toEqual({ n: 1, sides: candidats().length });
+      const seulSuffit = candidats().map((c, i) => ({ valeur: c.valeur, face: i + 1 })).filter((c) => c.valeur >= VALEUR * 0.8 && c.face !== premier.de!.forcedRoll);
+      const { face } = garanti(seulSuffit[0], 'r1', 'agresseur qui tient la bande à lui seul');
+      const choisi = candidats()[face - 1];
+      avanceEtapeCascade(get, () => face);
+      for (let i = 0; i < 200 && enAttente()?.kind === 'naissance'; i++) avanceEtapeCascade(get);
+      expect(ennemis()).toContain(choisi.profil);
+      expect(new Set(ennemis().map((profil) => candidat(profil).peuple))).toEqual(new Set([choisi.peuple]));
+    } finally { resetDesFixes(); }
+  });
+
+  it('région sans valeur : l’embuscade reste sans objet, le jour continue', () => {
+    voyager('Attaqués !', maladroits(2), {});
+    expect(get().travelPlan?.interrupted ?? false).toBe(false);
+    expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([expect.objectContaining({ raison: { op: 'embuscadeDeRoute' } })]);
   });
 });
 

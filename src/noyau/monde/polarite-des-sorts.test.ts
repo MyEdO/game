@@ -68,7 +68,7 @@ const FORME_FRENESIE = sort('forme-frenesie', {
   },
 });
 const OPPOSE_GARDE = sort('oppose-garde', {
-  opposed: { kind: 'resist', characteristic: 'force-mentale', garde: ADVERSAIRE },
+  opposed: { characteristic: 'force-mentale', garde: ADVERSAIRE },
   effects: surLaCible([{ op: 'charMod', characteristic: 'force', mod: 30 }]),
 });
 
@@ -103,7 +103,7 @@ describe('spellAffinity : côté visé par l’effet visé', () => {
     expect(spellAffinity(OPPOSE_GARDE, CAT)).toBe('tout');
   });
   it('opposition sans garde → ennemi', () => {
-    expect(spellAffinity(sort('oppose', { opposed: { kind: 'resist', characteristic: 'force-mentale' }, effects: OPPOSE_GARDE.effects }), CAT)).toBe('ennemi');
+    expect(spellAffinity(sort('oppose', { opposed: { characteristic: 'force-mentale' }, effects: OPPOSE_GARDE.effects }), CAT)).toBe('ennemi');
   });
   it('soin, et Corruption retirée sur la réussite de la cible (forme Lumière de guérison) → allie', () => {
     const lumiere = sort('forme-lumiere', {

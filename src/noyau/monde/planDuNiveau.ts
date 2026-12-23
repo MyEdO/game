@@ -22,6 +22,7 @@ import { refKey } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { casterTalents, talentOuvre } from '../../engine/grimoire';
 import { priestCult } from '../../engine/magic';
+import { castingKindOf } from '../../engine/combatFeatures/dispatch';
 import { isPrayerFamily } from '../../engine/combatFeatures/types';
 import { cleDeLaListe, fluxDesSorts, sortsDuPnj } from '../../engine/sortsDuPnj';
 import type { SourceDeDes } from '../../engine/dice';
@@ -393,9 +394,15 @@ export function divinitesDeLaCarriere(carriere: string, cat: Catalogue = catalog
   )))];
 }
 
-/** La sélection qui ne retient, des Talents de Prière (`estUnTalentDePriere`), que ceux du dieu `dieu`. */
+/** La divinité que nomme le Talent de Prière `id` d'un fidèle de `divinite` : au Talent des Bénédictions (`castingKind`
+ *  `beni`), le dieu dont elle est un aspect (`aspectDe`) ; sinon elle-même. DSLF 016 l.31, l.37 ; MyEdO/game#7519 */
+export const diviniteDuTalentDePriere = (id: string, divinite: string, cat: Catalogue = catalogueDuProcessus()): string =>
+  (castingKindOf(id, cat) === 'beni' ? entreeDe('gods', divinite, cat)?.aspectDe?.id : undefined) ?? divinite;
+
+/** La sélection qui ne retient, des Talents de Prière (`estUnTalentDePriere`), que ceux de la divinité `dieu`
+ *  (`diviniteDuTalentDePriere`). */
 export const selectionDeLaDivinite = (dieu: string, cat: Catalogue = catalogueDuProcessus()): SelectionDuJeu =>
-  (a) => a.genre !== 'talent' || !a.ref.spec || !estUnTalentDePriere(a.ref.id, cat) || memeSpecialisation(a.ref.spec, dieu);
+  (a) => a.genre !== 'talent' || !a.ref.spec || !estUnTalentDePriere(a.ref.id, cat) || memeSpecialisation(a.ref.spec, diviniteDuTalentDePriere(a.ref.id, dieu, cat));
 
 /** Le flux de dés où le plan de `c` tire l'offre du pas de Talent `ref` à la cible `cible`. */
 const fluxDuPas = (c: Combatant, ref: RefDesignee, cible: number): string => `plan:${c.id}:talent:${refKey(ref.id, ref.spec)}:${cible}`;

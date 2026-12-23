@@ -11,8 +11,7 @@ import {
 } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { randomizeChars } from './statblock';
-import { CHAR_KEYS, type Characteristics, type SkillInstance } from './types';
+import type { SkillInstance } from './types';
 import {
   sizeShipboardEnc,
   type SizeCategory,
@@ -22,7 +21,6 @@ import type { CustomStatblock } from './statblock';
 import { lieuDeTest } from './lieuDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { moralDeTest } from './moralDeTest.testkit';
-import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 24 };
 type CreatureDeTest = NonNullable<LivreDeTest['creatures.json']>[number];
@@ -73,12 +71,6 @@ const cat = catalogueDeTest({
     footprintSide: { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
   },
 });
-
-function baseChars(v = 30): Characteristics {
-  const out = {} as Characteristics;
-  for (const k of CHAR_KEYS) out[k] = v;
-  return out;
-}
 
 function bete(overrides: Partial<Possession & { nature: 'bete' }> = {}): Possession {
   return {
@@ -307,23 +299,6 @@ describe('canEmbark — bornes de chaîne par nature (§5)', () => {
 
   it('une possession ne s’embarque jamais sur elle-même', () => {
     expect(canEmbark(navire, navire)).toBe(false);
-  });
-});
-
-describe('randomizeChars (engine/statblock) — tirage LDB 77 l.108, seedé sur l’uid de possession', () => {
-  it('3 mules d’un même lot (uids distincts) → 3 tirages DISTINCTS', () => {
-    const chars = baseChars(30);
-    const a = randomizeChars(chars, 'pos-11', sourceDeLaGraine);
-    const b = randomizeChars(chars, 'pos-12', sourceDeLaGraine);
-    const c = randomizeChars(chars, 'pos-13', sourceDeLaGraine);
-    expect(a).not.toEqual(b);
-    expect(b).not.toEqual(c);
-    expect(a).not.toEqual(c);
-  });
-
-  it('même uid → même tirage (déterministe, rejouable)', () => {
-    const chars = baseChars(30);
-    expect(randomizeChars(chars, 'pos-11', sourceDeLaGraine)).toEqual(randomizeChars(chars, 'pos-11', sourceDeLaGraine));
   });
 });
 

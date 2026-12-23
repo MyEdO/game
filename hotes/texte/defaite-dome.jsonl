@@ -115,21 +115,32 @@
 {"type":"terminerLeTour","args":[]}
 {"type":"jetLancer","args":["defense"]}
 {"type":"jetValider","args":["defense"]}
-{"type":"jetLancer","args":["cascade","testDeclenche-sorciere-Résistance au Sonné-Résistance"]}
-{"type":"jetValider","args":["cascade"]}
-{"type":"fenetreValider","args":["debutDuRound"]}
-{"type":"terminerLeTour","args":[]}
-{"type":"jetLancer","args":["defense"]}
-{"type":"jetValider","args":["defense"]}
-{"type":"jetImposerLeResultat","args":["cascadeTirage",95,"cons-deviation-sorciere-corps-2"]}
-{"type":"jetValider","args":["cascade"]}
-{"type":"jetValider","args":["cascade"]}
-{"type":"jetLancer","args":["cascade","deroute-4"]}
+{"type":"jetLancer","args":["cascade","deroute-2"]}
+{"type":"jetImposerLeResultat","args":["cascade",5,"deroute-2"]}
 {"type":"jetValider","args":["cascade"]}
 {"type":"jetLancer","args":["cascade","testDeclenche-sorciere-Résistance au Sonné-Résistance"]}
 {"type":"jetValider","args":["cascade"]}
 {"type":"fenetreValider","args":["debutDuRound"]}
 {"type":"terminerLeTour","args":[]}
-{"type":"jetLancer","args":["cascadeTirage","cons-deviation-sorciere-brasG-1"]}
+{"type":"jetLancer","args":["cascade","testDeclenche-sorciere-Résistance au Sonné-Résistance"]}
 {"type":"jetValider","args":["cascade"]}
+{"type":"fenetreValider","args":["debutDuRound"]}
+{"type":"terminerLeTour","args":[]}
+{"type":"jetLancer","args":["cascade","testDeclenche-sorciere-Résistance au Sonné-Résistance"]}
+{"type":"jetValider","args":["cascade"]}
+{"type":"fenetreValider","args":["debutDuRound"]}
+{"type":"terminerLeTour","args":[]}
+{"type":"terminerLeTour","args":[]}
+{"type":"fenetreValider","args":["debutDuRound"]}
+{"type":"terminerLeTour","args":[]}
+{"type":"terminerLeTour","args":[]}
+{"type":"jetLancer","args":["cascadeTirage","localisationDuCoup-sorciere-1"]}
+{"type":"jetValider","args":["cascade"]}
+{"type":"jetLancer","args":["cascadeTirage","cons-deviation-sorciere-corps-2"]}
+{"type":"jetValider","args":["cascade"]}
+{"type":"jetLancer","args":["cascadeTirage","cons-deviation-sorciere-corps-3"]}
+{"type":"jetValider","args":["cascade"]}
+{"type":"jetValider","args":["cascade"]}
+{"type":"jetValider","args":["cascade"]}
+{"type":"jetLancer","args":["cascade","testDeclenche-sorciere-Résistance-6"]}
 {"type":"jetValider","args":["cascade"]}

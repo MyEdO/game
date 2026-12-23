@@ -296,16 +296,16 @@ describe('la sommation', () => {
     expect(issues()).toEqual([]);
   });
 
-  it('le dernier héros vivant du groupe n’est jamais pris', () => {
-    const { banc, ids: [limiers] } = ouvrir(carteAPanneaux(B), [LIMIERS, B, 'l1']);
+  it.each([['une compagnie qui paie', { poseur: { id: PAYEURS } }, false], ['la justice', {}, true]] as const)('le dernier héros vivant du groupe, pris pour %s (MyEdO/game#7658)', (_qui, mandat, pris) => {
+    const { banc, ids: [limiers] } = ouvrir(carteAPanneaux(B), [LIMIERS, B, 'l1'], [PAYEURS, B, 'p1']);
     banc.getState().recruterLeHeros(engage('g1'));
     placer(banc, ID_DE_LA_COMPAGNIE_DU_GROUPE, A);
-    jouer(banc, 'g1', { op: 'delit', gravite: 'grave' }, { op: 'mandat', vivant: { brass: PRIME } });
+    jouer(banc, 'g1', { op: 'delit', gravite: 'grave' }, { op: 'mandat', vivant: { brass: PRIME }, ...mandat });
     prendre(banc, limiers, B, 'g1');
     placer(banc, limiers, A);
     remplirAuCombat(banc.getState, banc.setState, [limiers], [ID_DE_LA_COMPAGNIE_DU_GROUPE], new Set());
-    expect(chasses(banc, limiers)).toMatchObject([{ mandat: { cible: 'g1' } }]);
-    expect(heros(banc, 'g1').casier?.mandats).toHaveLength(1);
+    expect(chasses(banc, limiers).some((o) => o.mandat?.cible === 'g1')).toBe(!pris);
+    expect(heros(banc, 'g1').casier?.mandats?.length ?? 0).toBe(pris ? 0 : 1);
   });
 });
 

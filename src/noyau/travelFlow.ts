@@ -21,7 +21,10 @@
 import { fatigueDuJourEnSelle } from './journeeEnSelle';
 import { poursuitesEnVue } from './sites';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { dangersDeLaRoute, placeDeLAdversaire, sceneAuxAdversaires } from './bandeDeRencontre';
+import { bandeDeLaRoute, ouvrirLesNaissancesPuis } from './naissances';
 import { battleRng } from './battleRng';
+import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { garanti } from '../lib/garanti';
 import { buildAuthorPerilSteps } from './authorPerils';
 import { preparerLEntretienQuotidien } from './horloge';
@@ -96,7 +99,7 @@ import {
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef, type TableStepRow } from './cascade';
-import { monoStep, coutureStep, displayStep, tableStep, pousseSi, testeurDOffice } from './rollSeam';
+import { monoStep, coutureStep, displayStep, tableStep, pousseSi, sourceAuxFaces, testeurDOffice } from './rollSeam';
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
 import { avecLaRouteFinie, effectifDeLaCompagnie, effectifDesVoyageurs, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
@@ -110,7 +113,7 @@ import {
   voyageursDuMeta,
   type TrajetDEtape,
 } from './voyageursDuTrajet';
-import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
+import { WORLD_STEP_OWNER, type CascadeStep, type Cloture, type PendingCascade } from './pendings';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';
 import {
@@ -185,7 +188,10 @@ export interface TravelRecapDay {
  *  d10) : elle se joue à l'acquittement de la fenêtre `recitDeVoyage` (`sortiesDuVoyage`). */
 export type TravelThen =
   | { kind: 'effects'; effects: import('../data/schemas/defs-scenes/effets').Effect[] }
-  | { kind: 'ambush'; scene: string; entry?: string; encounter: string; noSurprise: boolean | 'groupe' };
+  | EmbuscadeDeRoute;
+/** L'embuscade d'une route ; `route` : celle dont les dangers peuplent la place de l'adversaire de la rencontre
+ *  (`placeDeLAdversaire`). MyEdO/game#7502 */
+export type EmbuscadeDeRoute = { kind: 'ambush'; scene: string; entry?: string; encounter: string; noSurprise: boolean | 'groupe'; route?: string };
 
 /** Récapitulatif d'un segment de voyage (audit M4), que la fenêtre `recitDeVoyage` tient à l'arrivée, à
  *  l'interruption (péripétie) et à l'arrêt (surcharge). */
@@ -1130,15 +1136,32 @@ function markLandInterrupt(get: Get, set: Set, then: TravelThen): EntreeDuJourna
 }
 
 /** Le groupe tombe dans l'embuscade de la route `route`, `surpris` ou non : l'interruption du jour (`markLandInterrupt`),
- *  dont la garde du groupe relève la surprise ; une route sans embuscade configurée le dit. LDB 51 l.221 ; EDOC 08 l.227 */
+ *  dont la garde du groupe relève la surprise. Une rencontre à adversaire oppose une bande que tirent les dangers de la route
+ *  (`entrerDansLEmbuscade`) ; une route sans embuscade, ou sans danger, le dit. LDB 51 l.221 ; EDOC 08 l.227 ; MyEdO/game#7502 */
 export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpris: boolean): EntreeDuJournal[] {
+  const { worldMap, catalogue } = get();
   const ambush = route.ambush;
-  if (!ambush?.scene.id || !ambush.encounter) {
+  const plateau = ambush && sceneAuteurDuRegistre(ambush.scene.id);
+  const attendUnAdversaire = !!plateau?.encounters.some((e) => e.id === ambush!.encounter && placeDeLAdversaire(plateau, e));
+  const enDanger = attendUnAdversaire && !!worldMap && !!dangersDeLaRoute(worldMap, route, catalogue)?.candidats.length;
+  if (!ambush || (attendUnAdversaire && !enDanger)) {
     return [entreeDeSansObjet(nomDuLieu(get().worldMap, garanti(get().travelPlan, route.id, 'trajet de l’embuscade').toPlaceId), { op: 'embuscadeDeRoute' })];
   }
-  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris });
+  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris, ...(enDanger && { route: route.id }) });
 }
 
+
+/** Le groupe entre dans une copie neuve de la scène de l'embuscade `then`, sans ses déclencheurs ni ses dialogues, où la
+ *  bande tirée aux `faces` du flux `flux` (`bandeDeLaRoute`) tient la place de l'adversaire (`sceneAuxAdversaires`), et le
+ *  combat se lance. MyEdO/game#7502 ; #7589 */
+function entrerDansLEmbuscade(get: Get, { then, flux, faces }: Extract<Cloture, { verbe: 'entrerDansLEmbuscade' }>): void {
+  const bande = bandeDeLaRoute(get, { route: then.route, flux }, sourceAuxFaces(new Map(Object.entries(faces))).des);
+  const plateau = garanti(sceneAuteurDuRegistre(then.scene), then.scene, 'scène de l’embuscade');
+  const place = garanti(placeDeLAdversaire(plateau, garanti(plateau.encounters.find((e) => e.id === then.encounter), then.encounter, 'rencontre de l’embuscade')), then.encounter, 'place de l’adversaire');
+  const scene = sceneAuxAdversaires({ ...plateau, id: get().forgerUnId('scene'), triggers: [], dialogues: [] }, place,
+    bande.map((b) => ({ id: b.profil, nombre: b.effectif })), { id: then.encounter, surprise: 'groupe' }, get().catalogue);
+  get().entrerDansLaScene(scene, [then.encounter, undefined, { noSurprise: then.noSurprise, convoi: true }], then.entry);
+}
 
 /** Les bêtes de l'attelage telles que le résolveur pur les attend : `draft.count` pions du MÊME profil
  *  (`montures.json`), dont le Bonus d'Endurance dérive de l'Endurance du profil. EDOC 07 l.253 */
@@ -1337,8 +1360,14 @@ export function sortiesDuVoyage(get: Get, set: Set) {
       if (then.kind === 'effects') {
         jouerFlowEntier(applyEffectsLoot(get, set, then.effects, t('eff.titreDeDecouverte'))); // trouvaille d'étape de voyage → fenêtre aussi
       } else {
-        get().quitterLaScene(then.scene, then.entry);
-        get().lancerLeCombat(then.encounter, undefined, { noSurprise: then.noSurprise, convoi: true });
+        const { route } = then;
+        if (route !== undefined) {
+          const flux = [battleRng().graine(), 'embuscade', route, get().gameTime].join(':');
+          ouvrirLesNaissancesPuis(get, set, { route, flux }, { verbe: 'entrerDansLEmbuscade', then: { ...then, route }, flux });
+        } else {
+          get().quitterLaScene(then.scene, then.entry);
+          get().lancerLeCombat(then.encounter, undefined, { noSurprise: then.noSurprise, convoi: true });
+        }
       }
     },
   } satisfies Partial<SortiesDeFenetre>;
@@ -1480,6 +1509,7 @@ export const TABLES = {
         : subirLeProbleme(get, set, String(garanti(step.meta?.nonMaitrise, step.id, 'rangée subie')), journee, []);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  clotures: { entrerDansLEmbuscade: (get, _set, fin) => entrerDansLEmbuscade(get, fin) },
   famillesTirables: [tablesDeMeteo, tableDesProblemes],
   interruptionsDePeril: {
     // PROTOCOLE DE REPRISE TERRESTRE : les effets d'un péril interrompant ne s'appliquent PAS tout de

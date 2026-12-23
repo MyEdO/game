@@ -21095,7 +21095,7 @@
     "type": "tables",
     "kind": "parValeur",
     "label": "Pris avec la contrebande",
-    "maison": "La contrebande est un délit Modéré, Grave dès la marchandise interdite, Odieux dès la subversive ; un autre délit en attente la mène droit à la sanction du Guet. Le Test se fait à la Difficulté de la pire marchandise transportée, celle de la Subornation. L’amende, que le livre ne chiffre pas, vaut 10 % de la cargaison illicite, le droit de douane de MDG 15 l.247, payée par le groupe ; elle achète des papiers, et qui ne la paie pas est saisi et condamné. Un marchand d’interdit ordinaire plaide comme le fraudeur. Récidiviste ou subversif, on ne se voit offrir aucune amende : saisi si le Test réussit, arrêté s’il rate. La Subornation réussie dit le prix du garde sans deviner d’abord son intégrité.",
+    "maison": "La contrebande est un délit Modéré, Grave dès la marchandise interdite, Odieux dès la subversive ; un autre délit en attente la mène droit à la sanction du Guet. Le Test se fait à la Difficulté de la pire marchandise transportée, celle de la Subornation. L’amende, que le livre ne chiffre pas, vaut 10 % de la cargaison illicite, le droit de douane de MDG 15 l.247, payée par le groupe ; elle achète des papiers, et qui ne la paie pas est saisi et condamné ; d’un Test raté, elle s’ajoute à la saisie, et une Maladresse mène en plus au poste. Un marchand d’interdit ordinaire plaide comme le fraudeur. Récidiviste ou subversif, on ne se voit offrir aucune amende : saisi si le Test réussit, arrêté s’il rate. La Subornation réussie dit le prix du garde sans deviner d’abord son intégrité.",
     "source": {
       "book": "salzenmund",
       "page": 136,
@@ -21429,9 +21429,6 @@
               "kind": "any",
               "of": [
                 {
-                  "kind": "maladresse"
-                },
-                {
                   "kind": "casier",
                   "condamne": true
                 },
@@ -21464,38 +21461,74 @@
               }
             },
             "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "money",
-                    "montant": {
-                      "brass": {
-                        "times": {
-                          "of": {
-                            "parTranche": 10,
-                            "of": {
-                              "valeurCargaison": "illicite"
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": {
+                            "times": {
+                              "of": {
+                                "parTranche": 10,
+                                "of": {
+                                  "valeurCargaison": "illicite"
+                                }
+                              },
+                              "factor": -1
                             }
-                          },
-                          "factor": -1
-                        }
+                          }
+                        },
+                        "groupe": true
+                      },
+                      {
+                        "op": "lotsIllicites",
+                        "sort": "saisis"
                       }
-                    },
-                    "groupe": true
-                  },
-                  {
-                    "op": "lotsIllicites",
-                    "sort": "saisis"
-                  },
-                  {
-                    "op": "delitSolde",
-                    "issue": "coupable"
+                    ]
                   }
-                ]
-              }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "maladresse"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rangeeDeTable",
+                          "table": {
+                            "id": "justice-du-lieu"
+                          },
+                          "valeur": 1
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "delitSolde",
+                          "issue": "coupable"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
             }
           }
         }
@@ -25250,6 +25283,326 @@
             "text": "Altdorf en flammes. Le Personnage sent qu’il s’envole dans les airs et lévite au-dessus d’Altdorf. Des tentacules violets et roses se répandent dans la ville depuis la Grande Cathédrale de Sigmar."
           }
         ]
+      }
+    ]
+  },
+  {
+    "id": "essayage-cuir",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Essayage : cuir et doublure",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 34,
+      "note": "ADE3 22 l.13-19"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "bien",
+        "min": 1,
+        "max": 6,
+        "label": "Bien ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "suitable-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bd38eab933014d8c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mal",
+        "min": 7,
+        "max": 8,
+        "label": "Mal ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "poor-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f8fc58c629a0be71"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "non",
+        "min": 9,
+        "max": 10,
+        "label": "Ne va pas",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "won-t-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "382599d1cadafa5e"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "essayage-mailles",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Essayage : brigandine et mailles",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 34,
+      "note": "ADE3 22 l.13-19"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "bien",
+        "min": 1,
+        "max": 4,
+        "label": "Bien ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "suitable-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bd38eab933014d8c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mal",
+        "min": 5,
+        "max": 8,
+        "label": "Mal ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "poor-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f8fc58c629a0be71"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "non",
+        "min": 9,
+        "max": 10,
+        "label": "Ne va pas",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "won-t-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "382599d1cadafa5e"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "essayage-plate",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Essayage : plate",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 34,
+      "note": "ADE3 22 l.13-19"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "bien",
+        "min": 1,
+        "max": 2,
+        "label": "Bien ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "suitable-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bd38eab933014d8c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mal",
+        "min": 3,
+        "max": 6,
+        "label": "Mal ajustée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "poor-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f8fc58c629a0be71"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "non",
+        "min": 7,
+        "max": 10,
+        "label": "Ne va pas",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "won-t-fit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "382599d1cadafa5e"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "degats-de-l-armet",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Dégâts de l’armet",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.21-28"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "usee",
+        "min": 1,
+        "max": 5,
+        "label": "Abîmé",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "armet",
+              "secOcc": 1,
+              "row": "1-5",
+              "col": "Effect",
+              "sum": "45e78cf8cf912f57"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "intacte",
+        "min": 6,
+        "max": 9,
+        "label": "Épargné",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "armet",
+              "secOcc": 1,
+              "row": "6-9",
+              "col": "Effect",
+              "sum": "0b1871724575fc85"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "bloquee",
+        "min": 10,
+        "max": 10,
+        "label": "Mécanisme bloqué",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "27",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "armet",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Effect",
+              "sum": "78c0e2683609a3f1"
+            }
+          ]
+        },
+        "ops": []
       }
     ]
   },
@@ -30365,7 +30718,13 @@
               {
                 "id": "magie-ephemere"
               }
-            ]
+            ],
+            "jours": {
+              "dice": {
+                "n": 1,
+                "sides": 100
+              }
+            }
           }
         ]
       },
@@ -30838,6 +31197,52 @@
     ]
   },
   {
+    "id": "farfadet-libere",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Le farfadet libéré",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 57,
+      "note": "ADE II 04 l.179"
+    },
+    "maison": "« S’il est libéré, il peut décider de tourmenter ses sauveurs » (ADE II 04 l.179), sans chances ni effet : une fois sur deux, −10 à tous les Tests du groupe pendant 24 heures, la durée de l’emprise du farfadet sur l’objet.",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "farfadet-envole",
+        "min": 1,
+        "max": 5,
+        "label": "Il s’envole sans se retourner",
+        "ops": []
+      },
+      {
+        "id": "farfadet-tourmenteur",
+        "min": 6,
+        "max": 10,
+        "label": "Il tourmente ses sauveurs",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "pendantJours": 1,
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": -10
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "creature-aleatoire",
     "type": "tables",
     "kind": "tiree",
@@ -30865,6 +31270,7 @@
       "page": 54,
       "note": "ADE II 04 l.118-133"
     },
+    "maison": "Le livre écrit « 0–19 » pour un d100 qui ne rend pas 0 : la rangée va de 01 à 19 (ADE II 04 l.124).",
     "entries": [
       {
         "min": 1,
@@ -45234,6 +45640,474 @@
           ]
         },
         "ops": []
+      }
+    ]
+  },
+  {
+    "id": "reclamation-du-nain",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Réclamation du nain",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.160, l.361"
+    },
+    "maison": "Le livre dit la réclamation probable, sans chiffre (ADE II 04 l.160) : 1 chance sur 10 à l’ouverture de chaque interlude, une visite par porteur, pour tous ses objets que les nains réclament. Rendus, ils sont perdus sans contrepartie ; gardés, le grief demeure.",
+    "entries": [
+      {
+        "id": "nain-en-chemin",
+        "min": 1,
+        "max": 1,
+        "label": "Un nain cherche son œuvre",
+        "ops": [
+          {
+            "op": "parChance",
+            "chance": 10,
+            "ops": [
+              {
+                "op": "rangeeDeTable",
+                "table": {
+                  "id": "reclamation-du-nain"
+                },
+                "valeur": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nain-qui-reclame",
+        "min": 2,
+        "max": 2,
+        "label": "Un nain réclame son œuvre",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un nain vous tient pour un voleur et réclame l’œuvre des siens. La garder ?",
+          "oui": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "objetPerdu",
+                  "tirage": "reclames",
+                  "peuple": {
+                    "id": "nain"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "artefacts-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Trouver un artefact magique",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 51,
+      "note": "ADE II 04 l.23-36, l.154"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 43,
+        "id": "artefact-trouve-arme",
+        "label": "Une arme magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "(Coût de l'arme) × 50 (par capacité)",
+              "col": "Résultat",
+              "sum": "57f973ca16076169"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "armes-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-d-arme-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "histoires-d-arme-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 44,
+        "max": 45,
+        "id": "artefact-trouve-fleche",
+        "label": "Une flèche magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "(Coût des flèches) × 30",
+              "col": "Résultat",
+              "sum": "a0a3c8437940fa18"
+            }
+          ]
+        },
+        "maison": "Le livre ne dit pas combien de flèches on trouve : six, le lot qu’il fabrique (ADE II 04 l.28).",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "fleche"
+            },
+            "count": 6,
+            "aLUnite": true,
+            "identified": false
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-de-munition-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 46,
+        "max": 51,
+        "id": "artefact-trouve-armure",
+        "label": "Une armure magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "(Coût de l'armure) × 50 (par capacité)",
+              "col": "Résultat",
+              "sum": "56765f0b5581ad70"
+            }
+          ]
+        },
+        "maison": "Les pièces trouvées ensemble sont un seul ouvrage : même taille, même capacité, même Particularité (ADE II 04 l.314-317, l.353).",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "armures-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "especes-d-armure-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "tailles-d-armure-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-d-armure-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 52,
+        "max": 55,
+        "id": "artefact-trouve-bouclier",
+        "label": "Un bouclier magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "(Coût du bouclier) × 50 (par capacité)",
+              "col": "Résultat",
+              "sum": "5123ffbbab509caa"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "boucliers-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-de-bouclier-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 56,
+        "max": 60,
+        "id": "artefact-trouve-parchemin",
+        "label": "Un parchemin",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "NI de sort × 10",
+              "col": "Résultat",
+              "sum": "70a427905a65210b"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "parchemins-magiques"
+            },
+            "nonIdentifie": true
+          }
+        ]
+      },
+      {
+        "min": 61,
+        "max": 65,
+        "id": "artefact-trouve-baguette",
+        "label": "Une baguette",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "NI de sort × 50",
+              "col": "Résultat",
+              "sum": "f98df30bc1a780b8"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "baguettes-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 66,
+        "max": 70,
+        "id": "artefact-trouve-baton",
+        "label": "Un bâton",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "66–70",
+              "col": "Résultat",
+              "sum": "e146b57ceb2b850f"
+            }
+          ]
+        },
+        "maison": "« La plupart des bâtons ne sont pas maudits » (ADE II 04 l.154) : seul un bâton de magie noire, de sorcellerie ou du Chaos tire une Particularité, sur sa propre table.",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "batons-magiques"
+            },
+            "nonIdentifie": true
+          }
+        ]
+      },
+      {
+        "min": 71,
+        "max": 89,
+        "id": "artefact-trouve-anneau",
+        "label": "Un anneau",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "NI de sort × 200",
+              "col": "Résultat",
+              "sum": "eea1aa77ac90dc06"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "anneaux-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 97,
+        "id": "artefact-trouve-talisman",
+        "label": "Un talisman",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "8 semaines",
+              "col": "Résultat",
+              "sum": "8a96f2f8820ebb9d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "talismans-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 98,
+        "max": 100,
+        "id": "artefact-trouve-insolite",
+        "label": "Un objet insolite",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "98–00",
+              "col": "Résultat",
+              "sum": "d14862da03507223"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "objets-insolites-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
       }
     ]
   }

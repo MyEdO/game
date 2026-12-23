@@ -60,6 +60,8 @@ import {
   type ModeDeMarche,
 } from './merchantFlow';
 import { creerActionsDuPlan } from './delegationDuPlan';
+import { creerActionsDeReparation } from './reparationFlow';
+import { creerActionsDuMecanisme } from './usureDArmure';
 import { creerActionsDeTaverne, sortiesDeLaTaverne, type TavernOpponent } from './tavernFlow';
 import { creerActionsDesDes } from './battleRng';
 import { choixDuButin, creerActionsDIssueDeCombat, sortiesDIssueDeCombat } from './issueDeCombat';
@@ -150,9 +152,9 @@ type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aid
   | 'armer' | 'asperger' | 'avancer' | 'avitailler' | 'basculer' | 'carener' | 'ceder' | 'changer' | 'chanter' | 'chercher'
   | 'cliquer' | 'commander' | 'creer' | 'debarquer' | 'depenser' | 'deplacer' | 'deposer' | 'desarmer' | 'designer'
   | 'dissiper' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'
-  | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'fouiller' | 'franchir' | 'gagner' | 'garnir'
-  | 'incanter' | 'installer' | 'intimider' | 'jouer' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'manoeuvrer' | 'marchander' | 'marquer'
-  | 'mener' | 'mettre' | 'monter' | 'ordonner' | 'ouvrir' | 'partir' | 'pivoter' | 'poser' | 'pousser'
+  | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'forcer' | 'fouiller' | 'franchir' | 'gagner' | 'garnir'
+  | 'incanter' | 'installer' | 'intimider' | 'jouer' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'liberer' | 'manoeuvrer' | 'marchander' | 'marquer'
+  | 'mener' | 'mettre' | 'monter' | 'nourrir' | 'ordonner' | 'ouvrir' | 'partir' | 'pivoter' | 'poser' | 'pousser'
   | 'prendre' | 'quitter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
   | 'rejoindre' | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renforcer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
   | 'resoudre' | 'restaurer' | 'retirer' | 'rompre' | 'servir' | 'solder' | 'suivre' | 'supprimer' | 'tenter' | 'terminer'
@@ -306,6 +308,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'bete'
   | 'bien'
   | 'bilan'
+  | 'blesse'
   | 'blessure'
   | 'blessures'
   | 'bloque'
@@ -427,6 +430,8 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'course'
   | 'courte'
   | 'cout'
+  | 'crans'
+  | 'crb'
   | 'creancier'
   | 'creation'
   | 'creature'
@@ -438,6 +443,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'd'
   | 'dans'
   | 'de'
+  | 'deblocage'
   | 'debout'
   | 'debris'
   | 'debut'
@@ -503,6 +509,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'distraire'
   | 'divin'
   | 'divinite'
+  | 'diviseur'
   | 'document'
   | 'domaine'
   | 'dome'
@@ -541,6 +548,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'empoigne'
   | 'empoigner'
   | 'empoisonneur'
+  | 'emprise'
   | 'emprisonner'
   | 'emprunt'
   | 'en'
@@ -575,6 +583,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'espace'
   | 'espece'
   | 'esquive'
+  | 'essayage'
   | 'et'
   | 'etablir'
   | 'etablissement'
@@ -696,6 +705,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'ingredient'
   | 'initiative'
   | 'inspecter'
+  | 'inspiree'
   | 'instance'
   | 'intention'
   | 'interaction'
@@ -738,6 +748,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'l'
   | 'la'
   | 'lame'
+  | 'lancement'
   | 'lanceur'
   | 'langue'
   | 'le'
@@ -764,7 +775,9 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'magique'
   | 'main'
   | 'mains'
+  | 'maintenues'
   | 'maison'
+  | 'maitre'
   | 'maj'
   | 'majeure'
   | 'majore'
@@ -786,6 +799,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'masse'
   | 'materiaux'
   | 'max'
+  | 'mecanisme'
   | 'mecenat'
   | 'mecene'
   | 'medicale'
@@ -850,6 +864,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'obliges'
   | 'obstacle'
   | 'obstacles'
+  | 'occupant'
   | 'octroi'
   | 'offert'
   | 'offerte'
@@ -857,6 +872,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'op'
   | 'operations'
   | 'oppose'
+  | 'opposee'
   | 'opposition'
   | 'ops'
   | 'option'
@@ -916,6 +932,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'phase'
   | 'physique'
   | 'piece'
+  | 'pieces'
   | 'pied'
   | 'piege'
   | 'pietinement'
@@ -1022,6 +1039,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'rechargement'
   | 'recherche'
   | 'recit'
+  | 'reclames'
   | 'recolte'
   | 'recommencer'
   | 'reconnexion'
@@ -1071,6 +1089,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'retard'
   | 'retarder'
   | 'retenir'
+  | 'retenu'
   | 'retire'
   | 'retour'
   | 'retrait'
@@ -1247,6 +1266,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'vendu'
   | 'vent'
   | 'vente'
+  | 'vents'
   | 'victime'
   | 'victoire'
   | 'vider'
@@ -1258,13 +1278,16 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'vise'
   | 'visee'
   | 'viser'
+  | 'visiere'
   | 'vision'
   | 'vivres'
   | 'voie'
+  | 'voix'
   | 'vol'
   | 'volee'
   | 'volontaire'
   | 'volontaires'
+  | 'volonte'
   | 'vomi'
   | 'vote'
   | 'voyage'
@@ -1486,6 +1509,8 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDuMarchand(get, set),
     ...creerActionsDeLObjetPrevu(get, set),
     ...creerActionsDuPlan(get, set),
+    ...creerActionsDeReparation(get, set),
+    ...creerActionsDuMecanisme(get, set),
     ...creerActionsDeTaverne(get, set),
     ...creerActionsDesDes(get, set),
     ...creerActionsDIssueDeCombat(get, set),

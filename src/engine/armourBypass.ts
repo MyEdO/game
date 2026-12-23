@@ -1,12 +1,12 @@
 /** LDB 62 l.270 ; LDB 63 l.13 ; LDB 85 l.39 */
-import type { ActiveEffect, Combatant, HitLocation, ArmourBypass, Weapon } from './types';
+import type { ActiveEffect, Combatant, HitLocation, ArmourBypass, ItemInstance, Weapon } from './types';
 import type { TraitInstance } from './statEntry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { paParMatiereA, wornArmourPoints } from './items';
 import { piecesPorteesA } from './pieceDArmure';
-import { bouclierQuiCompte, estUnObjetMagique } from './qualities/dispatch';
+import { bouclierQuiCompte, estUnObjetMagique, resolveQualities } from './qualities/dispatch';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { effetsAgissants } from './suspension';
 export type { ArmourBypass };
@@ -103,13 +103,12 @@ export const effetsDArmureContre = (c: Pick<Combatant, 'activeEffects'>, attaque
 const magicAPOf = (c: Combatant, attaque: Weapon['type'] | undefined): number =>
   Math.max(0, effetsDArmureContre(c, attaque).reduce((s, e) => s + (e.apAll ?? 0), 0));
 
-/** Les PA à `loc` des pièces portées qui sont des objets magiques (`objetMagique`), comptés avec leur couche.
- *  ADE II 04 l.221, l.349 */
-const paMagiquesPortes = (c: Combatant, loc: HitLocation, cat: Catalogue): number =>
-  wornArmourPoints(piecesPorteesA(c, loc, cat).filter((i) => estUnObjetMagique(i, cat)), undefined, cat)[loc];
+/** Les PA à `loc` des pièces portées que retient `garde`, comptés avec leur couche. */
+const paDesPieces = (c: Combatant, loc: HitLocation, garde: (i: ItemInstance) => boolean, cat: Catalogue): number =>
+  wornArmourPoints(piecesPorteesA(c, loc, cat).filter(garde), undefined, cat)[loc];
 
 /** Points de PA IGNORÉS par `bypass` à la Localisation `loc`, bornés à `totalAP` (jamais négatif) ; `paMagiquesDuCoup`, ceux
- *  d'un bouclier magique que le coup oppose. ADE II 04 l.349, l.385 */
+ *  d'un bouclier magique que le coup oppose. ADE II 04 l.139, l.349, l.385 */
 export function bypassedAP(
   target: Combatant,
   loc: HitLocation,
@@ -123,7 +122,9 @@ export function bypassedAP(
   if (bypass === 'all') return totalAP;
   if (typeof bypass === 'number') return Math.min(totalAP, Math.max(0, bypass));
   if (bypass === 'metal') return Math.min(totalAP, metalAPAt(target, loc, cat));
-  if (bypass === 'nonMagic') return Math.max(0, totalAP - magicAPOf(target, attaque) - paMagiquesPortes(target, loc, cat) - paMagiquesDuCoup);
+  if (bypass === 'nonMagic') return Math.max(0, totalAP - magicAPOf(target, attaque) - paDesPieces(target, loc, (i) => estUnObjetMagique(i, cat), cat) - paMagiquesDuCoup);
+  // ADE II 04 l.139
+  if (bypass === 'pointsFaibles') return Math.min(totalAP, paDesPieces(target, loc, (i) => resolveQualities(i, cat).some((q) => q.caps?.apIgnoredOnImpaleCrit), cat));
   // LDB 62 l.270
   if (bypass === 'nonMetal') return Math.min(totalAP, nonMetalTypedAPAt(target, loc, cat));
   return 0;

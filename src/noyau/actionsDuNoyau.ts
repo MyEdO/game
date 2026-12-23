@@ -72,7 +72,7 @@ import type {
   IdDeRangeeDeSite,
   IdDeFouille,
   IdDArticle,
-  IdDePreparation,
+  IdDUsage,
   IdDAffliction,
   IdDeMotivation,
 } from './designations';
@@ -215,7 +215,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   dissiperLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, porteurId: IdDeCombattant) => void;
   /** Le porteur du consommable `uid` (`porteurDeLObjet`) l'utilise, sous sa préparation `preparation` ou celle par défaut,
    *  Action gratuite (LDB 13 l.106). MSRC 04 l.77-93 */
-  utiliserLObjet: (uid: IdDObjet, preparation?: IdDePreparation) => void;
+  utiliserLObjet: (uid: IdDObjet, usage?: IdDUsage) => void;
   /** Ramasse UN objet d'un décor à portée, sans l'équiper (`entityPickables`). En combat : le combattant actif, au prix de
    *  son Action (`ramassage` de `actions.json`), un objet posé au sol ou une feuille donneuse d'une action authorée (`key` =
    *  `<actionId>:eff:<index>`). Hors combat : un objet posé au sol seulement (un décor authoré se fouille,
@@ -309,10 +309,17 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   poserLeContenuDuProjet: (donnees: HorsDesignation<ValeurJson>) => void;
   /** Porte (`porte`) ou ôte un objet de son porteur ; rejoué, il ne change rien (`partyFlow.equiperLObjet`). */
   equiperLObjet: (uid: IdDObjet, porte: boolean) => void;
+  /** Ouvre ou ferme la visière du casque `uid` de son porteur : en combat, au prix de l'Action de l'actif qui le porte
+   *  (`visiere` de `actions.json`). ADE3 25 l.34 */
+  basculerLaVisiere: (uid: IdDObjet) => void;
   /** Range (`containerUid`) ou sort (null) un objet de son porteur d'un contenant (LDB 64). */
   rangerLObjet: (uid: IdDObjet, containerUid: IdDObjet | null) => void;
   /** Verse dans le solvant `uid` d'un héros une dose de son poison `doseUid`, dont il devient l'antidote. ZI 13 l.548 */
   verserLaDose: (uid: IdDObjet, doseUid: IdDObjet) => void;
+  /** Nourrit chaque matin (`nourrir`), ou non, l'objet `uid` d'un héros ; rejoué, il ne change rien. ADE II 04 l.172 */
+  nourrirLObjet: (uid: IdDObjet, nourrir: boolean) => void;
+  /** Libère ce que retient l'objet `uid` d'un héros : la Qualité quitte l'objet et sa table se tire. ADE II 04 l.179 */
+  libererLOccupant: (uid: IdDObjet) => void;
   /** Écrit le Sort `spellId` sur le support vierge `uid` d'un héros : ouvre son Test étendu, dont la réussite en fait un
    *  écrit à achever par le lancement du Sort (`incanterLeSort`). VDM 12 l.71-79 */
   ecrireLeParchemin: (uid: IdDObjet, spellId: IdDeSort) => void;
@@ -430,6 +437,14 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  L'objet est porté (`IdDObjet`) ou une ligne d'un butin encore en fenêtre (`IdDeLigneDeButin`) ; chaque refus est
    *  dit (`refusDEvaluation`, `merchantFlow.ts`). */
   evaluerLObjet: (aEvaluer: IdDObjet | IdDeLigneDeButin, mode?: ModeDEvaluation) => void;
+  /** Un héros du groupe répare lui-même l'armure `uid` d'un membre ou d'une possession de sa compagnie : en entier, à ses
+   *  heures, ou par un Test étendu d'une heure par Round sous la règle `armures-ade3` ; `ajuster` : il ajuste au héros qui la
+   *  porte l'armure qui lui va mal. LDB 63 l.66 ; ADE3 22 l.27 ; ADE3 24 l.11-24 */
+  reparerParLeMetier: (uid: IdDObjet, ajuster?: boolean) => void;
+  /** Un héros du groupe répare en une heure le mécanisme bloqué de la pièce `uid`, d'un Test de Métier. ADE3 27 l.28 */
+  reparerLeMecanisme: (uid: IdDObjet) => void;
+  /** La pièce `uid`, forcée, se brise et libère qui la porte. ADE3 27 l.28 */
+  forcerLeMecanisme: (uid: IdDObjet) => void;
 
   /** INFIRMERIE (hors combat, noyau/medicFlow) : modale de soins persistante — patients (`fenetreChoisir('infirmerie', …)`),
    *  actes (`jetRegler('soins', 'mode', …)` sur le brouillon du soin, joué par `jetLancer('soins')`) ; le PNJ payant

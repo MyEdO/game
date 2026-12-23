@@ -14,7 +14,7 @@ import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { findSpellById } from '../data';
 import { hasCondition, COND } from '../engine/conditions';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, tirerLesLocalisations } from './cascade.testkit';
 import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
@@ -64,10 +64,10 @@ const critiqueDEquipage = (seed: number, attaquant: Combatant, nav: Combatant, m
   return banc.getState().battle!.log.map((l) => l.entree);
 };
 const enMelee = (attaquant: Combatant, nav: Combatant, roll: number, dmgProxy?: { sb: number; size: Combatant['size'] }): CoupDeTouche =>
-  ({ mode: 'melee', weapon: hache, res: toucheAuJetPose(attaquant, nav, hache, jet(roll), 2, {}, false, dmgProxy) });
+  ({ mode: 'melee', weapon: hache, res: toucheAuJetPose(attaquant, nav, hache, jet(roll), 2, { deFace: false }, false, dmgProxy) });
 /** Ce que le même jet inflige au marin, calculé contre lui hors flux. */
 const contreLeMarin = (attaquant: Combatant, marin: Combatant, roll: number, dmgProxy?: { sb: number; size: Combatant['size'] }): number =>
-  toucheAuJetPose(attaquant, structuredClone(marin), hache, jet(roll), 2, {}, false, dmgProxy).woundsLost ?? 0;
+  toucheAuJetPose(attaquant, structuredClone(marin), hache, jet(roll), 2, { deFace: false }, false, dmgProxy).woundsLost ?? 0;
 
 describe("Critique de coque à l'Équipage : le marin encaisse le coup, calculé contre lui", () => {
 
@@ -153,5 +153,21 @@ describe("Critique de coque à l'Équipage : le marin encaisse le coup, calculé
     expect(draineCascade(banc.getState, 200, (e) => (e.kind === 'localisationDuCoup' ? deDeLaLocalisation('tete') : 100), () => 'subir'), 'héros tenu, tête nue : ses dés, puis la Blessure montrée (LDB 18 l.53)').toEqual(['localisationDuCoup', 'deviation', 'critique']);
     expect(banc.getState().pendingFateSave?.heroId).toBe('marin');
     expect(enJeu('marin').criticalWounds ?? 0).toBeGreaterThan(0);
+  });
+
+  it('héros marin qui évite le coup à deux Critiques : le Test du premier tombe avec lui (LDB 17 l.32)', () => {
+    const ogre = perso('ogre', { size: 'enorme' as Combatant['size'] });
+    const marin = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Marin', seed: 1 });
+    Object.assign(marin, { id: 'marin', pos: { x: 6, y: 5 }, fate: 2 });
+    marin.wounds.current = 1;
+    const etat = () => { const m = enJeu('marin'); return [m.wounds.current, m.conditions, m.criticalWounds ?? 0, m.traumas ?? []]; };
+    critiqueDEquipage(1, ogre, navire(marin), marin, enMelee(ogre, navire(marin), 44));
+    tirerLesLocalisations(banc.getState, deDeLaLocalisation('corps'));
+    for (const de of [64, 100]) expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(de), () => 'subir')).toBe('deviation');
+    expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: 'marin', source: 'hit' });
+    expect(banc.getState().pendingCascade!.participants.filter((x) => x.kind === 'testDeclenche'), 'chemin : le Test du premier Critique en attente').toHaveLength(1);
+    banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
+    draineCascade(banc.getState, 50, poseSurDeNonTombe(100));
+    expect(etat()).toEqual([1, [], 0, []]);
   });
 });

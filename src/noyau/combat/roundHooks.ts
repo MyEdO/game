@@ -5,6 +5,7 @@
  * dans les closures `run()` (au RUNTIME, quand `runCombatHooks` se déclenche) → pas de souci de cycle à
  * l'import. Le golden `roundBoundary.golden.hors-store.test.ts` fige l'ordre + les tirages RNG byte-pour-byte.
  */
+import { campOf, type Camp } from '../../engine/relations';
 import { rollSansPilote, surfaceOf, monoStep, choiceStep, pousseSi, type RollRequest } from '../rollSeam';
 import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
 import { type BuiltCascadeStep } from '../stepBrand';
@@ -101,20 +102,20 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, battle: BattleState
   }
 }
 
-/** Tire la force des Vents Tourbillonnants de `battle`, puis le Test de Perception Facile de chaque héros en action à
- *  Seconde vue, dont une réussite la révèle ; rend le jet de chacun et son issue. LDB 46 l.179-190 */
+/** Tire la force des Vents Tourbillonnants de `battle`, puis le Test de Perception Facile de chaque combattant en
+ *  action à Seconde vue, dont une réussite la dit à son camp ; rend le jet de chacun et son issue. LDB 46 l.179-190 */
 export function tirerLesVents(battle: BattleState, catalogue: Catalogue): { entree: EntreeDuJournal; porteur: Combatant; issue: IssueDuTest }[] {
   const { roll, mod } = rollWindsOfMagic(battleRng(), catalogue);
   const jets: ReturnType<typeof tirerLesVents> = [];
-  let revealed = false;
+  const connusDe = new Set<Camp>();
   for (const c of battle.combatants) {
-    if (c.kind !== 'heros' || isOutOfAction(c, catalogue) || !hasSecondeVue(c, catalogue)) continue;
+    if (isOutOfAction(c, catalogue) || !hasSecondeVue(c, catalogue)) continue;
     const jet = { porteur: c.id, teste: PERCEPTION };
     const res = rollTest(jet, testValue(c, PERCEPTION, undefined, catalogue), 'facile', battleRng(), 0, getTestPolicy(catalogue), catalogue);
-    revealed ||= res.success;
+    if (res.success) connusDe.add(campOf(c));
     jets.push({ entree: { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: PERCEPTION, difficulte: 'facile' }, res), reussi: res.success, contexte: { id: 'secondeVue' } }, porteur: c, issue: { reussi: res.success, sl: res.sl, jet } });
   }
-  battle.windsOfMagic = { roll, mod, revealed };
+  battle.windsOfMagic = { roll, mod, connusDe: [...connusDe] };
   return jets;
 }
 
