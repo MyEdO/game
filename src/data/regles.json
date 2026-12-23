@@ -2896,6 +2896,79 @@
     ]
   },
   {
+    "id": "configuration-du-terrain-de-bataille",
+    "type": "regles",
+    "label": "Configuration du terrain",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-configuration-du-terrain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5357fcdc01ce6ee1"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 8 l.128"
+    },
+    "maison": "Quand une bataille n’écrit pas les Scènes d’un Round et en compte plus qu’il n’en présente, un dé désigne la première ; les suivantes viennent dans l’ordre de leur liste, qui reprend à son début."
+  },
+  {
+    "id": "test-spectaculaire-de-puissance",
+    "type": "regles",
+    "label": "Test spectaculaire de Puissance",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-bataille",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "e8a5709ef572c887"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 8 l.120"
+    }
+  },
+  {
+    "id": "facteurs-environnementaux",
+    "type": "regles",
+    "label": "Facteurs environnementaux",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "41198687627020ac"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 8 l.309"
+    }
+  },
+  {
     "id": "escarmouche-hors-scene",
     "type": "regles",
     "label": "Issue d’une escarmouche hors scène",
@@ -3010,6 +3083,32 @@
         "famille": "jet"
       }
     ]
+  },
+  {
+    "id": "vent-fluvial",
+    "type": "regles",
+    "label": "Vent sur le fleuve",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "conditions-meteorologiques",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "tableau-des-vents",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "ac11352b5f25ff6e"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 7 l.21-33"
+    }
   },
   {
     "id": "navigation-derive",
@@ -6672,6 +6771,32 @@
     }
   },
   {
+    "id": "meteo-en-mer",
+    "type": "regles",
+    "label": "Météo en mer",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "meteo",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "meteo-de-la-mer-des-griffes",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "25c98dcb10694d14"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 106,
+      "note": "MDG 13 l.164-182"
+    }
+  },
+  {
     "id": "evenements-de-bord",
     "type": "regles",
     "label": "Événements de bord",
@@ -6693,6 +6818,30 @@
       "book": "mer-des-griffes",
       "page": 130,
       "note": "MDG 15 l.89"
+    }
+  },
+  {
+    "id": "evenements-de-port",
+    "type": "regles",
+    "label": "Événements de port",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "evenements-pendant-les-sejours-dans-un-port",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "99de16f3511fe368"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 130,
+      "note": "MDG 15 l.129"
     }
   },
   {

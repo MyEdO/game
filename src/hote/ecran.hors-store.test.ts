@@ -42,9 +42,10 @@ import { auContact, combatReduit, heroDuDuel, reluDans } from '../noyau/combatDe
 import { setEngaged } from '../engine/engagement';
 import { applyOps } from '../engine/ops';
 import { desDuTest } from '../engine/dice.testkit';
-import { buildSeaPlan } from '../noyau/seaVoyageFlow';
+
 import type { CampaignVessel } from '../noyau/etat';
 import { resetSceneRegistry } from '../noyau/monde/registreDesScenes';
+import { AUBERGE, LIVRE_DU_GENERATEUR, TAVERNE } from '../data/schemas/defs/generateurDeTest.testkit';
 import { emptyScene } from '../noyau/monde/scene';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -78,6 +79,7 @@ import { redigerLEntree } from './journal';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../noyau/compagnies';
 import { humanizeRefus } from '../noyau/codex/refus';
+import { planEnMer } from '../noyau/aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
@@ -190,7 +192,7 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-
     banc.setState({ party: [heroDuDuel()] });
     jouer().lancerLaScene({ ...testScene(), metresPerTile: 2 });
     banc.setState({ gameTime: 8 * 60, vessel: vessel() });
-    const plan = buildSeaPlan(jouer, 'vers-b', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' })!;
+    const plan = planEnMer(jouer, 'vers-b', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' })!;
     banc.setState({ travelPlan: { ...plan, interrupted: true } });
     jouer().lancerLeCombat('enc-mutants');
     jouer().fenetreValider('debutDuRound');
@@ -199,7 +201,7 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-
     H.weapons = [{ label: 'Projectile de test', type: 'distance', damage: { plusBF: false, flat: 3 }, range: 20, qualities: [] }];
     E.pos = { x: 16, y: 10 };
     banc.setState(patch);
-    expect(jouer().travelPlan?.sea?.weather.visibilite).toBe('brouillard');
+    expect(jouer().travelPlan?.sea?.weather?.visibilite).toBe('brouillard');
     jouer().cliquerLaCase(E.pos, E.id, { confirm: true });
     const jet = () => zones(jouer())['fenetre.corps'].filter((e) => e.type === 'jet').find((e) => e.id === 'jet');
     const avant = jet();
@@ -493,6 +495,25 @@ describe('l’établissement fermé à l’écran du lieu (`fenetre.corps`, #427
   });
 });
 
+it('l’établissement tiré montre les rangées vues de son tirage, et elles seules (MyEdO/game#7489)', () => {
+  const banc = ouvrirLeBanc({ catalogue: catalogueAvec({ ...LIVRE_DU_GENERATEUR, 'generateurs.json': [TAVERNE] }) });
+  const place = emptyScene('place', 6, 6);
+  place.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
+  banc.getState().fixerLeGroupe(tousLesHerosDeScenario(idsDeTest));
+  const tirage = { generateur: { id: TAVERNE.id }, des: { situation: 1, rang: 1, nom: 3, cuisine: 1, plat: 1, lit: 3 } };
+  banc.getState().chargerLeProjet({ scenes: [place], entryId: 'place', projet: null, worldMap: {
+    id: 'carte', label: 'Carte', routes: [],
+    places: [{ id: lieuDeTest('bourg'), label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'place' }, services: [
+      { id: etablissementDeTest('cerf'), kind: { id: AUBERGE }, offres: [TAVERNE.sortie.offres[0]], tirage },
+    ] }],
+  } });
+  banc.getState().ouvrirLeLieu();
+  const etat = banc.getState();
+  const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
+  const cerf = zones['fenetre.corps'].find((e) => e.id === 'service/cerf') as Entite;
+  expect(cerf.elements.filter((e) => e.type === 'puce')).toEqual([expect.objectContaining({ id: 'vue/cuisine', libelle: 'Cuisine', valeur: 'Rangée 0' })]);
+});
+
 describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => {
   const corpsDuRecit = (travelRecap: Jeu['travelRecap'], structure?: 'palissade-de-pieux' | 'mur-en-pierre') => {
     const banc = ouvrirLeBanc();
@@ -632,7 +653,7 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
     expect(corps).toContainEqual(['repos/offre/chambre', null, 'neutre']);
   });
 
-  it('les jeux permettent de choisir un adversaire et de régler la mise des tables à pot', () => {
+  it('les jeux permettent de choisir un adversaire et de régler la mise de toute table, et l’effectif d’une table à pot', () => {
     const [hero] = tousLesHerosDeScenario(idsDeTest);
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true }), etat: { party: [hero] } });
     banc.actions.ouvrirLesJeux();
@@ -646,7 +667,8 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
       expect(f.champs[0]).toMatchObject({ type: 'fixe', valeur: hero.id });
       return f.champs[1].champs;
     };
-    expect(partie('dominos').map((c) => c.nom)).toEqual(['gameId', 'opponent']);
+    expect(partie('dominos').map((c) => c.nom)).toEqual(['gameId', 'opponent', 'stakeBrass']);
+    expect([partie('dominos')[2], partie('al-zahr')[2]]).toMatchObject([{ valeur: 0, min: 0 }, { valeur: 1, min: 1 }]);
     expect(partie('al-zahr').map((c) => c.nom)).toEqual(['gameId', 'opponent', 'stakeBrass', 'tablePlayers']);
   });
 

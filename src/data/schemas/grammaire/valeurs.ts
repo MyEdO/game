@@ -1137,6 +1137,10 @@ export const detailRecipeSchema = nommerChamps(z.strictObject({
  */
 export const difficultySchema = enumNomme(DIFFICULTY_NAMES);
 
+/** Les dés NATURELS des étapes d'un générateur (`grammaire/generateur.ts`), par id d'étape : ceux qu'un tirage garde, ou
+ *  qu'un Effet impose. MyEdO/game#7489 */
+export const desDesEtapesSchema = z.record(z.string().min(1), nommerNoeud(z.number().int().min(1), { nom: 'dé' }));
+
 /** Acte de soin qui lève le verrou d'un État (`ConditionUnlock`, `engine/types.ts`). LDB 18 */
 export const acteDeDeverrouillageSchema = enumNomme({ medicalAid: 'Aide Médicale', surgery: 'Chirurgie', magic: 'Soin magique' } satisfies Record<ConditionUnlock, string>);
 
