@@ -9905,7 +9905,20 @@
       "kind": "special",
       "text": "Spécial"
     },
-    "desc": "En touchant la terre, vos sens circulent à travers Ghyran en repérant la zone avoisinante. Après avoir communié pendant 1 minute, vous percevez une carte mentale détaillée de toutes les caractéristiques naturelles – reliefs, forêts, rivières, mais pas les zones habitées – à portée. Les zones habitées peuvent être sous-entendues – zones de terrain dégagées, ou tranchées creusées, par exemple. Chaque fois que vous augmentez la portée avec un DR, ajoutez +1 minute le temps de communication avec le terrain.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "configuration-du-terrain",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d05917f5c6e87306"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
