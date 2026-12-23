@@ -785,8 +785,8 @@ export interface ActiveEffect {
   spell?: { spellId: string; ni: number; casterId: string; label: string };
   /** id STABLE du sort/prière SOURCE de cet effet actif (posé à l'incantation via `OpsCtx.sourceSpellId`),
    *  posé pour TOUT effet durable issu d'un lancement — Prières COMPRISES (contrairement à `spell`, réservé
-   *  aux Sorts dissipables). Ne porte AUCUNE sémantique de dissipation : sert l'IDENTITÉ du sort (anti-spam
-   *  de buff côté IA : « cet allié porte déjà CE buff »). */
+   *  aux Sorts dissipables). Ne porte AUCUNE sémantique de dissipation : sert l'IDENTITÉ du sort (renvoi Codex,
+   *  offre de prolongation). */
   sourceSpellId?: string;
   /** Identité du LANCER qui a posé cet effet (`OpsCtx.lancement`), lue par `parLancement`. LDB 47 l.17 */
   lancement?: string;
@@ -1091,7 +1091,7 @@ export interface Trauma {
   traumaId?: string;
   location: HitLocation;
   /** Effets PASSIFS de la séquelle — vocabulaire PARTAGÉ `GameOp`. Lus EN DIRECT par les helpers de
-   *  trauma (`traumaCharPenalties`/`traumaSkillPenalty`/`traumaDodgePenalty`/`traumaMovementHalved`/
+   *  trauma (`traumaCharPenalties`/`traumaSkillPenalty`/`traumaDodgePenalty`/`echelleDeMouvement`/
    *  `cannotWieldTwoHanded`) avec annulation par prothèse : `charMod` (carac), `skillMod` (Esquive,
    *  Langue/Chevaucher/Perception…), `moveScale` (Mouvement), `maxWeaponHands` (mains d'arme),
    *  `senseLoss` (sens perdu). Éditables dans le Codex (GameOpEditor). */

@@ -3085,6 +3085,7 @@ export const fr = {
   'refus.rituelNonAppris': 'Rituel inconnu ou non appris : « {sort} ».',
   'refus.rituelNoSelection': '{qui} : aucun Rituel sélectionné.',
   'refus.rituelAlreadyStarted': '{qui} a déjà un Rituel en cours ({sort}).',
+  'refus.sortDejaActif': '{sort} est déjà actif : attendez sa fin, ou dissipez-le, avant d’y recourir de nouveau.',
   'refus.rituelNoFormula': '{sort} : son Niveau d’Incantation n’est pas un nombre fixe, ce Sort ne se lance pas ici.',
   'refus.noSavoirMagie': '{qui} ne possède pas Savoir (Magie) : la longue étude d’un artefact est la voie des sorciers.',
   'refus.noPsychTrait': '{qui} n’a aucun Trait psychologique à éliminer.',

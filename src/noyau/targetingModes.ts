@@ -35,7 +35,7 @@ import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
 import { estSoignable, estUneOuverture, ouvertureDuSoin } from './soin';
 import { libelleDuSoin } from './jetsEnVue';
 import { garanti } from '../lib/garanti';
-import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
+import type { DispellableSpell } from '../engine/dispel';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
@@ -102,6 +102,7 @@ import {
   teleportationEnTete,
   type AttackPreview,
   type AttackPlan,
+  sortsDissipables,
 } from './combatFlow';
 import {
   selectedAttackOption,
@@ -534,13 +535,10 @@ function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDuSoin(ouverture.test, cat, null, ouverture.mode), base: 0, mod: 0, dmg: null };
 }
 
-/** Sorts permanents dissipables PORTÉS par un combattant donné (regroupés par (sort, lanceur) —
- *  `dispellableSpellsOn` les rend déjà groupés, `carriers` dit qui en porte les effets). PUR :
+/** Sorts dissipables (`sortsDissipables`) dont un combattant donné est un support (`carriers`). PUR :
  *  source unique du mode de ciblage ET du panneau-paramètre de la console. */
 export function dispellableOnCarrier(get: Get<Jeu>, carrierId: string): DispellableSpell[] {
-  const battle = get().battle;
-  if (!battle) return [];
-  return dispellableSpellsOn(battle.combatants).filter((d) => d.carriers.includes(carrierId));
+  return !get().battle ? [] : sortsDissipables(get()).filter((d) => d.carriers.includes(carrierId));
 }
 
 /** Mode DISSIPATION (LDB 46 l.158-162) : la cible du clic est le PORTEUR du Sort, jamais un

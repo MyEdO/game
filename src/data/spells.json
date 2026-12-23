@@ -23071,7 +23071,8 @@
     "domainId": {
       "id": "lumiere"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "plusieursExemplaires": true
   },
   {
     "id": "edifice-illumine",
@@ -23990,7 +23991,8 @@
     "domainId": {
       "id": "metal"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "plusieursExemplaires": true
   },
   {
     "id": "boussole-d-argent-de-puchta",
@@ -30571,7 +30573,8 @@
     "domainId": {
       "id": "mort"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "plusieursExemplaires": true
   },
   {
     "id": "destin-de-bjuna",
@@ -39922,7 +39925,8 @@
         "book": "guide-frenchy",
         "page": 306
       }
-    ]
+    ],
+    "plusieursExemplaires": true
   },
   {
     "id": "eclair-fracassant",
@@ -43162,7 +43166,8 @@
       "book": "pouvoir-derriere-le-trone-compagnon",
       "page": 110,
       "note": "PDTC 76 l.27"
-    }
+    },
+    "plusieursExemplaires": true
   },
   {
     "id": "piste-froide",

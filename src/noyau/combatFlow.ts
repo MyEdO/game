@@ -447,7 +447,7 @@ import {
   type Formula,
   type FormuleSansTirage,
 } from '../engine/ops';
-import { applySummon } from './summonFlow';
+import { applySummon, retirerLesInvocations } from './summonFlow';
 import { runConsumable } from './consumableFlow';
 import type { ConjureForm } from '../engine/conjuredWeapons';
 import { faitDuGainDeCorruption, gainCorruption, testDExposition, crochetsDeCorruption } from './corruptionFlow';
@@ -695,7 +695,7 @@ import {
   type WeaponContext,
 } from '../engine/weaponDamage';
 import { deDeDispersion, demiDistance, rangeeADistance, rangeeDeDispersion, scatter } from '../engine/scatter';
-import { dissipateSpell, type DispellableSpell, type EffetsRetires } from '../engine/dispel';
+import { dispellableSpellsOn, dissipateSpell, isFromSpell, sortsActifs, type DispellableSpell, type EffetsRetires } from '../engine/dispel';
 import { TIME_COST } from '../engine/timeCost';
 import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -2491,7 +2491,7 @@ export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combat
   const { battle, catalogue: cat } = get();
   const sorts = sortsDisponibles(actor, cat).flatMap((id) => {
     const data = resolveSpell(id, cat);
-    return data ? [{ data, active: isSpellActive(data, actor, battle, cat) }] : [];
+    return data ? [{ data, active: isSpellActive(get(), data, actor) }] : [];
   });
   const voie = voieDEmpoignade(actor, foe, !!refusActionDepensee(battle!), !membre && gardeSaDistance(actor, sorts, banRangedActive(battle), cat), cat);
   const step = voie ? ouvertureDEmpoignade(get, actor, foe, membre, voie) : etapeDEmpoignade(get, actor, foe, membre);
@@ -6887,8 +6887,9 @@ export function renoncerALIncantation(get: Get, set: SetFn): void {
  *  `castZoneSpell` : Sort quand l'Action est due à une Prière (LDB 40 l.74), contrecoup bloquant
  *  (« Propos ésotériques », « Vous abusez de ma patience »…, LDB 46/40), Talent de Prière que le lanceur ne possède pas (LDB 10 l.109, l.625), verrou de Péché du
  *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 11 l.148), privation de parole (`muetPar`), Sort sans NI chiffré (VDM 02 l.567, l.620, l.718 ; VDM 15 l.402), mains prises pour lire au grimoire (`refusDeLireAuGrimoire`,
- *  LDB 47 l.21), en combat celles du set actif comprises (`enCombat`). */
-function refusDIncanter(caster: Combatant, spell: SpellData, enCombat: boolean, cat: Catalogue): RaisonDuRefus | null {
+ *  LDB 47 l.21), en combat celles du set actif comprises, et Sort ou Prière déjà actif (`refusDuSortActif`). */
+export function refusDIncanter(s: JeuAvecCatalogue, caster: Combatant, spell: SpellData): RaisonDuRefus | null {
+  const cat = catalogueDu(s);
   const priere = castInfoIsPrayer(spell);
   const imposee = priere ? null : refusPriereImposee(caster);
   if (imposee) return imposee;
@@ -6901,13 +6902,20 @@ function refusDIncanter(caster: Combatant, spell: SpellData, enCombat: boolean, 
   if (talentManquant) return { motif: 'talentDePriereManquant', qui: nomDe(caster), talent: talentManquant };
   const sinLock = prayerSinLock(caster, spell, cat);
   if (sinLock) return { motif: 'talentRetireParLePeche', qui: nomDe(caster), talent: sinLock.family, culte: { id: sinLock.cult }, peche: caster.sinPoints ?? 0, seuil: sinLock.threshold };
-  return refusDeLireAuGrimoire(caster, spell, enCombat, cat);
+  return refusDeLireAuGrimoire(caster, spell, !!s.battle, cat) ?? refusDuSortActif(s, caster, spell);
+}
+
+/** Refus de relancer `spell`, actif (`isSpellActive`), à son lanceur : la Prière aux deux cœurs, le Sort au cœur 4e. Un Sort Instantané
+ *  a pris fin ; celui qui en permet plusieurs (`plusieursExemplaires`) reste ouvert. LDB 46 l.119 ; LDB 40 l.17 ; CRB 065 l.17 */
+function refusDuSortActif(s: JeuAvecCatalogue, caster: Combatant, spell: SpellData): RaisonDuRefus | null {
+  if (spell.plusieursExemplaires || spell.duration?.kind === 'instant') return null;
+  if (!castInfoIsPrayer(spell) && coeurDeLaPartie(catalogueDu(s)) === '5e') return null;
+  return isSpellActive(s, spell, caster) ? { motif: 'sortDejaActif', sort: { id: spell.id } } : null;
 }
 
 /** Refus de lancer `spell` de `lanceur` sur `cible` : `refusDIncanter`, puis la cible hors d'atteinte (`castTargetBlock`) — ou `null`. Verdict UNIQUE de `castSpell` et de l'incantation hors combat (`refusDIncantation`, `combatSlice.ts`). */
 export function refusDuLancer(s: JeuAvecCatalogue, lanceur: Combatant, cible: Combatant, spell: SpellData): RaisonDuRefus | null {
-  const cat = catalogueDu(s);
-  return refusDIncanter(lanceur, spell, !!s.battle, cat)
+  return refusDIncanter(s, lanceur, spell)
     ?? castTargetBlock(() => s, lanceur, spell, cible)?.refus
     ?? null;
 }
@@ -7170,7 +7178,7 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
   const spell = resolveSpell(label, get().catalogue);
   if (!spell || ancreDeLaZdE(spell) === 'target') return false;
   if (!formeDeLaZdE(spell, caster, SANS_PALIER, sceneMetresPerTile(get().scene), get().catalogue)) return false;
-  const refus = refusDIncanter(caster, spell, !!get().battle, get().catalogue);
+  const refus = refusDIncanter(get(), caster, spell);
   if (refus) {
     castRefused(get, set, caster, refus);
     return true; // c'était bien une zone — l'entrée est consommée (refus signalé)
@@ -7372,17 +7380,19 @@ const spellSightBlocked = (sight: SpellSight | undefined, caster: Combatant, t: 
 export const spellSightOf = (get: Get<JeuAvecCatalogue>): SpellSight =>
   get().scene && get().battle ? { scene: get().scene!, smoke: smokeOf(get().battle!) } : null;
 
-/** Unicité RAW (arcane LDB 46 l.116-121 / divin 40 l.16-19) : un effet OU une invocation de CE sort est-il
- *  DÉJÀ actif du côté du lanceur ? `true` si un combattant ALLIÉ porte un effet de ce sort (par identité de
- *  sort, `sourceSpellId`/`spell.spellId`) OU si une créature invoquée par CE sort et CE lanceur est encore
- *  en jeu. Empêche le re-cast en boucle d'un buff durable / d'une invocation. */
-function isSpellActive(spell: SpellData, caster: Combatant, battle: BattleState | null, cat: Catalogue): boolean {
-  if (!battle) return false;
-  const buffed = battle.combatants.some(
-    (c) => campOf(c) === campOf(caster) && (c.activeEffects ?? []).some((e) => e.sourceSpellId === spell.id || e.spell?.spellId === spell.id),
-  );
-  if (buffed) return true;
-  return battle.combatants.some((c) => c.summon?.spellId === spell.id && c.summon?.byId === caster.id && !isOutOfAction(c, cat));
+/** `spell` lancé par `caster` est-il actif (`sortsActifs`) ? LDB 46 l.119 ; LDB 40 l.17 */
+const isSpellActive = (s: JeuAvecCatalogue, spell: SpellData, caster: Combatant): boolean =>
+  sortsActifs(acteursEnJeu(s), s.battle?.zones ?? [], catalogueDu(s)).some((a) => a.spellId === spell.id && a.casterId === caster.id);
+
+/** Les Sorts dissipables en jeu, au NI de leur lanceur pour ce qui n'en porte pas. LDB 46 l.158-160 */
+export function sortsDissipables(s: JeuAvecCatalogue): DispellableSpell[] {
+  const cat = catalogueDu(s);
+  const presents = acteursEnJeu(s);
+  return dispellableSpellsOn(presents, s.battle?.zones ?? [], ({ spellId, casterId }) => {
+    const sort = resolveSpell(spellId, cat);
+    const lanceur = presents.find((c) => c.id === casterId);
+    return sort && lanceur && !castInfoIsPrayer(sort) ? niSansFocalisation(sort, lanceur, magieDuLieu(s), cat) : undefined;
+  }, cat);
 }
 
 /**
@@ -7428,7 +7438,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   const spells: CastableSpell[] = [];
   for (const id of sortsDisponibles(enemy, get().catalogue)) {
     const data = resolveSpell(id, get().catalogue);
-    if (!data || refusDIncanter(enemy, data, true, get().catalogue)) continue;
+    if (!data || refusDIncanter(get(), enemy, data)) continue;
     const ready = focalisationAboutie(enemy, data, lieu, get().catalogue);
     const missile = toucheParLIncantation(data);
     const chancesContre = (lanceur: Combatant): CastableSpell['landProb'] => {
@@ -7460,7 +7470,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
           : 'single';
     spells.push({
       id: data.id, data, range: porteeDeLaVisee(forme, data, enemy, 0, sceneMetresPerTile(scene), get().catalogue), shape, landProb, focusState,
-      active: isSpellActive(data, enemy, battle, get().catalogue),
+      active: isSpellActive(get(), data, enemy),
     });
   }
   const cibles = ciblesDeStructureIA(battle, enemy, get().catalogue);
@@ -7955,8 +7965,7 @@ interface PasseDuLancer {
 }
 
 /** Le contexte d'ops d'une passe de Flow de sort : SITE UNIQUE des passes cible, lanceur, Projectile
- *  et lancer garanti. `sourceSpellId`, Prières comprises, est l'IDENTITÉ du sort que lisent
- *  `isSpellActive`/`buildAiInput` (LDB 46 l.116-121). Les crochets de Corruption viennent de `applyLeafOps`. */
+ *  et lancer garanti. `source` porte le lancer que lit `sortsActifs` (LDB 46 l.119). Les crochets de Corruption viennent de `applyLeafOps`. */
 function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: SortJoue, p: PasseDuLancer): OpsCtx {
   return {
     rng: battleRng(), idNeuf: get().forgerUnId, caster, auteurId: caster.id, round: get().battle?.round, label: spell.label, now: get().gameTime, issue: issueDeMarge(p.marge ?? p.sl), drDIncantation: p.sl, drDOption: p.drDOption,
@@ -11005,10 +11014,16 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
   for (const c of participants) c.dispel = echoue ? undefined : { spellId: sort.spellId, spellCasterId: sort.spellCasterId, total };
   if (done) {
     const b = get().battle;
-    const tous = b ? b.combatants : get().party;
+    const tous = [...acteursEnJeu(get())];
     for (const c of tous) if (c.dispel?.spellId === sort.spellId && c.dispel.spellCasterId === sort.spellCasterId) c.dispel = undefined;
     const portes: Applique = [];
     const retraits = dissipateSpell(tous, sort.spellId, sort.spellCasterId, portes);
+    if (b) {
+      const duSort = (z: BattleZone): boolean => isFromSpell(z, sort.spellId, sort.spellCasterId);
+      portes.push(...(b.zones ?? []).filter(duSort).map((z) => entreeDeZone(z, 'dissipee')));
+      if (b.zones) b.zones = b.zones.filter((z) => !duSort(z));
+      portes.push(...retirerLesInvocations(get, set, b, (c) => c.summon?.spellId === sort.spellId && c.summon.byId === sort.spellCasterId));
+    }
     lignes.push(...portes, { sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: total, cible: sort.ni });
     for (const { porteur, echus } of retraits) lignes.push(...jouerLesFinsDEffet(get, set, porteur, echus));
   } else if (echoue) lignes.push({ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: 0, cible: sort.ni, echoue: true });

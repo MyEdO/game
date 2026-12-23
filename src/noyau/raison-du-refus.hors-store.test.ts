@@ -367,6 +367,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   ouvrageHorsDuRegistre: [{ objet: { id: 'corde' } }],
   orderInShops: [{ objet: DAGUE, disponibilite: 'commune' }],
   rituelNoFormula: [{ sort: { id: 'drain' } }],
+  sortDejaActif: [{ sort: { id: 'drain' } }],
   rituelNonAppris: [{ sort: { id: 'drain' } }],
   rituelAlreadyStarted: [{ qui: HILDA, sort: { id: 'drain' } }],
   composantTropCher: [{ sort: { id: 'drain' }, cout: { gold: 1, silver: 2, brass: 3 } }],

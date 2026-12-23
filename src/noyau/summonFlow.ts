@@ -153,7 +153,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
  */
 export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, round: number): EntreeDuJournal[] {
   const cat = get().catalogue;
-  const gone = battle.combatants.filter((c) => {
+  return retirerLesInvocations(get, set, battle, (c) => {
     if (!c.summon) return false;
     if (c.summon.expiresAtRound != null && round >= c.summon.expiresAtRound) return true;
     if (c.summon.despawnIfSummonerDown) {
@@ -162,6 +162,12 @@ export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, r
     }
     return false;
   });
+}
+
+/** Retire de `battle` les invocations que `partie` désigne et rend leurs sorties. LDB 46 l.93, l.160 */
+export function retirerLesInvocations(get: Get, set: SetFn, battle: BattleState, partie: (c: Combatant) => boolean): EntreeDuJournal[] {
+  const cat = get().catalogue;
+  const gone = battle.combatants.filter(partie);
   if (!gone.length) return [];
   const a: Applique = [];
   for (const c of gone) sortirDeLaRencontre(c, 'finDInvocation', null, a, cat);

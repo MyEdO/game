@@ -29,7 +29,7 @@ describe('castSpell forcerLaReussite : le Flow du Sort, à DR = NI', () => {
     expect(vues.map((v) => v.kind), 'NI 2 : aucun palier à trancher').toEqual(['personneChoisie', 'testDeclenche']);
     const cible = banc.getState().party.find((c) => c.id === s.id)!;
     expect((cible.psychTraits ?? []).filter((t) => t.src?.id === 'colerique')).toEqual([
-      { type: 'prejuge', cible: ciblePsy.individu(p.id), src: { kind: 'sort', id: 'colerique' } },
+      { type: 'prejuge', cible: ciblePsy.individu(p.id), src: { kind: 'sort', id: 'colerique', lancer: { parId: w.id, dr: 2 } } },
     ]);
     expect(cible.activeEffects?.filter((e) => e.grantedPsychTrait).map((e) => e.duration))
       .toEqual([{ scale: 'clock', until: maintenant + bfm(w) * 60 }]);

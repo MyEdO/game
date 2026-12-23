@@ -105,6 +105,8 @@ const champs = {
   declenches: z.array(triggeredEffectSchema).min(1).optional(),
   /** LDB 47 l.17 */
   surincantation: surincantationSchema.optional(),
+  /** LDB 46 l.119 */
+  plusieursExemplaires: z.literal(true).optional(),
 };
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
@@ -149,6 +151,7 @@ const doc = document(
     effects: { label: 'Effets déclenchés' },
     declenches: { label: 'À la suite du sort', hint: 'Effets joués quand le sort, ou un État qu’il a posé, réduit à 0 Blessure, tue ou fait muter' },
     surincantation: { label: 'Options de Surincantation', hint: 'Bénéfices à prix fixe en DR que la description du sort offre, par groupe de même condition et de même prix' },
+    plusieursExemplaires: { label: 'Plusieurs exemplaires', hint: 'Son texte permet de le relancer tant qu’il est actif' },
   },
   {
     codex: { keys: ['spells'] },

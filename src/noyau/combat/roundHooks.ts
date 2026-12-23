@@ -237,7 +237,7 @@ export function offrirLesProlongations(get: Get, set: SetFn, c: Combatant, offre
   return [];
 }
 
-/** Clé d'id d'étape d'UN Sort (sort, lanceur), au séparateur de `dispellableSpellsOn` (`engine/dispel`). */
+/** Clé d'id d'étape d'UN Sort (sort, lanceur), au séparateur de `sortsActifs` (`engine/dispel`). */
 function cleDuSort(o: ProlongationEnAttente): string {
   return o.casterId !== undefined ? `${o.sourceSpellId}@${o.casterId}` : o.sourceSpellId;
 }

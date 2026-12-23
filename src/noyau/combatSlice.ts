@@ -60,7 +60,9 @@ import {
   modificateursDeVisibiliteDuTir,
   openSurfacedDefense,
   castSpell,
+  refusDIncanter,
   refusDuLancer,
+  sortsDissipables,
   applyCast,
   effectiveSpellOf,
   finishPlayerAction,
@@ -213,7 +215,6 @@ import {
 } from '../engine/magic';
 import { type OvercastAxis, overcastSourceOf, overcastDurationParts } from '../engine/overcast';
 import { ligneSansJet, ISSUE_AVANT_LE_JET } from '../engine/tests';
-import { dispellableSpellsOn } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
@@ -448,14 +449,14 @@ export function refusDePrendreLaPanoplie(s: Jeu & Partial<CatalogueDeLaPartie>, 
 }
 
 /** Refus d'incanter `spell` de `lanceur`. En combat : le tour (`refusDuTourDe`), l'Action dépensée, le sort
- *  indisponible (`refusDuSortIndisponible`), les mains prises pour le lire au grimoire (`refusDeLireAuGrimoire`) ; la cible
+ *  indisponible (`refusDuSortIndisponible`), puis `refusDIncanter` ; la cible
  *  s'y désigne au clic. Hors combat : un Projectile magique, le sort indisponible, la cible `cibleId` qui n'est pas un
  *  héros du groupe (absente : le lanceur), puis `refusDuLancer`. Verdict UNIQUE d'`incanterLeSort` et de son offre (`gesteDIncantation`). LDB 46 */
 function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   if (s.battle) {
     return refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) }) ?? refusActionDepensee(s.battle)
-      ?? refusDuSortIndisponible(lanceur, spell, cat) ?? refusDeLireAuGrimoire(lanceur, spell, true, cat);
+      ?? refusDuSortIndisponible(lanceur, spell, cat) ?? refusDIncanter(s, lanceur, spell);
   }
   if (isMagicMissile(spell)) return { motif: 'projectileSansCible', sort: { id: spell.id } };
   const indisponible = refusDuSortIndisponible(lanceur, spell, cat);
@@ -2457,8 +2458,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (muet) return void refuserGesteDuSiege(get, set, { motif: 'muet', qui: nomDe(lanceur), par: dataLabel(muet) });
       const interdit = castBlockedBy(lanceur, 'dissipation', s.catalogue); // ADE3 56 l.137
       if (interdit) return void refuserGesteDuSiege(get, set, { motif: 'incantationBloquee', qui: nomDe(lanceur), par: dataLabel(interdit) });
-      const population = battle ? battle.combatants : s.party;
-      const target = dispellableSpellsOn(population).find((d) => d.spellId === spellId && d.casterId === porteurId);
+      const target = sortsDissipables(s).find((d) => d.spellId === spellId && d.casterId === porteurId);
       if (!target) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
       const step = etapeDeDissipation(get, lanceur, target);
       if (!step) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });

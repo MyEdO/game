@@ -11,7 +11,7 @@ import type { Combatant } from './types';
 import type { CodexTarget } from './ruleRefs';
 import { applyOps, type Formula } from './ops';
 import { makeRNG } from './dice';
-import { passiveMods, traumaMovementHalved, passiveMoveMod, cannotWieldTwoHanded, traumaSkillPenalty } from './trauma';
+import { passiveMods, echelleDeMouvement, passiveMoveMod, cannotWieldTwoHanded, traumaSkillPenalty } from './trauma';
 import { suspendSource } from './suspension';
 import { removeActiveEffects } from './conditions';
 import { effectiveMovement } from './encumbrance';
@@ -72,7 +72,7 @@ describe('ActiveEffect.passive — les ops d’un effet portent leur source', ()
 
   it('les consommateurs NUMÉRIQUES lisent ces ops : M ×½ −2, arme à une main, −20 Marchandage', () => {
     const c = lanceLeSort();
-    expect(traumaMovementHalved(c)).toBe(true);
+    expect(echelleDeMouvement(c).reduit).toBe(0.5);
     expect(passiveMoveMod(c)).toBe(-2);
     expect(effectiveMovement(c)).toBe(1); // (4 − 2) ÷ 2
     expect(cannotWieldTwoHanded(c)).toBe(true);
@@ -83,7 +83,7 @@ describe('ActiveEffect.passive — les ops d’un effet portent leur source', ()
     const c = lanceLeSort();
     suspendSource(c, SOURCE, { scale: 'rounds', left: 1 }, 'Détermination', 'determination');
     expect(modsDuLot(c)).toHaveLength(0);
-    expect(traumaMovementHalved(c)).toBe(false);
+    expect(echelleDeMouvement(c).reduit).toBe(1);
     expect(passiveMoveMod(c)).toBe(0);
     expect(effectiveMovement(c)).toBe(4);
     expect(cannotWieldTwoHanded(c)).toBe(false);

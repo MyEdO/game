@@ -110,7 +110,7 @@ describe('la privation de parole', () => {
   it('de la Bête indomptée, Sort instantané, elle dure jusqu’à la dissipation (VDM 11 l.280)', () => {
     const c = lanceur('a', 'heros');
     applyOps(c, opsDe(entreeDe('spells', 'bete-indomptee', cat())?.effects).filter((o) => o.op === 'muet'), { rng: desDuTest, idNeuf: idsDeTest, auteurId: 'e', now: 0, catalogue: cat(), label: 'Malédiction témoin', sourceSpell: { spellId: SORT.id, casterId: 'e', label: 'Malédiction témoin', ni: 2 } } as never);
-    expect([c.activeEffects?.[0].duration, muetPar(c, cat()), dispellableSpellsOn([c]).map((d) => d.spellId)]).toEqual([{ scale: 'permanent' }, 'Malédiction témoin', [SORT.id]]);
+    expect([c.activeEffects?.[0].duration, muetPar(c, cat()), dispellableSpellsOn([c], [], () => undefined).map((d) => d.spellId)]).toEqual([{ scale: 'permanent' }, 'Malédiction témoin', [SORT.id]]);
     dissipateSpell([c], SORT.id, 'e', [] as never, cat());
     expect(muetPar(c, cat())).toBeNull();
   });

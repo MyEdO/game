@@ -1212,9 +1212,11 @@ function pmods<K extends OpPassive['op']>(c: Combatant, op: K, additive: boolean
   return pmodsFull(c, op, additive, cat).map((m) => m.op as Extract<OpPassive, { op: K }>);
 }
 
-/** Le Mouvement est-il réduit de moitié (séquelle de jambe ou autre source `moveScale`) ? Lu par `effectiveMovement`. */
-export function traumaMovementHalved(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return pmods(c, 'moveScale', undefined, cat).length > 0;
+/** Les fractions du Mouvement de `c` que ses `moveScale` écrivent, sans cumul : la pire qui réduit, la meilleure qui augmente,
+ *  1 sans elle. LDB 46 l.119 ; LDB 18 l.220, l.285 ; Lustria 53 l.116 */
+export function echelleDeMouvement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { reduit: number; augmente: number } {
+  const fractions = pmods(c, 'moveScale', undefined, cat).map((o) => o.num / o.den);
+  return { reduit: Math.min(1, ...fractions), augmente: Math.max(1, ...fractions) };
 }
 
 

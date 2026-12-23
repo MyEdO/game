@@ -4,7 +4,7 @@ import {
   traumaById,
   traumaAvecConvalescence,
   dechirureFractureFicheId,
-  traumaMovementHalved,
+  echelleDeMouvement,
   traumaDodgePenalty,
   traumaCharPenalties,
   traumaSkillPenalty,
@@ -145,7 +145,7 @@ describe('Prothèses — annulation de la séquelle d’amputation de jambe (LDB
 
   it('sans prothèse : Mouvement ÷2 et −20 Esquive s’appliquent', () => {
     const c = fullCombatant({ traumas: [legSequela], items: [] });
-    expect(traumaMovementHalved(c, cat)).toBe(true);
+    expect(echelleDeMouvement(c, cat).reduit).toBe(0.5);
     expect(traumaDodgePenalty(c, cat)).toBe(-20);
   });
   it('jambe amputée + Cécité : les pénalités d’Esquive se SOMMENT (LDB 14 l.95, #1827)', () => {
@@ -154,33 +154,33 @@ describe('Prothèses — annulation de la séquelle d’amputation de jambe (LDB
   });
   it('Fausse jambe portée (non entraînée) : le ÷2 SURVIT — le port de base ignore seulement 1 PM (l.23), pas tout le ÷2 ; l’Esquive reste pénalisée (LDB 73)', () => {
     const c = fullCombatant({ traumas: [legSequela], items: [item('prothese-a-paliers-du-test')] });
-    expect(traumaMovementHalved(c, cat)).toBe(true);
+    expect(echelleDeMouvement(c, cat).reduit).toBe(0.5);
     expect(traumaDodgePenalty(c, cat)).toBe(-20);
   });
   it('Fausse jambe entraînée au Mouvement (100 PX, LDB 73) : lève le ÷2 ; l’Esquive reste pénalisée tant que les 200 PX ne sont pas dépensés', () => {
     const moveTrained: ItemInstance = { ...item('prothese-a-paliers-du-test'), prosthesisMoveTrained: true };
     const c = fullCombatant({ traumas: [legSequela], items: [moveTrained] });
-    expect(traumaMovementHalved(c, cat)).toBe(false);
+    expect(echelleDeMouvement(c, cat).reduit).toBe(1);
     expect(traumaDodgePenalty(c, cat)).toBe(-20);
   });
   it('Merveille d’ingénierie portée : annule TOUT (déplacement + Esquive)', () => {
     const c = fullCombatant({ traumas: [legSequela], items: [item('prothese-integrale-du-test')] });
-    expect(traumaMovementHalved(c, cat)).toBe(false);
+    expect(echelleDeMouvement(c, cat).reduit).toBe(1);
     expect(traumaDodgePenalty(c, cat)).toBe(0);
   });
   it('Fausse jambe ENTRAÎNÉE (200 PX, LDB 73) rétablit AUSSI l’Esquive', () => {
     const trained: ItemInstance = { ...item('prothese-a-paliers-du-test'), prosthesisTrained: true };
     const c = fullCombatant({ traumas: [legSequela], items: [trained] });
-    expect(traumaMovementHalved(c, cat)).toBe(false);
+    expect(echelleDeMouvement(c, cat).reduit).toBe(1);
     expect(traumaDodgePenalty(c, cat)).toBe(0); // entraînée → −20 Esquive levé
   });
   it('prothèse perdue (retirée des items) : la pénalité revient', () => {
     const c = fullCombatant({ traumas: [legSequela], items: [item('objet-etranger-du-test')] });
-    expect(traumaMovementHalved(c, cat)).toBe(true);
+    expect(echelleDeMouvement(c, cat).reduit).toBe(0.5);
   });
   it('prothèse POSSÉDÉE mais non portée (au sac) : le malus reste — il faut l’ÉQUIPER (LDB 73)', () => {
     const c = fullCombatant({ traumas: [legSequela], items: [item('prothese-a-paliers-du-test', false)] }); // equipped:false
-    expect(traumaMovementHalved(c, cat)).toBe(true);
+    expect(echelleDeMouvement(c, cat).reduit).toBe(0.5);
   });
 
   describe('effectiveMovement — les 4 paliers de la fausse jambe (LDB 73 l.23, M=4)', () => {
@@ -280,11 +280,11 @@ describe('consolidateAmputations — escalade `ajoute` des organes pairés (LDB 
   });
 });
 
-describe('traumaMovementHalved', () => {
+describe('echelleDeMouvement', () => {
   it('vrai si un trauma réduit le Mouvement', () => {
-    expect(traumaMovementHalved(c([tk('fracture', 'mineur', 'jambeG')]), cat)).toBe(true);
-    expect(traumaMovementHalved(c([tk('fracture', 'mineur', 'brasD')]), cat)).toBe(false);
-    expect(traumaMovementHalved(c(undefined), cat)).toBe(false);
+    expect(echelleDeMouvement(c([tk('fracture', 'mineur', 'jambeG')]), cat).reduit).toBe(0.5);
+    expect(echelleDeMouvement(c([tk('fracture', 'mineur', 'brasD')]), cat).reduit).toBe(1);
+    expect(echelleDeMouvement(c(undefined), cat).reduit).toBe(1);
   });
 });
 
