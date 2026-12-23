@@ -124,8 +124,9 @@ export interface Jauge {
   type: 'jauge'; id: string; ton: Ton; libelle: string; courant: number; max: number; texte: string;
   /** la charge d'une cale ou d'un porteur : ce que l'achat ou l'avitaillement en composition y ajoute. */
   ajout?: ChampDuKit<number>;
-  /** la Distance d'une poursuite : ce que l'autre camp y est (`role`) et qui il est, ce qui la clôt à zéro et au maximum. */
-  course?: ChampDuKit<{ role: string; nom: string; issues: readonly [aZero: string, auMax: string] }>;
+  /** la Distance d'une poursuite : ce que l'autre camp y est (`role`) et qui il est, ce qui la clôt à zéro et au maximum ;
+   *  `horsManche`, le jet en cours n'est pas celui qui la joue. */
+  course?: ChampDuKit<{ role: string; nom: string; issues: readonly [aZero: string, auMax: string]; horsManche?: true }>;
 }
 
 /** Un champ que le kit rend et que Godot ne rend pas : sa recette n'en exige aucun texte (`Noyau.CHAMPS_DU_KIT`,
@@ -344,7 +345,7 @@ export interface Choix {
 
 /** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, si elle est la valeur courante, pourquoi elle
  *  est refusée. */
-export interface Valeur { libelle: string; valeur: unknown; presse: boolean; refus: string | null }
+export interface Valeur { libelle: string; valeur: unknown; presse: boolean; refus: string | null; detail?: string }
 
 /** Une saisie d'un formulaire : sa position parmi les arguments du verbe (`nom`), et son contrôle. `fixe` : posée par
  *  la fenêtre, jamais saisie ; `saisieChoix` : `attente`, ce qui ferme le formulaire tant qu'aucune de ses valeurs
@@ -485,6 +486,8 @@ export interface Plan {
   decor: DecorDuPlan;
   esquisse: EsquisseDuPlan | null;
   surligne: string | null;
+  /** Le navire qui suit ce trajet (`bord/navire`), sous un jet où son bord ne s'ouvre pas. Le kit le rend, Godot non (`ChampDuKit`). */
+  navire?: ChampDuKit<Entite>;
 }
 
 /** Le contour d'une zone ou le tracé du décor, ou le contour d'une région, qui s'esquisse à l'outil de l'éditeur `outil`
@@ -609,7 +612,7 @@ const canoniqueDeLObjet = memoByRef((valeur: object): string => jsonCanonique(va
 const valeursDuChoix = (g: GesteDeLaFenetre, a: ArgumentDuGeste): Bouton[] =>
   (a.valeurs ?? []).map((v): Bouton => ({
     type: 'bouton', id: `${g.cle}/${typeof v.valeur === 'object' && v.valeur !== null ? canoniqueDeLObjet(v.valeur) : jsonCanonique(v.valeur)}`, libelle: v.libelle, jeu: { type: g.verbe, args: argumentsAvec(g, a.nom, v.valeur) },
-    presse: estPressee(a, v.valeur), focus: false, detail: null, touche: null, refus: v.refus ?? g.raison,
+    presse: estPressee(a, v.valeur), focus: false, detail: v.detail ?? null, touche: null, refus: v.refus ?? g.raison,
   }));
 
 /** Le geste `g` n'a qu'un oui à dire : sa valeur porte alors son nom, sans libellé au-dessus. */

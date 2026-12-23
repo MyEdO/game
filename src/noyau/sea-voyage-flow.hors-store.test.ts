@@ -1,4 +1,6 @@
 import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
+import { etatDeLaJauge } from '../engine/jauges';
+import { jaugeDuMoral } from '../engine/crewMorale';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import {
@@ -17,6 +19,7 @@ import { windForces, type SeaWeather } from '../engine/seaWeather';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
+import { bordEnVue } from './bordEnVue';
 import {
     reparerAuPort,
   installerLAmelioration,
@@ -53,6 +56,7 @@ import { bourseOf } from '../engine/bourse';
 import { itemFromTrappingById } from '../engine/items';
 import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
 import { bankWithdraw } from './interludeFlow';
+import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { traumaById } from '../engine/trauma';
 import { composer, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -76,7 +80,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { applyVesselCrewLoss, navigationDuNavire, nombreDInscrits, resolveVesselWeek, shipboardSouls } from './shipCrew';
 import { navireVise } from './navireOps';
 import { estCompetenceDePropulsion } from '../engine/crewMorale';
-import { applierDe, runCascadeImmediate, startCascade, stepInteraction, tableSpec, toutResoudre } from './cascade';
+import { applierDe, rollBatchParticipant, runCascadeImmediate, startCascade, stepInteraction, tableSpec, toutResoudre } from './cascade';
 import { feedFromMeal, noterLeRepas, rationCount } from '../engine/provisions';
 import {
   dayIndex,
@@ -139,6 +143,7 @@ import type { RegleOptionnelleId } from '../engine/policy';
 import { COND, hasCondition, isOutOfAction, sourceDeLEtat, stacks } from '../engine/conditions';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { WORLD_STEP_OWNER } from './pendings';
+import { drDeReussiteDuTest } from './soldeDuJet';
 import { poserLeSiegeMJ, seatOwns } from './sieges';
 import type { CampaignVessel, NetState } from './etat';
 import { modalOwnerOf } from './modalArbiter';
@@ -151,7 +156,7 @@ import { applierQuiOuvre, avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import type { GenreDeCascade } from './tablesPosees';
-import { aucunDe, desDuTest, desEnSuite } from '../engine/dice.testkit';
+import { aucunDe, deFixe, desDuTest, desEnSuite } from '../engine/dice.testkit';
 import { ligneDe } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -1602,6 +1607,21 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     };
     expect(traverser(-2)).toBe(73);
     expect(traverser(3)).toBe(75);
+  });
+
+  it('le capitaine Commandant émérite ajoute son niveau en DR au Test d’équipage qu’il réussit (MDG 09 l.54)', () => {
+    const dr = (times: number): number => {
+      const [capitaine, ...compagnons] = get().party;
+      set({ party: [{
+        ...capitaine, shipRole: 'capitaine', skills: [...capitaine.skills, { id: 'commandement', characteristic: 'sociabilite', advances: 10 }],
+        talents: times ? [{ talentId: 'commandant-emerite', times }] : [],
+      }, ...compagnons.map((h) => ({ ...h, shipRole: 'repos' as const }))] });
+      set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])! });
+      const etape = etapeDEquipage(get, 'progression', 'equipage-progression', stakeRef('voyage', 'equipage-voyage-rapide', undefined, get().catalogue))!;
+      const rangee = etape.participants!.find((r) => r.id === capitaine.id)!;
+      return rollBatchParticipant(rangee, deFixe(1)).sl - evaluateTest(1, cibleDe(rangee)).sl;
+    };
+    expect([dr(0), dr(2)]).toEqual([0, 2]);
   });
 
   it('poursuite : gain de Distance mute la crise EN PLACE (ni échappé, ni rattrapé)', () => {
@@ -3387,6 +3407,15 @@ describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MD
     expect(get().journal.some((l) => estLEvenementDePort(l))).toBe(true); // tiré APRÈS le choix
   });
 
+  it.each([[true, 'relache-a-terre-accordee', 'Moral +1d10 au prochain calcul'], [false, 'relache-a-terre-refusee', 'Moral −2d10 au prochain calcul']] as const)(
+    'la relâche accordée (%s) dit ce qu’elle vaut au Moral, et le navire le retient (MDG 14 l.159, l.167)', (accordee, facteur, detail) => {
+      set({ pendingShoreLeave: { to: get().worldMap!.places.find((l) => l.id === lieuDeTest('B'))! } });
+      const valeur = reglageDuChoixDeFenetre(get(), 'relacheATerre', 'accorder').valeurs?.find((v) => v.valeur === accordee);
+      expect(valeur?.detail?.split(' · ')[0]).toBe(detail);
+      get().fenetreChoisir('relacheATerre', 'accorder', accordee);
+      expect(etatDeLaJauge(get().vessel!.jauges, jaugeDuMoral(get().catalogue)).notes).toEqual([facteur]);
+    });
+
   /**
    * #1426 — le dé de Désertion est un dé de MONDE : le siège qui POSSÈDE le monde (ici l'hôte solo,
    * `sieges.worldSeat`) le VOIT et le lance, comme le jet d'un héros. L'option de confort
@@ -4201,6 +4230,7 @@ describe('Échouage/Empêtrement — dégagement par Test de Force (#444, applie
     runSeaDay(get, set);
     expect(get().travelPlan!.sea!.milesToday).toBe(0);
     expect(get().travelPlan!.sea!.causeDuJour).toEqual({ cause: 'echoue' });
+    expect(get().pendingCascade?.participants.map((st) => st.kind), 'aucun jour de voyage, aucun repère à prendre (MDG 13 l.311)').not.toContain('equipage-orientation');
   });
 
   it('ÉCHOUÉ, cargaison de 18 Enc et 3 héros Moyens en surnombre (18 Enc) : le Test de Force de dégagement reste Intermédiaire et porte −36 sur la cible (MDG 13 l.473 ; MDG 12 l.21-33)', () => {
@@ -6277,7 +6307,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
         for (const rangée of progression.participants ?? []) {
           if (!estJete(rangée.result)) continue;
           const naturel = evaluateTest(rangée.result.roll, cibleDuTest(rangée.target));
-          const talent = naturel.success ? rangée.bonusSlOnSuccess ?? 0 : 0;
+          const talent = naturel.success ? drDeReussiteDuTest(get(), get().party.find((h) => h.id === rangée.id)!, rangée.teste, rangée.cadreDuTest) : 0;
           expect(rangée.result.sl).toBe(naturel.sl + talent - (rangée.teste.skill?.id === 'voile' ? 1 : 0));
           expect(rangée.result.success).toBe(naturel.success);
         }
@@ -6303,6 +6333,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
     }
     const trajet = get().travelPlan!;
     expect(trajet.sea!.daysAtSea).toBe(1);
+    if (m === 0) expect(trajet.km, 'un jour immobile n’allonge pas la route (MDG 13 l.311)').toBe(plan.km);
     expect(genresDuCritique).toEqual(des ? ['localisationDeNavire', 'critiqueDeNavire'] : []);
     if (reparer) expect(offresDeVoile.size).toBe(1);
     return { m, milles: trajet.kmDone, dr };
@@ -6334,6 +6365,8 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
     const critiques = get().vessel!.criticals!;
     expect(critiques).toHaveLength(1);
     expect(get().travelPlan!.vehicle!.critEntriesSuffered).toEqual(critiques);
+    expect(bordEnVue(get(), false)!.immobile).toBe(m ? null : { 7: 'Voiles détruites', 9: 'Vergue brisée', 10: 'Mât brisé' }[d10 as 7 | 9 | 10]);
+    expect(bordEnVue(get(), false)!.journee.some((j) => j.id === 'orientation')).toBe(m > 0);
     if (!m) {
       const sauvegarde = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-28T00:00:00Z')), null);
       if (typeof sauvegarde === 'string') throw new Error(sauvegarde);

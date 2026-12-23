@@ -70,7 +70,7 @@ const ajouterDirection = (l: V3[], d: V3 | null) => {
 function convexeDeFaces(faces: readonly (readonly V3[])[]): Convexe {
   const v: V3[] = [], axes: V3[] = [], aretes: V3[] = [];
   for (const f of faces) {
-    v.push(...f);
+    for (const p of f) if (!v.some((q) => q[0] === p[0] && q[1] === p[1] && q[2] === p[2])) v.push(p);
     ajouterDirection(axes, unitaire(normaleDeNewell(f)));
     f.forEach((p, i) => ajouterDirection(aretes, unitaire(sous(f[(i + 1) % f.length], p))));
   }
@@ -139,8 +139,8 @@ export function penetration(A: Convexe, B: Convexe): number {
   let m = Infinity;
   const recouvre = (d: V3) => {
     let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
-    for (const p of A.v) { const s = scal(p, d); a0 = Math.min(a0, s); a1 = Math.max(a1, s); }
-    for (const p of B.v) { const s = scal(p, d); b0 = Math.min(b0, s); b1 = Math.max(b1, s); }
+    for (const p of A.v) { const s = scal(p, d); if (s < a0) a0 = s; if (s > a1) a1 = s; }
+    for (const p of B.v) { const s = scal(p, d); if (s < b0) b0 = s; if (s > b1) b1 = s; }
     const o = recouvrement(a0, a1, b0, b1);
     m = Math.min(m, o);
     return o > PENETRATION;
@@ -313,16 +313,31 @@ function couvercle(coupes: readonly V3[], n: V3, faces: readonly FaceDeBati[]): 
 /** La pièce `p` ∩ {n·p ≤ d} : chaque face coupée, UV d'origine interpolées ; une pièce convexe entamée reçoit son couvercle. */
 function couper(p: PieceDeBati, plan: PlanDeCoupe): PieceDeBati {
   const ln = Math.hypot(plan[0], plan[1], plan[2]);
-  const ecart = (q: V3) => (plan[3] - scal(plan, q)) / ln;
-  if (!p.faces.some((f) => f.pts.some((q) => ecart(q) < -EPS))) return p;
-  const faces: FaceDeBati[] = [], coupes: V3[] = [];
+  const ecarts: number[][] = [];
+  let entamee = false;
   for (const f of p.faces) {
-    const d = f.pts.map((q) => (Math.abs(ecart(q)) <= EPS ? 0 : ecart(q)));
-    f.pts.forEach((q, i) => { if (Math.abs(d[i]) <= EPS) coupes.push(q); });
-    if (d.every((x) => x >= -EPS)) {
+    const d: number[] = [];
+    for (const q of f.pts) {
+      const e = (plan[3] - scal(plan, q)) / ln;
+      if (e < -EPS) entamee = true;
+      d.push(Math.abs(e) <= EPS ? 0 : e);
+    }
+    ecarts.push(d);
+  }
+  if (!entamee) return p;
+  const faces: FaceDeBati[] = [], coupes: V3[] = [];
+  for (const [k, f] of p.faces.entries()) {
+    const d = ecarts[k];
+    let dehors = 0;
+    for (let i = 0; i < d.length; i++) {
+      if (d[i] === 0) coupes.push(f.pts[i]);
+      else if (d[i] < 0) dehors++;
+    }
+    if (!dehors) {
       faces.push(f);
       continue;
     }
+    if (dehors === d.length) continue;
     const sommets: Sommet5[] = f.pts.map((q, i) => [q[0], q[1], q[2], f.uv[i][0], f.uv[i][1]]);
     const pts: V3[] = [], uv: UvDeBati[] = [];
     for (const s of coupeSelonLEcart(sommets, d)[0]) {
@@ -348,19 +363,19 @@ function couper(p: PieceDeBati, plan: PlanDeCoupe): PieceDeBati {
 /** La pièce `p` privée du convexe `region` : `[p]` si leur intersection n'a pas d'intérieur, sinon `p ∩ dehors₁`,
  *  `p ∩ dedans₁ ∩ dehors₂`…, dans l'ordre des plans, les morceaux vides omis ; et l'intersection, ôtée. */
 function oter(p: PieceDeBati, region: readonly PlanDeCoupe[]): { gardes: PieceDeBati[]; otee: PieceDeBati | null } {
-  const inter = region.reduce(couper, p);
+  if (region.some((pl) => p.faces.every((f) => f.pts.every((q) => scal(pl, q) - pl[3] >= 0)))) return { gardes: [p], otee: null };
+  const restes = [p];
+  for (const pl of region) restes.push(couper(restes[restes.length - 1], pl));
+  const inter = restes[restes.length - 1];
   const v = inter.faces.flatMap((f) => f.pts);
   if (!v.length) return { gardes: [p], otee: null };
   const c = v.reduce((s, q): V3 => [s[0] + q[0] / v.length, s[1] + q[1] / v.length, s[2] + q[2] / v.length], [0, 0, 0]);
   if (!region.every((pl) => (scal(pl, c) - pl[3]) / Math.hypot(pl[0], pl[1], pl[2]) < -EPS)) return { gardes: [p], otee: null };
   const gardes: PieceDeBati[] = [];
-  let reste = p;
-  for (const pl of region) {
-    const dehors = couper(reste, retourne(pl));
+  region.forEach((pl, i) => {
+    const dehors = couper(restes[i], retourne(pl));
     if (dehors.faces.length) gardes.push(dehors);
-    reste = couper(reste, pl);
-    if (!reste.faces.length) break;
-  }
+  });
   return { gardes, otee: inter };
 }
 

@@ -18,13 +18,13 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { reposAsPoste } from './poste';
 import { seaActivitiesCatalog } from './seaActivities';
-import { blessuresDeCoqueARestaurer, coqueDuNavireDeCampagne } from './seaVoyageFlow';
+import { avarieImmobilisante, blessuresDeCoqueARestaurer, coqueDuNavireDeCampagne } from './seaVoyageFlow';
 import { equipageApte } from './monde/combatants';
 import { navigationDuNavire, shipboardSouls, shipDefaultRoles } from './shipCrew';
 
 /** Les Tests d'équipage que la journée de mer jouera, chacun sous son enjeu. MDG 14 l.63, l.88, l.98-104, l.116-124 */
-const testsDeLaJournee = (infestation: { crewTestType: string } | undefined, coqueEntamee: boolean) => [
-  { test: 'progression', enjeu: 'equipage-progression' }, { test: 'orientation', enjeu: 'equipage-orientation' },
+const testsDeLaJournee = (infestation: { crewTestType: string } | undefined, coqueEntamee: boolean, immobile: boolean) => [
+  ...(immobile ? [] : [{ test: 'progression', enjeu: 'equipage-progression' }, { test: 'orientation', enjeu: 'equipage-orientation' }]),
   ...(infestation ? [{ test: infestation.crewTestType, enjeu: 'equipage-extermination' }] : []),
   ...(coqueEntamee ? [{ test: 'entretien', enjeu: 'equipage-entretien' }] : []),
 ];
@@ -57,16 +57,18 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
   }));
   const coque = blessuresDeCoqueARestaurer(v, cat);
   const vehicule = coqueDuNavireDeCampagne(s.travelPlan, v);
-  const journee = semaine || !vehicule ? [] : testsDeLaJournee(v.infestation, coque.missing > 0).flatMap(({ test, enjeu }) => {
+  const enJeu = () => ({ travelPlan: s.travelPlan, vessel: v, catalogue: cat });
+  const immobile = vehicule ? avarieImmobilisante(enJeu, vehicule) : null;
+  const journee = semaine || !vehicule ? [] : testsDeLaJournee(v.infestation, coque.missing > 0, immobile !== null).flatMap(({ test, enjeu }) => {
     const role = roles.find((r) => r.id === entreeDe('crewTestTypes', test, cat)?.essential.id);
     if (!role) return [];
-    const tenus = shipDefaultRoles(equipageApte(s.party), test, navigationDuNavire(() => ({ travelPlan: s.travelPlan, vessel: v, catalogue: cat }), vehicule), cat);
+    const tenus = shipDefaultRoles(equipageApte(s.party), test, navigationDuNavire(enJeu, vehicule), cat);
     return [{ id: test, nom: refLabel('stakes', { id: enjeu }, undefined, cat), icone: role.icone, competence: role.competence, role: role.label, tenants: s.party.filter((h) => tenus.get(h.id) === role.id).map((h) => h.label) }];
   });
   const activites = semaine ? seaActivitiesCatalog(s.pendingSeaActivities?.escale, cat) : [];
   return {
     catalogue: cat, nom: nomDuNavire(v, cat), marins: shipboardSouls(s).crew,
-    coque, journee, encLibre: encLibreNominale(s, cat), moral: enVol ? null : scoreDuMoral(v.jauges, cat), eau: v.waterLitres,
+    coque, immobile, journee, encLibre: encLibreNominale(s, cat), moral: enVol ? null : scoreDuMoral(v.jauges, cat), eau: v.waterLitres,
     vivres: v.provisions == null ? null : rationsDeCale(v.provisions),
     roles, stations, repos: reposAsPoste(),
     heros: s.party.filter((h) => !h.dead && !h.outOfRencontre).map((h) => {

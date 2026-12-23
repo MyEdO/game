@@ -538,7 +538,7 @@ describe('(viii) un contexte que la reprise ne saurait pas rebâtir REFUSE de se
     banc.setState({ battle: null, pendingCascade: null, pendingCorruption: null, suspendedCascades: [], journal: [],
       party: [marin('h1', { kind: 'heros' } as Partial<Combatant>)] });
     const porte = JSON.parse(JSON.stringify(porterOpsCtx({ auteurId: null, idNeuf: idsDeTest, rng: desDuTest, onCorruptionExposure: () => [] })));
-    ctxRepris(banc.getState, banc.setState, porte)!.onCorruptionExposure!(banc.getState().party[0], 'mineure', 'physique');
+    ctxRepris(banc.getState, banc.setState, porte)!.onCorruptionExposure!(banc.getState().party[0], { niveau: 'mineure', auteurId: null }, 'physique');
     expect(banc.getState().pendingCorruption).toMatchObject({ heroId: 'h1', level: 'mineure', nature: 'physique' });
   });
 

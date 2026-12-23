@@ -145,15 +145,16 @@ export function voileImproviseeDuNavire(cles: readonly string[] | undefined, cat
 /** Ce que les Critiques d'un navire retirent à une propulsion. */
 interface AvarieDePropulsion { bloque: boolean; mMod: number; facteur: number; facteurDeVitesse: number }
 
-/** L'avarie de `propulsion` sous les Critiques `cles` : ceux qui frappent une de ses Localisations.
+/** Ceux des Critiques `cles` qui frappent une Localisation de `propulsion`. */
+const critiquesDeLaPropulsion = (propulsion: PropulsionDuNavire['propulsion'], cles: readonly string[] | undefined, cat: Catalogue): string[] =>
+  (cles ?? []).filter((cle) => propulsion.localisations.some((l) => l === entreeDuCritiqueDeNavire(cle, cat).localisation));
+
+/** L'avarie de `propulsion` sous les Critiques `cles` (`critiquesDeLaPropulsion`).
  *  MDG 13 l.710-718, l.751-756 */
 export function avarieDeLaPropulsion(
   propulsion: PropulsionDuNavire['propulsion'], cles: readonly string[] | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): AvarieDePropulsion {
-  const siennes = (cles ?? []).filter((cle) => {
-    const { localisation } = entreeDuCritiqueDeNavire(cle, cat);
-    return propulsion.localisations.some((l) => l === localisation);
-  });
+  const siennes = critiquesDeLaPropulsion(propulsion, cles, cat);
   let mMod = 0;
   let facteur = 1;
   const improvisation = facteurDeLaVoileImprovisee(siennes, cat);
@@ -168,6 +169,15 @@ export function avarieDeLaPropulsion(
   }
   const facteurDeVitesse = improvisation ?? 1;
   return { bloque: facteur === 0, mMod, facteur: facteur * facteurDeVitesse, facteurDeVitesse };
+}
+
+/** Le nom de la première avarie qui arrête `propulsion` sous les Critiques `cles`, aucune voile improvisée ne la palliant ;
+ *  `null` : elle meut. MDG 13 l.715-718, l.751-756 */
+export function avarieQuiArrete(propulsion: PropulsionDuNavire['propulsion'], cles: readonly string[] | undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
+  if (!avarieDeLaPropulsion(propulsion, cles, cat).bloque) return null;
+  const arrete = critiquesDeLaPropulsion(propulsion, cles, cat).map((cle) => entreeDuCritiqueDeNavire(cle, cat).entree)
+    .find((e) => e.passive?.some((op) => op.op === 'moveScale' && op.num === 0));
+  return arrete?.label ?? null;
 }
 
 /** Le Mouvement `m` après l'avarie de sa propulsion. MDG 13 l.710-718, l.751-756. PUR. */

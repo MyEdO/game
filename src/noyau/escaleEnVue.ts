@@ -2,13 +2,12 @@
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { weeklyCrewWageBrass } from '../engine/crewMorale';
-import { fromBrass, toBrass, toMoney } from '../engine/money';
+import { enCo, fromBrass, toBrass, toMoney } from '../engine/money';
 import { LITRES_PAR_TONNEAU, rationsDeCale, type QuantitesDeCarburant, type QuantitesDeVivres } from '../engine/provisions';
 import { cargoTotalEnc } from '../engine/cargo';
 import { encEmbarquable, nomDuNavire, postesRecrutables, recruesSansSurcharge, surchargeDuNavireDeCampagne } from './carriers';
 import type { CampaignVessel, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { enCo } from './marcheEnVue';
 import { devisDAvitaillement, refusAQuai, refusDeDebarquement, refusDEmbauche, refusDeGesteAQuai, rolesRecrutables } from './portFlow';
 import { ameliorationsAuChantier, devisDeChantier } from './seaVoyageFlow';
 

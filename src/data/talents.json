@@ -689,7 +689,37 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 186
-    }
+    },
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "assistance",
+          "tests": [
+            {
+              "skill": {
+                "id": "focalisation"
+              }
+            },
+            {
+              "skill": {
+                "id": "savoir",
+                "spec": "magie"
+              }
+            },
+            {
+              "skill": {
+                "id": "langue",
+                "spec": "magick"
+              }
+            }
+          ],
+          "bonus": 20
+        }
+      ]
+    },
+    "maison": "VDM 13 l.493 ne dit pas d'où le familier aide : 4 mètres, comme l'Assistant animal (ADE3 71 l.11). Il aide sans Augmentation dans la Compétence (LDB 12 l.195), que VDM 13 l.440 lui interdit d'acquérir en Focalisation et en Langue (Magick). Les Tests de Recherche, admis « pourvu qu'il s'agisse de découvertes ou d'innovations magiques », n'en profitent pas : aucun Test ne dit l'objet de sa recherche. MyEdO/game#7465"
   },
   {
     "id": "attirant",
@@ -1440,7 +1470,7 @@
             "spec": "cheval"
           },
           "when": {
-            "kind": "engaged"
+            "kind": "roundDeCombat"
           }
         }
       ]
@@ -1477,7 +1507,7 @@
                 "id": "chevaucher"
               },
               "when": {
-                "kind": "engaged"
+                "kind": "roundDeCombat"
               }
             }
           ]
@@ -4078,7 +4108,47 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "aura": {
+      "rangeMeters": 8,
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "domaine": {
+            "id": "feu"
+          },
+          "bonus": 1
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "frenesie"
+        }
+      },
+      {
+        "op": "competenceALaPlace",
+        "skill": {
+          "id": "focalisation",
+          "spec": "feu"
+        },
+        "tests": [
+          {
+            "characteristic": "force-mentale",
+            "psych": {
+              "id": "frenesie"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "empreint-d-azyr",
@@ -4122,7 +4192,40 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "aura": {
+      "rangeMeters": 8,
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "domaine": {
+            "id": "cieux"
+          },
+          "bonus": 1
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "competenceALaPlace",
+        "skill": {
+          "id": "focalisation",
+          "spec": "cieux"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "perception"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "empreint-d-ulgu",
@@ -4165,7 +4268,40 @@
         "quote": "Vous pouvez utiliser votre Compétence Focalisation (*Ulgu*) au lieu de Discrétion pour les Tests appropriés."
       }
     ],
-    "maison": "DETTE de vocabulaire (#874) : « toute tentative réussie pour jeter des sorts du Domaine des Ombres à moins de 8 mètres gagne +1 DR. Ce bonus ne peut être obtenu qu'une seule fois, quel que soit le nombre de Personnages avec Empreint d'Ulgu dans le voisinage du lanceur de sorts » (verbatim ci-dessus, NADJ folio 88). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "aura": {
+      "rangeMeters": 8,
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "domaine": {
+            "id": "ombres"
+          },
+          "bonus": 1
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "competenceALaPlace",
+        "skill": {
+          "id": "focalisation",
+          "spec": "ombres"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "discretion"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "empreint-de-chamon",
@@ -4209,7 +4345,40 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "aura": {
+      "rangeMeters": 8,
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "domaine": {
+            "id": "metal"
+          },
+          "bonus": 1
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "competenceALaPlace",
+        "skill": {
+          "id": "focalisation",
+          "spec": "metal"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "evaluation"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "empreint-de-ghur",
@@ -4259,7 +4428,46 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "aura": {
+      "rangeMeters": 8,
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "domaine": {
+            "id": "bete"
+          },
+          "bonus": 1
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "competenceALaPlace",
+        "skill": {
+          "id": "focalisation",
+          "spec": "bete"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "emprise-sur-les-animaux"
+            }
+          },
+          {
+            "skill": {
+              "id": "savoir",
+              "spec": "betes-sauvages"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "empreint-de-ghyran",
@@ -4321,7 +4529,58 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "aura": {
+      "rangeMeters": 8,
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "domaine": {
+            "id": "vie"
+          },
+          "bonus": 1
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "competenceALaPlace",
+        "skill": {
+          "id": "focalisation",
+          "spec": "vie"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "savoir",
+              "spec": "animaux"
+            }
+          },
+          {
+            "skill": {
+              "id": "savoir",
+              "spec": "herbes"
+            }
+          },
+          {
+            "skill": {
+              "id": "savoir",
+              "spec": "plantes"
+            }
+          },
+          {
+            "skill": {
+              "id": "soin-aux-animaux"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "empreint-de-hysh",
@@ -4365,7 +4624,40 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "aura": {
+      "rangeMeters": 8,
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "domaine": {
+            "id": "lumiere"
+          },
+          "bonus": 1
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "competenceALaPlace",
+        "skill": {
+          "id": "focalisation",
+          "spec": "lumiere"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "recherche"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "empreint-de-shyish",
@@ -4409,7 +4701,40 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "aura": {
+      "rangeMeters": 8,
+      "affects": "chacun",
+      "sourceUnique": true,
+      "passive": [
+        {
+          "op": "skillDRBonus",
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          },
+          "domaine": {
+            "id": "mort"
+          },
+          "bonus": 1
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "competenceALaPlace",
+        "skill": {
+          "id": "focalisation",
+          "spec": "mort"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "intimidation"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "empreint-de-la-magie",
@@ -4437,7 +4762,7 @@
       "page": 79
     },
     "codexOnly": true,
-    "maison": "DETTE de vocabulaire (#874) : « Tous les Sorts lancés à votre Bonus de Force Mentale en mètres autour de vous gagnent +1 DR au lancé. Ce Bonus ne peut être appliqué qu'une fois par lancement, quel que soit le nombre de Personnages à proximité possédant ce Talent » (EDOC 13, folio 79). Ici AUCUN filtre de Domaine n'est demandé et la portée (`aura.rangeChar: 'force-mentale'`) serait exprimable — ce qui manque est le PORTEUR : un TALENT n'a pas de champ `aura`, la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura`. Le non-cumul (« qu'une fois par lancement ») ne l'est pas non plus : les auras se SOMMENT dans `Combatant.passifsProjetes`. NOTE : le libellé imprimé par la source est « Empreint de Magie », pas « Empreint de la Magie »."
+    "maison": "DETTE de vocabulaire (#3001) : l'aura de ce Talent s'écrit (portée `rangeChar: 'force-mentale'`, `chacun`, `sourceUnique`), mais pas son bonus : `skillDRBonus` sans Domaine vaudrait aussi pour la dissipation et pour tout Test de Langue (Magick), quand le livre ne nomme que « Tous les Sorts lancés » (EDOC 13, folio 79). Rien ne l'octroie en jeu. Le libellé imprimé par la source est « Empreint de Magie »."
   },
   {
     "id": "ergoteur",
@@ -9005,6 +9330,7 @@
                   "colline",
                   "marais",
                   "riviere",
+                  "lac",
                   "mer",
                   "regions-cotieres"
                 ]
@@ -9023,6 +9349,7 @@
                   "colline",
                   "marais",
                   "riviere",
+                  "lac",
                   "mer",
                   "regions-cotieres"
                 ]
@@ -9051,13 +9378,14 @@
       "book": "livre-de-base",
       "page": 143
     },
-    "maison": "L’étendue d’eau suffisante (LDB 10 l.915) est celle d’une rivière, d’une mer, d’une côte ou d’un marais, pas d’un lac ; une seule de ces eaux sur la route ou au lieu suffit, et un terrain inconnu n’en a aucune. L’équipement est une canne à pêche, un filet de pêche ou des hameçons ; les appâts vont avec la ligne, sans être exigés. Le Talent nourrit chaque jour, en route comme à l’arrêt, marche forcée comprise : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte s’il vise le petit gibier ou le poisson, sur les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») et là où est l’eau de LDB 10 l.915 ; au petit gibier, ce bonus et celui d’Œil du chasseur se cumulent. Valeurs maison révisables.",
+    "maison": "L’étendue d’eau suffisante (LDB 10 l.915) est celle d’une rivière, d’un lac, d’une mer, d’une côte ou d’un marais, celle que longe la route ou que la carte dessine à une heure de marche ; une seule de ces eaux sur la route ou au lieu suffit, et un terrain inconnu n’en a aucune. L’équipement est une canne à pêche, un filet de pêche ou des hameçons ; les appâts vont avec la ligne, sans être exigés. Le Talent nourrit chaque jour, en route comme à l’arrêt, marche forcée comprise : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte s’il vise le petit gibier ou le poisson, sur les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») et là où est l’eau de LDB 10 l.915 ; au petit gibier, ce bonus et celui d’Œil du chasseur se cumulent. Valeurs maison révisables.",
     "passive": [
       {
         "op": "nourrirLesSiens",
         "autres": 1,
         "milieux": [
           "riviere",
+          "lac",
           "mer",
           "regions-cotieres",
           "marais"
@@ -9103,6 +9431,7 @@
             },
             "milieux": [
               "riviere",
+              "lac",
               "mer",
               "regions-cotieres",
               "marais"
@@ -14033,7 +14362,33 @@
       "page": 81,
       "note": "ADE3 71 l.7"
     },
-    "codexOnly": true
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "assistance",
+          "tests": [
+            {
+              "skill": {
+                "id": "focalisation"
+              }
+            },
+            {
+              "skill": {
+                "id": "langue",
+                "spec": "magick"
+              }
+            },
+            {
+              "skill": {
+                "id": "survie-en-exterieur"
+              }
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "corruption-choisie",

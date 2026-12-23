@@ -25,7 +25,7 @@ import { type RNG } from '../../engine/dice';
 /** UN dé du lot : ce qu'il décide, ses bornes, sa valeur courante. `id` stable = son rang de tirage. */
 export interface EtalDraw {
   id: string;
-  /** Ce que CE dé décide, en clair (« Marchand présent », « Quantité — Vin »). */
+  /** Ce que CE dé décide, en clair (« Présence d’un marchand (≤ 40) », « Quantité — Vin »). */
   label: string;
   min: number;
   max: number;

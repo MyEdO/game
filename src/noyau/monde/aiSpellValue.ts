@@ -85,7 +85,7 @@ const MED_DR = 2;
 type DrsDesOps = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'drDOption' | 'jetDeLAuteur'>;
 const drsMedians = memoParIdentite((cat: Catalogue) => ({
   issue: issueDeMarge(MED_DR), drDIncantation: MED_DR, drDOption: MED_DR,
-  jetDeLAuteur: reussiteForcee(50 - 10 * MED_DR, cibleDuTest(50, undefined, 0, getTestPolicy(cat)), MED_DR, undefined, undefined, cat),
+  jetDeLAuteur: reussiteForcee({ porteur: null, teste: { puissance: true } }, 50 - 10 * MED_DR, cibleDuTest(50, undefined, 0, getTestPolicy(cat)), { plancher: MED_DR }, undefined, undefined, cat),
 }) satisfies DrsDesOps);
 /** Aversion au TIR AMI d'une ZdE : blesser/incapaciter un allié pèse FOIS-CECI un gain ennemi équivalent
  *  (>1 → l'IA ne nuke jamais son camp pour un gain marginal). Ressenti, latitude IA. */
@@ -166,8 +166,8 @@ export function isNeutralized(h: Combatant): boolean {
 /** K ≈ 3 Rounds : horizon de bénéfice d'un buff (borne le bénéfice marginal). */
 export const HORIZON_DE_BENEFICE = 3;
 /** Contexte de scoring d'UNE op : ennemi de référence (cible des buffs offensifs) + horizon de buff ; `drDOption` : les DR
- *  alloués à l'échelle du Sort, `MED_DR` sans lui. */
-export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number;
+ *  alloués à l'échelle du Sort, `MED_DR` sans lui ; `sourceSpellId` : le Sort dont l'op est l'effet, que juge `opSansObjet`. */
+export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number; sourceSpellId?: string;
   /** Les combattants de la bataille, d'où une manœuvre tire ceux qu'elle fait frapper et ses adversaires Engagés. #7491 */
   combatants?: readonly Combatant[] }
 /** Les DR que lisent les échelles sous `ctx`. */
@@ -319,7 +319,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
   const cat = catalogueDu(ctx);
   const drs = drsAttendus(ctx);
   // Une op sans objet sur le sujet (rien à soigner, à retirer, à guérir) ne change pas sa fiche : elle ne vaut rien.
-  if (opSansObjet(subject, op, { ...drs, catalogue: cat })) return 0;
+  if (opSansObjet(subject, op, { ...drs, catalogue: cat, sourceSpellId: ctx.sourceSpellId })) return 0;
   switch (op.op) {
     // DÉGÂTS — sur un ennemi.
     case 'wounds': case 'reduceToZero': case 'banish':
@@ -525,7 +525,7 @@ function chanceDuContact(spell: SpellData, caster: Combatant, target: Combatant 
  */
 export function spellActionValue(caster: Combatant, spell: SpellData, placement: SpellPlacement, ctx: SpellEvalCtx): number {
   const cat = catalogueDu(ctx);
-  const opCtx: OpEvalCtx = { ...ctx, catalogue: cat };
+  const opCtx: OpEvalCtx = { ...ctx, catalogue: cat, sourceSpellId: spell.id };
   const targetSubjects = placement.kind === 'self' ? [caster]
     : placement.kind === 'unit' ? [placement.subject]
       : placement.covered;

@@ -41146,7 +41146,17 @@
      }
     }
    ],
-   "traces": []
+   "traces": [],
+   "milieu": {
+    "id": "jungle"
+   },
+   "provenanceDuMilieu": {
+    "source": {
+     "book": "lustria",
+     "page": 7,
+     "note": "Lustria 05 l.7"
+    }
+   }
   },
   "regions": [
    {
