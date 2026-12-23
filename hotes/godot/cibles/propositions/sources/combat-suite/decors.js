@@ -8,7 +8,7 @@
   const DECORS = {
     foret: () => {
       /* les poursuivants se tiennent d'autant plus près du groupe que la Distance est courte */
-      const { distance, sur } = etat.panneau;
+      const { courant: distance, max: sur } = etat.zones['fenetre.corps'].find((e) => e.course);
       const coureurs = (x0, n, pas, lance) => Array.from({ length: n }, (_, k) => D.marcheur(x0 + k * pas, 566 + (k % 2) * 8, 1.05, lance)).join('');
       vue(`${D.route({ lanterne: false }).replace(D.cavalier(610, 656, 0.9), '').replace(D.diligence(860, 648, 1, false), '')}${coureurs(760 - 850 * distance / sur, 3, 46, true)}${coureurs(900, 4, 52, false)}`);
     },

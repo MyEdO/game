@@ -3,7 +3,7 @@
  * que l'établissement porte dans la carte de l'état (`PlaceService.niveau`, absent au niveau 0), sa lecture `niveauDe`,
  * l'Effet `developper`, qui le monte d'un niveau sur le prérequis du niveau suivant de sa sorte, sans rien payer : le
  * coût de ce niveau se paie par l'offre qui développe (`placeServices`) ; et l'Effet `batir`, qui pose au lieu du groupe
- * un établissement neuf au niveau 1, payé par la composition de l'interlude (`prixDeLaComposition`). Lustria 88 l.39-41
+ * un établissement neuf, payé par la composition de l'interlude (`prixDeLaComposition`). Lustria 88 l.39-41
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -113,14 +113,22 @@ export function dechoir(get: Get, set: Set, ref: RefDeLieu): EntreeDuJournal[] {
   return [entreeDeDonnee({ category: 'lieuxServices', id: service.kind.id }, { nature: 'niveauPerdu', suspendu: false })];
 }
 
+/** Un établissement bâti et le héros qui le tient. */
+interface BienDUnHeros { ref: RefDeLieu; service: PlaceService; heroId: string }
+
 /** Les établissements bâtis que tient un héros qui n'est pas d'une autre compagnie que celle du groupe, où que soit
  *  l'établissement : ceux que concerne l'interlude du groupe. PUR. DSLF 058 l.7 ; DSLF 060 l.5 */
-export function biensDesHeros(s: Pick<Jeu, 'worldMap' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'> & Partial<Pick<Jeu, 'tenants'>>): { ref: RefDeLieu; service: PlaceService; heroId: string }[] {
+export function biensDesHeros(s: Pick<Jeu, 'worldMap' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'> & Partial<Pick<Jeu, 'tenants'>>): BienDUnHeros[] {
   const horsDuGroupe = new Set(s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe).flatMap((c) => effectifDeLaCompagnie(s, c.id).map((h) => h.id)));
+  return biensTenus(s).filter(({ heroId }) => !horsDuGroupe.has(heroId));
+}
+
+/** Les établissements bâtis que tient un héros, de quelque compagnie qu'il soit. PUR. */
+export function biensTenus(s: Pick<Jeu, 'worldMap'> & Partial<Pick<Jeu, 'tenants'>>): BienDUnHeros[] {
   return (s.worldMap?.places ?? []).flatMap((lieu) => (lieu.services ?? []).flatMap((service) => {
     const ref = { lieu: lieu.id, etablissement: service.id };
     const tenant = tenantDe({ worldMap: s.worldMap, tenants: s.tenants ?? {} }, ref);
-    return service.niveau && tenant && 'heros' in tenant && !horsDuGroupe.has(tenant.heros.id) ? [{ ref, service, heroId: tenant.heros.id }] : [];
+    return service.niveau && tenant && 'heros' in tenant ? [{ ref, service, heroId: tenant.heros.id }] : [];
   }));
 }
 
@@ -142,23 +150,23 @@ export function refusDeBatir(s: Jeu & Partial<CatalogueDeLaPartie>, sorte: strin
   return premier.prerequis && !evalCondition(premier.prerequis, conditionCtxDe(s)) ? { motif: 'prerequisNonRempli' } : null;
 }
 
-/** Bâtit au lieu du groupe un établissement neuf de la sorte `sorte` au niveau 1 (`etablissementNeuf`), avec la
+/** Bâtit au lieu du groupe un établissement neuf de la sorte `sorte` au niveau `niveau` (`etablissementNeuf`), avec la
  *  Bénédiction et la divinité `beni` que la composition a choisies, tenu par la compagnie du groupe, ou par le héros
  *  `batisseur` quand sa sorte est le bien d'un héros (`bienDeHeros`), les apports `entreprise` investis dans l'Entreprise qu'il fonde, sauf si `refusDeBatir` le refuse sur l'état du moment ; rend
  *  l'entrée du journal qui le dit. Lustria 86 l.13, l.82 ; Lustria 88 l.39-41 ; ADE3 06 l.20, l.24 ; ADE3 07 l.13 ;
  *  DSLF 058 l.5 ; #6733 */
-export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id'], batisseur: string | undefined, beni: Pick<PlaceService, 'benediction' | 'dieu'>, entreprise?: ApportsDEntreprise): EntreeDuJournal[] {
+export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id'], niveau: number, batisseur: string | undefined, beni: Pick<PlaceService, 'benediction' | 'dieu'>, entreprise?: ApportsDEntreprise): EntreeDuJournal[] {
   const s = get();
   const lieu = lieuDuGroupe(s);
   if (refusDeBatir(s, sorte) || !lieu || !s.worldMap) return [];
-  const neuf: PlaceService = { ...etablissementNeuf(lieu, sorte, catalogueDu(s)), niveau: 1, ...beni };
+  const neuf: PlaceService = { ...etablissementNeuf(lieu, sorte, catalogueDu(s)), niveau, ...beni };
   const ref = { lieu: lieu.id, etablissement: neuf.id };
   const entree = garanti(entreeDe('lieuxServices', sorte, catalogueDu(s)), sorte, 'sorte à bâtir');
-  const premier = garanti(niveauQuiSuit({}, entree.niveaux), sorte, 'niveau 1');
+  const { cout } = garanti(entree.niveaux?.[niveau - 1], `${sorte} ${niveau}`, 'niveau bâti');
   const tenant: Tenant = entree.bienDeHeros ? { heros: { id: garanti(batisseur, sorte, 'héros qui bâtit son bien') } } : { compagnie: { id: s.compagnieDuGroupe } };
   ecrireLaCarte(get, set, (carte) => ('heros' in tenant ? carteQuittee(majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf)), tenant.heros.id, sorte) : majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf))), {
     tenants: { ...s.tenants, [cleDuNoeud(ref)]: tenant },
-    entreprises: entreprisesInvesties(s, ref, premier.cout, entreprise),
+    entreprises: entreprisesInvesties(s, ref, cout, entreprise),
   });
   return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'etablissementBati', lieu: nomDuLieu(s.worldMap, lieu.id) })];
 }

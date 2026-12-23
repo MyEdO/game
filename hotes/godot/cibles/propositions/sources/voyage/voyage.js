@@ -1,17 +1,13 @@
 /* Voyage (#3935, #4411) : les décors de la famille, peints à 1707 × 780 et posés dans la `toile()` qui les rogne à la vue
-   (`../lieux-et-nuit/commun.js`) : route, relais, fleuve, mer ; les véhicules en silhouette, les vignettes des arrêts ;
-   l'objet du temps et la carte du trajet. Maquette hors du jeu. */
-const V = {}, D = {};
+   (`../lieux-et-nuit/commun.js`) : route, relais, fleuve, mer ; les véhicules en silhouette ; le ciel de l'objet du
+   temps. Maquette hors du jeu. */
+const V = { ...Kit.SEMIS }, D = {};
   // ── décors ──
-  V.rng = (seed) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-  V.sapins = (x0, x1, y, h, fill, seed = 1, pas = 26) => { const r = V.rng(seed); let s = ''; for (let x = x0; x < x1; x += pas * (0.6 + r() * 0.8)) { const hh = h * (0.55 + r() * 0.6), w = hh * 0.36; s += `<path d="M${x} ${y - hh}l${w * .45} ${hh * .3}h-${w * .2}l${w * .5} ${hh * .3}h-${w * .25}l${w * .55} ${hh * .4}h-${w * 2.1}l${w * .55}-${hh * .4}h-${w * .25}l${w * .5}-${hh * .3}h-${w * .2}z"/>`; } return `<g fill="${fill}">${s}</g>`; };
   V.feuillus = (x0, x1, y, h, fill, seed = 1, pas = 34) => { const r = V.rng(seed); let s = ''; for (let x = x0; x < x1; x += pas * (0.6 + r() * 0.9)) { const hh = h * (0.6 + r() * 0.6); s += `<ellipse cx="${x}" cy="${y - hh * .6}" rx="${hh * .55}" ry="${hh * .5}"/><ellipse cx="${x + hh * .4}" cy="${y - hh * .4}" rx="${hh * .4}" ry="${hh * .38}"/><rect x="${x - 2}" y="${y - hh * .3}" width="4" height="${hh * .3}"/>`; } return `<g fill="${fill}">${s}</g>`; };
-  V.monts = (y, amp, fill, seed = 1, pas = 90, w = 1707) => { const r = V.rng(seed); let d = `M0 ${y}`; for (let x = 0; x <= w + pas; x += pas * (0.5 + r())) d += `L${x} ${y - amp * (0.25 + r() * 0.75)}L${x + pas * .3} ${y - amp * (0.1 + r() * 0.4)}`; return `<path d="${d}L${w} 780L0 780z" fill="${fill}"/>`; };
   V.collines = (y, amp, fill, seed = 1, w = 1707) => { const r = V.rng(seed); let d = `M0 ${y}`; let x = 0; while (x < w) { const dx = 160 + r() * 240; d += `Q${x + dx / 2} ${y - amp * (0.4 + r())} ${x + dx} ${y - amp * r() * .4}`; x += dx; } return `<path d="${d}L${w} 780L0 780z" fill="${fill}"/>`; };
   V.etoiles = (n, hmax = 420, seed = 7) => { const r = V.rng(seed); let s = ''; for (let i = 0; i < n; i++) s += `<circle cx="${r() * 1707}" cy="${r() * hmax}" r="${0.4 + r() * 0.9}" opacity="${0.3 + r() * 0.6}"/>`; return `<g fill="#fff">${s}</g>`; };
   V.pluie = (n, seed = 3) => { const r = V.rng(seed); let s = ''; for (let i = 0; i < n; i++) { const x = r() * 1707, y = r() * 780, l = 10 + r() * 14; s += `<path d="M${x} ${y}l-${l * .25} ${l}"/>`; } return `<g stroke="#cfd6e6" stroke-width="1" opacity=".33">${s}</g>`; };
   V.nuages = (n, y0, y1, fill, seed = 5) => { const r = V.rng(seed); let s = ''; for (let i = 0; i < n; i++) { const x = r() * 1707, y = y0 + r() * (y1 - y0), w = 120 + r() * 260; s += `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${5 + r() * 9}" opacity="${0.25 + r() * 0.4}"/>`; } return `<g fill="${fill}">${s}</g>`; };
-  V.vagues = (y0, y1, stroke, n = 60, seed = 9) => { const r = V.rng(seed); let s = ''; for (let i = 0; i < n; i++) { const x = r() * 1707, y = y0 + r() * (y1 - y0), w = 14 + (y - y0) / (y1 - y0) * 40 + r() * 20; s += `<path d="M${x} ${y}q${w / 4} -${w / 9} ${w / 2} 0t${w / 2} 0"/>`; } return `<g fill="none" stroke="${stroke}" stroke-width="1.2" opacity=".5">${s}</g>`; };
   V.roseaux = (x0, x1, y, fill, seed = 4) => { const r = V.rng(seed); let s = ''; for (let x = x0; x < x1; x += 7 + r() * 16) { const h = 40 + r() * 90, c = (r() - .5) * 22; s += `<path d="M${x} ${y}q${c} -${h / 2} ${c * 1.4} -${h}" stroke="${fill}" stroke-width="2" fill="none"/>`; if (r() > .6) s += `<ellipse cx="${x + c * 1.4}" cy="${y - h - 6}" rx="2.6" ry="9" fill="${fill}"/>`; } return s; };
   /** Le symbole de carte : petits arbres et collines à l'encre, pour les parchemins. */
   V.encreArbres = (zones, seed = 11) => { const r = V.rng(seed); let s = ''; for (const [x0, y0, x1, y1, n] of zones) for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0); s += `<path d="M${x} ${y}l4 9h-8zM${x} ${y + 9}v3"/>`; } return `<g fill="none" stroke="#6a4f33" stroke-width="1" opacity=".75">${s}</g>`; };
@@ -161,42 +157,8 @@ D.mer = ({ teinte = 'gris', s = 0.86, x = 800, navire = true, cogue = {} } = {})
   <path d="M0 780V690q200 -40 420 0t440 0 420 0 427 0V780z" fill="#07111a"/>`;
 
 /* ───────── l'interface du voyage ───────── */
-const ARCHES = { soir: ['#232a5c', '#e79a5c', '#f6d27a'], jour: ['#6f98c4', '#e9dfc0', '#fff2b8'], aube: ['#3a3f6e', '#f0b48a', '#ffe0a0'], nuit: ['#070a1c', '#2c3261', '#e8ecff'], gris: ['#39424e', '#9aa39f', '#d8d8cc'] };
-/* l'objet du temps, à la place du cartouche du lieu : l'arche du ciel, le jour, la date et le jour de route, la météo */
-const temps = ({ teinte = 'soir', jour, date, meteo, icone = 'soleil' }) => { const [c1, c2, astre] = ARCHES[teinte]; return Kit.cadre(`<div>
-  <svg width="56" height="29" viewBox="0 0 112 58"><defs><linearGradient id="arche" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><clipPath id="arche-c"><path d="M4 54a52 52 0 0 1 104 0z"/></clipPath></defs><g clip-path="url(#arche-c)"><rect width="112" height="58" fill="url(#arche)"/>${teinte === 'nuit' || teinte === 'soir' ? '<g fill="#fff"><circle cx="30" cy="22" r=".8"/><circle cx="48" cy="12" r=".8"/><circle cx="70" cy="18" r=".8"/><circle cx="40" cy="34" r=".7"/></g>' : ''}<circle cx="84" cy="${teinte === 'jour' ? 22 : 44}" r="6" fill="${astre}"/><path d="M0 54l14-7 10 3 12-6 14 5 16-4 14 6 16-5 16 8H0z" fill="#150d0a"/></g><path d="M4 54a52 52 0 0 1 104 0M1 55h110" fill="none" stroke="#c9a24a" stroke-width="2.5"/></svg>
-  <div><div class="n gothique" data-texte="jour">${jour}</div>${Kit.sousTitre({ texte: date })}<div class="m">${Kit.picto(dessin(icone), 14, '#c9b995')}<i>${meteo}</i></div></div></div>`, { fond: 'bois', classe: 'de-titre temps', attrs: AU_TITRE }); };
-/* la carte du trajet : fragment de parchemin encadré ; `part` : la part faite ; `eau` : le fleuve qui la traverse, celui
-   qu'on descend, ou la mer */
-const carteDuTrajet = ({ titre: t, de, vers, part = .5, eau = 'fleuve' }) => {
-  const a = [70, 168], b = [286, 58], c = [170, 150]; const q = (u) => [(1 - u) * (1 - u) * a[0] + 2 * u * (1 - u) * c[0] + u * u * b[0], (1 - u) * (1 - u) * a[1] + 2 * u * (1 - u) * c[1] + u * u * b[1]];
-  const fait = Array.from({ length: 21 }, (_, k) => q(part * k / 20).join(',')).join('L'), reste = Array.from({ length: 21 }, (_, k) => q(part + (1 - part) * k / 20).join(',')).join('L'); const [ix, iy] = q(part);
-  const terre = eau === 'mer'
-    ? `<path d="M0 0H130C150 40 120 70 90 90S40 150 0 160z" fill="rgba(90,60,30,.16)" stroke="#3a2a18" stroke-width="1.2"/><path d="M342 0H250C240 30 262 44 280 70S310 110 342 120z" fill="rgba(90,60,30,.16)" stroke="#3a2a18" stroke-width="1.2"/>${V.vagues(20, 200, '#5f7a80', 26, 6).replace(/M(\d+\.?\d*) /g, (m, x) => 'M' + (x / 5) + ' ')}`
-    : `${V.encreArbres([[10, 16, 190, 100, 20], [190, 130, 330, 205, 16], [10, 186, 110, 210, 4]], 4)}${V.encreMonts([[36, 56], [66, 44, 30]])}`;
-  const voie = eau === 'fleuve-voie' ? `<path d="M${fait}" fill="none" stroke="#5f7a80" stroke-width="11" opacity=".9"/><path d="M${reste}" fill="none" stroke="#5f7a80" stroke-width="11" opacity=".9"/><path d="M${fait}L${reste}" fill="none" stroke="#a9bdbd" stroke-width="8"/>` : eau === 'fleuve' ? '<path d="M0 92C80 76 190 106 250 82S320 46 342 26" fill="none" stroke="#5f7a80" stroke-width="10" opacity=".9"/><path d="M0 92C80 76 190 106 250 82S320 46 342 26" fill="none" stroke="#a9bdbd" stroke-width="7"/>' : '';
-  return Kit.cadre(`<svg viewBox="0 0 342 214" preserveAspectRatio="none">${terre}${voie}
-    <path d="M${reste}" fill="none" stroke="#3a2a18" stroke-width="1.6" stroke-dasharray="6 4" opacity=".8"/><path d="M${fait}" fill="none" stroke="#8a2416" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="${a[0]}" cy="${a[1]}" r="4.500" fill="#e6d5ad" stroke="#3a2a18" stroke-width="1.6"/><g transform="translate(${b[0]} ${b[1]})" fill="#3a2a18"><path d="M-11 4v-8h4v-4h3v4h3v-8h5v8h3v-4h4v12z"/></g>
-    <circle cx="${ix}" cy="${iy}" r="7" fill="#9c2a1a" stroke="#5a130b" stroke-width="2"/>
-    <g font-family="Fell SC" letter-spacing="1" fill="#2a1d12"><text x="${a[0] + 12}" y="${a[1] + 16}" font-size="12">${de}</text><text x="${b[0]}" y="${b[1] - 14}" text-anchor="middle" font-size="12.500">${vers}</text></g>
-    ${V.rose(310, 184, 17)}</svg>`, { fond: 'parchemin', ruban: t, attrs: pose('trajet', { piece: 'vignette' }) });
-};
-/* les vignettes des arrêts, à l'encre deux tons sur 250 × 250 : le pont effondré, le barrage de débris, le port, la paie,
-   la chaudière */
-const VIGNETTES = {
-  pont: () => `<rect width="250" height="250" fill="#d8c493"/><g opacity=".35">${V.monts(150, 70, '#5c4326', 3, 40, 250).replace('780L0 780', '250L0 250')}</g>
-  ${V.sapins(0, 250, 168, 60, '#2a1d12', 6, 16)}<rect y="165" width="250" height="85" fill="#2a1d12"/>
-  <path d="M60 250V186c26-26 60-26 86 0v10h-12c-18-16-44-16-62 0v54z" fill="#d8c493"/><path d="M186 180l26 8 4 62h-30z" fill="#d8c493"/><path d="M148 186l30-12 4 7-28 14zM150 214l22 3-4 9-20-3z" fill="#d8c493"/>
-  <path d="M40 232c60-10 130-10 190 0M60 242c50-8 100-8 150 0" stroke="#8c7446" stroke-width="2" fill="none"/>
-  <circle cx="196" cy="54" r="20" fill="#9c2a1a" opacity=".85"/>`,
-  barrage: () => `<rect width="250" height="250" fill="#d8c493"/>${V.sapins(0, 250, 96, 46, '#8c7446', 6, 14)}<rect y="94" width="250" height="156" fill="#b9a26c"/>
-    <g fill="none" stroke="#8c7446" stroke-width="2"><path d="M10 120q30 -8 60 0t60 0M120 230q30 -8 60 0t60 0M20 208q24 -6 48 0"/></g>
-    <g fill="#2a1d12"><path d="M20 176l96-40 12 12-88 44zM80 196l150-30 6 14-146 34zM150 150l60-46 12 10-52 50zM36 214h190l14 16H26z"/><path d="M110 138l-16-44 8-3 18 44zM196 160l22-50 9 4-20 50z"/></g>
-    <circle cx="52" cy="46" r="20" fill="#9c2a1a" opacity=".85"/>`,
-  port: () => `<rect width="250" height="250" fill="#d8c493"/><rect y="170" width="250" height="80" fill="#b9a26c"/><g fill="#2a1d12"><path d="M0 150h120v22H0zM18 172h10v60H18zM60 172h10v60H60zM100 172h10v60h-10z"/><path d="M20 150V96h34v54zM62 150v-76l22-22 22 22v76z"/><path d="M150 176h86l-12 26h-62z"/><path d="M190 60h5v116h-5z"/><path d="M160 84c22 6 44 6 66 0 3 26 2 50-2 70-20 6-42 6-62 0-4-20-5-44-2-70z"/></g><g fill="none" stroke="#8c7446" stroke-width="2"><path d="M124 214q16-7 32 0t32 0 32 0M130 232q14-6 28 0t28 0"/></g><circle cx="204" cy="34" r="16" fill="#9c2a1a" opacity=".85"/>`,
-  paie: () => `<rect width="250" height="250" fill="#d8c493"/><rect y="176" width="250" height="74" fill="#b9a26c"/><g fill="#2a1d12"><path d="M30 176h190v14H30zM48 190h12v52H48zM190 190h12v52h-12z"/><path d="M74 176v-30h42v30zM82 146c0-10 6-16 13-16s13 6 13 16z"/><circle cx="150" cy="166" r="10"/><circle cx="172" cy="168" r="8"/><circle cx="160" cy="152" r="8"/><path d="M196 176l6-64h8l6 64z"/></g><path d="M203 104c-8-10 4-14 0-26 10 8 12 18 6 26z" fill="#9c2a1a" opacity=".85"/>`,
-  chaudiere: () => `<rect width="250" height="250" fill="#d8c493"/><rect y="190" width="250" height="60" fill="#b9a26c"/><g fill="#2a1d12"><path d="M50 190v-80c0-22 16-36 40-36h30c24 0 40 14 40 36v80z"/><path d="M150 96h46v14h-46zM186 96h12v94h-12z"/><path d="M92 74V42h26v32z"/></g><circle cx="105" cy="136" r="22" fill="#d8c493"/><path d="M105 136l12-12" stroke="#2a1d12" stroke-width="4"/><g fill="none" stroke="#8c7446" stroke-width="3" stroke-linecap="round"><path d="M160 120c20-10 30 6 50-6M162 140c22-8 34 8 58-4M160 160c18-6 30 8 46 0"/></g>`,
-};
+const ARCHES = { crepuscule: ['#232a5c', '#e79a5c', '#f6d27a', 44], matin: ['#6f98c4', '#e9dfc0', '#fff2b8', 22], midi: ['#39424e', '#9aa39f', '#d8d8cc', 44] };
+/* le ciel de l'objet du temps, à l'arche de chaque moment (`arche-<moment>`), au cadre d'un paysage (1600 × 900) */
+const ARCHES_DU_CIEL = Object.fromEntries(Object.entries(ARCHES).map(([moment, [c1, c2, astre, y]]) => [`arche-${moment}`, () => `<g transform="translate(0 35.714) scale(14.2857)"><defs><linearGradient id="arche" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><clipPath id="arche-c"><path d="M4 54a52 52 0 0 1 104 0z"/></clipPath></defs><g clip-path="url(#arche-c)"><rect width="112" height="58" fill="url(#arche)"/>${moment === 'crepuscule' ? '<g fill="#fff"><circle cx="30" cy="22" r=".8"/><circle cx="48" cy="12" r=".8"/><circle cx="70" cy="18" r=".8"/><circle cx="40" cy="34" r=".7"/></g>' : ''}<circle cx="84" cy="${y}" r="6" fill="${astre}"/><path d="M0 54l14-7 10 3 12-6 14 5 16-4 14 6 16-5 16 8H0z" fill="#150d0a"/></g><path d="M4 54a52 52 0 0 1 104 0M1 55h110" fill="none" stroke="#c9a24a" stroke-width="2.5"/></g>`]));
 // Partagé avec les scripts chargés après celui-ci.
-Object.assign(globalThis, { temps, carteDuTrajet, VIGNETTES });
+Object.assign(globalThis, { ARCHES_DU_CIEL });

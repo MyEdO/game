@@ -453,7 +453,7 @@ function consulter(s: SessionDuCompendium, g: Extract<GesteDuCompendium, { geste
   if (s.atelier) return refusee(s, tr('ecran.compendium.refus.atelierOuvert'));
   switch (g.geste) {
     case 'famille':
-      return CODEX_GROUPS.includes(g.famille) ? { ...s, famille: g.famille, categorie: null, facettes: {}, montree: null } : refusee(s, tr('ecran.compendium.refus.familleInconnue', { famille: g.famille }));
+      return CODEX_GROUPS.includes(g.famille) ? { ...s, famille: g.famille } : refusee(s, tr('ecran.compendium.refus.familleInconnue', { famille: g.famille }));
     case 'categorie': {
       const c = categorieOfferte(s, g.categorie)?.categorie;
       return c ? { ...s, famille: c.group, categorie: c.key, recherche: '', facettes: {}, montree: null } : refusee(s, tr('ecran.compendium.refus.categorieInconnue', { categorie: g.categorie }));

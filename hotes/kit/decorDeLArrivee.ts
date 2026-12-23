@@ -1,47 +1,9 @@
-/** La cour du relais à l'arrivée, les services annoncés et les routes ouvertes. MyEdO/game#4411, #5236. */
-import type { Element, Entite, Plan } from '../../src/hote/elements';
-import { CADRES, cadreA, cartoucheAuTitre, ecran, place } from './ecran';
-import { dessinerLesElements, type DessinsDeLHote } from './elements';
-import { esc } from './kit';
-import { rubrique } from './textes';
+/** La cour du relais où l'on arrive, au crépuscule, derrière l'enceinte du lieu. MyEdO/game#4411, #5236. */
 
-const enceintes = { aucune: 'Sans enceinte', palissade: 'Palissade de bois', rempart: 'Rempart de pierre' };
-type Enceinte = keyof typeof enceintes;
-
-/** Le récit tient encore la main. Les services et les départs du lieu sont annoncés sans créer de commande. */
-export function arrivee(corps: Element[], d: DessinsDeLHote, vignette: (plan: Plan, d: DessinsDeLHote) => string,
-  vue: { titre: string; avis: string; suite: string; gestes: string; cartes: string[] }): string {
-  const lieu = corps.find((e): e is Entite => e.type === 'entite' && e.id.startsWith('arrivee/'));
-  const enceinte = (Object.keys(enceintes) as Enceinte[]).find((cle) => lieu?.id === 'arrivee/' + cle);
-  if (!lieu || !enceinte) return '';
-  const plan = corps.find((e) => e.id === 'arrivee/plan');
-  const services = lieu.elements.filter((e) => e.id.startsWith('service/'));
-  const routes = lieu.elements.filter((e) => e.id.startsWith('depart/'));
-  const description = lieu.elements.filter((e) => !services.includes(e) && !routes.includes(e));
-  const titre = cartoucheAuTitre({ icone: d.icone('repos/lit'), nom: esc(lieu.nom), sous: enceintes[enceinte] });
-  const principal = corps.filter((e) => e.id === 'recit/issue' || e.id === 'recit/duree');
-  const route = corps.filter((e) => e.id === 'recit/route');
-  const reste = corps.filter((e) => e !== lieu && e !== plan && !principal.includes(e) && !route.includes(e));
-  const elements = (es: Element[]) => dessinerLesElements(es, d);
-  const recit = `<div class="recit-arrivee ombre" ${place(CADRES.recit)}>
-    ${rubrique({ texte: principal.flatMap((e) => e.type === 'ligne' ? [esc(e.texte)] : []).join(' · ') })}
-    ${elements(description)}${elements(route)}</div>`;
-  const accueil = services.length ? cadreA([412, 20, 340, 200], elements(services), {
-    fond: 'bois', classe: 'accueil-arrivee', ruban: 'Services',
-  }) : '';
-  const carte = plan?.type === 'plan' ? cadreA(CADRES.vignette, vignette(plan, d), {
-    ruban: 'Trajet parcouru', classe: 'carte-route',
-  }) : '';
-  const carnet = vue.avis + `<div data-zone="fenetre.corps">${elements(reste)}</div>` + vue.suite
-    + (routes.length ? rubrique({ texte: 'Départs' }) + elements(routes) : '');
-  const journal = cadreA(CADRES['colonne-droite-basse'], carnet, { fond: 'bois', ruban: esc(vue.titre), classe: 'journal-arrivee' });
-  const sortie = `<div class="sortie-arrivee" ${place(CADRES.retour)}>${vue.gestes}</div>`;
-  const cadres = `<div class="paysage-route" aria-hidden="true">${decorDeLArrivee(enceinte)}</div>${titre}${recit}${accueil}${carte}${sortie}${journal}`;
-  return `<div class="route-voyage arrivee" data-enceinte="${enceinte}">${ecran({ nom: lieu.nom, classe: 'lieu', cadres, socle: { cartes: vue.cartes } })}</div>`;
-}
+export type Enceinte = 'aucune' | 'palissade' | 'rempart';
 
 const decors = new Map<Enceinte, string>();
-function decorDeLArrivee(enceinte: Enceinte): string {
+export function decorDeLArrivee(enceinte: Enceinte): string {
   const cache = decors.get(enceinte);
   if (cache) return cache;
   const dessin = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">

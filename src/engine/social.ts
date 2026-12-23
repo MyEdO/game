@@ -20,7 +20,7 @@ import { effetsAgissants, type EffetSuspendable } from './suspension';
 export interface PorteurDeStatut {
   career?: string;
   careerLevel?: number;
-  activeEffects?: readonly (EffetSuspendable & { statusMod?: number; echelonMod?: number })[];
+  activeEffects?: readonly (EffetSuspendable & Pick<ActiveEffect, 'statusMod' | 'echelonMod' | 'passive'>)[];
 }
 
 /** Statut d'un personnage dont la carrière ou le niveau est introuvable dans la donnée. */
@@ -56,6 +56,14 @@ export function actorStatus(c: PorteurDeStatut, cat: Catalogue = catalogueDuProc
   const { tier, standing } = decalerLeStatut(statutTenu(c, cat), effets.reduce((s, e) => s + (e.statusMod ?? 0), 0));
   const rang = Math.max(0, ECHELONS_DE_STATUT.indexOf(tier) + effets.reduce((s, e) => s + (e.echelonMod ?? 0), 0));
   return { tier: ECHELONS_DE_STATUT[rang], standing };
+}
+
+/** Le Statut effectif de `c` à un Test social de la Compétence `competence` : `actorStatus`, relevé des Échelons que ses
+ *  effets lui comptent à ce Test (op passive `statutAuxTests`), au plus haut. Salzenmund 65 l.90 */
+export function statutAuTest(c: PorteurDeStatut, competence: string, cat: Catalogue = catalogueDuProcessus()): Status {
+  const { tier, standing } = actorStatus(c, cat);
+  const releve = effetsAgissants(c).flatMap((e) => e.passive ?? []).reduce((n, o) => (o.op === 'statutAuxTests' && o.competences.some((x) => x === competence) ? n + o.echelons : n), 0);
+  return { tier: ECHELONS_DE_STATUT[Math.min(ECHELONS_DE_STATUT.length - 1, ECHELONS_DE_STATUT.indexOf(tier) + releve)], standing };
 }
 
 /** Source des Standings perdus aux devoirs du rang (`perdreUnStanding`). CRB 048 l.19 */

@@ -53,7 +53,7 @@ import {
 import { faitsDesGriefs } from './griefs';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
-import type { ActionsDuNoyau, GesteFermable } from './actionsDuNoyau';
+import type { ActionsDuNoyau, GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { refusDepensePx, refusDInventaire, refusDuBackground, refuseSi } from './verrousDeFiche';
 import {
   entrainementDeLaMain, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation, refusDAchatDuSort, prixDuSort,
@@ -794,10 +794,15 @@ export function coutDuComposant(sp: EntreeDuDataset<'spells'>, cat: Catalogue = 
   return toMoney(isSorceryDomain(sp, cat) ? { brass: ni } : { silver: ni });
 }
 
-/** Sorts CONNUS du héros pour lesquels la fiche offre un composant : ceux que `refusAchatDeComposant`
- *  ne refuse que par la bourse. LDB 46 l.107-113 */
-export function composantsOfferts(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'spells'>[] {
-  return (hero.spells ?? []).map((id) => entreeDe('spells', id, cat)).filter((sp): sp is EntreeDuDataset<'spells'> => !!sp && prendUnComposant(sp));
+/** Le composant que la fiche offre pour chaque Sort CONNU du héros qui en prend un : son prix (`coutDuComposant`), le
+ *  geste qui l'achète et son refus (`refusAchatDeComposant`, la bourse). LDB 46 l.107-113 */
+export function composantsOfferts(hero: Combatant, cat: Catalogue = catalogueDuProcessus()) {
+  return (hero.spells ?? []).flatMap((id) => {
+    const sp = entreeDe('spells', id, cat);
+    return sp && prendUnComposant(sp)
+      ? [{ id, prix: coutDuComposant(sp, cat), geste: { verbe: 'acheterLaComposante', args: [hero.id, id] } satisfies GesteDuNoyau, refus: refusAchatDeComposant(hero, id, cat) }]
+      : [];
+  });
 }
 
 /** Refus de lier un composant au Sort `spellId` : introuvable, hors Arcane/Domaine, inconnu du héros. LDB 46 l.113 */

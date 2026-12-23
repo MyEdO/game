@@ -60,6 +60,7 @@ import {
   type Puce,
   type ZoneDuKit,
 } from './elements';
+import { apercuDuRenvoyable } from './ficheDePnj';
 import { ErreurDeGeste, valider } from './partie';
 import { dessine, elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire, type ElementDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
 
@@ -101,7 +102,7 @@ export interface ZonesDuCompendium {
    * la fiche de l'entrée montrée : sa tête (son genre en ligne `genre`), chaque section, sa prose, en entités ; chaque
    * groupe de ses renvois en entité `renvoi/<catégorie>`, ce que son titre tait en ligne `note`, chaque renvoi un bouton,
    * son rang et le livre d'un autre que celui de l'entrée en `detail` ; chaque référence un bouton
-   * `{ geste: 'suivre', categorie, id, instance? }`
+   * `{ geste: 'suivre', categorie, id, instance? }`, son entrée en aperçu
    */
   'compendium.fiche': Entite[];
   /**
@@ -139,10 +140,20 @@ const boutonDuGeste = (s: SessionDuCompendium, id: string, libelle: string, g: G
   return bouton(id, libelle, jeu(g), presse, refus === null ? null : refusDuCompendiumDit(refus));
 };
 
-/** Le bouton qui suit la référence `categorie`/`id`, son libellé montré `show` porteur de l'instance quand il diffère de `label`. */
-const suivre = (id: string, ref: { category: string; id: string; label: string; show?: string }, texte = ref.show ?? ref.label): Bouton =>
-  bouton(id, texte, jeu({ geste: 'suivre', categorie: ref.category, id: ref.id, ...(ref.show !== undefined && ref.show !== ref.label ? { instance: ref.show } : {}) }));
+/** Le bouton qui suit sous `s` la référence `categorie`/`id`, son libellé montré `show` porteur de l'instance quand il
+ *  diffère de `label`, son entrée en aperçu (`apercuDuRenvoyable`) ; `couple` : la rubrique et la valeur que son libellé
+ *  dit ensemble. */
+const suivre = (s: SessionDuCompendium, id: string, ref: { category: string; id: string; label: string; show?: string }, texte = ref.show ?? ref.label, couple?: Bouton['couple']): Bouton => {
+  const apercu = apercuDuRenvoyable({ libelle: ref.show ?? ref.label, renvoi: { categorie: ref.category, id: ref.id } }, s.catalogue);
+  return {
+    ...bouton(id, texte, jeu({ geste: 'suivre', categorie: ref.category, id: ref.id, ...(ref.show !== undefined && ref.show !== ref.label ? { instance: ref.show } : {}) })),
+    ...(apercu ? { apercu } : {}), ...(couple ? { couple } : {}),
+  };
+};
 
+/** Le bouton qui suit le couple `rubrique`/`valeur` à sa référence `ref`. */
+const suivreLeCouple = (s: SessionDuCompendium, id: string, ref: { category: string; id: string; label: string; show?: string }, rubrique: string, valeur: string): Bouton =>
+  suivre(s, id, ref, `${rubrique} : ${valeur}`, { rubrique, valeur });
 
 /** Les éléments de la rangée `r` de la fiche de `s`, d'id `id` : une prose, une ligne ; un couple clé/valeur, une puce, un bouton
  *  qui suit son libellé lié ; une référence, un bouton qui la suit, son annotation en `detail` ; une pastille, une puce ; un choix d'avancement, sa
@@ -151,8 +162,8 @@ const suivre = (id: string, ref: { category: string; id: string; label: string; 
 function elementsDeLaRangee(s: SessionDuCompendium, id: string, r: CodexRow): (Ligne | Puce | Bouton)[] {
   switch (r.t) {
     case 'text': return [ligne(id, r.text)];
-    case 'kv': return r.kref ? [suivre(id, r.kref, `${r.k} : ${r.v}`)] : [puce(id, r.k, r.v)];
-    case 'ref': return [{ ...suivre(id, r, r.show), detail: r.badge ?? null }];
+    case 'kv': return r.kref ? [suivreLeCouple(s, id, r.kref, r.k, r.v)] : [puce(id, r.k, r.v)];
+    case 'ref': return [{ ...suivre(s, id, r, r.show), detail: r.badge ?? null }];
     case 'chip': return [puce(id, r.label, r.badge ?? null)];
     case 'choice': {
       const ids: string[] = [];
@@ -164,7 +175,7 @@ function elementsDeLaRangee(s: SessionDuCompendium, id: string, r: CodexRow): (L
       parcourir(r.advancement);
       const offerts = ids.filter((cible) => entreeOfferte(s, r.category, cible));
       const libelle = (cible: string) => categoryByKey(r.category, ...paireDuCompendium(s))?.items.find((i) => i.id === cible)?.label ?? cible;
-      return [ligne(id, advancementLabel(r.category, r.advancement)), ...offerts.map((cible, i) => suivre(`${id}/${i}`, { category: r.category, id: cible, label: libelle(cible) }))];
+      return [ligne(id, advancementLabel(r.category, r.advancement)), ...offerts.map((cible, i) => suivre(s, `${id}/${i}`, { category: r.category, id: cible, label: libelle(cible) }))];
     }
     case 'sub': return [ligne(id, r.label, 'neutre')];
     case 'fold': return [ligne(id, r.summary, 'neutre', r.text)];
@@ -185,7 +196,7 @@ function ficheDe(s: SessionDuCompendium, categorie: string, item: CodexItem, ins
   const tete = entite('tete', instance ?? item.label, [
     ligne('genre', categoryByKey(categorie, ...paireDuCompendium(s))!.genre),
     ...(item.sub ? [ligne('sub', item.sub)] : []),
-    ...(item.meta ?? []).map((f, i) => (f.kref ? suivre(`meta/${i}`, f.kref, `${f.label} : ${f.value}`) : puce(`meta/${i}`, f.label, f.value))),
+    ...(item.meta ?? []).map((f, i) => (f.kref ? suivreLeCouple(s, `meta/${i}`, f.kref, f.label, f.value) : puce(`meta/${i}`, f.label, f.value))),
     ...(item.statblock ? [...item.statblock.profile.map((f, i) => puce(`profil/${i}`, f.label, f.value)), ...item.statblock.traits.flatMap((r, i) => elementsDeLaRangee(s, `trait/${i}`, r))] : []),
     ...(item.maison ? [ligne('maison', t('ecran.compendium.maison', { raison: item.maison }))] : []),
     ...(item.source ? [ligne('source', item.source.page === undefined ? item.source.book : t('ecran.compendium.source', { livre: item.source.book, page: item.source.page }))] : []),
@@ -196,13 +207,13 @@ function ficheDe(s: SessionDuCompendium, categorie: string, item: CodexItem, ins
   const liens = jetons.flatMap((j) => (typeof j === 'string' || !entreeOfferte(s, j.category, j.id) ? [] : [j]));
   const prose = item.desc ? [entite('prose', t('ecran.compendium.description'), [
     ligne('texte', jetons.map((j) => (typeof j === 'string' ? j : j.text)).join('')),
-    ...liens.map((l, i) => suivre(`lien/${i}`, { category: l.category, id: l.id, label: l.label }, l.text)),
+    ...liens.map((l, i) => suivre(s, `lien/${i}`, { category: l.category, id: l.id, label: l.label }, l.text)),
   ])] : [];
   const livre = item.source?.book;
   const renvoi = (r: Extract<CodexRow, { t: 'ref' }>): Bouton => {
     const autre = livreDe(s, r.category, r.id);
     const detail = autre !== undefined && autre !== livre ? (r.badge ? t('ecran.compendium.renvoi.livre', { detail: r.badge, livre: autre }) : autre) : r.badge ?? null;
-    return { ...suivre(`${r.category}/${r.id}`, r, r.show), detail };
+    return { ...suivre(s, `${r.category}/${r.id}`, r, r.show), detail };
   };
   const renvois = onglets.flatMap((o) => o.sections).flatMap((sec) => (sec.inverse ? [entite(`renvoi/${sec.inverse}`, sec.title, [
     ...(sec.note ? [ligne('note', sec.note)] : []),
@@ -287,7 +298,7 @@ function listeDuCompendium(s: SessionDuCompendium): Choix[] {
     return resultatsDeLaRecherche(s).map(({ categorie: c, entrees }) => choix(`resultats/${c.key}`, c.label, entrees.map((i) => boutonDEntree(s, i, { geste: 'suivre', categorie: c.key, id: i.id }, c.key)), 'liste'));
   }
   const o = categorieOfferte(s, s.categorie);
-  return o ? [choix('entrees', o.categorie.label, entreesListees(s).map((i) => boutonDEntree(s, i, { geste: 'montrer', id: i.id }, o.categorie.key)), 'liste')] : [];
+  return o ? [{ ...choix('entrees', o.categorie.label, entreesListees(s).map((i) => boutonDEntree(s, i, { geste: 'montrer', id: i.id }, o.categorie.key)), 'liste'), famille: codexGroupLabel(o.categorie.group) }] : [];
 }
 
 /** Les zones de la session `s` (`ZonesDuCompendium`), son atelier réduit aux éléments sous les préfixes d'id `branches`

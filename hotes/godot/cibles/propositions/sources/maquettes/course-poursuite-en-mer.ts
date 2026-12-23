@@ -4,87 +4,70 @@
  * l.67-71 ; MDG 15 l.171-173 ; le pillage, valeur maison `pirate-pillage-pct`) (`../../combat-suite.md`, sections
  * `course-poursuite-en-mer*`).
  */
-import { avantLeDe, apresLeDe, reserves } from './dome.ts';
-import { combattants, groupe, RESERVES } from './compagnie.ts';
-import type { Dit, Ecran, Fenetre, LigneDeTest, Poursuite } from './maquette.ts';
+import type { Element } from '../../../../../../src/hote/elements.ts';
+import { RESERVES, type Id } from './compagnie.ts';
+import { apresLeDe, avantLeDe } from './dome.ts';
+import { bouton, choix, entite, jet, ligne, portrait, puce } from './elements.ts';
+import type { Ecran } from './maquette.ts';
+import { carte, commettre, compagnie, decideur, enBande, evenement, journee, navire, poursuite, voyage, type Dits, type Portes } from './route.ts';
 
 /** Ce que chaque héros tient à bord, ce qu'il y fait. */
-const POSTES: Record<'bjorn' | 'mira' | 'aldric' | 'greta', Dit> = {
-  bjorn: { id: 'mousse', texte: 'Mousse : borde la toile avec les marins' },
-  mira: { id: 'timonier', texte: 'Timonier : serre le vent au plus près' },
-  aldric: { id: 'navigateur', texte: 'Navigateur : coupe par les hauts-fonds' },
-  greta: { id: 'capitaine', texte: 'Capitaine : presse l’équipage à la manœuvre' },
+const POSTES: Dits = {
+  bjorn: ['Mousse : borde la toile avec les marins', 'nautique/cordage'], mira: ['Timonier : serre le vent au plus près', 'action/tenir-la-barre'],
+  aldric: ['Navigateur : coupe par les hauts-fonds', 'interface/etoile'], greta: ['Capitaine : presse l’équipage à la manœuvre', 'objet/couronne'],
 };
-const ISSUES = [{ distance: 100, issue: 'semés', condition: 'Temps dégagé' }, { distance: 0, issue: 'collision et abordage' }];
-
-/** Le Test d'équipage, rôle après rôle (MDG 14 l.67-71) ; le Mousse compte double. */
-const equipage = (bjorn: Partial<LigneDeTest>, aldric: Partial<LigneDeTest>, mira: Partial<LigneDeTest>): LigneDeTest[] => [
-  { qui: 'greta', poste: 'Capitaine', test: 'Commandement', seuil: 41, dr: 1 },
-  { qui: 'bjorn', poste: 'Mousse', test: 'Voile', seuil: 45, double: true, ...bjorn },
-  { qui: 'aldric', poste: 'Navigateur', test: 'Orientation', seuil: 38, ...aldric },
-  { qui: 'mira', poste: 'Timonier', test: 'Voile', seuil: 36, ...mira },
+/** Un jour de la traversée, et ce qu'il porte. */
+const enMer = (...corps: Element[]): Element[] => [
+  ...journee('mer', { jour: 'Wellentag', date: '21 Sigmarzeit · 3ᵉ jour en mer', meteo: 'meteo/beau', moment: 'Temps dégagé, bon vent', arche: 'arche-matin' }, { titre: 'La mer des Griffes', de: 'Salzenmund', vers: 'Erengrad', part: 0.3 }), ...corps,
 ];
-
-/** Un jour de la traversée sous la chasse : la Distance, ce que la manche joue, le récit, la fenêtre, ou le groupe à ses
- *  postes. */
-const enChasse = (nom: string, distance: number, manche: Poursuite['panneau'], recit: string, fenetre?: Fenetre, dits: Partial<typeof POSTES> = POSTES): Poursuite => ({
-  nom, gabarit: 'lieu-et-voyage', decor: 'mer',
-  titre: { jour: 'Wellentag', date: { jour: 21, mois: 'Sigmarzeit' }, jourDeVoyage: 3, meteo: { temps: 'beau', ciel: 'Temps dégagé, bon vent' }, lumiere: 'jour' },
-  recit: { rubrique: manche.role === 'sommation' ? 'En mer · Cogue pirate' : 'En mer · Course-poursuite', texte: recit },
-  trajet: { titre: 'La mer des Griffes', de: 'Salzenmund', vers: 'Erengrad', part: 0.3 },
-  panneau: manche,
-  ...(fenetre ? {} : { frise: { distance, sur: 100, depart: 50, ecart: 1 } }),
-  combattants: combattants(),
-  ...(fenetre ? { fenetre } : { groupe: groupe(dits) }),
+/** La chasse de la cogue à la Distance `distance`. */
+const chasse = (distance: number, recit: string): Element[] => [
+  poursuite('mer', 'Cogue pirate', [distance, 100], 'Cogue pirate', ['collision et abordage', 'semés']),
+  ...evenement('En mer · Course-poursuite', `Une voile noire grossit dans le sillage : la Cogue pirate a pris la chasse. ${recit}`),
+];
+const STERNE = navire('La Sterne', [['coque', 'Coque', '50 / 50', 1], ['moral', 'Moral', '75', 0.75], ['eau', 'Eau douce', '2 900 L'], ['vivres', 'Vivres', '735 rations']]);
+/** Le Test d'équipage, rôle après rôle (MDG 14 l.67-71). */
+type Tour = Pick<NonNullable<Parameters<typeof enBande>[3]>, 'tombe' | 'gestes'>;
+const equipage = (bjorn: Tour, aldric: Tour, mira: Tour): Portes => ({
+  bjorn: enBande('bjorn', 'Voile', 45, { poste: 'Mousse', ...bjorn }), mira: enBande('mira', 'Voile', 36, { poste: 'Timonier', ...mira }),
+  aldric: enBande('aldric', 'Orientation', 38, { poste: 'Navigateur', ...aldric }), greta: enBande('greta', 'Commandement', 41, { poste: 'Capitaine', tombe: [32, '+1 DR'] }),
 });
-const chasse = (distance: number, manche: { libelle: string; dr: number } | { libelle: string; test: string }) =>
-  ({ role: 'poursuite', poursuivant: 'Cogue pirate', distance, sur: 100, manche, issues: ISSUES }) as const;
-const sommation = (cargaison: number | null) => ({ role: 'sommation', navire: 'Cogue pirate', forbans: 25, cargaison, pillage: 100 }) as const;
+const TITRE = [ligne('titre', 'Poursuite')];
+/** Ce qu'un poste apporte au Test d'équipage de la manche. */
+const role = (id: Id, nom: string, dr: string) => entite(`role/${id}`, nom, [portrait(id), puce('dr', 'DR', dr)]);
 
 export default {
   etats: [
-    {
-      ...enChasse('course-poursuite-en-mer', 51, chasse(51, { libelle: 'Manche du jour', dr: 1 }),
-        'Une voile noire grossit dans le sillage : la Cogue pirate a pris la chasse. L’équipage borde la toile, le navire creuse l’écart.', ),
-      apercu: { nom: 'Poursuite', test: 'Test d’équipage', lignes: [
-        { qui: 'bjorn', poste: 'Mousse', dr: 1, double: true }, { qui: 'greta', poste: 'Capitaine', dr: 1 },
-        { qui: 'mira', poste: 'Timonier', dr: 1 }, { qui: 'aldric', poste: 'Navigateur', dr: 1 }] },
-      postes: 'Postes de bord',
-    },
-    enChasse('course-poursuite-en-mer-test', 50, chasse(50, { libelle: 'Manche du jour', test: 'Test d’équipage' }),
-      'Une voile noire grossit dans le sillage : la Cogue pirate a pris la chasse. L’équipage court à ses postes.', {
-        titre: 'Poursuite',
-        heros: { role: 'testeur', qui: 'bjorn', test: 'Voile · Mousse', seuil: 45 },
-        centre: { role: 'tests', nom: 'Test d’équipage', test: 'poste après poste', somme: true,
-          lignes: equipage({ attente: 'à lancer', courant: true }, { attente: 'à venir' }, { attente: 'à venir' }) },
-        gestes: avantLeDe(RESERVES.bjorn), reserves: reserves(RESERVES.bjorn),
-      }),
-    enChasse('course-poursuite-en-mer-test-tombe', 50, chasse(50, { libelle: 'Manche du jour', test: 'Test d’équipage' }),
-      'Une voile noire grossit dans le sillage : la Cogue pirate a pris la chasse. L’équipage court à ses postes.', {
-        titre: 'Poursuite',
-        heros: { role: 'testeur', qui: 'mira', test: 'Voile · Timonier', seuil: 36, jet: { des: [50, 2], dr: -2, reussite: false } },
-        centre: { role: 'tests', nom: 'Test d’équipage', test: 'poste après poste', somme: true,
-          lignes: equipage({ de: 25, dr: 2 }, { de: 27, dr: 1 }, { de: 52, dr: -2, courant: true }) },
-        gestes: apresLeDe(RESERVES.mira, { echec: true, valider: 'Continuer' }), reserves: reserves(RESERVES.mira),
-      }),
-    enChasse('course-poursuite-en-mer-sommation', 51, sommation(12),
-      'Cogue pirate. Une cogue avec un équipage de 25 personnes et 6 grands canons apparaît à l’horizon.', {
-        titre: 'Cogue pirate',
-        heros: { role: 'heros', qui: 'bjorn', mise: { decidePour: 'le bord' } },
-        centre: { role: 'choix', groupes: [{ cartes: [
-          { nom: 'Prendre la fuite', detail: ['Course-poursuite :', 'distancer la cogue'], choisie: true },
-          { nom: 'Combattre', detail: ['Refuser l’abordage et se défendre', 'Abordage immédiat'] },
-          { nom: 'Se soumettre', detail: ['La cale fouillée, 100 % pillée', 'puis un tribut à Stromfels'] }] }] },
-        gestes: [{ libelle: 'Prendre la fuite', principal: true }], reserves: [],
-      }),
-    enChasse('course-poursuite-en-mer-tribut', 51, sommation(null),
-      'Les forbans fouillent la cale et emportent 12 Enc de cargaison (100 %).', {
-        titre: 'Un prisonnier à sacrifier à Stromfels',
-        heros: { role: 'heros', qui: 'bjorn', mise: { decidePour: 'le bord' } },
-        centre: { role: 'choix', groupes: [{ cartes: [
-          { nom: 'Livrer un membre d’équipage', detail: ['Un marin est emmené', 'L’équipage est ébranlé : Moral −2d10'], choisie: true },
-          { nom: 'Refuser', detail: ['Les forbans passent à l’abordage'] }] }] },
-        gestes: [{ libelle: 'Livrer un membre d’équipage', principal: true }], reserves: [],
-      }),
+    voyage('course-poursuite-en-mer', 'mer', enMer(...chasse(51, 'L’équipage borde la toile, le navire creuse l’écart.'), compagnie(POSTES)), {
+      survol: 'heros/bjorn',
+      portes: { bjorn: [{ ...jet('jet', { libelle: 'Poursuite', poste: { nom: 'Test d’équipage' }, resultat: '5', dr: '+5 DR', ton: 'reussite' }),
+        page: entite('roles', 'Poursuite', [role('bjorn', 'Bjorn, Mousse', '+1 DR ×2'), role('greta', 'Greta Hartmann, Capitaine', '+1 DR'), role('mira', 'Mira, Timonier', '+1 DR'), role('aldric', 'Aldric, Navigateur', '+1 DR')]) }] },
+      zones: { 'fenetre.titre': TITRE, 'exploration.gestes': [{ ...bouton('postes', 'Postes de bord', { type: 'ouvrir', args: ['postes'] }), icone: 'nautique/cordage', place: 'ecrans' }] },
+    }),
+    voyage('course-poursuite-en-mer-test', 'mer', enMer(...chasse(50, 'L’équipage court à ses postes.'), ligne('sorte', 'Test d’équipage')), {
+      portes: equipage({ gestes: avantLeDe(RESERVES.bjorn) }, {}, {}), zones: { 'fenetre.titre': TITRE },
+    }),
+    voyage('course-poursuite-en-mer-test-tombe', 'mer', enMer(...chasse(50, 'L’équipage court à ses postes.'), ligne('sorte', 'Test d’équipage')), {
+      portes: equipage({ tombe: [25, '+2 DR'] }, { tombe: [27, '+1 DR'] }, { tombe: [52, '−2 DR'], gestes: apresLeDe(RESERVES.mira, { echec: true, valider: 'Continuer' }) }), zones: { 'fenetre.titre': TITRE },
+    }),
+    voyage('course-poursuite-en-mer-sommation', 'mer', enMer(
+      ...evenement('En mer · Cogue pirate', 'Cogue pirate. Une cogue avec un équipage de 25 personnes et 6 grands canons apparaît à l’horizon.'), STERNE, decideur('bjorn', 'Bjorn', 'décide pour le bord'),
+    ), { zones: {
+      'fenetre.etape': [ligne('etape', 'Cogue pirate')],
+      'fenetre.reglages': [choix('jetRegler@cascade#choix', 'Cogue pirate', [
+        carte('choix', 'fuir', 'Prendre la fuite', ['Course-poursuite : distancer la cogue'], { presse: true }),
+        carte('choix', 'combattre', 'Combattre', ['Refuser l’abordage et se défendre', 'Abordage immédiat']),
+        carte('choix', 'soumettre', 'Se soumettre', ['La cale fouillée, 100 % pillée', 'puis un tribut à Stromfels'])])],
+      'fenetre.gestes': [commettre('Prendre la fuite')],
+    } }),
+    voyage('course-poursuite-en-mer-tribut', 'mer', enMer(
+      ...evenement('En mer · Cogue pirate', 'Les forbans fouillent la cale et emportent 12 Enc de cargaison (100 %).'), STERNE, decideur('bjorn', 'Bjorn', 'décide pour le bord'),
+    ), { zones: {
+      'fenetre.etape': [ligne('etape', 'Un prisonnier à sacrifier à Stromfels')],
+      'fenetre.reglages': [choix('jetRegler@cascade#choix', 'Un prisonnier à sacrifier à Stromfels', [
+        carte('choix', 'livrer', 'Livrer un membre d’équipage', ['Un marin est emmené', 'L’équipage est ébranlé : Moral −2d10'], { presse: true }),
+        carte('choix', 'refuser', 'Refuser', ['Les forbans passent à l’abordage'])])],
+      'fenetre.gestes': [commettre('Livrer un marin')],
+    } }),
   ],
 } satisfies Ecran;

@@ -281,37 +281,25 @@ exemple.
 - À valider : le premier jet réduit à son nombre barré ; « Chance : +1 DR » n'a pas d'image à elle.
 
 ## bataille-de-masse
-- Le champ de bataille tient l'écran, sur le socle du voyage : le Round en cartouche, le terrain écrit sur l'image
-  (ADE II 08 l.112-114), les trois Scènes du Round posées sur le champ avec leurs postés, leur effet et leur
-  engagement (ADE II 08 l.116-118, l.137-177 ; `src/noyau/batailleEnVue.ts`), les deux Puissances en jauges à droite
-  (ADE II 08 l.17-32) et le bonus du Round aux Tests de Puissance (`src/noyau/batailleEnVue.ts:104`), le facteur
-  environnemental et le Test spectaculaire en plaques, les héros en bandeau.
-- À valider : la bataille sur le socle du voyage plutôt que sur le champ tactique ; une Scène de combat sans poste,
-  tout le groupe s'y engageant ; le billet de la Scène visée ; « Libre · à poster » sur la carte du héros sans poste ;
-  où chaque Scène se pose sur le champ (donnée absente du jeu) ; le facteur environnemental tiré (ADE II 08 l.307-322)
-  n'a pas d'image à lui ; la pose d'un héros est `bataille-de-masse-poster`, la sortie `bataille-de-masse-issue`.
-- À valider (#4585) : la Puissance sur la grille commune des colonnes, sans tête : le premier geste au pied fixe, le
-  second au bas du corps qui défile ; la table de l'aperçu d'une Scène à hauteur fixe, ses valeurs sur deux lignes au
-  besoin.
+- Le champ de bataille tient l'écran, au gabarit du kit (`hotes/kit/bataille.ts`) sur les zones que l'hôte projette
+  (`champDeBataille`, `src/hote/ecran.ts`) : le Round en cartouche, le terrain écrit sur l'image (ADE II 08 l.112-114), les
+  Scènes du Round posées sur le champ avec leurs postés, leur effet et leur engagement (ADE II 08 l.116-118, l.137-177),
+  un « + » sur celle qui prend encore un héros libre, l'aperçu de son Activité au survol ; les deux Puissances en jauges
+  à droite (ADE II 08 l.17-32), ce que le Round jouera, le facteur du Round tiré au dé ou choisi, le Test spectaculaire
+  au pied ; les héros en bandeau, chacun à son poste ou « Libre · à poster ».
+- Au-delà de trois Scènes, le champ les tient sur deux rangées et le terrain passe au panneau.
 
 ## bataille-de-masse-poster
-- Poster et retirer un héros, nouvel état de la page `bataille-de-masse` : la Scène « Motivation » visée, son billet
-  donnant une rangée par héros avec la Compétence de la Scène et son seuil, et une plaque par rangée : « Retirer du
-  poste » pour qui y est, « Poster » pour les autres (ADE II 08 l.116-118) ; sur le champ, les postés en médaillons et
-  un « + » sur chaque Scène ; Mira, sans poste, porte « À poster sur une Scène ».
+- La tête d'une Scène ouvre la fenêtre du bas : chaque héros, le Test qu'il y ferait et son seuil (`testDuPoste`,
+  `src/noyau/massBattleFlow.ts`) ; un clic le poste ou l'en retire (ADE II 08 l.116-118), « Résoudre » engage la Scène,
+  « Revenir au champ » referme.
 - Verbes : `fenetreChoisir('batailleDeMasse', 'ajouterAuPoste', sceneId, heroId)` et
-  `fenetreChoisir('batailleDeMasse', 'retirerDuPoste', sceneId, heroId)` (`src/noyau/batailleEnVue.ts:85`).
-- À valider : le billet de la Scène comme lieu de la pose, plutôt qu'un glisser du héros ; un héros posté ailleurs
-  garde « Poster » ouverte ; seuils d'exemple.
+  `fenetreChoisir('batailleDeMasse', 'retirerDuPoste', sceneId, heroId)` (`src/noyau/batailleEnVue.ts`).
 
 ## bataille-de-masse-issue
-- L'issue de la bataille (ADE II 08 l.124) : le parchemin « Issue de la bataille », « Armée des Personnages
-  l'emporte » (`mbf.issue`), les deux Puissances finales en sceaux, « Victoire » et « En fuite », le texte du livre ;
-  à droite les Puissances et ce que chaque Round a joué ; un seul geste, « Quitter le champ ».
-- Verbes : `fenetreFermer('batailleDeMasse')` (`src/noyau/batailleEnVue.ts:121-124`).
-- À valider : « Quitter le champ », quand le jeu dit « Terminer la bataille » (`verbe.batailleDeMasse.fermer`) ; le
-  rappel Round par Round à droite (libellés absents du jeu) ; Puissances d'exemple, 46 contre 21 ; la défaite n'a pas
-  d'image à elle, elle échange les deux sceaux.
+- L'issue de la bataille (ADE II 08 l.124), en carton : qui l'emporte (`mbf.issue`), les deux Puissances finales en
+  sceaux, « Victoire » et « En fuite », les Rounds joués ; un seul geste, « Terminer la bataille »
+  (`fenetreFermer('batailleDeMasse')`).
 
 ## bataille-de-masse-preparation
 - La préparation, en interlude (ADE II 08 l.79-110) : la carte de la ville porte un lieu de plus, « Le camp de
@@ -322,24 +310,17 @@ exemple.
 - Verbes : `menerLActionDeBataille(heroId, activityId)` (`activitesDuHeros`, `src/noyau/interludeEnVue.ts`) ; refus de
   `refusDePrepaDeBataille` (`src/noyau/massBattleFlow.ts:460-476`) ; `fenetreValider('interlude')` clôt l'interlude et
   engage la bataille (`src/noyau/interludeFlow.ts:1196-1200`).
-- À valider : la préparation rangée dans un lieu de la carte, « Le camp de l'armée », alors que le jeu ajoute ses
-  Activités au catalogue de l'interlude (`src/noyau/interludeFlow.ts:457-467`) ; « Livrer bataille », « Hors les
+- Le jeu range ces Activités au camp (`service` `camp`, `forcesAPreparer` de `src/noyau/interludeEnVue.ts` pour les deux
+  Puissances).
+- À valider : « Livrer bataille », « Hors les
   murs », « Envoyer Mira au camp » (libellés absents du jeu) ; les deux fermées côte à côte ; la bulle du refus
   recouvre la ligne du dessus.
 
 ## bataille-de-masse-test-de-puissance
-- Le Test spectaculaire tombé (ADE II 08 l.120 : 10 + DR, 5 au minimum) : un contenant de parchemin au-dessus du bandeau
-  des héros, chaque armée avec son seuil, son d100 en sceau et ce qu'elle ôte à l'autre ; les Puissances mises à jour à
-  droite avec le bonus du Round (`src/noyau/batailleEnVue.ts:104`, « Tests de Puissance ce Round »), ce que le Round a
-  joué dessous ; gestes « Rassemblement : Bjorn » et « Round suivant ». Le Rassemblement s'ouvre pour un héros à la
-  fois, le premier qui ne l'a pas tenté (ADE II 08 l.122, `src/noyau/massBattleFlow.ts:676-698`) : la plaque le nomme
-  et se répète.
-- À valider : le contenant posé en bas, au-dessus des héros, et non au centre ; réussite en sceau vert comme au jet de
-  défense ; ni Chance ni Résilience, le jet étant celui de l'armée ; les Scènes quittent le champ une fois le Round
-  joué ; chiffres d'exemple (50 et 55 au départ, bonus de +10 au premier Round, 48 après les Scènes, dés 31 et 67) ;
-  la Menace (`batailleEnVue.menace`) n'est pas montrée, l'exemple n'en ayant pas.
-- À valider (#4585) : le milieu du contenant a la largeur de celui de l'issue (360 px), les deux armées la même place
-  d'un état à l'autre.
+- Le Test spectaculaire tombé (ADE II 08 l.120), en carton au-dessus du bandeau : chaque armée, son seuil et son bonus,
+  son d100 en sceau, son verdict et ce qu'elle ôte à l'autre (`ChocDUneArmee`, `src/noyau/massBattleFlow.ts`), les
+  Puissances qui restent entre les deux ; « Rassemblement : Bjorn », pour un héros à la fois, le premier qui ne l'a pas
+  tenté (ADE II 08 l.122), et « Round suivant ».
 
 ## course-poursuite-en-mer
 - La traversée continue, sur l'écran du voyage en mer : la Cogue pirate dans le sillage, la Distance en frise de 0

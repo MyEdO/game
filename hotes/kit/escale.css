@@ -1,0 +1,11 @@
+/* L'escale au kit (`escale`, `escale.ts`) : le récit de l'arrivée, la carte du lieu, ses départs ; ce qui se tient au lieu
+   suit `commerce.css`. MyEdO/game#7160, #4411 */
+.escale #carte-du-lieu svg{display:block;width:100%;height:100%}
+.escale .depart{display:flex;align-items:center;gap:10px;padding:6px 2px}
+.escale .depart+.depart{border-top:1px solid rgba(226,192,106,.2)}
+.escale .depart .ou{flex:1;min-width:0}
+.escale .depart .ou .nom-propre{white-space:nowrap}
+.escale .depart .ou>span{display:block;font-size:11.5px;color:var(--creme-2);white-space:nowrap}
+.escale .depart .moyens{display:flex;gap:7px}
+.escale .depart .plaque{flex:none}
+.escale .depart p{margin:4px 0 0;font-style:italic;font-size:12.5px;line-height:16px;color:var(--creme-2)}
