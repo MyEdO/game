@@ -41,7 +41,7 @@ export const GATES_D_ACTION = [
   'remede-atteignable', 'etat-recuperable-par-test', 'rachat-ouvert', 'sous-l-ivresse', 'avantage-sous-plafond', 'tir-immobile-armable', 'tir-dans-le-tas-armable',
   'battement-cible-eligible', 'distraire-cible-eligible', 'sort-focalisable', 'mains-pour-le-grimoire', 'consommable-prenable', 'coop', 'equipage-suffisant', 'navire-action',
   'arme-a-recharger', 'arme-qui-entrave', 'chanteur-disponible', 'pieces-au-navire', 'fantassin', 'pas-deja-en-joue', 'set-de-melee', 'tireur',
-  'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'poste-servi',
+  'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'poste-servi',
   'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame',
   'momentum-transmissible', 'battement-de-lame-connu', 'adversaire-a-battre', 'porte-bouclier-du-crb', 'reaction-de-bouclier-disponible',
   'desarmement-connu', 'coup-bas-connu', 'a-mains-nues', 'desarmer-connu', 'adversaire-a-desarmer', 'adversaire-a-intimider', 'dressage-en-combat', 'animal-a-dresser', 'rang-a-transmettre', 'casque-a-visiere',
@@ -54,7 +54,7 @@ export const SELECTEURS_D_ACTION = [
   'montures-adjacentes', 'pieces-servables', 'piece-poussable', 'cibles-soin', 'cibles-aspersion', 'sorts-dissipables',
   'sorts-a-dissiper', 'competences-avantage', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'parchemins', 'etats-retirables', 'rachats-portes',
   'consommables', 'objets-portes', 'armes-a-distance', 'armes-a-recharge', 'armes-qui-entravent', 'munitions-compatibles', 'manoeuvres-sur-soi',
-  'manoeuvres-sur-soi-gratuites', 'sets-d-armes', 'objets-au-sol', 'allies-a-portee-de-voix', 'allies-sans-bouclier-adjacents',
+  'manoeuvres-sur-soi-gratuites', 'sets-d-armes', 'objets-au-sol', 'allies-a-portee-de-voix', 'allies-sans-bouclier-adjacents', 'cibles-de-la-monture',
 ] as const;
 export type SelecteurDAction = (typeof SELECTEURS_D_ACTION)[number];
 
@@ -64,7 +64,7 @@ export const RUNS_D_ACTION = [
   'armerLIntention', 'armerLeMode', 'armerLAttaque', 'lancerLAttaqueDeZone', 'prendreLaVisee', 'rechargerLArme', 'mettreFinALEntrave',
   'approvisionnerLArme', 'basculerLeModeDeTouche', 'basculerLaPosture', 'aspergerDEau', 'prendreLaDefensive', 'prendreLActionDePlus', 'rompreLEngagement',
   'quitterLeCombat', 'gagnerLAvantage', 'seRemettre', 'seRelever', 'faireUnBattement', 'tenterDeDistraire', 'tenterDeDesarmer', 'entrerEnFrenesie',
-  'manoeuvrerSurSoi', 'monterEnSelle', 'mettrePiedATerre', 'calmerLaMonture', 'servirLePoste', 'quitterLePoste', 'pousserLEngin', 'aiderLEquipe',
+  'manoeuvrerSurSoi', 'monterEnSelle', 'mettrePiedATerre', 'calmerLaMonture', 'dirigerLaMonture', 'servirLePoste', 'quitterLePoste', 'pousserLEngin', 'aiderLEquipe',
   'transmettreLeMomentum', 'encourager', 'tenterDIntimider', 'transmettreLeMomentumAuRang', 'transmettreLaProtection', 'manoeuvrerLeNavire', 'chanterLaChanson', 'annulerLeDeplacement', 'terminerLeTour',
   'utiliserLObjet', 'poserLObjet', 'ramasserLObjet', 'incanterLeSort', 'focaliserLeSort', 'dissiperLeSort', 'prendreLaPanoplie', 'basculerLaVisiere',
   'immuniserALaPsychologie', 'ignorerLesCritiques', 'ignorerLIvresse', 'retirerUnEtat', 'lancerLeRound', 'leverLaMain', 'fermerLeBalayage',

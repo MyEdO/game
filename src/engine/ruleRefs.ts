@@ -184,6 +184,8 @@ export const TESTS_DE_REGLE = {
   chute: ['tenter'],
   'tomber-d-une-monture': ['cavalier-surpris', 'cavalier-sonne', 'monture-surprise', 'monture-empetree', 's-accrocher', 'remarquer-la-chute'],
   'calmer-la-monture': ['calmer'],
+  'diriger-la-monture': ['diriger'],
+  'juger-le-dressage': ['juger'],
   'cavalerie-de-choc': ['esquiver'],
   saut: ['avec-elan', 'sans-elan'],
   fuite: ['touche-en-fuyant'],

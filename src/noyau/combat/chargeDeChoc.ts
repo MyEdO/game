@@ -26,12 +26,12 @@ import { libelleDeLEntite } from '../codex/humanize';
 import { drainPendingLog } from '../combatEffects';
 import { journaliser } from '../combatLog';
 import {
-  aAgiCeRound, armerLaSuite, attackPlan, budgetDeCharge, declarerLaCharge, maybeRunEnemyTurn, noteApproachMove, porteursDuDeplacement, sealApproachMoves,
+  armerLaSuite, attackPlan, budgetDeCharge, declarerLaCharge, maybeRunEnemyTurn, noteApproachMove, porteursDuDeplacement, sealApproachMoves,
 } from '../combatFlow';
 import type { AttackOption } from '../combatManeuvers';
 import type { BattleState } from '../etat';
 import type { Get, Set } from '../flowTypes';
-import { inBattleId } from '../monde/combatants';
+import { aAgiCeRound, inBattleId } from '../monde/combatants';
 import { enPas, moveEnv, premierHeurt } from '../monde/combatGeometry';
 import { distanceAuSol } from '../monde/footprint';
 import { moveReachFor, tileKey, type Pt } from '../monde/path';

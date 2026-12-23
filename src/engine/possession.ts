@@ -60,6 +60,7 @@ export type Possession = PossessionCommon &
         learnedTraits?: string[]; // dresse-* appris (LDB 23 → LDB 85)
         valeursDesTraitsAppris?: Record<string, number>; // LDB 85 l.106 ; CRB 115 l.338
         jeune?: true; // ADE3 69 l.5-13
+        pitanceJusquAu?: number; // le premier jour que la pitance payée ne couvre plus, AA 09 l.167
         harmonie?: { avec: string; jours: number }; // jours négatifs : ce qui reste de la semaine du dressage. ADE3 70 l.7
       }
     | {

@@ -182,7 +182,7 @@ export interface EnemyTurnInput {
   /** Combattants en action de tout `kind` que vise une Cible à pulsion d'attaque de l'ennemi (`ciblesDePulsion`,
    *  `engine/psychology.ts`) : ils rejoignent ses viviers de cible. ABSENT = aucun. #3045 */
   ciblesDePulsion?: Combatant[];
-  /** Un État de l'acteur, ou de la monture qui partage son tour, lui impose de fuir (`doitFuir`). LDB 16 l.52 ; AA 09 l.62 */
+  /** Un État de l'acteur, ou de la monture qui partage son tour, lui impose de fuir (`doitFuir`). LDB 16 l.52 ; AA 09 l.63 */
   doitFuir?: true;
   scene: Scene;
   /** Contraintes de déplacement de la géométrie porteuse, celles du geste du joueur (`moveEnv`, la monture d'un

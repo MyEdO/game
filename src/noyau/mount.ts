@@ -10,10 +10,10 @@ import type { Combatant, Weapon } from '../engine/types';
 import { armeTientUnPion, isOutOfAction } from '../engine/conditions';
 import { combinerLElan, partenaireDElan, priveDElan, quitterLaReserve, type ElanEnSelle } from '../engine/elan';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
-import { hasSkillAdvance } from '../engine/skills';
+import { hasSkillAdvance, possesses } from '../engine/skills';
 import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
 import { sizeGap, type SizeCategory } from '../engine/size';
-import { fearSizeAsMount, reglesIgnorees, runMovementBonus } from '../engine/combatFeatures/dispatch';
+import { dirigeSansAction, fearSizeAsMount, reglesIgnorees, runMovementBonus } from '../engine/combatFeatures/dispatch';
 import type { AttackOptions } from '../engine/combat';
 import type { LigneDeModificateur, LigneDeSource } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -21,7 +21,7 @@ import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { bonusDeForce } from '../engine/characteristics';
 import { assertAttackWeapon } from '../engine/combat';
 import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
-import { disengageFrom, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
+import { cibleDeMeleeOuverte, disengageFrom, isEngagedWith, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
 import { Scene, isWalkable } from './monde/scene';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import { auContact, EN_DECA_M, occupiesTile, footprintN, distanceDeContact, rayonDuCorps } from './monde/footprint';
@@ -35,7 +35,7 @@ import { meleeWarMachineHullOf } from './siegePush';
 import { structureImmune } from '../engine/structures';
 import { approcheUtile, type Pt } from './monde/path';
 import type { BattleState, Jeu } from './etat';
-import { corpsDuCouple, inBattleId, possessionEnJeu } from './monde/combatants';
+import { aAgiCeRound, corpsDuCouple, inBattleId, possessionEnJeu } from './monde/combatants';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
 import { distanceDeCourse } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
@@ -50,9 +50,53 @@ export const isRider = (c: Combatant): boolean => !!c.mountId;
 export const isMount = (c: Combatant): boolean => !!c.riderId;
 
 /** Monture CHEVAUCHÉE sans tour d'initiative propre tant qu'elle est montée (exclue de `battle.order`) : celle dont un
- *  Trait porte `skittishMount` sous `cat`. LDB 14 l.182 ; CRB 115 l.274 */
+ *  Trait porte `skittishMount` sous `cat`, ou, si `montureNonDresseeSansTour` de la fiche `diriger-la-monture` le dit,
+ *  celle qu'aucun dressage ne fait `montureDeGuerre`. LDB 14 l.182 ; AA 09 l.44-46 ; CRB 115 l.274 */
 export function isControlledMount(c: Combatant, cat: Catalogue): boolean {
-  return !!c.riderId && isSkittishMount(c.traits, cat);
+  return !!c.riderId && (isSkittishMount(c.traits, cat) || (!!entreeDe('regles', DIRIGER, cat)?.montureNonDresseeSansTour && montureNonDressee(c, cat)));
+}
+
+/** La fiche de l'Action dirigée, et la clé d'imputation (`freeAttacksThisRound`) de l'Action de la monture. */
+export const DIRIGER = 'diriger-la-monture';
+
+/** `monture` a-t-elle déjà joué, dirigée par son cavalier, son Action de ce Round ? AA 09 l.27 */
+export const actionDeLaMonturePrise = (monture: Combatant): boolean => !!monture.freeAttacksThisRound?.[DIRIGER];
+
+/** L'Action de ce Round de `monture` est prise, sur l'ordre de son cavalier. AA 09 l.27 */
+export function prendreLActionDeLaMonture(monture: Combatant): void {
+  monture.freeAttacksThisRound = { ...monture.freeAttacksThisRound, [DIRIGER]: (monture.freeAttacksThisRound?.[DIRIGER] ?? 0) + 1 };
+}
+
+/** `cavalier` dirige-t-il `monture` sans Test ni Action : le Talent (`dirigeSansAction`), et la Compétence Chevaucher de cette
+ *  monture (`chevaucher`). AA 09 l.30 ; LDB 10 l.154 ; CRB 021 l.538 */
+export const dirigeLibrement = (cavalier: Combatant, monture: Combatant, cat: Catalogue): boolean =>
+  dirigeSansAction(cavalier, cat) && possesses(cavalier, chevaucher(monture, cat), cat);
+
+/** La Course de `c` est-elle l'Action de sa monture, que ce cavalier dirige librement (`dirigeLibrement`) et qui n'a pas encore
+ *  agi ce Round ? AA 09 l.30 */
+export function courtSansAction(battle: BattleState, c: Combatant, cat: Catalogue): boolean {
+  const monture = mountOf(battle, c);
+  return !!monture && !aAgiCeRound(battle, monture.id) && dirigeLibrement(c, monture, cat);
+}
+
+/** Les adversaires que `monture` peut frapper à son Allonge, moins `exclus`. Dressée pour la guerre, tous ; sinon ceux qui se
+ *  sont Engagés avec elle, à défaut tous, à défaut aucun si elle est Nerveuse. AA 09 l.44-53 ; LDB 13 l.169-171 */
+export function ciblesDeLaMonture(scene: Scene | null, battle: BattleState, monture: Combatant, cat: Catalogue, exclus: readonly string[] = []): Combatant[] {
+  const allonge = meleeReachTiles(monture.weapons, echelleDe(scene));
+  const aPortee = battle.combatants.filter((c) => campOf(c) !== campOf(monture) && !isOutOfAction(c, cat) && !!c.pos && !exclus.includes(c.id)
+    && cibleDeMeleeOuverte(monture, c, battle.combatants, cat) && distanceDeContact(scene, monture, c, cat) <= allonge);
+  if (!montureNonDressee(monture, cat)) return aPortee;
+  const assaillants = aPortee.filter((c) => isEngagedWith(monture, c, cat));
+  return assaillants.length || isSkittishMount(monture.traits, cat) ? assaillants : aPortee;
+}
+
+/** Les cibles parmi lesquelles `cavalier` dirige sa monture : toutes celles d'une monture dressée pour la guerre ; d'une autre, la
+ *  seule qu'elle prend. AA 09 l.48-53 */
+export function ciblesDirigees(scene: Scene | null, battle: BattleState, cavalier: Combatant, cat: Catalogue): Combatant[] {
+  const monture = mountOf(battle, cavalier);
+  if (!monture) return [];
+  const cibles = ciblesDeLaMonture(scene, battle, monture, cat);
+  return montureNonDressee(monture, cat) ? cibles.slice(0, 1) : cibles;
 }
 
 /** Réinsère `id` dans une liste d'ordre triée par Initiative DÉCROISSANTE (descente d'une monture sans tour
@@ -191,7 +235,7 @@ export function riderFearSize(battle: BattleState, self: Combatant): SizeCategor
 }
 
 /** Le Test que fait le cavalier de `monture` : Chevaucher, à la Spécialisation de cette monture quand son profil en porte une que
- *  la Compétence connaît. LDB 14 l.179 ; LDB 09 l.112 ; AA 09 l.58 */
+ *  la Compétence connaît. LDB 14 l.179 ; LDB 09 l.112 ; AA 09 l.59 */
 export function chevaucher(monture: Combatant | undefined, cat: Catalogue): RefDesignee {
   const spec = profilDuPorteur(monture?.porteurDeFiche, cat)?.specialisationDeDressage;
   return { id: 'chevaucher', ...(spec && entreeDe('skills', 'chevaucher', cat)?.specs?.some((s) => s.id === spec) ? { spec } : {}) };
@@ -354,7 +398,7 @@ export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Ech
 }
 
 /** Le cavalier `c` peut-il encore tourner sa monture ? À son tour, tant qu'il lui reste du Mouvement qu'il n'a pas cédé
- *  (`immobile`). AA 09 l.28, l.40 */
+ *  (`immobile`). AA 09 l.27, l.40 */
 export const peutTournerSaMonture = (battle: BattleState, c: Combatant, echelle: Echelle, immobile: boolean): boolean =>
   !immobile && battle.order[battle.turn] === c.id && refusDuMouvement(battle, c, echelle) === null;
 

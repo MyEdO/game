@@ -180,7 +180,6 @@ import {
 } from '../engine/combat';
 import { ligneDeRegle, ligneParSeuil, rangeeDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import {
-  cibleDeMeleeOuverte,
   engage,
   engagesDe,
   markAttacked,
@@ -312,7 +311,6 @@ import {
 } from '../engine/combatFeatures/dispatch';
 import {
   runMultiplier,
-  isSkittishMount,
   immuneToSpellDomain,
   traitALaCapacite,
   D10_AU_MOINS,
@@ -535,6 +533,7 @@ import {
   acteursEnJeu,
   betesHorsRencontre,
   corpsDuCouple,
+  aAgiCeRound,
 } from './monde/combatants';
 import { ecrireLeCorpsDeLaBete } from '../engine/possession';
 import { checkPartyWiped } from './partyWipe';
@@ -812,6 +811,11 @@ import {
   meleeWeaponInRange,
   desengagerLeCouple,
   montureNonDressee,
+  actionDeLaMonturePrise,
+  ciblesDeLaMonture,
+  ciblesDirigees,
+  courtSansAction,
+  prendreLActionDeLaMonture,
   pickAttackWeaponList,
 } from './mount';
 import {
@@ -968,12 +972,6 @@ import { cadenceAutoCombat } from '../engine/cadence';
 export function activeCombatant(battle: BattleState): Combatant | undefined {
   return inBattleId(battle, battle.order[battle.turn]);
 }
-
-/** `id` a-t-il déjà eu son tour ce Round : rangé avant l'actif dans l'ordre d'Initiative. LDB 13 l.23 */
-export const aAgiCeRound = (battle: Pick<BattleState, 'order' | 'turn'>, id: string): boolean => {
-  const rang = battle.order.indexOf(id);
-  return rang >= 0 && rang < battle.turn;
-};
 
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import {
@@ -1707,8 +1705,7 @@ export function attackEnv(
     const losTo = viseeDe(attacker.pos!);
     const los = lineOfSightCover(scene, attacker.pos!, losTo, corpsInterposes(scene, occupants, cat), smokeOf(battle), cat);
     if (los.blocked) return { env, blocked: 'ligneDeVue', inMelee: [], crowd: [], cm: null }; // pas de LdV (LDB 13 l.114)
-    // AA 09 l.40 ; la monture qui peut encore se mouvoir se tourne vers la cible, et le tir se fait en mouvement : `maison`,
-    // lacune (le livre ne dit pas ce que coûte de tourner sa monture), #6388.
+    // AA 09 l.40 ; la monture qui peut encore se mouvoir se tourne vers la cible, et le tir se fait en mouvement : `maison`, #6388.
     const tourne = horsDuTirEnSelle(s, battle, attacker, target, weapon, cat);
     if (tourne && !peutTournerSaMonture(battle, attacker, echelleDe(scene), !!opts?.tirImmobile)) return { env, blocked: 'horsDuTirEnSelle', inMelee: [], crowd: [], cm: null };
     // Temps du lieu (`meteoDuLieu`) : EDOC 8 l.76, l.82, l.127.
@@ -5181,6 +5178,7 @@ function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
     if (actif.loseNextMovement) { movementUsed = mountMovement(battle, actif, echelleDe(get().scene)); actif.loseNextMovement = undefined; }
     // VDM 02 l.139
     if (actif.loseNextAction) { acted = true; reserveTenue = actif.loseNextAction.cause === 'perdue' ? true : undefined; actif.loseNextAction = undefined; }
+    if (actionDeLaMonturePrise(actif)) acted = true; // AA 09 l.27
     fireTurnStartTriggers(get, set, actif);
     const gate = resolveActGates(get, set, actif);
     const courant = get().battle;
@@ -6428,6 +6426,18 @@ export function aiAvailableFreeAttack(get: Get, actor: Combatant): boolean {
   return !get().battle!.over && (combatAdvanceBlocked(get()) || frappePiloteeEnAttente(get().battle!, actor.id));
 }
 
+/** Le cavalier piloté `actor` fait attaquer sa monture sans y mettre son Action, au geste du joueur. Rend vrai si une fenêtre tient la
+ *  main. AA 09 l.30 */
+function faireAttaquerLaMonture(get: Get, actor: Combatant): boolean {
+  const { battle, scene, catalogue } = get();
+  if (!battle || battle.over || !actor.mountId || !aiDriven(get(), actor)) return false;
+  if (!actionGate('diriger-la-monture-gratuite', { active: actor, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, catalogue }).ok) return false;
+  const cible = ciblesDirigees(scene, battle, actor, catalogue)[0];
+  if (!cible) return false;
+  jouerSousLePiloteIA(get, actor, (a) => a.dirigerLaMonture(cible.id));
+  return !get().battle!.over && (combatAdvanceBlocked(get()) || frappePiloteeEnAttente(get().battle!, actor.id));
+}
+
 /**
  * LES GRATUITES D'UN COMBATTANT, EN UNE FILE (#1852) — les attaques d'Arme « disponibles » (Frénésie,
  * LDB 21 l.33) PUIS les gratuites de créature (Morsure/Caudale/Piétinement…, LDB 85), dans l'ordre du
@@ -6436,6 +6446,8 @@ export function aiAvailableFreeAttack(get: Get, actor: Combatant): boolean {
  * reçoit `true` ne reprend NI le tour NI la suite. Les unités NON consommées restent en tête de
  * `pendingFreeAttacks` ; la fermeture les rappelle : `resumeManeuverDefense`, et `resumeSuspendedAI` au
  * dénouement de la séquence de combat (défense et Blessure critique comprises).
+ *
+ * L'attaque de la monture que dirige librement son cavalier part la première (`faireAttaquerLaMonture`). AA 09 l.30
  *
  * Les gratuites d'Arme partent quand l'Action de ce tour est faite par l'acteur actif (LDB 21 l.33) : un
  * état de la bataille, jamais une déclaration du site qui reprend la main (#4011).
@@ -6446,7 +6458,9 @@ export function aiAvailableFreeAttack(get: Get, actor: Combatant): boolean {
 export function drainerLesGratuites(get: Get, actor: Combatant): boolean {
   if (combatAdvanceBlocked(get())) return true; // une fenêtre tient la main (barre tenue) : la file attend sa fermeture
   const battle = get().battle;
-  if (battle?.acted && activeCombatant(battle)?.id === actor.id && aiAvailableFreeAttack(get, actor)) return true;
+  const aSonTour = !!battle && activeCombatant(battle)?.id === actor.id;
+  if (aSonTour && faireAttaquerLaMonture(get, actor)) return true;
+  if (aSonTour && battle.acted && aiAvailableFreeAttack(get, actor)) return true;
   return aiCreatureFreeAttacks(get, actor);
 }
 
@@ -10102,8 +10116,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     balaye = true;
   };
   // AA 09 l.124
-  defaireLesCouples(get, set);
-  verser(drainPendingLog(get, set).map((e) => e.entree));
+  if (defaireLesCouples(get, set)) verser(drainPendingLog(get, set).map((e) => e.entree));
   // Navires comme UNITÉS (MDG 13-14) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
   // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 15 l.150, l.171
   const balayerLesNavires = (b: BattleState): EntreeDuJournal[] =>
@@ -11660,7 +11673,8 @@ export function etapeDeCourse(get: Get, active: Combatant, chemin: readonly Pt[]
 }
 
 /** Applique le Test de Course jeté `step` : le couple court `meta.chemin` jusqu'à son dernier point dans le budget du Tour
- *  de Course (`budgetDuTourDeCourse`, au DR du jet), et l'Action est prise. LDB 15 l.41 ; LDB 15 l.18-31 ; LDB 21 l.27 */
+ *  de Course (`budgetDuTourDeCourse`, au DR du jet), et l'Action est prise, celle de la monture qu'il dirige librement
+ *  (`courtSansAction`). LDB 15 l.41 ; AA 09 l.30 ; LDB 15 l.18-31 ; LDB 21 l.27 */
 function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const battle = garanti(get().battle, step.id, 'combat de la Course');
   const scene = garanti(get().scene, step.id, 'scène de la Course');
@@ -11688,7 +11702,9 @@ function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: C
     court = stop.x !== dest.x || stop.y !== dest.y;
   }
   const lignes = [entreeDeGeste({ id: c.id, nom: nomDe(c) }, { verbe: 'courir', cases: cost, ...echelleDuFait(scene), ...(court ? { court: true as const } : {}) })];
-  const b = markActed(get, set);
+  const dirigee = courtSansAction(battle, c, get().catalogue) ? mountOf(battle, c) : undefined;
+  if (dirigee) prendreLActionDeLaMonture(dirigee);
+  const b = dirigee ? battle : markActed(get, set);
   set({ battle: { ...b, action: null, runBudget, movementUsed: (battle.movementUsed ?? 0) + cost, reachable: new Map(), preview: null } });
   journaliser(get, set, lignes, 'deplacement', { actorId: c.id, entite: entiteDAction('course') });
   return lignes;
@@ -12521,7 +12537,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       if (combatAdvanceBlocked(get())) return;
       if (rienNaBouge(get, enemy, avant)) break;
     } else if (actionGate('calmer-la-monture', { active: enemy, battle: get().battle!, scene: get().scene, netMode: get().net.mode, gameTime: get().gameTime, catalogue: get().catalogue }).ok) {
-      // Calmer sa monture, par le geste du joueur, puis l'IA re-décide. AA 09 l.62
+      // Calmer sa monture, par le geste du joueur, puis l'IA re-décide. AA 09 l.63
       const avant = etatDuGeste(get, enemy);
       jouerSousLePiloteIA(get, enemy, (a) => a.calmerLaMonture(COND.brise));
       if (combatAdvanceBlocked(get())) return;
@@ -12555,13 +12571,11 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
   // Attaque (mêlée ou tir, selon l'arme active) par le geste du joueur, après le télégraphe — cadence préservée.
   const attackThenAdvance = (target: Combatant, weaponUid?: string, deuxArmes?: true) => { armerLaSuite(get, set, enemy, { kind: 'frappe', cibleId: target.id, ...(weaponUid ? { weaponUid } : {}), ...(deuxArmes ? { deuxArmes } : {}) }, TEMPO.aimTelegraph); };
 
-  // Monture chevauchée : LDB 14 l.179, l.182 ; CRB 036 l.237, l.239 ; CRB 115 l.274. Sa fuite imposée (`fleeMove`) se joue
+  // Monture chevauchée : LDB 14 l.179, l.182 ; AA 09 l.44-53 ; CRB 036 l.237, l.239 ; CRB 115 l.274. Sa fuite imposée (`fleeMove`) se joue
   // comme celle de tout acteur : CRB 042 l.67 ; #6793.
   if (enemy.riderId && !(action.kind === 'deplacement' && action.fuite)) {
-    const skittish = isSkittishMount(enemy.traits, get().catalogue);
-    const refusees = tourEnCoursDe(battle, enemy.id)?.ciblesRefusees ?? [];
-    const foe = skittish || !frappeDArmeJouable(battle, enemy, get().catalogue) ? undefined
-      : battle.combatants.find((c) => campOf(c) !== campOf(enemy) && !isOutOfAction(c, get().catalogue) && !!c.pos && !refusees.includes(c.id) && cibleDeMeleeOuverte(enemy, c, battle.combatants, get().catalogue) && distanceDeContact(get().scene, enemy, c, get().catalogue) <= meleeReachTiles(enemy.weapons, echelleDe(get().scene)));
+    const foe = !frappeDArmeJouable(battle, enemy, get().catalogue) ? undefined
+      : ciblesDeLaMonture(get().scene, battle, enemy, get().catalogue, tourEnCoursDe(battle, enemy.id)?.ciblesRefusees)[0];
     if (foe) { attackThenAdvance(foe); return; }
     return advanceTurn(get, set);
   }

@@ -2269,6 +2269,18 @@
     "harvest": {
       "rarity": "rare",
       "maison": "Bête ailée des montagnes, comme le Griffon (ZI 13 l.350)."
+    },
+    "pitance": {
+      "parSemaine": {
+        "gold": 2,
+        "silver": 0,
+        "brass": 0
+      },
+      "source": {
+        "book": "aux-armes",
+        "page": 109,
+        "note": "AA 09 l.167"
+      }
     }
   },
   {
@@ -7399,6 +7411,9 @@
       },
       {
         "id": "dresse-guerre"
+      },
+      {
+        "id": "dresse-magie"
       },
       {
         "id": "dresse-monture"

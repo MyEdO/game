@@ -39,7 +39,7 @@ export type { Get } from './flowTypes';
 export type { Jeton } from './plateforme';
 export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horlogeVirtuelle';
 export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
-export { previewAttack, activeCombatant, aAgiCeRound, ordreDuRoundSuivant } from './combatFlow';
+export { previewAttack, activeCombatant, ordreDuRoundSuivant } from './combatFlow';
 export {
   AVAILABILITIES,
   CHAR_KEYS,
@@ -452,7 +452,7 @@ export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsD
 export { deposerLeBati, espaceDeLaScene } from './monde/espaceDeLaScene';
 export { reperesDuReleve } from './monde/reperesDuReleve';
 export { horaireDeVilleActif, lireLesHorairesDeVille, type HoraireDeVille } from './monde/horairesDeVille';
-export { capDuGroupe, casesDuGroupe, meneurDuMonde, porteurParId } from './monde/combatants';
+export { aAgiCeRound, capDuGroupe, casesDuGroupe, meneurDuMonde, porteurParId } from './monde/combatants';
 export { labelEmplacement, seatSlotsOf, type SeatOccupant } from './monde/seating';
 export { assoirALaPlace, ECRITURES_DES_PORTEURS, retraitOffert, type PatchDeZone } from './sceneEdit';
 export { toneOf, type CombatEvent } from './combatLog';

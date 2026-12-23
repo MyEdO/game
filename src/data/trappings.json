@@ -12984,6 +12984,33 @@
     }
   },
   {
+    "id": "selle-et-harnais-de-demigriffon",
+    "type": "trappings",
+    "label": "Selle et Harnais de demigriffon",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "animaux-et-vehicules"
+    },
+    "enc": 4,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 12,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 109,
+      "note": "AA 09 l.167"
+    }
+  },
+  {
     "id": "vers",
     "type": "trappings",
     "label": "Vers",

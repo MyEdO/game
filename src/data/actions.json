@@ -984,6 +984,58 @@
     "rendu": null
   },
   {
+    "id": "diriger-la-monture",
+    "type": "actions",
+    "label": "Faire attaquer sa monture",
+    "icon": "action/attaquer",
+    "surface": "situation",
+    "gate": [
+      "monte",
+      "monture-a-diriger",
+      "action-libre"
+    ],
+    "run": "dirigerLaMonture",
+    "candidates": "cibles-de-la-monture",
+    "coutAction": "action",
+    "maison": "Une monture dressée pour la guerre frappe l’adversaire que choisit son cavalier ; une autre, celui qui l’a attaquée, sinon, sans Nerveux, l’un de ceux qu’elle touche.",
+    "rule": {
+      "id": "diriger-la-monture",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 105,
+      "note": "AA 09 l.27-30"
+    },
+    "rendu": null
+  },
+  {
+    "id": "diriger-la-monture-gratuite",
+    "type": "actions",
+    "label": "Faire attaquer sa monture sans Action",
+    "icon": "action/attaquer",
+    "surface": "situation",
+    "gate": [
+      "monte",
+      "monture-a-diriger",
+      "peut-agir"
+    ],
+    "run": "dirigerLaMonture",
+    "candidates": "cibles-de-la-monture",
+    "coutAction": "gratuit",
+    "maison": "Une monture dressée pour la guerre frappe l’adversaire que choisit son cavalier ; une autre, celui qui l’a attaquée, sinon, sans Nerveux, l’un de ceux qu’elle touche.",
+    "rule": {
+      "id": "diriger-la-monture",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.30"
+    },
+    "rendu": null
+  },
+  {
     "id": "calmer-la-monture",
     "type": "actions",
     "label": "Calmer sa monture",
@@ -1004,7 +1056,7 @@
     "source": {
       "book": "aux-armes",
       "page": 106,
-      "note": "AA 09 l.62"
+      "note": "AA 09 l.63"
     },
     "rendu": null
   },

@@ -147,10 +147,11 @@ import { hasBattement, hasDesarmer, dualStrikeDefensePenalty, attackModesFor } f
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
 import { seChevauchent, smokeOf, captureMoveSnapshot, capDeLaFormation, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
+import { runCombatFlow } from './combat/triggeredTest';
 import { campOf } from '../engine/relations';
 import { actionDePlusOfferte, endTurnArmed, turnEconomyStamp, wastesAction } from './endTurnGuard';
-import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { EMPTY_FLOW, flowEffects } from '../engine/flowCore';
+import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
+import { EMPTY_FLOW, flowEffects, flowFromEffects, testFlow } from '../engine/flowCore';
 import { champAttendSaFenetre, zoneNonPosee } from './targetingHolder';
 import { hasFreeWeaponAttack, sourcesDesGratuitesDArme, refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
 import {
@@ -163,6 +164,11 @@ import {
   isControlledMount,
   desengagerLeCouple,
   chevaucher,
+  ciblesDirigees,
+  DIRIGER,
+  dirigeLibrement,
+  montureNonDressee,
+  prendreLActionDeLaMonture,
 } from './mount';
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
@@ -1174,7 +1180,7 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
-    // AA 09 l.62
+    // AA 09 l.63
     calmerLaMonture: (etat: string) => {
       const barre = barreDuGeste(get());
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
@@ -1187,6 +1193,30 @@ export function createCombatSlice(get: Get, set: Set) {
       journaliser(get, set, [], 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'calmer-la-monture' } })] });
       openSkillTest(get, set, { ...testDeRegle('calmer-la-monture', 'calmer', cat), skill: chevaucher(monture, cat), stake: derivedStake({ kind: 'regle', id: 'calmer-la-monture' }, cat) },
         combatConditionCtx(active, {}), { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: monture.id, ops: [{ op: 'removeCondition', id: { id: etat }, value: aLaReussite, valuePerSL: perSL }] } }, EMPTY_FLOW, { actorId: active.id });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+
+    // AA 09 l.27-30, l.44-53
+    dirigerLaMonture: (cibleId: string) => {
+      const barre = barreDuGeste(get());
+      if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
+      const { active, battle } = barre;
+      const cat = get().catalogue;
+      const monture = mountOf(battle, active);
+      const libre = !!monture && dirigeLibrement(active, monture, cat);
+      const entree = libre ? 'diriger-la-monture-gratuite' : 'diriger-la-monture';
+      if (refuseParSonEntree(get, set, entree, active, battle)) return;
+      if (!monture || !ciblesDirigees(get().scene, battle, active, cat).some((c) => c.id === cibleId)) return;
+      prendreLActionDeLaMonture(monture);
+      set({ battle: { ...(libre ? battle : markActed(get, set)), action: null } });
+      const sansTest = libre || !montureNonDressee(monture, cat);
+      if (sansTest) journaliser(get, set, [], 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: entree } })] });
+      const attaque = flowFromEffects<Effect>([{ type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] }]);
+      runCombatFlow({
+        get, set, target: active, caster: monture, label: refLabel('regles', { id: DIRIGER }, undefined, cat), ...(sansTest ? {} : { opsCtx: { source: { kind: 'regle' as const, id: DIRIGER } } }),
+        freeAttack: { targetId: cibleId, cap: (monture.freeAttacksThisRound?.[DIRIGER] ?? 0) + 1, key: DIRIGER },
+      }, sansTest ? attaque
+        : testFlow<Effect>({ ...testDeRegle(DIRIGER, 'diriger', cat), skill: chevaucher(monture, cat) }, attaque, EMPTY_FLOW));
       bus.emit(EVT.SCENE_DIRTY);
     },
 

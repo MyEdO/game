@@ -255,7 +255,9 @@ const LIVRE_TESTS: Required<TestsDuCoeur> = {
     's-accrocher': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 09 l.134' },
     'remarquer-la-chute': { skill: 'perception', difficulty: 'accessible', ref: 'AA 09 l.116' },
   },
-  'calmer-la-monture': { calmer: { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 09 l.62' } },
+  'juger-le-dressage': { juger: { skill: 'dressage', difficulty: 'intermediaire', ref: 'AA 09 l.67' } },
+  'diriger-la-monture': { diriger: { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 09 l.30' } },
+  'calmer-la-monture': { calmer: { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 09 l.63' } },
   'cavalerie-de-choc': { esquiver: { skill: 'esquive', difficulty: 'intermediaire', ref: 'AA 09 l.86' } },
   saut: {
     'avec-elan': { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.76' },

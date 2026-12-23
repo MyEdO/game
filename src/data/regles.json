@@ -3114,6 +3114,106 @@
     }
   },
   {
+    "id": "diriger-la-monture",
+    "type": "regles",
+    "label": "Diriger l’Action de sa monture",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-mouvement-et-l-initiative",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "58327acf1ecf7830"
+        },
+        {
+          "kind": "blocs",
+          "sec": "les-actions-de-la-monture",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d882ddb82ad96b65"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.30-53"
+    },
+    "tests": [
+      {
+        "id": "diriger",
+        "label": "Diriger l’Action de sa monture",
+        "source": {
+          "book": "aux-armes",
+          "page": 106,
+          "note": "AA 09 l.30"
+        },
+        "maison": "Le livre ne chiffre pas ce Test : Intermédiaire (+0), comme celui qui calme la monture (AA 09 l.63). Il se fait sur une monture sans Dressé (Guerre), que le livre dit incapable d’attaquer sans être guidée.",
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "montureNonDresseeSansTour": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "montureNonDresseeSansTour": false
+      }
+    ]
+  },
+  {
+    "id": "juger-le-dressage",
+    "type": "regles",
+    "label": "Juger le dressage d’une bête",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-dressage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8825a291375d9cba"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.67"
+    },
+    "tests": [
+      {
+        "id": "juger",
+        "label": "Juger le dressage d’une bête",
+        "source": {
+          "book": "aux-armes",
+          "page": 106,
+          "note": "AA 09 l.67"
+        },
+        "test": {
+          "skill": {
+            "id": "dressage"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
     "id": "calmer-la-monture",
     "type": "regles",
     "label": "Calmer sa monture",
@@ -3143,7 +3243,7 @@
         "source": {
           "book": "aux-armes",
           "page": 106,
-          "note": "AA 09 l.62"
+          "note": "AA 09 l.63"
         },
         "test": {
           "skill": {
@@ -3160,12 +3260,12 @@
         "amount": 1
       }
     },
+    "maison": "Au cœur 5e, le DR « supplémentaire » d’Aux Armes suit la récupération de Broken : « one more for each SL after the first » (CRB 042 l.69).",
     "variants": [
       {
         "when": {
           "coeur": "5e"
         },
-        "maison": "Le DR « supplémentaire » d’Aux Armes suit la récupération de Broken : « one more for each SL after the first » (CRB 042 l.69).",
         "calmeDeLaMonture": {
           "aLaReussite": 1,
           "perSL": {

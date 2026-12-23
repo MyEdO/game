@@ -95,11 +95,13 @@ export function quitterLaRencontre(get: Get, set: Set, c: Combatant): void {
 }
 
 /** Les couples que la mort de l'un ou l'inaction de la monture défait, hors des États qui les défont eux-mêmes (`subirEnSelle`) :
- *  le cavalier tombe, ou met pied à terre quand sa monture a quitté la rencontre vivante. AA 09 l.124 */
-export function defaireLesCouples(get: Get, set: Set): void {
+ *  le cavalier tombe, ou met pied à terre quand sa monture a quitté la rencontre vivante. Rend `true` si un couple s'est
+ *  défait. AA 09 l.124 */
+export function defaireLesCouples(get: Get, set: Set): boolean {
   const { battle, scene, catalogue: cat } = get();
-  if (!battle || !scene) return;
-  for (const cavalier of battle.combatants) {
+  if (!battle || !scene) return false;
+  const montes = battle.combatants.filter((c) => mountOf(battle, c));
+  for (const cavalier of montes) {
     const monture = mountOf(battle, cavalier);
     if (!monture) continue;
     if (monture.outOfRencontre && !monture.dead) {
@@ -111,4 +113,5 @@ export function defaireLesCouples(get: Get, set: Set): void {
     } else if (isOutOfAction(monture, cat)) desarconner(get, set, cavalier, 'monture');
     else if (cavalier.dead) desarconner(get, set, cavalier, 'cavalier');
   }
+  return montes.some((c) => !mountOf(battle, c));
 }

@@ -157,7 +157,7 @@ const DISTRAIRE_DU_LDB: CombatFeature['distraire'] = { tests: [{ id: 'athletisme
 const EFFECTIVE: Record<string, { off: CombatFeature | undefined; on: CombatFeature | undefined }> = {
   'artilleur': { off: { reloadDR: 'blackpowder' }, on: { reloadDR: 'blackpowder', reloadAssessAdvantage: true } },
   'battement': { off: { battement: true }, on: { battement: true } },
-  'cavalier-emerite': { off: undefined, on: { fearSizeAsMount: true } },
+  'cavalier-emerite': { off: { dirigeSansAction: true }, on: { fearSizeAsMount: true, dirigeSansAction: true } },
   'coude-a-coude': { off: undefined, on: { transferWeight: 2 } },
   'distraire': { off: { distraire: DISTRAIRE_DU_LDB }, on: { distraire: DISTRAIRE_DU_LDB } },
   'frappe-blessante': { off: { critExtraWounds: true }, on: { critExtraWounds: false, deuxJets: ['critique'] } },

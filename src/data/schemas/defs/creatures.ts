@@ -10,6 +10,7 @@ import { listeSansCle } from '../grammaire/liste-sans-cle';
 import {
   availabilitySchema,
   baremeDEmbaucheSchema,
+  pitanceDeBeteSchema,
   harvestDangerSchema,
   harvestRaritySchema,
   entityAppearanceSchema,
@@ -135,6 +136,8 @@ const champs = {
     }), { price: { label: "prix" }, availability: { label: "disponibilité" }, jeune: { label: "vendue jeune" }, dresse: { label: "déjà dressée à la vente" } }).optional(),
     /** Facette EMBAUCHE (mercenaires, MDG 14 l.293-302). */
     embauche: baremeDEmbaucheSchema.optional(),
+    /** AA 09 l.167 */
+    pitance: pitanceDeBeteSchema.optional(),
     /** LDB 85 l.112 */
     competenceDuCavalier: refOuSpec('skill').optional(),
     specialisationDeDressage: specialisationDeDressageSchema.optional(),
@@ -183,7 +186,7 @@ const doc = document(
       hint: 'Catégorie de classement de la créature dans l’arborescence du Codex, distincte de Groupes accordés',
     },
     grantGroups: { label: 'Groupes accordés', hint: 'Catégorie de la créature et Groupe du dieu du Chaos servi' },
-    genre: { label: 'Genre', hint: 'Créature dont celle-ci est une espèce ou une variante : elle en reçoit les Groupes accordés et la rareté de récolte' },
+    genre: { label: 'Genre', hint: 'Créature dont celle-ci est une espèce ou une variante : elle en reçoit les Groupes accordés, la rareté de récolte et la pitance' },
     char: {
       label: 'Caractéristiques',
       hint: 'Table des 10 caractéristiques (CC/CT/F/E/I/Ag/Dex/Int/FM/Soc) — valeur ou vide si non imprimée',
@@ -208,6 +211,7 @@ const doc = document(
     corruption: { label: 'Points de Corruption', hint: 'Points de Corruption imprimés par le profil (LDB 19)' },
     purchase: { label: 'Facette Achat', hint: 'Prix et Disponibilité à l’achat (montures)' },
     embauche: { label: 'Facette Embauche', hint: 'Coût quotidien et hebdomadaire de ce profil embauché comme mercenaire' },
+    pitance: { label: 'Pitance', hint: 'Coût de la nourriture que son propriétaire doit lui acheter ; vide, celle du Genre' },
     specialisationDeDressage: { label: 'Spécialisation du dresseur' },
     ajustement: { label: 'Ajustement de la valeur', hint: 'PX ajoutés à la valeur du profil, avec leur provenance' },
     provenanceDeLAjustement: { label: 'Provenance de l’ajustement' },

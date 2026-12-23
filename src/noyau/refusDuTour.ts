@@ -2,7 +2,7 @@
  * Les REFUS ÉLÉMENTAIRES du tour, purs : chacun rend `null` (ouvert) ou sa raison. Les gates du registre
  * (`actionRegistry.ts`) et les verdicts de geste (`refusDeCourse`, `combat/desengagement.ts`) les composent :
  * chaque condition n'a qu'un site. Purs, ils ne lisent que l'acteur, son combat et sa scène ; imports du noyau :
- * `mount.ts` (`mountMovement`, `isControlledMount`), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
+ * `mount.ts` (`mountMovement`, `isControlledMount`, l'Action de la monture), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
  * (`bouclierDuBinome`).
  */
 import type { Combatant, EffectSource } from '../engine/types';
@@ -11,13 +11,13 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { BattleState } from './etat';
 import { type Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
-import { canTakeAction, conditionGating, isActionLocked, isOutOfAction } from '../engine/conditions';
+import { canTakeAction, conditionGating, isActionLocked, isOutOfAction, refusVerrouDAction } from '../engine/conditions';
 import { effetsAgissants } from '../engine/suspension';
 import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
 import { isVehicle } from '../engine/coque';
 import { prayerForActionBy } from '../engine/magic';
-import { isControlledMount, mountMovement } from './mount';
+import { actionDeLaMonturePrise, courtSansAction, isControlledMount, mountMovement } from './mount';
 import { inBattleId } from './monde/combatants';
 import { nomDe } from '../engine/nom';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -103,7 +103,7 @@ export function refusDeLaMontureEmportee(battle: Pick<BattleState, 'combatants'>
 }
 
 /** `c`, ou la monture qui partage son tour (`isControlledMount`), est sous un État qui lui impose de fuir (`isActionLocked`).
- *  LDB 16 l.52 ; AA 09 l.62 */
+ *  LDB 16 l.52 ; AA 09 l.63 */
 export function doitFuir(battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): boolean {
   const monture = inBattleId(battle, c.mountId);
   return isActionLocked(c, cat) || (!!monture && isControlledMount(monture, cat) && isActionLocked(monture, cat));
@@ -142,9 +142,24 @@ function refusDeCourseDuPorteur(roster: readonly Combatant[], c: Combatant, cat:
   return refusCoque(c) ?? refusHorsDEtatDAgir(c, cat) ?? refusPriereImposee(c) ?? refusEngage(roster, c) ?? refusRampe(c, cat) ?? refusSansCourse(c, cat);
 }
 
-/** Verdict de la Course (LDB 15 l.41), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
+/** L'Action de la monture de `c` est déjà prise ce Round (`actionDeLaMonturePrise`). AA 09 l.27-30 */
+function refusDeLActionDeLaMonture(battle: Pick<BattleState, 'combatants'>, c: Combatant): RaisonDuRefus | null {
+  const monture = inBattleId(battle, c.mountId);
+  return monture && actionDeLaMonturePrise(monture) ? { motif: 'actionDeLaMonturePrise', qui: nomDe(monture) } : null;
+}
+
+/** La raison qu'a `c` de ne pas pouvoir diriger l'attaque de sa monture : elle joue son propre tour, son Action est prise, ou elle
+ *  n'est pas en état d'agir. AA 09 l.27-30, l.44-46 */
+export function refusDeDirigerLaMonture(battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  const monture = inBattleId(battle, c.mountId);
+  if (!monture) return { motif: 'notMounted' };
+  if (!isControlledMount(monture, cat)) return { motif: 'montureASonTour', qui: nomDe(monture) };
+  return refusDeLActionDeLaMonture(battle, c) ?? refusHorsDEtatDAgir(monture, cat) ?? refusVerrouDAction(monture, cat);
+}
+
+/** Verdict de la Course (LDB 15 l.41 ; AA 09 l.30), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
 export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return refusActionDepensee(battle) ?? refusDeCourseDuPorteur(battle.combatants, c, cat) ?? refusDuBinome(scene, battle, c, cat) ?? refusSansMouvement(scene, battle, c);
+  return refusDeLActionDeLaMonture(battle, c) ?? (courtSansAction(battle, c, cat) ? null : refusActionDepensee(battle)) ?? refusDeCourseDuPorteur(battle.combatants, c, cat) ?? refusDuBinome(scene, battle, c, cat) ?? refusSansMouvement(scene, battle, c);
 }
 
 /** Verdict de la Charge (LDB 15 l.35-37), lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */

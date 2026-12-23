@@ -54,7 +54,7 @@ import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { avecLesTemps } from './maladiesALaPorte';
 import { avancerLesMaladies, tempsALEntretien, infectionsActives, aggravationDeLInfection } from '../engine/disease';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY, semainesCompletes, toDate } from '../engine/clock';
+import { aubeApresNuits, dawnMinute, dayIndex, joursParSemaine, MINUTES_PER_DAY, semainesCompletes, toDate } from '../engine/clock';
 import { faitsDuRecalcul } from '../engine/faitsDeJauge';
 import { jaugesTenues, reglerLesJauges, type Jauge } from '../engine/jauges';
 import {
@@ -137,6 +137,7 @@ import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 
 import type { Get, Set } from './flowTypes';
+import { pitanceDeLaCreature } from '../data/schemas/catalogue/porteurs';
 import { entreeDeFait, faitDeLogement, type Applique } from '../engine/faits';
 import { fromBrass, fromBrassParCle, toBrass, type Money } from '../engine/money';
 import { compteOuvert, compterLaDepense, coutDUnJour, trainDeVieCompte } from '../engine/trainDeVie';
@@ -544,19 +545,21 @@ export function cloreLesPlaiesDuJour(c: Combatant, jour: number, dernierJour: nu
   });
 }
 
-/** Le Test de la bête dont les soins sont négligés un jour, différé à la cascade de nuit. AA 09 l.15 */
-export const testDeLaBeteNegligee = () => ({ kind: 'animal-neglige', label: t('step.animalNeglige'), test: RESISTANCE, difficulty: 'intermediaire' }) as const;
+/** Le Test de la bête dont les soins sont négligés un jour, ou la pitance impayée (`sansPitance`), différé à la cascade de
+ *  nuit. AA 09 l.15, l.167 */
+export const testDeLaBeteNegligee = (sansPitance = false) => ({ kind: 'animal-neglige', label: t(sansPitance ? 'step.animalSansPitance' : 'step.animalNeglige'), test: RESISTANCE, difficulty: 'intermediaire' }) as const;
 
 /** Les bêtes-animaux vivantes qui suivent le groupe (`betesHorsRencontre`, `estUnAnimal`), réparties entre ses soigneurs
  *  (`peutTenter` Soin aux animaux), au plus `animaux-par-soigneur` chacun : ses propres bêtes d'abord, puis les autres
- *  dans l'ordre du registre des possessions. Rend ce que couvre chaque soigneur et les bêtes négligées. LDB 09 l.523 ;
- *  AA 09 l.15 */
-function soinsDesBetes(get: Get, party: readonly Combatant[], cat: Catalogue): { soins: Map<Combatant, Combatant[]>; negligees: Combatant[] } {
+ *  dans l'ordre du registre des possessions. Rend ce que couvre chaque soigneur et les bêtes négligées, dont celles que
+ *  `sansPitance` désigne, qu'aucun soin ne nourrit. LDB 09 l.523 ; AA 09 l.15, l.167 */
+function soinsDesBetes(get: Get, party: readonly Combatant[], sansPitance: ReadonlySet<string>, cat: Catalogue): { soins: Map<Combatant, Combatant[]>; negligees: Combatant[] } {
   const etat = get();
   const proprietaire = new Map(etat.possessions.map((p) => [p.uid, p.ownerId]));
   const capacite = regle('animaux-par-soigneur', cat);
   const soins = new Map(party.filter((h) => !h.dead && peutTenter(h, { skill: { id: SOIN_AUX_ANIMAUX } }, cat)).map((h) => [h, [] as Combatant[]]));
-  let negligees = betesHorsRencontre(etat).filter((b) => !b.dead && estUnAnimal(b));
+  const betes = betesHorsRencontre(etat).filter((b) => !b.dead && estUnAnimal(b));
+  let negligees = betes.filter((b) => !sansPitance.has(b.id));
   for (const siennes of [true, false]) {
     for (const [soigneur, couvertes] of soins) {
       const prises = negligees.filter((b) => !siennes || proprietaire.get(b.id) === soigneur.id).slice(0, capacite - couvertes.length);
@@ -564,7 +567,7 @@ function soinsDesBetes(get: Get, party: readonly Combatant[], cat: Catalogue): {
       negligees = negligees.filter((b) => !prises.includes(b));
     }
   }
-  return { soins, negligees };
+  return { soins, negligees: [...negligees, ...betes.filter((b) => sansPitance.has(b.id))] };
 }
 
 /** UNE journée d'entretien du héros vivant `h` (#T3 — cascade RAW), Tests différés par `defer` : nourriture, eau,
@@ -725,6 +728,8 @@ export function runDailyUpkeep(
   const notes: Carnet = new Map();
   // LDB 57 l.36 ; MyEdO/game#7129
   const couverts: Carnet = new Map();
+  // AA 09 l.167
+  const pitances: Carnet = new Map();
   /** La dépense de train de vie de chaque héros datée de son jour (`jugerLesTrainsDeVie`), en sous de cuivre. */
   const depensesDatees = new Map<string, Map<number, number>>();
   const dater = (id: string, jour: number, brass: number) => {
@@ -741,11 +746,12 @@ export function runDailyUpkeep(
     return depuis !== undefined && semainesCompletes(dayIndex(borne) - 1, cat) >= depuis;
   };
   /** Ajoute `prix` sous, au profit de `h`, à la note `cle` du carnet `carnet`, payée par la cotisation `cotisation`, si ses
-   *  porteurs couvrent la note cumulée ; rend le succès. Les notes se débitent après l'écriture du groupe. */
+   *  porteurs couvrent les notes cumulées sous `cle` ; rend le succès. Les notes se débitent après l'écriture du groupe. */
   const noter = (carnet: Carnet, h: Combatant, prix: number, cle: string, cotisation: Cotisation | undefined): boolean => {
     if (prix === 0) return true;
     const note = carnet.get(cle) ?? { cotisation, du: 0, parts: {} };
-    if (refusDuMontant(get(), fromBrass(note.du + prix), cotisation)) return false;
+    const du = [notes, couverts, pitances].reduce((somme, c) => somme + (c.get(cle)?.du ?? 0), prix);
+    if (refusDuMontant(get(), fromBrass(du), cotisation)) return false;
     carnet.set(cle, { cotisation, du: note.du + prix, parts: { ...note.parts, [h.id]: (note.parts[h.id] ?? 0) + prix } });
     return true;
   };
@@ -771,6 +777,24 @@ export function runDailyUpkeep(
     expulses.add(entree);
     lines.push({ entree: entreeDeFait(h, faitDeLogement(h, quoi, 0, true)), actorId: h.id });
     return false;
+  };
+  /** Achète pour une semaine la pitance des bêtes du groupe dont la dernière ne couvre plus le jour `jour`, au nom de leur
+   *  propriétaire ; rend celles qui restent sans pitance. AA 09 l.167 */
+  const acheterLesPitances = (jour: number): { payees: ReadonlySet<string>; sansPitance: ReadonlySet<string> } => {
+    const payees = new Set<string>();
+    const sansPitance = new Set<string>();
+    const vivantes = new Set(betesHorsRencontre(get()).filter((b) => !b.dead).map((b) => b.id));
+    for (const p of get().possessions) {
+      if (p.nature !== 'bete' || !vivantes.has(p.uid) || jour < (p.pitanceJusquAu ?? jour)) continue;
+      const creature = 'id' in p.ref ? entreeDe('creatures', p.ref.id, cat) : undefined;
+      const prix = creature && pitanceDeLaCreature(creature, cat);
+      if (!creature || !prix) continue;
+      const proprietaire = garanti(party.find((h) => h.id === p.ownerId), p.ownerId, 'propriétaire de la bête du groupe');
+      const compagnie = etat.compagnieDuGroupe;
+      const paye = noter(pitances, proprietaire, toBrass(prix), compagnie, cotisationDeLaCompagnie(get(), compagnie));
+      (paye ? payees : sansPitance).add(p.uid);
+    }
+    return { payees, sansPitance };
   };
   let nuitsManquees = 0;
   let derniereNuitDuGroupe = nuitDuGroupe;
@@ -851,8 +875,9 @@ export function runDailyUpkeep(
         recuperer(h, d, defer, opts.reposDepuis);
         lines.push(...lignesDuJour);
       }
-      // LDB 09 l.523 ; AA 09 l.13, l.15
-      const { soins, negligees } = soinsDesBetes(get, party, cat);
+      // LDB 09 l.523 ; AA 09 l.13, l.15, l.167
+      const { payees, sansPitance } = acheterLesPitances(d);
+      const { soins, negligees } = soinsDesBetes(get, party, sansPitance, cat);
       const laborieux = regle('entretien-des-animaux-laborieux', cat);
       for (const [soigneur, couvertes] of soins) {
         for (const b of couvertes) b.hunger = undefined;
@@ -865,7 +890,7 @@ export function runDailyUpkeep(
       }
       for (const b of negligees) {
         jourSansSoins(b);
-        differe(get, set, b, d, opts.onDeferTest, cat)(testDeLaBeteNegligee());
+        differe(get, set, b, d, opts.onDeferTest, cat)(testDeLaBeteNegligee(sansPitance.has(b.id)));
       }
       // LDB 09 l.254, l.265, l.521, l.523 ; LDB 20 l.10-14
       const soignees = new Set([...soins.values()].flat().map((b) => b.id));
@@ -879,7 +904,9 @@ export function runDailyUpkeep(
         const lignes = journeeDuCorps(b, d, differe(get, set, b, d, opts.onDeferTest, cat), soigne(b, 'groupe', reposeDepuisLAube(d - 1, opts.reposDepuis, cat)) || soignees.has(b.id), peutDeclarer, cat);
         lines.push(...lignesDEntretien(lignes, b.id));
       }
-      set({ possessions: possessionsDesBetesTouchees(get()) });
+      set({
+        possessions: possessionsDesBetesTouchees(get()).map((p) => (p.nature === 'bete' && payees.has(p.uid) ? { ...p, pitanceJusquAu: d + joursParSemaine(cat) } : p)),
+      });
       lines.push(...harmoniserLesBetes(get, set));
       for (const { entree, heros, lieu: borne, services } of reserveDuJour) {
         const h = quotidien ? inBattleId(etat.battle, heros.id) ?? heros : heros;
@@ -1028,6 +1055,12 @@ export function runDailyUpkeep(
     const debits = garanti(payFromGroup(get, set, fromBrass(du), { motif: 'trainDeVie', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'couvert payé par la compagnie');
     const payeurs = Object.keys(debits);
     lines.push(...faitsDuMouvement(get(), debits, -1, SOURCE_DU_COUVERT).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
+  }
+  // AA 09 l.167
+  for (const [cle, { cotisation, du, parts }] of pitances) {
+    const debits = garanti(payFromGroup(get, set, fromBrass(du), { motif: 'service', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'pitance des bêtes couverte');
+    const payeurs = Object.keys(debits);
+    lines.push(...faitsDuMouvement(get(), debits, -1, { libelle: t('upkeep.pitanceDesBetes') }).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
   }
   if (entretienDu) {
     for (const [id, part] of Object.entries(nuitPayee ?? {})) dater(id, today, toBrass(part));
