@@ -164,6 +164,8 @@ const NOMMES = [
   'obsessions',
   // `windAspectSchema` (MDG 13 l.267-270).
   'arriere|lateral|face',
+  // `constat` d'un facteur de Moral (`crew-morale.json`, MDG 14 l.143-179).
+  'maladie|manqueDeBras|disette',
   // Gabarit des barèmes de pose (MDG 12 l.195-364 ; MSRC 12 l.21-25).
   'maritime|fluvial',
   // `accord` d'un libellé, clé d'enveloppe des documents (#6916).
@@ -285,7 +287,10 @@ const NOMMES = [
   // `classeDeCarriere.depuis` : la Classe de l'une des carrières du porteur, passées comprises (AA 12 l.5).
   'toujours',
   // `regles.augmentationExigee` : quand l'aidant d'un Soutien doit posséder une Augmentation (LDB 12 l.195 ; CRB 024 l.146).
-  'toujours|competenceAvancee', 'tous|unSuffit|pourSoi',
+  'toujours|competenceAvancee',
+  // `testType` d'un `skillDRBonus` : tous les Tests d'équipage (MDG 14 l.189, l.200).
+  'tous',
+  'tous|unSuffit|pourSoi',
   'intermediaire|complexe|difficile|tresDifficile',
   'lame1m|escrime|lourde2m|hampe|lance_cav|fleau|parade|poings|arc|arbalete|arme_feu|fronde|jet|entraves|explosif|cornes',
   // `depuisSchema` (`dispersion.ts`) : l'origine du décalage d'une rangée de Dispersion, LDB 14 l.142-151.

@@ -20,6 +20,7 @@ import type { TravelPlan } from './travelFlow';
 import type { WorldMap } from './worldMap';
 import { entreeDeJalon } from '../engine/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -130,7 +131,7 @@ function enPleineTraversee(flags: Record<string, boolean> = {}): void {
     worldMap: carteNaufrage,
     scene: scenePlate('monde-a'),
     travelPlan: plan,
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [] },
     pendingCascade: null,
     suspendedCascades: [],
     journal: [],

@@ -103,9 +103,10 @@ import type { IdDeCompagnie, IdDeLigneDeButin } from './designations';
 import type { TenantDAuteur } from '../data/schemas/grammaire/faction';
 import { ambitionDuNarratif, documentDuNarratif, indiceDuNarratif, objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { revealClue, discreditClue } from './monde/clues';
-import { moraleBase } from '../engine/crewMorale';
+import { jaugeDuMoral, scoreDuMoral } from '../engine/crewMorale';
+import { jaugesNeuves } from '../engine/jauges';
 import {
-  applyShipMoraleDelta,
+  varierLaJaugeDuNavire,
   clampSaboteurDR,
   contracterABord,
   effectifNominal,
@@ -179,7 +180,7 @@ import { refusDAmorcerLaBataille } from './massBattleFlow';
 import { porteUneAura, refusDeLaBoutique, refusDuMarchand } from './merchantFlow';
 import { refusDeLaDesignation } from './campagne';
 import { traumaAvecConvalescence, poserLesSequelles, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
-import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
+import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { feedFromMeal, embarquerDesVivres, rationsDuVivre, retirerDuVivre, type Besoin } from '../engine/provisions';
 import { appliquerLEchecDePrivation } from './echecDePrivation';
@@ -2777,9 +2778,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         switch (r.type) {
           case 'vehicle': {
             if (e.nature !== 'navire') return { nature: 'vehicule', vehicleId: r.id, ...commun };
-            // MDG 14 l.143
             const cat = env.get().catalogue;
-            return { nature: 'navire', vehicleId: r.id, naval: { morale: { score: moraleBase(cat), lastMoraleWeek: semainesCompletes(dayIndex(env.get().gameTime), cat), factors: [] } }, ...commun };
+            return { nature: 'navire', vehicleId: r.id, jauges: jaugesNeuves('navire', env.get().gameTime, cat), ...commun };
           }
           case 'creature':
             return { nature, ref: { id: r.id }, ...(e.jeune && nature === 'bete' ? { jeune: true as const } : {}), ...commun };
@@ -3281,22 +3281,24 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: (cat) => ({
       type: 'setVessel',
       navire: { id: premierOffert(collectionDuCatalogue('vehicles', cat).filter((v) => v.ship), 'Navire semé par un effet neuf') },
-      morale: moraleBase(cat),
+      morale: jaugeDuMoral(cat).base,
     }),
     refusDOuverture: sansRefus,
     apply: (e, env) => {
       // Pose le NAVIRE DE CAMPAGNE (`state.vessel`) — comme le champ de scénario `ContenuDeScenario.vessel`,
-      // mais authorable. Moral neuf par défaut (`moraleBase`) ; coque intacte sauf `hull*` authoré.
+      // mais authorable. Jauges neuves (`jaugesNeuves`), le Moral au score authoré ; coque intacte sauf `hull*` authoré.
       const cat = env.get().catalogue;
       const v = entreeDe('vehicles', e.navire.id, cat);
       if (!v?.ship) return;
+      const jauges = jaugesNeuves('navire', env.get().gameTime, cat);
+      const moral = jaugeDuMoral(cat);
       const uid = env.get().forgerUnId('navire');
       env.set({
         vessel: {
           uid,
           vehicleId: e.navire.id,
           ...(e.label?.trim() ? { label: e.label.trim() } : {}), // #230 — nom d'instance (affichage)
-          morale: { score: e.morale ?? moraleBase(cat), lastMoraleWeek: semainesCompletes(dayIndex(env.get().gameTime), env.get().catalogue), factors: [] }, // MDG 14 l.143
+          jauges: e.morale == null ? jauges : { ...jauges, [moral.id]: { ...jauges[moral.id], score: e.morale } },
           ...(e.hullMax != null ? { wounds: { current: e.hullCurrent ?? e.hullMax, max: e.hullMax } } : {}),
           ...(e.saboteurDR != null ? { saboteurDR: e.saboteurDR } : {}),
           ...(e.waterLitres != null ? { waterLitres: Math.max(0, e.waterLitres) } : {}),
@@ -3310,7 +3312,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   adjustVessel: {
     group: 'Navigation', label: libelleEffet('adjustVessel'), icon: 'voyage/ancre',
-    make: (cat) => ({ type: 'adjustVessel', morale: moraleBase(cat) }),
+    make: (cat) => ({ type: 'adjustVessel', morale: jaugeDuMoral(cat).base }),
     refusDOuverture: (_e, s) => (s.vessel ? null : { motif: 'sansNavire' }),
     apply: (e, env) => {
       const vessel = env.get().vessel;
@@ -3343,7 +3345,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const eau = (next.waterLitres ?? 0) - (vessel.waterLitres ?? 0);
       if (coque && eau) env.get().ecrireAuJournal(entreeDeFait(coque, faitDeChargement(coque, 'eauDouce', eau, next.waterLitres ?? 0), source));
       if (coque) env.get().ecrireAuJournal(faitsDesVivres(coque, vessel.provisions ?? [], next.provisions ?? [], source, env.get().catalogue));
-      if (coque && e.morale != null) env.get().ecrireAuJournal(applyShipMoraleDelta(env.get, env.set, coque, e.morale - vessel.morale.score, source));
+      if (coque && e.morale != null) env.get().ecrireAuJournal(varierLaJaugeDuNavire(env.get, env.set, coque, jaugeDuMoral(env.get().catalogue), e.morale - scoreDuMoral(vessel.jauges, env.get().catalogue), source));
       const ajustement = (next.crew ?? []).reduce((n, h) => n + h.count, 0) - (vessel.crew ?? []).reduce((n, h) => n + h.count, 0);
       if (coque && ajustement) {
         env.get().ecrireAuJournal(entreeDeFait(coque, faitDEquipage(coque, 'ajustement', ajustement, espacesDEquipageOccupes(env.get(), next, env.get().catalogue), effectifNominal(next, env.get().catalogue)), source));

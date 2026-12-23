@@ -106,11 +106,10 @@ describe('#1318 E4/C4-δ2 — parité « le moteur ne nomme plus d’id, l’ent
  * entrées porteuses que le code nommait ; l'exclusivité ne tient que là où la règle citée la porte.
  */
 describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activités/UI', () => {
-  it('MORAL — `recommendedPay` : la paie régulière (CTA du Conseil de bord)', () => {
-    const facteurs = collectionDuCatalogue('crewMoraleFactors', catalogueDuProcessus());
-    expect(facteurs.filter((f) => f.recommendedPay).map((f) => f.id)).toContain('paie-reguliere');
-    // …et le choix GRATUIT que la modale offrait toujours reste dérivable de son barème (`wageMul: 0`).
-    expect(facteurs.filter((f) => f.wageMul === 0).map((f) => f.id)).toContain('pas-de-paie');
+  it('MORAL — `paies` : une paie recommandée et une paie gratuite (CTA du Conseil de bord)', () => {
+    const { paies } = catalogueDuProcessus()['crew-morale.json'];
+    expect(paies.filter((p) => p.recommandee).length).toBeGreaterThan(0);
+    expect(paies.filter((p) => p.mul === 0).length).toBeGreaterThan(0);
   });
 
   it('TESTS D’ÉQUIPAGE — `moraleOnNegativeDR` : exactement Rude épreuve (MDG 14 l.110)', () => {

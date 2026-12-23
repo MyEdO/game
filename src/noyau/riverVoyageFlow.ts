@@ -20,7 +20,7 @@
  * propre à la descente (`fleuveExposition`) ; tables hydriques : `engine/waterExposure.ts`.
  */
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { positionDuGroupe } from './compagnies';
+import { navireAmarreAilleurs } from './compagnies';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import type { PlayerText } from '../i18n/playerText';
@@ -215,8 +215,7 @@ export function coqueDeDescente(
   const fiche = entreeDe('vehicles', mode, cat);
   if (!fiche?.ship || !fiche.hull) return null;
   const { vessel } = s;
-  const amarreAilleurs = vessel?.escale !== undefined && vessel.escale !== positionDuGroupe(s)?.lieu && estBateauFluvial(vessel, cat);
-  const coque = riverHull(amarreAilleurs ? null : vessel, fiche, cat);
+  const coque = riverHull(vessel && navireAmarreAilleurs(s) && estBateauFluvial(vessel, cat) ? null : vessel, fiche, cat);
   return coque && hasBatelier(s.party, riverNavSkill(coque, cat), cat) ? coque : null;
 }
 

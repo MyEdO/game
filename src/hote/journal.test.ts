@@ -1089,7 +1089,7 @@ describe('le journal rédige un score du navire, l’effectif de son équipage e
   const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
   const PAS_DE_PAIE = { id: 'pas-de-paie', nom: 'Pas de paie' };
   it.each<[string, FaitApplique, string, string]>([
-    ['Moral, facteur et bande', faitDeJauge(coque(), 'moral', -12, 63, { facteur: PAS_DE_PAIE, bande: { id: 'satisfait', nom: 'Satisfait' } }), 'La Sirène : Moral −12 (63) (Pas de paie) — « Satisfait ».', 'echec'],
+    ['Moral, facteur et bande', faitDeJauge(coque(), { id: 'moral-d-equipage', nom: 'Moral d’équipage' }, -12, 63, { facteur: PAS_DE_PAIE, bande: { id: 'satisfait', nom: 'Satisfait' } }), 'La Sirène : Moral d’équipage −12 (63) (Pas de paie) — « Satisfait ».', 'echec'],
     ['Humeur de Manann en hausse', faitDeJauge(coque(), { id: 'humeur-de-manann', nom: 'Humeur de Manann' }, 4, 14), 'La Sirène : Humeur de Manann +4 (14).', 'reussite'],
     ['Salissures en hausse, une perte', faitDeJauge(coque(), 'salissures', 1, 2), 'La Sirène : Salissures +1 (niveau 2).', 'echec'],
     ['sabotage qui cesse', faitDeJauge(coque(), 'sabotage', 2, 0), 'La Sirène : sabotage des Tests d’équipage +2 DR (0).', 'reussite'],

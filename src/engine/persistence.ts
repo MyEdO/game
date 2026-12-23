@@ -132,7 +132,7 @@ export const REPORT_DE_COMBATTANT = {
   summon: rencontre('invocation liée à la rencontre (`summonFlow`)'),
   shotsThisTurn: rencontre(TOUR),
   modeDeTouche: rencontre(REGLE), // LDB 62 l.272-274 ; CRB 021 l.63
-  auraMods: rencontre(REGLE), // LDB 85 l.262
+  passifsProjetes: rencontre(REGLE), // LDB 85 l.262
   xp: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,
   progression: PERSISTE, casesDeCarriere: PERSISTE,
   pos: rencontre(POSITION), initiative: rencontre('Initiative de la rencontre'),

@@ -1,10 +1,11 @@
-import { nommerChamps, metaDesChamps } from '../grammaire/meta';
-/** MDG 14. */
+/** Ce que le bord fait à la jauge du Moral d'équipage. MDG 14 l.133-179 */
 import { z } from 'zod';
+import { entreeDe } from '../catalogue/catalogue';
 import { document } from '../grammaire/document';
-import { ecartsDeCouverture, effetSigneSchema, plageOuverteSchema, sourceRefSchema } from '../grammaire/valeurs';
-import { listeCle } from '../grammaire/collection-cle';
-import { ref } from '../grammaire/ref';
+import { listeSansCle } from '../grammaire/liste-sans-cle';
+import { refuserLeFacteurInconnu } from '../grammaire/jauge';
+import { circonstanceSchema, paieSchema } from '../grammaire/moralDuBord';
+import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 
 export const file = 'crew-morale.json';
 export const famille = 'config';
@@ -13,85 +14,30 @@ const doc = document(
   'crew-morale',
   famille,
   {
-  base: z.number(),
-  factors: listeCle(
-    nommerChamps(z.strictObject({
-      id: z.string(),
-      label: z.string(),
-      effect: effetSigneSchema,
-      /** MDG 14. */
-      wageMul: z.number().optional(),
-      /** MDG 14. */
-      recommendedPay: z.boolean().optional(),
-      /** MDG 14 l.156, l.166 */
-      vivreSeul: ref('trapping').optional(),
-      /** MDG 14 l.172 */
-      maladieFaitRage: z.boolean().optional(),
-      source: sourceRefSchema,
-    }), {
-      id: { label: 'identifiant' },
-      label: { label: 'libellé' },
-      effect: { label: 'effet' },
-      wageMul: { label: 'multiplicateur de paie' },
-      recommendedPay: { label: 'paie recommandée' },
-      vivreSeul: { label: 'seul vivre mangé', texte: { regime: 'technique' } },
-      maladieFaitRage: { label: 'une maladie fait rage à bord' },
-      source: { label: 'source' },
+    jauge: ref('jauge'),
+    paies: listeSansCle(z.array(paieSchema)),
+    circonstances: listeSansCle(z.array(circonstanceSchema)),
+  },
+  {
+    jauge: { label: 'Jauge du Moral', hint: 'La jauge de navire à recalcul périodique que ces paies et ces constats déplacent' },
+    paies: { label: 'Paies', hint: 'Les choix de paie du Conseil de bord : leur facteur, et ce qu’ils coûtent en multiple de la solde régulière' },
+    circonstances: { label: 'Constats du bord', hint: 'Ce que le jeu constate à bord, et le facteur que chaque constat note' },
+  },
+  {
+    codex: { keys: ['crewMorale'] },
+    edit: { object: 'unique' },
+  },
+  {
+    affinerEntree: (entree) => affinerAvecCatalogues(entree, (lire) => {
+      const cat = lire.catalogueLu('jauge');
+      return (v, ctx) => {
+        const { jauge, paies, circonstances } = v as { jauge: { id: string }; paies: { facteur: { id: string } }[]; circonstances: { facteur: { id: string } }[] };
+        const portee = entreeDe('jauges', jauge.id, cat());
+        if (portee && (portee.porteur !== 'navire' || !portee.cadence)) ctx.addIssue({ code: 'custom', path: ['jauge', 'id'], message: `« ${portee.label} » n’est pas une jauge de navire à recalcul périodique.` });
+        paies.forEach((p, i) => refuserLeFacteurInconnu(jauge.id, p.facteur.id, cat(), ctx, ['paies', i, 'facteur', 'id']));
+        circonstances.forEach((c, i) => refuserLeFacteurInconnu(jauge.id, c.facteur.id, cat(), ctx, ['circonstances', i, 'facteur', 'id']));
+      };
     }),
-    'id',
-  ),
-  bands: listeCle(
-    nommerChamps(z.strictObject({
-      ...plageOuverteSchema.shape,
-      id: z.string(),
-      label: z.string(),
-      captainCmdDR: z.number(),
-      crewTestDR: z.number(),
-
-      desertionRoll: z.number().optional(),
-      desc: z.string(),
-      source: sourceRefSchema,
-    }), {
-      ...metaDesChamps(plageOuverteSchema, { exigees: true }),
-      id: { label: 'identifiant' },
-      label: { label: 'libellé' },
-      captainCmdDR: { label: 'DR de commandement du capitaine' },
-      crewTestDR: { label: 'DR du Test d’équipage' },
-      desertionRoll: { label: 'jet de désertion' },
-      desc: { label: 'texte' },
-      source: { label: 'source' },
-    }),
-    'id',
-  ),
-  },
-  {
-    base: { label: 'Score de départ', hint: "Score de Moral de départ d'un équipage" },
-    factors: {
-      label: 'Facteurs de Moral',
-      hint: 'Modificateurs de Moral en dés signés (ex. +2d10), dont les choix de paie du Conseil de bord',
-    },
-    bands: {
-      label: 'Effets du Moral',
-      hint: "Bandes de score vers plus/moins DR de Commandement/Tests d'équipage, seuil de désertion",
-    },
-  },
-  {
-    edit: { niche: { categories: { crewMoraleFactors: 'factors', crewMoraleBands: 'bands' } } },
-  },
-  {
-    // MDG 14 l.188, l.199 ; patron `structure-criticals.ts`.
-    affinerDataset: (dataset) =>
-      dataset.superRefine((v, ctx) => {
-        const bandes = (v as { bands?: { id?: string; min?: number | null; max?: number | null }[] }).bands ?? [];
-        const ecarts = ecartsDeCouverture(bandes, 'ouverte', 'ouverte', (b) => `la bande « ${b.id} »`);
-        if (ecarts.length) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['bands'],
-            message: `crew-morale.json : les bandes ne couvrent pas le score de Moral d'un seul tenant — ${ecarts.join(' ; ')}.`,
-          });
-        }
-      }),
   },
 );
 

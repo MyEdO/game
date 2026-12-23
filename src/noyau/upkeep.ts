@@ -880,7 +880,7 @@ export function runDailyUpkeep(
     }
   }
   // Navire de campagne (MDG 14) : PAIE hebdomadaire de l'équipage salarié puis recalcul du Moral, pour
-  // CHAQUE semaine franchie depuis `lastMoraleWeek` (`tickCampaignVesselWeek`). #216, #1652.
+  // CHAQUE semaine franchie depuis le dernier recalcul (`tickCampaignVesselWeek`). #216, #1652.
   // Persiste faim/eau/maladies/convalescence du groupe, de la réserve, des détenus et des PNJ gardés AVANT le débit des gages.
   const aubeTraitee = Math.max(derniereAube, jourDeLaDerniereAube);
   const servicesParMembre = new Map(servicesDeLaReserve.map(({ membre, services }) => [membre.heros.id, services] as const));

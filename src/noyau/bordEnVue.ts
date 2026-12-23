@@ -3,6 +3,7 @@ import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
+import { scoreDuMoral } from '../engine/crewMorale';
 import { vesselNavalTraits } from '../engine/navalTraits';
 import { rationsDeCale } from '../engine/provisions';
 import { shipStationOuverte } from '../engine/shipCritical';
@@ -27,7 +28,7 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
   const activites = semaine ? seaActivitiesCatalog(s.pendingSeaActivities?.escale, cat) : [];
   return {
     nom: nomDuNavire(v, cat), marins: shipboardSouls(s).crew,
-    coque: blessuresDeCoqueARestaurer(v, cat), moral: v.morale.score, eau: v.waterLitres,
+    coque: blessuresDeCoqueARestaurer(v, cat), moral: scoreDuMoral(v.jauges, cat), eau: v.waterLitres,
     vivres: v.provisions == null ? null : rationsDeCale(v.provisions),
     roles, stations, repos: reposAsPoste(),
     heros: s.party.filter((h) => !h.dead && !h.outOfRencontre).map((h) => {

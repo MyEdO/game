@@ -64,8 +64,9 @@ import {
   crewTestContributors,
   equipageImplique,
   shipMoraleScore,
-  applyShipMoraleDelta,
-  shipSaboteurDR,
+  varierLaJaugeDuNavire,
+  drPlatsDEquipage,
+  seuilDeDesertion,
   applyVesselCrewLoss,
   resolveShoreLeaveDesertion,
   shipboardSouls,
@@ -164,12 +165,12 @@ import {
 import {
   navalMoveMod,
   navalTraitsDe,
-  navalTestTypeDR,
   navalNavTestModLines,
   shipHasNavalTrait,
   hullNavalTraits,
   vesselNavalTraits,
 } from '../engine/navalTraits';
+import { etatDeLaJauge, facteurDeLaJauge, noterLeFacteur, oublierLesFacteurs } from '../engine/jauges';
 import { navigationFluviale } from '../engine/riverNavigation';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
@@ -178,9 +179,8 @@ import { traverseeCommandee, DEFAULT_VOYAGE_ORDERS, type VoyageOrders, type Voya
 import {
   crewRoleValue,
   crewTestModParts,
-  facteurDuVivreSeul,
-  facteursDeVivreSeul,
-  moraleBand,
+  facteursDuConstat,
+  jaugeDuMoral,
   crewTalentDR,
   UNDERCREW_DR,
   capToSuccesMinime,
@@ -236,7 +236,7 @@ import {
 import type { PendingCascade, CascadeStep, CascadeStepMeta, CascadeTableResult } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import type { CampaignVessel, Jeu } from './etat';
+import type { CampaignVessel, EtatDeJeu, Jeu } from './etat';
 import { refuserGeste } from './refusVisible';
 import { refusAQuai, refusDeGesteAQuai } from './portFlow';
 import {
@@ -314,6 +314,8 @@ export interface SeaBoarding {
   /** Effectif TOTAL du navire hostile, chef compris (MDG 15 l.150, l.171). */
   nombre: number;
   label: string;
+  /** Ce que joue le tribut livré (`navireHostile.tributLivre`). MDG 14 l.170 */
+  tributLivre?: Extract<GameOp, { op: 'navireHostile' }>['tributLivre'];
 }
 
 /** Crise NAVALE en cours (un Test d'équipage par manche jusqu'à l'issue). */
@@ -462,13 +464,10 @@ export function touchParty(get: Get, set: Set): void {
   set({ party: [...get().party] });
 }
 
-/** Facteur de Moral de disette. MDG 14 l.171 */
-const FOOD_SHORTAGE_FACTOR = 'nourriture-insuffisante';
-
 /**
  * VIVRES de l'équipage PNJ sur `days` jour(s) depuis l'heure de jeu, sur `vessel.provisions` (`mangerLaCale`), leurs
- * faits dits sur la coque. Le facteur de nourriture du dernier jour (`nourriture-insuffisante`, ou le `vivreSeul` de
- * crew-morale.json) va aux facteurs `ponctuels` du prochain recalcul, à la place de celui d'un jour précédent ; le repas
+ * faits dits sur la coque. Le facteur de Moral du dernier jour (constats `disette` et `vivreSeul` de
+ * `crew-morale.json`) se note au prochain recalcul, à la place de celui d'un jour précédent ; le repas
  * de chaque jour écrit le régime de bord de l'équipage collectif (`noterLeRepas`). `provisions` absent : aucune
  * consommation. MDG 14 l.143, l.156, l.166, l.171, l.230-232, l.238, l.263 ; #245 ; #1652 ; #4058 ; #4243
  */
@@ -480,12 +479,11 @@ function consumeCrewProvisions(get: Get, set: Set, days: number): EntreeDuJourna
   if (vessel.provisions == null || need <= 0) return [];
   const { lots: provisions, manque, repas } = mangerLaCale(vessel.provisions, crew, days, now, catalogue);
   const vivre = repas[repas.length - 1];
-  const seul = vivre ? facteurDuVivreSeul(vivre, catalogue)?.id : undefined;
-  const actif = manque > 0 ? FOOD_SHORTAGE_FACTOR : seul ?? null;
-  const deNourriture = [FOOD_SHORTAGE_FACTOR, ...facteursDeVivreSeul(catalogue)];
-  const { ponctuels: joues = [], ...morale } = vessel.morale;
-  const ponctuels = [...joues.filter((f) => !deNourriture.includes(f)), ...(actif ? [actif] : [])];
-  set({ vessel: { ...vessel, provisions, morale: { ...morale, ...(ponctuels.length ? { ponctuels } : {}) } } });
+  const constat = facteursDuConstat((fait) => (manque > 0 ? fait === 'disette' : typeof fait === 'object' && fait.vivreSeul.id === vivre), catalogue);
+  const deNourriture = facteursDuConstat((fait) => fait === 'disette' || typeof fait === 'object', catalogue);
+  const jauge = jaugeDuMoral(catalogue);
+  const moral = constat.reduce((e, id) => noterLeFacteur(e, jauge, facteurDeLaJauge(jauge, id)), oublierLesFacteurs(etatDeLaJauge(vessel.jauges, jauge), deNourriture));
+  set({ vessel: { ...vessel, provisions, jauges: { ...vessel.jauges, [jauge.id]: moral } } });
   const equipage = porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER);
   if (equipage) {
     for (const r of repas) noterLeRepas(equipage.porteur, r, catalogue);
@@ -547,7 +545,7 @@ export function fixerLesCritiquesDuNavire(get: Get, set: Set, vessel: CampaignVe
 }
 
 /** Le navire de campagne, ses données de type et sa COQUE de trajet (Blessures PERSISTÉES, #30). */
-export function voyageShip(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): { vessel: CampaignVessel; hull: Combatant } | null {
+export function voyageShip(get: Get<EtatDeJeu & Partial<CatalogueDeLaPartie>>): { vessel: CampaignVessel; hull: Combatant } | null {
   const s = get();
   const vessel = s.vessel;
   if (!vessel) return null;
@@ -727,7 +725,7 @@ function effectiveSeaM(get: Get): { m: number | null; sail: boolean; mode: Propu
 
 /** Étape À PARTICIPANTS (batch, seam de jet #275 Décision 4 cran 1/2) d'un Test d'équipage de VOYAGE
  *  (MDG 14 l.39) — construit les contributeurs
- *  (`crewTestContributors`) et pose Moral/sabotage/traits navals en `meta` (agrégés à la validation par
+ *  (`crewTestContributors`) et pose les DR plats du navire (`drPlatsDEquipage`) en `meta` (agrégés à la validation par
  *  `cascade.aggregateBatchStep`, MÊME formule que `maneuverCrewTotal`). `null` = aucun PJ n'a de rôle
  *  utile (aucun jet à jouer ce Test-là, l'appelant applique son chemin sans-jet). `kind` = la clé du
  *  table `appliers` (#275 Ronde 2 cran 2/3) — les 10 Tests canoniques partagent leur
@@ -789,18 +787,15 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
           : { valeur: rv?.value ?? 0, valeurEtrangere: true, difficulty, pont }, catalogue),
     };
   });
-  const saboteur = shipSaboteurDR(ship); // MDG 14 l.45-47 : −1..−5 DR plats, aussi en voyage (#214)
-  // #221 : Traits/Améliorations navals ciblant CE type de Test d'équipage (op `skillDRBonus` à `testType`,
-  // ex. Proue-idole de Stromfels → Poursuite) — agnostique de la compétence tenue par le représentant.
-  const traitDR = navalTestTypeDR(hullNavalTraits(ship, catalogue), testTypeId, catalogue);
+  const drPlats = drPlatsDEquipage(get, ship, testTypeId);
   // Modificateurs d'événement posés sur le navire (op `navireMod`) : MDG 15 l.184-185
   const navDirDR = testType?.steering ? sommeDesModificateurs(get().vessel?.modificateurs, get().gameTime, 'manDR') : 0;
   // MDG 14 l.55
   const undercrew = shipUndercrew(get, ship, party);
-  // Le naval verse ses paramètres de formule DÉJÀ chiffrés en `meta` NEUTRE (bande de Moral + sabotage +
-  // traits + Manque de bras, et son plafond) et l'ID de son prédicat de succès (`crew-test` →
+  // Le naval verse ses paramètres de formule DÉJÀ chiffrés en `meta` NEUTRE (DR plats du navire
+  // + Manque de bras, et son plafond) et l'ID de son prédicat de succès (`crew-test` →
   // `crewTestSuccess`, MDG 14 l.13) : l'agrégat générique ne connaît aucun seuil naval.
-  const flatDR = moraleBand(shipMoraleScore(get, ship), catalogue).crewTestDR + saboteur + traitDR + navDirDR + undercrew.dr;
+  const flatDR = drPlats + navDirDR + undercrew.dr;
   const modsDR = [...(opts.surLeDR ?? []), ...(opts.distanceVueM === undefined ? [] : visibilityTestDRMods(plan.sea?.weather.visibilite, opts.distanceVueM, catalogue))];
   // La POSSESSION de la bande est posée par le socle (`bandStep`) : N contributeurs ⇒ `groupOwner`, un
   // seul ⇒ son porteur. Déclarée nulle part ici — c'est ce qui laissait la fenêtre à l'hôte seul (#1268).
@@ -1446,7 +1441,7 @@ function moralDuTestDEquipage(get: Get, set: Set, step: CascadeStep): void {
   const ship = get().travelPlan?.vehicle;
   const type = typeof step.meta?.crewTestType === 'string' ? entreeDe('crewTestTypes', step.meta.crewTestType, get().catalogue) : undefined;
   if (!ship || !step.result || !type?.moraleOnNegativeDR) return;
-  const j = applyShipMoraleDelta(get, set, ship, rudeEpreuveMoraleDelta(step.result.sl));
+  const j = varierLaJaugeDuNavire(get, set, ship, jaugeDuMoral(get().catalogue), rudeEpreuveMoraleDelta(step.result.sl));
   if (j.length) noteSeaLine(get, set, j);
 }
 
@@ -2533,7 +2528,7 @@ export function navireHostileEnVue(get: Get, set: Set, coque: Combatant, o: Extr
   const ames = shipboardSouls(get()).total;
   const vulnerable = o.equipage.nombre * 100 >= ames * regle('cible-vulnerable-pct', get().catalogue) || (o.grandsCanons ?? 0) > (coque.postes?.length ?? 0);
   if (!vulnerable) return [entreeDeSansObjet(dataLabel(label), { op: 'navireHostile' })];
-  openPirateHail(get, set, { shipRef: o.navire.id, crewRef: o.equipage.id, ...(o.chef ? { chefRef: o.chef.id } : {}), nombre: o.equipage.nombre, label }, o.exigence === 'fouille');
+  openPirateHail(get, set, { shipRef: o.navire.id, crewRef: o.equipage.id, ...(o.chef ? { chefRef: o.chef.id } : {}), nombre: o.equipage.nombre, label, ...(o.tributLivre ? { tributLivre: o.tributLivre } : {}) }, o.exigence === 'fouille');
   return [];
 }
 
@@ -3209,10 +3204,10 @@ function trancherLaRelache(get: Get, set: Set, allow: boolean): void {
   set({ pendingShoreLeave: null });
   log(get, set, [entreeDeGeste(null, { verbe: 'accorderLaRelache', accordee: allow })]);
   // Désertion à la relâche ACCORDÉE (MDG 14 l.192-202) : dé de MONDE par `openWorldTest`, cible = le
-  // seuil de la bande de Moral. Il ne décide pas des départs : l'applier `merDesertion` les tire, un
+  // seuil du palier de Moral. Il ne décide pas des départs : l'applier `merDesertion` les tire, un
   // d100 par marin (#1508). Son verdict ne dit donc que la comparaison du dé au seuil.
   const vessel = get().vessel;
-  const threshold = allow && vessel ? moraleBand(vessel.morale.score, get().catalogue).desertionRoll : 0;
+  const threshold = allow && vessel ? seuilDeDesertion(vessel, get().catalogue) : 0;
   if (threshold) {
     const resolue = openWorldTest(get, set, {
       actionLabel: t('sv.desertion'),
@@ -3769,9 +3764,8 @@ export const TABLES = {
       // La reprise du jour à la fermeture de cette séquence : la pile (`reprendreLaPile`).
       return { applique: j };
     },
-    /** TRIBUT à Stromfels (A5.3 #327) : livrer un marin (`applyVesselCrewLoss`), et, sous la règle
-     *  `mer-moral-deplaisir-de-manann-au-tribut`, le facteur `deplaisir-de-manann` noté ponctuel pour le prochain recalcul ;
-     *  refuser = abordage immédiat. MDG 14 l.143, l.170 */
+    /** TRIBUT à Stromfels (A5.3 #327) : livrer un marin (`applyVesselCrewLoss`), puis ce que joue le tribut livré
+     *  (`SeaBoarding.tributLivre`) ; refuser = abordage immédiat. MDG 14 l.143, l.170 */
     'merPiratesTribut': (get, set, step) => {
       const j: EntreeDuJournal[] = [];
       if (step.chosen === 'refuser') {
@@ -3779,12 +3773,8 @@ export const TABLES = {
         startChaseBoarding(get, set);
       } else {
         j.push(...applyVesselCrewLoss(get, set, 1, (postes) => indiceDeMembreDuBord(battleRng(), postes), 'tribut').applique);
-        const vessel = get().vessel;
-        const ponctuels = vessel?.morale.ponctuels ?? [];
-        const deplaisir = 'deplaisir-de-manann';
-        if (vessel && regle('mer-moral-deplaisir-de-manann-au-tribut', get().catalogue) && !ponctuels.includes(deplaisir)) {
-          set({ vessel: { ...vessel, morale: { ...vessel.morale, ponctuels: [...ponctuels, deplaisir] } } });
-        }
+        const tribut = get().travelPlan?.sea?.boarding;
+        if (tribut?.tributLivre) jouerFlowEntier(runFlow(get, set, tribut.tributLivre, tribut.label));
       }
       return { applique: j };
     },

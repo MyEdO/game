@@ -17,6 +17,7 @@ import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 /**
  * Branchement combat ↔ naval : `applyCriticalToTarget` route une COQUE (`bodyShape:'vehicule'`) vers les
@@ -68,7 +69,7 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
     const autre = ship();
     const vessel = {
       uid: 'cogue-de-campagne', vehicleId: 'cogue', criticals: ['Ancienne note'],
-      morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+      jauges: moralDeTest(),
     };
     expect(lierLaCoqueDeCampagne(s, vessel)).toBe(true);
     expect(lierLaCoqueDeCampagne(autre, { ...vessel, uid: 'autre-cogue' })).toBe(true);
@@ -139,7 +140,7 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
       const p = get().pendingShipManeuver!;
       const voile = jete(p.participants.find((r) => r.id === timonier.id)?.result);
       const commandement = jete(p.participants.find((r) => r.id === capitaine.id)?.result);
-      const total = maneuverCrewTotal(p.participants, p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR);
+      const total = maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR);
       get().jetValider('manoeuvreDuNavire');
       expect(get().pendingShipManeuver).toBeNull();
       expect(get().battle!.acted).toBe(true);

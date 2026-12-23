@@ -15,6 +15,7 @@ import { applyEffects } from './combatEffects';
 import { champsOfferts, choixDuNoeud, unionDuNoeud } from './codex/editFields';
 import { avecLaValeur } from './edition/formulaire';
 import { variantesAChoisir } from './valeursNeuves';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const source = { book: 'mer-des-griffes', page: 130 };
 const RENOM = idDeFixture('jauge', 'renom-du-banc');
@@ -27,7 +28,7 @@ poserLeDataset('jauges', (livrees) => [{
 let banc: Banc;
 beforeEach(() => {
   banc = ouvrirLeBanc();
-  banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', label: 'La Sirène', morale: { score: 75, lastMoraleWeek: 0, factors: [] } }, journal: [] });
+  banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', label: 'La Sirène', jauges: moralDeTest() }, journal: [] });
 });
 
 it('se déplace par l’op, depuis sa base, d’une variation puis d’un facteur', () => {
@@ -36,7 +37,7 @@ it('se déplace par l’op, depuis sa base, d’une variation puis d’un facteu
     { op: 'jauge', jauge: { id: RENOM }, facteur: { id: 'exploit' } },
     { op: 'jauge', jauge: { id: RENOM }, facteur: { id: 'exploit' } },
   ] }]);
-  expect(banc.getState().vessel!.jauges).toEqual({ [RENOM]: { score: 14 } });
+  expect(banc.getState().vessel!.jauges[RENOM]).toEqual({ score: 14 });
   expect(faitsDe(banc.getState().journal).map((f) => f.genre === 'jauge' && [f.jauge, f.valeur, f.total, f.facteur?.id])).toEqual([
     [{ id: RENOM, nom: 'Renom du banc' }, -4, 6, undefined], [{ id: RENOM, nom: 'Renom du banc' }, 4, 10, 'exploit'], [{ id: RENOM, nom: 'Renom du banc' }, 4, 14, 'exploit'],
   ]);

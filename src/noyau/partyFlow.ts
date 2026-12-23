@@ -1628,14 +1628,14 @@ export function mettreEnReserve(get: Get, set: Set, heroId: string): void {
 }
 
 /** Le patch qui passe les héros engagés `ids` à la réserve de la compagnie du groupe, sans logement, leurs rangs
- *  (`net.rangs`) libérés. MyEdO/game#5251 ; MyEdO/game#5474 */
+ *  (`net.rangs`) libérés, leurs passifs projetés retirés. MyEdO/game#5251 ; MyEdO/game#5474 */
 export function patchDeLaMiseEnReserve(s: Jeu, ids: readonly string[]): Pick<Jeu, 'party' | 'compagnies' | 'net'> {
   const sortants = s.party.filter((h) => ids.includes(h.id));
   const rangs = rangsDuGroupe(s);
   for (const id of ids) delete rangs[id];
   return {
     party: s.party.filter((h) => !ids.includes(h.id)),
-    compagnies: avecLaReserve(s.compagnies, s.compagnieDuGroupe, (r) => [...r, ...sortants.map((heros) => ({ heros, lieu: null }))]),
+    compagnies: avecLaReserve(s.compagnies, s.compagnieDuGroupe, (r) => [...r, ...sortants.map(({ passifsProjetes: _p, ...heros }) => ({ heros, lieu: null }))]),
     net: { ...s.net, rangs },
   };
 }

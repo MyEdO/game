@@ -24,6 +24,7 @@ import { fireTriggers } from './triggeredEffects';
 import { stacks, COND } from '../engine/conditions';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { withBourseMoney } from '../engine/bourse';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer } from '../data/schemas/catalogue/catalogue';
 
@@ -384,7 +385,7 @@ describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
   it('une bête embarquée suit son hôte : remisé, il la sépare ; repris, elle recommence', () => {
     const { banc, h, bete, passer } = unChatDoue(DOMPTE);
     const barque: Possession = {
-      uid: 'pos-barque', nature: 'navire', vehicleId: 'barque-fluviale', naval: { morale: { score: 0, lastMoraleWeek: 0, factors: [] } }, ownerId: h.id, items: [], location: { kind: 'avec-son-proprietaire' },
+      uid: 'pos-barque', nature: 'navire', vehicleId: 'barque-fluviale', jauges: moralDeTest({ score: 0 }), ownerId: h.id, items: [], location: { kind: 'avec-son-proprietaire' },
     };
     banc.setState((s) => ({ possessions: [...s.possessions, barque] }));
     banc.actions.embarquer('pos-chat', barque.uid);

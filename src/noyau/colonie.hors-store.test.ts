@@ -60,6 +60,7 @@ import type { MapPlace, PlaceService } from './worldMap';
 import { fixtureText } from '../i18n/fixtureText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refusDeBatir } from './developpement';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const source = { book: 'lustria', page: 212 };
 const BOIS = 'bois-de-fixture';
@@ -454,7 +455,7 @@ describe('le commerce extérieur, qu’ouvre un port en fonction (Lustria 86 l.7
 describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 15 l.127)', () => {
   const vacant = () => monter({ services: [...etablissements(FERME, 1), ...etablissements(CONSOMMATRICE, 1), ...etablissements(PORT, 1)] });
   const enFonction = () => monter({ services: [...etablissements(FERME, 1), ...etablissements(PORT, 1)] });
-  const navire = (banc: Banc) => banc.setState({ vessel: { uid: 'navire-1', vehicleId: COQUE, escale: AILLEURS, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } });
+  const navire = (banc: Banc) => banc.setState({ vessel: { uid: 'navire-1', vehicleId: COQUE, escale: AILLEURS, jauges: moralDeTest(), cargo: [] } });
   const ici = (banc: Banc) => banc.getState().worldMap!.places[0];
   const evenementDePort = (banc: Banc) => banc.getState().journal.some((e) => e.sorte === 'donnee' && e.cible.category === 'seaPortEvents');
   const aLArrivee = (banc: Banc) => {
@@ -502,7 +503,7 @@ describe('les exports du port de colonie (Lustria 86 l.40)', () => {
    *  chargée de `cale` points (aucune : `null`), à l'interlude ou non. */
   function colonie({ fermes = 1, bois = 0, cale = 0 as number | null, interlude = true } = {}): Banc {
     const banc = monter({ services: [...etablissements(FERME, fermes), ...etablissements(PORT, 1)], bois });
-    if (cale !== null) banc.setState({ vessel: { uid: 'navire-1', vehicleId: COQUE, escale: ICI, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: cale ? [{ uid: 'cale-de-fixture', cargoId: BOIS, enc: cale, basePriceGold: 0 }] : [] } });
+    if (cale !== null) banc.setState({ vessel: { uid: 'navire-1', vehicleId: COQUE, escale: ICI, jauges: moralDeTest(), cargo: cale ? [{ uid: 'cale-de-fixture', cargoId: BOIS, enc: cale, basePriceGold: 0 }] : [] } });
     return interlude ? aLInterlude(banc) : banc;
   }
   const fretRefuse = { motif: 'fretInsuffisant', cargo: { id: BOIS_DE_FIXTURE }, n: 10, stock: 0 };
@@ -536,7 +537,7 @@ describe('les achats d’interlude d’une colonie (Lustria 86 l.34-40)', () => 
    *  son interlude ouvert. */
   function colonie(cale: number): Banc {
     const banc = monter({ services: [...etablissements(FERME, 1), ...etablissements(PORT, 1)], bois: 30 });
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: COQUE, escale: ICI, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [{ uid: 'cale-de-fixture', cargoId: BOIS, enc: cale, basePriceGold: 0 }] } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: COQUE, escale: ICI, jauges: moralDeTest(), cargo: [{ uid: 'cale-de-fixture', cargoId: BOIS, enc: cale, basePriceGold: 0 }] } });
     return aLInterlude(banc);
   }
 
@@ -572,7 +573,7 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
    *  ouvert ; le colon hors d'action quand `inconscient`. */
   function colonie({ fermes = 1, inconscient = false } = {}): Banc {
     const banc = monter({ services: [...etablissements(FERME, fermes), ...etablissements(PORT, 1)], bois: 30 });
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: COQUE, escale: ICI, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: COQUE, escale: ICI, jauges: moralDeTest(), cargo: [] } });
     aLInterlude(banc);
     if (inconscient) banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, conditions: [{ id: 'inconscient', value: 1 }] as never })) }));
     return banc;
