@@ -128,6 +128,16 @@ it('à la halle, la contrebande se cherche par un geste du milieu, un Test de Ra
   expect(ouvrir('port').page().querySelector('[data-jeu*="chercherLaContrebande"]')).toBeNull();
 });
 
+it('l’offre du milieu porte la marque de la contrebande, dépliée ou repliée sous un lot en page', () => {
+  const { getState, setState, page } = ouvrir('halle');
+  const marques = (tenue?: TenueAuCommerce) => dits(page(tenue), '#scene-du-commerce .offre .etiquette');
+  expect(marques()).toEqual([]);
+  const { landMarket } = getState(), [licite] = landMarket!.offers;
+  setState({ landMarket: { ...landMarket!, offers: [licite, { ...licite, id: `taxee-courante:${licite.cargoId}`, statut: 'taxee-courante', nature: 'taxee-courante' }] } });
+  expect(marques()).toEqual(['Contrebande']);
+  expect(marques({ choisi: 'lot/lot-2' })).toEqual(['Contrebande']);
+});
+
 it('le port ouvre ses quatre services ; ce qui se prépare à quai se chiffre avant de se jouer', () => {
   const { page, zones } = ouvrir('port');
   const racine = page();

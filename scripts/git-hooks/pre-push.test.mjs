@@ -115,6 +115,33 @@ test('une branche `chantier/**` se pousse librement : la CI de la branche est le
   }
 })
 
+test('une fusion dont la résolution n’a pas de juge se pousse, et la note dit que `livraison:plage` la refusera (#5041)', async () => {
+  const racine = depot()
+  const g = git(racine)
+  const commettre = (lignes, message) => {
+    writeFileSync(join(racine, 'src', 'a.ts'), lignes.map((l, i) => `export const v${i} = '${l}'\n`).join(''))
+    g(['add', 'src/a.ts'])
+    g(['commit', '-m', message])
+    return tete(racine)
+  }
+  const douze = (mot) => Array.from({ length: 12 }, () => mot)
+  try {
+    const socle = commettre(douze('socle'), 'chore: socle')
+    g(['update-ref', 'refs/remotes/origin/main', socle])
+    const un = commettre(douze('un'), 'chore: un côté')
+    g(['checkout', '-q', '--detach', socle])
+    commettre(douze('deux'), 'chore: l’autre côté')
+    const autre = tete(racine)
+    commettre(douze('trois'), 'chore: la résolution')
+    g(['reset', '-q', '--hard', String(g(['commit-tree', 'HEAD^{tree}', '-p', autre, '-p', un, '-m', 'merge: les deux côtés'])).trim()])
+    const { refus, notes } = await jugerPush({ cwd: racine, stdin: pousse(racine, { refDistante: 'refs/heads/chantier/x', base: socle }) })
+    assert.deepEqual(refus, [])
+    assert.match(notes.join('\n'), /livraison:plage, que la CI de cette branche joue : ⛔ .*sans juge/)
+  } finally {
+    jeter(racine)
+  }
+})
+
 test('une branche `feat/**` se pousse librement aussi', async () => {
   const racine = depot()
   try {

@@ -1,0 +1,13 @@
+{
+  "model": "decor--atre-a-broche.glb",
+  "model_sha256": "624d0b363ad987374fbfe032c855427192331ac602018604ccdeea401a801c3f",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

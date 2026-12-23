@@ -1,6 +1,7 @@
 """Données des tavernes et des auberges d'Ubersreik (#7260) : un GLB par décor `lustre-a-bougies`, `grande-tablee`,
 `vaisselier`, `table-de-cuisine`, `diable-de-debardeur`, `crochets-de-debardeur`, `tableau-des-equipes`,
-`casiers-a-lettres`, `guichet-de-poste`, `harnais-au-mur` et `table-de-jeu` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`),
+`casiers-a-lettres`, `guichet-de-poste`, `harnais-au-mur`, `table-de-jeu`, `alcove-a-banquettes`, `table-de-des`,
+`oratoire-de-ranald`, `table-de-comptable`, `butin-recele`, `jambons-pendus` et `comptoir-de-soupe` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`),
 dans son repère (x à l'est, le front de la recette vers -y, z vers le haut). Proportions d'adaptation, chacune en
 fraction de la primitive qui la porte (son rang dans la recette).
 
@@ -22,6 +23,17 @@ fraction de la primitive qui la porte (son rang dans la recette).
 - `harnais-au-mur` : un râtelier, un collier d'attelage et ses attelles, une bride et son mors, une glène de traits.
 - `table-de-jeu` : un plateau rond et son tapis sur un fût à deux patins ; cinq mains de cartes, un cornet, deux dés, trois
   piles de pièces ; une chandelle dans une bouteille.
+- `alcove-a-banquettes` : deux cloisons de planches, deux banquettes à caisson, une table sur son fût ; une tringle et ses
+  deux rideaux tirés ; deux chopes, une chandelle.
+- `table-de-des` : un plateau à rebords, son tapis, quatre pieds ; un jet de dés, un cornet, quatre piles de pièces.
+- `oratoire-de-ranald` : un coffre à deux portes et son retable ; la croix du dieu, un chat assis sommairement sculpté, une
+  pile de dés, une écuelle, des pièces, une chandelle.
+- `table-de-comptable` : deux caissons à trois tiroirs, un voile ; un registre ouvert, un boulier, une balance à deux
+  plateaux, quatre piles de pièces, trois registres clos, une chandelle.
+- `butin-recele` : une caisse ouverte et son couvercle, sa paille ; une pendule, un broc et un plat d'étain, une toile
+  roulée, un ballot, une bourse, trois bouteilles.
+- `jambons-pendus` : une barre et cinq crochets ; trois jambons, un saucisson, une flèche de lard.
+- `comptoir-de-soupe` : un plateau sur deux tréteaux ; une marmite et sa louche, cinq bols, un panier et ses trois miches.
 
 Matières ajoutées à celles des recettes : `fer-noirci` pour les boutons des casiers et les attelles du collier, `cire` pour la craie du tableau, `cire-a-cacheter` pour le sceau des
 lettres, `braises` pour les flammes des bougies."""
@@ -32,6 +44,7 @@ FER = {"fer": ("metal", "fer-noirci")}
 GRES = {"gres": ("corps", "terre-cuite")}
 ETAIN = {"etain": ("metal2", "acier-battu")}
 JUTE = {"jute": ("vet1", "toile-de-jute"), "corde": ("accent", "corde")}
+CHANDELLE = {"laiton": ("metal2", "laiton-dore"), "cire": ("corps", "cire"), "flamme": ("accent", "braises")}
 MATERIAUX = {
     "lustre-a-bougies": {**FER, "cire": ("corps", "cire"), "flamme": ("accent", "braises")},
     "grande-tablee": {**BOIS, **FER, **GRES},
@@ -45,16 +58,27 @@ MATERIAUX = {
     "table-de-jeu": {**BOIS, "tapis": ("vet1", "velours"), "verre": ("vitre", "verre-bouteille-vert"), "cire": ("corps", "cire"),
                      "flamme": ("accent", "braises"), "papier": ("vet2", "papier"), "cuir": ("cuir", "cuir-tanne"), "os": ("corne", "os"),
                      "laiton": ("metal2", "laiton-dore")},
+    "alcove-a-banquettes": {**BOIS, **FER, "rideau": ("vet1", "toile-rouge"), **CHANDELLE},
+    "table-de-des": {**BOIS, "tapis": ("vet1", "velours"), "os": ("corne", "os"), "cuir": ("cuir", "cuir-tanne"), "laiton": ("metal2", "laiton-dore")},
+    "oratoire-de-ranald": {**BOIS, **CHANDELLE, "gres": ("vet1", "terre-cuite"), "os": ("corne", "os")},
+    "table-de-comptable": {**BOIS, **CHANDELLE, "papier": ("vet1", "papier"), "cuir": ("cuir", "cuir-tanne")},
+    "butin-recele": {**BOIS, "etain": ("metal2", "acier-battu"), "laiton": ("metal", "laiton-dore"), "paille": ("vegetal", "paille"),
+                     "toile": ("vet2", "toile-peinte"), "jute": ("vet1", "toile-de-jute"), "cuir": ("cuir", "cuir-tanne"),
+                     "verre": ("vitre", "verre-bouteille-vert"), "os": ("corne", "os")},
+    "jambons-pendus": {**BOIS, **FER, "jambon": ("corps", "peau-morte"), "saucisson": ("accent", "chapeau-rouge"), "corde": ("vet1", "corde")},
+    "comptoir-de-soupe": {**BOIS, **FER, "gres": ("vet2", "terre-cuite"), "potage": ("accent", "croute"), "osier": ("vet1", "osier"), "pain": ("corps", "croute")},
     "casiers-a-lettres": {**BOIS, **FER, "papier": ("vet1", "papier"), "sceau": ("accent", "cire-a-cacheter")},
 }
 
 BUDGET_TRIANGLES = {"lustre-a-bougies": 3600, "grande-tablee": 3600, "vaisselier": 6000, "table-de-cuisine": 4200,
                     "diable-de-debardeur": 3000, "crochets-de-debardeur": 3600, "tableau-des-equipes": 2200,
-                    "casiers-a-lettres": 6600, "guichet-de-poste": 4600, "harnais-au-mur": 4600, "table-de-jeu": 3600}
+                    "casiers-a-lettres": 6600, "guichet-de-poste": 4600, "harnais-au-mur": 4600, "table-de-jeu": 3600,
+                    "alcove-a-banquettes": 4600, "table-de-des": 2600, "oratoire-de-ranald": 4200, "table-de-comptable": 7800,
+                    "butin-recele": 5200, "jambons-pendus": 3000, "comptoir-de-soupe": 4200}
 
 ANGLE_LISSE = {"bois": 30, "fer": 40, "gres": 50, "etain": 40, "osier": 40, "chou": 60, "jute": 70, "corde": 60, "cire": 50,
                "emet": 50, "ardoise": 30, "craie": 30, "papier": 30, "sceau": 40,
-               "cuir": 50, "laiton": 40, "tapis": 40, "verre": 60, "os": 30}
+               "cuir": 50, "laiton": 40, "tapis": 40, "verre": 60, "os": 30, "rideau": 70, "paille": 50, "toile": 50, "jambon": 70, "saucisson": 60, "potage": 40, "pain": 70}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud."""
 
 RETRAIT = 0.0005
@@ -146,3 +170,48 @@ JEU = {"plateau": 0, "tapis": 1, "fut": 2, "patins": (3, 4), "bouteille": 5, "bo
        "feu": ((0.0, 0.0), (0.12, 0.6), (0.4, 0.9), (0.7, 0.5), (1.0, 0.0)),
        "cornet_profil": ((0.0, 0.0), (0.0, 0.8), (0.9, 1.0), (1.0, 1.0), (1.0, 0.86), (0.2, 0.7), (0.2, 0.0)),
        "carte": (0.032, 0.046, 0.0016), "cartes": 3, "eventail": 0.32, "de": 0.0095}
+
+# Alcôve : `planches` d'une cloison, ses `traverses` (parts de sa hauteur) ; `drape`, un rideau tiré, du bas en haut : hauteur,
+# largeur et décalage vers sa cloison (parts), creux des plis ; `plis`, leur nombre et leurs pas.
+ALCOVE = {"joues": (0, 1), "assises": (2, 3), "caissons": (4, 5), "table": 6, "fut": 7, "patin": 8, "tringle": 9, "rideaux": (10, 11), "chopes": (12, 13),
+          "chandelle": (14, 15, 16), "planches": 6, "traverses": (-0.36, 0.02, 0.4), "plis": (7, 5),
+          "drape": ((0.0, 0.86, 0.0, 0.3), (0.3, 0.74, -0.06, 0.4), (0.5, 0.66, -0.1, 0.4), (0.8, 0.9, 0.0, 0.3), (0.97, 0.98, 0.0, 0.24), (1.0, 0.96, 0.0, 0.24))}
+
+# Table de dés : `jets`, la place des dés (parts de leur primitive).
+DES = {"plateau": 0, "tapis": 1, "rebords": (2, 3, 4, 5), "pieds": (6, 7, 8, 9), "entretoise": 10, "des": 11, "cornet": 12, "piles": (13, 14, 15, 16),
+       "jets": ((-0.36, -0.2), (-0.1, 0.3), (0.12, -0.26), (0.36, 0.16), (0.3, -0.3))}
+
+# Oratoire de Ranald : `bras` et `bois`, demi-longueur (part de la diagonale) et demi-largeur (m) d'un bras de la croix ; `chat`,
+# les rangs de son corps, de son poitrail et de sa tête, `corps`, ses anneaux du sol au cou : hauteur, largeur, longueur (parts) ;
+# `pile`, la place des dés et leur étage.
+ORATOIRE = {"coffre": 0, "dessus": 1, "retable": 2, "croix": 3, "offrandes": 4, "chat": (5, 6, 7), "des": 8, "ecuelle": 9, "chandelle": (10, 11, 12),
+            "plinthe": 0.09, "bras": 0.47, "bois": 0.03, "pieces": 14,
+            "corps": ((0.0, 0.86, 0.94), (0.08, 0.96, 1.0), (0.3, 0.9, 0.94), (0.55, 0.68, 0.8), (0.78, 0.46, 0.62), (1.0, 0.34, 0.46)),
+            "pile": ((-0.26, 0.0, 0), (0.24, 0.05, 0), (-0.02, 0.0, 1))}
+
+# Table de comptable : `tiroirs` d'un caisson ; `lignes` d'une page ; `fils` du boulier ; `balance`, son pied, sa tige, son fléau et
+# ses plateaux ; `pile`, l'épaisseur (part) et le retrait (m) de chaque registre clos.
+COMPTABLE = {"plateau": 0, "caissons": (1, 2), "voile": 3, "livre": 4, "boulier": 5, "balance": (6, 7, 8, 9, 10), "piles": (11, 12, 13, 14),
+             "registres": 15, "chandelle": (16, 17, 18), "plinthe": 0.08, "tiroirs": 3, "lignes": 9, "fils": 5,
+             "pile": ((0.4, 0.0), (0.32, 0.012), (0.28, 0.026))}
+
+# Butin : `ais`, épaisseur d'une planche (m) ; `brins` (`geometrie.brins`) ; `cage`, profil de la pendule ; `bourse`, celui du sac.
+BUTIN = {"caisse": 0, "paille": 1, "couvercle": 2, "pendule": 3, "argenterie": 4, "toile": 5, "ballot": 6, "sac": 7, "bouteilles": (8, 9, 10), "ais": 0.026,
+         "brins": {"nombre": 46, "longueur": (0.16, 0.4), "largeur": 0.012, "epaisseur": 0.14, "pose": (0.5, 0.95)},
+         "cage": ((0.0, 1.0, 1.0, 0.1), (0.1, 1.0, 1.0, 0.1), (0.14, 0.8, 0.78, 0.1), (0.76, 0.8, 0.78, 0.1), (0.8, 0.96, 0.96, 0.1), (0.86, 0.96, 0.96, 0.1),
+                  (0.9, 0.5, 0.6, 0.2), (1.0, 0.22, 0.3, 0.2)),
+         "bourse": ((0.0, 0.8, 0.1), (0.3, 1.0, 0.14), (0.62, 0.7, 0.24), (0.74, 0.34, 0.3), (0.86, 0.42, 0.36), (1.0, 0.56, 0.36))}
+
+# Jambons : par rang, sa matière et son profil du bas à la tête ; un jambon et un saucisson : hauteur, largeur, décalage de leur
+# axe (parts) ; le lard : `geometrie.profilee` ; `liens`, les tours de corde : hauteur et rayon (parts).
+JAMBON = ((0.0, 0.22, 0.0), (0.05, 0.6, 0.0), (0.18, 0.9, 0.0), (0.36, 1.0, 0.0), (0.56, 0.8, 0.02), (0.72, 0.46, 0.06), (0.84, 0.26, 0.08), (0.94, 0.28, 0.06),
+          (1.0, 0.18, 0.05))
+SAUCISSON = ((0.0, 0.1, 0.0), (0.04, 0.46, 0.0), (0.12, 0.66, 0.0), (0.5, 0.72, 0.03), (0.86, 0.62, 0.0), (0.94, 0.36, 0.0), (1.0, 0.1, 0.0))
+LARD = ((0.0, 0.92, 1.0, 0.2), (0.04, 1.0, 1.0, 0.2), (0.6, 0.94, 1.0, 0.2), (0.96, 0.9, 1.0, 0.2), (1.0, 0.8, 0.9, 0.2))
+JAMBONS = {"barre": 0, "pendus": (1, 2, 3, 4, 5), "crochets": (6, 7, 8, 9, 10),
+           "formes": {1: ("jambon", JAMBON), 2: ("jambon", JAMBON), 3: ("jambon", JAMBON), 4: ("saucisson", SAUCISSON), 5: ("lard", LARD)},
+           "liens": {"jambon": ((0.82, 0.32), (0.86, 0.32)), "saucisson": ((0.14, 0.7), (0.36, 0.74), (0.58, 0.76), (0.8, 0.7))}}
+
+# Comptoir de la soupe : `miche`, profil d'un pain.
+SOUPE = {"plateau": 0, "pieds": (1, 2), "entretoise": 3, "marmite": 4, "soupe": 5, "louche": 6, "bols": (7, 8, 9, 10, 11), "panier": 12, "pains": (13, 14, 15),
+         "miche": ((0.0, 0.0), (0.0, 0.7), (0.2, 0.96), (0.45, 1.0), (0.75, 0.78), (0.94, 0.4), (1.0, 0.0))}

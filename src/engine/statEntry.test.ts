@@ -80,7 +80,7 @@ describe('traitsDuPorteur / resoudreTrait — d’un Trait posé à l’instance
     expect(premiere).toEqual(seule);
     expect(traitsDuPorteur([pose], porteurDuProfil('porteur-fixture', {}), tirerLaFourchette, [{ id: 'trait-fixture' }])).toEqual([seconde]);
   });
-  it('un Indice formulé se lit sur le profil du porteur (Middenheim 04 l.29)', () => {
+  it('un Indice formulé se lit sur le profil du porteur (Middenheim 04 l.40)', () => {
     const pose = { id: 'trait-fixture', value: { sum: [{ bonusOf: 'force' as const }, 4] } };
     expect(traitsDuPorteur([pose], porteurDuProfil('porteur-fixture', { force: 35 }), tirerLaFourchette)).toEqual([{ id: 'trait-fixture', value: 7 }]);
     expect(traitsDuPorteur([pose], porteurDuProfil('porteur-fixture', { force: 52 }), tirerLaFourchette)).toEqual([{ id: 'trait-fixture', value: 9 }]);

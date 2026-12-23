@@ -12,7 +12,7 @@ import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/cata
 const cat = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX });
 const ctx = (over: Partial<OpsCtx> = {}): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat, ...over });
 
-// Blessures de profil AU TOTAL (#3060 ; LDB 71 l.20, Middenheim 04 l.27) : un `attrMod` de Blessures
+// Blessures de profil AU TOTAL (#3060 ; LDB 71 l.20, Middenheim 04 l.38) : un `attrMod` de Blessures
 // `auTotal` déplace les Blessures max d'exactement `mod`, quels que soient les `charMod` de sa liste et les
 // autres modificateurs de F/E/FM, et son retrait rend la valeur d'avant.
 
