@@ -52,7 +52,7 @@ import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
 import { featureLevel } from '../engine/combatFeatures/dispatch';
 import { degatsDeLEtatIgnores } from '../engine/traits/dispatch';
 import type { CombatFeature } from '../engine/combatFeatures/types';
-import { isOutOfAction, combatTestPenalty, pionsRetirables } from '../engine/conditions';
+import { isOutOfAction, combatTestPenalty, difficulteDeLEtat, pionsRetirables } from '../engine/conditions';
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
 import { estPeriodeDHorloge } from '../engine/clock';
 import { pushDie, surfaceOf } from './rollSeam';
@@ -798,7 +798,7 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
     const effects = pionsRetirables(actor, cond.id, false, cat) > 0 ? aSonRound : aSonRound.filter(({ trigger, flow }) =>
       trigger !== 'onRoundEnd' || !flowPorteUneOp(flow, (op) => op.op === 'removeCondition' && op.id?.id === cond.id));
     if (!effects.length) continue;
-    out.push({ effects: withSource(withArg(effects, cond.difficulte), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, (cond.value ?? 1) - derive - reduce), ...(d.condition ? { condition: true as const } : {}) });
+    out.push({ effects: withSource(withArg(effects, difficulteDeLEtat(cond, cat)), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, (cond.value ?? 1) - derive - reduce), ...(d.condition ? { condition: true as const } : {}) });
   }
   return out;
 }

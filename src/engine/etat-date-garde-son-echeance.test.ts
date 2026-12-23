@@ -68,7 +68,7 @@ describe.each(COEURS)('cœur %s', (_coeur, catalogue) => {
   it('Empêtré : la Force d’évasion suit le pion daté, qu’une évasion ou l’échéance ôte', () => {
     const c = combattantDeTest({ id: 'p' });
     poserLEtat(c, 'empetre', 3, cat, { pose: { escapeStrength: 60 }, duree: { roundsLeft: 2 } });
-    expect(c.conditions).toMatchObject([{ id: 'empetre', value: 3, escapeStrength: 60 }]);
+    expect(c.conditions).toMatchObject([{ id: 'empetre', value: 3, pionsLies: [{ rang: 1, entrave: { escapeStrength: 60 } }, { rang: 2, entrave: { escapeStrength: 60 } }, { rang: 3, entrave: { escapeStrength: 60 } }] }]);
     retirerLEtat(c, 'empetre', 2, cat);
     expect(stacks(c, 'empetre', cat)).toBe(1);
     tickDurations(c, cat);

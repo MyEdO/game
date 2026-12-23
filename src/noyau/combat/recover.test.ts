@@ -36,7 +36,7 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
   });
 
   it('Empêtré + escapeStrength FIGÉE : Test OPPOSÉ de Force contre cette valeur (priorité, même source absente)', () => {
-    const c = mk({ conditions: [{ id: 'empetre', value: 1, escapeStrength: 55, sourceId: 'ghost' }] });
+    const c = mk({ conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { escapeStrength: 55, sourceId: 'ghost' } }] }] });
     const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!;
     expect(r.opposition).toBeDefined();
     expect(r.opposition?.value).toBe(55);
@@ -44,7 +44,7 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
   });
 
   it('Empêtré + source VIVANTE (sans escapeStrength) : opposé contre la Force de la source', () => {
-    const c = mk({ conditions: [{ id: 'empetre', value: 1, sourceId: 's' }] });
+    const c = mk({ conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 's' } }] }] });
     const src = mk({ id: 's', label: 'Toile', characteristics: { force: 62 } as never });
     const r = resolveRecoverTest(c, 'empetre', { combatants: [c, src] }, catalogue)!;
     expect(r.opposition).toEqual({ label: 'Toile', difficulty: 'intermediaire', jet: { porteur: 's', teste: { characteristic: 'force' } } });
@@ -63,7 +63,7 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
   });
 
   it('Empêtré (ZI 02 l.176) + escapeThreshold FIGÉ : Test NON opposé, DR ≥ Indice exigé', () => {
-    const c = mk({ conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3, sourceId: 'gobelin' }] });
+    const c = mk({ conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { escapeThreshold: 3, sourceId: 'gobelin' } }] }] });
     const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!;
     expect(r.opposition).toBeUndefined();
     expect(r.opposition?.value).toBeUndefined();
@@ -73,7 +73,7 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
   });
 
   it('escapeThreshold prioritaire sur escapeStrength si les deux sont posées (mutuellement exclusifs en donnée)', () => {
-    const c = mk({ conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3, escapeStrength: 55 }] });
+    const c = mk({ conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { escapeThreshold: 3, escapeStrength: 55 } }] }] });
     const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!;
     expect(r.requireSL).toBe(3);
     expect(r.opposition).toBeUndefined();
@@ -98,7 +98,7 @@ it('lit la récupération et son opposition dans le catalogue privé du même ac
     }],
   });
   const sans = catalogueDeTest({ ...livre, 'etats.json': [entrave] });
-  const acteur = mk({ conditions: [{ id, value: 1, sourceId: 's' }] });
+  const acteur = mk({ conditions: [{ id, value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 's' } }] }] });
   const sourceVivante = mk({ id: 's', label: 'Toile', characteristics: { force: 62 } as never });
   const bataille = { combatants: [acteur, sourceVivante] };
   const premier = resolveRecoverTest(acteur, id, bataille, avec);

@@ -5,7 +5,7 @@ import { fireTriggers } from '../triggeredEffects';
 import { createHero } from '../../engine/character';
 import { makeRNG } from '../../engine/dice';
 import { seedBattleRng } from '../battleRng';
-import { stacks, projeterLesEtats } from '../../engine/conditions';
+import { difficulteDeLEtat, stacks, projeterLesEtats } from '../../engine/conditions';
 import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
@@ -53,7 +53,7 @@ describe('Venin — la touche qui blesse pose Empoisonné à la Difficulté du V
     serpent.traits = [...(serpent.traits ?? []), { id: 'venin', arg: 'difficile' }];
     touche(serpent, H, 4);
     expect(banc.getState().pendingCascade).toBeNull();
-    expect(empoisonne(H)).toMatchObject({ value: 1, difficulte: 'difficile' });
+    expect(empoisonne(H)).toMatchObject({ value: 1, pionsLies: [{ rang: 1, difficulte: 'difficile' }] });
     expect(banc.getState().pendingLogQueue.some((q) => /Résistance/.test(texteRedige(q.entree)))).toBe(false);
   });
 
@@ -62,7 +62,7 @@ describe('Venin — la touche qui blesse pose Empoisonné à la Difficulté du V
     serpent.traits = [...(serpent.traits ?? []), { id: 'venin' }];
     touche(serpent, proie, 4);
     expect(empoisonne(proie)).toBeDefined();
-    expect(empoisonne(proie)!.difficulte).toBeUndefined();
+    expect(empoisonne(proie)!.pionsLies?.[0].difficulte).toBeUndefined();
   });
 
   it('une touche sans Point de Blessure infligé ne pose rien', () => {
@@ -105,6 +105,6 @@ describe('Venin — la touche qui blesse pose Empoisonné à la Difficulté du V
     venin(second);
     touche(serpent, proie, 3);
     expect(empoisonne(proie)!.value).toBe(2);
-    expect(empoisonne(proie)!.difficulte).toBe(attendue);
+    expect(difficulteDeLEtat(empoisonne(proie)!, banc.getState().catalogue)).toBe(attendue);
   });
 });

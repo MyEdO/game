@@ -287,7 +287,7 @@ describe('engine/healing — mutateurs', () => {
 
 describe('engine/healing — healDifficulty (mode → Difficulté, variante combat-aa-blessures, AA 07 l.9)', () => {
   it('la Difficulté posée par la source de l’État prime sur celle de la donnée (LDB 16 l.70)', () => {
-    const patient = hero({ conditions: [{ id: 'empoisonne', value: 2, difficulte: 'difficile' }] });
+    const patient = hero({ conditions: [{ id: 'empoisonne', value: 2, pionsLies: [{ rang: 1, difficulte: 'difficile' }, { rang: 2, difficulte: 'difficile' }] }] });
     expect(healDifficulty('empoisonne', cat)).toBe('intermediaire');
     expect(healDifficulty('empoisonne', cat, patient)).toBe('difficile');
   });

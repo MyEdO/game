@@ -16,6 +16,7 @@ import {
   syncDerivedConditions,
   stacks,
   pionsRetirables,
+  difficulteDeLEtat,
   retirerLEtat,
   raisonVerrouDe,
   aUnVerrouLevePar,
@@ -332,14 +333,15 @@ export function availableHealModes(target: Combatant, cat: Catalogue = catalogue
 
 /** CRB 038 l.17. À défaut de circonstance aggravante, Intermédiaire (+0 DR)
  *  respecte aussi la limite en combat. LDB 09 l.269. L'acte d'un État : la Difficulté que sa source lui a
- *  posée (`ConditionInstance.difficulte`), sinon celle de `retireParSoins`. LDB 16 l.70 ; CRB 042 l.105 */
+ *  posée (`difficulteDeLEtat`), sinon celle de `retireParSoins`. LDB 16 l.70 ; CRB 042 l.105 */
 export function healDifficulty(mode: HealMode, cat: Catalogue = catalogueDuProcessus(), patient?: Combatant): Difficulty {
   if (mode === 'infection') return 'complexe'; // CRB 038 l.31
   const traitement = mode === 'maladie' && patient ? maladieATraiter(patient, cat) : undefined;
   if (traitement) return garanti(entreeDe('maladies', traitement.id, cat)?.traitement, traitement.id, 'Difficulté du traitement');
   const retrait = retraitParSoins(mode, cat);
   if (!retrait) return 'intermediaire';
-  return patient?.conditions.find((c) => c.id === mode)?.difficulte ?? retrait.difficulty;
+  const etat = patient?.conditions.find((c) => c.id === mode);
+  return (etat && difficulteDeLEtat(etat, cat)) ?? retrait.difficulty;
 }
 
 /** Actes IMMÉDIATS (un jet, une Action) : seuls offerts en combat et pendant une opération armée ; `traumatisme`,

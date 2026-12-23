@@ -76,7 +76,7 @@ function setBattle(activeId: string) {
   });
   const foe = combatant({
     id: 'e', label: 'Ronce', kind: 'ennemi', force: 60, pos: { x: 5, y: 5 }, movement: 0,
-    conditions: [{ id: 'empetre', value: 1, sourceId: 'h' }, { id: 'extenue', value: 3 }] as never,
+    conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }, { id: 'extenue', value: 3 }] as never,
   });
   const order = ['e', 'h'];
   banc.setState({

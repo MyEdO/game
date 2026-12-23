@@ -79,7 +79,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
   });
 
   it('Empoisonné : le Test prend la difficulté du poison et DR 1 retire deux pions avant de donner Exténué (LDB 16 l.70-78)', () => {
-    const c = mk({ current: 8, endurance: 65, conditions: [{ id: 'empoisonne', value: 2, difficulte: 'difficile' }] });
+    const c = mk({ current: 8, endurance: 65, conditions: [{ id: 'empoisonne', value: 2, pionsLies: [{ rang: 1, difficulte: 'difficile' }, { rang: 2, difficulte: 'difficile' }] }] });
     const banc = decor([c]);
     avancer(banc);
     expect(porteur(banc, c).wounds.current).toBe(6);

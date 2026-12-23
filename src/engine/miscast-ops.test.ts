@@ -172,9 +172,10 @@ describe('tables migrées — sweep d\'application', () => {
       const c = hero();
       applyOps(c, r.ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
       const inst = c.conditions.find((x) => x.id === 'empetre')!;
-      expect(inst.escapeStrength! % 5).toBe(0);
-      expect(inst.escapeStrength).toBeGreaterThanOrEqual(5);
-      expect(inst.escapeStrength).toBeLessThanOrEqual(50);
+      const force = inst.pionsLies![0].entrave!.escapeStrength!;
+      expect(force % 5).toBe(0);
+      expect(force).toBeGreaterThanOrEqual(5);
+      expect(force).toBeLessThanOrEqual(50);
     }
     expect(found).toBe(true);
   });

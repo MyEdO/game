@@ -340,7 +340,7 @@ describe('franchir et briser disent leur geste (C9, C9b ; LDB 85 l.160-162 ; LDB
   });
 
   it('briser l’Empoignade : le geste qui vise le partenaire, puis l’Empêtré retiré', () => {
-    const h = combattant({ id: 'h', label: 'Hans', pos: { x: 2, y: 2 }, advantage: elanFixe(2), conditions: [{ id: 'empetre', value: 1, sourceId: 'f' }] });
+    const h = combattant({ id: 'h', label: 'Hans', pos: { x: 2, y: 2 }, advantage: elanFixe(2), conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'f' } }] }] });
     const f = combattant({ id: 'f', label: 'Fritz', kind: 'ennemi', pos: { x: 3, y: 2 } });
     setGrapple(h, f);
     poser(banc, [h, f], 'h');

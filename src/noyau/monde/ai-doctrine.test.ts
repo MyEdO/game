@@ -209,7 +209,7 @@ describe('Doctrines — les poids et le repli lus au catalogue changent le choix
     const rab = mk('rab', 'ennemi', { x: 5, y: 5 }, {
       weapons: [MELEE], movement: 0, aiDoctrine: PRUDENTE.id,
       wounds: blessuresDeBase(12, 2), // < 1/3
-      conditions: [{ id: 'empetre', value: 1, sourceId: 'h' } as never],
+      conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] } as never],
     });
     const h = mk('h', 'heros', { x: 11, y: 11 }); // loin (pas au contact) → aucune mêlée jouable
     expect(chooseEnemyAction(input(rab, [h], { movement: 0 }))).toEqual({ kind: 'liberation', state: 'empetre' });

@@ -473,6 +473,8 @@ La définition ne porte qu'un effet : ne pas comprendre ce que disent les autres
 
 **Retrait** (`CRB 042 l.77`) : en guise d'**Action**, on retire un *Entangled* en **gagnant un Opposed Strength Test contre la source** de l'entrave ; chaque SL après le premier retire un *Entangled* de plus. Si la source **n'a pas de caractéristique Strength**, la table **STRENGTH OF MATERIALS** donne la Strength à opposer (`CRB 042 l.79`).
 
+**Lecture maison révisable** (#7629). Le livre parle d'une seule source (`CRB 042 l.77`) et ne dit pas quoi opposer quand plusieurs tiennent la même victime. Le Test affronte la plus dure de celles qui tiennent encore : la plus grande Strength, et à égalité la dernière posée. Les *Entangled* retirés sont d'abord ceux de cette source, puis ceux des autres. Une source hors de combat n'oppose rien, sauf la Strength que sa pose a fixée. Même lecture en 4e : [4e/etats.md](../4e/etats.md#empêtré).
+
 Texte verbatim complet :
 
 > « You are wrapped in something restricting your movement; it could be ropes, spider's webbing, or an opponent's firm grasp. On your Turn, you may not Move, and all your actions involving movement of any kind suffer a penalty of -1 SL (including Grappling; see page 167). For your Action, you can remove an *Entangled* Condition if you win an Opposed Strength Test against the source of the entanglement, with each SL after the first removing an extra *Entangled* Condition. » — `CRB 042 l.77`

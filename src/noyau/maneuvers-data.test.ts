@@ -168,7 +168,7 @@ describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type'
     expect(enjeu('ronge-fixture')).toContain('toutes les Armures et Armes portées subissent 1 Dégât');
   });
   it('la Difficulté du Trait est celle de l’État que le Souffle pose', () => {
-    expect(cond(frappe('perce-fixture', 'difficile'), 'empoisonne')?.difficulte).toBe('difficile');
-    expect(cond(frappe('perce-fixture'), 'empoisonne')?.difficulte).toBeUndefined();
+    expect(cond(frappe('perce-fixture', 'difficile'), 'empoisonne')?.pionsLies?.[0].difficulte).toBe('difficile');
+    expect(cond(frappe('perce-fixture'), 'empoisonne')?.pionsLies?.[0].difficulte).toBeUndefined();
   });
 });

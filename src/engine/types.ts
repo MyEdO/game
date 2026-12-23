@@ -474,6 +474,20 @@ export type ArmourPoints = Record<HitLocation, number>;
  *  affiché se résout via `conditionLabel`/`findConditionById`. */
 export type ConditionId = string;
 
+/** Ce que la source d'un pion oppose à qui s'en libère (`recover.opposedBy`). LDB 16 l.66 ; CRB 042 l.77-79 */
+export interface Entrave {
+  /** Le combattant qui entrave : sa Force s'oppose, s'il est en état d'agir, à défaut de valeur figée. LDB 16 l.66 */
+  sourceId?: string;
+  /** Force figée à la pose (op `condition.escapeStrength`), opposée même source absente. LDB 16 l.66 */
+  escapeStrength?: number;
+  /** DR exigés d'un Test non opposé (op `condition.escapeThreshold`), prioritaires sur toute Force. ZI 02 l.176 */
+  escapeThreshold?: number;
+  /** L'échec ajoute un pion de la même entrave (op `condition.entangleOnFail`). ZI 02 l.176 */
+  entangleOnFail?: boolean;
+  /** Dégâts de toute tentative, valeur de donnée (op `condition.struggleDamage`). ZI 02 l.178 */
+  struggleDamage?: number;
+}
+
 export interface ConditionInstance {
   /** Le dernier saignement retient seul ce pion Inconscient. CRB 042 l.55+135 */
   reveilALArretDuSaignement?: true;
@@ -486,34 +500,18 @@ export interface ConditionInstance {
     armeQuiEntrave?: string;
     /** L'objet qui a posé ce pion, que son antidote retire (`leverLEffetDurable`) ; sans suite propre. CRB 040 l.5-7 */
     source?: EffectSource;
+    /** Ce que la source de ce pion oppose à qui s'en libère ; sans suite propre. LDB 16 l.66 */
+    entrave?: Entrave;
+    /** Difficulté des Tests qui éliminent ce pion, dictée par sa pose (op `condition.difficulte`), lue par
+     *  `difficulteDeLEtat` ; sans suite propre. LDB 16 l.70 ; MDG 16 l.226 */
+    difficulte?: Difficulty;
   })[];
   /** id de l'État (slug d'etats.json) — ≠ libellé (résolu à l'affichage via `conditionLabel`). */
   id: ConditionId;
   value: number; // certains États s'empilent (ex. Hémorragique)
-  /** Source de l'État (id du Combatant) — pour le Test opposé de « se libérer » d'un Empêtré (LDB 16 l.66). */
+  /** Auteur de la dernière pose qui en nomme un (`sourceDeLEtat`) ; un État qui s'oppose à sa source le porte par pion
+   *  (`Entrave.sourceId`). #5347 */
   sourceId?: string;
-  /** Force d'évasion FIGÉE d'un État à Test opposé (Empêtré « se libérer » — LDB 16 l.66) : posée par
-   *  l'op `condition.escapeStrength` (ex. Force Mentale du lanceur d'un Enchevêtrement). Si présente, le
-   *  flux de récupération l'oppose AU LIEU de la Force de la source vivante — vaut même lanceur absent. */
-  escapeStrength?: number;
-  /** Seuil de DR FIGÉ d'un État à Test NON opposé (Empêtré « se libérer » — Filets, Zoo Impérial p.29 :
-   *  « Test de Force Intermédiaire (+0) et obtenir un nombre de DR égal à l'Indice du filet ») : posé par
-   *  l'op `condition.escapeThreshold`. Si présent, le flux de récupération exige DR ≥ ce seuil (au lieu
-   *  d'opposer une Force) — prioritaire sur `escapeStrength`. */
-  escapeThreshold?: number;
-  /** Aggravation FIGÉE sur ÉCHEC du Test de récupération (Filets, Zoo Impérial p.29 : « si la cible ne
-   *  parvient pas à se dépêtrer, elle gagne un État Empêtré supplémentaire ») — posée par l'op
-   *  `condition.entangleOnFail`. Absente (défaut LDB, Immobilisante générique) : un échec ne fait qu'échouer. */
-  entangleOnFail?: boolean;
-  /** Dégâts FIGÉS ignorant l'armure, infligés à CHAQUE tentative de libération (réussie ou ratée) — Filets
-   *  BARBELÉS (ZI 2 l.178 : « infligent automatiquement des Dégâts qui ignorent l'armure à toute
-   *  cible qui se débat »). Posés par l'op `condition.struggleDamage`. ZI 2 l.178 ne chiffre pas ce montant :
-   *  le moteur ne fixe AUCUNE valeur — c'est un champ de DONNÉE éditable (qualité `filet-barbele`,
-   *  `qualities.json`), à régler par qui autorise le contenu, jamais codé en dur ici. */
-  struggleDamage?: number;
-  /** Difficulté FIGÉE des Tests qui éliminent l'État, dictée par sa source (LDB 16 l.70 ; MDG 16 l.226) :
-   *  posée par l'op `condition.difficulte`, substituée au Test `argDifficulty` de l'État. */
-  difficulte?: Difficulty;
   /** Durée en Rounds d'un État non cumulable, décrémentée en fin de Round : l'État se dissipe à 0. Une pose de plus garde la
    *  durée la plus longue (`garderLaPlusLongue`) ; un État cumulable porte la sienne par pion (`pionsLies`). LDB 16 l.115 */
   roundsLeft?: number;
