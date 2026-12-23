@@ -19,6 +19,8 @@ import type { Combatant } from '../engine/types';
 import type { Applique } from '../engine/faits';
 import { type RNG } from '../engine/dice';
 import { ouvrirEtal } from './etalLotFlow';
+import { confierLaSuite, sequenceEnAttente } from './combatEffects';
+import { controlerALEntree } from './controleDeCargaison';
 import { chainStep } from './enchainerEtape';
 import { openPartyTest, openWorldTest, ouvrirLEtape } from './rollSeam';
 import { t } from '../i18n';
@@ -130,10 +132,12 @@ export function currentMarket(get: Get): { placeId: IdDeLieu; label: string; mar
 
 /** Génère les offres d'ACHAT à l'arrivée (MSRC 13 l.22-42) : disponibilité en 2 temps — d'abord une CHANCE de
  *  trouver un marchand ((Taille+Richesse)×10 %, `rollFindMerchant`), puis la TAILLE de chaque cargaison
- *  (`rollCargoQuantity`). Un Emplacement « Commerce » ajoute une cargaison ALÉATOIRE de la table saisonnière. */
+ *  (`rollCargoQuantity`). Un Emplacement « Commerce » ajoute une cargaison ALÉATOIRE de la table saisonnière. L'étal
+ *  s'ouvre une fois clos le contrôle des lots repris sur place (`controlerALEntree`). */
 export function ouvrirLeMarche(get: Get, set: Set): void {
   const refus = refusDuMarche(get());
   if (refus) return void refuserGeste(get, set, refus);
+  if (controlerALEntree(get, set, [{ verbe: 'ouvrirLeMarche' }])) return;
   ouvrirEtal(get, set, 'land', `Halle — ${garanti(currentMarket(get), 'marche', 'marché du lieu').label}`);
 }
 
@@ -686,5 +690,9 @@ export const TABLES = {
   } satisfies PartDeTable<'annonces', readonly [typeof LAND_BUY_BARGAIN_KIND, typeof LAND_SELL_BARGAIN_KIND]>,
   generateursDEtal: {
     land: { gen: genererHalle, apres: apresHalle },
+  },
+  clotures: {
+    /** L'étal après le contrôle — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, il s'y confie. MyEdO/game#7473 */
+    ouvrirLeMarche: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : ouvrirLeMarche(get, set)),
   },
 } satisfies FragmentDeTables;

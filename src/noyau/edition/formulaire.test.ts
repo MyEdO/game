@@ -1055,7 +1055,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     const lieuDeLaCarte = CARTE.places[0];
     const champsDuLieu = (lieu: MapPlace) => cles(formulaireDe('lieu', lieu, cadre));
     const champsDeBase = champsDuLieu(lieuDeLaCarte);
-    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'motif', 'embleme', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'presences', 'compagnies', 'region', 'croissance', 'site', 'presenceDuGuet', 'rapporte', 'prose', 'source', 'adapteDe', 'poi']);
+    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'motif', 'embleme', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'presences', 'compagnies', 'region', 'croissance', 'site', 'presenceDuGuet', 'controle', 'rapporte', 'prose', 'source', 'adapteDe', 'poi']);
     expect(champsDuLieu({ ...lieuDeLaCarte, amarrage: 'simple' })).toEqual(champsDeBase);
     const avecSite = { ...lieuDeLaCarte, site: {} };
     expect(avecLaValeurDuPorteur('lieu', lieuDeLaCarte, ['site'], {}, cadre)).toEqual({ ok: true, valeur: avecSite });

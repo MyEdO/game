@@ -146,6 +146,8 @@ export interface MapPlace extends ChampsDAmarrage {
   site?: z.output<typeof mapPlaceSchema>['site'];
   /** Ce que le lieu ajoute à la présence du Guet. DSLF 084 l.13-22 */
   presenceDuGuet?: number;
+  /** La table du contrôle des cargaisons à l'entrée du lieu (`controleDeCargaison.ts`). Salzenmund 69 l.31 */
+  controle?: z.output<typeof mapPlaceSchema>['controle'];
   /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour (`rapporterLeLieu`). MyEdO/game#7431 */
   rapporte?: z.output<typeof mapPlaceSchema>['rapporte'];
 }

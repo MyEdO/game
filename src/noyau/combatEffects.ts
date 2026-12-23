@@ -1221,6 +1221,9 @@ export function comptePorteursDeSuite(s: Jeu): number {
     + (gesteOuvert(s) ? 1 : 0);
 }
 
+/** La séquence ouverte et pendante de `s` : au slot, ou parquée. */
+export const sequenceEnAttente = (s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>): boolean => !!s.pendingCascade || s.suspendedCascades.length > 0;
+
 /**
  * CONFIE la suite de l'appelant au porteur qui tient la main (#2689, #5904), dans l'ordre des FAITS : l'étape que
  * l'application en cours vient de pousser, sinon le geste hors cascade ouvert, sinon la DERNIÈRE étape qui attend au

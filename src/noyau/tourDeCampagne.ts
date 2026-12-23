@@ -109,7 +109,17 @@ import { touchActors } from './combatOrParty';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
-import { applyEffects, cloturer, comptePorteursDeSuite, confierLaSuite, jouerFlowEntier, MAIN_RENDUE, nePeutPasDifferer, runFlow } from './combatEffects';
+import {
+  applyEffects,
+  cloturer,
+  comptePorteursDeSuite,
+  confierLaSuite,
+  jouerFlowEntier,
+  MAIN_RENDUE,
+  nePeutPasDifferer,
+  runFlow,
+  sequenceEnAttente,
+} from './combatEffects';
 import { issueEntiere, jouerPourLIA } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
 import { contratsOuverts, lieuxDeLObjet, lieuxDesContrats, offresDesObjets } from './lieuFlow';
@@ -996,9 +1006,6 @@ function minuteDuProchainPas(s: Jeu): number {
   const etapes = s.compagnies.flatMap(({ id }) => minuteDeLEtapeSuivante(s, id)).filter(apres);
   return Math.min(fin, ...arrivees, ...croisements, ...etapes, ...s.compagnies.flatMap(({ id }) => tranchesAJuger(s, id, s.gameTime, fin).map((x) => x.fin)));
 }
-
-/** La séquence ouverte et pendante de `s` : au slot, ou parquée. */
-const sequenceEnAttente = (s: Jeu): boolean => !!s.pendingCascade || s.suspendedCascades.length > 0;
 
 /** Les Étapes que chaque trajet du tour de `s` à arriver après `gameTime` atteint à sa minute (`partFaite`), à la loi de
  *  `etapesDuJour`, jouées par sa chaîne, tenue ou non (`tenuParUnHumain`). Rend `true` quand la séquence d'une Étape

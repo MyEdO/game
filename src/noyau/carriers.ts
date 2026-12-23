@@ -262,13 +262,13 @@ function natureAuLieuDuGroupe(s: EtatDesLotsIllicites, cat: Catalogue): (lot: Ca
   return (lot) => natureIllicite(lot, trafic, cat);
 }
 
-/** Les lots illicites que le groupe transporte (`bulkCargoRefs`), chacun à la nature dont il répond là où il se tient. PUR.
+/** Les lots illicites que le groupe transporte (`bulkCargoRefs`), chacun avec son porteur, à la nature dont il répond là où il se tient. PUR.
  *  Salzenmund 69 l.35-46 ; MyEdO/game#7473 */
-export function lotsIllicites(s: EtatDesLotsIllicites, cat: Catalogue): { lot: CargoLot; nature: string }[] {
+export function lotsIllicites(s: EtatDesLotsIllicites, cat: Catalogue): { carrierId: string; lot: CargoLot; nature: string }[] {
   const natureDe = natureAuLieuDuGroupe(s, cat);
-  return bulkCargoRefs(s, cat).flatMap(({ lot }) => {
+  return bulkCargoRefs(s, cat).flatMap(({ carrierId, lot }) => {
     const nature = natureDe(lot);
-    return nature === undefined ? [] : [{ lot, nature }];
+    return nature === undefined ? [] : [{ carrierId, lot, nature }];
   });
 }
 
@@ -384,6 +384,13 @@ export function statuerSurLesLotsIllicites(get: Get, set: Set, o: Extract<GameOp
     const { cible } = cibleDuPorteur(s, p.porteurId);
     return [entreeDeFait(cible, { genre: 'effet', cible: cible.id, camp: campOf(cible), op: o, valeur: 1 }, source)];
   });
+}
+
+/** Les lots du groupe, sur chacun de ses porteurs de vrac, sont passés au lieu `lieu` (`CargoLot.passe`). MyEdO/game#7473 */
+export function marquerLePassage(get: Get, set: Set, lieu: IdDeLieu): void {
+  const s = get();
+  set(reecrireLesCargaisons(s, bulkCarriers(s, catalogueDu(s)), (lots) =>
+    (lots.every((l) => l.passe === lieu) ? null : { lots: lots.map((l) => ({ ...l, passe: lieu })), pertes: [] })).patch);
 }
 
 /** Sur qui se dit la cargaison du porteur `porteurId` : la coque du navire de campagne, ou le propriétaire de la
