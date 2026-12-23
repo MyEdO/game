@@ -96,6 +96,7 @@
   - [Corruption des Nexus et Appuis arcaniques (Morrslieb)](#corruption-des-nexus-et-appuis-arcaniques-morrslieb) — `VDM 14 l.274-279`
   - [Lieux magiques de *L'Empire en Ruine* (EER)](#lieux-magiques-de-lempire-en-ruine-eer) — `EER 040 l.15`, `EER 084 l.7-423`
   - [Résumé des phénomènes arcaniques (table verbatim)](#résumé-des-phénomènes-arcaniques-table-verbatim) — `VDM 14 l.282-305`
+- [Haute Magie — HEPG 35, 38 à 41](#haute-magie--hepg-35-38-à-41)
 
 ---
 
@@ -119,6 +120,17 @@ Les Collèges de Magie (comme les elfes) enseignent que la magie se divise en **
 
 **Sources RAW :** `LDB 46 l.5-9`
 
+### Règle
+
+#### Voir les Vents › La Seconde vue
+
+**Le Talent *Seconde vue* te fait percevoir les Vents de Magie**, avec tous tes sens. (LDB 46 l.7)
+
+- **Toute Compétence qui s'y prête** marche avec ces sens, surtout Intuition, Perception et Pistage : suivre la trace qu'un sorcier laisse dans l'air, reconnaître le Vent qui souffle ici. (LDB 46 l.9)
+- **Elle ne s'éteint jamais.** Le MJ peut te demander un Test, ou le faire à ta place, même quand tu ne cherches rien. (LDB 46 l.9)
+
+### Preuves
+
 Le Talent **Seconde vue** (LDB 10) permet de percevoir les Vents de Magie et leur influence sur le monde. Elle affecte tous les sens (manifestation dépend de l'expérience du lanceur). Avec la Seconde vue, on peut utiliser les compétences **Intuition**, **Perception** et **Pistage** avec les sens aethyriques. La Seconde vue ne se désactive pas : le MJ peut demander des Tests spontanés pour percevoir des détails magiques.
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagieseconde-vue)
@@ -128,6 +140,23 @@ Le Talent **Seconde vue** (LDB 10) permet de percevoir les Vents de Magie et leu
 ## Types de sorts
 
 **Sources RAW :** `LDB 46 l.12-14`
+
+### Règle
+
+#### Apprendre › Les sortes de sorts
+
+| Sorte | Pour qui |
+|---|---|
+| **Sorts mineurs** | Qui a *Magie mineure* |
+| **Sorts de Domaine** | Qui a *Magie des Arcanes* pour ce Domaine |
+| **Sorts d'Arcane** | Tout Domaine. Ils comptent comme des sorts du tien, avec son effet |
+| **Sorts du Chaos** | Qui a *Magie du Chaos* |
+
+(LDB 46 l.14, LDB 47 l.309)
+
+**On n'apprend un sort de Domaine ou d'Arcane que de quelqu'un qui a le même Talent.** (LDB 47 l.309)
+
+### Preuves
 
 Quatre types de sorts :
 - **Sorts Mineurs** : tours utilisant des quantités négligeables de Magie.
@@ -144,6 +173,32 @@ Quatre types de sorts :
 ## Mémoriser des sorts
 
 **Sources RAW :** `LDB 46 l.16-20`
+
+### Règle
+
+#### Apprendre › Mémoriser un sort
+
+**Dépense les PX, et tu le connais pour toujours.** Un sort seulement copié dans ton grimoire ne se lance qu'avec le livre en main. (LDB 46 l.18, LDB 46 l.20)
+
+| Sorts déjà connus, jusqu'à | Mineur : Bonus de Force Mentale | Domaine ou Arcane : Bonus d'Intelligence |
+|---|---|---|
+| 1 fois le Bonus | 50 PX | 100 PX |
+| 2 fois | 100 PX | 200 PX |
+| 3 fois | 150 PX | 300 PX |
+| 4 fois | 200 PX | 400 PX |
+| et ainsi de suite | 50 PX de plus | 100 PX de plus |
+
+(LDB 10 l.690-694, LDB 10 l.718-722)
+
+Avec un Bonus d'Intelligence de 4, les 4 premiers sorts coûtent 100 PX chacun, les 4 suivants 200 PX. (LDB 10 l.696)
+
+#### Apprendre › Les Talents de lanceur de sorts
+
+- ***Magie mineure*** : tu connais tout de suite autant de sorts mineurs que ton Bonus de Force Mentale. (LDB 10 l.714)
+- ***Magie des Arcanes*** : un seul Domaine, d'habitude. Pas avec *Béni* ni *Invocation*. Tu peux l'oublier pour 100 PX, et tu perds alors tous tes sorts. (LDB 10 l.696, LDB 10 l.698, LDB 10 l.700)
+- ***Magie du Chaos*** : chaque fois que tu le prends, pour 100 PX, un sort du Domaine et 1 point de Corruption. Un seul Domaine du Chaos, d'habitude. (LDB 10 l.706, LDB 10 l.708)
+
+### Preuves
 
 Transcrire un sort dans un grimoire ne suffit pas à l'apprendre. Pour **mémoriser** un sort (pouvoir le lancer sans grimoire), il faut dépenser le montant de PX indiqué dans le Talent de lanceur de sorts. Un sort mémorisé est connu de façon permanente, sauf circonstances particulières.
 
@@ -412,6 +467,30 @@ Table : LDB 46 l.60-80 <!-- id: majeures -->
 ## Tableau Magie sauvage (d100 verbatim)
 
 **Sources RAW :** `EERC 021 l.65`, `EERC 022 l.48-62`
+
+### Règle
+
+#### Quand ça tourne mal › Magie sauvage
+
+**Près d'une puissante source de Chaos**, le MJ peut remplacer les tables d'Incantations Imparfaites par celle-ci. (EERC 021 l.65)
+
+| 1d100 | Effet |
+|---|---|
+| 01–20 | **Les Vents se calment.** À 2d10 mètres, toute créature *Démoniaque* et *Instable* : Test de Commandement Intermédiaire (+0), ou elle retourne au Chaos |
+| 21–35 | **Caprice de Tzeentch.** Un PNJ ou un monstre au hasard, à 1d10 mètres : Test de Commandement Complexe (−10), ou 1 Dégât par DR d'échec. 1d10 par DR sur une Maladresse. Rien ne les réduit |
+| 36–45 | **Recul du Chaos.** À 2d10 mètres, l'Indice des *Démoniaques* baisse de 1d10 ce Round |
+| 46–55 | **Tempête de feu rose.** Qui lance un sort à 2d10 mètres produit à la place un Projectile magique à +6 Dégâts, qui ignore l'armure |
+| 56–65 | **Équilibre précaire.** Lance sur les tables ordinaires |
+| 66–75 | **L'œil du cyclone.** Rien |
+| 76–85 | **Déferlement.** Lance deux fois sur les tables ordinaires |
+| 86–90 | **Vague rose.** À 1d10 mètres, les *Démoniaques* perdent leur Mouvement et leur Action. Une horreur rose sort de chacun à la fin du Round |
+| 91–94 | **Marée chaotique.** À 1d10 mètres, l'Indice des *Démoniaques* baisse de 1 ce Round |
+| 95–99 | **Possession.** Un lanceur de sorts ennemi, à 2d10 mètres : Test de Force Mentale Complexe (−10), ou il se tord de douleur ce Round, puis un démon sort de son corps. Sans ennemi à portée, rien |
+| 00 | **Venus d'au-delà.** 1d10 démons apparaissent |
+
+(EERC 022 l.52-62)
+
+### Preuves
 
 Près d'une puissante source de Chaos, ce tableau peut remplacer ceux des Incantations Imparfaites : à Altdorf, ou dans un autre des neuf lieux tombant sous l'œil de Tzeentch, après la récupération de Ghal-Maraz (`EERC 021 l.65`, « vous pouvez remplacer »).
 
@@ -793,6 +872,44 @@ Pour les sorts nécessitant de **toucher la cible** en combat (ou si la cible ne
 
 ## Attributs des domaines de la Magie des Couleurs (LDB 48)
 
+### Règle
+
+#### Les huit Couleurs › Ce que chaque sort ajoute
+
+**À chaque sort réussi de ton Domaine**, en plus de l'effet du sort : (LDB 47 l.309)
+
+| Domaine | Effet |
+|---|---|
+| **Bête** (Ghur) | Si tu veux, *Peur (1)* pendant 1d10 Rounds |
+| **Cieux** (Azyr) | Les Dégâts ignorent les armures de métal, et sautent sur tous les autres à 2 mètres, sauf qui a *Magie des Arcanes (Cieux)* : un Projectile magique, ton Bonus de Force Mentale en Dégâts |
+| **Feu** (Aqshy) | Si tu veux, 1 État *En Flammes* à chaque cible, sauf qui a *Magie des Arcanes (Feu)*. Et chaque État *En Flammes* à moins de ton Bonus de Force Mentale en mètres donne +10 pour focaliser et incanter |
+| **Lumière** (Hysh) | Si tu veux, 1 État *Aveuglé* à chaque cible, sauf qui a *Magie des Arcanes (Lumière)*. Démons et morts-vivants prennent en plus ton Bonus d'Intelligence en Dégâts, sans compter Endurance ni armure |
+| **Métal** (Chamon) | Les Dégâts ignorent l'armure de métal, et gagnent autant que ses PA là où ils frappent |
+| **Mort** (Shyish) | Si tu veux, 1 État *Exténué* à chaque cible vivante. Un seul à la fois |
+| **Ombres** (Ulgu) | Les Dégâts ignorent toute armure non magique |
+| **Vie** (Ghyran) | +10 pour focaliser et incanter à la campagne ou dans la nature. Après l'effet du sort, les vivants perdent leurs États *Exténué* et *Hémorragique*. Les morts-vivants prennent en plus ton Bonus de Force Mentale en Dégâts, sans compter Endurance ni armure |
+
+(LDB 48 l.9-11, LDB 48 l.104-106, LDB 48 l.201-203, LDB 48 l.302-304, LDB 48 l.399, LDB 48 l.499-501, LDB 48 l.588, LDB 48 l.690)
+
+- **Ombres** : +20 en Discrétion tant que dure un sort de protection du Domaine. (VDM 08 l.241-243) <!-- 4e -->
+- **Vie** : un *Fabriqué* ne compte pas comme un vivant. (VDM 06 l.248) <!-- 4e -->
+
+**Le Mystique** peut prendre *Magie des Arcanes (Cieux)* au niveau Prophète, mais n'apprend que *Ironie du Destin*, *Maudit* et les trois *Signes d'Amul*. Pour le reste, il lui faut la Carrière de Sorcier. (LDB 48 l.112)
+
+#### Les autres Domaines › Skavens
+
+**À chaque sort réussi**, pendant 1d10 Rounds : (LRCC 23 l.183)
+
+| Domaine | Effet |
+|---|---|
+| **Ruine** | +1 DR aux Tests d'Initiative et d'Agilité |
+| **Peste** | Le Trait *Perturbant* |
+| **Ruse** | Le Trait *Furtif* |
+
+(LRCC 23 l.183, LRCC 23 l.285, LRCC 23 l.417)
+
+### Preuves
+
 > Ces Attributs s'appliquent **automatiquement** (ou de façon optionnelle selon le libellé « vous pouvez ») chaque fois qu'un sort **du Domaine concerné** est lancé avec succès. Ils complètent les règles d'incantation générales décrites ci-dessus (Test d'incantation, Focalisation, etc.). Les sorts d'Arcane communs (LDB 47) ou les Prières n'ont **pas** de Domaine assigné et ne bénéficient donc d'aucun Attribut.
 
 **Sources RAW :** `LDB 48 l.11 / l.106 / l.203 / l.302 / l.399 / l.501 / l.588 / l.690` (Bête/Cieux/Feu/Lumière/Métal/Mort/Ombres/Vie)
@@ -906,6 +1023,17 @@ Triple effet : (1) `+10` à Incanter/Focaliser en environnement rural/sauvage (b
 
 **Sources RAW :** `LDB 47 l.28`
 
+### Règle
+
+#### Le sort › Lire un sort
+
+- **Portée « Vous »** : toi seul. « Contact » : touche la cible. (LDB 47 l.27)
+- **ZdE** : tous ceux qui sont dans ce diamètre, amis compris. (LDB 47 l.28)
+- **Cible « Spécial »** : la description l'explique. Tu ne peux pas en ajouter avec tes DR. (LDB 47 l.28)
+- **Durée « + »** : quand le sort doit finir, un Test de Force Mentale le prolonge d'un Round. (LDB 47 l.311)
+
+### Preuves
+
 Les sorts marqués **ZdE** affectent tous les individus à l'intérieur de ce **diamètre** (pas d'un rayon). Diamètre typique : `(Bonus de Force Mentale) mètres`, valeur littérale, ou `Spécial`.
 
 > **Verbatim** (LDB 47 l.28) : « Les Sorts marqués ZdE (Zone d'Effet) affectent tous les individus à l'intérieur de ce diamètre. »
@@ -971,6 +1099,17 @@ La **malepierre** est un éclat de magie pure dans le plan matériel — manifes
 
 **Sources RAW :** `LDB 45 l.125-127`, `LDB 48 l.792-798`
 
+### Règle
+
+#### Les autres Domaines › Magie naturelle
+
+**Aucun sort sans composant.** Il se trouve près des villages : (LDB 48 l.794)
+
+- **En cherchant de la nourriture** avec Savoir (Herboristerie) : 1 + DR composants. (LDB 48 l.796)
+- **En l'achetant** : 5 sous l'un. (LDB 48 l.796)
+
+### Preuves
+
 Pratiquée en marge de l'Empire, en dehors des Collèges. Concerne l'espace entre le monde matériel et le royaume des esprits, le folklore et les esprits. Jadis répandue, pratiquement éradiquée par deux siècles de persécution.
 
 **Règles spécifiques :**
@@ -985,6 +1124,18 @@ Pratiquée en marge de l'Empire, en dehors des Collèges. Concerne l'espace entr
 ## Sorcellerie (domaine hors-Collège)
 
 **Sources RAW :** `LDB 45 l.129-131`, `LDB 49 l.5-7`
+
+### Règle
+
+#### Les autres Domaines › Sorcellerie
+
+- **Focaliser ou lancer t'oblige à lancer sur la table des Incantations Imparfaites Mineures**, sauf avec un composant. (LDB 49 l.5)
+- **Si un autre jet t'y envoie quand même**, le composant ne sert à rien. (LDB 49 l.5)
+- **Chaque jet sur ces tables** te donne 1 point de Corruption. (LDB 49 l.5)
+- **Si tu veux, 1 État *Hémorragique*** à chaque cible d'un sort du Domaine. (LDB 49 l.5)
+- **Un composant** coûte le NI du sort en sous, ou se trouve avec Survie en extérieur : 1 + DR composants. (LDB 49 l.5)
+
+### Preuves
 
 La Sorcellerie n'est pas réellement malveillante mais a une réputation méritée de lien avec le mal. Les sorciers sont souvent autodidactes, utilisent plusieurs Vents, manquent de discipline et courent un risque considérable de corruption.
 
@@ -1003,6 +1154,30 @@ La Sorcellerie n'est pas réellement malveillante mais a une réputation mérit�
 ## Magie skaven (LRCC 23)
 
 **Sources RAW :** `LRCC 23 l.15`, `LRCC 23 l.37`, `LRCC 23 l.105`, `LRCC 23 l.107`, `LRCC 23 l.183`, `LRCC 23 l.285`, `LRCC 23 l.417`
+
+### Règle
+
+#### Les Skavens › Qui apprend quoi
+
+| Lanceur | Carrière | Domaine |
+|---|---|---|
+| **Prophète gris** | Sorcier | Peste, Ruse ou Ruine, un seul |
+| **Sorcier du clan Eshin** | Sorcier | Ruse |
+| **Technomage** | Sorcier, après un niveau complet d'Ingénieur | Ruine |
+| **Prêtre de la Peste** | Prêtre guerrier : *Magie mineure* au lieu de *Béni*, *Magie des Arcanes* au lieu d'*Invocation*. Langue (Magick) au premier niveau, Focalisation (Dhar) au deuxième | Peste |
+
+(LRCC 23 l.19, LRCC 23 l.27)
+
+- **Ces trois Domaines et leurs sorts mineurs** sont réservés aux Skavens. (LRCC 23 l.15, LRCC 23 l.37)
+- **Le MJ décide** si un Skaven peut apprendre les sorts mineurs et d'Arcane ordinaires. (LRCC 23 l.15, LRCC 23 l.37)
+
+#### Les Skavens › Amulettes de malepierre
+
+**Avant de lancer ou de focaliser, un Skaven peut en avaler jusqu'à trois** : +2 DR chacune. (LRCC 23 l.33)
+
+**Avec trois**, le DR du Test est d'abord doublé, puis tu ajoutes les 6 DR. Mais c'est comme lancer près d'une Influence malfaisante. (LRCC 23 l.33)
+
+### Preuves
 
 - **Listes propres** (`LRCC 23 l.15`) : les lanceurs skavens ont « leur propre liste » de sorts mineurs et d'Arcane ; l'accès aux Sorts d'Arcane communs (`LDB 47 l.305`) est laissé au MJ. Les Domaines de la Peste, de la Ruse et de la Ruine sont interdits aux non-skavens.
 - **Magie mineure skaven** (`LRCC 23 l.37`) : choisie comme la Magie mineure ordinaire ; l'accès d'un skaven à la Magie mineure ordinaire (`LDB 47 l.39`) est laissé au MJ ; seuls les skavens apprennent la Magie mineure skaven. Six sorts : `LRCC 23 l.39`, `l.51`, `l.59`, `l.71`, `l.85`, `l.93`.
@@ -1041,6 +1216,21 @@ Les specs curées de tous ces sorts sont dans `src/data/spellspecs/` (une entré
 ## Magie des mers — modificateurs des Vents en mer
 
 **Sources RAW :** `MDG 02 l.178-186`
+
+### Règle
+
+#### Ce qui aide ou gêne › Les Vents en mer
+
+| Domaine | En mer |
+|---|---|
+| **Bête** | Critiques et Maladresses aussi sur un résultat qui finit par 0 |
+| **Feu** | −1 DR en Focalisation. +1 DR si tu focalises sur un bateau en flammes |
+| **Cieux** | En Incantation, +1 DR par *Violente tempête*, −1 DR par *Calme plat* |
+| **Vie** | DR de Focalisation doublés. Mais une Focalisation Critique donne une Incantation Imparfaite Majeure, ou Mineure avec *Harmonisation aethyrique* |
+
+(MDG 02 l.180, MDG 02 l.182, MDG 02 l.184, MDG 02 l.186)
+
+### Preuves
 
 Le « Département des arts magiques maritimes » du collège du baron Henryk (Marienburg) prévient les apprentis que les Vents de Magie se rassemblent et soufflent de manière étrange sur les mers. Certains Vents sont plus difficiles à contrôler, d'autres déferlent en rafales écrasantes. Les modificateurs suivants s'appliquent aux Tests de **Focalisation** et d'**Incantation** en mer, par Domaine :
 
@@ -1398,6 +1588,15 @@ Ajout VDM à la [Dissipation / Contre-sort (LDB)](#dissipation--contre-sort) et 
 
 **Sources RAW :** `VDM 02 l.190`, `l.192`
 
+### Règle
+
+#### Apprendre › Plusieurs Domaines
+
+- **Un Elfe** peut apprendre autant de Domaines que son Bonus de Force Mentale. Avant chaque nouveau : 20 Augmentations en Focalisation et 8 sorts du précédent. (VDM 02 l.190) <!-- 4e -->
+- **N'importe qui** peut ajouter à son Domaine un seul Domaine sombre. (VDM 02 l.192) <!-- 4e -->
+
+### Preuves
+
 Nouveauté VDM. Un lanceur **elfe** peut apprendre un nombre de **Domaines magiques égal à son Bonus de Force Mentale**. Il ne peut acheter un nouveau Talent `Magie des Arcanes` qu'après avoir dépensé **au moins 20 Améliorations dans la Compétence Focalisation** ET **appris 8 Sorts du Domaine précédent**. Par ailleurs, **n'importe quel** lanceur peut apprendre **un unique Domaine sombre** en plus d'un autre Domaine.
 
 > **Verbatim** (l.190) : « Un lanceur de sorts elfe peut apprendre un nombre de Domaines magiques égal à son Bonus de Force Mentale. »
@@ -1557,6 +1756,22 @@ VDM ajoute des Sorts d'Arcane, apprenables par un lanceur de **n'importe quel Do
 
 **Sources RAW :** `VDM 02 l.363`, `l.369`, `l.379`, `l.385`, `l.387`, `l.389`, `l.391`
 
+### Règle
+
+#### Accomplir un Rituel › Les étapes
+
+**Un sort très puissant, qui demande des composants, des conditions et des sacrifices.** (VDM 02 l.363)
+
+1. **Pratique un des Domaines** que le Rituel demande. (VDM 02 l.381)
+2. **Connais-le** : paie ses PX. Ou lis-le dans un grimoire, les deux mains libres, et son NI est multiplié par 4. (VDM 02 l.369, VDM 02 l.383)
+3. **Réunis ses composants.** Ils sont obligatoires, et consommés. Ils adoucissent aussi une Incantation Imparfaite. (VDM 02 l.385)
+4. **Remplis ses conditions**, de lieu ou de moment. (VDM 02 l.387)
+5. **Focalise, puis lance-le** comme un sort, en faisant ses sacrifices. (VDM 02 l.379, VDM 02 l.389)
+
+**Commencé, il doit être achevé.** Sinon, ses conséquences tombent. (VDM 02 l.391)
+
+### Preuves
+
 Nouveauté VDM : les **Rituels** sont des sorts puissants et complexes dont l'incantation dépend souvent d'un environnement particulier et de composants rassemblés ; opérations dangereuses exigeant de concentrer de grandes quantités de magie et de **renoncer à une partie de soi**. Un Rituel peut être commencé **depuis un grimoire** (si le Domaine est possédé, deux mains libres) mais son **NI est alors quatre fois** la normale.
 
 > **Verbatim** (l.369) : « Le NI du Rituel est alors quatre fois ce qu'il serait en temps normal. »
@@ -1580,6 +1795,142 @@ Nouveauté VDM : les **Rituels** sont des sorts puissants et complexes dont l'in
 ## Rituels — liste (VDM)
 
 **Sources RAW :** `VDM 02 l.398`, `l.414`, `l.430`, `l.497`, `l.537`, `l.549`, `l.567`, `l.588`, `l.604`, `l.620`, `l.640`, `l.663`, `l.681`, `l.700`, `l.718`, `l.736`, `l.752`
+
+### Règle
+
+#### Les Rituels › Tous les Rituels
+
+| Rituel | NI | PX | Domaine |
+|---|---|---|---|
+| Art de la malédiction | 50, ou 25 | 200, ou 100 | Tous. La moitié pour Sorcellerie, Démonologie, Nécromancie, Chaos |
+| Corrompre une pierre gardienne | 60 | 450 | Domaines sombres |
+| Créer un Fabriqué | 60 et ses Traits | 400 | Tous |
+| Créer un familier | 45 | 250 | Tous |
+| Créer une pierre de pouvoir | 64 | 400 | Les huit Vents |
+| Créer une propriété de pierre gardienne | 40 | 300 | Tous |
+| Les Faux croisées | Force Mentale de l'entité | 400 | Mort |
+| Graver une pierre d'ogham | 50 | 450 | Tous |
+| Imprégner un bâton | 35 | 100 | Les huit Vents |
+| Invocation de démon | Force Mentale du démon | 400 | Démonologie |
+| Invoquer l'élémentaire de la Mort | 90 | 500 | Mort |
+| Invoquer Jack des Cendres | 85 | 500 | Feu |
+| Invoquer le Prédateur sanglant | 85 | 500 | Bête |
+| Lever une malédiction | 40 | 200 | Tous |
+| Lier une bête monstrueuse | Blessures de la bête | 400 | Bête |
+| Lier un esprit à une pierre de pouvoir | 32 | 600 | Les huit Vents |
+| Matérialiser le marais-vivant | 40 | 400 | Mort, Vie, Ombres, Magie naturelle, Sorcellerie |
+
+(VDM 02 l.398-400, VDM 02 l.414-416, VDM 02 l.430-432, VDM 02 l.497-499, VDM 02 l.537-539, VDM 02 l.549-551, VDM 02 l.567, VDM 02 l.588-590, VDM 02 l.604-606, VDM 02 l.620-622, VDM 02 l.640-642, VDM 02 l.663, VDM 02 l.681-683, VDM 02 l.700-702, VDM 02 l.718-720, VDM 02 l.736-738, VDM 02 l.752-754)
+
+#### Les Rituels › Maudire un objet, lever une malédiction
+
+**Art de la malédiction** donne à un objet un pouvoir, et un revers ironique ou dangereux. Tu les choisis avec le MJ. (VDM 02 l.410)
+
+- **Il faut** l'objet, rien d'autre. (VDM 02 l.402-404)
+- **Sacrifice** : 1 Point de Blessure, perdu pour toujours, et une Exposition Modérée à la Corruption. (VDM 02 l.406)
+- **Raté** : l'objet est détruit. (VDM 02 l.408)
+
+**Lever une malédiction** retire à l'objet son pouvoir et son revers. Une arme reste *Magique*. (VDM 02 l.714)
+
+- **Il faut** l'objet, et avoir réussi sur lui le sort *Décrypter une malédiction*. (VDM 02 l.704-708)
+- **Sacrifice** : à chaque Round de Focalisation, Test de Calme Accessible (+20), ou Exposition Modérée à la Corruption. (VDM 02 l.710)
+- **Raté** : rien de plus. (VDM 02 l.712)
+
+#### Les Rituels › Bâton et pierre de pouvoir
+
+**Imprégner un bâton** en fait un bâton enchanté. (VDM 02 l.616)
+
+- **Il faut** un bâton de combat ou une tige de métal aussi longue, et des ornements de ton Domaine. (VDM 02 l.608)
+- **Sacrifice** : 1 point de Chance ou de Détermination, qui revient comme d'habitude. (VDM 02 l.612)
+- **Raté** : tout est détruit. (VDM 02 l.614)
+
+**Créer une pierre de pouvoir** en fait une de ton Domaine. (VDM 02 l.545)
+
+- **Il faut** deux apprentis au moins. Sur une Jonction tellurique ou un Appui arcanique, le NI est divisé par deux. (VDM 02 l.541)
+- **Sacrifice** : 1d10 heures de préparation, pour toi et tes apprentis. (VDM 02 l.543)
+
+**Lier un esprit à une pierre de pouvoir** y enferme un élémentaire mineur. (VDM 02 l.746)
+
+- **Il faut** la pierre et l'élémentaire. Sur une Jonction tellurique ou un Appui arcanique, le NI est divisé par deux. (VDM 02 l.738-740)
+- **Aucun sacrifice**, ni conséquence si tu rates. (VDM 02 l.742, VDM 02 l.744)
+- **Tout autre esprit** relève du MJ, et gardera rancune. (VDM 02 l.748)
+
+#### Les Rituels › Pierres gardiennes et oghams
+
+**Créer une propriété de pierre gardienne** ajoute à la pierre Amplification, Isolation, Atténuation ou Réfraction. (VDM 02 l.561)
+
+- **Il faut** une pierre active, sur une ligne de force artificielle. (VDM 02 l.553)
+- **Gêner le Grand Vortex** peut t'attirer la colère des Hauts Elfes. (VDM 02 l.563)
+
+**Corrompre une pierre gardienne** la change en source de *Dhar*, et coupe la ligne de force. Les Hauts Elfes traqueront les coupables. (VDM 02 l.424, VDM 02 l.426)
+
+**Graver une pierre d'ogham** en crée une neuve, avec Attraction, Isolation ou Atténuation. (VDM 02 l.600)
+
+- **Il faut** un bloc de granite veiné de quartz, d'environ 1,80 mètre sur 30 centimètres. (VDM 02 l.592)
+- **Et avant de commencer** : *Lire/Écrire*, un Test de Langue (Magick) Complexe (−10) et un Test d'Art (Gravure) Accessible (+20). (VDM 02 l.594)
+
+**Pour les trois** : à chaque Round de Focalisation, Test de Résistance Accessible (+20), ou 1 État *Exténué*. (VDM 02 l.418-420, VDM 02 l.555-557, VDM 02 l.596)
+
+#### Les Rituels › Les Faux croisées
+
+**Une gravure qu'un mort-vivant a du mal à franchir**, au-dessus de l'entrée d'une tombe ou d'une grotte. (VDM 02 l.571)
+
+1. **Grave le symbole**, un mort-vivant étant au-delà du passage : Test étendu d'Art (Gravure) Intermédiaire (+0), 20 DR. (VDM 02 l.571)
+2. **À chaque Round de Focalisation** : Test de Calme Accessible (+20), ou 1 Blessure sans compter Endurance ni armure. (VDM 02 l.573)
+3. **Raté** : l'entité sait que tu veux l'enfermer. (VDM 02 l.575)
+
+| Pour passer | Test | Raté |
+|---|---|---|
+| Mort-vivant | Calme Très Difficile (−30) | 1 État *Exténué* par DR d'échec |
+| Mort-vivant *Fabriqué* | Résistance Très Difficile (−30) | 1 Blessure par DR d'échec |
+
+(VDM 02 l.579, VDM 02 l.583)
+
+**Il peut réessayer à chaque Tour.** Ces États *Exténué* ne partent qu'après une nuit complète. (VDM 02 l.581)
+
+#### Les Rituels › Invoquer un démon
+
+**Le démon apparaît dans ton *Octogramme***, et y reste ton Bonus d'Intelligence en jours. Tu peux lui parler, mais rien ne l'oblige à répondre ou à obéir : il faudra pactiser. (VDM 02 l.632, VDM 02 l.634)
+
+- **Il faut** un de ses noms, un carnage pendant le Rituel, et le sort *Octogramme* lancé juste avant. (VDM 02 l.624, VDM 02 l.626)
+- **Bien le connaître** donne jusqu'à +3 DR. (VDM 02 l.636)
+- **Sacrifice** : à chaque Round de Focalisation, Test de Résistance Accessible (+20), ou 1 point de Force ou d'Endurance perdu pour toujours, au hasard. (VDM 02 l.628)
+- **Raté** : il sait qui l'a dérangé, et le prend mal. (VDM 02 l.630)
+
+#### Les Rituels › Invoquer un élémentaire
+
+**Il faut pour les trois** une Saturation Extrême, un Appui arcanique ou une Tempête de Magie. (VDM 02 l.644, VDM 02 l.669-671, VDM 02 l.687)
+
+| Élémentaire | Composant | Raté, à ton Bonus de Force Mentale en mètres, toi compris |
+|---|---|---|
+| **Mort** | Un sablier rempli de poudre d'os d'un roi | Ton Bonus de Force Mentale en Blessures, sans compter Endurance ni armure, et *À Terre* |
+| **Feu**, Jack des Cendres | Un énorme bûcher, alimenté tout du long | 4 États *En Flammes* |
+| **Bête**, le Prédateur sanglant | Un totem d'os et de peaux de huit gros animaux frais | 12 Dégâts, sans compter le cuir ni la fourrure |
+
+(VDM 02 l.644, VDM 02 l.648, VDM 02 l.665-667, VDM 02 l.675, VDM 02 l.685, VDM 02 l.691-693)
+
+- **Sacrifice** : à chaque Round de Focalisation, Test de Résistance, ou 1 État *Exténué*. Intermédiaire (+0) pour la Mort, Accessible (+20) pour les deux autres. (VDM 02 l.646, VDM 02 l.673, VDM 02 l.689)
+- **Pour le contrôler** : Test opposé, ta Force Mentale contre sa Force. Raté, il attaque la créature la plus proche jusqu'à sa destruction. (VDM 02 l.655)
+- **Il vit** ton Bonus de Force Mentale en jours, le double dans une Saturation Extrême. Tu peux le renvoyer quand tu veux. (VDM 02 l.657, VDM 02 l.659)
+
+#### Les Rituels › Lier une bête monstrueuse
+
+**Elle te sert ton Bonus de Force Mentale en jours**, puis redevient elle-même, pleine de rancune. (VDM 02 l.732)
+
+- **Il faut** le crâne ou la peau d'une bête de son espèce, et son antre à moins de ta Force Mentale en mètres. (VDM 02 l.722, VDM 02 l.724)
+- **Pour la contrôler** : Test opposé de Force Mentale. Raté, elle t'attaque presque toujours. (VDM 02 l.730)
+- **Sacrifice** : à chaque Round de Focalisation, Test de Résistance Accessible (+20), ou 1 État *Exténué*. (VDM 02 l.726)
+- **Raté** : elle sent qu'on a voulu l'asservir, et se sent menacée. (VDM 02 l.728)
+
+#### Les Rituels › Matérialiser le marais-vivant
+
+**Une bête des marais se lève et t'obéit**, ton Bonus de Force Mentale en jours, le double dans une Saturation Extrême. Tu peux la renvoyer quand tu veux. (VDM 02 l.764)
+
+- **Il faut** un cœur-de-pierre et de la matière organique, dans une Saturation Élevée, Extrême ou Corrompue, sur un Appui arcanique ou par une Tempête de Magie. (VDM 02 l.756, VDM 02 l.758)
+- **Sacrifice** : à chaque Round de Focalisation, Test de Résistance Accessible (+20), ou 1 point de Force ou d'Endurance perdu pour toujours, au hasard. (VDM 02 l.760)
+- **Raté** : tu gardes le cœur-de-pierre. (VDM 02 l.762)
+
+### Preuves
 
 Liste des Rituels VDM (NI / Type / PX d'apprentissage lus dans chaque bloc de règles ; *les descriptions complètes relèvent du catalogue*). Bien noter les NI **variables** (Force Mentale de l'entité, Points de Blessure de la bête).
 
@@ -1613,6 +1964,47 @@ Liste des Rituels VDM (NI / Type / PX d'apprentissage lus dans chaque bloc de r�
 ## Créer un Fabriqué — profil & Traits de Fabriqué (VDM)
 
 **Sources RAW :** `VDM 02 l.444`, `l.463-466` (profil), `l.468`, `l.470`, `l.472` (titre), `l.474-493` (table)
+
+### Règle
+
+#### Fabriqués et élémentaires mineurs › Créer un Fabriqué
+
+**Donne vie à un corps que tu as construit** : automate, marionnette, armure vide, amas de chair. (VDM 02 l.444)
+
+- **Sacrifice** : à chaque Round de Focalisation, Test de Résistance Accessible (+20), ou 1 point de Force ou d'Endurance perdu pour toujours. (VDM 02 l.440)
+
+| M | CC | CT | F | E | B |
+|---|---|---|---|---|---|
+| 4 | 25 | – | 45 | 45 | 32 |
+
+(VDM 02 l.465-466)
+
+| I | Ag | Dex | Int | FM | Soc |
+|---|---|---|---|---|---|
+| 10 | 20 | 10 | – | – | – |
+
+(VDM 02 l.465-466)
+
+**Traits** : *Arme* +8, *Fabriqué*, *Insensible à la douleur*, *Instable*, *Taille (Grande)*. (VDM 02 l.468)
+
+**Ajoute des Traits** en montant le NI du Rituel : (VDM 02 l.470)
+
+| Trait | NI |
+|---|---|
+| Brutal, Cornes (BF+3), Endurant, Se cabrer | +5 chacun |
+| Champion, Coriace, Grand, Increvable | +10 chacun |
+| Foulée, Grimpant, Rapide | +20 chacun |
+| Vol (20) | +30 |
+| Taille Minuscule | −20 |
+| Taille Très petite | −15 |
+| Taille Petite | −10 |
+| Taille Moyenne | −5 |
+| Taille Énorme | +60 |
+| Taille Monstrueuse | +120 |
+
+(VDM 02 l.476-493)
+
+### Preuves
 
 Le Rituel *Créer un Fabriqué* (NI 60, cf. liste) façonne un corps de matériaux bruts (automate de métal, marionnette, amas organique, armure vide…). Profil par défaut d'un Fabriqué :
 
@@ -1658,6 +2050,20 @@ Ajouter des Traits de créature augmente le NI du Rituel (force/résistance plus
 ## Élémentaires mineurs (VDM)
 
 **Sources RAW :** `VDM 02 l.450`, `l.452`, `l.454`, `l.456`, `l.458`
+
+### Règle
+
+#### Fabriqués et élémentaires mineurs › Invoquer un élémentaire mineur
+
+**Le même Rituel que pour un Fabriqué**, avec ces changements : (VDM 02 l.448)
+
+- **Le NI total est doublé**, mais il ne faut pas de corps. (VDM 02 l.450)
+- **Traits** : *Magique* et *Taille (Petite)*, avec *Empreint de Magie* pour le Vent qui l'a appelé. (VDM 02 l.452, VDM 02 l.454)
+- **Pour le contrôler** : Test opposé, ta Force Mentale contre sa Force. Raté, le MJ décide : il disparaît, attaque ou obéit au premier qui lui donne un ordre. (VDM 02 l.456)
+- **Il vit** ton Bonus de Force Mentale en jours, le double dans une Saturation Élevée ou Extrême. (VDM 02 l.458)
+- **Dans une pierre de pouvoir**, il ne vieillit plus. Libéré, il recommence. (VDM 02 l.460)
+
+### Preuves
 
 Les élémentaires mineurs et esprits de la nature stupides sont considérés comme des **Fabriqués** ; leur convocation suit le Rituel *Créer un Fabriqué* avec ces changements :
 - Traits décidés comme pour un assemblage ; s'ils n'occupent pas d'enveloppe, le **NI total est doublé**.
@@ -1754,6 +2160,17 @@ Changer la forme du familier modifie le NI :
 
 **Sources RAW :** `VDM 02 l.769`, `l.777`, `l.783`, `l.787-790`, `l.794`, `l.796`, `l.798`, `VDM 12 l.356`
 
+### Règle
+
+#### Accomplir un Rituel › Entre deux aventures
+
+**L'Activité *Accomplir un Rituel*** divise son NI par deux, arrondi au supérieur. (VDM 02 l.777)
+
+- **Le lieu** : si le MJ est d'accord, tu trouves facilement un endroit à la Saturation Élevée ou Extrême. (VDM 02 l.775)
+- **Le risque** : l'effet peut s'éteindre avant la prochaine aventure, ou tes ennemis avoir vent de tes travaux. (VDM 02 l.773)
+
+### Preuves
+
 VDM ajoute des Activités disponibles entre deux aventures pour les lanceurs de sorts (les Activités de confection d'objets magiques restant dans *Archives de l'Empire Vol. II*).
 
 - **Accomplir un Rituel** : mener un Rituel en Activité, dans un lieu propice (Saturation magique Élevée/Extrême aisée à trouver si MJ + Joueur d'accord). Avantage : le **NI du Rituel est réduit de moitié (arrondi à l'entier supérieur)** ; risque : les effets peuvent s'estomper au retour à l'aventure, ou les ennemis prendre des contre-mesures.
@@ -1772,6 +2189,43 @@ VDM ajoute des Activités disponibles entre deux aventures pour les lanceurs de 
 ## Saturation environnementale (niveaux d'intensité)
 
 **Sources RAW :** `VDM 14 l.13-34`
+
+### Règle
+
+#### Un lieu saturé › Les cinq niveaux
+
+**La magie imprègne les lieux**, avec un ou deux Vents plus forts que les autres. (VDM 14 l.15)
+
+| Saturation | Pour lancer un sort | Ce qu'on y voit |
+|---|---|---|
+| **Basse** | −1 DR en Incantation et en Focalisation | Rien |
+| **Normale** | Rien | Rien |
+| **Élevée** | Vents dominants : +1 DR en Incantation et en Focalisation | 1 ou 2 effets |
+| **Extrême** | Vents dominants : +2 DR en Incantation, +1 DR en Focalisation. Autres : +1 DR en Incantation | 3 ou 4 effets |
+| **Corrompue** | Voir « Un lieu corrompu » | Voir « Un lieu corrompu » |
+
+(VDM 14 l.17, VDM 14 l.26, VDM 14 l.301-305)
+
+**Elle monte d'un niveau par an**, si rien ne l'évacue. (VDM 14 l.19)
+
+#### Un lieu saturé › Quel Vent, quels effets
+
+**Le dernier effet de chaque Vent** n'arrive que dans une Saturation Extrême. (VDM 14 l.30)
+
+| Vent | Où | Effets |
+|---|---|---|
+| **Ghyran**, Vie | Forêts, rivières, champs, lacs, sources, jungles | La végétation pousse, l'air s'embrume, les animaux se font sociables. Des arbres s'éveillent |
+| **Azyr**, Cieux | Mers, rivières, montagnes, lacs, tours | Forte pluie, jacinthes des bois, nuées d'oiseaux. Orages violents |
+| **Shyish**, Mort | Champs de bataille, déserts, cimetières, marais, cavernes | Calme anormal, plantes flétries, corbeaux. Apparitions |
+| **Chamon**, Métal | Montagnes, mines, vallées, villages, volcans | Air lourd, orchidées, animaux qui se disputent et stockent. Sol ferreux |
+| **Hysh**, Lumière | Plaines, déserts, toundra, villages, côtes, lacs | Ciel dégagé, chants d'oiseaux, ail des ours. Lumière aveuglante |
+| **Ulgu**, Ombres | Vallées, marais, villages, forêts, grottes | Brouillard épais, champignons hallucinogènes, animaux muets. Illusions |
+| **Ghur**, Bête | Toundra, forêts, collines, champs, plaines, jungles | Animaux sauvages, ronces, vents hurlants. Animaux géants |
+| **Aqshy**, Feu | Déserts, jungles, villages, volcans | Chaleur, grandes orties, animaux irritables. Feux de forêt |
+
+(VDM 14 l.34)
+
+### Preuves
 
 Quand la nature absorbe la magie plus vite qu'elle ne se dissipe, l'environnement se **sature**. La Saturation est classée en **cinq niveaux** : Basse, Normale, Élevée, Extrême, Corrompue. La magie terrestre s'équilibre rarement par couleur : selon la configuration des lieux, un à deux Vents prédominent et déterminent les Effets de Saturation. Des effets de Vents différents peuvent coexister là où plusieurs couleurs sont majoritaires. En temps normal la Saturation **augmente d'1 niveau par an** ; une Tempête de Magie peut la faire grimper brusquement, une ligne de force menant au Grand Vortex peut la faire baisser. Dans une région où un Vent souffle fort, suivre la progression **par couleur** : celle qui a la plus forte saturation détermine le niveau de la région.
 
@@ -1819,6 +2273,46 @@ Nombre d'Effets de Saturation par niveau :
 
 **Sources RAW :** `VDM 14 l.37-75`
 
+### Règle
+
+#### Un lieu saturé › Un lieu corrompu
+
+**À *Geheimnisnacht* et à *Hexensnacht***, un lieu à la Saturation Extrême a 10 % de chances d'être corrompu. (VDM 14 l.39)
+
+1. **Le MJ choisit** : corruption du Chaos, ou nécromantique. (VDM 14 l.41)
+2. **Il lance deux fois** dans la colonne. (VDM 14 l.45, VDM 14 l.62)
+
+| 1d100 | Chaos | Nécromantique |
+|---|---|---|
+| 01–05 | Colonnes de crânes | Forêt fossilisée |
+| 06–10 | Ciel de plomb | Champs stériles |
+| 11–15 | Pluie de sang | Loups funestes |
+| 16–20 | Animaux enragés | Chauves-souris vampires |
+| 21–25 | Herbe tranchante | Eau empoisonnée |
+| 26–30 | Arbres murmurants | Morts qui marchent |
+| 31–35 | Fleurs toxiques | Terre noircie |
+| 36–40 | Voix attirantes | Plantes flétries |
+| 41–45 | Animaux sans poils | Nuées d'insectes |
+| 46–50 | Vrilles de chair | Oiseaux charognards |
+| 51–55 | Arbres cristallisés | Tas d'ossements |
+| 56–60 | Terre multicolore | Ciel sans soleil |
+| 61–65 | Eau phosphorescente | Pluie de cendres |
+| 66–70 | Foudre verte | Nuées d'esprits |
+| 71–75 | Temps inconstant | Meutes de goules |
+| 76–80 | Plantes pourrissantes | Marais fétide |
+| 81–85 | Arbres malades | Froid glacial |
+| 86–90 | Eau putride | Animaux squelettiques |
+| 91–95 | Nuées de mouches boursouflées | Nuées de chauves-souris |
+| 96–00 | Pustules en germination | Brume effroyable |
+
+(VDM 14 l.49-58, VDM 14 l.66-75)
+
+- **Pour lancer un sort** : +1 DR en Incantation et en Focalisation, avec la Magie du Chaos ou la Magie noire selon le cas. (VDM 14 l.45, VDM 14 l.62)
+- **Y rester** : Exposition Mineure à la Corruption. (VDM 14 l.305)
+- **Nécromantique** : les morts que Morr n'a pas bénis se relèvent, zombies et squelettes. (VDM 14 l.62)
+
+### Preuves
+
 L'énergie magique stagnante se corrompt : ce n'est qu'une question de temps dès qu'une région atteint le niveau **Extrême**. Deux fois par an, à son périgée, **Morrslieb** corrompt créatures et terre (dans l'Empire : **Geheimnisnacht** et **Hexensnacht**). Lors de ces nuits, une zone de Saturation Extrême a **10 % de chance d'être corrompue**. Le MJ choisit alors la nature — **chaotique** ou **nécromantique**.
 
 > **Verbatim** (l.39) : « une zone de Saturation Extrême a 10 % de chance d'être corrompue »
@@ -1865,6 +2359,34 @@ L'énergie magique stagnante se corrompt : ce n'est qu'une question de temps dè
 
 **Sources RAW :** `VDM 14 l.86-115`
 
+### Règle
+
+#### Tempête de Magie › Ce qu'elle change
+
+- **+2 DR en Incantation**, en plus des autres bonus. (VDM 14 l.94)
+- **Chaque sort lancé** reçoit du MJ 2d10 DR de Surincantation, après les choix du lanceur, et pas toujours à son avantage. (VDM 14 l.113, VDM 14 l.115)
+- **Le lieu gagne un niveau de Saturation** tout de suite. (VDM 14 l.111)
+- **À chaque Round, le MJ tire le Vent qui déferle** : tout sort réussi de ce Domaine est une Incantation Critique. (VDM 14 l.94)
+
+| 1d10 | Domaine |
+|---|---|
+| 1 | Bête |
+| 2 | Mort |
+| 3 | Feu |
+| 4 | Cieux |
+| 5 | Métal |
+| 6 | Vie |
+| 7 | Lumière |
+| 8 | Ombres |
+| 9 | Sorcellerie |
+| 10 | Magie noire et Chaos |
+
+(VDM 14 l.98-107)
+
+**Qui contrôle un Appui arcanique** peut choisir ce Vent pour toute la région : Test de Focalisation Difficile (−20). (VDM 14 l.94)
+
+### Preuves
+
 Certaines conjonctions célestes provoquent des **Tempêtes de Magie** qui permettent de lancer des sorts extrêmement puissants ; généralement limitées à une zone réduite, elles se résorbent vite mais laissent une nature sursaturée (corruption, monstres éveillés). Tous les deux ou trois siècles, une tempête de grande ampleur déferle sur le monde ; les conflits gravitent alors autour des [appuis arcaniques](#appuis-arcaniques).
 
 **Règles d'Incantation :** pendant une Tempête, les Tests d'Incantation reçoivent **+2 DR** (cumulatifs avec les autres bonus). À **chaque Round**, lancer **1d10** sur le tableau de Flux magique : les sorts du Domaine indiqué bénéficient **automatiquement d'une Incantation Critique** (à condition que le Test d'Incantation réussisse). Un sorcier qui **contrôle un appui arcanique** peut tenter un **Test de Focalisation Difficile (−20)** pour choisir le Flux magique de toute la région.
@@ -1900,6 +2422,17 @@ Certaines conjonctions célestes provoquent des **Tempêtes de Magie** qui perme
 
 **Sources RAW :** `VDM 14 l.118-137`
 
+### Règle
+
+#### Lignes de force › Les deux sortes
+
+**Près d'une ligne de force** : +1 DR en Incantation. (VDM 14 l.136)
+
+- **Naturelle**, le long d'une rivière ou d'une chaîne de montagnes : la Saturation monte d'un niveau par an là où elle passe. (VDM 14 l.132, VDM 14 l.137)
+- **Artificielle**, tracée par des pierres gardiennes vers le Grand Vortex : elle la fait baisser d'un niveau par an, et annule une ligne naturelle au même endroit. (VDM 14 l.134, VDM 14 l.137, VDM 14 l.212)
+
+### Preuves
+
 Les **lignes de force** sont des axes de puissance magique. Les **naturelles** apparaissent le long des rivières, chaînes de montagnes et autres milieux où l'attraction sensible draine les Vents (canalisées par les « Racines du monde » ou la « Toile Géomantique »). Les **artificielles** — réseau de **pierres gardiennes** et cercles de pierres levées créé par elfes, nains et slanns — acheminent l'excédent de magie vers le [Grand Vortex](#grand-vortex). Les pierres gardiennes sont taillées dans une roche magmatique riche en quartz qui entre en résonance avec l'énergie qui la traverse.
 
 **Règles d'Incantation :** ceux qui lancent des sorts **à proximité d'une ligne de force** reçoivent **+1 DR** au Test d'Incantation.
@@ -1920,6 +2453,24 @@ Les **lignes de force** sont des axes de puissance magique. Les **naturelles** a
 ## Propriétés des pierres gardiennes
 
 **Sources RAW :** `VDM 14 l.146-179`
+
+### Règle
+
+#### Lignes de force › Pierres gardiennes
+
+| Propriété | À proximité |
+|---|---|
+| **Attraction** | Conduit la magie à la pierre suivante. Bloquée, elle devient une Jonction saturée |
+| **Réfraction** | En Focalisation, +1 DR pour les Domaines des Collèges, ou pour les seuls Vents qu'elle dévie. −1 DR pour les autres |
+| **Atténuation** | −2 DR en Incantation, +2 DR pour dissiper. Empêche une Jonction de saturer |
+| **Isolation** | Saturation et corruption ne la passent pas |
+| **Amplification** | +2 DR en Incantation. Hors d'une ligne active, la Saturation monte d'un niveau par an |
+
+(VDM 14 l.154, VDM 14 l.160-161, VDM 14 l.167, VDM 14 l.173, VDM 14 l.179)
+
+**Chaque côté d'une pierre** peut avoir sa propriété. (VDM 14 l.148)
+
+### Preuves
 
 La composition minérale d'une pierre gardienne, ses runes et pierres de pouvoir modifient les Vents. Une propriété peut s'appliquer à toute la pierre ou à **un seul de ses parements** (chaque côté d'un même monolithe peut différer).
 
@@ -1951,6 +2502,16 @@ La composition minérale d'une pierre gardienne, ses runes et pierres de pouvoir
 
 **Sources RAW :** `VDM 14 l.182-187`
 
+### Règle
+
+#### Lignes de force › Cercles d'oghams
+
+**Dans le cercle** : +1 DR en Incantation et en Focalisation pour le Domaine de la Vie et la Magie naturelle, en plus des autres bonus. (VDM 14 l.186)
+
+**Une de ses pierres** peut avoir une propriété de pierre gardienne. (VDM 14 l.187)
+
+### Preuves
+
 Les cercles de « pierres d'oghams » (monolithes imprégnés de *Ghyran*, gravés de triskèles par les anciens Belthani) ont développé des propriétés divines en plus de celles d'origine.
 
 **Règles d'incantation :** les sorts du **Domaine de la Vie** et de la **Magie naturelle** lancés au sein d'un cercle druidique reçoivent **+1 DR** aux Tests d'Incantation **et** de Focalisation ; ce bonus est **cumulable** avec d'autres.
@@ -1966,6 +2527,28 @@ Les cercles de « pierres d'oghams » (monolithes imprégnés de *Ghyran*, grav�
 ## Corruption des lignes de force et pierres gardiennes
 
 **Sources RAW :** `VDM 14 l.215-231`
+
+### Règle
+
+#### Lignes de force › Quand elles se corrompent
+
+**Une pierre abîmée ou détruite corrompt la ligne** : elle charrie du *Dhar*. (VDM 14 l.217)
+
+- **Près d'une telle ligne** : +1 DR en Incantation pour la Sorcellerie, la Magie noire et le Chaos. C'est une Influence malfaisante pour tous. (VDM 14 l.221)
+
+| Pierre abîmée | Ce qui arrive |
+|---|---|
+| **Attraction** | Une réserve de *Dhar* en une semaine |
+| **Réfraction** | Une ligne de *Dhar* en un jour |
+| **Atténuation** | Se remplit de *Dhar*, et devient une Influence malfaisante |
+| **Isolation** | Laisse fuir la corruption qu'elle retenait |
+| **Amplification** | Une réserve de *Dhar* en quatre jours |
+
+(VDM 14 l.225-229)
+
+**Pour la réparer** : nettoyer la pierre, regraver ses runes, retrouver ses morceaux, ou la remplacer. (VDM 14 l.231)
+
+### Preuves
 
 Une ligne se corrompt quand des pierres gardiennes sont abîmées ou détruites : elle devient une **ligne de *Dhar*** charriant les huit couleurs en flot brut, où la magie s'accumule en **réserves de *Dhar***. Les pierres gardiennes profanées par les hommes-bêtes deviennent des « pierres des hardes ».
 
@@ -1993,6 +2576,15 @@ Incidence de la corruption selon la propriété de la pierre (l.223-229) :
 
 **Sources RAW :** `VDM 14 l.233-249`
 
+### Règle
+
+#### Nexus et Appuis › Jonctions et Toile Géomantique
+
+- **Jonction tellurique**, là où des lignes se rejoignent : +1 DR en Incantation, jusqu'à +3 selon leur nombre. (VDM 14 l.243)
+- **Nexus de la Toile Géomantique**, connu des seuls Slanns ou presque : +2 DR en Focalisation. (VDM 14 l.249)
+
+### Preuves
+
 Les **nexus de puissance** se situent à l'intersection de plusieurs lignes de force (le plus souvent une pierre gardienne ou un cercle, parfois un point de maillage de la **Toile Géomantique**). En règle générale stables, car la magie y transite continuellement vers le Vortex.
 
 **Jonctions telluriques :** deux à quatre lignes « d'arrivée » et **une seule** de « sortie » qui fusionnent en une ligne plus puissante. On peut y améliorer sorts et rituels, ou fabriquer des **pierres de pouvoir**. Une sortie interrompue → saturation puis corruption.
@@ -2012,6 +2604,24 @@ Les **nexus de puissance** se situent à l'intersection de plusieurs lignes de f
 ## Appuis arcaniques
 
 **Sources RAW :** `VDM 14 l.252-272`
+
+### Règle
+
+#### Nexus et Appuis › Appuis arcaniques
+
+**Des lieux si instables et si puissants qu'on se bat pour les tenir.** (VDM 14 l.254)
+
+| Appui | En Incantation | Autour |
+|---|---|---|
+| **Jonction saturée** | +2 à +8 DR, au choix du MJ. Critique aussi sur une réussite qui finit par 0 | Devient une réserve de *Dhar* au bout d'un an |
+| **Faille du Warp** | +1d10/2 DR, à relancer chaque Round | Influence malfaisante. Les invocations donnent deux fois plus de démons |
+| **Portail magique** | +1d10/2 DR, à relancer chaque Round, pour une seule couleur | Aucune Influence malfaisante |
+
+(VDM 14 l.260, VDM 14 l.266, VDM 14 l.272)
+
+**La Saturation monte d'un niveau par mois** autour d'eux. Pour une Faille, seulement si rien ne la contient. (VDM 14 l.260, VDM 14 l.266, VDM 14 l.299)
+
+### Preuves
 
 Les **appuis arcaniques** sont des lieux d'énergie si instables qu'on préconise de livrer bataille pour les contrôler. L'appui lui-même est souvent un simple élément du paysage (cercle de pierres, crevasse, geyser) mais son influence peut porter sur des milles.
 
@@ -2049,6 +2659,15 @@ Le Grand Vortex (sur Ulthuan) draine les Vents de Magie du monde via le réseau 
 
 **Sources RAW :** `VDM 14 l.274-279`
 
+### Règle
+
+#### Nexus et Appuis › Quand Morrslieb est pleine
+
+- **Une Jonction saturée** devient une réserve de *Dhar* : une Influence malfaisante, où aucune créature n'est plus *Instable*. +2 DR en Incantation pour la Sorcellerie, la Magie noire et le Chaos. (VDM 14 l.278)
+- **Une Faille du Warp** peut devenir un portail du Chaos, d'où sortent des démons. (VDM 14 l.279)
+
+### Preuves
+
 À chaque **Hexensnacht** et **Geheimnisnacht**, Morrslieb provoque des tempêtes de magie viciée : des démons franchissent le monde par les appuis arcaniques corrompus et subsistent grâce au *Dhar* accumulé aux nexus. L'influence de Morrslieb ne peut être expurgée que durant ses phases décroissantes.
 
 - **Nexus** — quand Morrslieb est **pleine**, les **jonctions telluriques saturées deviennent des réserves de *Dhar*** ; celles-ci **annulent le Trait de créature Instable**, ajoutent **+2 DR** en Incantation pour les Domaines de la **Sorcellerie, de la Magie noire et du Chaos**, et sont des **Influences malfaisantes**.
@@ -2064,6 +2683,14 @@ Le Grand Vortex (sur Ulthuan) draine les Vents de Magie du monde via le réseau 
 ## Lieux magiques de *L'Empire en Ruine* (EER)
 
 **Sources RAW :** `EER 040 l.15`, `EER 084 l.7`, `EER 084 l.47`, `EER 084 l.98`, `EER 084 l.196`, `EER 084 l.222`, `EER 084 l.269`, `EER 084 l.323`, `EER 084 l.385`, `EER 084 l.423`
+
+### Règle
+
+#### Un lieu saturé › Un lieu empreint d'un seul Vent
+
+**Un sort réussi du Domaine de ce Vent** gagne +1 DR. Une seule fois, même si le lanceur ou un objet en est empreint aussi. (EER 084 l.7)
+
+### Preuves
 
 **Lieu empreint d'un Vent** : toute tentative réussie de lancer un sort du Domaine de ce Vent y gagne **+1 DR**, une seule fois, même si le Personnage ou un objet de la zone est empreint du même Vent (`EER 084 l.7`) :
 
@@ -2179,3 +2806,213 @@ Toutes les refs `LDB 46 l.XXX` présentes dans `src/engine/magic.ts` et `src/eng
 2. **Sorts du Chaos (LDB 51) et Magie noire (LDB 50)** : les règles de Domaine (Démonologie, Nécromancie, Nurgle/Slaanesh/Tzeentch) et leurs sorts ne sont pas couverts par ce fichier — voir catalogue séparé.
 3. **EDO sorts Tzeentch** : intégrés dans `src/data/` mais leur règle de Domaine spécifique (EDO) n'est pas encore documentée ici.
 4. **Propagation latérale Cieux (AoE 2 m)** (LDB 48 l.105) : déclarée en données (`DomainData.effects`) mais sa mécanique précise (BFM dégâts Projectile magique vers toutes cibles à 2 m sauf porteurs du Talent) mérite vérification dans `triggeredEffects`.
+
+---
+
+## Haute Magie — HEPG 35, 38 à 41
+
+**Source :** HEPG 35 l.15-19, HEPG 35 l.23-29, HEPG 35 l.33, HEPG 35 l.37-57, HEPG 38 l.5-9, HEPG 38 l.17, HEPG 38 l.21-31, HEPG 38 l.37-39, HEPG 38 l.43-45, HEPG 39 l.5-7, HEPG 39 l.13-15, HEPG 40 l.5-15, HEPG 41 l.5-7, HEPG 41 l.11-15, HEPG 41 l.21, HEPG 41 l.25, HEPG 41 l.29, HEPG 41 l.33-35
+
+### Règle
+
+#### Haute Magie › Apprendre plusieurs Domaines
+
+- **Un Haut Elfe peut apprendre plusieurs Domaines** : autant que son Bonus de Force Mentale. (HEPG 35 l.23)
+- **Avant d'en prendre un nouveau** : 10 Augmentations en Focalisation et 4 sorts du précédent. Hors d'Ulthuan, ou chez les Humains, 20 Augmentations et 8 sorts. (HEPG 35 l.23)
+- **Un sort des Arcanes** compte pour le Domaine avec lequel tu l'apprends, et en prend l'Attribut. L'apprendre dans un second Domaine en fait un nouveau sort, à payer de nouveau. (HEPG 35 l.25, HEPG 35 l.27)
+- **Les sorts des Arcanes elfiques** demandent une certaine combinaison de Domaines. (HEPG 35 l.33)
+
+#### Haute Magie › Y accéder
+
+**Seulement par la Carrière de Mage.** Un Haut Elfe passé par celle de Sorcier doit reprendre celle de Mage au premier niveau. (HEPG 35 l.17)
+
+Avant le Talent *Béni d'Isha*, il te faut : (HEPG 35 l.37)
+
+1. **Magie mineure**, et au moins 4 des sorts mineurs des Elfes. (HEPG 35 l.39)
+2. **Le niveau Étudiant de la Carrière de Mage**, fini. (HEPG 35 l.40)
+3. **80 en Force Mentale**, au moins. (HEPG 35 l.41)
+4. **Pour chacun des huit Domaines** : le Talent *Magie des Arcanes*, 10 Augmentations en Focalisation et 4 sorts. (HEPG 35 l.42-57)
+
+Puis, dans l'ordre : (HEPG 38 l.21)
+
+1. ***Béni d'Isha***, réservé aux Elfes. (HEPG 38 l.17)
+2. **Focalisation (Qhaysh)** : jamais plus d'Augmentations que dans la plus faible de tes huit Focalisations. (HEPG 38 l.5, HEPG 38 l.9)
+3. ***Haute Magie***. (HEPG 38 l.21)
+
+#### Haute Magie › Le Talent Haute Magie
+
+- **Manquer d'un Vent ne te gêne plus** pour lancer un sort des huit Domaines. (HEPG 38 l.21)
+- **Sur un sort réussi**, ton niveau de *Haute Magie* s'ajoute aux DR à dépenser en Surincantation, pour un sort de Haute Magie. (HEPG 38 l.21)
+
+| Sorts de Haute Magie que tu connais | Le suivant coûte |
+|---|---|
+| jusqu'à ton Bonus d'Intelligence | 200 PX |
+| jusqu'à 2 fois | 400 PX |
+| jusqu'à 3 fois | 600 PX |
+| jusqu'à 4 fois | 800 PX |
+| et ainsi de suite | 200 PX de plus |
+
+(HEPG 38 l.27-31)
+
+**Le Talent *Bénédiction de Lileath***, jusqu'à ton Bonus d'Initiative. Chaque niveau donne +1 DR en Focalisation (Qhaysh), et te laisse un sort d'aura de plus même si un autre te donne déjà une *Protection*. (HEPG 38 l.35, HEPG 38 l.39)
+
+#### Haute Magie › Lancer
+
+**Comme les sorts de Couleur**, avec plus de choix de Surincantation. (HEPG 39 l.5)
+
+- **Les ingrédients** ne protègent pas : les runes des Cadai les remplacent. (HEPG 39 l.7)
+- **Là où un Vent est faible**, la Haute Magie marche quand même. Si plusieurs le sont, −1 ou −2 DR en Focalisation (Qhaysh). S'ils soufflent fort, autant de bonus. (HEPG 38 l.7)
+- **L'armure** la gêne, comme toute magie. L'exception du Métal et de la Bête ne vaut que pour un sort de ce seul Domaine. (HEPG 41 l.11, HEPG 41 l.13, HEPG 41 l.15)
+- **Pas de Marque des Arcanes** : à la place, 1d10 jours d'épuisement magique. (HEPG 41 l.21)
+- **La malepierre** marche, mais te vaut d'être traqué par les tiens. (HEPG 41 l.7)
+- **Une robe de mage** : +1 DR en Focalisation, +2 ou +3 selon sa richesse, pour un seul Vent. Aucune n'aide le Qhaysh. (HEPG 41 l.29)
+- **Le bâton reçu au niveau de Mage** baisse de 1 le NI des sorts de tous les Domaines de Couleur et de Haute Magie. (HEPG 41 l.35)
+
+#### Haute Magie › Épuisement magique
+
+**Quand tu dépenses en Surincantation plus de DR que ton Bonus de Force Mentale** sur un sort de Haute Magie : (HEPG 39 l.13)
+
+1. **Le sort fait son effet.** (HEPG 39 l.15)
+2. **Lance 1d100.** Le risque est de 1 % par DR en trop. (HEPG 39 l.13)
+3. **Si tu es touché**, plus aucun sort pendant autant de jours que le résultat. Sur un double, pour toujours. (HEPG 39 l.15)
+
+**L'éviter** : un point de Chance, ou un point de Destin s'il est définitif. (HEPG 39 l.15)
+
+#### Haute Magie › Runes des Cadai
+
+**Un cercle de runes qui te protège.** Il faut *Lire/Écrire*, et de quoi les tracer, ou des pierres gravées. (HEPG 40 l.5)
+
+1. **Test de Savoir (Magie) Intermédiaire (+0)**, un Round par rune, jusqu'à ton Bonus de Force Mentale. (HEPG 40 l.5)
+2. **Reste à portée de main des runes**, et vois-les. Si tu pars, il faudra les reposer. (HEPG 40 l.7, HEPG 40 l.15)
+3. **Chaque rune sert une fois**, avec un sort de Haute Magie : relance un Test de Focalisation, d'Incantation ou de Corruption, une Incantation imparfaite, ou le jet d'épuisement. (HEPG 40 l.7, HEPG 40 l.9-13)
+
+#### Haute Magie › Un cinquième niveau de Carrière
+
+**Mage, prêtre-forgeron de Vaul, Tisseur de tempêtes et Maître du savoir de Hoeth** ont un cinquième niveau. Pour le finir : 25 Augmentations dans ses sept Caractéristiques et dans huit de ses Compétences, et un Talent de ce niveau. (HEPG 38 l.43, HEPG 38 l.45)
+
+### Preuves
+
+> « High Elves following the Wizard Career may be learning magic as an amusing pastime or because their circumstances do not permit them to study magic seriously. Those following the Mage Career are learning under the tutelage of High Elf Mages in preparation for learning High Magic. » — HEPG 35 l.15
+
+> « An Elf following the Wizard Career may not learn High Magic during that Career. They may later take up a career as a Mage, but they must do so from level 1. No matter how impressive a spellcaster they may be, they must still undergo their novitiation. » — HEPG 35 l.17
+
+> « A list of Petty Magic spells is also given on pages 80-81. Before a High Elf Character becomes a Student Mage, they must demonstrate proficiency in these spells, as they are seen as demonstrating the favour of Isha (and are familiar to the tutors who will go on to direct an aspirant's learning). At least four of these spells must be learned. Even an Elf who has mastered several separate Lores of Magic must learn these Petty spells to begin training in High Magic. » — HEPG 35 l.19
+
+> « Unlike Human Wizards, Elf Wizards may learn to channel multiple Winds of Magic. They may take a number of *Arcane Lore (Colour)* Talents equal to their Willpower Bonus. A High Elf Mage may not purchase a new *'Arcane Lore (Colour)* Talent until they have taken at least 10 Advances in the Channelling Skill of, and learned at least four spells from, the previous Lore. These spells may come from the list of Colour Lore spells given in the **WFRP Core Rulebook** or **Winds of Magic**. These stipulations are more lenient than those provided in the **WFRP Core Rulebook** under the assumption that Elf spellcasters in Ulthuan learn the separate Lores of magic in preparation for learning High Magic. High Elves in other settings or learning from Human institutions are expected to gain 20 Advances in Channelling and eight spells from a particular Lore before being trusted to learn another. » — HEPG 35 l.23
+
+> « An Elf spellcaster could fulfil the stipulation to learn four (or eight) spells from the Lore of Fire by learning four (or eight) Arcane spells. However, if you later went on to learn spells from the Lore of Heavens, they would need to be new, different spells. » — HEPG 35 l.25
+
+> « Normally, any Arcane spells purchased as part of an Arcane Lore benefit from that Lore's Lore Attribute. This means that if you learn the Arcane Lore spell *Bolt* as part of your training in the Lore of Fire you ought to record it as *Bolt (Fire)*. If, for some reason, you later wanted to learn Bolt again as part of the Lore of Heavens you could do so, but whilst it would have a similar effect to *Bolt (Fire)*, it would be *Bolt (Heavens)* and count as a new spell in terms of calculating how much XP it costs to learn. » — HEPG 35 l.27
+
+> « Clearly, there is little utility to be gained from learning the same Arcane spell using multiple Winds, though it does mean you could select from several Lore Attributes when casting it. » — HEPG 35 l.29
+
+> « A list of Elven Arcane spells can be found on pages 81-82. Unlike regular Arcane Magic spells, these spells may not be cast using any one lore, but if the spellcaster possesses a particular combination of lores. Elven Arcane spells may count towards the minimum eight spells required to learn a particular lore of magic. However, ayou may only purchase them once you have the required *Arcane Magic* Talents, they will only count towards the minimum four (or eight) spells required to fulfil the criteria for the latest *Arcane Magic* Talent you are learning. » — HEPG 35 l.33
+
+> « Before you can take the *Blessed by Isha* Talent, and begin to learn High Magic, you must possess the following: » — HEPG 35 l.37
+
+> « Learned the *Petty Magic* Talent and at least four of the spells listed on pages 81-82 » — HEPG 35 l.39
+
+> « Completed Student Mage level of the Mage Career » — HEPG 35 l.40
+
+> « Willpower of not less than 80 » — HEPG 35 l.41
+
+> « At least 10 Advances in the *Channelling* (Aqshy) Skill » — HEPG 35 l.42
+
+> « The *Arcane Magic (Fire)* Talent and at least four spells from the Lore of Fire (including any Arcane Spells or Elven Arcane spells bought as part of the Lore of Fire) » — HEPG 35 l.43
+
+> « At least 10 Advances in the *Channelling* (Azyr) Skill » — HEPG 35 l.44
+
+> « The *Arcane Magic (Heavens)* Talent and at least four spells from the Lore of Heavens (including any Arcane spells or Elven Arcane spells bought as part of the Lore of Heavens) » — HEPG 35 l.45
+
+> « At least 10 Advances in the *Channelling* (Chamon) Skill » — HEPG 35 l.46
+
+> « The *Arcane Magic (Metal)* Talent and at least four spells from the Lore of Metal (including any Arcane Spells or Elven Arcane Spells bought as part of the Lore of Metal) » — HEPG 35 l.47
+
+> « At least 10 Advances in the Channelling (*Ghur*) Skill » — HEPG 35 l.48
+
+> « The *Arcane Magic (Beasts)* Talent and at least four spells from the Lore of Beasts (including any Arcane spells or Elven Arcane spells bought as part of the Lore of Beasts) » — HEPG 35 l.49
+
+> « At least 10 Advances in the *Channelling* (Ghyran) Skill » — HEPG 35 l.50
+
+> « The *Arcane Magic (Life)* Talent and at least four spells from the Lore of Life (including any Arcane spells or Elven Arcane spells bought as part of the Lore of Life) » — HEPG 35 l.51
+
+> « At least 10 Advances in the *Channelling* (Hysh) Skill » — HEPG 35 l.52
+
+> « The *Arcane Magic (Light)* Talent and at least four spells from the Lore of Light (including any Arcane spells or Elven Arcane spells bought as part of the Lore of Light) » — HEPG 35 l.53
+
+> « At least 10 Advances in the *Channelling* (Shyish) Skill » — HEPG 35 l.54
+
+> « The *Arcane Magic (Death)* Talent and at least four spells from the Lore of Death (including any Arcane spells or Elven Arcane spells bought as part of the Lore of Death) » — HEPG 35 l.55
+
+> « At least 10 Advances in the *Channelling* (Ulgu) Skill » — HEPG 35 l.56
+
+> « The *Arcane Magic (Shadows)* Talent and at least four spells from the Lore of Shadows (including any Arcane spells or Elven Arcane spells bought as part of the Lore of Shadows) » — HEPG 35 l.57
+
+> « **Skill: Channelling (Qhaysh) (WP) advanced, unique** You have learned how to channel all eight Winds of Magic and combine them into *Qhaysh*. This Skill is required to learn the *High Magic* Talent. » — HEPG 38 l.5
+
+> « A benefit of *Qhaysh* is that in areas where a particular Wind blows weakly, High Magic may still work, though a drawback is that it is no easier to work in an area where a Wind blows strong. If several Winds are impaired in a particular area, the GM may impose a –1 SL or –2 SL penalty to Channelling Tests using *Qhaysh* depending on the number of Winds impaired and the severity of the impairment. Equivalent bonuses may be granted where several Winds blow strongly. » — HEPG 38 l.7
+
+> « You may never have more Advances in Channelling (Qhaysh) than you do in Channelling (Aqshy), Channelling (Azyr), Channelling (Chamon), Channelling (Ghur), Channelling (Ghyran), Channelling (Hysh), Channelling (Shyish), or Channelling (Ulgu). » — HEPG 38 l.9
+
+> « Only Elves can take this Talent. You served as a novitiate of Isha and received the everqueen's blessing in Ulthuan (if you are of the Asur), or Ariel's blessing in Athel Loren (if you are of the Asrai). You may now learn the *High Magic* Talent. » — HEPG 38 l.17
+
+> « *Channelling* (Qhaysh) Skill and *Blessed by Isha* Talent can take this Talent. When you first take this Talent, you benefit from the ability to draw upon Winds of Magic that would otherwise be inaccessible. When casting a spell from the Lores of Beasts, Death, Fire, Heavens, Life, Light, Metal, or Shadows, lack of access to a particular Wind does not impact spellcasting. If you successfully cast a spell, your level in *High Magic* is added to the Overcasting SL you can spend on Overcasting High Magic spells. » — HEPG 38 l.21
+
+> « You may now memorise spells from the Lore of High Magic for the following cost in XP: » — HEPG 38 l.23
+
+| Number of High Magic spells currently known | XP cost for a new High Magic spell | HEPG 38 l.25 |
+|---|---|---|
+| Up to Intelligence Bonus x 1 | 200 XP | HEPG 38 l.27 |
+| Up to Intelligence Bonus x 2 | 400 XP | HEPG 38 l.28 |
+| Up to Intelligence Bonus x 3 | 600 XP | HEPG 38 l.29 |
+| Up to Intelligence Bonus x 4 | 800 XP | HEPG 38 l.30 |
+
+> « You have mastered the advanced art of using celestial movements, dreams, and divination to augment the magic of *Qhaysh*. For each level in *Lileath's Blessing*, add +1 SL to Channelling (*Qhaysh*) Tests. Additionally, each level in *Lileath's Blessing* lets you cast an additional aura spell even when you already have another *Ward*-granting spell in play. This multicasting benefit applies to High Magic spells as well as Colour spells. » — HEPG 38 l.39
+
+> « Certain High Elf spellcasters can enter a fifth level in their Career. These careers are the **Mage** (page 90), the **Smith-priest of Vaul** (page 100), the **Storm Weaver** (page 104), and the **Loremaster of Hoeth** (page 108). » — HEPG 38 l.43
+
+> « In order to complete the fifth level of a Career, you must have 25 Advances in all your Career level's seven Characteristics and in eight of its available Skills. You must also have at least 1 Talent from your current Career level. Skills and Talents you have gained from advancement prior to entering your current Career may count towards this. » — HEPG 38 l.45
+
+> « For the most part, High Magic spells are cast using the same rules as Colour Lores, though they offer more Overcasting options than other spells. You can spend Overcasting Success Levels on these effects in addition to increasing Range, Area of Effect, Duration, Targets, or Damage (see **WFRP Core Rulebook**, page 238, or **Winds of Magic**, page 23). The *High Magic* Talent allows you to increase your Overcasting SL for each level in the Talent but take heed: excessive Overcasting with High Magic risks Magical Burnout. » — HEPG 39 l.5
+
+> « You cast High Magic spells with the usual verbal requirement, however, material ingredients provide no safety benefits for High Magic spells. Instead, spellcasters inscribe divine runes to mitigate the dangers of spellcasting. » — HEPG 39 l.7
+
+> « Each time an Elf user of High Magic Overcasts a High Magic spell, compare the total number of SL they spend on Overcasting (including the normal Overcasting options from the **WFRP Core Rulebook** or **Winds of Magic** as well as any Overcasting options available for the High Magic spell in question). If the SL spent exceeds the Willpower Bonus of the caster, there is a risk of Magical Burnout. The likelihood of burnout is a % chance equal to the excess number of SL used in Overcasting. » — HEPG 39 l.13
+
+> « Magical Burnout is rolled for immediately after the spell is cast, so even if Burnout does occur, it does not prevent the spell from taking effect. Magical Burnout prevents all further spellcasting for a number of days equal to the percentile number rolled on the Magical Burnout roll. If the number rolled is a double, Burnout is permanent. You can negate temporary Magical Burnout by spending a Fortune point, and permanent Magical Burnout by spending a Fate point. Magical Burnout does not affect sensory Talents such as *Second Sight*; it only prevents spellcasting. » — HEPG 39 l.15
+
+> « An Elf spellcaster can enhance High Magic spells and make them safer by inscribing divine runes, which are usually arranged in a circle or mandala and can either be drawn with chalk or inscribed into semi-precious stones. To deploy a rune, a Character must possess the *Read/Write* Talent and pass a **Challenging (+0) Lore (Magic)** Test. They must also have a set of stones inscribed with the runes of the Cadai gods, or a writing kit (or equivalent tools). A Cadai rune takes 1 Round to deploy, and a Character may deploy a number of Cadai runes equal to their Willpower Bonus. » — HEPG 40 l.5
+
+> « Once Cadai runes are deployed, provided the caster can clearly see the runes and remains within arm's length of them, they may use each rune to provide one of the following benefits when casting a High Magic spell, » — HEPG 40 l.7
+
+> « Reroll a Channelling Test » — HEPG 40 l.9
+
+Reroll a Casting Test : `HEPG 40 l.10`.
+
+Reroll a Miscast result : `HEPG 40 l.11`.
+
+> « Reroll a Corruption Test » — HEPG 40 l.12
+
+> « Reroll a Magical Burnout roll » — HEPG 40 l.13
+
+> « If the caster leaves the area in which they deployed the runes and then later returns to them, they must refocus on them to receive the benefits, which means they must be deployed again. » — HEPG 40 l.15
+
+> « **Can you use warpstone to boost High Magic as normal?** » — HEPG 41 l.5
+
+> « Yes, though bear in mind that the risks associated with warpstone cause its use to be regarded as wantonly stupid and reckless by High Elves, and any mage dabbling with it will make themselves a pariah and may even be hunted down by swordmasters, shadow warriors, or the Cult of the Forbidden Blade. » — HEPG 41 l.7
+
+> « Normally, casters with the *Arcane Magic (Metal)* Talent may wear metal armour without penalty; those with the *Arcane Magic (Beasts)* Talent may wear leather armour without penalty. However, when a caster knows multiple Winds, these exceptions only apply if the caster is solely using the particular Wind of Magic and Lore of Magic that the exception would normally apply to. » — HEPG 41 l.11
+
+> « So Hallor, the High Elf Mage, could wear metal armour and be able to cast spells from the Lore of Metal with no penalties. However, if he were to cast a spell from another Lore or an Elven Arcane spell that used *Chamon* in conjunction with another Wind, he would suffer the normal penalty for wearing armour (-1 SL to all Channelling and Casting Tests for every Armour Point on the location with the most armour). » — HEPG 41 l.13
+
+> « Spells from the Lore of High Magic are impaired by the wearing of armour like most magic is. » — HEPG 41 l.15
+
+> « No. If an Elf is casting a High Magic spell and causes a Miscast that would result in an Arcane Mark, they suffer 1d10 days of Magical Burnout instead. » — HEPG 41 l.21
+
+> « Potentially, though the creation of one would be an arduous and dangerous process of research and experimentation. » — HEPG 41 l.25
+
+> « Robes provide a bonus that can be added to any Channelling Tests. Practical Robes confer a bonus of +1 SL, Standard Robes a bonus of +2 SL, and Elaborate Robes a bonus of +3 SL. An Elf Wizard may also wear robes, though such robes will only provide a benefit to a single Wind of Magic, and no single set of robes will help to channel *Qhaysh*. » — HEPG 41 l.29
+
+> « Normally if a spellcaster bears an Enchanted Staff, they reduce the CN of spells from the associated Lore by 1 to a minimum of 0. Such staffs are awarded by institutions such as the Colleges of Magic. » — HEPG 41 l.33
+
+> « A High Elf Mage who studies at the White Tower of Hoeth receives a staff decorated with the crescent tokens of Lileath, goddess of dreams and visions, when they reach the level of Mage. Such staffs reduce the CN of spells from any Colour Magic Lore and the Lore of High Magic by 1. These are precious artefacts made to exacting processes by priests of Vaul, and if a mage were to lose one, they will not find it easy to earn another. » — HEPG 41 l.35

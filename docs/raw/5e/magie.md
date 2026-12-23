@@ -317,6 +317,14 @@ Le débordement au-delà de 00 passe à la table majeure (`CRB 070 l.184`). Le l
 
 ## Second Sight et TYPES OF MAGIC IN THE OLD WORLD — où les Vents se rassemblent
 
+### Règle
+
+#### Voir les Vents › La Seconde vue
+
+**Le Talent *Seconde vue* te fait percevoir les Vents de Magie.** (CRB 021 l.570)
+
+### Preuves
+
 > « The *Second Sight* Talent allows you to perceive the Winds of Magic, and may use it to aid you in Perception, Track, or other Skill Tests where traces of the Winds of Magic might provide clues. A Character with the *Second Sight* Talent cannot simply turn it off, even should they wish to. In areas truly saturated by the Winds of Magic, they suffer Disadvantage on Perception Tests to perceive mundane phenomena. » — `CRB 070 l.69`
 
 > « Such places can be a boon to Wizards who know how to draw upon that magic, however. When a Wizard attempts a Channelling Test in an area where that specific type of power has gathered, they gain Advantage on that Test. The table below lists the various lores of magic, and where the associated power tends to gather. » — `CRB 070 l.71`
@@ -390,6 +398,43 @@ La table ne dit pas ce que valent les SL entre deux rangées, ni si un même sur
 **Implémente :** [État calculé](../implemente.generated.md#5emagieovercasting-depenser-le-surplus-de-sl)
 
 ## Spells — quatre familles et mémorisation
+
+### Règle
+
+#### Apprendre › Les sortes de sorts
+
+| Sorte | Pour qui |
+|---|---|
+| **Sorts mineurs** | Qui a *Magie mineure* |
+| **Sorts de Domaine** | Qui a *Magie des Arcanes* pour ce Domaine |
+| **Sorts d'Arcane** | Tout Domaine. Ils comptent comme des sorts du tien, avec son effet |
+| **Sorts du Chaos** | Qui a *Magie du Chaos* |
+
+(CRB 070 l.113, CRB 070 l.117, CRB 070 l.397)
+
+**On n'apprend un sort de Domaine ou d'Arcane que de quelqu'un qui a le même Talent.** (CRB 070 l.397)
+
+#### Apprendre › Mémoriser un sort
+
+**Dépense les PX, et tu le connais.** (CRB 070 l.117)
+
+| Sorts déjà connus | Mineur | Domaine, Arcane ou Chaos |
+|---|---|---|
+| jusqu'à 5 | 50 PX | 100 PX |
+| 6 à 10 | 100 PX | 200 PX |
+| 11 à 15 | 150 PX | 300 PX |
+| 16 à 20 | 200 PX | 400 PX |
+| 21 et plus | 250 PX | 500 PX |
+
+(CRB 021 l.39-43, CRB 021 l.125-129, CRB 021 l.474-478)
+
+#### Apprendre › Les Talents de lanceur de sorts
+
+- ***Magie mineure*** : tu connais tout de suite 3 sorts mineurs. Tu peux l'oublier pour 100 PX, et tu perds alors ces sorts. (CRB 021 l.468, CRB 021 l.470)
+- ***Magie des Arcanes*** : un seul Domaine, d'habitude, et un de ses sorts offert. Tu peux l'oublier pour 100 PX, et tu perds alors ses sorts. (CRB 021 l.33, CRB 021 l.35)
+- ***Magie du Chaos*** : un seul Domaine, et un de ses sorts offert. 1 point de Corruption à chaque sort que tu apprends. Il ne s'oublie jamais. (CRB 021 l.117, CRB 021 l.119, CRB 021 l.121)
+
+### Preuves
 
 > « The Spells presented in this book come in four varieties. Petty Spells are simple tricks involving small amounts of magic. Lore Spells are those which are exclusive to a particular tradition of magic. Arcane Spells are additional Lore Spells exclusive to their traditions that have similar effects to Arcane Spells of other traditions. Chaos Spells are practised by those who have sold their souls to Chaos. » — `CRB 070 l.113`
 
@@ -485,6 +530,15 @@ Soumis à une Corrupting Influence, tout jet de Minor Miscast Table se fait sur 
 **Implémente :** [État calculé](../implemente.generated.md#5emagiedispelling-contre-sort-et-sorts-durables)
 
 ## Multiple Arcane Lores — plusieurs Lores
+
+### Règle
+
+#### Apprendre › Plusieurs Domaines
+
+- **Un Elfe** peut apprendre autant de Domaines que son Bonus de Force Mentale. Avant chaque nouveau : 8 sorts du précédent. (CRB 070 l.159)
+- **N'importe qui** peut ajouter à son Domaine un seul Domaine sombre, si le MJ est d'accord. (CRB 070 l.159, CRB 021 l.35)
+
+### Preuves
 
 > « An elf spellcaster may learn a number of Arcane Lores equal to their Willpower Bonus. An elf Character may not purchase a new Arcane Magic Talent until they have learned at least 8 Spells from the previous Lore. Any spellcaster may learn a single Dark Lore in addition to another Lore. » — `CRB 070 l.159`
 
@@ -696,6 +750,29 @@ Un Arcane Spell compte en tout comme un Sort du Lore du lanceur, attribut compri
 
 ## Lore of Beasts — attribut, ingrédients et Sorts
 
+### Règle
+
+#### Les huit Couleurs › Ce que chaque sort ajoute
+
+**À chaque sort réussi de ton Domaine**, en plus de l'effet du sort : (CRB 070 l.397)
+
+| Domaine | Effet |
+|---|---|
+| **Bête** (Ghur) | Si tu veux, tu causes la *Peur* pendant ton Bonus de Force Mentale en Rounds |
+| **Cieux** (Azyr) | Les Dégâts ignorent les armures de métal. Et tu gagnes 1 point de Chance, à dépenser avant ton prochain Tour |
+| **Feu** (Aqshy) | Si tu veux, 1 État *En Flammes* à chaque cible, sauf qui a *Magie des Arcanes (Feu)* |
+| **Lumière** (Hysh) | Si tu veux, 1 État *Aveuglé* à chaque cible, sauf qui a *Magie des Arcanes (Lumière)*. Démons et morts-vivants perdent en plus ton Bonus d'Intelligence en Blessures, sans compter Endurance ni armure |
+| **Métal** (Chamon) | Les Dégâts ignorent l'armure de métal, et gagnent autant que ses PA là où ils frappent |
+| **Mort** (Shyish) | Si tu veux, 1 État *Exténué* à chaque cible vivante. Un seul à la fois |
+| **Ombres** (Ulgu) | Les Dégâts ignorent toute armure non magique. +2 DR en Discrétion tant que dure un sort de protection |
+| **Vie** (Ghyran) | Après l'effet du sort, les vivants perdent leurs États *Exténué* et *Hémorragique*, sauf les Traits *Fabriqué*, *Démoniaque*, *Éthéré* et *Mort-vivant*. Les morts-vivants perdent en plus ton Bonus de Force Mentale en Blessures, sans compter Endurance ni armure |
+
+(CRB 071 l.9, CRB 071 l.77, CRB 071 l.143, CRB 071 l.219, CRB 071 l.295, CRB 071 l.366, CRB 071 l.434, CRB 071 l.507, CRB 071 l.509)
+
+**Le Mystique** peut prendre *Magie des Arcanes (Cieux)*, mais n'apprend que *Ironie du Destin*, *Maudit* et les trois *Signes d'Amul*. Pour le reste, il lui faut une Carrière de lanceur de sorts. (CRB 071 l.289)
+
+### Preuves
+
 > « **Lore Attribute:** The Amber Wind, *Ghur*, carries with it a chill, primal ferocity that is unnerving to beasts and sapient creatures alike. Whenever you cast a Spell from the Lore of Beasts, you may also cause *Fear* (see page 183) for the next Willpower Bonus Rounds. » — `CRB 071 l.9`
 
 > « **Ingredients:** Shamans use animal fur, skin, bone, and pelt, wrapped in sinews and daubed with blood runes to focus the Amber Wind. Often claws are scrimshawed, organs dried, and feathers dipped in rare humours, and it's not uncommon to find excrement, urine, and other excretions also used. » — `CRB 071 l.11`
@@ -888,6 +965,17 @@ Liste : `CRB 071 l.505-571`.
 
 ## Lore of Hedgecraft — attribut, ingrédients et Sorts
 
+### Règle
+
+#### Les autres Domaines › Magie naturelle
+
+**Aucun sort sans composant.** Il se trouve près des villages : (CRB 072 l.9)
+
+- **En cherchant deux heures** : Test de Savoir (Folklore) Accessible (+2 DR), pour 1 + DR composants. (CRB 072 l.11)
+- **En l'achetant** : 5 sous l'un. (CRB 072 l.11)
+
+### Preuves
+
 > « **Lore Attribute:** The Hedgefolk believe their lore is a gift from the gods, referring to their spellcasters as the blessed few. Due to their ancient traditions and ingrained belief, their Spells cannot be cast without ingredients, which are an integral part of their spellcasting process. » — `CRB 072 l.9`
 
 > « Fortunately, the ingredients they use are easily found and prepared on the fringes of settlements. You receive 1 + SL ingredients on a successful **Average (+2 SL) Lore (Folklore)** Test after 2 hours of work, or you can buy them for 5 brass pennies each. » — `CRB 072 l.11`
@@ -912,6 +1000,27 @@ Liste : `CRB 072 l.7-78`.
 **Implémente :** [État calculé](../implemente.generated.md#5emagielore-of-hedgecraft-attribut-ingredients-et-sorts)
 
 ## Lore of Witchcraft — attribut, ingrédients et Sorts
+
+### Règle
+
+#### Les autres Domaines › Sorcellerie
+
+- **Un composant n'adoucit une Incantation Imparfaite** que si tu fais 01 à 40 sur la table. Garde ce jet si tu changes de table. (CRB 072 l.81)
+- **Il coûte** le NI du sort en sous. (CRB 072 l.81)
+- **Ou cherche deux heures** : Test de Savoir (Herboristerie), de Survie en extérieur ou de Piégeage, Accessible (+2 DR), pour 1 + DR composants. (CRB 072 l.81)
+- **Focalise** avec Focalisation (Dhar) ou Focalisation (Magick). (CRB 072 l.81)
+
+#### Les autres Domaines › Chaos
+
+| Domaine | Tant que dure le sort, ou à son effet |
+|---|---|
+| **Nurgle** | Toute cible qui perd une Blessure teste pour une *Blessure Purulente* |
+| **Slaanesh** | Les cibles ont −2 DR contre l'*Animosité*, la *Haine* et la Corruption, et +2 DR contre la *Peur* et la *Terreur* |
+| **Tzeentch** | Chaque cible fait un Test de Corruption : raté, 1 point de Corruption ; réussi, 1 point de Chance, jusqu'à la fin de la rencontre |
+
+(CRB 074 l.11, CRB 074 l.39, CRB 074 l.69)
+
+### Preuves
 
 > « Ingredients for Witchcraft only reduce Miscast level if you roll 01–40 on a Miscast table (keep the roll if moving down to a new table). They are, however, cheap and readily available: herbs and body parts of small animals for the most part. Ingredients cost a Spell's CN in brass pennies to purchase. Alternatively, you may spend 2 hours foraging with an **Average (+2 SL) Lore (Herbs)**, **Outdoor Survival**, or **Set Trap** Test: a success produces 1 + SL ingredients. The Lore of Witchcraft may be used with Channelling (*Dhar*) or Channelling (Magick). » — `CRB 072 l.81`
 

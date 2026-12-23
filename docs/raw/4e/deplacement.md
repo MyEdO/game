@@ -4092,7 +4092,7 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 
 #### Sous terre › Foreuse et draisine
 
-| Machine | CO | Éq. | Charge | Mvt | E | B |
+| Machine | CO | Éq. | Chg | Mvt | E | B |
 |---|---|---|---|---|---|---|
 | Foreuse | 200 | 4 | 120 | 3 | 50 | 50 |
 | Sa mèche | 40 | – | – | – | 80 | 10 |
@@ -4107,7 +4107,7 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 
 #### Dans le ciel › Les engins
 
-| Engin | CO | Éq. | Charge | Mvt | E | B |
+| Engin | CO | Éq. | Chg | Mvt | E | B |
 |---|---|---|---|---|---|---|
 | Gyrocoptère | 250 | 1 | 10 | 20 | 40 | 10 |
 | Gyrobombardier | 350 | 1 | 20 | 15 | 45 | 10 |

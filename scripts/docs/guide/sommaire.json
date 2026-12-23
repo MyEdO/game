@@ -610,8 +610,29 @@
     "moment": "Pendant la partie",
     "sujets": [
       {
+        "titre": "Apprendre la magie",
+        "sections": [
+          "4e/magie#seconde-vue",
+          "4e/magie#types-de-sorts",
+          "4e/magie#mémoriser-des-sorts",
+          "4e/magie#domaines-magiques-multiples-nouveau--vdm",
+          "4e/magie#magie-skaven-lrcc-23",
+          "5e/magie#second-sight-et-types-of-magic-in-the-old-world--où-les-vents-se-rassemblent",
+          "5e/magie#spells--quatre-familles-et-mémorisation",
+          "5e/magie#multiple-arcane-lores--plusieurs-lores"
+        ],
+        "dites": [
+          "4e/magie#seconde-vue-révision-vdm",
+          "4e/magie#mémoriser-des-sorts-révision-vdm",
+          "4e/magie#laethyr-et-les-vents-de-magie",
+          "5e/magie#magic--cadre--la-magie-dans-lempire",
+          "5e/magie#the-aethyr--les-vents-de-magie"
+        ]
+      },
+      {
         "titre": "Lancer un sort",
         "sections": [
+          "4e/magie#zone-deffet-zde",
           "4e/magie#test-dincantation",
           "4e/magie#restrictions-dincantation-parole-unicité-ligne-de-vue",
           "5e/magie#casting-test--le-test-dincantation",
@@ -655,7 +676,87 @@
           "4e/magie#tableau-des-incantations-imparfaites-mineures--révision-vdm-d100-verbatim",
           "4e/magie#tableau-des-incantations-imparfaites-majeures--révision-vdm-d100-verbatim",
           "5e/magie#minor-miscast-table--table-d100",
-          "5e/magie#major-miscast-table--table-d100"
+          "5e/magie#major-miscast-table--table-d100",
+          "4e/magie#magie-des-mers--modificateurs-des-vents-en-mer",
+          "4e/magie#tableau-magie-sauvage-d100-verbatim"
+        ],
+        "dites": [
+          "4e/magie#grimoires-révision-vdm",
+          "5e/magie#fumbled-casting--le-double-raté",
+          "5e/magie#duration--durée-dun-sort",
+          "5e/magie#magic-missiles--les-projectiles-magiques",
+          "5e/magie#touch-spells-in-combat--sorts-de-contact",
+          "5e/magie#ingredients--les-ingrédients",
+          "5e/magie#spellcasting-limitations--parole-non-cumul-ligne-de-vue",
+          "5e/magie#critical-and-fumbled-channelling--double-et-interruption",
+          "5e/magie#malignant-influences--sous-une-influence-corruptrice",
+          "5e/magie#using-warpstone--la-malepierre-comme-carburant",
+          "5e/magie#armour-repels-the-winds--larmure-du-lanceur"
+        ]
+      },
+      {
+        "titre": "Les Domaines",
+        "sections": [
+          "4e/magie#attributs-des-domaines-de-la-magie-des-couleurs-ldb-48",
+          "4e/magie#magie-naturelle",
+          "4e/magie#sorcellerie-domaine-hors-collège",
+          "5e/magie#lore-of-beasts--attribut-ingrédients-et-sorts",
+          "5e/magie#lore-of-hedgecraft--attribut-ingrédients-et-sorts",
+          "5e/magie#lore-of-witchcraft--attribut-ingrédients-et-sorts"
+        ],
+        "dites": [
+          "4e/magie#magie-elfique-qhaysh",
+          "4e/magie#magie-noire-dhar",
+          "4e/magie#listes-de-sorts--à-transcrire-séparément",
+          "4e/magie#sorts-de-magie-des-mers-collège-du-baron-henryk",
+          "4e/magie#nouveaux-sorts-darcane-vdm",
+          "5e/magie#the-eight-lores--vents-couleurs-et-ordres",
+          "5e/magie#elven-magic-dark-magic-warpstone-et-other-lores--cadre",
+          "5e/magie#petty-spells--règles-et-index-des-25-sorts",
+          "5e/magie#arcane-spells--règles-et-index-des-24-sorts",
+          "5e/magie#lore-of-death--attribut-ingrédients-et-sorts",
+          "5e/magie#lore-of-fire--attribut-ingrédients-et-sorts",
+          "5e/magie#lore-of-heavens--attribut-ingrédients-et-sorts",
+          "5e/magie#lore-of-life--attribut-ingrédients-et-sorts",
+          "5e/magie#lore-of-light--attribut-ingrédients-et-sorts",
+          "5e/magie#lore-of-metal--attribut-ingrédients-et-sorts",
+          "5e/magie#lore-of-shadows--attribut-ingrédients-et-sorts"
+        ]
+      },
+      {
+        "titre": "Haute Magie",
+        "sections": [
+          "4e/magie#haute-magie--hepg-35-38-à-41"
+        ]
+      },
+      {
+        "titre": "Rituels",
+        "sections": [
+          "4e/magie#la-magie-rituelle-nouveau--vdm",
+          "4e/magie#nouvelles-activités-magiques-vdm",
+          "4e/magie#rituels--liste-vdm",
+          "4e/magie#créer-un-fabriqué--profil--traits-de-fabriqué-vdm",
+          "4e/magie#élémentaires-mineurs-vdm"
+        ]
+      },
+      {
+        "titre": "Lieux magiques et tempêtes",
+        "sections": [
+          "4e/magie#saturation-environnementale-niveaux-dintensité",
+          "4e/magie#lieux-magiques-de-lempire-en-ruine-eer",
+          "4e/magie#corruption-environnementale",
+          "4e/magie#tempêtes-de-magie",
+          "4e/magie#lignes-de-force-et-pierres-gardiennes",
+          "4e/magie#propriétés-des-pierres-gardiennes",
+          "4e/magie#cercles-doghams",
+          "4e/magie#corruption-des-lignes-de-force-et-pierres-gardiennes",
+          "4e/magie#nexus-de-puissance-et-jonctions-telluriques",
+          "4e/magie#appuis-arcaniques",
+          "4e/magie#corruption-des-nexus-et-appuis-arcaniques-morrslieb"
+        ],
+        "dites": [
+          "4e/magie#grand-vortex",
+          "4e/magie#résumé-des-phénomènes-arcaniques-table-verbatim"
         ]
       },
       {
@@ -1121,6 +1222,13 @@
         ]
       },
       {
+        "titre": "Être un Haut Elfe",
+        "sections": [
+          "4e/creation#être-un-haut-elfe--hepg-16-à-20",
+          "4e/creation#danse-de-lépée--hepg-30"
+        ]
+      },
+      {
         "titre": "Caractéristiques, Compétences et Talents",
         "sections": [
           "4e/caracteristiques#les-10-caractéristiques",
@@ -1268,6 +1376,12 @@
         ]
       },
       {
+        "titre": "Marchés elfiques",
+        "sections": [
+          "4e/equipement#marchés-elfiques--hepg-09"
+        ]
+      },
+      {
         "titre": "Auberges et tavernes",
         "sections": [
           "4e/batiments#auberges-et-tavernes--tirer-un-établissement--tav-4-à-11",
@@ -1302,6 +1416,12 @@
           "5e/social#public-speaking--la-foule",
           "5e/social#entertain-perform-play--donner-un-spectacle",
           "5e/social#gossip-and-rumours--répandre-une-rumeur"
+        ]
+      },
+      {
+        "titre": "Mener une intrigue",
+        "sections": [
+          "4e/contacts#mener-une-intrigue--hepg-51-52"
         ]
       },
       {
@@ -1637,7 +1757,8 @@
       "Créer un objet magique": "Commander ou créer un objet magique~Ce qu'il faut",
       "Écrire un parchemin": "Parchemins~En écrire un",
       "Forger une rune": "Runes naines~Le Test étendu",
-      "Augure": "Prédire l'avenir, lire le passé~Le Test d'Augure"
+      "Augure": "Prédire l'avenir, lire le passé~Le Test d'Augure",
+      "Accomplir un Rituel": "Rituels~Entre deux aventures"
     },
     "sujets": []
   },

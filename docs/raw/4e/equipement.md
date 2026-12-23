@@ -43,6 +43,7 @@
 - Traits de navire (MDG) : Peu maniable, Renforcé, Robuste, Solide (effets E/B/Contenance/DR + modif. coût)
 - Améliorations de navire (MDG) : Ancre, Bélier, Blindage, Cabine de luxe, Clinfoc, Embarcation de bord, Figure de proue, Freins, Lissage, Nid-de-pie, Propulsion à vapeur, Ralentisseurs latéraux, Sabord
 - Pièces d'artillerie navale (MDG) : Balistes/Canons/Mortiers/Pierriers, munitions, placement des canons, nouveaux Atouts/Défauts (Arme d'équipe, Tir de zone)
+- [Marchés elfiques — HEPG 09](#marchés-elfiques--hepg-09)
 
 ---
 
@@ -2086,3 +2087,262 @@ Si un Défaut ainsi reçu est déjà présent, c'est **–10** supplémentaire �
 
 **Implémente :** [État calculé](../implemente.generated.md#4eequipementpieces-d-artillerie-navale-mdg)
 
+---
+
+## Marchés elfiques — HEPG 09
+
+**Source :** HEPG 09 l.5, HEPG 09 l.9-13, HEPG 09 l.17-21, HEPG 09 l.30-42, HEPG 09 l.44-46, HEPG 09 l.53-68, HEPG 09 l.74, HEPG 09 l.76, HEPG 09 l.78, HEPG 09 l.80-91, HEPG 09 l.105, HEPG 09 l.110-120, HEPG 09 l.128-131, HEPG 09 l.133-139, HEPG 09 l.145-150, HEPG 09 l.152, HEPG 09 l.154-160, HEPG 09 l.169-174, HEPG 09 l.176-188
+
+### Règle
+
+#### Marchés elfiques › Acheter en Ulthuan
+
+- **Ces prix ne valent que chez les Hauts Elfes**, en Ulthuan et dans leurs comptoirs. Ailleurs, le moindre de ces objets est une rareté. (HEPG 09 l.9)
+- **Tout objet elfique** est au moins *Solide 1* et *Raffiné 1*, sauf les produits courants. (HEPG 09 l.5)
+- **Leur monnaie est le Dragon**, une pièce d'or qui vaut une douzaine de CO. Les petits achats en monnaie humaine coûtent plus cher. (HEPG 09 l.11)
+- **Un objet Unique ne se vend pas.** On le confie à qui s'en montre digne, et gare à qui s'en sert mal. Pour en fabriquer un, compte-le comme Exotique ; les matières valent le quart de son prix. (HEPG 09 l.17, HEPG 09 l.19, HEPG 09 l.21)
+
+#### Marchés elfiques › Armes
+
+| Arme | Prix | Enc. | Dégâts | Allonge, Atouts |
+|---|---|---|---|---|
+| Épée | 4 CO | 1 | BF+4 | Moyenne |
+| Dague | 3 CO 4/– | 0 | BF+2 | Très courte |
+| Bouclier | 8 CO | 1 | BF+2 | Très courte. Défensive, Protectrice 2 |
+| Lance de cavalerie | 4 CO | 3 | BF+6 | Très longue. Percutante, Empaleuse |
+| Hallebarde | 8 CO | 3 | BF+4 | Longue. Défensive, Taillade, Empaleuse |
+| Lance | 3 CO | 2 | BF+4 | Très longue. Empaleuse |
+| Grande hache | 16 CO | 3 | BF+6 | Longue. Taillade, Percutante, Épuisante |
+| Grande épée de Hoeth | 2 000 CO | 2 | BF+6 | Longue. Dévastatrice, Taillade |
+
+(HEPG 09 l.30-40)
+
+- **Toutes *Solides 1* et *Raffinées 1***, sauf l'épée de Hoeth, *Solide 3* et *Raffinée 3*. (HEPG 09 l.30-40)
+- **Commune**, sauf la grande hache, Limitée, la lance de cavalerie, Rare, et l'épée de Hoeth, Unique. (HEPG 09 l.30-40)
+- **La lance de cavalerie** n'est qu'une arme improvisée quand tu n'as pas chargé. (HEPG 09 l.42)
+- **La grande épée de Hoeth** sert à la *Danse de l'épée*. Elle n'est pas enchantée. (HEPG 09 l.46)
+
+#### Marchés elfiques › Armures
+
+| Pièce | Ithilmar | Dragon | PA |
+|---|---|---|---|
+| Plastron | 1 280 CO, Enc. 1 | 10 240 CO, Enc. 3 | 2 |
+| Casque ouvert | 256 CO, Enc. 0 | 2 048 CO, Enc. 1 | 2 |
+| Brassards | 1 024 CO, Enc. 1 | 8 192 CO, Enc. 3 | 2 |
+| Jambières | 1 280 CO, Enc. 1 | 10 240 CO, Enc. 3 | 2 |
+| Heaume | 384 CO, Enc. 0 | 3 072 CO, Enc. 2 | 2 |
+
+(HEPG 09 l.53-57, HEPG 09 l.60-64)
+
+- **Comme l'armure de plaques** : *Impénétrable* et *Points faibles*, sauf le casque ouvert, *Partiel*. −10 en Discrétion quand tu la portes. (HEPG 09 l.53-64, HEPG 09 l.68)
+- **Malus** : casque ouvert −10 en Perception, heaume −20 en Perception, jambières −10 en Discrétion. (HEPG 09 l.54, HEPG 09 l.56-57)
+- **Ithilmar** : *Solide 2* et *Raffiné 2*. Portée à la main, au moins 1 d'Encombrement. Une autre pièce d'ithilmar coûte 128 fois son prix ordinaire. (HEPG 09 l.53-57, HEPG 09 l.74, HEPG 09 l.76)
+- **Heaume d'Ithiltaen** : 1 536 CO, *Raffiné 4*, un heaume d'ithilmar pour le reste. (HEPG 09 l.58)
+- **Dragon** : *Solide 3* et *Raffiné 2*, en plaques seulement, 1 024 fois le prix ordinaire. (HEPG 09 l.60-64, HEPG 09 l.78, HEPG 09 l.89)
+
+**L'armure de Dragon craint peu le feu.** À un endroit qu'elle couvre : (HEPG 09 l.80, HEPG 09 l.82)
+
+- pas d'État *En Flammes*. Contre des flammes qui ne visent aucun endroit, il faut l'armure complète. (HEPG 09 l.80)
+- contre la chaleur, ses PA doublent, et rien ne les ignore. (HEPG 09 l.84, HEPG 09 l.85)
+- elle ne protège ni de l'étouffement, ni de la fumée, ni d'une fournaise où l'on reste. (HEPG 09 l.87)
+
+**Cape de Lion blanc** : 20 CO, Enc. 2, Exotique, 2 PA au corps, *Raffinée 2* et *Partielle*. (HEPG 09 l.66)
+
+#### Marchés elfiques › Herbes et boissons
+
+| Produit | Prix | Disponibilité |
+|---|---|---|
+| Lotus noir | 10 CO | Limitée |
+| Fleur de lune | 7 CO | Exotique |
+| Tonique digestif | 1/– | Commune |
+| Racine de terre | 1 CO | Commune |
+| Faxtoryll | 5/– | Limitée |
+| Potion de guérison | 4/– | Commune |
+| Cataplasme de guérison | 5/– | Commune |
+| Belladone | 1 CO | Limitée |
+| Soude commune | 4/– | Commune |
+| Potion de vitalité | 6/– | Commune |
+| Brin de feuillecœur | 1 CO | Exotique |
+| Vin de narinocha, la bouteille | 6/– | Limitée |
+| Extrait de racine-soleil, la fiole | 2 CO | Limitée |
+| Palliatif verdoyant, la fiole | 1 CO | Rare |
+
+(HEPG 09 l.110-120, HEPG 09 l.128-131)
+
+- **Introuvables en Ulthuan** : le champignon Bonnet de fou, le Délice de Ranald et le Crachat d'araignée. (HEPG 09 l.105)
+- **Feuillecœur** : brûlée, elle retire 1 État *Exténué* à un dragon qui la respire, et attire tout dragon éveillé qui la voit ou la sent. Il peut mal le prendre. (HEPG 09 l.133, HEPG 09 l.135)
+- **Racine-soleil** : 10 doses par fiole. Bois-en une : +20 aux Tests contre les maladies pendant une semaine. (HEPG 09 l.152)
+
+**Palliatif verdoyant** : une dose par fiole. Pour un Elfe, pendant 12 heures : (HEPG 09 l.154)
+
+- pas de *Frénésie*. (HEPG 09 l.156)
+- son *Yenlui* devient équilibré. (HEPG 09 l.157)
+- ni bonus ni malus d'un Rêve ou d'une Obsession. (HEPG 09 l.158)
+- il relance ses Tests de Calme ratés contre la *Peur* et la *Terreur*. (HEPG 09 l.159)
+- il oublie *Préjugé*, *Animosité* et *Haine*. (HEPG 09 l.160)
+
+**Vin de narinocha** : Test de Résistance à l'alcool Intermédiaire (+0) par verre. Un Elfe qui devrait lancer sur la table d'ivresse lance ici : (HEPG 09 l.139)
+
+| 1d10 | Jusqu'à ce que tu dessaoules |
+|---|---|
+| 1–2 | *Yenlui* clair, −1 DR en Perception |
+| 3–4 | *Yenlui* sombre, −1 DR en Perception |
+| 5–6 | −4 DR en Perception |
+| 7–8 | *Yenlui* équilibré |
+| 9 | *Yenlui* sombre, −2 DR en Perception |
+| 10 | *Yenlui* sombre, −2 DR en Perception |
+
+(HEPG 09 l.145-150)
+
+#### Marchés elfiques › Objets enchantés
+
+| Objet | Prix | Ce qu'il fait |
+|---|---|---|
+| **Aethyrolabe** | 350 CO, Exotique | Test de Savoir (Magie) (+0) pour lire la force des Vents autour de toi, ou (−20) pour trouver où l'un d'eux se concentre |
+| **Plume de phénix de feu** | 300 CO, Exotique | Brûle un an : éclaire comme une lanterne, met le feu comme une torche |
+| **Plume de phénix de givre** | 400 CO, Exotique | Glacée un an : éclaire comme une bougie, refroidit comme un bloc de glace |
+| **Bâton de nuitorme** | 500 CO, Exotique | *Résistance à la Magie 3* contre la Sorcellerie, la Démonologie, la Nécromancie, la Magie noire et le Chaos |
+| **Bâton du Bosquet éternel** | 350 CO, Rare | −4 DR pour travailler ce bois. L'arme d'hast ou l'arc qu'on en tire est *Solide 4* |
+| **Éclat de pierre de voie** | 700 CO, Rare | Test de Prière (+0) pour sentir où est la pierre de voie la plus proche. Sert à méditer sur ton *Yenlui* |
+
+(HEPG 09 l.169-174, HEPG 09 l.176-188)
+
+### Preuves
+
+> « In the markets and emporiums of Ulthuan, items will be made for Elves by Elves. Other than basic consumables, items purchased from Elven markets will always have at least one level each of the *Durable* and *Fine* Qualities. » — HEPG 09 l.5
+
+> « The prices and Availability of items listed here apply only to markets in High Elven cities and outposts. Even the more mundane items, such as herbs gathered in Avelorn or swords crafted by Elven smiths, would be regarded as exotic curios or priceless antiques in the markets of the Empire. » — HEPG 09 l.9
+
+> « The Asur use their own coinage, based around large coins of pure gold called Dragons. A Dragon may be worth the equivalent of a dozen Gold Crowns. High Elf merchants are often more open to fair exchange of goods or services of equivalent value when trading with each other. Human merchants visiting Ulthuan will find that small transactions come with surcharges to account for the inconvenience of dealing with Human coinage. » — HEPG 09 l.11
+
+> « For the sake of convenience, prices are still given in Crowns, Shillings, and Pennies, even if the actual coins used by Elves will be different, and worth more in terms of the precious metals from which they are minted. » — HEPG 09 l.13
+
+> « Certain items described in this section may be found amongst the trappings of Elven heroes and successful adventurers but are not the sort of things sold at a market. Ithilmar helms and greatswords of Hoeth are designed with specific individuals and purposes in mind. They are prized treasures of Ulthuan, and not for sale. » — HEPG 09 l.17
+
+> « When crafting an item of *Unique* Availability, count it as *Exotic* for the purpose of Difficulty. Raw materials are worth quarter of the item's value throughout Ulthuan, but much more expensive abroad (even securing materials such as ithilmar ore or nightlem wood outside Ulthuan might be regarded as a concern by the High Elves). » — HEPG 09 l.19
+
+> « Prices cover the possibility of such an item finding its way to market as a result of theft, scavenging, or desperation. However, items marked with the *Unique* Availability are made to exacting processes and in such small numbers that they almost never appear for sale. Such an item may be granted to a Character if they show promise in a pertinent Career, which may spare them the need to buy it. However, where such items are provided to a Character, those providing them will not tolerate their misuse. Should a Character with a *Unique* item be seen to put it to wicked or ignoble purposes, they will be regarded as an enemy by most Asur. » — HEPG 09 l.21
+
+| Sword | 4 GC | 1 | Common | Average | +SB+4 | Durable 1, Fine 1 | HEPG 09 l.30 |
+|---|---|---|---|---|---|---|---|
+| Dagger | 3 GC 4/– | 0 | Common | Very Short | +SB+2 | Durable 1, Fine 1 | HEPG 09 l.31 |
+| Shield | 8 GC | 1 | Common | Very Short | +SB+2 | Defensive, Durable 1, Fine 1, Shield 2 | HEPG 09 l.32 |
+| Lance | 4 GC | 3 | Rare | Very Long | +SB+6* | Durable 1, Fine 1, Impact, Impale | HEPG 09 l.34 |
+| Halberd | 8 GC | 3 | Common | Long | +SB+4 | Defensive, Durable 1, Fine 1, Hack, Impale | HEPG 09 l.36 |
+| Spear | 3 GC | 2 | Common | Very Long | +SB+4 | Durable 1, Fine 1, Impale | HEPG 09 l.37 |
+| (2H) Great Axe | 16 GC | 3 | Scarce | Long | +SB+6 | Durable 1, Fine 1, Hack, Impact, Tiring | HEPG 09 l.39 |
+| (2H) Greatsword of Hoeth | 2000 GC | 2 | Unique | Long | +SB+6 | Damaging, Durable 3, Fine 3, Hack | HEPG 09 l.40 |
+
+> « \*Lances count as Improvised Weapons if used on a Turn where you have not Charged. » — HEPG 09 l.42
+
+> « **Greatsword of Hoeth:** Forged beneath the Tower of Hoeth, using techniques even the priests of Vaul are envious of, the Hoeth-forged magical blade is almost as long as an Elf is tall. Perfectly balanced, with enchantments woven when forging and tempering the » — HEPG 09 l.44
+
+> « steel to ensure its perfection, and adorned with ornate patterns on blade and hilt, each is a unique work of art. Whilst they are crafted using magical means, the blades themselves are not enchanted. They are, however, required in order to use sword-dancing techniques (see page 68). » — HEPG 09 l.46
+
+| Breastplate | 1280 GC | 1 | Unique | — | Body | 2 | Durable 2, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.53 |
+|---|---|---|---|---|---|---|---|---|
+| Open Helm | 256 GC | 0 | Unique | –10 Perception | Head | 2 | Durable 2, Fine 2, Partial | HEPG 09 l.54 |
+| Bracers | 1024 GC | 1 | Unique | — | Arms | 2 | Durable 2, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.55 |
+| Plate Leggings | 1280 GC | 1 | Unique | –10 Stealth | Legs | 2 | Durable 2, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.56 |
+| Helm | 384 GC | 0 | Unique | –20 Perception | Head | 2 | Durable 2, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.57 |
+| Ithiltaen Helm | 1536 GC | 0 | Unique | –20 Perception | Head |  | Durable 2, Fine 4, Impenetrable, Weakpoints | HEPG 09 l.58 |
+| Breastplate | 10240 GC | 3 | Unique | — | Body | 2 | Durable 3, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.60 |
+| Open Helm | 2048 GC | 1 | Unique | –10 Perception | Head | 2 | Durable 3, Fine 2, Partial | HEPG 09 l.61 |
+| Bracers | 8192 GC | 3 | Unique | — | Arms | 2 | Durable 3, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.62 |
+| Plate Leggings | 10240 GC | 3 | Unique | –10 Stealth | Legs | 2 | Durable 3, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.63 |
+| Helm | 3072 GC | 2 | Unique | –20 Perception | Head | 2 | Durable 3, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.64 |
+| Cloak | 20 GC | 2 | Exotic | — | Body | 2 | Fine 2, Partial | HEPG 09 l.66 |
+
+> « \* Ithilmar and Dragon Armour behave as Plate in all respects other than where noted, and impose a penalty of –10 to Stealth Tests when worn. » — HEPG 09 l.68
+
+> « Whilst Ithilmar Armour is light, it is still bulky, and thus a piece of Ithilmar Plate incurs a minimum Enc of 1 when carried rather than worn. » — HEPG 09 l.74
+
+> « Prices for Ithilmar Plate are given, though it may also be used for the forging of scale, chain, or barding for horses. Ithilmar Armour pieces are always *Unique* Availability and massively expensive. To work out the price of a piece of Ithilmar Armour, take the listed price for the regular equivalent and double it seven times (multiply it by 128). So a Mail Coif from the **WFRP Core Rulebook** with a cost of 1 GC would be 128 GC if made from ithilmar, a set of Plate Bracers with a cost of 8 GC would be 1024 GC, and so on. We have worked out the price of common ithilmar items in the table above. » — HEPG 09 l.76
+
+> « **Dragon Armour**: This magical mail is also forged in the weapon shops of Vaul's Anvil. It is made of specially crafted enchanted steel that is magically resistant to extremes of heat. Only pieces of plate armour can be Dragon Armour. » — HEPG 09 l.78
+
+> « If Dragon Armour is worn on a Hit Location that is struck by an attack that would inflict an *Ablaze* Condition, the Condition is not inflicted. If a Character wearing a full suit of Dragon Armour encounters a circumstance that would see them suffer *Ablaze* Conditions regardless of Hit Locations, they are protected, but a Character wearing partial Dragon Armour would not be. » — HEPG 09 l.80
+
+> « Furthermore, the armour offers a great deal of protection against attacks that inflict Damage due to them being hot. If an attack is heat-based in any way — such as a Dragon's Fire Breath attack or a spell from the Lore of Fire — then any Hit Location protected by Dragon Armour benefits from the following: » — HEPG 09 l.82
+
+> « If the attack is noted as ignoring armour, it may not ignore Dragon Armour. » — HEPG 09 l.84
+
+> « The Dragon Armour's AP is doubled against that attack. » — HEPG 09 l.85
+
+> « Dragon Armour may also provide protection against other forms of heat or fire at the GM's discretion. Whilst it protects the wearer from short blasts of direct heat, it does not prevent them suffering from lack of air, poisonous fumes, or blinding smoke. A wearer of Dragon Armour still suffers from extreme heat exposure, and if they remain within a hot environment there is only so much the armour can do — a wearer of Dragon Armour could stand to be splashed with hot lava, but they could not go swimming in the caldera of an active volcano. » — HEPG 09 l.87
+
+> « Dragon Armour pieces are always *Unique* Availability and massively expensive. To work out the price of a piece of Dragon Armour, take the listed price for the regular equivalent and double it ten times (multiply it by 1024). So a Helm from the **WFRP Core Rulebook** with a cost of 3 GC would be 3072 GC as Dragon Armour, a Breastplate with a cost of 10 GC would be 10240 GC, and so on. » — HEPG 09 l.89
+
+> « **White Lion Cloak:** The White Lions are fierce predators that roam the wilds of the northernmost kingdoms, particularly Chrace. Their pelts are famed for their thick hides and heavy coats of hair, and can provide a degree of protection. Whilst some White Lion cloaks make it to market, it ought to be noted that in Chrace it is considered vulgar to wear one unless the wearer hunted and slew the White Lion from which the pelt was taken. » — HEPG 09 l.91
+
+> « Certain items are not available in Ulthuan, however. Map Cap Mushrooms, Ranald's Delight, and Spit are made from ingredients that aren't found in the Elven kingdoms, and there is insufficient demand to justify their importation. » — HEPG 09 l.105
+
+| Black Lotus | 10 GC | 0 | Scarce | HEPG 09 l.110 |
+|---|---|---|---|---|
+| Moonflower | 7 GC | 0 | Exotic | HEPG 09 l.111 |
+| Digestive Tonic | 1/– | 0 | Common | HEPG 09 l.113 |
+| Earth Root | 1 GC | 0 | Common | HEPG 09 l.114 |
+| Faxtoryll | 5/– | 0 | Scarce | HEPG 09 l.115 |
+| Healing Draught | 4/– | 0 | Common | HEPG 09 l.116 |
+| Healing Poultice | 5/– | 0 | Common | HEPG 09 l.117 |
+| Nightshade | 1 GC | 0 | Scarce | HEPG 09 l.118 |
+| Salwort | 4/– | 0 | Common | HEPG 09 l.119 |
+| Vitality Draught | 6/– | 0 | Common | HEPG 09 l.120 |
+
+| Heartleaf (1 halm) | 1 GC | 0 | Exotic | HEPG 09 l.128 |
+|---|---|---|---|---|
+| Narinocha Wine, bottle | 6/– | 0 | Scarce | HEPG 09 l.129 |
+| Sunroot Extract, vial | 2 GC | 0 | Scarce | HEPG 09 l.130 |
+| Viridescent Palliative, vial | 1 GC | 0 | Rare | HEPG 09 l.131 |
+
+> « **Heartleaf:** A dried halm of this herb gives off a pungent smell and fierce bright light when burned. Dragons find the light and the smell stimulating, so the herb is used by the dragonriders of Caledor to rouse their mounts from sleep or summon them to war. A Dragon that inhales the fumes of burning Heartleaf loses 1 *Fatigued* Condition. » — HEPG 09 l.133
+
+> « If Heartleaf is burned where an awakened Dragon can see it or smell it, the Dragon is immediately aware of it. If that Dragon has a history of cooperation with Elves, they know the burning herb is intended to attract their attention and may act accordingly. Even if a Dragon is well-disposed to Elves they may resent being roused, especially if those who sought their attention do not treat them respectfully, expect them to act against their own interests, or do not have a serious reason for interacting with them. Wild or hostile Dragons are unlikely to be friendly if Heartleaf is used to attract their attention. » — HEPG 09 l.135
+
+> « **Narinocha Wine:** During the reign of Caradryel, Aevin Thornchanter was transformed into a narinocha plant while attempting to harness the Wind of *Ghyran*. 750 years later, Alaesir Greydawn dispelled the magic holding Aevin in plant form. The pair used their combined learning to produce a wine fermented from narinocha pods that proved popular in the courts of Ulthuan. It is one of several wines Elves enjoy that instead induce feelings of relaxation and vivid visions. » — HEPG 09 l.137
+
+> « When imbibing a glass of Narinocha Wine, a drinker must make a **Challenging (+0) Consume Alcohol** Test. Those who fail the Test suffer from the effects of alcohol as normal, but any Elves called upon to roll on the Stinking Drunk table use the alternative results given here. » — HEPG 09 l.139
+
+| 1–2 | **Reassuring Mirage.** Gain *Yenlui (Light)*. Until you sober up, Perception Tests suffer from –1 SL. | HEPG 09 l.145 |
+|---|---|---|
+| 3–4 | **Disquieting Illusion.** Gain *Yenlui (Dark)*. Until you sober up, Perception Tests suffer from –1 SL. | HEPG 09 l.146 |
+| 5–6 | **Kaleidoscopic Confusion.** Until you sober up, Perception Tests suffer from –4 SL. | HEPG 09 l.147 |
+| 7–8 | **Vision of the Annuliis.** Gain *Yenlui (Balanced)*. | HEPG 09 l.148 |
+| 9 | **Dream of Bucolic Avelorn.** Gain *Yenlui (Dark)*. Until sober, Perception Tests suffer from –2 SL. | HEPG 09 l.149 |
+| 10 | **Nightmare of Mirai.** Gain *Yenlui (Dark)*. Until you sober up, Perception Tests suffer from –2 SL. | HEPG 09 l.150 |
+
+> « **Sunroot Extract:** This health tonic does much to fortify the constitution, but only regular consumption can be shown to be beneficial. A vial contains ten doses, one of which may be added to a glass of spring water in order to create a refreshing drink. If a Character drinks, for the following week they benefit from a +20 bonus to any Tests to resist contracting a disease. » — HEPG 09 l.152
+
+> « **Viridescent Palliative:** This pale green liquid is consumed by Elves in order to calm their desires. Each vial contains one dose of the palliative. After drinking, for the following 12 hours, an Elf experiences the following effects: » — HEPG 09 l.154
+
+May not enter *Frenzy* : `HEPG 09 l.156`.
+
+Yenlui becomes Balanced : `HEPG 09 l.157`.
+
+> « May not benefit from any bonuses (but may ignore any penalties) resulting from a Dream or Obsession » — HEPG 09 l.158
+
+> « May reroll failed Cool Tests to avoid *Fear* or *Terror* » — HEPG 09 l.159
+
+> « Must ignore *Prejudice, Animosity,* or *Hatred* » — HEPG 09 l.160
+
+| Aethyrolabe | 350 GC | 1 | Exotic | HEPG 09 l.169 |
+|---|---|---|---|---|
+| Flamespyre Phoenix Feather | 300 GC | 0 | Exotic | HEPG 09 l.170 |
+| Frostheart Phoenix Feather | 400 GC | 0 | Exotic | HEPG 09 l.171 |
+| Staff of Nightelm | 500 GC | 1 | Exotic | HEPG 09 l.172 |
+| Staff of the Eternal Grove | 350 GC | 1 | Rare | HEPG 09 l.173 |
+| Wayshard | 700 GC | 0 | Rare | HEPG 09 l.174 |
+
+> « **Aethyrolabe:** A device of interlocking brass discs and crystal lenses that is made by mages at the White Tower of Hoeth. The user of an Aethyrolabe can discern the relative concentrations of the Winds of Magic in a given area on a **Challenging (+0) Lore (Magic)** Test. They may also use the device to point to the nearest concentration of a particular Wind on a **Hard (-20) Lore (Magic)** Test. » — HEPG 09 l.176
+
+> « **Flamespyre Phoenix Feather:** A feather plucked from a Flamespyre Phoenix will continue to burn brightly for about a year, making them prized by those who wish to use them as sources of illumination or combustion. The feather casts light with the same degree of intensity as a lantern, and may set things ablaze as effectively as a torch. » — HEPG 09 l.178
+
+> « **Frostheart Phoenix Feather:** A feather plucked from a Frostheart Phoenix remains freezing cold for about a year. They cast a dim, cold light that provides the same sort of illumination as a candle and radiate sub-zero chill that refrigerates with the same efficacy as a brick of ice. » — HEPG 09 l.180
+
+> « Mages, adventurers, and members of cults of pleasure prize Phoenix feathers, though how to safely transport them is a problem left to the buyer. » — HEPG 09 l.182
+
+> « **Staff of Nightelm:** Groves of nightelm trees once flourished throughout the realm of Ellyrion but most of them were destroyed during the earliest days of strife between Asur and Druchii. Staffs of Nightelm are said to protect their bearers from hostile magic. If the bearer of a staff is targeted with any spell from the Lores of Witchcraft, Daemonology, Necromancy, Dark Magic, or any Chaos Lore, the bearer counts as having the *Magic Resistance 3* Creature Trait. These staffs are sometimes used as the shafts for polearms. » — HEPG 09 l.184
+
+> « **Staff of The Eternal Grove:** The trees of the Eternal Grove of Eataine are bathed in the Winds of Magic. They grow slowly and produce wood of exceptional hardness, so much so that those carpenters who work it must go to tremendous efforts to shape the wood. Any attempts to craft an item from the wood suffer from a penalty of –4 SL. Polearms and bows made from a Staff of the Eternal Grove possess the *Durable* 4 Quality. » — HEPG 09 l.186
+
+> « **Wayshard:** Wayshards are either the remains of waystones that were shattered, or small pocketable waystones in and of themselves. These shards contain the essence of Elven soulstuff to keep them safe from predatory gods, and they would only be sold to an individual who could be trusted to keep them secure and protected from those who would defile them. Wayshards can be used to find a way to the nearest waystone, and are commonly used to navigate the mists of Yvresse. A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone. » — HEPG 09 l.188

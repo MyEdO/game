@@ -4,6 +4,8 @@
 > Les champs **Implémente** référencent le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
 Ce fichier couvre le **processus complet de création de Personnage** (étapes 1 à 9 du LDB 04/05) avec toutes les tables verbatim. Il renvoie à [`carrieres.md`](carrieres.md) pour le contenu des Carrières (schémas, compétences/talents par niveau), à [`competences.md`](competences.md) et [`talents.md`](talents.md) pour leurs définitions, et à [`avancement.md`](avancement.md) pour la dépense des PX bonus obtenus à la création.
+- [Être un Haut Elfe — HEPG 16 à 20](#être-un-haut-elfe--hepg-16-à-20)
+- [Danse de l'épée — HEPG 30](#danse-de-lépée--hepg-30)
 
 ---
 
@@ -1662,3 +1664,360 @@ Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 202
 | 40 Augmentations de Compétences de carrière (max 10 / Comp.) | `src/engine/character.ts` (`CAREER_SKILL_ADVANCES`) · `src/noyau/creation/brouillon.ts` |
 | Magie mineure : BFM sorts mémorisés à la création | `src/noyau/creation/brouillon.ts` (`pettySpellQuota`) — `LDB 10 l.714` |
 | Compétences/Talents des Races LDB | `src/data/species.json` |
+
+---
+
+## Être un Haut Elfe — HEPG 16 à 20
+
+**Source :** HEPG 16 l.13-15, HEPG 16 l.21-26, HEPG 16 l.30-38, HEPG 16 l.44-46, HEPG 16 l.50, HEPG 16 l.56, HEPG 16 l.62-66, HEPG 16 l.72-74, HEPG 17 l.9, HEPG 17 l.13-17, HEPG 17 l.21, HEPG 17 l.27-36, HEPG 18 l.7-13, HEPG 18 l.19-28, HEPG 19 l.11-27, HEPG 19 l.33-42, HEPG 20 l.5-11, HEPG 20 l.21-26, HEPG 20 l.30
+
+### Règle
+
+#### Haut Elfe › Yenlui
+
+**L'équilibre entre la lumière et l'ombre de ton âme.** On le note comme un Trait de psychologie, seulement si tu te conduis à l'extrême : *Yenlui* clair, équilibré ou sombre. (HEPG 16 l.13)
+
+| Ce que tu fais | Tu glisses vers |
+|---|---|
+| Cruauté | l'ombre |
+| Excès de plaisirs | l'ombre |
+| Gagner un point de Corruption | l'ombre |
+| Bonté exceptionnelle | la lumière |
+| Te priver de plaisirs | la lumière |
+| Méditer longuement, avec un éclat de pierre de voie ou à un sanctuaire des Cadai | la lumière |
+
+(HEPG 16 l.21-26)
+
+**Le MJ décide** : sur un acte marquant, ou en regardant ta conduite à la fin du mois ou au début d'un intermède. (HEPG 16 l.15)
+
+| Yenlui | Ton âge | Malus |
+|---|---|---|
+| **Sombre** | jusqu'à 350 ans | Haute Magie −2 DR. Endurance et Force Mentale −1 DR |
+| | plus de 350 ans | Haute Magie −3 DR. Endurance et Force Mentale −2 DR, Sociabilité −1 DR |
+| | plus de 870 ans | Haute Magie −4 DR. Endurance, Force Mentale et Sociabilité −3 DR. Agilité, Dextérité et Intelligence −2 DR |
+| **Clair** | jusqu'à 350 ans | Magie noire −2 DR. Endurance et Initiative −1 DR |
+| | plus de 350 ans | Magie noire −3 DR. Endurance et Initiative −2 DR, Sociabilité −1 DR |
+| | plus de 870 ans | Magie noire −4 DR. Endurance, Initiative et Sociabilité −3 DR. Capacité de Combat, Capacité de Tir et Force −2 DR |
+
+(HEPG 16 l.44-46, HEPG 16 l.62-64, HEPG 16 l.72-74)
+
+**Équilibré** : aucun malus, à tout âge. (HEPG 16 l.45, HEPG 16 l.63, HEPG 16 l.73)
+
+#### Haut Elfe › Obsession
+
+**À la place de ton Ambition à long terme**, si le MJ est d'accord : ce qui te fait vivre, en bien et en mal. (HEPG 17 l.9)
+
+**Une fois par séance**, dis que réussir ou rater un Test de Psychologie irait contre ton Obsession. Si le MJ est d'accord, tu choisis le résultat sans lancer. (HEPG 17 l.21)
+
+| Yenlui | Le revers |
+|---|---|
+| Clair | Aucun. Tu prends l'avantage et tu ignores le reste |
+| Équilibré | Si tu prends l'avantage, elle peut ensuite te nuire |
+| Sombre | Elle peut te nuire même si tu n'en tires rien |
+
+(HEPG 17 l.15-17)
+
+| 1d10 | Obsession |
+|---|---|
+| 1 | Laisser une grande œuvre, d'art ou de savoir |
+| 2 | Voir les Elfes noirs vaincus pour de bon |
+| 3 | Faire d'un royaume le premier d'Ulthuan |
+| 4 | Rebâtir l'empire des Hauts Elfes à travers le monde |
+| 5 | Empêcher toute alliance coûteuse avec Humains ou Nains |
+| 6 | Voir ce qu'aucun Elfe n'a vu |
+| 7 | Trouver une amitié solide, ou l'amour vrai |
+| 8 | Répandre une pensée qui rendra la vie meilleure |
+| 9 | Gagner richesse et pouvoir pour protéger les tiens |
+| 10 | Maîtriser tes passions et trouver la paix |
+
+(HEPG 17 l.27-36)
+
+#### Haut Elfe › Rêves
+
+**Certains Hauts Elfes rêvent de l'avenir**, si le joueur et le MJ le veulent. (HEPG 18 l.7)
+
+1. **Le MJ décrit un rêve**, fait d'images simples qui évoquent un défi à venir sans le montrer. (HEPG 18 l.7)
+2. **Tu peux en faire ton Ambition à court terme.** Sinon, tu l'oublies. (HEPG 18 l.7)
+3. **Quand il se réalise**, le MJ te le dit : +1 DR à tes Tests réussis, d'une scène à un jour. (HEPG 18 l.9)
+4. **À la fin de la séance**, choisis une nouvelle Ambition à court terme. (HEPG 18 l.11)
+
+**Le rêve se réalise dans les quelques séances qui suivent**, et doit pouvoir le faire de plusieurs façons. (HEPG 18 l.13)
+
+| 1d10 | Rêve | Ce qu'il annonce |
+|---|---|---|
+| 1 | Ulthuan brûle. Un roi et un général se serrent la main, un dragon s'envole | Laisse faire plus doué que toi. Un ami en péril, ou un désastre pour toi |
+| 2 | Deux géants en fer noir se battent dans le ciel. L'un tombe | Une vengeance qui échoue, ou un piège |
+| 3 | Un maître sculpte une Elfe dans le marbre blanc | Une tentation, une chose perdue à retrouver, un chef-d'œuvre |
+| 4 | Une citadelle dans la tempête, un feu vert aux fenêtres, des harpies | Un bâtiment plein de dangers, ou des ennemis qui se rassemblent |
+| 5 | Des vents de couleur te roulent, des mages y flottent, calmes | Un grand sacrifice, ou un projet dangereux |
+| 6 | Un noble Elfe serre la main d'un roi nain | Une amitié précieuse, ou la trahison d'un proche |
+| 7 | Le dieu aux mains sanglantes enrage : on a dispersé ses trésors | Un objet perdu ou retrouvé, ou un ami qui change de camp |
+| 8 | Une forteresse flotte entre les glaces et se prépare à l'éperonnage | Une victoire pour qui ose, ou un effort de trop |
+| 9 | Des oiseaux aux ailes de feu tournent en criant | Changer de vie, trouver un but, ou tromper la mort |
+| 10 | Un vieux dragon bâille et se rendort | Un danger que tu négliges, ou un lieu mal choisi |
+
+(HEPG 18 l.19-28)
+
+#### Haut Elfe › Sang d'Aenarion
+
+**Descendre du premier roi Phénix** : 5 % de chances pour un noble, 1 % pour un autre Haut Elfe, ou un choix avec le MJ. Tu as alors le Talent *Sang d'Aenarion*. (HEPG 19 l.13)
+
+- **Un point de Destin de plus**, à la création. (HEPG 19 l.17)
+- **Chaque semaine**, Test de Calme Accessible (+20), ou ton *Yenlui* devient sombre. (HEPG 19 l.19)
+
+Choisis un don : (HEPG 19 l.21)
+
+| Don | Moitié prix sur |
+|---|---|
+| **Prodige de la magie** | Tes sorts |
+| **Prodige des armes** | *Combat instinctif*, *Véloce*, *Réflexes foudroyants*, *Tireur de précision*, *Vivacité*, *Très fort*, *Guerrier né* |
+
+(HEPG 19 l.23, HEPG 19 l.25)
+
+Et subis la folie de Khaine, un Trait de psychologie qui agit comme une mutation mentale sans compter dans leur limite : (HEPG 19 l.27)
+
+| 1d100 | Folie |
+|---|---|
+| 01–20 | *Cœur desséché* |
+| 21–40 | *Urgence profanatoire* |
+| 41–60 | *Accro à l'adrénaline* |
+| 61–74 | *Visions torturées* |
+| 75–89 | *Infinie malveillance* |
+| 90–00 | *Colère impie* |
+
+(HEPG 19 l.33-38)
+
+**Qui connaît tes origines te traite à part** : certains te craignent ou veulent t'éliminer, d'autres t'adulent. (HEPG 19 l.42)
+
+#### Haut Elfe › Jouer un ancien
+
+**Choisis à la création l'époque où tu es né**, et ton âge. Tu as vécu toutes celles qui ont suivi. (HEPG 20 l.5)
+
+| Ton âge | Au hasard | Époque |
+|---|---|---|
+| 40 à 130 | 30 + 10d10 | De la fin |
+| 130 à 210 | 120 + 9d10 | De l'acier |
+| 210 à 350 | 200 + 15d10 | De l'incursion |
+| 350 à 610 | 320 + 30d10 | Des voyages |
+| 610 à 870 | 580 + 30d10 | Du sage |
+| 870 et plus | 840 + 30d10 | Des ombres |
+
+(HEPG 20 l.21-26)
+
+**Pour chaque époque vécue, sauf celle de la fin**, une Carrière que tu exerçais alors : tirée au sort, elle te donne 15 Augmentations dans les Compétences de son premier niveau ; choisie, 10. Pas plus de 5 par Compétence et par époque. (HEPG 20 l.9)
+
+Et chaque époque vécue pèse sur toi : (HEPG 20 l.11)
+
+| Époque | Fardeau | Test de Calme de la semaine |
+|---|---|---|
+| De l'acier | 1 seul Point supplémentaire à placer en Destin ou Résilience, au lieu de 2 | Facile (+40) |
+| De l'incursion | 5 points de Corruption | Accessible (+20) |
+| Des voyages | 1 Activité au plus entre deux aventures, en plus de tes devoirs | Intermédiaire (+0) |
+| Du sage | *Préjugé (Humains)* | Complexe (−10) |
+| Des ombres | Destin, Chance, Résilience et Détermination à 0, sans pouvoir monter à la création | Difficile (−20) |
+
+(HEPG 20 l.22-26)
+
+- **Le Test de la semaine** : raté, ton *Yenlui* glisse vers la lumière. Ne garde que celui de ton époque de naissance. Les autres fardeaux s'ajoutent. (HEPG 20 l.11, HEPG 20 l.22-26)
+- **Si des règles se contredisent** : le Sang d'Aenarion passe avant le *Yenlui*, qui passe avant l'âge. (HEPG 20 l.30)
+
+### Preuves
+
+> « Yenlui is tracked as a Psychology Trait. If an Elf behaves with moderation or balances the light and dark sides of their nature, there is no need to note Yenlui. However, if an Elf behaves in an extreme manner, their Yenlui may be recorded as either *Yenlui (Light)*, *Yenlui (Balanced)*, or *Yenlui (Dark)*, depending on the behaviour exhibited. » — HEPG 16 l.13
+
+> « The GM may decide that Yenlui is altered as the result of a dramatic act. They may also review an Elf 's general behaviour at the end of each month or at the commencement of any downtime period and adjust Yenlui accordingly. Certain spell effects may only work if a Character is in a particular State, or may oblige them to move to another State. » — HEPG 16 l.15
+
+| Acts of cruelty | Move toward Dark | HEPG 16 l.21 |
+|---|---|---|
+| Acts of extreme indulgence | Move toward Dark | HEPG 16 l.22 |
+| Accruing a Corruption point | Move toward Dark | HEPG 16 l.23 |
+| Acts of exceptional kindness | Move toward Light | HEPG 16 l.24 |
+| Abstaining from pleasure | Move toward Light | HEPG 16 l.25 |
+| Deep meditation with a Wayshard or at a Cadai shrine | Move toward Light | HEPG 16 l.26 |
+
+> « Should an Elf attain a Yenlui State, they will suffer from the modifiers given in the table below. Note that there are some benefits to attaining a particular Yenlui State, though they tend to be in the performance of specific Skills or spells. » — HEPG 16 l.30
+
+> « You risk becoming jaded or fatalistic by overexposure to the light of the Cadai. This can be portrayed as a tendency towards indecisive, aloof, or insensitive behaviour. » — HEPG 16 l.34
+
+> « You have become wicked or deviant by overexposure to the darkness of the Cytharai. This can be portrayed as a tendency towards sadistic, wanton, or sociopathic behaviour. » — HEPG 16 l.38
+
+| Dark | High Magic –2 SL | –1 SL to Toughness and Willpower Tests | HEPG 16 l.44 |
+|---|---|---|---|
+| Balanced | No modifiers | - | HEPG 16 l.45 |
+| Light | Dark Magic –2 SL | –1 SL to Toughness and Initiative Tests | HEPG 16 l.46 |
+
+> « It is not necessary for an Elf to behave differently according to their state of Yenlui. Many Elves are comfortable in either Light or Dark States. However, most Elves are influenced by their State of Yenlui. Those in a Dark State may become agitated, anxious, or brooding. Those in a Light State may become detached, absent-minded, or meditative. » — HEPG 16 l.50
+
+> « The older an Elf gets, the more they suffer from the effects of Yenlui. If portraying an older Elf Character (see page 52), they may gain Light Yenlui simply through dint of being elderly and the effects are more pronounced. Elves who are over 350 years of age suffer from the following modifiers if they are in a particular Yenlui State, » — HEPG 16 l.56
+
+| Dark | High Magic –3 SL | –2 SL to Toughness and Willpower Tests – 1 SL to Fellowship Tests | HEPG 16 l.62 |
+|---|---|---|---|
+| Balanced | No modifiers |  | HEPG 16 l.63 |
+| Light | Dark Magic –3 SL | –2 SL to Toughness and Initiative Tests –1 SL to Fellowship Tests | HEPG 16 l.64 |
+
+> « Elves who are over 870 years of age suffer from the following modifiers if they are in a particular Yenlui State, » — HEPG 16 l.66
+
+| Dark | High Magic – 4 SL | – 3 SL to Toughness, Willpower, and Fellowship Tests – 2 SL to Agility, Dexterity, and Intelligence Tests | HEPG 16 l.72 |
+|---|---|---|---|
+| Balanced | No modifiers | - | HEPG 16 l.73 |
+| Light | Dark Magic – 4 SL | – 3 SL to Toughness, Initiative, and Fellowship Tests – 2 SL to Weapon Skill, Ballistic Skill, and Strength Tests | HEPG 16 l.74 |
+
+> « When selecting a Long-term Ambition, you may, with the GM's approval, make it an Obsession instead. While a Long-term Ambition might be a hope a Character has for the future, an Obsession is a primary motivating force, for both good and ill. » — HEPG 17 l.9
+
+> « Managing an Obsession requires collaboration between the player and GM. Both should understand the nature of the obsession and how it occupies the Character in question. » — HEPG 17 l.13
+
+> « A Character in a Yenlui State of *Yenlui (Light)* controls the pull of Obsessions. In this State, the Character may take the benefits of Obsession and ignore negative effects. » — HEPG 17 l.15
+
+> « If a Character has a Yenlui State of *Yenlui (Balanced)*, they may take benefits of Obsession, but if they do so, they may then be subject to a negative effect of Obsession. » — HEPG 17 l.16
+
+> « If a Character has a Yenlui State of *Yenlui (Dark)*, they may benefit from Obsession if they wish, but may then be subject to the negative effects of Obsession even if they do not seek to benefit from it. » — HEPG 17 l.17
+
+> « Once per session, a player may point out that passing or failing a Psychology Test would go against the spirit of their Obsession. Provided the GM agrees, the player may decide on the result of that Psychology Test without needing to roll. » — HEPG 17 l.21
+
+| 1 | To leave an artistic or scholarly legacy. This involves the planning and creation of a great magnum opus that will find admirers for centuries to come. | HEPG 17 l.27 |
+|---|---|---|
+| 2 | To see the Dark Elves defeated once and for all. To convince other High Elves that Ulthuan's military needs to be reinforced to meet this goal. | HEPG 17 l.28 |
+| 3 | To ensure that a particular kingdom becomes the paramount realm in Ulthuan. This may involve rebuilding a shattered kingdom (such as Yvresse) or maintaining the power of an important kingdom (such as Eataine). | HEPG 17 l.29 |
+| 4 | To reestablish High Elf dominions around the world. To convince other High Elves that Ulthuan's navies must be reinforced to meet this goal. | HEPG 17 l.30 |
+| 5 | To see that Ulthuan does not risk its people or its treasure in attempts to build alliances with Humans or Dwarfs. | HEPG 17 l.31 |
+| 6 | To view sights no other Elf has seen by travelling to distant lands and exploring their remote regions. | HEPG 17 l.32 |
+| 7 | To find someone in the world with whom you can fully relate through the forging of a solid friendship or true and lasting love. | HEPG 17 l.33 |
+| 8 | To educate others in a system of thought that will lead them to live better lives in time to come. This may be a moral mission, one that seeks to wipe out a source of suffering, or the promotion of a form of pleasure-seeking. | HEPG 17 l.34 |
+| 9 | To garner greater wealth and power with which to secure the safety and comfort of your family, friends, or neighbours. | HEPG 17 l.35 |
+| 10 | To master your emotions, control your nature, and find inner peace. | HEPG 17 l.36 |
+
+> « If a player and their GM agree, a High Elf can be inclined to Dreams. When this Character sleeps, the GM may decide that they experienced a significant Dream. This Dream should consist of simple, striking images that relate to but do not literally depict an upcoming challenge. If the Character chooses, they can replace their current Short-term Ambition with the Dream. Otherwise, it is forgotten. » — HEPG 18 l.7
+
+> « When a Character encounters the situation foretold in their Dream, the GM should inform them that the Dream has come to pass. During the foretold events, any successful Tests made by the Character benefit from an additional +1 SL. The length of time this period lasts should be no shorter than an encounter and no longer than a day. » — HEPG 18 l.9
+
+> « After a Character's Dream comes true, they may choose a new Short-term Ambition at the end of the session. » — HEPG 18 l.11
+
+> « Foreshadowed events should occur within the subsequent few sessions of gameplay. Since fate is a fickle thing, GMs are advised to describe Dreams that could be fulfilled in multiple ways. The table below provides a selection of Dreams and ideas about what they might mean. » — HEPG 18 l.13
+
+| 1 | *The land of Ulthuan is wracked by war, cities burn, and towers topple. To the south, the king and the general clasp their hands in friendship, and the Dragon takes flight.* ; This Dream recollects the story of Phoenix King Morvael and General Mentheus. Perhaps it urges the dreamer to delegate tasks to those more suited to them. It may warn that a friend faces peril or that disaster looms for the dreamer. | HEPG 18 l.19 |
+|---|---|---|
+| 2 | *A war rages in the heavens. Two mighty figures wearing suits of black iron clash. After a great struggle, one is cast down, and the other yells in triumph.* ; This Dream reflects Khaine’s victory over Vaul. It may portend that an attempt to exact vengeance will fail or warn that someone is trying to trap the dreamer. | HEPG 18 l.20 |
+| 3 | *You have served the master sculptor Oeric all your life. You watch in awe as he chisels fine detail into the hair of an Elf maiden made from bone white marble.* ; The Dream may portend a dangerous temptation, the potential recovery of something thought lost, or the undertaking of a masterwork. | HEPG 18 l.21 |
+| 4 | *Storms lash at a high citadel on the northern coast of Ulthuan. A burning green witchfire shines from the narrow windows in the tall towers. Flocks of harpies circle around its tallest towers, and waves crash at its base.* ; A vision of the tower of Anlec may portend a building that contains great dangers or the fact that enemies are secretly mustering their strength to assail you. | HEPG 18 l.22 |
+| 5 | *Multicoloured winds cascade about you. You are tumbled about, spinning uncontrollably in the furious cyclone. Figures dressed in the panoply of mages float within the tumult, their expressions calm and focused.* ; This vision of the Great Vortex may indicate that the dreamer must make a great sacrifice to avert disaster or undertake a great or dangerous project. | HEPG 18 l.23 |
+| 6 | *A High Elf with noble bearing, wearing clothing that is expertly tailored but has clearly been worn in by years of travel, clasps hands with a Dwarf wearing the regalia of their high kings. They smile in friendship.* ; A vision of Malerion before he tried to claim the Phoenix Throne, befriending the Dwarf high king Snorri Whitebeard. Perversely, this vision may portend either the chance to forge a valuable friendship or that someone close to you will betray you. | HEPG 18 l.24 |
+| 7 | *The Bloody-handed God rages. He has been tricked, and his precious treasures have been lost and scattered about, stolen and hidden in the mortal world, where the gods are forbidden to tread.* ; The Dream may portend the loss or theft of a precious item or the chance to discover something that had been lost or stolen in the past. Alternatively, the Dream may warn that people who had previously seemed friendly may have changed their position, or that the dreamer should beware of a lover’s manipulations. | HEPG 18 l.25 |
+| 8 | *A fortress floats upon a dark sea. Chill winds blow, and mountains of ice drift through the water. The admiral aboard his dragonship orders his crew to close with the enemy and brace for a ram.* ; The Dream suggests that a great victory may be won if the dreamer takes bold and decisive action. However, paradoxically, it may warn against overextending an effort and risking disaster if a consolidation of recent gains is not taken before greater victory is sought. | HEPG 18 l.26 |
+| 9 | *From their roosting sites among alabaster pillars of rock, gigantic birds with wings of flame take to the air, circling about and calling to one another with harsh cries.* ; This vision of Flamespyre Phoenixes may promise the dreamer an opportunity to reinvent themselves, find a new purpose in life, or cheat death. | HEPG 18 l.27 |
+| 10 | *The ancient Dragon struggles to rouse itself, but the temperature of the world is not to its liking. It shifts its weight onto its other side and yawns and falls to sleep once more.* ; The Dream may warn that the dreamer is foolish to ignore a growing threat in favour of enjoying easy comforts. Alternatively, the Dream may hint that the current environment is not conducive to a hoped for course of action. | HEPG 18 l.28 |
+
+> « Whether cursed or not, the Blood of Aenarion may find themselves cast in the shadow of Khaine. This can manifest in subtle influences on their character — such as being more assertive, dynamic, or prone to rage. Others are impetuous or even violent, troubled by peculiar visions. Some have physical traits, such as strength, maladies, or something as minor as an unusual eye colour. Almost all are exceptional, marked for potential greatness. » — HEPG 19 l.11
+
+> « High Elf nobles can choose to determine whether they come from the line of Aenarion — with a 5% chance. Other High Elves have a 1% chance. Alternatively, you may determine this with your GM. You gain the *Blood of Aenarion* Talent. » — HEPG 19 l.13
+
+> « You carry the Blood of Aenarion, marking you as a descendant of the first phoenix king. You are marked for an exceptional destiny and gain one additional Fate Point at Character Creation. » — HEPG 19 l.17
+
+> « At the end of each week you must make an **Average (+20) Cool** Test or gain the *Yenlui (Dark)* Psychology Trait. » — HEPG 19 l.19
+
+> « Choose one of the following benefits: » — HEPG 19 l.21
+
+> « **Magical Prodigy:** When purchasing spells, you may halve their normal cost in XP. » — HEPG 19 l.23
+
+> « **Martial Prodigy:** The following Talents may be purchased for half their normal cost: *Combat Reflexes*, *Fleet Footed*, *Lightning Reflexes*, *Marksman*, *Sharp*, *Very Strong*, *Warrior Born.* » — HEPG 19 l.25
+
+> « You are also afflicted by the influence of Khaine. This manifests as Mental Mutation present at Character Creation. This does not count as a Mutation for the purposes of any rules, such as mutation limits or the Sacred Wards spell, instead it is a Psychology Trait with the same effects as a Mental Mutation. Roll on the following table and refer to the rules on page 185 of the core **WFRP Core Rulebook**: » — HEPG 19 l.27
+
+| 01-20 | Hollow Heart | HEPG 19 l.33 |
+|---|---|---|
+| 21-40 | Profane Urgency | HEPG 19 l.34 |
+| 41-60 | Thrill Hunter | HEPG 19 l.35 |
+| 61-74 | Tortured Visions | HEPG 19 l.36 |
+| 75-89 | Unending Malice | HEPG 19 l.37 |
+| 90-00 | Unholy Rage | HEPG 19 l.38 |
+
+> « You should discuss with your GM how to play your Character. Given they are over 16, they have likely attended the phoenix king and visited the Shrine of Asuryan. Your Character's Mutation is, therefore, within the realms of normal Elven personality, if a little extreme at times. Commoners descended from Aenarion may not know of their heritage or may not have been scrutinised at 16. » — HEPG 19 l.40
+
+> « Elves who know of your origins treat you differently to others. Suspicions could boil over into hostility, and some Elves see Aenarion's descendants as inherently dangerous. These include the members of the secretive Cult of the Forbidden Blade, an order of duellists that aims to eliminate any who might take up the Widowmaker. Others may exalt you. Elves who want to revive the glory of Aenarion's days may assume you share their ambitions and attempt to recruit you into their intrigues. » — HEPG 19 l.42
+
+> « The natural lifespan of Elves is far longer than Humans, Dwarfs, or Halflings, with some Elves appearing functionally immortal. Whilst the default age for High Elves is much older than other Characters, players may wish to play even older Asur. With experience comes wisdom and expertise, but also melancholy from witnessing their civilisation's long, unavoidable decline. During the **Adding Detail** step of Character creation (**WFRP,** pages 37-41) you may choose to play an Elder. Elder Characters have lived through spans of many years that correspond to a period of upheaval in Asur society. Decide which Time your Elder Character was born in and determine an age for your Character within that range. The Character has lived through all Times after the Time of their birth. For example, a Character born in the Time of Incursion has also lived through the Time of Steel and the Time of Ending. » — HEPG 20 l.5
+
+> « For each Time an Elder has lived through – not including the Time of Ending but including the Time of their birth – generate a Career that the Elder pursued during that Time. Use the **Random Class and Career Table** on page 59 or choose a Career available for your Character. If you choose a Career, you gain 10 Advances to spend on Skills available to the first level of that Career. If you generate a Career randomly, you instead gain 15 Advances. Either way, you cannot invest more than 5 Advances in any single Skill each Time. » — HEPG 20 l.9
+
+> « In addition, for each Time you have lived through, you also gain Burdens. You gain the Burdens of all Times you have lived through, including the Time of your birth. However, Burdens relating to Yenlui are not cumulative. Instead, the Burden that relates to the earliest age applies. **Example:** *Kim is generating a Sea Guard Character, Seluin of Cothique. She decides to make Seluin an Elder, choosing for her to have been born in the Time of Voyages.* » — HEPG 20 l.11
+
+| 40-130 years old | 30 + 10d10 | Time of Ending | All your life, you have warily anticipated the Rhana Dandra. Whilst you may have been alive during invasions of Ulthuan, you were not of fighting age during the bitterest battles. Your chance to bleed for your homeland will come soon enough. | None – this is the default age range for High Elf Characters. Count from this step to determine how many Times an elder Character has lived through. | HEPG 20 l.21 |
+|---|---|---|---|---|---|
+| 130-210 years old | 120 + 9d10 | Time of Steel | You were of fighting age during the assault on Naggarond and the invasion of Grom the Paunch. You may have been old enough to participate in other campaigns, such as the defence of Couronne, Prince Sigvald’s invasion of Ulthuan, or the sack of Marienburg. | You begin play with only 1 Extra Point (instead of 2) to spend on either Fate or Resilience. ; At the end of each week make an **Easy (+40) Cool** Test or move towards the *Yenlui (Light)* ‘State. | HEPG 20 l.22 |
+| 210-350 years old | 200 + 15d10 | Time of Incursion | You lived through the Great Chaos Incursion – perhaps fighting at the sack of Cothique, the Battle of Finuval Plain, or the Battle at the Gates of Kislev. Between the rampage of the Daemon N’Kari, and the summonings at Wailing Fen. This was a Time when Chaos tainted the very soil of Ulthuan. | You begin play with 5 Corruption points. ; At the end of each week make an **Average (+20) Cool** Test or move towards the *Yenlui (Light)* State. | HEPG 20 l.23 |
+| 350-610 years old | 320 + 30d10 | Time of Voyages | You were born in the early days of the reign of Bel-Hathor before humans were welcome on Ulthuan. You may have joined the voyages of Finubar, perhaps witnessing the Vampire Wars firsthand, or been one of the first Sea Elves to return to the Old World. | You may never undertake more than 1 Endeavour between adventures, excluding your Duties & Responsibilities. ; At the end of each week make a **Challenging (+0) Cool** Test or gain the *Yenlui (Light)* State. | HEPG 20 l.24 |
+| 610-870 years old | 580 + 30d10 | Time of the Sage | You lived through the centuries of escalating Norscan raids that warned of the growing threat posed by Humanity. It took sorcerous enchantment to drive these lesser beings from the seas of your homeland. | You gain the Prejudice (Humans) Psychology Trait. ; At the end of each week make a **Difficult (-10) Cool** Test or move towards the *Yenlui (Light)* State. | HEPG 20 l.25 |
+| 870+ years old | 840 + 30d10 | Time of Shadows | You survived the Night of the Restless Dead, when all the known world was menaced by undead horrors. Those older than 1000 might remember the reigns of phoenix kings before Bel-Hathor, but at your age recalling specifics from your youth is tricky… | Your starting Fate, Fortune, Resilience and Resolve are all set to 0 and cannot rise higher during Character Creation ; At the end of each week make a **Hard (-20) Cool** Test or move towards the *Yenlui (Light)* State. | HEPG 20 l.26 |
+
+> « Some of the options available to High Elf Characters may cause issues when deciding which rules take priority over others. As a default, Blood of Aenarion effects take priority over those derived from *Yenlui* States, which take priority over any effects of old age. » — HEPG 20 l.30
+
+---
+
+## Danse de l'épée — HEPG 30
+
+**Source :** HEPG 30 l.5-7, HEPG 30 l.11, HEPG 30 l.13, HEPG 30 l.17-21, HEPG 30 l.23-27, HEPG 30 l.31-33, HEPG 30 l.37-39, HEPG 30 l.43-45, HEPG 30 l.49-51, HEPG 30 l.55-57, HEPG 30 l.61-63, HEPG 30 l.67-69, HEPG 30 l.71-73, HEPG 30 l.75-77
+
+### Règle
+
+#### Danse de l'épée › L'apprendre
+
+- **Le Talent *Danse de l'épée***, une seule fois. Il te donne le *Rituel de purification*. (HEPG 30 l.11, HEPG 30 l.13)
+- **Une autre technique** : 100 PX par technique que tu connais déjà. (HEPG 30 l.13)
+- **Il faut une grande épée de Hoeth**, sauf dans quelques colonies perdues, où une épée enchantée de famille peut suffire. (HEPG 30 l.5, HEPG 30 l.7)
+
+#### Danse de l'épée › Le Test
+
+**Test de Corps à corps (À deux mains)**, à +0, ou −30 si ton *Yenlui* est sombre. Réussis si ton DR atteint celui de la technique. (HEPG 30 l.17, HEPG 30 l.21)
+
+- **Raté** : tu perds tout ton Avantage. (HEPG 30 l.17)
+- **Échec Stupéfiant** : lance aussi sur la table des Maladresses. (HEPG 30 l.17)
+
+#### Danse de l'épée › Les techniques
+
+| Technique | DR | Effet |
+|---|---|---|
+| **Rituel de purification** | 1 | Quelques minutes. Au lever du soleil, ton *Yenlui* glisse vers la lumière ; au coucher, vers l'ombre |
+| **Vol du Phénix** | 1 | Lance ton épée à Bonus de Force + Bonus de Force Mentale en mètres, avec ses Dégâts et *Perforante*. Par DR de plus, 1 mètre et 1 Dégât. Pas en plein corps à corps |
+| **Voie du soleil** | 1 | *Seigneur de guerre* +1, pendant ton Bonus de Force Mentale en Rounds. Par DR de plus, un niveau ou un Round |
+| **Voie du givre** | 1 | Pendant ton Bonus de Capacité de Combat en Rounds, tes coups ignorent 1 PA. Par DR de plus, ajoute 10 à tes jets de Blessure critique |
+| **Voie de l'orage** | 1 | Pare tous les projectiles avec Corps à corps (À deux mains), pendant ton Bonus d'Initiative en Rounds. Par DR de plus, un Round |
+| **Voie de la pluie** | 2 | +1 DR en Esquive, pendant ton Bonus d'Agilité en Rounds. Par DR de plus, encore +1 DR et un Round |
+| **Ombres de Loec** | 2 | Réapparais jusqu'à DR × ton Mouvement en mètres, au moins 5. Les ennemis avec qui tu te battais : Test d'Initiative (+0) ou *Surpris* |
+| **Voie du faucon** | 3 | Une cible à ton Bonus de Force Mentale en mètres : Test de Résistance (−10), ou 10 + DR Dégâts sans compter l'armure, et 2 États *Assourdi*. Par DR de plus, 1 mètre et une cible |
+| **Voie de la cascade** | 3 | Une attaque contre chaque ennemi au contact et à ta portée, trois contre une *Nuée* |
+| **Dernier coup du maître** | 4 | La cible réussit un Test d'Esquive (−30), ou subit ton coup avec +4 Dégâts. Par DR de plus, +1 Dégât |
+
+(HEPG 30 l.23-27, HEPG 30 l.31-33, HEPG 30 l.37-39, HEPG 30 l.43-45, HEPG 30 l.49-51, HEPG 30 l.55-57, HEPG 30 l.61-63, HEPG 30 l.67-69, HEPG 30 l.71-73, HEPG 30 l.75-77)
+
+### Preuves
+
+> « Swordmasters are trained in the ancient art of Sword-Dancing. These techniques can only be performed with a pure heart and mind, utilising a form of High Magic with a Greatsword of Hoeth, a blade that is as unique as the Swordmaster who wields it. Every day, at sunrise or sunset, a Swordmaster performs a cleansing ritual with their Greatsword, moving fluidly between thirty basic forms to maintain Yenlui. » — HEPG 30 l.5
+
+> « Though the Way of the Sword is taught primarily to those in the Order of Swordmasters, it is believed there are reclusive High Elf colonies where remnants of the ancient art are still taught. If so, it will be an older form of sword-dancing that does not require a Greatsword of Hoeth but may use an enchanted sword passed down as a family heirloom from the time of Aenarion. » — HEPG 30 l.7
+
+> « You have studied the ancient tradition of Sword-dancing and can now memorise its mystical techniques. You learn the Ritual of Cleansing technique. You can learn additional techniques for 100 XP per technique you currently know. So, if you already know 3 techniques, your next technique costs 300 XP to purchase. » — HEPG 30 l.13
+
+> « With intricate and precise movements of body and blade, you channel magic to perform a Sword-dancing technique. To do this, make a **Melee** (**Two-handed**) Test. If your SL reaches the target number (the SL listed in the individual technique description), you succeed and perform the technique as explained in its description. If you fail, you lose all Advantage. On an Astounding Failure, you must also roll on the **Oops! Table** (**WRFP**, page 160).. » — HEPG 30 l.17
+
+> « Spiritual balance is required to make the best of Sword-dancing. The Difficulty of the Melee (Two-Handed) Test varies according to the Yenlui State of the Character making the Test. » — HEPG 30 l.19
+
+> « **Yenlui (Balanced):** Challenging (+0) **Yenlui (Light):** Challenging (+0) **Yenlui (Dark):** Very Hard (–30) » — HEPG 30 l.21
+
+> « You move with precision through a sequence of thirty intricate forms, gradually entering a meditative trance over several minutes. You may adjust Yenlui depending on the time the ritual is performed: towards Light at sunrise and toward Dark at sunset. » — HEPG 30 l.27
+
+> « With a swift spin, you pivot on the spot, launching your sword in a devastating throw with the grace of a Phoenix taking flight. The blade flies SB + WPB yards and strikes with your weapon's Damage. The attack has the Penetrating Quality and each +1 SL increases the range and Damage by 1. You cannot use this technique while Engaged. » — HEPG 30 l.33
+
+> « You move with the speed of wind, becoming a tempest of steel as your blade whips around inspiring those around you. Gain +1 War Leader Talent (WFRP, page 147) for Willpower Bonus Rounds. For each +1 SL, you can take War Leader again or add an extra Round to the duration.. » — HEPG 30 l.39
+
+> « You strike with chilling precision, bringing death quickly as you target weak spots on your opponent. Any successful strikes on opponents over a period of Weapon Skill Bonus Rounds ignore 1 AP. Critical Wound table rolls are increased by +10 for the duration for each +1 SL on your Sword-dancing Test. » — HEPG 30 l.45
+
+> « You move the blade with the swiftness of the wind, effortlessly intercepting a projectile as though a falling leaf. You may Oppose all missile attacks with Melee (Two-handed) over Initiative Bonus Rounds, increased by 1 Round for each +1 SL on your Sword-dancing Test. Arrows are broken and shot from gunpowder weapons is cleaved in two by the blade. » — HEPG 30 l.51
+
+> « You move with effortless agility, twisting and sidestepping attacks like a whisper in the air. You gain +1 SL to Dodge Tests for a number of Rounds equal to your Agility Bonus. Each +1 SL on your Sword-dancing Test gives you an additional +1 SL to Dodge Tests and adds an extra Round to the duration. » — HEPG 30 l.57
+
+> « You enter a state known as 'shadowfast', moving with such speed that you appear blurred and insubstantial to the naked eye. You appear up to SL x your Movement in yards away (to a minimum of 5 yards). Obstacles and terrain impede movement as normal. Any enemies you were Engaged with before you used this technique must pass a Challenging (+0) Initiative Test or gain the Surprised Condition. » — HEPG 30 l.63
+
+> « You emit a high-pitched whistle along the length of your blade, which amplifies as you match the blade's natural frequency. You target someone within Willpower Bonus yards and inflict piercing pain on their eardrums if they fail a Difficult (–10) Endurance Test. The target immediately suffers 10 + Sword-dancing SL Damage (ignoring Armour, but not TB) and receives 2 Deafened Conditions from the pain. Targets slain by this technique crumple to the ground with blood oozing from their ears. Each +1 SL on your Sword-dancing Test may increase the range and number of targets by 1. » — HEPG 30 l.69
+
+> « You unleash a cascade of strikes that flow seamlessly against those surrounding you. You may make a single attack against all enemies who are Engaged with you and within your weapon's reach. If any of these enemies have the Swarm Trait, you may make three attacks against them. » — HEPG 30 l.73
+
+> « With unnatural speed, you strike in a single fluid movement, the steel glinting in the light as it slices through the air. Your opponent must pass a Very Hard (–30) Dodge Test or be unable to avoid the blow that strikes with +4 to the Damage you cause. Each +1 SL on your Sword-dancing Test adds an extra +1 Damage. » — HEPG 30 l.77
