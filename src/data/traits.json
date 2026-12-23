@@ -3818,7 +3818,9 @@
       "page": 341
     },
     "aura": {
-      "rangeChar": "endurance",
+      "portee": {
+        "bonusOf": "endurance"
+      },
       "affects": "tous",
       "passive": [
         {

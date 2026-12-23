@@ -54,14 +54,14 @@ export const paramsDeRegle = (cat: Catalogue = catalogueDuProcessus()) => parame
 export type FormulaShape =
   | 'lit' | 'bonus' | 'char' | 'dice' | 'times' | 'rolled' | 'indice' | 'pions' | 'ecartAvantage'
   | 'blessuresInfligees' | 'blessuresMax' | 'misHorsDeCombat' | 'tailleDuNavire' | 'valeurCargaison' | 'bareme' | 'dr' | 'tire' | 'regle' | 'minimum' | 'tranches' | 'somme' | 'peche'
-  | 'corruption' | 'paPortes' | 'paDuBouclier' | 'cransDeTaille' | 'tailleDuLieu' | 'standing' | 'surLaCible';
+  | 'corruption' | 'paPortes' | 'paDuBouclier' | 'cransDeTaille' | 'niveauDeTalent' | 'tailleDuLieu' | 'standing' | 'surLaCible';
 
 /** Forme d'une `Formula` objet, par la clé qui la porte. */
 export const FORME_DE_CLE: Readonly<Record<string, FormulaShape>> = {
   bonusOf: 'bonus', charOf: 'char', dice: 'dice', times: 'times', rolled: 'rolled', indiceOf: 'indice',
   stacks: 'pions', engagedAdvantageGap: 'ecartAvantage', woundsDealt: 'blessuresInfligees', blessuresMax: 'blessuresMax', misHorsDeCombat: 'misHorsDeCombat',
   tailleDuNavire: 'tailleDuNavire', valeurCargaison: 'valeurCargaison', bareme: 'bareme', sl: 'dr', tire: 'tire',
-  rule: 'regle', minimum: 'minimum', parTranche: 'tranches', sum: 'somme', sinPoints: 'peche', corruption: 'corruption', paPortes: 'paPortes', paDuBouclier: 'paDuBouclier', cransSousLaTaille: 'cransDeTaille', tailleDuLieu: 'tailleDuLieu', standing: 'standing', surLaCible: 'surLaCible',
+  rule: 'regle', minimum: 'minimum', parTranche: 'tranches', sum: 'somme', sinPoints: 'peche', corruption: 'corruption', paPortes: 'paPortes', paDuBouclier: 'paDuBouclier', cransSousLaTaille: 'cransDeTaille', niveauDuTalent: 'niveauDeTalent', tailleDuLieu: 'tailleDuLieu', standing: 'standing', surLaCible: 'surLaCible',
 };
 
 /** Termes CONSTANTS : leur forme est leur valeur, sans champ à saisir. */
@@ -103,6 +103,7 @@ export function formulaForShape(s: FormulaShape, current: FormuleAuPeche | undef
     case 'regle': return { rule: paramsDeRegle(cat)[0]?.id ?? '' };
     case 'bareme': return { bareme: 'survie' };
     case 'cransDeTaille': return { cransSousLaTaille: 'monstrueuse' };
+    case 'niveauDeTalent': return { niveauDuTalent: { id: collectionDuCatalogue('talents', cat)[0]?.id ?? '' } };
     // La valeur liée DÉFINIE tire la formule courante (« Vous perdez 2d10 membres d'équipage », MDG 15 l.245).
     case 'tire': return { tire: 'valeur', de: enveloppe };
     // Le minimum ENVELOPPE la formule courante (« 1d10 – (Bonus d'Endurance) Rounds (minimum de 1) »,
@@ -194,7 +195,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'statusMod': return { op: 'statusMod', amount: 1 };
     case 'grantReverseToken': return { op: 'grantReverseToken' };
     case 'castWard': return { op: 'castWard', radius: 5, mod: 0 };
-    case 'aura': return { op: 'aura', rangeChar: 'force-mentale', passive: [] };
+    case 'aura': return { op: 'aura', portee: { bonusOf: 'force-mentale' }, passive: [] };
     case 'arrowWard': return { op: 'arrowWard' };
     // L'Indice naît à 1 : le 6 du Dôme est la valeur RAW de CE sort (`LDB 47 l.410`), pas un défaut de
     // l'op — et le Trait `protection` déclare son Indice sans valeur (`traits.json`, `indice.label`).

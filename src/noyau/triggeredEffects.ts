@@ -47,9 +47,8 @@ import {
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { armureUtilisable, ficheDObjetPorte, isUnarmed, weaponIdentity, type TrappingResolver } from '../engine/items';
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
-import { featureLevel } from '../engine/combatFeatures/dispatch';
+import { pionsIgnores } from '../engine/combatFeatures/dispatch';
 import { degatsDeLEtatIgnores } from '../engine/traits/dispatch';
-import type { CombatFeature } from '../engine/combatFeatures/types';
 import { isOutOfAction, combatTestPenalty, pionsRetirables } from '../engine/conditions';
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
 import { estPeriodeDHorloge } from '../engine/clock';
@@ -80,6 +79,7 @@ import { cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction }
 import { estCibleType } from '../engine/psych/ciblage';
 import { sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
 import type { RNG } from '../engine/dice';
+import type { GameOp } from '../engine/ops';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
 import { effectiveTalents } from '../engine/talentEffects';
 import { conditionCtxDe } from './bourseFlow';
@@ -747,6 +747,12 @@ export function fireOwnTestFailed(get: Get, actor: Combatant | string, opts: { s
   }
 }
 
+/** ÉMETTEUR UNIQUE du trigger `onBoisson` : `buveur` boit de l'alcool, avant le Test que ce verre lui demande. DPG 21 l.127 */
+export const fireBoisson = (get: Get, buveur: Combatant, rng: RNG): EntreeDuJournal[] => fireTriggers(get, buveur, 'onBoisson', { rng });
+
+/** Les ops `ops` sont-elles celles d'un verre d'alcool, dont l'Ivresse se joue à un Test ? LDB 09 l.475 */
+export const estUnVerre = (ops: readonly GameOp[] | undefined): boolean => !!ops?.some((o) => o.op === 'intoxicate' && !o.ivre);
+
 /** CŒUR GÉNÉRIQUE du folding des STATUTS portés (États OU psy) : applique les `effects` de
  *  chaque statut pour `trigger`, avec son nombre de pions (`stacks`). SOURCE UNIQUE — `fireConditionEffects`
  *  et `firePsychEffects` y délèguent (zéro copie du cœur `applyTriggeredEffects`). Le `[...snapshot]` côté
@@ -766,15 +772,15 @@ function fireStatusEffects(
 
 /**
  * Déclenche les `effects` data-driven des ÉTATS portés par `c` (Empoisonné « 1 PB/pion » via `onRoundEnd`…).
- * Chaque État est joué avec `ctx.stacks = ses pions`, RÉDUITS d'une capacité de la cible s'il le déclare
- * (Hémorragique − Endurci `bleedIgnore`, LDB 10 — générique, jamais par-nom). Inerte sans `effects`.
+ * Chaque État est joué avec `ctx.stacks = ses pions`, moins ceux que
+ * ses capacités ignorent (`pionsIgnores`, LDB 10 « Endurci »). Inerte sans `effects`.
  */
 export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProcessus()): TriggerSource[] {
   const out: TriggerSource[] = [];
   for (const cond of actor.conditions ?? []) {
     const d = entreeDe('etats', cond.id, cat);
     if (!d?.effects?.length || degatsDeLEtatIgnores(actor.traits, cond.id, cat)) continue;
-    const reduce = d.stacksReducedBy ? featureLevel(actor, d.stacksReducedBy as keyof CombatFeature, cat) : 0; // Hémorragique − Endurci…
+    const reduce = pionsIgnores(actor, cond.id, 'finDeRound', cat);
     // Part DÉRIVÉE du pion (`derivedFrom.stacks`, socle #1599) : un fait passif vivant la porte, donc elle n'est ni
     // récupérable ni dissipable (`retireEtat` y est déjà inerte). D'un pion ENTIÈREMENT dérivé, seul le GAIN joue ses
     // effets : ceux de sa récupération rouleraient un Test qui ne peut rien lever (#1695, LDB 48 l.495 ; CRB 042 l.119).

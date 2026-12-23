@@ -145,6 +145,16 @@
                         "op": "condition",
                         "id": {
                           "id": "brise"
+                        },
+                        "value": {
+                          "sum": [
+                            1,
+                            {
+                              "niveauDuTalent": {
+                                "id": "crache-dragon"
+                              }
+                            }
+                          ]
                         }
                       }
                     ]
@@ -205,6 +215,16 @@
                     "op": "condition",
                     "id": {
                       "id": "brise"
+                    },
+                    "value": {
+                      "sum": [
+                        1,
+                        {
+                          "niveauDuTalent": {
+                            "id": "crache-dragon"
+                          }
+                        }
+                      ]
                     }
                   }
                 ]
@@ -309,6 +329,16 @@
                     "op": "condition",
                     "id": {
                       "id": "sonne"
+                    },
+                    "value": {
+                      "sum": [
+                        1,
+                        {
+                          "niveauDuTalent": {
+                            "id": "cogneur"
+                          }
+                        }
+                      ]
                     }
                   }
                 ]
@@ -384,6 +414,16 @@
                       "op": "condition",
                       "id": {
                         "id": "sonne"
+                      },
+                      "value": {
+                        "sum": [
+                          1,
+                          {
+                            "niveauDuTalent": {
+                              "id": "cogneur"
+                            }
+                          }
+                        ]
                       }
                     }
                   ]
@@ -613,18 +653,55 @@
               }
             },
             "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
                   {
-                    "op": "condition",
-                    "id": {
-                      "id": "munition-logee"
+                    "kind": "has",
+                    "who": "caster",
+                    "what": "talent",
+                    "ref": {
+                      "id": "harponneur"
+                    }
+                  },
+                  {
+                    "kind": "armeDuGroupe",
+                    "groupe": {
+                      "id": "arbalete"
                     }
                   }
                 ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "carreau-de-harponneur"
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "munition-logee"
+                      }
+                    }
+                  ]
+                }
               }
             }
           }

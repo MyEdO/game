@@ -20,10 +20,9 @@ import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { document, exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import {
-  champsDAura,
+  auraSchema,
   exigerLeRenduDuGeste,
   mecaniqueDe,
-  metaDAura,
   motCleDAttaqueSchema,
   passifsDe,
   porteLaCondition,
@@ -254,7 +253,7 @@ const doc = document(
     /** ADE3 70 l.7 */
     harmonie: harmonieSchema.optional(),
     suppressesCapabilities: z.array(capaciteDeTraitSchema).optional(),
-    aura: nommerChamps(z.strictObject(champsDAura(passifsDe())), metaDAura).optional(),
+    aura: auraSchema.optional(),
     standard: z.boolean().optional(),
     /** Exigé, nullable, d'un trait à `effects` (`affinerEntree`). */
     rendu: ref('rendu').nullable().optional(),

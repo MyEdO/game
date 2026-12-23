@@ -9,13 +9,13 @@ import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { featuresOf } from '../engine/combatFeatures/talents';
 import { entreeDeFait, faitDArgent, faitDePossession, objetPossede } from '../engine/faits';
+import { peutDepenserLaChance } from '../engine/fortune';
 import { avecObjet, contexteDeNaissanceDObjet, itemFromTrappingById, unitesDeLObjet } from '../engine/items';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { toBrass, type Money } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import { facteurDePrixALaNaissance } from '../engine/size';
-import { chanceInterdite } from '../engine/skills';
-import { valeurDeLaReserve, varierLaReserve } from '../engine/talentEffects';
+import { varierLaReserve } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';
 import { prendreLUsageDeSeance, usagesDeSeancePris } from '../engine/usagesDeSeance';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -56,7 +56,7 @@ const tientDansLesPoches = (hero: Combatant, t: TrappingData, { borne }: Prevoya
 function refusDeLaPrevoyance(hero: Combatant, p: Prevoyance | null, cat: Catalogue): RaisonDuRefus | null {
   if (!p) return { motif: 'objetPrevuSansTalent', qui: nomDe(hero) };
   if (p.chance === 0) return null;
-  return p.chance === null || chanceInterdite(hero, undefined, cat) || valeurDeLaReserve(hero, 'fortune') < p.chance ? { motif: 'objetPrevuEpuise', qui: nomDe(hero) } : null;
+  return p.chance === null || !peutDepenserLaChance(hero, p.chance, cat) ? { motif: 'objetPrevuEpuise', qui: nomDe(hero) } : null;
 }
 
 /** Refus de tirer de ses poches l'objet `trappingId`, ou `null`. Verdict UNIQUE de `prendreDansSesPoches` et de son offre

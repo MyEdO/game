@@ -318,6 +318,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   atoutOptionnel?: string;
   /** Les Atouts de la munition du coup que paie une munition de plus par cible. ADE I 08 l.80 */
   atoutsPayants?: QualityInstance[];
+  /** Le coup que porte cette arme n'est jamais un Coup Critique (`attackWeaponOf`). DPG 21 l.203 */
+  sansCritique?: true;
   /** `id` du Groupe d'arme/famille de munition (`WeaponGroupData.id`) — réf, ≠ libellé. Pilote la
    *  Spécialisation de combat (`combatValue`), la famille de munition (`ammoFamily`). */
   subType?: string;
@@ -2143,7 +2145,7 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
 /** CONTEXTE de Test que vise une source d'inversion (LDB 12 l.42) : `psych` ADE II 09 l.33, LDB 21 l.9 ;
  *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; `course`, `saut` CRB 021 l.612 ; `premierJourEnMer`,
  *  `tempeteEnMer` CRB 021 l.562 ; amateurs ACE 12 l.60-62. */
-export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer' | Amateur;
+export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer' | 'tourbillonADeuxArmes' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

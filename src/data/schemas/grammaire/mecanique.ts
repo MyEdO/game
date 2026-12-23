@@ -360,13 +360,18 @@ export const substitutionDeCaracteristiqueSchema = structureDuDomaine(nommerCham
 /** Les mètres ajoutés à une distance tous les `every` DR (Poussée, Téléportation). LDB 47 l.479, l.519 */
 const distanceParDRSchema = nommerChamps(z.strictObject({ every: z.number().min(1), metersFormula: formulaSchema, de: drLuSchema.optional() }), { de: { label: "DR lu" }, every: { label: "intervalle" }, metersFormula: { label: "bonus (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
 
-/** AURA de combat, une définition pour ses deux porteurs : `TraitData.aura` et l'op `aura`. LDB 85 l.262 ; LRCC 23 l.411 */
+/** AURA de combat, une définition pour ses trois porteurs : `TraitData.aura`, `TalentData.aura` et l'op `aura`. `portee`
+ *  est son rayon en mètres ; `horsDesEtats` la suspend tant que son porteur subit un État. LDB 85 l.262 ; LRCC 23 l.411 ;
+ *  DPG 21 l.117 */
 export const champsDAura = <P extends z.ZodType>(passive: P) => ({
-  rangeChar: charKeySchema,
+  portee: formuleSansTirageSchema,
   affects: z.enum(['ennemis', 'allies', 'tous']).optional(),
+  horsDesEtats: z.literal(true).optional(),
   passive,
 });
-export const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, affects: { label: 'Cibles affectées' }, passive: { label: 'Passifs' } };
+export const metaDAura = { portee: { label: 'Rayon (m)' }, affects: { label: 'Cibles affectées' }, horsDesEtats: { label: 'Suspendue par tout État du porteur' }, passive: { label: 'Passifs' } };
+/** L'aura d'un Trait ou d'un Talent. */
+export const auraSchema = nommerChamps(z.strictObject(champsDAura(passifsDe())), metaDAura);
 
 /** Polarité d'une source d'un Test (`SensDuJeton`) : un jeton `grantReverseToken` ou une rangée de règle. CRB 024 l.50-54 */
 export const sensDuJetonSchema = enumNomme({ avantage: 'Avantage', desavantage: 'Désavantage' });
@@ -593,8 +598,9 @@ function cleRefuseeDuModPassif(valeur: unknown): CleRefusee | undefined {
 }
 
 const metaDuModDeMouvement = { op: { label: 'opération' }, mod: { label: 'Mouvement (±)' } } as const;
-/** Passif de trait, mutation, talent ou d'effet posé : un nombre déjà résolu. */
-const modDeMouvementPassifSchema = nommerChamps(z.strictObject({ op: z.literal('moveMod'), mod: z.number() }), metaDuModDeMouvement);
+/** Passif de trait, mutation, talent, État ou d'effet posé : un nombre déjà résolu, qui n'abaisse pas le Mouvement sous
+ *  `plancher`. DPG 21 l.109 */
+const modDeMouvementPassifSchema = nommerChamps(z.strictObject({ op: z.literal('moveMod'), mod: z.number(), plancher: z.number().int().min(0).optional() }), { ...metaDuModDeMouvement, plancher: { label: 'Mouvement plancher' } });
 const metaDeLaSuspensionDeTalents = { op: { label: "opération" }, talents: { label: "Talents suspendus", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } } } as const;
 /** Passif (symptôme) : la suspension dure tant que la source émet, sans durée. CRB 039 l.187 */
 const suspensionDeTalentsPassiveSchema = structureDuDomaine(nommerChamps(z.strictObject({ op: z.literal('suppressTalents'), talents: listeSansCle(z.array(ref('talent')).min(1)) }), metaDeLaSuspensionDeTalents),
@@ -905,6 +911,8 @@ const DECLARATIONS_D_OPS = {
     weapon: enumNomme({ held: 'arme tenue', mainHand: 'arme de la main principale', autreMain: 'arme de l’autre main', traitArme: 'arme du Trait Arme' }),
     when: enumNomme({ available: 'proposée', immediate: 'immédiate' }),
     coutEnAvantage: z.number().optional(),
+    /** DPG 21 l.99 */
+    coutEnChance: z.number().int().min(1).optional(),
     avantageOuMouvement: z.boolean().optional(),
     perChargerOncePerRound: z.boolean().optional(),
     label: z.string().optional(),
@@ -913,6 +921,7 @@ const DECLARATIONS_D_OPS = {
     weapon: { label: "arme" },
     when: { label: "moment" },
     coutEnAvantage: { label: "coût en Avantage" },
+    coutEnChance: { label: "coût en Points de Chance" },
     avantageOuMouvement: { label: "Avantage ou Mouvement" },
     perChargerOncePerRound: { label: "une fois par chargeur et par Round" },
     label: { label: "libellé", texte: { regime: "designation" } },
@@ -972,7 +981,8 @@ const DECLARATIONS_D_OPS = {
     align: chaosAlignSchema.optional(),
   }), { op: { label: "opération"  }, amount: { label: "quantité" }, perSL: { label: "par DR" }, align: { label: "Puissance du Chaos"  } }),
   /** `min` : plancher d'une perte de mutation (EDO 11 l.190), réservé au `passive` de mutation —
-   *  seul `attachMutation` le résout (`engine/corruption.ts`). */
+   *  seul `attachMutation` le résout (`engine/corruption.ts`). `sansCumul` : le modificateur prend la place de celui que la
+ *  même source porte déjà (`applyActiveEffect`). DPG 21 l.127 */
   charMod: declarerPayload({
     op: z.literal('charMod'),
     characteristic: charKeySchema,
@@ -982,7 +992,8 @@ const DECLARATIONS_D_OPS = {
     durationMinutes: formulaSchema.optional(),
     durationHours: formulaSchema.optional(),
     pourLaProchaineAventure: champsDuModExecute.pourLaProchaineAventure,
-  }, { op: { label: "opération" }, characteristic: { label: "caractéristique" }, mod: { label: "modificateur" }, min: { label: "minimum" }, durationRounds: { label: 'durée en Rounds' }, durationMinutes: { label: 'durée en minutes' }, durationHours: { label: 'durée en heures' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+    sansCumul: z.literal(true).optional(),
+  }, { sansCumul: { label: 'remplace celui de la même source' }, op: { label: "opération" }, characteristic: { label: "caractéristique" }, mod: { label: "modificateur" }, min: { label: "minimum" }, durationRounds: { label: 'durée en Rounds' }, durationMinutes: { label: 'durée en minutes' }, durationHours: { label: 'durée en heures' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   corruptionExposure: nommerChamps(z.strictObject({
     op: z.literal('corruptionExposure'),
     level: exposureLevelSchema.optional(),
@@ -2880,7 +2891,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Localisation touchée', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('location'), is: hitLocationSchema }), { kind: { label: "type"  }, is: { label: "valeur attendue"  } }), 'conditionDe', 'condition.location')),
     variante('Type d’attaque', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('attackKind'), is: attackKindSchema }), { kind: { label: "type"  }, is: { label: "valeur attendue" , texte: { regime: "technique"} } }), 'conditionDe', 'condition.attackKind')),
     variante('Arme adverse', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('armeAdverse'), is: armeAdverseSchema }), { kind: { label: "type"  }, is: { label: "valeur attendue"  } }), 'conditionDe', 'condition.armeAdverse')),
-    variante('Arme du Groupe', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('armeDuGroupe'), marqueur: marqueurDeGroupeSchema }), { kind: { label: "type"  }, marqueur: { label: "Groupe"  } }), 'conditionDe', 'condition.armeDuGroupe')),
+    variante('Arme du Groupe', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('armeDuGroupe'), marqueur: marqueurDeGroupeSchema.optional(), groupe: ref('weaponGroup').optional() })
+      .refine((c) => (c.marqueur === undefined) !== (c.groupe === undefined), { message: 'Condition « armeDuGroupe » : `marqueur`, ou `groupe`, exactement l’un des deux.' }), { kind: { label: "type"  }, marqueur: { label: "Groupes marqués"  }, groupe: { label: "Groupe" } }), 'conditionDe', 'condition.armeDuGroupe')),
     variante('Cause d’effarouchement', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('startleCause'), is: startleCauseSchema }), { kind: { label: "type"  }, is: { label: "valeur attendue"  } }), 'conditionDe', 'condition.startleCause')),
     variante('Blessures infligées', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('woundsDealt'), op: compareOpSchema, value: z.number() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.woundsDealt')),
     variante('Écart d’Avantage (engagés)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engagedAdvantageGap'), op: compareOpSchema, value: z.number() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.engagedAdvantageGap')),
@@ -3686,6 +3698,8 @@ export const effectTriggerSchema = enumNomme({
    *  `slThreshold(≤-2)`/`(≤-4)`/`(≤-6)`. Émis par `fireOwnTestFailed` (noyau/triggeredEffects), qui garde
    *  la RÉ-ENTRANCE (un Test résolu PENDANT le traitement ne ré-émet jamais). */
   onOwnTestFailed: 'En échouant à un Test',
+  /** Le PORTEUR boit de l'alcool, avant le Test qu'il en passe (`fireBoisson`). DPG 21 l.127 */
+  onBoisson: 'En buvant de l’alcool',
 });
 
 

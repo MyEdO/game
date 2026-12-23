@@ -1,13 +1,15 @@
 /**
  * LES REVENUS BLOQUÉS PAR L'ÉVÉNEMENT DE LA PÉRIODE, sans store (#3059 S3) : le geste d'Activité
  * Revenus d'un héros dont l'Événement bloque la Classe est refusé en tête par `refusDeRevenus`, dit au
- * journal, sans consommer d'Activité ni ouvrir de jet. LDB 22, LDB 08 l.105-120
+ * journal, sans consommer d'Activité ni ouvrir de jet. LDB 22, LDB 08 l.105-120. Les Revenus fermés par une possession
+ * requise manquante. DPG 20 l.25
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { createHero } from '../engine/character';
+import { itemFromTrappingById } from '../engine/items';
 import { refusDeRevenus } from './verdictsDInterlude';
 import { pratiquer } from './interlude.testkit';
 import { texteRedige } from '../hote/journal.testkit';
@@ -44,5 +46,25 @@ describe('refusDeRevenus — le geste Revenus d’un héros dont la Classe est b
     expect(refusDeRevenus(banc.getState(), heroId)).toBeNull();
     pratiquer(banc.getState, heroId, 'revenus');
     expect(banc.getState().pendingActivity?.heroId).toBe(heroId);
+  });
+});
+
+describe('refusDeRevenus — la possession que le niveau de carrière exige (DPG 20 l.25)', () => {
+  /** Le refus du Patrouilleur des karak de niveau 2, dont la hache est `objet`, `detruite` ou non, sous la règle `exigees`. */
+  const refus = (objet: string | null, detruite = false, exigees = true) => {
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: 'patrouilleur-des-karak', label: 'Thora', seed: 1701 });
+    h.careerLevel = 2;
+    h.items = objet ? [{ ...itemFromTrappingById(objet, idsDeTest)!, ...(detruite ? { destroyed: true } : {}) }] : [];
+    const banc = ouvrirLeBanc({ graine: 7, desFixes: false, catalogue: catalogueDuBanc({ 'possessions-requises': exigees }), etat: { party: [h] } });
+    banc.actions.ouvrirLInterlude(1);
+    draineCascade(banc.getState, 200, poseSurDeNonTombe(50));
+    return refusDeRevenus(banc.getState(), h.id)?.motif ?? null;
+  };
+  it('absente ou détruite : les Revenus sont fermés ; portée en état : ouverts', () => {
+    expect([refus(null), refus('hache'), refus('grande-hache-naine', true), refus('grande-hache-naine')])
+      .toEqual(['possessionRequiseManquante', 'possessionRequiseManquante', 'possessionRequiseManquante', null]);
+  });
+  it('règle désactivée : aucune possession n’est exigée', () => {
+    expect(refus(null, false, false)).toBeNull();
   });
 });

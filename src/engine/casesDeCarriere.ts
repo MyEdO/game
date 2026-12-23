@@ -6,7 +6,7 @@
 import type { CasesDuNiveau, Combatant } from './types';
 import { modeleDe } from './modeleDeProgression';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { armesChoisissables, bandesDe, type BrancheDeDotation } from '../data/schemas/catalogue/objets';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import type { DotationDePossession, ObjetDeCatalogue, TrappingRef } from '../data/schemas/grammaire/reference';
@@ -46,6 +46,14 @@ export function couvre(ref: TrappingRef | BrancheDeDotation | ObjetDeCatalogue |
   if ('wildcard' in ref) return armesChoisissables(cat).some((a) => a.id === id && (ref.groupe === undefined || a.groupe === ref.groupe.id));
   return 'id' in ref && (ref.id === id || bandesDe(ref.id, cat).some((b) => b.id === id));
 }
+
+/** Le premier choix de possessions requises par le niveau courant de `hero` dont il ne porte aucune en état (`couvre`) ;
+ *  `undefined` s'il les a toutes, ou sans la règle `possessions-requises`. DPG 20 l.25 */
+export const possessionRequiseManquante = (hero: Combatant, cat: Catalogue): readonly string[] | undefined =>
+  regleActive('possessions-requises', cat)
+    ? ligneDuHeros(hero, hero.career ?? '', cat).find((l) => l.level === (hero.careerLevel ?? 1))?.possessionsRequises
+      ?.find((choix) => !choix.some((id) => hero.items?.some((i) => !i.destroyed && i.trappingId !== undefined && couvre({ id }, i.trappingId, cat))))
+    : undefined;
 
 /** Les dotations du niveau SUIVANT de la carrière courante de `hero`. */
 const dotationsDuNiveauSuivant = (hero: Combatant, cat: Catalogue): readonly TrappingRef[] =>

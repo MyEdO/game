@@ -36339,5 +36339,512 @@
       "devastatrice",
       "perforante"
     ]
+  },
+  {
+    "id": "candelabre",
+    "type": "trappings",
+    "label": "Candélabre",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 4,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.94"
+    },
+    "passive": [
+      {
+        "op": "light",
+        "radiusM": 15,
+        "tone": {
+          "id": "chandelle"
+        }
+      }
+    ]
+  },
+  {
+    "id": "brasero",
+    "type": "trappings",
+    "label": "Brasero",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 2,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.97"
+    },
+    "passive": [
+      {
+        "op": "light",
+        "radiusM": 40,
+        "tone": {
+          "id": "flamme"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feuilles-de-metal",
+    "type": "trappings",
+    "label": "Feuilles de métal",
+    "accord": "femininPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 6
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 25 l.108"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tools-and-materials",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "4be9630448bd8f7d"
+        }
+      ]
+    }
+  },
+  {
+    "id": "journal-de-rancunes",
+    "type": "trappings",
+    "label": "Journal de rancunes",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": 3,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 25 l.109"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tools-and-materials",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bc14c87b760542d6"
+        }
+      ]
+    }
+  },
+  {
+    "id": "journal-de-rancunes-en-parchemin",
+    "type": "trappings",
+    "label": "Journal de rancunes en parchemin",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": 1,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 25 l.118"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tools-and-materials",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bc14c87b760542d6"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tablette-de-pierre",
+    "type": "trappings",
+    "label": "Tablette de pierre",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 2,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 25 l.110"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tools-and-materials",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "e462a57a8fb10653"
+        }
+      ]
+    }
+  },
+  {
+    "id": "necessaire-de-graveur-de-runes",
+    "type": "trappings",
+    "label": "Nécessaire de graveur de runes",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-professionnels-et-ateliers"
+    },
+    "enc": 1,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 57,
+      "note": "DPG 20 l.119"
+    },
+    "maison": "Le livre le donne au Compteur de rancunes sans prix (DPG 20 l.119) : prix, Encombrement et Disponibilité des Outils professionnels, dont il sert la gravure (DPG 25 l.111)."
+  },
+  {
+    "id": "cuillere-de-degustation",
+    "type": "trappings",
+    "label": "Cuillère de dégustation",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "guide-des-nains",
+      "page": 62,
+      "note": "DPG 20 l.355"
+    },
+    "maison": "Aucune table d'équipement ne liste cet objet (DPG 20 l.355) : Encombrement posé sur le repère Couverts, Enc 0."
+  },
+  {
+    "id": "thermometre",
+    "type": "trappings",
+    "label": "Thermomètre",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "guide-des-nains",
+      "page": 62,
+      "note": "DPG 20 l.347"
+    },
+    "maison": "Aucune table d'équipement ne liste cet objet (DPG 20 l.347) : Encombrement posé sur le repère Bougie, Enc 0 (LDB 74 l.18)."
+  },
+  {
+    "id": "licence-de-pilote",
+    "type": "trappings",
+    "label": "Licence de pilote",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "guide-des-nains",
+      "page": 56,
+      "note": "DPG 20 l.103"
+    },
+    "maison": "Aucune table d'équipement ne liste cet objet (DPG 20 l.103) : Encombrement posé sur le repère Licence de guilde."
+  },
+  {
+    "id": "jupe-de-mailles",
+    "type": "trappings",
+    "label": "Jupe de mailles",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "mailles"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": null,
+    "loc": "Jambes",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "flexible"
+      },
+      {
+        "id": "partielle"
+      }
+    ],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.79"
+    },
+    "shape": {
+      "id": "jambieres"
+    }
+  },
+  {
+    "id": "heaume-de-mineur",
+    "type": "trappings",
+    "label": "Heaume de mineur",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "partielle"
+      }
+    ],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.81"
+    },
+    "shape": {
+      "id": "heaume-ouvert"
+    },
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      }
+    ],
+    "passive": [
+      {
+        "op": "light",
+        "radiusM": 10,
+        "tone": {
+          "id": "chandelle"
+        }
+      }
+    ],
+    "maison": "Ses douilles portent des bougies (DPG 25 l.83) : porté, il éclaire comme une Bougie (LDB 74 l.18), sans en compter la consommation."
+  },
+  {
+    "id": "plate-forme-de-pavois",
+    "type": "trappings",
+    "label": "Plate-forme de pavois",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 4,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 15,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 26 l.15"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "shield-platform",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "476e4de511d967a2"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pierre-de-serment",
+    "type": "trappings",
+    "label": "Pierre de serment",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 3,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 25,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 97,
+      "note": "DPG 26 l.25"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "oathstone",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "60e2589f090d41d2"
+        }
+      ]
+    }
   }
 ]

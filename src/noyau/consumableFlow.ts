@@ -26,7 +26,7 @@ import { testDeSoinDe } from '../engine/healing';
 import type { RachatPorte } from '../engine/rachat';
 import { ficheDObjetPorte } from '../engine/items';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
-import { executerFlow, type ArretDeFlow, type Flow as FlowDuMoteur } from '../engine/flowCore';
+import { executerFlow, spellEffectOps, type ArretDeFlow, type Flow as FlowDuMoteur } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import { doseDe, drinkerCtx, sourceDeLUsage, type EtatDeConsommation } from './verdictDeConsommation';
@@ -36,6 +36,7 @@ import { runCombatFlow, withDerivedStake } from './combat/triggeredTest';
 import { openSkillTest, runFlow, applyLeafOps, confierLaSuite, ouvrirEtConfier, jouerFlowEntier, MAIN_RENDUE } from './combatEffects';
 import { touchActors } from './combatOrParty';
 import { battleRng } from './battleRng';
+import { estUnVerre, fireBoisson } from './triggeredEffects';
 import type { Get, Set as SetFn } from './flowTypes';
 
 /** Hôte de SCÈNE (`executerFlow`) du Flow baké d'un consommable — comme `runFlow`, mais : feuilles appliquées au
@@ -104,6 +105,8 @@ export function runConsumable(
   const test = soin && usage && testDeSoinDe(usage);
   const flow = test ? (soin.reussi ? test.reussite : test.echec) : usage;
   if (!flow) return;
+  // DPG 21 l.127
+  if (estUnVerre(spellEffectOps(flow))) for (const l of fireBoisson(get, hero, battleRng())) get().ecrireAuJournal(l);
   const now = get().gameTime;
   const fiche = ficheDObjetPorte(item, objetDuNarratif(get().campaignNarratif, get().catalogue));
   const untilTime = consumableUntilTime(usageDe(fiche, preparation) ?? item, now, hero, battleRng(), get().catalogue);

@@ -130,6 +130,11 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
     });
 }
 
+/** Le niveau auquel `c` porte le Talent `id`, toutes ses spécialisations comprises ; 0 sans lui. DPG 21 l.55, l.79 */
+export function niveauDuTalent(c: Combatant, id: string, cat: Catalogue): number {
+  return effectiveTalents(c, cat).reduce((n, t) => n + (t.talentId === id ? t.times ?? 1 : 0), 0);
+}
+
 /** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :
  *  `talentTestSLBonus`, `sourcesDAvantage` et `talentQuiDispense` le lisent. `whenHolds` évalue la Condition `when`, que le moteur ne résout
  *  pas (règle 3 d'AGENTS.md). `c` porte le Talent `t`, dont il compte l'usage de séance (`apresLUsage`).

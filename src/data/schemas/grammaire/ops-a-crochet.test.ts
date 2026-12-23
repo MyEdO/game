@@ -5,7 +5,7 @@
  *    table du navire, que `appliquerAuNavire` programme ;
  *  - `zone` (`zones`) : sort (sa zone, `placeSpellZone`), effet déclenché d'une source que `effectSourcesOf` énumère
  *    (crochet `onZone` du walker de combat), hors des déclencheurs tirés hors du combat (`DECLENCHEURS_HORS_COMBAT`) ;
- *  - `grantFreeAttack` (`attaquesGratuites`) : effet déclenché à `onHit` ou `onCharged` (`resolveFreeAttacks`), passif
+ *  - `grantFreeAttack` (`attaquesGratuites`) : effet déclenché à `onHit`, `onCharged` ou `onGainCondition` (`resolveFreeAttacks`), passif
  *    de Psychologie (`sourcesDesGratuitesDArme`) ;
  *  - `interruptFocus`, `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur ;
  *  - `summon`, `scheduleRespawn` (`opsDuWalkerDeCombat`, #5698) : sort, effet déclenché d'une source que
@@ -231,16 +231,16 @@ describe('#5676 — l’attaque gratuite passive d’un État psychologique ne s
   });
 });
 
-describe('#5676 — l’attaque gratuite d’un effet déclenché ne se joue qu’à `onHit` ou `onCharged`', () => {
+describe('#5676 — l’attaque gratuite d’un effet déclenché ne se joue qu’à `onHit`, `onCharged` ou `onGainCondition`', () => {
   const effets = champ('traits.json', 'effects');
 
-  it.each(['onHit', 'onCharged'])('%s : admise', (trigger) => {
+  it.each(['onHit', 'onCharged', 'onGainCondition'])('%s : admise', (trigger) => {
     expect(fautes(effets, declenche([GRATUITE], trigger))).toEqual([]);
   });
 
   it.each(['onTurnStart', 'onCrit', 'onRoundStart'])('%s : refusée à son déclencheur', (trigger) => {
     expect(fautes(effets, declenche([GRATUITE], trigger))).toEqual([
-      `0.trigger attaque gratuite au déclencheur « ${trigger} » : « grantFreeAttack » ne se joue qu’à « onHit » ou « onCharged ».`,
+      `0.trigger attaque gratuite au déclencheur « ${trigger} » : « grantFreeAttack » ne se joue qu’à « onHit » ou « onCharged » ou « onGainCondition ».`,
     ]);
   });
 });

@@ -35,7 +35,7 @@ import type {
 } from './designations';
 import { offreDeLIncantation, type ReglageOffertDeLIncantation } from './reglagesDIncantation';
 import { sequenceAbandonOf } from './sequenceCore';
-import { feinteDuCoupEnAttente } from './combatFlow';
+import { feinteDuCoupEnAttente, tourbillonOffert } from './combatFlow';
 import { candidatsDeLEtape, plusieursParticipants } from './rollSeam';
 import { inBattleId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
@@ -66,6 +66,8 @@ export interface ReglagesDuJet {
     sansLaCorde: boolean;
     /** LDB 14 l.159 */
     empoigner: boolean;
+    /** DPG 21 l.203 */
+    tourbillon: boolean;
   };
   defense: {
     /** LDB 13 l.123 ; LDB 09 l.207, l.287 */
@@ -240,7 +242,7 @@ const offreDesIssues = (s: Jeu): FermetureDuJet | null => {
 
 /** La déclaration de chaque réglage, table TOTALE sur `ReglagesDuJet`. */
 export const REGLAGES_DU_JET = {
-  attaque: { localisation: avant, localisationDuCritique: apres, arme: avant, atoutOptionnel: avant, deuxArmes: avant, retenirSesCoups: avant, feinte: { ...avant, offre: (s) => (feinteDuCoupEnAttente(s) ? null : 'nonOffert') }, sansLaCorde: avant, empoigner: avant },
+  attaque: { localisation: avant, localisationDuCritique: apres, arme: avant, atoutOptionnel: avant, deuxArmes: avant, retenirSesCoups: avant, feinte: { ...avant, offre: (s) => (feinteDuCoupEnAttente(s) ? null : 'nonOffert') }, sansLaCorde: avant, empoigner: avant, tourbillon: { ...avant, offre: (s) => (tourbillonOffert(s) === undefined ? 'nonOffert' : null) } },
   defense: { reaction: avant, armeDeParade: avant, porteBouclier: avant, riposte: avant },
   incantation: {
     effetCritique: offertDuSort(apres, 'effetCritique'), formeConjuree: offertDuSort(horsDuJet, 'formeConjuree'),

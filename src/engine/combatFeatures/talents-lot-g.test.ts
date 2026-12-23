@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { elanFixe } from '../elan.testkit';
 import { findTrappingById } from '../../data';
 import { idsDeTest } from '../idsDeTest.testkit';
@@ -19,7 +20,7 @@ import {
   contreSurDefenseGagnee,
   outnumberCountBonus,
   hasBraveheart,
-  bleedIgnoreLevel,
+  pionsIgnores,
   talentFearIndice,
   talentReverseFailed,
   offHandPenalty,
@@ -129,7 +130,8 @@ describe('défense / récupération (LDB 10)', () => {
   });
   it('Endurci : niveau d’ignorance du saignement (la réduction des dégâts est data-driven)', () => {
     const c = mk([{ name: 'Endurci', times: 1 }], { conditions: [{ id: 'hemorragique', value: 2 }] });
-    expect(bleedIgnoreLevel(c)).toBe(1); // 1 pion ignoré — lu par fireConditionEffects (stacksReducedBy)
+    expect(pionsIgnores(c, 'hemorragique', 'finDeRound', catalogueDuProcessus())).toBe(1);
+    expect(pionsIgnores(c, 'hemorragique', 'penalites', catalogueDuProcessus())).toBe(0);
   });
   // (Mâchoires d'acier est un effet `onGainCondition`
   //  data-driven — couvert par les tests de la brique `noyau/combat/triggeredTest`.)

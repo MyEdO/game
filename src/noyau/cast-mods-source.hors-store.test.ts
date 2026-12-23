@@ -210,7 +210,7 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
     const medaille = { ...garanti(itemFromTrappingById('medaille-magique', idsDeTest), 'medaille-magique', 'objet du catalogue'), equipped: true, passive: [op] };
     const sorcier = mage({ talents: [], items: [...(mk('A').items ?? []), medaille] });
     const allie = { ...mk('B'), pos: { x: 1, y: 0 } } as Combatant;
-    applyOps(allie, [{ op: 'aura', affects: 'allies', rangeChar: 'force-mentale', passive: [op] }],
+    applyOps(allie, [{ op: 'aura', affects: 'allies', portee: { bonusOf: 'force-mentale' }, passive: [op] }],
       { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Waaagh', source: { kind: 'sort', id: 'waaagh' } });
     banc.setState({ scene: null, battle: { combatants: [sorcier, allie, mk('E', 'ennemi')], log: [], order: ['M', 'B', 'E'], turn: 0, round: 1 } } as never);
     const lu = (id: string) => garanti(actorIn(banc.getState(), id), id, 'combattant');

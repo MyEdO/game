@@ -3186,6 +3186,15 @@
           "note": "Lustria 39 l.21"
         },
         "pool": false
+      },
+      {
+        "id": "aeronef",
+        "label": "Aéronef",
+        "source": {
+          "book": "guide-des-nains",
+          "page": 108,
+          "note": "DPG 29 l.21"
+        }
       }
     ],
     "specsSoeursDeBase": true,

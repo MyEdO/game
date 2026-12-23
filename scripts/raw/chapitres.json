@@ -2055,12 +2055,22 @@
     },
     {
       "book": "guide-des-nains",
+      "ch": 29,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "guide-des-nains",
       "ch": 30,
       "catalogue": "equipement"
     },
     {
       "book": "guide-des-nains",
       "ch": 36,
+      "catalogue": "divin"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 39,
       "catalogue": "divin"
     },
     {

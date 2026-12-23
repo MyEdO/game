@@ -1241,11 +1241,10 @@ export function psychologyLabel(id: string): PlayerText {
 /** ids d'États du catalogue, dans l'ordre du dataset — vue VIVANTE (`memoParVersion`), reconstruite
  *  après une édition au Codex. */
 export const conditionIds = memoParVersion('etats', () => etats.map((e) => e.id));
-const especeParId = indexParId('species', species);
 /** Résout une Espèce par son `id` STABLE (slug du libellé) — réf runtime/données (Combatant.species,
  *  pregens, draft). Le libellé ne sert qu'à l'affichage. */
 export function findSpeciesById(id: string | undefined): SpeciesData | undefined {
-  return especeParId(id);
+  return id === undefined ? undefined : entreeDe('species', id, catalogueDuProcessus());
 }
 /** La création du livre de base 5e de chaque espèce du CRB, keyée par l'id de son espèce (`especesCrb.json`). CRB 008-012 */
 export const especesCrb = datasetDe<typeof especesCrbDef>(especesCrbJson);
@@ -1282,10 +1281,9 @@ export function taillesDeLaRace(race: string): import('../engine/size').SizeCate
 export function careersForSpecies(sp: SpeciesData, ignoreRestrictions = false): CareerData[] {
   return carrieresSousCatalogue.careersForSpecies(sp, ignoreRestrictions, catalogueDuProcessus());
 }
-const carriereParId = indexParId('careers', careers);
 /** Résout une Carrière par son `id` STABLE. Le libellé ne sert qu'à l'affichage. */
 export function findCareerById(id: string | undefined): CareerData | undefined {
-  return carriereParId(id);
+  return id === undefined ? undefined : entreeDe('careers', id, catalogueDuProcessus());
 }
 export function entryKey(e: Record<string, unknown>): PlayerText {
   return entryKeySousCatalogue(e, catalogueDuProcessus());

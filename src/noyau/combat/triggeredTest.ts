@@ -122,7 +122,7 @@ import { libelleDElan } from '../../engine/elan';
 import { conditionCtxDe, metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix } from '../bourseFlow';
 import { formatMoney } from '../../engine/money';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
-import { accorderLAttaqueGratuite, applyFocusInterruption, applyBladeTrap } from '../combatFlow';
+import { accorderLAttaqueGratuite, adversaireAuContact, applyFocusInterruption, applyBladeTrap, resolveFreeAttacks } from '../combatFlow';
 import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type SujetDuCamp } from '../../engine/journal';
 
 /** La séquence qu'une étape déclenchée rejoint : celle en cours, sinon celle de la rencontre engagée, sinon une séquence. */
@@ -799,6 +799,8 @@ function choiceAffordable(get: Get, decider: Combatant | undefined, advantageCos
  *    CHOIX `choixDeclenche` dans la cascade (`options` oui/non, `defaultChoice:'non'`, la possession posée
  *    par le mint `choiceStep`) ; les Flows `oui`/`non`, le `cost`, l'`after`, le contexte d'ops PORTÉ
  *    (`porterOpsCtx`) et le contexte `freeAttack` voyagent dans le `meta` (sérialisable).
+ *  - attaque gratuite née du gain d'un État (`freeAttack.auGain`) → la même étape pour tout décideur, `oui` par défaut quand
+ *    aucun siège ne le tient : elle attend la fin du coup en cours. DPG 21 l.97
  *  - sinon (ennemi / cadence auto) → décision AUTO inline : oui si le coût et le prix sont payables, le prix débité
  *    avant la branche (`payerLePrix`) (l'IA saisit la
  *    réaction quand elle le peut ; un sort prend son plus haut palier, #3045), sinon non. La branche choisie
@@ -816,7 +818,8 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
     if (after !== EMPTY_FLOW) runCombatFlow({ ...ctx }, after);
     return;
   }
-  if (decider && surfaceOf(ctx.get, decider.id)) {
+  const surface = !!decider && surfaceOf(ctx.get, decider.id);
+  if (decider && (surface || ctx.freeAttack?.auGain)) {
     // Décideur surfacé : étape de CHOIX influençable (rendue par le chemin CHOIX générique de CascadeModal),
     // routée au siège qui tient le décideur — l'hôte ne tranche ni ne dépense l'Avantage d'autrui.
     // L'option est tranchée par `jetRegler('cascade', 'choix')`.
@@ -832,7 +835,7 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
       id: `choixDeclenche-${decider.id}-${index}`,
       kind: 'choixDeclenche', actorId: decider.id, icon: node.icon ?? 'interface/reflexion', label: dataLabel(node.invite),
       options: [{ ...oui, ...(abordable ? {} : { refus: { motif: 'elanInsuffisant', qui: nomDe(decider), cout: cout ?? 0, avantage: spendableAdvantage(ctx.get().battle, decider) } }) }, non],
-      defaultChoice: 'non',
+      defaultChoice: surface ? 'non' : 'oui',
       meta: {
         choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, after, differeLaSuite: true,
         ...(cout != null ? { coutEnAvantage: cout } : {}),
@@ -1027,6 +1030,7 @@ export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: 
     const battle = inBattleId(s.battle, c.id) ? s.battle : null;
     emitCombatEvent('onGainCondition', { get, set, battle, self: c, sink: (entree) => lines.push(entree), triggerCtx: { conditionName: name, elanEnJeu: faits.elanEnJeu, rng: battleRng() } });
     enfilerAuJournal(get, set, lines, c.id);
+    if (battle) resolveFreeAttacks(get, set, c, 'onGainCondition', adversaireAuContact(get, c), { conditionName: name });
   } finally {
     enCours.delete(name);
     if (!enCours.size) etatsEnNotification.delete(c);

@@ -16,6 +16,7 @@ import {
 import type { ContexteDeTest } from '../../../engine/types';
 import { document } from '../grammaire/document';
 import {
+  auraSchema,
   chefDeGuerreSchema,
   conditionSchema,
   exigerLeRenduDuGeste,
@@ -119,7 +120,7 @@ const talentTestSchema = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'confereTrait'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'aura', 'confereTrait'] as const;
 
 const doc = document(
   'talents',
@@ -143,6 +144,8 @@ const doc = document(
     effects: z.array(mecaniqueDe({ 'condition.elanEnJeu': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
     passive: passifsDe(mecaniqueDe({ 'grantCareerSkill.skill': 'specOuChoixFacultatifs' }).gameOp).optional(),
+    /** DPG 21 l.117 */
+    aura: auraSchema.optional(),
     combat: combatFeatureSchema.optional(),
     /** CRB 021 l.720 */
     chefDeGuerre: chefDeGuerreSchema.optional(),
@@ -173,6 +176,7 @@ const doc = document(
       label: 'Effets passifs',
       inverseCodex: { operations: { grantCareerSkill: 'skill', grantCareerTalent: 'talent' } },
     },
+    aura: { label: 'Aura', hint: 'Passifs projetés sur les autres combattants à portée, leur montant multiplié par le Niveau' },
     combat: {
       label: 'Fonction de combat',
       hint: 'Capacité de combat à laquelle le Talent se rattache (parade, initiative, avantage de groupe…)',

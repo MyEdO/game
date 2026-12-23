@@ -192,6 +192,7 @@ import { entrerParLaPoursuite, mettreAuContactDeLaProie, offrirDeRenoncerAuCoup 
 import { t } from '../i18n';
 import { backstabWeapon, coupAuJet, coupAApplique, type AttackResult } from '../engine/combat';
 import {
+  engagesDe,
   setContact,
   setEngaged,
 } from '../engine/engagement';
@@ -1063,6 +1064,11 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
     // lui et se joue quand elle est connue — une fenêtre ouverte ici l'emporte dans sa charge.
     // Maniement de deux armes : l'Avantage des deux frappes est différé. `pa.grapple` = Empoignade
     // (LDB 14 l.159) : pose l'Empoignade au lieu des Dégâts.
+    // DPG 21 l.203
+    const tourbillon: EnchainementDuCoup | undefined = pa.tourbillon && lance.hit && lance.attackerDetail
+      ? { mode: 'tourbillon', cibles: engagesDe(attacker, battle.combatants, get().catalogue).filter((c) => c.id !== victim.id && campOf(c) !== campOf(attacker)).map((c) => c.id),
+        touche: { attackerDetail: lance.attackerDetail, netSL: lance.netSL, ...(lance.location ? { location: lance.location } : {}), ...(lance.dmgProxy ? { dmgProxy: lance.dmgProxy } : {}) } }
+      : undefined;
     const suite: SuiteDeCoup = {
       deferAttackerAdvantage: avantageDiffere(pa),
       grapple: pa.grapple,
@@ -1073,7 +1079,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
       // L'ENCHAÎNEMENT se DÉCLARE, toujours : une Maladresse de l'attaquant ou une frappe du Maniement
       // de deux armes n'en ouvrent AUCUN (`aucun`) — sans déclaration, la queue partagée tomberait dans
       // le balayage de la machine (LDB 85 l.362), que ce site écarte. Manœuvre gratuite : LDB 14 l.9.
-      enchainement: fumbled || isDualMain || isDualSecond ? { mode: 'aucun' } : machine ? { mode: 'auto' } : { mode: 'heros', wasChain },
+      enchainement: tourbillon ?? (fumbled || isDualMain || isDualSecond || pa.tourbillon ? { mode: 'aucun' } : machine ? { mode: 'auto' } : { mode: 'heros', wasChain }),
       ...(isDualMain && off?.uid ? { dualMain: { offWeaponUid: off.uid, par: machine ? 'machine' as const : 'fenetre' as const } } : {}),
       ...(isDualSecond ? { secondeFrappe: true as const } : {}),
       ...(pa.reaction ? { reaction: pa.reaction } : {}),
@@ -2602,9 +2608,14 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
 export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'soins' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
   /** Un champ de `pendingAttack` posé tel quel. */
-  const attaque = <K extends 'location' | 'harpoonRopeCut' | 'withhold' | 'feinte' | 'grapple'>(champ: K) => (v: PendingAttack[K]) => {
+  const attaque = <K extends 'location' | 'harpoonRopeCut'>(champ: K) => (v: PendingAttack[K]) => {
     const pa = get().pendingAttack;
     if (pa) set({ pendingAttack: { ...pa, [champ]: v } });
+  };
+  /** Une option de l'attaque posée sur `pendingAttack`, qui en retire le tourbillon. DPG 21 l.205 */
+  const option = (champ: 'withhold' | 'feinte' | 'grapple') => (on: boolean) => {
+    const pa = get().pendingAttack;
+    if (pa) set({ pendingAttack: { ...pa, [champ]: on, ...(on ? { tourbillon: false } : {}) } });
   };
   /** Les pas de Surincantation de l'axe `axis` (`REGLAGE_DE_L_AXE`), refusés par `refusDuPasDeSurincantation`, que la
    *  fenêtre lit aussi. L'EFFET d'un pas est SOURCE-AWARE (`engine/overcast.ts`). */
@@ -2640,12 +2651,16 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const paire = a && attackModesFor(a, get().catalogue).includes('dual-wield') ? paireDesDeuxArmes(get, a) : undefined;
         if (on && !paire) return;
         const weaponUid = paire && on ? paire.principale.uid : pa.weaponUid;
-        set({ pendingAttack: { ...pa, dualMode: on, weaponUid, atoutChoisi: weaponUid === pa.weaponUid ? pa.atoutChoisi : undefined } });
+        set({ pendingAttack: { ...pa, dualMode: on, ...(on ? { tourbillon: false } : {}), weaponUid, atoutChoisi: weaponUid === pa.weaponUid ? pa.atoutChoisi : undefined } });
       },
       sansLaCorde: attaque('harpoonRopeCut'),
-      retenirSesCoups: attaque('withhold'),
-      feinte: attaque('feinte'),
-      empoigner: attaque('grapple'),
+      retenirSesCoups: option('withhold'),
+      feinte: option('feinte'),
+      empoigner: option('grapple'),
+      tourbillon: (on) => {
+        const pa = get().pendingAttack;
+        if (pa) set({ pendingAttack: { ...pa, tourbillon: on, ...(on ? { dualMode: false, withhold: false, feinte: false, grapple: false } : {}) } });
+      },
       localisationDuCritique: (loc) => {
         const s = get();
         const pa = s.pendingAttack;

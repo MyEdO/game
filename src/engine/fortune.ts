@@ -1,4 +1,5 @@
-import { fortuneMax, varierLaReserve } from './talentEffects';
+import { fortuneMax, valeurDeLaReserve, varierLaReserve } from './talentEffects';
+import { chanceInterdite } from './skills';
 import { hasActiveFlag } from './activeFlags';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -100,3 +101,8 @@ export function fateSaveOrDie(
   constaterDeces(c, cause, auteur, a, cat);
   return false;
 }
+
+/** `c` peut-il dépenser `n` Points de Chance hors d'un Test : sa réserve les tient et rien ne l'interdit. LDB 10 ;
+ *  CRB 021 l.740 ; DPG 21 l.99, l.203 */
+export const peutDepenserLaChance = (c: Combatant, n: number, cat: Catalogue): boolean =>
+  !chanceInterdite(c, undefined, cat) && valeurDeLaReserve(c, 'fortune') >= n;

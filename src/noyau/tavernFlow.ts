@@ -65,6 +65,7 @@ import {
 import { groupAdvantage } from '../engine/advantagePool';
 import { touchActors } from './combatOrParty';
 import { battleRng } from './battleRng';
+import { estUnVerre, fireBoisson } from './triggeredEffects';
 import { toBrass, fromBrass, formatMoney } from '../engine/money';
 import { creditBourse, faitsDuMouvement, payWithAllocation, soloPayer } from './bourseFlow';
 import { refuseSi } from './verrousDeFiche';
@@ -883,6 +884,10 @@ function sanctionDeTaverneStep(
   }, cat);
 }
 
+/** Le verre que la sanction `regles` fait boire à `buveur`, avant son Test. DPG 21 l.127 */
+const verreDeLaSanction = (get: Get, buveur: Combatant, regles: Pick<SequenceThrowerPenalty, 'ops' | 'opsSurReussite'>): EntreeDuJournal[] =>
+  (estUnVerre(regles.ops) || estUnVerre(regles.opsSurReussite) ? fireBoisson(get, buveur, battleRng()) : []);
+
 /** Les ops `ops` du Test jeté `jet` qu'a passé `acteur` au jeu `gameId`, à l'heure de la partie. */
 function effetsDeLaSanction(
   get: Get, gameId: string, acteur: Combatant | undefined, ops: SequenceThrowerPenalty['ops'], jet: JetPose | EchecSansJet,
@@ -922,12 +927,13 @@ function torchonRate(get: Get, set: Set, rows: readonly BatchParticipant[]): Ent
   if (resolveOpposed(asTest(jet.result, jet.base), asTest(danseur.result, danseur.base)).attackerWins) return [];
   const heros = actorIn(get(), lanceur.id);
   const id = `${TAVERN_DRINK_KIND}-${seq.manche}`;
+  const verre = heros ? verreDeLaSanction(get, heros, regles) : [];
   const etape = heros && surfaceOf(get, heros.id)
     ? sanctionDeTaverneStep(seq, game, heros, regles, { camp: lanceur.camp, who: lanceur.label }, cat)
     : undefined;
   if (etape) {
     pushStep(set, etape, SEQUENCE_PURPOSE);
-    return [];
+    return verre;
   }
   // Aucun siège : le Test se joue d'office, monté par le MÊME monteur que partout — sur la FICHE du
   // héros quand il y en a une (chemin acteur, patron `equipierRow`), en valeur de table pour un
@@ -941,7 +947,7 @@ function torchonRate(get: Get, set: Set, rows: readonly BatchParticipant[]): Ent
     : figurantRow(id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...regles.test, difficulty } }, ELAN_NUL, cat);
   const jete = pinte.result ?? rollBatchParticipant(pinte, battleRng());
   const trace = traceDeLaRangee(get, { ...pinte, id: lanceur.id, result: jete }, dataLabel(regles.label ?? game.label));
-  return [...(trace ? [trace] : []), ...torchonBoit(get, set, lanceur.id, lanceur.camp, lanceur.label, jete)];
+  return [...verre, ...(trace ? [trace] : []), ...torchonBoit(get, set, lanceur.id, lanceur.camp, lanceur.label, jete)];
 }
 
 /** CE QUE FAIT le Test de la sanction : réussi, ses `opsSurReussite` au lanceur ; raté, ses `ops` au lanceur et ses
@@ -2479,6 +2485,7 @@ function combinedPenaltyRound(get: Get, seq: SequenceState<TavernPayload>, game:
   const regles = regleDEcheance(seq, game);
   const acteur = camp && combinedActor(get, p, camp);
   if (!acteur || !regles) return undefined;
+  if (actorIn(get(), acteur.id)) for (const l of verreDeLaSanction(get, acteur, regles)) get().ecrireAuJournal(l);
   const step = sanctionDeTaverneStep(seq, game, acteur, regles, undefined, get().catalogue);
   return step && {
     title: step.label ?? dataLabel(game.label), icon: 'navigation/des', steps: [step], immediate: !surfaceOf(get, acteur.id),

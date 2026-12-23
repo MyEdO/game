@@ -8,7 +8,15 @@
       "book": "ennemi-dans-l-ombre",
       "page": 150,
       "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.62"
-    }
+    },
+    "labelNain": "Hekesdeg",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Hekesdeg"
+      }
+    ]
   },
   {
     "id": "mitterfruhl",
@@ -19,7 +27,15 @@
       "book": "ennemi-dans-l-ombre",
       "page": 150,
       "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.92"
-    }
+    },
+    "labelNain": "Materfran",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Materfran"
+      }
+    ]
   },
   {
     "id": "sonnstill",
@@ -30,7 +46,15 @@
       "book": "ennemi-dans-l-ombre",
       "page": 150,
       "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.90"
-    }
+    },
+    "labelNain": "Zhomerstikul",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Zhomerstikul"
+      }
+    ]
   },
   {
     "id": "geheimnistag",
@@ -41,7 +65,15 @@
       "book": "ennemi-dans-l-ombre",
       "page": 150,
       "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.129"
-    }
+    },
+    "labelNain": "Skraksdeg",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Skraksdeg"
+      }
+    ]
   },
   {
     "id": "mittherbst",
@@ -52,7 +84,15 @@
       "book": "ennemi-dans-l-ombre",
       "page": 150,
       "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.155"
-    }
+    },
+    "labelNain": "Materhazt",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Materhazt"
+      }
+    ]
   },
   {
     "id": "mondstille",
@@ -63,6 +103,14 @@
       "book": "ennemi-dans-l-ombre",
       "page": 150,
       "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.168"
-    }
+    },
+    "labelNain": "Wyrstikul",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 135,
+        "quote": "Wyrstikul"
+      }
+    ]
   }
 ]

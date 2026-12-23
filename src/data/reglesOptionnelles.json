@@ -2573,5 +2573,33 @@
     "default": false,
     "hint": "Quand un héros prend ses Revenus ou gagne sa vie par une Source de revenu de son Entreprise, il fait le Test d’une Compétence que suggère la Source. Activée, cette règle lui permet aussi de faire le Test de sa Compétence de gain de carrière, au Statut de la Source.",
     "maison": "ADE3 06 l.40 accepte d’autres Compétences que celles de la Source à la discrétion du MJ. Sans MJ, la règle ouvre la Compétence de gain de la carrière du héros, ou la refuse."
+  },
+  {
+    "id": "carrieres-naines-dpg",
+    "type": "reglesOptionnelles",
+    "label": "Carrières naines du Dwarf Player’s Guide",
+    "ref": "DPG 19 l.107 ; DPG 20 l.630, l.688",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 51
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": true,
+    "hint": "Les Nains tirent leur carrière au tableau de leur forteresse d’origine, et le Brise-fer et le Patrouilleur des karak prennent les niveaux du Dwarf Player’s Guide, qui remplacent ceux du Compagnon du Rat Cornu et des Archives de l’Empire I. Désactivé, les Nains tirent au tableau du Livre de base et ces deux carrières gardent leurs premiers niveaux. Activé par défaut, comme le demande le livre."
+  },
+  {
+    "id": "possessions-requises",
+    "type": "reglesOptionnelles",
+    "label": "Possessions requises par la carrière",
+    "ref": "DPG 20 l.25",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 54
+    },
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un niveau de carrière qui exige des possessions ferme les Revenus au héros qui ne les a plus, jusqu’à ce qu’il les retrouve, les répare ou les rachète. Le livre laisse au MJ de rétrograder ce héros : le jeu ne le fait jamais. Désactivé, un héros prend ses Revenus sans elles."
   }
 ]

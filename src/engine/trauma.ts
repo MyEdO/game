@@ -10,6 +10,7 @@
  * defenseModifiers — et ne s'applique qu'aux jets d'arme qui IMPLIQUENT la main blessée (jamais un charMod
  * CC/CT global). Le trauma est enregistré (label+note) même sans effet modélisé.
  */
+import { malusAuPlancher } from './characteristics';
 import { decompterUnCritiqueGueri, solderLesCritiques } from './suiviDesCritiques';
 import { perdreLaBase } from './perteDeBase';
 import { pertesDesPieds } from './jambes';
@@ -47,6 +48,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { entreeDuCodex, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import type { CodexTarget } from './ruleRefs';
 import { refDeRegle } from './reglesChiffrees';
+import { pionsIgnores } from './combatFeatures/dispatch';
 import { talentPassiveMods, traitsConferes } from './talentsPossedes';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { sourceSuspended, effetsAgissants } from './suspension';
@@ -1077,11 +1079,12 @@ function modSurvives(c: Combatant, kind: PassiveKind, cat: Catalogue, t?: Trauma
   return true;
 }
 
-/** Multiplie la magnitude d'une op d'État par le nombre de pions (perStack — Exténué −10/pion). Seul
- *  `testMod` (la pénalité par pion) est mis à l'échelle ; les autres ops d'État ne sont pas perStack. */
+/** Multiplie la magnitude d'une op d'État par le nombre de pions (perStack — Exténué −10/pion) : `testMod` et `moveMod`
+ *  seuls ; les autres ops d'État ne sont pas perStack. LDB 16 l.90 ; DPG 21 l.109 */
 function scaleEtatOp(op: OpPassive, mult: number): OpPassive {
-  if (mult === 1 || op.op !== 'testMod') return op;
-  return { ...op, amount: op.amount * mult };
+  if (mult === 1) return op;
+  if (op.op === 'testMod') return { ...op, amount: op.amount * mult };
+  return op.op === 'moveMod' ? { ...op, mod: op.mod * mult } : op;
 }
 
 /** Ops PASSIVES des SÉQUELLES seules (`c.traumas`), `kind` résolu (surcharge de fiche > `traumaOpKind`) et
@@ -1138,7 +1141,10 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   for (const cond of c.conditions ?? []) {
     const ed = entreeDe('etats', cond.id, cat);
     if (!ed?.passive?.length) continue;
-    const mult = ed.perStack ? Math.max(1, cond.value ?? 1) : 1; // Exténué −10/pion (LDB 16 l.90)
+    const ignores = pionsIgnores(c, cond.id, 'penalites', cat); // DPG 21 l.187
+    const pions = Math.max(1, cond.value ?? 1) - ignores;
+    if (pions <= 0) continue;
+    const mult = ed.perStack ? pions : 1; // Exténué −10/pion (LDB 16 l.90)
     for (const op of ed.passive) out.push({ op: scaleEtatOp(op, mult), kind: 'etat', src: { category: 'etats', id: cond.id } });
   }
   // États PSYCHOLOGIQUES ACTIFS (LDB 21, `psychology.json`) : leur `passive` émis dans le MÊME pool `etat` que les
@@ -1244,9 +1250,12 @@ export function sommeCharModsAdditifs(mods: readonly PassiveMod[], key: CharKey)
 }
 
 /** Σ de TOUS les `moveMod` (modif ADDITIVE de Mouvement — mutation `intrinseque` + sort `magique`), additifs
- *  par nature quel que soit le kind. Lu par `effectiveMovement` (sommé avant tout demi-Mouvement). */
+ *  par nature quel que soit le kind, ceux à `plancher` comptés après les autres et bornés par lui. Lu par
+ *  `effectiveMovement` (sommé avant tout demi-Mouvement). DPG 21 l.109 */
 export function passiveMoveMod(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return pmods(c, 'moveMod', undefined, cat).reduce((s, o) => s + o.mod, 0);
+  const mods = pmods(c, 'moveMod', undefined, cat);
+  const libres = mods.reduce((s, o) => (o.plancher === undefined ? s + o.mod : s), 0);
+  return mods.reduce((s, o) => (o.plancher === undefined ? s : s + malusAuPlancher(o.mod, o.plancher, c.movement + s)), libres);
 }
 
 /** Σ des `skillMod` ADDITIFS (mutation/qualité/port d'armure, kind `intrinseque`) s'appliquant au Test `skill`
