@@ -83,9 +83,8 @@ import { type CastPenalty, type Combatant, type ConditionInstance, type Difficul
 import type { FicheDePnjGardee } from './etat';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
-import { openSequence, rollStep } from './rollSeam';
+import { openSequence, rollStep, type LigneMontee } from './rollSeam';
 import { compteurDeSequence } from './cascade';
-import type { LigneDeDR, ModLine } from '../engine/types';
 import {
   applyRecoveryDay,
   cloreLEtapeDeRepos,
@@ -359,20 +358,13 @@ export type DeferredUpkeepTest = {
    *  même id dans une seule fenêtre — injoignables. */
   day: number;
   meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel jusqu'à l'applier
-} & ({
+} & (LigneMontee & {
   kind: TestDeNuit['kind'];
-  base: number;
   /** Ids du Test (`UpkeepDeferTest.test`) quand le producteur les porte — la base est alors le Niveau
    *  de Compétence NU et le libellé de compétence de l'étape s'en DÉRIVE (`testSkillLabel`). */
   test?: TestIds;
   /** Difficulté DÉCLARÉE du Test (comprise dans `target`) — la ligne de jet la DIT (#1112). */
   difficulty: Difficulty;
-  /** Modificateurs NOMMÉS compris dans `target` (Faim/Soif : « -10 % de plus pour chaque Test », LDB 18 l.338). */
-  mods?: ModLine[];
-  modsDR?: LigneDeDR[];
-  target: number;
-  /** Écrêtage RÉELLEMENT subi par la cible (`clampTarget`) — rendu « plafond 99 » sur la ligne. */
-  clamped?: number;
   tirage?: never;
   de?: never;
 } | DeDEntretien & {

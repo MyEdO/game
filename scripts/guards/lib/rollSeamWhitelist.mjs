@@ -192,7 +192,7 @@ export const DES_HORS_PORTE_STOCK = new Map([
   ['src/noyau/landMarketFlow.ts', { n: 10, kind: 'dette', porteurs: { '#7588': ['landCargoBasePrice', 'rng.int', 'rollCargoQuantity', 'rollFindMerchant', 'rollMerchantOpposition', 'rollMerchantSkill', 'rollRandomLandCargo', 'rollTradeRumour'] } }],
   ['src/noyau/lieuFlow.ts', { n: 2, kind: 'dette', porteurs: { '#7588': ['rollMerchantOpposition', 'rollMerchantSkill'] } }],
   ['src/noyau/massBattleFlow.ts', { n: 6, kind: 'dette', porteurs: { '#7094': ['d100', 'resolveClash', 'rng.int', 'rollDice'], '#7587': ['applyOps'] } }],
-  ['src/noyau/medicFlow.ts', { n: 4, kind: 'dette', porteurs: { '#7587': ['applyOps', 'd10', 'resolveWoundsHeal', 'rng.int'] } }],
+  ['src/noyau/medicFlow.ts', { n: 4, kind: 'dette', porteurs: { '#7587': ['applyOps', 'd10', 'rng.int'] } }],
   ['src/noyau/merchantFlow.ts', { n: 3, kind: 'dette', porteurs: { '#7588': ['fullStock', 'rollMerchantOpposition', 'rollStock'] } }],
   ['src/noyau/outOfCombatUpkeep.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll', 'endOfRound'] } }],
   ['src/noyau/portFlow.ts', { n: 11, kind: 'dette', porteurs: { '#7588': ['cargoBasePrice', 'rng.int', 'rollCargoAvailability', 'rollMerchantOpposition', 'rollMerchantSkill', 'rollRandomCargo'] } }],

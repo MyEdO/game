@@ -23,8 +23,6 @@
 //  - `combatSlice.ts` (cf. ci-dessus).
 //  - `combatFlow.ts` : les confrontations et les Critiques du coup, l'incantation et les magnitudes d'un sort, comptés à
 //    `ENGINE_DELEGATED_ROLL_STOCK` et à `DES_HORS_PORTE_STOCK`, qui nomment leurs porteurs. Il ne jette plus de Test en direct (#6275).
-//  - `medicFlow.ts` : la clôture du soin `appliquerLeSoin`, venue de `combatSlice.ts` avec son
-//    `resolveWoundsHeal` (#7415), compté à `DES_HORS_PORTE_STOCK`.
 
 import { RACINE_DU_SEAM, ROLL_SEAM_FILE_WHITELIST } from './rollSeamWhitelist.mjs';
 
@@ -33,7 +31,6 @@ export const BATTLE_RNG_ENGINE_LEAK_WHITELIST = new Set([
   ...ROLL_SEAM_FILE_WHITELIST,
   'src/noyau/combatSlice.ts',
   'src/noyau/combatFlow.ts',
-  'src/noyau/medicFlow.ts',
 ]);
 
 /** @param {string} rel @returns {boolean} */
