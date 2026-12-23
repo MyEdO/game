@@ -75,7 +75,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** Ce qu'une fenêtre met en jeu, dans l'ordre où un Round les joue ; la rupture ne s'ouvre qu'au départ. */
-const PHASES = ['rupture', 'route', 'course', 'obstacles', 'creation', 'rattrapage', 'epuisement'] as const;
+const PHASES = ['rupture', 'tirage', 'course', 'obstacles', 'creation', 'rattrapage', 'epuisement'] as const;
 type Phase = (typeof PHASES)[number];
 
 /** La charge utile d'une poursuite complexe. */
@@ -277,7 +277,7 @@ const teteDeLaCourse = (p: CourseEnPoints): number => Math.max(...p.fuyards.map(
 function ouvrirLeRound(s: JeuLu, p: CourseEnPoints, round: number): CourseEnPoints {
   const dernier = Math.min(...[...p.fuyards, ...p.poursuivants].map((c) => p.positions[c.id]));
   const q: CourseEnPoints = { ...p, round, arretes: [], reste: {}, obstacles: p.obstacles.filter((o) => o.position >= dernier) };
-  return { ...q, phase: aSemer(s, q).length ? 'route' : 'course' };
+  return { ...q, phase: aSemer(s, q).length ? 'tirage' : 'course' };
 }
 
 /** Les deux dés de la route : l'Obstacle qui attend, et à combien de points devant la proie de tête. */
@@ -520,7 +520,7 @@ function etapesDeLaRupture(get: Get, p: CourseEnPoints): (BuiltCascadeStep | und
 /** Ce que chaque phase ouvre, et ce qui la rend due. */
 const FENETRES: Record<Phase, { due: (s: JeuLu, p: CourseEnPoints) => boolean; etapes: (get: Get, p: CourseEnPoints) => (BuiltCascadeStep | undefined)[] }> = {
   rupture: { due: () => false, etapes: etapesDeLaRupture },
-  route: { due: () => false, etapes: etapesDeLaRoute },
+  tirage: { due: () => false, etapes: etapesDeLaRoute },
   course: { due: () => true, etapes: etapesDeLaCourse },
   obstacles: { due: (s, p) => devantUnObstacle(s, p).length > 0, etapes: etapesDesObstacles },
   rattrapage: { due: (s, p) => auContact(s, p).length > 0, etapes: etapesDuRattrapage },
@@ -568,7 +568,7 @@ function clore({ get, seq, mancheClose }: SequenceCloseCtx<CourseEnPoints>): Seq
   const s = get();
   const log: EntreeDuJournal[] = [];
   let p = seq.chargeUtile;
-  if (p.phase === 'route') return { suite: 'poursuivre', chargeUtile: semerLaRoute(s, p, mancheClose) };
+  if (p.phase === 'tirage') return { suite: 'poursuivre', chargeUtile: semerLaRoute(s, p, mancheClose) };
   if (p.phase === 'course' || p.phase === 'obstacles') {
     const deplaces = libres(s, p).map((c) => c.h.id).filter((id) => !p.arretes.includes(id));
     p = avancerLesCoureurs(p, deplaces);

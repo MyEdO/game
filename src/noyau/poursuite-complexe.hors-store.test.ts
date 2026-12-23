@@ -66,7 +66,7 @@ function ouvrir(role: RoleDansLaPoursuite, party: Combatant[], { adversaires = [
 }
 /** Joue les dés de la route, au hasard, jusqu'à la course. */
 function tirerLaRoute(): void {
-  for (let i = 0; i < 4 && courseEnPointsOf(banc.getState())?.phase === 'route'; i++) avanceEtapeCascade(banc.getState);
+  for (let i = 0; i < 4 && courseEnPointsOf(banc.getState())?.phase === 'tirage'; i++) avanceEtapeCascade(banc.getState);
 }
 function ecrire(champs: Partial<CourseEnPoints>): void {
   const sequence = banc.getState().sequence as never as { chargeUtile: CourseEnPoints };
