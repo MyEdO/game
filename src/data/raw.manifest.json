@@ -403,14 +403,14 @@
     "type": "raw.manifest",
     "label": "Compétences et Talents du graveur de runes",
     "ticket": "#7464",
-    "bloque": "Runesmithing et les cinq Talents (DPG 21 l.19-25, l.87-91, l.129-173) sont absents des catalogues."
+    "bloque": "Sans mécanique : `feu-de-la-forge` (l.91, aura qui prête Perforante), `defi-a-la-magie` (l.145, inversion des Tests qu’un sort impose et de la dissipation par Force Mentale), les trois Doom Runes de la première prise de `magie-des-runes-maitresses` (l.155), `rancune-ancestrale` (l.45-49 : la rancune de sang vit au chantier des Rancunes, #7490, socle PR #7613), `inlassable` (l.187, États Exténué ignorés par Niveau). La réserve aux nains (l.5) ne ferme pas la spécialisation Savoir (Runes)."
   },
   {
     "id": "4e/runes-naines#carriere-de-maitre-des-runes-runesmith",
     "type": "raw.manifest",
     "label": "Carrière de maître des runes (Runesmith)",
     "ticket": "#7464",
-    "bloque": "La Carrière (DPG 20 l.741-769) et sa ligne de tirage (DPG 19 l.118) sont absentes des catalogues."
+    "bloque": "La Carrière se choisit sans se tirer : sa ligne (DPG 19 l.118) appartient au tableau nain par karak (l.109-174), dont les autres Carrières neuves manquent. Son appartenance à un clan de maîtres des runes (DPG 10 l.15) n’est pas demandée. Ses Possessions runiques (l.759, l.763, l.769) attendent une dotation d’Objet runique."
   },
   {
     "id": "4e/runes-naines#maitres-des-runes-propriete-des-objets-et-runes-temporaires",
@@ -423,14 +423,14 @@
     "type": "raw.manifest",
     "label": "Runes d'armes (Weapon Runes)",
     "ticket": "#7464",
-    "bloque": "Les dix-sept runes (DPG 34 l.11-115) sont absentes de `qualities.json`."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-rancune` et `rune-de-puissance` (Dégâts et attaque selon la cible, A7), `rune-maitresse-du-tueur` (inversion selon la cible, A9), `rune-maitresse-de-celerite` (Rapide à -30, A13), `rune-maitresse-de-snorri-spangelhelm` (0 DR au Test raté, A13), `rune-maitresse-de-bris` et `rune-maitresse-de-vol` (A14). En partie : `rune-d-effroi` et `rune-de-fureur` ne comptent qu’un exemplaire et ne s’ajoutent pas à ce que le porteur a déjà (A7), l’arme de `rune-de-fureur` ne compte pas pour deux (A14), `rune-de-feu` n’éclaire ni ne tire (A14), `rune-maitresse-d-alaric-le-fou` laisse le Bonus d’Endurance (A14)."
   },
   {
     "id": "4e/runes-naines#runes-d-armures-armour-runes",
     "type": "raw.manifest",
     "label": "Runes d'armures (Armour Runes)",
     "ticket": "#7464",
-    "bloque": "Les neuf runes (DPG 34 l.121-173) sont absentes de `qualities.json`."
+    "bloque": "Sans effet : `rune-de-force`, `rune-de-resistance`, `rune-de-rempart` et `rune-maitresse-d-acier` (A13). En partie : `rune-de-robustesse` et `rune-de-fer` ne comptent qu’un exemplaire (A7), `rune-maitresse-de-gromril` n’ôte que Points faibles, la pièce s’endommage et ses PA se percent (A13). Aucune ne s’étend au heaume (l.119, A7)."
   },
   {
     "id": "4e/runes-naines#talismans-runiques-runic-talismans",
@@ -472,7 +472,7 @@
     "type": "raw.manifest",
     "label": "Runes nommées par les livres VF",
     "ticket": "#7464",
-    "bloque": "Seules les cinq runes de Ghal-Maraz et de son imitation sont au catalogue (EER 010 l.539-541, EER 084 l.449-453) ; celles de MDG 06 l.249-263, ACE 05 l.708 et LRCC 71 l.27-31 n’y sont pas."
+    "bloque": "Absentes de `qualities.json` : Clairvoyance et Vision Lointaine (MDG 06 l.257-263), Distance (ADE I 04 l.125). Sans effet : `rune-de-tuegobelin`, `rune-de-courage`, `rune-de-brise-sort`, `rune-maitresse-de-bris-de-cranes` (EER 010 l.539, EER 084 l.449-453)."
   },
   {
     "id": "4e/runes-naines#lectures-maison",

@@ -43,7 +43,7 @@ export const qualitesDArtisanat = memoParIdentite((cat: Catalogue) => ({
 }));
 
 /** Les capacités magiques qu'un artefact peut recevoir (`artefacts`), toutes ou celles du genre `genre`, hors des runes naines
- *  (`rune`). ADE II 04 l.25-36 ; DPG 33 l.8 */
+ *  (`rune`). ADE II 04 l.25-36 ; DPG 33 l.9 */
 export const capacitesMagiques = (cat: Catalogue, genre?: Id<'artefact'>): QualityData['id'][] =>
   collectionDuCatalogue('qualities', cat)
     .filter((q) => estQualiteMagique(q) && !q.rune && q.artefacts && (genre === undefined || q.artefacts.some((a) => a === genre)))
