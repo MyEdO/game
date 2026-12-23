@@ -3,8 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { availableAttacks } from './combatManeuvers';
 import { createHero } from '../engine/character';
-import { recomputeLoadout, damageString } from '../engine/items';
-import { attachMutation } from '../engine/corruption';
+import { attacherLaMutation, recomputeLoadout, damageString } from '../engine/items';
 import { rollMutation } from '../data/mutations';
 import { hasCondition } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
@@ -32,8 +31,8 @@ const mutCornes = () => rollMutation('physique', deFixe(83)); // Cornes asymétr
 describe('armes naturelles de mutation (recomputeLoadout)', () => {
   it('trait Tentacules → arme Tentacule (+BF) ; Cornes asymétriques → arme Cornes (+BF)', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    attachMutation(hero, mutTentacule(), desDuTest);
-    attachMutation(hero, mutCornes(), desDuTest);
+    attacherLaMutation(hero, mutTentacule(), desDuTest, []);
+    attacherLaMutation(hero, mutCornes(), desDuTest, []);
     recomputeLoadout(hero);
     const t = hero.weapons.find((w) => w.source?.kind === 'trait' && w.source.id === 'tentacules');
     expect(t?.label).toBe('Tentacule');
@@ -70,7 +69,7 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     E.wounds = blessuresDeBase(30, 30, E);
     E.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     if (withTentacle) {
-      attachMutation(H, mutTentacule(), desDuTest);
+      attacherLaMutation(H, mutTentacule(), desDuTest, []);
       recomputeLoadout(H);
     }
     const turn = b.order.indexOf(H.id);

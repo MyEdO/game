@@ -10,8 +10,10 @@
 import {
   cleDuGesteDeCreation,
   creationDuSiege,
+  draftFromHero,
   GESTES_DE_LA_CREATION,
   horlogeVirtuelle,
+  idDeRosterDuHeros,
   refusDOuvrirLaCreation,
   type GesteDuJeu,
   type ResultatDeLAppel,
@@ -23,11 +25,11 @@ import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { compendiumOuvert, gesteDesZones, gesteDuCompendium, jouerAuCompendium, zonesDeConsultation } from './compendium';
 import { lignesDuJournal } from './ecran';
 import type { Appel, CompendiumOuvert, CreationOuverte, Jeu, Ligne, PanneauDeLHote } from './elements';
-import { idDEntropie } from './entropie';
+import { graineDEntropie, idDEntropie } from './entropie';
 import { jouerLAppel } from './geste';
 import { fenetreADessiner } from './gestes';
 import { ErreurDeGeste, valider, type PartieAuGroupe } from './partie';
-import { engagerLeHeros, type RosterDuJeu } from './roster';
+import { chargerLeRoster, engagerLeHeros, type RosterDuJeu } from './roster';
 
 /** La partie que tient un hôte : la partie au groupe, le rang de la prochaine ligne du journal et le jour de la
  *  dernière (`lignesDuJournal`). */
@@ -58,16 +60,22 @@ export const demandeUnHeros = (e: ResultatDeLAppel['evenements'][number]): boole
  *  pose, puis la valeur `valeur` d'un choix. */
 const appelDeLaCreation = (g: GesteDuJeu, ...valeur: string[]): Appel => ({ type: g.verbe, args: [g.fenetre, ...(g.axe ? [g.axe] : []), ...valeur] });
 
-/** La création en cours du siège de `o` montrée à sa première page : reprise si le siège en a une, sinon ouverte
- *  (`ouvrirLaCreation`), à engager au roster sous un id de son entropie, l'appel remis à `hote.apresLAppel` ; son
- *  refus (`refusDOuvrirLaCreation`) sinon, sans rien envoyer. La page se lit au brouillon quand il arrive
- *  (`CreationOuverte`) : chez un invité, l'ouverture part à l'hôte. */
-function creationMontree(o: PartieDeLHote, hote: HoteDuPanneau): { creation: CreationOuverte } | { refus: string } {
+/** La création en cours du siège de `o` montrée à sa première page : sans `heroId`, reprise si le siège en a une, sinon
+ *  ouverte (`ouvrirLaCreation`), à engager au roster sous un id de son entropie ; avec, ouverte sur le héros du groupe
+ *  `heroId`, à engager en sa place sous l'id de son entrée de roster (`idDeRosterDuHeros`), ou un id de son entropie s'il
+ *  n'en a pas, au brouillon exact de cette entrée, sinon à celui que son héros rend (`draftFromHero`). L'appel est
+ *  remis à `hote.apresLAppel` ; son refus (`refusDOuvrirLaCreation`) sinon, sans rien envoyer. La page se lit au
+ *  brouillon quand il arrive (`CreationOuverte`) : chez un invité, l'ouverture part à l'hôte. */
+function creationMontree(o: PartieDeLHote, hote: HoteDuPanneau, heroId?: string): { creation: CreationOuverte } | { refus: string } {
   const etat = o.partie.etat();
-  if (creationDuSiege(etat)) return { creation: { page: null } };
-  const refus = refusDOuvrirLaCreation(etat, {});
+  if (heroId === undefined && creationDuSiege(etat)) return { creation: { page: null } };
+  const refus = refusDOuvrirLaCreation(etat, { heroId });
   if (refus) return { refus: humanizeRefus(refus, etat.catalogue) };
-  hote.apresLAppel(jouerLAppel(o.partie, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ idDeLEntree: idDEntropie(GENRE_DU_HEROS) }] }));
+  const heros = etat.party.find((h) => h.id === heroId);
+  const roster = heros ? chargerLeRoster(hote.roster, etat.catalogue) : [];
+  const idDeLEntree = (heros && idDeRosterDuHeros(roster, heros)) ?? idDEntropie(GENRE_DU_HEROS);
+  const depart = heros && (roster.find((e) => e.hero.id === idDeLEntree)?.draft ?? draftFromHero(heros, graineDEntropie(), etat.catalogue));
+  hote.apresLAppel(jouerLAppel(o.partie, { type: NOM_DE_VERBE.ouvrirLaCreation, args: depart ? [{ idDeLEntree, heroId }, depart] : [{ idDeLEntree }] }));
   return { creation: { page: null } };
 }
 
@@ -129,7 +137,7 @@ export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote
       return sansLePanneau(panneau, 'creation');
     }
     if (g.geste === 'ouvrir') {
-      const montree = creationMontree(o, hote);
+      const montree = creationMontree(o, hote, g.args[0]);
       if ('refus' in montree) throw new ErreurDeGeste('regle', montree.refus);
       return montree;
     }
@@ -141,7 +149,7 @@ export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote
       return panneau;
     }
     if ('idDeLEntree' in enCours.entree) {
-      const engage = engagerLeHeros(hote.roster, o.partie.etat(), enCours.brouillon, idDEntropie, enCours.entree.idDeLEntree);
+      const engage = engagerLeHeros(hote.roster, o.partie.etat(), enCours.brouillon, idDEntropie, enCours.entree.idDeLEntree, enCours.entree.heroId);
       if ('refus' in engage) throw new ErreurDeGeste('regle', engage.refus);
     }
     jouer(appelDeLaCreation(GESTES_DE_LA_CREATION.engager));

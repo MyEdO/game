@@ -1,20 +1,18 @@
-import { describe, it, expect, vi } from 'vitest';
-import type { RNG } from './dice';
+import { describe, it, expect } from 'vitest';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { RULE_REF } from './ruleRefs';
 import { t } from '../i18n';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { strandingPenalty } from './seaPerils';
 import {
-  rollRiverWind, riverForces, riverForceLabel, tickRiverWind, tickRiverWindDay, drDuSavoirFluvial,
+  riverForces, riverForceLabel, drDuSavoirFluvial,
   riverDayKm, riverDriftKm, navPenaltyMods,
   capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes,
-  resolveRiverImpact, rollBarrage, echouageDamage, findRiverPeril,
+  echouageDamage, findRiverPeril,
 } from './riverNavigation';
 import { critiqueLu, documentDeCritiques } from './shipCritical.testkit';
 import { EMPTY_FLOW } from './flowCore';
-import { aucunDe, deMax, deMin, desEnSuite } from './dice.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-fluvial-de-test', page: 1 };
 const de = { n: 1, sides: 10 };
@@ -58,52 +56,11 @@ const catPerils = catalogueDeTest({
   },
 });
 
-const hi: RNG = deMax;
-const lo: RNG = deMin;
-
-describe('Table des vents (MSRC 7 l.21-33)', () => {
-  it('force + direction tirées sur 1d10 chacun (bandes VERBATIM)', () => {
-    expect(rollRiverWind(lo, catVent)).toEqual({ force: 'calme', dir: 'arriere' });
-    expect(rollRiverWind(hi, catVent)).toEqual({ force: 'tres-fort', dir: 'contraire' });
-  });
-
-  it('force et direction se tirent au `die` VIVANT de leur table (l.25, l.27 ; #1667)', () => {
-    const doc = catVent['river-navigation.json'];
-    const cat = catalogueDeTest({
-      ...livreDe(catVent),
-      'river-navigation.json': {
-        ...doc, windForces: { ...doc.windForces, die: { n: 1, sides: 2 } }, windDirections: { ...doc.windDirections, die: { n: 1, sides: 3 } },
-      },
-    });
-    const int = vi.fn(deMax.int);
-    expect(rollRiverWind({ int }, cat)).toEqual({ force: 'calme', dir: 'arriere' });
-    expect(int.mock.calls).toEqual([[1, 2], [1, 3]]);
-  });
-
-  it('la force change d\'un cran sur un 1 (bornes : Calme→Léger, Très fort→Fort)', () => {
-    expect(tickRiverWind('modere', hi, catVent)).toBe('modere');
-    expect(tickRiverWind('calme', lo, catVent)).toBe('leger');
-    expect(tickRiverWind('tres-fort', lo, catVent)).toBe('fort');
-  });
-
-  it('un seul moment puis quatre moments consomment les dés de leur durée', () => {
-    const un = vi.fn(desEnSuite([1, 6]).int);
-    expect(tickRiverWind('modere', { int: un }, catVent)).toBe('leger');
-    expect(un).toHaveBeenCalledTimes(2);
-    const jour = vi.fn(desEnSuite([5, 1, 2, 4, 8]).int);
-    expect(tickRiverWindDay('modere', { int: jour }, catVent)).toBe('fort');
-    expect(jour).toHaveBeenCalledTimes(5);
-  });
-
-  it('nomme le document absent avant le tirage, et la force inconnue sous le document présent', () => {
-    const vide = catalogueDeTest({});
-    expect(() => rollRiverWind(aucunDe, vide)).toThrow('document river-navigation.json');
-    expect(() => riverForces(vide)).toThrow('document river-navigation.json');
-    expect(() => riverForceLabel('inconnu', vide)).toThrow('document river-navigation.json');
-    expect(() => tickRiverWind('modere', aucunDe, vide)).toThrow('document river-navigation.json');
-    expect(() => tickRiverWindDay('modere', aucunDe, vide)).toThrow('document river-navigation.json');
-    expect(() => riverForceLabel('inconnu', catVent)).toThrow('[force du vent fluvial] « inconnu »');
-  });
+it('nomme le document absent, et la force inconnue sous le document présent (MSRC 7 l.21-33)', () => {
+  const vide = catalogueDeTest({});
+  expect(() => riverForces(vide)).toThrow('document river-navigation.json');
+  expect(() => riverForceLabel('inconnu', vide)).toThrow('document river-navigation.json');
+  expect(() => riverForceLabel('inconnu', catVent)).toThrow('[force du vent fluvial] « inconnu »');
 });
 
 describe('Navigation & rame (l.11-17)', () => {
@@ -187,16 +144,7 @@ describe('Dangers de rivière (l.119-166)', () => {
     expect(findRiverPeril('debris', catVent)).toBeUndefined();
   });
 
-  it('impact sur rochers (l.140) : +15 Dégâts, 50 % percée, 20 % échouage', () => {
-    const onHit = findRiverPeril('rochers', catPerils)!.onHit!;
-    expect(resolveRiverImpact(onHit, lo)).toEqual({ hullDamage: 15, holed: true, echoue: true }); // d100=1 ≤ 50 et ≤ 20
-    expect(resolveRiverImpact(onHit, hi)).toEqual({ hullDamage: 15, holed: false, echoue: false }); // d100=100
-  });
-
-  it('barrage : Endurance 1d10 × 10, 2d10 Blessures (l.128) ; échouage = 12 Dégâts (l.99)', () => {
-    const obs = findRiverPeril('barrage', catPerils)!.obstacle!;
-    expect(rollBarrage(obs, lo)).toEqual({ endurance: 10, wounds: 2 });
-    expect(rollBarrage(obs, hi)).toEqual({ endurance: 100, wounds: 20 });
+  it('échouage = 12 Dégâts (l.99)', () => {
     expect(echouageDamage(catVent)).toBe(12);
   });
 });

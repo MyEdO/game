@@ -9,6 +9,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros, premierNiveau, type PorteurDeNiveaux } from '../data/schemas/catalogue/porteurs';
 import type { EcartDeStatut } from '../data/schemas/grammaire/mecanique';
+import { qualitesQuiServent } from './pieceDArmure';
 import type { ActiveEffect, Combatant, EffectSource } from './types';
 import { valeurSansTirage } from './formule';
 import { groupMatch } from './groups';
@@ -113,6 +114,17 @@ export const ecartDeStatuts = (mesure: EcartDeStatut, de: Status, avec: Status):
 /** LDB 08 l.9-11. */
 export function statusMeets(actual: Status, need: Status): boolean {
   return ecartDeStatut(actual, need) >= 0;
+}
+
+/** Le Statut que l'interlocuteur de Statut `sien` prête à `c` à un Test de `competence` : celui de `c` à ce Test
+ *  (`statutAuTest`, devant le public `devant`), ou un Échelon au-dessus de `sien` quand un objet qui sert `c` le lui vaut et
+ *  qu'il y gagne. ADE II 04 l.269 */
+export function statutPourLInterlocuteur(c: Combatant, competence: string, sien: Status, cat: Catalogue = catalogueDuProcessus(), devant: readonly string[] = []): Status {
+  const propre = statutAuTest(c, competence, cat, devant);
+  if (!c.items?.some((it) => qualitesQuiServent(c, it, cat).some(({ caps }) => caps?.echelonAuDessus?.some((s) => s === competence)))) return propre;
+  const rang = Math.min(ECHELONS_DE_STATUT.length - 1, ECHELONS_DE_STATUT.indexOf(sien.tier) + 1);
+  const prete = { tier: ECHELONS_DE_STATUT[rang], standing: propre.standing };
+  return statusMeets(propre, prete) ? propre : prete;
 }
 
 /** Le plus haut de `statut` et de `plancher` : le Statut auquel se comptent des gains, ou celui qu'un public reconnaît. PUR.

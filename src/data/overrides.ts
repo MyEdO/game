@@ -56,6 +56,7 @@ import {
   critiquesDeCoque,
   lisieres,
   profilsDeVoyage,
+  generateurs,
   plansDeCarriere,
   creatureTemplates,
   books,
@@ -113,10 +114,12 @@ import {
   seaWeather,
   shipConstruction,
   disponibilite,
+  recolte,
   riverNavigation,
   seaCargo,
   crewMorale,
   landCargo,
+  contrebande,
   GRAPPLE,
   STAKES,
   ACTIONS,
@@ -128,6 +131,7 @@ import {
   doctrines,
   lieuxServices,
   croissances,
+  artefacts,
   jauges,
   contacts,
 } from './index';
@@ -228,7 +232,7 @@ const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
 const ARRAYS = {
   siegeEngines: catalogueDesEngins,
   characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
-  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, propulsions, voiesDeDeplacement, localisationsDeCoque, tablesDeCoque, critiquesDeCoque, lisieres, profilsDeVoyage, croissances, jauges, contacts, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures,
+  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, propulsions, voiesDeDeplacement, localisationsDeCoque, tablesDeCoque, critiquesDeCoque, lisieres, profilsDeVoyage, generateurs, croissances, artefacts, jauges, contacts, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures,
   // Matières du monde (#1686) : UN document, le domaine PORTÉ par l'entrée. Ce binding EST le seam de
   // mutation en place, et c'est lui qui rend vivante la lecture des vues par domaine (`matieresDe`,
   // `src/data/index.ts`) : une matière retouchée se voit au rendu sans rechargement. Son def déclare
@@ -341,10 +345,14 @@ const OBJECTS = {
   seaNavigation, seaPerils, seaWeather,
   // #422 (suite) : Disponibilité & Troc (LDB 59) — fiche de règle UNIQUE, même patron.
   disponibilite,
+  // #738 : récolte d'une créature (ZI 13) — fiche de règle UNIQUE, même patron.
+  recolte,
   // #422 : Navigation fluviale (MSRC 7) — fiche de règle UNIQUE, même patron.
   riverNavigation,
   // #3433 : règles de négoce maritime (MDG 15) et terrestre (MSRC 13) — fiches de règle UNIQUES, même patron.
   seaCargo, landCargo,
+  // #7473 : règles de la contrebande (Salzenmund 69, 71) — fiche de règle UNIQUE, même patron.
+  contrebande,
   // Paies et constats du Moral d'équipage (MDG 14) — fiche de règle UNIQUE, même patron.
   crewMorale,
   // #422 (FINAL) : Empoignade (LDB 14) — fiche de règle UNIQUE, même patron.

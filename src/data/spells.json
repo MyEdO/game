@@ -671,7 +671,8 @@
             "on": "target",
             "ops": [
               {
-                "op": "attackWardFM"
+                "op": "attackWardFM",
+                "difficulty": "accessible"
               }
             ]
           }
@@ -4512,7 +4513,7 @@
           "sec": "maitre-de-la-bete",
           "secOcc": 1,
           "b0": 3,
-          "b1": 3,
+          "b1": 4,
           "sum": "f223bc08f2977c19"
         }
       ]
@@ -9905,7 +9906,20 @@
       "kind": "special",
       "text": "Spécial"
     },
-    "desc": "En touchant la terre, vos sens circulent à travers Ghyran en repérant la zone avoisinante. Après avoir communié pendant 1 minute, vous percevez une carte mentale détaillée de toutes les caractéristiques naturelles – reliefs, forêts, rivières, mais pas les zones habitées – à portée. Les zones habitées peuvent être sous-entendues – zones de terrain dégagées, ou tranchées creusées, par exemple. Chaque fois que vous augmentez la portée avec un DR, ajoutez +1 minute le temps de communication avec le terrain.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "configuration-du-terrain",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d05917f5c6e87306"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -21695,9 +21709,9 @@
           "kind": "blocs",
           "sec": "edifice-illumine",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 5,
-          "sum": "4c87de434879c658"
+          "b0": 4,
+          "b1": 6,
+          "sum": "bc54c60e83b5db29"
         }
       ]
     },
@@ -29109,9 +29123,9 @@
           "kind": "blocs",
           "sec": "membre-fletri",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 4,
-          "sum": "bd7e66be9b71f3ed"
+          "b0": 4,
+          "b1": 5,
+          "sum": "926e53edb6ba57de"
         }
       ]
     },

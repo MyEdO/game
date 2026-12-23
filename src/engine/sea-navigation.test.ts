@@ -3,25 +3,23 @@ import { describe, it, expect } from 'vitest';
 import { itemFromTrappingById } from './items';
 import {
   forcePaceDifficulty, exhaustionDifficulty, overspeedRow, foulingEffects,
-  weeklyFoulingLevel, orientationOutcome, rollCourseChange, lighthouseSpotDifficulty,
+  weeklyFoulingLevel, orientationOutcome, deDuChangementDeCap, rangeesDuChangementDeCap, coteDeLaDerive, lighthouseSpotDifficulty,
   lighthouseOrientationDR, seaMilesPerDay, pursuitDistanceGain, pursuitLowMPenalty, savoirOceansBonus,
-  type OrientationOutcome, type CourseChangeOutcome, type OverspeedRow,
+  type OrientationOutcome, type OverspeedRow,
 } from './seaNavigation';
-import type { RNG } from './dice';
+import { findTableEntry } from './tables';
 import type { Combatant, Difficulty } from './types';
-import { deMax, desEnSuite } from './dice.testkit';
 import { catalogueDeTest, NAVIGATION_DE_TEST, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';
 import { blessuresPayeesParLesPieces, piecesDeLaReparation, prixDeLaReparation } from './shipBuild';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
-const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
 const source = { book: 'livre-de-navigation-du-temoin', page: 1 };
 const temoin = navigationDeTest(source);
 const vitesse = (min: number, max: number | null, difficulty: Difficulty, per: OverspeedRow['per'], damage: number) =>
   ({ min, max, difficulty, per, damage, source });
 const repere = (min: number | null, max: number | null, outcome: OrientationOutcome) => ({ min, max, outcome, desc: 'Repère', source });
-const changement = (min: number, max: number, outcome: CourseChangeOutcome, delayPct?: number) =>
+const changement = (min: number, max: number, outcome: ReturnType<typeof rangeesDuChangementDeCap>[number]['outcome'], delayPct?: number) =>
   ({ min, max, outcome, delayPct, desc: 'Cap', source });
 const delta = (min: number | null, max: number | null, delta: number) => ({ min, max, delta, source });
 
@@ -112,27 +110,25 @@ describe('Salissures (MDG 13 l.144-159)', () => {
 
 describe('Orientation — Repères & Changement de cap (MDG 13 l.307-331)', () => {
   it('bandes de Repères : 4+ exact ; 0-3 correct ; −1/−2 mineur (sans effet la 1ʳᵉ fois) ; −3/−4 dérive ; ≤−5 dérive majeure (+2)', () => {
-    expect(orientationOutcome(4, false, cat)).toMatchObject({ outcome: 'exact', rollCourseChange: false });
-    expect(orientationOutcome(2, false, cat)).toMatchObject({ outcome: 'correct', rollCourseChange: false });
-    expect(orientationOutcome(-1, false, cat)).toMatchObject({ outcome: 'derive-mineure', rollCourseChange: false });
-    expect(orientationOutcome(-2, true, cat)).toMatchObject({ outcome: 'derive-mineure', rollCourseChange: true }); // « s'il se reproduit »
-    expect(orientationOutcome(-3, false, cat)).toMatchObject({ outcome: 'derive', rollCourseChange: true, courseChangeBonus: 0 });
-    expect(orientationOutcome(-6, false, cat)).toMatchObject({ outcome: 'derive-majeure', rollCourseChange: true, courseChangeBonus: 2 });
+    expect(orientationOutcome(4, false, cat)).toMatchObject({ outcome: 'exact', changeDeCap: false });
+    expect(orientationOutcome(2, false, cat)).toMatchObject({ outcome: 'correct', changeDeCap: false });
+    expect(orientationOutcome(-1, false, cat)).toMatchObject({ outcome: 'derive-mineure', changeDeCap: false });
+    expect(orientationOutcome(-2, true, cat)).toMatchObject({ outcome: 'derive-mineure', changeDeCap: true }); // « s'il se reproduit »
+    expect(orientationOutcome(-3, false, cat)).toMatchObject({ outcome: 'derive', changeDeCap: true, courseChangeBonus: 0 });
+    expect(orientationOutcome(-6, false, cat)).toMatchObject({ outcome: 'derive-majeure', changeDeCap: true, courseChangeBonus: 2 });
   });
 
   it('Changement de cap : 1-3 sans conséquence ; 4-6 +10 % ; 7-9 +25 % ; 10-11 90° ; 12 demi-tour ; côté 1-5 tribord', () => {
-    expect(rollCourseChange(seq(2, 3), 0, cat)).toMatchObject({ outcome: 'aucun', delayPct: 0, side: 'tribord' });
-    expect(rollCourseChange(seq(5, 8), 0, cat)).toMatchObject({ outcome: 'retard', delayPct: 10, side: 'babord' });
-    expect(rollCourseChange(seq(8, 1), 0, cat)).toMatchObject({ outcome: 'retard', delayPct: 25 });
-    expect(rollCourseChange(seq(10, 1), 0, cat)).toMatchObject({ outcome: 'quart-de-tour' });
-    expect(rollCourseChange(seq(10, 1), 2, cat)).toMatchObject({ outcome: 'demi-tour' }); // 10 + 2 (dérive majeure)
+    const rangees = rangeesDuChangementDeCap(cat);
+    expect([2, 5, 8, 10, 12].map((de) => findTableEntry(rangees, de)).map((r) => [r.outcome, r.delayPct])).toEqual([
+      ['aucun', undefined], ['retard', 10], ['retard', 25], ['quart-de-tour', undefined], ['demi-tour', undefined],
+    ]);
+    expect([1, 5, 6, 10].map((de) => coteDeLaDerive(de, cat))).toEqual(['tribord', 'tribord', 'babord', 'babord']);
   });
 
   it('Changement de cap se tire au `die` VIVANT de sa table (MDG 13 l.326 ; #1667)', () => {
     const b = catalogueDeNavigation({ n: 1, sides: 3 });
-    expect([cat, b, cat].map((courant) => rollCourseChange(deMax, 0, courant))).toMatchObject([
-      { roll: 10, outcome: 'quart-de-tour' }, { roll: 3, outcome: 'aucun' }, { roll: 10, outcome: 'quart-de-tour' },
-    ]);
+    expect([cat, b, cat].map((courant) => deDuChangementDeCap(courant).sides)).toEqual([10, 3, 10]);
   });
 });
 

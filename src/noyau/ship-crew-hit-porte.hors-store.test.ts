@@ -10,7 +10,7 @@ import { avanceJusquAuGenre } from './cascade.testkit';
 import { jouerLaFile, poseDuCritiqueDeNavire } from './critiqueDeNavire.testkit';
 import { hydratePoste } from '../engine/items';
 import { seedBattleRng } from './battleRng';
-import { runSeaDay, buildSeaPlan } from './seaVoyageFlow';
+import { runSeaDay } from './seaVoyageFlow';
 import { applyCriticalToTarget } from './combatFlow';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
@@ -28,6 +28,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { donneeDe, faitDEtat } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
@@ -91,7 +92,7 @@ function fleuve(party: Combatant[]): void {
   } as never);
 }
 
-/** L'étape de BANDE que `fleuveGreement` ouvre (le coup à l'équipage). */
+/** L'étape de BANDE que l'applier `fleuveGreement` ouvre (le coup à l'équipage). */
 const bandeDe = (steps: readonly CascadeStep[]): CascadeStep | undefined =>
   steps.find((s) => s.kind === 'testDeclencheEnBande');
 
@@ -194,7 +195,7 @@ describe('#1657 B3-2 — voyage MARITIME : le coup à l’équipage s’applique
   function mer(party: Combatant[]): void {
     baseState(party);
     set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() } } as never);
-    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
     // Un navire ARMÉ : `vehicleCombatant` ne pose aucun poste (les postes viennent de la scène de
     // combat, `combatSlice.ts`) — sans poste, « Canon détaché » ne désigne personne (dit au rendu).
     plan.vehicle!.postes = [canonServi(party[0].id)];

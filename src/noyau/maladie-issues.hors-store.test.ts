@@ -16,7 +16,6 @@ import {
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { contractDisease, type Disease } from '../engine/disease';
-import { desDuTest } from '../engine/dice.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { entreeDeFait, type FaitApplique } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -99,7 +98,7 @@ const catalogue = catalogueDeTest({
 /** Le héros du banc, Endurance 20 (BE 2), Résistance sans avance, porteur de `maladies` en phase active. */
 function bancDuMalade(maladies: { id: string; jours: number }[]): Banc {
   const h: Combatant = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', characteristics: { endurance: 20 }, skills: [{ id: 'resistance', advances: 0, characteristic: 'endurance' }] });
-  h.diseases = maladies.map(({ id, jours }): Disease => contractDisease(id, desDuTest, { incubation: 0, duration: jours }, catalogue)!);
+  h.diseases = maladies.map(({ id, jours }): Disease => contractDisease(id, { incubation: 0, duration: jours }, catalogue)!);
   return ouvrirLeBanc({ catalogue, desFixes: true, etat: { party: [h] } });
 }
 const H = { cible: 'h', camp: 'groupe' } as const;

@@ -6,7 +6,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { etats, seaEvents, weatherPhysicalTestChars, structureCriticalsLabel } from './index';
 import { setDataset, resetData, datasetArray, ancetreDuDe, champDEnTete, deDeLaTable, setEnTete, type DatasetKey } from './overrides';
-import { rollPortEvent } from '../engine/seaVoyage';
+import { modDeLEvenementDePort } from '../engine/seaVoyage';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { versionDuDataset } from './versionDataset';
 import { critiqueDie } from './criticals';
 
@@ -116,7 +117,7 @@ describe('overrides — tout lecteur d’un champ d’en-tête le lit à l’app
   afterEach(() => resetData());
 
   const lecteurs: { fichier: string; cle: DatasetKey; ancetre: string; champ: string; valeur: unknown; lire: () => unknown; attendu: unknown }[] = [
-    { fichier: 'sea-events', cle: 'seaPortEvents', ancetre: '', champ: 'humeur', valeur: { ...seaEvents.humeur, modDePort: 3 }, lire: () => rollPortEvent(1, { int: () => 1 }).roll, attendu: 5 },
+    { fichier: 'sea-events', cle: 'seaPortEvents', ancetre: '', champ: 'humeur', valeur: { ...seaEvents.humeur, modDePort: 3 }, lire: () => modDeLEvenementDePort(1, catalogueDuProcessus()), attendu: 3 },
     { fichier: 'weather', cle: 'weather', ancetre: '', champ: 'physicalTestChars', valeur: ['sociabilite'], lire: weatherPhysicalTestChars, attendu: ['sociabilite'] },
     { fichier: 'structure-criticals', cle: 'structureCriticals', ancetre: '', champ: 'label', valeur: 'Libellé écrit', lire: structureCriticalsLabel, attendu: 'Libellé écrit' },
   ];

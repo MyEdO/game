@@ -105,13 +105,15 @@ const nacelle = (critiques: string[] = []) => {
   return coque;
 };
 
+const METEO = { precipitations: 'sec', temperature: 'mediane', visibilite: 'degage' } as const;
+
 describe('un véhicule à voie et propulsions inédites', () => {
   it('part par la carte sur sa voie, au Mouvement qu’elle lui fixe, sous les faits de sa première propulsion', () => {
     expect(refusDeDepart(get(), 'r1', 'mer')).toBeNull();
     get().partirEnVoyage('r1', 'mer');
     const plan = get().travelPlan!;
     expect([plan.vehicle!.voie, voyageEnVue(get())!.voie]).toEqual([CANAL, CANAL]);
-    banc.setState({ travelPlan: { ...plan, sea: { ...plan.sea!, modeToday: undefined, weather: { ...plan.sea!.weather, vent: 'legere-brise' } } } });
+    banc.setState({ travelPlan: { ...plan, sea: { ...plan.sea!, modeToday: undefined, weather: { ...METEO, vent: 'legere-brise' }, windFrom: 'est' } } });
     const p = propulsionEnJeu(get, get().travelPlan!.vehicle!);
     expect([p.propulsion.id, p.m, p.competence, p.crew]).toEqual([CERF_VOLANT, 7, { id: 'escalade' }, 2]);
   });
@@ -119,7 +121,7 @@ describe('un véhicule à voie et propulsions inédites', () => {
   it('encalminé, il laisse la propulsion que le vent porte pour la suivante (MDG 13 l.296-298)', () => {
     get().partirEnVoyage('r1', 'mer');
     const plan = get().travelPlan!;
-    banc.setState({ travelPlan: { ...plan, sea: { ...plan.sea!, modeToday: undefined, weather: { ...plan.sea!.weather, vent: 'calme-plat' } } } });
+    banc.setState({ travelPlan: { ...plan, sea: { ...plan.sea!, modeToday: undefined, weather: { ...METEO, vent: 'calme-plat' }, windFrom: 'est' } } });
     expect(propulsionEnJeu(get, get().travelPlan!.vehicle!).propulsion.id).toBe(PEDALES);
   });
 

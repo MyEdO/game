@@ -393,7 +393,7 @@ function journalDesStocks(depot, tronc, chantier, texteA) {
  */
 export function lectureDeLaPlage({ cwd = process.cwd(), debut, fin, vers = null, origineConfirmee, dossierDesMemos } = {}) {
   const pannes = []
-  const depot = depotDe(cwd, { enPanne: (_raison, vu) => pannes.push(refusDeGit(vu)), porte: porteDeTousLesProjets })
+  const depot = depotDe(cwd, { enPanne: (_raison, vu) => pannes.push(refusDeGit(vu)), porte: porteDeTousLesProjets, blobs: estPorteurDeStock })
   const notes = []
   const avecLeTronc = (sha) => baseCommune(depot, sha, TRONC.suivi)
   if (debut === SHA_NUL) debut = null
@@ -415,15 +415,15 @@ export function lectureDeLaPlage({ cwd = process.cwd(), debut, fin, vers = null,
   const messages = new Map((journalDe(depot, revisions) ?? []).map((c) => [c.sha, c.message]))
   const texteA = (arbre) => (f) => lireEnLot(depot, arbre, [f]).get(f) ?? null
   const { specificateurs, sauver: sauverLesMemos } = memosDAnalyse(depot, { racine: cwd, dossierDesMemos })
+  const source = (arbre) => sourceGit({ cwd, arbre, depot })
+  /** Le côté CSS de chaque arbre, lu une fois : le commit d'un rang est la base du suivant (#5041). */
+  const cotesLus = new Map()
+  const cote = (arbre) => cotesLus.get(arbre) ?? cotesLus.set(arbre, coteCss(source(arbre), { racine: cwd, specificateurs })).get(arbre)
   let commits
   try {
     commits = graphe.map((lu) => {
       const { sha } = lu
       const { fait, fusion } = lecturesDuCommit(depot, lu, troncDesEres)
-      const source = (arbre) => sourceGit({ cwd, arbre, depot })
-      const base = source(fait.base)
-      const commit = source(sha)
-      const cote = (s) => coteCss(s, { racine: cwd, specificateurs })
       let renommagesVersLaFin
       const nomDansLaProjection = (fichier) => sha === fin ? fichier
         : (renommagesVersLaFin ??= ceQuiChange(depot, sha, fin).renommages()).get(fichier) ?? fichier
@@ -433,8 +433,8 @@ export function lectureDeLaPlage({ cwd = process.cwd(), debut, fin, vers = null,
         ...(fusion
           ? { fusion: entreeDeFusion(depot, fusion, texteA(sha)), nomDansLaProjection }
           : { diff: fait.diff(), images: { lirePostImage: texteA(sha), lirePreImage: fait.lirePreImage, renommages: fait.renommages() } }),
-        cotes: cotesLisibles(() => (deplaceLaFrontiere({ chemins: fait.chemins(), nesOuMorts: () => fait.chemins('AD'), base, commit, racine: cwd, specificateurs })
-          ? { base: cote(base), commit: cote(commit), ...(fusion ? { parents: fusion.parents.map((p) => cote(source(p))) } : {}) }
+        cotes: cotesLisibles(() => (deplaceLaFrontiere({ chemins: fait.chemins(), nesOuMorts: () => fait.chemins('AD'), base: source(fait.base), commit: source(sha), racine: cwd, specificateurs })
+          ? { base: cote(fait.base), commit: cote(sha), ...(fusion ? { parents: fusion.parents.map(cote) } : {}) }
           : null)),
       }
     })

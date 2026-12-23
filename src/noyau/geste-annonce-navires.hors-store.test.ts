@@ -15,12 +15,13 @@ import {
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
+import { aucunDe, deMin } from '../engine/dice.testkit';
+import { appliquerEnChaine } from './cascade.testkit';
 import { applyShantyToCrew } from './shipCrew';
 import { buildRiverDayCascade } from './riverVoyageFlow';
 import { applierDe } from './cascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
-import { garanti } from '../lib/garanti';
 import type { Combatant } from '../engine/types';
 import type { MapRoute } from './worldMap';
 import type { TravelPlan } from './travelFlow';
@@ -142,10 +143,11 @@ describe('le fleuve sans barreur : les Tests non tentés se disent par leur refu
   it('vent très fort contraire, sans barreur : le refus de la barre, celui du gréement, puis le Critique au gréement et la dérive', () => {
     const b = surLaBarque('tres-fort', 'contraire');
     const refus = { sorte: 'refus', raison: { motif: 'nonTentable', qui: null, quoi: { skill: { id: 'ramer' } } } };
-    const { log, steps } = buildRiverDayCascade(g, banc.setState, route);
+    const { steps, log } = buildRiverDayCascade(g, banc.setState, route);
     expect(log.slice(1)).toEqual([refus]);
-    const greement = garanti(steps.find((s) => s.kind === 'fleuveGreement'), 'fleuveGreement', 'étape du jour');
-    expect(applierDe('fleuveGreement')!(g, banc.setState, greement, undefined, { steps: [greement], index: 0 })?.applique).toEqual([
+    expect(steps.map((s) => s.kind)).toEqual(['fleuveGreement']);
+    const { applique } = appliquerEnChaine(g, banc.setState, steps[0], aucunDe);
+    expect(applique).toEqual([
       refus,
       { sorte: 'critiqueDeNavire', critique: { localisation: 'greement', rangee: { category: 'rangeesDeCritiqueDeCoque', id: 'greement-de-la-fixture' } } },
       { sorte: 'fait', fait: { genre: 'etat', cible: b.id, camp: 'neutre', id: 'hors-de-controle', valeur: 1 }, nom: b.label, source: { libelle: t('step.fleuveGreement') } },
@@ -155,8 +157,8 @@ describe('le fleuve sans barreur : les Tests non tentés se disent par leur refu
   it('un péril à détecter sans barreur : le refus du Test d’Agilité à la place du jet, puis les Dégâts à la coque', () => {
     surLaBarque('calme', 'arriere');
     const step = { id: 'river-peril-0', kind: 'fleuveTestDePeril' as const, label: fixtureText('Péril'), meta: { perilId: ROCHERS, chancePct: 100 } };
-    const issue = applierDe('fleuveTestDePeril')!(g, banc.setState, step as never, undefined, { steps: [step as never], index: 0 });
-    expect(issue).toEqual({ applique: [
+    const { applique, ouvertes } = appliquerEnChaine(g, banc.setState, step as never, deMin);
+    expect({ applique, ouvertes }).toEqual({ ouvertes: [], applique: [
       { sorte: 'refus', raison: { motif: 'nonTentable', qui: null, quoi: { characteristic: 'agilite' } } },
       { sorte: 'fait', fait: { genre: 'blessures', cible: 'b', camp: 'neutre', valeur: -5, mitigation: 'sans' }, nom: 'La Barque', source: { libelle: 'Rochers (fixture)' } },
     ] });
@@ -168,8 +170,8 @@ describe('le fleuve sans barreur : les Tests non tentés se disent par leur refu
     banc.setState({ party: [s] });
     const barre = { id: 'barre', kind: 'fleuveNavigation' as const, actorId: s.id, label: fixtureText('Barre') };
     const step = { id: 'river-peril-0', kind: 'fleuveTestDePeril' as const, label: fixtureText('Péril'), meta: { perilId: ROCHERS, chancePct: 100 } };
-    const issue = applierDe('fleuveTestDePeril')!(g, banc.setState, step as never, undefined, { steps: [barre as never, step as never], index: 1 });
-    expect(issue).toMatchObject({ applique: [], insert: [{ kind: 'fleuveDetectionDePeril', actorId: s.id, teste: { characteristic: 'agilite' }, meta: { perilId: ROCHERS } }] });
+    const issue = appliquerEnChaine(g, banc.setState, step as never, deMin, { avant: [barre as never] });
+    expect(issue).toMatchObject({ applique: [], ouvertes: [{ kind: 'fleuveDetectionDePeril', actorId: s.id, teste: { characteristic: 'agilite' }, meta: { perilId: ROCHERS } }] });
     expect(g().travelPlan!.vehicle!.wounds.current).toBe(30);
   });
 

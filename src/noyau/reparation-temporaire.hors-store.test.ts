@@ -10,19 +10,20 @@ import {
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { buildSeaPlan, reparerAuPort, synchroniserAvariesDuNavire, voyageShip } from './seaVoyageFlow';
+import { reparerAuPort, synchroniserAvariesDuNavire, voyageShip } from './seaVoyageFlow';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { ouvrirLeTestDEquipage } from './navireOps';
 import { manoeuvrerParLeBarreur } from './shipManeuver';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { buildRiverPlan, buildRiverDayCascade } from './riverVoyageFlow';
+import { buildRiverDayCascade } from './riverVoyageFlow';
 import { applierDe, poserLeDeDEtape, startCascade } from './cascade';
 import { garanti } from '../lib/garanti';
-import { draineCascade, membresHorsDifficulte } from './cascade.testkit';
+import { appliquerEnChaine, draineCascade, membresHorsDifficulte } from './cascade.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { creditBourse, totalDesBourses } from './bourseFlow';
 import { createHero, skillCharacteristicById } from '../engine/character';
+import { deMax, deMin } from '../engine/dice.testkit';
 import { effectiveChar } from '../engine/characteristics';
 import { testValue } from '../engine/skills';
 import { libelleDuTeste } from './rollSeam';
@@ -41,6 +42,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { planEnMer, planDeDescente } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 /** La réparation temporaire d'un navire et son Test d'Endurance de suivi. MDG 13 l.649-651 ; MSRC 7 l.115-117 */
@@ -102,11 +104,11 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
     } as never);
   });
 
-  const prendreLaMer = () => set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! });
+  const prendreLaMer = () => set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! });
   /** Le reste de la journée que la Progression insère. */
   const journee = (): readonly BuiltCascadeStep[] => appliquer(etapeJouee('equipage-progression', { result: { roll: 10, target: 60, sl: drFixe(2), success: verdictFixe(true) } }))?.insert ?? [];
   const testsDeReparation = (steps: readonly BuiltCascadeStep[]) => steps.filter((s) => s.kind === 'mer-reparation-temporaire');
-  const reparerAuSoir = () => appliquer(etapeJouee('equipage-entretien', { result: { roll: 10, target: 60, sl: drFixe(5), success: verdictFixe(true) } }));
+  const reparerAuSoir = () => appliquerEnChaine(get, set, etapeJouee('equipage-entretien', { result: { roll: 10, target: 60, sl: drFixe(5), success: verdictFixe(true) } }), deMax);
 
   it('sans réparation temporaire, la journée ne joue aucun Test d’Endurance du navire', () => {
     prendreLaMer();
@@ -235,7 +237,7 @@ describe('combat naval — la Manœuvre du navire réparé est suivie du Test d�
     } as never);
     lierLaCoqueDeCampagne(coqueDuCombat(), get().vessel!);
     synchroniserAvariesDuNavire(coqueDuCombat(), get().vessel!, get().catalogue);
-    if (fluvial) set({ travelPlan: buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), routeDuReik, 'barge-fluviale')! });
+    if (fluvial) set({ travelPlan: planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), routeDuReik, 'barge-fluviale')! });
   }
   /** La Manœuvre jouée par la modale du joueur. */
   function manoeuvrer(reparationTemporaire: boolean, fluvial = false): void {
@@ -305,7 +307,7 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 7 l.115-
       worldMap: carteDuReik,
       vessel: null,
     } as never);
-    const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), route, 'barge-fluviale')!;
+    const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), route, 'barge-fluviale')!;
     plan.vehicle!.wounds.current = 30;
     set({ travelPlan: plan });
     poserSurLaCoqueDuTrajet(banc, 'voie-d-eau');
@@ -313,7 +315,7 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 7 l.115-
 
   const testsDeReparation = (steps: readonly BuiltCascadeStep[]) => steps.filter((s) => s.kind === 'fleuve-reparation-temporaire');
   const journee = () => buildRiverDayCascade(get, set, route).steps;
-  const colmater = () => appliquer(etapeJouee('fleuveReparationDeBreche', { actorId: 'r-gunnar' }), get().party[0]);
+  const colmater = () => appliquerEnChaine(get, set, etapeJouee('fleuveReparationDeBreche', { actorId: 'r-gunnar' }), deMax, { hero: get().party[0] });
   const naviguer = () => appliquer(etapeJouee('fleuveNavigation', { actorId: 'r-gunnar' }), get().party[0])?.insert ?? [];
 
   it('sans réparation temporaire, ni le jour ni la Navigation ne jouent de Test d’Endurance', () => {
@@ -400,31 +402,36 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 7 l.115-
     expect(testsDeReparation(sans?.insert ?? [])).toEqual([]);
   });
 
+  /** La détection ratée des rochers, chaque dé à sa face la plus basse : la coque heurtée s'ouvre. */
+  const percer = () => {
+    set({ pendingCascade: null });
+    const { etapes } = appliquerEnChaine(get, set, etapeJouee('fleuveDetectionDePeril', { result: { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) }, meta: { perilId: 'rochers' } }), deMin);
+    return [...etapes, ...(get().pendingCascade?.participants ?? [])];
+  };
+
   it('une étape qui heurte la coque et l’ouvre fait calfater sans jouer le Test : la réparation ne tenait pas avant', () => {
-    seedBattleRng(8);
-    const issue = appliquer(etapeJouee('fleuveDetectionDePeril', { result: { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) }, meta: { perilId: 'rochers' } }));
+    const jouees = percer();
     expect(get().travelPlan!.vehicle!.wounds.current).toBeLessThan(30);
-    expect(get().pendingCascade?.participants.map((s) => s.kind)).toEqual(['fleuveReparationDeBreche']);
-    expect(testsDeReparation(issue?.insert ?? [])).toEqual([]);
+    expect(jouees.map((s) => s.kind)).toContain('fleuveReparationDeBreche');
+    expect(jouees.filter((s) => s.kind === 'fleuve-reparation-temporaire')).toEqual([]);
   });
 
   it('le calfatage d’une coque percée se joue à la Difficulté de la règle maison, réparateur piloté ou non (MSRC 7 l.115)', () => {
     composerLesRegles({ 'fleuve-reparation-temporaire-reparation-difficulte': 'tresDifficile' });
-    const percer = () => { seedBattleRng(8); set({ pendingCascade: null }); appliquer(etapeJouee('fleuveDetectionDePeril', { result: { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) }, meta: { perilId: 'rochers' } })); return get().pendingCascade?.participants.map((s) => [s.kind, s.difficulty]); };
-    expect(percer()).toEqual([['fleuveReparationDeBreche', 'tresDifficile']]);
+    expect(percer().find((s) => s.kind === 'fleuveReparationDeBreche')?.difficulty).toBe('tresDifficile');
     set({ party: [{ ...get().party[0], aiControlled: true }] });
-    expect(percer()).toEqual([['fleuveReparationDeBreche', 'tresDifficile']]);
+    expect(percer().find((s) => s.kind === 'fleuveReparationDeBreche')?.difficulty).toBe('tresDifficile');
   });
 
   it('sur le navire de campagne, le marqueur vit au navire : une nouvelle descente joue encore le Test', () => {
     set({ vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest(), wounds: { current: 10, max: 30 } } } as never);
-    const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), route, 'barge-fluviale')!;
+    const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), route, 'barge-fluviale')!;
     set({ travelPlan: plan });
     poserSurLaCoqueDuTrajet(banc, 'voie-d-eau');
     colmater();
     expect(get().vessel!.reparationTemporaire).toBe(true);
     set({ travelPlan: null });
-    set({ travelPlan: buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), route, 'barge-fluviale')! });
+    set({ travelPlan: planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), route, 'barge-fluviale')! });
     expect(testsDeReparation(journee())).toHaveLength(1);
   });
 });
@@ -546,7 +553,7 @@ describe('fleuve — le Test de réparation temporaire du gréement (MSRC 7 l.11
       party: [charpentier()], battle: null, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), travelRecap: null, pendingRest: null, pendingCascade: null, suspendedCascades: [], journal: [],
       worldMap: carteDuReik, vessel: null,
     } as never);
-    const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), routeDuReik, 'barge-fluviale')!;
+    const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), routeDuReik, 'barge-fluviale')!;
     set({ travelPlan: plan });
     poserSurLaCoqueDuTrajet(banc, 'derive');
   });

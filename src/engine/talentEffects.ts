@@ -43,8 +43,8 @@ import { effetsAgissants } from './suspension';
 export {
   effectiveTalents,
   talentPassiveMods,
-  traitGrantedTalents,
   traitsPortes,
+  talentsOctroyes,
 } from './talentsPossedes';
 
 /**

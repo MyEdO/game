@@ -29,6 +29,7 @@ import { bandeTriggeredTest } from './combat/triggeredTest';
 import { drainPendingLog } from './combatEffects';
 import { apresLeCritiqueDe, cloreLaReprise, frapperLeMarin } from './combatFlow';
 import { touchActors } from './combatOrParty';
+import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { actorIn, coqueParId } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
@@ -90,14 +91,17 @@ function coqueDeLaFile(get: Get, { coqueId }: FileDeCritiques): { coque: Combata
   }
   const coque = coqueParId(etat, coqueId);
   if (!coque) return null;
-  return { coque, equipage: coque === etat.travelPlan?.vehicle ? etat.party : (coque.crewIds ?? []).flatMap((id) => actorIn(etat, id) ?? []) };
+  return { coque, equipage: enScene(etat, coqueId) ? (coque.crewIds ?? []).flatMap((id) => actorIn(etat, id) ?? []) : etat.party };
 }
 
-const porteurDeLEtape = (f: FileDeCritiques) => (f.coqueId === undefined ? { worldOwner: true } : { actorId: f.coqueId });
+/** La coque `coqueId` tient-elle la scène ou la bataille ? Celle du trajet porte le groupe. */
+const enScene = (etat: Jeu, coqueId: string | undefined): coqueId is string => coqueId !== undefined && !!actorIn(etat, coqueId);
 
-function pousser(set: Set, f: FileDeCritiques, etape: (commun: { meta: CascadeStepMeta; actorId?: string; worldOwner?: boolean }, index: number) => BuiltCascadeStep | undefined): void {
+const porteurDeLEtape = (etat: Jeu, { coqueId }: FileDeCritiques) => (enScene(etat, coqueId) ? { actorId: coqueId } : { worldOwner: true });
+
+function pousser(get: Get, set: Set, f: FileDeCritiques, etape: (commun: { meta: CascadeStepMeta; actorId?: string; worldOwner?: boolean }, index: number) => BuiltCascadeStep | undefined): void {
   const critiquesDeNavire = { ...f, file: f.file.map((tete) => (typeof tete === 'string' ? tete : { id: tete.id })) };
-  pushStep(set, (index) => etape({ ...porteurDeLEtape(f), meta: { differeLaSuite: true, critiquesDeNavire } }, index), accueilDuMonde);
+  pushStep(set, (index) => etape({ ...porteurDeLEtape(get(), f), meta: { differeLaSuite: true, critiquesDeNavire } }, index), accueilDuMonde);
 }
 
 /** OUVRE la file `f` à la porte : le premier dé que sa tête attend, ou, quand elle n'en attend aucun, son application puis
@@ -117,7 +121,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     const vehicule = entreeDe('vehicles', coque.creatureId, cat);
     const tableId = tableDeLocalisationDeNavire(table, vehicule ? rigDuNavire(vehicule, cat) : null);
     if (!tableId) return sansTable();
-    pousser(set, f, (commun, index) => tableStep({
+    pousser(get, set, f, (commun, index) => tableStep({
       ...commun, id: `localisation-de-navire-${index}`, kind: 'localisationDeNavire', icon: 'journal/critique',
       label: stepPrecision(t('step.critiqueNavire'), t('step.localisation')),
       table: { tableId },
@@ -131,7 +135,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   if (!table || !critiques) return sansTable();
   if (critiques.tirage && f.de === undefined) {
     const { document } = critiques;
-    pousser(set, f, (commun, index) => tableStep({
+    pousser(get, set, f, (commun, index) => tableStep({
       ...commun, id: `critique-de-navire-${document.id}-${index}`, kind: 'critiqueDeNavire', icon: 'journal/critique',
       label: stepPrecision(t('step.critiqueNavire'), refLabel('localisationsDeCoque', document.localisation, undefined, cat)),
       table: { tableId: tableDesCritiques(document.id) },
@@ -145,7 +149,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const des = new Map(Object.entries(f.des ?? {}));
   const manque = demandesDuCritique(crit, coque, f.equipageEpargne, ctx).find((d) => !des.has(d.cle));
   if (manque) {
-    pousser(set, f, ({ meta, ...commun }, index) => dieStep({
+    pousser(get, set, f, ({ meta, ...commun }, index) => dieStep({
       ...commun, id: `de-du-critique-de-navire-${manque.cle}-${index}`, kind: 'deDuCritiqueDeNavire', icon: 'navigation/des',
       label: manque.libelle, spec: manque.spec, ...(manque.unite ? { unite: manque.unite } : {}),
       stake: combatStakeRef('navire-critique', { entryId: crit.critique.rangee.id, entryCategory: crit.critique.rangee.category }, cat),
@@ -156,7 +160,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const { vessel } = get();
   const deCampagne = f.coqueId === undefined || estLeNavireDeCampagne(coque, vessel);
   if (f.coqueId === undefined) coque.critEntriesSuffered = vessel?.criticals;
-  else coque.criticalWounds = (coque.criticalWounds ?? 0) + 1;
+  else if (enScene(get(), f.coqueId)) coque.criticalWounds = (coque.criticalWounds ?? 0) + 1;
   const dejaSubis = coque.critEntriesSuffered?.length ?? 0;
   const voiesAvant = stacks(coque, VOIE_D_EAU, cat);
   const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.rng, ctx.idNeuf, auteurId, { shrapnelHit: table.shrapnelHit, des, equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose }, cat);
@@ -164,7 +168,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const neufs = coque.critEntriesSuffered?.slice(dejaSubis) ?? [];
   if (vessel && deCampagne && neufs.length) set({ vessel: { ...vessel, criticals: [...(vessel.criticals ?? []), ...neufs] } });
   set(touchActors(get()));
-  set((s) => (s.travelPlan ? { travelPlan: { ...s.travelPlan } } : {}));
+  if (!enScene(get(), f.coqueId)) set((s) => (s.travelPlan ? { travelPlan: { ...s.travelPlan } } : {}));
   const { crewHit } = issue;
   if (crewHit?.testFlow) {
     const { testFlow } = crewHit;

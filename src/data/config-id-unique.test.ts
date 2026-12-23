@@ -73,6 +73,8 @@ const FLIPPES_V_FLIP_CONFIG = [
   'dispersion',
   // #1667 lot C-g
   'reaction-au-statut', 'tableau-capricieux',
+  // #738
+  'recolte',
 ];
 
 /** TOUTE racine-objet à enveloppe de `src/data` (`id` + `label`) : l'espace d'unicité est celui des

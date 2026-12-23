@@ -23,7 +23,7 @@ import { avanceEtapeCascade, inexplique } from './cascade.testkit';
 import type { CampaignVessel } from './etat';
 import { emptyScene } from './monde/scene';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
-import { buildSeaPlan, mDeCroisiere, voyageShip } from './seaVoyageFlow';
+import { mDeCroisiere, voyageShip } from './seaVoyageFlow';
 import { nomDe } from '../engine/nom';
 import { jouerLaSemaine } from './semaineEnMer.testkit';
 import type { WorldMap } from './worldMap';
@@ -33,6 +33,7 @@ import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { poser } from './combatDeTest.testkit';
 import { surfaceTientLaMain } from './modalArbiter';
+import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const ACTIVITE = 'entretien-de-test';
@@ -136,7 +137,7 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
   });
   const get = banc.getState;
   if (lieu === 'mer') {
-    const plan = buildSeaPlan(get, 'route', lieuDeTest('A'), lieuDeTest('B'), worldMap.routes[0])!;
+    const plan = planEnMer(get, 'route', lieuDeTest('A'), lieuDeTest('B'), worldMap.routes[0])!;
     banc.setState({
       vessel: { ...get().vessel!, escale: undefined, daysToEvent: 5 },
       travelPlan: { ...plan, kmDone: 40, sea: { ...plan.sea!, daysAtSea: 7 } },

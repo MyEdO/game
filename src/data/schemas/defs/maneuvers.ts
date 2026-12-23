@@ -70,7 +70,7 @@ const doc = document(
     blast: maneuverMeasure.optional(),
     /** LDB 85 l.213 ; CRB 115 l.328 */
     entraine: enumNomme({ proie: 'La proie plus petite', proieEngagee: 'La proie plus petite, Engagée' }).optional(),
-    /** LDB 85 l.170 ; Middenheim 04 l.11 ; CRB 115 l.198 */
+    /** LDB 85 l.170 ; Middenheim 04 l.22 ; CRB 115 l.198 */
     cibleVivante: z.literal(true).optional(),
     magic: z.boolean().optional(),
     /** LDB 85 l.329 */

@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "jambons-pendus"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "jambon",
+      "palette": "corps",
+      "matiere": "prop--peau-morte"
+    },
+    {
+      "nom": "saucisson",
+      "palette": "accent",
+      "matiere": "prop--chapeau-rouge"
+    },
+    {
+      "nom": "corde",
+      "palette": "vet1",
+      "matiere": "prop--corde"
+    }
+  ],
+  "glb": {
+    "sha256": "162608ab44d803b4067297285dedad1577c75352289cfd819ed495753494a50c",
+    "octets": 78920
+  }
+}

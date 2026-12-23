@@ -9,10 +9,11 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
-import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
+import { runSeaDay } from './seaVoyageFlow';
 import { STEAM_BREAKDOWNS } from '../data';
 import type { WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
@@ -30,7 +31,7 @@ const seaMap: WorldMap = {
 };
 
 /** Graine dont la journée commandée lance une « Fuite de vapeur » (MDG 12 l.313-328) aux dés réels. */
-const GRAINE = 19;
+const GRAINE = 30;
 
 describe('#1595 — Fuite de vapeur sous ordres : un seul dénouement de la journée', () => {
   it('la journée s’arrête sur l’étape de la fuite, sans la jeter, puis se clôt une fois', () => {
@@ -45,7 +46,7 @@ describe('#1595 — Fuite de vapeur sous ordres : un seul dénouement de la jour
       pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0, journal: [], partyWiped: false,
       vessel: { uid: 'navire-1', vehicleId: 'cogue', upgrades: [{ id: 'propulsion-a-vapeur' }], jauges: moralDeTest() },
     } as never);
-    set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'commande' })! });
+    set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'commande' })! });
     const halte = vi.fn();
     const unsub = banc.subscribe((s, prev) => { if (s.pendingRest && !prev.pendingRest) halte(); });
     runSeaDay(get, set);

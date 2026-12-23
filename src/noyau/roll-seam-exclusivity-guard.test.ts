@@ -1,3 +1,7 @@
+import { assemblerLeHeros, createHero, heroDesChoix, resolveSpeciesTalentsDetail } from '../engine/character';
+import { richesseAuxFaces } from '../engine/creation';
+import { banqueDeNoms } from '../engine/names';
+import { heroDeFiche } from '../engine/heroDeFiche';
 import { ast, analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
 import { describe, it, expect, vi } from 'vitest';
 import { rendreCible } from '../../scripts/docs/build-all.mjs';
@@ -519,8 +523,8 @@ function prodFiles(...dirs: string[]): Pick<CorpusFile, 'rel' | 'text'>[] {
 const rollers = detenteur(() => engineRollerExports(prodFiles('src/engine')));
 /** Table `{ module: [rouleurs] }` de (D), lue par `scanEngineDelegatedRoll` — détenue, comme `rollers()`. */
 const delegues = detenteur(() => tableDesExports(prodFiles('src/engine'), rollers().keys()));
-/** Table d'une fixture de (D) : le module de `resolveClash`. */
-const MASS_BATTLE = { 'src/engine/massBattle.ts': ['resolveClash'] };
+/** Table d'une fixture de (D) : le module de `resolveCrewTestByRoles`. */
+const CREW_MORALE = { 'src/engine/crewMorale.ts': ['resolveCrewTestByRoles'] };
 
 type Stock = Map<string, { n: number; kind: string; why?: string; porteurs?: Record<string, string[]> }>;
 
@@ -682,25 +686,25 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
   };
 
   it('la table des exports compte un export RÉEXPORTÉ sous le nom qu’il exporte', () => {
-    const fichier = { rel: 'src/engine/x.ts', text: "export { resolveClash as melee } from './massBattle';\nexport const autre = () => 0;\n" };
-    expect(tableDesExports([fichier], ['resolveClash', 'autre'])).toEqual({ 'src/engine/x.ts': ['melee', 'autre'] });
+    const fichier = { rel: 'src/engine/x.ts', text: "export { resolveCrewTestByRoles as melee } from './crewMorale';\nexport const autre = () => 0;\n" };
+    expect(tableDesExports([fichier], ['resolveCrewTestByRoles', 'autre'])).toEqual({ 'src/engine/x.ts': ['melee', 'autre'] });
   });
 
-  it('la liste des rouleurs est DÉRIVÉE, transitivement : `rollMightTest` ET `resolveClash` en sont', () => {
+  it('la liste des rouleurs est DÉRIVÉE, transitivement : `resolveCrewTest` ET `resolveCrewTestByRoles` en sont', () => {
     const r = rollers();
-    expect(r.get('rollMightTest')?.file).toBe('src/engine/massBattle.ts');
-    expect(r.get('resolveClash')?.file, 'resolveClash ne roule QUE via rollMightTest — sans clôture transitive, le site fondateur du trou reste invisible').toBe('src/engine/massBattle.ts');
+    expect(r.get('resolveCrewTest')?.file).toBe('src/engine/crewMorale.ts');
+    expect(r.get('resolveCrewTestByRoles')?.file, 'resolveCrewTestByRoles ne roule QUE via resolveCrewTest — sans clôture transitive, son site reste invisible').toBe('src/engine/crewMorale.ts');
     expect(r.has('rollTest'), 'rollTest/d100 sont la population du garde d’exclusivité, pas de celui-ci').toBe(false);
   });
 
-  it('le call-site massBattle est VISIBLE au garde (plus aucun Test résolu hors de tout registre)', () => {
+  it('le call-site de la batterie est VISIBLE au garde (plus aucun Test résolu hors de tout registre)', () => {
     const sites = scanEngineDelegatedRoll(
-      'src/noyau/massBattleFlow.ts',
-      readFileSync(join(ROOT, 'src/noyau/massBattleFlow.ts'), 'utf8'),
+      'src/noyau/combatSlice.ts',
+      readFileSync(join(ROOT, 'src/noyau/combatSlice.ts'), 'utf8'),
       delegues(),
     );
-    expect(sites.map((s: { name: string }) => s.name)).toContain('resolveClash');
-    expect(ENGINE_DELEGATED_ROLL_STOCK.has('src/noyau/massBattleFlow.ts')).toBe(true);
+    expect(sites.map((s: { name: string }) => s.name)).toContain('resolveCrewTestByRoles');
+    expect(ENGINE_DELEGATED_ROLL_STOCK.has('src/noyau/combatSlice.ts')).toBe(true);
   });
 
   it('le compte par fichier est EXACT et fail-closed (site en plus, entrée périmée, fichier hors registre)', () => {
@@ -717,11 +721,11 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
   });
 
   it('(S) position de spec : le MÊME appel dans un callback `resolve` de spec n’est pas un site', () => {
-    const imp = "import { resolveClash } from '../engine/massBattle';\n";
-    const spec = `${imp}export const F = makeRollFlow({ resolve: (p) => resolveClash(p.a, p.b, battleRng()) });`;
-    expect(scanEngineDelegatedRoll('src/state/x.ts', spec, MASS_BATTLE)).toEqual([]);
-    const libre = `${imp}function go(p) { return resolveClash(p.a, p.b, battleRng()); }`;
-    expect(scanEngineDelegatedRoll('src/state/x.ts', libre, MASS_BATTLE).length).toBe(1);
+    const imp = "import { resolveCrewTestByRoles } from '../engine/crewMorale';\n";
+    const spec = `${imp}export const F = makeRollFlow({ resolve: (p) => resolveCrewTestByRoles(p.a, p.b, battleRng()) });`;
+    expect(scanEngineDelegatedRoll('src/state/x.ts', spec, CREW_MORALE)).toEqual([]);
+    const libre = `${imp}function go(p) { return resolveCrewTestByRoles(p.a, p.b, battleRng()); }`;
+    expect(scanEngineDelegatedRoll('src/state/x.ts', libre, CREW_MORALE).length).toBe(1);
   });
 });
 
@@ -734,18 +738,18 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
 describe('REGISTRE des chemins de jet (#1066) — les angles morts DÉCLARÉS sont mesurés', () => {
   it('un import RENOMMÉ compte sous son nom exporté (liaison résolue)', () => {
     const renomme = [
-      "import { resolveClash as duel } from '../engine/massBattle';",
+      "import { resolveCrewTestByRoles as duel } from '../engine/crewMorale';",
       'function go(p) { return duel(p.a, p.b, battleRng()); }',
     ].join('\n');
-    expect(scanEngineDelegatedRoll('src/state/x.ts', renomme, MASS_BATTLE)).toEqual([{ line: 2, name: 'resolveClash' }]);
+    expect(scanEngineDelegatedRoll('src/state/x.ts', renomme, CREW_MORALE)).toEqual([{ line: 2, name: 'resolveCrewTestByRoles' }]);
   });
 
-  it('un appel par NAMESPACE (`mb.resolveClash(…)`) compte', () => {
+  it('un appel par NAMESPACE (`mb.resolveCrewTestByRoles(…)`) compte', () => {
     const ns = [
-      "import * as mb from '../engine/massBattle';",
-      'function go(p) { return mb.resolveClash(p.a, p.b, battleRng()); }',
+      "import * as mb from '../engine/crewMorale';",
+      'function go(p) { return mb.resolveCrewTestByRoles(p.a, p.b, battleRng()); }',
     ].join('\n');
-    expect(scanEngineDelegatedRoll('src/state/x.ts', ns, MASS_BATTLE)).toEqual([{ line: 2, name: 'resolveClash' }]);
+    expect(scanEngineDelegatedRoll('src/state/x.ts', ns, CREW_MORALE)).toEqual([{ line: 2, name: 'resolveCrewTestByRoles' }]);
   });
 
   it('SURVEILLANCE : aucun rouleur d’engine n’a d’HOMONYME dans un autre module (l’index est à plat)', () => {
@@ -760,12 +764,12 @@ describe('REGISTRE des chemins de jet (#1066) — les angles morts DÉCLARÉS so
   });
 
   it('angle mort : un dé qui n’est ni `rollTest` ni `d100` (ex. `rollDice`) n’est vu par AUCUN des trois scanners', () => {
-    const src = readFileSync(join(ROOT, 'src/noyau/massBattleFlow.ts'), 'utf8');
-    const hazard = /function tirerLAlea[\s\S]*?\n}/.exec(src)?.[0] ?? '';
-    expect(hazard, 'tirerLAlea a bougé — l’exemple d’angle mort cité par la doc doit rester mesurable').toContain('rollDice(de, battleRng())');
-    expect(scanRollSeamExclusivity('src/noyau/massBattleFlow.ts', hazard)).toEqual([]);
-    expect(scanPendingJetFabrication('src/noyau/massBattleFlow.ts', hazard)).toEqual([]);
-    expect(scanEngineDelegatedRoll('src/noyau/massBattleFlow.ts', hazard, delegues())).toEqual([]);
+    const src = readFileSync(join(ROOT, 'src/noyau/combatEffects.ts'), 'utf8');
+    const differe = /function scheduleDelayedOps[\s\S]*?\n}/.exec(src)?.[0] ?? '';
+    expect(differe, 'scheduleDelayedOps a bougé — l’exemple d’angle mort cité par la doc doit rester mesurable').toContain('rollDice(spec, battleRng())');
+    expect(scanRollSeamExclusivity('src/noyau/combatEffects.ts', differe)).toEqual([]);
+    expect(scanPendingJetFabrication('src/noyau/combatEffects.ts', differe)).toEqual([]);
+    expect(scanEngineDelegatedRoll('src/noyau/combatEffects.ts', differe, delegues())).toEqual([]);
   });
 });
 
@@ -1099,7 +1103,7 @@ describe('CLIQUET 2 — une étape-JET ne se monte plus à la main, même sans a
 /**
  * GARDE SŒUR (#1508) — TOUT DÉ TIRÉ HORS PORTE. Le garde d'exclusivité (#274) ne connaît que le
  * FORGEAGE d'un Test ; une magnitude (`rollDice`), une dispersion (`d10`), un tirage authoré
- * (`tirer`), un d100 d'environnement (`deMonde`) et une désignation (`rng.int`) lui sont
+ * (`tirer`) et une désignation (`rng.int`) lui sont
  * INVISIBLES par construction — c'est ce trou que la sonde de morsure a mesuré (0 site vu sur cinq
  * cas synthétiques, un seul reconnu).
  *
@@ -1122,20 +1126,19 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
   });
 
   // #1508
-  it('MORSURE : les cinq primitives de dé sont vues par la sœur, là où l’exclusivité n’en voit qu’une', () => {
+  it('MORSURE : les quatre primitives de dé sont vues par la sœur, là où l’exclusivité n’en voit qu’une', () => {
     const cas: [string, string][] = [
       ['d100', "import { d100 } from '../engine/dice';\nexport function f(rng) { return d100(rng); }\n"],
       ['d10', "import { d10 } from '../engine/dice';\nexport function f(rng) { return d10(rng); }\n"],
       ['rollDice', "import { rollDice } from '../engine/dice';\nexport function f(rng) { return rollDice({ n: 2, sides: 10 }, rng); }\n"],
       ['tirer', "import { tirer } from '../engine/dice';\nexport function f(rng) { return tirer({ dice: { n: 2, sides: 10, plus: 3 } }, rng); }\n"],
-      ['deMonde', "import { deMonde } from '../engine/dice';\nexport function f(rng) { return deMonde(rng); }\n"],
     ];
     const vus = cas.map(([nom, src]) => [nom, scanDesHorsPorte('src/state/faux.ts', src, desRollers()).length] as const);
-    expect(vus, 'chaque primitive de dé compte pour UN site').toEqual([['d100', 1], ['d10', 1], ['rollDice', 1], ['tirer', 1], ['deMonde', 1]]);
-    // Le garde d'exclusivité, lui, est aveugle à quatre des cinq (et blanchit même le `d100` nu, qui
+    expect(vus, 'chaque primitive de dé compte pour UN site').toEqual([['d100', 1], ['d10', 1], ['rollDice', 1], ['tirer', 1]]);
+    // Le garde d'exclusivité, lui, est aveugle à trois des quatre (et blanchit même le `d100` nu, qui
     // n'est ni consommé en seuil ni en table ici : il le compte comme forgeage de Test).
     const exclusivite = cas.map(([nom, src]) => [nom, scanRollSeamExclusivity('src/state/faux.ts', src).length] as const);
-    expect(exclusivite).toEqual([['d100', 1], ['d10', 0], ['rollDice', 0], ['tirer', 0], ['deMonde', 0]]);
+    expect(exclusivite).toEqual([['d100', 1], ['d10', 0], ['rollDice', 0], ['tirer', 0]]);
   });
 
   it('AMORCE COMPLÈTE : tout export de `src/engine/dice.ts` qui tire un dé est une primitive de `AMORCE_DES`', () => {
@@ -1143,6 +1146,13 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
     expect(dice).toHaveLength(1);
     const horsAmorce = (engineDiceRollers(dice)['src/engine/dice.ts'] ?? []).filter((n) => !AMORCE_DES.includes(n));
     expect(horsAmorce, 'primitive de dé absente de `AMORCE_DES` (scripts/guards/lib/rollSeamExclusivity.mjs)').toEqual([]);
+  });
+
+  // #6127
+  it('le héros des choix posés se bâtit sans dé : ni `heroDesChoix`, ni `assemblerLeHeros`, ni `heroDeFiche`, ni le parcours des Talents d’espèce, ni la lecture de la richesse et d’un nom ne tire', () => {
+    const tireurs = new Set(Object.values(desRollers()).flat());
+    expect(tireurs, 'le tireur témoin').toContain(createHero.name);
+    expect([heroDesChoix, assemblerLeHeros, heroDeFiche, resolveSpeciesTalentsDetail, richesseAuxFaces, banqueDeNoms].map((f) => f.name).filter((nom) => tireurs.has(nom))).toEqual([]);
   });
 
   it('MORSURE : un `d10` NEUF dans un applier de `src/state` est vu (fail-closed)', () => {
@@ -1193,6 +1203,15 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
       'export function f(rng) { return [...composeLesTirages(rng), magnitudeCachee(rng)]; }',
     ].join('\n');
     expect(scanDesHorsPorte('src/state/x.ts', appelant, rouleurs).map((s) => s.name), 'chaque appel consommateur d’un export tireur est un site').toEqual(['composeLesTirages', 'magnitudeCachee']);
+  });
+
+  it('un export qui tire SOUS `RNG_FERME` n’a pas de dé derrière lui, son frère au RNG reçu si', () => {
+    const moteur = [{ rel: 'src/engine/ops.ts', text: [
+      'export function jouer(c, ctx) { return ctx.rng.int(1, 6); }',
+      'export function jouerSansDe(c, ctx) { return jouer(c, { ...ctx, rng: RNG_FERME }); }',
+      'export function composer(c, ctx) { return jouer(c, { ...ctx }); }',
+    ].join('\n') }];
+    expect(engineDiceRollers(moteur)['src/engine/ops.ts']).toEqual(['jouer', 'composer']);
   });
 
   it('ALIAS résolu : `import { roll as rollDice }` compte sous son nom D’ORIGINE, et un alias inconnu ne se perd plus', () => {
@@ -1593,6 +1612,7 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
       'src/noyau/combatFlow.ts jouerLApresCoup',
       'src/noyau/combatFlow.ts jouerLaFrappePassive',
       'src/noyau/combatFlow.ts jouerLaSuiteDuCoup',
+      'src/noyau/combatFlow.ts jouerLaVolee',
       'src/noyau/combatFlow.ts jouerLeTirRapide',
       'src/noyau/combatFlow.ts jouerLesTirsDeBordee',
       'src/noyau/combatFlow.ts ouvrirLaSerieSubie',
@@ -1600,6 +1620,7 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
       'src/noyau/combatFlow.ts resumeCleaveChain',
       'src/noyau/combatFlow.ts runCleaveChain',
       'src/noyau/combatFlow.ts runPreemptShots',
+      'src/noyau/combatFlow.ts tirerDeLaVolee',
       'src/noyau/combatSlice.ts applyBatteryVolley',
     ]);
   });
