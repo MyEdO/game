@@ -1,13 +1,38 @@
 # GM Screen Booklet - Index
 
-- [Chapter I - What Makes Warhammer?](<01 - Chapter I - What Makes Warhammer-.md>) — p. 2
-- [The GM’s Goal](<02 - The GM's Goal.md>) — p. 3
-- [The GM’s Principles](<03 - The GM's Principles.md>) — p. 3-7
-- [Chapter II - Running the Game](<04 - Chapter II - Running the Game.md>) — p. 8
-- [Advantage](<05 - Advantage.md>) — p. 9
-- [Character Death](<06 - Character Death.md>) — p. 10
-- [Between Adventures](<07 - Between Adventures.md>) — p. 11
-- [Motivations](<08 - Motivations.md>) — p. 12-18
-- [Chapter III - NPCs with Charater](<09 - Chapter III - NPCs with Charater.md>) — p. 19
-- [Sample NPCs](<10 - Sample NPCs.md>) — p. 20
-- [Appendices](<11 - Appendices.md>) — p. 21-32
+- [01 - Cover](<01 - Cover.md>) (p.1-2)
+- [02 - Chapter I - What Makes Warhammer](<02 - Chapter I - What Makes Warhammer.md>) (p.2-3)
+- [03 - The GM's Goal](<03 - The GM's Goal.md>) (p.3)
+- [04 - Make the Old World Come to Life](<04 - Make the Old World Come to Life.md>) (p.3)
+- [05 - Build a Story Together](<05 - Build a Story Together.md>) (p.3)
+- [06 - Understand the Characters](<06 - Understand the Characters.md>) (p.3)
+- [07 - The GM's Principles](<07 - The GM's Principles.md>) (p.3)
+- [08 - Reveal the Old World](<08 - Reveal the Old World.md>) (p.4)
+- [09 - Embody Uncaring Gods](<09 - Embody Uncaring Gods.md>) (p.4)
+- [10 - Evil is Rampant, Good is Rare](<10 - Evil is Rampant, Good is Rare.md>) (p.4)
+- [11 - Focus on the Characters](<11 - Focus on the Characters.md>) (p.4-5)
+- [12 - Always Advance the Story](<12 - Always Advance the Story.md>) (p.5)
+- [13 - Be Truthful (to Players)](<13 - Be Truthful (to Players).md>) (p.5)
+- [14 - The Themes of Warhammer](<14 - The Themes of Warhammer.md>) (p.6)
+- [15 - Class Struggle](<15 - Class Struggle.md>) (p.6-8)
+- [16 - The End Times](<16 - The End Times.md>) (p.8)
+- [17 - Chapter II - Running the Game](<17 - Chapter II - Running the Game.md>) (p.9)
+- [18 - Advantage](<18 - Advantage.md>) (p.9)
+- [19 - Tracking Advantage](<19 - Tracking Advantage.md>) (p.9)
+- [20 - Removing Advantage](<20 - Removing Advantage.md>) (p.10)
+- [21 - Character Death](<21 - Character Death.md>) (p.10)
+- [22 - Survival at a Cost](<22 - Survival at a Cost.md>) (p.10-11)
+- [23 - Embracing Character Death](<23 - Embracing Character Death.md>) (p.11)
+- [24 - Introducing New Characters](<24 - Introducing New Characters.md>) (p.11-12)
+- [25 - Between Adventures](<25 - Between Adventures.md>) (p.12)
+- [26 - A Day in the Life](<26 - A Day in the Life.md>) (p.13)
+- [27 - Motivations](<27 - Motivations.md>) (p.13)
+- [28 - Choosing Motivations](<28 - Choosing Motivations.md>) (p.13)
+- [29 - Changing Motivations](<29 - Changing Motivations.md>) (p.13)
+- [30 - Example Motivations](<30 - Example Motivations.md>) (p.13-16)
+- [31 - Social Status and Standing](<31 - Social Status and Standing.md>) (p.16)
+- [32 - Costs of Living](<32 - Costs of Living.md>) (p.16)
+- [33 - Changing Status](<33 - Changing Status.md>) (p.16-19)
+- [34 - Sample NPCs](<34 - Sample NPCs.md>) (p.19)
+- [35 - Dieter Kasegeier, Cheesemonger Extraordinaire](<35 - Dieter Kasegeier, Cheesemonger Extraordinaire.md>) (p.19)
+- [36 - Kastor Erichson, Jumpy Hunter](<36 - Kastor Erichson, Jumpy Hunter.md>) (p.19-32)

@@ -1288,8 +1288,8 @@ export type RaisonSansObjet =
   | { op: 'provisions'; suivi: 'vivres' | 'eauDouce' }
   /** Aucune recrue embarquable (`postesRecrutables`) ; `role`, celui de la recrue refusée quand elle en a un. MDG 12 l.21, l.72-75 */
   | { op: 'equipage'; role?: string }
-  /** Le facteur de l'Humeur de Manann est déjà appliqué. */
-  | { op: 'manann' }
+  /** Le facteur `facteur` de la jauge `jauge` ne la déplace pas (`compterLeFacteur`). MDG 15 l.85 */
+  | { op: 'jauge'; jauge: string; facteur: string; cause: 'dejaCompte' | 'depasse' }
   /** La route n'a aucune rencontre d'embuscade. */
   | { op: 'embuscadeDeRoute' }
   /** Le navire n'est à quai dans aucun port, ou la carte n'en montre aucun autre. MDG 15 l.253-263 */
@@ -2670,7 +2670,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'chain':
       case 'delayed':
       case 'shipMorale':
-      case 'manann':
+      case 'jauge':
       case 'shipCritical':
       case 'navireMod':
       case 'meteoImposee':

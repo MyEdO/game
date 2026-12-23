@@ -975,9 +975,12 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     }
     case 'narrative': return o.nombre === undefined ? o.text : t('codex.op.nombreNarratif', { text: o.text, n: humanizeFormula(o.nombre, cat) });
     case 'shipMorale': return t('codex.op.moralDEquipage', { delta: formatEffetSigne(o.delta) });
-    case 'manann': return 'facteur' in o && o.facteur !== undefined
-      ? t('codex.op.manann.facteur', { nom: refLabel('seaManannFactors', o.facteur, undefined, cat) })
-      : t('codex.op.manann', { delta: formatEffetSigne(o.delta) });
+    case 'jauge': {
+      const jauge = refLabel('jauges', o.jauge, undefined, cat);
+      return 'facteur' in o && o.facteur !== undefined
+        ? t('codex.op.jauge.facteur', { jauge, nom: libelleDuFacteur(o.jauge.id, o.facteur.id, cat) })
+        : t('codex.op.jauge', { jauge, delta: formatEffetSigne(o.delta) });
+    }
     case 'shipCritical': return t('codex.op.critiqueDeNavire', {
       n: humanizeFormula(o.count, cat),
       loc: o.location === 'aleatoire' ? t('codex.op.critiqueDeNavire.aleatoire') : shipLocationLabel(o.location),
@@ -1262,7 +1265,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'commission': return t('eff.commissionSansPort', { label: name });
     case 'provisions': return t(r.suivi === 'vivres' ? 'eff.provisionsSansSuivi' : 'eff.eauSansSuivi');
     case 'equipage': return r.role === undefined ? t('sansObjet.equipageAuComplet', { name }) : t('sansObjet.equipageComplet', { name, role: refLabel('crewRoles', { id: r.role }, undefined, cat) });
-    case 'manann': return t('sansObjet.manannDejaApplique', { name });
+    case 'jauge': return t(`sansObjet.jauge.${r.cause}`, { name, jauge: refLabel('jauges', { id: r.jauge }, undefined, cat), facteur: libelleDuFacteur(r.jauge, r.facteur, cat) });
     case 'embuscadeDeRoute': return t('sansObjet.embuscadeSansRencontre', { name });
     case 'marcheDuPort': return t(r.cause === 'horsPort' ? 'sansObjet.marcheHorsPort' : 'sansObjet.marcheSansAutrePort', { name });
     case 'perilDeMer': return t('sansObjet.perilEvite', { name, peril: garanti(findSeaHazard(r.peril, cat), r.peril, 'péril en mer').label, par: r.evitePar });
@@ -1270,6 +1273,10 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
   }
   return assertNever(r);
 }
+
+/** Le libellé du facteur `facteur` de la jauge `jauge`, sinon son id. */
+const libelleDuFacteur = (jauge: string, facteur: string, cat: Catalogue): string =>
+  entreeDe('jauges', jauge, cat)?.facteurs.find((f) => f.id === facteur)?.label ?? facteur;
 
 /** La phrase d'un Effet, d'un événement tiré ou d'une étape resté sans objet (`humanizeSansObjet`). */
 function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: PlayerText, cat: Catalogue): string {

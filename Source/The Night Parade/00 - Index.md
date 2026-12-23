@@ -1,4 +1,26 @@
 # The Night Parade - Index
 
-- [Contents](<01 - Contents.md>) — p. 2
-- [The Night Parade](<02 - The Night Parade.md>) — p. 3-21
+- [01 - Cover](<01 - Cover.md>) (p.1-2)
+- [02 - Contents](<02 - Contents.md>) (p.2)
+- [03 - The Night Parade](<03 - The Night Parade.md>) (p.3)
+- [04 - Getting Started](<04 - Getting Started.md>) (p.3-7)
+- [05 - Undead Advancement Templates](<05 - Undead Advancement Templates.md>) (p.8)
+- [06 - Mass Grave Dead](<06 - Mass Grave Dead.md>) (p.8)
+- [07 - Liche Corpsemasters](<07 - Liche Corpsemasters.md>) (p.8)
+- [08 - Liche Lord](<08 - Liche Lord.md>) (p.8)
+- [09 - Wight](<09 - Wight.md>) (p.9)
+- [10 - Wight Champion](<10 - Wight Champion.md>) (p.9)
+- [11 - Basic Skeletons and Zombies](<11 - Basic Skeletons and Zombies.md>) (p.9)
+- [12 - Undead Mounts](<12 - Undead Mounts.md>) (p.10)
+- [13 - Skeletal Steed](<13 - Skeletal Steed.md>) (p.10)
+- [14 - Rotting Mount](<14 - Rotting Mount.md>) (p.10)
+- [15 - Without Rest](<15 - Without Rest.md>) (p.10)
+- [16 - Disposition of The Night Parade](<16 - Disposition of The Night Parade.md>) (p.11)
+- [17 - Old Jasper](<17 - Old Jasper.md>) (p.12)
+- [18 - Mheava](<18 - Mheava.md>) (p.13)
+- [19 - The Herald](<19 - The Herald.md>) (p.14)
+- [20 - The Charnel Chorus](<20 - The Charnel Chorus.md>) (p.14)
+- [21 - It Tolls for Thee](<21 - It Tolls for Thee.md>) (p.15)
+- [22 - Encounters with The Night Parade](<22 - Encounters with The Night Parade.md>) (p.16-18)
+- [23 - Corpse Carts](<23 - Corpse Carts.md>) (p.19)
+- [24 - Jasper has a bone or two to pick](<24 - Jasper has a bone or two to pick.md>) (p.20-21)

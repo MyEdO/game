@@ -1,0 +1,9 @@
+*Pages PDF 131*
+
+## <span id="page-130-0" data-folio="127"></span>**AVERHEIM**
+
+Au sortir d'une grande courbe de la rivière, Averheim apparaît. Se dressant sur une falaise au-dessus de l'Aver, la cité a une vue plongeante sur les champs vallonnés et fertiles de l'Averland. Les grandes tours de l'Averburg, la citadelle d'Averheim et la forteresse des Comtes Électeurs depuis l'époque de Siggurd, compagnon de Sigmar, s'élèvent haut au-dessus de la ville.
+
+Une fois que le groupe atteint Averheim, le plan, du moins selon Flamme, consiste à accoster et à laisser les Personnages continuer par voie terrestre en suivant la Vieille route des Nains. Elle est prête à attendre leur retour pendant un mois avant de revenir à Altdorf pour signaler leur disparition. Les Personnages peuvent avoir de nombreuses raisons de ne pas vouloir procéder ainsi et Flamme est ouverte aux alternatives raisonnables.
+
+Si les Personnages décident de passer du temps à Averheim, selon la façon dont ils se sont comportés à Streissen, ils peuvent subir une confrontation. S'ils ont aidé à attaquer Marlene, la rumeur se répand rapidement et les rattrape là-bas, et ils sont arrêtés avec pertes et fracas par des soldats de l'Averland. Leur statut d'agents de l'Empereur suffit tout juste à leur éviter d'être exécutés, mais ils sont expulsés hors de la ville et *Le Carroburg* n'est pas autorisé à rester. S'ils ont aidé en effectuant une médiation, mais ont confié Streissen à Leitdorf, un agent des Alptraum accompagné de gardes du corps lourdement armés leur déclare tout net qu'ils ne sont pas les bienvenus à Averheim et qu'ils doivent boucler leurs affaires et partir avant la tombée de la nuit. Là encore, *Le Carroburg* n'est pas autorisé à mouiller à quai et les Personnages doivent trouver une autre alternative avec Flamme.

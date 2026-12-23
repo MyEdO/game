@@ -165,8 +165,9 @@ Un prédicat, deux réparations, une garde :
   chaque titre le glyphe que le PDF imprime devant lui.
 - **La garde** : la famille `titre-de-niveau` de `raw:check-source-format`, sur tout dossier suivi : un titre hors
   forme, et un titre dont le glyphe manque ou rompt le cycle `h` → `②` → `③` → `④` (→ `⑤`) de son fichier : une table
-  de schéma de progression donne le premier et le dernier niveau attendus, sinon l'attendu est le successeur du titre
-  précédent (`rupturesDeCycle`, la même règle au relevé PDF). Un livre qui porte des titres de niveau rougit aussi si
+  de schéma de progression donne le premier et le dernier niveau attendus ; une phrase imprimée « replace(s) the Nth
+  level » annonce un niveau de rechange, le titre qui la suit porte le glyphe N et l'attendu revient à 1 ; sinon l'attendu
+  est le successeur du titre précédent (`rupturesDeCycle`, la même règle au relevé PDF). Un livre qui porte des titres de niveau rougit aussi si
   son `niveauDeSection` (`src/data/books.json`) vaut 4 ou plus : un titre de niveau n'ouvre jamais une section.
 
 **Le SCHÉMA DE PROGRESSION d'une carrière, et son régime (#5362).** La table imprimée des dix Caractéristiques
@@ -177,7 +178,8 @@ mêmes et `⑤`, ou cinq `③` puis `④⑤`) ; une bannière imprimée dans la 
 
 - **Le relevé** : `python scripts/raw/releve-schemas-de-progression.py <clé>` lit au PDF chaque bande de marqueurs,
   chaque icône de titre et chaque icône posée dans la prose, folio imprimé compris ; il classe une icône par sa forme,
-  n'écrit rien et nomme tout échec. Un folio illisible partout : déclarer `policeFolio` (§ 2).
+  ou par son caractère quand le livre l'imprime dans une police d'icônes (`ICONES_DE_POLICE`), n'écrit rien et nomme
+  tout échec. Un folio illisible partout : déclarer `policeFolio` (§ 2).
 - **La réparation** : `node scripts/raw/reparer-schemas-de-progression.mjs <clé>`, puis `--apply`. Elle apparie chaque
   bande à sa table du `.md` folio par folio (le titre imprimé en second témoin), la réécrit à la forme canonique, pose
   le glyphe de chaque titre de niveau et chaque icône de la prose à son mot. D'un schéma réduit à sa rangée

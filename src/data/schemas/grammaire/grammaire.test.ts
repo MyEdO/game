@@ -810,6 +810,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     // (MDG 15, MSRC 13).
     'cargoes.json · source',
     'siege-engines.json · source',
+    'jauges.json · source',
     // `modeles-de-batiment` : chaque modèle cite sa source.
     'modeles-de-batiment.json · source',
   ];

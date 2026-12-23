@@ -34688,7 +34688,20 @@
     },
     "missile": true,
     "damage": 4,
-    "desc": "Vous concentrez votre rancune et vous envoyez des éclairs verts de méchanceté pure qui crépitent et explosent parmi les adversaires. Il s'agit d'un Projectile magique de +4 Dégâts qui cible quiconque se trouve dans la Zone d'Effet. Toute Cible qui subit des Dégâts à cause de ce sort doit réussir un Test de **Calme Intermédiaire (+0)** sous peine de recevoir un État *Sonné*.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rayon-de-haine",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "d178e6dac49c90d5"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -34725,7 +34738,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 140
+      "page": 140,
+      "note": "EER 079 l.129"
     },
     "alsoIn": [
       {
@@ -34779,7 +34793,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous canalisez les énergies de la sournoiserie pour vous assurer que les coups de vos alliés soient bénis par ce sort et trouvent les points faibles de leurs ennemis. Tous les coups portés par les Cibles affectées bénéficient des Atouts *Empaleuse* et *Perforante*.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "couteau-dans-le-dos",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "a7b35eb1a2ee39d8"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -34803,7 +34830,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 140
+      "page": 140,
+      "note": "EER 079 l.81"
     }
   },
   {
@@ -34834,7 +34862,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous pointez un doigt osseux sur un ennemi à proximité et vous le maudissez au nom de Gork. Pendant toute la durée du sort, votre cible subit un État *Exténué* +1 État *Exténué* par DR supplémentaire que vous avez obtenu sur le Test d'Incantation.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gork-va-t-avoir",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "cf1d3756a38e516b"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -34863,7 +34904,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 140
+      "page": 140,
+      "note": "EER 079 l.93"
     }
   },
   {
@@ -34897,7 +34939,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous lancez un champignon de belladone à chapeau noir dans les airs, et il éclate pour former un nuage de ténèbres opaques. Quiconque se trouve à l'intérieur du nuage et ne possède pas le Talent ou le Trait Vision nocturne subit un État *Aveuglé*. Quiconque tente de se déplacer à l'intérieur du nuage et ne possède pas ce Talent ou ce Trait doit réussir un Test de **Perception Intermédiaire (+0)** sous peine de subir l'État *À Terre*.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "linceul-de-nuit",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "e3fa471102964638"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -35000,7 +35055,8 @@
     },
     "source": {
       "book": "empire-en-ruine",
-      "page": 140
+      "page": 140,
+      "note": "EER 079 l.105"
     }
   },
   {
@@ -35600,7 +35656,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous attirez *Dhar* à l'intérieur de votre corps et vous ne faites plus qu'un avec son pouvoir. Pendant toute la Durée du Sort, vous gagnez le Trait Éthéré (voir page 339 de **WFJDR**).",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "122",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pas-fantomatiques",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "4b9c463125c66fec"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -35623,7 +35692,8 @@
     },
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 117
+      "page": 117,
+      "note": "EERC 122 l.19"
     },
     "alsoIn": [
       {

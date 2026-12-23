@@ -57966,7 +57966,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 21
+      "page": 21,
+      "note": "EERC 024 l.39"
     },
     "appearance": {
       "species": "incendiaire-de-tzeentch"
@@ -67507,7 +67508,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 32
+      "page": 32,
+      "note": "EERC 035 l.27"
     },
     "appearance": {
       "species": "gobelin"
@@ -77189,7 +77191,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 64
+      "page": 64,
+      "note": "EERC 080 l.9"
     },
     "appearance": {
       "species": "colosse-necrofex"
@@ -100865,7 +100868,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 56
+      "page": 56,
+      "note": "EERC 072 l.11"
     },
     "alsoIn": [
       {
@@ -100962,7 +100966,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 61
+      "page": 61,
+      "note": "EERC 077 l.9"
     },
     "appearance": {
       "species": "goule"
@@ -100976,7 +100981,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine-compagnon",
-        "page": 61
+        "page": 61,
+        "note": "EERC 077 l.5"
       }
     }
   },
@@ -101067,7 +101073,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 62
+      "page": 62,
+      "note": "EERC 078 l.17"
     },
     "appearance": {
       "species": "geant"
@@ -101131,7 +101138,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 63
+      "page": 63,
+      "note": "EERC 079 l.11"
     },
     "appearance": {
       "species": "squig-des-cavernes"
@@ -101146,7 +101154,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine-compagnon",
-        "page": 63
+        "page": 63,
+        "note": "EERC 079 l.5"
       }
     }
   },
@@ -101211,7 +101220,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 118
+      "page": 118,
+      "note": "EERC 123 l.7"
     },
     "alsoIn": [
       {
@@ -101288,7 +101298,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 118
+      "page": 118,
+      "note": "EERC 124 l.7"
     },
     "appearance": {
       "species": "spectre-de-cairn"
@@ -101371,7 +101382,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 118
+      "page": 118,
+      "note": "EERC 125 l.7"
     },
     "appearance": {
       "species": "charognard"
@@ -101476,7 +101488,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 32
+      "page": 32,
+      "note": "EERC 034 l.9"
     },
     "appearance": {
       "species": "gobelin"
@@ -101544,7 +101557,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EERC 028 l.9"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -101604,7 +101618,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EERC 029 l.11"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -101663,7 +101678,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EERC 029 l.23"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -101726,7 +101742,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EERC 029 l.35"
     },
     "appearance": {
       "species": "fabrique-par-magie"
@@ -101799,7 +101816,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 25
+      "page": 25,
+      "note": "EERC 030 l.7"
     },
     "appearance": {
       "species": "boeuf"
@@ -101876,7 +101894,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 25
+      "page": 25,
+      "note": "EERC 030 l.21"
     },
     "appearance": {
       "species": "mouton"
@@ -101953,7 +101972,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 25
+      "page": 25,
+      "note": "EERC 030 l.35"
     },
     "appearance": {
       "species": "cochon"
@@ -102020,7 +102040,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 41
+      "page": 41,
+      "note": "EER 015 l.25"
     },
     "appearance": {
       "species": "grand-aigle"
@@ -102034,7 +102055,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 40
+        "page": 40,
+        "note": "EER 015 l.17"
       }
     }
   },
@@ -102086,7 +102108,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 81
+      "page": 81,
+      "note": "EER 049 l.81"
     },
     "appearance": {
       "species": "cochon"
@@ -102185,10 +102208,24 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Si un Personnage tombe *À Terre*, le molosse du Chaos, rendu fou par la faim, oublie tous les autres ennemis et tente de dévorer sa victime au sol.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "molosse-du-chaos-a-trois-tetes",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "01617ed698b231eb"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 149
+      "page": 149,
+      "note": "EER 084 l.17"
     },
     "appearance": {
       "species": "chien"
@@ -102256,7 +102293,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 153
+      "page": 153,
+      "note": "EER 084 l.212"
     },
     "appearance": {
       "species": "serpent"
@@ -102359,7 +102397,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 157
+      "page": 157,
+      "note": "EER 084 l.331"
     },
     "appearance": {
       "species": "minotaure",
@@ -102429,7 +102468,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 170
+      "page": 170,
+      "note": "EER 090 l.47"
     },
     "appearance": {
       "species": "homme-bete"
@@ -102443,7 +102483,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 169
+        "page": 169,
+        "note": "EER 090 l.37"
       }
     }
   },
@@ -102538,10 +102579,26 @@
       }
     ],
     "spells": [],
-    "desc": "**SORTS**\n\nGork va t'avoir (Oddblat), Rayon de haine (Grikkle)",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chamanes",
+          "secOcc": 2,
+          "b0": 4,
+          "finSec": "sorts",
+          "finSecOcc": 3,
+          "b1": 0,
+          "sum": "bff98940f0ca5fb7"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 143
+      "page": 143,
+      "note": "EER 079 l.263"
     },
     "appearance": {
       "species": "gobelin"
@@ -102556,7 +102613,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 143
+        "page": 143,
+        "note": "EER 079 l.245"
       }
     }
   },
@@ -102689,7 +102747,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 143
+      "page": 143,
+      "note": "EER 079 l.273"
     },
     "appearance": {
       "species": "gobelin",
@@ -102705,7 +102764,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 143
+        "page": 143,
+        "note": "EER 079 l.245"
       }
     }
   },
@@ -102798,10 +102858,24 @@
       }
     ],
     "spells": [],
-    "desc": "Après le premier Round de combat durant lequel boulet et chaîne sont utilisés, un dingo a 20 % de chances de s'effondrer à cause de l'épuisement et de l'effet des champignons à chaque Round.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fanatiques",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "433c76a4be1a573f"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 144
+      "page": 144,
+      "note": "EER 079 l.315"
     },
     "appearance": {
       "species": "gobelin"
@@ -102816,7 +102890,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 143
+        "page": 143,
+        "note": "EER 079 l.245"
       }
     }
   },
@@ -102884,7 +102959,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 144
+      "page": 144,
+      "note": "EER 079 l.335"
     },
     "appearance": {
       "species": "gobelin"
@@ -102899,7 +102975,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 143
+        "page": 143,
+        "note": "EER 079 l.245"
       }
     }
   },
@@ -103018,10 +103095,24 @@
       }
     ],
     "spells": [],
-    "desc": "Sauf précision contraire, un cultiste sur trois est armé d'une arbalète, les autres portent une épée ou une hache.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "010",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cultistes-du-chaos",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bce55e0ebba0e017"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 18
+      "page": 18,
+      "note": "EER 010 l.7"
     },
     "appearance": {
       "species": "humain",
@@ -103107,10 +103198,24 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "**Fils d'Ulric :** les Fils d'Ulric possèdent le Talent Assaut féroce et un Corps à corps (Base) de 60.\n\n**Flagellant :** les flagellants sigmarites possèdent le Talent Charge berserk, leur Compétence Corps à corps (Base) devient Corps à corps (Fléau). Ils manient un fléau qui leur fournit le Trait Arme (Fléau) +9.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "010",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fanatique-religieux-bronze-1",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "8653d9a9da4e4db8"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 18
+      "page": 18,
+      "note": "EER 010 l.39"
     },
     "appearance": {
       "species": "humain"
@@ -103124,7 +103229,7 @@
       "village"
     ],
     "provenanceDesMilieux": {
-      "maison": "Pèlerins et bandes qui parcourent la campagne (EER p.18)."
+      "maison": "Pèlerins et bandes qui parcourent la campagne (EER 010 l.23)."
     }
   },
   {
@@ -103200,7 +103305,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 18
+      "page": 18,
+      "note": "EER 010 l.47"
     },
     "appearance": {
       "species": "humain",
@@ -103217,7 +103323,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 18
+        "page": 18,
+        "note": "EER 010 l.45"
       }
     }
   },
@@ -103278,7 +103385,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 18
+      "page": 18,
+      "note": "EER 010 l.63"
     },
     "appearance": {
       "species": "humain"
@@ -103371,7 +103479,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 18
+      "page": 18,
+      "note": "EER 010 l.77"
     },
     "appearance": {
       "species": "humain",
@@ -103499,10 +103608,32 @@
       }
     ],
     "spells": [],
-    "desc": "**Chevaliers Panthères :** consacrant leur vie à l'intégrité de l'union impériale, les Chevaliers Panthères sont considérés comme l'archétype même du chevalier. Ceux qui sont au service de Middenheim sont étonnamment dévoués au Graf et à sa famille. Ils bénéficient des Talents Coopératif et Endurci quand ils se battent pour défendre les Todbringer.\n\n**Loups Blancs :** pour honorer Ulric, ces templiers se battent sans casque. Ils ne bénéficient pas d'Armure s'ils sont touchés à la tête. Ils manient des marteaux de guerre, c'est pourquoi ils possèdent Corps à corps (Arme à deux mains) 60 et le Trait Arme (Marteau de guerre à deux mains) +12.\n\n**Chevaliers du Cœur Ardent :** avant de rejoindre l'Ordre du Cœur Ardent, un chevalier doit avoir été prêtre de Sigmar pendant un certain temps. Ils possèdent le Trait Miracles (Sigmar) et les Miracles de Sigmar suivants *: Flambeau de Vertu, Feu de l'âme et Marteau ardent de Sigmar.*\n\n**Reiksguard :** les gardes du corps de la famille impériale. Les membres de la Reiksguard possèdent les Talents Coopératif, Présence imposante et Volonté de fer.\n\nÀ plusieurs reprises au cours de l'aventure, les Personnages passent du temps en compagnie de nobles de rang inférieur et de leur maisonnée. Si vous avez besoin d'un profil pour un noble qui n'est pas décrit ailleurs dans le livre, utilisez celui d'un chevalier, mais ignorez les Traits Armure et Arme (Lance de cavalerie).",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "010",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chevalier",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 4,
+          "sum": "607917727cc10775"
+        },
+        {
+          "kind": "blocs",
+          "sec": "nobles",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b3a0b73812e68299"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 19
+      "page": 19,
+      "note": "EER 010 l.95"
     },
     "appearance": {
       "species": "humain",
@@ -103614,7 +103745,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 19
+      "page": 19,
+      "note": "EER 010 l.121"
     },
     "appearance": {
       "species": "humain",
@@ -103748,10 +103880,24 @@
       }
     ],
     "spells": [],
-    "desc": "Les gardes et les sentinelles utilisent également ce profil, mais ajoutez Perception 55 à la liste des Compétences.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "010",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "soldats",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b773b518bba489df"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 19
+      "page": 19,
+      "note": "EER 010 l.139"
     },
     "appearance": {
       "species": "humain",
@@ -103768,7 +103914,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 19
+        "page": 19,
+        "note": "EER 010 l.139"
       },
       "maison": "Troupes en marche dans tout l’Empire et gardes en poste, rangées aux routes et aux villes."
     }
@@ -103894,7 +104041,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 19
+      "page": 19,
+      "note": "EER 010 l.153"
     },
     "appearance": {
       "species": "humain",
@@ -103911,7 +104059,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine",
-        "page": 19
+        "page": 19,
+        "note": "EER 010 l.139"
       },
       "maison": "Troupes en marche dans tout l’Empire et gardes en poste, rangées aux routes et aux villes."
     }
@@ -103951,10 +104100,32 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les Altdorfers n'ont ni Compétence ni Talent pertinent et ne portent pas d'armure. Ils sont en *Frénésie* et attaquent avec des armes improvisées, infligeant BF +1 Dégâts.\n\nLa *Frénésie* prend automatiquement fin si un attaquant tombe à 1 Blessure ou moins. Il reprend soudainement ses esprits et, s'il peut encore bouger, il tente de fuir.",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "026",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "altdorfer-meurtrier",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "6073c75ae67941c3"
+        },
+        {
+          "kind": "blocs",
+          "sec": "altdorfer-meurtrier",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "7a9044db9cae1d06"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 22
+      "page": 22,
+      "note": "EERC 026 l.17"
     },
     "appearance": {
       "species": "humain"
@@ -104111,7 +104282,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 42
+      "page": 42,
+      "note": "EERC 054 l.9"
     },
     "appearance": {
       "species": "humain",
@@ -104127,7 +104299,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine-compagnon",
-        "page": 42
+        "page": 42,
+        "note": "EERC 054 l.5"
       }
     }
   },
@@ -104186,7 +104359,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 118
+      "page": 118,
+      "note": "EERC 126 l.7"
     },
     "appearance": {
       "species": "zombie",
@@ -104338,7 +104512,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 180
+      "page": 180,
+      "note": "EER 098 l.55"
     },
     "appearance": {
       "species": "humain",
@@ -104450,7 +104625,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine",
-      "page": 187
+      "page": 187,
+      "note": "EER 102 l.60"
     },
     "appearance": {
       "species": "humain",
@@ -104670,10 +104846,24 @@
       }
     ],
     "spells": [],
-    "desc": "Destinée (*À la fin de toute chose, un rite ésotérique rassemble des experts pour créer l'irréalité*)\n\nPour la Compétence Savoir, la Compétence Langue et le Talent Savant, chacun des Neuf Yeux possède le sous-type correspondant à son domaine d'expertise de spécialiste (voir page 74).",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "042",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "professeur-humain-or-1",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "21b948397e98fce8"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 71
+      "page": 71,
+      "note": "EER 042 l.19"
     },
     "appearance": {
       "species": "humain"
@@ -104848,7 +105038,8 @@
     "spells": [],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 42
+      "page": 42,
+      "note": "EERC 053 l.11"
     },
     "appearance": {
       "species": "humain",
@@ -104864,7 +105055,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "empire-en-ruine-compagnon",
-        "page": 42
+        "page": 42,
+        "note": "EERC 053 l.5"
       }
     }
   },
