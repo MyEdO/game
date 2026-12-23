@@ -43,7 +43,7 @@ import { bourseCouvre, payerLesGages, porteursDeLaCotisation, refusDesPorteurs }
 import { navireVise } from './navireOps';
 import { tonDuFait } from './recapLine';
 import { cadenceAuto } from '../engine/cadence';
-import { deMonde, type RNG } from '../engine/dice';
+import type { DiceSpec, RNG } from '../engine/dice';
 import { REGISTRES_DU_BORD, type BattleState, type CampaignVessel, type EtatDeJeu, type Jeu, type RegistreDuBord } from './etat';
 import type { NightEntry } from './restFlow';
 import type { PendingBase } from './rollFlowFactory';
@@ -87,11 +87,12 @@ import { estCompetenceDePropulsion } from '../engine/propulsion';
 import { choisirLaMunition } from '../engine/items';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
-import { spawnEnemy } from './monde/spawn';
+import { pnjSansCase, spawnEnemy } from './monde/spawn';
 import { dechargerApresUsage, posteDeLaBataille } from './monde/shipPostes';
 import { freeTilesNear, inscrireEnBataille } from './summonFlow';
 import { provenanceDesNavires } from './planDeNavire';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
+import { avecLesTemps } from './maladiesALaPorte';
 import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
 import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
@@ -347,15 +348,18 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
  *  quand le porteur (`porteursDeMaladies`) ne la doit plus (`expositionSansObjet`), sinon il contracte sur échec ; puis
  *  son état s'écrit. Rend la contraction ; rien sans porteur ni dé. LDB 20 l.25 ; MDG 14 l.208-209 ; CRB 039 l.29, l.201 */
 export function contracterABord(
-  get: Get, set: SetFn, row: BatchParticipant, diseaseId: string, jour: number, rng: RNG, opts?: { instant?: boolean },
+  get: Get, set: SetFn, row: BatchParticipant, diseaseId: string, jour: number, opts?: { instant?: boolean },
 ): Applique {
   const aLui = porteursDeMaladies(get, set).find((p) => p.id === row.id);
   if (!aLui || !row.result) return [];
   const sans = expositionSansObjet(aLui.porteur, diseaseId, jour, get().catalogue);
   if (sans) return [entreeDeSansObjet(nomDe(aLui.porteur), sans)];
-  const contraction = applyContraction(aLui.porteur, diseaseId, row.result.success, rng, jour, opts, get().catalogue);
-  aLui.ecrire();
-  return contraction;
+  const { success } = row.result;
+  return avecLesTemps(get, set, (ouvrir) => {
+    const contraction = applyContraction(aLui.porteur, diseaseId, success, ouvrir, jour, opts, get().catalogue);
+    aLui.ecrire();
+    return contraction;
+  });
 }
 
 /** Le minimum requis (É) de la propulsion du jour du navire `ship` et ses présents : le navire de campagne compte ses
@@ -946,7 +950,7 @@ export function engagerLesRecueillis(get: Get, set: SetFn, echu: (jusqua: number
  *  rôle, en camp `pnj`, sans case. MDG 14 l.305-380 */
 export function membreDuBord(poste: PosteDuBord, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const role = garanti(entreeDe('crewRoles', poste.roleId, cat), poste.roleId, 'rôle d’équipage');
-  return { ...spawnEnemy({ ref: role.profil.id }, id, undefined, undefined, cat), kind: 'pnj', label: dataLabel(role.label) };
+  return pnjSansCase({ ref: role.profil.id }, id, role.label, cat);
 }
 
 /** Un membre de l'équipage au `poste` meurt : l'effectif perd une personne (`applyVesselCrewLoss`), et son registre une
@@ -960,23 +964,20 @@ export function perdreUnMembreDuBord(get: Get, set: SetFn, poste: PosteDuBord): 
 export const seuilDeDesertion = (vessel: CampaignVessel, cat: Catalogue): number =>
   Math.max(0, ...passifsDesJauges('navire', vessel.jauges, cat).flatMap((op) => (op.op === 'desertionALaRelache' ? [op.seuil] : [])));
 
-/**
- * DÉSERTION à la relâche à terre ACCORDÉE, au seuil `seuilDeDesertion`, sur l'effectif PNJ PRÉSENT
- * (`shipboardSouls`) ; les partants sont retirés par la couture partagée `applyVesselCrewLoss`. La FENÊTRE de ce dé vit
- * chez l'appelant : l'étape `merDesertion` ouverte par `seaVoyageFlow` (`openWorldTest`) ; ce corps en est le rejeu
- * POST-POSE, d'où la porte SILENCIEUSE du canal (`deMonde`), un dé par membre présent. RNG injecté. Rend le fait
- * `equipage` des partants. MDG 14 l.187-202
- */
-export function resolveShoreLeaveDesertion(get: Get, set: SetFn, rng: RNG): Applique {
+/** Les dés de la désertion à la relâche à terre accordée : un d100 par membre de l'équipage présent, au seuil
+ *  `seuilDeDesertion`. `undefined` quand personne ne déserte à ce Moral. MDG 14 l.187-202 */
+export function desDeLaDesertion(get: Get): { spec: DiceSpec; chacunSous: number } | undefined {
   const { vessel, catalogue } = get();
-  if (!vessel) return [];
-  const threshold = seuilDeDesertion(vessel, catalogue);
-  if (!threshold) return [];
-  const present = shipboardSouls(get()).crew;
-  const postes: PosteDuBord[] = [];
-  for (let i = 0; i < present; i++) if (deMonde(rng) <= threshold) postes.push(posteDuMembre({ vessel }, i));
-  if (!postes.length) return [];
-  return applyVesselCrewLoss(get, set, postes.length, { postes }, 'desertion').applique;
+  const chacunSous = vessel ? seuilDeDesertion(vessel, catalogue) : 0;
+  const presents = shipboardSouls(get()).crew;
+  return chacunSous && presents ? { spec: { n: presents, sides: 100 }, chacunSous } : undefined;
+}
+
+/** Les membres de l'équipage aux `rangs` désertent : leurs postes sont perdus. MDG 14 l.187-202 */
+export function deserter(get: Get, set: SetFn, rangs: readonly number[]): Applique {
+  const vessel = garanti(get().vessel, 'desertion', 'navire de campagne');
+  const postes = rangs.map((i) => posteDuMembre({ vessel }, i));
+  return postes.length ? applyVesselCrewLoss(get, set, postes.length, { postes }, 'desertion').applique : [];
 }
 
 /** Le choix du Conseil de bord (`CorpsDesChoix`) : la paie de la semaine. #229 */

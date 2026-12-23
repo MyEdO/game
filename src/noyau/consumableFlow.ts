@@ -50,9 +50,11 @@ import {
   jouerFlowEntier,
   MAIN_RENDUE,
 } from './combatEffects';
+import { ouvrirLesContagions } from './combatFlow';
 import { touchActors } from './combatOrParty';
 import { battleRng } from './battleRng';
 import type { Get, Set as SetFn } from './flowTypes';
+import { actorIn } from './monde/combatants';
 
 /** Hôte de SCÈNE (`executerFlow`) du Flow baké d'un consommable — comme `runFlow`, mais : feuilles appliquées au
  *  BUVEUR via `applyLeafOps` (durée bakée + `delayed` programmées), `si` évalués avec sa vue d'acteur,
@@ -82,6 +84,8 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
       }
       set(touchActors(get()));
       for (const l of lines) get().ecrireAuJournal(l);
+      ouvrirLesContagions(get, set, [hero.id]);
+      hero = actorIn(get(), hero.id) ?? hero;
       return undefined;
     },
     test: (node, reste) => {
