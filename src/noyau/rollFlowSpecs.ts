@@ -85,6 +85,7 @@ import type { RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
 import { d100 } from '../engine/dice';
 import { seaMagicContext, touchActors } from './combatOrParty';
+import { magieDuLieu } from './magieDuLieu';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
@@ -780,11 +781,12 @@ const roll3Die = <Slot extends PendingBase & { result?: ({ roll: number; sl: num
 /** Issue du Test de scène `p` depuis son issue d'avant l'outil `avant` : les lignes de l'outil du porteur (`p.itemUid`,
  *  `lignesDuTestRateALObjet`, LDB 60 l.22, l.58) au Test raté au seuil, puis le seuil `requireSL` (`auDRRequis`).
  *  SOURCE UNIQUE de l'issue d'un dé (`issueDuDeDuTest`) et de la Chance. */
-function issueApresLOutil(p: PendingTest, actor: Combatant | undefined, avant: TestResult, cat: Catalogue): Pick<PendingTest, 'sl' | 'success' | 'modsDR'> {
+function issueApresLOutil(p: PendingTest, actor: Combatant | undefined, avant: TestResult, cat: Catalogue): Pick<PendingTest, 'sl' | 'success' | 'sousLeDR' | 'modsDR'> {
   const outil = p.itemUid ? actor?.items?.find((i) => i.uid === p.itemUid) : undefined;
   const lignes = lignesDuTestRateALObjet(outil, auDRRequis(avant, p.requireSL), cat);
   const apres = bumpSL(avant, sommeDesDRComptes(avant, lignes));
-  return { sl: apres.sl, success: auDRRequis(apres, p.requireSL), modsDR: lignes.length ? lignes : undefined };
+  const success = auDRRequis(apres, p.requireSL);
+  return { sl: apres.sl, success, sousLeDR: apres.success && !success ? true : undefined, modsDR: lignes.length ? lignes : undefined };
 }
 
 /** Issue d'avant l'outil d'un dé `d` du Test de scène `p` : +DR de réussite (`drDeReussiteDuTest`, LDB 10) sur un d100
@@ -795,7 +797,7 @@ const avantLOutil = (s: Jeu, p: PendingTest, actor: Combatant | undefined, d: Te
 /** Issue EFFECTIVE d'un dé `d` du Test de scène `p` (évalué contre `p.target`) — SOURCE UNIQUE du jet naturel, du dé
  *  imposé et de l'inversion : issue d'avant l'outil (`avantLOutil`), puis l'outil et le seuil (`issueApresLOutil`). */
 function issueDuDeDuTest(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingTest, actor: Combatant | undefined, d: TestResult) {
-  return { roll: d.roll, ...issueApresLOutil(p, actor, avantLOutil(s, p, actor, d), catalogueDu(s)), isDouble: d.isDouble };
+  return { roll: d.roll, ...issueApresLOutil(p, actor, avantLOutil(s, p, actor, d), catalogueDu(s)) };
 }
 
 /** Issue d'une réussite FORCÉE (LDB 17 l.68) du Test de scène `p` sur le dé `d` (son évaluation naturelle contre
@@ -804,7 +806,7 @@ function issueDuDeDuTest(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingTest, 
 function issueForceeDuTest(s: Jeu, p: PendingTest, actor: Combatant | undefined, d: TestResult) {
   const avant = avantLOutil(s, p, actor, reussiteForcee(d.roll, cibleDe(p), d.sl));
   const force = bumpSL(avant, Math.max(avant.sl, p.requireSL, 1) - avant.sl);
-  return { roll: d.roll, sl: force.sl, success: force.success, modsDR: undefined, isDouble: d.isDouble };
+  return { roll: d.roll, sl: force.sl, success: force.success, sousLeDR: undefined, modsDR: undefined };
 }
 
 /** Jet APLATI sur le pending du Test de scène, qui teste son sujet : le dé imposé s'écrit par son issue effective
@@ -837,12 +839,12 @@ function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: Pendin
   const cat = catalogueDu(s);
   const t = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, cat);
   if (!t || !spell || !p.result) return null;
-  const { sea, missile } = jetNaturelDIncantation(s, p, actor, t, spell, cat);
-  const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea }, cat);
+  const { sea, env, missile } = jetNaturelDIncantation(s, p, actor, t, spell, cat);
+  const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea, env }, cat);
   const malepierreConsumed = adj.success ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(actor, cat)) : 0;
   const jet = malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj;
-  const plancher = resilience ? Math.max(0, castingNumberOf(spell, {}, [], actor, cat) - jet.sl) : 0;
-  return castRelance(s, p, rederiveCastSL(actor, t, spell, { ...p.result, ...cibleMesuree(jet), roll: jet.roll, sl: jet.sl, malepierreConsumed }, missile, plancher, cat));
+  const plancher = resilience ? Math.max(0, castingNumberOf(spell, env, [], actor, cat) - jet.sl) : 0;
+  return castRelance(s, p, rederiveCastSL(actor, t, spell, { ...p.result, ...cibleMesuree(jet), roll: jet.roll, sl: jet.sl, malepierreConsumed }, missile, plancher, env, cat));
 }
 
 /** Table dont chaque entrée se CONSTRUIT au premier accès, puis se fige à sa valeur. `FLOWS`
@@ -1134,8 +1136,8 @@ export const FLOWS = paresseux({
       const cat = catalogueDu(s);
       const target = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, cat);
       if (!actor || !target || !spell) return undefined;
-      const { mods } = previewCast(s, p, actor, target, spell, false, cat);
-      return { ...malusDeLaLigne({ mods }, cat), dr: 0, apresLeDe: Math.min(0, castTestDRModsInconditionnels(actor, 'incantation', { spell, sea: seaMagicContext(s) }, cat)) };
+      const { mods } = previewCast(s, p, actor, target, spell, null, cat);
+      return { ...malusDeLaLigne({ mods }, cat), dr: 0, apresLeDe: Math.min(0, castTestDRModsInconditionnels(actor, 'incantation', { spell, sea: seaMagicContext(s), env: magieDuLieu(s) }, cat)) };
     },
     onRoll: lancerLIncantation,
     onCancel: renoncerALIncantation,
@@ -1180,17 +1182,17 @@ export const FLOWS = paresseux({
       const spell = effectiveSpellOf(p, catalogueDu(s)); // NI ×2 si lecture au grimoire (LDB 47 l.21)
       if (!actor || !target || !spell) return null;
       // La relance se rejette au contexte du jet naturel ; le dé choisi s'évalue contre sa cible, jet posé ou non.
-      const { difficulty, extraMod, sea, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
+      const { difficulty, extraMod, sea, env, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
       if (forced) {
         // — Résilience « Je ne faillirai pas ! » (LDB 17 l.68) —
-        const ni = castingNumberOf(spell, {}, [], actor, catalogueDu(s));
+        const ni = castingNumberOf(spell, env, [], actor, catalogueDu(s));
         const cible = p.result && p.result.target <= 0 ? null : castTestTarget(actor, spell, difficulty, extraMod, catalogueDu(s));
         if (!cible) return null; // Compétence d'incantation non maîtrisée : rien à forcer
         const tgt = clampTarget(cible).target;
         // Dé PAR DÉFAUT = LE MEILLEUR (LDB 17 l.68 « vous choisissez le résultat »), jamais le dé raté
         // courant — plancher conservé : le sort PART (DR ≥ NI).
         const cDie = bestForcedRoll(tgt);
-        const dr = withCastTestDRMods(actor, 'incantation', evaluateTest(cDie, cible), { spell, sea }, catalogueDu(s)).sl;
+        const dr = withCastTestDRMods(actor, 'incantation', evaluateTest(cDie, cible), { spell, sea, env }, catalogueDu(s)).sl;
         // Le jet posé (s'il existe) reste la base du re-dérivé — malepierre déjà consommée comprise. Sans jet posé, la
         // Malepierre se compte sur le DR du dé choisi, comme au jet. LDB 46 l.173
         const malepierreConsumed = p.result ? undefined : malepierreDR(Math.max(0, dr), malepierreReserveOf(actor, catalogueDu(s)));
@@ -1198,12 +1200,12 @@ export const FLOWS = paresseux({
         const cur = p.result ?? { cast: false, roll: force.roll, target: tgt, sl: force.sl, isCritical: false, isFumble: false, malepierreConsumed };
         // `Math.max(0, …)` : le DR du MEILLEUR dé suffit — un +1 fantôme au-dessus du maximum
         // nourrirait la Surincantation (LDB 47) sans rien dans la source pour le justifier.
-        return castRelance(s, p, rederiveCastSL(actor, target, spell, { ...cur, ...cibleMesuree(force), roll: force.roll, sl: force.sl }, missile, Math.max(0, ni - force.sl), catalogueDu(s)));
+        return castRelance(s, p, rederiveCastSL(actor, target, spell, { ...cur, ...cibleMesuree(force), roll: force.roll, sl: force.sl }, missile, Math.max(0, ni - force.sl), magieDuLieu(s), catalogueDu(s)));
       }
       // — Jet NORMAL (relance Chance/Pacte) : re-jet complet. LDB 17 l.23 —
       const res = missile
-        ? resolveMagicMissile(actor, target, spell, battleRng(), extraMod, sea, undefined, undefined, catalogueDu(s))
-        : resolveCasting(actor, spell, battleRng(), difficulty, extraMod, sea, undefined, undefined, undefined, catalogueDu(s));
+        ? resolveMagicMissile(actor, target, spell, battleRng(), extraMod, sea, undefined, env, catalogueDu(s))
+        : resolveCasting(actor, spell, battleRng(), difficulty, extraMod, sea, undefined, env, undefined, catalogueDu(s));
       return castRelance(s, p, res);
     },
     // Issue CANONIQUE = d100 propre réussi (LDB 12 l.25-28) — relance/Pacte alignés sur le jet propre.
@@ -1228,7 +1230,7 @@ export const FLOWS = paresseux({
         const courant = p.result!;
         // Un refus d'incanter n'a pas de Test auquel ajouter le DR. LDB 17 l.24
         if (!target || !spell || courant.target <= 0) return null;
-        const result = rederiveCastSL(actor, target, spell, courant, jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s)).missile, 1, catalogueDu(s));
+        const result = rederiveCastSL(actor, target, spell, courant, jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s)).missile, 1, magieDuLieu(s), catalogueDu(s));
         return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + 1 });
       },
     },
@@ -1848,7 +1850,7 @@ export const FLOWS = paresseux({
         if (forced || !actor) return null;
         const spell = entreeDe('spells', p.ritualSpell, catalogueDu(s));
         if (!spell) return null;
-        const res = resolveFocus(actor, spell, battleRng(), p.difficulty, undefined, undefined, undefined, undefined, catalogueDu(s));
+        const res = resolveFocus(actor, spell, battleRng(), p.difficulty, undefined, undefined, undefined, magieDuLieu(s), catalogueDu(s));
         return { roll: res.roll, target: res.target ?? effTarget, ...issueAgregee(res.success ? res.dr : res.sl ?? 0, res.success), ...(res.malepierreConsumed ? { malepierreConsumed: res.malepierreConsumed } : {}) };
       }
       const jet: JetDeTest = { porteur: p.heroId, teste: p.teste };

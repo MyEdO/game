@@ -323,7 +323,6 @@ describe('Boucle de jeu (store)', () => {
     runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', tool: 'marteau', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = banc.getState().pendingTest!;
     expect(pt.itemUid).toBe('t1');
-    expect(pt.isDouble).toBe(false); // amorcé à false (pas encore lancé)
   });
 
   it('Effect.test : outil résolu par trappingId (2e objet catalogue, id ≠ label)', () => {
@@ -340,25 +339,6 @@ describe('Boucle de jeu (store)', () => {
     expect(banc.getState().pendingTest!.itemUid).toBe('t2');
   });
 
-  it('jetLancer@test peuple pendingTest.isDouble (booléen, pour la casse Bâclé)', () => {
-    const hero = combattantDeTest({
-      id: 'h1', label: 'Lest', kind: 'heros',
-      characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 50, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-      wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
-      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
-    });
-    banc.setState({
-      party: [hero],
-      pendingTest: {
-        sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 0, target: 50, roll: null, success: verdictFixe(false), sl: drFixe(0), isDouble: undefined,
-        onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
-      },
-    });
-    banc.getState().jetLancer('test');
-    expect(typeof banc.getState().pendingTest!.isDouble).toBe('boolean');
-  });
-
   // LDB 60 l.50
   it('jetValider@test : l’outil Bâclé d’un Test raté sur un double se brise, et le journal le dit par son seul fait', () => {
     const outil = { uid: 't2', label: 'Rossignols', trappingId: 'outils-de-crochetage', kind: 'trapping', qualities: [{ id: 'bacle' }], enc: 0, equipped: false } as unknown as ItemInstance;
@@ -367,7 +347,7 @@ describe('Boucle de jeu (store)', () => {
       party: [hero], flags: {}, journal: [],
       pendingTest: {
         sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire', itemUid: 't2',
-        requireSL: 0, target: 50, roll: 66, success: verdictFixe(false), sl: drFixe(-1), isDouble: true, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
+        requireSL: 0, target: 50, roll: 66, success: verdictFixe(false), sl: drFixe(-1), onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
       },
     });
     banc.getState().jetValider('test');
@@ -387,7 +367,7 @@ describe('Boucle de jeu (store)', () => {
       party: [hero], flags: {}, journal: [],
       pendingTest: {
         sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 1, target: 50, roll: 48, success: verdictFixe(false), sl: drFixe(0), isDouble: false,
+        requireSL: 1, target: 50, roll: 48, success: verdictFixe(false), sl: drFixe(0),
         onSuccess: flowFromEffects([{ type: 'setFlag', flag: 'reussi', value: true }]),
         onFailure: flowFromEffects([{ type: 'setFlag', flag: 'rate', value: true }]),
       },

@@ -319,7 +319,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   // 2ᵉ écriture ferait diverger ce que le survol montre de ce que le geste fait.
   const horsAtteinte = castTargetBlock(get, active, spell, target);
   if (horsAtteinte) return horsAtteinte.reason === 'cible-invalide' ? { kind: 'none' } : { kind: 'invalid', reason: horsAtteinte.reason };
-  const pv = previewCast(s, { missile: toucheParLIncantation(spell) }, active, target, spell, false, cat);
+  const pv = previewCast(s, { missile: toucheParLIncantation(spell) }, active, target, spell, null, cat);
   const dmg = missile ? missileDamage(spell) : null;
   return {
     kind: 'ok',

@@ -371,6 +371,26 @@ PLACE dans le document de scène, il ne le spawne pas. Patron de recette :
 `src/scenes/test-scenarios/99-revisit.ts` (fouiller un coffre + ouvrir une porte, aller-retour de
 scène, tout reste en l'état).
 
+### 9quinquies. État magique d'une scène (`Scene.magie`)
+
+`magie` déclare ce que le lieu fait à la magie : son palier de Saturation (`saturationLevelId`), ses Vents
+dominants (`dominantWinds`, ids de `domains.json`) et ses phénomènes arcaniques (`phenomena`), paliers et
+phénomènes venant de `src/data/arcane-phenomena.json`. D'un phénomène, `dr` retient une valeur de sa fourchette
+(absent : la borne basse) et `winds` les Vents que le site réfracte. Chaque champ est facultatif ; un phénomène
+inconnu, ou posé deux fois, est refusé au parse. À l'éditeur, il se règle à l'inspecteur de la scène.
+
+```json
+"magie": {
+  "saturationLevelId": "elevee",
+  "dominantWinds": ["feu"],
+  "phenomena": [{ "id": "jonction-tellurique", "dr": 2 }]
+}
+```
+
+`magieDuLieu` (`src/noyau/magieDuLieu.ts`) rend cet état tant que le groupe se tient dans la scène : ni la route, ni
+l'écran d'un lieu, ni l'intermède ne portent la magie de la scène quittée. Un palier ou un phénomène que sa donnée
+soumet à une règle optionnelle (`gatedByRule`) ne joue que sous elle.
+
 ## 10. Objectifs courants (`setObjective` / `clearObjective`)
 
 Réponse à « je fais quoi maintenant ? » (#238) : une PILE d’objectifs (`Jeu.objectives`), chacun à sa clé (porteur,

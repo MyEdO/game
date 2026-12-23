@@ -184,7 +184,7 @@ export const DES_HORS_PORTE_STOCK = new Map([
   ['src/noyau/combatSetup.ts', { n: 3, kind: 'dette', porteurs: { '#1474': ['initiativeOrder', 'rng.int'] } }],
   ['src/noyau/combatSlice.ts', { n: 5, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition', 'fenetreDetermination', 'resolveCrewTestByRoles', 'resolveVolley', 'structureCombatant'] } }],
   ['src/noyau/corruptionFlow.ts', { n: 1, kind: 'dette', porteurs: { '#6080': ['attacherLaMutation'] } }],
-  ['src/noyau/navireOps.ts', { n: 5, kind: 'dette', porteurs: { '#7587': ['resolveFormula', 'tirerLaTable'], '#7588': ['cargoBasePrice', 'rollRandomCargo'] } }],
+  ['src/noyau/navireOps.ts', { n: 5, kind: 'dette', porteurs: { '#7587': ['jouerLOpDeJauge', 'resolveFormula', 'tirerLaTable'], '#7588': ['cargoBasePrice', 'rollRandomCargo'] } }],
   ['src/noyau/pousseeDeCombat.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['applyOps'] } }],
   ['src/noyau/encounterPsychFlow.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['applyOps'] } }],
   ['src/noyau/monde/etalLot.ts', { n: 2, kind: 'dette', porteurs: { '#7588': ['rng.int'] } }],

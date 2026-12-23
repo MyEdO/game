@@ -16,6 +16,7 @@ import { capsDePousseeEnAttente, choixDeCiblesEnAttente, choixDeCiblesRetenu, es
 import { acteursEnJeu, actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
+import { magieDuLieu } from './magieDuLieu';
 import { fermetureDuReglage } from './rollFlowSpecs';
 import { ancreDeLaZdE, castOvercastAxes, contreSortAttendu, effectiveSpellOf, formeDuLancer, overcastTargetCandidates, previewCast } from './combatFlow';
 import { libelleDuReglage } from './libelles';
@@ -27,8 +28,17 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { evaluateTest, cibleBrute } from '../engine/tests';
 import {
-  castAfterCrit, castInfoIsPrayer, incantationCritique, castingNumberOf, castOvercastBudget, castOvercastSurplus, issueDuJetDIncantation, sortInfligeDesDegats, spellTargetCount,
-  type CritChoice, type SpellLike,
+  castAfterCrit,
+  castInfoIsPrayer,
+  incantationCritique,
+  castingNumberOf,
+  castOvercastBudget,
+  issueDuJetDIncantation,
+  sortInfligeDesDegats,
+  spellTargetCount,
+  type CritChoice,
+  type SpellLike,
+  castOvercastSurplus,
 } from '../engine/magic';
 import type { TestDesigne } from '../engine/skills';
 import { cransDOption, extraTargetCapacity, missileOvercastDamageBonus, overcastSourceOf, overcastStepCost, type OvercastAxis } from '../engine/overcast';
@@ -251,10 +261,11 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const choix = <V extends string | number | boolean>(reglage: ReglageDu<'incantation'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> =>
     ({ geste: gesteDuReglage('incantation', reglage), libelle: libelleDuReglage('incantation', reglage, cat), choisie, options });
   const effectif = effectiveSpellOf(pc, cat) ?? sort;
-  const ni = priere ? null : res?.niRequired ?? castingNumberOf(effectif, {}, [], lanceur, cat);
+  const ni = priere ? null : res?.niRequired ?? castingNumberOf(effectif, magieDuLieu(s), [], lanceur, cat);
   const forme = pc.zone ? formeDuLancer(s, pc, effectif, lanceur, cat) : null;
   const zoneAPoser = zoneNonPosee(pc) && ancreDeLaZdE(sort) === 'point';
-  const apercu = previewCast(s, pc, lanceur, cible, effectif, !!res, cat);
+  const jet = res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null;
+  const apercu = previewCast(s, pc, lanceur, cible, effectif, jet, cat);
   const formes = conjureFormOptions(lanceur, cat);
   const optionsDeCibles = choixDeCiblesEnAttente(s);
   const valeurDeCibles = choixDeCiblesRetenu(optionsDeCibles, pc.choixDeCibles)?.id ?? null;
@@ -276,7 +287,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     ligne: {
       label: ni === null ? t('cf.libelleDeLaPriere') : t('cf.libelleDuSort', { ni }),
       ...apercu,
-      jet: res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null,
+      jet,
     },
     // LDB 40 l.40-42
     ton: montre('discret')

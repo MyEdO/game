@@ -25,7 +25,7 @@ import { findCareerById, levelsForCareer, tableDesRacesAleatoires } from './inde
 import { rollSeasonalCargo, type CargoEntry } from '../engine/cargo';
 import { randomSpeciesTable } from '../engine/creation';
 import { findTableEntry } from '../engine/tables';
-import { miscastDie, miscastRowAt } from '../engine/miscast';
+import { miscastDie, miscastRowAt, miscastTableId } from '../engine/miscast';
 import { deDuVoyageRapide, resolveFastVoyage } from '../engine/seaVoyage';
 import { makeRNG, type DiceSpec } from '../engine/dice';
 import { deSelonLaPlage } from '../engine/dice.testkit';
@@ -396,14 +396,32 @@ describe('enregistrerEntree — les tables tirées s’éditent et le lecteur su
     expect(findTableEntry(findEffectTableById('allure-demoniaque-nurgle').entries, 15).label).toBe('Rangée éditée');
   });
 
-  it('miscast VDM : une rangée puis le dé édités changent ce que tire le lecteur', () => {
-    const rangees = datasetArray('imparfaiteMineureVdm');
+  it('Imparfaites : une rangée, puis le dé d’une table, édités changent ce que tire le lecteur', () => {
+    const index = datasetArray('imparfaites').findIndex((t) => t.id === 'miscast-mineure-vdm');
+    const table = datasetArray('imparfaites')[index];
     // Lecture AVANT l'édition : le lecteur mémoïsé est construit, l'édition doit l'invalider.
-    expect(miscastRowAt('miscast-mineure-vdm', 1, catalogueDuProcessus()).label).toBe(rangees[0].label);
-    expect(confirmee(enregistrer('imparfaiteMineureVdm', { ...rangees[0], label: 'Contrecoup édité' }, 0)).ok).toBe(true);
-    expect(miscastRowAt('miscast-mineure-vdm', 1, catalogueDuProcessus()).label).toBe('Contrecoup édité');
-    expect(confirmee(enregistrer('imparfaiteMineureVdm', rangees[1], 1, [{ ancetre: '[miscast-mineure-vdm]', champ: 'die', valeur: { n: 2, sides: 50 } }])).ok).toBe(true);
-    expect(miscastDie('miscast-mineure-vdm', catalogueDuProcessus())).toMatchObject({ n: 2, sides: 50 });
+    expect(miscastRowAt(table.id, 1, catalogueDuProcessus()).label).toBe(table.entries[0].label);
+    const editee = { ...table, entries: table.entries.map((r, i) => (i === 0 ? { ...r, label: 'Contrecoup édité' } : r)) };
+    expect(confirmee(enregistrer('imparfaites', editee, index)).ok).toBe(true);
+    expect(miscastRowAt(table.id, 1, catalogueDuProcessus()).label).toBe('Contrecoup édité');
+    expect(confirmee(enregistrer('imparfaites', { ...editee, die: { n: 2, sides: 50 } }, index)).ok).toBe(true);
+    expect(miscastDie(table.id, catalogueDuProcessus())).toMatchObject({ n: 2, sides: 50 });
+  });
+
+  it('Imparfaites : gravité et remplacement s’éditent ; ce que le schéma refuse, l’Atelier le refuse', () => {
+    const index = datasetArray('imparfaites').findIndex((t) => t.id === 'miscast-mineure-vdm');
+    const table = datasetArray('imparfaites')[index];
+    expect(miscastTableId('mineure', catalogueDuProcessus())).toBe('miscast-mineure');
+    const avec = (tables: string[]) => ({ ...table, gravite: 'mineure', remplace: { tables, quand: { ...table.remplace!.quand, valeur: false } } });
+    for (const [tables, motif] of [[['table-inconnue'], 'table-inconnue'], [['miscast-colere'], 'ne se remplace pas']] as const) {
+      const refus = enregistrer('imparfaites', avec([...tables]), index);
+      expect(refus.ok, motif).toBe(false);
+      expect(JSON.stringify(refus)).toContain(motif);
+    }
+    expect(datasetArray('imparfaites')[index]).toBe(table);
+    expect(confirmee(enregistrer('imparfaites', avec(['miscast-mineure']), index)).ok).toBe(true);
+    expect(datasetArray('imparfaites')[index].gravite).toBe('mineure');
+    expect(miscastTableId('mineure', catalogueDuProcessus())).toBe('miscast-mineure-vdm');
   });
 
   it('Voyage rapide : une rangée puis le dé édités changent ce que tire le lecteur', () => {

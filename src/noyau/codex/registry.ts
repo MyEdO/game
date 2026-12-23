@@ -9,6 +9,7 @@
  * entrée dans `CODEX_SPECS`**, que `satisfies Record<CleCodex, …>` exige ; enrichir = ajouter des
  * sections (data), pas un composant.
  */
+import { LIBELLE_DE_GRAVITE } from '../../engine/miscast';
 import { avecSigne } from '../../lib/avecSigne';
 import { composeRollLabel } from '../rollSeam';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -26,7 +27,7 @@ import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { competencesLuesSous, poolDeSpecs, refLueSous, specCatalogOf } from '../../data/schemas/catalogue/ids';
 import { groupeDeRemedeDe, libelleDuGroupeDeRemedes, sujetDeLObjet } from '../../engine/remedesDuCommerce';
 import {
-  advancementLabel, bookAbr, careerLabelFor, charAbr, entryKey, libelleOuAbsence, qualityRefLabel,
+  advancementLabel, bookAbr, careerLabelFor, charAbr, entryKey, libelleDAuteur, libelleOuAbsence, qualityRefLabel,
   refLabel as refLabelAuCatalogue, skillInstanceLabel, skillRefLabel, specLabel, talentRefLabel,
   testSkillLabel as testSkillLabelAuCatalogue, trappingRefLabel, weaponGroupLabel, type AdvancementRef,
 } from '../../data/schemas/catalogue/libelles';
@@ -87,12 +88,13 @@ import { file as fichierMoral } from '../../data/schemas/defs/crew-morale';
 import { constatDuBordSchema } from '../../data/schemas/grammaire/moralDuBord';
 import { file as fichierCommerceMaritime, issueDuTestSchema } from '../../data/schemas/defs/sea-cargo';
 import { attackKindSchema } from '../../data/schemas/grammaire/valeurs';
+import { graviteSchema } from '../../data/schemas/grammaire/campagne';
 import { trappingCategorieSchema } from '../../data/schemas/defs/trappings';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
 import { garanti } from '../../lib/garanti';
 import { rangeeDuSigne } from '../../engine/creation';
-import * as miscastDef from '../../data/schemas/defs/miscast';
+import type * as miscastDef from '../../data/schemas/defs/miscast';
 import * as incidentsDeMonte from '../../data/schemas/defs/incidents-monture';
 import * as problemesDeVehicule from '../../data/schemas/defs/problemes-vehicule';
 import type { ProblemeDeVehicule, RangeeDeVoyage } from '../../engine/travelTables';
@@ -1202,29 +1204,21 @@ function miscastTestSection(t: NonNullable<MiscastRowEntry['test']>, cat: Catalo
 }
 
 /** Item Codex d'une entrée de table miscast (Incantation Imparfaite / Colère des dieux) — plage d100 →
- *  nom, effet immédiat (`ops`, dialecte) + Test imbriqué éventuel + relance (cascade/multiplication). */
-function miscastRowItem(e: MiscastRowEntry, de: DeDeTable, cat: Catalogue): CodexItem {
+ *  nom, effet immédiat (`ops`, dialecte) + Test imbriqué éventuel + relance : ses jets sur la table de sa gravité, celle
+ *  de la table à défaut (`gravite`) ; celle d'une rangée à table du Domaine ne se joue qu'à défaut de cette table. */
+function miscastRowItem(e: MiscastRowEntry, table: EntreeDuDataset<'imparfaites'>, cat: Catalogue): CodexItem {
+  const relance = e.domainTable ? undefined : e.relance;
+  const visee = relance?.gravite ?? table.gravite;
   return depuisEnveloppe(e, {
-    sub: bandeAuDe(de, e.min, e.max),
-    meta: facts(e.reroll ? fact(tr('codex.fiche.relance'), e.reroll === 'majeure' ? tr('codex.fiche.cascadeTableauMajeur') : tr('codex.fiche.multiplication2TiragesMineurs')) : null),
+    group: libelleDAuteur(table, cat),
+    sub: bandeAuDe(deDeLaTableTiree(table), e.min, e.max),
+    meta: facts(relance ? fact(tr('codex.fiche.relance'), `${relance.fois ?? 1} × ${tr(visee ? LIBELLE_DE_GRAVITE[visee] : 'step.incantationImparfaite')}`) : null),
     sections: sections(
       e.ops?.length ? { title: tr('codex.fiche.effetImmediat'), layout: 'list', rows: e.ops.map((op) => miscastOpRow(op, cat)) } : null,
       e.targetOps?.length ? { title: tr('codex.fiche.effetSurLesCibles'), layout: 'list', rows: e.targetOps.map((op) => miscastOpRow(op, cat)) } : null,
       e.test ? miscastTestSection(e.test, cat) : null,
     ),
   }, cat);
-}
-
-function fichesDeTableMiscast(
-  cle: 'imparfaiteMineure' | 'imparfaiteMajeure' | 'imparfaiteMineureVdm' | 'imparfaiteMajeureVdm' | 'colereDesDieux',
-  tableId: string, cat: Catalogue,
-): CodexItem[] {
-  const racine = cat[miscastDef.file];
-  if (!racine) return [];
-  const rangees = collectionDuCatalogue(cle, cat);
-  if (!rangees.length) return [];
-  const de = deDeTirageDe<typeof miscastDef>(racine, tableId);
-  return rangees.map((e) => miscastRowItem(e, de, cat));
 }
 
 /** Portée d'un modificateur de Test/NI environnemental (Domaines/Vent dominant/Magie du Chaos/Sorts
@@ -1255,6 +1249,7 @@ function testModRow(m: PhenomenonTestMod, cat: Catalogue): CodexRow {
     m.drDie ? `1d${m.drDie.faces}/${m.drDie.divide}${m.drDie.perRound ? tr('codex.fiche.parRound') : ''}` : undefined,
     phenomenonScopeLabel(m.scope, cat),
     m.windRestricted ? tr('codex.fiche.ventSDuSite') : undefined,
+    m.surReussite ? tr('codex.fiche.siLeTestReussit') : undefined,
   ].filter(Boolean).join(' · ');
   return { t: 'kv', k: tests, v };
 }
@@ -1310,7 +1305,7 @@ export function optionBody(o: { label: string; desc?: string }): string {
 
 /** La fiche d'une table tirée dont chaque rangée désigne une entrée de `category` à sa fourchette, au dé que porte `porteurDuDe`. */
 function ficheDeTableDeRefs(
-  t: EntreeDuDataset<'talentsAleatoires' | 'carrieresAleatoires' | 'especesAleatoires' | 'cargaisonsAleatoires' | 'mutationNature'>,
+  t: EntreeDuDataset<'talentsAleatoires' | 'carrieresAleatoires' | 'especesAleatoires' | 'cargaisonsAleatoires' | 'mutationNature' | 'imparfaites'>,
   porteurDuDe: PorteurDeDe, category: string, cat: Catalogue,
 ) {
   return depuisEnveloppe(t, {
@@ -1337,6 +1332,7 @@ const CODEX_SPECS = {
           meta: facts(
             fact(tr('codex.fiche.effetsDeSaturation'), fourchette(l.effectsMin, l.effectsMax)),
             fact(tr('codex.fiche.peutSeCorrompre'), l.corrupts ? 'oui (Geheimnisnacht/Hexensnacht)' : null),
+            l.gatedByRule ? { label: tr('codex.fiche.regleRequise'), value: refLabelAuCatalogue('reglesOptionnelles', l.gatedByRule, undefined, cat), kref: { category: 'reglesOptionnelles', id: l.gatedByRule.id, label: refLabelAuCatalogue('reglesOptionnelles', l.gatedByRule, undefined, cat) } } : null,
           ),
           sections: l.testMods?.length ? sections({ title: tr('codex.fiche.modificateursDeTest'), layout: 'list', rows: l.testMods.map((m) => testModRow(m, cat)) }) : undefined,
         }, cat)),
@@ -1362,6 +1358,7 @@ const CODEX_SPECS = {
             p.overcastPerSpell ? fact(tr('codex.fiche.surincantationParSort'), formatDice(p.overcastPerSpell.dice)) : null,
             p.stonePropertySlots ? fact(tr('codex.fiche.proprietesDePierreGardienne'), String(p.stonePropertySlots.max)) : null,
             p.draws ? fact(tr('codex.fiche.tirages'), String(p.draws)) : null,
+            p.gatedByRule ? { label: tr('codex.fiche.regleRequise'), value: refLabelAuCatalogue('reglesOptionnelles', p.gatedByRule, undefined, cat), kref: { category: 'reglesOptionnelles', id: p.gatedByRule.id, label: refLabelAuCatalogue('reglesOptionnelles', p.gatedByRule, undefined, cat) } } : null,
           ),
           sections: sections(
             p.testMods?.length ? { title: tr('codex.fiche.modificateursDeTest'), layout: 'list', rows: p.testMods.map((m) => testModRow(m, cat)) } : null,
@@ -1581,25 +1578,34 @@ const CODEX_SPECS = {
       }, cat));
     },
   },
-  imparfaiteMineure: {
-    ordre: 'livre', label: 'codex.fiche.incantationsImparfaitesMineures', group: 'magie', sourceRef: 'LDB 46',
-    build: (_bibliotheque, cat) => fichesDeTableMiscast('imparfaiteMineure', 'miscast-mineure', cat),
+  imparfaites: {
+    ordre: 'livre', label: 'codex.fiche.imparfaites', group: 'magie',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('imparfaites', cat).map((table) => {
+      const fiche = ficheDeTableDeRefs(table, table, 'imparfaiteRows', cat);
+      return {
+        ...fiche,
+        meta: facts(fact(tr('codex.fiche.graviteDeLaTable'), table.gravite && libelleDeValeur(graviteSchema, table.gravite))),
+        sections: sections(
+          table.remplace ? {
+            title: tr('codex.fiche.tablesRemplacees'), layout: 'list',
+            rows: [
+              ...table.remplace.tables.map((id): CodexRow => {
+                const remplacee = garanti(entreeDe('imparfaites', id, cat), id, 'table d’Incantation Imparfaite remplacée');
+                return { t: 'ref', category: 'imparfaites', id, label: remplacee.label, show: libelleDAuteur(remplacee, cat) };
+              }),
+              { t: 'kv', k: tr('codex.fiche.quand'), v: humanizeCondition(table.remplace.quand, ETATS_DU_CODEX, false, cat) },
+            ],
+          } : null,
+          ...(fiche.sections ?? []),
+        ),
+      };
+    }),
   },
-  imparfaiteMajeure: {
-    ordre: 'livre', label: 'codex.fiche.incantationsImparfaitesMajeures', group: 'magie', sourceRef: 'LDB 46',
-    build: (_bibliotheque, cat) => fichesDeTableMiscast('imparfaiteMajeure', 'miscast-majeure', cat),
-  },
-  imparfaiteMineureVdm: {
-    ordre: 'livre', label: 'codex.fiche.incantationsImparfaitesMineuresVdm', group: 'magie', sourceRef: 'VDM 02',
-    build: (_bibliotheque, cat) => fichesDeTableMiscast('imparfaiteMineureVdm', 'miscast-mineure-vdm', cat),
-  },
-  imparfaiteMajeureVdm: {
-    ordre: 'livre', label: 'codex.fiche.incantationsImparfaitesMajeuresVdm', group: 'magie', sourceRef: 'VDM 02',
-    build: (_bibliotheque, cat) => fichesDeTableMiscast('imparfaiteMajeureVdm', 'miscast-majeure-vdm', cat),
-  },
-  colereDesDieux: {
-    ordre: 'livre', label: 'codex.fiche.colereDesDieux', group: 'magie', sourceRef: 'LDB 40',
-    build: (_bibliotheque, cat) => fichesDeTableMiscast('colereDesDieux', 'miscast-colere', cat),
+  imparfaiteRows: {
+    ordre: 'livre', label: 'codex.fiche.imparfaiteRows', group: 'magie',
+    // Vue en LECTURE des rangées de toutes les tables, une fiche chacune, groupées par leur table. Édition = catégorie
+    // « Tables d’Incantations Imparfaites » (source unique).
+    build: (_bibliotheque, cat) => collectionDuCatalogue('imparfaites', cat).flatMap((table) => table.entries.map((e) => miscastRowItem(e, table, cat))),
   },
   stakes: {
     // Enjeux des jets de cascade (#1117, collection #1681), groupés par cascade.
@@ -1795,13 +1801,16 @@ const CODEX_SPECS = {
   },
   qualities: {
     label: 'codex.fiche.qualites', genre: 'codex.genre.qualites', group: 'equipement',
-    build: (bibliotheque, cat) => collectionDuCatalogue('qualities', cat).map((q) => depuisEnveloppe(q, {
-      sub: join(
-        refLabelAuCatalogue('qualityTypes', { id: q.polarite }, undefined, cat),
-        q.subType ? refLabelAuCatalogue('qualitySubtypes', { id: q.subType }, undefined, cat) : '',
-      ),
-      sections: sections(passiveSection(q.passive, undefined, cat), effectsSection(q.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat), ...reverseSections('qualities', q.id, bibliotheque, cat)),
-    }, cat)),
+    build: (bibliotheque, cat) => collectionDuCatalogue('qualities', cat).map((q) => {
+      const degats = conditionalDamageNote({ qualities: [{ id: q.id }] }, cat);
+      return depuisEnveloppe(q, {
+        sub: join(
+          refLabelAuCatalogue('qualityTypes', { id: q.polarite }, undefined, cat),
+          q.subType ? refLabelAuCatalogue('qualitySubtypes', { id: q.subType }, undefined, cat) : '',
+        ),
+        sections: sections(passiveSection(q.passive, undefined, cat), degats ? { title: tr('codex.fiche.degats'), layout: 'list', rows: [{ t: 'text', text: degats }] } : null, effectsSection(q.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat), ...reverseSections('qualities', q.id, bibliotheque, cat)),
+      }, cat);
+    }),
   },
   etats: {
     label: 'codex.fiche.etats', genre: 'codex.genre.etats', group: 'effets',

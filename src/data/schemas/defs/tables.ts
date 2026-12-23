@@ -14,10 +14,10 @@ import { estNomDOpDuGroupe, estOpDeLaBourseDuGroupe } from '../../../engine/ops'
 import { flowPorteUneOp, type Flow } from '../../../engine/flowCore';
 import { MODELES_DE_PROGRESSION } from '../../../engine/modeleDeProgression';
 import { ecartsDeCouverture, enumNomme, maisonSchema, obstacleDePoursuiteSchema, plageOuverteSchema } from '../grammaire/valeurs';
-import { estUneFaute, ref } from '../grammaire/ref';
+import { estUneFaute, ref, refs } from '../grammaire/ref';
 import { META_PROSE, champsProse, proseAdressable } from '../grammaire/prose';
 import { evenementEnGeoleSchema } from '../grammaire/geole';
-import { remplacementDeTableSchema } from '../grammaire/campagne';
+import { conditionCondCtxSchema, remplacementDeTableSchema } from '../grammaire/campagne';
 
 export const file = 'tables.json';
 export const famille = 'entite';
@@ -107,8 +107,8 @@ const doc = document(
   {
     kind: enumNomme({ tiree: 'Tirée au dé', parValeur: 'Lue par une valeur' }),
     borneHauteOuverte: z.boolean().optional(), enjeu: catalogStakeSchema.optional(),
-    remplace: remplacementDeTableSchema.optional(),
-    auChoix: remplacementDeTableSchema.optional(),
+    remplace: remplacementDeTableSchema(refs('table', { min: 1, sousListe: 'tiree' }), conditionCondCtxSchema).optional(),
+    auChoix: remplacementDeTableSchema(refs('table', { min: 1, sousListe: 'tiree' }), conditionCondCtxSchema).optional(),
     /** Le trait du lieu du héros visé qui s'ajoute au dé du `tirageCommun`, le total borné aux rangées. DSLF 084 l.13-22 */
     modDuLieu: enumNomme({ presenceDuGuet: 'La présence du Guet' }).optional(),
     nature: enumNomme({ rencontre: 'Rencontre de voyage' }).optional(),

@@ -3109,7 +3109,7 @@
     "cascade": "combat",
     "template": "Un d100 sur le tableau de la Colère des dieux, +10 par Point de Péché déjà accumulé : la ligne tirée dit la sanction divine. Après le lancer, les Points de Péché baissent de 1, jusqu’à un minimum de 0.",
     "form": "descripteur",
-    "entryCategory": "colereDesDieux",
+    "entryCategory": "imparfaiteRows",
     "source": {
       "book": "livre-de-base",
       "page": 218,

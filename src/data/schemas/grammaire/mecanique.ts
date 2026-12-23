@@ -119,6 +119,7 @@ import {
   moneySchema,
   meteoImposeeSchema,
   statutSchema,
+  termeDeJet,
   ouReserve,
   periodeDeDoseSchema,
   plageSchema,
@@ -832,6 +833,8 @@ const DECLARATIONS_D_OPS = {
   suppressPsych: nommerChamps(z.strictObject({ op: z.literal('suppressPsych') }), { op: { label: "opération" } }),
   weatherWard: nommerChamps(z.strictObject({ op: z.literal('weatherWard') }), { op: { label: "opération" } }),
   deathWard: nommerChamps(z.strictObject({ op: z.literal('deathWard') }), { op: { label: "opération" } }),
+  /** Les États que le porteur ne reçoit pas (`immuniseALEtat`). EERC 008 l.41 ; ZI 13 l.572, l.686 ; AA 06 l.519 */
+  conditionWard: nommerChamps(z.strictObject({ op: z.literal('conditionWard'), etats: refs('etat', { min: 1 }) }), { op: { label: "opération" }, etats: { label: "États refusés", texte: { regime: "technique" } } }),
 
   attackKeyword: nommerChamps(z.strictObject({
     op: z.literal('attackKeyword'),
@@ -1759,6 +1762,25 @@ const DECLARATIONS_D_OPS = {
     };
   }), { op: { label: "opération" }, psychType: { label: "Trait psychologique", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, cible: { label: "Cible", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } } }),
   removeTrait: nommerChamps(z.strictObject({ op: z.literal('removeTrait'), trait: ref('trait') }), { op: { label: "opération"  }, trait: { label: "Trait" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} } }),
+  /** `indiceMod` — l'Indice du Trait que le porteur a déjà change de `amount`, tiré à la pose, sans passer sous 0 ni, à la
+   *  hausse, au-dessus de `max`. LDB 85 l.98 */
+  indiceMod: declarerPayload({
+    op: z.literal('indiceMod'),
+    trait: ref('trait'),
+    amount: formulaSchema,
+    max: z.number().int().positive().optional(),
+    durationRounds: formulaSchema.optional(),
+  }, {
+    op: { label: 'opération' }, trait: { label: 'Trait' }, amount: { label: 'montant' }, max: { label: 'plafond de l’Indice', hint: 'Borne une hausse ; absent : aucune' },
+    durationRounds: META_D_ECHEANCE.durationRounds,
+  }, raffinementDeCatalogue((lire) => {
+    const cat = lire.catalogueLu('trait');
+    return (o, ctx) => {
+      const { id } = o.trait as { id: string };
+      const trait = entreeDe('traits', id, cat());
+      if (trait && !trait.indice) ctx.addIssue({ code: 'custom', path: ['trait'], message: `Trait « ${id} » : il ne déclare pas d’Indice à changer.` });
+    };
+  })),
   /** `domeWard` — le dôme OCTROIE un Trait à ceux qu'il couvre (`LDB 47 l.410`) : le Trait octroyé
    *  (`traitInstanceSchema`). AUCUNE zone : elle est déjà écrite par la ligne « Cible » du sort (ZdE,
    *  `LDB 47 l.28`) — l'op la LIT. */
@@ -2596,7 +2618,7 @@ export const OPS_NON_TYPEES: readonly string[] = [];
 
 /** Familles de `Condition` que la VUE d'un acteur GARANTIT — elles ne lisent que `buildActorView`. Tout le reste
  *  (drapeaux de scène, horloge, bourse, inventaire de groupe, contexte de résolution d'une touche) en est absent. */
-const SUJETS_DE_VERROU = new Set(['always', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'navire', 'immunitePsychologique', 'horsDeSonTerrain'] as const);
+const SUJETS_DE_VERROU = new Set(['always', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'navire', 'personnageJoueur', 'immunitePsychologique', 'horsDeSonTerrain'] as const);
 
 /** Les `kind` d'une Condition que la vue d'un acteur ne garantit pas (récursif sur `all`/`any`/`not`). */
 function sujetsNonGarantis(cond: unknown): string[] {
@@ -2881,6 +2903,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Domaine du Chaos du lanceur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('casterChaosDomain'), is: domaineDuChaosSchema }), { kind: { label: "type"  }, is: { label: "domaine" } }), 'conditionDe', 'condition.casterChaosDomain')),
     variante('Atteinte VISIBLE (apparence)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('visiblePassive'), who: actorRefSchema }), { kind: { label: "type"  }, who: { label: "acteur"  } }), 'conditionDe', 'condition.visiblePassive')),
     variante('Est un NAVIRE', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('navire'), who: actorRefSchema }), { kind: { label: "type"  }, who: { label: "acteur"  } }), 'conditionDe', 'condition.navire')),
+    variante('Est un personnage joueur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('personnageJoueur'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.personnageJoueur')),
     // CRB 115 l.136, l.308 ; LDB 85 l.179
     variante('Immunisé à la Psychologie', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('immunitePsychologique'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.immunitePsychologique')),
     variante('L’interlocuteur est de l’un des Groupes', reservee('interlocuteur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('interlocuteur'), groupes: refs('groupe', { min: 1, sousListe: DECLARABLE_PAR_UN_PORTEUR }) }), { kind: { label: "type" }, groupes: { label: "groupes", texte: { regime: "technique" } } }), 'conditionDe', 'condition.interlocuteur'))),
@@ -3571,13 +3594,17 @@ export const effectOnSchema = enumNomme({
  *  `near:'victime'` le porteur reste exclu (aucun porteur réel ne s'y vise). `radiusInnerMeters`
  *  fait une COURONNE : la distance doit DÉPASSER ce rayon intérieur. Les deux rayons passent par la
  *  même conversion en cases (`porteeEnCases`), d'où des couronnes jointives sans recouvrement (#4202).
+ *  `radiusMeters` est une Formule dont le référent est le porteur ; `parmi` écarte les candidats qui ne la vérifient pas
+ *  (`target` = le candidat, `caster` = le porteur), puis `auHasard` n'en garde qu'un. Rayon et tirage se résolvent une
+ *  fois par effet et par événement (`targetsFor`, `noyau/triggeredEffects.ts`), chaque dé à la porte de la cascade (étape
+ *  `ciblesDeLEffet`) : l'effet se joue quand le dernier est tombé.
  *  `{ pick: 'engages', ... }` : SÉLECTIONNE jusqu'à `max` adversaires Engagés non encore empoignés, les
  *  plus PROCHES d'abord, de Taille ≤ la sienne si `sizeAtMost:'soi'` — la capacité restante tient compte
  *  des `grapplingWith` déjà tenus (« elle absorbe un adversaire », Absorption EDO 11 l.222). Réutilisable
  *  par tout effet « happe le plus proche petit ennemi engagé ». */
 export const effectTargetingSchema = z.union([
   variante('Cible désignée', effectOnSchema),
-  nommerChamps(z.strictObject({ near: z.enum(['victime', 'soi']), radiusMeters: z.number(), radiusInnerMeters: z.number().optional(), centreCompris: z.literal(true).optional() }), { near: { label: "près de"  }, radiusMeters: { label: "rayon en mètres" }, radiusInnerMeters: { label: "au-delà de (mètres)" }, centreCompris: { label: "centre compris" } }),
+  nommerChamps(z.strictObject({ near: z.enum(['victime', 'soi']), radiusMeters: formulaSchema, radiusInnerMeters: z.number().optional(), centreCompris: z.literal(true).optional(), parmi: conditionSurLaVue('Filtre des cibles').optional(), auHasard: z.literal(true).optional() }), { near: { label: "près de"  }, radiusMeters: { label: "rayon en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, radiusInnerMeters: { label: "au-delà de (mètres)" }, centreCompris: { label: "centre compris" }, parmi: { label: "parmi celles où" }, auHasard: { label: "une seule, au hasard" } }),
   nommerChamps(z.strictObject({ pick: z.literal('engages'), sizeAtMost: z.literal('soi').optional(), max: z.number() }), { pick: { label: "sélection"  }, sizeAtMost: { label: "Taille maximale"  }, max: { label: "maximum" } }),
 ]);
 
@@ -3868,6 +3895,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
 
   grantTrait: 'Accorder un Trait',
   removeTrait: 'Retirer un Trait',
+  indiceMod: 'Changer l’Indice d’un Trait',
   grantPsychTrait: 'Accorder un Trait psychologique',
   removePsychTrait: 'Retirer un Trait psychologique',
   grantTalent: 'Accorder un Talent',
@@ -3904,6 +3932,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   ignoreAnimosity: 'Ignore Préjugés/Animosités',
   weatherWard: 'Immunité aux intempéries',
   deathWard: 'Suspendre la mort',
+  conditionWard: 'Immunité à des États',
   damageArmour: 'Pourrir le cuir (−1 PA)',
   damageWornGear: 'Endommager Armures et Armes portées (1 Dégât)',
   reduceToZero: 'Réduire les Blessures à 0',
@@ -4288,7 +4317,26 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F) {
     const enTemps = periodeDHorlogeSchema.safeParse(v.tousLes).success;
     if (trigger === 'onHorloge' ? !enTemps : v.tousLes != null && (enTemps || trigger !== 'onRoundEnd'))
       ctx.addIssue({ code: 'custom', path: ['tousLes'], message: `période « tousLes » au déclencheur « ${trigger} » : « onHorloge » en exige une en minutes, jours, semaines ou mois, « onRoundEnd » n’en admet qu’en Rounds, tout autre déclencheur aucune.` });
+    // Une fin de Round se lit deux fois : par le bus et par le collecteur des Tests différés (`collectRoundEndTestSteps`).
+    if (trigger === 'onRoundEnd' && typeof v.on === 'object' && 'near' in v.on) {
+      if (messageDeTermeDeJet(v.on.radiusMeters))
+        ctx.addIssue({ code: 'custom', path: ['on', 'radiusMeters'], message: 'rayon tiré au jet au déclencheur « onRoundEnd » : cet événement se lit deux fois, son rayon se lit sans jet.' });
+      if (v.on.auHasard)
+        ctx.addIssue({ code: 'custom', path: ['on', 'auHasard'], message: 'cible au hasard au déclencheur « onRoundEnd » : cet événement se lit deux fois, sa cible ne se tire pas.' });
+    }
     const arbre: unknown = (v as { flow?: unknown }).flow;
+    if (typeof v.on === 'object' && 'near' in v.on) {
+      const sansValeur = termeDeJet(v.on.radiusMeters, (terme, valeur) => terme === 'tire' || terme === 'surLaCible' || (terme === 'sl' && valeur === 'incantation'));
+      if (sansValeur) ctx.addIssue({ code: 'custom', path: ['on', 'radiusMeters'], message: `le terme \`{${sansValeur}}\` n’a pas de valeur au rayon d’un effet déclenché, qui se résout avant ses cibles, hors du lancer et du Flow.` });
+      // Le dé du ciblage s'ouvre à la porte : il faut un combat, et un émetteur que l'attente ne dépasse pas.
+      const ferme = (DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger)
+        ? `au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun dé ne s’ouvre à la porte.`
+        : isFlowNode(arbre) && flowHasFreeAttack(arbre)
+          ? 'pour une attaque gratuite : `resolveFreeAttacks` enchaîne les frappes de l’événement et s’arrête à la première défense ouverte, sans attendre un dé.'
+          : undefined;
+      if (ferme && termeDeJet(v.on.radiusMeters, (terme) => terme === 'dice')) ctx.addIssue({ code: 'custom', path: ['on', 'radiusMeters'], message: `rayon tiré au jet ${ferme}` });
+      if (ferme && v.on.auHasard) ctx.addIssue({ code: 'custom', path: ['on', 'auHasard'], message: `cible au hasard ${ferme}` });
+    }
     if (!isFlowNode(arbre)) return;
     if (flowHasFreeAttack(arbre) && !(DECLENCHEURS_D_ATTAQUE_GRATUITE as readonly string[]).includes(trigger))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `attaque gratuite au déclencheur « ${trigger} » : « grantFreeAttack » ne se joue qu’à ${DECLENCHEURS_D_ATTAQUE_GRATUITE.map((d) => `« ${d} »`).join(' ou ')}.` });

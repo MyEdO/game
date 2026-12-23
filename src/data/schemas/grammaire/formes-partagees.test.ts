@@ -260,7 +260,7 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     ['mutationTables.json', mutationTables],
     ['obsessions.json', obsessions],
     ['miscast.json', miscast],
-    ['arcane-phenomena.json', arcanePhenomena],
+    ['arcane-phenomena.json', versDisque(arcanePhenomena)],
     ['vents-tourbillonnants.json', ventsTourbillonnants],
     ['tables.json', versDisque(tables)],
     ['drunkenness.json', drunkenness],

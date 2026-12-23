@@ -50,10 +50,12 @@ import {
   type JetPose,
   type CibleMesuree,
   type CeQueTeste,
+  type EchecSansJet,
 } from '../engine/tests';
 import { isDrunk } from '../engine/drunkenness';
 import { hasCondition } from '../engine/conditions';
 import { applyOps, avantageDeCampSansFiche } from '../engine/ops';
+import { issueDeTest } from '../engine/issueDeTest';
 import { peutTenter, refusNePeutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -881,12 +883,12 @@ function sanctionDeTaverneStep(
   }, cat);
 }
 
-/** Les ops `ops` du Test de DR `sl` qu'a passé `acteur` au jeu `gameId`, à l'heure de la partie. */
+/** Les ops `ops` du Test jeté `jet` qu'a passé `acteur` au jeu `gameId`, à l'heure de la partie. */
 function effetsDeLaSanction(
-  get: Get, gameId: string, acteur: Combatant | undefined, ops: SequenceThrowerPenalty['ops'], sl: number,
+  get: Get, gameId: string, acteur: Combatant | undefined, ops: SequenceThrowerPenalty['ops'], jet: JetPose | EchecSansJet,
 ): EntreeDuJournal[] {
   if (!acteur || !ops?.length) return [];
-  return applyOps(acteur, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, now: get().gameTime, sl, source: { kind: 'jeuDeTaverne', id: gameId } });
+  return applyOps(acteur, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, now: get().gameTime, issue: issueDeTest(jet, { requis: 0 }, get().catalogue), source: { kind: 'jeuDeTaverne', id: gameId } });
 }
 
 /** Le Test PROPRE d'une rangée de taverne : le verdict du d100 (`evaluateTest`, LDB 12 l.25-28), jamais
@@ -945,17 +947,17 @@ function torchonRate(get: Get, set: Set, rows: readonly BatchParticipant[]): Ent
 /** CE QUE FAIT le Test de la sanction : réussi, ses `opsSurReussite` au lanceur ; raté, ses `ops` au lanceur et ses
  *  `points` à son camp — retirés de l'ACCUMULATEUR du socle EN COURS DE MANCHE (`setSequenceCumuls`), la clôture les
  *  relit là. Le récit est le compte `sanction`, que l'hôte rédige depuis le jeu. */
-function torchonBoit(get: Get, set: Set, lanceurId: string, camp: CampDeTaverne, label: string, jet: { success: boolean; sl: number }): EntreeDuJournal[] {
+function torchonBoit(get: Get, set: Set, lanceurId: string, camp: CampDeTaverne, label: string, jet: JetPose | EchecSansJet): EntreeDuJournal[] {
   const seq = activeSequence<TavernPayload>(get);
   const regles = seq?.parametres.throwerPenalty;
   if (!seq || !regles) return [];
   const acteur = actorIn(get(), lanceurId);
-  if (jet.success) return effetsDeLaSanction(get, seq.chargeUtile.gameId, acteur, regles.opsSurReussite, jet.sl);
+  if (jet.success) return effetsDeLaSanction(get, seq.chargeUtile.gameId, acteur, regles.opsSurReussite, jet);
   const perte = regles.points ?? 0;
   const lignes: EntreeDuJournal[] = perte
     ? [entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'sanction', jeu: { category: 'tavernGames', id: seq.chargeUtile.gameId }, lanceur: { id: lanceurId, nom: label } })]
     : [];
-  lignes.push(...effetsDeLaSanction(get, seq.chargeUtile.gameId, acteur, regles.ops, jet.sl));
+  lignes.push(...effetsDeLaSanction(get, seq.chargeUtile.gameId, acteur, regles.ops, jet));
   if (perte) setSequenceCumuls(get, set, { ...seq.cumuls, [camp]: (seq.cumuls[camp] ?? 0) - perte });
   return lignes;
 }
@@ -2495,7 +2497,7 @@ function combinedBoit(get: Get, set: Set, seq: SequenceState<TavernPayload>, ste
 
   const acteurDuBanc = actorIn(get(), acteur.id);
   const buveur = acteurDuBanc ?? structuredClone(acteur);
-  const lignes = effetsDeLaSanction(get, game.id, buveur, ops, step.result.sl);
+  const lignes = effetsDeLaSanction(get, game.id, buveur, ops, step.result);
   if (p.ficheAdverseDeLaPartie) setSequenceChargeUtile(get, set, { ...p, ficheAdverseDeLaPartie: buveur });
   else if (!acteurDuBanc) garderLesFichesDesPnj(get, set, [buveur]);
   return lignes;

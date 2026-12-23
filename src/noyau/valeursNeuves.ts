@@ -205,6 +205,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'grantNaturalWeapon': return { op: 'grantNaturalWeapon', label: '', damage: 3 };
     case 'grantFreeAttack': return { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true };
     case 'grantTrait': return { op: 'grantTrait', trait: { id: '' } };
+    case 'indiceMod': return { op: 'indiceMod', trait: { id: '' }, amount: 1, durationRounds: 1 };
     case 'removeTrait': return { op: 'removeTrait', trait: { id: '' } };
     case 'grantPsychTrait': return opPsy.octroi('');
     case 'removePsychTrait': return opPsy.retrait();
@@ -243,6 +244,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'nourrirLesSiens': return { op: 'nourrirLesSiens', autres: 1, milieux: [''], outils: [''] };
     case 'weatherWard': return { op: 'weatherWard' };
     case 'deathWard': return { op: 'deathWard' };
+    case 'conditionWard': return { op: 'conditionWard', etats: [''] };
     case 'damageArmour': return { op: 'damageArmour', material: 'cuir' };
     case 'damageWornGear': return { op: 'damageWornGear' };
     case 'reduceToZero': return { op: 'reduceToZero' };

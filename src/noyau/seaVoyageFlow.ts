@@ -123,7 +123,7 @@ import { COMPETENCE_DU_MODE, estCompetenceDePropulsion, type PropulsionKind } fr
 import { deMonde, formatDice, tirer, type RNG, type Tirage } from '../engine/dice';
 import { chebyshev } from '../engine/grid';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
-import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleBrute, auDRRequis } from '../engine/tests';
+import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleBrute } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
@@ -200,8 +200,10 @@ import {
   reparationDeVoile,
   voileImproviseeDuNavire,
 } from '../engine/shipCritical';
+import { issueDeLEtape } from './combat/triggeredTest';
 import {
   jouerFlowEntier,
+  jouerLaBranche,
   nePeutPasDifferer,
   runFlow,
   indiceDeMembreDuBord,
@@ -3560,13 +3562,11 @@ export const TABLES = {
     },
     'equipage-affaler': affalerConsequence,
     /** Test d'équipage d'un nœud `test` de Flow (`navireOps.ouvrirLeTestDEquipage`) : cascade AUTONOME
-     *  (`purpose:'test'`), dont la branche du verdict se joue ici, sous le libellé et le DR du Flow qui l'a
-     *  ouverte ; la suite du Flow est celle confiée à l'étape. MDG 14 l.13 */
+     *  (`purpose:'test'`), dont la branche du verdict se joue ici ; la suite du Flow est celle confiée à l'étape. MDG 14 l.13 */
     testDEquipage: (get, set, step) => {
       if (!step.result) return;
       moralDuTestDEquipage(get, set, step);
-      const branche = (auDRRequis(step.result, step.requireSL ?? 0) ? step.meta?.onSuccess : step.meta?.onFail) ?? EMPTY_FLOW;
-      jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl));
+      jouerLaBranche(get, set, step.meta, issueDeLEtape(step, step.result, get().catalogue));
       return { applique: [] };
     },
     /** Orientation quotidienne (« un Test par jour de voyage », ch.13 l.311) → Repères / Changement de cap. */

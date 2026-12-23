@@ -56,6 +56,7 @@ import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './fait
 import { drLu, valeurNonLiee, type DrsDuCtx } from './formule';
 import { trouveDans } from './milieux';
 import type { Formula, GameOp } from './ops';
+import type { IssueDeTest } from './issueDeTest';
 import type { CibleEnVue } from './psychology';
 import type { GroupeEnRoute, SaisonDeMeteo } from './travelStages';
 import { refCouvre, type Id } from '../data/schemas/grammaire/ref';
@@ -219,6 +220,8 @@ export interface ActorView {
   visiblePassive?: boolean;
   /** L'acteur est-il un NAVIRE (`estNavire`) ? Lu par la Condition `navire`. */
   navire?: boolean;
+  /** L'acteur est-il un héros (`estUnHeros`) ? Lu par la Condition `personnageJoueur`. */
+  personnageJoueur?: boolean;
   /** L'acteur ignore-t-il la Psychologie (`isPsychImmune`) ? Lu par la Condition `immunitePsychologique`. CRB 115 l.136 */
   immunitePsychologique?: boolean;
   /** L'acteur est-il hors de son terrain d'élection (`Combatant.offTerrain`) ? Lu par la Condition `horsDeSonTerrain`. */
@@ -289,13 +292,12 @@ export interface ConditionCtx {
   /** L'interlocuteur du Test, que ses champs `vsGroups` et `vsStatus` décrivent ; lu par les Conditions `interlocuteur` et
    *  `ecartAvecLInterlocuteur`, celle-ci depuis la cible, le testeur. LDB 08 l.57-83 */
   interlocuteur?: { groups: readonly string[]; statut?: Status };
-  /** Marge / DR du contexte (jet d'incantation, opposition de manœuvre) — lu par `slThreshold`. */
-  sl?: number;
+  /** L'issue du Test dont ce Flow est la branche, ou la marge du contexte (jet d'incantation, opposition de manœuvre) : son
+   *  DR est lu par `slThreshold`, sa Maladresse par la Condition `maladresse`. LDB 12 l.127 */
+  issue?: IssueDeTest;
   /** DR du lancer que lit un `slThreshold` par son `de`. LRCC 23 l.235 ; LDB 47 l.17 */
   drDIncantation?: DrsDuCtx['drDIncantation'];
   drDOption?: DrsDuCtx['drDOption'];
-  /** Le Test dont ce Flow est la branche est une Maladresse (`isFumble`) — lu par la Condition `maladresse`. LDB 12 l.127 */
-  maladresse?: true;
   /** Localisation de la touche courante (dé inversé) — lue par la Condition `location`. */
   location?: HitLocation;
   /** Blessures infligées par l'attaque courante — lue par la Condition `woundsDealt`. */
@@ -574,7 +576,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const seuil = valeurComparee(cond.value, ctx);
       return seuil != null && applyCompareOp(drLu(ctx, cond.de) ?? 0, cond.op, seuil);
     }
-    case 'maladresse': return ctx.maladresse === true;
+    case 'maladresse': return ctx.issue?.maladresse === true;
     case 'location': return ctx.location != null && ctx.location === cond.is;
     case 'attackKind': return ctx.attackKind != null && ctx.attackKind === cond.is;
     case 'armeAdverse': return cond.is === 'corps' ? ctx.contactDuCorps === true : ctx.matiereAdverse === cond.is;
@@ -630,6 +632,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'casterChaosDomain': return ctx.caster?.chaosDomain === cond.is;
     case 'visiblePassive': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.visiblePassive === true;
     case 'navire': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.navire === true;
+    case 'personnageJoueur': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.personnageJoueur === true;
     case 'immunitePsychologique': return (cond.who === 'caster' ? ctx.caster : ctx.target)?.immunitePsychologique === true;
     case 'skill':
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
@@ -666,6 +669,17 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'any': return cond.of.some((c) => evalCondition(c, ctx, cat));
     case 'not': return !evalCondition(cond.of, ctx, cat);
   }
+}
+
+/** La table de `tables` qui se joue à la place de `tableId`, `undefined` si aucune : la remplaçante dont la Condition est
+ *  vraie sous `ctx` (`remplace`), puis celle qui la remplace, jusqu'à épuisement, chacune une fois. Les tables `levees` ne remplacent rien.
+ *  Lustria 87 l.7 ; Lustria 86 l.5 ; VDM 02 l.218, l.243 */
+export function tableQuiRemplace(
+  tables: readonly { readonly id: string; readonly remplace?: { readonly tables: readonly string[]; readonly quand: Condition } }[],
+  tableId: string, ctx: ConditionCtx, cat: Catalogue, levees: readonly string[] = [],
+): string | undefined {
+  const remplacante = tables.find(({ id, remplace }) => !levees.includes(id) && remplace?.tables.includes(tableId) && evalCondition(remplace.quand, ctx, cat));
+  return remplacante && (tableQuiRemplace(tables, remplacante.id, ctx, cat, [...levees, remplacante.id]) ?? remplacante.id);
 }
 
 /** La raison de la fermeture de l'accès `acces` sous `ctx`, ou `null` : il est ouvert. Source unique du verdict d'un

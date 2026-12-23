@@ -376,9 +376,9 @@ describe('#6586 — Contre-sort en étapes : DR de Dissipation', () => {
     incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('ilyanwe', 'heros', 60, 20, undefined, talents), lanceur('berta', 'heros', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
     contrer(['ilyanwe']);
     declarer('solo');
-    const bonus = castTestDRModsSurReussite(combattant('ilyanwe'), 'dissipation', {}, g().catalogue);
+    const bonus = castTestDRModsSurReussite(combattant('ilyanwe'), 'dissipation', { env: {} }, g().catalogue);
     expect(bonus, 'prémisse : le Talent lié donne un DR sur réussite').toBeGreaterThan(0);
-    expect(castTestDRModsInconditionnels(combattant('ilyanwe'), 'dissipation', {}, g().catalogue), 'prémisse : rien sur un échec').toBe(0);
+    expect(castTestDRModsInconditionnels(combattant('ilyanwe'), 'dissipation', { env: {} }, g().catalogue), 'prémisse : rien sur un échec').toBe(0);
     expect(courante().participants![0].bonusSlOnSuccess).toBe(bonus);
   });
 });

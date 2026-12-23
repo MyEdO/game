@@ -9061,7 +9061,41 @@
       "book": "empire-en-ruine",
       "page": 191,
       "note": "EER 103 l.143"
-    }
+    },
+    "grantsManeuvers": [
+      {
+        "id": "ouvrir-le-portail"
+      }
+    ]
+  },
+  {
+    "id": "declencheur-de-frenesie",
+    "type": "traits",
+    "label": "Déclencheur de Frénésie",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "024",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "declencheur-de-frenesie-mutation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "74640455761ccd30"
+        }
+      ]
+    },
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 20,
+      "note": "EERC 024 l.21"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "toucher-de-frenesie"
+      }
+    ]
   },
   {
     "id": "sinistre",

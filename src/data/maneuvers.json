@@ -1403,5 +1403,116 @@
     "rendu": {
       "id": "pietinement"
     }
+  },
+  {
+    "id": "toucher-de-frenesie",
+    "type": "maneuvers",
+    "label": "Toucher de Frénésie",
+    "kind": "etreinte",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "stat": "capacite-de-combat",
+    "defense": "auto",
+    "ciblage": "melee",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "characteristic": "force-mentale",
+            "difficulty": "difficile"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "beginPsych",
+                  "type": {
+                    "id": "frenesie"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 20,
+      "note": "EERC 024 l.21"
+    },
+    "maison": "Valeur maison : le livre ne dit pas comment on « touche quelqu’un » qui s’y refuse ; en combat, le toucher est un Test opposé de Corps à corps sans Dégâts, comme celui d’un Sort de contact (LDB 46 l.105).",
+    "stake": "Test opposé — vous l’emportez : le toucher est évité. L’attaquant l’emporte : aucun Dégât, mais un Test de Force Mentale Difficile (–20) ; raté, vous entrez en Frénésie.",
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "fureur"
+    }
+  },
+  {
+    "id": "ouvrir-le-portail",
+    "type": "maneuvers",
+    "label": "Ouvrir le portail",
+    "kind": "hurlement",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "characteristic": "force-mentale",
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "summon",
+                  "creature": {
+                    "id": "horreur-rose"
+                  },
+                  "count": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "allyOfCaster": true
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 191,
+      "note": "EER 103 l.143"
+    },
+    "maison": "Valeur maison : le « démon mineur approprié à son dieu » que le livre ne nomme pas est une Horreur rose, démon de Tzeentch.",
+    "stake": "Test de Force Mentale Intermédiaire (+0) — réussi : 1d10 Horreurs roses entrent dans le combat à ses côtés. Raté : aucun démon ne vient, l’Action est prise.",
+    "stakeForm": "descripteur",
+    "rendu": null
   }
 ]

@@ -55,6 +55,11 @@ export function chaosDomainOf(c: Combatant, cat: Catalogue = catalogueDuProcessu
   return undefined;
 }
 
+/** Le sort relève-t-il de la Magie du Chaos : par sa famille, ou par son lanceur (`chaosDomainOf`). EDOC 13 l.264-266 */
+export function estMagieDuChaos(spell: { family?: CastingKind }, caster: Combatant | undefined, cat: Catalogue): boolean {
+  return spell.family === 'chaos' || (caster !== undefined && chaosDomainOf(caster, cat) !== undefined);
+}
+
 /** LDB 14 l.78. LDB 10 l.50 */
 export function offHandPenalty(c: Combatant, base: number, cat: Catalogue = catalogueDuProcessus()): number {
   let pen = base;

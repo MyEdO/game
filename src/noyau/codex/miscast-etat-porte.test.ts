@@ -8,7 +8,7 @@ import { CODEX, type CodexRow } from './registry';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { conditionLabel } from '../../data';
 
-poserLeDataset('colereDesDieux', () => [{
+poserLeDataset('imparfaites', (livre) => livre.map((t) => t.id !== 'miscast-colere' ? t : { ...t, entries: [{
   id: 'colere-de-fixture', min: 1, max: 100, label: 'Colère de fixture',
   test: {
     test: { skill: { id: 'resistance' }, difficulty: 'difficile' }, onFail: [],
@@ -19,10 +19,10 @@ poserLeDataset('colereDesDieux', () => [{
   id: 'perte-de-fixture', min: 1, max: 100, label: 'Perte de fixture',
   ops: [{ op: 'wounds', amount: 2, ignoreTB: true, jusquAZero: true }, { op: 'wounds', amount: 3, critiqueAZero: true }],
   source: { book: 'livre-de-base', page: 1 },
-}]);
+}] }));
 
 function rangee(id = 'colere-de-fixture'): CodexRow[] {
-  const item = CODEX.find((c) => c.key === 'colereDesDieux')!.items.find((i) => i.id === id)!;
+  const item = CODEX.find((c) => c.key === 'imparfaiteRows')!.items.find((i) => i.id === id)!;
   return (item.sections ?? []).flatMap((s) => s.rows);
 }
 

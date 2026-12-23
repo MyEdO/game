@@ -213,7 +213,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     w.items = [...(w.items ?? []), GRIMOIRE];
     const lu = effectiveSpellOf({ spellId: rituel.id, grimoire: true }, cat)!;
     expect(castingNumberOf(lu, {}, [], w, cat)).toBe(100);
-    expect(niSansFocalisation(rituel, w, cat)).toBe(100);
+    expect(niSansFocalisation(rituel, w, {}, cat)).toBe(100);
   });
 
   it('incanterLeSort refuse un Sort d’Arcane non mémorisé sans grimoire porté (LDB 46 l.20)', () => {

@@ -55337,6 +55337,7 @@
     },
     "followsCharacterRules": true,
     "grantGroups": [
+      "cultiste",
       "humain"
     ],
     "milieux": [
@@ -55542,6 +55543,7 @@
     },
     "followsCharacterRules": true,
     "grantGroups": [
+      "cultiste",
       "humain"
     ],
     "milieux": [
@@ -55771,6 +55773,7 @@
     },
     "followsCharacterRules": true,
     "grantGroups": [
+      "cultiste",
       "humain"
     ],
     "milieux": [
@@ -103243,6 +103246,10 @@
       },
       {
         "id": "furtif"
+      },
+      {
+        "id": "immunite",
+        "arg": "froid"
       },
       {
         "id": "immunite-psychologique"

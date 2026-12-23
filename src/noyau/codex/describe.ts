@@ -73,7 +73,7 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
  *  que l'effet fait, avec la forme TECHNIQUE d'atelier (`flowSummary`) repliée dans « Détail technique ». */
 const effectRows = (effects: TriggeredEffect[] | undefined, etats: readonly EtatDeclare[], cat: Catalogue): CodexRow[] =>
   (effects ?? []).flatMap((e) => {
-    const head = enteteDEffetDeclenche(e);
+    const head = enteteDEffetDeclenche(e, cat);
     const human = humanizeFlowSentence(e.flow, etats, cat);
     const tech = flowSummary(e.flow, etats, cat);
     const rows: CodexRow[] = [

@@ -36,7 +36,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { RNG } from '../engine/dice';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
-import { evalCondition, lierLesTirages, poserEnjeu, reecrireFlow, walkFlow, type Condition, type Flow } from '../engine/flowCore';
+import { evalCondition, lierLesTirages, poserEnjeu, reecrireFlow, tableQuiRemplace, walkFlow, type Condition, type Flow } from '../engine/flowCore';
 import { DIFFICULTY_LADDER, reverseRoll } from '../engine/tests';
 import type { Flow as FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { activityStakeRef } from '../data';
@@ -412,21 +412,12 @@ export function rangeeEnGeole(ev: EvenementSubi): EvenementSubi {
   return { ...rangee, ops: [...ops.filter((o) => o.op === 'modificateurDActivite'), ...enGeole?.ops ?? []], ...(enGeole?.consequence ? { consequence: enGeole.consequence } : {}) };
 }
 
-/** La table du catalogue de `s` qui remplace la table d'intermède `tableId` (`remplace`), sa Condition vraie au lieu du
- *  groupe ; `undefined` sans remplacement actif. Lustria 87 l.7 ; Lustria 86 l.5 */
-export function tableQuiRemplace(s: EtatDesConditions, tableId: string): string | undefined {
-  const cat = catalogueDu(s);
-  const remplacantes = collectionDuCatalogue('effectTables', cat).filter((table) => table.remplace?.tables.some((id) => id === tableId));
-  if (!remplacantes.length) return undefined;
-  const ctx = conditionCtxDe(s);
-  return remplacantes.find((table) => evalCondition(table.remplace!.quand, ctx, cat))?.id;
-}
-
 /** L'id de la table d'événements tirée pour `h` dans l'état `s` : celle de son modèle (`ModeleDeProgression.intermede`),
  *  ou la table qui la remplace (`tableQuiRemplace`). LDB 22 l.5 ; CRB 047 l.5 ; Lustria 87 l.7 */
 export function tableDuHeros(h: Pick<Combatant, 'progression'>, s: EtatDesConditions): string {
   const tableId = modeleDe(h).intermede.tableDuPersonnage;
-  return tableQuiRemplace(s, tableId) ?? tableId;
+  const cat = catalogueDu(s);
+  return tableQuiRemplace(collectionDuCatalogue('effectTables', cat), tableId, conditionCtxDe(s), cat) ?? tableId;
 }
 
 /** L'accueil que réserve à d'autres Groupes que ceux de `h` (`groupesDe`) la faction qui tient le lieu du groupe

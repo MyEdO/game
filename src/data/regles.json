@@ -5107,6 +5107,56 @@
     ]
   },
   {
+    "id": "repousser-les-vents",
+    "type": "regles",
+    "label": "Repousser les Vents",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "repousser-les-vents",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "2b9f4d461cf696c7"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 237,
+      "note": "LDB 46 l.150-152"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "armour-repels-the-winds",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "be65dfc59b1c4b3e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 237,
+          "note": "CRB 070 l.143-145"
+        }
+      }
+    ]
+  },
+  {
     "id": "precieuses-entrailles",
     "type": "regles",
     "label": "Précieuses entrailles — quelles pièces ?",

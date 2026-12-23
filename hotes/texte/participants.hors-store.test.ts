@@ -36,7 +36,7 @@ describe('participants d’un Test de groupe à l’hôte texte', () => {
       'activities.json': [{ id: CHASSE, type: 'activities', label: 'Chasse de fixture', icon: 'action/tirer', contexts: ['voyage'], resolver: 'forage', fourrage: 'chasse', tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }], source: { book: 'livre-de-base', page: 1 } }],
     } as never), etat: { party: [heros('h1', 30)] } });
     banc.actions.ajouterLaPossession(beteDressee('h1', 'Rex'));
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'survie-en-exterieur' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW), undefined, undefined,
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'survie-en-exterieur' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW), undefined,
       { heroId: 'h1', activiteDuTest: { id: CHASSE, milieux: [] } });
     expect(rendreLaVue(projeter(banc.getState(), 0, 0)).join(' ')).toMatch(/ \(Rex\) : \+10/);
   });

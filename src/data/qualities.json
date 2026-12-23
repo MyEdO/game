@@ -3342,6 +3342,16 @@
     "label": "Rune de Tuegobelin",
     "polarite": "atout",
     "subType": "arme",
+    "contre": {
+      "onlyGroups": [
+        "peau-verte"
+      ],
+      "qualites": [
+        {
+          "id": "percutante"
+        }
+      ]
+    },
     "descRef": {
       "book": "empire-en-ruine",
       "ch": "010",

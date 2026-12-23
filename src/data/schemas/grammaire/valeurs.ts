@@ -1683,17 +1683,17 @@ const refRegleOptionnelle = idDe('regleOptionnelle');
 /** Termes de jet de la grammaire (`TermeDeJet`, `src/engine/ops.ts`) : leur valeur ne se connaît qu'AU jet. */
 export const TERMES_DE_JET = ['dice', 'rolled', 'sl', 'tire', 'surLaCible'] as const;
 
-/** Premier terme de jet rencontré dans une formule (imbrications `sum[]`, `times.of`, `times.factor`,
- *  `minimum.of`, `parTranche.of`), ou `null`. PURE. */
-const termeDeJet = (f: unknown): string | null => {
+/** Premier terme de jet que retient `vise` (tous, par défaut) dans une formule (imbrications `sum[]`, `times.of`,
+ *  `times.factor`, `minimum.of`, `parTranche.of`), ou `null`. PURE. */
+export const termeDeJet = (f: unknown, vise: (terme: (typeof TERMES_DE_JET)[number], valeur: unknown) => boolean = () => true): string | null => {
   if (f == null || typeof f !== 'object') return null;
   const o = f as Record<string, unknown>;
-  const direct = TERMES_DE_JET.find((t) => t in o);
+  const direct = TERMES_DE_JET.find((t) => t in o && vise(t, o[t]));
   if (direct) return direct;
-  if (Array.isArray(o.sum)) for (const terme of o.sum) { const trouve = termeDeJet(terme); if (trouve) return trouve; }
+  if (Array.isArray(o.sum)) for (const terme of o.sum) { const trouve = termeDeJet(terme, vise); if (trouve) return trouve; }
   const times = o.times as { of?: unknown; factor?: unknown } | undefined;
-  if (times && typeof times === 'object') return termeDeJet(times.of) ?? termeDeJet(times.factor);
-  return 'minimum' in o || 'parTranche' in o ? termeDeJet(o.of) : null;
+  if (times && typeof times === 'object') return termeDeJet(times.of, vise) ?? termeDeJet(times.factor, vise);
+  return 'minimum' in o || 'parTranche' in o ? termeDeJet(o.of, vise) : null;
 };
 
 /** Le refus d'une quantité lue avant tout jet qui porte un terme de jet, ou `undefined` si `f` n'en

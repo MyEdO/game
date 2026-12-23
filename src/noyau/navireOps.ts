@@ -70,8 +70,17 @@ import {
   setVesselHull,
   voyageShip,
 } from './seaVoyageFlow';
-import { applyLeafOps, comptePorteursDeSuite, confierLaSuite, indiceDeMembreDuBord, MAIN_RENDUE, scheduleDelayedOps } from './combatEffects';
+import {
+  applyLeafOps,
+  comptePorteursDeSuite,
+  confierLaSuite,
+  indiceDeMembreDuBord,
+  MAIN_RENDUE,
+  scheduleDelayedOps,
+  metaDeBranche,
+} from './combatEffects';
 import { startCascade } from './cascade';
+import type { PorteurDuFlow } from './pendings';
 import { condCtx, porteursDeLaCotisation } from './bourseFlow';
 import { autrePortAuHasard } from './portFlow';
 import type { Get, Set } from './flowTypes';
@@ -377,7 +386,7 @@ export function ajouterDeLEau(get: Get, set: Set, n: number, source: SourceDuFai
  * puis `after`. Son enjeu est celui que le Test nomme (`flowTestSchema`). `false` : aucun marin
  * apte à bord, l'appelant joue l'échec. MDG 14 l.39 ; MDG 15 l.144-145
  */
-export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { kind: 'test' }>, label: string, sl?: number): boolean {
+export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { kind: 'test' }>, label: string, porteur?: PorteurDuFlow): boolean {
   const { crewTestType, stake } = node.test;
   const type = garanti(crewTestType, label, 'type de Test d’équipage');
   const { difficulty } = resoudreFlowTest(node.test, { cc: condCtx(get) });
@@ -387,7 +396,7 @@ export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { 
   const reparation = entreeDe('crewTestTypes', type, get().catalogue)?.steering ? reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, st.id) : undefined;
   startCascade(get, set, {
     title: label, icon: 'voyage/ancre', purpose: 'test',
-    steps: [{ ...st, ...(node.test.requireSL ? { requireSL: node.test.requireSL } : {}), meta: { ...st.meta, differeLaSuite: true, onSuccess: node.reussite, onFail: node.echec, flowLabel: label, ...(sl !== undefined ? { flowSl: sl } : {}) } }, ...(reparation ? [reparation] : [])],
+    steps: [{ ...st, ...(node.test.requireSL ? { requireSL: node.test.requireSL } : {}), meta: { ...st.meta, ...metaDeBranche(node, label, porteur) } }, ...(reparation ? [reparation] : [])],
   });
   return true;
 }
@@ -419,7 +428,7 @@ export function appliquerAuNavire(get: Get, set: Set, e: EffectOp, base: OpsCtx)
     const avant = comptePorteursDeSuite(get());
     lignes.push(...appliquerOpDuNavire(get, set, coque, o, ctx));
     if (comptePorteursDeSuite(get()) > avant && file.length) {
-      confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects([{ ...e, ops: file.splice(0) }]), label: nomDeSource(ctx), ...(ctx.sl === undefined ? {} : { sl: ctx.sl }) }]);
+      confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects([{ ...e, ops: file.splice(0) }]), label: nomDeSource(ctx), ...(ctx.issue === undefined ? {} : { issue: ctx.issue }) }]);
     }
   }
   viderLesPures();

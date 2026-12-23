@@ -21110,7 +21110,38 @@
       "page": 106
     },
     "desc": "Onguent dérivé de la bave de gueule d'effroi, utilisé par les nains pour manipuler des matériaux brûlants. Un flacon confère 4 PA contre les Dégâts de feu de toutes sortes (y compris magiques) et immunise contre l'État En flammes, mais inflige -20 à l'Agilité et l'Initiative. Agit une heure (ou éliminé avant en frottant avec de l'alcool).",
-    "qualities": []
+    "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "conditionWard",
+            "etats": [
+              "en-flammes"
+            ]
+          },
+          {
+            "op": "charMod",
+            "characteristic": "agilite",
+            "mod": -20
+          },
+          {
+            "op": "charMod",
+            "characteristic": "initiative",
+            "mod": -20
+          },
+          {
+            "op": "narrative",
+            "text": "Un flacon confère 4 PA contre les Dégâts de feu de toutes sortes (y compris magiques)"
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    }
   },
   {
     "id": "camouflarbre",
@@ -21549,7 +21580,31 @@
       "page": 110
     },
     "desc": "Potion préparée à partir des organes (rein ou foie) d'un grand cerf. Bue AVANT toute exposition à un poison, elle immunise pendant une heure contre tous les États Empoisonné et tout autre effet d'un poison naturel ou surnaturel. Inutile contre un poison déjà ingéré. Sa préparation est punie de mort par les elfes sylvains.",
-    "qualities": []
+    "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "conditionWard",
+            "etats": [
+              "empoisonne"
+            ]
+          },
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "immunite",
+              "arg": "poison"
+            }
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    }
   },
   {
     "id": "razorflamme",
@@ -24620,8 +24675,10 @@
             "bonus": 1
           },
           {
-            "op": "narrative",
-            "text": "et ne peut subir d’État *Exténué*"
+            "op": "conditionWard",
+            "etats": [
+              "extenue"
+            ]
           },
           {
             "op": "atExpiry",
@@ -31299,6 +31356,17 @@
         "id": "magique"
       }
     ],
+    "contre": {
+      "onlyGroups": [
+        "chaos",
+        "homme-bete",
+        "khorne",
+        "nurgle",
+        "slaanesh",
+        "tzeentch"
+      ],
+      "damageBonus": 1
+    },
     "descRef": {
       "book": "empire-en-ruine",
       "ch": "093",
@@ -31326,7 +31394,8 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "maison": "Les « suivants du Chaos » : démons, cultistes, mutants, hommes-bêtes et fidèles d’un dieu du Chaos. Lecture révisable."
   },
   {
     "id": "taille-rats",
@@ -31358,6 +31427,16 @@
         "id": "magique"
       }
     ],
+    "contre": {
+      "onlyGroups": [
+        "skaven"
+      ],
+      "qualites": [
+        {
+          "id": "percutante"
+        }
+      ]
+    },
     "descRef": {
       "book": "empire-en-ruine",
       "ch": "010",
@@ -32428,6 +32507,14 @@
         }
       ]
     },
+    "passive": [
+      {
+        "op": "conditionWard",
+        "etats": [
+          "en-flammes"
+        ]
+      }
+    ],
     "price": null,
     "source": {
       "book": "empire-en-ruine-compagnon",

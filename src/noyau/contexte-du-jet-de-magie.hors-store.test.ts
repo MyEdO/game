@@ -86,7 +86,7 @@ function apercuEtJet(w: Combatant, sort: { id: string }, p: Partial<PendingCast>
   const h = g().battle!.combatants.find((c) => c.id === 'h')!;
   const pc: PendingCast = { casterId: w.id, targetId: h.id, spellId: sort.id, missile: false, result: null, ...p };
   const spell = garanti(entreeDe('spells', sort.id, g().catalogue), sort.id, 'sort de fixture');
-  const apercu = (jete: boolean) => previewCast(g(), pc, w, h, spell, jete, g().catalogue);
+  const apercu = (jete: boolean) => previewCast(g(), pc, w, h, spell, jete ? { success: true } : null, g().catalogue);
   const avant = apercu(false), apres = apercu(true);
   banc.setState({ pendingCast: pc });
   g().jetLancer('incantation');
@@ -192,7 +192,7 @@ describe('la Focalisation lit le Domaine et le lieu, comme l’Incantation (LDB 
 
   it('l’IA estime ses Rounds au même contexte, les Vents tus exceptés', () => {
     const { w, sort } = auFeu({ revealed: false });
-    const rounds = (extraMod: number) => roundsDeFocalisationAttendus(w, sort, { extraMod }, g().catalogue)!;
+    const rounds = (extraMod: number) => roundsDeFocalisationAttendus(w, sort, { extraMod, env: {} }, g().catalogue)!;
     expect(rounds(15), 'prémisse : le Domaine et le lieu changent l’estimation').not.toBe(rounds(0));
     expect(rounds(15), 'prémisse : les Vents tus la changeraient').not.toBe(rounds(15 + VENTS));
     expect(buildAiInput(w, g).spells.find((x) => x.id === GRAND.id)!.focusState).toMatchObject({ rounds: rounds(15) });
@@ -204,7 +204,7 @@ describe('l’estimation est la fréquence des cent dés du jet (#6820)', () => 
   /** Fréquence des Sorts partis sur les cent dés du jet réel. */
   const frequence = (w: Combatant, extraMod: number, sea = {}) => {
     let partis = 0;
-    for (let r = 1; r <= 100; r++) if (resolveCasting(w, spellDe(SORT_A.id), deFixe(r), undefined, extraMod, sea as never, undefined, undefined, undefined, g().catalogue).cast) partis++;
+    for (let r = 1; r <= 100; r++) if (resolveCasting(w, spellDe(SORT_A.id), deFixe(r), undefined, extraMod, sea as never, undefined, {}, undefined, g().catalogue).cast) partis++;
     return partis / 100;
   };
   const TEMPETE = { atSea: true, wind: 'violente-tempete' };
@@ -214,7 +214,7 @@ describe('l’estimation est la fréquence des cent dés du jet (#6820)', () => 
     const vues = new Set<number>();
     for (const extraMod of [0, WARD]) for (const sea of [undefined, TEMPETE]) {
       const f = frequence(w, extraMod, sea);
-      expect(castLandProbability(w, spellDe(SORT_A.id), { extraMod, sea }, g().catalogue)).toBe(f);
+      expect(castLandProbability(w, spellDe(SORT_A.id), { extraMod, sea, env: {} }, g().catalogue)).toBe(f);
       vues.add(f);
     }
     expect(vues.size, 'chaque contexte change l’estimation').toBe(4);
@@ -245,7 +245,7 @@ describe('l’estimation est la fréquence des cent dés du jet (#6820)', () => 
 
   /** Moyenne des Rounds du pas joué, depuis la réserve de `w` : la chance que chaque Round en demande un autre, sommée. */
   function moyenneJouee(w: Combatant, sort: ReturnType<typeof spellDe>, atSea: boolean, cat: Catalogue): number {
-    const ni = niSansFocalisation(sort, w, cat);
+    const ni = niSansFocalisation(sort, w, {}, cat);
     const jets = Array.from({ length: 100 }, (_, i) => resolveFocus(w, sort, deFixe(i + 1), undefined, atSea, 0, {}, {}, cat));
     const pas = new Map<number, number[]>();
     const depuis = (dr: number) => {
@@ -280,7 +280,7 @@ describe('l’estimation est la fréquence des cent dés du jet (#6820)', () => 
       const sort = spellDe(GRAND.id);
       const vues = [0, 9].flatMap((dr) => [false, true].map((atSea) => {
         const w = lanceur(dr ? { focus: { spell: sort.id, dr } } : {});
-        const attendus = roundsDeFocalisationAttendus(w, sort, { sea: { atSea } }, cat)!;
+        const attendus = roundsDeFocalisationAttendus(w, sort, { sea: { atSea }, env: {} }, cat)!;
         expect(attendus, `réserve ${dr}, en mer ${atSea}`).toBeCloseTo(moyenneJouee(w, sort, atSea, cat), 1);
         return attendus;
       }));
@@ -291,7 +291,7 @@ describe('l’estimation est la fréquence des cent dés du jet (#6820)', () => 
   it('un NI que les cent dés n’atteignent jamais : aucune Focalisation offerte à l’IA', () => {
     const w = lanceur({ characteristics: { 'force-mentale': 1 }, skills: [{ id: 'focalisation', spec: DOMAINE_A.id, characteristic: 'force-mentale', advances: 1 }] as never, spells: [GRAND.id] });
     auCombat(w);
-    expect(roundsDeFocalisationAttendus(w, spellDe(GRAND.id), {}, g().catalogue)).toBeNull();
+    expect(roundsDeFocalisationAttendus(w, spellDe(GRAND.id), { env: {} }, g().catalogue)).toBeNull();
     expect(buildAiInput(w, g).spells.find((s) => s.id === GRAND.id)!.focusState).toBe('none');
   });
 });
@@ -307,7 +307,7 @@ for (const [edition, fond] of [['4e', undefined], ['5e', catalogueDuJeu5e]] as c
 
     it('l’Incantation est refusée avant le dé, dont un 03 lancerait le Sort', () => {
       const facile = { ...sortDe(SORT_A.id), cn: 0 };
-      expect(resolveCasting(muet(), facile, deFixe(3), undefined, 0, undefined, undefined, undefined, undefined, g().catalogue).cast, 'prémisse : le 03 réussit').toBe(true);
+      expect(resolveCasting(muet(), facile, deFixe(3), undefined, 0, undefined, undefined, {}, undefined, g().catalogue).cast, 'prémisse : le 03 réussit').toBe(true);
       const { w, h } = auCombat(muet());
       expect(refusDuLancer(g(), w, h, sortDe(SORT_A.id))).toMatchObject({ motif: 'incantationBloquee', par: 'Langue amputée' });
       castSpell(g, banc.setState, w, h, SORT_A.id);

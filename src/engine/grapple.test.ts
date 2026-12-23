@@ -9,6 +9,7 @@ import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/cata
 import { verser, type Combatant, type ModLine, type ModificateursDuTest } from './types';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { issueDeMarge } from './issueDeTest';
 
 // Empoignade (Issue #42.1, LDB 14 l.159/161/169).
 //  l.159 : « Si vous remportez le Test opposé, vous ET votre adversaire êtes Empoignés, et votre
@@ -139,11 +140,11 @@ describe('grappleTierMod — bonus de tiers, rangée du catalogue reçu selon l�
 });
 
 describe('Empoignade — option Dégâts en DONNÉE (`win.degats` déclaré) : BF + DR, tous les PA IGNORÉS (LDB 14 l.161)', () => {
-  it('Dégâts = BF + DR (ctx.sl), le Bonus d’Endurance est déduit, les PA sont ignorés', () => {
+  it('Dégâts = BF + DR (ctx.issue), le Bonus d’Endurance est déduit, les PA sont ignorés', () => {
     const actor = C('actor', { characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 50, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as Combatant['characteristics'] });
     const target = C('target', { characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as Combatant['characteristics'] });
     const before = target.wounds.current;
-    applyOps(target, EMPOIGNADE.win.degats, { auteurId: actor.id, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat, caster: actor, sl: 3 }); // BF(5) + DR(3) = 8, − BE(3) = 5
+    applyOps(target, EMPOIGNADE.win.degats, { auteurId: actor.id, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat, caster: actor, issue: issueDeMarge(3) }); // BF(5) + DR(3) = 8, − BE(3) = 5
     expect(before - target.wounds.current).toBe(5);
   });
   it('une cible BLINDÉE subit AUTANT qu’une cible nue (PA ignorés)', () => {
@@ -153,8 +154,8 @@ describe('Empoignade — option Dégâts en DONNÉE (`win.degats` déclaré) : B
       characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as Combatant['characteristics'],
       armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 },
     });
-    const dn = naked.wounds.current; applyOps(naked, EMPOIGNADE.win.degats, { auteurId: actor.id, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat, caster: actor, sl: 3 });
-    const da = armoured.wounds.current; applyOps(armoured, EMPOIGNADE.win.degats, { auteurId: actor.id, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat, caster: actor, sl: 3 });
+    const dn = naked.wounds.current; applyOps(naked, EMPOIGNADE.win.degats, { auteurId: actor.id, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat, caster: actor, issue: issueDeMarge(3) });
+    const da = armoured.wounds.current; applyOps(armoured, EMPOIGNADE.win.degats, { auteurId: actor.id, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat, caster: actor, issue: issueDeMarge(3) });
     expect(dn - naked.wounds.current).toBe(da - armoured.wounds.current); // PA ignorés → même perte
     expect(da - armoured.wounds.current).toBe(5);
   });

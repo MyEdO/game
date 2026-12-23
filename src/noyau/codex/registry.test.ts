@@ -713,6 +713,20 @@ describe('Codex registry — Effets de Saturation par Vent (libellé de Domaine 
   });
 });
 
+describe('Codex registry — magie du lieu (VDM 14 ; EER 084 l.269)', () => {
+  it('« Empreint d’Aqshy » dit que son bonus ne compte que si le Test réussit ; une ligne de force ne le dit pas', () => {
+    const lignes = (id: string) => codexLookupById('arcanePhenomena', id)!.sections!.flatMap((s) => s.rows).flatMap((r) => (r.t === 'kv' ? [r.v] : []));
+    expect(lignes('empreint-d-aqshy')).toEqual([expect.stringMatching(/\+1 DR.*si le Test réussit$/)]);
+    expect(lignes('ligne-de-force-naturelle').join()).not.toContain('si le Test réussit');
+  });
+
+  it('un palier et un phénomène sous règle optionnelle renvoient à elle ; un phénomène libre n’en dit rien', () => {
+    const regle = (id: string) => codexLookupById('arcanePhenomena', id)!.meta?.find((f) => f.label === 'Règle requise')?.kref;
+    for (const id of ['basse', 'ligne-de-force-naturelle']) expect(regle(id), id).toMatchObject({ category: 'reglesOptionnelles', id: 'magie-vdm-environnementale' });
+    expect(regle('empreint-d-aqshy')).toBeUndefined();
+  });
+});
+
 describe('Codex — rangées de référence par id (#1897)', () => {
   /** Ids des rangées 'ref' d'une section titrée de la fiche. */
   const refIdsOf = (item: CodexItem | undefined, title: string): string[] =>

@@ -20,7 +20,6 @@ import type { Equipe } from './relations';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
 import {
-  DIFFICULTY_LADDER,
   easeDifficulty,
   estJete,
   clampTarget,
@@ -29,7 +28,10 @@ import {
   ECHEC_SANS_JET,
   type CibleMesuree,
   type EchecSansJet,
+  type JetPose,
+  DIFFICULTY_LADDER,
 } from './tests';
+import { issueDeTest, type IssueDeTest } from './issueDeTest';
 import { getTestPolicy } from './testPolicy';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -171,20 +173,20 @@ export type BattleCond =
 /** Bandes d'issue applicables à un jet résolu : sur Maladresse, les seules bandes `on:'maladresse'` quand l'Activité en
  *  déclare, sinon celles de l'échec. ACE 12 l.15. Une bande sans `on`
  *  matche par DR seul. Une bande `palier` matche le palier du jet (`palierDuJet`), une bande `jet` son d100 exact ;
- *  `roll` `null` : une résolution sans dé (Scène de combat), qu'aucune bande `jet` ne matche. PUR. */
+ *  `roll` `null` : une issue sans dé (`EchecSansJet`, Scène de combat), qu'aucune bande `jet` ne matche. PUR. */
 export function matchOutcomes(
-  def: ActivityDef, res: { success: boolean; sl: number; roll: number | null; fumble?: boolean }, cat: Catalogue = catalogueDuProcessus(),
+  def: ActivityDef, { issue, roll }: { issue: IssueDeTest; roll: number | null } | BattleResolution, cat: Catalogue = catalogueDuProcessus(),
 ): OutcomeBand[] {
   const bands = def.outcomes ?? [];
-  if (res.fumble) {
+  if (issue.maladresse) {
     const fb = bands.filter((b) => b.on === 'maladresse');
     if (fb.length) return fb;
   }
-  const on = res.success ? 'reussite' : 'echec';
-  const palier = palierDuJet(res.sl, res.roll, cat);
+  const on = issue.reussi ? 'reussite' : 'echec';
+  const palier = palierDuJet(issue.sl, roll, cat);
   return bands.filter((b) => b.on !== 'maladresse' && (b.on == null || b.on === on)
-    && (b.minSL == null || res.sl >= b.minSL) && (b.maxSL == null || res.sl <= b.maxSL)
-    && (b.palier == null || b.palier === palier) && (b.jet == null || b.jet === res.roll));
+    && (b.minSL == null || issue.sl >= b.minSL) && (b.maxSL == null || issue.sl <= b.maxSL)
+    && (b.palier == null || b.palier === palier) && (b.jet == null || b.jet === roll));
 }
 
 /** Résolution d'une Scène/Activité de BATAILLE (ADE II 8) : issue du Test/Combat + compteurs qui
@@ -193,8 +195,8 @@ export function matchOutcomes(
  *  capitaine/général ennemi est tombé (l.208/217) ; `intervention` = un AUTRE PJ a frappé (Duel l.225) ;
  *  `combat` = la résolution vient d'une Scène de COMBAT tactique (distingue `combatWon`/`combatLost`). */
 export interface BattleResolution {
-  success: boolean;
-  sl: number;
+  /** L'issue du Test ; sans Test simple (Scène de COMBAT, tenue opposée), un verdict et un DR, sans Maladresse à dire. */
+  issue: IssueDeTest | { readonly reussi: boolean; readonly sl: number; readonly maladresse?: undefined };
   /** Le d100 du Test ; `null` pour une Scène de COMBAT. */
   roll: number | null;
   hits: number;
@@ -212,8 +214,8 @@ export function battleCondMet(cond: BattleCond | undefined, r: BattleResolution)
     case 'generalDown': return r.generalDown;
     case 'intervention': return r.intervention;
     case 'noIntervention': return !r.intervention;
-    case 'combatWon': return r.combat && r.success;
-    case 'combatLost': return r.combat && !r.success;
+    case 'combatWon': return r.combat && r.issue.reussi;
+    case 'combatLost': return r.combat && !r.issue.reussi;
   }
 }
 
@@ -221,7 +223,7 @@ export function battleCondMet(cond: BattleCond | undefined, r: BattleResolution)
 export function battleOutcomeAmount(o: BattleOutcome, r: BattleResolution): number {
   switch (o.scale) {
     case 'fixed': return o.amount;
-    case 'perDR': return o.amount * Math.max(0, r.sl);
+    case 'perDR': return o.amount * Math.max(0, r.issue.sl);
     case 'perHit': return o.amount * Math.max(0, r.hits);
     case 'perKill': return o.amount * Math.max(0, r.kills);
   }
@@ -511,25 +513,26 @@ export function refusCandidatActivite(actor: Combatant, def: ActivityDef, cat: C
 export function applyTravelActivityResult(
   spec: TravelActivitySpec,
   def: ActivityDef,
-  roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null,
+  roll: JetPose | EchecSansJet | null,
   cat: Catalogue = catalogueDuProcessus(),
 ): TravelActivityResult {
   const out: TravelActivityResult = {
     activityId: def.id, actorId: spec.actorId, sl: 0, success: true, ops: [], extenue: false,
     stageOutcome: def.stageOutcome, resolver: def.resolver, drTarget: spec.drTarget,
   };
-  const issue = roll ?? (spec.refus != null ? ECHEC_SANS_JET : null);
-  if (!issue) { out.ops = def.onSuccess ?? []; return out; } // Activité sans Test
+  const jet = roll ?? (spec.refus != null ? ECHEC_SANS_JET : null);
+  if (!jet) { out.ops = def.onSuccess ?? []; return out; } // Activité sans Test
   out.value = spec.value;
-  if (estJete(issue)) {
-    out.roll = issue.roll;
-    out.target = issue.target;
+  if (estJete(jet)) {
+    out.roll = jet.roll;
+    out.target = jet.target;
   }
+  const issue = issueDeTest(jet, { requis: 0 }, cat);
   out.sl = issue.sl;
-  out.success = issue.success;
-  const bandes = matchOutcomes(def, { success: issue.success, sl: issue.sl, roll: estJete(issue) ? issue.roll : null }, cat).flatMap((o) => o.ops ?? []);
-  out.ops = [...(issue.success ? (def.onSuccess ?? []) : []), ...bandes];
-  out.extenue = !issue.success && !!def.failExtenue;
+  out.success = issue.reussi;
+  const bandes = matchOutcomes(def, { issue, roll: jet.roll ?? null }, cat).flatMap((o) => o.ops ?? []);
+  out.ops = [...(issue.reussi ? (def.onSuccess ?? []) : []), ...bandes];
+  out.extenue = !issue.reussi && !!def.failExtenue;
   return out;
 }
 
