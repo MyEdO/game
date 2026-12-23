@@ -40,7 +40,7 @@ const ZONES = {
   'compendium.recherche': [RECHERCHE, choix('facette/book', 'Livre', [['LDB', '168'], ['VDM', '8'], ['AA', '1']].map(([l, n]) => compte(bouton(l, l, geste({ geste: 'facette', cle: 'book', valeur: l }), l === 'VDM'), n)), 'liste')],
   'compendium.liste': [choix('entrees', 'Talents', [entree('ame-pure', 'Âme pure', 'VDM'), entree('negociateur', 'Négociateur', 'LDB', true), entree('obstine', 'Obstiné', 'LDB')], 'liste')],
   'compendium.fiche': [
-    entite('tete', 'Négociateur', [ligne('genre', 'Talent'), puce('meta/0', 'Max', 'Bonus de Sociabilité'), suivre('meta/1', 'Test : Marchandage', 'skills'), ligne('source', 'LDB p. 142')]),
+    entite('tete', 'Négociateur', [ligne('genre', 'Talent'), puce('meta/0', 'Max', 'Bonus de Sociabilité'), { ...suivre('meta/1', 'Test : Marchandage', 'skills'), couple: { rubrique: 'Test', valeur: 'Marchandage' } }, ligne('source', 'LDB p. 142')]),
     entite('section/1/0', 'Notes', [ligne('1/0/0', 'Une note <b>.')]),
     entite('prose', 'Description', [ligne('texte', 'Quand vous utilisez la Compétence Marchandage, vous réduisez le prix.\n\n**Remarque:** le Marchandage a ses limites.'), suivre('lien/0', 'Marchandage', 'skills')]),
     entite('renvoi/careers', 'Carrières', [ligne('note', 'par rang'), ...CARRIERES]),
@@ -74,6 +74,8 @@ describe('le gabarit du Compendium', () => {
     expect(jeuDuClic(pas[1])).toEqual(geste({ geste: 'suivant' }));
     expect(barre.querySelector('.fil')!.textContent).toBe('Compétences › Talents › Négociateur');
     expect(textes(barre, '.fil [data-a="index"]')).toEqual(['Compétences', 'Talents']);
+    const ailleurs = { ...ZONES, 'compendium.liste': [{ ...ZONES['compendium.liste'][0], famille: 'Savoirs' }] };
+    expect(piece(monter(ailleurs), 'barre-du-compendium').querySelector('.fil')!.textContent, 'la famille de la catégorie, quelle que soit celle ouverte à l’Index').toBe('Savoirs › Talents › Négociateur');
     const form = barre.querySelector<HTMLElement>('form[data-a="ecrit"]')!;
     expect(appelDuFormulaire(form)).toEqual({ type: 'recherche', args: ['march'] });
     expect(form.querySelector('input')!.placeholder).toBe('Rechercher…');
@@ -109,7 +111,8 @@ describe('le gabarit du Compendium', () => {
   it('la fiche : son nom, son genre, sa source ; ses faits en puces, un fait lié en renvoi ; ses sections ; sa prose, ses liens suivis', () => {
     const fiche = piece(monter(), 'fiche-du-compendium');
     expect([fiche.querySelector('.tete .titre')!.textContent, fiche.querySelector('.tete .sous-titre')!.textContent, fiche.querySelector('.tete .source')!.textContent]).toEqual(['Négociateur', 'Talent', 'LDB p. 142']);
-    expect(textes(fiche, '.gauche .puce')).toEqual(['MaxBonus de Sociabilité', 'Test : Marchandage']);
+    expect(textes(fiche, '.gauche .puce')).toEqual(['MaxBonus de Sociabilité', 'TestMarchandage']);
+    expect(fiche.querySelector('.gauche .puce .renvoi-du-codex')!.textContent).toBe('Marchandage');
     expect(jeuDuClic(fiche.querySelector('.gauche .puce .renvoi-du-codex'))).toEqual(geste({ geste: 'suivre', categorie: 'skills', id: 'meta/1' }));
     expect(textes(fiche, '.gauche .rub')).toEqual(['Notes']);
     expect(fiche.querySelector('.gauche')!.textContent).toContain('Une note <b>.');
@@ -155,9 +158,54 @@ describe('le gabarit du Compendium', () => {
     const liste = piece(p, 'liste-du-compendium');
     expect([liste.querySelector('.tete-de-liste')!.textContent, ...textes(liste, '.groupe'), ...textes(liste, '.ligne-de-liste')]).toEqual(['Résultats2', 'Compétences1', 'Créatures1', 'MarchandageLDB', 'MarchandHCVM']);
     expect(textes(liste, '.livres .etiquette')).toEqual(['VDM8', 'LDB168', '+1']);
+    expect([textes(liste, '.rail b'), liste.querySelector('.rail .la')]).toEqual([['M'], null]);
     expect(jeuDuClic(liste.querySelectorAll('.ligne-de-liste')[1])).toEqual(geste({ geste: 'suivre', categorie: 'creatures', id: 'marchand' }));
     expect(piece(p, 'barre-du-compendium').querySelector('.fil')!.textContent).toBe('2 résultats dans 2 catégories');
     expect(piece(p, 'index-du-compendium')).toBeNull();
+  });
+});
+
+describe('l’atelier du Compendium', () => {
+  const saisir = (id: string, libelle: string, valeur: string, type: 'saisieTexte' | 'saisieMultiligne' = 'saisieTexte'): Formulaire => ({
+    type: 'formulaire', id, libelle: 'Écrire', verbe: 'valeur', focus: false, refus: null,
+    champs: [{ type: 'fixe', id: 'chemin', nom: 'chemin', optionnel: false, valeur: [id] }, { type, id: 'valeur', ton: 'neutre', nom: 'valeur', optionnel: true, libelle, valeur }],
+  });
+  const OUVERT = {
+    ...ZONES,
+    'compendium.atelier': [
+      ligne('titre', 'Atelier : Talents'), saisir('label', 'Nom', 'Négociateur'), saisir('test', 'Test associé', 'Marchandage'), saisir('desc', 'Description', 'Un marché.', 'saisieMultiligne'), saisir('page', 'Page', '142'),
+      bouton('valeur/specs/ajouter', 'Ajouter : Spécialisations', geste({ geste: 'valeur' })), saisir('identifier', 'Identifiant', 'negociateur'),
+      bouton('abandonner', 'Abandonner', geste({ geste: 'abandonner' })), bouton('enregistrer', 'Enregistrer', geste({ geste: 'enregistrer' })), bouton('supprimer', 'Supprimer', geste({ geste: 'supprimer' }), false, 'Des carrières la désignent'),
+    ],
+  } satisfies Partial<ZonesDeLEcran>;
+
+  it('fermé : la bascule ouvre l’entrée lue ; sans atelier offert, pas de bascule', () => {
+    const p = monter({ ...ZONES, 'compendium.atelier': [bouton('modifier', 'Modifier', geste({ geste: 'modifier' }))] });
+    const bascule = piece(p, 'barre-du-compendium').querySelector<HTMLElement>('.plaque')!;
+    expect([bascule.textContent, bascule.classList.contains('armee'), jeuDuClic(bascule)]).toEqual(['Atelier', false, geste({ geste: 'modifier' })]);
+    expect(piece(monter(), 'barre-du-compendium').querySelector('.plaque')).toBeNull();
+  });
+
+  it('ouvert : la bascule armée l’abandonne ; ses champs courts par paires, l’identifiant après le premier, le long à sa largeur ; ce que l’entrée ne porte pas s’ajoute', () => {
+    const p = monter(OUVERT);
+    const bascule = piece(p, 'barre-du-compendium').querySelector<HTMLElement>('.plaque')!;
+    expect([bascule.classList.contains('armee'), jeuDuClic(bascule)]).toEqual([true, geste({ geste: 'abandonner' })]);
+    const fiche = piece(p, 'fiche-du-compendium');
+    expect(fiche.querySelector('.tete .sous-titre')!.textContent).toBe('Atelier · Talents');
+    expect([...fiche.querySelectorAll('.formulaire > :is(.deux, .un)')].map((r) => [r.className, textes(r, '.champ > .rubrique')])).toEqual([
+      ['deux', ['Nom', 'Identifiant']], ['deux', ['Test associé']], ['un long', ['Description']], ['deux', ['Page']],
+    ]);
+    const nomme = fiche.querySelector<HTMLElement>('form[data-id="label"]')!;
+    expect([nomme.dataset.a, appelDuFormulaire(nomme)]).toEqual(['ecrit', { type: 'valeur', args: [['label'], 'Négociateur'] }]);
+    expect([...fiche.querySelectorAll('.formulaire .etiquette')].map((e) => [e.textContent, jeuDuClic(e)])).toEqual([['Ajouter : Spécialisations', geste({ geste: 'valeur' })]]);
+  });
+
+  it('ses gestes au pied : « Enregistrer » armé, « Supprimer » fermé, sa raison en bulle, ce qui désigne l’entrée en légende de ses renvois', () => {
+    const fiche = piece(monter(OUVERT), 'fiche-du-compendium');
+    expect([...fiche.querySelectorAll<HTMLButtonElement>('.pied .plaque')].map((b) => [b.textContent, b.classList.contains('armee'), b.disabled, b.dataset.bulle ?? null])).toEqual([
+      ['Enregistrer', true, false, null], ['Abandonner', false, false, null], ['Supprimer', false, true, 'Des carrières la désignent'],
+    ]);
+    expect(fiche.querySelector('.renvois > .rub')!.textContent).toBe('Désignent cette entrée : « Supprimer » est fermé');
   });
 });
 

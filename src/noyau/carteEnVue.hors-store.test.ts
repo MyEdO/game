@@ -16,6 +16,7 @@ import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { lancerLeScenario } from './lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { fautesDuPlan, nomsSurLesRoutes } from './carteEnVue.testkit';
+import { toBrass } from '../engine/money';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { especeDApparence } from '../engine/authoringAppearance';
@@ -44,6 +45,15 @@ describe('le départ d’un trajet (`trajetsDepuis`) : un geste par mode, sans c
 
   it('à terre, à pied, en selle et en attelage', () => {
     expect(departs(carteAuxTroisModes(), 'r-grandroute', 'p-village')).toEqual(['pied', 'monture', 'diligence'].map((m) => partir('r-grandroute', m)));
+  });
+
+  it('la diligence vend chaque classe de place, un départ chacune, de la moins chère à la plus chère ; à pied et en selle, aucune (LDB 51 l.178)', () => {
+    const banc = ouvrirLeBanc(), carte = carteAuxTroisModes();
+    banc.setState({ worldMap: carte });
+    const modes = trajetsDepuis(banc.getState(), carte, placeById(carte, lieuDeTest('p-village'))!).find((x) => x.route === 'r-grandroute')!.modes;
+    const [pied, selle, diligence] = modes.map((m) => m.classes);
+    expect([pied, selle, diligence.map((c) => c.geste)]).toEqual([[], [], ['exterieur', 'interieur'].map((classeId) => ({ verbe: 'partirEnVoyage', args: ['r-grandroute', 'diligence', { classeId }] }))]);
+    expect(toBrass(diligence[0].prix)).toBeLessThan(toBrass(diligence[1].prix));
   });
 
   it('en mer', () => {

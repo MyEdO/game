@@ -758,6 +758,7 @@ export function composerLeJet(
 ): JetDuGroupe | { refus: RaisonDuRefus } {
   const nom = (id: string) => nomOuAbsence(porteur(id), 'heros', id);
   const retenus = new Set(participants);
+  if (!retenus.size) return { refus: { motif: 'sansParticipant' } };
   const jeteur = maxBy(candidats.filter((c) => retenus.has(c.id)), (c) => c.chance)?.item;
   if (!jeteur) return { refus: { motif: 'sansJeteur' } };
   const autre = [...retenus].find((id) => id !== jeteur.id && !jeteur.eligibles.some((a) => a.id === id));

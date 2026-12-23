@@ -1,0 +1,9 @@
+/* Les soins au kit (`soins`, `soins.ts`) : la page du patient, sur parchemin, et le praticien dans son décor (`scene.css`). */
+#soins .patient .l { display: flex; justify-content: space-between; align-items: baseline; }
+#soins .patient .jauge { margin-top: 5px; }
+#soins .mal { display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--encre); }
+#soins .paie { display: flex; align-items: center; gap: 16px; height: 100%; padding-top: 5px; border-top: 1px solid rgba(60,40,20,.42); }
+#soins .paie > :is(.compte, .qui-paie) { flex: 1; min-width: 0; }
+#soins .qui-paie { color: var(--encre); }
+#soins .qui-paie .rubrique { color: var(--rouille); }
+#soins .glose { text-align: center; }

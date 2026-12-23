@@ -36,6 +36,7 @@ import {
   simulerAchatsDeProgression,
   budgetDeDevis,
   butDuPas,
+  conditionsDuNiveau,
   exigenceDuNiveau,
   HORS_COMBAT,
   niveauSuivant,
@@ -49,6 +50,7 @@ import {
   simulerUnPas,
   talentDeLaVue,
   type CibleDuPas,
+  type ConditionDuNiveau,
   type Exigence,
   type OffreDAchat,
   type OffreDeCarac,
@@ -60,6 +62,7 @@ import { articleDuCatalogue, maniement, type Maniement } from './equipement';
 
 export {
   equipementManquant,
+  libelleDeLaCondition,
   objetsManquants,
   offreDAchat,
   PAS,
@@ -93,8 +96,7 @@ export interface OffreDeCompetence extends OffreDAchat<VueDAvancement['skills'][
 
 export interface Progression {
   niveau: number; titre: string; exigence: Exigence | null; complet: boolean; suivant: { niveau: number; titre: string; cout: number; refus: RaisonDuRefus | null } | null;
-  competencesDeCompletionValidees: number;
-  talentDuNiveauAcquis: boolean;
+  conditions: ConditionDuNiveau[];
   caracs: OffreDeCarac[]; competences: OffreDeCompetence[]; talents: OffreDeTalent[];
 }
 
@@ -107,8 +109,7 @@ export function progression(c: Combatant): Progression {
   return {
     niveau: vue.careerLevel, titre: vue.levelLabel, exigence: exigenceDuNiveau(c), complet: vue.completed,
     suivant: prochain ? { niveau: prochain.level, titre: prochain.label, cout: prochain.cost, refus: prochain.refus } : null,
-    competencesDeCompletionValidees: vue.competencesDeCompletionValidees,
-    talentDuNiveauAcquis: vue.talentDuNiveauAcquis,
+    conditions: conditionsDuNiveau(c, vue),
     caracs: offresDeCarac(vue),
     competences: offresDeCompetence(vue).map(({ ref, label, points, cout, caracteristique, geste }) => ({
       ref, label, points, cout, caracteristique, valeur: testValue(c, { skill: ref }), geste,

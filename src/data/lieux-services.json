@@ -528,6 +528,18 @@
     "icon": "scenario/puits"
   },
   {
+    "id": "banque",
+    "type": "lieux-services",
+    "label": "Banque",
+    "icon": "marchand/pieces"
+  },
+  {
+    "id": "camp-armee",
+    "type": "lieux-services",
+    "label": "Camp de l’armée",
+    "icon": "repos/campement"
+  },
+  {
     "id": "tableau-d-annonces",
     "type": "lieux-services",
     "label": "Tableau d’annonces",
