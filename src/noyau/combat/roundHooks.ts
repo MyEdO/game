@@ -429,9 +429,9 @@ export const TABLES = {
       phase: 'onRoundEnd',
       order: 79,
       run: ({ get, battle, sink }) => {
-        const { forgerUnId, campaignNarratif, catalogue } = get();
+        const { forgerUnId, campaignNarratif, catalogue, scene } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
-        zonesRoundTick(battle.zones, battle.combatants, battleRng(), forgerUnId, resolveTrapping, catalogue)
+        zonesRoundTick(battle.zones, battle.combatants, battleRng(), forgerUnId, resolveTrapping, catalogue, scene)
           .forEach((t) => sink(t.entree, t.combatant));
       },
     },

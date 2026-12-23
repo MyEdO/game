@@ -92,8 +92,6 @@ export interface ImmersionMontee {
 
 /** Ce que le sol dessiné déborde des tracés, en mètres. */
 const BORD_DU_SOL_M = 80;
-/** Le pas (m) dont une vue relit le sol qu'elle survole. */
-const PAS_DE_LA_VUE_M = 0.25;
 /** Le plus long chemin qu'un habitant prenne : `facteur` fois la ligne droite, et `jeuM` mètres. */
 const DETOUR = { facteur: 2, jeuM: 40 };
 const AUCUNE: ReadonlySet<string> = new Set();
@@ -314,12 +312,14 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     }
     const { enScene, enReleve } = reperesDuReleve(scene3d);
     const enCases = (x: number, z: number) => enScene({ x, y: z });
-    /** La marche d'un œil à `oeilM` du sol, les portes dans leur état. */
-    function marche(oeilM = plateau.oeilM) {
+    /** L'espace, les portes dans leur état. */
+    function lEspace() {
       const actuelles = battants?.ouvertes() ?? AUCUNE;
       if (actuelles !== ouvertes) espace = espaceDeLaScene(scene3d, cat, { portesOuvertes: ouvertes = actuelles });
-      return espace.pour(RAYON_DE_L_OEIL_M, oeilM);
+      return espace;
     }
+    /** La marche d'un œil à `oeilM` du sol. */
+    const marche = (oeilM = plateau.oeilM) => lEspace().pour(RAYON_DE_L_OEIL_M, oeilM);
     const hauteurSous = (oeilM: number) => (x: number, y: number, z: number, depuis?: number) => {
       const locale = hauteurDeLOeil(volume.hauteurs, { oeilM, oeilsSousPlafond: plateau.oeilsSousPlafond }, x, y, z);
       if (reglages.apercu && !z) return oeilM > plateau.oeilM ? oeilM : locale ?? oeilM;
@@ -515,15 +515,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       const enVille = (p: { x: number; z: number }) => ({ ...enCases(p.x, p.z), z: 0 });
       /** Voit-on de `de` à `vers`, à `hauteurM` du sol ? */
       function vueDegagee(de: { x: number; z: number }, vers: { x: number; z: number }, hauteurM: number) {
-        const { sol, passe } = marche().auRez, a = enVille(de), b = enVille(vers);
-        const n = Math.max(1, Math.ceil(Math.hypot(vers.x - de.x, vers.z - de.z) / PAS_DE_LA_VUE_M));
-        let cote = sol(a), precedent = a;
-        for (let i = 1; cote !== null && i <= n; i++) {
-          const p = { x: a.x + (b.x - a.x) * i / n, y: a.y + (b.y - a.y) * i / n, z: 0 };
-          cote = passe(precedent, p, undefined, hauteurM) && battantsLibres(p) ? sol(p, cote) : null;
-          precedent = p;
-        }
-        return cote !== null;
+        const cote = (p: { x: number; z: number }) => (hauteur(p.x, p.z) ?? 0) + hauteurM;
+        return !lEspace().regard({ ...enVille(de), h: cote(de) }, { ...enVille(vers), cotes: [cote(vers)] }).blocked;
       }
       void installerLesHabitants(racine, camera, foule, ville.base, vie.signal, {
         cat, origine, adresses, minute: () => ville.climat().minute, service: ville.service,

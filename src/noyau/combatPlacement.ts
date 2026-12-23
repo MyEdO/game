@@ -18,7 +18,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { isOutOfAction } from '../engine/conditions';
-import { crossZones, zoneCovers, zoneSansEffetSur } from './monde/zones';
+import { crossZones, zoneSansEffetSur, zoneTraversee } from './monde/zones';
 import { battleRng } from './battleRng';
 import { ev, prolonger } from './combatLog';
 import { bus, EVT } from './bus';
@@ -210,13 +210,13 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path:
   const battle = get().battle;
   if (!battle?.zones?.length || !path.length) return;
   const resolveCaster = (id?: string) => (id ? actorIn(get(), id) : undefined);
-  const { forgerUnId, campaignNarratif, catalogue } = get();
-  const lines = crossZones(battle.zones, mover, path, resolveCaster, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif), catalogue);
+  const { forgerUnId, campaignNarratif, catalogue, scene } = get();
+  const lines = crossZones(battle.zones, mover, path, resolveCaster, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif), catalogue, scene);
   battle.log = prolonger(get(), battle.log, lines.map((l) => ev('etat', l, mover.id)));
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
   if (mover.dead || isOutOfAction(mover, catalogue)) return;
   for (const z of battle.zones) {
-    if (!z.crossTest || !path.some((p) => zoneCovers(z, p))) continue;
+    if (!z.crossTest || !zoneTraversee(z, path, scene, catalogue)) continue;
     const sansEffet = zoneSansEffetSur(z, mover, catalogue);
     if (sansEffet) {
       const b = get().battle;

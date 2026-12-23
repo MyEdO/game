@@ -17,8 +17,7 @@ import { inBattleId } from './combatants';
 import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
-import { losBlockingTiles, barrierTilesFor } from './zones';
-import { tilesBetween } from './lineOfSight';
+import { losBlockingTiles, barrierTilesFor, type PartDeZone } from './zones';
 import { chebyshev, distanceEntre, porteeEnCases, type GridPt } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -32,7 +31,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  * L'overload `id: string` sert le placement AVANT existence d'un `Combatant` (Taille inconnue,
  * ex. pose d'une invocation dans `summonFlow.ts`) : aucun filtrage de Taille, toutes les
  * empreintes bloquent.
- * Au déplacement libre, aucun corps ne tient de case : ceux qui bloquent sont `MoveEnv.corps` (`moveEnv`).
+ * Au déplacement libre, ni corps ni barrière ne tient de case : ce qui bloque est `MoveEnv.corps` (`moveEnv`).
  */
 export function occupied(scene: Scene | null, battle: Pick<BattleState, 'combatants' | 'zones'>, mover: Combatant | string, cat: Catalogue): Set<string> {
   const s = scene?.deplacement === 'libre' ? new Set<string>() : casesTenues(battle.combatants, barreA(mover, cat));
@@ -43,7 +42,7 @@ export function occupied(scene: Scene | null, battle: Pick<BattleState, 'combata
   // aujourd'hui aucun `t.z` depuis `SceneEffectZone.z` (#799, item `barrierTilesFor` de la checklist) :
   // leur correction propagera un z réel jusqu'ici sans changer cette ligne.
   const moverC = typeof mover === 'string' ? inBattleId(battle, mover) : mover;
-  for (const t of barrierTilesFor(battle.zones, moverC)) s.add(tileKey(t.x, t.y, t.z ?? 0));
+  for (const t of barrierTilesFor(battle.zones, moverC)) if (!t.forme) s.add(tileKey(t.x, t.y, t.z ?? 0));
   return s;
 }
 
@@ -107,7 +106,8 @@ export function campAuContact(scene: Scene | null, battle: BattleState, active: 
  * empreinte (`footprintN`), arrêt interdit (`cannotStopOn`). Tout calcul de portée/chemin d'un
  * combattant passe ce `MoveEnv` aux fonctions de `path.ts` → l'invariant « on ne finit pas sur une
  * autre créature » ne peut plus être oublié par un appelant. (`jump` non fixé : le combat ne saute pas.)
- * Au déplacement libre s'y ajoutent les corps des autres (`corpsEnPlace`), son couple excepté, et son rayon.
+ * Au déplacement libre s'y ajoutent les corps des autres (`corpsEnPlace`), son couple excepté, son rayon, et les
+ * barrières, dont le disque arrête son centre.
  */
 export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combatant, cat: Catalogue): MoveEnv {
   // `swim` : terrains d'élection du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
@@ -117,11 +117,14 @@ export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combata
   const traverse = climbTraverseFor(mover.traits);
   const corpsDe = (libre: Scene, retenu: (c: Combatant) => boolean) =>
     corpsEnPlace(libre, battle.combatants, (c) => c.id !== mover.riderId && c.id !== mover.mountId && retenu(c), cat);
+  const barrieres = (rayonM: number) => barrierTilesFor(battle.zones, mover, cat).flatMap((t): CorpsEnPlace[] =>
+    t.forme?.kind === 'disque' ? [{ p: t, rayonM: t.forme.rayon * sceneMetresPerTile(scene) - rayonM }] : []);
+  const rayonM = scene?.deplacement === 'libre' ? rayonDuCorps(mover, sceneMetresPerTile(scene), cat) : null;
   return {
     blocked: occupied(scene, battle, mover, cat), foot: footprintN(mover), noStop: cannotStopOn(scene, battle, mover, cat),
-    ...(scene?.deplacement === 'libre' ? {
-      corps: corpsDe(scene, barreA(mover, cat)), corpsTraverses: corpsDe(scene, traverseSansArret(mover, cat)),
-      corpsEcartes: corpsDe(scene, (c) => c.id !== mover.id && !barreA(mover, cat)(c) && !traverseSansArret(mover, cat)(c)), rayonM: rayonDuCorps(mover, sceneMetresPerTile(scene), cat),
+    ...(scene && rayonM !== null ? {
+      corps: [...corpsDe(scene, barreA(mover, cat)), ...barrieres(rayonM)], corpsTraverses: corpsDe(scene, traverseSansArret(mover, cat)),
+      corpsEcartes: corpsDe(scene, (c) => c.id !== mover.id && !barreA(mover, cat)(c) && !traverseSansArret(mover, cat)(c)), rayonM,
     } : {}),
     ...(swim.length ? { swim: new Set(swim) } : {}),
     ...(traverse ? { traverse } : {}),
@@ -380,13 +383,8 @@ export function combatantsWithinRadius(
     .sort((a, b) => dist(center, a) - dist(center, b));
 }
 
-/** Ce que traverse un trajet droit de `de` à `vers`, arrivée comprise : ses cases, départ exclu, sur une grille ; ses deux
- *  bouts au déplacement libre. */
-export const trajetDroit = (scene: Scene | null, de: Pt, vers: Pt): Pt[] =>
-  scene?.deplacement === 'libre' ? [{ ...de }, { ...vers }] : [...tilesBetween(de, vers), { ...vers }];
-
-/** Cases bloquant la Ligne de Vue (zones opaques : Fumée du Souffle…) — L11 : lues de `battle.zones`. */
-export const smokeOf = (battle: Pick<BattleState, 'zones'>): Pt[] => losBlockingTiles(battle.zones);
+/** Ce qui bloque la Ligne de Vue (zones opaques : Fumée du Souffle…) — L11 : lu de `battle.zones`. */
+export const smokeOf = (battle: Pick<BattleState, 'zones'>): PartDeZone[] => losBlockingTiles(battle.zones);
 
 /** Cosinus du demi-angle du champ de vision avant : 67,5°, la largeur des trois directions avant d'une grille. LDB 14 l.62 */
 const COS_DU_FRONT = Math.cos((3 * Math.PI) / 8);

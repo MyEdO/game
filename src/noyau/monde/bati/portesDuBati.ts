@@ -4,7 +4,7 @@ import { carreDeLaDistanceAuSegment, dansLeContour, seCoupent } from '../../../g
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import type { Emprise, Scene } from '../scene';
 import { RAYON_DE_L_OEIL_M } from '../relief';
-import { contourAuRez, partsDesCases, type ContourDeDecor } from '../volume/partsDesCases';
+import { contourAuRez, partsDesCases, type DecorsDuBati } from '../volume/partsDesCases';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from './angles';
 import { atelierDeBati, flush, type LotDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import { battantDePorte, distanceAuDebattement, NB_PANS_CINTRE, vantauxDePorte } from './charniere';
@@ -229,7 +229,7 @@ function choisirLesGonds(portes: PorteDuBati[]) {
 }
 
 /** Les huisseries relevées, complétées d'un accès sur rue ou, pour une maison enclavée, d'une communication mitoyenne. */
-export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decors: readonly ContourDeDecor[]): PorteDuBati[] {
+export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decors: DecorsDuBati['auSol']): PorteDuBati[] {
   const emprises = emprisesDuBati({ ...scene, emprises: scene.emprises?.filter((e) => e.batisseur?.type === 'maisonMarchande') });
   if (!emprises.size) return [];
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 }, mpc = sceneMetresPerTile(scene);

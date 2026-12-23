@@ -5,7 +5,7 @@
  * sur une volée.
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { abscisseSurLeSegment, carreDeLaDistanceAuSegment, dansLeContour, seCoupent } from '../../geometry/contour';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { boiteDe, indexDeBoites, type BoiteDuPlan } from '../../geometry/indexDeBoites';
@@ -29,6 +29,7 @@ import {
 } from './cheminsLibres';
 import { EYE_H, RAYON_DE_L_OEIL_M } from './relief';
 import type { CheminsDepuis, Pt } from './path';
+import { regardDans, type Silhouette, type Voile, type VueDUnPoint } from './regard';
 import { reperesDuReleve } from './reperesDuReleve';
 import { heightAt, porteBatieOuverte, type Scene } from './scene';
 import { memoByRefDeps } from './sceneMemo';
@@ -56,8 +57,12 @@ const FINESSE_D_UN_ARRET = 1e-4;
 const SUR_LA_VOLEE = 1e-6;
 
 const decorsRetenus = memoByRefDeps<Scene['entities'], Scene['entities']>();
-/** Les décors à corps solide de `scene`. */
-const decorsDe = (scene: Scene, cat: Catalogue) => decorsRetenus(scene.entities, [cat], () => scene.entities.filter((e) => e.kind === 'prop' && aUnCorpsSolide(scene, e, cat)));
+/** Les décors de `scene` qui arrêtent un corps ou couvrent un regard. */
+const decorsDe = (scene: Scene, cat: Catalogue) => decorsRetenus(scene.entities, [cat], () => scene.entities.filter((e) => {
+  if (e.kind !== 'prop') return false;
+  const decor = entreeDe('props', e.decor?.id, cat);
+  return aUnCorpsSolide(scene, e, cat) || !!decor?.opaque || !!decor?.cover;
+}));
 /** Ce dont le bâti et la marche d'une scène dépendent, par identité. */
 const appuis = (scene: Scene, cat: Catalogue): readonly unknown[] => [
   scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.layers, scene.origineDuReleve?.x, scene.origineDuReleve?.z, scene.metresPerTile, cat, ...decorsDe(scene, cat),
@@ -294,9 +299,10 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
     return [a.h, b.h].every((y) => unPlan(a, b, ({ planchers }) => planchers.some((c) => c.parois.some((paroi) =>
       paroi.nature !== 'gardeCorps' && paroi.bas < y + EYE_H && paroi.haut > y + ENJAMBEE_M
       && pleinDe(paroi, y, ouverte).some((plein) => toucheLeBati(plein, 0, a, b)))))
-      || (Math.abs(y) < ENJAMBEE_M && !passeAuRez(enScene(a), enScene(b), { murs: auPlan }, Infinity)));
+      || (Math.abs(y) < ENJAMBEE_M && !passeAuRez(enScene(a), enScene(b), { murs: auPlan, decors: true })));
   }
-  return { bati, reperes, bornes, pieceA, accidente, dehors, combleDe, vis, coteDe, pointAu, solSous, auPlan, encombres, ebauchesDe, ouvertesDans, separe,
+  let regard: ReturnType<typeof regardDans> | undefined;
+  return { bati, reperes, bornes, regard: () => regard ??= regardDans(scene, cat, bati, vis), pieceA, accidente, dehors, combleDe, vis, coteDe, pointAu, solSous, auPlan, encombres, ebauchesDe, ouvertesDans, separe,
     espaces: new WeakMap<ReadonlySet<string>, Espace>() };
 }
 
@@ -306,8 +312,7 @@ export interface CorpsEnPlace { p: Pt; rayonM: number }
 /** La marche d'un corps de rayon `rayonM`, haut de `oeilM`, les portes de `ouvertes` ouvertes. */
 function marcheDe({ bati, reperes: { enScene, enReleve }, accidente, dehors, combleDe, vis, coteDe, pointAu, solSous, auPlan, encombres, ebauchesDe }: Socle, ouvertes: ReadonlySet<string>, rayonM: number, oeilM: number) {
   const { plans, conduits } = bati, { passages, surLesMarches } = encombres(rayonM, oeilM), passage = passages((p) => ouvertes.has(p.id));
-  const passeAuRez = (de: Point, vers: Point, hors?: HorsDuTrajet, hauteurDeVueM?: number) => passage(enScene(de), enScene(vers), hors, hauteurDeVueM)
-    && (hauteurDeVueM !== undefined || !surLesMarches(de, vers));
+  const passeAuRez = (de: Point, vers: Point, hors?: HorsDuTrajet) => passage(enScene(de), enScene(vers), hors) && !surLesMarches(de, vers);
   const libre = espaceLibre(plans, {
     rayonM, ouverte: (id) => ouvertes.has(id), obstacles: [...conduits, ...vis], comble: ({ emprise }) => combleDe(emprise!),
     dehors: (p, y) => dehors(p, rayonM, y), passeAuRez: (de, vers) => passeAuRez(de, vers, { murs: auPlan }),
@@ -420,7 +425,7 @@ function marcheDe({ bati, reperes: { enScene, enReleve }, accidente, dehors, com
     /** Hors des plans, au rez : le sol depuis la cote `depuis`, et ce qui laisse passer. */
     auRez: {
       sol: (p: Point, depuis?: number) => dehors(enReleve(p), rayonM, depuis),
-      passe: (de: Point, vers: Point, hors?: HorsDuTrajet, hauteurDeVueM?: number) => passeAuRez(enReleve(de), enReleve(vers), hors, hauteurDeVueM),
+      passe: (de: Point, vers: Point, hors?: HorsDuTrajet) => passeAuRez(enReleve(de), enReleve(vers), hors),
     },
   };
 }
@@ -447,6 +452,8 @@ export interface Espace {
   pointA(p: Point, h: number): Pt;
   /** Un plancher, une paroi pleine ou une porte fermée sépare-t-il deux corps posés ? */
   separe(a: PiedPose, b: PiedPose): boolean;
+  /** Ce qui cache à l'œil `oeil`, à la cote `h`, la silhouette `cible` : fumées et corps compris. LDB 13 l.114 */
+  regard(oeil: PiedPose, cible: PiedPose & Pick<Silhouette, 'cotes' | 'rayonM'>, sur?: { corps?: readonly CorpsEnPlace[]; voiles?: readonly Voile[] }): VueDUnPoint;
   /** Les portes qu'un corps posé touche à `porteeM` mètres au plus. */
   portesAPortee(p: PiedPose, porteeM: number): PorteDuBati[];
   /** Aucun des `corps` n'est-il sur la course de la porte ? */
@@ -469,13 +476,17 @@ function espaceDuSocle(socle: Socle, portesOuvertes: ReadonlySet<string>): Espac
   if (retenu) return retenu;
   const { bati, reperes: { enReleve, enScene }, coteDe, pointAu, separe } = socle, marches = new Map<string, MarcheDansLEspace>();
   const [p, q] = [{ x: socle.bornes.x0, y: socle.bornes.y0 }, { x: socle.bornes.x1, y: socle.bornes.y1 }].map(enScene);
-  const pied = (c: PiedPose): Pied => ({ ...enReleve(c), h: c.h ?? 0 });
+  const pied = (c: PiedPose): Pied => ({ ...enReleve(c), h: c.h ?? 0 }), piedDe = (c: PiedPose) => c.h ?? coteDe(c) ?? 0;
   const espace: Espace = {
     bati, coteDe, bornes: { x0: p.x, y0: p.y, x1: q.x, y1: q.y }, pointA: (c, h) => pointAu({ ...enReleve(c), h }),
     pieceA(c) { const h = coteDe(c); return h === null ? undefined : socle.pieceA(enReleve(c), h); },
     separe: (a, b) => separe(pied(a), pied(b), (id) => portesOuvertes.has(id)),
+    regard: (oeil, { cotes, rayonM, ...cible }, { corps = [], voiles = [] } = {}) => socle.regard()(pied(oeil), { ...enReleve(cible), cotes, rayonM }, (id) => portesOuvertes.has(id), {
+      corps: corps.map((c) => ({ ...enReleve(c.p), h: piedDe(c.p), rayonM: c.rayonM })),
+      voiles: voiles.map((v) => ({ ...v, cordes: (a, b) => v.cordes(enScene(a), enScene(b)) })),
+    }),
     portesAPortee(c, porteeM) {
-      const de = pied({ ...c, h: c.h ?? coteDe(c) ?? 0 });
+      const de = pied({ ...c, h: piedDe(c) });
       return bati.portes.filter((porte) => {
         const { id, x, z, nx, nz, baseM = 0 } = porte;
         if (Math.abs(de.h - baseM) > ENJAMBEE_M || Math.hypot(x - de.x, z - de.y) > porteeM + porte.largeur / 2) return false;
@@ -501,6 +512,20 @@ function espaceDuSocle(socle: Socle, portesOuvertes: ReadonlySet<string>): Espac
   };
   socle.espaces.set(portesOuvertes, espace);
   return espace;
+}
+
+/** La cote (m) où se pose un pied en `p`, sur une scène sans cases. */
+export const coteDuPied = (scene: Scene, p: PiedPose, cat: Catalogue = catalogueDuProcessus()): number => p.h ?? espaceDeLaScene(scene, cat).coteDe(p) ?? 0;
+
+/** Où tombe en `p` ce qui vole de la cote de `depuis` : au déplacement libre, l'étage de cette cote s'il va jusque-là. */
+export const pointDeChute = (scene: Scene | null, p: Point, depuis: PiedPose, cat: Catalogue = catalogueDuProcessus()): Pt =>
+  scene?.deplacement === 'libre' ? espaceDeLaScene(scene, cat).pointA(p, coteDuPied(scene, depuis, cat)) : p;
+
+/** Le rectangle où tient tout ce qui se pose, au plan de la scène : la carte, ou ce que la marche couvre (`Espace.bornes`). */
+export function bornesDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus()): { x?: number; y?: number; w: number; h: number } {
+  if (scene.deplacement !== 'libre') return scene.dimensions;
+  const { x0, y0, x1, y1 } = espaceDeLaScene(scene, cat).bornes;
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
 /** Deux points sont-ils au même niveau : la même couche sur une grille, une enjambée d'écart au plus au déplacement libre ? */

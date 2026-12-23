@@ -13,7 +13,7 @@
  * (`Scene.metresPerTile`, défaut `LDB 15 l.12`).
  */
 import { Scene, type SceneDuVolume, type SceneEntity, heightAt, hauteurDe, edgeOf, areteOcculte, tileAt, wallOnSight } from './scene';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, type Echelle, sceneMetresPerTile } from '../../geometry/grid';
 import { estAbsent } from './terrain';
 import {
   caseDansGrille,
@@ -27,13 +27,15 @@ import {
   type GrilleDesPlanchers,
 } from './opacite';
 import { oeilDeLaCase } from './iso';
-import { hauteursVisees, regardCache } from './lineOfSight';
+import { hauteursVisees, losClear, regardCache } from './lineOfSight';
+import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
+import { type PartDeZone, voilesDe } from './zones';
 import { etendueDeLArete } from './aretes';
 import { sceneIsDark } from './sceneRules';
 import { ancreDuDecor } from './footprint';
 import { piedDuDecor } from './poseDuDecor';
 import { Pt } from './path';
-import { chebyshev } from '../../engine/grid';
+import { chebyshev, distanceEntre } from '../../engine/grid';
 import { isHeld } from '../../engine/weaponLoad';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -322,10 +324,10 @@ export function combatantLights(c: {
  * nul ; `noir` sinon. Le rayon de vue n'y entre pas. PUR. `LDB 74 l.58` ; `LDB 11 l.176` ; `LDB 85 l.191` ;
  * `CRB 024 l.31` ; `CRB 036 l.160` ; `CRB 021 l.432`
  */
-export function eclairageDeLaCase(c: Pt, light: LightField, spectateur: Viewer, cat: Catalogue): 'plein' | 'penombre' | 'noir' {
+export function eclairageDeLaCase(c: Pt, light: LightField, spectateur: Viewer, cat: Catalogue, echelle: Echelle = 1): 'plein' | 'penombre' | 'noir' {
   const z = c.z ?? 0;
   if (light.sourceLit?.has(`${c.x},${c.y},${z}`) || light.ambient >= regle('eclairage-seuil-pleine-lumiere', cat) || spectateur.seesInDark) return 'plein';
-  if (chebyshev(spectateur.pos, c) <= spectateur.darkTiles && light.at(c.x, c.y, z) > 0) return 'plein';
+  if (distanceEntre(echelle, spectateur.pos, c) <= spectateur.darkTiles && light.at(c.x, c.y, z) > 0) return 'plein';
   return light.ambient > 0 ? 'penombre' : 'noir';
 }
 
@@ -350,17 +352,79 @@ function falloff(d: number, radius: number): number {
   return Math.max(0, 1 - d / radius);
 }
 
+/** Les points du plan que `juge` retient, clé `x,y,z`, chacun jugé une fois, quand on le demande ; les clés ajoutées en sont
+ *  aussi, et sont les seules qu'on énumère. */
+class PointsJuges extends Set<string> {
+  readonly #juges = new Map<string, boolean>();
+  constructor(private readonly juge: (p: Required<Pt>, cle: string) => boolean) { super(); }
+  override has(cle: string): boolean {
+    if (super.has(cle)) return true;
+    const deja = this.#juges.get(cle);
+    if (deja !== undefined) return deja;
+    const [x, y, z] = cle.split(',').map(Number), vaut = this.juge({ x, y, z }, cle);
+    this.#juges.set(cle, vaut);
+    return vaut;
+  }
+}
+
+/** L'union de `vues` et des clés `siens`. */
+export function reunirLesVues(vues: readonly Set<string>[], siens: Iterable<string>): Set<string> {
+  const vue = vues.some((v) => v instanceof PointsJuges) ? new PointsJuges((_, cle) => vues.some((v) => v.has(cle))) : new Set<string>();
+  for (const v of vues) for (const k of v) vue.add(k);
+  for (const k of siens) vue.add(k);
+  return vue;
+}
+
+/** Le champ de lumière d'une scène sans cases : l'éclat des sources au point demandé, là où leur flamme se voit. */
+function lumiereAuPoint(scene: Scene, ambient: number, sources: readonly LightSource[], smoke: readonly PartDeZone[], cat: Catalogue, extension: number): LightField {
+  /** Au premier point demandé : le bâti d'une ville est long à lire. */
+  const lireLeLieu = () => ({
+    espace: espaceDeLaScene(scene, cat), voiles: voilesDe(scene, smoke, cat),
+    flammes: sources.map((s) => {
+      const { x, y, h } = s.foyer ?? { x: 0, y: 0, h: FLAME_LIFT_M };
+      return { x: s.pos.x + x, y: s.pos.y + y, h: coteDuPied(scene, { ...s.pos, z: s.z }, cat) + h, rayon: s.radiusTiles + extension };
+    }),
+  });
+  let lieu: ReturnType<typeof lireLeLieu> | undefined;
+  const parts = new Map<string, number>();
+  /** L'éclat de la flamme la plus vive au point, 0 au bord de son rayon, -1 hors de toutes. */
+  function eclat(p: Required<Pt>): number {
+    const cle = `${p.x},${p.y},${p.z}`, deja = parts.get(cle);
+    if (deja !== undefined) return deja;
+    const { espace, voiles, flammes } = lieu ??= lireLeLieu(), { oeil, milieu, pieds } = hauteursVisees(scene, p, cat);
+    const part = flammes.map((f) => ({ f, d: Math.hypot(f.x - p.x, f.y - p.y, rayonEnCases(f.h - milieu, sceneMetresPerTile(scene))) })).filter(({ f, d }) => d <= f.rayon)
+      .map(({ f, d }) => ({ f, eclat: falloff(d, f.rayon) })).sort((a, b) => b.eclat - a.eclat)
+      .find(({ f }) => !espace.regard(f, { ...p, cotes: [oeil, milieu, pieds] }, { voiles }).blocked)?.eclat ?? -1;
+    parts.set(cle, part);
+    return part;
+  }
+  return { at: (x, y, z = 0) => Math.max(ambient, eclat({ x, y, z })), ambient, sourceLit: new PointsJuges((p) => eclat(p) >= 0) };
+}
+
+/** Ce que voient les `viewers` d'une scène sans cases : un point qu'ils regardent, éclairé pour l'un d'eux. */
+function vueAuPoint(scene: Scene, viewers: readonly Viewer[], light: LightField, smoke: readonly PartDeZone[], cat: Catalogue): Set<string> {
+  const echelle = echelleDe(scene), seuilDeVue = regle('eclairage-seuil-de-vue', cat);
+  return new PointsJuges((p, cle) => viewers.some((v) => {
+    const ici: PiedPose = { ...v.pos, z: v.z }, d = distanceEntre(echelle, v.pos, p);
+    if (!d && (v.z ?? 0) === p.z) return true;
+    const aPortee = d <= Math.max(v.radiusTiles, v.darkTiles);
+    const eclaire = () => (aPortee && ((d <= v.radiusTiles && light.at(p.x, p.y, p.z) >= seuilDeVue) || eclairageDeLaCase(p, light, v, cat, echelle) === 'plein')) || !!light.sourceLit?.has(cle);
+    return losClear(scene, ici, p, smoke, cat) && eclaire();
+  }));
+}
+
 /**
  * Champ de lumière de la scène : plancher `ambient` (0..1) partout, rehaussé par chaque source
  * (dégradé `falloff`, combinaison par max) — une source n'éclaire une case que si la Ligne de Vue
  * source→case est dégagée (la lumière ne traverse pas les murs). Le dégradé est le rendu ; la règle est le rayon entier
- * de la donnée (`sourceLit`), majoré de `extensionTiles` pour un spectateur à Vision nocturne. PUR. `LDB 74 l.58` ;
- * `LDB 11 l.176`
+ * de la donnée (`sourceLit`), majoré de `extensionTiles` pour un spectateur à Vision nocturne. Au déplacement libre,
+ * `lumiereAuPoint`. PUR. `LDB 74 l.58` ; `LDB 11 l.176`
  */
 export function computeLightField(
-  scene: Scene, ambient: number, sources: readonly LightSource[], smoke: Pt[] = [],
+  scene: Scene, ambient: number, sources: readonly LightSource[], smoke: readonly PartDeZone[] = [],
   occ?: Occ, cat: Catalogue = catalogueDuProcessus(), extensionTiles = 0,
 ): LightField {
+  if (scene.deplacement === 'libre') return lumiereAuPoint(scene, ambient, sources, smoke, cat, extensionTiles);
   const opacite = occ ?? buildOpaque(scene, cat);
   const { w, h } = scene.dimensions;
   const smokeSet = new Set(smoke.map((s) => `${s.x},${s.y}`));
@@ -389,12 +453,14 @@ export function computeLightField(
  * de Vue est dégagée ET (en pleine lumière pour le viewer, `eclairageDeLaCase`, OU dans son rayon de vue ET
  * éclairée au seuil de vue), à tout étage, au-dessus comme au-dessous du viewer : un plancher ne cache que ce que
  * `rayBlocked` lui fait couvrir. Une masse opaque se voit à son pied (`piedDeMasse`). Une case d'AIR (`estAbsent`) n'a pas
- * de surface à viser : elle se voit par sa colonne, au-dessus d'une case vue, jusqu'au premier sol (`airDeLaColonne`). PUR.
+ * de surface à viser : elle se voit par sa colonne, au-dessus d'une case vue, jusqu'au premier sol (`airDeLaColonne`). Au
+ * déplacement libre, `vueAuPoint`. PUR.
  */
 export function computeVisible(
-  scene: Scene, viewers: Viewer[], light: LightField, smoke: Pt[] = [],
+  scene: Scene, viewers: Viewer[], light: LightField, smoke: readonly PartDeZone[] = [],
   occ?: Occ, cat: Catalogue = catalogueDuProcessus(),
 ): Set<string> {
+  if (scene.deplacement === 'libre') return vueAuPoint(scene, viewers, light, smoke, cat);
   const opacite = occ ?? buildOpaque(scene, cat);
   const { w, h } = scene.dimensions;
   const smokeSet = new Set(smoke.map((s) => `${s.x},${s.y}`));

@@ -16,7 +16,8 @@ import type { EscalierDuBati } from '../bati/escaliersDuBati';
 import type { PorteDuBati } from '../bati/portesDuBati';
 import { reperesDuReleve } from '../reperesDuReleve';
 import { memoByRefDeps } from '../sceneMemo';
-import { heightAt, type Emprise, type Scene } from '../scene';
+import { heightAt, type Emprise, type Scene, type SceneEntity } from '../scene';
+import type { PropData } from '../../../data/schemas/props.types';
 import { aUnCorpsSolide } from '../sceneRules';
 import { ancreDuDecor } from '../footprint';
 import { piedDuDecor } from '../poseDuDecor';
@@ -72,28 +73,31 @@ export const FROLEMENT_DE_LA_VIS_M = 0.06;
 export const toucheLaVis = ({ x, z, rayon }: Pick<EscalierDuBati, 'x' | 'z' | 'rayon'>, de: Point, vers: Point, rayonM = RAYON_DE_L_OEIL_M) =>
   carreDeLaDistanceAuSegment({ x, y: z }, de, vers) < (rayon + rayonM - FROLEMENT_DE_LA_VIS_M) ** 2;
 
-export type ContourDeDecor = Point[] & { sommetM: number };
+/** Un départ de fumée, et sa cote (m) au-dessus du sol. */
+type ContourDeFoyer = Point[] & { sommetM: number };
+/** Une primitive du décor `pose`, entre deux cotes. */
+interface PrismeDeDecor { pose: string; prop: PropData; contour: Point[]; bas: number; haut: number }
 /** Ceux que contournent portes et âtres, et les départs de fumée que relient les cheminées. */
-export interface DecorsDuBati { auSol: readonly ContourDeDecor[]; foyers: readonly ContourDeDecor[] }
+export interface DecorsDuBati { auSol: readonly Point[][]; foyers: readonly ContourDeFoyer[] }
 
-/** Les faces de chaque primitive des décors solides posés au niveau `z`. */
-function* primitivesDesDecors(scene: Scene, cat: Catalogue, z: number) {
+/** Les faces de chaque primitive des décors que `retenu` garde au niveau `z`, les solides par défaut. */
+function* primitivesDesDecors(scene: Scene, cat: Catalogue, z: number, retenu = (e: SceneEntity, _prop: PropData) => aUnCorpsSolide(scene, e, cat)) {
   const mpc = sceneMetresPerTile(scene);
   for (const e of scene.entities) {
-    if (e.kind !== 'prop' || (e.z ?? 0) !== z || !aUnCorpsSolide(scene, e, cat)) continue;
+    if (e.kind !== 'prop' || (e.z ?? 0) !== z) continue;
     const decor = decorEnVolume(e.decor?.id, e.facing, cat);
-    if (!decor) continue;
+    if (!decor || !retenu(e, decor.prop)) continue;
     const { prop, cap } = decor;
     const ancrage = { ancre: ancreDuDecor(e, mpc, cat), facing: cap, baseHeightM: piedDuDecor(scene, e, cat) };
     yield {
-      prop, sol: heightAt(scene, e.pos.x, e.pos.y, z),
+      pose: e.id, prop, sol: heightAt(scene, e.pos.x, e.pos.y, z),
       primitives: prop.volume.primitives.map((primitive) => buildPropVolumes({ ...prop, volume: { ...prop.volume, primitives: [primitive] } }, ancrage, mpc)),
     };
   }
 }
 
 /** Le départ de fumée de chaque foyer à conduit posé au sol (`PropData.conduit`) : le contour et la cote de sa primitive la plus haute. */
-export function departsDeFumee(scene: Scene, cat: Catalogue): ContourDeDecor[] {
+export function departsDeFumee(scene: Scene, cat: Catalogue): ContourDeFoyer[] {
   return [...primitivesDesDecors(scene, cat, 0)].filter(({ prop }) => prop.conduit).map(({ sol, primitives }) => {
     const sommets = primitives.map((faces) => Math.max(...faces.flatMap(({ poly }) => poly.map((p) => p.h))));
     const haut = Math.max(...sommets);
@@ -101,21 +105,27 @@ export function departsDeFumee(scene: Scene, cat: Catalogue): ContourDeDecor[] {
   });
 }
 
-const contoursRetenus = memoByRefDeps<Scene, ContourDeDecor[]>();
+const contoursRetenus = memoByRefDeps<Scene, Point[][]>();
 /** Contours de la vue au sol, retenus par scène. Chaque primitive solide est projetée séparément jusqu'à hauteur d'œil. */
 export const contoursDesDecors = (scene: Scene, cat: Catalogue, z: number, oeilM: number) =>
   contoursRetenus(scene, [cat, z, oeilM], () => projeterLesDecors(scene, cat, z, oeilM));
 
-function projeterLesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: number): ContourDeDecor[] {
-  const contours: ContourDeDecor[] = [];
+/** Les décors du sol qui couvrent ou cachent (`PropData.cover`, `PropData.opaque`), primitive par primitive, sur toute leur
+ *  hauteur. */
+export const prismesDesDecors = (scene: Scene, cat: Catalogue): PrismeDeDecor[] => [...primitivesDesDecors(scene, cat, 0, (_, prop) => !!prop.opaque || !!prop.cover)]
+  .flatMap(({ pose, prop, primitives }) => primitives.map((faces) => {
+    const points = faces.flatMap(({ poly }) => poly), cotes = points.map((p) => p.h);
+    return { pose, prop, contour: enveloppeConvexe(points), bas: Math.min(...cotes), haut: Math.max(...cotes) };
+  }));
+
+function projeterLesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: number): Point[][] {
+  const contours: Point[][] = [];
   for (const { sol, primitives } of primitivesDesDecors(scene, cat, z)) {
     const haut = sol + oeilM;
     for (const faces of primitives) {
       const points: Point[] = [];
-      let sommet = -Infinity;
       for (const { poly } of faces) {
         for (const [i, a] of poly.entries()) {
-          sommet = Math.max(sommet, a.h);
           if (a.h <= haut) points.push(a);
           const b = poly[(i + 1) % poly.length];
           if ((a.h <= haut) === (b.h <= haut)) continue;
@@ -123,7 +133,7 @@ function projeterLesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: numbe
           points.push({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) });
         }
       }
-      if (points.length) contours.push(Object.assign(enveloppeConvexe(points), { sommetM: sommet - sol }));
+      if (points.length) contours.push(enveloppeConvexe(points));
     }
   }
   return contours;
@@ -185,11 +195,11 @@ const maisonsAuPied = (scene: Scene, z: number, portes: readonly PorteDuBati[], 
     return { emprise, plein: plein ? contour : undefined, ouverte: { points, murs, battants, conduits: conduits.filter((c) => c.emprise === e.id) } };
   }));
 
-/** Ce qu'un trajet ne compte pas : la cage de la maison qu'il monte, et les murs de celles dont un plan les porte (`espaceLibre`). */
-export interface HorsDuTrajet { cage?: string; murs?: ReadonlySet<string> }
+/** Ce qu'un trajet ne compte pas : la cage de la maison qu'il monte, les murs de celles dont un plan les porte (`espaceLibre`), et les décors. */
+export interface HorsDuTrajet { cage?: string; murs?: ReadonlySet<string>; decors?: true }
 
 type EstOuverte = (porte: PorteDuBati) => boolean;
-type Passage = (depart: Point, arrivee: Point, hors?: HorsDuTrajet, hauteurDeVueM?: number) => boolean;
+type Passage = (depart: Point, arrivee: Point, hors?: HorsDuTrajet) => boolean;
 /** Ce que le bâti met sur la route d'un corps de rayon `rayonM`, haut de `oeilM`. */
 interface SurLaRoute { portes: readonly PorteDuBati[]; courtines: readonly (readonly Point[])[]; conduits: readonly Conduit[]; escaliers: readonly EscalierDuBati[]; rayonM: number }
 
@@ -205,12 +215,12 @@ export function passagesDuCorps(scene: Scene, cat: Catalogue, z: number, oeilM: 
   const { enScene, enReleve } = reperesDuReleve(scene);
   const enCases = (p: { x: number; z: number }) => enScene({ x: p.x, y: p.z });
   type Maison = Omit<NonNullable<MaisonAuPied['ouverte']>, 'points'> & { emprise: string; cage?: EscalierDuBati };
-  /** Un contour plein, celui de la maison `emprise` ou d'un décor de sommet `sommetDecorM`, ou une maison où l'on entre. */
-  type Obstacle = { plein: readonly Point[]; emprise?: string; sommetDecorM?: number } | { plein?: undefined; maison: Maison };
+  /** Un contour plein, celui de la maison `emprise` ou d'un décor, ou une maison où l'on entre. */
+  type Obstacle = { plein: readonly Point[]; emprise?: string; decor?: true } | { plein?: undefined; maison: Maison };
   const cages = new Map<string, EscalierDuBati>();
   if (z === 0) for (const c of escaliers) if (!c.baseM) cages.set(c.emprise, c);
   function* obstacles(): Generator<readonly [BoiteDuPlan, Obstacle]> {
-    for (const contour of contoursDesDecors(scene, cat, z, oeilM)) yield [boiteDe(contour, rayon), { plein: contour, sommetDecorM: contour.sommetM }];
+    for (const contour of contoursDesDecors(scene, cat, z, oeilM)) yield [boiteDe(contour, rayon), { plein: contour, decor: true }];
     for (const courtine of courtines) yield [boiteDe(courtine, rayon), { plein: courtine }];
     for (const { emprise, plein, ouverte } of maisonsAuPied(scene, z, portes, conduits, enCases, mpc)) {
       if (plein) yield [boiteDe(plein, rayon), { plein, emprise }];
@@ -218,11 +228,8 @@ export function passagesDuCorps(scene: Scene, cat: Catalogue, z: number, oeilM: 
     }
   }
   const unObstacle = indexDeBoites(obstacles(), 16 / mpc);
-  return (estOuverte) => (depart, arrivee, hors, hauteurDeVueM) => !unObstacle(depart, arrivee, (o) => {
-    if (o.plein) {
-      if (hauteurDeVueM !== undefined && o.sommetDecorM !== undefined && o.sommetDecorM < hauteurDeVueM) return false;
-      return !(o.emprise && hors?.murs?.has(o.emprise)) && toucheLeBati(o.plein, r2, depart, arrivee);
-    }
+  return (estOuverte) => (depart, arrivee, hors) => !unObstacle(depart, arrivee, (o) => {
+    if (o.plein) return !(o.decor && hors?.decors) && !(o.emprise && hors?.murs?.has(o.emprise)) && toucheLeBati(o.plein, r2, depart, arrivee);
     const m = o.maison;
     if (!hors?.murs?.has(m.emprise) && m.murs.some((mur) => toucheLeBati(mur, r2, depart, arrivee))) return true;
     if (m.battants.some(({ p, ouvert, ferme }) => {
