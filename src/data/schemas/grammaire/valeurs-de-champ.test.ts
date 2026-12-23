@@ -312,6 +312,8 @@ const NOMMES = [
   'selfWound|weaponDamageActLast|actionPenalty|loseMovement|loseAction|trauma|hitAlly|misfire',
   'weapon|ammo|armour|inventory',
   'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement',
+  // `sousTypeDOptionSchema` (#6196) : le sous-type des Qualités qu'une option de `choix` tirée du catalogue propose.
+  'arme|objet',
   'ailleurs|perdu',
   'allie|ennemi',
   // `attitudeSchema` (`grammaire/faction.ts`) : le cran d'une faction envers une autre, MyEdO/game#7191.

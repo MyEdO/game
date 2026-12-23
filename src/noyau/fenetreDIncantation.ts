@@ -39,16 +39,15 @@ import {
 import { ancreDeLaZdE } from '../engine/spellRange';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
-import { effetDeLOption, prixDeLOption } from './codex/describe';
+import { effetDeLOption, nomDeLOption, prixDeLOption } from './codex/describe';
 import type { PendingCast } from './pendings';
-import { optionsPrises, type OptionDuLancement } from '../engine/optionsDuLancement';
+import { nombreDePrises, optionsPrises, prisesAuPlus, type OptionDuLancement } from '../engine/optionsDuLancement';
 import { zoneNonPosee } from './targetingHolder';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { canCastFromGrimoire } from '../engine/grimoire';
 import type { SpellData } from '../data';
-import type { Combatant } from '../engine/types';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { evaluateTest, cibleBrute } from '../engine/tests';
 import {
@@ -64,6 +63,7 @@ import {
   castOvercastSurplus,
 } from '../engine/magic';
 import type { TestDesigne } from '../engine/skills';
+import type { Combatant } from '../engine/types';
 import {
   cransDOption,
   drRestantsDeSurincantation,
@@ -226,7 +226,7 @@ export function refusDuPasDeSurincantation(s: EtatDIncantation, axe: OvercastAxi
 }
 
 /** Ce qui refuse de tenir `cles` pour la liste des options de Surincantation prises : jet non lancé, lanceur d'un autre
- *  siège, zone déjà posée, option non offerte ou en double, condition non tenue d'une option qui s'ajoute, seconde zone ou
+ *  siège, zone déjà posée, option non offerte ou au-delà de son maximum (`prisesAuPlus`), condition non tenue d'une option qui s'ajoute, seconde zone ou
  *  second rebond, DR que les axes gardés ne laissent pas (`surincantationRejugee`). LDB 47 l.15-17 */
 export function refusDesOptionsDeSurincantation(s: EtatDIncantation, cles: readonly string[]): RaisonDuRefus | null {
   const cat = catalogueDu(s);
@@ -235,8 +235,8 @@ export function refusDesOptionsDeSurincantation(s: EtatDIncantation, cles: reado
   if (!influencesLocally(s, e.lanceur.id)) return { motif: 'jetFerme', fermeture: 'rangeeTemoin' };
   if (e.pc.zone?.center) return { motif: 'axeFerme' };
   const prises = optionsPrises(e.groupes, cles);
-  if (prises.length !== cles.length) return { motif: 'choixHorsBornes' };
-  const nouvelles = prises.filter((o) => !e.pc.optionsDeSurincantation?.includes(o.cle));
+  if (prises.length !== cles.length || prises.some((o) => nombreDePrises(cles, o.cle) > prisesAuPlus(o, e.lanceur, cat))) return { motif: 'choixHorsBornes' };
+  const nouvelles = prises.filter((o) => nombreDePrises(cles, o.cle) > nombreDePrises(e.pc.optionsDeSurincantation ?? [], o.cle));
   const condition = e.groupes.find((g) => !g.ouvert && g.options.some((o) => nouvelles.includes(o)))?.condition;
   if (condition) return { motif: 'conditionDOptionNonTenue', condition };
   const apres = etatDeLaSurincantation(s, cat, surincantationRejugee(s, { ...e.pc, optionsDeSurincantation: prises.map((o) => o.cle) }));
@@ -308,9 +308,9 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
   };
 }
 
-/** L'option de Surincantation `o` en une ligne : son libellé, son coût, ce qu'elle fait et le prix de son groupe. LDB 47 l.17 */
-function libelleDeLOption(o: OptionDuLancement, prix: Parameters<typeof prixDeLOption>[0] | undefined, cat: Catalogue): string {
-  const option = t('codex.surincantation.option', { label: o.label, dr: o.dr });
+/** L'option de Surincantation `o`, nommée `option` avec son coût, en une ligne : ce qu'elle fait et le prix de son groupe.
+ *  LDB 47 l.17 */
+function libelleDeLOption(o: OptionDuLancement, option: string, prix: Parameters<typeof prixDeLOption>[0] | undefined, cat: Catalogue): string {
   const effet = effetDeLOption(o, [], cat);
   return prix ? t('codex.surincantation.optionEffetEtPrix', { option, effet, prix: prixDeLOption(prix, [], cat) }) : t('codex.surincantation.optionEtEffet', { option, effet });
 }
@@ -320,6 +320,20 @@ export function niDuSortPour(s: EtatDIncantation, lanceur: Combatant, sort: Spel
   if (castInfoIsPrayer(sort) || sort.cn == null) return null;
   const effectif = effectiveSpellOf({ spellId: sort.id, grimoire: canCastFromGrimoire(lanceur, sort, cat) }, lanceur, cat) ?? sort;
   return castingNumberOf(effectif, magieDuLieu(s), [], lanceur, cat) ?? null;
+}
+
+/** Ce que la fenêtre offre pour `o`, `prises` tenues : la prendre ou la rendre, d'une unité à la fois, ses prises et son
+ *  maximum dits, si elle se prend plusieurs fois. LDB 47 l.17 */
+function lignesDeLOption(o: OptionDuLancement, prises: readonly string[], prix: Parameters<typeof prixDeLOption>[0] | undefined, lanceur: Combatant, cat: Catalogue): Pick<SelectionNommee['options'][number], 'valeur' | 'libelle'>[] {
+  const n = nombreDePrises(prises, o.cle);
+  const rendue = prises.filter((_, i) => i !== prises.lastIndexOf(o.cle));
+  if (!o.chaque) return [{ valeur: n ? rendue : [...prises, o.cle], libelle: libelleDeLOption(o, nomDeLOption(o, cat), prix, cat) }];
+  const max = prisesAuPlus(o, lanceur, cat);
+  const compte = max === Infinity ? String(n) : t('ecran.jauge', { courant: n, max });
+  return [
+    { valeur: [...prises, o.cle], libelle: libelleDeLOption(o, t('incantation.option.prendre', { option: nomDeLOption({ ...o, max: undefined }, cat), compte }), prix, cat) },
+    ...(n ? [{ valeur: rendue, libelle: t('incantation.option.rendre', { option: o.label, compte }) }] : []),
+  ];
 }
 
 /** La fenêtre d'incantation ouverte (`pendingCast`), `null` sans incantation en attente. PUR. */
@@ -413,10 +427,8 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     options: groupes.some((g) => g.options.length)
       ? {
           geste: gesteDuReglage('incantation', 'optionsDeSurincantation'), libelle: libelleDuReglage('incantation', 'optionsDeSurincantation', cat), choisies: [...prises],
-          options: groupes.flatMap(({ prix, options }) => options.map((o) => {
-            const valeur = prises.includes(o.cle) ? prises.filter((cle) => cle !== o.cle) : [...prises, o.cle];
-            return { valeur, libelle: libelleDeLOption(o, prix, cat), refus: refusDesOptionsDeSurincantation(s, valeur) };
-          })),
+          options: groupes.flatMap(({ prix, options }) => options.flatMap((o) => lignesDeLOption(o, prises, prix, lanceur, cat)))
+            .map((ligne) => ({ ...ligne, refus: refusDesOptionsDeSurincantation(s, ligne.valeur) })),
         }
       : null,
     pose: zoneAPoser && res && s.battle ? { refus: refusDeLaPose(s, true) } : null,
