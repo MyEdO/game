@@ -92,11 +92,12 @@
   .interlude .enseignes .enseigne > div:nth-child(2) { flex: 1; }
   .interlude .nouvelles { position: static; }
   .interlude .retour { position: static; margin: 0 16px; }
-  .interlude [data-zone="fenetre.gestes"] { order: 1; }
+  .interlude .scene-fixe > [data-zone="fenetre.gestes"] { order: 1; }
+  .interlude .scene-fixe > .fenetre-au-role { order: -1; }
 }
 
 /* Sur le terrain les pions portent une ombre, le halo de sélection reste au plateau. */
-.silhouette .figurine .halo { fill:var(--ombre); transform:scale(.7,.32); }
+:is(.silhouette,.niche) .figurine .halo { fill:var(--ombre); transform:scale(.7,.32); }
 .silhouette .figurine .socle { display:none; }
 
 /* Le dossier reste lisible pendant le choix. Les boutons de validation viennent en dernier. */

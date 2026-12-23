@@ -11,6 +11,7 @@ import { contourRecule } from '../../../geometry/contour';
 import { appliquer } from './angles';
 import { atelierDeBati, type AtelierDeBati, type PointDeBati } from './atelier';
 import { couvrirDePlanches } from './couverture';
+import { piquesDeFaitage } from './garnitures';
 import { girouette } from './girouette';
 import { couleur, F, lotDe, type NiveauDeFacade, type Plan, W } from './lot';
 import { baieDePignon } from './menuiserie';
@@ -142,19 +143,26 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
   atelier.rattacher(emprise.id, null, 'masse');
   const lignes = comble.lignes();
   const faitages = maison.visExterieure ? [] : toiture.crest(x, z, a, lignes, color, maison.couverture);
+  if (maison.faitage) piquesDeFaitage(atelier, faitages, i);
   if (maison.girouette) girouette(atelier, faitages, maison.girouette, a);
 
   // versants : triangles du contour par earcut, comme `ShapeUtils.triangulateShape` de three r180, coupés par le comble
   const indices: number[] = earcut(ring.flat());
   const tris = Array.from({ length: indices.length / 3 }, (_, k) => indices.slice(3 * k, 3 * k + 3));
 
+  // Un angle arrondi ou une tour est une suite de pans étroits : le fil de la matière court de l'un à l'autre.
+  const depart = (anneau: readonly Plan[], k: number) => {
+    let l = 0;
+    for (let i = 0; i < k; i++) l += Math.hypot(anneau[i + 1][0] - anneau[i][0], anneau[i + 1][1] - anneau[i][1]);
+    return l;
+  };
   if (maison.visExterieure) {
     for (let j = 0; j < ring.length; j++) {
       const [u, v] = ring[j], [U, V] = ring[(j + 1) % ring.length];
       const longueur = Math.hypot(U - u, V - v);
       atelier.rattacher(emprise.id, j, 'masse');
       for (const [bas, haut] of [[0, story], [story, h]]) {
-        face('stone', rock, [[u, bas, v], [U, bas, V], [U, haut, V], [u, haut, v]], longueur / 3, (haut - bas) / 3);
+        face('stone', rock, [[u, bas, v], [U, bas, V], [U, haut, V], [u, haut, v]], longueur / 3, (haut - bas) / 3, depart(ring, j) / 3 % 1);
       }
     }
     atelier.rattacher(emprise.id, null, 'masse', true);
@@ -219,6 +227,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
       atelier.base(x, z, a);
     }
     const count = Math.max(1, Math.round(len / (hovel ? 5.3 : store ? 7.2 : 8.6))), span = len / count;
+    const debut = depart(anneau, k);
     for (let j = 0; j < count; j++) {
       const point = (t: number, yy: number, off: number): PointDeBati => [
         u + ((U - u) * (j + t)) / count + ((V - v) * off) / len,
@@ -227,6 +236,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
       ];
       const strip = (mat: string, c: number, b: number, t: number, L: number, R: number, off: number, ...uv: [u?: number, v?: number, s?: number, t?: number]) => {
         if (maison.ossatureBois && off === 0 && mat !== 'facades') return;
+        if (uv[0] !== undefined) uv[2] ??= (debut / span + j + L) * uv[0] / (R - L) % 1;
         if (tranche) {
           const bas = Math.max(b, tranche.bas), haut = Math.min(t, tranche.haut);
           if (haut <= bas) return;

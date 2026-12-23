@@ -142,8 +142,8 @@ export function voileImproviseeDuNavire(cles: readonly string[] | undefined, cat
   return facteurDeLaVoileImprovisee(cles, cat) !== undefined;
 }
 
-/** Ce que les Critiques d'un navire retirent à une propulsion. */
-interface AvarieDePropulsion { bloque: boolean; mMod: number; facteur: number; facteurDeVitesse: number }
+/** Ce que les Critiques d'un navire retirent à une propulsion ; `arret` : le nom de la première avarie qui l'arrête. */
+interface AvarieDePropulsion { bloque: boolean; arret: string | null; mMod: number; facteur: number; facteurDeVitesse: number }
 
 /** L'avarie de `propulsion` sous les Critiques `cles` : ceux qui frappent une de ses Localisations.
  *  MDG 13 l.710-718, l.751-756 */
@@ -156,6 +156,7 @@ export function avarieDeLaPropulsion(
   });
   let mMod = 0;
   let facteur = 1;
+  let arret: string | null = null;
   const improvisation = facteurDeLaVoileImprovisee(siennes, cat);
   for (const cle of siennes) {
     const { entree } = entreeDuCritiqueDeNavire(cle, cat);
@@ -164,10 +165,11 @@ export function avarieDeLaPropulsion(
       if (op.op !== 'moveScale') continue;
       if (improvisation !== undefined && op.num === 0 && entree.reparationDeVoile) continue;
       facteur *= op.num / op.den;
+      if (op.num === 0) arret ??= entree.label;
     }
   }
   const facteurDeVitesse = improvisation ?? 1;
-  return { bloque: facteur === 0, mMod, facteur: facteur * facteurDeVitesse, facteurDeVitesse };
+  return { bloque: facteur === 0, arret, mMod, facteur: facteur * facteurDeVitesse, facteurDeVitesse };
 }
 
 /** Le Mouvement `m` après l'avarie de sa propulsion. MDG 13 l.710-718, l.751-756. PUR. */

@@ -1,0 +1,13 @@
+{
+  "model": "decor--statue-de-magnus.glb",
+  "model_sha256": "23b88a0370210b6e8df5473cd527bbc7e0f5639ae85814645ef1630a03d15e43",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

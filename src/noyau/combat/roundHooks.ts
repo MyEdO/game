@@ -6,7 +6,7 @@
  * l'import. Le golden `roundBoundary.golden.hors-store.test.ts` fige l'ordre + les tirages RNG byte-pour-byte.
  */
 import { campOf, type Camp } from '../../engine/relations';
-import { rollSansPilote, surfaceOf, monoStep, choiceStep, pousseSi, type RollRequest } from '../rollSeam';
+import { surfaceOf, monoStep, choiceStep, pousseSi, type RollRequest } from '../rollSeam';
 import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
@@ -28,9 +28,10 @@ import {
 import { suffocationTick } from '../../engine/suffocation';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
-import { zonesRoundTick } from '../monde/zones';
+import { prisesDuRound } from '../monde/zones';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { purgeExpiredSummons } from '../summonFlow';
+import { rollSansPilote } from '../testSansFenetre';
 import { applyTriggeredEffects, fireTriggers, jouerLIssueDuTest, sourcesDEtats, type IssueDuTest } from '../triggeredEffects';
 import { flowHasTest, flowPorteUneOp, reecrireLesOps } from '../../engine/flowCore';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
@@ -38,7 +39,7 @@ import { drainPendingLog } from '../combatEffects';
 import { emitCombatEvent } from '../combatEvents';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
-import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLesFinsDEffet } from './triggeredTest';
+import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLaPriseDeZone, jouerLesFinsDEffet } from './triggeredTest';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
 import { ouvrirLesTestsDuRound } from './turnHooks';
@@ -221,12 +222,16 @@ function prolongerSansPilote(get: Get, set: SetFn, c: Combatant, offres: readonl
   const { catalogue } = get();
   const lignes: EntreeDuJournal[] = [];
   for (const offre of offres) {
-    const jet = isOutOfAction(c, catalogue)
-      ? undefined
-      : rollSansPilote(get, c, TEST_PROLONGATION, testValue(c, TEST_PROLONGATION, undefined, catalogue), 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
-    if (jet) lignes.push({ sorte: 'jet', camp: campDuJet(nomDe(c), { teste: TEST_PROLONGATION, difficulte: 'intermediaire' }, jet), reussi: jet.success });
-    const { journal, echus } = resolvePlusExtension(c, offre, !!jet?.success, catalogue);
-    lignes.push(...journal, ...jouerLesFinsDEffet(get, set, c, echus));
+    const trancher = (tenue: boolean): EntreeDuJournal[] => {
+      const { journal, echus } = resolvePlusExtension(c, offre, tenue, catalogue);
+      return [...journal, ...jouerLesFinsDEffet(get, set, c, echus)];
+    };
+    lignes.push(...(isOutOfAction(c, catalogue)
+      ? trancher(false)
+      : rollSansPilote(get, c, TEST_PROLONGATION, testValue(c, TEST_PROLONGATION, undefined, catalogue), 'intermediaire', battleRng(), (jet) => [
+        { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: TEST_PROLONGATION, difficulte: 'intermediaire' }, jet), reussi: jet.success },
+        ...trancher(jet.success),
+      ], 0, getTestPolicy(catalogue))));
   }
   return lignes;
 }
@@ -440,11 +445,9 @@ export const TABLES = {
       id: 'zones-round-tick', // zones perRound (Grands feux d'U'Zhul, LDB 47 : « au début d'un Round »)
       phase: 'onRoundEnd',
       order: 79,
-      run: ({ get, battle, sink }) => {
-        const { forgerUnId, campaignNarratif, catalogue, scene } = get();
-        const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
-        zonesRoundTick(battle.zones, battle.combatants, battleRng(), forgerUnId, resolveTrapping, catalogue, scene, get().gameTime)
-          .forEach((t) => sink(t.entree, t.combatant));
+      run: ({ get, set, battle, sink }) => {
+        for (const zone of battle.zones ?? []) for (const prise of prisesDuRound(zone, battle.combatants, get().scene, get().catalogue))
+          for (const e of jouerLaPriseDeZone(get, set, prise)) sink(e.entree, prise.cible);
       },
     },
     {
@@ -479,9 +482,10 @@ export const TABLES = {
           // Porteur SURFACÉ au seuil : différé à la cascade influençable (MIROIR du collecteur).
           if (surfaceOf(get, c.id)) continue;
           const cible = testValue(c, RESISTANCE, undefined, catalogue);
-          const jet = rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
-          sink({ sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, jet), reussi: jet.success }, c);
-          for (const e of fatigueApply(c, jet.success, jet.sl, catalogue)) sink(e, c);
+          for (const e of rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), (jet) => [
+            { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, jet), reussi: jet.success },
+            ...fatigueApply(c, jet.success, jet.sl, catalogue),
+          ], 0, getTestPolicy(catalogue))) sink(e, c);
         }
       },
     },

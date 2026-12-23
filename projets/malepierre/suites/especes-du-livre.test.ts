@@ -105,7 +105,7 @@ describe('les espèces du livre Peuples du bestiaire', () => {
       const race = entreeDe('species', espece, cat)!.refChar;
       for (const carriere of colonneNommee(espece)) {
         const races = entreeDe('careers', carriere, cat)?.races;
-        expect(races === undefined || races.includes(race), `${carriere} fermée à la race ${race}`).toBe(true);
+        expect(races === undefined || races.some((r) => r === race), `${carriere} fermée à la race ${race}`).toBe(true);
         expect(carriereSousLEdition(carriere, cat), `${carriere} sans carrière sous l’édition de la partie`).toBeDefined();
       }
       for (let i = 0; i < 3; i++) leverLeMembre(o, brouillonLeve(o, withSpecies(o.partie.tirerUnBrouillon(), espece)));

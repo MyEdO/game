@@ -7,7 +7,6 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { hasCondition } from '../engine/conditions';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { applyOps } from '../engine/ops';
 import type { TestDesigne } from '../engine/skills';
 import { findTableEntry } from '../engine/tables';
 import { vehicleProblemDie } from '../engine/travelTables';
@@ -17,7 +16,7 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { battleRng } from './battleRng';
 import type { TableStepDef } from './cascade';
-import { crochetsDeBlessure } from './combat/perteHorsCoup';
+import { jouerDesOps } from './combatEffects';
 import type { Get, Set } from './flowTypes';
 import type { TravelPlan } from './travelFlow';
 
@@ -67,12 +66,13 @@ export function suiteDuProbleme(get: Get, id: string, auPas = false): { subie: s
   return { subie: pire ?? rangee.id, aMaitriser: rangee.nonMaitrise !== undefined, dites: pire ? [entree] : [] };
 }
 
-/** Le véhicule du trajet et ses `occupants` subissent la rangée `id`, dite après `avant`. EDOC 07 l.266-286 */
+/** Le véhicule du trajet et ses `occupants` subissent la rangée `id`, dite après `avant` ; ses dés s'ouvrent à la porte.
+ *  EDOC 07 l.266-286 */
 export function infligerLeProbleme(get: Get, set: Set, id: string, occupants: readonly Combatant[], avant: readonly EntreeDuJournal[]): EntreeDuJournal[] {
   const { vehicule, rangee, entree } = problemeDuVehicule(get, id);
   const ctx = { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, label: rangee.label };
-  const lignes = [...avant, entree, ...applyOps(vehicule, rangee.vehicleOps ?? [], ctx)];
-  for (const h of rangee.occupantOps ? occupants : []) lignes.push(...applyOps(h, rangee.occupantOps ?? [], { ...ctx, ...crochetsDeBlessure(get, set) }));
+  const lignes = [...avant, entree, ...jouerDesOps(get, set, vehicule, rangee.vehicleOps ?? [], ctx)];
+  for (const h of rangee.occupantOps ? occupants : []) lignes.push(...jouerDesOps(get, set, h, rangee.occupantOps ?? [], ctx));
   set({ party: [...get().party], travelPlan: { ...get().travelPlan! } });
   return lignes;
 }

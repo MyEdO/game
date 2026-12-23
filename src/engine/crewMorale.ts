@@ -15,8 +15,6 @@ import { meilleurTestDe, refusNePeutTenter } from './skills';
 import type { RefusNonTentable } from './journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { talentTestSLBonus } from './magic';
-import { skillDRBonus } from './ops';
 import { priceToMoney, toBrass } from './money';
 import { effectRef, type Combatant, type Difficulty } from './types';
 import type { ModLine } from './combat';
@@ -113,9 +111,6 @@ interface CrewContributorBase {
   difficulty?: Difficulty;
   /** Modificateurs SUR LA CIBLE de SON jet (`crewRoleTestMods`). */
   modifier?: number;
-  /** +DR de Talent sur SON jet RÉUSSI (règle LDB 10 l.19, contexte Test d'équipage — Commandant émérite,
-   *  MDG 09 l.54 : « Ce bonus s'applique aux Tests d'équipage »). Ajouté AVANT le doublement essentiel. */
-  successDR?: number;
   drDeCompetence?: number;
 }
 
@@ -142,7 +137,7 @@ export function resolveCrewTest(
 ): CrewTestResult {
   const contributions = contributors.map((c) => {
     const t = c.refus != null ? ECHEC_SANS_JET : rollTest(c.jet, c.value, c.difficulty ?? difficulty, rng, c.modifier ?? 0);
-    const sl = t.sl + (c.refus == null ? c.drDeCompetence ?? 0 : 0) + (t.success ? c.successDR ?? 0 : 0); // +DR de Talent sur un jet RÉUSSI (Commandant émérite)
+    const sl = t.sl + (c.refus == null ? c.drDeCompetence ?? 0 : 0);
     const counted = c.essential ? sl * 2 : sl;
     return { label: c.label, sl, essential: !!c.essential, counted, ...(c.refus != null ? { refus: c.refus } : {}) };
   });
@@ -307,20 +302,6 @@ export function crewRoleTestMods(
   return precipitationTestMods(crew.envPrecipitation, used, cat);
 }
 
-/** +DR de TALENT d'un membre sur SON jet de rôle RÉUSSI, en contexte TEST D'ÉQUIPAGE — règle UNIVERSELLE
- *  `talentTestSLBonus` (LDB 10 l.19) évaluée avec le contexte `crewTest` VRAI : Commandant émérite
- *  (MDG 09 l.50-54, `when {crewTest}`) s'applique « aux Tests d'équipage comme aux Tests de Commandement
- *  individuels » — ici la moitié Tests d'équipage. Compétence = celle que le rôle utilise (`crewRoleValue.used`).
- *  S'y AJOUTE le +DR d'effet/trait/objet par Compétence (`skillDRBonus` — Boussole : +1 DR Orientation,
- *  MDG 14 l.275 ; MÊME règle d'application « sur un jet réussi » que dans le combat, combat.ts). PUR. */
-export function crewTalentDR(crew: Combatant, role: CrewRoleData, navigation: RefDesignee, cat: Catalogue = catalogueDuProcessus()): number {
-  const rv = crewRoleValue(crew, role, navigation, undefined, cat);
-  const used = rv.used;
-  if (!used || rv.refus) return 0;
-  return talentTestSLBonus(crew, { skill: used }, (cond) => cond.kind === 'crewTest', cat)
-    + skillDRBonus(crew, used, undefined, cat);
-}
-
 /**
  * Test d'équipage PILOTÉ PAR LES RÔLES (MDG 14) — système PROPRE à la Mer des Griffes (vérifié ABSENT du
  * Compagnon de Mort sur le Reik, qui s'en tient au Personnage à la barre + Soutien LDB, déjà au moteur via
@@ -348,13 +329,12 @@ export function resolveCrewTestByRoles(
     if (!role) throw new Error(`Test d'équipage : rôle inconnu « ${a.roleId} »`);
     const rv = crewRoleValue(a.crew, role, navigation, undefined, cat);
     return {
-      ...(rv.refus != null ? { refus: rv.refus } : { value: rv.value, jet: { porteur: a.crew.id, teste: { skill: rv.used } } }),
+      ...(rv.refus != null ? { refus: rv.refus } : { value: rv.value, jet: { porteur: a.crew.id, teste: { skill: rv.used }, cadre: { equipage: true } } }),
       modifier: crewRoleTestMods(a.crew, role, navigation, undefined, cat).reduce((s, m) => s + m.value, 0),
       essential: a.roleId === essentialRole,
       label: role.label,
       difficulty: a.doubleRole ? easeDifficulty(difficulty, -2) : undefined,
       drDeCompetence: rv.used && opts.drParCompetence?.(rv.used.id),
-      successDR: crewTalentDR(a.crew, role, navigation, cat), // Commandant émérite (MDG 09 l.54)
     };
   });
   const res = resolveCrewTest(contributors, difficulty, rng, (opts.understaffed ? UNDERCREW_DR : 0) + (opts.extraDR ?? 0));

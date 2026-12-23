@@ -1,4 +1,4 @@
-import { procedureDeLaVoie } from '../engine/coque';
+import { estVoieTerrestre, procedureDeLaVoie } from '../engine/coque';
 import {
   dansLaZoneJouable,
   heightAt,
@@ -323,18 +323,17 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
     for (const r of worldMap.routes) {
       const amb = r.ambush;
       const dangers = dangersDeLaRoute(worldMap, r, cat);
-      const procedure = procedureDeLaVoie(r.voie?.id, cat);
       if (amb) {
         const target = project.find((s) => s.id === amb.scene.id);
         const rencontre = target?.encounters.find((e) => e.id === amb.encounter);
         if (!target) addWm(r.id, `Route « ${r.id} » → scène d'embuscade inexistante « ${amb.scene.id} »`);
         else if (!rencontre)
           addWm(r.id, `Route « ${r.id} » → rencontre d'embuscade inexistante « ${amb.encounter} » dans « ${amb.scene.id} »`);
-        else if (procedure === 'mer' && placeDeLAdversaire(target, rencontre))
+        else if (procedureDeLaVoie(r.voie?.id, cat) === 'mer' && placeDeLAdversaire(target, rencontre))
           addWm(r.id, `Route « ${r.id} » → la rencontre d'embuscade « ${amb.encounter} » attend un adversaire, que la mer ne tire pas : nomme ses participants`);
         else if (dangers && !dangers.candidats.length && placeDeLAdversaire(target, rencontre))
           addWm(r.id, `Route « ${r.id} » → aucun agresseur de ses milieux ne tient sous la valeur des rencontres de sa région (${dangers.valeur}) : l'embuscade « ${amb.encounter} » serait vide`);
-      } else if (dangers && procedure === 'route' && peutTomberDansUneEmbuscade(worldMap, r, cat))
+      } else if (dangers && estVoieTerrestre(r.voie?.id, cat) && peutTomberDansUneEmbuscade(worldMap, r, cat))
         addWm(r.id, `Route « ${r.id} » → sa région dit la valeur de ses rencontres et ses tables peuvent tendre une embuscade, mais la route n'en déclare aucune : pose-lui sa scène d'embuscade`);
     }
     // DÉPART DU GROUPE d'une scène-DESTINATION. Le runtime replie toujours (`noyau/entreeEnScene.ts` : `lancerLaScene`

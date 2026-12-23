@@ -345,7 +345,7 @@ export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, prof
 
 /** Joue les ops du monde `ops`, sans référent ni héros visé. */
 const jouerAuMonde = (get: Get, set: Set, ops: readonly GameOp[]): void =>
-  void jouerLesOpsDuMonde(get, set, ops, { rng: battleRng(), referent: () => undefined, heros: () => [] });
+  void jouerLesOpsDuMonde(get, set, ops, { referent: () => undefined, heros: () => [] });
 
 /** Pose au lieu `lieu` la compagnie `label` du profil `profil`, ralliée à la faction `faction`, et rend son id : numérotée
  *  quand une autre porte son nom (`numerote`, MyEdO/game#7576), créée sous son profil et selon `o` (`creerLaCompagnie`,
