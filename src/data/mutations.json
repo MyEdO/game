@@ -832,7 +832,20 @@
     "id": "tete-bestiale-chien",
     "type": "mutations",
     "label": "Tête bestiale (Chien)",
-    "desc": "Perdez 20 Sociabilité et 10 Intelligence. Obtenez le Talent Sens aiguisé (Odorat) et le Trait Morsure +5.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tete-bestiale-chien",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "cdbeeb422d554ab3"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {

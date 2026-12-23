@@ -46,6 +46,8 @@ const doc = document(
     sansDevoirsDuPouvoir: ref('regleOptionnelle').optional(),
     /** MSRC 17 l.303 */
     ascension: z.literal(true).optional(),
+    /** DSLF 094 l.7 */
+    enGeole: z.literal(true).optional(),
   },
   {
     class: { label: 'Classe', inverseCodex: true },
@@ -71,6 +73,7 @@ const doc = document(
       label: 'Ascension vers le pouvoir',
       hint: 'Présente : monter à un niveau supérieur de la carrière exige une offrande au niveau courant, un recrutement dans sa compagnie ou un lieu qu’elle prend, sous la règle optionnelle « Ascension vers le pouvoir »',
     },
+    enGeole: { label: 'Pratiquée en prison', hint: 'Présente : un détenu peut prendre cette carrière, et trouver parmi ses codétenus un tuteur pour ses Compétences et ses Talents' },
   },
   {
     codex: { keys: ['careers'] },

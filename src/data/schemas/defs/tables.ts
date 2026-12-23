@@ -16,6 +16,7 @@ import { MODELES_DE_PROGRESSION } from '../../../engine/modeleDeProgression';
 import { ecartsDeCouverture, enumNomme, maisonSchema, plageOuverteSchema } from '../grammaire/valeurs';
 import { estUneFaute, ref } from '../grammaire/ref';
 import { META_PROSE, champsProse, proseAdressable } from '../grammaire/prose';
+import { evenementEnGeoleSchema } from '../grammaire/geole';
 import { remplacementDeTableSchema } from '../grammaire/campagne';
 
 export const file = 'tables.json';
@@ -37,13 +38,13 @@ const conseqDuMonde = mecaniqueDe(REGIMES_DU_MONDE).flow;
  *  `maison`, la raison des valeurs que ses ops et sa conséquence posent là où le livre laisse la main au MJ (AGENTS.md
  *  règle 7). */
 function rangeeDeConsequence<C extends z.ZodType>(conseq: C) {
-  const champsDeRangee = { ...plageOuverteSchema.shape, id: z.string().optional(), label: z.string().optional(), ops: opsDeRangee, consequence: conseq.optional(), pourTous: z.literal(true).optional(), maison: maisonSchema.optional() };
+  const champsDeRangee = { ...plageOuverteSchema.shape, id: z.string().optional(), label: z.string().optional(), ops: opsDeRangee, consequence: conseq.optional(), enGeole: evenementEnGeoleSchema.optional(), pourTous: z.literal(true).optional(), maison: maisonSchema.optional() };
   const rangeeAdressee = proseAdressable(z.strictObject(champsDeRangee), { type: 'tables', exigeProse: false, porteurs: ['descRef'] }) as unknown as
     z.ZodObject<typeof champsDeRangee & ReturnType<typeof champsProse>, z.core.$strict>;
   return nommerChamps(rangeeAdressee.refine(({ ops }) => ops.length === 1 || !ops.some((op) => op.op === 'grantTrait' && op.choix), {
     path: ['ops'],
     message: 'L’octroi d’un Trait avec un choix est la seule opération de sa rangée.',
-  }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), id: { label: 'identifiant' }, label: { label: 'Libellé' }, ...META_PROSE, ops: { label: 'Opérations' }, consequence: { label: 'Conséquence' }, pourTous: { label: 'Conséquence pour tous' }, maison: { label: 'Arbitrage maison' } });
+  }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), id: { label: 'identifiant' }, label: { label: 'Libellé' }, ...META_PROSE, ops: { label: 'Opérations' }, consequence: { label: 'Conséquence' }, enGeole: { label: 'En prison' }, pourTous: { label: 'Conséquence pour tous' }, maison: { label: 'Arbitrage maison' } });
 }
 
 /** La rangée d'une table de `tables.json` : sa conséquence dans la famille de scène, restreinte hors rencontre (`formeDeLaNature`). */
@@ -108,6 +109,8 @@ const doc = document(
     borneHauteOuverte: z.boolean().optional(), enjeu: catalogStakeSchema.optional(),
     remplace: remplacementDeTableSchema.optional(),
     auChoix: remplacementDeTableSchema.optional(),
+    /** Le trait du lieu du héros visé qui s'ajoute au dé du `tirageCommun`, le total borné aux rangées. DSLF 084 l.13-22 */
+    modDuLieu: enumNomme({ presenceDuGuet: 'La présence du Guet' }).optional(),
     nature: enumNomme({ rencontre: 'Rencontre de voyage' }).optional(),
     lieu: ref('milieu').optional(),
     categorie: enumNomme({ positives: 'Positives', fortuites: 'Fortuites', dangereuses: 'Dangereuses' }).optional(),
@@ -117,6 +120,7 @@ const doc = document(
     borneHauteOuverte: { label: 'Borne haute ouverte' }, enjeu: { label: 'Enjeu du tirage', hint: 'Ce que le tirage de la table met en jeu, et la règle où il renvoie' },
     remplace: { label: 'Remplace', hint: 'Les tables d’intermède qu’elle remplace pour un héros, quand la condition est vraie au lieu du groupe' },
     auChoix: { label: 'Au choix', hint: 'Les tables d’intermède à la place desquelles un héros peut la tirer, quand la condition est vraie pour lui' },
+    modDuLieu: { label: 'Modificateur du lieu', hint: 'Le trait du lieu où se tient le héros visé, ajouté au dé' },
     nature: { label: 'Nature de la table', hint: 'Rencontre de voyage : une scène du groupe, tirée par une Étape ou un jour de trajet' },
     lieu: { label: 'Lieu', hint: 'Le milieu où la rencontre se tire ; vide, en tout lieu' },
     categorie: { label: 'Catégorie de rencontre', hint: 'La catégorie que tirent les Activités de l’Étape ; vide, tirée à chaque Étape' },

@@ -204,8 +204,9 @@ Au moindre doute, **lire le \`.md\` et citer**
     ch.VIII canalisation alternative, ch.IX PNJ) = hors périmètre de #5224, citable par passage.
   - **${abbr('deft-steps-light-fingers')}** (*Deft Steps, Light Fingers*) = \`${dir('deft-steps-light-fingers')}\` —
     périmètre : **crime organisé** (ch.IV « Organised Crime », fichiers 056-067 : *Running a Gang*, *Criminal Events*, *Large Scale Crime*) —
-    Atlas \`docs/raw/4e/crime-organise.md\`. Le reste (ch.I Ranald, ch.II cambriolage et escroquerie, ch.III
-    contacts, ch.V Taal, ch.VI lois et chasseurs de primes, ch.VII voyage en terre sauvage, ch.VIII chasse) =
+    Atlas \`docs/raw/4e/crime-organise.md\` ; et **chasse** (ch.VIII, fichiers 121-132) —
+    Atlas \`docs/raw/4e/chasse.md\`. Le reste (ch.I Ranald, ch.II cambriolage et escroquerie, ch.III
+    contacts, ch.V Taal, ch.VI lois et chasseurs de primes, ch.VII voyage en terre sauvage) =
     citable par passage.
   - **${abbr('lustria')}** (*Lustria*) = \`${dir('lustria')}\` — périmètre : **campagne en Lustrie** (ch.X
     « Campaigning in Lustria », fichiers 80-88 : expédition, exploration et pillage des cités-temples, colonies,

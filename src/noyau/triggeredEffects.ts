@@ -84,6 +84,7 @@ import {
   runCombatFlow,
   surLeDRDuJeteur,
 } from './combat/triggeredTest';
+import { effetsAgissants } from '../engine/suspension';
 
 /** TAGUE des effets authorés de l'ENTITÉ dont ils sont tirés — « les GameOps sont rattachés à quelque
  *  chose » (arbitrage user 2026-07-18). Cette identité voyage jusqu'à l'`OpsCtx` du dispatch, où
@@ -151,7 +152,7 @@ export function effectSourcesOf(
   // NON-statut (sans `stacks`), comme un Trait du corps. Ordre STABLE (ordre de `c.mutations`).
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
   // Effets actifs qu'une op `effetsDeclenches` a posés pour la durée d'un sort, leur provenance tamponnée à la pose. LRCC 23 l.245
-  for (const [i, e] of (actor.activeEffects ?? []).entries()) if (e.effects?.length) out.push({ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label, actif: e });
+  for (const [i, e] of (actor.activeEffects ?? []).entries()) if (e.effects?.length && effetsAgissants(actor).includes(e)) out.push({ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label, actif: e });
   out.push(...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;
 }

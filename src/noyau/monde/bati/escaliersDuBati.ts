@@ -1,6 +1,5 @@
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
-import { carreDeLaDistanceAuSegment } from '../../../geometry/contour';
-import { dansLeContour } from '../../decorDeCarte';
+import { carreDeLaDistanceAuSegment, dansLeContour } from '../../../geometry/contour';
 import { EYE_H } from '../iso';
 import type { Emprise, Scene } from '../scene';
 import { RAYON_DE_L_OEIL_M } from '../volume/partsDesCases';

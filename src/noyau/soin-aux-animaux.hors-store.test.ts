@@ -7,13 +7,14 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { createHero } from '../engine/character';
 import { projeterLaBete, spawnEnemy } from './monde/spawn';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { itemFromTrappingById } from '../engine/items';
 import { draineEtapes } from './cascade.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { garanti } from '../lib/garanti';
-import { estUnAnimal, refusDuTestDeSoin, soinDOuverture, pionsRetiresParSoins, retraitParSoins } from '../engine/healing';
+import { estUnAnimal, refusDuTestDeSoin, soinDOuverture, pionsRetiresParSoins, retraitParSoins, voiesDuRemede } from '../engine/healing';
 import type { Combatant } from '../engine/types';
+import type { Flow } from '../engine/flowCore';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
@@ -62,6 +63,14 @@ describe('Soin aux animaux (LDB 09 l.521-528)', () => {
       refusDuTestDeSoin(soigneur([]), 'blessures', { test: 'soin-aux-animaux', bandages: false }, chien),
       refusDuTestDeSoin(null, 'blessures', { test: 'soin-aux-animaux', bandages: false }, chien),
     ]).toEqual([{ motif: 'pasUnAnimal' }, { motif: 'soinAuxAnimauxHorsActe' }, { motif: 'sansSoinAuxAnimaux' }, { motif: 'sansSoinAuxAnimaux' }]);
+  });
+
+  it('le remède d’un animal se donne par Soin aux animaux au cœur 5e seul (CRB 038 l.27)', () => {
+    const rien: Flow = { kind: 'sequence', etapes: [] };
+    const remede: Flow = { kind: 'test', test: { skill: { id: 'guerison' }, label: 'Remède' }, reussite: rien, echec: rien };
+    const voie = (patient: Combatant, cat: Catalogue) => voiesDuRemede(remede, patient, cat).map((v) => v.test);
+    expect([voie(animal(), catalogueDuJeu5e()), voie(homme(), catalogueDuJeu5e()), voie(animal(), catalogueDuProcessus())])
+      .toEqual([['soin-aux-animaux'], ['guerison'], ['guerison']]);
   });
 
   it('il stoppe UN État Hémorragique, quel que soit le DR (l.528) ; la Guérison en retire un par DR (l.261)', () => {

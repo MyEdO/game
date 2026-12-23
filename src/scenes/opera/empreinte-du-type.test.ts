@@ -20,7 +20,7 @@ const CAT = catalogueDuBanc();
  *  Lire le seul `foot` rendrait 1×1 pour les trois tables. */
 function empreinteOpera(id: string): [string, number, number] {
   const ent = scenarioEntities().find((e) => e.id === id)!;
-  const { w, h } = empreinteDuProp(entreeDe('props', ent.decor?.id, CAT), ent.facing, sceneMetresPerTile(buildOperaFloorplan(CAT)));
+  const { w, h } = empreinteDuProp(entreeDe('props', ent.decor?.id, CAT), ent, sceneMetresPerTile(buildOperaFloorplan(CAT)));
   return [ent.decor!.id, w, h];
 }
 

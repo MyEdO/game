@@ -1067,7 +1067,10 @@ En plus de celles des § 0 (forme), § 6 (couverture, réconciliation, ré-ancra
   `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-puces.mjs` régénère le stock après une correction.
 - `node scripts/raw/check-renvois.mjs` (#1393) — les renvois « page N » du texte, résolus en ADRESSE
   par `src/data/schemas/source/renvoi.ts` (niveaux `table`, `section-adjacente`, `section-englobante` — aucun
-  titre dans la clause, un seul titre du folio la CONTIENT, plusieurs → `ambigu` —, `section-phrase`, `page`),
+  titre dans la clause, un seul titre du folio la CONTIENT, plusieurs → `ambigu` —, `section-phrase`, `page`,
+  `externe` — le texte nomme un AUTRE livre du registre, la page est `{ book: <livre visé>, page }` de l'édition
+  VO, sans cible ; ses titres et sigles se déclarent au champ `titresCites` de l'entrée du livre visé dans
+  `src/data/books.json`, relevés au corpus, un titre ne désignant qu'un livre),
   pour tout livre extrait dont la `language` a ses motifs (`MOTIFS_DE_RENVOI`, construits par comptage
   du corpus — une langue neuve se mesure avant de s'y ajouter). Stock nominatif décroissant
   `scripts/raw/renvois-stock.json` : les renvois `ambigu` et `introuvable`, clé

@@ -33,7 +33,7 @@ import { acquitterLaFaveur, courtiserUnMecene, refusDeCourtiserUnMecene } from '
 import { faveursDuesDe } from '../engine/favor';
 import { pushReveal } from './combatEffects';
 import { ecrireLesPorteurs } from './monde/carrier';
-import { membreParId } from './compagnies';
+import { herosDeLInterlude, membreParId } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { pushStep, type CascadeApplier } from './cascade';
 import type { CascadeStep } from './pendings';
@@ -174,7 +174,7 @@ function rembourserLaDette(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'r
   if (!ref) return [];
   ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseRemboursee(e, heroId, montant)));
   const remboursee = garanti(entrepriseDe(get(), ref), cleDuNoeud(ref), 'Entreprise remboursée');
-  return [entreeDeDonnee({ category: 'lieuxServices', id: sorteDeLEntreprise(get(), ref) }, { nature: 'detteRemboursee', nom: nomOuAbsence(get().party.find((h) => h.id === heroId), 'heros', heroId), montant, reste: remboursee.dette?.montant ?? 0 })];
+  return [entreeDeDonnee({ category: 'lieuxServices', id: sorteDeLEntreprise(get(), ref) }, { nature: 'detteRemboursee', nom: nomOuAbsence(herosDeLInterlude(get()).find((h) => h.id === heroId), 'heros', heroId), montant, reste: remboursee.dette?.montant ?? 0 })];
 }
 
 /** La Faveur que doit le héros `heroId` et que son créancier rappelle (`faveursDuesDe`, la plus haute, ex aequo la plus
@@ -320,7 +320,7 @@ function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objet
 /** Verse au héros `heroId` la somme de son Échelon (`o`) : dans sa bourse sur-le-champ, ou, à `aLaCloture`, avec les
  *  sommes remises après le gaspillage (`revenueBrass`). CRB 047 l.13, l.33 */
 function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDIntermede, { op: 'argentParEchelon' }>, source: SourceDuFait | undefined): EntreeDuJournal[] {
-  const h = get().party.find((x) => x.id === heroId);
+  const h = herosDeLInterlude(get()).find((x) => x.id === heroId);
   const st = get().interlude?.perHero[heroId];
   if (!h || !st) return [];
   const tier = actorStatus(h).tier;

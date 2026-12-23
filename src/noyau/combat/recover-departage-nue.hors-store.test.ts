@@ -16,7 +16,7 @@ const catalogue = catalogueDeTest({
   'actions.json': [{
     id: 'liberation-du-temoin', type: 'actions', label: 'Se libérer', icon: 'action/se-liberer', surface: 'situation',
     gate: ['action-libre', 'etat-porte', 'etat-recuperable-par-test', 'remede-atteignable'],
-    run: 'seRemettreDeLEtat', coutAction: 'action', rule: { id: 'empetre', type: 'etat' }, rendu: null,
+    run: 'seRemettre', coutAction: 'action', rule: { id: 'empetre', type: 'etat' }, rendu: null,
   }],
   'etats.json': [
     // LDB 16 l.66
@@ -70,7 +70,7 @@ function empetreCharge() {
     conditions: [{ id: 'empetre', value: 1, sourceId: 'liane' }, { id: 'extenue', value: 3 }] as never,
   });
   setBattle([actor, src], 'h');
-  banc.getState().seRemettreDeLEtat('empetre');
+  banc.getState().seRemettre('h', 'empetre');
   return etape();
 }
 

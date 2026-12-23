@@ -5,7 +5,7 @@ import { zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes, type ZonesDesSauve
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import { zonesDeLaPartie, zonesDuMenuDeLaPartie } from '../../src/hote/groupe';
 import type { Stockage } from '../../src/lib/stockage';
-import type { Appel, Bouton, Choix, Entite, Jeu } from '../../src/hote/elements';
+import type { Appel, Bouton, Choix, Entite, EntreeDeLAccueil, Jeu } from '../../src/hote/elements';
 import { ajusterLaScene } from '../kit/ecran';
 import {
   bouton,
@@ -50,11 +50,11 @@ export const vueDesSauvegardes = (stockage: Stockage | null, jeu: JeuQuiRelitSes
 /** La vue de l'accueil du jeu `jeu` sur `stockage`, à son titre `titre` : l'écran titre, « Continuer » sur sa sauvegarde
  *  la plus récente, les entrées que la page sert (« Jouer », les sauvegardes de la partie) et les options, que la page
  *  ouvre elle-même. */
-export const vueDeLAccueil = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, titre: TitreDuJeu) => ({
+export const vueDeLAccueil = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, titre: TitreDuJeu, entrees: readonly EntreeDeLAccueil[] = ['jouer']) => ({
   type: 'accueil' as const, menu: menuDeLaPage(stockage, jeu, null, () => false),
   zones: {
     ...zonesDeLEcranTitre(stockage, jeu, titre),
-    'accueil.gestes': zonesDeLAccueil(stockage, jeu)['accueil.gestes'].filter((b) => 'reglages' in b.jeu || ('accueil' in b.jeu && b.jeu.accueil === 'jouer')),
+    ...zonesDeLAccueil(stockage, jeu, entrees),
     'partie.gestes': zonesDuMenuDeLaPartie()['partie.gestes'].filter((b) => 'sauvegardes' in b.jeu),
   },
 });

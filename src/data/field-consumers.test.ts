@@ -480,7 +480,7 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
  */
 const ZEROS: Readonly<Record<string, readonly string[]>> = {
   ActivityDef: ['rounds', 'stakeForm'],
-  BookData: ['dir', 'language', 'niveauDeSection', 'pdf', 'teneur'],
+  BookData: ['dir', 'language', 'niveauDeSection', 'pdf', 'teneur', 'titresCites'],
   CareerData: ['coeur'],
   CreatureData: ['milieux', 'provenanceDeLAjustement', 'provenanceDesMilieux'],
   DetailRecipe: ['courses', 'timber'],
@@ -515,6 +515,7 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'BookData.niveauDeSection': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#niveauxDeSectionDe`',
   'BookData.pdf': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#pdfDe`',
   'BookData.teneur': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#teneursDe`',
+  'BookData.titresCites': 'lu sous la vue `EntreeDeLivre` par `titresCitesPar` (`src/data/schemas/source/renvoi.ts`)',
   'CareerData.coeur': 'lu sous la vue structurelle `{ source, coeur }` par `coeurDeLEntree` (`src/data/schemas/catalogue/catalogue.ts`), qui sert `offertASonEdition` et `sousLEdition` (#6168)',
   'TalentData.editionExclusive': 'lu sous la vue structurelle `EntreeEditee` par `entreeDeLEdition` (`src/data/schemas/catalogue/catalogue.ts`), qui sert le Codex, `learnOptionWith` et les carrières (#7066)',
   'CreatureData.milieux': 'lu par clé dynamique : référence inverse du Codex (`inverseCodex`, `src/noyau/codex/projectionInverse.ts`) ; son lecteur de règle est le tirage de rencontre par milieux présents (MyEdO/game#6553)',

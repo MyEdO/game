@@ -281,11 +281,11 @@ Pour ajouter une étape de Test, un choix ou une conséquence :
    la ligne par \`rollStep\` ou reçoit celle de \`rollLine\` (\`src/noyau/ligneDeJet.ts\`). \`stake\` déclare l'enjeu,
    \`annulable\` rend l'étape annulable, \`meta.source\` porte l'entité du geste que lit le journal (#5876) et
    \`requireSL\` le seuil de DR exigé. Modèles : \`etapeDeFrenesie\` (\`${site('src/noyau/combatFlow.ts', 'etapeDeFrenesie').site}\`) et l'étape
-   \`liberation\` du verbe \`seRemettreDeLEtat\` (\`${site('src/noyau/combatSlice.ts', 'seRemettreDeLEtat').site}\`).
+   \`liberation\` du verbe \`seRemettre\` (\`${site('src/noyau/combatSlice.ts', 'seRemettre').site}\`).
 2. **L'opposition** se fige à l'ouverture dans \`meta.opposed\` (\`OpposedFreeze\`, \`${site('src/noyau/pendings.ts', 'OpposedFreeze').site}\`),
    \`defenderMustWin\` compris quand le jeteur doit l'emporter. \`oppositionDeLEtape\` (\`${site('src/noyau/cascade.ts', 'oppositionDeLEtape').site}\`) la
    résout contre le jet de l'étape par \`resoudreOppositionDeCascade\` (\`${site('src/noyau/cascade.ts', 'resoudreOppositionDeCascade').site}\`). Modèle :
-   l'étape \`liberation\` de \`seRemettreDeLEtat\`.
+   l'étape \`liberation\` de \`seRemettre\`.
 3. **Un Test « de X ou de Y »** est une étape de groupe : \`monoStep\` avec \`groupe\` et \`test\` à plusieurs voies
    (\`VoieDuTest\`, \`${site('src/engine/skills.ts', 'VoieDuTest').site}\`). Les joueurs en règlent la voie par le réglage \`cascade.voie\`
    (\`REGLAGES_DU_JET\`, \`${site('src/noyau/reglagesDuJet.ts', 'REGLAGES_DU_JET').site}\`). Précédent : \`reparateurDuGroupe\` (\`${site('src/noyau/seaVoyageFlow.ts', 'reparateurDuGroupe').site}\`).
