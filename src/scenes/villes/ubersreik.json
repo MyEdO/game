@@ -122107,7 +122107,7 @@
      "facing": "N",
      "biaisDeg": -15.5,
      "pos": {
-      "x": -200.666,
+      "x": -200.441,
       "y": -71.506
      }
     },
@@ -122120,7 +122120,7 @@
      "facing": "N",
      "biaisDeg": -15.5,
      "pos": {
-      "x": -200.535,
+      "x": -200.31,
       "y": -71.208
      }
     },
@@ -122133,7 +122133,7 @@
      "facing": "S",
      "biaisDeg": -15.5,
      "pos": {
-      "x": -200.798,
+      "x": -200.573,
       "y": -71.803
      }
     },
@@ -122146,7 +122146,7 @@
      "facing": "E",
      "biaisDeg": -23.8,
      "pos": {
-      "x": -201.028,
+      "x": -200.803,
       "y": -71.405
      }
     },
@@ -129228,8 +129228,8 @@
      "facing": "O",
      "biaisDeg": -23.6,
      "pos": {
-      "x": -216.42,
-      "y": -33.16
+      "x": -216.47,
+      "y": -33.335
      }
     },
     {
@@ -129241,8 +129241,8 @@
      "facing": "O",
      "biaisDeg": -23.6,
      "pos": {
-      "x": -216.054,
-      "y": -32.82
+      "x": -216.154,
+      "y": -33.12
      }
     },
     {
@@ -129254,8 +129254,8 @@
      "facing": "E",
      "biaisDeg": -23.6,
      "pos": {
-      "x": -216.666,
-      "y": -32.224
+      "x": -216.691,
+      "y": -32.399
      }
     },
     {
@@ -129267,8 +129267,8 @@
      "facing": "E",
      "biaisDeg": -23.6,
      "pos": {
-      "x": -216.827,
-      "y": -32.591
+      "x": -216.852,
+      "y": -32.766
      }
     },
     {
@@ -242636,9 +242636,9 @@
       "story": 2.8,
       "h": 3.12,
       "rise": 3.3,
-      "couleurDuToit": "#33353a",
+      "couleurDuToit": "#4a4440",
       "enduit": "#7d7467",
-      "pierre": "#77706a",
+      "pierre": "#a79d8c",
       "style": 0,
       "cheminee": true,
       "sansFenetres": false,
@@ -242724,7 +242724,9 @@
         }
        ]
       },
-      "fenetresManuelles": true
+      "fenetresManuelles": true,
+      "suie": "forte",
+      "mousse": "legere"
      },
      "label": "Guilde des Forgerons",
      "ajouts": [
@@ -242890,9 +242892,9 @@
       "story": 2.6,
       "h": 2.92,
       "rise": 2.3,
-      "couleurDuToit": "#33353a",
+      "couleurDuToit": "#4a4440",
       "enduit": "#7d7467",
-      "pierre": "#77706a",
+      "pierre": "#a79d8c",
       "style": 0,
       "cheminee": false,
       "sansFenetres": false,
@@ -242958,7 +242960,9 @@
         }
        ]
       },
-      "fenetresManuelles": true
+      "fenetresManuelles": true,
+      "suie": "forte",
+      "mousse": "legere"
      },
      "label": "Porterie des forgerons",
      "ajouts": [
@@ -243074,9 +243078,9 @@
       "story": 3.2,
       "h": 3.52,
       "rise": 1.7,
-      "couleurDuToit": "#33353a",
+      "couleurDuToit": "#5f4334",
       "enduit": "#7d7467",
-      "pierre": "#77706a",
+      "pierre": "#a79d8c",
       "style": 0,
       "cheminee": true,
       "sansFenetres": true,
@@ -243209,7 +243213,8 @@
         "couleurDeCoiffe": "#3a3734"
        }
       ],
-      "fenetresManuelles": true
+      "fenetresManuelles": true,
+      "suie": "forte"
      },
      "label": "Grand fourneau de la guilde",
      "ajouts": [
@@ -243279,9 +243284,9 @@
       "story": 2.8,
       "h": 3.12,
       "rise": 2.4,
-      "couleurDuToit": "#33353a",
+      "couleurDuToit": "#5f4334",
       "enduit": "#7d7467",
-      "pierre": "#77706a",
+      "pierre": "#a79d8c",
       "style": 0,
       "cheminee": false,
       "sansFenetres": false,
@@ -243422,7 +243427,9 @@
         }
        ]
       },
-      "fenetresManuelles": true
+      "fenetresManuelles": true,
+      "suie": "legere",
+      "mousse": "forte"
      },
      "label": "Chambre des comptes des forgerons",
      "ajouts": [
@@ -243506,9 +243513,9 @@
       "story": 2.8,
       "h": 5.92,
       "rise": 2.8,
-      "couleurDuToit": "#33353a",
-      "enduit": "#7d7467",
-      "pierre": "#77706a",
+      "couleurDuToit": "#6b4a38",
+      "enduit": "#b9a583",
+      "pierre": "#a79d8c",
       "style": 0,
       "cheminee": true,
       "sansFenetres": false,
@@ -243630,7 +243637,12 @@
         }
        ]
       },
-      "fenetresManuelles": true
+      "fenetresManuelles": true,
+      "suie": "legere",
+      "mousse": "forte",
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "soubassementM": 2.8
      },
      "label": "Atelier de Petronilla Merkle",
      "ajouts": [
@@ -243857,9 +243869,9 @@
       "story": 2.8,
       "h": 3.12,
       "rise": 2.5,
-      "couleurDuToit": "#33353a",
+      "couleurDuToit": "#4a4440",
       "enduit": "#7d7467",
-      "pierre": "#77706a",
+      "pierre": "#a79d8c",
       "style": 0,
       "cheminee": false,
       "sansFenetres": false,
@@ -243920,7 +243932,8 @@
         }
        ]
       },
-      "fenetresManuelles": true
+      "fenetresManuelles": true,
+      "suie": "forte"
      },
      "label": "Galerie des forges",
      "ajouts": [
@@ -244052,9 +244065,9 @@
       "story": 3.5,
       "h": 3.82,
       "rise": 3.1,
-      "couleurDuToit": "#33353a",
+      "couleurDuToit": "#5f4334",
       "enduit": "#7d7467",
-      "pierre": "#77706a",
+      "pierre": "#a79d8c",
       "style": 0,
       "cheminee": true,
       "sansFenetres": false,
@@ -244120,7 +244133,8 @@
         }
        ]
       },
-      "fenetresManuelles": true
+      "fenetresManuelles": true,
+      "suie": "forte"
      },
      "label": "Forge de la guilde",
      "ajouts": [
@@ -244217,9 +244231,9 @@
       "story": 3.1,
       "h": 3.42,
       "rise": 2.9,
-      "couleurDuToit": "#33353a",
+      "couleurDuToit": "#5f4334",
       "enduit": "#7d7467",
-      "pierre": "#77706a",
+      "pierre": "#a79d8c",
       "style": 0,
       "cheminee": true,
       "sansFenetres": false,
@@ -244275,7 +244289,8 @@
         }
        ]
       },
-      "fenetresManuelles": true
+      "fenetresManuelles": true,
+      "suie": "forte"
      },
      "label": "Atelier de trempe",
      "ajouts": [
@@ -244447,9 +244462,9 @@
       "story": 3.1,
       "h": 3.42,
       "rise": 2.7,
-      "couleurDuToit": "#33353a",
+      "couleurDuToit": "#5f4334",
       "enduit": "#7d7467",
-      "pierre": "#77706a",
+      "pierre": "#a79d8c",
       "style": 0,
       "cheminee": true,
       "sansFenetres": false,
@@ -244520,7 +244535,8 @@
         }
        ]
       },
-      "fenetresManuelles": true
+      "fenetresManuelles": true,
+      "suie": "forte"
      },
      "label": "Atelier des marteaux",
      "ajouts": [
@@ -244620,9 +244636,9 @@
       "story": 2.7,
       "h": 3.02,
       "rise": 2.4,
-      "couleurDuToit": "#33353a",
+      "couleurDuToit": "#5f4334",
       "enduit": "#7d7467",
-      "pierre": "#77706a",
+      "pierre": "#a79d8c",
       "style": 0,
       "cheminee": false,
       "sansFenetres": true,
@@ -244683,7 +244699,8 @@
         }
        ]
       },
-      "fenetresManuelles": true
+      "fenetresManuelles": true,
+      "suie": "forte"
      },
      "label": "Réserve de houille",
      "ajouts": [
@@ -244743,9 +244760,9 @@
       "story": 2.6,
       "h": 5.52,
       "rise": 2.2,
-      "couleurDuToit": "#33353a",
-      "enduit": "#7d7467",
-      "pierre": "#77706a",
+      "couleurDuToit": "#6b4a38",
+      "enduit": "#b9a583",
+      "pierre": "#a79d8c",
       "style": 0,
       "cheminee": true,
       "sansFenetres": false,
@@ -244806,7 +244823,12 @@
         }
        ]
       },
-      "fenetresManuelles": true
+      "fenetresManuelles": true,
+      "suie": "legere",
+      "mousse": "legere",
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "soubassementM": 2.6
      },
      "label": "Logis des compagnons forgerons",
      "ajouts": [
@@ -245420,12 +245442,12 @@
        "niveau": 0,
        "trajet": [
         {
-         "x": 1168.164,
-         "z": 420.609
+         "x": 1170.96,
+         "z": 422.05
         },
         {
-         "x": 1171.451,
-         "z": 422.308
+         "x": 1167.68,
+         "z": 420.36
         }
        ],
        "largeurM": 0.9
@@ -246960,9 +246982,9 @@
       "floors": 2,
       "story": 3.2,
       "h": 6.72,
-      "rise": 3.9,
-      "couleurDuToit": "#4a4d63",
-      "enduit": "#cdb48f",
+      "rise": 5.2,
+      "couleurDuToit": "#6b4a38",
+      "enduit": "#d8c7a0",
       "pierre": "#a39a88",
       "style": 2,
       "cheminee": true,
@@ -247029,7 +247051,12 @@
        ]
       },
       "fenetresManuelles": true,
-      "sansFenetres": false
+      "sansFenetres": false,
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "lucarnes": "hautesPointues",
+      "mousse": "forte",
+      "soubassementM": 3.2
      },
      "label": "Honorable Guilde des Couteliers",
      "ajouts": [
@@ -247201,9 +247228,9 @@
       "floors": 2,
       "story": 3.2,
       "h": 6.72,
-      "rise": 3.4,
-      "couleurDuToit": "#4a4d63",
-      "enduit": "#cdb48f",
+      "rise": 5.6,
+      "couleurDuToit": "#6b4a38",
+      "enduit": "#d8c7a0",
       "pierre": "#a39a88",
       "style": 2,
       "cheminee": false,
@@ -247280,7 +247307,12 @@
        ]
       },
       "fenetresManuelles": true,
-      "sansFenetres": false
+      "sansFenetres": false,
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "lucarnes": "hautesPointues",
+      "mousse": "forte",
+      "soubassementM": 3.2
      },
      "label": "Boutique des Couteliers",
      "ajouts": [
@@ -247529,7 +247561,7 @@
       "story": 3.9,
       "h": 4.22,
       "rise": 3,
-      "couleurDuToit": "#4a4d63",
+      "couleurDuToit": "#93513a",
       "enduit": "#cdb48f",
       "pierre": "#a39a88",
       "style": 2,
@@ -247710,7 +247742,8 @@
        ]
       },
       "fenetresManuelles": true,
-      "sansFenetres": false
+      "sansFenetres": false,
+      "couverture": "tuiles"
      },
      "label": "Salle d’exposition des Couteliers",
      "ajouts": [
@@ -247832,8 +247865,8 @@
       "story": 3,
       "h": 9.32,
       "rise": 4.6,
-      "couleurDuToit": "#4a4d63",
-      "enduit": "#cdb48f",
+      "couleurDuToit": "#6b4a38",
+      "enduit": "#d8c7a0",
       "pierre": "#a39a88",
       "style": 2,
       "cheminee": false,
@@ -247975,7 +248008,11 @@
        ]
       },
       "fenetresManuelles": true,
-      "sansFenetres": false
+      "sansFenetres": false,
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "mousse": "forte",
+      "soubassementM": 3
      },
      "label": "Tour du maître coutelier",
      "ajouts": [
@@ -248098,9 +248135,9 @@
       "floors": 2,
       "story": 2.9,
       "h": 6.12,
-      "rise": 2.9,
-      "couleurDuToit": "#4a4d63",
-      "enduit": "#cdb48f",
+      "rise": 4,
+      "couleurDuToit": "#6b4a38",
+      "enduit": "#d8c7a0",
       "pierre": "#a39a88",
       "style": 2,
       "cheminee": false,
@@ -248162,7 +248199,12 @@
        ]
       },
       "fenetresManuelles": true,
-      "sansFenetres": false
+      "sansFenetres": false,
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "lucarnes": "hautesPointues",
+      "mousse": "forte",
+      "soubassementM": 2.9
      },
      "label": "Logis des couteliers",
      "ajouts": [
@@ -248258,8 +248300,8 @@
       "story": 2.6,
       "h": 5.52,
       "rise": 2.4,
-      "couleurDuToit": "#4a4d63",
-      "enduit": "#cdb48f",
+      "couleurDuToit": "#6b4a38",
+      "enduit": "#d8c7a0",
       "pierre": "#a39a88",
       "style": 2,
       "cheminee": true,
@@ -248316,7 +248358,12 @@
        ]
       },
       "fenetresManuelles": true,
-      "sansFenetres": false
+      "sansFenetres": false,
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "mousse": "forte",
+      "soubassementM": 2.6,
+      "suie": "legere"
      },
      "label": "Dortoir des apprentis couteliers",
      "ajouts": [
@@ -248454,7 +248501,7 @@
       "story": 3.4,
       "h": 3.72,
       "rise": 2.9,
-      "couleurDuToit": "#4a4d63",
+      "couleurDuToit": "#93513a",
       "enduit": "#cdb48f",
       "pierre": "#a39a88",
       "style": 2,
@@ -248523,7 +248570,9 @@
       },
       "ossatureBois": "fieldstone",
       "fenetresManuelles": true,
-      "sansFenetres": false
+      "sansFenetres": false,
+      "couverture": "tuiles",
+      "suie": "legere"
      },
      "label": "Atelier des meules",
      "ajouts": [
@@ -248649,7 +248698,7 @@
       "story": 3.8,
       "h": 4.12,
       "rise": 3.6,
-      "couleurDuToit": "#4a4d63",
+      "couleurDuToit": "#93513a",
       "enduit": "#cdb48f",
       "pierre": "#a39a88",
       "style": 2,
@@ -248718,7 +248767,9 @@
       },
       "ossatureBois": "fieldstone",
       "fenetresManuelles": true,
-      "sansFenetres": false
+      "sansFenetres": false,
+      "couverture": "tuiles",
+      "suie": "forte"
      },
      "label": "Forge des Couteliers",
      "ajouts": [
@@ -248829,7 +248880,7 @@
       "story": 3.4,
       "h": 3.72,
       "rise": 3,
-      "couleurDuToit": "#4a4d63",
+      "couleurDuToit": "#93513a",
       "enduit": "#cdb48f",
       "pierre": "#a39a88",
       "style": 2,
@@ -248898,7 +248949,9 @@
       },
       "ossatureBois": "fieldstone",
       "fenetresManuelles": true,
-      "sansFenetres": false
+      "sansFenetres": false,
+      "couverture": "tuiles",
+      "suie": "legere"
      },
      "label": "Atelier des lames",
      "ajouts": [
@@ -248998,7 +249051,7 @@
       "story": 3.2,
       "h": 3.52,
       "rise": 2.3,
-      "couleurDuToit": "#4a4d63",
+      "couleurDuToit": "#93513a",
       "enduit": "#cdb48f",
       "pierre": "#a39a88",
       "style": 2,
@@ -249103,7 +249156,8 @@
        ]
       },
       "fenetresManuelles": true,
-      "sansFenetres": false
+      "sansFenetres": false,
+      "couverture": "tuiles"
      },
      "label": "Atelier des poignées",
      "ajouts": [
@@ -249183,8 +249237,8 @@
       "story": 2.9,
       "h": 6.12,
       "rise": 2.9,
-      "couleurDuToit": "#4a4d63",
-      "enduit": "#cdb48f",
+      "couleurDuToit": "#6b4a38",
+      "enduit": "#d8c7a0",
       "pierre": "#a39a88",
       "style": 2,
       "cheminee": false,
@@ -249251,7 +249305,11 @@
        ]
       },
       "fenetresManuelles": true,
-      "sansFenetres": false
+      "sansFenetres": false,
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "mousse": "legere",
+      "soubassementM": 2.9
      },
      "label": "Bureaux des Couteliers",
      "ajouts": [
@@ -249376,7 +249434,7 @@
       "story": 3.2,
       "h": 3.52,
       "rise": 2.9,
-      "couleurDuToit": "#4a4d63",
+      "couleurDuToit": "#93513a",
       "enduit": "#cdb48f",
       "pierre": "#a39a88",
       "style": 2,
@@ -249439,7 +249497,9 @@
        ]
       },
       "fenetresManuelles": true,
-      "sansFenetres": false
+      "sansFenetres": false,
+      "couverture": "tuiles",
+      "suie": "legere"
      },
      "label": "Magasin des Couteliers",
      "ajouts": [
@@ -250414,12 +250474,12 @@
        "niveau": 1,
        "trajet": [
         {
-         "x": 1241.71,
-         "z": 570.2
+         "x": 1240.98,
+         "z": 568
         },
         {
-         "x": 1242.23,
-         "z": 568.12
+         "x": 1240.92,
+         "z": 570.1
         }
        ],
        "largeurM": 0.75,
@@ -251540,8 +251600,8 @@
      "biaisDeg": 2.6,
      "z": 1,
      "pos": {
-      "x": 95.355,
-      "y": -146.322
+      "x": 96.805,
+      "y": -147.522
      }
     },
     {
