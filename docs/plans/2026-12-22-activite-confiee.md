@@ -15,10 +15,10 @@ des tests et jouée dans un scénario de test.
 
 - « Each NPC can help with, or even carry out, specific Endeavours on the Characters' behalf, for a price. Their services
   can be engaged both during the Between Adventures phase, or while the Characters are otherwise occupied with an
-  adventure. » (*Hirelings of the Old World* 01 l.16)
+  adventure. » (*Hirelings of the Old World* 02 l.17)
 - Aider : « changes them from a Challenging (+0) to an Average (+20) Test but requires the employing Character to
-  accompany him » (l.184). Mener : l'exécutant fait le Test, l'employeur ne dépense aucune Activité (l.16, l.184).
-- Le revers est propre au mercenaire (l.184 et suivantes, l.292). LDB 75 l.7 : les Mercenaires « assignés à des tâches
+  accompany him » (HOW 09 l.7). Mener : l'exécutant fait le Test, l'employeur ne dépense aucune Activité (HOW 02 l.17, HOW 09 l.7).
+- Le revers est propre au mercenaire (HOW 09 l.9, HOW 14 l.7). LDB 75 l.7 : les Mercenaires « assignés à des tâches
   autonomes complexes » peuvent demander un Test.
 - Le prix est celui du mercenaire : LDB 75 l.5 ou sa fiche.
 
@@ -44,7 +44,7 @@ des tests et jouée dans un scénario de test.
    `purgeAdventureEffects` et `set({ interlude })`, chaque Flow se joue sous son héros par `jouerFlowEntier`. Héros mort ou
    parti : la perte se dit au journal. Vivant mais en réserve d'une compagnie : l'entrée reste en attente, comme un ouvrage.
 3. **`modificateurDActivite.pctDuCout`** : variation du coût en argent d'une Activité, jumelle de `pctDuTuteur`, lue par
-   `coutDeReputation` (HOW l.292). Sans rangée source, un modificateur d'Activité se dit sous le libellé de son lot (le
+   `coutDeReputation` (HOW 14 l.7). Sans rangée source, un modificateur d'Activité se dit sous le libellé de son lot (le
    mercenaire), et non « événement de la période ».
 4. **Effet `confierUneActivite`** `{ type, activite: { id }, executant, revers?: Flow }`, refusé hors interlude à la prise :
    l'Activité jouée pour le porteur du Flow, jetée par l'exécutant, sans composition ni dépense d'Activité. Une étape
