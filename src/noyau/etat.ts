@@ -25,7 +25,7 @@ import type { IdParticipantDeCampagne, ParticipantDeCampagne } from './participa
 import type { EtatDeSequence } from './sequenceContract';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { MoveSnapshot } from './monde/combatGeometry';
-import type { BattleZone } from './monde/zones';
+import type { BattleZone, PartDeZone } from './monde/zones';
 import type { InterludeState, BankDeposit, PendingActivity } from './interludeFlow';
 import type { Favor } from '../engine/favor';
 import type { MassBattleState } from './massBattleFlow';
@@ -899,7 +899,7 @@ export interface EtatDeJeu {
   /** Télégraphe de ZONE (ZdE) ENNEMI : les cases de la ZdE (`casesDeLaZdE`) peintes ~0,7 s AVANT que le
    *  sort de zone d'un lanceur IA ne se résolve, pour lire « où l'aire va tomber » (parité avec
    *  `actorAim` du missile, qui ne sait montrer qu'une ligne from→to inadaptée à une case). */
-  actorAoe: { casterId: string; cases: { x: number; y: number; z?: number }[] } | null;
+  actorAoe: { casterId: string; cases: PartDeZone[] } | null;
   /** Soin de Guérison en cours (modale interactive, combat ou hors-combat). */
   pendingHeal: PendingHeal | null;
   /** Passe de Chirurgie en cours (jet INFLUENÇABLE du chirurgien, modale embarquée dans l'infirmerie). */

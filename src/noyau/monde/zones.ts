@@ -106,13 +106,33 @@ export const zoneTraversee = (z: BattleZone, path: readonly PiedPose[], scene: S
 /** Où s'ancre une part de forme exacte posée en `p`, à l'étage `z`. */
 export const ancreDePart = (p: PiedPose, z = p.z): PiedPose => ({ x: p.x, y: p.y, ...(z ? { z } : {}), ...(p.h !== undefined && { h: p.h }) });
 
+/** Le contour de la forme de la part `t`, un disque en `CAPS_D_UN_DISQUE` sommets ; aucun sans forme. */
+export function contourDeLaPart(t: PartDeZone): Pt[] {
+  if (t.forme?.kind === 'disque') {
+    const { rayon } = t.forme;
+    return Array.from({ length: CAPS_D_UN_DISQUE }, (_, i) => ({ x: t.x + rayon * Math.cos(2 * Math.PI * i / CAPS_D_UN_DISQUE), y: t.y + rayon * Math.sin(2 * Math.PI * i / CAPS_D_UN_DISQUE) }));
+  }
+  const l = t.vers ? Math.hypot(t.vers.x - t.x, t.vers.y - t.y) : 0;
+  return t.forme?.kind === 'ligne' && l ? bande(t, entrePoints(t, t.vers!, t.forme.longueur / l), t.forme.largeur / 2) : [];
+}
+const CAPS_D_UN_DISQUE = 64;
+
+/** Les points de la part `t` à une unité l'un de l'autre, depuis son ancre et le long de sa ligne ; elle-même sans forme. */
+export function semisDeLaPart(t: PartDeZone): PiedPose[] {
+  if (!t.forme) return [t];
+  const l = t.vers ? Math.hypot(t.vers.x - t.x, t.vers.y - t.y) : 0;
+  const u = t.vers && l ? { x: (t.vers.x - t.x) / l, y: (t.vers.y - t.y) / l } : { x: 1, y: 0 };
+  const n = Math.floor(t.forme.kind === 'disque' ? t.forme.rayon : Math.max(t.forme.longueur, t.forme.largeur));
+  const pas = Array.from({ length: 2 * n + 1 }, (_, i) => i - n);
+  return pas.flatMap((i) => pas.map((j) => ({ ...ancreDePart(t), x: t.x + u.x * i - u.y * j, y: t.y + u.y * i + u.x * j })))
+    .filter((p) => dansLaForme(t, p));
+}
+
 /** Où un segment du plan passe dans la part `t`. */
 function cordesDeLaPart(t: PartDeZone): Cordes {
   if (t.forme?.kind === 'disque') { const { rayon } = t.forme; return (a, b) => cordeDuDisque(t, rayon, a, b); }
-  const l = t.vers ? Math.hypot(t.vers.x - t.x, t.vers.y - t.y) : 0;
-  if (t.forme?.kind !== 'ligne' || !l) return () => [];
-  const contour = bande(t, entrePoints(t, t.vers!, t.forme.longueur / l), t.forme.largeur / 2);
-  return (a, b) => cordesDuContour(contour, a, b);
+  const contour = contourDeLaPart(t);
+  return (a, b) => (contour.length ? cordesDuContour(contour, a, b) : []);
 }
 
 /** De quoi voir la part `t` d'un œil qui n'y est pas : son milieu, et des points à `marge` hors de son bord. */

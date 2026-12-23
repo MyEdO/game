@@ -600,6 +600,11 @@ export const fr = {
   'ecran.round': 'Round {round}',
   'ecran.tour': 'Round {round} · tour {tour} sur {tours}',
   'ecran.jauge': '{courant} / {max}',
+  // Le chemin sous le curseur, au sol d'une scène au déplacement libre (`solDuTourEnVue`).
+  'ecran.sol.marche': 'Marche · {distance}',
+  'ecran.sol.course': 'Course · {distance}',
+  'ecran.sol.charge': 'Charge · {distance}',
+  'ecran.sol.horsDePortee': 'Hors de portée · {distance}',
   'distance.cases': '{n} case{s}',
   'distance.metres': '{m} m',
   'ecran.jauge.blessures': 'Blessures',

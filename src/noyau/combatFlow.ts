@@ -685,7 +685,7 @@ import {
 } from '../data/schemas/catalogue/documentsDeCombat';
 import { memoParIdentite } from '../lib/memoParIdentite';
 
-type JeuAvecCatalogue = Jeu & Partial<CatalogueDeLaPartie>;
+export type JeuAvecCatalogue = Jeu & Partial<CatalogueDeLaPartie>;
 type ActionId = IdsParEspace[typeof fichierDesActions];
 type SpellData = EntreeDuDataset<'spells'>;
 type ManeuverDef = EntreeDuDataset<'maneuvers'>;
@@ -2679,8 +2679,8 @@ export type AttackPlan =
 /** Ce qu'un clic sur CET ennemi ferait : attaque directe (Allonge / tir), Charge implicite
  *  (non Engagé + Mouvement intact + mêlée, portée de Course — LDB 15 l.35-37), ou
  *  rejoindre-et-attaquer dans la Marche restante (pas une Charge → pas de bonus). Pure-store. */
-export function attackPlan(get: Get, active: Combatant, target: Combatant, opts?: { reach?: number; forceMelee?: boolean; weaponUid?: string }): AttackPlan {
-  const battle = get().battle!;
+export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target: Combatant, opts?: { reach?: number; forceMelee?: boolean; weaponUid?: string }): AttackPlan {
+  const battle = get().battle!, cat = catalogueDu(get());
   const scene = get().scene!;
   // Géométrie de COMBAT (LDB 14) : un cavalier mesure reach/adjacence depuis l'empreinte de sa MONTURE
   // (le couple partage position+empreinte, souvent 2×2) ; idem si la CIBLE est montée. Un chef de pièce
@@ -2694,7 +2694,7 @@ export function attackPlan(get: Get, active: Combatant, target: Combatant, opts?
   // coque servie, et réciproquement la pièce (bélier) reste disponible même chef loin. `forceMelee` ignore
   // la branche distance même avec une arme à distance tenue.
   const inMeleeRange = opts?.reach != null
-    ? distanceDeContact(get().scene, mountOf(battle, active) ?? active, tgtGeom, get().catalogue) <= opts.reach
+    ? distanceDeContact(get().scene, mountOf(battle, active) ?? active, tgtGeom, cat) <= opts.reach
     : !!meleeWeaponInRange(get().scene, battle, active, target);
   if (inMeleeRange) return { kind: 'attaque' };
   // L'arme du SET ACTIF décide : quand l'option ÉPINGLE une arme (`weaponUid` → pièce de poste servie, canon
@@ -2708,7 +2708,7 @@ export function attackPlan(get: Get, active: Combatant, target: Combatant, opts?
   // restent (défense en profondeur). Le gate de RESSOURCE (Recharge/munition) est porté par `firedAttackBlock`
   // (concern orthogonal), rejoué par le clic ET le survol sur ce `{kind:'attack'}`.
   const decisive = (opts?.weaponUid ? active.weapons.find((w) => w.uid === opts.weaponUid) : undefined)
-    ?? assertAttackWeapon(active.weapons, false, get().catalogue);
+    ?? assertAttackWeapon(active.weapons, false, cat);
   if (!opts?.forceMelee && decisive.type === 'distance') {
     const refus = refusDeLApercu(previewAttack(get, active, target, undefined, { weaponUid: opts?.weaponUid }));
     return refus ? { kind: 'bloque', reason: refus } : { kind: 'attaque' };
@@ -2718,22 +2718,22 @@ export function attackPlan(get: Get, active: Combatant, target: Combatant, opts?
   // frapper est une ACTION délibérée, sans +1 Avantage ni `fromCharge` qui bloquerait « Renoncer »).
   // On refuse → le joueur s'approche par un clic-sol normal (undoable), puis frappe une fois au contact.
   if (isInanimate(target)) return { kind: 'bloque', reason: { motif: 'approcheToiPourFrapper' } };
-  if (adversairesEngages({ active, battle }, get().catalogue).length) return { kind: 'bloque', reason: { motif: 'desengageAvantDeRejoindre' } };
-  const env = moveEnv(scene, battle, geom, get().catalogue);
-  if (!refusMouvementEntame(battle) && !refusRampe(active, get().catalogue)) {
+  if (adversairesEngages({ active, battle }, cat).length) return { kind: 'bloque', reason: { motif: 'desengageAvantDeRejoindre' } };
+  const env = moveEnv(scene, battle, geom, cat);
+  if (!refusMouvementEntame(battle) && !refusRampe(active, cat)) {
     // Charge (LDB 15 l.35-37) : manœuvre PLEINE, portée `budgetDeCharge`, arrivée adjacente la moins chère.
     const echelle = echelleDe(scene);
-    const budget = budgetDeCharge(battle, active, echelle, get().catalogue);
-    const reach = moveReachFor(geom, scene, active.pos!, budget, env, get().catalogue);
-    const dest = bestAdjacentReachable(reach, scene, geom, tgtGeom, get().catalogue);
+    const budget = budgetDeCharge(battle, active, echelle, cat);
+    const reach = moveReachFor(geom, scene, active.pos!, budget, env, cat);
+    const dest = bestAdjacentReachable(reach, scene, geom, tgtGeom, cat);
     if (!dest) return { kind: 'bloque', reason: { motif: 'chargeHorsPortee' } };
-    return { kind: 'charge', dest, path: pathTo(scene, active.pos!, dest, env, get().catalogue) ?? [], adv: chargeAdvantage(mouvementDeMarche(battle, active), distanceAuSol(scene, { ...geom, pos: active.pos! }, { ...target, pos: target.pos! }, get().catalogue), budget, echelle) };
+    return { kind: 'charge', dest, path: pathTo(scene, active.pos!, dest, env, cat) ?? [], adv: chargeAdvantage(mouvementDeMarche(battle, active), distanceAuSol(scene, { ...geom, pos: active.pos! }, { ...target, pos: target.pos! }, cat), budget, echelle) };
   }
   // Mouvement entamé (ou À Terre) : rejoindre dans la Marche restante.
   const reach = displayedReach(get);
-  const dest = bestAdjacentReachable(reach, scene, geom, tgtGeom, get().catalogue);
+  const dest = bestAdjacentReachable(reach, scene, geom, tgtGeom, cat);
   if (!dest) return { kind: 'bloque', reason: { motif: 'meleeOutOfRange' } };
-  return { kind: 'deplacementEtAttaque', dest, path: pathTo(scene, active.pos!, dest, env, get().catalogue) ?? [], cost: reach.get(tileKey(dest.x, dest.y, dest.z))! };
+  return { kind: 'deplacementEtAttaque', dest, path: pathTo(scene, active.pos!, dest, env, cat) ?? [], cost: reach.get(tileKey(dest.x, dest.y, dest.z))! };
 }
 
 /** Mort d'un combattant sous un coup : pour un héros à Destin, suspend (pendingFateSave) au lieu de mourir
@@ -7035,7 +7035,7 @@ export function placedZoneValidAt(get: Get<JeuAvecCatalogue>, pz: Pick<PlacingZo
  *  du sort de ZdE que le héros actif a sélectionné sans modale ouverte ; ses cases (`casesDeLaZdE`, depuis le lanceur)
  *  et la validité de la pose (`placedZoneValidAt`, la règle du clic). `null` sans gabarit, ou sans lanceur posé sur le
  *  plateau. */
-export function zoneSousLeCurseur(get: Get, hover: Pt): { cases: PartDeZone[]; valide: boolean } | null {
+export function zoneSousLeCurseur(get: Get<JeuAvecCatalogue>, hover: Pt): { cases: PartDeZone[]; valide: boolean } | null {
   const s = get();
   const { battle } = s;
   if (!battle) return null;

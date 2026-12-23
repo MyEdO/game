@@ -15,6 +15,7 @@ import type { WallPart } from '../data/schemas/structureAppearance.types';
 import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
+import { t } from '../i18n';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   activeCombatant,
@@ -147,6 +148,19 @@ import {
   type GesteDuNoyau,
   type Jeu,
   type JetEnVue,
+  contourDeLaPart,
+  distanceEnMots,
+  entreesDeLaLumiere,
+  regardsDuGroupe,
+  solDuTour,
+  solEnVue,
+  zoneEnPose,
+  zonesQuiDurentEnVue,
+  type CheminVise,
+  type PartDeZone,
+  type PartVue,
+  type SolDuTour,
+  type ZoneVisee,
   type FormeDuCombattant,
   type Offre,
   type PorteeDeComposition,
@@ -481,9 +495,17 @@ export interface TerrainEnVue {
   /** L'état dont la scène est au déplacement libre (`Scene.deplacement`), que l'hôte bâtit en 3D : ce terrain n'a alors
    *  aucune case. MyEdO/game#7456 */
   libre?: Jeu & { readonly catalogue: Catalogue };
+  /** Ce que cette scène montre à son sol. */
+  sol?: SolEnVue;
   /** Les drapeaux de cette scène, l'état de ses portes (`porteBatieOuverte`). */
   drapeaux?: Scene['flags'];
 }
+
+/** Une nappe au sol d'une scène au déplacement libre : son contour au plan de la scène, son étage, et sa teinte (`null` :
+ *  la zone que vise le geste d'un adversaire, `EtatDeJeu.actorAoe`). */
+export interface NappeAuSol { contour: Pt[]; z: number; couleur: string | null }
+/** Le sol d'une scène au déplacement libre : ses nappes, et ce qu'en voit le groupe à l'étage `z`, part après part (`solEnVue`). */
+export interface SolEnVue { nappes: NappeAuSol[]; vu(z: number): Iterable<PartVue> }
 
 /** Une offre de la vue : l'action, ses candidats ouverts comptés, son coût en mots, la part de l'économie du tour
  *  qu'elle prend (`ActionDef.coutAction`, son id), et pourquoi elle est fermée quand aucun candidat ne l'ouvre (`refus`,
@@ -904,17 +926,26 @@ const formesDeLaScene = (scene: Scene, cat: Catalogue) => formesRetenues(scene, 
 const terrainRetenu = memoParIdentiteEtDeps<Scene, TerrainEnVue>(memoByRef);
 
 const terrainLibreRetenu = memoParIdentiteEtDeps<object, TerrainEnVue>(memoByRef);
-const terrainAuxPortesRetenu = memoParIdentiteEtDeps<TerrainEnVue, TerrainEnVue>();
+const terrainAuSolRetenu = memoParIdentiteEtDeps<TerrainEnVue, TerrainEnVue>();
+
+/** Le sol de la scène libre `scene` sur `etat` (`SolEnVue`) et ce dont il dépend, écrit en JSON. */
+function solDeLaScene(etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): { cle: string; sol: SolEnVue } {
+  const yeux = regardsDuGroupe(scene, etat, cat), { smoke: fumee, ...lumiere } = entreesDeLaLumiere(etat, cat);
+  const auSol = (cases: readonly PartDeZone[], couleur: string | null) => cases.map((c): NappeAuSol => ({ contour: contourDeLaPart(c), z: c.z ?? 0, couleur }));
+  const nappes = [...zonesQuiDurentEnVue(etat).flatMap((z) => auSol(z.cases, z.couleur)), ...auSol(etat.actorAoe?.cases ?? [], null)];
+  return { cle: JSON.stringify([yeux, lumiere, fumee, nappes]), sol: { nappes, vu: (z) => solEnVue(scene, yeux, lumiere, fumee, z, cat) } };
+}
 
 /** Le terrain sans case de la scène libre `scene`, son `libre` le même objet tant que son bâti et ses décors ne changent
- *  pas, sous les drapeaux de la scène. */
+ *  pas, sous les drapeaux de la scène et avec ce que montre son sol (`solDeLaScene`). */
 function terrainLibre(etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): TerrainEnVue {
   const terrain = terrainLibreRetenu(scene.emprises ?? scene.layers, [scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.layers, cat, ...scene.entities.filter((e) => e.kind === 'prop')], () => ({
     w: 0, h: 0, metresParCase: sceneMetresPerTile(scene), cases: [], appareils: {}, cretes: [], hauteursParCouche: {}, coques: [], parLeMonde: [],
     aretes: [], motifs: {}, decors: [], toits: [], palier: ambientScalar(scene, etat.gameTime, etat.lightLevel, cat), lueurs: [],
     horsCarte: horsCarteEnVue(null, cat), zoneJouable: { x: 0, y: 0, w: 0, h: 0 }, libre: { ...etat, catalogue: cat },
   }));
-  return terrainAuxPortesRetenu(terrain, [scene.flags], () => ({ ...terrain, drapeaux: scene.flags }));
+  const { cle, sol } = solDeLaScene(etat, scene, cat);
+  return terrainAuSolRetenu(terrain, [scene.flags, cle], () => ({ ...terrain, drapeaux: scene.flags, sol }));
 }
 
 /** Les cases des pions que l'écran pose sur le plateau : le groupe (`casesDuGroupe`), et les autres, chaque combattant
@@ -1114,6 +1145,38 @@ export function casesAtteignables(etat: Jeu, monTour = etatDeLaBarre(etat).forme
   const portees = porteesDuTour(() => etat, monTour);
   return (Object.entries(portees) as [string, Map<string, number>][]).flatMap(([zone, cases]) =>
     [...cases].map(([cle, cout]) => ({ zone, case: tileFromKey(cle), cout })).sort((a, b) => a.cout - b.cout || a.case.y - b.case.y || a.case.x - b.case.x));
+}
+
+/** Ce que montre le curseur au sol d'une scène au déplacement libre (`SolDuTour`) : un chemin et ce qu'il coûte, en mots, ou
+ *  le contour d'une zone ; `jeu`, ce que joue son clic. */
+export type ViseeDuSol = ((CheminVise & { mots: string }) | (Pick<ZoneVisee, 'genre' | 'valide'> & { contours: Pt[][] })) & { jeu: { type: typeof CLIC_DU_CHAMP; args: unknown[] } | null };
+export interface SolDuTourEnVue extends Pick<SolDuTour, 'portees'> {
+  viser(...ou: Parameters<SolDuTour['viser']>): ViseeDuSol | null;
+  approcher(id: string): ViseeDuSol | null;
+}
+const MOTS_DE_L_ALLURE = { marche: 'ecran.sol.marche', course: 'ecran.sol.course', charge: 'ecran.sol.charge' } as const;
+
+/** La carte attend-elle un geste de l'actif du joueur : sa barre est ouverte (`etatDeLaBarre`), ou tenue par la zone qu'il
+ *  pose (`zoneEnPose`) ? */
+function laCarteAttend(etat: EtatPourLaProjection): boolean {
+  const { forme } = etatDeLaBarre(etat);
+  return forme === 'ouverte' || (forme === 'tenue' && !!zoneEnPose(etat));
+}
+
+/** Ce que l'actif peut faire du sol de la scène au déplacement libre (`solDuTour`) ; `null` hors du tour du joueur (par
+ *  défaut : `laCarteAttend`). */
+export function solDuTourEnVue(etat: EtatPourLaProjection, monTour = laCarteAttend(etat)): SolDuTourEnVue | null {
+  const sol = solDuTour(() => etat, monTour);
+  const clicEn = (arret: Pt | null): ViseeDuSol['jeu'] => arret && { type: CLIC_DU_CHAMP, args: [arret, null, { confirm: true }] };
+  const enMots = (v: CheminVise | null) => v && { ...v, jeu: clicEn(v.arret), mots: t(v.allure ? MOTS_DE_L_ALLURE[v.allure] : 'ecran.sol.horsDePortee', { distance: distanceEnMots(v.cout, echelleDe(etat.scene!)) }) };
+  return sol && {
+    portees: sol.portees,
+    viser(p, coupe) {
+      const v = sol.viser(p, coupe);
+      return v?.genre === 'zone' ? { genre: v.genre, valide: v.valide, jeu: clicEn(v.arret), contours: v.cases.map(contourDeLaPart) } : enMots(v);
+    },
+    approcher: (id) => enMots(sol.approcher(id)),
+  };
 }
 
 /** Une porte du bâti que le mobile du tour touche : son geste (`gestesDuMobileDuTour`), le milieu de sa baie au repère de la

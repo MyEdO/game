@@ -99,7 +99,7 @@ const BORD_DU_SOL_M = 80;
 const DETOUR = { facteur: 2, jeuM: 40 };
 /** Où se coupe la ville vue de haut (m au-dessus d'un sol) : au-dessus des têtes et des meubles, sous le linteau des portes. */
 const COUPE_M = 2.1;
-/** La teinte des murs tranchés par la coupe. */
+/** La teinte de la maçonnerie tranchée par la coupe. */
 const TRANCHE = 0xb9a888;
 /** Ce que la tranche des murs cède (m) à la coupe pour rester en vue. */
 const SOUS_LA_COUPE_M = 0.01;
@@ -408,16 +408,14 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       espace = espaceDeLaScene(jouee, cat);
       battants?.accorder(jouee);
     }
-    /** La tranche des murs et des cloisons à la hauteur `y`, leurs portes et passages ouverts. */
+    /** La tranche des murs, des cloisons et des cheminées à la hauteur `y`, portes et passages ouverts. */
     function trancher(y: number) {
-      const points: number[] = [], indices: number[] = [];
-      for (const paroi of plans.flatMap((p) => p.planchers.flatMap((c) => c.parois))) {
-        if (paroi.bas >= y || paroi.haut <= y) continue;
-        for (const plein of pleinDe(paroi, paroi.bas, () => true)) {
-          const i = points.length / 3;
-          for (const p of plein) points.push(p.x - origine.x, 0, p.y - origine.z);
-          indices.push(i, i + 1, i + 2, i, i + 2, i + 3);
-        }
+      const points: number[] = [], indices: number[] = [], coupes = <T extends { bas: number; haut: number }>(pleins: readonly T[]) => pleins.filter((c) => c.bas < y && c.haut > y);
+      const parois = coupes(plans.flatMap((p) => p.planchers.flatMap((c) => c.parois))).flatMap((paroi) => [...pleinDe(paroi, paroi.bas, () => true)]);
+      for (const plein of [...parois, ...coupes(conduits).map((c) => c.contour)]) {
+        const i = points.length / 3;
+        for (const p of plein) points.push(p.x - origine.x, 0, p.y - origine.z);
+        for (let k = 2; k < plein.length; k++) indices.push(i, i + k - 1, i + k);
       }
       tranche.geometry.dispose();
       tranche.geometry = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(points), 3)).setIndex(indices);

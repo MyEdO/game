@@ -6,7 +6,7 @@
  */
 
 /** Un sommet du plan. */
-interface Sommet { readonly x: number; readonly y: number }
+export interface Sommet { readonly x: number; readonly y: number }
 
 /** La tolérance sous laquelle un écart signé est nul (`coupeSelonLEcart`). */
 const EPS = 1e-9;
@@ -410,6 +410,48 @@ export function cordesDuContour(contour: readonly Sommet[], a: Sommet, b: Sommet
     const debut = bornes[i], m = (debut + fin) / 2;
     return fin - debut > 1e-9 && dansLeContour({ x: a.x + (b.x - a.x) * m, y: a.y + (b.y - a.y) * m }, contour) ? [[debut, fin]] : [];
   });
+}
+
+/** Le secteur que `libre` ouvre autour de `centre`, `centre` compris : le long de chacun des `caps` (radians, croissants) et
+ *  des caps qu'il faut entre deux d'entre eux pour que son bord suive à `finesse` près ce qui l'arrête, jusqu'à
+ *  `portee(cap)` au plus. */
+export function eventail(centre: Sommet, caps: readonly number[], portee: (cap: number) => number, libre: (p: Sommet) => boolean, finesse: number): Sommet[] {
+  const a = (cap: number, r: number): Sommet => ({ x: centre.x + r * Math.cos(cap), y: centre.y + r * Math.sin(cap) });
+  function rayonDe(cap: number, attendu?: number): number {
+    const max = portee(cap);
+    if (max <= 0) return 0;
+    if (libre(a(cap, max))) return max;
+    let [dedans, dehors] = [0, max];
+    if (attendu !== undefined && attendu + finesse / 2 < max) {
+      if (libre(a(cap, Math.max(0, attendu - finesse / 2)))) dedans = Math.max(0, attendu - finesse / 2);
+      else dehors = Math.max(0, attendu - finesse / 2);
+      if (dedans && !libre(a(cap, attendu + finesse / 2))) return attendu;
+    }
+    while (dehors - dedans > finesse / 2) {
+      const milieu = (dedans + dehors) / 2;
+      if (libre(a(cap, milieu))) dedans = milieu;
+      else dehors = milieu;
+    }
+    return dedans;
+  }
+  const bord: Sommet[] = [];
+  function entre(c: number, r: number, d: number, s: number) {
+    if ((d - c) * Math.max(r, s) <= 2 * finesse) return;
+    const m = (c + d) / 2, droit = r * Math.sin(m - c) + s * Math.sin(d - m), corde = droit ? r * s * Math.sin(d - c) / droit : 0;
+    const rayon = rayonDe(m, corde);
+    if (Math.abs(rayon - corde) <= finesse && Math.abs(r - s) <= Math.max(r, s) / 2) return;
+    entre(c, r, m, rayon);
+    bord.push(a(m, rayon));
+    entre(m, rayon, d, s);
+  }
+  let precedent: { cap: number; r: number } | undefined;
+  for (const cap of caps) {
+    const r = rayonDe(cap);
+    if (precedent) entre(precedent.cap, precedent.r, cap, r);
+    bord.push(a(cap, r));
+    precedent = { cap, r };
+  }
+  return [{ x: centre.x, y: centre.y }, ...bord];
 }
 
 /** La part du segment `a`–`b` dans le disque, en fractions de `a` vers `b`. */

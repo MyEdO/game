@@ -30,7 +30,7 @@ import { combatAutomatique } from './cadence';
 import { idDuRang, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
-import { portesDuTour, type CombattantProjete } from '../../src/hote/projection';
+import { portesDuTour, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
 import { esc, jauge, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
 import { TH, TW } from '../../src/geometry/iso';
@@ -51,7 +51,17 @@ import {
 import { poserLesMarques } from '../kit/etats';
 import { glose } from '../kit/textes';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
-import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, poserALEchelle, TETE, villeVueDeHaut, type SolDuCombat } from './plateau';
+import {
+  CALQUES_DU_SOL,
+  dessinerLePlateau,
+  ECHELLE_DES_FIGURINES,
+  PIED_DU_PION,
+  placeDuPion,
+  poserALEchelle,
+  TETE,
+  villeVueDeHaut,
+  type SolDuCombat,
+} from './plateau';
 import { buste, figurine, hauteurDeLaFigurine, jeton, teteDeLaFigurine } from './figures';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
@@ -180,7 +190,7 @@ const figuresDuCalque = (calque: HTMLElement): Map<string, HTMLElement> =>
 function poserLeSol(conteneur: HTMLElement, terrain: Pas['terrain'], avant: SolDuCombat | undefined): SolDuCombat {
   avant?.demonter?.();
   if (terrain.libre) {
-    if (!avant) conteneur.innerHTML = '<div class="pions"></div>';
+    if (!avant?.libre) conteneur.innerHTML = `${CALQUES_DU_SOL}<div class="pions"></div>`;
     return villeVueDeHaut(terrain);
   }
   const plateau = dessinerLePlateau(terrain);
@@ -314,10 +324,13 @@ const RIEN_DE_VU: Vus = { pas: null, journal: 0, coups: 0, effets: 0 };
 /** L'écran de combat ouvert : ses défauts surchargés, sa file de pas et sa source, figée ou vivante, le rang du pas posé et ce
  *  qui en est posé, le journal ouvert en entier (`journalOuvert`), la pause (`pause` : le menu de la partie, ou les options qu'il ouvre, telles qu'il les tient), le minuteur du pas suivant, tous ses minuteurs en vol (`differer`), que
  *  `arreterLesEffets` annule ensemble, l'avis posé tant que le sol se dresse (`attente`, `dresserLeSol`), le calque qui peint les effets sur le plateau, les animations des pions arrêtées
- *  sur image, et l'arrêt du son en boucle de chaque marque qui dure, par sa clé (`bouclerLesMarques`). */
+ *  sur image, l'arrêt du son en boucle de chaque marque qui dure, par sa clé (`bouclerLesMarques`) ; au sol d'un combat sans
+ *  cases, ses dessins en train (`dessinerParACoups`), ce que l'actif du joueur peut en faire (`porterLeTour`) et le point visé
+ *  (`viserLeSol`). */
 let enCours: (Required<Pick<CombatDuProjet, 'gloser' | 'stockage'>> & {
   scene: HTMLElement; pas: Pas[]; fige: SourceFigee | null; vivant: Vivant | null; i: number; vus: Vus; journalOuvert: boolean; pause: 'menu' | OptionsTenues | null; minuteur: number;
   minuteurs: Set<number>; attente: HTMLElement | null; calque: CalqueDEffets | null; figees: Animation[]; boucles: Map<string, () => void>;
+  travaux: Map<string, Iterator<void, void>>; tour: SolDuTourEnVue | null; vise: { x: number; y: number } | null;
 }) | null = null;
 /** La scène et le plateau du dernier écran de combat, que `mettreALEchelle` cadre encore après sa fermeture. */
 let scene: HTMLElement | null = null;
@@ -557,6 +570,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     },
   });
   champ.addEventListener('scroll', montrerLeChamp);
+  suivreLeCurseur(champ);
   reconnaitreLesGestes(champ, {
     glisser: (dx, dy) => {
       champ.scrollLeft -= dx;
@@ -564,7 +578,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     },
     zoomer: zoom.zoomer,
   });
-  const etat = { scene: ecran, gloser, stockage, i: 0, vus: RIEN_DE_VU, journalOuvert: false, pause: null, minuteur: 0, minuteurs: new Set<number>(), attente: null, calque: null, figees: [], boucles: new Map() };
+  const etat = { scene: ecran, gloser, stockage, i: 0, vus: RIEN_DE_VU, journalOuvert: false, pause: null, minuteur: 0, minuteurs: new Set<number>(), attente: null, calque: null, figees: [], boucles: new Map(), travaux: new Map(), tour: null, vise: null };
   if (!vivante) {
     enCours = { ...etat, pas: source.issue.pas, fige: source, vivant: null };
     poserLeRondDuMenu();
@@ -599,6 +613,7 @@ function jouerDansLaPartie(coup: () => CoupJoue | null) {
   }
   v.close = v.clore(v.partie.partie.etat());
   retirerLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'));
+  if (r.tour) porterLeTour(null);
   ajusterLeRecit();
   const p = r.pas[r.i];
   if (p && (p['journal.lignes'].length > r.vus.journal || p.coups.length > r.vus.coups || p.effets.length > r.vus.effets)) poserDeLaFile();
@@ -682,6 +697,84 @@ function planifier() {
   }, dureeDuPas(p, r.pas[r.i - 1] ?? null));
 }
 
+/** Ce que dure au moins (ms) un à-coup d'un dessin fait par parts ; la moitié de l'attente qui le précède, si l'image fut plus
+ *  longue. */
+const A_COUP_MS = 10;
+
+/** Mène le dessin `travail` par à-coups, à la place de celui de même `nom`. */
+function dessinerParACoups(nom: string, travail: Iterator<void, void>) {
+  const r = enCours!;
+  r.travaux.set(nom, travail);
+  let repos = performance.now();
+  const suivre = () => {
+    if (enCours !== r || r.travaux.get(nom) !== travail) return;
+    const debut = performance.now(), fin = debut + Math.max(A_COUP_MS, (debut - repos) / 2);
+    do if (travail.next().done) return void r.travaux.delete(nom);
+    while (performance.now() < fin);
+    repos = performance.now();
+    setTimeout(suivre);
+  };
+  suivre();
+}
+
+/** Porte au sol d'un combat sans cases ce que l'actif du joueur peut en faire ; `null` l'efface. */
+function porterLeTour(tour: SolDuTourEnVue | null) {
+  if (!plateau!.libre) return;
+  enCours!.tour = tour;
+  viserLeSol(null);
+  dessinerParACoups('portees', plateau!.libre.porter($('.plateau'), tour));
+}
+
+/** Le point du sol sous l'événement `ev`, au plan de la scène. */
+function pointSous(ev: MouseEvent): { x: number; y: number } {
+  const { left, top } = $('.plateau-cadre').getBoundingClientRect(), k = echelleDuCadre(), { x, y } = plateau!.cadrage;
+  return plateau!.libre!.point(x + (ev.clientX - left) / k, y + (ev.clientY - top) / k);
+}
+
+/** Montre ce que vise `ev` au sol du tour : le chemin, la zone, ou l'approche de l'adversaire sous lui ; son clic le joue. */
+function viserLeSol(ev: MouseEvent | null) {
+  const r = enCours!, champ = $('.champ-de-bataille'), libre = plateau!.libre!;
+  const pion = ev && (ev.target as Element).closest<HTMLElement>('.pion.camp-ennemi:not(.gisant)');
+  let visee: ViseeDuSol | null = null;
+  r.vise = ev && pointSous(ev);
+  if (r.tour && r.vise && !(ev!.target as Element).closest('.porte-du-tour')) visee = r.tour.viser(r.vise, libre.coupe());
+  if (pion && visee?.genre !== 'zone') visee = r.tour?.approcher(pion.dataset.id!) ?? null;
+  libre.viser($('.plateau'), visee);
+  if (visee?.jeu && !pion) champ.dataset.jeu = JSON.stringify(visee.jeu);
+  else delete champ.dataset.jeu;
+}
+
+/** À combien d'unités du plan du point déjà montré un toucher le joue. */
+const PRES_DU_POINT = 0.4;
+
+/** Suit au champ `champ` le curseur sur le sol du tour, une visée par image ; un toucher montre ce qu'il vise, le suivant au
+ *  même point le joue. */
+function suivreLeCurseur(champ: HTMLElement) {
+  let dernier: PointerEvent | null = null;
+  const tactile = (ev: MouseEvent) => (ev as PointerEvent).pointerType === 'touch';
+  const auSol = () => enCours?.scene === scene && !!enCours?.tour && !!plateau?.libre;
+  champ.addEventListener('pointermove', (ev) => {
+    if (tactile(ev) || ev.buttons || !auSol()) return;
+    if (!dernier) requestAnimationFrame(() => {
+      const ici = dernier;
+      dernier = null;
+      if (ici && auSol()) viserLeSol(ici);
+    });
+    dernier = ev;
+  });
+  champ.addEventListener('pointerleave', (ev) => {
+    dernier = null;
+    if (auSol() && !tactile(ev)) viserLeSol(null);
+  });
+  champ.addEventListener('click', (ev) => {
+    if (!auSol() || (ev.target as Element).closest('.plateau [data-jeu]')) return;
+    const [avant, ici] = [enCours!.vise, pointSous(ev)];
+    const montre = !!avant && Math.hypot(avant.x - ici.x, avant.y - ici.y) <= PRES_DU_POINT;
+    if (!tactile(ev) || !montre) viserLeSol(ev);
+    if (tactile(ev) && !montre) ev.stopPropagation();
+  });
+}
+
 /** Ce qu'une porte offerte couvre de part et d'autre de son mur (m). */
 const EPAISSEUR_DE_PORTE_M = 0.9;
 
@@ -713,6 +806,7 @@ function rattraper() {
     const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue);
     v.aRetenir = aRetenir;
     offrirLesPortes(v.partie.partie.etat());
+    if (plateau!.libre) porterLeTour(solDuTourEnVue(v.partie.partie.etat()));
     // Lors d'une réaction, le héros qui se défend n'est pas le personnage qui joue son tour.
     for (const rang of $('.chrome-du-combat').querySelectorAll<HTMLElement>(RANGS_A_JOUER)) {
       rang.classList.toggle('au-jet', jeteurs.includes(idDuRang(rang)));
@@ -975,7 +1069,7 @@ function jouerLeGeste(e: Extract<Effet, { quoi: 'geste' }>, t0: number, graine: 
   sonner(e.rendu?.son, t0);
 }
 
-/** Une zone : le départ de son auteur, le vol jusqu'à son centre, puis sa nappe sur chacune de ses cases. */
+/** Une zone : le départ de son auteur, le vol jusqu'à son centre, puis sa nappe sur chacune de ses `cases`. */
 function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: number) {
   const de = e.de === null ? null : figureDe(e.de);
   const k = aLaMesure(de ? echelleDe(de) : ECHELLE_DES_FIGURINES);
@@ -1014,8 +1108,8 @@ const metresDuChemin = (e: DuDeplacement) => e.cases.reduce((m, c) => m + c.metr
 const dureeDeLaMarche = (e: DuDeplacement) => Math.max(GLISSE_DU_PION_MS, metresDuChemin(e) * MS_PAR_METRE);
 
 /** Mène le pion d'un déplacement point par point le long de son chemin, à partir de `t0`, posé d'emblée à son départ s'il
- *  est le premier du pas (`depuisLeDepart`) ; l'étage montré est celui que l'actif gagne. Sans effet sous
- *  `prefers-reduced-motion`. */
+ *  est le premier du pas (`depuisLeDepart`) ; l'étage montré est celui que l'actif gagne, et le
+ *  champ le suit. Sans effet sous `prefers-reduced-motion`. */
 function suivreLeChemin(e: DuDeplacement, t0: number, depuisLeDepart: boolean) {
   const el = figureDe(e.qui);
   if (!el || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -1025,6 +1119,7 @@ function suivreLeChemin(e: DuDeplacement, t0: number, depuisLeDepart: boolean) {
     poserALaPlace(el, placeDuPion(sol, x, y, 1, z), z);
     if (el.classList.contains('actif') && Number.isInteger(z)) sol.suivre?.([], [x, y, z]);
     for (const pion of figuresDuCalque($('.pions')).values()) poserAuPlan(sol, pion);
+    if (ms && el.classList.contains('actif')) garderLActifEnVue(true);
   };
   if (depuisLeDepart) {
     aller(e.cases[0], 0);
@@ -1112,6 +1207,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
   plateau = poserLePas($('.plateau'), p);
   if (plateau !== avant) dresserLeSol(plateau);
   else if (plateau.cadrage !== fenetre) suivreLaFenetre(fenetre!);
+  if (plateau.libre) dessinerParACoups('sol', plateau.libre.peindre($('.plateau')));
   poserLesMarquesDuPas(p, pions);
   const actif = pions.find((q) => q.id === p.actif);
   if (actif) garderLActifEnVue(anime);

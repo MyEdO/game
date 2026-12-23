@@ -89,7 +89,7 @@ export function sceneLightField(s: VisionInput, occ?: Occ, cat: Catalogue = s.ca
 
 /** Les entrées du champ de lumière de `s` : plancher ambiant, `sceneLightSources` et cases de fumée des zones du
  *  combat (L11). */
-function entreesDeLaLumiere(s: VisionInput, cat: Catalogue): { ambient: number; sources: LightSource[]; smoke: PartDeZone[] } {
+export function entreesDeLaLumiere(s: VisionInput, cat: Catalogue): { ambient: number; sources: LightSource[]; smoke: PartDeZone[] } {
   return {
     ambient: ambientScalar(s.scene!, s.gameTime, s.lightLevel, cat),
     sources: sceneLightSources(s, cat),
@@ -166,7 +166,7 @@ export function eclairagePourLePorteur(s: VisionInput, porteur: Combatant, depui
 }
 
 /** Les yeux du groupe : les alliés vivants en combat, sinon la position du groupe. PUR. */
-function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): Viewer[] {
+export function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): Viewer[] {
   if (!s.battle) return [spectateurDe(scene, s.gameTime, s.party ?? [], s.partyPos, cat)];
   // Brouillard PARTY-ONLY : seuls les héros du GROUPE (manuels, ou héros coop d'autres joueurs)
   // révèlent la carte. Un PNJ allié piloté par l'IA (`aiControlled` : défenseur de siège, équipage
