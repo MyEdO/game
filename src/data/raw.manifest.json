@@ -105,6 +105,30 @@
     "ticket": "#1825"
   },
   {
+    "id": "5e/economie",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Économie : monnaie, marché, marchandage & main-d'œuvre",
+    "ticket": "#1825"
+  },
+  {
+    "id": "5e/intrigue",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Larcins & Subterfuges (vol, discrétion, jeu, pièges)",
+    "ticket": "#1825"
+  },
+  {
+    "id": "5e/social",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Interactions sociales (influence, beuverie, mensonge)",
+    "ticket": "#1825"
+  },
+  {
+    "id": "5e/enquete",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Enquête, Recherche & Pistage",
+    "ticket": "#1825"
+  },
+  {
     "id": "5e/tests",
     "type": "raw.manifest",
     "label": "Atlas RAW — Tests & Success Levels (SL)",

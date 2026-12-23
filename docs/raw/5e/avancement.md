@@ -332,6 +332,52 @@ La paie d'un *Hireling* vit dans [Hirelings — paie](#hirelings--paie).
 
 ## Hirelings — paie
 
+### Règle
+
+#### Engager quelqu'un › La paie
+
+**N'importe quelle Carrière**, avec l'accord du MJ. Il peut monter ou baisser le prix. (CRB 101 l.5)
+
+| Pour | Tu paies |
+|---|---|
+| Un travail rapide | Son Statut : 3 pistoles, à Argent 3 |
+| Une journée | 3 fois son Statut |
+| Une semaine | 24 fois son Statut |
+
+(CRB 101 l.5-13)
+
+**Le travail devient dangereux ?** Il veut le double, sauf si tu réussis un Test de Commandement. (CRB 101 l.7)
+
+#### Engager quelqu'un › Quelques prix
+
+| Qui | Travail rapide | Journée | Semaine |
+|---|---|---|---|
+| Éclaireur local | 5 sc | 15 sc | 10/– |
+| Porteur | 1/– | 3/– | 1 CO 4/– |
+| Scribe | 2/– | 6/– | 2 CO 8/– |
+| Juriste | 3/– | 9/– | 3 CO 12/– |
+| Mercenaire expérimenté | 3/– | 9/– | 3 CO 12/– |
+| Docteur | 5/– | 15/– | 5 CO |
+
+(CRB 101 l.19-26)
+
+- **Éclaireur local** : il travaille seul sans Test de Commandement. (CRB 101 l.21)
+- **Porteur** : il porte 10 Enc. (CRB 101 l.24)
+- **Scribe** : il traduit aussi une ou deux langues courantes. (CRB 101 l.25)
+- **Juriste** : 2 à 4 pistoles pour un document simple. (CRB 101 l.23)
+- **Mercenaire expérimenté** : il veut une part du butin, au lieu du double en cas de danger. (CRB 101 l.22)
+- **Docteur** : 4 à 6 pistoles la visite. (CRB 101 l.26)
+
+#### Engager quelqu'un › Le commander
+
+**Test de Commandement** s'il doit faire seul une tâche complexe, ou s'il a une bonne raison de fuir. (CRB 101 l.7)
+
+#### Engager quelqu'un › Son profil
+
+**Par niveau de sa Carrière** : 5 Augmentations dans chaque Caractéristique et chaque Compétence de Carrière, et 1 Talent. Plus fort que cela, il coûte plus cher. (CRB 101 l.7)
+
+### Preuves
+
 Le texte reprend celui du cœur 4e ([`../4e/economie.md`](../4e/economie.md#mercenaires--paie-au-statut-et-paie-double-du-danger)). Un *Hireling* est payé un montant égal à son Statut pour un travail rapide, le triple pour une journée (`CRB 101 l.5`). Le CRB ajoute le barème à la semaine : 24 fois le Statut (`CRB 101 l.13`). Un travail dangereux double la paie, sauf Test de **Leadership** réussi (`CRB 101 l.7`). Le jeu tient le barème à la semaine : `gages-taux-pct` règle la part laissée au MJ (`CRB 101 l.5`).
 
 > « A weekly cost: equal to their status tier times 24. » — `CRB 101 l.13`

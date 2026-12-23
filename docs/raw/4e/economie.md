@@ -45,6 +45,36 @@ Un Personnage reçoit des Possessions par sa Classe et sa Carrière, et en acqui
 
 **Source : LDB 57 l.3-26**
 
+### Règle
+
+#### L'argent › Les pièces
+
+| Pièce | Vaut | En argot |
+|---|---|---|
+| Couronne d'or (CO) | 20 pistoles, ou 240 sous | Mark, Karl, Gelt |
+| Pistole d'argent (/–) | 12 sous | Lune, Radis, Blafarde |
+| Sou de cuivre (sc) | | Pfennig, Cliquet, Mitraille |
+
+(LDB 57 l.11-13, LDB 57 l.42-44)
+
+- **Lire un prix** : 6/8 veut dire 6 pistoles et 8 sous. 5/– veut dire 5 pistoles. (LDB 57 l.15-21)
+- **Le noble**, une pièce courante, vaut 80 sous. (LDB 57 l.21)
+- **Une pièce étrangère** vaut son poids, environ 30 grammes d'habitude. Elle attire les soupçons. (LDB 57 l.7)
+
+#### L'argent › Fausse monnaie
+
+**La repérer.** Test d'Évaluation, sur le poids et la dureté de la pièce, le plus souvent opposé aux DR du faussaire. (LDB 57 l.52, LDB 09 l.243)
+
+**En fabriquer :** (LDB 57 l.54)
+
+1. **Test d'Art (Gravure)** pour la matrice. (LDB 57 l.54)
+2. **Test de Métier (Forgeron)** pour frapper les pièces, en général avec un aide. (LDB 57 l.54)
+
+- **Avec plus de métal précieux**, elle est plus dure à repérer. Avec moins d'un cinquième, bien plus facile. (LDB 57 l.54)
+- **Rogner une pièce**, c'est limer un peu d'or ou d'argent sur son bord. Un Test d'Évaluation le voit, plus facile si elle est très rognée. (LDB 57 l.58)
+
+### Preuves
+
 ```
 1 couronne d'or (CO)  =  20 pistoles d'argent (/)  =  240 sous de cuivre (sc)
 1 pistole (/)         =  12 sous de cuivre (sc)
@@ -94,6 +124,33 @@ Arbitrage maison, règle optionnelle `conserver-les-apparences` (#5225, verbatim
 
 **Source : LDB 59 l.1-35**
 
+### Règle
+
+#### Acheter › Trouver l'objet
+
+**Regarde sa Disponibilité, puis lance 1d100.** Il est en stock si tu fais ce chiffre ou moins : (LDB 59 l.17-23)
+
+| Disponibilité | Village | Ville | Cité |
+|---|---|---|---|
+| Commune | toujours | toujours | toujours |
+| Limitée | 30 | 60 | 90 |
+| Rare | 15 | 30 | 45 |
+| Exotique | jamais | jamais | jamais |
+
+(LDB 59 l.25-30)
+
+- **Raté** : réessaie dans une autre agglomération, ou une semaine plus tard dans une Ville ou une Cité. (LDB 59 l.32)
+- **Exotique** : le MJ dit si on en trouve. Sinon, fais-le faire ou fabrique-le. (LDB 59 l.21)
+- **Tu cherches bien** : ajoute 10 ou 20 au chiffre du tableau. Il faut une journée entière d'achats et de Tests de Ragot, ou une Carrière qui s'y prête, comme Marchand ou Receleur. (LDB 59 l.50)
+- **Le lieu compte** : dans un village de pêcheurs, une barque se trouve toujours. (LDB 59 l.49)
+- **Pendant la création** de ton Personnage, tu achètes sans restriction. (LDB 58 l.9)
+
+**Combien en stock ?** Un au village, 1d10 en ville, autant que le MJ veut dans une cité. Le double pour un objet Commun, la moitié pour un Rare, arrondie au-dessus. (LDB 59 l.34)
+
+**Tout cela est facultatif.** Le MJ peut dire lui-même ce qu'on trouve. (LDB 59 l.7)
+
+### Preuves
+
 Chaque Possession possède l'un de quatre tiers :
 
 | Disponibilité | Description |
@@ -128,6 +185,16 @@ Verbatim LDB 59 l.25-35 :
 
 **Source : LDB 59 l.1-20**
 
+### Règle
+
+#### Acheter › Sans compter chaque sou
+
+**En option.** Ce qui coûte ton Statut ou moins, tu l'achètes autant de fois que tu veux : 2 pistoles ou moins, à Argent 2. (LDB 59 l.11)
+
+**Plus cher**, c'est un seul objet par jour, avec un Test de Marchandage dont le MJ fixe la Difficulté. (LDB 59 l.11)
+
+### Preuves
+
 Les règles d'achat/vente sont **optionnelles** — le MJ peut simplement déclarer ce qui est disponible.
 
 **Option « Tenir les comptes »** (LDB 59 l.12) : si on suit la monnaie sou par sou :
@@ -148,6 +215,16 @@ Les règles d'achat/vente sont **optionnelles** — le MJ peut simplement décla
 
 **Source : LDB 68 l.25, l.46-48 ; LDB 59 l.15-34, l.45-50 ; LDB 09 l.430-432 ; LDB 12 l.40, l.135-151.**
 
+### Règle
+
+#### Acheter › Par ta Guilde
+
+**Tu n'as rien trouvé ?** Avec une licence de la bonne Guilde, fais un Test de Ragot. Réussi, relance la Disponibilité. (LDB 68 l.48)
+
+La licence ne s'achète pas : la Guilde la donne à ses membres. (LDB 68 l.25)
+
+### Preuves
+
 > « Si vous possédez une licence de Guilde appropriée, vous pouvez utiliser vos contacts particuliers pour localiser des objets rares. Si vous ratez un Test de Disponibilité quand vous tentez d'acheter un objet, vous pouvez effectuer un Test de Ragot pour en discuter avec vos camarades de Guildes et voir si l'un d'eux sait où vous pouvez trouver ce dont vous avez besoin. Sur un succès, l'un de vos contacts offre quelques suggestions utiles, et vous pouvez relancer le Test de Disponibilité. » — LDB 68 l.48
 
 Le personnage qui détient une licence appropriée peut faire un Test simple de Ragot après l’échec à l’achat d’un article Limité ou Rare. En cas de réussite, la relance reprend le seuil de Disponibilité de l’article. La recherche active d’une journée relève de LDB 59 l.50.
@@ -166,6 +243,18 @@ La difficulté du Ragot de Guilde est un réglage maison, Intermédiaire (+0) pa
 
 **Source : LDB 59 l.37-43**
 
+### Règle
+
+#### Acheter › Marchander
+
+**Test de Marchandage opposé** à celui du vendeur. (LDB 59 l.43)
+
+- **Réussi** : 10 % de moins. (LDB 59 l.43)
+- **À +6 DR**, ou avec le Talent *Négociateur* : jusqu'à 20 % de moins. (LDB 59 l.43)
+- **Raté de beaucoup** : le vendeur se méfie de ta monnaie. (LDB 59 l.43)
+
+### Preuves
+
 Le **Marchandage** se résout en **Test opposé** (acheteur vs. vendeur).
 
 - **Victoire** : réduit le prix de **10 %**.
@@ -182,6 +271,18 @@ Le MJ peut laisser les achats courants sans Test ; réserver le Marchandage aux 
 ## Évaluation — identification qualité et estimation prix
 
 **Source : LDB 59 l.39-41**
+
+### Règle
+
+#### Acheter › Évaluer un objet
+
+**Un objet ordinaire**, tout le monde en connaît la valeur. Pour le reste, fais un Test d'Évaluation : (LDB 09 l.243)
+
+- **Son prix**, à 10 % près, s'il est Rare ou Exotique. (LDB 59 l.41)
+- **Sa qualité**, ou un Défaut que le vendeur te cache. Corps à corps marche aussi pour une arme, Métier pour un outil. (LDB 59 l.41, LDB 60 l.42)
+- **Un faux** : ton Test est opposé aux DR du faussaire. (LDB 09 l.243)
+
+### Preuves
 
 La compétence **Évaluation** sert à :
 
@@ -202,6 +303,35 @@ La compétence **Évaluation** sert à :
 ## Vente — base ½, Marchandage, Baisse des prix, Troc
 
 **Source : LDB 59 l.52-76**
+
+### Règle
+
+#### Vendre › Trouver un acheteur
+
+**Lance pour la Disponibilité**, comme si tu cherchais l'objet. Réussi, tu as un acheteur. (LDB 59 l.54)
+
+- **Prix de départ** : la moitié du prix de la liste. (LDB 59 l.54)
+- **Après le Marchandage**, il te reste d'habitude entre le quart et la moitié. (LDB 59 l.54)
+- **Un Marchand ou un Receleur** qui passe du temps en ville et fait des Tests de Ragot peut trouver quelqu'un à 80 %, si le MJ le veut bien. (LDB 59 l.56)
+
+**Personne n'en veut ?** Divise ton prix par deux : la Disponibilité de l'acheteur monte d'un cran. Recommence autant que tu veux. (LDB 59 l.60)
+
+Un long fusil d'Hochland vaut 100 CO et il est Exotique. À 50 CO, personne. À 12 CO 10/–, deux fois la moitié, l'acheteur est Limité. (LDB 59 l.62)
+
+#### Vendre › Troquer
+
+**Fais deux lots de même prix, puis compte :** (LDB 59 l.66)
+
+| Tu donnes | Pour un Commun | Pour un Limité | Pour un Rare | Pour un Exotique |
+|---|---|---|---|---|
+| Commun | 1 | 2 | 4 | 8 |
+| Limité | 1 pour 2 | 1 | 2 | 4 |
+| Rare | 1 pour 4 | 1 pour 2 | 1 | 2 |
+| Exotique | 1 pour 8 | 1 pour 4 | 1 pour 2 | 1 |
+
+(LDB 59 l.70-76)
+
+### Preuves
 
 ### Prix de vente de base
 
@@ -669,6 +799,44 @@ Test de **Ragot Complexe (−10)** dans une auberge → lancer d100 sur l'Index 
 
 ## Mercenaires — paie au Statut et paie double du danger
 
+### Règle
+
+#### Engager quelqu'un › La paie
+
+**N'importe quelle Carrière**, avec l'accord du MJ. Il peut monter ou baisser le prix. (LDB 75 l.5)
+
+| Pour | Tu paies |
+|---|---|
+| Un travail rapide | Son Statut : 3 pistoles, à Argent 3 |
+| Une journée | 3 fois son Statut |
+| Une semaine | 24 fois son Statut |
+
+(LDB 75 l.5, LDB 75 l.17-22)
+
+**Le travail devient dangereux ?** Il veut le double, sauf si tu réussis un Test de Commandement. (LDB 75 l.7)
+
+#### Engager quelqu'un › Quelques prix
+
+| Qui | Travail rapide | Journée | Semaine |
+|---|---|---|---|
+| Guide local | 5 sc | 15 sc | 10/– |
+| Porteur | 1/– | 3/– | 1 CO 4/– |
+| Scribe | 2/– | 6/– | 2 CO 8/– |
+| Juriste | 3/– | 9/– | 3 CO 12/– |
+| Mercenaire expérimenté | 3/– | 9/– | 3 CO 12/– |
+| Docteur en médecine | 5/– | 15/– | 5 CO |
+
+(LDB 75 l.15-22)
+
+- **Guide local** : il travaille seul sans Test de Commandement. (LDB 75 l.17)
+- **Porteur** : il porte 10 Points d'Encombrement. (LDB 75 l.21)
+- **Scribe** : il traduit aussi une ou deux langues courantes. (LDB 75 l.22)
+- **Juriste** : 2 à 4 pistoles pour un document simple. (LDB 75 l.18)
+- **Mercenaire expérimenté** : il veut une part du butin, au lieu du double en cas de danger. (LDB 75 l.20)
+- **Docteur** : 4 à 6 pistoles la visite simple. (LDB 75 l.19)
+
+### Preuves
+
 On peut engager un Mercenaire de n'importe quelle Carrière, avec l'accord du MJ. Il est payé un montant égal à son Statut pour un travail rapide, ou le triple pour une journée complète ; le MJ peut augmenter ou réduire ce montant (`LDB 75 l.5`). Un travail qui devient dangereux double la paie, à moins de réussir un Test de Commandement (`LDB 75 l.7`). La table « Exemples de Mercenaires » donne des coûts à la tâche, à la journée et à la semaine (`LDB 75 l.15-22`) : la semaine y vaut 24 fois le Statut.
 
 > « ils sont rémunérés à un montant égal à leur Statut pour un travail rapide, ou le triple pour une journée complète de travail. » — LDB 75 l.5
@@ -690,6 +858,18 @@ On peut engager un Mercenaire de n'importe quelle Carrière, avec l'accord du MJ
 ---
 
 ## Mercenaires — Test de Commandement pour fuir
+
+### Règle
+
+#### Engager quelqu'un › Le commander
+
+**Test de Commandement** s'il doit faire seul une tâche complexe, ou s'il a une bonne raison de fuir. (LDB 75 l.7)
+
+#### Engager quelqu'un › Son profil
+
+**Par niveau de sa Carrière** : 5 Augmentations dans chaque Caractéristique et chaque Compétence de Carrière, et 1 Talent. Plus fort que cela, il coûte plus cher. (LDB 75 l.7)
+
+### Preuves
 
 Les Tests de Commandement peuvent aussi être requis quand les Mercenaires sont assignés à des tâches autonomes complexes, ou quand ils ont une bonne raison de fuir une rencontre. Le profil rapide d'un Mercenaire ajoute 5 Augmentations à chaque Caractéristique et Compétence de Carrière par niveau, et 1 Talent par niveau (`LDB 75 l.7`).
 

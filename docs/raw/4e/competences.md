@@ -14,6 +14,13 @@
 - [Compétences Avancées — liste complète](#compétences-avancées--liste-complète)
 - [Table des Compétences — Caractéristique et type](#table-des-compétences--caractéristique-et-type)
 - [Spécialisations — inventaire complet par Compétence](#spécialisations--inventaire-complet-par-compétence)
+- [Convaincre, mentir, intimider — usages des Compétences sociales](#convaincre-mentir-intimider--usages-des-compétences-sociales)
+- [Se cacher et voler — Discrétion, Crochetage, Escamotage, Signes secrets](#se-cacher-et-voler--discrétion-crochetage-escamotage-signes-secrets)
+- [Se cacher et voler — les outils du voleur (Deft Steps, Light Fingers)](#se-cacher-et-voler--les-outils-du-voleur-deft-steps-light-fingers)
+- [Poser et désarmer un piège — Piégeage](#poser-et-désarmer-un-piège--piégeage)
+- [Enquêter et se renseigner — Perception, Intuition, Pistage, Ragot, Recherche, Savoir, Langue](#enquêter-et-se-renseigner--perception-intuition-pistage-ragot-recherche-savoir-langue)
+- [Boire — Résistance à l'alcool et ivresse](#boire--résistance-à-lalcool-et-ivresse)
+- [Parier et tricher — Pari et Escamotage](#parier-et-tricher--pari-et-escamotage)
 - [Règle optionnelle — Caractéristique alternative](#règle-optionnelle--caractéristique-alternative)
 - [Extension ogre — Langue (Magick) sur Endurance](#extension-ogre--langue-magick-sur-endurance)
 - [Règle optionnelle — Filature (Discrétion + Perception)](#règle-optionnelle--filature-discrétion--perception)
@@ -283,6 +290,334 @@ Signes secrets (Espions) (EER 098 l.63), profil des agents du Spionwerber
 (LDB 09 l.573)
 **Note LDB :** posséder une Spécialisation Voile rend les autres Spécialisations de Base pour ce
 personnage (LDB 09 l.571).
+
+---
+
+## Convaincre, mentir, intimider — usages des Compétences sociales
+
+**Sources RAW** : `LDB 09 l.81-108`, `LDB 09 l.120-134`, `LDB 09 l.192-198`, `LDB 09 l.271-294`, `LDB 09 l.304-308`, `LDB 09 l.537-548`
+
+### Règle
+
+#### Convaincre › Charmer
+
+**Test de Charme opposé au Calme.** Réussi, tu fais changer d'attitude autant de personnes que ton Bonus de Sociabilité + tes DR, en commençant par la plus faible en Force Mentale. (LDB 09 l.101)
+
+- **Elle t'aime déjà bien** : le Test n'est pas opposé. (LDB 09 l.101)
+- **Résister** au Charme ou à l'Intimidation, c'est le rôle du Calme. (LDB 09 l.83)
+
+#### Convaincre › Intimider
+
+**Test d'Intimidation opposé au Calme.** Réussi, tu intimides autant de cibles que ton Bonus de Force + tes DR. Chacune recule et se tait, ou choisit de se battre. (LDB 09 l.273)
+
+**En option**, le MJ peut remplacer la Force : la Force Mentale pour un Répurgateur, l'Intelligence pour un savant devant un étudiant. (LDB 09 l.294)
+
+#### Convaincre › Donner un ordre
+
+**Test de Commandement.** Réussi, tu commandes autant de personnes que ton Bonus de Sociabilité + tes DR. (LDB 09 l.124)
+
+- **Tes subordonnés** obéissent : le Test n'est pas opposé. (LDB 09 l.124)
+- **Sans hiérarchie, ou pour un ordre très dur** : opposé à leur Calme. (LDB 09 l.124)
+
+#### Convaincre › Mentir et cacher ses intentions
+
+**L'autre fait un Test d'Intuition**, opposé à ton Calme ou à ton Divertissement (Interprétation). (LDB 09 l.306)
+
+#### Convaincre › Acheter quelqu'un
+
+1. **Test de Subornation.** Réussi, tu sais si cette personne accepte un pot-de-vin. (LDB 09 l.541)
+2. **Le MJ fixe un prix en secret** : ce qu'elle gagne avec son Statut, plus si elle est honnête ou si elle risque gros. (LDB 09 l.541)
+3. **Propose un chiffre au MJ.** Il répond plus, moins ou pareil. Chaque DR te donne un essai de plus. (LDB 09 l.541-544)
+4. **Offre l'argent.** (LDB 09 l.544)
+
+**Pendant un combat**, ce Test est Difficile (−20), et il faut parler la même langue. (LDB 09 l.548)
+
+#### En public › Parler à une foule
+
+**Un seul Test de Charme** pour autant de personnes que ton Bonus de Sociabilité + tes DR, les plus faibles en Force Mentale d'abord. (LDB 09 l.91)
+
+- **Foule déchaînée ou hostile** : Test opposé à sa Force Mentale moyenne, 35 en général. (LDB 09 l.91)
+- **Échec Stupéfiant** : elle se retourne contre toi. (LDB 09 l.93)
+- **Les Talents *Orateur* et *Grand orateur*** touchent bien plus de monde. (LDB 09 l.93)
+
+#### En public › Donner un spectacle
+
+**Chanter, raconter, jouer la comédie** : Test de Divertissement. **Danser, jongler, cracher du feu** : Représentation. **Jouer d'un instrument** : Musicien. (LDB 09 l.194, LDB 09 l.277-283)
+
+Réussi, tu amuses ceux qui te voient et t'entendent. Tes DR disent à quel point. (LDB 09 l.194, LDB 09 l.368, LDB 09 l.461)
+
+#### En public › Mendier
+
+**Test de Charme, par heure.** Ton discours et ton allure en changent la Difficulté. (LDB 09 l.97)
+
+- **Réussi** : ton Bonus de Sociabilité × tes DR en sous, ou 1 sou à +0 DR. (LDB 09 l.97)
+- **À −6 DR** : des ennuis avec la garde ou avec les autres mendiants. (LDB 09 l.97)
+- **Vu par tes pairs**, tu risques de perdre ton Statut, sauf si tu es déjà Mendiant. (LDB 09 l.99)
+
+### Preuves
+
+Le texte de Calme, Charme, Commandement, Divertissement, Intimidation, Intuition, Subornation, Représentation et Musicien est relevé à [Descriptions individuelles des Compétences](#descriptions-individuelles-des-compétences).
+
+---
+
+## Se cacher et voler — Discrétion, Crochetage, Escamotage, Signes secrets
+
+**Sources RAW** : `LDB 09 l.162-184`, `LDB 09 l.227-233`, `LDB 09 l.497-504`
+
+### Règle
+
+#### Se cacher › Passer sans être vu
+
+**Test de Discrétion opposé à la Perception.** Prends la Spécialisation du lieu : Rurale, Souterrains ou Urbaine. (LDB 09 l.180, LDB 09 l.184)
+
+- **Le noir, le chemin et ta tenue** changent la Difficulté. (LDB 09 l.180)
+- **À −4 DR ou pire** : tu attires tout de suite leur attention. (LDB 09 l.180)
+
+#### Entrer › Crocheter une serrure
+
+**Test de Crochetage**, un par Round. Cumule les DR qu'il faut : (LDB 09 l.164, LDB 09 l.168)
+
+| Serrure | Difficulté | DR |
+|---|---|---|
+| Loquet | Accessible (+20) | 0 |
+| Porte classique | Intermédiaire (+0) | 2 |
+| Porte sécurisée | Complexe (−10) | 2 |
+| Coffre au trésor | Difficile (−20) | 5 |
+| Porte blindée | Très Difficile (−30) | 10 |
+
+(LDB 09 l.170-176)
+
+- **Sans vrais outils**, avec une épingle ou un clou : −10. (LDB 09 l.168)
+- **Sans la Compétence**, sur une serrure simple : un seul essai, Test de Dextérité Très Difficile (−30). (LDB 09 l.168)
+- **Une serrure rouillée** peut prendre plus d'un Round par Test. (LDB 09 l.168)
+
+#### Voler › Faire les poches
+
+**Test d'Escamotage opposé à la Perception.** Réussi, tu as l'objet. De justesse, ta victime se méfie. (LDB 09 l.229)
+
+#### Voler › Laisser un signe secret
+
+**Aucun Test** pour lire les signes de ton groupe, si tu as Signes secrets. Un message fait trois mots au plus. (LDB 09 l.502)
+
+**Test de Signes secrets** si le signe est abîmé, ou si tu es pressé. (LDB 09 l.502)
+
+### Preuves
+
+Le texte de Discrétion, Crochetage, Escamotage et Signes secrets est relevé à [Descriptions individuelles des Compétences](#descriptions-individuelles-des-compétences).
+
+---
+
+## Se cacher et voler — les outils du voleur (Deft Steps, Light Fingers)
+
+**Sources RAW** : `DSLF 030 l.3-86`
+
+### Règle
+
+#### Entrer › Le matériel du voleur
+
+| Objet | Ce qu'il fait |
+|---|---|
+| Sac de suie | Couvert de suie, dans le noir : −1 DR à la Perception de ceux qui te cherchent des yeux |
+| Graines de tarrabeth | Un chien à 5 mètres ou moins fait un Test de Force Mentale Accessible (+20). Raté, il renifle le sac 1d10 Rounds. À −6 DR, il oublie ta piste |
+| Chausse-trappes | 1 Action pour couvrir 2 mètres de large. Y entrer : Test d'Athlétisme Difficile (−20), Accessible (+20) si tu les vois et marches au pas. Raté : 1d10 Dégâts à une jambe et l'État Surpris |
+| Crampons | Escalade : +2 DR sur le bois et la roche, +1 DR à la corde. Ailleurs : −1 DR en Athlétisme et Agilité, −2 DR en Discrétion et pour bouger |
+| Périscope | Tu regardes par-dessus un mur ou à un angle sans te montrer |
+| Bombe fumigène | 10 mètres de fumée pendant 2d10 Rounds, le double dans un lieu fermé. On n'y voit rien, à 1 mètre dedans, et on y étouffe |
+| Bâton télescopique | Test de Dextérité à 4 mètres, à −2 DR |
+
+(DSLF 030 l.28-48, DSLF 030 l.62-70, DSLF 030 l.84-86)
+
+#### Entrer › Acheter ce matériel
+
+| Objet | Prix | Enc | Disponibilité |
+|---|---|---|---|
+| Sac de suie | 2 sous | 0 | Commune |
+| Graines de tarrabeth | 6 sous | 0 | Limitée |
+| 12 chausse-trappes | 2 pistoles | 0 | Rare |
+| 2 crampons | 1 CO | 1 | Exotique |
+| Coupe-verre | 1 CO | 0 | Exotique |
+| Bombe fumigène | 1 CO | 0 | Exotique |
+| Périscope | 2 CO | 1 | Exotique |
+| Mummit d'acier | 2 CO | 0 | Exotique |
+| Bâton télescopique | 3 CO | 1 | Exotique |
+
+(DSLF 030 l.17-26)
+
+Les outils de voleur ordinaires n'en contiennent aucun. En acheter au marché peut paraître louche. (DSLF 030 l.11-13)
+
+#### Entrer › Couper une vitre
+
+**Avec un coupe-verre** : Test d'Art (Gravure) Accessible (+20). (DSLF 030 l.52)
+
+| DR | Résultat |
+|---|---|
+| +1 ou plus | Un trou net |
+| +0 | Un trou, mais on entend le verre se briser |
+| −0 | Un trou, et 3 Dégâts à ta main |
+| −1 ou moins | La vitre éclate, et 3 Dégâts à ta main |
+
+(DSLF 030 l.56-60)
+
+#### Entrer › Pousser un verrou
+
+**Avec un mummit d'acier**, sur une porte fermée à clé ou au verrou, pas au cadenas : Test d'Escamotage Difficile (−20). (DSLF 030 l.74)
+
+| DR | Résultat |
+|---|---|
+| +1 ou plus | Ouvert, sans trace |
+| +0 | Ouvert, mais la serrure est cassée |
+| −0 | Rien |
+| −1 ou moins | Rien, et on t'entend dans les pièces voisines |
+
+(DSLF 030 l.78-82)
+
+### Preuves
+
+Le chapitre « Tools of the Trade » donne les outils que la trousse du voleur ne contient pas : `DSLF 030 l.11-13` (à acheter à part, prix indicatif, achat suspect sur un marché), `l.15-26` (prix), `l.28-86` (effets). Leur entrée vit dans `src/data/trappings.json`.
+
+---
+
+## Poser et désarmer un piège — Piégeage
+
+**Sources RAW** : `LDB 09 l.403-407`, `LDB 09 l.399`, `LDB 09 l.237`
+
+### Règle
+
+#### Pièges › Poser ou désarmer un piège
+
+**Aucun Test** si tu as Piégeage et le temps. (LDB 09 l.405)
+
+**Test de Piégeage Accessible (+20)** si tu es pressé. Un piège complexe demande un Test étendu, sur plusieurs Rounds. (LDB 09 l.405-407)
+
+#### Pièges › Le repérer
+
+**Test de Perception**, plus ou moins facile selon sa cachette. (LDB 09 l.399)
+
+#### Pièges › L'éviter
+
+**Test d'Esquive** contre un piège qui te surprend. (LDB 09 l.237)
+
+### Preuves
+
+Le texte de Piégeage, Perception et Esquive est relevé à [Descriptions individuelles des Compétences](#descriptions-individuelles-des-compétences).
+
+---
+
+## Enquêter et se renseigner — Perception, Intuition, Pistage, Ragot, Recherche, Savoir, Langue
+
+**Sources RAW** : `LDB 09 l.296-316`, `LDB 09 l.397-413`, `LDB 09 l.430-456`, `LDB 09 l.489-495`
+
+### Règle
+
+#### Chercher › Remarquer un détail
+
+**Test de Perception** pour voir, entendre ou sentir quelque chose de caché. Le MJ fixe la Difficulté. (LDB 09 l.399)
+
+**Test d'Intuition** pour sentir que quelque chose cloche : quelqu'un cache-t-il quelque chose, y croit-il, que pense-t-on du noble du coin ? (LDB 09 l.306)
+
+#### Chercher › Suivre une piste
+
+**Des pas dans la neige** : un Test de Perception suffit. (LDB 09 l.411)
+
+**Une piste difficile** : Test étendu de Pistage. Une trace fraîche ou une terre humide aident, la pierre gêne. (LDB 09 l.411-413)
+
+- **Il cache ses traces** : son Pistage est opposé au tien. (LDB 09 l.411)
+- **Il fuit devant toi** : le MJ peut passer aux règles de poursuite. (LDB 09 l.413)
+
+#### Se renseigner › Écouter les ragots
+
+**Test de Ragot.** Réussi, tu apprends une chose utile. Chaque DR t'en donne une de plus, ou répand ta rumeur auprès d'autant de personnes que ton Bonus de Sociabilité. (LDB 09 l.432)
+
+#### Se renseigner › Fouiller une bibliothèque
+
+**Il faut savoir lire**, avec le Talent *Lire/Écrire*. (LDB 09 l.446)
+
+- **Une information simple**, dans une bibliothèque bien rangée : aucun Test si tu as Recherche et le temps. (LDB 09 l.448)
+- **Une information rare, ou si tu es pressé** : Test étendu de Recherche. Plus le sujet est obscur, plus il faut de DR. (LDB 09 l.448)
+- **Chaque Test** prend 5 minutes dans une petite bibliothèque, une heure ou plus dans une grande. (LDB 09 l.456)
+
+#### Savoir › Se souvenir
+
+**Aucun Test** pour ce qu'on sait d'habitude sur un sujet, si tu as ce Savoir. (LDB 09 l.491)
+
+**Test de Savoir** pour un détail peu connu. Tes DR disent combien tu t'en rappelles. (LDB 09 l.491)
+
+**Un Métier** sert aussi de Savoir sur ta profession. Le MJ peut alors prendre l'Intelligence. (LDB 09 l.358)
+
+#### Savoir › Parler une langue
+
+**Tout le monde parle le reikspiel**, et sa langue maternelle. (LDB 09 l.296, LDB 09 l.312)
+
+- **Une langue apprise** : tu te fais comprendre sans Test. (LDB 09 l.298)
+- **Test de Langue** pour une idée difficile, un dialecte ou un mot rare. (LDB 09 l.298)
+
+### Preuves
+
+Le texte de Perception, Intuition, Pistage, Ragot, Recherche, Savoir, Métier et Langue est relevé à [Descriptions individuelles des Compétences](#descriptions-individuelles-des-compétences).
+
+---
+
+## Boire — Résistance à l'alcool et ivresse
+
+**Sources RAW** : `LDB 09 l.471-487`
+
+### Règle
+
+#### Boire › Tenir l'alcool
+
+**Après chaque verre**, Test de Résistance à l'alcool. La Difficulté dépend de la boisson. (LDB 09 l.475)
+
+- **Chaque Test raté** : −10 en Capacité de Combat, Capacité de Tir, Agilité, Dextérité et Intelligence, jusqu'à −30. (LDB 09 l.475)
+- **Autant de Tests ratés que ton Bonus d'Endurance** : tu es Ivre. (LDB 09 l.475)
+
+#### Boire › Ivre
+
+| 1d10 | Ce qui t'arrive |
+|---|---|
+| 1–2 | Bravoure : +20 en Calme |
+| 3–4 | Meilleur ami : tu oublies tes Préjugés et tes Animosités |
+| 5–6 | La pièce tourne : un Mouvement ou une Action à ton Tour, pas les deux |
+| 7–8 | Tu veux te battre : Animosité envers tout le monde |
+| 9–10 | Trou noir : tu te réveilles le lendemain. Test de Résistance à l'alcool, ou l'État Empoisonné |
+
+(LDB 09 l.477-483)
+
+#### Boire › Dessoûler
+
+1. **Une heure sans boire**, puis un Test de Résistance à l'alcool Intermédiaire (+0). (LDB 09 l.485)
+2. **L'ivresse et ses pénalités** partent après 10 heures, moins tes DR. (LDB 09 l.485)
+3. **Refais ce Test** : gueule de bois, soit 1 État Exténué que rien n'enlève pendant 5 heures, moins tes DR. (LDB 09 l.485)
+
+**1 point de Détermination** te fait oublier les pénalités jusqu'à la fin du prochain Round. (LDB 09 l.487)
+
+### Preuves
+
+Le texte de Résistance à l'alcool est relevé à [Descriptions individuelles des Compétences](#descriptions-individuelles-des-compétences).
+
+---
+
+## Parier et tricher — Pari et Escamotage
+
+**Sources RAW** : `LDB 09 l.231`, `LDB 09 l.385-395`
+
+### Règle
+
+#### Parier › Jouer une partie
+
+**Chacun fait un Test de Pari.** Le plus de DR gagne. À égalité, les autres sortent et ceux qui restent recommencent. (LDB 09 l.389)
+
+**En option**, vous jouez à un vrai jeu de cartes ou de dés. Un Test de Pari réussi te laisse tirer une carte ou relancer un dé, et chaque DR une fois de plus. (LDB 09 l.395)
+
+#### Parier › Tricher
+
+**Avant chaque manche, Test d'Escamotage**, opposé à la Perception des autres s'ils se méfient. (LDB 09 l.229-231)
+
+- **Réussi** : tu peux inverser les dés de ton Test de Pari si cela le fait réussir. (LDB 09 l.231)
+- **Raté** : on t'a sans doute vu. (LDB 09 l.231)
+
+### Preuves
+
+Le texte de Pari et Escamotage est relevé à [Descriptions individuelles des Compétences](#descriptions-individuelles-des-compétences).
 
 ---
 
@@ -986,6 +1321,22 @@ l'Intelligence (Int) pour leur Compétence Langue (Magick).**
 
 ## Règle optionnelle — Filature (Discrétion + Perception)
 
+### Règle
+
+#### Se cacher › Suivre quelqu'un
+
+**En option.** Un seul jet, comparé à ta Perception et à ta Discrétion. S'il brouille ses traces, il est opposé à sa Discrétion : (LDB 09 l.188)
+
+| Perception | Discrétion | Résultat |
+|---|---|---|
+| réussie | réussie | Tu le suis |
+| réussie | ratée | Tu le suis, mais il t'a vu |
+| ratée | réussie | Tu le perds, sans être vu |
+
+(LDB 09 l.188-190)
+
+### Preuves
+
 Suivre quelqu'un discrètement = **Test Combiné Perception + Discrétion** (LDB 09 l.188-190). Si la
 cible cherche activement à brouiller les pistes : opposé à Discrétion de la cible.
 
@@ -999,6 +1350,41 @@ cible cherche activement à brouiller les pistes : opposé à Discrétion de la 
 ---
 
 ## Applications en combat — résumé par Compétence
+
+### Règle
+
+#### Tes Compétences › Convaincre ou faire peur
+
+**Charme** : Test opposé au Calme. Réussi, tes cibles ne t'attaquent pas de ce Round, et tu gagnes 1 Avantage. Tu peux recommencer à chaque Round, jusqu'à ce que tu rates. Pour te défendre, il ne touche que ton adversaire. Le MJ doit être d'accord. (LDB 09 l.103-108)
+
+**Intimidation** : ceux que tu intimides ont Peur de toi. Tu peux alors te défendre contre eux avec Intimidation, et le MJ peut te laisser les « attaquer » d'un ordre : lâche ton arme, va-t'en. Un Test raté, et ils n'ont plus peur. (LDB 09 l.287)
+
+#### Tes Compétences › Avec un animal
+
+- **Emprise sur les animaux** : Test opposé à la Force Mentale. Réussi, autant d'animaux que ton Bonus de Force Mentale + tes DR ne t'attaquent pas de ce Round, et tu gagnes 1 Avantage. Des animaux dociles ne résistent pas. (LDB 09 l.217-219)
+- **Dressage** : Test opposé à la Force Mentale d'un animal que tu sais dresser. Réussi, il a Peur de toi jusqu'à la fin de ton prochain Tour, et tu peux te défendre contre lui avec Dressage. (LDB 09 l.204-207)
+- **Soin aux animaux** : réussi, toi et ceux que tu préviens avez +10 pour toucher cet animal, ou son cavalier, jusqu'à la fin de ton prochain Tour. (LDB 09 l.531)
+
+#### Tes Compétences › Gagner un Avantage
+
+**1 Avantage par Test réussi**, tant que rien ne t'interrompt : (LDB 09 l.308)
+
+| Compétence | Quand | Au plus |
+|---|---|---|
+| Intuition | Tu observes l'ennemi | Bonus d'Intelligence |
+| Survie en extérieur | Dans la nature | Bonus d'Intelligence |
+| Savoir | Il va avec le lieu ou l'ennemi, et le MJ est d'accord | Bonus d'Intelligence |
+| Prière | Tu te recueilles, et le MJ est d'accord | Bonus de Sociabilité |
+
+(LDB 09 l.308, LDB 09 l.419, LDB 09 l.493, LDB 09 l.556)
+
+#### Tes Compétences › Encore
+
+- **Langue (Bataille)** : sans elle, on ne discute pas de tactique en plein combat. (LDB 09 l.316)
+- **Représentation (Acrobaties)** peut remplacer l'Esquive, si le MJ est d'accord. (LDB 09 l.463)
+- **Prière** peut remplacer l'Intimidation, si l'ennemi connaît ton dieu et ta langue, et si le MJ est d'accord. (LDB 09 l.421)
+
+### Preuves
 
 | Compétence | Usage combat | Détail |
 |---|---|---|
@@ -1030,6 +1416,43 @@ cible cherche activement à brouiller les pistes : opposé à Discrétion de la 
 ---
 
 ## Extension (PDT) — Hypnotisme (Int, Avancée)
+
+### Règle
+
+#### Hypnotiser › Mettre en transe
+
+1. **Garde son attention une minute**, d'une voix douce et monotone. (PDT 12 l.15)
+2. **Test d'Hypnotisme.** S'il refuse, il résiste avec un Test de Force Mentale. (PDT 12 l.15)
+
+- **En transe**, il n'entend que toi, dit la vérité et peut retrouver un souvenir perdu. (PDT 12 l.13)
+- **Volontaire** : il y reste jusqu'à la fin de la séance. (PDT 12 l.17)
+- **Forcé** : à chaque Round, Test de Calme opposé à ton Hypnotisme pour en sortir. De justesse, il en sort avec 1 État Sonné. (PDT 12 l.17)
+
+#### Hypnotiser › Interroger
+
+**Il répond à ta première question.** Pour chaque question de plus, un Test d'Hypnotisme, à −5 de plus à chaque fois. (PDT 12 l.21)
+
+| Test | Résultat |
+|---|---|
+| Réussi | Il répond la vérité |
+| Raté de justesse | Il se tait, mais reste en transe |
+| Raté | Il se réveille |
+| Échec Impressionnant | Il se réveille, avec 1 État Sonné |
+| Échec Stupéfiant | Il se réveille, avec 2 États Sonné |
+
+(PDT 12 l.23)
+
+#### Hypnotiser › Suggérer
+
+**Test d'Hypnotisme opposé à sa Force Mentale.** Réussi, il s'y tient jusqu'à ce que ce soit fait, ou jusqu'à ce qu'une autre séance l'efface. (PDT 12 l.27-29)
+
+**Il connaît ta suggestion et la veut**, pour oublier un cauchemar par exemple : +30. (PDT 12 l.27)
+
+#### Hypnotiser › Qui peut l'apprendre
+
+**Si le MJ le veut** : Médecin, Prêtre d'un dieu de guérison ou de vérité, Érudit, Sorcier Gris ou de Lumière, Espion, Sorcier de village, Mystique, Saltimbanque, Charlatan. (PDT 12 l.33-43)
+
+### Preuves
 
 **Hypnotisme (Int) — Avancée.** Compétence de supplément (*Le Pouvoir derrière le Trône*, Annexe III), utilisée par certains Saltimbanques et Mystiques (parfois à visée médicale). Permet de mettre un Personnage en **transe** : tant qu'elle dure, la cible n'a conscience que de la voix de l'hypnotiseur, répond honnêtement, peut retrouver des souvenirs réprimés (traumatisme) ou effacés (sort), et reçoit des **suggestions inconscientes** exécutées jusqu'à la fin de la séance.
 

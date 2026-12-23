@@ -750,26 +750,7 @@ Navires : MDG 13 l.656.
 
 #### La route › Voyager trop chargé
 
-**Ta limite.** Bonus de Force + Bonus d'Endurance, en Points d'Encombrement. (LDB 61 l.5)
-
-| Ta charge | Mouvement | Agilité | À la fin de la journée |
-|---|---|---|---|
-| Jusqu'à ta limite | normal | normale | rien |
-| Jusqu'au double | −1, au moins 3 | −10 | 1 État Exténué |
-| Jusqu'au triple | −2, au moins 2 | −20 | 2 États Exténué |
-| Au-delà | tu ne bouges plus | – | – |
-
-(LDB 61 l.35-40, LDB 61 l.48)
-
-- **Au-delà de ta limite** : chaque État Exténué gagné pour une autre raison en ajoute 1. (LDB 61 l.33)
-- **Pour perdre ces États** : un long repos. (LDB 61 l.48)
-- **Pour retrouver Mouvement et Agilité** : pose de l'équipement. (LDB 61 l.44)
-
-**Ce que tu portes sur toi.** Armure, vêtements et bijoux comptent 1 Enc de moins. 200 pièces font 1 Enc. (LDB 61 l.21, LDB 61 l.29)
-
-**Un objet de 4 Enc ou plus.** Un seul à la fois, à deux mains le plus souvent. (LDB 61 l.25)
-
-**Une bête ou un véhicule.** Sa fiche dit ce qu'il porte. Un passager humain compte environ 10 Enc. (LDB 61 l.17)
+**Au-delà de ta limite**, Bonus de Force + Bonus d'Endurance, tu finis chaque journée Exténué : 1 État, ou 2 au-delà du double. Seul un long repos les enlève. Le détail est à *Trop chargé*. (LDB 61 l.5, LDB 61 l.38-39, LDB 61 l.48)
 
 ### Preuves
 

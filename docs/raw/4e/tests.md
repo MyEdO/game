@@ -773,6 +773,147 @@ Talents concernés (LDB 10) :
 
 ## Jeux de Taverne — mécaniques NADJ (doubles, relance, DR, résolution rapide)
 
+### Règle
+
+#### Jeux de taverne › Jouer vite
+
+**Un Test opposé Intermédiaire (+0)** de la Compétence du jeu, ou de Pari s'il n'en a pas. Le plus de DR gagne. (NADJ 16 l.11)
+
+**Dans ces jeux, un Critique** est un double sur un Test réussi. (NADJ 16 l.7)
+
+#### Jeux de taverne › Bras de fer
+
+**Test opposé de Force Intermédiaire (+0), à chaque tour.** Ajoute ton Bonus de Force à tes DR. Le premier à 10 gagne. (NADJ 16 l.34)
+
+- **Gagner un tour** : 1 Avantage pour cette partie. (NADJ 16 l.34)
+- **Tous les Bonus d'Endurance tours** : 1 État Exténué, qui part en 5 minutes. (NADJ 16 l.34)
+
+#### Jeux de taverne › Al-zahr
+
+**Un jeu de dés.** Chacun met une mise au pot, et le premier joueur choisit un nombre de 7 à 15. À ton tour, lance 2d10 : (NADJ 16 l.17)
+
+| 2d10 | Résultat |
+|---|---|
+| Le nombre choisi, ou 20 | Tu gagnes tout le pot |
+| 16–19 | Tu reprends une mise |
+| 7–15 | Ce nombre devient la cible du suivant |
+| 3–6 | Remets une mise, ou quitte la manche |
+| 2 | Tu quittes la manche |
+
+(NADJ 16 l.17)
+
+- **La manche finit** quand le pot est vide ou quand il reste un joueur, qui le prend. (NADJ 16 l.17)
+- **1 point de Chance** relance ton jet. *Maîtrise des dés* te donne 1 dé de plus par niveau : garde les 2 que tu veux. (NADJ 16 l.19)
+
+#### Jeux de taverne › Fléchettes
+
+**Trois fléchettes par tour**, un Test de Projectiles (Lancer) Intermédiaire (+0) chacune. Le premier à 501 tout juste gagne. (NADJ 16 l.97)
+
+- **Réussi** : les unités ou les dizaines de ton jet, au choix, ou dix fois l'un des deux. Un 26 donne 2, 6, 20 ou 60. (NADJ 16 l.97)
+- **Raté** : tes unités. Un 73 donne 3. (NADJ 16 l.97)
+- **Critique** : de 1 à 100, au choix. **Maladresse** : rien. (NADJ 16 l.97)
+- **Au-delà de 501** : ta dernière fléchette ne compte pas, et ton tour finit. (NADJ 16 l.97)
+- ***Tireur d'élite*** : ajoute ou enlève 1 à tes unités. (NADJ 16 l.99)
+
+#### Jeux de taverne › Boules
+
+**Trois boules chacun**, un Test de Projectiles (Lancer) Intermédiaire (+0) par boule. Note ses DR, 6 au plus. Ratée, elle est hors-jeu. (NADJ 16 l.57)
+
+- **Pousser une boule adverse**, si tu fais autant de DR qu'elle ou plus : dépense tes DR pour lui en enlever autant. (NADJ 16 l.57)
+- **À la fin**, la boule qui a le plus de DR gagne. (NADJ 16 l.57)
+- **Aux points** : 1 par boule meilleure que la meilleure d'en face, sur trois manches. (NADJ 16 l.57)
+
+#### Jeux de taverne › L'Arène
+
+**Cinq anneaux à lancer.** Choisis une cible, puis fais un Test de Projectiles (Lancer). Le plus de points gagne : (NADJ 16 l.70)
+
+| Points | Bâton sur… | Difficulté |
+|---|---|---|
+| 10 | le nez | Très Facile (+60) |
+| 20 | le front | Facile (+40) |
+| 30 | les cornes | Accessible (+20) |
+| 40 | les oreilles | Intermédiaire (+0) |
+| 50 | les joues | Complexe (−10) |
+| 75 | la barbe | Difficile (−20) |
+| 100 | la gorge | Très Difficile (−30) |
+
+(NADJ 16 l.72-80)
+
+- **Critique** : tu touches la cible suivante du tableau. (NADJ 16 l.70)
+- ***Tireur d'élite*** : tous ces Tests sont plus faciles d'un cran. (NADJ 16 l.82)
+
+#### Jeux de taverne › La Bête parmi les Tailleurs
+
+**Trois coups pour 16 quilles.** Test de Capacité de Tir Très Facile (+60). Tes DR + ton Bonus de Capacité de Tir, c'est le nombre de quilles tombées. Un Critique les couche toutes. (NADJ 16 l.42)
+
+Ensuite, la Difficulté dépend de ce qui reste : (NADJ 16 l.42)
+
+| Quilles debout | Difficulté |
+|---|---|
+| 12 à 15 | Très Facile (+60) |
+| 10 ou 11 | Facile (+40) |
+| 8 ou 9 | Accessible (+20) |
+| 6, 7 ou 1 | Intermédiaire (+0) |
+| 3 à 5 | Complexe (−10) |
+| 2 | Difficile (−20) |
+
+(NADJ 16 l.44-51)
+
+#### Jeux de taverne › Dominos
+
+**Test opposé de Pari Accessible (+20).** À égalité, les unités les plus basses gagnent. (NADJ 16 l.105)
+
+#### Jeux de taverne › L'Impératrice écarlate
+
+**Un jeu de cartes, de 2 à 6 joueurs.** Chacun met une mise, puis fait un Test de Pari Accessible (+20). Le gagnant prend le pot. À égalité, tous remettent une mise ou se couchent, et on recommence. (NADJ 16 l.135-137)
+
+***Tour des souvenirs*** : ce Test devient Facile (+40). (NADJ 16 l.139)
+
+#### Jeux de taverne › Cerevis
+
+**Un jeu à boire.** À chaque tour, un seul jet comparé à ton Initiative et à ton Pari, Accessible (+20). (NADJ 16 l.90)
+
+- **Le moins de DR en Pari** : tu perds le tour et tu dessines une chouette. Une demi-chope l'efface. (NADJ 16 l.88-90)
+- **Initiative ratée** : tu dis le vrai nom d'une carte, donc une gorgée. (NADJ 16 l.90)
+- **Tous les 3 Tests d'Initiative ratés, et toutes les 2 chouettes effacées** : Test de Résistance à l'alcool Intermédiaire (+0). (NADJ 16 l.90)
+
+#### Jeux de taverne › Les Moulins et les Pierres
+
+**Moulins** : Test opposé d'Intelligence Facile (+40) à chaque tour. Ajoute ton Bonus d'Intelligence à tes DR. Le premier à 9 gagne ; tous les deux le même tour, match nul. (NADJ 16 l.125)
+
+**Pierres** : Test opposé d'Intelligence Accessible (+20) à chaque tour. Le premier à 10 DR gagne. Après 10 tours, égalité. (NADJ 16 l.145)
+
+#### Jeux de taverne › Alvatafl
+
+**Des Nains encerclent un prince elfe**, 48 pièces contre 13. À chaque tour, Test d'Intelligence ou de Savoir (Art de la Guerre) Intermédiaire (+0). Ajoute ton Bonus d'Intelligence à tes DR. (NADJ 16 l.23-25)
+
+- **L'elfe** prend autant de pièces naines. **Le nain**, le quart, arrondi au-dessus. (NADJ 16 l.25)
+- **Le premier** à prendre plus de la moitié des pièces adverses gagne. Tous les deux le même tour, match nul. (NADJ 16 l.28)
+- **Critique** : le nain gagne si ses unités ne dépassent pas les pièces qu'il a déjà prises. L'elfe, si ses unités × 4 ne les dépassent pas. (NADJ 16 l.25-28)
+
+#### Jeux de taverne › Questions et réponses
+
+**Sept tours, par équipe.** Chacun fait un Test d'Intelligence, Très Facile (+60) au premier tour et Très Difficile (−30) au dernier. Un Savoir qui va avec le sujet remplace l'Intelligence. (NADJ 16 l.131)
+
+**Une réussite dans l'équipe** : 1 point pour le tour. À égalité, un tour de plus, Très Difficile (−30). (NADJ 16 l.131)
+
+#### Jeux de taverne › Le torchon trempé
+
+**Deux équipes de 12.** Lance ton torchon plein de bière sur un danseur au hasard : Test de Projectiles (Lancer) opposé à son Esquive. (NADJ 16 l.109-111)
+
+- **Réussi** : la jambe, 1 point. **À +3 DR**, le corps, 2 points. **À +6 DR**, la tête, 3 points. (NADJ 16 l.111)
+- **Raté** : une pinte, et un Test de Résistance à l'alcool Intermédiaire (+0). Raté encore, ton équipe perd 1 point. (NADJ 16 l.111)
+- **À la fin**, chaque joueur qui n'est pas Ivre fait perdre 1 point à son équipe. (NADJ 16 l.111)
+
+#### Jeux de taverne › Middenball, en vite
+
+**Deux équipes de 11, six tours.** Chacun fait un Test de Corps à corps (Bagarre) Accessible (+20) ou d'Athlétisme Intermédiaire (+0). Additionnez les DR de l'équipe. (NADJ 16 l.117-119)
+
+- **La meilleure** gagne 1 Avantage pour le tour suivant. (NADJ 16 l.119)
+- **À +25 ou plus**, elle marque aussi un but. (NADJ 16 l.119)
+
+### Preuves
+
 Le supplément **Nuits Agitées & Dures Journées** précise l'interprétation des doubles dans les jeux de taverne et, par extension, dans tout contexte hors combat où une règle renvoie à un « Critique » :
 
 > « Remarque : si l'une de ces règles se réfère à un Critique, cela signifie le fait d'avoir obtenu un double sur un Test réussi, comme décrit dans le Livre de Règles à la page 159, même s'il ne s'agit pas d'une situation de combat. » — `NADJ 16 l.7`

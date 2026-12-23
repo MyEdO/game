@@ -50,6 +50,29 @@
 
 **Source : LDB 61 l.4-17**
 
+### Règle
+
+#### Ce que tu portes › Compter
+
+**Chaque objet a un Encombrement (Enc)**, écrit sur sa fiche : (LDB 61 l.5)
+
+| Enc | Exemples |
+|---|---|
+| 0 | Couteau, pièces, bijoux |
+| 1 | Épée, mandoline, besace |
+| 2 | Épée longue, tente, sac à dos |
+| 3 | Hallebarde, tonneau, grand sac |
+
+(LDB 61 l.9-13)
+
+- **Ce que tu portes sur toi** compte 1 de moins : armure, vêtements, bijoux. (LDB 61 l.21)
+- **Un sac** : compte son Enc, pas celui des objets rangés dedans. Sa fiche dit combien il contient. (LDB 64 l.5)
+- **Une besace ou un sac à dos** comptent comme portés, en bandoulière ou sur ton dos. (LDB 64 l.25-27, LDB 64 l.37-39)
+- **200 pièces** font 1 Enc. (LDB 61 l.29)
+- **Un objet de 4 ou plus** : un seul à la fois, à deux mains le plus souvent. (LDB 61 l.25)
+
+### Preuves
+
 > Verbatim LDB 61 l.5 : « Le nombre de Points d'Encombrement que vous pouvez gérer sans pénalité est
 > déterminé par votre Bonus de Force + votre Bonus d'Endurance. »
 
@@ -71,6 +94,28 @@
 ## Encombrement — pénalités (Surchargé)
 
 **Source : LDB 61 l.33-43**
+
+### Règle
+
+#### Ce que tu portes › Trop chargé
+
+**Ta limite.** Bonus de Force + Bonus d'Endurance. (LDB 61 l.5)
+
+| Ta charge | Mouvement | Agilité | À la fin d'une journée de voyage |
+|---|---|---|---|
+| Jusqu'à ta limite | normal | normale | rien |
+| Jusqu'au double | −1, au moins 3 | −10 | 1 État Exténué |
+| Jusqu'au triple | −2, au moins 2 | −20 | 2 États Exténué |
+| Au-delà | tu ne bouges plus | – | – |
+
+(LDB 61 l.37-40, LDB 61 l.48)
+
+- **Cela s'ajoute** aux pénalités de ton armure. (LDB 61 l.33)
+- **Un autre État Exténué**, pour une autre raison : tu en prends un de plus. (LDB 61 l.33)
+- **Pour perdre ces États** : un long repos. (LDB 61 l.48)
+- **Pour retrouver ton Mouvement** : pose de l'équipement. (LDB 61 l.44)
+
+### Preuves
 
 > Verbatim LDB 61 l.33 : « Les Personnages qui dépassent leur capacité d'Encombrement peuvent être
 > ralentis, et seront fatigués par le voyage. La réduction de Mouvement et la Fatigue du voyage
@@ -101,6 +146,14 @@ ne s'annulent qu'avec un long repos (LDB 61 l.47).
 ## Encombrement — règles spéciales
 
 **Source : LDB 61 l.16-29**
+
+### Règle
+
+#### Ce que tu portes › Une bête ou un véhicule
+
+**Sa fiche dit ce qu'il porte.** Un passager de taille humaine compte environ 10 Enc. (LDB 61 l.17)
+
+### Preuves
 
 ### Bêtes de somme (LDB 61 l.16-19)
 
@@ -963,6 +1016,26 @@ Du bois au verre poli. Pas d'effet mécanique propre (cosmétique).
 
 **Source : LDB 67 l.3-63**
 
+### Règle
+
+#### Outils › Au combat
+
+**Un outil est une arme improvisée.** Lourd ou tranchant, comme un pied-de-biche ou une faucille, le MJ peut le compter comme une Arme simple. (LDB 67 l.5)
+
+#### Outils › Ceux qui ont une règle
+
+| Outil | Ce qu'il fait |
+|---|---|
+| Bésicles | +20 pour déchiffrer une écriture minuscule, ou pour chercher un petit détail comme une porte secrète |
+| Menottes | Pour s'en libérer : 1 Blessure, et un Test de Force Très Difficile (−30) |
+| Nécessaire antipoison | Test de Guérison réussi : tous les États Empoisonné partent. Il faut au moins 2 Rounds |
+| Nécessaire de déguisement | Quatre déguisements, pour Divertissement (Interprétation) |
+| Outils de crochetage | Sans eux, −10 pour crocheter |
+
+(LDB 67 l.7-13, LDB 67 l.64-66, LDB 09 l.168)
+
+### Preuves
+
 > LDB 67 l.5 : « La majorité des outils sont considérés comme des armes Improvisées quand ils sont
 > utilisés durant un combat. Cependant les MJ peuvent décider que des outils lourds ou tranchants
 > (par exemple les pieds-de-biche et les faucilles) comptent comme des Armes de poing. »
@@ -1012,6 +1085,31 @@ Détail complet → [`activites.md`](activites.md) § Artisanat.
 ## Possessions diverses à effet
 
 **Source : LDB 74 l.5-62 (début de section « Possessions Diverses »)**
+
+### Règle
+
+#### Outils › S'éclairer
+
+| Lumière | Elle éclaire à |
+|---|---|
+| Bougie | 10 mètres |
+| Lanterne | 20 mètres |
+| Lampe tempête | 20 mètres, ou 30 si tu la diriges |
+
+(LDB 74 l.43, LDB 74 l.56-58)
+
+- **L'huile** dure 4 heures, ou 8 avec une petite flamme de bougie. (LDB 74 l.52)
+- **La lampe tempête** résiste au vent. Tu peux la diriger ou la cacher d'un coup. (LDB 74 l.56)
+- **La lampe Davrich** brille plus fort quand il y a du grisou. Il explose après 1d10 Rounds. (LDB 74 l.54)
+
+#### Outils › Camper et grimper
+
+- **Sac de couchage** : +20 aux Tests de Résistance contre le froid quand tu te reposes. (LDB 74 l.60)
+- **Tente** : 4 personnes. Une petite en abrite 2, pour la moitié du prix et 1 Enc. Une grande en abrite 8, pour le double et 4 Enc. (LDB 74 l.62)
+- **Grappin** : avec une corde, il permet de grimper là où on ne peut pas. (LDB 74 l.45)
+- **Bandages** : un Test de Guérison ou de Dextérité réussi enlève 1 État Hémorragique de plus. (LDB 74 l.41)
+
+### Preuves
 
 Les objets divers sans effet mécanique (affiche, allumette, assiette…) relèvent du catalogue banal.
 Seuls les effets chiffrés sont transcrits ici.

@@ -86,7 +86,8 @@
         "titre": "Agir à son Tour",
         "sections": [
           "4e/combat#action-mouvement-et-options-du-tour",
-          "5e/combat#taking-your-turn--move-action-et-free-actions"
+          "5e/combat#taking-your-turn--move-action-et-free-actions",
+          "4e/competences#applications-en-combat--résumé-par-compétence"
         ]
       },
       {
@@ -777,7 +778,7 @@
           "4e/equipement#nourriture-boisson-et-hébergement",
           "5e/equipement#food-drink-and-lodging--manger-et-dormir",
           "4e/deplacement#encombrement-et-fatigue-de-voyage",
-          "5e/equipement#overburdened--paliers-de-pénalité",
+          "5e/equipement#encumbrance-and-travel-fatigue--fatigued-de-voyage-et-long-repos",
           "4e/deplacement#se-repérer-camper-et-trouver-à-manger",
           "5e/deplacement#camping--dormir-dehors",
           "5e/deplacement#foraging--se-nourrir-en-route",
@@ -1012,6 +1013,140 @@
           "4e/carrieres#statut",
           "4e/economie#le-coût-de-la-vie",
           "5e/carrieres#statut-et-tests-sociaux"
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "Argent et équipement",
+    "sujets": [
+      {
+        "titre": "Acheter et vendre",
+        "sections": [
+          "4e/economie#monnaie--conversions-et-nomenclature",
+          "4e/economie#disponibilité--tiers-et-table-de-stock",
+          "4e/economie#achat--procédure-et-disponibilité",
+          "4e/economie#option-membres-de-guildes",
+          "4e/economie#marchandage--test-opposé-réductions-négociateur",
+          "4e/economie#évaluation--identification-qualité-et-estimation-prix",
+          "4e/economie#vente--base-½-marchandage-baisse-des-prix-troc",
+          "5e/economie#money--les-pièces-et-leur-valeur",
+          "5e/economie#criminal-coinage--fausse-monnaie-et-rognage",
+          "5e/economie#availability--tiers-et-table-de-stock",
+          "5e/economie#guilders--relancer-la-disponibilité-par-sa-guilde",
+          "5e/economie#bargaining--marchander-et-évaluer",
+          "5e/economie#selling--vendre-baisser-son-prix-troquer"
+        ],
+        "dites": [
+          "4e/economie#possessions--ce-que-le-guide-de-léquipement-range-sous-ce-nom"
+        ]
+      },
+      {
+        "titre": "Porter son équipement",
+        "sections": [
+          "4e/equipement#encombrement--calcul-et-seuils",
+          "4e/equipement#encombrement--pénalités-surchargé",
+          "4e/equipement#encombrement--règles-spéciales",
+          "5e/equipement#encumbrance--encumbrance-points-et-capacité",
+          "5e/equipement#overburdened--paliers-de-pénalité",
+          "5e/equipement#beasts-of-burden--bêtes-de-trait-véhicules-et-passagers"
+        ],
+        "dites": [
+          "4e/combat#encombrement-et-surcharge",
+          "5e/equipement#small-items--la-monnaie",
+          "5e/equipement#oversized-items--4-enc-ou-plus",
+          "5e/equipement#worn-items--encumbrance-réduite-de-1",
+          "5e/equipement#encumbrance-and-attributes--retrait-des-pénalités",
+          "4e/equipement#qualités-dobjet--atouts-et-défauts-renvoi"
+        ]
+      },
+      {
+        "titre": "Outils, lumière et camp",
+        "sections": [
+          "4e/equipement#outils-et-nécessaires-à-effet-mécanique",
+          "4e/equipement#possessions-diverses-à-effet",
+          "5e/equipement#trappings--tables-de-prix-des-possessions"
+        ],
+        "dites": [
+          "4e/equipement#catalogue-banal--à-transcrire-séparément"
+        ]
+      },
+      {
+        "titre": "Engager des mercenaires",
+        "sections": [
+          "4e/economie#mercenaires--paie-au-statut-et-paie-double-du-danger",
+          "4e/economie#mercenaires--test-de-commandement-pour-fuir",
+          "5e/avancement#hirelings--paie"
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "Parler, voler, enquêter",
+    "sujets": [
+      {
+        "titre": "Convaincre, mentir, intimider",
+        "sections": [
+          "5e/social#social-tests--quand-tester-facteurs-de-difficulté",
+          "4e/competences#convaincre-mentir-intimider--usages-des-compétences-sociales",
+          "5e/social#making-friends--bonne-impression-et-contacts-utiles",
+          "5e/social#charming-others--persuader",
+          "5e/social#intimidation-tactics--menacer",
+          "5e/social#leadership--commander",
+          "5e/social#lies-and-deception--mentir-et-se-faire-passer-pour-un-autre",
+          "5e/social#bribery--suborner",
+          "5e/social#public-speaking--la-foule",
+          "5e/social#entertain-perform-play--donner-un-spectacle",
+          "5e/social#gossip-and-rumours--répandre-une-rumeur"
+        ]
+      },
+      {
+        "titre": "Se cacher et voler",
+        "sections": [
+          "5e/intrigue#skullduggery--faut-il-tester-le-métier-de-voleur",
+          "4e/competences#se-cacher-et-voler--discrétion-crochetage-escamotage-signes-secrets",
+          "4e/competences#règle-optionnelle--filature-discrétion--perception",
+          "4e/competences#se-cacher-et-voler--les-outils-du-voleur-deft-steps-light-fingers",
+          "5e/intrigue#sneaking-around--discrétion-et-surveillance",
+          "5e/intrigue#silent-takedowns--neutraliser-une-sentinelle",
+          "5e/intrigue#breaking-and-entering--serrures-et-effraction",
+          "5e/intrigue#theft-and-scams--vol-à-la-tire-racket-arnaques-signes-secrets"
+        ]
+      },
+      {
+        "titre": "Pièges",
+        "sections": [
+          "4e/competences#poser-et-désarmer-un-piège--piégeage",
+          "5e/intrigue#traps--poser-repérer-déclencher-désarmer"
+        ]
+      },
+      {
+        "titre": "Enquêter et se renseigner",
+        "sections": [
+          "4e/competences#enquêter-et-se-renseigner--perception-intuition-pistage-ragot-recherche-savoir-langue",
+          "5e/enquete#investigating--chercher-et-déduire",
+          "5e/enquete#tracking--suivre-une-piste",
+          "5e/enquete#asking-around--ragots-et-interrogatoire",
+          "5e/enquete#research--bibliothèques-et-livres",
+          "5e/enquete#lore--ce-que-lon-sait-déjà",
+          "5e/enquete#language--parler-une-langue",
+          "5e/enquete#battle-tongue--la-langue-de-bataille"
+        ]
+      },
+      {
+        "titre": "Boire, parier, jouer",
+        "sections": [
+          "4e/competences#boire--résistance-à-lalcool-et-ivresse",
+          "4e/competences#parier-et-tricher--pari-et-escamotage",
+          "4e/tests#jeux-de-taverne--mécaniques-nadj-doubles-relance-dr-résolution-rapide",
+          "5e/social#carousing--lalcool-et-livresse",
+          "5e/intrigue#gambling-and-cheating--parier-et-tricher"
+        ]
+      },
+      {
+        "titre": "Hypnotiser",
+        "sections": [
+          "4e/competences#extension-pdt--hypnotisme-int-avancée"
         ]
       }
     ]

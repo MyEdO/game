@@ -37,6 +37,29 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 
 ## ENCUMBRANCE — Encumbrance Points et capacité
 
+### Règle
+
+#### Ce que tu portes › Compter
+
+**Chaque objet a un Encombrement (Enc)**, écrit sur sa fiche : (CRB 085 l.5)
+
+| Enc | Exemples |
+|---|---|
+| 0 | Couteau, pièces, bijoux |
+| 1 | Épée, mandoline, besace |
+| 2 | Épée bâtarde, tente, sac à dos |
+| 3 | Hallebarde, tonnelet, grand sac |
+
+(CRB 085 l.9-14)
+
+- **Ce que tu portes sur toi** compte 1 de moins : armure et vêtements. (CRB 085 l.30)
+- **Un sac** : compte son Enc, pas celui des objets rangés dedans. Sa fiche dit combien il contient. (CRB 088 l.5)
+- **Un sac à dos** compte comme porté, sur ton dos. (CRB 088 l.25)
+- **200 pièces** font 1 Enc. (CRB 085 l.18)
+- **Un objet de 4 ou plus** : un seul à la fois, à deux mains le plus souvent. (CRB 085 l.22)
+
+### Preuves
+
 Tout objet pèse un nombre d'**Encumbrance Points** (abrégé « Enc »), en général de 0 à 3 : 0 pour un objet insignifiant, 3 pour un objet difficile à soulever. La capacité portée **sans pénalité** vaut **Strength Bonus + Toughness Bonus** ; un Human moyen commence donc vers 6 Encumbrance Points (`CRB 085 l.5`).
 
 > « Even the doughtiest Dwarf cannot carry a limitless number of Trappings. To help you track how much you are carrying, all items are marked as weighing a number of Encumbrance Points (sometimes abbreviated to 'Enc'), typically from 0–3, where 0 shows a trifling item that is easily carried, and 3 represents something that is a struggle to heft. The number of Encumbrance Points you can carry without penalty is determined by your Strength Bonus + Toughness Bonus. Thus, average Humans begin play able to carry around 6 Encumbrance Points. » — `CRB 085 l.5`
@@ -76,6 +99,14 @@ Certains grands objets pèsent **4 Encumbrance Points ou plus** (barils, saddleb
 
 ## Beasts of Burden — bêtes de trait, véhicules et passagers
 
+### Règle
+
+#### Ce que tu portes › Une bête ou un véhicule
+
+**Sa fiche dit ce qu'il porte.** Un passager de taille humaine compte environ 10 Enc. (CRB 085 l.26)
+
+### Preuves
+
 Les Encumbrance Points des animaux de trait et des véhicules (mules, chevaux, charrettes, chariots) figurent **dans leurs descriptions** ; un passager de taille humaine compte **environ 10 Encumbrance Points**, modifiables par le GM (`CRB 085 l.26`) **[au MJ]**. Les descriptions visées ne sont pas dans ce chapitre (non lues pour cette fiche).
 
 > « Encumbrance Points for draft animals and vehicles like mules, horses, carts, and wagons are listed in their descriptions. Each human-sized passenger is assumed to weigh around 10 Encumbrance Points, modified by the GM as necessary. » — `CRB 085 l.26`
@@ -98,11 +129,11 @@ Un objet **porté** (armure, vêtements) voit son Encumbrance **réduite de 1**,
 
 ### Règle
 
-#### La route › Voyager trop chargé
+#### Ce que tu portes › Trop chargé
 
-**Ta limite.** Bonus de Force + Bonus d'Endurance, en Points d'Encombrement. (CRB 085 l.5)
+**Ta limite.** Bonus de Force + Bonus d'Endurance. (CRB 085 l.5)
 
-| Ta charge | Mouvement | Agilité | À la fin de la journée |
+| Ta charge | Mouvement | Agilité | À la fin d'une journée de voyage |
 |---|---|---|---|
 | Jusqu'à ta limite | normal | normale | rien |
 | Jusqu'au double | −1, au moins 3 | −10 | 1 État Exténué |
@@ -111,15 +142,10 @@ Un objet **porté** (armure, vêtements) voit son Encumbrance **réduite de 1**,
 
 (CRB 085 l.38-43, CRB 085 l.51)
 
+- **Cela s'ajoute** aux pénalités de ton armure. (CRB 085 l.34)
 - **Au-delà de ta limite** : Désavantage aux Tests de Résistance contre l'État Exténué. (CRB 085 l.34)
 - **Pour perdre ces États** : un long repos. (CRB 085 l.51)
 - **Pour retrouver Mouvement et Agilité** : pose de l'équipement. (CRB 085 l.47)
-
-**Ce que tu portes sur toi.** Armure et vêtements comptent 1 Enc de moins. 200 pièces font 1 Enc. (CRB 085 l.30, CRB 085 l.18)
-
-**Un objet de 4 Enc ou plus.** Un seul à la fois, à deux mains le plus souvent. (CRB 085 l.22)
-
-**Une bête ou un véhicule.** Sa fiche dit ce qu'il porte. Un passager humain compte environ 10 Enc. (CRB 085 l.26)
 
 ### Preuves
 
@@ -166,6 +192,14 @@ Les pénalités de *Movement* et d'*Agility* dues à l'Encumbrance s'appliquent 
 ---
 
 ## Encumbrance and Travel Fatigue — Fatigued de voyage et long repos
+
+### Règle
+
+#### La route › Voyager trop chargé
+
+**Au-delà de ta limite**, Bonus de Force + Bonus d'Endurance, tu finis chaque journée Exténué : 1 État, ou 2 au-delà du double. Seul un long repos les enlève. Le détail est à *Trop chargé*. (CRB 085 l.5, CRB 085 l.41-42, CRB 085 l.51)
+
+### Preuves
 
 Les *Fatigued* d'Encumbrance s'accumulent **à la fin d'une journée de voyage** et ne se retirent **que par un long repos** (`CRB 085 l.51`). La Condition *Fatigued* (−1 SL à tous les Tests) relève de l'aire [`etats`](etats.md#fatigued--fatigué---1-sl-et-repos).
 
@@ -401,6 +435,48 @@ Une pièce d'armure faite pour une créature plus grande que Size (Average) gagn
 **Implémente :** [État calculé](../implemente.generated.md#5eequipementarmour-and-size-encumbrance-et-prix-par-cran-de-taille)
 
 ## TRAPPINGS — tables de prix des possessions
+
+### Règle
+
+#### Outils › Au combat
+
+**Un outil est une arme improvisée.** Lourd ou tranchant, comme un pied-de-biche ou une faucille, le MJ peut le compter comme une Arme simple. (CRB 091 l.5)
+
+#### Outils › Ceux qui ont une règle
+
+| Outil | Ce qu'il fait |
+|---|---|
+| Bésicles | +2 DR pour déchiffrer une écriture minuscule, ou pour chercher un petit détail comme une porte secrète |
+| Menottes | État Empêtré, de Force 65. Un seul essai par heure pour s'en libérer, sauf avec les bons outils |
+| Nécessaire antipoison | Test de Guérison réussi : tous les États Empoisonné partent. Il faut au moins 2 Rounds |
+| Nécessaire de déguisement | Quatre déguisements, pour Divertissement (Interprétation) |
+| Outils de crochetage | Sans eux, Désavantage pour crocheter. En avoir sur toi peut paraître louche |
+
+(CRB 091 l.9-21, CRB 027 l.146)
+
+#### Outils › S'éclairer
+
+| Lumière | Elle éclaire à |
+|---|---|
+| Bougie | 2 mètres |
+| Torche ou lanterne | 10 mètres |
+| Lampe tempête | 10 mètres, ou 20 si tu la diriges |
+
+(CRB 100 l.48, CRB 100 l.58-64)
+
+- **L'huile** dure 1 heure dans une torche, 4 dans une lanterne, 8 dans une lampe de sûreté. (CRB 100 l.56)
+- **La lampe tempête** résiste au vent. Tu peux la diriger ou la cacher d'un coup. (CRB 100 l.60)
+- **Une torche** frappe comme une arme improvisée. Sur un Coup critique, elle ajoute 1 État En Flammes. (CRB 100 l.64)
+- **La lampe Feinkopf** brille plus fort quand il y a du grisou. Il explose après 1d10 Rounds. (CRB 100 l.50)
+
+#### Outils › Camper et grimper
+
+- **Sac de couchage** : +2 DR aux Tests de Résistance contre le froid quand tu te reposes. (CRB 100 l.46)
+- **Tente** : 4 personnes. Une petite en abrite 2, pour la moitié du prix et 1 Enc. Une grande en abrite 8, pour le double et 4 Enc. (CRB 100 l.62)
+- **Grappin** : avec une corde, il permet de grimper là où on ne peut pas. (CRB 100 l.52)
+- **Bandage** : il enlève 1 État Hémorragique, puis il est usé. (CRB 100 l.44)
+
+### Preuves
 
 Les chapitres de possessions du CRB (086 à 100) donnent chaque objet en une ligne de table : coût, Encumbrance, Disponibilité, et pour les contenants et véhicules la contenance (« Carries »). Sous le cœur 5e, chaque ligne fait foi pour l'objet du catalogue qui en est le pendant ; un objet du LDB sans ligne au CRB n'est pas offert (Clément, 2026-09-18, #1816 ; #6981). Tables lues : **PACKS AND CONTAINERS** (`CRB 088 l.9-23`), **CLOTHING AND ACCESSORIES** (`CRB 089 l.9-33`), **TOOLS AND KITS** (`CRB 091 l.31-73`), **BOOKS AND DOCUMENTS** (`CRB 092 l.9-23`), **TRADE TOOLS AND WORKSHOPS** (`CRB 093 l.9-12`), **ANIMALS AND VEHICLES** (`CRB 094 l.9-29`), **POISONS** (`CRB 096 l.9-20`), **PROSTHETICS** (`CRB 098 l.9-16`), **MAGICAL ITEMS** (`CRB 099 l.13-18`).
 
