@@ -345,7 +345,7 @@ describe('#4860 — les champs de rencontre se lisent sur la file après le repo
     expect(duGroupe(H[0].id).pos).toEqual(posDuGroupe);
   });
 
-  it('(E) Exposition sans héros désigné après une damnation d’après le report : l’élu se lit au groupe, jamais le damné', () => {
+  it('(E) une damnation d’après le report sort le damné de l’Exposition sans héros désigné ; l’écran de victoire fermé, il quitte le groupe (LDB 19 l.89)', () => {
     const { H } = rencontre({ auSeuil: 2, resilience: 0, corrupteur: true });
     H[0].characteristics.endurance = 1;
     H[0].characteristics['force-mentale'] = 1;
@@ -357,9 +357,12 @@ describe('#4860 — les champs de rencontre se lisent sur la file après le repo
     seuilRate();
     draineCascade(g);
     expect(duGroupe(H[0].id).damned, 'chemin : la mutation d’office damne H0 au groupe').toBe(true);
-    expect(deTerrain(H[0].id).dead, 'chemin : la copie de terrain le croit vivant').toBeFalsy();
+    expect(deTerrain(H[0].id).damned, 'chemin : la copie de terrain ne le sait pas').toBeFalsy();
     applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'majeure', nature: 'physique', heroId: '' }] as Effect[]);
     expect(g().pendingCorruption?.heroId).toBe(H[1].id);
+    banc.setState({ pendingCorruption: null });
+    g().fenetreFermer('victoire');
+    expect(g().party.map((h) => h.id)).toEqual(H.slice(1).map((h) => h.id));
   });
 });
 
@@ -424,13 +427,15 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
       jusquALaReprise(() => { expect(vue()).toMatchObject({ mutations: [], resilience: 1 }); expect(ecrit()).toEqual(vue()); });
     });
 
-    it('la damnation la détruit : morte dans la rencontre finie, puis hors du jeu', () => {
+    it('la damnation la perd, vivante : sortie de la rencontre finie, puis hors du jeu, sans éprouver son maître (LDB 19 l.87-89)', () => {
       jusquAuSeuilRate(location, 0, true);
       draineCascade(g);
       constaterLesMisesHorsDeCombat(g, banc.setState);
       jusquALaReprise(() => {
         expect(possession().destroyed).toBe(true);
-        expect(porteurParId(g(), 'pos-a')?.dead).toBe(inBattleId(g().battle, 'pos-a') ? true : undefined);
+        expect(possession().corps?.dead).toBeUndefined();
+        if (!g().battle) expect(porteurParId(g(), 'pos-a')).toBeUndefined();
+        expect(g().pendingCascade).toBeNull();
       });
     });
   });

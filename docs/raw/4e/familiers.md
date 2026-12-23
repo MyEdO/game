@@ -208,12 +208,14 @@ L'animal devient un Personnage une fois lié. Il n'a ni Capacité de Tir ni Dext
 
 ## Corruption et mort d'un familier
 
-**Sources RAW :** `ADE3 70 l.45-49` · `VDM 13 l.536-538`, `l.374`
+**Sources RAW :** `ADE3 70 l.45-49` · `VDM 13 l.536-538`, `l.374` · `EDO 05 l.54`, `l.97`
 
 - Quand un familier animal est exposé à une Influence corruptrice, son maître teste aussi, et réciproquement ; exposés à la même source, chacun ne teste qu'une fois. Un familier subit Corruption et mutations comme un humain.
-- **Mort d'un familier animal** : son maître réussit un Test de Calme Difficile (−20), Intermédiaire (+0) pour un sorcier elfe, ou subit 2d10 Blessures sans BE ni armure. Il gagne dans tous les cas un Trauma. Une mort naturelle n'en cause pas.
+- **Mort d'un familier animal** : son maître réussit un Test de Calme Difficile (−20), Intermédiaire (+0) pour un sorcier elfe, ou subit 2d10 Blessures sans BE ni armure. Il gagne dans tous les cas un Trauma. Une mort naturelle n'en cause pas ; une maladie en est une (`EDO 05 l.97`).
 - L'animal subit la même épreuve à la mort de son maître ; s'il survit et dépense un Point de Destin, il peut demeurer en élémentaire mineur ou esprit de la nature.
 - Un familier créé suit son maître mort ou s'efface.
+
+> **Verbatim** (`EDO 05 l.97`) : « ce décès de cause naturelle »
 
 > **Verbatim** (`ADE3 70 l.49`) : « If the familiar dies, the caster must make a **Hard (–20) Cool** Test or suffer 2d10 Wounds ignoring TB and Armour (Elven wizards can roll at **Challenging (+0)** Difficulty instead). »
 

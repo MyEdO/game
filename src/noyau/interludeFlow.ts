@@ -21,7 +21,7 @@ import {
 } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
-import { roll, rollDice } from '../engine/dice';
+import { roll } from '../engine/dice';
 import { facteurDePrixALaNaissance } from '../engine/size';
 import {
   isImpressiveSuccess,
@@ -112,6 +112,7 @@ import { refuseSi } from './verrousDeFiche';
 import { progresDActivite } from './progresEtendu';
 import { ouvrirLeRituel } from './rituelFlow';
 import {
+  bonusDesEchecs,
   activiteDeMecenat,
   activiteDuVerbe,
   inventionPlanifiee,
@@ -134,6 +135,8 @@ import {
   etablissementADevelopper,
   niveauAFinancer,
   apportsDeLaComposition,
+  objetAComposer,
+  objetCompose,
   specialisationChoisie,
   opsDeReussite,
   viseDuTrait,
@@ -220,12 +223,12 @@ import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './
 import { libelleDAction } from './monde/usable';
 import { conclureLaPrise, offresDeCommerceDeScene } from './interactionsDExploration';
 import {
+  entreeDeCompte,
   entreeDeDonnee,
   entreeDeJalon,
   entreeDeNarration,
   entreeDeRefus,
   entreeDeSansObjet,
-  ligneDeTexte,
   type EntreeDuJournal,
   type RaisonDuRefus,
   type SourceDuFait,
@@ -1131,7 +1134,6 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // en vain des PX et de l'argent » → argent du tuteur ET PX consommés MÊME sur échec.
       const talentId = pa.talent;
       if (!talentId) return { lines: [] };
-      const talentLabel = refLabel('talents', { id: talentId }, undefined, cat);
       // Tuteur payé dans TOUS les cas — débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit
       // sur l'acteur écrit (`actorIn`).
       const tuteur = garanti(prixDeLEtape(get(), pa, h.id), talentId, 'prix du tuteur');
@@ -1147,7 +1149,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       learnFails[talentId] = (learnFails[talentId] ?? 0) + 1; // clé = id stable du Talent, +10 à la reprise
       payerLePrix(get, set, tuteur, sourceDuTuteur);
       return {
-        lines: [ligneDeTexte(msg('if.learnTalentKo', { name: nomDe(h), label: talentLabel }))],
+        lines: [entreeDeCompte({ flux: 'interlude', quoi: 'apprentissageRate', par: { id: h.id, nom: nomDe(h) }, talent: { id: talentId }, bonus: bonusDesEchecs(learnFails[talentId]) })],
         patch: { learnFails },
       };
     }
@@ -1185,7 +1187,8 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it?.trappingId) return { lines: [] };
       h.masteredWeapons = [...new Set([...(h.masteredWeapons ?? []), it.trappingId])];
-      return { lines: [ligneDeTexte(msg('if.masterWeapon', { name: nomDe(h), item: it.label }))] };
+      const activite = activitySource(pa);
+      return { lines: [entreeDeFait(h, faitDAcquis(h, { quoi: 'maitrise', objet: objetTenu(it) }, false), activite ? { entite: activite } : undefined)] };
     }
     case 'identifyByResearch': {
       // ACE 12 l.33-42 ; paliers du cœur, CRB 024 l.97-108
@@ -1250,28 +1253,6 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // LDB 23 l.242-248
       const revenus = revenusDeLActivite(get, set, pa, h, st, pa.success);
       return { lines: revenus.lines, patch: { ...revenus.patch, dissensionReady: false } };
-    }
-    case 'contremaitre': {
-      // Remaniement du contremaître (AA 12 l.51-61) : Test de Ragot pour localiser l'ancien associé —
-      // en cas de succès, tire les TROIS tables du Générateur de mission (l.63-144, `tables.json`).
-      // La mission elle-même (Test de Corps à corps/Projectiles Complexe, objet + Blessure Critique
-      // HORS dégâts de combat) exigerait une couture « Blessure Critique isolée » absente du moteur
-      // (les Blessures Critiques sont posées par la résolution de DÉGÂTS de combat, jamais hors
-      // combat) — mesuré, non fabriqué (#510).
-      if (!pa.success) return { lines: [] };
-      const rng = battleRng();
-      // Trois tirages de MONDE au dé de chaque table (`effectTableDie`) : ils sont la CONSÉQUENCE du
-      // Test de Ragot déjà joué et surfacé (`pa`), pas une occasion de pose de plus.
-      const tirer = (id: string) => findTableEntry(findEffectTableById(id, cat).entries, rollDice(effectTableDie(id, cat), rng));
-      const lieu = tirer('contremaitre-lieu');
-      const objectif = tirer('contremaitre-objectif');
-      const perso = tirer('contremaitre-personnalite');
-      return {
-        lines: [
-          ligneDeTexte(msg('if.contremaitreOk', { name: nomDe(h), lieu: ligneNommee(lieu, 'contremaitre-lieu'), objectif: ligneNommee(objectif, 'contremaitre-objectif'), perso: ligneNommee(perso, 'contremaitre-personnalite') })),
-          ligneDeTexte(msg('if.contremaitreNote')),
-        ],
-      };
     }
     case 'invention': {
       // Plan d'une invention : CRB 048 l.165, l.169
@@ -1487,7 +1468,6 @@ function appliquerLActivite(get: Get, set: Set): void {
   } else {
     // Défs à TABLE d'issues (bandes de DR).
     const bands = matchOutcomes({ ...def, outcomes }, { success: pa.success, sl: pa.sl, roll, fumble });
-    if (fumble && outcomes?.some((b) => b.on === 'maladresse')) lines.push(ligneDeTexte(msg('if.fumble', { name: nomDe(h), roll: String(roll) })));
     for (const band of bands) {
       if (band.note) lines.push(entreeDeNarration(dataLabel(band.note)));
       lines.push(...jouerLesOpsDIssue(get, set, h, band.ops ?? [], def, pa.sl));
@@ -1799,13 +1779,6 @@ function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposD
   }
 }
 
-/** Le libellé d'une ligne de table DESCRIPTIVE (le contremaître) : une ligne muette y est un défaut de donnée (#1906). */
-function ligneNommee(ligne: { label?: string }, table: string): string {
-  const { label } = ligne;
-  if (label === undefined) throw new Error(`[${table}] ligne sans libellé dans une table descriptive (#1906)`);
-  return label;
-}
-
 export function creerActionsDInterlude(get: Get, set: Set) {
   return {
     ouvrirLInterlude: (weeks) => ouvrirLInterlude(get, set, weeks),
@@ -1832,6 +1805,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     const prix = prixDeLaComposition(get(), heroId, def, c);
     const finance = niveauAFinancer(get(), heroId, def, c);
     const developpe = etablissementADevelopper(get(), heroId, def);
+    const objet = objetAComposer(def) && c.ouvrage !== undefined ? garanti(objetCompose(heros, c.ouvrage, c.atouts, cat), c.ouvrage, 'objet composé') : undefined;
     if (developpe && prix && 'montant' in prix) noterLeCout(get, set, developpe, garanti(typeof prix.montant.brass === 'number' ? prix.montant.brass : undefined, def.id, 'coût littéral d’un niveau'));
     conclureLaPrise(get, set, {
       offre: { ...def, prix: prix && !('debits' in prix) ? prix : undefined },
@@ -1845,6 +1819,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
         ...(finance ? { entreprise: { apports: apportsDeLaComposition(heroId, c), ...(c.creancier === undefined ? {} : { creancier: c.creancier }) } } : {}),
         ...(developpe ? { cible: developpe } : {}),
         ...(rejoint ? { rejoint } : {}),
+        ...(objet ? { objet } : {}),
         ...(finance?.entreprise && c.cibles.sourceId !== undefined ? { releve: c.cibles.sourceId } : {}),
         periode: periodeDuFlow(get(), heroId, def.id),
       }),

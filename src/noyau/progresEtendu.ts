@@ -5,9 +5,10 @@
 import type {
   PendingExtendedTest,
   ExtendedTestRound,
+  CascadeStep,
 } from './pendings';
 import type { PendingActivity } from './interludeFlow';
-import { cibleDe, extendedTestStep, extendedTestSteps, isDoubleRoll, type Cible } from '../engine/tests';
+import { cibleDe, estJete, extendedTestStep, extendedTestSteps, isDoubleRoll, type Cible } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import { dispelOwnSpellDR, focalisationPour, type FocusResult, type SpellLike } from '../engine/magic';
@@ -66,6 +67,12 @@ export function progresDeDissipation(
   const cumuls = participants.map((c) => (c.dispel?.spellId === sort.spellId && c.dispel.spellCasterId === sort.spellCasterId ? c.dispel.total : 0));
   const sl = jet.sl + dispelOwnSpellDR(sort.spellCasterId === participants[0]?.id, cat);
   return extendedTestStep(Math.max(0, ...cumuls), { success: jet.success, sl, isDouble: jet.isDouble }, sort.ni, getTestPolicy(cat));
+}
+
+/** Progrès du Test étendu d'une étape de cascade après son jet `jet`, depuis le cumul `avant`, vers `cible`.
+ *  LDB 12 l.170-185 ; CRB 076 l.111-113 */
+export function progresDeLEtape(jet: NonNullable<CascadeStep['result']>, avant: number, cible: number, cat: Catalogue): ReturnType<typeof extendedTestStep> {
+  return extendedTestStep(avant, { ...jet, isDouble: estJete(jet) && isDoubleRoll(jet.roll) }, cible, getTestPolicy(cat));
 }
 
 /** Progrès d'une Activité à Test étendu (Artisanat) après son jet, `null` sans cible. Lu par le

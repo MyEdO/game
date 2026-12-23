@@ -597,7 +597,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     const trois = avecLeJetDeCarriere(avecLeJetDeCarriere(un, 2, cat), 3, cat);
     expect(du(rubriquesDeLaPage(trois, 'career', undefined, cat), 'tirage', 'jet').jet).toMatchObject({ tirage: 'carriere', jets: trois.careerRolls.map((r) => ({ jet: r.roll, second: r.second?.roll ?? null })) });
     expect(trois.careerRolls).toHaveLength(3);
-    expect(relance(trois)).toEqual({ genre: 'relance', de: deDeCarriere(trois), gain: {} });
+    expect(relance(trois)).toEqual({ genre: 'relance', de: deDeCarriere(trois), gain: null });
   });
 
   it('la méthode et son gain, les compteurs et les paliers en nombres, chaque choix son sujet', () => {

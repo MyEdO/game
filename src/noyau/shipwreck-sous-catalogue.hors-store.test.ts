@@ -3,13 +3,14 @@ import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DES_FLUX } from '../data/sc
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
-import { capterLeJournal, capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { advanceCascade } from './cascade';
 import { beginShipwreck } from './shipwreck';
 import { faitsDe } from '../engine/faits';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { capterLeJournal } from '../hote/journal.testkit';
 
 const regle = 'mer-naufrage-natation';
 const enjeu = 'mer-naufrage-nage';

@@ -1047,5 +1047,32 @@
       "page": 79,
       "note": "ADE3 69 l.5"
     }
+  },
+  {
+    "id": "kastor-et-ses-amis",
+    "type": "groups",
+    "label": "Kastor et ses amis",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 18
+    }
+  },
+  {
+    "id": "ennemis-de-sa-foi",
+    "type": "groups",
+    "label": "Ennemis de sa foi",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 18
+    }
+  },
+  {
+    "id": "ceux-qui-ne-partagent-pas-sa-foi",
+    "type": "groups",
+    "label": "Ceux qui ne partagent pas sa foi",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 18
+    }
   }
 ]

@@ -79,6 +79,9 @@ describe('consommables — effet en FLOW (#50 : migration GameOp[] → Flow)', (
     expect(consumableUntilTime(item({ consumableDuration: { days: 1 } }), 0, user(), desDuTest, cat)).toBe(24 * 60);
     expect(consumableUntilTime(item(), 0, user(), desDuTest, cat)).toBeUndefined();
   });
+  it('consumableUntilTime : une durée tirée sous zéro échoit aussitôt, jamais absente (#6723)', () => {
+    expect(consumableUntilTime(item({ consumableDuration: { minutes: -5 } }), 100, user(), desDuTest, cat)).toBe(100);
+  });
 
   it('bakeConsumableFlow : chaque feuille (branches de test comprises) est ciblée sur le buveur et porte untilTime/label', () => {
     const flow: Flow = {

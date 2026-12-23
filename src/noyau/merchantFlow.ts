@@ -162,8 +162,9 @@ import { noterLeRecel, receleurDuHeros } from './adhesions';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import {
   campDuJet,
+  entreeDeCompte,
+  entreeDeGeste,
   entreeDeRefus,
-  ligneDeTexte,
   type Designe,
   type EntreeDuJournal,
   type RaisonDuRefus,
@@ -667,8 +668,7 @@ function computeFreshStockLines(
   const party = porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie, ent?.merchant?.portee));
   const guild = !!marketRule(ent, 'guild', cat);
   const marketMode = marketRule(ent, 'marketMode', cat) as string;
-  // Le rayon de l'entité (#5219) remplace le catalogue de l'archétype, unités comprises, et tout y est garanti.
-  const rayon = ent?.merchant?.rayon;
+  const rayon = ent?.merchant?.rayon ?? arch.rayon;
   const saison = currentSeason(now, cat);
   const vendu = rayon
     ? (t: TrappingData) => rayon.includes(t.id)
@@ -786,8 +786,7 @@ function openMerchantByArchetype(get: Get, set: Set, entityId: string, compagnie
   const etat = get();
   if (etat.interlude && (etat.interlude.phase !== 'achats' || fenetreDuJeu(etat)?.cle !== 'interlude'))
     return void refuserGeste(get, set, { motif: 'horsDesAchatsDInterlude' }); // LDB 23 l.15 ; CRB 044 l.23
-  const arch = entreeDe('merchants', archetype, etat.catalogue);
-  if (!arch) { get().ecrireAuJournal(entreeDeRefus({ motif: 'archetypeInconnu', id: archetype })); return; }
+  const arch = garanti(entreeDe('merchants', archetype, etat.catalogue), archetype, 'archétype du marchand');
   const { settlement, resaleRate, buyMarkup, restockPeriod, now, prev } = stockDeLEchoppe(etat, entityId, arch, lieu, ent);
   if (!prev) {
     if (tirageVisible(get)) {
@@ -965,7 +964,6 @@ function chercherLaDisponibilite(get: Get, set: Set): void {
   const { party, catalogue: cat } = get();
   const m = garanti(get().merchant, 'marchand', 'échoppe ouverte');
   const ent = get().scene?.entities.find((e) => e.id === m.entityId);
-  // L'ouverture refuse un archétype inconnu (`openMerchantByArchetype`) : ouvert, il est garanti.
   const arch = garanti(entreeDe('merchants', m.archetype, cat), m.archetype, 'recherche de Disponibilité');
   const restockPeriod = (ent?.merchant?.restockDays ?? arch.restockDays ?? 1) * MINUTES_PER_DAY;
   // Test de Ragot du groupe (Soutien LDB 12) — Intermédiaire (+0), le RAW ne chiffre pas la difficulté.
@@ -996,6 +994,10 @@ export function refusDeRecherche(s: Pick<Jeu, 'scene' | 'compagnieDuGroupe'>, m:
   return m.compagnie === s.compagnieDuGroupe ? refusDuRagotAuMarche(s, m, cat) : { motif: 'rechercheHorsDuGroupe' };
 }
 
+/** Qui marchande à l'échoppe `m` : le groupe (`null`), ou la compagnie de la visite. */
+const quiMarchande = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, m: MerchantState): Designe | null =>
+  (m.compagnie === s.compagnieDuGroupe ? null : designeLaCompagnie(s, m.compagnie));
+
 /** Quitte le marchand : un marché négocié non honoré verrouille la négociation jusqu'au réassort. */
 function quitterLeMarchand(get: Get, set: Set): void {
   const m = get().merchant;
@@ -1003,7 +1005,7 @@ function quitterLeMarchand(get: Get, set: Set): void {
   const renege = !!m && ((m.bargainBuy != null && !m.bargainPaid) || (m.bargainSell != null && !m.bargainSellUsed));
   if (m && renege) {
     set((s) => ({ merchantStocks: { ...s.merchantStocks, [m.entityId]: { ...s.merchantStocks[m.entityId], bargainLocked: true } } }));
-    get().ecrireAuJournal(ligneDeTexte(t('mf.marcheRenie')));
+    get().ecrireAuJournal(entreeDeGeste(quiMarchande(get(), m), { verbe: 'renierLeMarche' }));
   }
   if (repartirLesAchats(get, set)) set({ merchant: null });
 }
@@ -1035,7 +1037,7 @@ function refuserLeMarche(get: Get, set: Set, mode: ModeDeMarche): void {
     merchant: { ...s.merchant!, ...patch, bargainLocked: true },
     merchantStocks: { ...s.merchantStocks, [m.entityId]: { ...s.merchantStocks[m.entityId], bargainLocked: true } },
   }));
-  get().ecrireAuJournal(ligneDeTexte(t('mf.marcheRefuse')));
+  get().ecrireAuJournal(entreeDeGeste(quiMarchande(get(), m), { verbe: 'refuserLeMarche' }));
 }
 
 function payerLesAchats(get: Get, set: Set): void {
@@ -1647,7 +1649,6 @@ function marchanderLePrix(get: Get, set: Set, mode: ModeDeMarche): void {
   const s = get();
   const { merchant, catalogue: cat } = s;
   const m = garanti(merchant, 'marchand', 'échoppe ouverte');
-  // L'ouverture refuse un archétype inconnu (`openMerchantByArchetype`) : ouvert, il est garanti.
   const arch = garanti(entreeDe('merchants', m.archetype, cat), m.archetype, 'marchandage');
   ouvrirMarchandage(get, set, { kind: 'marchand', mode, titre: msg(mode === 'achat' ? 'out.bargainTitreAchat' : 'out.bargainTitreVente') }, { label: dataLabel(arch.label), valeur: arch.bargainSkill }, porteursDeLaVisite(s, m));
 }
@@ -2053,13 +2054,9 @@ export const TABLES = {
       if (!m || m.entityId !== entityId) return {}; // visite fermée entre-temps
       const gossipDay = step.result.success;
       finalizeSearchAvailability(get, set, entityId, Number(meta.restockPeriod ?? MINUTES_PER_DAY), gossipDay);
-      return {
-        applique: [ligneDeTexte(stepDetail(
-          actor ? nomDe(actor) : t('eff.groupe'),
-          // LDB 59 l.50
-          estJete(step.result) ? t(gossipDay ? 'mf.rechercheReussie' : 'mf.rechercheRatee') : t('mf.rechercheSansJet'),
-        ))],
-      };
+      if (!gossipDay) return {};
+      const qui = garanti(actor, step.id, 'jeteur du Ragot réussi');
+      return { applique: [entreeDeCompte({ flux: 'marche', quoi: 'disponibilite', par: { id: qui.id, nom: nomDe(qui) }, pct: availabilitySearchBonus({ gossipDay }) })] };
     },
     [MERCHANT_BARGAIN_KIND]: (get, set, step) => (estJete(step.result) ? { applique: acquitterLeMarchandage(get, set, step) } : {}),
     [MERCHANT_APPRAISE_KIND]: (get, set, step) => {

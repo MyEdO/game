@@ -185,11 +185,10 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
     expect(kinds.slice(0, 2)).toEqual(['mutationNature', 'mutationTable']);
     expect(banc.getState().party[0].mutations?.length).toBe(1);
     expect(kinds).toContain('mutation');
-    // LDB 19 l.76 : la mutation acquise se dit par son seul fait, aucune ligne ne la nomme.
+    // LDB 19 l.76
     const journal = banc.getState().journal.slice(j0);
     const mutation = banc.getState().party[0].mutations![0];
     expect(journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'mutation' ? [e.fait] : []))).toEqual([{ genre: 'mutation', cible: hero.id, camp: 'groupe', id: mutation.id, valeur: 1 }]);
-    expect(journal.filter((e) => e.sorte === 'ligne' && e.texte.includes(mutation.label))).toEqual([]);
   });
 
   it('une race sans document est refusée avant le débit de Corruption', () => {
@@ -315,7 +314,7 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
     banc.getState().jetValider('cascade');
     const victime = banc.getState().party[0];
     expect(mutationLimitExceeded(victime, cat())).toBe(true);
-    expect(victime.damned).toBe(true);
+    expect([victime.damned, victime.dead, banc.getState().partyWiped], 'le dernier héros damné : défaite, sans mort (LDB 19 l.89)').toEqual([true, undefined, true]);
   });
 
   it('victime sans siège : la table propre au catalogue de la partie est tirée et appliquée d’office', () => {

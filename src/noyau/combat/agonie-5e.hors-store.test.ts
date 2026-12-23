@@ -117,7 +117,7 @@ describe('Agonie à la pose d’Inconscient', () => {
     c.traumas = [{ uid: 'trauma', traumaId: 'sequelle-du-test', location: 'corps', label: 'Trauma', kind: 'dechirure', needsSurgery: soin === 'chirurgie' }];
     assommer(c);
     expect(c.roundsAvantMortParCritiques).toBe(3);
-    if (soin === 'chirurgie') removeSurgicalTrauma(c);
+    if (soin === 'chirurgie') removeSurgicalTrauma(c, 'trauma');
     else cureCriticalWounds(c, 1);
     expect(c.criticalWounds).toBe(4);
     c.criticalWounds = 5;

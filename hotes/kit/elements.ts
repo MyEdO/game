@@ -10,7 +10,7 @@ import { carte, rang } from './figures';
 import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone, type portrait as portraitDuKit } from './kit';
 import { mention, separateur, type GenreDeChose } from './listes';
 import { d10, sceau, suivreLaPrise, type Reserve } from './marques';
-import { defile, type LecteurDeTable } from './pages';
+import { defile, tournerLaPage, type LecteurDeTable } from './pages';
 import { champ, ecrireLeCode, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
 import { sensDuJet } from './jet';
@@ -82,8 +82,11 @@ export const designe = (type: string, id: string, ton: Ton | null = null, detail
 /** Les attributs d'un geste : son jeu en JSON. */
 export const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 
-/** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id, son jeu (`jeuDuClic`) et son aperçu. */
-export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${joue(b.jeu)}${apercuDe(b.apercu)}`;
+/** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id, son jeu (`jeuDuClic`), aucun s'il est refusé, et
+ *  son aperçu. MyEdO/game#7525 */
+export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${b.refus === null ? joue(b.jeu) : 'aria-disabled="true"'}${apercuDe(b.apercu)}`;
+/** Les attributs du bouton `b` (`gesteDuBouton`) et son refus en bulle. */
+export const gesteOuRefus = (b: Bouton) => `${gesteDuBouton(b)}${b.refus ? ` data-bulle="${esc(b.refus)}"` : ''}`;
 /** Les attributs de l'élément `e` qui se presse sans jouer : désigné (`designe`), l'hôte le tient pressé (`pressee`) et
  *  le rend au gabarit, qui ouvre son détail. */
 export const presse = (e: Element, pressee: boolean) => `${designe(e.type, e.id)} data-a="presse" aria-pressed="${pressee}"`;
@@ -552,6 +555,7 @@ export function cliquerAuClavier(racine: HTMLElement): void {
  *  remis à `jouer`. */
 export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => void): void {
   racine.addEventListener('click', (ev) => {
+    if (tournerLaPage(ev.target)) return;
     const jeu = jeuDuClic(ev.target);
     if (jeu) {
       ev.preventDefault();

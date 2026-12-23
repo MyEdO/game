@@ -33,7 +33,7 @@ import type * as triggeredTest from './combat/triggeredTest';
 import type * as turnHooks from './combat/turnHooks';
 import type * as combatEffects from './combatEffects';
 import type * as combatFlow from './combatFlow';
-import type * as combatSlice from './combatSlice';
+import type * as medicFlow from './medicFlow';
 import type * as combatManeuvers from './combatManeuvers';
 import type * as testsDeScene from './testsDeScene';
 import type * as corruptionFlow from './corruptionFlow';
@@ -54,6 +54,7 @@ import type * as rituelFlow from './rituelFlow';
 import type * as riverVoyageFlow from './riverVoyageFlow';
 import type * as seaActivities from './seaActivities';
 import type * as seaVoyageFlow from './seaVoyageFlow';
+import type * as shipManeuver from './shipManeuver';
 import type * as shipwreck from './shipwreck';
 import type * as tourDeCampagne from './tourDeCampagne';
 import type * as tavernFlow from './tavernFlow';
@@ -62,6 +63,7 @@ import type * as gages from './gages';
 import type * as travailDesCompagnies from './travailDesCompagnies';
 import type * as deroute from './deroute';
 import type * as travelFlow from './travelFlow';
+import type * as journeeEnSelle from './journeeEnSelle';
 import type * as travelPostes from './travelPostes';
 import type * as rencontresDeVoyage from './rencontresDeVoyage';
 import type * as creationEnCours from './creation/creationEnCours';
@@ -100,7 +102,7 @@ export type GenreDEtape =
   | (typeof turnHooks.GENRES_D_ETAPE)[number]
   | (typeof combatEffects.GENRES_D_ETAPE)[number]
   | (typeof combatFlow.GENRES_D_ETAPE)[number]
-  | (typeof combatSlice.GENRES_D_ETAPE)[number]
+  | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
   | (typeof corruptionFlow.GENRES_D_ETAPE)[number]
   | (typeof rollSeam.GENRES_D_ETAPE)[number]
@@ -120,6 +122,7 @@ export type GenreDEtape =
   | (typeof riverVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof seaActivities.GENRES_D_ETAPE)[number]
   | (typeof seaVoyageFlow.GENRES_D_ETAPE)[number]
+  | (typeof shipManeuver.GENRES_D_ETAPE)[number]
   | (typeof shipwreck.GENRES_D_ETAPE)[number]
   | (typeof tourDeCampagne.GENRES_D_ETAPE)[number]
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]
@@ -128,6 +131,7 @@ export type GenreDEtape =
   | (typeof travailDesCompagnies.GENRES_D_ETAPE)[number]
   | (typeof deroute.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
+  | (typeof journeeEnSelle.GENRES_D_ETAPE)[number]
   | (typeof travelPostes.GENRES_D_ETAPE)[number]
   | (typeof rencontresDeVoyage.GENRES_D_ETAPE)[number]
   | (typeof creationEnCours.GENRES_D_ETAPE)[number]

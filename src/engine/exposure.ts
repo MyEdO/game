@@ -1,10 +1,9 @@
 /**
  * Exposition. LDB 18 l.326-334 ; LDB 65 l.44 ; MDG 14 l.277-279 ; MDG 13 l.203-225
  */
-import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
+import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { estLigneDeDR, CHAR_LABELS, type ActiveEffect, type LigneDeDR, type Combatant, type CharKey, type ItemInstance } from './types';
-import type { RNG } from './dice';
 import { COND, finDEffet, loseWounds, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
 import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
@@ -12,13 +11,21 @@ import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { applyActiveEffect } from './ops';
 import { hasCapability, itemCapability } from './capabilities';
-import { chuteSansCritique, degatsDePrivation, EFFET_D_EXPOSITION, penaliteDEchec, PREMIER_ECHEC } from './passifsDePrivation';
+import { garanti } from '../lib/garanti';
+import {
+  blessuresDExposition,
+  chuteSansCritique,
+  degatsDePrivation,
+  releverBlessuresDExposition,
+  EFFET_D_EXPOSITION,
+  penaliteDEchec,
+  PREMIER_ECHEC,
+} from './passifsDePrivation';
 import { encombrementPorte, estUneArmureDuPorteur, itemLabel, prisesEntieres, retirerLesUnites, unitesDeLObjet } from './items';
 import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
-import { nomDe } from './nom';
 
 export type ExposureSeverity = 'clement' | 'difficile' | 'extreme';
 
@@ -41,10 +48,10 @@ export function exposureShelterFromTent(party: Combatant[], cat: Catalogue = cat
   return regle('exposition-tente-annule', cat) !== false && partyHasTent(party);
 }
 
-/** Peau de phoque (MDG 14 l.277-279) : « +1 DR sur les Tests de Résistance effectués pour supporter
- *  l'exposition au froid » — capacité `sealskin`, GATÉE sur le port (c'est un pardessus). */
-export function sealskinDR(c: Combatant): number {
-  return hasCapability(c, 'sealskin') ? 1 : 0;
+/** Le DR des vêtements portés contre le froid. MDG 14 l.279 */
+function drDesVetements(c: Combatant, cat: Catalogue): LigneDeDR[] {
+  return (c.items ?? []).flatMap((i) => (i.equipped && i.capabilities?.drContreLeFroid
+    ? [{ label: itemLabel(i, cat), famille: 'jet' as const, dr: i.capabilities.drContreLeFroid, ref: i.trappingId ? { category: 'trappings', id: i.trappingId } : refDeRegle('exposition') }] : []));
 }
 
 /** Volet d'Exposition. LDB 18 l.330, l.334 */
@@ -65,8 +72,13 @@ export function mettreALAbri(c: Combatant, cat: Catalogue): Applique {
   return [...echus.map((e) => finDEffet(c, e)), ...portes];
 }
 
-/** CRB 037 l.57-59 ; CRB 100 l.46. Un seul couchage utilisé au repos, dans le paquetage du campeur. */
+/** Les lignes de DR du Test d'Exposition de volet `kind`. MDG 14 l.279 ; CRB 037 l.57-59 ; CRB 100 l.46 */
 export function drDExposition(c: Combatant, kind: ExposureKind, cat: Catalogue, auRepos = false): LigneDeDR[] {
+  return [...(kind === 'froid' ? drDesVetements(c, cat) : []), ...drDeRepos(c, kind, cat, auRepos)];
+}
+
+/** CRB 037 l.57-59 ; CRB 100 l.46. Un seul couchage utilisé au repos, dans le paquetage du campeur. */
+function drDeRepos(c: Combatant, kind: ExposureKind, cat: Catalogue, auRepos: boolean): LigneDeDR[] {
   const couchage = kind === 'froid' && auRepos && c.items?.find((i) => itemCapability(i, 'couchage') && unitesDeLObjet(i) > 0);
   if (kind === 'froid' ? !couchage : c.items?.some((i) => i.equipped && estUneArmureDuPorteur(i))) return [];
   const ligne = ligneDeRegle('exposition', couchage ? 'couchage' : 'sans-armure', {}, cat);
@@ -135,10 +147,10 @@ export function dropHeaviestPossession(c: Combatant, a: Applique, source: Source
 /**
  * Applique la `failures`-ième défaillance d'Exposition de genre `kind`, subie au Test de la minute `minuteDuTest`,
  * puis fixe l'échéance de toutes les pénalités d'Exposition de `c` (`fixerLEcheanceDExposition`). Mute `c` ;
- * renvoie le journal et les Blessures infligées. LDB 18 l.330, l.334
+ * renvoie le journal et les Blessures infligées, `jet` tenant le d10 qu'elle demande (`deDExposition`). LDB 18 l.330, l.334
  */
 export function applyExposureFailure(
-  c: Combatant, failures: number, rng: RNG, kind: ExposureKind, minuteDuTest: number, cat: Catalogue, minutesDejaEcoulees = 0,
+  c: Combatant, failures: number, jet: number | null, kind: ExposureKind, minuteDuTest: number, cat: Catalogue, minutesDejaEcoulees = 0,
 ): { log: EntreeDuJournal[]; wounds: number } {
   const log: EntreeDuJournal[] = [];
   const label = kind === 'froid' ? t('exp.labelFroid') : t('exp.labelChaleur');
@@ -163,13 +175,15 @@ export function applyExposureFailure(
     });
     log.push(penalite, ...pertes, ...extenue);
   } else {
-    wounds = degatsDePrivation(bonusDe(c, 'endurance', undefined, cat), rng); // LDB 18 l.330, l.334
+    wounds = degatsDePrivation(bonusDe(c, 'endurance', undefined, cat), garanti(jet, c.id, 'dé de l’Exposition')); // LDB 18 l.330, l.334
     const consequences: Applique = [];
+    const dues = blessuresDExposition(c, kind);
     loseWounds(c, wounds, null, consequences, { pa: 'ignores', be: 'deduit' }, cat, undefined, { entite: source, libelle: label });
+    releverBlessuresDExposition(c, kind, dues + avant - c.wounds.current); // MSRC 04 l.213
     log.push(...consequences);
   }
   const chute = avant > 0 && c.wounds.current <= 0;
-  let annonce;
+  let echeance: EntreeDuJournal | undefined;
   if (sansCritique && chute && !c.dead) {
     // CRB 037 l.57-59. Un soin et une rechute ne repoussent pas l'échéance.
     log.push(...poserInconscientSiAbsent(c, null, cat));
@@ -180,13 +194,13 @@ export function applyExposureFailure(
       else {
         applyActiveEffect(c, { perilDExposition: true, label: t('exp.peril'), source, bonus: 0,
           duration: { scale: 'clock', until: minuteDuTest + reste } }, log, cat);
-        annonce = t('exp.sombre', { name: nomDe(c), heures: reste / 60 });
+        echeance = entreeDeFait(c, { genre: 'privation', cible: c.id, camp: campOf(c), besoin: kind, valeur: 0, heuresAvantMort: reste / 60 });
       }
     }
   } else if (!sansCritique && kind === 'froid' && chute) { // LDB 18 l.334
     log.push(...poserLEtat(c, COND.inconscient, 1, cat, { auteur: null }));
   }
-  if (annonce) log.push(ligneDeTexte(annonce));
+  if (echeance) log.push(echeance);
   fixerLEcheanceDExposition(c, minuteDuTest, cat);
   return { log, wounds };
 }

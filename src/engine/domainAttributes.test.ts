@@ -30,8 +30,8 @@ import { applyTriggeredEffects } from '../noyau/triggeredEffects';
 import type { Get } from '../noyau/flowTypes';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
 import { charDRBonusOf } from './ops';
+import type { Applique } from './faits';
 
 type DomaineDeTest = NonNullable<LivreDeTest['domains.json']>[number];
 type Rider = NonNullable<DomaineDeTest['effects']>[number];
@@ -126,9 +126,9 @@ const CATALOGUE = catalogueDeTest({
 
 /** Applique les riders onHit AUTHORÉS d'un Domaine à `target` (gating par les Conditions Flow, contre
  *  les vues d'acteur du lanceur/cible). `caster` adverse = camp ≠ (hero vs enemy). `domainId` = id STABLE. */
-const applyDomain = (caster: Combatant, target: Combatant, domainId: string, rng: RNG = seq([])): string[] => {
-  const lines: string[] = [];
-  for (const eff of domainOnHitEffects({ domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, rng, caster, catalogue: CATALOGUE }).map((e) => texteDe(e)));
+const applyDomain = (caster: Combatant, target: Combatant, domainId: string, rng: RNG = seq([])): Applique => {
+  const lines: Applique = [];
+  for (const eff of domainOnHitEffects({ domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, rng, caster, catalogue: CATALOGUE }));
   return lines;
 };
 

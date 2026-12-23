@@ -1,0 +1,13 @@
+{
+  "model": "decor--drakkar.glb",
+  "model_sha256": "636b23b97e7bd3bf26bfdfa8f8aafb9358a3affea3025983fc4da20ccb136fe4",
+  "importe_le": "2026-12-22",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

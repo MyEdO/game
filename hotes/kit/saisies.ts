@@ -1,6 +1,6 @@
 /**
  * Les saisies du kit (#5220) : le choix parmi quelques valeurs nommées, le champ de texte, la liste à choisir et la case
- * à cocher (MyEdO/game#5805). Chaînes HTML que dessinent `kit.css` et, pour la dernière, `page.css`.
+ * à cocher (MyEdO/game#5805). Chaînes HTML que dessine `saisies.css`.
  */
 import { esc, picto, type DessinDIcone } from './kit';
 import { ligneDeListe, puce } from './listes';
@@ -12,13 +12,13 @@ export const segments = (options: (readonly [string, string, (string | null)?])[
 
 /** Saisir un texte : le libellé de rubrique s'il y en a un, le champ, sa `valeur` ou l'`attente` d'un champ vide ;
  *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes` ; `enSaisie` : l'état que dessinent
- *  les maquettes d'un champ d'une ligne qu'on est en train de remplir, un curseur fixe au bout de sa valeur (le jeu a
- *  le curseur natif). */
+ *  les maquettes d'un champ d'une ligne qu'on est en train de remplir, un curseur fixe au bout de sa valeur ou de son
+ *  attente (le jeu a le curseur natif). */
 export const champ = (libelle: string, attrs: string, { valeur = '', attente = '', nature = 'texte' as 'texte' | 'nombre' | 'lignes', enSaisie = false } = {}) =>
   `<label class="champ${enSaisie ? ' en-saisie' : ''}" data-primitive="champ">${libelle ? `<span class="rubrique">${libelle}</span>` : ''}${nature === 'lignes'
     ? `<textarea ${attrs} placeholder="${esc(attente)}">${esc(valeur)}</textarea>`
     : `<input type="${nature === 'nombre' ? 'number' : 'text'}" ${attrs} value="${esc(valeur)}" placeholder="${esc(attente)}">`}${
-    enSaisie ? `<span class="valeur-saisie" aria-hidden="true">${esc(valeur)}<i class="curseur-texte"></i></span>` : ''}</label>`;
+    enSaisie ? `<span class="valeur-saisie${valeur ? '' : ' attente'}" aria-hidden="true">${esc(valeur || attente)}<i class="curseur-texte"></i></span>` : ''}</label>`;
 
 /** Écrire un code de `n` caractères : son `libelle`, une case par caractère de sa `valeur`, sur le champ qui le porte et
  *  que son étiquette vise au clic (`ecrireLeCode`). */
@@ -86,13 +86,20 @@ function branches(d: Deroulee): Branche[] {
   for (const i of d.ouverts) cols.push(cols[cols.length - 1].groupes![i]);
   return cols;
 }
-/** Les entrées de `b` dont le texte, chemin compris, contient chaque mot du filtre. */
-function aPlat(b: Branche, mots: string[], chemin: string[] = []): { entree: Entree; chemin: string }[] {
-  const ici = (b.entrees ?? []).filter((e) => {
-    const texte = pourLeFiltre([...chemin, e.nom, e.precision ?? ''].join(' '));
-    return mots.every((m) => texte.includes(m));
-  }).map((entree) => ({ entree, chemin: chemin.join(' › ') }));
-  return [...ici, ...(b.groupes ?? []).flatMap((g) => aPlat(g, mots, [...chemin, g.nom]))];
+/** Les entrées de `b` dont le texte, chemin compris, contient chaque mot du filtre, chacune à son `rang` : 0 si son nom
+ *  commence par la saisie, 1 s'il en contient chaque mot, 2 sinon. Chaque groupe les range par rang, et ses groupes par
+ *  leur meilleure entrée, l'ordre de l'arbre départageant ; les entrées de la racine, sans en-tête, restent en tête.
+ *  MyEdO/game#6554 */
+function aPlat(b: Branche, mots: string[], chemin: string[] = []): { entree: Entree; chemin: string; rang: number }[] {
+  const ici = (b.entrees ?? []).flatMap((entree) => {
+    const nom = pourLeFiltre(entree.nom);
+    const texte = pourLeFiltre([...chemin, entree.nom, entree.precision ?? ''].join(' '));
+    if (!mots.every((m) => texte.includes(m))) return [];
+    return [{ entree, chemin: chemin.join(' › '), rang: nom.startsWith(mots.join(' ')) ? 0 : mots.every((m) => nom.includes(m)) ? 1 : 2 }];
+  }).sort((x, y) => x.rang - y.rang);
+  const groupes = (b.groupes ?? []).map((g) => aPlat(g, mots, [...chemin, g.nom]));
+  const parRang = (blocs: (typeof ici)[]) => blocs.filter((x) => x.length).sort((x, y) => x[0].rang - y[0].rang).flat();
+  return chemin.length ? parRang([ici, ...groupes]) : [...ici, ...parRang(groupes)];
 }
 /** Les lignes de la colonne `col` : les groupes puis les entrées de sa branche, ou les résultats du filtre. */
 function lignes(d: Deroulee, col: number): LigneDeLaListe[] {
@@ -205,7 +212,7 @@ function choisirLe(liste: HTMLElement, bouton: HTMLElement): void {
 }
 
 /** Choisit au clavier la ligne tenue : une entrée, ou un groupe qu'elle ouvre ; sans ligne tenue, la saisie d'une liste
- *  `libre`, ou le premier résultat du filtre. */
+ *  `libre` (l'entrée qu'elle nomme, sinon son texte), ou le premier résultat du filtre. */
 function valider(d: Deroulee): void {
   const l = lignes(d, d.colonne)[d.rang];
   if (l && 'groupe' in l) return entrer(d);
@@ -213,8 +220,9 @@ function valider(d: Deroulee): void {
   if (l) return void panneau.querySelector<HTMLElement>(`.entree[data-col="${d.colonne}"][data-ligne="${d.rang}"]`)!.click();
   const texte = champDe(d.liste).value.trim();
   if (d.liste.hasAttribute('data-libre') && texte) {
-    panneau.insertAdjacentHTML('beforeend', `<button type="button" hidden data-libre ${d.liste.dataset.attrs} data-k="${esc(texte)}"></button>`);
-    return void panneau.querySelector<HTMLElement>('[data-libre]')!.click();
+    const nommee = aPlat(d.arbre, []).find((x) => pourLeFiltre(x.entree.nom) === pourLeFiltre(texte))?.entree;
+    panneau.insertAdjacentHTML('beforeend', `<button type="button" hidden ${nommee ? nommee.attrs ?? '' : 'data-libre'} ${d.liste.dataset.attrs} data-k="${esc(nommee?.cle ?? texte)}"></button>`);
+    return void (panneau.lastElementChild as HTMLElement).click();
   }
   if (d.filtre && lignes(d, 0).length) {
     tenir(d, 0, 0, false);
@@ -250,7 +258,8 @@ function clavier(ev: KeyboardEvent, liste: HTMLElement): void {
 }
 
 /** Fait vivre chaque liste à choisir de la page : un clic sur le champ ou le chevron la déroule sous lui, le survol ou →
- *  d'un groupe ouvre sa colonne, la frappe la filtre à plat, multi-mots et sans accents, sous les en-têtes des groupes ;
+ *  d'un groupe ouvre sa colonne, la frappe la filtre à plat, multi-mots et sans accents, sous les en-têtes des groupes,
+ *  les plus proches de la saisie d'abord (`aPlat`) ;
  *  la colonne de `fiche` montre la fiche de l'entrée survolée ou tenue au clavier, en HTML rendu par l'hôte ; le clic sur
  *  une entrée la choisit et poursuit vers la page ; ce qui défile hors d'elle, ou la vue qui change, la replie. Sous 700 px,
  *  une colonne à la fois, sans fiche. Installée de nouveau
@@ -312,7 +321,7 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
   addEventListener('resize', () => replier(true));
 }
 
-/** Cocher : la case du kit, son `libelle` à côté, `attrs` sur la case native (cachée), `cochee` son état, `coche` le
- *  dessin `interface/fait`. */
-export const caseACocher = (libelle: string, attrs: string, { cochee = false, coche }: { cochee?: boolean; coche: DessinDIcone }) =>
-  `<label class="case-a-cocher" data-primitive="caseACocher"><input type="checkbox" ${attrs}${cochee ? ' checked' : ''}><i class="trou">${picto(coche, 14)}</i><span>${libelle}</span></label>`;
+/** Une case à cocher : son `libelle`, ses `attrs` sur la case native, cochée ou non, le dessin de sa `coche`
+ *  (`interface/fait`) ; `gain` : ce qu'elle octroie, au bout ; `refus` : fermée, sa raison en bulle. */
+export const caseACocher = (libelle: string, attrs: string, { cochee = false, coche, gain = '', refus = '' }: { cochee?: boolean; coche: DessinDIcone; gain?: string; refus?: string }) =>
+  `<label class="case-a-cocher" data-primitive="caseACocher"${refus ? ` data-bulle="${refus}"` : ''}><input type="checkbox" ${attrs}${cochee ? ' checked' : ''}${refus ? ' disabled' : ''}><i class="trou">${picto(coche, 13, '', 2.8)}</i><span>${libelle}</span>${gain ? `<b class="chiffres">${gain}</b>` : ''}</label>`;

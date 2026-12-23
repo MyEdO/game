@@ -71,7 +71,7 @@ describe('#190 — réouverture par Dégât localisé au point d’application (
   it('après Chirurgie (plaie retirée) → un nouveau Dégât à la Localisation ne rouvre plus rien', () => {
     const { H, E } = setup({ uid: 't3', label: 'Cuisse lacérée', location: 'jambeD', bleedOnReinjury: 1, needsSurgery: true });
     H.criticalWounds = 1;
-    removeSurgicalTrauma(H);
+    removeSurgicalTrauma(H, 't3');
     applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], hit('jambeD'));
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(stacks(h, 'hemorragique')).toBe(0);

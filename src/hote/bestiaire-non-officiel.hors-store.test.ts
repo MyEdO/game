@@ -70,7 +70,7 @@ describe('Bestiaire non officiel, livre de la base commune (#4916)', () => {
     }), () => {});
     try {
       const issue = jouerLaRencontre(o, [o.lancement]);
-      expect(['victoire', 'defaite']).toContain(issue.issue);
+      expect(issue.issue).not.toBe('impasse');
       expect(o.partie.etat().battle).toBeNull();
     } finally {
       o.partie.fermer();

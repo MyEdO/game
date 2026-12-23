@@ -25,7 +25,8 @@
     { "cle": "activites", "titre": "Activités & Événements (Entre deux aventures)" },
     { "cle": "entreprises", "titre": "Entreprises (Archives of the Empire III)" },
     { "cle": "lustrie", "titre": "Campagne en Lustrie (Lustria)" },
-    { "cle": "crime-organise", "titre": "Crime organisé (Deft Steps, Light Fingers)" }
+    { "cle": "crime-organise", "titre": "Crime organisé (Deft Steps, Light Fingers)" },
+    { "cle": "batiments", "titre": "Bâtiments : murs, étages et usages" }
   ],
   "5e": [
     { "cle": "creation", "titre": "Création de Personnage" },

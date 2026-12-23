@@ -6,8 +6,8 @@
 /** Glyphe imprimé du Niveau 1 (police `crossbatstfb`), tel que le livre le compose. */
 export const MARQUES_DE_NIVEAU_1 = ['h', 'H'] as const;
 
-/** Glyphe des Niveaux 2, 3 et 4 : l'icône vectorielle imprimée n'a aucun caractère, ce chiffre cerclé la dit. */
-export const GLYPHES_DE_NIVEAU = { 2: '②', 3: '③', 4: '④' } as const;
+/** Glyphe des Niveaux 2 à 5 : l'icône vectorielle imprimée n'a aucun caractère, ce chiffre cerclé la dit. */
+export const GLYPHES_DE_NIVEAU = { 2: '②', 3: '③', 4: '④', 5: '⑤' } as const;
 
 /** Glyphe en tête d'un titre de niveau de Carrière (`② **Animal Familiar**`, forme canonique
  *  `scripts/raw/lib/titres-de-niveau.mjs`) : ISOLÉ et suivi du titre en gras. `H Haffenstadt…194` ou

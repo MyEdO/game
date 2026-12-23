@@ -1,7 +1,8 @@
 /**
  * LES TABLEAUX D'UN MORCEAU EN OCTETS (#3948, `CONTRAT.md`, section « Transport ») : `enOctets` range les tableaux de
  * chaque géométrie en `Float32` à la suite, l'en-tête n'en garde que les bornes ; la porte `appelerEnOctets` du pont
- * rend, recollée à `octets()`, la réponse d'`appeler` au `Math.fround` près, et aucune autre réponse ne tient d'octets.
+ * rend, recollée à `octets()`, la réponse d'`appeler` sans ses UV au `Math.fround` près, et aucune autre réponse ne tient
+ * d'octets.
  */
 import { describe, expect, it } from 'vitest';
 import { enOctets, type BornesEnOctets } from './octets';
@@ -19,6 +20,7 @@ const geometrie = (cle: string, triangles: number) => ({
   positions: Array.from({ length: 9 * triangles }, (_, i) => i * 0.1 + 0.001),
   normales: Array.from({ length: 9 * triangles }, (_, i) => (i % 3) - 1),
   couleurs: Array.from({ length: 12 * triangles }, (_, i) => (i % 7) / 7),
+  uv: Array.from({ length: 6 * triangles }, (_, i) => i * 0.25),
   cases: Array.from({ length: 3 * triangles }, (_, i) => i % 5),
   surfaces: [{ matiere: 'terrain--herbe', debut: 0, fin: 3 * triangles }],
 });
@@ -47,11 +49,11 @@ describe('enOctets', () => {
     expect(bornesDe(entete).map(([d, f]) => new Float32Array(octets, d, (f - d) / 4))).toEqual(sources.map((t) => Float32Array.from(t)));
   });
 
-  it('l’en-tête porte les deux bornes de chaque tableau, le reste de chaque géométrie inchangé', () => {
-    const sansTableaux = (g: object) => Object.fromEntries(Object.entries(g).filter(([k]) => !(TABLEAUX as readonly string[]).includes(k)));
+  it('l’en-tête porte les deux bornes de chaque tableau, le reste de chaque géométrie inchangé hors de ses UV', () => {
+    const sans = (champs: readonly string[]) => (g: object) => Object.fromEntries(Object.entries(g).filter(([k]) => !champs.includes(k)));
     for (const f of FAMILLES) {
       expect(entete[f].map((g) => TABLEAUX.map((t) => g[t].length)), `${f} : deux bornes par tableau`).toEqual(REPONSE[f].map(() => [2, 2, 2, 2]));
-      expect(entete[f].map(sansTableaux), f).toEqual(REPONSE[f].map(sansTableaux));
+      expect(entete[f].map(sans(TABLEAUX)), f).toEqual(REPONSE[f].map(sans([...TABLEAUX, 'uv'])));
     }
   });
 
@@ -77,7 +79,7 @@ function recolle(pont: Pont, entree: string): Record<string, unknown> {
 }
 
 describe('appelerEnOctets', () => {
-  it('morceaux recollé à octets() est la réponse d’appeler au Math.fround près ; une autre méthode et un refus ne tiennent aucun octet', () => {
+  it('morceaux recollé à octets() est la réponse d’appeler sans ses UV au Math.fround près ; une autre méthode et un refus ne tiennent aucun octet', () => {
     const cles = (liste: { cle: string }[]) => liste.map(({ cle }) => cle);
     const { pont, appel } = table();
     /** L'entrée de `morceaux` qui demande tout le monde d'une partie neuve de `scenario`, et sa réponse,
@@ -90,7 +92,8 @@ describe('appelerEnOctets', () => {
         toits: cles(monde.toits), couronnes: cles(monde.couronnes),
       });
       const json = JSON.parse(pont.appeler('morceaux', entree)) as MorceauxDuPont & { ok: true };
-      expect(recolle(pont, entree), scenario).toEqual(parTableau(json, (t: number[]) => t.map(Math.fround)));
+      const sansUv = { ...json, ...tableTotale(FAMILLES, (f) => json[f].map(({ uv: _uv, ...g }) => g)) };
+      expect(recolle(pont, entree), scenario).toEqual(parTableau(sansUv, (t: number[]) => t.map(Math.fround)));
       return { entree, json };
     };
     // La porte de breche-au-canon porte une couronne, la rue ornée une nappe de toit.

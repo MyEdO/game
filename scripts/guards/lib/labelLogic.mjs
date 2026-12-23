@@ -4,9 +4,8 @@ import { ast, analyserCorpus, declarationQuiPorte } from './dialecte.mjs';
 // agents). Module ESM pur (opère sur du texte source), consommé par
 // src/label-logic-guard.test.ts ET le hook au stylo (scripts/hooks/poison-postcheck.mjs) —
 // SOURCE UNIQUE du corpus (`estDansLeCorpus`),
-// du contexte inter-fichiers (`contexteDeLaGarde`), de la composition des volets
-// (`scanLabelLogicFichier`, en fin de fichier) et des volets sans stock (`clesInterditesAuStock`),
-// pour que les deux consommateurs ne divergent jamais.
+// du contexte inter-fichiers (`contexteDeLaGarde`) et de la composition des volets
+// (`scanLabelLogicFichier`, en fin de fichier), pour que les deux consommateurs ne divergent jamais.
 import { parUnitesDeCode } from './lister.mjs';
 import * as tsModule from 'typescript/ast';
 
@@ -170,10 +169,7 @@ export function hasDisplayCollectionKey(line) {
  * apparaisse sur la même ligne (ex. `const lbl = x.label; regex.test(lbl)`) échappe au scan — à
  * détecter par revue de code, pas par cette garde mécanique.
  *
- * Chaque finding porte sa `rule`, qui entre dans la clé du stock `DETTES_DE_LIBELLE` : les règles
- * `.label` HISTORIQUES (#142) valent `label-logic`, volet SANS stock (`VOLETS_SANS_STOCK`) ; les règles
- * `collection-key` (#602) et `display-key` (#598) sont distinguées pour qu'une dette y soit stockée
- * SANS amnistier au passage une `label-logic`.
+ * Chaque finding porte sa `rule` : `label-logic` (#142), `collection-key` (#602), `display-key` (#598).
  * @param {string} relPath @param {string} contenu
  * @returns {{ line: number, detail: string, rule: 'label-logic' | 'collection-key' | 'display-key' }[]}
  */
@@ -190,8 +186,7 @@ export function scanLabelLogic(relPath, contenu, sourceFile) {
       SPECIES_PREDICATE_RX.test(avecClesDAcces(line, source[i])) ||
       LABEL_SWITCH_RX.test(line) ||
       slugDeLabel.has(i + 1);
-    // Une ligne qui viole les DEUX est rapportée sous `label-logic` (la règle la plus stricte prime,
-    // sinon un baseline `display-key` amnistierait au passage une vraie logique-par-label).
+    // Une ligne qui viole les DEUX est rapportée sous `label-logic`, la règle la plus stricte.
     if (labelLogic) findings.push({ line: i + 1, detail, rule: 'label-logic' });
     else if (hasDisplayCollectionKey(line)) findings.push({ line: i + 1, detail, rule: 'collection-key' });
     else if (DISPLAY_KEY_TEMPLATE_RX.test(line)) findings.push({ line: i + 1, detail, rule: 'display-key' });
@@ -372,7 +367,7 @@ function declareDerivedParams(fn, scopes) {
  * CONVENTION DE CODE portant un mot capitalisé (`/Data$/` sur un nom de type, `/^Taille/` sur un
  * identifiant TS) mord au même titre qu'une regex de vocabulaire de jeu, dès lors que son sujet dérive
  * d'un champ. `scripts/**` n'étant pas scanné par ce volet, aucun site n'est concerné aujourd'hui ; le
- * jour où l'un se présente, il se REFORMULE (comparer un id) ou s'inscrit au stock — pas d'exception.
+ * jour où l'un se présente, il se REFORMULE (comparer un id).
  *
  * CE QUE CE SCAN NE VOIT PAS (faux négatifs assumés, mesurés) : un libellé tenu par un PARAMÈTRE de
  * fonction (`function q(av: Availability) { if (av === 'Commune') … }`) — la provenance du texte
@@ -481,82 +476,6 @@ export function scanCallResultLiteralCompare(relPath, contenu, sourceFile) {
  sf.forEachChild(visit);
  findings.sort((a, b) => a.line - b.line);
  return findings;
-}
-
-/**
- * DETTES de la garde de libellé, par FICHIER et par VOLET (patron `*Stock.mjs` du dépôt) : clé
- * `fichier#règle` (la `rule` du site, `cleDeDette`) → compte des sites que la garde voit (TOUS volets,
- * `scanLabelLogicFichier`) hors des coutures légitimes de `RATCHET_EXCEPTIONS`. Ce ne sont pas des
- * exemptions — aucun de ces sites n'est légitime : chacun meurt par sa migration vers un id, sous le
- * ticket `#N` que nomme la rubrique qui le précède (test « chaque rubrique du stock nomme son
- * ticket »). Les volets de `VOLETS_SANS_STOCK` n'y entrent jamais. Jamais `fichier:ligne` : la ligne
- * dérive à chaque commit voisin et le cliquet crierait à faux. La RÈGLE est dans la clé pour qu'une
- * dette ne passe pas d'un volet à l'autre d'un même fichier à compte constant, et pour que la porte
- * des stocks nominatifs (`stocksNominatifs.mjs`, une entrée par clé qui nomme un fichier) voie chaque
- * (fichier, volet) neuf.
- *
- * CLIQUET STRICT, dans les DEUX sens et par clé : un compte SUPÉRIEUR échoue (dette neuve), un compte
- * INFÉRIEUR échoue aussi (dette soldée → l'entrée se met à jour, ou disparaît, dans le MÊME geste).
- * Une clé absente est à tolérance ZÉRO. La migration d'un axe se solde en retirant ses entrées, jamais
- * en gonflant un nombre.
- * @type {Readonly<Record<string, number>>}
- */
-export const DETTES_DE_LIBELLE = {
-  // #1330 — `conditionIdInText` : le journal FR re-parsé par libellé d'État.
-  'src/engine/conditions.ts#face-affichage-identite': 1,
-};
-
-/** Volets SANS stock : aucune clé de `DETTES_DE_LIBELLE` ne peut les porter, quel que soit le
- *  fichier — `label-logic` (règles `.label` de #142), `label-as-id-arg` (libellé passé où la
- *  déclaration attend un `id`) et les quatre volets du libellé littéral (`scanLabelLiteralCompare`,
- *  #3691). Pour eux le stock admis est 0 (`stockDe`), et une clé qui les porterait est un écart
- *  (`clesInterditesAuStock`). */
-export const VOLETS_SANS_STOCK = new Set(['label-logic', 'label-as-id-arg', 'label-literal', 'label-switch', 'label-record', 'label-regex']);
-
-/** Stock ADMIS pour une clé `fichier#règle` : 0 pour un volet de `VOLETS_SANS_STOCK`, quoi
- *  qu'écrive `DETTES_DE_LIBELLE`. @param {string} cle @returns {number} */
-export function stockDe(cle) {
-  return VOLETS_SANS_STOCK.has(regleDeDette(cle)) ? 0 : DETTES_DE_LIBELLE[cle] ?? 0;
-}
-
-/** Clés du stock qui portent un volet sans stock, en phrases prêtes à afficher — la porte que le
- *  test joue. @param {Record<string, number>} [stock] @returns {string[]} */
-export function clesInterditesAuStock(stock = DETTES_DE_LIBELLE) {
-  return Object.keys(stock)
-    .filter((cle) => VOLETS_SANS_STOCK.has(regleDeDette(cle)))
-    .map((cle) => `${cle} : le volet « ${regleDeDette(cle)} » n'a pas de stock (VOLETS_SANS_STOCK) — retirer la clé de DETTES_DE_LIBELLE et migrer le site vers un id STABLE.`);
-}
-
-/** Clé de dette d'un site : `fichier#règle`. @param {{ rel: string, rule: string }} site @returns {string} */
-export function cleDeDette(site) {
-  return `${site.rel}#${site.rule}`;
-}
-
-/** Le fichier d'une clé de dette. @param {string} cle @returns {string} */
-export function fichierDeDette(cle) {
-  return cle.slice(0, cle.lastIndexOf('#'));
-}
-
-/** La règle (volet) d'une clé de dette. @param {string} cle @returns {string} */
-function regleDeDette(cle) {
-  return cle.slice(cle.lastIndexOf('#') + 1);
-}
-
-/** Écarts aux dettes pour un jeu de comptes MESURÉS (`fichier#règle` → nombre, `dettesParVolet`) :
- *  chaque écart est une phrase prête à afficher. Le cliquet ne juge que ce qui lui est PRÉSENTÉ : ce qui
- *  manque à `measured` ne rend aucun écart — c'est `couvertureDuBalayage` (`stock.mjs`) qui NOMME ce
- *  manque (gisement muet, entrée de stock hors corpus), et l'appelant qui joue les deux.
- *  @param {Map<string, number>|Record<string, number>} measured
- *  @returns {string[]} */
-export function ecartsAuxDettesDeLibelle(measured) {
-  const entries = measured instanceof Map ? [...measured] : Object.entries(measured);
-  const out = [];
-  for (const [cle, n] of entries) {
-    const stock = stockDe(cle);
-    if (n > stock) out.push(`${cle} : ${n} logique(s) par LIBELLÉ, stock = ${stock} — migrer vers un id STABLE (le libellé est de l'AFFICHAGE).`);
-    else if (n < stock) out.push(`${cle} : ${n} logique(s) par LIBELLÉ, stock = ${stock} — dette SOLDÉE, mettre DETTES_DE_LIBELLE à jour dans le même geste.`);
-  }
-  return out;
 }
 
 // ── Index CONSTRUIT sur un champ d'AFFICHAGE, hors de la couture de chargement (#909) ────────────
@@ -948,10 +867,10 @@ function rangsDuCorpus(corpus) {
 }
 
 
-/** Le CORPUS de la garde, tous volets confondus (lignes, stock, face) — défini ICI seulement : tout
+/** Le CORPUS de la garde, tous volets confondus (lignes, face) — défini ICI seulement : tout
  *  `src/` selon le défaut de `readCorpus` (`sourceCorpus.mjs`), par son prédicat `estRetenu` :
  *  tous les dialectes de script, hors instruments Vitest, kits de test et déclarations `.d.ts`. Le statut d'un site ne dépend jamais de son dossier :
- *  couture légitime (`RATCHET_EXCEPTIONS`), dette au stock (`DETTES_DE_LIBELLE`), ou faute. */
+ *  couture légitime (`RATCHET_EXCEPTIONS`) ou faute. */
 export const CORPUS_RACINE = 'src';
 
 /** @param {string} rel chemin POSIX relatif à la racine du projet @returns {boolean} */
@@ -964,8 +883,7 @@ export function estDansLeCorpus(rel) {
  *  plusieurs sites d'un fichier la portent, aucun n'est couture. N'y entrent que la couture
  *  de chargement et de saisie de `src/data/index.ts` (#909) et les deux porteurs du format livre, la façade
  *  `src/data/refFormatLivre.ts` et la grammaire `src/data/schemas/catalogue/refFormatLivre.ts` ; chacune a son test de légitimité (`label-logic-guard.test.ts`,
- *  « coutures légitimes »), qui juge le SITE par la déclaration qui le porte. Une DETTE n'y entre
- *  jamais : elle va au stock `DETTES_DE_LIBELLE`, avec son ticket. */
+ *  « coutures légitimes »), qui juge le SITE par la déclaration qui le porte. */
 export const RATCHET_EXCEPTIONS = {
   'data/index.ts#qualityIdByLabel#face-donnee-string':
     "(c) `qualityIdByLabel` rend un ID, pas un texte : couture libellé→id d'AUTHORING (invariant 1, « aider " +
@@ -993,7 +911,7 @@ export const RATCHET_EXCEPTIONS = {
   'data/refFormatLivre.ts#argDeTraitSaisi#label-entity-resolver-call':
     'Parseur de SAISIE « format livre » : l’argument saisi d’un Trait à registre retrouve son id (`specIdByLabel`, #909).',
   // Résolveurs par LIBELLÉ de la couture de chargement/saisie (#909) — chacun est reconnu par
-  // `collectLabelEntityResolvers`, donc chacun de ses appels hors couture est une dette au stock.
+  // `collectLabelEntityResolvers`, donc chacun de ses appels hors couture est une faute.
   'data/index.ts#skillIdByLabel#label-logic':
     '`skillIdByLabel` : résolveur libellé→id de la couture de saisie (statblocs de campagne, #909).',
   'data/index.ts#talentIdByLabel#label-logic':
@@ -1234,7 +1152,7 @@ export function scanLabelResolverCalls(relPath, contenu, resolverNames, sourceFi
 //     argument d'appel (clé de `t()`, catégorie de `refLabel`, id), hors les méthodes qui ASSEMBLENT
 //     du texte (`join`, `concat`, `padStart`, `padEnd`, `replace`, `dataLabel`) ; un opérande de
 //     comparaison ou de `in` ; une clé d'index.
-// Coutures légitimes AU SITE par `RATCHET_EXCEPTIONS`, dettes au stock `DETTES_DE_LIBELLE`.
+// Coutures légitimes AU SITE par `RATCHET_EXCEPTIONS`.
 //
 // CE QUE CE SCAN NE VOIT PAS (faux négatifs assumés) :
 //  - une face passée par un `map` puis rangée en collection : `new Set(xs.map(face))` — la face y est
@@ -1540,10 +1458,9 @@ export function contexteDeLaGarde(fichiers) {
 /**
  * TOUS les volets de la garde sur UN fichier — la seule composition, appelée par le test (corpus
  * entier, `scanLabelLogicCorpus`) et par le hook au stylo (fichier écrit). Chaque site porte son
- * statut : `couture` (`RATCHET_EXCEPTIONS`, clé `ratchetShortKey` portée par UN site du fichier), `dette` (clé `fichier#règle` au stock `DETTES_DE_LIBELLE`,
- * que `ecartsAuxDettesDeLibelle` juge en compte), ou `nu`. Hors corpus : aucun site.
+ * statut : `couture` (`RATCHET_EXCEPTIONS`, clé `ratchetShortKey` portée par UN site du fichier) ou `nu`. Hors corpus : aucun site.
  * @param {string} rel @param {string} text @param {GardeContexte} ctx
- * @returns {{ rel: string, line: number, detail: string, rule: string, declaration: string, statut: 'couture' | 'dette' | 'nu' }[]}
+ * @returns {{ rel: string, line: number, detail: string, rule: string, declaration: string, statut: 'couture' | 'nu' }[]}
  */
 export function scanLabelLogicFichier(rel, text, ctx, sourceFile) {
   if (!estDansLeCorpus(rel)) return [];
@@ -1563,7 +1480,7 @@ export function scanLabelLogicFichier(rel, text, ctx, sourceFile) {
   for (const s of sites) porteurs.set(ratchetShortKey(s), (porteurs.get(ratchetShortKey(s)) ?? 0) + 1);
   return sites.map((site) => {
     const cle = ratchetShortKey(site);
-    const statut = cle in RATCHET_EXCEPTIONS && porteurs.get(cle) === 1 ? 'couture' : stockDe(cleDeDette(site)) > 0 ? 'dette' : 'nu';
+    const statut = cle in RATCHET_EXCEPTIONS && porteurs.get(cle) === 1 ? 'couture' : 'nu';
     return { ...site, statut };
   });
 }
@@ -1576,14 +1493,4 @@ export function scanLabelLogicCorpus(fichiers) {
   const sites = [];
   for (const { fichier: { rel, text }, sourceFile } of analyserCorpus(corpus)) sites.push(...scanLabelLogicFichier(rel, text, ctx, sourceFile));
   return { fichiers: corpus.map(({ rel }) => rel), sites };
-}
-
-/** Compte des sites HORS couture, par `fichier#règle` — la mesure que juge `ecartsAuxDettesDeLibelle`.
- *  Chaque clé du stock dont le fichier est balayé est présente, à 0 si elle est soldée.
- *  @param {{ fichiers: string[], sites: { rel: string, rule: string, statut: string }[] }} balayage @returns {Map<string, number>} */
-export function dettesParVolet({ fichiers, sites }) {
-  const balayes = new Set(fichiers);
-  const n = new Map(Object.keys(DETTES_DE_LIBELLE).filter((cle) => balayes.has(fichierDeDette(cle))).map((cle) => [cle, 0]));
-  for (const s of sites) if (s.statut !== 'couture') n.set(cleDeDette(s), (n.get(cleDeDette(s)) ?? 0) + 1);
-  return n;
 }

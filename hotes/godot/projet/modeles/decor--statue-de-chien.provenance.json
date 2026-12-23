@@ -1,0 +1,13 @@
+{
+  "model": "decor--statue-de-chien.glb",
+  "model_sha256": "02fcdd0e37c4870414bf7da6753cffbb4c80bfa049e28dfd4646c2222dbdfbaa",
+  "importe_le": "2026-12-19",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

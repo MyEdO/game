@@ -2171,6 +2171,15 @@
         "pool": false
       },
       {
+        "id": "ostland",
+        "label": "Ostland",
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 42
+        },
+        "pool": false
+      },
+      {
         "id": "wasteland",
         "label": "Wasteland",
         "source": {
@@ -2374,6 +2383,15 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 90
+        },
+        "pool": false
+      },
+      {
+        "id": "espions",
+        "label": "Espions",
+        "source": {
+          "book": "empire-en-ruine",
+          "page": 180
         },
         "pool": false
       }
