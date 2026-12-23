@@ -4434,7 +4434,64 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.162"
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "skill",
+            "ref": {
+              "id": "focalisation"
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "focalisation"
+              },
+              "difficulty": "tresFacile"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "incantationImparfaite",
+                    "gravite": "mineure"
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "incantationImparfaite",
+                  "gravite": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "« Utiliser » une armure ou un bouclier, c’est encaisser un premier coup sous elle dans le combat, sur le modèle de la première attaque de l’arme (ADE II 04 l.212)."
   },
   {
     "id": "magie-ephemere",
@@ -4659,7 +4716,43 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.169"
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "« Utiliser » une armure ou un bouclier, c’est encaisser un premier coup sous elle dans le combat, sur le modèle de la première attaque de l’arme (ADE II 04 l.212)."
   },
   {
     "id": "phare-des-vents",
@@ -4775,7 +4868,64 @@
       "book": "archives-de-l-empire-2",
       "page": 57,
       "note": "ADE II 04 l.180"
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "skill",
+            "ref": {
+              "id": "focalisation"
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "focalisation"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "incantationImparfaite",
+                    "gravite": "mineure"
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "incantationImparfaite",
+                  "gravite": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "« Utiliser » une armure ou un bouclier, c’est encaisser un premier coup sous elle dans le combat, sur le modèle de la première attaque de l’arme (ADE II 04 l.212)."
   },
   {
     "id": "vents-tourbillonnants",
@@ -4802,8 +4952,14 @@
       "page": 57,
       "note": "ADE II 04 l.181"
     },
-    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212).",
-    "agit": "sac"
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212). Les Vents déjà tirés pour le combat valent pour ce lancement (LDB 46 l.181), et hors combat tout le groupe est à portée du porteur.",
+    "agit": "sac",
+    "passive": [
+      {
+        "op": "ventsSurLesSorts",
+        "radiusMeters": 10
+      }
+    ]
   },
   {
     "id": "magie-a-peine-liee",
@@ -4829,7 +4985,64 @@
       "book": "archives-de-l-empire-2",
       "page": 57,
       "note": "ADE II 04 l.182"
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "skill",
+            "ref": {
+              "id": "focalisation"
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "focalisation"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "incantationImparfaite",
+                    "gravite": "mineure"
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "incantationImparfaite",
+                  "gravite": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "« Utiliser » une armure ou un bouclier, c’est encaisser un premier coup sous elle dans le combat, sur le modèle de la première attaque de l’arme (ADE II 04 l.212)."
   },
   {
     "id": "morceau-de-malepierre",

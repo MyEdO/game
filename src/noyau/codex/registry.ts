@@ -1194,7 +1194,7 @@ function miscastRowItem(e: MiscastRowEntry, de: DeDeTable, cat: Catalogue): Code
 }
 
 function fichesDeTableMiscast(
-  cle: 'imparfaiteMineure' | 'imparfaiteMajeure' | 'imparfaiteMineureVdm' | 'imparfaiteMajeureVdm' | 'colereDesDieux',
+  cle: 'imparfaiteMineure' | 'imparfaiteMajeure' | 'imparfaiteMineureVdm' | 'imparfaiteMajeureVdm' | 'imparfaiteMineureCrb' | 'imparfaiteMajeureCrb' | 'colereDesDieux',
   tableId: string, cat: Catalogue,
 ): CodexItem[] {
   const racine = cat[miscastDef.file];
@@ -1570,6 +1570,14 @@ const CODEX_SPECS = {
   imparfaiteMajeureVdm: {
     ordre: 'livre', label: 'codex.fiche.incantationsImparfaitesMajeuresVdm', group: 'magie', sourceRef: 'VDM 02',
     build: (_bibliotheque, cat) => fichesDeTableMiscast('imparfaiteMajeureVdm', 'miscast-majeure-vdm', cat),
+  },
+  imparfaiteMineureCrb: {
+    ordre: 'livre', label: 'codex.fiche.incantationsImparfaitesMineuresCrb', group: 'magie', sourceRef: 'CRB 070',
+    build: (_bibliotheque, cat) => fichesDeTableMiscast('imparfaiteMineureCrb', 'miscast-mineure-crb', cat),
+  },
+  imparfaiteMajeureCrb: {
+    ordre: 'livre', label: 'codex.fiche.incantationsImparfaitesMajeuresCrb', group: 'magie', sourceRef: 'CRB 070',
+    build: (_bibliotheque, cat) => fichesDeTableMiscast('imparfaiteMajeureCrb', 'miscast-majeure-crb', cat),
   },
   colereDesDieux: {
     ordre: 'livre', label: 'codex.fiche.colereDesDieux', group: 'magie', sourceRef: 'LDB 40',

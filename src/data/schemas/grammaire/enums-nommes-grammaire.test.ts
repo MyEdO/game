@@ -59,7 +59,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger',
   }],
   ['Condition has.what', hasWhatSchema, {
-    group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité',
+    group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', skill: 'la Compétence',
   }],
   ['Condition partyDead|skill|career|species|status.who', partyWhoSchema, {
     any: 'un héros au moins', all: 'tout le groupe',
@@ -90,6 +90,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onBattement: 'En battant la lame d’un adversaire', onProtectionPretee: 'En prêtant la protection de son bouclier',
     onDesarmement: 'En désarmant un adversaire', onSaisieEnLAir: 'En saisissant au vol l’arme d’un adversaire désarmé',
     onToucheMalgreLaDefense: 'Touché malgré sa défense réussie', onOwnTestFailed: 'En échouant à un Test',
+    onObjetUtilise: 'En utilisant l’objet',
   }],
   ['op corruption.align', chaosAlignSchema, {
     toute: 'Toute Puissance', khorne: 'Khorne', nurgle: 'Nurgle', slaanesh: 'Slaanesh', tzeentch: 'Tzeentch',

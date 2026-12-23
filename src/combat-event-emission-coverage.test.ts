@@ -22,6 +22,8 @@ const BUS_OWNED = ['src/noyau/combat/roundHooks.ts', 'src/noyau/combat/turnHooks
 // (pas d'`emitCombatEvent`, ils tirent aussi hors combat), mais un point d'émission RÉEL et unique.
 //  - `fireOwnTestFailed` (triggeredEffects) : seams de résolution de Test (modale joueur, cascade
 //    d'entretien, jets inline) ;
+//  - `utiliserLObjetPorte` (triggeredEffects) : l'usage d'un objet, aux effets de cet objet seul
+//    (`applyTriggeredEffects(…, 'onObjetUtilise'`) ;
 //  - `fireClockTriggers` (clockHooks, bus-owned) : sa boucle par porteur EST la machinerie du cycle
 //    CALENDAIRE, mais elle reçoit son déclencheur en PARAMÈTRE — le site qui le NOMME est sa cadence
 //    unique `runDailyUpkeep` (upkeep.ts), anti-double-comptage des franchissements de jour.
@@ -43,10 +45,10 @@ function emittedTriggers(): Set<string> {
     for (const m of src.matchAll(/emitCombatEvent\(\s*'(\w+)'/g)) emitted.add(m[1]);
   }
   // (b) boucles de cycle bus-owned + (c) portes DÉDIÉES hors cycle : `fireTriggers(…, '<trigger>'` /
-  //     `fireTurnEdgeTriggers(…, '<trigger>'` dans un module whitelisté (bus OU émetteur dédié nommé).
+  //     `fireTurnEdgeTriggers(…, '<trigger>'` / `applyTriggeredEffects(…, '<trigger>'` dans un module whitelisté (bus OU émetteur dédié nommé).
   for (const { rel, src } of files) {
     if (!BUS_OWNED.includes(rel) && !DEDICATED_EMITTERS.includes(rel)) continue;
-    for (const m of src.matchAll(/(?:fireTriggers|fireTurnEdgeTriggers|fireClockTriggers)\([^;)]*?'(\w+)'/g)) emitted.add(m[1]);
+    for (const m of src.matchAll(/(?:fireTriggers|fireTurnEdgeTriggers|fireClockTriggers|applyTriggeredEffects)\([^;)]*?'(\w+)'/g)) emitted.add(m[1]);
   }
   return emitted;
 }

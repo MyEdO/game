@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
-/** LDB 46 ; VDM 02 ; LDB 40. */
+/** LDB 46 ; VDM 02 ; CRB 070 ; LDB 40. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe } from '../grammaire/couverture-table';
@@ -53,6 +53,7 @@ export const rangee = nommerChamps(z.strictObject({
 const CATEGORIES = {
   imparfaiteMineure: 'miscast-mineure', imparfaiteMajeure: 'miscast-majeure',
   imparfaiteMineureVdm: 'miscast-mineure-vdm', imparfaiteMajeureVdm: 'miscast-majeure-vdm',
+  imparfaiteMineureCrb: 'miscast-mineure-crb', imparfaiteMajeureCrb: 'miscast-majeure-crb',
   colereDesDieux: 'miscast-colere',
 } as const;
 

@@ -18,7 +18,7 @@
  * chargement + résolution. Ajouter/régler une entrée = éditer le JSON, jamais ce fichier.
  */
 import { findTableEntry, tableOuverte, type DeDeTable } from './tables';
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { categorieDeLaNiche } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
@@ -102,6 +102,7 @@ const FICHIER_DES_MISCAST: typeof miscastDef.file = 'miscast.json';
 export const miscastTables = (cat: Catalogue) => cat[FICHIER_DES_MISCAST] ?? [];
 
 const TABLE_IDS_LDB = { mineure: 'miscast-mineure', majeure: 'miscast-majeure' } as const;
+const TABLE_IDS_CRB = { mineure: 'miscast-mineure-crb', majeure: 'miscast-majeure-crb' } as const;
 const TABLE_IDS_VDM = { mineure: 'miscast-mineure-vdm', majeure: 'miscast-majeure-vdm' } as const;
 
 /** Catégorie Codex des LIGNES d'une table déclarée : celle de la niche `[id].entries` de son document
@@ -113,9 +114,10 @@ export const categorieDesLignesDeLaTable = (tableId: string): string | undefined
 const rangeeDe = (tableId: string, rowId: string): CodexTarget =>
   ({ category: garanti(categorieDesLignesDeLaTable(tableId), tableId, 'catégorie Codex des lignes de la table'), id: rowId });
 
-/** LDB 46 l.34-80 · LDB 40 l.52-89 · VDM 02 l.218-263 */
+/** LDB 46 l.34-80 · LDB 40 l.52-89 · VDM 02 l.218-263 · CRB 070 l.161-209 */
 export function miscastTableId(severity: MiscastSeverity, cat: Catalogue): string {
   if (severity === 'colere') return 'miscast-colere';
+  if (coeurDeLaPartie(cat) === '5e') return TABLE_IDS_CRB[severity];
   return (regle('magie-vdm-incantation', cat) ? TABLE_IDS_VDM : TABLE_IDS_LDB)[severity];
 }
 

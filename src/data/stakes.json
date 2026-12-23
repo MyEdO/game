@@ -2767,6 +2767,23 @@
     }
   },
   {
+    "id": "vents-tourbillonnants-table",
+    "type": "stakes",
+    "label": "Force des Vents",
+    "cascade": "combat",
+    "template": "Un d10 sur le tableau des Vents Tourbillonnants : la ligne tirée donne le modificateur du Test d’Incantation.",
+    "form": "descripteur",
+    "rule": {
+      "id": "vents-tourbillonnants",
+      "type": "quality"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 57,
+      "note": "ADE II 04 l.181 ; LDB 46 l.183-190"
+    }
+  },
+  {
     "id": "incantation-imparfaite-table",
     "type": "stakes",
     "label": "Incantation Imparfaite",
