@@ -459,7 +459,7 @@ export interface FicheDeSequelle {
 }
 
 /** La séquelle d'un critique sans fiche de Traumatisme, par son libellé en donnée : membre désactivé, plaie qui se
- *  rouvre (`criticals.json`). LDB 18 l.101, l.120, l.179 */
+ *  rouvre (`criticals.json`). LDB 18 l.114, l.120, l.179 */
 export interface MarqueDeCritique {
   marque: string;
 }

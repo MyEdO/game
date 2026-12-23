@@ -82,12 +82,12 @@ describe('humanize — registre JOUEUR', () => {
     expect(humanizeFormula({ charOf: 'endurance' }, CAT)).toBe('la Endurance');
     expect(humanizeFormula({ dice: { n: 1, sides: 10, plus: 2 } }, CAT)).toBe('1d10+2');
     expect(humanizeFormula(5, CAT)).toBe('5');
-    // AA 07 l.113, LDB 18 l.88
+    // AA 07 l.113, LDB 18 l.110
     expect(humanizeFormula({ minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } }, CAT))
       .toBe('1d10 + le Bonus d’Endurance × -1 (minimum de 1)');
   });
 
-  it('une op à durée propre DIT sa durée, borne comprise (AA 07 l.113, LDB 18 l.88)', () => {
+  it('une op à durée propre DIT sa durée, borne comprise (AA 07 l.113, LDB 18 l.110)', () => {
     const DUREE: Formula = { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } };
     expect(humanizeOp({ op: 'maxWeaponHands', hands: 1, durationRounds: DUREE } as GameOp, CAT))
       .toBe('ne peut manier que des armes à 1 main pendant 1d10 + le Bonus d’Endurance × -1 (minimum de 1) Rounds');

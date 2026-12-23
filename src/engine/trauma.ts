@@ -742,7 +742,7 @@ export function stampCriticalEscalation(
     });
   }
   if (esc.bleedOnReinjury) {
-    // Plaie « réouverte » (LDB 18 l.101/118/143/145/148/175 ; AA 07 l.119/147/149/152/175) : séquelle
+    // Plaie « réouverte » (LDB 18 l.114/118/143/145/148/175 ; AA 07 l.119/147/149/152/175) : séquelle
     // chirurgicale portant `bleedOnReinjury` à `location` — la Chirurgie la retire (`needsSurgery`), le
     // déclencheur `reinjuryBleed` la lit au point d'application des Dégâts localisés.
     const { label, amount, sur } = esc.bleedOnReinjury;

@@ -60,7 +60,7 @@ export const critEscalationSchema = nommerChamps(z.strictObject({
     recoveryPenalty: { label: 'pénalité de récupération' },
   })
     .optional(),
-  // LDB 18 l.101/118/143/145/148/175 ; AA 07 l.119/147/149/152/175.
+  // LDB 18 l.114/118/143/145/148/175 ; AA 07 l.119/147/149/152/175.
   // CRB 038 l.163+166+169+190
   bleedOnReinjury: nommerChamps(z.strictObject({
     amount: z.number(), label: z.string(),
@@ -151,7 +151,7 @@ const CATEGORIES = {
 const jeux = enumNomme({ ldb: 'Livre de base 4e', aa: 'Aux Armes', crb: 'Livre de base 5e' });
 type Table = Omit<TableTiree, 'entries'> & { jeu: z.output<typeof jeux>; entries: readonly z.output<typeof rangee>[] };
 
-// LDB 18 l.83+126+153+183 ; AA 07 l.105+131+157+183 ; CRB 038 l.123+148+173+198.
+// LDB 18 l.80+126+153+183 ; AA 07 l.105+131+157+183 ; CRB 038 l.123+148+173+198.
 const verifierLePlafond = couvertureDeclareeDuDe<Table>(file, (table) => table.jeu === 'ldb' ? 'fermee' : 'ouverte', 'borne-haute');
 
 const doc = document(

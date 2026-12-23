@@ -804,14 +804,6 @@
     },
     {
       "famille": "banniere-suspecte",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: blessures critiques à la jambe|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "banniere-suspecte",
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/46 - Les regles magiques.md",
       "ref": "incantation-critique#1 :: |tableau des incantations imparfaites mineures||||",
       "occurrence": 1,
@@ -4325,70 +4317,6 @@
     },
     {
       "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 11-20|coupure mineure|1|gagnez 1 état hémorragique car vous saignez abondamment au niveau de l'avant-bras.",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 41-45|clavicule tordue|2|choisissez un bras au hasard. lâchez ce que la main correspondante tenait ; le bras est inutilisable pendant 1d10 rounds (voir membres amputés).|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 41-45|genou tordu|2|votre genou pivote un peu trop loin. vos tests d'agilité subissent une pénalité de -20 pendant 1d10 rounds.|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 61-65|coupure profonde|3|gagnez 2 états hémorragique alors que votre bras subit une forte mutilation. gagnez 1 état sonné et subissez un traumatisme déchirure musculaire (mineur). réussissez un test de résistance difficile (-20) ou gagnez l'état inconscient",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 81-85|bouche explosée|4|votre bouche se remplit de sang et de dents cassées avec un bruit répugnant. gagnez 2 états hémorragique. perdez 1d10 dents - amputation (facile)",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: lancer|description||pts de blessure effets supplémentaires|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: lancer|description||pts de blessure effets supplémentaires|",
-      "occurrence": 2,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: lancer|description||pts de blessure effets supplémentaires|",
-      "occurrence": 3,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/19 - Corruption.md",
       "ref": "tableau-de-corruption-mentale#1 :: d100|description|effet|",
       "occurrence": 1,
@@ -5359,166 +5287,6 @@
       "famille": "cle-de-ligne-ambigue",
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/15 - Nemesis et aventures magiques.md",
       "ref": "motivations#2 :: 4",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 00",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 01-10",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 11-20",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 21-25",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 26-30",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 31-35",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 36-40",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 41-45",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 46-50",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 51-55",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 56-60",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 61-65",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 66-70",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 71-75",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 76-80",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 81-85",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 86-90",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 91-93",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 94-96",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 97-99",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -13448,54 +13216,6 @@
     },
     {
       "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 41-45|clavicule tordue|2|choisissez un bras au hasard. lâchez ce que la main correspondante tenait ; le bras est inutilisable pendant 1d10 rounds (voir membres amputés).|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 41-45|genou tordu|2|votre genou pivote un peu trop loin. vos tests d'agilité subissent une pénalité de -20 pendant 1d10 rounds.|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: blessures critiques à la jambe|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: lancer|description||pts de blessure effets supplémentaires|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: lancer|description||pts de blessure effets supplémentaires|",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: lancer|description||pts de blessure effets supplémentaires|",
-      "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/19 - Corruption.md",
       "ref": "tableau-de-corruption-mentale#1 :: d100|description|effet|",
       "occurrence": 1,
@@ -14932,46 +14652,6 @@
       "famille": "donnee-en-tete",
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/14 - Critiques et Maladresses.md",
       "ref": "dispersion#1 :: 1|2|3",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "donnee-en-tete",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 11-20|coupure mineure|1|gagnez 1 état hémorragique car vous saignez abondamment au niveau de l'avant-bras.",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "donnee-en-tete",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 41-45|clavicule tordue|2|choisissez un bras au hasard. lâchez ce que la main correspondante tenait ; le bras est inutilisable pendant 1d10 rounds (voir membres amputés).|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "donnee-en-tete",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 41-45|genou tordu|2|votre genou pivote un peu trop loin. vos tests d'agilité subissent une pénalité de -20 pendant 1d10 rounds.|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "donnee-en-tete",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 61-65|coupure profonde|3|gagnez 2 états hémorragique alors que votre bras subit une forte mutilation. gagnez 1 état sonné et subissez un traumatisme déchirure musculaire (mineur). réussissez un test de résistance difficile (-20) ou gagnez l'état inconscient",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "donnee-en-tete",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: 81-85|bouche explosée|4|votre bouche se remplit de sang et de dents cassées avec un bruit répugnant. gagnez 2 états hémorragique. perdez 1d10 dents - amputation (facile)",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -18143,14 +17823,6 @@
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/05 - Humains (Reiklanders).md",
       "ref": "autres-couts-d-augmentation#1 :: augmentation|coût en px|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/18 - Traumatisme.md",
-      "ref": "blessures-critiques-a-la-tete#1 :: blessures critiques à la jambe|",
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"

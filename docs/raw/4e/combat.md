@@ -547,7 +547,7 @@ Procédure exacte :
 
 **Les quatre Tableaux des Critiques du Livre de base** (en-tête commun `Lancer | Description | PB | Effets supplémentaires`, de `01-10` à `00`) — le moteur lit les tables de `criticals.json` par `src/data/schemas/catalogue/criticals.ts`. L'approche alternative d'*Aux Armes* a ses propres tables (§ 6 ci-dessous).
 
-#### Tableau des Critiques — À la Tête (`LDB 18 l.56-80`)
+#### Tableau des Critiques — À la Tête (`LDB 18 l.57-80`)
 
 | Lancer | Description | PB | Effets supplémentaires |
 |---|---|---|---|
@@ -572,7 +572,7 @@ Procédure exacte :
 | 97-99 | Mâchoire mutilée | 5 | 4 États *Hémorragique* + 3 États *Sonné* ; Test *Résistance Très Difficile (−30)* ou *Inconscient* ; Traumatisme **Fracture (Majeure)** ; perdez la langue + 1d10 dents — **Amputation (Difficile)**. |
 | 00 | Décapitation | Mort | Tête tranchée (atterrit à 1d3 m, voir *Dispersion*) ; mort sur le coup. |
 
-#### Tableau des Critiques — au Bras (`LDB 18 l.81-135`)
+#### Tableau des Critiques — au Bras (`LDB 18 l.103-126`)
 
 | Lancer | Description | PB | Effets supplémentaires |
 |---|---|---|---|
@@ -597,7 +597,7 @@ Procédure exacte :
 | 97-99 | Tendons coupés | 5 | Bras inutilisable — **Amputation (Très Difficile)** ; 3 *Hémorragique* + 1 *À Terre* + 1 *Sonné* ; Test *Résistance Difficile (−20)* ou *Inconscient*. |
 | 00 | Démembrement brutal | Mort | Bras coupé (le sang gicle à 1d3 m, voir *Dispersion*), le coup termine sa course dans la poitrine. |
 
-#### Tableau des Critiques — au Corps / Torse (`LDB 18 l.136-150`)
+#### Tableau des Critiques — au Corps / Torse (`LDB 18 l.128-153`)
 
 | Lancer | Description | PB | Effets supplémentaires |
 |---|---|---|---|
@@ -622,7 +622,7 @@ Procédure exacte :
 | 97-99 | Hémorragie interne | 5 | 1 État *Hémorragique* (retiré uniquement par *Chirurgie*) ; **Infection Sanguine** (voir *Maladie et Infection*). |
 | 00 | Éventré | Mort | Coupé en deux ; tout Personnage à moins de 2 m est couvert de sang. |
 
-#### Tableau des Critiques — à la Jambe (`LDB 18 l.151-187`)
+#### Tableau des Critiques — à la Jambe (`LDB 18 l.155-183`)
 
 | Lancer | Description | PB | Effets supplémentaires |
 |---|---|---|---|
