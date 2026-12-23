@@ -108,6 +108,7 @@ import {
   type JetDeTest,
   type TestResult,
   contexteDuJet,
+  reverseRoll,
 } from '../engine/tests';
 import { battleRng } from './battleRng';
 import { laisserPartirLesDamnes, piloteInterrompu } from './partyWipe';
@@ -439,7 +440,8 @@ export function lireEnTable(decl: CascadeTableDecl, de: CascadeDeResult, ctx?: T
 function lireLaTable(def: TableStepDef, decl: CascadeTableDecl, de: CascadeDeResult, ctx: TableStepCtx | undefined): CascadeTableResult {
   const lo = def.rows[0].min;
   const hi = def.rows[def.rows.length - 1].max;
-  const die = decl.clamp === undefined ? de.total : Math.max(decl.clamp === 'plage' ? Math.min(de.total, hi) : de.total, lo);
+  const total = decl.inverse ? reverseRoll(de.roll) + (decl.mod ?? 0) : de.total;
+  const die = decl.clamp === undefined ? total : Math.max(decl.clamp === 'plage' ? Math.min(total, hi) : total, lo);
   if (die < lo || die > hi) {
     throw new Error(
       `rollTableStep : dé effectif ${die} hors de la plage [${lo}, ${hi}] de la table « ${decl.tableId} » (dé naturel ${de.roll}, mod ${decl.mod ?? 0}).`,
@@ -1038,7 +1040,7 @@ export function tableStepNaturalRange(decl: CascadeTableDecl, cat: Catalogue = c
 /**
  * MODE TABLE (#942 L3) — dé NATUREL à poser pour atteindre la ligne `row` : le lookup se fait sur le
  * dé EFFECTIF (`naturel + mod`, cf. `rollTableStep`), donc le naturel est `min − mod`, ramené dans les
- * faces du dé. `null` = ligne HORS D'ATTEINTE (aucune face n'y atterrit avec ce `mod`) — l'affordance
+ * faces du dé et inversé sous `inverse`. `null` = ligne HORS D'ATTEINTE (aucune face n'y atterrit avec ce `mod`) — l'affordance
  * est alors désactivée, jamais un dé qui glisse en silence sur la ligne voisine. PUR.
  */
 export function naturalRollForTableRow(decl: CascadeTableDecl, row: TableStepRow, cat: Catalogue = catalogueDuProcessus()): number | null {
@@ -1046,7 +1048,8 @@ export function naturalRollForTableRow(decl: CascadeTableDecl, row: TableStepRow
   const plage = tableStepNaturalRange(decl, cat);
   const lo = Math.max(plage.min, row.min - mod);
   const hi = Math.min(plage.max, row.max - mod);
-  return lo <= hi ? lo : null;
+  if (lo > hi) return null;
+  return decl.inverse ? reverseRoll(lo) : lo;
 }
 
 /** Ramène une SAISIE libre aux naturels que CETTE table peut résoudre (faces du dé ∩ plage couverte,

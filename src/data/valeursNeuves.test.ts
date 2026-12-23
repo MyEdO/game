@@ -30,6 +30,7 @@ const CAT = catalogueDeTest({
   }],
   'lieux-services.json': [{ id: 'atelier-de-test', type: 'lieux-services', label: 'Atelier du banc' }],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
+  'traits.json': [{ id: 'trait-de-l-atelier', type: 'traits', label: 'Trait de l’atelier', desc: 'Trait du banc.', source }],
 });
 
 /** Les `kind` de Condition, lus au schéma (un `kind` refusé y est nommé dans son message). */

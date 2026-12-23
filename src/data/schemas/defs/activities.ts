@@ -147,7 +147,9 @@ const outcomeBandSchema = nommerChamps(z.strictObject({
   battle: z.array(battleOutcomeSchema).optional(),
   when: battleCondSchema.optional(),
   chains: refs('sceneDeBataille').optional(),
-}).refine((b) => b.palier === undefined || (b.minSL === undefined && b.maxSL === undefined), { path: ['palier'], message: 'Une bande d’issue se borne par son palier ou par ses DR minimum et maximum, jamais les deux.' }), { on: { label: "issue du Test" }, minSL: { label: "DR minimum" }, maxSL: { label: "DR maximum" }, palier: { label: "palier du jet" }, jet: { label: "résultat du d100" }, ops: { label: "opérations" }, resolver: { label: "résolveur" }, payoutPct: { label: "pourcentage de paiement" }, note: { label: "note" }, battle: { label: "bataille" }, when: { label: "condition" }, chains: { label: "enchaînements" } });
+  /** L'issue de portée Étape que la bande donne, à la place de celle de l'Activité. Lustria 83 l.80 */
+  stageOutcome: stageOutcomeSchema.optional(),
+}).refine((b) => b.palier === undefined || (b.minSL === undefined && b.maxSL === undefined), { path: ['palier'], message: 'Une bande d’issue se borne par son palier ou par ses DR minimum et maximum, jamais les deux.' }), { on: { label: "issue du Test" }, minSL: { label: "DR minimum" }, maxSL: { label: "DR maximum" }, palier: { label: "palier du jet" }, jet: { label: "résultat du d100" }, ops: { label: "opérations" }, resolver: { label: "résolveur" }, payoutPct: { label: "pourcentage de paiement" }, note: { label: "note" }, battle: { label: "bataille" }, when: { label: "condition" }, chains: { label: "enchaînements" }, stageOutcome: { label: "issue par étape" } });
 
 const doc = document(
   'activities',
@@ -196,6 +198,9 @@ const doc = document(
     /** Prix de la Construction par la Commission, en multiple du prix cumulé des composants. CRB 048 l.170 */
     commandeDeConstruction: z.number().int().min(1).optional(),
     stageOutcome: stageOutcomeSchema.optional(),
+    /** Réussi, le camp retire un État Exténué, un de plus par DR, ou soigne du même jet de Guérison ; absent : chaque DR se
+     *  dépense à l'un ou à l'autre. Lustria 83 l.88 ; EDOC 08 l.180 */
+    campAuChoix: z.literal(true).optional(),
     /** Les profils de voyage dont l'Étape offre l'Activité (`activitesDEtape`, `engine/activities.ts`) ; absent : tous.
      *  EDOC 08 l.131 ; Lustria 83 l.68 */
     profils: refs('profilDeVoyage', { min: 1 }).optional(),
@@ -293,6 +298,7 @@ const doc = document(
     materiauxDeConstruction: { label: 'Matériaux de la Construction', hint: 'Multiple du prix cumulé des composants, payé par l’Artisanat' },
     commandeDeConstruction: { label: 'Commission de la Construction', hint: 'Multiple du prix cumulé des composants, payé à la Commission' },
     stageOutcome: { label: 'Issue par Étape', hint: 'Effet de portée Étape, pour les Activités de voyage' },
+    campAuChoix: { label: 'Camp au choix', hint: 'Réussi, le camp retire un État Exténué, un de plus par DR, ou soigne du même jet de Guérison ; absent, chaque DR se dépense à l’un ou à l’autre' },
     profils: { label: 'Profils de voyage', hint: 'Les profils de voyage dont l’Étape offre l’Activité ; absent = tous' },
     unavailableIfExtenue: { label: 'Indisponible si Exténué' },
     assisted: { label: 'Test à soutien', hint: 'Les assistants capables ajoutent un bonus au meneur du Test' },

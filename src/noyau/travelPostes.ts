@@ -15,7 +15,6 @@
  *    `activiteDeVoyageSupplementaire` : un choix par héros, puis sa bande et son bilan).
  *    EDOC 08 l.90, l.131, l.133, l.195
  */
-import type { IconId } from '../data/schemas/icons';
 import { battleRng } from './battleRng';
 import {
   abriTrouve,
@@ -32,6 +31,7 @@ import {
   viseUnGibier,
   voiesDuGibier,
   type ActivityDef,
+  type DrARepartir,
   type StagePosting,
   type TravelActivityResult,
   type StageOutcome,
@@ -42,7 +42,19 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { stageEncounterCategory } from '../engine/travelEncounter';
 import { applyOps, type GameOp } from '../engine/ops';
 import { panserLaPlaie, plaiesOuvertesActives } from '../engine/plaiesOuvertes';
-import { applyHealWounds, cappedHealAmount } from '../engine/healing';
+import {
+  actesDeSoin,
+  applyHealWounds,
+  cappedHealAmount,
+  estActeDuCorps,
+  HEAL_SKILL,
+  healWoundsDelta,
+  libelleDeLActe,
+  raisonDeModeDeSoin,
+  resolveSoinDEtat,
+  resolveWoundsHeal,
+  type HealMode,
+} from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
 import { COND, pionsRetirables, retirerLEtat, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
@@ -113,11 +125,6 @@ import { ouSeTient, profilDeVoyageDeLaRoute, type OuSurLaCarte } from './worldMa
 import { generateTradeRumour } from './landMarketFlow';
 import { etapeDeRencontre, referentDesVoyageurs, tablesDEtape } from './rencontresDeVoyage';
 import { lieuDeLaRoute } from '../engine/modeleDeProgression';
-
-const POSTE_ICON: Record<string, IconId> = {
-  'plein-air': 'expedition/grand-air', approvisionnement: 'objet/consommable', 'recueillir-informations': 'expedition/rumeurs', 'rester-aux-aguets': 'interface/oeil',
-  'etablir-cartes': 'expedition/cartographie', 'pratiquer-competence': 'expedition/entrainement', recuperer: 'repos/lit', 'monter-camp': 'repos/campement',
-};
 
 /** L'Étape en cours (posée par `buildStageSteps`, lue par les appliers et par chaque jour de l'Étape, remplacée par
  *  l'Étape suivante). Résultats de poste ACCUMULÉS (agrégés par le pas `etapeBilan`) + drapeaux. */
@@ -299,13 +306,13 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
     // LDB 12 l.170-186
     const cumul = plan?.extendedProgress ?? 0;
     if (spec.drTarget != null && cumul >= spec.drTarget) {
-      steps.push(displayStep({ id: `poste-${hero.id}${suffixe}`, kind: 'etapePosteFini', actorId: hero.id, icon: POSTE_ICON[def.id] ?? 'voyage/boussole',
+      steps.push(displayStep({ id: `poste-${hero.id}${suffixe}`, kind: 'etapePosteFini', actorId: hero.id, icon: def.icon ?? 'voyage/boussole',
         label: dataLabel(def.label), outcome: recapDe([{ sorte: 'etendu', test: 'activite', objet: dataLabel(def.label), cumul, cible: spec.drTarget }]) }));
       continue;
     }
     if (spec.target == null) {
       // Activité SANS Test (Récupérer) : pas de rangée de jet — un pas d'affichage dont l'applier applique l'issue.
-      steps.push(displayStep({ id: `poste-${hero.id}${suffixe}`, kind: 'etapePoste', actorId: hero.id, icon: POSTE_ICON[def.id] ?? 'voyage/boussole', label: dataLabel(def.label), meta: { ...metaDuPoste(posting), ...metaDesVoyageurs(voyageurs) } }));
+      steps.push(displayStep({ id: `poste-${hero.id}${suffixe}`, kind: 'etapePoste', actorId: hero.id, icon: def.icon ?? 'voyage/boussole', label: dataLabel(def.label), meta: { ...metaDuPoste(posting), ...metaDesVoyageurs(voyageurs) } }));
     } else {
       // label = Compétence RÉELLEMENT utilisée, résolue AVEC sa spec (« Métier (Cartographe) ») via
       // `testSkillLabel` ; base/cible déjà influençables. Test ÉTENDU (Établir des cartes, EDOC 8 l.161) : la
@@ -387,7 +394,7 @@ function routesAuDepart(s: Jeu & Partial<CatalogueDeLaPartie>): OuSurLaCarte[] {
 /** Les Activités de voyage des routes `ou` que le groupe peut prendre (`activitesSurLaRoute`), dans l'ordre du catalogue ;
  *  toutes sans route. */
 function activitesEnVue(s: Jeu, ou: readonly OuSurLaCarte[], cat: Catalogue): ActivityDef[] {
-  const routes = ou.flatMap((o) => ('route' in o ? [o.route] : []));
+  const routes = ou.flatMap((o) => ('lieu' in o ? [] : [o.route]));
   const offertes = new Set(routes.flatMap((route) => activitesSurLaRoute(s, route, undefined, cat)));
   return activitiesFor('voyage', cat).filter((a) => !routes.length || offertes.has(a));
 }
@@ -721,43 +728,61 @@ function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, depuis:
   return { applique: [...rations, ...nourris, ...prises, ...etendu, ...acheve], insert };
 }
 
-function soinDuCamp(campeur: Combatant, patient: Combatant, soignes: readonly string[], cat: Catalogue): number {
+/** Les PB que rend au `patient` le camp `camp` de `campeur` : du premier DR sa Guérison et 1, d'un DR de plus 1 ; au choix,
+ *  tout le jet de Guérison (`healWoundsDelta`), à qui peut le recevoir. EDOC 08 l.180 ; LDB 09 l.260 ; Lustria 83 l.88 */
+function soinDuCamp(camp: DrARepartir, campeur: Combatant, patient: Combatant, soignes: readonly string[], cat: Catalogue): number {
+  if (camp.campAuChoix) {
+    return camp.campAuChoix.guerison && raisonDeModeDeSoin(patient, 'blessures', cat) === null
+      ? cappedHealAmount(patient, healWoundsDelta(bonusDe(campeur, 'intelligence', undefined, cat), camp.sl, true, HEAL_SKILL), cat) : 0;
+  }
   return cappedHealAmount(patient, 1 + (soignes.includes(patient.id) ? 0 : bonusDe(campeur, 'intelligence', undefined, cat)), cat);
 }
 
-/** EDOC 08 l.180 · LDB 09 l.260 · #4158 */
+/** Les soins qu'un Test de Guérison réussi offre au `patient` à un camp au choix : l'acte de chaque État qui se retire ainsi,
+ *  dans l'ordre du catalogue. LDB 09 l.261 ; Lustria 83 l.88 */
+const etatsSoignesAuCamp = (camp: DrARepartir, patient: Combatant, cat: Catalogue): HealMode[] =>
+  (camp.campAuChoix?.guerison ? actesDeSoin(cat).filter((acte) => !estActeDuCorps(acte) && raisonDeModeDeSoin(patient, acte, cat) === null) : []);
+
+/** La dépense du `index`-ième camp de `camps`, `restant` retraits ou DR encore à dépenser ; au choix, un camp qui a retiré un
+ *  Exténué ne fait qu'en retirer. EDOC 08 l.180 ; LDB 09 l.260 ; Lustria 83 l.88 ; MyEdO/game#4158 */
 function choixDuCamp(
   s: Jeu & { catalogue: Catalogue },
   voyageurs: VoyageursDuTrajet,
-  camps: readonly Pick<TravelActivityResult, 'actorId' | 'sl'>[],
+  camps: readonly DrARepartir[],
   index = 0,
   restant?: number,
   soignes: string[] = [],
 ): BuiltCascadeStep | undefined {
   const resultat = camps[index];
   if (!resultat) return undefined;
-  const { actorId, sl } = resultat;
+  const { actorId, sl, campAuChoix } = resultat;
   const campeur = garanti(porteurParId(s, actorId), actorId, 'campeur');
-  const dr = restant ?? sl;
+  const dr = restant ?? sl + (campAuChoix ? 1 : 0);
   const options = [];
-  // Le campeur qu'aucun humain ne tient prend le défaut qui ne gaspille pas le DR : un Exténué à retirer, sinon le patient
+  // Le campeur qu'aucun humain ne tient prend le défaut qui ne gaspille pas le DR : un État à soigner, puis un Exténué à retirer, sinon le patient
   // qui reçoit le plus de Blessures (`tenuParUnHumain`). MyEdO/game#7138 ; MyEdO/game#4158
   let extenue: string | undefined;
   let soin = { key: 'renoncer', pb: 0 };
+  let vital: string | undefined;
   for (const patient of voyageursEnRoute(s, voyageurs)) {
     if (pionsRetirables(patient, 'extenue', false, s.catalogue) > 0) {
       options.push({ key: `extenue:${patient.id}`, label: t('tp.campRemoveFatigue', { name: nomDe(patient) }) });
       extenue ??= `extenue:${patient.id}`;
     }
-    const pb = soinDuCamp(campeur, patient, soignes, s.catalogue);
+    const pb = campAuChoix && restant !== undefined ? 0 : soinDuCamp(resultat, campeur, patient, soignes, s.catalogue);
     if (pb > 0) options.push({ key: `guerison:${patient.id}`, label: t('tp.campHeal', { name: nomDe(patient), n: pb }) });
     if (pb > soin.pb) soin = { key: `guerison:${patient.id}`, pb };
+    for (const etat of campAuChoix && restant !== undefined ? [] : etatsSoignesAuCamp(resultat, patient, s.catalogue)) {
+      options.push({ key: `${etat}:${patient.id}`, label: t('tp.campSoinDEtat', { acte: libelleDeLActe(etat, s.catalogue), name: nomDe(patient) }) });
+      vital ??= `${etat}:${patient.id}`;
+    }
   }
+  if (campAuChoix && restant !== undefined && !options.length) return choixDuCamp(s, voyageurs, camps, index + 1);
   options.push({ key: 'renoncer', label: t('tp.campPass') });
   return choiceStep({
     id: `camp-${actorId}-${index}-${dr}${suffixeDEtape(trajetDEtape(s, voyageurs)?.stage?.index)}`, kind: 'etapePosteCamp', actorId, icon: 'repos/campement',
     label: t('tp.campChoice', { name: nomDe(campeur), n: dr }),
-    options, ...(tenuParUnHumain(s, actorId) ? {} : { defaultChoice: extenue ?? soin.key }), meta: { indexCamp: index, drDuCamp: dr, soignesAuCamp: soignes, ...metaDesVoyageurs(voyageurs) },
+    options, ...(tenuParUnHumain(s, actorId) ? {} : { defaultChoice: vital ?? extenue ?? soin.key }), meta: { indexCamp: index, drDuCamp: dr, soignesAuCamp: soignes, ...metaDesVoyageurs(voyageurs) },
   });
 }
 
@@ -816,7 +841,7 @@ export const TABLES = {
       set(touchActors(get()));
       return {};
     },
-    /** EDOC 08 l.161, l.182-233 ; EDOC 09 l.5 ; Lustria 83 l.56, l.60, l.108 */
+    /** EDOC 08 l.161, l.182-233 ; EDOC 09 l.5 ; Lustria 83 l.56, l.60, l.80, l.108 */
     etapeBilan: (get, set, step) => {
       const voyageurs = voyageursDuMeta(step.meta);
       const solde = solderLeBilan(get, set, voyageurs, 0);
@@ -830,8 +855,10 @@ export const TABLES = {
         pousseSi(solde.insert, coutureStep({ id: `etape-suite-du-temps${suffixeDEtape(plan.stage.index)}`, kind: 'etapeSuiteDuTemps', icon: 'voyage/vague',
           label: stepDetail(t('step.stageWeather'), dataLabel(weatherCondition(plan.stage.weather, catalogue).label)), meta: metaDesVoyageurs(voyageurs) }));
       }
-      const tables = tablesDEtape(ids, lieuDeLaRoute(route), stageEncounterCategory(plan.stage?.results ?? []), catalogue);
-      pousseSi(solde.insert, etapeDeRencontre(get, voyageurs, tables, `etape-rencontre${suffixeDEtape(plan.stage?.index)}`));
+      const results = plan.stage?.results ?? [];
+      const tables = tablesDEtape(ids, lieuDeLaRoute(route), stageEncounterCategory(results), catalogue);
+      const inverse = aggregateActivityOutcomes(results).gates.includes('rencontreInversee');
+      pousseSi(solde.insert, etapeDeRencontre(get, voyageurs, tables, `etape-rencontre${suffixeDEtape(plan.stage?.index)}`, inverse));
       return solde;
     },
     /** EDOC 08 l.195 ; EDOC 09 l.5 */
@@ -851,6 +878,7 @@ export const TABLES = {
       const voyageurs = voyageursDuMeta(step.meta);
       const camps = aggregateActivityOutcomes(trajetDEtape(get(), voyageurs)?.stage?.results ?? []).aRepartir.campCare ?? [];
       const index = Number(step.meta?.indexCamp);
+      const camp = garanti(camps[index], step.id, 'camp de l’Étape');
       const dr = Number(step.meta?.drDuCamp);
       const soignes = step.meta?.soignesAuCamp as string[];
       const insert: BuiltCascadeStep[] = [];
@@ -868,15 +896,22 @@ export const TABLES = {
         const stage = trajetDEtape(get(), voyageurs)?.stage;
         // EDOC 08 l.176
         if (stage && !stage.relevesDuCamp.includes(patientId)) ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, stage: { ...stage, relevesDuCamp: [...stage.relevesDuCamp, patientId] } }));
+      } else if (camp.campAuChoix) {
+        // Lustria 83 l.88
+        const { catalogue, gameTime } = get();
+        const [bi, soin] = [bonusDe(campeur, 'intelligence', undefined, catalogue), { test: HEAL_SKILL, bandages: false, roll: null } as const];
+        lignes.push(...(usage === 'guerison'
+          ? resolveWoundsHeal(patient, bi, camp.sl, true, battleRng(), dayIndex(gameTime), soin, catalogue).log
+          : resolveSoinDEtat(patient, garanti(actesDeSoin(catalogue).find((acte) => acte === usage), usage, 'soin du camp'), camp.sl, true, soin, catalogue, bi)));
       } else {
         // EDOC 08 l.180, CRB 038 l.31. Seuls les PB effectivement rendus soignent la plaie du jour.
         const { catalogue } = get();
-        const gain = applyHealWounds(patient, soinDuCamp(campeur, patient, soignes, catalogue), lignes, {}, catalogue);
+        const gain = applyHealWounds(patient, soinDuCamp(camp, campeur, patient, soignes, catalogue), lignes, {}, catalogue);
         if (gain > 0 && plaiesOuvertesActives(catalogue)) lignes.push(...panserLaPlaie(patient));
       }
       set(touchActors(get()));
       const patientsSoignes = usage === 'guerison' && !soignes.includes(patientId) ? [...soignes, patientId] : soignes;
-      const prochainChoix = dr > 1
+      const prochainChoix = dr > 1 && !(camp.campAuChoix && usage !== 'extenue')
         ? choixDuCamp(get(), voyageurs, camps, index, dr - 1, patientsSoignes)
         : choixDuCamp(get(), voyageurs, camps, index + 1);
       pousseSi(insert, prochainChoix);

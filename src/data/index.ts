@@ -448,6 +448,8 @@ const STAKE_ENTRY_POOLS = {
   effectTableRows: (id) => rangeesNommees().some((r) => r.rangee.id === id),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
+  // Le temps d'Étape qui porte le Test de sa suite (`consequence`) : le foyer de son enjeu. Lustria 83 l.56
+  weatherConditions: (id) => weatherConditions.some((c) => c.id === id),
   // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
   reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;

@@ -361,7 +361,9 @@ function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean 
 }
 
 describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur le groupe', () => {
-  const noeuds = noeudsDeTest();
+  // Le Test que chaque cavalier passe pour sa bête se joue au marcheur de scène, son Étape ouverte : hors de la classe
+  // (`voyage-par-etapes.hors-store.test.ts`).
+  const noeuds = noeudsDeTest().filter((n) => n.node.test.gate?.kind !== 'beteAuTrait');
   const fichiersPorteurs = [...new Set(noeuds.map((n) => n.fichier))];
 
   const leves: string[] = [];

@@ -409,7 +409,20 @@
     {
       "id": "pluie",
       "label": "Pluie",
-      "desc": "La pluie réduit la visibilité à 25 mètres ou moins. De plus, les armes à distance subissent une pénalité de -10 à cause du vent et de la pluie.",
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "08",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "pluie",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "10ecda8d2db4de44"
+          }
+        ]
+      },
       "visibiliteM": 25,
       "attaque": {
         "id": "tir-sous-la-pluie"
@@ -426,7 +439,20 @@
     {
       "id": "pluie-diluvienne",
       "label": "Pluie diluvienne",
-      "desc": "De terribles orages réduisent la visibilité à un niveau proche de zéro, rendant tout son inférieur à un cri impossible à entendre et imposant une pénalité de -10 à tous les Tests physiques. Tout et tous ceux qui ne sont pas à l'abri sont trempés en quelques minutes. L'eau ruisselle sur la route, creusant de profonds sillons, de sorte que la route n'est plus qu'un marécage. Les armes à distance subissent une pénalité de -20 à cause du mauvais temps, et la poudre à canon exposée est immédiatement inutilisable. Les animaux ayant le Trait Nerveux peuvent également être effrayés par des éclairs soudains pendant les orages.",
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "08",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "pluie-diluvienne",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "cebb56c5b8446a44"
+          }
+        ]
+      },
       "visibiliteM": 0,
       "physicalTestMod": -10,
       "powderUseless": true,
@@ -446,7 +472,20 @@
     {
       "id": "neige",
       "label": "Neige",
-      "desc": "La neige réduit la visibilité à 45 mètres, et rend impossible tout mouvement plus rapide que la marche. Les Personnages qui se déplacent dans la neige doivent faire un Test de **Résistance Accessible (+20)** ou subir un État *Exténué*.",
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "08",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "neige",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "b6b27165890bd0b2"
+          }
+        ]
+      },
       "visibiliteM": 45,
       "movementWalkOnly": true,
       "resistanceTest": {
@@ -466,7 +505,20 @@
     {
       "id": "blizzard",
       "label": "Blizzard",
-      "desc": "La visibilité est proche de zéro. Les mouvements plus rapides que la marche sont impossibles. Les armes à distance sont inutiles dans ces conditions. Les Personnages voyageant dans un blizzard doivent faire un Test de **Résistance Intermédiaire (+0)** gagner un État *Exténué.*",
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "08",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "blizzard",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "c67a1172c7a1ffbf"
+          }
+        ]
+      },
       "visibiliteM": 0,
       "movementWalkOnly": true,
       "rangedUseless": true,
@@ -490,7 +542,20 @@
     {
       "id": "moiteur-etouffante",
       "label": "Moiteur étouffante",
-      "desc": "The temperature is so high that Characters might abandon heavy gear to prevent heat stroke. All Characters immediately take a **Difficulty (−10) Endurance** Test to avoid heat Exposure. If the weather persists across the expedition, Characters may accumulate multiple failures, with the effects listed on **WFRP** page 181.",
+      "descRef": {
+        "book": "lustria",
+        "ch": "83",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "stifling-humidity",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "46b9f64f011665f6"
+          }
+        ]
+      },
       "temperature": {
         "id": "moiteur"
       },
@@ -503,7 +568,20 @@
     {
       "id": "temps-clement",
       "label": "Temps clément",
-      "desc": "The weather is as tolerable as can be reasonably expected, and applies no further effects.",
+      "descRef": {
+        "book": "lustria",
+        "ch": "83",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "all-is-well",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "0853d354ab739d93"
+          }
+        ]
+      },
       "source": {
         "book": "lustria",
         "page": 203,
@@ -513,7 +591,20 @@
     {
       "id": "vapeurs-persistantes",
       "label": "Vapeurs persistantes",
-      "desc": "A thin coating of mist persists in the early hours of the day. When forced to take action at these times, visibility is decreased to 25 yards, and shooting attacks take a −20 penalty. Jungle Encounters (page 205) and other hazards may well be timed to occur whilst the fog is still lingering.",
+      "descRef": {
+        "book": "lustria",
+        "ch": "83",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lingering-vapours",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "ce71e0c2e52758f5"
+          }
+        ]
+      },
       "visibiliteM": 25,
       "attaque": {
         "id": "tirer-dans-les-vapeurs"
@@ -532,7 +623,20 @@
     {
       "id": "averses",
       "label": "Averses",
-      "desc": "Persistent precipitation reduces visibility to 25 yards, imposes a −10 on all attack Tests, and leaves everyone in a bad mood. The damp conditions facilitate the transmission of disease, imposing a penalty of −1 SL on any Endurance Tests to avoid contraction.",
+      "descRef": {
+        "book": "lustria",
+        "ch": "83",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "rain-showers",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "c372cd00e5628905"
+          }
+        ]
+      },
       "visibiliteM": 25,
       "attaque": {
         "id": "attaquer-sous-les-averses"
@@ -549,7 +653,20 @@
     {
       "id": "pluie-torrentielle",
       "label": "Pluie torrentielle",
-      "desc": "Black clouds barely glimpsed through treetops deposit a constant hail of rain. Visibility is reduced to near zero, sounds below a shout are impossible to hear, and all physical Tests suffer a −10 penalty. Ranged attacks suffer a −20 penalty, and exposed gunpowder is immediately ruined. Anything not under cover is soaked through within minutes, imposing a −10 penalty on Tests to avoid disease contraction. Characters should make **Average (+20) Charm Animal** or **Ride** Tests to prevent animals with the *Skittish* Trait from bolting at crashes of thunder.",
+      "descRef": {
+        "book": "lustria",
+        "ch": "83",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "torrential-downpour",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "15b80e2dfa43b036"
+          }
+        ]
+      },
       "visibiliteM": 0,
       "physicalTestMod": -10,
       "powderUseless": true,
@@ -584,7 +701,9 @@
           "stake": {
             "key": {
               "dataset": "voyage",
-              "kind": "etape-monture-nerveuse"
+              "kind": "etape-monture-nerveuse",
+              "entryId": "pluie-torrentielle",
+              "entryCategory": "weatherConditions"
             }
           }
         },
@@ -656,7 +775,20 @@
     {
       "id": "tempete-tropicale",
       "label": "Tempête tropicale",
-      "desc": "The lethal winds of an approaching typhoon temporarily grounds the party. Increase the number of Stages in the expedition by +1; there can be no travelling through this storm, only attempts to find cover. In addition to the effects of Torrential Downpour, the Characters forgo the opportunity to undertake any Endeavours this Stage, except to *Find Shelter*. If no Character successfully Finds Shelter, all Characters are hit on the body for 12 Damage.",
+      "descRef": {
+        "book": "lustria",
+        "ch": "83",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "tropical-storm",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "98b23712a438f2f5"
+          }
+        ]
+      },
       "visibiliteM": 0,
       "physicalTestMod": -10,
       "powderUseless": true,
@@ -736,7 +868,9 @@
               "stake": {
                 "key": {
                   "dataset": "voyage",
-                  "kind": "etape-monture-nerveuse"
+                  "kind": "etape-monture-nerveuse",
+                  "entryId": "tempete-tropicale",
+                  "entryCategory": "weatherConditions"
                 }
               }
             },

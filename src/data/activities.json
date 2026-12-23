@@ -106,6 +106,920 @@
     "stakeForm": "descripteur"
   },
   {
+    "id": "fourrager-en-jungle",
+    "type": "activities",
+    "label": "Chercher à manger dans la jungle",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "forage-for-food",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ca5ff27ca57c7e05"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 203,
+      "note": "Lustria 83 l.76"
+    },
+    "icon": "action/consommer",
+    "contexts": [
+      "voyage"
+    ],
+    "profils": [
+      "lustrie"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "outcomes": [
+      {
+        "on": "echec",
+        "palier": "minime",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ]
+      },
+      {
+        "on": "echec",
+        "palier": "normal",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ]
+      },
+      {
+        "on": "echec",
+        "palier": "impressionnant",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empoisonne"
+            },
+            "value": 1
+          }
+        ]
+      },
+      {
+        "on": "echec",
+        "palier": "stupefiant",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empoisonne"
+            },
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "resolver": "forage",
+    "fourrage": "recherche",
+    "rule": {
+      "id": "trouver-de-la-nourriture",
+      "type": "regle"
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "de quoi nourrir 1 personne, +1 par DR — autant de rations, chacune à qui en porte le moins."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien de trouvé, et un État Exténué."
+      },
+      {
+        "genre": "palier",
+        "titre": "Échec Impressionnant ou Stupéfiant",
+        "effet": "un État Empoisonné, au lieu d’Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé, et un État Exténué."
+          },
+          {
+            "genre": "palier",
+            "titre": "Échec Impressionnant ou Stupéfiant",
+            "effet": "un État Empoisonné, au lieu d’Exténué."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chasser-en-jungle",
+    "type": "activities",
+    "label": "Chasser et pêcher dans la jungle",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "forage-for-food",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ca5ff27ca57c7e05"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 203,
+      "note": "Lustria 83 l.76"
+    },
+    "icon": "action/tirer",
+    "contexts": [
+      "voyage"
+    ],
+    "profils": [
+      "lustrie"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "outcomes": [
+      {
+        "on": "echec",
+        "palier": "minime",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ]
+      },
+      {
+        "on": "echec",
+        "palier": "normal",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ]
+      },
+      {
+        "on": "echec",
+        "palier": "impressionnant",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empoisonne"
+            },
+            "value": 1
+          }
+        ]
+      },
+      {
+        "on": "echec",
+        "palier": "stupefiant",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empoisonne"
+            },
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "resolver": "forage",
+    "fourrage": "chasse",
+    "rule": {
+      "id": "trouver-de-la-nourriture",
+      "type": "regle"
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "de quoi nourrir 2 personnes, +2 par DR — autant de rations, chacune à qui en porte le moins."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien de trouvé, et un État Exténué."
+      },
+      {
+        "genre": "palier",
+        "titre": "Échec Impressionnant ou Stupéfiant",
+        "effet": "un État Empoisonné, au lieu d’Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-court"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-long"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-elfique"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-d-empathie-sanglante"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "lance"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "lance-de-fortune"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "grande-lance"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "canne-a-peche"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "filet-de-peche"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "hamecon"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut un arc, une lance, une canne à pêche, un filet de pêche ou des hameçons pour chasser ou pêcher.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 131
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé, et un État Exténué."
+          },
+          {
+            "genre": "palier",
+            "titre": "Échec Impressionnant ou Stupéfiant",
+            "effet": "un État Empoisonné, au lieu d’Exténué."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pieger-en-jungle",
+    "type": "activities",
+    "label": "Piéger dans la jungle",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "forage-for-food",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ca5ff27ca57c7e05"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 203,
+      "note": "Lustria 83 l.76"
+    },
+    "icon": "scenario/piege",
+    "contexts": [
+      "voyage"
+    ],
+    "profils": [
+      "lustrie"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "outcomes": [
+      {
+        "on": "echec",
+        "palier": "minime",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ]
+      },
+      {
+        "on": "echec",
+        "palier": "normal",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ]
+      },
+      {
+        "on": "echec",
+        "palier": "impressionnant",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empoisonne"
+            },
+            "value": 1
+          }
+        ]
+      },
+      {
+        "on": "echec",
+        "palier": "stupefiant",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empoisonne"
+            },
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "resolver": "forage",
+    "fourrage": "piegeage",
+    "rule": {
+      "id": "trouver-de-la-nourriture",
+      "type": "regle"
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "de quoi nourrir 2 personnes, +2 par DR — autant de rations, chacune à qui en porte le moins."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien de trouvé, et un État Exténué."
+      },
+      {
+        "genre": "palier",
+        "titre": "Échec Impressionnant ou Stupéfiant",
+        "effet": "un État Empoisonné, au lieu d’Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "hasItem",
+      "objet": {
+        "id": "piege-a-animaux"
+      }
+    },
+    "refus": {
+      "texte": "Il faut un piège à animal pour piéger le gibier.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 131
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé, et un État Exténué."
+          },
+          {
+            "genre": "palier",
+            "titre": "Échec Impressionnant ou Stupéfiant",
+            "effet": "un État Empoisonné, au lieu d’Exténué."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "monter-la-garde",
+    "type": "activities",
+    "label": "Monter la garde",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "keep-watch",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0634ab51fe92f316"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 204,
+      "note": "Lustria 83 l.80"
+    },
+    "icon": "interface/oeil",
+    "contexts": [
+      "voyage"
+    ],
+    "profils": [
+      "lustrie"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "failExtenue": true,
+    "outcomes": [
+      {
+        "on": "echec",
+        "palier": "impressionnant",
+        "stageOutcome": "rencontreInversee"
+      },
+      {
+        "on": "echec",
+        "palier": "stupefiant",
+        "stageOutcome": "rencontreInversee"
+      }
+    ],
+    "stageOutcome": "noSurprise",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le groupe ne peut pas être surpris pendant cette Étape."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      },
+      {
+        "genre": "palier",
+        "titre": "Échec Impressionnant ou Stupéfiant",
+        "effet": "de plus, les dizaines et les unités du dé de la Rencontre s’échangent."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Lustria 83 l.80 laisse au MJ de renverser ou non le dé de la Rencontre : le dé est renversé d’office, une fois pour l’Étape, quel que soit le nombre de guets ratés. Valeur maison révisable."
+  },
+  {
+    "id": "cartographier-la-route",
+    "type": "activities",
+    "label": "Cartographier la route",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "map-the-route",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1e16b63e02cce17f"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 204,
+      "note": "Lustria 83 l.84"
+    },
+    "icon": "expedition/cartographie",
+    "contexts": [
+      "voyage"
+    ],
+    "profils": [
+      "lustrie"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "cartographe"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "art",
+          "spec": "dessin"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "extended": {
+      "drPerStage": 2,
+      "acheve": [
+        {
+          "op": "giveTrapping",
+          "objet": {
+            "id": "carte"
+          },
+          "price": {
+            "gold": 1,
+            "silver": 0,
+            "brass": 0
+          }
+        }
+      ]
+    },
+    "failExtenue": true,
+    "stageOutcome": "mapMade",
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test étendu",
+        "effet": "2 DR par Étape de l’expédition à cumuler, un lancer par Activité, les DR de tous les cartographes s’additionnant."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Achevée",
+        "effet": "une carte de la route : +20 au Test d’Orientation ou de Savoir du retour, et 1 couronne d’or à la vente."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "necessaire-d-ecriture"
+          }
+        },
+        {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "parchemin"
+              }
+            },
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "plume-d-oie"
+              }
+            },
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "encre"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut de quoi écrire pour cartographier la route : un nécessaire d’écriture, ou parchemin, plume et encre.",
+      "adapteDe": {
+        "book": "lustria",
+        "page": 204
+      }
+    }
+  },
+  {
+    "id": "camper-en-jungle",
+    "type": "activities",
+    "label": "Monter le camp dans la jungle",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "make-camp",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2b6c5a416e41ebc0"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 204,
+      "note": "Lustria 83 l.88"
+    },
+    "icon": "repos/campement",
+    "contexts": [
+      "voyage"
+    ],
+    "profils": [
+      "lustrie"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "failExtenue": true,
+    "stageOutcome": "campCare",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "retirer un État Exténué, que le repos n’ôte pas dans la jungle, et un de plus par DR."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "soigner-au-camp-en-jungle",
+    "type": "activities",
+    "label": "Soigner au camp dans la jungle",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "make-camp",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2b6c5a416e41ebc0"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 204,
+      "note": "Lustria 83 l.88"
+    },
+    "icon": "journal/soin",
+    "contexts": [
+      "voyage"
+    ],
+    "profils": [
+      "lustrie"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "guerison"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "failExtenue": true,
+    "stageOutcome": "campCare",
+    "campAuChoix": true,
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "retirer un État Exténué, que le repos n’ôte pas dans la jungle, et un de plus par DR ; ou soigner les Blessures ou un État d’un compagnon."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Lustria 83 l.88 renvoie aux effets d’un Test de Guérison (LDB 09 l.258-261) : le camp rend des Blessures ou retire un État qui se soigne ; le diagnostic et le traitement d’une maladie, soins de plusieurs jours, restent à l’acte de soin ordinaire. Valeur maison révisable."
+  },
+  {
+    "id": "s-exercer-en-jungle",
+    "type": "activities",
+    "label": "S’exercer dans la jungle",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "practise-a-skill",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "105538867d49df13"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 204,
+      "note": "Lustria 83 l.92"
+    },
+    "icon": "expedition/entrainement",
+    "contexts": [
+      "voyage"
+    ],
+    "profils": [
+      "lustrie"
+    ],
+    "freeSkill": [
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "metier",
+        "spec": "herboriste"
+      },
+      {
+        "id": "piegeage"
+      },
+      {
+        "id": "pistage"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale"
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "natation"
+      },
+      {
+        "id": "ramer"
+      },
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "guerison"
+      },
+      {
+        "id": "emprise-sur-les-animaux"
+      }
+    ],
+    "difficulty": "complexe",
+    "failExtenue": true,
+    "stageOutcome": "reverseToken",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un Test de la Compétence exercée pourra être inversé pendant l’expédition ou le reste de l’aventure."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Lustria 83 l.92 cite la Survie en extérieur, le Métier (Herboriste) et le Piégeage, puis « etc. » : les autres Compétences sont celles que l’expédition met à l’épreuve, par ses Étapes, son temps et ses Rencontres. Liste maison révisable."
+  },
+  {
     "id": "chasser-et-pecher",
     "type": "activities",
     "label": "Chasser et pêcher",
@@ -131,6 +1045,9 @@
     "icon": "action/tirer",
     "contexts": [
       "voyage"
+    ],
+    "profils": [
+      "edoc"
     ],
     "tests": [
       {
@@ -355,6 +1272,9 @@
     "contexts": [
       "voyage"
     ],
+    "profils": [
+      "edoc"
+    ],
     "tests": [
       {
         "skill": {
@@ -446,6 +1366,9 @@
     "icon": "action/consommer",
     "contexts": [
       "voyage"
+    ],
+    "profils": [
+      "edoc"
     ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -569,6 +1492,9 @@
     "contexts": [
       "voyage"
     ],
+    "profils": [
+      "edoc"
+    ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 34
@@ -602,9 +1528,12 @@
     "id": "etablir-cartes",
     "type": "activities",
     "label": "Établir des cartes",
-    "icon": "navigation/campagne",
+    "icon": "expedition/cartographie",
     "contexts": [
       "voyage"
+    ],
+    "profils": [
+      "edoc"
     ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -661,6 +1590,9 @@
     "icon": "scenario/entrainement",
     "contexts": [
       "voyage"
+    ],
+    "profils": [
+      "edoc"
     ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -835,7 +1767,7 @@
     "id": "recuperer",
     "type": "activities",
     "label": "Récupérer",
-    "icon": "navigation/repos",
+    "icon": "repos/lit",
     "contexts": [
       "voyage"
     ],
@@ -856,6 +1788,9 @@
     "icon": "journal/soin",
     "contexts": [
       "voyage"
+    ],
+    "profils": [
+      "edoc"
     ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",

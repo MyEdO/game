@@ -39,7 +39,7 @@ import { catalogueDuBanc } from './banc.testkit';
 import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
 import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES, breathTypes, findManeuverById } from '../data';
 import { souffleDuType } from '../engine/creatureAttacks';
-import { ACTIVITIES, profilsDeVoyage, rangeesNommees } from '../data';
+import { ACTIVITIES, profilsDeVoyage, rangeesNommees, weatherConditions } from '../data';
 import { consequenceDeLaRangee, flowDeLActivite } from './verdictsDInterlude';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { scanFlowTestEngineRoll, siteLabel } from '../../scripts/guards/lib/flowTestEngineRoll.mjs';
@@ -89,6 +89,9 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // `orientation` d'un profil de voyage (EDOC 08 l.27) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
   // `etapeOrientation` (`travelPostes.ts`) le passe tel quel à `runFlow`.
   'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => noeudsTestDe(p.orientation).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
+  // `consequence` d'un temps d'Étape (Lustria 83 l.56) : même raison — le foyer est le TEMPS, que l'enjeu authoré nomme ;
+  // `etapeSuiteDuTemps` (`travelPostes.ts`) le passe tel quel à `runFlow`.
+  'weather.json': () => weatherConditions.flatMap((c) => noeudsTestDe(c.consequence).map((n) => ({ entryId: c.id, stake: n.test.stake }))),
   // `flow` d'une entrée d'offre d'Activité (#5477) : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
   // passe tel quel à `conclureLaPrise`.

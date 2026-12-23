@@ -264,8 +264,8 @@
     "id": "4e/lustrie#expedition-dans-la-jungle-activites-de-voyage-endeavours",
     "type": "raw.manifest",
     "label": "Expédition dans la jungle : Activités de voyage (Endeavours)",
-    "ticket": "#6498",
-    "bloque": "Non jouées à leurs valeurs de jungle : Lustria 83 l.76-92, la route de jungle offrant les Activités d’EDOC 08 correspondantes ; Repair a Boat (Lustria 83 l.96) attend le voyage fluvial (#6516)."
+    "ticket": "#6516",
+    "bloque": "Non joués : Repair a Boat (Lustria 83 l.96), qui attend le voyage fluvial (#6516), et les Activités d’entre deux aventures que le MJ peut admettre en route (l.100)."
   },
   {
     "id": "4e/lustrie#expedition-dans-la-jungle-rencontres",

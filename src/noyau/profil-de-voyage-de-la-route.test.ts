@@ -3,7 +3,7 @@
  * qui en déclare un ; sans déclaration, le profil `parDefaut`. EDOC 08 l.25 ; Lustria 83 l.15
  */
 import { describe, expect, it } from 'vitest';
-import { emptyWorldMap, profilDeVoyageDeLaRoute, type WorldMap } from './worldMap';
+import { emptyWorldMap, fatigueTenaceDe, profilDeVoyageDeLaRoute, type WorldMap } from './worldMap';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { EMPIRE, JUNGLE, LIVRE_DES_PROFILS } from '../engine/profilsDeVoyageDeTest.testkit';
@@ -27,5 +27,17 @@ describe('le profil de voyage d’une route (MyEdO/game#6498)', () => {
   it('une route d’une région sans profil lit celui de sa parente ; une route sans région lit le profil par défaut', () => {
     const cat = catalogueDeTest(LIVRE_DES_PROFILS);
     expect([profilDeVoyageDeLaRoute(CARTE, 'dans-le-fief', cat).id, profilDeVoyageDeLaRoute(CARTE, 'hors-region', cat).id]).toEqual([JUNGLE, EMPIRE]);
+  });
+
+  it('sous un profil à fatigue tenace, le repos laisse l’Exténué en route et à un site, pas à une colonie ; Lustria 83 l.66', () => {
+    const [COLONIE, SITE] = ['colonie', 'site'].map((id) => lieuDeTest(id));
+    const lieu = (id: string, site?: object) => ({ id, label: id, pos: { x: 0, y: 0 }, scene: { id: `scene-${id}` }, region: { id: FIEF }, ...(site ? { site } : {}) });
+    const worldMap = { ...CARTE, places: [lieu(COLONIE), lieu(SITE, {})] } as WorldMap;
+    const tenaceA = (ou: { lieu: string } | { route: string }, tenace = true): boolean => fatigueTenaceDe({
+      worldMap, compagnies: [{ id: 'c', reserve: [], position: 'lieu' in ou ? ou : null }] as never, compagnieDuGroupe: 'c' as never, tourDeCampagne: null,
+      travelPlan: ('route' in ou ? { routeId: ou.route } : null) as never,
+    }, catalogueDeTest({ 'profils-de-voyage.json': LIVRE_DES_PROFILS['profils-de-voyage.json'].map((p) => (p.id === JUNGLE && tenace ? { ...p, fatigueTenace: true as const } : p)) }));
+    expect({ route: tenaceA({ route: 'dans-le-fief' }), site: tenaceA({ lieu: SITE }), colonie: tenaceA({ lieu: COLONIE }), ailleurs: tenaceA({ route: 'hors-region' }), sansLaRegle: tenaceA({ route: 'dans-le-fief' }, false) })
+      .toEqual({ route: true, site: true, colonie: false, ailleurs: false, sansLaRegle: false });
   });
 });

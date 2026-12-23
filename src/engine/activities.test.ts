@@ -26,6 +26,8 @@ import {
   statusIncome,
   activitiesFor,
   aggregateActivityOutcomes,
+  applyTravelActivityResult,
+  type TravelActivitySpec,
   type TravelActivityResult,
   defaultTravelRole,
   posteEpingle,
@@ -272,12 +274,22 @@ describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
       mkRes({ actorId: 'f', success: true, sl: 2, stageOutcome: 'campCare' }),
       mkRes({ actorId: 'j', success: true, sl: 0, stageOutcome: 'campCare' }),
       mkRes({ actorId: 'k', success: false, sl: -1, stageOutcome: 'campCare' }),
+      mkRes({ actorId: 'm', success: true, sl: 0, stageOutcome: 'campCare', campAuChoix: { guerison: false } }),
       mkRes({ actorId: 'g', roll: 90, success: false, sl: -1, stageOutcome: 'mapMade' }),
       mkRes({ actorId: 'i', roll: 10, success: true, sl: 2, stageOutcome: 'mapMade' }),
     ]);
     expect(agg.gates).toEqual(['suppressExposure']); // une seule porte, malgré l'échec de b
-    expect(agg.aRepartir).toEqual({ campCare: [{ actorId: 'e', sl: 3 }, { actorId: 'f', sl: 2 }] });
+    expect(agg.aRepartir).toEqual({ campCare: [{ actorId: 'e', sl: 3 }, { actorId: 'f', sl: 2 }, { actorId: 'm', sl: 0, campAuChoix: { guerison: false } }] });
     expect(agg.etendus).toEqual({ mapMade: [{ actorId: 'g', activityId: 'x', success: false, sl: -1, roll: 90 }, { actorId: 'i', activityId: 'x', success: true, sl: 2, roll: 10 }] }); // Test étendu : chaque jet, dans l'ordre, avec son auteur (LDB 12 l.174)
+  });
+
+  it('l’issue d’Étape d’une bande remplace celle de l’Activité ; un seul échec qui la porte la vaut au groupe ; Lustria 83 l.80', () => {
+    const garde = { ...entreeDe('activities', 'guet', cat)!, outcomes: [{ on: 'echec' as const, palier: 'impressionnant' as const, stageOutcome: 'rencontreInversee' as const }] };
+    const issue = (success: boolean, sl: number) =>
+      applyTravelActivityResult({ activityId: 'guet', actorId: 'h', value: 40, target: 40, skillMod: 0 } as unknown as TravelActivitySpec, garde, { roll: success ? 5 : 95, target: 40, sl, success }, cat);
+    const issues = [issue(true, 4), issue(false, -1), issue(false, -4)];
+    expect(issues.map((r) => r.stageOutcome)).toEqual(['noSurprise', 'noSurprise', 'rencontreInversee']);
+    expect([aggregateActivityOutcomes(issues.slice(0, 2)).gates, aggregateActivityOutcomes(issues).gates]).toEqual([['noSurprise'], ['noSurprise', 'rencontreInversee']]);
   });
 });
 

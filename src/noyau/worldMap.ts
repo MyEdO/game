@@ -553,13 +553,27 @@ export function auNouveauMonde(carte: Pick<WorldMap, 'regions'> | null | undefin
   return lignee(carte, region).some((r) => r.nouveauMonde);
 }
 
-/** Le profil de voyage de la route `route` : celui de sa région la plus interne qui en déclare un, le profil `parDefaut`
+/** Le profil de voyage où se tient `ou` : celui de sa région la plus interne qui en déclare un, le profil `parDefaut`
  *  sans (`profils-de-voyage.json`, qui en garantit exactement un). EDOC 08 l.25 ; MyEdO/game#6498 */
-export function profilDeVoyageDeLaRoute(carte: WorldMap | null | undefined, route: string, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'profilsDeVoyage'> {
-  const id = lignee(carte, regionDe(carte, { route })).find((r) => r.profilDeVoyage !== undefined)?.profilDeVoyage?.id;
+function profilDeVoyageOu(carte: WorldMap | null | undefined, ou: OuSurLaCarte, cat: Catalogue): EntreeDuDataset<'profilsDeVoyage'> {
+  const id = lignee(carte, regionDe(carte, ou)).find((r) => r.profilDeVoyage !== undefined)?.profilDeVoyage?.id;
   return id === undefined
-    ? garanti(collectionDuCatalogue('profilsDeVoyage', cat).find((p) => p.parDefaut), route, 'profil de voyage par défaut')
+    ? garanti(collectionDuCatalogue('profilsDeVoyage', cat).find((p) => p.parDefaut), 'parDefaut', 'profil de voyage par défaut')
     : garanti(entreeDe('profilsDeVoyage', id, cat), id, 'profil de voyage');
+}
+
+/** Le profil de voyage de la route `route` (`profilDeVoyageOu`). */
+export const profilDeVoyageDeLaRoute = (carte: WorldMap | null | undefined, route: string, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'profilsDeVoyage'> =>
+  profilDeVoyageOu(carte, { route }, cat);
+
+/** Le repos laisse-t-il l'Exténué aux membres de la compagnie `compagnie` qui dorment où elle se tient : en route, ou à un
+ *  lieu à explorer (`MapPlace.site`), sous un profil de voyage à fatigue tenace. Lustria 83 l.66 */
+export function fatigueTenaceDe(
+  s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne' | 'worldMap'>, cat: Catalogue, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
+): boolean {
+  const ou = ouSeTient(s, compagnie);
+  if (!ou || ('lieu' in ou && !(s.worldMap && placeById(s.worldMap, ou.lieu)?.site))) return false;
+  return !!profilDeVoyageOu(s.worldMap, ou, cat).fatigueTenace;
 }
 
 /** La route maritime `route` traverse-t-elle une mer plus chaude : l'une de ses régions la déclare. MDG 13 l.166 */

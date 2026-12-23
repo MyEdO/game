@@ -7,6 +7,7 @@
  */
 import type { CodexTarget } from '../engine/ruleRefs';
 import type { CategorieDeRencontre } from '../engine/travelEncounter';
+import { compteursDeRencontreRemis } from '../engine/persistence';
 import { entreeDeDonnee, entreeDeRefus, type RecapTone } from '../engine/journal';
 import { deDeLaTableTiree, facesDuDe, type DeDeTable } from '../engine/tables';
 import { MODELES_DE_PROGRESSION, lieuDeLaRoute, modeleDe } from '../engine/modeleDeProgression';
@@ -53,11 +54,11 @@ export function tablesDEtape(ids: readonly string[], lieu: string, categorie: Ca
   return tablesAuLieu(ids, lieu, cat).filter((table) => table.categorie === undefined || table.categorie === categorie);
 }
 
-/** Le tirage de la table `table` pour les `voyageurs`, étape du monde d'id `id`. */
-function tirageDeLaTable(table: TableDeRencontre, voyageurs: VoyageursDuTrajet, id: string): BuiltCascadeStep | undefined {
+/** Le tirage de la table `table` pour les `voyageurs`, étape du monde d'id `id`, son dé, d'un d100, `inverse` ou non. Lustria 83 l.80 */
+function tirageDeLaTable(table: TableDeRencontre, voyageurs: VoyageursDuTrajet, id: string, inverse: boolean): BuiltCascadeStep | undefined {
   return tableStep({
     id, kind: RENCONTRE, worldOwner: true, icon: 'interface/attention', label: dataLabel(table.label),
-    table: { tableId: table.id },
+    table: { tableId: table.id, ...(inverse && table.die && facesDuDe(deDeLaTableTiree({ die: table.die })) === 100 ? { inverse } : {}) },
     // #2097. Le tirage en attente possède l’enjeu et sa clé, même quand un choix de camp le précède.
     stake: structuredClone(garanti(table.enjeu, table.id, 'enjeu de la table de rencontre')),
     meta: metaDesVoyageurs(voyageurs),
@@ -72,15 +73,16 @@ export function referentDesVoyageurs(s: Jeu, voyageurs: VoyageursDuTrajet): Comb
 }
 
 /** L'étape qui tire une rencontre des `voyageurs` parmi les `tables` : le tirage de la seule, ou le choix de la table à
- *  leur référent (`referentDesVoyageurs`) quand plusieurs valent ; aucune sans table. Lustria 83 l.131 */
-export function etapeDeRencontre(get: Get, voyageurs: VoyageursDuTrajet, tables: readonly TableDeRencontre[], id: string): BuiltCascadeStep | undefined {
-  if (tables.length <= 1) return tables[0] && tirageDeLaTable(tables[0], voyageurs, id);
+ *  leur référent (`referentDesVoyageurs`) quand plusieurs valent ; aucune sans table. `inverse` : le dé du tirage est
+ *  inversé. Lustria 83 l.80, l.131 */
+export function etapeDeRencontre(get: Get, voyageurs: VoyageursDuTrajet, tables: readonly TableDeRencontre[], id: string, inverse = false): BuiltCascadeStep | undefined {
+  if (tables.length <= 1) return tables[0] && tirageDeLaTable(tables[0], voyageurs, id, inverse);
   const referent = garanti(referentDesVoyageurs(get(), voyageurs), id, 'héros référent des voyageurs');
   return choiceStep({
     id: `${id}-choix`, kind: AU_CHOIX, actorId: referent.id, icon: 'interface/attention', label: t('step.rencontreAuChoix'),
     options: tables.map((table) => ({ key: table.id, label: dataLabel(table.label) })),
     defaultChoice: tables[0].id,
-    meta: { tirageDeRencontre: id, ...metaDesVoyageurs(voyageurs) },
+    meta: { tirageDeRencontre: id, ...(inverse ? { deInverse: true } : {}), ...metaDesVoyageurs(voyageurs) },
   });
 }
 
@@ -165,7 +167,7 @@ export const TABLES = {
     [AU_CHOIX]: (get, _set, step) => {
       if (!step.chosen) return;
       const table = garanti(entreeDe('effectTables', step.chosen, get().catalogue), step.chosen, 'table de rencontre choisie');
-      const suite = tirageDeLaTable(table, voyageursDuMeta(step.meta), String(step.meta?.tirageDeRencontre));
+      const suite = tirageDeLaTable(table, voyageursDuMeta(step.meta), String(step.meta?.tirageDeRencontre), step.meta?.deInverse === true);
       return { insert: suite ? [suite] : [] };
     },
     /** EDOC 08 l.182-233 ; LDB 51 l.210-221 ; CRB 076 l.158-198 ; Lustria 83 l.110-147 */
@@ -178,6 +180,8 @@ export const TABLES = {
       noteEvent(get, set, { source: { table: table.id, id: rangee.id }, title: label, jet: { naturel: tiree.roll, effectif: tiree.die }, tone: table.categorie ? TON_DE_LA_CATEGORIE[table.categorie] : 'neutre' });
       const voyageurs = voyageursDuMeta(step.meta);
       const heros = effectifDesVoyageurs(get(), voyageurs).filter((h) => !h.dead);
+      // LDB 09 l.260
+      for (const h of heros) Object.assign(h, compteursDeRencontreRemis(h, get().catalogue));
       const referent = referentDesVoyageurs(get(), voyageurs)?.id;
       if (referent === undefined) return;
       const refus = rangee.consequence ? refusDOuvrirLeFlow(get(), rangee.consequence, referent) : null;

@@ -20,9 +20,13 @@ import { ref, refs } from '../grammaire/ref';
 import { creneauHoraireSchema, mecaniqueDe, REGIMES_DE_SCENE } from '../grammaire/mecanique';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { estRegleAUneRangee } from '../../../engine/ruleRefs';
+import { META_PROSE, proseAdressable, type ContexteProse } from '../grammaire/prose';
 
 export const file = 'weather.json';
 export const famille = 'config';
+
+/** La prose d'un temps est adressée à son passage du livre. */
+const PROSE: ContexteProse = { type: 'weather', exigeProse: false, porteurs: ['descRef'] };
 
 const doc = document(
   'weather',
@@ -61,14 +65,12 @@ const doc = document(
   /** EDOC 8 l.82 */
   physicalTestChars: z.array(charKeySchema),
   conditions: listeCle(
-    nommerChamps(z.strictObject({
+    nommerChamps(proseAdressable(z.strictObject({
       id: z.string(),
       /** Le NOM de la météo à l'écran, et le seul (`weatherCondition(w).label`). `.min(1)` STRUCTUREL,
        *  patron de l'enveloppe (`grammaire/document.ts`) : tant que le nom venait du catalogue i18n, le
        *  non-vide était acquis par construction — la donnée reprend la garantie avec la charge. */
       label: z.string().min(1),
-      /** Description VERBATIM (Markdown) de la source — rendue par `<Prose>` (règle 5). */
-      desc: z.string().optional(),
       /** Visibilité en mètres (0 ≈ nulle) — plafonne la portée du tir en combat. */
       visibiliteM: z.number().optional(),
       /** Armes à distance INUTILES (blizzard). */
@@ -102,10 +104,10 @@ const doc = document(
         .optional(),
       source: sourceRefSchema.optional(),
       maison: maisonSchema.optional(),
-    }), {
+    }), PROSE), {
       id: { label: 'Identifiant' },
       label: { label: 'Libellé' },
-      desc: { label: 'Description' },
+      ...META_PROSE,
       visibiliteM: { label: 'Visibilité (m)' },
       rangedUseless: { label: 'Tir inutilisable' },
       powderUseless: { label: 'Poudre inutilisable' },

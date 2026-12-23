@@ -43,7 +43,7 @@ import { jugerLesTrainsDeVie } from './trainDeVie';
 import { reglerLesGages } from './gages';
 import { payerLeTravail } from './travailDesCompagnies';
 import { WORLD_STEP_OWNER } from './pendings';
-import { estBateauFluvial } from './worldMap';
+import { estBateauFluvial, fatigueTenaceDe } from './worldMap';
 import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
 import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { avancerLesMaladies, infectionsActives, aggravationDeLInfection } from '../engine/disease';
@@ -817,7 +817,7 @@ export function runDailyUpkeep(
       const lieu = borne && prise && !paieLaNote(entree, borne, prise, aube) ? null : borne;
       if (!lieu && !idsAuMonde.has(heros.id)) continue;
       if (lieu && prise) for (const c of contagionsDesCouchages(service!.nuit, prise, heros, rng, d - 1, cat)) contagion(c);
-      lines.push(...lignesDEntretien(nuitDuDormeur(heros, differe(get, set, heros, d, opts.onDeferTest, cat), { jour: d - 1 }, cat), heros.id));
+      lines.push(...lignesDEntretien(nuitDuDormeur(heros, differe(get, set, heros, d, opts.onDeferTest, cat), { jour: d - 1, fatigueTenace: !lieu && fatigueTenaceDe(etat, cat, compagnieParHeros.get(heros.id)) }, cat), heros.id));
       dormeurs.push(heros);
     }
     if (groupeDortAuMonde && d > nuitDuGroupe) {
@@ -825,7 +825,7 @@ export function runDailyUpkeep(
       else {
         for (const h of party) {
           if (h.dead) continue;
-          lines.push(...lignesDEntretien(nuitDuDormeur(h, differe(get, set, h, d, opts.onDeferTest, cat), { jour: d - 1 }, cat), h.id));
+          lines.push(...lignesDEntretien(nuitDuDormeur(h, differe(get, set, h, d, opts.onDeferTest, cat), { jour: d - 1, fatigueTenace: fatigueTenaceDe(etat, cat) }, cat), h.id));
           dormeurs.push(h);
         }
         derniereNuitDuGroupe = d;

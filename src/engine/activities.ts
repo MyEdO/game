@@ -18,6 +18,7 @@ import { maxBy } from './pick';
 import type { RefusNonTentable } from './journal';
 import type { Equipe } from './relations';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { HEAL_SKILL } from './healing';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
 import {
   DIFFICULTY_LADDER,
@@ -90,7 +91,8 @@ export type BattleOutcome = NonNullable<OutcomeBand['battle']>[number];
 
 /** Issue de portée Étape d'une Activité de voyage, interprétée par la boucle de voyage :
  *  `suppressExposure` EDOC 08 l.141, `gatherInfo` l.153, `noSurprise` l.157, `mapMade` l.161,
- *  `reverseToken` l.172, `countsAsRest` l.176, `campCare` l.180, `abri` Lustria 83 l.72. */
+ *  `reverseToken` l.172, `countsAsRest` l.176, `campCare` l.180, `abri` Lustria 83 l.72, `rencontreInversee`
+ *  Lustria 83 l.80. */
 export type StageOutcome = (typeof stageOutcomeSchema.options)[number];
 
 /**
@@ -395,6 +397,9 @@ export interface TravelActivityResult {
   drTarget?: number;
   /** Le gibier que visait le poste (`StagePosting.gibier`). DSLF 121 l.15 */
   gibier?: string;
+  /** Le camp monté est au choix (`ActivityDef.campAuChoix`) : son Test était-il une Guérison, qui peut soigner.
+   *  Lustria 83 l.88 */
+  campAuChoix?: { guerison: boolean };
 }
 
 /** VOIE d'un Test d'Activité : ce que le Test désigne (Compétence ou Caractéristique), sa Difficulté
@@ -523,6 +528,7 @@ export function applyTravelActivityResult(
   const out: TravelActivityResult = {
     activityId: def.id, actorId: spec.actorId, sl: 0, success: true, ops: [], extenue: false,
     stageOutcome: def.stageOutcome, resolver: def.resolver, drTarget: spec.drTarget,
+    ...(def.campAuChoix ? { campAuChoix: { guerison: spec.target != null && spec.test.skill?.id === HEAL_SKILL } } : {}),
   };
   const issue = roll ?? (spec.refus != null ? ECHEC_SANS_JET : null);
   if (!issue) { out.ops = def.onSuccess ?? []; return out; } // Activité sans Test
@@ -533,8 +539,9 @@ export function applyTravelActivityResult(
   }
   out.sl = issue.sl;
   out.success = issue.success;
-  const bandes = matchOutcomes(def, { success: issue.success, sl: issue.sl, roll: estJete(issue) ? issue.roll : null }, cat).flatMap((o) => o.ops ?? []);
-  out.ops = [...(issue.success ? (def.onSuccess ?? []) : []), ...bandes];
+  const bandes = matchOutcomes(def, { success: issue.success, sl: issue.sl, roll: estJete(issue) ? issue.roll : null }, cat);
+  out.ops = [...(issue.success ? (def.onSuccess ?? []) : []), ...bandes.flatMap((o) => o.ops ?? [])];
+  out.stageOutcome = bandes.find((o) => o.stageOutcome)?.stageOutcome ?? def.stageOutcome;
   out.extenue = !issue.success && !!def.failExtenue;
   return out;
 }
@@ -544,8 +551,9 @@ export function applyTravelActivityResult(
 /** Agrégation d'une issue d'Activité quand 0..N héros tiennent le poste (EDOC 8 l.131) :
  *  - `gate` : un SEUL succès suffit à dispenser/protéger tout le groupe (Plein air, Aux aguets, Trouver un abri) ;
  *  - `spend` : DR à répartir sur chaque succès, porteur conservé (Monter un camp) ;
- *  - `extended` : Test ÉTENDU, chaque jet compte, réussi ou non (Établir des cartes, EDOC 8 l.161 ; LDB 12 l.170-185). */
-export type StageOutcomeAgg = 'gate' | 'spend' | 'extended';
+ *  - `extended` : Test ÉTENDU, chaque jet compte, réussi ou non (Établir des cartes, EDOC 8 l.161 ; LDB 12 l.170-185) ;
+ *  - `revers` : un SEUL échec qui la porte la vaut à tout le groupe (guet raté, Lustria 83 l.80). */
+export type StageOutcomeAgg = 'gate' | 'spend' | 'extended' | 'revers';
 
 /** Mode d'agrégation de chaque issue d'Activité ; `null` : l'issue revient à chaque titulaire, à la résolution de son
  *  poste. EDOC 08 l.153, l.172, l.176 */
@@ -555,6 +563,7 @@ export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg | null> = {
   abri: 'gate',
   campCare: 'spend',
   mapMade: 'extended',
+  rencontreInversee: 'revers',
   countsAsRest: null,
   reverseToken: null,
   gatherInfo: null,
@@ -571,12 +580,15 @@ export const viseUnGibier = (def: Pick<ActivityDef, 'fourrage'>): boolean => def
 /** Un jet d'un Test ÉTENDU d'Étape : son auteur, son Activité et son issue. */
 export type JetDEtendu = Pick<TravelActivityResult, 'actorId' | 'activityId' | 'success' | 'sl'> & Required<Pick<TravelActivityResult, 'roll'>>;
 
+/** Les DR qu'un résultat réussi donne à répartir : son auteur, son DR, et le camp au choix (`campAuChoix`). */
+export type DrARepartir = Pick<TravelActivityResult, 'actorId' | 'sl' | 'campAuChoix'>;
+
 /** Issues d'Étape agrégées pour l'appelant : portes de groupe, DR à répartir et jets d'un Test étendu. */
 export interface StageAggregation {
-  /** Portes OUVERTES (≥ 1 succès) — ex. `suppressExposure`, `noSurprise`. */
+  /** Portes OUVERTES (≥ 1 succès, ou ≥ 1 échec d'un `revers`) — ex. `suppressExposure`, `noSurprise`. */
   gates: StageOutcome[];
-  /** DR à répartir par résultat réussi, dans l'ordre des tests — ex. `campCare`. */
-  aRepartir: Partial<Record<StageOutcome, Pick<TravelActivityResult, 'actorId' | 'sl'>[]>>;
+  /** DR à répartir par résultat réussi, dans l'ordre des tests — ex. `campCare` — et, au choix, le camp d'un DR nul. */
+  aRepartir: Partial<Record<StageOutcome, DrARepartir[]>>;
   /** Jets d'un Test ÉTENDU par issue, dans l'ordre, réussis ou non, chacun avec son auteur et son Activité — ex.
    *  `mapMade` ; cumulés par `extendedTestSteps` (LDB 12 l.170-185). */
   etendus: Partial<Record<StageOutcome, JetDEtendu[]>>;
@@ -595,11 +607,15 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[]): Stag
       if (r.roll != null) (etendus[r.stageOutcome] ??= []).push({ actorId: r.actorId, activityId: r.activityId, success: r.success, sl: r.sl, roll: r.roll });
       continue;
     }
+    if (mode === 'revers') {
+      if (!r.success) gates.add(r.stageOutcome);
+      continue;
+    }
     if (!r.success) continue;
     switch (mode) {
       case 'gate': gates.add(r.stageOutcome); break;
       case 'spend':
-        if (r.sl > 0) (aRepartir[r.stageOutcome] ??= []).push({ actorId: r.actorId, sl: r.sl });
+        if (r.sl > 0 || r.campAuChoix) (aRepartir[r.stageOutcome] ??= []).push({ actorId: r.actorId, sl: r.sl, ...(r.campAuChoix ? { campAuChoix: r.campAuChoix } : {}) });
         break;
     }
   }

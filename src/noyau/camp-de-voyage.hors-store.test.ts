@@ -5,6 +5,7 @@ import { campaignStart } from '../engine/clock';
 import { blesseDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { stacks, syncDerivedConditions, poserLEtat } from '../engine/conditions';
 import { contractDiseaseOnce } from '../engine/disease';
+import { libelleDeLActe } from '../engine/healing';
 import { deFixe } from '../engine/dice.testkit';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
@@ -33,9 +34,11 @@ const carte: WorldMap = {
 };
 
 function preparerVoyage(options: {
-  fatigue: boolean; blessures: boolean; competence: 'survie-en-exterieur' | 'guerison'; secondCamp?: boolean; malaise?: boolean; plaies?: boolean; egratigne?: boolean; campeurIA?: boolean;
+  fatigue: boolean; blessures: boolean; competence: 'survie-en-exterieur' | 'guerison'; secondCamp?: boolean; malaise?: boolean; plaies?: boolean; egratigne?: boolean; campeurIA?: boolean; auChoix?: boolean; saigne?: boolean;
 }) {
-  const catalogue = composer(livreDe(avecLesProfils(catalogueDuBanc())), { coeur: options.plaies ? '5e' : '4e', regles: { 'voyage-etapes': true } });
+  const livre = livreDe(avecLesProfils(catalogueDuBanc()));
+  const activites = livre['activities.json']!.map((a) => (options.auChoix && a.id === 'monter-camp' ? { ...a, campAuChoix: true as const } : a));
+  const catalogue = composer({ ...livre, 'activities.json': activites }, { coeur: options.plaies ? '5e' : '4e', regles: { 'voyage-etapes': true } });
   const banc = ouvrirLeBanc({ catalogue, etat: { gameTime: campaignStart(catalogue) } });
   const { getState: get } = banc;
   const campeur = combattantDeTest({
@@ -48,6 +51,7 @@ function preparerVoyage(options: {
   });
   if (options.egratigne) marcheur.wounds = { ...marcheur.wounds, current: marcheur.wounds.max - 1 };
   if (options.fatigue) poserLEtat(marcheur, 'extenue', 1, catalogueDuProcessus());
+  if (options.saigne) poserLEtat(marcheur, 'hemorragique', 2, catalogueDuProcessus(), { auteur: null });
   if (options.malaise) {
     contractDiseaseOnce(marcheur, 'rhume-commun', deFixe(5), undefined, catalogue);
     syncDerivedConditions(marcheur, catalogue);
@@ -163,6 +167,46 @@ describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {
     expect(cascade?.participants[cascade.cursor]?.kind, 'aucun choix de camp parqué').not.toBe('etapePosteCamp');
     const soins = get().journal.slice(avant).flatMap((e) => (e.sorte === 'fait' && (e.fait.genre === 'blessures' || (e.fait.genre === 'etat' && e.fait.id === 'extenue')) ? [e.fait] : []));
     expect(soins[0], 'le premier DR du camp').toMatchObject(premier);
+  });
+
+  describe('un camp au choix : un Exténué retiré, un de plus par DR, ou tout le jet de Guérison ; Lustria 83 l.88 ; LDB 09 l.260', () => {
+    const valeurs = (get: ReturnType<typeof preparerVoyage>) => (optionDeCamp(get()) as { valeurs: { libelle: string }[] } | undefined)?.valeurs.map((v) => v.libelle);
+    const camper = (competence: 'survie-en-exterieur' | 'guerison', d100: number, saigne = false) => {
+      const get = preparerVoyage({ fatigue: !saigne, blessures: true, competence, auChoix: true, saigne });
+      setDesFixes(true);
+      onTestFinished(resetDesFixes);
+      get().partirEnVoyage('route-du-camp', 'pied', { cadence: 'jourParJour' });
+      avanceEtapeCascade(get, () => 42);
+      avanceEtapeCascade(get, (_step, row) => (row?.id === 'campeur' ? d100 : undefined));
+      return get;
+    };
+    const blesse = (get: ReturnType<typeof preparerVoyage>) => get().party.find((h) => h.id === 'blesse')!;
+
+    it('sous la Guérison, le soin rend le Bonus d’Intelligence et le DR, une fois, et ferme le camp', () => {
+      const get = camper('guerison', 24);
+      expect(valeurs(get)).toEqual(['Retirer un Exténué à Marcheur', 'Rendre 6 PB à Blessé', 'Renoncer aux DR restants']);
+      avanceEtapeCascade(get, undefined, () => 'guerison:blesse');
+      expect([blesse(get).wounds.current, blesse(get).soinRencontreUtilise]).toEqual([9, true]);
+      expect(optionDeCamp(get()), 'le camp dépensé d’un coup').toBeUndefined();
+    });
+
+    it('sous la Guérison, un État qui se soigne perd un pion et un de plus par DR, et ferme le camp ; LDB 09 l.261', () => {
+      const get = camper('guerison', 24, true);
+      const marcheur = () => get().party.find((h) => h.id === 'marcheur')!;
+      expect(stacks(marcheur(), 'hemorragique'), 'prémisse : le marcheur saigne').toBeGreaterThan(0);
+      expect(valeurs(get)).toContain(`${libelleDeLActe('hemorragique', get().catalogue)} : Marcheur`);
+      avanceEtapeCascade(get, undefined, () => 'hemorragique:marcheur');
+      expect(stacks(marcheur(), 'hemorragique')).toBe(0);
+      expect(optionDeCamp(get()), 'le camp dépensé d’un coup').toBeUndefined();
+    });
+
+    it('sous la Survie, aucun soin ; l’Exténué retiré, le camp sans autre Exténué se ferme', () => {
+      const get = camper('survie-en-exterieur', 24);
+      expect(valeurs(get)).toEqual(['Retirer un Exténué à Marcheur', 'Renoncer aux DR restants']);
+      avanceEtapeCascade(get, undefined, () => 'extenue:marcheur');
+      expect(stacks(get().party.find((h) => h.id === 'marcheur')!, 'extenue')).toBe(0);
+      expect(optionDeCamp(get())).toBeUndefined();
+    });
   });
 
   it('le renoncement du premier campeur laisse le second répartir ses propres DR', () => {

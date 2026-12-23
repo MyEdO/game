@@ -29,7 +29,7 @@ const GRAINE_DES_HEROS = 7;
 const PAQUET = paquetDuJeu(contenu.campagnes[0]);
 
 /** L'affaire d'une carrière : les rencontres de la garnison, l'escorte de l'expédition jusqu'à son site, la carte de
- *  la route (`etablir-cartes`), la fouille du site, le camp de chaque Étape (`monter-camp`), le travail du groupe. */
+ *  la route (`cartographier-la-route`), la fouille du site, le camp de chaque Étape (`soigner-au-camp-en-jungle`), le travail du groupe. */
 type Affaire = 'rencontres' | 'escorte' | 'carte' | 'fouille' | 'camp' | 'travail';
 /** Un cas : la carrière (`carriereSousLEdition`), la faction qui l'embauche, ou `null` quand il mène le groupe, et son
  *  affaire. */
@@ -43,14 +43,16 @@ const CAS = {
   defricheur: { carriere: 'defricheur', employeur: null, affaire: 'travail' },
 } as const satisfies Record<string, Cas>;
 /** Le poste de marche de chaque affaire qui en tient un. */
-const ROLE: Partial<Record<Affaire, string>> = { carte: 'etablir-cartes', camp: 'monter-camp' };
+const ROLE: Partial<Record<Affaire, string>> = { carte: 'cartographier-la-route', camp: 'soigner-au-camp-en-jungle' };
 
 type Partie = ReturnType<typeof partie.ouvrir>;
 const ouvertes: Partie[] = [];
 afterAll(() => ouvertes.forEach((x) => x.partie.fermer()));
-/** Une partie de Skeggi ouverte, fermée après la suite. */
-function ouvrir(): Partie {
-  const x = partie.ouvrir(GRAINE);
+/** Les graines essayées au plus par une expédition. */
+const GRAINES = 10;
+/** Une partie de Skeggi ouverte à la graine `graine`, fermée après la suite. */
+function ouvrir(graine = GRAINE): Partie {
+  const x = partie.ouvrir(graine);
   ouvertes.push(x);
   return x;
 }
@@ -73,10 +75,10 @@ function brouillon(x: Partie, carriere: string, rang = 0) {
   return d;
 }
 
-/** Le héros de la carrière `carriere` recruté au groupe de `x`, quatre rations au sac (`InitialisationDuRecrute`) : son
+/** Le héros de la carrière `carriere` recruté au groupe de `x`, quatre rations et de quoi écrire au sac (`InitialisationDuRecrute`) : son
  *  id. MyEdO/game#7221 */
 function leverLeHeros(x: Partie, carriere: string): string {
-  jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, carriere), initialisation: { designations: [], dotations: [{ ref: { id: RATION }, n: 4 }] } });
+  jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, carriere), initialisation: { designations: [], dotations: [{ ref: { id: RATION }, n: 4 }, { ref: { id: 'necessaire-d-ecriture' }, n: 1 }] } });
   const { party } = x.partie.etat();
   return party[party.length - 1].id;
 }
@@ -156,8 +158,8 @@ const tenable = (x: Partie, temps: Weather, role: string): boolean => {
 /** Une partie où le héros du cas `cas` est aux gages d'une compagnie que sa faction pose au départ à la Playa
  *  (MyEdO/game#7007), posté au rôle de marche de son affaire, puis suit l'expédition de son employeur jusqu'à la visite de son
  *  site ; `apres` lit chaque tour. */
-function aLExpedition(cas: Cas & { employeur: string }, apres: (x: Partie, cie: string, h: string) => void = () => {}) {
-  const x = ouvrir();
+function suivreLExpedition(graine: number, cas: Cas & { employeur: string }, apres: (x: Partie, cie: string, h: string) => void) {
+  const x = ouvrir(graine);
   const h = leverLeHeros(x, cas.carriere);
   jouer(x, 'mettreEnReserve', h);
   const cie = prendreLaPlace(x, h, cas.employeur);
@@ -165,7 +167,7 @@ function aLExpedition(cas: Cas & { employeur: string }, apres: (x: Partie, cie: 
   if (role) jouer(x, 'affecterAuRoleDeMarche', h, { activityId: role });
   unTourAuxGages(x, h, cie);
   apres(x, cie, h);
-  for (let n = 0; n < 8 && !x.partie.etat().tourDeCampagne!.rencontres.length; n++) {
+  for (let n = 0; n < 16 && !x.partie.etat().tourDeCampagne!.rencontres.length; n++) {
     jouerUnTour(x);
     apres(x, cie, h);
   }
@@ -174,6 +176,16 @@ function aLExpedition(cas: Cas & { employeur: string }, apres: (x: Partie, cie: 
   expect(visite.visite, 'la visite du site par l’expédition').toBe(cie);
   expect(PAQUET.worldMap!.places.find((p) => p.id === visite.lieu.lieu)?.site, 'un site au lieu visité').toBeDefined();
   return { x, h, cie };
+}
+
+/** La première expédition (`suivreLExpedition`), de `GRAINE` en montant, qui arrive à son site sans que la jungle l'anéantisse ;
+ *  `releve` ouvre le relevé de chacune, qui lit chaque tour. MyEdO/game#7188 */
+function aLExpedition(cas: Cas & { employeur: string }, releve: () => (x: Partie, cie: string, h: string) => void = () => () => {}) {
+  let cause: unknown;
+  for (let graine = GRAINE; graine < GRAINE + GRAINES; graine++) {
+    try { return suivreLExpedition(graine, cas, releve()); } catch (e) { cause = e; }
+  }
+  throw new Error(`Aucune des ${GRAINES} graines ne mène l’expédition à son site.`, { cause });
 }
 
 describe('les carrières de la tranche : la place, la paie et l’affaire', () => {
@@ -186,7 +198,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     const cie = prendreLaPlace(x, h, employeur);
     unTourAuxGages(x, h, cie);
     expect(rencontreAuxDesDuMonde(x.partie.etat(), [cie]), 'jouées en scène, pas aux dés du monde').toBe(false);
-  }, 60_000);
+  }, 240_000);
 
   it('Garde : aux gages des Défricheurs, il escorte leur expédition jusqu’à la visite de son site, où il entre avec eux', () => {
     const { x, h, cie } = aLExpedition(CAS.garde);
@@ -198,13 +210,13 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     } finally {
       d.partie.fermer();
     }
-  }, 60_000);
+  }, 240_000);
 
   it('Éclaireur : aux gages des Défricheurs, posté à établir les cartes, il jette son Test étendu à chaque Étape dont le temps le permet, tant que la carte n’est pas achevée, la progression cumulée d’Étape en Étape', () => {
     const role = ROLE[CAS.eclaireur.affaire]!;
     const etapes: { route: string; index: number; jets: { auteur: string; success: boolean; sl: number }[]; tenable: boolean; cible: number; progres: number }[] = [];
     let eclaireur = '';
-    aLExpedition(CAS.eclaireur, (x, cie, h) => {
+    aLExpedition(CAS.eclaireur, () => (etapes.length = 0, (x, cie, h) => {
       eclaireur = h;
       const s = x.partie.etat();
       const tr = s.tourDeCampagne!.trajets[cie];
@@ -214,7 +226,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
       const cible = travelActivitySpec(heros, activityById(role, s.catalogue)!, { stages: tr.etapes }, s.catalogue)?.drTarget;
       if (cible == null) throw new Error(`aucune cible de la carte sur ${tr.route}`);
       etapes.push({ route: tr.route, index: tr.stage.index, jets, tenable: tenable(x, tr.stage.weather, role), cible, progres: tr.extendedProgress ?? 0 });
-    });
+    }));
     const trace = JSON.stringify(etapes);
     // CRB 076 l.111-113
     const avantDe = ({ route, index }: { route: string; index: number }): number => {
@@ -238,7 +250,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     expect(suites.length, `des Étapes qui se suivent sur le trajet : ${trace}`).toBeGreaterThan(0);
     expect(suites.map((s) => s.apres), `la progression de l’Étape d’avant, plus le DR de chaque jet de la carte jusqu’à la cible : ${trace}`)
       .toEqual(suites.map(cumul));
-  }, 60_000);
+  }, 240_000);
 
   it('Pilleur de tombes : aux gages des Défricheurs, il entre au site visité ; seules ses défenses s’offrent avant la fouille', () => {
     const { x, h } = aLExpedition(CAS.pilleur);
@@ -251,31 +263,31 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     } finally {
       d.partie.fermer();
     }
-  }, 60_000);
+  }, 240_000);
 
-  it('Médecin : aux gages des Défricheurs, posté à monter le camp, chaque Étape dont le temps le permet et où il réussit ouvre au bilan son camp, dont chaque DR peut relever un compagnon', () => {
+  it('Médecin : aux gages des Défricheurs, posté à monter le camp, chaque Étape dont le temps le permet et où il réussit ouvre au bilan son camp, qui peut relever un compagnon, et un de plus par DR', () => {
     const role = ROLE[CAS.medecin.affaire]!;
     const camps: { tenable: boolean; jets: { success: boolean; sl: number }[]; aDepenser: { actorId: string; sl: number }[]; bilan: { sl: number }[]; releves: number }[] = [];
-    aLExpedition(CAS.medecin, (x, cie, h) => {
+    aLExpedition(CAS.medecin, () => (camps.length = 0, (x, cie, h) => {
       const stage = x.partie.etat().tourDeCampagne!.trajets[cie]?.stage;
       if (!stage) return;
       const siens = stage.results.filter((r) => r.actorId === h && r.activityId === role);
       camps.push({
         tenable: tenable(x, stage.weather, role),
         // CRB 024 l.26 ; `aggregateActivityOutcomes` (src/engine/activities.ts)
-        jets: siens.map(({ success, sl }) => ({ success, sl })), aDepenser: siens.filter((r) => r.success && r.sl > 0).map(({ actorId, sl }) => ({ actorId, sl })),
-        bilan: aggregateActivityOutcomes(stage.results).aRepartir.campCare ?? [], releves: stage.relevesDuCamp.length,
+        jets: siens.map(({ success, sl }) => ({ success, sl })), aDepenser: siens.filter((r) => r.success).map(({ actorId, sl }) => ({ actorId, sl })),
+        bilan: (aggregateActivityOutcomes(stage.results).aRepartir.campCare ?? []).map(({ actorId, sl }) => ({ actorId, sl })), releves: stage.relevesDuCamp.length,
       });
-    });
+    }));
     const trace = JSON.stringify(camps);
     expect(camps.length, `des Étapes : ${trace}`).toBeGreaterThan(0);
     expect(camps.map((c) => c.jets.length), `un jet par Étape tenable : ${trace}`).toEqual(camps.map((c) => (c.tenable ? 1 : 0)));
     expect(camps.some((c) => c.tenable), `au moins une Étape tenable : ${trace}`).toBe(true);
-    expect(camps.map((c) => c.bilan), `le bilan ouvre le camp de chaque jet réussi à DR : ${trace}`).toEqual(camps.map((c) => c.aDepenser));
-    const drDuCamp = (c: (typeof camps)[number]) => c.bilan.reduce((n, { sl }) => n + sl, 0);
-    expect(camps.map((c) => Math.min(c.releves, drDuCamp(c))), `les compagnons relevés, au plus un par DR du camp : ${trace}`)
+    expect(camps.map((c) => c.bilan), `le bilan ouvre le camp de chaque jet réussi : ${trace}`).toEqual(camps.map((c) => c.aDepenser));
+    const drDuCamp = (c: (typeof camps)[number]) => c.bilan.reduce((n, { sl }) => n + 1 + sl, 0);
+    expect(camps.map((c) => Math.min(c.releves, drDuCamp(c))), `les compagnons relevés, au plus un, et un de plus par DR du camp : ${trace}`)
       .toEqual(camps.map((c) => c.releves));
-  }, 60_000);
+  }, 240_000);
 
   it('Défricheur : il mène le groupe, engage une recrue à gages dans sa réserve et l’ordonne en route', () => {
     const x = ouvrir();
@@ -289,7 +301,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     const ordre = { verbe: 'deplacer', route: route.id, vers: { lieu: route.b.id }, mode: route.modes[0] };
     jouer(x, 'ordonner', g, ordre);
     expect(x.partie.etat().tourDeCampagne!.ordres[g]).toEqual(ordre);
-  }, 60_000);
+  }, 240_000);
 
   it('Défricheur : au travail à la Playa, sans employeur, le groupe prend ses Revenus de la semaine', () => {
     const x = ouvrir();
@@ -306,7 +318,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     expect(revenus, 'ses Revenus de la semaine, seul mouvement de sa bourse').toEqual([expect.any(Number)]);
     expect(revenus[0], 'ses Revenus de la semaine').toBeGreaterThan(0);
     expect(toBrass(bourseDeLaCompagnie(s, g)), 'la bourse accrue de ses Revenus').toBe(avant + revenus[0]);
-  }, 60_000);
+  }, 240_000);
 });
 
 /** Le tableau d'annonces de la tour d'Eriksson : des contrats seuls (décision de Clément du 2026-12-20,

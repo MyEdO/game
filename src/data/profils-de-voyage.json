@@ -115,7 +115,7 @@
     "source": {
       "book": "lustria",
       "page": 202,
-      "note": "Lustria 83 l.9-17"
+      "note": "Lustria 83 l.9-17, l.66"
     },
     "modificateurs": [
       {
@@ -206,6 +206,7 @@
       "lustrie-seche",
       "lustrie-inondee"
     ],
+    "fatigueTenace": true,
     "tablesDEtape": [
       "rencontres-de-jungle",
       "rencontres-de-riviere-lustrie"

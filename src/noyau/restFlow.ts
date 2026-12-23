@@ -227,7 +227,7 @@ import type { Get, Set } from './flowTypes';
 import type { PendingBase } from './rollFlowFactory';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { listeEt, t, type MsgKey } from '../i18n';
-import { lieuDuGroupe, couchagesDeLAubergeDeScene, type CouchageDuRepos } from './worldMap';
+import { lieuDuGroupe, couchagesDeLAubergeDeScene, fatigueTenaceDe, type CouchageDuRepos } from './worldMap';
 import { hebergementsDuLieu, refusDuServiceFerme } from './lieuFlow';
 import { facteurDuPrixDesAliments, motifDuRefusDuPrixDesAliments } from './opsDIntermede';
 import { refuserGeste } from './refusVisible';
@@ -411,7 +411,7 @@ function dormirDOffice(get: Get, set: Set, n: number, reposDepuis: number | unde
     const jets: RestRoll[] = [];
     const constats: EntreeDuJournal[] = [];
     const journees = Array.from({ length: n }, (_, k) => journeeDeRepos(h, { jour: dayIndex(s.gameTime) - n + k, reposDepuis }, s.catalogue));
-    const log = restRecovery(h, rng, journees, { jets, constats }, s.catalogue);
+    const log = restRecovery(h, rng, journees, { jets, constats }, s.catalogue, fatigueTenaceDe(s, s.catalogue));
     const recuperation = testDeRecuperation();
     jets.forEach((r, ri) => {
       entries.push({
@@ -766,7 +766,8 @@ function construireLesEtapesDeLaNuitReglee(
   }
 
   // Récupération + cauchemars (`nuitDuDormeur`) : un jet = une étape ; sans jet, la récupération s'applique et la nuit
-  // dit pourquoi un dormeur ne récupère pas.
+  // dit pourquoi un dormeur ne récupère pas. Lustria 83 l.66
+  const fatigueTenace = fatigueTenaceDe(get(), catalogue);
   for (const h of [...party, ...betesHorsRencontre(get())]) {
     if (h.dead) continue;
     log.push(...nuitDuDormeur(h, (spec) => {
@@ -775,7 +776,7 @@ function construireLesEtapesDeLaNuitReglee(
         rollLabel: garanti(testSkillLabel(test, catalogue), spec.kind, 'compétence du Test du dormeur'), difficulty: garanti(spec.difficulty, spec.kind, 'Difficulté du Test du dormeur'),
         stake: stakeRef('nuit', spec.kind, undefined, catalogue),
         ligne: { test }, meta: spec.meta as CascadeStepMeta }, catalogue));
-    }, { jour: dayIndex(pas.fin) - 1, reposDepuis: pas.debut }, catalogue));
+    }, { jour: dayIndex(pas.fin) - 1, reposDepuis: pas.debut, fatigueTenace }, catalogue));
   }
 
   // BANDES (#1117 L3) : les Tests qui répondent à la MÊME entrée de règle le MÊME jour font UNE
@@ -1382,8 +1383,9 @@ export const TABLES = {
       const before = hero.wounds.current;
       const sortie: Applique = [];
       const { catalogue } = get();
+      const journee = garanti(row.meta?.journee, row.id, 'journée de la récupération');
       const jour = {
-        journeeDeRepos: journeeDeRepos(hero, garanti(row.meta?.journee, row.id, 'journée de la récupération'), catalogue),
+        journeeDeRepos: journeeDeRepos(hero, journee, catalogue), fatigueTenace: journee.fatigueTenace,
         ...(momentDeLaRecuperation(catalogue) === 'finDuJour' ? { blessuresARecuperer: solderLaRecuperation(hero, Number(row.meta?.day ?? band.meta?.day)) } : {}),
       };
       applyRecoveryDay(hero, { sl: row.result!.sl, success: row.result!.success }, sortie, catalogue, jour);

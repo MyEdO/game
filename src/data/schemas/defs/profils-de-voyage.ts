@@ -28,6 +28,8 @@ const doc = document(
     saisons: refs('saisonDeMeteo', { min: 1 }),
     /** Le jet de météo d'Étape admet le décalage de la région (`decalageMeteoDeLaRoute`). EDOC 08 l.62-66 */
     decalageDeLatitude: z.literal(true).optional(),
+    /** Le repos n'ôte aucun Exténué en route ni à un lieu à explorer (`fatigueTenaceDe`, `src/noyau/worldMap.ts`). Lustria 83 l.66 */
+    fatigueTenace: z.literal(true).optional(),
     // EDOC 08 l.182-186 ; Lustria 83 l.108, l.131
     tablesDEtape: refs('table', { min: 1 }),
   },
@@ -37,6 +39,7 @@ const doc = document(
     orientation: { label: 'Orientation au départ', hint: 'Le Test que le groupe tente avant le départ pour changer le nombre d’Étapes du trajet' },
     saisons: { label: 'Saisons de météo', hint: 'Les saisons dont l’Étape tire sa météo, celle dont le début est le plus récent à la date' },
     decalageDeLatitude: { label: 'Décalage de latitude', hint: 'Le jet de météo d’Étape admet le décalage de météo de la région' },
+    fatigueTenace: { label: 'Fatigue tenace', hint: 'Le repos n’ôte aucun Exténué en route ni à un lieu à explorer : il faut un camp monté, ou un lieu sûr' },
     tablesDEtape: { label: 'Tables de rencontre d’Étape', hint: 'Les tables de rencontre que tire chaque Étape : celles du lieu de l’Étape, à la catégorie que tirent ses Activités quand elles en portent une' },
   },
   {

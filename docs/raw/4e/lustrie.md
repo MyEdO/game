@@ -623,6 +623,15 @@ Test **Difficult (−10) Outdoor Survival** (Lustria 83 l.76) :
 
 > « Make a **Difficult (−10)** Test of a Skill you'd have an opportunity to practise during a jungle expedition — Outdoor Survival, Trade (Herbalism), Set Traps, etc. If you succeed, you may choose to reverse one Test roll of that Skill during the expedition or the rest of the adventure. » — Lustria 83 l.92
 
+Joué : les routes du profil `lustrie` offrent leurs propres Activités (`profils`), à la place de celles d'EDOC 08.
+
+- L'échec d'un Test coûte un État *Exténué*. Le repos ne l'ôte ni en route ni à un site à explorer (`fatigueTenace`) ; une colonie, si.
+- *Forage for Food* : trois Activités, recherche, chasse et piégeage, selon ce que porte le héros ; aux échecs Impressionnant et Stupéfiant, l'État *Empoisonné* remplace l'*Exténué*.
+- *Keep Watch* : le dé de la Rencontre s'inverse d'office, une fois par Étape, valeur maison ; seulement au d100 de la table de jungle.
+- *Map the Route* : la carte achevée naît au sac, au prix de 1 couronne d'or ; elle vaut +20 au Test de départ du même trajet.
+- *Make Camp* : une Activité par Compétence. La Guérison choisit entre les *Exténué* et un soin, des Blessures ou d'un État qui se soigne ; les maladies restent à l'acte de soin ordinaire, valeur maison.
+- *Practise a Skill* : quatorze Compétences, liste maison sous le « etc. » du livre.
+
 **Repair a Boat** (Lustria 83 l.94-96) :
 
 > « Lasting boat repairs require specialist facilities and a team of professionals, but a Character with appropriate Trade Tools (Shipwright, Carpenter, etc.) can implement temporary repairs to their vessel to last until the end of the expedition. Make a **Difficult (−10) Trade (Boatbuilding or Carpentry)** Test to restore 1d10+SL Wounds to your boat, or remove the ongoing penalties from a river Encounter (page 206). » — Lustria 83 l.96
