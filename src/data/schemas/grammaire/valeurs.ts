@@ -682,7 +682,7 @@ const apportDePoursuiteSchema = structureDuDomaine(nommerChamps(z.strictObject({
 
 /** Un Test au choix d'un Obstacle, offert à son rôle ou à qui court par sa Compétence de Mouvement, avec Avantage pour
  *  qui porte son objet. CRB 032 l.108-114, l.128-141 */
-const voieDObstacleSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const voieDObstacleSchema = nommerChamps(z.strictObject({
   skill: ref('skill'),
   role: roleDansLaPoursuiteSchema.optional(),
   mouvementPar: ref('skill').optional(),
@@ -692,12 +692,12 @@ const voieDObstacleSchema = structureDuDomaine(nommerChamps(z.strictObject({
   role: { label: 'Rôle', hint: 'Absent : les deux' },
   mouvementPar: { label: 'Compétence de Mouvement', hint: 'La Compétence dont le personnage court la poursuite ; absente : toute' },
   objet: { label: 'Objet', hint: 'L’objet porté qui donne l’Avantage' },
-}), { raison: 'un Test qui franchit un Obstacle, sous ses conditions propres', ticket: 7389 });
+});
 
 /** L'Obstacle d'une rangée : les Tests au choix qui le franchissent. CRB 032 l.108-114, l.128-141 */
-export const obstacleDePoursuiteSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const obstacleDePoursuiteSchema = nommerChamps(z.strictObject({
   voies: z.array(voieDObstacleSchema).min(1),
-}), { voies: { label: 'Tests au choix' } }), { raison: 'l’Obstacle que tire un coureur d’une poursuite', ticket: 7389 });
+}), { voies: { label: 'Tests au choix' } });
 
 /** Les modes de touche qu'un combattant arme avant sa Melee Attack, qui la consomme. LDB 62 l.272-274 ; CRB 021 l.63 ;
  *  CRB 021 l.191 ; CRB 021 l.195 */

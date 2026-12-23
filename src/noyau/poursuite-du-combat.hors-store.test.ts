@@ -8,12 +8,14 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { fixtureText } from '../i18n/fixtureText';
 import { COND, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
 import { engage as engager } from '../engine/engagement';
+import { setCadence } from '../engine/cadence';
 import { AVANCE_DE_RUPTURE, type VerdictDePoursuite } from '../engine/pursuit';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { deAuDR, draineCascade, draineEtapes } from './cascade.testkit';
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
+import { tickCombatAuto } from './combatAuto';
 import { advanceTurn, checkBattleOver } from './combatFlow';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { engage } from './creation/engagement.testkit';
@@ -98,6 +100,17 @@ describe('fuir un combat ouvre une poursuite', () => {
     expect(battle!.order[battle!.turn], 'le tour passe').not.toBe('h2');
   });
 
+  it.each([['4e', catalogueDuBanc(SANS_DEROUTE)], ['5e', catalogueDuJeu5e()]] as const)('passée en Auto-combat, la poursuite va seule à son issue, manche après manche (%s)', (_edition, catalogue) => {
+    const banc = rencontre(['h1', 'h2'], catalogue);
+    for (const e of ennemis(banc)) e.movement = 4;
+    mettreEnFuite(banc, ['h1', 'h2'].map((id) => combattant(banc, id)), 0);
+    expect(banc.getState().sequence, 'la poursuite est ouverte').not.toBeNull();
+    setCadence('auto');
+    tickCombatAuto(banc.getState, banc.setState);
+    banc.jusquA((s) => !s.sequence, 200);
+    expect(banc.getState().sequence).toBeNull();
+  });
+
   it('un volontaire s’arrête : il rentre seul face à qui s’arrête, ou sème les siens', () => {
     const banc = rencontre(['h1', 'h2']);
     fuir(banc, ['h1', 'h2']);
@@ -112,11 +125,11 @@ describe('fuir un combat ouvre une poursuite', () => {
   });
 });
 
-/** Les adversaires de `banc` au bord est du plateau, tous sortis en fuyant : le combat juge l'issue. */
-function mettreEnFuite(banc: Banc): void {
+/** Les `fuyards` de `banc` au bord du plateau en colonne `x`, tous sortis en fuyant : le combat juge l'issue. */
+function mettreEnFuite(banc: Banc, fuyards = ennemis(banc), x = 15): void {
   banc.setState({ pendingCascade: null, suspendedCascades: [], pendingRoundStart: false } as never);
-  for (const [i, e] of ennemis(banc).entries()) {
-    e.pos = { x: 15, y: 4 + 2 * i };
+  for (const [i, e] of fuyards.entries()) {
+    e.pos = { x, y: 4 + 2 * i };
     sortirDeLaRencontre(e, 'fuite', null, [], banc.getState().catalogue);
   }
   checkBattleOver(banc.getState, banc.setState);

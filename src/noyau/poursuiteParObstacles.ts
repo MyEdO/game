@@ -269,5 +269,7 @@ export const TABLES = {
       return franchir && { insert: [franchir] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
-  sequences: { [POURSUITE_PAR_OBSTACLES]: { manche, clore, ...FIN_DE_POURSUITE } },
+  sequences: {
+    [POURSUITE_PAR_OBSTACLES]: { manche, clore, ...FIN_DE_POURSUITE },
+  },
 } satisfies FragmentDeTables;

@@ -231,7 +231,7 @@ describe('les Talents (CRB 021 l.161, l.278, l.510, l.538, l.628, l.656)', () =>
 it('quand un siège tient chaque camp, le seul Test opposé tranche (CRB 032 l.87)', () => {
   banc.setState({ party: [heros('a'), heros('b')] });
   ouvrirLaPoursuite(banc.getState, banc.setState, { fuyards: [{ id: 'a' }], poursuivants: [{ id: 'b' }], distance: 4 });
-  const etapes = draineEtapes(banc.getState, 9, (_e, rang) => deAuDR({ target: rang!.target } as CascadeStep, rang!.id === 'a' ? 2 : 0));
+  const etapes = draineEtapes(banc.getState, 9, (_e, rang) => deAuDR({ target: rang!.target }, rang!.id === 'a' ? 2 : 0));
   expect(etapes.map((e) => e.kind)).toEqual(['poursuiteOppose']);
   expect(banc.getState().journal.slice(-1)[0]).toMatchObject({ jalon: { moment: 'cloture', role: 'fleeing', issue: 'escaped' } });
   expect(courseDObstaclesOf(banc.getState())).toBeUndefined();

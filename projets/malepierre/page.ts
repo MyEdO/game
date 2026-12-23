@@ -36,8 +36,9 @@ const gestion: GestionDeCompagnie = {
       return {
         journal, entree,
         terminer(resoudre) {
-          resoudre(solderLaBataille(o, chefAdverse));
-          const morts = o.partie.etat().party.filter((h) => h.dead).map((h) => h.id);
+          const { party } = o.partie.etat();
+          const morts = party.filter((h) => h.dead).map((h) => h.id);
+          if (morts.length < party.length) resoudre(solderLaBataille(o, chefAdverse));
           if (morts.length) resoudre(o.partie.renvoyerLesHeros(morts, 'compagnie'));
           resoudre(renvoyerLaBandeAdverse(o, adversaire));
         },
