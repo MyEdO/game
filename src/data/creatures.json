@@ -94848,11 +94848,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -95126,9 +95122,7 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "massue"
-        }
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -95678,11 +95672,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -95863,11 +95853,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -96239,11 +96225,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "epee"
       }
     ],
     "optionals": [],
@@ -97095,11 +97077,7 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -97320,11 +97298,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "drakesmalice"
       }
     ],
     "optionals": [],
@@ -106159,11 +106133,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "epee"
       }
     ],
     "optionals": [],
@@ -106452,11 +106422,7 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "epee"
       }
     ],
     "optionals": [],
