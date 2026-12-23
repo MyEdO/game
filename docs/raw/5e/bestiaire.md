@@ -619,6 +619,82 @@ Exemples d'application : *Cragtooth*, *Old Stone Troll*, et *Grua Gribbleback*, 
 
 ## Trait Size en combat
 
+### Règle
+
+#### La Taille › Les Tailles
+
+| Taille | Exemples |
+|---|---|
+| Petite | souris, chat, faucon, bébé humain |
+| Moyenne | humain, elfe, nain, halfling, rat géant |
+| Grande | cheval, ogre, troll |
+| Énorme | griffon, vouivre, manticore |
+| Monstrueuse | dragon, géant, démon majeur |
+
+(CRB 115 l.210-216)
+
+#### La Taille › Le plus grand frappe
+
+| Taille | Dégâts en plus |
+|---|---|
+| Petite, Moyenne | aucun |
+| Grande, Énorme | Bonus de Force |
+| Monstrueuse | 2 × Bonus de Force |
+
+(CRB 115 l.222-226)
+
+Les profils de PNJ les comptent déjà. Rien en plus pour un tir, une attaque gratuite ou une attaque supplémentaire. (CRB 115 l.220)
+
+#### La Taille › Le plus petit se défend
+
+**−2 DR** quand il pare, quel que soit l'écart. Esquiver ne coûte rien. (CRB 115 l.230)
+
+#### La Taille › Peur
+
+**Une créature agressive fait Peur** à qui est plus petit qu'elle. (CRB 115 l.234)
+
+#### La Taille › Quitter le combat
+
+**Le plus grand n'a pas à se désengager** des plus petits. (CRB 115 l.238)
+
+#### La Taille › Force contre Force
+
+- **Deux Tailles d'écart** : le plus grand gagne, sans jet. (CRB 115 l.242)
+- **Une Taille d'écart** : le plus petit ne peut gagner qu'avec un Critique. On compare alors les DR. (CRB 115 l.242)
+
+#### La Taille › Le mettre en sous-nombre
+
+| Taille | Compte pour |
+|---|---|
+| Petite, Moyenne | 1 créature |
+| Grande | 2 créatures |
+| Énorme | 3 créatures |
+| Monstrueuse | 4 créatures |
+
+(CRB 115 l.248-252)
+
+Il faut donc quatre humains pour mettre un ogre en sous-nombre à deux contre un. Quand ce sont les plus grands qui sont en surnombre, chacun compte pour 1. (CRB 115 l.254, CRB 115 l.256)
+
+#### La Taille › Piétiner
+
+**Contre plus petit que soi**, une attaque gratuite en perdant l'Élan : Corps à corps (Bagarre), Dégâts égaux au Bonus de Force. (CRB 115 l.260)
+
+#### La Taille › Blessures
+
+**Total de base** : Bonus de Force + 2 × Bonus d'Endurance + Bonus de Force Mentale. (CRB 115 l.269)
+
+| Taille | Points de Blessure |
+|---|---|
+| Petite | 2 × Bonus d'Endurance |
+| Moyenne | le total de base |
+| Grande | le total × 2 |
+| Énorme | le total × 4 |
+| Monstrueuse | le total × 8 |
+
+(CRB 115 l.268-272)
+
+### Preuves
+
 **Dégâts.** Une créature plus grande que *Average* ajoute son *Strength Bonus* à ses Dégâts, selon sa seule Taille, sans regarder celle de la cible (`CRB 115 l.222-226`). Ni attaque à distance, ni *Free Attack*, ni attaque supplémentaire ; les profils imprimés comptent déjà cette part (`CRB 115 l.220`). Le cœur 4e, lui, lit l'écart de Taille et active la Frappe mortelle ([`../4e/caracteristiques.md`](../4e/caracteristiques.md)) : le 5e n'imprime ni l'un ni l'autre.
 
 | Taille | Dégâts ajoutés | Réf |

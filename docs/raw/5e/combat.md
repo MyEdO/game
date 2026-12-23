@@ -41,6 +41,24 @@ Cette fiche couvre, en entier, les cinq chapitres de combat du livre de base 5e 
 
 ## COMBAT — Timing, Combat Summary et Rounds
 
+### Règle
+
+#### Un combat › Le déroulement
+
+1. **Qui est surpris ?** Le MJ le décide, en général au premier Round seulement. (CRB 033 l.21)
+2. **Le Round commence** : ce qui arrive « au début du Round » arrive maintenant. (CRB 033 l.22)
+3. **Chacun joue son Tour**, dans l'ordre d'Initiative : un Mouvement et une Action. (CRB 033 l.23)
+4. **Le Round finit** quand tous ont joué : ce qui arrive « à la fin du Round » arrive maintenant. (CRB 033 l.24)
+5. **Un nouveau Round commence**, sans surprise cette fois, jusqu'à ce qu'un camp fuie ou soit vaincu. (CRB 033 l.19, CRB 033 l.25)
+
+**Un Round** dure quelques secondes. Le MJ peut en décider autrement. (CRB 033 l.13)
+
+#### Un combat › Hors combat
+
+**Le MJ peut compter en Rounds** quand le temps presse, ou pour que chacun puisse agir, par exemple pendant un Test étendu. (CRB 033 l.43)
+
+### Preuves
+
 Le combat utilise **les mêmes règles de base** que le reste du jeu, mais les actions s'y résolvent **moment par moment** : le minutage et d'autres facteurs y comptent davantage, d'où un jeu de règles plus structuré (`CRB 033 l.7`). Le combat commence quand la diplomatie échoue, n'est jamais tentée ou n'est pas comprise (`CRB 033 l.5`).
 
 ### Timing — Round, Turn, Initiative Order
@@ -110,6 +128,18 @@ La boucle s'arrête quand « one side flees or is defeated » (`CRB 033 l.19`) o
 
 ## Combat Initiative Order — l'ordre d'Initiative
 
+### Règle
+
+#### Un combat › Qui joue en premier
+
+1. **Au début du combat, lance 1d10 + ton Bonus d'Initiative.** Le MJ peut lancer une fois pour plusieurs PNJ. (CRB 033 l.29)
+2. **Le plus haut résultat joue d'abord.** L'ordre reste le même à chaque Round. (CRB 033 l.29)
+3. **À égalité** : la plus haute Initiative. Encore à égalité : un Test opposé d'Initiative, et le vainqueur choisit qui commence. (CRB 033 l.29)
+
+**Certains Talents** changent cet ordre. (CRB 033 l.29)
+
+### Preuves
+
 L'ordre de jeu est tiré **une fois, au début du combat** (`CRB 033 l.29`) :
 
 1. chaque combattant lance **1d10 + son Initiative Bonus** ; le GM peut lancer pour plusieurs PNJ, voire tous, d'un seul jet ;
@@ -143,6 +173,21 @@ L'ordre ainsi tiré n'est pas retiré à chaque Round : le texte le fixe au déb
 ---
 
 ## Surprise — l'embuscade
+
+### Règle
+
+#### La Surprise › Surprendre l'ennemi
+
+**En te cachant**, en venant d'où il ne t'attend pas, pendant une distraction, ou en attaquant d'un coup un ennemi qui ne se méfie pas. Le MJ a le dernier mot. (CRB 033 l.37)
+
+#### La Surprise › Repérer l'embuscade
+
+1. **S'il y a une chance de la voir**, faites un Test opposé de Discrétion et de Perception : en général, la pire Discrétion de l'embuscade contre la meilleure Perception d'en face. (CRB 033 l.39)
+2. **Si l'embuscade gagne**, chaque adversaire est *Surpris*. (CRB 033 l.39)
+
+**Le Talent *Vigilance*** donne un Test de Perception Intermédiaire (+0 DR) pour l'éviter. Si le MJ accordait déjà un Test, il est réussi d'office. (CRB 021 l.133)
+
+### Preuves
 
 Prendre l'ennemi au dépourvu donne un avantage décisif. La Surprise peut s'obtenir en se cachant, en approchant par une direction inattendue, en exploitant une diversion, en attaquant soudain des adversaires imprudents, ou par un plan astucieux ; **le GM a le dernier mot** sur sa possibilité (`CRB 033 l.37`).
 
@@ -180,6 +225,27 @@ Le livre ne donne ce Test que si les attaquants embusqués risquent d'être rep�
 ---
 
 ## TAKING YOUR TURN — Move, Action et Free Actions
+
+### Règle
+
+#### Ton Tour › Un Mouvement et une Action
+
+- **Dans l'ordre que tu veux.** (CRB 034 l.9)
+- **Tu peux te passer de l'un ou de l'autre**, mais il est perdu jusqu'au Round suivant. (CRB 034 l.9)
+- **Une Action** : dis ce que tu fais. Le MJ dit s'il faut un Test. (CRB 034 l.23, CRB 034 l.25)
+- **Un saut ou une escalade qui demande un Test** prend aussi ton Action. (CRB 034 l.17)
+
+#### Ton Tour › Les actions gratuites
+
+- **Crier, dégainer, boire une potion** : elles ne prennent pas ton Action. Le MJ décide de ce qui en est une. (CRB 034 l.37, CRB 034 l.39)
+- **S'il faut un Test**, ce n'en est en général pas une. (CRB 034 l.39)
+- **Autant que tu veux**, tant que ça reste raisonnable. (CRB 034 l.39)
+
+#### Ton Tour › Sur la Défensive
+
+**Prends ton Action et choisis une Compétence** pour te défendre : parer, esquiver, tenir une porte, contrer un sort. Tu as +2 DR aux Tests de défense avec elle, jusqu'au début de ton prochain Tour. (CRB 034 l.43, CRB 034 l.45)
+
+### Preuves
 
 **Ouverture du Turn.** Au début de ton Turn, le GM décrit la situation et répond à tes questions sur l'environnement ; une fois la situation connue, tu déclares ce que tu veux faire (`CRB 034 l.7`).
 
@@ -254,6 +320,38 @@ Comme Action, on **choisit une Skill à employer défensivement** : jusqu'au dé
 
 ## MOVING IN COMBAT — MOVEMENT TABLE et Sprinting
 
+### Règle
+
+#### Se déplacer › La distance
+
+**Avec ton Mouvement**, sans Test : (CRB 035 l.9)
+
+| Mouvement | Marche | Course |
+|---|---|---|
+| 1 | 2 mètres | 4 mètres |
+| 2 | 4 mètres | 8 mètres |
+| 3 | 6 mètres | 12 mètres |
+| 4 | 8 mètres | 16 mètres |
+| 5 | 10 mètres | 20 mètres |
+| 6 | 12 mètres | 24 mètres |
+| 7 | 14 mètres | 28 mètres |
+| 8 | 16 mètres | 32 mètres |
+| 9 | 18 mètres | 36 mètres |
+| 10 | 20 mètres | 40 mètres |
+
+(CRB 035 l.13-25)
+
+**Sur un plan** : une case vaut 2 mètres. Une créature plus grande qu'un humain en occupe plusieurs. (CRB 035 l.7)
+
+#### Se déplacer › Courir plus loin
+
+1. **Prends ton Action** : Test d'Athlétisme Accessible (+2 DR). (CRB 035 l.37)
+2. **Ajoute à ton Mouvement du Round** ta distance de Course, plus tes DR en mètres. (CRB 035 l.37)
+
+**Exemple** : Mouvement 4 et −2 DR, 14 mètres de plus. (CRB 035 l.37)
+
+### Preuves
+
 **Deux modes de suivi des positions** (`CRB 035 l.5-7`) :
 
 - **sans grille** : les positions relatives sont décrites et le GM arbitre le mouvement ; même en Rounds serrés, il suffit en général de narrer comment le personnage se faufile (`CRB 035 l.5`) ;
@@ -319,6 +417,39 @@ Données : `src/data/regles.json › mouvement` (champ `allure`) et `› course`
 ---
 
 ## ENGAGED — Charging, Disengaging et Fleeing
+
+### Règle
+
+#### Se déplacer › Charger
+
+- **Il te faut** ne pas être *Engagé*. (CRB 035 l.41)
+- **Prends ton Mouvement**, jusqu'à ta distance de Course. (CRB 035 l.41)
+- **Ton Action est alors une attaque** au corps à corps. (CRB 035 l.41)
+- **Tu gagnes l'Élan** si la cible était au moins à autant de mètres que ton Mouvement. (CRB 035 l.41)
+
+#### Quitter le corps à corps › Engagé
+
+- **Tu l'es** avec qui tu attaques ou qui t'attaque au corps à corps. (CRB 035 l.29)
+- **Tu ne l'es plus** après un Round complet sans vous attaquer. (CRB 035 l.31)
+- **D'ordinaire à 2 mètres au plus.** Une arme d'Allonge Très longue engage jusqu'à 4 mètres, une Massive jusqu'à 6. (CRB 036 l.145, CRB 086 l.42, CRB 086 l.43)
+
+#### Quitter le corps à corps › Te désengager
+
+- **Tu as l'Élan** : perds-le, et pars sans risque. Tu peux Charger quelqu'un d'autre, courir, ou reculer pour tirer. (CRB 035 l.47)
+- **Sinon, prends ton Action** : un Test opposé, ton Esquive ou ta Représentation (Acrobatie) contre le meilleur Corps à corps de ceux qui t'engagent. (CRB 035 l.49)
+- **En sous-nombre**, tu fais ce Test avec un Désavantage. **Encerclé**, tu ne peux pas te désengager. (CRB 035 l.49)
+- **Réussi** : tu n'es plus *Engagé*, et tu te déplaces normalement. (CRB 035 l.51)
+- **Raté** : tes adversaires gagnent l'Élan, et tu restes *Engagé*. (CRB 035 l.51)
+
+#### Quitter le corps à corps › Fuir
+
+1. **Prends ton Mouvement**, même encerclé. (CRB 035 l.55)
+2. **Chaque adversaire avec qui tu es *Engagé* gagne l'Élan.** Il peut le perdre pour t'attaquer aussitôt au corps à corps. (CRB 035 l.57)
+3. **Prends 1 État *Brisé* par adversaire** avec qui tu étais *Engagé*. (CRB 035 l.57)
+
+**Si tu y mets aussi ton Action**, te rattraper peut ouvrir une poursuite. (CRB 035 l.33)
+
+### Preuves
 
 ### ENGAGED
 
@@ -431,14 +562,6 @@ L'attaque gratuite du Fleeing se paie en perdant le Momentum (`CRB 035 l.57`), e
 **Attaquer.** Test opposé : ton Corps à corps contre son Corps à corps ou son Esquive. Le plus haut DR l'emporte, même si les deux jets sont ratés. À égalité, l'attaquant touche. (CRB 036 l.9, CRB 024 l.83)
 
 **Tu as l'Élan.** Avantage à tes Tests de Corps à corps : tu peux inverser les dés si c'est mieux (71 devient 17). (CRB 037 l.13, CRB 024 l.52)
-
-#### L'attaque › Toucher à distance
-
-**Il te faut.** Une cible à portée de ton arme, et que tu vois. (CRB 036 l.5)
-
-**Tirer.** Test de Projectiles. Réussi, tu touches ; raté, tu manques. La cible ne s'oppose pas, sauf par Esquive à bout portant, ou par Corps à corps si vous êtes Engagés l'un contre l'autre. (CRB 036 l.11, CRB 036 l.115, CRB 036 l.117)
-
-**Tu es Engagé et tu veux tirer.** Impossible, sauf avec une arme Pistolet. (CRB 036 l.116)
 
 #### Quand ça touche › Où ça touche
 
@@ -692,6 +815,64 @@ Le chapitre de combat ne dit pas comment réparer (le texte de l'armure la dit p
 
 ## Critical Hits and Fumbles — OOPS! TABLE et Misfires
 
+### Règle
+
+#### Coup critique › Un double réussi
+
+- **Un double réussi** à un Test de Corps à corps ou de Projectiles, en attaque comme en défense. (CRB 036 l.72, CRB 038 l.49)
+- **Avec une arme Empaleuse** : aussi 10, 20, 30 et ainsi de suite, si le Test est réussi. (CRB 086 l.232)
+
+#### Coup critique › Ce qui se passe
+
+1. **Tire l'endroit** : 1d100 sur le tableau « Où ça touche », sans inverser ton jet. (CRB 038 l.51)
+2. **Tire la Blessure critique** : 1d100 sur le tableau des Blessures critiques de cet endroit. (CRB 038 l.51)
+3. **La cible perd les Blessures écrites**, après les Dégâts du coup. Elles n'entraînent pas d'autre Blessure critique. (CRB 038 l.72)
+
+Le DR et le vainqueur du Test opposé ne changent pas. (CRB 036 l.74)
+
+**Le coup fait aussi tomber la cible sous 0** : elle subit deux Blessures critiques, l'une à l'endroit donné par ton jet inversé, l'autre à un endroit tiré au hasard. (CRB 038 l.53)
+
+#### Coup critique › Retenir tes coups
+
+**Dis-le avant de lancer** : tu ignores les Blessures critiques que tu devrais infliger. (CRB 038 l.57)
+
+**Impossible** avec un projectile, un sort, un Miracle ou une arme qui met En Flammes. Ton arme perd Dévastatrice, Taille, Empaleuse et Perforante. (CRB 038 l.59)
+
+**Pour assommer** : retiens tes coups, touche à la tête avec une arme Assommante, et donne-lui plus d'États Sonné que son Bonus d'Endurance. (CRB 038 l.61-66)
+
+#### Maladresse › Un double raté
+
+**Un double raté** à un Test de Corps à corps ou de Projectiles. Dans un Test opposé, tu peux gagner l'échange et subir quand même ta Maladresse. (CRB 036 l.78, CRB 036 l.96)
+
+**Tu lâches ton arme**, et ta prochaine Action sert à la ramasser. Le MJ peut préférer lancer sur le Tableau des Oups ! (CRB 036 l.80)
+
+#### Maladresse › Tableau des Oups !
+
+| 1d10 | Ce qui t'arrive |
+|---|---|
+| 1-2 | **Tu te blesses.** Tu perds 1 Blessure, sans compter ni Bonus d'Endurance ni armure. |
+| 3-4 | **Ton arme s'abîme** et subit 1 Dégât. Au prochain Round, tu agis en dernier. |
+| 5-6 | **Tu es mal placé.** −1 DR à ton Action au prochain Round. |
+| 7 | **Tu trébuches.** Tu perds ton prochain Mouvement. |
+| 8 | **Tu lâches prise.** Tu perds ta prochaine Action. |
+| 9 | **Tu te tords la cheville.** −1 DR avec une jambe, au hasard, pendant 1d10 Rounds. Compte comme une Blessure critique. |
+| 10 | **Tu touches un allié** à portée, au hasard. Le chiffre des unités de ton jet donne le DR. Sans allié à portée, tu te frappes : tu es Sonné. |
+
+(CRB 036 l.86-92)
+
+#### Maladresse › Incident de tir
+
+**99 ou 00** avec une arme à poudre noire, d'ingénierie ou explosive. Lance 1d10, au lieu du Tableau des Oups ! (CRB 036 l.102)
+
+| 1d10 | Ce qui se passe |
+|---|---|
+| 1-8 | **Le coup ne part pas.** Une arme à feu se recharge, un explosif est perdu. |
+| 9-10 | **L'arme explose.** Tous ses Dégâts à ton bras principal, avec +0 DR. |
+
+(CRB 036 l.112-113)
+
+### Preuves
+
 Le double hors combat (Critical Success, Fumble, bascule à ±5 SL) est porté par [CRITICALS AND FUMBLES — le double](tests.md#criticals-and-fumbles--le-double) ; ce topic porte la voie de combat (`CRB 036 l.66-113`).
 
 ### Critical Hits
@@ -815,6 +996,60 @@ La définition du double est celle des deux dés : dizaines et unités montrent 
 
 ## Ranged Combat — opposition au tir, Weapon Groups et Reach
 
+### Règle
+
+#### L'attaque › Toucher à distance
+
+**Il te faut.** Une cible à portée de ton arme, et que tu vois. (CRB 036 l.5)
+
+**Tirer.** Test de Projectiles. Réussi, tu touches ; raté, tu manques. La cible ne s'oppose pas, sauf par Esquive à bout portant, à toute distance avec un bouclier de 2 PA ou plus, ou par Corps à corps si vous êtes Engagés l'un contre l'autre. (CRB 036 l.11, CRB 036 l.115, CRB 036 l.117, CRB 087 l.36)
+
+**Tu es Engagé et tu veux tirer.** Impossible, sauf avec une arme Pistolet. (CRB 036 l.116)
+
+#### Bonus et malus › À distance
+
+Tout s'additionne au DR de ton tir. (CRB 036 l.151)
+
+- **+2 DR** : bout portant (4 mètres au plus). (CRB 036 l.158)
+- **+2 DR** : cible Monstrueuse. (CRB 036 l.157)
+- **+1 DR** : portée Courte (jusqu'à la moitié de la portée). (CRB 036 l.158)
+- **+1 DR** : cible plus grande que toi. (CRB 036 l.157)
+- **+1 DR** : cible Surprise. (CRB 036 l.159)
+- **+1 DR** : ton Action précédente a servi à la viser, arme en main. Perdu si tu fais autre chose avant de tirer, comme bouger ou te défendre. (CRB 036 l.160, CRB 036 l.175)
+- **−1 DR** : portée Longue (jusqu'au double). (CRB 036 l.158)
+- **−1 DR** : cible plus petite que toi. (CRB 036 l.157)
+- **−1 DR** : cible à couvert ou À Terre. (CRB 036 l.159)
+- **−1 DR** : brouillard ou faible lumière. (CRB 036 l.160)
+- **−1 DR** : tu as bougé avant de tirer. (CRB 036 l.161)
+- **−2 DR** : portée Extrême (jusqu'au triple). (CRB 036 l.158)
+- **−2 DR** : pluie et vent. (CRB 036 l.160)
+- **−2 DR** : tu vises une localisation précise. (CRB 036 l.179)
+- **−3 DR** : temps extrême ou noir complet. (CRB 036 l.160)
+
+#### L'arme à distance › Portées
+
+La Portée écrite sur l'arme est sa portée Moyenne, sans bonus ni malus. (CRB 086 l.122)
+
+| Portée | Jusqu'à |
+|---|---|
+| Bout portant | 4 mètres |
+| Courte | Portée ÷ 2 |
+| Moyenne | Portée |
+| Longue | Portée × 2 |
+| Extrême | Portée × 3 |
+
+(CRB 086 l.122, CRB 086 l.126-128)
+
+#### L'arme à distance › Sans la bonne Compétence
+
+**Impossible de tirer**, sauf : (CRB 086 l.104, CRB 036 l.125)
+
+- **arbalète et armes de lancer** : avec ta Capacité de Tir, −1 DR ; (CRB 086 l.114, CRB 036 l.129)
+- **armes d'ingénierie** : avec Projectiles (Poudre noire), −2 DR ; (CRB 086 l.118, CRB 036 l.128)
+- **poudre noire et explosifs** : avec Projectiles (Ingénierie), sans malus. (CRB 086 l.110, CRB 036 l.127)
+
+### Preuves
+
 ### Ranged Combat — considérations propres au tir
 
 Trois règles s'ajoutent pour le tir (`CRB 036 l.106`, puces `CRB 036 l.115-117`) :
@@ -910,6 +1145,16 @@ La Reach (catégories : aire `equipement`, `CRB 086 l.33-47`) a deux effets en c
 
 ## Reload — le rechargement, Repeater et Rapid Reload
 
+### Règle
+
+#### L'arme à distance › Recharger
+
+- **Arme avec Recharge** : après un tir, dépense autant d'Actions que son Indice. Il n'y a pas de Test. (CRB 086 l.296)
+- **À répétition** : l'arme tire autant de coups que son Indice, puis se recharge entièrement. S'il lui reste des coups, elle demande une Action de moins. (CRB 086 l.266, CRB 086 l.296)
+- **Talent *Rechargement rapide*** : une Action de moins. (CRB 021 l.498)
+
+### Preuves
+
 Une arme à Flaw *Reload* qui a servi exige, avant de resservir, **autant d'Actions que son Reload Rating** ; une arme *Repeater* qui a encore des coups non tirés en exige **une de moins** (`CRB 086 l.296`). Aucun Test n'est nommé : chaque Action de rechargement est une Action du Turn (`CRB 034 l.9`), et la règle générale de `CRB 034 l.39` (tout Test est une Action) ne fait pas du rechargement un Test.
 
 Une arme *Repeater* contient **Rating coups** et se recharge seule après chaque tir ; une fois tous ses coups tirés, elle se recharge entièrement par la règle normale (`CRB 086 l.266`).
@@ -968,30 +1213,6 @@ Sans rien de tout cela, le Test est Intermédiaire (+0 DR). Tout s'additionne au
 - **−2 DR** : tu vises une localisation précise. (CRB 036 l.179)
 
 **Son arme est plus longue que la tienne.** Il a +1 DR à sa défense. (CRB 036 l.144)
-
-#### Bonus et malus › À distance
-
-Tout s'additionne au DR de ton tir. (CRB 036 l.151)
-
-- **+2 DR** : bout portant (4 mètres au plus). (CRB 036 l.158)
-- **+2 DR** : cible Monstrueuse. (CRB 036 l.157)
-- **+1 DR** : portée Courte (jusqu'à la moitié de la portée). (CRB 036 l.158)
-- **+1 DR** : cible plus grande que toi. (CRB 036 l.157)
-- **+1 DR** : cible Surprise. (CRB 036 l.159)
-- **+1 DR** : ton Action précédente a servi à la viser, arme en main. Perdu si tu fais autre chose avant de tirer, comme bouger ou te défendre. (CRB 036 l.160, CRB 036 l.175)
-- **−1 DR** : portée Longue (jusqu'au double). (CRB 036 l.158)
-- **−1 DR** : cible plus petite que toi. (CRB 036 l.157)
-- **−1 DR** : cible à couvert ou À Terre. (CRB 036 l.159)
-- **−1 DR** : brouillard ou faible lumière. (CRB 036 l.160)
-- **−1 DR** : tu as bougé avant de tirer. (CRB 036 l.161)
-- **−2 DR** : portée Extrême (jusqu'au triple). (CRB 036 l.158)
-- **−2 DR** : pluie et vent. (CRB 036 l.160)
-- **−2 DR** : tu vises une localisation précise. (CRB 036 l.179)
-- **−3 DR** : temps extrême ou noir complet. (CRB 036 l.160)
-
-**Tirer dans la mêlée.** Désavantage. Si c'est lui qui te fait manquer, tu touches un combattant de la mêlée au hasard. Si peu t'importe qui tu touches, tire comme dans un groupe. (CRB 036 l.203, CRB 036 l.205)
-
-**Tirer dans un groupe de six ou plus.** Avantage, mais c'est le MJ qui tire au hasard qui est touché. (CRB 036 l.199)
 
 ### Preuves
 
@@ -1184,6 +1405,16 @@ Le résultat étant **choisi**, rien n'empêche dans le texte de choisir un doub
 
 ## Shooting into a Group — tirer dans un groupe ou dans une mêlée
 
+### Règle
+
+#### Bonus et malus › Tirer dans un groupe ou une mêlée
+
+**Tirer dans la mêlée.** Désavantage. Si c'est lui qui te fait manquer, tu touches un combattant de la mêlée au hasard. Si peu t'importe qui tu touches, tire comme dans un groupe. (CRB 036 l.203, CRB 036 l.205)
+
+**Tirer dans un groupe de six ou plus.** Avantage, mais c'est le MJ qui tire au hasard qui est touché. (CRB 036 l.199)
+
+### Preuves
+
 ### Shooting into a Group
 
 Tirer dans un groupe d'**une demi-douzaine ou plus** accorde **Advantage**, mais on **ne choisit pas** quel membre on touche, alliés mêlés compris ; sur une attaque réussie, **le GM tire la cible au hasard** parmi les candidats vraisemblables (`CRB 036 l.199`).
@@ -1218,6 +1449,26 @@ Shooting into a Group exige au moins une demi-douzaine de cibles (`CRB 036 l.199
 ---
 
 ## Two-weapon Fighting — le combat à deux armes
+
+### Règle
+
+#### Deux armes › Tes deux mains
+
+- **Une arme dans chaque main** : n'importe quelles armes à une main. (CRB 036 l.213)
+- **Main secondaire** : −2 DR. (CRB 036 l.215)
+- **Talent *Ambidextre*** : aucun malus. (CRB 021 l.25)
+- **Parer de la main secondaire** : sans malus avec une arme de Parade. (CRB 086 l.246)
+
+#### Deux armes › Attaquer des deux
+
+1. **Attaque avec une arme.** (CRB 036 l.214)
+2. **Perds l'Élan pour attaquer aussitôt avec l'autre**, −2 DR si c'est ta main secondaire. (CRB 036 l.214, CRB 036 l.215)
+
+- **Arme de Parade en second** : si la première attaque a touché, la cible ne peut pas se défendre. (CRB 086 l.246)
+- **Talent *Maniement de deux armes*** : tu ne perds pas l'Élan. Dagues et couteaux deviennent des armes de Parade. (CRB 021 l.232)
+- **Une seule attaque de plus par Tour** se paie avec l'Élan. (CRB 037 l.21)
+
+### Preuves
 
 Avec une arme dans chaque main (`CRB 036 l.211-215`) :
 
@@ -1269,6 +1520,28 @@ Cible de la seconde attaque : le livre ne la nomme pas (`CRB 036 l.214`). Lectur
 ---
 
 ## Unarmed Combat — Grappling et attaques Undamaging
+
+### Règle
+
+#### Mains nues › Frapper
+
+**Test de Corps à corps (Bagarre)**, comme toute attaque. (CRB 036 l.221)
+
+**Dégâts** : ton Bonus de Force, + DR. Sans griffes ni crocs, tes coups sont Inoffensifs : l'armure de la cible est doublée, et le coup peut ne rien lui enlever. Pour une Blessure critique, lance deux fois et garde le plus bas. (CRB 086 l.69, CRB 036 l.233)
+
+#### Empoigner › Saisir
+
+**À mains nues, dis-le avant de lancer.** Si tu gagnes l'échange, pas de Dégâts : vous êtes Empoignés, et ton adversaire est Empêtré. (CRB 036 l.225)
+
+#### Empoigner › À ton Tour, empoigné
+
+**Ton Action est un Test opposé de Force.** Gagné, choisis : (CRB 036 l.225)
+
+- tu le blesses : Bonus de Force + DR, sans compter l'armure, à l'endroit donné par ton jet ; (CRB 036 l.227)
+- tu lui donnes un État Empêtré, et 1 de plus par DR après le premier ; (CRB 036 l.228)
+- tu perds un État Empêtré, et 1 de plus par DR après le premier. (CRB 036 l.229)
+
+### Preuves
 
 Un Melee (Brawling) Test réussi à mains nues se traite **comme tout autre Test de combat**, avec **une option de plus** : la lutte (`CRB 036 l.221`).
 
@@ -1446,6 +1719,27 @@ La plupart des montures étant plus grandes que les personnages, elles peuvent c
 
 ## Scatter — la déviation
 
+### Règle
+
+#### L'arme à distance › Arme de jet qui manque
+
+Lance 1d10. T est la cible. (CRB 036 l.250)
+
+| 1 | 2 | 3 |
+|---|---|---|
+| 4 | T | 5 |
+| 6 | 7 | 8 |
+
+(CRB 036 l.252-255)
+
+- **1 à 8** : elle part dans cette direction, à 2d10 mètres, mais jamais plus loin que la moitié de la distance entre toi et la cible. (CRB 036 l.257)
+- **9** : elle tombe à tes pieds. (CRB 036 l.257)
+- **10** : elle tombe aux pieds de la cible. (CRB 036 l.257)
+
+Sers-t'en chaque fois qu'il faut une direction au hasard. (CRB 036 l.259)
+
+### Preuves
+
 Sur un **Ranged (Throwing) Test raté**, on lance **1d10** et on lit le diagramme ; « T » marque la cible (`CRB 036 l.250`).
 
 Diagramme (`CRB 036 l.252-255`) — verbatim :
@@ -1483,6 +1777,43 @@ Le Scatter peut servir **chaque fois qu'une direction aléatoire est requise** (
 ---
 
 ## MOMENTUM — gagner, perdre et dépenser le Momentum
+
+### Règle
+
+#### Prendre le dessus › En combat
+
+**L'Élan.** Tu l'as ou tu ne l'as pas : le gagner deux fois ne change rien. Chacun suit le sien, et le MJ celui des PNJ. (CRB 037 l.7, CRB 037 l.11)
+
+#### Prendre le dessus › Ce que ça donne
+
+**Un Avantage à tous tes Tests de Corps à corps**, contre n'importe quel adversaire. Rien pour les autres Tests. (CRB 037 l.13)
+
+#### Prendre le dessus › Gagner
+
+- **Tu gagnes un Test opposé de Corps à corps** en combat, en attaque ou en défense. (CRB 037 l.11)
+- **Un allié te le donne** par un Test de Commandement. (CRB 037 l.29)
+
+Certains Talents et Traits en donnent aussi. (CRB 037 l.17)
+
+#### Prendre le dessus › Perdre
+
+- **Tu rates un Test de Corps à corps**, ou tu perds un Test opposé de Corps à corps même avec des DR. (CRB 037 l.17)
+- **Tu subis des Dégâts.** (CRB 037 l.17)
+- **Tu reçois un État.** (CRB 037 l.17)
+- **Le combat s'arrête**, ou fait une pause. (CRB 037 l.17)
+
+#### Prendre le dessus › Dépenser
+
+**Tu perds l'Élan** pour l'un de ces effets : (CRB 037 l.17)
+
+- attaquer aussitôt avec ta seconde arme ; (CRB 036 l.214)
+- piétiner un adversaire plus petit que toi ; (CRB 115 l.260)
+- essayer de le donner à un allié ; (CRB 037 l.29)
+- ce que permet un Talent ou un Trait de créature. (CRB 037 l.17)
+
+**Une seule attaque de plus par Tour** se paie ainsi, même si tu regagnes l'Élan. (CRB 037 l.21)
+
+### Preuves
 
 Le **Momentum** est l'état de l'attaquant qui a frappé le premier et bien : il se **gagne** en frappant un adversaire d'une Melee Attack et sert ensuite à **garder la main** (`CRB 037 l.5`). **Tous** les personnages, PNJ compris, l'utilisent ; chaque joueur tient le compte de son Momentum, le GM celui des PNJ (`CRB 037 l.7`) — en notant par exemple un « m » à côté des Wounds, ou un pion près de la figurine (`CRB 076 l.83`).
 
@@ -1659,6 +1990,38 @@ Le chapitre ne donne **aucune** dépense générique « une attaque de plus » o
 
 ## Advantage and Disadvantage in combat — inventaire des sources
 
+### Règle
+
+#### Un Avantage, un Désavantage › Au jet
+
+- **Un Avantage** : tu peux inverser les chiffres du jet si c'est mieux. 71 devient 17. (CRB 024 l.52)
+- **Un Désavantage** : tu dois les inverser si c'est pire. 19 devient 91. (CRB 024 l.52)
+- **Les deux** s'annulent. (CRB 024 l.54)
+- **Plusieurs du même genre** : chacun après le premier donne +1 DR, ou −1 DR. (CRB 024 l.54)
+
+#### Un Avantage, un Désavantage › Tu as un Avantage
+
+- **L'Élan**, à tes Tests de Corps à corps. (CRB 037 l.13)
+- **Ta cible est À Terre ou Aveuglée**, au corps à corps. Pas si tu es Aveuglé toi aussi. (CRB 042 l.61, CRB 042 l.109)
+- **Ta cible a Peur de toi**, au corps à corps. (CRB 041 l.25)
+- **Tu tires dans un groupe** de six ou plus. (CRB 036 l.199)
+- **À cheval, avec une arme de cavalerie**, contre plus petit que ta monture. (CRB 036 l.240)
+- **Tu dépenses un point de Chance** avant le jet. (CRB 025 l.9)
+- **On t'aide**, si le MJ l'accepte. (CRB 024 l.144)
+
+#### Un Avantage, un Désavantage › Tu as un Désavantage
+
+- **Tu tires sur une cible Engagée.** (CRB 036 l.203)
+- **Ta cible est dans le noir.** (CRB 024 l.31)
+- **Tu es Aveuglé**, au corps à corps. (CRB 042 l.61)
+- **Tu es À Terre**, à tout Test où tu bouges. (CRB 042 l.109)
+- **Tu te désengages en sous-nombre.** (CRB 035 l.49)
+- **Tu vises un cavalier** en étant plus petit que sa monture, sans arme Longue ou plus. (CRB 036 l.241)
+- **Ta monture n'est pas dressée pour la guerre**, à tout Test où elle compte. (CRB 036 l.242)
+- **Tu esquives à cheval** sans le Talent *Acrobaties équestres*. (CRB 036 l.244)
+
+### Preuves
+
 La mécanique (inversion des chiffres, annulation mutuelle, sources surnuméraires converties en ±1 SL) est portée par [ADVANTAGE AND DISADVANTAGE](tests.md#advantage-and-disadvantage--inversion-des-chiffres-et-cumul) (`CRB 024 l.50-54`). Ce topic recense les sources d'Advantage et de Disadvantage que posent les chapitres de combat, et renvoie celles des aires voisines qui touchent un Test de combat. Le chapitre du GM ferme la porte à l'improvisation : le GM ne donne presque jamais Advantage ni Disadvantage quand les règles ne le demandent pas (`CRB 076 l.95`).
 
 **Principe propre au combat** : une source d'Advantage s'attache au Test qu'elle nomme. Les chapitres de combat le disent pour un modificateur de SL : le +1 SL qu'un attaquant tire de l'outnumbering n'inflige **pas** automatiquement –1 SL au défenseur (`CRB 036 l.151`).
@@ -1722,6 +2085,22 @@ Une Melee Attack peut cumuler Momentum, *Fear* de la cible et cible *Prone* — 
 
 ## Leadership in Combat — ordres, ralliement et transfert de Momentum
 
+### Règle
+
+#### Commander et menacer › Donner un ordre
+
+**Test de Commandement.** Tes subordonnés obéissent, sans opposition. Si la cible n'est pas sous tes ordres, ou si l'ordre est très risqué, le Test est opposé à son Calme. Contre un autre chef : un Test opposé de Commandement, et on suit le vainqueur. (CRB 037 l.25)
+
+#### Commander et menacer › Encourager
+
+**Test de Commandement, Action gratuite**, si tu n'es pas Brisé. Réussi, il retire 1 État Brisé à un allié, puis 1 de plus par DR après le premier, au même ou à d'autres. (CRB 037 l.27)
+
+#### Commander et menacer › Passer l'avantage à un allié
+
+**Perds l'Élan et fais un Test de Commandement, Action gratuite.** Réussi, un allié de ton choix gagne l'Élan. (CRB 037 l.29)
+
+### Preuves
+
 Un **Leadership** Test permet de donner des ordres clairs et avec autorité à des PNJ (`CRB 037 l.25`) :
 
 - ordres à des **subordonnés naturels** (un noble à ses serfs, un sergent à ses troupes) : en général **non opposés** ;
@@ -1760,6 +2139,18 @@ Ralliement et transfert sont des Free Actions. Leur nombre par Round n'a pas de 
 ---
 
 ## Intimidate in Combat — l'intimidation
+
+### Règle
+
+#### Commander et menacer › Intimider
+
+**Test d'Intimidation opposé au Calme, une Action.** Réussi, la cible a Peur de toi. Ton Indice de Peur est 1, plus 1 par DR après le premier. (CRB 037 l.33)
+
+- **Contre un groupe** : −2 DR. (CRB 037 l.35)
+- **Groupe bien commandé** : c'est le Commandement de son chef qui s'oppose. (CRB 037 l.35)
+- **Groupe sans chef** : c'est le plus faible Calme du groupe. (CRB 037 l.37)
+
+### Preuves
 
 **En Action**, on fait un **Intimidate** Test **opposé par la Cool** de la cible ; en cas de réussite, la cible **a peur** de soi (*Fears*), en traitant l'intimidateur comme ayant une **Fear rating de 1, plus 1 par SL après le premier** (`CRB 037 l.33` ; *Fear* : aire `psychologie`, `CRB 041 l.21-25`).
 

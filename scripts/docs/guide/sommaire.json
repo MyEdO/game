@@ -15,7 +15,9 @@
         "titre": "Surprise",
         "sections": [
           "4e/combat#surprise",
-          "5e/combat#surprise--lembuscade"
+          "5e/combat#surprise--lembuscade",
+          "4e/etats#surpris",
+          "5e/etats#surprised--surpris"
         ]
       },
       {
@@ -38,10 +40,7 @@
         "titre": "Poursuivre",
         "sections": [
           "4e/combat#poursuite-procédure-de-base",
-          [
-            "5e/deplacement#pursuits--les-poursuites",
-            "Les poursuites"
-          ],
+          "5e/deplacement#pursuits--les-poursuites",
           "4e/combat#aa--rompre-le-combat-et-poursuites-détaillées"
         ]
       },
@@ -53,20 +52,24 @@
           "4e/combat#difficultés-de-combat-taille-et-supériorité-numérique",
           "5e/combat#combat-modifiers--tables-de-modificateurs-aimed-shots-et-called-shots",
           "5e/combat#outnumbering--outnumbering-et-surrounded",
-          "5e/combat#helpless-targets--les-cibles-sans-défense"
+          "5e/combat#helpless-targets--les-cibles-sans-défense",
+          "4e/combat#combat-à-distance--restrictions-et-règles-de-tir",
+          "5e/combat#ranged-combat--opposition-au-tir-weapon-groups-et-reach",
+          "5e/combat#reload--le-rechargement-repeater-et-rapid-reload",
+          "5e/combat#shooting-into-a-group--tirer-dans-un-groupe-ou-dans-une-mêlée",
+          "5e/combat#scatter--la-déviation"
         ]
       },
       {
         "titre": "Tirer",
         "sections": [
           "4e/combat#combat-à-distance--restrictions-et-règles-de-tir",
-          [
-            "5e/combat#ranged-combat--opposition-au-tir-weapon-groups-et-reach",
-            "Combat à distance"
-          ],
+          "5e/combat#ranged-combat--opposition-au-tir-weapon-groups-et-reach",
           "5e/combat#reload--le-rechargement-repeater-et-rapid-reload",
           "5e/combat#shooting-into-a-group--tirer-dans-un-groupe-ou-dans-une-mêlée",
-          "5e/combat#scatter--la-déviation"
+          "5e/combat#scatter--la-déviation",
+          "4e/combat#résolution-dune-attaque--les-4-étapes",
+          "5e/combat#attacking--les-quatre-étapes-de-lattaque"
         ]
       },
       {
@@ -74,11 +77,9 @@
         "sections": [
           "4e/combat#avantage--gain-bénéfices-et-perte",
           "5e/combat#momentum--gagner-perdre-et-dépenser-le-momentum",
-          [
-            "5e/combat#advantage-and-disadvantage-in-combat--inventaire-des-sources",
-            "Avantage et Désavantage : d'où ils viennent"
-          ],
+          "5e/combat#advantage-and-disadvantage-in-combat--inventaire-des-sources",
           "5e/combat#leadership-in-combat--ordres-ralliement-et-transfert-de-momentum",
+          "5e/combat#intimidate-in-combat--lintimidation",
           "4e/combat#aa--système-davantage-de-groupe"
         ]
       },
@@ -87,10 +88,7 @@
         "sections": [
           "4e/combat#critiques-et-frappe-mortelle",
           "4e/combat#maladresses-oups--et-incident-de-tir",
-          [
-            "5e/combat#critical-hits-and-fumbles--oops-table-et-misfires",
-            "Coups critiques, Maladresses et Incidents de Tir"
-          ]
+          "5e/combat#critical-hits-and-fumbles--oops-table-et-misfires"
         ]
       },
       {
@@ -114,10 +112,7 @@
         "titre": "Se battre contre plus grand",
         "sections": [
           "4e/combat#taille--catégories-et-modificateurs-de-combat",
-          [
-            "5e/bestiaire#trait-size-en-combat",
-            "La Taille en combat"
-          ]
+          "5e/bestiaire#trait-size-en-combat"
         ]
       },
       {

@@ -406,6 +406,57 @@ La chute réduite se résout ensuite par **Falling** ([combat.md](combat.md#fall
 
 ## Pursuits — les poursuites
 
+### Règle
+
+#### La poursuite › La jouer
+
+1. **Le poursuivant au plus haut Mouvement** et **le fuyard au plus bas Mouvement** font un Test opposé : Athlétisme, Conduite d'attelage, Chevaucher ou Natation. En selle ou en véhicule, compte le Mouvement de la monture. (CRB 032 l.81)
+2. **6 DR d'écart ou plus** : la poursuite est gagnée. (CRB 032 l.83)
+3. **Sinon, comptez vos atouts**, un pour chacun : vous avez gagné le Test ; le terrain vous sert, dense pour fuir ou ouvert pour poursuivre ; votre plus lent va plus vite que leur plus rapide. (CRB 032 l.93, CRB 032 l.94, CRB 032 l.95, CRB 032 l.99)
+4. **Chaque Personnage affronte un obstacle.** Il faut qu'assez d'entre vous le passent : (CRB 032 l.101)
+
+| Vos atouts | Obstacles à passer |
+|---|---|
+| 0 | Tous |
+| 1–2 | La moitié du groupe, arrondie au supérieur |
+| 3 | Un seul |
+
+(CRB 032 l.103-106)
+
+- **Le plus lent d'un camp va deux fois plus vite** que le plus rapide de l'autre : son camp gagne d'office. (CRB 032 l.83)
+- **Entre joueurs** : un seul Test opposé suffit. (CRB 032 l.87)
+
+#### La poursuite › Passer un obstacle
+
+**Le MJ le choisit, ou lance 1d10** : (CRB 032 l.110)
+
+| 1d10 | Obstacle | Test, par exemple |
+|---|---|---|
+| 1 | Un chariot renversé, marchandises partout | Athlétisme pour sauter, Esquive pour l'éviter |
+| 2 | Un garde trop curieux | Charme ou Intimidation |
+| 3 | Un bassin, un canal ou un ruisseau, jusqu'à la poitrine | Natation pour plonger, Athlétisme pour sauter |
+| 4 | Un passant hargneux ou une bête affolée | Esquive ou Corps à corps |
+| 5 | Un sol boueux ou une foule serrée | Athlétisme ou Résistance pour forcer, Intimidation pour ouvrir la voie |
+| 6 | Un long terrain découvert | Athlétisme, Conduite d'attelage ou Chevaucher |
+| 7 | Une ruelle sombre ou un feuillage épais | Discrétion pour se cacher, Pistage pour suivre |
+| 8 | Un nid-de-poule ou une racine | Résistance, ou Emprise sur les animaux pour la monture |
+| 9 | Il faut passer par les toits ou les arbres | Athlétisme pour sauter, Escalade |
+| 10 | Un dédale de ruelles ou de ravins | Perception pour les revoir, Orientation pour ne pas te perdre |
+
+(CRB 032 l.130-141)
+
+- **6 DR ou plus** : tu donnes un Avantage au Test d'un autre Personnage. (CRB 032 l.112)
+- **Une possession qui aide**, comme une corde pour grimper, donne un Avantage. Le MJ a le dernier mot. (CRB 032 l.114)
+
+#### La poursuite › L'issue
+
+- **Vous fuyez et gagnez** : vous leur échappez. (CRB 032 l.120)
+- **Vous fuyez et perdez** : ils vous coincent. Qui a passé son obstacle peut s'enfuir, et laisser les autres. (CRB 032 l.124)
+- **Vous poursuivez et gagnez** : vous les coincez, et ils ne peuvent pas s'enfuir aussitôt. (CRB 032 l.122)
+- **Vous poursuivez et perdez** : ils s'échappent, et laissent peut-être des indices. Qui a passé son obstacle peut continuer seul, avec une occasion d'attaquer ou de retenir le plus lent. (CRB 032 l.126)
+
+### Preuves
+
 Ceux qui fuient sont la **Quarry**, ceux qui les poursuivent les **Pursuers** (`CRB 032 l.81`).
 
 **1. Le Test opposé.** Le poursuivant au Movement le plus haut fait un Test opposé contre le poursuivi au Movement le plus bas : Athletics d'ordinaire, Drive, Ride ou Swim selon les circonstances ; à monture ou à véhicule, c'est leur Movement qui compte (`CRB 032 l.81`).

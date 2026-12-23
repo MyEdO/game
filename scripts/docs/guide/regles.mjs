@@ -53,12 +53,15 @@ function tableDuLivre(ref) {
   return rangeesDe(texteDuChapitre(sigle, ch, LECTEUR_DU_DISQUE).texte.split('\n').slice(Number(debut) - 1, Number(fin)))
 }
 
+/** Le titre d'une colonne de jets : « 1d100 », « Jet », « Lancer », « Résultat ». */
+const SE_TIRE = /\d*d\d+|^(?:Jet|Lancer|Résultat)?$/i
+
 /** @typedef {(texte: string) => string} Phrase */
 /** @param {string[][]} rangees @param {Phrase} phrase */
 function tableHtml(rangees, phrase) {
   const html = rangees.map(([jet, ...suite]) => [jet, ...suite.map(phrase)])
   const sansTitre = jetDe(rangees[0][0]) ? html : html.slice(1)
-  const aTirer = sansTitre.length >= 10 && tableATirer(sansTitre, sansTitre === html ? [] : html[0])
+  const aTirer = sansTitre.length >= 10 && (sansTitre === html || SE_TIRE.test(rangees[0][0])) && tableATirer(sansTitre, sansTitre === html ? [] : html[0])
   if (aTirer) return aTirer
   const largeur = Math.max(...html.map((r) => r.length))
   return `<div class="tw"><table>${html.map(([jet, ...suite], i) => {

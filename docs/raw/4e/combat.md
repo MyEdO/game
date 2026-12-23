@@ -72,6 +72,40 @@
 
 ## Structure du Round et ordre d'Initiative
 
+### Règle
+
+#### Un combat › Le déroulement
+
+1. **Qui est surpris ?** Le MJ le décide, en général au premier Round seulement. (LDB 13 l.21)
+2. **Le Round commence** : ce qui arrive « au début du Round » arrive maintenant. (LDB 13 l.22)
+3. **Chacun joue son Tour**, dans l'ordre d'Initiative : un Mouvement et une Action. (LDB 13 l.23)
+4. **Le Round finit** quand tous ont joué : ce qui arrive « à la fin du Round » arrive maintenant. (LDB 13 l.24)
+5. **Un nouveau Round commence**, sans surprise cette fois, jusqu'à ce qu'un camp fuie ou soit vaincu. (LDB 13 l.19, LDB 13 l.25)
+
+**Un Round** dure quelques secondes. Le MJ peut en décider autrement. (LDB 13 l.13)
+
+#### Un combat › Qui joue en premier
+
+- **La plus haute Initiative d'abord**, à chaque Round. (LDB 13 l.29)
+- **À égalité** : la plus haute Agilité. Encore à égalité : un Test opposé d'Agilité. (LDB 13 l.31)
+- **Certains Talents** changent cet ordre. (LDB 13 l.31)
+
+#### Un combat › Tirer l'Initiative au sort
+
+**Au choix**, à la place de l'ordre fixe : (LDB 13 l.37)
+
+- un Test d'Initiative, et on compare les DR ; (LDB 13 l.39)
+- 1d10 + ton Initiative ; (LDB 13 l.40)
+- 1d10 + tes Bonus d'Agilité et d'Initiative. (LDB 13 l.41)
+
+**Lance une fois pour tout le combat**, ou à chaque Round. (LDB 13 l.43)
+
+#### Un combat › Hors combat
+
+**Le MJ peut compter en Rounds** quand le temps presse, par exemple pour un Test étendu : un Test par Round. (LDB 13 l.47)
+
+### Preuves
+
 En Combat, le temps est découpé pour gérer le timing des actions opposées. Trois unités structurent ce découpage (`LDB 13 l.11-15`) :
 
 - **Round** : le temps nécessaire pour qu'un Personnage effectue un Test et se mette en place — en général « quelques secondes », mais c'est le MJ qui décide de la durée réelle si nécessaire.
@@ -151,6 +185,26 @@ Hors Combat, la mesure du temps des actions est **bien plus flexible**. Mais il 
 
 ## Surprise
 
+### Règle
+
+#### La Surprise › Surprendre l'ennemi
+
+- **En te cachant** : un Test de Discrétion. (LDB 13 l.53)
+- **En attaquant** par derrière, dans le noir, dans le brouillard ou d'en haut. (LDB 13 l.56)
+- **Pendant une distraction** : une détonation, une rixe, un sermon. (LDB 13 l.57)
+- **Quand il ne se méfie pas du tout** : il est surpris d'office. (LDB 13 l.58)
+- **Autrement** : le MJ a le dernier mot. (LDB 13 l.59)
+
+#### La Surprise › Repérer l'embuscade
+
+1. **S'il y a une chance de la voir**, faites un Test opposé de Discrétion et de Perception : la plus faible Discrétion de l'embuscade contre chaque guetteur. (LDB 13 l.67)
+2. **Chaque guetteur battu est *Surpris*.** (LDB 13 l.67)
+3. **S'il n'y a aucune chance de la voir**, certains Talents évitent encore la Surprise, comme *Vigilance*. (LDB 13 l.63, LDB 13 l.65)
+
+**Un point de Détermination** t'enlève l'État *Surpris*. (LDB 13 l.71)
+
+### Preuves
+
 La **Surprise** représente le fait de prendre un adversaire au dépourvu au tout début d'un combat : elle confère « un énorme avantage » au camp embusqué. Le MJ décide, à l'**étape 1 du Résumé d'un Combat** (« Déterminer la Surprise »), si certains Personnages sont *surpris*. **Cela ne se produit normalement que lors du premier Round de combat** (`LDB 13 l.21`).
 
 ### Conditions qui peuvent accorder la Surprise (LDB 13 l.51-59)
@@ -216,6 +270,28 @@ L'État *Surpris* signifie : « Vous avez été pris au dépourvu et vous n'ête
 ---
 
 ## Action, Mouvement et options du Tour
+
+### Règle
+
+#### Ton Tour › Un Mouvement et une Action
+
+- **Dans l'ordre que tu veux.** (LDB 13 l.79)
+- **Tu peux te passer de l'un ou de l'autre**, mais il est perdu jusqu'au Round suivant. (LDB 13 l.79)
+- **Une Action** : tout ce qui tient dans un Round. Le MJ dit s'il faut un Test, et lequel. (LDB 13 l.94, LDB 13 l.96)
+- **Un saut ou une escalade qui demande un Test** prend aussi ton Action. (LDB 13 l.88)
+- **Sans précision**, un Test de combat est Intermédiaire (+0). (LDB 13 l.118)
+
+#### Ton Tour › Les actions gratuites
+
+- **Dégainer, boire une potion** : elles ne prennent pas ton Action. Le MJ décide de ce qui en est une. (LDB 13 l.106)
+- **S'il faut un Test**, ce n'en est pas une. (LDB 13 l.106)
+- ***Engagé***, tu peux perdre celles qui demandent de la concentration ou t'exposent. (LDB 13 l.106)
+
+#### Ton Tour › Sur la Défensive
+
+**Prends ton Action et choisis une Compétence** pour te défendre : parer, esquiver, dissiper. Tu as +20 aux Tests de défense jusqu'au début de ton prochain Tour. (LDB 13 l.110)
+
+### Preuves
 
 Lorsqu'un combat débute, le temps se découpe en **Rounds**, eux-mêmes subdivisés en **Tours** : « Au cours d'un Round, chaque combattant a un tour pour effectuer une Action et un Mouvement. » Chaque combattant joue son tour dans l'**ordre d'Initiative**, de la valeur la plus élevée à la plus basse (`LDB 13 l.14-15`). Ce topic décrit ce qu'un combattant peut faire pendant *son* tour : son Mouvement, son Action, les Actions Gratuites, l'option « Sur la Défensive », et la difficulté supposée par défaut.
 
@@ -314,16 +390,6 @@ Pour votre **Action**, vous pouvez vous mettre **Sur la Défensive** : choisisse
 **Te défendre autrement.** Si le MJ l'accepte, avec Intimidation, Charme, Commandement ou une autre Compétence, mais sans pouvoir porter de Coup critique. (LDB 13 l.167)
 
 **Engagé.** Tu l'es avec qui tu attaques ou qui t'attaque au corps à corps. Un Round complet sans vous attaquer, et vous ne l'êtes plus. (LDB 13 l.171)
-
-**Tes Avantages.** +10 chacun, à l'attaque comme à la défense. (LDB 14 l.215)
-
-#### L'attaque › Toucher à distance
-
-**Il te faut.** Une cible à portée de ton arme, et que tu vois. (LDB 13 l.114)
-
-**Tirer.** Test de Projectiles. Réussi, tu touches et gagnes +1 Avantage ; raté, tu manques. La cible ne s'oppose pas, sauf par Esquive à bout portant, avec un bouclier assez large, ou par Corps à corps si vous êtes Engagés l'un contre l'autre. (LDB 13 l.125, LDB 14 l.40, LDB 14 l.44)
-
-**Tu es Engagé et tu veux tirer.** Impossible, sauf avec une arme Pistolet. (LDB 14 l.41)
 
 **Tes Avantages.** +10 chacun, à l'attaque comme à la défense. (LDB 14 l.215)
 
@@ -515,6 +581,37 @@ Ce tableau est celui des cibles à **forme humanoïde** (bipède). Les créature
 ---
 
 ## Critiques et Frappe Mortelle
+
+### Règle
+
+#### Coup critique › Un double réussi
+
+- **Un double réussi** à un Test de Corps à corps ou de Projectiles, en attaque comme en défense. (LDB 13 l.183, LDB 14 l.3)
+- **Avec une arme Empaleuse** : aussi 10, 20, 30 et ainsi de suite, si le Test est réussi. (LDB 62 l.248)
+
+#### Coup critique › Ce qui se passe
+
+1. **Tire l'endroit** : 1d100 sur le tableau « Où ça touche », sans inverser ton jet. Les Dégâts du coup vont au même endroit. (LDB 18 l.53, LDB 18 l.55)
+2. **Tire la Blessure critique** : 1d100 sur le Tableau des Critiques de cet endroit. (LDB 18 l.53)
+3. **La cible perd les Points de Blessure écrits**, sans compter ni Bonus d'Endurance ni armure, et subit les effets écrits. (LDB 18 l.53)
+
+Le DR et le vainqueur du Test opposé ne changent pas. (LDB 14 l.3)
+
+#### Coup critique › Retenir tes coups
+
+**Dis-le avant de lancer** : tu ignores les Coups critiques que tu obtiens. (LDB 18 l.30) <!-- id: retenir -->
+
+**Dis-le avant de lancer** : tu n'infliges une Blessure critique que si ta cible tombe à 0. (AA 07 l.59) <!-- remplace: retenir --> <!-- 4e -->
+
+**Impossible** avec un projectile, un sort ou une arme qui met En Flammes. Ton arme perd Empaleuse, Percutante, Perforante et Taille. (AA 07 l.61) <!-- 4e -->
+
+#### Coup critique › Frappe mortelle
+
+**Au choix de la table.** Tu tues un adversaire d'un seul coup au corps à corps : prends sa place et attaque un autre adversaire. Autant de fois que ton Bonus de Capacité de Combat. (LDB 14 l.9)
+
+**Une créature plus grande** peut le faire à chaque coup réussi, même si sa cible survit. (LDB 85 l.362)
+
+### Preuves
 
 Un **Coup Critique** représente le coup extraordinaire dans le feu du combat. Cette entrée couvre uniquement **comment un Critique se déclenche, son effet immédiat, et l'option de balayage « Frappe Mortelle »**. Le détail des séquelles (Tableaux des Critiques ligne par ligne, fractures, déchirures, amputations) relève de l'entrée *Blessures critiques (Tableaux)* / *Traumatisme* ; seuls les éléments mécaniques nécessaires à comprendre le déclenchement et la résolution sont transcrits ici (avec les en-têtes des tables et l'intégralité des tables alternatives d'*Aux Armes*, qui sont la donnée additive autorisée).
 
@@ -747,6 +844,32 @@ Ces tables **remplacent** celles du LDB. Les **quatre tableaux complets** (Tête
 
 ## Maladresses, Oups ! et Incident de Tir
 
+### Règle
+
+#### Maladresse › Un double raté
+
+**Un double raté** à un Test de combat. Dans un Test opposé, tu peux gagner l'échange et subir quand même ta Maladresse. (LDB 14 l.13, LDB 14 l.19)
+
+#### Maladresse › Tableau des Oups !
+
+| 1d100 | Ce qui t'arrive |
+|---|---|
+| 01-20 | **Tu te blesses.** Tu perds 1 Blessure, sans compter ni Bonus d'Endurance ni armure. |
+| 21-40 | **Ton arme s'abîme** et subit 1 Dégât. Au prochain Round, tu agis en dernier. |
+| 41-60 | **Tu es mal placé.** −10 à ton Action au prochain Round. |
+| 61-70 | **Tu trébuches.** Tu perds ton prochain Mouvement. |
+| 71-80 | **Tu lâches prise.** Tu perds ta prochaine Action. |
+| 81-90 | **Tu te tords la cheville.** Déchirure musculaire (Mineure), qui compte comme une Blessure critique. |
+| 91-00 | **Tu touches un allié** à portée, au hasard. Le chiffre des unités de ton jet donne le DR. Sans allié à portée, tu te frappes : tu es Sonné. |
+
+(LDB 14 l.24-30)
+
+#### Maladresse › Incident de tir
+
+**Maladresse et nombre pair** avec une arme à poudre noire, mécanique ou explosive : elle explose dans ta main. Tu subis tous ses Dégâts au bras principal, le chiffre des unités de ton jet donne le DR, et l'arme est détruite. (LDB 14 l.34)
+
+### Preuves
+
 ### Définition d'une Maladresse
 
 Une **Maladresse** est l'inverse exact d'un **Critique** : *tout Test de combat (Corps à corps ou Projectiles) qui est un **échec** et dont le résultat du d100 est un **double** est une Maladresse*. Les doubles sont `11, 22, 33, 44, 55, 66, 77, 88, 99` et `00` (= 100). Quand cela arrive, « quelque chose de très déplaisant vient de se produire » : dans la plupart des cas on consulte le **Tableau des Oups !**, sauf cas particuliers (armes à Poudre noire / mécaniques / explosives → **Incident de Tir**).
@@ -829,6 +952,103 @@ Le *Lancer pour Toucher* de Corps à corps étant un Test opposé, le **défense
 ---
 
 ## Combat à Distance : restrictions et règles de tir
+
+### Règle
+
+#### L'attaque › Toucher à distance
+
+**Il te faut.** Une cible à portée de ton arme, et que tu vois. (LDB 13 l.114)
+
+**Tirer.** Test de Projectiles. Réussi, tu touches et gagnes +1 Avantage ; raté, tu manques. La cible ne s'oppose pas, sauf par Esquive à bout portant, avec un bouclier assez large, ou par Corps à corps si vous êtes Engagés l'un contre l'autre. (LDB 13 l.125, LDB 14 l.40, LDB 14 l.44)
+
+**Tu es Engagé et tu veux tirer.** Impossible, sauf avec une arme Pistolet. (LDB 14 l.41)
+
+**Tes Avantages.** +10 chacun, à l'attaque comme à la défense. (LDB 14 l.215)
+
+#### Bonus et malus › À distance
+
+Tout s'additionne, entre −30 et +60. (LDB 14 l.95)
+
+- **+60** : cible Monstrueuse (géant). (LDB 14 l.52)
+- **+60** : foule de treize ou plus. (LDB 14 l.53)
+- **+40** : bout portant. (LDB 14 l.54)
+- **+40** : cible Énorme (griffon). (LDB 14 l.55)
+- **+40** : groupe de sept à douze. (LDB 14 l.57)
+- **+20** : portée Courte (moins de la moitié de la portée). (LDB 14 l.59)
+- **+20** : cible Grande (ogre, cheval). (LDB 14 l.58)
+- **+20** : groupe de trois à six. (LDB 14 l.60)
+- **+20** : ton Action précédente a servi à viser. (LDB 14 l.61)
+- **−10** : portée Longue (jusqu'au double). (LDB 14 l.69)
+- **−10** : petite cible (enfant). (LDB 14 l.71)
+- **−10** : derrière une haie. (LDB 14 l.72)
+- **−10** : tu te déplaces dans le même Round. (LDB 14 l.70)
+- **−20** : cible Très Petite (chat). (LDB 14 l.80)
+- **−20** : derrière une barrière en bois. (LDB 14 l.81)
+- **−20** : cachée par le brouillard ou l'obscurité. (LDB 14 l.75)
+- **−20** : tempête. (LDB 14 l.76)
+- **−20** : tu vises une localisation précise. (LDB 14 l.73)
+- **−30** : portée Extrême (jusqu'au triple). (LDB 14 l.84)
+- **−30** : cible Minuscule (souris). (LDB 14 l.83)
+- **−30** : derrière un mur. (LDB 14 l.86)
+- **−30** : tu tires dans l'obscurité. (LDB 14 l.85)
+
+#### Bonus et malus › Tirer dans un groupe ou une mêlée
+
+**Tirer dans un groupe.** Le MJ tire au hasard qui est touché. (LDB 14 l.106)
+
+**Touché grâce au seul bonus.** Si seul le bonus de groupe ou de Taille change ton échec en réussite, tu touches avec 0 DR. (LDB 14 l.106, LDB 14 l.120)
+
+**Tirer dans la mêlée, règle optionnelle.** −20. Si c'est ce malus qui te fait manquer, tu touches au hasard un adversaire de ta cible. Si peu t'importe qui tu touches, compte plutôt le bonus de groupe. (LDB 14 l.116)
+
+#### L'arme à distance › Portées
+
+La Portée écrite sur l'arme est sa portée Moyenne, sans bonus ni malus. (LDB 62 l.196)
+
+| Portée | Jusqu'à |
+|---|---|
+| Bout portant | Portée ÷ 10 |
+| Courte | Portée ÷ 2 |
+| Moyenne | Portée |
+| Longue | Portée × 2 |
+| Extrême | Portée × 3 |
+
+(LDB 62 l.196, LDB 62 l.200-206)
+
+#### L'arme à distance › Recharger
+
+- **Arme avec Recharge** : un Test étendu de Projectiles. L'arme est prête quand tes DR atteignent l'Indice de Recharge. (LDB 62 l.335)
+- **Interrompu** : tu recommences à zéro. (LDB 62 l.335)
+- **À répétition** : l'arme tire autant de coups que son Indice, puis se recharge entièrement. (LDB 62 l.231)
+- **Talent *Rechargement rapide*** : ajoute son niveau en DR à ces Tests. (LDB 10 l.998)
+
+#### L'arme à distance › Sans la bonne Compétence
+
+**Impossible de tirer**, sauf : (LDB 62 l.180)
+
+- **arbalète et armes de lancer** : avec ta Capacité de Tir ; (LDB 62 l.184)
+- **armes d'ingénierie** : avec Projectiles (Poudre noire) ; (LDB 62 l.188)
+- **poudre noire et explosifs** : avec Projectiles (Ingénierie), sans rien perdre. (LDB 62 l.192)
+
+Dans les deux premiers cas, l'arme perd ses Atouts et garde ses Défauts. (LDB 62 l.184, LDB 62 l.188)
+
+#### L'arme à distance › Arme de jet qui manque
+
+Lance 1d10. T est la cible. (LDB 14 l.144)
+
+| 1 | 2 | 3 |
+|---|---|---|
+| 4 | T | 5 |
+| 6 | 7 | 8 |
+
+(LDB 14 l.146-149)
+
+- **1 à 8** : elle part dans cette direction, à 2d10 mètres, mais jamais plus loin que la moitié de la distance entre toi et la cible. (LDB 14 l.151)
+- **9** : elle tombe à tes pieds. (LDB 14 l.151)
+- **10** : elle tombe aux pieds de la cible. (LDB 14 l.151)
+
+Sers-t'en chaque fois qu'il faut une direction au hasard. (LDB 14 l.151)
+
+### Preuves
 
 Le combat à distance utilise la Compétence **Projectiles** (pour l'arme employée). Il diffère du Corps à corps sur trois points structurants : ce n'est **pas** un Test opposé par défaut, le défenseur ne gagne **aucun Avantage**, et plusieurs **restrictions** encadrent quand et comment on peut tirer. Cette entrée consolide les règles du chapitre Combat du Livre de base (résumé de l'attaque à distance + section « Combat À Distance » + cas spéciaux), réparties entre deux fichiers source (`13 - Combat.md`, pages PDF 158-161, et `14 - Critiques et Maladresses.md`, pages PDF 162-165) qui forment un seul et même chapitre Combat.
 
@@ -981,39 +1201,6 @@ Sans rien de tout cela, le Test est Intermédiaire (+0). Tout s'additionne, entr
 
 **En sous-nombre.** À la fin de chaque Round, chaque adversaire en sous-nombre perd 1 Avantage. (LDB 14 l.110)
 
-#### Bonus et malus › À distance
-
-Tout s'additionne, entre −30 et +60. (LDB 14 l.95)
-
-- **+60** : cible Monstrueuse (géant). (LDB 14 l.52)
-- **+60** : foule de treize ou plus. (LDB 14 l.53)
-- **+40** : bout portant. (LDB 14 l.54)
-- **+40** : cible Énorme (griffon). (LDB 14 l.55)
-- **+40** : groupe de sept à douze. (LDB 14 l.57)
-- **+20** : portée Courte (moins de la moitié de la portée). (LDB 14 l.59)
-- **+20** : cible Grande (ogre, cheval). (LDB 14 l.58)
-- **+20** : groupe de trois à six. (LDB 14 l.60)
-- **+20** : ton Action précédente a servi à viser. (LDB 14 l.61)
-- **−10** : portée Longue (jusqu'au double). (LDB 14 l.69)
-- **−10** : petite cible (enfant). (LDB 14 l.71)
-- **−10** : derrière une haie. (LDB 14 l.72)
-- **−10** : tu te déplaces dans le même Round. (LDB 14 l.70)
-- **−20** : cible Très Petite (chat). (LDB 14 l.80)
-- **−20** : derrière une barrière en bois. (LDB 14 l.81)
-- **−20** : cachée par le brouillard ou l'obscurité. (LDB 14 l.75)
-- **−20** : tempête. (LDB 14 l.76)
-- **−20** : tu vises une localisation précise. (LDB 14 l.73)
-- **−30** : portée Extrême (jusqu'au triple). (LDB 14 l.84)
-- **−30** : cible Minuscule (souris). (LDB 14 l.83)
-- **−30** : derrière un mur. (LDB 14 l.86)
-- **−30** : tu tires dans l'obscurité. (LDB 14 l.85)
-
-**Tirer dans un groupe.** Le MJ tire au hasard qui est touché. (LDB 14 l.106)
-
-**Touché grâce au seul bonus.** Si seul le bonus de groupe ou de Taille change ton échec en réussite, tu touches avec 0 DR. (LDB 14 l.106, LDB 14 l.120)
-
-**Tirer dans la mêlée, règle optionnelle.** −20. Si c'est ce malus qui te fait manquer, tu touches au hasard un adversaire de ta cible. Si peu t'importe qui tu touches, compte plutôt le bonus de groupe. (LDB 14 l.116)
-
 ### Preuves
 
 Comme tous les Tests, les **Tests de Combat** (Corps à corps et Projectiles) peuvent être modifiés pour refléter le terrain, la météo et une foule d'autres facteurs. La **Difficulté par défaut d'un Combat est Intermédiaire (+0)** : si rien n'est précisé, on utilise Intermédiaire. Le MJ décide en dernier ressort de la Difficulté d'un Test ; les exemples ci-dessous servent de guide quand une situation n'est pas listée.
@@ -1124,6 +1311,34 @@ Règle optionnelle pour le tir sur une cible déjà _Engagée_ avec un (ou des) 
 ---
 
 ## Deux armes, Dispersion et Mains nues
+
+### Règle
+
+#### Deux armes › Tes deux mains
+
+- **Une arme dans chaque main** : des armes de mêlée à une main, ou des pistolets. (LDB 14 l.138)
+- **Tu attaques avec la main de ton choix.** Main secondaire : −20. (LDB 14 l.139)
+- **Talent *Ambidextre*** : −10 au lieu de −20. Pris deux fois, aucun malus. (LDB 10 l.50)
+- **Parer de la main secondaire** : sans malus avec une arme Défensive et Corps à corps (Parade). (LDB 62 l.151)
+
+#### Deux armes › Attaquer des deux
+
+**Il te faut** le Talent *Maniement de deux armes*. C'est une seule Action. (LDB 14 l.140, LDB 10 l.773)
+
+1. **Attaque avec ta main principale** et garde ton jet. (LDB 10 l.773)
+2. **Si tu touches, attaque avec l'autre main** un adversaire de ton choix. Prends ton premier jet inversé, avec le malus de main secondaire : 34 devient 43. Il lance une nouvelle défense. (LDB 10 l.773)
+
+- **Premier coup critique** : le jet de la Blessure critique sert de second jet. (LDB 10 l.773)
+- **Jusqu'à ton prochain Tour** : −10 à toutes tes défenses. (LDB 10 l.773)
+- **Avantages** : tu n'en gagnes que si les deux attaques touchent. (LDB 10 l.773)
+
+#### Mains nues › Frapper
+
+**Test de Corps à corps (Bagarre)**, comme toute attaque. (LDB 14 l.155)
+
+**Dégâts** : ton Bonus de Force, + DR. Les mains nues sont Inoffensives : l'armure de la cible est doublée, et le coup peut ne rien lui enlever. (LDB 62 l.28, LDB 62 l.327)
+
+### Preuves
 
 Trois sous-systèmes de combat du Livre de Base WFRP4 (tous traités aux pages 164-165, fichier `LDB 14`), plus la table des **Armes de Bagarre** d'*Aux Armes* qui étend le combat à mains nues.
 
@@ -1245,6 +1460,34 @@ Notes mécaniques par arme (`AA 08 l.228-260`) :
 ---
 
 ## Empoignade
+
+### Règle
+
+#### Empoigner › Saisir
+
+**À mains nues, dis-le avant de lancer.** Si tu gagnes l'échange, pas de Dégâts : vous êtes Empoignés, et ton adversaire est Empêtré. (LDB 14 l.159)
+
+#### Empoigner › À ton Tour, empoigné
+
+**Tu as plus d'Avantages que lui** : tu peux te libérer et bouger, sans compter comme Engagé. (LDB 14 l.161)
+
+**Sinon, ton Action est un Test opposé de Force.** Gagné, choisis : (LDB 14 l.161)
+
+- tu le blesses : Bonus de Force + DR, sans compter l'armure, à l'endroit donné par ton jet ; (LDB 14 l.163)
+- tu lui donnes un État Empêtré ; (LDB 14 l.165)
+- tu perds un État Empêtré, et 1 de plus par DR. (LDB 14 l.165)
+
+**Perdu**, tu ne fais rien d'autre et il gagne +1 Avantage. (LDB 14 l.167)
+
+#### Empoigner › Frapper des gens empoignés
+
+**Quand tu n'es pas dans l'empoignade** : +20 pour toucher celui qui a le moins d'Avantages, +10 pour toucher l'autre. (LDB 14 l.169)
+
+#### Empoigner › Essayer autre chose
+
+**Si le MJ l'accepte**, un autre Test remplace la Force : Langue (Magick) pour un sort, Charme ou Commandement pour qu'il lâche. Raté, le MJ peut te donner un État Empêtré de plus. (LDB 14 l.173)
+
+### Preuves
 
 L'**Empoignade** est l'option de combat qui permet, lors d'un **Combat à mains nues**, de saisir et d'immobiliser un adversaire au lieu de lui infliger des Dégâts. Elle ne se déclenche que dans le cadre d'un **Test de Corps à corps (Bagarre)** : un combat à mains nues réussi se gère exactement comme n'importe quel autre Test de Combat, mais ouvre cette option supplémentaire.
 
@@ -1456,6 +1699,64 @@ Aptitudes d'entraînement des animaux (LDB 85 l.110) qui neutralisent ce Trait :
 
 ## Avantage : gain, bénéfices et perte
 
+### Règle
+
+#### Prendre le dessus › En combat
+
+**Des Avantages.** Chacun compte les siens, avec des jetons ou sur sa feuille. (LDB 14 l.191)
+
+#### Prendre le dessus › Ce que ça donne
+
+**+10 par Avantage** aux Tests de combat, à l'attaque comme à la défense, et aux Tests de Psychologie. Cinq Avantages donnent +50. (LDB 14 l.215)
+
+#### Prendre le dessus › Gagner
+
+- **+1** : tu gagnes un Test opposé en combat. (LDB 14 l.208)
+- **+1** : tu blesses un adversaire sans Test opposé. (LDB 14 l.209)
+- **+1** : tu attaques un ennemi Surpris. (LDB 14 l.204)
+- **+1** : tu charges. (LDB 14 l.205)
+- **+1** : tu te sers d'une Compétence pour te placer mieux que lui. (LDB 14 l.206)
+- **+1 au moins** : tu bats un PNJ important. Jusqu'à +2 pour le grand ennemi du groupe. (LDB 14 l.207)
+
+Certains Talents en donnent aussi, et le MJ peut en donner pour d'autres raisons. (LDB 14 l.202, LDB 14 l.211)
+
+#### Prendre le dessus › Perdre
+
+- **Tous** : tu perds un Test opposé en combat. (LDB 14 l.219)
+- **Tous** : tu perds une Blessure. (LDB 14 l.219)
+- **Tous** : le combat s'arrête. (LDB 14 l.219)
+- **1** : tu n'en as gagné aucun ce Round. (LDB 14 l.219)
+- **1** : tu finis le Round en sous-nombre. (LDB 14 l.219)
+
+#### Prendre le dessus › Dépenser
+
+**Pour te désengager** : tu sacrifies ta supériorité et tu quittes le combat. (LDB 14 l.219)
+
+#### Prendre le dessus › Un plafond
+
+**Au choix de la table**, on limite les Avantages : (LDB 14 l.195)
+
+- à ton Bonus d'Initiative ; (LDB 14 l.197)
+- ou au même nombre pour tous : 2, 4 ou plus. (LDB 14 l.198)
+
+#### Commander et menacer › Donner un ordre
+
+**Test de Commandement.** Tu commandes autant de personnes que ton Bonus de Sociabilité + tes DR. Le Test est opposé au Calme de la cible si elle n'est pas sous tes ordres, ou si l'ordre est très risqué. (LDB 09 l.124)
+
+#### Commander et menacer › Encourager
+
+**Test de Commandement réussi** : tes subalternes ont +10 aux Tests de Psychologie jusqu'à la fin du prochain Round. (LDB 09 l.126)
+
+#### Commander et menacer › Passer l'avantage à un allié
+
+**Test de Commandement réussi** : tu donnes 1 de tes Avantages à un allié qui t'entend, et 1 de plus par DR, au même ou à d'autres. (LDB 09 l.128)
+
+#### Commander et menacer › Intimider
+
+**Test d'Intimidation opposé au Calme.** Réussi, tu intimides autant de cibles que ton Bonus de Force + tes DR. Chacune recule, s'écarte et se tait, ou se prépare au combat. (LDB 09 l.273)
+
+### Preuves
+
 L'**Avantage** représente votre **vitesse en combat** : il se gagne lorsqu'on se montre plus malin que ses adversaires, qu'on les domine ou qu'on les bat. Il se matérialise par des **jetons / pions / compteurs** (ou une simple note sur la feuille). Chaque combattant suit ses propres pions Avantage. La gestion est explicitement laissée à l'appréciation du MJ : les sources listées ci-dessous sont des exemples « loin d'être exhaustifs », et le MJ peut attribuer des pions selon les circonstances.
 
 ### Bénéfices — ce que rapporte chaque pion
@@ -1529,6 +1830,45 @@ Le **Bras de fer** est un Test opposé **étendu** de **Force Intermédiaire (+0
 ---
 
 ## Déplacement en combat : Marche, Course, Charge, grille
+
+### Règle
+
+#### Se déplacer › La distance
+
+**Avec ton Mouvement**, sans Test : (LDB 15 l.16)
+
+| Mouvement | Marche | Course |
+|---|---|---|
+| 1 | 2 mètres | 4 mètres |
+| 2 | 4 mètres | 8 mètres |
+| 3 | 6 mètres | 12 mètres |
+| 4 | 8 mètres | 16 mètres |
+| 5 | 10 mètres | 20 mètres |
+| 6 | 12 mètres | 24 mètres |
+| 7 | 14 mètres | 28 mètres |
+| 8 | 16 mètres | 32 mètres |
+| 9 | 18 mètres | 36 mètres |
+| 10 | 20 mètres | 40 mètres |
+
+(LDB 15 l.20-31)
+
+**Sur un plan** : une case vaut 2 mètres. Une grande créature en occupe plusieurs. (LDB 15 l.12)
+
+#### Se déplacer › Courir plus loin
+
+1. **Prends ton Action** : Test d'Athlétisme Accessible (+20). (LDB 15 l.41)
+2. **Ajoute à ton Mouvement du Round** ta distance de Course, plus tes DR en mètres. (LDB 15 l.41)
+
+**Exemple** : Mouvement 4 et −2 DR, 14 mètres de plus. (LDB 15 l.41)
+
+#### Se déplacer › Charger
+
+- **Il te faut** ne pas être *Engagé*. (LDB 15 l.35)
+- **Prends ton Mouvement**, jusqu'à ta distance de Course. (LDB 15 l.35, LDB 15 l.37)
+- **Ton Action est alors une attaque** au corps à corps. (LDB 15 l.35)
+- **+1 Avantage** si la cible était au moins à autant de mètres que ton Mouvement. (LDB 15 l.37)
+
+### Preuves
 
 En combat, chacun dispose à son tour d'un **Mouvement** (déplacement) **et** d'une **Action**. Le déplacement gratuit du tour est régi par la caractéristique **Mouvement** (M, valeur 0 à 10), qui se lit dans le **Tableau des Mouvements** ci-dessous : il donne, en mètres, la distance parcourue **sans avoir à effectuer un Test d'Athlétisme**. C'est le « Mouvement du Tour ». La **Course** et la **Charge** sont des emplois particuliers de ce Mouvement, détaillés plus bas.
 
@@ -1644,6 +1984,29 @@ Les tailles du corps, bornes de la plage :
 ---
 
 ## Désengagement et Fuite
+
+### Règle
+
+#### Quitter le corps à corps › Engagé
+
+- **Tu l'es** avec qui tu attaques ou qui t'attaque au corps à corps. (LDB 13 l.171)
+- **Tu ne l'es plus** après un Round complet sans vous attaquer. (LDB 13 l.171)
+
+#### Quitter le corps à corps › Te désengager
+
+- **Tu as plus d'Avantages que ton adversaire** : perds-les tous, et pars sans risque. Tu peux Charger quelqu'un d'autre, courir ou tirer. (LDB 15 l.47)
+- **Sinon, prends ton Action** : un Test opposé, ton Esquive contre son Corps à corps. (LDB 15 l.49)
+- **Réussi** : +1 Avantage, et tu te déplaces normalement. (LDB 15 l.49)
+- **Raté** : ton adversaire gagne +1 Avantage. Tu restes, ou tu fuis. (LDB 15 l.49)
+
+#### Quitter le corps à corps › Fuir
+
+1. **Prends ton Mouvement.** Ton adversaire gagne +1 Avantage et une attaque gratuite, à +20, sans que tu puisses t'y opposer. (LDB 15 l.61, LDB 15 l.63, LDB 15 l.66)
+2. **Touché**, il gagne encore +1 Avantage, et tu fais un Test de Calme Intermédiaire (+0). (LDB 15 l.66)
+3. **Test raté** : 1 État *Brisé*, plus 1 par DR sous 0. (LDB 15 l.66)
+4. **Pars à l'opposé**, jusqu'à ta distance de Course. (LDB 15 l.68)
+
+### Preuves
 
 Quand un combattant est **Engagé** en combat (à portée de Corps à corps d'un adversaire) et qu'il ne veut plus échanger de coups, il peut quitter le contact de deux manières « propres » (**Désengagement**) ou d'une manière risquée et souvent involontaire (**Fuite**). Ces règles vivent dans le chapitre Déplacement du Livre de base, sous les titres *Désengagement* et *Fuite*.
 
@@ -1821,6 +2184,34 @@ Note (LDB 15 l.72) : dans la plupart des cas un simple Test d'**Athlétisme** (o
 ---
 
 ## Poursuite (procédure de base)
+
+### Règle
+
+#### La poursuite › La jouer
+
+1. **Le MJ fixe la Distance** : 1, presque à portée ; 4, une avance confortable ; 8, presque semé. (LDB 15 l.90)
+2. **Chacun fait un Test** : Athlétisme à pied, Chevaucher en selle, Conduite d'attelage en chariot. (LDB 15 l.92)
+3. **Compare** le pire DR des fuyards au meilleur DR des poursuivants. La différence s'ajoute à la Distance si les fuyards font mieux, et s'en retire sinon. (LDB 15 l.93)
+4. **Regarde la Distance**, puis reprends à l'étape 2 : (LDB 15 l.94)
+
+| Distance | Ce qui se passe |
+|---|---|
+| 0 ou moins | Les poursuivants les rattrapent |
+| 1–9 | La poursuite continue |
+| 10 ou plus | Les fuyards s'échappent |
+
+(LDB 15 l.94)
+
+- **Rattrapés, les fuyards** s'arrêtent et font face, ou abandonnent le plus lent et repartent. (LDB 15 l.94)
+- **Les poursuivants** choisissent alors qui s'arrête et qui continue. (LDB 15 l.94)
+- **Un meilleur Mouvement** : +1 DR par point de plus que l'autre. (LDB 15 l.106)
+
+#### La poursuite › Des complications
+
+- **Un obstacle** : à chaque Round, qui a le plus haut DR peut en créer un. Il choisit quelqu'un, qui prend −1 DR au Round suivant. (LDB 15 l.117)
+- **Le terrain** : le MJ change le Test d'un Round à l'autre. Un ruisseau à sauter, une porte gardée à passer. (LDB 15 l.119)
+
+### Preuves
 
 Les **poursuites** (course effrénée dans un marché bondé, chariot lancé à grande vitesse, fuite à cheval) se résolvent par une procédure abstraite en **4 étapes**, répétée chaque Round, fondée sur un Avantage chiffré appelé **Distance**. La Distance représente l'écart entre poursuivants et poursuivis : plus elle est grande, plus la proie a de l'avance.
 
@@ -4027,6 +4418,76 @@ Le **Zoo Impérial** ajoute un trait de mouvement parallèle à Vol, **Fouisseme
 
 ## Taille : catégories et modificateurs de combat
 
+### Règle
+
+#### La Taille › Les Tailles
+
+| Taille | Jusqu'à | Exemples | Pour la toucher à distance |
+|---|---|---|---|
+| Minuscule | 30 cm | souris, pigeon | −30 |
+| Très Petite | 60 cm | chat, faucon | −20 |
+| Petite | 1,20 m | halfling, rat géant | −10 |
+| Moyenne | 2,10 m | humain, elfe, nain | 0 |
+| Grande | 3,65 m | cheval, ogre, troll | +20 |
+| Énorme | 6 m | griffon, vouivre | +40 |
+| Monstrueuse | plus de 6 m | dragon, géant | +60 |
+
+(LDB 14 l.124-131)
+
+#### La Taille › Le plus grand frappe
+
+- **Dégâts multipliés** par le nombre de Tailles d'écart : ×2 pour deux Tailles, ×3 pour trois. On multiplie après tous les modificateurs. (LDB 85 l.361)
+- **Une Taille d'écart** : ses armes sont Dévastatrices. Pour les Dégâts, il choisit entre son DR et le chiffre des unités de son jet. (LDB 85 l.360, LDB 62 l.244)
+- **Deux Tailles d'écart** : ses armes sont aussi Percutantes. Il ajoute le chiffre des unités aux Dégâts. (LDB 85 l.360, LDB 62 l.266)
+- **Frappe mortelle** à chaque coup réussi, même si la cible survit. (LDB 85 l.362)
+
+#### La Taille › Le plus petit frappe
+
+**+10 pour toucher** plus grand que soi. (LDB 85 l.366)
+
+#### La Taille › Le plus petit se défend
+
+**−2 DR par Taille d'écart** quand il pare. Esquiver ne coûte rien. (LDB 85 l.370)
+
+#### La Taille › Peur
+
+**Une créature agressive fait Peur** à qui est plus petit d'une Taille, et le Terrorise à partir de deux. L'Indice est l'écart entre les Tailles. (LDB 85 l.383)
+
+#### La Taille › Quitter le combat
+
+**Le plus grand n'a pas à se désengager** : il écarte les plus petits et va où il veut. (LDB 85 l.374)
+
+#### La Taille › Force contre Force
+
+- **Deux Tailles d'écart** : le plus grand gagne, sans jet. (LDB 85 l.378)
+- **Une Taille d'écart** : le plus petit ne peut gagner qu'avec un Critique. On compare alors les DR. (LDB 85 l.378)
+
+#### La Taille › Piétiner
+
+**Contre plus petit que soi**, une attaque gratuite pour 1 Avantage : Corps à corps (Bagarre), Dégâts égaux au Bonus de Force. (LDB 85 l.387)
+
+#### La Taille › Blessures
+
+**Total de base** : Bonus de Force + 2 × Bonus d'Endurance + Bonus de Force Mentale. (LDB 85 l.398)
+
+| Taille | Points de Blessure |
+|---|---|
+| Minuscule | 1 |
+| Très Petite | Bonus d'Endurance |
+| Petite | 2 × Bonus d'Endurance + Bonus de Force Mentale |
+| Moyenne | le total de base |
+| Grande | le total × 2 |
+| Énorme | le total × 4 |
+| Monstrueuse | le total × 8 |
+
+(LDB 85 l.395-401)
+
+#### La Taille › Agrandir une créature
+
+**Par Taille de plus** : +10 en Force et en Endurance, −5 en Agilité. L'inverse pour la rapetisser. (LDB 85 l.340)
+
+### Preuves
+
 Le **Trait de créature Taille (Divers)** représente toute créature dont la taille s'écarte du standard du jeu — environ la taille humaine, soit la catégorie **Moyenne** (implicite, sans Trait, pour les espèces jouables : nain, elfe, humain). Il existe **sept catégories**, de Minuscule à Monstrueuse. La Taille n'est pas une valeur testée mais une **comparaison d'écart** entre deux combattants : c'est la **différence de catégories** entre l'attaquant et sa cible qui dicte tous les modificateurs ci-dessous.
 
 ### Tableau des catégories de Taille
@@ -5491,6 +5952,130 @@ Si l'arme subit un **Incident de tir** à n'importe quel moment, en résoudre le
 
 ## AA : Rompre le combat et Poursuites détaillées
 
+### Règle
+
+#### La poursuite › Après un combat
+
+**Tu quittes le corps à corps et l'autre te suit** : la poursuite commence, avec cette avance : (AA 10 l.424) <!-- 4e -->
+
+| Comment tu pars | Poursuite | Poursuite complexe |
+|---|---|---|
+| Avec tes Avantages | 1 par Avantage dépensé | 1, ou 2 si tu en dépenses au moins 3 |
+| Par l'Esquive | 1 | 1 |
+| En fuyant | 3, ou 1 si l'autre renonce à son attaque gratuite | Ton premier Test donne l'avance, à +2 DR s'il a pris son attaque gratuite |
+
+(AA 10 l.428-432) <!-- 4e -->
+
+**Tu quittes le corps à corps et l'autre te suit** : une poursuite complexe peut commencer. En te désengageant, tu as 1 d'avance. En fuyant, ton premier Test donne l'avance, à +2 DR si l'autre a pris son attaque gratuite. (AA 10 l.424, AA 10 l.430, AA 10 l.431, AA 10 l.432) <!-- 5e -->
+
+#### La poursuite complexe › Chacun à son allure
+
+**Quand chacun va à son allure** : chaque Personnage a sa propre Distance. (AA 10 l.308, AA 10 l.310)
+
+1. **Le MJ fixe la Distance** entre le fuyard et le poursuivant les plus proches. Un point vaut 10 mètres. (AA 10 l.312)
+2. **Chacun fait son Test**, par ordre d'Initiative : Athlétisme, Chevaucher ou Conduite d'attelage, Accessible (+20). (AA 10 l.328)
+3. **Chacun avance** : (AA 10 l.328)
+
+| DR | Distance parcourue |
+|---|---|
+| 4 et plus | Ta Course en mètres, divisée par 10, plus 1 |
+| +0 à 3 | Ta Course en mètres, divisée par 10 |
+| −0 à −2 | Ta Course en mètres, divisée par 10, moins 1 |
+| −3 à −4 | Aucune |
+| −5 et moins | Aucune, et tu tombes : État *À Terre*, et peut-être des Dégâts de chute |
+
+(AA 10 l.333-344)
+
+4. **À 0**, le poursuivant charge, ou dépasse pour en attraper un autre. (AA 10 l.346)
+5. **Recomptez les Distances**, puis reprenez à l'étape 2. (AA 10 l.348)
+
+- **La division** s'arrondit à l'inférieur, et donne au moins 1. (AA 10 l.339, AA 10 l.340)
+- **À pied avec un petit Mouvement**, le Test est plus dur : Intermédiaire (+0) à 3, Difficile (−20) à 2, Très difficile (−30) à 1. (AA 10 l.330)
+- **Un groupe serré** partage la même Distance. À plus de 16 mètres, chacun la sienne. (AA 10 l.324)
+- **Des poursuivants au même Mouvement** peuvent compter comme un seul groupe. (AA 10 l.326)
+- ***À Terre*, *Empêtré* ou bloqué** : tu perds ton prochain Test pour te dégager. (AA 10 l.352)
+
+#### La poursuite complexe › S'échapper
+
+| Lieu | Distance pour s'échapper |
+|---|---|
+| Rues bondées, égouts, dédale de haies | 3 |
+| Montagnes, forêt dense, marécage brumeux | 5 |
+| Petit village, forêt claire, marais | 7 |
+| Prairie, collines, plage rocheuse | 10 |
+| Désert plat, steppe, plateau | 13 |
+
+(AA 10 l.314-320)
+
+#### La poursuite complexe › Des obstacles
+
+- **Le MJ en pose un** à une certaine Distance du premier fuyard. Il compte comme un participant immobile. (AA 10 l.359, AA 10 l.361)
+- **Tu le vois** : contourne-le si le terrain le permet, ou passe-le. (AA 10 l.359)
+- **Quand tu arrives à 0 de lui**, arrête-toi ou fais son Test. (AA 10 l.363)
+- **En créer un**, pour un fuyard : trouve de quoi par un Test de Perception, ou lâche une possession pointue ou glissante. Fais ensuite un Test d'Athlétisme Intermédiaire (+0). Raté, tu peux perdre du Mouvement ou t'empêtrer. (AA 10 l.369, AA 10 l.373)
+
+| Obstacle | Test pour passer | Raté |
+|---|---|---|
+| Gros rondin | Athlétisme (+20) | *À Terre* |
+| Tas de foin | Escalade (−20) | *Empêtré*, Force 2d10 + 20 |
+| Caisses | Athlétisme (+0) | *À Terre*, 2d10 marchandises cassées |
+| Grille fermée | Escalade (−20) | Bloqué ce Round. Sur un Échec Impressionnant, chute de 2 mètres |
+| Troupeau de chèvres | Athlétisme (−20) | Un coup d'Arme (Cornes), à 6 Dégâts |
+| Seau d'entrailles de poisson | Athlétisme (+40) | *À Terre*, et une flaque derrière toi |
+| Flaque d'entrailles | Athlétisme (−20) | *À Terre*, sale, et tes plaies peuvent devenir Purulentes |
+| Ouvrier sur une échelle | Athlétisme (+40) | *À Terre*. L'ouvrier fait Athlétisme (−20), ou tombe de 1d10 mètres |
+| Charrette | Escalade (+20) | Bloqué ce Round |
+| Charrette de choux | Escalade (+0) | Initiative (+20), ou *Surpris*. Les choux font un obstacle de plus |
+| Choux éparpillés | Athlétisme (−20) | Chute de 1 mètre, et *À Terre* |
+
+(AA 10 l.388-404)
+
+**Sale** : −2 DR aux Tests de Sociabilité, jusqu'à te laver. (AA 10 l.392)
+
+#### La poursuite complexe › Des obstacles cachés
+
+**Fais un Test de Perception pour le voir.** Le Test pour passer en dépend : (AA 10 l.365)
+
+| Obstacle | Le voir | Vu | Pas vu |
+|---|---|---|---|
+| Flaque d'eau sale | (+20) | (+20) | (−20) |
+| Nid-de-poule | (+0) | (+40) | (−20) |
+| Sables mouvants | (+0) | (+40) | (−20) |
+| Plancher pourri | (−20) | (+20) | (−30) |
+
+(AA 10 l.392-400)
+
+**Le Test pour passer est un Test d'Athlétisme.** Raté : (AA 10 l.392)
+
+- **Flaque d'eau sale** : −2 DR aux Tests de Sociabilité, jusqu'à te laver. (AA 10 l.392)
+- **Nid-de-poule** : la Blessure Critique *Cheville tordue*. (AA 10 l.395)
+- **Sables mouvants** : *Empêtré*, Force 1d10 + 20. Cette Force gagne 1d10 par Round, pendant 6 Rounds. Ensuite, Test de Calme Intermédiaire (+0), ou tu risques de te noyer. (AA 10 l.396)
+- **Plancher pourri** : chute de 3 mètres. (AA 10 l.400)
+
+#### La poursuite complexe › L'épuisement
+
+**Au bout d'autant de Rounds d'affilée**, fais un Test de Résistance, ou prends 1 État *Exténué*. En selle ou en véhicule, ce sont les bêtes qui le font. (AA 10 l.379, AA 10 l.383)
+
+| Round | À pied | Monture | Attelage |
+|---|---|---|---|
+| 10 | (+60) | – | – |
+| 15 | (+40) | (+60) | – |
+| 18 | (+20) | – | (+60) |
+| 20 | (+0) | (+40) | – |
+| 21 | (−10) | – | – |
+| 22 | (−20) | (+20) | (+40) |
+| 23 | (−30) | – | – |
+| 24 | (−40) | (+0) | – |
+| 25 | (−50) | – | (+20) |
+| 26 | (−60) | (−10) | – |
+
+(AA 10 l.409-420)
+
+- **Le MJ adapte** à la charge, aux blessures et aux maladies. (AA 10 l.381)
+- **Une bête *Exténuée* repasse au pas.** Pour la relancer : Emprise sur les animaux Intermédiaire (+0), Chevaucher Complexe (−10) ou Conduite d'attelage Difficile (−20). (AA 10 l.383)
+
+### Preuves
+
 Le supplément *Aux Armes* (« La Poursuite de l'Excellence ») clarifie et étend les règles du **Livre de Base** (p. 165 pour Rompre le Combat, p. 166 pour les Poursuites) : il en redonne un résumé, puis ajoute un **système de Poursuite complexe** chiffré en mètres pour les cas où les participants ont des Mouvements inégaux ou quand la performance de chaque individu compte. Aucune valeur ci-dessous n'est inventée : tout est tiré des passages cités.
 
 ### Rompre le Combat — les trois méthodes
@@ -5646,6 +6231,65 @@ Si un guerrier rompt le combat mais que son opposant veut **toujours l'engager**
 ---
 
 ## AA : système d'Avantage de Groupe
+
+### Règle
+
+#### Avantages de groupe › Deux réserves
+
+**Au choix de la table.** Personne ne garde ses Avantages : ils vont dans la réserve de son camp, celle des alliés ou celle des adversaires. Un PNJ neutre compte avec les adversaires. (AA 11 l.5, AA 11 l.11-13) <!-- 4e -->
+
+**Ils ne donnent plus +10.** On les dépense, chacun à son Tour, sans avoir à demander l'accord des autres. (AA 11 l.5, AA 11 l.30) <!-- 4e -->
+
+#### Avantages de groupe › En gagner
+
+- **+1** : tu gagnes un Test opposé que tu as toi-même lancé. (AA 11 l.24) <!-- 4e -->
+- **+1** : tu blesses sans Test opposé. Un seul par action, quel que soit le nombre de blessés. (AA 11 l.25) <!-- 4e -->
+- **+1** : tu attaques un ennemi Surpris. (AA 11 l.21) <!-- 4e -->
+- **+2** : tu te sers d'une Compétence pour te placer mieux que lui. +3 avec 6 DR ou plus. (AA 11 l.22, AA 11 l.94) <!-- 4e -->
+- **+1 au moins** : tu bats un PNJ important. Jusqu'à +2 pour le grand ennemi du groupe. (AA 11 l.23) <!-- 4e -->
+
+**Charger** n'en donne plus : tu as +10 à ton premier Test de Corps à corps après la Charge. (AA 11 l.92) <!-- 4e -->
+
+#### Avantages de groupe › En dépenser
+
+- **1, Battre.** Une Action : Test opposé de Force. Gagné, il tombe À Terre et son camp perd 1 Avantage. Perdu, son camp en gagne 1. (AA 11 l.34) <!-- 4e -->
+- **1, Coup tordu.** Une Action : Test opposé d'Agilité. Gagné, ton camp gagne 1 Avantage et, si le MJ l'accepte, il est Aveuglé, Empêtré ou En Flammes. Perdu, son camp en gagne 1. (AA 11 l.35) <!-- 4e -->
+- **2, Effort supplémentaire.** +10 à un Test, avant de lancer, et +10 par Avantage dépensé en plus. Ce Test n'en rapporte jamais. (AA 11 l.36) <!-- 4e -->
+- **2, Retraite stratégique.** Tu t'éloignes sans malus, au lieu de te désengager. (AA 11 l.37) <!-- 4e -->
+- **4, Action supplémentaire.** Une Action de plus, une fois par Tour. Elle n'en rapporte jamais. (AA 11 l.38) <!-- 4e -->
+- **Un Trait de créature** qui coûte des Avantages. (AA 11 l.40) <!-- 4e -->
+
+**Battre et Coup tordu** ne donnent pas en plus l'Avantage d'un Test opposé gagné. (AA 11 l.34, AA 11 l.35) <!-- 4e -->
+
+#### Avantages de groupe › Fin du Round
+
+1. **Le MJ désigne le camp qui domine** : le plus nombreux. À égalité, celui qui est le mieux placé. (AA 11 l.44) <!-- 4e -->
+2. **Il prend 1 Avantage à l'autre réserve.** Si elle est vide, il en gagne 1 quand même. (AA 11 l.44) <!-- 4e -->
+
+#### Avantages de groupe › Au début du combat
+
+**Au choix**, les réserves commencent à zéro ou avec ces Avantages. Pour une même raison, seul le plus haut compte. (AA 11 l.49, AA 11 l.51) <!-- 4e -->
+
+| Le camp | Avantages |
+|---|---|
+| se déplace mieux : il est monté, ou à l'aise dans les arbres | 2 |
+| a une menace : ogre, troll, lance-feu | 1 |
+| a une grande menace : manticore, griffon, canon orgue | 3 |
+| a une menace extrême : dragon, démon majeur | 5 |
+| est plus nombreux | 1 |
+| est deux fois plus nombreux | 2 |
+| est trois fois plus nombreux | 3 |
+| attaque par surprise | 2 |
+| a un couvert léger, ou tient une colline | 1 |
+| a un couvert lourd, ou tient un pont | 2 |
+
+(AA 11 l.55-65) <!-- 4e -->
+
+#### Avantages de groupe › Trait Instable
+
+À la fin de chaque Round, le MJ tire au hasard une créature Instable. Si la réserve d'en face est plus haute que la sienne, elle perd la différence en Blessures. À 0, elle disparaît. (AA 11 l.79) <!-- 4e -->
+
+### Preuves
 
 > **Règle optionnelle** (Annexe I d'*Aux Armes*). Remplace le système d'Avantage **individuel** du Livre de Base (où chaque combattant accumule ses propres Avantages et les convertit en bonus de +10 sur ses jets) par un système où l'Avantage devient **une ressource d'équipe** : il ne donne plus automatiquement de bonus, mais s'accumule dans deux réserves mutualisées et se **dépense** à un moment décisif pour décrocher la victoire.
 

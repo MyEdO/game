@@ -148,6 +148,12 @@ test('une table à tirer garde ses titres à partir de trois colonnes', () => {
   assert.doesNotMatch(tableATirer(rangees.map((r) => r.slice(0, 2)), ['1d10', 'Début']), /<th>/)
 })
 
+test('une table ne se tire que si son premier titre est celui d’un jet', () => {
+  const page = (titre) => blocsDuSujet([section(`| ${titre} | Effet |\n|---|---|\n${Array.from({ length: 10 }, (_, i) => `| ${i + 1} | a |`).join('\n')}\n\n(LDB 14 l.179-184)`)], telle)[0].r[0].h[4]
+  assert.match(page('1d10'), /class="tirage"/)
+  assert.doesNotMatch(page('Mouvement'), /class="tirage"/)
+})
+
 test('en 5e, la version de la 5e remplace l’entrée, et une Race se lit sans note de l’atelier', () => {
   const race = (id, book, extra) => ({ id, label: id, source: { book, page: 24 }, meta: [{ label: 'Destin', value: '2' }], sections: [{ title: 'Talents', layout: 'chips', rows: [{ t: 'chip', label: 'Petit' }, { t: 'nb', text: 'plus tard' }] }], ...extra })
   const especes = [race('nains', 'LDB'), race('gnomes', 'NADJ')]

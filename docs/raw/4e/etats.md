@@ -380,6 +380,18 @@ Formule : `max(1, 1d10 + (pions - 1) - BE - PA_min)`
 
 ## Surpris
 
+### Règle
+
+#### La Surprise › Être Surpris
+
+- **Tu ne fais rien** à ton Tour : ni Mouvement, ni Action. (LDB 16 l.135)
+- **Tu ne te défends pas** dans un Test opposé. (LDB 16 l.135)
+- **On te frappe à +20** au corps à corps. (LDB 16 l.135)
+- **Il ne se cumule pas.** (LDB 16 l.137)
+- **Il s'en va** à la fin du Round, ou après la première attaque contre toi. (LDB 16 l.139)
+
+### Preuves
+
 **Comment l'obtenir** : pris au dépourvu, embuscade, début de combat après surprise.
 
 **Effets** :

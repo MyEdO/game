@@ -780,6 +780,18 @@ Le livre ne dit pas combien de temps dure un *Unconscious* causé par des *Stunn
 
 ## Surprised — surpris
 
+### Règle
+
+#### La Surprise › Être Surpris
+
+- **Tu ne fais rien** à ton Tour : ni Mouvement, ni Action. (CRB 042 l.123)
+- **Tu ne te défends pas** dans un Test opposé. (CRB 042 l.123)
+- **On te frappe à +2 DR** au corps à corps. (CRB 042 l.123)
+- **Il ne se cumule pas.** (CRB 042 l.125)
+- **Il s'en va** à la fin du Round, ou après la première attaque contre toi. (CRB 042 l.127)
+
+### Preuves
+
 *Surprised* : on a été **pris au dépourvu**, pas du tout prêt pour ce qui va frapper (`CRB 042 l.123`).
 
 **Effet** (`CRB 042 l.123`) :
