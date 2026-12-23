@@ -21029,7 +21029,7 @@
     "type": "tables",
     "kind": "parValeur",
     "label": "Pris avec la contrebande",
-    "maison": "La contrebande est un délit Modéré, Grave dès la marchandise interdite, Odieux dès la subversive ; un autre délit en attente la mène droit à la sanction du Guet. Le Test se fait à la Difficulté de la pire marchandise transportée, celle de la Subornation. L’amende, que le livre ne chiffre pas, vaut 10 % de la cargaison illicite, le droit de douane de MDG 15 l.247, payée par le groupe ; elle achète des papiers, et qui ne la paie pas est saisi et condamné. Un marchand d’interdit ordinaire plaide comme le fraudeur. Récidiviste ou subversif, on ne se voit offrir aucune amende : saisi si le Test réussit, arrêté s’il rate. La Subornation réussie dit le prix du garde sans deviner d’abord son intégrité.",
+    "maison": "La contrebande est un délit Modéré, Grave dès la marchandise interdite, Odieux dès la subversive ; un autre délit en attente la mène droit à la sanction du Guet. Le Test se fait à la Difficulté de la pire marchandise transportée, celle de la Subornation. L’amende, que le livre ne chiffre pas, vaut 10 % de la cargaison illicite, le droit de douane de MDG 15 l.247, payée par le groupe ; elle achète des papiers, et qui ne la paie pas est saisi et condamné ; d’un Test raté, elle s’ajoute à la saisie, et une Maladresse mène en plus au poste. Un marchand d’interdit ordinaire plaide comme le fraudeur. Récidiviste ou subversif, on ne se voit offrir aucune amende : saisi si le Test réussit, arrêté s’il rate. La Subornation réussie dit le prix du garde sans deviner d’abord son intégrité.",
     "source": {
       "book": "salzenmund",
       "page": 136,
@@ -21363,9 +21363,6 @@
               "kind": "any",
               "of": [
                 {
-                  "kind": "maladresse"
-                },
-                {
                   "kind": "casier",
                   "condamne": true
                 },
@@ -21398,38 +21395,74 @@
               }
             },
             "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "money",
-                    "montant": {
-                      "brass": {
-                        "times": {
-                          "of": {
-                            "parTranche": 10,
-                            "of": {
-                              "valeurCargaison": "illicite"
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": {
+                            "times": {
+                              "of": {
+                                "parTranche": 10,
+                                "of": {
+                                  "valeurCargaison": "illicite"
+                                }
+                              },
+                              "factor": -1
                             }
-                          },
-                          "factor": -1
-                        }
+                          }
+                        },
+                        "groupe": true
+                      },
+                      {
+                        "op": "lotsIllicites",
+                        "sort": "saisis"
                       }
-                    },
-                    "groupe": true
-                  },
-                  {
-                    "op": "lotsIllicites",
-                    "sort": "saisis"
-                  },
-                  {
-                    "op": "delitSolde",
-                    "issue": "coupable"
+                    ]
                   }
-                ]
-              }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "maladresse"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rangeeDeTable",
+                          "table": {
+                            "id": "sanction-du-guet"
+                          },
+                          "valeur": 2
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "delitSolde",
+                          "issue": "coupable"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
             }
           }
         }
