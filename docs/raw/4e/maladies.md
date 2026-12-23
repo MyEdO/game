@@ -792,7 +792,7 @@ Lectures maison révisables :
 
 Non modélisés : l'invisibilité à la Seconde vue de la potion d'aromage (`MSRC 04 l.130`) et la dose de tarrabeth partagée entre trois flèches (`MSRC 04 l.281`), qui enduit ici l'arme employée.
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiesautres-herbes-de-l-empire-msrc-04-l-99-200)
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesautres-herbes-de-l-empire-msrc-04-l-99-303)
 
 ---
 

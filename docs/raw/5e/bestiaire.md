@@ -373,7 +373,7 @@ La troupe d'hommes-bêtes de `CRB 114 l.5`, dans les contreforts boisés des Hä
 - `CRB 114 l.109-133` — **Swilegrakk**
 - `CRB 114 l.159-183` — **Guzgog**
 
-**Implémente :** [État calculé](../implemente.generated.md#5ebestiaireungrakks-brayherd)
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiaireungrakk-s-brayherd)
 
 ---
 
@@ -679,7 +679,7 @@ Par cran de Taille ajouté : *Strength* et *Toughness* +10, *Agility* −5 ; l'i
 **Sources RAW** :
 - `CRB 115 l.294-300` — **Adjusting a Creature's Size** : la règle et l'exemple
 
-**Implémente :** [État calculé](../implemente.generated.md#5ebestiairechanger-la-taille-dune-creature)
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiairechanger-la-taille-d-une-creature)
 
 ---
 
@@ -772,4 +772,4 @@ Par cran de Taille ajouté : *Strength* et *Toughness* +10, *Agility* −5 ; l'i
 **Sources RAW** :
 - `CRB 115 l.290-292` — **Striding Gait (Terrain)**
 
-**Implémente :** [État calculé](../implemente.generated.md#5ebestiaireterrain-delection)
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiaireterrain-d-election)
