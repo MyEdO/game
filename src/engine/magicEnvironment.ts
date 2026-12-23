@@ -7,7 +7,7 @@
  * phénomène ne coûte pas une ligne de moteur. Un palier ou un phénomène que sa donnée soumet à une règle
  * optionnelle (`gatedByRule`) ne joue que sous elle (`ouvertParSaRegle`).
  *
- * Consommateurs : `resolveCasting` / `castLandProbability` / `resolveFocus` (`engine/magic.ts`).
+ * Consommateur : `engine/magic.ts`.
  * Le CONTEXTE (`MagicEnvironment`) est fourni par l'appelant, comme `WindContext` : le moteur pur ne
  * connaît ni la scène ni le calendrier.
  */

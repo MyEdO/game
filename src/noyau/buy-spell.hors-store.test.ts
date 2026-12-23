@@ -224,14 +224,15 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     expect(banc.getState().refus?.raison).toEqual({ motif: 'grimoireRefuse', qui: 'Sorcier', sort: { id: 'arme-aethyrique' } });
   });
 
-  it('un Rituel sans NI imprimé se refuse au grimoire en le disant, à l’Incantation comme à la Focalisation', () => {
+  it('un Rituel sans NI imprimé se refuse, lu au grimoire ou connu, en le disant, à l’Incantation comme à la Focalisation', () => {
     banc.recomposer(avecDesRituels());
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 });
     w.skills.push({ id: 'focalisation', spec: 'dhar', characteristic: 'force-mentale', advances: 8 } as never);
     w.items = [...(w.items ?? []), GRIMOIRE];
-    for (const verbe of ['incanterLeSort', 'focaliserLeSort'] as const) {
-      banc.setState({ party: [w] as Combatant[], refus: null });
+    const appris = w.spells ?? [];
+    for (const spells of [appris, [...appris, RITUEL_SANS_NI.id]]) for (const verbe of ['incanterLeSort', 'focaliserLeSort'] as const) {
+      banc.setState({ party: [{ ...w, spells }] as Combatant[], refus: null });
       banc.getState()[verbe](w.id, RITUEL_SANS_NI.id);
       expect([banc.getState().pendingCast, banc.getState().pendingCascade]).toEqual([null, null]);
       expect(banc.getState().refus?.raison, verbe).toEqual({ motif: 'rituelNoFormula', sort: { id: RITUEL_SANS_NI.id } });

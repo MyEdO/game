@@ -21,9 +21,11 @@ import {
 import { garanti } from '../lib/garanti';
 import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import {
-  critiqueEtMaladresseDeFocalisation, dispelOwnSpellDR, focalisationPour, focusCriticalDR, focusDROf, focusValueOf, niSansFocalisation,
+  consumeMalepierre, critiqueEtMaladresseDeFocalisation, dispelOwnSpellDR, drDuJetDeFocalisation, focalisationPour, focusCriticalDR, focusValueOf,
+  niSansFocalisation, withCastTestDRMods,
   type CastTestModsContext, type FocusResult, type SpellLike,
 } from '../engine/magic';
+import { auDomaineDuLancement } from '../engine/grimoire';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -93,8 +95,8 @@ export function progresDeLEtape(jet: NonNullable<CascadeStep['result']>, avant: 
   return extendedTestStep(avant, { ...jet, isDouble: estJete(jet) && isDoubleRoll(jet.roll) }, cible, getTestPolicy(cat));
 }
 
-/** Progrès d'une Activité à Test étendu (Artisanat, Rituel) après son jet, `null` sans cible. Lu par le
- *  résolveur (`interludeFlow`), la narration et la fenêtre. LDB 23 l.78, l.102 ; VDM 02 l.777 ; LDB 12 l.170-185 */
+/** Progrès d'une Activité à Test étendu (Artisanat) après son jet, `null` sans cible. Lu par le résolveur
+ *  (`interludeFlow`). LDB 23 l.78, l.102 ; LDB 12 l.170-185 */
 export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogueDuProcessus()): (ReturnType<typeof extendedTestStep> & { cible: number }) | null {
   if (pa.drTarget == null) return null;
   return { ...extendedTestStep(pa.drBefore ?? 0, { success: !!pa.success, sl: pa.sl, isDouble: pa.roll != null && isDoubleRoll(pa.roll) }, pa.drTarget, getTestPolicy(cat)), cible: pa.drTarget };
@@ -109,9 +111,10 @@ export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 's
 }
 
 /** Le nombre MOYEN de Rounds de Focalisation qui portent la réserve de `lanceur` au NI de `sort`, sous le contexte `ctx` du
- *  jet : les cent dés de chaque Round (`focusDROf`), depuis chaque réserve atteinte, au pas que le jeu joue
- *  (`progresDeFocalisation`, puis `focusCriticalDR` sur un Critique). `null` sans Compétence Focalisation, ou quand une
- *  réserve atteinte ne mène jamais au NI. LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145 */
+ *  jet : les cent dés de chaque Round, depuis chaque réserve atteinte, au pas que le jeu joue (`drDuJetDeFocalisation`,
+ *  `progresDeFocalisation`, puis `focusCriticalDR` sur un Critique), la malepierre portée consommée Round par Round
+ *  (`consumeMalepierre`). `null` sans Compétence Focalisation, ou quand une réserve atteinte ne mène jamais au NI.
+ *  LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145, l.163-165 */
 export function roundsDeFocalisationAttendus(
   lanceur: Combatant, sort: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell' | 'niMods'>, cat: Catalogue = catalogueDuProcessus(),
 ): number | null {
@@ -119,49 +122,82 @@ export function roundsDeFocalisationAttendus(
   if (valeur == null) return null;
   const policy = getTestPolicy(cat);
   const cible = cibleDuTest(valeur, ctx.difficulty, ctx.extraMod, policy);
-  const ni = niSansFocalisation(sort, lanceur, ctx.env, cat);
+  const ni = garanti(niSansFocalisation(sort, lanceur, ctx.env, cat), sort.id, 'NI du Sort focalisé');
   const atSea = !!ctx.sea?.atSea;
   // Les cent dés, groupés par ce que le pas en lit.
-  const issues = new Map<string, { res: Parameters<typeof progresDeFocalisation>[1]; critique: boolean; poids: number }>();
+  const issues = new Map<string, { jet: { success: boolean; sl: number; roll: number }; critique: boolean; poids: number }>();
   for (let roll = 1; roll <= 100; roll++) {
-    const { adj, dr } = focusDROf(lanceur, sort, evaluateTest(roll, cible, undefined, policy), atSea, ctx.wind ?? {}, ctx.env, cat);
-    const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, sort, atSea, cat);
-    const cle = [adj.success, dr, adj.sl, adj.isDouble, isCritical].join();
-    const issue = issues.get(cle) ?? { res: { success: adj.success, dr, sl: adj.sl, roll }, critique: isCritical, poids: 0 };
+    const adj = withCastTestDRMods(lanceur, 'focalisation', evaluateTest(roll, cible, undefined, policy), { ...ctx, spell: sort }, cat);
+    const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, auDomaineDuLancement(lanceur, sort, cat), atSea, cat);
+    const cle = [adj.success, adj.sl, adj.isDouble, isCritical].join();
+    const issue = issues.get(cle) ?? { jet: { success: adj.success, sl: adj.sl, roll }, critique: isCritical, poids: 0 };
     issue.poids += 1 / 100;
     issues.set(cle, issue);
   }
-  // La chaîne des réserves atteintes : `versReserve[i]` = la chance de passer de la réserve `i` à chaque autre sous le NI.
+  // Un étage par quantité de malepierre restante : ce que chaque issue y ajoute, et les objets qu'elle y laisse.
+  const malepierre = (items: Combatant['items']): number => (items ?? []).reduce((n, it) => n + (it.niReserve ?? it.niPerGram ?? 0), 0);
+  const pasDeLEtage = (items: Combatant['items']) => [...issues.values()].map(({ jet, critique, poids }) => {
+    const { dr, malepierreConsumed } = drDuJetDeFocalisation({ ...lanceur, items }, sort, jet, atSea, cat);
+    const apres = { ...lanceur, items: malepierreConsumed ? items?.map((it) => ({ ...it })) : items };
+    consumeMalepierre(apres, malepierreConsumed, cat);
+    return { res: { ...jet, dr }, critique, poids, items: apres.items, etage: malepierre(apres.items) };
+  });
+  // La chaîne des réserves atteintes : `vers[i]` = la chance de passer de la réserve `i` à chaque autre sous le NI.
   // Au `fond`, loin sous 0 (CRB 076 l.113), un Critique seul remonte : la durée y a sa valeur limite.
   const fond = -30;
-  const porteurs: Combatant[] = [lanceur];
-  const rangs = new Map<number, number>();
-  const versReserve: number[][] = [];
+  const depart = malepierre(lanceur.items);
+  const porteurs = [{ c: lanceur, etage: depart }];
+  const pas = new Map([[depart, pasDeLEtage(lanceur.items)]]);
+  const rangs = new Map<string, number>();
+  const vers: Map<number, number>[] = [];
   for (let i = 0; i < porteurs.length; i++) {
-    const chances: number[] = [];
-    for (const { res, critique, poids } of issues.values()) {
-      const { total } = progresDeFocalisation(sort, res, porteurs[i], ni, cat);
-      const dr = critique ? focusCriticalDR(lanceur, total, ni, cat) : total;
+    const { c, etage } = porteurs[i];
+    const chances = new Map<number, number>();
+    for (const issue of garanti(pas.get(etage), etage, 'étage de malepierre')) {
+      const { total } = progresDeFocalisation(sort, issue.res, c, ni, cat);
+      const dr = issue.critique ? focusCriticalDR(lanceur, total, ni, cat) : total;
       if (dr >= ni) continue;
-      const reserve = porteurs[i].focus?.dr === fond && !critique ? fond : Math.max(dr, fond);
-      const rang = rangs.get(reserve) ?? porteurs.push({ ...lanceur, focus: { spell: sort.id, dr: reserve } }) - 1;
-      rangs.set(reserve, rang);
-      chances[rang] = (chances[rang] ?? 0) + poids;
+      const reserve = c.focus?.dr === fond && !issue.critique ? fond : Math.max(dr, fond);
+      const cle = `${issue.etage}|${reserve}`;
+      const rang = rangs.get(cle) ?? porteurs.push({ c: { ...lanceur, items: issue.items, focus: { spell: sort.id, dr: reserve } }, etage: issue.etage }) - 1;
+      rangs.set(cle, rang);
+      if (!pas.has(issue.etage)) pas.set(issue.etage, pasDeLEtage(issue.items));
+      chances.set(rang, (chances.get(rang) ?? 0) + issue.poids);
     }
-    versReserve.push(chances);
+    vers.push(chances);
   }
-  // Durée moyenne d'absorption : chaque réserve éliminée reporte ses Rounds et ses chances sur celles qui y mènent.
-  const rounds = porteurs.map(() => 1);
-  for (let k = porteurs.length - 1; k >= 0; k--) {
-    const sortie = 1 - (versReserve[k][k] ?? 0);
-    if (sortie < 1e-9) return null;
-    rounds[k] /= sortie;
-    for (let i = 0; i < k; i++) {
-      const passage = versReserve[i][k] ?? 0;
-      if (!passage) continue;
-      rounds[i] += passage * rounds[k];
-      for (let j = 0; j < k; j++) versReserve[i][j] = (versReserve[i][j] ?? 0) + passage * (versReserve[k][j] ?? 0) / sortie;
+  // Durée moyenne d'absorption, l'étage le plus bas d'abord : la malepierre ne remonte jamais. Dans un étage, chaque
+  // réserve éliminée reporte ses Rounds et ses chances sur celles qui y mènent, puis la descente rend chaque durée.
+  const rounds: number[] = [];
+  for (const etage of [...pas.keys()].sort((a, b) => a - b)) {
+    const membres = porteurs.flatMap((p, i) => (p.etage === etage ? [i] : []));
+    const place = new Map(membres.map((i, k) => [i, k]));
+    const passage = membres.map(() => membres.map(() => 0));
+    const duree = membres.map((i, k) => {
+      let n = 1;
+      for (const [j, chance] of vers[i]) {
+        const l = place.get(j);
+        if (l === undefined) n += chance * rounds[j];
+        else passage[k][l] = chance;
+      }
+      return n;
+    });
+    for (let k = membres.length - 1; k >= 0; k--) {
+      const sortie = 1 - passage[k][k];
+      if (sortie < 1e-9) return null;
+      duree[k] /= sortie;
+      for (let j = 0; j < k; j++) passage[k][j] /= sortie;
+      for (let i = 0; i < k; i++) {
+        const chance = passage[i][k];
+        if (!chance) continue;
+        duree[i] += chance * duree[k];
+        for (let j = 0; j < k; j++) passage[i][j] += chance * passage[k][j];
+      }
     }
+    membres.forEach((i, k) => {
+      rounds[i] = duree[k];
+      for (let j = 0; j < k; j++) rounds[i] += passage[k][j] * rounds[membres[j]];
+    });
   }
   return rounds[0];
 }

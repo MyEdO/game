@@ -14,9 +14,10 @@ import {
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
 } from '../data/schemas/catalogue/arcanePhenomena';
 import {
-  resolveCasting, resolveFocus, castLandProbability, castTestDRModsInconditionnels, castTestDRModsSurReussite, castingNumberOf,
+  resolveCasting, castLandProbability, castTestDRModsInconditionnels, castTestDRModsSurReussite, castingNumberOf,
   focalisationAboutie, niSansFocalisation, reserveDeFocalisation, rederiveCastSL,
 } from './magic';
+import { resolveFocus } from './focalisation.testkit';
 import { sommeDesModificateursDR, type Combatant } from './types';
 import { makeRNG, type RNG } from './dice';
 import { GRIMOIRE_NI_MODS } from './grimoire';
@@ -477,14 +478,14 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
     const s = duDomaine('bete', 6);
     const jet = lance(s, 23, env);
     expect([jet.sl, jet.niRequired, jet.cast]).toEqual([3, 4, false]);
-    expect(rederiveCastSL(mk(), mk(), s, jet, false, 1, env, OFF)).toMatchObject({ sl: 4, niRequired: 4, cast: true });
+    expect(rederiveCastSL(mk(), mk(), s, jet, false, 1, {}, env, OFF)).toMatchObject({ sl: 4, niRequired: 4, cast: true });
   });
 
   it('re-dérivation au cœur 5e : le Test devenu échec perd la ligne, le Test devenu réussite la gagne (CRB 024 l.58-63)', () => {
     const cat = catalogueDeTest({ ...livreDe(OFF), coeur: '5e' });
     const env = au('vent-empreint');
     const s = duDomaine('bete');
-    const rederive = (r: number, bonus: number, e: object) => rederiveCastSL(mk(), mk(), s, lance(s, r, e, mk(), cat), false, bonus, e, cat);
+    const rederive = (r: number, bonus: number, e: object) => rederiveCastSL(mk(), mk(), s, lance(s, r, e, mk(), cat), false, bonus, {}, e, cat);
     expect([lance(s, 23, env, mk(), cat).sl, lance(s, 53, env, mk(), cat).sl]).toEqual([3, -1]);
     expect(rederive(23, 1, env)).toMatchObject({ sl: 4, cast: true });
     expect(rederive(23, -4, env)).toMatchObject({ sl: -2, cast: false });

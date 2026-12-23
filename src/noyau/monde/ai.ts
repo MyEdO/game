@@ -93,8 +93,6 @@ export function consumeAiRanking(): AiCandTrace[] { const r = _lastRanking; _las
 export interface CastableSpell {
   id: string;
   data: SpellData;
-  /** Niveau d'Incantation (0 pour une Prière). */
-  cn: number;
   /** Portée en CASES de la cible ou de la visée (`porteeDeLaVisee` : la longueur d'une ligne) ; null = non chiffrable →
    *  pas de gate de portée. */
   range: number | null;

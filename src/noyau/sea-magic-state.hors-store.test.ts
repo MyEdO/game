@@ -1,7 +1,6 @@
 /**
- * #337 — filage FINAL de la Magie des mers (MDG 02 l.178-186) : le moteur pur (`resolveFocus`,
- * `resolveCasting`, `evaluateCasting`) sait déjà tout (`domainAttributes.test.ts`, 12 tests verts) ;
- * ici on vérifie le CÂBLAGE côté state — `seaMagicContext` (`combatOrParty.ts`) fournit `{ atSea, wind }`
+ * #337 — filage FINAL de la Magie des mers (MDG 02 l.178-186) : le moteur pur (`resolveCasting`,
+ * `evaluateCasting`) sait déjà tout (`domainAttributes.test.ts`) ; ici on vérifie le CÂBLAGE côté state — `seaMagicContext` (`combatOrParty.ts`) fournit `{ atSea, wind }`
  * à l'Incantation (`jetLancer('incantation')`) et à l'étape de Focalisation de la cascade (`etapeDeFocalisation`), dont
  * le doublement de Ghyran et l'exception Harmonisation aethyrique de Vie.
  */

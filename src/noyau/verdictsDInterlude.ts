@@ -96,7 +96,8 @@ import { rollLine, type RollLineParts } from './ligneDeJet';
 import { buildWeapon } from '../engine/items';
 import { classesDeCarriere, groupesDe } from '../engine/groups';
 import { combatValue, weaponSkillId, type ModLine } from '../engine/combat';
-import { focusSkillFor, focusValueOf } from '../engine/magic';
+import { focusSkillFor, focusValueOf, lignesDuTestDeMagie } from '../engine/magic';
+import { jetNaturelDeFocalisation } from './combatFlow';
 import { RULE_REF, type CodexTarget } from '../engine/ruleRefs';
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import type { TestDOption } from '../data/schemas/defs/activities';
@@ -1886,22 +1887,25 @@ export const bonusDesEchecs = (echecs: number): number => 10 * echecs;
 
 /** PRÉ-JET d'une Activité d'interlude : la voie, sa valeur, sa Difficulté et ses modificateurs, par la
  *  spec UNIQUE des Activités (`travelActivitySpec`), et sa LIGNE de jet montée par `rollLine` (base nue,
- *  composantes nommées, cible). Le geste (`openCatalogActivity`) en pose son pending, le volet en rend la
- *  ligne. `undefined` = rien à jeter (Activité sans Test, cible absente). */
+ *  composantes nommées, cible), le Round d'un Rituel dans le contexte d'une Focalisation (`jetNaturelDeFocalisation`).
+ *  Le geste (`openCatalogActivity`) en pose son pending, le volet en rend la ligne. `undefined` = rien à jeter (Activité sans Test, cible absente). */
 export function preJetDActivite(
   s: EtatDInterlude, heroId: string, def: ActivityDef, cibles: CiblesChoisies = {}, ctx: ContexteDePreJet = {},
 ): PreJetDActivite | undefined {
   const h = herosDe(s, heroId);
   const voies = h ? voiesDuTest(s, h, def, cibles, s.interlude?.perHero[heroId]?.learnFails ?? {}, ctx) : undefined;
-  const parLaPeriode = modsDeLaPeriode(s, heroId, def.id);
-  const derivees = voies && parLaPeriode.length ? { ...voies, mods: [...(voies.mods ?? []), ...parLaPeriode] } : voies;
   const cat = catalogueDu(s);
+  const rituel = h && def.resolver === 'ritualFocus' ? entreeDe('spells', cibles.spellId ?? h.ritual?.spellId, cat) : undefined;
+  const focalise = h && rituel ? jetNaturelDeFocalisation(s, h, rituel, cat) : undefined;
+  const dehors = [...(focalise?.mods ?? []), ...modsDeLaPeriode(s, heroId, def.id)];
+  const derivees = voies && dehors.length ? { ...voies, mods: [...(voies.mods ?? []), ...dehors] } : voies;
   const spec = h && derivees ? travelActivitySpec(h, activiteALaPeriode(s, heroId, def), derivees, cat) : null;
   if (!h || !spec || spec.target === null) return undefined;
   // Une valeur POSÉE par la voie (arme visée, Focalisation) ne se décompose pas en Niveau de Compétence.
   const valeurPosee = (derivees?.voies ?? []).some((v) => v.valeur != null);
   const ligne = rollLine({
     actor: h, test: spec.test, valeur: spec.value, difficulty: spec.difficulty, surLaCible: spec.mods, whenHolds: conditionsTenues(s),
+    ...(focalise ? { surLeDR: lignesDuTestDeMagie(h, 'focalisation', 'toujours', { spell: rituel, sea: focalise.sea, env: focalise.env }, cat) } : {}),
     ...(valeurPosee ? { valeurEtrangere: true } : {}),
   }, cat);
   return { ...spec, ligne };

@@ -114,7 +114,7 @@ describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
   it('rejeu Chance et probabilité relisent le NI réduit', () => {
     const c = wiz({ spell: PETIT.id, dr: 3 });
     const cur: CastResult = evaluateCasting(c, GRAND, jet(4), undefined, {}, undefined, VDM);
-    expect(rederiveCastSL(c, c, GRAND, cur, false, 1, {}, VDM).cast).toBe(true);
+    expect(rederiveCastSL(c, c, GRAND, cur, false, 1, {}, {}, VDM).cast).toBe(true);
     expect(castLandProbability(c, GRAND, { env: {} }, VDM)).toBeGreaterThan(castLandProbability(wiz(), GRAND, { env: {} }, VDM));
   });
 

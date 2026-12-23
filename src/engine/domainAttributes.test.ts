@@ -19,7 +19,8 @@ import {
   domainSeaWidensCritFumble,
   domainWindDR,
 } from './domainAttributes';
-import { resolveFocus, resolveCasting, castLandProbability } from './magic';
+import { resolveCasting, castLandProbability } from './magic';
+import { resolveFocus } from './focalisation.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';

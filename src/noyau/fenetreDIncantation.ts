@@ -314,7 +314,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const choix = <V extends string | number | boolean>(reglage: ReglageDu<'incantation'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> =>
     ({ geste: gesteDuReglage('incantation', reglage), libelle: libelleDuReglage('incantation', reglage, cat), choisie, options });
   const effectif = effectiveSpellOf(pc, lanceur, cat) ?? sort;
-  const ni = priere ? null : res?.niRequired ?? castingNumberOf(effectif, magieDuLieu(s), [], lanceur, cat);
+  const ni = priere ? null : res?.niRequired ?? castingNumberOf(effectif, magieDuLieu(s), [], lanceur, cat) ?? null;
   const forme = pc.zone ? formeDuLancer(s, pc, effectif, lanceur, cat) : null;
   const zoneAPoser = zoneNonPosee(pc) && ancreDeLaZdE(effectif) === 'point';
   const jet = res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null;

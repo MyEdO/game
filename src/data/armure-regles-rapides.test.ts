@@ -276,7 +276,7 @@ describe('dotations de carrière couvertes (CRB 018 l.25 ; #4208)', () => {
       status: { tier: 'argent', standing: 1 }, trappings,
     });
     const cat = catalogueDeTest({
-      ...livreDe(C5), coeur: '5e',
+      ...livreDe(C5),
       'classes.json': [{ id: CLASSE, type: 'classes', label: 'Classe', desc: 'Classe de test.', source: LDB, trappings: [] }],
       'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière', desc: 'Carrière de test.', source: LDB, class: { id: CLASSE } }],
       'careerLevels.json': [niveau(1, []), niveau(2, [{ id: CALOTTE }, { id: COIFFE }, { id: PLASTRON }])],

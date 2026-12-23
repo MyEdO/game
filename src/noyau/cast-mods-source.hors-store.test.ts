@@ -2,9 +2,10 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
 import {
-  resolveCasting, resolveFocus, castingValue, castLandProbability,
+  resolveCasting, castingValue, castLandProbability,
   castTestDRModsInconditionnels, castTestDRModsSurReussite, lignesDuTestDeMagie, incantationArcane, drDuJetDeFocalisation,
 } from '../engine/magic';
+import { resolveFocus } from '../engine/focalisation.testkit';
 import type { SpellLike } from '../engine/magic';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { evaluateTest, cibleDuTest, estJete } from '../engine/tests';

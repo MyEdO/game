@@ -209,7 +209,7 @@ import { testValue, effectiveSkillCharKey, skillBaseValue, type TestDesigne } fr
 import { candidatsDeLEtape } from './rollSeam';
 import { skillDRBonus, charDRBonusOf, offTerrainTestDR } from '../engine/ops';
 import {
-  resolveFocus,
+  castTestDRModsSurReussite,
   resolveMagicMissile,
   resolveCasting,
   rederiveCastSL,
@@ -577,9 +577,16 @@ function testeDuRole(r: ShipManeuverParticipant, crew: Combatant | undefined, ca
   return used && { skill: used };
 }
 
-/** Lecture du dé `tr` d'une Activité, SOURCE UNIQUE du dé choisi/fixé et de l'inversion. */
-function lireDeDActivite(tr: Omit<TestResult, 'isDouble'>): Partial<PendingActivity> {
-  return { roll: tr.roll, ...cibleMesuree(tr), sl: tr.sl, success: tr.success };
+/** L'issue du dé `tr` de l'Activité `p` de `actor`, SOURCE UNIQUE du dé jeté, choisi, fixé, inversé ou forcé : les DR de la
+ *  période, puis ceux d'une Focalisation réussie au Round d'un Rituel (`castTestDRModsSurReussite`). LDB 10 l.19 ;
+ *  CRB 046 l.29 */
+function lireDeDActivite(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingActivity, actor: Combatant | undefined, tr: TestResult): JetPose {
+  const cat = catalogueDu(s);
+  const policy = getTestPolicy(cat);
+  const t = bumpSL(tr, drCompte(tr, p.dr ?? 0), policy);
+  const rituel = p.ritualSpell && t.success ? entreeDe('spells', p.ritualSpell, cat) : undefined;
+  const surReussite = actor && rituel ? castTestDRModsSurReussite(actor, 'focalisation', { spell: rituel, sea: seaMagicContext(s), env: magieDuLieu(s) }, cat) : 0;
+  return jetPose(surReussite ? bumpSL(t, surReussite, policy) : t);
 }
 
 // ── Fabriques d'ISSUE CANONIQUE (cf. `TestOutcome`) — les DEUX formes récurrentes, écrites UNE fois.
@@ -845,8 +852,9 @@ function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: Pendin
   const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea, env }, cat);
   const malepierreConsumed = adj.success ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(actor, cat)) : 0;
   const jet = malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj;
-  const plancher = resilience ? Math.max(0, castingNumberOf(spell, env, [], actor, cat) - jet.sl) : 0;
-  return castRelance(s, p, rederiveCastSL(actor, t, spell, { ...p.result, ...cibleMesuree(jet), roll: jet.roll, sl: jet.sl, malepierreConsumed }, missile, plancher, env, cat));
+  const ni = castInfoIsPrayer(spell) ? 0 : garanti(castingNumberOf(spell, env, [], actor, cat), spell.id, 'NI du Sort incanté'); // LDB 40 l.13
+  const plancher = resilience ? Math.max(0, ni - jet.sl) : 0;
+  return castRelance(s, p, rederiveCastSL(actor, t, spell, { ...p.result, ...cibleMesuree(jet), roll: jet.roll, sl: jet.sl, malepierreConsumed }, missile, plancher, sea, env, cat));
 }
 
 /** Table dont chaque entrée se CONSTRUIT au premier accès, puis se fige à sa valeur. `FLOWS`
@@ -1187,7 +1195,7 @@ export const FLOWS = paresseux({
       const { difficulty, extraMod, sea, env, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
       if (forced) {
         // — Résilience « Je ne faillirai pas ! » (LDB 17 l.68) —
-        const ni = castingNumberOf(spell, env, [], actor, catalogueDu(s));
+        const ni = castInfoIsPrayer(spell) ? 0 : garanti(castingNumberOf(spell, env, [], actor, catalogueDu(s)), spell.id, 'NI du Sort incanté'); // LDB 40 l.13
         const cible = p.result && p.result.target <= 0 ? null : castTestTarget(actor, spell, difficulty, extraMod, catalogueDu(s));
         if (!cible) return null; // Compétence d'incantation non maîtrisée : rien à forcer
         const tgt = clampTarget(cible).target;
@@ -1202,7 +1210,7 @@ export const FLOWS = paresseux({
         const cur = p.result ?? { cast: false, roll: force.roll, target: tgt, sl: force.sl, isCritical: false, isFumble: false, malepierreConsumed };
         // `Math.max(0, …)` : le DR du MEILLEUR dé suffit — un +1 fantôme au-dessus du maximum
         // nourrirait la Surincantation (LDB 47) sans rien dans la source pour le justifier.
-        return castRelance(s, p, rederiveCastSL(actor, target, spell, { ...cur, ...cibleMesuree(force), roll: force.roll, sl: force.sl }, missile, Math.max(0, ni - force.sl), magieDuLieu(s), catalogueDu(s)));
+        return castRelance(s, p, rederiveCastSL(actor, target, spell, { ...cur, ...cibleMesuree(force), roll: force.roll, sl: force.sl }, missile, Math.max(0, ni - force.sl), sea, env, catalogueDu(s)));
       }
       // — Jet NORMAL (relance Chance/Pacte) : re-jet complet. LDB 17 l.23 —
       const res = missile
@@ -1232,7 +1240,8 @@ export const FLOWS = paresseux({
         const courant = p.result!;
         // Un refus d'incanter n'a pas de Test auquel ajouter le DR. LDB 17 l.24
         if (!target || !spell || courant.target <= 0) return null;
-        const result = rederiveCastSL(actor, target, spell, courant, jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s)).missile, 1, magieDuLieu(s), catalogueDu(s));
+        const { sea, env, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
+        const result = rederiveCastSL(actor, target, spell, courant, missile, 1, sea, env, catalogueDu(s));
         return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + 1 });
       },
     },
@@ -1828,9 +1837,9 @@ export const FLOWS = paresseux({
    *  `jetValider('activite')`. */
   activite: () => makeRollFlow<PendingActivity>({
     die: {
-      read: (p) => (p.roll == null ? null : deDuJet({ roll: p.roll, ...cibleMesuree(p) })),
-      write: (_s, _p, _a, _g, tr) => lireDeDActivite(tr),
-      resilience: (_s, _p, _a, _g, tr) => lireDeDActivite(tr),
+      read: (p) => (p.roll == null ? null : deDuJet({ roll: p.roll, ...cibleMesuree(p.ligne) })), // `lireDeDActivite` recompte ses DR
+      write: (s, p, actor, _g, tr) => lireDeDActivite(s, p, actor, tr),
+      resilience: (s, p, actor, _g, tr) => lireDeDActivite(s, p, actor, tr),
       teste: (_s, p) => p.teste,
     },
     key: 'pendingActivity',
@@ -1845,28 +1854,15 @@ export const FLOWS = paresseux({
       // fenêtre rend.
       const effTarget = p.ligne.target;
       const cible = cibleDe(p.ligne);
-      if (p.ritualSpell) {
-        // Rituel (Test étendu de Focalisation, `VDM 02 l.129-141`) : ce Round est un Round de
-        // Focalisation — orchestré par `resolveFocus` (`engine/magic.ts`, malepierre/Talent/armure
-        // inclus), pas le Test simple générique ci-dessous. `resolveFocus` n'expose aucune Résilience.
-        if (forced || !actor) return null;
-        const spell = entreeDe('spells', p.ritualSpell, catalogueDu(s));
-        if (!spell) return null;
-        const res = resolveFocus(actor, spell, battleRng(), p.difficulty, undefined, undefined, undefined, magieDuLieu(s), catalogueDu(s));
-        return { roll: res.roll, target: res.target ?? effTarget, ...issueAgregee(res.success ? res.dr : res.sl ?? 0, res.success), ...(res.malepierreConsumed ? { malepierreConsumed: res.malepierreConsumed } : {}) };
-      }
       const jet: JetDeTest = { porteur: p.heroId, teste: p.teste };
       if (forced) {
         if (p.success) return null; // rien à forcer si DÉJÀ réussie
         // Résilience « vous choisissez le résultat » (LDB 17 l.68) : LE MEILLEUR dé (`bestForcedRoll`) → DR MAXIMUM.
         const die = bestForcedRoll(effTarget);
-        const f = forcedTR(jet, die, cible, Math.max(evaluateTest(die, cible).sl, 1));
-        return { roll: f.roll, ...cibleMesuree(f), success: f.success, sl: f.sl };
+        return lireDeDActivite(s, p, actor, forcedTR(jet, die, cible, Math.max(evaluateTest(die, cible).sl, 1)));
       }
       // d100 vs la cible EFFECTIVE (mod inclus) — renseigne `p.target` sans jamais l'écraser par une cible SANS mod.
-      const jete = jeterLeTest(jet, cible, battleRng());
-      const t = bumpSL(jete, drCompte(jete, p.dr ?? 0));
-      return { roll: t.roll, ...cibleMesuree(t), sl: t.sl, success: t.success };
+      return lireDeDActivite(s, p, actor, jeterLeTest(jet, cible, battleRng(), undefined, undefined, catalogueDu(s)));
     },
     outcome: (p) => sealOutcome(p.success, p.sl ?? 0, p.roll ?? 0, p.target ?? 0),
     bonus: {
@@ -1878,14 +1874,13 @@ export const FLOWS = paresseux({
     },
     // Inversion (LDB 12 l.42) : la Compétence du Test (Studieux LDB 11 l.55 et Lecture rapide LDB 10 l.634
     // sur Recherche, Sociable LDB 11 l.25 sur Ragot). Une Activité se joue « Entre deux aventures » (LDB 23 l.5) :
-    // aucun jeton « pour votre prochaine aventure » n'y vaut (LDB 23 l.209/218). Un Round de Focalisation
-    // (`resolveFocus`) ne s'inverse pas.
+    // aucun jeton « pour votre prochaine aventure » n'y vaut (LDB 23 l.209/218).
     reverse: {
-      skillOf: (_s, p) => (p.ritualSpell ? null : { skill: 'skill' in p.teste ? p.teste.skill : undefined, horsAventure: true as const }),
-      current: (p) => (p.roll != null ? { roll: p.roll, cible: cibleDe(p) } : null),
-      evaluate: (_s, p, _a, _g, tr) => {
-        const patch = lireDeDActivite({ ...tr, target: p.target });
-        return { patch, issue: { roll: tr.roll, ...issueAgregee(tr.sl, tr.success) } };
+      skillOf: (_s, p) => ({ skill: 'skill' in p.teste ? p.teste.skill : undefined, horsAventure: true as const }),
+      current: (p) => (p.roll != null ? { roll: p.roll, cible: cibleDe(p.ligne) } : null),
+      evaluate: (s, p, actor, _g, tr) => {
+        const issue = lireDeDActivite(s, p, actor, tr);
+        return { patch: issue, issue };
       },
     },
     touch: touchActors,

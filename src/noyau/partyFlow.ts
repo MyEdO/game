@@ -764,7 +764,7 @@ const COMPOSANT_D_INCANTATION = 'composant-d-incantation';
 /** Coût d'un composant de `hero` pour le Sort `sp`, au Domaine où il le lance (`auDomaineDuLancement`).
  *  LDB 46 l.113 ; LDB 47 l.309 ; LDB 49 l.5 */
 function coutDuComposant(hero: Combatant, sp: EntreeDuDataset<'spells'>, cat: Catalogue): Money {
-  const ni = sp.cn ?? 0;
+  const ni = garanti(sp.cn, sp.id, 'NI du Sort à composant');
   return toMoney(isSorceryDomain(auDomaineDuLancement(hero, sp, cat), cat) ? { brass: ni } : { silver: ni });
 }
 

@@ -30,6 +30,7 @@ import {
   isAstoundingSuccess,
   isAstoundingFailure,
   ISSUE_AVANT_LE_JET,
+  cibleMesuree,
   type CibleMesuree,
   type DR,
   type Verdict,
@@ -126,6 +127,7 @@ import { livrerLUnite, sansRabaisDIntermede } from './merchantFlow';
 import { catalogEntryOf, cleDeLUnite, type UniteVendue } from '../engine/articles';
 import { refuseSi } from './verrousDeFiche';
 import { progresDActivite } from './progresEtendu';
+import { refusDeFocalisation } from './actionRegistry';
 import {
   accueilliAuLieu,
   activitesHorsAccueil,
@@ -203,10 +205,9 @@ import { campOf } from '../engine/relations';
 import { applyOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtx, type OpsCtxGele } from '../engine/ops';
 import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { ritualReduction } from '../engine/grimoire';
-import { focusSkillFor, consumeMalepierre } from '../engine/magic';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { fireOwnTestFailed } from './triggeredEffects';
-import { applyMiscast } from './combatFlow';
+import { appliquerLaFocalisation, applyMiscast } from './combatFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { depenserPx, jouerAchatDeProgression, passerLaSeance, seanceEnFenetre } from './partyFlow';
 import type { TestDesigne } from '../engine/skills';
@@ -895,12 +896,9 @@ export interface PendingActivity extends PendingBase, CibleMesuree, MetaDuPrix {
   /** Test étendu (Artisanat/Rituel) : progression (avant ce jet) et cible. */
   drBefore?: number;
   drTarget?: number;
-  /** Rituel (`VDM 02 l.377-393`) : id du Sort focalisé CE Round — branche `resolve` de `FLOWS.activite`
-   *  (`noyau/rollFlowSpecs.ts`) vers `resolveFocus` (`engine/magic.ts`) au lieu du Test simple générique. */
+  /** Rituel (`VDM 02 l.377-393`) : id du Sort focalisé CE Round, dont une réussite compte les DR de Focalisation
+   *  (`lireDeDActivite`, `noyau/rollFlowSpecs.ts`). */
   ritualSpell?: string;
-  /** DR bonus consommé par la malepierre CE Round (`FocusResult.malepierreConsumed`) — écrit à la
-   *  résolution (`consumeMalepierre`), comme le chemin de combat (`combatFlow.ts` `applyCast`). */
-  malepierreConsumed?: number;
   /** Apprentissage particulier (LDB 23 l.66-72) : `id` STABLE du talent visé + coûts (débités MÊME sur échec), le prix
    *  du tuteur porté en `MetaDuPrix`. */
   talent?: string;
@@ -1023,8 +1021,8 @@ export function interludeCatalog(s: Pick<Jeu, 'compagnies' | 'massBattle'> & Eta
  *  complexité cognitive. `h.ritual` persiste entre Activités comme l'Artisanat (`h.craft`) ;
  *  le sort visé vient d'`opts.spellId` au 1er Round, puis du Rituel déjà engagé. NI formule
  *  (`cn: null`, `ritual.cnFrom`) = volet 2 (#879), non engageable ici. `undefined` = refus (dit par
- *  `refuserGeste`) — le Test étendu de Focalisation lui-même (`VDM 02 l.129-141`) est orchestré par
- *  `resolveFocus` (`engine/magic.ts`), branché dans `FLOWS.activite` (rollFlowSpecs.ts). */
+ *  `refuserGeste`), au verdict `refusDeFocalisation` ; la ligne du Round vient de `preJetDActivite`, son issue de
+ *  `appliquerLaFocalisation`. VDM 02 l.129-141 */
 export function openRitualFocus(
   get: Get, set: Set, h: Combatant, spellId: string | undefined,
 ): (Partial<PendingActivity> & { label: string }) | undefined {
@@ -1032,9 +1030,9 @@ export function openRitualFocus(
   const id = spellId ?? h.ritual?.spellId;
   const sp = entreeDe('spells', id, cat);
   if (!sp?.isRitual || !(h.spells ?? []).includes(sp.id)) { refuserGeste(get, set, id ? { motif: 'rituelNonAppris', sort: { id } } : { motif: 'rituelNoSelection', qui: nomDe(h) }); return undefined; }
-  if (sp.cn == null) { refuserGeste(get, set, { motif: 'rituelNoFormula', sort: { id: sp.id } }); return undefined; }
+  if (sp.cn === null) { refuserGeste(get, set, { motif: 'rituelNoFormula', sort: { id: sp.id } }); return undefined; }
   if (h.ritual && h.ritual.spellId !== sp.id) { refuserGeste(get, set, { motif: 'rituelAlreadyStarted', qui: nomDe(h), sort: { id: h.ritual.spellId } }); return undefined; }
-  if (!focusSkillFor(h, sp)) { refuserGeste(get, set, { motif: 'noFocusSkill', qui: nomDe(h), sort: { id: sp.id } }); return undefined; }
+  if (refuseSi(get, set, () => refusDeFocalisation(h, sp, cat))) return undefined;
   if (!h.ritual) {
     const ni = ritualReduction(h, sp, cat)?.cn ?? sp.cn;
     const drTarget = Math.ceil(ni / 2); // NI réduit de moitié en Activité (desc `accomplir-un-rituel`)
@@ -1285,19 +1283,11 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     case 'ritualFocus': {
       // VDM 02 l.777 ; LDB 12 l.174 ; #897
       if (!h.ritual) return { lines: [] };
-      if (pa.malepierreConsumed) consumeMalepierre(h, pa.malepierreConsumed, cat);
-      const { total: drDone, done, echoue } = garanti(progresDActivite(pa, cat), h.id, 'cible de Rituel');
-      const rituel = { sorte: 'etendu', test: 'rituel', porteur: nomDe(h), objet: refLabel('spells', { id: h.ritual.spellId }, undefined, cat), cible: h.ritual.drTarget } as const;
-      if (done) {
-        h.ritual = undefined;
-        return { lines: [{ ...rituel, cumul: drDone }] };
-      }
-      if (echoue) { // CRB 076 l.113
-        h.ritual = { ...h.ritual, drDone: 0 };
-        return { lines: [{ ...rituel, cumul: 0, echoue: true }] };
-      }
-      h.ritual = { ...h.ritual, drDone };
-      return { lines: [{ ...rituel, cumul: drDone }] };
+      const { spellId, drTarget } = h.ritual;
+      return { lines: appliquerLaFocalisation(get, set, {
+        id: pa.activityId ?? spellId, actorId: h.id, extendedDrTarget: drTarget, meta: { sort: spellId, source: activitySource(pa) },
+        result: { roll: garanti(pa.roll, h.id, 'jet du Round de Rituel'), ...cibleMesuree(pa), sl: pa.sl, success: pa.success },
+      }) };
     }
     case 'learnTalent': {
       // Apprentissage particulier (LDB 23 l.66-72) : « Sur un succès, vous avez appris le Talent. Sinon,
