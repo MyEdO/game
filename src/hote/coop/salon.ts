@@ -19,7 +19,7 @@
  * Une ouverture à la fois (`heberger` avant sa session posée, `rejoindre` avant `seated`), que `quitter` achève.
  */
 import {
-  buildDeLaCoop, fermerLeSiege, GUEST_INTENTS, humanizeRefus, initialNet, instantaneDeLaCoop, refusDePasserLaMain, sansParticipantDuSiege, withActingSeat,
+  buildDeLaCoop, fermerLeSiege, GUEST_INTENTS, initialNet, instantaneDeLaCoop, sansParticipantDuSiege, withActingSeat,
   type Get,
 } from '../../noyau/index';
 import { t } from '../../i18n';
@@ -131,19 +131,8 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
 
   /** Le refus d'ouvrir : déjà en session ou en ouverture, ou nom vide. */
   function refusDOuvrir(get: Get, name: string): string | null {
-    const { mode, roomCode } = get().net;
-    if (mode === 'invite' || roomCode !== null || ouverture) return t('coop.alreadyInSession');
+    if (get().net.mode !== 'local' || ouverture) return t('coop.alreadyInSession');
     if (!name.trim()) return t('coop.nomRequis');
-    return null;
-  }
-
-  /** Rend la main au siège 0 d'une table au même écran, l'hôte d'une session en ligne ; le refus dit quand elle ne passe pas,
-   *  `null` si elle y est, ou si le siège 0 n'a plus de compagnie. MyEdO/game#5325 */
-  function rendreLaMain(get: Get): string | null {
-    if (get().net.mySeat === 0) return null;
-    const refus = refusDePasserLaMain(get(), 0);
-    if (refus) return refus.motif === 'siegeSansCompagnie' ? null : humanizeRefus(refus, get().catalogue);
-    get().passerLaMain(0);
     return null;
   }
 
@@ -205,8 +194,6 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
       void creerLaRoom().then((room) => {
         if (!room) o.finir(t('coop.hote.erreur'));
         else if (o.vive()) {
-          const refus = rendreLaMain(get);
-          if (refus) return void o.finir(refus);
           try {
             poserLHote(get, appliquer, name, room, aviser);
           } catch (erreur) {

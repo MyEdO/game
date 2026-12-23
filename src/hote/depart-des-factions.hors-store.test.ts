@@ -8,7 +8,8 @@ import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vites
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { CHAPITRE, GUILDE, LE_CHAPITRE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { effectifDeLaCompagnie } from '../noyau/compagnies';
-import { siegeDeLaCompagnie } from '../noyau/sieges';
+import { initialNet } from '../noyau/etat';
+import { bandesDesJoueurs, siegeDeLaCompagnie } from '../noyau/sieges';
 import { A, B, C, carte, CONQUERANTS, ENTREES, JEU } from '../noyau/tourDeCampagne.testkit';
 import type { WorldMap } from '../noyau/worldMap';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
@@ -64,16 +65,12 @@ describe('le départ des factions humaines (MyEdO/game#5215)', () => {
     });
   });
 
-  it('à la table au même écran, chaque bande humaine va à son joueur, dans l’ordre des factions choisies (MyEdO/game#5325)', () => {
+  it('en session, chaque bande humaine va au joueur à qui l’hôte l’attribue ; celle sans joueur reste au siège de l’hôte (MyEdO/game#5325)', () => {
     const partie = partieSous([CHAPITRE, LIGUE, GUILDE]);
-    partie.envoyer({ type: 'ouvrirLaTableAuMemeEcran', args: [['Marc', 'Anna', 'Berthe']] });
-    expect(Object.fromEntries(partie.etat().compagnies.map((c) => [c.faction, siegeDeLaCompagnie(partie.etat(), c.id)]))).toEqual({ [CHAPITRE]: 0, [LIGUE]: 1, [GUILDE]: 2 });
-  });
-
-  it('à une table de deux joueurs, la bande sans joueur reste au premier siège', () => {
-    const partie = partieSous([CHAPITRE, LIGUE, GUILDE]);
-    partie.envoyer({ type: 'ouvrirLaTableAuMemeEcran', args: [['Marc', 'Anna']] });
-    expect(partie.etat().compagnies.map((c) => [c.faction, siegeDeLaCompagnie(partie.etat(), c.id)]).sort()).toEqual([[CHAPITRE, 0], [GUILDE, 0], [LIGUE, 1]].sort());
+    partie.etat().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Marc', 1: 'Anna' }, presence: { 1: 'present' } });
+    partie.envoyer({ type: 'affecterLaCompagnieAuSiege', args: [partie.etat().compagnies.find((c) => c.faction === LIGUE)!.id, 1] });
+    expect(Object.fromEntries(partie.etat().compagnies.map((c) => [c.faction, siegeDeLaCompagnie(partie.etat(), c.id)]))).toEqual({ [CHAPITRE]: 0, [LIGUE]: 1, [GUILDE]: 0 });
+    expect(bandesDesJoueurs(partie.etat()).map((b) => [b.participant, b.siege])).toEqual([[0, 0], [1, 1]]);
   });
 
   it('sans humaine nommée, le groupe se tient au départ de la carte, sans faction, et l’IA a les siennes', () => {

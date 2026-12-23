@@ -11,10 +11,10 @@ import { evalCondition } from '../engine/flowCore';
 import type { ClotureBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Get, Set as SetFn } from './flowTypes';
 import { objectifsDeLaPartie, relireLaTenue, type Jeu, type Objective } from './etat';
-import { condCtx, conditionCtxDe } from './bourseFlow';
-import { effectifDeLaCompagnie, sansSurvivant } from './compagnies';
+import { conditionCtxDe } from './bourseFlow';
+import { effectifDeLaCompagnie, participantDeLaCompagnie, sansSurvivant } from './compagnies';
 import { bandesDesJoueurs, type BandeDUnJoueur } from './sieges';
-import { quitterLaPartie, vuDeLaBande } from './tableAuMemeEcran';
+import { quitterLaPartie, vuDeLaBande } from './bandesDeJoueurs';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -89,8 +89,8 @@ export function deriveChapterRecap(args: {
   return { titre: cloture.titre, sousTitre: cloture.sousTitre?.texte, px, objectifs: objectifsSoldes.map((o) => dataLabel(o.text)), tombes, lieux };
 }
 
-/** La relecture de chaque fin de campagne pour la bande `bande` : sa Condition au monde qu'elle lit (`vuDeLaBande`), la même
- *  à qui qu'aille la main, tenue `pendantJours` depuis sa minute de `finsTenues` (`relireLaTenue`). */
+/** La relecture de chaque fin de campagne pour la bande `bande` : sa Condition au monde qu'elle lit (`vuDeLaBande`),
+ *  tenue `pendantJours` depuis sa minute de `finsTenues` (`relireLaTenue`). */
 function finsRelues(s: Jeu & Partial<CatalogueDeLaPartie>, bande: BandeDUnJoueur): { fin: ClotureBlock; depuis?: number; atteinte: boolean }[] {
   const clotures = s.campaignNarratif?.clotures ?? [];
   if (!clotures.length) return [];
@@ -114,7 +114,7 @@ export interface TermeDUneBande { bande: BandeDUnJoueur; fin?: ClotureBlock; fer
 
 /** La bande de joueur (`bandesDesJoueurs`) au terme de la partie qui passe la première : une fin perdue, puis, parmi
  *  d'autres bandes, un joueur sans vivant dans aucune de ses compagnies, puis toute autre fin dont le récap n'est pas lu
- *  (`Jeu.victoiresLues`), dans l'ordre des sièges ; `undefined` sans elle.
+ *  (`Jeu.victoiresLues`), dans l'ordre des participants ; `undefined` sans elle.
  *  PUR. MyEdO/game#7432 ; MyEdO/game#5325 */
 export function termeDUneBande(s: Jeu): TermeDUneBande | undefined {
   const bandes = bandesDesJoueurs(s).map((bande) => ({ bande, fin: finDeLaBande(s, bande) }));
@@ -123,6 +123,17 @@ export function termeDUneBande(s: Jeu): TermeDUneBande | undefined {
   const terme = bandes.find(({ fin }) => fin?.perdue) ?? bandes.find(aneantie) ?? gagnantes[0];
   return terme && { ...terme, ferme: bandes.length === 1 || (terme === gagnantes[0] && gagnantes.length === 1) };
 }
+
+/** Les objectifs soldés de la bande `bande` : ceux de la partie si elle est au groupe (`objectifsDeLaPartie`), sinon ceux que sa
+ *  compagnie porte. */
+const objectifsDeLaBande = (s: Jeu, { compagnie }: BandeDUnJoueur): Jeu['objectifsSoldes'] =>
+  (compagnie === s.compagnieDuGroupe ? objectifsDeLaPartie(s.objectifsSoldes)
+    : s.objectifsSoldes.filter(({ porteur }) => porteur && 'compagnie' in porteur && porteur.compagnie === compagnie));
+
+/** Le récap de `terme` termine-t-il la séance, celle du groupe : le sien, ou celui qui ferme la partie avant que le groupe
+ *  ait lu le sien (`Jeu.victoiresLues`). PUR. MyEdO/game#5325 */
+const termineLaSeance = (s: Jeu, { bande, ferme }: TermeDUneBande): boolean =>
+  bande.compagnie === s.compagnieDuGroupe || (ferme && !s.victoiresLues.includes(participantDeLaCompagnie(s, s.compagnieDuGroupe)));
 
 /** Relit la tenue de chaque fin de campagne pour chaque bande (`Jeu.finsTenues`), l'état écrit seulement quand une minute
  *  change. */
@@ -137,7 +148,8 @@ function tenirLesFins(get: Get, set: SetFn): void {
 
 /**
  * Relit les fins de la campagne (`tenirLesFins`), garde celle que chaque bande atteint, et arme le récap de la bande au
- * terme (`termeDUneBande`) quand elle a la main, ou l'écran de son anéantissement (`Jeu.partyWiped`) — couture UNIQUE, appelée à la fin de chaque verbe
+ * terme (`termeDUneBande`) ; anéantie sans fin due, celle du groupe a l'écran de son anéantissement (`Jeu.partyWiped`), une
+ * autre quitte la partie (`quitterLaPartie`) — couture UNIQUE, appelée à la fin de chaque verbe
  * (`relireLesConditionsDEtat`). Idempotente (un récap déjà armé ne se re-dérive pas) et
  * neutre sans fin due ou récap ajourné (`recapAjourne`). Une CASCADE active (jour de voyage, psychologie…) tient l'écran :
  * le récap attend le verbe suivant plutôt que de s'ouvrir par-dessus elle.
@@ -157,17 +169,22 @@ export function armChapterRecapIfDue(get: Get, set: SetFn): void {
   });
   if (atteintes.length) set({ finsAtteintes: { ...s.finsAtteintes, ...Object.fromEntries(atteintes) } });
   const terme = termeDUneBande(s);
-  if (!terme || terme.bande.compagnie !== s.compagnieDuGroupe) return;
-  const { fin: cloture } = terme;
-  if (!cloture) return set({ partyWiped: true });
-  const lieux = s.worldMap ? visiblePlaces(s.worldMap, condCtx(get)).map((p) => p.label) : [];
-  if (seanceEnFenetre(s)) ouvrirLaFinDeSeance(set);
+  if (!terme) return;
+  const { bande, fin: cloture } = terme;
+  const auGroupe = bande.compagnie === s.compagnieDuGroupe;
+  if (!cloture) {
+    if (auGroupe) return set({ partyWiped: true });
+    quitterLaPartie(get, set, bande);
+    return armChapterRecapIfDue(get, set);
+  }
+  const lieux = s.worldMap ? visiblePlaces(s.worldMap, conditionCtxDe(s, bande.compagnie)).map((p) => p.label) : [];
+  if (termineLaSeance(s, terme) && seanceEnFenetre(s)) ouvrirLaFinDeSeance(set);
   set({
     pendingChapterRecap: deriveChapterRecap({
       cloture,
       depuis: s.chapitreDepuis,
-      objectifsSoldes: objectifsDeLaPartie(s.objectifsSoldes).filter((o) => o.issue === undefined),
-      party: s.party,
+      objectifsSoldes: objectifsDeLaBande(s, bande).filter((o) => o.issue === undefined),
+      party: auGroupe ? s.party : effectifDeLaCompagnie(s, bande.compagnie),
       lieux,
     }),
   });
@@ -175,8 +192,8 @@ export function armChapterRecapIfDue(get: Get, set: SetFn): void {
 
 /** Les validations du cadre de campagne, gestes de l'HÔTE (`validation: 'hote'`, #717) : « Prendre la route » ferme
  *  l'ouverture et BORNE le chapitre (instantané PX/vivants/date) ; « Terminer la séance » termine la séance, à la
- *  fenêtre que le récap a ouverte ou sans elle (`terminerLaSeance`), ferme le récap, vide l'archive des soldes de la partie (`objectifsDeLaPartie`), ceux
- *  d'un porteur restant, consomme la clôture et re-borne le chapitre suivant ; la fin perdue d'une bande que d'autres suivent
+ *  fenêtre que le récap a ouverte ou sans elle (`terminerLaSeance`), ferme le récap, vide l'archive des soldes de la bande (`objectifsDeLaBande`), ceux
+ *  d'un autre porteur restant, consomme la clôture et re-borne le chapitre suivant ; la fin perdue d'une bande que d'autres suivent
  *  la fait seule quitter la partie (`quitterLaPartie`), et la victoire d'une bande n'y ferme rien tant qu'une autre a la
  *  sienne à lire (`Jeu.victoiresLues`). MyEdO/game#7017 ; MyEdO/game#5325 */
 export function validationsDuChapitre(get: Get, set: SetFn) {
@@ -184,13 +201,13 @@ export function validationsDuChapitre(get: Get, set: SetFn) {
     ouverture: () => set((s) => ({ pendingOuverture: null, chapitreDepuis: snapshotChapitre(herosDesBandes(s), s.gameTime) })),
     finDeChapitre: () => {
       const terme = termeDUneBande(get());
-      terminerLaSeance(get, set);
+      if (!terme || termineLaSeance(get(), terme)) terminerLaSeance(get, set);
       if (terme && !terme.ferme && terme.fin?.perdue) {
         set({ pendingChapterRecap: null });
-        return quitterLaPartie(get, set);
+        return quitterLaPartie(get, set, terme.bande);
       }
       set((s) => {
-        const montres = objectifsDeLaPartie(s.objectifsSoldes);
+        const montres = terme ? objectifsDeLaBande(s, terme.bande) : objectifsDeLaPartie(s.objectifsSoldes);
         return {
           pendingChapterRecap: null, objectifsSoldes: s.objectifsSoldes.filter((o) => !montres.includes(o)),
           ...(terme && !terme.ferme ? { victoiresLues: [...s.victoiresLues, terme.bande.participant] }

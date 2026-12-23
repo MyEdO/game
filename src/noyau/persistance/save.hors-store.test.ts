@@ -366,7 +366,6 @@ describe('refusDeSauvegarde — l’hôte hors combat seul écrit la save', () =
     expect(refusDeSauvegarde({ ...calme, net: invite })).toBe('invite');
     expect(refusDeSauvegarde({ ...calme, partyWiped: true, net }), 'MyEdO/game#7404').toBe('aneanti');
     expect(refusDeSauvegarde({ ...calme, net })).toBeNull();
-    expect(refusDeSauvegarde({ ...calme, net: { ...net, mode: 'hote', mySeat: 1 } }), 'la main au siège 1 d’une table au même écran (MyEdO/game#6355)').toBeNull();
   });
 });
 

@@ -18,7 +18,7 @@ import {
 } from './modalArbiter';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
-import { auMemeEcran, nomDuSiege, seatOwns, jetSurfaced, siegeDe, siegeDeLaCompagnie, siegeDeLHote, siegeDuHeros, tenuParUnHumain, worldSeat } from './sieges';
+import { nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, tenuParUnHumain, worldSeat } from './sieges';
 import type { RaisonDuRefus } from '../engine/journal';
 import { testDeSortie } from './sortieDeLEtat';
 import { compagnieTenante, premiereCompagnieTenante, sujetsDuTransfert } from './compagnies';
@@ -102,7 +102,7 @@ void _jetOwnerFieldCheck;
 /**
  * SIÈGES REQUIS par un READY-CHECK (source UNIQUE : pause de Round, écran de Victoire, nuit de repos).
  * Deux conditions, et rien d'autre :
- *  - le siège HÔTE (`siegeDeLHote`) est toujours requis — c'est lui qui applique le geste unanime ;
+ *  - le siège HÔTE (0) est toujours requis — c'est lui qui applique le geste unanime ;
  *  - tout siège NOMMÉ (présent dans `net.seatNames`) qui tient au moins un héros ENCORE EN JEU (ni
  *    mort, ni hors rencontre).
  * Un siège nommé sans héros vivant n'a rien à valider : l'attendre bloquerait la table, l'afficher en
@@ -110,7 +110,7 @@ void _jetOwnerFieldCheck;
  * les montre (`ReadyRow`) — afficher et décider ne peuvent pas répondre différemment.
  */
 export function siegesRequis(s: Pick<Jeu, 'party' | 'net'>): number[] {
-  const requis = new Set<number>([siegeDeLHote(s.net)]);
+  const requis = new Set<number>([0]);
   for (const h of s.party) {
     if (h.dead || h.outOfRencontre) continue;
     const owner = siegeDuHeros(s.net, h);
@@ -179,26 +179,16 @@ export function unSiegeAgit(): boolean {
   return actionDuSiege !== null;
 }
 
-/** Ce que lit le siège à l'écran (`siegeALEcran`). */
-type EtatALEcran = Parameters<typeof siegeDe>[0] & Pick<Jeu, 'participantLocal'>;
-
-/** Le siège à l'écran de ce client : le siège local (`net.mySeat`), ou, à une table au même écran (`auMemeEcran`), dont
- *  tous les sièges sont devant lui, celui du porteur de la fenêtre ouverte (`modalOwnerOf`). MyEdO/game#6356 */
-export function siegeALEcran(s: EtatALEcran): number {
-  const porteur = auMemeEcran(s) ? modalOwnerOf(s) : null;
-  return porteur === null || porteur === undefined || porteur === '*' ? s.net.mySeat : siegeDe(s, porteur);
-}
-
-/** Le siège au nom duquel on décide MAINTENANT : celui qui agit s'il y en a un, sinon celui à l'écran (`siegeALEcran`).
+/** Le siège au nom duquel on décide MAINTENANT : celui qui agit s'il y en a un, sinon le siège local.
  *  Exporté pour les gestes qui MARQUENT leur siège dans l'état partagé (demande de pause de Round) :
  *  le siège vient du TRANSPORT (`withActingSeat`, posé par `appliquerLIntentionDUnSiege`), jamais des arguments
  *  de l'émetteur — un siège ne peut donc marquer ni démarquer que lui-même. */
-export function decidingSeat(s: EtatALEcran): number {
-  return actionDuSiege?.siege ?? siegeALEcran(s);
+export function decidingSeat(s: Pick<Jeu, 'net'>): number {
+  return actionDuSiege?.siege ?? s.net.mySeat;
 }
 
 /**
- * Le siège LOCAL (`decidingSeat`) possède-t-il ce combattant ? Prédicat d'AFFICHAGE (qui rend la fenêtre, qui voit le
+ * Le siège LOCAL possède-t-il ce combattant ? Prédicat d'AFFICHAGE (qui rend la fenêtre, qui voit le
  * bandeau spectateur) — il DÉLÈGUE à `seatOwns`, source unique du routage siège→combattant employée par
  * la validation d'intent : afficher et agir ne peuvent pas répondre différemment. Un ennemi / une étape
  * MONDE appartient donc au siège MJ (`gmSeat`) quand il existe, pas « à l'hôte par défaut ».
@@ -206,9 +196,10 @@ export function decidingSeat(s: EtatALEcran): number {
  * Pendant l'application d'un intent, « local » = le siège AGISSANT (cf. `withActingSeat`) — c'est ce
  * qui permet aux gardes d'action de `combatSlice` de servir l'invité sans une ligne de code par flux.
  */
-export function ownsLocal(state: EtatALEcran, combatantId: string | undefined): boolean {
-  if (state.net.mode === 'local') return true;
-  return seatOwns(state, decidingSeat(state), combatantId);
+export function ownsLocal(state: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>, combatantId: string | undefined): boolean {
+  const { mode, mySeat } = state.net;
+  if (mode === 'local') return true;
+  return seatOwns(state, actionDuSiege?.siege ?? mySeat, combatantId);
 }
 
 /**
@@ -219,13 +210,13 @@ export function ownsLocal(state: EtatALEcran, combatantId: string | undefined): 
  * refus local (`refusDeLIntention`) et l'intention routée (`ROUTE_DU_MONDE`) répondent par la même table de vérité.
  * SOLO : toujours vrai.
  */
-export function ownsGroupDecision(s: EtatALEcran): boolean {
+export function ownsGroupDecision(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>): boolean {
   return ownsLocal(s, WORLD_STEP_OWNER);
 }
 
 /** Le refus d'une décision de groupe que ce siège ne tient pas (`ownsGroupDecision`), nommant le siège du monde qui la
  *  tient (`worldSeat`) ; `null` s'il la tient. #4530 */
-export function refusDeDecisionDeGroupe(s: EtatALEcran): RaisonDuRefus | null {
+export function refusDeDecisionDeGroupe(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>): RaisonDuRefus | null {
   return ownsGroupDecision(s) ? null : { motif: 'decideParUnAutreSiege', siege: nomDuSiege(s.net, worldSeat(s)) };
 }
 
@@ -434,10 +425,10 @@ export function controlsActive(state: Jeu): boolean {
   return ownsLocal(state, activeId);
 }
 
-/** Emplacements de groupe encore à remplir par ce siège : ses emplacements parmi les `tailleDuGroupe` (`net.slots`,
+/** Emplacements de groupe encore à remplir par ce siège : ses emplacements parmi les `tailleDuGroupe` (`slots[rang] ?? 0`,
  *  l'hôte tient tout emplacement non attribué) − héros possédés. */
 export function seatSlotsRemaining(s: Pick<Jeu, 'net' | 'party' | 'tailleDuGroupe'>, seat: number): number {
-  const slots = Array.from({ length: s.tailleDuGroupe }, (_, rang) => s.net.slots[rang] ?? siegeDeLHote(s.net)).filter((x) => x === seat).length;
+  const slots = Array.from({ length: s.tailleDuGroupe }, (_, rang) => s.net.slots[rang] ?? 0).filter((x) => x === seat).length;
   const owned = s.party.filter((h) => siegeDuHeros(s.net, h) === seat).length;
   return slots - owned;
 }

@@ -446,9 +446,9 @@ Une échéance déjà passée à la pose (date antérieure, ou `afterDays:0` ave
 donne `executeAt <= now` : ce n'est PAS une erreur — l'effet/l'objectif tire au tout prochain
 `avancerLeTemps` (repos, voyage, avance de temps), comme tout `delayedEffect` en retard.
 
-À une table au même écran, un `delayedEffect` programmé avant son ouverture est à toutes les bandes ; programmé à la
-table, il n'est qu'à la bande qui avait la main, et l'attend (`minuterieDeLaMain`, `src/noyau/tableAuMemeEcran.ts`).
-Une op `delayed` vise son héros et joue à son heure, quelle que soit la main (`scheduleDelayedOps`,
+Un `delayedEffect` programmé avant que d'autres joueurs tiennent une bande est à toutes les bandes ; programmé ensuite, il
+n'est qu'à la bande qui l'a posé, et joue pour elle à son heure (`avecLaMinuterie`, `src/noyau/bandesDeJoueurs.ts`).
+Une op `delayed` vise son héros et joue à son heure (`scheduleDelayedOps`,
 `src/noyau/combatEffects.ts`).
 
 ## 10ter. Bloc narratif (`narratif`, paquet auto-suffisant #765)
@@ -619,7 +619,7 @@ sa scène d'entrée ; à `clotures` vide, elle ne se ferme jamais.
   (`projets/jeu-de-role/suites/bundled-projects.test.ts`, livre résolu par `books.json`), jamais à l'œil.
 - **`clotures`** (`ClotureBlock[]`) : les fins de la campagne, chacune `id`, `when` (`Condition`), `pendantJours?`,
   `perdue?`, `titre`, `sousTitre?` ; la première atteinte dans l'ordre de la liste s'arme et reste due, sa condition retombée (`termeDUneBande`).
-  À une table au même écran, chaque fin se juge pour chaque bande : une fin `perdue` fait quitter la partie à la sienne,
+  À plusieurs joueurs, chaque fin se juge pour chaque bande : une fin `perdue` fait quitter la partie à la sienne,
   toute autre la ferme à tous, chaque bande gagnante ayant lu son récap. Elle se dit au point de vue de la bande par `lieuxTenus` et `membresVivants` sans
   `faction`, `membresVivants` à `rivales` (sans les compagnies qui gardent leur lieu, au profil sans `ordres`), et le tenant `factionDuGroupe`. À `pendantJours`, le `when`
   reste vrai à chaque relecture tout ce temps, sinon sa tenue repart de zéro (`relireLaTenue`, la règle des objectifs).

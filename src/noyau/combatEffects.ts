@@ -317,7 +317,7 @@ import { ajouterLaPossession } from './possessionsFlow';
 import { possessionLabel, type Possession, type PossessionInput, type PossessionLocation } from '../engine/possession';
 import { effectiveTalents } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
-import { auMemeEcran, bandesDesJoueurs, drapeauxDeLaBande, estTenueParUnSiege, tenuParUnHumain } from './sieges';
+import { bandesDesJoueurs, drapeauxDeLaBande, estTenueParUnSiege, tenuParUnHumain } from './sieges';
 import { metaDesVoyageurs, voyageursDuHeros } from './voyageursDuTrajet';
 import { t } from '../i18n';
 import { composerLeJet, ouiOuNon, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
@@ -347,7 +347,7 @@ import {
   type CampsDeLaRencontre,
   type PlaceDuHeros,
 } from './compagnies';
-import { avecLaMinuterie, donnerAuxAutresBandes, minuterieDeLaMain } from './tableAuMemeEcran';
+import { avecLaMinuterie, bandeDeLaMinuterie, donnerAuxAutresBandes, porteurDeLaBande } from './bandesDeJoueurs';
 import {
   campDuJet,
   entreeDeConsequencePerdue,
@@ -706,12 +706,12 @@ export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string)
  *  Tiré par `avancerLHorloge` à chaque avance d'horloge (le temps progresse par actions discrètes →
  *  un événement programmé entre deux pas se déclenche dès le pas qui le dépasse). Un effet dont le
  *  `cancelFlag` a été posé est CONSOMMÉ sans s'appliquer (désamorçage). Les entrées dues sont
- *  retirées AVANT application (pas de re-déclenchement) ; celle d'un autre joueur de la table attend sa main
- *  (`minuterieDeLaMain`). */
+ *  retirées AVANT application (pas de re-déclenchement) ; celle d'un joueur sans bande attend qu'il en
+ *  tienne une (`bandeDeLaMinuterie`). */
 export function fireScheduledEffects(get: Get, set: SetFn) {
   const now = get().gameTime;
   const all = get().scheduledEffects;
-  const due = all.filter((s) => s.executeAt <= now && minuterieDeLaMain(get(), s));
+  const due = all.filter((s) => s.executeAt <= now && bandeDeLaMinuterie(get(), s));
   if (!due.length) return;
   set({ scheduledEffects: all.filter((s) => !due.includes(s)) });
   jouerEffetsProgrammes(get, set, due);
@@ -723,24 +723,26 @@ export function fireScheduledEffects(get: Get, set: SetFn) {
  * se jouer devant lui. Elles voyagent telles quelles, `respawn` compris — la file `scheduledEffects`
  * porte deux charges, et une seule est un `Flow` : d'où une clôture qui les transporte, et non un Flow.
  * L'échéance sans participant est à toute la partie : ce qu'elle pose l'est à chaque bande (`donnerAuxAutresBandes`), un
- * `cancelFlag` de l'une d'elles la désamorce ; celle d'un participant (`ScheduledEffect.participant`) n'est qu'à sa bande.
+ * `cancelFlag` de l'une d'elles la désamorce ; celle d'un participant (`ScheduledEffect.participant`) n'est qu'à sa bande, dont un membre porte le Flow
+ * (`porteurDeLaBande`).
  * MyEdO/game#5325
  */
 function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[]): void {
-  const { flags: siens } = get();
-  const deTous = bandesDesJoueurs(get()).map((b) => drapeauxDeLaBande(get(), b.compagnie));
+  const drapeaux = bandesDesJoueurs(get()).map((b) => ({ participant: b.participant, flags: drapeauxDeLaBande(get(), b.compagnie) }));
   for (let i = 0; i < entrees.length; i++) {
     const s = entrees[i];
     const commune = s.participant === undefined;
-    if ((commune ? deTous : [siens]).some((flags) => s.cancelFlag && flags[s.cancelFlag])) continue;
+    if (drapeaux.some(({ participant, flags }) => (commune || participant === s.participant) && s.cancelFlag && flags[s.cancelFlag])) continue;
     // Reconstitution DIFFÉRÉE (Gardien éternel) : ré-invoque la créature programmée à la mort, près de sa
     // position de chute et dans son camp (`applySummon`, MÊME résolveur que les invocations de sort). Le
     // `caster` est un instantané minimal du défunt — applySummon n'en lit que id/name/kind/pos.
     if (s.respawn) { for (const line of applySummon(get, set, s.respawn.caster as unknown as Combatant, s.respawn.summon, { rng: battleRng() })) get().ecrireAuJournal(line); continue; }
     if (!s.flow) continue;
     const { flags, scheduledEffects } = get();
-    const don: Suite = commune && auMemeEcran(get()) ? [{ verbe: 'donnerAuxAutresBandes', avant: { flags, scheduledEffects } }] : [];
-    const issue = runFlow(get, set, s.flow, t('eff.titreDEvenement'), s.detenu === undefined ? undefined : { heroId: s.detenu });
+    const don: Suite = commune && drapeaux.length > 1 ? [{ verbe: 'donnerAuxAutresBandes', avant: { flags, scheduledEffects } }] : [];
+    const bande = bandeDeLaMinuterie(get(), s);
+    const heroId = s.detenu ?? (bande && porteurDeLaBande(get(), bande));
+    const issue = runFlow(get, set, s.flow, t('eff.titreDEvenement'), heroId === undefined ? undefined : { heroId });
     if (issue === MAIN_RENDUE) {
       const restants = entrees.slice(i + 1);
       confierLaSuite(set, [...don, ...(restants.length ? [{ verbe: 'effetsProgrammes' as const, restants }] : [])]);
@@ -3281,7 +3283,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // Échéance absolue (minute `gameTime`), résolue par `scheduleAt` (engine/clock — source unique).
       const { gameTime, catalogue } = env.get();
       const executeAt = scheduleAt(gameTime, e, catalogue);
-      env.set((s: Jeu) => avecLaMinuterie(s, { executeAt, flow: e.flow, cancelFlag: e.cancelFlag }));
+      env.set((s: Jeu) => avecLaMinuterie(s, { executeAt, flow: e.flow, cancelFlag: e.cancelFlag }, porteurDuFlow(s, env.porteurId)?.compagnie));
     },
   },
 

@@ -12,7 +12,7 @@
 import { coopFlowIntents, type FLOW_VERBS } from './flowVerbs';
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
-import { compagnieTenueDeLIntention, intentAllowedFor, refusDeDecisionDeGroupe, siegeALEcran, withActingSeat } from './netOwnership';
+import { compagnieTenueDeLIntention, intentAllowedFor, refusDeDecisionDeGroupe, withActingSeat } from './netOwnership';
 import { ACTIONS_DU_MONDE, ACTIONS_INVITEES, CLASSE_DES_ACTIONS_DU_NOYAU, type ActionDeClasse, type ClasseCoop } from './classesDesActions';
 import { worldSeat } from './sieges';
 import { refusDeLaTenue } from './compagnies';
@@ -34,7 +34,7 @@ function classeDe(action: string): ClasseCoop | undefined {
   return (CLASSE_DES_ACTIONS_DU_NOYAU as Readonly<Record<string, ClasseCoop>>)[action] ?? (VERBES_DE_JET_COOP.has(action) ? 'invité' : undefined);
 }
 
-/** Le refus du siège LOCAL (`siegeALEcran`) pour l'appel `appel`, par la route de son verbe (`intentAllowedFor`), celle qui
+/** Le refus du siège LOCAL (`net.mySeat`) pour l'appel `appel`, par la route de son verbe (`intentAllowedFor`), celle qui
  *  juge son intention chez l'hôte : afficher et agir ne répondent pas différemment (#5298). Un geste dont un sujet est tenu
  *  par l'IA (`compagnieTenueDeLIntention`) se refuse à tout siège, solo compris (#5214). Sinon `null` en solo, pour un verbe
  *  que la table ne route pas au siège (ni `invité`, ni de jet, ni `monde`), ou que la route donne à ce siège ; le geste
@@ -47,7 +47,7 @@ export function refusDuSiege(s: Jeu, appel: { type: string; args?: readonly unkn
   if (s.net.mode === 'local') return null;
   const classe = classeDe(appel.type);
   if (classe !== 'invité' && classe !== 'monde') return null;
-  if (intentAllowedFor(s, siegeALEcran(s), appel.type, args)) return null;
+  if (intentAllowedFor(s, s.net.mySeat, appel.type, args)) return null;
   return (intentAllowedFor(s, worldSeat(s), appel.type, args) ? refusDeDecisionDeGroupe(s) : null) ?? { motif: 'jetFerme', fermeture: 'horsSiege' };
 }
 

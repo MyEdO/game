@@ -94,7 +94,7 @@ export const refusDOuvrirLaCreation = (s: Pick<Jeu, 'creation'> & Parameters<typ
   (s.creation ? { motif: 'creationDejaOuverte', siege: nomDuSiege(s.net, siegeDe(s, s.creation.porteur)) } : refusDeLEntreeDeLEngagement(s, entree));
 
 /** La création en cours que tient le siège qui décide (`decidingSeat`) ; `null` sans création, ou celle d'un autre siège. */
-export const creationDuSiege = (s: Pick<Jeu, 'creation' | 'battle' | 'net' | 'participantLocal' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>): CreationEnCours | null =>
+export const creationDuSiege = (s: Pick<Jeu, 'creation' | 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>): CreationEnCours | null =>
   (s.creation && siegeDe(s, s.creation.porteur) === decidingSeat(s) ? s.creation : null);
 
 /** Le brouillon `d` à destination de la compagnie `compagnie` (`null` : hors du groupe) : sa faction est celle de la

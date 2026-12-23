@@ -123,8 +123,7 @@ import { levelsForCareer, niveauxDeCompetence } from '../data/schemas/catalogue/
 import { idDObjet } from '../data/schemas/catalogue/objets';
 import { t } from '../i18n';
 import { decidingSeat, refusDeDecisionDeGroupe, seatSlotsRemaining } from './netOwnership';
-import { auMemeEcran, rangDAjout, rangsDuGroupe, seatOwns, siegeDuHeros } from './sieges';
-import { participantDuSiege } from './participantsDeCampagne';
+import { bandesDesJoueurs, rangDAjout, rangsDuGroupe, seatOwns, siegeDuHeros } from './sieges';
 import { ecrireActeur } from './monde/combatants';
 import { releaseSeat } from './monde/seating';
 import type { Scene } from './monde/scene';
@@ -180,6 +179,8 @@ import {
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   sansSurvivant,
+  compagnieTenante,
+  participantDeLaCompagnie,
   positionDuGroupe,
   refusAutreLieu,
   refusEnRoute,
@@ -1270,7 +1271,7 @@ export function refusDeComposerLeHeros(s: Pick<Jeu, 'battle' | 'net' | 'party' |
 
 /** Ce que lit l'entrée d'un héros dans une compagnie. */
 export type EtatDeLEntree = Pick<Jeu,
-  'battle' | 'party' | 'net' | 'participantLocal' | 'possessions' | 'tailleDuGroupe' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tientUneReserve' | 'successionDeDestinee'
+  'battle' | 'party' | 'net' | 'possessions' | 'tailleDuGroupe' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tientUneReserve' | 'successionDeDestinee'
 > & Partial<CatalogueDeLaPartie>;
 
 /** Ce que lit le refus de la faction d'une compagnie (`refusDeLAdmission`). */
@@ -1330,7 +1331,7 @@ export function refusDEntree(s: EtatDeLEntree, heroId: string | undefined, espec
 
 /** Raison du refus de RENVOYER le héros `heroId` pour le siège qui décide (`refusDeComposerLeHeros`) ; `null` s'il se
  *  renvoie. Verdict UNIQUE de `renvoyerLeHeros` et des écrans qui l'offrent. */
-export function refusDeRenvoyer(s: Pick<Jeu, 'battle' | 'net' | 'participantLocal' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>, heroId: string): RaisonDuRefus | null {
+export function refusDeRenvoyer(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>, heroId: string): RaisonDuRefus | null {
   return refusDeComposerLeHeros(s, heroId, decidingSeat(s));
 }
 
@@ -1574,15 +1575,14 @@ export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
 }
 
 /** Les damnés quittent leur place, groupe ou réserve, devenus PNJ : leur bourse et leurs possessions passent à l'héritier
- *  du renvoi (`patchDuRenvoi`) ; ceux d'un participant sans survivant (`sansSurvivant`) restent, sa bande à son terme.
+ *  du renvoi (`patchDuRenvoi`) ; parmi d'autres bandes, ceux d'un participant sans survivant (`sansSurvivant`) restent, sa bande à son terme.
  *  LDB 19 l.89 */
 export function emporterLesDamnes(get: Get, set: Set): void {
   for (const { id } of herosPlaces(get()).filter((h) => h.damned)) {
     const s = get();
     const place = garanti(placeDuHeros(s, id), id, 'place du damné');
     const compagnie = compagnieDeLaPlace(s, place);
-    const participant = compagnieParId(s, compagnie)?.participant;
-    if (participant !== undefined && sansSurvivant(s, participant)) continue;
+    if (!compagnieTenante(s, compagnie) && bandesDesJoueurs(s).length > 1 && sansSurvivant(s, participantDeLaCompagnie(s, compagnie))) continue;
     set(patchDuRenvoi(s, s.forgerUnId, [place], compagnie));
   }
 }
@@ -1592,8 +1592,8 @@ export function emporterLesDamnes(get: Get, set: Set): void {
 export interface OptionsDeCreationDeCompagnie { sansRichesseDeDepart?: true }
 
 /** Crée une compagnie `label` hors du groupe, réserve vide, au lieu où se tient le groupe (`positionDuGroupe`), pilotée
- *  par le profil `profil` depuis le moment présent, sans richesse de départ due selon `o`, sans profil au participant du
- *  siège qui a la main à une table au même écran (`auMemeEcran`, MyEdO/game#5325) ; refusé par `refusEnRoute` ou
+ *  par le profil `profil` depuis le moment présent, sans richesse de départ due selon `o`, sans profil au
+ *  participant de la compagnie du groupe (`Compagnie.participant`, MyEdO/game#5325) ; refusé par `refusEnRoute` ou
  *  un profil que le jeu ne déclare pas (`EtatDeJeu.profilsDeCompagnie`). MyEdO/game#5251 ; MyEdO/game#5474 ;
  *  MyEdO/game#5214 */
 export function creerLaCompagnie(get: Get, set: Set, label: string, profil?: IdDeProfil, o: OptionsDeCreationDeCompagnie = {}): void {
@@ -1604,7 +1604,7 @@ export function creerLaCompagnie(get: Get, set: Set, label: string, profil?: IdD
   const id = s.forgerUnId('compagnie');
   const pilotage = profil === undefined ? {} : { pilotage: { profil, dernierTour: s.gameTime } };
   const richesse = o.sansRichesseDeDepart ? { richesseVersee: true as const } : {};
-  const participant = profil === undefined && auMemeEcran(s) ? participantDuSiege(s, s.net.mySeat) : undefined;
+  const participant = profil === undefined ? compagnieParId(s, s.compagnieDuGroupe)?.participant : undefined;
   set({ compagnies: [...s.compagnies, { id, label, reserve: [], position: positionDuGroupe(s), ...pilotage, ...richesse, ...(participant === undefined ? {} : { participant }) }] });
 }
 
@@ -1637,7 +1637,7 @@ export function engagerLeHeros(get: Get, set: Set, heroId: string): void {
 /** Raison du refus de METTRE EN RÉSERVE le héros engagé `heroId`, pour le siège qui décide : composition close, jeu
  *  sans réserve (`tientUneReserve`), héros hors du groupe ou d'un autre siège (`refusDeComposerLeHeros`) ; `null` s'il
  *  y passe. MyEdO/game#5251 ; MyEdO/game#5474 */
-export function refusDeMettreEnReserve(s: Pick<Jeu, 'battle' | 'net' | 'participantLocal' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions' | 'tientUneReserve'>, heroId: string): RaisonDuRefus | null {
+export function refusDeMettreEnReserve(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions' | 'tientUneReserve'>, heroId: string): RaisonDuRefus | null {
   return refusComposition(s)
     ?? (s.tientUneReserve ? null : { motif: 'sansReserve' })
     ?? (s.party.some((h) => h.id === heroId) ? null : { motif: 'herosAbsentDuGroupe' })

@@ -38,12 +38,12 @@ import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, jeu, poserSous, sceneDu
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { GameOp } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyEffects, relireLesConditionsDEtat, runFlow } from './combatEffects';
+import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
 import { lireSave, snapshotSave } from './persistance/save';
 import { garanti } from '../lib/garanti';
 import { entreeDePiste } from '../engine/journal';
 import type { IdDeCompagnie } from './designations';
-import type { Objective } from './etat';
+import { initialNet, type Objective } from './etat';
 import type { WorldMap } from './worldMap';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -438,36 +438,21 @@ describe('le fait « contrat offert » (MyEdO/game#7018)', () => {
     expect([banc.getState().contratsOffertsAuGroupe, entrees]).toEqual([MEMOIRE, []]);
   });
 
-  it('la main passée au siège 1 puis revenue, le contrat déjà dit au siège 0 ne se redit pas (MyEdO/game#5325)', () => {
+  it('la bande qui reprend le groupe ne se redit pas le contrat dont elle a hérité (MyEdO/game#5325)', () => {
     const { banc, bande } = ouvrir();
+    jouerLesOps(banc, { op: 'changerDeFaction', compagnie: { id: bande }, faction: { id: GUILDE } } as GameOp);
     sousUnTour(banc);
     besoin(banc);
     relire(banc);
     expect(offerts(banc)).toEqual(['besoin']);
-    banc.getState().ouvrirLaTableAuMemeEcran(['Marc', 'Anna']);
+    banc.getState().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Marc', 1: 'Anna' }, presence: { 1: 'present' } });
     banc.getState().affecterLaCompagnieAuSiege(bande, 1);
     banc.getState().ouvrirLeLieu();
-    banc.getState().passerLaMain(1);
+    banc.setState((s) => ecrireActeur(s, ['a1', 'c1'], (h) => ({ ...h, dead: true })));
     relire(banc);
-    expect([banc.getState().compagnieDuGroupe, banc.getState().contratsOffertsAuGroupe, offerts(banc)], 'Anna hérite du besoin posé avant la table').toEqual([bande, MEMOIRE, ['besoin']]);
-    banc.getState().passerLaMain(0);
+    banc.getState().fenetreFermer('aneantissement');
     relire(banc);
-    expect([banc.getState().net.mySeat, banc.getState().contratsOffertsAuGroupe, offerts(banc)]).toEqual([0, MEMOIRE, ['besoin']]);
-  });
-
-  it('ouvert au siège 0 sous la main du siège 1, le contrat se dit au siège 0 dès qu’il la retrouve (MyEdO/game#5325)', () => {
-    const { banc, bande } = ouvrir();
-    sousUnTour(banc);
-    banc.getState().ouvrirLaTableAuMemeEcran(['Marc', 'Anna']);
-    banc.getState().affecterLaCompagnieAuSiege(bande, 1);
-    banc.getState().ouvrirLeLieu();
-    banc.getState().passerLaMain(1);
-    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'setFlag', flag: 'besoin', value: true } }, 'Besoin', { heroId: 'a1' });
-    relire(banc);
-    expect(offerts(banc), 'Anna n’en sait rien').toEqual([]);
-    banc.getState().passerLaMain(0);
-    relire(banc);
-    expect([banc.getState().contratsOffertsAuGroupe, offerts(banc)]).toEqual([MEMOIRE, ['besoin']]);
+    expect([banc.getState().compagnieDuGroupe, banc.getState().contratsOffertsAuGroupe, offerts(banc)]).toEqual([bande, MEMOIRE, ['besoin']]);
   });
 
   it('sous un tour de campagne ouvert : un fait du tour qui nomme le contrat, l’établissement et le lieu, que la save garde', () => {

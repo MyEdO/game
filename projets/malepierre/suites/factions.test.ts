@@ -10,7 +10,8 @@ import { refusDeLaBande } from '../../../src/engine/factions';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
-import { siegeDeLaCompagnie } from '../../../src/noyau/sieges';
+import { initialNet } from '../../../src/noyau/etat';
+import { bandesDesJoueurs } from '../../../src/noyau/sieges';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { auSiege } from '../../../src/hote/geste.testkit';
@@ -264,14 +265,16 @@ describe('une espèce que la bande n’admet pas', () => {
 });
 
 describe('deux bandes à des joueurs', () => {
-  it('à la table au même écran, la seconde bande est au second joueur, qui prend la main', () => {
+  it('en session, la seconde bande va au second joueur, avec les drapeaux et les minuteries de l’ouverture', () => {
     const o = ouvrirLaCampagne(3, ['clan-eshin', 'bande-de-mordheim']);
     parties.push(o);
     const s = () => o.partie.etat();
-    o.partie.envoyer({ type: 'ouvrirLaTableAuMemeEcran', args: [['Marc', 'Anna']] });
-    expect(s().compagnies.filter((c) => !c.pilotage).map((c) => [c.faction, siegeDeLaCompagnie(s(), c.id)])).toEqual([['clan-eshin', 0], ['bande-de-mordheim', 1]]);
-    o.partie.envoyer({ type: 'passerLaMain', args: [1] });
-    expect([s().net.mySeat, compagnieParId(s(), s().compagnieDuGroupe)!.faction]).toEqual([1, 'bande-de-mordheim']);
+    expect([s().scheduledEffects.length > 0, s().scheduledEffects.every((e) => e.participant === undefined)], 'les minuteries de l’ouverture sont à toute la partie').toEqual([true, true]);
+    s().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Marc', 1: 'Anna' }, presence: { 1: 'present' } });
+    const bande = s().compagnies.find((c) => String(c.faction) === 'bande-de-mordheim')!.id;
+    o.partie.envoyer({ type: 'affecterLaCompagnieAuSiege', args: [bande, 1] });
+    expect(bandesDesJoueurs(s()).map((b) => [b.siege, compagnieParId(s(), b.compagnie)!.faction])).toEqual([[0, 'clan-eshin'], [1, 'bande-de-mordheim']]);
+    expect(compagnieParId(s(), bande)!.flags).toEqual(s().flags);
   }, 60_000);
 
   it('chaque bande a une seule compagnie, la première au groupe ; la même deux fois se refuse', () => {

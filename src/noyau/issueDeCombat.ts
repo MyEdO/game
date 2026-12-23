@@ -21,7 +21,7 @@ import type { Get, Set } from './flowTypes';
 import { purgerLesEtats } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { bandesDesJoueurs } from './sieges';
-import { quitterLaPartie } from './tableAuMemeEcran';
+import { quitterLaPartie } from './bandesDeJoueurs';
 import type { IssueDuGroupe } from '../engine/combat';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -101,9 +101,11 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
     /** Ferme l'écran de l'ANÉANTISSEMENT hors combat (`checkPartyWiped`) : pas de bataille à reprendre, retour au menu ;
      *  parmi d'autres bandes, la sienne quitte la partie (`quitterLaPartie`, MyEdO/game#5325). */
     aneantissement: () => {
-      if (bandesDesJoueurs(get()).length > 1) {
+      const bandes = bandesDesJoueurs(get());
+      const sienne = bandes.find((b) => b.compagnie === get().compagnieDuGroupe);
+      if (sienne && bandes.length > 1) {
         set({ partyWiped: false });
-        return quitterLaPartie(get, set);
+        return quitterLaPartie(get, set, sienne);
       }
       get().denouerLeVol('defaite'); // le convoi est pillé (vol-terrestre-defaite-pct, #327)
       set({ partyWiped: false, battle: null, screen: 'menu' });

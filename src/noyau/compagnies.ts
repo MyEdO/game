@@ -8,7 +8,7 @@ import type { Designe, RaisonDuRefus } from '../engine/journal';
 import type { Possession } from '../engine/possession';
 import type { Compagnie, Jeu, MembreDeLaReserve, PorteurDObjectif } from './etat';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
-import type { IdParticipantDeCampagne } from './participantsDeCampagne';
+import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -62,10 +62,19 @@ export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): 
   return id === s.compagnieDuGroupe ? [...s.party, ...reserve] : reserve;
 }
 
+/** Le participant qui tient la compagnie `id` de `s` : le sien (`Compagnie.participant`), sinon le participant local. PUR. */
+export const participantDeLaCompagnie = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): IdParticipantDeCampagne =>
+  compagnieParId(s, id)?.participant ?? PARTICIPANT_LOCAL;
+
+/** Les compagnies que tient le participant `participant` (`participantDeLaCompagnie`), hors de celles qu'aucun siège ne mène
+ *  (`compagnieTenante`). PUR. MyEdO/game#5325 */
+export const compagniesDuParticipant = (s: Pick<Jeu, 'compagnies'>, participant: IdParticipantDeCampagne): Compagnie[] =>
+  s.compagnies.filter((c) => !c.pilotage && !c.candidats && participantDeLaCompagnie(s, c.id) === participant);
+
 /** Les compagnies du participant `participant` ont-elles des membres, et aucun qui survive : morts, ou damnés ? PUR.
  *  LDB 19 l.89 ; MyEdO/game#5325 */
 export function sansSurvivant(s: EtatDesCompagnies, participant: IdParticipantDeCampagne): boolean {
-  const siens = s.compagnies.filter((c) => c.participant === participant).flatMap((c) => effectifDeLaCompagnie(s, c.id));
+  const siens = compagniesDuParticipant(s, participant).flatMap((c) => effectifDeLaCompagnie(s, c.id));
   return siens.length > 0 && siens.every((h) => h.dead || h.damned);
 }
 

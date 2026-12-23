@@ -302,12 +302,6 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Coop : attribue la compagnie `compagnie` au siège `siege`, ou la rend au siège du monde (`null`)
    *  (`attribuerLaCompagnie`) ; refusé, et dit, par `refusDAttribuerLaCompagnie` (`noyau/sieges.ts`). MyEdO/game#5221 */
   affecterLaCompagnieAuSiege: (compagnie: IdDeCompagnie, siege: number | null) => void;
-  /** Ouvre une table au même écran : un siège par nom de `noms`, le premier au siège 0, qui a la main et tient la
-   *  compagnie du groupe ; refusé, et dit, par `refusDOuvrirLaTable` (`noyau/tableAuMemeEcran.ts`). MyEdO/game#6355 */
-  ouvrirLaTableAuMemeEcran: (noms: readonly TexteLibre[]) => void;
-  /** Donne la main au siège `siege` d'une table au même écran : sa compagnie devient celle du groupe ; refusé, et dit, par
-   *  `refusDePasserLaMain` (`noyau/tableAuMemeEcran.ts`). MyEdO/game#5325 */
-  passerLaMain: (siege: number) => void;
   /** Pose l'état propre du projet (`EtatDeJeu.contenuDuProjet`) : les `donnees`, au format que le jeu déclare
    *  (`formatDuContenu`) ; refusé, et dit, dans un jeu sans contenu de projet (`noyau/contenuDuProjet.ts`). MyEdO/game#5300 */
   poserLeContenuDuProjet: (donnees: HorsDesignation<ValeurJson>) => void;

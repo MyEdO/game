@@ -463,13 +463,12 @@ export type RaisonDuRefus =
   | { motif: 'horsDesPlaces' | 'sansPatron' | 'soiMeme' | 'dejaCePatron' | 'patronMort' | 'patronLie' | 'aDesHommesDeMain'
       | 'autreCompagnie' | 'autreSiege' | 'hommeDeMainMort' }
   | { motif: 'siegeHorsDeLaTable' | 'herosAbsentDuGroupe' | 'hommeDeMainSuitSonPatron' | 'emplacementInconnu' | 'emplacementOccupe'
-      | 'compagnieHorsDeLaPartie' | 'compagnieDuGroupe' | 'siegeDuMonde' | 'participantInconnu' | 'siegeEnReconnexion'
-      | 'tableDejaOuverte' | 'nomsDeLaTable' | 'sansTableAuMemeEcran' | 'siegeSansCompagnie' }
+      | 'compagnieHorsDeLaPartie' | 'compagnieDuGroupe' | 'siegeDuMonde' | 'participantInconnu' | 'siegeEnReconnexion' }
   | { motif: 'partyFull'; max: number }
   | { motif: 'partyDuplicate' | 'prosthesisNotTrainable'; qui: NomDeDonnee }
   | { motif: 'prosthesisTrained'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'tenueParLIA'; compagnie: NomDeDonnee }
-  | { motif: 'decideParUnAutreSiege' | 'creationDejaOuverte' | 'mainAPasser' | 'bandeAuTerme'; siege: NomDeDonnee }
+  | { motif: 'decideParUnAutreSiege' | 'creationDejaOuverte' | 'bandeAuTerme'; siege: NomDeDonnee }
   | { motif: 'varianteDUnAutreSigne'; signe: NomDeDonnee }
   | { motif: 'budgetInvalide'; px: number; argent: Money }
   | { motif: 'editionHorsCoeur'; edition: Coeur; coeur: Coeur }

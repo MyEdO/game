@@ -650,14 +650,10 @@ export interface Compagnie {
    *  `offrirDesRecrues` : personne ne les mène (`compagnieTenante`), le groupe les engage à gages, et ils quittent la
    *  partie à la résolution du tour (`renvoyerLesCandidats`). MyEdO/game#5215 */
   readonly candidats?: true;
-  /** Le participant de la campagne qui tient la compagnie (`participantsDeCampagne`), posé par `attribuerLaCompagnie` et
-   *  `ouvrirLaTableAuMemeEcran` ; son siège se lit par `siegeDeLaCompagnie`. Absent : elle est au siège du monde.
+  /** Le participant de la campagne qui tient la compagnie (`participantsDeCampagne`), posé par `attribuerLaCompagnie` ;
+   *  son siège se lit par `siegeDeLaCompagnie`. Absent : elle est au participant local, au siège du monde.
    *  MyEdO/game#6355 */
   readonly participant?: IdParticipantDeCampagne;
-  /** Ce que la compagnie que son siège a quittée en passant la main (`passerLaMain`) retrouve à son retour : ses héros
-   *  engagés, dans l'ordre du groupe, ses contrats annoncés (`EtatDeJeu.contratsOffertsAuGroupe`), sa marche du jour
-   *  (`EtatDeJeu.travelDayHours`) et son meneur désigné (`EtatDeJeu.meneurChoisi`) ; absent : elle n'attend pas la main. MyEdO/game#5325 */
-  readonly enAttente?: { readonly engages: readonly string[]; readonly contrats: EtatDeJeu['contratsOffertsAuGroupe']; readonly marche: EtatDeJeu['travelDayHours']; readonly meneur: EtatDeJeu['meneurChoisi'] };
   /** Absent : aucun trajet fini. Les routes que la compagnie a finies et dont l'entretien n'avait pas jugé le jour à la
    *  dernière arrivée : le jour de leur dernière minute, et, au tour de campagne, ses heures à pied de ce jour
    *  (`heuresDuJour`) ; hors tour, celles du groupe sont à `EtatDeJeu.travelDayHours`. Posées à l'arrivée par `avecLaRouteFinie`, lues par `nourrisDuJour`. LDB 10 l.864 */
@@ -700,13 +696,6 @@ export interface EtatDeJeu {
   party: Combatant[];
   /** CRB 021 l.203 */
   participantsDeCampagne: ParticipantDeCampagne[];
-  /** Le nom du participant local (`PARTICIPANT_LOCAL`) d'une table au même écran, posé à son ouverture
-   *  (`ouvrirLaTableAuMemeEcran`), qui la rouvre à la relecture (`tableRouverte`) ; `null` : la partie n'en est pas une.
-   *  MyEdO/game#6355 */
-  participantLocal: string | null;
-  /** Les participants d'une table au même écran, du siège 1 au dernier, dans l'ordre des sièges (`ouvrirLaTableAuMemeEcran`,
-   *  `tableRouverte`) ; vide hors d'elle. MyEdO/game#5325 */
-  participantsDeLaTable: IdParticipantDeCampagne[];
   /** Le nombre de héros que le groupe engage, que le jeu déclare et que l'hôte pose à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; 0 tant qu'aucun jeu ne l'a posé. MyEdO/game#5250 */
   tailleDuGroupe: number;
@@ -1240,8 +1229,6 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     travelRecap: null,
     party: [],
     participantsDeCampagne: [],
-    participantLocal: null,
-    participantsDeLaTable: [],
     tailleDuGroupe: 0,
     formatDuContenu: null,
     successionDuPatron: null,

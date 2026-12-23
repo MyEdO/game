@@ -132,8 +132,8 @@ export interface ScheduledRespawn {
 /** Entrée de la file d'effets PROGRAMMÉS (runtime, Lot 0), déclenchée quand l'horloge atteint `executeAt`
  *  (minute absolue `gameTime`), sauf si `cancelFlag` a été posé entre-temps. Deux charges possibles : un
  *  `flow` (minuterie `delayedEffect` : exécuté via runFlow → branches/Test possibles) OU un `respawn`
- *  (reconstitution d'une créature à la mort — résolu par `applySummon`). `participant` : le joueur d'une table au même écran
- *  à qui elle est, posé par `avecLaMinuterie` ; absent, elle est à toute la partie. MyEdO/game#5325 */
+ *  (reconstitution d'une créature à la mort — résolu par `applySummon`). `participant` : le joueur à qui elle
+ *  est parmi plusieurs bandes, posé par `avecLaMinuterie` ; absent, elle est à toute la partie. MyEdO/game#5325 */
 export interface ScheduledEffect {
   participant?: IdParticipantDeCampagne;
   executeAt: number;
@@ -143,7 +143,7 @@ export interface ScheduledEffect {
   /** Le détenu dont l'effet est le terme : retiré avec sa détention (`noyau/justiceFlow.ts`). MyEdO/game#7420 */
   detenu?: string;
 }
-/** Les drapeaux du groupe et la file des minuteries avant une échéance commune à une table au même écran. MyEdO/game#5325 */
+/** Les drapeaux du groupe et la file des minuteries avant une échéance commune à plusieurs bandes. MyEdO/game#5325 */
 export interface AvantLEcheance { flags: Record<string, boolean>; scheduledEffects: ScheduledEffect[] }
 /** Récompenses capturées à la victoire (pour l'écran de fin de combat) : PX gagnés par héros, or récupéré,
  *  butin (noms d'objets, dans l'inventaire de groupe, assignables à un héros), ennemis vaincus (groupés). */
@@ -1585,7 +1585,7 @@ export type Cloture =
   | { verbe: 'testRateDeLActeur'; actorId: string; sl: number }
   /** Effets PROGRAMMÉS dus au même pas d'horloge et pas encore joués (`fireScheduledEffects`). */
   | { verbe: 'effetsProgrammes'; restants: ScheduledEffect[] }
-  /** Ce qu'une échéance commune a posé, donné aux autres bandes de la table après son Test (`donnerAuxAutresBandes`).
+  /** Ce qu'une échéance commune a posé, donné aux autres bandes après son Test (`donnerAuxAutresBandes`).
    *  MyEdO/game#5325 */
   | { verbe: 'donnerAuxAutresBandes'; avant: AvantLEcheance }
   /** Échéances d'effets `onHorloge` du même pas d'horloge pas encore jouées, puis la purge de ses `minutes`

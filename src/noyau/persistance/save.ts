@@ -16,8 +16,7 @@ import type { RuleValue } from '../../engine/policy';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import { rangeeDeRumeur } from '../../engine/landCargo';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant } from '../../engine/types';
-import { tableRouverte } from '../participantsDeCampagne';
-import { etatInitialDuJeu, type EtatDeJeu } from '../etat';
+import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { pruneSeatAssignments } from '../monde/seating';
 import { rencontreEngagee } from '../monde/combatants';
@@ -688,14 +687,6 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
     || modeNonDesservi || allureRefuseeParLaCarte;
 }
 
-/** Ce que retrouve la compagnie que son siège a quittée (`Compagnie.enAttente`). MyEdO/game#5325 */
-const compagnieEnAttenteSchema = z.strictObject({
-  engages: z.array(z.string()),
-  contrats: z.array(z.strictObject({ lieu: z.string(), etablissement: z.string(), offre: z.string() })),
-  marche: z.strictObject({ day: z.int(), foot: z.number().nonnegative(), mount: z.number().nonnegative(), marched: z.boolean() }),
-  meneur: z.string().nullable(),
-}).optional();
-
 /** Les détenus de `data` (`EtatDeJeu.detenus`) sont-ils refusés : leur forme, un terme et une amende ensemble, une détention
  *  datée à venir, une geôle qui ne désigne aucun nœud de la carte de l'état (`resolu`), une compagnie absente de la save, un
  *  héros placé deux fois, le casier d'un héros placé (`Combatant.casier`) hors de sa forme, un terme à venir sans son effet
@@ -776,17 +767,14 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const parParticipant = <V extends z.ZodType>(valeur: V) => z.record(z.string(), valeur).refine((r) => Object.keys(r).every((id) => participantSchema.safeParse(Number(id)).success));
   if (!parParticipant(z.record(z.string(), z.number().max(data.gameTime))).safeParse(data.finsTenues).success) return true;
   if (!parParticipant(z.string().refine((fin) => !!paquet?.narratif.clotures.some(({ id }) => id === fin))).safeParse(data.finsAtteintes).success) return true;
-  if (!z.string().trim().min(1).nullable().safeParse(data.participantLocal).success) return true;
   if (!data.scheduledEffects.every((effet) => participantSchema.optional().safeParse(effet.participant).success)) return true;
-  const participantsSchema = (min: number) => z.array(participantSchema.min(min)).refine((ids) => new Set(ids).size === ids.length);
-  if (!participantsSchema(1).safeParse(data.participantsDeLaTable).success || !participantsSchema(0).safeParse(data.victoiresLues).success) return true;
+  if (!z.array(participantSchema).refine((ids) => new Set(ids).size === ids.length).safeParse(data.victoiresLues).success) return true;
   for (const compagnie of data.compagnies ?? []) {
     if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success
       || !routesFiniesSchema.safeParse(compagnie.routesFinies).success) return true;
     if ([compagnie.vaincue, compagnie.cachee, compagnie.candidats].some((marque) => marque !== undefined && (marque !== true || !compagnie.position))) return true;
     if (!z.record(z.string(), z.boolean()).optional().safeParse(compagnie.flags).success) return true;
     if (!participantSchema.optional().safeParse(compagnie.participant).success) return true;
-    if (!compagnieEnAttenteSchema.safeParse(compagnie.enAttente).success) return true;
     const motif = compagnie.pilotage?.motif;
     if (motif !== undefined && (!z.strictObject({ but: z.enum(BUTS_DE_CAMPAGNE), cible: refDeLieuEtatSchema }).safeParse(motif).success || !resolu(motif.cible))) return true;
     const expedition = compagnie.pilotage?.expedition;
@@ -848,7 +836,7 @@ export interface SaveChargee {
 
 /**
  * Charge `lue` (au `FORMAT_SAVE`, `lireSave`), ses ids jugés sous `cat` : élaguée (#1463 LD.1), posée sur l'état initial
- * du jeu, écran campagne. La session réseau est celle de l'hôte qui charge, jamais celle figée dans la save (`tableRouverte`).
+ * du jeu, écran campagne. La session réseau est celle de l'hôte qui charge, jamais celle figée dans la save.
  * L'assise de la scène est élaguée de ce que CE groupe ne porte plus (`pruneSeatAssignments`) ; une scène sans assise
  * n'en gagne pas le champ. Le paquet de campagne re-dérive `HORS_SAVE` (`narratifDuPaquet`) ; ses scènes s'enregistrent
  * à l'ouverture de la partie sur l'état chargé (`ouvrirLeProprietaire`).
@@ -866,7 +854,7 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
     vessel: data.vessel ?? null,
     pendingCouncil: data.pendingCouncil ?? null,
     screen: 'campaign',
-    net: tableRouverte(data),
+    net: initialNet(),
     ...narratifDuPaquet(data.campaignDoc),
   };
   return { etat, regles: save.rules, graine: save.tirage, retraits: rienDElague(retraits) ? null : retraits };

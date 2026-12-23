@@ -1092,7 +1092,7 @@ import {
 } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
-import { avecLaMinuterie } from './tableAuMemeEcran';
+import { avecLaMinuterie } from './bandesDeJoueurs';
 import { effetsAgissants } from '../engine/suspension';
 import { chancesDuJet, conditionsTenues, soldeAttendu } from './soldeDuJet';
 import { milieuxDuTest } from './milieuxDeLaCarte';

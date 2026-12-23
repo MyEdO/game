@@ -37,7 +37,6 @@ import {
   rapportDeLaRencontre,
   rencontreAuxDesDuMonde,
   refusDeLaRencontreDistante,
-  siegeQuiDoitAgir,
   type RencontreDuTour,
 } from './tourDeCampagne';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
@@ -130,27 +129,22 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     }
   }, 120_000);
 
-  it.each([0, 1])('à une table au même écran, la visite que le héros du siège %i accompagne attend sa main, se fouille en son nom et lui revient (MyEdO/game#5325)', (siege) => {
+  it('en session, la visite que le héros de l’hôte accompagne se fouille en son nom et lui revient, la bande du siège 1 à côté (MyEdO/game#5325)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
     try {
       defricheurs(o);
-      const origine = o.partie.etat().compagnieDuGroupe;
       const releve = poserSous(o, 'Relève', ['v1'], COMPTOIR, GUILDE, undefined);
       o.partie.etat().ouvrirLeLieu();
-      if (siege === 1) o.partie.etat().fenetreChoisir('ecranDuLieu', 'jouer', releve);
-      o.partie.etat().ouvrirLaTableAuMemeEcran(['Marc', 'Anna']);
-      o.partie.etat().affecterLaCompagnieAuSiege(siege === 1 ? origine : releve, 1);
-      for (const main of [1, 0]) {
-        o.partie.etat().passerLaMain(main);
-        for (const { compagnie, offre } of ordresDuSiege(o.partie.etat(), main)) if (offre.length) envoyerAuSiege(o, 'ordonner', compagnie, { verbe: 'tenir' });
+      o.partie.etat().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Marc', 1: 'Anna' }, presence: { 1: 'present' } });
+      o.partie.etat().affecterLaCompagnieAuSiege(releve, 1);
+      for (const siege of [0, 1]) {
+        for (const { compagnie, offre } of ordresDuSiege(o.partie.etat(), siege)) if (offre.length) o.partie.envoyer({ type: 'ordonner', args: [compagnie, { verbe: 'tenir' }], siege } as never);
       }
       resoudreLeTour(o);
       expect(o.partie.etat().tourDeCampagne!.rencontres, 'la visite attend').toHaveLength(1);
-      o.partie.etat().passerLaMain(1 - siege);
-      expect([siegeQuiDoitAgir(o.partie.etat()), refusDeLaRencontreDistante(o.partie.etat())]).toEqual([siege, { motif: 'mainAPasser', siege: ['Marc', 'Anna'][siege] }]);
-      o.partie.etat().passerLaMain(siege);
+      expect(refusDeLaRencontreDistante(o.partie.etat())).toBeNull();
       const { derivee } = enScene(o, (d) => {
-        expect([d.partie.etat().net.mySeat, siegeDe(d.partie.etat(), 'r1')]).toEqual([siege, siege]);
+        expect([d.partie.etat().net.mySeat, siegeDe(d.partie.etat(), 'r1')]).toEqual([0, 0]);
         expect(envoyerAuSiege(d, 'entrerAuSite').issue).toBe('appliquee');
         expect(envoyerAuSiege(d, 'fouillerLeSite', 'r1', FOUILLES.sansTest).issue).toBe('appliquee');
         draineCascade(() => d.partie.etat());
@@ -161,7 +155,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       rendreLaRencontreJouee(o, derivee);
       const s = o.partie.etat();
       expect(objets(placeDuHeros(s, 'r1')!.heros), 'le butin au sac de son héros').toContain(OBJETS.or);
-      expect([s.tourDeCampagne!.rencontres, siegeDe(s, 'r1'), s.net.mySeat]).toEqual([[], siege, siege]);
+      expect([s.tourDeCampagne!.rencontres, siegeDe(s, 'r1'), s.net.mySeat]).toEqual([[], 0, 0]);
     } finally {
       o.partie.fermer();
     }

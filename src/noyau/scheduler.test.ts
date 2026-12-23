@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { applyEffects, fireScheduledEffects } from './combatEffects';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { initialNet } from './etat';
 import { flowFromEffects } from './monde/flow';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
@@ -8,7 +9,8 @@ import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
  *  flags/scheduledEffects (pas de combat, butin ni journal) et lisent les bourses du groupe, vide, que la fenêtre de butin
  *  mesure. */
 function fakeStore(init: Record<string, unknown> = {}) {
-  let s: any = { battle: undefined, suspendedCascades: [], flags: {}, scheduledEffects: [], gameTime: 0, journal: [], party: [], participantLocal: null, net: initialNet(), ecrireAuJournal: () => {}, ...init };
+  let s: any = { battle: undefined, suspendedCascades: [], flags: {}, scheduledEffects: [], gameTime: 0, journal: [], party: [], net: initialNet(), compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE,
+    compagnies: [{ id: ID_DE_LA_COMPAGNIE_DU_GROUPE, label: 'Groupe', reserve: [], position: null }], ecrireAuJournal: () => {}, ...init };
   const get = () => s;
   const set = (patch: any) => {
     s = { ...s, ...(typeof patch === 'function' ? patch(s) : patch) };

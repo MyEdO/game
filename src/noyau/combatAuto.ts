@@ -50,7 +50,7 @@ import {
 import { fermetureHoteDeToutResoudre, stepInteraction } from './cascade';
 import type { HostJet } from './slotsDeJet';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowKey, type FlowVerbs } from './flowVerbs';
-import { aiDriven, decidingSeat, detientLAutoriteDuJeu, ownsLocal, seatInfluences, siegeALEcran, withActingSeat } from './netOwnership';
+import { aiDriven, decidingSeat, detientLAutoriteDuJeu, ownsLocal, seatInfluences, withActingSeat } from './netOwnership';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import { porteurParId } from './monde/combatants';
 import { cadence, cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
@@ -405,7 +405,7 @@ function siegeDeLaCadence(s: Jeu): number | null {
   const owner = modalOwnerOf(s);
   if (owner == null || owner === '*') return s.net.mySeat;
   const siege = siegeDe(s, owner);
-  if (siege === siegeALEcran(s) || ia || (cadenceAutoCombat() && porteurParId(s, owner)?.kind === 'heros')) return siege;
+  if (siege === s.net.mySeat || ia || (cadenceAutoCombat() && porteurParId(s, owner)?.kind === 'heros')) return siege;
   return null;
 }
 
