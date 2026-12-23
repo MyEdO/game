@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { z } from 'zod';
 import { OP_DEFS, conditionSchema, flowSchema, gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique';
 import { TOUTES_LES_OPS } from '../data/schemas/grammaire/toutesLesOps.testkit';
 import { formulaSinSchema } from '../data/schemas/grammaire/valeurs';
@@ -239,6 +240,14 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
       ]);
       for (const v of variantes) expect(refusHorsSentinelle(schema, v.valeur, CAT), v.cle).toEqual([]);
     }
+  });
+
+  it('un record neuf porte les clés que son schéma exige, et elles seules', () => {
+    const cle = z.enum(['a', 'b']);
+    const [exigees, libres] = [z.record(cle, z.number().min(1)), z.partialRecord(cle, z.number())];
+    expect(valeurNeuveDe(exigees, CAT)).toEqual({ a: 1, b: 1 });
+    expect(exigees.safeParse(valeurNeuveDe(exigees, CAT)).success).toBe(true);
+    expect([valeurNeuveDe(libres, CAT), valeurNeuveDe(z.record(z.string(), z.number()), CAT)]).toEqual([{}, {}]);
   });
 
   it('carte du monde : carte, péripétie, port et marché neufs sont conformes à leurs schémas ; le libellé de la carte vient de la semence', () => {

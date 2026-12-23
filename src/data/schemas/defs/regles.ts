@@ -204,7 +204,7 @@ const doc = document(
   },
   {
     codex: { keys: ['regles'] },
-    edit: { none: 'exposé au Codex en LECTURE seule — aucune clé de `CodexEdit.CATEGORY_DATASET` ne le route vers un formulaire d’atelier', dataset: 'regles' },
+    edit: { dataset: 'regles' },
   },
   {
     exiges: ['desc', 'source'],

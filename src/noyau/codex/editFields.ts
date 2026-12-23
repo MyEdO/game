@@ -5,6 +5,7 @@
  * l'éditeur de carte (`formulaireDe`, `noyau/sceneEditLecture.ts`) y lisent aussi les variantes d'une
  * union (`unionDuNoeud`) et l'élément d'une liste (`elementDuNoeud`).
  */
+import type { z } from 'zod';
 import { LIBELLES_ENVELOPPE, type CleEnveloppe } from '../../data/schemas/grammaire/document';
 import { derouleEnum, libellesDesCles, metaDesChamps, nomDeNoeud, valeursSous, type MetaChamp } from '../../data/schemas/grammaire/meta';
 import { declarationDEnfants, defDe, enfantsDe, ouverts, pasDeDonnee, valeursAdmises, type DeclarationDEnfants } from '../../data/schemas/grammaire/descente';
@@ -305,12 +306,14 @@ export function champDeLElement(liste: FieldDesc, rang: number): FieldDesc {
   return { key: String(rang), label, kind, nullable: false, noeud, ...(bornes ? { bornes } : {}), ...(liste.contexte ? { contexte: liste.contexte } : {}) };
 }
 
-/** Le nœud de la clé et celui de la valeur du nœud quand sa seule forme est un record ; `undefined` sinon. */
-export function recordDuNoeud(noeud: unknown): { cle: unknown; valeur: unknown } | undefined {
+/** Le nœud de la clé et celui de la valeur du nœud quand sa seule forme est un record, et les clés que zod y exige
+ *  (clés finies, hors `z.partialRecord`) ; `undefined` sinon. */
+export function recordDuNoeud(noeud: unknown): { cle: unknown; valeur: unknown; exigees: readonly string[] } | undefined {
   const n = seuleForme(noeud);
-  if (defDe(n)?.type !== 'record') return undefined;
+  const def = defDe(n);
+  if (def?.type !== 'record') return undefined;
   const enfant = (segment: string) => enfantsDe(n).find((e) => e.segment === segment)?.noeud;
-  return { cle: enfant('{clé}'), valeur: enfant('{}') };
+  return { cle: enfant('{clé}'), valeur: enfant('{}'), exigees: def.partial ? [] : [...(def.keyType as z.ZodType<string>)._zod.values ?? []].map(String) };
 }
 
 /** Les champs du record du champ `record` (`recordDuNoeud`), de donnée `donnee`, au chemin `ici` : une entrée par clé
