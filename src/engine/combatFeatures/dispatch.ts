@@ -106,6 +106,11 @@ export function isSlayer(c: Combatant, cat: Catalogue = catalogueDuProcessus()):
   return featuresOf(c, cat).some(({ def }) => def.slayer);
 }
 
+/** Blessures de plus que rend à `c` chaque Test qui en guérit. CRB 021 l.534 */
+export function guerisonEnPlus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return featuresOf(c, cat).reduce((n, { def, ctx }) => n + (def.guerisonEnPlus ?? 0) * ctx.level, 0);
+}
+
 /** Robuste (LDB 10) : réduit tous les Dégâts subis de niveau (min 1 Blessure — plancher déjà garanti). */
 export function talentDamageReduction(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return levelSum(c, (d) => !!d.damageReduction, cat);

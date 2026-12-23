@@ -58,14 +58,20 @@ const testMatchSchema = nommerChamps(z.strictObject({
   contexte: contexteDeTestSchema.optional(),
   /** CRB 021 l.105, l.366 */
   menace: menaceSchema.optional(),
+  /** CRB 021 l.514 */
+  menaceDeLInstance: z.literal(true).optional(),
+  apresLUsage: z.literal(true).optional(),
   /** CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530, l.562 ; absent : LDB 10 l.19 */
   donne: donneDuTalentSchema.optional(),
   /** CRB 021 l.530 */
   jusqua: difficultySchema.optional(),
 }).superRefine((v, ctx) => {
   const skill = v.skill;
-  if (skill === undefined && v.characteristic === undefined && v.menace === undefined) {
+  if (skill === undefined && v.characteristic === undefined && v.menace === undefined && v.menaceDeLInstance === undefined) {
     ctx.addIssue({ code: 'custom', path: [], message: 'Nommer le Test : sa Compétence, sa Caractéristique ou sa menace.' });
+  }
+  if (v.menace !== undefined && v.menaceDeLInstance) {
+    ctx.addIssue({ code: 'custom', path: ['menaceDeLInstance'], message: 'La menace nommée et celle de l’instance désignent toutes deux la menace.' });
   }
   if (v.jusqua !== undefined && v.donne !== 'dispense') {
     ctx.addIssue({ code: 'custom', path: ['jusqua'], message: 'Une Difficulté plafond ne borne qu’une dispense.' });
@@ -96,6 +102,8 @@ const testMatchSchema = nommerChamps(z.strictObject({
   manual: { label: 'Manuel' },
   contexte: { label: 'Contexte' },
   menace: { label: 'Menace' },
+  menaceDeLInstance: { label: 'Menace de l’instance' },
+  apresLUsage: { label: 'Après l’usage de séance', hint: 'Compte une fois l’usage de séance du Talent pris' },
   donne: { label: 'Donne', hint: 'Absent : +1 DR par Niveau sur un Test réussi' },
   jusqua: { label: 'Dispense jusqu’à', hint: 'Absent : quelle que soit la Difficulté' },
 });

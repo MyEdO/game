@@ -1208,15 +1208,16 @@ export function humanizeSansObjet(r: RaisonSansObjet | FaitDeDureeDeMaladie, nam
 }
 
 /** Ce que la ligne « Tests » `test` d'un Talent donne, une phrase par Test visé ; `null` quand elle ne donne rien
- *  d'autre que son DR. CRB 021 l.5, l.530, l.680 */
+ *  d'autre que son DR. CRB 021 l.5, l.514, l.530, l.680 */
 export function humanizeDonneDuTest(test: EntreeDuDataset<'talents'>['test'] | undefined, etats: readonly EtatDeclare[], cat: Catalogue): string | null {
   const phrases = (test?.matches ?? []).flatMap((m) => (m.donne ? [t('codex.donneDuTest', {
     donne: libelleDeValeur(donneDuTalentSchema, m.donne),
-    quoi: testSkillLabel(m, cat) ?? refLabel('talents', { id: 'resistance', spec: m.menace }, undefined, cat),
+    quoi: testSkillLabel(m, cat) ?? (m.menaceDeLInstance ? t('codex.donneDuTest.menaceDeLInstance') : refLabel('talents', { id: 'resistance', spec: m.menace }, undefined, cat)),
     precision: [
       ...(m.sauf ? [t('codex.donneDuTest.sauf')] : []),
       ...(m.contexte ? [libelleDeValeur(contexteDeTestSchema, m.contexte)] : []),
       ...(m.when ? [humanizeCondition(m.when, etats, false, cat)] : []),
+      ...(m.apresLUsage ? [t('codex.donneDuTest.apresLUsage')] : []),
       ...(m.jusqua ? [t('codex.donneDuTest.jusqua', { difficulte: libelleDeDifficulte(m.jusqua, coeurDeLaPartie(cat)) })] : []),
     ].map((p) => `, ${p}`).join(''),
   })] : []));
