@@ -30,9 +30,8 @@ import type { RNG } from '../engine/dice';
 import { cibleMesuree, estJete, reverseRoll } from '../engine/tests';
 import { type RollBreakdown } from '../engine/combat';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
-import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus, type RecapTone } from '../engine/journal';
-import { fireClockTriggers } from './clockHooks';
+import { fireWakeTriggers } from './clockHooks';
 import { battleRng } from './battleRng';
 import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/combatants';
 import { membresDeLaCompagnieDuGroupe } from './compagnies';
@@ -79,7 +78,6 @@ import {
   dropHeaviestPossession,
   type ExposureKind,
 } from '../engine/exposure';
-import { effectiveChar, bonus } from '../engine/characteristics';
 import { applyForcedMarch } from '../engine/travel';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { startCascade, runCascadeImmediate, confierLaHalte } from './cascade';
@@ -97,7 +95,14 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep, CascadeStepMeta, Cloture, PendingCascade } from './pendings';
 import { isRation } from '../engine/items';
-import { feedFromMeal, applyFaimTest, applySoifTest, donnerLesRations, jourSansSoins, nourrirParLeFourrage } from '../engine/provisions';
+import {
+  feedFromMeal,
+  appliquerLeTestDePrivation,
+  donnerLesRations,
+  jourSansSoins,
+  type Besoin,
+  nourrirParLeFourrage,
+} from '../engine/provisions';
 import { forageYield } from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
 import { bourseCouvre, condCtx, payFromGroup } from './bourseFlow';
@@ -113,10 +118,11 @@ import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
 import { checkPartyWiped } from './partyWipe';
+import { appliquerLEchecDePrivation, appliquerLeDeDePrivation } from './echecDePrivation';
 import { appliquerLEchecDExposition, appliquerLeDeDExposition } from './echecDExposition';
 import { continueTravelAfterNight } from './travelFlow';
 import { expositionDeLaNuit } from './combatFlow';
-import { tableDeLocalisation, tablesDeLocalisation } from './tablesDeLocalisation';
+import { localisationTiree, tableDeLocalisation, tablesDeLocalisation } from './tablesDeLocalisation';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
@@ -253,7 +259,7 @@ function pasDeNuit(s: ReturnType<Get>): PasDeNuit {
 /** L'aube du groupe reste indépendante de la clôture du jour, même pour une nuit commencée après minuit. */
 function reveillerLeGroupe(get: Get): void {
   if (momentDeLaRecuperation(get().catalogue) !== 'finDuJour') return;
-  const lignes = fireClockTriggers(get, 'onWake', { rng: battleRng() }, get().party);
+  const lignes = fireWakeTriggers(get, { rng: battleRng() }, get().party);
   if (lignes.length) get().ecrireAuJournal(lignes.map(({ entree }) => entree));
 }
 
@@ -488,6 +494,11 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
   const ecoulees = band.kind === 'exposition-nocturne' && vagues > 1 ? Math.round(8 * 60 * restantes / vagues) : 0;
   return appliquerLEchecDExposition(get, set, hero, kind, band.meta?.temperature, ecoulees);
 }, (get, _set, band, _ctx, suites) => suitesPuisVague(get, band, suites));
+
+/** L'applier de la bande de Faim ou de Soif : le Test réussi, ou l'échec et son dé (`appliquerLEchecDePrivation`). LDB 18 l.338-342 */
+const appliquerLaPrivationDeLaNuit = (besoin: Besoin) => bandeDeNuit((get, _set, _band, row, hero) => (row.result!.success
+  ? { applique: appliquerLeTestDePrivation(hero, besoin, true, null, get().catalogue).log }
+  : appliquerLEchecDePrivation(get, hero, besoin)));
 
 /** Les étapes `suites` qu'ouvre un échec d'Exposition (délestage, dé de la défaillance), puis la vague suivante de `band` :
  *  elle se construit après elles, la dernière la déclenche (`meta.nextWaveOf`). */
@@ -1342,7 +1353,7 @@ const ANIMAL_NEGLIGE_SUITE = 'animal-neglige-suite';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-delestage', 'expositionDe', 'marche-forcee', 'faim',
+  ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-delestage', 'expositionDe', 'marche-forcee', 'faim', 'privationDe',
   'plaie-ouverte', 'infection-plaie', 'duree-infection',
   'soif', 'dessoulage', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-perte-localisee', 'localisation-de-maladie',
   'maladie-persistance', 'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
@@ -1409,7 +1420,7 @@ export const TABLES = {
       const sortie = hero && !hero.dead ? appliquerLeDeDExposition(get, set, step, hero) : { applique: [] };
       return { ...sortie, insert: suitesPuisVague(get, band, []) };
     },
-    // LDB 09 l.554 ; MyEdO/game#6112
+    // LDB 09 l.554 ; CRB 030 l.25 ; MyEdO/game#6112
     campement: bandeDeNuit((get, _set, band, row, hero) => {
       const { catalogue } = get();
       const ids = (cle: keyof ChaineDuCamp) => { const v = band.meta?.[cle]; return Array.isArray(v) ? v.map(String) : []; };
@@ -1423,7 +1434,7 @@ export const TABLES = {
       const insert: BuiltCascadeStep[] = [];
       if (row.result!.success) {
         const autres = ordreDuPourvoi(campeurs.filter((h) => h.id !== hero.id && !pourvus.includes(h.id)), catalogue);
-        for (const h of [hero, ...autres].slice(0, forageYield(row.result!, 'recherche'))) {
+        for (const h of [hero, ...autres].slice(0, forageYield(row.result!, 'recherche', catalogue))) {
           pourvus.push(h.id);
           applique.push(...donnerLesRations([h], 1, get().forgerUnId, catalogue, { libelle: t('step.campement') }));
         }
@@ -1483,14 +1494,9 @@ export const TABLES = {
       };
     }),
     'marche-forcee': bandeDeNuit((get, _set, _band, row, hero) => ({ applique: applyForcedMarch(hero, row.result!.success, get().catalogue) })), // LDB 51 l.195
-    faim: bandeDeNuit((get, _set, _band, row, hero) => {
-      const cat = get().catalogue;
-      return { applique: applyFaimTest(hero, row.result!.success, bonus(effectiveChar(hero, 'endurance', cat)), battleRng(), cat).log };
-    }),
-    soif: bandeDeNuit((get, _set, _band, row, hero) => {
-      const cat = get().catalogue;
-      return { applique: applySoifTest(hero, row.result!.success, bonus(effectiveChar(hero, 'endurance', cat)), battleRng(), cat).log };
-    }),
+    faim: appliquerLaPrivationDeLaNuit('faim'),
+    soif: appliquerLaPrivationDeLaNuit('soif'),
+    privationDe: (get, _set, step, hero) => (step.de?.result && hero && !hero.dead ? appliquerLeDeDePrivation(get, step, hero) : undefined),
     // LDB 09 l.485 ; #253 ; #6849
     dessoulage: bandeDeNuit((get, _set, _band, row, hero) => ({ applique: dessouler(hero, get().gameTime, row.result!.sl, get().catalogue) })),
     'convalescence-fracture': bandeDeNuit((get, _set, _band, row, hero) => ({
@@ -1528,7 +1534,7 @@ export const TABLES = {
     'localisation-de-maladie': (get, set, step, hero) => {
       const rangee = step.table?.result?.id;
       if (!hero || !rangee) return;
-      const lieu = garanti(LOCALISATIONS_DE_COUP.find((l) => l === rangee), rangee, 'Localisation tirée');
+      const lieu = localisationTiree(rangee);
       const source = { kind: 'maladie' as const, id: String(step.meta?.diseaseName) };
       const ops = localiserLaMaladie(hero, source.id, lieu, get().catalogue);
       return { applique: [

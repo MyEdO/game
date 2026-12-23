@@ -81,10 +81,12 @@ describe('F — le dénouement d’un dé joué EN COMBAT se montre dans le jour
     spec: { n: 1, sides: 10 }, actorId: PORTEUR.id, seuil: DOME,
   })!;
 
-  /** Le combat ouvert, journal de combat vide — le seul état dont dépend le routage. */
+  const ADVERSAIRE: Combatant = { ...PORTEUR, id: 'adversaire', label: 'Adversaire', kind: 'ennemi', pos: { x: 5, y: 0 } };
+
+  /** Le combat ouvert contre `ADVERSAIRE`, journal de combat vide. */
   const ouvrirCombat = () => banc.setState({
     battle: {
-      combatants: [PORTEUR], order: [PORTEUR.id], baseOrder: [PORTEUR.id], turn: 0, round: 1,
+      combatants: [PORTEUR, ADVERSAIRE], order: [PORTEUR.id, ADVERSAIRE.id], baseOrder: [PORTEUR.id, ADVERSAIRE.id], turn: 0, round: 1,
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0,
       movedPreAction: false, acted: false, log: [], over: null,
     } as unknown as BattleState,

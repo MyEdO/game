@@ -158,7 +158,7 @@ import {
   placeDuHeros,
 } from './compagnies';
 import { noeudsDuLieu, tenantDe } from '../engine/factions';
-import { noterLeRecel, receleurDuHeros } from './adhesions';
+import { noterLeRecel, receleurDuHeros, type Receleur } from './adhesions';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import {
   campDuJet,
@@ -1226,16 +1226,16 @@ const prixDeLObjetPorte = (item: ItemInstance, fiche: TrappingData | undefined, 
 };
 
 /** Ce que le receleur du héros `heroId` (`receleurDuHeros`) écoule de ses objets `objets`, dans leur ordre, à l'étal de la
- *  visite `m` : l'établissement qui l'emploie et la valeur de chaque objet pris, par `uid`. Un objet passe s'il se vend au
+ *  visite `m` : ce receleur et la valeur de chaque objet pris, par `uid`. Un objet passe s'il se vend au
  *  marché sans être coté d'avance (`valeurNette`) et si sa valeur tient dans le reste du mois ; aucun quand un Marchandage de
  *  vente rend déjà autant (`FACTEUR_DU_RECELEUR`) ou à l'étal d'une contrepartie. PUR. DSLF 066 l.31-35 ; DSLF 040 l.11 */
-function recelDuHeros(s: Jeu, m: MerchantState, heroId: string, objets: readonly ItemInstance[], resolveTrapping: TrappingResolver, cat: Catalogue): { ref: RefDeLieu; valeurs: ReadonlyMap<string, number> } | undefined {
+function recelDuHeros(s: Jeu, m: MerchantState, heroId: string, objets: readonly ItemInstance[], resolveTrapping: TrappingResolver, cat: Catalogue): { receleur: Receleur; valeurs: ReadonlyMap<string, number> } | undefined {
   const { monde } = conditionCtxDe({ ...s, catalogue: cat }, m.compagnie);
   if (monde?.lieuEvalue === undefined || facteurDeVente(m) >= FACTEUR_DU_RECELEUR || contrepartieDeLEtal(s, m)) return undefined;
-  const receleur = receleurDuHeros({ ...s, catalogue: cat }, monde, heroId, monde.lieuEvalue);
-  if (!receleur) return undefined;
+  const trouve = receleurDuHeros({ ...s, catalogue: cat }, monde, heroId, monde.lieuEvalue);
+  if (!trouve) return undefined;
   const valeurs = new Map<string, number>();
-  let { reste } = receleur;
+  let { reste } = trouve;
   for (const item of objets) {
     const fiche = ficheDObjetPorte(item, resolveTrapping);
     if (!fiche || valeurNette(item, fiche) || sellRefusal(item, resolveTrapping, { s, m }, cat)) continue;
@@ -1244,7 +1244,7 @@ function recelDuHeros(s: Jeu, m: MerchantState, heroId: string, objets: readonly
     valeurs.set(item.uid, valeur);
     reste -= valeur;
   }
-  return { ref: receleur.ref, valeurs };
+  return { receleur: trouve.receleur, valeurs };
 }
 
 /** Les objets du héros `heroId` au panier de vente de la visite `m`, dans leur ordre. */
@@ -1546,10 +1546,10 @@ function vendreLeLot(get: Get, set: Set): void {
   for (const heroId of Object.keys(gainByHero)) {
     const recel = recelDuHeros(s, m, heroId, objetsAuLot(s, m, heroId), objetDuNarratif(s.campaignNarratif, cat), cat);
     const brass = [...recel?.valeurs.values() ?? []].reduce((n, v) => n + v, 0);
-    if (recel && brass > 0) noterLeRecel(get, set, recel.ref, heroId, brass);
+    if (recel && brass > 0) noterLeRecel(get, set, recel.receleur, heroId, brass);
   }
   if (!contrepartie) {
-    const retrait = removeSold(s, vendues, faits, source, cat);
+    const retrait = removeSold(get(), vendues, faits, source, cat);
     set((e) => ({ merchant: e.merchant ? { ...e.merchant, sellCart: [], bargainSellUsed: true } : e.merchant, ...retrait }));
   }
   for (const [heroId, g] of Object.entries(gainByHero)) {

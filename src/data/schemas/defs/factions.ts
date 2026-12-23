@@ -7,7 +7,7 @@
 import { document } from '../grammaire/document';
 import { listeCle } from '../grammaire/collection-cle';
 import { relationSchema } from '../grammaire/faction';
-import { refs } from '../grammaire/ref';
+import { ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { couleurHexSchema, emblemeSchema } from '../grammaire/valeurs';
 
@@ -22,6 +22,12 @@ const doc = document(
     /** Ids de `groups.json` accordés à tout membre de cette faction (`groupesDe`). Absent = la faction n'ouvre aucun
      *  Groupe d'appartenance. */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
+    /** La faction fait la loi (le Guet, les patrouilles, l'armée) : la table lue à 1 pour chaque criminel que ses compagnies
+     *  battent (`noyau/justiceDuTour.ts`). DSLF 083 ; DSLF 085 l.5 */
+    justice: ref('table', undefined, 'parValeur').optional(),
+    /** La table des délits que tire une compagnie de la faction qui sévit (`noyau/justiceDuTour.ts`) ; absente : ses membres ne
+     *  relèvent pas de la justice. DSLF 091 */
+    delits: ref('table', undefined, 'tiree').optional(),
     /** L'emblème de la faction (`emblemeDe`), porté par ses membres et montré sur la carte. MyEdO/game#5638 */
     embleme: emblemeSchema.optional(),
     /** La couleur d'affichage de la faction : la zone sur la carte d'une région qu'elle tient (`decorDuPlan`). MyEdO/game#5490 */
@@ -30,6 +36,8 @@ const doc = document(
   {
     relations: { label: 'Relations', inverseCodex: true, hint: 'Ce que la faction pense d’autres factions ; une faction absente est neutre' },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes d’appartenance accordés à tout membre de cette faction' },
+    justice: { label: 'Fait la loi', hint: 'La table jouée pour chaque criminel que ses compagnies battent' },
+    delits: { label: 'Délits', hint: 'La table que tire sa compagnie quand elle sévit ; vide, la faction ne relève pas de la justice' },
     embleme: { label: 'Emblème', hint: 'Emblème de la garde-robe que portent les membres de la faction' },
     couleur: { label: 'Couleur d’affichage', hint: 'Teinte `#rrggbb` de la zone, sur la carte, de chaque région que tient la faction' },
   },

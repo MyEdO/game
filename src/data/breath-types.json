@@ -303,7 +303,8 @@
     "label": "Maleflamme",
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 21
+      "page": 21,
+      "note": "EERC 024 l.31"
     },
     "etat": "en-flammes",
     "testDesDegats": {

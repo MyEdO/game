@@ -27,7 +27,7 @@ const navire = (wounds: number, blindage = 0): Combatant => ({ ...hull(40, blind
 const fixed = deFixe;
 
 const volee = (postes: ShipPoste[], cible: Combatant, dr: number, success: boolean, crew: Combatant[], rng: RNG) =>
-  resolveVolley(ship(), postes, dr, success, crew, rng, undefined, catalogueDuProcessus()).map((s) => ({ ...s, coup: toucheAuJetPose(s.tireur, cible, s.weapon, s.jet, s.jet.sl, { rng }) }));
+  resolveVolley(ship(), postes, dr, success, crew, rng, undefined, catalogueDuProcessus()).map((s) => ({ ...s, coup: toucheAuJetPose(s.tireur, cible, s.weapon, s.jet, s.jet.sl, {}) }));
 
 describe('resolveVolley — la bordée RÉUTILISE le pipeline de tir (MDG 14 l.128)', () => {
   const target = () => hull(40);

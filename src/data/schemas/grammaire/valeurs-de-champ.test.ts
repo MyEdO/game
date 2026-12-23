@@ -98,13 +98,15 @@ const NOMMES = [
   'N|NE|E|SE|S|SO|O|NO',
   // `capDuDessin` (MyEdO/game#6461, #6491, #6522) : les caps dessinés d'un corps, `vehicles.json` › `dessins`, et `vues` (`grammaire/vues.ts`).
   'S|N',
-  'aRejoindre|enDette',
+  'aRejoindre|enDette|membre',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|battue|distrait|sang-frais|gros-bras|vents-defavorables-ignores',
+  'accuse-de-sorcellerie|bande-du-recherche|battue|camp-menace|chasseur-aux-trousses|demangeaison-attenuee|distrait|sang-frais|gros-bras|vents-defavorables-ignores|menace-sur-la-route|poudre-de-veine',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
   'monture|animal',
+  // `jauges.json › porteur` : qui tient la jauge.
+  'navire',
   // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
   'perdue|morte',
   // `grantPsychTrait.envers` : qui le Trait vise. VDM 10 l.327 ; ADE II 04 l.256
@@ -122,8 +124,8 @@ const NOMMES = [
   'feu|flammeche|lueur|etoiles|sommeil|effroi|sursaut|voile|bourdonnement|liens|souffle-court|saignement|bulles|rage|mire|garde|concentration',
   // `windModifiers[].tests` (#3614) : les Tests qu'un modificateur de Vent porte (VDM 04-11).
   'incantation|focalisation|seconde-vue',
-  // `perSLSchema.de` (#5363) : le Test dont une échelle « par +N DR » lit le DR. LRCC 23 l.235
-  'incantation',
+  // `drLuSchema` (#5363, #6288) : le DR que lit une échelle « par +N DR » ou un palier. LRCC 23 l.235 ; LDB 47 l.17
+  'incantation|option',
   'colombage|moellons|pierres-seches|porterie|cloture|herse|terrassement|enduit',
   // `kitDEscalierSchema` (#4471) : la famille du kit 3D d'escalier d'un terrain bâti (`terrains.json`).
   'bois|pierre',
@@ -132,6 +134,8 @@ const NOMMES = [
   'colonne|portion|variante',
   // `temperatureSchema.exposure` (#6498) : l'Exposition d'une température (`weather.json › temperatures[]`).
   'chaleur|froid',
+  // Méthodes de fourrage, de la règle et de l'Activité (#6955). LDB 09 l.562-564
+  'recherche|chasse|piegeage',
   // `banishNarrationSchema` (#3045) : la prose du retrait du jeu (`banish.narration`).
   'chaos|unravel',
   // `nomDePointSchema` (#6455) : le point qu'une pièce de la garde-robe offre (`points`) ou où elle se pose (`pose`).
@@ -144,6 +148,10 @@ const NOMMES = [
   'hip|gable|shed|flat',
   'mineure|arcane|chaos',
   'mineure|majeure|importante',
+  // `graviteSchema`, `issueDuDelitSchema`, `geoleSchema` (#7420) : un délit, son issue et où il se purge. DSLF 084 l.37-41 ; DSLF 085 l.11
+  'mineur|modere|grave|odieux',
+  'ignore|coupable|acquitte',
+  'poste|prison',
   'mineure|moderee|majeure',
   // `palierDeBandeSchema` (#5274) : le palier du jet qui ouvre une bande d'issue d'Activité (`activities.outcomes[].palier`).
   'minime|normal|impressionnant|stupefiant',
@@ -300,6 +308,7 @@ const NOMMES = [
   'selfWound|weaponDamageActLast|actionPenalty|loseMovement|loseAction|trauma|hitAlly|misfire',
   'weapon|ammo|armour|inventory',
   'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement',
+  'ailleurs|perdu',
   'allie|ennemi',
   // `attitudeSchema` (`grammaire/faction.ts`) : le cran d'une faction envers une autre, MyEdO/game#7191.
   'allie|neutre|rival|hostile|guerre',
@@ -307,7 +316,9 @@ const NOMMES = [
   // CRB 036 l.203.
   'allie|quiconque',
   'bravoure|ami|staggering|belligerent|blackout',
+  'execrable|mediocre|correct|superieur|excellent',
   'fixed|perDR|perHit|perKill',
+  'froide|incertaine|moyenne|bonne|solide',
   'generalDown|intervention|noIntervention|combatWon|combatLost',
   'gold|silver|brass',
   'groupe|individu',
@@ -321,7 +332,9 @@ const NOMMES = [
   'might|startMight|allyTestMod|firstRoundBonus|planningBonus',
   'plus2|plus1|normal|minus1|half',
   'premier|courant|extreme',
-  'psych|perilDesEaux|bandages|course|saut|premierJourEnMer|tempeteEnMer|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document',
+  // `modDuLieu` d'une table (#7420) : le trait du lieu qu'ajoute son jet. DSLF 084 l.13-22
+  'presenceDuGuet',
+  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document',
   // `environnementSchema` : l'environnement d'une Scène, qui borne un passif ou un attribut de Domaine. LDB 48 l.690 ; ADE II 04 l.504
   'rural|urbain|sauvage',
   // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680
@@ -340,8 +353,11 @@ const NOMMES = [
   'reussite|echec|maladresse',
   // L'écran qu'ouvre l'effet `ouvrirLEtablissement` (`defs-scenes/effets.ts`). MyEdO/game#5476
   'repos|rumeurs|boutique|marche|port',
-  // `modeDeToucheSchema` (#6163) : le mode de touche qu'une action ou un Talent arme. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.195
-  'repousse|battement|desarmement',
+  // `modeDeToucheSchema` (#6163) : le mode de touche qu'une action ou un Talent arme. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.191, l.195
+  'repousse|battement|desarmement|coupBas',
+  // `degatsEnPlusSchema.quand` et `localisationViseeSchema.sansPenaliteSi` : CRB 021 l.9, l.71, l.101, l.175, l.632
+  'charge|visee|avantage',
+  'visee|avantage',
   'test|combat|threat|hold|rally',
   'any|all',
   // `capabilities` d'un objet magique (#740) : `sauvegarde`, `protectriceMajoree`, `critiquesIgnores`. ADE II 04 l.343, l.368, l.394-395
@@ -362,7 +378,7 @@ const NOMMES = [
   // `maladies.duration` (#6280) : la maladie qui dure jusqu’au traitement.
   'jusquAuTraitement',
   // `lieu` d'une Blessure critique de la chute (`chute.ts`, #7368). CRB 037 l.45
-  'jambe|corps|aleatoire',
+  'jambe|membre|corps|aleatoire',
   // `revenusInterdits.pourLaProchaineAventure`, `statutDeSource.jusqua`, `choix.unanime` (#5481) : la durée d'un effet
   // posé sur une Entreprise et le vote de ses investisseurs (ADE3 09).
   'jusquALaFin',
@@ -393,7 +409,7 @@ const NOMMES = [
   'target|caster',
   'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|astres|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger',
-  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onDayStart|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed',
+  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed',
   'soi|victime|engages|empoigne|temoins',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
@@ -408,7 +424,7 @@ const NOMMES = [
   'disc|wall',
   // `idDeMotifPoseSchema`, `idDeMotifDeZoneSchema`, `idDeMotifDeTraceSchema` (#5628, #5630) : le motif d'un lieu de
   // carte ou d'une pose du décor, d'une zone, d'un tracé, nommés par `libellesDesMotifs`.
-  'eau/marais|eau/recif|habillage/rose-des-vents|lieu/hameau|lieu/village|lieu/ville|lieu/grande-ville|lieu/capitale|lieu/chateau|lieu/tour|lieu/monastere|lieu/ruine|lieu/forteresse-naine|lieu/auberge|lieu/port|lieu/tombe|lieu/cercle|lieu/contree|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/arbres|ville/champs|ville/tour|ville/porte',
+  'eau/marais|eau/recif|habillage/rose-des-vents|lieu/hameau|lieu/village|lieu/ville|lieu/grande-ville|lieu/capitale|lieu/chateau|lieu/tour|lieu/monastere|lieu/ruine|lieu/forteresse-naine|lieu/auberge|lieu/port|lieu/tombe|lieu/cercle|lieu/mine|lieu/pavillon-de-chasse|lieu/contree|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/arbres|ville/champs|ville/tour|ville/porte',
   'eau/marais|eau/recif|eau/lac|eau/mer|eau/fleuve|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|ville/bati|ville/bati-de-bois|ville/place|ville/jardin|ville/arbres|ville/champs',
   'eau/riviere|ville/rue|ville/rempart|ville/chemin-de-ronde|ville/palissade|ville/pont|ville/quai',
   'eclair-de-bouche|canalisation|etincelles|poussiere|explosion|eclat-magique|halo|gerbe-de-flammes|nuage|onde|nappe-de-flammes|entaille|sillage|choc|foudre|eblouissement|poussiere-d-or|brume-rampante|griffes-d-ambre|ronces|suaires|bourbier|crocs-du-sol|dechirure|fureur|effroi|griffures|machoires|balayage|encorne|fouet|claquement|givre|petrification|secousse|dissipation',
@@ -494,7 +510,7 @@ const NOMMES = [
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
   'pendant|jusquALaFin',
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie, et l'axe de groupe d'une Ambition.
-  'conquerir|defendre|chasser|explorer|commercer|servir',
+  'conquerir|defendre|chasser|explorer|commercer|servir|sevir|detrousser',
   'ambitionCourte|ambitionLongue',
   // `modeles-de-batiment.json` : le palier de moyens et l'architecture régionale d'un modèle de bâtiment.
   'pauvre|colombageModeste|colombageMarchand|pierreBourgeoise|pierreNoble',
@@ -553,7 +569,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'current|ever',
   'dangereuse|tresDangereuse|extreme',
   'dechirure|fracture',
-  'dechirure|fracture|amputation',
   'declare|tirage',
   'action|situation|gestes|geste-d-etat|gouttiere-arche|selecteur-de-sets|coin-de-tour|bandeau-de-phase|interlude|pastille-etat|pastille-entite|frise|geste-secondaire',
   'defense|attaque|lesDeux',

@@ -1,36 +1,27 @@
-# Poisons, Potions and Draughts
+*Pages PDF 58-59*
 
-*Page PDF 58*
+## <span id="page-57-0" data-folio="58"></span>**POISONS, POTIONS AND DRAUGHTS**
 
-## **Missile Weapons**
-|**Weapon**|**Price**|**Weapon Group**|**Range**|**Damage**|**Qualities and Flaws**|
-|---|---|---|---|---|---|
-|Repeater Crossbow|12 GC|Crossbow|48|+8|Reload 9, Repeater (3), Fine 1|
-|Repeater Handbow|14 GC|Crossbow|10|+6|Pistol, Reload 9, Repeater (3), Fine 1|
-|Reaper Bolt Trower|120 GC|Crossbow|120|+9 or +12|Accurate, Salvo (6)*, Crewed 2, Reload 12|
-|<br>SkyReaper|160 GC|Crossbow|90**|+8 or +10|Accurate, Salvo (6), Crewed 2, Reload 12|
-|Ravager Harpoon|96 GC|Crossbow|36|+10|Accurate, Barbed Bolt, Impale, Reload 3|
+Dark elves are connoisseurs of poisons and potions, and any self-respecting noble keeps an expert apothecary amongst their entourage, to formulate bespoke toxins and provide antidotes.
 
-* If firing a Salvo, use +9 Damage. 
+**Barvalk.** A restorative liquor originally brewed by dwarfs, carried by dark riders to keep warm when travelling at night. Removes *Fatigued* Conditions and reduces the effects of Cold Exposure (see the page 181, **WFRP Core Rulebook**) by 1 failed Endurance Test.
 
-** Can fire directly upwards without losing range. 
+**Hushalta.** Also known as 'mother's milk', a thick, acrid liquid which speeds healing. It induces deep sleep with vivid nightmares and lingering hallucinations after waking. High doses can cause memory loss.
 
-## **Poisons, Potions and Draughts**
-## **New Weapon Quality — Slash (Xa)**
-Slash weapons concentrate cutting power to open up gaping wounds. if you cause Critical damage with the weapon, the target takes a _Bleeding_ Condition in addition to any other effects of the critical hit. You may lose advantage to have your opponent suffer 1 additional _Bleeding_ Condition. 
+<span id="page-58-0" data-folio="59"></span>For each dose, fall into a deep slumber for 1d10 hours, recover Toughness Bonus Wounds immediately and Toughness
 
-Dark elves are connoisseurs of poisons and potions, and any self-respecting noble keeps an expert apothecary amongst their entourage, to formulate bespoke toxins and provide antidotes. 
+Bonus Wounds each hour afterwards, along with +2 SL to the Endurance Test to avoid a *Minor Infection* or *Festering Wound*. For every dose, reduce Initiative and Intelligence by −20 for 2 hours after waking. If another dose is taken within 10 hours of waking, the Characteristic losses are doubled.
 
-**Barvalk.** A restorative liquor originally brewed by dwarfs, carried by dark riders to keep warm when travelling at night. Removes _Fatigued_ Conditions and reduces the effects of Cold Exposure (see the page 181, **WFRP Core Rulebook** ) by 1 failed Endurance Test. 
+**Black Lotus.** Many dark elves use Black Lotus as blade venom (see the **WFRP Core Rulebook**).
 
-## **New Weapon Quality — Barbed Bolt**
-a Barbed Bolt can lodge in its target if they take damage from the hit. Roll a **Challenging (+0) Dodge** test to avoid. if failed, the target falls _Prone_ and is dragged towards the Scourgerunner 1d10 yards in the chariot’s combat round. take dragging damage as page 26 of _**Enemy In Shadows Companion**_ **.** a **Hard (-20)** test is required to pull the harpoon free, which inflicts an additional Wound. 
+**Manbane**. One of the most lethal venoms formulated, manbane is made from the *lathranoi* flower. It causes even the smallest cut to bleed copiously. If the target takes at least 1 Wound, take a **Difficult (−10) Endurance** Test or suffer 2 *Bleeding* Conditions and 3 *Poisoned* Conditions.
 
-**Hushalta.** Also known as ‘mother’s milk’, a thick, acrid liquid which speeds healing. It induces deep sleep with vivid nightmares and lingering hallucinations after waking. High doses can cause memory loss. 
+**Sildru.** Known as 'dark venom', a blade venom derived from spiders, assassins use *sildru* to cause drawn-out, agonising death. If a target takes at least 1 Wound, they must pass a **Hard (−20) Endurance** Test to avoid the *Unconscious* Condition and 2 *Poisoned* Conditions.
 
-## **Armour**
-In battle, dark elves wear mail coats called _dalakoi_ , meaning ‘strength against death’. These are lined with deer or human skin and often worn under a breastplate. In daily life it is common to wear a light mail shirt, as violence is all too common in dark elven society. 
+**Valikh.** A rare blade venom used by the Brides of Burning Blood subcult of witch elves. If a target takes at least 1 Wound, their blood starts to boil. At the end of every subsequent Round, they suffer 1d10 Damage, ignoring AP, with a minimum of 1 Wound. The effect is removed if the target passes a **Difficult (–10) Endurance** Test at the beginning of a Round.
 
-Dark elf helmets are tall, with an open face, sometimes covered by a visor, bevor, or chainmail aventail to protect the face and neck (this removes the _Partial_ Flaw). 
+**Vrasha.** A transparent, viscous fluid made from the saliva and slime oozing from the skin of a cold one or related reptile. Those who ride cold ones daub themselves in *vrasha* to mask their own scent, so tthat he beast will then accept them as a rider. The liquid also numbs their flesh and sense of smell and taste. If used once, lose all sense of smell, taste, and touch and gain the *Painless* Trait for 1d10 hours. After using 10 times, these effects are permanent. Poured onto an open wound, *vrasha* immediately removes all *Bleeding* Conditions and restores 2 Wounds, while inflicting 2 *Fatigued* Conditions.
 
-**Sea Dragon Cloaks.** Dark elf corsairs wear cloaks fashioned from the hide of a sea dragon. These proclaim their calling and offer protection from the elements and hostile attacks. They provide 2 AP to the Body Hit Location, with the _Partial_ Flaw. Wearers must treat their cloak with _vrasha_ (see below), and if it is not slathered in the unguent, the cloak begins to disintegrate. Each untreated week, it loses 1 AP, which cannot be recovered.
+**Witchbrew.** Distilled from the blood of hag queens, witchbrew is a rare libation used by Khainites to instill the ecstasy of destruction. Automatically induces *Frenzy* and *Hatred (All)* for 2d10 minutes. If all enemies are dead or gone, take a **Difficult (−10) Cool** Test or attack the nearest living creature.
+
+**Zha'Kheril.** 'Ireleaf ' is the most common potion mixed by death hags for witch elves to imbibe before battle. It grants +5 WS and +5 Ag. After wearing off, reduce WS and Ag by −5 each for a further hour. **Duration**: 1 hour.

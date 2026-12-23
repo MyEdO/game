@@ -39,6 +39,7 @@ import type { Combatant } from '../engine/types';
 import type { BattleState, EtatDeJeu } from './etat';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { effetsAgissants } from '../engine/suspension';
 
 /** Tranche d'état nécessaire au calcul de visibilité : ses champs sont les dépendances du mémo `vueDeLaScene`. */
 export interface VisionInput {
@@ -75,7 +76,7 @@ export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'par
     pos: s.partyPos,
     items: party.flatMap((p) => p.items ?? []),
     weapons: party.flatMap((p) => p.weapons ?? []),
-    activeEffects: party.flatMap((p) => p.activeEffects ?? []),
+    activeEffects: party.flatMap((p) => effetsAgissants(p).map(({ light }) => ({ light }))),
   }, mpt));
   return sources;
 }

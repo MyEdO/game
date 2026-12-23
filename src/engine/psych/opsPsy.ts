@@ -9,7 +9,11 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { t } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
+import type { EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { PSY } from './registry';
 import { cibleDeRef, libelleDePsy, refDeCible, type CiblePsy } from './ciblage';
+
+type PeurInfligee = NonNullable<EntreeDuDataset<'regles'>['peurInfligee']>;
 
 type OpDe<K extends GameOp['op']> = Extract<GameOp, { op: K }>;
 
@@ -21,6 +25,15 @@ export const opPsy = {
   pose(type: string, champs: ChampsDePose = {}): OpDe<'beginPsych'> {
     const { cible, ...reste } = champs;
     return { op: 'beginPsych', type: { id: type }, ...(cible !== undefined ? { cible: refDeCible(cible) } : {}), ...reste };
+  },
+  /** La Peur `peur` (`regles.peurInfligee`) que `source` inflige au DR net `net` de son Test, de sa cause `cause`. LDB 09 l.204,
+   *  l.287 ; CRB 037 l.33 */
+  peurInfligee(peur: PeurInfligee, source: string, net: number, cause?: NonNullable<OpDe<'beginPsych'>['cause']>['id']): OpDe<'beginPsych'> {
+    return opPsy.pose(PSY.peur, {
+      sourceId: source, ...(cause !== undefined ? { cause: { id: cause } } : {}),
+      ...(peur.indice !== undefined ? { indice: peur.indice + (peur.parDRApresLePremier ?? 0) * Math.max(0, net - 1), calmeDR: 0 } : {}),
+      ...(peur.jusquALaFinDuProchainTour ? { jusquALaFinDuProchainTour: true as const } : {}),
+    });
   },
   /** Met fin à l'état psychologique `type`. */
   fin(type: string): OpDe<'endPsych'> {

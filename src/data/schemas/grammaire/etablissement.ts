@@ -20,6 +20,7 @@ import { refuserSansProvenance } from './document';
 import { structureDuDomaine } from './interne/domaine';
 import { affinerAvecCatalogues, ref, refs } from './ref';
 import { collectionDuCatalogue } from '../catalogue/catalogue';
+import { graviteSchema } from './justice';
 
 /** L'admission des nœuds des niveaux : `lieux-services.json` seul les compose. */
 const ADMISSION = { raison: 'les niveaux d’une sorte d’établissement : seul le catalogue des sortes (`lieux-services.json`) les déclare', ticket: 5479 };
@@ -78,7 +79,8 @@ const creditDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
 
 /** Un niveau d'une sorte d'établissement : son coût, payé par l'offre qui développe, le prérequis qui l'ouvre, ce qu'il
  *  fixe sur l'établissement (`placeServices`), son crédit, la valeur des biens que son receleur écoule par mois pour chacun
- *  des siens (`src/noyau/adhesions.ts`), et sa provenance, `source` ou `maison`. Un crédit exige un coût littéral qu'il ne
+ *  des siens (`src/noyau/adhesions.ts`), les sortes de Contact qu'il présente aux siens et la pire gravité dont son avocat les
+ *  défend (Condition `soutien`), et sa provenance, `source` ou `maison`. Un crédit exige un coût littéral qu'il ne
  *  dépasse pas. `docs/plans/2026-12-01-lieu-unique.md` § 3.3 ; ADE3 06 l.24 ; DSLF 066 l.31-35 */
 const niveauDEtablissementSchema = structureDuDomaine(nommerChamps(z.strictObject({
   cout: prixSchema,
@@ -86,6 +88,8 @@ const niveauDEtablissementSchema = structureDuDomaine(nommerChamps(z.strictObjec
   apporte: apportDuNiveauSchema.optional(),
   credit: creditDuNiveauSchema.optional(),
   recel: z.number().int().min(1).optional(),
+  contacts: refs('contact', { min: 1 }).optional(),
+  avocat: graviteSchema.optional(),
   source: sourceRefSchema.optional(),
   maison: maisonSchema.optional(),
 }).superRefine((niveau, ctx) => {
@@ -94,7 +98,7 @@ const niveauDEtablissementSchema = structureDuDomaine(nommerChamps(z.strictObjec
   if (niveau.credit && (typeof cout !== 'number' || niveau.credit.minimum > cout)) {
     ctx.addIssue({ code: 'custom', path: ['credit', 'minimum'], message: 'crédit : l’apport minimal exige un coût littéral qu’il ne dépasse pas' });
   }
-}), { cout: { label: 'coût' }, prerequis: { label: 'prérequis' }, apporte: { label: 'apporte' }, credit: { label: 'crédit' }, recel: { label: 'recel par mois (sous de cuivre)' }, source: { label: 'source' }, maison: { label: 'maison', texte: { regime: 'technique' } } }), ADMISSION);
+}), { cout: { label: 'coût' }, prerequis: { label: 'prérequis' }, apporte: { label: 'apporte' }, credit: { label: 'crédit' }, recel: { label: 'recel par mois (sous de cuivre)' }, contacts: { label: 'Contacts présentés', texte: { regime: 'technique' } }, avocat: { label: 'avocat jusqu’au délit' }, source: { label: 'source' }, maison: { label: 'maison', texte: { regime: 'technique' } } }), ADMISSION);
 export type NiveauDEtablissement = z.output<typeof niveauDEtablissementSchema>;
 
 /** Les niveaux d'une sorte d'établissement, du premier au dernier : une Source neuve ne reprend pas l'`id` d'un niveau
@@ -140,7 +144,7 @@ const marqueSchema = structureDuDomaine(nommerChamps(affinerAvecCatalogues(z.str
 export type MarqueDeSorte = z.output<typeof marqueSchema>;
 
 /** La table que le héros d'un établissement tire à chaque interlude pour lui. DSLF 060 l.5 */
-export const evenementDInterludeSchema = structureDuDomaine(nommerChamps(z.strictObject({ table: ref('table', undefined, 'tiree') }), { table: { label: 'table', texte: { regime: 'technique' } } }), ADMISSION);
+export const evenementDInterludeSchema = nommerChamps(z.strictObject({ table: ref('table', undefined, 'tiree') }), { table: { label: 'table', texte: { regime: 'technique' } } });
 
 /** Les marques d'une sorte d'établissement, une par `id`. DSLF 060 */
 export const marquesSchema = listeCle(marqueSchema, 'id', { min: { taille: 1, message: 'une sorte qui déclare des marques en déclare au moins une.' } });

@@ -36,6 +36,7 @@ export interface ZonesDeLEcranTitre {
 
 const LIBELLES = {
   jouer: 'ecran.accueil.jouer',
+  observer: 'ecran.accueil.observer',
   reprendre: 'ecran.accueil.reprendre',
   salon: 'coop.title.local',
   combat: 'ecran.accueil.combat',
@@ -47,6 +48,7 @@ const LIBELLES = {
 /** Le dessin de chaque entrée, celui d'« Options » et celui de « Continuer » (`src/data/schemas/icons`). */
 const ICONES = {
   jouer: 'navigation/nouvelle-partie',
+  observer: 'expedition/cartographie',
   reprendre: 'navigation/charger',
   salon: 'navigation/en-ligne',
   combat: 'navigation/scenarios-de-test',
@@ -73,13 +75,16 @@ export function zonesDeLEcranTitre(stockage: Stockage | null, jeu: JeuQuiRelitSe
   };
 }
 
-/** La zone de l'accueil sur `stockage`, que « Reprendre » lit aux sauvegardes du jeu `jeu`. */
-export function zonesDeLAccueil(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes): ZonesDeLAccueil {
+/** Les entrées d'un accueil qui n'en choisit pas : « Observer le monde » n'est qu'aux jeux de campagne. MyEdO/game#7541 */
+const ENTREES = (Object.keys(LIBELLES) as EntreeDeLAccueil[]).filter((e) => e !== 'observer');
+
+/** La zone de l'accueil sur `stockage`, ses `entrees`, que « Reprendre » lit aux sauvegardes du jeu `jeu`. */
+export function zonesDeLAccueil(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, entrees: readonly EntreeDeLAccueil[] = ENTREES): ZonesDeLAccueil {
   const aReprendre = [AUTO_SLOT, ...SAVE_SLOTS].some((slot) => lireLaSauvegarde(stockage, jeu, slot) !== null);
   const refus: Partial<Record<EntreeDeLAccueil, string>> = aReprendre ? {} : { reprendre: t('ecran.accueil.reprendre.aucune') };
   return {
     'accueil.gestes': [
-      ...(Object.keys(LIBELLES) as EntreeDeLAccueil[]).map((entree): Bouton => ({ type: 'bouton', id: entree, libelle: t(LIBELLES[entree]), jeu: { accueil: entree }, presse: false, focus: false, detail: null, touche: null, refus: refus[entree] ?? null, icone: ICONES[entree], ...(OUTILS.has(entree) ? { place: 'outils' as const } : {}) })),
+      ...entrees.map((entree): Bouton => ({ type: 'bouton', id: entree, libelle: t(LIBELLES[entree]), jeu: { accueil: entree }, presse: false, focus: false, detail: null, touche: null, refus: refus[entree] ?? null, icone: ICONES[entree], ...(OUTILS.has(entree) ? { place: 'outils' as const } : {}) })),
       { type: 'bouton', id: 'reglages', libelle: t('ecran.partie.reglages'), jeu: { reglages: true }, presse: false, focus: false, detail: null, touche: null, refus: null, icone: ICONES.reglages, place: 'outils' },
     ],
   };

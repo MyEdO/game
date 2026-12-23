@@ -16,7 +16,7 @@ const CAT = catalogueAvec({
   'trappings.json': [{
     id: BATON, type: 'trappings', accord: 'masculin', availability: null, price: null, label: 'Bâton de test', categorie: 'melee', subType: null, hands: 2, enc: 2, reach: 'Longue',
     damage: { plusBF: true, flat: 4 }, specsSource: 'arcaneDomains', qualities: [], source: LIVRE,
-    effects: [{ trigger: 'onDayStart', on: 'soi', flow: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] } } } }] as never,
+    effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] } } } }] as never,
   }],
 });
 

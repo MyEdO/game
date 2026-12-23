@@ -17,7 +17,6 @@ import { woundsFromHit } from './woundsCalc';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { findSpellById } from '../data';
 import { garanti } from '../lib/garanti';
-import { makeRNG } from './dice';
 import { drFixe } from './tests.testkit';
 import { cibleDuTest, evaluateTest } from './tests';
 import type { EffectOp, Flow } from './flowCore';
@@ -144,7 +143,7 @@ describe('les atouts de bouclier (ADE II 04 l.392-396)', () => {
     const lame: Weapon = { label: 'Lame', type: 'melee', damage: { plusBF: false, flat: 20 }, qualities: [], bypass: 'nonMagic' };
     const perdues = (...qualites: string[]) => {
       const c = porteur(objet('bouclier-grand', ...qualites));
-      return finishMelee(combattantDeTest({ id: 'a' }), c, lame, evaluateTest(11, cibleDuTest(90), 50), evaluateTest(96, cibleDuTest(30), 30), 'parade', { rng: makeRNG(1) },
+      return finishMelee(combattantDeTest({ id: 'a' }), c, lame, evaluateTest(11, cibleDuTest(90), 50), evaluateTest(96, cibleDuTest(30), 30), 'parade', {},
         'corps', [], undefined, undefined, c.weapons.find((w) => w.shield), false).woundsLost!;
     };
     expect(perdues() - perdues('bouclier-magique')).toBe(3);

@@ -18,7 +18,7 @@ import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { qualityRefLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { refKey } from '../engine/careerSlots';
 import { getTestPolicy } from '../engine/testPolicy';
-import { sommeDesModificateursDR, type Combatant, type Weapon, type HitLocation, type EffectSource, type Main } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant, type Weapon, type HitLocation, type EffectSource, type Main, type ActiveEffect } from '../engine/types';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState } from './etat';
@@ -54,6 +54,7 @@ import type { CombatFeature } from '../engine/combatFeatures/types';
 import { isOutOfAction, combatTestPenalty, pionsRetirables } from '../engine/conditions';
 import { passiveMods } from '../engine/trauma';
 import { valeurSansTirage } from '../engine/formule';
+import { estPeriodeDHorloge } from '../engine/clock';
 import { surfaceOf } from './rollSeam';
 import { porteurParId, tientLeTour } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -91,6 +92,7 @@ import {
   runCombatFlow,
   surLeDRDuJeteur,
 } from './combat/triggeredTest';
+import { effetsAgissants } from '../engine/suspension';
 
 /** TAGUE des effets authorés de l'ENTITÉ dont ils sont tirés — « les GameOps sont rattachés à quelque
  *  chose » (arbitrage user 2026-07-18). Cette identité voyage jusqu'à l'`OpsCtx` du dispatch, où
@@ -168,7 +170,7 @@ export function effectSourcesOf(
   // NON-statut (sans `stacks`), comme un Trait du corps. Ordre STABLE (ordre de `c.mutations`).
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
   // Effets actifs qu'une op `effetsDeclenches` a posés pour la durée d'un sort, leur provenance tamponnée à la pose. LRCC 23 l.245
-  for (const [i, e] of (actor.activeEffects ?? []).entries()) if (e.effects?.length) out.push({ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label });
+  for (const [i, e] of (actor.activeEffects ?? []).entries()) if (e.effects?.length && effetsAgissants(actor).includes(e)) out.push({ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label, actif: e });
   out.push(...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;
 }
@@ -200,6 +202,8 @@ function effectsOf(actor: Combatant, resolveTrapping: TrappingResolver, weapon: 
 export interface TriggerSource { effects: TriggeredEffect[]; cap: number; key: string; label: string; stacks?: number;
   /** L'instance d'affliction psychologique que la source représente (statut `psy:`). */
   affliction?: PsychAffliction;
+  /** L'effet actif que la source représente (`actif:`). */
+  actif?: ActiveEffect;
   /** L'État source est une Condition du livre (`EtatData.condition`). CRB 042 l.13 */
   condition?: true; }
 
@@ -607,7 +611,7 @@ export function applyTriggeredEffects(
         // Le gain et l'entretien des États confient leur suite à la cascade pendant le Test.
         // Les effets opt-in passent par le même Flow de choix.
         if (ctx.set) {
-          routeTriggeredTest(get, ctx.set, t, actor, flowOffert(eff), flowCtx, trigger === 'onGainCondition' || trigger === 'onRoundEnd');
+          routeTriggeredTest(get, ctx.set, t, actor, flowOffert(eff), flowCtx, trigger === 'onGainCondition' || trigger === 'onRoundEnd' || trigger === 'onHorloge');
           continue;
         }
         if (eff.optional) continue;
@@ -717,7 +721,7 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
     const derive = cond.derivedFrom?.stacks ?? 0;
     const joues = derive >= (cond.value ?? 1) ? d.effects.filter(({ trigger }) => trigger === 'onGainCondition') : d.effects;
     // CRB 042 l.73, l.103
-    const aSonRound = joues.filter(({ tousLes }) => tousLes == null || ((cond.roundsDepuisLaPose ?? 0) > 0 && (cond.roundsDepuisLaPose ?? 0) % Math.max(1, valeurSansTirage(tousLes, actor, cat)) === 0));
+    const aSonRound = joues.filter(({ tousLes }) => tousLes == null || estPeriodeDHorloge(tousLes) || ((cond.roundsDepuisLaPose ?? 0) > 0 && (cond.roundsDepuisLaPose ?? 0) % Math.max(1, valeurSansTirage(tousLes, actor, cat)) === 0));
     // LDB 18 l.120, l.150, l.179
     const effects = pionsRetirables(actor, cond.id, false, cat) > 0 ? aSonRound : aSonRound.filter(({ trigger, flow }) =>
       trigger !== 'onRoundEnd' || !flowPorteUneOp(flow, (op) => op.op === 'removeCondition' && op.id?.id === cond.id));

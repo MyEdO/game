@@ -16399,6 +16399,41 @@
     "source": {
       "book": "livre-de-base",
       "page": 103
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "regle",
+          "regle": {
+            "id": "mener-une-bande"
+          },
+          "valeur": false
+        },
+        {
+          "kind": "regle",
+          "regle": {
+            "id": "interlude-actif"
+          },
+          "valeur": false
+        },
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "bande-de-hors-la-loi"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "partout": true
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Un Chef de bande mène une bande : formez la vôtre d’abord.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 101
+      }
     }
   },
   {
@@ -16457,6 +16492,45 @@
     "source": {
       "book": "livre-de-base",
       "page": 103
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "regle",
+          "regle": {
+            "id": "mener-une-bande"
+          },
+          "valeur": false
+        },
+        {
+          "kind": "regle",
+          "regle": {
+            "id": "interlude-actif"
+          },
+          "valeur": false
+        },
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "bande-de-hors-la-loi"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "partout": true,
+          "niveau": 2,
+          "marque": {
+            "id": "antre"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Un Roi des bandits règne sur un fief de deux bandes, depuis son repaire.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 102
+      }
     }
   },
   {
@@ -40641,6 +40715,41 @@
       "book": "core-rulebook-5e",
       "page": 78,
       "note": "CRB 018 l.2095"
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "regle",
+          "regle": {
+            "id": "mener-une-bande"
+          },
+          "valeur": false
+        },
+        {
+          "kind": "regle",
+          "regle": {
+            "id": "interlude-actif"
+          },
+          "valeur": false
+        },
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "bande-de-hors-la-loi"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "partout": true
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Un Chef de bande mène une bande : formez la vôtre d’abord.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 101
+      }
     }
   },
   {
@@ -40699,6 +40808,45 @@
       "book": "core-rulebook-5e",
       "page": 78,
       "note": "CRB 018 l.2103"
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "regle",
+          "regle": {
+            "id": "mener-une-bande"
+          },
+          "valeur": false
+        },
+        {
+          "kind": "regle",
+          "regle": {
+            "id": "interlude-actif"
+          },
+          "valeur": false
+        },
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "bande-de-hors-la-loi"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "partout": true,
+          "niveau": 2,
+          "marque": {
+            "id": "antre"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Un Roi des bandits règne sur un fief de deux bandes, depuis son repaire.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 102
+      }
     }
   },
   {

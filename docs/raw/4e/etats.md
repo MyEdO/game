@@ -20,6 +20,7 @@
 - [Inconscient](#inconscient)
 - [Sonné](#sonné)
 - [Surpris](#surpris)
+- [Paniqué](#paniqué)
 - [Table récapitulative](#table-récapitulative)
 
 ---
@@ -376,6 +377,35 @@ Formule : `max(1, 1d10 + (pions - 1) - BE - PA_min)`
 
 ---
 
+## Paniqué
+
+État propre à *L'Empire en Ruine*, hors des 12 États du LDB : un phénomène perturbant, sans menace susceptible d'infliger l'État *Brisé* (`EER 084 l.79`).
+
+**Comment l'obtenir** : Test de **Calme** raté dans un environnement sinistre ou une situation inquiétante, ou après avoir été intimidé (`EER 084 l.81`).
+
+**Effets** (`EER 084 l.81`) :
+- **+10** aux Tests de Perception.
+- **-10** à tous les autres Tests.
+
+**Retrait** :
+- Un État *Brisé* reçu, ou la fin du phénomène (`EER 084 l.83`).
+- Présence qui persiste longtemps : Test de **Calme Accessible (+20)** toutes les demi-heures (`EER 084 l.83`).
+- Toute Compétence, sort ou autre effet capable de retirer l'État *Brisé* (`EER 084 l.85`).
+
+**Cumul** : **non** (`EER 084 l.83`).
+
+> « Cet État ne se cumule pas : soit vous êtes *Paniqué*, soit vous ne l'êtes pas. » — `EER 084 l.83`
+
+**État du code** : `panique` (`src/data/etats.json`) porte les deux modificateurs, le non-cumul, le retrait par *Brisé* reçu et le Test de Calme, offert tous les 30 Rounds (valeur maison de la demi-heure). La pose et la fin du phénomène reviennent à l'auteur de la scène. Dette ouverte, #7422 : les effets qui retirent *Brisé* ne retirent pas *Paniqué*.
+
+**Sources RAW** :
+- `EER 084 l.77-85` — obtention, effets, retrait, non-cumul
+
+**Voir aussi** : [Brisé](#brisé), Psychologie (`psychologie.md`)
+**Implémente :** [État calculé](../implemente.generated.md#4eetatspanique)
+
+---
+
 ## Table récapitulative
 
 | État | Pénalité Tests | Bonus attaquant mêlée | Mouvement | Action | Défense | Durée/Retrait | Cumul | Conséquence retrait |
@@ -392,6 +422,7 @@ Formule : `max(1, 1d10 + (pions - 1) - BE - PA_min)`
 | **Inconscient** | — | Résilience gratuite† | Néant | Néant | Aucune | Selon circonstances/Traumatisme | Non | À Terre + Exténué |
 | **Sonné** | -10 | +1 Avantage‡ | ½ Mouvement | Impossible | Oui (sauf Langue Magick) | Test Résistance (+0, fin Round) | Oui | 1 Exténué |
 | **Surpris** | — | +20 CC | Néant | Néant | Aucune | Fin Round ou 1ʳᵉ tentative de toucher | Non | — |
+| **Paniqué** (EER) | -10 (sauf Perception : +10) | — | — | — | — | Fin du phénomène, *Brisé* reçu, ou Test Calme (+20, toutes les demi-heures) | Non | — |
 
 \* Le bonus Assourdi par flanc/derrière ne se cumule pas avec plusieurs pions Assourdi.
 † L'attaquant bénéficie de « Je ne faillirai pas ! » gratuitement ; ou mort automatique en corps à corps (au choix du MJ).
@@ -407,6 +438,7 @@ Formule : `max(1, 1d10 + (pions - 1) - BE - PA_min)`
 **Sources RAW** :
 - `LDB 16 l.15-17` — liste complète des 12 États
 - `LDB 16 l.27-139` — descriptions individuelles
+- `EER 084 l.77-85` — Paniqué
 
 **Implémente :** [État calculé](../implemente.generated.md#4eetatstable-recapitulative)
 

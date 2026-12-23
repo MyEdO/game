@@ -88,6 +88,7 @@ describe('Refus d’un geste en coop : dit au siège qui a agi, jamais chez l’
     poser('hote');
     const [doc] = banc.getState().party;
     doc.skills = [...doc.skills, { id: 'focalisation', advances: 10, characteristic: 'force-mentale' }];
+    doc.spells = ['arme-aethyrique'];
     const vue = { label: 'Vue assombrie', skill: 'focalisation', blocked: true, roundsLeft: 3 };
     doc.castPenalties = [
       vue,
@@ -135,14 +136,6 @@ describe('le refus de lancer un sort est une raison typée (`refusDuLancer`)', (
     banc.setState({ mode: 'exploration', battle: null });
     expect(refusDuLancer(banc.getState(), doc, doc, findSpellById('arme-aethyrique')!))
       .toEqual({ motif: 'incantationBloquee', qui: nomDe(doc), par: 'Propos ésotériques' });
-  });
-
-  it('un sort lu au grimoire que le lanceur ne peut pas y lire : `grimoireRefuse`', () => {
-    poser('hote');
-    const [doc] = banc.getState().party;
-    banc.setState({ mode: 'exploration', battle: null });
-    expect(refusDuLancer(banc.getState(), doc, doc, findSpellById('arme-aethyrique')!, 'grimoire-absent'))
-      .toEqual({ motif: 'grimoireRefuse', qui: nomDe(doc), sort: { id: 'arme-aethyrique' } });
   });
 
   it('l’Action due à une Prière refuse un sort : `priereImposee`, nommée par l’effet qui l’impose', () => {

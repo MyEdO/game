@@ -4,6 +4,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import type { ConsequenceDeManiement, TrappingResolver } from '../data/schemas/trappings.types';
+import type { QualityRef } from '../data/schemas/grammaire/reference';
 import { appliquerAtoutOptionnel } from './atoutsOptionnels';
 import { t } from '../i18n';
 import { sansAugmentationDuGroupe, type ManiementRetenu } from './weaponGroup';
@@ -151,6 +152,10 @@ export interface WeaponContext {
   maniement?: ManiementRetenu;
   /** AA 10 l.148 ; ZI 13 l.193 */
   sansEquipe?: boolean;
+  /** Les Atouts que le porteur donne à ses armes improvisées. CRB 021 l.640 */
+  atoutsDesImprovisees?: readonly QualityRef['id'][];
+  /** Les Défauts de l'arme que le porteur ignore. CRB 021 l.302 */
+  defautsIgnores?: readonly string[];
 }
 
 /** AA 10 l.148 ; ZI 13 l.193 */
@@ -185,26 +190,39 @@ export function armeSousLaConsequence(w: Weapon, c: ConsequenceDeManiement | und
   };
 }
 
-/** LDB 62 l.58/135/139/147/176/184/188 ; AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.720 ;
- *  AA 10 l.148 ; ZI 13 l.193 ; CRB 086 l.19 ; CRB 086 l.23 ; CRB 086 l.27 ; CRB 086 l.31 */
+/** L'arme `w` s'emploie-t-elle comme improvisée dans le contexte `ctx`. LDB 62 l.58, l.135, l.176 ; AA 08 l.212 ;
+ *  ADE II 08 l.249 ; CRB 086 l.23 */
+function sEmploieImprovisee(w: Weapon, ctx: WeaponContext | undefined, cat: Catalogue): boolean {
+  if (isImprovised(w, cat)) return true;
+  if (ctx?.charged === false && w.capabilities?.improvisedWithoutCharge) return true;
+  const groupe = entreeDe('weaponGroups', groupeDeLArme(w, cat), cat);
+  if (ctx?.mounted === false && w.hands !== 2 && !ctx.maniement?.aPied && groupe?.kind === 'weapon' && groupe.improviseeAPied) return true;
+  return !!(ctx?.auContact && longerThanShort(w)) || !!ctx?.improvised;
+}
+
+/** L'arme employée `arme` dans le contexte `ctx`, et ce que son porteur en change. LDB 62 l.58/135/139/147/176/184/188 ;
+ *  AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.720 ; AA 10 l.148 ; ZI 13 l.193 ; CRB 086 l.19 ; CRB 086 l.23 ; CRB 086 l.27 ; CRB 086 l.31 ;
+ *  CRB 021 l.302, l.640 */
 export function effectiveWeapon(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
+  const employee = armeEmployee(arme, ctx, cat);
+  const improvisee = !!ctx?.atoutsDesImprovisees?.length && (employee.improvisee || !!entreeDe('trappings', arme.trappingId, cat)?.improvised);
+  return armeSousLaConsequence(employee.arme, {
+    ...(improvisee ? { qualites: ctx.atoutsDesImprovisees!.map((id) => ({ id })) } : {}),
+    ...(ctx?.defautsIgnores?.length ? { removeQualities: [...ctx.defautsIgnores] } : {}),
+  });
+}
+
+function armeEmployee(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue): { arme: Weapon; improvisee: boolean } {
   const profil = appliquerAtoutOptionnel(arme, undefined, cat);
   const w = ctx?.sansEquipe ? armeSousLaConsequence(profil, profil.perteSansEquipe) : profil;
-  if (isImprovised(w, cat)) return improvisedProfile(w, undefined, cat); // LDB 62 l.135
-  // LDB 62 l.58 ; AA 08 l.212
-  if (ctx?.charged === false && w.capabilities?.improvisedWithoutCharge) return improvisedProfile(w, undefined, cat);
-  // CRB 086 l.23
-  const groupe = entreeDe('weaponGroups', groupeDeLArme(w, cat), cat);
-  if (ctx?.mounted === false && w.hands !== 2 && !ctx.maniement?.aPied && groupe?.kind === 'weapon' && groupe.improviseeAPied) return improvisedProfile(w, undefined, cat);
-  // LDB 62 l.176
-  if (ctx?.auContact && longerThanShort(w)) return improvisedProfile(w, undefined, cat);
-  if (ctx?.improvised) return improvisedProfile(w, undefined, cat); // ADE II 08 l.249
+  if (sEmploieImprovisee(w, ctx, cat)) return { arme: improvisedProfile(w, undefined, cat), improvisee: true };
+  const enMain = (a: Weapon) => ({ arme: a, improvisee: false });
   // ADE II 02 l.720
-  if (ctx?.harpoonRopeCut) return { ...w, range: 60, qualities: w.qualities.filter((q) => q.id !== 'immobilisante') };
+  if (ctx?.harpoonRopeCut) return enMain({ ...w, range: 60, qualities: w.qualities.filter((q) => q.id !== 'immobilisante') });
   // AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343
   const manie = armeSousLaConsequence(w, ctx?.maniement);
-  if (!ctx?.sansAugmentation) return manie;
-  return armeSousLaConsequence(manie, sansAugmentationDuGroupe(manie, cat)); // LDB 62 l.139 ; LDB 62 l.147 ; CRB 086 l.19 ; CRB 086 l.31
+  if (!ctx?.sansAugmentation) return enMain(manie);
+  return enMain(armeSousLaConsequence(manie, sansAugmentationDuGroupe(manie, cat))); // LDB 62 l.139 ; LDB 62 l.147 ; CRB 086 l.19 ; CRB 086 l.31
 }
 
 /** LDB 62 l.135, l.262 */

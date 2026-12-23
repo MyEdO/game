@@ -924,6 +924,105 @@
     ]
   },
   {
+    "id": "trouver-de-la-nourriture",
+    "type": "regles",
+    "label": "Trouver de la nourriture et des herbes",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-trouver-de-la-nourriture-et-des-herbes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "fe6edf9d7f9e7e48"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 131,
+      "note": "LDB 09 l.558-565"
+    },
+    "fourrage": {
+      "recherche": {
+        "aLaReussite": 1,
+        "perSL": {
+          "every": 1,
+          "amount": 1
+        }
+      },
+      "chasse": {
+        "aLaReussite": 2,
+        "perSL": {
+          "every": 1,
+          "amount": 2
+        }
+      },
+      "piegeage": {
+        "aLaReussite": 2,
+        "perSL": {
+          "every": 1,
+          "amount": 2
+        }
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "030",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "foraging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f606dea349692024"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.23-27"
+        },
+        "fourrage": {
+          "recherche": {
+            "aLaReussite": 1,
+            "perSL": {
+              "every": 1,
+              "amount": 1,
+              "apresLePremier": true
+            }
+          },
+          "chasse": {
+            "aLaReussite": 1,
+            "perSL": {
+              "every": 1,
+              "amount": 1,
+              "apresLePremier": true
+            }
+          },
+          "piegeage": {
+            "aLaReussite": 1,
+            "perSL": {
+              "every": 1,
+              "amount": 1,
+              "apresLePremier": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "faim-et-soif",
     "type": "regles",
     "label": "Faim et Soif",
@@ -4336,7 +4435,8 @@
               "skill": {
                 "id": "athletisme"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "contexte": "chute"
             }
           }
         ],
@@ -8097,7 +8197,85 @@
       "book": "deft-steps-light-fingers",
       "page": 100,
       "note": "DSLF 099 l.7"
-    }
+    },
+    "maison": "Au tour de campagne, la compagnie qui guette une route y attend au milieu, une route de terre hors d’une ville ; elle laisse passer qui la surpasse en nombre, et ne tend qu’une embuscade par tour. Le barrage n’attend que des voyageurs montés ou en voiture, et il y faut un bandit qui sache poser un piège : sans lui, qui a repéré l’embuscade passe, les autres sont arrêtés. (MyEdO/game#7467).",
+    "tests": [
+      {
+        "id": "reperer",
+        "label": "Repérer l’embuscade",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "perception"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "guetter",
+        "label": "Guetter sans être vu",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "discretion"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "barrer",
+        "label": "Barrer la route",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "piegeage"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "eviter-en-selle",
+        "label": "Éviter le barrage en selle",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "eviter-en-voiture",
+        "label": "Éviter le barrage en voiture",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "conduite-d-attelage"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   },
   {
     "id": "detroussement",
@@ -8121,7 +8299,42 @@
       "book": "deft-steps-light-fingers",
       "page": 100,
       "note": "DSLF 099 l.13"
-    }
+    },
+    "maison": "Au tour de campagne, la bourse prise est la mieux garnie des voyageurs, et non un tirage à la table des bourses ; un objet à prix de plus par DR net après le premier, le plus cher d’abord, ceux qu’ils ont sur le dos en dernier. Qui refuse se bat ; battu, il perd sa bourse seule. La compagnie d’un joueur cède sa bourse de son plein gré, ou se bat : menacée avec succès, elle a Peur au début du combat, et n’est pas détroussée une fois battue (MyEdO/game#7467).",
+    "tests": [
+      {
+        "id": "menacer",
+        "label": "La bourse ou la vie",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.19"
+        },
+        "maison": "Le livre ne nomme pas de Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "tenir-bon",
+        "label": "Garder sa bourse",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.19"
+        },
+        "maison": "Le livre ne nomme pas de Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   },
   {
     "id": "complications-des-revenus-du-hors-la-loi",
@@ -9055,5 +9268,135 @@
         "tourbe"
       ]
     }
+  },
+  {
+    "id": "justice",
+    "type": "regles",
+    "label": "Le Guet, le procès et la prison",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "085",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "caught-by-the-watch",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "5359d06d167bad66"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 94,
+      "note": "DSLF 085 « Caught by the Watch »"
+    },
+    "maison": "Un délit se paie : le Guet le voit ou non, interpelle, se laisse soudoyer ou non, punit dans la rue ou arrête, et le procès rend sa peine. Un détenu quitte sa compagnie jusqu’à sa libération ; il est gardé à la geôle la plus proche par les routes. Les tables de la justice (présence du Guet, interpellation, intégrité, sanction, procès, peines) portent chacune leurs valeurs maison (MyEdO/game#7420)."
+  },
+  {
+    "id": "chasse-a-l-homme",
+    "type": "regles",
+    "label": "La chasse à l’homme",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "capture",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "eb15a55aec64ced9"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 107,
+      "note": "DSLF 104 « Capture »"
+    },
+    "maison": "Au tour de campagne, la compagnie qui porte un mandat et se tient au lieu du recherché le somme de se rendre : Test opposé d’Intimidation contre Calme, chaque chasseur debout aidant au Test de groupe. Les termes sont favorables quand la charge est Modérée au plus, ou absente ; à ce même seuil, qui ne se rend pas fuit, et la poursuite est un Test opposé d’Athlétisme ; au-delà, il se bat au tour suivant. À terre sans compagnon debout, il est pris sans jet. Un captif est remis à la geôle la plus proche, ou à la compagnie qui paie ; la prime se touche au lieu du mandat. Tuer qui était dû vivant perd la prime et vaut une accusation de meurtre. Un visage détruit n’ôte pas la prime. Le dernier héros vivant du groupe n’est jamais pris (MyEdO/game#7467).",
+    "tests": [
+      {
+        "id": "sommer",
+        "label": "Sommer de se rendre",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.19"
+        },
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "tresDifficile"
+        }
+      },
+      {
+        "id": "sommer-sous-termes-favorables",
+        "label": "Sommer de se rendre, à des termes favorables",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.19"
+        },
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "refuser-de-se-rendre",
+        "label": "Refuser de se rendre",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.19"
+        },
+        "maison": "Le livre ne donne de difficulté qu’à l’Intimidation : le Calme qui s’y oppose est Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "poursuivre",
+        "label": "Rattraper le fuyard",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.17"
+        },
+        "maison": "Le livre dit la poursuite sans son Test : l’Athlétisme de la fuite devant le Guet (DSLF 084 l.45), Intermédiaire (+0) (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "fuir",
+        "label": "Semer les chasseurs",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.17"
+        },
+        "maison": "Le livre dit la poursuite sans son Test : l’Athlétisme de la fuite devant le Guet (DSLF 084 l.45), Intermédiaire (+0) (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   }
 ]

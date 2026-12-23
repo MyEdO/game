@@ -6,7 +6,7 @@ import type { PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { passifsDesObjetsPortes } from './passifsDObjet';
-import { sourceSuspended } from './suspension';
+import { sourceSuspended, effetsAgissants } from './suspension';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Condition } from './flowCore';
 import type { MenaceId } from './menace';
@@ -84,7 +84,7 @@ export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | '
  *  les échelles `clock`/`adventure` sont purgées par leur horloge respective. */
 function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): RefDesignee[] {
   const out: RefDesignee[] = [];
-  for (const e of c.activeEffects ?? []) {
+  for (const e of effetsAgissants(c)) {
     if (!e.grantedTalent) continue;
     if (e.duration.scale === 'rounds' && e.duration.left <= 0) continue;
     out.push({ id: e.grantedTalent.talentId, ...(e.grantedTalent.spec ? { spec: e.grantedTalent.spec } : {}) });

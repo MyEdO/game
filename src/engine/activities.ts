@@ -10,7 +10,7 @@ import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER
 import type { CharKey, Combatant, Difficulty, SkillInstance, Availability } from './types';
 import type { Formula, GameOp } from './ops';
 import type { Prix } from '../data/schemas/grammaire/mecanique';
-import { evalCondition, reecrireFlow, walkConditionLeaves, walkFlow, type FlowTest } from './flowCore';
+import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type FlowTest } from './flowCore';
 import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
 import { bestSkilledOption, peutTenter, refusNePeutTenter, testeDeLaCle, testValue, type TestDesigne } from './skills';
@@ -19,7 +19,17 @@ import type { RefusNonTentable } from './journal';
 import type { Equipe } from './relations';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
-import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type CibleMesuree, type EchecSansJet } from './tests';
+import {
+  DIFFICULTY_LADDER,
+  easeDifficulty,
+  estJete,
+  clampTarget,
+  cibleDuTest,
+  palierDuJet,
+  ECHEC_SANS_JET,
+  type CibleMesuree,
+  type EchecSansJet,
+} from './tests';
 import { getTestPolicy } from './testPolicy';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -32,7 +42,7 @@ import {
   trappingsEnVente,
   findTrappingEnVente,
 } from '../data/schemas/catalogue/objets';
-import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, availableChars, refKey } from './careerSlots';
+import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, slotCovers, availableChars, refKey } from './careerSlots';
 import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
@@ -40,12 +50,12 @@ import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
 import { isTradable } from './disponibilite';
 import { sortDeLaFiche } from './lecture';
 import { genreDArtefactDe, prixDeLaFiche } from './qualities/craftEconomy';
-import { garanti } from '../lib/garanti';
 import { catalogEntryOf, unitIdsOfKind } from './articles';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
 import type * as activitiesDef from '../data/schemas/defs/activities';
 import type { TestDOption } from '../data/schemas/defs/activities';
+import { garanti } from '../lib/garanti';
 import { parLibelle } from '../lib/ordre.mjs';
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -106,6 +116,10 @@ export type ActivityResolver =
   | 'dissensionEmeute' | 'invention' | 'dressageAnimal'
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   | 'passageDeNiveau' | 'changementDeCarriere' | 'commande' | 'rachatDeFaveur'
+  // Interlude — Test étendu ouvert à part (DSLF 095)
+  | 'evasion'
+  // Interlude — l'amende d'un détenu, sans Test (DSLF 090)
+  | 'amende'
   // Voyage (EDOC 8) · Mer (MDG)
   | 'forage' | 'seaChart' | 'opportunityTrade' | 'crewTraining' | 'shipMaintenance';
 
@@ -133,6 +147,8 @@ export const RESOLVER_OWNER = {
   wrathOfTheGods: 'interlude', dissensionScout: 'interlude', dissensionEmeute: 'interlude',
   invention: 'interlude', dressageAnimal: 'interlude',
   passageDeNiveau: 'interlude', changementDeCarriere: 'interlude', commande: 'interlude', rachatDeFaveur: 'interlude',
+  evasion: 'interlude',
+  amende: 'interlude',
   seaChart: 'mer', opportunityTrade: 'mer', crewTraining: 'mer', shipMaintenance: 'mer',
   forage: 'voyage',
 } as const satisfies Record<ActivityResolver, ResolverOwner>;
@@ -270,12 +286,12 @@ const SKILL_DERIVING_RESOLVERS = new Set<ActivityResolver>(['income', 'craftExte
 /** Résolveurs dont la Difficulté vient de la cible : l'ouvrage d'Artisanat (LDB 23 l.78-95), le sort focalisé. */
 const DIFFICULTE_DE_LA_CIBLE = new Set<ActivityResolver>(['craftExtended', 'ritualFocus']);
 
-/** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow ; entrée à résolveur : `tests`/`freeSkill`
+/** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, ou l'Effet `chasser` qui les enchaîne ; entrée à résolveur : `tests`/`freeSkill`
  *  déclarés, ou résolveur qui dérive sa compétence du héros sous une Difficulté déclarée. Une Activité sans Test (Récupérer,
  *  Entraînement, Raise Reputation CRB 048 l.188, Scènes de COMBAT tactique d'une bataille) n'a rien à mettre en jeu — pas de
  *  zone d'enjeu muette. PURE. */
 export function activityRolls(def: Pick<ActivityDef, 'tests' | 'freeSkill' | 'resolver' | 'difficulty' | 'flow'>): boolean {
-  if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' ? 'stop' : undefined));
+  if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' || (n.kind === 'effet' && n.effet.type === 'chasser') ? 'stop' : undefined));
   if (def.tests?.length || def.freeSkill) return true;
   const r = def.resolver;
   return !!r && SKILL_DERIVING_RESOLVERS.has(r) && (def.difficulty !== undefined || DIFFICULTE_DE_LA_CIBLE.has(r));
@@ -370,10 +386,12 @@ export interface TravelActivityResult {
   stageOutcome?: StageOutcome;
   /** Échec du Test d'Activité → État Exténué pour CET acteur (EDOC 8 l.133). */
   extenue: boolean;
-  /** Résolveur BESPOKE à invoquer côté appelant (ex. `'forage'` → `forageYield`). */
+  /** Résolveur BESPOKE à invoquer côté appelant (ex. `'forage'` → `forageYield`, à la méthode `ActivityDef.fourrage`). */
   resolver?: ActivityResolver;
   /** Cible de DR d'un Test ÉTENDU (Établir des cartes : `drPerStage` × Étapes). */
   drTarget?: number;
+  /** Le gibier que visait le poste (`StagePosting.gibier`). DSLF 121 l.15 */
+  gibier?: string;
 }
 
 /** VOIE d'un Test d'Activité : ce que le Test désigne (Compétence ou Caractéristique), sa Difficulté
@@ -445,6 +463,16 @@ export function travelActivitySpec(
   };
 }
 
+/** Les voies du Test de l'Activité `def` qui vise le gibier `gibier` : les siennes, leur Difficulté décalée des crans qui
+ *  séparent `DIFFICULTE_PAR_DEFAUT` de celle du gibier ; `undefined`, celles de la donnée, sans gibier. PUR.
+ *  DSLF 121 l.15 ; DSLF 124 l.30-39 */
+export function voiesDuGibier(def: Pick<ActivityDef, 'tests'>, gibier: string | undefined, cat: Catalogue): VoieDActivite[] | undefined {
+  if (gibier === undefined) return undefined;
+  const { difficulty } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
+  const crans = DIFFICULTY_LADDER.indexOf(DIFFICULTE_PAR_DEFAUT) - DIFFICULTY_LADDER.indexOf(difficulty);
+  return (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: easeDifficulty(o.difficulty ?? DIFFICULTE_PAR_DEFAUT, crans) }));
+}
+
 /** La Compétence `ref` est-elle offerte par la liste `freeSkill` de l'Activité (EDOC 8 l.172) ? PUR. */
 function competenceOfferte(def: Pick<ActivityDef, 'freeSkill'>, ref: RefDesignee): boolean {
   return (def.freeSkill ?? []).some((r) => refCouvre(r, ref));
@@ -468,10 +496,12 @@ export function competencesAPratiquer(actor: Combatant, def: Pick<ActivityDef, '
   return refs.filter((ref) => competenceOfferte(def, ref)).map((ref) => (peutTenter(actor, { skill: ref }, cat) ? { ref } : { ref, refus: refusNePeutTenter(actor, { skill: ref }) }));
 }
 
-/** Refus d'un candidat à une Activité de voyage, au PREMIER niveau du choix : la meilleure compétence du
- *  poste qu'il ne peut pas tenter, ou — compétence LIBRE — aucune compétence à pratiquer qu'il puisse
+/** Refus d'un candidat à une Activité de voyage, au PREMIER niveau du choix : l'accès réservé (`when`) que le héros ne
+ *  remplit pas, lu sur lui seul, puis la meilleure compétence du poste qu'il ne peut pas tenter, ou — compétence LIBRE — aucune compétence à pratiquer qu'il puisse
  *  tenter (LDB 09 l.30 ; #2588). `undefined` = candidat ouvert. PUR. */
-export function refusCandidatActivite(actor: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): RefusNonTentable | undefined {
+export function refusCandidatActivite(actor: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): RefusNonTentable | NonNullable<ReturnType<typeof refusDAcces>> | undefined {
+  const ferme = refusDAcces(def, { flags: {}, gameTime: 0, party: [actor] }, cat);
+  if (ferme) return ferme;
   if (!def.freeSkill) return travelActivitySpec(actor, def, {}, cat)?.refus;
   return competencesAPratiquer(actor, def, cat).some((c) => !c.refus) ? undefined : refusNePeutTenter(actor, { action: dataLabel(def.label) });
 }
@@ -526,9 +556,13 @@ export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg | null> = {
   gatherInfo: null,
 };
 
-/** Poste tenu par un héros : l'Activité + (pour Pratiquer une Compétence) la compétence choisie. Rôle de
- *  marche PERSISTANT (`Combatant.travelRole`) comme poste d'une Étape (`TravelPlan.postes`). */
-export interface StagePosting { activityId: string; freeSkill?: RefDesignee }
+/** Poste tenu par un héros : l'Activité, et ce qui la précise, la compétence choisie (Pratiquer une Compétence) ou le
+ *  `gibier` visé, un id d'objet (chasse ; petit gibier sans). Rôle de marche PERSISTANT (`Combatant.travelRole`) comme
+ *  poste d'une Étape (`TravelPlan.postes`). DSLF 121 l.13-15 */
+export interface StagePosting { activityId: string; freeSkill?: RefDesignee; gibier?: string }
+
+/** L'Activité `def` vise-t-elle un gibier : son fourrage est une chasse. PUR. DSLF 121 l.13-15 */
+export const viseUnGibier = (def: Pick<ActivityDef, 'fourrage'>): boolean => def.fourrage === 'chasse';
 
 /** Un jet d'un Test ÉTENDU d'Étape : son auteur, son Activité et son issue. */
 export type JetDEtendu = Pick<TravelActivityResult, 'actorId' | 'activityId' | 'success' | 'sl'> & Required<Pick<TravelActivityResult, 'roll'>>;
@@ -571,10 +605,11 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[]): Stag
 // ── Rôle de marche PERSISTANT : « les mêmes tiennent toujours le même poste » ────────────────────
 
 /** Rôle de marche INFÉRÉ d'un héros : parmi les Activités de voyage à Test fixe (hors compétence libre
- *  / sans Test), la meilleure qu'il peut TENTER (`bestSkilledOption`, first-max). Défaut quand le joueur
+ *  / sans Test), la meilleure qu'il peut TENTER (`bestSkilledOption`, first-max) et dont l'accès lui est
+ *  ouvert (`refusCandidatActivite`). Défaut quand le joueur
  *  n'a pas épinglé de `travelRole`. `null` si aucune n'est tentable. EDOC 8 l.131 ; LDB 09 l.30. PUR. */
 export function defaultTravelRole(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return bestSkilledOption(hero, activitiesFor('voyage', cat).filter((d) => !d.freeSkill && d.tests?.length), testsDeLActivite, cat)?.option.id ?? null;
+  return bestSkilledOption(hero, activitiesFor('voyage', cat).filter((d) => !d.freeSkill && d.tests?.length && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat)?.option.id ?? null;
 }
 
 /** Une Activité est TENUE quand, à compétence LIBRE, la Compétence pratiquée est nommée et offerte par
@@ -584,16 +619,20 @@ function activiteTenue(def: Pick<ActivityDef, 'freeSkill'>, freeSkill: RefDesign
   return !def.freeSkill || (!!freeSkill && competenceOfferte(def, freeSkill));
 }
 
-/** Un poste est TENU s'il nomme une Activité connue, tenue (`activiteTenue`). PUR. */
+/** Un poste est TENU s'il nomme une Activité connue, tenue (`activiteTenue`), et, s'il vise un gibier, une chasse
+ *  (`viseUnGibier`) et un objet qui en est un. PUR. */
 export function postingTenu(posting: StagePosting, cat: Catalogue = catalogueDuProcessus()): boolean {
   const def = activityById(posting.activityId, cat);
-  return !!def && activiteTenue(def, posting.freeSkill);
+  return !!def && activiteTenue(def, posting.freeSkill)
+    && (posting.gibier === undefined || (viseUnGibier(def) && !!entreeDe('trappings', posting.gibier, cat)?.gibier));
 }
 
-/** Poste ÉPINGLÉ d'un héros (`Combatant.travelRole`) s'il est tenu (`postingTenu`) : un épinglage non tenu
- *  n'en est pas un, ni au roster ni à l'Étape. PUR. */
-export function posteEpingle(hero: Pick<Combatant, 'travelRole'>, cat: Catalogue = catalogueDuProcessus()): StagePosting | undefined {
-  return hero.travelRole && postingTenu(hero.travelRole, cat) ? hero.travelRole : undefined;
+/** Poste ÉPINGLÉ d'un héros (`Combatant.travelRole`) s'il est tenu (`postingTenu`) et ouvert au héros
+ *  (`refusCandidatActivite`) : un épinglage non tenu ou à l'accès fermé n'en est pas un, ni au roster ni à l'Étape. PUR. */
+export function posteEpingle(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): StagePosting | undefined {
+  const poste = hero.travelRole;
+  const def = poste && postingTenu(poste, cat) ? activityById(poste.activityId, cat) : undefined;
+  return def && refusCandidatActivite(hero, def, cat)?.motif !== 'accesReserve' ? poste : undefined;
 }
 
 /** Assignation d'Étape initialisée depuis les RÔLES persistants : chaque héros tient son `travelRole`
@@ -895,6 +934,17 @@ export function learnOptionOf(hero: Combatant, talentId: string, cat: Catalogue 
   return t && learnOptionWith(hero, cat)(t);
 }
 
+/** Ce qu'un tuteur de la geôle enseigne : le Talent, ou la Compétence, que tient à l'un de ses niveaux une carrière qui s'y
+ *  pratique (`enGeole`) ; jamais une Caractéristique. DSLF 094 l.9, l.11 */
+export function enseignementDeLaGeole(cat: Catalogue = catalogueDuProcessus()): (cible: LearnOption | EntrainementOption) => boolean {
+  const niveaux = collectionDuCatalogue('careers', cat).filter((c) => c.enGeole).map((c) => levelsForCareer(c.id, cat));
+  const talents = niveaux.flatMap((l) => talentSlotsUpTo(l, Infinity, cat));
+  const competences = niveaux.flatMap((l) => skillSlots(l, Infinity, cat));
+  return (cible) => ('kind' in cible
+    ? cible.kind === 'competence' && competences.some((slot) => slotCovers(slot, cible.id, cible.spec, cat))
+    : talents.some((slot) => slotCovers(slot, cible.id, undefined, cat)));
+}
+
 function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'talents'>) => LearnOption | undefined {
   const slots = talentSlotsUpTo(levelsForCareer(hero.career ?? '', cat), hero.careerLevel ?? 1, cat);
   const desig = designationsFor(hero, hero.career ?? '', cat);
@@ -915,15 +965,15 @@ function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'
  *  « acquérir des objets peu communs ou hautement spécialisés qui ne sont jamais simplement “en
  *  stock” dans les boutiques de l'Empire » (LDB 23 l.180).
  *  - `'sans-prix'` : rien à payer à la commande, donc rien à commander (« Les licences de Guilde ne
- *    s'achètent pas », LDB 68 l.25) ;
+ *    s'achètent pas », LDB 68 l.25), prix qui n'est qu'une revente (`valeurDeRevente`) compris ;
  *  - `'stock-ordinaire'` : Commune/Limitée/Rare — celles-là se tiennent en stock (LDB 59 l.17-19),
  *    elles passent par le marchand.
  *  Restent donc les Exotiques (« seulement disponibles si le MJ le dit, ou si vous passez commande »,
  *  LDB 59 l.21) ET les objets chiffrés hors des quatre classes, que `isTradable` exclut justement du
  *  stock ordinaire — cas imprimé : le bâton enchanté, qui « nécessite l'Activité Passer commande et
  *  coûte 15 CO » (VDM 12 l.42) sans porter de Disponibilité. */
-export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability'>): 'sans-prix' | 'stock-ordinaire' | null {
-  if (listedBrass(t.price) <= 0) return 'sans-prix';
+export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability' | 'valeurDeRevente'>): 'sans-prix' | 'stock-ordinaire' | null {
+  if (t.valeurDeRevente || listedBrass(t.price) <= 0) return 'sans-prix';
   if (isTradable(t.availability) && t.availability !== 'exotique') return 'stock-ordinaire';
   return null;
 }

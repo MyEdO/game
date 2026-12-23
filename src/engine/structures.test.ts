@@ -25,7 +25,6 @@ import {
   ARME_IMPROVISEE, CORPS_A_CORPS, ETATS_DU_COMBAT, LOCALISATION_DU_COMBAT, QUALITES_D_ARME, REGLES_DU_COMBAT,
 } from './armesDeTest.testkit';
 import type { Weapon, Combatant } from './types';
-import { makeRNG } from './dice';
 import { drFixe, verdictFixe } from './tests.testkit';
 
 const catalogueVide = catalogueDeTest({});
@@ -187,12 +186,12 @@ describe('Bonus d’Endurance compté par catégorie de Taille (AA 10 l.98)', ()
     const mur = struct('mur-de-chateau');
     const humain = combattantDeTest({ id: 'humain', label: 'Humain', kind: 'heros', bodyShape: 'humanoide' });
     const atk = { roll: 5, target: 100, success: verdictFixe(true), sl: drFixe(5), isDouble: false };
-    expect(resolveMeleePassive(humain, mur, epee, atk, { rng: makeRNG(1595), catalogue: CAT }).issue)
+    expect(resolveMeleePassive(humain, mur, epee, atk, { catalogue: CAT }).issue)
       .toMatchObject({ structure: { be: 6, mult: 3, taille: 'enorme', tailleAttaquant: 'moyenne' } });
     // Arme de siège de mêlée (sans Bélier, qui hors-porte redeviendrait improvisée) : le BE se compte une fois.
     // `damage` non nul : un profil à +0 est IMPROVISÉ (LDB 62 l.135) et perdrait justement l'Atout Siège.
     const marteauDeSiege = mkWeapon({ label: 'Marteau de siège', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'siege' }] });
-    expect(resolveMeleePassive(humain, mur, marteauDeSiege, atk, { rng: makeRNG(1595), catalogue: CAT }).issue).not.toHaveProperty('structure');
+    expect(resolveMeleePassive(humain, mur, marteauDeSiege, atk, { catalogue: CAT }).issue).not.toHaveProperty('structure');
   });
 });
 
@@ -200,7 +199,7 @@ describe('La touche chiffrée porte ses termes (ADE II 08 l.292 ; AA 10 l.98)', 
   const humain = combattantDeTest({ id: 'humain', label: 'Humain', kind: 'heros', bodyShape: 'humanoide' });
   const atk = { roll: 5, target: 100, success: verdictFixe(true), sl: drFixe(5), isDouble: false };
   const marteauDeSiege = mkWeapon({ label: 'Marteau de siège', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'siege' }] });
-  const coup = (cible: Combatant, arme: Weapon) => resolveMeleePassive(humain, cible, arme, atk, { rng: makeRNG(1595), catalogue: CAT });
+  const coup = (cible: Combatant, arme: Weapon) => resolveMeleePassive(humain, cible, arme, atk, { catalogue: CAT });
 
   it('Atout Siège sur une Structure : les Dégâts doublés, rien de négatif encaissé', () => {
     const porte = struct('porte-de-ville');

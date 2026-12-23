@@ -4,6 +4,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
+import { refusDAcces } from '../engine/flowCore';
 import { niveauEnVue, ravitaillementDuLieu, structuresVacantes } from '../engine/croissances';
 import { condCtx } from './bourseFlow';
 import { tenueDuNoeud } from './carteEnVue';
@@ -13,7 +14,7 @@ import { fretDuLieu, nomDeLaMarchandise } from './etatsDesLieux';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { libelleDAction } from './monde/usable';
 import { nomEnVue } from './visionDuGroupe';
-import { commerceDuLieu, lieuDuGroupe, placeServices, refusDAcces, richesseDuLieu, serviceIcon, tailleDuLieu, visiblePlaces } from './worldMap';
+import { commerceDuLieu, lieuDuGroupe, placeServices, richesseDuLieu, serviceIcon, tailleDuLieu, visiblePlaces } from './worldMap';
 
 type Etat = Jeu & Partial<CatalogueDeLaPartie>;
 

@@ -29,18 +29,18 @@ import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { applyOups, applyAttackResult, applyBladeTrap, firedWeapon, resolveAttack } from './combatFlow';
 import { MAIN_RENDUE } from './combatEffects';
+import { tablesDuJeu } from './tablesDuJeu';
 import { emptyScene } from './monde/scene';
 import { runCascadeImmediate, stepInteraction } from './cascade';
 import { jetsEnVue } from './jetsEnVue';
-import { pushHost } from './rollSeam';
-import { cascadeDeTest, spyApplier } from './cascade.testkit';
+import { cascadeDeTest, spyApplier, jouerLaMaladresse } from './cascade.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import type { CascadeStep, BladeTrapFreeze, PendingDefense, SuiteDeCoup } from './pendings';
 import type { Combatant, Weapon } from '../engine/types';
 import { hydratePoste, isUnarmed, itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { serveChef } from './monde/shipPostes';
 import type { AttackResult } from '../engine/combat';
-import { rollOups, type OupsResolved } from '../engine/oups';
+import type { OupsResolved } from '../engine/oups';
 import { EXPLOSION_DE_TEST, OUPS_DE_TEST, RATE_DE_TEST } from '../engine/oups.testkit';
 import { weaponLoaded } from '../engine/weaponLoad';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
@@ -128,7 +128,7 @@ function tirRateSur(jet: number, arme: Weapon): Combatant {
     critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,
     attackerDetail: { roll: jet, success: false, sl: -3 },
   } as unknown as AttackResult;
-  applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
+  applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
   return hero;
 }
 const etapesDeMaladresse = (): CascadeStep[] => (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'jetDeMaladresse');
@@ -181,6 +181,51 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
     expect(brisee(arme)).toBe(false);
   });
 
+  it.each([
+    [65, 'vous-trebuchez-vous-perdez-votre-prochain-mouvement', 'movement'],
+    [75, 'vous-lachez-ou-ratez-vous-perdez-votre-prochaine-action', 'action'],
+  ] as const)('Oups ! %i : la rangée %s, puis le seul fait du tour perdu (LDB 14 l.27-28)', (de, id, what) => {
+    const hero = tirRateSur(33, pistolet());
+    poser(de);
+    const entrees = (banc.getState().battle?.log ?? []).map((l) => l.entree);
+    const rangee = entrees.findIndex((e) => e.sorte === 'donnee' && e.cible.category === 'oups');
+    expect(entrees.slice(rangee, rangee + 2)).toEqual([
+      { sorte: 'donnee', cible: { category: 'oups', id }, detail: { nature: 'maladresse', nom: 'bretteur', jet: de, libelle: expect.any(String) }, deFixe: true },
+      { sorte: 'fait', nom: 'bretteur', source: { entite: { kind: 'regle', id: 'maladresse-tableau-des-oups' } }, fait: { genre: 'effet', cible: hero.id, camp: 'groupe', op: { op: 'loseTurn', what }, valeur: 1 }, deFixe: true },
+    ]);
+  });
+
+  it.each([[1, 'jambeG'], [2, 'jambeD']] as const)('Oups ! 85 (LDB 14 l.29) : le côté de la cheville tordue se tire à son étape, %i → %s', (cote, lieu) => {
+    const hero = tirRateSur(33, pistolet());
+    poser(85);
+    expect(etapeCourante()?.table?.tableId).toBe('localisation-jambe');
+    expect(hero.traumas, 'rien n’est appliqué avant le dé').toEqual([]);
+    poser(cote);
+    expect(hero.traumas?.map((x) => x.location)).toEqual([lieu]);
+    expect(hero.criticalWounds).toBe(1);
+  });
+
+  it('Oups ! 95 (LDB 14 l.30) : plusieurs alliés à portée, le dé désigne le touché ; un seul, aucun dé', () => {
+    const allie = (id: string, x: number) => mk('heros', id, { pos: { x, y: 1 } });
+    const arme = pistolet();
+    const maladresseDe = (allies: Combatant[]) => {
+      const tireur = mk('heros', 'bretteur', { weapons: [arme] });
+      setBattle([tireur, ...allies], [tireur, ...allies]);
+      applyOups(banc.getState, banc.setState, tireur, arme, 'oups');
+      poser(95);
+    };
+    const blessesDe = (allies: Combatant[]) => allies.filter((c) => c.wounds.current < c.wounds.max).map((c) => c.id);
+    const deux = [allie('a', 1), allie('b', 2)];
+    maladresseDe(deux);
+    expect(etapeCourante()?.de?.spec).toEqual({ n: 1, sides: 2 });
+    expect(blessesDe(deux), 'rien n’est appliqué avant le dé').toEqual([]);
+    poser(2);
+    expect(blessesDe(deux)).toEqual(['b']);
+    const seul = [allie('a', 1)];
+    maladresseDe(seul);
+    expect(blessesDe(seul)).toEqual(['a']);
+  });
+
   it('un canon de siège (Groupe poudre-noire, AA 10 l.150) : jet pair → raté', () => {
     const canon = { ...armeDePosteDeTest('canon-petit'), uid: 'canon' };
     tirRateSur(66, canon);
@@ -204,7 +249,7 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
       defenderDetail: { roll: jet, success: false, sl: -3, mode },
       ...(mode === 'parade' ? { parryWeapon: arme } : {}),
     } as unknown as AttackResult;
-    applyAttackResult(banc.getState, banc.setState, brute, hero, epee, res, { sousAttaque: true, suite: { enchainement: { mode: 'aucun' } } });
+    applyAttackResult(banc.getState, banc.setState, brute, hero, epee, res, { suite: { enchainement: { mode: 'aucun' } } });
     return hero;
   }
 
@@ -240,24 +285,20 @@ describe('Incident de Tir au cœur 5e : 99 ou 00, sur sa table', () => {
     banc.setState({ catalogue: composer({ ...bibliothequeDe(catalogueDuJeu5e()), 'oups.json': OUPS_DE_TEST }, { coeur: '5e', regles: {} }) });
   });
   const tireur = (): Combatant => banc.getState().battle!.combatants.find((c) => c.id === 'bretteur')!;
-  /** Tire l'Incident ouvert jusqu'à l'issue `label`, puis la valide. */
-  function tirerLIncident(label: string): void {
+  /** Pose `die` sur la table de l'Incident ouvert, y lit l'issue `label`, puis la valide. */
+  function tirerLIncident(die: number, label: string): void {
     const etape = etapesDeMaladresse()[0];
-    expect(etape?.maladresse?.tableau, 'l’étape tire la table de l’Incident').toBe('incidentDeTir');
-    for (let graine = 1; graine < 200; graine++) {
-      seedBattleRng(graine);
-      if (rollOups(battleRng(), banc.getState().catalogue, 'incidentDeTir').label === label) { seedBattleRng(graine); break; }
-    }
-    banc.getState().jetLancer('maladresse');
-    expect(etapesDeMaladresse()[0].maladresse?.result?.label).toBe(label);
-    banc.getState().jetValider('maladresse');
+    expect(etape?.table?.tableId, 'l’étape tire la table de l’Incident').toBe('incidentDeTir');
+    banc.getState().jetImposerLeResultat('cascadeTirage', die, etape.id);
+    expect(etapesDeMaladresse()[0].table?.result).toMatchObject({ die, lines: [label] });
+    banc.getState().jetValider('cascade');
   }
 
   it('raté : aucune Blessure, l’arme entière et vide, chargeur compris', () => {
     const arme = pistolet({ qualities: [{ id: 'a-repetition', value: 4 }], chambered: 4 });
     tirRateSur(99, arme);
     expect(tireur().weapons[0].chambered, 'le coup est parti du chargeur').toBe(3);
-    tirerLIncident(RATE_DE_TEST);
+    tirerLIncident(8, RATE_DE_TEST);
     expect(tireur().wounds.max - tireur().wounds.current).toBe(0);
     expect(brisee(arme)).toBe(false);
     expect(weaponLoaded(tireur(), tireur().weapons[0]), 'à recharger').toBe(false);
@@ -266,14 +307,14 @@ describe('Incident de Tir au cœur 5e : 99 ou 00, sur sa table', () => {
   it('explosion : les Dégâts de l’arme au Bras principal, DR 0, arme détruite', () => {
     const arme = pistolet();
     tirRateSur(100, arme);
-    tirerLIncident(EXPLOSION_DE_TEST);
+    tirerLIncident(9, EXPLOSION_DE_TEST);
     expect(tireur().wounds.max - tireur().wounds.current, '8 (arme) − BE 4').toBe(4);
     expect(brisee(arme)).toBe(true);
   });
 
   it('un double pair autre que 00 va au Tableau des Oups !', () => {
     tirRateSur(44, pistolet());
-    expect(etapesDeMaladresse().map((st) => st.maladresse?.tableau)).toEqual(['oups']);
+    expect(etapesDeMaladresse().map((st) => st.table?.tableId)).toEqual(['oups']);
   });
 
   it.each([[99, 0], [77, 1]])('un explosif lancé sur %i : %i Dispersion, un explosif raté n’atterrit nulle part', (jet, dispersions) => {
@@ -334,26 +375,25 @@ describe('Bâclé + Solide — le dé naît à la porte, AVANT toute mutation de
 });
 
 /**
- * LE CHEMIN DU JOUEUR (#1508 T3b-4) : la Maladresse est une étape HÔTE de la cascade de combat, jouée
+ * LE CHEMIN DU JOUEUR (#1508 T3b-4) : la Maladresse est le premier dé de sa grappe, une étape à table jouée
  * par les verbes du noyau (« Lancer sur le Tableau des Oups ! » puis « Appliquer »). Une casse partie à
  * la porte s'appende DERRIÈRE cette étape : le curseur enchaine dessus, il ne reste pas sur la
  * Maladresse — sinon chaque « Appliquer » repousse un doublon de la même sauvegarde.
  */
-describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape hôte + curseur)', () => {
+describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape à table + curseur)', () => {
   const monteHote = (arme: Weapon): Combatant => {
     const hero = mk('heros', 'bretteur', { weapons: [arme] });
     setBattle([hero], [hero]);
-    pushHost(banc.getState, banc.setState, (index) => ({ id: `cons-maladresse-${hero.id}-${index}`, kind: 'jetDeMaladresse', jet: 'maladresse', actorId: hero.id, maladresse: { weapon: arme, tableau: 'oups', result: null } }));
+    applyOups(banc.getState, banc.setState, hero, arme, 'oups');
     return hero;
   };
   const etapesDeCasse = (): CascadeStep[] =>
-    (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.id.startsWith('casse-'));
+    (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'casseDArme');
 
   it('Bâclé + Solide : « Appliquer » pose le curseur SUR le dé de Sauvegarde, et un 2ᵉ « Appliquer » ne repousse rien', () => {
     const arme = epeeBacleeSolide();
     monteHote(arme);
-    banc.getState().jetLancer('maladresse');
-    banc.getState().jetValider('maladresse');
+    jouerLaMaladresse(banc.getState);
     const st = etapeCourante()!;
     expect(st.kind, 'le curseur est SUR la casse, pas resté sur la Maladresse').toBe('casseDArme');
     expect(st.de?.seuil?.indice, 'la fenêtre montre « ≥ Solide (9+) »').toBe(9);
@@ -361,7 +401,7 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape hôt
     expect(etapesDeCasse().length, 'une seule sauvegarde poussée').toBe(1);
 
     const avant = { etapes: banc.getState().pendingCascade!.participants.length, seq: banc.getState().pendingCascade!.seq, log: entreesLues() };
-    banc.getState().jetValider('maladresse'); // le joueur re-clique « Appliquer »
+    banc.getState().jetValider('cascade'); // le joueur re-clique « Appliquer »
     expect(banc.getState().pendingCascade!.participants.length, 'aucun doublon d’étape').toBe(avant.etapes);
     expect(banc.getState().pendingCascade!.seq, 'le compteur d’identité n’a pas bougé').toBe(avant.seq);
     expect(entreesLues(), 'rien n’a été rejoué').toEqual(avant.log);
@@ -380,8 +420,7 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape hôt
   it('la fenêtre a montré le dé : le journal n’en redit rien, et dit la Maladresse puis la brisure', () => {
     const arme = epeeBacleeSolide();
     monteHote(arme);
-    banc.getState().jetLancer('maladresse');
-    banc.getState().jetValider('maladresse');
+    jouerLaMaladresse(banc.getState);
     poser(8);
     const journal = (banc.getState().battle?.log ?? []).map((l) => l.entree);
     expect(journal.filter((e) => e.sorte === 'de')).toEqual([]);
@@ -435,16 +474,14 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape hôt
     const arme = { ...epeeBacleeSolide(), uid: 'epee-1' } as Weapon;
     const hero = monteHote(arme);
     hero.items = [{ uid: 'epee-1', label: arme.label, kind: 'melee', qualities: arme.qualities, destroyed: true }] as never;
-    banc.getState().jetLancer('maladresse');
-    banc.getState().jetValider('maladresse');
+    jouerLaMaladresse(banc.getState);
     expect(etapesDeCasse(), 'la cassure a eu lieu : rien à sauver (`LDB 60 l.30`)').toEqual([]);
   });
 
   it('Bâclé + Solide, dé posé à 9 : l’arme tient, et RIEN ne parle d’arme brisée', () => {
     const arme = epeeBacleeSolide();
     monteHote(arme);
-    banc.getState().jetLancer('maladresse');
-    banc.getState().jetValider('maladresse');
+    jouerLaMaladresse(banc.getState);
     poser(9);
     expect(brisee(arme), 'LDB 60 l.30 : « 9+ » sauve').toBeFalsy();
     expect(desLus).toEqual(['9 ≥ Solide (9+)']);
@@ -454,8 +491,7 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape hôt
   it('Bâclé SANS Solide : aucune étape de casse, l’arme est brisée, le journal le dit, et le curseur a quitté la Maladresse', () => {
     const arme = { label: 'Épée bâclée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'bacle' }] } as unknown as Weapon;
     monteHote(arme);
-    banc.getState().jetLancer('maladresse');
-    banc.getState().jetValider('maladresse');
+    jouerLaMaladresse(banc.getState);
     expect(etapesDeCasse().length, 'sans Solide, aucun dé à la porte').toBe(0);
     expect(brisee(arme), 'Bâclé casse sur toute Maladresse (LDB 60 l.50)').toBe(true);
     expect(brisees(), 'le journal dit l’arme brisée, par son fait').toMatchObject([{ cible: 'bretteur', objet: { nom: 'Épée bâclée' } }]);
@@ -476,7 +512,7 @@ describe('Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () 
         critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,
         attackerDetail: { roll: 33, success: false, sl: -3 },
       } as unknown as AttackResult;
-      applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
+      applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
     };
     rate();
     expect(etapesDeMaladresse(), 'la Maladresse ignorée n’ouvre aucune étape').toEqual([]);
@@ -618,8 +654,7 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
   /** La Maladresse de l'attaquant (LDB 14 l.13), geste du siège MJ, au curseur dès que la défense est quittée. */
   const maladresseDeLaBrute = (): void => {
     expect(etapeCourante(), 'la Maladresse de la brute ouvre la queue du coup').toMatchObject({ kind: 'jetDeMaladresse', actorId: 'brute' });
-    banc.getState().jetLancer('maladresse');
-    banc.getState().jetValider('maladresse');
+    jouerLaMaladresse(banc.getState);
   };
 
   it('témoin SANS Solide et cas AVEC Solide : la Maladresse du héros défenseur s’ouvre dans les DEUX', () => {
@@ -638,7 +673,7 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
     poser(9);
     const maladresses = etapes().filter((s) => s.startsWith('jetDeMaladresse:') && s.includes('heros'));
     expect(maladresses, 'la reprise rend la Maladresse SAUTÉE, une fois').toHaveLength(1);
-    expect(maladresses[0], 'id mint au rang de la séquence (#1852)').toMatch(/^jetDeMaladresse:cons-maladresse-heros-\d+$/);
+    expect(maladresses[0], 'id mint au rang de la séquence (#1852)').toMatch(/^jetDeMaladresse:casse-heros-tirage-\d+$/);
   });
 
   it('la SUITE portée par la fenêtre (Action gratuite) est rendue par la reprise, une seule fois', () => {
@@ -649,8 +684,7 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
     poser(9);
     // La suite vient APRÈS la Maladresse du héros défenseur (`APRES_COUP`) : elle attend son Oups !.
     expect(banc.getState().battle!.acted, 'la Maladresse du défenseur précède la suite').toBe(true);
-    banc.getState().jetLancer('maladresse');
-    banc.getState().jetValider('maladresse');
+    jouerLaMaladresse(banc.getState);
     expect(banc.getState().battle!.acted, 'la reprise rend l’Action gratuite').toBe(false);
     const avant = banc.getState().battle?.log ?? [];
     banc.getState().jetValider('cascade');
@@ -666,8 +700,7 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
     expect(etapes().filter((s) => s.startsWith('casseDArme:')), 'le dé de casse est né à la porte, une fois').toHaveLength(1);
     expect(entreesLues(), JSON.stringify(entreesLues())).toContainEqual(expect.objectContaining({ sorte: 'de', nom: 'brute', libelle: 'Sauvegarde Solide — Épée bâclée' }));
     expect(banc.getState().battle!.acted, 'la Maladresse du défenseur précède la suite').toBe(true);
-    banc.getState().jetLancer('maladresse');
-    banc.getState().jetValider('maladresse');
+    jouerLaMaladresse(banc.getState);
     expect(banc.getState().pendingCascade, 'plus aucune étape à jouer').toBeNull();
     expect(banc.getState().battle!.acted, 'la reprise rend l’Action gratuite').toBe(false);
   });
@@ -690,13 +723,15 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
     const hero = mk('heros', 'frappeur', { pos: { x: 0, y: 0 }, weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon] });
     const brute = mk('ennemi', 'brute', { pos: { x: 1, y: 0 }, weapons: [arme] });
     setBattle([hero, brute], [hero]);
+    banc.setState({ net: { ...banc.getState().net, gmSeat: 0 } }); // le siège MJ tient les dés de la brute
     const res: AttackResult = {
       hit: true, attackerRoll: 30, netSL: 2, location: 'corps', damage: 5, woundsLost: 3,
       critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
       defenderDetail: { roll: 33, success: false, sl: -3 },
     } as unknown as AttackResult;
-    const suspendu = applyAttackResult(banc.getState, banc.setState, hero, brute, hero.weapons[0], res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' } } });
-    expect(suspendu, 'le site rend « suspendu » parce que la casse est partie à la porte').toBe(MAIN_RENDUE);
+    const suspendu = applyAttackResult(banc.getState, banc.setState, hero, brute, hero.weapons[0], res, { suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' } } });
+    expect(suspendu, 'le site rend « suspendu » parce que la Maladresse est partie à la porte').toBe(MAIN_RENDUE);
+    jouerLaMaladresse(banc.getState);
     expect(etapeCourante()!.kind).toBe('casseDArme');
     expect(brisee(arme), 'l’arme du défenseur n’a pas encore cassé').toBeFalsy();
     expect(banc.getState().battle!.acted, 'l’Action du coup est consommée ; la suite (Action rendue) n’a PAS joué').toBe(true);
@@ -708,8 +743,7 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
   it('les DEUX Maladresses du même coup coexistent : chaque porteur joue la sienne UNE fois, et la suite vient en dernier', () => {
     const armeAttaquant = epeeBacleeSolide();
     const armeDefenseur = epeeBacleeSolide();
-    // Attaquant `aiControlled` : `jetSurfaced` faux → sa Maladresse s'écrit d'office (`ecrireLaMaladresse`).
-    const frappeur = mk('heros', 'frappeur', { pos: { x: 0, y: 0 }, weapons: [armeAttaquant], aiControlled: true });
+    const frappeur = mk('heros', 'frappeur', { pos: { x: 0, y: 0 }, weapons: [armeAttaquant] });
     const rival = mk('ennemi', 'rival', { pos: { x: 1, y: 0 }, weapons: [armeDefenseur] });
     setBattle([frappeur, rival], [frappeur]);
     // Test opposé raté des DEUX côtés sur un double (LDB 14 l.13) : l'attaquant ET le défenseur
@@ -722,32 +756,31 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
     } as unknown as AttackResult;
     const sauvegardes = (label: string): number =>
       (banc.getState().battle?.log ?? []).filter((l) => l.entree.sorte === 'de' && l.entree.nom === label && !!l.entree.libelle?.startsWith('Sauvegarde Solide')).length;
-    // Le frappeur piloté par l'IA ne voit pas : aucune case n'est vue du groupe, les lignes du rival le nomment du nom neutre (#4017).
-    const nomDuRival = t('vision.horsDeVue');
 
-    const suspendu = applyAttackResult(banc.getState, banc.setState, frappeur, rival, armeAttaquant, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
-    expect(suspendu, 'la casse de l’attaquant est partie à la porte : le coup est suspendu').toBe(MAIN_RENDUE);
+    const suspendu = applyAttackResult(banc.getState, banc.setState, frappeur, rival, armeAttaquant, res, { suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
+    expect(suspendu, 'la Maladresse de l’attaquant est partie à la porte : le coup est suspendu').toBe(MAIN_RENDUE);
+    jouerLaMaladresse(banc.getState);
     // Ce que la suspension a figé : rien de la queue n'a joué devant le dé.
     expect(etapeCourante()!.kind).toBe('casseDArme');
     expect(etapeCourante()!.actorId, 'le dé en vol est celui de l’ATTAQUANT').toBe(frappeur.id);
     expect(maladresses(frappeur.label), 'même celle de l’attaquant attend son dé').toBe(0);
-    expect(maladresses(nomDuRival), 'la Maladresse du défenseur attend derrière ce dé').toBe(0);
+    expect(maladresses(rival.label), 'la Maladresse du défenseur attend derrière ce dé').toBe(0);
     expect(banc.getState().battle!.acted, 'l’Action du coup est consommée ; la suite n’a PAS joué').toBe(true);
 
     // À partir d'ici, chaque écriture de l'état est datée : on mesure l'ORDRE, pas seulement l'état final.
     const journalDesEcritures: { maladressesDuDefenseur: number; acted: boolean }[] = [];
     let suitesJouees = 0; // transitions « Action rendue » : une par exécution de la suite
     const stop = banc.subscribe((s, prev) => {
-      journalDesEcritures.push({ maladressesDuDefenseur: maladresses(nomDuRival), acted: !!s.battle?.acted });
+      journalDesEcritures.push({ maladressesDuDefenseur: maladresses(rival.label), acted: !!s.battle?.acted });
       if (prev.battle?.acted === true && s.battle?.acted === false) suitesJouees += 1;
     });
 
     poser(9); // le dé de casse de l'attaquant ; celui du défenseur suit, roulé au socle (aucun siège)
     expect(brisee(armeAttaquant), 'l’attaquant sauve son arme (LDB 60 l.30)').toBeFalsy();
     expect(maladresses(frappeur.label), 'la Maladresse de l’attaquant s’applique, une fois').toBe(1);
-    expect(maladresses(nomDuRival), 'celle du défenseur la suit, une fois').toBe(1);
-    expect(sauvegardes(frappeur.label), 'un seul dé de casse par porteur').toBe(1);
-    expect(sauvegardes(nomDuRival), 'un seul dé de casse par porteur').toBe(1);
+    expect(maladresses(rival.label), 'celle du défenseur la suit, une fois').toBe(1);
+    expect(desLus, 'le dé de casse du frappeur, lu une fois dans sa fenêtre').toEqual(['9 ≥ Solide (9+)']);
+    expect(sauvegardes(rival.label), 'celui du rival, tiré d’office, une fois au journal').toBe(1);
     expect(banc.getState().battle!.acted, 'la suite (Action gratuite rendue) joue enfin').toBe(false);
     const premiereSuite = journalDesEcritures.findIndex((e) => !e.acted);
     expect(premiereSuite, 'la suite a bien laissé une trace datée').toBeGreaterThanOrEqual(0);
@@ -757,7 +790,7 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
     const avant = banc.getState().battle?.log ?? [];
     banc.getState().jetValider('cascade');
     expect(banc.getState().battle?.log ?? [], 'une reprise de plus ne rejoue rien').toEqual(avant);
-    expect(maladresses(nomDuRival)).toBe(1);
+    expect(maladresses(rival.label)).toBe(1);
     expect(suitesJouees, 'aucune seconde exécution de la suite').toBe(1);
     stop();
   });
@@ -928,9 +961,9 @@ describe('héros désarmé par Piège-lame : la lame quitte tous les sets et tom
 
 /**
  * LA MALADRESSE QU'UN COUP POUSSE SOUS LE PILOTE IMMÉDIAT (#3982) — `LDB 14 l.19`. La poussée du producteur
- * (`pushHost`) faite PENDANT l'application d'une étape est collectée et fusionnée derrière elle sur le tableau
- * du pilote (`cascade.pushStep`) : le pilote y arrive. Étape-jet franchie une fois sa donnée rendue
- * (`slotsDeJet.hoteEnAttente`) : tenue, la séquence parque sur elle ; non tenue, elle se joue d'office (#3892).
+ * (`applyOups`) faite PENDANT l'application d'une étape est collectée et fusionnée derrière elle sur le tableau
+ * du pilote (`cascade.pushStep`) : le pilote y arrive et tire son dé, comme tout dé
+ * d'étape (`cascade.runCascadeImmediate`), que le héros soit tenu ou non.
  */
 describe('Maladresse poussée sous le pilote immédiat : jamais validée sans son tirage d’Oups ! (#3982)', () => {
   const epee = (): Weapon => ({ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }) as unknown as Weapon;
@@ -942,9 +975,10 @@ describe('Maladresse poussée sous le pilote immédiat : jamais validée sans so
     const hero = mk('heros', 'bretteur', { weapons: [arme], aiControlled });
     setBattle([hero], [hero]);
     avecLesTables({ appliers: {
+      ...tablesDuJeu().appliers,
       coup: (get, set, st) => {
         applied.push(st.id);
-        pushHost(get, set, (index) => ({ id: `cons-maladresse-${hero.id}-${index}`, kind: 'jetDeMaladresse', jet: 'maladresse', actorId: hero.id, maladresse: { weapon: arme, tableau: 'oups', result: null } }));
+        applyOups(get, set, hero, arme, 'oups');
         return undefined;
       },
       suite: spyApplier(applied, (st) => st.id),
@@ -956,28 +990,9 @@ describe('Maladresse poussée sous le pilote immédiat : jamais validée sans so
     { id: 'suite', kind: cleDeFixture('suite'), actorId: heroId },
   ];
 
-  it('héros TENU : la séquence parque sur la Maladresse non tirée ; lancer puis valider la franchit, tirage au journal', () => {
+  it.each([['tenu', false], ['non tenu', true]])('héros %s : la Maladresse se tire, tirage au journal, et la séquence va au bout', (_, aiControlled) => {
     banc.getState().ensemencerLeTirage(7);
-    const hero = monte(false);
-    expect(runCascadeImmediate(banc.getState, banc.setState, sequence(hero.id), { title: 'Coup', purpose: 'combat' }), 'pilote PARQUÉ').toBeUndefined();
-    const st = etapeCourante();
-    expect(st, 'le curseur est SUR la Maladresse').toMatchObject({ kind: 'jetDeMaladresse', actorId: hero.id });
-    expect(st!.committed, 'la Maladresse n’est pas validée sans son tirage').toBeFalsy();
-    expect(st!.maladresse?.result, 'les Oups ! ne sont pas tirés').toBeNull();
-    expect(banc.getState().pendingCascade!.piloteImmediat, 'le pilote la reprendra').toBeTruthy();
-    expect(applied, 'rien de la suite ne joue avant la Maladresse').toEqual(['coup']);
-    expect(maladresses('bretteur')).toBe(0);
-
-    banc.getState().jetLancer('maladresse');
-    expect(etapeCourante()?.maladresse?.result, 'jetLancer tire les Oups !').not.toBeNull();
-    banc.getState().jetValider('maladresse');
-    expect(maladresses('bretteur'), 'le tirage est au journal, une fois').toBe(1);
-    expect(applied, 'la reprise du pilote a fini la séquence').toEqual(['coup', 'suite']);
-  });
-
-  it('héros NON TENU : la Maladresse non tirée se joue d’office, tirage au journal, et la séquence va au bout', () => {
-    banc.getState().ensemencerLeTirage(7);
-    const hero = monte(true);
+    const hero = monte(aiControlled);
     runCascadeImmediate(banc.getState, banc.setState, sequence(hero.id), { title: 'Coup', purpose: 'combat' });
     expect(maladresses('bretteur'), 'les Oups ! tirés d’office sont au journal, une fois').toBe(1);
     expect(applied, 'la suite a joué après la Maladresse').toEqual(['coup', 'suite']);

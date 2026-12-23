@@ -7,13 +7,14 @@ export const WORLD_DIE_SUBTRACTED_STOCK: Map<string, { n: number; why: string }>
 export const RACINE_DU_SEAM: string;
 export function rollSeamExcluded(rel: string): boolean;
 
-/** Registre des chemins de jet (#1066) — entrée de stock : compte MESURÉ + justification ÉCRITE. */
-export type StockKind = 'dette' | 'canonique' | 'mixte';
-export interface StockEntry {
-  n: number;
-  kind: StockKind;
-  why: string;
-}
+/** Registre des chemins de jet (#1066) — entrée de stock : compte MESURÉ, porteurs de la dette, raison du canonique. */
+export type StockKind = StockEntry['kind'];
+/** Ticket ouvert (`#N`) → les noms MESURÉS dont il emporte la dette. */
+export type Porteurs = Record<`#${number}`, string[]>;
+export type StockEntry =
+  | { n: number; kind: 'dette'; porteurs: Porteurs }
+  | { n: number; kind: 'canonique'; why: string }
+  | { n: number; kind: 'mixte'; porteurs: Porteurs; why: string };
 export const PENDING_JET_FABRICATION_STOCK: Map<string, StockEntry>;
 export const ENGINE_DELEGATED_ROLL_STOCK: Map<string, StockEntry>;
 /** Garde SŒUR (#1508) — fichier → dés tirés HORS PORTE, dette à cible zéro. */
