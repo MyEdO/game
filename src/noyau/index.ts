@@ -1051,6 +1051,7 @@ export { facultatifsOfferts } from '../engine/statEntry';
 export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
 export { statblockDeLaCreature } from './monde/spawn';
 export { valeurDuCombattant } from './valeurDuCombattant';
+export { candidatsDesMilieux, EFFECTIF_MAX, especesDuCorps, tirerUneBande, type Bande, type Candidat } from './bandeDeRencontre';
 
 export { semainesDuConseil } from './shipCrew';
 

@@ -7,7 +7,7 @@ import { enListe } from '../../src/lib/enListe';
 import { numerote } from '../../src/lib/numerote';
 import { parseRefKey, refKey } from '../../src/noyau';
 import {
-  libelleDe, mesurerLaRencontre, ouvrirLaRencontre, personnageDuProfil, survivantsDeLaRencontre, texteDeLEtat, valeurDuPersonnage,
+  libelleDe, mesurerLaRencontre, ouvrirLaRencontre, survivantsDeLaRencontre, texteDeLEtat,
   type Equipe, type IssueDuCombat, type MesureDeLaRencontre, type SceneEntity,
 } from './atelier';
 import { arbre } from './listes';
@@ -126,8 +126,7 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
     const tirage = tirer(courante(), { lieu: lieuDuTirage(), danger, graine }, tirages.get(ouverte!)?.memoire);
     if (tirage.rencontre !== courante()) {
       const bande = tirage.bande.map(({ profil, effectif }) => `${libelleDe('creatures', profil)}${effectif > 1 ? ` ×${effectif}` : ''}`);
-      const valeur = tirage.bande.reduce((s, b) => s + b.effectif * valeurDuPersonnage(personnageDuProfil(b.profil))!, 0);
-      tirages.set(ouverte!, { memoire: tirage.memoire, dit: `Tirés : ${enListe(bande)}, valeur ${nombreLu(valeur)} pour ${nombreLu(tirage.visee.valeur)} visés` });
+      tirages.set(ouverte!, { memoire: tirage.memoire, dit: `Tirés : ${enListe(bande)}, valeur ${nombreLu(tirage.valeur)} pour ${nombreLu(tirage.visee.valeur)} visés` });
     }
     ecrire(tirage);
   }

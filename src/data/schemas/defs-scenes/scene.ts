@@ -794,7 +794,8 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
   /** Les possessions des adversaires hors de combat restés sur le terrain vont au butin de la victoire
    *  (`butinDesVaincus`). #5201 § 7 */
   butinDesVaincus: z.literal(true).optional(),
-  /** Camp adverse tenu par une compagnie de héros, nommée au lancement : le point d'entrée où il se déploie. #5252, D3 de #5199 */
+  /** Le point d'entrée où se déploie un camp adverse que le lancement nomme : une compagnie de héros, la garde d'un site ou
+   *  une bande tirée au hasard (`src/noyau/bandeDeRencontre.ts`). #5252, D3 de #5199 ; #7442 ; #7502 */
   adversaire: ref(POINTS_D_ENTREE_DE_LA_SCENE).optional(),
   /** MSRC 14 l.159-161 */
   grappins: z.array(grappinsDeRencontreSchema).optional(),

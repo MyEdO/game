@@ -4,7 +4,7 @@
  *  (`editionDeLaRencontre`). MyEdO/game#7507, MyEdO/game#6553 */
 import { jsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { numerote } from '../../src/lib/numerote';
-import { editer, findTierEntry, makeRNG } from '../../src/noyau';
+import { editer, EFFECTIF_MAX, findTierEntry, makeRNG, tirerUneBande, type Bande } from '../../src/noyau';
 import {
   auNomFixe,
   editionDeLaRencontre,
@@ -20,7 +20,7 @@ import {
 } from './atelier';
 import type { RencontreGardee } from './mesPnj';
 import { faceALAutreCamp, poser, type Ancrage, type APoser } from './pose';
-import { candidatsDuMilieu, tirerUneBande, valeurDuCamp, valeurDUnGroupeNeuf } from './tirage';
+import { candidatsDuMilieu, valeurDuCamp, valeurDUnGroupeNeuf } from './tirage';
 
 /** Ce qu'un geste rend : la rencontre, et le refus de chaque pose manquée. */
 export interface Resultat { rencontre: RencontreGardee; refus: string[] }
@@ -174,9 +174,6 @@ export const DANGERS = [
 ] as const;
 export type Danger = (typeof DANGERS)[number]['id'];
 
-/** L'effectif le plus grand d'une bande tirée : valeur d'adaptation de l'atelier. */
-const EFFECTIF_MAX = 12;
-
 /** Les exemplaires posés par un tirage, tels qu'il les a laissés : tout geste qui en touche un en écrit un neuf, et un id
  *  libéré puis repris désigne un autre objet. Elle vit le temps de la page : relue d'un document, elle ne reconnaît plus
  *  personne, et rien ne se retire. */
@@ -193,18 +190,20 @@ export function viseeDuTirage(r: RencontreGardee, danger: Danger, graine: number
   return { valeur: (enFace || valeurDUnGroupeNeuf(graine)) * DANGERS.find((d) => d.id === danger)!.part, source: enFace ? 'campDEnFace' : 'groupeNeuf' };
 }
 
-/** Ce qu'un tirage a visé (`viseeDuTirage`) et tiré : la bande, chaque profil et son effectif. */
-export interface Tirage extends Resultat { visee: ReturnType<typeof viseeDuTirage>; bande: ReturnType<typeof tirerUneBande>; memoire: MemoireDuTirage }
+/** Ce qu'un tirage a visé (`viseeDuTirage`) et tiré : la bande, chaque profil et son effectif, et sa valeur. */
+export interface Tirage extends Resultat { visee: ReturnType<typeof viseeDuTirage>; bande: Bande; valeur: number; memoire: MemoireDuTirage }
 
 /** `r` où une bande tirée au milieu `lieu` entre chez les ennemis (`tirerUneBande`), à la place des exemplaires de
  *  `precedent` que personne n'a touchés ; sans bande, ou sans place pour elle, `r` et `precedent` tels quels. */
 export function tirer(r: RencontreGardee, { lieu, danger, graine }: { lieu: string; danger: Danger; graine: number }, precedent: MemoireDuTirage = []): Tirage {
   const visee = viseeDuTirage(r, danger, graine);
-  const bande = tirerUneBande(makeRNG(graine), candidatsDuMilieu(lieu), { valeur: visee.valeur, effectifMax: EFFECTIF_MAX });
-  if (!bande.length) return { rencontre: r, refus: [`Aucun profil de ce lieu ne vaut ${Math.floor(visee.valeur)} ou moins.`], visee, bande, memoire: precedent };
+  const candidats = candidatsDuMilieu(lieu);
+  const bande = tirerUneBande(makeRNG(graine), candidats, { valeur: visee.valeur, effectifMax: EFFECTIF_MAX });
+  const valeur = bande.reduce((s, b) => s + b.effectif * candidats.find((c) => c.profil === b.profil)!.valeur, 0);
+  if (!bande.length) return { rencontre: r, refus: [`Aucun profil de ce lieu ne vaut ${Math.floor(visee.valeur)} ou moins.`], visee, bande, valeur, memoire: precedent };
   const { rencontre, refus, ids } = poserAuCamp(sansLesExemplaires(r, intactsDuTirage(r, precedent).map((m) => m.entite.id)), 'ennemi', bande.map((b) => ({ entite: personnageDuProfil(b.profil), fois: b.effectif })));
-  if (!ids.length) return { rencontre: r, refus, visee, bande, memoire: precedent };
-  return { rencontre, refus, visee, bande, memoire: membresDe(rencontre).filter((m) => ids.includes(m.entite.id)) };
+  if (!ids.length) return { rencontre: r, refus, visee, bande, valeur, memoire: precedent };
+  return { rencontre, refus, visee, bande, valeur, memoire: membresDe(rencontre).filter((m) => ids.includes(m.entite.id)) };
 }
 
 /** La mesure `m` d'une rencontre sur l'échelle des dangers (`DANGERS`), par la part de ses combats que les alliés

@@ -1,14 +1,13 @@
 /** La rencontre tirée au hasard : la bande tient sous la valeur visée et l'effectif, d'un seul peuple, la même à la même
  *  graine ; les profils d'un milieu, ceux de ses parents compris ; la valeur d'un camp. MyEdO/game#6553 */
 import { describe, expect, it } from 'vitest';
-import { entreeDe, isNamed, makeRNG, tirerUn } from '../../../src/noyau';
+import { EFFECTIF_MAX, entreeDe, isNamed, makeRNG, tirerUn, tirerUneBande, type Candidat } from '../../../src/noyau';
 import { catalogue, entreesDuCodex, especesDuProfil, personnageDuProfil, valeurDuPersonnage } from '../atelier';
 import { rencontreNeuve } from '../mesPnj';
-import { candidatsDuMilieu, milieuxATirer, tirerUneBande, valeurDUnGroupeNeuf, valeurDuCamp, type Candidat } from '../tirage';
+import { candidatsDuMilieu, milieuxATirer, valeurDUnGroupeNeuf, valeurDuCamp } from '../tirage';
 
 const cat = catalogue();
 const milieux = milieuxATirer();
-const EFFECTIF_MAX = 12;
 const GRAINES = [1, 2, 3, 4, 5];
 const valeurDe = (candidats: readonly Candidat[], bande: ReturnType<typeof tirerUneBande>) =>
   bande.reduce((s, b) => s + b.effectif * candidats.find((c) => c.profil === b.profil)!.valeur, 0);
@@ -57,7 +56,7 @@ describe('les profils à tirer', () => {
   const entree = (c: Candidat) => entreeDe('creatures', c.profil, cat)!;
 
   it('chacun est sans nom propre et vaut quelque chose', () => {
-    expect(tous.filter((c) => isNamed(entree(c)) || !(c.valeur > 0) || c.valeur !== valeurDuPersonnage(personnageDuProfil(c.profil)))).toEqual([]);
+    expect(tous.filter((c) => isNamed(entree(c)) || !(c.valeur > 0) || c.valeur !== valeurDuPersonnage(personnageDuProfil(c.profil, c.profil)))).toEqual([]);
   });
 
   it('un milieu porte aussi les profils de son parent ; seul un milieu sans profil n’est pas offert', () => {

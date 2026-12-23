@@ -77,7 +77,7 @@ export interface MachinerieDuNoyau {
   /** Enregistre la scène construite `scene` et y fait entrer le groupe en gardant le monde (`quitterLaScene`), la met à
    *  l'écran (`screen: 'campaign'`), puis lance le combat direct `combat` s'il est donné (`lancerLeCombat`) : le pont
    *  d'un combat en mer et l'entrée de la porte de l'hôte (`entrerDansLaSceneConstruite`). */
-  entrerDansLaScene: (scene: Scene, combat?: Parameters<MachinerieDuNoyau['lancerLeCombat']>) => void;
+  entrerDansLaScene: (scene: Scene, combat?: Parameters<MachinerieDuNoyau['lancerLeCombat']>, entree?: string) => void;
   /** Ouvre un interlude de N semaines (Effet d'éditeur `interlude` ou appel direct). */
   ouvrirLInterlude: (weeks?: number) => void;
   /** « Dormir / Se reposer N jours » (hors combat) : repos de `days` journée(s) — retire l'Exténué,

@@ -1077,5 +1077,33 @@
       "page": 18,
       "note": "EER 010 l.35"
     }
+  },
+  {
+    "id": "agresseurs-des-routes",
+    "type": "groups",
+    "label": "Agresseurs des routes",
+    "inclut": [
+      "hors-la-loi",
+      "criminel",
+      "naufrageurs",
+      "homme-bete",
+      "peau-verte",
+      "skaven",
+      "cultiste",
+      "mutants",
+      "demon",
+      "mort-vivant",
+      "predateur",
+      "monstres"
+    ],
+    "exceptGroups": [
+      "animaux-domestiques"
+    ],
+    "source": {
+      "book": "livre-de-base",
+      "page": 263,
+      "note": "LDB 51 l.221"
+    },
+    "maison": "Groupe composite (#7502) : les bandits, les monstres et pire que la route abrite (EDOC 08 l.227), qu’une embuscade sans participants nommés oppose au groupe. Lecture révisable."
   }
 ]

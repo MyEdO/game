@@ -106,7 +106,10 @@
       "rencontres-positives",
       "rencontres-fortuites",
       "rencontres-dangereuses"
-    ]
+    ],
+    "agresseurs": {
+      "id": "agresseurs-des-routes"
+    }
   },
   {
     "id": "lustrie",
@@ -211,6 +214,9 @@
     "tablesDEtape": [
       "rencontres-de-jungle",
       "rencontres-de-riviere-lustrie"
-    ]
+    ],
+    "agresseurs": {
+      "id": "agresseurs-des-routes"
+    }
   }
 ]
