@@ -129,7 +129,7 @@ import {
   type MapPlace,
   type Region,
 } from './worldMap';
-import { echoppesAchetables, echoppesDuLieu, refusDuService, type Echoppe } from './lieuFlow';
+import { echoppesAchetables, echoppesDuLieu, refusDeLOffreDuService, refusDuService, type Echoppe, type EchoppeAchetable } from './lieuFlow';
 import { coutDesMateriaux, facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments, type EtatDuMarche } from './opsDIntermede';
 import { ajouterLaPossession } from './possessionsFlow';
 import { resoudreLeDressage } from './dressageDInterlude';
@@ -874,12 +874,30 @@ export function refusDeLaBoutique(s: Jeu, echoppeId: string, compagnie: IdDeComp
  *  MyEdO/game#5214 ; MyEdO/game#5601 */
 export function lignesDuLieu(s: EtatDeLEchoppe, heroId: string): LigneDAchat[] {
   const compagnie = compagnieDeLaPlace(s, garanti(placeDuHeros(s, heroId), heroId, 'héros placé'));
+  return visitesDuLieu(s, compagnie).flatMap(({ visite }) => lignesEnStock(s, { ...visite, payeur: heroId }));
+}
+
+/** Les lignes d'achat de la visite `visite` que son étal porte encore. PUR. */
+const lignesEnStock = (s: EtatDeLEchoppe, visite: MerchantState): LigneDAchat[] => lignesDAchat(s, visite, s.catalogue).filter((l) => l.qty > 0);
+
+/** Chaque échoppe ouverte et achetable (`echoppesAchetables`) du lieu où se tient la compagnie `compagnie`, et sa visite sans
+ *  l'ouvrir (`visiteDUneEchoppeDuLieu`). PUR. */
+function visitesDuLieu(s: EtatDeLEchoppe, compagnie: IdDeCompagnie): (EchoppeAchetable & { visite: MerchantState })[] {
   const ici = lieuDuGroupe(s, compagnie);
-  return ici ? echoppesAchetables(s, compagnie).map((e) => e.echoppe).filter((svc) => refusDuService(s, svc, compagnie) === null).flatMap((svc) => {
-    const visite = visiteDUneEchoppeDuLieu(s, ici, svc, compagnie);
-    return visite ? lignesDAchat(s, { ...visite, payeur: heroId }, s.catalogue).filter((l) => l.qty > 0) : [];
+  return ici ? echoppesAchetables(s, compagnie).filter(({ echoppe }) => refusDuService(s, echoppe, compagnie) === null).flatMap((x) => {
+    const visite = visiteDUneEchoppeDuLieu(s, ici, x.echoppe, compagnie);
+    return visite ? [{ ...x, visite }] : [];
   }) : [];
 }
+
+/** Un étal du lieu : son échoppe, l'offre qui l'ouvre, et ses lignes en stock pour la cotisation de la compagnie. */
+export interface EtalDuLieu extends EchoppeAchetable { lignes: LigneDAchat[] }
+
+/** Les étals du lieu où la compagnie `compagnie` peut acheter (`visitesDuLieu`, `refusDeLOffreDuService`), lus sans les
+ *  ouvrir. PUR. MyEdO/game#5602 */
+export const etalsDuLieu = (s: EtatDeLEchoppe, compagnie: IdDeCompagnie): EtalDuLieu[] =>
+  visitesDuLieu(s, compagnie).filter(({ echoppe, offre }) => refusDeLOffreDuService(s, echoppe.id, offre.id, compagnie) === null)
+    .map(({ echoppe, offre, visite }) => ({ echoppe, offre, lignes: lignesEnStock(s, visite) }));
 
 /** La visite de l'échoppe `svc` du lieu `ici` par la compagnie `compagnie`, sans l'ouvrir : au stock en vigueur, persisté
  *  s'il n'est pas échu, sinon le tirage pur `computeFreshStockLines` ; aucune d'un archétype inconnu. PUR. MyEdO/game#5214 ;

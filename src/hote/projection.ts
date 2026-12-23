@@ -71,6 +71,7 @@ import {
   recitEnVue,
   reposEnVue,
   marchandEnVue,
+  departEnVue,
   interludeEnVue,
   marcheEnVue,
   siteEnVue,
@@ -130,6 +131,7 @@ import {
   type RecitEnVue,
   type ReposEnVue,
   type MarchandEnVue,
+  type DepartEnVue,
   type InterludeEnVue,
   type MarcheEnVue,
   type SiteEnVue,
@@ -566,6 +568,8 @@ export interface Projection {
   repos: ReposEnVue | null;
   /** L'échoppe qui tient la main (`marchandEnVue`), `null` sans elle. */
   marchand: MarchandEnVue | null;
+  /** Le départ que le groupe prépare (`departEnVue`), `null` sans lui. */
+  depart: DepartEnVue | null;
   /** Le marché de cargaison qui tient la main (`marcheEnVue`), `null` sans lui. */
   marche: MarcheEnVue | null;
   /** Le site où se tient le groupe (`siteEnVue`), `null` hors de tout site. */
@@ -1184,6 +1188,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
     recit: recitEnVue(etat, cat),
     repos: reposEnVue(etat),
     marchand: marchandEnVue(etat, cat),
+    depart: departEnVue({ ...etat, catalogue: cat }),
     marche: marcheEnVue(etat, cat),
     site: siteEnVue(etat),
     interlude: interludeEnVue(etat),

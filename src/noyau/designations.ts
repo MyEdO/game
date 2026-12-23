@@ -55,6 +55,7 @@ import { plaiesDeLOperation } from './acteDeSoin';
 import { seaActivitiesCatalog } from './seaActivities';
 import { catalogEntryOf } from '../engine/articles';
 import { objetsPrevus } from './objetPrevu';
+import { candidatsDuDepart, idsAAcheter, preparatifsAAcheter } from './preparerLeDepart';
 import { libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
 import { bulkCarriers } from './carriers';
 import { offresDeCargaison } from './cargaison';
@@ -164,6 +165,11 @@ export type IdDAffliction = string;
 export type IdDActeDeSoin = HealMode;
 /** Une Faveur due au groupe (`favors`), par son `id`. */
 export type IdDeFaveur = string;
+/** Un préparatif du départ que le groupe prépare (`Jeu.preparation`) dont une unité au moins s'achète à son lieu, par son id
+ *  (`idDuPreparatif`), ou tous (`TOUT`). MyEdO/game#5602 */
+export type IdDePreparatif = string;
+/** Quelqu'un prêt à partir au lieu du groupe pour le poste qu'il cherche (`candidatsAuPoste`). MyEdO/game#5602 */
+export type IdDeCandidat = string;
 /** Une Activité du catalogue (`activities.json`) : d'interlude, de préparation ou Scène de bataille. */
 export type IdDActivite = string;
 /** Une rangée de la table des sites (`sites.json`), par son id. Lustria 84 l.21-32 */
@@ -498,6 +504,14 @@ export const DESIGNATIONS = {
     },
   },
   IdDeFaveur: { mot: 'id de Faveur', lire: (s) => ids(s.favors), nom: (_s) => sansNom },
+  IdDePreparatif: {
+    mot: 'id de préparatif', lire: (s) => idsAAcheter({ ...s, catalogue: catalogueDu(s) }),
+    nom: (s) => indexe(preparatifsAAcheter({ ...s, catalogue: catalogueDu(s) }), (p) => p.id, (p) => p.objets[0] ?? null),
+  },
+  IdDeCandidat: {
+    mot: 'id de candidat', lire: (s) => ids(candidatsDuDepart({ ...s, catalogue: catalogueDu(s) })),
+    nom: (s) => indexe(candidatsDuDepart({ ...s, catalogue: catalogueDu(s) }), (c) => c.id, (c) => c.heros.label),
+  },
   IdDActivite: { mot: 'id d’Activité', ...designationDeCollection('activities') },
   IdDeRangeeDeSite: { mot: 'id de rangée de site', ...designationDeCollection('citesTemples') },
   IdDeFouille: {

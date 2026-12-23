@@ -769,6 +769,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
       || !routesFiniesSchema.safeParse(compagnie.routesFinies).success) return true;
     if ([compagnie.vaincue, compagnie.cachee].some((marque) => marque !== undefined && (marque !== true || !compagnie.position))) return true;
     if (!z.record(z.string(), z.boolean()).optional().safeParse(compagnie.flags).success) return true;
+    if (!z.int().nonnegative().optional().safeParse(compagnie.epargne).success) return true;
     const motif = compagnie.pilotage?.motif;
     if (motif !== undefined && (!z.strictObject({ but: z.enum(BUTS_DE_CAMPAGNE), cible: refDeLieuEtatSchema }).safeParse(motif).success || !resolu(motif.cible))) return true;
     const expedition = compagnie.pilotage?.expedition;

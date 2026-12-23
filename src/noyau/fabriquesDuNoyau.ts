@@ -75,6 +75,7 @@ import { creerActionsDAvanceeDHorloge, creerActionsDHorloge } from './horloge';
 import { creerActionsDuTourDeCampagne } from './tourDeCampagne';
 import { creerActionsDesSites } from './sites';
 import { creerFabriqueDIds } from './idsDuMonde';
+import { choixDesPreparatifs, creerActionsDesPreparatifs, sortiesDesPreparatifs, validationsDesPreparatifs } from './preparerLeDepart';
 import { creerActionsDuVoyage, sortiesDuVoyage, validationsDuVoyage } from './travelFlow';
 import { choixDuLieu, creerActionsDuLieu, sortiesDuLieu } from './lieuFlow';
 import { creerActionsDesPostesDeVoyage } from './travelPostes';
@@ -241,7 +242,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'peur' | 'phare' | 'phase' | 'physique' | 'piece' | 'pied' | 'piege' | 'pietinement' | 'pillee' | 'pirates' | 'pire' | 'pires' | 'pitance'
   | 'pister' | 'pivot' | 'placarde' | 'place' | 'plaie' | 'plancher' | 'planque' | 'plateau' | 'plein' | 'plus' | 'pnj' | 'polymorphie' | 'port'
   | 'porte' | 'portee' | 'porteur' | 'porteurs' | 'pose' | 'possession' | 'possible' | 'poste' | 'posture' | 'pot' | 'pour' | 'pourcentage' | 'poursuite' | 'pouvoir'
-  | 'poursuivre' | 'poursuivants' | 'poussee' | 'pratiquer' | 'precedente' | 'precieux' | 'preparation' | 'presence' | 'present' | 'prevention' | 'priere' | 'prise' | 'privation' | 'prix'
+  | 'poursuivre' | 'poursuivants' | 'poussee' | 'pratiquer' | 'precedente' | 'precieux' | 'preparatifs' | 'preparation' | 'presence' | 'present' | 'prevention' | 'priere' | 'prise' | 'privation' | 'prix'
   | 'prochain' | 'prochaine' | 'production' | 'profil' | 'progres' | 'progression' | 'prolonge' | 'promouvoir' | 'protecteur' | 'protection' | 'provisions' | 'provisoire'
   | 'psychologie' | 'psychologique' | 'puissance' | 'px' | 'qualite' | 'quantite' | 'quotidien' | 'r' | 'rabais' | 'rabaissee' | 'raccourci' | 'ragot'
   | 'qui' | 'rallier' | 'ramassage' | 'rang' | 'rangees' | 'rapide' | 'rassemblement' | 'rate' | 'rates' | 'rattrapee' | 'ration' | 'rations' | 'ravitaillement' | 'reaction' | 'reapparition'
@@ -401,6 +402,7 @@ function choixDesFenetres(get: Get, set: SetDesClesReservees): CorpsDesChoix {
     ...choixDeLaBataille(get, set),
     ...choixDesMarches(get, set),
     ...choixDuLieu(get, set),
+    ...choixDesPreparatifs(get, set),
   } satisfies CorpsDesChoix;
 }
 
@@ -421,6 +423,7 @@ function sortiesDeFenetre(get: Get, set: SetDesClesReservees): SortiesDeFenetre 
     ...sortiesDuRepos(get, set),
     ...sortiesDeLEquipage(get, set),
     ...sortiesDuVoyage(get, set),
+    ...sortiesDesPreparatifs(get, set),
     ...sortiesDuLieu(get, set),
     ...sortiesDuPort(get, set),
     ...sortiesDuMarcheTerrestre(get, set),
@@ -437,6 +440,7 @@ function validationsDeFenetre(get: Get, set: SetDesClesReservees): ValidationsDe
     ...validationsDuMarchand(get, set),
     ...validationsDuRepos(get, set),
     ...validationsDuVoyage(get, set),
+    ...validationsDesPreparatifs(get, set),
     ...validationsDeLaSemaineEnMer(get, set),
     ...validationsDuGroupe(get, set),
     ...validationsDeLaCreation(get, set),
@@ -496,6 +500,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDuTourDeCampagne(get, set),
     ...creerActionsDesSites(get, set),
     ...creerActionsDuVoyage(get, set),
+    ...creerActionsDesPreparatifs(get, set),
     ...creerActionsDuLieu(get, set),
     ...creerActionsDesPostesDeVoyage(get, set),
     ...creerActionsDuBillet(get, set),

@@ -53,7 +53,7 @@ type JouerPourLIA = (acteurId: string, geste: (actions: ActionsDuNoyau) => void)
 
 /** La carrière que joue la recrue `r` sous l'édition de `cat` (`carriereSousLEdition`), que l'ouverture a admise
  *  (`refusDuProfil`). #1816 */
-const carriereDeLaRecrue = (r: RecrueDeCarriere<Livre>, cat: Catalogue): string => carriereSousLEdition(r.carriere, cat) ?? r.carriere;
+const carriereDeLaRecrue = (r: Pick<RecrueDeCarriere<Livre>, 'carriere'>, cat: Catalogue): string => carriereSousLEdition(r.carriere, cat) ?? r.carriere;
 
 /** Ce qui apparie un membre à la recrue `r` : la carrière d'une recrue de la création (`carriereDeLaRecrue`), la créature
  *  d'une recrue de la donnée (`Combatant.creatureId`). MyEdO/game#5958 */
@@ -74,11 +74,14 @@ function recruesManquantes(p: ProfilDeCompagnie<Livre>, vivants: readonly Combat
   });
 }
 
+/** Une recrue de la création, sans dire ce qui la porte : un budget, ou le niveau de carrière où elle entre. */
+type RecrueAuNiveau = Omit<RecrueDeCarriere<Livre>, 'budget'>;
+
 /** Le Talent de carrière du brouillon `d` que vise la recrue `r` : le premier Talent du niveau 1 de son plan (`planDe`)
  *  parmi les options du Talent de carrière (`careerTalentOptions`) dont ses Talents d'espèce n'atteignent pas le Maxi
  *  (`talentMaxReached`) ; un joker que le plan nomme sans spécialisation est rendu sans elle, la levée la tire
  *  (`withDefaultCareerTalent`). LDB 05 l.535 ; LDB 10 l.18 ; CRB 016 l.5 */
-function talentDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue): RefDesignee | undefined {
+function talentDuPlan(d: CreatorDraft, r: RecrueAuNiveau, cat: Catalogue): RefDesignee | undefined {
   const especeSeule = probeHero(d, false, false, cat);
   const libre = (o: RefDesignee) => !talentMaxReached(especeSeule, o.id, o.spec, cat);
   const vises = planDe({ career: carriereDeLaRecrue(r, cat), planDeCarriere: r.plan }, cat)?.talents['1'] ?? [];
@@ -94,7 +97,7 @@ function talentDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogu
 
 /** Le brouillon `d` dont les sorts retenus sont ceux du niveau 1 du plan de la recrue `r` (`planDe`) ouverts à sa Magie
  *  mineure (`magieMineureOuverte`), chacun par `withPettySpellToggled`, dans l'ordre du plan. LDB 10 l.714 */
-function sortsDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue): CreatorDraft {
+function sortsDuPlan(d: CreatorDraft, r: RecrueAuNiveau, cat: Catalogue): CreatorDraft {
   const ouverts = magieMineureOuverte(probeHero(d, true, false, cat), cat);
   const vises = planDe({ career: carriereDeLaRecrue(r, cat), planDeCarriere: r.plan }, cat)?.sorts?.['1'] ?? [];
   return vises.filter(({ id }) => ouverts.includes(id)).reduce<CreatorDraft>((b, { id }) => withPettySpellToggled(b, id, cat), { ...d, pettySpells: [] });
@@ -106,10 +109,10 @@ function sortsDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue
  *  (`MachinerieDuNoyau.leverLeBrouillon`) jusqu'à l'étape des Compétences, son espèce sinon tirée par la porte parmi
  *  celles qui offrent sa carrière, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses sorts de
  *  Magie mineure ceux qu'il vise sous son quota (`sortsDuPlan`), levé jusqu'à sa présentation, sous le plan et le budget
- *  de la recrue, les dés de sa bourse tirés au Statut du niveau que ce budget atteint (`tirerLaBourse`) ; aucun si aucune
+ *  de la recrue, ou au niveau où elle entre, les dés de sa bourse tirés au Statut de ce niveau (`tirerLaBourse`) ; aucun si aucune
  *  espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des règles maison changées depuis (`Partie.recomposer`). CRB 006 l.5-17 ;
  *  MyEdO/game#5958 ; #6118 */
-function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre>, graine: number): HerosEngage | undefined {
+export function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre> | (RecrueAuNiveau & { niveau: number }), graine: number): HerosEngage | undefined {
   if ('fiche' in r) return { fiche: r.fiche };
   const cat = lire().catalogue;
   const vierge: CreatorDraft = { ...newDraft(graine, cat), pnj: r.important ? { important: true } : {} };
@@ -119,7 +122,7 @@ function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre>, graine: numbe
   const vise = withCareerTalent(doue, talentDuPlan(doue, r, cat) ?? doue.careerTalent);
   const brouillon = lire().leverLeBrouillon(sortsDuPlan(vise, r, cat), 'presentation');
   if ('refus' in brouillon) return undefined;
-  const engagement = { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}) };
+  const engagement = { brouillon, ...('niveau' in r ? { niveau: r.niveau } : { budget: r.budget }), ...(r.plan !== undefined ? { plan: r.plan } : {}) };
   const niveau = niveauDeLEngagement(engagement, cat);
   return ilManqueUnDe(brouillon, niveau, cat) ? { ...engagement, brouillon: lire().leverLeTirage(brouillon, tirerLaBourse(niveau)) } : engagement;
 }

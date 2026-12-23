@@ -179,6 +179,8 @@ const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJ
   // Le repos règle la nuit de ses dormeurs sur leurs cartes (`reposEnVue`) : il ne nomme aucun réglage, la fenêtre ne redit
   // pas ses choix.
   { lire: reposEnVue, regle: sesChoix },
+  // Le départ en préparation porte ses achats et l'argent qu'il garde sur leurs lignes (`departEnVue`).
+  { lire: (s) => s.preparation, regle: sesChoix },
 ];
 
 /** Les réglages de la fenêtre `fenetre` : ceux que nomment les fenêtres lues ouvertes, l'étape de séquence courante et

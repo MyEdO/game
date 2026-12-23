@@ -44,7 +44,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { activitesNettes, evenementDuJet } from './verdictsDInterlude';
 import { prendreLeFret, refusDuFret, type EtatDuFret, type FretDuPrix } from './etatsDesLieux';
 import { contenanceAFlot } from './carriers';
-import type { MondeEnLecture } from '../engine/factions';
+import type { MondeEnLecture, TrajetEnLecture } from '../engine/factions';
 import {
   lignee,
   regionDe,
@@ -241,6 +241,12 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>
   & Partial<Pick<Jeu, 'battle' | 'scene' | 'interlude' | 'worldMap' | 'tenants' | 'attitudes' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan' | 'tourDeCampagne'>> & Partial<CatalogueDeLaPartie>;
 
+/** Le trajet par la route `route` de la carte `carte`, tel que le lisent les Conditions et les Tests (`TrajetEnLecture`). PUR. */
+export function trajetEnLecture(carte: Parameters<typeof regionDe>[0], route: string): TrajetEnLecture {
+  const regions = lignee(carte, regionDe(carte, { route }));
+  return { route, regions: regions.map((r) => r.id), savoirs: [...new Set(regions.flatMap((r) => (r.savoir === undefined ? [] : [r.savoir])))] };
+}
+
 /** `condCtx` d'un état lu, du point de vue de la compagnie `compagnie` qui agit, par défaut celle du groupe : ses
  *  drapeaux (`Compagnie.flags`, ceux de la partie pour la compagnie du groupe), ses porteurs
  *  (`cotisationDeLaCompagnie`), son effectif et sa position, dont le lieu est le lieu évalué des Conditions de lieu
@@ -268,7 +274,6 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const route = plan?.routeId ?? trajetDuTour?.route;
   const etape = plan ? plan.stage : trajetDuTour?.stage;
   const cat = catalogueDu(s);
-  const regionsDuTrajet = route === undefined ? undefined : lignee(s.worldMap, regionDe(s.worldMap, { route }));
   const membresDeLaFaction = (faction: Id<'faction'>) => s.compagnies.flatMap((c) => (c.faction === faction ? effectifDeLaCompagnie(s, c.id) : []));
   const lieuDeSaScene = lieuDeLaScene(s.worldMap, s.scene?.id)?.id;
   const scene = compagnie === s.compagnieDuGroupe && (lieuDeSaScene === undefined || lieuDeSaScene === position?.lieu) ? s.scene : undefined;
@@ -290,9 +295,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     detenteursDuGrief: (faction) => detenteursDuGrief({ ...s, battle: s.battle ?? null, possessions: s.possessions ?? [] }, faction),
     membresVivants: (faction) => membresDeLaFaction(faction).filter((h) => !h.dead).length,
     valeurDeLaFaction: (faction) => valeurDeLaBande(membresDeLaFaction(faction), cat),
-    ...(route === undefined || regionsDuTrajet === undefined ? {} : {
-      trajet: { route, regions: regionsDuTrajet.map((r) => r.id), savoirs: [...new Set(regionsDuTrajet.flatMap((r) => (r.savoir === undefined ? [] : [r.savoir])))] },
-    }),
+    ...(route === undefined ? {} : { trajet: trajetEnLecture(s.worldMap, route) }),
   };
   return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde, ...(etape ? { enRoute: {
     etape: { saison: etape.season, issues: aggregateActivityOutcomes(etape.results).gates },

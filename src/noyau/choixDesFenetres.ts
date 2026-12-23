@@ -53,6 +53,8 @@ import type {
   IdDeDisciplineDeDressage,
   IdDeCompagnie,
   IdDePossessionDuCatalogue,
+  IdDeCandidat,
+  IdDePreparatif,
 } from './designations';
 import type { RefusDeLaDette } from './entreprises';
 import type { RestFood } from './restFlow';
@@ -242,6 +244,20 @@ export interface ChoixDesFenetres {
     /** ADE II 08 l.309 : la ligne de la table choisie ; `null` : le dé la tire. */
     alea: IdDAleaDeBataille | null;
   };
+  preparatifs: {
+    /** Ce qui manque d'un préparatif, ou de tous, acheté aux étals du lieu. MyEdO/game#5602 */
+    acheter: IdDePreparatif;
+    /** L'argent gardé au cas où, en sous de cuivre. MyEdO/game#5602 */
+    epargne: number;
+    /** Le poste de la route que nul ne tient, à pourvoir, ou `null` : le matériel. MyEdO/game#5602 */
+    poste: IdDActivite | null;
+    /** Qui l'on engage à ce poste, à gages. LDB 75 l.5 ; MyEdO/game#5602 */
+    engager: IdDeCandidat;
+    /** Les gages que l'affiche offre, en sous de cuivre par semaine. MyEdO/game#5602 */
+    paie: number;
+    /** L'affiche posée, ou retirée. EDO 01 l.204-218 ; MyEdO/game#5602 */
+    epingler: boolean;
+  };
   port: ChoixDuMarche;
   marcheDeTerre: ChoixDuMarche;
   ecranDuLieu: {
@@ -365,6 +381,7 @@ export const CHOIX_DES_FENETRES = {
   // La bourse, la cale et les porteurs du groupe sont au siège du monde.
   port: marche,
   marcheDeTerre: marche,
+  preparatifs: { acheter: figeParLeMonde, epargne: reprenableParLeMonde, poste: reprenableParLeMonde, engager: figeParLeMonde, paie: reprenableParLeMonde, epingler: reprenableParLeMonde },
   ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, quitter: reprenableParLeMonde },
   creation: { jouer: reprenable, renommer: reprenable },
   finDeSeance: { ambitionCourte: reprenableParLeMonde, ambitionLongue: reprenableParLeMonde, ambitionPersonnelleCourte: duHerosParLeMonde, ambitionPersonnelleProgres: duHerosParLeMonde, ambitionPersonnelleLongue: duHerosParLeMonde, motivation: duHerosParLeMonde },

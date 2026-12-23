@@ -75,7 +75,12 @@ import {
   pursuitOf, enCourse, roleDansLaPoursuite,
   taverneEnVue,
   fromBrass,
+  toBrass,
   totalDesBourses,
+  type DepartEnVue,
+  type ExpeditionEnVue,
+  type PreparatifEnVue,
+  type RecrutementEnVue,
   libelleDuStatut,
   faitsDeLEtape,
   tonDuFait,
@@ -144,7 +149,7 @@ import {
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { avecSigne } from '../lib/avecSigne';
-import { deElide, estUneCle, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { compteEnLettres, deElide, estUneCle, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { garanti } from '../lib/garanti';
 import {
   combattantDeLEcran,
@@ -711,6 +716,7 @@ function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     ...ecranDuLieu(etat, p),
     ...echoppe(etat, p),
     ...marche(p, cat),
+    ...depart(p, cat),
     ...(cle === 'port' ? escale(etat) : []),
     ...voyage(p),
     ...incidentDeNavigation(etat, cle),
@@ -813,6 +819,12 @@ export const planDeLaCarte = (id: string, plan: PlanDeLaCarte | PlanMisEnPage): 
  *  élément part du lieu (`ecranDuLieu`) et de la carte (`trajetsDeLaCarte`). */
 const trajetEnEntite = (tr: TrajetEnVue, cat: Catalogue): Entite => ({ type: 'entite', id: `trajet/${tr.route}`, ton: 'neutre', nom: tr.vers, elements: [departDuTrajet(tr, cat)] });
 
+/** Une expédition vers un lieu lointain en entité `trajet/<lieu>` : sa distance et le bouton de ses préparatifs. */
+const expeditionEnEntite = ({ lieu, vers, distance, jours, geste, refus }: ExpeditionEnVue, cat: Catalogue): Entite => ({ type: 'entite', id: `trajet/${lieu}`, ton: 'neutre', nom: vers, elements: [{
+  type: 'choix', id: lieu, ton: 'neutre', focus: false, refus: null, libelle: libelleDeDistance(distance),
+  valeurs: [boutonDeGeste('preparatifs', t('ecran.carte.expedition', { jours }), geste, humanizeRefus(refus, cat))],
+}] });
+
 /** La carte du monde ouverte (`Projection.carte`) : son plan (`planDeLaCarte`), hors de lui chaque trajet qui part
  *  d'ici (`trajetEnEntite`) ; puis la reprise d'un voyage interrompu. */
 function trajetsDeLaCarte(p: Projection, cat: Catalogue): Element[] {
@@ -870,7 +882,7 @@ function gesteDuServiceEnElement(g: GesteDuService, cat: Catalogue): Element {
  *  (`fond`), son icône (`icone`), le boniment de son hôte (`accueil`) et ce qu'on y fait (`gesteDuServiceEnElement`), chacun des points d'intérêt de son plan et son
  *  entrée ; son site (`site`), ses fouilles puis l'entrée ou la sortie ; sous leur titre (`lieu/compagnies`), chaque
  *  compagnie que le groupe rejoint ou quitte (`compagnie/<id>`), ce qu'elle fait (`but`) et le geste ; puis, sous leur titre (`lieu/trajets`), chaque trajet qui en part, sa destination et son départ
- *  (`departDuTrajet`), et sous le leur (`lieu/marche`) les rôles de marche de chaque membre du groupe (`marche/<héros>`),
+ *  (`departDuTrajet`), chaque lieu lointain et ses préparatifs (`expeditionEnEntite`), et sous le leur (`lieu/marche`) les rôles de marche de chaque membre du groupe (`marche/<héros>`),
  *  le sien pressé, ceux où il pratique une Compétence à part (`pratique`). */
 function ecranDuLieu(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection): Element[] {
   const cat = catalogueDu(etat);
@@ -899,6 +911,7 @@ function ecranDuLieu(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projecti
     ...l.compagnies.map((c) => entite(`compagnie/${c.id}`, c.nom, [...(c.but === null ? [] : [ligne('but', c.but)]), boutonDuNoyau(c.geste.id, c.geste, cat)])),
     ...(l.trajets.length ? [ligne('lieu/trajets', t('ecran.lieu.trajets'))] : []),
     ...l.trajets.map((tr) => trajetEnEntite(tr, cat)),
+    ...l.expeditions.map((x) => expeditionEnEntite(x, cat)),
     ...(l.marcheurs.length ? [ligne('lieu/marche', t('ecran.lieu.marche'))] : []),
     ...l.marcheurs.map((m): Entite => {
       const choix = (id: string, libelle: string, roles: typeof m.roles): Element[] => (roles.length ? [{
@@ -1489,6 +1502,88 @@ function voyage(p: Projection): Element[] {
       valeurs: v.cadences.map((c) => boutonDeGeste(c.cadence, t(`ecran.cadence.${c.cadence}`), c.geste, null, c.cadence === v.cadence)),
     } satisfies Choix] : []),
     friseDuVoyage(v),
+  ];
+}
+
+/** Le nom du préparatif `p` : celui de ses vivres, sinon ses trois premiers objets, l'un ou l'autre. */
+function nomDuPreparatif({ sorte, objets }: PreparatifEnVue): string {
+  if (sorte === 'vivres') return t('ecran.preparatifs.vivres');
+  const noms = objets.slice(0, OBJETS_NOMMES).map((o, i) => (i ? o.charAt(0).toLowerCase() + o.slice(1) : o));
+  const dernier = noms.pop() ?? '';
+  return noms.length ? t('ecran.preparatifs.ou', { liste: noms.join(', '), dernier }) : dernier;
+}
+const OBJETS_NOMMES = 3;
+
+/** Ce que sert le préparatif `p` du départ `d` : les bouches et les jours de ses vivres, l'Activité qu'il ouvre, ce qu'il
+ *  apporte au Test du départ, sinon l'usage de sa sorte. */
+function usageDuPreparatif({ sorte, activite, aide, requis }: PreparatifEnVue, { bouches, jours }: DepartEnVue): string {
+  if (sorte === 'vivres') return t(bouches > 1 ? 'ecran.preparatifs.rations' : 'ecran.preparatifs.rationsPourUn', { rations: requis, bouches: compteEnLettres(bouches, 'f'), jours: compteEnLettres(jours) });
+  if (activite) return t('ecran.preparatifs.activite', { activite: deElide(activite.nom.charAt(0).toLowerCase() + activite.nom.slice(1)) });
+  if (sorte === 'carte' || sorte === 'orientation' || sorte === 'activite') {
+    if (aide && 'mod' in aide) return t('ecran.preparatifs.mod', { mod: avecSigne(aide.mod) });
+    if (aide && 'dr' in aide) return t('ecran.preparatifs.dr', { dr: avecSigne(aide.dr) });
+    return t('ecran.preparatifs.orientation');
+  }
+  return t(`ecran.preparatifs.${sorte}`);
+}
+
+/** Le recrutement au poste `r.poste` d'un départ vers `vers` : ceux qui s'engagent ici, en entités (`candidat/<id>`), leur
+ *  métier et leur Compétence, leurs gages et leur engagement, fermé de sa raison ; l'affiche (`affiche`), son titre, son
+ *  annonce, ses gages et sa pose ; puis le retour au matériel. EDO 01 l.204-218 ; MyEdO/game#5602 */
+function recrutement(r: RecrutementEnVue, vers: string, cat: Catalogue): Element[] {
+  const { affiche } = r;
+  return [
+    ligne('recrutement/poste', t('ecran.preparatifs.pourLePoste', { poste: r.poste.charAt(0).toLowerCase() + r.poste.slice(1) })),
+    ...r.candidats.map((c) => entite(`candidat/${c.id}`, c.nom, [
+      ligne('metier', t('ecran.preparatifs.competence', { metier: c.metier, competence: c.competence, valeur: c.valeur })),
+      puce('gages', t('verbe.preparatifs.paie'), t('ecran.preparatifs.gagesDeLaSemaine', { montant: formatMoney(c.gages) })),
+      boutonDeGeste('engager', t('ecran.preparatifs.engager'), c.geste, humanizeRefus(c.refus, cat)),
+    ])),
+    ...(r.candidats.length ? [] : [ligne('recrutement/personne', t('ecran.preparatifs.nulAuLieu'))]),
+    ...(affiche ? [entite('affiche', t('ecran.preparatifs.onRecherche', { metier: affiche.metier }), [
+      ligne('annonce', t('ecran.preparatifs.annonce', { vers, montant: formatMoney(affiche.parJour), contact: affiche.contact, lieu: affiche.lieu })),
+      ...(affiche.autresGages ? [boutonDeGeste('gages', t('ecran.preparatifs.gages', { montant: formatMoney(affiche.parJour) }), affiche.autresGages, null)] : []),
+      boutonDeGeste('afficher', t(affiche.posee ? 'ecran.preparatifs.retirer' : 'ecran.preparatifs.afficher'), affiche.geste, null),
+    ])] : []),
+    boutonDeGeste('retour', t('ecran.preparatifs.retour'), r.retour, null),
+  ];
+}
+
+/** Le départ que le groupe prépare (`Projection.depart`) : la date (`depart/date`), où il mène, son profil, sa saison et ses jours ; chaque
+ *  préparatif en entité (`necessaire/<id>`, `utile/<id>`), au ton de ce qu'il en porte, son usage, son compte et son achat,
+ *  fermé de sa raison ; chaque poste de la route, qui le tient et le recrutement de qui le tiendrait (`poste/<id>`, `recrutement`) ; les vivres trop courts ; l'argent gardé
+ *  pour la route et au cas où, que deux boutons règlent ; puis l'achat du tout. MyEdO/game#5602 */
+function depart(p: Projection, cat: Catalogue): Element[] {
+  const d = p.depart;
+  if (!d) return [];
+  const { argent, epargner } = d;
+  const montant = (id: 'passages' | 'auberges' | 'epargne') => (id === 'epargne' || toBrass(argent[id]) > 0 ? [puce(id, t(`ecran.preparatifs.${id}`), formatMoney(argent[id]))] : []);
+  return [
+    ligne('depart/date', jourImperial(p.temps.date)),
+    ligne('depart/vers', t('ecran.preparatifs.vers', { lieu: d.vers })),
+    ligne('depart/sous', [d.profil, d.saison.charAt(0).toLowerCase() + d.saison.slice(1), t(d.allerRetour ? 'ecran.preparatifs.allerRetour' : 'ecran.preparatifs.aller', { jours: d.jours })].join(t('ecran.separateur'))),
+    ...d.preparatifs.map((x): Entite => ({
+      ...entite(`${x.necessaire ? 'necessaire' : 'utile'}/${x.id}`, nomDuPreparatif(x), [
+        ligne('usage', usageDuPreparatif(x, d)),
+        puce('compte', t('ecran.preparatifs.porte'), t('ecran.preparatifs.compte', { present: x.present, requis: x.requis })),
+        ...(x.achat ? [boutonDeGeste('acheter', t(x.achat.unites > 1 ? 'ecran.preparatifs.acheterPlusieurs' : 'ecran.preparatifs.acheter', { n: x.achat.unites, prix: formatMoney(x.achat.prix) }), x.achat.geste, null)]
+          : [ligne('etat', humanizeRefus(x.refus, cat) ?? t('ecran.preparatifs.pret'), x.refus ? 'neutre' : 'reussite')]),
+      ], x.present >= x.requis ? 'reussite' : x.necessaire ? 'alerte' : 'neutre'),
+      icone: x.icone,
+    })),
+    ...d.postes.map((x) => entite(`poste/${x.activite?.id ?? 'route'}`, x.activite?.nom ?? t('ecran.preparatifs.trouverLaRoute'), [
+      x.qui.length ? ligne('qui', x.fauteDeVivres ? t('ecran.preparatifs.fauteDeVivres', { qui: x.qui.join(', ') }) : x.qui.join(', ')) : ligne('qui', t('ecran.preparatifs.personne'), 'alerte'),
+      ...(x.recruter ? [boutonDeGeste('recruter', t('ecran.preparatifs.recruter'), x.recruter, null)] : []),
+    ], x.qui.length ? 'neutre' : 'alerte')),
+    ...(d.recrutement ? recrutement(d.recrutement, d.vers, cat) : []),
+    ...(d.vivres ? [ligne('depart/vivres', t(d.vivres.jours > 1 ? 'ecran.preparatifs.vivresPour' : d.vivres.jours === 1 ? 'ecran.preparatifs.vivresPourUn' : 'ecran.preparatifs.sansVivres', d.vivres), 'alerte')] : []),
+    entite('argent', t('ecran.preparatifs.argent'), [
+      puce('bourse', t('ecran.bourse'), formatMoney(argent.bourse)),
+      ...montant('passages'), ...montant('auberges'), ...montant('epargne'),
+      ...(epargner.moins ? [boutonDeGeste('moins', t('ecran.preparatifs.garderMoins'), epargner.moins, null)] : []),
+      ...(epargner.plus ? [boutonDeGeste('plus', t('ecran.preparatifs.garderPlus'), epargner.plus, null)] : []),
+    ]),
+    ...(d.tout ? [boutonDeGeste('tout', t('ecran.preparatifs.toutAcheter', { prix: formatMoney(d.tout.prix) }), d.tout.geste, null)] : []),
   ];
 }
 

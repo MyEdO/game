@@ -46,7 +46,7 @@ import { describeQuality } from '../engine/qualities/describe';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { possessionLabel } from '../engine/possession';
 import { ciblesDeDressage } from './dressageDInterlude';
-import { fromBrass, toBrass, type Money } from '../engine/money';
+import { formatMoney, fromBrass, toBrass, type Money } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
@@ -108,6 +108,7 @@ import { FORMULES_DES_MARCHES, devisDeLAchat, type FenetreDuMarche } from './car
 import { bulkCarriers } from './carriers';
 import { carrierFreeEnc, findCargoById } from '../engine/cargo';
 import { gestesAupresDesCompagnies, type GesteAupresDUneCompagnie } from './compagnieRejointe';
+import { afficheDuDepart, bornesDeLEpargne, candidatsDuDepart, epargneDuGroupe, postesARecruter, preparatifsAAcheter, TOUT } from './preparerLeDepart';
 import { entreesDuLieu, refusDEntrerAuPoint, refusDeJouerLaCompagnie } from './lieuFlow';
 import { valeurDeLaReserve } from '../engine/talentEffects';
 import { gestesOfferts } from './creation/vueDeLaCreation';
@@ -732,6 +733,25 @@ export const OUVERTS_DU_CHOIX = {
   // MDG 15 l.319-399, MSRC 13 l.129-160
   port: choixDuMarche('port'),
   marcheDeTerre: choixDuMarche('marcheDeTerre'),
+  preparatifs: {
+    acheter: reglage('preparatifs', 'acheter', (s, _pid, cat) => {
+      const achetables = preparatifsAAcheter({ ...s, catalogue: cat });
+      return achetables.length ? [...achetables.map((p) => ouverte(p.id, p.objets[0])), ouverte(TOUT, garanti(libelleDuLitteral(TOUT), TOUT, 'libellé du tout'))] : [];
+    }),
+    poste: reglage('preparatifs', 'poste', (s, _pid, cat) => [
+      ouverte(null, garanti(libelleDuLitteral(null), 'aucun', 'libellé d’aucun')), ...postesARecruter({ ...s, catalogue: cat }).map((p) => ouverte(p.id, p.nom)),
+    ], (s) => s.preparation?.poste ?? null),
+    engager: reglage('preparatifs', 'engager', (s, _pid, cat) => candidatsDuDepart({ ...s, catalogue: cat }).map((c) => ouverte(c.id, c.heros.label, c.refus))),
+    paie: reglage('preparatifs', 'paie', (s, _pid, cat) => {
+      const affiche = afficheDuDepart({ ...s, catalogue: cat });
+      return affiche && !affiche.posee ? affiche.offres.map((g) => ouverte(g, formatMoney(fromBrass(g)))) : [];
+    }, (s, _pid, cat) => afficheDuDepart({ ...s, catalogue: cat })?.gages ?? null),
+    epingler: reglage('preparatifs', 'epingler', ouiNon((s) => s.preparation?.poste !== undefined), (s, _pid, cat) => afficheDuDepart({ ...s, catalogue: cat })?.posee ?? null),
+    epargne: (s): Reglage => ({
+      geste: { verbe: VERBE_DE_CHOIX, fenetre: 'preparatifs', axe: 'epargne' },
+      libelle: libelleDuChoix('preparatifs', 'epargne'), courant: epargneDuGroupe(s), valeurs: null, bornes: bornesDeLEpargne(s), note: null,
+    }),
+  },
   ecranDuLieu: {
     entrer: reglage('ecranDuLieu', 'entrer', (s) => entreesDuLieu(s).map((p) => ouverte(p.id, p.label, refusDEntrerAuPoint(s, p)))),
     jouer: reglage('ecranDuLieu', 'jouer', (s) => s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && !c.cachee).map((c) => ouverte(c.id, c.label, refusDeJouerLaCompagnie(s, c.id)))),

@@ -44,6 +44,7 @@ import { engagerLesRecueillis, porteursABord, tickCampaignVesselWeek } from './s
 import { jugerLesTrainsDeVie } from './trainDeVie';
 import { soignerLesCompagnies } from './medicFlow';
 import { reglerLesGages } from './gages';
+import { suivreLesAffiches } from './recrutement';
 import { noterLesExploitations } from './exploitations';
 import { payerLeTravail } from './travailDesCompagnies';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -1021,6 +1022,7 @@ export function runDailyUpkeep(
     if (reposDesGardes.length) get().ecrireAuJournal(reposDesGardes);
     lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, battleRng())));
     lines.push(...lignesDEntretien(reglerLesGages(get, set, today)));
+    suivreLesAffiches(get, set, today);
     noterLesExploitations(get, set, last, today);
     payerLeTravail(get, set);
     lines.push(...jugerLesTrainsDeVie(get, set, last, today, opts.fedDaily === 'offert', depensesDatees));

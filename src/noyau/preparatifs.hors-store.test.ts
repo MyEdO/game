@@ -108,13 +108,12 @@ describe('Les préparatifs d’un trajet (MyEdO/game#5602)', () => {
   });
 
   it('l’objet qui sert la Compétence du Test au départ, et ce qu’exige une Activité de la route', () => {
-    const [orientation] = de(preparatifs(1), 'orientation');
-    expect(orientation.voies).toContainEqual([{ id: COMPAS }]);
-    expect(orientation.present).toBe(0);
+    const compas = () => de(preparatifs(1), 'orientation').find((p) => p.voies.some(([o]) => o.id === COMPAS));
+    expect(compas()).toMatchObject({ voies: [[{ id: COMPAS }]], present: 0, aide: { dr: 1 } });
     const [activite] = de(preparatifs(1), 'activite');
     expect([activite.activite, activite.voies, activite.present]).toEqual([CROQUER, [[{ id: PLUME }, { id: ENCRE }]], 0]);
     equiper(heros('a', portant(COMPAS), portant(PLUME), portant(ENCRE)), heros('b'));
-    expect([de(preparatifs(1), 'orientation')[0].present, de(preparatifs(1), 'activite')[0].present]).toEqual([1, 1]);
+    expect([compas()?.present, de(preparatifs(1), 'activite')[0].present]).toEqual([1, 1]);
   });
 
   it('sans le voyage par Étapes, ou sur une route sans Étape, seuls les vivres se demandent', () => {

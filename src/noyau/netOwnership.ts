@@ -672,6 +672,7 @@ const ROUTE_DU_CHOIX: Route = {
 /** Les sujets de chaque verbe de la classe `monde`. MyEdO/game#5214 */
 const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   ouvrirLaCarte: null,
+  ouvrirLesPreparatifs: null,
   changerDeCadre: null,
   ouvrirLeLieu: null,
   prendreLOffre: (_s, args) => [idArg(args[2])],

@@ -34,13 +34,14 @@ import type { Combatant, EffectSource } from '../engine/types';
 import type { SaveGame } from './persistance/save';
 import type { GameOp } from '../engine/ops';
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
+import type { PosteDuProfil, ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { WorldMap } from './worldMap';
 import { attitudeEnvers, cranEntre, lieuDeLaFaction, memeTenant, noeudDe, noeudsDuLieu, tenantDe } from '../engine/factions';
 import { attitudeSchema, type Attitude } from '../data/schemas/grammaire/faction';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
-import { activityById } from '../engine/activities';
+import { activitesDEtape, activityById, travelActivitySpec } from '../engine/activities';
+import { maxBy } from '../engine/pick';
 import {
   ciblesDuGrief,
   griefsDuMonde,
@@ -66,7 +67,6 @@ import {
   estUnLieuDeSaFaction,
   herosDeLaReserve,
   logesQuiRestent,
-  avecLaPosition,
   membresDebout,
   videeParLaMort,
   type EtatDesCompagnies,
@@ -88,8 +88,9 @@ import {
   lieuDuGroupe,
   enVille,
   type OuSurLaCarte,
+  profilDeVoyageDeLaRoute,
 } from './worldMap';
-import { installerLeReserviste, logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
+import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { nourrieAuLieu, quitterLeTravail, retenueAuTravail, sansLeSou, seMettreAuTravail } from './travailDesCompagnies';
 import { estUneAgglomeration } from '../engine/croissances';
 import { conditionCtxDe, cotisationDeLaCompagnie, faitsDuMouvement, payFromGroup, refusDuMontant } from './bourseFlow';
@@ -140,10 +141,21 @@ import {
   runFlow,
 } from './combatEffects';
 import { issueOpposee, jouerPourLIA } from './cascade';
-import { acheteurDesPrises, vendDesVivres } from './merchantFlow';
-import { contratsOuverts, echoppesAchetables, lieuxDeLObjet, lieuxDesContrats, offresDesObjets, refusDeLOffreDuService } from './lieuFlow';
-import { acheterLesPreparatifs } from './achatsALEtal';
-import { preparatifsDuTrajet, type Preparatif, type Troncon } from './preparatifs';
+import { acheteurDesPrises } from './merchantFlow';
+import { contratsOuverts, lieuxDeLObjet, lieuxDesContrats, offresDesObjets } from './lieuFlow';
+import { emplettesDesPreparatifs, faireLesEmplettes } from './achatsALEtal';
+import type { Preparatif } from './preparatifs';
+import {
+  afficheDe,
+  candidatEnVue,
+  candidatsAuPoste,
+  engagerLeCandidat,
+  gagesOffertsAuPoste,
+  lieuDeRecrutement,
+  poserLAffiche,
+  sonderLeLieu,
+} from './recrutement';
+import { previsionsDeTrajet, ravitaille, type TronconPaye } from './previsionsDeTrajet';
 import { creerLaCompagnie, objectifsEnCours, poserLOffrande, type OptionsDeCreationDeCompagnie } from './partyFlow';
 import { engagerLEffectifDeDepart, recompenserLaCompagnie } from './piloteDesCompagnies';
 import { delitsDe, impunite, lieuxAPatrouiller, jugerLeTour } from './justiceDuTour';
@@ -257,6 +269,9 @@ const reponsesDu = (r: ReglageDuTour) => Object.entries(r.reponses ?? {}) as [Id
 /** La durée du réglage `r` en minutes, la semaine à celle du catalogue `cat` (`minutesParSemaine`). */
 const dureeDuTour = (r: ReglageDuTour, cat: Catalogue): number =>
   typeof r.duree === 'number' ? r.duree : r.duree.semaines * minutesParSemaine(cat);
+
+/** Les jours d'un tour de campagne ; 0 sans réglage du tour. PUR. */
+export const joursDuTour = (s: Pick<Jeu, 'reglageDuTour'> & CatalogueDeLaPartie): number => (s.reglageDuTour ? dureeDuTour(s.reglageDuTour, s.catalogue) / MINUTES_PER_DAY : 0);
 
 const TENIR: OrdreDeCampagne = { verbe: 'tenir' };
 const TRAVAILLER: OrdreDeCampagne = { verbe: 'travailler' };
@@ -437,9 +452,9 @@ const routesOuvertes = (s: Jeu, id: IdDeCompagnie, lieu: IdDeLieu, aPied: number
   (s.worldMap ? routesConnues(s.worldMap, lieu, conditionCtxDe(s, id)) : []).filter((r) => modesDeLaCompagnie(s, id, r, lieu, undefined, aPied).length > 0);
 
 /** Le devis du voyage de la compagnie `id` par la route `route` depuis `lieu` au mode `mode`, à l'allure `heuresParJour` :
- *  le devis du trajet de la compagnie (`devisDeTrajet`). */
-const devisDeMarche = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, mode: TravelMode, heuresParJour?: number): DevisDeTrajet =>
-  devisDeTrajet(s, { compagnie: id }, route, lieu, mode, { hoursPerDay: heuresParJour });
+ *  le devis du trajet de la compagnie (`devisDeTrajet`), à sa vitesse à pied `aPied`. */
+const devisDeMarche = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, mode: TravelMode, heuresParJour?: number, aPied?: number): DevisDeTrajet =>
+  devisDeTrajet(s, { compagnie: id }, route, lieu, mode, { hoursPerDay: heuresParJour }, aPied);
 
 /** La compagnie `id` marche-t-elle par la route `route` jusqu'à `vers` sans prendre le tour : ses deux bouts d'une même
  *  région à plan (`cadreDe`), en ville (`enVille`), hors du site de son expédition, que le tour visite
@@ -527,7 +542,7 @@ export function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeC
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
   if (s.battle) return { motif: 'tourApresLeCombat' };
-  if (surfaceTientLaMain(s, 'ecranDuLieu', 'carteDuMonde')) return { motif: 'mainTenue' };
+  if (surfaceTientLaMain(s, 'ecranDuLieu', 'carteDuMonde', 'preparatifs')) return { motif: 'mainTenue' };
   if (s.tourDeCampagne!.rencontres.length) return { motif: 'tourRevele' };
   const c = compagnieParId(s, compagnie);
   if (!c) return { motif: 'compagnieHorsDeLaPartie' };
@@ -791,68 +806,97 @@ function lieuxDuGrief(s: Jeu, c: Compagnie): IdDeLieu[] | undefined {
 /** Le mode où l'IA fait voyager la compagnie `id` par la route `route` depuis `depart`, à l'allure `heuresParJour` : parmi
  *  ses modes (`modesDeLaCompagnie`), l'arrivée la plus tôt (`minuteDeMarche` au plan du devis, `devisDeMarche`), puis le passage
  *  le moins cher, puis l'ordre des modes. Plan § 3.18 ; aucun dé. PUR. */
-function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu, heuresParJour: number | undefined): TravelMode {
-  const cles = modesDeLaCompagnie(s, id, route, depart, heuresParJour).map((mode) => {
-    const { plan, hours, passage } = devisDeMarche(s, id, route, depart, mode, heuresParJour);
+function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu, heuresParJour: number | undefined, aPied: number): TravelMode {
+  const cles = modesDeLaCompagnie(s, id, route, depart, heuresParJour, aPied).map((mode) => {
+    const { plan, hours, passage } = devisDeMarche(s, id, route, depart, mode, heuresParJour, aPied);
     return { mode, arrivee: minuteDeMarche(garanti(plan, route.id, 'plan du mode ouvert').travelMinutes / 60, hours), prix: passage?.cost ? toBrass(passage.cost) : 0 };
   });
   const [meilleur] = cles.sort((a, b) => a.arrivee - b.arrivee || a.prix - b.prix);
   return garanti(meilleur, route.id, 'mode de la route ouverte').mode;
 }
 
-/** Un tronçon du chemin d'une compagnie : le lieu où il mène, et le prix de son passage, en sous de cuivre. */
-interface TronconPaye extends Troncon { vers: IdDeLieu; passage: number }
+/** Les distances en kilomètres de la compagnie `id` depuis `depuis` par ses routes ouvertes (`routesOuvertes`,
+ *  `distancesDepuis`), à sa vitesse à pied `aPied`. PUR. */
+export const routesDepuis = (s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, aPied: number = vitesseAPied(s, { compagnie: id })) =>
+  distancesDepuis(depuis, (l) => arcsDesRoutes(routesOuvertes(s, id, l, aPied), l, (r) => r.km));
 
-/** Le chemin de la compagnie `id` depuis `depuis` jusqu'au lieu `cible` par ses routes ouvertes (`routesOuvertes`), au plus
- *  court en kilomètres (`distancesDepuis`), chaque route aux jours et au prix du passage de sa marche au mode de l'IA
+/** Le chemin de la compagnie `id` depuis `depuis` jusqu'au lieu `cible`, au plus court (`routesDepuis`), chaque route aux jours et au prix du passage de sa marche au mode de l'IA
  *  (`modeDeLIA`), aucun jour à celle qu'elle fait sur-le-champ (`marcheSurLeChamp`) ; vide sans chemin. */
-function cheminVers(s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, cible: IdDeLieu, heuresParJour: number | undefined): TronconPaye[] {
-  const { precedent } = distancesDepuis(depuis, (l) => arcsDesRoutes(routesOuvertes(s, id, l), l, (r) => r.km));
+export function cheminVers(s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, cible: IdDeLieu, heuresParJour: number | undefined): TronconPaye[] {
+  const aPied = vitesseAPied(s, { compagnie: id });
+  const { precedent } = routesDepuis(s, id, depuis, aPied);
   const troncons: TronconPaye[] = [];
   for (let ici = cible; ici !== depuis;) {
     const route = precedent.get(ici);
     if (!route) return [];
     const vers = ici;
     ici = otherEnd(route, ici);
-    const { plan, passage } = devisDeMarche(s, id, route, ici, modeDeLIA(s, id, route, ici, heuresParJour), heuresParJour);
-    troncons.unshift({ route, vers, jours: marcheSurLeChamp(s, id, route, vers) ? 0 : garanti(plan, route.id, 'plan de la route ouverte').days, passage: passage?.cost ? toBrass(passage.cost) : 0 });
+    const mode = modeDeLIA(s, id, route, ici, heuresParJour, aPied);
+    const { plan, passage } = devisDeMarche(s, id, route, ici, mode, heuresParJour, aPied);
+    troncons.unshift({ route, mode, vers, jours: marcheSurLeChamp(s, id, route, vers) ? 0 : garanti(plan, route.id, 'plan de la route ouverte').days, passage: passage?.cost ? toBrass(passage.cost) : 0 });
   }
   return troncons;
 }
 
-/** Une échoppe du lieu `lieu` vend-elle des vivres à la compagnie `id` ? */
-const ravitaille = (s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieu: IdDeLieu): boolean => {
-  const surPlace = { ...s, ...avecLaPosition(s, { lieu }, id) };
-  return echoppesAchetables(surPlace, id).some(({ echoppe, offre }) => vendDesVivres(echoppe.merchantArchetype, s.catalogue) && refusDeLOffreDuService(surPlace, echoppe.id, offre.id, id) === null);
-};
-
 /** La part de ses vivres sous laquelle une compagnie se ravitaille avant de partir. Valeur maison MyEdO/game#7616 */
 const PART_DES_VIVRES = 1 / 2;
 
-/** Ce que la compagnie `id` prévoit avant de marcher vers le motif `motif`, le sien par défaut : son trajet, le chemin du
- *  lieu du motif (`cheminVers`), et, hors repli, le retour, avec le tour qu'elle y passe ; l'argent qu'elle garde
- *  (`frais`), ses passages, la note d'un tour (`noteDuJour`) à chaque halte et la réserve de son profil
- *  (`ordres.reserve`) ; et des sortes que son profil juge indispensables (`ordres.preparation`), dans son ordre, les
- *  `preparatifs` de ce trajet (`preparatifsDuTrajet`), jusqu'au lieu du motif quand il la ravitaille (`ravitaille`).
- *  `undefined` sans profil qui en juge. PUR.
- *  MyEdO/game#5602 */
+/** Ce que la compagnie `id` prévoit avant de marcher vers le motif `motif`, le sien par défaut : les prévisions
+ *  (`previsionsDeTrajet`) du chemin du lieu du motif (`cheminVers`), d'un tour sur place et, hors repli, du retour ; l'argent
+ *  qu'elle garde (`frais`), ses passages, les notes de ses haltes et la réserve de son profil (`ordres.reserve`) ; et des
+ *  sortes que son profil juge indispensables (`ordres.preparation`), dans son ordre, leurs `preparatifs`. `undefined` sans
+ *  profil qui en juge. PUR. MyEdO/game#5602 */
 function previsionsDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, motif = compagnieParId(s, id)?.pilotage?.motif): { preparatifs: Preparatif[]; frais: number } | undefined {
   const c = compagnieParId(s, id);
   const depuis = c?.position?.lieu;
   const ordres = c?.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.ordres;
   if (depuis === undefined || !motif || !ordres?.preparation?.length) return undefined;
-  const aller = cheminVers(s, id, depuis, motif.cible.lieu, ordres.heuresParJour);
-  const tour = s.reglageDuTour ? dureeDuTour(s.reglageDuTour, s.catalogue) / MINUTES_PER_DAY : 0;
-  const sejour = aller.some(({ jours }) => jours > 0) ? aller.slice(-1).map((troncon) => ({ ...troncon, jours: tour })) : [];
-  const retour = motif.but === 'replier' ? [] : cheminVers(s, id, motif.cible.lieu, depuis, ordres.heuresParJour);
-  const preparatifs = preparatifsDuTrajet(s, { compagnie: id }, retour.length && !ravitaille(s, id, motif.cible.lieu) ? [...aller, ...sejour, ...retour] : aller);
-  const membres = effectifDeLaCompagnie(s, id).filter((h) => !h.dead);
-  const noteDuTour = (lieu: IdDeLieu) => {
-    const logement = logementDuLieu(s, garanti(placeById(s.worldMap!, lieu), lieu, 'halte du chemin'), id);
-    return logement ? tour * membres.reduce((n, h) => n + noteDuJour(h, logement, s), 0) : 0;
-  };
-  const frais = [aller, retour].flatMap((chemin) => [...chemin.map((t) => t.passage), ...chemin.slice(0, -1).filter(({ jours }) => jours > 0).map((t) => noteDuTour(t.vers))]).reduce((n, prix) => n + prix, ordres.reserve ?? 0);
-  return { preparatifs: ordres.preparation.flatMap((sorte) => preparatifs.filter((p) => p.sorte === sorte)), frais: Math.ceil(frais) };
+  const { preparatifs, passages, auberges } = previsionsDeTrajet(s, { compagnie: id }, {
+    aller: cheminVers(s, id, depuis, motif.cible.lieu, ordres.heuresParJour), sejour: joursDuTour(s),
+    retour: motif.but === 'replier' ? [] : cheminVers(s, id, motif.cible.lieu, depuis, ordres.heuresParJour),
+  });
+  return { preparatifs: ordres.preparation.flatMap((sorte) => preparatifs.filter((p) => p.sorte === sorte)), frais: Math.ceil(passages + auberges + (ordres.reserve ?? 0)) };
+}
+
+/** Les postes que le profil de la compagnie `id` juge indispensables à sa marche vers le motif `motif` (`ordres.postes`), que
+ *  son chemin demande et que nul de ses membres debout ne tient à la valeur voulue. PUR. MyEdO/game#5602 */
+function postesAPourvoir(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depuis: IdDeLieu, motif: MotifDeLIA): PosteDuProfil[] {
+  const c = compagnieParId(s, id);
+  const ordres = c?.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.ordres;
+  if (!ordres?.postes?.length) return [];
+  const cat = s.catalogue;
+  const duChemin = new Map(cheminVers(s, id, depuis, motif.cible.lieu, ordres.heuresParJour)
+    .flatMap(({ route }) => activitesDEtape(profilDeVoyageDeLaRoute(s.worldMap, route.id, cat), undefined, cat).map((def) => [def.id, def] as const)));
+  const debout = membresDebout(s, id);
+  return ordres.postes.filter(({ poste, valeur = 0 }) => {
+    const def = duChemin.get(poste);
+    return def !== undefined && !debout.some((h) => { const spec = travelActivitySpec(h, def, {}, cat); return spec !== null && !spec.refus && spec.value >= valeur; });
+  });
+}
+
+/** La compagnie `id` qui part vers le motif `motif` cherche à son lieu `depuis` (`lieuDeRecrutement`) qui tiendrait les postes qui lui manquent
+ *  (`postesAPourvoir`) : elle engage à gages le meilleur candidat à la valeur voulue, sa réserve (`ordres.reserve`) gardée
+ *  (`engagerLeCandidat`), sinon pose une affiche aux plus hauts gages qu'elle peut payer ; rend si elle l'attend, un tour
+ *  au plus. EDO 01 l.204-218 ; valeur maison MyEdO/game#5602 */
+function recruterPourLaRoute(get: Get, set: Set, id: IdDeCompagnie, depuis: IdDeLieu, motif: MotifDeLIA): boolean {
+  const lieu = lieuDeRecrutement(get(), depuis);
+  if (lieu === undefined) return false;
+  let attend = false;
+  const reserve = get().profilsDeCompagnie[compagnieParId(get(), id)!.pilotage!.profil]?.ordres?.reserve ?? 0;
+  const paie = (gages: number) => refusDuMontant(get(), fromBrass(gages + reserve), cotisationDeLaCompagnie(get(), id)) === null;
+  for (const { poste, valeur = 0 } of postesAPourvoir(get(), id, depuis, motif)) {
+    sonderLeLieu(get, set, lieu, poste);
+    const s = get();
+    const candidat = maxBy(candidatsAuPoste(s, id, lieu, poste).map((c) => candidatEnVue(s, id, c))
+      .filter((c) => c.refus === null && c.valeur >= valeur && paie(toBrass(c.gages))), (c) => c.valeur)?.item;
+    if (candidat && engagerLeCandidat(get, set, candidat.id, id)) continue;
+    const affiche = afficheDe(s, id, lieu, poste);
+    const gages = gagesOffertsAuPoste(poste, s.catalogue).filter(paie).pop();
+    if (!affiche && gages === undefined) continue;
+    if (!affiche) poserLAffiche(set, { compagnie: id, lieu, poste, vers: motif.cible.lieu, gages: gages! });
+    attend ||= !affiche || dayIndex(s.gameTime) - affiche.pose < joursDuTour(s);
+  }
+  return attend;
 }
 
 /** Le lieu où la compagnie `id` va d'abord se ravitailler avant de suivre le motif `motif` : le plus proche de `lieux` par
@@ -988,7 +1032,7 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
   const { heuresParJour } = ordres;
   if (!pas && motif.but === 'detrousser') return { ordre: { verbe: 'embusquer', route: garanti(routeAGuetter(s, c!), id, 'route à guetter') }, motif };
   if (!pas) return tenir(motif);
-  return { ordre: { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, mode: modeDeLIA(s, id, pas, depart, heuresParJour), ...(heuresParJour === undefined ? {} : { heuresParJour }) }, motif };
+  return { ordre: { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, mode: modeDeLIA(s, id, pas, depart, heuresParJour, aPied), ...(heuresParJour === undefined ? {} : { heuresParJour }) }, motif };
 }
 
 const memeLieu = (a: RefDeLieu, b: RefDeLieu): boolean => cleDuNoeud(a) === cleDuNoeud(b);
@@ -1357,22 +1401,24 @@ function donnerLesOrdresDeLIA(get: Get, set: Set): void {
   }
 }
 
-/** La compagnie `id` donne son ordre (`donnerLesOrdresDeLIA`) ; vrai quand il l'a menée ailleurs dans sa ville : elle en
+/** La compagnie `id` donne son ordre (`donnerLesOrdresDeLIA`), tenir tant qu'elle attend qui tiendrait un poste de sa route
+ *  (`recruterPourLaRoute`) ; vrai quand il l'a menée ailleurs dans sa ville : elle en
  *  attend un autre. `quittes` : les lieux qu'elle y a quittés, où elle ne retourne pas ce tour-ci. */
 function donnerLOrdreDeLIA(get: Get, set: Set, id: IdDeCompagnie, quittes: IdDeLieu[]): boolean {
   const s = get();
   const compagnie = compagnieParId(s, id);
   if (!compagnie?.pilotage || s.tourDeCampagne!.ordres[id]) return false;
   const { ordre: voulu, motif } = ordreDeLIA(s, id, quittes);
-  const ordre = voulu.verbe === 'deplacer' && quittes.includes(voulu.vers.lieu) ? TENIR : voulu;
-  if (refusDOrdonner(s, id, ordre) !== null) return false;
+  const { lieu } = garanti(compagnie.position, id, 'lieu de la compagnie ordonnée');
+  const attend = voulu.verbe === 'deplacer' && motif !== undefined && motif.but !== 'replier' && recruterPourLaRoute(get, set, id, lieu, motif);
+  const ordre = voulu.verbe === 'deplacer' && (attend || quittes.includes(voulu.vers.lieu)) ? TENIR : voulu;
+  if (refusDOrdonner(get(), id, ordre) !== null) return false;
   set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => {
     const { motif: _garde, expedition, ...pilotage } = c.pilotage!;
     const gardee = expedition && (expedition.visitee || motif?.cible.lieu === expedition.site) ? { expedition } : {};
     return { ...c, pilotage: { ...pilotage, ...gardee, ...(motif ? { motif } : {}) } };
   }) }));
   jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.ordonner(id, ordre));
-  const { lieu } = garanti(compagnie.position, id, 'lieu de la compagnie ordonnée');
   quittes.push(lieu);
   return compagnieParId(get(), id)?.position?.lieu !== lieu;
 }
@@ -1415,13 +1461,13 @@ function prendreUneOffre(get: Get, id: IdDeCompagnie): void {
 }
 
 /** La compagnie `id` qui part vers son motif achète aux étals de son lieu ce que son profil juge indispensable à son chemin
- *  (`previsionsDeLIA`, `acheterLesPreparatifs`), payé de sa cotisation, ses frais de route mis de côté, sous un seul geste de
- *  l'IA (`jouerPourLIA`) et par les verbes du joueur. MyEdO/game#5602 */
+ *  (`previsionsDeLIA`, `emplettesDesPreparatifs`), payé de sa cotisation, ses frais de route mis de côté, sous un seul geste
+ *  de l'IA (`jouerPourLIA`) et par les verbes du joueur (`faireLesEmplettes`). MyEdO/game#5602 */
 function sEquiper(get: Get, id: IdDeCompagnie): void {
-  const previsions = previsionsDeLIA(get(), id);
-  if (!previsions?.preparatifs.some((p) => p.present < p.requis)) return;
-  const voyageurs = membresDebout(get(), id).map((h) => h.id);
-  jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => acheterLesPreparatifs(actions, get, id, voyageurs, () => previsionsDeLIA(get(), id)?.preparatifs ?? [], previsions.frais));
+  const s = get();
+  const previsions = previsionsDeLIA(s, id);
+  const { emplettes } = emplettesDesPreparatifs(s, id, membresDebout(s, id).map((h) => h.id), previsions?.preparatifs ?? [], { reserve: previsions?.frais });
+  if (emplettes.length) jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => faireLesEmplettes(actions, get, id, emplettes));
 }
 
 /** Étape 2 : chaque ordre révélé, tenir à la place d'une marche devenue intenable (`marcheTenable`), s'écrit au journal, avec le motif gardé de sa compagnie (`Compagnie.pilotage.motif`) ;

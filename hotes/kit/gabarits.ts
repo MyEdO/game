@@ -46,6 +46,7 @@ import { COMPTOIR, ETAPE, etapeDuComptoir, tableauDuComptoir, type TenueDeLEtape
 import { PANNEAUX, panneaux } from './panneaux';
 import { ECHOPPE, echoppe, type TenueDeLEchoppe } from './echoppe';
 import { LIEU_OUVERT, lieuOuvert, type PagesDuLieu } from './lieuOuvert';
+import { PREPARATIFS, preparatifs } from './preparatifs';
 import { DECISION, decisionEnScene } from './decision';
 import { ESCALE, escale, type CarteDeLEscale } from './escale';
 import { TRAJET, trajet } from './trajet';
@@ -109,7 +110,7 @@ export interface Gabarit {
  *  sauvegarde (`sauvegardes`), un feuillet chacun. `salon` : le salon de la partie en ligne (`salon`), la tablée entre ses deux volets. `seance` : la fin de séance (`finDeSeance`), un feuillet par héros. `chapitre` : le chapitre qui s'ouvre ou se clôt (`chapitre`), sur son carton.
  *  `soins` : les soins hors combat (`soins`), le praticien, la page du patient et, le soin demandé (`auJet`), son jet.
  *  `commerce` : la halle, le port et ses services (`commerce`), la scène du service ouvert et la page de ce que l'on y compose ou traite.
- *  `echoppe` : l'étal d'un marchand (`echoppe`), ses rayons, ses porteurs et le compte. `lieuOuvert` : le lieu où le groupe se tient, sur sa carte (`lieuOuvert`). `decision` : la fenêtre qui tient la main hors de tout lieu (`decisionEnScene`).
+ *  `echoppe` : l'étal d'un marchand (`echoppe`), ses rayons, ses porteurs et le compte. `lieuOuvert` : le lieu où le groupe se tient, sur sa carte (`lieuOuvert`). `preparatifs` : le départ qu'il y prépare (`preparatifs`). `decision` : la fenêtre qui tient la main hors de tout lieu (`decisionEnScene`).
  *  `panneaux` : les zones l'une sous l'autre (`panneaux`), quand aucun autre gabarit ne les montre. `etape` : une étape du jeu sous le comptoir d'une colonie (`etapeDuComptoir`). `campement` : la compagnie entre deux batailles (`campement`). `bande` : ses membres et ce qu'ils ont gardé des combats (`bande`).
  *  `escale` : le lieu où l'on arrive (`escale`), qui s'y tient, sa carte et ses départs. `trajet` : la journée de route, de descente ou en mer (`trajet`), son récit, sa carte, son navire, sa frise, et ce qui l'arrête. `carteDuMonde` : la carte ouverte (`carteDuMonde`), où aller, par quel moyen et à quel prix. `nuit` : la halte, l'auberge et les jeux de sa salle (`nuit`), qui dort où et ce que la nuit coûte. `bord` : les postes de bord et la semaine en mer (`bord`), qui l'on y affecte. `bataille` : la bataille de masse (`bataille`), ses Scènes, la Puissance de ses armées et le carton de son Test ou de son issue.
  *  `exploration` : le lieu où le groupe se tient (`exploration`), ce qu'il y a à portée, et ce qui tient la main : la conversation, un document, une fouille, un jet ou un choix. `accueil` : l'écran titre (`ecranTitre`), devant toute partie. `menu` : le menu de la partie (`menuDeLaPartie`), la pause sur le jeu. `options` : les options (`ecranDesOptions`), les
@@ -131,6 +132,7 @@ const GABARITS_PAR_ZONES = {
   commerce: COMMERCE,
   echoppe: ECHOPPE,
   lieuOuvert: LIEU_OUVERT,
+  preparatifs: PREPARATIFS,
   decision: DECISION,
   panneaux: PANNEAUX,
   etape: ETAPE,
@@ -355,6 +357,7 @@ function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d:
   if (nom === 'commerce') return commerce(lues, d, o);
   if (nom === 'echoppe') return echoppe(lues, d, o);
   if (nom === 'lieuOuvert') return lieuOuvert(lues, d, o);
+  if (nom === 'preparatifs') return preparatifs(lues, d, o);
   if (nom === 'decision') return decisionEnScene(lues, d, o);
   if (nom === 'panneaux') return panneaux(lues, d, o);
   if (nom === 'etape') return o.etape ? etapeDuComptoir(lues, d, o.etape, o.disposition) : '';

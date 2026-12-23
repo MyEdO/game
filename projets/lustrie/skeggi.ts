@@ -28,9 +28,9 @@ type OrdresDuProfil = NonNullable<ProfilsDeCompagnie[string]['ordres']>;
 /** Un profil des compagnies, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée de 30 km,
  *  huit heures de marche par jour, un repli sous la moitié de son effectif, et `preparation`, ce qu'il se procure avant de
  *  marcher, ses vivres et ses Bandages par défaut, une couronne d'or toujours gardée en bourse. Valeur d'adaptation MyEdO/game#7011 ; MyEdO/game#5602 */
-const profil = (buts: OrdresDuProfil['buts'], liste: readonly Recrue[], preparation: OrdresDuProfil['preparation'] = ['vivres', 'pansement']): ProfilsDeCompagnie[string] => ({
+const profil = (buts: OrdresDuProfil['buts'], liste: readonly Recrue[], preparation: OrdresDuProfil['preparation'] = ['vivres', 'pansement'], postes: OrdresDuProfil['postes'] = []): ProfilsDeCompagnie[string] => ({
   effectif: liste.length, recrues: liste,
-  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 30, heuresParJour: 8, seuilDeRepli: 1 / 2, preparation, reserve: 240 },
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 30, heuresParJour: 8, seuilDeRepli: 1 / 2, preparation, postes, reserve: 240 },
 });
 
 /** Les compagnies que lève la cité-temple pour reprendre ce qu'on lui a pris : la bande de six Saurus et six Skinks
@@ -61,7 +61,8 @@ const PROFILS: ProfilsDeCompagnie = {
   'bande-du-sterk': profil({ conquerir: 1, chasser: 0.6, defendre: 0.5 }, recrues(6, 'ranconneur')),
   'maisonnee-du-negociant': profil({ defendre: 1 }, [...recrues(1, 'marchand', 40), ...recrues(2, 'garde'), ...recrues(1, 'eclaireur')]),
   'maisonnee-du-sterk': profil({ defendre: 1 }, recrues(4, 'ranconneur')),
-  'compagnie-de-defricheurs': profil({ explorer: 1, commercer: 0.8, servir: 0.6, chasser: 0.6, conquerir: 0.2 }, [...recrues(3, 'defricheur'), ...recrues(1, 'medecin')], ['vivres', 'pansement', 'carte', 'orientation']),
+  'compagnie-de-defricheurs': profil({ explorer: 1, commercer: 0.8, servir: 0.6, chasser: 0.6, conquerir: 0.2 }, [...recrues(3, 'defricheur'), ...recrues(1, 'medecin')], ['vivres', 'pansement', 'carte', 'orientation'],
+    [{ poste: 'soigner-au-camp-en-jungle' }, { poste: 'trouver-un-abri', valeur: 45 }]),
   'deserteur': profil({ defendre: 1 }, recrues(1, 'soldat')),
   ...PROFILS_DES_LEZARDS,
 };

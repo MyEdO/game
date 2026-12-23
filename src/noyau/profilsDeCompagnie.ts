@@ -3,6 +3,7 @@
  * budget et plan, période et récompense, que le jeu déclare par id (`EtatDeJeu.profilsDeCompagnie`) et qu'une compagnie
  * désigne par son pilotage (`Compagnie.pilotage`) ; et le verdict qui le juge à l'ouverture de la partie.
  */
+import type { ActivityDef } from '../engine/activities';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IdDuJeu, Livre, LivreVide } from '../data/schemas/catalogue/composition';
 import { versionDesDatasets } from '../data/versionDataset';
@@ -38,6 +39,10 @@ export interface RecrueDeFiche<out L extends Livre = LivreVide> {
 /** Une recrue visée : de la création (`RecrueDeCarriere`) ou de la donnée (`RecrueDeFiche`). MyEdO/game#5958 */
 export type RecrueDuProfil<L extends Livre = LivreVide> = RecrueDeCarriere<L> | RecrueDeFiche<L>;
 
+/** Un poste de la route qu'une compagnie pourvoit avant de marcher : son Activité, et la valeur au-dessous de laquelle nul
+ *  ne le tient à son gré (`valeur`, absente : quiconque peut le tenter). MyEdO/game#5602 */
+export interface PosteDuProfil { poste: ActivityDef['id']; valeur?: number }
+
 /** Un profil de compagnie : la taille visée (`effectif`), les recrues dans l'ordre, la durée d'une période en minutes de
  *  jeu et la récompense d'une période, un terme du barème de l'édition. LDB 51 l.232-249 ; CRB 076 l.127-138 */
 export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
@@ -49,14 +54,15 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
    *  `noyau/tourDeCampagne.ts`) : le poids de chacun de ses buts hors `replier`, sa portée en km, l'allure de ses marches,
    *  en heures de route par jour (absente : la base de la carte), et la fraction de son effectif sous laquelle ses vivants
    *  la font se replier (`seuilDeRepli`, absente : jamais), ce qu'elle se procure avant de marcher, le plus pressant
-   *  d'abord (`preparation`, absente : rien), ce qu'elle garde en bourse au départ en plus de ses frais de route, en sous
+   *  d'abord (`preparation`, absente : rien), les postes de sa route
+   *  pour lesquels elle engage qui les tient (`postes`, absents : aucun), ce qu'elle garde en bourse au départ en plus de ses frais de route, en sous
    *  de cuivre (`reserve`, absente : rien), le solde, en sous de cuivre, sous lequel elle laisse un contrat (`contratMin`,
    *  absent : elle les prend tous), et le rapport de forces sous lequel elle ne chasse ni ne conquiert un lieu
    *  (`rapportMin`, absent : jamais elle ne renonce). MyEdO/game#5695, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5959,
    *  MyEdO/game#5602, MyEdO/game#7467, MyEdO/game#7566 */
   ordres?: {
     buts: Partial<Record<Exclude<ButDeCampagne, 'replier'>, number>>; portee: number; heuresParJour?: number; seuilDeRepli?: number;
-    preparation?: readonly SorteDePreparatif[]; reserve?: number; contratMin?: number; rapportMin?: number;
+    preparation?: readonly SorteDePreparatif[]; postes?: readonly PosteDuProfil[]; reserve?: number; contratMin?: number; rapportMin?: number;
   };
 }
 

@@ -463,13 +463,22 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           else if (carte && groupe) carte.scrollTo(groupe.offsetLeft - carte.clientWidth / 2, groupe.offsetTop - carte.clientHeight / 2);
           return;
         }
+        const surface = v.monde ? carteFigee(v.monde, ici ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, { choisi: ici?.id ?? null }) : '';
+        const depart = monterLeGabarit('preparatifs', v.zones, dessins, { surface, nom: ici?.nom, avis: message });
+        if (depart) {
+          const defile = () => vue.querySelector<HTMLElement>('.preparer-le-depart .demandes');
+          const haut = defile()?.scrollTop ?? 0;
+          vue.innerHTML = depart;
+          defile()?.scrollTo(0, haut);
+          return poserLEcranPlein();
+        }
         if (alEcranDuLieu(v, disposition)) {
           const avant = panneauDuLieu;
           panneauDuLieu = JSON.stringify([ici?.id, v.zones['fenetre.titre'][0]?.texte, volet]);
           const defile = () => vue.querySelector<HTMLElement>('.sur-place > .fond');
           const haut = panneauDuLieu === avant ? defile()?.scrollTop ?? 0 : 0;
           vue.innerHTML = monterLeGabarit('lieuOuvert', { 'journal.lignes': [], ...v.zones }, dessins, {
-            surface: v.monde ? carteFigee(v.monde, ici ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, { choisi: ici?.id ?? null }) : '',
+            surface,
             ...v.auLieu, nom: ici?.nom, volet, avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
           });
           const fond = defile();

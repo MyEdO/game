@@ -14,7 +14,7 @@ import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { rationCount, rationsPour, vivresAssuresParmi } from '../engine/provisions';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { saisonDuProfil, temperatureDef, weatherCondition, type ProfilDeVoyage } from '../engine/travelStages';
-import type { Combatant } from '../engine/types';
+import type { Combatant, Difficulty } from '../engine/types';
 import { collectionDuCatalogue, ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
@@ -29,12 +29,19 @@ export interface Troncon { route: MapRoute; jours: number }
  *  trajet, l'objet qui aide à s'orienter, celui qu'une Activité de la route exige. */
 export type SorteDePreparatif = 'vivres' | 'pansement' | 'vetement' | 'abri' | 'couchage' | 'carte' | 'orientation' | 'activite';
 
+/** Les sortes sans lesquelles la route blesse : la faim et le temps. LDB 18 l.326-338 ; EDOC 08 l.54-90 */
+export const SORTES_NECESSAIRES: readonly SorteDePreparatif[] = ['vivres', 'vetement', 'abri', 'couchage'];
+
+/** Ce qu'un préparatif apporte au Test au départ : un modificateur, un DR, la Difficulté qu'il lui donne ou les crans dont
+ *  il la décale. EDOC 08 l.27 */
+export type AideDuPreparatif = { mod: number } | { dr: number } | { difficulte: Difficulty } | { crans: number };
+
 /** Un objet qui répond à un préparatif : son trapping, et les sujets, routes ou régions, dont l'un le spécialise. */
 export interface ObjetDuPreparatif { id: string; sujets?: readonly string[] }
 
 /** Un préparatif du trajet : sa sorte, l'Activité qui l'exige, ses voies, dont une suffit, chacune ses objets ensemble ;
  *  ce qu'il en faut, ce que les voyageurs en portent, et les unités qui manquent à chacun, par id ; `duGroupe`, un seul
- *  porteur vaut pour tous. */
+ *  porteur vaut pour tous ; `aide`, ce qu'il apporte au Test au départ. */
 export interface Preparatif {
   sorte: SorteDePreparatif;
   activite?: string;
@@ -43,12 +50,19 @@ export interface Preparatif {
   present: number;
   duGroupe: boolean;
   manques: Readonly<Record<string, number>>;
+  aide?: AideDuPreparatif;
 }
 
+/** L'id d'un préparatif parmi ceux d'un trajet : sa sorte, et l'Activité ou l'objet qui le distingue. */
+export const idDuPreparatif = ({ sorte, activite, voies }: Pick<Preparatif, 'sorte' | 'activite' | 'voies'>): string =>
+  [sorte, activite ?? voies[0]?.map(({ id, sujets }) => [id, ...(sujets ?? [])].join('.')).join('.') ?? ''].join(':');
+
+type Trapping = ReturnType<typeof collectionDuCatalogue<'trappings'>>[number];
+/** L'objet `o` se vend-il, à un prix, sous les règles de la partie ? */
+const duCommerce = (o: Trapping, cat: Catalogue): boolean => o.price !== null && o.price !== 'ND' && ouvertParSaRegle(o, cat);
 /** Les objets du commerce qui passent `garde`, une voie chacun. */
 const voiesDuCommerce = (cat: Catalogue, garde: (o: Trapping) => boolean): ObjetDuPreparatif[][] =>
-  collectionDuCatalogue('trappings', cat).filter((o) => o.price !== null && o.price !== 'ND' && ouvertParSaRegle(o, cat) && garde(o)).map((o) => [{ id: o.id }]);
-type Trapping = ReturnType<typeof collectionDuCatalogue<'trappings'>>[number];
+  collectionDuCatalogue('trappings', cat).filter((o) => duCommerce(o, cat) && garde(o)).map((o) => [{ id: o.id }]);
 
 /** Les voies d'une Condition d'objets : chaque branche d'un `any`, les branches d'un `all` ensemble. */
 function voiesDeLaCondition(cond: Condition): ObjetDuPreparatif[][] {
@@ -120,22 +134,25 @@ function contreLeTemps(voyageurs: readonly Combatant[], profils: readonly Profil
 }
 
 /** Les Tests qu'un profil de voyage pose au départ. EDOC 08 l.27 ; Lustria 83 l.17 */
-function testsAuDepart(profil: ProfilDeVoyage): FlowTest[] {
+export function testsAuDepart(profil: ProfilDeVoyage): FlowTest[] {
   const tests: FlowTest[] = [];
   if (profil.orientation) walkFlow(profil.orientation, (n) => { if (n.kind === 'test') tests.push(n.test); });
   return tests;
 }
 
-/** L'objet couvrant le trajet que lisent les Tests au départ de la route `route`, un par objet. EDOC 08 l.163 */
+/** L'objet couvrant le trajet que lisent les Tests au départ de la route `route`, un par objet, et ce qu'il leur apporte.
+ *  EDOC 08 l.163 */
 function cartesDeLaRoute(s: Pick<Jeu, 'worldMap'>, voyageurs: readonly Combatant[], route: string, profil: ProfilDeVoyage): Preparatif[] {
-  const couvrants = new Set<string>();
+  const couvrants = new Map<string, AideDuPreparatif | null>();
+  const lire = (cond: Condition | undefined, aide: AideDuPreparatif | null) => {
+    if (cond) walkConditionLeaves(cond, (c) => { if (c.kind === 'hasItem' && c.duTrajet) couvrants.set(c.objet.id, aide); });
+  };
   for (const test of testsAuDepart(profil)) {
-    for (const cond of [...(test.difficultyBy ?? []).map((d) => d.cond), ...(test.modificateurs ?? []).flatMap((m) => m.when ?? [])]) {
-      walkConditionLeaves(cond, (c) => { if (c.kind === 'hasItem' && c.duTrajet) couvrants.add(c.objet.id); });
-    }
+    for (const d of test.difficultyBy ?? []) lire(d.cond, 'crans' in d ? { crans: d.crans } : { difficulte: d.difficulty });
+    for (const { when, mod } of test.modificateurs ?? []) lire(when, typeof mod === 'number' ? { mod } : null);
   }
   const regions = lignee(s.worldMap, regionDe(s.worldMap, { route })).map((r) => r.id);
-  return [...couvrants].map((id) => pourTous('carte', [[{ id, sujets: [route, ...regions] }]], voyageurs, (h) => unitesDuTrapping(objetsQuiCouvrent([h], { routes: [route], regions }), id) > 0));
+  return [...couvrants].map(([id, aide]) => ({ ...pourTous('carte', [[{ id, sujets: [route, ...regions] }]], voyageurs, (h) => unitesDuTrapping(objetsQuiCouvrent([h], { routes: [route], regions }), id) > 0), ...(aide && { aide }) }));
 }
 
 /** Le même objet couvrant par une même région, demandé une fois : les sujets communs des deux demandes. */
@@ -152,11 +169,19 @@ const reunirLesCartes = (cartes: readonly Preparatif[]): Preparatif[] => cartes.
   return reunies.map((x, j) => (j === i ? { ...r, voies: [[{ id: r.voies[0][0].id, sujets: sujetsCommuns(r, carte) }]], present: Math.min(r.present, carte.present) } : x));
 }, []);
 
-/** Les objets du commerce dont le passif sert une Compétence des Tests au départ des `profils`. EDOC 08 l.27 */
+/** Chaque objet du commerce dont le passif sert une Compétence des Tests au départ des `profils`, et son apport.
+ *  EDOC 08 l.27 */
 function pourSOrienter(voyageurs: readonly Combatant[], profils: readonly ProfilDeVoyage[], cat: Catalogue): Preparatif[] {
   const competences = new Set(profils.flatMap(testsAuDepart).flatMap((test) => [test, ...(test.ou ?? [])]).flatMap((v) => (v.skill ? [v.skill.id] : [])));
-  const aides = voiesDuCommerce(cat, (o) => (o.passive ?? []).some((p) => (p.op === 'skillMod' || p.op === 'skillDRBonus') && p.skill !== undefined && competences.has(p.skill.id)));
-  return aides.length ? [pourTous('orientation', aides, voyageurs, (h) => aides.some(([{ id }]) => unitesDuTrapping([h], id) > 0))] : [];
+  const sert = (skill: { id: string } | undefined) => skill !== undefined && competences.has(skill.id);
+  const aideDe = (o: Trapping): AideDuPreparatif | undefined => (o.passive ?? []).flatMap((p): AideDuPreparatif[] => {
+    if (p.op === 'skillMod' && sert(p.skill) && typeof p.mod === 'number') return [{ mod: p.mod }];
+    return p.op === 'skillDRBonus' && sert(p.skill) && typeof p.bonus === 'number' ? [{ dr: p.bonus }] : [];
+  })[0];
+  return collectionDuCatalogue('trappings', cat).filter((o) => duCommerce(o, cat)).flatMap((o) => {
+    const aide = aideDe(o);
+    return aide ? [{ ...pourTous('orientation', [[{ id: o.id }]], voyageurs, (h) => unitesDuTrapping([h], o.id) > 0), aide }] : [];
+  });
 }
 
 /** Ce qu'exigent les Activités des `profils` réservées à qui tient un objet, une fois chacune. EDOC 08 l.131 */

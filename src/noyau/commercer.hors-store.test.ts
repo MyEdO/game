@@ -34,7 +34,7 @@ import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { isRation, itemFromTrappingById } from '../engine/items';
 import { jouerPourLIA } from './cascade';
-import { acheterLesPreparatifs } from './achatsALEtal';
+import { emplettesDesPreparatifs, faireLesEmplettes } from './achatsALEtal';
 import type { Preparatif, SorteDePreparatif } from './preparatifs';
 import { patchDuTransfert, porteurDeLObjet } from './monde/carrier';
 import { orDeLaPartie } from './bourseFlow';
@@ -322,7 +322,7 @@ describe('les préparatifs achetés à l’étal du lieu (MyEdO/game#5602)', () 
   const preparatif = (sorte: SorteDePreparatif, id: string, manques: Record<string, number>): Preparatif =>
     ({ sorte, voies: [[{ id }]], requis: 4, present: 0, duGroupe: false, manques });
   const acheter = (C: IdDeCompagnie, ...liste: Preparatif[]) =>
-    jouerPourLIA(g, 'c1', (actions) => acheterLesPreparatifs(actions, g, C, ['c1', 'c2'], () => liste));
+    jouerPourLIA(g, 'c1', (actions) => faireLesEmplettes(actions, g, C, emplettesDesPreparatifs(g(), C, ['c1', 'c2'], liste).emplettes));
   const unites = (heroId: string, id: string) => (heros(heroId).items ?? []).filter((i) => i.trappingId === id).length;
 
   it('à chacun ce qui lui manque, payé de la cotisation de la compagnie, l’étal refermé ; rien de plus à qui est prêt', () => {

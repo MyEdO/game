@@ -12,7 +12,7 @@ import type { Jeu } from './etat';
 import type { Get } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeCompagnie } from './designations';
-import { lignesDAchat } from './merchantFlow';
+import { etalsDuLieu, type EtalDuLieu } from './merchantFlow';
 import { cotisationDeLaCompagnie, refusDuMontant } from './bourseFlow';
 import { echoppesAchetables, refusDeLOffreDuService } from './lieuFlow';
 import { gestesDeLObjet } from './gestesDeLObjet';
@@ -84,15 +84,14 @@ export function auxEtalsDuLieu(actions: ActionsDuNoyau, get: Get, compagnie: IdD
 /** L'article de l'étal qui répond à l'objet `o` : sans sujet, son trapping ; spécialisé, l'un de ses sujets. */
 const articlesDeLObjet = (o: ObjetDuPreparatif): string[] => (o.sujets ? o.sujets.map((sujet) => refKey(o.id, sujet)) : [o.id]);
 
-/** Une unité à l'étal, à son prix, en sous de cuivre. */
-interface AchatChiffre extends AchatALEtal { prix: number }
+/** Une unité d'un préparatif : le héros qui la reçoit, les articles qui la font ensemble, leur prix en sous de cuivre. */
+interface UniteDuPreparatif { heroId: string; articles: string[]; prix: number }
 
-/** Les unités que le préparatif `p` prend à l'étal ouvert de `s` : à chacun ce qui lui manque, une unité par tête à chaque
- *  ronde, chacune par la voie la moins chère dont l'étal porte encore chaque objet ; d'un préparatif du groupe, au premier
- *  de `voyageurs`. */
-function achatsDuPreparatif(s: Jeu & CatalogueDeLaPartie, p: Preparatif, voyageurs: readonly string[]): AchatChiffre[] {
-  if (!s.merchant || p.present >= p.requis) return [];
-  const enVente = new Map(lignesDAchat(s, s.merchant, s.catalogue).filter((l) => l.qty > 0 && l.refus === null && l.prix).map((l) => [l.id, { prix: toBrass(l.prix!), qty: l.qty }]));
+/** Les unités du préparatif `p` que prend l'étal aux articles `enVente` : à chacun ce qui lui manque, une unité par tête à
+ *  chaque ronde, chacune par la voie la moins chère dont l'étal porte encore chaque objet, tant que `paie` admet son
+ *  prix ; d'un préparatif du groupe, au premier de `voyageurs`. Les articles pris quittent `enVente`. */
+function unitesDuPreparatif(enVente: Map<string, { prix: number; qty: number }>, p: Preparatif, voyageurs: readonly string[], paie: (prix: number) => boolean): UniteDuPreparatif[] {
+  if (p.present >= p.requis) return [];
   const voies = p.voies.flatMap((objets) => {
     const articles = objets.map((o) => articlesDeLObjet(o).find((a) => enVente.has(a)));
     return articles.every((a) => a !== undefined) ? [{ articles, prix: articles.reduce((n, a) => n + enVente.get(a)!.prix, 0) }] : [];
@@ -102,24 +101,62 @@ function achatsDuPreparatif(s: Jeu & CatalogueDeLaPartie, p: Preparatif, voyageu
   return Array.from({ length: rondes }, (_, ronde) => voyageurs.filter((id) => (manques[id] ?? 0) > ronde)).flat()
     .flatMap((heroId) => {
       const voie = voies.find(({ articles }) => articles.every((a) => enVente.get(a)!.qty > 0));
-      for (const article of voie?.articles ?? []) enVente.get(article)!.qty--;
-      return (voie?.articles ?? []).map((article) => ({ article, heroId, prix: enVente.get(article)!.prix }));
+      if (!voie || !paie(voie.prix)) return [];
+      for (const article of voie.articles) enVente.get(article)!.qty--;
+      return [{ heroId, ...voie }];
     });
 }
 
-/** La compagnie `compagnie` achète aux étals de son lieu ce que `preparatifs` relit manquant à chacun, dans l'ordre rendu,
- *  payé de sa cotisation, dont `reserve`, en sous de cuivre, reste en bourse : ce que l'étal ou la bourse ne donne pas y
- *  reste. MyEdO/game#5602 */
-export function acheterLesPreparatifs(actions: ActionsDuNoyau, get: Get, compagnie: IdDeCompagnie, voyageurs: readonly string[], preparatifs: () => readonly Preparatif[], reserve = 0): void {
-  auxEtalsDuLieu(actions, get, compagnie, () => {
-    const s = get();
-    let depense = reserve;
-    payerALEtal(actions, get, preparatifs().flatMap((p) => achatsDuPreparatif(s, p, voyageurs)).filter(({ prix }) => {
-      if (refusDuMontant(s, fromBrass(depense + prix), cotisationDeLaCompagnie(s, compagnie))) return false;
-      depense += prix;
-      return true;
-    }));
-    return undefined;
+/** Le préparatif `p` une fois les `unites` prises. */
+function apresLesUnites(p: Preparatif, unites: readonly UniteDuPreparatif[]): Preparatif {
+  const manques = Object.fromEntries(Object.entries(p.manques).map(([id, n]) => [id, n - unites.filter((u) => u.heroId === id).length]));
+  return { ...p, present: p.present + unites.length, manques };
+}
+
+/** Ce que la compagnie prend à un étal : son échoppe, l'offre qui l'ouvre, et ses achats, à leur prix en sous de cuivre. */
+export interface EmpletteALEtal { echoppe: string; offre: string; achats: readonly AchatALEtal[]; prix: number }
+
+/** Les emplettes de la compagnie `compagnie` aux `etals` de son lieu (`etalsDuLieu`), l'un après l'autre, pour ce qui
+ *  manque aux `preparatifs`, dans leur ordre, payées de sa cotisation, dont `reserve`, en sous de cuivre, reste en bourse ;
+ *  ces préparatifs une fois les emplettes faites, et le premier `refus` que la bourse oppose à une unité à l'étal. PUR.
+ *  MyEdO/game#5602 */
+export function emplettesDesPreparatifs(
+  s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie, voyageurs: readonly string[], preparatifs: readonly Preparatif[],
+  { reserve = 0, etals = () => etalsDuLieu(s, compagnie) }: { reserve?: number; etals?: () => readonly EtalDuLieu[] } = {},
+): { emplettes: EmpletteALEtal[]; reste: readonly Preparatif[]; refus: RaisonDuRefus | null } {
+  let depense = reserve;
+  let refus: RaisonDuRefus | null = null;
+  const paie = (prix: number) => {
+    const refuse = refusDuMontant(s, fromBrass(depense + prix), cotisationDeLaCompagnie(s, compagnie));
+    refus ??= refuse;
+    if (refuse) return false;
+    depense += prix;
+    return true;
+  };
+  let reste = preparatifs;
+  const emplettes = voyageurs.length === 0 || preparatifs.every((p) => p.present >= p.requis) ? [] : etals().flatMap(({ echoppe, offre, lignes }): EmpletteALEtal[] => {
+    const enVente = new Map(lignes.filter((l) => l.refus === null && l.prix).map((l) => [l.id, { prix: toBrass(l.prix!), qty: l.qty }]));
+    const unites: UniteDuPreparatif[] = [];
+    reste = reste.map((p) => {
+      const prises = unitesDuPreparatif(enVente, p, voyageurs, paie);
+      unites.push(...prises);
+      return apresLesUnites(p, prises);
+    });
+    return unites.length ? [{
+      echoppe: echoppe.id, offre: offre.id, prix: unites.reduce((n, u) => n + u.prix, 0),
+      achats: unites.flatMap(({ heroId, articles }) => articles.map((article) => ({ article, heroId }))),
+    }] : [];
   });
-  fermerLEtal(actions, get);
+  return { emplettes, reste, refus };
+}
+
+/** La compagnie `compagnie` fait ses `emplettes` (`emplettesDesPreparatifs`) par les verbes du joueur, étal après étal ; un
+ *  étal dont le tirage pose son jet au lieu de s'ouvrir les arrête. MyEdO/game#5602 */
+export function faireLesEmplettes(actions: ActionsDuNoyau, get: Get, compagnie: IdDeCompagnie, emplettes: readonly EmpletteALEtal[]): void {
+  for (const { echoppe, offre, achats } of emplettes) {
+    actions.prendreLOffre(echoppe, offre, compagnie);
+    if (!get().merchant) return;
+    payerALEtal(actions, get, achats);
+    fermerLEtal(actions, get);
+  }
 }
