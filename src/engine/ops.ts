@@ -3185,14 +3185,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       // ZI 13 l.905
       case 'sansVoix': {
         const duree = durationFromCtx(ctx);
-        applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: duree, sansVoix: true, ...(ctx.source ? { source: ctx.source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}) }, sortie, cat);
+        applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: duree, sansVoix: true, ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}) }, sortie, cat);
         appliquer(o, duree);
         break;
       }
       // ZI 13 l.972
       case 'etatRetenu': {
         const duree = durationFromCtx(ctx);
-        (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, etatRetenu: o.etat.id, ...(ctx.source ? { source: ctx.source } : {}) });
+        (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, etatRetenu: o.etat.id, ...(source ? { source } : {}) });
         appliquer(o, duree);
         break;
       }

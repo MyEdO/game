@@ -24972,13 +24972,13 @@
       "page": 54,
       "note": "ADE II 04 l.118-133"
     },
+    "maison": "Le livre écrit « 0–19 » pour un d100 qui ne rend pas 0 : la rangée va de 01 à 19 (ADE II 04 l.124).",
     "entries": [
       {
         "min": 1,
         "max": 19,
         "id": "gobelins-et-snotlings",
         "label": "Gobelins et snotlings",
-        "maison": "Le livre écrit « 0–19 » pour un d100 qui ne rend pas 0 : la rangée va de 01 à 19 (ADE II 04 l.124).",
         "ops": []
       },
       {
