@@ -823,9 +823,19 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération" }, sense: { label: "sens" } }),
   statusMod: nommerChamps(z.strictObject({
     op: z.literal('statusMod'),
-    amount: formulaSchema,
+    amount: formuleSansTirageSchema,
+    /** Le Statut ne change que devant l'un de ces groupes. DPG 19 l.101 */
+    groupes: refs('groupe', { min: 1, sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
+    plancher: statutSchema.optional(),
     durationDays: formulaSchema.optional(),
-  }), { op: { label: "opération" }, amount: { label: "modificateur", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationDays: { label: 'durée en jours', hint: 'Absente : la prochaine aventure', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }),
+    ...champsDuModExecute,
+  }).refine((o) => o.durationDays == null || !o.pourLaProchaineAventure, { path: ['durationDays'], message: 'Une seule durée pour le modificateur de Standing.' }), {
+    op: { label: 'opération' }, amount: { label: 'Standing (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    groupes: { label: 'devant', hint: 'Absent : devant tous. Devant un groupe seulement, les Revenus et les gages n’en tiennent pas compte', texte: { regime: 'technique' } },
+    plancher: { label: 'Statut au moins égal à' },
+    durationDays: { label: 'durée en jours', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    pourLaProchaineAventure: { label: 'pour la prochaine aventure' },
+  }),
 
   attrMod: modDAttributExecuteSchema,
   critOnRoll: nommerChamps(z.strictObject({
@@ -3717,7 +3727,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   faveurRabaissee: 'Faveur due rabaissée d’un niveau',
   modDeGain: 'Modificateur des Tests de gain de l’Entreprise',
   failliteBancaire: 'Vérification de faillite bancaire',
-  statusMod: 'Standing temporaire',
+  statusMod: 'Modificateur de Statut',
   grantReverseToken: 'Jeton d’inversion (prochaine aventure)',
   castWard: 'Aura anti-Sort (Langue)',
   arrowWard: 'Bouclier anti-projectiles',

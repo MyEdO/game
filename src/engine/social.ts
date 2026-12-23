@@ -10,14 +10,15 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import type { EcartDeStatut } from '../data/schemas/grammaire/mecanique';
 import type { ActiveEffect, Combatant, EffectSource } from './types';
-import { effetsAgissants, type EffetSuspendable } from './suspension';
+import { valeurSansTirage } from './formule';
+import { groupMatch } from './groups';
+import { effetsAgissants } from './suspension';
+import { passiveMods } from './trauma';
 
-/** Ce que lisent les Statuts d'un personnage : carrière, niveau, effets actifs (forme structurelle, que la
- *  Condition PARTY-level `status` de `flowCore.ts` partage avec `Combatant`). */
+/** Ce que lit le Statut tenu d'un personnage, bâti ou non : sa carrière et son niveau. */
 export interface PorteurDeStatut {
   career?: string;
   careerLevel?: number;
-  activeEffects?: readonly (EffetSuspendable & { statusMod?: number; echelonMod?: number })[];
 }
 
 /** Statut d'un personnage dont la carrière ou le niveau est introuvable dans la donnée. */
@@ -46,13 +47,15 @@ export function decalerLeStatut(statut: Status, delta: number): Status {
   return { tier, standing };
 }
 
-/** Statut EFFECTIF : le Statut de carrière décalé de la SOMME des `statusMod` actifs, puis des Échelons perdus
- *  (`echelonMod`), jusqu'au plus bas. SEUL lecteur du Statut d'un personnage. LDB 08 l.101, LDB 23 l.234 ; CRB 048 l.206 */
-export function actorStatus(c: PorteurDeStatut, cat: Catalogue = catalogueDuProcessus()): Status {
-  const effets = effetsAgissants(c);
-  const { tier, standing } = decalerLeStatut(statutTenu(c, cat), effets.reduce((s, e) => s + (e.statusMod ?? 0), 0));
-  const rang = Math.max(0, ECHELONS_DE_STATUT.indexOf(tier) + effets.reduce((s, e) => s + (e.echelonMod ?? 0), 0));
-  return { tier: ECHELONS_DE_STATUT[rang], standing };
+/** Statut EFFECTIF : le Statut de carrière décalé de la SOMME des passifs `statusMod`, puis des Échelons perdus
+ *  (`echelonMod`), jusqu'au plus bas, relevé au plus haut `plancher`. Un passif à `groupes` ne compte que devant un public
+ *  `devant` (les ids de ses Groupes) qui en est. SEUL lecteur du Statut d'un personnage. LDB 08 l.101, LDB 23 l.234 ;
+ *  CRB 048 l.206 ; DPG 19 l.101 */
+export function actorStatus(c: Combatant, cat: Catalogue = catalogueDuProcessus(), devant: readonly string[] = []): Status {
+  const mods = passiveMods(c, cat).flatMap(({ op }) => (op.op === 'statusMod' && (!op.groupes || op.groupes.some((g) => groupMatch(g, devant, cat))) ? [op] : []));
+  const { tier, standing } = decalerLeStatut(statutTenu(c, cat), mods.reduce((s, op) => s + valeurSansTirage(op.amount, c, cat), 0));
+  const rang = Math.max(0, ECHELONS_DE_STATUT.indexOf(tier) + effetsAgissants(c).reduce((s, e) => s + (e.echelonMod ?? 0), 0));
+  return mods.reduce<Status>((statut, op) => statutAuMoins(statut, op.plancher), { tier: ECHELONS_DE_STATUT[rang], standing });
 }
 
 /** Source des Standings perdus aux devoirs du rang (`perdreUnStanding`). CRB 048 l.19 */
@@ -68,7 +71,7 @@ export const standingsPerdus = (c: Pick<Combatant, 'activeEffects'>): number => 
  *  CRB 048 l.19-25 */
 export function perdreUnStanding(c: Combatant, label: string, cat: Catalogue = catalogueDuProcessus()): number | null {
   if (statutTenu(c, cat).standing - standingsPerdus(c) - 1 > 0) {
-    c.activeEffects = [...(c.activeEffects ?? []), { label, bonus: 0, duration: { scale: 'permanent' }, statusMod: -1, source: { ...CHARGES_DU_POUVOIR } }];
+    c.activeEffects = [...(c.activeEffects ?? []), { label, bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'statusMod', amount: -1 }], source: { ...CHARGES_DU_POUVOIR } }];
     return null;
   }
   c.activeEffects = (c.activeEffects ?? []).filter((e) => !standingPerdu(e));
@@ -103,9 +106,9 @@ export function statusMeets(actual: Status, need: Status): boolean {
   return ecartDeStatut(actual, need) >= 0;
 }
 
-/** Le Statut auquel se comptent les gains d'un héros de Statut `sien` : `statut` quand il passe le sien, sinon le sien. PUR.
- *  LDB 08 l.110 ; ADE3 06 l.40 ; Lustria 88 l.52 */
-export const statutDesGains = (sien: Status, statut: Status | undefined): Status => (statut && !statusMeets(sien, statut) ? statut : sien);
+/** Le plus haut de `statut` et de `plancher` : le Statut auquel se comptent des gains, ou celui qu'un public reconnaît. PUR.
+ *  LDB 08 l.110 ; ADE3 06 l.40 ; Lustria 88 l.52 ; DPG 19 l.101 */
+export const statutAuMoins = (statut: Status, plancher: Status | undefined): Status => (plancher && !statusMeets(statut, plancher) ? plancher : statut);
 
 /** Un tirage sur la table Capricieux (MSRC 15 l.151-159) : le jet et le modificateur de DR de sa rangée. PUR. */
 export function tirerLeCapricieux(rng: RNG, cat: Catalogue = catalogueDuProcessus()): { roll: number; dr: number } {

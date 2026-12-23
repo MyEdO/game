@@ -23,7 +23,7 @@
  * délègue (appliquer une feuille, ouvrir une modale de Test, suspendre, reprendre) vit chez ses hôtes
  * du noyau (`runFlow`, `runCombatFlow`…).
  */
-import { casierPorte, rangDeGravite, type Casier } from './justice';
+import { casierPorte, rangDeGravite } from './justice';
 import { contactPorte, contactPresent, memeContact, type Contact } from './contacts';
 import { INDICE_TEMPLATE, type IndiceTemplate } from './indiceDeLInstance';
 import type { z } from 'zod';
@@ -49,7 +49,7 @@ import { catalogueDu } from './catalogueDu';
 import type { RaisonDuRefus } from './journal';
 import { rangDuMois, toDate } from './clock';
 import type { Status } from './money';
-import type { CharKey, Difficulty, EffectSource, HitLocation } from './types';
+import type { CharKey, Combatant, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
@@ -61,7 +61,7 @@ import { refCouvre, type Id } from '../data/schemas/grammaire/ref';
 // Type SEUL (effacé à la compilation — aucun cycle runtime) : `StakeRef` est la forme canonique de la
 // zone d'enjeu, et la redéclarer ici serait la 2ᵉ source du même vocabulaire que #1117 combat.
 import type { StakeRef } from '../data';
-import { actorStatus, ecartDeStatuts, statusMeets, type PorteurDeStatut } from './social';
+import { actorStatus, ecartDeStatuts, statusMeets, statutTenu } from './social';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
@@ -235,8 +235,9 @@ export interface ActorView {
   joursSansManger?: number;
   /** Score de chaque jauge de personnage (`jauges.json`), sa base sans état, lu par `compare` via `{who, jauge}`. */
   jauges?: Readonly<Record<string, number>>;
-  /** Statut effectif (`actorStatus`), lu par `compare` via `{who, ecart}`. Absent sans carrière. LDB 08 l.9-11 */
-  statut?: Status;
+  /** Statut effectif devant un public, les ids de ses Groupes (`actorStatus`), lu par `compare` via `{who, ecart}`. Absent sans
+   *  carrière. LDB 08 l.9-11 ; DPG 19 l.101 */
+  statut?: (devant: readonly string[]) => Status;
 }
 
 /** SÉLECTEUR de héros d'une Condition de groupe : un héros au moins (`any`), tout le groupe (`all`), ou
@@ -251,25 +252,7 @@ export type { Condition } from '../data/schemas/grammaire/mecanique';
 export interface ConditionCtx {
   flags: Record<string, boolean>;
   gameTime: number;
-  party?: { id?: string; dead?: boolean; items?: { trappingId?: string; qty?: number; spec?: string }[];
-    /** Compétences possédées (#711 `skill`) — instances brutes, comme `Combatant.skills`. */
-    skills?: { id: string; spec?: string; advances?: number }[];
-    /** Talents possédés (`talent`) — instances brutes, comme `Combatant.talents`. */
-    talents?: readonly { talentId: string; spec?: string }[];
-    /** Carrière/espèce/niveau de carrière courants (#711 `career`/`species`/`status`) — bruts,
-     *  comme `Combatant.career`/`species`/`careerLevel`. */
-    career?: string; species?: string; careerLevel?: number;
-    /** Carrières un jour portées (`classeDeCarriere` `depuis: 'toujours'`), comme `Combatant.careerHistory`. */
-    careerHistory?: Readonly<Record<string, number>>;
-    /** Le héros connaît un expert (`expertConnu`), comme `Combatant.expertConnu`. */
-    expertConnu?: true;
-    /** Ce que la justice retient de lui, comme `Combatant.casier`. */
-    casier?: Casier;
-    /** Ses Contacts, comme `Combatant.contacts`. */
-    contacts?: readonly Contact[];
-    /** Effets actifs (`statusMod` : Standing temporaire lu par `actorStatus` ; `effectId` : l'effet durable lu par la
-     *  Condition `effetDurable`). */
-    activeEffects?: readonly (NonNullable<PorteurDeStatut['activeEffects']>[number] & { effectId?: string })[] }[];
+  party?: readonly Combatant[];
   money?: Purse;
   /** Budget d'Activités NET de chaque participant de l'intermède ouvert, par id de héros — lu par la Condition
    *  `activitesDuGroupe`. Absent hors intermède. */
@@ -416,7 +399,7 @@ function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined
   if ('jauge' in sel) return a.jauges?.[sel.jauge.id];
   if ('ecart' in sel) {
     const autre = sel.who === 'caster' ? ctx.target : ctx.caster;
-    return a.statut && autre?.statut && ecartDeStatuts(sel.ecart, a.statut, autre.statut);
+    return a.statut && autre?.statut && ecartDeStatuts(sel.ecart, a.statut(autre.groups), autre.statut(a.groups));
   }
   return a[sel.field];
 }
@@ -566,7 +549,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'ecartAvecLInterlocuteur': {
       const testeur = ctx.target?.statut;
       const autre = ctx.interlocuteur?.statut;
-      return !!testeur && !!autre && applyCompareOp(ecartDeStatuts(cond.ecart, testeur, autre), cond.op, cond.value);
+      return !!testeur && !!autre && applyCompareOp(ecartDeStatuts(cond.ecart, testeur(ctx.interlocuteur!.groups), autre), cond.op, cond.value);
     }
     case 'slThreshold': {
       const seuil = valeurComparee(cond.value, ctx);
@@ -656,7 +639,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'effetDurable': return matchParty(ctx, 'any', (m) => effetAgit(m, cond.id));
     case 'talent': return matchParty(ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
-    case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(actorStatus(cond.carriere === 'entree' ? { career: m.career, careerLevel: 1 } : m, cat), cond.atLeast));
+    case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(cond.carriere === 'entree' ? statutTenu({ career: m.career, careerLevel: 1 }, cat) : actorStatus(m, cat, ctx.interlocuteur?.groups), cond.atLeast));
     case 'all': return cond.of.every((c) => evalCondition(c, ctx, cat));
     case 'any': return cond.of.some((c) => evalCondition(c, ctx, cat));
     case 'not': return !evalCondition(cond.of, ctx, cat);

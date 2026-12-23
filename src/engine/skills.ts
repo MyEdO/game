@@ -365,7 +365,7 @@ export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut
     && (!r.mendicite || !!test.begging) && (r.when === undefined || evalCondition(r.when, cc, cat)), cat);
   const ligne = test.reaction === 'opinions-extremes' ? sousUneOpinionExtreme(lue, test, cat) : lue;
   if (!ligne) return m;
-  const label = t('social.ligneDeStatut', { rangee: ligne.label, cote: coteDesStatuts(actorStatus(testeur, cat), test.vsStatus) });
+  const label = t('social.ligneDeStatut', { rangee: ligne.label, cote: coteDesStatuts(actorStatus(testeur, cat, test.vsGroups), test.vsStatus) });
   verser(m, { ...(hasActiveFlag(testeur, 'penalitesDeStatutIgnorees') ? sansPenalite(ligne) : ligne), label });
   return m;
 }

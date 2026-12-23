@@ -6160,7 +6160,8 @@
                       "ops": [
                         {
                           "op": "statusMod",
-                          "amount": -1
+                          "amount": -1,
+                          "pourLaProchaineAventure": "jusquALaFin"
                         }
                       ]
                     }

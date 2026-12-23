@@ -5763,6 +5763,8 @@ export const fr = {
   'codex.op.argent.enSous': '{valeur} sou(s) de cuivre',
   'codex.op.statut.perd': 'perd {n} Standing{duree}',
   'codex.op.statut.gagne': 'gagne {n} Standing{duree}',
+  'codex.op.statut.plancher': 'a un Statut d’au moins {statut}{duree}',
+  'codex.op.statut.devant': ' devant : {groupes}',
   'codex.op.jetonDInversion': 'peut inverser {quoi}{contexte} une fois pendant sa prochaine aventure',
   'codex.op.jetonDInversion.illimite': 'peut inverser {quoi}{contexte} à chaque Test pendant sa prochaine aventure',
   'codex.op.jetonDInversion.car': 'un Test {car}',
