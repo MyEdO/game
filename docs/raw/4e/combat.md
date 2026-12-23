@@ -426,6 +426,22 @@ Un adversaire en selle ou une créature d'une autre forme a son propre tableau. 
 
 **Cible endormie ou inconsciente.** Au corps à corps, tu touches sans lancer. (LDB 14 l.102)
 
+#### L'arme de mêlée › Sans la bonne Compétence de mêlée
+
+**Attaque avec ta Capacité de Combat.** L'arme garde ses Défauts et perd ses Atouts. (LDB 62 l.139)
+
+- **Fléau** : il devient Dangereux. (LDB 62 l.147)
+- **Arme de cavalerie, à pied** : à deux mains, elle se manie comme une arme à deux mains. (LDB 62 l.143)
+
+#### L'arme de mêlée › Allonge
+
+**Jusqu'à 4 mètres** avec une arme Très longue, 6 mètres avec une arme Considérable, au lieu de 2. (LDB 62 l.163, LDB 62 l.164)
+
+**Au choix de la table :** (LDB 62 l.168)
+
+- **Ton arme est plus longue** : il a −10 pour te toucher. (LDB 62 l.172)
+- **Entrer au contact** : ton Action, un Test opposé de Corps à corps. Le vainqueur choisit si vous combattez au contact. Toute arme plus longue que Courte n'y est plus qu'une arme improvisée. (LDB 62 l.176)
+
 ### Preuves
 
 Attaquer est l'une des Actions les plus fréquentes en combat. **Pour une attaque à distance**, l'arme doit être à la bonne portée et la cible dans la Ligne de Vue. **Pour une attaque de Corps à corps**, il faut pouvoir charger ou être déjà *Engagé* avec la cible, une arme prête en main (`LDB 13 l.113-114`). En l'absence d'indication contraire, toute Difficulté de Combat est supposée **Intermédiaire (+0)** (`LDB 13 l.117-118`).
@@ -1724,6 +1740,7 @@ Certains Talents en donnent aussi, et le MJ peut en donner pour d'autres raisons
 
 - **Tous** : tu perds un Test opposé en combat. (LDB 14 l.219)
 - **Tous** : tu perds une Blessure. (LDB 14 l.219)
+- **Tous** : tu subis un État. (LDB 16 l.7)
 - **Tous** : le combat s'arrête. (LDB 14 l.219)
 - **1** : tu n'en as gagné aucun ce Round. (LDB 14 l.219)
 - **1** : tu finis le Round en sous-nombre. (LDB 14 l.219)

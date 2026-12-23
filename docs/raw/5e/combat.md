@@ -594,6 +594,20 @@ Une créature d'une autre forme peut avoir son propre tableau. (CRB 036 l.21)
 
 **Double raté, mais plus haut DR.** Dans un Test opposé, tu gagnes l'échange et tu subis quand même ta Maladresse. (CRB 036 l.96)
 
+#### L'arme de mêlée › Sans la bonne Compétence de mêlée
+
+**Attaque avec ta Capacité de Combat.** L'arme garde ses Défauts et perd ses Atouts. (CRB 036 l.123)
+
+- **Arme d'escrime** : tu peux aussi prendre Corps à corps (Base), sans ses Atouts. (CRB 036 l.137)
+- **Fléau** : il devient Dangereux. (CRB 036 l.138)
+- **Arme de cavalerie, à pied** : à deux mains, Corps à corps (Arme à deux mains) sans malus ; à une main, c'est une arme improvisée. (CRB 036 l.135, CRB 036 l.136)
+
+#### L'arme de mêlée › Allonge
+
+**Jusqu'à 4 mètres** avec une arme Très longue, 6 mètres avec une arme Considérable, au lieu de 2. (CRB 036 l.145, CRB 086 l.42, CRB 086 l.43)
+
+**Ton arme est plus longue que la sienne** : +1 DR à ta défense. (CRB 036 l.144)
+
 ### Preuves
 
 **Prérequis** (`CRB 036 l.5`) :
@@ -1212,8 +1226,6 @@ Sans rien de tout cela, le Test est Intermédiaire (+0 DR). Tout s'additionne au
 - **−2 DR** : arme en main secondaire. (CRB 036 l.170)
 - **−2 DR** : tu vises une localisation précise. (CRB 036 l.179)
 
-**Son arme est plus longue que la tienne.** Il a +1 DR à sa défense. (CRB 036 l.144)
-
 ### Preuves
 
 Les Combat Tests sont **en général Challenging (+0 SL)** ; les circonstances peuvent accorder un modificateur de SL positif ou négatif aux Ranged ou Melee Tests (`CRB 036 l.149`). **Ces modificateurs ne s'appliquent qu'aux Attack Tests**, jamais aux Tests faits pour s'opposer à une attaque : le +1 SL qu'un attaquant tire de l'outnumbering n'inflige pas automatiquement –1 SL au Melee Test du défenseur qui pare le coup (`CRB 036 l.151`). Modificateurs de SL et moment d'application : [SL Modifiers](tests.md#sl-modifiers--origine-moment-dapplication-et-marge-du-gm).
@@ -1791,9 +1803,11 @@ Le Scatter peut servir **chaque fois qu'une direction aléatoire est requise** (
 #### Prendre le dessus › Gagner
 
 - **Tu gagnes un Test opposé de Corps à corps** en combat, en attaque ou en défense. (CRB 037 l.11)
+- **Tu charges** une cible à une distance d'au moins ton Mouvement. (CRB 035 l.41)
+- **Il rate son désengagement**, ou il fuit alors que vous êtes Engagés. (CRB 035 l.51, CRB 035 l.57)
 - **Un allié te le donne** par un Test de Commandement. (CRB 037 l.29)
 
-Certains Talents et Traits en donnent aussi. (CRB 037 l.17)
+**Impossible** tant que tu as Peur. (CRB 041 l.25)
 
 #### Prendre le dessus › Perdre
 
@@ -1806,6 +1820,8 @@ Certains Talents et Traits en donnent aussi. (CRB 037 l.17)
 
 **Tu perds l'Élan** pour l'un de ces effets : (CRB 037 l.17)
 
+- te désengager sans malus ; (CRB 035 l.47)
+- frapper un adversaire Engagé qui fuit ; (CRB 035 l.57)
 - attaquer aussitôt avec ta seconde arme ; (CRB 036 l.214)
 - piétiner un adversaire plus petit que toi ; (CRB 115 l.260)
 - essayer de le donner à un allié ; (CRB 037 l.29)

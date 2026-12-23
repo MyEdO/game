@@ -155,20 +155,14 @@
           "4e/etats#principes-généraux",
           "4e/etats#états-multiples-et-cumul",
           "4e/etats#états-et-détermination",
-          [
-            "5e/etats#conditions--règles-générales--durée-momentum-cumul-et-liste-fermée",
-            "Durée, cumul et liste des États"
-          ]
+          "5e/etats#conditions--règles-générales--durée-momentum-cumul-et-liste-fermée"
         ]
       },
       {
         "titre": "À Terre",
         "sections": [
           "4e/etats#à-terre",
-          [
-            "5e/etats#prone--à-terre",
-            "À Terre"
-          ]
+          "5e/etats#prone--à-terre"
         ]
       },
       {
@@ -196,50 +190,35 @@
         "titre": "Empêtré",
         "sections": [
           "4e/etats#empêtré",
-          [
-            "5e/etats#entangled--entravé--strength-of-materials",
-            "Empêtré"
-          ]
+          "5e/etats#entangled--entravé--strength-of-materials"
         ]
       },
       {
         "titre": "Empoisonné",
         "sections": [
           "4e/etats#empoisonné",
-          [
-            "5e/etats#poisoned--empoisonné---1-sl-wound-perdue-et-endurance",
-            "Empoisonné"
-          ]
+          "5e/etats#poisoned--empoisonné---1-sl-wound-perdue-et-endurance"
         ]
       },
       {
         "titre": "En Flammes",
         "sections": [
           "4e/etats#en-flammes",
-          [
-            "5e/etats#ablaze--en-feu--damage-en-fin-de-round",
-            "En Flammes"
-          ]
+          "5e/etats#ablaze--en-feu--damage-en-fin-de-round"
         ]
       },
       {
         "titre": "Exténué",
         "sections": [
           "4e/etats#exténué",
-          [
-            "5e/etats#fatigued--fatigué---1-sl-et-repos",
-            "Exténué"
-          ]
+          "5e/etats#fatigued--fatigué---1-sl-et-repos"
         ]
       },
       {
         "titre": "Hémorragique",
         "sections": [
           "4e/etats#hémorragique",
-          [
-            "5e/etats#bleeding--hémorragie--wound-perdue-par-round-et-mort-à-0-wounds",
-            "Hémorragique"
-          ],
+          "5e/etats#bleeding--hémorragie--wound-perdue-par-round-et-mort-à-0-wounds",
           "4e/etats#hémorragique--variante-aux-armes"
         ]
       },
@@ -247,10 +226,7 @@
         "titre": "Inconscient",
         "sections": [
           "4e/etats#inconscient",
-          [
-            "5e/etats#unconscious--inconscient-helpless-et-réveil",
-            "Inconscient"
-          ]
+          "5e/etats#unconscious--inconscient-helpless-et-réveil"
         ]
       },
       {
@@ -263,19 +239,13 @@
         "titre": "Sonné",
         "sections": [
           "4e/etats#sonné",
-          [
-            "5e/etats#stunned--étourdi--movement-réduit-et-seuil-dunconscious",
-            "Sonné"
-          ]
+          "5e/etats#stunned--étourdi--movement-réduit-et-seuil-dunconscious"
         ]
       },
       {
         "titre": "Souillé",
         "sections": [
-          [
-            "5e/etats#besmirched--souillé--disadvantage-en-fellowship",
-            "Souillé"
-          ]
+          "5e/etats#besmirched--souillé--disadvantage-en-fellowship"
         ]
       },
       {

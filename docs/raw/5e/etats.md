@@ -28,6 +28,25 @@
 
 ## CONDITIONS — règles générales : durée, Momentum, cumul et liste fermée
 
+### Règle
+
+#### Subir un État
+
+- **Tu perds l'Élan** dès que tu en reçois un. Tu peux le regagner ensuite. (CRB 042 l.7)
+- **Chaque État dit combien il dure.** Un sort ou une Blessure critique peut en décider autrement. (CRB 042 l.5)
+
+#### En avoir plusieurs
+
+- **Le même plusieurs fois** : les malus s'ajoutent. Trois États Exténué donnent −3 DR à tous tes Tests. (CRB 042 l.11)
+- **Des États différents** : seul le plus fort malus compte. Deux Exténué et un Sonné donnent −2 DR, pas −3 DR. (CRB 042 l.13)
+- **À Terre, Inconscient, Souillé et Surpris** : tu l'es ou tu ne l'es pas. (CRB 042 l.49, CRB 042 l.111, CRB 042 l.125, CRB 042 l.133)
+
+#### S'en défaire tout de suite
+
+**Dépense un point de Chance** : tu retires un État. (CRB 042 l.33, CRB 025 l.11)
+
+### Preuves
+
 Le chapitre **CONDITIONS** (`CRB 042 l.3`) pose les **Conditions** comme la représentation des effets de ce qui peut arriver au personnage en cours d'aventure ; on les note sur une feuille volante ou par des jetons. Chaque Condition porte **dans sa propre description** la durée habituelle de ses effets ; mais la **cause** d'une Condition — un Spell, une Critical Wound — peut **passer outre** cette durée (`CRB 042 l.5`).
 
 > « Conditions represent the effects of things that can happen to you in the course of your adventures. The Conditions you suffer from can be recorded on a scrap sheet of paper, or you can use chits or counters to represent them. Each Condition explains how long any effects usually last in its description; however, it is possible the cause of a Condition — such as a Spell or Critical Wound — may override this. » — `CRB 042 l.5`
@@ -177,6 +196,20 @@ La liste complète ne compte que treize Conditions (`CRB 042 l.17-29`) et *Fear*
 
 ## Ablaze — en feu : Damage en fin de Round
 
+### Règle
+
+#### Effets
+
+**À la fin du Round, tu subis 1d10 Dégâts**, +1 par État En Flammes après le premier. Retranche ton Bonus d'Endurance et l'armure de ton endroit le moins protégé. (CRB 042 l.41)
+
+**Si tu tombes à 0**, tu subis une Blessure critique au corps. (CRB 042 l.41)
+
+#### S'en défaire
+
+**Test d'Athlétisme.** Réussi, retires-en 1, et 1 de plus par DR après le premier. Plus facile dans le sable, plus dur dans une cuisine pleine d'huile. (CRB 042 l.43)
+
+### Preuves
+
 *Ablaze*, c'est **être en feu**. La Condition ne s'applique normalement qu'aux créatures **inflammables** (vêtements combustibles, par exemple), mais certains effets magiques et divins embrasent même l'ininflammable (`CRB 042 l.39`).
 
 **Effet.** À la **fin de chaque Round**, on subit **1d10 Damage**, réduits par le **Toughness Bonus** et par les **Armour Points de la Hit Location la moins protégée**. Chaque *Ablaze* supplémentaire ajoute **+1 Damage** : trois *Ablaze* infligent 1d10 + 2 Damage. Si ces Damage **réduisent à 0 Wounds**, on subit une **Critical Wound au Body** (`CRB 042 l.41`).
@@ -227,6 +260,19 @@ Le résumé d'Appendix IV omet toute la `l.39` — la Condition « normally appl
 
 ## Besmirched — souillé : Disadvantage en Fellowship
 
+### Règle
+
+#### Effets
+
+- **Tu es couvert d'immondices** : un Désavantage à tous tes Tests de Sociabilité. (CRB 042 l.47)
+- **Il ne se cumule pas.** (CRB 042 l.49)
+
+#### S'en défaire
+
+**Lave-toi.** (CRB 042 l.47)
+
+### Preuves
+
 *Besmirched*, c'est être **couvert d'immondices** — effluents, sang fétide, mucus de troll ou autre substance répugnante. Pas une simple crotte de rat sous la semelle : être *Besmirched*, c'est être **saturé** de saleté nocive. **Tant qu'on n'a pas pu se laver**, on subit **Disadvantage à tous les Fellowship Tests** (`CRB 042 l.47`).
 
 **Ne s'empile pas** : on est *Besmirched* ou on ne l'est pas (`CRB 042 l.49`).
@@ -258,6 +304,28 @@ Le retrait tient à « a chance to clean yourself » (`CRB 042 l.47`) : ni duré
 ---
 
 ## Bleeding — hémorragie : Wound perdue par Round et mort à 0 Wounds
+
+### Règle
+
+#### Effets
+
+**Perds 1 Blessure à la fin du Round**, sans compter ni Bonus d'Endurance ni armure. (CRB 042 l.53)
+
+#### À 0 Blessure
+
+1. **Tu ne perds plus de Blessures**, mais fais un Test de Résistance Intermédiaire (+0 DR) à la fin du Round. Raté, tu tombes Inconscient. (CRB 042 l.53)
+2. **Inconscient, lance 1d10 à la fin du Round** : tu meurs si tu fais ton nombre d'États Hémorragique ou moins. (CRB 042 l.55)
+3. **Un 10 te sauve un peu** : 1 de moins. (CRB 042 l.55)
+
+**Tu meurs aussitôt** si tu en as dix ou plus. Et tu ne te réveilles pas tant qu'il en reste. (CRB 042 l.55)
+
+#### S'en défaire
+
+- **Chaque Blessure guérie**, par n'importe quel moyen, en retire 1. (CRB 042 l.57)
+- **Test de Guérison Intermédiaire (+0 DR)** : réussi, il en retire le Bonus d'Intelligence du soigneur + ses DR. (CRB 042 l.57)
+- **Un bandage** : une Action, sans Test, en retire 1. Il peut aller avec le Test de Guérison, même raté. (CRB 042 l.57)
+
+### Preuves
 
 *Bleeding*, c'est **saigner abondamment**.
 
@@ -323,6 +391,20 @@ Le chapitre des Conditions fixe le Heal Test qui retire des *Bleeding* à **Chal
 
 ## Blinded — aveuglé
 
+### Règle
+
+#### Effets
+
+- **Tu ne vois rien** : pas de tir, pas de lecture. (CRB 042 l.61)
+- **Un Désavantage au corps à corps**, et aux Tests où voir aide beaucoup, comme grimper ou chevaucher. (CRB 042 l.61)
+- **On te frappe avec un Avantage** au corps à corps, sauf si l'attaquant est Aveuglé lui aussi. (CRB 042 l.61)
+
+#### S'en défaire
+
+**Tout seul** : un de moins à la fin de ton Tour. Causé par un poison ou une blessure, il peut durer plus. (CRB 042 l.63)
+
+### Preuves
+
 *Blinded* : un éclair aveuglant, du sang dans les yeux ou une terrible blessure empêche de voir (`CRB 042 l.61`).
 
 **Effet** (`CRB 042 l.61`) :
@@ -365,6 +447,21 @@ Le chapitre 042 dit qu'un *Blinded* de poison ou de blessure « may persist for 
 ---
 
 ## Broken — brisé : fuite et ralliement
+
+### Règle
+
+#### Effets
+
+- **Tu fuis** avec ton Mouvement et tu cours avec ton Action, jusqu'à trouver une cachette hors de vue. Là, ton Action sert à mieux te cacher. (CRB 042 l.67)
+- **−1 DR à tous les Tests**, sauf pour courir ou te cacher. (CRB 042 l.67)
+
+#### S'en défaire
+
+- **À la fin du Round, si tu n'es pas Engagé** : Test de Calme. Réussi, retires-en 1, et 1 de plus par DR après le premier. (CRB 042 l.69)
+- **Un Round entier caché**, hors de vue de tout ennemi : 1 de moins. (CRB 042 l.69)
+- **Un allié t'encourage** par un Test de Commandement réussi : 1 de moins, et 1 de plus par DR après le premier. (CRB 037 l.27)
+
+### Preuves
 
 *Broken*, c'est être **terrifié, vaincu, paniqué**, ou autrement convaincu qu'on va mourir (`CRB 042 l.67`).
 
@@ -434,6 +531,18 @@ Le résumé d'Appendix IV emploie le Move **et** l'Action à Flee, là où le ch
 
 ## Deafened — assourdi
 
+### Règle
+
+#### Effets
+
+**Tu ne comprends pas ce qu'on te dit**, sauf si tu peux lire sur les lèvres avec le Talent qui le permet. (CRB 042 l.73)
+
+#### S'en défaire
+
+**Chaque minute, soit 6 Rounds** : Test de Résistance Intermédiaire (+0 DR). Réussi, retires-en 1, et 1 de plus par DR après le premier. (CRB 042 l.73)
+
+### Preuves
+
 *Deafened* : un bruit violent ou un coup à la tête rend **temporairement sourd**. Tant qu'on a un *Deafened*, on **ne comprend pas ce que disent les autres personnages**, sauf à pouvoir employer le Talent ***Lip Reading***. **Toutes les minutes (6 Rounds)**, on peut faire un **Challenging (+0 SL) Endurance** Test : un succès retire 1 *Deafened*, plus 1 par SL au-delà du premier (`CRB 042 l.73`).
 
 Texte verbatim complet :
@@ -464,6 +573,31 @@ La définition ne porte qu'un effet : ne pas comprendre ce que disent les autres
 ---
 
 ## Entangled — entravé : STRENGTH OF MATERIALS
+
+### Règle
+
+#### Effets
+
+- **Pas de Mouvement.** (CRB 042 l.77)
+- **−1 DR aux actions où tu bouges**, Empoignade comprise. (CRB 042 l.77)
+
+#### S'en défaire
+
+**Ton Action** : Test opposé de Force contre ce qui te tient. Réussi, retires-en 1, et 1 de plus par DR après le premier. (CRB 042 l.77)
+
+#### Ce qui te tient n'a pas de Force
+
+| Matière | Force |
+|---|---|
+| Laine | 10 |
+| Ficelle | 25 |
+| Corde | 45 |
+| Menottes | 65 |
+| Grosse chaîne de fer | 105 |
+
+(CRB 042 l.85-89)
+
+### Preuves
 
 *Entangled* : on est **pris dans quelque chose qui restreint le mouvement** — cordes, toile d'araignée, ou la poigne ferme d'un adversaire (`CRB 042 l.77`).
 
@@ -525,6 +659,21 @@ Hors du chapitre — **Combat Modifiers** : la table **MELEE ATTACK MODIFIERS** 
 ---
 
 ## Fatigued — fatigué : -1 SL et repos
+
+### Règle
+
+#### Effets
+
+**−1 DR à tous tes Tests.** (CRB 042 l.93)
+
+#### S'en défaire
+
+- **Une nuit de sommeil**, après une journée de travail dur, une marche forcée ou un poison. (CRB 042 l.95)
+- **Quelques minutes**, après un combat éprouvant, une Frénésie ou un État Sonné. (CRB 042 l.95)
+- **En ôtant la cause**, pour une charge trop lourde, une maladie, le froid ou la chaleur. (CRB 042 l.97)
+- **Une prière ou un sort.** (CRB 042 l.93)
+
+### Preuves
 
 *Fatigued*, c'est être **épuisé ou stressé**, et avoir besoin de repos. On subit **−1 SL à tous les Tests**. Un *Fatigued* se retire normalement par **le repos, une Prayer ou un Spell** (`CRB 042 l.93`).
 
@@ -678,6 +827,20 @@ Le résumé d'Appendix IV omet la clause « The Difficulty of these Tests is det
 
 ## Prone — à terre
 
+### Règle
+
+#### Effets
+
+- **Ton Mouvement** sert à te relever, ou à ramper de la moitié de ta Marche en mètres. (CRB 042 l.109)
+- **Un Désavantage aux Tests où tu bouges.** (CRB 042 l.109)
+- **On te frappe avec un Avantage** au corps à corps. (CRB 042 l.109)
+
+#### S'en défaire
+
+**Relève-toi**, avec ton Mouvement. (CRB 042 l.109, CRB 042 l.111)
+
+### Preuves
+
 *Prone* : on est **tombé à terre**, parce qu'on a trébuché ou qu'on a été frappé par quelque chose de bien gros (`CRB 042 l.109`).
 
 **Effet** (`CRB 042 l.109`) :
@@ -726,6 +889,21 @@ La définition ne traite que des Melee Attacks contre soi, qui bénéficient d'*
 ---
 
 ## Stunned — étourdi : Movement réduit et seuil d'Unconscious
+
+### Règle
+
+#### Effets
+
+- **La moitié de ton Mouvement.** Tu gardes ton Action. (CRB 042 l.115)
+- **−1 DR à tous tes Tests.** (CRB 042 l.115)
+- **Plus d'États Sonné que ton Bonus d'Endurance** : tu tombes Inconscient. (CRB 042 l.119)
+
+#### S'en défaire
+
+- **À la fin du Round** : Test de Résistance Intermédiaire (+0 DR). Réussi, retires-en 1, et 1 de plus par DR après le premier. (CRB 042 l.117)
+- **Le dernier retiré**, prends 1 État Exténué si tu n'en as pas. (CRB 042 l.117)
+
+### Preuves
 
 *Stunned* : on a été **frappé à la tête**, ou autrement désorienté ou embrouillé ; les oreilles sifflent et plus grand-chose n'a de sens (`CRB 042 l.115`).
 
@@ -846,6 +1024,22 @@ La définition donne **+2 SL** à l'adversaire qui frappe une cible *Surprised* 
 ---
 
 ## Unconscious — inconscient, Helpless et réveil
+
+### Règle
+
+#### Effets
+
+- **Tu ne fais rien** et tu ne sais rien de ce qui se passe. (CRB 042 l.131)
+- **Au corps à corps ou à bout portant**, celui qui t'attaque choisit le résultat de son jet au lieu de lancer. S'il fait un Coup critique, il choisit aussi l'endroit. Le MJ peut dire que l'attaque te tue. (CRB 042 l.131, CRB 036 l.183, CRB 036 l.185)
+- **Tes États Sonné** disparaissent. (CRB 042 l.133)
+
+#### S'en défaire
+
+- **Quand la cause prend fin**, comme une hémorragie ou certaines blessures. (CRB 042 l.135)
+- **Sinon, après quelques heures** de sommeil, ou plus tôt avec un grand bruit. (CRB 042 l.135)
+- **Avec un point de Chance** : si la cause est toujours là, tu retombes Inconscient à la fin du Round. (CRB 042 l.137)
+
+### Preuves
 
 *Unconscious* : on est **assommé, endormi ou autrement insensible**. On ne peut **rien faire à son Turn** et on n'a **aucune conscience de son environnement**. On est **Helpless** (page 167) (`CRB 042 l.131`).
 
