@@ -47,7 +47,7 @@ import { sourceDuLot } from '../../engine/faits';
 
 /** Une part de zone : une case, ou la forme exacte qu'une échelle continue donne à la zone, ancrée au centre de son disque
  *  ou au départ de sa ligne, qui va `vers` un point. */
-export type PartDeZone = PiedPose & { forme?: FormeDeZdE; vers?: Pt };
+export type PartDeZone = PiedPose & { forme?: Exclude<FormeDeZdE, { kind: 'mur' }>; vers?: Pt };
 
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
@@ -96,6 +96,16 @@ export interface BattleZone {
   rendu?: { id: string };
   /** Le Projectile magique qui tombe quand la zone s'épuise : elle demeure jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */
   impact?: ImpactEnAttente;
+  /** Qui surgit à la case de la zone quand elle s'épuise. LDB 48 l.725 ; CRB 071 l.319 */
+  arrivee?: Teleportation;
+}
+
+/** La téléportation du combattant `id` par l'op `op`, que nomme `label`. LDB 47 l.517 ; LDB 48 l.679, l.725 ; CRB 071 l.319, l.563 */
+export interface Teleportation {
+  id: string;
+  op: Extract<GameOp, { op: 'teleport' }>;
+  label: string;
+  source?: EffectSource;
 }
 
 /** Un Projectile magique à impact différé, en donnée : le point visé, le sort et son lancer figé, la forme de sa Zone et
@@ -228,10 +238,11 @@ export function dansLaLigne(c: Pt, origine: Pt, visee: Pt, ligne: Extract<FormeD
   return !!axe && axe.distanceALAxe <= (ligne.largeur - 1) / 2 + 0.5 + EPSILON && axe.projection > EPSILON && chebyshev(origine, c) <= ligne.longueur;
 }
 
-/** Cases de la ZdE `forme` : le disque centré sur `visee`, ou la ligne partie d'`origine` vers `visee`. `z` propagé sur
+/** Cases de la ZdE `forme` : le disque centré sur `visee`, le mur en travers d'elle, ou la ligne partie d'`origine` vers `visee`. `z` propagé sur
  *  chaque case, comme `discTiles`. À une échelle continue, la forme même. */
 export function casesDeLaZdE(forme: FormeDeZdE, origine: PiedPose, visee: PiedPose, z?: number, echelle?: Echelle): PartDeZone[] {
   if (forme.kind === 'disque') return discTiles(visee, forme.rayon, z, echelle);
+  if (forme.kind === 'mur') return wallTiles(origine, visee, forme.longueur, z, echelle);
   if (estContinue(echelle)) return [{ ...ancreDePart(origine, z), forme, vers: { x: visee.x, y: visee.y } }];
   const out: Pt[] = [];
   for (let dy = -forme.longueur; dy <= forme.longueur; dy++)
@@ -354,8 +365,8 @@ export const entreeDeZone = (z: BattleZone, issue: 'posee' | 'dissipee'): Entree
  *  (pièges authorés) sont conservées telles quelles — pas de décompte, pas de dissipation. */
 export function decayZones(zones: BattleZone[] | undefined): { zones: BattleZone[]; journal: EntreeDuJournal[] } {
   const next = (zones ?? []).map((z) => (z.permanent ? z : { ...z, rounds: z.rounds - 1 }));
-  const journal = next.filter((z) => !z.permanent && !z.impact && z.rounds <= 0).map((z) => entreeDeZone(z, 'dissipee'));
-  return { zones: next.filter((z) => z.permanent || z.impact || z.rounds > 0), journal };
+  const journal = next.filter((z) => !z.permanent && !z.impact && !z.arrivee && z.rounds <= 0).map((z) => entreeDeZone(z, 'dissipee'));
+  return { zones: next.filter((z) => z.permanent || z.impact || z.arrivee || z.rounds > 0), journal };
 }
 
 /** Traversée : applique l'`onCross` de chaque zone que le CHEMIN traverse (`zoneTraversee`) —

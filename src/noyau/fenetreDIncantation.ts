@@ -20,6 +20,7 @@ import {
   estCapDePoussee,
   optionsDeSurincantationEnAttente,
   sortARegler,
+  formesEnAttente,
 } from './reglagesDIncantation';
 import { acteursEnJeu, actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
@@ -48,7 +49,6 @@ import { zoneNonPosee } from './targetingHolder';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
-import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { evaluateTest, cibleBrute } from '../engine/tests';
 import {
   castAfterCrit,
@@ -60,6 +60,7 @@ import {
   issueDuJetDIncantation,
   sortInfligeDesDegats,
   type CritChoice,
+  type FormeDeZdE,
   type SpellLike,
   castOvercastSurplus,
 } from '../engine/magic';
@@ -121,9 +122,9 @@ export interface FenetreDIncantation {
   /** Le NI effectif : figé au jet, sinon celui que le jet opposera (`castingNumberOf`) ; `null` pour une Prière. */
   ni: number | null;
   surSoi: boolean;
-  /** Le gabarit de la Zone d'Effet en cases, après la Surincantation : un disque de `cote` cases de côté, ou une ligne
-   *  de `largeur` cases sur `longueur` ; et s'il reste à poser. LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
-  zone: { forme: { kind: 'disque'; cote: number } | { kind: 'ligne'; largeur: number; longueur: number }; aPoser: boolean } | null;
+  /** Le gabarit de la Zone d'Effet en cases, après la Surincantation : un disque de `cote` cases de côté, une ligne
+   *  de `largeur` cases sur `longueur`, ou un mur de `longueur` cases ; et s'il reste à poser. LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
+  zone: { forme: { kind: 'disque'; cote: number } | Exclude<FormeDeZdE, { kind: 'disque' }>; aPoser: boolean } | null;
   jete: boolean;
   /** Le Test du lanceur ; `null` quand le Sort part sans Test. ADE II 04 l.459, l.465 */
   ligne: LigneDIncantation | null;
@@ -171,13 +172,10 @@ export function refusDuChoixCritique(s: EtatDIncantation, choix: CritChoice): Ra
   return choix === 'critique' && sort && !sortInfligeDesDegats(sort) ? { motif: 'sortSansDegats' } : null;
 }
 
-/** Ce qui refuse la forme d'arme invoquée `arme` (id de l'arme) : le réglage fermé, ou une forme que le lanceur
- *  n'a pas. LDB 47 */
-export function refusDeLaForme(s: EtatDIncantation, arme: IdDeFormeConjuree): RaisonDuRefus | null {
-  const ferme = refusDuReglage(s, 'formeConjuree');
-  if (ferme) return ferme;
-  const lanceur = s.pendingCast && actorIn(s, s.pendingCast.casterId);
-  return lanceur && conjureFormOptions(lanceur, catalogueDu(s)).some((f) => f.weapon === arme) ? null : { motif: 'formeNonOfferte' };
+/** Ce qui refuse la forme `forme` (id de l'arme ou de la créature) : le réglage fermé, ou une forme que le sort n'offre pas
+ *  au lanceur. LDB 47 l.321 ; LDB 48 l.23 */
+export function refusDeLaForme(s: EtatDIncantation, forme: IdDeFormeConjuree): RaisonDuRefus | null {
+  return refusDuReglage(s, 'formeConjuree') ?? (formesEnAttente(s).some((f) => f.id === forme) ? null : { motif: 'formeNonOfferte' });
 }
 
 /** Refus du choix de cibles dans la phase ou hors des options déclarées par le sort. */
@@ -341,7 +339,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const jet = res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null;
   const apercu = castInfo(sort).sansTest ? null : previewCast(s, pc, lanceur, cible, sort, jet, cat);
   const effetsOfferts = sortARegler(pc, cat)?.effects;
-  const formes = conjureFormOptions(lanceur, cat);
+  const formes = formesEnAttente(s);
   const optionsDeCibles = choixDeCiblesEnAttente(s);
   const valeurDeCibles = choixDeCiblesRetenu(optionsDeCibles, pc.choixDeCibles)?.id ?? null;
   const refusDesCibles = refusDuReglage(s, 'choixDeCibles');
@@ -384,13 +382,13 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
           valeur: cap.id, libelle: cap.label, refus: refusDuReglage(s, 'directionDePoussee'),
         })))
       : null,
-    // LDB 47
+    // LDB 47 l.321 ; LDB 48 l.23
     forme: montre('formeConjuree')
-      ? choix('formeConjuree', pc.conjureForm?.weapon ?? formes[0]?.weapon ?? null, formes.map((f) => ({
-          valeur: f.weapon,
-          libelle: t('incantation.forme', {
-            arme: entreeDe('trappings', f.weapon, cat)?.label ?? f.weapon,
-            groupe: dataLabel(entreeDe('weaponGroups', f.group, cat)?.label, f.group),
+      ? choix('formeConjuree', pc.formeChoisie ?? formes[0]?.id ?? null, formes.map((f) => ({
+          valeur: f.id,
+          libelle: f.de === 'creatures' ? dataLabel(entreeDe('creatures', f.id, cat)?.label, f.id) : t('incantation.forme', {
+            arme: entreeDe('trappings', f.id, cat)?.label ?? f.id,
+            groupe: dataLabel(entreeDe('weaponGroups', f.groupe, cat)?.label, f.groupe),
           }),
           refus: refusDeForme,
         })))

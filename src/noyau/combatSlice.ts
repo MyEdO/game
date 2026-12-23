@@ -376,7 +376,6 @@ import { aiDriven, controlsCombatant, decidingSeat } from './netOwnership';
 import { batteryBlock, currentTargetingMode, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
 import { etapeDeRecuperation } from './combat/recover';
 import { fireRoundStartTriggers } from './combat/roundHooks';
-import { conjureFormOptions } from '../engine/conjuredWeapons';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import type { ChoixDesFenetres, CorpsDesChoix } from './choixDesFenetres';
 import {
@@ -388,7 +387,7 @@ import {
   refusDuChoixDeCibles,
   refusDesOptionsDeSurincantation, refusDuPasDeSurincantation,
 } from './fenetreDIncantation';
-import { estCapDePoussee, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
+import { estCapDePoussee, formesEnAttente, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
 import { optionsPrises } from '../engine/optionsDuLancement';
 import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sortsDuPnj';
 import { canCastFromGrimoire, refusDeLireAuGrimoire } from '../engine/grimoire';
@@ -2830,11 +2829,11 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         set({ pendingCast: { ...pc, critChoice: choice, ...(inchange ? {} : overcastReset()) } });
       },
       /** Refusé par `refusDeLaForme`, que la fenêtre lit aussi. */
-      formeConjuree: (arme) => {
-        if (refuseSi(get, set, (s) => refusDeLaForme(s, arme))) return;
-        const pc = garanti(get().pendingCast, 'pendingCast', 'forme d’arme invoquée');
-        const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'forme d’arme invoquée');
-        set({ pendingCast: { ...pc, conjureForm: garanti(conjureFormOptions(lanceur, get().catalogue).find((f) => f.weapon === arme), arme, 'forme d’arme invoquée') } });
+      formeConjuree: (forme) => {
+        if (refuseSi(get, set, (s) => refusDeLaForme(s, forme))) return;
+        const pc = garanti(get().pendingCast, 'pendingCast', 'forme au choix du lanceur');
+        // Les options d'une forme (ses Traits facultatifs) tombent avec elle.
+        set({ pendingCast: { ...pc, formeChoisie: forme, ...((pc.formeChoisie ?? formesEnAttente(get())[0]?.id) === forme ? {} : { optionsDeSurincantation: undefined }) } });
       },
       choixDeCibles: (id) => {
         if (refuseSi(get, set, (s) => refusDuChoixDeCibles(s, id))) return;

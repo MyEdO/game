@@ -28,7 +28,11 @@ import type { IdParticipantDeCampagne, ParticipantDeCampagne } from './participa
 import type { EtatDeSequence } from './sequenceContract';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { MoveSnapshot } from './monde/combatGeometry';
-import type { BattleZone, PartDeZone } from './monde/zones';
+import type {
+  BattleZone,
+  PartDeZone,
+  Teleportation,
+} from './monde/zones';
 import type { InterludeState, BankDeposit, PendingActivity } from './interludeFlow';
 import type { Favor } from '../engine/favor';
 import type { MassBattleState } from './massBattleFlow';
@@ -221,9 +225,10 @@ export interface BattleState {
    *  implicite + le mode manœuvre/tentacule armé. */
   selectedAttack?: string;
   reachable: Map<string, number>;
-  /** La file des téléportations à poser (`crochetDeTeleportation`), chacune son combattant et sa portée en cases : la
-   *  tête tient le mode `teleportation` et ses cases (`reachable`), jusqu'à ce qu'elle arrive (`teleportationEnTete`). */
-  teleportes?: { id: string; cases: number }[];
+  /** La file des téléportations à poser (`crochetDeTeleportation`), chacune son combattant, sa portée en cases et l'op
+   *  qui la joue : la tête tient le mode `teleportation` et ses cases (`reachable`), jusqu'à ce qu'elle arrive
+   *  (`teleportationEnTete`). */
+  teleportes?: (Teleportation & { cases: number })[];
   /** Cases de Mouvement déjà parcourues ce Tour. Le Mouvement est DÉCOMPOSABLE (règle maison : on peut
    *  fractionner son déplacement tant que le total ≤ Marche) MAIS non entrelacé avec l'Action : séquences
    *  permises = `Mouvement* puis Action` OU `Action puis Mouvement*` ; INTERDIT = Mouvement → Action →

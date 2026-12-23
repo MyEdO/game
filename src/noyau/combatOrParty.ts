@@ -26,7 +26,7 @@ import type { BattleState, Jeu } from './etat';
 import type { PendingCast } from './pendings';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux } from './flowTypes';
-import { currentTargetingMode, type OptionsDuClic } from './targetingModes';
+import { currentTargetingMode, gisantSousLeSort, type OptionsDuClic } from './targetingModes';
 import { hoverTargeting } from './targeting';
 import { isOutOfAction } from '../engine/conditions';
 import {
@@ -182,7 +182,7 @@ export function intentionDuClicDeCase(get: Get, tuile: Pt): IntentionDuClicDeCas
   if (!battle || battle.over) return null;
   const { x, y } = tuile;
   const z = tuile.z ?? 0;
-  const occupant = combatantAtTile(get().scene, battle.combatants, x, y, z);
+  const occupant = combatantAtTile(get().scene, battle.combatants, x, y, z) ?? gisantSousLeSort(get, tuile);
   if (occupant) return combatantClickActs(get, occupant) ? { kind: 'combattant', id: occupant.id } : null;
   return { kind: 'case', pt: pointDeCase(x, y, z) };
 }

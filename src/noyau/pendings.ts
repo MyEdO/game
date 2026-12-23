@@ -34,13 +34,13 @@ import type {
 import type { IssueDOppose } from '../engine/elan';
 import type { VerdictDePoursuite } from '../engine/pursuit';
 import type { PorteurDeFiche } from '../engine/statblock';
-import type { ConjureForm } from '../engine/conjuredWeapons';
 import type { Pt } from './monde/path';
 import type { EscaladeEnAttente } from './monde/climbMove';
 import type { ModeDeMarche } from './merchantFlow';
 import type { Dir8 } from '../geometry/dir8';
 import type { CapDePoussee } from './reglagesDIncantation';
 import type { Dialogue, Scene } from './monde/scene';
+import type { Teleportation } from './monde/zones';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
 import type { IssuesSelonLaTaille } from '../engine/size';
@@ -855,7 +855,7 @@ export interface ToucheDeProjectile {
   /** DR alloués à l'option du Sort (`OpsCtx.drDOption`). LDB 47 l.17 */
   drDOption: number;
   chosenTableRolls?: number;
-  conjureForm?: ConjureForm;
+  formeChoisie?: string;
   /** Les Blessures critiques de la touche déjà tranchées à leur fenêtre, dans l'ordre (#1426 ; LDB 63 l.30) —
    *  posées par la seule reprise de la fenêtre. */
   critiques?: readonly DecisionDeCritique[];
@@ -1012,7 +1012,7 @@ export interface SortSurLaCible {
   /** DR alloués à l'option du Sort (`OpsCtx.drDOption`). LDB 47 l.17 */
   drDOption: number;
   chosenTableRolls?: number;
-  conjureForm?: ConjureForm;
+  formeChoisie?: string;
   sourceSpell?: OpsCtx['sourceSpell'];
   /** Blessure Critique choisie par le lanceur. LDB 46 l.30 */
   critWound: boolean;
@@ -1328,10 +1328,8 @@ export interface PendingCast {
    *  Force inéluctable (indissipable). ÉCRIT avant toute application : par le lanceur (modale) ou par
    *  le moteur pour un lanceur qu'il conduit (`jetLancer('incantation')`) — les gardes ne lisent QUE ce champ. */
   critChoice?: CritChoice;
-  /** Forme choisie pour une arme invoquée à forme libre (Arme aethyrique, op `grantWeapon` +
-   *  `chooseForm`) — le lanceur sélectionne la Compétence de Corps à corps/profil d'arme. Défaut
-   *  (absent) : sa meilleure Spé de Corps à corps. */
-  conjureForm?: ConjureForm;
+  /** La forme que retient le lanceur (`formesAuChoix`), par l'id de son arme ou de sa créature ; absente : la première offerte. */
+  formeChoisie?: string;
   /** Option de ciblage retenue pour toute la Zone d'Effet. */
   choixDeCibles?: IdDeChoixDeCibles;
   /** La branche de l'effet racine `choix` du Sort retenue pour tout le lancer (`effectiveSpellOf`) ; absente : `oui`. */
@@ -1811,7 +1809,9 @@ export type ChuteDispersee =
   | { genre: 'armeLancee'; attaquantId: string; cibleId: string; arme: Weapon; objet?: ItemInstance }
   | { genre: 'armeDesarmee'; objet: ItemInstance }
   /** L'impact différé d'un Projectile magique : la zone qui l'attend (`BattleZone.id`). CRB 071 l.239 */
-  | { genre: 'impact'; zoneId: string };
+  | { genre: 'impact'; zoneId: string }
+  /** Le combattant sous qui une téléportation surgit. CRB 071 l.319 */
+  | { genre: 'eruption'; occupantId: string; teleportation: Teleportation };
 
 /** La Dispersion en attente de ses dés : le lanceur et la cible, les dés de distance et leur unité, le plafond de la
  *  distance en mètres, la direction déjà tombée ou choisie, la distance choisie en `unite`, et ce qui tombe à l'arrivée.

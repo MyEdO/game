@@ -3949,7 +3949,70 @@
       "book": "livre-de-base",
       "page": 242
     },
-    "family": "arcane"
+    "family": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "aethyric-arms",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "976a95eba99a620a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 242,
+          "note": "CRB 070 l.409"
+        },
+        "cn": 3,
+        "duration": {
+          "kind": "rounds",
+          "value": {
+            "bonusOf": "force-mentale"
+          }
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantWeapon",
+                    "label": "Aethyric Arms",
+                    "chooseForm": true,
+                    "profilDeLaForme": true,
+                    "formesDe": {
+                      "book": "core-rulebook-5e",
+                      "page": 301
+                    },
+                    "qualities": [
+                      "magique"
+                    ],
+                    "teinte": {
+                      "id": "aethyrique"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "armure-aethyrique",
@@ -6191,8 +6254,32 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
+                "op": "polymorph",
+                "creatures": [
+                  "ours",
+                  "araignee-geante",
+                  "cheval",
+                  "chien",
+                  "loup",
+                  "pigeon",
+                  "rat-geant",
+                  "sanglier",
+                  "serpent"
+                ],
+                "remplace": [
+                  "force",
+                  "endurance",
+                  "agilite",
+                  "dexterite"
+                ],
+                "sansTraits": [
+                  {
+                    "id": "bestial"
+                  }
+                ],
+                "facultatifs": {
+                  "dr": 2
+                }
               },
               {
                 "op": "castPenalty",
@@ -6202,34 +6289,6 @@
                 "blocked": true,
                 "minutes": {
                   "bonusOf": "force-mentale"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Forme bestiale : Quand vous incantez, choisissez une nouvelle forme parmi les Bêtes du Reikland présentées dans le Bestiaire (voir page 314)."
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "polymorph",
-                "creature": {
-                  "id": "ours"
                 }
               }
             ]
@@ -6272,8 +6331,33 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
+                    "op": "polymorph",
+                    "creatures": [
+                      "ours",
+                      "araignee-geante",
+                      "cheval",
+                      "chien",
+                      "loup",
+                      "pigeon",
+                      "rat-geant",
+                      "sanglier",
+                      "serpent"
+                    ],
+                    "remplace": [
+                      "force",
+                      "endurance",
+                      "agilite",
+                      "dexterite"
+                    ],
+                    "mouvement": true,
+                    "sansTraits": [
+                      {
+                        "id": "bestial"
+                      }
+                    ],
+                    "facultatifs": {
+                      "dr": 2
+                    }
                   },
                   {
                     "op": "castPenalty",
@@ -6287,20 +6371,43 @@
                   }
                 ]
               }
-            },
+            }
+          ]
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
             {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Forme bestiale : Quand vous incantez, choisissez une nouvelle forme parmi les **Bêtes du Reikland**  présentées dans le Bestiaire (**WFJDR**, page 314)."
-                  }
-                ]
-              }
-            },
+              "kind": "blocs",
+              "sec": "beast-form",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 3,
+              "sum": "b4771ad368e1c8fc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 245,
+          "note": "CRB 071 l.21"
+        },
+        "duration": {
+          "kind": "clock",
+          "value": {
+            "charOf": "endurance"
+          },
+          "unit": "minutes"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
             {
               "kind": "effet",
               "effet": {
@@ -6309,8 +6416,50 @@
                 "ops": [
                   {
                     "op": "polymorph",
-                    "creature": {
-                      "id": "ours"
+                    "creatures": [
+                      "sanglier",
+                      "chien",
+                      "rat-geant",
+                      "araignee-geante",
+                      "cheval",
+                      "loup"
+                    ],
+                    "remplace": [
+                      "force",
+                      "endurance",
+                      "agilite",
+                      "dexterite"
+                    ],
+                    "mouvement": true,
+                    "sansTraits": [
+                      {
+                        "id": "bestial"
+                      },
+                      {
+                        "id": "nerveux"
+                      }
+                    ],
+                    "facultatifs": {
+                      "dr": 2,
+                      "sansTraits": [
+                        {
+                          "id": "taille",
+                          "arg": "enorme"
+                        },
+                        {
+                          "id": "nuee"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "op": "castPenalty",
+                    "skill": {
+                      "id": "langue"
+                    },
+                    "blocked": true,
+                    "minutes": {
+                      "charOf": "endurance"
                     }
                   }
                 ]
@@ -9821,7 +9970,6 @@
       "id": "feu"
     },
     "family": "arcane",
-    "missile": true,
     "variants": [
       {
         "when": {
@@ -9831,6 +9979,72 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 137
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "firewall",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "9740d61c64e47a0d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 248,
+          "note": "CRB 071 l.169"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "wall",
+                    "lengthMeters": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "onCross": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "sum": [
+                            {
+                              "bonusOf": "force-mentale"
+                            },
+                            4
+                          ]
+                        },
+                        "ignoreTB": false,
+                        "ignoreAP": false
+                      },
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "en-flammes"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     ]
@@ -11266,6 +11480,94 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 65
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "healing-light",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "568a7a694a45432c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 252,
+          "note": "CRB 071 l.402"
+        },
+        "cn": 8,
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "heal",
+                    "amount": {
+                      "bonusOf": "intelligence"
+                    }
+                  },
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "empoisonne"
+                    },
+                    "all": true
+                  },
+                  {
+                    "op": "retirerLIvresse"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "focalisation",
+                  "spec": "lumiere"
+                },
+                "difficulty": "tresDifficile",
+                "noSupport": true,
+                "testePar": "caster"
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "corruption",
+                      "amount": -1
+                    },
+                    {
+                      "op": "narrative",
+                      "text": "If you pass a **Very Hard (-3 SL) Channelling (***Hysh***)** Test, 1 Corruption Point gained in the last hour is also lost."
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          ]
         }
       }
     ]
@@ -12892,16 +13194,47 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
               {
-                "op": "narrative",
-                "text": "Mort rapide : Si vous touchez avec succès une cible avec 0 Blessure et au moins 2 Blessures Critiques, elle décède rapidement. De plus, la cible ne peut pas être ranimée en mort-vivant."
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "woundsCurrent"
+                },
+                "op": "==",
+                "value": 0
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "blessuresCritiques"
+                },
+                "op": ">=",
+                "value": 2
               }
             ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "kill"
+                },
+                {
+                  "op": "consacrerLeCorps",
+                  "domaine": {
+                    "id": "necromancie"
+                  }
+                }
+              ]
+            }
           }
         }
       ]
@@ -12919,6 +13252,68 @@
         "book": "vents-de-la-magie",
         "page": 124,
         "quote": "Si vous touchez avec succès une cible avec 0 Blessure et au moins 2 Blessures Critiques, elle décède rapidement."
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "swift-passing",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "6172b89838aff7b3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 247,
+          "note": "CRB 071 l.135"
+        },
+        "cn": 2,
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "woundsCurrent"
+                },
+                "op": "==",
+                "value": 0
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "kill"
+                    },
+                    {
+                      "op": "consacrerLeCorps",
+                      "domaine": {
+                        "id": "necromancie"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
       }
     ]
   },
@@ -14102,25 +14497,19 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Portail d'Ombre : Tous les ennemis Engagés avec vous au moment de votre disparition ou réapparition gagnent l'État Surpris."
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
             "on": "caster",
             "ops": [
               {
                 "op": "teleport",
                 "meters": {
                   "charOf": "force-mentale"
+                },
+                "surLesEngages": {
+                  "depart": true,
+                  "arrivee": true,
+                  "etats": [
+                    "surpris"
+                  ]
                 }
               }
             ]
@@ -14141,6 +14530,58 @@
         "book": "vents-de-la-magie",
         "page": 113,
         "quote": "Vous créez un Portail d'Ombre d'*Ulgu* à travers l'Aethyr."
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "shadowstep",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "5a9ae23ecc7e8947"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 255,
+          "note": "CRB 071 l.559"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "teleport",
+                    "meters": {
+                      "charOf": "force-mentale"
+                    },
+                    "surLesEngages": {
+                      "depart": true,
+                      "etats": [
+                        "surpris"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
       }
     ]
   },
@@ -14377,6 +14818,13 @@
                     "charOf": "force-mentale"
                   },
                   "de": "option"
+                },
+                "auRoundSuivant": true,
+                "surLesEngages": {
+                  "arrivee": true,
+                  "etats": [
+                    "surpris"
+                  ]
                 }
               }
             ]
@@ -14388,14 +14836,6 @@
             "type": "ops",
             "on": "target",
             "ops": [
-              {
-                "op": "narrative",
-                "text": "Eau de la terre : Vous apparaissez au début du prochain Round à n'importe quel endroit situé à une distance en mètres égale à votre Force Mentale, faisant violemment irruption de la terre."
-              },
-              {
-                "op": "narrative",
-                "text": "Eau de la terre : Tous les ennemis que vous avez *Engagés* lors de votre apparition gagnent l'État *Surpris*."
-              },
               {
                 "op": "narrative",
                 "text": "Eau de la terre : Ce Sort ne vous permettra pas de vous déplacer à travers la pierre, mais vous permettra de vous déplacer à travers l'eau."
@@ -14414,6 +14854,80 @@
         "book": "vents-de-la-magie",
         "page": 87,
         "quote": "Après avoir réussi à lancer ce Sort, vous disparaissez immédiatement sous terre dans une tornade déchaînée de *Ghyran*."
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "earthpool",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "f6d067974f6fb304"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 250,
+          "note": "CRB 071 l.315"
+        },
+        "cn": 7,
+        "range": {
+          "kind": "distance",
+          "value": {
+            "charOf": "force-mentale"
+          },
+          "unit": "m"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "teleport",
+                    "meters": {
+                      "charOf": "force-mentale"
+                    },
+                    "auRoundSuivant": true,
+                    "surLOccupant": {
+                      "recul": 1,
+                      "etats": [
+                        "a-terre"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "This Spell will not allow you to move through solid rock, but will allow you to move through water."
+                  }
+                ]
+              }
+            }
+          ]
+        }
       }
     ]
   },
@@ -17026,10 +17540,6 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Réanimation : Ils entrent en jeu avec l'État À Terre."
-              },
-              {
-                "op": "narrative",
                 "text": "Réanimation : Pour chaque +2 DR obtenu, vous pouvez réanimer Bonus de Force Mentale + DR squelettes ou zombies supplémentaires."
               }
             ]
@@ -17054,7 +17564,10 @@
                   "amount": 1
                 },
                 "allyOfCaster": true,
-                "despawnIfCasterDown": true
+                "despawnIfCasterDown": true,
+                "etats": [
+                  "a-terre"
+                ]
               }
             ]
           }
@@ -17120,10 +17633,6 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Relever les morts : Ils entrent tous en jeu avec l'État *À Terre*."
-              },
-              {
-                "op": "narrative",
                 "text": "Relever les morts : Pour chaque DR+2 que vous obtenez, vous pouvez invoquer DR Squelettes supplémentaires."
               }
             ]
@@ -17146,7 +17655,10 @@
                   "amount": 1
                 },
                 "allyOfCaster": true,
-                "despawnIfCasterDown": true
+                "despawnIfCasterDown": true,
+                "etats": [
+                  "a-terre"
+                ]
               }
             ]
           }
@@ -17160,7 +17672,72 @@
     "family": "arcane",
     "domainId": {
       "id": "necromancie"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "073",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "raise-dead",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "cf78dcf1cbe47ea0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 258,
+          "note": "CRB 073 l.47"
+        },
+        "cn": 7,
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "summon",
+                    "creature": {
+                      "id": "squelette"
+                    },
+                    "count": {
+                      "sum": [
+                        1,
+                        {
+                          "sl": true
+                        }
+                      ]
+                    },
+                    "countPerSL": {
+                      "every": 2,
+                      "amount": 1,
+                      "de": "option"
+                    },
+                    "etats": [
+                      "a-terre"
+                    ],
+                    "allyOfCaster": true,
+                    "despawnIfCasterDown": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "allure-demoniaque",
@@ -19176,8 +19753,7 @@
                 "carried": true
               },
               {
-                "op": "narrative",
-                "text": "Transformation de Tzeentch : Les Cibles affectées gagnent l'État *À Terre* et sont considérées comme impuissantes pour toute la durée du Sort."
+                "op": "sansDefense"
               },
               {
                 "op": "narrative",
@@ -19192,7 +19768,101 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 83
     },
-    "family": "chaos"
+    "family": "chaos",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "074",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "transformation-of-tzeentch",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "944c1f2f4cc164ce"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 260,
+          "note": "CRB 074 l.79"
+        },
+        "cn": 12,
+        "range": {
+          "kind": "distance",
+          "value": {
+            "bonusOf": "force-mentale"
+          },
+          "unit": "m"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    },
+                    "carried": true
+                  },
+                  {
+                    "op": "sansDefense"
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onRoundEnd",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "test",
+                          "test": {
+                            "skill": {
+                              "id": "resistance"
+                            },
+                            "difficulty": "intermediaire",
+                            "menace": "magie"
+                          },
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": []
+                          },
+                          "echec": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "corruption",
+                                  "amount": 1
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "tremblement",
@@ -19882,11 +20552,56 @@
                 "onlyGroups": [
                   "mort-vivant"
                 ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "mort-vivant"
+                }
               },
               {
-                "op": "narrative",
-                "text": "Anéantir les morts-vivants : Tout mort-vivant détruit par ce Miracle ne peut jamais être relevé par Nécromancie dans des conditions normales."
-              },
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "woundsCurrent"
+                },
+                "op": "<=",
+                "value": 0
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "consacrerLeCorps",
+                  "domaine": {
+                    "id": "necromancie"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
               {
                 "op": "narrative",
                 "text": "Anéantir les morts-vivants : Pour chaque +2 DR, vous pouvez augmenter la zone d'effet de +(Bonus de Sociabilité) mètres."
@@ -19900,7 +20615,112 @@
       "book": "livre-de-base",
       "page": 223
     },
-    "family": "invocation"
+    "family": "invocation",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "destroy-undead",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "c5aa04284ab53ae1"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 223,
+          "note": "CRB 067 l.71"
+        },
+        "target": {
+          "kind": "area",
+          "span": "diameter",
+          "meters": {
+            "bonusOf": "sociabilite"
+          }
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "ignoreTB": true,
+                    "ignoreAP": true,
+                    "amount": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "onlyGroups": [
+                      "mort-vivant"
+                    ],
+                    "perSL": {
+                      "every": 1,
+                      "amount": 1
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "mort-vivant"
+                    }
+                  },
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "woundsCurrent"
+                    },
+                    "op": "<=",
+                    "value": 0
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "consacrerLeCorps",
+                      "domaine": {
+                        "id": "necromancie"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "condamne",
@@ -19998,13 +20818,26 @@
         {
           "kind": "si",
           "condition": {
-            "kind": "compare",
-            "subject": {
-              "who": "target",
-              "field": "woundsCurrent"
-            },
-            "op": "==",
-            "value": 0
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "woundsCurrent"
+                },
+                "op": "==",
+                "value": 0
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "relation",
+                  "who": "target",
+                  "is": "adversaire"
+                }
+              }
+            ]
           },
           "alors": {
             "kind": "effet",
@@ -20020,6 +20853,9 @@
                   "durationHours": {
                     "bonusOf": "sociabilite"
                   }
+                },
+                {
+                  "op": "deathWard"
                 }
               ]
             }
@@ -20048,7 +20884,101 @@
       "book": "livre-de-base",
       "page": 223
     },
-    "family": "invocation"
+    "family": "invocation",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "stay-morr-s-hand",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "c2b33119ed787978"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 223,
+          "note": "CRB 067 l.103"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "woundsCurrent"
+                    },
+                    "op": "==",
+                    "value": 0
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "relation",
+                      "who": "target",
+                      "is": "adversaire"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "inconscient"
+                      },
+                      "durationHours": {
+                        "bonusOf": "sociabilite"
+                      }
+                    },
+                    {
+                      "op": "deathWard"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "For the duration of the Miracle, the target gains the *Unconscious* Condition and will not deteriorate until the Miracle ends, staving off disease, ignoring Critical Wounds and poisons, and similar."
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "This Miracle comes to an end should appropriate healing be provided, or should you perform the last rites. If you do this, which takes about a minute, the target's soul will pass through Morr's portal upon death, and the resulting corpse may never be targeted by Necromancy."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "masque-mortuaire",
@@ -20124,7 +21054,8 @@
     },
     "target": {
       "kind": "count",
-      "n": 1
+      "n": 1,
+      "morts": true
     },
     "duration": {
       "kind": "instant"
@@ -20199,8 +21130,10 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Rites funéraires : Ce Miracle assure que l'âme soit envoyée par le Portail vers le Royaume de Morr, et garantit que le cadavre ne puisse pas être ciblé par les Sorts de Nécromancie."
+                "op": "consacrerLeCorps",
+                "domaine": {
+                  "id": "necromancie"
+                }
               }
             ]
           }
@@ -20211,7 +21144,94 @@
       "book": "livre-de-base",
       "page": 223
     },
-    "family": "invocation"
+    "family": "invocation",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "last-rites",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "cb85d32c0e4c220b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 223,
+          "note": "CRB 067 l.87"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "relation",
+                    "who": "target",
+                    "is": "adversaire"
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "mort-vivant"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "fabrique"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "kill"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "consacrerLeCorps",
+                    "domaine": {
+                      "id": "necromancie"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "seuil-du-portail",
@@ -38298,17 +39318,32 @@
             "ops": [
               {
                 "op": "polymorph",
-                "creature": {
-                  "id": "griffon"
+                "creatures": [
+                  "griffon"
+                ],
+                "remplace": [
+                  "capacite-de-combat",
+                  "capacite-de-tir",
+                  "force",
+                  "endurance",
+                  "initiative",
+                  "agilite",
+                  "dexterite",
+                  "sociabilite"
+                ],
+                "mouvement": true,
+                "sansTraits": [
+                  {
+                    "id": "bestial"
+                  }
+                ],
+                "facultatifs": {
+                  "dr": 4
                 }
               },
               {
                 "op": "narrative",
                 "text": "Transformation de Kadon : Vous conservez vos scores d'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Vous ne pouvez pas lancer de Sorts sous cette forme et tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre. Lors de votre Test d'Incantation, pour chaque +4 DR ou plus, vous pouvez :"
-              },
-              {
-                "op": "narrative",
-                "text": "Transformation de Kadon : Choisir 1 Trait de créature optionnel ;"
               }
             ]
           }

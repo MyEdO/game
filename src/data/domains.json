@@ -725,7 +725,140 @@
           "coeur": "5e"
         },
         "environmentBonus": null,
-        "windModifiers": []
+        "windModifiers": [],
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "mort-vivant"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "demoniaque"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "fabrique"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "ethere"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "mort-vivant"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "demon"
+                      }
+                    }
+                  ]
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "hemorragique"
+                      },
+                      "value": 99
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "value": 99
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "mort-vivant"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "mort-vivant"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": {
+                        "bonusOf": "force-mentale"
+                      },
+                      "ignoreTB": true,
+                      "ignoreAP": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
       }
     ]
   },
@@ -848,7 +981,8 @@
         "when": {
           "coeur": "5e"
         },
-        "windModifiers": []
+        "windModifiers": [],
+        "effects": []
       }
     ]
   },
@@ -1136,7 +1270,19 @@
         "when": {
           "coeur": "5e"
         },
-        "windModifiers": []
+        "windModifiers": [],
+        "casterOps": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "peur",
+              "value": 1
+            },
+            "durationRounds": {
+              "bonusOf": "force-mentale"
+            }
+          }
+        ]
       }
     ]
   },

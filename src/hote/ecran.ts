@@ -519,10 +519,11 @@ function texteDuLancer(i: IssueDuLancer): string {
   return t(ISSUE_DU_LANCER[i.id]);
 }
 
-/** La taille d'une Zone d'Effet à l'échelle `echelle` : le diamètre d'un disque ou les côtés d'une ligne sur un plan sans
- *  cases, un compte de cases sinon. */
+/** La taille d'une Zone d'Effet à l'échelle `echelle` : le diamètre d'un disque, les côtés d'une ligne ou la longueur d'un
+ *  mur sur un plan sans cases, un compte de cases sinon. */
 function dimensionsDeLaZone(forme: NonNullable<FenetreDIncantation['zone']>['forme'], echelle: Echelle): PlayerText {
   if (forme.kind === 'ligne') return t('ecran.incantation.ligne', { largeur: estContinue(echelle) ? distanceEnMots(forme.largeur, echelle) : forme.largeur, distance: distanceEnMots(forme.longueur, echelle) });
+  if (forme.kind === 'mur') return t('ecran.incantation.mur', { distance: distanceEnMots(forme.longueur, echelle) });
   const distance = distanceEnMots(forme.cote, echelle);
   return estContinue(echelle) ? t('ecran.incantation.disque', { distance }) : t('ecran.incantation.cote', { cote: forme.cote, distance });
 }

@@ -7,9 +7,10 @@
  * Pur (consommé par les réglages `incantation.surincantation…`, jetValider('incantation'), overcastTargetCandidates et CastModal).
  */
 
+import type { SpellData } from '../data';
 import type { GameOp, PerSL } from './ops';
 import { opsRetenues } from './flowCore';
-import type { SpellRange, SpellTarget } from './spellRange';
+import { murDuSort, type SpellRange, type SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
 import type * as surincantation from '../data/schemas/defs/surincantation';
 import type { Combatant } from './types';
@@ -58,7 +59,7 @@ export interface OvercastSpell {
   range?: SpellRange | null;
   target?: SpellTarget | null;
   duration?: SpellDuration | null;
-  effects?: unknown;
+  effects?: SpellData['effects'];
   damagePerSL?: PerSL;
 }
 
@@ -93,9 +94,12 @@ export function cransDOption(spell: OvercastSpell, surplus: number, cat: Catalog
 export function overcastAxesFor(spell: OvercastSpell & AuxValeursInitiales, missile: boolean, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
   if (spell.family === 'mineure' && politiqueDIncantation('magieMineureSimple', cat)) return [];
   const source = overcastSourceOf(spell);
+  // Un mur dont le sort dit le prix de la longueur l'allonge par son option. LDB 48 l.286
+  const mur = murDuSort(spell);
+  const murAllonge = !!mur && !mur.lengthPerSL;
   const ouvre = ({ range, target, duration }: Pick<OvercastSpell, 'range' | 'target' | 'duration'>): Record<Exclude<OvercastAxis, 'damage' | 'option'>, boolean> => ({
     range: range?.kind === 'distance' || (range?.kind === 'touch' && source === 'blessing'),
-    zone: target?.kind === 'area',
+    zone: target?.kind === 'area' || murAllonge,
     duration: duration?.kind === 'rounds' || duration?.kind === 'clock',
     targets: range?.kind !== 'self' && target?.kind === 'count' && !target.maximum,
   });

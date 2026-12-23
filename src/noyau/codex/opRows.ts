@@ -198,8 +198,10 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `${humanizeFormula(o.delayDays, cat)} j` };
     }
     case 'polymorph': {
-      const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
-      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label };
+      if (o.creatures.length > 1) return textRow(o, cat);
+      const [id] = o.creatures;
+      const label = refLabel('creatures', { id }, undefined, cat);
+      return { t: 'ref', category: 'creatures', id, label, show: label };
     }
     case 'transform': {
       if (!o.creature) return textRow(o, cat); // deltas purs sans forme visuelle référencée

@@ -238,7 +238,7 @@ const doc = document(
           const intervalles = new Set(clauses.filter((c) => c.kind !== 'slThreshold').map((c) => c.every));
           // VDM 04 l.316
           const premiersCrans = new Set([...opsRetenues(sort.effects, (n) => n.kind === 'si')]
-            .filter((si) => clausesDOption({ effects: si.alors }, cat()).some((c) => c.every !== undefined && c.every === (si.condition as { value?: unknown }).value))
+            .filter((si) => clausesDOption({ effects: si.alors as (typeof sort)['effects'] }, cat()).some((c) => c.every !== undefined && c.every === (si.condition as { value?: unknown }).value))
             .map((si) => si.condition));
           if (!clauses.length && (v as { surincantation?: { echelle?: true }[] }).surincantation?.some((g) => g.echelle)) {
             ctx.addIssue({ code: 'custom', path: ['surincantation'], message: '« echelle » gouverne l’option « par +N DR » du sort : écrire sa clause (« de: option ») dans les effets, ou retirer « echelle ».' });

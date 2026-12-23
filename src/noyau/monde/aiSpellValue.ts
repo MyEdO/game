@@ -37,19 +37,19 @@ import { degatsDuProjectile, missileDamage, sortDesVoisins, toucheParLIncantatio
 import { overcastSourceOf } from '../../engine/overcast';
 import { modulationDeLaFiche } from '../../engine/apportsDeLaFiche';
 import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
-import { slBonus, type DrsDuCtx } from '../../engine/formule';
-import { makeRNG, type RNG } from '../../engine/dice';
+import { slBonus, valeurAuxDes, type DrsDuCtx } from '../../engine/formule';
+import { makeRNG, totalDuDe, type DiceSpec, type RNG } from '../../engine/dice';
 import { avecSource, probabiliteDeReussite, cibleDuJetDeCombat, type Cible, type ModulationDuJet } from '../../engine/tests';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { testDuContact } from '../../engine/sortDeContact';
-import { evalCondition, spellEffectOps, spellOps } from '../../engine/flowCore';
+import { EMPTY_FLOW, evalCondition, reecrireFlow, spellEffectOps, spellOps, type Flow } from '../../engine/flowCore';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
 import { GENERIC_DUMMY, opIsBeneficial, opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
 import { combatConditionCtx, projectileFrappe } from '../combat/flowEval';
 import { detruireLObjetVise, objetsDeMetal, objetViseDOffice, type ObjetVise } from '../../engine/items';
-import { etatExige } from '../../engine/conditions';
+import { etatExige, tenuSansDefense } from '../../engine/conditions';
 import { effectivelyHostile } from '../../engine/relations';
 import { RefIrresoluble, spawnEnemy } from './spawn';
 
@@ -128,11 +128,12 @@ export function safeWounds(weapon: Weapon, target: Combatant, totalDamage: numbe
 
 /**
  * Une cible est NEUTRALISÉE (au sol/inconsciente/0 PB encore là) : aucun intérêt tactique à s'acharner
- * tant qu'une menace DEBOUT existe. Lue en DONNÉE (États + Blessures), sans nom en dur.
+ * tant qu'une menace DEBOUT existe, sauf contre qui un effet tient sans défense pour un temps (op `sansDefense`). Lue en
+ * DONNÉE (États + Blessures). CRB 036 l.183
  */
-export function isNeutralized(h: Combatant): boolean {
+export function isNeutralized(h: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   const cond = h.conditions ?? [];
-  return cond.some((c) => c.id === 'a-terre' || c.id === 'inconscient') || h.wounds.current <= 0;
+  return (cond.some((c) => c.id === 'a-terre' || c.id === 'inconscient') && !tenuSansDefense(h, cat)) || h.wounds.current <= 0;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -142,8 +143,9 @@ export function isNeutralized(h: Combatant): boolean {
 /** K ≈ 3 Rounds : horizon de bénéfice d'un buff (borne le bénéfice marginal). */
 export const HORIZON_DE_BENEFICE = 3;
 /** Contexte de scoring d'UNE op : ennemi de référence (cible des buffs offensifs) + horizon de buff ; `drDOption` : les DR
- *  alloués à l'échelle du Sort, `MED_DR` sans lui. */
-export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number }
+ *  alloués à l'échelle du Sort, `MED_DR` sans lui ; `formeChoisie` : la forme retenue (`formesAuChoix`) ; `arrivee` : ce que
+ *  vaut la meilleure case où une téléportation porte le lanceur. */
+export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number; formeChoisie?: string; arrivee?: number }
 /** Les DR que lisent les échelles sous `ctx`. */
 const drsAttendus = ({ drDOption = MED_DR }: Pick<OpEvalCtx, 'drDOption'>): DrsDuCtx => ({ ...DRS_MEDIANS, drDOption });
 /** Contexte de scoring d'UN sort lancé : ajoute la fiabilité d'incantation `landProb` (fournie). */
@@ -225,6 +227,15 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
   return 0;
 }
 
+/** Les ops « à la cible » du sort ; s'il tue ou suspend la mort, celles seules que ses Conditions ouvrent contre `cible`. LDB 42 l.94, l.110 ; LDB 48 l.546 ; CRB 067 l.93, l.107 ; CRB 071 l.139 */
+function opsSurLaCible(caster: Combatant, cible: Combatant, spell: SpellData, cat: Catalogue): GameOp[] {
+  const ops = spellOps(spell.effects, 'target');
+  if (!spell.effects || !ops.some((o) => o.op === 'kill' || o.op === 'deathWard')) return ops;
+  const cc = combatConditionCtx(cible, { caster, catalogue: cat });
+  const ouverte = (f: Flow): Flow => (f.kind === 'si' ? (evalCondition(f.condition, cc, cat) ? f.alors : f.sinon ?? EMPTY_FLOW) : f);
+  return spellOps(reecrireFlow(spell.effects, ouverte), 'target');
+}
+
 /**
  * Sortie de DÉGÂTS BRUTE d'un sort (sans escompte de réussite) sur `target` : composante Projectile
  * (flag) + Σ des ops de dégâts à la cible. Réutilisé par `spellActionValue` (ZdE) et la sentinelle
@@ -244,7 +255,7 @@ export function expectedSpellOutput(caster: Combatant, target: Combatant | null,
  * HORS `on:caster` (effets du lanceur, pas un mal à la cible) et hors escompte de réussite (l'appelant ×landProb).
  */
 export function spellTargetHarm(caster: Combatant, target: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), drDOption: number = MED_DR): number {
-  return missileComponent(caster, target, spell, cat, drsAttendus({ drDOption })) + harmOfOps(caster, target, spellOps(spell.effects, 'target'), cat, undefined, drDOption);
+  return missileComponent(caster, target, spell, cat, drsAttendus({ drDOption })) + harmOfOps(caster, target, opsSurLaCible(caster, target, spell, cat), cat, undefined, drDOption);
 }
 
 /** Ce que l'IA compte, en Blessures-équivalent, d'une Corruption à qui la reçoit (`recoitLaCorruption`). */
@@ -280,7 +291,7 @@ export function soinPerdu(ops: readonly GameOp[], subject: Combatant, cat: Catal
 }
 
 /** Σ EV de la meilleure arme de `c` contre `foe` (réutilise `expectedDamage`). 0 sans arme. */
-function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue): number {
+export function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue): number {
   const target = foe ?? GENERIC_DUMMY(cat);
   let best = 0;
   for (const w of c.weapons ?? []) {
@@ -294,7 +305,7 @@ function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue): numb
  *  `GRAINE_DU_CLONE`). Sert au BÉNÉFICE MARGINAL d'un buff (delta réel de l'EV d'attaque) et à la frappe espérée
  *  après une manœuvre sur soi gratuite ; `source` : l'entité qui joue `ops`, connue de la manœuvre ; `drs` : les DR que
  *  lisent ses échelles ; `rng` : ses dés. */
-export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), drs: DrsDuCtx = {}, rng: RNG = makeRNG(GRAINE_DU_CLONE)): Combatant {
+export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), drs: DrsDuCtx & { formeChoisie?: string } = {}, rng: RNG = makeRNG(GRAINE_DU_CLONE)): Combatant {
   const clone = structuredClone(c);
   applyOps(clone, [...ops], { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, rng, source, catalogue: cat, onTempsDeMaladie: () => {}, ...drs });
   return clone;
@@ -304,15 +315,20 @@ export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[], source: Ef
  *  Δ(meilleure EV d'attaque AVEC l'op − SANS)`. Un buff qui n'améliore pas le combat → ≈0 → non lancé. */
 function marginalBuff(subject: Combatant, op: GameOp, ctx: OpEvalCtx, cat: Catalogue): number {
   const before = bestAttackEV(subject, ctx.refEnemy, cat);
-  const after = bestAttackEV(cloneSousLesOps(subject, [op], undefined, cat, drsAttendus(ctx)), ctx.refEnemy, cat);
+  const after = bestAttackEV(sousLOp(subject, op, ctx, cat), ctx.refEnemy, cat);
   return ctx.horizon * Math.max(0, after - before);
 }
+
+const sousLOp = (subject: Combatant, op: GameOp, ctx: OpEvalCtx, cat: Catalogue): Combatant =>
+  cloneSousLesOps(subject, [op], undefined, cat, { ...drsAttendus(ctx), formeChoisie: ctx.formeChoisie });
 
 /** Valeur d'une INVOCATION alliée ≈ `count × (Blessures + ½ EV d'attaque)` de la créature invoquée
  *  (durabilité + sortie). Sa fiche sort de `spawnEnemy` (déterministe sans extras) ; une réf qui ne
  *  se résout pas vaut un proxy borné. */
 function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
-  const count = Math.max(1, Math.round(finite(formulaExpectation(op.count, caster, cat), 1)));
+  const drs = drsAttendus(ctx);
+  const deMoyen = (d: DiceSpec): number => totalDuDe(d, d.n * (d.sides + 1) / 2);
+  const count = Math.max(1, Math.round(finite(valeurAuxDes(op.count, caster, deMoyen, cat, undefined, undefined, undefined, undefined, drs), 1)) + slBonus(drs, op.countPerSL));
   try {
     const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 }, undefined, cat);
     return count * ((c.wounds?.max ?? 6) + 0.5 * bestAttackEV(c, ctx.refEnemy, cat));
@@ -358,6 +374,12 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
     case 'augmentWeapon': case 'grantWeapon': case 'grantNaturalWeapon':
     case 'gainAdvantage': case 'topUpAdvantage': case 'grantFreeAttack':
       return marginalBuff(subject, op, ctx, cat);
+    // MÉTAMORPHOSE — l'attaque de la forme et les Blessures qu'elle ajoute. LDB 48 l.23
+    case 'polymorph':
+      return marginalBuff(subject, op, ctx, cat) + Math.max(0, sousLOp(subject, op, ctx, cat).wounds.current - subject.wounds.current);
+    // TÉLÉPORTATION — le lanceur vaut sa meilleure arrivée ; sur autrui, un déplacement sans valeur connue.
+    case 'teleport':
+      return subject.id === caster.id ? ctx.arrivee ?? 0 : 2;
     // CONTRÔLE hostile.
     case 'condition':
       etatExige(op.id.id, cat);
@@ -366,6 +388,10 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       return op.amount < 0 ? Math.abs(op.amount) / 10 : 0;
     case 'blessureCritique':
       return 4;
+    case 'kill':
+      return Math.max(1, subject.wounds.current);
+    case 'consacrerLeCorps':
+      return 0;
     case 'castPenalty': case 'suffocate': case 'damageArmour': case 'damageWornGear':
       return 2.5;
     case 'corruption':
@@ -454,7 +480,6 @@ export function spellActionValue(caster: Combatant, spell: SpellData, placement:
   const targetSubjects = placement.kind === 'self' ? [caster]
     : placement.kind === 'unit' ? [placement.subject]
       : placement.covered;
-  const tgtOps = spellOps(spell.effects, 'target');
   let raw = 0;
   // Par sujet : DÉGÂTS (Projectile + ops de dégâts) via `expectedSpellOutput` (couverture réelle d'une
   // ZdE = Σ sur les couverts) + valeur des ops NON-dégât « à la cible » (contrôle/soin/buff). Une op de dégât ou
@@ -462,7 +487,7 @@ export function spellActionValue(caster: Combatant, spell: SpellData, placement:
   for (const s of targetSubjects) {
     const sonCamp = !effectivelyHostile(caster, s);
     if (!sonCamp) raw += expectedSpellOutput(caster, s, spell, cat, drsAttendus(ctx)) + perteDeLObjetTenu(caster, s, spell, opCtx.horizon, cat);
-    for (const op of tgtOps) {
+    for (const op of opsSurLaCible(caster, s, spell, cat)) {
       if (opIsDamage(op) || (sonCamp && opIsHostileControl(op, cat))) continue; // dégâts : déjà comptés par expectedSpellOutput
       raw += opValue(op, caster, s, opCtx);
     }

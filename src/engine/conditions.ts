@@ -1454,9 +1454,13 @@ export function conditionGating(c: Combatant, cat: Catalogue): { noAction: boole
   return { noAction, cannotDefend, sansCouvertDeStructure, movement, interdit };
 }
 
+/** Un effet porté tient `c` pour sans défense (op `sansDefense`). CRB 036 l.183 */
+export const tenuSansDefense = (c: Combatant, cat: Catalogue): boolean => passiveMods(c, cat).some((m) => m.op.op === 'sansDefense');
+
 /** Ne peut pas se défendre lors d'un Test opposé, lu du `gating.cannotDefend` des statuts portés : par aucune
  *  Compétence (Surpris LDB 16 l.135 ; Inconscient LDB 16 l.113), ou par `competence` (Sonné, LDB 16 l.125). */
 export function cannotDefend(c: Combatant, cat: Catalogue, competence?: RefDesignee): boolean {
+  if (tenuSansDefense(c, cat)) return true;
   const interdit = conditionGating(c, cat).cannotDefend;
   return typeof interdit === 'boolean' ? interdit : !!competence && interdit.some((r) => refCouvre(r, competence));
 }

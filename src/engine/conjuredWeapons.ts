@@ -15,26 +15,31 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
+import { garanti } from '../lib/garanti';
 
 type ConjuredSet = NonNullable<NonNullable<Combatant['activeEffects']>[number]['conjuredSet']>;
+
+type OpDArme = Extract<GameOp, { op: 'grantWeapon' }>;
+/** L'op qui prend le profil entier de la forme choisie. CRB 070 l.415 */
+export type OpDArmeAuProfil = Extract<OpDArme, { profilDeLaForme: true }>;
 
 /** L'arme de l'op `grantWeapon`, Dégâts `flat` et Portée `range` (mètres) déjà résolus : son registre (`type`) est
  *  celui de son Groupe. #2967 ; LRCC 23 l.69 */
 export function specDArmeInvoquee(
   resolveTrapping: TrappingResolver,
-  op: Extract<GameOp, { op: 'grantWeapon' }>,
+  op: Exclude<OpDArme, OpDArmeAuProfil>,
   flat: number,
   range: number | undefined,
   source: EffectSource | undefined,
-  form: ConjureForm | null,
+  form: string | null,
   uid: string,
   cat: Catalogue = catalogueDuProcessus(),
 ): WeaponSpec & { conjured: true } {
-  const modele = form ? resolveTrapping(form.weapon) : op.form ? resolveTrapping(op.form.id) : undefined;
+  const modele = form ? resolveTrapping(form) : op.form ? resolveTrapping(op.form.id) : undefined;
   const subType = form ? modele?.subType?.id : op.subType?.id;
   const groupe = subType ? entreeDe('weaponGroups', subType, cat) : undefined;
   return {
-    label: form ? `${op.label} (${modele?.label ?? form.weapon})` : op.label,
+    label: form ? `${op.label} (${modele?.label ?? form})` : op.label,
     type: groupe?.kind === 'weapon' && groupe.combat === 'distance' ? 'distance' : 'melee',
     damage: { plusBF: !!op.plusBF, flat },
     subType,
@@ -47,6 +52,18 @@ export function specDArmeInvoquee(
     ...(op.teinte ? { teinte: op.teinte.id } : {}),
     shape: modele?.shape,
     source,
+  };
+}
+
+/** L'objet que pose l'op : l'arme `forme` telle que sa fiche la décrit, avec les Qualités de l'op. CRB 070 l.415 */
+export function armeAuProfilDeLaForme(
+  op: OpDArmeAuProfil, forme: string, uid: string, source: EffectSource | undefined, resolveTrapping: TrappingResolver | undefined, cat: Catalogue,
+): ItemInstance {
+  const gabarit = garanti(gabaritDObjet(forme, resolveTrapping, undefined, cat), forme, 'arme invoquée au profil de sa forme');
+  return {
+    ...gabarit, uid, label: `${op.label} (${gabarit.label})`, conjured: true, enc: 0, equipped: false, source,
+    qualities: [...(gabarit.qualities ?? []), ...(op.qualities ?? []).map((id) => ({ id }))],
+    ...(op.teinte ? { teinte: op.teinte.id } : {}),
   };
 }
 
@@ -114,8 +131,9 @@ function isConjurableWeapon(
 
 /** Formes proposées au lanceur : « n'importe quelle Compétence de Corps à corps que vous POSSÉDEZ »
  *  (LDB 47) → TOUTES les armes réelles des Spécialisations de Corps à corps connues (le lanceur
- *  CHOISIT son arme), les Spé les mieux entraînées d'abord. Aucune Spé → l'arme de base par défaut. */
-export function conjureFormOptions(caster: Pick<Combatant, 'skills'>, cat: Catalogue = catalogueDuProcessus()): ConjureForm[] {
+ *  CHOISIT son arme), les Spé les mieux entraînées d'abord. Aucune Spé → l'arme de base par défaut.
+ *  Sous `formesDe`, les armes de mêlée de cette page, sans égard aux Compétences. CRB 070 l.415 */
+export function conjureFormOptions(caster: Pick<Combatant, 'skills'>, cat: Catalogue = catalogueDuProcessus(), formesDe?: OpDArmeAuProfil['formesDe']): ConjureForm[] {
   const groupAdv = new Map<string, number>(); // id de Groupe → meilleures avances connues
   // « Compétence de Corps à corps » = compétence dont les SPÉ sont les Groupes d'armes de mêlée : c'est
   // la déclaration `specsSource` de son entrée de `skills.json` — et c'est exactement la garantie dont la
@@ -128,11 +146,12 @@ export function conjureFormOptions(caster: Pick<Combatant, 'skills'>, cat: Catal
   if (!groupAdv.size) groupAdv.set('base', 0); // mage sans Spé → armes de base
   const out: { weapon: string; group: string; adv: number }[] = [];
   for (const t of trappingsInstanciables(cat)) {
+    if (formesDe && (t.source.book !== formesDe.book || t.source.page !== formesDe.page)) continue;
     const it = gabaritDObjet(t.id, undefined, undefined, cat);
     const groupe = it?.kind === 'melee' ? groupeDeLArme(it, cat) : undefined;
-    if (!it || !groupe || !isConjurableWeapon(it, cat)) continue;
-    const adv = groupAdv.get(groupe);
-    if (adv == null) continue;
+    if (!it || !groupe || !(formesDe ? !isUnarmed(it) && !it.improvised : isConjurableWeapon(it, cat))) continue;
+    const adv = groupAdv.get(groupe) ?? (formesDe ? -1 : undefined);
+    if (adv === undefined) continue;
     out.push({ weapon: t.id, group: groupe, adv });
   }
   out.sort((a, b) => b.adv - a.adv); // meilleure Spé d'abord (l'ordre des armes dans la base sinon)

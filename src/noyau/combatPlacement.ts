@@ -8,10 +8,16 @@ import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant } from '../engine/types';
 import { Scene, isWalkable, sansLesEntites } from './monde/scene';
-import { Pt, pushAway, sensDepuis, tileKey } from './monde/path';
+import {
+  Pt,
+  pushAway,
+  sensDepuis,
+  tileKey,
+  footFits,
+} from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { distanceEntre } from '../engine/grid';
-import { EN_DECA_M, footprintTiles, footprintN, occupiesTile, rayonDuCorps } from './monde/footprint';
+import { EN_DECA_M, footprintTiles, footprintN, footprintsOverlap, rayonDuCorps } from './monde/footprint';
 import { memeNiveau } from './monde/espaceDeLaScene';
 import { actorIn, corpsDuCouple } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -83,6 +89,15 @@ export function poserLeRecul(battle: BattleState, scene: Scene, target: Combatan
 }
 
 const rayonDe = (scene: Scene, c: Combatant, cat: Catalogue) => rayonDuCorps(c, sceneMetresPerTile(scene), cat);
+/** `mover` dégage-t-il de son chemin `c`, de Taille strictement inférieure ? LDB 85 l.373-374 */
+export const degageDeSonChemin = (mover: Combatant, c: Combatant, cat: Catalogue): boolean => sizeGap(c.size, mover.size, cat) < 0;
+
+/** Le corps de `a` empiète-t-il sur celui de `b`, au même étage ? Au déplacement libre, l'en-deçà d'un arrêt (`EN_DECA_M`)
+ *  admis. */
+export const empiete = (scene: Scene, a: Combatant, b: Combatant, cat: Catalogue): boolean =>
+  !!a.pos && !!b.pos && memeNiveau(scene, a.pos, b.pos, cat) && (scene.deplacement === 'libre'
+    ? distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) < rayonDe(scene, a, cat) + rayonDe(scene, b, cat) - EN_DECA_M
+    : footprintsOverlap(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat)));
 
 /**
  * Après qu'un combattant a bougé, « dégage de son chemin » les combattants de Taille STRICTEMENT
@@ -93,31 +108,26 @@ const rayonDe = (scene: Scene, c: Combatant, cat: Catalogue) => rayonDuCorps(c, 
 export function displaceSmaller(get: Get, mover: Combatant): boolean {
   const battle = get().battle;
   const scene = get().scene;
-  if (!battle || !scene || !mover.pos || footprintN(mover) <= 1) return false;
+  if (!battle || !scene || !mover.pos) return false;
+  const cat = catalogueDu(get());
   let moved = false;
   for (const c of battle.combatants) {
     if (c.id === mover.id || c.mountId || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
-    if (sizeGap(c.size, mover.size, catalogueDu(get())) >= 0) continue; // pas strictement plus petit → non dégagé
-    if (!memeNiveau(scene, mover.pos, c.pos, get().catalogue)) continue; // pas le même étage → hors d'atteinte du mover
-    const dessous = scene.deplacement === 'libre' ? distanceEntre(echelleDe(scene), mover.pos, c.pos) * sceneMetresPerTile(scene) < rayonDe(scene, mover, get().catalogue) + rayonDe(scene, c, get().catalogue) - EN_DECA_M
-      : occupiesTile(mover.pos, footprintN(mover), c.pos.x, c.pos.y);
-    if (!dessous) continue; // pas sous l'empreinte du mover
-    const free = nearestFreeOutside(scene, battle, c, mover, get().catalogue);
+    if (!degageDeSonChemin(mover, c, cat) || !empiete(scene, mover, c, cat)) continue;
+    const free = caseLibreAutourDe(scene, battle, c, c.pos, cat); // co-occupation tolérée sans case libre
     if (free) { placerLeCouple(battle, scene, c, free); moved = true; }
   }
   return moved;
 }
 
-/** Case walkable la plus proche de `c`, non occupée (toutes empreintes) et HORS de l'empreinte de
- *  `mover` — anneaux croissants (rayon ≤ 6), au déplacement libre `placesEnCercles`. `undefined` si rien (c reste, co-occupation tolérée). */
-function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mover: Combatant, cat: Catalogue): Pt | undefined {
-  if (scene.deplacement === 'libre') return placesEnCercles(scene, c.pos!, [rayonDe(scene, c, cat)], corpsEnPlace(scene, battle.combatants, (o) => o.id !== c.id && o.id !== c.riderId, cat), cat)[0];
+/** La place la plus proche de `centre`, à son étage, où le corps de `c` tient hors de tout autre (anneaux de 1 à 6 ; au
+ *  déplacement libre `placesEnCercles`) ; `undefined` si aucune. */
+export function caseLibreAutourDe(scene: Scene, battle: BattleState, c: Combatant, centre: Pt, cat: Catalogue): Pt | undefined {
+  if (scene.deplacement === 'libre') return placesEnCercles(scene, centre, [rayonDe(scene, c, cat)], corpsEnPlace(scene, battle.combatants, (o) => o.id !== c.id && o.id !== c.riderId, cat), cat)[0];
   const blocked = occupied(scene, battle, c.id, cat); // Taille de `c` non prise en compte ici ⇒ TOUTES les empreintes bloquent (placement)
-  const cz = c.pos!.z ?? 0; // le dégagement reste sur l'étage de `c` (z-aware)
-  const p = premiereCaseEnAnneaux(c.pos!, 1, 6, (x, y) =>
-    !occupiesTile(mover.pos!, footprintN(mover), x, y) // garder hors empreinte du mover
-    && isWalkable(scene, x, y, cz) && !blocked.has(tileKey(x, y, cz)));
-  return p && (cz ? { ...p, z: cz } : p); // même étage que `c`
+  const z = centre.z ?? 0;
+  const p = premiereCaseEnAnneaux(centre, 1, 6, (x, y) => footFits(scene, x, y, z, footprintN(c, cat), blocked, cat));
+  return p && (z ? { ...p, z } : p);
 }
 
 /** L'OUBLI des fiches gardées (`fichesDesPnj`) des entités `ids` de la scène `sceneId` : leur fiche se relit de l'entité

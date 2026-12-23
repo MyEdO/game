@@ -216,7 +216,7 @@ export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
     overcastZoneSteps: pc.overcast?.zone ?? 0,
     optionsDeSurincantation: pc.optionsDeSurincantation,
     chosenTableRolls: pc.chosenTableRolls,
-    conjureForm: pc.conjureForm,
+    formeChoisie: pc.formeChoisie,
     opposedOutcome: pc.opposedOutcome,
     contacts: pc.contacts,
     localisations: pc.localisations,
