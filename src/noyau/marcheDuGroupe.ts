@@ -144,11 +144,14 @@ function corpsDuMonde(s: Jeu, scene: Scene, cat: Catalogue): CorpsEnPlace[] {
 /** Le geste qu'ouvre l'activation d'un accès. */
 export type GesteDuPortail = { verbe: 'actionnerLaPorte'; args: [IdDePorte] } | { verbe: 'cliquerLaCase'; args: [Pt] };
 
+/** Le geste qui actionne la porte `id`. */
+export const gesteDeLaPorte = (id: IdDePorte) => ({ verbe: 'actionnerLaPorte' as const, args: [id] as [IdDePorte] });
+
 /** Le geste qu'ouvre l'activation d'un accès : l'actionner s'il s'actionne (`porteActionnable`), sinon, la marche
  *  ouverte (`marcheOuverte`), marcher jusqu'à sa case d'en face ; `null` en dialogue ou sans scène. */
 export function gesteDuPortail(s: Pick<Jeu, 'mode' | 'dialogue' | 'scene'>, portail: RoomPortal): GesteDuPortail | null {
   if (s.dialogue || !s.scene) return null;
-  if (porteActionnable(s.mode, portail)) return { verbe: 'actionnerLaPorte', args: [portail.id] };
+  if (porteActionnable(s.mode, portail)) return gesteDeLaPorte(portail.id);
   return marcheOuverte(s) ? { verbe: 'cliquerLaCase', args: [portail.to] } : null;
 }
 

@@ -49,7 +49,6 @@ import {
   vehiculeDuCombattant,
   gestesDExploration,
   gestesDuMobileDuTour,
-  portesDuMobile,
   rayonDuCorps,
   reperesDuReleve,
   apercuDuPreview,
@@ -1121,10 +1120,9 @@ export function casesAtteignables(etat: Jeu, monTour = etatDeLaBarre(etat).forme
 export interface PorteDuTour { libelle: string; geste: GesteDuNoyau; x: number; y: number; largeurM: number; angle: number }
 
 export const portesDuTour = (etat: EtatPourLaProjection): PorteDuTour[] =>
-  gestesDuMobileDuTour(etat).flatMap(({ libelle, gestes: [geste] }) => {
-    const portail = geste.verbe === 'actionnerLaPorte' && portesDuMobile(etat).find((p) => p.id === geste.args[0]);
-    if (!portail || 'edge' in portail) return [];
-    const { x, z, nx, nz, largeur: largeurM } = portail.porte;
+  gestesDuMobileDuTour(etat).flatMap(({ libelle, gestes: [geste], porte }) => {
+    if (!porte) return [];
+    const { x, z, nx, nz, largeur: largeurM } = porte;
     return [{ libelle, geste, ...reperesDuReleve(etat.scene!).enScene({ x, y: z }), largeurM, angle: Math.atan2(-nx, nz) }];
   });
 

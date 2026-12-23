@@ -15,7 +15,7 @@ import { positionDuGroupe } from './compagnies';
 import { refusDOuvrirLaCarte } from './travelFlow';
 import { aretesUtilisables, casesADenivele, GESTES_DEPLACANTS, type ContexteAretes } from './aretes';
 import { aretesOffertes, gesteDArete, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
-import { cheminMarchable, marcheOuverte, portesDuMobile } from './marcheDuGroupe';
+import { cheminMarchable, gesteDeLaPorte, marcheOuverte, portesDuMobile } from './marcheDuGroupe';
 import { offresDExploration } from './interactionsDExploration';
 import { estDebout, meneurDuMonde } from './monde/combatants';
 import { cheminsDuGroupe, exploreMovePlan, optionsDeCheminDuGroupe } from './monde/exploreNav';
@@ -27,6 +27,7 @@ import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { GesteDuNoyau } from './actionsDuNoyau';
+import type { PorteDuBati } from './monde/bati/portesDuBati';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -37,6 +38,8 @@ export interface GesteDExploration {
   libelle: string;
   gestes: GesteDuNoyau[];
   refus?: RaisonDuRefus;
+  /** La porte du bâti qu'il actionne. */
+  porte?: PorteDuBati;
 }
 
 /** La marche du groupe jusqu'à `vers` (`cliquerLaCase`) par ses `chemins` et son nombre de pas, `null` la marche
@@ -65,7 +68,7 @@ export function gestesDuMobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): Ges
   return [
     ...denivelesBordes(ctx).map(({ arete, geste }): GesteDExploration => ({ libelle: arete.libelle, gestes: [geste] })),
     ...portesDuMobile(s).flatMap((p): GesteDExploration[] => ('edge' in p ? []
-      : [{ libelle: t(p.kind === 'door-open' ? 'arete.porteOuverte' : 'arete.porteFermee'), gestes: [{ verbe: 'actionnerLaPorte', args: [p.id] }] }])),
+      : [{ libelle: t(p.kind === 'door-open' ? 'arete.porteOuverte' : 'arete.porteFermee'), gestes: [gesteDeLaPorte(p.id)], porte: p.porte }])),
   ];
 }
 

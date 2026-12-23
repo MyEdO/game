@@ -661,7 +661,7 @@ export {
 } from './monde/scene';
 export { echelleDe, estContinue, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 export { portesBatiesAuContact } from './monde/roomPortals';
-export { portesDuMobile } from './marcheDuGroupe';
+export { gesteDeLaPorte } from './marcheDuGroupe';
 export { isRoomZone } from './monde/rooms';
 export { sceneZoneTiles } from './monde/zones';
 export {
