@@ -227,9 +227,9 @@ totale* (`LDB 46 l.31`) ne retire pas le NI : un Sort que le jet a lancé garde 
 (augmenté des dizaines du lancer sous `VDM 02 l.55`) ; un Sort qu'elle seule lance n'a aucun pas. Un Sort
 dissipé (`LDB 46 l.156`) n'a aucun pas. La Focalisation sous `magie-vdm-incantation`
 (`VDM 02 l.133`, `l.137` : NI réduit de la réserve) n'est pas encore ce calcul : écart suivi depuis #3059.
-Une clause « par +N DR » ou « si vous obtenez +N DR » de la description (`LDB 47 l.17`, `LDB 42 l.13`,
-`CRB 070 l.75-77`) est l'**option du Sort** : en donnée, `de: 'option'` sur son échelle ou son palier. Le lanceur lui
-alloue des DR du même surplus, par crans (`cransDOption`, `src/engine/overcast.ts`). Une formule « + DR » ou « pour chaque
+Une clause « par +N DR » ou « si vous obtenez +N DR » de la description (`LDB 47 l.17`, `LDB 42 l.13`)
+est l'**option du Sort** : en donnée, `de: 'option'` sur son échelle ou son palier. Le lanceur lui alloue des DR du même
+surplus, par crans (`cransDOption`, `src/engine/overcast.ts`). Une formule « + DR » ou « pour chaque
 DR au Test d'Incantation » lit le DR total.
 Le surplus se répartit librement entre les axes (même axe répétable). L'EFFET d'un pas **dépend de la
 source** :
