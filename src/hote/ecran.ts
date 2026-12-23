@@ -51,6 +51,9 @@ import {
   jourImperial,
   libelleDeDistance,
   clockLabel,
+  heureImperiale,
+  toDate,
+  avitaillementEnVue,
   VERBE_DE_CHOIX,
   type AxeDuChoix,
   type FenetreAChoix,
@@ -168,7 +171,7 @@ import {
 } from './journal';
 import { domainesDeLaPartie, type DomaineEnVue } from './domaines';
 import { redigerLeDocument } from './document';
-import { escale } from './escale';
+import { avitaillement, escale } from './escale';
 import { interpolerLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { cibleCodex } from '../data/schemas/catalogue/references';
 import { bord } from './bord';
@@ -664,6 +667,7 @@ function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     ...echoppe(etat, p),
     ...marche(p, cat),
     ...(cle === 'port' ? escale(etat) : []),
+    ...(cle === 'marcheDeTerre' && etat.vessel && avitaillementEnVue(etat, etat.vessel).carburants.length ? avitaillement(etat) : []),
     ...voyage(p, cat),
     ...incidentDeNavigation(etat, cle),
     ...annoncesDeLEtape(etat, cle, jets),
@@ -740,7 +744,7 @@ const miseEnPageDeLaCarte = (plan: PlanDeLaCarte | PlanMisEnPage): Pick<Plan, 'c
 export const planDeLaCarte = (id: string, plan: PlanDeLaCarte | PlanMisEnPage): Plan => ({
   type: 'plan', id,
   points: plan.lieux.map((l) => pointDuLieu(plan, l, l.id, l.nom, l.ici ? 'alerte' : 'neutre', [])),
-  traits: plan.routes.map((r) => ({ id: r.route, de: r.de, vers: r.vers, trace: r.trace, ton: r.depuisIci ? 'reussite' : 'neutre' })),
+  traits: plan.routes.map((r) => ({ id: r.route, de: r.de, vers: r.vers, trace: r.trace, ...(r.voie && { voie: r.voie }), ton: r.depuisIci ? 'reussite' : 'neutre' })),
   ...miseEnPageDeLaCarte(plan),
   symbole: plan.symbole,
   decor: plan.decor,
@@ -1095,9 +1099,21 @@ function detailsDeLaJournee(j: Recit['journees'][number]): Ligne[] {
   return [...navigationDuJour(j), ...evenementsDeRoute(j.evenements), ...lignes];
 }
 
+/** La tranche de vol `tr` : son vent, ce que la propulsion y a parcouru ou son temps au sol, la tempête tenue ou fuie. EER p.37 */
+function ligneDeLaTranche(tr: NonNullable<Recit['journees'][number]['air']>['tranches'][number], id: string): Ligne[] {
+  const duree = garanti(clockLabel(tr.minutes, { exact: true }), id, 'durée de la tranche de vol');
+  const vol = tr.propulsion === undefined ? tr.km > 0 ? t('recap.air.remorque', { km: Math.round(tr.km), duree }) : t('recap.air.auSol', { duree })
+    : t(tr.km < 0 ? 'recap.air.recul' : 'recap.air.vol', { propulsion: refLabel('propulsions', { id: tr.propulsion }), km: Math.round(Math.abs(tr.km)), duree });
+  return [
+    ligne(`${id}/vent`, t('recap.air.vent', { heure: heureImperiale(toDate(tr.debut)), vent: texteDuVentDuFleuve(tr.vent) })),
+    ligne(`${id}/vol`, vol, tr.km < 0 ? 'alerte' : 'neutre'),
+    ...(tr.tempete ? [ligne(`${id}/tempete`, t(`recap.air.tempete.${tr.tempete}`), 'alerte')] : []),
+  ];
+}
+
 /** Le dernier vent consigné, lisible aussi en cours de traversée. */
 function navigationDuJour(j: Recit['journees'][number], meteoSeule = false): Ligne[] {
-  const { mer, fleuve } = j;
+  const { mer, fleuve, air } = j;
   const navigation: Ligne[] = [];
   if (mer) {
     navigation.push(
@@ -1129,6 +1145,13 @@ function navigationDuJour(j: Recit['journees'][number], meteoSeule = false): Lig
     if (fleuve.sansBarreur) navigation.push(ligne('fleuve/barre', t('fleuve.sansBarreur'), 'alerte'));
     if (fleuve.sansReparateur) navigation.push(ligne('fleuve/reparation', humanizeRefus({ motif: 'sansReparateur' }), 'alerte'));
   }
+  if (air) {
+    const premiere = meteoSeule ? Math.max(0, air.tranches.length - 1) : 0;
+    air.tranches.slice(premiere).forEach((tr, i) => navigation.push(...ligneDeLaTranche(tr, `air/${premiere + i}`)));
+    const { carburant, altitude } = air;
+    if (carburant) navigation.push(ligne('air/carburant', t('recap.air.carburant', { cargaison: refLabel('cargoes', { id: carburant.cargaison }), brule: carburant.brule, reste: carburant.reste })));
+    navigation.push(ligne('air/altitude', altitude ? t('recap.air.altitude', { altitude }) : t('recap.air.altitude.sol')));
+  }
   return navigation;
 }
 
@@ -1146,7 +1169,7 @@ function recitDuVoyage(etat: Jeu, p: Projection): Element[] {
     ligne('recit/route', routeDuRecit(r)),
     ...(duree ? [ligne('recit/duree', t('trm.dureeVoyage', { duree }))] : []),
     ...r.journees.flatMap((j, i): Entite[] => {
-      if (r.issue === 'arrivee' && !j.mer && !j.fleuve && !j.evenements.length) return [];
+      if (r.issue === 'arrivee' && !j.mer && !j.fleuve && !j.air && !j.evenements.length) return [];
       return [{
         type: 'entite', id: `recit/jour/${i}`, ton: 'neutre',
         nom: t('trm.jour', { n: i + 1, distance: libelleDeDistance({ valeur: j.jusqua - j.depuis, unite: r.distance.unite }), heures: Math.round(j.heures) }),
@@ -1235,25 +1258,29 @@ const avantDuPaysage = (voie: Voie, t: Teinte, meteo: Voyage['meteo'] | undefine
   return [...couchesDesPlans(voie.decor.avant, t), ...(couche ? [couche] : []), 'voile-coins'];
 };
 
-/** L'équipage `e` d'un paysage : sa couche, et celle de sa lanterne quand `lanterne`. */
-const couchesDeLEquipage = (e: string, lanterne: boolean) => [`equipage-${e}`, ...(lanterne ? [`lanterne-${e}`] : [])] as IdDeCouche[];
+/** L'équipage `e` d'un paysage : sa couche, et celle de sa lanterne quand `lanterne` ; `null`, aucune. */
+const couchesDeLEquipage = (e: string | null, lanterne: boolean) => (e === null ? [] : [`equipage-${e}`, ...(lanterne ? [`lanterne-${e}`] : [])]) as IdDeCouche[];
 
-/** L'équipage du trajet : le bateau de sa voie ; sans lui, les marcheurs, les cavaliers ou l'attelage. */
-const equipage = (v: Voyage, voie: Voie): string => voie.decor.equipage ?? (v.mode.id === 'pied' || v.mode.id === 'monture' ? v.mode.id : 'attelage');
+/** L'équipage du trajet : le bateau de sa voie ; sans lui, sur la route, les marcheurs, les cavaliers ou l'attelage ;
+ *  `null`, hors d'elle, à une voie qui n'en dessine aucun. */
+const equipage = (v: Voyage, voie: Voie): string | null =>
+  voie.decor.equipage ?? (voie.procedure !== 'route' ? null : v.mode.id === 'pied' || v.mode.id === 'monture' ? v.mode.id : 'attelage');
 
 /** L'objet du temps d'une scène : `ciel`, la couche du ciel de son arche ; `moment`, ce qui se dit du moment ; `meteo`,
  *  le pictogramme de la météo du jour (`null` : sans) ; `jourDeRoute`, le jour du trajet (`null` : hors d'un trajet). */
 type Temps = { ciel: IdDeCouche; moment: string; meteo: IconId | null; jourDeRoute: number | null };
 
-/** La tête d'une scène du monde à l'heure `heure` (`Projection.temps`) : son paysage, ses couches de la plus lointaine
- *  à la plus proche ; puis son objet du temps : le ciel du moment dans son arche, le jour de la semaine (hors d'un
+/** Ce qu'une scène montre du monde : ses couches, de la plus lointaine à la plus proche, et la procédure de sa voie. */
+type Vue = Pick<Paysage, 'paysage' | 'voie'>;
+
+/** La tête d'une scène du monde à l'heure `heure` (`Projection.temps`) : son paysage `paysage` ; puis son objet du temps : le ciel du moment dans son arche, le jour de la semaine (hors d'un
  *  intercalaire), la date impériale et le jour de route, le pictogramme de la météo et ce qui se dit du moment. */
-function scene(heure: Projection['temps'], couches: IdDeCouche[], temps: Temps): Element[] {
+function scene(heure: Projection['temps'], paysage: Vue, temps: Temps): Element[] {
   const semaine = heure.date.semaine?.nom;
   const date = jourImperial(heure.date);
   const route = temps.jourDeRoute === null ? null : temps.jourDeRoute === 1 ? t('ecran.voyage.premierJour') : t('ecran.voyage.jourDeRoute', { jour: temps.jourDeRoute });
   return [
-    { type: 'paysage', id: 'scene/paysage', paysage: couches } satisfies Paysage,
+    { type: 'paysage', id: 'scene/paysage', ...paysage } satisfies Paysage,
     { type: 'paysage', id: 'scene/ciel', paysage: [temps.ciel] } satisfies Paysage,
     ...(semaine ? [ligne('scene/jour', semaine)] : []),
     ligne('scene/date', route ? t('ecran.voyage.date', { date, route }) : date),
@@ -1264,21 +1291,24 @@ function scene(heure: Projection['temps'], couches: IdDeCouche[], temps: Temps):
 
 /** Le paysage du trajet au moment `moment` : le ciel du moment, le relief de la voie, l'équipage, sa lanterne quand le jour baisse, puis ce
  *  qui ferme le paysage. */
-function paysageDuVoyage(v: Voyage, moment: DayPhaseId, cat: Catalogue): IdDeCouche[] {
+function paysageDuVoyage(v: Voyage, moment: DayPhaseId, cat: Catalogue): Vue {
   const t = TEINTE_DU_MOMENT[moment];
   const voie = voieDe(v.voie, cat);
-  return [`ciel-${t}`, ...couchesDesPlans(voie.decor.relief, t), ...couchesDeLEquipage(equipage(v, voie), t === 'soir' || t === 'nuit'), ...avantDuPaysage(voie, t, v.meteo)];
+  return {
+    voie: voie.procedure,
+    paysage: [`ciel-${t}`, ...couchesDesPlans(voie.decor.relief, t), ...couchesDeLEquipage(equipage(v, voie), t === 'soir' || t === 'nuit'), ...avantDuPaysage(voie, t, v.meteo)],
+  };
 }
 
 /** Le paysage d'une halte : la nuit sur son relief, le toit de la nuit (le feu du campement, les fenêtres d'un logis,
  *  le bord et ses lanternes sur la voie du trajet `v`, hors d'un trajet celle du navire du groupe `navire`), puis ce qui
  *  ferme le paysage. */
-function paysageDeLaHalte(toit: Repos['toit'], v: Voyage | null, navire: string | undefined, cat: Catalogue): IdDeCouche[] {
+function paysageDeLaHalte(toit: Repos['toit'], v: Voyage | null, navire: string | undefined, cat: Catalogue): Vue {
   const voie = toit === 'bord' ? voieDe(v?.voie ?? premiereVoie(navire, cat), cat)
     : garanti(voieSansVehicule(cat), toit, 'voie de la route');
-  const halte = toit === 'bord' ? couchesDeLEquipage(garanti(voie.decor.equipage, voie.id, 'bateau du paysage'), true)
+  const halte = toit === 'bord' ? couchesDeLEquipage(voie.decor.equipage ?? null, true)
     : [toit === 'campement' ? 'halte-feu' : 'halte-toit'] satisfies IdDeCouche[];
-  return ['ciel-nuit', ...couchesDesPlans(voie.decor.relief, 'nuit'), ...halte, ...avantDuPaysage(voie, 'nuit', v?.meteo)];
+  return { voie: voie.procedure, paysage: ['ciel-nuit', ...couchesDesPlans(voie.decor.relief, 'nuit'), ...halte, ...avantDuPaysage(voie, 'nuit', v?.meteo)] };
 }
 
 /** La frise du trajet, en plan d'une seule ligne : le départ nommé, chaque nuit passée en route à sa distance, sans nom,
@@ -1302,13 +1332,14 @@ function carteDuVoyage(v: Voyage): Plan {
   const part = v.km > 0 ? v.fait / v.km : 1;
   const nom = (id: string) => (id === v.depart ? v.de : id === v.arrivee ? v.vers : '');
   const lieux = v.carte.lieux.map((l) => pointDuLieu(v.carte, l, `lieu/${l.id}`, nom(l.id), l.id === v.arrivee ? 'reussite' : 'neutre', []));
-  const routes = v.carte.routes.filter((r) => r.route !== v.route).map((r) => ({ id: r.route, de: `lieu/${r.de}`, vers: `lieu/${r.vers}`, trace: r.trace, ton: 'neutre' as const }));
+  const routes = v.carte.routes.filter((r) => r.route !== v.route).map((r) => ({ id: r.route, de: `lieu/${r.de}`, vers: `lieu/${r.vers}`, trace: r.trace, ...(r.voie && { voie: r.voie }), ton: 'neutre' as const }));
+  const voie = v.carte.routes.find((r) => r.route === v.route)?.voie;
   if (!de || !vers) return { type: 'plan', id: 'voyage/carte', points: lieux, traits: routes, ...miseEnPageDeLaCarte(v.carte), symbole: v.carte.symbole, decor: v.carte.decor, esquisse: null, surligne: null };
   const ici = { x: de.x + (vers.x - de.x) * part, y: de.y + (vers.y - de.y) * part };
   return {
     type: 'plan', id: 'voyage/carte',
     points: [...lieux, { type: 'point', id: 'ici', nom: '', ...ici, ton: 'alerte', elements: [] }],
-    traits: [...routes, { id: 'reste', de: 'ici', vers: `lieu/${v.arrivee}`, trace: [ici, { x: vers.x, y: vers.y }], ton: 'neutre' }, { id: 'fait', de: `lieu/${v.depart}`, vers: 'ici', trace: [{ x: de.x, y: de.y }, ici], ton: 'alerte' }],
+    traits: [...routes, { id: 'reste', de: 'ici', vers: `lieu/${v.arrivee}`, trace: [ici, { x: vers.x, y: vers.y }], ...(voie && { voie }), ton: 'neutre' }, { id: 'fait', de: `lieu/${v.depart}`, vers: 'ici', trace: [{ x: de.x, y: de.y }, ici], ...(voie && { voie }), ton: 'alerte' }],
     ...miseEnPageDeLaCarte(v.carte),
     symbole: v.carte.symbole,
     decor: v.carte.decor,

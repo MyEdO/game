@@ -87,10 +87,11 @@
     "type": "systemes.manifest",
     "label": "Voyage aérien",
     "modules": [
+      "src/noyau/airVoyageFlow.ts",
       "src/engine/airNavigation.ts"
     ],
     "etat": "partiel",
-    "ticket": "#7421 (règles pures : le flux du noyau vient au lot A2)",
+    "ticket": "#7421 (le Critique de l’enveloppe et de la nacelle vient au lot A4)",
     "notes": "—"
   },
   {

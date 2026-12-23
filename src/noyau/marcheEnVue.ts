@@ -66,7 +66,7 @@ export interface MarcheEnVue {
 }
 
 /** Un prix noté en CO. */
-const enCo = (gold: number): Money => fromBrass(gold * PA_PER_CO);
+export const enCo = (gold: number): Money => fromBrass(gold * PA_PER_CO);
 
 /** Le choix `axe` du marché `fenetre`, à la valeur `valeur`. */
 const choix = (fenetre: FenetreDuMarche, axe: AxeDe<FenetreDuMarche>, valeur: string): GesteDuNoyau => ({ verbe: VERBE_DE_CHOIX, args: [fenetre, axe, valeur] });

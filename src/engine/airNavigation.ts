@@ -6,9 +6,10 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { dawnMinute, duskMinute, minutesUntilNext, MINUTES_PER_DAY } from './clock';
+import { premiereVoie, procedureDeLaVoie } from './coque';
 import type { DiceSpec } from './dice';
-import { basculesDeForce } from './forceDuVent';
-import { navigationFluviale, riverForces } from './riverNavigation';
+import { cranVoisin } from './forceDuVent';
+import { riverForces } from './riverNavigation';
 import type { CargoOverload } from './seaVoyage';
 import type { PropulsionDuNavire } from './shipBuild';
 import { possesses } from './skills';
@@ -23,6 +24,9 @@ export type EffetDuVentEnVol = AirNavigationData['effets'][string][RiverWindDirI
 
 export const navigationAerienne = (cat: Catalogue): AirNavigationData => garanti(cat['air-navigation.json'], 'air-navigation.json', 'document air-navigation.json');
 
+/** `vehicleId` prend-il l'air : sa première voie est de procédure `air`. DPG p.107-110. PUR. */
+export const estUnAeronef = (vehicleId: string | undefined, cat: Catalogue): boolean => procedureDeLaVoie(premiereVoie(vehicleId, cat), cat) === 'air';
+
 // ── Vent ─────────────────────────────────────────────────────────────────────────────────────────
 
 /** L'effet en vol du vent de force `force` venu de `dir`. EER p.37. PUR. */
@@ -36,20 +40,16 @@ const MINUIT = 0;
 export const prochaineRevueDuVent = (minute: number, cat: Catalogue = catalogueDuProcessus()): number =>
   minute + Math.min(...[dawnMinute(cat), MIDI, duskMinute(cat), MINUIT].map((heure) => minutesUntilNext(minute, heure) || MINUTES_PER_DAY));
 
-/** La force du vent après une revue, sur ses deux d10 déjà jetés : `revue` dit si elle change, `sens` si elle forcit.
- *  EER p.37. PUR. */
-export function forceApresLaRevue(force: string, { revue, sens }: { revue: number; sens: number }, cat: Catalogue): string {
-  const des = [revue, sens];
-  return basculesDeForce(riverForces(cat), force, navigationFluviale(cat).windTickThreshold, 1, () => garanti(des.shift(), force, 'd10 de la revue du vent'));
-}
+/** La force du vent qui change d'un cran, `forcit` ou non. EER p.37 ; MSRC 07 l.21. PUR. */
+export const forceApresLaBascule = (force: string, forcit: boolean, cat: Catalogue): string => cranVoisin(riverForces(cat), force, forcit);
 
-/** Ce que le guetteur annonce de la revue qui mène le vent de `avant` à `apres`. EER p.37. PUR. */
-export function annonceDuGuetteur(avant: string, apres: string, cat: Catalogue): 'forcit' | 'faiblit' | 'tient' {
-  const forces = riverForces(cat);
-  const ecart = forces.indexOf(apres) - forces.indexOf(avant);
-  if (ecart === 0) return 'tient';
-  return ecart > 0 ? 'forcit' : 'faiblit';
-}
+/** Le vent de force `force` peut-il aller dans les deux sens ? MSRC 07 l.21. PUR. */
+export const deuxSensPossibles = (force: string, cat: Catalogue): boolean =>
+  forceApresLaBascule(force, true, cat) !== forceApresLaBascule(force, false, cat);
+
+/** Un cran de plus ferait-il du vent une tempête ? EER p.37. PUR. */
+export const tempeteEnVue = (force: string, dir: RiverWindDirId, cat: Catalogue): boolean =>
+  !effetDuVentEnVol(force, dir, cat).tempete && !!effetDuVentEnVol(forceApresLaBascule(force, true, cat), dir, cat).tempete;
 
 // ── Tranche ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -88,8 +88,8 @@ export function lignesDeDRDuPilote(pilote: Combatant, vehicleId: string, surchar
 }
 
 /** Ce que coûte un décollage ou un atterrissage raté : les heures perdues, et à l'Échec stupéfiant le dé des Dégâts de
- *  coque. DPG p.80. PUR. */
-export function issueDuVolRate(echec: { sl: number; roll: number }, cat: Catalogue): { heures: number; degatsDeCoque?: DiceSpec } {
+ *  coque ; `roll`, le dé raté, `null` sans lui. DPG p.80. PUR. */
+export function issueDuVolRate(echec: { sl: number; roll: number | null }, cat: Catalogue): { heures: number; degatsDeCoque?: DiceSpec } {
   const { heuresParDR, heuresAuMoins, degatsDeCoque } = navigationAerienne(cat).rate;
   return {
     heures: Math.max(heuresAuMoins, heuresParDR * -echec.sl),

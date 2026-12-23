@@ -39,7 +39,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { PatchDeFlux } from './flowTypes';
-import { estBateauFluvial } from './worldMap';
+import { accosteEnToutLieu } from './worldMap';
 import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { cargoOverload, overloadMaxEnc, overloadNominalMaxEnc, type CargoOverload } from '../engine/seaVoyage';
 import { nomDe } from '../engine/nom';
@@ -127,7 +127,7 @@ function chargeHorsCale(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, ves
  *  avec le groupe (`chargeHorsCale`). */
 function vesselCarrier(s: CarrierStateSlice, cat: Catalogue): CargoCarrier | undefined {
   const { vessel } = s;
-  if (!vessel || (vessel.escale !== undefined && vessel.escale !== positionDuGroupe(s)?.lieu && estBateauFluvial(vessel, cat))) return undefined;
+  if (!vessel || (vessel.escale !== undefined && vessel.escale !== positionDuGroupe(s)?.lieu && accosteEnToutLieu(vessel, cat))) return undefined;
   return { id: vessel.uid, label: nomDuNavire(vessel, cat), hull: 'coque', capacity: capaciteDeLaCoque(vessel.vehicleId, cat), discreteEnc: chargeHorsCale(s, vessel, cat), cargo: vessel.cargo ?? [], location: avecLeGroupe(s) };
 }
 

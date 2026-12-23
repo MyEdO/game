@@ -184,7 +184,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'determinationSansFenetre':
       return { etat: refLabel('etats', r.etat, undefined, cat), source: refLabel(r.source.category, { id: r.source.id }, undefined, cat) };
     case 'bourseSousPlancher': return { plancher: formatMoney(r.plancher) };
-    case 'bradageRefuse': case 'dumpRefused': return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat) };
+    case 'bradageRefuse': case 'dumpRefused': case 'carburantHorsVente': return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat) };
     case 'vivreHorsVente': return { vivre: refLabel('trappings', r.vivre, undefined, cat) };
     case 'upgradeIsTrait': case 'upgradeNoPrice': case 'upgradeEmbedded': case 'upgradeNeedsShipyard':
       return { amelioration: refLabel('navalTraits', r.amelioration, undefined, cat) };

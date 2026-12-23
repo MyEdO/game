@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { voyageEnVue } from './voyageEnVue';
+import type { AirRecapChrome } from './airVoyageFlow';
 import type { RecapEvent, RecapLine } from './recapLine';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { TABLES_D_ETAPE, rangeeDeFixture, tablesDEtapeDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
@@ -53,8 +54,20 @@ describe('les journées closes d’un trajet en vue (#4574)', () => {
     } });
     expect(voyageEnVue(banc.getState())!.journees).toEqual([{
       depuis: 0, jusqua: 12.5, heures: 6.5, meteo: { id: 'pluie', nom: weatherCondition('pluie').label },
-      lignes: [ligne], evenements: [{ ...evenement, de: { n: 1, sides: 100 } }], entrees: [], mer: null, fleuve: null,
+      lignes: [ligne], evenements: [{ ...evenement, de: { n: 1, sides: 100 } }], entrees: [], mer: null, fleuve: null, air: null,
     }]);
+  });
+
+  it('en vol : l’instantané du jour, tel que le plan le porte', () => {
+    const banc = ouvrirLeBanc();
+    const carte = scenario.construire(idsDeTest, CAT).worldMap!;
+    const route = carte.routes.find((r) => r.modes.includes('pied'))!;
+    const air: AirRecapChrome = { tranches: [{ debut: 360, minutes: 360, vent: { force: 'fort', direction: 'arriere' }, km: 40 }], altitude: 100 };
+    banc.setState({ worldMap: carte, travelPlan: {
+      routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 24, km: 90, kmDone: 40, interrupted: false,
+      log: [{ kmFrom: 0, kmTo: 40, hours: 6, lines: [], air }],
+    } });
+    expect(voyageEnVue(banc.getState())!.journees).toMatchObject([{ mer: null, fleuve: null, air }]);
   });
 });
 

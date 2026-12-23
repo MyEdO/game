@@ -94,7 +94,7 @@ export const savoirDuPiloteSchema = structureDuDomaine(nommerChamps(z.strictObje
 export const effetDuVentEnVolSchema = structureDuDomaine(nommerChamps(z.strictObject({
   pourcentage: z.number().optional(),
   louvoyage: z.literal(true).optional(),
-  tempete: z.literal(true).optional(),
+  tempete: enumNomme({ ecart: 'La fuite l’écarte de sa route', retour: 'La fuite le ramène vers son départ' }).optional(),
 }), {
   pourcentage: { label: 'Pourcentage' },
   louvoyage: { label: 'Louvoyage' },
@@ -131,6 +131,13 @@ export const volRateSchema = structureDuDomaine(nommerChamps(z.strictObject({
 export const heuresParPiloteSchema = structureDuDomaine(nommerChamps(z.strictObject({ heures: z.number().positive(), maison: maisonSchema }), {
   heures: { label: 'Heures' }, maison: { label: 'Arbitrage maison' },
 }), { raison: 'le quart d’un pilote', ticket: 7421 });
+
+/** La marche d'un aéronef que son groupe tire au sol. */
+export const remorquageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  kmh: z.number().positive(), heuresParJour: z.number().positive(), maison: maisonSchema,
+}), {
+  kmh: { label: 'Vitesse (km/h)' }, heuresParJour: { label: 'Heures par jour' }, maison: { label: 'Arbitrage maison' },
+}), { raison: 'le halage d’un aéronef', ticket: 7421 });
 
 /** Un palier du rythme forcé. MDG 13 l.95-107 */
 export const rythmeForceSchema = structureDuDomaine(nommerChamps(z.strictObject({ bonusM: z.number().int().positive(), difficulty: difficultySchema }), {

@@ -2072,6 +2072,150 @@
     }
   },
   {
+    "id": "vol-vent-force",
+    "type": "stakes",
+    "label": "Force du vent",
+    "cascade": "voyage",
+    "template": "Fixe la vitesse de l’appareil et décide s’il peut décoller.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37
+    },
+    "rule": {
+      "id": "navigation-vents",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-vent-direction",
+    "type": "stakes",
+    "label": "Direction du vent",
+    "cascade": "voyage",
+    "template": "Arrière, le vent pousse ; contraire, il freine ; de côté, il demande un louvoyage.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37
+    },
+    "rule": {
+      "id": "navigation-vents",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-revue-du-vent",
+    "type": "stakes",
+    "label": "Revue du vent",
+    "cascade": "voyage",
+    "template": "Le vent tient, ou change d’un cran.",
+    "form": "descripteur",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28
+    },
+    "rule": {
+      "id": "navigation-vents",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-guet",
+    "type": "stakes",
+    "label": "Guet du ciel",
+    "cascade": "voyage",
+    "template": "Réussi : si la tempête se lève, l’appareil peut se poser avant qu’elle ne le touche.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37
+    },
+    "rule": {
+      "id": "perception",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-decollage",
+    "type": "stakes",
+    "label": "Décollage",
+    "cascade": "voyage",
+    "template": "Échec : une heure perdue par DR d’échec ; Échec stupéfiant : la coque est abîmée.",
+    "form": "descripteur",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-atterrissage",
+    "type": "stakes",
+    "label": "Atterrissage",
+    "cascade": "voyage",
+    "template": "Échec : une heure perdue par DR d’échec ; Échec stupéfiant : la coque est abîmée.",
+    "form": "descripteur",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-atterrissage-dans-la-tempete",
+    "type": "stakes",
+    "label": "Atterrissage dans la tempête",
+    "cascade": "voyage",
+    "template": "Échec : l’appareil reste en vol et doit tenir l’air.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-louvoyage",
+    "type": "stakes",
+    "label": "Louvoyage en vol",
+    "cascade": "voyage",
+    "template": "Réussi : +{pourcentageDuVent} % de vitesse ; échec : +0 %.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37
+    },
+    "rule": {
+      "id": "navigation-louvoyage",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-tenir-l-air",
+    "type": "stakes",
+    "label": "Tenir l’air",
+    "cascade": "voyage",
+    "template": "Échec : l’appareil perd de l’altitude.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
     "id": "frenesie-test",
     "type": "stakes",
     "label": "Entrée en Frénésie",

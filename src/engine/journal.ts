@@ -552,7 +552,7 @@ export type RaisonDuRefus =
   | { motif: 'pasDuVin' | 'vinEvalue'; offre: NomDeDonnee }
   | { motif: 'lotMinimal'; min: number }
   | { motif: 'bourseSousPlancher'; plancher: Money }
-  | { motif: 'bradageRefuse' | 'dumpRefused'; cargaison: { id: string } }
+  | { motif: 'bradageRefuse' | 'dumpRefused' | 'carburantHorsVente'; cargaison: { id: string } }
   | { motif: 'roleSansSolde' | 'aucunABord'; role: { id: string } }
   | { motif: 'vivreHorsVente'; vivre: { id: string } }
   | { motif: 'aucunMarinAEntrainer' | 'navireSansEncLibre' | 'entretienSansUsure' | 'entretienMatATerre' | 'entretienTravauxCaducs'
@@ -562,6 +562,8 @@ export type RaisonDuRefus =
   | { motif: 'aucunNavireEnEtat' | 'immobile' | 'navireSansCoque' | 'hullIntact' | 'hullClean' | 'sansReparateurEnMer' | 'sansCaleSeche'
       | 'reparationEnCours' | 'upgradeNotFound' | 'paieHorsBourse' }
   | { motif: 'caleSurchargee'; pct: number }
+  | { motif: 'equipageSousLeMinimum'; n: number; minimum: number }
+  | { motif: 'autonomieTropCourte'; distance: number; autonomie: number }
   | { motif: 'upgradeIsTrait' | 'upgradeNoPrice' | 'upgradeEmbedded' | 'upgradeNeedsShipyard'; amelioration: { id: string } }
   | { motif: 'partieDejaEnCours' | 'equipeContreLaSalle' | 'aucunCompagnon' | 'personneDansLaSalle' | 'abandonEntreDeuxManches' }
   | { motif: 'challengerAbsent' | 'adversaireAbsent' | 'equipeSansCoequipier' | 'coequipierHorsEquipe'; jeu: { id: string } }
@@ -763,11 +765,11 @@ export type Piste =
 /** L'entrée de la piste `piste`. */
 export const entreeDePiste = (piste: Piste): EntreeDuJournal => ({ sorte: 'piste', piste });
 
-/** Le moyen d'un départ en voyage : un mode de voyage, à son allure en selle ; ou un navire, sur le fleuve, ou en mer, `jours`
+/** Le moyen d'un départ en voyage : un mode de voyage, à son allure en selle ; ou un navire, sur le fleuve, en vol, ou en mer, `jours`
  *  la durée d'une traversée rapide. MDG 15 l.21-37 */
 export type MoyenDuDepart =
   | { mode: TravelMode; allure?: Allure }
-  | { navire: Designe; eaux: Extract<ProcedureDeVoie, 'fleuve'> }
+  | { navire: Designe; eaux: Extract<ProcedureDeVoie, 'fleuve' | 'air'> }
   | { navire: Designe; eaux: Extract<ProcedureDeVoie, 'mer'>; jours?: number };
 
 /** Un jalon de flux, par flux et moment fermés ; lieux, navires, armées, joueurs et rescapés désignés, une Scène de bataille
@@ -781,7 +783,7 @@ export type JalonDeFlux =
   | { flux: 'voyage'; moment: 'depart'; vers: Designe; distance: Distance; moyen: MoyenDuDepart }
   | { flux: 'voyage'; moment: 'reprise' }
   | { flux: 'voyage'; moment: 'interruption'; vers: Designe; rapide?: true }
-  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<ProcedureDeVoie, 'fleuve'> }
+  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<ProcedureDeVoie, 'fleuve' | 'air'> }
   | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux: Extract<ProcedureDeVoie, 'mer'>; jours?: number }
   | { flux: 'voyage'; moment: 'naufrage' }
   | { flux: 'naufrage'; moment: 'ouverture' }

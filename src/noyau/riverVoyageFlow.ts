@@ -41,6 +41,7 @@ import {
   poserLaReparationTemporaire,
   synchroniserAvariesDuNavire,
 } from './seaVoyageFlow';
+import { estUnAeronef } from '../engine/airNavigation';
 import { avancerLeTrajet, baseHoursPerDay, finishRecap, segmentDuVoyage, stepRecapLines } from './travelFlow';
 import type { TravelPlan, TravelRecapDay } from './travelFlow';
 import type { TravelMode } from '../engine/travel';
@@ -220,7 +221,7 @@ export function coqueDeDescente(
   if (!fiche?.ship || !fiche.hull) return null;
   const { vessel } = s;
   const amarreAilleurs = vessel?.escale !== undefined && vessel.escale !== positionDuGroupe(s)?.lieu && estBateauFluvial(vessel, cat);
-  const coque = riverHull(amarreAilleurs ? null : vessel, fiche, route.voie?.id, cat);
+  const coque = riverHull(amarreAilleurs || estUnAeronef(vessel?.vehicleId, cat) ? null : vessel, fiche, route.voie?.id, cat);
   return coque && hasBatelier(s.party, riverNavSkill(coque, cat), cat) ? coque : null;
 }
 
@@ -253,21 +254,29 @@ export function buildRiverPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu,
 export function runRiverDays(get: Get, set: Set): void {
   const plan = get().travelPlan;
   if (!plan?.river || plan.interrupted || get().pendingRest || get().pendingCascade) return;
-  const worldMap = get().worldMap as WorldMap;
-  const route = worldMap?.routes.find((r) => r.id === plan.routeId);
-  const to = worldMap ? placeById(worldMap, plan.toPlaceId) : undefined;
-  if (!route || !to) { set({ travelPlan: null }); return; }
-  if (plan.km - plan.kmDone < 1e-9) { arriveRiver(get, set, to, []); return; }
+  const trajet = trajetDuPlan(get);
+  if (!trajet) { set({ travelPlan: null }); return; }
+  const { route, to } = trajet;
+  if (plan.km - plan.kmDone < 1e-9) { accosterLeTrajet(get, set, to, [], 'fleuve'); return; }
   resolveRiverDay(get, set, route);
 }
 
-/** L'accostage à `to` : le récit du segment (`finishRecap`) porte ses journées `jours`, comme une arrivée à terre. */
-function arriveRiver(get: Get, set: Set, to: MapPlace, jours: TravelRecapDay[]): void {
+/** La route du trajet en cours et le lieu où elle mène ; `undefined` quand la carte ne les porte plus. */
+export function trajetDuPlan(get: Get): { route: MapRoute; to: MapPlace } | undefined {
+  const { worldMap, travelPlan } = get();
+  const route = worldMap?.routes.find((r) => r.id === travelPlan?.routeId);
+  const to = worldMap && travelPlan ? placeById(worldMap, travelPlan.toPlaceId) : undefined;
+  return route && to && { route, to };
+}
+
+/** L'accostage à `to` sur la voie de procédure `eaux`, le navire de campagne de cette voie à quai : le récit du segment
+ *  (`finishRecap`) porte ses journées `jours`, comme une arrivée à terre. */
+export function accosterLeTrajet(get: Get, set: Set, to: MapPlace, jours: TravelRecapDay[], eaux: 'fleuve' | 'air'): void {
   const { travelPlan, vessel, catalogue } = get();
-  const plan = garanti(travelPlan, to.id, 'descente qui accoste');
-  const accoste = vessel && estBateauFluvial(vessel, catalogue) && estLeNavireDeCampagne(plan.vehicle, vessel);
+  const plan = garanti(travelPlan, to.id, 'trajet qui accoste');
+  const accoste = vessel && procedureDeLaVoie(premiereVoie(vessel.vehicleId, catalogue), catalogue) === eaux && estLeNavireDeCampagne(plan.vehicle, vessel);
   set({ travelPlan: null, ...(accoste ? { vessel: { ...vessel, escale: to.id } } : {}) });
-  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id), eaux: 'fleuve' })]);
+  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id), eaux })]);
   finishRecap(get, set, segmentDuVoyage(plan, jours), 'arrived');
   arriverAuLieu(get, set, to);
 }
@@ -473,7 +482,7 @@ const perdreLeControle = (get: Get, set: Set): Applique =>
   etatDuBateau(get, set, (coque, cat) => poserLEtat(coque, HORS_DE_CONTROLE, 1, cat, { source: { libelle: t('step.fleuveGreement') } }));
 
 /** Les lignes de la cascade close `done` (`stepRecapLines`) ; aucune sans elle. */
-const lignesDuJour = (done: PendingCascade | undefined) => done?.participants.flatMap(stepRecapLines) ?? [];
+export const lignesDuJour = (done: PendingCascade | undefined) => done?.participants.flatMap(stepRecapLines) ?? [];
 
 /**
  * Clôture de la CASCADE du jour (finalisation `purpose:'travelDay'`, appelée par le store) : recalcule
@@ -488,10 +497,9 @@ export function continueRiverDayAfterCascade(get: Get, set: Set, done?: PendingC
   if (!plan?.river) return;
   const river = plan.river;
   const ctx = river.day;
-  const worldMap = get().worldMap as WorldMap;
-  const route = worldMap?.routes.find((r) => r.id === plan.routeId);
-  const to = worldMap ? placeById(worldMap, plan.toPlaceId) : undefined;
-  if (!route || !to) { set({ travelPlan: null }); return; }
+  const trajet = trajetDuPlan(get);
+  if (!trajet) { set({ travelPlan: null }); return; }
+  const { route } = trajet;
 
   const sunk = aCoule(get);
   const echoue = hasCondition(plan.vehicle!, ECHOUE, catalogue);
@@ -522,10 +530,9 @@ export function continueRiverDayAfterExposure(get: Get, set: Set, done?: Pending
   const river = plan?.river;
   const fin = river?.pendingFinish;
   if (!plan || !river || !fin) return;
-  const worldMap = get().worldMap as WorldMap;
-  const route = worldMap?.routes.find((r) => r.id === plan.routeId);
-  const to = worldMap ? placeById(worldMap, plan.toPlaceId) : undefined;
-  if (!route || !to) { set({ travelPlan: null }); return; }
+  const trajet = trajetDuPlan(get);
+  if (!trajet) { set({ travelPlan: null }); return; }
+  const { route, to } = trajet;
   const jour: TravelRecapDay = { ...fin.jour, lines: [...fin.jour.lines, ...lignesDuJour(done)] };
   if (fin.etape === 'exposition') {
     finishRiverDay(get, set, jour);
@@ -534,7 +541,7 @@ export function continueRiverDayAfterExposure(get: Get, set: Set, done?: Pending
 
   set({ travelPlan: { ...plan, river: { ...river, pendingFinish: undefined } } });
   if (aCoule(get)) return cloreLeNaufrage(get, set);
-  if (plan.km - plan.kmDone < 1e-9) { arriveRiver(get, set, to, [jour]); return; }
+  if (plan.km - plan.kmDone < 1e-9) { accosterLeTrajet(get, set, to, [jour], 'fleuve'); return; }
 
   // MDG 03 l.71
   const places = { ...placesOfKind(route.inns ? 'auberge' : 'camp'), ...(get().vessel ? { bord: true } : {}) };

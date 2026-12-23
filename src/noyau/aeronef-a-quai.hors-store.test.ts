@@ -1,0 +1,161 @@
+/** Un aéronef posé en un lieu, et le carburant que tout navire y embarque : EER p.38 ; DPG p.80 ; MSRC 07 l.109-111 */
+import { describe, expect, it } from 'vitest';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { Id } from '../data/schemas/grammaire/ref';
+import { MINUTES_PER_DAY } from '../engine/clock';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { cargoTotalEnc } from '../engine/cargo';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { fromBrass, toBrass, toMoney } from '../engine/money';
+import { avitaillement } from '../hote/escale';
+import { zonesDeLEcran } from '../hote/ecran';
+import type { Element, Entite, Formulaire } from '../hote/elements';
+import { fenetreADessiner } from '../hote/gestes';
+import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';
+import { fixtureText } from '../i18n/fixtureText';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { conditionCtxDe, creditBourse, partyMoneyTotal } from './bourseFlow';
+import { bulkCarriers, encEmbarquable } from './carriers';
+import { avecLaPosition } from './compagnies';
+import { emptyScene } from './monde/scene';
+import { avitaillerLeNavire, devisDAvitaillement, refusDeGesteAQuai } from './portFlow';
+import { purgeSurAvanceDHorloge } from './upkeep';
+import { quaiDuGroupe } from './worldMap';
+
+const source = { book: 'empire-en-ruine', page: 38 };
+const TOURBE = 'tourbe-de-fixture' as Id<'cargo'>;
+const RHUM = 'rhum-de-fixture' as Id<'cargo'>;
+const [ZEPPELIN, CHALAND, COGUE] = ['zeppelin-de-fixture', 'chaland-de-fixture', 'cogue-de-fixture'];
+const DRAPEAU = 'port-ouvert';
+const [ICI, AILLEURS] = ['clairiere', 'bourg'].map(lieuDeTest);
+
+const coque = (id: string, voie: string, cargaisons: Id<'cargo'>[]) => ({
+  id, type: 'vehicles', label: id, source, enc: 1, voies: [{ voie: { id: voie } }],
+  hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule' },
+  ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] },
+  propulsions: cargaisons.length
+    ? cargaisons.map((id) => ({ propulsion: { id: 'turbine-aeronautique' }, m: 5, crew: 1, carburant: { heures: 4, cargaison: { cargaison: { id }, enc: 3 } } }))
+    : [{ propulsion: { id: 'avirons' }, m: 3, crew: 1 }],
+});
+const saisons = (prix: number) => ({ printemps: prix, ete: prix, automne: prix, hiver: prix });
+const CAT = catalogueAvec({
+  'cargoes.json': [
+    { id: TOURBE, type: 'cargoes', label: 'Tourbe de fixture', voie: 'terre', price: saisons(5), source },
+    { id: RHUM, type: 'cargoes', label: 'Rhum de fixture', voie: 'terre', price: { dice: { n: 1, sides: 10 } }, source },
+  ],
+  'vehicles.json': [coque(ZEPPELIN, 'aerien', [TOURBE, TOURBE, RHUM]), coque(CHALAND, 'fluvial', [TOURBE]), coque(COGUE, 'maritime', [])],
+  'croissances.json': [{ id: 'colonie-de-fixture', type: 'croissances', label: 'Colonie', source, commerce: { kind: 'flag', expr: DRAPEAU }, paliers: [] }],
+} as unknown as LivreDeTest);
+
+/** Le groupe et son navire `vehicleId` dans une clairière sans port. */
+function pose(vehicleId: string, { escale = ICI, croissance = false, halle = false, cargo = [] as { uid: string; cargoId: string; enc: number; basePriceGold: number }[] } = {}): Banc {
+  const banc = ouvrirLeBanc();
+  banc.recomposer(CAT);
+  const { getState, setState } = banc;
+  setState({ party: [combattantDeTest({ id: 'pilote', kind: 'heros' })], scene: emptyScene('halte', 2, 2), mode: 'exploration', battle: null });
+  setState({
+    worldMap: {
+      id: 'carte', label: 'Carte', routes: [],
+      places: [
+        { id: ICI, label: 'Clairière', pos: { x: 0, y: 0 }, scene: { id: 'halte' }, ...(croissance ? { croissance: { id: 'colonie-de-fixture' } } : {}), ...(halle ? { taille: 3, richesse: 3, market: { produits: [] } } : {}) },
+        { id: AILLEURS, label: 'Bourg', pos: { x: 9, y: 0 }, scene: { id: 'halte' } },
+      ],
+    } as never,
+  });
+  setState(avecLaPosition(getState(), { lieu: ICI }));
+  setState({ vessel: { uid: 'navire-1', vehicleId, escale, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo } });
+  creditBourse(getState, setState, 'pilote', { gold: 20, silver: 0, brass: 0 });
+  return banc;
+}
+const plein = (enc: number) => ({ [TOURBE]: enc });
+
+describe('l’aéronef se pose en tout lieu', () => {
+  it('le quai du groupe : l’aéronef et le bateau fluvial sans port, le navire de mer non', () => {
+    const s = pose(ZEPPELIN).getState();
+    expect([ZEPPELIN, CHALAND, COGUE].map((vehicleId) => quaiDuGroupe(s, { vehicleId }, conditionCtxDe(s), CAT))).toEqual([{ escale: ICI }, { escale: ICI }, {}]);
+  });
+
+  it('posé ailleurs, sa cale n’est pas avec le groupe', () => {
+    const aBord = (escale: typeof ICI) => bulkCarriers(pose(ZEPPELIN, { escale }).getState(), CAT).map((c) => c.id);
+    expect([aBord(ICI), aBord(AILLEURS)]).toEqual([['navire-1'], []]);
+  });
+
+  it('le chantier, l’équipage et les vivres du navire de mer lui restent refusés', () => {
+    const s = pose(ZEPPELIN).getState();
+    expect([refusDeGesteAQuai(s), devisDAvitaillement(s, {}, 1).refus, devisDAvitaillement(s, {}, 1, plein(1)).refus])
+      .toEqual(Array(3).fill({ motif: 'gesteMaritimeIndisponible' }));
+  });
+});
+
+describe('l’équipage à l’escale (MDG 14 l.230-232)', () => {
+  it.each([[COGUE, 0], [CHALAND, 5], [ZEPPELIN, 5]])('%s : après un jour, %i jours sans vivre frais', (vehicleId, jours) => {
+    const { getState, setState } = pose(vehicleId);
+    setState({ vessel: { ...getState().vessel!, crew: [{ roleId: 'marin', count: 1 }], porteurDeLEquipage: { regimeDeBord: { joursSansVivreFrais: 5, joursDeSoupe: 0 } } } });
+    purgeSurAvanceDHorloge(getState, setState, MINUTES_PER_DAY);
+    expect(getState().vessel!.porteurDeLEquipage?.regimeDeBord?.joursSansVivreFrais).toBe(jours);
+  });
+});
+
+describe('le carburant s’embarque à l’escale', () => {
+  it.each([ZEPPELIN, CHALAND])('%s : au prix de la saison, débité au groupe, en cale à ce prix, dit au journal', (vehicleId) => {
+    const { getState, setState } = pose(vehicleId);
+    const bourse = toBrass(partyMoneyTotal(getState));
+    const devis = devisDAvitaillement(getState(), {}, 0, plein(12));
+    expect([devis.carburants, devis.total, devis.refus]).toEqual([[{ id: TOURBE, prixGold: 0.5 }], toMoney({ gold: 6 }), null]);
+    const lignes = avitaillerLeNavire(getState, setState, {}, 0, plein(12));
+    expect(getState().vessel!.cargo).toEqual([{ uid: expect.any(String), cargoId: TOURBE, enc: 12, basePriceGold: 0.5 }]);
+    expect(bourse - toBrass(partyMoneyTotal(getState))).toBe(toBrass({ gold: 6, silver: 0, brass: 0 }));
+    expect(lignes.map((e) => (e.sorte === 'fait' ? e.fait.genre : e.sorte))).toEqual(['chargement', 'argent']);
+  });
+
+  it('refuse sans rien changer : cale, bourse, marchandise que le navire ne brûle pas ou au prix tiré aux dés, quantité, quai, commerce', () => {
+    const refus = (banc: Banc, carburants: Partial<Record<Id<'cargo'>, number>>) => {
+      const { getState, setState } = banc;
+      const { vessel, party } = getState();
+      const raison = devisDAvitaillement(getState(), {}, 0, carburants).refus;
+      expect(avitaillerLeNavire(getState, setState, {}, 0, carburants)).toEqual([]);
+      expect([getState().vessel, getState().party]).toEqual([vessel, party]);
+      return raison;
+    };
+    const place = encEmbarquable(pose(ZEPPELIN).getState(), CAT);
+    expect(place).toBeGreaterThan(0);
+    expect([
+      refus(pose(ZEPPELIN), plein(place + 1)), refus(pose(ZEPPELIN), plein(41)), refus(pose(COGUE), plein(1)), refus(pose(ZEPPELIN), { [RHUM]: 1 }),
+      refus(pose(ZEPPELIN), plein(-1)), refus(pose(ZEPPELIN), plein(1.5)), refus(pose(ZEPPELIN), plein(0)),
+      refus(pose(ZEPPELIN, { escale: AILLEURS }), plein(1)), refus(pose(ZEPPELIN, { croissance: true }), plein(1)),
+    ]).toEqual([
+      { motif: 'calePleine' }, { motif: 'bourseInsuffisante', cout: fromBrass(41 * 120) }, { motif: 'carburantHorsVente', cargaison: { id: TOURBE } }, { motif: 'carburantHorsVente', cargaison: { id: RHUM } },
+      { motif: 'avitaillementVide' }, { motif: 'avitaillementVide' }, { motif: 'gesteMaritimeIndisponible' },
+      { motif: 'pasAQuai' }, { motif: 'sansCommerce', qui: fixtureText('Clairière') },
+    ]);
+  });
+});
+
+describe('l’avitaillement à l’écran', () => {
+  const formulaire = (elements: readonly Element[]) => (elements.find((e): e is Entite => e.type === 'entite' && e.id === 'escale/avitaillement'))?.elements.find((e): e is Formulaire => e.type === 'formulaire');
+
+  it('la saisie du carburant porte son prix et la place de la cale ; l’eau et les vivres du navire de mer n’y sont pas', () => {
+    const { getState } = pose(ZEPPELIN, { cargo: [{ uid: 'lot', cargoId: TOURBE, enc: 7, basePriceGold: 0.5 }] });
+    const [groupe] = avitaillement(getState());
+    const f = formulaire([groupe])!;
+    expect(groupe.elements[0]).toMatchObject({ type: 'puce', id: 'carburant/' + TOURBE, valeur: '7' });
+    expect([f.verbe, f.refus, f.champs.map((c) => c.nom)]).toEqual(['avitaillerLeNavire', null, ['quantites', 'tonneaux', 'carburants']]);
+    expect(f.champs).toMatchObject([
+      { champs: [] }, { type: 'fixe', valeur: 0 },
+      { champs: [{ nom: TOURBE, libelle: expect.stringContaining('Tourbe de fixture · 10/– '), min: 0, max: encEmbarquable(getState(), CAT) }] },
+    ]);
+    expect(getState().vessel!.cargo && cargoTotalEnc(getState().vessel!.cargo!, TOURBE)).toBe(7);
+  });
+
+  it.each([[ZEPPELIN, true], [COGUE, false]])('à la halle d’un lieu sans port, %s : %s', (vehicleId, offert) => {
+    const banc = pose(vehicleId, { halle: true });
+    banc.actions.ouvrirLeMarche();
+    if (banc.getState().pendingEtalLot) banc.actions.jetValider('etalLot');
+    banc.setState({ pendingCascade: null });
+    const etat = banc.getState();
+    expect(etat.landMarket).not.toBeNull();
+    const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, PROJECTION_SANS_BORNE), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
+    expect(formulaire(corps) !== undefined).toBe(offert);
+  });
+});

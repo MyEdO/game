@@ -180,6 +180,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   bourseSousPlancher: [{ plancher: { gold: 88, silver: 0, brass: 0 } }],
   bradageRefuse: [{ cargaison: { id: 'bois-mer' } }],
   dumpRefused: [{ cargaison: { id: 'bois-mer' } }],
+  carburantHorsVente: [{ cargaison: { id: 'bois-mer' } }],
   vivreHorsVente: [{ vivre: { id: 'biere-chope' } }],
   roleSansSolde: [{ role: { id: 'timonier' } }],
   aucunABord: [{ role: { id: 'timonier' } }],

@@ -130,6 +130,10 @@ var niveau := 0
 const FAMILLE_DES_SYMBOLES := "motif"
 const FAMILLE_DU_DECOR := "decor"
 const NOMS := preload("res://art/noms_de_carte.tres")
+## Les voies (`TraitDuPlan.voie`) dont la route se trace en tirets.
+const VOIES_EN_TIRETS := ["air"]
+## La longueur de ces tirets, en épaisseurs du trait.
+const TIRET := 4.0
 ## La part de la largeur d'un nom où le noyau l'ancre (`Etiquette.ancre`).
 const PART_DE_L_ANCRE := {debut = 0.0, milieu = 0.5, fin = 1.0}
 ## Le rang de dessin du calque passé dessus, après celui de tout composant du plan.
@@ -179,7 +183,7 @@ func _draw() -> void:
 	if surligne != "":
 		draw_texture_rect(_au_cadre("surligne", surligne), _cadre_du_plan(), false)
 	for t in traits:
-		draw_polyline(_trace(t), _couleur(t.ton), get_theme_constant(&"epaisseur", &"Plan"), true)
+		_dessiner_le_trait(t)
 	for p in points:
 		if p.has("symbole"):
 			var famille := _famille()
@@ -200,6 +204,18 @@ func _draw() -> void:
 		draw_string(texte.police, texte.origine, texte.texte, HORIZONTAL_ALIGNMENT_LEFT, -1, texte.corps, texte.couleur)
 	if esquisse != null:
 		_dessiner_l_esquisse()
+
+
+## Le trait `t` par les sommets de sa `trace`, à son ton : plein, ou en tirets sur une voie de
+## `VOIES_EN_TIRETS`.
+func _dessiner_le_trait(t: Dictionary) -> void:
+	var sommets := _trace(t)
+	var epaisseur := get_theme_constant(&"epaisseur", &"Plan")
+	if t.get("voie") not in VOIES_EN_TIRETS:
+		draw_polyline(sommets, _couleur(t.ton), epaisseur, true)
+		return
+	for i in sommets.size() - 1:
+		draw_dashed_line(sommets[i], sommets[i + 1], _couleur(t.ton), epaisseur, epaisseur * TIRET, true, true)
 
 
 ## La sortie du point `p` posé au bord du plan en `vers`, au ton du point (`_fleche_de_la_sortie`). MyEdO/game#7024

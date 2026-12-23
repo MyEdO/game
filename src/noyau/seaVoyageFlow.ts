@@ -118,6 +118,7 @@ import {
   propulsionsDuNavire,
   STEAM_SKILL,
 } from '../engine/shipBuild';
+import { estUnAeronef } from '../engine/airNavigation';
 import { deMonde, formatDice, roll as rollDice, tirer, type RNG, type Tirage } from '../engine/dice';
 import { chebyshev } from '../engine/grid';
 import { findTableEntry } from '../engine/tables';
@@ -686,8 +687,8 @@ export function blessuresDeCoqueARestaurer(vessel: CampaignVessel, cat: Catalogu
  *  `null`. Lu par `refusDeDepart` (`travelFlow`) et par l'estimation de la carte du monde (#3059). */
 export function refusDuDepartEnMer(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, voie?: string): RaisonDuRefus | null {
   const ship = voyageShip(get, voie);
-  if (!ship) return { motif: 'aucunNavireEnEtat' };
   const cat = catalogueDu(get());
+  if (!ship || estUnAeronef(ship.vessel.vehicleId, cat)) return { motif: 'aucunNavireEnEtat' };
   return refusDAppareiller(ship.vessel, chargeDuNavireDeCampagne(get(), cat), voie, cat);
 }
 

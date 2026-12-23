@@ -163,14 +163,15 @@ export function effetDuVentDuJour(hull: Combatant, sea: Pick<SeaVoyageState, 'he
 }
 
 /** La propulsion en vigueur de la coque `ship` sur sa voie (`voieEnVigueur`), que le schéma de véhicule garantit à un
- *  navire. Le navire de campagne en mer garde celle du jour (`modeToday`) ; encalminé, il laisse ses voiles pour sa
+ *  navire. Le navire de campagne en mer garde celle du jour (`modeToday`), en vol celle qui marche (`AirVoyageState.propulsion`) ; encalminé, il laisse ses voiles pour sa
  *  propulsion suivante. MSRC 07 l.11-17 ; MDG 13 l.17-24, l.296-298, l.715-718, l.751-756 */
 export function propulsionEnJeu(get: Get, ship: Combatant): PropulsionEnVigueur {
   const { travelPlan, vessel, catalogue: cat } = get();
-  const sea = travelPlan?.sea && (travelPlan.vehicle === ship || estLeNavireDeCampagne(ship, vessel)) ? travelPlan.sea : undefined;
+  const enTrajet = travelPlan && (travelPlan.vehicle === ship || estLeNavireDeCampagne(ship, vessel)) ? travelPlan : undefined;
+  const sea = enTrajet?.sea;
   const encalmine = sea && effetDuVentDuJour(ship, sea, cat).encalmine;
   return garanti(
-    propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), ship.critEntriesSuffered, sea?.modeToday, cat,
+    propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), ship.critEntriesSuffered, sea?.modeToday ?? enTrajet?.air?.propulsion, cat,
       encalmine ? (p) => p.vent === 'voiles' : undefined),
     ship.creatureId, 'propulsion du navire',
   );

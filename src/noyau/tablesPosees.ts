@@ -49,6 +49,7 @@ import type * as massBattleFlow from './massBattleFlow';
 import type * as portFlow from './portFlow';
 import type * as pursuitFlow from './pursuitFlow';
 import type * as restFlow from './restFlow';
+import type * as airVoyageFlow from './airVoyageFlow';
 import type * as riverVoyageFlow from './riverVoyageFlow';
 import type * as seaActivities from './seaActivities';
 import type * as seaVoyageFlow from './seaVoyageFlow';
@@ -114,6 +115,7 @@ export type GenreDEtape =
   | (typeof pursuitFlow.GENRES_D_ETAPE)[number]
   | (typeof restFlow.GENRES_D_ETAPE)[number]
   | (typeof riverVoyageFlow.GENRES_D_ETAPE)[number]
+  | (typeof airVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof seaActivities.GENRES_D_ETAPE)[number]
   | (typeof seaVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof shipwreck.GENRES_D_ETAPE)[number]

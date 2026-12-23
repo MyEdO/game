@@ -57,8 +57,7 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
   const navigation = course?.id === 'poursuite/mer' || quai || corps.some((e) => e.type === 'entite' && e.elements.some((l) => l.id === 'mer/bord'));
   const couches = paysage?.type === 'paysage' ? paysage.paysage
     : navigation ? ['ciel-soir', 'relief-mer', 'voile-coins'] : PAYSAGE_DU_SOIR;
-  const mer = couches.includes('relief-mer');
-  const fleuve = couches.includes('relief-fleuve');
+  const voie = paysage?.type === 'paysage' ? paysage.voie : navigation ? 'mer' : undefined;
   const titre = z['fenetre.titre'].map((l) => l.texte).join(' · ');
   const zone = (cle: string, elements: readonly Element[]) =>
     `<div data-zone="${cle}">${dessinerLesElements(elements, d)}</div>`;
@@ -78,7 +77,7 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
   const titreDuTrajet = lire('voyage/titre');
   const trajet = corps.filter((e) => e.id === 'voyage/reste' || e.id === 'voyage/cadence');
   const navire = corps.find((e) => e.id === 'bord/navire');
-  const vent = corps.filter((e) => e.id === 'mer/temps' || e.id.startsWith('fleuve/'));
+  const vent = corps.filter((e) => e.id === 'mer/temps' || e.id.startsWith('fleuve/') || e.id.startsWith('air/'));
   const bord = (navire?.type === 'entite'
     ? `<div class="navire-route">${rubrique({ texte: esc(navire.nom) })}${zone('bord.navire', navire.elements)}${plaque('Postes de bord', 'data-bord="postes"')}</div>` : '')
     + (vent.length ? rubrique({ texte: 'Dernière journée' }) + zone('route.vent', vent) : '');
@@ -187,5 +186,5 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
       + cadreA(CADRES['colonne-droite-basse'], avis + etape + details + reglages + gestes + zone('route.cadence', trajet) + suite, { fond: 'bois', ruban: esc(titre), classe: 'ordres-route' })
       + (decisions.length || bord ? cadreA(CADRES['colonne-gauche'], bord + postes, { ruban: bord ? 'Navigation' : 'La compagnie', classe: 'postes-route' }) : '') + progression;
   }
-  return `<div class="route-voyage" data-voie="${recit ? 'recit' : mer ? 'mer' : fleuve ? 'fleuve' : 'terre'}" data-incident="${interruption ?? ''}"${enBande ? ' data-tests-etape' : ''}>${ecran({ nom: titre, cadres, ...(jets.length || enBande ? {} : { socle: { cartes } }) })}</div>`;
+  return `<div class="route-voyage" data-voie="${recit ? 'recit' : voie ?? 'route'}" data-incident="${interruption ?? ''}"${enBande ? ' data-tests-etape' : ''}>${ecran({ nom: titre, cadres, ...(jets.length || enBande ? {} : { socle: { cartes } }) })}</div>`;
 }

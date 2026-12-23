@@ -816,3 +816,15 @@ describe('Codex — Demeures célestes', () => {
     expect(codexLookupById('celestialHouses', 'suivante', bibliotheque, cat)?.sub).toBe('4–10');
   });
 });
+
+describe('la fiche d’un véhicule dit ce qu’il brûle et le savoir de son pilote (EER p.37-38 ; DPG p.109-110)', () => {
+  it.each([
+    ['dirigeable-petit', ['7 Enc de Charbon par 6 h'], '−3 DR sans Savoir (Ingénierie)'],
+    ['gyrocoptere', ['Réservoir de 8 h'], undefined],
+    ['diligence', undefined, undefined],
+  ])('%s', (id, carburant, savoir) => {
+    const fiche = codexLookupById('vehicles', id)!;
+    const rows = fiche.sections?.find((s) => s.title === 'Carburant')?.rows;
+    expect([rows?.map((r) => (r.t === 'kv' ? r.v : r.t)), fiche.meta?.find((m) => m.label === 'Savoir du pilote')?.value]).toEqual([carburant, savoir]);
+  });
+});

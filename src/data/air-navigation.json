@@ -46,10 +46,10 @@
         "pourcentage": 25
       },
       "cote": {
-        "tempete": true
+        "tempete": "ecart"
       },
       "contraire": {
-        "tempete": true
+        "tempete": "retour"
       }
     }
   },
@@ -161,6 +161,11 @@
   "heuresParPilote": {
     "heures": 12,
     "maison": "Ni EER ni DPG ne bornent le quart d’un pilote : douze heures de vol par jour chacun, et deux pilotes capables se relaient jour et nuit. #7421"
+  },
+  "remorquage": {
+    "kmh": 2,
+    "heuresParJour": 6,
+    "maison": "Ni EER ni DPG ne disent ce que devient un appareil posé en route sans pilote ni propulsion en état : le groupe le tire vers sa destination à la moitié du pas d’un marcheur, les six heures de route de LDB 51 l.195. #7421"
   },
   "source": {
     "book": "empire-en-ruine",

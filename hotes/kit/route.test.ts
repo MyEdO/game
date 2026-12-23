@@ -14,11 +14,11 @@ const lancer = bouton('jetLancer@cascadeEnBande', 'Lancer', { type: 'jetLancer',
 const fiche = bouton('fiche/soldat', 'Fiche', { fiche: { porteur: 'soldat' } });
 const cadence = bouton('jourParJour', 'Jour par jour', { type: 'fixerLaCadence', args: ['jourParJour'] });
 
-function zones(paysage: Paysage['paysage']): Parameters<typeof routeDeVoyage>[0] {
+function zones(paysage: Paysage['paysage'], voie?: Paysage['voie']): Parameters<typeof routeDeVoyage>[0] {
   return {
     'fenetre.titre': [ligne('titre', 'Voyage')], 'fenetre.etape': [ligne('etape', 'Postes de l’étape')],
     'fenetre.corps': [
-      { type: 'paysage', id: 'scene/paysage', paysage }, ligne('scene/jour', 'Festag'),
+      { type: 'paysage', id: 'scene/paysage', paysage, voie }, ligne('scene/jour', 'Festag'),
       ligne('voyage/titre', 'Route du comptoir'), choix('voyage/cadence', 'Cadence', [cadence]),
     ],
     'fenetre.reglages': [], 'fenetre.gestes': [{ ...partir, focus: true }],
@@ -52,7 +52,7 @@ it('le récit permet de continuer et les autres dispositions gardent leur propre
 });
 
 it('le barrage du fleuve montre le risque et transmet le choix au bon obstacle', () => {
-  const z = zones(['ciel-jour', 'relief-fleuve', 'equipage-barge']);
+  const z = zones(['ciel-jour', 'relief-fleuve', 'equipage-barge'], 'fleuve');
   const barrage = ['deblayer', 'forcer'].map((id) =>
     bouton(id, id === 'forcer' ? 'Forcer au bélier' : 'Déblayer à la main', { type: 'jetRegler', args: ['cascade', 'choix', id, 'river-peril-0-obstacle'] }));
   const page = document.createElement('div');
@@ -66,6 +66,13 @@ it('le barrage du fleuve montre le risque et transmet le choix au bon obstacle',
   expect(page.textContent).toContain('Dégâts à la coque');
   expect(page.textContent).toContain('Vent de côté');
   expect([...page.querySelectorAll('[data-zone="fenetre.reglages"] [data-jeu]')].map(jeuDuClic)).toEqual(barrage.map((b) => b.jeu));
+});
+
+it('le vol dit sa voie et rassemble le vent de sa dernière journée', () => {
+  const z = zones(['ciel-jour', 'relief-montagnes-jour'], 'air');
+  const page = document.createElement('div');
+  page.innerHTML = routeDeVoyage({ ...z, 'fenetre.corps': [...z['fenetre.corps'], ligne('air/0/vent', 'Vent arrière'), ligne('air/altitude', 'Altitude : 100 pieds.')] }, dessins, 'voyage', '');
+  expect(page.querySelector('[data-voie="air"] [data-zone="route.vent"]')?.textContent).toBe('Vent arrièreAltitude : 100 pieds.');
 });
 
 it('la relâche et le conseil restent jouables au port, après disparition de la carte de voyage', () => {
@@ -112,9 +119,9 @@ it('la marche réserve les personnages aux cartes de la compagnie', () => {
   expect(html).not.toContain('equipage-pied');
 });
 
-it.each(['terre', 'mer'])('la poursuite sur %s garde la distance, le seuil et les gestes', (voie) => {
+it.each([['terre', 'route'], ['mer', 'mer']])('la poursuite sur %s garde la distance, le seuil et les gestes', (lieu, voie) => {
   const z = zones([]);
-  z['fenetre.corps'] = [{ type: 'jauge', id: 'poursuite/' + voie, ton: 'neutre', libelle: 'Distance', courant: 4, max: 10, texte: '4/10' }];
+  z['fenetre.corps'] = [{ type: 'jauge', id: 'poursuite/' + lieu, ton: 'neutre', libelle: 'Distance', courant: 4, max: 10, texte: '4/10' }];
   const page = document.createElement('div');
   page.innerHTML = routeDeVoyage(z, dessins, 'cascade', '');
   expect(page.querySelector('.route-voyage')?.getAttribute('data-voie')).toBe(voie);

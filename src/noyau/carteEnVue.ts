@@ -36,7 +36,7 @@ import {
   type Region,
   type WorldMap,
 } from './worldMap';
-import { procedureDeLaVoie } from '../engine/coque';
+import { procedureDeLaVoie, type ProcedureDeVoie } from '../engine/coque';
 import { CADRE_DES_MOTIFS, type IdDeMotif, type IdDeMotifDe } from '../data/schemas/motifs';
 import { LIBELLES_DE_TAILLE } from '../data/schemas/defs-scenes/worldmap';
 import { villeDe, villesParentesDe } from '../data/schemas/grammaire/region';
@@ -95,9 +95,9 @@ export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici
 export const lieuDuNoeud = (l: Pick<LieuDuPlan, 'id' | 'sortie'>): string => l.sortie?.lieu ?? l.id;
 
 /** Une route sur le plan, de l'un de ses lieux à l'autre, et son tracé (`trace`), ses sommets de `de` à `vers` en
- *  fractions du plan comme la position d'un lieu (`planDuCadre`) ; `depuisIci` : un trajet ouvert depuis le lieu du
- *  groupe. MyEdO/game#7300 */
-export interface RouteDuPlan { route: string; de: string; vers: string; trace: { x: number; y: number }[]; depuisIci: boolean }
+ *  fractions du plan comme la position d'un lieu (`planDuCadre`) ; `voie` : la procédure de sa voie, absente sans voie ;
+ *  `depuisIci` : un trajet ouvert depuis le lieu du groupe. MyEdO/game#7300 */
+export interface RouteDuPlan { route: string; de: string; vers: string; trace: { x: number; y: number }[]; voie?: ProcedureDeVoie; depuisIci: boolean }
 
 /** Le plan de la carte : chaque lieu (`lieuDuPlan`), chaque route qui en relie deux, la largeur d'un symbole en
  *  fraction de la largeur du plan (`LARGEUR_DU_SYMBOLE`), et son décor (`decorDuPlan`). */
@@ -718,7 +718,7 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
   };
   return {
     noeuds: lesNoeuds,
-    routes: routes.map(({ r, de, vers }) => ({ route: r.id, de: idAuPlan(de), vers: idAuPlan(vers), trace: traceDe(r, idAuPlan(de), idAuPlan(vers)) })),
+    routes: routes.map(({ r, de, vers }) => ({ route: r.id, de: idAuPlan(de), vers: idAuPlan(vers), trace: traceDe(r, idAuPlan(de), idAuPlan(vers)), ...(r.voie && { voie: procedureDeLaVoie(r.voie.id, cat) }) })),
     auPlan: (id: string, route?: IdDeRoute) =>
       auxNoeuds(id) ?? (route === undefined ? [id, idDeSortie(id, true)] : map.routes.filter((x) => x.id === route).map((x) => idDeSortie(id, enMer(x, cat)))).filter((k) => dehors.has(k)).map(idAuPlan)[0],
     carte,

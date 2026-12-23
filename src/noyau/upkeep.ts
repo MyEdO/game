@@ -43,7 +43,7 @@ import { jugerLesTrainsDeVie } from './trainDeVie';
 import { reglerLesGages } from './gages';
 import { payerLeTravail } from './travailDesCompagnies';
 import { WORLD_STEP_OWNER } from './pendings';
-import { estBateauFluvial } from './worldMap';
+import { accosteEnToutLieu } from './worldMap';
 import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
 import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { avancerLesMaladies, infectionsActives, aggravationDeLInfection } from '../engine/disease';
@@ -277,7 +277,7 @@ function avancerLEquipage(get: Get, set: Set, minutes: number): EntreeDuJournal[
   const equipage = porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER);
   if (!equipage) return [];
   const { gameTime: now, vessel, catalogue: cat } = get();
-  if (vessel?.escale !== undefined && !estBateauFluvial(vessel)) {
+  if (vessel?.escale !== undefined && !accosteEnToutLieu(vessel, cat)) {
     for (let jours = dayIndex(now) - dayIndex(now - minutes); jours > 0; jours--) noterLeRepas(equipage.porteur, 'repas', cat);
   }
   const lignes = avancerLesMaladies(equipage.porteur, minutes, battleRng(), undefined, cat);

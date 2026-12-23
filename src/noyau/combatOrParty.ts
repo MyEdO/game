@@ -47,7 +47,7 @@ export function touchActors(state: Jeu): PatchDeFlux {
 /**
  * Contexte « Magie des mers » (MDG 02 l.178-186, `DomainData.seaModifier`) pour `resolveFocus`/
  * `resolveCasting` : en mer = en VOYAGE maritime (`travelPlan.mode === 'mer'`) OU en COMBAT
- * d'abordage sur le NAVIRE DE CAMPAGNE (sa coque est un combattant du combat
+ * d'abordage sur le NAVIRE DE CAMPAGNE (sa coque est un combattant du combat, hors d'un vol,
  * en cours — même détection que la persistance de coque en fin de combat, `combatFlow.ts`
  * `finishBattle`). `wind` = la météo du jour du voyage maritime (`travelPlan.sea.weather.vent`,
  * seule source de vent connue de l'état) ; `undefined` hors voyage maritime actif (silence RAW —
@@ -56,7 +56,7 @@ export function touchActors(state: Jeu): PatchDeFlux {
 export function seaMagicContext(state: Jeu): { atSea: boolean; wind: string | undefined } {
   const vessel = state.vessel;
   const boarding = !!state.battle?.combatants.some((c) => estLeNavireDeCampagne(c, vessel));
-  const atSea = state.travelPlan?.mode === 'mer' || boarding;
+  const atSea = state.travelPlan?.mode === 'mer' || (boarding && !state.travelPlan?.air);
   return { atSea, wind: atSea ? state.travelPlan?.sea?.weather.vent : undefined };
 }
 

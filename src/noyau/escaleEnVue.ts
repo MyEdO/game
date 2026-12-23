@@ -4,11 +4,33 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { fromBrass, toMoney } from '../engine/money';
 import { LITRES_PAR_TONNEAU, rationsDeCale } from '../engine/provisions';
-import { nomDuNavire, postesRecrutables, recruesSansSurcharge, surchargeDuNavireDeCampagne } from './carriers';
-import type { Jeu } from './etat';
+import { cargoTotalEnc } from '../engine/cargo';
+import { encEmbarquable, nomDuNavire, postesRecrutables, recruesSansSurcharge, surchargeDuNavireDeCampagne } from './carriers';
+import type { CampaignVessel, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { enCo } from './marcheEnVue';
 import { devisDAvitaillement, refusAQuai, refusDeDebarquement, refusDEmbauche, refusDeGesteAQuai, rolesRecrutables } from './portFlow';
 import { ameliorationsAuChantier, devisDeChantier } from './seaVoyageFlow';
+
+/** L'avitaillement du navire de campagne `vessel` au lieu du groupe (`devisDAvitaillement`) : les vivres et l'eau là où
+ *  le quai les vend, le carburant qu'il brûle, son Enc en cale et ce qu'elle en prend encore. PUR.
+ *  MDG 14 l.238-252 ; EER p.38 */
+export function avitaillementEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, vessel: CampaignVessel) {
+  const cat = catalogueDu(s);
+  const refus = refusDeGesteAQuai(s);
+  const tarifs = devisDAvitaillement(s, {}, 0);
+  const vivres = refus || vessel.provisions == null ? [] : tarifs.vivres.map(({ id, prix }) => ({
+    id, prix, nom: refLabel('trappings', { id }, undefined, cat),
+  }));
+  const eau = refus || vessel.waterLitres == null ? null : { prix: tarifs.tonneau, litres: LITRES_PAR_TONNEAU, reserve: vessel.waterLitres };
+  const carburants = tarifs.carburants.map(({ id, prixGold }) => ({
+    id, prix: enCo(prixGold), nom: refLabel('cargoes', { id }, undefined, cat), enCale: cargoTotalEnc(vessel.cargo ?? [], id), max: encEmbarquable(s, cat),
+  }));
+  return {
+    eau, vivres, carburants, rations: vessel.provisions == null ? null : rationsDeCale(vessel.provisions),
+    refus: eau || vivres.length ? null : carburants.length ? tarifs.refusDuCarburant : refus ?? { motif: 'vivresSansSuivi' as const },
+  };
+}
 
 export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const { port, vessel } = s;
@@ -17,11 +39,6 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const refus = refusDeGesteAQuai(s);
   const chantier = devisDeChantier(vessel, refus, s.party, cat);
   const places = postesRecrutables(s, cat);
-  const tarifs = devisDAvitaillement(s, {}, 0);
-  const vivres = vessel.provisions == null ? [] : tarifs.vivres.map(({ id, prix }) => ({
-    id, prix, nom: refLabel('trappings', { id }, undefined, cat),
-  }));
-  const eau = vessel.waterLitres == null ? null : { prix: tarifs.tonneau, litres: LITRES_PAR_TONNEAU, reserve: vessel.waterLitres };
   return {
     nom: nomDuNavire(vessel, cat),
     cale: surchargeDuNavireDeCampagne(s, cat),
@@ -43,9 +60,6 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
         debarquer: refusDeDebarquement(vessel, id, refus),
       })),
     },
-    avitaillement: {
-      eau, vivres, rations: vessel.provisions == null ? null : rationsDeCale(vessel.provisions),
-      refus: refus ?? (!eau && !vivres.length ? { motif: 'vivresSansSuivi' as const } : null),
-    },
+    avitaillement: avitaillementEnVue(s, vessel),
   };
 }

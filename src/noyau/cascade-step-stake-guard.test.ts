@@ -594,7 +594,7 @@ describe('« un signe, un sens » — les enjeux et leurs conséquences parlent 
 
   it('aucune ligne de conséquence des flux de voyage n’en exprime non plus', () => {
     const fautifs: string[] = [];
-    for (const f of ['riverVoyageFlow.ts', 'seaVoyageFlow.ts']) {
+    for (const f of ['riverVoyageFlow.ts', 'airVoyageFlow.ts', 'seaVoyageFlow.ts']) {
       const src = stripLiterals(readFileSync(join(SRC, 'noyau', f), 'utf8'));
       // On lit le fichier ENTIER hors commentaires : une ligne de journal est du texte de gabarit.
       if (FACTEUR.test(src)) fautifs.push(f);

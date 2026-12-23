@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  annonceDuGuetteur, autonomie, carburantBrule, effetDuVentEnVol, forceApresLaRevue, issueDuVolRate, kmDeLaTranche,
-  lignesDeDRDuPilote, prochaineRevueDuVent, type EffetDuVentEnVol,
+  autonomie, carburantBrule, deuxSensPossibles, effetDuVentEnVol, forceApresLaBascule, issueDuVolRate, kmDeLaTranche,
+  lignesDeDRDuPilote, prochaineRevueDuVent, tempeteEnVue, type EffetDuVentEnVol,
 } from './airNavigation';
 import { cargoOverload, overloadMaxEnc, overloadNominalMaxEnc } from './seaVoyage';
 import { propulsionsDuNavire } from './shipBuild';
@@ -22,7 +22,7 @@ const EFFETS: Record<string, Record<'arriere' | 'cote' | 'contraire', EffetDuVen
   leger: { arriere: { pourcentage: 5 }, cote: {}, contraire: { pourcentage: -5 } },
   modere: { arriere: { pourcentage: 10 }, cote: { pourcentage: 5, louvoyage: true }, contraire: { pourcentage: -10 } },
   fort: { arriere: { pourcentage: 20 }, cote: { pourcentage: 10, louvoyage: true }, contraire: { pourcentage: -20 } },
-  'tres-fort': { arriere: { pourcentage: 25 }, cote: { tempete: true }, contraire: { tempete: true } },
+  'tres-fort': { arriere: { pourcentage: 25 }, cote: { tempete: 'ecart' }, contraire: { tempete: 'retour' } },
 };
 const palier = (i: number) => ({ id: `p${i}`, pctDepuis: 100 + 10 * i, label: `Palier ${i}`, mMod: 0, drDeManoeuvre: -i });
 const AIR = {
@@ -34,6 +34,7 @@ const AIR = {
   surcharge: { pctPlafond: 150, seuilInclus: true as const, paliers: [1, 2, 3, 4, 5].map(palier), source },
   rate: { heuresParDR: 1, heuresAuMoins: 1, degatsDeCoque: { dice: de }, source, maison: 'Raté du témoin' },
   heuresParPilote: { heures: 12, maison: 'Quart du témoin' },
+  remorquage: { kmh: 2, heuresParJour: 6, maison: 'Halage du témoin' },
 };
 
 const ZEPPELIN = 'zeppelin-de-fixture';
@@ -123,15 +124,15 @@ describe('le tableau des vents en vol (EER p.37)', () => {
     expect(suite.slice(1).map((m) => m - jour)).toEqual([320, 720, 1100, 1440, 1440 + 320]);
   });
 
-  it('la revue ne change la force que sur 1, d’un cran, au sens du second dé ; les extrêmes reviennent', () => {
-    const apres = (force: string, revue: number, sens: number) => forceApresLaRevue(force, { revue, sens }, cat);
-    expect([apres('modere', 2, 1), apres('modere', 1, 5), apres('modere', 1, 6), apres('calme', 1, 10), apres('tres-fort', 1, 1)])
-      .toEqual(['modere', 'fort', 'leger', 'leger', 'fort']);
+  it('le vent change d’un cran, dans son sens ; les extrêmes n’en ont qu’un', () => {
+    const apres = (force: string, forcit: boolean) => forceApresLaBascule(force, forcit, cat);
+    expect([apres('modere', true), apres('modere', false), apres('calme', false), apres('tres-fort', true)]).toEqual(['fort', 'leger', 'leger', 'fort']);
+    expect(Object.keys(EFFETS).filter((force) => deuxSensPossibles(force, cat))).toEqual(['leger', 'modere', 'fort']);
   });
 
-  it('le guetteur annonce le sens de la bascule', () => {
-    expect([annonceDuGuetteur('leger', 'modere', cat), annonceDuGuetteur('fort', 'modere', cat), annonceDuGuetteur('fort', 'fort', cat)])
-      .toEqual(['forcit', 'faiblit', 'tient']);
+  it('la tempête est en vue quand un cran de plus la lève', () => {
+    expect([tempeteEnVue('fort', 'cote', cat), tempeteEnVue('fort', 'arriere', cat), tempeteEnVue('modere', 'cote', cat), tempeteEnVue('tres-fort', 'cote', cat)])
+      .toEqual([true, false, false, false]);
   });
 
   it('les km d’une tranche portent le pourcentage du vent, jamais sous 0', () => {
@@ -191,7 +192,7 @@ describe('le pilote', () => {
   });
 
   it('raté, il perd une heure par DR d’échec, une au moins, et la coque souffre à l’Échec stupéfiant (DPG p.80)', () => {
-    expect([issueDuVolRate({ sl: 0, roll: 60 }, cat), issueDuVolRate({ sl: -3, roll: 87 }, cat), issueDuVolRate({ sl: -6, roll: 97 }, cat)])
+    expect([issueDuVolRate({ sl: 0, roll: null }, cat), issueDuVolRate({ sl: -3, roll: 87 }, cat), issueDuVolRate({ sl: -6, roll: 97 }, cat)])
       .toEqual([{ heures: 1 }, { heures: 3 }, { heures: 6, degatsDeCoque: de }]);
   });
 });

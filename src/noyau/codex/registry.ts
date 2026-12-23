@@ -2520,7 +2520,21 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.prix'), priceLabel(v.purchase?.price)), fact(tr('codex.fiche.disponibilite'), v.purchase?.availability ? libelleDeValeur(availabilitySchema, v.purchase.availability) : null),
         fact(tr('codex.fiche.enc2'), v.enc), fact(tr('codex.fiche.mouvementVoyage'), v.travel?.movement),
         fact(tr('codex.fiche.endurance'), v.hull?.char.endurance), fact(tr('codex.fiche.blessures'), v.hull?.char.B),
+        // EER p.37
+        fact(tr('codex.vehicule.savoirDuPilote'), v.ship?.savoirDuPilote && tr('codex.vehicule.sansSavoir', {
+          dr: avecSigne(v.ship.savoirDuPilote.dr), competence: refLabelAuCatalogue('skills', v.ship.savoirDuPilote.competence, undefined, cat),
+        })),
       ),
+      // EER p.38 ; DPG p.109-110
+      sections: sections({
+        title: tr('codex.vehicule.carburant'), layout: 'list',
+        rows: (v.propulsions ?? []).flatMap(({ propulsion, carburant }) => (carburant ? [{
+          t: 'kv', k: refLabelAuCatalogue('propulsions', propulsion, undefined, cat),
+          v: carburant.cargaison
+            ? tr('codex.vehicule.cargaisonBrulee', { enc: carburant.cargaison.enc, cargaison: refLabelAuCatalogue('cargoes', carburant.cargaison.cargaison, undefined, cat), heures: carburant.heures })
+            : tr('codex.vehicule.reservoir', { heures: carburant.heures }),
+        } as CodexRow] : [])),
+      }),
     }, cat)),
   },
   celestialHouses: {

@@ -2913,6 +2913,32 @@
     ]
   },
   {
+    "id": "navigation-vents",
+    "type": "regles",
+    "label": "Navigation — Tableau des vents",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "conditions-meteorologiques",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "tableau-des-vents",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "ac11352b5f25ff6e"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 7 l.21-33"
+    }
+  },
+  {
     "id": "navigation-derive",
     "type": "regles",
     "label": "Navigation — Dérive",

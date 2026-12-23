@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import {
-  baremeDeSurchargeSchema, effetDuVentEnVolSchema, heuresParPiloteSchema, tempeteEnVolSchema, testDuPiloteSchema, volRateSchema,
+  baremeDeSurchargeSchema, effetDuVentEnVolSchema, heuresParPiloteSchema, remorquageSchema, tempeteEnVolSchema, testDuPiloteSchema, volRateSchema,
 } from '../grammaire/deplacement';
 import { affinerAvecCatalogues } from '../grammaire/ref';
 import { riverWindDirId } from './river-navigation';
@@ -36,6 +36,7 @@ const doc = document(
     surcharge: baremeDeSurchargeSchema,
     rate: volRateSchema,
     heuresParPilote: heuresParPiloteSchema,
+    remorquage: remorquageSchema,
   },
   {
     effets: { label: 'Effets du vent', hint: 'Par force de vent du fleuve et vent relatif : % de vitesse, louvoyage, tempête' },
@@ -48,6 +49,7 @@ const doc = document(
     surcharge: { label: 'Surcharge', hint: 'Paliers de surcharge des aéronefs' },
     rate: { label: 'Décollage ou atterrissage raté', hint: 'Heures perdues et Dégâts de coque' },
     heuresParPilote: { label: 'Heures de vol par pilote', hint: 'Heures de vol par jour qu’un pilote tient' },
+    remorquage: { label: 'Remorquage', hint: 'La marche du groupe qui tire au sol un appareil sans pilote ni propulsion' },
   },
   { codex: { keys: ['airNavigation'] }, edit: { object: 'unique' } },
   { exiges: ['source'] },
