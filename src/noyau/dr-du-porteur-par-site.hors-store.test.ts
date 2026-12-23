@@ -25,7 +25,10 @@ import { hitProbability } from './monde/aiSpellValue';
 import { testFlow } from './monde/flow';
 import { emptyScene } from './monde/scene';
 import { fleeBackstab } from './pendings';
-import { candidatsDuTest } from './rollSeam';
+import { candidatsDuTest, monoStep, openSequence } from './rollSeam';
+import { flowStakeRef } from '../data';
+import { jetsEnVue } from './jetsEnVue';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { chancesDuJet } from './soldeDuJet';
 import { forceCrewRole, rollCrewRole } from './shipManeuver';
 
@@ -223,6 +226,33 @@ describe('les estimations lisent toute la modulation du jet au cœur 5e (CRB 024
     const chances = Object.fromEntries(Object.entries(g.voies!).map(([cle, { candidats }]) => [cle, frequenceDuDe(h, candidats[0].teste!, cibleDe(candidats[0].lignes[0]!), cat)]));
     expect(g.propose.teste).toEqual({ skill: { id: attendue } });
     expect(chances[g.voie!]).toBe(Math.max(...Object.values(chances)));
+  });
+});
+
+describe('l’annonce de la cascade nomme chaque DR du porteur, celui que son dé compte (CRB 024 l.58-63)', () => {
+  const PERTE: Partial<Combatant> = { activeEffects: [...effet('escalade', 2).activeEffects!, { label: 'Entrave', bonus: 0, duration: { scale: 'rounds', left: 9 }, drBonus: [{ characteristic: 'force', bonus: -1 }] }] };
+  it.each<[string, Partial<Combatant>, [string, number][]]>([
+    ['un effet favorable', effet('escalade', 2), [['DR', 2]]],
+    ['un effet contraire', effet('escalade', -2), [['DR', -2]]],
+    ['deux effets, à la Compétence et à la Caractéristique', PERTE, [['DR', 2], ['Entrave', -1]]],
+    ['un effet et une séquelle', { ...effet('escalade', 2), ...SEQUELLE }, [['Déchirure', -2], ['DR', 2]]],
+    ['un effet à une autre Compétence', effet('esquive', 2), []],
+  ])('%s', (_quoi, over, attendues) => {
+    const banc = ouvrirLeBanc({ catalogue: JEU['5e'], desFixes: true, cadence: 'manuel' });
+    const h = heros(over);
+    banc.setState({ battle: null, mode: 'exploration', party: [h] });
+    const etape = monoStep({
+      id: 'mur', kind: 'fouilleDuSite', actor: h, label: dataLabel('H'), rollLabel: dataLabel('H'), difficulty: 'intermediaire', stake: flowStakeRef('site-decouverte'),
+      ligne: { test: { skill: { id: 'escalade' } } },
+    }, JEU['5e'])!;
+    openSequence(banc.getState, banc.setState, { title: dataLabel('H'), purpose: 'test', steps: [etape] });
+    const nommees = () => { const l = jetsEnVue(banc.getState())[0].lignes[0]; return l.genre === 'test' ? (l.modsDR ?? []).map((m) => [m.label, m.dr]) : null; };
+    expect(nommees()).toEqual(attendues);
+    imposerLesD100(21);
+    banc.getState().jetLancer('cascade');
+    const jete = banc.getState().pendingCascade!.participants[0];
+    expect(estJete(jete.result) && (jete.result.drDeSequelle ?? 0)).toBe(attendues.reduce((n, [, dr]) => n + dr, 0));
+    expect(nommees()).toEqual(attendues);
   });
 });
 

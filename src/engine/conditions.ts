@@ -1147,7 +1147,7 @@ function candidatsDAura(c: Combatant, unite: 'dr' | undefined, ctx: EtatTestCtx,
  *  entité identifiable : l'aura PROJETÉE par un tiers (`Combatant.auraMods`, dont le hook d'arène ne
  *  propage pas toujours le trait émetteur) — « Aura » y est un nom de famille assumé, verrouillé par
  *  `etat-test-penalty.test.ts`. Ajouter une famille ici = un ARBITRAGE, pas un défaut technique. */
-function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue): string {
+export function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue): string {
   return src ? libelleDeRef(src.category, { id: src.id }, undefined, cat) : nature;
 }
 
@@ -1257,19 +1257,16 @@ function effetsDuTestDeCarac(c: Combatant, ck: import('./types').CharKey, ctx: {
  * Hors attaque et parade, seuls les modificateurs du bras sans Caractéristique
  * s'appliquent aux Tests qui le mobilisent. CRB 038 l.142
  */
-export function activeDRDuBras(c: Combatant, ctx: { weaponHand?: Main; deuxMains?: boolean }): number {
-  return effetsAgissants(c).reduce((s, e) => s + (e.testModChar == null && e.testModHand != null
-    && (ctx.deuxMains || ctx.weaponHand === e.testModHand) ? e.testModDR ?? 0 : 0), 0);
+export function activeDRDuBras(c: Combatant, ctx: { weaponHand?: Main; deuxMains?: boolean }): LigneDeDR[] {
+  return effetsAgissants(c).flatMap((e) => (e.testModDR && e.testModChar == null && e.testModHand != null && (ctx.deuxMains || ctx.weaponHand === e.testModHand)
+    ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
 }
 
 /** DR au Test de la seule Caractéristique, quelle que soit l'issue. CRB 038 l.159 */
-export function drDesTestsBruts(c: Combatant, q: ReverseQuery): number {
-  if (q.skill || !q.characteristic) return 0;
-  let dr = 0;
-  for (const e of effetsAgissants(c)) for (const b of e.drBonus ?? []) {
-    if ('characteristic' in b && b.testBrut && b.characteristic === q.characteristic) dr += b.bonus;
-  }
-  return dr;
+export function drDesTestsBruts(c: Combatant, q: ReverseQuery): LigneDeDR[] {
+  if (q.skill || !q.characteristic) return [];
+  return effetsAgissants(c).flatMap((e) => (e.drBonus ?? []).filter((b) => 'characteristic' in b && b.testBrut && b.characteristic === q.characteristic)
+    .map((b) => ({ label: e.label, dr: b.bonus, famille: 'jet' as const, ref: effectRef(e) })));
 }
 
 /** Le pendant de DR de `activeCharTestModParts` : les `testModDR` des mêmes effets. CRB 024 l.58-75 */

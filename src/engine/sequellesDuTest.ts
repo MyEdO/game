@@ -17,6 +17,8 @@ function source(t: Trauma, sens: LigneDeSource['sens'] = 'desavantage'): LigneDe
   return { label: t.label, famille: 'jet', ref: ficheDeSequelle(t), cause: 'traumas/' + t.uid + '/' + sens, sens };
 }
 
+const ligneDeDR = (t: Trauma, dr: number): LigneDeDR => ({ label: t.label, dr, famille: 'jet', ref: ficheDeSequelle(t) });
+
 /** Deux organes perdus. Une surdité narrative n'est pas la perte des deux oreilles. CRB 038 l.264+268 */
 function perteDouble(c: Combatant, atteinte: 'yeux' | 'oreilles'): Trauma | undefined {
   const organe = sequelle(c, atteinte);
@@ -53,7 +55,7 @@ function drDesBras(c: Combatant, prise: Prise, agilite: boolean): LigneDeDR[] {
     if (t.atteinte === 'doigts' && !t.ops?.some((o) => o.op === 'maxWeaponHands')) dr -= t.count ?? 1;
     if (t.kind === 'dechirure' && !premierePhase(t)) dr--;
     if (t.fractureMalRessoudee && agilite) dr -= t.fractureMalRessoudee === 'majeur' ? 2 : 1;
-    if (dr) lignes.push({ label: t.label, dr, famille: 'jet', ref: ficheDeSequelle(t) });
+    if (dr) lignes.push(ligneDeDR(t, dr));
   }
   return lignes;
 }
@@ -71,7 +73,8 @@ export function sequellesDuTest(c: Combatant, skill: SkillData | undefined, cle:
   const esquive = usage === 'appuisIndispensables';
   const echec = (langue && !!sequelle(c, 'parole')) || (esquive && sansEsquive(c));
   const prise: Prise = combat ? {} : usage === 'priseDouble' ? { deuxMains: true } : cle === 'dexterite' ? { weaponHand: 'main' } : {};
-  let dr = drDesBras(c, prise, cle === 'agilite').reduce((n, l) => n + l.dr, 0);
+  const drs = drDesBras(c, prise, cle === 'agilite');
+  const peser = (t: Trauma, dr: number) => drs.push(ligneDeDR(t, dr));
   const corps = cle === 'force' || cle === 'agilite';
   const tete = langue || skill?.senses?.includes('ouie') || cle === 'intelligence' || cle === 'force-mentale';
   for (const t of c.traumas ?? []) {
@@ -79,13 +82,13 @@ export function sequellesDuTest(c: Combatant, skill: SkillData | undefined, cle:
     if (t.kind === 'dechirure') {
       // La phase initiale vaut pour TOUS les Tests, même ceux d'arme. La suivante,
       // pour le seul membre atteint (bras déjà compté par la prise).
-      if (premierePhase(t)) dr -= 2;
-      else if (t.location === 'corps' ? corps : t.location === 'tete' ? tete : !mainDuBras(t.location) && skill?.movement) dr--;
+      if (premierePhase(t)) peser(t, -2);
+      else if (t.location === 'corps' ? corps : t.location === 'tete' ? tete : !mainDuBras(t.location) && skill?.movement) peser(t, -1);
     }
     if (t.kind === 'fracture' && t.location === 'corps' && corps) sources.push(source(t));
     if (t.location === 'tete' && langue) {
-      if (t.kind === 'fracture') dr -= 3;
-      if (t.fractureMalRessoudee) dr -= t.fractureMalRessoudee === 'majeur' ? 2 : 1;
+      if (t.kind === 'fracture') peser(t, -3);
+      if (t.fractureMalRessoudee) peser(t, t.fractureMalRessoudee === 'majeur' ? -2 : -1);
     }
   }
   if (esquive || cle === 'capacite-de-tir' || cle === 'capacite-de-combat') sources.push(...atteinteDuSens(c, skill, 'vue'));
@@ -98,7 +101,9 @@ export function sequellesDuTest(c: Combatant, skill: SkillData | undefined, cle:
     if (bras) sources.push(source(bras));
   }
   const nez = sequelle(c, 'nez');
-  if (usage === 'menace') dr += nez ? 2 : sequelle(c, 'cicatrice') ? 1 : 0;
-  if (usage === 'attrait' && nez) dr -= 2;
-  return { sources, dr, echec, prise };
+  const cicatrice = sequelle(c, 'cicatrice');
+  if (usage === 'menace' && nez) peser(nez, 2);
+  else if (usage === 'menace' && cicatrice) peser(cicatrice, 1);
+  if (usage === 'attrait' && nez) peser(nez, -2);
+  return { sources, drs, echec, prise };
 }

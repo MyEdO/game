@@ -15,7 +15,7 @@ import { drDesEffetsDuTest } from './ops';
 import { caracDeProfil } from './characteristics';
 import { effectiveTalents } from './talentsPossedes';
 import { avecSource, cibleDuTest, jeterLeDe, probabiliteDeReussite } from './tests';
-import type { Combatant, LigneDeSource } from './types';
+import { sommeDesModificateursDR, type Combatant, type LigneDeSource } from './types';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 type Match = NonNullable<Talent['test']>['matches'][number];
@@ -71,7 +71,7 @@ describe('le match d’un Talent qui donne l’Avantage (CRB 021)', () => {
 
   it('un match à Condition sans `donne` : son DR, la Condition tenue seulement (CRB 024 l.61)', () => {
     const cat = catalogue(talent('au-dr', [{ skill: { id: 'chevaucher' }, when: { kind: 'engaged' } }]));
-    const dr = (tenue: boolean) => drDesEffetsDuTest(porteur('au-dr'), { skill: { id: 'chevaucher' } }, undefined, false, () => tenue, cat);
+    const dr = (tenue: boolean) => sommeDesModificateursDR(drDesEffetsDuTest(porteur('au-dr'), { skill: { id: 'chevaucher' } }, undefined, false, () => tenue, cat));
     expect([dr(true), dr(false)]).toEqual([1, 0]);
   });
 
@@ -80,7 +80,7 @@ describe('le match d’un Talent qui donne l’Avantage (CRB 021)', () => {
     const c = porteur('au-dr', undefined, 2);
     expect(sourcesDAvantage(c, { skill: { id: 'charme' } }, () => false, cat)).toEqual([]);
     const sujet = { skill: { id: 'charme' as const } };
-    expect([talentTestSLBonus(c, sujet, () => false, cat), drDesEffetsDuTest(c, sujet, undefined, false, () => false, cat)]).toEqual([0, 2]);
+    expect([talentTestSLBonus(c, sujet, () => false, cat), sommeDesModificateursDR(drDesEffetsDuTest(c, sujet, undefined, false, () => false, cat))]).toEqual([0, 2]);
   });
 });
 

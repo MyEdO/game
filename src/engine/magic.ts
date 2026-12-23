@@ -92,7 +92,17 @@ import { LOCALISATIONS_DE_COUP } from './localisations';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher, rayonDuDisque } from './grid';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { MINUTES_PER_DAY, minutesUntilNext, dawnMinute } from './clock';
-import { ALL_MAGIC, Combatant, DIFFICULTE_PAR_DEFAUT, HitLocation, Difficulty, CharKey, CastPenalty, type ItemInstance } from './types';
+import {
+  ALL_MAGIC,
+  Combatant,
+  DIFFICULTE_PAR_DEFAUT,
+  HitLocation,
+  Difficulty,
+  CharKey,
+  CastPenalty,
+  sommeDesModificateursDR,
+  type ItemInstance,
+} from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   entreeDe,
@@ -591,7 +601,7 @@ export function talentTestSLBonus(
   whenHolds: JugeDesConditions = () => false,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return drDesEffetsDansLaCible(cat) ? 0 : niveauxAuDR(c, q, whenHolds, cat);
+  return drDesEffetsDansLaCible(cat) ? 0 : sommeDesModificateursDR(niveauxAuDR(c, q, whenHolds, cat));
 }
 
 /** +DR de Talent au LANCEMENT (LDB 10) : `talentTestSLBonus` sur la Compétence d'incantation (id + spec),

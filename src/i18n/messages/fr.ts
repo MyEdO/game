@@ -243,7 +243,7 @@ export const fr = {
   'gabarits.refus.montures': 'Gabarit « {gabarit} » : une seule monture par personnage, et non {montures}.',
   'refus.parcoursDotationHorsValeurs': '« {valeur} » n’est pas une valeur de l’emplacement de dotation « {adresse} ».',
   'refus.horsImprimes': '« {sort} » n’est pas des sorts qu’imprime le profil du PNJ.',
-  'jet.duPorteur': 'États et séquelles',
+  'jet.duPorteur': 'États, séquelles et effets',
   // Le libellé d'un réglage de jet (`libelleDuReglage`, `noyau/libelles.ts`) : `reglage.<flux>.<reglage>`, sinon
   // `reglage.<reglage>`. Lu par les fenêtres de jet et par tout hôte.
   'reglage.adversaire': 'Adversaire',
