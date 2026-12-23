@@ -31,8 +31,11 @@ export function candidatsDuGroupe<V extends VoieDuTest = VoieDuTest>(
     const rang = liste.indexOf(voie);
     const valeur = valeurSeule(actor, voie.test);
     const eligible = opts.eligible;
-    const eligibles = opts.sansSoutien ? [] : aidantsEligibles(opts.soutiens?.(actor) ?? membres, actor, voie.test, eligible && ((c) => eligible(c, actor)), cat)
-      .map((c) => ({ id: c.id, valeur: valeurSeule(c, listeDe(c)[rang].test) }));
+    const eligibles = opts.sansSoutien ? [] : [
+      ...(opts.dresses ?? []).map((id) => ({ id, valeur: 0 })),
+      ...aidantsEligibles(opts.soutiens?.(actor) ?? membres, actor, voie.test, eligible && ((c) => eligible(c, actor)), cat)
+        .map((c) => ({ id: c.id, valeur: valeurSeule(c, listeDe(c)[rang].test) })),
+    ];
     // LDB 12 l.189
     const support = opts.sansSoutien ? undefined : soutienDe(actor, voie.test, eligibles.filter((a) => a.valeur <= valeur).map((a) => a.id).slice(0, opts.aidantsMax), cat);
     return [{ actor, voie, valeur, chance: chance(actor, voie), eligibles, soutenue: valeur + (support?.bonus ?? 0), support }];

@@ -26,6 +26,7 @@ import { file as fichierDemeures } from '../../data/schemas/defs/astrology';
 import { file as fichierExposition } from '../../data/schemas/defs/water-exposure';
 import { file as fichierPhenomenes } from '../../data/schemas/defs/arcane-phenomena';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
+import { t } from '../../i18n';
 import { datasetArray, datasetObject, setDataset } from '../../data/overrides';
 import { CHAR_KEYS, libelleDeDifficulte } from '../../engine/types';
 import { deDeLaTableTiree, facesDuDe } from '../../engine/tables';
@@ -842,6 +843,8 @@ describe('Codex — disciplines de chasse (DSLF 126 l.45 ; DSLF 127 l.33)', () =
     };
     const fiche = codexLookupById('traits', CHASSE, bibliotheque, catalogueDeTest(bibliotheque));
     expect(fiche?.meta).toContainEqual(expect.objectContaining({ label: 'Difficulté', value: libelleDeDifficulte('difficile', '4e') }));
+    expect(fiche?.meta).toContainEqual(expect.objectContaining({ label: t('codex.fiche.aideALaChasse'), value: t('codex.fiche.aideALaChasse.texte') }));
+    expect(codexLookupById('traits', FLAIR, bibliotheque, catalogueDeTest(bibliotheque))?.meta?.some((f) => f.label === t('codex.fiche.aideALaChasse')) ?? false).toBe(false);
     const rangees = (titre: string) => fiche?.sections?.find((x) => x.title === titre)?.rows;
     expect(rangees('Compétence')).toEqual([
       expect.objectContaining({ category: 'skills', id: 'dressage', label: 'Dressage (Molosse)' }),

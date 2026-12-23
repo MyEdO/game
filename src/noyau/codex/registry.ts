@@ -729,6 +729,8 @@ const traitItem = (t: EntreeDuDataset<'traits'>, bibliotheque: BibliothequeDuCod
       cap?.psychType ? fact(tr('codex.fiche.psychologie'), refLabelAuCatalogue('psychologies', { id: cap.psychType }, undefined, cat)) : null,
       cap?.psychIndice != null ? fact(tr('codex.fiche.indice'), cap.psychIndice) : null,
       chasse ? fact(tr('codex.fiche.difficulte'), libelleDeDifficulte(chasse.difficulty, coeurDeLaPartie(cat))) : null,
+      // DSLF 126 l.61 ; DSLF 127 l.43
+      chasse ? fact(tr('codex.fiche.aideALaChasse'), tr('codex.fiche.aideALaChasse.texte')) : null,
     ),
     sections: sections(
       chips(tr('codex.fiche.competence'), (chasse?.specialisations ?? []).map((spec) => idRefRow('skills', 'dressage', spec, undefined, cat))),

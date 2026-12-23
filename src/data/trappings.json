@@ -27926,7 +27926,8 @@
       "difficulty": "intermediaire",
       "depouille": {
         "id": "depouille-poisson"
-      }
+      },
+      "peche": true
     },
     "maison": "Encombrement posé sur le repère Poulet, Enc 1 (LDB 70 l.24). Absent de la table des terrains (DSLF 124 l.30-39) : il se pêche dans tous ces milieux, à la Difficulté Intermédiaire. Valeur maison révisable.",
     "source": {

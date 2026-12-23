@@ -656,7 +656,7 @@ export interface LigneDeDR extends Omit<ModLine, 'value'> {
 /** UNE source d'Avantage ou de Désavantage d'un Test, sans montant : le pendant de `ModLine` que la porte des jets
  *  compte (`avantageDuTest`). `cause` dit qui la pose, la règle et sa rangée (`regles/<règle>/<rangée>`) ou l'entrée
  *  (`<catégorie>/<id>`) : une cause ne compte qu'une source. CRB 024 l.50-54, l.144 ; `unites` CRB 021 l.680 */
-export interface LigneDeSource extends Omit<ModLine, 'value' | 'by'> {
+export interface LigneDeSource extends Omit<ModLine, 'value'> {
   sens: SensDuJeton | 'unites';
   cause: string;
 }
