@@ -10,7 +10,6 @@ import { applyActiveEffect } from '../../engine/effetsActifs';
 import type { ActiveEffect } from '../../engine/types';
 import { testValue } from '../../engine/skills';
 import { testScene } from '../../scenes/test-fixture';
-import { desDuTest } from '../../engine/dice.testkit';
 import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from '../cascade.testkit';
 import { collectHeroRoundEndUpkeep, TABLES } from './roundHooks';
 import { poserLesSorts, sortDeTest } from '../sortDeTest.testkit';
@@ -40,7 +39,7 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
     const H = b.combatants.find((c) => c.kind === 'heros')!;
     b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true)); // aucun ennemi actif
     H.activeEffects = [{ label: ARME.label, bonus: 0, duration: { scale: 'rounds', left: 1 }, sourceSpellId: ARME.id }];
-    endOfRound(H, desDuTest, idsDeTest, undefined, banc.getState().catalogue); // simule le décompte de fin de Round → effet GELÉ (awaitingExtension)
+    endOfRound(H, idsDeTest, undefined, banc.getState().catalogue); // simule le décompte de fin de Round → effet GELÉ (awaitingExtension)
     expect(pendingPlusExtensions(H)).toHaveLength(1);
     banc.setState({ battle: { ...b }, pendingCascade: null });
     return { H };
@@ -137,7 +136,7 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
     });
     // Le Sort d'un second lanceur garde la cascade ouverte sur son offre, la rangée validée reste lisible.
     H.activeEffects = [effet('agilite', 'mage-a'), effet('dexterite', 'mage-a'), effet('force-mentale', 'mage-b')];
-    endOfRound(H, desDuTest, idsDeTest, undefined, banc.getState().catalogue);
+    endOfRound(H, idsDeTest, undefined, banc.getState().catalogue);
     H.characteristics['force-mentale'] = 95;
     banc.setState({ battle: { ...banc.getState().battle! } });
     openRoundEndCascade(banc.getState, banc.setState);
@@ -191,7 +190,7 @@ describe('Durée « + » — une offre par (sort, lanceur) en cascade héros', (
     b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
     H.activeEffects = [];
     for (const e of effets) applyActiveEffect(H, e, [], banc.getState().catalogue);
-    endOfRound(H, desDuTest, idsDeTest, undefined, banc.getState().catalogue); // effets GELÉS (awaitingExtension)
+    endOfRound(H, idsDeTest, undefined, banc.getState().catalogue); // effets GELÉS (awaitingExtension)
     banc.setState({ battle: { ...b }, pendingCascade: null });
     return { H };
   }

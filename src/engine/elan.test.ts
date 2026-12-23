@@ -99,14 +99,14 @@ describe('ops d’Avantage — gain additif, complétion, perte totale', () => {
 
 describe('avantageDeCampSansFiche — l’Avantage d’un camp sans fiche (#2333)', () => {
   it('lit le vocabulaire d’Avantage par les primitives : gain plafonné, perte totale ou de 1, plancher 0', () => {
-    expect(avantageDeCampSansFiche(elanFixe(1), [{ op: 'gainAdvantage', amount: 1 }], 3, desDuTest)).toBe(2);
-    expect(avantageDeCampSansFiche(elanFixe(2), [{ op: 'gainAdvantage', amount: 5 }], 3, desDuTest), 'plafond').toBe(3);
-    expect(avantageDeCampSansFiche(elanFixe(3), [{ op: 'spendAdvantage' }], 3, desDuTest), 'tout').toBe(0);
-    expect(avantageDeCampSansFiche(elanFixe(2), [{ op: 'spendAdvantage', amount: 1 }], 3, desDuTest)).toBe(1);
-    expect(avantageDeCampSansFiche(elanFixe(0), [{ op: 'spendAdvantage', amount: 1 }], 3, desDuTest), 'plancher').toBe(0);
+    expect(avantageDeCampSansFiche(elanFixe(1), [{ op: 'gainAdvantage', amount: 1 }], 3)).toBe(2);
+    expect(avantageDeCampSansFiche(elanFixe(2), [{ op: 'gainAdvantage', amount: 5 }], 3), 'plafond').toBe(3);
+    expect(avantageDeCampSansFiche(elanFixe(3), [{ op: 'spendAdvantage' }], 3), 'tout').toBe(0);
+    expect(avantageDeCampSansFiche(elanFixe(2), [{ op: 'spendAdvantage', amount: 1 }], 3)).toBe(1);
+    expect(avantageDeCampSansFiche(elanFixe(0), [{ op: 'spendAdvantage', amount: 1 }], 3), 'plancher').toBe(0);
   });
 
   it('une op hors du vocabulaire d’Avantage LÈVE, nommée', () => {
-    expect(() => avantageDeCampSansFiche(elanFixe(0), [{ op: 'topUpAdvantage', amount: 1 }], 3, desDuTest)).toThrow(/topUpAdvantage/);
+    expect(() => avantageDeCampSansFiche(elanFixe(0), [{ op: 'topUpAdvantage', amount: 1 }], 3)).toThrow(/topUpAdvantage/);
   });
 });

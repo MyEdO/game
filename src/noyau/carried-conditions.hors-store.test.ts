@@ -38,7 +38,7 @@ import { applyOps } from '../engine/ops';
 import { gameOpSchema, mecaniqueDe, CHAMPS_EXCLUS_DE_CARRIED } from '../data/schemas/grammaire/mecanique';
 import { entree as spellEntreeSchema } from '../data/schemas/defs/spells';
 import type { Combatant, ActiveEffect } from '../engine/types';
-import { deFixe, desDuTest } from '../engine/dice.testkit';
+import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Applique } from '../engine/faits';
 import type { SpellDuration } from '../engine/spellDuration';
@@ -265,7 +265,7 @@ describe('Détermination sur un État PORTÉ — « Retirez un État » (LDB 17 
     const c = vue(cible.id);
     // Un passif NON-État porté par le MÊME Sort (canal `ActiveEffect.passive`, #1695).
     c.activeEffects!.push({ label: 'Transmutation de Chamon', bonus: 0, duration: { scale: 'rounds', left: 3 }, sourceSpellId: CHAMON, passive: [{ op: 'skillMod', skill: { id: 'escalade' }, mod: -10 }] });
-    const fenetre = fenetreDetermination(c, 'sonne', 0, desDuTest)!;
+    const fenetre = fenetreDetermination(c, 'sonne', 0)!;
     suspendSource(c, SRC, fenetre, 'Détermination (conscience)', 'determination-conscience:sonne', 'sonne');
     syncDerivedConditions(c);
     expect(stacks(c, 'sonne')).toBe(0);

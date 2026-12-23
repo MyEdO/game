@@ -1892,7 +1892,7 @@ function campsSansFiche(ctx: SequenceCloseCtx<TavernPayload>, manche: TavernGame
     const avant = p.advantage?.[camp] ?? ELAN_NUL;
     if (manche !== camp && groupAdvantage()) return avant;
     const apres = manche === camp
-      ? avantageDeCampSansFiche(avant, seq.parametres.rounds?.winner ?? [], plafondDElan(fiche, cat), battleRng(), fiche, cat)
+      ? avantageDeCampSansFiche(avant, seq.parametres.rounds?.winner ?? [], plafondDElan(fiche, cat), fiche, cat)
       : manche === 'egalite' ? elanApresPerte(avant, 1, 'finDeRound', cat) : elanApresPerte(avant, 'tout', 'opposeDeMeleePerdu', cat);
     return rate(camp) ? elanApresPerte(apres, 'tout', 'meleeRate', cat) : apres;
   };

@@ -230,8 +230,8 @@ export const refDEtatSchema = ref(ouReserve(idDe('etat'), enumNomme(Object.fromE
 /** Fenêtre de Détermination d'un État porté en passif (`ResolveWindow`, `engine/ops.ts`). */
 export const fenetreDeDeterminationSchema = z.union([
   variante('Sans fenêtre', z.literal('none')),
-  nommerChamps(z.strictObject({ scale: z.literal('rounds'), left: formulaSchema }), { scale: { label: 'échelle' }, left: { label: 'Rounds', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }),
-  nommerChamps(z.strictObject({ scale: z.literal('clock'), minutes: formulaSchema }), { scale: { label: 'échelle' }, minutes: { label: 'minutes', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }),
+  nommerChamps(z.strictObject({ scale: z.literal('rounds'), left: formuleSansTirageSchema }), { scale: { label: 'échelle' }, left: { label: 'Rounds', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }),
+  nommerChamps(z.strictObject({ scale: z.literal('clock'), minutes: formuleSansTirageSchema }), { scale: { label: 'échelle' }, minutes: { label: 'minutes', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }),
 ]);
 
 /** Champs de l'op `condition` qu'un État PORTÉ (#1695) ne peut PAS tenir — LISTE CLOSE, alignée sur ce
@@ -299,6 +299,13 @@ const refusDuDRPerduAuRound = <C extends string>(champ: C) => (v: { readonly [K 
     ctx.addIssue({ code: 'custom', path: [champ], message: `un effet rejoué chaque Round ne garde que le DR du Test d’Incantation : écrire ${correction} à la place de ${JSON.stringify(n)}.` });
   }
 };
+
+/** Refuse sous `champ` une op d'`ops` à dé (`opDemandeUnDe`) : elles se jouent sans ouvrir de dé à la porte. #7587 */
+export function refuserLesDes(ops: readonly unknown[] | undefined, ctx: z.RefinementCtx, champ: string): void {
+  (ops as readonly GameOp[] | undefined)?.forEach((o, i) => {
+    if (opDemandeUnDe(o)) ctx.addIssue({ code: 'custom', path: [champ, i], message: `op « ${o.op} » à dé : elle se joue ici sans ouvrir de dé à la porte.` });
+  });
+}
 
 /** Ce que l'op `loseTurn` retire ; absent = les deux. */
 export const loseTurnWhatSchema = enumNomme({ action: 'son Action', movement: 'son Mouvement' });
@@ -2403,7 +2410,7 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   return (o, ctx) => {
     const table = entreeDe('effectTables', o.table.id, catalogue());
     if (!table) return;
-    // `tirerLaTable` (`engine/ops.ts`) ne rend que les `ops` des rangées, appliquées par `applyOps`. #5650
+    // #5650
     if (table.entries.some((r) => r.consequence !== undefined || r.ops.some(estOpDuMonde))) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: '« rollTable » ne joue que les opérations de ses rangées : cette table porte une op du monde ou une conséquence.',
     });
@@ -2558,7 +2565,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
   }), { op: { label: "opération"  }, tag: { label: "marque" , texte: { regime: "technique"} }, ops: { label: "opérations" }, creature: { label: "forme transformée" , texte: { regime: "technique"} } }), 'declarationsDOpsRecursives', 'transform'),
   /** Table en ligne ou référencée. Une table référencée dont l'enjeu et toutes les rangées sont identifiés passe par la porte. */
   rollTable: rollTableDe(liens.op()),
-  perRound: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('perRound'), ops: executeesDe(liens.op()) }).superRefine(refusDuDRPerduAuRound('ops')), { op: { label: "opération"  }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'perRound'),
+  perRound: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('perRound'), ops: executeesDe(liens.op()) }).superRefine(refusDuDRPerduAuRound('ops')).superRefine((v, ctx) => refuserLesDes(v.ops, ctx, 'ops')), { op: { label: "opération"  }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'perRound'),
   atExpiry: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('atExpiry'), flow: liens.flow() }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "à l’expiration" } }), 'declarationsDOpsRecursives', 'atExpiry'),
   /** Le Test que le porteur tente à son gré pour se remettre de ce que l'origine lui a posé, tant que l'effet dure ; ce qu'il
    *  pose dure `minutes`, sans survivre à l'effet, et résolu il ne se rejoue pas pendant elles. MSRC 04 l.211 */
@@ -5146,14 +5153,6 @@ export const triggeredEffectSchema: SchemaDEffetDeclencheAuteur = mecaniqueDe(RE
 export const effetDeclencheHorsSourcesSchema: SchemaDEffetDeclencheHorsSourcesAuteur = FERMEE.triggeredEffect;
 export const shipCrewHitSchema = FERMEE.shipCrewHit;
 export const shipCritEntrySchema = FERMEE.shipCritEntry;
-
-/** Refuse sous `champ` une op d'`ops` à dé (`opDemandeUnDe`) : la feuille se joue sur plusieurs marins d'un coup, sans ouvrir
- *  de dé à la porte. #7587 */
-export function refuserLesDes(ops: readonly unknown[] | undefined, ctx: z.RefinementCtx, champ: string): void {
-  (ops as readonly GameOp[] | undefined)?.forEach((o, i) => {
-    if (opDemandeUnDe(o)) ctx.addIssue({ code: 'custom', path: [champ, i], message: `op « ${o.op} » à dé : elle se joue ici sans ouvrir de dé à la porte.` });
-  });
-}
 
 /** Une entrée de trait ou de talent, lue pour son rendu de geste. */
 export type EntreeAGeste = { effects?: readonly unknown[]; rendu?: unknown };

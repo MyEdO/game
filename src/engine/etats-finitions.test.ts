@@ -3,7 +3,6 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { poserLEtat, testStatePenalty, combatTestPenalty, endOfRound, hasCondition, bleedDeathRoll, recoveredStacks } from './conditions';
 import { applyOps } from './ops';
-import { makeRNG } from './dice';
 import type { RNG } from './dice';
 import type { Combatant } from './types';
 import { deFixe, desDuTest } from './dice.testkit';
@@ -47,7 +46,7 @@ describe('Finitions d\'États (LDB 16)', () => {
 
   it('Empoisonné : endOfRound NE touche plus le poison — dégâts ET Test de Résistance migrés en DONNÉES (l.66-72)', () => {
     const c = C({ conditions: [{ id: 'empoisonne', value: 1 }], wounds: blessuresDeBase(20) });
-    endOfRound(c, makeRNG(1), idsDeTest, undefined, cat); // ni dégâts, ni Test de poison : tout est `effects: onRoundEnd` (etats.json), résolu par le dispatcher
+    endOfRound(c, idsDeTest, undefined, cat); // ni dégâts, ni Test de poison : tout est `effects: onRoundEnd` (etats.json), résolu par le dispatcher
     expect(hasCondition(c, 'empoisonne', cat)).toBe(true); // endOfRound ne retire aucun pion de poison
     expect(c.wounds.current).toBe(20);                // ni dégât périodique (cf. noyau/combat/round-upkeep-cascade.hors-store.test pour la voie data-driven)
   });

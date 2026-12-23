@@ -118,7 +118,7 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
     });
     expect(c.weapons[0].qualities.some((q) => q.id === 'percutante')).toBe(true);
     expect(effectiveWeaponDamage(c.weapons[0], { bf: 3, passif: 0 })).toBe(3 + 4 + 6);
-    endOfRound(c, desDuTest, idsDeTest); // Round écoulé → dissipation
+    endOfRound(c, idsDeTest); // Round écoulé → dissipation
     expect(c.weapons[0].qualities.some((q) => q.id === 'percutante')).toBe(false);
     expect(effectiveWeaponDamage(c.weapons[0], { bf: 3, passif: 0 })).toBe(3 + 4);
     expect(heldEnchants(c)).toBeUndefined(); // enchant retiré de l'objet
@@ -160,7 +160,7 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
       expect(node.test.skill).toEqual({ id: 'resistance' });
       expect(node.test.onlyGroups).toEqual(['criminel']); // gate porté par le FlowTest
     }
-    endOfRound(c, desDuTest, idsDeTest); endOfRound(c, desDuTest, idsDeTest); endOfRound(c, desDuTest, idsDeTest); endOfRound(c, desDuTest, idsDeTest);
+    endOfRound(c, idsDeTest); endOfRound(c, idsDeTest); endOfRound(c, idsDeTest); endOfRound(c, idsDeTest);
     expect(heldEnchants(c)).toBeUndefined(); // dissipé avec l'enchantement
   });
 });

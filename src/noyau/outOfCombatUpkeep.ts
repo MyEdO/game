@@ -236,7 +236,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, soigne: true }));
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
-        const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, instant);
+        const fin = endOfRound(c, forgerUnId, resolveTrapping, catalogue, instant);
         // CRB 042 l.73. Le Round compté depuis la pose peut faire échoir une perte périodique.
         if (!entretien.avecAgonie && effetsDEtatEnFinDeRound(c, catalogue).some(infligeDesDegats)) entretien = { ...entretien, avecAgonie: true };
         direLEntretien(get, set, c, [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)]);

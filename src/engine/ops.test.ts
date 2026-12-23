@@ -6,7 +6,8 @@ import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
-import { makeRNG, type RNG } from './dice';
+import { makeRNG, type DiceSpec, type RNG } from './dice';
+import { opsAuxFaces } from './opsAuxDes.testkit';
 import { resolveFormula, applyOps, applyActiveEffect, isValidFormula, formulaExpectation, opSansObjet, type Formula, type GameOp } from './ops';
 import { groupMatch, groupesDe } from './groups';
 import { hasTraitKey } from './traits/dispatch';
@@ -1154,15 +1155,17 @@ describe('op `narrative` : une entrée `narration`, la prose de la donnée telle
 });
 
 describe('op `wounds` à une jambe au hasard, `testMod` en jours (AA 10 l.392 ; DSLF 030 l.38)', () => {
-  it('les PA déduits sont ceux de la jambe tirée', () => {
+  it('un d2 désigne la jambe, dont les PA se déduisent', () => {
     const c = combattantDeTest();
-    const pertes = [...Array(12).keys()].map((graine) => {
+    const des: DiceSpec[] = [];
+    const pertes = [1, 2].map((face) => {
       const cible = combattantDeTest({ armour: { ...c.armour, corps: 9, jambeG: 2, jambeD: 5 } });
       const avant = cible.wounds.current;
-      applyOps(cible, [{ op: 'wounds', amount: 8, ignoreTB: true, ignoreAP: false, apFrom: 'jambe' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(graine + 1) });
+      opsAuxFaces(cible, [{ op: 'wounds', amount: 8, ignoreTB: true, ignoreAP: false, apFrom: 'jambe' }], { auteurId: null, idNeuf: idsDeTest }, (spec) => { des.push(spec); return face; });
       return avant - cible.wounds.current;
     });
-    expect([...new Set(pertes)].sort()).toEqual([3, 6]);
+    expect(des).toEqual([{ n: 1, sides: 2 }, { n: 1, sides: 2 }]);
+    expect(pertes).toEqual([6, 3]);
   });
 
   it('le modificateur dure ses jours et ne garde pas sa durée en passif', () => {

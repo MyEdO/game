@@ -16,8 +16,6 @@
  *     porte, seuls les occupants de la cale le sont ;
  *  4. le REPLI sans exposé (MDG 13 l.584 « le coup touche la Coque » ; MSRC 07 l.70) est AUTHORÉ par le jeu de
  *     tables ; `noyau/naval-critical.test.ts` le joue.
- *
- * Le RNG est SEEDÉ (`makeRNG`) : ces contrats ne dépendent d'aucune horloge.
  */
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';

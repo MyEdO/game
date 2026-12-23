@@ -2317,6 +2317,7 @@ export const fr = {
   'op.chute.deHauteur': 'Hauteur de chute — {table}',
   'op.chute.deHauteur.sansTable': 'Hauteur de chute',
   'op.chute.deDegats': 'Dégâts de chute',
+  'op.blessures.deJambe': 'Jambe touchée',
   'op.blessures.deLocalisation': 'Localisation touchée',
   'op.membreVise.de': 'Bras touché (1 : principal, 2 : secondaire)',
   'op.desarmement.deMain': 'Main désarmée (1 : principale, 2 : secondaire)',

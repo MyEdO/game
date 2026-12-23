@@ -62,7 +62,7 @@ describe('le coup ignoré se lit à l’Indice changé (LDB 85 l.98)', () => {
     expect(pertesDuCoup(c, 7), 'témoin : à 8, un 7 laisse passer le coup').toBe(4);
     poser(c, [MAREE]);
     expect(pertesDuCoup(c, 7)).toBe(0);
-    endOfRound(c, deFixe(1), idsDeTest);
+    endOfRound(c, idsDeTest);
     expect(indices(c)).toEqual([8]);
     expect(pertesDuCoup(c, 7)).toBe(4);
   });

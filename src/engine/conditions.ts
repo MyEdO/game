@@ -85,7 +85,7 @@ import { applyActiveEffect } from './effetsActifs';
 import { isFromSpell } from './dispel';
 import { isVehicle } from './coque';
 import { groupMatch } from './groups';
-import { applyOps, resolveWindowDuration } from './ops';
+import { appliquerLesOps, resolveWindowDuration } from './ops';
  // cycle runtime (ops→conditions) : appelés au tick/à la dépense, jamais à l'init du module
 import { cappedHealAmount } from './healing';
  // cycle runtime (healing→conditions) : appelé à la dépense, jamais à l'init
@@ -871,8 +871,8 @@ const fenetreDuRetrait = (c: Combatant, conditionId: string, cat: Catalogue): Re
  * SOURCE UNIQUE, PURE (`now` injecté), lue par le noyau (`depenserLaDetermination`) et par la raison
  * ci-dessous (`fenetreDuRetrait`).
  */
-export function fenetreDetermination(c: Combatant, conditionId: string, now: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Duration | undefined {
-  return resolveWindowDuration(fenetreDuRetrait(c, conditionId, cat), c, now, rng, cat);
+export function fenetreDetermination(c: Combatant, conditionId: string, now: number, cat: Catalogue = catalogueDuProcessus()): Duration | undefined {
+  return resolveWindowDuration(fenetreDuRetrait(c, conditionId, cat), c, now, cat);
 }
 
 /**
@@ -1457,7 +1457,7 @@ export function isActionLocked(c: Combatant, cat: Catalogue): boolean {
  * et les effets échus (`RetraitDEffets`).
  */
 export function endOfRound(
-  c: Combatant, rng: RNG, idNeuf: FabriqueDId, resolveTrapping: TrappingResolver | undefined = undefined,
+  c: Combatant, idNeuf: FabriqueDId, resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(), now?: number,
 ): RetraitDEffets {
   const log: EntreeDuJournal[] = [];
@@ -1485,8 +1485,8 @@ export function endOfRound(
     if (!e.opsPerRound || (e.duration.scale === 'rounds' && e.duration.left <= 0)) continue;
     // L'ancrage du re-jeu est celui MEMORISE sur l'effet a sa pose (`applyOps` l'y stampe) : il se relaie,
     // il ne se reconstruit pas.
-    applyOps(c, e.opsPerRound, {
-      auteurId: null, label: e.label, rng, idNeuf, resolveTrapping, catalogue: cat, now, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup, drDIncantation: e.drDIncantation, critiqueId: e.critiqueId,
+    appliquerLesOps(c, e.opsPerRound, {
+      auteurId: null, label: e.label, idNeuf, resolveTrapping, catalogue: cat, now, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup, drDIncantation: e.drDIncantation, critiqueId: e.critiqueId,
     }).forEach((l) => log.push(l));
   }
   // CRB 037 l.51 ; CRB 038 l.154. Le dernier Round de suffocation se joue avant la fin de l'effet.

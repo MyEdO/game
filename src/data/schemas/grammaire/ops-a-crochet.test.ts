@@ -19,7 +19,7 @@
  * (`dureeDeLaSource`, #6723) dans une source qui la donne.
  */
 import { describe, expect, it } from 'vitest';
-import { executeesDe, flowSchema, passifsDe } from './mecanique';
+import { executeesDe, fenetreDeDeterminationSchema, flowSchema, gameOpSchema, passifsDe } from './mecanique';
 import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
 import { rangee, schema as tablesSchema } from '../defs/tables';
 import { schema as psychologiesSchema } from '../defs/psychology';
@@ -449,5 +449,20 @@ describe('#6723 — ce qu’une op porte a une durée, de l’op ou de sa source
 
   it('une durée de consommable sans aucune composante est refusée', () => {
     expect(fautes(trappingsSchema, potion({ consumable: effet([JOUEE], 'caster'), consumableDuration: {} }))).toEqual([expect.stringContaining('0.consumableDuration')]);
+  });
+});
+
+describe('#7587 — ce qui se joue sans ouvrir de dé à la porte refuse le dé', () => {
+  const DE = { dice: { n: 1, sides: 10 } };
+
+  it('l’op tenue à chaque Round', () => {
+    const chaqueRound = (amount: unknown) => fautes(gameOpSchema, { op: 'perRound', ops: [{ op: 'heal', amount }] });
+    expect(chaqueRound(2)).toEqual([]);
+    expect(chaqueRound(DE)).toEqual(['ops.0 GameOp « perRound » : op « heal » à dé : elle se joue ici sans ouvrir de dé à la porte.']);
+  });
+
+  it.each([['rounds', 'left'], ['clock', 'minutes']])('la durée d’une fenêtre de Détermination (%s)', (scale, champDeDuree) => {
+    expect(parse(fenetreDeDeterminationSchema, { scale, [champDeDuree]: 2 })).toBe(true);
+    expect(parse(fenetreDeDeterminationSchema, { scale, [champDeDuree]: DE })).toBe(false);
   });
 });

@@ -37,7 +37,7 @@ const SOURCE_AU_TOTAL: GameOp[] = [
 const poser = (c: Combatant, ops: GameOp[], label: string) => applyOps(c, ops, ctx({ label, defaultDurationRounds: 1 }));
 
 /** Frontière de Round : les durées tombent (`endOfRound`, retrait par `removeActiveEffects`). */
-const finDeRound = (c: Combatant) => endOfRound(c, desDuTest, idsDeTest, undefined, cat);
+const finDeRound = (c: Combatant) => endOfRound(c, idsDeTest, undefined, cat);
 
 describe('attrMod de Blessures au total — la source déplace les Blessures max d’exactement N', () => {
   it('pose : +4 exactement malgré la Force +10 ; la Force compte ailleurs ; retrait : la valeur d’avant', () => {

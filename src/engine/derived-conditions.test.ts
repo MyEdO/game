@@ -241,7 +241,7 @@ describe('un porteur NON-symptôme porte son État par le même socle (#1599)', 
     const c = porteurMutation();
     syncDerivedConditions(c);
     expect(raisonRefusDetermination(c, 'sonne')).toBeUndefined();
-    expect(fenetreDetermination(c, 'sonne', 10_000, desDuTest)).toEqual({ scale: 'rounds', left: 1 });
+    expect(fenetreDetermination(c, 'sonne', 10_000)).toEqual({ scale: 'rounds', left: 1 });
   });
 
   it('la suspension de la SOURCE lève l’État ; à l’expiration, la cause le repose', () => {

@@ -51,9 +51,9 @@ describe('castPenalty — pénalités/blocages temporisés', () => {
     applyOps(c, [{ op: 'castPenalty', skill: { id: 'langue' }, mod: -10, rounds: 2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Langue maladroite' });
     expect(castingValue(c, incantationArcane(), cat)).toBe(base - 10);
     expect(castPenaltyMod(c, 'priere', undefined, cat)).toBe(0); // ne touche pas la Prière
-    endOfRound(c, makeRNG(1), idsDeTest, undefined, cat);
+    endOfRound(c, idsDeTest, undefined, cat);
     expect(castingValue(c, incantationArcane(), cat)).toBe(base - 10); // round 1 restant
-    const log = endOfRound(c, makeRNG(1), idsDeTest, undefined, cat).journal;
+    const log = endOfRound(c, idsDeTest, undefined, cat).journal;
     expect(castingValue(c, incantationArcane(), cat)).toBe(base); // expiré
     expect(log).toContainEqual(FIN(c, 'Langue maladroite'));
   });
@@ -335,9 +335,9 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
 
   it('au bout des Rounds tirés, l’État part avec son porteur', () => {
     const { c, n } = palier(3);
-    for (let i = 0; i < n - 1; i++) endOfRound(c, makeRNG(7 + i), idsDeTest, undefined, cat);
+    for (let i = 0; i < n - 1; i++) endOfRound(c, idsDeTest, undefined, cat);
     expect(hasCondition(c, 'inconscient', cat), 'l’État tient tant que son porteur dure').toBe(true);
-    endOfRound(c, makeRNG(99), idsDeTest, undefined, cat);
+    endOfRound(c, idsDeTest, undefined, cat);
     expect(hasCondition(c, 'inconscient', cat)).toBe(false);
     expect(c.activeEffects ?? []).toEqual([]);
   });

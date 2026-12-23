@@ -100,7 +100,7 @@ describe('op grantTrait (ops) + expiration de fin de Round', () => {
     });
     expect(hasTrait(c.traits, 'vol')).toBe(true);
     expect(c.traits).toContainEqual({ id: 'vol', value: 35 });
-    endOfRound(c, desDuTest, idsDeTest); // 1 Round écoulé → l'effet expire et retire le trait
+    endOfRound(c, idsDeTest); // 1 Round écoulé → l'effet expire et retire le trait
     expect(hasTrait(c.traits, 'vol')).toBe(false);
     expect(c.activeEffects ?? []).toHaveLength(0);
   });
@@ -132,7 +132,7 @@ describe('op grantTalent — talents temporisés (Flambeau de Vertu / Cœurs ard
     // la teste par un seul Calme Accessible (+20).
     expect(fearSourceFor(c, sourceCombattant(ogre))?.kind).toBe('peur');
     expect(c.talents).toHaveLength(0); // PAS posé dans les talents possédés (fiche intacte)
-    endOfRound(c, desDuTest, idsDeTest);
+    endOfRound(c, idsDeTest);
     expect(sansPeurVs(c, sourceCombattant(ogre))).toBe(false); // dissipé avec l'effet
   });
 

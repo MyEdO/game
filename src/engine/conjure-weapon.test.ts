@@ -78,7 +78,7 @@ describe('grantWeapon — objet temporaire (Arme aethyrique, Dégâts = BFM)', (
     expect(conjuredSet).toBeTruthy(); // SET dédié créé…
     expect(c.activeLoadoutId).toBe(conjuredSet!.id); // …et actif
     expect(c.weapons.some((w) => w.label === 'Arme aethyrique')).toBe(true);
-    endOfRound(c, desDuTest, idsDeTest); // 1 Round → expire
+    endOfRound(c, idsDeTest); // 1 Round → expire
     expect(c.items?.some((it) => it.conjured)).toBeFalsy(); // objet retiré
     expect((c.loadouts ?? []).some((l) => l.id === conjuredSet!.id)).toBe(false); // set retiré
     expect(c.activeLoadoutId).not.toBe(conjuredSet!.id); // set d'origine réactivé
@@ -99,7 +99,7 @@ describe('grantNaturalWeapon — armes naturelles accordées (Dent et griffe)', 
     expect(damageString(claw!.damage)).toBe('+BF+4');
     expect(bite?.qualities.some((q) => q.id === 'magique')).toBe(true);
     expect(c.weapons.some((w) => w.label === 'Mains nues')).toBe(true); // ADDITIONNELLE (mains nues conservées)
-    endOfRound(c, desDuTest, idsDeTest); // 1 Round → expire
+    endOfRound(c, idsDeTest); // 1 Round → expire
     expect(c.weapons.some((w) => w.label === 'Morsure' || w.label === 'Griffe')).toBe(false);
   });
 });

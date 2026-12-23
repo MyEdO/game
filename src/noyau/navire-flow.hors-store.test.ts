@@ -729,6 +729,15 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     expect(inscrits()).toBe(13);
   });
 
+  it('une perte tirée entre deux postes : le dé du nombre, puis celui des postes, l’op suivante après eux (MDG 15 l.202, l.245 ; #7587)', () => {
+    set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 3 }, { roleId: 'navigateur', count: 3 }] } });
+    applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: { times: { of: { dice: { n: 1, sides: 4 } }, factor: -1 } } }, { op: 'equipage', delta: -1 }])]);
+    expect(inscrits()).toBe(6);
+    const faces = [2, 1, 4];
+    expect(draineEtapes(get, 10, () => faces.shift()).map((e) => e.de?.spec)).toEqual([{ n: 1, sides: 4 }, { n: 1, sides: 6 }, { n: 1, sides: 4 }]);
+    expect(get().vessel!.crew).toEqual([{ roleId: 'mousse', count: 2 }, { roleId: 'navigateur', count: 1 }]);
+  });
+
   it('la perte des derniers marins vide les deux registres et annule la solde', () => {
     set({ vessel: { ...get().vessel!,
       crew: [{ roleId: 'timonier', count: 2 }], recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }],

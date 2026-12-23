@@ -758,7 +758,7 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
   const inst = c.conditions.find((x) => x.id === conditionName);
   const src = inst?.derivedFrom?.src;
   const rechute = !src && inst && entreeDe('etats', conditionName, cat)?.revientSiSaCauseTient && raisonVerrouEtat(inst, c, cat);
-  const fenetre = src || rechute ? fenetreDetermination(c, conditionName, now, battleRng(), cat) : undefined;
+  const fenetre = src || rechute ? fenetreDetermination(c, conditionName, now, cat) : undefined;
   const miseDeCote = rechute && fenetre && inst ? { label: 'Détermination (conscience)', bonus: 0, duration: fenetre, effectId: determinationWindowId(conditionName), etatMisDeCote: structuredClone(inst) } : undefined;
   if (miseDeCote) applyActiveEffect(c, miseDeCote, retrait, cat);
   if (src && fenetre) {

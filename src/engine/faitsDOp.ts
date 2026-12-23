@@ -307,7 +307,7 @@ interface ChampsDOp {
   rollThreshold: 'jet';
   intoxicate: 'ivresse';
   reduceDiseaseDays: 'jours';
-  wounds: 'localisation';
+  wounds: 'localisation' | 'jambe';
   removeShipPoste: 'poste';
   disarm: 'main';
   objetPerdu: 'objet';
@@ -318,6 +318,9 @@ interface ChampsDOp {
   deitySkillMod: 'competence';
   jauge: 'jauge';
 }
+
+/** Les jambes entre lesquelles tire une op `wounds` à `apFrom: 'jambe'`. DSLF 030 l.38 */
+export const JAMBES = ['jambeG', 'jambeD'] as const satisfies readonly HitLocation[];
 
 /** Les temps d'une op `delayed`, le délai puis la durée de ce qu'elle pose, chacun en minutes par unité. */
 export const TEMPS_DU_DIFFERE = [
@@ -583,8 +586,9 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const dejaDit = jauge.uneFois && avant.some((v) => v.op === 'jauge' && v.jauge.id === jauge.id && 'facteur' in v && v.facteur?.id === id);
     return dejaDit ? [] : de(deDuFacteur(etatDeLaJauge(target.jauges, jauge), jauge, facteurDeLaJauge(jauge, id)));
   },
-  // LDB 13 l.137-145
-  wounds: (o): DeDeclare<ChampsDOp['wounds']>[] => (o.localisationAuHasard ? [{ champ: 'localisation' as const, spec: { n: 1, sides: 100 }, libelle: t('op.blessures.deLocalisation') }] : []),
+  // LDB 13 l.137-145 ; DSLF 030 l.38
+  wounds: (o): DeDeclare<ChampsDOp['wounds']>[] => (o.localisationAuHasard ? [{ champ: 'localisation' as const, spec: { n: 1, sides: 100 }, libelle: t('op.blessures.deLocalisation') }]
+    : o.apFrom === 'jambe' ? [{ champ: 'jambe' as const, spec: { n: 1, sides: JAMBES.length }, libelle: t('op.blessures.deJambe') }] : []),
   // LDB 09 l.475 ; CRB 028 l.212
   intoxicate: (o, target, ctx, avant): DeDeclare<ChampsDOp['intoxicate']>[] => {
     const cat = catalogueDu(ctx);
@@ -759,7 +763,7 @@ export function demandesDeDes(ops: readonly GameOp[], target: Combatant, ctx: Op
  *  chemin avant d'avoir de quoi l'annoncer. #1508 */
 export function opDemandeUnDe(op: GameOp): boolean {
   switch (op.op) {
-    case 'wounds': return op.localisationAuHasard !== undefined || desDesFormules(op).length > 0;
+    case 'wounds': return op.localisationAuHasard !== undefined || op.apFrom === 'jambe' || desDesFormules(op).length > 0;
     case 'reduceDiseaseDays': return op.dice !== undefined;
     case 'objetPerdu': return op.tirage === 'auHasard';
     case 'deitySkillMod': return op.pick !== 'all';

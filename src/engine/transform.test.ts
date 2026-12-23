@@ -70,7 +70,7 @@ describe('transform / endTransform — Métamorphose Enfant d’Ulric (delta RAW
   it('PERSISTE : la forme ne se dissipe pas seule en fin de Round (durée permanente)', () => {
     const c = human();
     applyOps(c, [{ op: 'transform', tag: TAG, ops: HYBRIDE_ULRIC, creature: { id: 'enfant-d-ulric' } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
-    endOfRound(c, desDuTest, idsDeTest); endOfRound(c, desDuTest, idsDeTest); // deux frontières de Round
+    endOfRound(c, idsDeTest); endOfRound(c, idsDeTest); // deux frontières de Round
     expect(effectiveChar(c, 'force')).toBe(40); // toujours transformé
     expect(liveMorphRef(c)).toBe('enfant-d-ulric');
     expect(hasTraitKey(c.traits, 'peur')).toBe(true);

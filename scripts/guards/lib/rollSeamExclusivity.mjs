@@ -333,8 +333,7 @@ export const recoitLeRngFerme = (node, fermees = new Set()) => node.arguments.so
  * estimation sans dé (`valeurSansTirage`, `formulaExpectation`) ne reçoit aucun RNG et n'appelle pas
  * `resolveFormula` : `spellRangeTiles`, `formeDeLaZdE` restent dehors. Une fonction qui entre
  * atteint une primitive sur au moins un chemin, dont certains ne s'ouvrent que si la donnée porte un
- * `{dice}` que son schéma admet (`resolveWindowDuration`, `endOfRound`) — le statut même de
- * `resolveFormula` et d'`applyOps`.
+ * `{dice}` que son schéma admet — le statut même de `resolveFormula` et d'`applyOps`.
  *
  * L'index est À PLAT (un nom, une déclaration) : un homonyme non tireur d'un tireur y entrerait.
  *

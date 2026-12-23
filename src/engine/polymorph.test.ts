@@ -69,7 +69,7 @@ describe('polymorphOps — Forme bestiale', () => {
   it('reprend sa vraie forme à l’expiration (Caractéristiques restaurées, Traits retirés)', () => {
     const c = dummy({});
     applyOps(c, polymorphOps(c, 'bete-grande', cat), ctx('Forme bestiale', 1));
-    endOfRound(c, desDuTest, idsDeTest, undefined, cat);
+    endOfRound(c, idsDeTest, undefined, cat);
     expect(effectiveChar(c, 'force', cat)).toBe(30);
     expect(effectiveChar(c, 'agilite', cat)).toBe(40);
     expect(hasTraitKey(c.traits, 'morsure')).toBe(false);
@@ -102,7 +102,7 @@ describe('polymorphOps — Blessures recalculées sur le profil ET la Taille de 
     c.wounds = { ...c.wounds, current: 10 };
     applyOps(c, polymorphOps(c, ref, cat), ctx('Forme bestiale', 1));
     expect(c.wounds).toEqual({ current: max - 4, max, ecart: 1 });
-    endOfRound(c, desDuTest, idsDeTest, undefined, cat);
+    endOfRound(c, idsDeTest, undefined, cat);
     expect(c.wounds).toEqual({ current: 10, max: 14, ecart: 1 });
   });
 
@@ -110,7 +110,7 @@ describe('polymorphOps — Blessures recalculées sur le profil ET la Taille de 
     const c = dummy();
     applyOps(c, [{ op: 'grantTrait', trait: { id: 'nuee' } }], ctx('Nuée', 1));
     expect(c.wounds).toEqual({ current: (13 + 1) * 5, max: (13 + 1) * 5, ecart: 1 });
-    endOfRound(c, desDuTest, idsDeTest, undefined, cat);
+    endOfRound(c, idsDeTest, undefined, cat);
     expect(c.wounds).toEqual({ current: 14, max: 14, ecart: 1 });
   });
 });

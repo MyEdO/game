@@ -148,7 +148,7 @@ describe('Baume pour un esprit blessé — « Tous les Traits Psychologiques son
     const c = mk({ psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('skaven') }] });
     applyOps(c, [{ op: 'suppressPsych' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Baume', defaultDurationRounds: 1 });
     expect(c.psychTraits).toEqual([]);
-    endOfRound(c, desDuTest, idsDeTest); // l'effet expire (1 round) → restitution
+    endOfRound(c, idsDeTest); // l'effet expire (1 round) → restitution
     expect(c.psychTraits).toEqual([{ type: 'haine', cible: ciblePsy.groupe('skaven') }]);
     expect(c.activeEffects?.some((e) => e.suppressedPsych)).toBe(false);
   });
