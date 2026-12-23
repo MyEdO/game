@@ -13,7 +13,7 @@ import { etapeCourante } from './cargaison.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { poserLeTestDeMain, startDisengage } from './combatFlow';
+import { openAttackCascade, startDisengage } from './combatFlow';
 import { fleeTouche } from './pendings';
 import { passeDeLOperation } from './acteDeSoin';
 import { evaluerLObjet } from './merchantFlow';
@@ -161,14 +161,14 @@ describe('flux figés : la ligne posée à l’ouverture est celle que le résol
     const banc = ouvrirLeBanc();
     const h = heros('h', { handGates: ['main'] } as Partial<Combatant>);
     enCombat(banc, h);
-    poserLeTestDeMain(banc.setState, acteur(banc.getState(), 'h'), 'main', { attackerId: 'h', targetId: 'h', location: null, result: null } as never, 'Attaque', 'action/attaquer', banc.getState().catalogue);
-    const ligne = banc.getState().pendingHandGate!.ligne;
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'h', location: null, result: null } as never, 'Attaque', 'action/attaquer');
+    const ligne = structuredClone(etapeCourante(banc.getState));
     expect(ligne.difficulty).toBe('accessible');
     exterue(banc, 'h');
-    banc.getState().jetLancer('mainEnsanglantee');
-    const pg = banc.getState().pendingHandGate!;
-    expect(pg.ligne).toEqual(ligne);
-    expect(cibleMesuree(pg)).toEqual(cibleMesuree(ligne));
+    banc.getState().jetLancer('cascade', ligne.id);
+    const jetee = etapeCourante(banc.getState);
+    expect(jetee.result?.target).toBe(ligne.target);
+    expect([jetee.base, jetee.mods, jetee.target]).toEqual([ligne.base, ligne.mods, ligne.target]);
   });
 
   it('Chute : Exténué après la naissance de la bande, la rangée annonce et jette la ligne posée à sa naissance', () => {

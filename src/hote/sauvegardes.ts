@@ -143,6 +143,10 @@ export interface ZonesDesSauvegardes {
 /** Le bouton `id` de libellé `libelle`, qui joue `jeu`. */
 const bouton = (id: string, libelle: string, jeu: Bouton['jeu'], refus: string | null = null): Bouton => ({ type: 'bouton', id, libelle, jeu, presse: false, focus: false, detail: null, touche: null, refus });
 
+/** L'hôte peut-il écrire la partie `etat` maintenant ? Sa sauvegarde automatique se tait tant que le noyau refuse
+ *  (`refusDeSauvegarde`) et reprend au geste suivant. */
+export const sauvegardable = (etat: Partie): boolean => refusDeSauvegarde(etat, etat.net.mySeat) === null;
+
 /** Une ligne d'alerte par sauvegarde du jeu `jeu` retirée de `stockage` depuis la dernière prise. */
 export const avisDesRetraits = (stockage: Stockage | null, jeu: JeuQuiSauvegarde): Ligne[] =>
   prendreLesRetraitsDeSauvegardes(stockage, jeu).map((r) => ligne(`retrait/${r.slot}`, t(MESSAGE_DU_RETRAIT[r.cause], { emplacement: nomDEmplacement(r.slot) }), 'alerte'));

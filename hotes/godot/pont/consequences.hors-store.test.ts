@@ -19,7 +19,7 @@ import { lancerLeScenario } from '../../../src/noyau/lancementDeScenario';
 import { lancementDuScenario } from '../../../src/scenes/test-scenarios/_shared';
 import { testScenarios } from '../../../src/scenes/test-scenarios';
 import { seedBattleRng } from '../../../src/noyau/battleRng';
-import { cascadeDeTest } from '../../../src/noyau/cascade.testkit';
+import { cascadeDeTest, tirerLesLocalisations } from '../../../src/noyau/cascade.testkit';
 import type { Weapon } from '../../../src/engine/types';
 import { applyEffects } from '../../../src/noyau/combatEffects';
 import { emptyScene } from '../../../src/noyau/monde/scene';
@@ -98,6 +98,7 @@ describe('projection.fenetre.etape.consequences', () => {
       cible.armour = { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 };
       seedBattleRng(7);
       applyCoupCritiqueSec(g, banc.setState, cible, 11, 'double', {}, [], undefined, instantaneAvantLeCoup(cible));
+      tirerLesLocalisations(g);
       const etape = g().pendingCascade!.participants[g().pendingCascade!.cursor];
       expect(etape.deviation?.mode, 'la fenêtre du Critique pré-tiré, sans table').toBe('self');
       return { sauvegarde: snapshotSave(g(), '2026-11-23T10:00:00Z'), heros: cible.id, lieu: etape.deviation!.mode === 'self' ? etape.deviation!.location : null };

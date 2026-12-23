@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "wagonnet-de-mine"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "charbon",
+      "palette": "corps",
+      "matiere": "prop--ombre"
+    }
+  ],
+  "glb": {
+    "sha256": "0dc54c0db451231796d1fbebec0b517ee48ae2df4312ad467bbd0056e9520052",
+    "octets": 131092
+  }
+}

@@ -112,7 +112,7 @@ export const refusDOuvrirLaCreation = (s: Pick<Jeu, 'creation'> & Parameters<typ
     : refusDeLEntreeDeLEngagement(s, entree) ?? (depart ? refusDeLEdition(depart.procedure, catalogueDu(s)) ?? refusDesJets(depart, catalogueDu(s)) : null));
 
 /** La création en cours que tient le siège qui décide (`decidingSeat`) ; `null` sans création, ou celle d'un autre siège. */
-export const creationDuSiege = (s: Pick<Jeu, 'creation' | 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): CreationEnCours | null =>
+export const creationDuSiege = (s: Pick<Jeu, 'creation' | 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>): CreationEnCours | null =>
   (s.creation && siegeDe(s, s.creation.porteur) === decidingSeat(s) ? s.creation : null);
 
 /** L'écrivain unique de la suite des brouillons (`suiteDesBrouillons`, clé réservée) : le brouillon de son rang et son

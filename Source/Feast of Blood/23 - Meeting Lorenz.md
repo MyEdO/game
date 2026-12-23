@@ -1,0 +1,17 @@
+*Pages PDF 13-14*
+
+### <span id="page-12-0" data-folio="13"></span>**Meeting Lorenz**
+
+Their Scarecrow escort leads the Characters with their spider through the garden towards the tower. Before they reach it, double doors fly open in the attached hall and a tall figure in flowing dark-green robes emerges and heads quickly towards them, arms raised wide in friendly greeting. As he nears them, anyone with Magical Sense can, if they ask, make an **Average (+20) Intuition** Test. Success shows him to be a powerful wizard. An Astounding success (+6) reveals his Channelling Specialisation is both *Dhar* and *Ghyran*. If anyone asks to use their Second Sight while looking at him, allow a **Difficult (–10) Perception** Test. Success reveals a breeze of *Ghyran* swirling around him (they are seeing the magic of the perfumes (mainly a classic rose scent, in case you are wondering) he uses to disguise his true Necarch features. Something else they might notice (**Challenging (+0) Perception** Test) is that Lorenz's sleeves only come down to his elbows and there is soil on his forearms and dirt under his nails: this man is an avid gardener. *'Welcome to my home and garden! You've been successful, I see! Wonderful! You'll be wanting to see Esther, of course. Here, let my servants take the spider and I'll take you up to her.'* At this point Lorenz claps his hands and three people and a couple of Scarecrows come from the hall and relieve the Characters of the spider, taking it to the hall. The people smile and acknowledge the Characters in a normal, friendly way, but say nothing beyond a quick *'hello'* or *'she's a beauty!' 'Don't worry, they'll keep it safe. Incredible beastie! You'll have to tell me how you caught it.'*
+
+Lorenz chats on and on as he leads them to the tower doorway. *'Do avoid touching the moss. It has a habit of eating people.'*
+
+#### <span id="page-13-0" data-folio="14"></span>**LORENZ — NECRARCH VAMPIRE**
+
+| M | WS | BS | S | T | I | Agi | Dex | Int | WP | Fel | W |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 4 | 60 | 43 | 46 | 40 | 66 | 64 | 40 | 73 | 62 | 40 | 23 |
+
+**Traits:** Dark Vision, Distracting (when not using Potion of Beauty), Fear (when not using Potion of Beauty), Painless, Regeneration
+
+**Skills:** Animal Care 70, Channelling (Ghyran, Dhar) 72, Charm 55, Cool 67, Dodge 68, Evaluate 74, Gossip 45, Heal 74, Intimidate 50, Intuition 68, Language (Battle) 77, Language (Bretonnian) 75, Language (Magick) 82, Language (Wastelander) 74, Leadership 50, Lore (Herbs) 80, Lore (Magic) 80, Lore (Plants) 80, Lore (Reikland) 75, Lore (Warfare) 75, Melee (Basic) 63, Melee (Polearm) 61, Perception 70, Ride (Horse) 65, Trade (Herbalist) 49, Trade (Poisons) 41 **Talents:** Aethyric Attunement 4, Arcane Magic (Dark, Life), Concoct 5, Craftsman (Herbalist) 3, Detect Artefact, Dual Wielder 3, Fast Hands 3, Flee! 5, Hardy 2, Instinctive Diction, Magical Sense 5, Master Tradesman (Herbalist) 3, Menacing 2, Petty Magic, Read/Write, Savant (Plants) 6, Second Sight 4, Sixth Sense 4 **Spells:** Petty: Bearings, Careful Step, Drain, Gust, Light, Open Lock, Purify Water, Rot, Sleep, Spring **Arcane:** Aethyric Armour, Breath, Bridge, Distracting, Drop, Entangle, Ward **Life:** Barkskin, Earthblood, Earthpool, Fat of the Land, Forest of Thorns, Lie of the Land, Lifebloom, Regenerate **Necromancy:** Raise Dead, Reanimate, Vanhell's Call **Trappings:** Bag of Seeds, Potion of Beauty, Potion of Reality, Weapons (Gardening Fork) +6, (Trowel) +6

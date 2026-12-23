@@ -356,7 +356,7 @@ describe('garde-fou « seam de jet » — exclusivité de rollTest/d100/TestOutc
     // au périmètre le plus récent, pas à l'ancien.
     const PLAIDE = /d[eé]s? de MONDE|aucun acteur/i;
     const orphelines = [...PENDING_JET_FABRICATION_STOCK, ...ENGINE_DELEGATED_ROLL_STOCK]
-      .filter(([, e]) => PLAIDE.test(e.why ?? '') && !/#(1426|1508)/.test(e.why ?? ''))
+      .filter(([, e]) => 'why' in e && PLAIDE.test(e.why) && !/#(1426|1508)/.test(e.why))
       .map(([rel]) => rel);
     expect(
       orphelines,
@@ -526,10 +526,11 @@ const delegues = detenteur(() => tableDesExports(prodFiles('src/engine'), roller
 /** Table d'une fixture de (D) : le module de `resolveClash`. */
 const MASS_BATTLE = { 'src/engine/massBattle.ts': ['resolveClash'] };
 
-type Stock = Map<string, { n: number; kind: string; why: string }>;
+type Stock = Map<string, { n: number; kind: string; why?: string; porteurs?: Record<string, string[]> }>;
 
 /** Écarts « compte mesuré vs compte déclaré » d'un stock, plus les fichiers hors stock. */
-function stockDiff(stock: Stock, mesure: Map<string, number>) {
+function stockDiff(stock: Stock, noms: Map<string, string[]>) {
+  const mesure = new Map([...noms].map(([rel, l]) => [rel, l.length]));
   const ecarts: string[] = [];
   for (const [rel, { n }] of stock) {
     const vu = mesure.get(rel) ?? 0;
@@ -540,24 +541,30 @@ function stockDiff(stock: Stock, mesure: Map<string, number>) {
 }
 
 /**
- * Le `kind` porte l'INVARIANT de l'entrée, et chaque état a une CHARGE DE PREUVE dans le `why` :
- * une entrée `dette` sans ticket qui l'emporte est une dette orpheline — un « -> #ticket » recopié
- * sans y penser. Une entrée `canonique` qui n'annonce pas sa nature en tête se relit comme de la
- * dette au premier balayage. Le vocabulaire accepté est de TROIS valeurs (#1070) : chaque entrée est
- * qualifiée site par site, une entrée qui se déclare « à trier » est rouge (cf. le test dédié).
+ * Le `kind` porte l'INVARIANT de l'entrée, et chaque état a sa CHARGE DE PREUVE : la dette rattache
+ * chaque nom MESURÉ à UN ticket (`porteurs`), le canonique dit sa raison (`why`), le mixte porte les deux
+ * et ses `porteurs` ne couvrent que la part en dette. `noms` : les noms mesurés par fichier ; absent pour
+ * (F), dont les sites sont des littéraux sans nom. Un `kind` hors des trois valeurs est rouge (#1070, #7098).
  */
 const KINDS_ADMIS = ['dette', 'canonique', 'mixte'] as const;
 
-function kindDiff(stock: Stock, label: string) {
+function kindDiff(stock: Stock, label: string, noms?: Map<string, string[]>) {
   const KINDS = new Set<string>(KINDS_ADMIS);
   const ecarts: string[] = [];
   for (const [rel, e] of stock) {
     if (!KINDS.has(e.kind)) { ecarts.push(`${label} ${rel} : kind « ${e.kind} » inconnu (${KINDS_ADMIS.join('|')})`); continue; }
-    const citeTicket = /#\d+/.test(e.why);
-    const ditCanonique = /canonique/i.test(e.why);
-    if (e.kind === 'dette' && !citeTicket) ecarts.push(`${label} ${rel} : kind=dette sans ticket cité — une population qui doit tomber à zéro nomme le lot qui l'emporte`);
-    if (e.kind === 'canonique' && !/^canonique/i.test(e.why.trim())) ecarts.push(`${label} ${rel} : kind=canonique dont la justification n'annonce pas sa nature en tête`);
-    if (e.kind === 'mixte' && !(citeTicket && ditCanonique)) ecarts.push(`${label} ${rel} : kind=mixte doit citer un ticket ET dire la part canonique`);
+    if (e.kind !== 'dette' && !/^canonique/i.test(e.why?.trim() ?? '')) ecarts.push(`${label} ${rel} : kind=${e.kind} dont la justification n'annonce pas sa part canonique en tête`);
+    if (e.kind === 'canonique') continue;
+    const portes = Object.values(e.porteurs ?? {}).flat();
+    if (!portes.length || Object.keys(e.porteurs ?? {}).some((t) => !/^#\d+$/.test(t))) ecarts.push(`${label} ${rel} : kind=${e.kind} sans ticket porteur \`#N\``);
+    const doubles = portes.filter((n, i) => portes.indexOf(n) !== i);
+    if (doubles.length) ecarts.push(`${label} ${rel} : ${doubles.join(', ')} rattaché(s) à deux tickets`);
+    if (!noms) continue;
+    const mesures = new Set(noms.get(rel));
+    const absents = portes.filter((n) => !mesures.has(n));
+    if (absents.length) ecarts.push(`${label} ${rel} : ${absents.join(', ')} rattaché(s) à un ticket sans être mesuré(s)`);
+    const orphelins = e.kind === 'dette' ? [...mesures].filter((n) => !portes.includes(n)) : [];
+    if (orphelins.length) ecarts.push(`${label} ${rel} : ${orphelins.join(', ')} sans ticket porteur`);
   }
   return ecarts;
 }
@@ -576,6 +583,16 @@ describe('REGISTRE des chemins de jet (#1070) — le tri de population est SOLD�
   it('fail-closed : une entrée « à trier » réintroduite est REFUSÉE par kindDiff', () => {
     const stock: Stock = new Map([['src/state/x.ts', { n: 1, kind: 'tri', why: 'population non qualifiée -> #1070.' }]]);
     expect(kindDiff(stock, '(X)')).toEqual(['(X) src/state/x.ts : kind « tri » inconnu (dette|canonique|mixte)']);
+  });
+
+  it('fail-closed : un nom mesuré sans ticket, un nom rattaché non mesuré et un double rattachement sont REFUSÉS', () => {
+    const noms = new Map([['src/state/x.ts', ['applyOps', 'applyOps', 'rollTest']]]);
+    const dette = (porteurs: Record<string, string[]>): Stock => new Map([['src/state/x.ts', { n: 3, kind: 'dette', porteurs }]]);
+    expect(kindDiff(dette({ '#7': ['applyOps', 'rollTest'] }), '(X)', noms)).toEqual([]);
+    expect(kindDiff(dette({ '#7': ['applyOps'] }), '(X)', noms)).toEqual(['(X) src/state/x.ts : rollTest sans ticket porteur']);
+    expect(kindDiff(dette({ '#7': ['applyOps', 'rollTest', 'd100'] }), '(X)', noms)).toEqual(['(X) src/state/x.ts : d100 rattaché(s) à un ticket sans être mesuré(s)']);
+    expect(kindDiff(dette({ '#7': ['applyOps', 'rollTest'], '#8': ['applyOps'] }), '(X)', noms)).toEqual(['(X) src/state/x.ts : applyOps rattaché(s) à deux tickets']);
+    expect(kindDiff(dette({}), '(X)', noms)).toEqual(['(X) src/state/x.ts : kind=dette sans ticket porteur `#N`', '(X) src/state/x.ts : applyOps, rollTest sans ticket porteur']);
   });
 });
 
@@ -611,10 +628,10 @@ describe('REGISTRE des chemins de jet (#1657) — la section « NON routés » s
 
 describe('REGISTRE des chemins de jet (#1066) — (F) fabrication d’un pending de jet', () => {
   const mesure = () => {
-    const m = new Map<string, number>();
+    const m = new Map<string, string[]>();
     for (const { fichier: { rel, text }, sourceFile } of analyserCorpus(prodFiles('src').filter(({ rel }) => !SEAM_CORE.has(rel)))) {
-      const n = scanPendingJetFabrication(rel, text, sourceFile!).length;
-      if (n > 0) m.set(rel, n);
+      const sites = scanPendingJetFabrication(rel, text, sourceFile!);
+      if (sites.length) m.set(rel, sites.map(({ line }) => `l.${line}`));
     }
     return m;
   };
@@ -625,11 +642,6 @@ describe('REGISTRE des chemins de jet (#1066) — (F) fabrication d’un pending
       ecarts,
       `Population (F) désynchronisée — un pending de jet fabriqué à la main entre au registre AVEC sa justification (PENDING_JET_FABRICATION_STOCK, scripts/guards/lib/rollSeamWhitelist.mjs) :\n${ecarts.join('\n')}`,
     ).toEqual([]);
-  });
-
-  it('chaque entrée du registre porte une justification ÉCRITE', () => {
-    const nues = [...PENDING_JET_FABRICATION_STOCK].filter(([, v]) => !v.why?.trim()).map(([rel]) => rel);
-    expect(nues, `Entrée de registre sans justification (dette -> #ticket, ou « canonique : <raison mesurée> ») :\n${nues.join('\n')}`).toEqual([]);
   });
 
   it('chaque entrée porte un `kind` VALIDE dont la charge de preuve est tenue', () => {
@@ -665,10 +677,10 @@ describe('REGISTRE des chemins de jet (#1066) — (F) fabrication d’un pending
 describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un export de src/engine', () => {
 
   const mesure = (table: Readonly<Record<string, readonly string[]>>) => {
-    const m = new Map<string, number>();
+    const m = new Map<string, string[]>();
     for (const { fichier: { rel, text }, sourceFile, checker } of analyserCorpus(prodFiles('src/state', 'src/noyau', 'src/ui').filter(({ rel }) => !SEAM_CORE.has(rel)))) {
-      const n = scanEngineDelegatedRoll(rel, text, table, sourceFile!, checker).length;
-      if (n > 0) m.set(rel, n);
+      const noms = scanEngineDelegatedRoll(rel, text, table, sourceFile!, checker).map(({ name }) => name);
+      if (noms.length) m.set(rel, noms);
     }
     return m;
   };
@@ -703,13 +715,8 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
     ).toEqual([]);
   });
 
-  it('chaque entrée du registre porte une justification ÉCRITE', () => {
-    const nues = [...ENGINE_DELEGATED_ROLL_STOCK].filter(([, v]) => !v.why?.trim()).map(([rel]) => rel);
-    expect(nues, `Entrée de registre sans justification :\n${nues.join('\n')}`).toEqual([]);
-  });
-
   it('chaque entrée porte un `kind` VALIDE dont la charge de preuve est tenue', () => {
-    const ecarts = kindDiff(ENGINE_DELEGATED_ROLL_STOCK, '(D)');
+    const ecarts = kindDiff(ENGINE_DELEGATED_ROLL_STOCK, '(D)', mesure(delegues()));
     expect(ecarts, `Invariant de stock non tenu — « cette liste décroît » ne vaut que pour la dette :\n${ecarts.join('\n')}`).toEqual([]);
   });
 
@@ -1109,14 +1116,14 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
   const desRollers = detenteur(() => engineDiceRollers(prodFiles('src/engine')));
 
   /** Mesure du corpus de PRODUCTION hors moteur et hors noyau du seam. */
-  function mesureDesHorsPorte(): Map<string, number> {
-    const m = new Map<string, number>();
+  const mesureDesHorsPorte = detenteur((): Map<string, string[]> => {
+    const m = new Map<string, string[]>();
     for (const { fichier: { rel, text }, sourceFile, checker } of analyserCorpus(prodFiles('src').filter(({ rel }) => !rel.startsWith('src/engine/') && !SEAM_CORE.has(rel)))) {
-      const n = scanDesHorsPorte(rel, text, desRollers(), sourceFile!, checker).length;
-      if (n > 0) m.set(rel, n);
+      const noms = scanDesHorsPorte(rel, text, desRollers(), sourceFile!, checker).map(({ name }) => name);
+      if (noms.length) m.set(rel, noms);
     }
     return m;
-  }
+  });
 
   // #1508
   it('MORSURE : les cinq primitives de dé sont vues par la sœur, là où l’exclusivité n’en voit qu’une', () => {
@@ -1239,23 +1246,15 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
   });
 
   it('le stock « dés hors porte » déclare le compte MESURÉ, à l’unité, dans les DEUX sens', { timeout: 60_000 }, () => {
-    const mesure = mesureDesHorsPorte();
-    const ecarts: string[] = [];
-    for (const [rel, { n }] of DES_HORS_PORTE_STOCK) {
-      const vu = mesure.get(rel) ?? 0;
-      if (vu !== n) ecarts.push(`${rel} : ${vu} site(s) mesuré(s), ${n} déclaré(s)${vu === 0 ? ' — entrée PÉRIMÉE, à retirer' : ''}`);
-    }
-    for (const [rel, n] of mesure) {
-      if (!DES_HORS_PORTE_STOCK.has(rel)) ecarts.push(`${rel} : ${n} dé(s) HORS compteur — router par la porte (rollSeam : dieStep / tableStep / worldStep / openRoll), ou entrer ICI avec sa famille et son train`);
-    }
+    const ecarts = stockDiff(DES_HORS_PORTE_STOCK, mesureDesHorsPorte());
     expect(
       ecarts,
       `Les dés tirés hors porte ont bougé — dette à cible zéro (#1508), jamais un registre d'équilibre (DES_HORS_PORTE_STOCK, scripts/guards/lib/rollSeamWhitelist.mjs) :\n${ecarts.join('\n')}`,
     ).toEqual([]);
   });
 
-  it('chaque entrée du stock est QUALIFIÉE et cite son lot (aucune ne justifie une règle)', () => {
-    expect(kindDiff(DES_HORS_PORTE_STOCK as Stock, '(dés hors porte)')).toEqual([]);
+  it('chaque dé du stock est rattaché à UN ticket porteur', { timeout: 60_000 }, () => {
+    expect(kindDiff(DES_HORS_PORTE_STOCK, '(dés hors porte)', mesureDesHorsPorte())).toEqual([]);
   });
 });
 
@@ -1605,6 +1604,7 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
       'src/noyau/combatFlow.ts jouerLApresCoup',
       'src/noyau/combatFlow.ts jouerLaFrappePassive',
       'src/noyau/combatFlow.ts jouerLaSuiteDuCoup',
+      'src/noyau/combatFlow.ts jouerLeTirRapide',
       'src/noyau/combatFlow.ts jouerLesTirsDeBordee',
       'src/noyau/combatFlow.ts ouvrirLaSerieSubie',
       'src/noyau/combatFlow.ts poursuivreLaSerie',

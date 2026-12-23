@@ -9,6 +9,7 @@
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import type { RectDeCases } from '../../../data/schemas/grammaire/valeurs';
+import { empreinteDuProp } from '../../../data/schemas/props.types';
 import { heightAt, porteNonSecrete, wallEnds, type SceneDesToits, type SceneDuBati, type WallSeg } from '../scene';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { buildingFeatures, massFootBBox, massFootprintCells } from '../buildings';
@@ -101,6 +102,8 @@ interface PoseDOrnement {
   sureleveM: number;
   /** son cap ; absent quand il ne sait pas s'orienter (arête diagonale ou intérieure, `outwardSide`). */
   cap?: Dir8;
+  /** les degrés horaires dont il tourne au-delà de `cap` : le biais du foyer d'une souche, absent d'un ornement droit. */
+  biaisDeg?: number;
   /**
    * la nappe de toit qui le porte (`nappeKey`) : celle de son faîte, ou celle dont la couverture l'assied
    * (`hauteurDeCouverture`) ; absente pour un ornement posé au sol.
@@ -286,7 +289,8 @@ function ornementsDIdentite(scene: SceneDesToits, nappes: ReturnType<typeof reso
 export const SOUCHE = { prop: 'cheminee', liftM: -0.3 } as const;
 
 /** Les souches de `scene` : une par entité `prop` dont le décor a un conduit (`PropData.conduit`), à l'aplomb du mur
- *  auquel il s'adosse, l'arête au dos de son empreinte (`propFootTiles`) selon son cap (`decorEnVolume`), en son milieu.
+ *  auquel il s'adosse : du centre de son empreinte (`propFootTiles`), la demi-profondeur qu'il occupe à son cap sans
+ *  biais (`decorEnVolume`), vers son dos tourné de son biais.
  *  Elle s'assied sur la plus haute nappe qui couvre une case de l'empreinte, à l'aplomb de son ancre
  *  (`hauteurDeCouverture`), tournée vers le dos du foyer ; un foyer qu'aucune nappe ne couvre n'en pose pas. */
 function souchesDesFoyers(scene: SceneDuBati, nappes: ReturnType<typeof resolveNappes>, cat: Catalogue): OrnementDuBati[] {
@@ -294,14 +298,17 @@ function souchesDesFoyers(scene: SceneDuBati, nappes: ReturnType<typeof resolveN
   return scene.entities.flatMap((ent): OrnementDuBati[] => {
     const resolu = ent.kind === 'prop' ? decorEnVolume(ent.decor?.id, ent.facing, cat) : null;
     if (!resolu?.prop.conduit) return [];
-    const empreinte = propFootTiles(resolu.prop.id, ent.pos, resolu.cap, mpt, cat);
+    const empreinte = propFootTiles(resolu.prop.id, ent.pos, ent, mpt, cat);
     const xs = empreinte.map((c) => c.x), ys = empreinte.map((c) => c.y);
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
     const dos = rotateDir8(resolu.cap, 4) as Dir4;
     const { gx, gy } = DIR8_DELTA[dos];
+    const droit = empreinteDuProp(resolu.prop, { facing: resolu.cap }, mpt);
+    const demiProfondeur = (gx === 0 ? droit.h : droit.w) / 2;
+    const biais = (ent.biaisDeg ?? 0) * Math.PI / 180;
     const ancre = {
-      x: gx === 0 ? (x0 + x1) / 2 : gx > 0 ? x1 + 0.5 : x0 - 0.5,
-      y: gy === 0 ? (y0 + y1) / 2 : gy > 0 ? y1 + 0.5 : y0 - 0.5,
+      x: (x0 + x1) / 2 + (gx * Math.cos(biais) - gy * Math.sin(biais)) * demiProfondeur,
+      y: (y0 + y1) / 2 + (gx * Math.sin(biais) + gy * Math.cos(biais)) * demiProfondeur,
     };
     const couverture = hauteurDeCouverture(nappes, empreinte, ancre);
     if (!couverture) return [];
@@ -316,6 +323,7 @@ function souchesDesFoyers(scene: SceneDuBati, nappes: ReturnType<typeof resolveN
       solM,
       sureleveM: couverture.hauteurM - solM + SOUCHE.liftM,
       cap: dos,
+      ...(ent.biaisDeg ? { biaisDeg: ent.biaisDeg } : {}),
       nappe: couverture.nappe,
     }];
   });

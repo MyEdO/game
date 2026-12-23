@@ -156,10 +156,10 @@ import {
   type SeaHazardDef,
 } from '../engine/seaPerils';
 import {
-  evenementsDeBord, deDesEvenementsDeBord, rollPortEvent, rollDaysToNextEvent, manannBase, seaBoardEventById,
+  evenementsDeBord, deDesEvenementsDeBord, rollPortEvent, rollDaysToNextEvent, scoreDHumeur, seaBoardEventById,
   cargoOverload, resolveFastVoyage,
   meteosActives, modificateursAuCarenage, modificateursApresUnEvenement, evitementDuPeril, sommeDesModificateurs,
-  type SeaEventDef, type ManannMood, type PortProfile,
+  type SeaEventDef, type PortProfile,
 } from '../engine/seaVoyage';
 import {
   navalMoveMod,
@@ -192,22 +192,16 @@ import { mangerLaCale, noterLeRepas } from '../engine/provisions';
 import { toMoney, toBrass } from '../engine/money';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
 import {
-  appliquerCritiqueDeNavire,
   avarieDeVoile,
   drDuCritiqueDeNavire,
   opsDuCritiqueDeNavire,
   propulsionAvarieeDuNavire,
   reparationDeVoile,
-  rollShipCritical,
   voileImproviseeDuNavire,
-  type ShipCriticalResolved,
 } from '../engine/shipCritical';
-import { bandeTriggeredTest } from './combat/triggeredTest';
 import {
-  drainPendingLog,
   jouerFlowEntier,
   nePeutPasDifferer,
-  revealPurpose,
   runFlow,
   indiceDeMembreDuBord,
   comptePorteursDeSuite, MAIN_RENDUE,
@@ -260,7 +254,8 @@ import { designeGaranti } from './ligneDeJet';
 import { progresDeLEtape } from './progresEtendu';
 import { ligneDeContraction } from './contraction';
 import { type BuiltCascadeStep } from './stepBrand';
-import { startCascade, jouerLaJournee, pushStep, runCascadeImmediate, type CascadeApplier, type TableStepDef } from './cascade';
+import { ouvrirLesCritiques } from './critiqueDeNavire';
+import { accueilDuMonde, startCascade, jouerLaJournee, pushStep, runCascadeImmediate, type CascadeApplier, type TableStepDef } from './cascade';
 import { checkPartyWiped } from './partyWipe';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { exposureWaveBand } from './nightBands';
@@ -405,7 +400,8 @@ export interface SeaRecapChrome {
    *  gelé sous le libellé « Coque » divergerait de la jauge vive dès la première réparation. */
   hullDelta: number;
   morale: number;
-  manann: number;
+  /** L'Humeur de Manann du navire. MDG 15 l.85 */
+  humeur: number;
   waterLitres?: number;
   daysLeft: number;
   /** Absente : le jour s'est clos avant sa Progression (péril d'auteur, scène ou combat qui le tronque). */
@@ -459,11 +455,6 @@ export function patchSea(get: Get, set: Set, patch: Partial<SeaVoyageState>): vo
  *  lieu d'un `set({ party: [...get().party] })` littéral dupliqué à chaque applier). */
 export function touchParty(get: Get, set: Set): void {
   set({ party: [...get().party] });
-}
-
-/** Humeur de Manann du navire de campagne (défaut : registre neuf). */
-export function vesselManann(vessel: CampaignVessel | null, cat: Catalogue): ManannMood {
-  return vessel?.manann ?? manannBase(cat);
 }
 
 /** Facteur de Moral de disette. MDG 14 l.171 */
@@ -1490,8 +1481,8 @@ function computeFastPalier(get: Get, set: Set, crewDR: number): void {
   const fast = get().travelPlan?.sea?.fast;
   if (!fast) return;
   const { vessel, catalogue } = get();
-  const mood = vesselManann(vessel, catalogue);
-  const { roll, manannTens, result, palier } = resolveFastVoyage(crewDR, mood.score, fast.weeks, battleRng(), catalogue);
+  const humeur = scoreDHumeur(vessel?.jauges, catalogue);
+  const { roll, manannTens, result, palier } = resolveFastVoyage(crewDR, humeur, fast.weeks, battleRng(), catalogue);
   patchSea(get, set, { fast: { ...fast, palierId: palier.id, roll, result, crewDR, manannTens, pendingFinalize: true } });
 }
 
@@ -1512,13 +1503,16 @@ function finalizeFastVoyage(get: Get, set: Set): void {
     openAuthoredSeaAmbush(get, set, route, false); // reprise post-combat → ce finalize s'exécute à nouveau (ambushFired le saute)
     return;
   }
-  const { catalogue } = get();
-  const palier = entreeDe('seaFastVoyage', fast.palierId, catalogue);
-  if (palier) {
-    tell(get, set, [entreeDeDonnee({ category: 'seaFastVoyage', id: palier.id }, { nature: 'prose' })]);
-    if (palier.consequence) jouerFlowEntier(runFlow(get, set, palier.consequence, palier.label));
-  }
   patchSea(get, set, { fast: { ...fast, pendingFinalize: false } });
+  const palier = entreeDe('seaFastVoyage', fast.palierId, get().catalogue);
+  if (palier) tell(get, set, [entreeDeDonnee({ category: 'seaFastVoyage', id: palier.id }, { nature: 'prose' })]);
+  cloturer(get, set, palier?.consequence ? runFlow(get, set, palier.consequence, palier.label) : undefined, [{ verbe: 'acheverLeVoyageRapide' }]);
+}
+
+/** Le palier de la traversée rapide appliqué : l'eau des tonneaux, puis le temps de mer jusqu'à l'accostage. MDG 15 l.21-37 */
+function acheverLeVoyageRapide(get: Get, set: Set): void {
+  const plan = garanti(get().travelPlan, 'acheverLeVoyageRapide', 'traversée rapide');
+  const fast = garanti(plan.sea?.fast, plan.routeId, 'traversée rapide');
   // Eau douce des tonneaux (MDG 14 l.242) : POPULATION EMBARQUÉE (héros + effectif PNJ, `shipboardSouls`)
   // × régime médian × jours — MÊME couture que le détaillé (`continueSeaDayAfterCascade`), le voyage
   // rapide ne tirant pas la Température jour par jour.
@@ -1722,10 +1716,10 @@ function buildSeaBoardEventStep(get: Get): BuiltCascadeStep | undefined {
   if (sea.forcedEventId) return displayStep(etape);
   const { vessel, travelPlan, catalogue } = get();
   if (garanti(vessel?.daysToEvent, travelPlan?.routeId, 'délai du prochain événement de bord') > 0) return undefined;
-  const mood = vesselManann(vessel, catalogue);
+  const humeur = scoreDHumeur(vessel?.jauges, catalogue);
   return tableStep({
     ...etape,
-    table: { tableId: SEA_BOARD_EVENT_TABLE, ...(mood.score ? { mod: mood.score } : {}) },
+    table: { tableId: SEA_BOARD_EVENT_TABLE, ...(humeur ? { mod: humeur } : {}) },
     stake: stakeRef('voyage', SEA_BOARD_EVENT_KIND, undefined, catalogue),
   });
 }
@@ -2083,7 +2077,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
   const chrome: SeaRecapChrome = {
     meteo: sea.weather, windFrom: sea.windFrom, heading: sea.heading,
     hullDelta: hull.wounds.current - sea.hullAtDayStart,
-    morale: shipMoraleScore(get, hull), manann: vesselManann(get().vessel, get().catalogue).score,
+    morale: shipMoraleScore(get, hull), humeur: scoreDHumeur(get().vessel?.jauges, get().catalogue),
     waterLitres: get().vessel?.waterLitres,
     daysLeft: joursDeMer(plan.km - kmDone, mDeCroisiere(navireDeLaCoque(hull), get().catalogue), get().catalogue),
     ...(sea.causeDuJour ? { progression: sea.causeDuJour } : {}),
@@ -2132,11 +2126,9 @@ export function openSeaHalt(get: Get, set: Set, travelDay: TravelRecapDay): void
 //    câblé par `buildSeaDayCascade`/`buildPostProgressionSteps`/`runSeaDay`) ────────────────────
 
 /** MDG 13 l.288-294 ; MDG 14 l.13/92-96 */
-function affalerConsequence(get: Get, set: Set, step: CascadeStep): void {
+function affalerConsequence(get: Get, set: Set, step: CascadeStep): { applique: Applique } | undefined {
   if (!step.result || step.result.success) return;
-  const rng = battleRng();
-  const crit = rollShipCritical(affalerDe(get().catalogue).failCritLocation as ShipCritKey, rng, undefined, undefined, get().catalogue);
-  applyVesselCritical(get, set, crit);
+  return { applique: ouvrirLesCritiques(get, set, { file: [affalerDe(get().catalogue).failCritLocation as ShipCritKey] }) };
 }
 
 /** L'issue d'une manche de crise : celle du Test d'équipage, ou un échec au plancher de Manque de bras quand l'étape
@@ -2240,9 +2232,9 @@ const panneDeLEtape = (step: CascadeStep, cat: Catalogue): SteamBreakdownEntry =
   garanti(entreeDe('steamBreakdowns', String(step.meta?.panneId), cat), step.id, 'panne de vapeur');
 
 /** La panne `panne` frappe : l'explosion blesse la personne au moteur, détruit la propulsion à vapeur et inflige un
- *  Critique à la Coque. Rend ses faits et ses étapes : la sauvegarde d'Initiative, les dés de durée, les Tests de
+ *  Critique à la Coque. Rend ses faits et ouvre ses étapes : la sauvegarde d'Initiative, les dés de durée, les Tests de
  *  redémarrage ; sans étape, la suite du jour. MDG 12 l.313-352 */
-function subirLaPanne(get: Get, set: Set, panne: SteamBreakdownEntry): { applique: Applique; insert: BuiltCascadeStep[] } {
+function subirLaPanne(get: Get, set: Set, panne: SteamBreakdownEntry): Applique {
   const { catalogue: cat } = get();
   const rng = battleRng();
   const applique: Applique = [];
@@ -2258,7 +2250,9 @@ function subirLaPanne(get: Get, set: Set, panne: SteamBreakdownEntry): { appliqu
   if (panne.engineDestroyed && get().vessel) {
     set({ vessel: { ...get().vessel!, upgrades: (get().vessel!.upgrades ?? []).filter((u) => u.id !== 'propulsion-a-vapeur') } });
   }
-  if (panne.hullCritical) applyVesselCritical(get, set, rollShipCritical('coque', rng, undefined, undefined, cat));
+  const avant = comptePorteursDeSuite(get());
+  if (panne.hullCritical) applique.push(...ouvrirLesCritiques(get, set, { file: ['coque'] }));
+  const signal = comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined;
   // MDG 12 l.326-328
   if (panne.failDamage && auMoteur) {
     pousseSi(insert, monoStep({
@@ -2278,7 +2272,10 @@ function subirLaPanne(get: Get, set: Set, panne: SteamBreakdownEntry): { appliqu
     if (essai) insert.push(essai);
     else applique.push(...redemarrageImpossible(panne, 0));
   }
-  return { applique, insert: insert.length ? insert : cloreLaPanne(get, set, panne, []) };
+  // Poussées derrière le Critique, dont chaque étape s'insère à la sienne.
+  if (insert.length) for (const etape of insert) pushStep(set, etape, accueilDuMonde);
+  else cloturer(get, set, signal, [{ verbe: 'cloreLaPanne', panneId: panne.id }]);
+  return applique;
 }
 
 /** Le refus du Test de redémarrage de rang `rang` que personne ne peut tenter. LDB 09 l.30 */
@@ -2560,43 +2557,7 @@ function openPirateHail(get: Get, set: Set, b: SeaBoarding, fouille: boolean): v
   });
 }
 
-/** MDG 13 l.664-688 ; MDG 15 l.49-51, l.152-153 */
-export function applyVesselCritical(
-  get: Get, set: Set, crit: ShipCriticalResolved, equipageEpargne?: true, coqueVisee?: Combatant, rng: RNG = battleRng(),
-): void {
-  const { vessel, travelPlan, party, forgerUnId } = get();
-  if (!vessel) return;
-  const coqueEnVoyage = coqueDuNavireDeCampagne(travelPlan, vessel);
-  const coque = coqueVisee ?? coqueEnVoyage ?? voyageShip(get)?.hull;
-  if (!coque) return;
-  coque.critEntriesSuffered = vessel.criticals;
-  const outcome = appliquerCritiqueDeNavire(coque, party, crit, rng, forgerUnId, null, { equipageEpargne }, get().catalogue);
-  const prochain = { ...vessel, criticals: coque.critEntriesSuffered };
-  set({
-    vessel: prochain,
-    ...(travelPlan && coqueEnVoyage === coque ? { travelPlan: { ...travelPlan } } : {}),
-    ...(outcome.shrapnel.length || outcome.crewHit?.hits.length ? { party: [...party] } : {}),
-  });
-  tell(get, set, outcome.lines);
-  const coup = outcome.crewHit;
-  if (!coup?.testFlow) return;
-  const victimes = coup.victims.flatMap((id) => party.find((c) => c.id === id) ?? []);
-  pushStep(set, (index) => bandeTriggeredTest(
-    get, set, victimes, coup.testFlow!, `mer-equipage-touche-${crit.critique.rangee.id}-${index}`, { idNeuf: forgerUnId, rng, auteurId: null, label: crit.label, hull: coque },
-  ), revealPurpose('travelDay', false));
-  // Voie INLINE (personne à bord sans siège) : ses lignes partent dans la file différée — la mer n'a
-  // pas de `battle.log`, on les déverse dans le journal du voyage (source unique `drainPendingLog`).
-  const lignes = drainPendingLog(get, set).map((e) => e.entree);
-  if (lignes.length) { set({ party: [...get().party] }); tell(get, set, lignes); }
-}
-
 // ── Événements de bord (ch.15 l.132-236) — application MÉCANIQUE par `consequence` ──
-
-/** Localisation TIRÉE d'un Coup Critique de coque (MDG 15 l.153, MDG 15 l.33-37). */
-export function localisationAleatoire(rng: RNG): ShipCritKey {
-  const locs: ShipCritKey[] = ['greement', 'coque', 'avirons', 'equipements', 'cargaison'];
-  return locs[rng.int(0, locs.length - 1)];
-}
 
 /** Applique l'événement de bord `event` : le pose au jour (`noteEvent`), puis joue sa conséquence. MDG 15 l.134 */
 function resolveBoardEvent(get: Get, set: Set, event: SeaEventDef, tiree: CascadeTableResult | null | undefined): void {
@@ -3190,8 +3151,8 @@ export function openPortAt(get: Get, set: Set, to: MapPlace): void {
 export function resolvePortArrival(get: Get, set: Set, port: PortProfile | undefined, rng: RNG, shoreLeave = true): void {
   if (!port) return; // MDG 15 l.129
   const { vessel, catalogue } = get();
-  const mood = vesselManann(vessel, catalogue);
-  const { event } = rollPortEvent(mood.score, rng, catalogue);
+  const humeur = scoreDHumeur(vessel?.jauges, catalogue);
+  const { event } = rollPortEvent(humeur, rng, catalogue);
   log(get, set, [entreeDeDonnee({ category: 'seaPortEvents', id: event.id }, { nature: 'prose' })]);
   if (event.relache && !shoreLeave) { log(get, set, [entreeDeSansObjet(dataLabel(event.label), { motif: 'evenementDePortEcarte', cause: 'relacheRefusee' })]); return; }
   // MDG 15 l.249
@@ -3323,6 +3284,11 @@ export const INTERRUPTIONS_DE_PERIL = [SEA_PERIL_INTERRUPT] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   clotures: {
+    acheverLeVoyageRapide: (get, set) => acheverLeVoyageRapide(get, set),
+    cloreLaPanne: (get, set, { panneId }) => {
+      const panne = garanti(entreeDe('steamBreakdowns', panneId, get().catalogue), panneId, 'panne de vapeur');
+      for (const etape of cloreLaPanne(get, set, panne, [])) pushStep(set, etape, accueilDuMonde);
+    },
     reprendreLeTempsEnMer: (get, set, { borneDuPas, minutes, apresLesRounds }) => reprendreLeTempsEnMerApresEffet(get, set, borneDuPas, minutes, apresLesRounds),
     ramenerLesMarins: (get, set, { cle, suite, avant, label }) =>
       jouerFlowEntier(runFlow(get, set, lierLesRetoursDesMarins(suite, cle, avant, get().vessel, get().gameTime, get().catalogue), label)),
@@ -3442,10 +3408,9 @@ export const TABLES = {
     [PANNE_DE_VAPEUR]: (get, set, step) => {
       if (!step.table?.result) return;
       const panne = garanti(entreeDe('steamBreakdowns', step.table.result.id, get().catalogue), step.id, 'panne de vapeur');
-      const { applique, insert } = subirLaPanne(get, set, panne);
-      const j = [entreeDeDonnee({ category: 'steamBreakdowns', id: panne.id }, { nature: 'prose' }), ...applique];
+      const j = [entreeDeDonnee({ category: 'steamBreakdowns', id: panne.id }, { nature: 'prose' }), ...subirLaPanne(get, set, panne)];
       noteSeaLine(get, set, j);
-      return { applique: j, insert: insert.length ? insert : undefined };
+      return { applique: j };
     },
     [DUREE_DE_LA_PANNE]: (get, set, _step, _hero, { steps, index }) => apresLEtapeDeLaPanne(get, set, steps, index),
     /** Un Test de redémarrage du moteur : manqué, il se retente ; réussi, le suivant s'ouvre, puis la panne se clôt. MDG 12 l.329-348 */

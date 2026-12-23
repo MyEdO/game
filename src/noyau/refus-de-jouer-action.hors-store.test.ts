@@ -73,7 +73,7 @@ function jouerLOffre(porteur = SOEUR, actionId = 'soigner') {
 }
 
 /** Le patient qui porte ce que l'acte traite (`besoinDuMode`). LDB 09 l.256 ; LDB 18 */
-type ActePayant = Exclude<ActeDuCorps, 'bandage'> | 'hemorragique' | 'munition-logee';
+type ActePayant = Exclude<ActeDuCorps, 'bandage' | 'remede'> | 'hemorragique' | 'munition-logee';
 const PATIENTS: Record<ActePayant, () => Combatant> = {
   infection: () => heros({ infectionsDePlaie: 1 }), // CRB 038 l.31
   maladie: () => heros({ diseases: [maladieDeclareeDeTest(PLAIE_DE_TEST, banc.getState().catalogue)] }), // CRB 039 l.67
@@ -253,7 +253,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['endDialogue', { type: 'endDialogue' }, () => ({}), null, { motif: 'aucunDialogue' }],
     ['inflictDisease (héros absent)', { type: 'inflictDisease', disease: 'infection-mineure', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['ambitionLost (héros absent)', { type: 'ambitionLost', heroId: 'absent' }, () => { banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': true })); return {}; }, null, { motif: 'aucuneCible' }],
-    ['inflictTrauma', { type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
+    ['inflictTrauma', { type: 'inflictTrauma', trauma: { id: 'fracture-bras-mineure' }, location: 'brasD', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['giveSin', { type: 'giveSin', amount: 1, heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['givePossession', { type: 'givePossession', nature: 'bete', ref: { id: 'cheval', type: 'creature' }, heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['inflictNightmares', { type: 'inflictNightmares', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],

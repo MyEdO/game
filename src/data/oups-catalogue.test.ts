@@ -50,53 +50,53 @@ const cles = (d: { cle: string }[]): string[] => d.map((x) => x.cle);
 
 describe('desDOups — la grappe d’une Maladresse, dans l’ordre', () => {
   it('Bâclé SANS Solide : aucun dé (l’arme casse, il n’y a rien à sauver)', () => {
-    expect(desDOups(porteur(), bacle(), SONNE, catalogueDuProcessus())).toEqual([]);
+    expect(desDOups(porteur(), bacle(), SONNE, new Map(), catalogueDuProcessus())).toEqual([]);
   });
 
   it('Bâclé + Solide(1) : la seule demande est `solide`, lue en SEUIL 9+ sur 1d10', () => {
-    const d = desDOups(porteur(), { ...solide(1), qualities: [{ id: 'bacle' }, { id: 'solide', value: 1 }] } as Weapon, SONNE, catalogueDuProcessus());
+    const d = desDOups(porteur(), { ...solide(1), qualities: [{ id: 'bacle' }, { id: 'solide', value: 1 }] } as Weapon, SONNE, new Map(), catalogueDuProcessus());
     expect(cles(d)).toEqual(['solide']);
     expect(d[0]).toMatchObject({ spec: { n: 1, sides: 10 } });
     expect(d[0].lecture).toEqual({ kind: 'seuil', indice: 9, source: { kind: 'qualite', id: 'solide' } });
   });
 
   it('Solide(3) : le seuil est amélioré de 1 par Indice — 7+ (LDB 60 l.32)', () => {
-    const d = desDOups(porteur(), { ...sword, qualities: [{ id: 'bacle' }, { id: 'solide', value: 3 }] } as Weapon, SONNE, catalogueDuProcessus());
+    const d = desDOups(porteur(), { ...sword, qualities: [{ id: 'bacle' }, { id: 'solide', value: 3 }] } as Weapon, SONNE, new Map(), catalogueDuProcessus());
     expect(d[0].lecture).toEqual({ kind: 'seuil', indice: 7, source: { kind: 'qualite', id: 'solide' } });
   });
 
   it('Incassable (LDB 62 l.262) : aucun dé, même Solide — rien ne peut casser', () => {
     const arme = { ...sword, qualities: [{ id: 'bacle' }, { id: 'solide', value: 1 }, { id: 'incassable' }] } as Weapon;
-    expect(desDOups(porteur(), arme, MISFIRE, catalogueDuProcessus())).toEqual([]);
+    expect(desDOups(porteur(), arme, MISFIRE, new Map(), catalogueDuProcessus())).toEqual([]);
   });
 
   // AA 10 l.264, l.274-276 ; LDB 14 l.34 ; LDB 60 l.30
   it('Incident de tir + Solide + Salve : la sauvegarde PUIS la table — et aucune 2ᵉ sauvegarde, même sur une ligne qui détruit', () => {
     const piece = canon({ id: 'salve', value: 9 }, { id: 'solide', value: 1 });
-    expect(cles(desDOups(porteur(), piece, MISFIRE, catalogueDuProcessus())), 'les deux demandes sont connaissables d’emblée').toEqual(['solide', 'salve-table']);
+    expect(cles(desDOups(porteur(), piece, MISFIRE, new Map(), catalogueDuProcessus())), 'les deux demandes sont connaissables d’emblée').toEqual(['solide', 'salve-table']);
   });
 
   it('Bâclé + Poudre noire + Solide(1), Incident de tir : UNE sauvegarde pour l’événement, lue par les deux causes', () => {
     const arme = { ...sword, subType: 'poudre-noire', qualities: [{ id: 'bacle' }, { id: 'solide', value: 1 }] } as Weapon;
-    const d = desDOups(porteur(), arme, MISFIRE, catalogueDuProcessus());
+    const d = desDOups(porteur(), arme, MISFIRE, new Map(), catalogueDuProcessus());
     expect(cles(d), 'un seul dé Solide, quelle que soit la cause').toEqual(['solide']);
     expect(d[0].lecture).toEqual({ kind: 'seuil', indice: 9, source: { kind: 'qualite', id: 'solide' } });
   });
 
   it('Solide(9) : le seuil « amélioré de 1 » atteint 1+ — aucun 1d10 ne le rate, donc aucun dé ne s’ouvre', () => {
     const arme = { ...sword, qualities: [{ id: 'bacle' }, { id: 'solide', value: 9 }] } as Weapon;
-    expect(desDOups(porteur(), arme, SONNE, catalogueDuProcessus()), 'un dé qui ne décide rien ne se demande pas').toEqual([]);
+    expect(desDOups(porteur(), arme, SONNE, new Map(), catalogueDuProcessus()), 'un dé qui ne décide rien ne se demande pas').toEqual([]);
   });
 
   it('Solide(8) : 2+ — le dé décide encore (un 1 le rate), il s’ouvre', () => {
     const arme = { ...sword, qualities: [{ id: 'bacle' }, { id: 'solide', value: 8 }] } as Weapon;
-    const d = desDOups(porteur(), arme, SONNE, catalogueDuProcessus());
+    const d = desDOups(porteur(), arme, SONNE, new Map(), catalogueDuProcessus());
     expect(cles(d)).toEqual(['solide']);
     expect(d[0].lecture).toEqual({ kind: 'seuil', indice: 2, source: { kind: 'qualite', id: 'solide' } });
   });
 
   it('Salve SANS Solide : la table seule (rien à sauver quand la pièce casse)', () => {
-    const d = desDOups(porteur(), canon({ id: 'salve', value: 9 }), MISFIRE, catalogueDuProcessus());
+    const d = desDOups(porteur(), canon({ id: 'salve', value: 9 }), MISFIRE, new Map(), catalogueDuProcessus());
     expect(cles(d)).toEqual(['salve-table']);
     expect(d[0].lecture).toEqual({ kind: 'table', tableId: 'artillerie-salve-incident' });
   });
@@ -104,17 +104,17 @@ describe('desDOups — la grappe d’une Maladresse, dans l’ordre', () => {
   it('objet SOURCE DÉJÀ détruit (Bâclé + Solide(1)) : aucun dé — la cassure a eu lieu, rien à sauver (`LDB 60 l.30`)', () => {
     const arme = { ...sword, uid: 'w1', qualities: [{ id: 'bacle' }, { id: 'solide', value: 1 }] } as Weapon;
     const p = porteur({ items: [{ uid: 'w1', destroyed: true, qualities: [] }] as never });
-    expect(desDOups(p, arme, SONNE, catalogueDuProcessus()), 'l’ItemInstance SOURCE fait foi').toEqual([]);
+    expect(desDOups(p, arme, SONNE, new Map(), catalogueDuProcessus()), 'l’ItemInstance SOURCE fait foi').toEqual([]);
   });
 
   it('une Maladresse SANS casse (ni Bâclé ni Incident) ne demande rien, même sur une arme Solide', () => {
-    expect(desDOups(porteur(), solide(2), SONNE, catalogueDuProcessus())).toEqual([]);
+    expect(desDOups(porteur(), solide(2), SONNE, new Map(), catalogueDuProcessus())).toEqual([]);
   });
 
   it('Incassable porté par l’ItemInstance SOURCE (et non par le Weapon dérivé) : toujours aucun dé', () => {
     const arme = { ...sword, uid: 'w1', qualities: [{ id: 'bacle' }, { id: 'solide', value: 1 }] } as Weapon;
     const p = porteur({ items: [{ uid: 'w1', qualities: [{ id: 'incassable' }] }] as never });
-    expect(desDOups(p, arme, SONNE, catalogueDuProcessus())).toEqual([]);
+    expect(desDOups(p, arme, SONNE, new Map(), catalogueDuProcessus())).toEqual([]);
   });
 });
 

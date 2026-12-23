@@ -47,7 +47,7 @@ function partie() {
 }
 
 /** Chaque id placé n'a qu'une place (`herosPlaces`). */
-const placesUniques = (s: Pick<Jeu, 'party' | 'compagnies'>) => {
+const placesUniques = (s: Pick<Jeu, 'party' | 'compagnies' | 'detenus'>) => {
   const places = herosPlaces(s).map((h) => h.id);
   expect(new Set(places).size).toBe(places.length);
 };

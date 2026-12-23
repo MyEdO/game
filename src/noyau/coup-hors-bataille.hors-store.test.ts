@@ -4,8 +4,10 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { draineCascade } from './cascade.testkit';
 import { heroDuDuel } from './combatDeTest.testkit';
 import { catalogueDeCibleInconsciente, frapper, frapperEnPrevoyant, horsBataille } from './coupHorsBataille.testkit';
+import { critiquesDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { catalogueDuBanc } from './banc.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -39,6 +41,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
   it('Critique sur un double réussi malgré l’échange perdu : LDB 13 l.183 ; LDB 14 l.3', () => {
     const { banc, H, E } = horsBataille(testScene());
     const res = frapper(banc, E, H, [22, 12]);
+    draineCascade(banc.getState);
     expect(res.hit).toBe(false);
     expect(res.attackerDetail).toMatchObject({ roll: 22, success: true });
     expect(H.criticalWounds).toBe(1);
@@ -48,6 +51,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
     const { banc, H, E } = horsBataille(testScene());
     expect(H.fate ?? 0).toBeGreaterThan(0);
     frapper(banc, E, H, [22, 12, 1, 100]);
+    draineCascade(banc.getState);
     expect(banc.getState().pendingFateSave).toMatchObject({ heroId: H.id, source: 'hit', cause: { genre: 'coup', assaillantId: E.id } });
     expect(H.dead).toBeFalsy();
   });
@@ -127,7 +131,8 @@ describe('coup encaissé hors bataille sous `combat-aa-blessures: aa` (#3892)', 
     H.wounds.current = 1;
     const res = frapper(banc, E, H, [22, 95, 32, 50, 50, 50]);
     expect(res.hit && res.woundsLost! >= 1).toBe(true);
-    expect(res.location).toBe('brasD');
+    draineCascade(banc.getState);
+    expect(critiquesDe(banc.getState().journal).map((c) => c.localisation)).toEqual(['brasD']);
     expect(H.criticalWounds).toBe(1);
   });
 
@@ -137,7 +142,8 @@ describe('coup encaissé hors bataille sous `combat-aa-blessures: aa` (#3892)', 
     H.wounds.current = 0;
     const res = frapper(banc, E, H, [23, 95, 5, 50, 50]);
     expect(res.hit).toBe(true);
-    expect(res.location).toBe('tete');
+    draineCascade(banc.getState);
+    expect(critiquesDe(banc.getState().journal).map((c) => c.localisation)).toEqual(['tete']);
     expect(H.criticalWounds).toBe(1);
   });
 });

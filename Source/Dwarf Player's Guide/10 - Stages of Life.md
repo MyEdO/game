@@ -1,0 +1,25 @@
+*Pages PDF 31-32*
+
+## <span id="page-30-0" data-folio="31"></span>**Stages of Life**
+
+Dwarfs age more slowly than manlings, although the difference is not as great in the former's early years. Manlings become full grown between 16 and 18 years of age while Dwarfs do so between 18 and 20. On average, Dwarfs live three manling lifetimes and the undiminished vitality of an ageing Dwarf is seldom seen among humans.
+
+The Day of Naming, is traditionally the first day of a Dwarf 's life. On this day, the newborn's parents, clan elders, and all direct living ancestors present the infant at the temples of Grungni and Valaya to receive the blessings of the Ancestor Gods. At the Temple of Grungni, the birth and name of the infant is added to the Hold's annals. Then taken to the Temple of Valaya the infant undergoes a ritual of welcome which includes passing them through the smoke of Valaya's hearth and feeding them a spoonful of stone soup. Imperial Dwarfs only go to a Grungni temple for the complete ritual.
+
+Dwarfs are not considered adults until they reach 30 years. These 'Young Beards' or 'Beardlings' spend their childhood years learning their clan's craft, traditions, place in Dwarf society, and combat training. Beardlings also spend a few years in the mines and the smithies learning about the earth and process to identify and purify metals. All Dwarfs are expected to partake in the defence of their Dwarf hold, town, village, or mining settlement.
+
+An important event for Dwarfs is entry into adulthood where the young Dwarf is formally present to the clan in the rite of *Kumenouht*. Clans living in scattered communities usually wait until they gather on the Day of Remembrance to observe this rite of adulthood. Dwarfs reaching adulthood making an offering of a novice-piece which demonstrates the youngster's skill in the clan's craft and to honour the clan's ancestors and Ancestor Gods. Examples are a young Dwarf from a brewer clan offering a barrel of dark beer while one from a jewelsmith clan would present a piece of jewellery or cut gemstones. The clan elders then present the Dwarf with their first set of tools and insignia of the clan's craft guild. Newly elevated, young adult Dwarfs begin to establish their reputation within the clan. They are elevated from novice to apprentice, but continue to hone their craft with more senior clan members.
+
+Young adult Karak and Norse Dwarfs who show limited aptitude within their craft have the option of joining their Dwarf hold's garrison or standing army.
+
+Craft Guilds do not exist among Imperial Dwarf clans. In fact, due to the widespread distribution of some clans across several villages, Imperial Dwarf clans are not bound to a specific craft. Imperial Dwarfs from a brewing clan could opt to become a carpenter or soldier depending upon opportunity (and manling Guild rules). No Imperial Dwarf can elect to undertake careers involving Runic Magic unless they are a member of a Runesmith clan with the innate ability.
+
+Dwarfs reaching 70 years take on the status of Full Beards. They can take younger Dwarfs as apprentices. Should two or more Full Beards want to take on the same apprentice or if someone is not chosen by a Full Beard, then the clan elders intervene to resolve the situation. Full Beards may choose to further master their craft rather than take on any apprentices.
+
+Dwarfs reach the status of Longbeards when they reach 120. They are not yet regarded as Clan Elders, but Longbeards are respected for their wisdom, skill, and knowledge of clan traditions and crafts. In many cases, their reputations spread outside their craft guild, which enable Longbeards to receive commissions from outside clans. Many Longbeards continue to teach younger members of their craft guild. Others fully dedicate themselves to further mastering their craft.
+
+At 150, Dwarfs become Eldersof their clan and become part of its Elder Council by virtue of age, wisdom, and length of beard or hair. Elder Councils consider any matter that directly affects the clans and their interests, even judging violations of Dwarf law. If the issue at hand only involves members of a single clan family, then the Elder Council may do no more than recommend a course of action to the oldest member and head of the family.
+
+The few Dwarfs exceeding 200 years become a Great Beard and are held in high esteem by their clan. Their knowledge, experience, and insight make Great Beards very valuable during difficult and lean times.
+
+<span id="page-31-0" data-folio="32"></span>Rarely does a Dwarf live beyond 400 years, but those that manage such a feat become Living Ancestors and are venerated both as being blessed by the Ancestor Gods and symbols of their clan's good fortunes. The vigour of Living Ancestors remains undiminished and contrasts sharply with the experience of very old manlings. Dwarfs resist referring to Living Ancestors as immortal, but it does seem that only injury or disease can threaten the life of a Living Ancestor. Dwarfs sometimes say that Living Ancestors are simply too stubborn to die.

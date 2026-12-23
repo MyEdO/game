@@ -46,7 +46,7 @@ const catalogue = catalogueDeTest({
     objet('trousse-du-banc', {
       reutilisable: true,
       consumable: {
-        kind: 'test', test: { skill: { id: 'guerison' }, label: 'Trousse du banc' },
+        kind: 'test', test: { skill: { id: 'resistance' }, label: 'Trousse du banc' },
         reussite: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'removeCondition', id: { id: 'extenue' }, all: true }] } },
         echec: { kind: 'sequence', etapes: [] },
       },

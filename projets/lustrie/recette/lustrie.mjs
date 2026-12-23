@@ -1,11 +1,12 @@
 // Une expédition par les commandes du jeu publié. MyEdO/game#6497, #5236
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { CAPTURES, choisirSurLaCarte, entrer, erreurs, lancer, page, polices } from './commun.mjs';
+import { CAPTURES, choisirSurLaCarte, entrer, erreurs, joueAuPilote, lancer, page, polices } from './commun.mjs';
 
 /** Les gestes au plus d'un `avancer` : un trajet de jungle à quatre blessés en ouvre plus de cent. */
 const GESTES_AU_PLUS = 180;
 
+const graines = joueAuPilote('graines');
 const navigateur = await lancer();
 try {
   const p = await page(navigateur, [1280, 800], {}, '[data-graine]');
@@ -140,9 +141,8 @@ try {
     for (const nom of ['terre', 'nuit', 'recit', 'arrivee']) assert.ok(vues.has(nom), nom);
 
     // #6509. Depuis la fondation, sans modifier la sauvegarde, les ressources ou le résultat des dés.
-    // La graine 26 : deux fermes, un port. Les deux coupes de bois financent les constructions avec le stock de départ.
     await p.setViewportSize({ width: 1280, height: 800 });
-    await recommencer(26);
+    await recommencer(graines.victoire);
     await travailler(0, 'Déforestation');
     await travailler(1, 'Courtiser un mécène');
     await avancer();
@@ -168,7 +168,7 @@ try {
     assert.equal(await objectif(), 'Faire commerce');
 
     // Lustria 87 l.15. La ruine menace dès le tirage, mais la compagnie peut partir avant la destruction.
-    await recommencer(11);
+    await recommencer(graines.ruine);
     const menace = p.locator('.interlude .services .glose').filter({ hasText: 'La colonie sera détruite au prochain interlude' });
     assert.ok(await menace.isVisible());
     assert.ok(await menace.evaluate((e) => {

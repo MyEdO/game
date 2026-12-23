@@ -1,0 +1,226 @@
+[
+  {
+    "id": "receleur",
+    "type": "contacts",
+    "label": "Receleur",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "043",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fences",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "6b7a6ffbb3f63b14"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 47,
+      "note": "DSLF 043 l.5-13 ; DSLF 044 l.7"
+    },
+    "statut": {
+      "tier": "argent",
+      "standing": 2
+    },
+    "profil": {
+      "id": "receleur"
+    },
+    "evenementDInterlude": {
+      "table": {
+        "id": "evolution-d-un-contact"
+      }
+    },
+    "recel": [
+      1200,
+      2400,
+      4800,
+      9600,
+      19200
+    ],
+    "maison": "Le livre ne chiffre pas ce qu’un receleur écoule selon sa qualité : les plafonds mensuels sont ceux des quatre niveaux d’un gang (DSLF 066 l.32-35), du service Médiocre au service Excellent, et la moitié du premier au service Exécrable."
+  },
+  {
+    "id": "faussaire",
+    "type": "contacts",
+    "label": "Faussaire",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "044",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "forgers-and-counterfeiters",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "58c0320b4d83f55c"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 47,
+      "note": "DSLF 044 l.19-27 ; DSLF 045 l.7"
+    },
+    "statut": {
+      "tier": "argent",
+      "standing": 1
+    },
+    "profil": {
+      "id": "faussaire"
+    },
+    "evenementDInterlude": {
+      "table": {
+        "id": "evolution-d-un-contact"
+      }
+    }
+  },
+  {
+    "id": "entremetteur",
+    "type": "contacts",
+    "label": "Informateur",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "045",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "information-brokers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "78372c1cf767ec01"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 48,
+      "note": "DSLF 045 l.19-25 ; DSLF 046 l.7"
+    },
+    "statut": {
+      "tier": "bronze",
+      "standing": 3
+    },
+    "profil": {
+      "id": "entremetteur-dslf"
+    },
+    "evenementDInterlude": {
+      "table": {
+        "id": "evolution-d-un-contact"
+      }
+    }
+  },
+  {
+    "id": "racketteur",
+    "type": "contacts",
+    "label": "Gros bras",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "046",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "muscle",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "788c1120bd3e22a5"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 48,
+      "note": "DSLF 046 l.19-25 ; DSLF 047 l.7"
+    },
+    "statut": {
+      "tier": "bronze",
+      "standing": 5
+    },
+    "profil": {
+      "id": "racketteur-dslf"
+    },
+    "evenementDInterlude": {
+      "table": {
+        "id": "evolution-d-un-contact"
+      }
+    }
+  },
+  {
+    "id": "planque",
+    "type": "contacts",
+    "label": "Tenancier de planque",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "047",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "safe-houses",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "06e69e98dc8001e5"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 49,
+      "note": "DSLF 047 l.19-29 ; DSLF 048 l.7"
+    },
+    "statut": {
+      "tier": "argent",
+      "standing": 2
+    },
+    "profil": {
+      "id": "tenancier-de-planque"
+    },
+    "evenementDInterlude": {
+      "table": {
+        "id": "evolution-d-un-contact"
+      }
+    }
+  },
+  {
+    "id": "charlatan",
+    "type": "contacts",
+    "label": "Charlatan",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "imposters",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "b5cf64215dc3d766"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 49,
+      "note": "DSLF 048 l.19-27 ; DSLF 049 l.7"
+    },
+    "statut": {
+      "tier": "bronze",
+      "standing": 5
+    },
+    "profil": {
+      "id": "charlatan"
+    },
+    "evenementDInterlude": {
+      "table": {
+        "id": "evolution-d-un-contact"
+      }
+    }
+  }
+]

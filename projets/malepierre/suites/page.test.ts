@@ -364,6 +364,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(adverses.filter((n) => groupe.has(n)), 'aucun adverse ne porte le nom d’un membre du groupe (#5717)').toEqual([]);
     const etat = p.gardee();
     const lignes = () => [...p.racine.querySelectorAll('[data-zone="journal.lignes"] [data-element="ligne"]')].map((l) => l.textContent ?? '');
+    expect(lignes().filter((l) => /^Combat (gagné|perdu|rompu) contre /.test(l)).length, 'le bilan de la bataille au journal de la page (MyEdO/game#7558)').toBe(1);
     const deja = lignes().length;
     p.geste('interlude');
     expect(p.gardee().interlude, 'l’interlude ouvert').not.toBeNull();

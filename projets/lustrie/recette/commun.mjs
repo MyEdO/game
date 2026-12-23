@@ -2,6 +2,8 @@
 // contexte du navigateur épinglé par l'interception de ses requêtes (`pageServie`, scripts/recette/navigateur.mjs), sans
 // serveur ni port ; un contexte neuf est un stockage vide. Chaque script reçoit en argument le dossier des captures.
 // Usage : npm run lustrie:recette, ou node projets/lustrie/recette/<script>.mjs <dossier-des-captures>
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { lancerSousLesPolices, pageServie, polices } from '../../../scripts/recette/navigateur.mjs';
 import { SORTIE } from '../construire.mjs';
 
@@ -10,6 +12,10 @@ const BASE = 'http://lustrie.recette';
 const CAPTURES = process.argv[2] ?? '.';
 /** Les erreurs de page de toutes les pages du script. */
 const erreurs = [];
+
+/** Ce que le script `nom` du dossier, joué au pilote dans Node, écrit de la partie en JSON. */
+const joueAuPilote = (nom) => JSON.parse(execFileSync(process.execPath,
+  ['--import', 'tsx', fileURLToPath(new URL(`./${nom}.ts`, import.meta.url))], { encoding: 'utf8', maxBuffer: Infinity }));
 
 /** Le navigateur de la recette, ses barres de défilement visibles comme chez le joueur. */
 const lancer = () => lancerSousLesPolices({ ignoreDefaultArgs: ['--hide-scrollbars'] });
@@ -39,4 +45,4 @@ const choisirSurLaCarte = async (p, lieu) => {
   await clic(`.carte-de-la-partie .lieux [data-lieu="${lieu}"] .prise`);
 };
 
-export { CAPTURES, choisirSurLaCarte, entrer, erreurs, lancer, page, polices };
+export { CAPTURES, choisirSurLaCarte, entrer, erreurs, joueAuPilote, lancer, page, polices };

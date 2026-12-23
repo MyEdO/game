@@ -26,7 +26,7 @@ import {
   type PartieAuGroupe,
   type TenueDesJetons,
 } from '../../src/hote/partie';
-import { redigerLEntree } from '../../src/hote/journal';
+import { texteAuJournal } from '../../src/hote/journal';
 import { nouvelEntete, ouvrirLaPartie, type Entete } from '../../src/hote/partieDeTest';
 import { ouvrirLaCampagne } from '../../src/hote/partieDeCampagne';
 import type { TestScenario } from '../../src/scenes/test-scenarios/_shared';
@@ -197,7 +197,7 @@ const empreinteDesFaits = (etat: Jeu): string => fnv1a({ ...etat, catalogue: nul
  *  informatifs émis (`move_blocked`). */
 function ceQueDitLeJeu(refusAvant: Jeu['refus'], apres: Jeu, resultat: ResultatDeLAppel): string {
   if (apres.refus && apres.refus !== refusAvant) return ` : ${humanizeRefus(apres.refus.raison)}`;
-  const dites = resultat.journal.flatMap((l) => { const texte = l.de === 'journal' ? redigerLEntree(l.entree) : null; return texte === null ? [] : [texte]; });
+  const dites = resultat.journal.flatMap((l) => { const texte = l.de === 'journal' ? texteAuJournal(l.entree) : null; return texte === null ? [] : [texte]; });
   if (dites.length) return ` : ${dites.join(' ')}`;
   const emis = resultat.evenements.flatMap((e) => (e.type === 'emis' ? [e.evt] : []));
   return emis.length ? ` : ${[...new Set(emis)].join(', ')}` : '';

@@ -23,7 +23,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import type { DifficultyShown } from '../engine/combat';
 import { ciblesBasculees } from './reglagesDuJet';
 import { attackTestLabel, attackTestOf, isHelplessTarget, rangeBandId } from '../engine/combat';
-import { castInfo, incantationArcane, isMagicMissile, missileDamage } from '../engine/magic';
+import { castInfo, incantationArcane, isMagicMissile, missileDamage, toucheParLIncantation } from '../engine/magic';
 import { bonus, bonusDeForce, effectiveChar } from '../engine/characteristics';
 import { effectiveRange } from '../engine/weaponDamage';
 import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
@@ -32,7 +32,7 @@ import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement
 import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './combat/advantagePool';
 import { hasActiveFlag } from '../engine/activeFlags';
 import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
-import { healableTargets, modesDOuverture, soinDOuverture } from '../engine/healing';
+import { estSoignable, estUneOuverture, ouvertureDuSoin } from './soin';
 import { libelleDuSoin } from './jetsEnVue';
 import { garanti } from '../lib/garanti';
 import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
@@ -55,13 +55,11 @@ import { mountOf, mountMovement, attackGeomOf, combatGeomOf, pickAttackWeapon } 
 import { pilotedByHuman } from './netOwnership';
 import { acteursEnJeu, actorIn, corpsDuCouple, inBattleId } from './monde/combatants';
 import { detenteurDuCiblage } from './targetingHolder';
-import { entiteDAction } from './combatLog';
 import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
-import { derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import type { BuiltCascadeStep } from './stepBrand';
-import { DIFFICULTE_DE_LA_GARDE_PAR_FM } from '../engine/ops';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { chargeArmee, intentionLocale } from './localIntent';
 import { t, type MsgKey } from '../i18n';
@@ -86,6 +84,7 @@ import {
   overcastTargetCandidates,
   ciblesDuBalayage,
   ciblesDeLaDoubleFrappe,
+  etapeDeProtection,
   castZoneSpell,
   castSpell,
   spellSightOf,
@@ -132,7 +131,7 @@ export type HoverTargeting =
    *  d'une attaque qui coûte l'Action, l'Action dépensée ; `tirEmpecheParLeTemps` = le temps rend l'arme inutilisable
    *  (`AttackPreview.blocked` à `'temps'`). */
   | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
-  /** Mode Soin armé : allié soignable à portée, mais aucun soin de combat ne s'offre (`modesDOuverture`). */
+  /** Mode Soin armé : allié soignable à portée, mais aucun soin de combat ne s'offre (`ouvertureDuSoin`). */
   | { kind: 'invalid'; reason: 'sans-soin-de-combat' }
   | {
       kind: 'ok';
@@ -320,12 +319,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   // 2ᵉ écriture ferait diverger ce que le survol montre de ce que le geste fait.
   const horsAtteinte = castTargetBlock(get, active, spell, target);
   if (horsAtteinte) return horsAtteinte.reason === 'cible-invalide' ? { kind: 'none' } : { kind: 'invalid', reason: horsAtteinte.reason };
-  const pv = previewCast(active, spell, {
-    missile,
-    // L'affordance de survol vise une CIBLE désignée : elle annonce la cible réelle (protection de
-    // la victime + Domaine/environnement), la même que la modale et que le jet.
-    ctx: { s, target },
-  }, cat);
+  const pv = previewCast(s, { missile: toucheParLIncantation(spell) }, active, target, spell, false, cat);
   const dmg = missile ? missileDamage(spell) : null;
   return {
     kind: 'ok',
@@ -524,20 +518,19 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
 }
 
 /** Alliés soignables à portée de `active` (soi et son camp au contact). */
-const soignablesAPortee = ({ battle, scene }: Pick<Jeu, 'battle' | 'scene'>, active: Combatant, cat: Catalogue): Combatant[] =>
-  battle ? healableTargets(campAuContact(scene, battle, active), cat) : [];
+const soignablesAPortee = (s: Jeu, active: Combatant): Combatant[] =>
+  (s.battle ? campAuContact(s.scene, s.battle, active).filter((c) => estSoignable(s, active, c)) : []);
 
 /** Mode SOIN (Guérison, LDB 09 ; Dextérité sous Bandages, LDB 74 l.41) : réticule « Soigner » sur soi + alliés
- *  adjacents qu'un soin de combat ouvert par `active` atteint (`modesDOuverture`) ; à portée sans soin de combat, la
+ *  adjacents qu'un soin de combat ouvert par `active` atteint (`ouvertureDuSoin`) ; à portée sans soin de combat, la
  *  cible est refusée au clic. */
 function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
   const s = get();
   const cat = catalogueDu(s);
-  if (!soignablesAPortee(s, active, cat).some((c) => c.id === target.id)) return { kind: 'none' };
-  const mode = modesDOuverture(target, active, cat)[0];
-  if (!mode) return { kind: 'invalid', reason: 'sans-soin-de-combat' };
-  const test = garanti(soinDOuverture(active, mode, target, cat), mode, 'soin ouvert').test;
-  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDuSoin(test, cat, null, mode), base: 0, mod: 0, dmg: null };
+  if (!soignablesAPortee(s, active).some((c) => c.id === target.id)) return { kind: 'none' };
+  const ouverture = ouvertureDuSoin(s, active, target);
+  if (!estUneOuverture(ouverture)) return { kind: 'invalid', reason: 'sans-soin-de-combat' };
+  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDuSoin(ouverture.test, cat, null, ouverture.mode), base: 0, mod: 0, dmg: null };
 }
 
 /** Sorts permanents dissipables PORTÉS par un combattant donné (regroupés par (sort, lanceur) —
@@ -681,13 +674,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // LDB 41 l.142 : le Test de la cible bénie précède tout engagement, charge comprise ; son applier `protection` rejoue
   // ce clic, la garde franchie (`wardCleared`).
   if (!opts?.wardCleared && hasActiveFlag(target, 'attackWardFM')) {
-    const etape = monoStep({
-      id: idDansLaSequence(get, 'protection'), kind: 'protection', label: t('fenetre.protection'), actor: active,
-      ligne: { test: { characteristic: 'force-mentale' } }, difficulty: DIFFICULTE_DE_LA_GARDE_PAR_FM,
-      stake: stakeRef('flux', 'protection-test', undefined, cat),
-      meta: { source: entiteDAction('attaque'), adversaire: target.id, ...(opts?.intentionId ? { intentionId: opts.intentionId } : {}) },
-      annulable: {},
-    }, cat);
+    const etape = etapeDeProtection(get, active, target, opts?.intentionId ? { intentionId: opts.intentionId } : {});
     if (etape) ouvrirLEtape(get, set, etape, t('fenetre.protection'));
     return;
   }
@@ -860,9 +847,8 @@ const BATTERY_MODE = {
 const HEAL_MODE = {
   id: 'soins', affordance: healAffordance, anneauCandidats: 'ami',
   candidates: (get, active) => {
-    const s: Jeu & Partial<CatalogueDeLaPartie> = get();
-    const cat = catalogueDu(s);
-    return soignablesAPortee(s, active, cat).filter((c) => modesDOuverture(c, active, cat).length > 0);
+    const s = get();
+    return soignablesAPortee(s, active).filter((c) => estUneOuverture(ouvertureDuSoin(s, active, c)));
   },
   // L'acte d'ouverture et son refus vivent dans `ouvrirLaGuerison` ; la modale bascule l'acte (`jetRegler('soins', 'mode')`).
   commitCombatant: (get, _set, _active, id) => get().ouvrirLaGuerison(id),

@@ -71,4 +71,7 @@ export const EXEMPTIONS_ESPACE = [
   { fichier: "Source/Warhammer v4 - Nuits agitees & dures journees/08 - Une nuit a l'Opera.md", ancre: /^Une fois dans le couloir menan/, jetons: 1, raison: "PDF p.43 : haîne devant son personnel : «Trouvez-moi le fichu sorcier", date: '2026-12-02' },
   { fichier: "Source/Warhammer v4 - Nuits agitees & dures journees/10 - le mariage de nastassia.md", ancre: /^Il se peut aussi que le couple/, jetons: 1, raison: "PDF p.64 : illée en homme, rien de moins? lorsqu’elle", date: '2026-12-02' },
   { fichier: "Source/Warhammer v4 - Nuits agitees & dures journees/10 - le mariage de nastassia.md", ancre: /^\*\*Traits:\*\* Arme \(Griffes\) \+7,/, jetons: 1, raison: "PDF p.67 : Traits: Arme (Griffes) +7, Endurant,", date: '2026-12-02' },
+  { fichier: "Source/Warhammer v4 - 5.0 L'Empire en Ruine/003 - Credits.md", ancre: /^\*\*Illustrations :\*\* Michael Fitzpatrick/, jetons: 1, raison: "PDF p.6 : (Max) Éditeur: Dominic McDowall", date: '2026-12-22' },
+  { fichier: "Source/Warhammer v4 - 5.0 L'Empire en Ruine/071 - Du stress a Streissen.md", ancre: /^En 2456 CI, les efforts militants/, jetons: 1, raison: "PDF p.127 : Elle mena une campagne discrète; mais implacable", date: '2026-12-22' },
+  { fichier: "Source/Warhammer v4 - 5.0 L'Empire en Ruine/079 - Le clan Jabo'fou.md", ancre: /^\*\*Compétences :\*\* Calme 42, Charme 49/, jetons: 1, raison: "PDF p.145 : Focalisation (WAAAGH!) 52, Intimidation 37", date: '2026-12-22' },
 ]

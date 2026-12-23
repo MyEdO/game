@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
 import { aireOrientee } from '../../../geometry/contour';
+import { battantsOuverts } from '../bati/charniere';
 import { portesDuDedans } from './batir';
 import { espaceLibre } from './espaceLibre';
 import { type CorpsDuNiveau, HAUTEUR_DE_TETE_M, planDuBatiment, tronconsDeVolee, type PlanDuBatiment } from './plan';
 import { atteindre, signalementsDuBatiment } from './verifications';
+import { accesAuxVolees, desservir } from './volees';
 
 const rectangle = (x0: number, y0: number, x1: number, y1: number) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
 const releve = (...r: [number, number, number, number]) => rectangle(...r).map(({ x, y }) => ({ x, z: y }));
@@ -119,6 +121,12 @@ describe('espaceLibre', () => {
     expect(toutes.avancer({ x: 4.5, y: 3 }, { x: 4.6, y: 3 }, 0)).toBeNull();
   });
 
+  it('décolle du garde-corps d’en haut le marcheur qui y pousse, et le mène à l’étage', () => {
+    let ici = { p: { x: 9.05, y: 3.6 }, y: toutes.sol({ x: 9.05, y: 3.6 }, 1.5)! };
+    for (let i = 0; i < 80; i++) ici = toutes.avancer(ici.p, { x: ici.p.x - 0.03, y: ici.p.y - 0.1 }, ici.y) ?? ici;
+    expect([ici.y, ici.p.y < 1.5]).toEqual([3, true]);
+  });
+
   it('ne tombe pas dans la trémie, et n’entre pas dans la volée par le côté', () => {
     expect(toutes.aller({ x: 7, y: 3 }, { x: 9.2, y: 3 }, 3)).toBeNull();
     expect(toutes.aller({ x: 7, y: 4.5 }, { x: 9.2, y: 4.5 }, 0)).toBeNull();
@@ -142,7 +150,7 @@ describe('signalementsDuBatiment', () => {
     const b = avec({ locaux: undefined, pieces: MAISON.pieces!.map(({ local: _, ...p }) => p) });
     const plan = batir(b, undefined, [RUE, { id: 'porte-du-logis', x: 7.5, z: 8, largeur: 1, hauteur: 2.1 }]);
     const armoire = (x: number) => [{ bas: 0, haut: 2, contour: rectangle(x, 5, x + 0.6, 7.8) }];
-    expect(signalementsDuBatiment(b, plan, armoire(4.2))).toEqual(['Un meuble, un conduit ou une maison voisine gêne le passage « essai|arriere-boutique ».']);
+    expect(signalementsDuBatiment(b, plan, armoire(4.2))).toEqual(['Un meuble, une porte ouverte, un conduit ou une maison voisine gêne le passage « essai|arriere-boutique ».']);
     expect(signalementsDuBatiment(b, plan, armoire(0.3))).toEqual([]);
   });
 
@@ -178,5 +186,47 @@ describe('portesDuDedans', () => {
       const [porte] = portesDuDedans(planDuBatiment(b, [niveau(0, 'maison', contour), niveau(1, 'maison', contour)]), 'maison');
       expect(porte).toMatchObject({ id: 'essai|galerie', baseM: 3, epaisseurM: 0.25, nz: -1 });
     }
+  });
+
+  it('ouvre une porte de cloison dans la pièce qui a le moins de passages, de quelque côté qu’elle soit', () => {
+    const couloirA = (x: number, z: number, piece: string): Batiment => ({
+      id: 'essai', emprises: ['maison'],
+      pieces: [
+        { id: 'ouest', label: 'Ouest', niveau: 0, contour: releve(0, 0, 5, 8) },
+        { id: 'est', label: 'Est', niveau: 0, contour: releve(5, 0, 10, 4) },
+        { id: 'sud', label: 'Sud', niveau: 0, contour: releve(5, 4, 10, 8) },
+      ],
+      passages: [
+        { type: 'baie', id: 'commune', niveau: 0, x: 5, z: 2, largeurM: 0.9, hauteurM: 2, battant: 'ferme' },
+        { type: 'baie', id: piece, niveau: 0, x, z, largeurM: 0.9, hauteurM: 2, battant: 'ferme' },
+      ],
+    });
+    const commune = (b: Batiment) => portesDuDedans(planDuBatiment(b, [niveau(0)]), 'maison').find((p) => p.id === 'essai|commune')!;
+    expect(commune(couloirA(5, 6, 'sud-ouest')).nx, 'l’ouest a deux portes : elle s’ouvre à l’est').toBeCloseTo(-1);
+    expect(commune(couloirA(7.5, 4, 'sud-est')).nx, 'l’est a deux portes : elle s’ouvre à l’ouest').toBeCloseTo(1);
+  });
+});
+
+describe('desservir', () => {
+  const entree = (x: number, z: number, nx: number, nz: number) => ({ id: 'entree', emprise: 'maison', cote: 0, x, z, nx, nz, largeur: 1.56, hauteur: 2.35, gondADroite: true as const });
+  const monter = (l: number, p: number, porte: ReturnType<typeof entree>) => {
+    const corps = [niveau(0, 'maison', rectangle(0, 0, l, p)), niveau(1, 'maison', rectangle(0, 0, l, p))], base: Batiment = { id: 'maison', emprises: ['maison'] };
+    const { passages, manque } = desservir({ base, corps, balcons: [], portes: [porte], emprise: 'maison', vitres: [], aveugles: [], souches: [], tournante: false });
+    return { manque, plan: planDuBatiment({ ...base, passages }, corps, [porte]) };
+  };
+
+  it('laisse joindre le pied de l’escalier la porte grande ouverte', () => {
+    for (const [l, p] of [[4.4, 6], [5, 5.4], [6, 5]]) for (const x of [1.4, l / 2, l - 1.4]) {
+      const porte = entree(x, 0, 0, -1), { manque, plan } = monter(l, p, porte);
+      expect([l, p, x, manque, atteindre(plan, { pleins: battantsOuverts([porte]) }).passages[0].foules[1]]).toEqual([l, p, x, [], true]);
+    }
+  });
+
+  it('refuse le conduit qui barre le pied de l’escalier, et lui seul', () => {
+    const porte = entree(2.2, 0, 0, -1), { plan } = monter(4.4, 6, porte), libre = accesAuxVolees(plan, [porte]);
+    const conduit = (...r: [number, number, number, number]) => [{ emprise: 'maison', bas: 0, haut: 2, contour: rectangle(...r) }];
+    const { a } = plan.volees[0].troncons[0];
+    expect(libre(conduit(a.x - 0.3, a.y - 1, a.x + 0.3, a.y - 0.3)) && libre(conduit(a.x - 0.3, a.y + 0.3, a.x + 0.3, a.y + 1))).toBe(false);
+    expect(libre([])).toBe(true);
   });
 });

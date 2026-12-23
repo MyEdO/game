@@ -5,7 +5,7 @@ import type { Jeu, NetState } from './etat';
 import type { Intention } from './partie';
 import type { Combatant } from '../engine/types';
 import type { IdDeCompagnie } from './designations';
-import { estReservisteHorsGroupe, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
+import { estMembreHorsGroupe, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
 import { compagnieDeTenue, compagnieParId, compagnieTenante, detachesDeLaCompagnie, effectifDeLaCompagnie, placeDuHeros, refusDeLaTenue } from './compagnies';
 import { WORLD_STEP_OWNER } from './pendings';
 import { participantDuSiege, participantsConnus, sansParticipantDuSiege, type IdParticipantDeCampagne } from './participantsDeCampagne';
@@ -153,7 +153,7 @@ export function attribuerLeHeros(net: NetState, party: GroupeAssis['party'], her
 }
 
 /** Ce que lit l'attribution d'une compagnie : le réseau, les compagnies et ce que tient l'IA (`compagnieTenante`). */
-type CompagniesALaTable = Pick<Jeu, 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>;
+type CompagniesALaTable = Pick<Jeu, 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
 
 /** Le refus d'attribuer la compagnie `id` au siège `siege` (`null` : la rendre au siège du monde) : une compagnie
  *  inconnue, celle du groupe (chacun de ses héros a son siège, `siegeDuHeros`), une compagnie tenue par l'IA
@@ -336,7 +336,7 @@ export function conduitParLeSiegeDuMonde(s: Pick<Jeu, 'battle' | 'net' | 'compag
 }
 
 /** Ce que lit la tenue d'un combattant par un siège (`siegeDe`). */
-type TenueDesCombattants = Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>;
+type TenueDesCombattants = Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
 
 /** Le siège qui possède ce combattant : une possession en jeu (`possessionEnJeu`) est au siège de son propriétaire
  *  (LDB 75 l.11) ; un héros placé (`placeDuHeros`) que tient la compagnie du groupe (`compagnieDeTenue`) au sien
@@ -364,13 +364,13 @@ export function seatOwns(s: TenueDesCombattants, seat: number, combatantId: stri
  * surface aussi — c'est SON joueur qui roulera. Les gardes RAW restent au site appelant (Défense :
  * portée de mêlée, `rangedDefenseModes` — un tir sans mode de défense RAW reste NON OPPOSÉ,
  * LDB 13 l.125 ; Contre-sort : éligibilité `counterspellCandidates`, LDB 46 l.156).
- * Un réserviste hors du groupe (`estReservisteHorsGroupe`) roule en silence, sauf s'il est tenu par la compagnie du groupe
+ * Un membre hors du groupe (`estMembreHorsGroupe`) roule en silence, sauf s'il est tenu par la compagnie du groupe
  * (`compagnieDeTenue`, un détaché, MyEdO/game#7015).
  * SOURCE UNIQUE du surfaçage RÉACTIF : Défense (#989) ; atteint par id (`tenuParUnHumain`), les étapes de la cascade,
  * déclarations de Contre-sort comprises (#1028).
  */
 export function jetSurfaced(s: Jeu, c: Combatant): boolean {
-  if (c.kind === 'heros') return !c.aiControlled && !(estReservisteHorsGroupe(s, c.id) && compagnieDeTenue(s, placeDuHeros(s, c.id)!) !== s.compagnieDuGroupe) && !compagnieTenante(s, c.id);
+  if (c.kind === 'heros') return !c.aiControlled && !(estMembreHorsGroupe(s, c.id) && compagnieDeTenue(s, placeDuHeros(s, c.id)!) !== s.compagnieDuGroupe) && !compagnieTenante(s, c.id);
   if (c.kind === 'ennemi') return s.net.gmSeat != null && !compagnieTenante(s, c.id);
   return false;
 }

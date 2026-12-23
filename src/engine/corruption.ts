@@ -32,6 +32,7 @@ import { tablesDuTirage, traitsOctroyes } from './traitOctroye';
 import type { TableDeCibles } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { mutationKindSchema } from '../data/schemas/grammaire/valeurs';
+import { effetsAgissants } from './suspension';
 
 export type ExposureLevel = 'mineure' | 'moderee' | 'majeure';
 
@@ -51,7 +52,7 @@ export function easeExposure(level: ExposureLevel, steps: number): ExposureLevel
 /** Crans d'atténuation d'Influence corruptrice portés par le combattant (op `corruptionExposure`
  *  `easeSteps` exécutée → `ActiveEffect.corruptionEase`). Σ des abris actifs. PUR. */
 export function corruptionEaseSteps(c: Combatant): number {
-  return (c.activeEffects ?? []).reduce((s, e) => s + (e.corruptionEase ?? 0), 0);
+  return effetsAgissants(c).reduce((s, e) => s + (e.corruptionEase ?? 0), 0);
 }
 
 /** Alignement d'une SOURCE de Corruption (Puissance du Chaos) : si fourni, choisit la table EDOC
