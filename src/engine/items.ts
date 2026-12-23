@@ -2566,6 +2566,7 @@ export function loadWeapon(
   const reg: WeaponLoadState = poste ?? loadRegister(c, weapon!, 'ecriture');
   reg.loaded = true;
   reg.reloadProgress = 0;
+  reg.degagement = undefined;
   reg.loadedAmmoUid = captured;
   if (weapon) reg.chambered = magazineSize(weapon, cat); // LDB 62 l.229, l.231
 }
@@ -2585,8 +2586,9 @@ export function chargerLesArmesDuCombattant(
 /** DÉCHARGE une arme : efface ENSEMBLE, DANS SON REGISTRE, l'état de charge et la munition capturée.
  *  PROPRIÉTAIRE UNIQUE de l'effacement : coup parti, bordée, bascule de munition sur une arme chargée
  *  (`docs/plans/2026-08-16-hud-combat.md` §1). `poste` fourni SANS arme = décharge de la seule pièce (bordée).
- *  Aucune munition n'est détruite : le décompte du stock n'a lieu qu'au tir (`consumeAmmo`). Mute en place. */
-export function unloadWeapon(c?: Combatant, weapon?: Weapon, poste?: ShipPoste): void {
+ *  Aucune munition n'est détruite : le décompte du stock n'a lieu qu'au tir (`consumeAmmo`). `degagement` : les Actions qui
+ *  la rechargent à la place de sa Recharge (DPG 27 l.16). Mute en place. */
+export function unloadWeapon(c?: Combatant, weapon?: Weapon, poste?: ShipPoste, degagement?: number): void {
   const regs: WeaponLoadState[] = [];
   if (poste) regs.push(poste);
   if (c && weapon) {
@@ -2596,6 +2598,7 @@ export function unloadWeapon(c?: Combatant, weapon?: Weapon, poste?: ShipPoste):
   for (const reg of regs) {
     reg.loaded = false;
     reg.reloadProgress = 0;
+    reg.degagement = degagement;
     reg.loadedAmmoUid = undefined;
     reg.chambered = undefined; // LDB 62 l.229, l.231
   }

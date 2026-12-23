@@ -1,10 +1,8 @@
 /** LDB 05 ; LDB 05 l.594-699, l.705-768 ; NADJ 15 l.63-72, l.80-112 ; ADE II 02 l.278-382 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { structureDuDomaine } from '../grammaire/interne/domaine';
-import { nommerChamps } from '../grammaire/meta';
-import { echangeDeDotationSchema } from '../grammaire/reference';
 import {
+  echangesDeRaceSchema,
   jetDeRaceSchema,
   suffixesPatronymiquesSchema,
   tableauDeCouleurSchema,
@@ -12,7 +10,7 @@ import {
   type TableauDeCouleurDeRace,
 } from '../grammaire/documentDeRace';
 import { raffinementDeCatalogue, ref } from '../grammaire/ref';
-import { ecartsDuDeDeLaTable, sourceRefSchema } from '../grammaire/valeurs';
+import { ecartsDuDeDeLaTable } from '../grammaire/valeurs';
 import { file as fichierDesYeux } from './eyes';
 import { file as fichierDesCheveux } from './hairs';
 
@@ -43,16 +41,6 @@ const verifierLesTableauxDeCouleur = raffinementDeCatalogue((lire) => {
   };
 });
 
-/** DPG 20 l.31-45 */
-const echangesSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  gatedByRule: ref('regleOptionnelle').optional(),
-  source: sourceRefSchema,
-  maison: z.string().min(1).optional(),
-  lignes: z.array(echangeDeDotationSchema).min(1),
-}), {
-  gatedByRule: { label: 'règle optionnelle requise' }, source: { label: 'source' }, maison: { label: 'maison' }, lignes: { label: 'échanges' },
-}), { raison: 'les échanges de dotations d’une race, sous une seule règle et une seule source', ticket: 7493 });
-
 const champs = {
   individu: z.string().min(1),
   groupe: z.string().min(1),
@@ -68,7 +56,7 @@ const champs = {
   taille: jetDeRaceSchema,
   eyes: tableauDesYeuxSchema,
   hairs: tableauDeCouleurSchema,
-  echanges: echangesSchema.optional(),
+  echanges: echangesDeRaceSchema.optional(),
 };
 
 const doc = document(

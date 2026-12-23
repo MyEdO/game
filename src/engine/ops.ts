@@ -2927,6 +2927,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'conditionWard':
+      case 'assiseFerme':
       case 'incomingAttackMod': {
         const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
@@ -3014,12 +3015,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const duration = dureeDeclaree(o, ctx, sujets, { scale: 'permanent' });
         const memeFin = (d: Duration): boolean => d.scale === duration.scale && (d.scale !== 'tours' || (duration.scale === 'tours' && d.par === duration.par));
         const pose = (target.activeEffects ?? []).filter((e) => e.effectId === o.effet && memeFin(e.duration));
-        if (duration.scale === 'permanent' && pose.length) break;
+        if (duration.scale === 'permanent' && pose.length && !o.surPlace) break;
         const remplaces: Applique = [];
         removeActiveEffects(target, (e) => pose.includes(e), remplaces, cat);
         applyActiveEffect(target, {
           label: libelleDeValeur(effetDurableSchema, o.effet), bonus: 0, duration, effectId: o.effet, ...(o.passive ? { passive: structuredClone(o.passive) } : {}),
-          ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}),
+          ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}), ...(o.surPlace && target.pos ? { surPlace: { ...target.pos } } : {}),
         }, remplaces, cat);
         absorber(remplaces);
         const { durationRounds: _rounds, jusquALaFinDuProchainTour: _tour, finDeRencontre: _rencontre, ...posee } = o;

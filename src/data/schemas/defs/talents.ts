@@ -29,9 +29,8 @@ import {
   type EntreeAGeste,
 } from '../grammaire/mecanique';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
-import { structureDuDomaine } from '../grammaire/interne/domaine';
+import { metierIllegalSchema } from '../grammaire/metierIllegal';
 import { ref, refs } from '../grammaire/ref';
-import { sommeSchema } from '../grammaire/reference';
 import { surincantationDuDomaineSchema } from '../grammaire/sort';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 
@@ -119,26 +118,6 @@ const talentTestSchema = nommerChamps(z.strictObject({
 
 // ── CombatFeature (src/engine/combatFeatures/types.ts) — PROMU dans `grammaire/valeurs.ts` (#563, SOURCE
 // UNIQUE) : `combatFeatureSchema` importé ci-dessus ; `variantOf` est composé par la fabrique.
-
-/** Le métier illégal que donne un Talent. LDB 10 l.287-300 ; DPG 20 l.53 */
-const metierIllegalSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  revenus: z.array(sommeSchema).min(1),
-  entreSoi: refs('groupe', { min: 1 }),
-  levePar: ref('talent'),
-  auChoixChezLesSiens: structureDuDomaine(nommerChamps(z.strictObject({
-    regle: ref('regleOptionnelle'),
-    race: ref('race'),
-    quand: conditionSchema,
-    aupresDe: refs('groupe', { min: 1 }),
-  }), {
-    regle: { label: 'règle optionnelle requise' }, race: { label: 'race du porteur' }, quand: { label: 'lieu où il s’en garde' }, aupresDe: { label: 'public devant qui il s’en garde' },
-  }), { raison: 'la réserve d’une race chez les siens, que seul ce métier déclare', ticket: 7493 }),
-}), {
-  revenus: { label: 'Revenus en plus', hint: 'Par Niveau de carrière et par fois où le Talent est pris ; au-delà du dernier, le dernier' },
-  entreSoi: { label: 'Entre soi', hint: 'Devant ces groupes, le Statut du porteur se compte sans perte' },
-  levePar: { label: 'Talent qui rend le Statut perdu' },
-  auChoixChezLesSiens: { label: 'Sans effet chez les siens' },
-}), { raison: 'le métier illégal d’un Talent : ses Revenus en plus et le Statut qu’il coûte', ticket: 7493 });
 
 /** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */

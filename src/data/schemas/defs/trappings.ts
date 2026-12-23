@@ -327,6 +327,8 @@ const doc = document(
     preparations: listeCle(preparationDObjetSchema, 'id').optional(),
     /** LDB 67 l.13 ; MSR 08 l.70 */
     reutilisable: z.literal(true).optional(),
+    /** DPG 26 l.31 */
+    payeDuMouvement: z.literal(true).optional(),
     /** LDB 67 l.13 ; CRB 091 l.9 */
     roundsDeTraitement: z.number().int().min(2).optional(),
     container: contenantSchema.optional(),
@@ -438,6 +440,7 @@ const doc = document(
     dose: { label: 'Dose', hint: 'Période au cours de laquelle un même buveur ne prend qu’une dose de l’objet' },
     preparation: { label: 'Préparation par défaut', hint: 'La forme sous laquelle l’objet s’emploie d’ordinaire' },
     preparations: { label: 'Autres préparations', hint: 'Les autres formes sous lesquelles l’objet s’emploie, chacune avec ses effets, sa durée et sa Dose' },
+    payeDuMouvement: { label: 'Payé du Mouvement', hint: 'L’usage prend tout le Mouvement du Tour : en combat seulement, avant d’avoir bougé' },
     reutilisable: { label: 'Réutilisable', hint: 'L’usage ne consomme pas l’objet : il reste à son porteur (outil, nécessaire)' },
     roundsDeTraitement: { label: 'Durée du traitement (Rounds)', hint: 'Le Test de soin se joue au dernier de ces Rounds, chacun coûtant l’Action du soigneur ; absent : un Round' },
     container: { label: 'Capacité de contenant', hint: 'Quantité que l’objet peut ranger' },

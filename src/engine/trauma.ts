@@ -51,7 +51,7 @@ import { refDeRegle } from './reglesChiffrees';
 import { pionsIgnores } from './combatFeatures/dispatch';
 import { talentPassiveMods, traitsConferes } from './talentsPossedes';
 import { diseasePassiveOps } from './passifsDeMaladie';
-import { sourceSuspended, effetsAgissants } from './suspension';
+import { sourceSuspended, effetEnPlace, effetsAgissants } from './suspension';
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
 import { drunkCharPenalties, SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
 import { wornSocialMods, qualityWearMods, horsDeSaTailleMods } from './wearPenalty';
@@ -1189,6 +1189,7 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
     // Canal UNIQUE des passifs d'effet (#1695, `ActiveEffect.passive`) : toute op qu'un effet porte
     // s'annonce ICI au nom de l'effet, donc suspendable (`sourceSuspended`). Une op `condition` y devient
     // un pion DÉRIVÉ que la réconciliation pose et retire AVEC l'effet (LDB 48 l.495).
+    if (!effetEnPlace(c, e)) continue;
     for (const op of e.passive ?? []) out.push({ op, kind: 'magique', src: effectRef(e), label: e.label, duration: e.duration });
   }
   // SUSPENSION d'une source (`engine/suspension.ts`) : tout ce qu'une source suspendue émet est écarté
@@ -1258,12 +1259,12 @@ export function passiveMoveMod(c: Combatant, cat: Catalogue = catalogueDuProcess
   return mods.reduce((s, o) => (o.plancher === undefined ? s : s + malusAuPlancher(o.mod, o.plancher, c.movement + s)), libres);
 }
 
-/** Σ des `skillMod` ADDITIFS (mutation/qualité/port d'armure, kind `intrinseque`) s'appliquant au Test `skill`
+/** Les `skillMod` ADDITIFS (mutation/qualité/port d'armure, kind `intrinseque`), les siens et ceux qu'une aura lui projette (`passifsProjetes`), s'appliquant au Test `skill`
  *  (skillId STABLE) — match EXACT par id. Lu par `testValue` ; distinct des pénalités de séquelles
  *  (`traumaSkillPenalty`). */
 export function passiveSkillParts(c: Combatant, skill: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   if (!skill) return [];
-  return pmodsFull(c, 'skillMod', true, cat).filter((m) => (m.op as Extract<GameOp, { op: 'skillMod' }>).skill.id === skill);
+  return [...pmodsFull(c, 'skillMod', true, cat), ...filtrerPmods(c.passifsProjetes ?? [], 'skillMod', true)].filter((m) => (m.op as Extract<GameOp, { op: 'skillMod' }>).skill.id === skill);
 }
 
 /** Σ de `passiveSkillParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */

@@ -1767,6 +1767,62 @@
     }
   },
   {
+    "id": "pavois-porte",
+    "type": "traits",
+    "label": "Pavois porté",
+    "icon": "voyage/en-selle",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "shield-platform",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "1cc268aa82cf1ec1"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 26 l.19-23"
+    },
+    "capabilities": {
+      "monture": true,
+      "montureDeGuerre": true
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "prestige-du-pavois"
+        },
+        "aura": {
+          "portee": 0,
+          "affects": "allies",
+          "passive": [
+            {
+              "op": "skillMod",
+              "skill": {
+                "id": "perception"
+              },
+              "mod": 10
+            },
+            {
+              "op": "skillMod",
+              "skill": {
+                "id": "commandement"
+              },
+              "mod": 10
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "id": "effraye",
     "type": "traits",
     "label": "Effrayé",

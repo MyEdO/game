@@ -1037,13 +1037,15 @@ function effectGlobalTestMod(e: ActiveEffect): number {
   return e.testModChar == null ? (e.testMod ?? 0) : 0;
 }
 
-/** Lignes des `testMod` GLOBAUX d'effets actifs, partagées par les deux détails nommés, chacun borné à son contexte
+/** Lignes des `testMod` d'effets actifs, posés ou passifs (`ActiveEffect.passive`), partagées par les deux détails nommés, chacun borné à son contexte
  *  (`testModContexte`) qui doit être celui du Test (`ctx.contexte`) : les Sorts entre eux (LDB 46 l.119) et une même
  *  Prière (LDB 40 l.19) gardent meilleur bonus et pire pénalité (`retenirParPool`) ; le reste se somme (LDB 14 l.95).
  *  Hors du pool des États (LDB 16 l.13) et du gate `ignoreStatePenalties`. LDB 09 l.126 */
-function effectGlobalTestLines(c: Combatant, ctx: PorteeDuTest, cat: Catalogue): ModLine[] {
-  const lignes: (ModLine & { pool?: string })[] = effetsAgissants(c).filter((e) => effetDuTest(e, ctx, cat))
-    .map((e) => ({ label: e.label, value: effectGlobalTestMod(e), famille: 'jet', ref: effectRef(e), pool: effectPool(e, cat) }));
+function effectGlobalTestLines(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): ModLine[] {
+  const lignes: (ModLine & { pool?: string })[] = effetsAgissants(c).flatMap((e) => [
+    ...(effetDuTest(e, ctx, cat) ? [effectGlobalTestMod(e)] : []),
+    ...(e.passive ?? []).flatMap((op) => (op.op === 'testMod' && op.unite == null && etatScopeApplies(op, ctx, cat) ? [op.amount] : [])),
+  ].map((value) => ({ label: e.label, value, famille: 'jet' as const, ref: effectRef(e), pool: effectPool(e, cat) })));
   return retenirParPool(lignes).map(({ pool: _pool, ...ligne }) => ligne);
 }
 

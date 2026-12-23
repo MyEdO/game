@@ -244,6 +244,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'nourriParLeFourrage': return { op: 'nourriParLeFourrage' };
     case 'nourrirLesSiens': return { op: 'nourrirLesSiens', autres: 1, milieux: [''], outils: [''] };
     case 'weatherWard': return { op: 'weatherWard' };
+    case 'assiseFerme': return { op: 'assiseFerme' };
     case 'deathWard': return { op: 'deathWard' };
     case 'conditionWard': return { op: 'conditionWard', etats: [''] };
     case 'damageArmour': return { op: 'damageArmour', material: 'cuir' };

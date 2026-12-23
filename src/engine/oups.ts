@@ -32,6 +32,10 @@ export interface OupsResolved {
   jetDuTest?: number;
   /** L'arme de cet Incident de Tir explose, touchant à ce DR ; absent, elle ne part pas. LDB 14 l.34 ; CRB 036 l.108-113 */
   explosion?: { dr: number };
+  /** Les Actions, à jeter, qui dégagent et rechargent l'arme à la place de sa Recharge. DPG 27 l.16 */
+  degagement?: DiceSpec;
+  /** La chance sur 100 que l'arme reste chargée et tire au Round suivant. DPG 27 l.17 */
+  longFeu?: number;
 }
 
 /** La table que tire une Maladresse : le Tableau des Oups !, ou celle de l'Incident de Tir. CRB 036 l.102 */
@@ -69,13 +73,16 @@ export const incidentAChaqueTir = (arme: Weapon, cat: Catalogue): boolean => cau
 
 /** L'Incident de Tir que cause ce jet de Maladresse sous le cœur de `cat` : résolu par le jet même, ou à tirer sur sa
  *  table (`desDOups`) ; `null` hors incident, dont les jets sont ceux de la qualité `incidentDeTir` de l'arme, sinon ceux
- *  du cœur. LDB 14 l.19, l.34 ; CRB 036 l.102 ; DPG 25 l.64 ; DPG 27 l.58 ; ADE I 08 l.99 */
-export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalogue = catalogueDuProcessus()): OupsResolved | IncidentATirer | null {
+ *  du cœur ; `auLoin` : le coup vise au-delà de la Portée moyenne. LDB 14 l.19, l.34 ; CRB 036 l.102 ; DPG 25 l.64 ;
+ *  DPG 27 l.42, l.58 ; ADE I 08 l.99 */
+export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalogue = catalogueDuProcessus(), auLoin = false): OupsResolved | IncidentATirer | null {
   if (!armeAPoudre(arme, cat)) return null;
   const { jets } = incidentDeTirDuCoeur(cat);
   const pair = jetDeMaladresse % 2 === 0;
   const cause = causeDIncident(arme, cat);
-  const incident = !cause ? jets === 'pairs' ? pair : jets.includes(jetDeMaladresse)
+  const duCoeur = jets === 'pairs' ? pair : jets === 'doubles' ? isDoubleRoll(jetDeMaladresse) : jets.includes(jetDeMaladresse);
+  const incident = !cause ? duCoeur
+    : cause === 'auLoin' ? auLoin || duCoeur
     : cause === 'chaqueTir' || (cause === 'doubleZero' ? jetDeMaladresse === 100 : pair && isDoubleRoll(jetDeMaladresse));
   if (!incident) return null;
   if (tableDIncidentDeTir(cat)) return { tableau: 'incidentDeTir', jetDuTest: jetDeMaladresse };
@@ -87,8 +94,8 @@ export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalo
 export function lireLesOups(die: number, tableau: TableauDeMaladresse, cat: Catalogue): OupsResolved {
   if (tableau === 'incidentDeTir') {
     const table = garanti(tableDIncidentDeTir(cat), 'oups.json', 'table de l’Incident de Tir');
-    const { id, label, explosion } = findTableEntry(table.entries, die);
-    return { id, roll: die, kind: 'misfire', label, ...(explosion ? { explosion } : {}) };
+    const { id, label, explosion, degagement, longFeu } = findTableEntry(table.entries, die);
+    return { id, roll: die, kind: 'misfire', label, ...(explosion ? { explosion } : {}), ...(degagement ? { degagement } : {}), ...(longFeu ? { longFeu } : {}) };
   }
   const entry = findTableEntry(oupsTable(cat), die);
   return { id: entry.id, roll: die, kind: entry.kind, label: entry.label, ...(entry.mod !== undefined ? { mod: entry.mod } : {}) };
@@ -156,7 +163,8 @@ const deSolide = (cle: string, indice: number, arme: string): DemandeDeCasse =>
  *  - `tirage`      : la table de la Maladresse (LDB 14 l.21-30 ; CRB 036 l.102) ; les suivants dépendent de sa rangée ;
  *  - `solide`      : la Sauvegarde Solide (`LDB 60 l.30`), dès qu'une cause au moins casse l'arme —
  *                    Bâclé (`LDB 60 l.50`), Incident de tir (`LDB 14 l.34`) ;
- *  - `salve-table` : une arme à Atout *Salve* tire EN PLUS sur sa table (`AA 10 l.264`).
+ *  - `salve-table` : une arme à Atout *Salve* tire EN PLUS sur sa table (`AA 10 l.264`) ;
+ *  - `long-feu`, puis `degagement` si le coup est perdu : la rangée de l'Incident de Tir qui les porte (`DPG 27 l.16-17`).
  *
  * UNE sauvegarde Solide par Maladresse, lue par chacune de ses causes de cassure (tableau de Salve
  * compris, `AA 10 l.274-276`) : #1508, commentaire du 2026-09-26, « Une sauvegarde par Incident
@@ -172,7 +180,19 @@ export function desDOups(c: Combatant, weapon: Weapon, m: Maladresse, des: Reado
   const indice = casseSurMaladresse(weapon, r, cat) ? seuilSolide(c, weapon, cat) : null;
   if (indice != null) out.push(deSolide(CLE_SOLIDE, indice, weapon.label));
   if (r.kind === 'misfire' && hasQuality(weapon, 'salve', cat)) out.push({ cle: CLE_DE_LA_TABLE_DE_SALVE, libelle: t('step.salveMisfire', { weapon: weapon.label }), lecture: { kind: 'table', tableId: TABLE_SALVE_MISFIRE } });
+  if (r.longFeu) out.push({ cle: CLE_LONG_FEU, spec: { n: 1, sides: 100 }, libelle: t('step.longFeu', { weapon: weapon.label, chance: r.longFeu }), lecture: { kind: 'rang' } });
+  if (r.degagement && !(r.longFeu && (des.get(CLE_LONG_FEU) ?? 0) <= r.longFeu)) out.push({ cle: CLE_DEGAGEMENT, spec: r.degagement, libelle: t('step.degagement', { weapon: weapon.label }), lecture: { kind: 'rang' } });
   return out.filter((d) => !des.has(d.cle));
+}
+
+/** La clé du dé d'un long feu, et celle du dégagement de l'arme. DPG 27 l.16-17 */
+const CLE_LONG_FEU = 'long-feu';
+const CLE_DEGAGEMENT = 'degagement';
+
+/** Ce que l'Incident de Tir `r` laisse de la charge de l'arme, ses dés tombés : le coup encore en chambre, ou l'arme à
+ *  recharger, en ces Actions quand il les fixe. CRB 036 l.112 ; DPG 27 l.16-17 */
+export function chargeApresIncident(r: OupsResolved, des: ReadonlyMap<string, number>): 'chargee' | { degagement: number | undefined } {
+  return r.longFeu && (des.get(CLE_LONG_FEU) ?? 0) <= r.longFeu ? 'chargee' : { degagement: des.get(CLE_DEGAGEMENT) };
 }
 
 /** La clé du dé de la table des Incidents par Salve. AA 10 l.270 */

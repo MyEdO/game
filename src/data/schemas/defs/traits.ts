@@ -207,7 +207,7 @@ const capaciteDeTraitSchema = enumNomme(tableTotale(traitCapabilitiesSchema.keyo
 
 /** Champs qu'une variante de `traits.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers', 'passive'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers', 'passive', 'aura'] as const;
 
 /** MyEdO/game#6609 */
 const provenancesExigees = exigerLesProvenances([['valeur', 'provenanceDeLaValeur', 'de la valeur du Trait']]);

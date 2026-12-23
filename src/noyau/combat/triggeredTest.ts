@@ -34,7 +34,7 @@ import {
   contexteDuJet,
 } from '../../engine/tests';
 import { issueDeTest, type IssueDeTest } from '../../engine/issueDeTest';
-import { combatTestPenalty, type FaitsDeLaPose } from '../../engine/conditions';
+import { combatTestPenalty, COND, type FaitsDeLaPose } from '../../engine/conditions';
 import { cleDuTeste, testValue, rawCombatTestBase, skillBaseValue, effectiveSkillCharKey, type TestDesigne } from '../../engine/skills';
 import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
@@ -63,6 +63,7 @@ import {
   flowHasOpADe,
   flowHasTest,
   poserEnjeu,
+  spellOps,
   EMPTY_FLOW,
   tiragesDuFlow,
 } from '../../engine/flowCore';
@@ -285,6 +286,11 @@ export function surLeDRDuJeteur(ft: FlowTest): { surLeDR?: LigneDeDR[] } {
   return ft.bonusSL && !ft.opposed ? { surLeDR: [{ label: t('roll.bonusDeDR'), famille: 'jet', dr: ft.bonusSL, ref: ft.stake && regleDeLEnjeu(ft.stake) }] } : {};
 }
 
+/** Le Test `ft` au contexte `tenirSaPlace` quand son échec `echec` déplace le testeur ou le rend Brisé, sinon tel quel.
+ *  DPG 26 l.33 */
+const dansSonContexte = (ft: FlowTest, echec: Flow): FlowTest =>
+  (ft.contexte || !spellOps(echec, 'target').some((op) => op.op === 'push' || (op.op === 'condition' && op.id.id === COND.brise)) ? ft : { ...ft, contexte: 'tenirSaPlace' });
+
 /** Les Conditions des lignes « Tests » de Talent (`conditionsTenues`), exigées de qui monte une ligne déclenchée. CRB 021 l.340 */
 type WhenHolds = NonNullable<RollLineSpec['whenHolds']>;
 
@@ -321,9 +327,10 @@ function surLaVoieRetenue(c: Combatant, ft: FlowTest, cc: ConditionCtx, whenHold
  *  `piegeALame`) ; absent pour une récupération. La possession (`actorId`) et la surface de l'étape sont
  *  posées par le mint `monoStep`, qui refuse une cible non calculable (`undefined` : aucun jet fantôme). */
 export function simpleTriggeredTestStep(
-  c: Combatant, ft: FlowTest, cc: ConditionCtx, branches: { onSuccess: Flow; onFail: Flow }, after: Flow, whenHolds: WhenHolds,
+  c: Combatant, declare: FlowTest, cc: ConditionCtx, branches: { onSuccess: Flow; onFail: Flow }, after: Flow, whenHolds: WhenHolds,
   extraMeta: Record<string, unknown> = {}, cat: Catalogue = catalogueDuProcessus(),
 ): BuiltCascadeStep | undefined {
+  const ft = dansSonContexte(declare, branches.onFail);
   const decision = resoudreFlowTest(ft, { cc, sujet: c, catalogue: cat });
   if (!decision.joue) return undefined;
   const { difficulty } = decision;
@@ -410,9 +417,10 @@ export function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pi
  * même chose qu'avant.
  */
 export function frozenOpposedBatchStep(
-  defenders: Combatant[], ft: FlowTest, branches: { onSuccess: Flow; onFail: Flow }, after: Flow,
+  defenders: Combatant[], declare: FlowTest, branches: { onSuccess: Flow; onFail: Flow }, after: Flow,
   attacker: Combatant, aT: TestResult, whenHolds: WhenHolds, cat: Catalogue = catalogueDuProcessus(),
 ): BuiltCascadeStep | undefined {
+  const ft = dansSonContexte(declare, branches.onFail);
   const opp = ft.opposed;
   if (!opp) throw new Error('frozenOpposedBatchStep : le FlowTest doit déclarer son opposition (`opposed`).');
   // Test tagué `menace` : la rangée batch porte le tag ELLE-MÊME (comme l'étape mono), donc le verbe
@@ -461,10 +469,11 @@ export function frozenOpposedBatchStep(
  * jamais la rangée où se joue son jet.
  */
 export function simpleBatchTestStep(
-  testers: Combatant[], ft: FlowTest, branches: { onSuccess: Flow; onFail: Flow }, after: Flow,
+  testers: Combatant[], declare: FlowTest, branches: { onSuccess: Flow; onFail: Flow }, after: Flow,
   id: string, whenHolds: WhenHolds, opsCtx: ContexteDOps = {},
 ): BuiltCascadeStep | undefined {
   const cat = catalogueDu(opsCtx);
+  const ft = dansSonContexte(declare, branches.onFail);
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const participants: BatchParticipant[] = [];
   for (const c of testers) {
@@ -674,7 +683,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // celui DÉCLARÉ par la donnée prime, sinon celui DÉRIVÉ de l'entité porteuse (#1262 V2 L6d).
   const { catalogue: cat } = ctx.get();
   const whenHolds = conditionsTenues(ctx.get());
-  const declare = withDerivedStake(node.test, ctx.opsCtx?.source, cat);
+  const declare = dansSonContexte(withDerivedStake(node.test, ctx.opsCtx?.source, cat), node.echec);
   const c = ctx.target!;
   // Gates de l'op `test` reportées sur le nœud (sémantique IDENTIQUE) — évaluées AVANT de poser l'étape /
   // jeter : la cible est connue (combat). Gate non passée ⇒ no-op (ni étape ni branche, comme l'op

@@ -2157,6 +2157,23 @@
     }
   },
   {
+    "id": "pointage-test",
+    "type": "stakes",
+    "label": "Pointage",
+    "cascade": "flux",
+    "template": "Réussi : le tir part sans pénalité. Raté : il part, avec −10 par DR d’échec.",
+    "form": "descripteur",
+    "rule": {
+      "id": "visee-mecanique",
+      "type": "quality"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 103,
+      "note": "DPG 27 l.133"
+    }
+  },
+  {
     "id": "mer-panne-de-vapeur",
     "type": "stakes",
     "label": "Panne de Vapeur",

@@ -1530,7 +1530,7 @@ export interface SouffleDeSort {
 }
 /** Une séquelle infligée par une scène, à la `location` du coup. LDB 18 l.194-286 */
 export type TraumaInflige = Pick<Extract<Effect, { type: 'inflictTrauma' }>, 'trauma' | 'location'>;
-/** Le coup qu'un Test joué avant lui retient (étapes `protection` et `mainEnsanglantee`), par site de reprise : l'attaque
+/** Le coup qu'un Test joué avant lui retient (étapes `protection`, `mainEnsanglantee` et `pointage`), par site de reprise : l'attaque
  *  déclarée `pa` ; une attaque de la série subie, les Tests `franchis` à sa reprise ; un Tir rapide de l'IA, les tireurs
  *  `faits` ; la 2ᵉ frappe de la machine au jet imposé `jet`, `premiere` le reste de l'après-coup de la 1ʳᵉ.
  *  LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.163-164 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
@@ -1794,6 +1794,9 @@ export interface CascadeStepMeta {
   /** Le coup que le Test de l'étape retient, et la main gatée qu'il teste. LDB 41 l.142 ; AA 07 l.117 */
   coupRetenu?: CoupRetenu;
   mainGatee?: Main;
+  /** L'arme que le Test de l'étape pointe, et ce que chaque DR d'échec retire à son tir. DPG 27 l.133 */
+  armePointee?: string;
+  malusParDR?: number;
   /** La séquelle dont l'étape tire la convalescence. LDB 18 l.202 */
   traumaInflige?: TraumaInflige;
   /** Le rang, dans les jets de carrière du brouillon, du jet dont l'étape tire le second lancer. AA 02 l.109-113 */

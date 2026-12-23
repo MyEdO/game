@@ -4,7 +4,7 @@
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
-import { cleDeDose, doseDejaPrise, seDepece, usageDe, type PeriodeDeDose } from '../engine/consumables';
+import { cleDeDose, doseDejaPrise, seDepece, usageDe, usagePayeDuMouvement, type PeriodeDeDose } from '../engine/consumables';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ficheDObjetPorte } from '../engine/items';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -15,6 +15,7 @@ import type { PreparationId } from '../data/schemas/grammaire/valeurs';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { buildActorView } from '../engine/actorView';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
+import { refusMouvementEntame, refusSansMouvement } from './refusDuTour';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { dayIndex } from '../engine/clock';
@@ -97,10 +98,16 @@ export function refusDUsageSur(s: EtatDeConsommation, patient: Combatant, item: 
 }
 
 /** Refus de prendre `item` par son porteur `hero` : hors du jeu (`refusHorsDuJeu`), un gibier à dépecer en plein combat (`seDepece`),
+ *  un usage payé du Mouvement (`usagePayeDuMouvement`) hors combat ou sans le Mouvement entier,
  *  ou sans usage sur lui (`refusDUsageSur`). Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation. */
-export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow, preparation?: PreparationId): RaisonDuRefus | null {
+export function refusDeConsommer(s: EtatDeConsommation & Pick<Jeu, 'scene'>, hero: Combatant, item: ItemInstance, flow: Flow, preparation?: PreparationId): RaisonDuRefus | null {
   const horsDuJeu = refusHorsDuJeu(s, hero);
   if (horsDuJeu) return horsDuJeu;
-  if (s.battle && seDepece(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s)))) return { motif: 'depecageEnCombat' };
+  const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
+  if (s.battle && seDepece(item, resoudre)) return { motif: 'depecageEnCombat' };
+  if (usagePayeDuMouvement(item, resoudre)) {
+    const refus = s.battle ? refusSansMouvement(s.scene, s.battle, hero) ?? refusMouvementEntame(s.battle) : { motif: 'usageHorsCombat' as const };
+    if (refus) return refus;
+  }
   return refusDUsageSur(s, hero, item, flow, preparation);
 }

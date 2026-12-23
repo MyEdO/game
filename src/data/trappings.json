@@ -36813,7 +36813,7 @@
     "accord": "feminin",
     "categorie": "trapping",
     "subType": {
-      "id": "possessions-diverses"
+      "id": "outils-et-necessaires"
     },
     "enc": 3,
     "availability": null,
@@ -36826,11 +36826,6 @@
       "gold": 25,
       "silver": 0,
       "brass": 0
-    },
-    "source": {
-      "book": "guide-des-nains",
-      "page": 97,
-      "note": "DPG 26 l.25"
     },
     "descRef": {
       "book": "guide-des-nains",
@@ -36845,6 +36840,53 @@
           "sum": "60e2589f090d41d2"
         }
       ]
-    }
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 97,
+      "note": "DPG 26 l.12, l.25-37"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "debout-sur-sa-pierre-de-serment",
+            "finDeRencontre": true,
+            "surPlace": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": 20,
+                "contexte": "tenirSaPlace"
+              },
+              {
+                "op": "testMod",
+                "amount": 20,
+                "contexte": "psych",
+                "psych": [
+                  "terreur"
+                ]
+              },
+              {
+                "op": "assiseFerme"
+              },
+              {
+                "op": "skillMod",
+                "skill": {
+                  "id": "esquive"
+                },
+                "mod": -20
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "reutilisable": true,
+    "payeDuMouvement": true,
+    "maison": "La pierre reste là où elle est posée jusqu’à la fin de la rencontre : le porteur qui la quitte perd ses effets, et les retrouve en y revenant. La reposer ailleurs coûte de nouveau le Mouvement du Tour (DPG 26 l.31)."
   }
 ]

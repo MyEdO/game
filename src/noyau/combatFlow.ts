@@ -248,7 +248,7 @@ import {
   peutSacrifierLAvantage,
   refusDEsquiveDeDesengagement,
 } from './combat/desengagement';
-import { adversairesEngages, bouclierDuBinomeEnJeu, effectifAuContactParmi, surnombreDeLAttaque } from './combat/surnombre';
+import { adversairesEngages, assiseFerme, bouclierDuBinomeEnJeu, effectifAuContactParmi, surnombreDeLAttaque } from './combat/surnombre';
 import { ancreDeLaScene, corpsDe, distanceDeCombat, distanceDeContact, footprintN, footprintChebyshev } from './monde/footprint';
 import {
   isUnbreakable,
@@ -658,6 +658,7 @@ import {
   unitesDuTest,
   CLE_TIRAGE,
   type Maladresse,
+  chargeApresIncident,
   desDOups,
   desDeBrisDeLame,
   casseSurMaladresse,
@@ -1671,10 +1672,10 @@ export function attackEnv(
   // Météo « Tests physiques » (EDOC 8 l.82) : canal unique `weatherTestMods` (attackModifiers, `attacker.envWeather`),
   // pour l'attaque, la défense et les activités (#341).
   // Flanc/dos (LDB 14 l.62) : attaquer un adversaire ENGAGÉ dans le dos ou sur les côtés —
-  // orientation du défenseur AVANT cette attaque (il se retourne vers l'attaquant ENSUITE, applyAttackResult).
+  // orientation du défenseur AVANT cette attaque (il se retourne vers l'attaquant ENSUITE, applyAttackResult) ; DPG 26 l.34.
   const tFacing = capEnCombat(get(), target.id);
   const flankRear = !!(tFacing && isEngaged(target, get().battle?.combatants ?? []) && attacker.pos && target.pos && isFlankOrRear(tFacing, facingToward(target.pos, attacker.pos)));
-  if (flankRear) poser(ligneDeRegle('attaque-de-flanc-ou-de-dos', 'flanc-ou-dos', undefined, cat));
+  if (flankRear && !assiseFerme(target, cat)) poser(ligneDeRegle('attaque-de-flanc-ou-de-dos', 'flanc-ou-dos', undefined, cat));
   if (denivele > STEP_MAX_M && !reglesIgnorees(attacker, weapon, cat).has('cible-en-contrebas')) poser(ligneDeRegle('cible-en-contrebas', 'en-contrebas', undefined, cat));
   if (-denivele > STEP_MAX_M) poser(ligneDeRegle('cible-en-contrebas', 'en-hauteur', undefined, cat));
   if (enBataille) {
@@ -4156,6 +4157,7 @@ function appliquerLaTouche(
   // LDB 16 l.113 ; LDB 17 l.29
   if (res.hit && res.autoKill) {
     attacker.aiming = false;
+    attacker.pointage = undefined;
     if (weapon.type === 'melee' && !isInanimate(target)) engage(attacker, target); // Engagé symétrique (LDB 13 l.174-175) — jamais avec un objet INANIMÉ
     if (!isInanimate(target)) markAttacked(attacker, target); // trace orientée du Round (LDB 85 l.383, `agressifEnvers`)
     const surpris = retirerLEtat(target, COND.surpris, 1, get().catalogue); // LDB 16 l.139 ; LDB 85 l.43
@@ -4194,6 +4196,7 @@ function appliquerLaTouche(
   // LDB 10 l.1037 ; LDB 85 l.71 : la frappe passive se joue sur le Test de défense, pas sur un Test d'Action.
   if (suite?.enchainement?.mode !== 'apresCoup') {
     attacker.aiming = false; // l'attaque consomme la visée (tir : +20 déjà appliqué ; mêlée : visée gâchée)
+    attacker.pointage = undefined;
     if (attacker.nextActionPenalty) attacker.nextActionPenalty = undefined; // pénalité de Maladresse consommée par ce Test
   }
 
@@ -4309,7 +4312,7 @@ function appliquerLaTouche(
   bus.emit(EVT.ANIM_ATTACK, { from: attacker.id, to: target.id, result: res, kind, defense, weapon, parryWeapon: res.parryWeapon, creatureAttack: creatureAttackKind(weapon), coup: entree });
   const evKind: CombatEventKind = weapon.type === 'distance' ? 'tir' : 'attaque';
   const log = [ev(evKind, entree, attacker.id, target.id), ...evLines(apresModifiers.consequences, 'information', attacker.id, target.id)];
-  const incident = hasActiveFlag(attacker, 'maladresseIgnoree') ? null : incidentDuCoup(attacker, weapon, res, cat);
+  const incident = hasActiveFlag(attacker, 'maladresseIgnoree') ? null : incidentDuCoup(get(), attacker, target, weapon, res);
   // LDB 14 l.142-151 ; #4330
   if (isThrownWeapon(weapon, cat) && attacker.pos && target.pos) {
     const chute: Applique = [];
@@ -4418,7 +4421,7 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
     const suivant: QueueDuCoup = { ...q, depuis: APRES_COUP[i + 1] ?? APRES_COUP[i] };
     switch (APRES_COUP[i]) {
       case 'oupsAttaquant':
-        if (maladresseDeLAttaquant(get, set, attacker, q.weapon, q.res, suivant)) return true;
+        if (maladresseDeLAttaquant(get, set, attacker, target, q.weapon, q.res, suivant)) return true;
         break;
       case 'oupsDefenseur':
         if (maladresseDuDefenseur(get, set, target, q.res, suivant)) return true;
@@ -4599,14 +4602,20 @@ function effrayerDuBruit(get: Get, set: SetFn, sink: (entree: EntreeDuJournal, i
   }
 }
 
-/** L'Incident de Tir du coup : la Maladresse de l'attaquant sur ce jet en cause un. LDB 14 l.34 ; CRB 036 l.102 */
-const incidentDuCoup = (attacker: Combatant, weapon: Weapon, res: AttackResult, cat: Catalogue): ReturnType<typeof incidentDeTir> =>
-  attackerFumbled(res, weapon, attacker, cat) ? incidentDeTir(weapon, res.attackerDetail!.roll, cat) : null;
+/** L'Incident de Tir du coup sur `target` : la Maladresse de l'attaquant sur ce jet en cause un. LDB 14 l.34 ;
+ *  CRB 036 l.102 ; DPG 27 l.42 */
+function incidentDuCoup(s: ReturnType<Get>, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult): ReturnType<typeof incidentDeTir> {
+  const cat = s.catalogue;
+  if (!attackerFumbled(res, weapon, attacker, cat)) return null;
+  const portee = weapon.type === 'distance' ? porteeDeTir(objetDuNarratif(s.campaignNarratif, cat), attacker, weapon, cat) : null;
+  const auLoin = portee != null && !!attacker.pos && !!target.pos && !belowMinRangeBand(distanceDeCombat(s.scene, attacker, target, cat), portee, 'longue', sceneMetresPerTile(s.scene), cat);
+  return incidentDeTir(weapon, res.attackerDetail!.roll, cat, auLoin);
+}
 
 /** Maladresse de l'ATTAQUANT : son Test d'attaque raté sur un double (LDB 14 l.19), sur l'arme du coup. */
-function maladresseDeLAttaquant(get: Get, set: SetFn, attacker: Combatant, weapon: Weapon, res: AttackResult, suivant: QueueDuCoup): boolean {
+function maladresseDeLAttaquant(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, suivant: QueueDuCoup): boolean {
   if (!attackerFumbled(res, weapon, attacker, get().catalogue)) return false;
-  return ecrireLaMaladresse(get, set, attacker, weapon, incidentDuCoup(attacker, weapon, res, get().catalogue), suivant);
+  return ecrireLaMaladresse(get, set, attacker, weapon, incidentDuCoup(get(), attacker, target, weapon, res), suivant);
 }
 
 /** Maladresse du DÉFENSEUR (Test opposé, LDB 14 l.13) : sa Parade/Esquive ratée sur un double, sur
@@ -5096,8 +5105,11 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
           }
         }
       }
-      if (!r.explosion) unloadWeapon(c, weapon); // CRB 036 l.112
-      else if (tableDIncidentDeTir(catalogue)) effrayerDuBruit(get, set, (entree) => log.push(entree));
+      if (!r.explosion) {
+        const charge = chargeApresIncident(r, des);
+        if (charge === 'chargee') loadWeapon(objetDuNarratif(get().campaignNarratif, catalogue), c, weapon, undefined, catalogue); // DPG 27 l.17
+        else unloadWeapon(c, weapon, undefined, charge.degagement); // CRB 036 l.112 ; DPG 27 l.16
+      } else if (tableDIncidentDeTir(catalogue)) effrayerDuBruit(get, set, (entree) => log.push(entree));
       break;
     }
   }
@@ -5489,17 +5501,40 @@ function withArmedStance(get: Get, pa: PendingAttack): PendingAttack {
 }
 /**
  * OUVRE l'Action d'attaque `pa` (geste d'attaque, Tir rapide, Pilonnage) : le Test de main d'abord (`testerLaMain`) quand
- * l'arme du coup est tenue dans une main gatée (`attackHandGate`), dont l'applier ouvre l'attaque ; sinon la fenêtre
- * d'attaque. `pa.weaponUid` résolu ; absent, la main directrice. Le balayage et la 2ᵉ frappe continuent la MÊME Action.
+ * l'arme du coup est tenue dans une main gatée (`attackHandGate`), dont l'applier ouvre l'attaque ; sinon le Test qui
+ * pointe l'arme (`pointerLArme`) ; sinon la fenêtre d'attaque. `pa.weaponUid` résolu ; absent, la main directrice. Le
+ * balayage et la 2ᵉ frappe continuent la MÊME Action.
  * RENVOIE si une fenêtre est ouverte ou un Test joué : la pose peut REFUSER l'étape hôte, et l'appelant décide alors de
- * l'Action sans fenêtre. AA 07 l.117
+ * l'Action sans fenêtre. AA 07 l.117 ; DPG 27 l.133
  */
 export function openAttackCascade(get: Get, set: SetFn, pa0: PendingAttack, title: string, icon: IconId): boolean {
   const pa = withArmedStance(get, pa0);
   const attacker = actorIn(get(), pa.attackerId);
   const hand = attacker ? attackHandGate(attacker, pa.weaponUid) : null;
-  if (!attacker || !hand) return poserLEtapeDAttaque(get, set, pa, title, icon);
-  testerLaMain(get, set, attacker, hand, { mode: 'declaration', pa, title, icon });
+  if (attacker && hand) {
+    testerLaMain(get, set, attacker, hand, { mode: 'declaration', pa, title, icon });
+    return true;
+  }
+  return (attacker && pointerLArme(get, set, attacker, { mode: 'declaration', pa, title, icon })) || poserLEtapeDAttaque(get, set, pa, title, icon);
+}
+
+/** Joue le Test qui pointe l'arme du coup déclaré `coup`, si une de ses qualités en demande un : l'étape `pointage`, dont
+ *  l'applier fait partir le tir. RENVOIE si le Test est joué. DPG 27 l.133 */
+function pointerLArme(get: Get, set: SetFn, tireur: Combatant, coup: Extract<CoupRetenu, { mode: 'declaration' }>): boolean {
+  const { battle, campaignNarratif, scene, catalogue: cat } = get();
+  const cible = battle && inBattleId(battle, coup.pa.targetId);
+  if (!battle || !cible) return false;
+  const arme = attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, tireur, cible, coup.pa, cat);
+  const test = qualiteACapacite(arme, 'pointage', cat)?.qualite.caps?.pointage;
+  const uid = arme.uid;
+  if (!test || !uid) return false;
+  jouerAvantLeCoup(get, set, coup, () => monoStep({
+    id: idDansLaSequence(get, 'pointage'), kind: 'pointage', label: tr('fenetre.visee', { weapon: arme.label }), actor: tireur,
+    ligne: { test: { skill: test.skill } }, difficulty: test.difficulty,
+    stake: stakeRef('flux', 'pointage-test', undefined, cat),
+    meta: { source: entiteDAction('attaque'), armePointee: uid, malusParDR: test.parDR, coupRetenu: coup },
+    annulable: {},
+  }, cat));
   return true;
 }
 
@@ -12078,7 +12113,7 @@ const appliquerLeDeDeLaCasse: CascadeApplier = (get, set, step, porteur) => {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'saisieEnLAir', 'ecartDeLEsquive', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'mainEnsanglantee', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'saisieEnLAir', 'ecartDeLEsquive', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -12182,6 +12217,16 @@ export const TABLES = {
       }
       rendreLeCoup(get, set, porteur, coupRetenu, !glisse || glisse.tient);
       return glisse ? { applique: glisse.lignes, dejaDites: true } : {};
+    },
+    // DPG 27 l.133
+    pointage: (get, set, step) => {
+      const { armePointee, malusParDR, coupRetenu } = step.meta ?? {};
+      if (!armePointee || malusParDR === undefined || !coupRetenu || !estJete(step.result)) return {};
+      const tireur = garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'tireur qui pointe');
+      const { success, sl } = step.result;
+      tireur.pointage = success || sl >= 0 ? undefined : { arme: armePointee, mod: malusParDR * -sl };
+      rendreLeCoup(get, set, tireur, coupRetenu, true);
+      return {};
     },
     // Réussi, le coup retenu part (`rendreLeCoup`), ou l'attaque déclarée sur la cible bénie reprend par son clic, au
     // siège de l'attaquant, la garde franchie (`wardCleared`), une fois l'étape close (`chainStep`) ; raté, rien n'est

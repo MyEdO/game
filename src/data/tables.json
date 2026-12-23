@@ -28269,5 +28269,240 @@
         }
       }
     ]
+  },
+  {
+    "id": "lieu-d-origine-des-nains",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Lieu d’origine d’un Nain",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "place-of-origin",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c8a5d0c490f21125"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 41,
+      "note": "DPG 17 l.102-138"
+    },
+    "maison": "DPG 17 imprime le 13 à la fois à Nuln et à Middenheim, et ne donne le 25 à aucun lieu : le 13 reste à Nuln, première rangée qui le porte, et le 25 rejoint Karak Kadrin.",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "bretonnie-parravon-et-ses-environs",
+        "min": 1,
+        "max": 2,
+        "label": "Bretonnie : Parravon et ses environs",
+        "ops": []
+      },
+      {
+        "id": "principautes-frontalieres-barak-varr",
+        "min": 3,
+        "max": 4,
+        "label": "Principautés Frontalières : Barak Varr",
+        "ops": []
+      },
+      {
+        "id": "l-empire-altdorf",
+        "min": 5,
+        "max": 10,
+        "label": "L’Empire : Altdorf",
+        "ops": []
+      },
+      {
+        "id": "l-empire-nuln",
+        "min": 11,
+        "max": 13,
+        "label": "L’Empire : Nuln",
+        "ops": []
+      },
+      {
+        "id": "l-empire-middenheim",
+        "min": 14,
+        "max": 15,
+        "label": "L’Empire : Middenheim",
+        "ops": []
+      },
+      {
+        "id": "l-empire-averland",
+        "min": 16,
+        "max": 18,
+        "label": "L’Empire : Averland",
+        "ops": []
+      },
+      {
+        "id": "montagnes-du-bord-du-monde-karak-kadrin",
+        "min": 19,
+        "max": 25,
+        "label": "Montagnes du Bord du Monde : Karak Kadrin",
+        "ops": []
+      },
+      {
+        "id": "montagnes-du-bord-du-monde-karaz-a-karak",
+        "min": 26,
+        "max": 31,
+        "label": "Montagnes du Bord du Monde : Karaz-a-Karak",
+        "ops": []
+      },
+      {
+        "id": "montagnes-du-bord-du-monde-zhufbar",
+        "min": 32,
+        "max": 35,
+        "label": "Montagnes du Bord du Monde : Zhufbar",
+        "ops": []
+      },
+      {
+        "id": "montagnes-du-bord-du-monde-karak-azul",
+        "min": 36,
+        "max": 38,
+        "label": "Montagnes du Bord du Monde : Karak Azul",
+        "ops": []
+      },
+      {
+        "id": "montagnes-du-bord-du-monde-une-autre-communaute",
+        "min": 39,
+        "max": 40,
+        "label": "Montagnes du Bord du Monde : une autre communauté",
+        "ops": []
+      },
+      {
+        "id": "montagnes-grises-karak-norn",
+        "min": 41,
+        "max": 44,
+        "label": "Montagnes Grises : Karak Norn",
+        "ops": []
+      },
+      {
+        "id": "montagnes-grises-grimhold",
+        "min": 45,
+        "max": 49,
+        "label": "Montagnes Grises : Grimhold",
+        "ops": []
+      },
+      {
+        "id": "montagnes-grises-karak-azgaraz",
+        "min": 50,
+        "max": 55,
+        "label": "Montagnes Grises : Karak Azgaraz",
+        "ops": []
+      },
+      {
+        "id": "montagnes-grises-karak-ziflin",
+        "min": 56,
+        "max": 59,
+        "label": "Montagnes Grises : Karak Ziflin",
+        "ops": []
+      },
+      {
+        "id": "montagnes-grises-une-autre-communaute",
+        "min": 60,
+        "max": 64,
+        "label": "Montagnes Grises : une autre communauté",
+        "ops": []
+      },
+      {
+        "id": "les-voutes-karak-grom",
+        "min": 65,
+        "max": 69,
+        "label": "Les Voûtes : Karak Grom",
+        "ops": []
+      },
+      {
+        "id": "les-voutes-karak-izor",
+        "min": 70,
+        "max": 74,
+        "label": "Les Voûtes : Karak Izor",
+        "ops": []
+      },
+      {
+        "id": "les-voutes-karak-bhufdar",
+        "min": 75,
+        "max": 79,
+        "label": "Les Voûtes : Karak Bhufdar",
+        "ops": []
+      },
+      {
+        "id": "les-voutes-karak-kaferkammaz",
+        "min": 80,
+        "max": 82,
+        "label": "Les Voûtes : Karak Kaferkammaz",
+        "ops": []
+      },
+      {
+        "id": "les-voutes-karak-eksfilaz",
+        "min": 83,
+        "max": 84,
+        "label": "Les Voûtes : Karak Eksfilaz",
+        "ops": []
+      },
+      {
+        "id": "montagnes-noires-karak-hirn",
+        "min": 85,
+        "max": 86,
+        "label": "Montagnes Noires : Karak Hirn",
+        "ops": []
+      },
+      {
+        "id": "montagnes-noires-karak-gantuk",
+        "min": 87,
+        "max": 88,
+        "label": "Montagnes Noires : Karak Gantuk",
+        "ops": []
+      },
+      {
+        "id": "montagnes-noires-karak-angazbar",
+        "min": 89,
+        "max": 90,
+        "label": "Montagnes Noires : Karak Angazbar",
+        "ops": []
+      },
+      {
+        "id": "montagnes-noires-une-autre-communaute",
+        "min": 91,
+        "max": 92,
+        "label": "Montagnes Noires : une autre communauté",
+        "ops": []
+      },
+      {
+        "id": "norsca-kraka-dorden",
+        "min": 93,
+        "max": 95,
+        "label": "Norsca : Kraka Dorden",
+        "ops": []
+      },
+      {
+        "id": "norsca-kraka-drak",
+        "min": 96,
+        "max": 97,
+        "label": "Norsca : Kraka Drak",
+        "ops": []
+      },
+      {
+        "id": "norsca-kraka-ornsmotek",
+        "min": 98,
+        "max": 99,
+        "label": "Norsca : Kraka Ornsmotek",
+        "ops": []
+      },
+      {
+        "id": "norsca-kraka-ravnsvake",
+        "min": 100,
+        "max": 100,
+        "label": "Norsca : Kraka Ravnsvake",
+        "ops": []
+      }
+    ]
   }
 ]

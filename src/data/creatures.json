@@ -25890,6 +25890,83 @@
     ]
   },
   {
+    "id": "porteurs-de-pavois",
+    "type": "creatures",
+    "label": "Porteurs de pavois",
+    "title": null,
+    "folder": "Montures et bêtes de trait",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 40,
+      "initiative": 30,
+      "agilite": 20,
+      "dexterite": 40,
+      "intelligence": 30,
+      "force-mentale": 50,
+      "sociabilite": 20,
+      "B": 32
+    },
+    "traits": [
+      {
+        "id": "animosite",
+        "arg": "un au choix"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "shape": {
+          "id": "hache"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      },
+      {
+        "id": "haine",
+        "arg": "peau-verte"
+      },
+      {
+        "id": "prejuge",
+        "arg": "un au choix"
+      },
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "pavois-porte"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 26 l.17-23"
+    },
+    "appearance": {
+      "species": "nain"
+    },
+    "grantGroups": [
+      "nain"
+    ],
+    "maison": "Les deux porteurs et leur plate-forme sont un seul profil, celui du Nain (LDB 76 p. 311), aux Blessures des deux réunis ; leur Taille est Grande (DPG 26 l.21).",
+    "provenanceDesMilieux": {
+      "maison": "Des fidèles attachés à leur seigneur (DPG 26 l.17) : ils ne se rencontrent pas au hasard."
+    }
+  },
+  {
     "id": "cheval-de-guerre-leger",
     "type": "creatures",
     "label": "Cheval de guerre léger",

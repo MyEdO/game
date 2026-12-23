@@ -3722,6 +3722,73 @@
     "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.58) : le nom est maison."
   },
   {
+    "id": "incident-en-surcharge",
+    "type": "qualities",
+    "label": "Incident en surcharge",
+    "polarite": "defaut",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "misfires",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "3cd851e183b1dcee"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 99,
+      "note": "DPG 27 l.42"
+    },
+    "capabilities": {
+      "incidentDeTir": "auLoin"
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.42) : le nom est maison."
+  },
+  {
+    "id": "visee-mecanique",
+    "type": "qualities",
+    "label": "Visée mécanique",
+    "polarite": "defaut",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "thunder-cannon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "43e1649f49f68e20"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 103,
+      "note": "DPG 27 l.133"
+    },
+    "capabilities": {
+      "pointage": {
+        "skill": {
+          "id": "metier",
+          "spec": "ingenierie"
+        },
+        "difficulty": "intermediaire",
+        "parDR": -10
+      }
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.133) : le nom est maison. Le tireur joue lui-même le Test des mécanismes, avant chaque tir."
+  },
+  {
     "id": "incident-sur-double-zero",
     "type": "qualities",
     "label": "Incident sur double zéro",

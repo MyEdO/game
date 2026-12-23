@@ -233,7 +233,7 @@ import {
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { talentFearIndice, hasCommandTeam, frenesieMaitrisee } from '../engine/combatFeatures/dispatch';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
-import { consommableDe, usageConsommeLObjet, usageDe } from '../engine/consumables';
+import { consommableDe, usageConsommeLObjet, usageDe, usagePayeDuMouvement } from '../engine/consumables';
 import { rachatsPortes, refusDeRachat, type RachatPorte } from '../engine/rachat';
 import { SOURCE_DE_L_IVRESSE } from '../engine/passifsDIvresse';
 import { consignerLaDose, jouerLeRachat, runConsumable } from './consumableFlow';
@@ -2340,7 +2340,7 @@ export function createCombatSlice(get: Get, set: Set) {
     /** Le porteur de l'objet `uid` (`porteurDeLObjet`) l'utilise (potion, drogue, bandage, outil), sous sa préparation
      *  `preparation`, celle par défaut sans elle (`usageDe`), Action gratuite
      *  (LDB 13 l.106) : consommé AVANT l'effet (dose unique) sauf s'il est réutilisable (`usageConsommeLObjet`), son Flow joué par la voie du contexte (`runConsumable` : un
-     *  Test « au boire » devient en combat une étape de cascade influençable, hors combat il ouvre sa modale). En combat,
+     *  Test « au boire » devient en combat une étape de cascade influençable, hors combat il ouvre sa modale), et le Mouvement du Tour pris quand il s'en paie (`usagePayeDuMouvement`). En combat,
      *  l'actif à sa barre ; hors combat, un héros du groupe depuis sa fiche. */
     utiliserLObjet: (uid: string, preparation?: PreparationId) => {
       const porteurId = porteurDeLObjet(get(), uid);
@@ -2365,6 +2365,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (usageConsommeLObjet(it, resolveTrapping)) retirerLesUnites(porteur, { [uid]: unitesDeLObjet(it) }, consomme, { entite }, get().catalogue);
       consignerLaDose(get(), porteur, it, usage.preparation);
       porteur.aiming = false; // une autre action que le tir gâche la visée
+      if (battle && usagePayeDuMouvement(it, resolveTrapping)) set({ battle: { ...battle, movementUsed: mountMovement(battle, porteur, sceneMetresPerTile(s.scene)), reachable: new Map() } });
       set(touchActors(get()));
       journaliser(get, set, consomme.length ? consomme : [entreeDeGeste({ id: porteur.id, nom: nomDe(porteur) }, { verbe: 'utiliser', objet: objetTenu(it) })], 'objet', { actorId: porteur.id, entite });
       runConsumable(get, set, porteur, it, usage.preparation);

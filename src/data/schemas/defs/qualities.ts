@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
 import { contreSchema } from '../grammaire/reference';
-import { enumNomme, sangleDeBouclierSchema } from '../grammaire/valeurs';
+import { enumNomme, pointageDeLArmeSchema, sangleDeBouclierSchema } from '../grammaire/valeurs';
 import { affinerAvecCatalogues, refs } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 
@@ -41,7 +41,9 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   /** LSS 32 l.43 */
   sansPenaliteDePortee: z.boolean().optional(),
   /** DPG 25 l.64 ; DPG 27 l.58 ; ADE I 08 l.99 */
-  incidentDeTir: enumNomme({ doublePair: 'un double pair', doubleZero: '00 seulement', chaqueTir: 'chaque tir, réussi ou non' }).optional(),
+  incidentDeTir: enumNomme({ doublePair: 'un double pair', doubleZero: '00 seulement', chaqueTir: 'chaque tir, réussi ou non', auLoin: 'toute Maladresse au-delà de la Portée moyenne' }).optional(),
+  /** DPG 27 l.133 */
+  pointage: pointageDeLArmeSchema.optional(),
   /** CRB 086 l.304 */
   critiqueAuPlusBas: z.boolean().optional(),
   /** À Répétition : chargeur (Indice). */
@@ -112,6 +114,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansModificateurDePorteeAuContact: { label: 'Sans modificateur de portée au contact', hint: 'Au contact de la cible, le tir n’emploie pas le modificateur de sa bande de portée' },
   sansPenaliteDePortee: { label: 'Sans pénalité de portée', hint: 'Le tir ne subit pas la pénalité de sa bande de portée' },
   incidentDeTir: { label: 'Incident de Tir sur', hint: 'Les jets qui causent un Incident de Tir, à la place de ceux du Tableau des Oups !' },
+  pointage: { label: 'Pointage', hint: 'Le Test qui pointe l’arme avant chaque tir : raté, il pénalise le tir' },
   critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme se tire deux fois, le résultat le plus bas gardé' },
   magazine: { label: 'Chargeur' },
   salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },

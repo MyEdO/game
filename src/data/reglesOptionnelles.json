@@ -365,6 +365,32 @@
     "hint": "Applique aux armes naines les profils du Dwarf Player’s Guide, qui remplacent ceux des Archives de l’Empire I. Désactivé, utilise ceux des Archives de l’Empire I. Activé par défaut, comme le demande le livre."
   },
   {
+    "id": "incidents-de-tir-dpg",
+    "type": "reglesOptionnelles",
+    "label": "Incidents de Tir du Dwarf Player’s Guide",
+    "ref": "DPG 27 l.12-18",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 98
+    },
+    "coeur": "4e",
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Toute Maladresse sur un double, avec une arme à poudre, d’Ingénierie ou explosive, se tire à la table du Dwarf Player’s Guide : l’arme s’enraye, fait long feu ou explose sur ses servants. Sur un long feu, une chance sur deux laisse l’arme chargée pour le Round suivant ; ce second essai use une munition de plus. Désactivé, l’Incident de Tir suit le livre de règles de la partie."
+  },
+  {
+    "id": "prestige-du-pavois",
+    "type": "reglesOptionnelles",
+    "label": "Prestige du pavois",
+    "ref": "DPG 26 l.23",
+    "maison": "DPG 26 l.23 laisse au Meneur un bonus aux Tests de Perception, de Commandement et d’autres Compétences : +10 aux deux Compétences nommées.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Le guerrier juché sur une plate-forme de pavois gagne +10 à ses Tests de Perception et de Commandement. Désactivé, elle ne donne que sa hauteur."
+  },
+  {
     "id": "combat-tir-dans-la-melee",
     "type": "reglesOptionnelles",
     "label": "Tir dans un corps à corps",

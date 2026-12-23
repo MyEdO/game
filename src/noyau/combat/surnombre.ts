@@ -1,3 +1,4 @@
+import { passiveMods } from '../../engine/trauma';
 import { campOf } from '../../engine/relations';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { Jeu } from '../etat';
@@ -113,22 +114,25 @@ export function estEncerclee(scene: Scene | null, combattants: readonly Combatan
 }
 
 /** Supériorité numérique de l'attaque résolue ou envisagée : l'Encerclé (`encerclee`) à la place du Surnombre.
- *  LDB 13 l.171 ; LDB 14 l.110 ; CRB 036 l.167 */
+ *  LDB 13 l.171 ; LDB 14 l.110 ; CRB 036 l.167 ; DPG 26 l.34 */
 export function surnombreDeLAttaque(scene: Scene | null, combattants: readonly Combatant[], attaquant: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
   const { unites, parMembre } = unitesDuSurnombre(combattants, cat, attaquant, cible);
   const offensive = parMembre.get(attaquant.id);
   const defensive = parMembre.get(cible.id);
-  if (!offensive || !defensive || campOf(offensive.representant) === campOf(defensive.representant)) return null;
+  if (!offensive || !defensive || campOf(offensive.representant) === campOf(defensive.representant) || assiseFerme(cible, cat)) return null;
   return encerclee(scene, unites, defensive, offensive, cat)
     ? ligneDeRegle('superiorite-numerique', 'encercle', undefined, cat)
     : surnombreDuDuel(unites, offensive, defensive, cat)?.mod ?? null;
 }
 
+/** `c` ne subit-il ni le Surnombre ni l'attaque de flanc ou de dos (op `assiseFerme`). DPG 26 l.34 */
+export const assiseFerme = (c: Combatant, cat: Catalogue): boolean => passiveMods(c, cat).some((m) => m.op.op === 'assiseFerme');
+
 /** Surnombre subi dans un Engagement existant. LDB 14 l.110 */
 export function surnombreSubi(combattants: readonly Combatant[], cible: Combatant, cat: Catalogue = catalogueDuProcessus()): Surnombre | null {
   const { unites, parMembre } = unitesDuSurnombre(combattants, cat, cible);
   const defensive = parMembre.get(cible.id);
-  if (!defensive) return null;
+  if (!defensive || assiseFerme(cible, cat)) return null;
   let surnombre: Surnombre | null = null;
   for (const adversaire of unites) {
     if (!unitesEngagees(defensive, adversaire)) continue;
