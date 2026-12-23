@@ -40,7 +40,7 @@ import {
   pionsRetirables,
   reconcilierLesBlessures,
 } from './conditions';
-import { MINUTES_PER_DAY, joursParSemaine, minutesParSemaine } from './clock';
+import { MINUTES_PER_DAY, dayIndex, joursParSemaine, minutesParSemaine } from './clock';
 import {
   infectionsActives,
   contractDiseaseOnce,
@@ -54,7 +54,7 @@ import {
 import { groupMatch, groupesDe } from './groups';
 import { findTableEntry } from './tables';
 import { applyFall } from './movement';
-import { ALL_MAGIC, type Difficulty, type Main } from './types';
+import { ALL_MAGIC, type CastPenalty, type Difficulty, type Main } from './types';
 import type { TermeDeBareme } from './modeleDeProgression';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { effetDurableSchema, type MatiereDArmure, type NatureDInfluence, type PreparationId } from '../data/schemas/grammaire/valeurs';
@@ -118,6 +118,8 @@ import {
   plaieDAmputation,
   poserLesSequelles,
   type SequelleNeuve,
+  lesionAAbreger,
+  abregerLaConvalescence,
 } from './trauma';
 import { infectionsDePlaie, panserLaPlaie, traiterUneInfectionDePlaie } from './plaiesOuvertes';
 import { aideOperante, applyHealWounds, cappedHealAmount, plaieAPanser, soinMagiqueOperant } from './healing';
@@ -365,6 +367,8 @@ export type FormuleDe<J> =
   | { parTranche: number; of: FormuleDe<J> }
   /** CORRUPTION du référent, ses points (`Combatant.corruption`). ISS 09 l.49 ; AU2 05 l.205 */
   | { corruption: true }
+  /** DOSES de l'objet nommé que le référent a prises ce jour (`Combatant.dosesDuJour`). MSRC 04 l.171 */
+  | { dosesDuJour: { id: string } }
   /** PA PORTÉS par le référent, sommés sur ses Localisations (`paPortes`, `engine/armourBypass`). Lustria 53 l.73 */
   | { paPortes: true }
   /** PA du bouclier qui compte pour le référent (`paDuBouclier`, `engine/armourBypass`). CRB 021 l.592 ; CRB 087 l.34 */
@@ -410,7 +414,7 @@ export function avantageDeCampSansFiche(avant: Elan, ops: readonly GameOp[], pla
 /** Clés reconnues d'une `Formula` OBJET — SOURCE UNIQUE, alignée sur l'union `Formula` et sur les
  *  branches de `resolveFormula`. Réutilisée par le garde-fou d'intégrité des données
  *  (`src/data/data-wellformed.test.ts`) pour valider les champs Formula des `GameOp` sans re-coder la liste. */
-export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'paPortes', 'paDuBouclier', 'cransSousLaTaille', 'tailleDuLieu', 'surLaCible'] as const;
+export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'dosesDuJour', 'paPortes', 'paDuBouclier', 'cransSousLaTaille', 'tailleDuLieu', 'surLaCible'] as const;
 
 /** Une valeur est-elle une `Formula` VALIDE — résoluble par `resolveFormula` sans planter ? `number` FINI,
  *  ou objet portant exactement une clé connue (`sum` récursif). PUR. Rejette une string (un `'$indice'`
@@ -1266,7 +1270,7 @@ export type RaisonSansObjet =
   /** LDB 21 l.33 */
   | { op: 'beginPsych'; psych: string; immunisePar?: string }
   | { op: 'transform' | 'endTransform' }
-  | { op: 'removePsychTrait' | 'sinMod' | 'cureDisease' | 'cureCriticalWound' | 'aideMedicale' | 'preventInfection' | 'suppressSymptom' }
+  | { op: 'removePsychTrait' | 'sinMod' | 'cureDisease' | 'cureCriticalWound' | 'aideMedicale' | 'preventInfection' | 'convalescenceAbregee' | 'suppressSymptom' }
   /** `perdues` : le genre d'Exposition dont l'op ne rend que les Blessures. MSRC 04 l.213 */
   | { op: 'heal'; perdues?: ExposureKind }
   /** Aucune maladie active à raccourcir, `ciblee` par l'op, ou toutes `benie`s déjà. */
@@ -1398,6 +1402,11 @@ function effetVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, cat: Catalo
   return (e) => !e.enchantRef && deLui(e);
 }
 
+/** Les modificateurs d'incantation que lève l'op `o` : ceux que son objet d'origine a posés. MSRC 04 l.171 */
+function contrecoupVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, cat: Catalogue): (p: CastPenalty) => boolean {
+  return o.effet ? () => false : vientDeLObjet(o.origine.id, cat);
+}
+
 /** Les pions d'État que lève l'op `o` sur `c` : ceux que son objet d'origine a posés, hors les États `sauf` et l'État qu'un
  *  verrou tient. CRB 040 l.5-7 ; CRB 042 l.95 */
 function pionVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, c: Combatant, cat: Catalogue): Parameters<typeof retirerLesPions>[1] {
@@ -1455,10 +1464,11 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'suppressSymptom':
       return entreeDe('symptoms', o.symptom.id, cat)?.capabilities?.infectionDePlaie && !infectionsActives(c, cat)
         ? { op: 'suppressSymptom' } : null;
+    case 'convalescenceAbregee': return lesionAAbreger(c, o.lesions) ? null : { op: 'convalescenceAbregee' };
     case 'preventInfection':
       return c.plaieOuverte || plaieAPanser(c) ? null : { op: 'preventInfection' };
     case 'leverLEffetDurable':
-      if ((c.activeEffects ?? []).some(effetVise(o, cat)) || c.conditions.some((inst) => inst.pionsLies?.some((p) => pionVise(o, c, cat)(p, inst)))) return null;
+      if ((c.activeEffects ?? []).some(effetVise(o, cat)) || (c.castPenalties ?? []).some(contrecoupVise(o, cat)) || c.conditions.some((inst) => inst.pionsLies?.some((p) => pionVise(o, c, cat)(p, inst)))) return null;
       return o.effet ? { op: 'leverLEffetDurable', effet: o.effet } : { op: 'leverLEffetDurable', origine: o.origine.id };
     case 'augmentWeapon': return armeAEnchanter(c, o, cat) ? null : { op: 'augmentWeapon' };
     case 'damageArmour': return cuirAUser(c, cat) ? null : { op: 'damageArmour' };
@@ -2069,6 +2079,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         absorber(blessDiseaseDuration(target, maladieABenir(target, { disease: o.disease?.id, once: o.oncePerDisease }, cat)!, days, o.oncePerDisease));
         break;
       }
+      case 'convalescenceAbregee': {
+        absorber(abregerLaConvalescence(target, lesionAAbreger(target, o.lesions)!, o.jours));
+        break;
+      }
+      case 'guerisonDuJour': {
+        const { op: _op, ...gain } = o;
+        const jour = dayIndex(garanti(ctx.now, 'guerisonDuJour', 'horloge du contexte'));
+        target.guerisonDuJour = { ...(target.guerisonDuJour?.jour === jour ? target.guerisonDuJour : {}), jour, ...gain };
+        appliquer(o);
+        break;
+      }
       case 'preventInfection': {
         absorber(panserLaPlaie(target)); // CRB 038 l.31
         target.woundDressed = true; // LDB 09 l.260
@@ -2082,7 +2103,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'exposeDisease': {
         // SILENCIEUX : l'exposition se résout au bilan de fin de combat, ou hors combat par `ouvrirLesContagions`.
-        target.diseaseExposure = exposerALaMaladie(target.diseaseExposure, o);
+        target.diseaseExposure = exposerALaMaladie(target.diseaseExposure, o, ctx.caster && ctx.caster.id !== target.id ? { groupes: groupesDe(ctx.caster, cat), traits: (ctx.caster.traits ?? []).map((tr) => tr.id) } : undefined);
         break;
       }
       case 'contractDisease': {
@@ -2303,6 +2324,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.contexte ? { testModContexte: o.contexte } : {}),
           ...(o.psych ? { testModPsych: o.psych } : {}),
           ...(o.groupes ? { testModGroupes: o.groupes } : {}),
+          ...(o.menace ? { testModMenace: o.menace } : {}),
         });
         const { durationRounds: _rounds, jusquALaFinDuProchainTour: _tour, ...charge } = o;
         appliquer(charge, duree);
@@ -2328,7 +2350,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
           duration: duree,
-          diseaseTestMod: { amount: o.amount, ...(o.diseases?.length ? { diseases: o.diseases } : {}) },
+          diseaseTestMod: { amount: o.amount, ...(o.diseases?.length ? { diseases: o.diseases } : {}), ...(o.transmise ? { transmise: o.transmise } : {}) },
         });
         appliquer(o, duree);
         break;
@@ -2900,7 +2922,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       // CRB 047 l.89
       case 'effetDurable': {
-        const duration = dureeDeclaree(o, ctx, sujets, { scale: 'permanent' });
+        const duration = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
         const memeFin = (d: Duration): boolean => d.scale === duration.scale && (d.scale !== 'tours' || (duration.scale === 'tours' && d.par === duration.par));
         const pose = (target.activeEffects ?? []).filter((e) => e.effectId === o.effet && memeFin(e.duration));
         if (duration.scale === 'permanent' && pose.length) break;
@@ -2922,6 +2944,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         for (const e of leves) sortie.push(o.effet
           ? entreeDeFait(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.effet }, valeur: -1 }, { libelle: dataLabel(e.label) })
           : finDEffet(target, e));
+        const contrecoups = (target.castPenalties ?? []).filter(contrecoupVise(o, cat));
+        if (contrecoups.length) {
+          target.castPenalties = target.castPenalties!.filter((p) => !contrecoups.includes(p));
+          for (const p of contrecoups) sortie.push(finDEffet(target, p));
+        }
         retirerLesPions(target, pionVise(o, target, cat), portes, cat);
         absorber(portes);
         break;

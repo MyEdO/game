@@ -149,6 +149,9 @@ export const settlementSchema = enumNomme({ village: 'village', ville: 'ville', 
 export const methodeDeFourrageSchema = enumNomme({ recherche: 'Recherche de nourriture', chasse: 'Chasse et pêche', piegeage: 'Piégeage' });
 export type Settlement = z.output<typeof settlementSchema>;
 
+/** Une lésion dont la convalescence se compte en jours (`Trauma.kind`, membre remis en place). LDB 18 l.120, l.202, l.222 */
+export const lesionEnConvalescenceSchema = enumNomme({ fracture: 'fracture', dechirure: 'déchirure', luxation: 'articulation déboîtée' });
+
 /** Contexte de Test d'une source d'inversion (`ContexteDeTest`, LDB 12 l.42). */
 export const contexteDeTestSchema = enumNomme({
   psych: 'pour résister à un Trait Psychologique',
@@ -362,7 +365,7 @@ export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
  *  CRB 047 l.89 ; DSLF 059 l.29 ; DSLF 099 l.21, l.34, l.38 ; DSLF 104 l.89-90 ; MSRC 04 l.211 ; ZI 13 l.673 */
-export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', 'bande-du-recherche': 'Sa bande avec lui', battue: 'Battu', 'camp-menace': 'Camp menacé', 'chasseur-aux-trousses': 'Un chasseur de primes aux trousses', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', 'gros-bras': 'Gros bras à appeler', 'menace-sur-la-route': 'Menacé sur la route', 'poudre-de-veine': 'Poudre de veine' });
+export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', 'bande-du-recherche': 'Sa bande avec lui', battue: 'Battu', 'camp-menace': 'Camp menacé', 'chasseur-aux-trousses': 'Un chasseur de primes aux trousses', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', 'gros-bras': 'Gros bras à appeler', 'menace-sur-la-route': 'Menacé sur la route', 'paleur-cadaverique': 'Pâleur cadavérique', 'poudre-de-veine': 'Poudre de veine' });
 /** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
 export const favorLevelSchema = enumNomme({
   mineure: 'Faveur Mineure',
@@ -1723,6 +1726,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ paPortes: z.literal(true) }), { paPortes: { label: "PA portés" } }), 'optionsDeFormule', 'paPortes'),
       // CRB 021 l.592.
       marquerProduit(nommerChamps(z.strictObject({ paDuBouclier: z.literal(true) }), { paDuBouclier: { label: "PA du bouclier tenu" } }), 'optionsDeFormule', 'paDuBouclier'),
+      // MSRC 04 l.171.
+      marquerProduit(nommerChamps(z.strictObject({ dosesDuJour: ref('trapping') }), { dosesDuJour: { label: "doses prises ce jour" } }), 'optionsDeFormule', 'dosesDuJour'),
       // Lustria 83 l.114.
       marquerProduit(nommerChamps(z.strictObject({ cransSousLaTaille: sizeCategorySchema }), { cransSousLaTaille: { label: "crans sous la Taille" } }), 'optionsDeFormule', 'cransSousLaTaille'),
       // LDB 23 l.118.
@@ -1769,11 +1774,12 @@ export const consumableDurationSchema = nommerChamps(z.strictObject({
   days: formulaSchema.optional(),
 }).refine((d) => d.minutes !== undefined || d.hours !== undefined || d.days !== undefined, { message: 'La durée d’un consommable se dit en minutes, en heures ou en jours.' }), { minutes: { label: 'Minutes' }, hours: { label: 'Heures' }, days: { label: 'Jours' } });
 
-/** `PeriodeDeDose` (`src/engine/consumables.ts`). LDB 72 l.22-30 ; #4839 */
+/** `RegimeDeDose` (`src/engine/consumables.ts`). LDB 72 l.22-30 ; #4839 */
 export const periodeDeDoseSchema = enumNomme({
   rencontre: 'Une par rencontre',
   jour: 'Une par jour',
   blessureCritique: 'Une par Blessure Critique',
+  comptee: 'Sans limite, comptées dans la journée',
 });
 
 /** `ExposureKind` (`src/engine/exposure.ts`). LDB 18 l.326-334 ; CRB 037 l.55-59 */

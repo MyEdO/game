@@ -987,14 +987,17 @@ export interface ActiveEffect {
   testModPsych?: readonly string[];
   /** RESTREINT `testModDR` aux Tests envers un interlocuteur de l'un de ces Groupes (op `testMod.groupes`). DSLF 060 l.49 */
   testModGroupes?: readonly string[];
+  /** RESTREINT `testMod` aux Tests qui résistent à cette menace (op `testMod.menace`). MSRC 04 l.128 */
+  testModMenace?: import('./menace').MenaceId;
   /** Modif. d'ATTRIBUT SECONDAIRE posé par l'op `attrMod` exécutée (Bonnet de fou « +4 Blessures »,
    *  LDB 71 l.20) — résolu numérique à l'application. `wounds` lu par `effectiveMaxWounds` ;
    *  `fortune`/`resolve` par `fortuneMax`/`resolveMax` (talentEffects). */
   attrMods?: Partial<Record<'wounds' | 'fortune' | 'resolve', number>>;
   /** Bonus aux Tests LIÉS À UNE MALADIE (op `diseaseTestMod` — Fleur de lune +30 vs Peste noire,
    *  Tonique digestif +20…) : sommé par `activeDiseaseTestMod` (engine/disease) aux Tests de
-   *  contraction/cycle quotidien/fin de maladie. `diseases` absent = toutes. */
-  diseaseTestMod?: { diseases?: string[]; amount: number };
+   *  contraction/cycle quotidien/fin de maladie. `diseases` absent = toutes ; `transmise` : celle qu'une créature de ce
+   *  Groupe, portant ce Trait, a transmise. MSRC 04 l.227 */
+  diseaseTestMod?: { diseases?: string[]; transmise?: { groupe?: { id: string }; trait?: { id: string } }; amount: number };
   /** SOURCE passive SUSPENDUE (identité Codex) : tout ce qu'elle émet est ignoré tant que l'effet dure
    *  — mécanisme général `engine/suspension.ts` (`sourceSuspended`/`suspendSource`), lu par le
    *  collecteur `passiveMods`, par les cycles de maladie (`symptomSuppressed`) et, pour un Talent, par la
@@ -1082,7 +1085,7 @@ export interface Trauma {
   traumaId?: string;
   location: HitLocation;
   /** Effets PASSIFS de la séquelle — vocabulaire PARTAGÉ `GameOp`. Lus EN DIRECT par les helpers de
-   *  trauma (`traumaCharPenalties`/`traumaSkillPenalty`/`traumaDodgePenalty`/`traumaMovementHalved`/
+   *  trauma (`traumaCharPenalties`/`volatileSkillSum`/`volatileDodgeSum`/`traumaMovementHalved`/
    *  `cannotWieldTwoHanded`) avec annulation par prothèse : `charMod` (carac), `skillMod` (Esquive,
    *  Langue/Chevaucher/Perception…), `moveScale` (Mouvement), `maxWeaponHands` (mains d'arme),
    *  `senseLoss` (sens perdu). Éditables dans le Codex (GameOpEditor). */
@@ -1419,7 +1422,12 @@ export interface DiseaseExposure {
   difficultyShift?: number;
   /** Si contractée, l'incubation devient « Instantanée » (symptômes immédiats). */
   instant?: boolean;
+  /** La créature qui expose. MSRC 04 l.227 */
+  transmetteur?: TransmetteurDeMaladie;
 }
+
+/** Ce qu'une maladie garde de la créature qui l'a transmise : ses Groupes et ses Traits (ids). MSRC 04 l.227 */
+export interface TransmetteurDeMaladie { groupes: string[]; traits: string[] }
 
 /** Une Terreur subie (ADE II 09 l.9) : les États Brisé qu'elle a infligés, et les Groupes perçus de sa cause
  *  (`groupesPercus`), vides pour une cause sans Groupe. */
@@ -1843,8 +1851,11 @@ export interface Combatant {
   /** CRB 038 l.13. Blessures encore dues à chaque clôture dont le Test de récupération attend sa résolution. */
   recuperationsEnAttente?: { jour: number; manque: number }[];
   /** Les jours (`dayIndex`) que l'Étape de voyage où il a pris soin de lui compte pour lui en repos : `du` son ouverture,
-   *  `au` son dernier jour, absent tant qu'elle dure (`journeeDeRepos`). EDOC 08 l.176 */
+   *  `au` son dernier jour, absent tant qu'elle dure (`journeesDeRepos`). EDOC 08 l.176 */
   etapeDeRepos?: { du: number; au?: number };
+  /** Ce qu'un remède change à la guérison de la journée `jour` (op `guerisonDuJour`) : la Difficulté du Test de récupération,
+   *  et une journée de repos de plus (`journeesDeRepos`). MSRC 04 l.279, l.303 */
+  guerisonDuJour?: { jour: number; difficulte?: Difficulty; repos?: true };
   /** Blessures relevées à chaque défaillance d'Exposition, par genre ; se lit borné (`blessuresDExposition`). MSRC 04 l.213 */
   blessuresDExposition?: Partial<Record<import('./exposure').ExposureKind, number>>;
   /** Maladies et infections en cours (LDB 20) — incubation/durée décomptées au repos ; symptômes =
@@ -1925,6 +1936,9 @@ export interface Combatant {
   /** Par objet (clé de Dose, `cleDeDose`) à Dose datée, la marque de la période où sa dernière dose fut prise : jour de jeu,
    *  ou compte des Blessures Critiques subies (`prendreLaDose`). LDB 72 l.22, l.28 */
   marquesDeDose?: Record<string, number>;
+  /** Par objet (id du catalogue) à Dose `comptee`, le nombre de doses prises dans la journée (`prendreLaDose`), vidé à
+   *  l'entretien du jour. MSRC 04 l.148, l.171, l.241 */
+  dosesDuJour?: Record<string, number>;
   /** Par Prière (id de sort) réussie cette rencontre, les ids des cibles qu'elle a visées (`consignerLaPriere`), vidé à
    *  l'entrée en combat comme `soinRencontreUtilise`. LDB 41 l.17 ; #5056 */
   prieresDeRencontre?: Record<string, string[]>;

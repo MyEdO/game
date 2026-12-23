@@ -35,7 +35,7 @@ import {
   IDS_DU_TEST_DE_SOIN, retraitParSoins, type HealMode,
 } from '../engine/healing';
 import { solderLesCritiques } from '../engine/suiviDesCritiques';
-import { removeSurgicalTrauma, recoverDisabledLimb, receiveMedicalAid, treatTrauma } from '../engine/trauma';
+import { MARQUE_DE_CONVALESCENCE, removeSurgicalTrauma, recoverDisabledLimb, receiveMedicalAid, treatTrauma } from '../engine/trauma';
 import { fromBrass, toBrass } from '../engine/money';
 import { t } from '../i18n';
 import { distributeCredit, payFromGroup } from './bourseFlow';
@@ -268,7 +268,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
       const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
       log.push(...applyOps(patient, penalty, {
         idNeuf, rng: battleRng(), auteurId: null, critiqueId, now, defaultUntilTime: now + d10(battleRng()) * 24 * 60, catalogue,
-        source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetsDeBlessure(get, set),
+        effectId: MARQUE_DE_CONVALESCENCE.luxation, source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetsDeBlessure(get, set),
       }));
     }
     log.push(...solderLesCritiques(patient, get().catalogue));

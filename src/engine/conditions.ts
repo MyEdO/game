@@ -41,6 +41,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
 import { collectionDuCatalogue, depenseOfferteDe, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
+import type { MenaceId } from './menace';
 import type { GatingDeStatut, PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { t } from '../i18n';
@@ -981,20 +982,21 @@ export function isMagicallyAsleep(c: Combatant): boolean {
 }
 
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
-type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'groupes'>;
+type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'groupes' | 'menace'>;
 
-/** Un `testMod` borné au contexte `contexte`, sous le contexte `psych` aux Traits Psychologiques `psych`, et aux
- *  interlocuteurs de l'un des Groupes `groupes`, porte-t-il sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit
- *  passif ou effet actif. LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 */
-function porteeDuTestMod(portee: { contexte?: ContexteDeTest; psych?: readonly string[]; groupes?: readonly string[] }, ctx: PorteeDuTest, cat: Catalogue): boolean {
+/** Un `testMod` borné au contexte `contexte`, sous le contexte `psych` aux Traits Psychologiques `psych`, aux
+ *  interlocuteurs de l'un des Groupes `groupes`, et à la menace `menace`, porte-t-il sur le Test `ctx` : PRÉDICAT UNIQUE de
+ *  sa portée, qu'il soit passif ou effet actif. LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 ; MSRC 04 l.128 */
+function porteeDuTestMod(portee: { contexte?: ContexteDeTest; psych?: readonly string[]; groupes?: readonly string[]; menace?: MenaceId }, ctx: PorteeDuTest, cat: Catalogue): boolean {
   return (portee.contexte == null || portee.contexte === ctx.contexte)
+    && (portee.menace == null || portee.menace === ctx.menace)
     && (portee.groupes == null || portee.groupes.some((g) => groupMatch(g, ctx.groupes ?? [], cat)))
     && (portee.psych == null || (ctx.psych !== undefined && portee.psych.includes(ctx.psych)));
 }
 
 /** L'effet `e` porte-t-il sur le Test `ctx` (`porteeDuTestMod`). */
 const effetDuTest = (e: ActiveEffect, ctx: PorteeDuTest, cat: Catalogue): boolean =>
-  porteeDuTestMod({ contexte: e.testModContexte, psych: e.testModPsych, groupes: e.testModGroupes }, ctx, cat);
+  porteeDuTestMod({ contexte: e.testModContexte, psych: e.testModPsych, groupes: e.testModGroupes, menace: e.testModMenace }, ctx, cat);
 
 /** Les modificateurs de DR GLOBAUX d'effets actifs (`testModDR` sans Caractéristique ni main) au Test `ctx`, bornés comme
  *  les `testMod` globaux (`effetDuTest`). CRB 024 l.58-63 ; CRB 028 l.220 ; CRB 031 l.98 */
@@ -1192,7 +1194,9 @@ export function isMovementSkill(skill: string | undefined = undefined, cat: Cata
  *  portée de l'attaque quand le Test en est une. */
 export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest; psych?: string;
   /** Les Groupes de l'interlocuteur du Test (`FlowTest.vsGroups`). */
-  groupes?: readonly string[] }
+  groupes?: readonly string[];
+  /** La menace à laquelle le Test résiste (`FlowTest.menace`). LDB 10 l.1016-1020 */
+  menace?: MenaceId }
 
 /** Le Test implique-t-il un déplacement (LDB 16 l.35, l.64) ? Compétence classée `movement`, ou Test que
  *  l'appelant déclare tel (`movement` — l'Empoignade, LDB 16 l.64). */

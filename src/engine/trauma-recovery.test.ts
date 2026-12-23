@@ -8,7 +8,6 @@ import {
   applyFractureEnd,
   treatTrauma,
   hasTreatableTrauma,
-  traumaSkillPenalty,
   hasSurgeryTrauma,
   removeSurgicalTrauma,
   amputationWoundDesc,
@@ -28,7 +27,7 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 const tk = (k: 'dechirure' | 'fracture', sv: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAvecConvalescence(dechirureFractureFicheId(k, sv, loc), convalescence, loc, cat);
-import { testValue } from './skills';
+import { testValue, volatileSkillSum } from './skills';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
@@ -165,8 +164,8 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
     finDeFracture(c, specs, false); // issue INJECTÉE : Test raté
     const seq = c.traumas![0];
     expect(seq.ops).toContainEqual({ op: 'skillMod', skill: { id: 'langue' }, mod: -10 }); // majeure
-    expect(traumaSkillPenalty(c, 'langue', undefined, cat)).toBe(-10); // séquelle de Langue (par id stable)
-    expect(traumaSkillPenalty(c, 'charme', undefined, cat)).toBe(0);
+    expect(volatileSkillSum(c, 'langue', undefined, cat)).toBe(-10); // séquelle de Langue (par id stable)
+    expect(volatileSkillSum(c, 'charme', undefined, cat)).toBe(0);
     // testValue intègre la séquelle : Int 30 + 20 avances − 10 = 40.
     expect(testValue(c, { skill: { id: 'langue' } }, undefined, cat)).toBe(40);
   });

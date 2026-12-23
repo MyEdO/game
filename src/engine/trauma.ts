@@ -15,7 +15,7 @@ import { perdreLaBase } from './perteDeBase';
 import { pertesDesPieds } from './jambes';
 import { partieDuBrasInutilisable, prosthesisCancels } from './bras';
 import { regimeDesBlessures } from './regimeDesBlessures';
-import { joursParSemaine } from './clock';
+import { joursParSemaine, MINUTES_PER_DAY } from './clock';
 import {
   Combatant,
   CharKey,
@@ -45,6 +45,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { entreeDuCodex, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { CodexTarget } from './ruleRefs';
 import { refDeRegle } from './reglesChiffrees';
 import { talentPassiveMods, traitsConferes } from './talentsPossedes';
@@ -949,6 +950,43 @@ export function treatTrauma(c: Combatant, dr: number, success = true, cat: Catal
   return log;
 }
 
+/** La marque (`ActiveEffect.effectId`) des séquelles passagères d'une lésion, là où elle en laisse : l'articulation remise en
+ *  place. LDB 18 l.120, l.179 */
+export const MARQUE_DE_CONVALESCENCE = { luxation: 'membre-remis-en-place' } as const satisfies Partial<Record<Lesion, string>>;
+
+/** Les sortes de lésions dont une op abrège la convalescence. */
+type Lesion = Extract<GameOp, { op: 'convalescenceAbregee' }>['lesions'][number];
+
+/** Une lésion dont la convalescence court : un trauma, ou les séquelles passagères d'un membre remis en place. */
+type LesionEnConvalescence = { trauma: Trauma } | { effets: ActiveEffect[] };
+
+/** La lésion de `c`, de l'une des sortes `lesions`, dont il reste le plus à guérir, au-delà de sa dernière journée pour un
+ *  trauma ; un trauma d'abord. MSRC 04 l.116 */
+export function lesionAAbreger(c: Combatant, lesions: readonly Lesion[]): LesionEnConvalescence | undefined {
+  const trauma = (c.traumas ?? [])
+    .filter((t) => t.kind && lesions.includes(t.kind) && (t.recoveryDays ?? 0) > 1)
+    .reduce<Trauma | undefined>((a, b) => (!a || b.recoveryDays! > a.recoveryDays! ? b : a), undefined);
+  if (trauma) return { trauma };
+  const marques = lesions.map((l) => (MARQUE_DE_CONVALESCENCE as Partial<Record<Lesion, string>>)[l]);
+  const effets = (c.activeEffects ?? []).filter((e) => e.effectId !== undefined && marques.includes(e.effectId) && e.duration.scale === 'clock');
+  return effets.length ? { effets } : undefined;
+}
+
+/** Retire `jours` jours à la convalescence de `lesion` (`lesionAAbreger`) de `c`, la dernière journée d'un trauma restant à
+ *  vivre. MSRC 04 l.116 */
+export function abregerLaConvalescence(c: Combatant, lesion: LesionEnConvalescence, jours: number): Applique {
+  if ('trauma' in lesion) {
+    const t = lesion.trauma;
+    const avant = t.recoveryDays!;
+    t.recoveryDays = Math.max(1, avant - jours);
+    return [entreeDeConvalescence(c, t, { etape: 'raccourcie', jours: avant - t.recoveryDays, reste: t.recoveryDays })];
+  }
+  return lesion.effets.map((e) => {
+    if (e.duration.scale === 'clock') e.duration = { ...e.duration, until: e.duration.until - jours * MINUTES_PER_DAY };
+    return entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'convalescenceAbregee', lesions: ['luxation'], jours }, valeur: 1 }, { libelle: dataLabel(e.label) });
+  });
+}
+
 /** Palier d'entraînement d'une prothèse, tel que son entrée de catalogue le DÉCLARE (LDB 73). */
 export type ProsthesisTier = NonNullable<import('../data').TrappingData['prosthesisTraining']>[number];
 
@@ -1044,7 +1082,7 @@ export const annulateurDeSequelles = Object.freeze({
 });
 
 /** Le `kind` est-il ADDITIF (sommé dans la BASE : mutation/qualité, corps/équipement permanent) plutôt que
- *  VOLATIL (trauma/maladie/faim/sort, lu par `effectiveChar`/`traumaSkillPenalty`) ? Seuls les
+ *  VOLATIL (trauma/maladie/faim/sort, lu par `effectiveChar`/`volatileSkillSum`) ? Seuls les
  *  `charMod`/`skillMod` distinguent les deux. */
 function isAdditiveKind(kind: PassiveKind | undefined): boolean {
   return (kind ?? 'intrinseque') === 'intrinseque';
@@ -1244,7 +1282,7 @@ export function passiveMoveMod(c: Combatant, cat: Catalogue = catalogueDuProcess
 
 /** Σ des `skillMod` ADDITIFS (mutation/qualité/port d'armure, kind `intrinseque`) s'appliquant au Test `skill`
  *  (skillId STABLE) — match EXACT par id. Lu par `testValue` ; distinct des pénalités de séquelles
- *  (`traumaSkillPenalty`). */
+ *  (`volatileSkillMods`). */
 export function passiveSkillParts(c: Combatant, skill: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   if (!skill) return [];
   return pmodsFull(c, 'skillMod', true, cat).filter((m) => (m.op as Extract<GameOp, { op: 'skillMod' }>).skill.id === skill);
@@ -1338,20 +1376,17 @@ export function traumaCharPenalties(c: Combatant, key: CharKey, cat: Catalogue =
   return traumaCharPenaltiesLabeled(c, key, cat).map((p) => p.mod);
 }
 
-/** Pénalité de mobilité/Esquive due aux traumatismes de jambe (≤ 0 ; sommée, LDB 14 l.95). Une prothèse
+/** Les `skillMod` d'Esquive, bonus et malus, dont la séquelle des traumatismes de jambe (sommée, LDB 14 l.95). Une prothèse
  *  qui annule TOUT (Merveille d'ingénierie, LDB 73) lève aussi l'Esquive ; la Fausse jambe SEULE laisse le
  *  −20 subsister tant qu'elle n'est pas ENTRAÎNÉE (200 PX, `ItemInstance.prosthesisTrained` — `entrainerLaProthese`,
  *  noyau/partyFlow.ts) : entraînée, `prosthesisCancels` l'élève à `'all'` et lève aussi l'Esquive. */
-export function traumaDodgePenaltyParts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
-  return pmodsFull(c, 'skillMod', false, cat).filter((m) => {
-    const o = m.op as Extract<GameOp, { op: 'skillMod' }>;
-    return o.skill.id === 'esquive' && o.mod < 0;
-  });
+export function volatileDodgeMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
+  return pmodsFull(c, 'skillMod', false, cat).filter((m) => (m.op as Extract<GameOp, { op: 'skillMod' }>).skill.id === 'esquive');
 }
 
-/** Σ de `traumaDodgePenaltyParts` — SOURCE UNIQUE. */
-export function traumaDodgePenalty(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return traumaDodgePenaltyParts(c, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, 0);
+/** Σ de `volatileDodgeMods` — SOURCE UNIQUE. */
+export function volatileDodgeSum(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return volatileDodgeMods(c, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, 0);
 }
 
 /** Un `skillMod` restreint à un `sense` (Surdité : « Tests de Perception basés sur l'ouïe », LDB 18)
@@ -1364,20 +1399,14 @@ function senseMatches(opSense: PairedSense | undefined, testSense: PairedSense |
   return opSense == null || testSense == null || opSense === testSense;
 }
 
-/** Pénalités permanentes à une Compétence nommée dues aux traumatismes (séquelle de fracture,
- *  LDB 18 l.202/212 — ex. −5/−10 « Langue » après une fracture à la Tête). `testSense` restreint les `skillMod`
- *  qui portent un `sense` (Surdité, LDB 18 : Perception auditive seulement — `senseMatches`) au Test COURANT ;
- *  transmis par `testValue`. Sommées (LDB 14 l.95) ; ≤ 0. */
-export function traumaSkillPenaltyParts(c: Combatant, skill: string | undefined = undefined, testSense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
+/** Les `skillMod` VOLATILS d'une Compétence nommée : séquelle, maladie, effet actif, bonus et malus (séquelle de fracture,
+ *  LDB 18 l.202/212 ; herbe, MSRC 04 l.268). `testSense` restreint ceux qui portent un `sense` (Surdité, LDB 18 :
+ *  Perception auditive seulement — `senseMatches`) au Test COURANT ; transmis par `testValue`. */
+export function volatileSkillMods(c: Combatant, skill: string | undefined = undefined, testSense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   if (!skill) return [];
-  // Esquive est porté par traumaDodgePenalty (defenseValue) → EXCLU ici.
+  // Esquive est porté par volatileDodgeSum (defenseValue) → EXCLU ici.
   return pmodsFull(c, 'skillMod', false, cat).filter((m) => {
     const o = m.op as Extract<GameOp, { op: 'skillMod' }>;
-    return o.skill.id !== 'esquive' && o.skill.id === skill && o.mod < 0 && senseMatches(o.sense, testSense);
+    return o.skill.id !== 'esquive' && o.skill.id === skill && senseMatches(o.sense, testSense);
   });
-}
-
-/** Σ de `traumaSkillPenaltyParts` — SOURCE UNIQUE. */
-export function traumaSkillPenalty(c: Combatant, skill: string | undefined = undefined, testSense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return traumaSkillPenaltyParts(c, skill, testSense, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, 0);
 }

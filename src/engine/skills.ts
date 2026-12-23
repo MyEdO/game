@@ -23,7 +23,7 @@ import { garanti } from '../lib/garanti';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { QuoiRefuse, RefusNonTentable } from './journal';
 import { itemCapability } from './capabilities';
-import { effectiveChar, bonusDe } from './characteristics';
+import { effectiveChar, bonusDe, poolDeNonCumul, retenirParPool } from './characteristics';
 import { assistBonus, avecSource, type Cible } from './tests';
 import {
   testStatePenalty,
@@ -37,7 +37,7 @@ import {
 } from './conditions';
 import { sansEsquive } from './jambes';
 import { peutLancerLeTest } from './structures';
-import { traumaSkillPenalty, traumaSkillPenaltyParts, passiveSkillSum, passiveSkillParts, passiveTestMod, passiveTestModParts } from './trauma';
+import { volatileSkillMods, passiveSkillSum, passiveSkillParts, passiveTestMod, passiveTestModParts } from './trauma';
 import type { FormuleSansTirage, GameOp, PairedSense } from './ops';
 import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
@@ -93,18 +93,37 @@ export function effectiveSkillCharKey(
   return caracteristiqueSubstituee(c.traits, ck, cat);
 }
 
+/** Ce que le pool d'États et les effets globaux lisent du Test `sujet` de `c` : sens, maladie, contexte, menace, Trait
+ *  Psychologique et Caractéristique testée. */
+const contexteDEtat = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue): Omit<EtatTestCtx, 'skill'> => ({
+  sense, disease: sujet.disease, contexte: sujet.contexte, psych: sujet.psych, menace: sujet.menace, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat),
+});
+
+/** Les lignes des `skillMod` volatils RETENUS d'une Compétence (`volatileSkillMods`) : un pool de non-cumul ne garde que son
+ *  meilleur bonus et sa pire pénalité (`retenirParPool`), le reste se somme. LDB 46 l.119 ; LDB 40 l.19 ; LDB 14 l.95 */
+function volatileSkillParts(c: Combatant, skill: string | undefined, sense: PairedSense | undefined, cat: Catalogue): ModLine[] {
+  return retenirParPool(volatileSkillMods(c, skill, sense, cat).map((m) => ({
+    ...passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat), pool: poolDeNonCumul(m.src, cat),
+  }))).map(({ pool: _pool, ...ligne }) => ligne);
+}
+
+/** Σ de `volatileSkillParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
+export function volatileSkillSum(c: Combatant, skill: string | undefined = undefined, sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return volatileSkillParts(c, skill, sense, cat).reduce((s, l) => s + l.value, 0);
+}
+
 /** Valeur de test d'un personnage pour une compétence ou une caractéristique. Mêmes modulations qu'en
  *  combat (le canon ne distingue pas) : Caractéristique EFFECTIVE (buffs magiques + pénalités de
  *  Traumatisme, LDB 18, et Encombrement, LDB 61, via `effectiveChar`), pénalités d'États (LDB 16, `testStatePenalty`),
  *  port d'armure (LDB 63) et objet Laid sur la Sociabilité (LDB 60).
  *  `sense` (optionnel) : sens NARRATIVEMENT sollicité par CE Test de Perception (vue/ouïe — déterminé par
  *  l'appelant/la scène, cf. Talent Sens aiguisé `manual:true`) ; restreint les `skillMod` sense-scopés
- *  (Surdité, LDB 18 — `traumaSkillPenalty`). Absent, tout `skillMod` sense-scopé s'applique (`senseMatches`). */
+ *  (Surdité, LDB 18 — `volatileSkillMods`). Absent, tout `skillMod` sense-scopé s'applique (`senseMatches`). */
 export function testValue(
   c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const { skill: ref, characteristic, disease, contexte } = sujet;
+  const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return 0;
   // `ref.id` = skillId STABLE (multilingue : jamais un libellé). La compétence possédée est trouvée par id ;
   // `ref.spec` cible une spécialisation précise (Savoir (Magie), Métier (Forgeron)…) quand le héros en possède
@@ -114,8 +133,8 @@ export function testValue(
   // Caractéristique : POINT UNIQUE partagé avec castingValue (carac d'instance data-driven + carac alternative).
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const base = effectiveChar(c, ck, cat);
-  const states = testStatePenalty(c, skill, { sense, disease, contexte, characteristic: ck }, cat);
-  const traumaSkill = traumaSkillPenalty(c, skill, sense, cat); // LDB 18 l.200-202, l.259, l.277
+  const states = testStatePenalty(c, skill, contexteDEtat(c, sujet, sense, cat), cat);
+  const volatile = volatileSkillSum(c, skill, sense, cat); // LDB 18 l.200-202, l.259, l.277
   // Passifs INTRINSÈQUES d'élément (Σ), tous via le collecteur unifié : compétence nommée + port d'armure
   // (`passiveSkillSum` : Groin poilu +10 Pistage, −N% en X du port d'armure) + mods de Test char-qualifiés
   // (`passiveTestMod` : mutation Visage inversé −20 Soc, objet Laid −Soc).
@@ -126,7 +145,7 @@ export function testValue(
   // (#193, Genou démis « Tests impliquant cette jambe ») restreint aux Tests classés « déplacement ».
   const fxChar = activeCharTestMod(c, ck, { movement: isMovementSkill(skill, cat) });
   const situation = modificateursDeSituation(c, sujet, cat).reduce((n, l) => n + l.value, 0);
-  return base + (sk?.advances ?? 0) + states + traumaSkill + passive + fxChar + skillToolMod(c, skill, cat) + situation;
+  return base + (sk?.advances ?? 0) + states + volatile + passive + fxChar + skillToolMod(c, skill, cat) + situation;
 }
 
 /** Les modificateurs de situation que le Test déclare (`modificateurs`, `flowTestSchema`) retenus pour le jeteur `c` : chaque
@@ -182,13 +201,13 @@ export function testValueParts(
   c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ModLine[] {
-  const { skill: ref, characteristic, disease, contexte } = sujet;
+  const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return []; // ni compétence ni caractéristique : `testValue` rend 0
   const skill = ref?.id;
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const out: ModLine[] = [];
-  out.push(...testStatePenaltyParts(c, skill, { sense, disease, contexte, characteristic: ck }, cat)); // LDB 16 l.13, l.105
-  for (const m of traumaSkillPenaltyParts(c, skill, sense, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
+  out.push(...testStatePenaltyParts(c, skill, contexteDEtat(c, sujet, sense, cat), cat)); // LDB 16 l.13, l.105
+  out.push(...volatileSkillParts(c, skill, sense, cat));
   for (const m of passiveSkillParts(c, skill, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
   for (const m of passiveTestModParts(c, ck, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat));
   out.push(...activeCharTestModParts(c, ck, { movement: isMovementSkill(skill, cat) }));
@@ -238,7 +257,7 @@ export function skillBaseValue(c: Combatant, sujet: SujetDuJet, cat: Catalogue =
  *  intrinsèques + Encombrement/Traumatisme, SANS la pénalité d'État (réappliquée en version combat par
  *  l'appelant). Utilisée par les Tests de RÉCUPÉRATION d'États (Empoisonné… : −10 d'État compté une fois). */
 export function rawCombatTestBase(c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill?.id, { sense, disease: sujet.disease, contexte: sujet.contexte, psych: sujet.psych, characteristic: sujet.characteristic }, cat);
+  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill?.id, contexteDEtat(c, sujet, sense, cat), cat);
 }
 
 /** Le personnage possède-t-il la compétence `skillId` (et, si `spec` fourni, cette spécialisation —
