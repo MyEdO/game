@@ -45545,6 +45545,26 @@
     "scene": {
      "id": "plateau-forteresse-naine"
     },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ],
     "tenant": {
      "faction": {
       "id": "royaumes-nains"
@@ -45564,6 +45584,26 @@
     "scene": {
      "id": "plateau-forteresse-naine"
     },
+    "services": [
+     {
+      "id": "auberge",
+      "kind": {
+       "id": "auberge"
+      }
+     },
+     {
+      "id": "taverne",
+      "kind": {
+       "id": "taverne"
+      }
+     },
+     {
+      "id": "forgeron",
+      "kind": {
+       "id": "forgeron"
+      }
+     }
+    ],
     "tenant": {
      "faction": {
       "id": "royaumes-nains"

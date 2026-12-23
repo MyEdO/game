@@ -250,7 +250,7 @@ const doc = document(
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         type Duree = { duration?: { kind?: string } | null; effects?: unknown };
-        const e = v as Duree & { target?: z.output<typeof spellTargetSchema> | null; variants?: Duree[] };
+        const e = v as Duree & { isRitual?: boolean; target?: z.output<typeof spellTargetSchema> | null; variants?: Duree[] };
         if ((v as { breathType?: unknown }).breathType !== undefined && !(v as { breathAttack?: true }).breathAttack) {
           ctx.addIssue({ code: 'custom', path: ['breathType'], message: 'un Type de Souffle fixé exige un Sort Souffle (« breathAttack »).' });
         }

@@ -16,8 +16,8 @@
 import type { z } from 'zod';
 import type { RegleOptionnelleId } from './policy';
 import type { FabriqueDId } from './fabriqueDId';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, entreeDeLEdition, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { careerLabelFor, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { RNG, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
 import { hitLocationByShape } from './localisationDuCoup';
@@ -83,7 +83,6 @@ import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/e
 import { deDeTirageDe } from '../data/schemas/rangees';
 import {
   entreeDeFait,
-  faitDAcquis, faitDePx,
   faitDePossession,
   objetPossede,
   faitDArgent,
@@ -129,7 +128,6 @@ import {
   constaterDeces,
 } from './fortune';
 import { acquerirTalent, refKey } from './careerSlots';
-import { poserLaCarriere } from './advancement';
 import {
   contexteDeNaissanceDObjet,
   damageLeatherArmour,
@@ -2134,24 +2132,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o, dur.scale === 'permanent' ? undefined : dur);
         break;
       }
-      case 'entrerEnCarriere': {
-        const careers = collectionDuCatalogue('careers', cat);
-        const carriere = o.carrieres.flatMap((id) => careers.find((c) => c.id === id) ?? []).find((c) => entreeDeLEdition(c, careers, coeurDeLaPartie(cat), cat));
-        if (!carriere || target.career === carriere.id) {
-          lines.push(entreeSansObjet(target, { op: 'entrerEnCarriere' }));
-          break;
-        }
-        const vise = o.plusHaut ? formuleDuCtx(o.plusHaut.niveau, sujets, ctx) : 1;
-        const px = vise > 1 ? o.plusHaut?.px ?? 0 : 0;
-        const niveau = (target.xp ?? 0) >= px ? vise : 1;
-        if (niveau > 1) {
-          target.xp = (target.xp ?? 0) - px;
-          emettre(target, faitDePx(target, -px));
-        }
-        poserLaCarriere(target, carriere.id, niveau);
-        emettre(target, faitDAcquis(target, { quoi: 'carriere', carriere: { id: carriere.id, nom: careerLabelFor(target, cat) }, niveau }, false));
-        break;
-      }
       case 'suppressTalents': {
         const duree = durationFromOp(o, ctx, sujets);
         for (const talent of o.talents) suspendSource(target, { category: 'talents', id: talent.id }, duree, nomDeSource(ctx));
@@ -2509,7 +2489,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'copierCaracteristique': {
-        for (const c of o.characteristics) target.characteristics[c] = ref.characteristics[c];
+        for (const c of o.caracteristiques) target.characteristics[c] = ref.characteristics[c];
         appliquer(o);
         break;
       }
@@ -2766,13 +2746,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'sequelleDeMonte':
       case 'modificateurDuMarche':
       case 'px':
+      case 'entrerEnCarriere':
         // Effets IMPURS (grille + initiative / reconstitution programmée / ouverture
         // d'une frappe / interruption de Focalisation / désarmement-bris de Piège-lame / poussée /
         // téléportation / rebond de Projectile / ops différées à échéance d'horloge) — résolus par la
         // couche state (combatFlow : applySummon / scheduleRespawn → file horloge ; les
         // hooks `freeAttack`/`focusInterrupt`/`piegeALame` appelés par `runCombatFlow` ; `applyCast` scanne
         // push/teleport/chain ; `delayed` → `scheduleDelayedOps` aux points d'application d'un EffectOp ;
-        // les ops de navire → `noyau/navireOps.ts` ; l'op du marché d'un port → `noyau/portFlow.ts` ; le paiement en objets → `noyau/bourseFlow.ts` ; les ops d'intermède, de la bête et les PX → `noyau/opsDuMonde.ts` ; les
+        // les ops de navire → `noyau/navireOps.ts` ; l'op du marché d'un port → `noyau/portFlow.ts` ; le paiement en objets → `noyau/bourseFlow.ts` ; les ops d'intermède, de la bête, les PX et l'entrée en Carrière → `noyau/opsDuMonde.ts` ; les
         // attaques subies → l'effet de scène `ops`),
         // qui détient get/set et le combattant. `applyOps` (moteur pur) les laisse INERTES.
         break;

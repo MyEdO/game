@@ -13,6 +13,7 @@ import { applyEffects } from './combatEffects';
 import { finalizeBattle } from './combatFlow';
 import { inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
+import { entrerEnCarriere } from './partyFlow';
 import { seedBattleRng, battleRng } from './battleRng';
 import { contractDisease } from '../engine/disease';
 import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
@@ -296,6 +297,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     jouerAchatDeProgression: (c) => banc.getState().acheterLeSort(c.id, learnableSpells(c).find((x) => x.cost > 0)!.spell.id),
     entrainerLaProthese: (c) => banc.getState().entrainerLaProthese(c.items!.find((i) => i.trappingId === 'fausse-jambe')!.uid),
     changerDeCarriere: (c) => banc.getState().changerDeCarriere(c.id, careers.find((x) => x.id !== c.career)!.id, 1),
+    entrerEnCarriere: (c) => { entrerEnCarriere(banc.getState, banc.setState, c.id, { op: 'entrerEnCarriere', carrieres: careers.flatMap((x) => (x.id === c.career ? [] : [x.id])), plusHaut: { niveau: 2, px: 100 } }, undefined); },
   };
 
   const heros = (): Combatant => {
@@ -354,6 +356,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/noyau/monde/planDuNiveau.ts | export const budgetDeDevis = (c: Combatant): Combatant => ({ ...c, xp: Number.MAX_SAFE_INTEGER });': 'lecture',
     'src/noyau/partyFlow.ts | set((etat) => ecrireActeur(etat, [...gains.keys()], (c) => ({ ...c, xp: (c.xp ?? 0) + gains.get(c.id)!.n })));': 'gain',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - tier.px;': 'depense',
+    'src/noyau/partyFlow.ts | if (!depenserPx(get, set, heroId, (h) => entre({ ...h, xp: (h.xp ?? 0) - cout }), source)) return [];': 'depense',
     'src/noyau/interludeFlow.ts | depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }), sourceDuTuteur);': 'depense',
     'projets/roguelite/balayage.ts | h.c.xp = 1e6;': 'fixture',
     'projets/roguelite/balayage.ts | e.heros(id)!.c.xp = 1e6;': 'fixture',
