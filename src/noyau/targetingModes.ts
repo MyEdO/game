@@ -99,6 +99,7 @@ import {
   emettreLApproche,
   journaliserLEscalade,
   frappePiloteeEnAttente,
+  jouerLaManoeuvreSansTest,
   teleportationEnTete,
   type AttackPreview,
   type AttackPlan,
@@ -607,7 +608,7 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
 function etapeDeManoeuvre(get: Get, attacker: Combatant, option: AttackOption, cible: Combatant, avantage: number): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const a = garanti(attaqueDeCle(traitsEnJeu(get().battle!.combatants, attacker, cat), option.id, cat), attacker.id, 'manœuvre armée');
-  const kind = (a.stat ?? 'capacite-de-tir') === 'capacite-de-combat' ? 'melee' : 'distance';
+  const kind = a.stat === 'capacite-de-combat' ? 'melee' : 'distance';
   const source = { kind: 'manoeuvre', id: a.def.id } as const;
   return monoStep({
     id: idDansLaSequence(get, 'manoeuvre'), kind: 'manoeuvre', label: dataLabel(a.def.label), actor: attacker,
@@ -650,6 +651,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   if (option.targeting === 'grapple') return get().ouvrirLEmpoignade(target.id, option.kind);
   if (option.targeting === 'zone') {
     set({ battle: { ...battle, action: null, selectedAttack: undefined } });
+    if (!option.def?.stat) return jouerLaManoeuvreSansTest(get, set, active, option.id, target);
     const etape = etapeDeManoeuvre(get, active, option, target, option.modeDAvantage === 'variable' ? spendableAdvantage(battle, active) : option.cost.advantage);
     if (etape) ouvrirLEtape(get, set, etape, t('fenetre.manoeuvre'));
     return;

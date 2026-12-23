@@ -57,7 +57,7 @@ poserLeDataset('trappings', (livre) => {
   const lame = (id: string, label: string, traits: string[]) => ({ ...modele, id, label, passive: traits.map((t) => ({ op: 'grantTrait', trait: { id: t } })) });
   return [...livre, lame(ARME, 'Lame', ['figure-de-test', 'fureur-de-test']), lame('baton-de-test', 'Bâton', [])] as never;
 });
-poserLeDataset('vehicles', (livre) => [...livre, { ...livre[0], id: 'char-de-test', label: 'Char', confereTrait: { id: 'figure-de-test' } }] as never);
+poserLeDataset('vehicles', (livre) => livre.map((v) => (v.id === 'diligence' ? { ...v, confereTrait: { id: 'figure-de-test' } } : v)) as never);
 
 let banc: Banc;
 let H: Combatant;
@@ -80,7 +80,7 @@ function armer(c: Combatant): void {
 }
 /** Fait monter `c` à bord du char de fixture. */
 const embarquer = (c: Combatant): void => {
-  g().battle!.combatants.push(combattantDeTest({ id: 'char', kind: 'heros', creatureId: 'char-de-test', crewIds: [c.id] }));
+  g().battle!.combatants.push(combattantDeTest({ id: 'char', kind: 'heros', creatureId: 'diligence', crewIds: [c.id] }));
 };
 const poser = () => banc.setState({ battle: { ...g().battle! } });
 /** Les cases de l'offre `id` de la barre, `[nom, refus]`. */
@@ -152,7 +152,7 @@ describe('la même manœuvre, d’où que vienne son Trait', () => {
 });
 
 describe('la Condition d’ouverture', () => {
-  const RAISON = (nom: string) => `${nom} s’ouvre quand le lanceur tient l’arme Lame.`;
+  const RAISON = (nom: string) => `${nom} s’ouvre quand le porteur tient l’arme Lame.`;
 
   it('sans son arme, la manœuvre se montre fermée avec sa raison et ne se joue pas ; l’arme en main l’ouvre', () => {
     H.traits = [{ id: 'escrime-de-test' }];

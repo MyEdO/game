@@ -51,6 +51,7 @@ import {
   type AttackKind,
   type CreatureAttack,
   type ManoeuvreComposee,
+  prixSurLElan,
 } from '../engine/creatureAttacks';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
@@ -109,8 +110,8 @@ import { engagesDe, isEngagedWith, longerThanShort, markAttacked } from '../engi
 import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } from '../engine/grapple';
 import { getTestPolicy } from '../engine/testPolicy';
 import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
-import { opSansObjet } from '../engine/ops';
-import { evalCondition, spellEffectOps } from '../engine/flowCore';
+import { opSansObjet, type GameOp } from '../engine/ops';
+import { evalCondition, issuesDuFlow, type BrancheOuverte, type NoeudABranches } from '../engine/flowCore';
 import { cibleDeRef } from '../engine/psych/ciblage';
 import { groupAdvantage } from '../engine/advantagePool';
 import { bus, EVT } from './bus';
@@ -225,12 +226,11 @@ export function freeAttackCost(battle: BattleState, c: Combatant, def: ManeuverD
 }
 
 /** L'Avantage que débite `def` jouée par `c` dans `battle` : tout l'Avantage dépensable en mode `tout`, son prix sinon ;
- *  `null` sous son prix (`coutEnAvantage`, le minimum du mode `tout`). Lecteur UNIQUE du débit d'une manœuvre sur soi
- *  et du Hurlement. AA 11 l.30-38 ; LDB 85 l.170, l.282 */
+ *  `null` sous son prix (`coutEnAvantage`, le minimum du mode `tout`). Lecteur UNIQUE du débit d'une manœuvre sans
+ *  Test d'attaquant. AA 11 l.30-38 ; LDB 85 l.170, l.282 */
 export function avantageDebite(battle: BattleState, c: Combatant, def: ManeuverDef): number | null {
   const dispo = spendableAdvantage(battle, c);
-  if (dispo < def.coutEnAvantage) return null;
-  return def.modeDAvantage === 'tout' ? dispo : def.coutEnAvantage;
+  return dispo < def.coutEnAvantage ? null : prixSurLElan(def, dispo);
 }
 
 /** Pourquoi la manœuvre `def` est fermée à `c` : sa Condition d'ouverture (`ouverte`), jugée sur la seule vue de `c`
@@ -242,14 +242,21 @@ export function refusDeLaManoeuvre(c: Combatant, def: ManeuverDef, cat: Catalogu
     : null;
 }
 
+/** Toutes les branches d'un nœud, d'où naissent tous les chemins d'un Flow (`issuesDuFlow`). */
+const toutesLesBranches = (n: NoeudABranches): BrancheOuverte[] =>
+  (n.kind === 'si' ? [n.alors, n.sinon] : n.kind === 'test' ? [n.reussite, n.echec] : [n.oui, n.non]).map((flow) => ({ flow, poids: 1 }));
+
 /** `c` peut-il jouer la manœuvre sur soi `def` dans `battle` ? Son Avantage en paie le prix (`avantageDebite`), une
- *  gratuite sans prix lui reste ce tour (`gratuitesRestantes`), aucune de ses ops n'est sans objet (`opSansObjet`), et la
- *  Cible de chacune de ses poses psychologiques a un membre en action. Prédicat UNIQUE de l'offre, du verbe et, par l'offre, de l'IA. LDB 21 l.39 ; LDB 85 l.282 */
+ *  gratuite sans prix lui reste ce tour (`gratuitesRestantes`), et une de ses issues au moins (`issuesDuFlow`) n'a que des ops
+ *  avec objet : aucune sans objet (`opSansObjet`), la Cible de chaque pose psychologique ayant un membre en action. Prédicat UNIQUE de l'offre, du verbe et, par l'offre, de l'IA. LDB 21 l.39 ; LDB 85 l.282 */
 export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (avantageDebite(battle, c, def) == null) return false;
   if (def.activation === 'free' && def.coutEnAvantage === 0 && gratuitesRestantes(c, { def }) === 0) return false; // LDB 85 l.237
-  return maneuverEffects(def).flatMap((e) => spellEffectOps(e.flow)).every((o) => !opSansObjet(c, o, { catalogue: cat })
-    && (o.op !== 'beginPsych' || o.cible === undefined || battle.combatants.some((f) => !isOutOfAction(f, cat) && vise(cibleDeRef(o.cible!), sourceCombattant(f), 'appartenance', c, cat))));
+  const aObjet = (o: GameOp): boolean => !opSansObjet(c, o, { catalogue: cat })
+    && (o.op !== 'beginPsych' || o.cible === undefined || battle.combatants.some((f) => !isOutOfAction(f, cat) && vise(cibleDeRef(o.cible!), sourceCombattant(f), 'appartenance', c, cat)));
+  const issues = issuesDuFlow({ kind: 'sequence', etapes: maneuverEffects(def).map((e) => e.flow) }, toutesLesBranches).map((i) => i.feuilles.flatMap((f) => f.effet.ops));
+  const jouees = issues.filter((ops) => ops.length);
+  return !jouees.length || jouees.some((ops) => ops.every(aObjet));
 }
 
 /** PLAFOND par tour d'une attaque gratuite de créature, DÉRIVÉ de la donnée : `count` pour une attaque
@@ -537,7 +544,7 @@ function emitAoe(get: Get, de: string, center: Pt, radius: number, rendu: string
 /** Ce que la GÉOMÉTRIE d'une manœuvre résout (cibles affectées, centre de zone ou cible unique, rayon
  *  d'impact ou de population) — pure, lue par la résolution (`resolveManeuver`). `chosenTarget` = clic joueur ; absent ou écarté → le plus proche. */
 interface CiblesDeManoeuvre { affected: Combatant[]; center: Combatant | null; blast?: number; radius?: number }
-function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, attacker: Combatant, def: ManeuverDef, chosenTarget: Combatant | undefined, cat: Catalogue): CiblesDeManoeuvre {
+export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, attacker: Combatant, def: ManeuverDef, chosenTarget: Combatant | undefined, cat: Catalogue): CiblesDeManoeuvre {
   const mpt = sceneMetresPerTile(scene);
   const alive = (c: Combatant) => campOf(c) !== campOf(attacker) && !isOutOfAction(c, cat) && !!c.pos;
   const inPlay = (c: Combatant) => c.id !== attacker.id && !isOutOfAction(c, cat) && !!c.pos; // population SANS camp (`toutAutour`)

@@ -34,7 +34,15 @@ import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
 import { DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest } from '../../../engine/flowCore';
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
-import { effetsDArmeDe, flowDeConsommableSchema, mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, triggeredEffectSchema } from '../grammaire/mecanique';
+import {
+  effetsDArmeDe,
+  flowDeConsommableSchema,
+  mecaniqueDe,
+  passifsDe,
+  REGIMES_DES_EFFETS_DECLENCHES,
+  triggeredEffectSchema,
+  type OpPassive,
+} from '../grammaire/mecanique';
 import {
   consequenceDeManiementSchema,
   manieAussiSchema,
@@ -42,6 +50,7 @@ import {
   qualiteDObjetRefSchema,
   weaponSchema,
   type QualiteDObjetRef,
+  type TraitPose,
 } from '../grammaire/reference';
 import {
   affinerAvecCatalogues,
@@ -193,8 +202,12 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   shape?: { id: string };
   gatedByRule?: { id: string };
   remplace?: readonly string[];
+  passive?: readonly OpPassive[];
   variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace'>>)[];
 };
+
+/** Le Trait posé, ou l'un de ceux qu'il confère, laisse-t-il son Indice à une fourchette (`plage`) ? */
+const porteUneFourchette = (t: TraitPose): boolean => t.plage !== undefined || (t.confere ?? []).some(porteUneFourchette);
 
 function affinerLesQualites(
   { id, categorie }: EntreeDePossessionAAffiner,
@@ -470,6 +483,9 @@ const doc = document(
           if (e.shape === undefined && formes.some(({ categorie }) => categorie === 'armor'))
             ctx.addIssue({ code: 'custom', path: ['shape'], message: `${e.id} : une armure porte sa forme (\`shape\`, racine de apparences.json)` });
           affinerLesQualites(e, e, ctx);
+          e.passive?.forEach((o, i) => {
+            if (o.op === 'grantTrait' && porteUneFourchette(o.trait)) ctx.addIssue({ code: 'custom', path: ['passive', i, 'trait'], message: `${e.id} : le Trait d'un objet se relit à chaque lecture — un Indice, jamais une fourchette (\`plage\`)` });
+          });
           e.variants?.forEach((variante, i) => affinerLesQualites({ ...e, categorie: variante.categorie ?? e.categorie }, {
             qualities: variante.qualities ?? e.qualities,
             qualitesAuChoix: variante.qualitesAuChoix ?? e.qualitesAuChoix,

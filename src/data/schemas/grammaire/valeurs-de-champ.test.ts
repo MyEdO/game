@@ -120,8 +120,10 @@ const NOMMES = [
   'feu|flammeche|lueur|etoiles|sommeil|effroi|sursaut|voile|bourdonnement|liens|souffle-court|saignement|bulles|rage|mire|garde|concentration',
   // `windModifiers[].tests` (#3614) : les Tests qu'un modificateur de Vent porte (VDM 04-11).
   'incantation|focalisation|seconde-vue',
-  // `perSLSchema.de` (#5363) : le Test dont une échelle « par +N DR » lit le DR. LRCC 23 l.235
-  'incantation',
+  // `perSLSchema.de` (#5363) : le Test dont une échelle « par +N DR » lit le DR. LRCC 23 l.235 ; #7491
+  'incantation|auteur',
+  // `flowTestAJeteurSchema.jeteur` (#7491) : qui jette le Test d'une manœuvre.
+  'auteur',
   'colombage|moellons|pierres-seches|porterie|cloture|herse|terrassement|enduit',
   // `kitDEscalierSchema` (#4471) : la famille du kit 3D d'escalier d'un terrain bâti (`terrains.json`).
   'bois|pierre',

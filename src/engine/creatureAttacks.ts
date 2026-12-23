@@ -216,6 +216,10 @@ function clesDesAttaques(attaques: CreatureAttack[]): CreatureAttack[] {
 export const attaqueDeCle = (traits: TraitList, cle: string, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined =>
   creatureAttacks(traits, cat).find((a) => a.cle === cle);
 
+/** L'Avantage que débite `def` sur `elan` dépensable : tout en mode `tout`, son prix sinon. LDB 85 l.170, l.282 */
+export const prixSurLElan = (def: Pick<ManeuverDef, 'coutEnAvantage' | 'modeDAvantage'>, elan: number): number =>
+  (def.modeDAvantage === 'tout' ? elan : def.coutEnAvantage);
+
 /** Attaque d'une manœuvre ouverte par l'écart de Taille (`ecartDeTailleMin`) : aucun trait ne la porte,
  *  aucune instance n'en module l'Indice. LDB 85 l.387 ; LDB 85 l.344 */
 function attaqueDEcart(def: ManeuverDef): CreatureAttack {

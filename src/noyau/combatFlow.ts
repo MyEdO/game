@@ -387,7 +387,6 @@ import {
   type DeclencheurDAttaqueGratuite,
   flowHasImpureOp,
   flattenFlow,
-  spellEffectOps,
   reecrireLesOps,
   EMPTY_FLOW,
   testFlow,
@@ -820,7 +819,7 @@ import {
   type CastableSpell,
   type AiCandTrace,
 } from './monde/ai';
-import { HORIZON_DE_BENEFICE, cloneSousLesOps, spellActionValue } from './monde/aiSpellValue';
+import { HORIZON_DE_BENEFICE, cloneSousLesOps, issuesDeLaManoeuvre, spellActionValue, valeurDeLaManoeuvre } from './monde/aiSpellValue';
 import { spellIsOffensive } from '../engine/polariteDesOps';
 import { chargeReach, testDuCavalier } from '../engine/movement';
 import type { DiceSpec, RNG } from '../engine/dice';
@@ -936,6 +935,7 @@ import {
   avantageDebite,
   availableAttacks,
   attaqueImmediate,
+  ciblesDeManoeuvre,
   battementFoes,
   distraireFoes,
   adversairesADesarmer,
@@ -5740,7 +5740,7 @@ export function fermerLEnchainement(get: Get, set: SetFn, libere: Pick<PatchDeFl
  */
 function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, suite?: SuiteDeCoup): boolean {
   const touche = res.sauvegarde?.sauve ? toucheSauvee(res) : res;
-  if (suite?.manoeuvre) applyFreeAttackEffects(get, attacker, target, suite.manoeuvre.id, touche);
+  if (suite?.manoeuvre) applyFreeAttackEffects(get, set, attacker, target, suite.manoeuvre.id, touche);
   if (suite?.lacherLaCible) journaliser(get, set, lacherLaCible(get, set, attacker, target), 'etat', { actorId: attacker.id });
   const enAction = !isOutOfAction(attacker, get().catalogue);
   // LDB 10 l.767-773 ; patron de la chaîne de balayage sans cible restante (`maybeHeroCleave`).
@@ -5969,7 +5969,7 @@ export function creatureAttackKind(weapon: { attackKind?: string }): string | un
  *  une touche non ignorée (`toucheNonIgnoree`) : la condition que pose le livre est une Condition de l'effet
  *  (`woundsDealt` ← `res.woundsLost`), jamais une sortie de cette fonction. LDB 85 l.47 ; LDB 85 l.405 ;
  *  LDB 85 l.98 */
-export function applyFreeAttackEffects(get: Get, attacker: Combatant, target: Combatant, maneuverId: string, res: AttackResult): void {
+export function applyFreeAttackEffects(get: Get, set: SetFn, attacker: Combatant, target: Combatant, maneuverId: string, res: AttackResult): void {
   if (!toucheNonIgnoree(res)) return;
   // (Constricteur = `effects` onHit du trait, appliqué par le `fireTriggers('onHit')` d'`applyAttackResult`
   //  — atteint aussi les attaques gratuites.)
@@ -5977,7 +5977,7 @@ export function applyFreeAttackEffects(get: Get, attacker: Combatant, target: Co
   const cat = get().catalogue;
   const def = attaqueNaturelle(traitsEnJeu(get().battle?.combatants ?? [], attacker, cat), maneuverId, cat)?.def;
   const mEffects = def ? maneuverEffects(def) : [];
-  if (def && mEffects.length) applyTriggeredEffects(get, attacker, mEffects, 'onHit', { victim: target, woundsDealt: res.woundsLost, attackKind: def.kind, rng: battleRng() }).forEach((e) => get().ecrireAuJournal(e));
+  if (def && mEffects.length) applyTriggeredEffects(get, attacker, mEffects, 'onHit', { victim: target, woundsDealt: res.woundsLost, attackKind: def.kind, rng: battleRng(), set }).forEach((e) => get().ecrireAuJournal(e));
   // (Vampirique = `effects` onHit du trait `vampirique`, gaté par la Condition Flow `attackKind: 'morsure'` →
   //  Vol de vie ; appliqué par le `fireTriggers('onHit')` d'`applyAttackResult` — atteint aussi les attaques gratuites.)
   // (Venin = `effects` du trait `Venin`, appliqué par le `fireTriggers('onHit')` d'`applyAttackResult`.)
@@ -6095,18 +6095,25 @@ function lacherLaCible(get: Get, set: SetFn, porteur: Combatant, cible: Combatan
   return [entreeDeGeste({ id: porteur.id, nom: nomDe(porteur) }, { verbe: 'lacherPrise', cible: { id: cible.id, nom: nomDe(cible) } }), ...retrait];
 }
 
-/** L'attaque immédiate de clé `cle` (`attaqueDeCle`), geste `lancerLAttaqueDeZone` : PAS de jet d'attaquant ; l'Avantage que débite sa manœuvre
- *  (`avantageDebite`, LDB 85 l.170), et sa gratuite comptée. Clôt par `checkBattleOver`. */
-export function applyWail(get: Get, set: SetFn, attacker: Combatant, cle: string): void {
+/** Joue et paie la manœuvre `def` d'`attaquant` : sa gratuite comptée à son id, `avantage` dépensé, l'Action prise si elle est
+ *  la sienne. `atk` : son Test jeté, `null` sans Test. Clôt par `checkBattleOver`, que la fermeture d'une fenêtre ouverte
+ *  porte. LDB 85 l.237, l.290, l.318 */
+export function jouerLaManoeuvre(get: Get, set: SetFn, attaquant: Combatant, { def, indice }: Pick<CreatureAttack, 'def' | 'indice'>, atk: TestResult | null, avantage: number, cible?: Combatant): void {
+  if (def.activation !== 'action') attaquant.freeAttacksThisTurn = { ...attaquant.freeAttacksThisTurn, [def.id]: (attaquant.freeAttacksThisTurn?.[def.id] ?? 0) + 1 };
+  const suspendue = resolveManeuver(get, set, attaquant, def, indice, atk, avantage, cible);
+  if (def.activation === 'action') set({ battle: markActed(get, set) });
+  if (!suspendue) checkBattleOver(get, set);
+}
+
+/** L'attaque de clé `cle` (`attaqueDeCle`) dont la manœuvre ne porte aucun Test d'attaquant (`stat`), sur `cible` ou, sans
+ *  elle, ceux que son `ciblage` rend : elle se résout sur-le-champ, l'Avantage qu'elle débite (`avantageDebite`) payé.
+ *  LDB 85 l.170 ; #7491 */
+export function jouerLaManoeuvreSansTest(get: Get, set: SetFn, attacker: Combatant, cle: string, cible?: Combatant): void {
   const cat = get().catalogue;
   const a = attaqueDeCle(traitsEnJeu(get().battle!.combatants, attacker, cat), cle, cat);
   const debit = a && avantageDebite(get().battle!, attacker, a.def);
   if (!attacker.pos || !a || debit == null) return;
-  if (a.trigger === 'free') attacker.freeAttacksThisTurn = { ...attacker.freeAttacksThisTurn, [a.def.id]: (attacker.freeAttacksThisTurn?.[a.def.id] ?? 0) + 1 };
-  // Le « Test de Résistance ou Brisé » (nœud Flow `test`) ouvre une cascade influençable pour un héros MANUEL →
-  // SUSPEND (checkBattleOver déféré à sa fermeture).
-  const suspended = resolveManeuver(get, set, attacker, a.def, a.indice, null, debit);
-  if (!suspended) checkBattleOver(get, set);
+  jouerLaManoeuvre(get, set, attacker, a, null, debit, cible);
 }
 
 /**
@@ -8475,7 +8482,7 @@ export function crochetDeZone(get: Get): Required<Pick<OpsCtx, 'onZone'>> {
 export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onInvocation' | 'onReconstitution'>> {
   return {
     onInvocation: (op, cible, ctx) => applySummon(get, set, ctx.caster ?? cible, op, {
-      sl: ctx.sl ?? 0, drDIncantation: ctx.drDIncantation, rounds: ctx.defaultDurationRounds ?? null, rng: battleRng(),
+      sl: ctx.sl ?? 0, drDIncantation: ctx.drDIncantation, jetDeLAuteur: ctx.jetDeLAuteur, rounds: ctx.defaultDurationRounds ?? null, rng: battleRng(),
       ...(ctx.sourceSpellId ? { label: ctx.label, spellId: ctx.sourceSpellId } : {}),
     }),
     onReconstitution: (op, tirage, cible, ctx) => programmerLaReconstitution(set, ctx.caster ?? cible, op, tirage),
@@ -9908,7 +9915,7 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
  *  décision (arme, deux armes). Refusé, rien n'a bougé : la cible est écartée et l'IA re-décide (`redeciderLeTour`).
  *  Une fenêtre ouverte reprend le tour à sa fermeture ; sinon « poursuivre » (`poursuivreApresLaFrappe`). */
 function frapperParLeGeste(get: Get, set: SetFn, acteur: Combatant, cible: Combatant, geste: Extract<GesteDeSuite, { kind: 'frappe' }>): void {
-  const special = geste.charge || (geste.weaponUid && isStructure(cible)) ? null : gesteSpecialDuTour(get, acteur, cible);
+  const special = geste.charge || (geste.weaponUid && isStructure(cible)) ? null : gesteSpecialDuTour(get, acteur, cible, geste.weaponUid);
   if (special) {
     const avantLeSpecial = etatDuGeste(get, acteur);
     jouerSousLePiloteIA(get, acteur, special.jouer, cible.id);
@@ -9962,28 +9969,38 @@ function poursuivreApresLaFrappe(get: Get, set: SetFn, acteur: Combatant): void 
 
 /** SEULE sortie d'un geste joué du tour de l'IA (#5179) : ses gratuites, l'Action prise (`drainerLesGratuites`), puis
  *  la re-décision sur le budget vivant (`redeciderLeTour`), que la décision lit par les portes du joueur (`refusDuMouvement`,
- *  `sansAction`). Sans Action ni Mouvement, ou pour l'acteur que l'IA ne conduit plus ou hors de combat, le tour
+ *  `sansAction`). Sans Action ni Mouvement, une manœuvre sur soi gratuite encore voulue se joue
+ *  (`manoeuvreGratuiteVoulue`), sinon, ou pour l'acteur que l'IA ne conduit plus ou hors de combat, le tour
  *  finit. LDB 13 l.14 */
 function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
   if (!aiDriven(get(), acteur) || isOutOfAction(acteur, get().catalogue)) return advanceTurn(get, set);
   if (get().battle!.acted && drainerLesGratuites(get, acteur)) return;
   const battle = get().battle!;
-  if (battle.acted && refusDuMouvement(battle, acteur, sceneMetresPerTile(get().scene))) return advanceTurn(get, set);
+  if (battle.acted && refusDuMouvement(battle, acteur, sceneMetresPerTile(get().scene))) {
+    const gratuite = manoeuvreGratuiteVoulue(get, acteur, buildAiInput(acteur, get), { kind: 'fin' });
+    if (!gratuite) return advanceTurn(get, set);
+    const avant = etatDuGeste(get, acteur);
+    jouerSousLePiloteIA(get, acteur, (a) => a.manoeuvrerSurSoi(gratuite));
+    return rienNaBouge(get, acteur, avant) ? advanceTurn(get, set) : poursuivreApresLaFrappe(get, set, acteur);
+  }
   redeciderLeTour(get, set, acteur);
 }
 
 /** L'action spéciale qu'une créature joue à la place de sa frappe (#5042), par l'offre ou le verbe du joueur : Regard
- *  pétrifiant ou Étreinte glaciale sur `cible` (son Avantage : tout, LDB 85 l.290), Battement (LDB 10 l.103 ;
+ *  pétrifiant ou Étreinte glaciale sur `cible` (son Avantage : tout, LDB 85 l.290), la technique qui vaut plus que la frappe
+ *  de `weaponUid` (`techniqueVoulue`), Battement (LDB 10 l.103 ;
  *  AA 13 l.17) d'un adversaire armé qui a de l'Avantage, Désarmer (LDB 10 l.306) d'un adversaire à désarmer
  *  (`adversairesADesarmer`), Intimider la cible (`intimidationVoulue`), sinon Distraire (LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199) d'un
  *  adversaire non distrait qui a de l'Avantage, au contact sans portée du Talent. `action` : elle a pris l'Action du
  *  tour. `null` : aucune. */
-function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jouer: () => void; action: boolean } | null {
+function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant, weaponUid: string | undefined): { jouer: () => void; action: boolean } | null {
   const battle = get().battle!;
   const offres = availableAttacks(get().scene, enemy, battle, get().catalogue).filter((o) => !o.refus);
   const manoeuvre = offres.find((o) => o.targeting === 'zone' && !(o.def && refusDeCibleDeManoeuvre(get().scene, battle, enemy, o.def, cible, get().catalogue))
     && (o.kind === 'regard' || (o.kind === 'etreinte' && distanceDeContact(get().scene, enemy, cible, get().catalogue) <= 1)));
   if (manoeuvre && cible.pos) return { action: true, jouer: () => jouerLOffre(get, manoeuvre, cible) };
+  const technique = techniqueVoulue(get, enemy, cible, offres, weaponUid);
+  if (technique) return { action: true, jouer: () => jouerLOffre(get, technique, cible) };
   const battu = hasBattement(enemy, get().catalogue) ? battementFoes(enemy, battle, get().catalogue).find((c) => spendableAdvantage(battle, c) > 0) : undefined;
   if (battu) return { action: true, jouer: () => get().faireUnBattement(battu.id) };
   const cat = get().catalogue;
@@ -9994,6 +10011,23 @@ function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jou
   const distrait = meilleurTestDuDistraire(enemy, cat) ? distraireFoes(get().scene, enemy, battle, cat).find((c) => !estDistrait(c) && spendableAdvantage(battle, c) > 0 && aPortee(c)) : undefined;
   if (distrait) return { action: false, jouer: () => get().tenterDeDistraire(distrait.id) };
   return null;
+}
+
+/** L'offre d'Action de `offres` dont la technique atteint `cible` et dont la valeur attendue (`valeurDeLaManoeuvre`) passe le
+ *  plus la frappe espérée de `weaponUid` sur elle (`frappeEsperee`), ou aucune. #7491 */
+function techniqueVoulue(get: Get, enemy: Combatant, cible: Combatant, offres: readonly AttackOption[], weaponUid: string | undefined): AttackOption | undefined {
+  const { scene, catalogue: cat } = get();
+  const battle = get().battle!;
+  const contact = distanceDeContact(scene, enemy, cible, cat);
+  const atteignent = offres.flatMap((o) => (o.kind === 'technique' && o.cost.action && o.def && (o.def.ciblage !== 'melee' || contact <= 1)
+    && ciblesDeManoeuvre(scene, battle, enemy, o.def, cible, cat).affected.some((c) => c.id === cible.id) ? [{ offre: o, def: o.def }] : []));
+  if (!atteignent.length) return undefined;
+  const arme = enemy.weapons.find((w) => w.uid !== undefined && w.uid === weaponUid);
+  const kind = (arme ? arme.type === 'melee' : contact <= meleeReachTiles(enemy.weapons, sceneMetresPerTile(scene))) ? 'melee' : 'tir';
+  const frappe = frappeEsperee(buildAiInput(enemy, get), { kind, targetId: cible.id, ...(weaponUid ? { weaponUid } : {}) });
+  const ctx = { elan: spendableAdvantage(battle, enemy), refEnemy: cible, horizon: HORIZON_DE_BENEFICE, catalogue: cat };
+  const meilleure = maxBy(atteignent, ({ offre, def }) => valeurDeLaManoeuvre(def, enemy, cible, { ...ctx, indice: attaqueDeCle(traitsEnJeu(battle.combatants, enemy, cat), offre.id, cat)?.indice }));
+  return meilleure && meilleure.value > frappe ? meilleure.item.offre : undefined;
 }
 
 /** Politique maison de l'IA : intimider `cible` en vue, sans l'attaquer, quand elle n'est ni déjà sujette à sa Peur ni
@@ -10083,13 +10117,13 @@ function poserLesReglages(get: Get, acteur: Combatant, jet: HostJet, gestes: rea
 }
 
 /** Ce qu'un geste de l'IA peut changer à son tour : armements, Action, Mouvement, position, Avantage dépensable,
- *  psychologie. */
-function etatDuGeste(get: Get, acteur: Combatant): { armements: number; acted: boolean; mouvement: number; pos: string; avantage: number; psy: string } {
+ *  psychologie, gratuites jouées. */
+function etatDuGeste(get: Get, acteur: Combatant): { armements: number; acted: boolean; mouvement: number; pos: string; avantage: number; psy: string; gratuites: string } {
   const battle = get().battle!;
   const moi = inBattleId(battle, acteur.id) ?? acteur;
   return {
     armements: tourEnCoursDe(battle, acteur.id)?.armements ?? 0, acted: battle.acted, mouvement: battle.movementUsed ?? 0, pos: moi.pos ? tileKey(moi.pos.x, moi.pos.y, moi.pos.z ?? 0) : '',
-    avantage: spendableAdvantage(battle, moi), psy: JSON.stringify(moi.psychState ?? []),
+    avantage: spendableAdvantage(battle, moi), psy: JSON.stringify(moi.psychState ?? []), gratuites: JSON.stringify(moi.freeAttacksThisTurn ?? {}),
   };
 }
 
@@ -11239,30 +11273,39 @@ function encouragementVoulu(get: Get, enemy: Combatant, input: EnemyTurnInput, b
 }
 
 /** La manœuvre sur soi GRATUITE que l'IA joue avant l'Action décidée `b`, ou `undefined` (#5042, design jugé du
- *  2026-11-28) : parmi celles que la barre lui offre, celle dont la frappe espérée est la meilleure, son prix payé
- *  (`avantageDebite`) et ses ops subies par un clone. Le clone qu'elle met en Frénésie suit le critère de l'entrée par
- *  Test, sa réussite certaine, son Action gardée (`frappeDeLaFrenesie`) ; un autre doit gagner sur la frappe de `b`
- *  (`frappeDeLAction`). LDB 85 l.282 */
+ *  2026-11-28) : parmi celles que la barre lui offre, une fois par tour chacune, celle dont la frappe espérée est la
+ *  meilleure, son prix payé (`avantageDebite`) et ses ops subies par un clone, chaque issue à sa chance
+ *  (`issuesDeLaManoeuvre`). Le clone qu'elle met en Frénésie suit le critère de l'entrée par Test, son Action gardée
+ *  (`frappeDeLaFrenesie`) ; un autre doit gagner sur la frappe de `b` (`frappeDeLAction`), ou l'égaler et valoir plus que
+ *  son prix (`valeurDeLaManoeuvre`). LDB 85 l.282 ; #7491 */
 function manoeuvreGratuiteVoulue(get: Get, enemy: Combatant, input: EnemyTurnInput, b: EnemyAction): string | undefined {
-  const offertes = selfManeuversOf(traitsEnJeu(get().battle!.combatants, enemy, get().catalogue), get().catalogue).filter((def) => def.activation === 'free' && input.manoeuvresSurSoiOffertes.includes(def.id));
-  if (!offertes.length) return undefined;
   const s = get();
   const battle = s.battle!;
-  const sB = frappeDeLAction(s.scene, battle, input, b, get().catalogue);
-  let meilleure: { id: string; frappe: number } | undefined;
+  const cat = s.catalogue;
+  const offertes = selfManeuversOf(traitsEnJeu(battle.combatants, enemy, cat), cat)
+    .filter((def) => def.activation === 'free' && input.manoeuvresSurSoiOffertes.includes(def.id) && gratuitesRestantes(enemy, { def }) > 0);
+  if (!offertes.length) return undefined;
+  const sB = frappeDeLAction(s.scene, battle, input, b, cat);
+  const elan = spendableAdvantage(battle, enemy);
+  const refEnemy = input.heroes[0] ?? null;
+  let meilleure: { id: string; frappe: number; valeur: number } | undefined;
   for (const def of offertes) {
-    const clone = cloneSousLesOps(enemy, maneuverEffects(def).flatMap((e) => spellEffectOps(e.flow)), { kind: 'manoeuvre', id: def.id });
-    poserLElan(clone, spendableAdvantage(battle, enemy) - garanti(avantageDebite(battle, enemy, def), def.id, 'prix de la manœuvre offerte'));
-    let frappe: number | null;
-    if (isFrenzied(clone) && !isFrenzied(enemy)) {
-      frappe = frappeDeLaFrenesie(get, input, b, clone, false);
-      if (frappe == null || frappe < sB) continue;
-    } else {
+    const reste = elan - garanti(avantageDebite(battle, enemy, def), def.id, 'prix de la manœuvre offerte');
+    let frappe: number | null = 0;
+    let frenetique = false;
+    for (const { poids, ops } of issuesDeLaManoeuvre(def, enemy, enemy, reste, cat)) {
+      const clone = cloneSousLesOps(enemy, ops.map((o) => o.op), { kind: 'manoeuvre', id: def.id }, cat);
+      poserLElan(clone, reste);
+      const entre = isFrenzied(clone) && !isFrenzied(enemy);
+      frenetique ||= entre;
       const apres: EnemyTurnInput = { ...input, enemy: clone, memoDeLaDecision: nouveauMemoDeLaDecision() };
-      frappe = frappeDeLAction(s.scene, battle, apres, chooseEnemyAction(apres), get().catalogue);
-      if (frappe <= sB) continue;
+      const sienne: number | null = entre ? frappeDeLaFrenesie(get, input, b, clone, false) : frappeDeLAction(s.scene, battle, apres, chooseEnemyAction(apres), cat);
+      frappe = frappe == null || sienne == null ? null : frappe + poids * sienne;
     }
-    if (!meilleure || frappe > meilleure.frappe) meilleure = { id: def.id, frappe };
+    if (frappe == null || frappe < sB) continue;
+    const valeur = valeurDeLaManoeuvre(def, enemy, enemy, { elan, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: cat });
+    if (frappe === sB && !frenetique && valeur <= 0) continue;
+    if (!meilleure || frappe > meilleure.frappe || (frappe === meilleure.frappe && valeur > meilleure.valeur)) meilleure = { id: def.id, frappe, valeur };
   }
   return meilleure?.id;
 }
@@ -11677,20 +11720,14 @@ export const TABLES = {
       if (step.result.success) reprendreLeClic(get, attaquant.id, () => get().cliquerLeCombattant(cible.id, opts));
       return { applique: [] };
     },
-    // `resolveManeuver` au Test jeté de l'attaquant, l'Avantage `meta.avantage` dépensé, puis l'Attaque gratuite comptée
-    // ou l'Action prise. LDB 85 l.290, l.318
+    // La manœuvre au Test jeté de l'attaquant, l'Avantage `meta.avantage` dépensé. LDB 85 l.290, l.318
     manoeuvre: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const cat = get().catalogue;
       const battle = garanti(get().battle, step.id, 'combat de la manœuvre');
       const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant de la manœuvre');
       const a = garanti(attaqueDeCle(traitsEnJeu(battle.combatants, attaquant, cat), String(step.meta?.attaque), cat), step.id, 'manœuvre de l’attaquant');
-      const prevActed = battle.acted;
-      resolveManeuver(get, set, attaquant, a.def, a.indice, hydrateTR(step.result, cat), Number(step.meta?.avantage), inBattleId(battle, String(step.meta?.cible)));
-      const apres = inBattleId(get().battle, attaquant.id);
-      if (apres && a.trigger === 'free') apres.freeAttacksThisTurn = { ...apres.freeAttacksThisTurn, [a.def.id]: (apres.freeAttacksThisTurn?.[a.def.id] ?? 0) + 1 };
-      set({ battle: { ...get().battle!, acted: a.trigger === 'action' ? true : prevActed } });
-      checkBattleOver(get, set);
+      jouerLaManoeuvre(get, set, attaquant, a, hydrateTR(step.result, cat), Number(step.meta?.avantage), inBattleId(battle, String(step.meta?.cible)));
       return {};
     },
     // L'Avantage du vainqueur et les pertes du vaincu, l'Action (`payerLesActions`), puis l'issue : la réussite insère le

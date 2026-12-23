@@ -51,12 +51,12 @@ import {
   isNeutralized,
   spellActionValue,
   spellTargetHarm,
-  opValue,
+  valeurDeLaManoeuvre,
 } from './aiSpellValue';
-import { opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
+import { elanDe } from '../../engine/elan';
+import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { selfManeuversOf } from '../../engine/creatureAttacks';
 import { traitsEnJeu } from './shipPostes';
-import { spellEffectOps } from '../../engine/flowCore';
 
 /** Aversion au TIR AMI d'une ZdE : blesser/incapaciter un allié pèse FOIS-CECI un gain ennemi équivalent
  *  (>1 → l'IA ne nuke jamais son camp pour un gain marginal). Ressenti, latitude IA. */
@@ -1084,17 +1084,13 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   let committingPrep = false;
 
   // === FORME DE COMBAT (op `transform`) — capacité SUR SOI octroyée par un trait (Métamorphose lycanthrope,
-  // Middenheim p.116). La forme alternative est un buff PERSISTANT : utilité = Σ `opValue` de ses ops (le
+  // Middenheim p.116). La forme alternative est un buff PERSISTANT : utilité = `valeurDeLaManoeuvre` (le
   // `transform` mesure le gain de combat réel du clone transformé). Seules les manœuvres que la barre du joueur
   // offre ouvertes et qui prennent l'Action concourent (`manoeuvresSurSoiOffertes`) ; l'argmax décide vs frapper. Une
   // gratuite ne remplace aucune Action : la boucle de dépense de `deciderLeTour` la joue.
   for (const def of selfManeuversOf(traitsEnJeu(combattants, enemy, input.catalogue), input.catalogue)) {
     if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) continue;
-    let v = 0;
-    for (const e of def.effects ?? []) for (const o of spellEffectOps(e.flow)) {
-      if (opIsDamage(o) || opIsHostileControl(o)) continue; // un coût sur soi n'est pas un gain (#6035)
-      v += opValue(o, enemy, enemy, { refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue });
-    }
+    const v = valeurDeLaManoeuvre(def, enemy, enemy, { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue });
     if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: v, targetId: enemy.id, coord: pos });
   }
 

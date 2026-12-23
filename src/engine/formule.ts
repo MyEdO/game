@@ -11,8 +11,9 @@ import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
 import type { Formula, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeJet, TermeLie } from './ops';
 
-/** Les DR qu'une Formule ou une échelle `PerSL` peut lire : celui du Test courant et celui du Test d'Incantation. */
-export type DrsDuCtx = Pick<OpsCtx, 'sl' | 'drDIncantation'>;
+/** Les DR qu'une Formule ou une échelle `PerSL` peut lire : celui du Test courant, celui du Test d'Incantation
+ *  et celui du Test de l'auteur. */
+export type DrsDuCtx = Pick<OpsCtx, 'sl' | 'drDIncantation'> & { jetDeLAuteur?: Readonly<{ sl: number }> };
 
 /** Lecture d'une valeur par Caractéristique : le profil d'un porteur au statbloc (`traitsDuPorteur`). */
 export type LectureDeCarac = (k: CharKey) => number;
@@ -122,12 +123,18 @@ export function valeurAuxDes(f: Formula, ref: Combatant | Referent, de: (spec: D
 
 /** Le terme de jet `t`, son dé résolu par `de`. */
 const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: number, drs: DrsDuCtx = {}): number =>
-  ('rolled' in t ? rolled ?? 0 : 'sl' in t ? drLu(drs, t.sl === 'incantation' ? 'incantation' : undefined) ?? 0 : 'tire' in t ? valeurNonLiee(t) : de(t.dice));
+  ('rolled' in t ? rolled ?? 0 : 'sl' in t ? drLu(drs, t.sl === true ? undefined : t.sl) ?? 0 : 'tire' in t ? valeurNonLiee(t) : de(t.dice));
 
-/** Le DR que lit un terme `{ sl }` ou une échelle `PerSL` : celui du Test courant, ou celui du Test d'Incantation (`de`). LRCC 23 l.235 */
+/** Le DR que lit un terme `{ sl }` ou une échelle `PerSL` : celui du Test courant, ou celui que `de` nomme. LRCC 23 l.235 */
 function drLu(drs: DrsDuCtx, de: PerSL['de']): number | undefined {
-  if (de !== 'incantation') return drs.sl;
-  return drs.drDIncantation ?? drDIncantationNonLie();
+  if (de === undefined) return drs.sl;
+  if (de === 'incantation') return drs.drDIncantation ?? drDIncantationNonLie();
+  return drs.jetDeLAuteur?.sl ?? jetDeLAuteurNonLie();
+}
+
+/** Le DR du Test de l'auteur lu hors de la branche de ce Test : anomalie de portée, jamais un 0 muet. */
+function jetDeLAuteurNonLie(): never {
+  throw new Error('MyEdO/game#7491 — DR du Test de l’auteur lu hors d’un Test que l’auteur jette (OpsCtx.jetDeLAuteur, FlowTest.jeteur).');
 }
 
 /** Un DR d'Incantation lu hors d'un contexte de lancer qui le pose : anomalie de portée, jamais un 0 muet. */

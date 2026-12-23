@@ -95,7 +95,8 @@ import {
   overcastReset,
   attackWeaponOf,
   victimeDuCoup,
-  applyWail,
+  jouerLaManoeuvre,
+  jouerLaManoeuvreSansTest,
   spellSightOf,
   castZoneSpell,
   castCommitZone,
@@ -129,7 +130,6 @@ import {
 import {
   auContactEligible,
   refusDEmpoignade,
-  resolveManeuver,
   avantageDebite,
   availableAttacks,
   attaqueImmediate,
@@ -1356,7 +1356,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // Hurlement (LDB 85 l.170) : PAS de jet d'attaquant — chaque cible tire son 1d10 + Test de
       // Résistance (jets SUBIS montrés au feed). Aucune modale différable → résolution immédiate (le
       // wrapper roule les jets subis + checkBattleOver). Dépense TOUS les Avantages (min 2).
-      applyWail(get, set, active, attaqueId);
+      jouerLaManoeuvreSansTest(get, set, active, attaqueId);
     },
     // L'entrée qui l'admet (`refusDuGeste`) a jugé sa porte et son candidat (`manoeuvreSurSoiJouable`) ; son `activation`
     // dit si elle prend l'Action.
@@ -1365,10 +1365,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle)!;
       const def = garanti(selfManeuversOf(traitsEnJeu(battle.combatants, active, get().catalogue), get().catalogue).find((m) => m.id === maneuverId), maneuverId, 'manœuvre sur soi admise');
       set({ battle: { ...battle, action: null } }); // referme le menu
-      if (def.activation === 'free') active.freeAttacksThisTurn = { ...active.freeAttacksThisTurn, [def.id]: (active.freeAttacksThisTurn?.[def.id] ?? 0) + 1 };
-      resolveManeuver(get, set, active, def, 0, null, garanti(avantageDebite(battle, active, def), maneuverId, 'prix de la manœuvre admise'), active); // cible = SOI (transformation, mue…)
-      if (def.activation === 'action') set({ battle: markActed(get, set) });
-      checkBattleOver(get, set);
+      jouerLaManoeuvre(get, set, active, { def, indice: 0 }, null, garanti(avantageDebite(battle, active, def), maneuverId, 'prix de la manœuvre admise'), active);
     },
 
     // LDB 10 l.103 ; AA 13 l.17

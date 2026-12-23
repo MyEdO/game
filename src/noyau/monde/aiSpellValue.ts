@@ -15,7 +15,7 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schem
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
-import { Combatant, Weapon, sommeDesModificateursDR, type EffectSource } from '../../engine/types';
+import { Combatant, Weapon, sommeDesModificateursDR, type Difficulty, type EffectSource } from '../../engine/types';
 import { bonus, effectiveChar, forceDuPorteur } from '../../engine/characteristics';
 import { armourPhysiqueAt } from '../../engine/armourBypass';
 import { combatValue, attackModifiers, combineMods, psychDRAdjust, woundsFromHit, type AttackModOpts } from '../../engine/combat';
@@ -24,24 +24,29 @@ import { missileDamage } from '../../engine/magic';
 import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
 import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import { makeRNG } from '../../engine/dice';
-import { probabiliteDeReussite, cibleDuJetDeCombat } from '../../engine/tests';
+import { probabiliteDeReussite, cibleDuJetDeCombat, cibleDuTest } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { SizeCategory } from '../../engine/size';
 import { groupMatch, groupesDe } from '../../engine/groups';
-import { evalCondition, spellOps } from '../../engine/flowCore';
+import { evalCondition, issuesDuFlow, spellOps, type BrancheOuverte, type FlowTest, type NoeudABranches } from '../../engine/flowCore';
+import { jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
+import { effectiveSkillCharKey, rawCombatTestBase, testValue } from '../../engine/skills';
+import { elanDe, poserLElan } from '../../engine/elan';
+import { prixSurLElan } from '../../engine/creatureAttacks';
 import { GENERIC_DUMMY, opIsBeneficial, opIsDamage, opIsHostileControl } from '../../engine/polariteDesOps';
 import { combatConditionCtx } from '../combat/flowEval';
-import { etatExige } from '../../engine/conditions';
+import { combatTestPenalty, etatExige } from '../../engine/conditions';
 import { effectivelyHostile } from '../../engine/relations';
 import { RefIrresoluble, spawnEnemy } from './spawn';
 
 type SpellData = EntreeDuDataset<'spells'>;
+type ManeuverDef = EntreeDuDataset<'maneuvers'>;
 
 /** DR moyen prudent injecté dans l'espérance d'une touche (l'espérance d'un DR ≥ 0 sur une réussite). */
 const AVG_DR = 1;
 /** DR MÉDIAN supposé pour l'échelle « +N DR » d'une op de sort scorée hors jet (PerSL), quel que soit le Test qu'elle lit. */
 const MED_DR = 2;
-const DRS_MEDIANS: DrsDuCtx = { sl: MED_DR, drDIncantation: MED_DR };
+const DRS_MEDIANS: DrsDuCtx = { sl: MED_DR, drDIncantation: MED_DR, jetDeLAuteur: { sl: MED_DR } };
 /** Graine du RNG de `cloneSousLesOps`, semé à neuf à chaque clone : le score d'un buff ne dépend ni de
  *  l'ordre des évaluations, ni des dés de la partie. */
 const GRAINE_DU_CLONE = 1;
@@ -287,6 +292,84 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
   }
 }
 
+/** La chance approchée qu'un camp testant `sienne` l'emporte sur un camp testant `adverse`. */
+const chanceOpposee = (sienne: number, adverse: number): number =>
+  (Number.isFinite(sienne) && Number.isFinite(adverse) ? Math.max(0.1, Math.min(0.95, 0.5 + (sienne - adverse) / 200)) : 0.5);
+
+/** La chance approchée qu'un coup de `auteur` passe la meilleure défense de `cible`. LDB 46 l.103-105 */
+const chanceDeToucher = (auteur: Combatant, cible: Combatant, cat: Catalogue): number =>
+  chanceOpposee(effectiveChar(auteur, 'capacite-de-combat', cat), Math.max(effectiveChar(cible, 'capacite-de-combat', cat), effectiveChar(cible, 'agilite', cat)));
+
+/** La chance que le Test `ft` de `jeteur`, sous l'auteur du Flow, soit réussi : au DR exigé (`probabiliteDeReussite`), ou, opposé
+ *  à l'auteur, approchée (`chanceOpposee`). */
+function chanceDuTest(ft: FlowTest, jeteur: Combatant, auteur: Combatant, difficulty: Difficulty, cat: Catalogue): number {
+  if (ft.opposed) {
+    const { attacker, attackerSkill } = ft.opposed;
+    return chanceOpposee(testValue(jeteur, ft, undefined, cat), testValue(auteur, { characteristic: attacker, skill: attackerSkill ? { id: attackerSkill } : undefined }, undefined, cat));
+  }
+  const penalite = combatTestPenalty(jeteur, { characteristic: effectiveSkillCharKey(jeteur, ft, undefined, cat) }, cat);
+  const policy = getTestPolicy(cat);
+  return probabiliteDeReussite(cibleDuTest(rawCombatTestBase(jeteur, ft, undefined, cat), difficulty, penalite, policy, ft.bonusSL ?? 0), policy, cat, ft.requireSL ?? 0);
+}
+
+/** Les branches que l'IA attend d'un nœud du Flow d'`auteur` joué sur `cible` : la Condition jugée, le Test à sa chance, la
+ *  branche `oui` d'un choix que ses `elan` paient et qui n'exige aucun autre prix, sinon `non`. #7491 */
+function branchesAttendues(n: NoeudABranches, auteur: Combatant, cible: Combatant, elan: number, cat: Catalogue): BrancheOuverte[] {
+  if (n.kind === 'choix') {
+    const cout = n.coutEnAvantage ?? 0;
+    return [{ flow: !n.prix && typeof cout === 'number' && cout <= elan ? n.oui : n.non, poids: 1 }];
+  }
+  const cc = combatConditionCtx(cible, { caster: auteur, catalogue: cat });
+  if (n.kind === 'si') return [{ flow: evalCondition(n.condition, cc, cat) ? n.alors : n.sinon, poids: 1 }];
+  const jeteur = jeteurDuTest(n.test, cible, auteur);
+  const { joue, difficulty } = resoudreFlowTest(n.test, { cc, sujet: jeteur, catalogue: cat });
+  if (!joue) return [{ flow: undefined, poids: 1 }];
+  const chance = chanceDuTest(n.test, jeteur, auteur, difficulty, cat);
+  const duSien = jeteur.id === auteur.id;
+  return [{ flow: n.reussite, poids: chance, defavorable: !duSien }, { flow: n.echec, poids: 1 - chance, defavorable: duSien }];
+}
+
+/** Une op qu'une issue joue, sur son sujet ; `defavorable` : dans une branche qui dessert l'auteur. */
+interface OpAttendue { op: GameOp; sujet: Combatant; defavorable: boolean }
+
+/** Ce que l'IA attend de la manœuvre `def` jouée par `auteur` sur `cible` (lui-même sur soi), `elan` lui restant une fois le
+ *  prix payé : chaque issue, à sa chance. #7491 */
+export function issuesDeLaManoeuvre(def: Pick<ManeuverDef, 'effects'>, auteur: Combatant, cible: Combatant, elan: number, cat: Catalogue): { poids: number; ops: OpAttendue[] }[] {
+  return (def.effects ?? []).reduce<{ poids: number; ops: OpAttendue[] }[]>((debuts, e) => {
+    const vise = e.on === 'soi' ? auteur : cible;
+    const suites = issuesDuFlow(e.flow, (n) => branchesAttendues(n, auteur, vise, elan, cat));
+    return debuts.flatMap((d) => suites.map((s) => ({
+      poids: d.poids * s.poids,
+      ops: [...d.ops, ...s.feuilles.flatMap(({ effet, defavorable }) => effet.ops.map((op) => ({ op, sujet: effet.on === 'caster' ? auteur : vise, defavorable })))],
+    })));
+  }, [{ poids: 1, ops: [] }]);
+}
+
+/** La valeur attendue de la manœuvre `def` d'`auteur` sur `cible`, l'unité d'`opValue` : la somme de ses issues à leur chance,
+ *  moins l'Avantage qu'elle coûte. Une op nuisible au camp de l'auteur compte en moins dans une branche qui le dessert, et
+ *  pour rien ailleurs (#6035). `elan` : son Avantage dépensable ; `indice` : celui de la manœuvre. #7491 */
+export function valeurDeLaManoeuvre(def: ManeuverDef, auteur: Combatant, cible: Combatant, ctx: OpEvalCtx & { elan: number; indice?: number }): number {
+  const cat = catalogueDu(ctx);
+  const prix = prixSurLElan(def, ctx.elan);
+  const valeurDe = ({ op, sujet, defavorable }: OpAttendue): number => {
+    const nuit = opIsDamage(op) || opIsHostileControl(op, cat);
+    if (effectivelyHostile(auteur, sujet)) return nuit ? harmOfOps(auteur, sujet, [op], cat, ctx.indice) : 0;
+    if (!nuit) return opValue(op, auteur, sujet, ctx);
+    return defavorable ? -harmOfOps(auteur, sujet, [op], cat, ctx.indice) : 0;
+  };
+  const attendue = issuesDeLaManoeuvre(def, auteur, cible, ctx.elan - prix, cat)
+    .reduce((n, { poids, ops }) => n + poids * ops.reduce((m, o) => m + valeurDe(o), 0), 0);
+  return attendue * (def.defense && def.stat ? chanceDeToucher(auteur, cible, cat) : 1) - valeurDeLElan(auteur, prix, ctx, cat);
+}
+
+/** Ce que coûte à `c` la perte de `avantage` : la frappe espérée qu'il lui retire, sur l'horizon d'un buff. */
+function valeurDeLElan(c: Combatant, avantage: number, ctx: OpEvalCtx, cat: Catalogue): number {
+  if (avantage <= 0) return 0;
+  const sans = structuredClone(c);
+  poserLElan(sans, Math.max(0, elanDe(c) - avantage));
+  return ctx.horizon * Math.max(0, bestAttackEV(c, ctx.refEnemy, cat) - bestAttackEV(sans, ctx.refEnemy, cat));
+}
+
 /** Escompte d'OPPOSITION (RAW Sorts de Contact/résistés, LDB 46 l.103-105), déterministe : un Sort de
  *  Contact frappe via un Test opposé (CC lanceur vs meilleure défense de la cible) ; un Sort résisté
  *  réussit ~½ ; un sort non opposé, ou dont la garde `opposed.garde` est fermée pour (lanceur, cible), passe
@@ -297,10 +380,7 @@ export function oppositionDiscount(spell: SpellData, caster: Combatant, target: 
   if (opp.garde && target && !evalCondition(opp.garde, combatConditionCtx(target, { caster, catalogue: cat }), cat)) return 1;
   if (opp.kind === 'resist') return 0.5;
   if (!target) return 0.5;
-  const cc = effectiveChar(caster, 'capacite-de-combat', cat);
-  const def = Math.max(effectiveChar(target, 'capacite-de-combat', cat), effectiveChar(target, 'agilite', cat));
-  if (!Number.isFinite(cc) || !Number.isFinite(def)) return 0.5;
-  return Math.max(0.1, Math.min(0.95, 0.5 + (cc - def) / 200));
+  return chanceDeToucher(caster, target, cat);
 }
 
 /**

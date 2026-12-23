@@ -5378,6 +5378,7 @@ export const fr = {
   'compo.objetSansPoint': 'objet « {objet} » : ni prise, ni ensemble, ni rangement',
   // Registre JOUEUR du Codex (`noyau/codex/humanize.ts`, `noyau/codex/triggerLabels.ts`).
   'codex.qui.lanceur': 'le lanceur',
+  'codex.qui.porteur': 'le porteur',
   'codex.qui.cible': 'la cible',
   'codex.et': ' et ',
   'codex.ou': ' ou ',
@@ -5425,6 +5426,7 @@ export const fr = {
   'codex.f.tire.de': '{de} (tiré une fois : « {nom} »)',
   'codex.f.sl': 'les DR du Test',
   'codex.f.slIncantation': 'les DR du Test d’Incantation',
+  'codex.f.slAuteur': 'les DR du Test de l’auteur',
   'codex.f.regle': 'la règle « {regle} »',
   'codex.f.regleValeur': '{valeur} (règle « {regle} »)',
   'codex.f.minimum': '{valeur} (minimum de {min})',
@@ -5627,6 +5629,7 @@ export const fr = {
   'codex.parDR': '{n} par {pas}',
   'codex.parDR.echec': '{n} par {pas} d’échec',
   'codex.parDR.incantation': '{n} par {pas} du Test d’Incantation',
+  'codex.parDR.auteur': '{n} par {pas} du Test de l’auteur',
   'codex.chute': 'tombe de la hauteur que dit « {table} » ({colonnes}, selon la Taille du bateau)',
   'codex.chute.inconnue': 'tombe de la hauteur que dit « {table} »',
   'codex.chute.metres': 'tombe de {m} m',
