@@ -5,7 +5,7 @@
 import { coutDeLAugmentation, mentorBlocks, validateCareerChange, type CareerChangeContext, type CibleDAugmentation } from '../engine/advancement';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
+import { carriereOuverteA, careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { catalogueDu } from '../engine/catalogueDu';
 import { talentMaxReached, arcaneDomainGate } from '../engine/careerSlots';
@@ -108,11 +108,12 @@ export function refusDAchatDuSort(hero: Combatant, spellId: string, opts: { disc
   return talent.kind === 'chaos' && prix.full > 0 && talentMaxReached(hero, talent.talentId, talent.spec, cat) ? { motif: 'talentMax' } : null;
 }
 
-/** La Carrière `careerId` est-elle fermée à l'Espèce de `hero` (`carriereOuverteA`) ? LDB 05 l.275, l.310 ; CRB 048 l.72 */
+/** La Carrière `careerId` est-elle fermée à l'Espèce de `hero` (`carriereOuverteA`), ou, sans Espèce (une recrue de fiche),
+ *  absente des carrières offertes à tous (`careersForSpecies`) ? LDB 05 l.275, l.310 ; CRB 048 l.72 */
 function especeFermee(hero: Combatant, careerId: string, cat: Catalogue): boolean {
   const carriere = entreeDe('careers', careerId, cat);
   const espece = entreeDe('species', hero.species, cat);
-  return carriere !== undefined && espece !== undefined && !carriereOuverteA(carriere, espece, cat);
+  return carriere !== undefined && !(espece ? carriereOuverteA(carriere, espece, cat) : careersForSpecies(undefined, true, cat).some((c) => c.id === careerId));
 }
 
 /** Contexte d'un changement de Carrière de `hero` vers (`newCareer`, `newLevel`) : niveau courant validé (fourni par

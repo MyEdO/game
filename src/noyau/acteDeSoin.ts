@@ -38,7 +38,6 @@ import {
   type HealMode,
   type TestDeSoin,
 } from '../engine/healing';
-import { ecrireLeCorpsDeLaBete } from '../engine/possession';
 import { surgeryTraumas, recoverableTraumas } from '../engine/trauma';
 import type { Money } from '../engine/money';
 import { refusDuMontant } from './bourseFlow';
@@ -47,7 +46,7 @@ import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import type { Jeu } from './etat';
 import type { PendingHeal, PendingSurgery } from './pendings';
 import { placeDuHeros } from './compagnies';
-import { actorIn, betesHorsRencontre, ecrireActeur } from './monde/combatants';
+import { actorIn, betesHorsRencontre, ecrireLePorteur } from './monde/combatants';
 
 /** PNJ soigneur payant (effet `medicalAid`) : sa compétence + son tarif PAR ACTE. La Compétence est
  *  une RÉFÉRENCE portant sa valeur de Test imprimée (`SkillRef`) — le PNJ n'a pas de fiche. */
@@ -222,13 +221,6 @@ export function plaiesDeLOperation(s: EtatDesPatients & Pick<Jeu, 'medic' | 'pen
 
 const ID_DE_PLAIE_DU_MONDE = /^plaie-[1-9]\d*$/;
 
-/** Le patient `patient` réécrit en `suivant` : un membre à sa place (`ecrireActeur`), une bête dans sa possession
- *  (`ecrireLeCorpsDeLaBete`). #6145 */
-function ecrireLePatient(s: EtatDesPatients, patient: Combatant, suivant: Combatant): Partial<Pick<Jeu, 'party' | 'compagnies' | 'battle' | 'possessions'>> {
-  if (placeDuHeros(s, patient.id)) return ecrireActeur(s, patient.id, () => suivant);
-  return { possessions: s.possessions.map((p) => (p.uid === patient.id && p.nature === 'bete' ? ecrireLeCorpsDeLaBete(p, suivant, catalogueDu(s)) : p)) };
-}
-
 export function stabiliserLesPlaiesDuPatient(
   s: EtatDesPatients & Pick<Jeu, 'medic' | 'pendingHeal'>,
   idNeuf: FabriqueDId,
@@ -255,7 +247,7 @@ export function stabiliserLesPlaiesDuPatient(
   const plaie = soin?.targetId === patient.id && soin.plaie !== undefined ? nouvellesPlaies.get(soin.plaie) : undefined;
   const traumaUid = operation?.traumaUid !== undefined ? nouvellesPlaies.get(operation.traumaUid) : undefined;
   return {
-    ...ecrireLePatient(s, patient, { ...patient, traumas }),
+    ...ecrireLePorteur(s, patient.id, () => ({ ...patient, traumas })),
     ...(soin && plaie ? { pendingHeal: { ...soin, plaie } } : {}),
     ...(operation && traumaUid ? { medic: { ...medic, surgery: { ...operation, traumaUid } } } : {}),
   };

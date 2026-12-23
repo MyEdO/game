@@ -43,6 +43,7 @@ import {
   regleDeProgression,
 } from '../depenseDePx';
 import { refusDepensePx } from '../verrousDeFiche';
+import { maitreDuPorteur } from './combatants';
 import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
 import { gesteDAchatDuSort, type GesteDAchatDeProgression } from '../partyFlow';
@@ -184,9 +185,10 @@ export interface AdvancementView {
   refusPx: (cost: number) => RaisonDuRefus | null;
 }
 
-/** Tranche d'état que lit la vue : le combat (`refusDepensePx`), le flag `mentor` (`refusDAugmentation`), et l'interlude
- *  qui porte un changement de carrière (`refusDuChangementDeCarriere`). */
-export type EtatDAvancement = Pick<Jeu, 'flags'> & EtatDeChangement;
+/** Tranche d'état que lit la vue : le combat (`refusDepensePx`), le flag `mentor` (`refusDAugmentation`), l'interlude
+ *  qui porte un changement de carrière (`refusDuChangementDeCarriere`), et le propriétaire du porteur
+ *  (`maitreDuPorteur`). */
+export type EtatDAvancement = Pick<Jeu, 'flags' | 'compagnies' | 'possessions'> & EtatDeChangement;
 
 export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): AdvancementView {
   const cat = catalogueDu(s);
@@ -207,7 +209,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   const careerLevel = hero.careerLevel ?? 1;
   const levels = levelsForCareer(career, cat);
   const cur = levels.find((l) => l.level === careerLevel);
-  const sSlots = skillSlots(levels, careerLevel, cat); // cumul niveaux ≤ courant (LDB 07 l.76)
+  const sSlots = skillSlots(levels, careerLevel, cat, maitreDuPorteur(s, hero.id)); // cumul niveaux ≤ courant (LDB 07 l.76)
   const tSlots = talentSlotsAchetables(hero, levels, careerLevel, cat);
   const careerChars = availableChars(levels, careerLevel); // cumul (l.43)
   const designations = designationsFor(hero, career, cat);
@@ -371,11 +373,11 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   };
 }
 
-/** Les autres carrières offertes (`careersForSpecies`) au premier niveau, rangées par Classe. La vue chiffre et refuse le changement
+/** Les autres carrières offertes à l'espèce du héros (`careersForSpecies`) au premier niveau, rangées par Classe. La vue chiffre et refuse le changement
  *  exactement comme le geste. Les retours et sauts de la carrière actuelle sont déjà dans ses `targets`. */
 export function autresCarrieres(s: EtatDAvancement, hero: Combatant, vue: AdvancementView) {
   const cat = catalogueDu(s);
-  const carrieres = careersForSpecies(undefined, true, cat);
+  const carrieres = careersForSpecies(entreeDe('species', hero.species, cat), true, cat);
   if (!vue.career) return [];
   return collectionDuCatalogue('classes', cat).flatMap((classe) => {
     const offres = carrieres.filter((c) => c.id !== vue.career && c.class.id === classe.id).map((c) => ({

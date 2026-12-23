@@ -123,7 +123,7 @@ import { idDObjet } from '../data/schemas/catalogue/objets';
 import { t } from '../i18n';
 import { decidingSeat, refusDeDecisionDeGroupe, seatSlotsRemaining } from './netOwnership';
 import { rangDAjout, rangsDuGroupe, seatOwns, siegeDuHeros } from './sieges';
-import { ecrireActeur } from './monde/combatants';
+import { ecrireActeur, ecrireLePorteur, maitreDuPorteur, porteurOuQuIlSoit } from './monde/combatants';
 import { releaseSeat } from './monde/seating';
 import type { Scene } from './monde/scene';
 import { persisterLeHeros } from './plateforme';
@@ -196,8 +196,9 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 
-/** Contexte carrière d'un héros : niveaux, emplacements achetables, désignations. LDB 07 ; CRB 045 l.58 */
-function careerCtx(hero: Combatant, cat: Catalogue) {
+/** Contexte carrière d'un porteur : niveaux, emplacements achetables, bornés à ce que sait son propriétaire `maitre`
+ *  (`skillSlots`), désignations. LDB 07 ; CRB 045 l.58 */
+function careerCtx(hero: Combatant, cat: Catalogue, maitre?: Pick<Combatant, 'skills'>) {
   const career = hero.career ?? '';
   const level = hero.careerLevel ?? 1;
   const levels = levelsForCareer(career, cat);
@@ -205,7 +206,7 @@ function careerCtx(hero: Combatant, cat: Catalogue) {
     career,
     level,
     levels,
-    sSlots: skillSlots(levels, level, cat), // Compétences : cumul niveaux ≤ courant (l.76)
+    sSlots: skillSlots(levels, level, cat, maitre), // Compétences : cumul niveaux ≤ courant (l.76)
     tSlots: talentSlotsAchetables(hero, levels, level, cat),
     careerChars: availableChars(levels, level), // Caractéristiques : cumul (l.43)
     designations: designationsFor(hero, career, cat),
@@ -517,14 +518,14 @@ export function crediterLesPx(get: Get, set: Set, ids: readonly string[], montan
 }
 
 /** SEULE couture de dépense de PX : le refus (`refusDepensePx`) tombe ici, sinon `depense` s'écrit par
- *  `ecrireActeur`, et le journal dit l'écart de PX qu'elle a écrit, sous `source`, s'il n'est pas nul. Rend `false` au
+ *  `ecrireLePorteur`, et le journal dit l'écart de PX qu'elle a écrit, sous `source`, s'il n'est pas nul. Rend `false` au
  *  refus. */
 export function depenserPx(get: Get, set: Set, heroId: string, depense: (h: Combatant) => Combatant, source: SourceDuFait | undefined): boolean {
   const refus = refusDepensePx(get());
   if (refus) return !refuserGeste(get, set, refus);
-  const avant = membreParId(get(), heroId)?.xp ?? 0;
-  set((s) => ecrireActeur(s, heroId, depense));
-  const apres = membreParId(get(), heroId);
+  const avant = porteurOuQuIlSoit(get(), heroId)?.xp ?? 0;
+  set((s) => ecrireLePorteur(s, heroId, depense));
+  const apres = porteurOuQuIlSoit(get(), heroId);
   const ecart = (apres?.xp ?? 0) - avant;
   if (apres && ecart !== 0) get().ecrireAuJournal(entreeDeFait(apres, faitDePx(apres, ecart), source));
   return true;
@@ -610,13 +611,13 @@ export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDe
   }, undefined)) return false;
   if (refus !== null) return !refuserGeste(get, set, refus);
   if (acquis === null) return false;
-  get().ecrireAuJournal(entreeDeFait(garanti(membreParId(get(), geste.args[0]), geste.args[0], 'héros de l’achat'), acquis));
-  const hero = corruption || mutation ? membreParId(get(), geste.args[0]) : undefined;
-  if (hero && corruption) {
+  const hero = garanti(porteurOuQuIlSoit(get(), geste.args[0]), geste.args[0], 'porteur de l’achat');
+  get().ecrireAuJournal(entreeDeFait(hero, acquis));
+  if (corruption) {
     for (const l of gainCorruption(get, set, hero, corruption)) get().ecrireAuJournal(l);
     set(touchActors(get()));
   }
-  if (hero && mutation) ouvrirLaMutationDEntreeDeNiveau(get, set, hero, mutation.carriere, mutation.niveau, mutation.risque);
+  if (mutation) ouvrirLaMutationDEntreeDeNiveau(get, set, hero, mutation.carriere, mutation.niveau, mutation.risque);
   return true;
 }
 
@@ -644,7 +645,7 @@ export function acheterLaCompetence(get: Get, set: Set, heroId: string, skill: R
 function resoudreAchatDeCompetence(s: EtatDAvancement, heros: Combatant, skill: RefDesignee): ResolutionDAchat {
   const cat = catalogueDu(s);
   const { id: skillId, spec } = skill;
-  const ctx = careerCtx(heros, cat);
+  const ctx = careerCtx(heros, cat, maitreDuPorteur(s, heros.id));
   const known = heros.skills.some((sk) => sk.id === skillId && memeSpecialisation(sk.spec, spec));
   const { statut: status, remise: discount } = competenceEnCarriere(heros, ctx.sSlots, ctx.designations, skillId, spec, cat);
   const inC = status != null;
@@ -685,8 +686,8 @@ export function designerLeCreneau(get: Get, set: Set, heroId: string, slotKey: s
   let msg: EntreeDuJournal | null = null;
   let refus: RaisonDuRefus | null = null;
   const cat = get().catalogue;
-  set((s) => ecrireActeur(s, heroId, (h) => {
-    const ctx = careerCtx(h, cat);
+  set((s) => ecrireLePorteur(s, heroId, (h) => {
+    const ctx = careerCtx(h, cat, maitreDuPorteur(s, h.id));
     const all = [...ctx.sSlots, ...ctx.tSlots];
     const slot = all.find((sl) => sl.key === slotKey);
     if (!slot) {

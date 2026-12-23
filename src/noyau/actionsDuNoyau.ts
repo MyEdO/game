@@ -19,7 +19,7 @@ import type { ModeDEvaluation } from './merchantFlow';
 import type { Pt } from './monde/path';
 import type { GesteDeplacant } from './aretes';
 import type {
-  IdDeCombattant, IdDeHeros, IdDeMembre, IdDePatient, IdDeHerosPlace, IdDeCompagnie, IdDeProfil, IdDePorteur, IdDePossession, IdDObjet,
+  IdDeCombattant, IdDeHeros, IdDeMembre, IdDePorteurDAvancement, IdDePatient, IdDeHerosPlace, IdDeCompagnie, IdDeProfil, IdDePorteur, IdDePossession, IdDObjet,
   IdDEntiteDeScene, IdDuClic, IdDePorte, IdDIndice, IdDAmbition, IdDIntention, IdDIntimidation, IdDeLigneDeButin,
   IdDArticle, IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison, IdDeDepot, IdDeSort, IdDePanoplie, IdDeCondition, IdDeFaveur,
   IdDActivite, IdDApparence, IdDeTalent, IdDeCarriere, IdDeCreneau,
@@ -267,18 +267,18 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Choisit un id du catalogue d’apparences admis par l’objet ; le défaut retire la clé (#2113). */
   poserLApparence: (uid: IdDObjet, apparence: IdDApparence) => void;
   /** Achète une Augmentation de Caractéristique (coût in/hors-carrière auto, recalc Blessures). */
-  acheterLaCaracteristique: (membreId: IdDeMembre, char: CharKey) => void;
+  acheterLaCaracteristique: (acheteurId: IdDePorteurDAvancement, char: CharKey) => void;
   /** Achète une Augmentation de Compétence (identité skillId+spec) ; acquiert la Compétence de
    *  carrière non connue à 0 ; l'achat via un slot « (Au choix) » libre le désigne. */
-  acheterLaCompetence: (membreId: IdDeMembre, skill: RefDesignee<IdDeCompetence>) => void;
+  acheterLaCompetence: (acheteurId: IdDePorteurDAvancement, skill: RefDesignee<IdDeCompetence>) => void;
   /** Achète/augmente un Talent (identité talentId+spec ; refusé hors carrière l.97 / Maxi atteint). */
-  acheterLeTalent: (membreId: IdDeMembre, talent: RefDesignee<IdDeTalent>) => void;
+  acheterLeTalent: (acheteurId: IdDePorteurDAvancement, talent: RefDesignee<IdDeTalent>) => void;
   /** Désigne GRATUITEMENT un emplacement « (Au choix) » de la carrière courante (LDB 09 l.38). */
-  designerLeCreneau: (membreId: IdDeMembre, slotKey: IdDeCreneau, option: RefDesignee<IdDeCompetenceOuDeTalent>) => void;
+  designerLeCreneau: (acheteurId: IdDePorteurDAvancement, slotKey: IdDeCreneau, option: RefDesignee<IdDeCompetenceOuDeTalent>) => void;
   /** Apprentissage/mémorisation d'un sort (LDB 46/10) — coût PX via engine/grimoire. */
-  acheterLeSort: (membreId: IdDeMembre, spellId: IdDeSort) => void;
+  acheterLeSort: (acheteurId: IdDePorteurDAvancement, spellId: IdDeSort) => void;
   /** Après perte de la main principale, rachète 1 DR en mêlée pour 100 PX. CRB 038 l.280 */
-  entrainerLaMainSecondaire: (membreId: IdDeMembre) => void;
+  entrainerLaMainSecondaire: (acheteurId: IdDePorteurDAvancement) => void;
   /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */
   acheterLaComposante: (membreId: IdDeMembre, spellId: IdDeSort) => void;
   /** Le membre `membreId` suit son plan conseillé, PX et objets de l'étal de son lieu, jusqu'au premier refus
@@ -293,7 +293,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Entraîne une prothèse portée par dépense de PX (Fausse jambe → réapprendre l'Esquive, 200 PX, LDB 73). */
   entrainerLaProthese: (uid: IdDObjet) => void;
   /** Change de Carrière/Niveau (validation LDB 07 l.137 / LDB 08 : complétion, +100 hors Classe). */
-  changerDeCarriere: (membreId: IdDeMembre, newCareer: IdDeCarriere, newLevel: number) => void;
+  changerDeCarriere: (acheteurId: IdDePorteurDAvancement, newCareer: IdDeCarriere, newLevel: number) => void;
   /** Le clic de la case `pt`, sur ce que le geste y désigne (`entite`), le combat lu dans `battle`. En combat, un
    *  combattant désigné se joue par `cliquerLeCombattant` (le mode de ciblage, le Tir rapide de la pause de Round), une
    *  case libre par `cliquerLaCaseDuCombat` ; `opts` porte la confirmation et l'intention du clic (`OptionsDuClic`).

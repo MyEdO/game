@@ -167,9 +167,9 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 - Changement voulu de l'image : le panneau de droite porte les onglets « Talents | Sorts » à la place du ruban « Talents ».
 - État `creneaux` (`progression-depense-d-experience-creneaux`) : niveau 2, l'emplacement « (Au choix) » pressé déplie
   ses spécialisations en pastilles ; la retenue en laiton ; « Désigner » la retient sans rien acheter
-  (`designerLeCreneau(membreId, slotKey, option)`), la plaque de prix l'achète (LDB 09 l.38 ;
+  (`designerLeCreneau(acheteurId, slotKey, option)`), la plaque de prix l'achète (LDB 09 l.38 ;
   `src/noyau/monde/advancement.ts:196-249`).
-- État `sorts` (`-sorts`) : onglet « Sorts » ; un Sort à apprendre montre son prix (`acheterLeSort(membreId, spellId)` :
+- État `sorts` (`-sorts`) : onglet « Sorts » ; un Sort à apprendre montre son prix (`acheterLeSort(acheteurId, spellId)` :
   mineure 50 PX par tranche de Bonus de FM, Arcanes 100 PX par tranche de Bonus d'Int, LDB 10 l.680-696, l.714-722 ;
   `src/engine/grimoire.ts:176-193`) ; un Sort connu offre son composant (`acheterLaComposante(membreId, spellId)`, payé de
   la bourse du héros, NI en pistoles d'argent, LDB 46 l.107-113).
@@ -188,7 +188,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   requise) » (texte du noyau, `src/engine/advancement.ts:230-253`).
 - État `saut` (`progression-changement-de-carriere-saut`) : règle optionnelle `progression-saut-de-niveau` active
   (`src/data/reglesOptionnelles.json:818` ; LDB 07 l.140, l.148) : toute station se presse, la page est celle du
-  niveau visé, « Autre carrière » offre le choix du niveau d'arrivée (`changerDeCarriere(membreId, newCareer, newLevel)`).
+  niveau visé, « Autre carrière » offre le choix du niveau d'arrivée (`changerDeCarriere(acheteurId, newCareer, newLevel)`).
 - À valider : seules les carrières du Livre de base listées ; la restriction des Sorciers (LDB 07 l.148) n'est pas
   vérifiée par le noyau, donc pas dessinée ; plaque de confirmation de la colonne Carrière non dessinée.
 

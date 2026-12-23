@@ -121,6 +121,23 @@ export function ecrireActeur(
   };
 }
 
+/** Le patch d'état où chaque porteur `qui` est réécrit par `transformer` : un héros par `ecrireActeur`, une bête possédée
+ *  dans sa possession, depuis sa projection (`laBeteEnJeu`, `ecrireLeCorpsDeLaBete`), que `transformer` ne mute pas.
+ *  #6145 ; #7465 */
+export function ecrireLePorteur(
+  s: Parameters<typeof ecrireActeur>[0] & Pick<Jeu, 'possessions'> & Partial<CatalogueDeLaPartie>,
+  qui: string | readonly string[],
+  transformer: (c: Combatant) => Combatant,
+): Partial<Pick<Jeu, 'party' | 'compagnies' | 'battle' | 'possessions'>> {
+  const ids = typeof qui === 'string' ? [qui] : qui;
+  const betes = new Set(s.possessions.flatMap((p) => (p.nature === 'bete' && ids.includes(p.uid) ? [p.uid] : [])));
+  const heros = ids.filter((id) => !betes.has(id));
+  return {
+    ...(heros.length ? ecrireActeur(s, heros, transformer) : {}),
+    ...(betes.size ? { possessions: s.possessions.map((p) => (p.nature === 'bete' && betes.has(p.uid) ? ecrireLeCorpsDeLaBete(p, transformer(laBeteEnJeu(s, p)), catalogueDu(s)) : p)) } : {}),
+  };
+}
+
 /**
  * Combattant EN COMBAT (`battle.combatants`) par id — distinct d'`actorIn` (combat OU groupe).
  * `battle` prend le type du champ `Jeu['battle']` (nullable) : la plupart des call-sites tiennent
@@ -172,6 +189,19 @@ export function porteurParId(s: Jeu & Partial<CatalogueDeLaPartie>, id: string):
     ?? betesSuivies(s).find((c) => c.id === id);
 }
 
+/** Le porteur `id` où qu'il soit : `porteurParId`, sinon le héros placé dans la réserve d'une autre compagnie
+ *  (`placeDuHeros`). */
+export const porteurOuQuIlSoit = (s: Jeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined =>
+  porteurParId(s, id) ?? placeDuHeros(s, id)?.heros;
+
+/** Le propriétaire de la possession `id`, où qu'il soit placé, pour les emplacements de carrière que sa bête tient de lui
+ *  (`skillSlots`) ; sans Compétence s'il n'a plus de place, `undefined` pour un porteur qui n'est la possession de
+ *  personne. ADE3 72 l.35 */
+export function maitreDuPorteur(s: Pick<Jeu, 'party' | 'compagnies' | 'possessions'>, id: string): Pick<Combatant, 'skills'> | undefined {
+  const possession = possessionEnJeu(s, id);
+  return possession && (placeDuHeros(s, possession.ownerId)?.heros ?? { skills: [] });
+}
+
 /** MyEdO/game#5251 */
 export function estReservisteHorsGroupe(s: Jeu, id: string): boolean {
   if (actorIn(s, id)) return false;
@@ -209,14 +239,14 @@ export function autresDuLien(s: Jeu & Partial<CatalogueDeLaPartie>, c: Pick<Comb
   const ids = s.possessions.flatMap((p) =>
     (p.nature === 'bete' && (possession ? p === possession : p.ownerId === c.id && !p.destroyed) && lie(p) ? [possession ? p.ownerId : p.uid] : []));
   return ids.flatMap((id) => {
-    const autre = porteurParId(s, id) ?? placeDuHeros(s, id)?.heros;
+    const autre = porteurOuQuIlSoit(s, id);
     return autre && !autre.dead ? [autre] : [];
   });
 }
 
 /** Les bêtes à l'entretien du groupe (`betesALEntretien`), celles des voyageurs de chaque trajet du tour de campagne
  *  (`TourDeCampagne.trajets`), puis, où qu'elles soient, celles qu'un lien expose avec leur propriétaire
- *  (`partageLaCorruption`, ADE3 70 l.47, distance maison), celles dont la mort n'est pas encore constatée
+ *  (`partageLaCorruption`, ADE3 70 l.47, distance maison), celles dont la mort reste à constater
  *  (`constaterLesMisesHorsDeCombat`) et, après le report, celles de la file : les bêtes qu'un porteur résout (`porteurParId`) et dont
  *  `touchActors` écrit le corps. MyEdO/game#7127 */
 export function betesSuivies(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne'>): Combatant[] {

@@ -25,7 +25,7 @@ import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { poolDeSpecs, refLueSous, refusDeSpec, specsLuesSous } from '../data/schemas/catalogue/ids';
+import { poolDeSpecs, refLueSous, refusDeSpec, specCatalogOf, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { domainSpellsKnown } from './grimoire';
 import { t } from '../i18n';
@@ -101,15 +101,20 @@ export function parseRefKey(key: string): { id: string; spec?: string } {
 }
 
 /** `AdvancementRef` STRUCTURÉ → `SlotOption[]` — lecture DIRECTE de la donnée (id→libellé via `refLabel`,
- *  jamais de re-parse de prose), lue par `refLueSous`. `label` reste un LIBELLÉ d'affichage. */
-export function slotOptionsFromRef(category: 'skills' | 'talents', a: AdvancementRef, cat: Catalogue = catalogueDuProcessus()): SlotOption[] {
+ *  jamais de re-parse de prose), lue par `refLueSous`. `label` reste un LIBELLÉ d'affichage. Un choix `connueDuMaitre`
+ *  se borne aux spécialisations que porte `maitre` ; lu sans maître, à toutes celles de l'entrée. ADE3 72 l.35 */
+export function slotOptionsFromRef(category: 'skills' | 'talents', a: AdvancementRef, cat: Catalogue = catalogueDuProcessus(), maitre?: Pick<Combatant, 'skills'>): SlotOption[] {
   if ('id' in a) {
     const label = refLabel(category, { id: a.id }, undefined, cat);
     const lue = refLueSous(category, a, cat);
     if (lue.choix == null) return [{ label, optionId: a.id, ...(lue.spec ? { spec: lue.spec } : {}), wildcard: false }];
+    if (a.connueDuMaitre) {
+      const specOptions = maitre ? maitre.skills.flatMap((s) => (s.id === a.id && s.spec ? [s.spec] : [])) : specCatalogOf(entreeDe(category, a.id, cat) ?? {}, cat);
+      return [{ label, optionId: a.id, wildcard: true, specOptions }];
+    }
     return [{ label, optionId: a.id, wildcard: true, ...(Array.isArray(lue.choix) ? { specOptions: lue.choix } : {}), ...(lue.choix === 'toutes' ? { toutes: true as const } : {}) }];
   }
-  if ('of' in a) return a.of.flatMap((x) => slotOptionsFromRef(category, x, cat));
+  if ('of' in a) return a.of.flatMap((x) => slotOptionsFromRef(category, x, cat, maitre));
   return [{ label: advancementLabel(category, a, cat), wildcard: false }]; // tirage aléatoire (« N Talent aléatoire »)
 }
 
@@ -118,11 +123,11 @@ type CareerLevelData = EntreeDuDataset<'careerLevels'>;
 
 export type EmplacementsDuNiveau = Pick<CareerLevelData, 'level' | 'skills' | 'talents'>;
 
-function slotsOfLevel(level: EmplacementsDuNiveau, kind: 'skill' | 'talent', cat: Catalogue): CareerSlot[] {
+function slotsOfLevel(level: EmplacementsDuNiveau, kind: 'skill' | 'talent', cat: Catalogue, maitre?: Pick<Combatant, 'skills'>): CareerSlot[] {
   const refs = kind === 'skill' ? level.skills : level.talents;
   const category = kind === 'skill' ? 'skills' : 'talents';
   return refs.map((ref, i) => {
-    const options = slotOptionsFromRef(category, ref, cat); // DIRECT depuis la structure (zéro re-parse)
+    const options = slotOptionsFromRef(category, ref, cat, maitre); // DIRECT depuis la structure (zéro re-parse)
     const entry = advancementLabel(category, ref, cat); // libellé d'AFFICHAGE seulement (formateur)
     const needsChoice = options.length > 1 || options.some((o) => o.wildcard && !o.toutes);
     return { key: `${positionDeSlot(level.level, kind, i)}:${resumeDesOptions(options)}`, level: level.level, kind, entry, options, needsChoice };
@@ -140,9 +145,10 @@ function resumeDesOptions(options: SlotOption[]): string {
 }
 
 /** Slots de COMPÉTENCES disponibles au niveau `level` : cumul des niveaux ≤ courant (LDB 07 l.76), un emplacement
- *  sans désignation que couvre déjà un emplacement antérieur aux mêmes options omis. LDB 07 l.124 ; #6163 */
-export function skillSlots(levels: readonly EmplacementsDuNiveau[], level: number, cat: Catalogue = catalogueDuProcessus()): CareerSlot[] {
-  const slots = levels.filter((l) => l.level <= level).flatMap((l) => slotsOfLevel(l, 'skill', cat));
+ *  sans désignation que couvre déjà un emplacement antérieur aux mêmes options omis ; `maitre` : le propriétaire de la
+ *  bête qui les tient (`slotOptionsFromRef`). LDB 07 l.124 ; #6163 */
+export function skillSlots(levels: readonly EmplacementsDuNiveau[], level: number, cat: Catalogue = catalogueDuProcessus(), maitre?: Pick<Combatant, 'skills'>): CareerSlot[] {
+  const slots = levels.filter((l) => l.level <= level).flatMap((l) => slotsOfLevel(l, 'skill', cat, maitre));
   const resumes = slots.map((s) => resumeDesOptions(s.options));
   return slots.filter((s, i) => s.needsChoice || slots.findIndex((x, j) => !x.needsChoice && resumes[j] === resumes[i]) === i);
 }

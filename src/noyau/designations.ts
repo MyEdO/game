@@ -24,6 +24,8 @@ import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInsta
 import { file as fichierActions } from '../data/schemas/defs/actions';
 import { cleDEntrainement, entrainementOptions, libelleDEntrainement, qualitesDArtisanat } from '../engine/activities';
 import { parseRefKey } from '../engine/careerSlots';
+import { estNeeEnPersonnage } from '../engine/possession';
+import type { Combatant } from '../engine/types';
 import { testeDeLaCle } from '../engine/skills';
 import { libelleDuTeste } from './rollSeam';
 import { libelleDePsy } from '../engine/psych/ciblage';
@@ -42,7 +44,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { articlesACommander, traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
-import { actorIn, avecLaBataille, porteursDuGroupe } from './monde/combatants';
+import { actorIn, avecLaBataille, porteurParId, porteursDuGroupe } from './monde/combatants';
 import { capsDePousseeEnAttente, choixDeCiblesEnAttente } from './reglagesDIncantation';
 import { availableAttacks } from './combatManeuvers';
 import { idsDuCoupleMonte } from './targetingModes';
@@ -66,6 +68,9 @@ export type IdDeHeros = string;
 /** Un membre de la compagnie du groupe : un héros engagé ou de sa réserve (`membresDeLaCompagnieDuGroupe`), l'argument
  *  des verbes hors scène. MyEdO/game#5251 */
 export type IdDeMembre = string;
+/** Un porteur d'avancement : un membre de la compagnie du groupe, ou la bête d'un membre née en Personnage
+ *  (`estNeeEnPersonnage`), le porteur des verbes d'achat de progression. ADE3 68 l.5 ; #7465 */
+export type IdDePorteurDAvancement = string;
 /** Un patient de l'infirmerie : un membre de la compagnie du groupe ou une bête qui le suit (`porteursDuGroupe`). #6145 */
 export type IdDePatient = string;
 /** Un héros placé : engagé au groupe ou dans la réserve de n'importe quelle compagnie (`herosPlaces`). MyEdO/game#5251 */
@@ -184,7 +189,7 @@ export type IdDeTalent = string;
 export type IdDeCarriere = string;
 /** Un plan de carrière du catalogue (`plans-de-carriere.json`). MyEdO/game#5849 */
 export type IdDePlanDeCarriere = string;
-/** Un emplacement de carrière d'un héros du groupe (`creneauxDuHeros`, `partyFlow.ts`), par sa clé. */
+/** Un emplacement de carrière d'un porteur d'avancement (`creneauxDuHeros`, `partyFlow.ts`), par sa clé. */
 export type IdDeCreneau = string;
 /** Une Compétence ou un Talent du catalogue (`skills.json`, `talents.json`) : l'option d'un emplacement. */
 export type IdDeCompetenceOuDeTalent = string;
@@ -331,6 +336,13 @@ const formesConjurables = (s: JeuDesDesignations): string[] => {
 const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => sorte.creanciers ?? []));
 /** Les Sources de revenu que déclarent les niveaux des sortes d'établissement du catalogue. ADE3 06 l.40 */
 const lesSources = (s: JeuDesDesignations) => sourcesDuCatalogue(catalogueDu(s));
+/** Les porteurs d'avancement (`IdDePorteurDAvancement`) : les membres, puis leurs bêtes nées en Personnage que résout
+ *  `porteurParId`. */
+const porteursDAvancement = (s: JeuDesDesignations): Combatant[] => {
+  const membres = membresDeLaCompagnieDuGroupe(s);
+  const maitres = new Set(ids(membres));
+  return [...membres, ...s.possessions.flatMap((p) => (p.nature === 'bete' && estNeeEnPersonnage(p) && !p.destroyed && maitres.has(p.ownerId) ? porteurParId(s, p.uid) ?? [] : []))];
+};
 const nomDePossession = (s: Jeu): Nommer => indexe(s.possessions, (p) => p.uid, (p) => p.label ?? null);
 const lignesDuButin = (s: Jeu) => [...(s.pendingLoot?.gear ?? []), ...(s.pendingVictory?.gear ?? [])];
 const lesAttaques = (s: Jeu) => {
@@ -356,6 +368,7 @@ export const DESIGNATIONS = {
   IdDeCombattant: { mot: 'id de combattant', lire: combattants, nom: nomDeCombattant },
   IdDeHeros: { mot: 'id de héros', lire: (s) => ids(s.party), nom: (s) => parLabel(s.party) },
   IdDeMembre: { mot: 'id de membre', lire: (s) => ids(membresDeLaCompagnieDuGroupe(s)), nom: (s) => parLabel(membresDeLaCompagnieDuGroupe(s)) },
+  IdDePorteurDAvancement: { mot: 'id de porteur d’avancement', lire: (s) => ids(porteursDAvancement(s)), nom: (s) => parLabel(porteursDAvancement(s)) },
   IdDePatient: { mot: 'id de patient', lire: (s) => ids(porteursDuGroupe(s)), nom: (s) => parLabel(porteursDuGroupe(s)) },
   IdDeHerosPlace: { mot: 'id de héros placé', lire: (s) => ids(herosPlaces(s)), nom: (s) => parLabel(herosPlaces(s)) },
   IdDeCompagnie: { mot: 'id de compagnie', lire: (s) => ids(s.compagnies), nom: (s) => parLabel(s.compagnies) },
@@ -509,7 +522,7 @@ export const DESIGNATIONS = {
   IdDeTalent: { mot: 'id de Talent', ...designationDeCollection('talents') },
   IdDeCarriere: { mot: 'id de Carrière', ...designationDeCollection('careers') },
   IdDePlanDeCarriere: { mot: 'id de plan de carrière', ...designationDeCollection('plansDeCarriere') },
-  IdDeCreneau: { mot: 'id d’emplacement de carrière', lire: (s) => sansDoublon(herosHorsScene(s).flatMap((h) => creneauxDuHeros(h, catalogueDu(s)))), nom: (_s) => sansNom },
+  IdDeCreneau: { mot: 'id d’emplacement de carrière', lire: (s) => sansDoublon(porteursDAvancement(s).flatMap((h) => creneauxDuHeros(h, catalogueDu(s)))), nom: (_s) => sansNom },
   IdDeCompetenceOuDeTalent: {
     mot: 'id de Compétence ou de Talent',
     lire: (s) => {
