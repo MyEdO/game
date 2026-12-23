@@ -26,7 +26,9 @@ import { auSiege } from '../hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { BELLIGERANTE, factionDeTest, FACTIONS_DES_CRANS, GUILDE, JALOUSE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
-import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { saisonDuProfil } from '../engine/travelStages';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { buildScene } from './mapSpec';
 import { lancementDuProjet } from './lancementDeScenario';
@@ -65,7 +67,7 @@ import type { Combatant, SkillInstance } from '../engine/types';
 import { skillCharacteristicById } from '../engine/character';
 import type { EntreeDuJournal, FaitDuTour, RaisonDuRefus } from '../engine/journal';
 import { faitsDe } from '../engine/faits';
-import type { CompagnieDeDepart, WorldMap } from './worldMap';
+import { profilDeVoyageDeLaRoute, type CompagnieDeDepart, type WorldMap } from './worldMap';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { Scene } from './monde/scene';
 import {
@@ -3041,6 +3043,24 @@ describe('un objectif en cours d’une compagnie de l’IA fixe son but (MyEdO/g
       expect(ordreDeLIA(s, ligue), 'sans objectif, son profil : explorer le site le plus proche').toEqual({ ordre: marche(3, D), motif: vise('explorer', C) });
       const objectif = { id: 'reprendre', titre: 'L’idole', text: 'Reprendre l’idole.', porteur: { compagnie: ligue as never }, quand: GRIEF_DETENU };
       expect(ordreDeLIA({ ...s, objectives: [...s.objectives, objectif] }, ligue), 'A, que lèse la prise, plutôt que C').toEqual({ ordre: marche(3, D), motif: vise('explorer', A) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('explorer attend la saison propice du profil de voyage de sa route. Lustria 83 l.21', () => {
+    const o = lancerAuNarratif(carteDeLAmbition(undefined, 'marchands', { [A]: JALOUSE }, [A, C]), [], jeuAuxProfils({ marchands: MARCHANDS }));
+    try {
+      const ligue = laLigue(o);
+      const s = o.partie.etat();
+      const profil = profilDeVoyageDeLaRoute(s.worldMap, 'route-3', s.catalogue);
+      const profils = bibliothequeDe(s.catalogue)['profils-de-voyage.json'] as (typeof profil)[];
+      const estCourante = (id: string) => id === saisonDuProfil(s.gameTime, profil, s.catalogue).id;
+      const but = (saisonsPropices: typeof profil.saisons) => ordreDeLIA({
+        ...s, catalogue: catalogueDeTest({ ...livreDe(s.catalogue), 'profils-de-voyage.json': profils.map((p) => (p.id === profil.id ? { ...p, saisonsPropices } : p)) }),
+      }, ligue).motif?.but;
+      expect(but(profil.saisons.filter(estCourante)), 'en saison').toBe('explorer');
+      expect(but(profil.saisons.filter((id) => !estCourante(id))), 'hors saison').not.toBe('explorer');
     } finally {
       o.partie.fermer();
     }

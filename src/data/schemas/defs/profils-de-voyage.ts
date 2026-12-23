@@ -26,6 +26,8 @@ const doc = document(
     /** Les saisons dont l'Étape tire sa météo, celle du début le plus récent à la date (`saisonDuProfil`). EDOC 08 l.50 ;
      *  Lustria 83 l.21, l.25 */
     saisons: refs('saisonDeMeteo', { min: 1 }),
+    /** Celles de `saisons` où l'on part en expédition ; absent : toutes (`enSaison`, `src/noyau/tourDeCampagne.ts`). Lustria 83 l.21 */
+    saisonsPropices: refs('saisonDeMeteo', { min: 1 }).optional(),
     /** Le jet de météo d'Étape admet le décalage de la région (`decalageMeteoDeLaRoute`). EDOC 08 l.62-66 */
     decalageDeLatitude: z.literal(true).optional(),
     /** Le repos n'ôte aucun Exténué en route ni à un lieu à explorer (`fatigueTenaceDe`, `src/noyau/worldMap.ts`). Lustria 83 l.66 */
@@ -41,6 +43,7 @@ const doc = document(
     modificateurs: { label: 'Modificateurs d’Étapes', hint: 'Appliqués dans l’ordre sur le nombre d’Étapes du trajet, chacun quand sa Condition sur le groupe en route est vraie' },
     orientation: { label: 'Orientation au départ', hint: 'Le Test que le groupe tente avant le départ pour changer le nombre d’Étapes du trajet' },
     saisons: { label: 'Saisons de météo', hint: 'Les saisons dont l’Étape tire sa météo, celle dont le début est le plus récent à la date' },
+    saisonsPropices: { label: 'Saisons propices', hint: 'Les saisons où les compagnies partent en expédition ; hors d’elles, elles attendent' },
     decalageDeLatitude: { label: 'Décalage de latitude', hint: 'Le jet de météo d’Étape admet le décalage de météo de la région' },
     fatigueTenace: { label: 'Fatigue tenace', hint: 'Le repos n’ôte aucun Exténué en route ni à un lieu à explorer : il faut un camp monté, ou un lieu sûr' },
     journeesResumees: { label: 'Journées résumées', hint: 'L’Étape résume ses journées : aucun Test de camp la nuit, un seul Test de Faim à la fin de l’Étape pour qui la finit à jeun, un fourrage qui nourrit pour toute l’Étape' },
