@@ -96,6 +96,7 @@ import {
   type SkillsSub,
   type StepId,
   refusDuSousEcran,
+  withImportance,
 } from './brouillon';
 import { procedureDe, type CharMode, type Gain } from './procedure';
 import {
@@ -131,7 +132,6 @@ import {
   signesAuChoix,
   variantesDuSigneAuJet,
   traitsDuPhysique,
-  XP_STAR_ROLLED,
   type BornesDesPoints,
   type JetsDuPhysique,
 } from '../../engine/creation';
@@ -192,6 +192,7 @@ const GESTES_DU_BROUILLON = {
   restrictions: (d: CreatorDraft, _cat: Catalogue, ignorees: boolean) => withIgnoreRestrictions(d, ignorees),
   cotiers: (d: CreatorDraft, _cat: Catalogue, cotiers: boolean) => withCoastalSwap(d, cotiers),
   methode: (d: CreatorDraft, _cat: Catalogue, mode: CharMode) => withCharMode(d, mode),
+  important: (d: CreatorDraft, _cat: Catalogue, important: boolean) => withImportance(d, important),
   tirerLesCaracteristiques: (d: CreatorDraft, _cat: Catalogue) => d,
   relancerLesCaracteristiques: (d: CreatorDraft, _cat: Catalogue) => caracteristiquesARelancer(d),
   assigner: (d: CreatorDraft, _cat: Catalogue, k: CharKey, jet: number) => withAssignment(d, k, jet),
@@ -290,12 +291,12 @@ type Nomme = { id: string; nom: PlayerText };
 type CouleurEnVue = { ref: ReferenceDeCouleur | null; nom: PlayerText };
 
 /** Ce qu'un geste tire : le dé de sa table et son gain, le gain du geste qui retire (vide : sans gain), la relance de
- *  carrière et son gain, la carrière du second lancer, les Talents tirés et les dés de leurs tables, le Talent relancé,
+ *  carrière et le gain de ses deux jets de plus (`null` : la relance n'en tire pas deux), la carrière du second lancer, les Talents tirés et les dés de leurs tables, le Talent relancé,
  *  l'origine du nom. */
 type DonneesDuGeste =
   | { genre: 'tirage'; de: DiceSpec; gain: Gain }
   | { genre: 'gain'; gain: Gain }
-  | { genre: 'relance'; de: DiceSpec; gain: Gain }
+  | { genre: 'relance'; de: DiceSpec; gain: Gain | null }
   | { genre: 'variante'; carriere: Nomme }
   | { genre: 'talents'; n: number; des: DiceSpec[] }
   | { genre: 'relanceDeTalent'; talent: Nomme }
@@ -305,7 +306,7 @@ type DonneesDuGeste =
 type JetDeCreation =
   | { tirage: 'espece'; de: DiceSpec; jet: number; especes: Nomme[] }
   | { tirage: 'carriere'; de: DiceSpec; jets: { jet: number; second: number | null }[] }
-  | { tirage: 'signe'; de: DiceSpec; jet: number; signe: Nomme | null; tables: TableDesVariantes[] }
+  | { tirage: 'signe'; de: DiceSpec; jet: number; signe: Nomme | null; gain: Gain; tables: TableDesVariantes[] }
   | { tirage: 'bourse'; montant: Money; faces: number[]; de: DiceSpec; statut: Status };
 
 /** La table du d10 d'un signe astral qui en porte une : ce signe, le dé de son sous-tirage, chaque variante à sa plage,
@@ -403,11 +404,11 @@ type DonneeDeValeur =
 
 /** L'espèce choisie en vue : le nombre de ses Compétences de race, son Mouvement, son Destin, sa Résilience et ses
  *  Points supplémentaires, la variation de chaque Caractéristique qu'elle a (`variationDEspece`), ses Talents de race.
- *  LDB 05 l.337, l.426-458, l.484 */
+ *  `reserves` `null` : la procédure n'en donne pas (`reservesDeLEspece`). LDB 05 l.337, l.426-458, l.484 ; LDB 17 l.9 */
 type EspeceEnVue = {
   competences: number;
   mouvement: number;
-  reserves: { destin: number; resilience: number; supplementaires: number };
+  reserves: { destin: number; resilience: number; supplementaires: number } | null;
   caracteristiques: { cle: CharKey; variation: VariationDeCaracteristique }[];
   talents: Renvoyable[];
 };
@@ -515,9 +516,9 @@ function physiqueDuBrouillon(d: CreatorDraft, cat: Catalogue): Extract<RubriqueD
 
 /** L'état civil du héros que crée le brouillon `d` : le nom de son espèce, celui du Niveau 1 de sa carrière
  *  (`nomDuNiveau`) et de sa classe, `null` tant qu'ils ne sont pas choisis ; son signe astral ; son Statut et sa bourse
- *  (`draftWealth`), `null` tant qu'elle n'est pas tombée ; ses PX de création (`xpTotal`) ; son physique (`physiqueDuBrouillon`). LDB 05 l.204-212, l.542-583, l.701-768 ; ADE II 03 l.36 */
+ *  (`draftWealth`), `null` tant qu'elle n'est pas tombée ; ses PX de création (`xpTotal`), `null` pour un PNJ ; son physique (`physiqueDuBrouillon`). LDB 05 l.204-212, l.542-583, l.701-768 ; ADE II 03 l.36 */
 export function etatCivilDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): {
-  espece: PlayerText | null; carriere: PlayerText | null; classe: PlayerText | null; signe: PlayerText | null; statut: Status; bourse: Money | null; px: number; physique: Extract<RubriqueDeCreation, { genre: 'valeur' }>[];
+  espece: PlayerText | null; carriere: PlayerText | null; classe: PlayerText | null; signe: PlayerText | null; statut: Status; bourse: Money | null; px: number | null; physique: Extract<RubriqueDeCreation, { genre: 'valeur' }>[];
 } {
   const sp = draftSpecies(d, cat);
   const signe = entreeDe('stars', d.star, cat);
@@ -528,7 +529,7 @@ export function etatCivilDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogue
     signe: signe ? dataLabel(signe.label) : null,
     statut: draftStatus(d, undefined, cat),
     bourse: draftWealth(d, undefined, cat)?.montant ?? null,
-    px: xpTotal(d, cat),
+    px: d.pnj ? null : xpTotal(d, cat),
     physique: physiqueDuBrouillon(d, cat),
   };
 }
@@ -538,7 +539,7 @@ function especeEnVue(d: CreatorDraft, sp: SpeciesData, cat: Catalogue): EspeceEn
   return {
     competences: speciesSkillRefs(d, cat).length,
     mouvement: sp.movement,
-    reserves: { destin: sp.fate.fate, resilience: sp.fate.resilience, supplementaires: sp.fate.extra },
+    reserves: procedureDe(d).reservesDeLEspece ? { destin: sp.fate.fate, resilience: sp.fate.resilience, supplementaires: sp.fate.extra } : null,
     caracteristiques: caracteristiquesDeLEspece(sp).map((cle) => ({ cle, variation: variationDEspece(baseDEspece(sp, cle)!, d.procedure) })),
     talents: sp.talents.map((a) => avancementRenvoyable('talents', a, cat)),
   };
@@ -627,7 +628,7 @@ function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Ca
     ...(!de ? [] : d.careerRolls.length
       ? [
           jet('tirage', { tirage: 'carriere', de, jets: d.careerRolls.map((r) => ({ jet: r.roll, second: r.second?.roll ?? null })) }),
-          gesteDe('relance', geste('tirerLaCarriere'), { genre: 'relance', de, gain: gainDuProchainJet(d) }),
+          gesteDe('relance', geste('tirerLaCarriere'), { genre: 'relance', de, gain: d.careerRolls.length === 1 ? gainDuProchainJet(d) : null }),
           ...d.careerRolls.flatMap((r, i) => (varianteDuJet(d, i, cat)
             ? [gesteDe(`variante/${i}`, geste('tirerLaVariante', i), { genre: 'variante', carriere: { id: r.id, nom: libelleDeCarriere(d, r.id, cat) } })]
             : [])),
@@ -666,7 +667,7 @@ const METHODES: readonly CharMode[] = ['tire', 'reassigne', 'repartition'];
 
 /** 3) Les Caractéristiques (LDB 05 l.319-464) : la méthode, les dix 2d10 tirés puis relancés et le gain de la relance,
  *  le Mouvement de l'espèce, chaque Caractéristique (tirée, réassignée à un jet, ou achetée), les Blessures qu'elles
- *  font (LDB 05 l.365), les 5 Augmentations de carrière et le niveau qui les donne, Destin et Résilience et la part de
+ *  font (LDB 05 l.365), l'importance d'un PNJ (LDB 17 l.9), les 5 Augmentations de carrière et le niveau qui les donne, Destin et Résilience et la part de
  *  l'espèce ; chacune sa description au Codex. */
 function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const desc = (id: string) => entreeDe('characteristics', id, cat)?.desc ?? undefined;
@@ -705,15 +706,19 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
   const reserves = sp?.fate;
   const niveau = nomDuNiveau(d, cat);
   const relancer = geste('relancerLesCaracteristiques');
+  /** Le gain que la relance laisse, dit seulement quand la méthode vaut des PX. */
+  const gainDeLaRelance = (): DonneesDuGeste | null =>
+    (procedureDe(d).caracteristiques.methodes[d.charMode === 'reassigne' ? 'reassigne' : 'tire'].px ? { genre: 'gain', gain: gainDesCaracteristiques(apresLeGeste(d, relancer, cat), cat) } : null);
   /** Le sujet du compteur de la réserve `champ` : elle, et la part de l'espèce en Destin et Résilience. */
   const reserve = (champ: 'fate' | 'resilience'): SujetDuChoix => ({ genre: 'reserves', champ, espece: sp && reserves ? { nom: famille(sp), destin: reserves.fate, resilience: reserves.resilience } : null });
   return [
     choix('methode', null, METHODES.map((m): OptionDeCreation => ({ genre: 'methode', methode: m, gain: gainDeLaMethode(d, m, cat), geste: geste('methode', m), choisie: d.charMode === m, refus: null }))),
     ...(d.charMode === 'repartition' ? []
-      : [paires.length ? gesteDe('tirage', relancer, { genre: 'gain', gain: gainDesCaracteristiques(apresLeGeste(d, relancer, cat), cat) }) : gesteDe('tirage', geste('tirerLesCaracteristiques'))]),
+      : [paires.length ? gesteDe('tirage', relancer, gainDeLaRelance()) : gesteDe('tirage', geste('tirerLesCaracteristiques'))]),
     ...(sp ? [valeur('carac/mouvement', { genre: 'mouvement', n: sp.movement, espece: famille(sp) }, desc('mouvement'))] : []),
     ...CHAR_KEYS.map(carac),
     ...(sp ? [valeur('carac/blessure', { genre: 'blessures', n: d.charMode === 'repartition' || paires.length ? effectiveMaxWounds(apercuDuHeros(d, cat), cat) : null }, desc('blessure'))] : []),
+    ...(d.pnj ? [gesteDe('important', geste('important', !d.pnj.important), null, null, !!d.pnj.important)] : []),
     ...careerCharKeys(d, cat).map((cle) => compteur(d, { genre: 'augmentation', k: cle }, `augmentation/${cle}`,
       { genre: 'augmentation', cle, niveau }, avecAugmentations(cle), cat)),
     ...(repartition(d, 'destin', cat).quota
@@ -794,10 +799,11 @@ function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const signe = entreeDe('stars', d.star, cat);
   const de = starDie(cat);
   const tire = entreeDe('stars', d.starRoll, cat);
+  const gain = procedureDe(d).signeAstral ?? {};
   return [
     d.starRollValue === undefined
-      ? gesteDe('tirage', geste('tirerLeSigne'), { genre: 'tirage', de, gain: { px: XP_STAR_ROLLED } })
-      : jet('tirage', { tirage: 'signe', de, jet: d.starRollValue, signe: tire ? { id: tire.id, nom: dataLabel(tire.label) } : null, tables: tablesDesVariantes(d.starRollValue, d.starRoll, cat) }),
+      ? gesteDe('tirage', geste('tirerLeSigne'), { genre: 'tirage', de, gain })
+      : jet('tirage', { tirage: 'signe', de, jet: d.starRollValue, signe: tire ? { id: tire.id, nom: dataLabel(tire.label) } : null, gain, tables: tablesDesVariantes(d.starRollValue, d.starRoll, cat) }),
     choix('signe', null, signesAuChoix(cat).map((s) => {
       const g = geste('signe', s.id);
       return { ...nomme(dataLabel(s.label), g, s.id === d.star, null, renvoyable('stars', s.id, s.label, cat).renvoi), gain: { px: starXp(apresLeGeste(d, g, cat)) }, plage: { de, min: s.min, max: s.max } };
@@ -1058,15 +1064,16 @@ function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] 
 }
 
 /** 7) La présentation : le héros que le brouillon construit (`apercuDuHeros`), son espèce, sa carrière, ses PX de création
- *  et ses Caractéristiques. */
+ *  s'il en a (`etatCivilDuBrouillon`) et ses Caractéristiques. */
 function pageDeLaPresentation(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const h = apercuDuHeros(d, cat);
   const sp = draftSpecies(d, cat)!;
+  const { px } = etatCivilDuBrouillon(d, cat);
   return [
     valeur('nom', { genre: 'nom', nom: h.label }),
     valeur('espece', { genre: 'entite', id: sp.id, nom: dataLabel(sp.label), renvoi: renvoyable('especes', sp.id, sp.label, cat).renvoi }),
     valeur('carriere', { genre: 'entite', id: d.careerId, nom: libelleDeCarriere(d, d.careerId, cat), renvoi: renvoyable('careers', d.careerId, d.careerId, cat).renvoi }),
-    valeur('px', { genre: 'pxTotal', px: xpTotal(d, cat) }),
+    ...(px === null ? [] : [valeur('px', { genre: 'pxTotal', px })]),
     ...(ohFickleFate(d, cat) ? [valeur('ohFickleFate', { genre: 'ohFickleFate', destin: ohFickleFate(d, cat) })] : []),
     ...CHAR_KEYS.map((cle) => valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: effectiveChar(h, cle, cat) })),
   ];

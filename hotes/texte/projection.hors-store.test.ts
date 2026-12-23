@@ -19,7 +19,7 @@ import {
   porteesDuTour,
   CLIC_DU_CHAMP,
   cleDuGeste,
-  ligneDeTexte,
+  entreeDeNarration,
   type GesteDuJeu,
 } from '../../src/noyau/index';
 import { lireLeFichier, rejouer, type LigneNumerotee, type PartieRejouee } from './partieTexte';
@@ -31,6 +31,7 @@ import { fermerLaTable, partie, verbe } from './hote.testkit';
 import { t } from '../../src/i18n';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
+import { fixtureText } from '../../src/i18n/fixtureText';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -177,7 +178,7 @@ describe('le journal', () => {
     });
   });
   it('une entrée plus haute que la page se lit seule, par ses lignes (`ligne`), jusqu’à la dernière', () => {
-    const entree = (n: number, texte: string): LigneNumerotee => ({ n, pas: 1, ligne: { de: 'journal', entree: ligneDeTexte(texte), heure: 0 }, differee: false });
+    const entree = (n: number, texte: string): LigneNumerotee => ({ n, pas: 1, ligne: { de: 'journal', entree: entreeDeNarration(fixtureText(texte)), heure: 0 }, differee: false });
     const haute = Array.from({ length: 20 }, (_, i) => `l${i}`).join('\n');
     const journal = [entree(0, 'A'), entree(1, haute), entree(2, 'C')];
     expect(rendreLeJournal(journal, 0)).toEqual(['0 [pas 1] A', '+2 : `lire {"quoi":"journal","depuis":1}`']);

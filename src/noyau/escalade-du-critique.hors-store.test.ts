@@ -7,7 +7,7 @@ import { makeRNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { cloreLeCritique, ouvrirLeCritique, porteUnPionDuCritique } from '../engine/suiviDesCritiques';
-import { poserLesSequelles, receiveMedicalAid, removeSurgicalTrauma, stampCriticalEscalation, type SequelleNeuve } from '../engine/trauma';
+import { poserLesSequelles, receiveMedicalAid, removeSurgicalTrauma, surgeryTraumas, stampCriticalEscalation, type SequelleNeuve } from '../engine/trauma';
 import { TIME_COST } from '../engine/timeCost';
 import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
@@ -51,7 +51,7 @@ it.each([2, 3])('au cinquième doigt, le Test à la reprise tient la suite de %i
   expect(draineEtapes(get, 16, () => 99).filter((e) => e.kind === 'testDeclenche')).toHaveLength(1);
   expect(porteur().roundsAvantMortParCritiques).toBe(5 - rounds);
   expect(porteUnPionDuCritique(porteur(), critiqueId)).toBe(true);
-  removeSurgicalTrauma(porteur(), undefined, catalogue);
+  removeSurgicalTrauma(porteur(), surgeryTraumas(porteur())[0].uid, catalogue);
   expect(porteur().criticalWounds).toBe(4);
 });
 

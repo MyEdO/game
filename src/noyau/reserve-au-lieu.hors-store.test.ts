@@ -102,7 +102,8 @@ const hero = (id: string, p: Partial<Combatant> = {}): Combatant =>
   }) as Combatant);
 
 const malade = (id: string, p: Partial<Combatant> = {}) => hero(id, { diseases: [contractDisease('infection-mineure', deFixe(1), { incubation: 0, duration: 6 })!], ...p });
-const blesse = (id: string) => hero(id, { wounds: blessuresDeBase(12, 3) });
+/** Un blessé dont le Test de récupération réussit : la nuit au logis ne lui rend rien d'autre. LDB 18 l.296 */
+const blesse = (id: string) => hero(id, { wounds: blessuresDeBase(12, 3), skills: [{ id: 'resistance', advances: 60, characteristic: 'endurance' }] });
 const rations = (h: Combatant) => (h.items ?? []).filter(isRation).length;
 
 /** Une sœur de la scène à Guérison, qui veille les malades. */

@@ -56,8 +56,9 @@ export interface MachinerieDuNoyau {
   avancerLeTemps: (minutes: number) => void;
   // ── Lancement de scène ──
   /** `narratif` : couche narrative du projet, posée AVANT l'entrée en scène — la Psychologie à la
-   *  rencontre y résout les presets de PNJ (#1882). Absente = couche vidée. */
-  lancerLaScene: (scene: Scene, narratif?: NarratifBlock) => void;
+   *  rencontre y résout les presets de PNJ (#1882). Absente = couche vidée. `heure` : minute du jour où l'état neuf
+   *  s'ouvre, le jour de `campaignStart` ; absente = l'heure de `campaignStart`. */
+  lancerLaScene: (scene: Scene, narratif?: NarratifBlock, heure?: number) => void;
   /** Enregistre plusieurs scènes (projet multi-scènes) puis démarre l'entrée. `worldMap` = carte du
    *  monde du projet (#T2, projet v2) — null/absent : pas de voyage dans ce projet. */
   chargerLeProjet: (paquet: PaquetALancer) => void;

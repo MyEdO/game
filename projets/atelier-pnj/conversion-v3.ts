@@ -1,43 +1,103 @@
-/** Le convertisseur du document de l'Atelier des PNJ de la version 3, où le brouillon d'un PNJ créé façon PJ compte les
- *  relances de ses Talents d'espèce (`talentRerolls`), en version 4, où il garde leurs jets tombés
- *  (`CreatorDraft.jetsDesTalents`) : appelé par le chargement sur une clé de la version 3 et par l'import d'un fichier de
- *  la version 3 ; la conversion de la version 2 en prend celle du brouillon. Chaque jet se recalcule de la graine, au flux
- *  de son adresse et de son rang (`fluxDeCreation`) ; un brouillon aux Talents non tirés (`talentsRolled` faux) n'en garde
- *  aucun.
- *  À retirer le 2027-06-22. MyEdO/game#6123 */
+/** Le convertisseur du document de l'Atelier des PNJ de la version 3, où un PNJ créé façon PJ garde les choix d'espèce et
+ *  le Talent de carrière de son brouillon, en document brut de la version 4, où il garde ce brouillon entier et sa
+ *  divinité : appelé par la lecture du document (`lireLeDocument`), qui juge le brouillon rebâti. Des choix illisibles, qui
+ *  ne rebâtissent aucun brouillon, ou dont la graine tire d'autres Initiales que celles de la fiche, laissent le PNJ sans lui,
+ *  et c'est dit (`brouillonPerdu`). La version 3 comptait les relances des Talents d'espèce tirés (`talentRerolls`) : la
+ *  version 4 garde leurs jets (`jetsDesTalents`). Né avec son Destin et sa Résilience, il devient important. LDB 17 l.9 ; LDB 18 l.46
+ *  À retirer le 2027-06-03. MyEdO/game#7427 ; MyEdO/game#6123 */
 import { z } from 'zod';
 import { estObjet } from '../../src/lib/objet.mjs';
-import { fluxDeCreation, newDraft, parAdresse, rollDice, tableDeTalents, tiragesDeTalentAFaire, withSpecies, type CreatorDraft } from '../../src/noyau';
-import { catalogue } from './atelier';
+import {
+  champsDeChoix,
+  fluxDeCreation,
+  parAdresse,
+  parserSousCatalogue,
+  rollDice,
+  tableDeTalents,
+  tiragesDeTalentAFaire,
+  type CreatorDraft,
+} from '../../src/noyau';
+import {
+  brouillonDuPJ,
+  catalogue,
+  CHAR_KEYS,
+  fautesDuPersonnage,
+  ficheALaDivinite,
+  leve,
+  suiviALaDivinite,
+  type BrouillonSuivi,
+  type SceneEntity,
+} from './atelier';
+import { brouillonPerdu, FORMAT, type Conversion } from './mesPnj';
 
 /** La clé du document de la version 3 au stockage du navigateur. */
 export const CLE_DU_STOCKAGE_V3 = 'atelier-des-pnj-v3';
 /** La clé du PNJ en cours de la version 3 au stockage du navigateur. */
 export const CLE_DU_PNJ_EN_COURS_V3 = 'atelier-des-pnj-v3-en-cours';
 
-/** Un PNJ de la version 3 créé façon PJ, ce que la conversion en lit. */
-const pnjV3 = z.looseObject({
-  entite: z.looseObject({ heros: z.looseObject({ species: z.looseObject({ id: z.string() }) }) }),
-  brouillon: z.looseObject({ seed: z.number().int(), speciesTalentChoices: z.record(z.string(), z.unknown()).optional(), talentRerolls: parAdresse(z.number().int().nonnegative()), talentsRolled: z.boolean().optional() }),
+/** Les choix du brouillon d'un PNJ de la version 3, clé à clé ceux de la création, et sa divinité. */
+const choixSchema = z.strictObject({
+  seed: champsDeChoix.seed, speciesSkillAdvances: champsDeChoix.speciesSkillAdvances, speciesTalentChoices: champsDeChoix.speciesTalentChoices,
+  randomSpecPicks: champsDeChoix.randomSpecPicks, talentRerolls: parAdresse(z.number().int().nonnegative()), talentsRolled: z.boolean().optional(), specChoices: champsDeChoix.specChoices,
+  careerTalent: champsDeChoix.careerTalent, divinite: z.string().optional(),
 });
 
-/** Le PNJ `x` d'un document de la version 3, les jets de ses Talents d'espèce à son brouillon ; tel quel s'il n'en a pas,
- *  ou si la conversion ne le lit pas : la lecture le juge ensuite (`lireUnPnj`). */
-export function auxJetsDesTalents(x: unknown): unknown {
-  const lu = pnjV3.safeParse(x);
-  if (!lu.success) return x;
-  const { entite, brouillon: { talentRerolls = {}, talentsRolled = true, ...brouillon } } = lu.data;
-  const cat = catalogue();
-  const neuf = withSpecies(newDraft(brouillon.seed, cat), entite.heros.species.id, cat);
-  const choisi = { ...neuf, speciesTalentChoices: (brouillon.speciesTalentChoices ?? {}) as CreatorDraft['speciesTalentChoices'] };
-  const jetsDesTalents = Object.fromEntries((talentsRolled ? tiragesDeTalentAFaire(choisi, cat) : []).map(({ adresse, table }) => [
+/** Les jets des Talents d'espèce que `d` tire (`tiragesDeTalentAFaire`), chacun recalculé de sa graine au flux de son
+ *  adresse et de son rang (`fluxDeCreation`), autant de fois que `relances` en compte et une de plus. */
+const jetsDesTalents = (d: CreatorDraft, relances: Readonly<Record<string, number>>): CreatorDraft['jetsDesTalents'] =>
+  Object.fromEntries(tiragesDeTalentAFaire(d, catalogue()).map(({ adresse, table }) => [
     adresse,
-    Array.from({ length: (talentRerolls[adresse] ?? 0) + 1 }, (_, rang) => rollDice(tableDeTalents(table, cat).die, fluxDeCreation(brouillon.seed, 'talents', adresse, rang))),
+    Array.from({ length: (relances[adresse] ?? 0) + 1 }, (_, rang) => rollDice(tableDeTalents(table, catalogue()).die, fluxDeCreation(d.seed, 'talents', adresse, rang))),
   ]));
-  return { ...lu.data, brouillon: { ...brouillon, jetsDesTalents } };
+
+/** Le brouillon suivi que rebâtissent les choix `c` de `ent`, créé façon PJ : celui de leur graine, d'un PNJ important, à
+ *  son espèce et à sa première carrière (`brouillonDuPJ`), sous ces choix, complété (`leve`), à leur divinité
+ *  (`suiviALaDivinite`) ; lève si ses choix le refusent. */
+function brouillonRepris({ species, carrieres }: NonNullable<SceneEntity['heros']>, c: z.output<typeof choixSchema>): BrouillonSuivi {
+  const d = brouillonDuPJ(species.id, Object.keys(carrieres)[0], c.seed, { important: true });
+  const choisi: CreatorDraft = {
+    ...d, careerTalent: c.careerTalent ?? d.careerTalent, speciesPlus5: c.speciesSkillAdvances?.plus5 ?? [], speciesPlus3: c.speciesSkillAdvances?.plus3 ?? [],
+    speciesTalentChoices: c.speciesTalentChoices ?? {}, randomSpecPicks: c.randomSpecPicks ?? {}, jetsDesTalents: {}, specChoices: c.specChoices ?? {},
+  };
+  return suiviALaDivinite(leve({ ...choisi, jetsDesTalents: c.talentsRolled === false ? {} : jetsDesTalents(choisi, c.talentRerolls ?? {}) }, 'presentation'), c.divinite);
 }
 
-/** Le document de la version 3 `brut` en version 4, chacun de ses PNJ converti (`auxJetsDesTalents`), à lire
- *  (`lireLeDocument`). */
-export const convertirLeDocumentV3 = (brut: unknown): unknown =>
-  estObjet(brut) ? { ...brut, version: 4, ...(Array.isArray(brut.pnj) && { pnj: brut.pnj.map(auxJetsDesTalents) }) } : brut;
+/** Le document de la version 3 `brut` en document brut de la version 4 : le brouillon de chaque PNJ rebâti de ses choix
+ *  (`brouillonRepris`) et écrit important, et ce que dit chaque brouillon perdu ; un PNJ que le noyau refuse passe tel quel, la lecture
+ *  l'écarte et le dit ; un document qui n'est pas de la version 3 est refusé entier. */
+export function convertirLeDocumentV3(brut: unknown): Conversion {
+  const doc = z.strictObject({ format: z.literal(FORMAT), version: z.literal(3), pnj: z.array(z.unknown()), rencontres: z.array(z.unknown()) }).safeParse(brut);
+  if (!doc.success) return { erreur: `Document de l’atelier illisible : ${doc.error.issues[0].message}` };
+  const refus: string[] = [];
+  const pnj = doc.data.pnj.map((x) => {
+    if (!estObjet(x)) return x;
+    const { brouillon: choix, ...reste } = x;
+    if (fautesDuPersonnage(reste.entite).length) return reste;
+    const lue = reste.entite as SceneEntity;
+    const ent: SceneEntity = lue.heros ? { ...lue, important: true } : lue;
+    const enveloppe = { ...reste, entite: ent };
+    if (choix === undefined) return enveloppe;
+    const perdu = (raison: string | null) => {
+      refus.push(brouillonPerdu(ent, raison));
+      return enveloppe;
+    };
+    if (!ent.heros) return perdu('ce PNJ n’est pas créé façon PJ');
+    const lu = parserSousCatalogue(choixSchema, choix, catalogue());
+    if (!lu.success) return perdu(null);
+    try {
+      const suivi = brouillonRepris(ent.heros, lu.data);
+      // La version 3 n'écrivait pas aux Initiales le bonus d'un Talent d'espèce choisi après coup : celles de sa graine nue valent aussi.
+      const { species, carrieres, initiales } = ent.heros;
+      const nu = brouillonDuPJ(species.id, suivi.brouillon.careerId, lu.data.seed, { important: true });
+      const deSaGraine = [suivi.brouillon, nu].some((d) => {
+        const tirees = ficheALaDivinite(d, carrieres, suivi.divinite).initiales;
+        return CHAR_KEYS.every((k) => tirees[k] === initiales[k]);
+      });
+      if (!deSaGraine) return perdu('il a été tiré à nouveau depuis');
+      return { ...enveloppe, ...suivi };
+    } catch {
+      return perdu(null);
+    }
+  });
+  return { document: { ...doc.data, version: 4, pnj }, refus };
+}

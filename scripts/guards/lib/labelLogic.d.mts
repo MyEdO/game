@@ -43,12 +43,6 @@ export const RATCHET_EXCEPTIONS: Record<string, string>;
 export function ratchetShortKey(site: { rel: string; declaration: string; rule: string }): string;
 export function isLabelLiteral(text: string): boolean;
 export function scanLabelLiteralCompare(relPath: string, contenu: string): LabelLiteralFinding[];
-export const DETTES_DE_LIBELLE: Readonly<Record<string, number>>;
-export function cleDeDette(site: { rel: string; rule: string }): string;
-export function fichierDeDette(cle: string): string;
-export const VOLETS_SANS_STOCK: ReadonlySet<string>;
-export function stockDe(cle: string): number;
-export function clesInterditesAuStock(stock?: Readonly<Record<string, number>>): string[];
 /** Finding « retour d'APPEL comparé à un littéral FR » (#1694 B3). */
 export interface LabelCallLiteralFinding {
   line: number;
@@ -56,7 +50,6 @@ export interface LabelCallLiteralFinding {
   rule: 'label-call-literal';
 }
 export function scanCallResultLiteralCompare(relPath: string, contenu: string): LabelCallLiteralFinding[];
-export function ecartsAuxDettesDeLibelle(measured: Map<string, number> | Record<string, number>): string[];
 
 /** Finding d'index CONSTRUIT sur un champ d'affichage (#909). */
 export interface LabelKeyedIndexFinding {
@@ -98,7 +91,7 @@ export interface GardeContexte {
   resolveurs: Set<string>;
 }
 export function contexteDeLaGarde(fichiers: readonly Pick<CorpusFile, 'rel' | 'text'>[]): GardeContexte;
-/** Un site de la garde, tous volets : `couture` (RATCHET_EXCEPTIONS), `dette` (clé `fichier#règle` au stock), `nu`. */
+/** Un site de la garde, tous volets : `couture` (RATCHET_EXCEPTIONS) ou `nu`. */
 export interface SiteDeLaGarde {
   rel: string;
   line: number;
@@ -107,8 +100,7 @@ export interface SiteDeLaGarde {
   face?: string;
   fn?: string;
   declaration: string;
-  statut: 'couture' | 'dette' | 'nu';
+  statut: 'couture' | 'nu';
 }
 export function scanLabelLogicFichier(rel: string, text: string, ctx: GardeContexte): SiteDeLaGarde[];
 export function scanLabelLogicCorpus(fichiers: readonly Pick<CorpusFile, 'rel' | 'text'>[]): { fichiers: string[]; sites: SiteDeLaGarde[] };
-export function dettesParVolet(balayage: { fichiers: readonly string[]; sites: readonly { rel: string; rule: string; statut: string }[] }): Map<string, number>;

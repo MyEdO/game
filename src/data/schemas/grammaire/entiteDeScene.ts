@@ -1,10 +1,12 @@
 /**
  * La PLACE d'une entité de scène et la POSE d'un décor (#6523) : les champs que composent l'entité de scène
- * (`defs-scenes/scene.ts › entities`) et le décor à bord d'un navire (`grammaire/amenagementDesPonts.ts`).
+ * (`defs-scenes/scene.ts › entities`), le décor à bord d'un navire (`grammaire/amenagementDesPonts.ts`) et le décor
+ * d'une ville (`grammaire/ville.ts`).
  */
 import { z } from 'zod';
 import { estIdDEtiquetteDObjet } from '../../../lib/entityId';
-import type { MetaDesChamps } from './meta';
+import { listeCle } from './collection-cle';
+import { nommerChamps, type MetaDesChamps } from './meta';
 import { ref } from './ref';
 import { cell2Schema, dir8Schema, enumNomme, pointDuPlanSchema } from './valeurs';
 
@@ -40,3 +42,8 @@ export const POSE_DU_DECOR = {
 export const META_DE_POSE = {
   decor: { label: 'décor', texte: { regime: 'technique' } }, calage: { label: 'calage dans la case' }, sur: { label: 'posé sur', texte: { regime: 'technique' } },
 } satisfies MetaDesChamps<typeof POSE_DU_DECOR>;
+
+/** Des décors posés hors d'une scène, sous leur id ; `sur` nomme un décor de la même liste. Un décor y porte sa PLACE et sa
+ *  POSE, sans ce qu'une entité de scène tient de la scène qui la porte (inventaire, rôle au combat…). */
+export const decorsPosesSchema = listeCle(nommerChamps(z.strictObject({ ...PLACE_D_ENTITE, kind: kindDEntite('prop'), ...POSE_DU_DECOR }),
+  { ...META_DE_PLACE, kind: { label: 'type' }, ...META_DE_POSE }), 'id');

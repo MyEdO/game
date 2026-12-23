@@ -7,12 +7,17 @@
 // projet. #5582, MyEdO/game#5742
 // `construireLePaquetDuKit` construit le paquet du kit d'une page chargée par `<script>` hors module (`file://`), qui
 // publie les exports de son entrée sous `globalThis.Kit`. #5236
+// `deposerLesEpingles` dépose à côté d'une page des fichiers d'un dossier épinglé du projet Godot ; `deposerLesTextures`,
+// les textures et leur `provenance.json`.
 import { build } from 'vite';
-import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs';
 import { proseSource } from '../source/prose-source-plugin.mjs';
+import { assetsDuListage, chargerAssets } from '../../hotes/godot/asset/charger.mjs';
+import { DOSSIER_DES_MODELES, LISTAGE, listage } from '../../hotes/godot/listage.mjs';
+import { DOSSIER_DES_TEXTURES as dossier } from '../../hotes/godot/asset/dossierDeProduction.ts';
 
 /** Le kit commun que toute page de projet lit à côté d'elle. */
 const KIT = join(dirname(fileURLToPath(import.meta.url)), '../../hotes/kit');
@@ -25,14 +30,15 @@ const page = 'page.css';
 const pions = '../pions/pions.css';
 const cadres = [page, 'ecran.css', pions, 'tour.css'];
 const edition = ['barreDEdition.css', 'voletsDEdition.css', 'inspecteurDEdition.css', '../pions/sceneDEdition.css', '../pions/carteDEdition.css'];
-const atelier = [...cadres, ...edition, '../pions/plateaux/plateaux.css', 'themes/atelier.css', 'themes/atelier/encadre.css', 'themes/atelier/impression.css'];
-const gestion = [...cadres, 'lieu.css', 'nuit.css', 'paysage.css', 'route.css', 'arrivee.css', 'lieuOuvert.css', 'bord.css', 'dossier.css', 'carnet.css', 'sauvegardes.css', 'salon.css', 'seance.css', 'chapitre.css', 'ouverture.css', 'options.css', 'heros.css', 'parcours.css', 'compendium.css', 'commerce.css', 'port.css', 'cote.css', 'colonie.css', 'themes/gestion.css'];
+const atelier = [...cadres, 'heros.css', 'parcours.css', ...edition, '../pions/plateaux/plateaux.css', 'themes/atelier.css', 'themes/atelier/encadre.css', 'themes/atelier/impression.css'];
+const gestion = [...cadres, 'lieu.css', 'scene.css', 'exploration.css', 'nuit.css', 'paysage.css', 'route.css', 'arrivee.css', 'lieuOuvert.css', 'bord.css', 'dossier.css', 'carnet.css', 'sauvegardes.css', 'salon.css', 'seance.css', 'chapitre.css', 'ouverture.css', 'options.css', 'heros.css', 'parcours.css', 'compendium.css', 'commerce.css', 'port.css', 'cote.css', 'colonie.css', 'themes/gestion.css'];
 const THEMES = {
   edition: [...cadres, ...edition],
-  campagne: [...gestion, '../pions/pageDeCampagne.css'],
+  campagne: [...gestion, '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'],
   gestion,
   atelier,
   'atelier-classique': [...atelier, 'themes/atelier/classique.css'],
+  'atelier-de-ville': [page, '../pions/immersion/immersion.css', '../pions/immersion/atelierEmprises.css'],
   aventure: [page, pions, 'tour.css', 'themes/aventure/base.css', 'ecran.css', 'ouverture.css', 'options.css', 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
     'fiche.css', 'themes/aventure/fiche.css', 'themes/aventure/services.css', 'themes/aventure/lieux.css'],
 };
@@ -83,6 +89,200 @@ export function construireUnePlanche({ racine, sortie, entree, feuilles }) {
   return construire({ racine, sortie, entree }, readFileSync(join(racine, 'index.html'), 'utf8'), 'jeu.css', feuilles.map((f) => join(racine, f)));
 }
 
+/**
+ * Dépose sous `sortie` les `fichiers` du dossier épinglé `dossier` du projet Godot (`hotes/godot/asset/epingles.ts`),
+ * où `recupererEpingles` les dépose, tirés du cache ou de la Release des modèles et vérifiés par leur SHA-256.
+ * @param {{ dossier: string, fichiers: Iterable<string>, sortie: string, recupererEpingles: (o: { dossiers: string[] }) => Promise<void> }} depot
+ */
+export async function deposerLesEpingles({ dossier, fichiers, sortie, recupererEpingles }) {
+  await recupererEpingles({ dossiers: [dossier] });
+  mkdirSync(sortie, { recursive: true });
+  for (const fichier of fichiers) copyFileSync(join(dossier, fichier), join(sortie, fichier));
+}
+
+/**
+ * Dépose sous `sortie` chaque texture épinglée du projet Godot et sa `provenance.json`, dont les clés disent à la page
+ * quelles textures existent (`deposerLesEpingles`).
+ * @param {string} sortie
+ */
+export async function deposerLesTextures(sortie) {
+  const { recupererEpingles, fichiersEpingles } = await chargerAssets([
+    "export { recupererEpingles, fichiersEpingles } from '/hotes/godot/asset/epingles.ts';",
+  ]);
+  const fichiers = ['provenance.json', ...fichiersEpingles(dossier).map((e) => e.fichier)];
+  await deposerLesEpingles({ dossier, fichiers, sortie, recupererEpingles });
+}
+
+export function villesDImmersion(projet) {
+  const projets = join(KIT, '../../projets'), documents = join(KIT, '../../src/scenes/villes');
+  const declaration = 'arrivees-quartiers.json';
+  const sources = projet ? [projet] : readdirSync(projets, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(join(projets, d.name, declaration)))
+    .map((d) => join(projets, d.name)).sort();
+  const scenarios = new Set(), bases = new Set(), declares = new Set();
+  const identifiant = (id) => typeof id === 'string' && /^[a-zA-Z0-9_-]+$/.test(id);
+  function lire(document, base, source, attendu) {
+    const fichier = source ? join(source, declaration) : document + '.json';
+    if (!identifiant(document) || (source && !identifiant(attendu)))
+      throw new Error(`Identifiant de scénario ou de document invalide dans ${fichier}`);
+    if (typeof base !== 'string' || !base.split('/').every(identifiant))
+      throw new Error(`Chemin relatif de ville invalide dans ${fichier}`);
+    const geometrie = join(documents, document + '.json');
+    const ville = JSON.parse(readFileSync(geometrie, 'utf8'));
+    const scenario = ville.scene?.id;
+    if (ville.id !== document || !identifiant(scenario) || (source && scenario !== attendu) || typeof ville.label !== 'string' || !ville.label.trim())
+      throw new Error(`Identité du document ${geometrie} incompatible avec ${fichier}.`);
+    if (scenarios.has(scenario) || (!source && existsSync(join(KIT, '../pions/immersion/vues', scenario + '.json'))))
+      throw new Error(`Scénario d’immersion déjà déclaré : ${scenario}`);
+    if ([...bases].some((b) => b === base || base.startsWith(b + '/') || b.startsWith(base + '/')))
+      throw new Error(`Destination partagée par plusieurs villes : ${base}`);
+    scenarios.add(scenario);
+    bases.add(base);
+    declares.add(document);
+    return { scenario, document, source, base, geometrie, label: ville.label };
+  }
+  const villes = sources.map((source) => {
+    const { scenario, ville, document } = JSON.parse(readFileSync(join(source, declaration), 'utf8'));
+    return lire(document, ville, source, scenario);
+  });
+  if (!projet) {
+    const fichiers = readdirSync(documents, { withFileTypes: true })
+      .filter((d) => d.isFile() && d.name.endsWith('.json')).map((d) => d.name).sort();
+    for (const fichier of fichiers) {
+      const document = basename(fichier, '.json');
+      if (!declares.has(document)) villes.push(lire(document, 'villes/' + document));
+    }
+  }
+  return villes;
+}
+
+export function deposerLesVillesDImmersion(sortie, villes = villesDImmersion()) {
+  const chemins = Object.create(null);
+  for (const { scenario, document, source, base, geometrie, label } of villes) {
+    const destination = join(sortie, base);
+    mkdirSync(destination, { recursive: true });
+    copyFileSync(geometrie, join(destination, 'ville.json'));
+    chemins[scenario] = { base, label, releve: !!source, document };
+  }
+  mkdirSync(join(sortie, 'vues'), { recursive: true });
+  writeFileSync(join(sortie, 'vues/villes.json'), JSON.stringify(chemins));
+}
+
+async function preparerLesHabitants(source, cible) {
+  const dossier = join(cible, 'habitants');
+  const existant = lstatSync(dossier, { throwIfNoEntry: false });
+  const fiches = source && join(source, 'releve/habitants.json');
+  const texte = fiches && existsSync(fiches) ? readFileSync(fiches, 'utf8') : '[]\n';
+  const population = JSON.parse(texte);
+  if (!Array.isArray(population)) throw new Error(`Population invalide : ${fiches}`);
+  const demandes = new Set(population.map((fiche) => fiche.modele));
+  const fichiers = new Set();
+  let index;
+  if (demandes.size) {
+    const origine = join(source, 'releve/habitants');
+    const catalogue = JSON.parse(readFileSync(join(origine, 'index.json'), 'utf8'));
+    const modeles = catalogue.modeles.filter(({ id }) => demandes.has(id));
+    for (const { id, fichier, redistribution } of modeles) {
+      if (typeof id !== 'string' || !id || !demandes.delete(id)) throw new Error(`Modèle d’habitant invalide ou dupliqué : ${id}`);
+      if (redistribution !== true) throw new Error(`Modèle d’habitant sans droit de redistribution : ${id}`);
+      if (typeof fichier !== 'string' || !/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*\.glb$/.test(fichier)) {
+        throw new Error(`Fichier de modèle d’habitant invalide : ${fichier}`);
+      }
+      fichiers.add(fichier);
+    }
+    if (demandes.size) throw new Error(`Modèles d’habitants absents du catalogue de ${source} : ${[...demandes].join(', ')}`);
+    const { recupererEpingles } = await chargerAssets(["export { recupererEpingles } from '/hotes/godot/asset/epingles.ts';"]);
+    await recupererEpingles({ dossiers: [origine] });
+    index = { ...catalogue, modeles };
+  }
+  if (existant) {
+    if (!existant.isDirectory()) throw new Error(`Destination des habitants invalide : ${dossier}`);
+    const orphelins = readdirSync(dossier, { withFileTypes: true })
+      .filter((f) => !f.isFile() || !(fichiers.has(f.name) || (index && f.name === 'index.json')));
+    if (orphelins.length) throw new Error(`Fichiers d’habitants orphelins dans ${dossier} : ${orphelins.map((f) => f.name).join(', ')}`);
+  }
+  return () => {
+    writeFileSync(join(cible, 'habitants.json'), texte);
+    if (!index) return;
+    mkdirSync(dossier, { recursive: true });
+    for (const fichier of fichiers) copyFileSync(join(source, 'releve/habitants', fichier), join(dossier, fichier));
+    writeFileSync(join(dossier, 'index.json'), JSON.stringify(index, null, 2) + '\n');
+  };
+}
+
+/** Les textures, les vues et les modèles pour une visite sur serveur statique. Le plan du relevé (`atelier.json › url`)
+ *  n'est déposé qu'avec un plan local (`planLocal`) : sans lui, le relevé déposé ne nomme aucun plan, et la sortie
+ *  n'en porte aucun. */
+export async function deposerLesRessourcesDImmersion(sortie, villes = [], planLocal) {
+  const habitants = new Map();
+  for (const { source, base } of villes) habitants.set(base, await preparerLesHabitants(source, join(sortie, base, 'releve')));
+  await deposerLesTextures(join(sortie, 'textures'));
+  const vues = join(KIT, '../pions/immersion/vues');
+  cpSync(vues, join(sortie, 'vues'), { recursive: true, filter: (source) => source === vues || source.endsWith('.json') });
+  deposerLesVillesDImmersion(sortie, villes);
+  const vehicules = new Set();
+  for (const { source, base } of villes) {
+    if (!source) continue;
+    const destination = join(sortie, base);
+    const releve = resolve(source, 'releve');
+    const cible = join(destination, 'releve');
+    for (const fichier of ['adresses.json', 'panoramas.json']) copyFileSync(join(source, fichier), join(destination, fichier));
+    rmSync(cible, { recursive: true, force: true });
+    cpSync(releve, cible, {
+      recursive: true,
+      filter: (chemin) => chemin !== join(releve, 'habitants') && chemin !== join(releve, 'habitants.json'),
+    });
+    habitants.get(base)();
+    const atelier = join(cible, 'atelier.json');
+    if (!planLocal) {
+      rmSync(join(destination, 'plan-local.png'), { force: true });
+      if (existsSync(atelier)) {
+        const releveSansPlan = JSON.parse(readFileSync(atelier, 'utf8'));
+        delete releveSansPlan.url;
+        writeFileSync(atelier, JSON.stringify(releveSansPlan));
+      }
+    }
+    const flotte = join(releve, 'vehicules.json');
+    if (existsSync(flotte)) for (const { definition } of JSON.parse(readFileSync(flotte, 'utf8'))) vehicules.add(definition);
+  }
+  if (planLocal) {
+    const cibles = villes.filter(({ source, base }) => {
+      if (!source) return false;
+      const atelier = join(source, 'releve/atelier.json');
+      if (!existsSync(atelier)) return false;
+      const { url } = JSON.parse(readFileSync(atelier, 'utf8'));
+      return url === `./${base}/plan-local.png` || url === `${base}/plan-local.png`;
+    });
+    if (cibles.length !== 1) throw new Error(`Le plan local doit correspondre à un seul atelier de ville, trouvé : ${cibles.length}.`);
+    copyFileSync(planLocal, join(sortie, cibles[0].base, 'plan-local.png'));
+  }
+  await deposerLesModelesDImmersion(sortie, vehicules);
+}
+
+/** Les kits d’arête et les décors rigides, tirés du cache ou de la Release des modèles, avec le listage de leurs GLB. */
+export async function deposerLesModelesDImmersion(sortie, vehicules = new Set()) {
+  const { recupererModeles } = await chargerAssets([]);
+  await recupererModeles({ dossier: DOSSIER_DES_MODELES });
+  const { fichiersDuModele } = await assetsDuListage();
+  const servi = await listage(DOSSIER_DES_MODELES);
+  const modeles = Object.entries(servi.manifestes).filter(([, m]) => (m.categorie === 'arete' && m.cle.kit)
+    || (m.categorie === 'decor' && m.cle.prop && m.liaison?.mode === 'rigide')
+    || (m.categorie === 'vehicule' && vehicules.has(m.cle.definition) && m.liaison?.mode === 'rigide'));
+  for (const definition of vehicules) {
+    if (!modeles.some(([, m]) => m.categorie === 'vehicule' && m.cle.definition === definition)) throw new Error(`Véhicule indisponible : ${definition}`);
+  }
+  const erreurs = servi.erreurs.filter((e) => e.startsWith('arete--') || e.startsWith(DOSSIER_DES_MODELES));
+  if (!modeles.some(([, m]) => m.categorie === 'arete') || erreurs.length) throw new Error(`Kits d’arête indisponibles : ${erreurs.join('\n')}`);
+  const cible = join(sortie, 'modeles');
+  mkdirSync(cible, { recursive: true });
+  for (const [id] of modeles) {
+    const { glb } = fichiersDuModele(id);
+    copyFileSync(join(DOSSIER_DES_MODELES, glb), join(cible, glb));
+  }
+  const osDesRigides = Object.fromEntries(modeles.map(([id]) => [id, servi.osDesRigides[id]]));
+  writeFileSync(join(cible, LISTAGE), JSON.stringify({ manifestes: Object.fromEntries(modeles), osDesRigides, erreurs, forme: servi.forme }));
+}
+
 /** Le projet ne peut pas réintroduire sa feuille ou sa page par un import Vite, y compris via un module
  * intermédiaire ou une requête `?raw`. Les planches restent indépendantes. @type {import('vite').Plugin} */
 const habillageDuKit = {
@@ -100,7 +300,10 @@ async function construire({ racine, sortie, facade, entree }, html, feuilleDePag
   // Un seul paquet aux deux entrées, dont la façade exporte de plus ce que la page tire du dépôt avec elle. #5547
   await build({
     ...optionsDeVite(racine),
+    base: './',
     plugins: [proseSource(), pointDEntree(resolve(racine, entree)), ...greffons],
+    // Un fil de fond ne garde du dépôt que ce que son module emploie. #7374
+    worker: { format: 'es', plugins: () => [proseSource()], rolldownOptions: { treeshake: { moduleSideEffects: false } } },
     build: {
       lib: { entry: { ...(facade && { noyau: join(racine, facade) }), jeu: join(racine, entree) }, formats: ['es'], fileName: (_format, nom) => `${nom}.js` },
       rolldownOptions: { preserveEntrySignatures: 'allow-extension' },

@@ -48,6 +48,11 @@ export function valeurDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   return px + (profil?.ajustement ?? 0);
 }
 
+/** La valeur en PX de la bande `membres` : la somme de `valeurDuCombattant` de ses vivants, ceux sans valeur à 0.
+ *  MyEdO/game#7430 */
+export const valeurDeLaBande = (membres: readonly Combatant[], cat: Catalogue): number =>
+  membres.reduce((px, c) => (c.dead ? px : px + (valeurDuCombattant(c, cat) ?? 0)), 0);
+
 /** Les Caractéristiques du profil standard de `ESPECE_DE_REFERENCE`. */
 function profilDeReference(cat: Catalogue) {
   const espece = garanti(entreeDe('species', ESPECE_DE_REFERENCE, cat), ESPECE_DE_REFERENCE, 'espèce de référence');

@@ -13,13 +13,12 @@ import {
 } from './drunkenness';
 import { effectiveChar } from './characteristics';
 import { echoirLesEffets, echuAHorloge, stacks } from './conditions';
-import { applyOps, messagePorteSansDuree, type GameOp, type OpsCtx } from './ops';
+import { applyOps, type GameOp, type OpsCtx } from './ops';
 import { cleDeDe, demandesDeDes, desDeclaresDe } from './faitsDOp';
 import { deFixe } from './dice.testkit';
 import { ciblePsy } from './psych/ciblage';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
-import { ligneDeTexte } from './journal';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-de-base' };
@@ -146,10 +145,9 @@ describe('Ivre d’emblée, à durée (CRB 031 l.89, l.98)', () => {
     expect([isDrunk(c), c.activeEffects]).toEqual([false, []]);
   });
 
-  it('sans durée, ni de l’op ni de son contexte : refusé au journal, rien posé', () => {
+  it('sans durée, ni de l’op ni de son contexte : erreur nommée, rien posé (#6723)', () => {
     const c = hero();
-    const a = applyOps(c, [{ op: 'intoxicate', ivre: true }], ctxDe(CAT_4E, deFixe(5)));
-    expect(a).toEqual([ligneDeTexte(messagePorteSansDuree('intoxicate', EFFET_D_IVRESSE))]);
+    expect(() => applyOps(c, [{ op: 'intoxicate', ivre: true }], ctxDe(CAT_4E, deFixe(5)))).toThrow(/durée de l’op.*intoxicate/);
     expect(c.activeEffects).toEqual([]);
   });
 

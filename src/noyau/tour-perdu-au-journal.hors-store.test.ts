@@ -88,9 +88,9 @@ describe('la pose d’un tour perdu parle', () => {
   for (const [jet, what] of [[65, 'movement'], [75, 'action']] as const) {
     it(`Oups ! ${jet} : la rangée, puis exactement le tour perdu qu’elle pose`, () => {
       const { h } = arene(0);
-      applyOups(banc.getState, banc.setState, h, h.weapons[0], { roll: jet, kind: what === 'movement' ? 'loseMovement' : 'loseAction', label: 'Oups' });
+      applyOups(banc.getState, banc.setState, h, h.weapons[0], { id: 'rangee', roll: jet, kind: what === 'movement' ? 'loseMovement' : 'loseAction', label: 'Oups' });
       const [rangee, ...suite] = deLActeur(g().battle!.log, 'h');
-      expect(rangee.entree.sorte, 'la rangée du Tableau des Oups !').toBe('ligne');
+      expect(rangee.entree.sorte, 'la rangée du Tableau des Oups !').toBe('donnee');
       expect(suite).toEqual([{
         kind: 'information', actorId: 'h',
         entree: { sorte: 'fait', nom: nomDe(h), source: { entite: { kind: 'regle', id: 'maladresse-tableau-des-oups' } }, fait: { genre: 'effet', cible: 'h', camp: campOf(h), op: { op: 'loseTurn', what }, valeur: 1 } },

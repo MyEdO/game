@@ -62,6 +62,8 @@ export type Possession = PossessionCommon &
         sansCavalier?: true; // LDB 85 l.112, #4804
         learnedTraits?: string[]; // dresse-* appris (LDB 23 → LDB 85)
         valeursDesTraitsAppris?: Record<string, number>; // LDB 85 l.106 ; CRB 115 l.338
+        jeune?: true; // ADE3 69 l.5-13
+        harmonie?: { avec: string; jours: number }; // jours négatifs : ce qui reste de la semaine du dressage. ADE3 70 l.7
       }
     | {
         // T3 (LDB 75 + AA 09, #453 prérequis)
@@ -149,7 +151,7 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
  *  LDB 16 ; LDB 18 l.25, l.34, l.338 ; LDB 20 l.127-129 ; LDB 46 l.93 ; LDB 09 l.527 ; AA 09 l.13 ; CRB 070 l.27 ;
  *  CRB 038 l.31+92 ; CRB 039 l.175 ; CRB 042 l.55 ; #6143 ; #6145 ; #6146 ; #6159 ; #6306 */
 const CHAMPS_DU_CORPS_DE_LA_BETE = ['conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'traumas', 'handGates', 'diseases', 'maladiesSurvecues', 'protectionsDeMaladie', 'finsDeSymptome', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise',
-  'plaieOuverte', 'infectionsDePlaie', 'recuperationsEnAttente', 'roundsAvantMortParCritiques', 'hemorragieFatale'] as const satisfies readonly (keyof Combatant)[];
+  'plaieOuverte', 'infectionsDePlaie', 'recuperationsEnAttente', 'blessuresDExposition', 'roundsAvantMortParCritiques', 'hemorragieFatale'] as const satisfies readonly (keyof Combatant)[];
 type CorpsDeLaBete = Partial<Pick<Combatant, (typeof CHAMPS_DU_CORPS_DE_LA_BETE)[number]>>;
 
 const porteUneValeur = (v: unknown): boolean => v !== undefined && v !== 0 && v !== false && !(Array.isArray(v) && v.length === 0);

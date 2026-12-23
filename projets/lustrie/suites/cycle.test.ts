@@ -96,7 +96,7 @@ it('garde le choix de Déforestation au premier plan tant que le double quart re
 }, 60_000);
 
 it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se réveille', () => {
-  const o = ouvrir(25);
+  const o = ouvrir(423);
   const { passer, choisir } = pilote(o);
   try {
     choisir('terres-des-cendres');
@@ -118,7 +118,7 @@ it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se 
 }, 60_000);
 
 it('après l’épuisement du dernier marcheur sur la route, rapatrie la compagnie sans la recréer', () => {
-  const o = ouvrir(25);
+  const o = ouvrir(4);
   const { passer, choisir } = pilote(o);
   try {
     const ids = o.partie.etat().party.map((h) => h.id);
@@ -263,9 +263,9 @@ it('établit la colonie quand les constructions franchissent les deux paliers', 
 
 it.each([
   ['terres-des-cendres', 'victoire'],
-  ['bassins-de-jade', 'defaite'],
+  ['bassins-de-jade', 'fuite'],
 ])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue) => {
-  const o = ouvrir(2);
+  const o = ouvrir(1);
   const etat = o.partie.etat;
   const cadence = preferenceDef('combat-cadence')!;
   const avant = cadence.get();

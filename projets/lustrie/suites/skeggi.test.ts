@@ -73,7 +73,9 @@ describe('la partie de Skeggi et Pahuax sur sa carte', () => {
       const echues = Math.floor(s.gameTime / periode) - Math.floor(avant.gameTime / periode);
       const siennes = (etat: typeof s) => etat.compagnies.filter((c) => c.faction === faction).length;
       const leveesSiennes = levees.filter((l) => l.faction === faction);
-      expect(leveesSiennes.length, `levées de ${faction}`).toBe(Math.min(echues, levee!.plafond - siennes(avant)));
+      // La levée tombe à la clôture du tour : une compagnie perdue dans la semaine a libéré sa place.
+      const survivantes = siennes(s) - leveesSiennes.length;
+      expect(leveesSiennes.length, `levées de ${faction}`).toBe(Math.min(echues, levee!.plafond - survivantes));
       expect(siennes(s), `compagnies de ${faction}`).toBeLessThanOrEqual(levee!.plafond);
       for (const { lieu } of leveesSiennes) {
         const p = s.worldMap!.places.find((x) => x.id === lieu)!;

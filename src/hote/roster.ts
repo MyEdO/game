@@ -11,13 +11,15 @@ import {
   humanizeRefus,
   cumulerLesRetraits, ecrireLeRoster, engagement, lireLesRetraits, lireLeRoster,
   nommerLesRetraits, refusDEngagement, rosterAvecLeHeros, rosterExport, rosterImport, type Combatant, type CreatorDraft,
-  type EntreeDeLEngagement, type FabriqueDuRoster, type RetraitsDElagage, type RosterEntry,
+  FORMAT_EXPORT_HEROS, type EntreeDeLEngagement, type FabriqueDuRoster, type RetraitsDElagage, type RosterEntry,
 } from '../noyau/index';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { fileSlug } from '../lib/normalize';
 import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
+import { estObjet } from '../lib/objet.mjs';
 import { lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
+import { brouillonALaForme } from './brouillonEcrit';
 import { prendreLeTemoin, temoigner, type FormeDeTemoin } from './temoin';
 import type { JeuQuiSauvegarde } from './sauvegardes';
 
@@ -112,7 +114,7 @@ export function engagerLeHeros(
   idDuRoster: FabriqueDuRoster,
   idDeLEntree: IdDeHerosDuRoster,
   heroId?: string,
-): { refus: string } | { entree: EntreeDeLEngagement } {
+): { refus: string } | { entree: Extract<EntreeDeLEngagement, { idDeLEntree: unknown }> } {
   const refus = refusDEngagement(etat, d, { heroId });
   if (refus) return { refus: humanizeRefus(refus, etat.catalogue) };
   const entree = engagement(d, idDuRoster, idDeLEntree, etat.catalogue);
@@ -138,10 +140,21 @@ export function fichierDuHeros(r: RosterDuJeu | null, cat: Catalogue, heroId: st
   return entree ? { nom: `wfrp4-perso-${fileSlug(entree.hero.label)}.json`, texte: rosterExport(entree) } : null;
 }
 
-/** Importe au roster `r` le héros du fichier d'export `texte`, jugé sous le catalogue `cat` de son jeu
+/** Importe au roster `r` le héros du fichier d'export `texte`, jugé sous le catalogue `cat` de son jeu : le brouillon
+ *  d'un fichier au format du jour (`FORMAT_EXPORT_HEROS`) passe sa porte (`brouillonALaForme`), qui refuse par sa phrase de jeu, à défaut comme un fichier invalide, puis le fichier
  *  (`rosterImport`), en remplaçant l'entrée du même héros : `{ refus }`, l'erreur d'un fichier refusé, rien n'étant
  *  écrit ; sinon `{ avis }`, ce que l'élagage a retiré du héros importé, `null` s'il entre entier. */
 export function importerAuRoster(r: RosterDuJeu | null, cat: Catalogue, texte: string): { refus: string } | { avis: string | null } {
+  let doc: unknown = null;
+  try {
+    doc = JSON.parse(texte);
+  } catch {
+    // illisible : `rosterImport` le refuse de sa raison
+  }
+  if (estObjet(doc) && doc.version === FORMAT_EXPORT_HEROS && doc.draft) {
+    const porte = brouillonALaForme(doc.draft, cat);
+    if ('ecart' in porte) return { refus: porte.refus ?? humanizeRefus({ motif: 'personnageIllisible' }, cat) };
+  }
   const lu = rosterImport(texte, cat);
   if (!lu.entry) return { refus: humanizeRefus(lu.error, cat) };
   ajouterAuRoster(r, cat, lu.entry);

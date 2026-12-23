@@ -40,7 +40,6 @@ import {
   traitsDuPhysique,
   rangeeDuSigneAuJet,
   signeAuJet,
-  XP_STAR_ROLLED,
   pettySpellQuotaFor,
   applyStarOps,
 } from '../../engine/creation';
@@ -148,6 +147,8 @@ export interface CreatorDraft
   /** Clé de la procédure de création (`procedureDe`), posée à l'ouverture : celle de la règle `creation-5e` active,
    *  sinon celle du cœur de la partie (`coeurDeLaPartie`). */
   procedure: CleDeProgression;
+  /** Le brouillon crée un PNJ, important ou non (`Combatant.important`) ; absent, un Personnage Joueur. LDB 17 l.9 */
+  pnj?: { important?: true };
   // 1) Espèce
   /** `id` STABLE de l'espèce (`SpeciesData.id`) — ≠ libellé. */
   speciesId: string;
@@ -324,20 +325,23 @@ export function languesDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProc
   }
 }
 /** Les réserves de départ du brouillon : celles de l'espèce (Destin, Résilience et leurs points supplémentaires ; ou
- *  Destin et Fortune du CRB), plus la Fortune d'une espèce tirée gardée et le Destin d'Oh Fickle Fate. LDB 05 l.426 ;
- *  CRB 006 l.7, l.27 ; CRB 016 l.69 */
+ *  Destin et Fortune du CRB), vides quand la procédure ne les donne pas (`reservesDeLEspece`), plus la Fortune d'une
+ *  espèce tirée gardée et le Destin d'Oh Fickle Fate. LDB 05 l.426 ; LDB 17 l.9 ; CRB 006 l.7, l.27 ; CRB 016 l.69 */
 export function reservesDeDepart(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): ReservesDeDepart {
-  const sp = draftSpecies(d, cat);
+  const { progression, reservesDeLEspece } = procedureDe(d);
   const base: ReservesDeDepart = (() => {
     switch (MODELES_DE_PROGRESSION[d.procedure].especes.type) {
-      case 'ldb': return { fate: (sp?.fate.fate ?? 0) + d.fateSplit.fate, resilience: (sp?.fate.resilience ?? 0) + d.fateSplit.resilience };
+      case 'ldb': {
+        const e = reservesDeLEspece ? draftSpecies(d, cat)?.fate : undefined;
+        return { fate: (e?.fate ?? 0) + d.fateSplit.fate, resilience: (e?.resilience ?? 0) + d.fateSplit.resilience };
+      }
       case 'crb': {
-        const e = entreeDe('especesCrb', d.speciesId, cat);
+        const e = reservesDeLEspece ? entreeDe('especesCrb', d.speciesId, cat) : undefined;
         return { fate: e?.fate ?? 0, fortuneDeBase: e?.fortune ?? 0 };
       }
     }
   })();
-  const champ = modeleDe({ progression: procedureDe(d).progression }).reserves.baseDeLaFortune;
+  const champ = modeleDe({ progression }).reserves.baseDeLaFortune;
   const reserves: ReservesDeDepart = { ...base, fate: base.fate + ohFickleFate(d, cat) };
   reserves[champ] = (reserves[champ] ?? 0) + (gainDEspece(d).fortune ?? 0);
   return reserves;
@@ -673,6 +677,12 @@ export function ohFickleFate(d: CreatorDraft, cat: Catalogue = catalogueDuProces
 }
 /** Relance les dix 2d10 : leurs faces s'effacent, que la porte fait retomber. LDB 05 l.341 */
 export const caracteristiquesARelancer = (d: CreatorDraft): CreatorDraft => ({ ...d, charRerolls: d.charRerolls + 1, charFaces: [] });
+/** Le brouillon d'un PNJ `d`, important ou non ; sans importance, ses points de Destin et de Résilience répartis se
+ *  retirent. LDB 17 l.9 */
+export function withImportance(d: CreatorDraft, important: boolean): CreatorDraft {
+  if (important === !!d.pnj?.important) return d;
+  return important ? { ...d, pnj: { important } } : { ...d, pnj: {}, fateSplit: { fate: 0, resilience: 0 } };
+}
 /** Méthode des Caractéristiques (LDB 05 l.337-341). */
 export function withCharMode(d: CreatorDraft, charMode: CharMode): CreatorDraft {
   return charMode === d.charMode ? d : { ...d, charMode };
@@ -685,8 +695,8 @@ export function withAssignment(d: CreatorDraft, k: CharKey, idx: number): Creato
   return { ...d, assignment: { ...d.assignment, [k]: idx, [holder]: d.assignment[k] } };
 }
 
-/** PX du signe astral. ADE II 03 l.36 */
-export const starXp = (d: CreatorDraft): number => (d.starRoll && d.star === d.starRoll ? XP_STAR_ROLLED : 0);
+/** PX du signe astral tiré et gardé. ADE II 03 l.36 */
+export const starXp = (d: CreatorDraft): number => (d.starRoll && d.star === d.starRoll ? procedureDe(d).signeAstral?.px ?? 0 : 0);
 
 export const xpTotal = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number => speciesXp(d) + careerXp(d, cat) + charsXp(d, cat) + starXp(d);
 
@@ -1422,7 +1432,7 @@ export function repartition(d: CreatorDraft, r: Repartition, cat: Catalogue = ca
       return { total: Object.values(d.charAdvancesAlloc).reduce((a, b) => a + (b ?? 0), 0), quota: careerCharKeys(d, cat).length ? quota : 0 };
     }
     case 'destin':
-      return { total: d.fateSplit.fate + d.fateSplit.resilience, quota: draftSpecies(d, cat)?.fate.extra ?? 0 };
+      return { total: d.fateSplit.fate + d.fateSplit.resilience, quota: procedureDe(d).reservesDeLEspece ? draftSpecies(d, cat)?.fate.extra ?? 0 : 0 };
     case 'competence':
       return { total: careerAdvTotal(d, cat), quota: procedureDe(d).competencesDeCarriere.quota };
   }

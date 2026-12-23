@@ -26,6 +26,7 @@ import { statutTenu } from '../engine/social';
 import { enPieces, gainDeStatut, toBrass } from '../engine/money';
 import { makeRNG } from '../engine/dice';
 import { richesseDeLEngagement } from './creation/engagement';
+import { CAREER_CHAR_ADVANCES } from './creation/procedure';
 
 const PERIODE = 60;
 /** La récompense d'une période : une bonne séance. LDB 51 l.234 */
@@ -160,12 +161,15 @@ describe('le tour d’une compagnie de l’IA', () => {
       .toEqual([[ESPECE_DE_LA_RECRUE, CARRIERE_DE_LA_RECRUE, PLAN_DE_LA_RECRUE]]);
   });
 
-  it('une recrue de l’IA est un PNJ : sans Destin ni Résilience, sauf la recrue que son profil désigne PNJ importante (LDB 17 l.9)', () => {
+  it('une recrue de l’IA est un PNJ : sans PX de création, Destin ni Résilience, sauf ces réserves à la recrue que son profil désigne PNJ importante (LDB 17 l.9)', () => {
     const banc = ouvrirLeBanc({ graine: 1, catalogue: CATALOGUE, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: { ...PROFIL, recrues: [PROFIL.recrues[0], { ...PROFIL.recrues[1], important: true }] } } } });
     const g = banc.getState;
     g().creerLaCompagnie('Bande', 'pillards');
     const id = g().compagnies[g().compagnies.length - 1].id;
-    g().avancerLeTemps(2 * PERIODE);
+    g().avancerLeTemps(PERIODE);
+    const augmentations = effectifDeLaCompagnie(g(), id).map((h) => [h.xp, Object.values(h.charAdvances ?? {}).reduce((a, n) => a + n, 0)]);
+    expect(augmentations, 'entrée au budget nul : les seules Augmentations de création, aucun PX').toEqual([[0, CAREER_CHAR_ADVANCES]]);
+    g().avancerLeTemps(PERIODE);
     const [figurant, important] = effectifDeLaCompagnie(g(), id);
     expect([figurant.fate, figurant.resilience, figurant.important]).toEqual([0, 0, undefined]);
     expect([important.important, (important.fate ?? 0) > 0, (important.resilience ?? 0) > 0]).toEqual([true, true, true]);

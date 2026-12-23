@@ -242,6 +242,8 @@ describe('succession de Destinée', () => {
       ...base, data: { ...base.data, successionDeDestinee: valeur },
     }), null, banc.getState().catalogue);
     expect(lire(succession)).toMatchObject({ data: { successionDeDestinee: succession } });
+    const damne = { ...succession, retires: { defunt: { damne: true } } };
+    expect(lire(damne)).toMatchObject({ data: { successionDeDestinee: damne } });
     for (const invalide of [
       null,
       { ...succession, extra: true },
@@ -254,6 +256,7 @@ describe('succession de Destinée', () => {
       { ...succession, retires: { successeur: { fate: -1 } } },
       { ...succession, retires: { defunt: { fate: 1 } } },
       { ...succession, retires: { defunt: { decede: true, fate: 1 } } },
+      { ...succession, retires: { defunt: { damne: true, fate: 1 } } },
     ]) {
       expect(lire(invalide)).toBe('autreFormat');
     }

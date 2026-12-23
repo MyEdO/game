@@ -4,7 +4,8 @@ manifeste nomme le clip de chaque rôle (`ROLES_D_ANIMATION`, `src/noyau/animati
 déplacement, joué en boucle) et le rôle de son attaque, `tir` ou `melee`.
 
 Un clip est `(role, nom, duree, pistes)`, `pistes` `{nœud: f(t) -> ((dx, dy, dz), (rx, ry, rz))}` : le déplacement et la
-rotation (radians) du nœud depuis son repos à l'instant `t` (secondes). Chaque clip clé tous les nœuds qu'anime l'un des
+rotation (radians) du nœud depuis son repos à l'instant `t` (secondes). Une troisième valeur facultative fixe son échelle uniforme absolue.
+Chaque clip clé tous les nœuds qu'anime l'un des
 clips : un nœud qu'il ne nomme pas y reste au repos.
 """
 import math
@@ -74,17 +75,21 @@ def animer(clips):
     """Les `clips` clés sur les objets de la scène, rend la table rôle → clip du manifeste."""
     objets = {o.name: o for o in bpy.data.objects}
     animes = sorted({n for _, _, _, pistes in clips for n in pistes})
-    repos = {n: (tuple(objets[n].location), tuple(objets[n].rotation_euler)) for n in animes}
+    repos = {n: (tuple(objets[n].location), tuple(objets[n].rotation_euler), tuple(objets[n].scale)) for n in animes}
     immobile = lambda t: ((0, 0, 0), (0, 0, 0))
     for _, nom, duree, pistes in clips:
         images = max(1, round(duree * IMAGES))
         for n in animes:
-            o, (l0, r0), f = objets[n], repos[n], pistes.get(n, immobile)
+            o, (l0, r0, s0), f = objets[n], repos[n], pistes.get(n, immobile)
+            o.scale = s0
             o.animation_data_create()
             action = bpy.data.actions.new(f"{nom}.{n}")
             o.animation_data.action = action
             for i in range(images + 1):
-                dl, dr = f(i / IMAGES)
+                dl, dr, *echelle = f(i / IMAGES)
+                if echelle:
+                    o.scale = (echelle[0],) * 3
+                    o.keyframe_insert("scale", frame=i)
                 o.location = tuple(a + b for a, b in zip(l0, dl))
                 o.rotation_euler = tuple(a + b for a, b in zip(r0, dr))
                 o.keyframe_insert("location", frame=i)
@@ -94,5 +99,5 @@ def animer(clips):
             piste.name = nom
             piste.strips.new(nom, 0, action)
     for n in animes:
-        objets[n].location, objets[n].rotation_euler = repos[n]
+        objets[n].location, objets[n].rotation_euler, objets[n].scale = repos[n]
     return {"clips": {role: nom for role, nom, _, _ in clips}}

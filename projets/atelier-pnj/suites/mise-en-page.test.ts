@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** La mise en page de l'atelier : la saisie sous ses onglets, chacun ses blocs ; « Garder » au premier clic après une
- *  saisie ; « Nouveau PNJ » qui repart d'un PNJ vierge ; le focus gardé sur la liste après un choix ; l'impression hors
+ *  saisie ; « Vider la saisie » qui repart d'un PNJ vierge ; le focus gardé sur la liste après un choix ; l'impression hors
  *  de la vue. MyEdO/game#5814 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { profilsDuBestiaire } from '../atelier';
@@ -41,7 +41,7 @@ describe('la mise en page de l’atelier', () => {
     expect(gardes().map((p) => p.entite.label)).toEqual(['Nom de test']);
   });
 
-  it('« Nouveau PNJ » repart d’un PNJ vierge, sous un id libre, sans nom, notes ni possessions', () => {
+  it('« Vider la saisie » repart d’un PNJ vierge, sous un id libre, sans nom, notes ni possessions', () => {
     const racine = page();
     choisir(racine, 'profil', profils[1].id);
     choisir(racine, 'nom', 'Nom de test');
@@ -56,7 +56,7 @@ describe('la mise en page de l’atelier', () => {
 
   it('le focus reste sur la liste après un choix au clavier, qui porte le nom choisi', () => {
     const racine = page();
-    const champ = () => racine.querySelector<HTMLInputElement>('.liste-a-choisir [data-filtre]')!;
+    const champ = () => racine.querySelector<HTMLInputElement>('.atelier-corps .liste-a-choisir [data-filtre]')!;
     champ().focus();
     champ().value = profils[1].label;
     champ().dispatchEvent(new Event('input', { bubbles: true }));

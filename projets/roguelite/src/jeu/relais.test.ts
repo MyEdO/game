@@ -110,7 +110,7 @@ describe('l’Auberge relais', () => {
   });
 
   it('sous la 4e, nourrit les candidats à minuit et les soigne à l’aube, même si l’un rejoint la compagnie entre les deux', () => {
-    const e = nouvellePartie(7, '4e');
+    const e = nouvellePartie(11, '4e');
     try {
       const candidats = e.candidats.slice(0, 2).map(({ c }) => {
         c.hunger = { days: 1, tests: 0, failures: 0 };

@@ -12,7 +12,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { battleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
-import { pratiquer, tirerSansEffet } from './interlude.testkit';
+import { clore, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { emptyScene } from './monde/scene';
 import { projeterLaBete } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -20,6 +20,12 @@ import { preJetDActivite } from './verdictsDInterlude';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
+import { fireTriggers } from './triggeredEffects';
+import { stacks, COND } from '../engine/conditions';
+import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
+import { withBourseMoney } from '../engine/bourse';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { composer } from '../data/schemas/catalogue/catalogue';
 
 const SCENE = { ...emptyScene('altdorf-centre', 1, 1), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol'] }] };
 const DISCIPLINES = [
@@ -183,5 +189,227 @@ describe('Dressage d’un animal possédé (LDB 23 l.130 ; CRB 048 l.49)', () =>
     expect((natif.traits ?? []).filter((t) => t.id === 'dresse-guerre')).toHaveLength(1);
     expect((double.traits ?? []).filter((t) => t.id === 'dresse-guerre')).toHaveLength(1);
     expect(effectiveChar(double, 'capacite-de-combat')).toBe(effectiveChar(natif, 'capacite-de-combat'));
+  });
+});
+
+type Bete = Extract<Possession, { nature: 'bete' }>;
+const EMPRISE = { skill: { id: 'emprise-sur-les-animaux' } };
+const CHAT = { skill: { id: 'dressage', spec: 'chat' } };
+const SORCIER = { talentId: 'magie-mineure', times: 1 };
+
+/** Un groupe de deux héros à l'interlude (`semaines`) ou en route, et le chat doué du premier. ADE3 68-70 */
+function unChatDoue({ talents = [], competences = [], jeune, ref = { id: 'chat-doue' }, appris, semaines, progression }: {
+  talents?: string[]; competences?: Combatant['skills']; jeune?: true; ref?: Bete['ref']; appris?: string[]; semaines?: number; progression?: Combatant['progression'];
+}) {
+  const heros = [1, 2].map((seed) => {
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: progression ? 'ratier-5e' : 'ratier', progression, label: `Maître ${seed}`, seed });
+    return { ...h, talents: [...h.talents, ...talents.map((talentId) => ({ talentId, times: 1 }))], skills: [...h.skills.filter((k) => k.id !== 'dressage'), ...competences] };
+  });
+  const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { party: heros, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }) } });
+  banc.actions.lancerLaScene(SCENE);
+  const chat: Bete = {
+    uid: 'pos-chat', nature: 'bete', ownerId: heros[0].id, items: [], location: { kind: 'avec-son-proprietaire' },
+    ref,
+    ...(jeune ? { jeune } : {}), ...(appris ? { learnedTraits: appris } : {}),
+  };
+  banc.setState((s) => ({ possessions: [chat], ...avecLaPosition(s, { lieu: lieuDeTest('altdorf') }) }));
+  if (semaines) {
+    banc.actions.ouvrirLInterlude(semaines);
+    tirerSansEffet(banc.getState);
+  }
+  const bete = () => banc.getState().possessions.find((p): p is Bete => p.uid === chat.uid)!;
+  const passer = (jours: number) => { for (let j = 0; j < jours; j++) banc.actions.avancerLeTemps(MINUTES_PER_DAY); };
+  return { banc, h: heros[0], autre: heros[1], bete, passer };
+}
+
+const dompter = { animalUid: 'pos-chat', disciplineId: 'dresse-dompte' };
+
+/** L'Activité en cours réussie, ses dés tirés. */
+function reussir({ getState, actions }: ReturnType<typeof ouvrirLeBanc>) {
+  actions.jetLancer('activite');
+  actions.jetImposerLeResultat('activite', 1);
+  actions.jetValider('activite');
+  draineEtapes(getState);
+}
+
+describe('Apprivoisement d’un animal doué (ADE3 70 l.5)', () => {
+
+  it.each([
+    { activite: 'dressage', progression: undefined, jeune: undefined, difficulty: 'complexe' },
+    { activite: 'dressage', progression: undefined, jeune: true, difficulty: 'accessible' },
+    { activite: 'dressage-5e', progression: '5e', jeune: undefined, difficulty: 'complexe' },
+    { activite: 'dressage-5e', progression: '5e', jeune: true, difficulty: 'accessible' },
+  ] as const)('$activite, jeune $jeune : Emprise sur les animaux à la Difficulté $difficulty', ({ activite, progression, jeune, difficulty }) => {
+    const { banc, h, bete } = unChatDoue({ semaines: 3, progression, jeune });
+    pratiquer(banc.getState, h.id, activite, dompter);
+    expect(banc.getState().pendingActivity).toMatchObject({ teste: EMPRISE, difficulty, dressage: dompter });
+    reussir(banc);
+    expect(bete().learnedTraits).toEqual(['dresse-dompte']);
+    expect(isBestial([...profilDeLaBete(bete()).traits])).toBe(false);
+  });
+
+  it('la bête mature durcit aussi la voie de Dressage, retenue quand elle est la meilleure', () => {
+    const { banc, h } = unChatDoue({ semaines: 3, competences: [{ id: 'dressage', spec: 'chat', characteristic: 'intelligence', advances: 60 }] });
+    pratiquer(banc.getState, h.id, 'dressage', dompter);
+    expect(banc.getState().pendingActivity).toMatchObject({ teste: CHAT, difficulty: 'complexe' });
+  });
+
+  it.each<{ cas: string; options: { jeune?: true; appris?: string[] }; difficulty: string }>([
+    { cas: 'adulte sauvage', options: {}, difficulty: 'complexe' },
+    { cas: 'jeune sauvage', options: { jeune: true }, difficulty: 'accessible' },
+    { cas: 'adulte domptée', options: { appris: ['dresse-dompte'] }, difficulty: 'accessible' },
+  ])('une autre discipline garde le seul Dressage, bête $cas : $difficulty', ({ options, difficulty }) => {
+    const { banc, h } = unChatDoue({ ...options, semaines: 3, competences: [{ id: 'dressage', spec: 'chat', characteristic: 'intelligence', advances: 1 }] });
+    pratiquer(banc.getState, h.id, 'dressage', { ...dompter, disciplineId: 'dresse-garde' });
+    expect(banc.getState().pendingActivity).toMatchObject({ teste: CHAT, difficulty });
+  });
+
+  it('sans Spécialisation de Dressage, la bête du groupe n’apprend que Dompté', () => {
+    const { banc, h } = unChatDoue({ semaines: 3, ref: { custom: { type: 'statblock', label: 'Lynx doué', char: {}, groups: ['animal-doue'], traits: [{ id: 'bestial' }] } } });
+    banc.actions.fenetreChoisir('interlude', 'activite', 'dressage', h.id);
+    banc.actions.fenetreChoisir('interlude', 'animal', 'pos-chat', h.id);
+    expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'discipline', h.id).valeurs).toEqual([expect.objectContaining({ valeur: 'dresse-dompte', refus: null })]);
+  });
+
+  it('Affinité avec les animaux réussit sans dé de Test, l’Activité dépensée', () => {
+    const { banc, h, bete } = unChatDoue({ semaines: 3, talents: ['affinite-avec-les-animaux'] });
+    const restantes = banc.getState().interlude!.perHero[h.id].left;
+    pratiquer(banc.getState, h.id, 'dressage', dompter);
+    expect(banc.getState().pendingActivity).toBeNull();
+    expect(draineEtapes(banc.getState)).toMatchObject([{ kind: 'bonusDeDressage', de: { spec: { n: 2, sides: 10 } } }]);
+    expect(bete().learnedTraits).toEqual(['dresse-dompte']);
+    expect(banc.getState().interlude!.perHero[h.id].left).toBe(restantes - 1);
+  });
+});
+
+describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
+  const SEMAINE = joursParSemaine();
+  const DOMPTE = { talents: [SORCIER.talentId], appris: ['dresse-dompte'] };
+
+  it('une semaine auprès de son propriétaire lanceur de Sorts lui apprend Dressé (Magie)', () => {
+    const { banc, h, bete, passer } = unChatDoue(DOMPTE);
+    passer(SEMAINE - 1);
+    expect(bete()).toMatchObject({ harmonie: { avec: h.id, jours: SEMAINE - 1 }, learnedTraits: ['dresse-dompte'] });
+    passer(1);
+    expect(bete()).toMatchObject({ harmonie: { avec: h.id, jours: SEMAINE }, learnedTraits: ['dresse-dompte', 'dresse-magie'] });
+    const apprises = () => banc.getState().journal.filter((l) => JSON.stringify(l).includes('disciplineApprise')).length;
+    expect(apprises()).toBe(1);
+    banc.actions.remiserLaPossession('pos-chat');
+    expect(bete().location.kind).toBe('au-lieu');
+    passer(2);
+    expect(bete().harmonie, 'l’harmonie acquise tient').toEqual({ avec: h.id, jours: SEMAINE });
+    expect(apprises()).toBe(1);
+  });
+
+  it('une séparation remet le compte à zéro', () => {
+    const { banc, h, bete, passer } = unChatDoue(DOMPTE);
+    passer(3);
+    banc.actions.remiserLaPossession('pos-chat');
+    expect(bete().location.kind).toBe('au-lieu');
+    passer(1);
+    expect(bete().harmonie).toBeUndefined();
+    banc.actions.recupererLaPossession('pos-chat');
+    passer(1);
+    expect(bete().harmonie).toEqual({ avec: h.id, jours: 1 });
+  });
+
+  it('un autre propriétaire recommence l’harmonie, la bête garde Dressé (Magie)', () => {
+    const { banc, autre, bete, passer } = unChatDoue(DOMPTE);
+    passer(SEMAINE);
+    banc.setState((s) => ({ possessions: s.possessions.map((p) => ({ ...p, ownerId: autre.id })) }));
+    passer(1);
+    expect(bete()).toMatchObject({ harmonie: { avec: autre.id, jours: 1 }, learnedTraits: ['dresse-dompte', 'dresse-magie'] });
+    passer(SEMAINE - 1);
+    expect(bete().harmonie).toEqual({ avec: autre.id, jours: SEMAINE });
+    expect(bete().learnedTraits).toEqual(['dresse-dompte', 'dresse-magie']);
+  });
+
+  it.each([
+    ['un propriétaire sans Talent de lanceur', { appris: ['dresse-dompte'] }],
+    ['un propriétaire qui ne lance que des Prières', { talents: ['beni'], appris: ['dresse-dompte'] }],
+    ['une bête non domptée', { talents: [SORCIER.talentId] }],
+  ])('%s ne crée aucune harmonie', (_cas, options) => {
+    const { bete, passer } = unChatDoue(options);
+    passer(SEMAINE + 1);
+    expect(bete()).not.toHaveProperty('harmonie');
+    expect(bete().learnedTraits ?? []).not.toContain('dresse-magie');
+  });
+
+  it('une semaine d’interlude compte ses jours', () => {
+    const { banc, h, bete } = unChatDoue({ ...DOMPTE, semaines: 1 });
+    clore(banc);
+    expect(bete()).toMatchObject({ harmonie: { avec: h.id, jours: SEMAINE }, learnedTraits: ['dresse-dompte', 'dresse-magie'] });
+  });
+
+  it.each([
+    { voie: 'Test', talents: [SORCIER.talentId], semaines: 1, jours: 0, appris: ['dresse-dompte'] },
+    { voie: 'Test', talents: [SORCIER.talentId], semaines: 2, jours: SEMAINE, appris: ['dresse-dompte', 'dresse-magie'] },
+    { voie: 'Affinité', talents: [SORCIER.talentId, 'affinite-avec-les-animaux'], semaines: 1, jours: 0, appris: ['dresse-dompte'] },
+  ])('domptée par $voie dans un interlude de $semaines semaine(s) : la semaine du dressage ne compte pas, $jours jour(s)', ({ talents, semaines, jours, appris }) => {
+    const { banc, h, bete } = unChatDoue({ talents, semaines });
+    pratiquer(banc.getState, h.id, 'dressage', dompter);
+    if (banc.getState().pendingActivity) reussir(banc);
+    else draineEtapes(banc.getState);
+    clore(banc);
+    expect(bete()).toMatchObject({ harmonie: { avec: h.id, jours }, learnedTraits: appris });
+  });
+
+  it('la semaine du dressage passe aussi bête séparée, puis la séparation remet le compte à zéro', () => {
+    const { banc, h, bete, passer } = unChatDoue({ talents: [SORCIER.talentId], semaines: 1 });
+    pratiquer(banc.getState, h.id, 'dressage', dompter);
+    reussir(banc);
+    banc.setState({ interlude: null });
+    banc.actions.remiserLaPossession('pos-chat');
+    expect(bete().location.kind).toBe('au-lieu');
+    passer(SEMAINE);
+    expect(bete().harmonie).toEqual({ avec: h.id, jours: 0 });
+    passer(1);
+    expect(bete().harmonie).toBeUndefined();
+  });
+
+  it('une bête achetée domptée ne doit aucune semaine de dressage (ADE3 69 l.13)', () => {
+    const { banc, h } = unChatDoue({ talents: [SORCIER.talentId], semaines: 1 });
+    banc.setState((s) => ({ possessions: [], party: s.party.map((x) => (x.id === h.id ? withBourseMoney(x, { gold: 500, silver: 0, brass: 0 }, idsDeTest) : x)) }));
+    banc.actions.commanderLObjet(h.id, 'chat-doue');
+    clore(banc);
+    banc.actions.ouvrirLInterlude(1);
+    tirerSansEffet(banc.getState);
+    const livree = () => banc.getState().possessions.find((p): p is Bete => p.nature === 'bete')!;
+    expect(livree().learnedTraits).toEqual(['dresse-dompte']);
+    expect(livree()).not.toHaveProperty('harmonie');
+    clore(banc);
+    expect(livree()).toMatchObject({ harmonie: { avec: h.id, jours: SEMAINE }, learnedTraits: ['dresse-dompte', 'dresse-magie'] });
+  });
+
+  it('une bête embarquée suit son hôte : remisé, il la sépare ; repris, elle recommence', () => {
+    const { banc, h, bete, passer } = unChatDoue(DOMPTE);
+    const barque: Possession = {
+      uid: 'pos-barque', nature: 'navire', vehicleId: 'barque-fluviale', naval: { morale: { score: 0, lastMoraleWeek: 0, factors: [] } }, ownerId: h.id, items: [], location: { kind: 'avec-son-proprietaire' },
+    };
+    banc.setState((s) => ({ possessions: [...s.possessions, barque] }));
+    banc.actions.embarquer('pos-chat', barque.uid);
+    expect(bete().location).toEqual({ kind: 'embarquee', hostUid: barque.uid });
+    passer(2);
+    expect(bete().harmonie).toEqual({ avec: h.id, jours: 2 });
+    banc.actions.remiserLaPossession(barque.uid);
+    passer(1);
+    expect(bete().harmonie).toBeUndefined();
+    banc.actions.recupererLaPossession(barque.uid);
+    passer(1);
+    expect(bete().harmonie).toEqual({ avec: h.id, jours: 1 });
+  });
+
+  it.each(['4e', '5e'] as const)('cœur %s : Dressé (Magie) annule Nerveux de l’animal doué, celui du cheval garde le bruit (LDB 85 l.110 ; CRB 115 l.350)', (coeur) => {
+    const catalogue = composer(BIBLIOTHEQUE, { regles: {}, coeur });
+    const { bete } = unChatDoue({ appris: ['dresse-dompte', 'dresse-magie'] });
+    const brise = (p: Bete, startleCause: 'noise' | 'magic') => {
+      const c = projeterLaBete(p, { x: 0, y: 0 }, catalogue);
+      fireTriggers(ouvrirLeBanc({ graine: 7, catalogue }).getState, c, 'onStartled', { rng: makeRNG(1), startleCause });
+      return stacks(c, COND.brise);
+    };
+    const cheval: Bete = { ...bete(), ref: { id: 'cheval' } };
+    expect([brise(bete(), 'noise'), brise(bete(), 'magic')]).toEqual([0, 0]);
+    expect([brise(cheval, 'noise'), brise(cheval, 'magic')]).toEqual([3, 0]);
+    expect(brise({ ...bete(), learnedTraits: ['dresse-dompte'] }, 'noise')).toBe(3);
   });
 });

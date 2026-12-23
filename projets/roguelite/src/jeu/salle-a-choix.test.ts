@@ -90,7 +90,7 @@ describe('la cache piégée, salle à choix', () => {
   });
 
   it('un héros qui saigne jette d’abord : le temps de l’action court après le Test, puis il est repris hors de combat (#2689)', () => {
-    const e = devant('tresor', 9, ['chasseur']);
+    const e = devant('tresor', 1, ['chasseur']);
     const h = herosDuGroupe(e).find(duProfil(e, 'chasseur'))!;
     h.c.wounds.current = 2; poserLEtat(h.c, COND.hemorragique, 2, catalogueDuProcessus(), { auteur: null });
     const r = recit(agirDansLaSalle(e, 'desarmer', h.c.id));

@@ -305,7 +305,7 @@ export function renommeRef<P extends ProjetAReferences>(projet: P, cible: CibleN
 }
 
 /** Le LIEU d'un site : la racine qui le porte ; d'une scène, son nom (libellé, sinon id) ; d'une entrée d'un registre du
- *  narratif (`chemin[1]`), son registre et l'entrée elle-même ; d'un autre membre du narratif (la clôture), sa clé. Les
+ *  narratif (`chemin[1]`), son registre et l'entrée elle-même ; d'un autre membre du narratif (l'ouverture), sa clé. Les
  *  noms et la phrase se composent à l'affichage. */
 export type LieuDeSite =
   | { racine: 'scene'; nom: string }
