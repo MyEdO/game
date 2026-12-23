@@ -56,7 +56,20 @@
         "id": "ramer"
       }
     ],
-    "desc": "Les Mousses accomplissent tous les travaux manuels à bord. Malgré leur rang très bas dans la hiérarchie, leur travail demande beaucoup de compétences et est vital pour que le vaisseau soit bien géré.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "roles-essentiels",
+          "secOcc": 1,
+          "row": "Mousse",
+          "col": "Tâches",
+          "sum": "ed9f4e7ee65a40bf"
+        }
+      ]
+    },
     "profil": {
       "id": "mousse"
     },
@@ -122,7 +135,20 @@
         "id": "guerison"
       }
     ],
-    "desc": "Le Chirurgien est essentiel pour la santé de l'équipage après les combats ou quand la maladie fait rage à bord.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "roles-essentiels",
+          "secOcc": 1,
+          "row": "Chirurgien",
+          "col": "Tâches",
+          "sum": "a56179ce2ff2eecf"
+        }
+      ]
+    },
     "profil": {
       "id": "medecin-de-bord"
     },

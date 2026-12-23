@@ -3,7 +3,20 @@
     "id": "assourdi",
     "type": "etats",
     "label": "Assourdi",
-    "desc": "Que ce soit à cause d'un bruit tonitruant ou d'un coup porté à la tête, vous ne parvenez plus à entendre correctement. Vous subissez une pénalité de -10 à tous les Tests impliquant l'audition, et tout adversaire qui vous attaque en combat rapproché par le flanc ou par derrière gagne un bonus supplémentaire de +10 pour vous toucher (ce bonus n'est pas augmenté avec de multiples États Assourdi). Un État Assourdi est retiré à la fin de chaque Round après le premier, souvent remplacé par un acouphène.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "assourdi",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "506f37fce1707ff7"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 167
@@ -143,7 +156,20 @@
     "id": "a-terre",
     "type": "etats",
     "label": "À Terre",
-    "desc": "Vous vous retrouvez au sol, sans doute parce que vous n'avez plus de Points de Blessure disponibles, que vous avez chuté ou que vous avez été frappé par quelque chose de très gros.\n\nPendant votre tour, votre Mouvement ne peut être utilisé que pour vous relever ou encore ramper de la moitié de votre Mouvement en mètres (Note : s'il ne vous reste plus aucune Blessure, vous ne pouvez que ramper). Vous subissez une pénalité de -20 à tout Test qui implique un déplacement quelconque, et tout adversaire qui tente de vous attaquer en Combat au Corps à corps gagne un bonus de +20 pour vous toucher.\n\nÀ l'inverse de la plupart des États, À Terre ne se cumule pas – soit vous êtes À Terre, soit vous ne l'êtes pas.\n\nVous perdez l'État À Terre lorsque vous vous relevez.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-terre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "5a3d94fd90efdeaa"
+        }
+      ]
+    },
     "nonCumulable": true,
     "source": {
       "book": "livre-de-base",
@@ -305,7 +331,20 @@
     "id": "aveugle",
     "type": "etats",
     "label": "Aveuglé",
-    "desc": "Vous n'êtes plus capable de voir clairement, que ce soit à cause d'un éclair lumineux ou d'un liquide que vous aurez reçu dans les yeux.\n\nVous subissez une pénalité de -10 à tous les Tests qui impliquent la vue, et un adversaire qui vous attaque en combat rapproché gagne +10 pour vous toucher.\n\nUn État Aveuglé est retiré à la fin de chaque Round, à partir du prochain Round.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "aveugle",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "62ab037850973163"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 167
@@ -464,7 +503,20 @@
     "id": "brise",
     "type": "etats",
     "label": "Brisé",
-    "desc": "Vous êtes terrifié, vaincu, paniqué ou encore convaincu que vous allez mourir. Pendant votre tour, votre Mouvement et votre Action doivent être utilisés pour vous éloigner le plus vite possible jusqu'à ce que vous vous retrouviez à l'abri, hors de vue de l'ennemi ; vous pourrez alors utiliser votre Action sur une Compétence qui vous permettra de vous cacher plus efficacement. Vous subissez également une pénalité de -10 à tous les Tests autres que ceux impliquant la course ou la dissimulation.\n\nVous ne pouvez effectuer aucun Test pour récupérer de cet État si vous êtes Engagé avec un ennemi (voir page 159). Si vous n'êtes pas Engagé, à la fin de chaque Round, vous pouvez tenter un Test de Calme pour vous débarrasser d'un État Brisé, où chaque DR retire un État Brisé supplémentaire, et dont la Difficulté est dictée par les circonstances dans lesquelles vous vous trouvez ; il est plus facile de vous reprendre pour recouvrer vos esprits si vous vous cachez derrière un tonneau au fond d'une impasse située loin du danger (Accessible +20) plutôt que lorsque vous vous trouvez à trois enjambées d'un démon salivant qui réclame votre sang (Très difficile -30).\n\nSi vous passez un Round entier à être caché hors de vue de tout ennemi, vous retirez 1 État Brisé.\n\nUne fois que vous n'avez plus d'États Brisé, vous gagnez 1 État Exténué.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brise",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "3887f16846799923"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 168
@@ -764,7 +816,20 @@
     "id": "empetre",
     "type": "etats",
     "label": "Empêtré",
-    "desc": "Vous êtes gêné par quelque chose qui restreint votre déplacement ; cela peut être des cordes, une toile d'araignée, ou les biceps protubérants d'un adversaire.\n\nAu cours de votre tour, vous ne pouvez pas utiliser votre Mouvement, et toute action qui implique un déplacement quelconque subit une pénalité de -10 (dont l'Empoignade ; voir page 163).\n\nVous pouvez utiliser votre Action pour retirer l'État Empêtré en réussissant un Test opposé de Force contre la source de cet empêtrement, et chaque DR obtenu permet de retirer un État Empêtré supplémentaire.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "empetre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "d9027519ce114ade"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 168
@@ -870,7 +935,20 @@
     "id": "empoisonne",
     "type": "etats",
     "label": "Empoisonné",
-    "desc": "Vous avez été Empoisonné ou un venin vous a été injecté. La difficulté de tous les Tests effectués pour éliminer le poison est dictée par le poison ou le venin en question.\n\nÀ la fin de chaque Round, perdez 1 Point de Blessure, en ignorant tous les modificateurs. De plus, vous subissez une pénalité de -10 à tous vos Tests.\n\nSi vous atteignez 0 Point de Blessure alors que vous êtes Empoisonné, vous ne pouvez soigner aucune Blessure tant qu'il vous reste des États Empoisonné. Si vous tombez Inconscient alors que vous êtes Empoisonné, effectuez un Test de Résistance après un nombre de Rounds équivalent à votre Bonus d'Endurance ou vous mourrez dans d'horribles souffrances. Voir Traumatisme page 172 pour en savoir plus.\n\nÀ la fin de chaque Round, vous pouvez effectuer un Test de Résistance. Sur un succès, retirez un État Empoisonné, et chaque DR permet d'en retirer un supplémentaire. Un Test de Guérison permet d'obtenir le même résultat.\n\nUne fois débarrassé de tous les États Empoisonné, gagnez 1 État Exténué.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "empoisonne",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "a3b8cd98d6a7c139"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 168
@@ -1146,7 +1224,20 @@
     "id": "en-flammes",
     "type": "etats",
     "label": "En flammes",
-    "desc": "Vous avez pris feu ! Cet État ne peut s'appliquer que si vous êtes inflammable – par exemple : porter des vêtements susceptibles de prendre feu –, mais certains effets, magiques ou divins, peuvent également vous enflammer même si vous n'êtes normalement pas combustible !\n\nÀ la fin de chaque Round, vous subissez 1d10 Points de Blessure, résultat modifié par votre Bonus d'Endurance et les PA de la Localisation la moins protégée, pour un minimum de 1 Blessure. Pour chaque État En flammes supplémentaire que vous subissez, ajoutez +1 aux Dégâts subis ; ainsi, si vous avez 3 États En flammes, vous subissez 1d10+2 Points de Blessure. Un unique État En flammes peut être retiré avec un Test d'Athlétisme, et chaque DR obtenu permet de retirer un État En flammes supplémentaire. La difficulté du Test est ajustée en fonction des circonstances : il est plus facile de se défaire des flammes en se roulant dans le sable qu'au milieu d'une cuisine pleine d'huile.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "en-flammes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "dd974540ca0a7777"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 168
@@ -1315,7 +1406,20 @@
     "id": "extenue",
     "type": "etats",
     "label": "Exténué",
-    "desc": "Vous êtes épuisé, ou stressé, mais quoi qu'il en soit, vous avez besoin de repos.\n\nVous subissez une pénalité de -10 à tous vos Tests.\n\nPour retirer un État Exténué, il faut normalement du repos, un Sort ou un effet divin, mais, dans certaines conditions, par exemple lorsque l'État Exténué est dû à une charge portée trop importante (voir Encombrement à la page 293), le fait de faire des modifications (comme porter moins de pièges, par exemple), peut permettre de retirer l'État.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "extenue",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "aa3f63a7b8d036d8"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 168
@@ -1392,7 +1496,20 @@
     "id": "hemorragique",
     "type": "etats",
     "label": "Hémorragique",
-    "desc": "Vous saignez abondamment. Perdez 1 Blessure à la fin de chaque Round, en ignorant tous les modificateurs. De plus, vous subissez une pénalité de -10 lorsqu'il s'agit de faire un Test pour résister à une Blessure Purulente, Infection Mineure ou Infection du Sang (voir page 187). Si vous atteignez 0 Blessure, vous ne perdez plus de Points de Blessure supplémentaires et tombez immédiatement inconscient (et vous gagnez l'État Inconscient) à cause de la perte de sang. À la fin du Round, vous avez 10 % de chance de mourir par État Hémorragique que vous possédez ; donc, si vous souffrez de 3 États Hémorragique, vous mourrez de la perte de sang sur un résultat de 1 à 30. Si vous faites un double sur ce jet, vos blessures coagulent un peu et vous perdez 1 État Hémorragique. Vous ne pouvez pas reprendre vos esprits tant que tous les États Hémorragique ne sont pas retirés (voir Traumatisme à la page 172).\n\nOn peut retirer un État Hémorragique avec : un Test de Guérison réussi, où chaque DR retire un État Hémorragique supplémentaire ; ou avec n'importe quel Sort ou n'importe quelle Prière qui guérit les Points de Blessure, avec un État de retiré par Point de Blessure guéri.\n\nUne fois tous les États Hémorragique retirés, gagnez un État Exténué.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hemorragique",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "443033ec7fffa30d"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 169
@@ -2021,7 +2138,20 @@
     "id": "surpris",
     "type": "etats",
     "label": "Surpris",
-    "desc": "Vous avez été pris au dépourvu et vous n'êtes absolument pas prêt à réagir à ce qu'il arrive.\n\nVous ne pouvez effectuer ni votre Mouvement ni votre Action pendant ce tour et vous ne pouvez pas vous défendre lors de Tests opposés. Tout adversaire qui tente de vous frapper en Combat au Corps à corps gagne +20 à la CC.\n\nL'État Surpris ne se cumule pas, et donc vous ne pouvez pas en subir plusieurs, même si, techniquement, vous pouvez être surpris plus d'une fois dans un même Round.\n\nÀ la fin de chaque Round, ou après la première tentative effectuée pour vous toucher, vous perdez l'État Surpris.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "surpris",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "a1a85489e41add64"
+        }
+      ]
+    },
     "nonCumulable": true,
     "source": {
       "book": "livre-de-base",

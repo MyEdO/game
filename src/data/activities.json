@@ -1855,7 +1855,28 @@
       }
     ],
     "resolver": "memorizeDiscount",
-    "desc": "Les collèges de Magie sont les principales réserves de connaissances magiques humaines de l'Empire. Les sorciers officiels peuvent s'y rendre pour consulter les ouvrages de leur bibliothèque et utiliser leurs laboratoires arcaniques pour leurs recherches. Cette activité vous permet de mémoriser des sorts plus facilement.\n\nUne fois au Collège, réalisez un Test de **Recherche Intermédiaire (+0)**. Chaque +DR vous permet de mémoriser un sort pour 100PX de moins que son prix normal (pour un minimum de 100PX). Pour bénéficier de cette réduction, vous devez acheter le sort immédiatement. Cette activité est inutile pour les nouveaux sorciers qui n'ont pas encore appris un nombre de sorts égal à leur Bonus d'Intelligence, mais les sorciers plus expérimentés bénéficient grandement de ces visites, qui leur permettent de rafraîchir leurs connaissances.",
+    "descRef": {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recherche-universitaire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bbd24786ac779d81"
+        },
+        {
+          "kind": "blocs",
+          "sec": "recherche-universitaire",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "2ed57067f6de070e"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -1941,7 +1962,20 @@
       }
     ],
     "resolver": "seaChart",
-    "desc": "Vous dessinez une carte qui peut être reproduite et vendue pour faire un bénéfice, mais aussi servir d'outil pour s'orienter. Effectuez un Test de **Métier (Cartographe) Complexe (–10)** et désignez deux ports. En cas de succès, vous produisez une carte ayant une valeur en CO égale au nombre de DR obtenus sur le Test. Quand vous voyagez entre les deux ports désignés, la carte fournit +2 DR sur les Tests d'Orientation.\n\nLors de la confection de la carte, vous pouvez aussi tenter gratuitement l'Activité *Opérations bancaires : Planque* (voir page 199 de **WFJDR**) quand vous fabriquez la carte pour cacher votre butin dans un endroit indiqué sur cette carte. Votre trésor est en sécurité tant que vous gardez la carte, mais si quelqu'un met la main dessus, il est découvert sur un 50 ou moins plutôt que le 10 ou moins habituel sur le lancer d'1d100.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cartographie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "61f2e3967ac7c04d"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
@@ -2077,7 +2111,20 @@
       "gap": "armyMight",
       "roundTo": 10
     },
-    "desc": "Un Personnage peut tenter d'inspirer les troupes avant la bataille. Cela nécessite de réussir un Test de Commandement avec une Difficulté déterminée par la différence de Puissance entre les armées, arrondie à la dizaine la plus proche. En cas de Succès, l'armée obtient un bonus de +10 au Test de Puissance pendant le premier Round de bataille.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "discours-inspirant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9f64d6d19aad6006"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2123,7 +2170,20 @@
     "assisted": true,
     "grantsFlag": "planned",
     "testModFrom": "planningBonus",
-    "desc": "Assis dans une pièce autour d'un verre de vin et d'une carte décorée de figurines de bois, les généraux débattent pour mettre au point l'élément le plus important : le plan de bataille. Pour concevoir un bon plan, un Personnage doit réussir un Test de Savoir (Guerre). La Difficulté de ce Test dépend principalement de la différence de Puissance entre les armées, du champ de bataille choisi et du plan lui-même. Un Personnage avec au moins une Augmentation en Savoir (Guerre) peut aider au Test. En cas de Succès, l'armée obtient un bonus de +10 à tous les Tests de Puissance pendant la bataille. En cas de Succès Stupéfiant (+6), ce bonus passe à +20.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "planification",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "93136440e37be0c1"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2218,7 +2278,20 @@
     "requires": [
       "planned"
     ],
-    "desc": "Après une Activité Planification réussie, un Personnage peut infiltrer le camp adverse et voler ses plans en réussissant un Test combiné de Discrétion et de Perception dont la Difficulté est déterminée par le MJ. Il peut aussi tenter de se faire passer pour un soldat de l'armée ennemie en réussissant un Test combiné de Divertissement (Interprétation) et de Perception. D'autres options peuvent être disponibles en fonction des résultats de l'Activité Repérage. En cas de Succès, le Personnage obtient un bonus de +20 à l'Activité Planification. En cas d'Échec, le Personnage est obligé de fuir du camp ennemi sous peine d'être capturé.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "infiltration",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d861f6ec54f78975"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2400,7 +2473,20 @@
     ],
     "combined": true,
     "grantsFlag": "scouted",
-    "desc": "Un Personnage peut effectuer un Test combiné de Chevaucher et de Perception Intermédiaire (+0) pour obtenir des informations sur l'armée adverse : ses effectifs, la distance qui les sépare et les troupes dont elle dispose. Toutes ces informations sont précieuses pour un général. Un Test réussi permet de toutes les obtenir, y compris la Puissance de l'armée adverse, en plus d'un bonus de +10 à l'Activité Planification. En cas d'échec, le Personnage récupère de fausses informations ou met trop de temps à revenir, et n'obtient aucun bonus. En cas d'Échec Stupéfiant (–6), il risque même de devoir semer les éclaireurs ennemis ou de se faire capturer.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reperage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4109b982a19582df"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2456,7 +2542,20 @@
     "requires": [
       "scouted"
     ],
-    "desc": "Après une Activité Repérage réussie, une Activité Sabotage peut être réalisée. Le Sabotage peut varier de l'explosion de la poudre à canon de l'ennemi à l'empoisonnement de ses vivres. Les options présentées dépendent des résultats de l'Activité Repérage. Cependant, la plupart requièrent un Test de Discrétion ou de Divertissement (Interprétation) et peuvent être réalisées dans le cadre de l'Activité Infiltration. En cas de Succès, l'ennemi perd –5 de Puissance. En cas de Succès Stupéfiant (+6), sa Puissance est réduite de –10. En cas d'Échec, les Personnages doivent s'enfuir ou se battre pour s'échapper du camp adverse.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sabotage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7b76e801edf3e0ac"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2906,7 +3005,20 @@
         "difficulty": "intermediaire"
       }
     ],
-    "desc": "Au milieu du chaos de la bataille, un Personnage aperçoit soudain un capitaine ennemi isolé non loin de lui. Il peut le charger ou l'attaquer à une distance de 12 mètres. En cas de Succès, l'ennemi perd –5 de Puissance. Si c'est le général qui est tué ou neutralisé, la Puissance diminue encore de –5. Après cette attaque, les troupes ennemies encerclent le Personnage, qui doit battre en retraite. S'il veut attaquer de nouveau, il est libre de le faire au risque de sa vie, car il est submergé par ses adversaires. S'il choisit d'attaquer, le Personnage est obligé de participer à une Scène de Charge lors du prochain Round de bataille, où seul l'ennemi peut charger et est en supériorité numérique (WFJDR p.162) de 3 contre 1.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ligne-de-mire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f6b9d4b6a26531bf"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2955,7 +3067,20 @@
     },
     "sceneKind": "combat",
     "rounds": 3,
-    "desc": "L'ennemi a libéré une créature gigantesque. Elle inflige des dégâts importants aux troupes. Vainquez-la en 3 Rounds pour diminuer la Puissance de l'ennemi de –10. Divisez les Blessures de départ de la créature par deux pour tenir compte des autres troupes qui l'attaquent. Dans le cas d'une créature de Taille Monstrueuse, les Personnages seront peut-être obligés de grimper dessus ou d'utiliser une arme de siège à proximité pour la tuer. Les créatures de Taille Monstrueuse peuvent essayer de se débarrasser de ceux qui lui grimpent dessus dans le cadre d'une action en faisant un Test opposé de Corps à corps (Bagarre) / Escalade. Si la créature échoue, les Personnages peuvent l'attaquer comme si elle était Sans défense.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tuez-la-bete",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "279e4b869b9ba0b3"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -2992,7 +3117,20 @@
         "difficulty": "intermediaire"
       }
     ],
-    "desc": "Une monture volante accorde aux Personnages une unique tentative pour surprendre le général ennemi à l'arrière des lignes. Réussir un Test de Chevaucher Intermédiaire (+0) permet aux Personnages d'effectuer une attaque à distance, ou toute autre Action réalisable à une distance de 15 moins DR mètres. En cas de succès Stupéfiant (+6), ils peuvent se rapprocher suffisamment pour des attaques au Corps à corps, à Bout portant ou des Actions similaires. Si l'attaque réussit, l'ennemi perd –5 de Puissance. Si le général ennemi est neutralisé ou tué, la Puissance diminue encore de –15. En cas d'Échec Stupéfiant (–6), les Personnages font une chute de 5 mètres et s'écrasent au milieu de la bataille. Au cours du prochain Round de bataille, ils doivent prendre part à une Scène de Charge où seul l'ennemi charge.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "survol",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "419c3fca356cb901"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -4598,7 +4736,20 @@
       "outsidePenalty": 1
     },
     "resolver": "knowledgeResearch",
-    "desc": "Cette Activité vous permet d'étendre vos connaissances sur un sujet spécifique, comme le site d'une bataille, un événement historique célèbre ou un individu. Le Personnage doit avoir accès à une mine de savoir, comme une bibliothèque, les archives d'une forteresse naine, les registres d'une Guilde ou un Temple de Verena.\n\nTentez un Test de **Savoir Accessible (+20)**, en utilisant la spécialisation de Savoir appropriée pour la connaissance que vous recherchez. Si nous n'avez pas la bonne spécialisation de Savoir et que vous êtes instruit, vous pouvez toujours tenter d'apprendre quelque chose, mais il faudra pour cela un Test d'**Intelligence Complexe** (-10). Sur un succès, vous apprenez une part de connaissance intéressante, utile ou cachée sur le sujet recherché ; chaque DR ajoute une autre tranche d'informations pertinentes. Si vous échouez sérieusement (un Échec Impressionnant), vous apprenez quelque chose de faux, mais êtes convaincu que c'est vrai ; pour faciliter les choses, le MJ peut effectuer le lancer en secret, à votre place.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recherche-de-savoir",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "5f380eaf880b72fc"
+        }
+      ]
+    },
     "outcomes": [
       {
         "on": "reussite",
@@ -5428,7 +5579,20 @@
     "temps": {
       "activites": 1
     },
-    "desc": "Le bon équipement fait souvent la différence entre le succès et l'échec, la victoire et la défaite, la vie et la mort. Le matériel de première qualité est souvent bien trop cher pour un humble aventurier, mais dans les parties plus ou moins louches du Vieux Monde, quelques pièces et un mot glissés discrètement à un vieux compagnon peuvent révéler une occasion d'acquérir ce que vous désirez. Les missions à accomplir pour cela sont toujours dangereuses et souvent fatales, mais le jeu peut en valoir les cicatrices.\n\nPour entreprendre cette Activité, choisissez une Possession, appliquez-lui les Atouts souhaités et calculez son coût final, en arrondissant à la couronne d'or la plus proche. Le coût devrait normalement être limité à 20 CO, mais le MJ peut lever cette limite s'il le veut.\n\nEnsuite, effectuez un Test de **Ragot Intermédiaire (+0)** pour localiser un ancien associé qui peut vous envoyer sur une mission adéquate. En cas de Succès, ce contact vous détaille un travail lors duquel vous pouvez mettre la main sur l'objet demandé, soit en paiement, soit en vous en emparant pendant la mission elle-même.\n\nLa mission est dangereuse. Effectuez un Test de **Corps à Corps** ou de **Projectiles Complexe (–10)**. En cas de Succès, vous recevez à la fois l'objet désiré et une Blessure Critique sur une Localisation tirée au hasard mais en enlevant 20 sur le jet du Tableau des Critiques (minimum 01). En cas d'Échec, vous recevez l'objet et une Blessure Critique sur une Localisation tirée au hasard, mais en ajoutant au lancer sur le Tableau des Critiques autant que le coût de l'objet en Couronnes d'or. Vous ne pouvez pas dévier ce Critique avec votre armure, mais un point de Destin pourrait vous permettre d'éviter certaines conséquences.\n\nConsultez le tableau en page 139 pour générer les détails d'une mission aléatoire.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "remaniement-du-contremaitre-guerriers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "72003e23499c8872"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "reussite",
