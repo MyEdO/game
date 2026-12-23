@@ -29,6 +29,7 @@ import {
   isAstoundingSuccess,
   extendedTestStep,
   isAstoundingFailure,
+  easeDifficulty,
   isDoubleRoll,
   ISSUE_AVANT_LE_JET,
   type CibleMesuree,
@@ -99,6 +100,7 @@ import {
   itemFromTrappingById,
   objetTenu,
   recevoirLObjet,
+  retirerLesUnites,
   revelerLObjet,
   unitesDeLObjet,
 } from '../engine/items';
@@ -177,14 +179,16 @@ import {
   ouvrageACommander,
   activiteALaPeriode,
   activiteDeLAssocie,
-  estUnArtefact,
-  competenceDeLaComposition,
-  materiauxOfferts,
-  metierDeLOuvrage,
+  creeUnArtefact,
   modsDeLaPeriode,
   periodeDuFlow,
   rolesDeLArtefact,
+  sortDeLOuvrage,
+  groupeDeLOuvrage,
   savoirDeLaMagie,
+  competenceDeLaComposition,
+  materiauxOfferts,
+  metierDeLOuvrage,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { engagerLaBataille, battlePrepEntries } from './massBattleFlow';
@@ -597,7 +601,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     const it = itemFromTrappingById(o.articleId, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat);
     if (it) {
       recevoirLObjet(hero, it, cat);
-      lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it), unitesDeLObjet(it)), source));
+      lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it, cat), unitesDeLObjet(it)), source));
     }
   }
   const perHero: Record<string, InterludeHeroState> = {};
@@ -870,21 +874,24 @@ function craftStart(get: Get, set: Set, heroId: string, def: ActivityDef, c: Com
   const st = heroState(get(), heroId);
   const h = get().party.find((x) => x.id === heroId);
   const cat = get().catalogue;
-  const roles = h && estUnArtefact(atouts, cat) ? rolesDeLArtefact(get(), h, get().party.find((x) => x.id === c.associe), def) : undefined;
+  const roles = h && creeUnArtefact(h, c, cat) ? rolesDeLArtefact(get(), h, get().party.find((x) => x.id === c.associe), def) : undefined;
   const artisan = roles ? 'artisan' in roles ? roles.artisan : undefined : h;
   const lu = artisan && metierDeLOuvrage(get(), artisan, def);
   const id = idDObjet(trappingId, cat);
   const t = entreeDe('trappings', trappingId, cat);
   // Cotation PARTAGÉE avec le catalogue de l'écran (`ouvrageDArtisanat`).
-  const ouvrage = t && h && ouvrageDArtisanat(t, { atouts, defauts, offerts: materiauxOfferts(get(), h, def) }, h.size, cat);
+  const sort = sortDeLOuvrage(c, cat);
+  const spec = sort ?? groupeDeLOuvrage(c, cat);
+  const ouvrage = t && h && ouvrageDArtisanat(t, { atouts, defauts, sort, offerts: materiauxOfferts(get(), h, def) }, h.size, cat);
   if (!st || !h || !lu || 'refus' in lu || !id || !ouvrage) return;
   const { tier, avail, materialsBrass: materials, dr, difficulty } = ouvrage;
-  const debits = materials ? soloPayer(heroId, fromBrass(materials)) : {};
+  const cout = garanti(materials, id, 'coût de l’ouvrage');
+  const debits = cout ? soloPayer(heroId, fromBrass(cout)) : {};
   payWithAllocation(get, set, { debits, motif: 'interlude' });
   // `payWithAllocation` remplace l'entrée `party` du héros débité (nouvelle référence) — re-résoudre
   // AVANT de muter `craft`, sinon la mutation porterait sur l'objet PÉRIMÉ (perdue au `set` suivant).
   const h2 = get().party.find((x) => x.id === heroId)!;
-  h2.craft = { trappingId: id, tier, avail, atouts, defauts, drDone: 0, drTarget: dr, difficulty };
+  h2.craft = { trappingId: id, ...(spec === undefined ? {} : { spec }), tier, avail, atouts, defauts, drDone: 0, drTarget: dr, difficulty };
   set({ party: [...get().party] });
   for (const e of journaliserLOuvrage(get, h2, lu.metier, debits, source)) get().ecrireAuJournal(e);
 }
@@ -929,7 +936,7 @@ function construireLInvention(get: Get, set: Set, heroId: string, def: ActivityD
 /** Le héros `h` reçoit l'ouvrage `objet`, sous l'Activité `activite` ; rend la ligne qui le dit. */
 function recevoirLOuvrage(h: Combatant, objet: ItemInstance, activite: EffectSource | undefined, cat: Catalogue): EntreeDuJournal {
   recevoirLObjet(h, objet, cat);
-  return entreeDeFait(h, faitDePossession(h, objetPossede(objet), unitesDeLObjet(objet)), activite ? { entite: activite } : undefined);
+  return entreeDeFait(h, faitDePossession(h, objetPossede(objet, cat), unitesDeLObjet(objet)), activite ? { entite: activite } : undefined);
 }
 
 /** L'artefact `uid` que `h` a commandé quitte l'attente (`pendingOrders`) et lui est remis, sous l'Activité `activite` ; rend
@@ -947,9 +954,9 @@ function livrerLOuvrage(get: Get, set: Set, h: Combatant, uid: string, activite:
  *  en cours s'éteint ; rend l'objet et la ligne qui le dit. LDB 23 l.78 ; ADE II 04 l.102 */
 function naitreLOuvrage(get: Get, h: Combatant, activite: EffectSource | undefined): { objet: ItemInstance; ligne: EntreeDuJournal } | undefined {
   const cat = get().catalogue;
-  const { trappingId, atouts, defauts } = garanti(h.craft, h.id, 'ouvrage d’Artisanat');
+  const { trappingId, spec, atouts, defauts } = garanti(h.craft, h.id, 'ouvrage d’Artisanat');
   const qualities = [...atouts, ...defauts].flatMap((id) => { const q = entreeDe('qualities', id, cat); return q ? [{ id: q.id }] : []; });
-  const objet = itemFromTrappingRef({ id: trappingId, qualities }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(h, cat), cat);
+  const objet = itemFromTrappingRef({ id: trappingId, spec, qualities }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(h, cat), cat);
   h.craft = undefined;
   if (!objet) return undefined;
   return { objet, ligne: recevoirLOuvrage(h, objet, activite, cat) };
@@ -964,8 +971,27 @@ function avancerLOuvrage(h: Combatant, drDone: number, echoue: boolean, cat: Cat
   return { sorte: 'etendu', test: 'ouvrage', porteur: nomDe(h), objet: dataLabel(trappingLabelOf(craft.trappingId, cat)), cible: craft.drTarget, cumul, ...(echoue ? { echoue: true } : {}) };
 }
 
-/** Une séance de l'artefact en cours de `h`, seul ou avec l'associé de `c` : chacun y dépense son Activité, puis le Savoir
- *  et le Métier se jettent, chacun par qui le tient (`rolesDeLArtefact`), en une séquence. ADE II 04 l.94-98 */
+/** Verse l'ingrédient exotique `ingredient` (uid) à la séance d'artefact de `h` : ses unités le quittent, sous
+ *  l'Activité `def`, et sa composition ne le garde pas. ADE II 04 l.98 */
+function verserLIngredient(get: Get, set: Set, h: Combatant, c: CompositionDActivite, ingredient: string, def: ActivityDef): void {
+  const cat = get().catalogue;
+  const faits: Applique = [];
+  const verse = structuredClone(garanti(get().party.find((x) => x.id === h.id), h.id, 'héros de la séance'));
+  retirerLesUnites(verse, { [ingredient]: creationDArtefact(cat).ingredient.parSeance }, faits, { entite: { kind: 'activite', id: def.id } }, cat);
+  set((s) => {
+    const itl = garanti(s.interlude, h.id, 'interlude ouvert');
+    const { ingredient: _, ...sansIngredient } = c;
+    return {
+      ...ecrireActeur(s, h.id, () => verse),
+      interlude: { ...itl, perHero: { ...itl.perHero, [h.id]: { ...garanti(itl.perHero[h.id], h.id, 'héros de l’interlude'), composition: sansIngredient } } },
+    };
+  });
+  get().ecrireAuJournal(faits);
+}
+
+/** Une séance de l'artefact en cours de `h`, seul ou avec l'associé de `c` : chacun y dépense son Activité, l'ingrédient
+ *  exotique choisi se verse (`verserLIngredient`) et allège le Savoir, puis le Savoir et le Métier se jettent, chacun par
+ *  qui le tient (`rolesDeLArtefact`), en une séquence. ADE II 04 l.94-98 */
 function ouvrirLaSeance(get: Get, set: Set, h: Combatant, def: ActivityDef, c: CompositionDActivite): void {
   const cat = get().catalogue;
   const roles = rolesDeLArtefact(get(), h, get().party.find((x) => x.id === c.associe), def);
@@ -988,10 +1014,12 @@ function ouvrirLaSeance(get: Get, set: Set, h: Combatant, def: ActivityDef, c: C
   };
   const enchanter = testDeRegle('creation-d-artefact', 'enchanter', cat);
   const steps = [
-    etape('savant', enchanter.label, competenceTenue(garanti(savoirDeLaMagie(roles.savant, cat), roles.savant.id, 'Savoir du créateur')), enchanter.difficulty),
+    etape('savant', enchanter.label, competenceTenue(garanti(savoirDeLaMagie(roles.savant, cat), roles.savant.id, 'Savoir du créateur')),
+      c.ingredient === undefined ? enchanter.difficulty : easeDifficulty(enchanter.difficulty, creationDArtefact(cat).ingredient.crans)),
     etape('artisan', def.label, { skill: lu.metier }, difficulty),
   ].flatMap((x) => (x ? [x] : []));
   for (const x of c.associe === undefined || c.associe === h.id ? [h] : [h, roles.savant.id === h.id ? roles.artisan : roles.savant]) depenserDesActivites(get, set, x.id, activiteDe(x));
+  if (c.ingredient !== undefined) verserLIngredient(get, set, h, c, c.ingredient, def);
   openSequence(get, set, { title: titre(def.label), icon: def.icon, purpose: INTERLUDE_PURPOSE, steps });
 }
 
@@ -2083,7 +2111,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     depenserDesActivites(get, set, heroId, def);
   } else if (def.resolver === 'craftExtended' && !heros.craft) {
     craftStart(get, set, heroId, def, c, { entite: { kind: 'activite', id: def.id } });
-  } else if (def.resolver === 'craftExtended' && !heros.craft?.etape && estUnArtefact(heros.craft?.atouts ?? [], get().catalogue)) {
+  } else if (def.resolver === 'craftExtended' && !heros.craft?.etape && creeUnArtefact(heros, c, get().catalogue)) {
     ouvrirLaSeance(get, set, heros, def, c);
   } else if (def.resolver === 'craftExtended' && heros.craft?.etape === ETAPES_D_INVENTION.pret) {
     construireLInvention(get, set, heroId, def, { entite: { kind: 'activite', id: def.id } });
@@ -2130,6 +2158,7 @@ export function choixDInterlude(get: Get, set: Set) {
       },
       objet: poser('objet'),
       sort: poser('sort'),
+      groupe: poser('groupe'),
       traitPsychologique: poser('traitPsychologique'),
       animal: poser('animal'),
       discipline: poser('discipline'),
@@ -2140,6 +2169,11 @@ export function choixDInterlude(get: Get, set: Set) {
       possession: poser('possession'),
       montant: (montant, pid) => composer(pid, { ...composee(pid), montant }),
       associe: poser('associe'),
+      ingredient: (ingredient, pid) => {
+        const c = composee(pid);
+        const { ingredient: _, ...sansIngredient } = c;
+        composer(pid, ingredient === null ? sansIngredient : poserDansLeBrouillon(c, 'ingredient', ingredient, get().catalogue));
+      },
       apport: (apport, pid) => {
         const c = composee(pid);
         composer(pid, { ...c, apports: { ...c.apports, [c.associe ?? pid]: apport } });

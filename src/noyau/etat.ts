@@ -210,6 +210,8 @@ export interface BattleState {
   action: BattleActionMode | null;
   /** Sort sélectionné pour l'action d'incantation en cours (id STABLE — le libellé se résout à l'affichage). */
   selectedSpellId: string | null;
+  /** L'objet porté où se lit le sort élu (`supportDuSort`), posé et retiré avec `selectedSpellId`. */
+  selectedSupportUid?: string;
   /** Attaque ARMÉE pour le clic-ennemi (id d'`AttackOption` : 'arme' | 'morsure' | … — cf. `availableAttacks`).
    *  Défaut 'arme' ; vivante seulement quand `action===null`. Source UNIQUE qui remplace l'attaque d'arme
    *  implicite + le mode manœuvre/tentacule armé. */

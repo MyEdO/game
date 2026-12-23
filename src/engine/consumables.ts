@@ -5,19 +5,28 @@
  * Tests au boire (LDB 71 ; LDB 72 ; CRB 031 l.87-98), résolus CADENCE-AWARE par le runner state (`noyau/consumableFlow.runConsumable`) — jamais un jet
  * silencieux de héros. Ce module ne porte que le PUR : prédicat, durée, bake.
  */
+import type { RaisonDuRefus } from './journal';
 import { Combatant, ItemInstance, type EffectSource } from './types';
 import { avecLArgument, type Flow, type EffectOp, walkFlow } from './flowCore';
 import type { Formula, GameOp } from './ops';
 import { resolveFormula } from './formule';
+import { type OpPassive } from './ops';
 import { RNG } from './dice';
-import { ficheDObjetPorte, type TrappingResolver } from './items';
+import { ficheDObjetPorte, isWearable, type TrappingResolver } from './items';
+import { nomDe } from './nom';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TrappingData } from '../data/schemas/trappings.types';
-import { sujetDeLObjet } from './remedesDuCommerce';
+import { argumentDeLObjet } from './argumentDeLObjet';
 import { refKey } from './careerSlots';
-import type { PouvoirRechargeable } from './recharge';
 import type { PreparationId } from '../data/schemas/grammaire/valeurs';
+import { estCharge, rechargeA, type PouvoirRechargeable } from './recharge';
+import {
+  objetAgissant,
+  passifsDeFicheDesObjets,
+} from './passifsDObjet';
+import type { PorteurDObjets } from './pieceDArmure';
 
 /** Durée d'HORLOGE des effets durables d'un consommable (LDB 71/72 « Durée : … ») — UNE durée par objet
  *  (une drogue a UNE durée, pas une par op). Résolue AU BOIRE (`consumableUntilTime`), avec dés
@@ -90,7 +99,7 @@ export function prendreLaDose(c: PorteurDeDoses, cle: string, periode: PeriodeDe
 }
 
 /** Flow de consommation jouable de l'usage `preparation` (`usageDe`), issu de la fiche courante de l'objet et paramétré par sa spécialisation
- *  (`avecLArgument`) : son sujet en argument, la Difficulté que ce sujet lui fixe (`sujetDeLObjet`). #2967 ; CRB 097 l.37 ;
+ *  (`argumentDeLObjet`). #2967 ; CRB 097 l.37 ;
  *  CRB 039 l.207-215 */
 export function consommableDe(
   item: Pick<ItemInstance, 'trappingId' | 'spec'>, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), preparation?: PreparationId,
@@ -98,8 +107,7 @@ export function consommableDe(
   const fiche = ficheDObjetPorte(item, resolveTrapping);
   const flow = usageDe(fiche, preparation)?.consumable;
   if (!flow || (flow.kind === 'sequence' && flow.etapes.length === 0)) return undefined;
-  const difficulte = sujetDeLObjet(fiche, item.spec, cat)?.difficulte;
-  return avecLArgument(flow, { arg: item.spec, ...(difficulte ? { difficulte } : {}) });
+  return avecLArgument(flow, argumentDeLObjet(item, fiche, cat));
 }
 
 /** La menace (`FlowTest.menace`) d'un Test de poison. CRB 040 l.11 ; LDB 10 l.1016 */
@@ -138,6 +146,30 @@ export function usageConsommeLObjet(item: Pick<ItemInstance, 'trappingId'>, reso
 export function pouvoirDeLObjet(item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): PouvoirRechargeable | null {
   const fiche = ficheDObjetPorte(item, resolveTrapping);
   return fiche?.recharge ? { src: { kind: 'objet', id: fiche.id }, recharge: fiche.recharge } : null;
+}
+
+/** Refus d'user de `item` par `c` à l'heure `maintenant` : l'objet qui se porte ne l'est pas (ADE II 04 l.467), celui qui exige la
+ *  main principale n'y est pas (ADE II 04 l.442), ou son pouvoir se recharge (`rechargeA`, ADE II 04 l.465-468). */
+export function refusDUsage(c: Combatant, item: ItemInstance, maintenant: number, resoudre: TrappingResolver, cat: Catalogue): RaisonDuRefus | null {
+  const objet = dataLabel(item.label);
+  if (isWearable(item, cat) && !item.equipped) return { motif: 'objetNonPorte', qui: nomDe(c), objet };
+  if (item.enMainPrincipale && !objetAgissant(c, item)) return { motif: 'objetHorsDeLaMainPrincipale', qui: nomDe(c), objet };
+  const pouvoir = pouvoirDeLObjet(item, resoudre);
+  const prete = pouvoir && rechargeA(item, pouvoir, maintenant);
+  return prete === null ? null : { motif: 'objetEnRecharge', objet, heures: Math.ceil((prete - maintenant) / 60) };
+}
+
+/** L'objet de `c` qui agit sur lui et dont la fiche porte l'op passive `nom`, chargé à l'heure `maintenant`, avec l'op et le
+ *  pouvoir qu'elle dépense ; `undefined` sans un tel objet. ADE II 04 l.442, l.450, l.452 */
+export function objetChargeDe<N extends OpPassive['op']>(
+  c: PorteurDObjets, nom: N, resolveTrapping: TrappingResolver, maintenant: number,
+): { objet: ItemInstance; op: Extract<OpPassive, { op: N }>; pouvoir: PouvoirRechargeable | null } | undefined {
+  for (const { objet, ops } of passifsDeFicheDesObjets(c)) {
+    const op = ops.find((o): o is Extract<OpPassive, { op: N }> => o.op === nom);
+    const pouvoir = pouvoirDeLObjet(objet, resolveTrapping);
+    if (op && (!pouvoir || estCharge(objet, pouvoir, maintenant))) return { objet, op, pouvoir };
+  }
+  return undefined;
 }
 
 /** L'objet offre-t-il un usage de consommable ? */

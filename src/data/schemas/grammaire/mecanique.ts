@@ -18,6 +18,7 @@ import {
   moneyPartialSchema,
   objetDonneSchema,
   objetDonneSpecialisableSchema,
+  sortTireSchema,
   OBJETS_DU_PROJET,
   polariteSchema,
 } from './valeurs';
@@ -26,7 +27,7 @@ import { relationSchema, tenantDeFactionSchema } from './faction';
 import { refDeLieuSchema } from './lieu';
 import { ptSchema } from '../defs-scenes/communs';
 import { declarerEnfants, defDe } from './descente';
-import { controlerSousPortee, ouvrirPortees, restreindreSousPortee, type ControleSousPortee } from './collection-cle';
+import { controlerSousPortee, listeCle, ouvrirPortees, restreindreSousPortee, type ControleSousPortee } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { marquerProduit } from './interne/produits';
 import { structureDuDomaine } from './interne/domaine';
@@ -59,6 +60,8 @@ import {
   type NomDOpDuNavire,
   type NomDOpDuWalkerDeCombat,
 } from '../../../engine/ops';
+import { formatDice, totalDuDe, type DiceSpec } from '../../../engine/dice';
+import { facesDuDe } from '../../../engine/tables';
 import { NARRATIVE_MARKERS } from '../../../engine/conditions';
 import {
   ARG_TEMPLATE,
@@ -101,6 +104,9 @@ import {
   formulaSchema,
   formuleNommee,
   formulaSinSchema,
+  castingNumberModDe,
+  deDuParse,
+  ecartsDeCouverture,
   formuleLieeSchema,
   formuleSansActeurSchema,
   formuleSansTirageSchema,
@@ -137,6 +143,7 @@ import {
   refs,
   refOuSpec,
   relireChargeSansReperes,
+  specDe,
   specFermeeDe,
   tirageSurTable,
   type RegimeDePorteur,
@@ -346,9 +353,9 @@ const GROUPES_TIRABLES: Readonly<Record<TableDeCibles, (cat: Catalogue) => reado
   obsessions: (cat) => collectionDuCatalogue('obsessions', cat).map((e) => e.id),
   'creature-aleatoire': (cat) => entreeDe('effectTables', 'creature-aleatoire', cat)?.entries.flatMap((e) => e.id ?? []) ?? [],
 };
-/** Le premier Groupe que le tirage `cible` peut rendre et que `specAuCatalogue` refuse à l'entrée `id`. */
-const groupeTirableRefuse = (cible: TirageDeCible, id: string, specAuCatalogue: (id: string, spec: string) => boolean, cat: Catalogue): string | undefined =>
-  GROUPES_TIRABLES[cible.table.id](cat).find((g) => !specAuCatalogue(id, g));
+/** Le premier Groupe que la table de Cibles `table` peut rendre et que `specAuCatalogue` refuse à l'entrée `id`. */
+const groupeTirableRefuse = (table: TableDeCibles, id: string, specAuCatalogue: (id: string, spec: string) => boolean, cat: Catalogue): string | undefined =>
+  GROUPES_TIRABLES[table](cat).find((g) => !specAuCatalogue(id, g));
 /** Tirage d'une Cible (`grantTrait.cible`, `poserDesQualites.cible`) : `pick` tirages sur une table de Cibles. */
 const tirageDeCibleSchema = tirageSurTable(tableDeCiblesSchema);
 export type TirageDeCible = z.infer<typeof tirageDeCibleSchema>;
@@ -1203,7 +1210,7 @@ const DECLARATIONS_D_OPS = {
         ctx.addIssue({ code: 'custom', path: ['cible'], message: 'La Cible tirée est l’argument d’une seule Qualité, posée sans argument.' });
         return;
       }
-      const refuse = groupeTirableRefuse(cible, q.id, specAuCatalogue, cat());
+      const refuse = groupeTirableRefuse(cible.table.id, q.id, specAuCatalogue, cat());
       if (refuse) ctx.addIssue({ code: 'custom', path: ['cible'], message: `Qualité « ${q.id} » : la table de Cibles « ${cible.table.id} » tire un Groupe absent de sa source d’arguments (« ${refuse} »…).` });
     };
   }), { op: { label: "opération" }, qualites: { label: "Qualités posées" }, cible: { label: "Cible tirée" }, auChoix: { label: "Qualité au choix" }, enMunitions: { label: "en munitions" } }),
@@ -1706,7 +1713,7 @@ const DECLARATIONS_D_OPS = {
       if (arg !== undefined) {
         ctx.addIssue({ code: 'custom', path: ['cible'], message: `Trait « ${id} » : sa Cible est posée (« trait.arg ») ou tirée (« cible »), jamais les deux.` });
       }
-      const refuse = groupeTirableRefuse(cible, id, specAuCatalogue, cat());
+      const refuse = groupeTirableRefuse(cible.table.id, id, specAuCatalogue, cat());
       if (refuse) {
         ctx.addIssue({ code: 'custom', path: ['cible'], message: `Trait « ${id} » : la table de Cibles « ${cible.table.id} » tire un Groupe absent du catalogue de spécialisations de ce Trait (« ${refuse} »…).` });
       }
@@ -1876,6 +1883,17 @@ const DECLARATIONS_D_OPS = {
   testDAgir: nommerChamps(z.strictObject({ op: z.literal('testDAgir'), characteristic: charKeySchema }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" } }),
   /** LDB 09 l.481 ; CRB 028 l.222 */
   mouvementOuAction: nommerChamps(z.strictObject({ op: z.literal('mouvementOuAction') }), { op: { label: "opération" } }),
+  /** VDM 12 l.48 ; CRB 099 l.15 */
+  castingNumberMod: nommerChamps(z.strictObject({ op: z.literal('castingNumberMod'), modificateur: castingNumberModDe(ouReserve(idDe('domain', undefined, { nue: true }), ARG_TEMPLATE)) }), { op: { label: "opération" }, modificateur: { label: "modificateur de Niveau d’Incantation" } }),
+  /** ADE II 04 l.448 */
+  multiplieLesSorts: nommerChamps(z.strictObject({
+    op: z.literal('multiplieLesSorts'), axe: enumNomme({ portee: 'Portée', duree: 'Durée' }), facteur: z.number().int().min(2),
+  }), { op: { label: "opération" }, axe: { label: "axe multiplié" }, facteur: { label: "facteur" } }),
+  /** Lu par `applyMiscast` (`noyau/combatFlow.ts`). ADE II 04 l.450 */
+  imparfaiteMineureIgnoree: nommerChamps(z.strictObject({ op: z.literal('imparfaiteMineureIgnoree') }), { op: { label: "opération" } }),
+  /** Le lanceur d'un Sort échoué perd jusqu'à `plafond` Blessures, une par DR ajouté à son Test (réglage d'incantation du même nom).
+   *  ADE II 04 l.452 */
+  blessuresContreDR: nommerChamps(z.strictObject({ op: z.literal('blessuresContreDR'), plafond: z.number().int().min(1) }), { op: { label: "opération" }, plafond: { label: "Blessures au plus" } }),
   incomingSpellDRMod: nommerChamps(z.strictObject({ op: z.literal('incomingSpellDRMod'), amount: formuleSansTirageSchema }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   castPenalty: nommerChamps(z.strictObject({
     op: z.literal('castPenalty'),
@@ -1940,17 +1958,31 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération"  }, days: { label: "jours" }, dice: { label: "dés" }, disease: { label: "maladie", texte: { regime: "technique"} }, oncePerDisease: { label: "une fois par maladie" }, daysPerSL: { label: "jours par DR" } }),
   diseaseTestMod: nommerChamps(z.strictObject({ op: z.literal('diseaseTestMod'), diseases: refs('maladie').optional(), amount: z.number() }), { op: { label: "opération"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, amount: { label: "quantité" } }),
   suppressSymptom: nommerChamps(z.strictObject({ op: z.literal('suppressSymptom'), symptom: ref(ouReserve(idDe('symptome', undefined, { nue: true }), ARG_TEMPLATE)) }), { op: { label: "opération"  }, symptom: { label: "symptôme" , texte: { regime: "technique"} } }),
-  giveTrapping: nommerChamps(avecApparenceDObjetDonne(z.strictObject({
+  giveTrapping: nommerChamps(avecApparenceDObjetDonne(affinerAvecCatalogues(z.strictObject({
     op: z.literal('giveTrapping'),
     apparence: ref('apparence').optional(),
     objet: objetDonneSpecialisableSchema.optional(),
+    sortTire: sortTireSchema.optional(),
+    cible: tableDeCiblesSchema.optional(),
     custom: z.string().optional(),
     count: formulaSchema.optional(),
     perSL: perSLSchema.optional(),
     price: nommerChamps(z.strictObject({ gold: formulaSchema, silver: formulaSchema, brass: formulaSchema }), { gold: { label: "couronnes d’or" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, silver: { label: "pistoles d’argent" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, brass: { label: "sous de cuivre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }).optional(),
     qualities: refs('quality').optional(),
     aComposer: nommerChamps(z.strictObject({ plafond: formuleSansActeurSchema }), { plafond: { label: "prix maximal en couronnes d’or" } }).optional(),
-  }).refine((o) => !o.aComposer || (!o.objet && o.custom === undefined && !o.qualities), { path: ['aComposer'], message: 'giveTrapping : l’objet à composer se choisit avec l’Activité, la donnée n’en nomme aucun.' })), { op: { label: "opération"  }, apparence: { label: "apparence" }, objet: { label: "objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, price: { label: "prix" }, qualities: { label: "Atouts ajoutés" , texte: { regime: "technique"} }, aComposer: { label: "à composer avec l’Activité" } }),
+  }).refine((o) => !o.aComposer || (!o.objet && o.custom === undefined && !o.qualities), { path: ['aComposer'], message: 'giveTrapping : l’objet à composer se choisit avec l’Activité, la donnée n’en nomme aucun.' }), (lire) => {
+    const { specAuCatalogue } = lire.specialisations('trapping');
+    const cat = lire.catalogueLu('trapping', 'obsessions.json', 'tables.json');
+    return ({ objet, sortTire, cible }, ctx) => {
+      if (!cible) return;
+      if (!objet || objet.spec !== undefined || sortTire) {
+        ctx.addIssue({ code: 'custom', path: ['cible'], message: 'La Cible tirée est la spécialisation d’un objet donné sans spécialisation ni Sort tiré.' });
+        return;
+      }
+      const refuse = groupeTirableRefuse(cible.id, objet.id, specAuCatalogue, cat());
+      if (refuse) ctx.addIssue({ code: 'custom', path: ['cible'], message: `Objet « ${objet.id} » : la table de Cibles « ${cible.id} » tire un Groupe absent de ses spécialisations (« ${refuse} »…).` });
+    };
+  })), { op: { label: "opération"  }, apparence: { label: "apparence" }, objet: { label: "objet" }, sortTire: { label: "Sort tiré que porte l’objet" }, cible: { label: "Cible tirée que porte l’objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, price: { label: "prix" }, qualities: { label: "Atouts ajoutés" , texte: { regime: "technique"} }, aComposer: { label: "à composer avec l’Activité" } }),
   summon: nommerChamps(z.strictObject({
     op: z.literal('summon'),
     creature: ref('creature'),
@@ -2122,6 +2154,16 @@ const controleDeLaFormeInvoquee: ControleSousPortee = (valeur, entree) => {
   return estObjet(modele.shape) ? [] : [{ path: ['form', 'id'], message: 'L’objet de campagne choisi doit déclarer une forme.' }];
 };
 
+/** Refuse les rangées en ligne qui ne couvrent pas d'un seul tenant leur dé, décalé de `mod` ; les DR négatifs ajoutés
+ *  (`addNegativeSL`) portent la dernière au-delà de ses faces. */
+const exigerLaCouvertureDuDe = ({ die, mod = 0, addNegativeSL, entries }: { die: DiceSpec; mod?: number; addNegativeSL?: boolean; entries: { min: number; max: number }[] }, ctx: z.RefinementCtx): void => {
+  const de = deDuParse({ die });
+  if (!de) return;
+  const faces = facesDuDe(de) + mod;
+  const ecarts = ecartsDeCouverture(entries, totalDuDe(de, de.n) + mod, addNegativeSL ? Math.max(faces, ...entries.map((r) => r.max)) : faces, (r) => `la rangée ${r.min}–${r.max}`);
+  if (ecarts.length) ctx.addIssue({ code: 'custom', path: ['entries'], message: `Les rangées ne couvrent pas le ${formatDice(die)} d'un seul tenant : ${ecarts.join(' ; ')}.` });
+};
+
 /** L'op `rollTable`, ses rangées en ligne d'ops `opDeRangee`. */
 const rollTableDe = <O,>(opDeRangee: z.ZodType<O>) => z.union([
     marquerProduit(nommerChamps(z.strictObject({
@@ -2131,7 +2173,7 @@ const rollTableDe = <O,>(opDeRangee: z.ZodType<O>) => z.union([
       addNegativeSL: z.boolean().optional(),
       extraRollsPerStep: z.number().optional(),
       entries: z.array(marquerProduit(nommerChamps(z.strictObject({ min: z.number(), max: z.number(), ops: executeesDe(opDeRangee) }), { min: { label: "minimum" }, max: { label: "maximum" }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'rollTable.entries[]')),
-    }), { op: { label: "opération"  }, die: { label: "dé de tirage" , texte: { regime: "technique"} }, mod: { label: "modificateur" }, addNegativeSL: { label: "ajouter les DR négatifs" }, extraRollsPerStep: { label: "jets supplémentaires par cran" }, entries: { label: "rangées" } }), 'declarationsDOpsRecursives', 'rollTable.inline'),
+    }).superRefine(exigerLaCouvertureDuDe), { op: { label: "opération"  }, die: { label: "dé de tirage" , texte: { regime: "technique"} }, mod: { label: "modificateur" }, addNegativeSL: { label: "ajouter les DR négatifs" }, extraRollsPerStep: { label: "jets supplémentaires par cran" }, entries: { label: "rangées" } }), 'declarationsDOpsRecursives', 'rollTable.inline'),
     tableDeTirageReferencee,
   ], {
     error: (iss) => brancheDeRollTable(iss.input) === undefined
@@ -2811,6 +2853,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Camp / relation', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('relation'), who: actorRefSchema, is: relationOrCampSchema }), { kind: { label: "type"  }, who: { label: "acteur"  }, is: { label: "valeur attendue"  } }), 'conditionDe', 'condition.relation')),
     variante('Possède (Groupe/Talent/Trait)', hasConditionSchema),
     variante('Domaine du Chaos du lanceur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('casterChaosDomain'), is: domaineDuChaosSchema }), { kind: { label: "type"  }, is: { label: "domaine" } }), 'conditionDe', 'condition.casterChaosDomain')),
+    /** VDM 12 l.50 */
+    variante('Domaine de l’objet', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('domaineDeLObjet'), parmi: refs('domain', { min: 1 }) }), { kind: { label: "type" }, parmi: { label: "domaines", texte: { regime: "technique" } } }), 'conditionDe', 'condition.domaineDeLObjet')),
     variante('Atteinte VISIBLE (apparence)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('visiblePassive'), who: actorRefSchema }), { kind: { label: "type"  }, who: { label: "acteur"  } }), 'conditionDe', 'condition.visiblePassive')),
     variante('Est un NAVIRE', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('navire'), who: actorRefSchema }), { kind: { label: "type"  }, who: { label: "acteur"  } }), 'conditionDe', 'condition.navire')),
     // CRB 115 l.136, l.308 ; LDB 85 l.179
@@ -3143,6 +3187,7 @@ function testDeDonnee<E extends z.ZodType, A extends z.core.$ZodShape, O extends
     z.strictObject({ stake: enjeu.optional(), ...champsDuTestAvantLaDecision, ...ajoute, ...champsDuTestApresLaDecision, opposed: opposition.optional() }).superRefine((v, ctx) => {
       nommerCeQueTesteLeJet(v, ctx);
       borneLesVoies(v, ctx);
+      jetteParLInterlocuteur(v, ctx);
       regardeALaVue(v, ctx);
       tranchePlutotQueSeuil(v, ctx);
     }),
@@ -3194,6 +3239,16 @@ function borneLesVoies(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCt
  *  tranche. LDB 12 l.160 ; ZI 02 l.176 */
 function tranchePlutotQueSeuil(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
   if (v.opposed !== undefined && v.requireSL !== undefined) ctx.addIssue({ code: 'custom', path: ['requireSL'], message: '`requireSL` : un Test opposé se tranche par la comparaison des DR (`opposed`), jamais par un DR requis.' });
+}
+
+/** Les champs qu'exclut le Test que jette l'interlocuteur du dialogue : chacun désigne un autre jeteur, ou lui laisse un choix. */
+const CHAMPS_SANS_INTERLOCUTEUR = ['crewTestType', 'testeur', 'ou', 'opposed'] as const;
+
+/** Le Test de l'interlocuteur (`interlocuteur`) : sans aucun champ de `CHAMPS_SANS_INTERLOCUTEUR`. ADE II 04 l.498 */
+function jetteParLInterlocuteur(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
+  if (v.interlocuteur === undefined) return;
+  for (const champ of CHAMPS_SANS_INTERLOCUTEUR)
+    if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test de l’interlocuteur : \`interlocuteur\` exclut \`${champ}\`.` });
 }
 
 /** Les cases regardées (`regarde`) : celles d'un Test à la vue (`sense: 'vue'`). CRB 024 l.31 */
@@ -3264,11 +3319,12 @@ export const testDeSceneSansVoiesSchema = testDeDonnee(authoredStakeSchema, ajou
 
 /** Le Test d'un document de SCÈNE : son enjeu est la phrase que le document écrit (`authoredStakeSchema`,
  *  arbitrage user 2026-08-12, #1262), jamais une clé du catalogue du moteur ; ses voies au choix (`champsDesVoies`) ; les
- *  cases qu'il examine à la vue (`regarde`), dont l'éclairage pour chaque testeur pose ses sources. CRB 024 l.31 */
+ *  cases qu'il examine à la vue (`regarde`), dont l'éclairage pour chaque testeur pose ses sources ; ou l'interlocuteur du
+ *  dialogue, qui le jette à la place des héros (`interlocuteur`). CRB 024 l.31 ; ADE II 04 l.498 */
 export const testDeSceneSchema = testDeDonnee(
   authoredStakeSchema,
-  { ...ajoutDuTestDeScene, ...champsDesVoies, regarde: z.array(ptSchema).min(1).optional() },
-  { ...metaDeLAjoutDuTestDeScene, ...metaDesVoies, regarde: { label: 'cases regardées' } },
+  { ...ajoutDuTestDeScene, ...champsDesVoies, regarde: z.array(ptSchema).min(1).optional(), interlocuteur: z.literal(true).optional() },
+  { ...metaDeLAjoutDuTestDeScene, ...metaDesVoies, regarde: { label: 'cases regardées' }, interlocuteur: { label: 'jeté par l’interlocuteur', hint: 'Le personnage du dialogue fait le Test ; un objet du groupe peut le lui rendre plus dur' } },
   opposeSchema,
 );
 
@@ -3634,6 +3690,10 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   incomingAttackMod: 'Modif. au toucher de l’attaquant',
   incomingTestMod: 'Modif. aux Tests contre le porteur',
   incomingAdvantage: 'Avantage donné à l’attaquant',
+  castingNumberMod: 'Modif. au Niveau d’Incantation des Sorts lancés',
+  multiplieLesSorts: 'Portée ou Durée des Sorts lancés multipliée',
+  imparfaiteMineureIgnoree: 'Ignore une Incantation Imparfaite Mineure',
+  blessuresContreDR: 'Blessures perdues contre des DR à un Sort échoué',
   incomingSpellDRMod: 'Modif. au DR des Sorts qui l’affectent (par point/Indice)',
   sbBonus: '+Bonus de Force aux Dégâts',
   endPsych: 'Fin d’un état psychologique',
@@ -4439,6 +4499,47 @@ export const preparationDObjetSchema = nommerChamps(z.strictObject({
   consumable: { label: 'Effets à la consommation' },
   consumableDuration: { label: 'Durée de l’effet consommé' },
   dose: { label: 'Dose', hint: 'Période au cours de laquelle un même buveur ne prend qu’une dose de cette préparation' },
+});
+const effetsDeLaLectureSchema = flowDeConsommableSchema.optional();
+const metaDesEffetsDeLaLecture = { effets: { label: 'Effets à l’usage réussi' } };
+/** Le Sort que lance un objet : lu par un Test de Langue (parchemin), ou lancé `sansTest` (anneau de sort), celui de sa fiche
+ *  (`sort`) ou de sa spécialisation. ADE II 04 l.418-422, l.459-467 ; VDM 12 l.61-67 */
+export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerChamps(z.strictObject({
+  talent: ref('talent'),
+  langue: specDe('skill', 'langue'),
+  difficulte: difficultySchema,
+  difficulteDesAutresLangues: difficultySchema,
+  effets: effetsDeLaLectureSchema,
+}), {
+  talent: { label: 'Talent requis', hint: 'Talent sans lequel personne ne lit l’objet' },
+  langue: { label: 'Langue des mots de commande', texte: { regime: 'technique' }, hint: 'Spécialisation de Langue de l’objet qui n’en nomme pas une autre' },
+  difficulte: { label: 'Difficulté du Test' },
+  difficulteDesAutresLangues: { label: 'Difficulté dans une autre langue', hint: 'Quand l’exemplaire est écrit dans une autre langue' },
+  ...metaDesEffetsDeLaLecture,
+})), variante('Lancé sans Test', nommerChamps(z.strictObject({
+  sansTest: z.literal(true),
+  sort: ref('spell').optional(),
+  effets: effetsDeLaLectureSchema,
+}), {
+  sansTest: { label: 'Sans Test', hint: 'Le Sort part à +0 DR' },
+  sort: { label: 'Sort de l’objet', hint: 'Sans lui, le Sort est la spécialisation de l’exemplaire' },
+  ...metaDesEffetsDeLaLecture,
+}))]);
+/** VDM 12 l.75-79 */
+export const ecritureDeSortSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
+  talent: ref('talent'),
+  outil: ref('trapping'),
+  supports: listeCle(ref('trapping'), 'id', { min: { taille: 1, message: 'l’objet s’écrit sur au moins un support' } }),
+  test: testFixeSchema,
+  ...cibleEtendueSchema.shape,
+  minutesParTest: z.number().int().positive(),
+}), 'skill', 'difficulty'), {
+  talent: { label: 'Talent requis', hint: 'Talent sans lequel personne n’écrit l’objet' },
+  outil: { label: 'Outil requis' },
+  supports: { label: 'Supports vierges', hint: 'Les objets sur lesquels l’objet s’écrit ; un exemplaire est employé' },
+  test: { label: 'Test étendu' },
+  ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
+  minutesParTest: { label: 'Durée de chaque Test, en minutes' },
 });
 /** La feuille `ops` de scène : les GameOp ciblées, ops du monde, de navire et attaques subies comprises. #5650 #5663 */
 export const effectOpDeSceneSchema = DE_SCENE.effectOp;

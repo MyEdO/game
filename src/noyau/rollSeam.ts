@@ -1187,6 +1187,8 @@ export interface ChoiceSpec {
   piegeLame?: PendingBladeTrap;
   /** CHARGE de l'applier de garde (`gardeDeDeuxJets`) : l'étape doublée et ses deux jets. */
   deuxJets?: PendingDeuxJets;
+  /** CHARGE de l'applier `imparfaiteAIgnorer` : l'Imparfaite qui se tire si elle est subie. ADE II 04 l.450 */
+  incantationImparfaite?: PendingMiscastStep;
   meta?: CascadeStepMeta;
   /** L'étape s'annule sans choix (`annulerLEtapeCourante`), ses étapes de `remplacement` posées derrière elle. */
   annulable?: CascadeStep['annulable'];
@@ -1230,6 +1232,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     ...(spec.deviation ? { deviation: spec.deviation } : {}),
     ...(spec.piegeLame ? { piegeLame: spec.piegeLame } : {}),
     ...(spec.deuxJets ? { deuxJets: spec.deuxJets } : {}),
+    ...(spec.incantationImparfaite ? { incantationImparfaite: spec.incantationImparfaite } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
     ...(spec.annulable ? { annulable: spec.annulable } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `choiceStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.

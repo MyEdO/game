@@ -197,6 +197,7 @@ import { ConjureForm, conjureFormOptions, equipConjuredWeapon, specDArmeInvoquee
 import { polymorphOps } from './polymorph';
 import { jusquALaFinDuProchainTourDe, jusquALaFinDuTourDe, type Duration } from './duration';
 import { memeSource, suspendSource } from './suspension';
+import { tirerLeSort } from './lecture'; // cycle runtime (lecture→items→ops) : appelé à l'application, jamais à l'init du module
 import { deitySkills, priestCult } from './magic'; // cycle runtime (magic→ops) : appelé à l'application, jamais à l'init du module
 import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagnerLElan, perdreLElan, type Elan } from './elan';
 // Type-only (effacé à la compilation) : la FORME unifiée des effets « à la touche » d'une arme
@@ -827,7 +828,8 @@ export interface OpsCtx {
    *  user 2026-07-18 — « les GameOps sont rattachés à quelque chose »). `sourceSpellId` reste le canal
    *  SPÉCIFIQUE des sorts (anti-spam de buff côté IA) : les deux cohabitent, aucun n'est redondant. */
   source?: EffectSource;
-  /** L'uid de l'objet en jeu, parmi les objets de la cible, que visent `poserDesQualites` et `taillerLObjet`. ADE II 04 l.150-183, l.322-337 */
+  /** L'uid de l'objet en jeu, parmi les objets de la cible, que visent `poserDesQualites` et `taillerLObjet` ; dans une même
+   *  liste d'ops, celui que `giveTrapping` vient de donner. ADE II 04 l.150-183, l.322-337, l.434-438 */
   objet?: string;
   /** Le tirage en cours ne rend aucune munition (`poserDesQualites.enMunitions`). ADE II 04 l.250 */
   sansMunitions?: true;
@@ -1657,7 +1659,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   //  Le marquage des Blessures au total (`blessuresAuTotal`, #3060) y descend : la liste qui porte
   //  l'`attrMod` couvre ses descentes.
   const blessuresAuTotal = ctx.blessuresAuTotal ?? (ops.some((o) => o.op === 'attrMod' && o.attr === 'wounds' && o.auTotal) ? true : undefined);
-  const imbrique = (extra?: Partial<OpsCtx>): OpsCtx => ({ ...ctx, blessuresAuTotal, ...extra, catalogue: cat, des: undefined });
+  let uidEnJeu = ctx.objet;
+  const imbrique = (extra?: Partial<OpsCtx>): OpsCtx => ({ ...ctx, blessuresAuTotal, objet: uidEnJeu, ...extra, catalogue: cat, des: undefined });
   // LE DÉ D'UNE OP (#1508), seul point de consommation du canal : la valeur POSÉE par la porte pour le
   // champ DÉCLARÉ (`DES_DUNE_OP`), à défaut le tirage — au même point du rng qu'avant le canal. Le
   // `case` ne connaît ni la clé ni sa graphie : il nomme son CHAMP, comme la déclaration.
@@ -1671,7 +1674,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
     if (!d) throw new Error(`op « ${ops[rang]?.op} » : dé « ${champ} » non DÉCLARÉ (DES_DUNE_OP) — la porte ne peut pas l'ouvrir, et il tomberait en silence.`);
     return ctx.des?.get(cleDeDe(rang, champ)) ?? rollDice(d.spec, rng);
   };
-  const objetEnJeu = (op: string): ItemInstance => garanti(target.items?.find((it) => it.uid === ctx.objet), ctx.objet ?? op, 'objet en jeu');
+  const objetEnJeu = (op: string): ItemInstance => garanti(target.items?.find((it) => it.uid === uidEnJeu), uidEnJeu ?? op, 'objet en jeu');
   for (const [iOp, o] of ops.entries()) {
     if (opSansObjet(target, o, ctx)) continue;
     switch (o.op) {
@@ -2054,7 +2057,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const enJeu = objetEnJeu(o.op);
         if (estOpAChoix(o)) {
           const options = qualitesAuChoix(o.auChoix, enJeu, cat).map((id) => ({ key: id, label: libelleDeRef('qualities', { id }, undefined, cat) }));
-          if (options.length && !ctx.onChoixDOp?.(target, o, options, ctx)) lines.push(...applyOps(target, [resoudreLeChoixDOp(o, options[0].key, cat)], ctx));
+          if (options.length && !ctx.onChoixDOp?.(target, o, options, { ...ctx, objet: uidEnJeu })) {
+            lines.push(...applyOps(target, [resoudreLeChoixDOp(o, options[0].key, cat)], { ...ctx, objet: uidEnJeu }));
+          }
           break;
         }
         const sorte = o.enMunitions?.objets.find((id) => chargeLArme(resoudreTrapping, { trappingId: id, subType: resoudreTrapping(id)?.subType?.id }, enJeu, cat));
@@ -2542,9 +2547,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         let unites = 0;
         for (let i = 0; i < n; i++) {
           const objet = itemFromGive(
-            { ...o, trappingId: o.objet?.id, spec: o.objet?.spec, price }, ctx.idNeuf, source, ctx.resolveTrapping, { ...contexteDeNaissanceDObjet(target, cat), trajet: ctx.trajet }, cat,
+            { ...o, trappingId: o.objet?.id, spec: o.sortTire ? tirerLeSort(o.sortTire, rng, cat) : o.cible ? tirerUneCible(o.cible.id, rng, cat) : o.objet?.spec, price }, ctx.idNeuf, source, ctx.resolveTrapping, { ...contexteDeNaissanceDObjet(target, cat), trajet: ctx.trajet }, cat,
           );
           recevoirLObjet(target, objet, cat);
+          uidEnJeu = objet.uid;
           unites += unitesDeLObjet(objet);
         }
         const nom = dataLabel(giveTrappingLabel(o, ctx.resolveTrapping, cat));
@@ -3164,7 +3170,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         } else {
           const saisisseur = o.saisie ? garanti(ctx.caster, 'disarm', 'auteur qui saisit l’arme') : undefined;
           const recoit = saisisseur
-            ? (_c: Combatant, objet: ItemInstance) => { recevoirEnMainLibre(saisisseur, objet, cat); emettre(saisisseur, faitDePossession(saisisseur, objetPossede(objet), unitesDeLObjet(objet))); }
+            ? (_c: Combatant, objet: ItemInstance) => { recevoirEnMainLibre(saisisseur, objet, cat); emettre(saisisseur, faitDePossession(saisisseur, objetPossede(objet, cat), unitesDeLObjet(objet))); }
             : ctx.onLacher;
           if (!ganteletRetient(target, tenue, sortie, cat)) {
             const chute: Applique = [];

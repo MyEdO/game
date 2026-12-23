@@ -46,6 +46,8 @@ import {
   REGIMES_DES_EFFETS_DECLENCHES,
   triggeredEffectSchema,
   preparationDObjetSchema,
+  ecritureDeSortSchema,
+  lectureDeSortSchema,
 } from '../grammaire/mecanique';
 import {
   consequenceDeManiementSchema,
@@ -199,12 +201,14 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   subType: { id: string } | null;
   shape?: { id: string };
   gatedByRule?: { id: string };
-  remplace?: readonly string[];
   specsSource?: string;
   consumable?: unknown;
   consumableDuration?: unknown;
   preparation?: PreparationId;
   preparations?: readonly { id: PreparationId; consumable?: unknown; consumableDuration?: unknown }[];
+  lecture?: object;
+  ecriture?: object;
+  remplace?: readonly string[];
   variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'consumableDuration' | 'preparation' | 'preparations'>>)[];
 };
 
@@ -305,6 +309,8 @@ const doc = document(
     reutilisable: z.literal(true).optional(),
     /** ADE II 04 l.465-468 */
     recharge: rechargeSchema.optional(),
+    /** ADE II 04 l.442 */
+    enMainPrincipale: z.literal(true).optional(),
     container: contenantSchema.optional(),
     /** VDM 02 l.165 */
     niPerGram: z.number().optional(),
@@ -337,9 +343,12 @@ const doc = document(
     saisons: z.array(saisonSchema).min(1).optional(),
     /** VDM 12 l.149 */
     difficulteDesIngredients: z.int().multipleOf(10).optional(),
-    /** VDM 12 l.364 ; LDB 69 l.5-34 */
+    /** VDM 12 l.364 ; LDB 69 l.5-30 */
     specsSource: specsSourceDObjetSchema.optional(),
-    /** LDB 23 l.76 ; LDB 69 l.5-34 ; CRB 093 l.5-41 */
+    /** ADE II 04 l.420-422 ; VDM 12 l.63-67 */
+    lecture: lectureDeSortSchema.optional(),
+    ecriture: ecritureDeSortSchema.optional(),
+    /** LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
     outillage: outillageSchema.optional(),
   },
   {
@@ -415,6 +424,7 @@ const doc = document(
     preparation: { label: 'Préparation par défaut', hint: 'La forme sous laquelle l’objet s’emploie d’ordinaire' },
     preparations: { label: 'Autres préparations', hint: 'Les autres formes sous lesquelles l’objet s’emploie, chacune avec ses effets, sa durée et sa Dose' },
     reutilisable: { label: 'Réutilisable', hint: 'L’usage ne consomme pas l’objet : il reste à son porteur (outil, nécessaire)' },
+    enMainPrincipale: { label: 'Tenu en main principale', hint: 'L’objet n’agit que tenu en main principale' },
     recharge: { label: 'Recharge', hint: 'Usages de l’objet par période, comptés sur chaque exemplaire : l’usage ne le consomme pas' },
     container: { label: 'Capacité de contenant', hint: 'Quantité que l’objet peut ranger' },
     niPerGram: {
@@ -449,6 +459,8 @@ const doc = document(
     saisons: { label: 'Saisons', hint: 'Les saisons où l’herbe se récolte ; hors saison, sa Disponibilité baisse d’un cran' },
     difficulteDesIngredients: { label: 'Difficulté des ingrédients', hint: 'Le modificateur du Test de Savoir (Herbes) qui réunit les ingrédients d’une cuvée' },
     specsSource: { label: 'Registre de spécialisations', hint: 'Les entrées que désigne la spécialisation de l’objet' },
+    lecture: { label: 'Lecture du Sort', hint: 'Le Test qui lance le Sort que l’objet porte, ou aucun ; le Sort lancé détruit l’objet, ou dépense sa recharge' },
+    ecriture: { label: 'Écriture en cours de partie', hint: 'Le Test étendu qui prépare l’objet ; lancer ensuite son Sort l’y inscrit' },
     outillage: { label: 'Outillage', hint: 'Les outils ou l’atelier qu’exige la fabrication d’un ouvrage, et les Métiers qu’ils servent' },
     remplace: {
       label: 'Types d’armure remplacés',
@@ -496,6 +508,10 @@ const doc = document(
           // Le TYPE est la matière ; la SILHOUETTE est sa forme, racine du catalogue des apparences (#2948).
           if (e.shape === undefined && formes.some(({ categorie }) => categorie === 'armor'))
             ctx.addIssue({ code: 'custom', path: ['shape'], message: `${e.id} : une armure porte sa forme (\`shape\`, racine de apparences.json)` });
+          if (e.lecture && ('sort' in e.lecture && e.lecture.sort ? e.specsSource !== undefined : e.specsSource !== 'sorts'))
+            ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : l'objet qui lance un Sort le tient de sa fiche (\`lecture.sort\`) ou de sa spécialisation (\`specsSource\` « sorts »), jamais des deux` });
+          if (e.ecriture && !e.lecture)
+            ctx.addIssue({ code: 'custom', path: ['ecriture'], message: `${e.id} : un objet s’écrit quand il se lit (\`lecture\`)` });
           affinerLesQualites(e, e, ctx);
           e.variants?.forEach((variante, i) => affinerLesQualites({ ...e, categorie: variante.categorie ?? e.categorie }, {
             qualities: variante.qualities ?? e.qualities,

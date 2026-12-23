@@ -29,6 +29,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
 import {
   avecLArgument,
+  type ArgumentDInstance,
   type EffectTrigger,
   flowHasTest,
   flowHasFreeAttack,
@@ -41,6 +42,7 @@ import {
   type ActorView,
   flowLitLaCondition,
 } from '../engine/flowCore';
+import { argumentDeLObjet } from '../engine/argumentDeLObjet';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { tenuEnPleineLumiere } from './visionState';
 import { armureUtilisable, qualitesQuiServent } from '../engine/pieceDArmure';
@@ -101,9 +103,11 @@ function withSource(effects: TriggeredEffect[], source: EffectSource): Triggered
 /** PARAMÈTRE un effet de Trait ou de Qualité par l'ARGUMENT d'instance du porteur (`avecLArgument`), la Difficulté de ses Tests et
  *  États `argDifficulty` étant celle que désigne l'arg (`difficulteDeLArg`). Immuable. LDB 85 l.423-425 */
 function withArg(effects: TriggeredEffect[], arg?: string, value?: number): TriggeredEffect[] {
-  const instance = { arg, valeur: value, ...(arg ? { difficulte: difficulteDeLArg(arg) } : {}) };
-  return effects.map((eff) => ({ ...eff, flow: avecLArgument(eff.flow, instance) }));
+  return paramettre(effects, { arg, valeur: value, ...(arg ? { difficulte: difficulteDeLArg(arg) } : {}) });
 }
+
+const paramettre = (effects: TriggeredEffect[], instance: ArgumentDInstance): TriggeredEffect[] =>
+  effects.map((eff) => ({ ...eff, flow: avecLArgument(eff.flow, instance) }));
 
 /** Les déclencheurs qui reçoivent leur arme (`TriggerCtx.weapon`) : celle du coup, ou celle qui sort du fourreau. */
 const DECLENCHEURS_D_UNE_ARME: ReadonlySet<EffectTrigger> = new Set(['onHit', 'onCrit', 'onAttackResolved', 'onDegaine']);
@@ -135,7 +139,7 @@ export function effectSourcesOf(
   const qualitesLues = new Set(qualitesDeLArme.map((q) => refKey(q.id, q.instance.arg)));
   for (const it of actor.items ?? []) {
     const d = isHeld(actor, it) ? ficheDObjetPorte(it, resolveTrapping) : undefined;
-    if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'objet', id: d.id }), cap: 1, key: `item:${it.uid}`, label: d.label });
+    if (d?.effects?.length) out.push({ effects: withSource(paramettre(d.effects, argumentDeLObjet(it, d, cat, actor)), { kind: 'objet', id: d.id }), cap: 1, key: `item:${it.uid}`, label: d.label });
     if (it.kind === 'armor' && !armureUtilisable(it, cat)) continue;
     const estUneArme = it.kind === 'melee' || it.kind === 'distance';
     for (const q of qualitesQuiServent(actor, it, cat)) {
@@ -509,9 +513,10 @@ export function ciblesDeLEffet(
     (eff.on !== 'engages' || trigger !== 'onRoundStart' || resteEngageAuRoundSuivant(actor, t))
     // On n'applique pas un effet à une cible DÉJÀ hors de combat (pas d'éclaboussure sur un cadavre) —
     // SAUF le PORTEUR réagissant à SON PROPRE événement (`on:'self'`) : une unité doit pouvoir réagir à
-    // sa propre chute (Démoniaque banni à 0 PB, futur « éclate/se dédouble à la mort »). Les déclencheurs
+    // sa propre chute (Démoniaque banni à 0 PB, futur « éclate/se dédouble à la mort »), et SAUF la victime
+    // d'`onKill`, hors de combat par définition. Les déclencheurs
     // de FRONTIÈRE de round (`onRoundEnd`/`onRoundStart`) filtrent eux-mêmes les hors-combat côté appelant.
-    && !(isOutOfAction(t, cat) && t.id !== actor.id)
+    && !(isOutOfAction(t, cat) && t.id !== actor.id && trigger !== 'onKill')
     // Effet OPT-IN (`optional`, RAW « Vous pouvez… » — Contrôle de la Frénésie LDB 10) : seul un porteur
     // SURFACÉ décide (`surfaceOf` — le siège qui le tient, quel qu'il soit, en cadence manuelle ; fin de
     // Round : sauté par le bus, COLLECTÉ en étape de CHOIX par

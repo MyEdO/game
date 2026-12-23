@@ -86,7 +86,8 @@ import { rollDice, type RNG } from './dice';
 import { reverseRoll } from './tests';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
 import { resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
-import { toBrass, type Money } from './money';
+import { fromBrass, toBrass, type Money } from './money';
+import { refKey } from './careerSlots';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { itemCapability, type CapaciteDObjet } from './capabilities';
@@ -281,6 +282,7 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   niPerGram: false,
   niConsumedPerDR: false,
   passive: false,
+  enMainPrincipale: false,
   prosthesisTraining: false,
   capabilities: true,
   improvised: false,
@@ -802,8 +804,8 @@ export const prisesEntieres = (c: Combatant, objets: readonly ItemInstance[]): R
   return Object.fromEntries((c.items ?? []).filter((i) => uids.has(i.uid) || (i.inside !== undefined && uids.has(i.inside))).map((i) => [i.uid, unitesDeLObjet(i)]));
 };
 
-/** Retire de `c` les unités `prises` (uid → unités) : un paquet décroît, un objet épuisé sort, ce qu'il contenait et que
- *  `prises` laisse n'est plus rangé, puis l'équipement se re-dérive ; dit dans `a`, sous `source`, un fait `possession` par bien retiré (son trapping, sinon son instance), ses
+/** Retire de `c` les unités `prises` (uid → unités) : un paquet décroît, et la valeur de marché de son lot avec lui, un objet épuisé sort, ce qu'il contenait et que
+ *  `prises` laisse n'est plus rangé, puis l'équipement se re-dérive ; dit dans `a`, sous `source`, un fait `possession` par bien retiré (son trapping et sa spécialisation, sinon son instance), ses
  *  unités sommées. Mute `c`. */
 export function retirerLesUnites(
   c: Combatant, prises: Readonly<Record<string, number>>, a: Applique, source: SourceDuFait | undefined, cat: Catalogue,
@@ -812,15 +814,16 @@ export function retirerLesUnites(
   c.items = (c.items ?? []).flatMap((i) => {
     const m = prises[i.uid];
     if (!m) return [i];
-    const cle = i.trappingId ?? i.uid;
+    const cle = i.trappingId ? refKey(i.trappingId, i.spec) : i.uid;
     sorties.set(cle, { it: sorties.get(cle)?.it ?? i, n: (sorties.get(cle)?.n ?? 0) + m });
-    const reste = unitesDeLObjet(i) - m;
-    return reste > 0 ? [{ ...i, qty: reste }] : [];
+    const unites = unitesDeLObjet(i);
+    const reste = unites - m;
+    return reste > 0 ? [{ ...i, qty: reste, ...(i.valeurDeMarche ? { valeurDeMarche: fromBrass(Math.round((toBrass(i.valeurDeMarche) * reste) / unites)) } : {}) }] : [];
   });
   const restants = new Set(c.items.map((i) => i.uid));
   for (const i of c.items) if (i.inside !== undefined && i.inside in prises && !restants.has(i.inside)) i.inside = undefined;
   recomputeLoadout(c, cat);
-  for (const { it, n } of sorties.values()) a.push(entreeDeFait(c, faitDePossession(c, objetPossede(it), -n), source));
+  for (const { it, n } of sorties.values()) a.push(entreeDeFait(c, faitDePossession(c, objetPossede(it, cat), -n), source));
 }
 
 /** Objet « custom » minimal (trinket / objet de quête) quand le nom n'est PAS un vrai trapping de la
@@ -848,7 +851,7 @@ export function itemFromGive(
 }
 
 /** Paramètres de construction d'une instance d'objet. */
-type DonDObjet = { trappingId?: string; spec?: string; custom?: string; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[]; price?: Money };
+type DonDObjet = { trappingId?: string; spec?: string; custom?: string; langue?: string; qty?: number; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[]; price?: Money };
 
 /** Le gabarit de l'objet d'un Effet `giveTrapping` : la couture de `itemFromGive`, sans uid. */
 function gabaritDuDon(
@@ -860,8 +863,10 @@ function gabaritDuDon(
 ): GabaritDObjet {
   const it = (give.trappingId ? gabaritSpecialise({ id: give.trappingId, spec: give.spec }, resolveTrapping, cat) : null) ?? gabaritCustom(give.custom ?? give.trappingId ?? 'Objet');
   if (source) it.source = source;
+  if (give.langue) it.langue = give.langue;
   if (give.teinte) it.teinte = give.teinte.id;
   if (give.price) it.valeurDeMarche = give.price;
+  if (give.qty !== undefined) it.qty = give.qty;
   it.qualities = withGiveQualities(it.qualities, give);
   return deciderALaNaissance(it, contexte, resolveTrapping, give.apparence, cat);
 }
@@ -876,24 +881,24 @@ export function withGiveQualities(base: QualityInstance[], give: { qualities?: s
  *  magiques ajoutées. Même liste que l'objet effectivement reçu (apply) → sert l'AFFICHAGE des chips de
  *  butin, qu'elles vivent dans la def (objet catalogué) ou sur l'Effet (magique). */
 export function giveTrappingQualities(
-  give: { objet?: { id: string }; custom?: string; qualities?: string[] },
+  give: { objet?: { id: string; spec?: string }; custom?: string; qualities?: string[] },
   resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): QualityInstance[] {
-  const gabarit = gabaritDuDon({ ...give, trappingId: give.objet?.id }, undefined, resolveTrapping ?? trappingDuCatalogue(cat), undefined, cat);
+  const gabarit = gabaritDuDon({ ...give, trappingId: give.objet?.id, spec: give.objet?.spec }, undefined, resolveTrapping ?? trappingDuCatalogue(cat), undefined, cat);
   return resolveQualities(objetAuProfilEffectif(gabarit, cat), cat).map((r) => r.instance);
 }
 
-/** Libellé d'affichage d'un Effet `giveTrapping` (catalogue → label et sa spécialisation, sinon nom custom). */
+/** Libellé d'affichage d'un Effet `giveTrapping` (catalogue → label et sa spécialisation, sinon nom custom), et les unités de son lot. */
 export function giveTrappingLabel(
-  give: { objet?: { id: string; spec?: string }; custom?: string },
+  give: { objet?: { id: string; spec?: string }; custom?: string; qty?: number },
   resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): string {
   const id = give.objet?.id;
-  if (!id) return give.custom ?? 'Objet';
-  const base = (resolveTrapping ?? trappingDuCatalogue(cat))(id)?.label ?? id;
-  return give.objet?.spec ? refLabel('trappings', { id, spec: give.objet.spec }, base, cat) : base;
+  const base = id ? (resolveTrapping ?? trappingDuCatalogue(cat))(id)?.label ?? id : give.custom ?? 'Objet';
+  const nom = id && give.objet?.spec ? refLabel('trappings', { id, spec: give.objet.spec }, base, cat) : base;
+  return give.qty !== undefined && give.qty > 1 ? t('eff.lotDonne', { objet: nom, unites: give.qty }) : nom;
 }
 
 /** Libellé D'AFFICHAGE d'une instance d'objet, DÉRIVÉ de son id STABLE (`trappingId` → libellé FR du
@@ -901,10 +906,11 @@ export function giveTrappingLabel(
  *  pour les objets du narratif et les objets personnalisés. SOURCE UNIQUE de l'affichage
  *  du nom d'un objet catalogué (fiche/sac/pickers) : un objet CATALOGUÉ ne rend jamais son id brut, même si
  *  son champ `label` a dérivé (save ancienne, donnée fautive). */
-export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'subType'>, cat: Catalogue = catalogueDuProcessus()): string {
+export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'subType' | 'ebauche'>, cat: Catalogue = catalogueDuProcessus()): string {
   if (!it.trappingId) return it.label;
   const categorie = groupeDeSiege(it.subType, cat) ? 'siegeEngines' : 'trappings';
-  return refLabel(categorie, { id: it.trappingId, spec: it.spec }, it.label, cat);
+  const nom = refLabel(categorie, { id: it.trappingId, spec: it.spec }, it.label, cat);
+  return it.ebauche ? t('objet.ebauche', { objet: nom }) : nom;
 }
 
 /** LDB 61 l.5 · LDB 10 l.271 · ADE II 02 l.751 */

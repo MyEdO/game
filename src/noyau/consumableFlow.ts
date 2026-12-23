@@ -27,12 +27,13 @@ import {
   usageConsommeLObjet,
   type PeriodeDeDose,
   usageDe,
+  refusDUsage,
 } from '../engine/consumables';
-import { decharger, rechargeA } from '../engine/recharge';
+import { decharger } from '../engine/recharge';
 import type { Applique } from '../engine/faits';
 import { entiteDAction } from './combatLog';
 import { catalogueDu } from '../engine/catalogueDu';
-import { ficheDObjetPorte, isWearable, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { ficheDObjetPorte, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { evalCondition, executerFlow, type ArretDeFlow, type Condition, type ConditionCtx, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -179,20 +180,18 @@ function competenceManquante(f: Flow, cc: ConditionCtx): Extract<Condition, { ki
   return f.sinon ? competenceManquante(f.sinon, cc) : f.condition.kind === 'skill' ? f.condition : undefined;
 }
 
-/** Refus de consommer `item` sous sa préparation `preparation` quand `hero` n'est pas en jeu (`refusHorsDuJeu`), quand il ne
- *  porte pas l'objet qui se porte (ADE II 04 l.467), quand le pouvoir de l'objet se recharge (`rechargeA`, ADE II 04
- *  l.465-468), quand il en a déjà pris sa dose dans la période en cours (LDB 72 l.22-30), quand la Compétence de sa
- *  préparation manque (`competenceManquante`), quand son Flow ne lui poserait rien (ses conditions jugées sur lui), ou quand
+/** Refus de consommer `item` sous sa préparation `preparation` quand `hero` n'est pas en jeu (`refusHorsDuJeu`), quand
+ *  l'objet n'est ni porté, ni tenu, ni chargé (`refusDUsage`), quand il en a déjà pris sa dose dans la période en cours
+ *  (LDB 72 l.22-30), quand la Compétence de sa préparation manque (`competenceManquante`), quand son Flow ne lui poserait
+ *  rien (ses conditions jugées sur lui), ou quand
  *  son effet réussi n'aurait rien à lui changer (`reussiteSansObjet`, jugée avant le Test au boire) : l'objet n'est pas
  *  perdu pour rien. Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation.
  *  LDB 72 l.24 */
 export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow, preparation?: PreparationId): RaisonDuRefus | null {
   const horsDuJeu = refusHorsDuJeu(s, hero);
   if (horsDuJeu) return horsDuJeu;
-  if (isWearable(item, catalogueDu(s)) && !item.equipped) return { motif: 'objetNonPorte', qui: nomDe(hero), objet: dataLabel(item.label) };
-  const pouvoir = pouvoirDeLObjet(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s)));
-  const prete = pouvoir && rechargeA(item, pouvoir, s.gameTime);
-  if (prete != null) return { motif: 'objetEnRecharge', objet: dataLabel(item.label), heures: Math.ceil((prete - s.gameTime) / 60) };
+  const usage = refusDUsage(hero, item, s.gameTime, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), catalogueDu(s));
+  if (usage) return usage;
   const dose = doseDe(s, item, preparation);
   if (dose && doseDejaPrise(hero, dose.cle, dose.periode, dose.jour)) return { motif: 'doseDejaPrise', qui: nomDe(hero), objet: dataLabel(item.label), periode: dose.periode };
   const cc = drinkerCtx(s, hero);
@@ -225,9 +224,9 @@ export function payerLUsage(s: EtatDeConsommation, hero: Combatant, item: ItemIn
 
 /** Exécute le Flow d'un consommable, sous sa préparation `preparation`, sur son buveur (durée résolue + bake, puis la voie du contexte). */
 export function runConsumable(
-  get: Get, set: SetFn, hero: Combatant, item: ItemInstance, preparation?: PreparationId,
+  get: Get, set: SetFn, hero: Combatant, item: ItemInstance,
+  { preparation, flow = consommableDe(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, preparation) }: { preparation?: PreparationId; flow?: ReturnType<typeof consommableDe> } = {},
 ): void {
-  const flow = consommableDe(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, preparation);
   if (!flow) return;
   const now = get().gameTime;
   const fiche = ficheDObjetPorte(item, objetDuNarratif(get().campaignNarratif, get().catalogue));

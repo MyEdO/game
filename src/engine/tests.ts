@@ -494,7 +494,7 @@ export function lireLeSeuil(roll: number, target: number): Pick<TestResult, 'sl'
 }
 
 /** L'issue d'un Test de groupe composée des DR de ses jets (Test d'équipage, MDG 14 l.19) : le total `sl` et le verdict
- *  `success` que la règle du groupe en tire. Seule porte d'une issue qui ne sort pas d'un dé contre une cible. */
+ *  `success` que la règle du groupe en tire, ou le +0 DR d'un Sort lancé sans Test (ADE II 04 l.459). Seule porte d'une issue qui ne sort pas d'un dé contre une cible. */
 export function issueAgregee(sl: number, success: boolean): Pick<TestResult, 'sl' | 'success'> {
   return { sl: enDR(sl), success: enVerdict(success) };
 }

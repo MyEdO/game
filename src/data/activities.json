@@ -5555,59 +5555,6 @@
     }
   },
   {
-    "id": "ecrire-des-parchemins",
-    "type": "activities",
-    "label": "Écrire des parchemins",
-    "icon": "navigation/memoriser",
-    "contexts": [
-      "interlude"
-    ],
-    "flow": {
-      "kind": "test",
-      "test": {
-        "skill": {
-          "id": "savoir",
-          "spec": "magie"
-        },
-        "difficulty": "intermediaire"
-      },
-      "reussite": {
-        "kind": "sequence",
-        "etapes": []
-      },
-      "echec": {
-        "kind": "sequence",
-        "etapes": []
-      }
-    },
-    "temps": {
-      "activites": 1
-    },
-    "source": {
-      "book": "vents-de-la-magie",
-      "page": 153
-    },
-    "desc": "Il est possible de créer des parchemins en entreprenant l'Activité *Artisanat* comme cela est expliqué dans **Archives de l'Empire Vol. II**. Un lanceur de sorts peut également créer un parchemin en cours de partie selon le procédé suivant :\n\n- 0 Il doit avoir accès au Sort qu'il souhaite lier, grâce à sa mémoire ou à l'aide d'un grimoire.\n- 0 Il doit posséder un nécessaire d'écriture et un parchemin ou du papier vélin.\n- 0 Il doit avoir le Talent *Lire/Écrire*.\n- 0 Il doit effectuer un Test étendu de **Savoir (Magie) Intermédiaire (+0)**, totalisant 20 DR (chaque Test dure 1 minute).\n- 0 Il doit lancer le Sort sans Incantation Imparfaite et peut se servir de la Focalisation. S'il réussit, le Sort n'est pas lancé, mais est correctement inscrit sur le parchemin. S'il échoue, le parchemin est détruit.",
-    "maison": "Le Test est ÉTENDU et totalise 20 DR (chaque Test dure 1 minute) : ActivityDef.extended n'exprime qu'un DR PAR Étape de voyage, pas une cible cumulée — la cible de 20 DR reste non exprimable sans résolveur (patron craftExtended).",
-    "blocked": {
-      "ticket": "#890",
-      "raison": "Un objet générique `parchemin-de-sort` existe (trappings.json) mais sans liaison à un Sort précis : `ItemCapabilities` (src/data/schemas/defs/trappings.ts) n'a pas de canal reliant un parchemin au Sort mémorisé qu'il inscrirait. Cible de DR cumulée du Test étendu : #864."
-    },
-    "stake": [
-      {
-        "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "le Sort est inscrit sur le parchemin."
-      },
-      {
-        "genre": "echec",
-        "titre": "Échec",
-        "effet": "le parchemin est détruit."
-      }
-    ],
-    "stakeForm": "descripteur"
-  },
-  {
     "id": "mendier",
     "type": "activities",
     "label": "Mendier",

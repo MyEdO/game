@@ -1,6 +1,6 @@
 /**
  * L'OUTILLAGE D'UN MÉTIER (MyEdO/game#738) : ce qu'une Possession (`trappings.json`) est à la fabrication d'un ouvrage.
- * LDB 23 l.76 ; LDB 69 l.5-34 ; CRB 093 l.5-41
+ * LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';

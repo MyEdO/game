@@ -108,6 +108,7 @@ import {
   seaWeather,
   shipConstruction,
   disponibilite,
+  recolte,
   riverNavigation,
   seaCargo,
   landCargo,
@@ -356,6 +357,8 @@ const OBJECTS = {
   seaNavigation, seaPerils, seaWeather,
   // #422 (suite) : Disponibilité & Troc (LDB 59) — fiche de règle UNIQUE, même patron.
   disponibilite,
+  // #738 : récolte d'une créature (ZI 13) — fiche de règle UNIQUE, même patron.
+  recolte,
   // #422 : Navigation fluviale (MSRC 7) — fiche de règle UNIQUE, même patron.
   riverNavigation,
   // #3433 : règles de négoce maritime (MDG 15) et terrestre (MSRC 13) — fiches de règle UNIQUES, même patron.

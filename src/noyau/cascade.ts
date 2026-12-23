@@ -862,7 +862,8 @@ function nomDuPorteurDeTrace(s: Jeu, id: string): PlayerText | null {
 /**
  * TRACES des jets d'une étape qu'AUCUNE SURFACE n'a montrés — une entrée par jet, que l'hôte rédige :
  * porteur — libellé : dé/cible → issue (DR). Deux formes :
- *  - BANDE : les rangées étampées `meta.autoResolved` (posée par `rollBatchParticipants(step, true)`) ;
+ *  - BANDE : les rangées étampées `meta.autoResolved` (posée par `rollBatchParticipants(step, true)`), et sous un pilote
+ *    SANS fenêtre (`unwitnessed`) celles nées roulées (`surfaceRow`) ;
  *  - MONO : l'étape à jet résolue par un pilote SANS fenêtre — le pilote le DÉCLARE (`unwitnessed`,
  *    `runCascadeImmediate` ; `advanceCascade` le RE-DÉRIVE de `surfaceOf(porteurDe)` pour le dé que le
  *    curseur a posé lui-même), il n'est pas déduit d'un champ d'étape (rien n'entre dans la sauvegarde).
@@ -880,7 +881,7 @@ function nomDuPorteurDeTrace(s: Jeu, id: string): PlayerText | null {
 function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean, rowSurface?: RowSurface): EntreeDuJournal[] {
   const out: EntreeDuJournal[] = [];
   for (const row of rowSurface ? [] : step.participants ?? []) {
-    if (!row.meta?.autoResolved || !row.result) continue;
+    if (!(row.meta?.autoResolved || (unwitnessed && row.interactive === false)) || !row.result) continue;
     const trace = traceDeLaRangee(get, row, step.label);
     if (trace) out.push(trace);
   }
@@ -2499,8 +2500,9 @@ function piloteImmediat(
       return undefined;
     }
     // Jet POSÉ PAR CE PILOTE : aucune fenêtre ne s'ouvrira dessus — le goulot (`commitStep`) en dérive
-    // sa ligne de dé. Une étape qui ARRIVE déjà résolue (jet montré ailleurs) n'en reçoit pas.
-    let unwitnessed = false;
+    // sa ligne de dé. Une étape qui ARRIVE déjà résolue (jet montré ailleurs) n'en reçoit pas, sauf une bande : ses rangées
+    // nées roulées (`surfaceRow`) n'ont que la fenêtre de leur bande.
+    let unwitnessed = !!st.participants;
     if (st.target != null && !st.result) {
       const result = roulerDeEtape(st, battleRng());
       cur = cur.map((x, k) => (k === i ? { ...x, result } : x));

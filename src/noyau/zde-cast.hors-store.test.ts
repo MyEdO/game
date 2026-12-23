@@ -44,11 +44,11 @@ describe('parsing ZdE / portée (engine/magic)', () => {
     expect(forme({ kind: 'count', n: 1 })).toBeNull(); // cible dénombrée : pas une ZdE
   });
   it('portée : distance littérale / (Caractéristique) / self / touch', () => {
-    expect(spellRangeTiles({ kind: 'distance', value: 6, unit: 'm' }, caster, 2)).toBe(3);
-    expect(spellRangeTiles({ kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' }, caster, 2)).toBe(21); // 42 m → 21 cases
-    expect(spellRangeTiles({ kind: 'self' }, caster, 2)).toBe(0);
-    expect(spellRangeTiles({ kind: 'touch' }, caster, 2)).toBe(1);
-    expect(spellRangeTiles(null, caster, 2)).toBeNull();
+    expect(spellRangeTiles({ range: { kind: 'distance', value: 6, unit: 'm' } }, caster, 2)).toBe(3);
+    expect(spellRangeTiles({ range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' } }, caster, 2)).toBe(21); // 42 m → 21 cases
+    expect(spellRangeTiles({ range: { kind: 'self' } }, caster, 2)).toBe(0);
+    expect(spellRangeTiles({ range: { kind: 'touch' } }, caster, 2)).toBe(1);
+    expect(spellRangeTiles({ range: null }, caster, 2)).toBeNull();
   });
 });
 

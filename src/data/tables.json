@@ -17425,6 +17425,1005 @@
     ]
   },
   {
+    "id": "parchemins-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Parchemins magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 64,
+      "note": "ADE II 04 l.404-416 (p.64)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 3,
+        "id": "parchemin-mineure",
+        "label": "Magie Mineure",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "mineure",
+              "ni": 0,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 25,
+        "id": "parchemin-arcane",
+        "label": "Arcane",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "ni": 1,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 26,
+        "max": 33,
+        "id": "parchemin-bete",
+        "label": "Bête",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "bete"
+              },
+              "ni": 2,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 34,
+        "max": 41,
+        "id": "parchemin-mort",
+        "label": "Mort",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "mort"
+              },
+              "ni": 3,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 42,
+        "max": 49,
+        "id": "parchemin-feu",
+        "label": "Feu",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "feu"
+              },
+              "ni": 4,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 50,
+        "max": 57,
+        "id": "parchemin-cieux",
+        "label": "Cieux",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "cieux"
+              },
+              "ni": 5,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 58,
+        "max": 65,
+        "id": "parchemin-metal",
+        "label": "Métal",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "metal"
+              },
+              "ni": 5,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 66,
+        "max": 73,
+        "id": "parchemin-vie",
+        "label": "Vie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "vie"
+              },
+              "ni": 6,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 74,
+        "max": 81,
+        "id": "parchemin-lumiere",
+        "label": "Lumière",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "lumiere"
+              },
+              "ni": 7,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 82,
+        "max": 89,
+        "id": "parchemin-ombres",
+        "label": "Ombres",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "ombres"
+              },
+              "ni": 8,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 90,
+        "id": "parchemin-magie-naturelle",
+        "label": "Magie naturelle",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "magie-naturelle"
+              },
+              "ni": 9,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 91,
+        "max": 93,
+        "id": "parchemin-sorcellerie",
+        "label": "Sorcellerie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "sorcellerie"
+              },
+              "ni": 9,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 94,
+        "max": 96,
+        "id": "parchemin-demonologie",
+        "label": "Démonologie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "demonologie"
+              },
+              "ni": 10,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 97,
+        "max": 99,
+        "id": "parchemin-necromancie",
+        "label": "Nécromancie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "arcane",
+              "domaine": {
+                "id": "necromancie"
+              },
+              "ni": 11,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 100,
+        "max": 100,
+        "id": "parchemin-chaos",
+        "label": "Chaos",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "parchemin-de-sort"
+            },
+            "sortTire": {
+              "famille": "chaos",
+              "ni": 12,
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batons-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Bâtons magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.434-438 (p.65)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 25,
+        "id": "tirage-baton-relance",
+        "label": "Magie Mineure ou Arcane",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "batons-magiques"
+            }
+          }
+        ]
+      },
+      {
+        "min": 26,
+        "max": 33,
+        "id": "tirage-baton-bete",
+        "label": "Bête",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "bete"
+            }
+          }
+        ]
+      },
+      {
+        "min": 34,
+        "max": 41,
+        "id": "tirage-baton-mort",
+        "label": "Mort",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "mort"
+            }
+          }
+        ]
+      },
+      {
+        "min": 42,
+        "max": 49,
+        "id": "tirage-baton-feu",
+        "label": "Feu",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "feu"
+            }
+          }
+        ]
+      },
+      {
+        "min": 50,
+        "max": 57,
+        "id": "tirage-baton-cieux",
+        "label": "Cieux",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "cieux"
+            }
+          }
+        ]
+      },
+      {
+        "min": 58,
+        "max": 65,
+        "id": "tirage-baton-metal",
+        "label": "Métal",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "metal"
+            }
+          }
+        ]
+      },
+      {
+        "min": 66,
+        "max": 73,
+        "id": "tirage-baton-vie",
+        "label": "Vie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "vie"
+            }
+          }
+        ]
+      },
+      {
+        "min": 74,
+        "max": 81,
+        "id": "tirage-baton-lumiere",
+        "label": "Lumière",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "lumiere"
+            }
+          }
+        ]
+      },
+      {
+        "min": 82,
+        "max": 89,
+        "id": "tirage-baton-ombres",
+        "label": "Ombres",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "ombres"
+            }
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 90,
+        "id": "tirage-baton-magie-naturelle",
+        "label": "Magie naturelle",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "magie-naturelle"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            },
+            "mod": 40
+          }
+        ]
+      },
+      {
+        "min": 91,
+        "max": 93,
+        "id": "tirage-baton-sorcellerie",
+        "label": "Sorcellerie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "sorcellerie"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            },
+            "mod": 40
+          }
+        ]
+      },
+      {
+        "min": 94,
+        "max": 96,
+        "id": "tirage-baton-demonologie",
+        "label": "Démonologie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "demonologie"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            },
+            "mod": 40
+          }
+        ]
+      },
+      {
+        "min": 97,
+        "max": 99,
+        "id": "tirage-baton-necromancie",
+        "label": "Nécromancie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "necromancie"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            },
+            "mod": 40
+          }
+        ]
+      },
+      {
+        "min": 100,
+        "max": 100,
+        "id": "tirage-baton-dhar",
+        "label": "Chaos",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "dhar"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            },
+            "mod": 40
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "baguettes-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Baguettes magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.444-452 (p.65)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 32,
+        "id": "tirage-baguette-de-jade",
+        "label": "Baguette de jade",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-baguettes",
+              "secOcc": 1,
+              "row": "01–32",
+              "col": "Capacité",
+              "sum": "36e953bb4f12d182"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baguette-de-jade"
+            }
+          }
+        ]
+      },
+      {
+        "min": 33,
+        "max": 52,
+        "id": "tirage-baguette-de-jais",
+        "label": "Baguette de jais",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-baguettes",
+              "secOcc": 1,
+              "row": "33–52",
+              "col": "Capacité",
+              "sum": "8e84e24dedffd2c6"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baguette-de-jais"
+            }
+          }
+        ]
+      },
+      {
+        "min": 53,
+        "max": 74,
+        "id": "tirage-baguette-tellurique",
+        "label": "Baguette tellurique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-baguettes",
+              "secOcc": 1,
+              "row": "53–74",
+              "col": "Capacité",
+              "sum": "ddaee6670406afd4"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baguette-tellurique"
+            }
+          }
+        ]
+      },
+      {
+        "min": 75,
+        "max": 95,
+        "id": "tirage-baguette-des-vents",
+        "label": "Baguette des vents",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-baguettes",
+              "secOcc": 1,
+              "row": "75–95",
+              "col": "Capacité",
+              "sum": "f137535865a5f187"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baguette-des-vents"
+            }
+          }
+        ]
+      },
+      {
+        "min": 96,
+        "max": 100,
+        "id": "tirage-baton-interdit",
+        "label": "Bâton interdit",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-baguettes",
+              "secOcc": 1,
+              "row": "96–00",
+              "col": "Capacité",
+              "sum": "e9a40afe01a6c963"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-interdit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "talismans-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Talismans magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.471-485 (p.66)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 30,
+        "id": "talisman-pierre-d-obsidienne",
+        "label": "Pierre d’obsidienne",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "01–30",
+              "col": "Capacité",
+              "sum": "697f213388f2e91e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "pierre-d-obsidienne"
+            }
+          }
+        ]
+      },
+      {
+        "min": 31,
+        "max": 45,
+        "id": "talisman-pierre-de-l-aube",
+        "label": "Pierre de l’aube",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "31–45",
+              "col": "Capacité",
+              "sum": "c4168d06fe7a847f"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "pierre-de-l-aube"
+            }
+          }
+        ]
+      },
+      {
+        "min": 46,
+        "max": 58,
+        "id": "talisman-amulette-d-opale",
+        "label": "Amulette d’opale",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "46–58",
+              "col": "Capacité",
+              "sum": "3fa05584d8966707"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "amulette-d-opale"
+            }
+          }
+        ]
+      },
+      {
+        "min": 59,
+        "max": 65,
+        "id": "talisman-graine-de-renaissance",
+        "label": "Graine de renaissance",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "59–65",
+              "col": "Capacité",
+              "sum": "b3924e97d9956dfc"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "graine-de-renaissance"
+            }
+          }
+        ]
+      },
+      {
+        "min": 66,
+        "max": 73,
+        "id": "talisman-amulette-de-cuivre-trois-fois-beni",
+        "label": "Amulette de cuivre trois-fois-béni",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "66–73",
+              "col": "Capacité",
+              "sum": "917f74309ebe1ce5"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "amulette-de-cuivre-trois-fois-beni"
+            }
+          }
+        ]
+      },
+      {
+        "min": 74,
+        "max": 82,
+        "id": "talisman-amulette-d-argent-vertueux",
+        "label": "Amulette d’argent vertueux",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "74–82",
+              "col": "Capacité",
+              "sum": "a16721a20f4884c3"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "amulette-d-argent-vertueux"
+            }
+          }
+        ]
+      },
+      {
+        "min": 83,
+        "max": 100,
+        "id": "talisman-charme-du-voyageur",
+        "label": "Charme du voyageur",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-talismans",
+              "secOcc": 1,
+              "row": "83–00",
+              "col": "Capacité",
+              "sum": "45a0548e63f12cc5"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "charme-du-voyageur"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "armures-magiques",
     "type": "tables",
     "kind": "tiree",
@@ -18529,219 +19528,6 @@
     ]
   },
   {
-    "id": "talismans-magiques",
-    "type": "tables",
-    "kind": "tiree",
-    "label": "Talismans magiques",
-    "die": {
-      "n": 1,
-      "sides": 100
-    },
-    "source": {
-      "book": "archives-de-l-empire-2",
-      "page": 66,
-      "note": "ADE II 04 l.471-485 (p.66)"
-    },
-    "entries": [
-      {
-        "min": 1,
-        "max": 30,
-        "id": "talisman-pierre-d-obsidienne",
-        "label": "Pierre d’obsidienne",
-        "descRef": {
-          "book": "archives-de-l-empire-2",
-          "ch": "04",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "tableau-des-talismans",
-              "secOcc": 1,
-              "row": "01–30",
-              "col": "Capacité",
-              "sum": "697f213388f2e91e"
-            }
-          ]
-        },
-        "ops": [
-          {
-            "op": "giveTrapping",
-            "objet": {
-              "id": "pierre-d-obsidienne"
-            }
-          }
-        ]
-      },
-      {
-        "min": 31,
-        "max": 45,
-        "id": "talisman-pierre-de-l-aube",
-        "label": "Pierre de l’aube",
-        "descRef": {
-          "book": "archives-de-l-empire-2",
-          "ch": "04",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "tableau-des-talismans",
-              "secOcc": 1,
-              "row": "31–45",
-              "col": "Capacité",
-              "sum": "c4168d06fe7a847f"
-            }
-          ]
-        },
-        "ops": [
-          {
-            "op": "giveTrapping",
-            "objet": {
-              "id": "pierre-de-l-aube"
-            }
-          }
-        ]
-      },
-      {
-        "min": 46,
-        "max": 58,
-        "id": "talisman-amulette-d-opale",
-        "label": "Amulette d’opale",
-        "descRef": {
-          "book": "archives-de-l-empire-2",
-          "ch": "04",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "tableau-des-talismans",
-              "secOcc": 1,
-              "row": "46–58",
-              "col": "Capacité",
-              "sum": "3fa05584d8966707"
-            }
-          ]
-        },
-        "ops": [
-          {
-            "op": "giveTrapping",
-            "objet": {
-              "id": "amulette-d-opale"
-            }
-          }
-        ]
-      },
-      {
-        "min": 59,
-        "max": 65,
-        "id": "talisman-graine-de-renaissance",
-        "label": "Graine de renaissance",
-        "descRef": {
-          "book": "archives-de-l-empire-2",
-          "ch": "04",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "tableau-des-talismans",
-              "secOcc": 1,
-              "row": "59–65",
-              "col": "Capacité",
-              "sum": "b3924e97d9956dfc"
-            }
-          ]
-        },
-        "ops": [
-          {
-            "op": "giveTrapping",
-            "objet": {
-              "id": "graine-de-renaissance"
-            }
-          }
-        ]
-      },
-      {
-        "min": 66,
-        "max": 73,
-        "id": "talisman-amulette-de-cuivre-trois-fois-beni",
-        "label": "Amulette de cuivre trois-fois-béni",
-        "descRef": {
-          "book": "archives-de-l-empire-2",
-          "ch": "04",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "tableau-des-talismans",
-              "secOcc": 1,
-              "row": "66–73",
-              "col": "Capacité",
-              "sum": "917f74309ebe1ce5"
-            }
-          ]
-        },
-        "ops": [
-          {
-            "op": "giveTrapping",
-            "objet": {
-              "id": "amulette-de-cuivre-trois-fois-beni"
-            }
-          }
-        ]
-      },
-      {
-        "min": 74,
-        "max": 82,
-        "id": "talisman-amulette-d-argent-vertueux",
-        "label": "Amulette d’argent vertueux",
-        "descRef": {
-          "book": "archives-de-l-empire-2",
-          "ch": "04",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "tableau-des-talismans",
-              "secOcc": 1,
-              "row": "74–82",
-              "col": "Capacité",
-              "sum": "a16721a20f4884c3"
-            }
-          ]
-        },
-        "ops": [
-          {
-            "op": "giveTrapping",
-            "objet": {
-              "id": "amulette-d-argent-vertueux"
-            }
-          }
-        ]
-      },
-      {
-        "min": 83,
-        "max": 100,
-        "id": "talisman-charme-du-voyageur",
-        "label": "Charme du voyageur",
-        "descRef": {
-          "book": "archives-de-l-empire-2",
-          "ch": "04",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "tableau-des-talismans",
-              "secOcc": 1,
-              "row": "83–00",
-              "col": "Capacité",
-              "sum": "45a0548e63f12cc5"
-            }
-          ]
-        },
-        "ops": [
-          {
-            "op": "giveTrapping",
-            "objet": {
-              "id": "charme-du-voyageur"
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
     "id": "objets-insolites-magiques",
     "type": "tables",
     "kind": "tiree",
@@ -19008,12 +19794,26 @@
             }
           },
           {
-            "op": "parChance",
-            "chance": 70,
-            "ops": [
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 100
+            },
+            "entries": [
               {
-                "op": "narrative",
-                "text": "Quelqu’un d’autre possède le double du miroir d’omnivision."
+                "min": 1,
+                "max": 70,
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Quelqu’un d’autre possède le double du miroir d’omnivision."
+                  }
+                ]
+              },
+              {
+                "min": 71,
+                "max": 100,
+                "ops": []
               }
             ]
           }
@@ -19099,6 +19899,143 @@
             "op": "giveTrapping",
             "objet": {
               "id": "couronne-de-commandement"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "anneaux-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Anneaux magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.463-468 (p.66)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 37,
+        "id": "anneau-magique-de-sort",
+        "label": "Anneau de sort",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-anneaux",
+              "secOcc": 1,
+              "row": "01–37",
+              "col": "Capacité",
+              "sum": "9ce3ef272ec578fa"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "anneau-de-sort"
+            },
+            "sortTire": {
+              "table": {
+                "id": "parchemins-magiques"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 38,
+        "max": 64,
+        "id": "anneau-magique-de-coups",
+        "label": "Anneau de coups",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-anneaux",
+              "secOcc": 1,
+              "row": "38–64",
+              "col": "Capacité",
+              "sum": "e3cde414ed7578eb"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "anneau-de-coups"
+            }
+          }
+        ]
+      },
+      {
+        "min": 65,
+        "max": 81,
+        "id": "anneau-magique-rubis-de-ruine",
+        "label": "Anneau rubis de ruine",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-anneaux",
+              "secOcc": 1,
+              "row": "65–81",
+              "col": "Capacité",
+              "sum": "eb0285685b7333bb"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "anneau-rubis-de-ruine"
+            }
+          }
+        ]
+      },
+      {
+        "min": 82,
+        "max": 100,
+        "id": "anneau-magique-de-protection",
+        "label": "Anneau de protection",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-anneaux",
+              "secOcc": 1,
+              "row": "82–00",
+              "col": "Capacité",
+              "sum": "c136fca72b7120c2"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "anneau-de-protection"
+            },
+            "cible": {
+              "id": "creature-aleatoire"
             }
           }
         ]

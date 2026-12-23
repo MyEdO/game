@@ -1,5 +1,5 @@
 /** LDB 63 l.19-21 ; ADE II 04 l.343-371 */
-import type { HitLocation, ItemInstance, WeaponLoadout } from './types';
+import type { HitLocation, ItemInstance, Main, WeaponLoadout } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { QualityCapabilities } from '../data/schemas/defs/qualities';
@@ -10,7 +10,7 @@ import {
   isHeld,
 } from './weaponLoad';
 
-type Porteur = { items?: readonly ItemInstance[]; weapons?: readonly { uid?: string }[] };
+type Porteur = { items?: readonly ItemInstance[]; weapons?: readonly { uid?: string; hand?: Main }[] };
 type Piece = QualityCarrier & Pick<ItemInstance, 'pa' | 'usure'>;
 
 /** Les PA de la pièce neuve : ceux de sa fiche et la variation de ses Qualités (`paDelta`). SEULE somme des PA d'une

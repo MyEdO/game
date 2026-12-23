@@ -155,7 +155,12 @@
     "ateliers": [
       "atelier-forgeron"
     ],
-    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : la forge ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable."
+    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : la forge ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 196,
+      "note": "LDB 23 l.76"
+    }
   },
   {
     "id": "taverne",
@@ -210,7 +215,12 @@
     "ateliers": [
       "atelier-charpentier"
     ],
-    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : le chantier naval ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable."
+    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : le chantier naval ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 196,
+      "note": "LDB 23 l.76"
+    }
   },
   {
     "id": "boutique",
@@ -481,7 +491,12 @@
     "ateliers": [
       "atelier-apothicaire"
     ],
-    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : l’apothicairerie ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable."
+    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : l’apothicairerie ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 196,
+      "note": "LDB 23 l.76"
+    }
   },
   {
     "id": "administration",

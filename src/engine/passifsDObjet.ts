@@ -12,6 +12,11 @@ import { passifsDeLInstance, type ResolvedQuality } from './qualities/dispatch';
 import type { EffectSource, ItemInstance } from './types';
 import { isHeld } from './weaponLoad';
 
+/** `it` agit-il sur son porteur : porté ou tenu, ou tenu en main principale quand sa fiche l'exige (`enMainPrincipale`).
+ *  ADE II 04 l.442 */
+export const objetAgissant = (c: PorteurDObjets, it: Pick<ItemInstance, 'uid' | 'equipped' | 'enMainPrincipale'>): boolean =>
+  (it.enMainPrincipale ? (c.weapons ?? []).some((w) => w.uid === it.uid && w.hand === 'main') : isHeld(c, it));
+
 /** Les ops passives d'une source d'un objet : `objet` est l'objet donneur, `src` sa fiche ou sa Qualité. */
 export interface PassifsDObjet {
   objet: ItemInstance;
@@ -22,7 +27,7 @@ export interface PassifsDObjet {
 /** Les passifs de fiche des objets portés ou tenus de `c`, un par objet du catalogue, leurs gabarits lus sur sa
  *  spécialisation. ADE II 04 l.468 */
 export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
-  (c.items ?? []).flatMap((objet) => (objet.trappingId && objet.passive?.length && isHeld(c, objet)
+  (c.items ?? []).flatMap((objet) => (objet.trappingId && objet.passive?.length && objetAgissant(c, objet)
     ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.spec === undefined ? objet.passive : passifsDeLInstance(objet.passive, { arg: objet.spec }) }] : []));
 
 /** Les passifs des Qualités qui servent `c` par ses objets (`qualitesQuiServent`), chaque op d'une Qualité une fois par

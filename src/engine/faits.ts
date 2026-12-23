@@ -3,6 +3,9 @@
  * nombres signés, détail typé, jamais de texte composé ni de nom. Une application (`Applique`) est la liste ordonnée
  * de ses entrées du journal, faits et lignes mêlés ; l'hôte rédige un fait (`redigerLEntree`, `src/hote/journal.ts`).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { t } from '../i18n';
@@ -636,9 +639,12 @@ export const faitDePrix = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number
 export const faitDePossession = (cible: Pick<Combatant, 'id' | 'kind'>, objet: ObjetPossede, valeur: number, total?: number): FaitDePossession =>
   ({ genre: 'possession', cible: cible.id, camp: campOf(cible), objet, valeur, ...(total !== undefined ? { total } : {}) });
 
-/** Le bien qu'est l'instance `it` : son trapping, ou son profil personnalisé, par son libellé à la naissance du fait. */
-export const objetPossede = (it: Pick<ItemInstance, 'trappingId' | 'label'>): ObjetPossede =>
-  (it.trappingId ? { trapping: it.trappingId, nom: dataLabel(it.label) } : { custom: dataLabel(it.label) });
+/** Le bien qu'est l'instance `it` : son trapping, sa spécialisation dite, ou son profil personnalisé, par son libellé à la
+ *  naissance du fait. */
+export const objetPossede = (it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): ObjetPossede =>
+  (it.trappingId
+    ? { trapping: it.trappingId, nom: it.spec ? refLabel('trappings', { id: it.trappingId, spec: it.spec }, it.label, cat) : dataLabel(it.label) }
+    : { custom: dataLabel(it.label) });
 
 /** Le fait d'argent de `valeur` sous de cuivre (signée) sur `cible`. */
 export const faitDArgent = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDArgent =>

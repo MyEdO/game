@@ -2,7 +2,7 @@
  * L'outillage de l'artisan (MyEdO/game#738) : un ouvrage demande au héros les outils de son Métier et un atelier, siens, de
  * l'Entreprise où il a investi, d'un établissement de la ville, ou de la Taille de celle-ci ; l'atelier d'une Entreprise
  * ajoute son modificateur aux Tests de la Compétence choisie et offre les matériaux d'un ouvrage ordinaire. LDB 23 l.76 ;
- * LDB 69 l.5-34 ; CRB 048 l.98-104 ; ADE II 04 l.98 ; ADE3 11 l.19
+ * LDB 69 l.5-30 ; CRB 048 l.98-104 ; ADE II 04 l.98 ; ADE3 11 l.19
  *
  * Outils, ateliers, sortes et Activité de fondation DÉCLARÉS par la suite.
  */
@@ -129,7 +129,7 @@ const seance = (banc: Banc, id = A) => { const p = preJetDActivite(banc.getState
 beforeEach(() => setDesFixes(true));
 afterEach(() => setDesFixes(false));
 
-describe('les outils du Métier (LDB 23 l.76 ; LDB 69 l.5-34)', () => {
+describe('les outils du Métier (LDB 23 l.76 ; LDB 69 l.5-30)', () => {
   it('sans outils, l’Artisanat est refusé et nomme le meilleur Métier ; avec ceux d’un autre Métier aussi', () => {
     const appris = [FORGERON, su('metier', 'cuisinier', 30)];
     expect(refusDe(monter([heros(A, appris)], { taille: BOURG }))).toEqual(sansOutils('cuisinier'));

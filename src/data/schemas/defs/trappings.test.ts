@@ -142,6 +142,6 @@ describe('trappings.json — `specsSource` d’un objet ne désigne que les regi
   });
 
   it('un registre hors des objets (Vents de magie) est refusé', () => {
-    expect(refus(objet('winds'))).toEqual(['Option invalide : une valeur parmi "potions"|"remedes"|"poisons"|"metiers"|"lieuxDeLaCarte"|"groupesDAppartenance" attendue']);
+    expect(refus(objet('winds'))).toEqual(['Option invalide : une valeur parmi "arcaneDomains"|"sorts"|"potions"|"remedes"|"poisons"|"metiers"|"lieuxDeLaCarte"|"groupesDAppartenance"|"creatures" attendue']);
   });
 });

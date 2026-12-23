@@ -812,7 +812,7 @@ export function runDailyUpkeep(
         recuperer(h, d, defer, undefined);
         lines.push(...lignesDuJour);
       }
-      lines.push(...fireClockTriggers(get, 'onDayStart', { rng }, [...party, ...reserveDuJour.map(({ heros }) => heros)]));
+      lines.push(...fireClockTriggers(get, 'onDayStart', { rng, set }, [...party, ...reserveDuJour.map(({ heros }) => heros)]));
       if (!quotidien && d === etat.lastNightDay) lines.push(...fireClockTriggers(get, 'onWake', { rng }, party));
     }
     if (minuteDAube === null || d <= derniereAube || d > jourDeLaDerniereAube) continue;

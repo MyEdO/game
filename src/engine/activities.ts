@@ -38,6 +38,7 @@ import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
 import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
 import { isTradable } from './disponibilite';
+import { sortDeLaFiche } from './lecture';
 import { genreDArtefactDe, prixDeLaFiche } from './qualities/craftEconomy';
 import { garanti } from '../lib/garanti';
 import { catalogEntryOf, unitIdsOfKind } from './articles';
@@ -754,7 +755,7 @@ export function metiersAppris(c: Combatant, def: Pick<ActivityDef, 'tests'>): Sk
 
 /** L'objet du trapping `id`, à la spécialisation `spec`, tient-il le rôle `role` pour la Compétence `metier` : son
  *  `outillage` le déclare, pour le seul Métier que nomme `spec` quand elle est du registre du trapping (`specsSource`),
- *  sinon pour ceux qu'il liste, tous sans liste. LDB 23 l.76 ; LDB 69 l.5-34 ; CRB 093 l.5-41 */
+ *  sinon pour ceux qu'il liste, tous sans liste. LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
 export function sertLeMetier(
   { id, spec }: { id: string | undefined; spec?: string }, role: NonNullable<TrappingData['outillage']>['role'], metier: RefDesignee, cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
@@ -791,26 +792,48 @@ export function craftSpecOf(t: Pick<TrappingData, 'price' | 'availability'>, fac
 export const creationDArtefact = (cat: Catalogue = catalogueDuProcessus()) =>
   garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
 
-/** Ce qu'un ouvrage d'Artisanat vise : ses Atouts, ses Défauts, ses matériaux `offerts` ou non. LDB 23 l.76-95 ; ADE3 11 l.19 */
-export interface OuvrageVise { atouts: readonly string[]; defauts: readonly string[]; offerts?: boolean }
+/** Ce que désigne un ouvrage d'Artisanat : son objet, ses Atouts et Défauts, le Sort qu'il porte, et ses
+ *  matériaux `offerts` ou non. LDB 23 l.76-95 ; ADE3 11 l.19 */
+export interface OuvrageVise { atouts: readonly string[]; defauts: readonly string[]; sort?: string; offerts?: boolean }
 
-/** L'ouvrage `t` aux Atouts et Défauts visés, coté pour l'artisan de Taille `artisan` (`craftSpecOf`, `craftTarget`) ;
- *  `null` : non fabricable. Une capacité magique du genre de `t` (`capacitesMagiques`) en fait un artefact : ses DR sont
- *  ceux de la fiche, son prix est multiplié par le coût de son genre, et elle ne compte pas parmi les Atouts d'objet.
- *  Des matériaux offerts (`offerts`) ne coûtent rien, sauf ceux d'un artefact.
- *  LDB 23 l.76-95 ; ADE II 04 l.25-36, l.94 ; ADE3 11 l.19 */
+/** Les Atouts `atouts` font-ils de l'ouvrage `t` un artefact : il en est un par sa fiche, ou par une capacité magique ?
+ *  ADE II 04 l.25-36, l.92-94 */
+export const estUnArtefact = (t: Pick<TrappingData, 'artefact'> | undefined, atouts: readonly string[], cat: Catalogue): boolean =>
+  !!t?.artefact || capacitesMagiques(cat).some((q) => atouts.includes(q));
+
+/** L'ouvrage `t` porte-t-il un Sort que choisit son créateur ? ADE II 04 l.400 */
+export const porteUnSort = (t: Pick<TrappingData, 'specsSource'> | undefined): boolean => t?.specsSource === 'sorts';
+
+/** L'artefact `t` vise-t-il un Groupe que choisit son créateur ? ADE II 04 l.468 */
+export const viseUnGroupe = (t: Pick<TrappingData, 'specsSource' | 'artefact'> | undefined): boolean => !!t?.artefact && t.specsSource === 'groupesDAppartenance';
+
+/** L'ouvrage `t` à ce qu'il vise, coté pour l'artisan de Taille `artisan` (`craftSpecOf`, `craftTarget`) ; `null` : non
+ *  fabricable. D'un artefact (`estUnArtefact`), les DR sont ceux de la fiche, et le prix, celui de l'objet ou le NI du Sort
+ *  en couronnes, est multiplié par le coût de son genre ; ses capacités magiques ne comptent pas parmi les Atouts d'objet.
+ *  Le Sort est celui de sa fiche (`sortDeLaFiche`), ou celui que choisit son créateur (`porteUnSort`), sans lequel il n'a pas encore de prix (`null`).
+ *  Des matériaux offerts (`offerts`) ne coûtent rien, sauf ceux d'un artefact. LDB 23 l.76-95 ; ADE II 04 l.25-36, l.94 ; ADE3 11 l.19 */
 export function ouvrageDArtisanat(
-  t: Pick<TrappingData, 'price' | 'availability' | 'categorie' | 'shield' | 'subType' | 'sizeFor'>, { atouts, defauts, offerts }: OuvrageVise,
+  t: Pick<TrappingData, 'price' | 'availability' | 'categorie' | 'shield' | 'subType' | 'sizeFor' | 'artefact' | 'specsSource' | 'lecture'>, { atouts, defauts, sort, offerts }: OuvrageVise,
   artisan?: SizeCategory, cat: Catalogue = catalogueDuProcessus(),
 ) {
   const genre = genreDArtefactDe(t, cat);
   const capacites = genre ? capacitesMagiques(cat, genre.id).filter((id) => atouts.includes(id)) : [];
-  const cout = capacites.length ? genre?.cout : undefined;
-  const spec = craftSpecOf(t, facteurDePrixALaNaissance(t, artisan, cat) * (cout ? cout.facteur * (cout.parCapacite ? capacites.length : 1) : 1), cat);
+  const artefact = !!t.artefact || capacites.length > 0;
+  const cout = artefact ? genre?.cout : undefined;
+  const parNI = cout?.base === 'ni';
+  const porte = porteUnSort(t) ? sort : sortDeLaFiche(t);
+  const ni = porteUnSort(t) || porte ? entreeDe('spells', porte, cat)?.cn ?? null : cout?.ni ?? null;
+  const fiche = {
+    price: parNI ? { gold: ni ?? 0, silver: 0, brass: 0 } : t.price,
+    availability: t.availability ?? (artefact ? genre?.availability : undefined) ?? null,
+  };
+  const facteur = (parNI ? 1 : facteurDePrixALaNaissance(t, artisan, cat)) * (cout ? cout.facteur * (cout.parCapacite ? Math.max(1, capacites.length) : 1) : 1);
+  const spec = craftSpecOf(fiche, facteur, cat);
   return spec && {
     ...spec,
-    ...(offerts && !capacites.length ? { materialsBrass: 0 } : {}),
-    ...craftTarget(spec.tier, spec.avail, atouts.length - capacites.length, defauts.length, capacites.length ? creationDArtefact(cat).dr : undefined),
+    ...(parNI && ni === null ? { priceBrass: null, materialsBrass: null } : {}),
+    ...(offerts && !artefact ? { materialsBrass: 0 } : {}),
+    ...craftTarget(spec.tier, spec.avail, atouts.length - capacites.length, defauts.length, artefact ? creationDArtefact(cat).dr : undefined),
   };
 }
 
@@ -822,8 +845,9 @@ export interface CraftOption {
   categorie: string;
   tier: StatusTier;
   avail: Availability;
-  priceBrass: number;
-  materialsBrass: number;
+  /** `null` : le prix attend le Sort que portera l'ouvrage (`porteUnSort`). */
+  priceBrass: number | null;
+  materialsBrass: number | null;
   /** Cible du Test étendu aux Atouts et Défauts visés. */
   dr: number;
   difficulty: Difficulty;
@@ -838,12 +862,12 @@ export interface CraftOption {
  *  non (`ouvrageDArtisanat`). ADE II 02 l.751 ; ADE II 04 l.94 ; ADE3 11 l.19 */
 export function craftCatalog(cat: Catalogue = catalogueDuProcessus(), artisan?: SizeCategory, vise: OuvrageVise = { atouts: [], defauts: [] }): CraftOption[] {
   return trappingsEnVente(cat)
-    .filter((t) => listedBrass(t.price) > 0)
+    .filter((t) => t.artefact || listedBrass(t.price) > 0)
     .flatMap((t) => {
       const ouvrage = ouvrageDArtisanat(t, vise, artisan, cat);
       return ouvrage ? [{ id: t.id, label: t.label, categorie: t.categorie, ...ouvrage }] : [];
     })
-    .sort((a, b) => (a.categorie === b.categorie ? a.priceBrass - b.priceBrass : parLibelle(a.categorie, b.categorie)));
+    .sort((a, b) => (a.categorie === b.categorie ? (a.priceBrass ?? 0) - (b.priceBrass ?? 0) : parLibelle(a.categorie, b.categorie)));
 }
 
 export interface LearnOption {

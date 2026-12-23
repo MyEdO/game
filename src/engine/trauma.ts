@@ -39,7 +39,8 @@ import { brasDeLaMain, mainDuBras } from './localisations';
 import type { CritEscalation } from '../data/schemas/catalogue/criticals';
 import type { CibleEtendue } from '../data/schemas/grammaire/valeurs';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import type { FlowTestNode } from './flowCore';
+import { opAvecLArgument, type FlowTestNode } from './flowCore';
+import { argumentDeLObjet } from './argumentDeLObjet';
 import { poserEnjeu } from './enjeuDuTest';
 import { isPainless, traitPassiveMods } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -1174,7 +1175,11 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // (skillMod des Bésicles…) émis kind 'intrinseque' — comme les mutations. Les objets RANGÉS (inside) ne
   // comptent pas (ni equipped ni tenus). Lu par `passiveSkillSum` → `testValue`.
   for (const { objet, src, ops } of passifsDeFicheDesObjets(c)) {
-    for (const op of ops) out.push({ op, kind: 'intrinseque', src: { category: 'trappings', id: src.id }, label: objet.label });
+    const instance = argumentDeLObjet(objet, entreeDe('trappings', src.id, cat), cat, c);
+    for (const gabarit of ops) {
+      const op = opAvecLArgument(gabarit, instance);
+      if (op) out.push({ op, kind: 'intrinseque', src: { category: 'trappings', id: src.id }, label: objet.label });
+    }
   }
   // Traits à modificateur de PROFIL appliqués en DIRECT (LDB 85 : Élite/Coriace/Brutal/Rapide… facultatifs,
   // statbloc d'éditeur, traits accordés) — leurs `PassiveMod` (vocab GameOp unifié, `TraitData.passive`) émis

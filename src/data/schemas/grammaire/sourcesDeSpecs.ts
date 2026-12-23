@@ -43,13 +43,12 @@ export const LIBELLE_AU_LABEL = { champs: ['label'] } as const satisfies Libelle
 /** Corps à corps : `LDB 09 l.160` ; Projectiles : `LDB 09 l.428` ; Focalisation : `LDB 09 l.252` ;
  *  Corruption : `LDB 85 l.85`, `LDB 19 l.33-56` ; Venin : `LDB 85 l.423`, `LDB 12 l.143-151` ;
  *  Cibles psy : `LDB 21 l.19`, `l.75` ; Groupes d'appartenance (`CIBLE_D_APPARTENANCE`) : `LDB 10 l.1051`, #3045 ; Potions : `VDM 12 l.364` ; Remèdes : `CRB 097 l.37`, `CRB 039 l.211-215` ;
- *  Poisons : `ZI 13 l.548` ; Métiers : `LDB 69 l.5-34`, `LDB 08 l.1130` ; Astres : `ADE II 04 l.167` ;
+ *  Poisons : `ZI 13 l.548` ; Métiers : `LDB 69 l.5-30`, `LDB 08 l.1130` ; Créatures à dépecer : `ZI 13 l.319-385` ; Astres : `ADE II 04 l.167` ; Sorts : `VDM 12 l.57` ;
  *  Lieux de la carte : `EDOC 08 l.161`, `l.163`, `MDG 15 l.290`. */
 export const SOURCES_DE_SPECS = {
   weaponGroupsMelee: { univers: 'weaponGroups.json?combat=melee', libelle: LIBELLE_AU_LABEL },
   weaponGroupsRanged: { univers: 'weaponGroups.json?combat=distance', libelle: LIBELLE_AU_LABEL },
   winds: { univers: 'domains.json', pool: 'domains.json?wind', libelle: { champs: ['wind', 'label'] } },
-  arcaneDomains: { univers: 'domains.json', pool: 'domains.json?arcane', libelle: LIBELLE_AU_LABEL },
   cultBlessings: { univers: 'gods.json', pool: 'gods.json?blessings', libelle: LIBELLE_AU_LABEL },
   cultMiracles: { univers: 'gods.json', pool: 'gods.json?miracles', libelle: LIBELLE_AU_LABEL },
   cultChaos: { univers: 'gods.json', pool: 'gods.json?chaosSpells', libelle: LIBELLE_AU_LABEL },
@@ -65,12 +64,15 @@ export const SOURCES_DE_SPECS = {
   exposureLevels: { univers: 'vocabulaire:expositions', libelle: { vocabulaire: 'expositions' } },
   difficulties: { univers: 'vocabulaire:difficultes', libelle: { vocabulaire: 'difficultes' } },
   astres: { univers: 'vocabulaire:astres', libelle: { vocabulaire: 'astres' } },
+  arcaneDomains: { univers: 'domains.json', pool: 'domains.json?arcane', libelle: LIBELLE_AU_LABEL },
+  sorts: { univers: 'spells.json?cn', libelle: LIBELLE_AU_LABEL },
   potions: { univers: 'trappings.json?difficulteDesIngredients', libelle: LIBELLE_AU_LABEL },
   remedes: { univers: 'symptoms.json?groupeDeRemede', libelle: LIBELLE_AU_LABEL },
   poisons: { univers: 'trappings.json', libelle: LIBELLE_AU_LABEL },
   metiers: { univers: cleDesSpecs('skills.json', 'metier'), libelle: LIBELLE_AU_LABEL },
   lieuxDeLaCarte: { lieuxDeLaCarte: true },
   groupesDAppartenance: { univers: cleFiltree('groups.json', CIBLE_D_APPARTENANCE), libelle: LIBELLE_AU_LABEL },
+  creatures: { univers: 'creatures.json?harvest', libelle: LIBELLE_AU_LABEL },
 } as const satisfies Record<SpecsSource, SourceDeSpecs>;
 
 /** Les sources dont l'univers est un espace du catalogue. */

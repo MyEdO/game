@@ -9013,6 +9013,12 @@
       "capacitesMax": 5,
       "produitFini": {
         "id": "produit-fini"
+      },
+      "ingredient": {
+        "rarete": "limitee",
+        "crans": 1,
+        "parSeance": 1,
+        "maison": "ADE II 04 l.98 allège la Difficulté d’un ingrédient exotique sans chiffrer ni la rareté, ni la réduction, ni le nombre ; la peau de razorgor qu’il cite est Limitée"
       }
     }
   },
