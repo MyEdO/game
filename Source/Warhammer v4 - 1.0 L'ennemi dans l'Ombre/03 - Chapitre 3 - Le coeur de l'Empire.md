@@ -30,15 +30,15 @@ Beaucoup de citadins, eux aussi, agissent bizarrement. Peu le remarquent, car la
 
 Le passage à Altdorf influence les Personnages de façon inattendue, presque comme si les Dieux sombres surveillaient de près leurs actions…
 
-- 0 Tous les lanceurs de sorts gagnent +1 DR à leurs Test de **Langue (Magick)** et de **Focalisation**. À moins que l'un de leur dé n'indique un 9 (comme dans 19 ou 92), auquel cas ils gagnent à la place +1d10 DR et subissent une Incantation Imparfaite Majeure.
-- 0 Tous les non-magiciens qui disposent du Talent Sixième Sens se sentent mal à l'aise en permanence, et ne peuvent faire appel à ce Talent.
+- Tous les lanceurs de sorts gagnent +1 DR à leurs Test de **Langue (Magick)** et de **Focalisation**. À moins que l'un de leur dé n'indique un 9 (comme dans 19 ou 92), auquel cas ils gagnent à la place +1d10 DR et subissent une Incantation Imparfaite Majeure.
+- Tous les non-magiciens qui disposent du Talent Sixième Sens se sentent mal à l'aise en permanence, et ne peuvent faire appel à ce Talent.
 
 <span id="page-32-0" data-folio="33"></span>
 
 
-- 0 Lancez 1d10 chaque jour. Sur un résultat de 8, un Personnage désigné au hasard gagne 1 point de Corruption. Sur un 9, un Personnage désigné aléatoirement détermine au hasard une nouvelle couleur de cheveux ou d'yeux (à votre convenance). Sur un 10, un Personnage gagne +1 point de Chance.
-- 0 Tout Personnage disposant du Talent Visions sacrées fait d'horribles cauchemars qu'il oublie au réveil. Chaque semaine passée dans la cité lui fait gagner +1 État *Exténué* qu'il ne peut éliminer qu'en quittant la ville ou en priant pendant au moins 1d10 heures.
-- 0 Avant que le groupe ne quitte la ville, un vêtement au hasard sur un Personnage désigné aléatoirement change de couleur pendant que personne ne regarde. Ce changement peut être aussi subtil ou évident que vous le souhaitez.
+- Lancez 1d10 chaque jour. Sur un résultat de 8, un Personnage désigné au hasard gagne 1 point de Corruption. Sur un 9, un Personnage désigné aléatoirement détermine au hasard une nouvelle couleur de cheveux ou d'yeux (à votre convenance). Sur un 10, un Personnage gagne +1 point de Chance.
+- Tout Personnage disposant du Talent Visions sacrées fait d'horribles cauchemars qu'il oublie au réveil. Chaque semaine passée dans la cité lui fait gagner +1 État *Exténué* qu'il ne peut éliminer qu'en quittant la ville ou en priant pendant au moins 1d10 heures.
+- Avant que le groupe ne quitte la ville, un vêtement au hasard sur un Personnage désigné aléatoirement change de couleur pendant que personne ne regarde. Ce changement peut être aussi subtil ou évident que vous le souhaitez.
 
 ## **L'ARRIVÉE À ALTDORF**
 
@@ -119,9 +119,9 @@ Si on l'interroge sur l'étrange comportement des deux hommes sur la Königsplat
 
 Josef connaît les rumeurs suivantes, qu'il évoque au cours de la soirée.
 
-- 0 Les membres de la noblesse sont tous cinglés ; tous consanguins et souillés par le Chaos, tout le monde sait ça.
-- 0 Il se passe des choses étranges à l'université. Elle est pleine de démonistes et de nécromanciens qui s'intéressent à des choses qu'il vaut mieux éviter. Josef ne sait pas vraiment ce qui s'est passé, aussi il brode en ajoutant des choses qui lui semblent sensationnelles, comme des histoires de silhouettes vêtues de robes rôdant dans les cloîtres de l'université, tard dans la nuit, accompagnées de chants étranges, de tintement de cloches, et de hurlements sinistres.
-- 0 Les mutations apparaissent tard dans la vie. La peau d'un batelier, qui avait navigué pendant plus de vingt ans sur le fleuve, est soudain devenue jaune et huileuse, et ses yeux protubérants. Il est mort, maintenant : évidemment, ses compagnons l'ont noyé.
+- Les membres de la noblesse sont tous cinglés ; tous consanguins et souillés par le Chaos, tout le monde sait ça.
+- Il se passe des choses étranges à l'université. Elle est pleine de démonistes et de nécromanciens qui s'intéressent à des choses qu'il vaut mieux éviter. Josef ne sait pas vraiment ce qui s'est passé, aussi il brode en ajoutant des choses qui lui semblent sensationnelles, comme des histoires de silhouettes vêtues de robes rôdant dans les cloîtres de l'université, tard dans la nuit, accompagnées de chants étranges, de tintement de cloches, et de hurlements sinistres.
+- Les mutations apparaissent tard dans la vie. La peau d'un batelier, qui avait navigué pendant plus de vingt ans sur le fleuve, est soudain devenue jaune et huileuse, et ses yeux protubérants. Il est mort, maintenant : évidemment, ses compagnons l'ont noyé.
 
 ## DOCUMENT 5 : JOSEF QUARTJIN
 
@@ -273,11 +273,11 @@ En admettant qu'il y parvienne, Nacht découvrira rapidement la vérité si les 
 
 En plus des PX que vous pouvez fournir pour une bonne interprétation et pour avoir fait preuve d'astuce au cours de la partie, les PX suivants devraient être accordés :
 
-- 0 5 points pour avoir déjoué le vol de bagage
-- 0 10 points chacun pour s'être lié d'amitié avec Josef Quartjin
-- 0 5 points chacun pour ne pas avoir attaqué les jeunes nobles
-- 0 5-10 points pour s'être occupé de Max Ernst
-- 0 10 points chacun pour avoir quitté Altdorf à bord du *Bérébéli*.
+- 5 points pour avoir déjoué le vol de bagage
+- 10 points chacun pour s'être lié d'amitié avec Josef Quartjin
+- 5 points chacun pour ne pas avoir attaqué les jeunes nobles
+- 5-10 points pour s'être occupé de Max Ernst
+- 10 points chacun pour avoir quitté Altdorf à bord du *Bérébéli*.
 
 Et si l'un des Personnages fait quelque chose qui, à votre avis, mérite une récompense supplémentaire, utilisez les montants de PX ci-dessus comme indication.
 

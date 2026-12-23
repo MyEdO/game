@@ -18,12 +18,12 @@ La chronologie commence quand les aventuriers voient Heidlemann quitter Altdorf.
 
 Quand les aventuriers atteignent les Crêtes Noires, Etelka Herzen doit déjà s'être mise en route pour les Collines Stériles. À partir de là, les aventuriers doivent suivre sa trace pour la rattraper. Si les aventuriers passent un jour ou plus à la tour à signaux, les adeptes de la Couronne Rouge auront quitté les Crêtes Noires quand ils y arriveront. Si, au contraire, ils risquent d'arriver avant que Herzen ait le temps de partir, vous pouvez vous servir des stratagèmes suivants pour les ralentir.
 
-- 0 Le bateau des aventuriers est endommagé dans un accident. Le groupe est obligé de passer un ou deux jours dans une auberge sur la rive en attendant la fin des réparations. La section *La vie fluviale dans l'Empire* de **Mort sur le Reik - Compagnon** inclut plusieurs exemples de contretemps possibles.
-- 0 Un bateau de patrouille arrête les aventuriers pour inspection (voir *Un contrôle de routine*, p. 19). Le capitaine voit immédiatement qu'ils ne sont pas marchands, et les interroge sur ce qu'ils font, comment ils ont acquis leur bateau, où ils se rendent et pour quoi faire. Chaque réponse du groupe entraîne de nouvelles questions, et quand le capitaine est enfin satisfait (par leurs réponses ou par un pot-de-vin), une journée entière s'est écoulée.
-- 0 Devant les aventuriers, un large navire de commerce s'est échoué sur la rive et bloque partiellement le passage, ce qui a causé une collision avec un autre bateau. La circulation est ralentie dans les deux sens, et les aventuriers mettront au moins une demi-journée à franchir cet obstacle.
-- 0 De récentes intempéries ont causé un glissement de terrain dans les ravins que traverse le fleuve. Il est impossible de passer tant que le problème n'est pas réglé. La patrouille du fleuve collabore avec un groupe d'ouvriers et deux ingénieurs nains. Il leur faudra deux jours pour rendre le canal navigable à nouveau, à moins que quelqu'un leur vienne en aide à grand renfort de magie ou de poudre à canon.
-- 0 Herzen et Heidlemann ont reçu l'ordre de se retrouver à Kemperbad plutôt qu'aux Crêtes Noires. Ils partent pour les Collines Stériles le jour 9 et non le jour 17. Les événements des jours 8 à 15 sont ignorés, le reste de l'emploi du temps est avancé de 6 jours.
-- 0 Après leur échec lors de l'expédition aux Collines Stériles, les adeptes passent plus de temps à Kemperbad que les quelques jours initialement prévus par l'emploi du temps.
+- Le bateau des aventuriers est endommagé dans un accident. Le groupe est obligé de passer un ou deux jours dans une auberge sur la rive en attendant la fin des réparations. La section *La vie fluviale dans l'Empire* de **Mort sur le Reik - Compagnon** inclut plusieurs exemples de contretemps possibles.
+- Un bateau de patrouille arrête les aventuriers pour inspection (voir *Un contrôle de routine*, p. 19). Le capitaine voit immédiatement qu'ils ne sont pas marchands, et les interroge sur ce qu'ils font, comment ils ont acquis leur bateau, où ils se rendent et pour quoi faire. Chaque réponse du groupe entraîne de nouvelles questions, et quand le capitaine est enfin satisfait (par leurs réponses ou par un pot-de-vin), une journée entière s'est écoulée.
+- Devant les aventuriers, un large navire de commerce s'est échoué sur la rive et bloque partiellement le passage, ce qui a causé une collision avec un autre bateau. La circulation est ralentie dans les deux sens, et les aventuriers mettront au moins une demi-journée à franchir cet obstacle.
+- De récentes intempéries ont causé un glissement de terrain dans les ravins que traverse le fleuve. Il est impossible de passer tant que le problème n'est pas réglé. La patrouille du fleuve collabore avec un groupe d'ouvriers et deux ingénieurs nains. Il leur faudra deux jours pour rendre le canal navigable à nouveau, à moins que quelqu'un leur vienne en aide à grand renfort de magie ou de poudre à canon.
+- Herzen et Heidlemann ont reçu l'ordre de se retrouver à Kemperbad plutôt qu'aux Crêtes Noires. Ils partent pour les Collines Stériles le jour 9 et non le jour 17. Les événements des jours 8 à 15 sont ignorés, le reste de l'emploi du temps est avancé de 6 jours.
+- Après leur échec lors de l'expédition aux Collines Stériles, les adeptes passent plus de temps à Kemperbad que les quelques jours initialement prévus par l'emploi du temps.
 
 ### ET DELBERZ DANS TOUT ÇA ?
 
@@ -255,9 +255,9 @@ La chambre centrale est une pièce hexagonale qui donne sur six couloirs dont le
 
 Pour chaque heure passée à examiner la bibliothèque, les aventuriers ont 50 % de chance de découvrir l'un des livres ou objets suivants. Quand un sort est marqué « Arcane », le MJ peut choisir quel Domaine il emploie.
 
-- 0 Un grimoire contenant l'un des sorts suivant (à vous de choisir) : *Lumière de guérison* (Lumière), *Explosion* ou *Poussée* (Arcane)
-- 0 Une étagère couverte de fausses tranches de livres, et qui cache en fait une potion de soin. Elle contient un liquide vert et visqueux, à la forte odeur d'amandes, et qui restaure instantanément 1d10+2 Points de Blessure quand il est bu.
-- 0 Un grimoire contenant l'un des sorts suivants (à vous de choisir) : *Armure aethyrique* (Arcane), *Perte de mémoire* (Ombres), ou *Miasme mystifiant* (Ombres).
+- Un grimoire contenant l'un des sorts suivant (à vous de choisir) : *Lumière de guérison* (Lumière), *Explosion* ou *Poussée* (Arcane)
+- Une étagère couverte de fausses tranches de livres, et qui cache en fait une potion de soin. Elle contient un liquide vert et visqueux, à la forte odeur d'amandes, et qui restaure instantanément 1d10+2 Points de Blessure quand il est bu.
+- Un grimoire contenant l'un des sorts suivants (à vous de choisir) : *Armure aethyrique* (Arcane), *Perte de mémoire* (Ombres), ou *Miasme mystifiant* (Ombres).
 
 Une table se trouve au centre de la bibliothèque. Trois énormes livres sont posés dessus. Deux d'entre eux sont de vieux volumes : *Archives astronomiques, ou Compte rendu de mystérieux phénomènes dans le ciel nocturne*, et *Véritables oracles et présages du prophète Unserfrau*, de Sternschau. Les livres sont ouverts aux pages montrées dans les *Documents 6* et *7* (p. 28), respectivement.
 
@@ -276,9 +276,9 @@ Ni les zombies ni la goule ne portent de clefs autour de leur cou. Et pour cause
 
 Les livres sur la table de la bibliothèque secrète sont fermés, et sont désormais :
 
-- 0 *Les Herbes communes* d'Esme Flaquepeton, en reikspiel. Après avoir lu ce livre, tout aventurier qui réussit un Test de **Recherche Intermédiaire (+0)** gagne un bonus permanent de +10 aux Tests d'Intelligence relatifs aux plantes, aux herbes, et aux préparations à base de plantes.
-- 0 *Les Démons parmi nous*, en reikspiel. Les informations contenues dans ce livre ont l'air extrêmement fiables, mais elles sont en réalité si trompeuses que tous ceux qui le lisent doivent réussir un Test de **Recherche Intermédiaire (+0)**, sans quoi ils subiront un malus permanent de -10 à leurs futurs Test d'Intelligence relatifs aux démons.
-- 0 *Un voyage en Bretonnie*, écrit en reikspiel, est un livre divertissant, mais qui ne contient rien d'utile pour les aventuriers.
+- *Les Herbes communes* d'Esme Flaquepeton, en reikspiel. Après avoir lu ce livre, tout aventurier qui réussit un Test de **Recherche Intermédiaire (+0)** gagne un bonus permanent de +10 aux Tests d'Intelligence relatifs aux plantes, aux herbes, et aux préparations à base de plantes.
+- *Les Démons parmi nous*, en reikspiel. Les informations contenues dans ce livre ont l'air extrêmement fiables, mais elles sont en réalité si trompeuses que tous ceux qui le lisent doivent réussir un Test de **Recherche Intermédiaire (+0)**, sans quoi ils subiront un malus permanent de -10 à leurs futurs Test d'Intelligence relatifs aux démons.
+- *Un voyage en Bretonnie*, écrit en reikspiel, est un livre divertissant, mais qui ne contient rien d'utile pour les aventuriers.
 
 Les livres utiles aux aventuriers (ceux dont les extraits sont présentés dans les documents) sont rangés sur les étagères. Il faut les chercher attentivement pour les trouver. Chaque aventurier peut faire un Test de **Perception Accessible (+20)** par heure passée à chercher. Si l'un d'eux réussit, un livre avec un marque-page orné d'un ruban de soie rose attirera son attention sur la page reproduite en aide de jeu.
 
@@ -311,25 +311,25 @@ En théorie, le coût de la vie à Kemperbad devrait être plus bas qu'ailleurs,
 
 Les informations suivantes peuvent être recueillies à Kemperbad. Comme toujours, vous pouvez les choisir ou les sélectionner au hasard. Toutes les rumeurs ne sont pas vraies.
 
-- 0 Les habitants ont l'air nerveux et murmurent qu'il est arrivé malheur à l'Empereur. Personne ne l'a vu en public depuis longtemps. Peut-être trop longtemps…
-- 0 Ça fait des semaines que le Prince héritier Wolfgang n'a pas quitté le château Reikguard. Il doit être atteint de la même maladie que l'Empereur ! (Chaque informateur citera une maladie différente.)
-- 0 Ça fait des semaines que le Prince héritier Wolfgang n'a pas quitté le château Reikguard ! Il doit être en train de comploter pour renverser l'Empereur !
-- 0 L'édit de l'Empereur sur les mutants est très suspect. D'où lui vient cet amour soudain pour les mutants ? Est-ce qu'un de ses proches aurait contracté une mutation ?
-- 0 Le Grand Prince d'Ostland recrute des mercenaires et lève des troupes pour aller attaquer le Talabecland. Une guerre pourrait éclater d'un jour à l'autre.
-- 0 On voit régulièrement des cadavres mutants flotter sur le Reik, non loin au sud de Kemperbad. « Rien que la semaine dernière, on en a sorti un du fleuve ! Il était recouvert de fourrure vert vif et avait quatre yeux montés sur des pédoncules ! » (Ce sont des « expériences » ratées rejetées directement dans le fleuve depuis le château Wittgenstein)
-- 0 Les patrouilles fluviales recrutent de nouveaux membres dans toutes les villes situées entre Altdorf et Nuln. Les attaques de bandits et de mutants menacent le commerce et les autorités se sont enfin décidées à réagir. C'est bien, il était temps !
+- Les habitants ont l'air nerveux et murmurent qu'il est arrivé malheur à l'Empereur. Personne ne l'a vu en public depuis longtemps. Peut-être trop longtemps…
+- Ça fait des semaines que le Prince héritier Wolfgang n'a pas quitté le château Reikguard. Il doit être atteint de la même maladie que l'Empereur ! (Chaque informateur citera une maladie différente.)
+- Ça fait des semaines que le Prince héritier Wolfgang n'a pas quitté le château Reikguard ! Il doit être en train de comploter pour renverser l'Empereur !
+- L'édit de l'Empereur sur les mutants est très suspect. D'où lui vient cet amour soudain pour les mutants ? Est-ce qu'un de ses proches aurait contracté une mutation ?
+- Le Grand Prince d'Ostland recrute des mercenaires et lève des troupes pour aller attaquer le Talabecland. Une guerre pourrait éclater d'un jour à l'autre.
+- On voit régulièrement des cadavres mutants flotter sur le Reik, non loin au sud de Kemperbad. « Rien que la semaine dernière, on en a sorti un du fleuve ! Il était recouvert de fourrure vert vif et avait quatre yeux montés sur des pédoncules ! » (Ce sont des « expériences » ratées rejetées directement dans le fleuve depuis le château Wittgenstein)
+- Les patrouilles fluviales recrutent de nouveaux membres dans toutes les villes situées entre Altdorf et Nuln. Les attaques de bandits et de mutants menacent le commerce et les autorités se sont enfin décidées à réagir. C'est bien, il était temps !
 
-- 0 Les gens d'Altdorf sont de plus en plus bizarres. Des marchands sont venus de là-bas il y a quelques semaines, et ils arrêtaient pas de répéter que Kemperbad n'était plus sur la même rive que d'habitude, qu'on avait dû déplacer la ville ! Les gens de là-bas, ils ont vraiment une case en moins.
-- 0 La princesse Isabella von Holswig-Shliestein, la sœur de l'Empereur, n'a pas été vue en public de toute l'année ! Tout le monde sait que c'est à cause de sa liaison avec un paysan, un prêtre de Sigmar, ou un noble de rang inférieur (chaque informateur lui prêtera un amant différent).
-- 0 Des nains sans abri ont causé du grabuge à Grissenwald ! Ils ont terrorisé la moitié de la ville ! C'est pas les nains de Kemperbad qui feraient ça ! Ils ne se mêlent pas aux affaires des humains.
+- Les gens d'Altdorf sont de plus en plus bizarres. Des marchands sont venus de là-bas il y a quelques semaines, et ils arrêtaient pas de répéter que Kemperbad n'était plus sur la même rive que d'habitude, qu'on avait dû déplacer la ville ! Les gens de là-bas, ils ont vraiment une case en moins.
+- La princesse Isabella von Holswig-Shliestein, la sœur de l'Empereur, n'a pas été vue en public de toute l'année ! Tout le monde sait que c'est à cause de sa liaison avec un paysan, un prêtre de Sigmar, ou un noble de rang inférieur (chaque informateur lui prêtera un amant différent).
+- Des nains sans abri ont causé du grabuge à Grissenwald ! Ils ont terrorisé la moitié de la ville ! C'est pas les nains de Kemperbad qui feraient ça ! Ils ne se mêlent pas aux affaires des humains.
 
 #### **Rumeurs sur Wittgendorf**
 
 Utilisez ces rumeurs en réponse à d'éventuelles questions sur le château Wittgenstein, Wittgendorf, ou la famille Wittgenstein.
 
-- 0 Wittgendorf est un lieu morbide. Tous les villageois sont des simples d'esprit, mais bon, « c'est ce qui arrive quand on se marie entre cousins. » Avant, c'était une petite ville prospère. Maintenant, plus personne ne veut y aller.
-- 0 Le château Wittgenstein est réputé être un endroit où règne le mal. Personne ne s'en est approché depuis des années. Les mères du village n'ont qu'à évoquer son nom pour faire peur à leurs enfants. Au moins comme ça, ils vont au lit sans discuter. « Soyez sages, ou les gens du château viendront vous enlever ! »
-- 0 Le château Wittgenstein est en ruines. Ça fait des années que personne n'y vit plus. Personne n'entre, personne ne sort.
+- Wittgendorf est un lieu morbide. Tous les villageois sont des simples d'esprit, mais bon, « c'est ce qui arrive quand on se marie entre cousins. » Avant, c'était une petite ville prospère. Maintenant, plus personne ne veut y aller.
+- Le château Wittgenstein est réputé être un endroit où règne le mal. Personne ne s'en est approché depuis des années. Les mères du village n'ont qu'à évoquer son nom pour faire peur à leurs enfants. Au moins comme ça, ils vont au lit sans discuter. « Soyez sages, ou les gens du château viendront vous enlever ! »
+- Le château Wittgenstein est en ruines. Ça fait des années que personne n'y vit plus. Personne n'entre, personne ne sort.
 
 ### **L'arrivée à Kemperbad**
 
@@ -354,10 +354,10 @@ On lui a arraché une mèche de cheveux ! Cette action n'aura aucune conséquenc
 
 En plus des points attribués en fin de session pour une bonne interprétation et de bonnes idées, des PX supplémentaires devraient être attribués s'ils réalisent les actions suivantes :
 
-- 0 10 points pour avoir aidé à finir la tour à signaux.
-- 0 15 points pour avoir vaincu la goule.
-- 0 25 points pour avoir vaincu les zombies et récupéré leur clef.
-- 0 50 points pour être entrés dans la bibliothèque secrète (**Note :** ils auront besoin de rapporter la sixième clef depuis les Collines Stériles pour y arriver).
+- 10 points pour avoir aidé à finir la tour à signaux.
+- 15 points pour avoir vaincu la goule.
+- 25 points pour avoir vaincu les zombies et récupéré leur clef.
+- 50 points pour être entrés dans la bibliothèque secrète (**Note :** ils auront besoin de rapporter la sixième clef depuis les Collines Stériles pour y arriver).
 
 ### **PNJ**
 

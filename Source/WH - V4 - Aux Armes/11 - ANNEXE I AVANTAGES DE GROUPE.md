@@ -8,9 +8,9 @@ Les règles ci-dessous incluent des modifications de la manière dont fonctionne
 
 Les changements généraux suivants s'appliquent aux règles d'Avantage de cette section :
 
-- 0 Les Avantages ne sont plus accumulés par chaque Joueur ou PNJ individuellement. Au lieu de cela, ils sont acquis et stockés dans la réserve d'Avantages des alliés ou dans celle des adversaires.
-- 0 Chaque fois qu'un Personnage génère un Avantage, placez-le dans la réserve d'Avantages des alliés. Chaque fois qu'un PNJ hostile ou neutre génère un Avantage, placez-le dans la réserve d'Avantages des adversaires.
-- 0 Les PNJ alliés génèrent des Avantages dans la réserve d'Avantages des alliés.
+- Les Avantages ne sont plus accumulés par chaque Joueur ou PNJ individuellement. Au lieu de cela, ils sont acquis et stockés dans la réserve d'Avantages des alliés ou dans celle des adversaires.
+- Chaque fois qu'un Personnage génère un Avantage, placez-le dans la réserve d'Avantages des alliés. Chaque fois qu'un PNJ hostile ou neutre génère un Avantage, placez-le dans la réserve d'Avantages des adversaires.
+- Les PNJ alliés génèrent des Avantages dans la réserve d'Avantages des alliés.
 
 ## **Obtenir un Avantage**
 
@@ -18,11 +18,11 @@ Un Personnage peut gagner un Avantage par les méthodes suivantes, qui modifient
 
 Un combattant obtient un Avantage à chaque fois qu'il remporte un Test opposé en combat, lorsqu'il attaque un adversaire depuis une position qui lui confère un avantage tactique, ou lorsqu'il est plein d'espoir. Vous trouverez ci-après certains exemples, mais qui sont loin d'être exhaustifs, et le MJ est encouragé à gérer les pions Avantage en fonction des circonstances.
 
-- 0 **Surprise :** attaquer un ennemi Surpris confère +1 Avantage. Voir page 169 de **WFJDR**.
-- 0 **Évaluer :** si vous utilisez une de vos Compétences pour obtenir un avantage tactique, gagnez +2 Avantages. Si votre Test est un Succès avec 6 DR ou plus, gagnez +3 Avantages. Voir les descriptions des Compétences dans le *Chapitre 4 : Compétences et Talents du Livre de Règles* pour plus d'informations à ce sujet.
-- 0 **Victoire :** lorsque vous venez à bout d'un PNJ important, gagnez au moins +1 Avantage. Réussir à maîtriser la némésis d'un groupe peut accorder jusqu'à +2 Avantages si le MJ le décide.
-- 0 **Gagnant :** chaque fois que vous remportez un Test opposé que vous avez déclenché au cours d'un combat, gagnez +1 Avantage.
-- 0 **Prendre le dessus :** si vous blessez un opposant sans engager de Test opposé, gagnez +1 Avantage. Vous ne pouvez gagner qu'un seul Avantage de cette manière, peu importe le nombre d'opposants blessés par votre action.
+- **Surprise :** attaquer un ennemi Surpris confère +1 Avantage. Voir page 169 de **WFJDR**.
+- **Évaluer :** si vous utilisez une de vos Compétences pour obtenir un avantage tactique, gagnez +2 Avantages. Si votre Test est un Succès avec 6 DR ou plus, gagnez +3 Avantages. Voir les descriptions des Compétences dans le *Chapitre 4 : Compétences et Talents du Livre de Règles* pour plus d'informations à ce sujet.
+- **Victoire :** lorsque vous venez à bout d'un PNJ important, gagnez au moins +1 Avantage. Réussir à maîtriser la némésis d'un groupe peut accorder jusqu'à +2 Avantages si le MJ le décide.
+- **Gagnant :** chaque fois que vous remportez un Test opposé que vous avez déclenché au cours d'un combat, gagnez +1 Avantage.
+- **Prendre le dessus :** si vous blessez un opposant sans engager de Test opposé, gagnez +1 Avantage. Vous ne pouvez gagner qu'un seul Avantage de cette manière, peu importe le nombre d'opposants blessés par votre action.
 
 <span id="page-136-0" data-folio="134"></span>
 ## LES BÉNÉFICES DES AVANTAGES

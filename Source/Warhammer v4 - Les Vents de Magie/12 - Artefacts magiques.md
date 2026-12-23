@@ -72,11 +72,11 @@ Lors de ces lancements de sorts, des Incantations Imparfaites peuvent survenir, 
 
 Il est possible de créer des parchemins en entreprenant l'Activité *Artisanat* comme cela est expliqué dans **Archives de l'Empire Vol. II**. Un lanceur de sorts peut également créer un parchemin en cours de partie selon le procédé suivant :
 
-- 0 Il doit avoir accès au Sort qu'il souhaite lier, grâce à sa mémoire ou à l'aide d'un grimoire.
-- 0 Il doit posséder un nécessaire d'écriture et un parchemin ou du papier vélin.
-- 0 Il doit avoir le Talent *Lire/Écrire*.
-- 0 Il doit effectuer un Test étendu de **Savoir (Magie) Intermédiaire (+0)**, totalisant 20 DR (chaque Test dure 1 minute).
-- 0 Il doit lancer le Sort sans Incantation Imparfaite et peut se servir de la Focalisation. S'il réussit, le Sort n'est pas lancé, mais est correctement inscrit sur le parchemin. S'il échoue, le parchemin est détruit.
+- Il doit avoir accès au Sort qu'il souhaite lier, grâce à sa mémoire ou à l'aide d'un grimoire.
+- Il doit posséder un nécessaire d'écriture et un parchemin ou du papier vélin.
+- Il doit avoir le Talent *Lire/Écrire*.
+- Il doit effectuer un Test étendu de **Savoir (Magie) Intermédiaire (+0)**, totalisant 20 DR (chaque Test dure 1 minute).
+- Il doit lancer le Sort sans Incantation Imparfaite et peut se servir de la Focalisation. S'il réussit, le Sort n'est pas lancé, mais est correctement inscrit sur le parchemin. S'il échoue, le parchemin est détruit.
 
 ### PARCHEMIN DE DOMAINE
 
@@ -101,11 +101,11 @@ Il est possible de créer des parchemins en entreprenant l'Activité *Artisanat*
 
 <span id="page-157-0" data-folio="154"></span>À l'instar des Parchemins d'Asservissement de Kadon, de puissants sorciers ont été capables dans certains cas de lier un rituel à un parchemin. Ceux-ci sont incroyablement rares et difficiles à créer. Si un sorcier s'y essaye, il doit suivre ce processus :
 
-- 0 Il doit avoir accès au Rituel qu'il souhaite lier, grâce à sa mémoire ou à l'aide d'un grimoire.
-- 0 Il doit avoir le Talent *Lire/Écrire*.
-- 0 Il doit respecter les Conditions et les Composants requis.
-- 0 Il doit effectuer un Test étendu d'**Art (Écriture) Intermédiaire (+0)**, totalisant 40 DR.
-- 0 Étant donné la difficulté de consigner un Rituel sous forme écrite, il doit le lancer sans Incantation Imparfaite et son NI est doublé. S'il réussit, le Rituel n'est pas lancé, mais est correctement inscrit sur le parchemin. S'il échoue, ce dernier est détruit, ce qui peut engendrer d'autres conséquences selon le Rituel.
+- Il doit avoir accès au Rituel qu'il souhaite lier, grâce à sa mémoire ou à l'aide d'un grimoire.
+- Il doit avoir le Talent *Lire/Écrire*.
+- Il doit respecter les Conditions et les Composants requis.
+- Il doit effectuer un Test étendu d'**Art (Écriture) Intermédiaire (+0)**, totalisant 40 DR.
+- Étant donné la difficulté de consigner un Rituel sous forme écrite, il doit le lancer sans Incantation Imparfaite et son NI est doublé. S'il réussit, le Rituel n'est pas lancé, mais est correctement inscrit sur le parchemin. S'il échoue, ce dernier est détruit, ce qui peut engendrer d'autres conséquences selon le Rituel.
 
 # **POTIONS MAGIQUES**
 
@@ -642,17 +642,17 @@ Même si des grimoires différents peuvent contenir un même sort, celui-ci peut
 
 # UTILISER DES GRIMOIRES
 
-- 0 Un grimoire contient généralement quatre Sorts ou un Rituel.
-- 0 Lors du lancement de Sort son NI est doublé.
-- 0 Dans le cas d'un Rituel, son NI est quadruplé.
-- 0 Les Sorts et les Rituels sont écrits en *Lingua Praestantia*. Les autres inscriptions (notes, idées pour des ingrédients, etc.) peuvent être rédigées dans la langue maternelle du sorcier.
-- 0 Celui-ci doit avoir les mains libres pour lancer un sort.
-- 0 Les Composants peuvent être utilisés normalement.
-- 0 Un sorcier peut toujours obtenir une Incantation Imparfaite.
-- 0 Les sorciers ne peuvent lancer des Sorts ou des Rituels que des Domaines qu'ils connaissent.
-- 0 Les Collèges proscrivent les grimoires qui contiennent des sorts de différents Domaines, mais autorisent ceux mélangeant des Sorts mineurs, d'Arcane et d'un unique Domaine.
-- 0 Si un sorcier a le Talent *Lire/Écrire*, retranscrire un Sort ou un Rituel prend 1 heure plus 1 heure par NI. Un Test de **Savoir (Magie) Intermédiaire (+0)** réussi peut réduire le temps 1 heure par DR, mais un échec implique que le sorcier doit recommencer tout depuis le début.
-- 0 Un Personnage non-sorcier avec le Talent *Lire/Écrire* peut copier un Sort ou un Rituel en réussissant un Test étendu de **Savoir (Magie) Complexe (−10)**, totalisant 5 DR par NI. Ce procédé prend également 1 heure plus 1 heure par NI.
+- Un grimoire contient généralement quatre Sorts ou un Rituel.
+- Lors du lancement de Sort son NI est doublé.
+- Dans le cas d'un Rituel, son NI est quadruplé.
+- Les Sorts et les Rituels sont écrits en *Lingua Praestantia*. Les autres inscriptions (notes, idées pour des ingrédients, etc.) peuvent être rédigées dans la langue maternelle du sorcier.
+- Celui-ci doit avoir les mains libres pour lancer un sort.
+- Les Composants peuvent être utilisés normalement.
+- Un sorcier peut toujours obtenir une Incantation Imparfaite.
+- Les sorciers ne peuvent lancer des Sorts ou des Rituels que des Domaines qu'ils connaissent.
+- Les Collèges proscrivent les grimoires qui contiennent des sorts de différents Domaines, mais autorisent ceux mélangeant des Sorts mineurs, d'Arcane et d'un unique Domaine.
+- Si un sorcier a le Talent *Lire/Écrire*, retranscrire un Sort ou un Rituel prend 1 heure plus 1 heure par NI. Un Test de **Savoir (Magie) Intermédiaire (+0)** réussi peut réduire le temps 1 heure par DR, mais un échec implique que le sorcier doit recommencer tout depuis le début.
+- Un Personnage non-sorcier avec le Talent *Lire/Écrire* peut copier un Sort ou un Rituel en réussissant un Test étendu de **Savoir (Magie) Complexe (−10)**, totalisant 5 DR par NI. Ce procédé prend également 1 heure plus 1 heure par NI.
 
 
 #### TABLEAU D'INCANTATION IMPARFAITE DE GRIMOIRE
@@ -741,10 +741,10 @@ Les autres Collèges se montrèrent sceptiques sur la justification du processus
 
 Les pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.
 
-- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.
-- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.
-- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.
-- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).
+- **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.
+- **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.
+- **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.
+- **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).
 
 
 <span id="page-171-0" data-folio="168"></span># *Le Merveilleux (et, pour ne pas le mentionner,Manquant) Musée Mystique de Mistletaine le Magicien*
