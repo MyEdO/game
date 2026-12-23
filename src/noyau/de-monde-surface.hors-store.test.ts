@@ -84,7 +84,7 @@ type Surface = ReturnType<typeof surfaceDeLEtape>;
  *  ouvreurs (`surfaceDeLEtape`, cf. `ouvrirLEtape`). */
 const surfaceMonde = (): Surface => surfaceDeLEtape(get, worldStep({
   id: 'x', kind: cleDeFixture('x'), worldOwner: true, label: fixtureText('Trouver un acheteur'), cible: 40,
-  verdict: { reussite: t('seuil.sousLeSeuil'), echec: t('seuil.auDessus') },
+  verdict: { reussite: t('seuil.survient'), echec: t('seuil.evite') },
 }));
 
 /** Le jet d'un HÉROS tel que `openRoll` le monte pour un côté `actorId` (`monoStep`, porteur = le héros),
@@ -514,7 +514,7 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
   it('la TRACE d’un seuil résolu sans fenêtre dit le VERDICT de l’étape, jamais « réussi/échec » (#2389)', () => {
     seedBattleRng(3);
     set({ battle: null, party: [], pendingCascade: null, suspendedCascades: [], journal: [] } as never);
-    const verdict = { reussite: t('seuil.sousLeSeuil'), echec: t('seuil.auDessus') };
+    const verdict = { reussite: t('seuil.survient'), echec: t('seuil.evite') };
     const st = worldStep({ id: 'w', kind: cleDeFixture('sonde-seuil-trace'), worldOwner: true, label: fixtureText('Désertion'), rollLabel: 'Désertion', cible: 50, verdict });
     const [joue] = runCascadeImmediate(get, set, [st])!;
     const traces = get().journal.filter((x) => x.sorte === 'jet');
@@ -525,7 +525,7 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
   });
 
   it('un seuil sans intitulé de dé porte le libellé de sa situation sur sa rangée (MyEdO/game#7392)', () => {
-    const st = worldStep({ id: 'w', kind: cleDeFixture('sonde-seuil-intitule'), worldOwner: true, label: fixtureText('Désertion'), cible: 50, verdict: { reussite: t('seuil.sousLeSeuil'), echec: t('seuil.auDessus') } });
+    const st = worldStep({ id: 'w', kind: cleDeFixture('sonde-seuil-intitule'), worldOwner: true, label: fixtureText('Désertion'), cible: 50, verdict: { reussite: t('seuil.survient'), echec: t('seuil.evite') } });
     expect(st.rollLabel).toBe('Désertion');
   });
 });

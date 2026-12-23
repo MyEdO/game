@@ -6,7 +6,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { d10, d100, rollDice, tirer, type RNG } from './dice';
+import { d10, rollDice, type RNG } from './dice';
 import { bonus } from './characteristics';
 import { hasSkillAdvance } from './skills';
 import type { Combatant, Difficulty, LigneDeDR } from './types';
@@ -128,29 +128,6 @@ export type RiverPerilDef = EntreeDuDataset<'riverPerils'>;
 export type RiverPerilKind = RiverPerilDef['kind'];
 
 export const findRiverPeril = (id: string, cat: Catalogue): RiverPerilDef | undefined => entreeDe('riverPerils', id, cat);
-
-export interface RiverImpact {
-  hullDamage: number;
-  /** Coque percée (« Y a un trou ») — l.140 : rochers 50 % de chance. */
-  holed: boolean;
-  /** Le bateau s'échoue (l.140/144) : coque +12 Dégâts, à renflouer (Test de Force). */
-  echoue: boolean;
-}
-
-/** Résout l'IMPACT sur un rocher / des eaux peu profondes (l.138-144) : Dégâts fixes à la coque, puis
- *  d100 de percée et d100 d'échouage selon les chances RAW. PUR (RNG injecté). */
-export function resolveRiverImpact(onHit: NonNullable<RiverPerilDef['onHit']>, rng: RNG): RiverImpact {
-  return {
-    hullDamage: onHit.hullDamage,
-    holed: onHit.holeChancePct != null && d100(rng) <= onHit.holeChancePct,
-    echoue: onHit.echouageChancePct != null && d100(rng) <= onHit.echouageChancePct,
-  };
-}
-
-/** Endurance & Blessures d'un barrage de débris (l.128 : « Endurance de 1d10 × 10 et 2d10 de Blessures »). PUR. */
-export function rollBarrage(obstacle: NonNullable<RiverPerilDef['obstacle']>, rng: RNG): { endurance: number; wounds: number } {
-  return { endurance: tirer(obstacle.endurance, rng) * obstacle.enduranceMult, wounds: tirer(obstacle.wounds, rng) };
-}
 
 /** Les heures que prend à la main le déblaiement de `enc` Points d'Encombrement, au débit `encPerHour`, au moins une.
  *  MSRC 7 l.128 */

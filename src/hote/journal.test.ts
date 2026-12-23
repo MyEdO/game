@@ -293,6 +293,7 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
     expect(redigerLEntree({ sorte: 'dePose', nom: fixtureText('Brawn'), des: { n: 1, sides: 100 }, roll: 41 })).toBe('Brawn : d100 à 41.');
     expect(redigerLEntree({ sorte: 'dePose', nom: fixtureText('Brawn'), des: { n: 1, sides: 10 }, roll: 4 })).toBe('Brawn : d10 à 4.');
     expect(redigerLEntree({ sorte: 'dePose', nom: null, des: { n: 2, sides: 10 }, roll: 13 })).toBe('2d10 à 13.');
+    expect(redigerLEntree({ sorte: 'dePose', nom: null, des: { n: 5, sides: 100 }, chacunSous: 20, roll: 2 }), 'un lot lu dé par dé').toBe('5d100, dont 2 à 20 ou moins.');
   });
 
   it('un Test d’équipage : son DR total et son verdict, au ton du verdict (MDG 14 l.13)', () => {

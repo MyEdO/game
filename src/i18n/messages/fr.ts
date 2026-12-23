@@ -2235,6 +2235,7 @@ export const fr = {
   'op.frag.jours': '{n} jour{s}',
   'op.frag.pendant': ' pendant {dureeTxt}',
   // ── Exposition hydrique (MSRC 16 — Maladies transmises par l'eau). ──
+  'eff.maladieDeLEau': 'Maladie transmise par l’eau',
   'eff.titreDeLEau': 'Eau souillée',
   'eff.expositionHydrique': 'Exposition hydrique ({mode}){detail}',
   'eff.eauContamine': '{name} contracte quelque chose dans l’eau souillée…',
@@ -3641,8 +3642,6 @@ export const fr = {
   'seuil.nonExpose': 'pas d’exposition',
   'seuil.survient': 'survient',
   'seuil.evite': 'évité',
-  'seuil.sousLeSeuil': 'sous le seuil',
-  'seuil.auDessus': 'au-dessus du seuil',
 
   // ── #1318 V8a₁ — LIBELLÉS D'ÉTAPE de cascade (`step.*`). Namespace DISTINCT de `out.*` (narration
   // d'ISSUE, l.462) et de `cf.*`/`cs.*` (narration de combatFlow/combatSlice) : une étape se NOMME
@@ -3729,6 +3728,12 @@ export const fr = {
   'step.localisationDe': 'Localisation — {name}',
   'step.allieTouche': 'Allié touché ({allies})',
   'step.seaBoardEvent': 'Événement de bord',
+  'step.seaNextEvent': 'Prochain événement de bord',
+  'step.seaPortEvent': 'Événement de port',
+  'step.seaPortEventDelay': 'Heures avant l’événement de port',
+  'step.seaFastPalier': 'Voyage rapide',
+  'step.seaCourseChange': 'Changement de cap',
+  'step.seaDriftSide': 'Bord de la dérive',
   'sv.boardEventLine': 'Événement de bord : {label}.',
   'step.conduiteForcee': "Conduite d'attelage (allure forcée)",
   'step.reprendreControle': 'Reprendre le contrôle',
@@ -3752,6 +3757,9 @@ export const fr = {
   'step.round': 'Round {n}/{total}',
   'step.evitement': 'évitement',
   'step.detection': 'détection',
+  'step.coquePercee': 'coque percée',
+  'step.echouage': 'échouage',
+  'step.empetrement': 'empêtrement',
   'step.obstacleStats': 'Endurance {endurance}, {blessures} Blessures',
   'step.forcerOuDeblayer': 'forcer ou déblayer ?',
   'step.fleuveReparationDeBreche': 'Calfatage d’urgence',
@@ -4075,9 +4083,11 @@ export const fr = {
   'fleuve.modificateurHorsDeControle': 'Hors de contrôle',
   'fleuve.naufrageSansRedressement': "Le bateau n'est pas redressé et coule en {be} tours.",
   'fleuve.detailDuDeblayage': 'Dégager les débris (3d10 objets) : du temps perdu, mais la coque est épargnée.',
+  'fleuve.enduranceDuBarrage': 'Endurance du barrage (×{mult})',
+  'fleuve.blessuresDuBarrage': 'Blessures du barrage',
   'fleuve.objetsDuBarrage': 'Objets à déblayer',
   'fleuve.encombrementDuBarrage': 'Encombrement à déblayer',
-  'fleuve.detailDuBelier': 'Enfoncer le barrage : +{dmg} Dégâts à la coque.',
+  'fleuve.detailDuBelier': 'Enfoncer le barrage : +{dmg} Dégâts au barrage et à la coque.',
   'fleuve.naufrageParVoieDEau': "La coque prend l'eau plus vite qu'on ne la vide — le bateau sombre.",
   'fleuve.libelleDExposition': 'Exposition hydrique',
   'fleuve.detectionLabel': '{peril} — détection ({skill} {diff})',
@@ -4312,6 +4322,7 @@ export const fr = {
   'sv.exhaustion': 'Épuisement',
   'sv.exhaustionTitle': 'Entretien — Épuisement',
   'sv.courseChange': 'Changement de cap (dérive {side}) : {desc}',
+  'sv.courseChangeSansDerive': 'Changement de cap : {desc}',
   // Les côtés d'un navire (`FireArc`). MDG 13 l.322
   'bord.tribord': 'tribord',
   'bord.babord': 'bâbord',
@@ -4343,6 +4354,8 @@ export const fr = {
   'sv.relacheRefusee': "Relâche refusée : « {label} » n'a pas lieu pour l'équipage, qui reste à bord.",
   'sv.portTropGrand': '« {label} » n’a pas lieu : le port dépasse la Taille {taille}.',
   'sv.desertion': 'Désertion',
+  'sv.desertionSous': 'Désertion : chaque marin, {seuil} ou moins',
+  'sv.deserteurs': 'déserteurs',
 
   // ── #1318 V8c₄ — FAIM & SOIF (`engine/provisions.ts`, `prov.*`, LDB 18 l.338/340/342). Le libellé
   // du modificateur cumulatif et les libellés d'étape différée (Faim/Soif) sont du texte JOUEUR : ils
@@ -4817,8 +4830,9 @@ export const fr = {
 
   // ── #4574 — JOURNAL rédigé par l'hôte (`hote/journal.ts`) : provenance d'une entrée (#939).
   'journal.deFixe': '(dé fixé)',
-  'journal.dePose': '{name} : {de} à {n}.',
-  'journal.dePose.sansNom': '{de} à {n}.',
+  'journal.dePose': '{name} : {de}',
+  'journal.dePose.total': '{de} à {n}.',
+  'journal.dePose.lot': '{de}, dont {n} à {seuil} ou moins.',
   'journal.testDEquipage': 'Test d’équipage ({libelle}) : DR {dr}, {issue}.',
   'journal.testDEquipage.reussi': 'réussi',
   'journal.testDEquipage.rate': 'raté',

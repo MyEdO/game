@@ -41,8 +41,11 @@ function monter(graine: number): Banc {
   });
 }
 
+/** Le délai de l'événement de bord à sept jours, l'événement à la « Navigation ordinaire ». */
+const POSES: Record<string, number> = { 'mer-evenement-prochain': 7, 'mer-evenement-de-bord': 60 };
+
 function jouerLesTests(banc: Banc) {
-  return draineCascade(banc.getState, 200, (etape) => etape.kind === 'mer-evenement-de-bord' ? 60 : 1);
+  return draineCascade(banc.getState, 200, (etape) => POSES[etape.kind] ?? 1);
 }
 
 function reprendreApresLaNuit(banc: Banc): void {
@@ -55,7 +58,7 @@ it.each([
   { cas: 'avec rechargement en mer', recharger: true },
   { cas: 'sans rechargement', recharger: false },
 ])('épuiser le d10 à travers une semaine au port ($cas)', ({ recharger }) => {
-  const banc = monter(57);
+  const banc = monter(2);
   const get = banc.getState;
   get().partirEnVoyage('ab', 'mer', { cadence: 'jourParJour' });
   const compteursAvantEscale = [];
@@ -102,8 +105,7 @@ it.each([
 
   expect(get().travelPlan?.log?.map((jour) => jour.events?.length ?? 0)).toEqual([0, 0, 1]);
   expect(compteursApresEscale).toEqual([2, 1]);
-  expect(get().vessel?.daysToEvent).toBeGreaterThanOrEqual(1);
-  expect(get().vessel?.daysToEvent).toBeLessThanOrEqual(10);
+  expect(get().vessel?.daysToEvent, 'le délai suivant se tire au jour suivant').toBeUndefined();
 });
 
 it('refuse le format qui persistait le compteur sur le plan de voyage (#2404)', () => {

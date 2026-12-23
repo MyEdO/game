@@ -210,7 +210,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
         ? changerLEquipage(get, set, coque, -Math.round(shipboardSouls(get()).crew * o.perdusPct / 100), undefined, undefined, ctx.rng, sourceDuLot(ctx), cat)
         : changerLEquipage(get, set, coque, Math.round(quantite(o.delta)), o.role?.id, o.sansSolde, ctx.rng, sourceDuLot(ctx), cat);
     case 'perilDeMer':
-      return o.collision !== undefined ? heurterLePeril(get, set, coque, o.collision.id, ctx.rng) : entrerDansLeTourbillon(get, set, o.tourbillon.id, nomDeSource(ctx));
+      return o.collision !== undefined ? heurterLePeril(get, set, coque, o.collision.id) : entrerDansLeTourbillon(get, set, o.tourbillon.id, nomDeSource(ctx));
     case 'navireHostile':
       return navireHostileEnVue(get, set, coque, o, nomDeSource(ctx));
     case 'combatEnMer':

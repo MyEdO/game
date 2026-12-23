@@ -1838,7 +1838,7 @@
     "type": "stakes",
     "label": "Événement de bord",
     "cascade": "voyage",
-    "template": "Ce que le d100 décide pour la journée : l'événement de bord appliqué au navire — l'Humeur de Manann en est le modificateur — puis le délai de 1d10 jours avant le prochain.",
+    "template": "Ce que le d100 décide pour la journée : l'événement de bord appliqué au navire. L'Humeur de Manann en est le modificateur.",
     "form": "descripteur",
     "rule": {
       "id": "evenements-de-bord",
@@ -1848,6 +1848,23 @@
       "book": "mer-des-griffes",
       "page": 130,
       "note": "MDG 15 l.89 (règle) ; tableau l.132-189"
+    }
+  },
+  {
+    "id": "mer-evenement-de-port",
+    "type": "stakes",
+    "label": "Événement de port",
+    "cascade": "voyage",
+    "template": "Ce que l'escale réserve au navire, dans les 2d10 heures après l'accostage. L'Humeur de Manann décale le tirage de 1.",
+    "form": "descripteur",
+    "rule": {
+      "id": "evenements-de-port",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 130,
+      "note": "MDG 15 l.129 (règle) ; tableau l.239-263"
     }
   },
   {

@@ -5174,6 +5174,30 @@
     }
   },
   {
+    "id": "evenements-de-port",
+    "type": "regles",
+    "label": "Événements de port",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "evenements-pendant-les-sejours-dans-un-port",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "99de16f3511fe368"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 130,
+      "note": "MDG 15 l.129"
+    }
+  },
+  {
     "id": "evenements-d-intermede",
     "type": "regles",
     "label": "Événements (Entre deux aventures)",

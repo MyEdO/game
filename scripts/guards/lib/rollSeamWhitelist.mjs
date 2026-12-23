@@ -23,9 +23,8 @@
 // (M) n'est pas un trou muet (#1426) : une exemption STRUCTURELLE ne laisse par construction aucune
 // liste visible, donc `WORLD_DIE_SUBTRACTED_STOCK` (plus bas) PUBLIE ce qu'elle soustrait, fichier par
 // fichier ; il est une DETTE À CIBLE ZÉRO (patron `ROLL_SEAM_PHASE2_STOCK`), jamais un registre d'équilibre :
-// chaque entrée porte sa raison et MEURT par migration vers l'une des trois portes du canal
-// (`rollSeam.openWorldTest` surfacé, `cascade.rollTableStep` en table, `engine/dice.deMonde`
-// silencieux). Liste vide, le compteur est une garde ANTI-RÉCIDIVE : tout nouveau
+// chaque entrée porte sa raison et MEURT par migration vers une porte du canal
+// (`rollSeam.worldStep`, `tableStep`, `dieStep`). Liste vide, le compteur est une garde ANTI-RÉCIDIVE : tout nouveau
 // `d100(` blanchi par (M) hors `src/engine/**` est rouge NOMINATIVEMENT.
 
 /** Le seam lui-même — exclusion de principe, sans compte. @type {Set<string>} */
@@ -138,10 +137,7 @@ export const ENGINE_DELEGATED_ROLL_STOCK = new Map([
   ['src/noyau/outOfCombatUpkeep.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll'] } }],
   ['src/noyau/portFlow.ts', { n: 2, kind: 'canonique', why: 'canonique : les 2 `rollMerchantOpposition` (achat `acheterAuPort`, vente `openPortSellBargainStep`) gèlent le jet du marchand à l\'ouverture de l\'étape de Marchandage (`meta.opposed`, `oppositionDuMarchand`), que la cascade résout contre le jet du héros (`resoudreOppositionDeCascade`, #4810). MDG 15 l.335, l.385' }],
   ['src/noyau/restFlow.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['restRecovery'] } }],
-  ['src/noyau/riverVoyageFlow.ts', { n: 2, kind: 'dette', porteurs: { '#7080': ['deMonde', 'resolveRiverImpact'] } }],
-  ['src/noyau/seaVoyageFlow.ts', { n: 2, kind: 'dette', porteurs: { '#7080': ['deMonde'] } }],
   ['src/noyau/monde/shipBattery.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['resolveCrewTestByRoles'] } }],
-  ['src/noyau/shipCrew.ts', { n: 1, kind: 'dette', porteurs: { '#7080': ['deMonde'] } }],
   ['src/noyau/tavernFlow.ts', { n: 1, kind: 'canonique', why: 'canonique : `rollTavernTest` est la primitive `roll*` à UN SEUL jet extraite en #370 — elle ne roule QUE le côté ADVERSAIRE ABSTRAIT (la salle), et seulement quand aucun héros ne tient ce camp : deux héros ouvrent une BANDE où chacun joue SON jet par le seam (#1279 S1). Un site : le gel à l\'ouverture de la manche (fabrique du socle de séquence).' }],
   ['src/noyau/travelFlow.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['forcedPaceBeastCheck'], '#5859': ['forcedMarchTest'] } }],
 ]);
@@ -178,9 +174,9 @@ export const DES_HORS_PORTE_STOCK = new Map([
   ['src/noyau/combat/flowEval.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['applyOps'] } }],
   ['src/noyau/combat/recover.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['applyOps'] } }],
   ['src/noyau/combat/roundHooks.ts', { n: 4, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll', 'endOfRound', 'rollTest', 'rollWindsOfMagic'] } }],
-  ['src/noyau/combatEffects.ts', { n: 14, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition', 'd100', 'tirerLaReactionAuStatut', 'tirerLeCapricieux'], '#7080': ['drawWaterDisease'], '#7587': ['applyOps', 'resolveFormula', 'rng.int', 'rollDice', 'tirerLaTable'] } }],
+  ['src/noyau/combatEffects.ts', { n: 13, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition', 'd100', 'tirerLaReactionAuStatut', 'tirerLeCapricieux'], '#7587': ['applyOps', 'resolveFormula', 'rng.int', 'rollDice', 'tirerLaTable'] } }],
   ['src/noyau/combatFlow.ts', { n: 41, kind: 'dette', porteurs: { '#1474': ['lancerDeLaSecondeMain', 'resolveCasting', 'resolveCritique', 'resolveMagicMissile', 'resolveMelee', 'resolveRanged', 'rng.int', 'rollDisengageAttack', 'rollGrappleForce', 'rollMeleeAttacker', 'rollMeleeDefender', 'rollRangedAttacker'], '#7587': ['applyOps', 'domainCasterOps', 'durationClockMinutes', 'resolveFormula'] } }],
-  ['src/noyau/critiqueDeNavire.ts', { n: 1, kind: 'dette', porteurs: { '#7080': ['appliquerCritiqueDeNavire'] } }],
+  ['src/noyau/critiqueDeNavire.ts', { n: 1, kind: 'dette', porteurs: { '#7587': ['appliquerCritiqueDeNavire'] } }],
   ['src/noyau/combatManeuvers.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],
   ['src/noyau/combatSetup.ts', { n: 3, kind: 'dette', porteurs: { '#1474': ['initiativeOrder', 'rng.int'] } }],
   ['src/noyau/combatSlice.ts', { n: 5, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition', 'fenetreDetermination', 'resolveCrewTestByRoles', 'resolveVolley', 'structureCombatant'] } }],
@@ -203,11 +199,11 @@ export const DES_HORS_PORTE_STOCK = new Map([
   ['src/noyau/possessionsFlow.ts', { n: 1, kind: 'dette', porteurs: { '#7588': ['possessionGrantsFromRefs'] } }],
   ['src/noyau/pursuitFlow.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],
   ['src/noyau/restFlow.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['restRecovery'], '#7587': ['applyOps'] } }],
-  ['src/noyau/riverVoyageFlow.ts', { n: 7, kind: 'dette', porteurs: { '#7080': ['appliquerCritiqueDeNavire', 'deMonde', 'resolveRiverImpact', 'rollBarrage', 'rollRiverWind', 'tickRiverWindDay', 'tirer'] } }],
-  ['src/noyau/seaVoyageFlow.ts', { n: 16, kind: 'dette', porteurs: { '#1474': ['rollTest'], '#7080': ['deMonde', 'resolveFastVoyage', 'rollCourseChange', 'rollDaysToNextEvent', 'rollPortEvent', 'rollSeaWeather', 'rollWindDirection', 'tickWindForceDay', 'tirer'], '#7587': ['applyOps', 'resolveFormula'] } }],
+  ['src/noyau/riverVoyageFlow.ts', { n: 2, kind: 'dette', porteurs: { '#7080': ['rollRiverWind', 'tickRiverWindDay'] } }],
+  ['src/noyau/seaVoyageFlow.ts', { n: 8, kind: 'dette', porteurs: { '#1474': ['rollTest'], '#7080': ['rollSeaWeather', 'rollWindDirection', 'tickWindForceDay'], '#7587': ['applyOps', 'resolveFormula'] } }],
   ['src/noyau/sequenceCore.ts', { n: 2, kind: 'dette', porteurs: { '#7587': ['applyOps'] } }],
   ['src/noyau/monde/shipCollision.ts', { n: 2, kind: 'dette', porteurs: { '#7587': ['applyOps'] } }],
-  ['src/noyau/shipCrew.ts', { n: 4, kind: 'dette', porteurs: { '#7080': ['deMonde'], '#7587': ['applyOps', 'recalcMorale'] } }],
+  ['src/noyau/shipCrew.ts', { n: 3, kind: 'dette', porteurs: { '#7587': ['applyOps', 'recalcMorale'] } }],
   ['src/noyau/monde/shipDamage.ts', { n: 2, kind: 'dette', porteurs: { '#7587': ['applyOps'] } }],
   ['src/noyau/shipManeuver.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],
   ['src/noyau/monde/spawn.ts', { n: 10, kind: 'dette', porteurs: { '#6080': ['attacherLaMutation'], '#7589': ['argentDuPnj', 'doterLePorteur', 'heroDeFiche', 'porterAuParcours', 'randomizeChars', 'rng.int', 'sortsDuPnj', 'traitsDuPorteur'] } }],

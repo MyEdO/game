@@ -185,7 +185,7 @@ describe('Test de Manœuvre du barreur seul (MDG 13 l.115-119)', () => {
       km: 25, kmDone: 0, hoursPerDay: 6, interrupted: true, vehicle: barge(),
       sea: {
         heading: 'ouest', weather: rollSeaWeather('ete', makeRNG(1), false, banc.getState().catalogue), windFrom: 'est',
-        daysAtSea: 1, lines: [], milesToday: 0, hullAtDayStart: barge().wounds.current,
+        debutDuJour: 0, daysAtSea: 1, lines: [], milesToday: 0, hullAtDayStart: barge().wounds.current,
       },
     };
     banc.setState({ travelPlan: mer });

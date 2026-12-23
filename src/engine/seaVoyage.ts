@@ -23,8 +23,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { deDeLaTableTiree, findTableEntry, findTableEntryIndex, tableOuverte, type DeDeTable } from './tables';
-import { d10, rollDice, tirerSigne, type RNG } from './dice';
+import { deDeLaTableTiree, findTableEntryIndex, tableOuverte, type DeDeTable } from './tables';
+import { d10, tirerSigne, type DiceSpec, type RNG } from './dice';
 import { rollTest, type JetDeTest, type TestResult } from './tests';
 import type { Difficulty } from './types';
 import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
@@ -72,9 +72,6 @@ export const meteosActives = (meteos: readonly MeteoImposeeDuNavire[] | undefine
 /** Un Événement de bord ou d'escale (MDG 15 l.134, l.243), joué par `runFlow` (`consequence`). */
 export type SeaEventDef = SeaEventsData['boardEvents']['entries'][number];
 
-/** Palier du VOYAGE RAPIDE (MDG 15 l.33-37), joué par `runFlow` (`consequence`). */
-export type FastVoyagePalier = SeaEventsData['fastVoyage']['entries'][number];
-
 /** Palier de SURCHARGE de la cale (MDG 12 l.70-75) : `pctDepuis` = seuil strict (>) en % de la Contenance,
  *  `mMod`/`drDeManoeuvre` = −M et −DR Manœuvre appliqués au navire. */
 type OverloadPalier = SeaCargoData['surcharge']['paliers'][number];
@@ -94,12 +91,14 @@ export const evenementsDeBord = (cat: Catalogue = catalogueDuProcessus()) => tab
 /** MDG 15 l.89/132-234 */
 export const deDesEvenementsDeBord = (cat: Catalogue): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).boardEvents);
 
-const evenementsDePort = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).portEvents.entries));
+/** MDG 15 l.127-129/239-263 */
+export const evenementsDePort = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).portEvents.entries));
 
 /** MDG 15 l.127-129/239-263 */
 export const deDesEvenementsDePort = (cat: Catalogue): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).portEvents);
 
-const paliersDeVoyageRapide = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).fastVoyage.entries));
+/** MDG 15 l.30-37 */
+export const paliersDeVoyageRapide = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).fastVoyage.entries));
 
 /** MDG 15 l.21-37 */
 export const deDuVoyageRapide = (cat: Catalogue = catalogueDuProcessus()): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).fastVoyage);
@@ -186,39 +185,24 @@ export function addManann(mood: ManannMood, delta: number): ManannMood {
 
 // ── Événements (l.89 + l.127-129) ────────────────────────────────────────────────────────────────
 
-/** Nombre de jours en mer avant le PROCHAIN événement de bord : « Tous les 1d10 jours » (l.89, l.15 —
- *  les jours ne doivent pas être consécutifs : le compteur se suspend au port, l.19). PUR. */
-export function rollDaysToNextEvent(rng: RNG): number {
-  return d10(rng);
-}
+/** Les jours d'un événement de bord au suivant. MDG 15 l.89 */
+export const JOURS_ENTRE_EVENEMENTS_DE_BORD: DiceSpec = { n: 1, sides: 10 };
+/** Les heures de l'accostage à l'événement de port. MDG 15 l.129 */
+export const HEURES_AVANT_L_EVENEMENT_DE_PORT: DiceSpec = { n: 2, sides: 10 };
 
 /** Événement de bord NOMMÉ par son `id`. Pour forcer un tirage en recette (#332). */
 export const seaBoardEventById = (id: string, cat: Catalogue = catalogueDuProcessus()): SeaEventDef | undefined => entreeDe('seaBoardEvents', id, cat);
 
-/** Tire un ÉVÉNEMENT DE PORT à l'accostage (l.127-129) au dé de sa table, ±1 selon le signe de l'Humeur ;
- *  il « se produit dans les 2d10 heures après accostage ». PUR. */
-export function rollPortEvent(manannScore: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { roll: number; hours: number; event: SeaEventDef } {
-  const parSigne = evenementsMaritimes(cat).manann.portEventMod;
-  const mod = manannScore < 0 ? -parSigne : manannScore > 0 ? parSigne : 0;
-  const roll = rollDice(deDesEvenementsDePort(cat), rng) + mod;
-  return { roll, hours: d10(rng) + d10(rng), event: findTableEntry(evenementsDePort(cat), roll) };
-}
+/** Ce que l'Humeur `manannScore` ajoute au dé des événements de port. MDG 15 l.129 */
+export const modDeLEvenementDePort = (manannScore: number, cat: Catalogue): number =>
+  (manannScore === 0 ? 0 : Math.sign(manannScore) * evenementsMaritimes(cat).manann.portEventMod);
 
 // ── Longs voyages TRÈS RAPIDES (l.21-37) ─────────────────────────────────────────────────────────
 
-/** VOYAGE RAPIDE (l.21-37) : un trajet résolu en UN Test. « Lancez le dé dans le tableau … en
- *  soustrayant 1 au résultat par semaine passée en mer, puis en ajoutant ou retirant la dizaine de
- *  l'Humeur de Manann et les DR du Test d'équipage de Rude épreuve » (l.28) → palier `[min,max]`
- *  (`findTableEntry`). `manannScore` : Humeur de Manann du navire (sa dizaine SIGNÉE est le mod, l.26).
- *  PUR (RNG injecté). */
-export function resolveFastVoyage(
-  crewDR: number, manannScore: number, weeksAtSea: number, rng: RNG, cat: Catalogue = catalogueDuProcessus(),
-): { roll: number; manannTens: number; result: number; palier: FastVoyagePalier } {
-  const roll = rollDice(deDuVoyageRapide(cat), rng);
-  const manannTens = Math.trunc(manannScore / 10); // « la dizaine de l'Humeur de Manann » (l.26/l.28)
-  const result = roll - Math.max(0, weeksAtSea) + manannTens + crewDR;
-  return { roll, manannTens, result, palier: findTableEntry(paliersDeVoyageRapide(cat), result) };
-}
+/** Ce que les DR de la Rude épreuve, l'Humeur `manannScore` et les semaines en mer ajoutent au dé du voyage rapide.
+ *  MDG 15 l.28 */
+export const modDuVoyageRapide = (crewDR: number, manannScore: number, semaines: number): number =>
+  crewDR + Math.trunc(manannScore / 10) - semaines;
 
 // ── Commerce maritime (l.309-436) ────────────────────────────────────────────────────────────────
 

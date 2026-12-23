@@ -144,7 +144,6 @@ export type GenreHote =
   | (typeof combatFlow.GENRES_HOTES)[number]
   | (typeof testsDeScene.GENRES_HOTES)[number]
   | (typeof travelPostes.GENRES_HOTES)[number]
-  | (typeof seaVoyageFlow.GENRES_HOTES)[number]
   | RevealEntry['kind'];
 
 /** `A | B`, à condition que `A` et `B` soient DISJOINTES : un genre partagé rend `B` inassignable. */

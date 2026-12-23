@@ -43,7 +43,7 @@ import { bourseCouvre, payerLesGages, porteursDeLaCotisation, refusDesPorteurs }
 import { navireVise } from './navireOps';
 import { tonDuFait } from './recapLine';
 import { cadenceAuto } from '../engine/cadence';
-import { deMonde, type RNG } from '../engine/dice';
+import type { DiceSpec, RNG } from '../engine/dice';
 import { REGISTRES_DU_BORD, type BattleState, type CampaignVessel, type Jeu, type RegistreDuBord } from './etat';
 import type { NightEntry } from './restFlow';
 import type { PendingBase } from './rollFlowFactory';
@@ -893,23 +893,20 @@ export function perdreUnMembreDuBord(get: Get, set: SetFn, poste: PosteDuBord): 
   return applyVesselCrewLoss(get, set, 1, poste, 'mort').applique;
 }
 
-/**
- * DÉSERTION à la relâche à terre ACCORDÉE, seuil = `moraleBand(score).desertionRoll`, sur l'effectif PNJ PRÉSENT
- * (`shipboardSouls`) ; les partants sont retirés par la couture partagée `applyVesselCrewLoss`. La FENÊTRE de ce dé vit
- * chez l'appelant : l'étape `merDesertion` ouverte par `seaVoyageFlow` (`openWorldTest`) ; ce corps en est le rejeu
- * POST-POSE, d'où la porte SILENCIEUSE du canal (`deMonde`), un dé par membre présent. RNG injecté. Rend le fait
- * `equipage` des partants. MDG 14 l.187-202
- */
-export function resolveShoreLeaveDesertion(get: Get, set: SetFn, rng: RNG): Applique {
+/** Les dés de la désertion à la relâche à terre accordée : un d100 par membre de l'équipage présent, sous le nombre de la
+ *  bande de Moral. `undefined` quand personne ne déserte à ce Moral. MDG 14 l.187-202 */
+export function desDeLaDesertion(get: Get): { spec: DiceSpec; chacunSous: number } | undefined {
   const { vessel, catalogue } = get();
-  if (!vessel) return [];
-  const threshold = moraleBand(vessel.morale.score, catalogue).desertionRoll;
-  if (!threshold) return []; // MDG 14 l.187-191
-  const present = shipboardSouls(get()).crew;
-  const postes: PosteDuBord[] = [];
-  for (let i = 0; i < present; i++) if (deMonde(rng) <= threshold) postes.push(posteDuMembre({ vessel }, i));
-  if (!postes.length) return [];
-  return applyVesselCrewLoss(get, set, postes.length, { postes }, 'desertion').applique;
+  const chacunSous = vessel ? moraleBand(vessel.morale.score, catalogue).desertionRoll : 0;
+  const presents = shipboardSouls(get()).crew;
+  return chacunSous && presents ? { spec: { n: presents, sides: 100 }, chacunSous } : undefined;
+}
+
+/** Les membres de l'équipage aux `rangs` désertent : leurs postes sont perdus. MDG 14 l.187-202 */
+export function deserter(get: Get, set: SetFn, rangs: readonly number[]): Applique {
+  const vessel = garanti(get().vessel, 'desertion', 'navire de campagne');
+  const postes = rangs.map((i) => posteDuMembre({ vessel }, i));
+  return postes.length ? applyVesselCrewLoss(get, set, postes.length, { postes }, 'desertion').applique : [];
 }
 
 /** Le choix du Conseil de bord (`CorpsDesChoix`) : la paie de la semaine. #229 */

@@ -26,8 +26,8 @@ import { rollSeasonalCargo, type CargoEntry } from '../engine/cargo';
 import { randomSpeciesTable } from '../engine/creation';
 import { findTableEntry } from '../engine/tables';
 import { miscastDie, miscastRowAt } from '../engine/miscast';
-import { deDuVoyageRapide, resolveFastVoyage } from '../engine/seaVoyage';
-import { makeRNG, type DiceSpec } from '../engine/dice';
+import { deDuVoyageRapide, paliersDeVoyageRapide } from '../engine/seaVoyage';
+import type { DiceSpec } from '../engine/dice';
 import { deSelonLaPlage } from '../engine/dice.testkit';
 import { deDeDispersion, scatter } from '../engine/scatter';
 import { sizeShipboardEnc } from '../engine/size';
@@ -410,9 +410,9 @@ describe('enregistrerEntree — les tables tirées s’éditent et le lecteur su
     const paliers = datasetArray('seaFastVoyage');
     const parfait = paliers.findIndex((p) => p.id === 'parfait');
     // Lecture AVANT l'édition : le lecteur mémoïsé est construit, l'édition doit l'invalider.
-    expect(resolveFastVoyage(20, 0, 0, makeRNG(1)).palier.label).toBe(paliers[parfait].label);
+    expect(findTableEntry(paliersDeVoyageRapide(catalogueDuProcessus()), 20).label).toBe(paliers[parfait].label);
     expect(confirmee(enregistrer('seaFastVoyage', { ...paliers[parfait], label: 'Palier édité' }, parfait)).ok).toBe(true);
-    expect(resolveFastVoyage(20, 0, 0, makeRNG(1)).palier.label).toBe('Palier édité');
+    expect(findTableEntry(paliersDeVoyageRapide(catalogueDuProcessus()), 20).label).toBe('Palier édité');
     expect(confirmee(enregistrer('seaFastVoyage', paliers[0], 0, [{ ancetre: 'fastVoyage', champ: 'die', valeur: { n: 1, sides: 20 } }])).ok).toBe(true);
     expect(deDuVoyageRapide()).toMatchObject({ n: 1, sides: 20 });
   });

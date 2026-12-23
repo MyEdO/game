@@ -4,9 +4,9 @@ import { findSeaHazard } from '../engine/seaPerils';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { candidatsDuTest, catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { battleRng, seedBattleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
-import { portDuLieu, type WorldMap } from './worldMap';
+import type { WorldMap } from './worldMap';
 import { applyEffects, jouerFlowEntier, runFlow } from './combatEffects';
 import {
   buildSeaPlan,
@@ -16,7 +16,6 @@ import {
   installerLAmelioration,
   portCareenVessel,
   reparerAuPort,
-  resolvePortArrival,
   runSeaDay,
   vesselManann,
 } from './seaVoyageFlow';
@@ -27,7 +26,9 @@ import { jouerLaFile, subirLesCritiques } from './critiqueDeNavire.testkit';
 import { setDesFixes } from '../engine/fixedDie';
 import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { makeRNG } from '../engine/dice';
-import { imposerLesD100, lesDesA } from './battleRng.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
+import { attendreLEvenementDePort, tirerLEvenementDePort, vivreLEscale } from './evenementDePort.testkit';
+import { findTableEntry } from '../engine/tables';
 import { WORLD_STEP_OWNER } from './pendings';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -35,10 +36,10 @@ import { avanceEtapeCascade, draineCascade, draineEtapes, membresHorsDifficulte,
 import { faitsDuJournal } from './combatLog.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { acheterAuMarche } from './cargaison.testkit';
-import { applierDe } from './cascade';
-import { conditionCtxDe, creditBourse, partyMoneyTotal } from './bourseFlow';
+import { applierDe, tableSpec } from './cascade';
+import { creditBourse, partyMoneyTotal } from './bourseFlow';
 import { daysPerYear, MINUTES_PER_DAY } from '../engine/clock';
-import { rollPortEvent, type ModificateurDuNavire } from '../engine/seaVoyage';
+import { evenementsDePort, modDeLEvenementDePort, type ModificateurDuNavire } from '../engine/seaVoyage';
 import type { Jeu } from './etat';
 import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -253,18 +254,39 @@ describe('Présages divins : seul un Prêtre ou une Nonne de Manann prie (MDG 15
   });
 });
 
-describe('Escale : une `consequence` qui suspend reprend AVANT l’arrivée au lieu (#1652 §7)', () => {
+describe('Escale : l’événement de port se tire à l’accostage et survient à son heure (MDG 15 l.129, #7080)', () => {
   beforeEach(etatFrais);
 
-  it('le choix de l’événement se tranche, PUIS le groupe arrive au port', () => {
+  /** Chaque rangée de port ouvre le même choix. */
+  const accoster = () => {
     const choix: Flow = { kind: 'choix', invite: 'Payer', oui: drapeau('paye') };
     poserLesEvenements('portEvents', seaEvents.portEvents.entries.map(({ min, max, id, label, desc, source }) => ({ min, max, id, label, desc, source, consequence: choix })));
     finalizePortArrivalTo(get, set, carte.places[1], true);
+  };
+
+  it('le groupe arrive au port, les 2d10 heures tirées ; l’événement survient à leur terme, pas une minute avant', () => {
+    accoster();
+    expect(draineEtapes(get, 200, (e) => (e.table ? 10 : 7)).map((e) => [e.kind, e.table ? tableSpec(e.table, get().catalogue) : e.de?.spec])).toEqual([
+      ['mer-evenement-de-port', { n: 2, sides: 10 }], ['mer-evenement-de-port-duree', { n: 2, sides: 10 }],
+    ]);
+    expect(positionDuGroupe(get())?.lieu).toBe('B');
+    expect(get().scheduledEffects).toEqual([{ executeAt: get().gameTime + 7 * 60, evenementDePort: { id: 'pas-d-evenement', placeId: 'B', relache: true } }]);
+    get().avancerLeTemps(7 * 60 - 1);
+    expect(get().pendingCascade).toBeNull();
+    get().avancerLeTemps(1);
     expect(get().pendingCascade?.participants[0].kind).toBe('choixDeFlux');
-    expect(positionDuGroupe(get())?.lieu).toBe('A');
     avanceEtapeCascade(get, undefined, () => 'oui');
     expect(get().flags.paye).toBe(true);
-    expect(positionDuGroupe(get())?.lieu).toBe('B');
+    expect(get().scheduledEffects).toEqual([]);
+  });
+
+  it('le navire reparti avant l’heure : l’événement de cette escale est sans objet', () => {
+    accoster();
+    tirerLEvenementDePort(get);
+    const { escale: _quittee, ...enMer } = get().vessel!;
+    set({ vessel: enMer });
+    attendreLEvenementDePort(get);
+    expect([get().pendingCascade, get().scheduledEffects]).toEqual([null, []]);
   });
 });
 
@@ -782,20 +804,17 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
   it('Passager clandestin repéré (Perception Complexe réussie) : le garder à bord l’engage (l.258)', () => {
     perdus(2);
     poserLesEvenements('portEvents', seaEvents.portEvents.entries.map(({ min, max, id, label, desc, source }) => ({ min, max, id, label, desc, source, consequence: consequence('passager-clandestin', 'portEvents') })));
-    finalizePortArrivalTo(get, set, carte.places[1], true);
+    vivreLEscale(get, set, carte.places[1]);
     joueLeTest(true);
-    expect(positionDuGroupe(get())?.lieu).toBe('A');
     avanceEtapeCascade(get, undefined, () => 'oui');
     expect(inscrits()).toBe(14);
-    expect(positionDuGroupe(get())?.lieu).toBe('B');
   });
 
   it('Passager clandestin non repéré : sa présence se découvre après 1d10 jours de voyage, et il rejoint l’équipage alors (l.258)', () => {
     perdus(2);
     poserLesEvenements('portEvents', seaEvents.portEvents.entries.map(({ min, max, id, label, desc, source }) => ({ min, max, id, label, desc, source, consequence: consequence('passager-clandestin', 'portEvents') })));
-    finalizePortArrivalTo(get, set, carte.places[1], true);
+    vivreLEscale(get, set, carte.places[1]);
     joueLeTest(false);
-    expect(positionDuGroupe(get())?.lieu).toBe('B');
     expect(inscrits()).toBe(13);
     const [{ executeAt }] = get().scheduledEffects;
     const jours = (executeAt - get().gameTime) / MINUTES_PER_DAY;
@@ -1077,7 +1096,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
   /** Accoste avec la seule rangée d'escale `consequence`, liée aux marins `liaisonEquipage`. */
   const escale = (consequence: Flow, liaisonEquipage?: string) => {
     poserLesEvenements('portEvents', [{ min: 1, max: 21, id: 'escale', label: 'Escale', desc: 'Escale.', source: { book: 'mer-des-griffes', page: 133 }, consequence, ...(liaisonEquipage ? { liaisonEquipage } : {}) }]);
-    finalizePortArrivalTo(get, set, carte.places[1], true);
+    vivreLEscale(get, set, carte.places[1]);
   };
   const choixOuvert = () => get().pendingCascade?.participants.find((s) => s.kind === 'choixDeFlux' && s.chosen == null);
   const tranche = (invite: string, oui: boolean) => {
@@ -1164,7 +1183,6 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
     const crew = [{ roleId: 'mousse', count: 14 }, { roleId: 'timonier', count: 1 }];
     set({ vessel: { ...get().vessel!, crew } });
     escale(ENLEVEMENT, 'enleves');
-    expect(get().pendingCascade?.portArrival, 'l’arrivée au lieu attend le dé').toMatchObject({ toPlaceId: carte.places[1].id, evenementJoue: true });
     valeurs(5);
     expect(nombreDInscrits(get().vessel!), 'les enlevés partent avant tout choix').toBe(15 - 5);
     expect(choixOuvert()).toBeUndefined();
@@ -1681,7 +1699,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   const escale = (id: string | null) => {
     poserLaTableDePort(id);
     set(quitterLeLieu(get()));
-    finalizePortArrivalTo(get, set, deuxPorts.places[1], true);
+    vivreLEscale(get, set, deuxPorts.places[1]);
   };
   function jour(evenement: string): void {
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0], { cadence: 'jourParJour' })!;
@@ -1732,12 +1750,15 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     });
 
   /** C3 (#7079) — MUTATIONS : rétablir la ligne du tirage avant la fiche, désigner l'évènement sous une autre catégorie que
-   *  `seaPortEvents`, ou sous un autre évènement que celui tiré (seaVoyageFlow.ts, `resolvePortArrival`). */
+   *  `seaPortEvents`, ou sous un autre évènement que celui tiré (seaVoyageFlow.ts, `jouerLEvenementDePort`). */
   it.each([1, 9])('l’évènement de port tiré (d10 à %i) ouvre l’escale par sa fiche, sa prose lue au Codex (#4574)', (d10) => {
     poserLaTableDePort(null);
+    const { catalogue, vessel } = get();
+    const tire = findTableEntry(evenementsDePort(catalogue), 2 * d10 + modDeLEvenementDePort(vesselManann(vessel, catalogue).score, catalogue)).id;
+    finalizePortArrivalTo(get, set, deuxPorts.places[1], true);
+    tirerLEvenementDePort(get, 2 * d10);
     const n = get().journal.length;
-    lesDesA(d10, 50, () => resolvePortArrival(get, set, portDuLieu(deuxPorts.places[1], conditionCtxDe(get())), battleRng(), true));
-    const tire = rollPortEvent(vesselManann(get().vessel, get().catalogue).score, { int: () => d10 }, get().catalogue).event.id;
+    attendreLEvenementDePort(get);
     expect(get().journal.slice(n)[0], 'l’escale s’ouvre sur la fiche de l’évènement tiré').toEqual({ sorte: 'donnee', cible: { category: 'seaPortEvents', id: tire }, detail: { nature: 'prose' } });
   });
 

@@ -56,7 +56,7 @@ import type {
   Suite,
   StepEvaluation,
 } from './pendings';
-import type { RollParticipant } from './rollFlowFactory';
+import type { ForcedPick, RollParticipant } from './rollFlowFactory';
 import { refuserGeste } from './refusVisible';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
@@ -405,11 +405,17 @@ export function roulerDe(decl: CascadeDeTirage, spec: DiceSpec, rng: RNG): Casca
   return { roll: natural, total: totalDuDe(spec, natural) + (decl.mod ?? 0) };
 }
 
-/** Ramène une SAISIE libre aux naturels que CE tirage peut sortir — borne PARTAGÉE de la pose d'un dé
- *  (une table resserre encore, cf. `clampTableNatural`). PURE. */
-export function clampNaturel(spec: DiceSpec, roll: number): number {
-  const plage = plageNaturelle(spec);
-  return Math.min(Math.max(Math.floor(roll), plage.min), plage.max);
+/** PLAGE de ce qu'un siège pose à un dé NU : son naturel, ou le compte des dés d'un lot lu dé par dé. PURE. */
+const plageDuDeNu = (de: CascadeDeDecl): { min: number; max: number } =>
+  (de.chacunSous === undefined ? plageNaturelle(de.spec) : { min: 0, max: de.spec.n });
+
+/** LE ROULAGE d'un dé NU selon sa lecture : le total de ses dés (`roulerDe`), ou un lot lu dé par dé (`chacunSous`), dont
+ *  le compte posé par un siège va aux premiers rangs. PUR (RNG injecté). */
+export function roulerLeDeNu(de: CascadeDeDecl, rng: RNG): CascadeDeResult {
+  const { chacunSous, spec, forcedRoll } = de;
+  if (chacunSous === undefined) return roulerDe(de, spec, rng);
+  const rangs = Array.from({ length: spec.n }, (_, i) => i).filter((i) => (forcedRoll === undefined ? roll(1, spec.sides, rng) <= chacunSous : i < forcedRoll));
+  return { roll: rangs.length, total: rangs.length, rangs };
 }
 
 /**
@@ -987,20 +993,22 @@ export function refusDuDeDEtape(s: Pick<Jeu, 'pendingCascade'>, stepId: string):
 export function tirerLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep): CascadeStep | null {
   if (cur.de) {
     const de = liveDeDecl(s, cur);
-    return deStepResolved(cur, de, roulerDe(de, de.spec, battleRng()));
+    return deStepResolved(cur, de, roulerLeDeNu(de, battleRng()));
   }
   if (!cur.table) return null;
   const table = liveTableDecl(s, cur);
   return tableStepResolved(cur, table, rollTableStep(table, battleRng(), { get }), get);
 }
 
-/** Les dés de l'étape `cur`, son total NATUREL tombé (`null` avant le tirage) et le plus haut qu'ils sortent ; `null` sans
- *  dé. */
-export function deDEtape(cur: CascadeStep, cat: Catalogue = catalogueDuProcessus()): { roll: number | null; max: number; des: Pick<DiceSpec, 'n' | 'sides'> } | null {
-  const tirage = cur.de ? { spec: cur.de.spec, result: cur.de.result } : cur.table ? { spec: tableSpec(cur.table, cat), result: cur.table.result } : null;
-  if (!tirage) return null;
-  const { n, sides } = tirage.spec;
-  return { roll: tirage.result?.roll ?? null, max: plageNaturelle(tirage.spec).max, des: { n, sides } };
+/** Le total NATUREL tombé de l'étape `cur` (`null` avant le tirage) et ses dés (`ForcedPick.tirage`) ; `null` sans dé. */
+export function deDEtape(cur: CascadeStep, cat: Catalogue = catalogueDuProcessus()): { roll: number | null; tirage: NonNullable<ForcedPick['tirage']> } | null {
+  const desDe = ({ n, sides }: DiceSpec) => ({ n, sides });
+  if (cur.de) {
+    const { spec, chacunSous, result } = cur.de;
+    return { roll: result?.roll ?? null, tirage: { des: desDe(spec), plage: plageDuDeNu(cur.de), ...(chacunSous === undefined ? {} : { chacunSous }) } };
+  }
+  if (!cur.table) return null;
+  return { roll: cur.table.result?.roll ?? null, tirage: { des: desDe(tableSpec(cur.table, cat)), plage: tableStepNaturalRange(cur.table, cat) } };
 }
 
 /** Étape à dé NU RÉSOLUE : la déclaration qui a tiré + son résultat. Jumeau PUR de `tableStepPosee`
@@ -1052,9 +1060,9 @@ export function poserLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep, roll: number
   if (cur.committed) return null;
   if (cur.de) {
     const live = liveDeDecl(s, cur);
-    const spec = live.spec;
-    const de: CascadeDeDecl = { ...live, forcedRoll: clampNaturel(spec, roll) };
-    return deStepResolved(cur, de, roulerDe(de, spec, battleRng()));
+    const { min, max } = plageDuDeNu(live);
+    const de: CascadeDeDecl = { ...live, forcedRoll: Math.min(Math.max(Math.floor(roll), min), max) };
+    return deStepResolved(cur, de, roulerLeDeNu(de, battleRng()));
   }
   if (!cur.table) return null;
   const live = liveTableDecl(s, cur);
@@ -2011,7 +2019,7 @@ function poserLeCurseur(get: Get, p: PendingCascade, arrivee = true): PendingCas
     resolue = tableStepResolved(st, decl, rollTableStep(decl, battleRng(), { get }), get);
   } else if (interaction === 'de') {
     const de = liveDeDecl(get(), st);
-    resolue = deStepResolved(st, de, roulerDe(de, de.spec, battleRng()));
+    resolue = deStepResolved(st, de, roulerLeDeNu(de, battleRng()));
   } else if (st.target != null) {
     resolue = { ...st, result: roulerDeEtape(st, battleRng()) };
   } else return pose;
@@ -2315,7 +2323,7 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
     // DÉ NU sans influence (#1508) : même résolveur ET même composition de déclaration que la modale.
     if (stepInteraction(steps[i]) === 'de') {
       const de = liveDeDecl(get(), steps[i]);
-      steps = steps.map((x, k) => (k === i ? deStepResolved(x, de, roulerDe(de, de.spec, battleRng())) : x));
+      steps = steps.map((x, k) => (k === i ? deStepResolved(x, de, roulerLeDeNu(de, battleRng())) : x));
     }
     if (stepInteraction(steps[i]) === 'batch') {
       steps = steps.map((x, k) => (k === i ? { ...x, participants: rollBatchParticipants(steps[i], false, (id) => resoutLaRangeeIci(get(), id)) } : x));
@@ -2523,7 +2531,7 @@ function piloteImmediat(
     // goulot (`commitStep`) en dérive sa ligne de dé.
     if (stepInteraction(cur[i]) === 'de') {
       const de = liveDeDecl(get(), cur[i]);
-      cur = cur.map((x, k) => (k === i ? deStepResolved(x, de, roulerDe(de, de.spec, battleRng())) : x));
+      cur = cur.map((x, k) => (k === i ? deStepResolved(x, de, roulerLeDeNu(de, battleRng())) : x));
       unwitnessed = true;
     }
     if (stepInteraction(cur[i]) === 'batch') {

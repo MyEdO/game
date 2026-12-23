@@ -1,13 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import {
-  manannBase, applyManannFactor, addManann, rollPortEvent, rollDaysToNextEvent,
+  manannBase, applyManannFactor, addManann, evenementsDePort, deDesEvenementsDePort, modDeLEvenementDePort,
   rollRandomCargo, rollCargoAvailability, rollMerchantSkill, buySellerDR,
   sellRelation, sellChance, offerPricePct, dumpingPricePct, opportunityTradePct,
-  cargoOverload, overloadNominalMaxEnc, resolveFastVoyage, profilDuMarche, alterationsDuPort, type PortProfile, type AlterationDuMarche,
+  cargoOverload, overloadNominalMaxEnc, paliersDeVoyageRapide, deDuVoyageRapide, modDuVoyageRapide, profilDuMarche, alterationsDuPort, type PortProfile, type AlterationDuMarche,
 } from './seaVoyage';
 import { cargoBasePrice, cargoTotalEnc, removeCargo } from './cargo';
 import type { RNG } from './dice';
-import { deMax, desDuTest, desEnSuite } from './dice.testkit';
+import { findTableEntry } from './tables';
+import { desDuTest, desEnSuite } from './dice.testkit';
 import { lieuDeTest } from './lieuDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -104,12 +105,11 @@ it('le voyage rapide, les événements d’escale et l’Humeur suivent le catal
   });
   const a = catalogueDesEvenements('A', 0, 1, 10, 10);
   const b = catalogueDesEvenements('B', 7, 3, 8, 6);
-  for (const [cat, label, base, rapide, port] of [[a, 'A', 0, 10, 21], [b, 'B', 7, 8, 15], [a, 'A', 0, 10, 21]] as const) {
+  for (const [cat, label, base, rapide, port] of [[a, 'A', 0, 10, 10], [b, 'B', 7, 8, 6], [a, 'A', 0, 10, 10]] as const) {
     expect(manannBase(cat).score).toBe(base);
-    expect(resolveFastVoyage(0, 0, 0, deMax, cat).roll).toBe(rapide);
-    const escale = rollPortEvent(4, deMax, cat);
-    expect(escale).toMatchObject({ roll: port, hours: 20 });
-    expect(escale.event.label.endsWith(` ${label}`)).toBe(true);
+    expect(deDuVoyageRapide(cat)).toMatchObject({ n: 1, sides: rapide });
+    expect(deDesEvenementsDePort(cat)).toMatchObject({ n: 2, sides: port });
+    expect(findTableEntry(evenementsDePort(cat), 2).label.endsWith(` ${label}`)).toBe(true);
   }
 });
 
@@ -166,48 +166,35 @@ describe('Humeur de Manann (MDG 15 l.83-125)', () => {
   });
 });
 
-describe('événements de bord & de port (MDG 15 l.89 + l.127-129)', () => {
-  it('le délai du prochain événement de bord est un d10 (l.89)', () => {
-    expect(rollDaysToNextEvent(seq(7))).toBe(7);
-  });
-
-  it('port : 2d10 ±1 selon le signe de l’Humeur ; l’événement survient dans les 2d10 heures', () => {
-    const e = rollPortEvent(-10, seq(5, 5, 3, 4), cat); // 5+5−1 = 9 → « Pas d'événement » (9-12)
-    expect(e.roll).toBe(9);
-    expect(e.event.id).toBe('pas-d-evenement');
-    expect(e.hours).toBe(7);
-    const f = rollPortEvent(15, seq(10, 10, 1, 1), cat); // 10+10+1 = 21 → Saturation
-    expect(f.roll).toBe(21);
-    expect(f.event.id).toBe('saturation-de-produits');
+describe('événements de port (MDG 15 l.129)', () => {
+  it('l’Humeur décale le dé de ±1 selon son signe, et ce décalage choisit la rangée', () => {
+    expect([-10, 0, 15].map((humeur) => modDeLEvenementDePort(humeur, cat))).toEqual([-1, 0, 1]);
+    const rangee = (humeur: number, de: number) => findTableEntry(evenementsDePort(cat), de + modDeLEvenementDePort(humeur, cat)).id;
+    expect(rangee(-10, 10)).toBe('pas-d-evenement'); // 5 + 5 − 1 = 9
+    expect(rangee(15, 20)).toBe('saturation-de-produits'); // 10 + 10 + 1 = 21
   });
 });
 
 describe('longs voyages très rapides (MDG 15 l.21-37)', () => {
+  const palier = (de: number, crewDR = 0, humeur = 0, semaines = 0) =>
+    findTableEntry(paliersDeVoyageRapide(cat), de + modDuVoyageRapide(crewDR, humeur, semaines)).id;
+
   it('d10 seul → le palier suit la table (6-9 = sans encombre, ≥10 = parfait)', () => {
-    expect(resolveFastVoyage(0, 0, 0, seq(7), cat).palier.id).toBe('sans-encombre'); // 7 ∈ [6,9]
-    expect(resolveFastVoyage(0, 0, 0, seq(10), cat).palier.id).toBe('parfait'); // 10 ∈ [10,+]
-    expect(resolveFastVoyage(0, 0, 0, seq(4), cat).palier.id).toBe('difficile'); // 4 ∈ [3,5]
+    expect([7, 10, 4].map((de) => palier(de))).toEqual(['sans-encombre', 'parfait', 'difficile']);
   });
 
   it('−1 par semaine en mer (l.28) : deux semaines abaissent un d10 de 1 à −1 → désastreux', () => {
-    const r = resolveFastVoyage(0, 0, 2, seq(1), cat); // 1 − 2 semaines = −1
-    expect(r.result).toBe(-1);
-    expect(r.palier.id).toBe('desastreux'); // ≤ 0
+    expect(modDuVoyageRapide(0, 0, 2)).toBe(-2);
+    expect(palier(1, 0, 0, 2)).toBe('desastreux');
   });
 
   it('dizaine SIGNÉE de l’Humeur de Manann (l.26) : +30 → +3, −23 → −2', () => {
-    expect(resolveFastVoyage(0, 30, 0, seq(7), cat).manannTens).toBe(3);
-    expect(resolveFastVoyage(0, 30, 0, seq(7), cat).result).toBe(10); // 7 + 3 → parfait
-    expect(resolveFastVoyage(0, 30, 0, seq(7), cat).palier.id).toBe('parfait');
-    expect(resolveFastVoyage(0, -23, 0, seq(5), cat).manannTens).toBe(-2);
-    expect(resolveFastVoyage(0, -23, 0, seq(5), cat).result).toBe(3); // 5 − 2 → difficile
+    expect([30, -23].map((humeur) => modDuVoyageRapide(0, humeur, 0))).toEqual([3, -2]);
+    expect([palier(7, 0, 30), palier(5, 0, -23)]).toEqual(['parfait', 'difficile']);
   });
 
   it('les DR du Test de Rude épreuve s’ajoutent (l.28) : +5 DR remonte un d10 raté', () => {
-    expect(resolveFastVoyage(5, 0, 0, seq(1), cat).result).toBe(6); // 1 + 5 DR → sans encombre
-    expect(resolveFastVoyage(5, 0, 0, seq(1), cat).palier.id).toBe('sans-encombre');
-    expect(resolveFastVoyage(-4, 0, 0, seq(5), cat).result).toBe(1); // 5 − 4 DR → éreintant [1,2]
-    expect(resolveFastVoyage(-4, 0, 0, seq(5), cat).palier.id).toBe('ereintant');
+    expect([palier(1, 5), palier(5, -4)]).toEqual(['sans-encombre', 'ereintant']);
   });
 });
 

@@ -2,8 +2,9 @@ import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { makeRNG, roll as rollDes, type DiceSpec } from '../engine/dice';
+import { desEnSuite } from '../engine/dice.testkit';
 import {
-  startCascade, runCascadeImmediate, stepInteraction, stepReady, roulerDe, lireEnTable, plageNaturelle,
+  startCascade, runCascadeImmediate, stepInteraction, stepReady, roulerDe, roulerLeDeNu, lireEnTable, plageNaturelle,
   tableSpec, rollTableStep, tableStepNaturalRange,
 } from './cascade';
 import { dieStep, pushDie } from './rollSeam';
@@ -90,6 +91,21 @@ describe('Étape à DÉ NU — le tirage dont le total est la conséquence (#150
       .toThrow(/dés non tirables \(0d10\)/);
     expect(() => dieStep({ id: 'muet2', kind: cleDeFixture('deSpy'), label: fixtureText('Rien'), spec: { n: 1, sides: 0 }, worldOwner: true }))
       .toThrow(/dés non tirables \(1d0\)/);
+  });
+
+  it('un lot lu dé par dé (`chacunSous`) compte les dés au plus au nombre, et dit leurs rangs', () => {
+    expect(roulerLeDeNu({ spec: { n: 5, sides: 100 }, chacunSous: 20 }, desEnSuite([10, 50, 20, 21, 1]))).toEqual({ roll: 3, total: 3, rangs: [0, 2, 4] });
+  });
+
+  it('un lot lu dé par dé se POSE en compte, de 0 au nombre de dés, aux premiers rangs', () => {
+    startCascade(banc.getState, banc.setState, { title: 'Lot', purpose: 'test', steps: [chute('d1', { spec: { n: 5, sides: 100 }, chacunSous: 20 })] });
+    const poser = (n: number) => {
+      banc.getState().jetImposerLeResultat('cascadeTirage', n, 'd1');
+      return banc.getState().pendingCascade!.participants[0].de!.result;
+    };
+    expect(poser(2)).toEqual({ roll: 2, total: 2, rangs: [0, 1] });
+    expect(poser(9)).toEqual({ roll: 5, total: 5, rangs: [0, 1, 2, 3, 4] });
+    expect(poser(0)).toEqual({ roll: 0, total: 0, rangs: [] });
   });
 
   it('(iii ter) le RÉSOLVEUR est le dernier verrou : ni plancher silencieux sur les dés, ni d100 deviné', () => {

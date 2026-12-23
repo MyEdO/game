@@ -112,15 +112,20 @@ export interface ScheduledRespawn {
   caster: { id: string; label: string; kind: Combatant['kind']; pos: Pt };
   summon: { porteur: PorteurDeFiche; count: number; allyOfCaster?: boolean };
 }
+/** L'événement de port `id` de l'escale à `placeId`, sous la permission `relache` de faire relâche à terre.
+ *  MDG 15 l.129, l.245 */
+export interface EvenementDePort { id: string; placeId: IdDeLieu; relache: boolean }
 /** Entrée de la file d'effets PROGRAMMÉS (runtime, Lot 0), déclenchée quand l'horloge atteint `executeAt`
- *  (minute absolue `gameTime`), sauf si `cancelFlag` a été posé entre-temps. Deux charges possibles : un
+ *  (minute absolue `gameTime`), sauf si `cancelFlag` a été posé entre-temps. Trois charges possibles : un
  *  `flow` (minuterie `delayedEffect` : exécuté via runFlow → branches/Test possibles) OU un `respawn`
- *  (reconstitution d'une créature à la mort — résolu par `applySummon`). */
+ *  (reconstitution d'une créature à la mort — résolu par `applySummon`) OU un `evenementDePort`. */
 export interface ScheduledEffect {
   executeAt: number;
   flow?: Flow;
   cancelFlag?: string;
   respawn?: ScheduledRespawn;
+  /** L'événement de port tiré à l'accostage, qui survient à son heure. MDG 15 l.129 */
+  evenementDePort?: EvenementDePort;
   /** Le détenu dont l'effet est le terme : retiré avec sa détention (`noyau/justiceFlow.ts`). MyEdO/game#7420 */
   detenu?: string;
 }
@@ -1612,7 +1617,9 @@ export type Cloture =
   /** L'Activité `activite` du héros `heroId` reprise sur sa cible une fois le prix de son tuteur lié
    *  (`interludeFlow.prendreLeTuteur`). LDB 23 l.66-72, l.132-136 ; CRB 048 l.214-226 */
   | { verbe: 'reprendreAvecLeTuteur'; heroId: IdDeHeros; activite: IdDActivite; cible: { talent: IdDeTalent } | { entrainement: IdDEntrainement }; prix: Prix; label: string }
-  /** Suite d'un événement à liaison d'équipage (`seaVoyageFlow.resolvePortArrival`), jouée après le retrait des
+  /** L'événement de port dont l'heure est venue (`seaVoyageFlow.jouerLEvenementDePort`). MDG 15 l.129 */
+  | ({ verbe: 'evenementDePort' } & EvenementDePort)
+  /** Suite d'un événement à liaison d'équipage (`seaVoyageFlow.jouerLEvenementDePort`), jouée après le retrait des
    *  marins : ses retours `{tire: cle}` deviennent les postes perdus depuis les registres `avant` le retrait.
    *  MDG 15 l.245 */
   | { verbe: 'ramenerLesMarins'; cle: string; suite: Flow; avant: Pick<CampaignVessel, RegistreDuBord>; label: string }
@@ -2074,6 +2081,9 @@ export interface CascadeDeDecl extends CascadeDeTirage {
    *  la conséquence) et de la table : le total est comparé à un INDICE. Déclaré SUR l'étape, comme
    *  `tableId` l'est pour une table, pour que la rangée MONTRE contre quoi le dé est tombé. */
   seuil?: SeuilDeSauvegarde;
+  /** LECTURE DÉ PAR DÉ d'un lot (« lancez 1d100 pour chaque membre d'équipage », MDG 14 l.187-202) : chaque dé de `spec`
+   *  se compare à ce nombre, et le total compte ceux qui ne le dépassent pas (`CascadeDeResult.rangs`). */
+  chacunSous?: number;
 }
 
 /** Issue d'un dé NU (posée par `roulerDe`) : le dé NATUREL (celui qu'un siège pose, celui que la
@@ -2081,6 +2091,8 @@ export interface CascadeDeDecl extends CascadeDeTirage {
 export interface CascadeDeResult {
   roll: number;
   total: number;
+  /** Les rangs, dans le lot, des dés sous le nombre de `CascadeDeDecl.chacunSous`. */
+  rangs?: number[];
 }
 
 /** TIRAGE SUR TABLE d'une étape de cascade — le MÊME dé (`CascadeDeDecl`), LU en table : le total
@@ -2482,11 +2494,10 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  l'événement de port puis transitionner vers la scène du lieu — porté par la désertion à la relâche
    *  (choix `relacheATerre.accorder`), surfacée au siège MJ (`travelPlan` déjà nul à l'accostage, hors de la branche
    *  générique `purpose:'test' && travelPlan.sea`). La clôture (`dispatchCascadeDone`) enchaîne
-   *  `finalizePortArrival` — `resolvePortArrival` peut ouvrir SA propre cascade (la `consequence` de l'événement)
+   *  `finalizePortArrival` — `finalizePortArrivalTo` peut ouvrir SA propre cascade (le tirage de l'événement)
    *  sans garde de synchro puisque `pendingCascade` est DÉJÀ null post-`advanceCascade` (#387, patron #383).
-   *  `evenementJoue` : la cascade est CELLE de l'événement de port (sa `consequence` a suspendu,
-   *  `finalizePortArrivalTo`) — sa clôture fait seulement l'arrivée au lieu. */
-  portArrival?: { toPlaceId: IdDeLieu; allow: boolean; evenementJoue?: boolean };
+   *  `evenementTire` : la cascade est CELLE du tirage de l'événement de port (`finalizePortArrivalTo`) — sa clôture fait seulement l'arrivée au lieu. */
+  portArrival?: { toPlaceId: IdDeLieu; allow: boolean; evenementTire?: boolean };
   /** Repos MULTI-JOURS authoré (#347, `noyau/restFlow.ts`) : nuits ENCORE à enchaîner après CETTE
    *  cascade + le contexte de repos (couchage/pitance par héros) nécessaire pour reconstruire la nuit
    *  suivante. La clôture ('night' purpose) enchaîne `continueRestNights` tant que `nightsLeft > 0` —

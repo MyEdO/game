@@ -6,7 +6,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { type CascadeApplier, denouerLaRangee } from './cascade';
 import type { Get, Set } from './flowTypes';
-import { buildBand, dieStep, stepPrecision } from './rollSeam';
+import { buildBand, stepPrecision, worldStep } from './rollSeam';
 import { contracterABord, porteursDeMaladies, type PorteurABord } from './shipCrew';
 import type { BuiltCascadeStep } from './stepBrand';
 
@@ -55,20 +55,20 @@ function bandeDeContagion(
 }
 
 /** L'étape du d100 qui décide si `due` a lieu. LDB 66 l.5 ; ACE 04 l.247 */
-const etapeDuRisque = (get: Get, due: ContagionSpec, rang: number): BuiltCascadeStep | undefined => {
+const etapeDuRisque = (get: Get, due: ContagionSpec, rang: number): BuiltCascadeStep => {
   const { diseaseName, porteurId, pourcent, jour } = due;
   const { catalogue, gameTime } = get();
-  return dieStep({
+  return worldStep({
     id: `risque-de-contagion-${porteurId}-${diseaseName}-j${jour}-${gameTime}-${rang}`, kind: 'risque-de-contagion', actorId: porteurId, icon: 'medical/infection',
     label: stepPrecision(t('step.risqueDeContagion', { pourcent: String(pourcent) }), refLabel('maladies', { id: diseaseName }, undefined, catalogue)),
-    spec: { n: 1, sides: 100 }, stake: stakeRef('nuit', 'contagion', undefined, catalogue), meta: { expositionDue: due },
+    cible: garanti(pourcent, porteurId, 'pourcentage du risque'), verdict: { reussite: t('seuil.expose'), echec: t('seuil.nonExpose') }, stake: stakeRef('nuit', 'contagion', undefined, catalogue), meta: { expositionDue: due },
   });
 };
 
 /** Les étapes des expositions `dues` : le d100 de chacune qui n'est qu'un risque, puis une bande de Tests par maladie et par jour. */
 export function etapesDeContagion(get: Get, set: Set, dues: readonly ContagionSpec[]): BuiltCascadeStep[] {
   return [
-    ...dues.flatMap((due, i) => (due.pourcent === undefined ? [] : etapeDuRisque(get, due, i) ?? [])),
+    ...dues.flatMap((due, i) => (due.pourcent === undefined ? [] : etapeDuRisque(get, due, i))),
     ...bandesDeContagion(get, set, dues.filter((due) => due.pourcent === undefined)),
   ];
 }
@@ -92,8 +92,7 @@ function bandesDeContagion(get: Get, set: Set, dues: readonly ContagionSpec[]): 
 /** Le d100 d'un risque tombé : l'exposition a lieu à son pourcentage ou dessous. LDB 66 l.5 ; ACE 04 l.247 */
 export const appliquerLeRisqueDeContagion: CascadeApplier = (get, set, step) => {
   const due = garanti(step.meta?.expositionDue, step.id, 'exposition du risque');
-  const total = step.de?.result?.total;
-  if (total === undefined || total > garanti(due.pourcent, step.id, 'pourcentage du risque')) return {};
+  if (!step.result?.success) return {};
   const bande = bandeDeContagion(get, porteursDeMaladies(get, set), `contagion-${step.id}`, due.diseaseName, 0, [due]);
   return { insert: bande ? [bande] : [] };
 };

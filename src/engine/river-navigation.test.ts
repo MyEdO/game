@@ -9,7 +9,7 @@ import {
   rollRiverWind, riverForces, riverForceLabel, tickRiverWind, tickRiverWindDay, drDuSavoirFluvial,
   riverDayKm, riverDriftKm, navPenaltyMods,
   capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes,
-  resolveRiverImpact, rollBarrage, echouageDamage, findRiverPeril,
+  echouageDamage, findRiverPeril,
 } from './riverNavigation';
 import { lireCritiqueDeNavire } from './shipCritical';
 import { jeuDesCritiquesFluviales, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
@@ -198,16 +198,7 @@ describe('Dangers de rivière (l.119-166)', () => {
     expect(findRiverPeril('debris', catVent)).toBeUndefined();
   });
 
-  it('impact sur rochers (l.140) : +15 Dégâts, 50 % percée, 20 % échouage', () => {
-    const onHit = findRiverPeril('rochers', catPerils)!.onHit!;
-    expect(resolveRiverImpact(onHit, lo)).toEqual({ hullDamage: 15, holed: true, echoue: true }); // d100=1 ≤ 50 et ≤ 20
-    expect(resolveRiverImpact(onHit, hi)).toEqual({ hullDamage: 15, holed: false, echoue: false }); // d100=100
-  });
-
-  it('barrage : Endurance 1d10 × 10, 2d10 Blessures (l.128) ; échouage = 12 Dégâts (l.99)', () => {
-    const obs = findRiverPeril('barrage', catPerils)!.obstacle!;
-    expect(rollBarrage(obs, lo)).toEqual({ endurance: 10, wounds: 2 });
-    expect(rollBarrage(obs, hi)).toEqual({ endurance: 100, wounds: 20 });
+  it('échouage = 12 Dégâts (l.99)', () => {
     expect(echouageDamage(catVent)).toBe(12);
   });
 });

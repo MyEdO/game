@@ -67,7 +67,7 @@ it.each([
   seedBattleRng(7);
   const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0], { cadence: 'commande' })!;
   const compteur = 5;
-  set({ travelPlan: { ...plan, kmDone: 270 } });
+  set({ travelPlan: { ...plan, kmDone: 270 }, vessel: { ...get().vessel!, daysToEvent: compteur } });
 
   if (vapeur) {
     setDataset('steamBreakdowns', [{

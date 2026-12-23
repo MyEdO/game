@@ -20,6 +20,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene } from './monde/scene';
+import { avanceJusquAuGenre } from './cascade.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
@@ -103,7 +104,7 @@ describe('#1262 V2 — la journée en MER se possède (classe #1268)', () => {
     set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! });
     runSeaDay(get, set);
 
-    const choix = parKind('merProgressionChoix')!;
+    const choix = avanceJusquAuGenre(get, 'merProgressionChoix');
     expect(choix, 'la journée s’ouvre sur le choix de Progression').toBeTruthy();
     expect(choix.actorId, 'le choix a un PORTEUR : le barreur que la voie Navigation ferait jouer').toBeTruthy();
     expect(seatOwns(get(), 1, modalOwnerOf(get()) as string), 'la fenêtre est au siège qui tient ce barreur').toBe(true);
