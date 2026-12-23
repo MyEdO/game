@@ -639,7 +639,8 @@ const sourcesDuCamp = (opt: TavernOption, porteur: Combatant | Elan, cat: Catalo
  *  la table lui donne, montée par le monteur CANONIQUE en valeur ÉTRANGÈRE (ce n'est pas un Niveau de
  *  Compétence de fiche) — la Difficulté de l'option et l'Avantage DE SON CAMP entrent dans la cible
  *  comme pour un héros (l'Avantage est gagné par l'ÉQUIPE, l.119, pas par ses seuls héros). */
-function figurantRow(id: string, label: string, valeur: number, opt: TavernOption, avantage: Elan, cat: Catalogue): BatchParticipant {
+function figurantRow(get: Get, id: string, label: string, valeur: number, opt: TavernOption, avantage: Elan): BatchParticipant {
+  const cat = get().catalogue;
   const surLaCible = avantageSurLaCible(opt, avantage, cat);
   // LDB 12 l.166
   const difficulty = opt.test.difficulty ?? TAVERN_TEST_DIFFICULTY;
@@ -747,12 +748,12 @@ function equipeBande(get: Get, seq: SequenceState<TavernPayload>): { band: Built
   // sans elle, vos figurants joueraient sur la valeur de l'ADVERSAIRE.
   for (let i = heros.length; i < game.team.size; i++) {
     const id = `figurant-p-${seq.manche}-${i}`;
-    rows.push(figurantRow(id, t('tavern.equipier', { rang: i + 1 }), valeurDesCoequipiers(p), optFigurant, p.advantage?.joueur ?? ELAN_NUL, cat));
+    rows.push(figurantRow(get, id, t('tavern.equipier', { rang: i + 1 }), valeurDesCoequipiers(p), optFigurant, p.advantage?.joueur ?? ELAN_NUL));
     mien.push(id);
   }
   for (let i = 0; i < game.team.size; i++) {
     const id = `figurant-o-${seq.manche}-${i}`;
-    rows.push(figurantRow(id, `${p.opponentName} ${i + 1}`, p.opponentValue, optFigurant, p.advantage?.adversaire ?? ELAN_NUL, cat));
+    rows.push(figurantRow(get, id, `${p.opponentName} ${i + 1}`, p.opponentValue, optFigurant, p.advantage?.adversaire ?? ELAN_NUL));
     sien.push(id);
   }
   const ph = sequencePhaseOf(seq.parametres, seq.manche);
@@ -821,7 +822,7 @@ function torchonRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Se
       difficulty, result: null, interactive: true,
       ...rollStep({ actor: heros, test, difficulty }, cat),
     }
-    : figurantRow(lanceur.id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...test, difficulty } }, ELAN_NUL, cat);
+    : figurantRow(get, lanceur.id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...test, difficulty } }, ELAN_NUL);
   const jouable = !!heros && !cadenceAuto() && jetSurfaced(get(), heros);
   // Un héros qu'aucun siège ne tient reste monté sur SA fiche (`equipierRow` l'a déjà roulé) : seule
   // sa rangée devient témoin. Il ne passe jamais par la porte des figurants, dont la fiche ne suit pas la séquence.
@@ -834,7 +835,7 @@ function torchonRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Se
   const rang = rng.int(1, game.dancers);
   const camp = lanceur.camp === 'joueur' ? p.opponentName : t('tavern.campMien');
   const valeur = lanceur.camp === 'joueur' ? p.opponentValue : valeurDesCoequipiers(p);
-  rows.push(figurantRow(`danseur-${seq.manche}`, t('tavern.danseur', { rang, camp }), valeur, { test: { skill: { id: 'esquive' } } }, ELAN_NUL, cat));
+  rows.push(figurantRow(get, `danseur-${seq.manche}`, t('tavern.danseur', { rang, camp }), valeur, { test: { skill: { id: 'esquive' } } }, ELAN_NUL));
   const band = bandStep({
     id: idDansLaSequence(get, TAVERN_ROUND_KIND), // id = ADRESSE ; la MANCHE voyage sur `meta.round` (#1852)
     kind: TAVERN_ROUND_KIND,
@@ -943,7 +944,7 @@ function torchonRate(get: Get, set: Set, rows: readonly BatchParticipant[]): Ent
       difficulty, result: null, interactive: false,
       ...rollStep({ actor: heros, test, difficulty }, cat),
     }
-    : figurantRow(id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...regles.test, difficulty } }, ELAN_NUL, cat);
+    : figurantRow(get, id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...regles.test, difficulty } }, ELAN_NUL);
   const jete = pinte.result ?? rollBatchParticipant(pinte, battleRng());
   const trace = traceDeLaRangee(get, { ...pinte, id: lanceur.id, result: jete }, dataLabel(regles.label ?? game.label));
   return [...(trace ? [trace] : []), ...torchonBoit(get, set, lanceur.id, lanceur.camp, lanceur.label, jete)];
@@ -2260,7 +2261,7 @@ function volleyRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
       difficulty, result: null, interactive: true,
       ...rollStep({ actor: heros, test, difficulty }, cat),
     }
-    : figurantRow(lanceur.id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...enOption(test).test, difficulty } }, ELAN_NUL, cat);
+    : figurantRow(get, lanceur.id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...enOption(test).test, difficulty } }, ELAN_NUL);
   const rows: BatchParticipant[] = [
     surface ? rowJet : { ...rowJet, interactive: false, result: rowJet.result ?? rollBatchParticipant(rowJet, rng) },
   ];

@@ -53,7 +53,8 @@ export function normalizeMights(rawAlly: number, rawEnemy: number): Record<Equip
 }
 
 /** Puissance de départ de deux camps, de la vue de leurs membres debout (l.24-34) : la base de l.34, plus l'écart de la
- *  rangée de force relative à la rangée de force égale, plus chaque aspect (`mightModifiers`) qui tient, puis
+ *  rangée de force relative à la rangée de force égale, plus chaque aspect (`mightModifiers`) qui tient, plus son apport
+ *  (`apports`, les machines de guerre, l.304), puis
  *  `normalizeMights`. La rangée se lit au palier du rapport des effectifs du camp fort sur le faible, en pourcentage ;
  *  le camp faible la lit en miroir. Un aspect se juge sur chaque membre, vue en cible et en lanceur
  *  (`conditionLockCtx`), quantifié par `who`, et compte une fois par camp. */
@@ -61,6 +62,7 @@ export function puissancesDeDepart(
   allies: readonly ActorView[],
   ennemis: readonly ActorView[],
   cat: Catalogue = catalogueDuProcessus(),
+  apports: Readonly<Record<Equipe, number>> = { allie: 0, ennemi: 0 },
 ): Record<Equipe, number> & { decided: boolean } {
   const base = garanti(cat['mass-battle.json'], 'mass-battle.json', 'document mass-battle.json').puissanceDeBase;
   const lignes = collectionDuCatalogue('massBattlePowerEstimate', cat);
@@ -70,10 +72,18 @@ export function puissancesDeDepart(
   const rapport = Math.floor((100 * fort.length) / faible.length);
   const ligne = garanti(findTierEntry(paliers, rapport), rapport, 'palier de force relative');
   const aspects = (membres: readonly ActorView[]): number => collectionDuCatalogue('massBattleMightModifiers', cat)
-    .filter((m) => auQuantificateur(m.who, membres, (v) => evalCondition(m.when, { flags: {}, gameTime: 0, target: v, caster: v }, cat)))
+    .filter((m) => {
+      const lues = new Map<ActorView, boolean>();
+      return auQuantificateur(m.who, membres, (v) => {
+        const lue = lues.get(v) ?? evalCondition(m.when, { flags: {}, gameTime: 0, target: v, caster: v }, cat);
+        lues.set(v, lue);
+        return lue;
+      });
+    })
     .reduce((n, m) => n + m.mod, 0);
-  const puissanceFort = base + ligne.allie - egale.allie + aspects(fort);
-  const puissanceFaible = base + ligne.ennemi - egale.ennemi + aspects(faible);
+  const [apportFort, apportFaible] = fort === allies ? [apports.allie, apports.ennemi] : [apports.ennemi, apports.allie];
+  const puissanceFort = base + ligne.allie - egale.allie + aspects(fort) + apportFort;
+  const puissanceFaible = base + ligne.ennemi - egale.ennemi + aspects(faible) + apportFaible;
   return fort === allies ? normalizeMights(puissanceFort, puissanceFaible) : normalizeMights(puissanceFaible, puissanceFort);
 }
 

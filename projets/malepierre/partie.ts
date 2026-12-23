@@ -118,10 +118,23 @@ export function optionsDuMembre(o: PartieDeLHote, compagnie: string): Extract<En
 }
 
 /** Lève dans la compagnie `compagnie` de `o`, celle du groupe par défaut, le héros du brouillon `brouillon` : le premier
- *  en chef, chaque suivant à gages lié à son chef (`lierAuChef`). Rend les lignes que le journal écrit. */
+ *  en chef, chaque suivant à gages, son dé du monde joué (`jouerLesDes`), lié à son chef (`lierAuChef`). Rend les lignes
+ *  que le journal écrit. */
 export function leverLeMembre(o: PartieDeLHote, brouillon: CreatorDraft, compagnie = o.partie.etat().compagnieDuGroupe): Ligne[] {
   const recrue = jouerLeJeu(o, intentionDEngagement(brouillon, { compagnie, options: optionsDuMembre(o, compagnie) }), null).journal;
-  return [...recrue, ...lierAuChef(o, compagnie)];
+  return [...recrue, ...jouerLesDes(o), ...lierAuChef(o, compagnie)];
+}
+
+/** Joue les dés de la séquence ouverte de `o`, comme les tirages d'un brouillon levé (`brouillonLeve`) ; rend les lignes que
+ *  le journal écrit. */
+function jouerLesDes(o: PartieDeLHote): Ligne[] {
+  const journal: Ligne[] = [];
+  for (let p = o.partie.etat().pendingCascade; p; p = o.partie.etat().pendingCascade) {
+    const etape = p.participants[p.cursor];
+    if (!etape.de?.result) journal.push(...jouerLeJeu(o, { type: NOM_DE_VERBE.jetLancer, args: ['cascadeTirage', etape.id] }, null).journal);
+    journal.push(...jouerLeJeu(o, { type: NOM_DE_VERBE.jetValider, args: ['cascade'] }, null).journal);
+  }
+  return journal;
 }
 
 /** Lève une compagnie neuve de `o`, nommée par la clé `cle`, aux options `options`, son journal versé à `journal` ;
@@ -146,11 +159,17 @@ export function leverLesCandidats(o: PartieDeLHote, n: number): Ligne[] {
   return journal;
 }
 
-/** Lève `taille` membres dans la compagnie `compagnie` de `o`, celle du groupe par défaut (`leverLeMembre`), chacun
- *  créé par le brouillon suivant de la partie levé (`brouillonLeve`) ; rend les lignes que le journal écrit. */
+/** Lève des membres jusqu'à en compter `taille` de plus dans la compagnie `compagnie` de `o`, celle du groupe par défaut
+ *  (`leverLeMembre`), un engagement refusé arrêtant la levée, chacun créé par le brouillon suivant de la partie levé
+ *  (`brouillonLeve`) ; rend les lignes que le journal écrit. */
 export function leverLaBande(o: PartieDeLHote, taille: number, compagnie = o.partie.etat().compagnieDuGroupe): Ligne[] {
   const journal: Ligne[] = [];
-  for (let i = 0; i < taille; i++) journal.push(...leverLeMembre(o, brouillonLeve(o, o.partie.tirerUnBrouillon()), compagnie));
+  const effectif = () => effectifDeLaCompagnie(o.partie.etat(), compagnie).length;
+  for (const voulu = effectif() + taille; effectif() < voulu;) {
+    const lignes = leverLeMembre(o, brouillonLeve(o, o.partie.tirerUnBrouillon()), compagnie);
+    if (!lignes.length) break;
+    journal.push(...lignes);
+  }
   return journal;
 }
 

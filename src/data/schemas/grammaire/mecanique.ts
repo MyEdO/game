@@ -163,6 +163,7 @@ import {
   type RegimeDePorteur,
   type TypeEntite,
 } from './ref';
+import { nombreDHommesSchema, troupeDeCreaturesSchema } from './effectif';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, RACINE_D_APPARENCE, SANS_CONVALESCENCE } from './sousListes';
 import { customStatblockSchema, PERSONNAGES_DE_LA_SCENE } from '../defs-scenes/communs';
 
@@ -1708,6 +1709,12 @@ const DECLARATIONS_D_OPS = {
     const cat = lire.catalogueLu('serviceDeLieu');
     return (o, ctx) => o.marques.forEach((marque, i) => refuserLaMarqueInconnue([o.sorte.id], marque, cat(), ctx, ['marques', i]));
   }), { op: { label: "opération" }, sorte: { label: "sorte de l’établissement du héros" }, marques: { label: "marques", texte: { regime: "technique" } }, n: { label: "unités levées" }, chance: { label: "chance de chaque unité (%)" }, auHasard: { label: "une seule, au hasard" } }),
+  /** La Conscience professionnelle tirée, sous sa règle optionnelle, d'un employé de la marque `marque` de l'établissement de
+   *  la sorte `sorte` que tient le héros visé (`noyau/conscience.ts`). AA 09 l.450-471 */
+  tirerLaConscience: nommerChamps(affinerAvecCatalogues(z.strictObject({ op: z.literal('tirerLaConscience'), sorte: ref('serviceDeLieu'), marque: z.string().min(1) }), (lire) => {
+    const cat = lire.catalogueLu('serviceDeLieu');
+    return (o, ctx) => refuserLaMarqueInconnue([o.sorte.id], o.marque, cat(), ctx, ['marque']);
+  }), { op: { label: "opération" }, sorte: { label: "sorte de l’établissement du héros" }, marque: { label: "marque de l’employé", texte: { regime: "technique" } } }),
   /** Le héros visé devient membre de l'établissement `etablissement` de la sorte `sorte`, que la composition de l'Activité
    *  pose (`flowDeLActivite`), et quitte celui dont il l'était. DSLF 061 l.11 */
   adherer: nommerChamps(affinerAvecCatalogues(z.strictObject({ op: z.literal('adherer'), sorte: ref('serviceDeLieu'), etablissement: refDeLieuSchema.optional() }), (lire) => {
@@ -2118,7 +2125,7 @@ const DECLARATIONS_D_OPS = {
   ], { error: () => MESSAGE_DUREE_DE_DIVINITE }),
   /** Cible EXCLUSIVE, `skill` OU `testType` (`engine/ops.ts`, union `skillDRBonus`). `durationRounds`, `durationHours` : CRB 070 l.165, l.177 */
   skillDRBonus: z.union([
-    nommerChamps(z.strictObject({ ...nomDOpSkillDRBonus, skill: refOuSpec('skill'), domaine: ref('domain').optional(), milieux: refs('milieu', { min: 1 }).optional(), bonus: formuleSansTirageSchema, ...champsDuModExecute, durationRounds: formulaSchema.optional(), durationHours: formulaSchema.optional() }).refine((o) => uneSeuleEcheance(o) && (!o.pourLaProchaineAventure || (o.durationRounds === undefined && o.durationHours === undefined)), { path: ['durationHours'], message: 'Une seule durée pour le modificateur de DR.' }), { op: { label: "opération"  }, skill: { label: "Compétence" }, domaine: { label: "Domaine du sort" }, milieux: { label: "terrain, l’un d’eux", texte: { regime: "technique" } }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationRounds: META_D_ECHEANCE.durationRounds, durationHours: { label: 'durée en heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+    nommerChamps(z.strictObject({ ...nomDOpSkillDRBonus, skill: refOuSpec('skill'), domaine: ref('domain').optional(), milieux: refs('milieu', { min: 1 }).optional(), bonus: formuleSansTirageSchema, surReussite: z.literal(true).optional(), ...champsDuModExecute, durationRounds: formulaSchema.optional(), durationHours: formulaSchema.optional() }).refine((o) => uneSeuleEcheance(o) && (!o.pourLaProchaineAventure || (o.durationRounds === undefined && o.durationHours === undefined)), { path: ['durationHours'], message: 'Une seule durée pour le modificateur de DR.' }), { op: { label: "opération"  }, skill: { label: "Compétence" }, domaine: { label: "Domaine du sort" }, milieux: { label: "terrain, l’un d’eux", texte: { regime: "technique" } }, surReussite: { label: 'sur un Test réussi seulement' }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationRounds: META_D_ECHEANCE.durationRounds, durationHours: { label: 'durée en heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
     nommerChamps(z.strictObject({ ...nomDOpSkillDRBonus, testType: z.union([nommerNoeud(ref('crewTestType'), { label: 'Un type de Test d’équipage' }), nommerNoeud(enumNomme({ tous: 'Tous les Tests d’équipage' }), { label: 'Tous les Tests d’équipage' })]), bonus: formuleSansTirageSchema }), { op: { label: "opération"  }, testType: { label: "type de Test" , texte: { regime: "technique"} }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   ], {
     error: (iss) => {
@@ -2132,6 +2139,8 @@ const DECLARATIONS_D_OPS = {
   charDRBonus: nommerChamps(z.strictObject({
     op: z.literal('charDRBonus'), characteristic: charKeySchema, bonus: formuleSansTirageSchema,
     durationRounds: formulaSchema.optional(), durationDays: formulaSchema.optional(), testBrut: z.literal(true).optional(),
+    /** MDG 09 l.232 ; EER 039 l.19 */
+    surReussite: z.literal(true).optional(),
     ...champsDuModExecute,
   }).refine((o) => o.durationDays == null || (o.durationRounds == null && !o.pourLaProchaineAventure), {
     path: ['durationDays'], message: 'Une seule durée pour le modificateur de DR.',
@@ -2140,7 +2149,8 @@ const DECLARATIONS_D_OPS = {
     bonus: { label: 'bonus', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     durationRounds: META_D_ECHEANCE.durationRounds,
     durationDays: { label: 'durée en jours', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
-    testBrut: { label: 'Test de Caractéristique seule, même en cas d’échec' },
+    testBrut: { label: 'Test de Caractéristique seule' },
+    surReussite: { label: 'sur un Test réussi seulement' },
     pourLaProchaineAventure: { label: 'pour la prochaine aventure' },
   }),
   /** Aucun point de Chance dépensé, ou, avec `characteristic`, aucun aux Tests de cette Caractéristique (sa Compétence
@@ -2573,7 +2583,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
   combatEnMer: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('combatEnMer'),
     adversaire: ref('creature', {
-      nombre: nommerNoeud(z.number().int().min(1), { nom: 'effectif' }),
+      nombre: nombreDHommesSchema,
       optionals: nommerNoeud(listeSansCle(z.array(traitInstanceSchema).min(1)).optional(), { nom: 'Traits facultatifs' }),
     }),
     repousseAPct: z.number().int().min(1).max(99).optional(),
@@ -2583,7 +2593,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
   navireHostile: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('navireHostile'),
     navire: ref('vehicle'),
-    equipage: ref('creature', { nombre: nommerNoeud(z.number().int().min(1), { nom: 'effectif' }) }),
+    equipage: troupeDeCreaturesSchema,
     chef: ref('creature').optional(),
     grandsCanons: z.number().int().min(1).optional(),
     exigence: z.literal('fouille').optional(),
@@ -3623,12 +3633,10 @@ const champsDeLOpposition = {
   attacker: charKeySchema,
   attackerSkill: idDe('skill').optional(),
   attackerLabel: z.string().optional(),
-  /** LDB 85 */
-  attackerBonusSL: z.number().optional(),
   /** LDB 62 l.235, l.280 ; LDB 12 l.160 */
   defenderMustWin: z.boolean().optional(),
 };
-const metaDeLOpposition: MetaDesChamps<typeof champsDeLOpposition> = { attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, attackerBonusSL: { label: "bonus de DR de l’attaquant" }, defenderMustWin: { label: "le défenseur doit l’emporter" } };
+const metaDeLOpposition: MetaDesChamps<typeof champsDeLOpposition> = { attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, defenderMustWin: { label: "le défenseur doit l’emporter" } };
 const opposeSchema = nommerChamps(z.strictObject(champsDeLOpposition), metaDeLOpposition);
 
 /** Test OPPOSÉ hors combat : `adversaire`, la créature dont la fiche jette pour l'autre camp, sous ses `modificateurs` ;
@@ -4386,6 +4394,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   niveauPerdu: 'Dernier niveau d’une Entreprise ou d’un établissement perdu',
   marquer: 'Marque posée sur l’établissement du héros',
   demarquer: 'Marque levée de l’établissement du héros',
+  tirerLaConscience: 'Conscience professionnelle tirée d’un employé',
   adherer: 'Établissement rejoint par le héros',
   quotaAcquitte: 'Quota du héros à son établissement acquitté',
   detteReduite: 'Dette de l’Entreprise réduite',

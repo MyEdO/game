@@ -131,7 +131,7 @@ describe('Test opposé : la branche lit le DR net et la Maladresse du jet propre
     const [porteur, adverse] = voie === 'sans fenêtre' ? [E, H] : [H, E];
     imposerLesD100(autre, sien);
     if (voie === 'bande') {
-      const aT = rollFrozenOpposedAttacker(adverse, sujetDeLOpposition(OPPOSE.opposed!), 'intermediaire', SANS_CONDITION, 0, CAT);
+      const aT = rollFrozenOpposedAttacker(adverse, sujetDeLOpposition(OPPOSE.opposed!), 'intermediaire', SANS_CONDITION, CAT);
       const step = frozenOpposedBatchStep([porteur], OPPOSE, { onSuccess: branches.reussite, onFail: branches.echec }, EMPTY_FLOW, adverse, aT, SANS_CONDITION, CAT)!;
       startCascade(banc.getState, banc.setState, { title: 'Opposé', purpose: 'test', steps: [step] });
     } else {

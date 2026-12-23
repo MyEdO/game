@@ -22,3 +22,9 @@
 .objets .liste-a-choisir>.tete>.champ>input{height:24px;padding-right:34px;font-size:15px}
 .objets .liste-a-choisir>.tete>.vider{display:none}
 .objets .liste-a-choisir>.tete>.voir{height:24px;line-height:24px}
+/* sous 900 px, les colonnes s'empilent : chacune prend la hauteur de ce qu'elle dit */
+@media (max-width:899px){
+  :is(.vaincus,.lignes-b){height:auto;padding-left:0;border-left:0}
+  .lignes-b.objets>.defile,.lignes-b.pertes>.defile{flex:none;max-height:none}
+  .lignes-b.objets{padding-bottom:10px}
+}

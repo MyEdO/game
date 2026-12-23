@@ -454,7 +454,7 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
       [{ etape: 'prixDeSurincantation', lanceur: elsa, source: { kind: 'sort', id: 'carreau' } }, 'Elsa paie le prix de la Surincantation (Carreau).'],
       [{ etape: 'resistanceALaMagie', cible: elsa, reduction: 2 }, 'Elsa résiste à la magie (−2 DR de Sort).'],
       [{ etape: 'rebond', sort, cible: elsa }, `${nomDuSort} rebondit sur Elsa !`],
-      [{ etape: 'colere', lanceur: elsa, unites: 2, peche: 3 }, 'Le dé des unités (2) trahit les Péchés de Elsa (3) : Colère des dieux !'],
+      [{ etape: 'colere', lanceur: elsa, unites: 2, peche: 3 }, 'Le dé des unités (2) trahit les Péchés d’Elsa (3) : Colère des dieux !'],
     ];
     expect(cas.map(([etape]) => [redigerLEntree(entreeDEtapeDuSort(etape)), tonDeLEntree(entreeDEtapeDuSort(etape))])).toEqual(cas.map(([, phrase]) => [phrase, 'neutre']));
   });
@@ -904,7 +904,7 @@ describe('le journal rédige la Faveur par son issue, le Niveau de carrière per
   const sur = { cible: 'h', camp: 'groupe' } as const;
   it.each<[string, EntreeDuJournal, string]>([
     ['contractée', { ...faveur, issue: 'contractee' }, 'Cobaye contracte une Faveur majeure envers un noble.'],
-    ['acquise', { ...faveur, issue: 'acquise' }, 'Cobaye gagne une Faveur majeure de un noble.'],
+    ['acquise', { ...faveur, issue: 'acquise' }, 'Cobaye gagne une Faveur majeure d’un noble.'],
     ['avancée', { ...faveur, issue: 'avancee', progress: 1, required: 2 }, 'Cobaye avance l’acquittement de sa Faveur majeure envers un noble (1/2 Activités consécutives).'],
     ['acquittée', { ...faveur, issue: 'acquittee' }, 'Cobaye s’acquitte de sa Faveur majeure envers un noble.'],
     ['rabaissée', { ...faveur, issue: 'rabaissee' }, 'La Faveur de Cobaye envers un noble descend au niveau majeure.'],

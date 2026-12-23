@@ -99,7 +99,7 @@ function etapeOpposee(get: Get, d: Departage): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const entrant = garanti(inBattleId(battle, d.attente[0]), d.attente[0], 'entrant du départage d’Initiative');
   const membre = garanti(inBattleId(battle, d.places[d.membre]), d.places[d.membre], 'membre du départage d’Initiative');
-  const aT = rollFrozenOpposedAttacker(membre, INITIATIVE, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), 0, cat);
+  const aT = rollFrozenOpposedAttacker(membre, INITIATIVE, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), cat);
   return monoStep({
     id: `${TEST_D_INITIATIVE}-${entrant.id}-${d.rang}`, kind: TEST_D_INITIATIVE, icon: 'navigation/des', label: t('step.initiativeOpposee'),
     actor: entrant, ligne: { test: INITIATIVE }, difficulty: DIFFICULTE_PAR_DEFAUT,

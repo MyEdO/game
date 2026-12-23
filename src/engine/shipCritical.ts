@@ -200,6 +200,14 @@ export function avarieDeVoile(cles: readonly string[] | undefined, cat: Catalogu
   return { bloque: facteur === 0, mMod, facteur: facteur * facteurDeVitesse, facteurDeVitesse };
 }
 
+/** Le nom de la première avarie qui interdit au navire d'avancer sous voiles, aucune voile improvisée ne la palliant ;
+ *  `null` : il avance. MDG 13 l.715-718 */
+export function avarieQuiArrete(cles: readonly string[] | undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
+  if (!avarieDeVoile(cles, cat).bloque) return null;
+  const arrete = (cles ?? []).map((cle) => entreeDuCritiqueDeNavire(cle, cat)?.entree).find((e) => e?.passive?.some((op) => op.op === 'moveScale' && op.num === 0));
+  return arrete?.label ?? null;
+}
+
 /** MDG 13 l.18-19, l.298, l.715-718 */
 export function propulsionAvarieeDuNavire(
   vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, milieu: MilieuDeNavigation,

@@ -101,10 +101,10 @@ import { cibleTiree, deDeCible } from '../../data/schemas/catalogue/obsessions';
 import { makeRNG, rollDice, type RNG } from '../../engine/dice';
 import { alignementDesTablesEdoc, mutationTableIdFor } from '../corruptionFlow';
 import {
-  tablesDeCiblesDe,
-  type Mutation,
   detachMutation,
   poserLesTraitsDeLaMutation,
+  type Mutation,
+  tablesDeCiblesDe,
 } from '../../engine/corruption';
 import { heroDeFiche } from '../../engine/heroDeFiche';
 import { memoParIdentite } from '../../lib/memoParIdentite';

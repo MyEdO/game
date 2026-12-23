@@ -1262,7 +1262,7 @@ export interface FleeToucheSlot extends RollParticipant {
   kind: 'touche';
   /** Test de la fiche `fuite`, posé à l'ouverture (`testDeRegle`). */
   test: TestNomme;
-  jet: { success: boolean; roll: number; target?: number; clamped?: number; sl: number } | null;
+  jet: JetPose | null;
 }
 export type FleeSlot = FleeBackstabSlot | FleeToucheSlot;
 
@@ -1502,7 +1502,7 @@ export interface PendingDesignationHeros {
  *  le dé courant (naturel à l'ouverture, reposé si le siège le fixe) ; `min`/`max` sont ses faces
  *  RÉELLES, pour que le champ ne propose pas un 73 sur un d10. */
 export interface EtalLotRow extends RollParticipant {
-  /** Ce que CE dé décide, en clair (« Marchand présent », « Quantité — Vin »). */
+  /** Ce que CE dé décide, en clair (« Présence d’un marchand (≤ 40) », « Quantité — Vin »). */
   label: string;
   min: number;
   max: number;
@@ -1916,6 +1916,7 @@ export interface CascadeStepMeta {
     | EffectSource
     | import('./recolte').EtatDeRecolte
     | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>
+    | Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>
     | Extract<Effect, { type: 'engendrer' }>
     | import('./critiqueDeNavire').FileDeCritiques
     | Flow
@@ -2060,6 +2061,11 @@ export interface CascadeStepMeta {
    *  jouée à la suite de la tirée. DSLF 060 l.5, l.51 */
   bien?: import('../data/schemas/grammaire/lieu').RefDeLieu;
   rangeeDeSuite?: string;
+  /** Le travail payé dont l'étape tire la Conscience professionnelle de l'employé, ou teste l'ordre que l'employeur lui
+   *  donne (`interludeFlow.ouvrirLeTravailPaye`), et le modificateur de l'employé qui le bâcle faute d'ordre.
+   *  AA 09 l.450-471 */
+  travail?: Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>;
+  malus?: number;
   /** Le compte de l'exploitation du bien que l'étape chiffre (`deDeLExploitation`). Salzenmund 65 l.76 */
   compte?: number;
   /** Le Contact d'un héros dont l'étape tire l'évolution (`evolutionDuContact`). DSLF 053 l.9 */
@@ -2067,6 +2073,8 @@ export interface CascadeStepMeta {
   /** Les compagnies du camp dont l'étape jette le Test : un camp d'un bras de fer du tour (`tourDeCampagne.ts`).
    *  MyEdO/game#7191 */
   compagnies?: string[];
+  /** Le Round de bataille dont l'étape jette le Test de Puissance (`ouvrirLeRound`, `tourDeCampagne.ts`). ADE II 08 l.124 */
+  roundDeBataille?: number;
   /** L'acte de la chasse à l'homme que juge la paire de l'étape (`noyau/chasse.ts`). MyEdO/game#7467 */
   traque?: import('./chasse').ActeDeTraque;
   /** L'acte de l'embuscade que juge la paire de l'étape (`noyau/embuscade.ts`). MyEdO/game#7467 */
@@ -2244,6 +2252,9 @@ export interface CascadeRoll extends JetPose {
    *  porteuse de la conséquence n'est pas prise, et ce n'est PAS un Test raté (aucun `onOwnTestFailed`).
    *  Posé par `opposedCascadeRoll` seul ; absent partout ailleurs. */
   statuQuo?: true;
+  /** La cible mesurée du jet de la seconde lecture d'un Test combiné, parts de son porteur comprises, que relit
+   *  `secondReadOf`. LDB 10 l.19 ; LDB 12 l.206 */
+  drDuSecond?: CibleMesuree;
 }
 /** Sentinel d'owner d'une étape `worldOwner` (seam de jet #275 Décision 3 — désertion, Moral) : aucun
  *  `actorId` à router — `sieges.seatOwns` le reconnaît pour router au siège du monde
@@ -2396,6 +2407,8 @@ export interface CascadeDeDecl extends CascadeDeTirage {
   /** LECTURE DÉ PAR DÉ d'un lot (« lancez 1d100 pour chaque membre d'équipage », MDG 14 l.187-202) : chaque dé de `spec`
    *  se compare à ce nombre, et le total compte ceux qui ne le dépassent pas (`CascadeDeResult.rangs`). */
   chacunSous?: number;
+  /** Seul le siège MJ voit ce que le dé a donné. MyEdO/game#7472 */
+  auMJ?: true;
 }
 
 /** Issue d'un dé NU (posée par `roulerDe`) : le dé NATUREL (celui qu'un siège pose, celui que la
@@ -2527,6 +2540,8 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   contexte?: ContexteDeTest;
   /** Sous le contexte `psych`, le Trait Psychologique que le Test de l'étape résiste (`rollStep`). CRB 028 l.220 */
   psych?: string;
+  /** Le Domaine où l'étape lance ou focalise un Sort (`JetDeTest.domaine`). */
+  domaine?: string;
   /** Le DR exigé du Test de l'étape (`FlowTest.requireSL`), lu par la suite (`auDRRequis`) ; le verdict du d100 reste
    *  l'issue du jet. LDB 12 l.92-94 ; ZI 02 l.176 */
   requireSL?: number;

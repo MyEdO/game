@@ -19,6 +19,7 @@ import { applyOps } from '../engine/ops';
 import { itemFromTrappingById, unarmedWeapon } from '../engine/items';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { seedBattleRng } from './battleRng';
+import { lesDesA } from './battleRng.testkit';
 import { garanti } from '../lib/garanti';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -364,11 +365,10 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
     applyOps(doc, [{ op: 'grantReverseToken', skill: { id: 'guerison' } }], { auteurId: null, idNeuf: idsDeTest, label: 'Pratiquer' });
     combat([doc, hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12, 3), pos: { x: 2, y: 1 } })]);
     banc.getState().ouvrirLaGuerison('al');
-    const ph = banc.getState().pendingHeal!;
-    banc.setState({ pendingHeal: { ...ph, roll: 82, target: 40, success: verdictFixe(false), sl: drFixe(-4) } });
+    lesDesA(1, 82, () => banc.getState().jetLancer('soins'));
     banc.getState().jetInverser('soins');
     const apres = banc.getState().pendingHeal!;
-    expect([apres.roll, apres.success, apres.sl]).toEqual([28, true, 3]);
+    expect([apres.roll, apres.success, apres.sl]).toEqual([28, true, evaluateTest(28, cibleDuTest(apres.target)).sl + 1]);
   });
 
   it('hors Round de combat : Chirurgie donne +1 DR, Pansement de fortune rien (LDB 10 l.182, l.897)', () => {
@@ -378,8 +378,9 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
       const al = hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12, 3) });
       banc.setState({
         battle: null, party: [doc, al], medic: { patientId: 'al' },
-        pendingHeal: { healerId: 'doc', healerName: fixtureText('Doc'), targetId: 'al', mode: 'blessures', intBonus: 4, test: 'guerison', fourniture: null, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: 82, success: verdictFixe(false), sl: drFixe(-4) },
+        pendingHeal: { healerId: 'doc', healerName: fixtureText('Doc'), targetId: 'al', mode: 'blessures', intBonus: 4, test: 'guerison', fourniture: null, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: null, success: verdictFixe(false), sl: drFixe(0) },
       });
+      lesDesA(1, 82, () => banc.getState().jetLancer('soins'));
       banc.getState().jetInverser('soins');
       expect([talentId, banc.getState().pendingHeal!.sl]).toEqual([talentId, sl]);
     }

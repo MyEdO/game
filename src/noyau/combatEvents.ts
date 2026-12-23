@@ -15,7 +15,8 @@
  * aucune si absent). Lifecycle « pour tout le monde » (début/fin de combat, début/fin de Round) : passer
  * la liste des combattants concernés. Réaction ciblée (à la touche, sur la victime…) : `audience: [x]`.
  */
-import { runCombatHooks, type CombatHookCtx } from './combatHooks';
+import { relitLaBataille, runCombatHooks, type CombatHookCtx } from './combatHooks';
+import { inBattleId } from './monde/combatants';
 import { fireTriggers, type TriggerCtx } from './triggeredEffects';
 import type { EffectTrigger } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
@@ -37,7 +38,8 @@ export function emitCombatEvent(event: EffectTrigger, ctx: CombatEventCtx): numb
   // (b) Données : triggers d'entités.
   const audience = ctx.audience ?? (ctx.self ? [ctx.self] : []);
   const exercices = { n: 0 };
-  for (const actor of audience) {
+  for (const recu of audience) {
+    const actor = (relitLaBataille(event) ? inBattleId(ctx.get().battle, recu.id) : undefined) ?? recu;
     for (const entree of fireTriggers(ctx.get, actor, event, { ...ctx.triggerCtx, set: ctx.set, exercices })) {
       ctx.sink(entree, actor);
     }

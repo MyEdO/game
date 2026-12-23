@@ -3,20 +3,21 @@
  * Blessures, sans toucher un autre effet ni l'effet qui porte la suspension. MSRC 04 l.211
  */
 import { beforeEach, describe, expect, it } from 'vitest';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { effectiveArmourAt, effectiveChar } from './characteristics';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { echoirLesEffets, echuAHorloge, testStatePenalty } from './conditions';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps, charDRBonusOf, type GameOp } from './ops';
 import { effetsAgissants } from './suspension';
-import type { Combatant } from './types';
+import { sommeDesModificateursDR, type Combatant } from './types';
 
 const EPEE = { kind: 'objet', id: 'epee' } as const;
 const poser = (c: Combatant, ops: GameOp[], jusqua: number, source: { kind: 'objet'; id: string } = EPEE) =>
   applyOps(c, ops, { idNeuf: idsDeTest, auteurId: null, now: 0, defaultUntilTime: jusqua, label: source.id, source });
 const releve = (c: Combatant) => ({
   force: effectiveChar(c, 'force'), endurance: effectiveChar(c, 'endurance'), volonte: effectiveChar(c, 'force-mentale'),
-  pa: effectiveArmourAt(c, 'corps'), dr: charDRBonusOf(c, 'force-mentale'), tests: testStatePenalty(c), max: c.wounds.max,
+  pa: effectiveArmourAt(c, 'corps'), dr: sommeDesModificateursDR(charDRBonusOf(c, 'force-mentale', catalogueDuProcessus())), tests: testStatePenalty(c), max: c.wounds.max,
 });
 
 describe('op suspendreLObjet (MSRC 04 l.211)', () => {

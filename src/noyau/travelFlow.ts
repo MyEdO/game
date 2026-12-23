@@ -23,6 +23,7 @@ import { poursuitesEnVue } from './sites';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { EFFECTIF_MAX, dangersDeLaRoute, placeDeLAdversaire, sceneAuxAdversaires, tirerUneBande, type Bande } from './bandeDeRencontre';
 import { battleRng } from './battleRng';
+import { issueSansFenetre } from './testSansFenetre';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { garanti } from '../lib/garanti';
 import { buildAuthorPerilSteps } from './authorPerils';
@@ -37,6 +38,7 @@ const LAND_PERIL_INTERRUPT = 'travel-land';
 import { ouvrirLeRepos, placesOfKind, sceneLieu, routeLieu } from './restFlow';
 import type { Jeu } from './etat';
 import type { IdDeClasseDePassage } from './designations';
+import { laisserLesSedentaires } from './gages';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { betesHorsRencontre } from './monde/combatants';
@@ -101,7 +103,7 @@ import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef,
 import { monoStep, coutureStep, displayStep, tableStep, pousseSi, testeurDOffice } from './rollSeam';
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
-import { avecLaRouteFinie, effectifDeLaCompagnie, effectifDesVoyageurs, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
+import { avecLaRouteFinie, effectifDeLaCompagnie, effectifDesVoyageurs, enPartance, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
 import {
   ecrireLEtatDEtape,
   etatInitialDEtape,
@@ -311,7 +313,7 @@ export function baseHoursPerDay(map: WorldMap | null): number {
 }
 
 /** La vitesse à pied (km/h) des `voyageurs` (`marcheursDe`, `partyWalkSpeed`). PUR. */
-export const vitesseAPied = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): number => partyWalkSpeed(marcheursDe(s, voyageurs));
+export const vitesseAPied = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): number => partyWalkSpeed(marcheursDe(enPartance(s, voyageurs), voyageurs));
 
 /** Vitesse terrestre (km/h) du groupe sur `route` : `travelSpeed` (LDB 51 l.193), multipliée hors-piste par le facteur de la
  *  carte (`offRoadSpeedFactor`, défaut maison `TRAVEL_DEFAULTS`). Sous la règle `voyage-etapes-duree`, sur une route qui
@@ -465,7 +467,7 @@ function partsDuPassage(passagers: readonly Combatant[], mode: TravelMode, cat: 
   return passagers.map((h) => (pilotes.some((c) => aAugmente(h, c, cat)) ? part : 100));
 }
 
-/** Devis d'un départ des `voyageurs` sur `route` depuis `fromId` en `mode`. Le groupe : son effectif `party`, la marche
+/** Devis d'un départ des `voyageurs`, sans leurs sédentaires (`enPartance`), sur `route` depuis `fromId` en `mode`. Le groupe : son effectif `party`, la marche
  *  déjà faite du jour (`hoursTravelledToday`), sa coque de descente (`coqueDeDescente`), son billet en main et ses
  *  marchandages, ses bourses. Une compagnie du tour de campagne : ses membres debout (`marcheursDe`), partie au début de
  *  son jour, sans coque, sans billet ni marchandage, les vivants de son effectif pour passagers et pour payeurs sa
@@ -474,7 +476,8 @@ function partsDuPassage(passagers: readonly Combatant[], mode: TravelMode, cat: 
  *  marcheurs (`etapesDuTrajet`) sous le voyage par Étapes. MyEdO/game#7014. `aPied` : la vitesse à pied de ces
  *  voyageurs (`vitesseAPied`), que l'appelant de plusieurs routes ne calcule qu'une fois (MyEdO/game#6761). SOURCE UNIQUE de `refusDuTrajet`, de `partirEnVoyage`, de l'estimation de la carte du monde (#3059)
  *  et du départ d'une compagnie au tour de campagne (`tourDeCampagne.ts`, MyEdO/game#5753, #5585, #5894). PUR. */
-export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}, aPied?: number): DevisDeTrajet {
+export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}, aPied?: number): DevisDeTrajet {
+  const s = enPartance(etat, voyageurs);
   const groupe = voyageurs === 'groupe';
   const marcheurs = marcheursDe(s, voyageurs);
   const prior = groupe ? hoursTravelledToday(s) : AUCUNE_MARCHE;
@@ -517,7 +520,8 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
  *  (`modeDesservi`), la mer hors d'une route de mer ou l'inverse ; hors mer, un devis (`devisDeTrajet`) sans vitesse, un
  *  passage sans tarif, ou que la cotisation des voyageurs ne paie pas, montant nommé ; `null` : le trajet est admis. Lu par
  *  le départ du groupe (`refusDeDepart`) et par l'offre, l'ordre et la résolution du tour de campagne. PUR. */
-export function refusDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}, aPied?: number): RaisonDuRefus | null {
+export function refusDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}, aPied?: number): RaisonDuRefus | null {
+  const s = enPartance(etat, voyageurs);
   const cat = catalogueDu(s);
   if (mode === 'monture' && !regle('voyage-allures', cat)) return { motif: 'modeNonDesservi' };
   if (mode === 'monture' && !partyFullyMounted(marcheursDe(s, voyageurs), s.possessions, cat)) return { motif: 'groupeNonMonte' };
@@ -590,6 +594,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     differerALAube(get, set, { mode, cause: 'budget' });
     return;
   }
+  laisserLesSedentaires(get, set, 'groupe');
 
   // Route MARITIME (MDG 13-15) : se voyage sur le NAVIRE DE CAMPAGNE — mode 'mer', distance en
   // MILLES, résolution du jour déléguée à `seaVoyageFlow` (météo/vent, Tests d'équipage, événements).
@@ -1085,8 +1090,8 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     for (const id of ctx?.marchHeroes ?? []) {
       const h = get().party.find((x) => x.id === id);
       if (!h) continue;
-      const r = forcedMarchTest(h, battleRng(), get().catalogue);
-      if (r) { log(get, set, [r.entree, ...r.applique]); recapDay?.entries?.push({ actorId: id, icon: 'voyage/a-pied', label: t('step.marcheForcee'), d: r.d, issue: r.applique, tone: r.applique.length ? 'echec' : 'reussite' }); }
+      const r = forcedMarchTest(h, battleRng(), issueSansFenetre(get), get().catalogue);
+      if (r) { log(get, set, [r.entree, ...r.applique, ...r.issue]); recapDay?.entries?.push({ actorId: id, icon: 'voyage/a-pied', label: t('step.marcheForcee'), d: r.d, issue: [...r.applique, ...r.issue], tone: r.applique.length ? 'echec' : 'reussite' }); }
     }
     set({ party: [...get().party] });
   };

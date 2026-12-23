@@ -13,6 +13,7 @@ import {
   avecSource, bumpSL, cibleBrute, cibleDuTest, evaluateTest, jetPose, moduleParLeSolde, probabiliteDeReussite, reussiteForcee, type Cible,
 } from './tests';
 import { getTestPolicy } from './testPolicy';
+import { JET_DE_TEST } from './tests.testkit';
 import { DIFFICULTE_PAR_DEFAUT, type Difficulty, type LigneDeSource } from './types';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
@@ -57,7 +58,7 @@ describe('le dé des unités, après le jet, au mieux (CRB 021 l.680)', () => {
   });
 
   it('une réussite forcée garde le DR imposé, et une ré-évaluation avec lui', () => {
-    const force = jetPose(reussiteForcee(47, cible(63), 9, undefined, p5, CAT));
+    const force = jetPose(reussiteForcee(JET_DE_TEST, 47, cible(63), { impose: 9 }, undefined, p5, CAT));
     expect([force.sl, bumpSL(force, 1, p5).sl]).toEqual([9, 10]);
   });
 

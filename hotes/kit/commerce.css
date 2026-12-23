@@ -12,11 +12,14 @@
 #scene-du-commerce>.defile{width:calc(100% + 10px);height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 #scene-du-commerce.en-deux>.defile{flex-direction:row;flex-wrap:wrap;align-content:flex-start;column-gap:16px}
 #scene-du-commerce.en-deux .hote{width:226px}
+#scene-du-commerce.en-deux .hote.enseigne .nom-propre{white-space:normal;text-wrap:balance}
+#scene-du-commerce.en-deux .hote.enseigne.long .nom-propre{font-size:16px;line-height:19px}
 #scene-du-commerce .hote{position:relative;flex:none;width:340px;height:204px}
-#scene-du-commerce .hote.enseigne{height:76px}
+#scene-du-commerce .hote.enseigne{display:grid;height:auto;min-height:76px}
 #scene-du-commerce .hote.charge{height:170px}
 #scene-du-commerce .hote>.fond{padding:10px 14px 12px 12px}
 #scene-du-commerce .hote:is(.enseigne,.charge)>.fond{padding:8px 14px 9px 10px}
+#scene-du-commerce .hote.enseigne>.fond{padding-bottom:1px}
 #scene-du-commerce .nom-propre:has(>.etiquette){white-space:normal}
 #scene-du-commerce .hote.choisie{box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 0 1px #0c0705,0 0 0 2px rgba(226,192,106,.75),0 0 22px rgba(255,214,140,.38)}
 #scene-du-commerce [role=button]{cursor:pointer}
@@ -40,6 +43,7 @@
 .commerce #page .r{font-family:"Fell SC";font-size:12.5px;letter-spacing:1.1px;color:var(--cire-encre)}
 .commerce #page .note{text-align:center}
 .commerce #page .note.refus{display:flex;align-items:center;gap:8px}
+.commerce #page .note.refus .glose{flex:0 1 auto;margin-block:-4px;line-height:18px;text-wrap:balance}
 .commerce #page .deux{display:flex;gap:8px}
 .commerce #page .deux .plaque{flex:1}
 .commerce .porteurs{display:flex;gap:8px}
@@ -94,8 +98,10 @@
   #scene-du-commerce>.defile{width:100%;height:auto;max-height:none;overflow:visible}
   #scene-du-commerce .hote,#scene-du-commerce.en-deux .hote{width:100%;height:auto;min-height:0}
   #scene-du-commerce .hote .defile{max-height:240px}
+  #scene-du-commerce .hote .defile:not(:has(.ligne-de-liste)){max-height:none;overflow:visible}
   .commerce #page>.fond{padding-inline:14px}
   .commerce #page .tete{flex-wrap:wrap}
+  .commerce #page .ligne-de-liste>.px{width:auto;min-width:40px}
   .commerce #page .lignes.deux{grid-template-columns:minmax(0,1fr)}
   .commerce .porteurs{flex-wrap:wrap}
   .commerce .porteur{flex-basis:140px}

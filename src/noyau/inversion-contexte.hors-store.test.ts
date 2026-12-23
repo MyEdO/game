@@ -24,6 +24,7 @@ import type { BatchParticipant, CascadeStep } from './pendings';
 import { monoStep } from './rollSeam';
 import { fixtureText } from '../i18n/fixtureText';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { lesDesA } from './battleRng.testkit';
 
 const CHARS = { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 55, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 };
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
@@ -37,6 +38,8 @@ const jeton = (c: Combatant, op: Omit<Extract<GameOp, { op: 'grantReverseToken' 
   applyOps(c, [{ op: 'grantReverseToken', ...op }], { auteurId: null, idNeuf: idsDeTest, label });
   return c;
 };
+/** Un effet qui ajoute 1 DR aux Tests de Calme réussis. */
+const UN_DR_DE_CALME: Partial<Combatant> = { activeEffects: [{ label: 'Sérénité', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'calme' }, bonus: 1, surReussite: true }] }] as never };
 const JETON_CONVALESCENCE = { skill: { id: 'calme' }, contexte: 'psych' } as const;
 const jetonsDe = (banc: Banc, id: string) => (banc.getState().battle?.combatants ?? banc.getState().party).find((c) => c.id === id)!.activeEffects ?? [];
 
@@ -96,9 +99,10 @@ describe('jeton de Convalescence sur une bande de Psychologie (ADE II 09 l.33 ; 
     expect(rangee(banc).result!.success).toBe(false);
   });
 
-  it('rangée à +1 DR sur réussite (Commandant émérite) : l’aperçu porte le DR que la rangée écrit, 2', () => {
+  it('porteur à +1 DR sur réussite : l’aperçu porte le DR que la rangée écrit, 2', () => {
     const banc = ouvrirLeBanc();
-    bande(banc, jeton(heros('H'), JETON_CONVALESCENCE), PSY, { bonusSlOnSuccess: 1 });
+    bande(banc, jeton(heros('H', UN_DR_DE_CALME), JETON_CONVALESCENCE), PSY, { result: null });
+    lesDesA(1, 64, () => banc.getState().jetLancer('cascadeEnBande', 'H'));
     expect(FLOWS.cascadeEnBande.reversePreview(banc.getState, 'H')).toEqual({ roll: 46, sl: 2, success: true });
   });
 
@@ -109,12 +113,12 @@ describe('jeton de Convalescence sur une bande de Psychologie (ADE II 09 l.33 ; 
   });
 });
 
-describe('dé fixé sur une rangée à +DR de Talent (MDG 09 l.54)', () => {
+describe('dé fixé sur une rangée dont le porteur a un DR de réussite (LDB 10 l.19)', () => {
   it('dé 20, cible 40, +1 DR : DR 3, comme le jet tiré', () => {
     const banc = ouvrirLeBanc({ desFixes: true });
-    bande(banc, heros('H'), {}, { base: 40, target: 40, bonusSlOnSuccess: 1, result: { roll: 88, target: 40, sl: drFixe(-4), success: verdictFixe(false) } });
+    bande(banc, heros('H', UN_DR_DE_CALME), {}, { base: 40, target: 40, result: { roll: 88, target: 40, sl: drFixe(-4), success: verdictFixe(false) } });
     banc.getState().jetImposerLeResultat('cascadeEnBande', 20, 'H');
-    expect(rangee(banc).result).toEqual({ roll: 20, target: 40, sl: 3, success: true });
+    expect(rangee(banc).result).toEqual({ roll: 20, target: 40, sl: 3, success: true, drDeReussite: 1 });
   });
 });
 

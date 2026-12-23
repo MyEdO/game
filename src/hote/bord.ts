@@ -47,6 +47,7 @@ export function bord(etat: Jeu & { readonly catalogue?: Catalogue }, semaine: bo
   const demande = ({ valeur, test }: Activite) => (valeur === null ? t('ecran.bord.semainePasse')
     : test ? `${test.competence} · ${libelleDeDifficulte(test.difficulte, coeurDeLaPartie(b.catalogue))}` : null);
   const navire: Entite = { ...entite('navire', b.nom, [
+    ...(b.immobile === null ? [] : [ligne('immobile', t('ecran.bord.immobile', { avarie: b.immobile }), 'alerte')]),
     ...(jour === null ? [] : [puce('jour', t('ecran.bord.jour'), String(jour))]),
     puce('marins', t('ecran.bord.marins'), String(b.marins)),
     { ...puce('coque', t('ecran.escale.coque'), `${b.coque.current} / ${b.coque.max}`), part: b.coque.current / Math.max(1, b.coque.max) },

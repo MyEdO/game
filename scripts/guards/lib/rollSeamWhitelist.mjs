@@ -11,7 +11,7 @@
 //     fichiers est rouge, et un site migré exige de mettre le compte à jour ICI. Cette liste décroît
 //     jusqu'à disparaître ; on n'y ajoute pas de fichier.
 //     DEUX sorties LÉGITIMES du stock, pas une seule : (a) `openRoll` — le jet est SURFACÉ (policy
-//     M/V/I) ; (b) `rollSansPilote` (`rollSeam.ts`) — le call-site a DÉJÀ établi qu'aucun humain ne
+//     M/V/I) ; (b) `rollSansPilote` (`testSansFenetre.ts`) — le call-site a DÉJÀ établi qu'aucun humain ne
 //     contrôle l'acteur, le jet reste inline mais l'invariant (« pas de jet silencieux d'un acteur
 //     `humanControlled` ») est asserté dans le noyau au lieu d'être bricolé au call-site. La phase 2a
 //     a fait 51 → 39 par la voie (b) sur 12 sites (roundHooks 4→1, turnHooks 1→0, combatFlow 10→5,
@@ -30,6 +30,7 @@
 /** Le seam lui-même — exclusion de principe, sans compte. @type {Set<string>} */
 export const ROLL_SEAM_CORE = new Set([
   'src/noyau/rollSeam.ts',
+  'src/noyau/testSansFenetre.ts',
   'src/noyau/rollFlowFactory.ts',
   'src/noyau/cascade.ts',
   'src/noyau/rollFlowSpecs.ts',
@@ -40,7 +41,6 @@ export const ROLL_SEAM_CORE = new Set([
 export const ROLL_SEAM_PHASE2_STOCK = new Map([
   ['src/noyau/combat/roundHooks.ts', 1],
   ['src/noyau/combatEffects.ts', 1],
-  ['src/noyau/combatManeuvers.ts', 2],
   ['src/noyau/seaVoyageFlow.ts', 1], // le jet de l'adversaire d'une Poursuite (`rollTest` de `VOILE_DU_POURSUIVANT`), #1508
   ['src/noyau/shipManeuver.ts', 1],
   ['src/noyau/triggeredEffects.ts', 1],
@@ -166,7 +166,6 @@ export const DES_HORS_PORTE_STOCK = new Map([
   ['src/noyau/combat/roundHooks.ts', { n: 3, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll', 'rollTest', 'rollWindsOfMagic'] } }],
   ['src/noyau/combatEffects.ts', { n: 4, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition', 'd100', 'tirerLaReactionAuStatut', 'tirerLeCapricieux'] } }],
   ['src/noyau/combatFlow.ts', { n: 18, kind: 'dette', porteurs: { '#1474': ['lancerDeLaSecondeMain', 'resolveCasting', 'resolveCritique', 'resolveMagicMissile', 'resolveMelee', 'resolveRanged', 'rng.int', 'rollDisengageAttack', 'rollGrappleForce', 'rollMeleeAttacker', 'rollMeleeDefender', 'rollRangedAttacker'] } }],
-  ['src/noyau/combatManeuvers.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],
   ['src/noyau/combatSetup.ts', { n: 3, kind: 'dette', porteurs: { '#1474': ['initiativeOrder', 'rng.int'] } }],
   ['src/noyau/combatSlice.ts', { n: 4, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition', 'resolveCrewTestByRoles', 'resolveVolley', 'structureCombatant'] } }],
   ['src/noyau/corruptionFlow.ts', { n: 1, kind: 'dette', porteurs: { '#6080': ['attacherLaMutation'] } }],

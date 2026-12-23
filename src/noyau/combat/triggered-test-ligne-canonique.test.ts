@@ -10,7 +10,7 @@ import { EMPTY_FLOW, type FlowTest } from '../../engine/flowCore';
 import { rollStep } from '../rollSeam';
 import { combatTestPenalty } from '../../engine/conditions';
 import { testValue, rawCombatTestBase, skillBaseValue } from '../../engine/skills';
-import { clampTarget, evaluateTest, rollTest, cibleDuTest, DIFFICULTY_LADDER } from '../../engine/tests';
+import { clampTarget, evaluateTest, rollTest, cibleDuTest, DIFFICULTY_LADDER, poserLaLectureDuPorteur } from '../../engine/tests';
 import { JET_DE_TEST } from '../../engine/tests.testkit';
 import { modificateurDeDifficulte, type Combatant, type Difficulty } from '../../engine/types';
 import { ligneDe } from '../../engine/modLine.testkit';
@@ -132,7 +132,7 @@ describe('G1 — non-dérive de cible : chaque producteur rend la cible des jume
       for (const d of DIFFS) {
         const def = actor({ id: `opp-${p.nom}-${d}`, conditions: p.conditions as never });
         const att = actor({ id: `att-${p.nom}-${d}` });
-        const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, SANS_CONDITION, 0, cat);
+        const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, SANS_CONDITION, cat);
         const st = frozenOpposedBatchStep([def], { ...FT_OPP, difficulty: d }, BRANCHES, EMPTY_FLOW, att, aT, SANS_CONDITION, cat)!;
         const row = st.participants![0];
         expect(row.target, `${p.nom}/${d}`).toBe(clampTarget(cibleDuTest(testValue(def, FT_OPP, undefined, cat) + modificateurDeDifficulte(d, '4e'), 'intermediaire', 0, politique), politique, cat).target);
@@ -147,7 +147,7 @@ describe('G1 — non-dérive de cible : chaque producteur rend la cible des jume
       for (const d of DIFFS) {
         const att = actor({ id: `frozen-${p.nom}-${d}`, conditions: p.conditions as never });
         seedBattleRng(4);
-        const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, SANS_CONDITION, 0, cat);
+        const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, SANS_CONDITION, cat);
         expect(aT.target, `${p.nom}/${d}`).toBe(clampTarget(cibleDuTest(testValue(att, { characteristic: 'force' }, undefined, cat) + modificateurDeDifficulte(d, '4e'), 'intermediaire', 0, politique), politique, cat).target);
         expect(aT.base, `${p.nom}/${d} : le jet figé porte sa NUE`).toBe(skillBaseValue(att, { characteristic: 'force' }, cat));
       }
@@ -165,7 +165,7 @@ describe('G2 — anti-piège de canal : la voie OPPOSÉE n’emprunte pas `comba
     expect(horsCombat, 'sonde inerte : sans écart mesurable, la garde ne prouverait rien').toBeGreaterThan(combat);
 
     const att = actor({ id: 'att-aveugle' });
-    const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire', SANS_CONDITION, 0, cat);
+    const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire', SANS_CONDITION, cat);
     const row = frozenOpposedBatchStep([c], FT_OPP, BRANCHES, EMPTY_FLOW, att, aT, SANS_CONDITION, cat)!.participants![0];
     expect(row.target, 'la rangée opposée jette sur `testValue` (l’aura n’y pèse pas)').toBe(horsCombat);
     expect(row.target).not.toBe(combat);
@@ -249,7 +249,7 @@ describe('SONDE PROMUE — la matrice complète des postures × crans de Difficu
         const def = actor({ id: 'd', conditions: p.conditions as never });
         const att = actor({ id: 'a' });
         seedBattleRng(7);
-        const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, SANS_CONDITION, 0, cat);
+        const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, SANS_CONDITION, cat);
         const row = frozenOpposedBatchStep([def], { ...FT_OPP, difficulty: d }, BRANCHES, EMPTY_FLOW, att, aT, SANS_CONDITION, cat)!.participants![0];
         expect(row.target, `${cle} : opposé`).toBe(clampTarget(cibleDuTest(testValue(def, FT_OPP, undefined, cat) + modificateurDeDifficulte(d, '4e'), 'intermediaire', 0, politique), politique, cat).target);
         expect(inexplique(row), `${cle} : opposé inexpliqué`).toBe(0);
@@ -264,7 +264,7 @@ describe('SONDE PROMUE — la matrice complète des postures × crans de Difficu
       for (const d of TOUS_CRANS) {
         const att = actor({ id: 'a', conditions: p.conditions as never });
         seedBattleRng(31);
-        const neuf = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, SANS_CONDITION, 0, cat);
+        const neuf = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, SANS_CONDITION, cat);
         seedBattleRng(31);
         // Ancienne formule EXACTE du site (`rollTest(testValue, difficulty, rng)`) — c'est elle qui
         // écrêtait déjà, et c'est pourquoi le JET ne bouge dans aucun des deux régimes.
@@ -280,12 +280,15 @@ describe('SONDE PROMUE — la matrice complète des postures × crans de Difficu
     }
   });
 
-  it('le bonus de DR de l’attaquant n’entre ni dans sa base ni dans sa cible', () => {
-    const att = actor({ id: 'a' });
+  it('les DR du porteur, lus à la porte des jets, n’entrent ni dans la base ni dans la cible de l’attaquant', () => {
+    const attaquant = (toute: number) => {
+      const precedente = poserLaLectureDuPorteur(() => ({ toute, reussite: 0 }));
+      try { return rollFrozenOpposedAttacker(actor({ id: 'a' }), { characteristic: 'force' }, 'intermediaire', SANS_CONDITION, cat); } finally { poserLaLectureDuPorteur(precedente); }
+    };
     seedBattleRng(11);
-    const sans = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire', SANS_CONDITION, 0, cat);
+    const sans = attaquant(0);
     seedBattleRng(11);
-    const avec = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire', SANS_CONDITION, 3, cat);
+    const avec = attaquant(3);
     expect(avec.sl).toBe(sans.sl + 3);
     expect(avec.base).toBe(sans.base);
     expect(avec.target).toBe(sans.target);

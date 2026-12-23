@@ -640,6 +640,7 @@ function openCrewTestPending(get: Get, ship: Combatant, testTypeId: string): {
       roleId: a.roleId,
       essential: a.roleId === essentialRoleId,
       navigation,
+      cadreDuTest: { equipage: true }, // MDG 09 l.54
       cumul: (battle.crewActed?.[ship.id] ?? []).includes(a.crew.id), // déjà engagé dans un Test ce Round → cumul +2 crans (l.53)
       ...(refus != null ? ligneSansJet(refus) : { result: null }),
     });
@@ -886,7 +887,7 @@ function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<Pend
   windsOfMagicAtCombatStart(get, set);
   startleOnStormAtCombatStart(get, set);
   if (surprise) { if (isMerScene(get().scene)) applyNavalSurprisePosition(get, set, surprise); else applySurprise(get, set, surprise); }
-  fireRoundStartTriggers(get, set, battle, auJournal);
+  fireRoundStartTriggers(get, set, auJournal);
   bornerLaSequenceOuverte(get, set, 'roundBoundary');
   if (!get().pendingCascade) enterRoundStartPause(get, set);
 }

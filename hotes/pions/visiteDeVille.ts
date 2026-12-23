@@ -35,9 +35,9 @@ export function visiterLaVille({ racine, immersion, vues, visite, ciel, signal, 
     ${groupe('Repères', reperes)}
     ${planche ? groupe('Cadrages de la rue', vues.map((v) => option('vue/' + v.nom, v.nom))) : ''}
   </select>`
-    + plaque('Panorama · V', 'data-basculer', { taille: 'petite' })
-    + plaque('Heure', 'data-horloge title="Heure et météo" aria-expanded="false"', { taille: 'petite' })
-    + plaque('H', 'data-masquer title="Masquer ou rétablir les commandes (H)" aria-label="Masquer les commandes"', { taille: 'petite' });
+    + plaque('Panorama · V', 'data-basculer')
+    + plaque('Heure', 'data-horloge title="Heure et météo" aria-expanded="false"')
+    + plaque('H', 'data-masquer title="Masquer ou rétablir les commandes (H)" aria-label="Masquer les commandes"');
   const choix = barre.querySelector('select')!;
   const bascule = barre.querySelector<HTMLElement>('[data-basculer] span')!;
   racine.append(barre);

@@ -64,14 +64,14 @@ describe('Cicatrice impressionnante (LDB 18 l.61) — le bonus vit au DR, pas à
     expect(skillDRBonus(hero(), { id: 'intimidation' })).toBe(0);
   });
 
-  it('jet 38 contre 35 : ÉCHEC, identique au héros sans cicatrice (aucune réussite fabriquée)', () => {
+  it('jet 38 contre 35 : ÉCHEC, au DR du héros sans cicatrice +1 (aucune réussite fabriquée)', () => {
     const avec = rollIntimidation(hero('cicatrice-spectaculaire'), SEED_38);
     const sans = rollIntimidation(hero(), SEED_38);
     expect(avec.roll).toBe(38);
     expect(avec.target).toBe(35);
     expect(avec.success).toBe(false);
     expect(sans.success).toBe(false);
-    expect(avec.sl).toBe(sans.sl); // un Test raté n'encaisse aucun DR
+    expect(avec.sl).toBe(sans.sl + 1);
   });
 
   it('jet 12 contre 35 : RÉUSSITE, et exactement +1 DR par rapport au même jet sans cicatrice', () => {

@@ -263,6 +263,36 @@ export function flush(pieces: readonly PieceDeBati[], origine: { x: number; z: n
   });
 }
 
+/** Les `lots`, ceux d'une même tranche et d'une même matière réunis. */
+export function fondreLesLots(lots: readonly LotDeBati[]): LotDeBati[] {
+  const memes = new Map<string, LotDeBati[]>();
+  for (const l of lots) {
+    const cle = `${l.tranche}|${l.mat}`, groupe = memes.get(cle);
+    if (groupe) groupe.push(l);
+    else memes.set(cle, [l]);
+  }
+  return Array.from(memes.values(), (groupe) => {
+    if (groupe.length === 1) return groupe[0];
+    const sommets = groupe.reduce((n, l) => n + l.positions.length / 3, 0);
+    const suite = (champ: 'positions' | 'normales' | 'couleurs' | 'uv', parSommet: number) => {
+      const reunis = new Float32Array(sommets * parSommet);
+      let n = 0;
+      for (const l of groupe) { reunis.set(l[champ], n); n += l[champ].length; }
+      return reunis;
+    };
+    const usures = groupe.some((l) => l.usures) ? new Uint8Array(sommets * 2) : undefined;
+    const indices = new Uint32Array(groupe.reduce((n, l) => n + l.indices.length, 0));
+    let n = 0, k = 0;
+    for (const l of groupe) {
+      if (l.usures) usures!.set(l.usures, n * 2);
+      for (const i of l.indices) indices[k++] = n + i;
+      n += l.positions.length / 3;
+    }
+    const { tranche, mat } = groupe[0];
+    return { tranche, mat, positions: suite('positions', 3), normales: suite('normales', 3), couleurs: suite('couleurs', 3), uv: suite('uv', 2), ...(usures && { usures }), indices };
+  });
+}
+
 /** `normals` de `maconnerie.js` : produit vectoriel et accumulation en float32, normalisés. */
 function normales(p: Float32Array, idx: Uint32Array): Float32Array {
   const n = new Float32Array(p.length);
